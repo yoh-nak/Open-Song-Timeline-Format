@@ -11,6 +11,50 @@ Descubrir herramientas y proponer ediciones
 
 [Índice del lenguaje](README.md)
 
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [DRAFT_VST3_TOOL_DISCOVERY_ID](#draft_vst3_tool_discovery_id) | Descubre una herramienta OSTF mediante su identificador público de interfaz. | Intercambia el descriptor de capacidades, comprueba su tamaño y contenido y consulta las operaciones que declara el complemento. |
+| [DraftClipVelocityEdit](#draftclipvelocityedit) | Aplica cambios de velocidad MIDI en varios clips a la vez. | Asocia cada clip y nota con su propietario y reúne los cambios por clip en una sola escritura. |
+| [DraftCoreNoteSplitOutput](#draftcorenotesplitoutput) | Compara una partitura suelta antes y después de dividir una nota. | Examina el original, el resultado dividido y los datos de su relectura. |
+| [DraftCoreVelocityOutput](#draftcorevelocityoutput) | Revisa una edición de velocidad MIDI antes de guardar una partitura suelta. | Compara los bytes originales y actualizados y examina la partitura releída. |
+| [DraftOstfpScaleHost](#draftostfpscalehost) | Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión. | Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada. |
+| [DraftOstfpScaleSelection](#draftostfpscaleselection) | Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión. | Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada. |
+| [DraftOstfpScaleSnapshot](#draftostfpscalesnapshot) | Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión. | Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada. |
+| [DraftScaleContext](#draftscalecontext) | Envía a una herramienta los acordes y escalas de los compases seleccionados. | Lee los eventos armónicos que se solapan conservando sus intervalos y orden, y codifica ese contexto para solicitar una propuesta. |
+| [DraftVelocityChange](#draftvelocitychange) | Comprueba qué notas cambiaría una propuesta de velocidad MIDI. | Asocia cada nota con la velocidad propuesta y comprueba su selección y pertenencia. |
+| [encode_draft_scale_context](#encode_draft_scale_context) | Envía a una herramienta los acordes y escalas de los compases seleccionados. | Lee los eventos armónicos que se solapan conservando sus intervalos y orden, y codifica ese contexto para solicitar una propuesta. |
+| [encode_draft_tool_proposal_request](#encode_draft_tool_proposal_request) | Solicita propuestas de edición a herramientas distintas con el mismo contrato. | Envía la operación y el destino acordados a una herramienta compatible. El anfitrión confirma la propuesta que acepta. |
+| [inspect_draft_core_comp_note_links](#inspect_draft_core_comp_note_links) | Rastrea una nota del montaje hasta la toma original. | Usa la correspondencia entre toma y salida para identificar la nota que debes editar. |
+| [negotiate_draft_tool](#negotiate_draft_tool) | Muestra solo las herramientas que pueden editar la selección actual. | Busca las coincidencias entre versiones, operaciones y destinos del anfitrión y de la herramienta. |
+| [parse_draft_note_splits](#parse_draft_note_splits) | Recibe una propuesta para dividir una nota sostenida en varios ataques. | Lee el inicio, el final y la velocidad MIDI de cada fragmento de la nota original. |
+| [parse_draft_scale_additions](#parse_draft_scale_additions) | Comprueba dónde se colocaría una escala propuesta en los compases seleccionados. | Compara el ID, el inicio y la duración con las escalas existentes. |
+| [parse_draft_tool_description](#parse_draft_tool_description) | Descubre una herramienta OSTF mediante su identificador público de interfaz. | Intercambia el descriptor de capacidades, comprueba su tamaño y contenido y consulta las operaciones que declara el complemento. |
+| [parse_draft_tool_proposal_request](#parse_draft_tool_proposal_request) | Solicita propuestas de edición a herramientas distintas con el mismo contrato. | Envía la operación y el destino acordados a una herramienta compatible. El anfitrión confirma la propuesta que acepta. |
+| [parse_draft_velocity_changes](#parse_draft_velocity_changes) | Comprueba qué notas cambiaría una propuesta de velocidad MIDI. | Asocia cada nota con la velocidad propuesta y comprueba su selección y pertenencia. |
+| [plan_draft_velocity_clip_edits](#plan_draft_velocity_clip_edits) | Aplica cambios de velocidad MIDI en varios clips a la vez. | Asocia cada clip y nota con su propietario y reúne los cambios por clip en una sola escritura. |
+| [ProjectSyncClient](#projectsyncclient) | Para actualizar la vista de la parte trasera de la herramienta, desea eliminar las respuestas retrasadas. | Sólo se puede utilizar una vista completa que coincide con las últimas notificaciones y suscripciones, para desactivar la vista en el momento del corte. |
+| [ProjectSyncHost](#projectsynchost) | Quiero informarle de la edición confirmada a varias herramientas que abren la misma canción. | Ofrece una vista permitida para cada suscripción y le informa de las últimas modificaciones. La edición y el lanzamiento de los huéspedes cuando se confirme que Undo. |
+| [ProjectSyncSnapshot](#projectsyncsnapshot) | Se trata de una revisión de la armonía fuera del alcance de muestra. | Obtenga una vista especial de lectura asociada con el ID de suscripción y la modificación. |
+| [read_draft_scale_context](#read_draft_scale_context) | Envía a una herramienta los acordes y escalas de los compases seleccionados. | Lee los eventos armónicos que se solapan conservando sus intervalos y orden, y codifica ese contexto para solicitar una propuesta. |
+| [resolve_draft_core_comp_output_notes](#resolve_draft_core_comp_output_notes) | Rastrea una nota del montaje hasta la toma original. | Usa la correspondencia entre toma y salida para identificar la nota que debes editar. |
+| [resolve_draft_core_velocity_comp_spans](#resolve_draft_core_velocity_comp_spans) | Edita velocidades MIDI en una selección que cambia de toma. | Asocia cada intervalo del montaje con su toma para delimitar la edición. |
+| [resolve_draft_velocity_comp_spans](#resolve_draft_velocity_comp_spans) | Edita velocidades MIDI en una selección que cambia de toma. | Asocia cada intervalo del montaje con su toma para delimitar la edición. |
+| [resolve_draft_velocity_owner_notes](#resolve_draft_velocity_owner_notes) | Separa una selección por la toma o pista propietaria. | Obtén las notas y los intervalos de cada propietario antes de editar. |
+| [resolve_draft_velocity_owner_spans](#resolve_draft_velocity_owner_spans) | Separa una selección por la toma o pista propietaria. | Obtén las notas y los intervalos de cada propietario antes de editar. |
+| [resolve_draft_velocity_scope](#resolve_draft_velocity_scope) | Determina qué notas se pueden editar en una pista, toma o selección. | Identifica el intervalo en ticks y las notas a las que se aplicará la propuesta de velocidad MIDI. |
+| [resolve_draft_velocity_target_range](#resolve_draft_velocity_target_range) | Determina qué notas se pueden editar en una pista, toma o selección. | Identifica el intervalo en ticks y las notas a las que se aplicará la propuesta de velocidad MIDI. |
+| [stage_draft_note_splits](#stage_draft_note_splits) | Asigna ID a las partes de una nota y comprueba conflictos antes de confirmar. | Obtén un plan que conserva el ID original en la primera nota y asigna ID nuevos a las restantes. |
+| [stage_draft_scale_additions](#stage_draft_scale_additions) | Comprueba si hay conflictos con escalas o ediciones antes de insertar una escala. | Entrega al anfitrión una propuesta comprobada en cuanto a revisión, ID y solapamiento de intervalos. |
+| [ToolAgreement](#toolagreement) | Muestra solo las herramientas que pueden editar la selección actual. | Busca las coincidencias entre versiones, operaciones y destinos del anfitrión y de la herramienta. |
+| [ToolCapabilities](#toolcapabilities) | Muestra solo las herramientas que pueden editar la selección actual. | Busca las coincidencias entre versiones, operaciones y destinos del anfitrión y de la herramienta. |
+| [ToolOperation](#tooloperation) | Muestra solo las herramientas que pueden editar la selección actual. | Busca las coincidencias entre versiones, operaciones y destinos del anfitrión y de la herramienta. |
+| [ToolProposalRequest](#toolproposalrequest) | Solicita propuestas de edición a herramientas distintas con el mismo contrato. | Envía la operación y el destino acordados a una herramienta compatible. El anfitrión confirma la propuesta que acepta. |
+| [write_draft_core_comp_output_velocities](#write_draft_core_comp_output_velocities) | Ajusta las velocidades de las notas de salida de un montaje aceptado. | Obtén una partitura o paquete con las velocidades de salida correspondientes actualizadas. |
+| [write_draft_core_note_splits](#write_draft_core_note_splits) | Dividir una nota escrita en una partitura independiente. | Obtén Core con la nota del clip dividida. Define el inicio, el fin y la velocidad de cada ataque. |
+| [write_draft_core_note_velocities](#write_draft_core_note_velocities) | Ajustar los acentos de las notas seleccionadas en una partitura independiente. | Obtén Core con las velocidades modificadas en las notas que pertenecen directamente al clip. Se conservan altura, inicio y duración. |
+| [write_draft_core_scale_additions](#write_draft_core_scale_additions) | Guarda la escala acordada para que otra aplicación la lea sin la herramienta. | Obtén la partitura o paquete compatible con la escala añadida en el intervalo seleccionado. |
+| [write_draft_core_velocity_batch](#write_draft_core_velocity_batch) | Aplica cambios de velocidad MIDI en varios clips a la vez. | Asocia cada clip y nota con su propietario y reúne los cambios por clip en una sola escritura. |
+
 ## DRAFT_VST3_TOOL_DISCOVERY_ID
 
 [EN](../../../../en/sdk/reference/python/tools.md#draft_vst3_tool_discovery_id) · [JA](../../../../ja/sdk/reference/python/tools.md#draft_vst3_tool_discovery_id) · [ZH](../../../../zh/sdk/reference/python/tools.md#draft_vst3_tool_discovery_id)
@@ -43,10 +87,12 @@ DraftClipVelocityEdit
 
 **Miembros públicos**
 
-- `track_id: str`
-- `clip_id: str`
-- `selected_note_ids: Sequence[str]`
-- `changes: Sequence[DraftVelocityChange]`
+| Declaración | Descripción |
+|---|---|
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `selected_note_ids: Sequence[str]` | — |
+| `changes: Sequence[DraftVelocityChange]` | — |
 
 **Usado por** [plan_draft_velocity_clip_edits](tools.md#plan_draft_velocity_clip_edits) · [write_draft_core_velocity_batch](tools.md#write_draft_core_velocity_batch) · [write_ostfp_velocity_batch](archive.md#write_ostfp_velocity_batch)
 
@@ -68,9 +114,11 @@ DraftCoreNoteSplitOutput
 
 **Miembros públicos**
 
-- `original: ByteSequence`
-- `output: ByteSequence`
-- `inspection: CoreInspection`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `inspection: CoreInspection` | — |
 
 **Usado por** [write_draft_core_note_splits](tools.md#write_draft_core_note_splits)
 
@@ -92,9 +140,11 @@ DraftCoreVelocityOutput
 
 **Miembros públicos**
 
-- `original: ByteSequence`
-- `output: ByteSequence`
-- `inspection: CoreInspection`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `inspection: CoreInspection` | — |
 
 **Usado por** [write_draft_core_comp_output_velocities](tools.md#write_draft_core_comp_output_velocities) · [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) · [write_draft_core_velocity_batch](tools.md#write_draft_core_velocity_batch)
 
@@ -118,13 +168,15 @@ DraftOstfpScaleHost
 
 **Miembros públicos**
 
-- `__init__(self, source: bytes, limits: OstfpLimits, *, candidate: bool=False)`
-- `snapshot(self) -> DraftOstfpScaleSnapshot` — En la pantalla de edición se muestra el estado y la modificación que el anfitrión mantiene actualmente.
-- `select(self, start_tick: int, end_tick: int) -> DraftOstfpScaleSelection` — Selecciona el objeto de operación y obtenga la elección vinculada al estado del momento.
-- `stage(self, selection: DraftOstfpScaleSelection, proposal: bytes) -> _Transaction` — Examinar las propuestas para la elección y crear transacciones de edición antes de la confirmación.
-- `commit(self, transaction: object) -> DraftOstfpScaleSnapshot` — La redacción que se está preparando se adaptará a la situación actual y obtendrá los resultados.
-- `discard(self, transaction: object) -> bool` — Descargar la edición previa.
-- `undo(self) -> DraftOstfpScaleSnapshot` — Se cancelan las ediciones antes de la confirmación y se recuperan después.
+| Declaración | Descripción |
+|---|---|
+| `__init__(self, source: bytes, limits: OstfpLimits, *, candidate: bool=False)` | — |
+| `snapshot(self) -> DraftOstfpScaleSnapshot` | En la pantalla de edición se muestra el estado y la modificación que el anfitrión mantiene actualmente. |
+| `select(self, start_tick: int, end_tick: int) -> DraftOstfpScaleSelection` | Selecciona el objeto de operación y obtenga la elección vinculada al estado del momento. |
+| `stage(self, selection: DraftOstfpScaleSelection, proposal: bytes) -> _Transaction` | Examinar las propuestas para la elección y crear transacciones de edición antes de la confirmación. |
+| `commit(self, transaction: object) -> DraftOstfpScaleSnapshot` | La redacción que se está preparando se adaptará a la situación actual y obtendrá los resultados. |
+| `discard(self, transaction: object) -> bool` | Descargar la edición previa. |
+| `undo(self) -> DraftOstfpScaleSnapshot` | Se cancelan las ediciones antes de la confirmación y se recuperan después. |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_scale_host.py#L29) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing)
 
@@ -144,8 +196,10 @@ DraftOstfpScaleSelection
 
 **Miembros públicos**
 
-- `revision: int`
-- `context: DraftScaleContext`
+| Declaración | Descripción |
+|---|---|
+| `revision: int` | — |
+| `context: DraftScaleContext` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_scale_host.py#L20)
 
@@ -165,8 +219,10 @@ DraftOstfpScaleSnapshot
 
 **Miembros públicos**
 
-- `revision: int`
-- `archive: ByteSequence`
+| Declaración | Descripción |
+|---|---|
+| `revision: int` | — |
+| `archive: ByteSequence` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_scale_host.py#L14)
 
@@ -186,12 +242,14 @@ DraftScaleContext
 
 **Miembros públicos**
 
-- `original: ByteSequence`
-- `ppq: int`
-- `start_tick: int`
-- `end_tick: int`
-- `chords: tuple[dict, ...]`
-- `scales: tuple[dict, ...]`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `ppq: int` | — |
+| `start_tick: int` | — |
+| `end_tick: int` | — |
+| `chords: tuple[dict, ...]` | — |
+| `scales: tuple[dict, ...]` | — |
 
 **Usado por** [encode_draft_scale_context](tools.md#encode_draft_scale_context) · [read_draft_scale_context](tools.md#read_draft_scale_context)
 
@@ -213,9 +271,11 @@ DraftVelocityChange
 
 **Miembros públicos**
 
-- `note_id: str`
-- `before: int | None`
-- `after: int`
+| Declaración | Descripción |
+|---|---|
+| `note_id: str` | — |
+| `before: int \| None` | — |
+| `after: int` | — |
 
 **Usado por** [parse_draft_velocity_changes](tools.md#parse_draft_velocity_changes) · [write_draft_core_comp_output_velocities](tools.md#write_draft_core_comp_output_velocities) · [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) · [write_ostfp_comp_output_velocities](archive.md#write_ostfp_comp_output_velocities) · [write_ostfp_note_velocities](archive.md#write_ostfp_note_velocities)
 
@@ -459,12 +519,14 @@ ProjectSyncClient
 
 **Miembros públicos**
 
-- `__init__(self, initial: ProjectSyncSnapshot)`
-- `snapshot: ProjectSyncSnapshot | None (property)` — En la pantalla de edición se muestra el estado y la modificación que el anfitrión mantiene actualmente. Devolver una vista fresca, o None durante el refresco y después de desaconear.
-- `notify(self, notice: Mapping[str, object]) -> bool` — Invalida la vista sobre un nuevo aviso para esta suscripción.
-- `read_request(self) -> dict[str, str | int] | None` — Devolver la suscripción y la revisión mínima para el lector host snapshot.
-- `accept(self, snapshot: ProjectSyncSnapshot) -> bool` — El anfitrión acepta las propuestas que confirman los permisos y el alcance de la redacción. Sólo aceptar una respuesta completa que satisfaga el último refresco destacado.
-- `disconnect(self) -> None` — Esconde la vista y ignore todas las respuestas tardías; reconecta con un nuevo cliente.
+| Declaración | Descripción |
+|---|---|
+| `__init__(self, initial: ProjectSyncSnapshot)` | — |
+| `snapshot: ProjectSyncSnapshot \| None (property)` | En la pantalla de edición se muestra el estado y la modificación que el anfitrión mantiene actualmente. Devolver una vista fresca, o None durante el refresco y después de desaconear. |
+| `notify(self, notice: Mapping[str, object]) -> bool` | Invalida la vista sobre un nuevo aviso para esta suscripción. |
+| `read_request(self) -> dict[str, str \| int] \| None` | Devolver la suscripción y la revisión mínima para el lector host snapshot. |
+| `accept(self, snapshot: ProjectSyncSnapshot) -> bool` | El anfitrión acepta las propuestas que confirman los permisos y el alcance de la redacción. Sólo aceptar una respuesta completa que satisfaga el último refresco destacado. |
+| `disconnect(self) -> None` | Esconde la vista y ignore todas las respuestas tardías; reconecta con un nuevo cliente. |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L107)
 
@@ -486,14 +548,16 @@ ProjectSyncHost
 
 **Miembros públicos**
 
-- `__init__(self, instance_id: str, views: Mapping[str, ByteSequence])`
-- `project_revision: int (property)`
-- `subscribe(self, scope: str) -> ProjectSyncSnapshot` — Registrar un alcance autorizado por el anfitrión y capturar su visión inicial.
-- `notice(self, subscription_id: str, after_revision: int) -> dict[str, str | int] | None` — Devolver el último aviso de cable de carbón sin consumirlo.
-- `read(self, subscription_id: str, minimum_revision: int) -> ProjectSyncSnapshot` — Descarga los puntos de verificación almacenados en el espacio de nombre especificado. Lea la visión autorizada completa en la actual revisión.
-- `publish_committed(self, expected_revision: int, views: Mapping[str, ByteSequence]) -> int` — Publica todas las proyecciones de un edit ya comprometido o Undo.
-- `unsubscribe(self, subscription_id: str) -> None` — Revoca una suscripción y descuida su aviso pendiente.
-- `close(self) -> None` — Se cierra la conexión con el archivo SQLite terminado. Terminar todas las suscripciones y rechazar las lecturas posteriores.
+| Declaración | Descripción |
+|---|---|
+| `__init__(self, instance_id: str, views: Mapping[str, ByteSequence])` | — |
+| `project_revision: int (property)` | — |
+| `subscribe(self, scope: str) -> ProjectSyncSnapshot` | Registrar un alcance autorizado por el anfitrión y capturar su visión inicial. |
+| `notice(self, subscription_id: str, after_revision: int) -> dict[str, str \| int] \| None` | Devolver el último aviso de cable de carbón sin consumirlo. |
+| `read(self, subscription_id: str, minimum_revision: int) -> ProjectSyncSnapshot` | Descarga los puntos de verificación almacenados en el espacio de nombre especificado. Lea la visión autorizada completa en la actual revisión. |
+| `publish_committed(self, expected_revision: int, views: Mapping[str, ByteSequence]) -> int` | Publica todas las proyecciones de un edit ya comprometido o Undo. |
+| `unsubscribe(self, subscription_id: str) -> None` | Revoca una suscripción y descuida su aviso pendiente. |
+| `close(self) -> None` | Se cierra la conexión con el archivo SQLite terminado. Terminar todas las suscripciones y rechazar las lecturas posteriores. |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L16)
 
@@ -513,9 +577,11 @@ ProjectSyncSnapshot
 
 **Miembros públicos**
 
-- `subscription_id: str`
-- `project_revision: int`
-- `view: ByteSequence`
+| Declaración | Descripción |
+|---|---|
+| `subscription_id: str` | — |
+| `project_revision: int` | — |
+| `view: ByteSequence` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L10)
 
@@ -755,8 +821,10 @@ ToolAgreement
 
 **Miembros públicos**
 
-- `revision: int`
-- `operations: list[str]`
+| Declaración | Descripción |
+|---|---|
+| `revision: int` | — |
+| `operations: list[str]` | — |
 
 **Usado por** [negotiate_draft_tool](tools.md#negotiate_draft_tool)
 
@@ -778,8 +846,10 @@ ToolCapabilities
 
 **Miembros públicos**
 
-- `revisions: Sequence[int]`
-- `operations: Sequence[ToolOperation]`
+| Declaración | Descripción |
+|---|---|
+| `revisions: Sequence[int]` | — |
+| `operations: Sequence[ToolOperation]` | — |
 
 **Usado por** [encode_draft_tool_proposal_request](tools.md#encode_draft_tool_proposal_request) · [negotiate_draft_tool](tools.md#negotiate_draft_tool) · [parse_draft_tool_description](tools.md#parse_draft_tool_description)
 
@@ -801,9 +871,11 @@ ToolOperation
 
 **Miembros públicos**
 
-- `operation: str`
-- `target: str`
-- `requiredHostFeatures: Sequence[str]`
+| Declaración | Descripción |
+|---|---|
+| `operation: str` | — |
+| `target: str` | — |
+| `requiredHostFeatures: Sequence[str]` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L13)
 
@@ -823,10 +895,12 @@ ToolProposalRequest
 
 **Miembros públicos**
 
-- `revision: int`
-- `operation: str`
-- `target: str`
-- `input: object`
+| Declaración | Descripción |
+|---|---|
+| `revision: int` | — |
+| `operation: str` | — |
+| `target: str` | — |
+| `input: object` | — |
 
 **Usado por** [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request)
 

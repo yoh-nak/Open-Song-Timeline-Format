@@ -10,7 +10,7 @@
 
 选择公开名称，查看操作约定与示例。
 
-[OSTF 全景图](../../../../../OVERVIEW.zh.md) · [按规范领域查找](#by-area)
+[OSTF 全景图](../../../../../OVERVIEW.zh.md) · [按规范领域查找](#by-area) · [A–Z](#公開名一覧--az)
 
 <a id="トラックを選んで読む--select-a-track"></a>
 ## 选择一个轨道
@@ -29,36 +29,39 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 <a id="目的から探す--by-task"></a>
 ## 按用途查找
 
-| 目标 | 首先调用的 API |
-|---|---|
-| 在歌唱编辑器中显示提前发出的辅音。 | [read_core_phoneme_window](score.md#read_core_phoneme_window) |
-| 在歌唱编辑器中把所选轨道的歌词显示在对应音符旁。 | [read_core_lyric_window](score.md#read_core_lyric_window) |
-| 查找钢琴卷帘选区中正在发声的已保存音符。 | [read_core_note_window](score.md#read_core_note_window) |
-| 显示每次经过同一小节时采用的音符。 | [read_core_visit_note_window](score.md#read_core_visit_note_window) |
-| 显示 Lite 旋律可见小节中的音符。 | [read_lite_note_window](migrate.md#read_lite_note_window) |
-| 拆分独立乐谱中的已有音符。 | [write_draft_core_note_splits](tools.md#write_draft_core_note_splits) |
-| 调整独立乐谱中选定音符的重音。 | [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) |
-| 对音频应用已保存的增益、延迟、硬削波或软饱和 | [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) |
-| 在乐谱指定位置读取表情轨。 | [sample_expression_source_lane](audio.md#sample_expression_source_lane) |
-| 在读取 Core 的应用中使用精简和弦谱或旋律。 | [expand_lite](migrate.md#expand_lite) |
-| 查看有反复和跳转的歌曲中各小节的演奏顺序。 | [inspect_score_performance_plan_route](sessions.md#inspect_score_performance_plan_route) |
-| 打开乐谱或工程并保留其原始字节。 | [open_project](archive.md#open_project) |
-| 把当前制作状态中的音乐数据交给 AI。 | [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot) |
-| 采纳局部编曲前核对改动是否限于允许范围。 | [verify_draft_generation_note_scope](generation.md#verify_draft_generation_note_scope) |
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [read_core_phoneme_window](score.md#read_core_phoneme_window) | 在歌唱编辑器中显示提前发出的辅音。 | 获取各音素的完整区间、片段偏移和歌词单元。 |
+| [read_core_lyric_window](score.md#read_core_lyric_window) | 在歌唱编辑器中把所选轨道的歌词显示在对应音符旁。 | 读取相交的音符，并用原始 ID 查明哪些音符共用一个音节。 |
+| [read_core_note_window](score.md#read_core_note_window) | 查找钢琴卷帘选区中正在发声的已保存音符。 | 读取相交音符的轨道、片段、音高或打击乐槽以及原始起止 tick，包括在选区之前开始的延音。 |
+| [read_core_visit_note_window](score.md#read_core_visit_note_window) | 显示每次经过同一小节时采用的音符。 | 对相交音符读取 Visit ID、原谱位置、音高或打击乐槽，以及应用各轨固定演奏、静音和截断后的演奏起止 tick。 |
+| [read_lite_note_window](migrate.md#read_lite_note_window) | 显示 Lite 旋律可见小节中的音符。 | 取得按 960 PPQ 展开的原始起止 tick、音高和明确指定的力度。 |
+| [write_draft_core_note_splits](tools.md#write_draft_core_note_splits) | 拆分独立乐谱中的已有音符。 | 得到已拆分指定片段内音符的 Core。可为各次起音指定起止位置和力度。 |
+| [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) | 调整独立乐谱中选定音符的重音。 | 得到更新了指定片段直属音符力度的 Core，音高、起点和时长均保留。 |
+| [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) | 对音频应用已保存的增益、延迟、硬削波或软饱和 | 提供采样率、通道数匹配的浮点 PCM，取得处理后 PCM、补偿量和尾部长度。部分输出还需核对已完成帧数。 |
+| [sample_expression_source_lane](audio.md#sample_expression_source_lane) | 在乐谱指定位置读取表情轨。 | 按保存的插值规则计算受支持的控制轨，取得尚未应用到目标的值。 |
+| [expand_lite](migrate.md#expand_lite) | 在读取 Core 的应用中使用精简和弦谱或旋律。 | 得到将小节与和弦展开为 tick 区间的 Core 乐谱。字节输入接口还保留原始 Lite 数据。 |
+| [inspect_score_performance_plan_route](sessions.md#inspect_score_performance_plan_route) | 查看有反复和跳转的歌曲中各小节的演奏顺序。 | 根据已保存有限演奏计划中的 Visit 和区间顺序，将原谱位置与演奏顺序对应起来。 |
+| [open_project](archive.md#open_project) | 打开乐谱或工程并保留其原始字节。 | 从字节判定版本和格式。独立文件可访问乐谱；包句柄可访问内嵌乐谱与素材。 |
+| [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot) | 把当前制作状态中的音乐数据交给 AI。 | 取得基于乐谱、有效演奏表情和 DSP 等的快照。若传输整个项目，请使用完整项目清单。 |
+| [verify_draft_generation_note_scope](generation.md#verify_draft_generation_note_scope) | 采纳局部编曲前核对改动是否限于允许范围。 | 检查音符范围或包差异，以判断是否采纳候选。 |
 
 <a id="分野別の全項目--all-entries-by-topic"></a>
 ### 按主题列出所有条目
 
-- [发现工具并提出编辑建议](tools.md) (41)
-- [交换更改并保存事务](exchange.md) (54)
-- [检查与恢复会话](sessions.md) (14)
-- [跟踪生成输入、候选与采用](generation.md) (83)
-- [解释演奏表情与处理音频](audio.md) (5)
-- [检查能力与可复现性](evidence.md) (22)
-- [读取 Lite 并转换格式](migrate.md) (93)
-- [打开工程并解析资源](archive.md) (123)
-- [读取乐谱、音符、时间与编辑历史](score.md) (52)
-- [保留原始字节并查看诊断](bytes.md) (6)
+| 主题 | API |
+|---|---|
+| [发现工具并提出编辑建议](tools.md) | 41 |
+| [交换更改并保存事务](exchange.md) | 54 |
+| [检查与恢复会话](sessions.md) | 15 |
+| [跟踪生成输入、候选与采用](generation.md) | 86 |
+| [解释演奏表情与处理音频](audio.md) | 5 |
+| [检查能力与可复现性](evidence.md) | 22 |
+| [读取 Lite 并转换格式](migrate.md) | 93 |
+| [打开工程并解析资源](archive.md) | 123 |
+| [读取乐谱、音符、时间与编辑历史](score.md) | 52 |
+| [保留原始字节并查看诊断](bytes.md) | 6 |
+
 
 <a id="by-area"></a>
 ## 按领域
@@ -69,1196 +72,1237 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 
 [查看该领域在全景图中的位置](../../../../../OVERVIEW.zh.md#lite)
 
-- [collapse_to_lite](migrate.md#collapse_to_lite)
-- [convert_core_to_lite](migrate.md#convert_core_to_lite)
-- [convert_lite_to_core](migrate.md#convert_lite_to_core)
-- [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite)
-- [expand_lite](migrate.md#expand_lite)
-- [expand_lite_bytes](migrate.md#expand_lite_bytes)
-- [LiteCollapseError](migrate.md#litecollapseerror)
-- [LiteCollapseIssue](migrate.md#litecollapseissue)
-- [LiteCollapseReason](migrate.md#litecollapsereason)
-- [LiteConversionLocations](migrate.md#liteconversionlocations)
-- [LiteCoreConversion](migrate.md#litecoreconversion)
-- [LiteExpansion](migrate.md#liteexpansion)
-- [LiteOmittedSongField](migrate.md#liteomittedsongfield)
-- [LiteWindowNote](migrate.md#litewindownote)
-- [project_core_to_lite](migrate.md#project_core_to_lite)
-- [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
-- [read_lite_note_window](migrate.md#read_lite_note_window)
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [collapse_to_lite](migrate.md#collapse_to_lite) | 把常规乐谱转成较小的 Lite 文件来分享。 | 仅对可重新展开还原逻辑内容的乐谱取得 Lite。按 Core 值或文件字节选择对应接口。 |
+| [convert_core_to_lite](migrate.md#convert_core_to_lite) | 把常规乐谱转成较小的 Lite 文件来分享。 | 仅对可重新展开还原逻辑内容的乐谱取得 Lite。按 Core 值或文件字节选择对应接口。 |
+| [convert_lite_to_core](migrate.md#convert_lite_to_core) | 把 Lite 歌曲作为 Core 文件交给其他 DAW。 | 识别原始 Lite 与转换结果，并保存 Core 的输出字节。 |
+| [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) | 检查是否能将包内乐谱作为 Lite 交付。 | 明确指定外层包的处理后尝试转换，同时保留原项目标识。 |
+| [expand_lite](migrate.md#expand_lite) | 在读取 Core 的应用中使用精简和弦谱或旋律。 | 得到将小节与和弦展开为 tick 区间的 Core 乐谱。字节输入接口还保留原始 Lite 数据。 |
+| [expand_lite_bytes](migrate.md#expand_lite_bytes) | 在读取 Core 的应用中使用精简和弦谱或旋律。 | 得到将小节与和弦展开为 tick 区间的 Core 乐谱。字节输入接口还保留原始 Lite 数据。 |
+| [LiteCollapseError](migrate.md#litecollapseerror) | 向作者解释乐谱中哪些部分无法转为 Lite。 | 查看无法表达的元素及原因，据此决定是否交付 Core 乐谱。 |
+| [LiteCollapseIssue](migrate.md#litecollapseissue) | 向作者解释乐谱中哪些部分无法转为 Lite。 | 查看无法表达的元素及原因，据此决定是否交付 Core 乐谱。 |
+| [LiteCollapseReason](migrate.md#litecollapsereason) | 向作者解释乐谱中哪些部分无法转为 Lite。 | 查看无法表达的元素及原因，据此决定是否交付 Core 乐谱。 |
+| [LiteConversionLocations](migrate.md#liteconversionlocations) | 把 Lite 歌曲作为 Core 文件交给其他 DAW。 | 识别原始 Lite 与转换结果，并保存 Core 的输出字节。 |
+| [LiteCoreConversion](migrate.md#litecoreconversion) | 把 Lite 歌曲作为 Core 文件交给其他 DAW。 | 识别原始 Lite 与转换结果，并保存 Core 的输出字节。 |
+| [LiteExpansion](migrate.md#liteexpansion) | 在读取 Core 的应用中使用精简和弦谱或旋律。 | 得到将小节与和弦展开为 tick 区间的 Core 乐谱。字节输入接口还保留原始 Lite 数据。 |
+| [LiteOmittedSongField](migrate.md#liteomittedsongfield) | 以 Lite 交换时允许省略部分歌曲信息。 | 可显式允许投影时省略特定 Song 字段。需完整往返时选择严格转换。 |
+| [LiteWindowNote](migrate.md#litewindownote) | 显示 Lite 旋律可见小节中的音符。 | 取得按 960 PPQ 展开的原始起止 tick、音高和明确指定的力度。 |
+| [project_core_to_lite](migrate.md#project_core_to_lite) | 以 Lite 交换时允许省略部分歌曲信息。 | 可显式允许投影时省略特定 Song 字段。需完整往返时选择严格转换。 |
+| [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite) | 将仅含 Score 的项目导出为乐队使用的 Lite 文件 | 只省略获准的歌曲副标题、说明或语言列表，并记录其位置与源项目。存在素材或制作文档时停止转换。 |
+| [read_lite_note_window](migrate.md#read_lite_note_window) | 显示 Lite 旋律可见小节中的音符。 | 取得按 960 PPQ 展开的原始起止 tick、音高和明确指定的力度。 |
 
 ### Core
 
 [查看该领域在全景图中的位置](../../../../../OVERVIEW.zh.md#core)
 
-- [add_core_subtitle](score.md#add_core_subtitle)
-- [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle)
-- [collapse_to_lite](migrate.md#collapse_to_lite)
-- [convert_core_to_lite](migrate.md#convert_core_to_lite)
-- [convert_lite_to_core](migrate.md#convert_lite_to_core)
-- [CoreInspection](score.md#coreinspection)
-- [CoreInterchangeInspection](score.md#coreinterchangeinspection)
-- [CoreLyricWindow](score.md#corelyricwindow)
-- [CoreMigrationSource](score.md#coremigrationsource)
-- [CoreResourceStructureDiagnostic](score.md#coreresourcestructurediagnostic)
-- [CoreResourceStructureInspection](score.md#coreresourcestructureinspection)
-- [CoreSongReferenceInspection](score.md#coresongreferenceinspection)
-- [CoreSpecialTrackReferenceInspection](score.md#corespecialtrackreferenceinspection)
-- [CoreSubtitleEditPreview](score.md#coresubtitleeditpreview)
-- [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview)
-- [CoreTakeGroupDiagnostic](score.md#coretakegroupdiagnostic)
-- [CoreTakeGroupInspection](score.md#coretakegroupinspection)
-- [CoreTitleEditPreview](score.md#coretitleeditpreview)
-- [CoreVisitNote](score.md#corevisitnote)
-- [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection)
-- [CoreWindowAlignment](score.md#corewindowalignment)
-- [CoreWindowMidiEvent](score.md#corewindowmidievent)
-- [CoreWindowNote](score.md#corewindownote)
-- [CoreWindowPhoneme](score.md#corewindowphoneme)
-- [DraftClipVelocityEdit](tools.md#draftclipvelocityedit)
-- [DraftCoreBaselineProjection](migrate.md#draftcorebaselineprojection)
-- [DraftCoreNoteSplitOutput](tools.md#draftcorenotesplitoutput)
-- [DraftCoreVelocityOutput](tools.md#draftcorevelocityoutput)
-- [DraftScaleContext](tools.md#draftscalecontext)
-- [DraftTimeMapEvaluation](score.md#drafttimemapevaluation)
-- [DraftVelocityChange](tools.md#draftvelocitychange)
-- [encode_draft_scale_context](tools.md#encode_draft_scale_context)
-- [evaluate_draft_core_time_map](score.md#evaluate_draft_core_time_map)
-- [evaluate_draft_ostfp_time_map](score.md#evaluate_draft_ostfp_time_map)
-- [expand_lite](migrate.md#expand_lite)
-- [expand_lite_bytes](migrate.md#expand_lite_bytes)
-- [inspect_core](score.md#inspect_core)
-- [inspect_core_migration_source](score.md#inspect_core_migration_source)
-- [inspect_draft_core_comp_note_links](tools.md#inspect_draft_core_comp_note_links)
-- [inspect_native_core_candidate](score.md#inspect_native_core_candidate)
-- [inspect_native_core_draft](score.md#inspect_native_core_draft)
-- [inspect_ostfp_velocity_edit_scope](archive.md#inspect_ostfp_velocity_edit_scope)
-- [inspect_score_performance_plan_route](sessions.md#inspect_score_performance_plan_route)
-- [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
-- [interpret_expression_velocity](audio.md#interpret_expression_velocity)
-- [LiteConversionLocations](migrate.md#liteconversionlocations)
-- [LiteCoreConversion](migrate.md#litecoreconversion)
-- [LiteExpansion](migrate.md#liteexpansion)
-- [LiteOmittedSongField](migrate.md#liteomittedsongfield)
-- [migrate_core_to_native_draft](migrate.md#migrate_core_to_native_draft)
-- [migrate_core_with_supplied_resources](migrate.md#migrate_core_with_supplied_resources)
-- [migrate_draft_core_to_candidate](migrate.md#migrate_draft_core_to_candidate)
-- [NativeCoreMigration](migrate.md#nativecoremigration)
-- [open_project](archive.md#open_project)
-- [OstfpCoreResourceStructureDiagnostic](archive.md#ostfpcoreresourcestructurediagnostic)
-- [OstfpCoreResourceStructureInspection](archive.md#ostfpcoreresourcestructureinspection)
-- [OstfpFixedVisitEvents](archive.md#ostfpfixedvisitevents)
-- [OstfpFixedVisitGate](archive.md#ostfpfixedvisitgate)
-- [OstfpFixedVisitMidiEvent](archive.md#ostfpfixedvisitmidievent)
-- [OstfpMidiEntryOrder](archive.md#ostfpmidientryorder)
-- [OstfpMidiEntryProgram](archive.md#ostfpmidientryprogram)
-- [OstfpMidiEntryState](archive.md#ostfpmidientrystate)
-- [OstfpMidiEntryWarning](archive.md#ostfpmidientrywarning)
-- [OstfpScoreSubtitleEditPreview](archive.md#ostfpscoresubtitleeditpreview)
-- [OstfpScoreSubtitlePresenceEditPreview](archive.md#ostfpscoresubtitlepresenceeditpreview)
-- [OstfpScoreTitleEditPreview](archive.md#ostfpscoretitleeditpreview)
-- [OstfpScoreTitleImpact](archive.md#ostfpscoretitleimpact)
-- [OstfpVelocityEditReview](archive.md#ostfpvelocityeditreview)
-- [OstfpVelocityEditReviewError](archive.md#ostfpvelocityeditreviewerror)
-- [OstfpVelocityEditScope](archive.md#ostfpvelocityeditscope)
-- [OstfpVisitPlaybackInspection](archive.md#ostfpvisitplaybackinspection)
-- [OstfpVisitScoreTrackInspection](archive.md#ostfpvisitscoretrackinspection)
-- [package_score](archive.md#package_score)
-- [parse_draft_note_splits](tools.md#parse_draft_note_splits)
-- [parse_draft_scale_additions](tools.md#parse_draft_scale_additions)
-- [parse_draft_velocity_changes](tools.md#parse_draft_velocity_changes)
-- [plan_draft_velocity_clip_edits](tools.md#plan_draft_velocity_clip_edits)
-- [preview_core_subtitle_addition](score.md#preview_core_subtitle_addition)
-- [preview_core_subtitle_edit](score.md#preview_core_subtitle_edit)
-- [preview_core_subtitle_removal](score.md#preview_core_subtitle_removal)
-- [preview_core_title_edit](score.md#preview_core_title_edit)
-- [preview_ostfp_score_subtitle_addition](archive.md#preview_ostfp_score_subtitle_addition)
-- [preview_ostfp_score_subtitle_edit](archive.md#preview_ostfp_score_subtitle_edit)
-- [preview_ostfp_score_subtitle_removal](archive.md#preview_ostfp_score_subtitle_removal)
-- [preview_ostfp_score_title_edit](archive.md#preview_ostfp_score_title_edit)
-- [project_candidate_core_to_baseline](migrate.md#project_candidate_core_to_baseline)
-- [project_core_to_lite](migrate.md#project_core_to_lite)
-- [project_draft_core_to_baseline](migrate.md#project_draft_core_to_baseline)
-- [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
-- [project_ostfp_to_score](migrate.md#project_ostfp_to_score)
-- [read_core_lyric_window](score.md#read_core_lyric_window)
-- [read_core_midi_event_window](score.md#read_core_midi_event_window)
-- [read_core_note_window](score.md#read_core_note_window)
-- [read_core_phoneme_window](score.md#read_core_phoneme_window)
-- [read_core_visit_note_window](score.md#read_core_visit_note_window)
-- [read_draft_scale_context](tools.md#read_draft_scale_context)
-- [remove_core_subtitle](score.md#remove_core_subtitle)
-- [remove_ostfp_score_subtitle](archive.md#remove_ostfp_score_subtitle)
-- [replace_candidate_core_title](score.md#replace_candidate_core_title)
-- [replace_candidate_score_title](archive.md#replace_candidate_score_title)
-- [replace_core_subtitle](score.md#replace_core_subtitle)
-- [replace_core_title](score.md#replace_core_title)
-- [replace_draft_score_title_and_reissue_evidence](archive.md#replace_draft_score_title_and_reissue_evidence)
-- [replace_minimal_ostfp_score_title](archive.md#replace_minimal_ostfp_score_title)
-- [replace_ostfp_score_subtitle](archive.md#replace_ostfp_score_subtitle)
-- [replace_ostfp_score_title](archive.md#replace_ostfp_score_title)
-- [resolve_draft_core_comp_output_notes](tools.md#resolve_draft_core_comp_output_notes)
-- [resolve_draft_core_velocity_comp_spans](tools.md#resolve_draft_core_velocity_comp_spans)
-- [resolve_draft_velocity_comp_spans](tools.md#resolve_draft_velocity_comp_spans)
-- [resolve_draft_velocity_owner_notes](tools.md#resolve_draft_velocity_owner_notes)
-- [resolve_draft_velocity_owner_spans](tools.md#resolve_draft_velocity_owner_spans)
-- [resolve_draft_velocity_scope](tools.md#resolve_draft_velocity_scope)
-- [resolve_draft_velocity_target_range](tools.md#resolve_draft_velocity_target_range)
-- [ScoreProjection](migrate.md#scoreprojection)
-- [set_candidate_core_subtitle](score.md#set_candidate_core_subtitle)
-- [set_candidate_score_subtitle](archive.md#set_candidate_score_subtitle)
-- [set_draft_score_subtitle_and_reissue_evidence](archive.md#set_draft_score_subtitle_and_reissue_evidence)
-- [stage_draft_note_splits](tools.md#stage_draft_note_splits)
-- [stage_draft_scale_additions](tools.md#stage_draft_scale_additions)
-- [validate_candidate_core_take_groups](score.md#validate_candidate_core_take_groups)
-- [validate_core_interchange](score.md#validate_core_interchange)
-- [validate_core_resource_structure](score.md#validate_core_resource_structure)
-- [validate_core_song_references](score.md#validate_core_song_references)
-- [validate_core_special_track_references](score.md#validate_core_special_track_references)
-- [validate_core_take_groups](score.md#validate_core_take_groups)
-- [validate_core_vocal_references](score.md#validate_core_vocal_references)
-- [validate_ostfp_core_resource_structure](archive.md#validate_ostfp_core_resource_structure)
-- [write_draft_core_comp_output_velocities](tools.md#write_draft_core_comp_output_velocities)
-- [write_draft_core_note_splits](tools.md#write_draft_core_note_splits)
-- [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities)
-- [write_draft_core_scale_additions](tools.md#write_draft_core_scale_additions)
-- [write_draft_core_velocity_batch](tools.md#write_draft_core_velocity_batch)
-- [write_ostfp_comp_output_velocities](archive.md#write_ostfp_comp_output_velocities)
-- [write_ostfp_note_splits](archive.md#write_ostfp_note_splits)
-- [write_ostfp_note_velocities](archive.md#write_ostfp_note_velocities)
-- [write_ostfp_scale_additions](archive.md#write_ostfp_scale_additions)
-- [write_ostfp_velocity_batch](archive.md#write_ostfp_velocity_batch)
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [add_core_subtitle](score.md#add_core_subtitle) | 为尚未设置副标题的乐谱添加副标题。 | 得到添加了副标题的乐谱或项目字节。 |
+| [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle) | 为尚未设置副标题的乐谱添加副标题。 | 得到添加了副标题的乐谱或项目字节。 |
+| [collapse_to_lite](migrate.md#collapse_to_lite) | 把常规乐谱转成较小的 Lite 文件来分享。 | 仅对可重新展开还原逻辑内容的乐谱取得 Lite。按 Core 值或文件字节选择对应接口。 |
+| [convert_core_to_lite](migrate.md#convert_core_to_lite) | 把常规乐谱转成较小的 Lite 文件来分享。 | 仅对可重新展开还原逻辑内容的乐谱取得 Lite。按 Core 值或文件字节选择对应接口。 |
+| [convert_lite_to_core](migrate.md#convert_lite_to_core) | 把 Lite 歌曲作为 Core 文件交给其他 DAW。 | 识别原始 Lite 与转换结果，并保存 Core 的输出字节。 |
+| [CoreInspection](score.md#coreinspection) | 显示独立乐谱的基本信息，同时保留原始数据。 | 读取受支持 Core 乐谱的曲名、版本、PPQ 和未经修改的字节序列。 |
+| [CoreInterchangeInspection](score.md#coreinterchangeinspection) | 检查乐谱中记录的外部格式来源资料与目标。 | 检查原资料引用、摘要与目标，识别所需资源及待处理目标。 |
+| [CoreLyricWindow](score.md#corelyricwindow) | 将所选唱段连同歌词发送给另一个编辑器。 | 获取音符（含无歌词音符）、对齐组以及按单元 ID 索引的歌词文本。 |
+| [CoreMigrationSource](score.md#coremigrationsource) | 迁移旧版 Score 前查找阻碍项。 | 可查看原件、版本、素材声明及阻碍迁移的条目。 |
+| [CoreResourceStructureDiagnostic](score.md#coreresourcestructurediagnostic) | 向用户标明独立乐谱中资源声明的问题位置。 | 检查目标资源条目，通过诊断位置追踪结构问题。 |
+| [CoreResourceStructureInspection](score.md#coreresourcestructureinspection) | 向用户标明独立乐谱中资源声明的问题位置。 | 检查目标资源条目，通过诊断位置追踪结构问题。 |
+| [CoreSongReferenceInspection](score.md#coresongreferenceinspection) | 核对歌曲信息引用的旋律轨道或歌词文档。 | 查看受检的 Song 引用能否解析。 |
+| [CoreSpecialTrackReferenceInspection](score.md#corespecialtrackreferenceinspection) | 打开专用轨道前核对其引用。 | 检查引用能否解析到对应声部、文档等目标。 |
+| [CoreSubtitleEditPreview](score.md#coresubtitleeditpreview) | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 |
+| [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
+| [CoreTakeGroupDiagnostic](score.md#coretakegroupdiagnostic) | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 |
+| [CoreTakeGroupInspection](score.md#coretakegroupinspection) | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 |
+| [CoreTitleEditPreview](score.md#coretitleeditpreview) | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 |
+| [CoreVisitNote](score.md#corevisitnote) | 区分同一谱面音符的多次演奏。 | 用 Visit ID 和演奏位置区分各次出现，并通过 note 追溯原片段、音符 ID 及编辑前区间。 |
+| [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection) | 向歌声软件交付数据前，核对歌词、声部与音符。 | 确定受检歌唱引用是否与乐谱内相应目标一致。 |
+| [CoreWindowAlignment](score.md#corewindowalignment) | 显示一个音节在哪几个音符上延唱。 | 获取原始音符及单元 ID 列表，包括区间外的音符，并读取可选的声部 ID。 |
+| [CoreWindowMidiEvent](score.md#corewindowmidievent) | 按类型查看同时发生的操作，核对作者写入的通道及目标音符。 | 获得源 tick、片段内偏移、该类型的原始数值及已写入的通道、顺序与目标音符 ID。 |
+| [CoreWindowNote](score.md#corewindownote) | 查找钢琴卷帘选区中正在发声的已保存音符。 | 读取相交音符的轨道、片段、音高或打击乐槽以及原始起止 tick，包括在选区之前开始的延音。 |
+| [CoreWindowPhoneme](score.md#corewindowphoneme) | 把作者写入的音素及原始时刻交给其他编辑器。 | 读取符号、音标体系、单元 ID、可选音符 ID、时间及指定的同刻顺序。 |
+| [DraftClipVelocityEdit](tools.md#draftclipvelocityedit) | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 |
+| [DraftCoreBaselineProjection](migrate.md#draftcorebaselineprojection) | 向只读 5.4 的旧 DAW 发送受支持的 6.0 乐谱。 | 在回迁可重现原谱的范围内，得到 5.4 Core 投影。 |
+| [DraftCoreNoteSplitOutput](tools.md#draftcorenotesplitoutput) | 分割音符后，在保存前对比编辑前后的独立乐谱。 | 查看分割前原件、分割后输出及重新读取的检查结果。 |
+| [DraftCoreVelocityOutput](tools.md#draftcorevelocityoutput) | 保存独立乐谱前复核力度编辑结果。 | 可查看原件与更新字节，以及重新读取新乐谱的检查结果。 |
+| [DraftScaleContext](tools.md#draftscalecontext) | 把选中小节的和弦与音阶交给工具。 | 按原有范围和顺序读取相交的和声事件，然后将上下文编码到提案请求。 |
+| [DraftTimeMapEvaluation](score.md#drafttimemapevaluation) | 将草案乐谱或项目中的位置换算到另一时间坐标。 | 计算保存的时间映射并取得对应坐标；按独立乐谱或项目包选择入口。 |
+| [DraftVelocityChange](tools.md#draftvelocitychange) | 查看工具的力度提案将改变哪些音符。 | 对照每个目标音符与建议力度，核实其选区和归属。 |
+| [encode_draft_scale_context](tools.md#encode_draft_scale_context) | 把选中小节的和弦与音阶交给工具。 | 按原有范围和顺序读取相交的和声事件，然后将上下文编码到提案请求。 |
+| [evaluate_draft_core_time_map](score.md#evaluate_draft_core_time_map) | 将草案乐谱或项目中的位置换算到另一时间坐标。 | 计算保存的时间映射并取得对应坐标；按独立乐谱或项目包选择入口。 |
+| [evaluate_draft_ostfp_time_map](score.md#evaluate_draft_ostfp_time_map) | 将草案乐谱或项目中的位置换算到另一时间坐标。 | 计算保存的时间映射并取得对应坐标；按独立乐谱或项目包选择入口。 |
+| [expand_lite](migrate.md#expand_lite) | 在读取 Core 的应用中使用精简和弦谱或旋律。 | 得到将小节与和弦展开为 tick 区间的 Core 乐谱。字节输入接口还保留原始 Lite 数据。 |
+| [expand_lite_bytes](migrate.md#expand_lite_bytes) | 在读取 Core 的应用中使用精简和弦谱或旋律。 | 得到将小节与和弦展开为 tick 区间的 Core 乐谱。字节输入接口还保留原始 Lite 数据。 |
+| [inspect_core](score.md#inspect_core) | 显示独立乐谱的基本信息，同时保留原始数据。 | 读取受支持 Core 乐谱的曲名、版本、PPQ 和未经修改的字节序列。 |
+| [inspect_core_migration_source](score.md#inspect_core_migration_source) | 迁移旧版 Score 前查找阻碍项。 | 可查看原件、版本、素材声明及阻碍迁移的条目。 |
+| [inspect_draft_core_comp_note_links](tools.md#inspect_draft_core_comp_note_links) | 追踪 comp 输出音符来自哪条原始 take。 | 根据 take 与输出音符的对应关系找出需编辑的输出音符。 |
+| [inspect_native_core_candidate](score.md#inspect_native_core_candidate) | 按 Core 6.0.0 指定版本读取独立乐谱。 | 核对版本头和支持范围，取得原始字节及基本信息。 |
+| [inspect_native_core_draft](score.md#inspect_native_core_draft) | 打开早期实验版 Core 文档。 | 通过对应草案标识的读取入口取得原件及乐谱概览。 |
+| [inspect_ostfp_velocity_edit_scope](archive.md#inspect_ostfp_velocity_edit_scope) | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 |
+| [inspect_score_performance_plan_route](sessions.md#inspect_score_performance_plan_route) | 查看有反复和跳转的歌曲中各小节的演奏顺序。 | 根据已保存有限演奏计划中的 Visit 和区间顺序，将原谱位置与演奏顺序对应起来。 |
+| [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource) | 按 ID 检查收到的文件是否匹配独立 Core 资源 | 读取保存的 URI 与所供字节的哈希；不匹配时返回诊断。 |
+| [interpret_expression_velocity](audio.md#interpret_expression_velocity) | 根据表情提出 MIDI 音符力度。 | 在受支持的 Expression 条件下计算力度。修改原音符需另用写入操作。 |
+| [LiteConversionLocations](migrate.md#liteconversionlocations) | 把 Lite 歌曲作为 Core 文件交给其他 DAW。 | 识别原始 Lite 与转换结果，并保存 Core 的输出字节。 |
+| [LiteCoreConversion](migrate.md#litecoreconversion) | 把 Lite 歌曲作为 Core 文件交给其他 DAW。 | 识别原始 Lite 与转换结果，并保存 Core 的输出字节。 |
+| [LiteExpansion](migrate.md#liteexpansion) | 在读取 Core 的应用中使用精简和弦谱或旋律。 | 得到将小节与和弦展开为 tick 区间的 Core 乐谱。字节输入接口还保留原始 Lite 数据。 |
+| [LiteOmittedSongField](migrate.md#liteomittedsongfield) | 以 Lite 交换时允许省略部分歌曲信息。 | 可显式允许投影时省略特定 Song 字段。需完整往返时选择严格转换。 |
+| [migrate_core_to_native_draft](migrate.md#migrate_core_to_native_draft) | 将独立 5.4 乐谱迁移到受支持的 6.0 草案格式。 | 识别并保留迁移后的 Core 和原始 5.4 资料。 |
+| [migrate_core_with_supplied_resources](migrate.md#migrate_core_with_supplied_resources) | 连同本地录音迁移旧歌曲文件 | 按 ID 核对所有素材，获得保留原相对 URI 的歌曲文件和已核对的素材。 |
+| [migrate_draft_core_to_candidate](migrate.md#migrate_draft_core_to_candidate) | 将草案格式的乐谱或项目包迁移到后续候选格式。 | 在支持范围内得到候选格式的输出。未修改的包成员保留原始字节。 |
+| [NativeCoreMigration](migrate.md#nativecoremigration) | 将独立 5.4 乐谱迁移到受支持的 6.0 草案格式。 | 识别并保留迁移后的 Core 和原始 5.4 资料。 |
+| [open_project](archive.md#open_project) | 打开乐谱或工程并保留其原始字节。 | 从字节判定版本和格式。独立文件可访问乐谱；包句柄可访问内嵌乐谱与素材。 |
+| [OstfpCoreResourceStructureDiagnostic](archive.md#ostfpcoreresourcestructurediagnostic) | 查找内嵌乐谱中的无效资源声明。 | 通过目标成员和诊断位置找到需修正的声明。 |
+| [OstfpCoreResourceStructureInspection](archive.md#ostfpcoreresourcestructureinspection) | 查找内嵌乐谱中的无效资源声明。 | 通过目标成员和诊断位置找到需修正的声明。 |
+| [OstfpFixedVisitEvents](archive.md#ostfpfixedvisitevents) | 调度跨越有限 Visit 边界的 MIDI 音符和事件。 | 将 Visit 内的起音、止音和离散事件对应到原始轨道、片段与音符。 |
+| [OstfpFixedVisitGate](archive.md#ostfpfixedvisitgate) | 调度跨越有限 Visit 边界的 MIDI 音符和事件。 | 将 Visit 内的起音、止音和离散事件对应到原始轨道、片段与音符。 |
+| [OstfpFixedVisitMidiEvent](archive.md#ostfpfixedvisitmidievent) | 调度跨越有限 Visit 边界的 MIDI 音符和事件。 | 将 Visit 内的起音、止音和离散事件对应到原始轨道、片段与音符。 |
+| [OstfpMidiEntryOrder](archive.md#ostfpmidientryorder) | 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。 | 查看进入位置的事件顺序、音色库、程序号、延续值和不确定项。 |
+| [OstfpMidiEntryProgram](archive.md#ostfpmidientryprogram) | 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。 | 查看进入位置的事件顺序、音色库、程序号、延续值和不确定项。 |
+| [OstfpMidiEntryState](archive.md#ostfpmidientrystate) | 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。 | 查看进入位置的事件顺序、音色库、程序号、延续值和不确定项。 |
+| [OstfpMidiEntryWarning](archive.md#ostfpmidientrywarning) | 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。 | 查看进入位置的事件顺序、音色库、程序号、延续值和不确定项。 |
+| [OstfpScoreSubtitleEditPreview](archive.md#ostfpscoresubtitleeditpreview) | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 |
+| [OstfpScoreSubtitlePresenceEditPreview](archive.md#ostfpscoresubtitlepresenceeditpreview) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
+| [OstfpScoreTitleEditPreview](archive.md#ostfpscoretitleeditpreview) | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 |
+| [OstfpScoreTitleImpact](archive.md#ostfpscoretitleimpact) | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 |
+| [OstfpVelocityEditReview](archive.md#ostfpvelocityeditreview) | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 |
+| [OstfpVelocityEditReviewError](archive.md#ostfpvelocityeditreviewerror) | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 |
+| [OstfpVelocityEditScope](archive.md#ostfpvelocityeditscope) | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 |
+| [OstfpVisitPlaybackInspection](archive.md#ostfpvisitplaybackinspection) | 判断同一小节重奏时各轨道是否发声。 | 结合同次 Visit 的实现方式、独奏状态和主输出路由判断。 |
+| [OstfpVisitScoreTrackInspection](archive.md#ostfpvisitscoretrackinspection) | 判断同一小节重奏时各轨道是否发声。 | 结合同次 Visit 的实现方式、独奏状态和主输出路由判断。 |
+| [package_score](archive.md#package_score) | 把手头的独立乐谱以项目形式交付。 | 得到保留乐谱原件并已创建 Manifest、重新读取核对的 OSTFP。 |
+| [parse_draft_note_splits](tools.md#parse_draft_note_splits) | 接收将长音拆成多次起音的提案。 | 读取每个分段相对原音符的起点、终点与力度。 |
+| [parse_draft_scale_additions](tools.md#parse_draft_scale_additions) | 核对建议的音阶将放在所选小节的什么位置。 | 将建议音阶的 ID、起点与时长同现有布局对照。 |
+| [parse_draft_velocity_changes](tools.md#parse_draft_velocity_changes) | 查看工具的力度提案将改变哪些音符。 | 对照每个目标音符与建议力度，核实其选区和归属。 |
+| [plan_draft_velocity_clip_edits](tools.md#plan_draft_velocity_clip_edits) | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 |
+| [preview_core_subtitle_addition](score.md#preview_core_subtitle_addition) | 向歌曲添加首个副标题前预览修改。 | 取得新增副标题的预览，并与原件标识比对。 |
+| [preview_core_subtitle_edit](score.md#preview_core_subtitle_edit) | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 |
+| [preview_core_subtitle_removal](score.md#preview_core_subtitle_removal) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
+| [preview_core_title_edit](score.md#preview_core_title_edit) | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 |
+| [preview_ostfp_score_subtitle_addition](archive.md#preview_ostfp_score_subtitle_addition) | 向歌曲添加首个副标题前预览修改。 | 取得新增副标题的预览，并与原件标识比对。 |
+| [preview_ostfp_score_subtitle_edit](archive.md#preview_ostfp_score_subtitle_edit) | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 |
+| [preview_ostfp_score_subtitle_removal](archive.md#preview_ostfp_score_subtitle_removal) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
+| [preview_ostfp_score_title_edit](archive.md#preview_ostfp_score_title_edit) | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 |
+| [project_candidate_core_to_baseline](migrate.md#project_candidate_core_to_baseline) | 向只读 5.4 的旧 DAW 发送受支持的 6.0 乐谱。 | 在回迁可重现原谱的范围内，得到 5.4 Core 投影。 |
+| [project_core_to_lite](migrate.md#project_core_to_lite) | 以 Lite 交换时允许省略部分歌曲信息。 | 可显式允许投影时省略特定 Song 字段。需完整往返时选择严格转换。 |
+| [project_draft_core_to_baseline](migrate.md#project_draft_core_to_baseline) | 向只读 5.4 的旧 DAW 发送受支持的 6.0 乐谱。 | 在回迁可重现原谱的范围内，得到 5.4 Core 投影。 |
+| [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite) | 将仅含 Score 的项目导出为乐队使用的 Lite 文件 | 只省略获准的歌曲副标题、说明或语言列表，并记录其位置与源项目。存在素材或制作文档时停止转换。 |
+| [project_ostfp_to_score](migrate.md#project_ostfp_to_score) | 只将含素材项目中的乐谱交给另一应用。 | 提取当前乐谱，同时单独保留原始 OSTFP。 |
+| [read_core_lyric_window](score.md#read_core_lyric_window) | 在歌唱编辑器中把所选轨道的歌词显示在对应音符旁。 | 读取相交的音符，并用原始 ID 查明哪些音符共用一个音节。 |
+| [read_core_midi_event_window](score.md#read_core_midi_event_window) | 在控制器轨中显示所选片段的 CC、触后和弯音控制点。 | 获得选区内各条操作的原始 MIDI 值与源位置。 |
+| [read_core_note_window](score.md#read_core_note_window) | 查找钢琴卷帘选区中正在发声的已保存音符。 | 读取相交音符的轨道、片段、音高或打击乐槽以及原始起止 tick，包括在选区之前开始的延音。 |
+| [read_core_phoneme_window](score.md#read_core_phoneme_window) | 在歌唱编辑器中显示提前发出的辅音。 | 获取各音素的完整区间、片段偏移和歌词单元。 |
+| [read_core_visit_note_window](score.md#read_core_visit_note_window) | 显示每次经过同一小节时采用的音符。 | 对相交音符读取 Visit ID、原谱位置、音高或打击乐槽，以及应用各轨固定演奏、静音和截断后的演奏起止 tick。 |
+| [read_draft_scale_context](tools.md#read_draft_scale_context) | 把选中小节的和弦与音阶交给工具。 | 按原有范围和顺序读取相交的和声事件，然后将上下文编码到提案请求。 |
+| [remove_core_subtitle](score.md#remove_core_subtitle) | 删除已保存的副标题。 | 得到已移除副标题字段的输出。 |
+| [remove_ostfp_score_subtitle](archive.md#remove_ostfp_score_subtitle) | 删除已保存的副标题。 | 得到已移除副标题字段的输出。 |
+| [replace_candidate_core_title](score.md#replace_candidate_core_title) | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 |
+| [replace_candidate_score_title](archive.md#replace_candidate_score_title) | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 |
+| [replace_core_subtitle](score.md#replace_core_subtitle) | 修正已有副标题的文字。 | 得到已替换目标副标题的输出。 |
+| [replace_core_title](score.md#replace_core_title) | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 |
+| [replace_draft_score_title_and_reissue_evidence](archive.md#replace_draft_score_title_and_reissue_evidence) | 修改草案项目乐谱的标题或副标题，并保持依赖文档一致。 | 执行受支持的元数据编辑并重新生成证据，通过编辑选项指定关联渲染的处理方式。 |
+| [replace_minimal_ostfp_score_title](archive.md#replace_minimal_ostfp_score_title) | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 |
+| [replace_ostfp_score_subtitle](archive.md#replace_ostfp_score_subtitle) | 修正已有副标题的文字。 | 得到已替换目标副标题的输出。 |
+| [replace_ostfp_score_title](archive.md#replace_ostfp_score_title) | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 |
+| [resolve_draft_core_comp_output_notes](tools.md#resolve_draft_core_comp_output_notes) | 追踪 comp 输出音符来自哪条原始 take。 | 根据 take 与输出音符的对应关系找出需编辑的输出音符。 |
+| [resolve_draft_core_velocity_comp_spans](tools.md#resolve_draft_core_velocity_comp_spans) | 编辑中途切换 take 的选区内的音符力度。 | 将 comp 的每段区间与所属 take 对应，确定力度编辑范围。 |
+| [resolve_draft_velocity_comp_spans](tools.md#resolve_draft_velocity_comp_spans) | 编辑中途切换 take 的选区内的音符力度。 | 将 comp 的每段区间与所属 take 对应，确定力度编辑范围。 |
+| [resolve_draft_velocity_owner_notes](tools.md#resolve_draft_velocity_owner_notes) | 按所属 take 或轨道拆分待编辑选区。 | 取得各所有者对应的音符和时间区间，避免误改其他声部。 |
+| [resolve_draft_velocity_owner_spans](tools.md#resolve_draft_velocity_owner_spans) | 按所属 take 或轨道拆分待编辑选区。 | 取得各所有者对应的音符和时间区间，避免误改其他声部。 |
+| [resolve_draft_velocity_scope](tools.md#resolve_draft_velocity_scope) | 按轨道、take 或选区确定可编辑的音符。 | 定位目标 tick 区间与音符，限定力度提案的作用范围。 |
+| [resolve_draft_velocity_target_range](tools.md#resolve_draft_velocity_target_range) | 按轨道、take 或选区确定可编辑的音符。 | 定位目标 tick 区间与音符，限定力度提案的作用范围。 |
+| [ScoreProjection](migrate.md#scoreprojection) | 只将含素材项目中的乐谱交给另一应用。 | 提取当前乐谱，同时单独保留原始 OSTFP。 |
+| [set_candidate_core_subtitle](score.md#set_candidate_core_subtitle) | 为独立 6.0 乐谱或受支持的项目包设置副标题。 | 取得单独的编辑输出，保留原始输入。 |
+| [set_candidate_score_subtitle](archive.md#set_candidate_score_subtitle) | 为独立 6.0 乐谱或受支持的项目包设置副标题。 | 取得单独的编辑输出，保留原始输入。 |
+| [set_draft_score_subtitle_and_reissue_evidence](archive.md#set_draft_score_subtitle_and_reissue_evidence) | 修改草案项目乐谱的标题或副标题，并保持依赖文档一致。 | 执行受支持的元数据编辑并重新生成证据，通过编辑选项指定关联渲染的处理方式。 |
+| [stage_draft_note_splits](tools.md#stage_draft_note_splits) | 给分割音符分配 ID，提交前检查冲突。 | 取得在首个音符保留原 ID、为新增音符分配新 ID 的编辑计划。 |
+| [stage_draft_scale_additions](tools.md#stage_draft_scale_additions) | 添加音阶前检查与现有音阶或其他编辑的冲突。 | 将核对过修订号、ID 和区间重叠的添加提案交给宿主提交。 |
+| [validate_candidate_core_take_groups](score.md#validate_candidate_core_take_groups) | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 |
+| [validate_core_interchange](score.md#validate_core_interchange) | 检查乐谱中记录的外部格式来源资料与目标。 | 检查原资料引用、摘要与目标，识别所需资源及待处理目标。 |
+| [validate_core_resource_structure](score.md#validate_core_resource_structure) | 向用户标明独立乐谱中资源声明的问题位置。 | 检查目标资源条目，通过诊断位置追踪结构问题。 |
+| [validate_core_song_references](score.md#validate_core_song_references) | 核对歌曲信息引用的旋律轨道或歌词文档。 | 查看受检的 Song 引用能否解析。 |
+| [validate_core_special_track_references](score.md#validate_core_special_track_references) | 打开专用轨道前核对其引用。 | 检查引用能否解析到对应声部、文档等目标。 |
+| [validate_core_take_groups](score.md#validate_core_take_groups) | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 |
+| [validate_core_vocal_references](score.md#validate_core_vocal_references) | 向歌声软件交付数据前，核对歌词、声部与音符。 | 确定受检歌唱引用是否与乐谱内相应目标一致。 |
+| [validate_ostfp_core_resource_structure](archive.md#validate_ostfp_core_resource_structure) | 查找内嵌乐谱中的无效资源声明。 | 通过目标成员和诊断位置找到需修正的声明。 |
+| [write_draft_core_comp_output_velocities](tools.md#write_draft_core_comp_output_velocities) | 修改已采纳 comp 输出音符的力度。 | 取得已更新相应输出音符力度的乐谱或项目包。 |
+| [write_draft_core_note_splits](tools.md#write_draft_core_note_splits) | 拆分独立乐谱中的已有音符。 | 得到已拆分指定片段内音符的 Core。可为各次起音指定起止位置和力度。 |
+| [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) | 调整独立乐谱中选定音符的重音。 | 得到更新了指定片段直属音符力度的 Core，音高、起点和时长均保留。 |
+| [write_draft_core_scale_additions](tools.md#write_draft_core_scale_additions) | 把已协商的音阶写入歌曲，使其他应用能直接读取。 | 得到已在选中区间添加音阶的乐谱或受支持的项目包。 |
+| [write_draft_core_velocity_batch](tools.md#write_draft_core_velocity_batch) | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 |
+| [write_ostfp_comp_output_velocities](archive.md#write_ostfp_comp_output_velocities) | 修改已采纳 comp 输出音符的力度。 | 取得已更新相应输出音符力度的乐谱或项目包。 |
+| [write_ostfp_note_splits](archive.md#write_ostfp_note_splits) | 分割并保存含素材的 OSTFP 项目内的音符。 | 先核对输入 ZIP 标识和受支持结构，再取得已更新音符分割及关联绑定的 ZIP。 |
+| [write_ostfp_note_velocities](archive.md#write_ostfp_note_velocities) | 调整并保存 OSTFP 项目中的音符力度。 | 在受支持的包结构中得到更新所选力度及关联绑定的 ZIP。 |
+| [write_ostfp_scale_additions](archive.md#write_ostfp_scale_additions) | 把已协商的音阶写入歌曲，使其他应用能直接读取。 | 得到已在选中区间添加音阶的乐谱或受支持的项目包。 |
+| [write_ostfp_velocity_batch](archive.md#write_ostfp_velocity_batch) | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 |
 
 ### OSTFP
 
 [查看该领域在全景图中的位置](../../../../../OVERVIEW.zh.md#project)
 
-- [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension)
-- [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle)
-- [adopt_draft_generation_candidate](generation.md#adopt_draft_generation_candidate)
-- [append_candidate_history_snapshot](migrate.md#append_candidate_history_snapshot)
-- [append_candidate_history_snapshot_and_reissue_evidence](archive.md#append_candidate_history_snapshot_and_reissue_evidence)
-- [attach_baseline_generation_context](generation.md#attach_baseline_generation_context)
-- [attach_draft_package_evidence](archive.md#attach_draft_package_evidence)
-- [author_baseline_projection_provenance](migrate.md#author_baseline_projection_provenance)
-- [author_migrated_generation_context](migrate.md#author_migrated_generation_context)
-- [author_migrated_generation_request](migrate.md#author_migrated_generation_request)
-- [BaselineActiveGenerationContextDiagnostic](generation.md#baselineactivegenerationcontextdiagnostic)
-- [BaselineActiveGenerationContextValidation](generation.md#baselineactivegenerationcontextvalidation)
-- [BaselineAudioRenderProjectionValidation](migrate.md#baselineaudiorenderprojectionvalidation)
-- [BaselineAudioRenderProjectionVerification](migrate.md#baselineaudiorenderprojectionverification)
-- [BaselineGenerationContextAttachment](generation.md#baselinegenerationcontextattachment)
-- [BaselineProjectionProvenance](migrate.md#baselineprojectionprovenance)
-- [BoundInventoryInspection](exchange.md#boundinventoryinspection)
-- [CandidateAudioRenderMigrationVerification](migrate.md#candidateaudiorendermigrationverification)
-- [CandidateOstfpMigration](migrate.md#candidateostfpmigration)
-- [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite)
-- [DraftAudioRenderMigrationDiagnostic](migrate.md#draftaudiorendermigrationdiagnostic)
-- [DraftAudioRenderMigrationValidation](migrate.md#draftaudiorendermigrationvalidation)
-- [DraftAudioRenderMigrationVerification](migrate.md#draftaudiorendermigrationverification)
-- [DraftAudioRenderProvenanceDiagnostic](migrate.md#draftaudiorenderprovenancediagnostic)
-- [DraftAudioRenderProvenanceHop](migrate.md#draftaudiorenderprovenancehop)
-- [DraftAudioRenderProvenanceInspection](migrate.md#draftaudiorenderprovenanceinspection)
-- [DraftAudioRenderProvenanceLimits](migrate.md#draftaudiorenderprovenancelimits)
-- [DraftHistoryProjectInspection](migrate.md#drafthistoryprojectinspection)
-- [DraftHistorySnapshotInspection](migrate.md#drafthistorysnapshotinspection)
-- [DraftOstfpBaselineCompanionBlocker](migrate.md#draftostfpbaselinecompanionblocker)
-- [DraftOstfpBaselineCompanionInspection](migrate.md#draftostfpbaselinecompanioninspection)
-- [DraftOstfpBaselineProjection](migrate.md#draftostfpbaselineprojection)
-- [DraftOstfpBlockedCompanion](migrate.md#draftostfpblockedcompanion)
-- [DraftOstfpBlockedCompanionExtraction](migrate.md#draftostfpblockedcompanionextraction)
-- [DraftOstfpScaleHost](tools.md#draftostfpscalehost)
-- [DraftOstfpScaleSelection](tools.md#draftostfpscaleselection)
-- [DraftOstfpScaleSnapshot](tools.md#draftostfpscalesnapshot)
-- [evaluate_draft_ostfp_time_map](score.md#evaluate_draft_ostfp_time_map)
-- [extract_draft_ostfp_baseline_blocked_companions](migrate.md#extract_draft_ostfp_baseline_blocked_companions)
-- [extract_ostfp_interchange_original](archive.md#extract_ostfp_interchange_original)
-- [extract_ostfp_migration_evidence](migrate.md#extract_ostfp_migration_evidence)
-- [extract_ostfp_migration_review_companions](migrate.md#extract_ostfp_migration_review_companions)
-- [FullProjectInventory](exchange.md#fullprojectinventory)
-- [HistoricalGenerationCandidate](migrate.md#historicalgenerationcandidate)
-- [HistoricalGenerationContext](migrate.md#historicalgenerationcontext)
-- [HistoricalGenerationRequest](migrate.md#historicalgenerationrequest)
-- [inspect_bound_inventory](exchange.md#inspect_bound_inventory)
-- [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance)
-- [inspect_draft_history_project](migrate.md#inspect_draft_history_project)
-- [inspect_draft_history_snapshot](migrate.md#inspect_draft_history_snapshot)
-- [inspect_draft_ostfp_baseline_companions](migrate.md#inspect_draft_ostfp_baseline_companions)
-- [inspect_edition_ostfp](archive.md#inspect_edition_ostfp)
-- [inspect_migrated_generation_lineage](migrate.md#inspect_migrated_generation_lineage)
-- [inspect_native_ostfp_candidate](archive.md#inspect_native_ostfp_candidate)
-- [inspect_native_ostfp_draft](archive.md#inspect_native_ostfp_draft)
-- [inspect_ostfp](archive.md#inspect_ostfp)
-- [inspect_ostfp_host_inventory](archive.md#inspect_ostfp_host_inventory)
-- [inspect_ostfp_migration_source](archive.md#inspect_ostfp_migration_source)
-- [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix)
-- [inspect_ostfp_production_host_extension](archive.md#inspect_ostfp_production_host_extension)
-- [inspect_ostfp_velocity_edit_scope](archive.md#inspect_ostfp_velocity_edit_scope)
-- [inspect_supplied_ostfp_external_asset](archive.md#inspect_supplied_ostfp_external_asset)
-- [InventoryBindingEvidence](exchange.md#inventorybindingevidence)
-- [make_full_project_inventory](exchange.md#make_full_project_inventory)
-- [make_musical_snapshot_inventory](exchange.md#make_musical_snapshot_inventory)
-- [matches_migration_history_member](migrate.md#matches_migration_history_member)
-- [migrate_draft_ostfp_to_candidate](migrate.md#migrate_draft_ostfp_to_candidate)
-- [migrate_ostfp_to_native_draft](migrate.md#migrate_ostfp_to_native_draft)
-- [MigratedGenerationContext](migrate.md#migratedgenerationcontext)
-- [MigratedGenerationRequest](migrate.md#migratedgenerationrequest)
-- [MusicalSnapshotProjection](generation.md#musicalsnapshotprojection)
-- [NativeHistoryEntry](score.md#nativehistoryentry)
-- [NativeHistoryValidation](score.md#nativehistoryvalidation)
-- [NativeOstfpMigration](migrate.md#nativeostfpmigration)
-- [NativeOstfpMigrationPlan](migrate.md#nativeostfpmigrationplan)
-- [open_project](archive.md#open_project)
-- [OstfpCoreResourceStructureDiagnostic](archive.md#ostfpcoreresourcestructurediagnostic)
-- [OstfpCoreResourceStructureInspection](archive.md#ostfpcoreresourcestructureinspection)
-- [OstfpDocumentBytes](archive.md#ostfpdocumentbytes)
-- [OstfpFixedVisitEvents](archive.md#ostfpfixedvisitevents)
-- [OstfpFixedVisitGate](archive.md#ostfpfixedvisitgate)
-- [OstfpFixedVisitMidiEvent](archive.md#ostfpfixedvisitmidievent)
-- [OstfpGenerationReissuePlan](migrate.md#ostfpgenerationreissueplan)
-- [OstfpInspection](archive.md#ostfpinspection)
-- [OstfpInterchangeOriginal](archive.md#ostfpinterchangeoriginal)
-- [OstfpLimits](archive.md#ostfplimits)
-- [OstfpManifestAssetStructureInspection](archive.md#ostfpmanifestassetstructureinspection)
-- [OstfpManifestStructureInspection](archive.md#ostfpmanifeststructureinspection)
-- [OstfpMidiEntryOrder](archive.md#ostfpmidientryorder)
-- [OstfpMidiEntryProgram](archive.md#ostfpmidientryprogram)
-- [OstfpMidiEntryState](archive.md#ostfpmidientrystate)
-- [OstfpMidiEntryWarning](archive.md#ostfpmidientrywarning)
-- [OstfpMigrationEvidence](migrate.md#ostfpmigrationevidence)
-- [OstfpMigrationEvidenceBinding](migrate.md#ostfpmigrationevidencebinding)
-- [OstfpMigrationEvidenceExtraction](migrate.md#ostfpmigrationevidenceextraction)
-- [OstfpMigrationEvidenceResource](migrate.md#ostfpmigrationevidenceresource)
-- [OstfpMigrationSource](archive.md#ostfpmigrationsource)
-- [OstfpPrefixInspection](archive.md#ostfpprefixinspection)
-- [OstfpProductionHostExtension](archive.md#ostfpproductionhostextension)
-- [OstfpResourceMetadataIssue](archive.md#ostfpresourcemetadataissue)
-- [OstfpResourceStructureInspection](archive.md#ostfpresourcestructureinspection)
-- [OstfpResourceUseInspection](archive.md#ostfpresourceuseinspection)
-- [OstfpScoreSubtitleEditPreview](archive.md#ostfpscoresubtitleeditpreview)
-- [OstfpScoreSubtitlePresenceEditPreview](archive.md#ostfpscoresubtitlepresenceeditpreview)
-- [OstfpScoreTitleEditPreview](archive.md#ostfpscoretitleeditpreview)
-- [OstfpScoreTitleImpact](archive.md#ostfpscoretitleimpact)
-- [OstfpValidationReport](archive.md#ostfpvalidationreport)
-- [OstfpVelocityEditReview](archive.md#ostfpvelocityeditreview)
-- [OstfpVelocityEditReviewError](archive.md#ostfpvelocityeditreviewerror)
-- [OstfpVelocityEditScope](archive.md#ostfpvelocityeditscope)
-- [OstfpVisitPlaybackInspection](archive.md#ostfpvisitplaybackinspection)
-- [OstfpVisitScoreTrackInspection](archive.md#ostfpvisitscoretrackinspection)
-- [package_score](archive.md#package_score)
-- [plan_native_ostfp_migration](migrate.md#plan_native_ostfp_migration)
-- [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue)
-- [preview_ostfp_score_subtitle_addition](archive.md#preview_ostfp_score_subtitle_addition)
-- [preview_ostfp_score_subtitle_edit](archive.md#preview_ostfp_score_subtitle_edit)
-- [preview_ostfp_score_subtitle_removal](archive.md#preview_ostfp_score_subtitle_removal)
-- [preview_ostfp_score_title_edit](archive.md#preview_ostfp_score_title_edit)
-- [project_candidate_ostfp_to_baseline](migrate.md#project_candidate_ostfp_to_baseline)
-- [project_draft_ostfp_to_baseline](migrate.md#project_draft_ostfp_to_baseline)
-- [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot)
-- [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
-- [project_ostfp_to_score](migrate.md#project_ostfp_to_score)
-- [ProjectTransferInventory](exchange.md#projecttransferinventory)
-- [read_ostfp_document_bytes](archive.md#read_ostfp_document_bytes)
-- [recompute_packaged_observation](evidence.md#recompute_packaged_observation)
-- [record_packaged_equality_observation](evidence.md#record_packaged_equality_observation)
-- [remove_candidate_production_host_extension](archive.md#remove_candidate_production_host_extension)
-- [remove_ostfp_score_subtitle](archive.md#remove_ostfp_score_subtitle)
-- [replace_candidate_package_title_and_reissue_evidence](archive.md#replace_candidate_package_title_and_reissue_evidence)
-- [replace_candidate_production_host_extension](archive.md#replace_candidate_production_host_extension)
-- [replace_draft_package_title_and_reissue_evidence](archive.md#replace_draft_package_title_and_reissue_evidence)
-- [replace_draft_score_title_and_reissue_evidence](archive.md#replace_draft_score_title_and_reissue_evidence)
-- [replace_minimal_ostfp_score_title](archive.md#replace_minimal_ostfp_score_title)
-- [replace_ostfp_score_subtitle](archive.md#replace_ostfp_score_subtitle)
-- [replace_ostfp_score_title](archive.md#replace_ostfp_score_title)
-- [restore_candidate_history_snapshot](migrate.md#restore_candidate_history_snapshot)
-- [restore_candidate_migration_source](migrate.md#restore_candidate_migration_source)
-- [restore_draft_history_snapshot](migrate.md#restore_draft_history_snapshot)
-- [restore_draft_migration_source](migrate.md#restore_draft_migration_source)
-- [RestoredDraftMigrationSource](migrate.md#restoreddraftmigrationsource)
-- [ScoreProjection](migrate.md#scoreprojection)
-- [set_draft_score_subtitle_and_reissue_evidence](archive.md#set_draft_score_subtitle_and_reissue_evidence)
-- [transfer_reviewed_production_host_extension](archive.md#transfer_reviewed_production_host_extension)
-- [UnboundOstfpResource](archive.md#unboundostfpresource)
-- [validate_baseline_active_generation_context](generation.md#validate_baseline_active_generation_context)
-- [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections)
-- [validate_draft_audio_render_migrations](migrate.md#validate_draft_audio_render_migrations)
-- [validate_draft_audio_render_score_edits](migrate.md#validate_draft_audio_render_score_edits)
-- [validate_native_ostfp_history](score.md#validate_native_ostfp_history)
-- [validate_ostfp](archive.md#validate_ostfp)
-- [validate_ostfp_core_resource_structure](archive.md#validate_ostfp_core_resource_structure)
-- [validate_ostfp_manifest_asset_structure](archive.md#validate_ostfp_manifest_asset_structure)
-- [validate_ostfp_manifest_structure](archive.md#validate_ostfp_manifest_structure)
-- [validate_ostfp_resource_structure](archive.md#validate_ostfp_resource_structure)
-- [verify_baseline_audio_render_projection](migrate.md#verify_baseline_audio_render_projection)
-- [verify_candidate_audio_render_migration](migrate.md#verify_candidate_audio_render_migration)
-- [verify_draft_audio_render_migration](migrate.md#verify_draft_audio_render_migration)
-- [verify_draft_audio_render_score_edit](migrate.md#verify_draft_audio_render_score_edit)
-- [verify_packaged_pcm_audit](evidence.md#verify_packaged_pcm_audit)
-- [verify_packaged_pcm_audit_origins](evidence.md#verify_packaged_pcm_audit_origins)
-- [write_ostfp_comp_output_velocities](archive.md#write_ostfp_comp_output_velocities)
-- [write_ostfp_note_splits](archive.md#write_ostfp_note_splits)
-- [write_ostfp_note_velocities](archive.md#write_ostfp_note_velocities)
-- [write_ostfp_scale_additions](archive.md#write_ostfp_scale_additions)
-- [write_ostfp_velocity_batch](archive.md#write_ostfp_velocity_batch)
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension) | 在已有制作会话中保存新的宿主扩展设置。 | 得到已在受支持 Production 文档中添加扩展的包。 |
+| [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle) | 为尚未设置副标题的乐谱添加副标题。 | 得到添加了副标题的乐谱或项目字节。 |
+| [adopt_draft_generation_candidate](generation.md#adopt_draft_generation_candidate) | 将已检查的生成候选采纳到项目中。 | 核对采纳条件并取得采纳后的状态。仅需检查时使用验证操作。 |
+| [append_candidate_history_snapshot](migrate.md#append_candidate_history_snapshot) | 保存可恢复当前项目的检查点。 | 将输入 ZIP 保存为带名称的历史。涉及证据重发的操作也会更新关联资料。 |
+| [append_candidate_history_snapshot_and_reissue_evidence](archive.md#append_candidate_history_snapshot_and_reissue_evidence) | 保存可恢复当前项目的检查点。 | 将输入 ZIP 保存为带名称的历史。涉及证据重发的操作也会更新关联资料。 |
+| [attach_baseline_generation_context](generation.md#attach_baseline_generation_context) | 将已创建的 5.4 生成 Context 随项目交付。 | 得到包含指定 Context 的包，供其他应用重新读取。 |
+| [attach_draft_package_evidence](archive.md#attach_draft_package_evidence) | 把证据随项目交付，并注明它对应哪份资料。 | 将证据绑定到指定资料，加入包时声明其角色。 |
+| [author_baseline_projection_provenance](migrate.md#author_baseline_projection_provenance) | 向第三方说明 5.4 投影资料的来源。 | 重现投影后，创建记录其与原始字节对应关系的外部报告。 |
+| [author_migrated_generation_context](migrate.md#author_migrated_generation_context) | 将迁移后的歌曲用作新生成请求的输入。 | 创建已同旧快照核对的新 Context。 |
+| [author_migrated_generation_request](migrate.md#author_migrated_generation_request) | 为迁移后的 Context 签发生成请求。 | 分别保留新 Request 及其与旧请求的谱系关联。 |
+| [BaselineActiveGenerationContextDiagnostic](generation.md#baselineactivegenerationcontextdiagnostic) | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 |
+| [BaselineActiveGenerationContextValidation](generation.md#baselineactivegenerationcontextvalidation) | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 |
+| [BaselineAudioRenderProjectionValidation](migrate.md#baselineaudiorenderprojectionvalidation) | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 |
+| [BaselineAudioRenderProjectionVerification](migrate.md#baselineaudiorenderprojectionverification) | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 |
+| [BaselineGenerationContextAttachment](generation.md#baselinegenerationcontextattachment) | 将已创建的 5.4 生成 Context 随项目交付。 | 得到包含指定 Context 的包，供其他应用重新读取。 |
+| [BaselineProjectionProvenance](migrate.md#baselineprojectionprovenance) | 向第三方说明 5.4 投影资料的来源。 | 重现投影后，创建记录其与原始字节对应关系的外部报告。 |
+| [BoundInventoryInspection](exchange.md#boundinventoryinspection) | 核对收到的清单与本地文件。 | 检查清单与指定资料的对应，确定已核实的范围。 |
+| [CandidateAudioRenderMigrationVerification](migrate.md#candidateaudiorendermigrationverification) | 核实迁移到候选格式的渲染依据。 | 用历史草案资料重现迁移，与目标 ZIP 逐字节比较。 |
+| [CandidateOstfpMigration](migrate.md#candidateostfpmigration) | 将草案格式的乐谱或项目包迁移到后续候选格式。 | 在支持范围内得到候选格式的输出。未修改的包成员保留原始字节。 |
+| [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) | 检查是否能将包内乐谱作为 Lite 交付。 | 明确指定外层包的处理后尝试转换，同时保留原项目标识。 |
+| [DraftAudioRenderMigrationDiagnostic](migrate.md#draftaudiorendermigrationdiagnostic) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
+| [DraftAudioRenderMigrationValidation](migrate.md#draftaudiorendermigrationvalidation) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
+| [DraftAudioRenderMigrationVerification](migrate.md#draftaudiorendermigrationverification) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
+| [DraftAudioRenderProvenanceDiagnostic](migrate.md#draftaudiorenderprovenancediagnostic) | 追溯多次迁移后的音频渲染来源。 | 在指定的历史搜索上限内追溯来源，查看已核实的环节和诊断信息。 |
+| [DraftAudioRenderProvenanceHop](migrate.md#draftaudiorenderprovenancehop) | 追溯多次迁移后的音频渲染来源。 | 在指定的历史搜索上限内追溯来源，查看已核实的环节和诊断信息。 |
+| [DraftAudioRenderProvenanceInspection](migrate.md#draftaudiorenderprovenanceinspection) | 追溯多次迁移后的音频渲染来源。 | 在指定的历史搜索上限内追溯来源，查看已核实的环节和诊断信息。 |
+| [DraftAudioRenderProvenanceLimits](migrate.md#draftaudiorenderprovenancelimits) | 追溯多次迁移后的音频渲染来源。 | 在指定的历史搜索上限内追溯来源，查看已核实的环节和诊断信息。 |
+| [DraftHistoryProjectInspection](migrate.md#drafthistoryprojectinspection) | 打开项目历史中保存的 5.4 资料。 | 可为历史 ZIP 另设大小上限并检查内容。 |
+| [DraftHistorySnapshotInspection](migrate.md#drafthistorysnapshotinspection) | 从历史中重新打开编辑前的草案项目。 | 指定所需快照并检查其中内容。 |
+| [DraftOstfpBaselineCompanionBlocker](migrate.md#draftostfpbaselinecompanionblocker) | 降到 5.4 前检查哪些附属文档可随之迁移。 | 识别阻碍投影的文档及原因。 |
+| [DraftOstfpBaselineCompanionInspection](migrate.md#draftostfpbaselinecompanioninspection) | 降到 5.4 前检查哪些附属文档可随之迁移。 | 识别阻碍投影的文档及原因。 |
+| [DraftOstfpBaselineProjection](migrate.md#draftostfpbaselineprojection) | 让 5.4 应用能打开受支持的制作项目。 | 得到重新绑定了有效成员引用的 5.4 项目包。 |
+| [DraftOstfpBlockedCompanion](migrate.md#draftostfpblockedcompanion) | 以原始状态保留无法投影到 5.4 的附属文档。 | 取出无法投影的成员和原始 ZIP 标识。 |
+| [DraftOstfpBlockedCompanionExtraction](migrate.md#draftostfpblockedcompanionextraction) | 以原始状态保留无法投影到 5.4 的附属文档。 | 取出无法投影的成员和原始 ZIP 标识。 |
+| [DraftOstfpScaleHost](tools.md#draftostfpscalehost) | 把选区音阶编辑接入宿主的提交和撤销。 | 保留选择时的修订号及项目状态，区分建议与已保存的编辑。 |
+| [DraftOstfpScaleSelection](tools.md#draftostfpscaleselection) | 把选区音阶编辑接入宿主的提交和撤销。 | 保留选择时的修订号及项目状态，区分建议与已保存的编辑。 |
+| [DraftOstfpScaleSnapshot](tools.md#draftostfpscalesnapshot) | 把选区音阶编辑接入宿主的提交和撤销。 | 保留选择时的修订号及项目状态，区分建议与已保存的编辑。 |
+| [evaluate_draft_ostfp_time_map](score.md#evaluate_draft_ostfp_time_map) | 将草案乐谱或项目中的位置换算到另一时间坐标。 | 计算保存的时间映射并取得对应坐标；按独立乐谱或项目包选择入口。 |
+| [extract_draft_ostfp_baseline_blocked_companions](migrate.md#extract_draft_ostfp_baseline_blocked_companions) | 以原始状态保留无法投影到 5.4 的附属文档。 | 取出无法投影的成员和原始 ZIP 标识。 |
+| [extract_ostfp_interchange_original](archive.md#extract_ostfp_interchange_original) | 提取导入时保留的外部格式原件。 | 获取指定来源资料的字节和标识，保留其原始媒体格式。 |
+| [extract_ostfp_migration_evidence](migrate.md#extract_ostfp_migration_evidence) | 确定哪些既有证据需随迁移重新签发。 | 核对原资料、引用与素材的对应关系，提取 5.4 中记录的证据。 |
+| [extract_ostfp_migration_review_companions](migrate.md#extract_ostfp_migration_review_companions) | 保留迁移后需要人工复核的附属资料。 | 在重新绑定引用前，按原始字节提取相应的 5.4 成员。 |
+| [FullProjectInventory](exchange.md#fullprojectinventory) | 传输前列出交付整个项目所需的文件。 | 创建全包清单，与接收端已持有的内容比对。 |
+| [HistoricalGenerationCandidate](migrate.md#historicalgenerationcandidate) | 追溯当前生成 Context 源自哪个请求和候选。 | 将选中的历史候选与新 Context 的依据关联起来。 |
+| [HistoricalGenerationContext](migrate.md#historicalgenerationcontext) | 追溯当前生成 Context 源自哪个请求和候选。 | 将选中的历史候选与新 Context 的依据关联起来。 |
+| [HistoricalGenerationRequest](migrate.md#historicalgenerationrequest) | 追溯当前生成 Context 源自哪个请求和候选。 | 将选中的历史候选与新 Context 的依据关联起来。 |
+| [inspect_bound_inventory](exchange.md#inspect_bound_inventory) | 核对收到的清单与本地文件。 | 检查清单与指定资料的对应，确定已核实的范围。 |
+| [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance) | 追溯多次迁移后的音频渲染来源。 | 在指定的历史搜索上限内追溯来源，查看已核实的环节和诊断信息。 |
+| [inspect_draft_history_project](migrate.md#inspect_draft_history_project) | 打开项目历史中保存的 5.4 资料。 | 可为历史 ZIP 另设大小上限并检查内容。 |
+| [inspect_draft_history_snapshot](migrate.md#inspect_draft_history_snapshot) | 从历史中重新打开编辑前的草案项目。 | 指定所需快照并检查其中内容。 |
+| [inspect_draft_ostfp_baseline_companions](migrate.md#inspect_draft_ostfp_baseline_companions) | 降到 5.4 前检查哪些附属文档可随之迁移。 | 识别阻碍投影的文档及原因。 |
+| [inspect_edition_ostfp](archive.md#inspect_edition_ostfp) | 连同关联文档打开正式 6.0 项目。 | 检查 Manifest 2.0.0 与受支持文档的绑定后访问项目。 |
+| [inspect_migrated_generation_lineage](migrate.md#inspect_migrated_generation_lineage) | 追溯当前生成 Context 源自哪个请求和候选。 | 将选中的历史候选与新 Context 的依据关联起来。 |
+| [inspect_native_ostfp_candidate](archive.md#inspect_native_ostfp_candidate) | 按指定候选版或早期草案版打开项目。 | 在相应版本的支持范围内检查内容，并访问原始包及内嵌文档。 |
+| [inspect_native_ostfp_draft](archive.md#inspect_native_ostfp_draft) | 按指定候选版或早期草案版打开项目。 | 在相应版本的支持范围内检查内容，并访问原始包及内嵌文档。 |
+| [inspect_ostfp](archive.md#inspect_ostfp) | 查看项目内的乐谱和资源。 | 按版本选择入口，保留原始字节，同时检查内嵌乐谱、成员及资源引用。 |
+| [inspect_ostfp_host_inventory](archive.md#inspect_ostfp_host_inventory) | 加载前盘点宿主需处理的文档与素材。 | 列出收到的项目内容，由宿主另行获取外部素材。 |
+| [inspect_ostfp_migration_source](archive.md#inspect_ostfp_migration_source) | 迁移前评估旧版项目。 | 查看原件、乐谱与包版本、文档和素材清单及阻碍项。 |
+| [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix) | 在文件类型识别阶段检查 OSTFP 的起始布局。 | 得到开头 mimetype 与 Manifest 的识别结果；全部成员的一致性需另行验证。 |
+| [inspect_ostfp_production_host_extension](archive.md#inspect_ostfp_production_host_extension) | 将制作会话的宿主扩展交给兼容的适配器。 | 定位扩展数据及所属文档，由适配器解释其内部格式。 |
+| [inspect_ostfp_velocity_edit_scope](archive.md#inspect_ostfp_velocity_edit_scope) | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 |
+| [inspect_supplied_ostfp_external_asset](archive.md#inspect_supplied_ostfp_external_asset) | 检查另行取得的声音素材是否为项目要求的文件。 | 将宿主已取得的字节与声明比对，由调用方控制外部获取。 |
+| [InventoryBindingEvidence](exchange.md#inventorybindingevidence) | 核对收到的清单与本地文件。 | 检查清单与指定资料的对应，确定已核实的范围。 |
+| [make_full_project_inventory](exchange.md#make_full_project_inventory) | 传输前列出交付整个项目所需的文件。 | 创建全包清单，与接收端已持有的内容比对。 |
+| [make_musical_snapshot_inventory](exchange.md#make_musical_snapshot_inventory) | 共享供生成或协作使用的音乐快照组成。 | 为目标范围准备传输清单，区分音乐快照与整个项目。 |
+| [matches_migration_history_member](migrate.md#matches_migration_history_member) | 核对提取的历史文件是否就是记录的原件。 | 比较声明标识与实际字节，判断是否一致。 |
+| [migrate_draft_ostfp_to_candidate](migrate.md#migrate_draft_ostfp_to_candidate) | 将草案格式的乐谱或项目包迁移到后续候选格式。 | 在支持范围内得到候选格式的输出。未修改的包成员保留原始字节。 |
+| [migrate_ostfp_to_native_draft](migrate.md#migrate_ostfp_to_native_draft) | 从 5.4 项目创建草案格式的包。 | 取得迁移至受支持版本的 ZIP，且之后可追踪迁移来源。 |
+| [MigratedGenerationContext](migrate.md#migratedgenerationcontext) | 将迁移后的歌曲用作新生成请求的输入。 | 创建已同旧快照核对的新 Context。 |
+| [MigratedGenerationRequest](migrate.md#migratedgenerationrequest) | 为迁移后的 Context 签发生成请求。 | 分别保留新 Request 及其与旧请求的谱系关联。 |
+| [MusicalSnapshotProjection](generation.md#musicalsnapshotprojection) | 把当前制作状态中的音乐数据交给 AI。 | 取得基于乐谱、有效演奏表情和 DSP 等的快照。若传输整个项目，请使用完整项目清单。 |
+| [NativeHistoryEntry](score.md#nativehistoryentry) | 检查包内保存的变更历史。 | 核对历史条目与保存对象的对应，发现不一致。 |
+| [NativeHistoryValidation](score.md#nativehistoryvalidation) | 检查包内保存的变更历史。 | 核对历史条目与保存对象的对应，发现不一致。 |
+| [NativeOstfpMigration](migrate.md#nativeostfpmigration) | 从 5.4 项目创建草案格式的包。 | 取得迁移至受支持版本的 ZIP，且之后可追踪迁移来源。 |
+| [NativeOstfpMigrationPlan](migrate.md#nativeostfpmigrationplan) | 开始迁移前核对 5.4 项目是否满足条件。 | 在保留原 ZIP 的同时确认迁移资格和支持范围。 |
+| [open_project](archive.md#open_project) | 打开乐谱或工程并保留其原始字节。 | 从字节判定版本和格式。独立文件可访问乐谱；包句柄可访问内嵌乐谱与素材。 |
+| [OstfpCoreResourceStructureDiagnostic](archive.md#ostfpcoreresourcestructurediagnostic) | 查找内嵌乐谱中的无效资源声明。 | 通过目标成员和诊断位置找到需修正的声明。 |
+| [OstfpCoreResourceStructureInspection](archive.md#ostfpcoreresourcestructureinspection) | 查找内嵌乐谱中的无效资源声明。 | 通过目标成员和诊断位置找到需修正的声明。 |
+| [OstfpDocumentBytes](archive.md#ostfpdocumentbytes) | 从包中按原样提取指定乐谱或附属文档。 | 核对声明路径与摘要后得到目标文档的字节。 |
+| [OstfpFixedVisitEvents](archive.md#ostfpfixedvisitevents) | 调度跨越有限 Visit 边界的 MIDI 音符和事件。 | 将 Visit 内的起音、止音和离散事件对应到原始轨道、片段与音符。 |
+| [OstfpFixedVisitGate](archive.md#ostfpfixedvisitgate) | 调度跨越有限 Visit 边界的 MIDI 音符和事件。 | 将 Visit 内的起音、止音和离散事件对应到原始轨道、片段与音符。 |
+| [OstfpFixedVisitMidiEvent](archive.md#ostfpfixedvisitmidievent) | 调度跨越有限 Visit 边界的 MIDI 音符和事件。 | 将 Visit 内的起音、止音和离散事件对应到原始轨道、片段与音符。 |
+| [OstfpGenerationReissuePlan](migrate.md#ostfpgenerationreissueplan) | 准备将旧生成请求或 Context 重新绑定到迁移结果。 | 核对请求历史与关联资料，选择需重新签发的对象。 |
+| [OstfpInspection](archive.md#ostfpinspection) | 查看项目内的乐谱和资源。 | 按版本选择入口，保留原始字节，同时检查内嵌乐谱、成员及资源引用。 |
+| [OstfpInterchangeOriginal](archive.md#ostfpinterchangeoriginal) | 提取导入时保留的外部格式原件。 | 获取指定来源资料的字节和标识，保留其原始媒体格式。 |
+| [OstfpLimits](archive.md#ostfplimits) | 限制打开大型项目时的内存用量。 | 由调用方指定归档大小、成员数和解压量等可接受上限。 |
+| [OstfpManifestAssetStructureInspection](archive.md#ostfpmanifestassetstructureinspection) | 读取素材清单与资源绑定前发现写错的条目。 | 对 Manifest 的素材与绑定条目进行结构诊断，定位需要修正之处。 |
+| [OstfpManifestStructureInspection](archive.md#ostfpmanifeststructureinspection) | 单独检查 Manifest 文档。 | 可区分 Manifest 的结构问题与项目包整体的验证结果。 |
+| [OstfpMidiEntryOrder](archive.md#ostfpmidientryorder) | 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。 | 查看进入位置的事件顺序、音色库、程序号、延续值和不确定项。 |
+| [OstfpMidiEntryProgram](archive.md#ostfpmidientryprogram) | 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。 | 查看进入位置的事件顺序、音色库、程序号、延续值和不确定项。 |
+| [OstfpMidiEntryState](archive.md#ostfpmidientrystate) | 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。 | 查看进入位置的事件顺序、音色库、程序号、延续值和不确定项。 |
+| [OstfpMidiEntryWarning](archive.md#ostfpmidientrywarning) | 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。 | 查看进入位置的事件顺序、音色库、程序号、延续值和不确定项。 |
+| [OstfpMigrationEvidence](migrate.md#ostfpmigrationevidence) | 确定哪些既有证据需随迁移重新签发。 | 核对原资料、引用与素材的对应关系，提取 5.4 中记录的证据。 |
+| [OstfpMigrationEvidenceBinding](migrate.md#ostfpmigrationevidencebinding) | 确定哪些既有证据需随迁移重新签发。 | 核对原资料、引用与素材的对应关系，提取 5.4 中记录的证据。 |
+| [OstfpMigrationEvidenceExtraction](migrate.md#ostfpmigrationevidenceextraction) | 确定哪些既有证据需随迁移重新签发。 | 核对原资料、引用与素材的对应关系，提取 5.4 中记录的证据。 |
+| [OstfpMigrationEvidenceResource](migrate.md#ostfpmigrationevidenceresource) | 确定哪些既有证据需随迁移重新签发。 | 核对原资料、引用与素材的对应关系，提取 5.4 中记录的证据。 |
+| [OstfpMigrationSource](archive.md#ostfpmigrationsource) | 迁移前评估旧版项目。 | 查看原件、乐谱与包版本、文档和素材清单及阻碍项。 |
+| [OstfpPrefixInspection](archive.md#ostfpprefixinspection) | 在文件类型识别阶段检查 OSTFP 的起始布局。 | 得到开头 mimetype 与 Manifest 的识别结果；全部成员的一致性需另行验证。 |
+| [OstfpProductionHostExtension](archive.md#ostfpproductionhostextension) | 将制作会话的宿主扩展交给兼容的适配器。 | 定位扩展数据及所属文档，由适配器解释其内部格式。 |
+| [OstfpResourceMetadataIssue](archive.md#ostfpresourcemetadataissue) | 查明图或附属文档引用的素材为何不可用。 | 追查引用来源、目标资源、解析状态及元数据问题。 |
+| [OstfpResourceStructureInspection](archive.md#ostfpresourcestructureinspection) | 集中检查乐谱和 DSP 文档的资源条目。 | 按受支持文档分别取得资源结构的问题位置。 |
+| [OstfpResourceUseInspection](archive.md#ostfpresourceuseinspection) | 查明图或附属文档引用的素材为何不可用。 | 追查引用来源、目标资源、解析状态及元数据问题。 |
+| [OstfpScoreSubtitleEditPreview](archive.md#ostfpscoresubtitleeditpreview) | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 |
+| [OstfpScoreSubtitlePresenceEditPreview](archive.md#ostfpscoresubtitlepresenceeditpreview) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
+| [OstfpScoreTitleEditPreview](archive.md#ostfpscoretitleeditpreview) | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 |
+| [OstfpScoreTitleImpact](archive.md#ostfpscoretitleimpact) | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 |
+| [OstfpValidationReport](archive.md#ostfpvalidationreport) | 向用户说明打开项目失败在哪一步。 | 结合诊断判断 ZIP、Manifest、引用等已成功读到哪一层。 |
+| [OstfpVelocityEditReview](archive.md#ostfpvelocityeditreview) | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 |
+| [OstfpVelocityEditReviewError](archive.md#ostfpvelocityeditreviewerror) | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 |
+| [OstfpVelocityEditScope](archive.md#ostfpvelocityeditscope) | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 |
+| [OstfpVisitPlaybackInspection](archive.md#ostfpvisitplaybackinspection) | 判断同一小节重奏时各轨道是否发声。 | 结合同次 Visit 的实现方式、独奏状态和主输出路由判断。 |
+| [OstfpVisitScoreTrackInspection](archive.md#ostfpvisitscoretrackinspection) | 判断同一小节重奏时各轨道是否发声。 | 结合同次 Visit 的实现方式、独奏状态和主输出路由判断。 |
+| [package_score](archive.md#package_score) | 把手头的独立乐谱以项目形式交付。 | 得到保留乐谱原件并已创建 Manifest、重新读取核对的 OSTFP。 |
+| [plan_native_ostfp_migration](migrate.md#plan_native_ostfp_migration) | 开始迁移前核对 5.4 项目是否满足条件。 | 在保留原 ZIP 的同时确认迁移资格和支持范围。 |
+| [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue) | 准备将旧生成请求或 Context 重新绑定到迁移结果。 | 核对请求历史与关联资料，选择需重新签发的对象。 |
+| [preview_ostfp_score_subtitle_addition](archive.md#preview_ostfp_score_subtitle_addition) | 向歌曲添加首个副标题前预览修改。 | 取得新增副标题的预览，并与原件标识比对。 |
+| [preview_ostfp_score_subtitle_edit](archive.md#preview_ostfp_score_subtitle_edit) | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 |
+| [preview_ostfp_score_subtitle_removal](archive.md#preview_ostfp_score_subtitle_removal) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
+| [preview_ostfp_score_title_edit](archive.md#preview_ostfp_score_title_edit) | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 |
+| [project_candidate_ostfp_to_baseline](migrate.md#project_candidate_ostfp_to_baseline) | 让 5.4 应用能打开受支持的制作项目。 | 得到重新绑定了有效成员引用的 5.4 项目包。 |
+| [project_draft_ostfp_to_baseline](migrate.md#project_draft_ostfp_to_baseline) | 让 5.4 应用能打开受支持的制作项目。 | 得到重新绑定了有效成员引用的 5.4 项目包。 |
+| [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot) | 把当前制作状态中的音乐数据交给 AI。 | 取得基于乐谱、有效演奏表情和 DSP 等的快照。若传输整个项目，请使用完整项目清单。 |
+| [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite) | 将仅含 Score 的项目导出为乐队使用的 Lite 文件 | 只省略获准的歌曲副标题、说明或语言列表，并记录其位置与源项目。存在素材或制作文档时停止转换。 |
+| [project_ostfp_to_score](migrate.md#project_ostfp_to_score) | 只将含素材项目中的乐谱交给另一应用。 | 提取当前乐谱，同时单独保留原始 OSTFP。 |
+| [ProjectTransferInventory](exchange.md#projecttransferinventory) | 共享供生成或协作使用的音乐快照组成。 | 为目标范围准备传输清单，区分音乐快照与整个项目。 |
+| [read_ostfp_document_bytes](archive.md#read_ostfp_document_bytes) | 从包中按原样提取指定乐谱或附属文档。 | 核对声明路径与摘要后得到目标文档的字节。 |
+| [recompute_packaged_observation](evidence.md#recompute_packaged_observation) | 使用指定证据重新验证包内观测。 | 根据包内引用和明确传入的外部资料取得重算结果。 |
+| [record_packaged_equality_observation](evidence.md#record_packaged_equality_observation) | 验证本地素材是否一致，并记录本次观测。 | 在固定版本支持的条件下执行比较并记录结果。 |
+| [remove_candidate_production_host_extension](archive.md#remove_candidate_production_host_extension) | 仅移除项目中指定的宿主扩展。 | 取得已移除唯一指定扩展的包。 |
+| [remove_ostfp_score_subtitle](archive.md#remove_ostfp_score_subtitle) | 删除已保存的副标题。 | 得到已移除副标题字段的输出。 |
+| [replace_candidate_package_title_and_reissue_evidence](archive.md#replace_candidate_package_title_and_reissue_evidence) | 更改项目名后，使证据仍关联到更新的 Manifest。 | 得到更新了包标题及受影响证据绑定的输出。 |
+| [replace_candidate_production_host_extension](archive.md#replace_candidate_production_host_extension) | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 |
+| [replace_draft_package_title_and_reissue_evidence](archive.md#replace_draft_package_title_and_reissue_evidence) | 更改项目名后，使证据仍关联到更新的 Manifest。 | 得到更新了包标题及受影响证据绑定的输出。 |
+| [replace_draft_score_title_and_reissue_evidence](archive.md#replace_draft_score_title_and_reissue_evidence) | 修改草案项目乐谱的标题或副标题，并保持依赖文档一致。 | 执行受支持的元数据编辑并重新生成证据，通过编辑选项指定关联渲染的处理方式。 |
+| [replace_minimal_ostfp_score_title](archive.md#replace_minimal_ostfp_score_title) | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 |
+| [replace_ostfp_score_subtitle](archive.md#replace_ostfp_score_subtitle) | 修正已有副标题的文字。 | 得到已替换目标副标题的输出。 |
+| [replace_ostfp_score_title](archive.md#replace_ostfp_score_title) | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 |
+| [restore_candidate_history_snapshot](migrate.md#restore_candidate_history_snapshot) | 取回先前编辑时的项目。 | 读取指定历史成员中保存的原始 ZIP 字节。 |
+| [restore_candidate_migration_source](migrate.md#restore_candidate_migration_source) | 从迁移结果中找回原来的 5.4 项目。 | 提取迁移时保留的原始数据，还原迁移前的文件。 |
+| [restore_draft_history_snapshot](migrate.md#restore_draft_history_snapshot) | 取回先前编辑时的项目。 | 读取指定历史成员中保存的原始 ZIP 字节。 |
+| [restore_draft_migration_source](migrate.md#restore_draft_migration_source) | 从迁移结果中找回原来的 5.4 项目。 | 提取迁移时保留的原始数据，还原迁移前的文件。 |
+| [RestoredDraftMigrationSource](migrate.md#restoreddraftmigrationsource) | 从迁移结果中找回原来的 5.4 项目。 | 提取迁移时保留的原始数据，还原迁移前的文件。 |
+| [ScoreProjection](migrate.md#scoreprojection) | 只将含素材项目中的乐谱交给另一应用。 | 提取当前乐谱，同时单独保留原始 OSTFP。 |
+| [set_draft_score_subtitle_and_reissue_evidence](archive.md#set_draft_score_subtitle_and_reissue_evidence) | 修改草案项目乐谱的标题或副标题，并保持依赖文档一致。 | 执行受支持的元数据编辑并重新生成证据，通过编辑选项指定关联渲染的处理方式。 |
+| [transfer_reviewed_production_host_extension](archive.md#transfer_reviewed_production_host_extension) | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 |
+| [UnboundOstfpResource](archive.md#unboundostfpresource) | 根据文档资源 ID 找到包内素材。 | 按所属文档、资源类型和 ID 追踪绑定，识别未解析的资源。 |
+| [validate_baseline_active_generation_context](generation.md#validate_baseline_active_generation_context) | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 |
+| [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections) | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 |
+| [validate_draft_audio_render_migrations](migrate.md#validate_draft_audio_render_migrations) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
+| [validate_draft_audio_render_score_edits](migrate.md#validate_draft_audio_render_score_edits) | 检查乐谱元数据编辑后重新签发的渲染记录。 | 可针对单个对象或全部记录核对其与编辑前快照的联系。 |
+| [validate_native_ostfp_history](score.md#validate_native_ostfp_history) | 检查包内保存的变更历史。 | 核对历史条目与保存对象的对应，发现不一致。 |
+| [validate_ostfp](archive.md#validate_ostfp) | 向用户说明打开项目失败在哪一步。 | 结合诊断判断 ZIP、Manifest、引用等已成功读到哪一层。 |
+| [validate_ostfp_core_resource_structure](archive.md#validate_ostfp_core_resource_structure) | 查找内嵌乐谱中的无效资源声明。 | 通过目标成员和诊断位置找到需修正的声明。 |
+| [validate_ostfp_manifest_asset_structure](archive.md#validate_ostfp_manifest_asset_structure) | 读取素材清单与资源绑定前发现写错的条目。 | 对 Manifest 的素材与绑定条目进行结构诊断，定位需要修正之处。 |
+| [validate_ostfp_manifest_structure](archive.md#validate_ostfp_manifest_structure) | 单独检查 Manifest 文档。 | 可区分 Manifest 的结构问题与项目包整体的验证结果。 |
+| [validate_ostfp_resource_structure](archive.md#validate_ostfp_resource_structure) | 集中检查乐谱和 DSP 文档的资源条目。 | 按受支持文档分别取得资源结构的问题位置。 |
+| [verify_baseline_audio_render_projection](migrate.md#verify_baseline_audio_render_projection) | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 |
+| [verify_candidate_audio_render_migration](migrate.md#verify_candidate_audio_render_migration) | 核实迁移到候选格式的渲染依据。 | 用历史草案资料重现迁移，与目标 ZIP 逐字节比较。 |
+| [verify_draft_audio_render_migration](migrate.md#verify_draft_audio_render_migration) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
+| [verify_draft_audio_render_score_edit](migrate.md#verify_draft_audio_render_score_edit) | 检查乐谱元数据编辑后重新签发的渲染记录。 | 可针对单个对象或全部记录核对其与编辑前快照的联系。 |
+| [verify_packaged_pcm_audit](evidence.md#verify_packaged_pcm_audit) | 检查随项目交付的 PCM 审核记录。 | 对照目标包核实审核记录及其来源。 |
+| [verify_packaged_pcm_audit_origins](evidence.md#verify_packaged_pcm_audit_origins) | 检查随项目交付的 PCM 审核记录。 | 对照目标包核实审核记录及其来源。 |
+| [write_ostfp_comp_output_velocities](archive.md#write_ostfp_comp_output_velocities) | 修改已采纳 comp 输出音符的力度。 | 取得已更新相应输出音符力度的乐谱或项目包。 |
+| [write_ostfp_note_splits](archive.md#write_ostfp_note_splits) | 分割并保存含素材的 OSTFP 项目内的音符。 | 先核对输入 ZIP 标识和受支持结构，再取得已更新音符分割及关联绑定的 ZIP。 |
+| [write_ostfp_note_velocities](archive.md#write_ostfp_note_velocities) | 调整并保存 OSTFP 项目中的音符力度。 | 在受支持的包结构中得到更新所选力度及关联绑定的 ZIP。 |
+| [write_ostfp_scale_additions](archive.md#write_ostfp_scale_additions) | 把已协商的音阶写入歌曲，使其他应用能直接读取。 | 得到已在选中区间添加音阶的乐谱或受支持的项目包。 |
+| [write_ostfp_velocity_batch](archive.md#write_ostfp_velocity_batch) | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 |
 
 ### Production
 
 [查看该领域在全景图中的位置](../../../../../OVERVIEW.zh.md#production)
 
-- [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension)
-- [adopt_draft_render_replacement_candidate](generation.md#adopt_draft_render_replacement_candidate)
-- [AudioModelPlaybackError](archive.md#audiomodelplaybackerror)
-- [BaselineAudioRenderProjectionValidation](migrate.md#baselineaudiorenderprojectionvalidation)
-- [BaselineAudioRenderProjectionVerification](migrate.md#baselineaudiorenderprojectionverification)
-- [CandidateAudioCompRenderReference](archive.md#candidateaudiocomprenderreference)
-- [CandidateAudioCompSelectionInspection](archive.md#candidateaudiocompselectioninspection)
-- [CandidateAudioRenderMigrationVerification](migrate.md#candidateaudiorendermigrationverification)
-- [CandidateRenderDependency](generation.md#candidaterenderdependency)
-- [DraftAudioModelDeferredRender](archive.md#draftaudiomodeldeferredrender)
-- [DraftAudioModelDiagnostic](archive.md#draftaudiomodeldiagnostic)
-- [DraftAudioModelValidation](archive.md#draftaudiomodelvalidation)
-- [DraftAudioRenderMigrationDiagnostic](migrate.md#draftaudiorendermigrationdiagnostic)
-- [DraftAudioRenderMigrationValidation](migrate.md#draftaudiorendermigrationvalidation)
-- [DraftAudioRenderMigrationVerification](migrate.md#draftaudiorendermigrationverification)
-- [DraftAudioRenderProvenanceDiagnostic](migrate.md#draftaudiorenderprovenancediagnostic)
-- [DraftAudioRenderProvenanceHop](migrate.md#draftaudiorenderprovenancehop)
-- [DraftAudioRenderProvenanceInspection](migrate.md#draftaudiorenderprovenanceinspection)
-- [DraftAudioRenderProvenanceLimits](migrate.md#draftaudiorenderprovenancelimits)
-- [DraftCandidateRenderDependencies](generation.md#draftcandidaterenderdependencies)
-- [DraftCandidateRenderReplacementVerification](generation.md#draftcandidaterenderreplacementverification)
-- [DraftDspFallbackReplacement](audio.md#draftdspfallbackreplacement)
-- [inspect_candidate_audio_comp_selection](archive.md#inspect_candidate_audio_comp_selection)
-- [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance)
-- [inspect_draft_candidate_render_dependencies](generation.md#inspect_draft_candidate_render_dependencies)
-- [inspect_ostfp_audio_comp_selection](archive.md#inspect_ostfp_audio_comp_selection)
-- [inspect_ostfp_production_host_extension](archive.md#inspect_ostfp_production_host_extension)
-- [OstfpAudioCropCheck](archive.md#ostfpaudiocropcheck)
-- [OstfpAudioSelectionDiagnostic](archive.md#ostfpaudioselectiondiagnostic)
-- [OstfpAudioTakeGroupValidation](archive.md#ostfpaudiotakegroupvalidation)
-- [OstfpAudioVisitGroup](archive.md#ostfpaudiovisitgroup)
-- [OstfpAudioVisitInspection](archive.md#ostfpaudiovisitinspection)
-- [OstfpAudioVisitSegment](archive.md#ostfpaudiovisitsegment)
-- [OstfpAudioVisitSlice](archive.md#ostfpaudiovisitslice)
-- [OstfpAutomationValue](archive.md#ostfpautomationvalue)
-- [OstfpFitPhase](archive.md#ostfpfitphase)
-- [OstfpFrameFraction](archive.md#ostfpframefraction)
-- [OstfpLiveAudioInspection](archive.md#ostfpliveaudioinspection)
-- [OstfpNativePhase](archive.md#ostfpnativephase)
-- [OstfpNativeStateInspection](archive.md#ostfpnativestateinspection)
-- [OstfpPlaybackAtInspection](archive.md#ostfpplaybackatinspection)
-- [OstfpPlaybackAtRegion](archive.md#ostfpplaybackatregion)
-- [OstfpPlaybackDeviceState](archive.md#ostfpplaybackdevicestate)
-- [OstfpPlaybackInspection](archive.md#ostfpplaybackinspection)
-- [OstfpPlaybackNativeState](archive.md#ostfpplaybacknativestate)
-- [OstfpPlaybackRegionInspection](archive.md#ostfpplaybackregioninspection)
-- [OstfpPlaybackRouteAt](archive.md#ostfpplaybackrouteat)
-- [OstfpPlaybackRoutingAt](archive.md#ostfpplaybackroutingat)
-- [OstfpPortableDeviceInspection](archive.md#ostfpportabledeviceinspection)
-- [OstfpPortableRoutingInspection](archive.md#ostfpportableroutinginspection)
-- [OstfpProductionDeviceSlot](archive.md#ostfpproductiondeviceslot)
-- [OstfpProductionHostExtension](archive.md#ostfpproductionhostextension)
-- [OstfpProductionRoute](archive.md#ostfpproductionroute)
-- [OstfpProductionRoutingInspection](archive.md#ostfpproductionroutinginspection)
-- [OstfpProductionRoutingIssue](archive.md#ostfpproductionroutingissue)
-- [OstfpRenderAlternativeInspection](archive.md#ostfprenderalternativeinspection)
-- [OstfpResourceMetadataIssue](archive.md#ostfpresourcemetadataissue)
-- [OstfpResourceUseInspection](archive.md#ostfpresourceuseinspection)
-- [OstfpSidechainInspection](archive.md#ostfpsidechaininspection)
-- [OstfpSoloInspection](archive.md#ostfpsoloinspection)
-- [OstfpStoredRenderersInspection](archive.md#ostfpstoredrenderersinspection)
-- [remove_candidate_production_host_extension](archive.md#remove_candidate_production_host_extension)
-- [replace_candidate_production_host_extension](archive.md#replace_candidate_production_host_extension)
-- [transfer_reviewed_production_host_extension](archive.md#transfer_reviewed_production_host_extension)
-- [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections)
-- [validate_candidate_audio_model](archive.md#validate_candidate_audio_model)
-- [validate_candidate_audio_take_groups](archive.md#validate_candidate_audio_take_groups)
-- [validate_draft_audio_model](archive.md#validate_draft_audio_model)
-- [validate_draft_audio_render_migrations](migrate.md#validate_draft_audio_render_migrations)
-- [validate_draft_audio_render_score_edits](migrate.md#validate_draft_audio_render_score_edits)
-- [validate_ostfp_audio_model](archive.md#validate_ostfp_audio_model)
-- [validate_ostfp_audio_take_groups](archive.md#validate_ostfp_audio_take_groups)
-- [verify_baseline_audio_render_projection](migrate.md#verify_baseline_audio_render_projection)
-- [verify_candidate_audio_render_migration](migrate.md#verify_candidate_audio_render_migration)
-- [verify_draft_audio_render_migration](migrate.md#verify_draft_audio_render_migration)
-- [verify_draft_audio_render_score_edit](migrate.md#verify_draft_audio_render_score_edit)
-- [verify_draft_candidate_render_replacement](generation.md#verify_draft_candidate_render_replacement)
-- [verify_draft_dsp_fallback_replacement](audio.md#verify_draft_dsp_fallback_replacement)
-- [verify_draft_render_replacement_package_scope](generation.md#verify_draft_render_replacement_package_scope)
-- [write_candidate_audio_comp_selection](archive.md#write_candidate_audio_comp_selection)
-- [write_ostfp_audio_comp_selection](archive.md#write_ostfp_audio_comp_selection)
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension) | 在已有制作会话中保存新的宿主扩展设置。 | 得到已在受支持 Production 文档中添加扩展的包。 |
+| [adopt_draft_render_replacement_candidate](generation.md#adopt_draft_render_replacement_candidate) | 将旧渲染替换为已核实的候选。 | 取得受支持渲染替换的采纳状态。 |
+| [AudioModelPlaybackError](archive.md#audiomodelplaybackerror) | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 |
+| [BaselineAudioRenderProjectionValidation](migrate.md#baselineaudiorenderprojectionvalidation) | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 |
+| [BaselineAudioRenderProjectionVerification](migrate.md#baselineaudiorenderprojectionverification) | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 |
+| [CandidateAudioCompRenderReference](archive.md#candidateaudiocomprenderreference) | 改用另一条人声 take 前，找出受影响的渲染。 | 可追踪已保存的 comp ID 以及更换时需复核的渲染引用。 |
+| [CandidateAudioCompSelectionInspection](archive.md#candidateaudiocompselectioninspection) | 改用另一条人声 take 前，找出受影响的渲染。 | 可追踪已保存的 comp ID 以及更换时需复核的渲染引用。 |
+| [CandidateAudioRenderMigrationVerification](migrate.md#candidateaudiorendermigrationverification) | 核实迁移到候选格式的渲染依据。 | 用历史草案资料重现迁移，与目标 ZIP 逐字节比较。 |
+| [CandidateRenderDependency](generation.md#candidaterenderdependency) | 采纳生成的渲染前检查其依赖哪些素材和文档。 | 列出候选所引用的依赖，据此确定验证输入。 |
+| [DraftAudioModelDeferredRender](archive.md#draftaudiomodeldeferredrender) | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 |
+| [DraftAudioModelDiagnostic](archive.md#draftaudiomodeldiagnostic) | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 |
+| [DraftAudioModelValidation](archive.md#draftaudiomodelvalidation) | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 |
+| [DraftAudioRenderMigrationDiagnostic](migrate.md#draftaudiorendermigrationdiagnostic) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
+| [DraftAudioRenderMigrationValidation](migrate.md#draftaudiorendermigrationvalidation) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
+| [DraftAudioRenderMigrationVerification](migrate.md#draftaudiorendermigrationverification) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
+| [DraftAudioRenderProvenanceDiagnostic](migrate.md#draftaudiorenderprovenancediagnostic) | 追溯多次迁移后的音频渲染来源。 | 在指定的历史搜索上限内追溯来源，查看已核实的环节和诊断信息。 |
+| [DraftAudioRenderProvenanceHop](migrate.md#draftaudiorenderprovenancehop) | 追溯多次迁移后的音频渲染来源。 | 在指定的历史搜索上限内追溯来源，查看已核实的环节和诊断信息。 |
+| [DraftAudioRenderProvenanceInspection](migrate.md#draftaudiorenderprovenanceinspection) | 追溯多次迁移后的音频渲染来源。 | 在指定的历史搜索上限内追溯来源，查看已核实的环节和诊断信息。 |
+| [DraftAudioRenderProvenanceLimits](migrate.md#draftaudiorenderprovenancelimits) | 追溯多次迁移后的音频渲染来源。 | 在指定的历史搜索上限内追溯来源，查看已核实的环节和诊断信息。 |
+| [DraftCandidateRenderDependencies](generation.md#draftcandidaterenderdependencies) | 采纳生成的渲染前检查其依赖哪些素材和文档。 | 列出候选所引用的依赖，据此确定验证输入。 |
+| [DraftCandidateRenderReplacementVerification](generation.md#draftcandidaterenderreplacementverification) | 采纳渲染替换提案前检查其影响。 | 核对受支持的依赖和包差异，已保存的音频也是检查对象。 |
+| [DraftDspFallbackReplacement](audio.md#draftdspfallbackreplacement) | 事先检查替换过期 DSP 备用音频的提案。 | 检查已有备用与替换候选的对应关系，辅助决定是否采纳。 |
+| [inspect_candidate_audio_comp_selection](archive.md#inspect_candidate_audio_comp_selection) | 改用另一条人声 take 前，找出受影响的渲染。 | 可追踪已保存的 comp ID 以及更换时需复核的渲染引用。 |
+| [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance) | 追溯多次迁移后的音频渲染来源。 | 在指定的历史搜索上限内追溯来源，查看已核实的环节和诊断信息。 |
+| [inspect_draft_candidate_render_dependencies](generation.md#inspect_draft_candidate_render_dependencies) | 采纳生成的渲染前检查其依赖哪些素材和文档。 | 列出候选所引用的依赖，据此确定验证输入。 |
+| [inspect_ostfp_audio_comp_selection](archive.md#inspect_ostfp_audio_comp_selection) | 改用另一条人声 take 前，找出受影响的渲染。 | 可追踪已保存的 comp ID 以及更换时需复核的渲染引用。 |
+| [inspect_ostfp_production_host_extension](archive.md#inspect_ostfp_production_host_extension) | 将制作会话的宿主扩展交给兼容的适配器。 | 定位扩展数据及所属文档，由适配器解释其内部格式。 |
+| [OstfpAudioCropCheck](archive.md#ostfpaudiocropcheck) | 检查已采纳 take 的裁切、增益和淡入淡出是否偏移。 | 借助候选区域与输出区域的比对状态、ID 和预期帧范围定位原因。 |
+| [OstfpAudioSelectionDiagnostic](archive.md#ostfpaudioselectiondiagnostic) | 检查已采纳 take 的裁切、增益和淡入淡出是否偏移。 | 借助候选区域与输出区域的比对状态、ID 和预期帧范围定位原因。 |
+| [OstfpAudioTakeGroupValidation](archive.md#ostfpaudiotakegroupvalidation) | 播放前发现 take 组或 comp 的引用错误。 | 可在受支持的 Production 文档中定位归属与选择问题。 |
+| [OstfpAudioVisitGroup](archive.md#ostfpaudiovisitgroup) | 在反复或跳转时确定实际播放哪条 take 的哪一段。 | 将 Visit 区间对应回原谱，追踪实际选用的 comp 和素材范围。 |
+| [OstfpAudioVisitInspection](archive.md#ostfpaudiovisitinspection) | 在反复或跳转时确定实际播放哪条 take 的哪一段。 | 将 Visit 区间对应回原谱，追踪实际选用的 comp 和素材范围。 |
+| [OstfpAudioVisitSegment](archive.md#ostfpaudiovisitsegment) | 在反复或跳转时确定实际播放哪条 take 的哪一段。 | 将 Visit 区间对应回原谱，追踪实际选用的 comp 和素材范围。 |
+| [OstfpAudioVisitSlice](archive.md#ostfpaudiovisitslice) | 在反复或跳转时确定实际播放哪条 take 的哪一段。 | 将 Visit 区间对应回原谱，追踪实际选用的 comp 和素材范围。 |
+| [OstfpAutomationValue](archive.md#ostfpautomationvalue) | 显示播放光标位置应使用的参数值。 | 将控制轨、控制目标、值的来源及求值结果对应起来。 |
+| [OstfpFitPhase](archive.md#ostfpfitphase) | 从音频区域中段播放时，计算应从原素材何处读取。 | 保留起止相位及小数帧，据此决定边界取整和素材末端的处理方式。 |
+| [OstfpFrameFraction](archive.md#ostfpframefraction) | 从音频区域中段播放时，计算应从原素材何处读取。 | 保留起止相位及小数帧，据此决定边界取整和素材末端的处理方式。 |
+| [OstfpLiveAudioInspection](archive.md#ostfpliveaudioinspection) | 演奏时按手动指定或激活顺序等条件选择 take。 | 提供实时选择条件，查看生效的 comp、区域及回退选择的原因。 |
+| [OstfpNativePhase](archive.md#ostfpnativephase) | 从音频区域中段播放时，计算应从原素材何处读取。 | 保留起止相位及小数帧，据此决定边界取整和素材末端的处理方式。 |
+| [OstfpNativeStateInspection](archive.md#ostfpnativestateinspection) | 找到恢复插件已保存状态所需的素材。 | 核对设备与状态素材的对应和可用性，再交给合适的宿主。 |
+| [OstfpPlaybackAtInspection](archive.md#ostfpplaybackatinspection) | 显示指定 tick 的候选区域及静音状态。 | 追踪该位置的选择和路由，判断区域或通道是否参与播放。 |
+| [OstfpPlaybackAtRegion](archive.md#ostfpplaybackatregion) | 显示指定 tick 的候选区域及静音状态。 | 追踪该位置的选择和路由，判断区域或通道是否参与播放。 |
+| [OstfpPlaybackDeviceState](archive.md#ostfpplaybackdevicestate) | 按保存的顺序和状态显示混音器效果链。 | 查看设备启用、旁通状态及各槽位指定的插件和保存状态。 |
+| [OstfpPlaybackInspection](archive.md#ostfpplaybackinspection) | 列出歌曲各区域预定使用的音频素材。 | 根据保存的素材选择及问题位置确定可播放区域。 |
+| [OstfpPlaybackNativeState](archive.md#ostfpplaybacknativestate) | 找到恢复插件已保存状态所需的素材。 | 核对设备与状态素材的对应和可用性，再交给合适的宿主。 |
+| [OstfpPlaybackRegionInspection](archive.md#ostfpplaybackregioninspection) | 列出歌曲各区域预定使用的音频素材。 | 根据保存的素材选择及问题位置确定可播放区域。 |
+| [OstfpPlaybackRouteAt](archive.md#ostfpplaybackrouteat) | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 |
+| [OstfpPlaybackRoutingAt](archive.md#ostfpplaybackroutingat) | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 |
+| [OstfpPortableDeviceInspection](archive.md#ostfpportabledeviceinspection) | 检查以 Portable DSP 运行设备所需的图及连接。 | 查看输出节点、资源引用及所需侧链，为运行作准备。 |
+| [OstfpPortableRoutingInspection](archive.md#ostfpportableroutinginspection) | 检查以 Portable DSP 运行设备所需的图及连接。 | 查看输出节点、资源引用及所需侧链，为运行作准备。 |
+| [OstfpProductionDeviceSlot](archive.md#ostfpproductiondeviceslot) | 按保存的顺序和状态显示混音器效果链。 | 查看设备启用、旁通状态及各槽位指定的插件和保存状态。 |
+| [OstfpProductionHostExtension](archive.md#ostfpproductionhostextension) | 将制作会话的宿主扩展交给兼容的适配器。 | 定位扩展数据及所属文档，由适配器解释其内部格式。 |
+| [OstfpProductionRoute](archive.md#ostfpproductionroute) | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 |
+| [OstfpProductionRoutingInspection](archive.md#ostfpproductionroutinginspection) | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 |
+| [OstfpProductionRoutingIssue](archive.md#ostfpproductionroutingissue) | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 |
+| [OstfpRenderAlternativeInspection](archive.md#ostfprenderalternativeinspection) | 缺少插件时查找已保存的替代渲染。 | 核对素材声明对应的设备或区域及可用状态。 |
+| [OstfpResourceMetadataIssue](archive.md#ostfpresourcemetadataissue) | 查明图或附属文档引用的素材为何不可用。 | 追查引用来源、目标资源、解析状态及元数据问题。 |
+| [OstfpResourceUseInspection](archive.md#ostfpresourceuseinspection) | 查明图或附属文档引用的素材为何不可用。 | 追查引用来源、目标资源、解析状态及元数据问题。 |
+| [OstfpSidechainInspection](archive.md#ostfpsidechaininspection) | 检查独奏或侧链下仍然生效的信号路径。 | 查看选中的音源通道、侧链连接及启用状态。 |
+| [OstfpSoloInspection](archive.md#ostfpsoloinspection) | 检查独奏或侧链下仍然生效的信号路径。 | 查看选中的音源通道、侧链连接及启用状态。 |
+| [OstfpStoredRenderersInspection](archive.md#ostfpstoredrenderersinspection) | 缺少插件时查找已保存的替代渲染。 | 核对素材声明对应的设备或区域及可用状态。 |
+| [remove_candidate_production_host_extension](archive.md#remove_candidate_production_host_extension) | 仅移除项目中指定的宿主扩展。 | 取得已移除唯一指定扩展的包。 |
+| [replace_candidate_production_host_extension](archive.md#replace_candidate_production_host_extension) | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 |
+| [transfer_reviewed_production_host_extension](archive.md#transfer_reviewed_production_host_extension) | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 |
+| [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections) | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 |
+| [validate_candidate_audio_model](archive.md#validate_candidate_audio_model) | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 |
+| [validate_candidate_audio_take_groups](archive.md#validate_candidate_audio_take_groups) | 播放前发现 take 组或 comp 的引用错误。 | 可在受支持的 Production 文档中定位归属与选择问题。 |
+| [validate_draft_audio_model](archive.md#validate_draft_audio_model) | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 |
+| [validate_draft_audio_render_migrations](migrate.md#validate_draft_audio_render_migrations) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
+| [validate_draft_audio_render_score_edits](migrate.md#validate_draft_audio_render_score_edits) | 检查乐谱元数据编辑后重新签发的渲染记录。 | 可针对单个对象或全部记录核对其与编辑前快照的联系。 |
+| [validate_ostfp_audio_model](archive.md#validate_ostfp_audio_model) | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 |
+| [validate_ostfp_audio_take_groups](archive.md#validate_ostfp_audio_take_groups) | 播放前发现 take 组或 comp 的引用错误。 | 可在受支持的 Production 文档中定位归属与选择问题。 |
+| [verify_baseline_audio_render_projection](migrate.md#verify_baseline_audio_render_projection) | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 |
+| [verify_candidate_audio_render_migration](migrate.md#verify_candidate_audio_render_migration) | 核实迁移到候选格式的渲染依据。 | 用历史草案资料重现迁移，与目标 ZIP 逐字节比较。 |
+| [verify_draft_audio_render_migration](migrate.md#verify_draft_audio_render_migration) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
+| [verify_draft_audio_render_score_edit](migrate.md#verify_draft_audio_render_score_edit) | 检查乐谱元数据编辑后重新签发的渲染记录。 | 可针对单个对象或全部记录核对其与编辑前快照的联系。 |
+| [verify_draft_candidate_render_replacement](generation.md#verify_draft_candidate_render_replacement) | 采纳渲染替换提案前检查其影响。 | 核对受支持的依赖和包差异，已保存的音频也是检查对象。 |
+| [verify_draft_dsp_fallback_replacement](audio.md#verify_draft_dsp_fallback_replacement) | 事先检查替换过期 DSP 备用音频的提案。 | 检查已有备用与替换候选的对应关系，辅助决定是否采纳。 |
+| [verify_draft_render_replacement_package_scope](generation.md#verify_draft_render_replacement_package_scope) | 采纳渲染替换提案前检查其影响。 | 核对受支持的依赖和包差异，已保存的音频也是检查对象。 |
+| [write_candidate_audio_comp_selection](archive.md#write_candidate_audio_comp_selection) | 切换下次打开项目时选中的音频 comp。 | 得到已更新选中项的项目包，切换后的音频合成由播放端处理。 |
+| [write_ostfp_audio_comp_selection](archive.md#write_ostfp_audio_comp_selection) | 切换下次打开项目时选中的音频 comp。 | 得到已更新选中项的项目包，切换后的音频合成由播放端处理。 |
 
 <a id="expression--dsp"></a>
 ### 表达和DSP
 
 [查看该领域在全景图中的位置](../../../../../OVERVIEW.zh.md#sound)
 
-- [adopt_draft_dsp_fallback_replacement](generation.md#adopt_draft_dsp_fallback_replacement)
-- [DraftDspFallbackReplacement](audio.md#draftdspfallbackreplacement)
-- [interpret_expression_velocity](audio.md#interpret_expression_velocity)
-- [OstfpPortableDeviceInspection](archive.md#ostfpportabledeviceinspection)
-- [OstfpPortableRoutingInspection](archive.md#ostfpportableroutinginspection)
-- [render_portable_dsp_serial](audio.md#render_portable_dsp_serial)
-- [sample_expression_source_lane](audio.md#sample_expression_source_lane)
-- [verify_draft_dsp_fallback_replacement](audio.md#verify_draft_dsp_fallback_replacement)
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [adopt_draft_dsp_fallback_replacement](generation.md#adopt_draft_dsp_fallback_replacement) | 采纳使用 DSP 替代渲染的生成候选。 | 核对备用素材及其绑定，再继续受支持的采纳操作。 |
+| [DraftDspFallbackReplacement](audio.md#draftdspfallbackreplacement) | 事先检查替换过期 DSP 备用音频的提案。 | 检查已有备用与替换候选的对应关系，辅助决定是否采纳。 |
+| [interpret_expression_velocity](audio.md#interpret_expression_velocity) | 根据表情提出 MIDI 音符力度。 | 在受支持的 Expression 条件下计算力度。修改原音符需另用写入操作。 |
+| [OstfpPortableDeviceInspection](archive.md#ostfpportabledeviceinspection) | 检查以 Portable DSP 运行设备所需的图及连接。 | 查看输出节点、资源引用及所需侧链，为运行作准备。 |
+| [OstfpPortableRoutingInspection](archive.md#ostfpportableroutinginspection) | 检查以 Portable DSP 运行设备所需的图及连接。 | 查看输出节点、资源引用及所需侧链，为运行作准备。 |
+| [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) | 对音频应用已保存的增益、延迟、硬削波或软饱和 | 提供采样率、通道数匹配的浮点 PCM，取得处理后 PCM、补偿量和尾部长度。部分输出还需核对已完成帧数。 |
+| [sample_expression_source_lane](audio.md#sample_expression_source_lane) | 在乐谱指定位置读取表情轨。 | 按保存的插值规则计算受支持的控制轨，取得尚未应用到目标的值。 |
+| [verify_draft_dsp_fallback_replacement](audio.md#verify_draft_dsp_fallback_replacement) | 事先检查替换过期 DSP 备用音频的提案。 | 检查已有备用与替换候选的对应关系，辅助决定是否采纳。 |
 
 <a id="distributed-session"></a>
 ### 分布式会议
 
 [查看该领域在全景图中的位置](../../../../../OVERVIEW.zh.md#session)
 
-- [attach_draft_session_snapshot](sessions.md#attach_draft_session_snapshot)
-- [author_baseline_prepared_session](sessions.md#author_baseline_prepared_session)
-- [author_draft_session_snapshot](sessions.md#author_draft_session_snapshot)
-- [BaselinePreparedSession](sessions.md#baselinepreparedsession)
-- [BaselinePreparedSessionProjection](migrate.md#baselinepreparedsessionprojection)
-- [BaselinePreparedSessionProjectionVerification](migrate.md#baselinepreparedsessionprojectionverification)
-- [commit_baseline_session_state_event](sessions.md#commit_baseline_session_state_event)
-- [DraftSessionSnapshotVerification](sessions.md#draftsessionsnapshotverification)
-- [initialize_baseline_session_history](sessions.md#initialize_baseline_session_history)
-- [inspect_baseline_session_state_event](sessions.md#inspect_baseline_session_state_event)
-- [project_draft_session_lifecycle_to_baseline](sessions.md#project_draft_session_lifecycle_to_baseline)
-- [read_baseline_session_history](sessions.md#read_baseline_session_history)
-- [verify_baseline_prepared_session_projection](migrate.md#verify_baseline_prepared_session_projection)
-- [verify_baseline_session_state_history](sessions.md#verify_baseline_session_state_history)
-- [verify_draft_session_lifecycle](sessions.md#verify_draft_session_lifecycle)
-- [verify_draft_session_snapshot](sessions.md#verify_draft_session_snapshot)
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [attach_draft_session_snapshot](sessions.md#attach_draft_session_snapshot) | 为所有演奏者准备相同的起始资料。 | 创建已准备的会话快照，并在保留其他成员的前提下将其附加到包内。 |
+| [author_baseline_prepared_session](sessions.md#author_baseline_prepared_session) | 为使用 5.4 的会话参与者准备同一份乐谱。 | 生成 0.7 版准备快照，关联参与者与乐谱，尚不指定起始位置。 |
+| [author_draft_session_snapshot](sessions.md#author_draft_session_snapshot) | 为所有演奏者准备相同的起始资料。 | 创建已准备的会话快照，并在保留其他成员的前提下将其附加到包内。 |
+| [BaselinePreparedSession](sessions.md#baselinepreparedsession) | 为使用 5.4 的会话参与者准备同一份乐谱。 | 生成 0.7 版准备快照，关联参与者与乐谱，尚不指定起始位置。 |
+| [BaselinePreparedSessionProjection](migrate.md#baselinepreparedsessionprojection) | 让另一位参与者复核面向 5.4 宿主的会话。 | 以 0.7 版重新生成状态历史。验证投影时需另行提供参与者列表。 |
+| [BaselinePreparedSessionProjectionVerification](migrate.md#baselinepreparedsessionprojectionverification) | 让另一位参与者复核面向 5.4 宿主的会话。 | 以 0.7 版重新生成状态历史。验证投影时需另行提供参与者列表。 |
+| [commit_baseline_session_state_event](sessions.md#commit_baseline_session_state_event) | 记录会话状态变更，在重启后重新读取。 | 可创建初始历史，提交已接受的事件，读取记录下来的历史。 |
+| [DraftSessionSnapshotVerification](sessions.md#draftsessionsnapshotverification) | 开始演奏前确认快照是否指向当前项目。 | 将其绑定关系与提供的资料比对。 |
+| [initialize_baseline_session_history](sessions.md#initialize_baseline_session_history) | 记录会话状态变更，在重启后重新读取。 | 可创建初始历史，提交已接受的事件，读取记录下来的历史。 |
+| [inspect_baseline_session_state_event](sessions.md#inspect_baseline_session_state_event) | 判断能否接受参与者发来的状态变更。 | 将 0.7 版事件与宿主持有的修订号比对。 |
+| [project_draft_session_lifecycle_to_baseline](sessions.md#project_draft_session_lifecycle_to_baseline) | 让另一位参与者复核面向 5.4 宿主的会话。 | 以 0.7 版重新生成状态历史。验证投影时需另行提供参与者列表。 |
+| [read_baseline_session_history](sessions.md#read_baseline_session_history) | 记录会话状态变更，在重启后重新读取。 | 可创建初始历史，提交已接受的事件，读取记录下来的历史。 |
+| [verify_baseline_prepared_session_projection](migrate.md#verify_baseline_prepared_session_projection) | 让另一位参与者复核面向 5.4 宿主的会话。 | 以 0.7 版重新生成状态历史。验证投影时需另行提供参与者列表。 |
+| [verify_baseline_session_state_history](sessions.md#verify_baseline_session_state_history) | 用开始、停止记录验证会话当前状态。 | 0.7 版根据可信的准备快照及事件推导状态；草案则核对经宿主认证的权限信息。 |
+| [verify_draft_session_lifecycle](sessions.md#verify_draft_session_lifecycle) | 用开始、停止记录验证会话当前状态。 | 0.7 版根据可信的准备快照及事件推导状态；草案则核对经宿主认证的权限信息。 |
+| [verify_draft_session_snapshot](sessions.md#verify_draft_session_snapshot) | 开始演奏前确认快照是否指向当前项目。 | 将其绑定关系与提供的资料比对。 |
 
 <a id="efficient-exchange"></a>
 ### 有效交换
 
 [查看该领域在全景图中的位置](../../../../../OVERVIEW.zh.md#exchange)
 
-- [advance_efficient_proposal_status](exchange.md#advance_efficient_proposal_status)
-- [assemble_efficient_blob](exchange.md#assemble_efficient_blob)
-- [BoundInventoryInspection](exchange.md#boundinventoryinspection)
-- [check_efficient_proposal_resources](exchange.md#check_efficient_proposal_resources)
-- [EfficientBlobChunk](exchange.md#efficientblobchunk)
-- [EfficientBlobRequest](exchange.md#efficientblobrequest)
-- [EfficientCheckpointRecord](exchange.md#efficientcheckpointrecord)
-- [EfficientCheckpointStorage](exchange.md#efficientcheckpointstorage)
-- [EfficientCheckpointWrite](exchange.md#efficientcheckpointwrite)
-- [EfficientCommitHost](exchange.md#efficientcommithost)
-- [EfficientCommitReceipt](exchange.md#efficientcommitreceipt)
-- [EfficientCommitRequest](exchange.md#efficientcommitrequest)
-- [EfficientCommitResult](exchange.md#efficientcommitresult)
-- [EfficientFragmentRequest](exchange.md#efficientfragmentrequest)
-- [EfficientFragmentResponse](exchange.md#efficientfragmentresponse)
-- [EfficientInventoryRequest](exchange.md#efficientinventoryrequest)
-- [EfficientProposalInspection](exchange.md#efficientproposalinspection)
-- [EfficientProposalResources](exchange.md#efficientproposalresources)
-- [EfficientProposalStatus](exchange.md#efficientproposalstatus)
-- [EfficientStatusDiagnostic](exchange.md#efficientstatusdiagnostic)
-- [EfficientTransactionRequest](exchange.md#efficienttransactionrequest)
-- [EfficientTransactionSnapshot](exchange.md#efficienttransactionsnapshot)
-- [EfficientTransactionStore](exchange.md#efficienttransactionstore)
-- [FragmentSelector](exchange.md#fragmentselector)
-- [FullProjectInventory](exchange.md#fullprojectinventory)
-- [inspect_bound_inventory](exchange.md#inspect_bound_inventory)
-- [inspect_efficient_blob_chunk](exchange.md#inspect_efficient_blob_chunk)
-- [inspect_efficient_blob_request](exchange.md#inspect_efficient_blob_request)
-- [inspect_efficient_commit_request](exchange.md#inspect_efficient_commit_request)
-- [inspect_efficient_commit_result](exchange.md#inspect_efficient_commit_result)
-- [inspect_efficient_fragment_request](exchange.md#inspect_efficient_fragment_request)
-- [inspect_efficient_fragment_response](exchange.md#inspect_efficient_fragment_response)
-- [inspect_efficient_inventory_request](exchange.md#inspect_efficient_inventory_request)
-- [inspect_efficient_inventory_response](exchange.md#inspect_efficient_inventory_response)
-- [inspect_efficient_proposal](exchange.md#inspect_efficient_proposal)
-- [inspect_efficient_proposal_status](exchange.md#inspect_efficient_proposal_status)
-- [inspect_efficient_transaction_request](exchange.md#inspect_efficient_transaction_request)
-- [InventoryBindingEvidence](exchange.md#inventorybindingevidence)
-- [InventoryMember](exchange.md#inventorymember)
-- [InventoryMemberAvailability](exchange.md#inventorymemberavailability)
-- [make_efficient_blob_chunk](exchange.md#make_efficient_blob_chunk)
-- [make_efficient_commit_result](exchange.md#make_efficient_commit_result)
-- [make_efficient_proposal](exchange.md#make_efficient_proposal)
-- [make_efficient_proposal_status](exchange.md#make_efficient_proposal_status)
-- [make_full_project_inventory](exchange.md#make_full_project_inventory)
-- [make_musical_snapshot_inventory](exchange.md#make_musical_snapshot_inventory)
-- [ProjectTransferInventory](exchange.md#projecttransferinventory)
-- [read_blob_range](exchange.md#read_blob_range)
-- [reconstruct_efficient_blob_recipe](exchange.md#reconstruct_efficient_blob_recipe)
-- [resolve_efficient_fragment](exchange.md#resolve_efficient_fragment)
-- [restore_efficient_blob_chunk](exchange.md#restore_efficient_blob_chunk)
-- [save_efficient_checkpoint](exchange.md#save_efficient_checkpoint)
-- [SqliteEfficientCheckpointStorage](exchange.md#sqliteefficientcheckpointstorage)
-- [verify_efficient_fragment_values](exchange.md#verify_efficient_fragment_values)
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [advance_efficient_proposal_status](exchange.md#advance_efficient_proposal_status) | 跟踪编辑提案并告知对方其当前状态。 | 可初始化状态、记录转换或检查收到的状态，诊断信息指出状态问题。 |
+| [assemble_efficient_blob](exchange.md#assemble_efficient_blob) | 在接收端重建分片传输的素材。 | 从片段集合或重建配方取得已检查的素材字节。 |
+| [BoundInventoryInspection](exchange.md#boundinventoryinspection) | 核对收到的清单与本地文件。 | 检查清单与指定资料的对应，确定已核实的范围。 |
+| [check_efficient_proposal_resources](exchange.md#check_efficient_proposal_resources) | 采纳变更前检查所需素材是否齐备。 | 核对提案所需资源，找出仍需获取的项目。 |
+| [EfficientBlobChunk](exchange.md#efficientblobchunk) | 检查分片传输来的素材。 | 读取分片标识和位置，确定它对应原素材的哪一部分。 |
+| [EfficientBlobRequest](exchange.md#efficientblobrequest) | 确定对方请求的大型素材字节范围。 | 根据 Blob 请求确定需发送的字节区间。 |
+| [EfficientCheckpointRecord](exchange.md#efficientcheckpointrecord) | 在编辑中断后恢复事务。 | 可记录、写入或存储检查点。使用 SQLite 时，选择相应的存储实现。 |
+| [EfficientCheckpointStorage](exchange.md#efficientcheckpointstorage) | 在编辑中断后恢复事务。 | 可记录、写入或存储检查点。使用 SQLite 时，选择相应的存储实现。 |
+| [EfficientCheckpointWrite](exchange.md#efficientcheckpointwrite) | 在编辑中断后恢复事务。 | 可记录、写入或存储检查点。使用 SQLite 时，选择相应的存储实现。 |
+| [EfficientCommitHost](exchange.md#efficientcommithost) | 在宿主中管理多条编辑请求的进度与提交。 | 保留事务和提交结果，从而正确处理重发请求。 |
+| [EfficientCommitReceipt](exchange.md#efficientcommitreceipt) | 向调用方返回编辑提交请求的结果。 | 通过创建或读取响应，交换提交结果和回执。 |
+| [EfficientCommitRequest](exchange.md#efficientcommitrequest) | 在宿主中检查收到的提交请求。 | 读取请求的对象和条件，准备与当前状态核对。 |
+| [EfficientCommitResult](exchange.md#efficientcommitresult) | 向调用方返回编辑提交请求的结果。 | 通过创建或读取响应，交换提交结果和回执。 |
+| [EfficientFragmentRequest](exchange.md#efficientfragmentrequest) | 仅返回对方请求的那部分乐谱。 | 识别请求目标和选择片段的条件。 |
+| [EfficientFragmentResponse](exchange.md#efficientfragmentresponse) | 使用收到的片段前检查其响应和值。 | 可读取片段响应。核对数值时向验证函数提供比较来源。 |
+| [EfficientInventoryRequest](exchange.md#efficientinventoryrequest) | 读取合作者发来的清单请求。 | 查明对方请求的内容，用于准备响应。 |
+| [EfficientProposalInspection](exchange.md#efficientproposalinspection) | 与合作者交换歌曲的编辑提案。 | 发送时创建提案，接收时核对目标和内容，由宿主提交已接受的编辑。 |
+| [EfficientProposalResources](exchange.md#efficientproposalresources) | 采纳变更前检查所需素材是否齐备。 | 核对提案所需资源，找出仍需获取的项目。 |
+| [EfficientProposalStatus](exchange.md#efficientproposalstatus) | 跟踪编辑提案并告知对方其当前状态。 | 可初始化状态、记录转换或检查收到的状态，诊断信息指出状态问题。 |
+| [EfficientStatusDiagnostic](exchange.md#efficientstatusdiagnostic) | 跟踪编辑提案并告知对方其当前状态。 | 可初始化状态、记录转换或检查收到的状态，诊断信息指出状态问题。 |
+| [EfficientTransactionRequest](exchange.md#efficienttransactionrequest) | 查询先前编辑事务的状态。 | 利用请求和状态快照向调用方返回指定事务的状态。 |
+| [EfficientTransactionSnapshot](exchange.md#efficienttransactionsnapshot) | 查询先前编辑事务的状态。 | 利用请求和状态快照向调用方返回指定事务的状态。 |
+| [EfficientTransactionStore](exchange.md#efficienttransactionstore) | 在宿主中管理多条编辑请求的进度与提交。 | 保留事务和提交结果，从而正确处理重发请求。 |
+| [FragmentSelector](exchange.md#fragmentselector) | 仅返回对方请求的那部分乐谱。 | 识别请求目标和选择片段的条件。 |
+| [FullProjectInventory](exchange.md#fullprojectinventory) | 传输前列出交付整个项目所需的文件。 | 创建全包清单，与接收端已持有的内容比对。 |
+| [inspect_bound_inventory](exchange.md#inspect_bound_inventory) | 核对收到的清单与本地文件。 | 检查清单与指定资料的对应，确定已核实的范围。 |
+| [inspect_efficient_blob_chunk](exchange.md#inspect_efficient_blob_chunk) | 检查分片传输来的素材。 | 读取分片标识和位置，确定它对应原素材的哪一部分。 |
+| [inspect_efficient_blob_request](exchange.md#inspect_efficient_blob_request) | 确定对方请求的大型素材字节范围。 | 根据 Blob 请求确定需发送的字节区间。 |
+| [inspect_efficient_commit_request](exchange.md#inspect_efficient_commit_request) | 在宿主中检查收到的提交请求。 | 读取请求的对象和条件，准备与当前状态核对。 |
+| [inspect_efficient_commit_result](exchange.md#inspect_efficient_commit_result) | 向调用方返回编辑提交请求的结果。 | 通过创建或读取响应，交换提交结果和回执。 |
+| [inspect_efficient_fragment_request](exchange.md#inspect_efficient_fragment_request) | 仅返回对方请求的那部分乐谱。 | 识别请求目标和选择片段的条件。 |
+| [inspect_efficient_fragment_response](exchange.md#inspect_efficient_fragment_response) | 使用收到的片段前检查其响应和值。 | 可读取片段响应。核对数值时向验证函数提供比较来源。 |
+| [inspect_efficient_inventory_request](exchange.md#inspect_efficient_inventory_request) | 读取合作者发来的清单请求。 | 查明对方请求的内容，用于准备响应。 |
+| [inspect_efficient_inventory_response](exchange.md#inspect_efficient_inventory_response) | 在接收端核对项目清单的目标。 | 读取响应中声明的传输目标，再获取素材。 |
+| [inspect_efficient_proposal](exchange.md#inspect_efficient_proposal) | 与合作者交换歌曲的编辑提案。 | 发送时创建提案，接收时核对目标和内容，由宿主提交已接受的编辑。 |
+| [inspect_efficient_proposal_status](exchange.md#inspect_efficient_proposal_status) | 跟踪编辑提案并告知对方其当前状态。 | 可初始化状态、记录转换或检查收到的状态，诊断信息指出状态问题。 |
+| [inspect_efficient_transaction_request](exchange.md#inspect_efficient_transaction_request) | 查询先前编辑事务的状态。 | 利用请求和状态快照向调用方返回指定事务的状态。 |
+| [InventoryBindingEvidence](exchange.md#inventorybindingevidence) | 核对收到的清单与本地文件。 | 检查清单与指定资料的对应，确定已核实的范围。 |
+| [InventoryMember](exchange.md#inventorymember) | 确定传输清单中哪些素材需要获取。 | 查看各成员标识与可用情况，选出需获取的条目。 |
+| [InventoryMemberAvailability](exchange.md#inventorymemberavailability) | 确定传输清单中哪些素材需要获取。 | 查看各成员标识与可用情况，选出需获取的条目。 |
+| [make_efficient_blob_chunk](exchange.md#make_efficient_blob_chunk) | 只发送大型素材中所需的部分。 | 读出指定范围的字节；要生成交换用分片，请使用分片创建操作。 |
+| [make_efficient_commit_result](exchange.md#make_efficient_commit_result) | 向调用方返回编辑提交请求的结果。 | 通过创建或读取响应，交换提交结果和回执。 |
+| [make_efficient_proposal](exchange.md#make_efficient_proposal) | 与合作者交换歌曲的编辑提案。 | 发送时创建提案，接收时核对目标和内容，由宿主提交已接受的编辑。 |
+| [make_efficient_proposal_status](exchange.md#make_efficient_proposal_status) | 跟踪编辑提案并告知对方其当前状态。 | 可初始化状态、记录转换或检查收到的状态，诊断信息指出状态问题。 |
+| [make_full_project_inventory](exchange.md#make_full_project_inventory) | 传输前列出交付整个项目所需的文件。 | 创建全包清单，与接收端已持有的内容比对。 |
+| [make_musical_snapshot_inventory](exchange.md#make_musical_snapshot_inventory) | 共享供生成或协作使用的音乐快照组成。 | 为目标范围准备传输清单，区分音乐快照与整个项目。 |
+| [ProjectTransferInventory](exchange.md#projecttransferinventory) | 共享供生成或协作使用的音乐快照组成。 | 为目标范围准备传输清单，区分音乐快照与整个项目。 |
+| [read_blob_range](exchange.md#read_blob_range) | 只发送大型素材中所需的部分。 | 读出指定范围的字节；要生成交换用分片，请使用分片创建操作。 |
+| [reconstruct_efficient_blob_recipe](exchange.md#reconstruct_efficient_blob_recipe) | 在接收端重建分片传输的素材。 | 从片段集合或重建配方取得已检查的素材字节。 |
+| [resolve_efficient_fragment](exchange.md#resolve_efficient_fragment) | 根据片段请求在本地资料中寻找相应部分。 | 解析选择器引用的部分，用于准备响应。 |
+| [restore_efficient_blob_chunk](exchange.md#restore_efficient_blob_chunk) | 以字节序列使用已传输分片的内容。 | 从收到的片段提取数据，供重建使用。 |
+| [save_efficient_checkpoint](exchange.md#save_efficient_checkpoint) | 在编辑中断后恢复事务。 | 可记录、写入或存储检查点。使用 SQLite 时，选择相应的存储实现。 |
+| [SqliteEfficientCheckpointStorage](exchange.md#sqliteefficientcheckpointstorage) | 在编辑中断后恢复事务。 | 可记录、写入或存储检查点。使用 SQLite 时，选择相应的存储实现。 |
+| [verify_efficient_fragment_values](exchange.md#verify_efficient_fragment_values) | 使用收到的片段前检查其响应和值。 | 可读取片段响应。核对数值时向验证函数提供比较来源。 |
 
 ### Generation
 
 [查看该领域在全景图中的位置](../../../../../OVERVIEW.zh.md#generation)
 
-- [adopt_draft_dsp_fallback_replacement](generation.md#adopt_draft_dsp_fallback_replacement)
-- [adopt_draft_generation_candidate](generation.md#adopt_draft_generation_candidate)
-- [adopt_draft_render_replacement_candidate](generation.md#adopt_draft_render_replacement_candidate)
-- [attach_baseline_generation_context](generation.md#attach_baseline_generation_context)
-- [author_baseline_generation_context](generation.md#author_baseline_generation_context)
-- [author_draft_generation_candidate](generation.md#author_draft_generation_candidate)
-- [author_draft_generation_outcome](generation.md#author_draft_generation_outcome)
-- [author_draft_generation_request](generation.md#author_draft_generation_request)
-- [author_migrated_generation_context](migrate.md#author_migrated_generation_context)
-- [author_migrated_generation_request](migrate.md#author_migrated_generation_request)
-- [BaselineActiveGenerationContextDiagnostic](generation.md#baselineactivegenerationcontextdiagnostic)
-- [BaselineActiveGenerationContextValidation](generation.md#baselineactivegenerationcontextvalidation)
-- [BaselineGenerationContext](generation.md#baselinegenerationcontext)
-- [BaselineGenerationContextAttachment](generation.md#baselinegenerationcontextattachment)
-- [CandidateGenerationInput](generation.md#candidategenerationinput)
-- [CandidateRenderDependency](generation.md#candidaterenderdependency)
-- [commit_generation_provider_candidate](generation.md#commit_generation_provider_candidate)
-- [commit_generation_provider_job_state](generation.md#commit_generation_provider_job_state)
-- [commit_generation_provider_submit](generation.md#commit_generation_provider_submit)
-- [compare_candidate_frame_duration_limit](generation.md#compare_candidate_frame_duration_limit)
-- [compare_candidate_source_duration_limit](generation.md#compare_candidate_source_duration_limit)
-- [compare_draft_visit_duration_limit](generation.md#compare_draft_visit_duration_limit)
-- [correlate_generation_candidate](generation.md#correlate_generation_candidate)
-- [correlate_generation_offer](generation.md#correlate_generation_offer)
-- [DraftAdoptionCheckpoint](generation.md#draftadoptioncheckpoint)
-- [DraftCandidateRenderDependencies](generation.md#draftcandidaterenderdependencies)
-- [DraftCandidateRenderReplacementVerification](generation.md#draftcandidaterenderreplacementverification)
-- [DraftCandidateReportReissueError](generation.md#draftcandidatereportreissueerror)
-- [DraftGenerationArtifacts](generation.md#draftgenerationartifacts)
-- [DraftGenerationCandidate](generation.md#draftgenerationcandidate)
-- [DraftGenerationOutcomeVerification](generation.md#draftgenerationoutcomeverification)
-- [DraftGenerationRequestVerification](generation.md#draftgenerationrequestverification)
-- [GenerationCancellationReply](generation.md#generationcancellationreply)
-- [GenerationCandidateBinding](generation.md#generationcandidatebinding)
-- [GenerationCandidateCorrelation](generation.md#generationcandidatecorrelation)
-- [GenerationCandidateDiagnostic](generation.md#generationcandidatediagnostic)
-- [GenerationCapabilities](generation.md#generationcapabilities)
-- [GenerationClientJob](generation.md#generationclientjob)
-- [GenerationDiagnosticNotice](generation.md#generationdiagnosticnotice)
-- [GenerationJobHistory](generation.md#generationjobhistory)
-- [GenerationJobProgress](generation.md#generationjobprogress)
-- [GenerationJobSnapshot](generation.md#generationjobsnapshot)
-- [GenerationJobUpdate](generation.md#generationjobupdate)
-- [GenerationOfferCorrelation](generation.md#generationoffercorrelation)
-- [GenerationProjectArtifactInspection](generation.md#generationprojectartifactinspection)
-- [GenerationProviderCandidateResult](generation.md#generationprovidercandidateresult)
-- [GenerationProviderCheckpoint](generation.md#generationprovidercheckpoint)
-- [GenerationProviderJob](generation.md#generationproviderjob)
-- [GenerationProviderJobStateResult](generation.md#generationproviderjobstateresult)
-- [GenerationProviderSubmitResult](generation.md#generationprovidersubmitresult)
-- [GenerationStatusReply](generation.md#generationstatusreply)
-- [GenerationSubmission](generation.md#generationsubmission)
-- [GenerationSubmissionDecision](generation.md#generationsubmissiondecision)
-- [GenerationSubmissionLedger](generation.md#generationsubmissionledger)
-- [GenerationSubmitBinding](generation.md#generationsubmitbinding)
-- [HistoricalGenerationCandidate](migrate.md#historicalgenerationcandidate)
-- [HistoricalGenerationContext](migrate.md#historicalgenerationcontext)
-- [HistoricalGenerationRequest](migrate.md#historicalgenerationrequest)
-- [initialize_draft_adoption](generation.md#initialize_draft_adoption)
-- [inspect_candidate_generation_input](generation.md#inspect_candidate_generation_input)
-- [inspect_draft_candidate_render_dependencies](generation.md#inspect_draft_candidate_render_dependencies)
-- [inspect_edition_generation_context](generation.md#inspect_edition_generation_context)
-- [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply)
-- [inspect_generation_candidate_binding](generation.md#inspect_generation_candidate_binding)
-- [inspect_generation_capabilities](generation.md#inspect_generation_capabilities)
-- [inspect_generation_client_job](generation.md#inspect_generation_client_job)
-- [inspect_generation_diagnostic](generation.md#inspect_generation_diagnostic)
-- [inspect_generation_job_history](generation.md#inspect_generation_job_history)
-- [inspect_generation_job_state](generation.md#inspect_generation_job_state)
-- [inspect_generation_project_artifact](generation.md#inspect_generation_project_artifact)
-- [inspect_generation_status_reply](generation.md#inspect_generation_status_reply)
-- [inspect_generation_submission](generation.md#inspect_generation_submission)
-- [inspect_generation_submit_binding](generation.md#inspect_generation_submit_binding)
-- [inspect_migrated_generation_lineage](migrate.md#inspect_migrated_generation_lineage)
-- [MigratedGenerationContext](migrate.md#migratedgenerationcontext)
-- [MigratedGenerationRequest](migrate.md#migratedgenerationrequest)
-- [MusicalSnapshotProjection](generation.md#musicalsnapshotprojection)
-- [OstfpGenerationReissuePlan](migrate.md#ostfpgenerationreissueplan)
-- [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue)
-- [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot)
-- [read_draft_adoption](generation.md#read_draft_adoption)
-- [respond_generation_provider_job](generation.md#respond_generation_provider_job)
-- [restore_generation_provider_checkpoint](generation.md#restore_generation_provider_checkpoint)
-- [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint)
-- [validate_baseline_active_generation_context](generation.md#validate_baseline_active_generation_context)
-- [validate_generation_candidate](generation.md#validate_generation_candidate)
-- [verify_draft_candidate_render_replacement](generation.md#verify_draft_candidate_render_replacement)
-- [verify_draft_generation_note_scope](generation.md#verify_draft_generation_note_scope)
-- [verify_draft_generation_outcome](generation.md#verify_draft_generation_outcome)
-- [verify_draft_generation_package_scope](generation.md#verify_draft_generation_package_scope)
-- [verify_draft_generation_request](generation.md#verify_draft_generation_request)
-- [verify_draft_render_replacement_package_scope](generation.md#verify_draft_render_replacement_package_scope)
-- [verify_generation_request_member](generation.md#verify_generation_request_member)
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [adopt_draft_dsp_fallback_replacement](generation.md#adopt_draft_dsp_fallback_replacement) | 采纳使用 DSP 替代渲染的生成候选。 | 核对备用素材及其绑定，再继续受支持的采纳操作。 |
+| [adopt_draft_generation_candidate](generation.md#adopt_draft_generation_candidate) | 将已检查的生成候选采纳到项目中。 | 核对采纳条件并取得采纳后的状态。仅需检查时使用验证操作。 |
+| [adopt_draft_render_replacement_candidate](generation.md#adopt_draft_render_replacement_candidate) | 将旧渲染替换为已核实的候选。 | 取得受支持渲染替换的采纳状态。 |
+| [AiConnectionManager](generation.md#aiconnectionmanager) | 在 DAW 或插件中复用已授权的 AI 连接，并在断开后查询同一任务。 | 校验调用方、提供方和范围，拒绝断开后到达的旧响应并防止重复提交。 |
+| [attach_baseline_generation_context](generation.md#attach_baseline_generation_context) | 将已创建的 5.4 生成 Context 随项目交付。 | 得到包含指定 Context 的包，供其他应用重新读取。 |
+| [author_baseline_generation_context](generation.md#author_baseline_generation_context) | 向 5.4 生成服务明确本次输入的歌曲。 | 创建绑定到指定歌曲快照的 Context 文档。 |
+| [author_draft_generation_candidate](generation.md#author_draft_generation_candidate) | 将 AI 编曲作为候选方案交给对方比较或采纳。 | 创建或检查候选文档及相关资料。生成音符或音频由调用方负责。 |
+| [author_draft_generation_outcome](generation.md#author_draft_generation_outcome) | 记录生成请求返回了哪个候选结果。 | 创建 Outcome，或将其与传入的请求及候选资料核对。 |
+| [author_draft_generation_request](generation.md#author_draft_generation_request) | 为一首歌创建生成请求，并在接收端核对来源。 | 可创建 Request，或核对请求与所提供 Context 和 ZIP 的对应关系。 |
+| [author_migrated_generation_context](migrate.md#author_migrated_generation_context) | 将迁移后的歌曲用作新生成请求的输入。 | 创建已同旧快照核对的新 Context。 |
+| [author_migrated_generation_request](migrate.md#author_migrated_generation_request) | 为迁移后的 Context 签发生成请求。 | 分别保留新 Request 及其与旧请求的谱系关联。 |
+| [BaselineActiveGenerationContextDiagnostic](generation.md#baselineactivegenerationcontextdiagnostic) | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 |
+| [BaselineActiveGenerationContextValidation](generation.md#baselineactivegenerationcontextvalidation) | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 |
+| [BaselineGenerationContext](generation.md#baselinegenerationcontext) | 向 5.4 生成服务明确本次输入的歌曲。 | 创建绑定到指定歌曲快照的 Context 文档。 |
+| [BaselineGenerationContextAttachment](generation.md#baselinegenerationcontextattachment) | 将已创建的 5.4 生成 Context 随项目交付。 | 得到包含指定 Context 的包，供其他应用重新读取。 |
+| [CandidateGenerationInput](generation.md#candidategenerationinput) | 确定生成任务输入前，核对文档与歌曲。 | 检查指定版本的生成 Context 或输入绑定，识别被引用的歌曲。 |
+| [CandidateRenderDependency](generation.md#candidaterenderdependency) | 采纳生成的渲染前检查其依赖哪些素材和文档。 | 列出候选所引用的依赖，据此确定验证输入。 |
+| [commit_generation_provider_candidate](generation.md#commit_generation_provider_candidate) | 将服务返回的生成候选记录到任务。 | 取得提交结果，并交付关联到请求的候选。 |
+| [commit_generation_provider_job_state](generation.md#commit_generation_provider_job_state) | 在生成服务中提交进度或结束状态。 | 取得已提交的状态更新，以供后续查询。 |
+| [commit_generation_provider_submit](generation.md#commit_generation_provider_submit) | 记录生成服务已受理的请求。 | 取得已提交的受理结果，供之后查询任务。 |
+| [compare_candidate_frame_duration_limit](generation.md#compare_candidate_frame_duration_limit) | 检查一段演奏是否符合生成请求的时长限制。 | 可按受支持的时间轴，用帧、原谱区间或演奏 Visit 的长度核对限制。 |
+| [compare_candidate_source_duration_limit](generation.md#compare_candidate_source_duration_limit) | 检查一段演奏是否符合生成请求的时长限制。 | 可按受支持的时间轴，用帧、原谱区间或演奏 Visit 的长度核对限制。 |
+| [compare_draft_visit_duration_limit](generation.md#compare_draft_visit_duration_limit) | 检查一段演奏是否符合生成请求的时长限制。 | 可按受支持的时间轴，用帧、原谱区间或演奏 Visit 的长度核对限制。 |
+| [correlate_generation_candidate](generation.md#correlate_generation_candidate) | 核对候选编曲是否来自预期的任务。 | 读取候选标识，检查其与原请求及任务的对应关系。 |
+| [correlate_generation_offer](generation.md#correlate_generation_offer) | 检查服务提供的条件是否符合请求。 | 根据能力匹配结果选择请求接收方。 |
+| [create_generation_exchange_ai_adapter](generation.md#create_generation_exchange_ai_adapter) | 通过共用的 AI 连接发送已批准的 Generation Exchange 请求。 | 创建适配器，发送固定的 Submit 并关联同一请求的状态与取消。 |
+| [DraftAdoptionCheckpoint](generation.md#draftadoptioncheckpoint) | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 |
+| [DraftCandidateRenderDependencies](generation.md#draftcandidaterenderdependencies) | 采纳生成的渲染前检查其依赖哪些素材和文档。 | 列出候选所引用的依赖，据此确定验证输入。 |
+| [DraftCandidateRenderReplacementVerification](generation.md#draftcandidaterenderreplacementverification) | 采纳渲染替换提案前检查其影响。 | 核对受支持的依赖和包差异，已保存的音频也是检查对象。 |
+| [DraftCandidateReportReissueError](generation.md#draftcandidatereportreissueerror) | 查明为何无法为替换后的候选重新签发报告。 | 调用方可区分阻碍重新签发的错误。 |
+| [DraftGenerationArtifacts](generation.md#draftgenerationartifacts) | 将 AI 编曲作为候选方案交给对方比较或采纳。 | 创建或检查候选文档及相关资料。生成音符或音频由调用方负责。 |
+| [DraftGenerationCandidate](generation.md#draftgenerationcandidate) | 将 AI 编曲作为候选方案交给对方比较或采纳。 | 创建或检查候选文档及相关资料。生成音符或音频由调用方负责。 |
+| [DraftGenerationOutcomeVerification](generation.md#draftgenerationoutcomeverification) | 记录生成请求返回了哪个候选结果。 | 创建 Outcome，或将其与传入的请求及候选资料核对。 |
+| [DraftGenerationRequestVerification](generation.md#draftgenerationrequestverification) | 为一首歌创建生成请求，并在接收端核对来源。 | 可创建 Request，或核对请求与所提供 Context 和 ZIP 的对应关系。 |
+| [GenerationCancellationReply](generation.md#generationcancellationreply) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
+| [GenerationCandidateBinding](generation.md#generationcandidatebinding) | 核对候选编曲是否来自预期的任务。 | 读取候选标识，检查其与原请求及任务的对应关系。 |
+| [GenerationCandidateCorrelation](generation.md#generationcandidatecorrelation) | 核对候选编曲是否来自预期的任务。 | 读取候选标识，检查其与原请求及任务的对应关系。 |
+| [GenerationCandidateDiagnostic](generation.md#generationcandidatediagnostic) | 向用户显示生成失败或候选问题。 | 读取通知或候选关联的诊断，与相应任务或候选一起展示。 |
+| [GenerationCapabilities](generation.md#generationcapabilities) | 选择可接收生成请求的服务。 | 读取服务商声明的功能和支持条件。 |
+| [GenerationClientJob](generation.md#generationclientjob) | 从客户端或生成服务跟踪任务。 | 处理状态和回复时保持请求与任务的对应关系。 |
+| [GenerationDiagnosticNotice](generation.md#generationdiagnosticnotice) | 向用户显示生成失败或候选问题。 | 读取通知或候选关联的诊断，与相应任务或候选一起展示。 |
+| [GenerationJobHistory](generation.md#generationjobhistory) | 追踪生成任务的状态变更。 | 按记录查看状态转换、中途更新和最终结果。 |
+| [GenerationJobProgress](generation.md#generationjobprogress) | 在耗时的生成任务中显示进度。 | 读取任务状态、进度与更新信息以供显示。 |
+| [GenerationJobSnapshot](generation.md#generationjobsnapshot) | 在耗时的生成任务中显示进度。 | 读取任务状态、进度与更新信息以供显示。 |
+| [GenerationJobUpdate](generation.md#generationjobupdate) | 在耗时的生成任务中显示进度。 | 读取任务状态、进度与更新信息以供显示。 |
+| [GenerationOfferCorrelation](generation.md#generationoffercorrelation) | 检查服务提供的条件是否符合请求。 | 根据能力匹配结果选择请求接收方。 |
+| [GenerationProjectArtifactInspection](generation.md#generationprojectartifactinspection) | 检查生成交换引用的项目资料。 | 检查传入资料，以便与候选或请求中的引用比对。 |
+| [GenerationProviderCandidateResult](generation.md#generationprovidercandidateresult) | 将服务返回的生成候选记录到任务。 | 取得提交结果，并交付关联到请求的候选。 |
+| [GenerationProviderCheckpoint](generation.md#generationprovidercheckpoint) | 生成服务中断后恢复受理状态和任务。 | 保存检查点，重启时恢复服务记录。 |
+| [GenerationProviderJob](generation.md#generationproviderjob) | 从客户端或生成服务跟踪任务。 | 处理状态和回复时保持请求与任务的对应关系。 |
+| [GenerationProviderJobStateResult](generation.md#generationproviderjobstateresult) | 在生成服务中提交进度或结束状态。 | 取得已提交的状态更新，以供后续查询。 |
+| [GenerationProviderSubmitResult](generation.md#generationprovidersubmitresult) | 记录生成服务已受理的请求。 | 取得已提交的受理结果，供之后查询任务。 |
+| [GenerationStatusReply](generation.md#generationstatusreply) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
+| [GenerationSubmission](generation.md#generationsubmission) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
+| [GenerationSubmissionDecision](generation.md#generationsubmissiondecision) | 处理重复发送的生成请求。 | 根据受理历史及判定，将本次提交与先前提交关联起来。 |
+| [GenerationSubmissionLedger](generation.md#generationsubmissionledger) | 处理重复发送的生成请求。 | 根据受理历史及判定，将本次提交与先前提交关联起来。 |
+| [GenerationSubmitBinding](generation.md#generationsubmitbinding) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
+| [HistoricalGenerationCandidate](migrate.md#historicalgenerationcandidate) | 追溯当前生成 Context 源自哪个请求和候选。 | 将选中的历史候选与新 Context 的依据关联起来。 |
+| [HistoricalGenerationContext](migrate.md#historicalgenerationcontext) | 追溯当前生成 Context 源自哪个请求和候选。 | 将选中的历史候选与新 Context 的依据关联起来。 |
+| [HistoricalGenerationRequest](migrate.md#historicalgenerationrequest) | 追溯当前生成 Context 源自哪个请求和候选。 | 将选中的历史候选与新 Context 的依据关联起来。 |
+| [initialize_draft_adoption](generation.md#initialize_draft_adoption) | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 |
+| [inspect_candidate_generation_input](generation.md#inspect_candidate_generation_input) | 确定生成任务输入前，核对文档与歌曲。 | 检查指定版本的生成 Context 或输入绑定，识别被引用的歌曲。 |
+| [inspect_draft_candidate_render_dependencies](generation.md#inspect_draft_candidate_render_dependencies) | 采纳生成的渲染前检查其依赖哪些素材和文档。 | 列出候选所引用的依赖，据此确定验证输入。 |
+| [inspect_edition_generation_context](generation.md#inspect_edition_generation_context) | 确定生成任务输入前，核对文档与歌曲。 | 检查指定版本的生成 Context 或输入绑定，识别被引用的歌曲。 |
+| [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
+| [inspect_generation_candidate_binding](generation.md#inspect_generation_candidate_binding) | 核对候选编曲是否来自预期的任务。 | 读取候选标识，检查其与原请求及任务的对应关系。 |
+| [inspect_generation_capabilities](generation.md#inspect_generation_capabilities) | 选择可接收生成请求的服务。 | 读取服务商声明的功能和支持条件。 |
+| [inspect_generation_client_job](generation.md#inspect_generation_client_job) | 从客户端或生成服务跟踪任务。 | 处理状态和回复时保持请求与任务的对应关系。 |
+| [inspect_generation_diagnostic](generation.md#inspect_generation_diagnostic) | 向用户显示生成失败或候选问题。 | 读取通知或候选关联的诊断，与相应任务或候选一起展示。 |
+| [inspect_generation_job_history](generation.md#inspect_generation_job_history) | 追踪生成任务的状态变更。 | 按记录查看状态转换、中途更新和最终结果。 |
+| [inspect_generation_job_state](generation.md#inspect_generation_job_state) | 在耗时的生成任务中显示进度。 | 读取任务状态、进度与更新信息以供显示。 |
+| [inspect_generation_project_artifact](generation.md#inspect_generation_project_artifact) | 检查生成交换引用的项目资料。 | 检查传入资料，以便与候选或请求中的引用比对。 |
+| [inspect_generation_status_reply](generation.md#inspect_generation_status_reply) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
+| [inspect_generation_submission](generation.md#inspect_generation_submission) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
+| [inspect_generation_submit_binding](generation.md#inspect_generation_submit_binding) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
+| [inspect_migrated_generation_lineage](migrate.md#inspect_migrated_generation_lineage) | 追溯当前生成 Context 源自哪个请求和候选。 | 将选中的历史候选与新 Context 的依据关联起来。 |
+| [MigratedGenerationContext](migrate.md#migratedgenerationcontext) | 将迁移后的歌曲用作新生成请求的输入。 | 创建已同旧快照核对的新 Context。 |
+| [MigratedGenerationRequest](migrate.md#migratedgenerationrequest) | 为迁移后的 Context 签发生成请求。 | 分别保留新 Request 及其与旧请求的谱系关联。 |
+| [MusicalSnapshotProjection](generation.md#musicalsnapshotprojection) | 把当前制作状态中的音乐数据交给 AI。 | 取得基于乐谱、有效演奏表情和 DSP 等的快照。若传输整个项目，请使用完整项目清单。 |
+| [OstfpGenerationReissuePlan](migrate.md#ostfpgenerationreissueplan) | 准备将旧生成请求或 Context 重新绑定到迁移结果。 | 核对请求历史与关联资料，选择需重新签发的对象。 |
+| [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue) | 准备将旧生成请求或 Context 重新绑定到迁移结果。 | 核对请求历史与关联资料，选择需重新签发的对象。 |
+| [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot) | 把当前制作状态中的音乐数据交给 AI。 | 取得基于乐谱、有效演奏表情和 DSP 等的快照。若传输整个项目，请使用完整项目清单。 |
+| [read_draft_adoption](generation.md#read_draft_adoption) | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 |
+| [read_generation_provider_submission](generation.md#read_generation_provider_submission) | 恢复提供方已接受生成请求后丢失的回复。 | 读取与已认证请求者及原始 Submit 字节完全匹配的已保存任务，以恢复回复而无须创建新任务。 |
+| [respond_generation_provider_job](generation.md#respond_generation_provider_job) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
+| [restore_generation_provider_checkpoint](generation.md#restore_generation_provider_checkpoint) | 生成服务中断后恢复受理状态和任务。 | 保存检查点，重启时恢复服务记录。 |
+| [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint) | 生成服务中断后恢复受理状态和任务。 | 保存检查点，重启时恢复服务记录。 |
+| [validate_baseline_active_generation_context](generation.md#validate_baseline_active_generation_context) | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 |
+| [validate_generation_candidate](generation.md#validate_generation_candidate) | 将 AI 编曲作为候选方案交给对方比较或采纳。 | 创建或检查候选文档及相关资料。生成音符或音频由调用方负责。 |
+| [verify_draft_candidate_render_replacement](generation.md#verify_draft_candidate_render_replacement) | 采纳渲染替换提案前检查其影响。 | 核对受支持的依赖和包差异，已保存的音频也是检查对象。 |
+| [verify_draft_generation_note_scope](generation.md#verify_draft_generation_note_scope) | 采纳局部编曲前核对改动是否限于允许范围。 | 检查音符范围或包差异，以判断是否采纳候选。 |
+| [verify_draft_generation_outcome](generation.md#verify_draft_generation_outcome) | 记录生成请求返回了哪个候选结果。 | 创建 Outcome，或将其与传入的请求及候选资料核对。 |
+| [verify_draft_generation_package_scope](generation.md#verify_draft_generation_package_scope) | 采纳局部编曲前核对改动是否限于允许范围。 | 检查音符范围或包差异，以判断是否采纳候选。 |
+| [verify_draft_generation_request](generation.md#verify_draft_generation_request) | 为一首歌创建生成请求，并在接收端核对来源。 | 可创建 Request，或核对请求与所提供 Context 和 ZIP 的对应关系。 |
+| [verify_draft_render_replacement_package_scope](generation.md#verify_draft_render_replacement_package_scope) | 采纳渲染替换提案前检查其影响。 | 核对受支持的依赖和包差异，已保存的音频也是检查对象。 |
+| [verify_generation_request_member](generation.md#verify_generation_request_member) | 核对另行收到的生成请求与包中所存的请求是否相同。 | 按明确指定的成员路径比对 Request 字节。 |
 
 <a id="ostf-tools"></a>
 ### OSTF 工具
 
 [查看该领域在全景图中的位置](../../../../../OVERVIEW.zh.md#tools)
 
-- [DRAFT_VST3_TOOL_DISCOVERY_ID](tools.md#draft_vst3_tool_discovery_id)
-- [DraftOstfpScaleHost](tools.md#draftostfpscalehost)
-- [DraftOstfpScaleSelection](tools.md#draftostfpscaleselection)
-- [DraftOstfpScaleSnapshot](tools.md#draftostfpscalesnapshot)
-- [DraftScaleContext](tools.md#draftscalecontext)
-- [DraftVelocityChange](tools.md#draftvelocitychange)
-- [encode_draft_scale_context](tools.md#encode_draft_scale_context)
-- [encode_draft_tool_proposal_request](tools.md#encode_draft_tool_proposal_request)
-- [negotiate_draft_tool](tools.md#negotiate_draft_tool)
-- [parse_draft_note_splits](tools.md#parse_draft_note_splits)
-- [parse_draft_scale_additions](tools.md#parse_draft_scale_additions)
-- [parse_draft_tool_description](tools.md#parse_draft_tool_description)
-- [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request)
-- [parse_draft_velocity_changes](tools.md#parse_draft_velocity_changes)
-- [ProjectSyncClient](tools.md#projectsyncclient)
-- [ProjectSyncHost](tools.md#projectsynchost)
-- [ProjectSyncSnapshot](tools.md#projectsyncsnapshot)
-- [read_draft_scale_context](tools.md#read_draft_scale_context)
-- [stage_draft_note_splits](tools.md#stage_draft_note_splits)
-- [stage_draft_scale_additions](tools.md#stage_draft_scale_additions)
-- [ToolAgreement](tools.md#toolagreement)
-- [ToolCapabilities](tools.md#toolcapabilities)
-- [ToolOperation](tools.md#tooloperation)
-- [ToolProposalRequest](tools.md#toolproposalrequest)
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [DRAFT_VST3_TOOL_DISCOVERY_ID](tools.md#draft_vst3_tool_discovery_id) | 通过公共接口 ID 发现支持 OSTF 的工具。 | 获取或提供能力描述，核对其大小和内容，按插件声明判断支持哪些操作。 |
+| [DraftOstfpScaleHost](tools.md#draftostfpscalehost) | 把选区音阶编辑接入宿主的提交和撤销。 | 保留选择时的修订号及项目状态，区分建议与已保存的编辑。 |
+| [DraftOstfpScaleSelection](tools.md#draftostfpscaleselection) | 把选区音阶编辑接入宿主的提交和撤销。 | 保留选择时的修订号及项目状态，区分建议与已保存的编辑。 |
+| [DraftOstfpScaleSnapshot](tools.md#draftostfpscalesnapshot) | 把选区音阶编辑接入宿主的提交和撤销。 | 保留选择时的修订号及项目状态，区分建议与已保存的编辑。 |
+| [DraftScaleContext](tools.md#draftscalecontext) | 把选中小节的和弦与音阶交给工具。 | 按原有范围和顺序读取相交的和声事件，然后将上下文编码到提案请求。 |
+| [DraftVelocityChange](tools.md#draftvelocitychange) | 查看工具的力度提案将改变哪些音符。 | 对照每个目标音符与建议力度，核实其选区和归属。 |
+| [encode_draft_scale_context](tools.md#encode_draft_scale_context) | 把选中小节的和弦与音阶交给工具。 | 按原有范围和顺序读取相交的和声事件，然后将上下文编码到提案请求。 |
+| [encode_draft_tool_proposal_request](tools.md#encode_draft_tool_proposal_request) | 使用同一约定向不同工具请求编辑提案。 | 将协商的操作和目标发给兼容工具，由宿主提交其接受的提案。 |
+| [negotiate_draft_tool](tools.md#negotiate_draft_tool) | 在宿主中只显示能编辑当前选区的工具。 | 核对宿主与工具共同支持的版本、操作和目标，选出可用组合。 |
+| [parse_draft_note_splits](tools.md#parse_draft_note_splits) | 接收将长音拆成多次起音的提案。 | 读取每个分段相对原音符的起点、终点与力度。 |
+| [parse_draft_scale_additions](tools.md#parse_draft_scale_additions) | 核对建议的音阶将放在所选小节的什么位置。 | 将建议音阶的 ID、起点与时长同现有布局对照。 |
+| [parse_draft_tool_description](tools.md#parse_draft_tool_description) | 通过公共接口 ID 发现支持 OSTF 的工具。 | 获取或提供能力描述，核对其大小和内容，按插件声明判断支持哪些操作。 |
+| [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request) | 使用同一约定向不同工具请求编辑提案。 | 将协商的操作和目标发给兼容工具，由宿主提交其接受的提案。 |
+| [parse_draft_velocity_changes](tools.md#parse_draft_velocity_changes) | 查看工具的力度提案将改变哪些音符。 | 对照每个目标音符与建议力度，核实其选区和归属。 |
+| [ProjectSyncClient](tools.md#projectsyncclient) | 更新工具的背面视图时,想破坏迟到的回复。 | 只使用与最新通知和订阅相匹配的完整视图,在切断时可以禁用视图。 |
+| [ProjectSyncHost](tools.md#projectsynchost) | 我想告诉你确定的编辑到多个工具打开相同的歌曲。 | 提供每份订阅允许的视图,并通知最新修改。编辑和Undo确认时由主机发行。 |
+| [ProjectSyncSnapshot](tools.md#projectsyncsnapshot) | 希望在外界的 Harmony 等,以相同的修改重新阅读。 | 接收订阅ID和修改相关的阅读专用视图。 |
+| [read_draft_scale_context](tools.md#read_draft_scale_context) | 把选中小节的和弦与音阶交给工具。 | 按原有范围和顺序读取相交的和声事件，然后将上下文编码到提案请求。 |
+| [stage_draft_note_splits](tools.md#stage_draft_note_splits) | 给分割音符分配 ID，提交前检查冲突。 | 取得在首个音符保留原 ID、为新增音符分配新 ID 的编辑计划。 |
+| [stage_draft_scale_additions](tools.md#stage_draft_scale_additions) | 添加音阶前检查与现有音阶或其他编辑的冲突。 | 将核对过修订号、ID 和区间重叠的添加提案交给宿主提交。 |
+| [ToolAgreement](tools.md#toolagreement) | 在宿主中只显示能编辑当前选区的工具。 | 核对宿主与工具共同支持的版本、操作和目标，选出可用组合。 |
+| [ToolCapabilities](tools.md#toolcapabilities) | 在宿主中只显示能编辑当前选区的工具。 | 核对宿主与工具共同支持的版本、操作和目标，选出可用组合。 |
+| [ToolOperation](tools.md#tooloperation) | 在宿主中只显示能编辑当前选区的工具。 | 核对宿主与工具共同支持的版本、操作和目标，选出可用组合。 |
+| [ToolProposalRequest](tools.md#toolproposalrequest) | 使用同一约定向不同工具请求编辑提案。 | 将协商的操作和目标发给兼容工具，由宿主提交其接受的提案。 |
+
+<a id="daw-extensions"></a>
+### DAW 扩展
+
+[查看该领域在全景图中的位置](../../../../../OVERVIEW.zh.md#daw-extensions)
+
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [AiConnectionManager](generation.md#aiconnectionmanager) | 在 DAW 或插件中复用已授权的 AI 连接，并在断开后查询同一任务。 | 校验调用方、提供方和范围，拒绝断开后到达的旧响应并防止重复提交。 |
+| [create_generation_exchange_ai_adapter](generation.md#create_generation_exchange_ai_adapter) | 通过共用的 AI 连接发送已批准的 Generation Exchange 请求。 | 创建适配器，发送固定的 Submit 并关联同一请求的状态与取消。 |
+| [ExternalOstfSession](sessions.md#externalostfsession) | 在未集成 OSTF 的 DAW 中让多个扩展共享一首歌。 | 使用同一个管理器处理授权范围内的视图、按修订校验编辑、撤销与条件保存。 |
 
 <a id="profiles--evidence"></a>
 ### 能力声明与验证记录
 
 [查看该领域在全景图中的位置](../../../../../OVERVIEW.zh.md#assurance)
 
-- [attach_draft_package_evidence](archive.md#attach_draft_package_evidence)
-- [author_baseline_projection_provenance](migrate.md#author_baseline_projection_provenance)
-- [author_draft_evidence](evidence.md#author_draft_evidence)
-- [author_migrated_reproducibility_subject](migrate.md#author_migrated_reproducibility_subject)
-- [BaselineProjectionProvenance](migrate.md#baselineprojectionprovenance)
-- [check_implementation_offer](evidence.md#check_implementation_offer)
-- [describe_capabilities](evidence.md#describe_capabilities)
-- [DraftEvidenceVerification](evidence.md#draftevidenceverification)
-- [extract_ostfp_migration_evidence](migrate.md#extract_ostfp_migration_evidence)
-- [inspect_implementation_profile](evidence.md#inspect_implementation_profile)
-- [inspect_implementation_profile_evidence](evidence.md#inspect_implementation_profile_evidence)
-- [inspect_packaged_observation_availability](evidence.md#inspect_packaged_observation_availability)
-- [MigratedReproducibilitySubject](migrate.md#migratedreproducibilitysubject)
-- [OstfpMigrationEvidence](migrate.md#ostfpmigrationevidence)
-- [OstfpMigrationEvidenceBinding](migrate.md#ostfpmigrationevidencebinding)
-- [OstfpMigrationEvidenceExtraction](migrate.md#ostfpmigrationevidenceextraction)
-- [OstfpMigrationEvidenceResource](migrate.md#ostfpmigrationevidenceresource)
-- [PCM_WAVE_S16LE_DECODER](evidence.md#pcm_wave_s16le_decoder)
-- [PCM_WAVE_S24LE_DECODER](evidence.md#pcm_wave_s24le_decoder)
-- [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror)
-- [recompute_implementation_observation_equality](evidence.md#recompute_implementation_observation_equality)
-- [recompute_implementation_observation_pcm](evidence.md#recompute_implementation_observation_pcm)
-- [recompute_packaged_observation](evidence.md#recompute_packaged_observation)
-- [record_packaged_equality_observation](evidence.md#record_packaged_equality_observation)
-- [replace_candidate_package_title_and_reissue_evidence](archive.md#replace_candidate_package_title_and_reissue_evidence)
-- [replace_draft_package_title_and_reissue_evidence](archive.md#replace_draft_package_title_and_reissue_evidence)
-- [replace_draft_score_title_and_reissue_evidence](archive.md#replace_draft_score_title_and_reissue_evidence)
-- [select_offer](evidence.md#select_offer)
-- [set_draft_score_subtitle_and_reissue_evidence](archive.md#set_draft_score_subtitle_and_reissue_evidence)
-- [validate_reproducibility_graph](evidence.md#validate_reproducibility_graph)
-- [verify_draft_evidence](evidence.md#verify_draft_evidence)
-- [verify_implementation_observation_bindings](evidence.md#verify_implementation_observation_bindings)
-- [verify_packaged_pcm_audit](evidence.md#verify_packaged_pcm_audit)
-- [verify_packaged_pcm_audit_origins](evidence.md#verify_packaged_pcm_audit_origins)
-- [verify_pcm_audit_record](evidence.md#verify_pcm_audit_record)
-- [verify_pcm_audit_scope](evidence.md#verify_pcm_audit_scope)
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [attach_draft_package_evidence](archive.md#attach_draft_package_evidence) | 把证据随项目交付，并注明它对应哪份资料。 | 将证据绑定到指定资料，加入包时声明其角色。 |
+| [author_baseline_projection_provenance](migrate.md#author_baseline_projection_provenance) | 向第三方说明 5.4 投影资料的来源。 | 重现投影后，创建记录其与原始字节对应关系的外部报告。 |
+| [author_draft_evidence](evidence.md#author_draft_evidence) | 把证据随项目交付，并注明它对应哪份资料。 | 将证据绑定到指定资料，加入包时声明其角色。 |
+| [author_migrated_reproducibility_subject](migrate.md#author_migrated_reproducibility_subject) | 文件换版后继承其可复现性记录。 | 在历史中保留旧观测，对新对象签发标为尚未验证的声明。 |
+| [BaselineProjectionProvenance](migrate.md#baselineprojectionprovenance) | 向第三方说明 5.4 投影资料的来源。 | 重现投影后，创建记录其与原始字节对应关系的外部报告。 |
+| [check_implementation_offer](evidence.md#check_implementation_offer) | 为所需操作及条件选择合适的实现。 | 对指定能力声明逐项匹配，或按声明顺序选取第一个满足全部要求的选项。 |
+| [describe_capabilities](evidence.md#describe_capabilities) | 应用启动时查询 SDK 支持哪些音乐编辑或交换操作。 | 以 UTF-8 取得当前语言实现声明的操作及适用条件。 |
+| [DraftEvidenceVerification](evidence.md#draftevidenceverification) | 核实外部证据是否指向指定资料。 | 通过比对资料标识确认该证据所指的对象。 |
+| [extract_ostfp_migration_evidence](migrate.md#extract_ostfp_migration_evidence) | 确定哪些既有证据需随迁移重新签发。 | 核对原资料、引用与素材的对应关系，提取 5.4 中记录的证据。 |
+| [inspect_implementation_profile](evidence.md#inspect_implementation_profile) | 查询其他应用声明支持的功能。 | 读取实现配置文件及本地引用，了解可能可用的能力。 |
+| [inspect_implementation_profile_evidence](evidence.md#inspect_implementation_profile_evidence) | 检查支持能力声明的证据结构和引用。 | 图检查处理文档内部关系；检查实现配置文件的证据时，需提供相应外部资料。 |
+| [inspect_packaged_observation_availability](evidence.md#inspect_packaged_observation_availability) | 确认可复现性观测使用的素材是否齐备。 | 核对观测引用与资料，并查看包内可取得哪些素材。 |
+| [MigratedReproducibilitySubject](migrate.md#migratedreproducibilitysubject) | 文件换版后继承其可复现性记录。 | 在历史中保留旧观测，对新对象签发标为尚未验证的声明。 |
+| [OstfpMigrationEvidence](migrate.md#ostfpmigrationevidence) | 确定哪些既有证据需随迁移重新签发。 | 核对原资料、引用与素材的对应关系，提取 5.4 中记录的证据。 |
+| [OstfpMigrationEvidenceBinding](migrate.md#ostfpmigrationevidencebinding) | 确定哪些既有证据需随迁移重新签发。 | 核对原资料、引用与素材的对应关系，提取 5.4 中记录的证据。 |
+| [OstfpMigrationEvidenceExtraction](migrate.md#ostfpmigrationevidenceextraction) | 确定哪些既有证据需随迁移重新签发。 | 核对原资料、引用与素材的对应关系，提取 5.4 中记录的证据。 |
+| [OstfpMigrationEvidenceResource](migrate.md#ostfpmigrationevidenceresource) | 确定哪些既有证据需随迁移重新签发。 | 核对原资料、引用与素材的对应关系，提取 5.4 中记录的证据。 |
+| [PCM_WAVE_S16LE_DECODER](evidence.md#pcm_wave_s16le_decoder) | 标记读取 WAVE 录音所用的解码器 | 将对应位深的标识符写入 decodedAudio.decoderDescription。 |
+| [PCM_WAVE_S24LE_DECODER](evidence.md#pcm_wave_s24le_decoder) | 标记读取 WAVE 录音所用的解码器 | 将对应位深的标识符写入 decodedAudio.decoderDescription。 |
+| [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror) | 说明两段录音无法比较的原因 | 可查看采样率、声道数或比较帧数的哪一项不一致，以及两个输入的各自取值。 |
+| [recompute_implementation_observation_equality](evidence.md#recompute_implementation_observation_equality) | 用实际数据复核可复现性报告的匹配结论。 | 使用已核实的引用评估指定匹配条件。 |
+| [recompute_implementation_observation_pcm](evidence.md#recompute_implementation_observation_pcm) | 测量不同位深录音之间的差异 | 以同一振幅刻度比较 16 位和 24 位 WAVE 录音，计算最大误差或均方根误差。 |
+| [recompute_packaged_observation](evidence.md#recompute_packaged_observation) | 使用指定证据重新验证包内观测。 | 根据包内引用和明确传入的外部资料取得重算结果。 |
+| [record_packaged_equality_observation](evidence.md#record_packaged_equality_observation) | 验证本地素材是否一致，并记录本次观测。 | 在固定版本支持的条件下执行比较并记录结果。 |
+| [replace_candidate_package_title_and_reissue_evidence](archive.md#replace_candidate_package_title_and_reissue_evidence) | 更改项目名后，使证据仍关联到更新的 Manifest。 | 得到更新了包标题及受影响证据绑定的输出。 |
+| [replace_draft_package_title_and_reissue_evidence](archive.md#replace_draft_package_title_and_reissue_evidence) | 更改项目名后，使证据仍关联到更新的 Manifest。 | 得到更新了包标题及受影响证据绑定的输出。 |
+| [replace_draft_score_title_and_reissue_evidence](archive.md#replace_draft_score_title_and_reissue_evidence) | 修改草案项目乐谱的标题或副标题，并保持依赖文档一致。 | 执行受支持的元数据编辑并重新生成证据，通过编辑选项指定关联渲染的处理方式。 |
+| [select_offer](evidence.md#select_offer) | 为所需操作及条件选择合适的实现。 | 对指定能力声明逐项匹配，或按声明顺序选取第一个满足全部要求的选项。 |
+| [set_draft_score_subtitle_and_reissue_evidence](archive.md#set_draft_score_subtitle_and_reissue_evidence) | 修改草案项目乐谱的标题或副标题，并保持依赖文档一致。 | 执行受支持的元数据编辑并重新生成证据，通过编辑选项指定关联渲染的处理方式。 |
+| [validate_reproducibility_graph](evidence.md#validate_reproducibility_graph) | 检查支持能力声明的证据结构和引用。 | 图检查处理文档内部关系；检查实现配置文件的证据时，需提供相应外部资料。 |
+| [verify_draft_evidence](evidence.md#verify_draft_evidence) | 核实外部证据是否指向指定资料。 | 通过比对资料标识确认该证据所指的对象。 |
+| [verify_implementation_observation_bindings](evidence.md#verify_implementation_observation_bindings) | 确认可复现性观测使用的素材是否齐备。 | 核对观测引用与资料，并查看包内可取得哪些素材。 |
+| [verify_packaged_pcm_audit](evidence.md#verify_packaged_pcm_audit) | 检查随项目交付的 PCM 审核记录。 | 对照目标包核实审核记录及其来源。 |
+| [verify_packaged_pcm_audit_origins](evidence.md#verify_packaged_pcm_audit_origins) | 检查随项目交付的 PCM 审核记录。 | 对照目标包核实审核记录及其来源。 |
+| [verify_pcm_audit_record](evidence.md#verify_pcm_audit_record) | 核对音频比较审核的目标和条件。 | 可按记录或目标范围核对；编辑采样需使用专门的音频操作。 |
+| [verify_pcm_audit_scope](evidence.md#verify_pcm_audit_scope) | 核对音频比较审核的目标和条件。 | 可按记录或目标范围核对；编辑采样需使用专门的音频操作。 |
 
 <a id="sdk-utilities"></a>
 ### SDK 通用功能
 
 [查看该领域在全景图中的位置](../../../../../OVERVIEW.zh.md#sdk)
 
-- [ArtifactIdentity](bytes.md#artifactidentity)
-- [ByteSequence](bytes.md#bytesequence)
-- [Diagnostic](bytes.md#diagnostic)
-- [identify_bytes](bytes.md#identify_bytes)
-- [SDK_VERSION](bytes.md#sdk_version)
-- [SdkError](bytes.md#sdkerror)
-
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [ArtifactIdentity](bytes.md#artifactidentity) | 识别从其他应用收到的确切字节。 | 可比较 SHA-256 摘要；成果物标识还包含总字节数。 |
+| [ByteSequence](bytes.md#bytesequence) | 检查或编辑文档时保留原始字节。 | 在指定上限内保留原始字节，以后可按区间读取。 |
+| [Diagnostic](bytes.md#diagnostic) | 按读取失败原因分别处理错误。 | 用稳定的诊断码区分超过上限、输入无效等错误，决定如何说明或重试。 |
+| [identify_bytes](bytes.md#identify_bytes) | 识别从其他应用收到的确切字节。 | 可比较 SHA-256 摘要；成果物标识还包含总字节数。 |
+| [SDK_VERSION](bytes.md#sdk_version) | 确认当前安装并运行的 SDK 版本。 | 读取正在运行的 SDK 版本；支持的 OSTF 文档版本见能力声明。 |
+| [SdkError](bytes.md#sdkerror) | 按读取失败原因分别处理错误。 | 用稳定的诊断码区分超过上限、输入无效等错误，决定如何说明或重试。 |
 
 <a id="公開名一覧--az"></a>
 ## 公开名称索引
 
-- [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension) — 在已有制作会话中保存新的宿主扩展设置。
-- [add_core_subtitle](score.md#add_core_subtitle) — 为尚未设置副标题的乐谱添加副标题。
-- [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle) — 为尚未设置副标题的乐谱添加副标题。
-- [adopt_draft_dsp_fallback_replacement](generation.md#adopt_draft_dsp_fallback_replacement) — 采纳使用 DSP 替代渲染的生成候选。
-- [adopt_draft_generation_candidate](generation.md#adopt_draft_generation_candidate) — 将已检查的生成候选采纳到项目中。
-- [adopt_draft_render_replacement_candidate](generation.md#adopt_draft_render_replacement_candidate) — 将旧渲染替换为已核实的候选。
-- [advance_efficient_proposal_status](exchange.md#advance_efficient_proposal_status) — 跟踪编辑提案并告知对方其当前状态。
-- [append_candidate_history_snapshot](migrate.md#append_candidate_history_snapshot) — 保存可恢复当前项目的检查点。
-- [append_candidate_history_snapshot_and_reissue_evidence](archive.md#append_candidate_history_snapshot_and_reissue_evidence) — 保存可恢复当前项目的检查点。
-- [ArtifactIdentity](bytes.md#artifactidentity) — 识别从其他应用收到的确切字节。
-- [assemble_efficient_blob](exchange.md#assemble_efficient_blob) — 在接收端重建分片传输的素材。
-- [attach_baseline_generation_context](generation.md#attach_baseline_generation_context) — 将已创建的 5.4 生成 Context 随项目交付。
-- [attach_draft_package_evidence](archive.md#attach_draft_package_evidence) — 把证据随项目交付，并注明它对应哪份资料。
-- [attach_draft_session_snapshot](sessions.md#attach_draft_session_snapshot) — 为所有演奏者准备相同的起始资料。
-- [AudioModelPlaybackError](archive.md#audiomodelplaybackerror) — 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。
-- [author_baseline_generation_context](generation.md#author_baseline_generation_context) — 向 5.4 生成服务明确本次输入的歌曲。
-- [author_baseline_prepared_session](sessions.md#author_baseline_prepared_session) — 为使用 5.4 的会话参与者准备同一份乐谱。
-- [author_baseline_projection_provenance](migrate.md#author_baseline_projection_provenance) — 向第三方说明 5.4 投影资料的来源。
-- [author_draft_evidence](evidence.md#author_draft_evidence) — 把证据随项目交付，并注明它对应哪份资料。
-- [author_draft_generation_candidate](generation.md#author_draft_generation_candidate) — 将 AI 编曲作为候选方案交给对方比较或采纳。
-- [author_draft_generation_outcome](generation.md#author_draft_generation_outcome) — 记录生成请求返回了哪个候选结果。
-- [author_draft_generation_request](generation.md#author_draft_generation_request) — 为一首歌创建生成请求，并在接收端核对来源。
-- [author_draft_session_snapshot](sessions.md#author_draft_session_snapshot) — 为所有演奏者准备相同的起始资料。
-- [author_migrated_generation_context](migrate.md#author_migrated_generation_context) — 将迁移后的歌曲用作新生成请求的输入。
-- [author_migrated_generation_request](migrate.md#author_migrated_generation_request) — 为迁移后的 Context 签发生成请求。
-- [author_migrated_reproducibility_subject](migrate.md#author_migrated_reproducibility_subject) — 文件换版后继承其可复现性记录。
-- [BaselineActiveGenerationContextDiagnostic](generation.md#baselineactivegenerationcontextdiagnostic) — 核对项目中保存的生成 Context 是否仍对应当前歌曲。
-- [BaselineActiveGenerationContextValidation](generation.md#baselineactivegenerationcontextvalidation) — 核对项目中保存的生成 Context 是否仍对应当前歌曲。
-- [BaselineAudioRenderProjectionValidation](migrate.md#baselineaudiorenderprojectionvalidation) — 重放并核对投影到 5.4 的渲染记录。
-- [BaselineAudioRenderProjectionVerification](migrate.md#baselineaudiorenderprojectionverification) — 重放并核对投影到 5.4 的渲染记录。
-- [BaselineGenerationContext](generation.md#baselinegenerationcontext) — 向 5.4 生成服务明确本次输入的歌曲。
-- [BaselineGenerationContextAttachment](generation.md#baselinegenerationcontextattachment) — 将已创建的 5.4 生成 Context 随项目交付。
-- [BaselinePreparedSession](sessions.md#baselinepreparedsession) — 为使用 5.4 的会话参与者准备同一份乐谱。
-- [BaselinePreparedSessionProjection](migrate.md#baselinepreparedsessionprojection) — 让另一位参与者复核面向 5.4 宿主的会话。
-- [BaselinePreparedSessionProjectionVerification](migrate.md#baselinepreparedsessionprojectionverification) — 让另一位参与者复核面向 5.4 宿主的会话。
-- [BaselineProjectionProvenance](migrate.md#baselineprojectionprovenance) — 向第三方说明 5.4 投影资料的来源。
-- [BoundInventoryInspection](exchange.md#boundinventoryinspection) — 核对收到的清单与本地文件。
-- [ByteSequence](bytes.md#bytesequence) — 检查或编辑文档时保留原始字节。
-- [CandidateAudioCompRenderReference](archive.md#candidateaudiocomprenderreference) — 改用另一条人声 take 前，找出受影响的渲染。
-- [CandidateAudioCompSelectionInspection](archive.md#candidateaudiocompselectioninspection) — 改用另一条人声 take 前，找出受影响的渲染。
-- [CandidateAudioRenderMigrationVerification](migrate.md#candidateaudiorendermigrationverification) — 核实迁移到候选格式的渲染依据。
-- [CandidateGenerationInput](generation.md#candidategenerationinput) — 确定生成任务输入前，核对文档与歌曲。
-- [CandidateOstfpMigration](migrate.md#candidateostfpmigration) — 将草案格式的乐谱或项目包迁移到后续候选格式。
-- [CandidateRenderDependency](generation.md#candidaterenderdependency) — 采纳生成的渲染前检查其依赖哪些素材和文档。
-- [check_efficient_proposal_resources](exchange.md#check_efficient_proposal_resources) — 采纳变更前检查所需素材是否齐备。
-- [check_implementation_offer](evidence.md#check_implementation_offer) — 为所需操作及条件选择合适的实现。
-- [collapse_to_lite](migrate.md#collapse_to_lite) — 把常规乐谱转成较小的 Lite 文件来分享。
-- [commit_baseline_session_state_event](sessions.md#commit_baseline_session_state_event) — 记录会话状态变更，在重启后重新读取。
-- [commit_generation_provider_candidate](generation.md#commit_generation_provider_candidate) — 将服务返回的生成候选记录到任务。
-- [commit_generation_provider_job_state](generation.md#commit_generation_provider_job_state) — 在生成服务中提交进度或结束状态。
-- [commit_generation_provider_submit](generation.md#commit_generation_provider_submit) — 记录生成服务已受理的请求。
-- [compare_candidate_frame_duration_limit](generation.md#compare_candidate_frame_duration_limit) — 检查一段演奏是否符合生成请求的时长限制。
-- [compare_candidate_source_duration_limit](generation.md#compare_candidate_source_duration_limit) — 检查一段演奏是否符合生成请求的时长限制。
-- [compare_draft_visit_duration_limit](generation.md#compare_draft_visit_duration_limit) — 检查一段演奏是否符合生成请求的时长限制。
-- [convert_core_to_lite](migrate.md#convert_core_to_lite) — 把常规乐谱转成较小的 Lite 文件来分享。
-- [convert_lite_to_core](migrate.md#convert_lite_to_core) — 把 Lite 歌曲作为 Core 文件交给其他 DAW。
-- [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) — 检查是否能将包内乐谱作为 Lite 交付。
-- [CoreInspection](score.md#coreinspection) — 显示独立乐谱的基本信息，同时保留原始数据。
-- [CoreInterchangeInspection](score.md#coreinterchangeinspection) — 检查乐谱中记录的外部格式来源资料与目标。
-- [CoreLyricWindow](score.md#corelyricwindow) — 将所选唱段连同歌词发送给另一个编辑器。
-- [CoreMigrationSource](score.md#coremigrationsource) — 迁移旧版 Score 前查找阻碍项。
-- [CoreResourceStructureDiagnostic](score.md#coreresourcestructurediagnostic) — 向用户标明独立乐谱中资源声明的问题位置。
-- [CoreResourceStructureInspection](score.md#coreresourcestructureinspection) — 向用户标明独立乐谱中资源声明的问题位置。
-- [CoreSongReferenceInspection](score.md#coresongreferenceinspection) — 核对歌曲信息引用的旋律轨道或歌词文档。
-- [CoreSpecialTrackReferenceInspection](score.md#corespecialtrackreferenceinspection) — 打开专用轨道前核对其引用。
-- [CoreSubtitleEditPreview](score.md#coresubtitleeditpreview) — 预览替换已有副标题的效果。
-- [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview) — 预览添加或删除乐谱副标题的效果。
-- [CoreTakeGroupDiagnostic](score.md#coretakegroupdiagnostic) — 切换录音片段前核对各条 take 与保存的 comp。
-- [CoreTakeGroupInspection](score.md#coretakegroupinspection) — 切换录音片段前核对各条 take 与保存的 comp。
-- [CoreTitleEditPreview](score.md#coretitleeditpreview) — 提交曲名修改前比较其影响。
-- [CoreVisitNote](score.md#corevisitnote) — 区分同一谱面音符的多次演奏。
-- [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection) — 向歌声软件交付数据前，核对歌词、声部与音符。
-- [CoreWindowAlignment](score.md#corewindowalignment) — 显示一个音节在哪几个音符上延唱。
-- [CoreWindowMidiEvent](score.md#corewindowmidievent) — 按类型查看同时发生的操作，核对作者写入的通道及目标音符。
-- [CoreWindowNote](score.md#corewindownote) — 查找钢琴卷帘选区中正在发声的已保存音符。
-- [CoreWindowPhoneme](score.md#corewindowphoneme) — 把作者写入的音素及原始时刻交给其他编辑器。
-- [correlate_generation_candidate](generation.md#correlate_generation_candidate) — 核对候选编曲是否来自预期的任务。
-- [correlate_generation_offer](generation.md#correlate_generation_offer) — 检查服务提供的条件是否符合请求。
-- [describe_capabilities](evidence.md#describe_capabilities) — 应用启动时查询 SDK 支持哪些音乐编辑或交换操作。
-- [Diagnostic](bytes.md#diagnostic) — 按读取失败原因分别处理错误。
-- [DRAFT_VST3_TOOL_DISCOVERY_ID](tools.md#draft_vst3_tool_discovery_id) — 通过公共接口 ID 发现支持 OSTF 的工具。
-- [DraftAdoptionCheckpoint](generation.md#draftadoptioncheckpoint) — 从初始状态开始跟踪生成候选的采纳过程。
-- [DraftAudioModelDeferredRender](archive.md#draftaudiomodeldeferredrender) — 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。
-- [DraftAudioModelDiagnostic](archive.md#draftaudiomodeldiagnostic) — 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。
-- [DraftAudioModelValidation](archive.md#draftaudiomodelvalidation) — 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。
-- [DraftAudioRenderMigrationDiagnostic](migrate.md#draftaudiorendermigrationdiagnostic) — 核对从 5.4 迁移的渲染是否仍对应正确素材。
-- [DraftAudioRenderMigrationValidation](migrate.md#draftaudiorendermigrationvalidation) — 核对从 5.4 迁移的渲染是否仍对应正确素材。
-- [DraftAudioRenderMigrationVerification](migrate.md#draftaudiorendermigrationverification) — 核对从 5.4 迁移的渲染是否仍对应正确素材。
-- [DraftAudioRenderProvenanceDiagnostic](migrate.md#draftaudiorenderprovenancediagnostic) — 追溯多次迁移后的音频渲染来源。
-- [DraftAudioRenderProvenanceHop](migrate.md#draftaudiorenderprovenancehop) — 追溯多次迁移后的音频渲染来源。
-- [DraftAudioRenderProvenanceInspection](migrate.md#draftaudiorenderprovenanceinspection) — 追溯多次迁移后的音频渲染来源。
-- [DraftAudioRenderProvenanceLimits](migrate.md#draftaudiorenderprovenancelimits) — 追溯多次迁移后的音频渲染来源。
-- [DraftCandidateRenderDependencies](generation.md#draftcandidaterenderdependencies) — 采纳生成的渲染前检查其依赖哪些素材和文档。
-- [DraftCandidateRenderReplacementVerification](generation.md#draftcandidaterenderreplacementverification) — 采纳渲染替换提案前检查其影响。
-- [DraftCandidateReportReissueError](generation.md#draftcandidatereportreissueerror) — 查明为何无法为替换后的候选重新签发报告。
-- [DraftClipVelocityEdit](tools.md#draftclipvelocityedit) — 一次修改多个片段中的音符力度。
-- [DraftCoreBaselineProjection](migrate.md#draftcorebaselineprojection) — 向只读 5.4 的旧 DAW 发送受支持的 6.0 乐谱。
-- [DraftCoreNoteSplitOutput](tools.md#draftcorenotesplitoutput) — 分割音符后，在保存前对比编辑前后的独立乐谱。
-- [DraftCoreVelocityOutput](tools.md#draftcorevelocityoutput) — 保存独立乐谱前复核力度编辑结果。
-- [DraftDspFallbackReplacement](audio.md#draftdspfallbackreplacement) — 事先检查替换过期 DSP 备用音频的提案。
-- [DraftEvidenceVerification](evidence.md#draftevidenceverification) — 核实外部证据是否指向指定资料。
-- [DraftGenerationArtifacts](generation.md#draftgenerationartifacts) — 将 AI 编曲作为候选方案交给对方比较或采纳。
-- [DraftGenerationCandidate](generation.md#draftgenerationcandidate) — 将 AI 编曲作为候选方案交给对方比较或采纳。
-- [DraftGenerationOutcomeVerification](generation.md#draftgenerationoutcomeverification) — 记录生成请求返回了哪个候选结果。
-- [DraftGenerationRequestVerification](generation.md#draftgenerationrequestverification) — 为一首歌创建生成请求，并在接收端核对来源。
-- [DraftHistoryProjectInspection](migrate.md#drafthistoryprojectinspection) — 打开项目历史中保存的 5.4 资料。
-- [DraftHistorySnapshotInspection](migrate.md#drafthistorysnapshotinspection) — 从历史中重新打开编辑前的草案项目。
-- [DraftOstfpBaselineCompanionBlocker](migrate.md#draftostfpbaselinecompanionblocker) — 降到 5.4 前检查哪些附属文档可随之迁移。
-- [DraftOstfpBaselineCompanionInspection](migrate.md#draftostfpbaselinecompanioninspection) — 降到 5.4 前检查哪些附属文档可随之迁移。
-- [DraftOstfpBaselineProjection](migrate.md#draftostfpbaselineprojection) — 让 5.4 应用能打开受支持的制作项目。
-- [DraftOstfpBlockedCompanion](migrate.md#draftostfpblockedcompanion) — 以原始状态保留无法投影到 5.4 的附属文档。
-- [DraftOstfpBlockedCompanionExtraction](migrate.md#draftostfpblockedcompanionextraction) — 以原始状态保留无法投影到 5.4 的附属文档。
-- [DraftOstfpScaleHost](tools.md#draftostfpscalehost) — 把选区音阶编辑接入宿主的提交和撤销。
-- [DraftOstfpScaleSelection](tools.md#draftostfpscaleselection) — 把选区音阶编辑接入宿主的提交和撤销。
-- [DraftOstfpScaleSnapshot](tools.md#draftostfpscalesnapshot) — 把选区音阶编辑接入宿主的提交和撤销。
-- [DraftScaleContext](tools.md#draftscalecontext) — 把选中小节的和弦与音阶交给工具。
-- [DraftSessionSnapshotVerification](sessions.md#draftsessionsnapshotverification) — 开始演奏前确认快照是否指向当前项目。
-- [DraftTimeMapEvaluation](score.md#drafttimemapevaluation) — 将草案乐谱或项目中的位置换算到另一时间坐标。
-- [DraftVelocityChange](tools.md#draftvelocitychange) — 查看工具的力度提案将改变哪些音符。
-- [EfficientBlobChunk](exchange.md#efficientblobchunk) — 检查分片传输来的素材。
-- [EfficientBlobRequest](exchange.md#efficientblobrequest) — 确定对方请求的大型素材字节范围。
-- [EfficientCheckpointRecord](exchange.md#efficientcheckpointrecord) — 在编辑中断后恢复事务。
-- [EfficientCheckpointStorage](exchange.md#efficientcheckpointstorage) — 在编辑中断后恢复事务。
-- [EfficientCheckpointWrite](exchange.md#efficientcheckpointwrite) — 在编辑中断后恢复事务。
-- [EfficientCommitHost](exchange.md#efficientcommithost) — 在宿主中管理多条编辑请求的进度与提交。
-- [EfficientCommitReceipt](exchange.md#efficientcommitreceipt) — 向调用方返回编辑提交请求的结果。
-- [EfficientCommitRequest](exchange.md#efficientcommitrequest) — 在宿主中检查收到的提交请求。
-- [EfficientCommitResult](exchange.md#efficientcommitresult) — 向调用方返回编辑提交请求的结果。
-- [EfficientFragmentRequest](exchange.md#efficientfragmentrequest) — 仅返回对方请求的那部分乐谱。
-- [EfficientFragmentResponse](exchange.md#efficientfragmentresponse) — 使用收到的片段前检查其响应和值。
-- [EfficientInventoryRequest](exchange.md#efficientinventoryrequest) — 读取合作者发来的清单请求。
-- [EfficientProposalInspection](exchange.md#efficientproposalinspection) — 与合作者交换歌曲的编辑提案。
-- [EfficientProposalResources](exchange.md#efficientproposalresources) — 采纳变更前检查所需素材是否齐备。
-- [EfficientProposalStatus](exchange.md#efficientproposalstatus) — 跟踪编辑提案并告知对方其当前状态。
-- [EfficientStatusDiagnostic](exchange.md#efficientstatusdiagnostic) — 跟踪编辑提案并告知对方其当前状态。
-- [EfficientTransactionRequest](exchange.md#efficienttransactionrequest) — 查询先前编辑事务的状态。
-- [EfficientTransactionSnapshot](exchange.md#efficienttransactionsnapshot) — 查询先前编辑事务的状态。
-- [EfficientTransactionStore](exchange.md#efficienttransactionstore) — 在宿主中管理多条编辑请求的进度与提交。
-- [encode_draft_scale_context](tools.md#encode_draft_scale_context) — 把选中小节的和弦与音阶交给工具。
-- [encode_draft_tool_proposal_request](tools.md#encode_draft_tool_proposal_request) — 使用同一约定向不同工具请求编辑提案。
-- [evaluate_draft_core_time_map](score.md#evaluate_draft_core_time_map) — 将草案乐谱或项目中的位置换算到另一时间坐标。
-- [evaluate_draft_ostfp_time_map](score.md#evaluate_draft_ostfp_time_map) — 将草案乐谱或项目中的位置换算到另一时间坐标。
-- [expand_lite](migrate.md#expand_lite) — 在读取 Core 的应用中使用精简和弦谱或旋律。
-- [expand_lite_bytes](migrate.md#expand_lite_bytes) — 在读取 Core 的应用中使用精简和弦谱或旋律。
-- [extract_draft_ostfp_baseline_blocked_companions](migrate.md#extract_draft_ostfp_baseline_blocked_companions) — 以原始状态保留无法投影到 5.4 的附属文档。
-- [extract_ostfp_interchange_original](archive.md#extract_ostfp_interchange_original) — 提取导入时保留的外部格式原件。
-- [extract_ostfp_migration_evidence](migrate.md#extract_ostfp_migration_evidence) — 确定哪些既有证据需随迁移重新签发。
-- [extract_ostfp_migration_review_companions](migrate.md#extract_ostfp_migration_review_companions) — 保留迁移后需要人工复核的附属资料。
-- [FragmentSelector](exchange.md#fragmentselector) — 仅返回对方请求的那部分乐谱。
-- [FullProjectInventory](exchange.md#fullprojectinventory) — 传输前列出交付整个项目所需的文件。
-- [GenerationCancellationReply](generation.md#generationcancellationreply) — 响应生成任务的状态查询或取消请求。
-- [GenerationCandidateBinding](generation.md#generationcandidatebinding) — 核对候选编曲是否来自预期的任务。
-- [GenerationCandidateCorrelation](generation.md#generationcandidatecorrelation) — 核对候选编曲是否来自预期的任务。
-- [GenerationCandidateDiagnostic](generation.md#generationcandidatediagnostic) — 向用户显示生成失败或候选问题。
-- [GenerationCapabilities](generation.md#generationcapabilities) — 选择可接收生成请求的服务。
-- [GenerationClientJob](generation.md#generationclientjob) — 从客户端或生成服务跟踪任务。
-- [GenerationDiagnosticNotice](generation.md#generationdiagnosticnotice) — 向用户显示生成失败或候选问题。
-- [GenerationJobHistory](generation.md#generationjobhistory) — 追踪生成任务的状态变更。
-- [GenerationJobProgress](generation.md#generationjobprogress) — 在耗时的生成任务中显示进度。
-- [GenerationJobSnapshot](generation.md#generationjobsnapshot) — 在耗时的生成任务中显示进度。
-- [GenerationJobUpdate](generation.md#generationjobupdate) — 在耗时的生成任务中显示进度。
-- [GenerationOfferCorrelation](generation.md#generationoffercorrelation) — 检查服务提供的条件是否符合请求。
-- [GenerationProjectArtifactInspection](generation.md#generationprojectartifactinspection) — 检查生成交换引用的项目资料。
-- [GenerationProviderCandidateResult](generation.md#generationprovidercandidateresult) — 将服务返回的生成候选记录到任务。
-- [GenerationProviderCheckpoint](generation.md#generationprovidercheckpoint) — 生成服务中断后恢复受理状态和任务。
-- [GenerationProviderJob](generation.md#generationproviderjob) — 从客户端或生成服务跟踪任务。
-- [GenerationProviderJobStateResult](generation.md#generationproviderjobstateresult) — 在生成服务中提交进度或结束状态。
-- [GenerationProviderSubmitResult](generation.md#generationprovidersubmitresult) — 记录生成服务已受理的请求。
-- [GenerationStatusReply](generation.md#generationstatusreply) — 响应生成任务的状态查询或取消请求。
-- [GenerationSubmission](generation.md#generationsubmission) — 检查已提交的生成请求引用了哪些内容。
-- [GenerationSubmissionDecision](generation.md#generationsubmissiondecision) — 处理重复发送的生成请求。
-- [GenerationSubmissionLedger](generation.md#generationsubmissionledger) — 处理重复发送的生成请求。
-- [GenerationSubmitBinding](generation.md#generationsubmitbinding) — 检查已提交的生成请求引用了哪些内容。
-- [HistoricalGenerationCandidate](migrate.md#historicalgenerationcandidate) — 追溯当前生成 Context 源自哪个请求和候选。
-- [HistoricalGenerationContext](migrate.md#historicalgenerationcontext) — 追溯当前生成 Context 源自哪个请求和候选。
-- [HistoricalGenerationRequest](migrate.md#historicalgenerationrequest) — 追溯当前生成 Context 源自哪个请求和候选。
-- [identify_bytes](bytes.md#identify_bytes) — 识别从其他应用收到的确切字节。
-- [initialize_baseline_session_history](sessions.md#initialize_baseline_session_history) — 记录会话状态变更，在重启后重新读取。
-- [initialize_draft_adoption](generation.md#initialize_draft_adoption) — 从初始状态开始跟踪生成候选的采纳过程。
-- [inspect_baseline_session_state_event](sessions.md#inspect_baseline_session_state_event) — 判断能否接受参与者发来的状态变更。
-- [inspect_bound_inventory](exchange.md#inspect_bound_inventory) — 核对收到的清单与本地文件。
-- [inspect_candidate_audio_comp_selection](archive.md#inspect_candidate_audio_comp_selection) — 改用另一条人声 take 前，找出受影响的渲染。
-- [inspect_candidate_generation_input](generation.md#inspect_candidate_generation_input) — 确定生成任务输入前，核对文档与歌曲。
-- [inspect_core](score.md#inspect_core) — 显示独立乐谱的基本信息，同时保留原始数据。
-- [inspect_core_migration_source](score.md#inspect_core_migration_source) — 迁移旧版 Score 前查找阻碍项。
-- [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance) — 追溯多次迁移后的音频渲染来源。
-- [inspect_draft_candidate_render_dependencies](generation.md#inspect_draft_candidate_render_dependencies) — 采纳生成的渲染前检查其依赖哪些素材和文档。
-- [inspect_draft_core_comp_note_links](tools.md#inspect_draft_core_comp_note_links) — 追踪 comp 输出音符来自哪条原始 take。
-- [inspect_draft_history_project](migrate.md#inspect_draft_history_project) — 打开项目历史中保存的 5.4 资料。
-- [inspect_draft_history_snapshot](migrate.md#inspect_draft_history_snapshot) — 从历史中重新打开编辑前的草案项目。
-- [inspect_draft_ostfp_baseline_companions](migrate.md#inspect_draft_ostfp_baseline_companions) — 降到 5.4 前检查哪些附属文档可随之迁移。
-- [inspect_edition_generation_context](generation.md#inspect_edition_generation_context) — 确定生成任务输入前，核对文档与歌曲。
-- [inspect_edition_ostfp](archive.md#inspect_edition_ostfp) — 连同关联文档打开正式 6.0 项目。
-- [inspect_efficient_blob_chunk](exchange.md#inspect_efficient_blob_chunk) — 检查分片传输来的素材。
-- [inspect_efficient_blob_request](exchange.md#inspect_efficient_blob_request) — 确定对方请求的大型素材字节范围。
-- [inspect_efficient_commit_request](exchange.md#inspect_efficient_commit_request) — 在宿主中检查收到的提交请求。
-- [inspect_efficient_commit_result](exchange.md#inspect_efficient_commit_result) — 向调用方返回编辑提交请求的结果。
-- [inspect_efficient_fragment_request](exchange.md#inspect_efficient_fragment_request) — 仅返回对方请求的那部分乐谱。
-- [inspect_efficient_fragment_response](exchange.md#inspect_efficient_fragment_response) — 使用收到的片段前检查其响应和值。
-- [inspect_efficient_inventory_request](exchange.md#inspect_efficient_inventory_request) — 读取合作者发来的清单请求。
-- [inspect_efficient_inventory_response](exchange.md#inspect_efficient_inventory_response) — 在接收端核对项目清单的目标。
-- [inspect_efficient_proposal](exchange.md#inspect_efficient_proposal) — 与合作者交换歌曲的编辑提案。
-- [inspect_efficient_proposal_status](exchange.md#inspect_efficient_proposal_status) — 跟踪编辑提案并告知对方其当前状态。
-- [inspect_efficient_transaction_request](exchange.md#inspect_efficient_transaction_request) — 查询先前编辑事务的状态。
-- [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply) — 响应生成任务的状态查询或取消请求。
-- [inspect_generation_candidate_binding](generation.md#inspect_generation_candidate_binding) — 核对候选编曲是否来自预期的任务。
-- [inspect_generation_capabilities](generation.md#inspect_generation_capabilities) — 选择可接收生成请求的服务。
-- [inspect_generation_client_job](generation.md#inspect_generation_client_job) — 从客户端或生成服务跟踪任务。
-- [inspect_generation_diagnostic](generation.md#inspect_generation_diagnostic) — 向用户显示生成失败或候选问题。
-- [inspect_generation_job_history](generation.md#inspect_generation_job_history) — 追踪生成任务的状态变更。
-- [inspect_generation_job_state](generation.md#inspect_generation_job_state) — 在耗时的生成任务中显示进度。
-- [inspect_generation_project_artifact](generation.md#inspect_generation_project_artifact) — 检查生成交换引用的项目资料。
-- [inspect_generation_status_reply](generation.md#inspect_generation_status_reply) — 响应生成任务的状态查询或取消请求。
-- [inspect_generation_submission](generation.md#inspect_generation_submission) — 检查已提交的生成请求引用了哪些内容。
-- [inspect_generation_submit_binding](generation.md#inspect_generation_submit_binding) — 检查已提交的生成请求引用了哪些内容。
-- [inspect_implementation_profile](evidence.md#inspect_implementation_profile) — 查询其他应用声明支持的功能。
-- [inspect_implementation_profile_evidence](evidence.md#inspect_implementation_profile_evidence) — 检查支持能力声明的证据结构和引用。
-- [inspect_migrated_generation_lineage](migrate.md#inspect_migrated_generation_lineage) — 追溯当前生成 Context 源自哪个请求和候选。
-- [inspect_native_core_candidate](score.md#inspect_native_core_candidate) — 按版本 6.0.0 读取独立的 Score
-- [inspect_native_core_draft](score.md#inspect_native_core_draft) — 打开早期实验版 Core 文档。
-- [inspect_native_ostfp_candidate](archive.md#inspect_native_ostfp_candidate) — 按指定候选版或早期草案版打开项目。
-- [inspect_native_ostfp_draft](archive.md#inspect_native_ostfp_draft) — 按指定候选版或早期草案版打开项目。
-- [inspect_ostfp](archive.md#inspect_ostfp) — 查看项目内的乐谱和资源。
-- [inspect_ostfp_audio_comp_selection](archive.md#inspect_ostfp_audio_comp_selection) — 改用另一条人声 take 前，找出受影响的渲染。
-- [inspect_ostfp_host_inventory](archive.md#inspect_ostfp_host_inventory) — 加载前盘点宿主需处理的文档与素材。
-- [inspect_ostfp_migration_source](archive.md#inspect_ostfp_migration_source) — 迁移前评估旧版项目。
-- [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix) — 在文件类型识别阶段检查 OSTFP 的起始布局。
-- [inspect_ostfp_production_host_extension](archive.md#inspect_ostfp_production_host_extension) — 将制作会话的宿主扩展交给兼容的适配器。
-- [inspect_ostfp_velocity_edit_scope](archive.md#inspect_ostfp_velocity_edit_scope) — 修改包内音符力度前，找出需要复核的关联文档。
-- [inspect_packaged_observation_availability](evidence.md#inspect_packaged_observation_availability) — 确认可复现性观测使用的素材是否齐备。
-- [inspect_score_performance_plan_route](sessions.md#inspect_score_performance_plan_route) — 查看有反复和跳转的歌曲中各小节的演奏顺序。
-- [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource) — 按 ID 检查收到的文件是否匹配独立 Core 资源
-- [inspect_supplied_ostfp_external_asset](archive.md#inspect_supplied_ostfp_external_asset) — 检查另行取得的声音素材是否为项目要求的文件。
-- [interpret_expression_velocity](audio.md#interpret_expression_velocity) — 根据表情提出 MIDI 音符力度。
-- [InventoryBindingEvidence](exchange.md#inventorybindingevidence) — 核对收到的清单与本地文件。
-- [InventoryMember](exchange.md#inventorymember) — 确定传输清单中哪些素材需要获取。
-- [InventoryMemberAvailability](exchange.md#inventorymemberavailability) — 确定传输清单中哪些素材需要获取。
-- [LiteCollapseError](migrate.md#litecollapseerror) — 向作者解释乐谱中哪些部分无法转为 Lite。
-- [LiteCollapseIssue](migrate.md#litecollapseissue) — 向作者解释乐谱中哪些部分无法转为 Lite。
-- [LiteCollapseReason](migrate.md#litecollapsereason) — 向作者解释乐谱中哪些部分无法转为 Lite。
-- [LiteConversionLocations](migrate.md#liteconversionlocations) — 把 Lite 歌曲作为 Core 文件交给其他 DAW。
-- [LiteCoreConversion](migrate.md#litecoreconversion) — 把 Lite 歌曲作为 Core 文件交给其他 DAW。
-- [LiteExpansion](migrate.md#liteexpansion) — 在读取 Core 的应用中使用精简和弦谱或旋律。
-- [LiteOmittedSongField](migrate.md#liteomittedsongfield) — 以 Lite 交换时允许省略部分歌曲信息。
-- [LiteWindowNote](migrate.md#litewindownote) — 显示 Lite 旋律可见小节中的音符。
-- [make_efficient_blob_chunk](exchange.md#make_efficient_blob_chunk) — 只发送大型素材中所需的部分。
-- [make_efficient_commit_result](exchange.md#make_efficient_commit_result) — 向调用方返回编辑提交请求的结果。
-- [make_efficient_proposal](exchange.md#make_efficient_proposal) — 与合作者交换歌曲的编辑提案。
-- [make_efficient_proposal_status](exchange.md#make_efficient_proposal_status) — 跟踪编辑提案并告知对方其当前状态。
-- [make_full_project_inventory](exchange.md#make_full_project_inventory) — 传输前列出交付整个项目所需的文件。
-- [make_musical_snapshot_inventory](exchange.md#make_musical_snapshot_inventory) — 共享供生成或协作使用的音乐快照组成。
-- [matches_migration_history_member](migrate.md#matches_migration_history_member) — 核对提取的历史文件是否就是记录的原件。
-- [migrate_core_to_native_draft](migrate.md#migrate_core_to_native_draft) — 将独立 5.4 乐谱迁移到受支持的 6.0 草案格式。
-- [migrate_core_with_supplied_resources](migrate.md#migrate_core_with_supplied_resources) — 连同本地录音迁移旧歌曲文件
-- [migrate_draft_core_to_candidate](migrate.md#migrate_draft_core_to_candidate) — 将草案格式的乐谱或项目包迁移到后续候选格式。
-- [migrate_draft_ostfp_to_candidate](migrate.md#migrate_draft_ostfp_to_candidate) — 将草案格式的乐谱或项目包迁移到后续候选格式。
-- [migrate_ostfp_to_native_draft](migrate.md#migrate_ostfp_to_native_draft) — 从 5.4 项目创建草案格式的包。
-- [MigratedGenerationContext](migrate.md#migratedgenerationcontext) — 将迁移后的歌曲用作新生成请求的输入。
-- [MigratedGenerationRequest](migrate.md#migratedgenerationrequest) — 为迁移后的 Context 签发生成请求。
-- [MigratedReproducibilitySubject](migrate.md#migratedreproducibilitysubject) — 文件换版后继承其可复现性记录。
-- [MusicalSnapshotProjection](generation.md#musicalsnapshotprojection) — 把当前制作状态中的音乐数据交给 AI。
-- [NativeCoreMigration](migrate.md#nativecoremigration) — 将独立 5.4 乐谱迁移到受支持的 6.0 草案格式。
-- [NativeHistoryEntry](score.md#nativehistoryentry) — 检查包内保存的变更历史。
-- [NativeHistoryValidation](score.md#nativehistoryvalidation) — 检查包内保存的变更历史。
-- [NativeOstfpMigration](migrate.md#nativeostfpmigration) — 从 5.4 项目创建草案格式的包。
-- [NativeOstfpMigrationPlan](migrate.md#nativeostfpmigrationplan) — 开始迁移前核对 5.4 项目是否满足条件。
-- [negotiate_draft_tool](tools.md#negotiate_draft_tool) — 在宿主中只显示能编辑当前选区的工具。
-- [open_project](archive.md#open_project) — 打开乐谱或工程并保留其原始字节。
-- [OstfpAudioCropCheck](archive.md#ostfpaudiocropcheck) — 检查已采纳 take 的裁切、增益和淡入淡出是否偏移。
-- [OstfpAudioSelectionDiagnostic](archive.md#ostfpaudioselectiondiagnostic) — 检查已采纳 take 的裁切、增益和淡入淡出是否偏移。
-- [OstfpAudioTakeGroupValidation](archive.md#ostfpaudiotakegroupvalidation) — 播放前发现 take 组或 comp 的引用错误。
-- [OstfpAudioVisitGroup](archive.md#ostfpaudiovisitgroup) — 在反复或跳转时确定实际播放哪条 take 的哪一段。
-- [OstfpAudioVisitInspection](archive.md#ostfpaudiovisitinspection) — 在反复或跳转时确定实际播放哪条 take 的哪一段。
-- [OstfpAudioVisitSegment](archive.md#ostfpaudiovisitsegment) — 在反复或跳转时确定实际播放哪条 take 的哪一段。
-- [OstfpAudioVisitSlice](archive.md#ostfpaudiovisitslice) — 在反复或跳转时确定实际播放哪条 take 的哪一段。
-- [OstfpAutomationValue](archive.md#ostfpautomationvalue) — 显示播放光标位置应使用的参数值。
-- [OstfpCoreResourceStructureDiagnostic](archive.md#ostfpcoreresourcestructurediagnostic) — 查找内嵌乐谱中的无效资源声明。
-- [OstfpCoreResourceStructureInspection](archive.md#ostfpcoreresourcestructureinspection) — 查找内嵌乐谱中的无效资源声明。
-- [OstfpDocumentBytes](archive.md#ostfpdocumentbytes) — 从包中按原样提取指定乐谱或附属文档。
-- [OstfpFitPhase](archive.md#ostfpfitphase) — 从音频区域中段播放时，计算应从原素材何处读取。
-- [OstfpFixedVisitEvents](archive.md#ostfpfixedvisitevents) — 调度跨越有限 Visit 边界的 MIDI 音符和事件。
-- [OstfpFixedVisitGate](archive.md#ostfpfixedvisitgate) — 调度跨越有限 Visit 边界的 MIDI 音符和事件。
-- [OstfpFixedVisitMidiEvent](archive.md#ostfpfixedvisitmidievent) — 调度跨越有限 Visit 边界的 MIDI 音符和事件。
-- [OstfpFrameFraction](archive.md#ostfpframefraction) — 从音频区域中段播放时，计算应从原素材何处读取。
-- [OstfpGenerationReissuePlan](migrate.md#ostfpgenerationreissueplan) — 准备将旧生成请求或 Context 重新绑定到迁移结果。
-- [OstfpInspection](archive.md#ostfpinspection) — 查看项目内的乐谱和资源。
-- [OstfpInterchangeOriginal](archive.md#ostfpinterchangeoriginal) — 提取导入时保留的外部格式原件。
-- [OstfpLimits](archive.md#ostfplimits) — 限制打开大型项目时的内存用量。
-- [OstfpLiveAudioInspection](archive.md#ostfpliveaudioinspection) — 演奏时按手动指定或激活顺序等条件选择 take。
-- [OstfpManifestAssetStructureInspection](archive.md#ostfpmanifestassetstructureinspection) — 读取素材清单与资源绑定前发现写错的条目。
-- [OstfpManifestStructureInspection](archive.md#ostfpmanifeststructureinspection) — 单独检查 Manifest 文档。
-- [OstfpMidiEntryOrder](archive.md#ostfpmidientryorder) — 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。
-- [OstfpMidiEntryProgram](archive.md#ostfpmidientryprogram) — 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。
-- [OstfpMidiEntryState](archive.md#ostfpmidientrystate) — 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。
-- [OstfpMidiEntryWarning](archive.md#ostfpmidientrywarning) — 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。
-- [OstfpMigrationEvidence](migrate.md#ostfpmigrationevidence) — 确定哪些既有证据需随迁移重新签发。
-- [OstfpMigrationEvidenceBinding](migrate.md#ostfpmigrationevidencebinding) — 确定哪些既有证据需随迁移重新签发。
-- [OstfpMigrationEvidenceExtraction](migrate.md#ostfpmigrationevidenceextraction) — 确定哪些既有证据需随迁移重新签发。
-- [OstfpMigrationEvidenceResource](migrate.md#ostfpmigrationevidenceresource) — 确定哪些既有证据需随迁移重新签发。
-- [OstfpMigrationSource](archive.md#ostfpmigrationsource) — 迁移前评估旧版项目。
-- [OstfpNativePhase](archive.md#ostfpnativephase) — 从音频区域中段播放时，计算应从原素材何处读取。
-- [OstfpNativeStateInspection](archive.md#ostfpnativestateinspection) — 找到恢复插件已保存状态所需的素材。
-- [OstfpPlaybackAtInspection](archive.md#ostfpplaybackatinspection) — 显示指定 tick 的候选区域及静音状态。
-- [OstfpPlaybackAtRegion](archive.md#ostfpplaybackatregion) — 显示指定 tick 的候选区域及静音状态。
-- [OstfpPlaybackDeviceState](archive.md#ostfpplaybackdevicestate) — 按保存的顺序和状态显示混音器效果链。
-- [OstfpPlaybackInspection](archive.md#ostfpplaybackinspection) — 列出歌曲各区域预定使用的音频素材。
-- [OstfpPlaybackNativeState](archive.md#ostfpplaybacknativestate) — 找到恢复插件已保存状态所需的素材。
-- [OstfpPlaybackRegionInspection](archive.md#ostfpplaybackregioninspection) — 列出歌曲各区域预定使用的音频素材。
-- [OstfpPlaybackRouteAt](archive.md#ostfpplaybackrouteat) — 追踪某个通道到主输出的音频路径。
-- [OstfpPlaybackRoutingAt](archive.md#ostfpplaybackroutingat) — 追踪某个通道到主输出的音频路径。
-- [OstfpPortableDeviceInspection](archive.md#ostfpportabledeviceinspection) — 检查以 Portable DSP 运行设备所需的图及连接。
-- [OstfpPortableRoutingInspection](archive.md#ostfpportableroutinginspection) — 检查以 Portable DSP 运行设备所需的图及连接。
-- [OstfpPrefixInspection](archive.md#ostfpprefixinspection) — 在文件类型识别阶段检查 OSTFP 的起始布局。
-- [OstfpProductionDeviceSlot](archive.md#ostfpproductiondeviceslot) — 按保存的顺序和状态显示混音器效果链。
-- [OstfpProductionHostExtension](archive.md#ostfpproductionhostextension) — 将制作会话的宿主扩展交给兼容的适配器。
-- [OstfpProductionRoute](archive.md#ostfpproductionroute) — 追踪某个通道到主输出的音频路径。
-- [OstfpProductionRoutingInspection](archive.md#ostfpproductionroutinginspection) — 追踪某个通道到主输出的音频路径。
-- [OstfpProductionRoutingIssue](archive.md#ostfpproductionroutingissue) — 追踪某个通道到主输出的音频路径。
-- [OstfpRenderAlternativeInspection](archive.md#ostfprenderalternativeinspection) — 缺少插件时查找已保存的替代渲染。
-- [OstfpResourceMetadataIssue](archive.md#ostfpresourcemetadataissue) — 查明图或附属文档引用的素材为何不可用。
-- [OstfpResourceStructureInspection](archive.md#ostfpresourcestructureinspection) — 集中检查乐谱和 DSP 文档的资源条目。
-- [OstfpResourceUseInspection](archive.md#ostfpresourceuseinspection) — 查明图或附属文档引用的素材为何不可用。
-- [OstfpScoreSubtitleEditPreview](archive.md#ostfpscoresubtitleeditpreview) — 预览替换已有副标题的效果。
-- [OstfpScoreSubtitlePresenceEditPreview](archive.md#ostfpscoresubtitlepresenceeditpreview) — 预览添加或删除乐谱副标题的效果。
-- [OstfpScoreTitleEditPreview](archive.md#ostfpscoretitleeditpreview) — 提交曲名修改前比较其影响。
-- [OstfpScoreTitleImpact](archive.md#ostfpscoretitleimpact) — 提交曲名修改前比较其影响。
-- [OstfpSidechainInspection](archive.md#ostfpsidechaininspection) — 检查独奏或侧链下仍然生效的信号路径。
-- [OstfpSoloInspection](archive.md#ostfpsoloinspection) — 检查独奏或侧链下仍然生效的信号路径。
-- [OstfpStoredRenderersInspection](archive.md#ostfpstoredrenderersinspection) — 缺少插件时查找已保存的替代渲染。
-- [OstfpValidationReport](archive.md#ostfpvalidationreport) — 向用户说明打开项目失败在哪一步。
-- [OstfpVelocityEditReview](archive.md#ostfpvelocityeditreview) — 修改包内音符力度前，找出需要复核的关联文档。
-- [OstfpVelocityEditReviewError](archive.md#ostfpvelocityeditreviewerror) — 修改包内音符力度前，找出需要复核的关联文档。
-- [OstfpVelocityEditScope](archive.md#ostfpvelocityeditscope) — 修改包内音符力度前，找出需要复核的关联文档。
-- [OstfpVisitPlaybackInspection](archive.md#ostfpvisitplaybackinspection) — 判断同一小节重奏时各轨道是否发声。
-- [OstfpVisitScoreTrackInspection](archive.md#ostfpvisitscoretrackinspection) — 判断同一小节重奏时各轨道是否发声。
-- [package_score](archive.md#package_score) — 把手头的独立乐谱以项目形式交付。
-- [parse_draft_note_splits](tools.md#parse_draft_note_splits) — 接收将长音拆成多次起音的提案。
-- [parse_draft_scale_additions](tools.md#parse_draft_scale_additions) — 核对建议的音阶将放在所选小节的什么位置。
-- [parse_draft_tool_description](tools.md#parse_draft_tool_description) — 通过公共接口 ID 发现支持 OSTF 的工具。
-- [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request) — 使用同一约定向不同工具请求编辑提案。
-- [parse_draft_velocity_changes](tools.md#parse_draft_velocity_changes) — 查看工具的力度提案将改变哪些音符。
-- [PCM_WAVE_S16LE_DECODER](evidence.md#pcm_wave_s16le_decoder) — 标记读取 WAVE 录音所用的解码器
-- [PCM_WAVE_S24LE_DECODER](evidence.md#pcm_wave_s24le_decoder) — 标记读取 WAVE 录音所用的解码器
-- [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror) — 说明两段录音无法比较的原因
-- [plan_draft_velocity_clip_edits](tools.md#plan_draft_velocity_clip_edits) — 一次修改多个片段中的音符力度。
-- [plan_native_ostfp_migration](migrate.md#plan_native_ostfp_migration) — 开始迁移前核对 5.4 项目是否满足条件。
-- [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue) — 准备将旧生成请求或 Context 重新绑定到迁移结果。
-- [preview_core_subtitle_addition](score.md#preview_core_subtitle_addition) — 向歌曲添加首个副标题前预览修改。
-- [preview_core_subtitle_edit](score.md#preview_core_subtitle_edit) — 预览替换已有副标题的效果。
-- [preview_core_subtitle_removal](score.md#preview_core_subtitle_removal) — 预览添加或删除乐谱副标题的效果。
-- [preview_core_title_edit](score.md#preview_core_title_edit) — 提交曲名修改前比较其影响。
-- [preview_ostfp_score_subtitle_addition](archive.md#preview_ostfp_score_subtitle_addition) — 向歌曲添加首个副标题前预览修改。
-- [preview_ostfp_score_subtitle_edit](archive.md#preview_ostfp_score_subtitle_edit) — 预览替换已有副标题的效果。
-- [preview_ostfp_score_subtitle_removal](archive.md#preview_ostfp_score_subtitle_removal) — 预览添加或删除乐谱副标题的效果。
-- [preview_ostfp_score_title_edit](archive.md#preview_ostfp_score_title_edit) — 提交曲名修改前比较其影响。
-- [project_candidate_core_to_baseline](migrate.md#project_candidate_core_to_baseline) — 向只读 5.4 的旧 DAW 发送受支持的 6.0 乐谱。
-- [project_candidate_ostfp_to_baseline](migrate.md#project_candidate_ostfp_to_baseline) — 让 5.4 应用能打开受支持的制作项目。
-- [project_core_to_lite](migrate.md#project_core_to_lite) — 以 Lite 交换时允许省略部分歌曲信息。
-- [project_draft_core_to_baseline](migrate.md#project_draft_core_to_baseline) — 向只读 5.4 的旧 DAW 发送受支持的 6.0 乐谱。
-- [project_draft_ostfp_to_baseline](migrate.md#project_draft_ostfp_to_baseline) — 让 5.4 应用能打开受支持的制作项目。
-- [project_draft_session_lifecycle_to_baseline](sessions.md#project_draft_session_lifecycle_to_baseline) — 让另一位参与者复核面向 5.4 宿主的会话。
-- [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot) — 把当前制作状态中的音乐数据交给 AI。
-- [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite) — 将仅含 Score 的项目导出为乐队使用的 Lite 文件
-- [project_ostfp_to_score](migrate.md#project_ostfp_to_score) — 只将含素材项目中的乐谱交给另一应用。
-- [ProjectSyncClient](tools.md#projectsyncclient) — 更新工具的背面视图时,想破坏迟到的回复。
-- [ProjectSyncHost](tools.md#projectsynchost) — 我想告诉你确定的编辑到多个工具打开相同的歌曲。
-- [ProjectSyncSnapshot](tools.md#projectsyncsnapshot) — 希望在外界的 Harmony 等,以相同的修改重新阅读。
-- [ProjectTransferInventory](exchange.md#projecttransferinventory) — 共享供生成或协作使用的音乐快照组成。
-- [read_baseline_session_history](sessions.md#read_baseline_session_history) — 记录会话状态变更，在重启后重新读取。
-- [read_blob_range](exchange.md#read_blob_range) — 只发送大型素材中所需的部分。
-- [read_core_lyric_window](score.md#read_core_lyric_window) — 在歌唱编辑器中把所选轨道的歌词显示在对应音符旁。
-- [read_core_midi_event_window](score.md#read_core_midi_event_window) — 在控制器轨中显示所选片段的 CC、触后和弯音控制点。
-- [read_core_note_window](score.md#read_core_note_window) — 查找钢琴卷帘选区中正在发声的已保存音符。
-- [read_core_phoneme_window](score.md#read_core_phoneme_window) — 在歌唱编辑器中显示提前发出的辅音。
-- [read_core_visit_note_window](score.md#read_core_visit_note_window) — 显示每次经过同一小节时采用的音符。
-- [read_draft_adoption](generation.md#read_draft_adoption) — 从初始状态开始跟踪生成候选的采纳过程。
-- [read_draft_scale_context](tools.md#read_draft_scale_context) — 把选中小节的和弦与音阶交给工具。
-- [read_lite_note_window](migrate.md#read_lite_note_window) — 显示 Lite 旋律可见小节中的音符。
-- [read_ostfp_document_bytes](archive.md#read_ostfp_document_bytes) — 从包中按原样提取指定乐谱或附属文档。
-- [recompute_implementation_observation_equality](evidence.md#recompute_implementation_observation_equality) — 用实际数据复核可复现性报告的匹配结论。
-- [recompute_implementation_observation_pcm](evidence.md#recompute_implementation_observation_pcm) — 测量不同位深录音之间的差异
-- [recompute_packaged_observation](evidence.md#recompute_packaged_observation) — 使用指定证据重新验证包内观测。
-- [reconstruct_efficient_blob_recipe](exchange.md#reconstruct_efficient_blob_recipe) — 在接收端重建分片传输的素材。
-- [record_packaged_equality_observation](evidence.md#record_packaged_equality_observation) — 验证本地素材是否一致，并记录本次观测。
-- [remove_candidate_production_host_extension](archive.md#remove_candidate_production_host_extension) — 仅移除项目中指定的宿主扩展。
-- [remove_core_subtitle](score.md#remove_core_subtitle) — 删除已保存的副标题。
-- [remove_ostfp_score_subtitle](archive.md#remove_ostfp_score_subtitle) — 删除已保存的副标题。
-- [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) — 对音频应用已保存的增益、延迟、硬削波或软饱和
-- [replace_candidate_core_title](score.md#replace_candidate_core_title) — 修改并保存乐谱里的曲名。
-- [replace_candidate_package_title_and_reissue_evidence](archive.md#replace_candidate_package_title_and_reissue_evidence) — 更改项目名后，使证据仍关联到更新的 Manifest。
-- [replace_candidate_production_host_extension](archive.md#replace_candidate_production_host_extension) — 将已复核的宿主扩展设置应用到项目。
-- [replace_candidate_score_title](archive.md#replace_candidate_score_title) — 修改并保存乐谱里的曲名。
-- [replace_core_subtitle](score.md#replace_core_subtitle) — 修正已有副标题的文字。
-- [replace_core_title](score.md#replace_core_title) — 修改并保存乐谱里的曲名。
-- [replace_draft_package_title_and_reissue_evidence](archive.md#replace_draft_package_title_and_reissue_evidence) — 更改项目名后，使证据仍关联到更新的 Manifest。
-- [replace_draft_score_title_and_reissue_evidence](archive.md#replace_draft_score_title_and_reissue_evidence) — 修改草案项目乐谱的标题或副标题，并保持依赖文档一致。
-- [replace_minimal_ostfp_score_title](archive.md#replace_minimal_ostfp_score_title) — 修改并保存乐谱里的曲名。
-- [replace_ostfp_score_subtitle](archive.md#replace_ostfp_score_subtitle) — 修正已有副标题的文字。
-- [replace_ostfp_score_title](archive.md#replace_ostfp_score_title) — 修改并保存乐谱里的曲名。
-- [resolve_draft_core_comp_output_notes](tools.md#resolve_draft_core_comp_output_notes) — 追踪 comp 输出音符来自哪条原始 take。
-- [resolve_draft_core_velocity_comp_spans](tools.md#resolve_draft_core_velocity_comp_spans) — 编辑中途切换 take 的选区内的音符力度。
-- [resolve_draft_velocity_comp_spans](tools.md#resolve_draft_velocity_comp_spans) — 编辑中途切换 take 的选区内的音符力度。
-- [resolve_draft_velocity_owner_notes](tools.md#resolve_draft_velocity_owner_notes) — 按所属 take 或轨道拆分待编辑选区。
-- [resolve_draft_velocity_owner_spans](tools.md#resolve_draft_velocity_owner_spans) — 按所属 take 或轨道拆分待编辑选区。
-- [resolve_draft_velocity_scope](tools.md#resolve_draft_velocity_scope) — 按轨道、take 或选区确定可编辑的音符。
-- [resolve_draft_velocity_target_range](tools.md#resolve_draft_velocity_target_range) — 按轨道、take 或选区确定可编辑的音符。
-- [resolve_efficient_fragment](exchange.md#resolve_efficient_fragment) — 根据片段请求在本地资料中寻找相应部分。
-- [respond_generation_provider_job](generation.md#respond_generation_provider_job) — 响应生成任务的状态查询或取消请求。
-- [restore_candidate_history_snapshot](migrate.md#restore_candidate_history_snapshot) — 取回先前编辑时的项目。
-- [restore_candidate_migration_source](migrate.md#restore_candidate_migration_source) — 从迁移结果中找回原来的 5.4 项目。
-- [restore_draft_history_snapshot](migrate.md#restore_draft_history_snapshot) — 取回先前编辑时的项目。
-- [restore_draft_migration_source](migrate.md#restore_draft_migration_source) — 从迁移结果中找回原来的 5.4 项目。
-- [restore_efficient_blob_chunk](exchange.md#restore_efficient_blob_chunk) — 以字节序列使用已传输分片的内容。
-- [restore_generation_provider_checkpoint](generation.md#restore_generation_provider_checkpoint) — 生成服务中断后恢复受理状态和任务。
-- [RestoredDraftMigrationSource](migrate.md#restoreddraftmigrationsource) — 从迁移结果中找回原来的 5.4 项目。
-- [sample_expression_source_lane](audio.md#sample_expression_source_lane) — 在乐谱指定位置读取表情轨。
-- [save_efficient_checkpoint](exchange.md#save_efficient_checkpoint) — 在编辑中断后恢复事务。
-- [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint) — 生成服务中断后恢复受理状态和任务。
-- [ScoreProjection](migrate.md#scoreprojection) — 只将含素材项目中的乐谱交给另一应用。
-- [SDK_VERSION](bytes.md#sdk_version) — 确认当前安装并运行的 SDK 版本。
-- [SdkError](bytes.md#sdkerror) — 按读取失败原因分别处理错误。
-- [select_offer](evidence.md#select_offer) — 为所需操作及条件选择合适的实现。
-- [set_candidate_core_subtitle](score.md#set_candidate_core_subtitle) — 为独立 6.0 乐谱或受支持的项目包设置副标题。
-- [set_candidate_score_subtitle](archive.md#set_candidate_score_subtitle) — 为独立 6.0 乐谱或受支持的项目包设置副标题。
-- [set_draft_score_subtitle_and_reissue_evidence](archive.md#set_draft_score_subtitle_and_reissue_evidence) — 修改草案项目乐谱的标题或副标题，并保持依赖文档一致。
-- [SqliteEfficientCheckpointStorage](exchange.md#sqliteefficientcheckpointstorage) — 在编辑中断后恢复事务。
-- [stage_draft_note_splits](tools.md#stage_draft_note_splits) — 给分割音符分配 ID，提交前检查冲突。
-- [stage_draft_scale_additions](tools.md#stage_draft_scale_additions) — 添加音阶前检查与现有音阶或其他编辑的冲突。
-- [ToolAgreement](tools.md#toolagreement) — 在宿主中只显示能编辑当前选区的工具。
-- [ToolCapabilities](tools.md#toolcapabilities) — 在宿主中只显示能编辑当前选区的工具。
-- [ToolOperation](tools.md#tooloperation) — 在宿主中只显示能编辑当前选区的工具。
-- [ToolProposalRequest](tools.md#toolproposalrequest) — 使用同一约定向不同工具请求编辑提案。
-- [transfer_reviewed_production_host_extension](archive.md#transfer_reviewed_production_host_extension) — 将已复核的宿主扩展设置应用到项目。
-- [UnboundOstfpResource](archive.md#unboundostfpresource) — 根据文档资源 ID 找到包内素材。
-- [validate_baseline_active_generation_context](generation.md#validate_baseline_active_generation_context) — 核对项目中保存的生成 Context 是否仍对应当前歌曲。
-- [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections) — 重放并核对投影到 5.4 的渲染记录。
-- [validate_candidate_audio_model](archive.md#validate_candidate_audio_model) — 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。
-- [validate_candidate_audio_take_groups](archive.md#validate_candidate_audio_take_groups) — 播放前发现 take 组或 comp 的引用错误。
-- [validate_candidate_core_take_groups](score.md#validate_candidate_core_take_groups) — 切换录音片段前核对各条 take 与保存的 comp。
-- [validate_core_interchange](score.md#validate_core_interchange) — 检查乐谱中记录的外部格式来源资料与目标。
-- [validate_core_resource_structure](score.md#validate_core_resource_structure) — 向用户标明独立乐谱中资源声明的问题位置。
-- [validate_core_song_references](score.md#validate_core_song_references) — 核对歌曲信息引用的旋律轨道或歌词文档。
-- [validate_core_special_track_references](score.md#validate_core_special_track_references) — 打开专用轨道前核对其引用。
-- [validate_core_take_groups](score.md#validate_core_take_groups) — 切换录音片段前核对各条 take 与保存的 comp。
-- [validate_core_vocal_references](score.md#validate_core_vocal_references) — 向歌声软件交付数据前，核对歌词、声部与音符。
-- [validate_draft_audio_model](archive.md#validate_draft_audio_model) — 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。
-- [validate_draft_audio_render_migrations](migrate.md#validate_draft_audio_render_migrations) — 核对从 5.4 迁移的渲染是否仍对应正确素材。
-- [validate_draft_audio_render_score_edits](migrate.md#validate_draft_audio_render_score_edits) — 检查乐谱元数据编辑后重新签发的渲染记录。
-- [validate_generation_candidate](generation.md#validate_generation_candidate) — 将 AI 编曲作为候选方案交给对方比较或采纳。
-- [validate_native_ostfp_history](score.md#validate_native_ostfp_history) — 检查包内保存的变更历史。
-- [validate_ostfp](archive.md#validate_ostfp) — 向用户说明打开项目失败在哪一步。
-- [validate_ostfp_audio_model](archive.md#validate_ostfp_audio_model) — 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。
-- [validate_ostfp_audio_take_groups](archive.md#validate_ostfp_audio_take_groups) — 播放前发现 take 组或 comp 的引用错误。
-- [validate_ostfp_core_resource_structure](archive.md#validate_ostfp_core_resource_structure) — 查找内嵌乐谱中的无效资源声明。
-- [validate_ostfp_manifest_asset_structure](archive.md#validate_ostfp_manifest_asset_structure) — 读取素材清单与资源绑定前发现写错的条目。
-- [validate_ostfp_manifest_structure](archive.md#validate_ostfp_manifest_structure) — 单独检查 Manifest 文档。
-- [validate_ostfp_resource_structure](archive.md#validate_ostfp_resource_structure) — 集中检查乐谱和 DSP 文档的资源条目。
-- [validate_reproducibility_graph](evidence.md#validate_reproducibility_graph) — 检查支持能力声明的证据结构和引用。
-- [verify_baseline_audio_render_projection](migrate.md#verify_baseline_audio_render_projection) — 重放并核对投影到 5.4 的渲染记录。
-- [verify_baseline_prepared_session_projection](migrate.md#verify_baseline_prepared_session_projection) — 让另一位参与者复核面向 5.4 宿主的会话。
-- [verify_baseline_session_state_history](sessions.md#verify_baseline_session_state_history) — 用开始、停止记录验证会话当前状态。
-- [verify_candidate_audio_render_migration](migrate.md#verify_candidate_audio_render_migration) — 核实迁移到候选格式的渲染依据。
-- [verify_draft_audio_render_migration](migrate.md#verify_draft_audio_render_migration) — 核对从 5.4 迁移的渲染是否仍对应正确素材。
-- [verify_draft_audio_render_score_edit](migrate.md#verify_draft_audio_render_score_edit) — 检查乐谱元数据编辑后重新签发的渲染记录。
-- [verify_draft_candidate_render_replacement](generation.md#verify_draft_candidate_render_replacement) — 采纳渲染替换提案前检查其影响。
-- [verify_draft_dsp_fallback_replacement](audio.md#verify_draft_dsp_fallback_replacement) — 事先检查替换过期 DSP 备用音频的提案。
-- [verify_draft_evidence](evidence.md#verify_draft_evidence) — 核实外部证据是否指向指定资料。
-- [verify_draft_generation_note_scope](generation.md#verify_draft_generation_note_scope) — 采纳局部编曲前核对改动是否限于允许范围。
-- [verify_draft_generation_outcome](generation.md#verify_draft_generation_outcome) — 记录生成请求返回了哪个候选结果。
-- [verify_draft_generation_package_scope](generation.md#verify_draft_generation_package_scope) — 采纳局部编曲前核对改动是否限于允许范围。
-- [verify_draft_generation_request](generation.md#verify_draft_generation_request) — 为一首歌创建生成请求，并在接收端核对来源。
-- [verify_draft_render_replacement_package_scope](generation.md#verify_draft_render_replacement_package_scope) — 采纳渲染替换提案前检查其影响。
-- [verify_draft_session_lifecycle](sessions.md#verify_draft_session_lifecycle) — 用开始、停止记录验证会话当前状态。
-- [verify_draft_session_snapshot](sessions.md#verify_draft_session_snapshot) — 开始演奏前确认快照是否指向当前项目。
-- [verify_efficient_fragment_values](exchange.md#verify_efficient_fragment_values) — 使用收到的片段前检查其响应和值。
-- [verify_generation_request_member](generation.md#verify_generation_request_member) — 核对另行收到的生成请求与包中所存的请求是否相同。
-- [verify_implementation_observation_bindings](evidence.md#verify_implementation_observation_bindings) — 确认可复现性观测使用的素材是否齐备。
-- [verify_packaged_pcm_audit](evidence.md#verify_packaged_pcm_audit) — 检查随项目交付的 PCM 审核记录。
-- [verify_packaged_pcm_audit_origins](evidence.md#verify_packaged_pcm_audit_origins) — 检查随项目交付的 PCM 审核记录。
-- [verify_pcm_audit_record](evidence.md#verify_pcm_audit_record) — 核对音频比较审核的目标和条件。
-- [verify_pcm_audit_scope](evidence.md#verify_pcm_audit_scope) — 核对音频比较审核的目标和条件。
-- [write_candidate_audio_comp_selection](archive.md#write_candidate_audio_comp_selection) — 切换下次打开项目时选中的音频 comp。
-- [write_draft_core_comp_output_velocities](tools.md#write_draft_core_comp_output_velocities) — 修改已采纳 comp 输出音符的力度。
-- [write_draft_core_note_splits](tools.md#write_draft_core_note_splits) — 拆分独立乐谱中的已有音符。
-- [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) — 调整独立乐谱中选定音符的重音。
-- [write_draft_core_scale_additions](tools.md#write_draft_core_scale_additions) — 把已协商的音阶写入歌曲，使其他应用能直接读取。
-- [write_draft_core_velocity_batch](tools.md#write_draft_core_velocity_batch) — 一次修改多个片段中的音符力度。
-- [write_ostfp_audio_comp_selection](archive.md#write_ostfp_audio_comp_selection) — 切换下次打开项目时选中的音频 comp。
-- [write_ostfp_comp_output_velocities](archive.md#write_ostfp_comp_output_velocities) — 修改已采纳 comp 输出音符的力度。
-- [write_ostfp_note_splits](archive.md#write_ostfp_note_splits) — 分割并保存含素材的 OSTFP 项目内的音符。
-- [write_ostfp_note_velocities](archive.md#write_ostfp_note_velocities) — 调整并保存 OSTFP 项目中的音符力度。
-- [write_ostfp_scale_additions](archive.md#write_ostfp_scale_additions) — 把已协商的音阶写入歌曲，使其他应用能直接读取。
-- [write_ostfp_velocity_batch](archive.md#write_ostfp_velocity_batch) — 一次修改多个片段中的音符力度。
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension) | 在已有制作会话中保存新的宿主扩展设置。 | 得到已在受支持 Production 文档中添加扩展的包。 |
+| [add_core_subtitle](score.md#add_core_subtitle) | 为尚未设置副标题的乐谱添加副标题。 | 得到添加了副标题的乐谱或项目字节。 |
+| [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle) | 为尚未设置副标题的乐谱添加副标题。 | 得到添加了副标题的乐谱或项目字节。 |
+| [adopt_draft_dsp_fallback_replacement](generation.md#adopt_draft_dsp_fallback_replacement) | 采纳使用 DSP 替代渲染的生成候选。 | 核对备用素材及其绑定，再继续受支持的采纳操作。 |
+| [adopt_draft_generation_candidate](generation.md#adopt_draft_generation_candidate) | 将已检查的生成候选采纳到项目中。 | 核对采纳条件并取得采纳后的状态。仅需检查时使用验证操作。 |
+| [adopt_draft_render_replacement_candidate](generation.md#adopt_draft_render_replacement_candidate) | 将旧渲染替换为已核实的候选。 | 取得受支持渲染替换的采纳状态。 |
+| [advance_efficient_proposal_status](exchange.md#advance_efficient_proposal_status) | 跟踪编辑提案并告知对方其当前状态。 | 可初始化状态、记录转换或检查收到的状态，诊断信息指出状态问题。 |
+| [AiConnectionManager](generation.md#aiconnectionmanager) | 在 DAW 或插件中复用已授权的 AI 连接，并在断开后查询同一任务。 | 校验调用方、提供方和范围，拒绝断开后到达的旧响应并防止重复提交。 |
+| [append_candidate_history_snapshot](migrate.md#append_candidate_history_snapshot) | 保存可恢复当前项目的检查点。 | 将输入 ZIP 保存为带名称的历史。涉及证据重发的操作也会更新关联资料。 |
+| [append_candidate_history_snapshot_and_reissue_evidence](archive.md#append_candidate_history_snapshot_and_reissue_evidence) | 保存可恢复当前项目的检查点。 | 将输入 ZIP 保存为带名称的历史。涉及证据重发的操作也会更新关联资料。 |
+| [ArtifactIdentity](bytes.md#artifactidentity) | 识别从其他应用收到的确切字节。 | 可比较 SHA-256 摘要；成果物标识还包含总字节数。 |
+| [assemble_efficient_blob](exchange.md#assemble_efficient_blob) | 在接收端重建分片传输的素材。 | 从片段集合或重建配方取得已检查的素材字节。 |
+| [attach_baseline_generation_context](generation.md#attach_baseline_generation_context) | 将已创建的 5.4 生成 Context 随项目交付。 | 得到包含指定 Context 的包，供其他应用重新读取。 |
+| [attach_draft_package_evidence](archive.md#attach_draft_package_evidence) | 把证据随项目交付，并注明它对应哪份资料。 | 将证据绑定到指定资料，加入包时声明其角色。 |
+| [attach_draft_session_snapshot](sessions.md#attach_draft_session_snapshot) | 为所有演奏者准备相同的起始资料。 | 创建已准备的会话快照，并在保留其他成员的前提下将其附加到包内。 |
+| [AudioModelPlaybackError](archive.md#audiomodelplaybackerror) | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 |
+| [author_baseline_generation_context](generation.md#author_baseline_generation_context) | 向 5.4 生成服务明确本次输入的歌曲。 | 创建绑定到指定歌曲快照的 Context 文档。 |
+| [author_baseline_prepared_session](sessions.md#author_baseline_prepared_session) | 为使用 5.4 的会话参与者准备同一份乐谱。 | 生成 0.7 版准备快照，关联参与者与乐谱，尚不指定起始位置。 |
+| [author_baseline_projection_provenance](migrate.md#author_baseline_projection_provenance) | 向第三方说明 5.4 投影资料的来源。 | 重现投影后，创建记录其与原始字节对应关系的外部报告。 |
+| [author_draft_evidence](evidence.md#author_draft_evidence) | 把证据随项目交付，并注明它对应哪份资料。 | 将证据绑定到指定资料，加入包时声明其角色。 |
+| [author_draft_generation_candidate](generation.md#author_draft_generation_candidate) | 将 AI 编曲作为候选方案交给对方比较或采纳。 | 创建或检查候选文档及相关资料。生成音符或音频由调用方负责。 |
+| [author_draft_generation_outcome](generation.md#author_draft_generation_outcome) | 记录生成请求返回了哪个候选结果。 | 创建 Outcome，或将其与传入的请求及候选资料核对。 |
+| [author_draft_generation_request](generation.md#author_draft_generation_request) | 为一首歌创建生成请求，并在接收端核对来源。 | 可创建 Request，或核对请求与所提供 Context 和 ZIP 的对应关系。 |
+| [author_draft_session_snapshot](sessions.md#author_draft_session_snapshot) | 为所有演奏者准备相同的起始资料。 | 创建已准备的会话快照，并在保留其他成员的前提下将其附加到包内。 |
+| [author_migrated_generation_context](migrate.md#author_migrated_generation_context) | 将迁移后的歌曲用作新生成请求的输入。 | 创建已同旧快照核对的新 Context。 |
+| [author_migrated_generation_request](migrate.md#author_migrated_generation_request) | 为迁移后的 Context 签发生成请求。 | 分别保留新 Request 及其与旧请求的谱系关联。 |
+| [author_migrated_reproducibility_subject](migrate.md#author_migrated_reproducibility_subject) | 文件换版后继承其可复现性记录。 | 在历史中保留旧观测，对新对象签发标为尚未验证的声明。 |
+| [BaselineActiveGenerationContextDiagnostic](generation.md#baselineactivegenerationcontextdiagnostic) | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 |
+| [BaselineActiveGenerationContextValidation](generation.md#baselineactivegenerationcontextvalidation) | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 |
+| [BaselineAudioRenderProjectionValidation](migrate.md#baselineaudiorenderprojectionvalidation) | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 |
+| [BaselineAudioRenderProjectionVerification](migrate.md#baselineaudiorenderprojectionverification) | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 |
+| [BaselineGenerationContext](generation.md#baselinegenerationcontext) | 向 5.4 生成服务明确本次输入的歌曲。 | 创建绑定到指定歌曲快照的 Context 文档。 |
+| [BaselineGenerationContextAttachment](generation.md#baselinegenerationcontextattachment) | 将已创建的 5.4 生成 Context 随项目交付。 | 得到包含指定 Context 的包，供其他应用重新读取。 |
+| [BaselinePreparedSession](sessions.md#baselinepreparedsession) | 为使用 5.4 的会话参与者准备同一份乐谱。 | 生成 0.7 版准备快照，关联参与者与乐谱，尚不指定起始位置。 |
+| [BaselinePreparedSessionProjection](migrate.md#baselinepreparedsessionprojection) | 让另一位参与者复核面向 5.4 宿主的会话。 | 以 0.7 版重新生成状态历史。验证投影时需另行提供参与者列表。 |
+| [BaselinePreparedSessionProjectionVerification](migrate.md#baselinepreparedsessionprojectionverification) | 让另一位参与者复核面向 5.4 宿主的会话。 | 以 0.7 版重新生成状态历史。验证投影时需另行提供参与者列表。 |
+| [BaselineProjectionProvenance](migrate.md#baselineprojectionprovenance) | 向第三方说明 5.4 投影资料的来源。 | 重现投影后，创建记录其与原始字节对应关系的外部报告。 |
+| [BoundInventoryInspection](exchange.md#boundinventoryinspection) | 核对收到的清单与本地文件。 | 检查清单与指定资料的对应，确定已核实的范围。 |
+| [ByteSequence](bytes.md#bytesequence) | 检查或编辑文档时保留原始字节。 | 在指定上限内保留原始字节，以后可按区间读取。 |
+| [CandidateAudioCompRenderReference](archive.md#candidateaudiocomprenderreference) | 改用另一条人声 take 前，找出受影响的渲染。 | 可追踪已保存的 comp ID 以及更换时需复核的渲染引用。 |
+| [CandidateAudioCompSelectionInspection](archive.md#candidateaudiocompselectioninspection) | 改用另一条人声 take 前，找出受影响的渲染。 | 可追踪已保存的 comp ID 以及更换时需复核的渲染引用。 |
+| [CandidateAudioRenderMigrationVerification](migrate.md#candidateaudiorendermigrationverification) | 核实迁移到候选格式的渲染依据。 | 用历史草案资料重现迁移，与目标 ZIP 逐字节比较。 |
+| [CandidateGenerationInput](generation.md#candidategenerationinput) | 确定生成任务输入前，核对文档与歌曲。 | 检查指定版本的生成 Context 或输入绑定，识别被引用的歌曲。 |
+| [CandidateOstfpMigration](migrate.md#candidateostfpmigration) | 将草案格式的乐谱或项目包迁移到后续候选格式。 | 在支持范围内得到候选格式的输出。未修改的包成员保留原始字节。 |
+| [CandidateRenderDependency](generation.md#candidaterenderdependency) | 采纳生成的渲染前检查其依赖哪些素材和文档。 | 列出候选所引用的依赖，据此确定验证输入。 |
+| [check_efficient_proposal_resources](exchange.md#check_efficient_proposal_resources) | 采纳变更前检查所需素材是否齐备。 | 核对提案所需资源，找出仍需获取的项目。 |
+| [check_implementation_offer](evidence.md#check_implementation_offer) | 为所需操作及条件选择合适的实现。 | 对指定能力声明逐项匹配，或按声明顺序选取第一个满足全部要求的选项。 |
+| [collapse_to_lite](migrate.md#collapse_to_lite) | 把常规乐谱转成较小的 Lite 文件来分享。 | 仅对可重新展开还原逻辑内容的乐谱取得 Lite。按 Core 值或文件字节选择对应接口。 |
+| [commit_baseline_session_state_event](sessions.md#commit_baseline_session_state_event) | 记录会话状态变更，在重启后重新读取。 | 可创建初始历史，提交已接受的事件，读取记录下来的历史。 |
+| [commit_generation_provider_candidate](generation.md#commit_generation_provider_candidate) | 将服务返回的生成候选记录到任务。 | 取得提交结果，并交付关联到请求的候选。 |
+| [commit_generation_provider_job_state](generation.md#commit_generation_provider_job_state) | 在生成服务中提交进度或结束状态。 | 取得已提交的状态更新，以供后续查询。 |
+| [commit_generation_provider_submit](generation.md#commit_generation_provider_submit) | 记录生成服务已受理的请求。 | 取得已提交的受理结果，供之后查询任务。 |
+| [compare_candidate_frame_duration_limit](generation.md#compare_candidate_frame_duration_limit) | 检查一段演奏是否符合生成请求的时长限制。 | 可按受支持的时间轴，用帧、原谱区间或演奏 Visit 的长度核对限制。 |
+| [compare_candidate_source_duration_limit](generation.md#compare_candidate_source_duration_limit) | 检查一段演奏是否符合生成请求的时长限制。 | 可按受支持的时间轴，用帧、原谱区间或演奏 Visit 的长度核对限制。 |
+| [compare_draft_visit_duration_limit](generation.md#compare_draft_visit_duration_limit) | 检查一段演奏是否符合生成请求的时长限制。 | 可按受支持的时间轴，用帧、原谱区间或演奏 Visit 的长度核对限制。 |
+| [convert_core_to_lite](migrate.md#convert_core_to_lite) | 把常规乐谱转成较小的 Lite 文件来分享。 | 仅对可重新展开还原逻辑内容的乐谱取得 Lite。按 Core 值或文件字节选择对应接口。 |
+| [convert_lite_to_core](migrate.md#convert_lite_to_core) | 把 Lite 歌曲作为 Core 文件交给其他 DAW。 | 识别原始 Lite 与转换结果，并保存 Core 的输出字节。 |
+| [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) | 检查是否能将包内乐谱作为 Lite 交付。 | 明确指定外层包的处理后尝试转换，同时保留原项目标识。 |
+| [CoreInspection](score.md#coreinspection) | 显示独立乐谱的基本信息，同时保留原始数据。 | 读取受支持 Core 乐谱的曲名、版本、PPQ 和未经修改的字节序列。 |
+| [CoreInterchangeInspection](score.md#coreinterchangeinspection) | 检查乐谱中记录的外部格式来源资料与目标。 | 检查原资料引用、摘要与目标，识别所需资源及待处理目标。 |
+| [CoreLyricWindow](score.md#corelyricwindow) | 将所选唱段连同歌词发送给另一个编辑器。 | 获取音符（含无歌词音符）、对齐组以及按单元 ID 索引的歌词文本。 |
+| [CoreMigrationSource](score.md#coremigrationsource) | 迁移旧版 Score 前查找阻碍项。 | 可查看原件、版本、素材声明及阻碍迁移的条目。 |
+| [CoreResourceStructureDiagnostic](score.md#coreresourcestructurediagnostic) | 向用户标明独立乐谱中资源声明的问题位置。 | 检查目标资源条目，通过诊断位置追踪结构问题。 |
+| [CoreResourceStructureInspection](score.md#coreresourcestructureinspection) | 向用户标明独立乐谱中资源声明的问题位置。 | 检查目标资源条目，通过诊断位置追踪结构问题。 |
+| [CoreSongReferenceInspection](score.md#coresongreferenceinspection) | 核对歌曲信息引用的旋律轨道或歌词文档。 | 查看受检的 Song 引用能否解析。 |
+| [CoreSpecialTrackReferenceInspection](score.md#corespecialtrackreferenceinspection) | 打开专用轨道前核对其引用。 | 检查引用能否解析到对应声部、文档等目标。 |
+| [CoreSubtitleEditPreview](score.md#coresubtitleeditpreview) | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 |
+| [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
+| [CoreTakeGroupDiagnostic](score.md#coretakegroupdiagnostic) | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 |
+| [CoreTakeGroupInspection](score.md#coretakegroupinspection) | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 |
+| [CoreTitleEditPreview](score.md#coretitleeditpreview) | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 |
+| [CoreVisitNote](score.md#corevisitnote) | 区分同一谱面音符的多次演奏。 | 用 Visit ID 和演奏位置区分各次出现，并通过 note 追溯原片段、音符 ID 及编辑前区间。 |
+| [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection) | 向歌声软件交付数据前，核对歌词、声部与音符。 | 确定受检歌唱引用是否与乐谱内相应目标一致。 |
+| [CoreWindowAlignment](score.md#corewindowalignment) | 显示一个音节在哪几个音符上延唱。 | 获取原始音符及单元 ID 列表，包括区间外的音符，并读取可选的声部 ID。 |
+| [CoreWindowMidiEvent](score.md#corewindowmidievent) | 按类型查看同时发生的操作，核对作者写入的通道及目标音符。 | 获得源 tick、片段内偏移、该类型的原始数值及已写入的通道、顺序与目标音符 ID。 |
+| [CoreWindowNote](score.md#corewindownote) | 查找钢琴卷帘选区中正在发声的已保存音符。 | 读取相交音符的轨道、片段、音高或打击乐槽以及原始起止 tick，包括在选区之前开始的延音。 |
+| [CoreWindowPhoneme](score.md#corewindowphoneme) | 把作者写入的音素及原始时刻交给其他编辑器。 | 读取符号、音标体系、单元 ID、可选音符 ID、时间及指定的同刻顺序。 |
+| [correlate_generation_candidate](generation.md#correlate_generation_candidate) | 核对候选编曲是否来自预期的任务。 | 读取候选标识，检查其与原请求及任务的对应关系。 |
+| [correlate_generation_offer](generation.md#correlate_generation_offer) | 检查服务提供的条件是否符合请求。 | 根据能力匹配结果选择请求接收方。 |
+| [create_generation_exchange_ai_adapter](generation.md#create_generation_exchange_ai_adapter) | 通过共用的 AI 连接发送已批准的 Generation Exchange 请求。 | 创建适配器，发送固定的 Submit 并关联同一请求的状态与取消。 |
+| [describe_capabilities](evidence.md#describe_capabilities) | 应用启动时查询 SDK 支持哪些音乐编辑或交换操作。 | 以 UTF-8 取得当前语言实现声明的操作及适用条件。 |
+| [Diagnostic](bytes.md#diagnostic) | 按读取失败原因分别处理错误。 | 用稳定的诊断码区分超过上限、输入无效等错误，决定如何说明或重试。 |
+| [DRAFT_VST3_TOOL_DISCOVERY_ID](tools.md#draft_vst3_tool_discovery_id) | 通过公共接口 ID 发现支持 OSTF 的工具。 | 获取或提供能力描述，核对其大小和内容，按插件声明判断支持哪些操作。 |
+| [DraftAdoptionCheckpoint](generation.md#draftadoptioncheckpoint) | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 |
+| [DraftAudioModelDeferredRender](archive.md#draftaudiomodeldeferredrender) | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 |
+| [DraftAudioModelDiagnostic](archive.md#draftaudiomodeldiagnostic) | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 |
+| [DraftAudioModelValidation](archive.md#draftaudiomodelvalidation) | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 |
+| [DraftAudioRenderMigrationDiagnostic](migrate.md#draftaudiorendermigrationdiagnostic) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
+| [DraftAudioRenderMigrationValidation](migrate.md#draftaudiorendermigrationvalidation) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
+| [DraftAudioRenderMigrationVerification](migrate.md#draftaudiorendermigrationverification) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
+| [DraftAudioRenderProvenanceDiagnostic](migrate.md#draftaudiorenderprovenancediagnostic) | 追溯多次迁移后的音频渲染来源。 | 在指定的历史搜索上限内追溯来源，查看已核实的环节和诊断信息。 |
+| [DraftAudioRenderProvenanceHop](migrate.md#draftaudiorenderprovenancehop) | 追溯多次迁移后的音频渲染来源。 | 在指定的历史搜索上限内追溯来源，查看已核实的环节和诊断信息。 |
+| [DraftAudioRenderProvenanceInspection](migrate.md#draftaudiorenderprovenanceinspection) | 追溯多次迁移后的音频渲染来源。 | 在指定的历史搜索上限内追溯来源，查看已核实的环节和诊断信息。 |
+| [DraftAudioRenderProvenanceLimits](migrate.md#draftaudiorenderprovenancelimits) | 追溯多次迁移后的音频渲染来源。 | 在指定的历史搜索上限内追溯来源，查看已核实的环节和诊断信息。 |
+| [DraftCandidateRenderDependencies](generation.md#draftcandidaterenderdependencies) | 采纳生成的渲染前检查其依赖哪些素材和文档。 | 列出候选所引用的依赖，据此确定验证输入。 |
+| [DraftCandidateRenderReplacementVerification](generation.md#draftcandidaterenderreplacementverification) | 采纳渲染替换提案前检查其影响。 | 核对受支持的依赖和包差异，已保存的音频也是检查对象。 |
+| [DraftCandidateReportReissueError](generation.md#draftcandidatereportreissueerror) | 查明为何无法为替换后的候选重新签发报告。 | 调用方可区分阻碍重新签发的错误。 |
+| [DraftClipVelocityEdit](tools.md#draftclipvelocityedit) | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 |
+| [DraftCoreBaselineProjection](migrate.md#draftcorebaselineprojection) | 向只读 5.4 的旧 DAW 发送受支持的 6.0 乐谱。 | 在回迁可重现原谱的范围内，得到 5.4 Core 投影。 |
+| [DraftCoreNoteSplitOutput](tools.md#draftcorenotesplitoutput) | 分割音符后，在保存前对比编辑前后的独立乐谱。 | 查看分割前原件、分割后输出及重新读取的检查结果。 |
+| [DraftCoreVelocityOutput](tools.md#draftcorevelocityoutput) | 保存独立乐谱前复核力度编辑结果。 | 可查看原件与更新字节，以及重新读取新乐谱的检查结果。 |
+| [DraftDspFallbackReplacement](audio.md#draftdspfallbackreplacement) | 事先检查替换过期 DSP 备用音频的提案。 | 检查已有备用与替换候选的对应关系，辅助决定是否采纳。 |
+| [DraftEvidenceVerification](evidence.md#draftevidenceverification) | 核实外部证据是否指向指定资料。 | 通过比对资料标识确认该证据所指的对象。 |
+| [DraftGenerationArtifacts](generation.md#draftgenerationartifacts) | 将 AI 编曲作为候选方案交给对方比较或采纳。 | 创建或检查候选文档及相关资料。生成音符或音频由调用方负责。 |
+| [DraftGenerationCandidate](generation.md#draftgenerationcandidate) | 将 AI 编曲作为候选方案交给对方比较或采纳。 | 创建或检查候选文档及相关资料。生成音符或音频由调用方负责。 |
+| [DraftGenerationOutcomeVerification](generation.md#draftgenerationoutcomeverification) | 记录生成请求返回了哪个候选结果。 | 创建 Outcome，或将其与传入的请求及候选资料核对。 |
+| [DraftGenerationRequestVerification](generation.md#draftgenerationrequestverification) | 为一首歌创建生成请求，并在接收端核对来源。 | 可创建 Request，或核对请求与所提供 Context 和 ZIP 的对应关系。 |
+| [DraftHistoryProjectInspection](migrate.md#drafthistoryprojectinspection) | 打开项目历史中保存的 5.4 资料。 | 可为历史 ZIP 另设大小上限并检查内容。 |
+| [DraftHistorySnapshotInspection](migrate.md#drafthistorysnapshotinspection) | 从历史中重新打开编辑前的草案项目。 | 指定所需快照并检查其中内容。 |
+| [DraftOstfpBaselineCompanionBlocker](migrate.md#draftostfpbaselinecompanionblocker) | 降到 5.4 前检查哪些附属文档可随之迁移。 | 识别阻碍投影的文档及原因。 |
+| [DraftOstfpBaselineCompanionInspection](migrate.md#draftostfpbaselinecompanioninspection) | 降到 5.4 前检查哪些附属文档可随之迁移。 | 识别阻碍投影的文档及原因。 |
+| [DraftOstfpBaselineProjection](migrate.md#draftostfpbaselineprojection) | 让 5.4 应用能打开受支持的制作项目。 | 得到重新绑定了有效成员引用的 5.4 项目包。 |
+| [DraftOstfpBlockedCompanion](migrate.md#draftostfpblockedcompanion) | 以原始状态保留无法投影到 5.4 的附属文档。 | 取出无法投影的成员和原始 ZIP 标识。 |
+| [DraftOstfpBlockedCompanionExtraction](migrate.md#draftostfpblockedcompanionextraction) | 以原始状态保留无法投影到 5.4 的附属文档。 | 取出无法投影的成员和原始 ZIP 标识。 |
+| [DraftOstfpScaleHost](tools.md#draftostfpscalehost) | 把选区音阶编辑接入宿主的提交和撤销。 | 保留选择时的修订号及项目状态，区分建议与已保存的编辑。 |
+| [DraftOstfpScaleSelection](tools.md#draftostfpscaleselection) | 把选区音阶编辑接入宿主的提交和撤销。 | 保留选择时的修订号及项目状态，区分建议与已保存的编辑。 |
+| [DraftOstfpScaleSnapshot](tools.md#draftostfpscalesnapshot) | 把选区音阶编辑接入宿主的提交和撤销。 | 保留选择时的修订号及项目状态，区分建议与已保存的编辑。 |
+| [DraftScaleContext](tools.md#draftscalecontext) | 把选中小节的和弦与音阶交给工具。 | 按原有范围和顺序读取相交的和声事件，然后将上下文编码到提案请求。 |
+| [DraftSessionSnapshotVerification](sessions.md#draftsessionsnapshotverification) | 开始演奏前确认快照是否指向当前项目。 | 将其绑定关系与提供的资料比对。 |
+| [DraftTimeMapEvaluation](score.md#drafttimemapevaluation) | 将草案乐谱或项目中的位置换算到另一时间坐标。 | 计算保存的时间映射并取得对应坐标；按独立乐谱或项目包选择入口。 |
+| [DraftVelocityChange](tools.md#draftvelocitychange) | 查看工具的力度提案将改变哪些音符。 | 对照每个目标音符与建议力度，核实其选区和归属。 |
+| [EfficientBlobChunk](exchange.md#efficientblobchunk) | 检查分片传输来的素材。 | 读取分片标识和位置，确定它对应原素材的哪一部分。 |
+| [EfficientBlobRequest](exchange.md#efficientblobrequest) | 确定对方请求的大型素材字节范围。 | 根据 Blob 请求确定需发送的字节区间。 |
+| [EfficientCheckpointRecord](exchange.md#efficientcheckpointrecord) | 在编辑中断后恢复事务。 | 可记录、写入或存储检查点。使用 SQLite 时，选择相应的存储实现。 |
+| [EfficientCheckpointStorage](exchange.md#efficientcheckpointstorage) | 在编辑中断后恢复事务。 | 可记录、写入或存储检查点。使用 SQLite 时，选择相应的存储实现。 |
+| [EfficientCheckpointWrite](exchange.md#efficientcheckpointwrite) | 在编辑中断后恢复事务。 | 可记录、写入或存储检查点。使用 SQLite 时，选择相应的存储实现。 |
+| [EfficientCommitHost](exchange.md#efficientcommithost) | 在宿主中管理多条编辑请求的进度与提交。 | 保留事务和提交结果，从而正确处理重发请求。 |
+| [EfficientCommitReceipt](exchange.md#efficientcommitreceipt) | 向调用方返回编辑提交请求的结果。 | 通过创建或读取响应，交换提交结果和回执。 |
+| [EfficientCommitRequest](exchange.md#efficientcommitrequest) | 在宿主中检查收到的提交请求。 | 读取请求的对象和条件，准备与当前状态核对。 |
+| [EfficientCommitResult](exchange.md#efficientcommitresult) | 向调用方返回编辑提交请求的结果。 | 通过创建或读取响应，交换提交结果和回执。 |
+| [EfficientFragmentRequest](exchange.md#efficientfragmentrequest) | 仅返回对方请求的那部分乐谱。 | 识别请求目标和选择片段的条件。 |
+| [EfficientFragmentResponse](exchange.md#efficientfragmentresponse) | 使用收到的片段前检查其响应和值。 | 可读取片段响应。核对数值时向验证函数提供比较来源。 |
+| [EfficientInventoryRequest](exchange.md#efficientinventoryrequest) | 读取合作者发来的清单请求。 | 查明对方请求的内容，用于准备响应。 |
+| [EfficientProposalInspection](exchange.md#efficientproposalinspection) | 与合作者交换歌曲的编辑提案。 | 发送时创建提案，接收时核对目标和内容，由宿主提交已接受的编辑。 |
+| [EfficientProposalResources](exchange.md#efficientproposalresources) | 采纳变更前检查所需素材是否齐备。 | 核对提案所需资源，找出仍需获取的项目。 |
+| [EfficientProposalStatus](exchange.md#efficientproposalstatus) | 跟踪编辑提案并告知对方其当前状态。 | 可初始化状态、记录转换或检查收到的状态，诊断信息指出状态问题。 |
+| [EfficientStatusDiagnostic](exchange.md#efficientstatusdiagnostic) | 跟踪编辑提案并告知对方其当前状态。 | 可初始化状态、记录转换或检查收到的状态，诊断信息指出状态问题。 |
+| [EfficientTransactionRequest](exchange.md#efficienttransactionrequest) | 查询先前编辑事务的状态。 | 利用请求和状态快照向调用方返回指定事务的状态。 |
+| [EfficientTransactionSnapshot](exchange.md#efficienttransactionsnapshot) | 查询先前编辑事务的状态。 | 利用请求和状态快照向调用方返回指定事务的状态。 |
+| [EfficientTransactionStore](exchange.md#efficienttransactionstore) | 在宿主中管理多条编辑请求的进度与提交。 | 保留事务和提交结果，从而正确处理重发请求。 |
+| [encode_draft_scale_context](tools.md#encode_draft_scale_context) | 把选中小节的和弦与音阶交给工具。 | 按原有范围和顺序读取相交的和声事件，然后将上下文编码到提案请求。 |
+| [encode_draft_tool_proposal_request](tools.md#encode_draft_tool_proposal_request) | 使用同一约定向不同工具请求编辑提案。 | 将协商的操作和目标发给兼容工具，由宿主提交其接受的提案。 |
+| [evaluate_draft_core_time_map](score.md#evaluate_draft_core_time_map) | 将草案乐谱或项目中的位置换算到另一时间坐标。 | 计算保存的时间映射并取得对应坐标；按独立乐谱或项目包选择入口。 |
+| [evaluate_draft_ostfp_time_map](score.md#evaluate_draft_ostfp_time_map) | 将草案乐谱或项目中的位置换算到另一时间坐标。 | 计算保存的时间映射并取得对应坐标；按独立乐谱或项目包选择入口。 |
+| [expand_lite](migrate.md#expand_lite) | 在读取 Core 的应用中使用精简和弦谱或旋律。 | 得到将小节与和弦展开为 tick 区间的 Core 乐谱。字节输入接口还保留原始 Lite 数据。 |
+| [expand_lite_bytes](migrate.md#expand_lite_bytes) | 在读取 Core 的应用中使用精简和弦谱或旋律。 | 得到将小节与和弦展开为 tick 区间的 Core 乐谱。字节输入接口还保留原始 Lite 数据。 |
+| [ExternalOstfSession](sessions.md#externalostfsession) | 在未集成 OSTF 的 DAW 中让多个扩展共享一首歌。 | 使用同一个管理器处理授权范围内的视图、按修订校验编辑、撤销与条件保存。 |
+| [extract_draft_ostfp_baseline_blocked_companions](migrate.md#extract_draft_ostfp_baseline_blocked_companions) | 以原始状态保留无法投影到 5.4 的附属文档。 | 取出无法投影的成员和原始 ZIP 标识。 |
+| [extract_ostfp_interchange_original](archive.md#extract_ostfp_interchange_original) | 提取导入时保留的外部格式原件。 | 获取指定来源资料的字节和标识，保留其原始媒体格式。 |
+| [extract_ostfp_migration_evidence](migrate.md#extract_ostfp_migration_evidence) | 确定哪些既有证据需随迁移重新签发。 | 核对原资料、引用与素材的对应关系，提取 5.4 中记录的证据。 |
+| [extract_ostfp_migration_review_companions](migrate.md#extract_ostfp_migration_review_companions) | 保留迁移后需要人工复核的附属资料。 | 在重新绑定引用前，按原始字节提取相应的 5.4 成员。 |
+| [FragmentSelector](exchange.md#fragmentselector) | 仅返回对方请求的那部分乐谱。 | 识别请求目标和选择片段的条件。 |
+| [FullProjectInventory](exchange.md#fullprojectinventory) | 传输前列出交付整个项目所需的文件。 | 创建全包清单，与接收端已持有的内容比对。 |
+| [GenerationCancellationReply](generation.md#generationcancellationreply) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
+| [GenerationCandidateBinding](generation.md#generationcandidatebinding) | 核对候选编曲是否来自预期的任务。 | 读取候选标识，检查其与原请求及任务的对应关系。 |
+| [GenerationCandidateCorrelation](generation.md#generationcandidatecorrelation) | 核对候选编曲是否来自预期的任务。 | 读取候选标识，检查其与原请求及任务的对应关系。 |
+| [GenerationCandidateDiagnostic](generation.md#generationcandidatediagnostic) | 向用户显示生成失败或候选问题。 | 读取通知或候选关联的诊断，与相应任务或候选一起展示。 |
+| [GenerationCapabilities](generation.md#generationcapabilities) | 选择可接收生成请求的服务。 | 读取服务商声明的功能和支持条件。 |
+| [GenerationClientJob](generation.md#generationclientjob) | 从客户端或生成服务跟踪任务。 | 处理状态和回复时保持请求与任务的对应关系。 |
+| [GenerationDiagnosticNotice](generation.md#generationdiagnosticnotice) | 向用户显示生成失败或候选问题。 | 读取通知或候选关联的诊断，与相应任务或候选一起展示。 |
+| [GenerationJobHistory](generation.md#generationjobhistory) | 追踪生成任务的状态变更。 | 按记录查看状态转换、中途更新和最终结果。 |
+| [GenerationJobProgress](generation.md#generationjobprogress) | 在耗时的生成任务中显示进度。 | 读取任务状态、进度与更新信息以供显示。 |
+| [GenerationJobSnapshot](generation.md#generationjobsnapshot) | 在耗时的生成任务中显示进度。 | 读取任务状态、进度与更新信息以供显示。 |
+| [GenerationJobUpdate](generation.md#generationjobupdate) | 在耗时的生成任务中显示进度。 | 读取任务状态、进度与更新信息以供显示。 |
+| [GenerationOfferCorrelation](generation.md#generationoffercorrelation) | 检查服务提供的条件是否符合请求。 | 根据能力匹配结果选择请求接收方。 |
+| [GenerationProjectArtifactInspection](generation.md#generationprojectartifactinspection) | 检查生成交换引用的项目资料。 | 检查传入资料，以便与候选或请求中的引用比对。 |
+| [GenerationProviderCandidateResult](generation.md#generationprovidercandidateresult) | 将服务返回的生成候选记录到任务。 | 取得提交结果，并交付关联到请求的候选。 |
+| [GenerationProviderCheckpoint](generation.md#generationprovidercheckpoint) | 生成服务中断后恢复受理状态和任务。 | 保存检查点，重启时恢复服务记录。 |
+| [GenerationProviderJob](generation.md#generationproviderjob) | 从客户端或生成服务跟踪任务。 | 处理状态和回复时保持请求与任务的对应关系。 |
+| [GenerationProviderJobStateResult](generation.md#generationproviderjobstateresult) | 在生成服务中提交进度或结束状态。 | 取得已提交的状态更新，以供后续查询。 |
+| [GenerationProviderSubmitResult](generation.md#generationprovidersubmitresult) | 记录生成服务已受理的请求。 | 取得已提交的受理结果，供之后查询任务。 |
+| [GenerationStatusReply](generation.md#generationstatusreply) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
+| [GenerationSubmission](generation.md#generationsubmission) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
+| [GenerationSubmissionDecision](generation.md#generationsubmissiondecision) | 处理重复发送的生成请求。 | 根据受理历史及判定，将本次提交与先前提交关联起来。 |
+| [GenerationSubmissionLedger](generation.md#generationsubmissionledger) | 处理重复发送的生成请求。 | 根据受理历史及判定，将本次提交与先前提交关联起来。 |
+| [GenerationSubmitBinding](generation.md#generationsubmitbinding) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
+| [HistoricalGenerationCandidate](migrate.md#historicalgenerationcandidate) | 追溯当前生成 Context 源自哪个请求和候选。 | 将选中的历史候选与新 Context 的依据关联起来。 |
+| [HistoricalGenerationContext](migrate.md#historicalgenerationcontext) | 追溯当前生成 Context 源自哪个请求和候选。 | 将选中的历史候选与新 Context 的依据关联起来。 |
+| [HistoricalGenerationRequest](migrate.md#historicalgenerationrequest) | 追溯当前生成 Context 源自哪个请求和候选。 | 将选中的历史候选与新 Context 的依据关联起来。 |
+| [identify_bytes](bytes.md#identify_bytes) | 识别从其他应用收到的确切字节。 | 可比较 SHA-256 摘要；成果物标识还包含总字节数。 |
+| [initialize_baseline_session_history](sessions.md#initialize_baseline_session_history) | 记录会话状态变更，在重启后重新读取。 | 可创建初始历史，提交已接受的事件，读取记录下来的历史。 |
+| [initialize_draft_adoption](generation.md#initialize_draft_adoption) | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 |
+| [inspect_baseline_session_state_event](sessions.md#inspect_baseline_session_state_event) | 判断能否接受参与者发来的状态变更。 | 将 0.7 版事件与宿主持有的修订号比对。 |
+| [inspect_bound_inventory](exchange.md#inspect_bound_inventory) | 核对收到的清单与本地文件。 | 检查清单与指定资料的对应，确定已核实的范围。 |
+| [inspect_candidate_audio_comp_selection](archive.md#inspect_candidate_audio_comp_selection) | 改用另一条人声 take 前，找出受影响的渲染。 | 可追踪已保存的 comp ID 以及更换时需复核的渲染引用。 |
+| [inspect_candidate_generation_input](generation.md#inspect_candidate_generation_input) | 确定生成任务输入前，核对文档与歌曲。 | 检查指定版本的生成 Context 或输入绑定，识别被引用的歌曲。 |
+| [inspect_core](score.md#inspect_core) | 显示独立乐谱的基本信息，同时保留原始数据。 | 读取受支持 Core 乐谱的曲名、版本、PPQ 和未经修改的字节序列。 |
+| [inspect_core_migration_source](score.md#inspect_core_migration_source) | 迁移旧版 Score 前查找阻碍项。 | 可查看原件、版本、素材声明及阻碍迁移的条目。 |
+| [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance) | 追溯多次迁移后的音频渲染来源。 | 在指定的历史搜索上限内追溯来源，查看已核实的环节和诊断信息。 |
+| [inspect_draft_candidate_render_dependencies](generation.md#inspect_draft_candidate_render_dependencies) | 采纳生成的渲染前检查其依赖哪些素材和文档。 | 列出候选所引用的依赖，据此确定验证输入。 |
+| [inspect_draft_core_comp_note_links](tools.md#inspect_draft_core_comp_note_links) | 追踪 comp 输出音符来自哪条原始 take。 | 根据 take 与输出音符的对应关系找出需编辑的输出音符。 |
+| [inspect_draft_history_project](migrate.md#inspect_draft_history_project) | 打开项目历史中保存的 5.4 资料。 | 可为历史 ZIP 另设大小上限并检查内容。 |
+| [inspect_draft_history_snapshot](migrate.md#inspect_draft_history_snapshot) | 从历史中重新打开编辑前的草案项目。 | 指定所需快照并检查其中内容。 |
+| [inspect_draft_ostfp_baseline_companions](migrate.md#inspect_draft_ostfp_baseline_companions) | 降到 5.4 前检查哪些附属文档可随之迁移。 | 识别阻碍投影的文档及原因。 |
+| [inspect_edition_generation_context](generation.md#inspect_edition_generation_context) | 确定生成任务输入前，核对文档与歌曲。 | 检查指定版本的生成 Context 或输入绑定，识别被引用的歌曲。 |
+| [inspect_edition_ostfp](archive.md#inspect_edition_ostfp) | 连同关联文档打开正式 6.0 项目。 | 检查 Manifest 2.0.0 与受支持文档的绑定后访问项目。 |
+| [inspect_efficient_blob_chunk](exchange.md#inspect_efficient_blob_chunk) | 检查分片传输来的素材。 | 读取分片标识和位置，确定它对应原素材的哪一部分。 |
+| [inspect_efficient_blob_request](exchange.md#inspect_efficient_blob_request) | 确定对方请求的大型素材字节范围。 | 根据 Blob 请求确定需发送的字节区间。 |
+| [inspect_efficient_commit_request](exchange.md#inspect_efficient_commit_request) | 在宿主中检查收到的提交请求。 | 读取请求的对象和条件，准备与当前状态核对。 |
+| [inspect_efficient_commit_result](exchange.md#inspect_efficient_commit_result) | 向调用方返回编辑提交请求的结果。 | 通过创建或读取响应，交换提交结果和回执。 |
+| [inspect_efficient_fragment_request](exchange.md#inspect_efficient_fragment_request) | 仅返回对方请求的那部分乐谱。 | 识别请求目标和选择片段的条件。 |
+| [inspect_efficient_fragment_response](exchange.md#inspect_efficient_fragment_response) | 使用收到的片段前检查其响应和值。 | 可读取片段响应。核对数值时向验证函数提供比较来源。 |
+| [inspect_efficient_inventory_request](exchange.md#inspect_efficient_inventory_request) | 读取合作者发来的清单请求。 | 查明对方请求的内容，用于准备响应。 |
+| [inspect_efficient_inventory_response](exchange.md#inspect_efficient_inventory_response) | 在接收端核对项目清单的目标。 | 读取响应中声明的传输目标，再获取素材。 |
+| [inspect_efficient_proposal](exchange.md#inspect_efficient_proposal) | 与合作者交换歌曲的编辑提案。 | 发送时创建提案，接收时核对目标和内容，由宿主提交已接受的编辑。 |
+| [inspect_efficient_proposal_status](exchange.md#inspect_efficient_proposal_status) | 跟踪编辑提案并告知对方其当前状态。 | 可初始化状态、记录转换或检查收到的状态，诊断信息指出状态问题。 |
+| [inspect_efficient_transaction_request](exchange.md#inspect_efficient_transaction_request) | 查询先前编辑事务的状态。 | 利用请求和状态快照向调用方返回指定事务的状态。 |
+| [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
+| [inspect_generation_candidate_binding](generation.md#inspect_generation_candidate_binding) | 核对候选编曲是否来自预期的任务。 | 读取候选标识，检查其与原请求及任务的对应关系。 |
+| [inspect_generation_capabilities](generation.md#inspect_generation_capabilities) | 选择可接收生成请求的服务。 | 读取服务商声明的功能和支持条件。 |
+| [inspect_generation_client_job](generation.md#inspect_generation_client_job) | 从客户端或生成服务跟踪任务。 | 处理状态和回复时保持请求与任务的对应关系。 |
+| [inspect_generation_diagnostic](generation.md#inspect_generation_diagnostic) | 向用户显示生成失败或候选问题。 | 读取通知或候选关联的诊断，与相应任务或候选一起展示。 |
+| [inspect_generation_job_history](generation.md#inspect_generation_job_history) | 追踪生成任务的状态变更。 | 按记录查看状态转换、中途更新和最终结果。 |
+| [inspect_generation_job_state](generation.md#inspect_generation_job_state) | 在耗时的生成任务中显示进度。 | 读取任务状态、进度与更新信息以供显示。 |
+| [inspect_generation_project_artifact](generation.md#inspect_generation_project_artifact) | 检查生成交换引用的项目资料。 | 检查传入资料，以便与候选或请求中的引用比对。 |
+| [inspect_generation_status_reply](generation.md#inspect_generation_status_reply) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
+| [inspect_generation_submission](generation.md#inspect_generation_submission) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
+| [inspect_generation_submit_binding](generation.md#inspect_generation_submit_binding) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
+| [inspect_implementation_profile](evidence.md#inspect_implementation_profile) | 查询其他应用声明支持的功能。 | 读取实现配置文件及本地引用，了解可能可用的能力。 |
+| [inspect_implementation_profile_evidence](evidence.md#inspect_implementation_profile_evidence) | 检查支持能力声明的证据结构和引用。 | 图检查处理文档内部关系；检查实现配置文件的证据时，需提供相应外部资料。 |
+| [inspect_migrated_generation_lineage](migrate.md#inspect_migrated_generation_lineage) | 追溯当前生成 Context 源自哪个请求和候选。 | 将选中的历史候选与新 Context 的依据关联起来。 |
+| [inspect_native_core_candidate](score.md#inspect_native_core_candidate) | 按 Core 6.0.0 指定版本读取独立乐谱。 | 核对版本头和支持范围，取得原始字节及基本信息。 |
+| [inspect_native_core_draft](score.md#inspect_native_core_draft) | 打开早期实验版 Core 文档。 | 通过对应草案标识的读取入口取得原件及乐谱概览。 |
+| [inspect_native_ostfp_candidate](archive.md#inspect_native_ostfp_candidate) | 按指定候选版或早期草案版打开项目。 | 在相应版本的支持范围内检查内容，并访问原始包及内嵌文档。 |
+| [inspect_native_ostfp_draft](archive.md#inspect_native_ostfp_draft) | 按指定候选版或早期草案版打开项目。 | 在相应版本的支持范围内检查内容，并访问原始包及内嵌文档。 |
+| [inspect_ostfp](archive.md#inspect_ostfp) | 查看项目内的乐谱和资源。 | 按版本选择入口，保留原始字节，同时检查内嵌乐谱、成员及资源引用。 |
+| [inspect_ostfp_audio_comp_selection](archive.md#inspect_ostfp_audio_comp_selection) | 改用另一条人声 take 前，找出受影响的渲染。 | 可追踪已保存的 comp ID 以及更换时需复核的渲染引用。 |
+| [inspect_ostfp_host_inventory](archive.md#inspect_ostfp_host_inventory) | 加载前盘点宿主需处理的文档与素材。 | 列出收到的项目内容，由宿主另行获取外部素材。 |
+| [inspect_ostfp_migration_source](archive.md#inspect_ostfp_migration_source) | 迁移前评估旧版项目。 | 查看原件、乐谱与包版本、文档和素材清单及阻碍项。 |
+| [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix) | 在文件类型识别阶段检查 OSTFP 的起始布局。 | 得到开头 mimetype 与 Manifest 的识别结果；全部成员的一致性需另行验证。 |
+| [inspect_ostfp_production_host_extension](archive.md#inspect_ostfp_production_host_extension) | 将制作会话的宿主扩展交给兼容的适配器。 | 定位扩展数据及所属文档，由适配器解释其内部格式。 |
+| [inspect_ostfp_velocity_edit_scope](archive.md#inspect_ostfp_velocity_edit_scope) | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 |
+| [inspect_packaged_observation_availability](evidence.md#inspect_packaged_observation_availability) | 确认可复现性观测使用的素材是否齐备。 | 核对观测引用与资料，并查看包内可取得哪些素材。 |
+| [inspect_score_performance_plan_route](sessions.md#inspect_score_performance_plan_route) | 查看有反复和跳转的歌曲中各小节的演奏顺序。 | 根据已保存有限演奏计划中的 Visit 和区间顺序，将原谱位置与演奏顺序对应起来。 |
+| [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource) | 按 ID 检查收到的文件是否匹配独立 Core 资源 | 读取保存的 URI 与所供字节的哈希；不匹配时返回诊断。 |
+| [inspect_supplied_ostfp_external_asset](archive.md#inspect_supplied_ostfp_external_asset) | 检查另行取得的声音素材是否为项目要求的文件。 | 将宿主已取得的字节与声明比对，由调用方控制外部获取。 |
+| [interpret_expression_velocity](audio.md#interpret_expression_velocity) | 根据表情提出 MIDI 音符力度。 | 在受支持的 Expression 条件下计算力度。修改原音符需另用写入操作。 |
+| [InventoryBindingEvidence](exchange.md#inventorybindingevidence) | 核对收到的清单与本地文件。 | 检查清单与指定资料的对应，确定已核实的范围。 |
+| [InventoryMember](exchange.md#inventorymember) | 确定传输清单中哪些素材需要获取。 | 查看各成员标识与可用情况，选出需获取的条目。 |
+| [InventoryMemberAvailability](exchange.md#inventorymemberavailability) | 确定传输清单中哪些素材需要获取。 | 查看各成员标识与可用情况，选出需获取的条目。 |
+| [LiteCollapseError](migrate.md#litecollapseerror) | 向作者解释乐谱中哪些部分无法转为 Lite。 | 查看无法表达的元素及原因，据此决定是否交付 Core 乐谱。 |
+| [LiteCollapseIssue](migrate.md#litecollapseissue) | 向作者解释乐谱中哪些部分无法转为 Lite。 | 查看无法表达的元素及原因，据此决定是否交付 Core 乐谱。 |
+| [LiteCollapseReason](migrate.md#litecollapsereason) | 向作者解释乐谱中哪些部分无法转为 Lite。 | 查看无法表达的元素及原因，据此决定是否交付 Core 乐谱。 |
+| [LiteConversionLocations](migrate.md#liteconversionlocations) | 把 Lite 歌曲作为 Core 文件交给其他 DAW。 | 识别原始 Lite 与转换结果，并保存 Core 的输出字节。 |
+| [LiteCoreConversion](migrate.md#litecoreconversion) | 把 Lite 歌曲作为 Core 文件交给其他 DAW。 | 识别原始 Lite 与转换结果，并保存 Core 的输出字节。 |
+| [LiteExpansion](migrate.md#liteexpansion) | 在读取 Core 的应用中使用精简和弦谱或旋律。 | 得到将小节与和弦展开为 tick 区间的 Core 乐谱。字节输入接口还保留原始 Lite 数据。 |
+| [LiteOmittedSongField](migrate.md#liteomittedsongfield) | 以 Lite 交换时允许省略部分歌曲信息。 | 可显式允许投影时省略特定 Song 字段。需完整往返时选择严格转换。 |
+| [LiteWindowNote](migrate.md#litewindownote) | 显示 Lite 旋律可见小节中的音符。 | 取得按 960 PPQ 展开的原始起止 tick、音高和明确指定的力度。 |
+| [make_efficient_blob_chunk](exchange.md#make_efficient_blob_chunk) | 只发送大型素材中所需的部分。 | 读出指定范围的字节；要生成交换用分片，请使用分片创建操作。 |
+| [make_efficient_commit_result](exchange.md#make_efficient_commit_result) | 向调用方返回编辑提交请求的结果。 | 通过创建或读取响应，交换提交结果和回执。 |
+| [make_efficient_proposal](exchange.md#make_efficient_proposal) | 与合作者交换歌曲的编辑提案。 | 发送时创建提案，接收时核对目标和内容，由宿主提交已接受的编辑。 |
+| [make_efficient_proposal_status](exchange.md#make_efficient_proposal_status) | 跟踪编辑提案并告知对方其当前状态。 | 可初始化状态、记录转换或检查收到的状态，诊断信息指出状态问题。 |
+| [make_full_project_inventory](exchange.md#make_full_project_inventory) | 传输前列出交付整个项目所需的文件。 | 创建全包清单，与接收端已持有的内容比对。 |
+| [make_musical_snapshot_inventory](exchange.md#make_musical_snapshot_inventory) | 共享供生成或协作使用的音乐快照组成。 | 为目标范围准备传输清单，区分音乐快照与整个项目。 |
+| [matches_migration_history_member](migrate.md#matches_migration_history_member) | 核对提取的历史文件是否就是记录的原件。 | 比较声明标识与实际字节，判断是否一致。 |
+| [migrate_core_to_native_draft](migrate.md#migrate_core_to_native_draft) | 将独立 5.4 乐谱迁移到受支持的 6.0 草案格式。 | 识别并保留迁移后的 Core 和原始 5.4 资料。 |
+| [migrate_core_with_supplied_resources](migrate.md#migrate_core_with_supplied_resources) | 连同本地录音迁移旧歌曲文件 | 按 ID 核对所有素材，获得保留原相对 URI 的歌曲文件和已核对的素材。 |
+| [migrate_draft_core_to_candidate](migrate.md#migrate_draft_core_to_candidate) | 将草案格式的乐谱或项目包迁移到后续候选格式。 | 在支持范围内得到候选格式的输出。未修改的包成员保留原始字节。 |
+| [migrate_draft_ostfp_to_candidate](migrate.md#migrate_draft_ostfp_to_candidate) | 将草案格式的乐谱或项目包迁移到后续候选格式。 | 在支持范围内得到候选格式的输出。未修改的包成员保留原始字节。 |
+| [migrate_ostfp_to_native_draft](migrate.md#migrate_ostfp_to_native_draft) | 从 5.4 项目创建草案格式的包。 | 取得迁移至受支持版本的 ZIP，且之后可追踪迁移来源。 |
+| [MigratedGenerationContext](migrate.md#migratedgenerationcontext) | 将迁移后的歌曲用作新生成请求的输入。 | 创建已同旧快照核对的新 Context。 |
+| [MigratedGenerationRequest](migrate.md#migratedgenerationrequest) | 为迁移后的 Context 签发生成请求。 | 分别保留新 Request 及其与旧请求的谱系关联。 |
+| [MigratedReproducibilitySubject](migrate.md#migratedreproducibilitysubject) | 文件换版后继承其可复现性记录。 | 在历史中保留旧观测，对新对象签发标为尚未验证的声明。 |
+| [MusicalSnapshotProjection](generation.md#musicalsnapshotprojection) | 把当前制作状态中的音乐数据交给 AI。 | 取得基于乐谱、有效演奏表情和 DSP 等的快照。若传输整个项目，请使用完整项目清单。 |
+| [NativeCoreMigration](migrate.md#nativecoremigration) | 将独立 5.4 乐谱迁移到受支持的 6.0 草案格式。 | 识别并保留迁移后的 Core 和原始 5.4 资料。 |
+| [NativeHistoryEntry](score.md#nativehistoryentry) | 检查包内保存的变更历史。 | 核对历史条目与保存对象的对应，发现不一致。 |
+| [NativeHistoryValidation](score.md#nativehistoryvalidation) | 检查包内保存的变更历史。 | 核对历史条目与保存对象的对应，发现不一致。 |
+| [NativeOstfpMigration](migrate.md#nativeostfpmigration) | 从 5.4 项目创建草案格式的包。 | 取得迁移至受支持版本的 ZIP，且之后可追踪迁移来源。 |
+| [NativeOstfpMigrationPlan](migrate.md#nativeostfpmigrationplan) | 开始迁移前核对 5.4 项目是否满足条件。 | 在保留原 ZIP 的同时确认迁移资格和支持范围。 |
+| [negotiate_draft_tool](tools.md#negotiate_draft_tool) | 在宿主中只显示能编辑当前选区的工具。 | 核对宿主与工具共同支持的版本、操作和目标，选出可用组合。 |
+| [open_project](archive.md#open_project) | 打开乐谱或工程并保留其原始字节。 | 从字节判定版本和格式。独立文件可访问乐谱；包句柄可访问内嵌乐谱与素材。 |
+| [OstfpAudioCropCheck](archive.md#ostfpaudiocropcheck) | 检查已采纳 take 的裁切、增益和淡入淡出是否偏移。 | 借助候选区域与输出区域的比对状态、ID 和预期帧范围定位原因。 |
+| [OstfpAudioSelectionDiagnostic](archive.md#ostfpaudioselectiondiagnostic) | 检查已采纳 take 的裁切、增益和淡入淡出是否偏移。 | 借助候选区域与输出区域的比对状态、ID 和预期帧范围定位原因。 |
+| [OstfpAudioTakeGroupValidation](archive.md#ostfpaudiotakegroupvalidation) | 播放前发现 take 组或 comp 的引用错误。 | 可在受支持的 Production 文档中定位归属与选择问题。 |
+| [OstfpAudioVisitGroup](archive.md#ostfpaudiovisitgroup) | 在反复或跳转时确定实际播放哪条 take 的哪一段。 | 将 Visit 区间对应回原谱，追踪实际选用的 comp 和素材范围。 |
+| [OstfpAudioVisitInspection](archive.md#ostfpaudiovisitinspection) | 在反复或跳转时确定实际播放哪条 take 的哪一段。 | 将 Visit 区间对应回原谱，追踪实际选用的 comp 和素材范围。 |
+| [OstfpAudioVisitSegment](archive.md#ostfpaudiovisitsegment) | 在反复或跳转时确定实际播放哪条 take 的哪一段。 | 将 Visit 区间对应回原谱，追踪实际选用的 comp 和素材范围。 |
+| [OstfpAudioVisitSlice](archive.md#ostfpaudiovisitslice) | 在反复或跳转时确定实际播放哪条 take 的哪一段。 | 将 Visit 区间对应回原谱，追踪实际选用的 comp 和素材范围。 |
+| [OstfpAutomationValue](archive.md#ostfpautomationvalue) | 显示播放光标位置应使用的参数值。 | 将控制轨、控制目标、值的来源及求值结果对应起来。 |
+| [OstfpCoreResourceStructureDiagnostic](archive.md#ostfpcoreresourcestructurediagnostic) | 查找内嵌乐谱中的无效资源声明。 | 通过目标成员和诊断位置找到需修正的声明。 |
+| [OstfpCoreResourceStructureInspection](archive.md#ostfpcoreresourcestructureinspection) | 查找内嵌乐谱中的无效资源声明。 | 通过目标成员和诊断位置找到需修正的声明。 |
+| [OstfpDocumentBytes](archive.md#ostfpdocumentbytes) | 从包中按原样提取指定乐谱或附属文档。 | 核对声明路径与摘要后得到目标文档的字节。 |
+| [OstfpFitPhase](archive.md#ostfpfitphase) | 从音频区域中段播放时，计算应从原素材何处读取。 | 保留起止相位及小数帧，据此决定边界取整和素材末端的处理方式。 |
+| [OstfpFixedVisitEvents](archive.md#ostfpfixedvisitevents) | 调度跨越有限 Visit 边界的 MIDI 音符和事件。 | 将 Visit 内的起音、止音和离散事件对应到原始轨道、片段与音符。 |
+| [OstfpFixedVisitGate](archive.md#ostfpfixedvisitgate) | 调度跨越有限 Visit 边界的 MIDI 音符和事件。 | 将 Visit 内的起音、止音和离散事件对应到原始轨道、片段与音符。 |
+| [OstfpFixedVisitMidiEvent](archive.md#ostfpfixedvisitmidievent) | 调度跨越有限 Visit 边界的 MIDI 音符和事件。 | 将 Visit 内的起音、止音和离散事件对应到原始轨道、片段与音符。 |
+| [OstfpFrameFraction](archive.md#ostfpframefraction) | 从音频区域中段播放时，计算应从原素材何处读取。 | 保留起止相位及小数帧，据此决定边界取整和素材末端的处理方式。 |
+| [OstfpGenerationReissuePlan](migrate.md#ostfpgenerationreissueplan) | 准备将旧生成请求或 Context 重新绑定到迁移结果。 | 核对请求历史与关联资料，选择需重新签发的对象。 |
+| [OstfpInspection](archive.md#ostfpinspection) | 查看项目内的乐谱和资源。 | 按版本选择入口，保留原始字节，同时检查内嵌乐谱、成员及资源引用。 |
+| [OstfpInterchangeOriginal](archive.md#ostfpinterchangeoriginal) | 提取导入时保留的外部格式原件。 | 获取指定来源资料的字节和标识，保留其原始媒体格式。 |
+| [OstfpLimits](archive.md#ostfplimits) | 限制打开大型项目时的内存用量。 | 由调用方指定归档大小、成员数和解压量等可接受上限。 |
+| [OstfpLiveAudioInspection](archive.md#ostfpliveaudioinspection) | 演奏时按手动指定或激活顺序等条件选择 take。 | 提供实时选择条件，查看生效的 comp、区域及回退选择的原因。 |
+| [OstfpManifestAssetStructureInspection](archive.md#ostfpmanifestassetstructureinspection) | 读取素材清单与资源绑定前发现写错的条目。 | 对 Manifest 的素材与绑定条目进行结构诊断，定位需要修正之处。 |
+| [OstfpManifestStructureInspection](archive.md#ostfpmanifeststructureinspection) | 单独检查 Manifest 文档。 | 可区分 Manifest 的结构问题与项目包整体的验证结果。 |
+| [OstfpMidiEntryOrder](archive.md#ostfpmidientryorder) | 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。 | 查看进入位置的事件顺序、音色库、程序号、延续值和不确定项。 |
+| [OstfpMidiEntryProgram](archive.md#ostfpmidientryprogram) | 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。 | 查看进入位置的事件顺序、音色库、程序号、延续值和不确定项。 |
+| [OstfpMidiEntryState](archive.md#ostfpmidientrystate) | 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。 | 查看进入位置的事件顺序、音色库、程序号、延续值和不确定项。 |
+| [OstfpMidiEntryWarning](archive.md#ostfpmidientrywarning) | 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。 | 查看进入位置的事件顺序、音色库、程序号、延续值和不确定项。 |
+| [OstfpMigrationEvidence](migrate.md#ostfpmigrationevidence) | 确定哪些既有证据需随迁移重新签发。 | 核对原资料、引用与素材的对应关系，提取 5.4 中记录的证据。 |
+| [OstfpMigrationEvidenceBinding](migrate.md#ostfpmigrationevidencebinding) | 确定哪些既有证据需随迁移重新签发。 | 核对原资料、引用与素材的对应关系，提取 5.4 中记录的证据。 |
+| [OstfpMigrationEvidenceExtraction](migrate.md#ostfpmigrationevidenceextraction) | 确定哪些既有证据需随迁移重新签发。 | 核对原资料、引用与素材的对应关系，提取 5.4 中记录的证据。 |
+| [OstfpMigrationEvidenceResource](migrate.md#ostfpmigrationevidenceresource) | 确定哪些既有证据需随迁移重新签发。 | 核对原资料、引用与素材的对应关系，提取 5.4 中记录的证据。 |
+| [OstfpMigrationSource](archive.md#ostfpmigrationsource) | 迁移前评估旧版项目。 | 查看原件、乐谱与包版本、文档和素材清单及阻碍项。 |
+| [OstfpNativePhase](archive.md#ostfpnativephase) | 从音频区域中段播放时，计算应从原素材何处读取。 | 保留起止相位及小数帧，据此决定边界取整和素材末端的处理方式。 |
+| [OstfpNativeStateInspection](archive.md#ostfpnativestateinspection) | 找到恢复插件已保存状态所需的素材。 | 核对设备与状态素材的对应和可用性，再交给合适的宿主。 |
+| [OstfpPlaybackAtInspection](archive.md#ostfpplaybackatinspection) | 显示指定 tick 的候选区域及静音状态。 | 追踪该位置的选择和路由，判断区域或通道是否参与播放。 |
+| [OstfpPlaybackAtRegion](archive.md#ostfpplaybackatregion) | 显示指定 tick 的候选区域及静音状态。 | 追踪该位置的选择和路由，判断区域或通道是否参与播放。 |
+| [OstfpPlaybackDeviceState](archive.md#ostfpplaybackdevicestate) | 按保存的顺序和状态显示混音器效果链。 | 查看设备启用、旁通状态及各槽位指定的插件和保存状态。 |
+| [OstfpPlaybackInspection](archive.md#ostfpplaybackinspection) | 列出歌曲各区域预定使用的音频素材。 | 根据保存的素材选择及问题位置确定可播放区域。 |
+| [OstfpPlaybackNativeState](archive.md#ostfpplaybacknativestate) | 找到恢复插件已保存状态所需的素材。 | 核对设备与状态素材的对应和可用性，再交给合适的宿主。 |
+| [OstfpPlaybackRegionInspection](archive.md#ostfpplaybackregioninspection) | 列出歌曲各区域预定使用的音频素材。 | 根据保存的素材选择及问题位置确定可播放区域。 |
+| [OstfpPlaybackRouteAt](archive.md#ostfpplaybackrouteat) | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 |
+| [OstfpPlaybackRoutingAt](archive.md#ostfpplaybackroutingat) | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 |
+| [OstfpPortableDeviceInspection](archive.md#ostfpportabledeviceinspection) | 检查以 Portable DSP 运行设备所需的图及连接。 | 查看输出节点、资源引用及所需侧链，为运行作准备。 |
+| [OstfpPortableRoutingInspection](archive.md#ostfpportableroutinginspection) | 检查以 Portable DSP 运行设备所需的图及连接。 | 查看输出节点、资源引用及所需侧链，为运行作准备。 |
+| [OstfpPrefixInspection](archive.md#ostfpprefixinspection) | 在文件类型识别阶段检查 OSTFP 的起始布局。 | 得到开头 mimetype 与 Manifest 的识别结果；全部成员的一致性需另行验证。 |
+| [OstfpProductionDeviceSlot](archive.md#ostfpproductiondeviceslot) | 按保存的顺序和状态显示混音器效果链。 | 查看设备启用、旁通状态及各槽位指定的插件和保存状态。 |
+| [OstfpProductionHostExtension](archive.md#ostfpproductionhostextension) | 将制作会话的宿主扩展交给兼容的适配器。 | 定位扩展数据及所属文档，由适配器解释其内部格式。 |
+| [OstfpProductionRoute](archive.md#ostfpproductionroute) | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 |
+| [OstfpProductionRoutingInspection](archive.md#ostfpproductionroutinginspection) | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 |
+| [OstfpProductionRoutingIssue](archive.md#ostfpproductionroutingissue) | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 |
+| [OstfpRenderAlternativeInspection](archive.md#ostfprenderalternativeinspection) | 缺少插件时查找已保存的替代渲染。 | 核对素材声明对应的设备或区域及可用状态。 |
+| [OstfpResourceMetadataIssue](archive.md#ostfpresourcemetadataissue) | 查明图或附属文档引用的素材为何不可用。 | 追查引用来源、目标资源、解析状态及元数据问题。 |
+| [OstfpResourceStructureInspection](archive.md#ostfpresourcestructureinspection) | 集中检查乐谱和 DSP 文档的资源条目。 | 按受支持文档分别取得资源结构的问题位置。 |
+| [OstfpResourceUseInspection](archive.md#ostfpresourceuseinspection) | 查明图或附属文档引用的素材为何不可用。 | 追查引用来源、目标资源、解析状态及元数据问题。 |
+| [OstfpScoreSubtitleEditPreview](archive.md#ostfpscoresubtitleeditpreview) | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 |
+| [OstfpScoreSubtitlePresenceEditPreview](archive.md#ostfpscoresubtitlepresenceeditpreview) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
+| [OstfpScoreTitleEditPreview](archive.md#ostfpscoretitleeditpreview) | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 |
+| [OstfpScoreTitleImpact](archive.md#ostfpscoretitleimpact) | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 |
+| [OstfpSidechainInspection](archive.md#ostfpsidechaininspection) | 检查独奏或侧链下仍然生效的信号路径。 | 查看选中的音源通道、侧链连接及启用状态。 |
+| [OstfpSoloInspection](archive.md#ostfpsoloinspection) | 检查独奏或侧链下仍然生效的信号路径。 | 查看选中的音源通道、侧链连接及启用状态。 |
+| [OstfpStoredRenderersInspection](archive.md#ostfpstoredrenderersinspection) | 缺少插件时查找已保存的替代渲染。 | 核对素材声明对应的设备或区域及可用状态。 |
+| [OstfpValidationReport](archive.md#ostfpvalidationreport) | 向用户说明打开项目失败在哪一步。 | 结合诊断判断 ZIP、Manifest、引用等已成功读到哪一层。 |
+| [OstfpVelocityEditReview](archive.md#ostfpvelocityeditreview) | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 |
+| [OstfpVelocityEditReviewError](archive.md#ostfpvelocityeditreviewerror) | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 |
+| [OstfpVelocityEditScope](archive.md#ostfpvelocityeditscope) | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 |
+| [OstfpVisitPlaybackInspection](archive.md#ostfpvisitplaybackinspection) | 判断同一小节重奏时各轨道是否发声。 | 结合同次 Visit 的实现方式、独奏状态和主输出路由判断。 |
+| [OstfpVisitScoreTrackInspection](archive.md#ostfpvisitscoretrackinspection) | 判断同一小节重奏时各轨道是否发声。 | 结合同次 Visit 的实现方式、独奏状态和主输出路由判断。 |
+| [package_score](archive.md#package_score) | 把手头的独立乐谱以项目形式交付。 | 得到保留乐谱原件并已创建 Manifest、重新读取核对的 OSTFP。 |
+| [parse_draft_note_splits](tools.md#parse_draft_note_splits) | 接收将长音拆成多次起音的提案。 | 读取每个分段相对原音符的起点、终点与力度。 |
+| [parse_draft_scale_additions](tools.md#parse_draft_scale_additions) | 核对建议的音阶将放在所选小节的什么位置。 | 将建议音阶的 ID、起点与时长同现有布局对照。 |
+| [parse_draft_tool_description](tools.md#parse_draft_tool_description) | 通过公共接口 ID 发现支持 OSTF 的工具。 | 获取或提供能力描述，核对其大小和内容，按插件声明判断支持哪些操作。 |
+| [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request) | 使用同一约定向不同工具请求编辑提案。 | 将协商的操作和目标发给兼容工具，由宿主提交其接受的提案。 |
+| [parse_draft_velocity_changes](tools.md#parse_draft_velocity_changes) | 查看工具的力度提案将改变哪些音符。 | 对照每个目标音符与建议力度，核实其选区和归属。 |
+| [PCM_WAVE_S16LE_DECODER](evidence.md#pcm_wave_s16le_decoder) | 标记读取 WAVE 录音所用的解码器 | 将对应位深的标识符写入 decodedAudio.decoderDescription。 |
+| [PCM_WAVE_S24LE_DECODER](evidence.md#pcm_wave_s24le_decoder) | 标记读取 WAVE 录音所用的解码器 | 将对应位深的标识符写入 decodedAudio.decoderDescription。 |
+| [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror) | 说明两段录音无法比较的原因 | 可查看采样率、声道数或比较帧数的哪一项不一致，以及两个输入的各自取值。 |
+| [plan_draft_velocity_clip_edits](tools.md#plan_draft_velocity_clip_edits) | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 |
+| [plan_native_ostfp_migration](migrate.md#plan_native_ostfp_migration) | 开始迁移前核对 5.4 项目是否满足条件。 | 在保留原 ZIP 的同时确认迁移资格和支持范围。 |
+| [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue) | 准备将旧生成请求或 Context 重新绑定到迁移结果。 | 核对请求历史与关联资料，选择需重新签发的对象。 |
+| [preview_core_subtitle_addition](score.md#preview_core_subtitle_addition) | 向歌曲添加首个副标题前预览修改。 | 取得新增副标题的预览，并与原件标识比对。 |
+| [preview_core_subtitle_edit](score.md#preview_core_subtitle_edit) | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 |
+| [preview_core_subtitle_removal](score.md#preview_core_subtitle_removal) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
+| [preview_core_title_edit](score.md#preview_core_title_edit) | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 |
+| [preview_ostfp_score_subtitle_addition](archive.md#preview_ostfp_score_subtitle_addition) | 向歌曲添加首个副标题前预览修改。 | 取得新增副标题的预览，并与原件标识比对。 |
+| [preview_ostfp_score_subtitle_edit](archive.md#preview_ostfp_score_subtitle_edit) | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 |
+| [preview_ostfp_score_subtitle_removal](archive.md#preview_ostfp_score_subtitle_removal) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
+| [preview_ostfp_score_title_edit](archive.md#preview_ostfp_score_title_edit) | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 |
+| [project_candidate_core_to_baseline](migrate.md#project_candidate_core_to_baseline) | 向只读 5.4 的旧 DAW 发送受支持的 6.0 乐谱。 | 在回迁可重现原谱的范围内，得到 5.4 Core 投影。 |
+| [project_candidate_ostfp_to_baseline](migrate.md#project_candidate_ostfp_to_baseline) | 让 5.4 应用能打开受支持的制作项目。 | 得到重新绑定了有效成员引用的 5.4 项目包。 |
+| [project_core_to_lite](migrate.md#project_core_to_lite) | 以 Lite 交换时允许省略部分歌曲信息。 | 可显式允许投影时省略特定 Song 字段。需完整往返时选择严格转换。 |
+| [project_draft_core_to_baseline](migrate.md#project_draft_core_to_baseline) | 向只读 5.4 的旧 DAW 发送受支持的 6.0 乐谱。 | 在回迁可重现原谱的范围内，得到 5.4 Core 投影。 |
+| [project_draft_ostfp_to_baseline](migrate.md#project_draft_ostfp_to_baseline) | 让 5.4 应用能打开受支持的制作项目。 | 得到重新绑定了有效成员引用的 5.4 项目包。 |
+| [project_draft_session_lifecycle_to_baseline](sessions.md#project_draft_session_lifecycle_to_baseline) | 让另一位参与者复核面向 5.4 宿主的会话。 | 以 0.7 版重新生成状态历史。验证投影时需另行提供参与者列表。 |
+| [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot) | 把当前制作状态中的音乐数据交给 AI。 | 取得基于乐谱、有效演奏表情和 DSP 等的快照。若传输整个项目，请使用完整项目清单。 |
+| [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite) | 将仅含 Score 的项目导出为乐队使用的 Lite 文件 | 只省略获准的歌曲副标题、说明或语言列表，并记录其位置与源项目。存在素材或制作文档时停止转换。 |
+| [project_ostfp_to_score](migrate.md#project_ostfp_to_score) | 只将含素材项目中的乐谱交给另一应用。 | 提取当前乐谱，同时单独保留原始 OSTFP。 |
+| [ProjectSyncClient](tools.md#projectsyncclient) | 更新工具的背面视图时,想破坏迟到的回复。 | 只使用与最新通知和订阅相匹配的完整视图,在切断时可以禁用视图。 |
+| [ProjectSyncHost](tools.md#projectsynchost) | 我想告诉你确定的编辑到多个工具打开相同的歌曲。 | 提供每份订阅允许的视图,并通知最新修改。编辑和Undo确认时由主机发行。 |
+| [ProjectSyncSnapshot](tools.md#projectsyncsnapshot) | 希望在外界的 Harmony 等,以相同的修改重新阅读。 | 接收订阅ID和修改相关的阅读专用视图。 |
+| [ProjectTransferInventory](exchange.md#projecttransferinventory) | 共享供生成或协作使用的音乐快照组成。 | 为目标范围准备传输清单，区分音乐快照与整个项目。 |
+| [read_baseline_session_history](sessions.md#read_baseline_session_history) | 记录会话状态变更，在重启后重新读取。 | 可创建初始历史，提交已接受的事件，读取记录下来的历史。 |
+| [read_blob_range](exchange.md#read_blob_range) | 只发送大型素材中所需的部分。 | 读出指定范围的字节；要生成交换用分片，请使用分片创建操作。 |
+| [read_core_lyric_window](score.md#read_core_lyric_window) | 在歌唱编辑器中把所选轨道的歌词显示在对应音符旁。 | 读取相交的音符，并用原始 ID 查明哪些音符共用一个音节。 |
+| [read_core_midi_event_window](score.md#read_core_midi_event_window) | 在控制器轨中显示所选片段的 CC、触后和弯音控制点。 | 获得选区内各条操作的原始 MIDI 值与源位置。 |
+| [read_core_note_window](score.md#read_core_note_window) | 查找钢琴卷帘选区中正在发声的已保存音符。 | 读取相交音符的轨道、片段、音高或打击乐槽以及原始起止 tick，包括在选区之前开始的延音。 |
+| [read_core_phoneme_window](score.md#read_core_phoneme_window) | 在歌唱编辑器中显示提前发出的辅音。 | 获取各音素的完整区间、片段偏移和歌词单元。 |
+| [read_core_visit_note_window](score.md#read_core_visit_note_window) | 显示每次经过同一小节时采用的音符。 | 对相交音符读取 Visit ID、原谱位置、音高或打击乐槽，以及应用各轨固定演奏、静音和截断后的演奏起止 tick。 |
+| [read_draft_adoption](generation.md#read_draft_adoption) | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 |
+| [read_draft_scale_context](tools.md#read_draft_scale_context) | 把选中小节的和弦与音阶交给工具。 | 按原有范围和顺序读取相交的和声事件，然后将上下文编码到提案请求。 |
+| [read_generation_provider_submission](generation.md#read_generation_provider_submission) | 恢复提供方已接受生成请求后丢失的回复。 | 读取与已认证请求者及原始 Submit 字节完全匹配的已保存任务，以恢复回复而无须创建新任务。 |
+| [read_lite_note_window](migrate.md#read_lite_note_window) | 显示 Lite 旋律可见小节中的音符。 | 取得按 960 PPQ 展开的原始起止 tick、音高和明确指定的力度。 |
+| [read_ostfp_document_bytes](archive.md#read_ostfp_document_bytes) | 从包中按原样提取指定乐谱或附属文档。 | 核对声明路径与摘要后得到目标文档的字节。 |
+| [recompute_implementation_observation_equality](evidence.md#recompute_implementation_observation_equality) | 用实际数据复核可复现性报告的匹配结论。 | 使用已核实的引用评估指定匹配条件。 |
+| [recompute_implementation_observation_pcm](evidence.md#recompute_implementation_observation_pcm) | 测量不同位深录音之间的差异 | 以同一振幅刻度比较 16 位和 24 位 WAVE 录音，计算最大误差或均方根误差。 |
+| [recompute_packaged_observation](evidence.md#recompute_packaged_observation) | 使用指定证据重新验证包内观测。 | 根据包内引用和明确传入的外部资料取得重算结果。 |
+| [reconstruct_efficient_blob_recipe](exchange.md#reconstruct_efficient_blob_recipe) | 在接收端重建分片传输的素材。 | 从片段集合或重建配方取得已检查的素材字节。 |
+| [record_packaged_equality_observation](evidence.md#record_packaged_equality_observation) | 验证本地素材是否一致，并记录本次观测。 | 在固定版本支持的条件下执行比较并记录结果。 |
+| [remove_candidate_production_host_extension](archive.md#remove_candidate_production_host_extension) | 仅移除项目中指定的宿主扩展。 | 取得已移除唯一指定扩展的包。 |
+| [remove_core_subtitle](score.md#remove_core_subtitle) | 删除已保存的副标题。 | 得到已移除副标题字段的输出。 |
+| [remove_ostfp_score_subtitle](archive.md#remove_ostfp_score_subtitle) | 删除已保存的副标题。 | 得到已移除副标题字段的输出。 |
+| [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) | 对音频应用已保存的增益、延迟、硬削波或软饱和 | 提供采样率、通道数匹配的浮点 PCM，取得处理后 PCM、补偿量和尾部长度。部分输出还需核对已完成帧数。 |
+| [replace_candidate_core_title](score.md#replace_candidate_core_title) | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 |
+| [replace_candidate_package_title_and_reissue_evidence](archive.md#replace_candidate_package_title_and_reissue_evidence) | 更改项目名后，使证据仍关联到更新的 Manifest。 | 得到更新了包标题及受影响证据绑定的输出。 |
+| [replace_candidate_production_host_extension](archive.md#replace_candidate_production_host_extension) | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 |
+| [replace_candidate_score_title](archive.md#replace_candidate_score_title) | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 |
+| [replace_core_subtitle](score.md#replace_core_subtitle) | 修正已有副标题的文字。 | 得到已替换目标副标题的输出。 |
+| [replace_core_title](score.md#replace_core_title) | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 |
+| [replace_draft_package_title_and_reissue_evidence](archive.md#replace_draft_package_title_and_reissue_evidence) | 更改项目名后，使证据仍关联到更新的 Manifest。 | 得到更新了包标题及受影响证据绑定的输出。 |
+| [replace_draft_score_title_and_reissue_evidence](archive.md#replace_draft_score_title_and_reissue_evidence) | 修改草案项目乐谱的标题或副标题，并保持依赖文档一致。 | 执行受支持的元数据编辑并重新生成证据，通过编辑选项指定关联渲染的处理方式。 |
+| [replace_minimal_ostfp_score_title](archive.md#replace_minimal_ostfp_score_title) | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 |
+| [replace_ostfp_score_subtitle](archive.md#replace_ostfp_score_subtitle) | 修正已有副标题的文字。 | 得到已替换目标副标题的输出。 |
+| [replace_ostfp_score_title](archive.md#replace_ostfp_score_title) | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 |
+| [resolve_draft_core_comp_output_notes](tools.md#resolve_draft_core_comp_output_notes) | 追踪 comp 输出音符来自哪条原始 take。 | 根据 take 与输出音符的对应关系找出需编辑的输出音符。 |
+| [resolve_draft_core_velocity_comp_spans](tools.md#resolve_draft_core_velocity_comp_spans) | 编辑中途切换 take 的选区内的音符力度。 | 将 comp 的每段区间与所属 take 对应，确定力度编辑范围。 |
+| [resolve_draft_velocity_comp_spans](tools.md#resolve_draft_velocity_comp_spans) | 编辑中途切换 take 的选区内的音符力度。 | 将 comp 的每段区间与所属 take 对应，确定力度编辑范围。 |
+| [resolve_draft_velocity_owner_notes](tools.md#resolve_draft_velocity_owner_notes) | 按所属 take 或轨道拆分待编辑选区。 | 取得各所有者对应的音符和时间区间，避免误改其他声部。 |
+| [resolve_draft_velocity_owner_spans](tools.md#resolve_draft_velocity_owner_spans) | 按所属 take 或轨道拆分待编辑选区。 | 取得各所有者对应的音符和时间区间，避免误改其他声部。 |
+| [resolve_draft_velocity_scope](tools.md#resolve_draft_velocity_scope) | 按轨道、take 或选区确定可编辑的音符。 | 定位目标 tick 区间与音符，限定力度提案的作用范围。 |
+| [resolve_draft_velocity_target_range](tools.md#resolve_draft_velocity_target_range) | 按轨道、take 或选区确定可编辑的音符。 | 定位目标 tick 区间与音符，限定力度提案的作用范围。 |
+| [resolve_efficient_fragment](exchange.md#resolve_efficient_fragment) | 根据片段请求在本地资料中寻找相应部分。 | 解析选择器引用的部分，用于准备响应。 |
+| [respond_generation_provider_job](generation.md#respond_generation_provider_job) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
+| [restore_candidate_history_snapshot](migrate.md#restore_candidate_history_snapshot) | 取回先前编辑时的项目。 | 读取指定历史成员中保存的原始 ZIP 字节。 |
+| [restore_candidate_migration_source](migrate.md#restore_candidate_migration_source) | 从迁移结果中找回原来的 5.4 项目。 | 提取迁移时保留的原始数据，还原迁移前的文件。 |
+| [restore_draft_history_snapshot](migrate.md#restore_draft_history_snapshot) | 取回先前编辑时的项目。 | 读取指定历史成员中保存的原始 ZIP 字节。 |
+| [restore_draft_migration_source](migrate.md#restore_draft_migration_source) | 从迁移结果中找回原来的 5.4 项目。 | 提取迁移时保留的原始数据，还原迁移前的文件。 |
+| [restore_efficient_blob_chunk](exchange.md#restore_efficient_blob_chunk) | 以字节序列使用已传输分片的内容。 | 从收到的片段提取数据，供重建使用。 |
+| [restore_generation_provider_checkpoint](generation.md#restore_generation_provider_checkpoint) | 生成服务中断后恢复受理状态和任务。 | 保存检查点，重启时恢复服务记录。 |
+| [RestoredDraftMigrationSource](migrate.md#restoreddraftmigrationsource) | 从迁移结果中找回原来的 5.4 项目。 | 提取迁移时保留的原始数据，还原迁移前的文件。 |
+| [sample_expression_source_lane](audio.md#sample_expression_source_lane) | 在乐谱指定位置读取表情轨。 | 按保存的插值规则计算受支持的控制轨，取得尚未应用到目标的值。 |
+| [save_efficient_checkpoint](exchange.md#save_efficient_checkpoint) | 在编辑中断后恢复事务。 | 可记录、写入或存储检查点。使用 SQLite 时，选择相应的存储实现。 |
+| [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint) | 生成服务中断后恢复受理状态和任务。 | 保存检查点，重启时恢复服务记录。 |
+| [ScoreProjection](migrate.md#scoreprojection) | 只将含素材项目中的乐谱交给另一应用。 | 提取当前乐谱，同时单独保留原始 OSTFP。 |
+| [SDK_VERSION](bytes.md#sdk_version) | 确认当前安装并运行的 SDK 版本。 | 读取正在运行的 SDK 版本；支持的 OSTF 文档版本见能力声明。 |
+| [SdkError](bytes.md#sdkerror) | 按读取失败原因分别处理错误。 | 用稳定的诊断码区分超过上限、输入无效等错误，决定如何说明或重试。 |
+| [select_offer](evidence.md#select_offer) | 为所需操作及条件选择合适的实现。 | 对指定能力声明逐项匹配，或按声明顺序选取第一个满足全部要求的选项。 |
+| [set_candidate_core_subtitle](score.md#set_candidate_core_subtitle) | 为独立 6.0 乐谱或受支持的项目包设置副标题。 | 取得单独的编辑输出，保留原始输入。 |
+| [set_candidate_score_subtitle](archive.md#set_candidate_score_subtitle) | 为独立 6.0 乐谱或受支持的项目包设置副标题。 | 取得单独的编辑输出，保留原始输入。 |
+| [set_draft_score_subtitle_and_reissue_evidence](archive.md#set_draft_score_subtitle_and_reissue_evidence) | 修改草案项目乐谱的标题或副标题，并保持依赖文档一致。 | 执行受支持的元数据编辑并重新生成证据，通过编辑选项指定关联渲染的处理方式。 |
+| [SqliteEfficientCheckpointStorage](exchange.md#sqliteefficientcheckpointstorage) | 在编辑中断后恢复事务。 | 可记录、写入或存储检查点。使用 SQLite 时，选择相应的存储实现。 |
+| [stage_draft_note_splits](tools.md#stage_draft_note_splits) | 给分割音符分配 ID，提交前检查冲突。 | 取得在首个音符保留原 ID、为新增音符分配新 ID 的编辑计划。 |
+| [stage_draft_scale_additions](tools.md#stage_draft_scale_additions) | 添加音阶前检查与现有音阶或其他编辑的冲突。 | 将核对过修订号、ID 和区间重叠的添加提案交给宿主提交。 |
+| [ToolAgreement](tools.md#toolagreement) | 在宿主中只显示能编辑当前选区的工具。 | 核对宿主与工具共同支持的版本、操作和目标，选出可用组合。 |
+| [ToolCapabilities](tools.md#toolcapabilities) | 在宿主中只显示能编辑当前选区的工具。 | 核对宿主与工具共同支持的版本、操作和目标，选出可用组合。 |
+| [ToolOperation](tools.md#tooloperation) | 在宿主中只显示能编辑当前选区的工具。 | 核对宿主与工具共同支持的版本、操作和目标，选出可用组合。 |
+| [ToolProposalRequest](tools.md#toolproposalrequest) | 使用同一约定向不同工具请求编辑提案。 | 将协商的操作和目标发给兼容工具，由宿主提交其接受的提案。 |
+| [transfer_reviewed_production_host_extension](archive.md#transfer_reviewed_production_host_extension) | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 |
+| [UnboundOstfpResource](archive.md#unboundostfpresource) | 根据文档资源 ID 找到包内素材。 | 按所属文档、资源类型和 ID 追踪绑定，识别未解析的资源。 |
+| [validate_baseline_active_generation_context](generation.md#validate_baseline_active_generation_context) | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 |
+| [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections) | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 |
+| [validate_candidate_audio_model](archive.md#validate_candidate_audio_model) | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 |
+| [validate_candidate_audio_take_groups](archive.md#validate_candidate_audio_take_groups) | 播放前发现 take 组或 comp 的引用错误。 | 可在受支持的 Production 文档中定位归属与选择问题。 |
+| [validate_candidate_core_take_groups](score.md#validate_candidate_core_take_groups) | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 |
+| [validate_core_interchange](score.md#validate_core_interchange) | 检查乐谱中记录的外部格式来源资料与目标。 | 检查原资料引用、摘要与目标，识别所需资源及待处理目标。 |
+| [validate_core_resource_structure](score.md#validate_core_resource_structure) | 向用户标明独立乐谱中资源声明的问题位置。 | 检查目标资源条目，通过诊断位置追踪结构问题。 |
+| [validate_core_song_references](score.md#validate_core_song_references) | 核对歌曲信息引用的旋律轨道或歌词文档。 | 查看受检的 Song 引用能否解析。 |
+| [validate_core_special_track_references](score.md#validate_core_special_track_references) | 打开专用轨道前核对其引用。 | 检查引用能否解析到对应声部、文档等目标。 |
+| [validate_core_take_groups](score.md#validate_core_take_groups) | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 |
+| [validate_core_vocal_references](score.md#validate_core_vocal_references) | 向歌声软件交付数据前，核对歌词、声部与音符。 | 确定受检歌唱引用是否与乐谱内相应目标一致。 |
+| [validate_draft_audio_model](archive.md#validate_draft_audio_model) | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 |
+| [validate_draft_audio_render_migrations](migrate.md#validate_draft_audio_render_migrations) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
+| [validate_draft_audio_render_score_edits](migrate.md#validate_draft_audio_render_score_edits) | 检查乐谱元数据编辑后重新签发的渲染记录。 | 可针对单个对象或全部记录核对其与编辑前快照的联系。 |
+| [validate_generation_candidate](generation.md#validate_generation_candidate) | 将 AI 编曲作为候选方案交给对方比较或采纳。 | 创建或检查候选文档及相关资料。生成音符或音频由调用方负责。 |
+| [validate_native_ostfp_history](score.md#validate_native_ostfp_history) | 检查包内保存的变更历史。 | 核对历史条目与保存对象的对应，发现不一致。 |
+| [validate_ostfp](archive.md#validate_ostfp) | 向用户说明打开项目失败在哪一步。 | 结合诊断判断 ZIP、Manifest、引用等已成功读到哪一层。 |
+| [validate_ostfp_audio_model](archive.md#validate_ostfp_audio_model) | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 |
+| [validate_ostfp_audio_take_groups](archive.md#validate_ostfp_audio_take_groups) | 播放前发现 take 组或 comp 的引用错误。 | 可在受支持的 Production 文档中定位归属与选择问题。 |
+| [validate_ostfp_core_resource_structure](archive.md#validate_ostfp_core_resource_structure) | 查找内嵌乐谱中的无效资源声明。 | 通过目标成员和诊断位置找到需修正的声明。 |
+| [validate_ostfp_manifest_asset_structure](archive.md#validate_ostfp_manifest_asset_structure) | 读取素材清单与资源绑定前发现写错的条目。 | 对 Manifest 的素材与绑定条目进行结构诊断，定位需要修正之处。 |
+| [validate_ostfp_manifest_structure](archive.md#validate_ostfp_manifest_structure) | 单独检查 Manifest 文档。 | 可区分 Manifest 的结构问题与项目包整体的验证结果。 |
+| [validate_ostfp_resource_structure](archive.md#validate_ostfp_resource_structure) | 集中检查乐谱和 DSP 文档的资源条目。 | 按受支持文档分别取得资源结构的问题位置。 |
+| [validate_reproducibility_graph](evidence.md#validate_reproducibility_graph) | 检查支持能力声明的证据结构和引用。 | 图检查处理文档内部关系；检查实现配置文件的证据时，需提供相应外部资料。 |
+| [verify_baseline_audio_render_projection](migrate.md#verify_baseline_audio_render_projection) | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 |
+| [verify_baseline_prepared_session_projection](migrate.md#verify_baseline_prepared_session_projection) | 让另一位参与者复核面向 5.4 宿主的会话。 | 以 0.7 版重新生成状态历史。验证投影时需另行提供参与者列表。 |
+| [verify_baseline_session_state_history](sessions.md#verify_baseline_session_state_history) | 用开始、停止记录验证会话当前状态。 | 0.7 版根据可信的准备快照及事件推导状态；草案则核对经宿主认证的权限信息。 |
+| [verify_candidate_audio_render_migration](migrate.md#verify_candidate_audio_render_migration) | 核实迁移到候选格式的渲染依据。 | 用历史草案资料重现迁移，与目标 ZIP 逐字节比较。 |
+| [verify_draft_audio_render_migration](migrate.md#verify_draft_audio_render_migration) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
+| [verify_draft_audio_render_score_edit](migrate.md#verify_draft_audio_render_score_edit) | 检查乐谱元数据编辑后重新签发的渲染记录。 | 可针对单个对象或全部记录核对其与编辑前快照的联系。 |
+| [verify_draft_candidate_render_replacement](generation.md#verify_draft_candidate_render_replacement) | 采纳渲染替换提案前检查其影响。 | 核对受支持的依赖和包差异，已保存的音频也是检查对象。 |
+| [verify_draft_dsp_fallback_replacement](audio.md#verify_draft_dsp_fallback_replacement) | 事先检查替换过期 DSP 备用音频的提案。 | 检查已有备用与替换候选的对应关系，辅助决定是否采纳。 |
+| [verify_draft_evidence](evidence.md#verify_draft_evidence) | 核实外部证据是否指向指定资料。 | 通过比对资料标识确认该证据所指的对象。 |
+| [verify_draft_generation_note_scope](generation.md#verify_draft_generation_note_scope) | 采纳局部编曲前核对改动是否限于允许范围。 | 检查音符范围或包差异，以判断是否采纳候选。 |
+| [verify_draft_generation_outcome](generation.md#verify_draft_generation_outcome) | 记录生成请求返回了哪个候选结果。 | 创建 Outcome，或将其与传入的请求及候选资料核对。 |
+| [verify_draft_generation_package_scope](generation.md#verify_draft_generation_package_scope) | 采纳局部编曲前核对改动是否限于允许范围。 | 检查音符范围或包差异，以判断是否采纳候选。 |
+| [verify_draft_generation_request](generation.md#verify_draft_generation_request) | 为一首歌创建生成请求，并在接收端核对来源。 | 可创建 Request，或核对请求与所提供 Context 和 ZIP 的对应关系。 |
+| [verify_draft_render_replacement_package_scope](generation.md#verify_draft_render_replacement_package_scope) | 采纳渲染替换提案前检查其影响。 | 核对受支持的依赖和包差异，已保存的音频也是检查对象。 |
+| [verify_draft_session_lifecycle](sessions.md#verify_draft_session_lifecycle) | 用开始、停止记录验证会话当前状态。 | 0.7 版根据可信的准备快照及事件推导状态；草案则核对经宿主认证的权限信息。 |
+| [verify_draft_session_snapshot](sessions.md#verify_draft_session_snapshot) | 开始演奏前确认快照是否指向当前项目。 | 将其绑定关系与提供的资料比对。 |
+| [verify_efficient_fragment_values](exchange.md#verify_efficient_fragment_values) | 使用收到的片段前检查其响应和值。 | 可读取片段响应。核对数值时向验证函数提供比较来源。 |
+| [verify_generation_request_member](generation.md#verify_generation_request_member) | 核对另行收到的生成请求与包中所存的请求是否相同。 | 按明确指定的成员路径比对 Request 字节。 |
+| [verify_implementation_observation_bindings](evidence.md#verify_implementation_observation_bindings) | 确认可复现性观测使用的素材是否齐备。 | 核对观测引用与资料，并查看包内可取得哪些素材。 |
+| [verify_packaged_pcm_audit](evidence.md#verify_packaged_pcm_audit) | 检查随项目交付的 PCM 审核记录。 | 对照目标包核实审核记录及其来源。 |
+| [verify_packaged_pcm_audit_origins](evidence.md#verify_packaged_pcm_audit_origins) | 检查随项目交付的 PCM 审核记录。 | 对照目标包核实审核记录及其来源。 |
+| [verify_pcm_audit_record](evidence.md#verify_pcm_audit_record) | 核对音频比较审核的目标和条件。 | 可按记录或目标范围核对；编辑采样需使用专门的音频操作。 |
+| [verify_pcm_audit_scope](evidence.md#verify_pcm_audit_scope) | 核对音频比较审核的目标和条件。 | 可按记录或目标范围核对；编辑采样需使用专门的音频操作。 |
+| [write_candidate_audio_comp_selection](archive.md#write_candidate_audio_comp_selection) | 切换下次打开项目时选中的音频 comp。 | 得到已更新选中项的项目包，切换后的音频合成由播放端处理。 |
+| [write_draft_core_comp_output_velocities](tools.md#write_draft_core_comp_output_velocities) | 修改已采纳 comp 输出音符的力度。 | 取得已更新相应输出音符力度的乐谱或项目包。 |
+| [write_draft_core_note_splits](tools.md#write_draft_core_note_splits) | 拆分独立乐谱中的已有音符。 | 得到已拆分指定片段内音符的 Core。可为各次起音指定起止位置和力度。 |
+| [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) | 调整独立乐谱中选定音符的重音。 | 得到更新了指定片段直属音符力度的 Core，音高、起点和时长均保留。 |
+| [write_draft_core_scale_additions](tools.md#write_draft_core_scale_additions) | 把已协商的音阶写入歌曲，使其他应用能直接读取。 | 得到已在选中区间添加音阶的乐谱或受支持的项目包。 |
+| [write_draft_core_velocity_batch](tools.md#write_draft_core_velocity_batch) | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 |
+| [write_ostfp_audio_comp_selection](archive.md#write_ostfp_audio_comp_selection) | 切换下次打开项目时选中的音频 comp。 | 得到已更新选中项的项目包，切换后的音频合成由播放端处理。 |
+| [write_ostfp_comp_output_velocities](archive.md#write_ostfp_comp_output_velocities) | 修改已采纳 comp 输出音符的力度。 | 取得已更新相应输出音符力度的乐谱或项目包。 |
+| [write_ostfp_note_splits](archive.md#write_ostfp_note_splits) | 分割并保存含素材的 OSTFP 项目内的音符。 | 先核对输入 ZIP 标识和受支持结构，再取得已更新音符分割及关联绑定的 ZIP。 |
+| [write_ostfp_note_velocities](archive.md#write_ostfp_note_velocities) | 调整并保存 OSTFP 项目中的音符力度。 | 在受支持的包结构中得到更新所选力度及关联绑定的 ZIP。 |
+| [write_ostfp_scale_additions](archive.md#write_ostfp_scale_additions) | 把已协商的音阶写入歌曲，使其他应用能直接读取。 | 得到已在选中区间添加音阶的乐谱或受支持的项目包。 |
+| [write_ostfp_velocity_batch](archive.md#write_ostfp_velocity_batch) | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 |

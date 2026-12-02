@@ -11,6 +11,65 @@ Abrir proyectos y resolver recursos
 
 [Índice del lenguaje](README.md)
 
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [addCandidateProductionHostExtension](#addcandidateproductionhostextension) | Guarda una nueva extensión del anfitrión en una sesión de producción existente. | Obtén el paquete con la extensión añadida al documento Production compatible. |
+| [addOstfpScoreSubtitle](#addostfpscoresubtitle) | Añade un subtítulo a una partitura que aún no lo tiene. | Obtén los bytes de la partitura o del proyecto con el subtítulo añadido. |
+| [appendCandidateHistorySnapshotAndReissueEvidence](#appendcandidatehistorysnapshotandreissueevidence) | Guarda un punto de control para recuperar el proyecto actual. | Guarda el ZIP de entrada como historial con nombre. Las operaciones que reemiten pruebas actualizan también los materiales correspondientes. |
+| [attachDraftPackageEvidence](#attachdraftpackageevidence) | Adjunta pruebas al proyecto e identifica el material al que se refieren. | Vincula la evidencia a su fuente e indica su función al añadirla al paquete. |
+| [AudioModelPlaybackError](#audiomodelplaybackerror) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
+| [extractOstfpInterchangeOriginal](#extractostfpinterchangeoriginal) | Recupera el archivo externo original conservado al importar. | Obtén los bytes y la identidad de la fuente elegida en su formato original. |
+| [inspectCandidateAudioCompSelection](#inspectcandidateaudiocompselection) | Identifica qué renders dependen de la toma vocal seleccionada. | Obtén el ID del montaje guardado y las referencias de render que requieren revisión. |
+| [inspectEditionOstfp](#inspecteditionostfp) | Abre un proyecto del formato publicado 6.0 con sus documentos asociados. | Accede al proyecto tras comprobar el Manifest 2.0.0 y sus vínculos con los documentos compatibles. |
+| [inspectNativeOstfpCandidate](#inspectnativeostfpcandidate) | Abre un proyecto de una versión candidata o de borrador concreta. | Examina el contenido compatible y accede al paquete original y sus documentos. |
+| [inspectNativeOstfpDraft](#inspectnativeostfpdraft) | Abre un proyecto de una versión candidata o de borrador concreta. | Examina el contenido compatible y accede al paquete original y sus documentos. |
+| [inspectOstfp](#inspectostfp) | Explora la partitura y los recursos de un proyecto. | Abre el proyecto con la operación de su versión para examinar partitura, miembros y referencias conservando los bytes originales. |
+| [inspectOstfpAudioCompSelection](#inspectostfpaudiocompselection) | Identifica qué renders dependen de la toma vocal seleccionada. | Obtén el ID del montaje guardado y las referencias de render que requieren revisión. |
+| [inspectOstfpHostInventory](#inspectostfphostinventory) | Enumera los documentos y recursos que debe manejar el anfitrión antes de cargar el proyecto. | Enumera el contenido del paquete. El anfitrión obtiene los recursos externos. |
+| [inspectOstfpMigrationSource](#inspectostfpmigrationsource) | Evalúa un proyecto antiguo antes de migrarlo. | Examina el original, las versiones de partitura y paquete, los documentos, los recursos y los impedimentos. |
+| [inspectOstfpPrefix](#inspectostfpprefix) | Reconoce las primeras entradas de OSTFP al detectar el tipo de archivo. | Consulta el resultado para mimetype y Manifest. La verificación de todos los miembros se realiza después. |
+| [inspectOstfpProductionHostExtension](#inspectostfpproductionhostextension) | Entrega los datos de una extensión del anfitrión a un adaptador compatible. | Identifica los datos de la extensión y su documento. El adaptador interpreta el formato interno. |
+| [inspectOstfpVelocityEditScope](#inspectostfpvelocityeditscope) | Identifica los documentos dependientes antes de editar la velocidad MIDI en un paquete. | Obtén la identidad del paquete y los documentos que requieren revisión, junto con el motivo. |
+| [inspectSuppliedOstfpExternalAsset](#inspectsuppliedostfpexternalasset) | Verifica si un recurso de audio obtenido por separado es el que pide el proyecto. | Compara los bytes ya obtenidos por el anfitrión con la declaración. La aplicación controla la descarga. |
+| [openProject](#openproject) | Abrir una partitura o proyecto conservando sus bytes originales. | Detecta el formato y la versión en los bytes. Accede a la partitura suelta o usa el identificador del paquete para consultar la partitura y los recursos internos. |
+| [OstfpVelocityEditReviewError](#ostfpvelocityeditreviewerror) | Identifica los documentos dependientes antes de editar la velocidad MIDI en un paquete. | Obtén la identidad del paquete y los documentos que requieren revisión, junto con el motivo. |
+| [packageScore](#packagescore) | Entrega una partitura suelta en formato de proyecto. | Obtén un OSTFP releído que conserva la partitura original e incorpora un Manifest. |
+| [previewOstfpScoreSubtitleAddition](#previewostfpscoresubtitleaddition) | Revisa la adición de un subtítulo a una canción que no lo tiene. | Obtén una vista previa que puedes contrastar con la identidad del original. |
+| [previewOstfpScoreSubtitleEdit](#previewostfpscoresubtitleedit) | Revisa la sustitución de un subtítulo existente. | Compara el original con la vista previa del nuevo subtítulo. |
+| [previewOstfpScoreSubtitleRemoval](#previewostfpscoresubtitleremoval) | Revisa cómo quedaría la partitura al añadir o quitar el subtítulo. | Compara el campo antes y después del cambio propuesto. |
+| [previewOstfpScoreTitleEdit](#previewostfpscoretitleedit) | Revisa un cambio de título antes de confirmarlo. | Compara los identificadores antes y después del cambio. En un paquete, comprueba también el efecto sobre los documentos relacionados. |
+| [readOstfpDocumentBytes](#readostfpdocumentbytes) | Extrae una partitura o documento auxiliar tal como se guardó. | Obtén sus bytes tras cotejar la ruta y la huella declaradas. |
+| [removeCandidateProductionHostExtension](#removecandidateproductionhostextension) | Elimina del proyecto una extensión concreta del anfitrión. | Obtén el paquete sin la extensión identificada de forma inequívoca. |
+| [removeOstfpScoreSubtitle](#removeostfpscoresubtitle) | Elimina un subtítulo guardado. | Obtén el resultado sin el campo de subtítulo. |
+| [replaceCandidatePackageTitleAndReissueEvidence](#replacecandidatepackagetitleandreissueevidence) | Mantén las pruebas vinculadas al Manifest actual después de renombrar un proyecto. | Obtén el paquete renombrado con los vínculos de las pruebas afectadas actualizados. |
+| [replaceCandidateProductionHostExtension](#replacecandidateproductionhostextension) | Aplica al proyecto la configuración revisada de una extensión del anfitrión. | Obtén un paquete con los datos de la extensión actualizados. El anfitrión los interpreta y determina su compatibilidad. |
+| [replaceCandidateScoreTitle](#replacecandidatescoretitle) | Cambia el título de la canción en la partitura. | Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente. |
+| [replaceDraftPackageTitleAndReissueEvidence](#replacedraftpackagetitleandreissueevidence) | Mantén las pruebas vinculadas al Manifest actual después de renombrar un proyecto. | Obtén el paquete renombrado con los vínculos de las pruebas afectadas actualizados. |
+| [replaceDraftScoreTitleAndReissueEvidence](#replacedraftscoretitleandreissueevidence) | Cambia el título o subtítulo de una partitura de borrador y mantén coherentes los documentos dependientes. | Aplica las ediciones de metadatos compatibles y reemite las pruebas. Las opciones de edición determinan el tratamiento de los renders asociados. |
+| [replaceMinimalOstfpScoreTitle](#replaceminimalostfpscoretitle) | Cambia el título de la canción en la partitura. | Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente. |
+| [replaceOstfpScoreSubtitle](#replaceostfpscoresubtitle) | Corrige el texto de un subtítulo existente. | Obtén el resultado con el subtítulo sustituido. |
+| [replaceOstfpScoreTitle](#replaceostfpscoretitle) | Cambia el título de la canción en la partitura. | Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente. |
+| [setCandidateScoreSubtitle](#setcandidatescoresubtitle) | Establece un subtítulo en una partitura 6.0 suelta o un paquete compatible. | Obtén el resultado editado por separado de la entrada original. |
+| [setDraftScoreSubtitleAndReissueEvidence](#setdraftscoresubtitleandreissueevidence) | Cambia el título o subtítulo de una partitura de borrador y mantén coherentes los documentos dependientes. | Aplica las ediciones de metadatos compatibles y reemite las pruebas. Las opciones de edición determinan el tratamiento de los renders asociados. |
+| [transferReviewedProductionHostExtension](#transferreviewedproductionhostextension) | Aplica al proyecto la configuración revisada de una extensión del anfitrión. | Obtén un paquete con los datos de la extensión actualizados. El anfitrión los interpreta y determina su compatibilidad. |
+| [validateCandidateAudioModel](#validatecandidateaudiomodel) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
+| [validateCandidateAudioTakeGroups](#validatecandidateaudiotakegroups) | Detecta referencias rotas a grupos de tomas o montajes antes de reproducir. | Localiza problemas de pertenencia y selección en un documento Production compatible. |
+| [validateDraftAudioModel](#validatedraftaudiomodel) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
+| [validateOstfp](#validateostfp) | Explica en qué paso falló la apertura de un proyecto. | Consulta los diagnósticos para saber hasta dónde llegó la inspección del ZIP, Manifest y referencias. |
+| [validateOstfpAudioModel](#validateostfpaudiomodel) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
+| [validateOstfpAudioTakeGroups](#validateostfpaudiotakegroups) | Detecta referencias rotas a grupos de tomas o montajes antes de reproducir. | Localiza problemas de pertenencia y selección en un documento Production compatible. |
+| [validateOstfpCoreResourceStructure](#validateostfpcoreresourcestructure) | Encuentra declaraciones de recursos inválidas en una partitura incluida. | Usa el miembro y la ubicación del diagnóstico para encontrar la declaración que debes corregir. |
+| [validateOstfpManifestAssetStructure](#validateostfpmanifestassetstructure) | Detecta errores en listas de recursos y vínculos antes de cargarlos. | Localiza errores estructurales en las entradas de recursos y vínculos del Manifest. |
+| [validateOstfpManifestStructure](#validateostfpmanifeststructure) | Valida el documento Manifest por separado. | Localiza problemas estructurales del Manifest por separado de la validación del paquete. |
+| [validateOstfpResourceStructure](#validateostfpresourcestructure) | Examina las entradas de recursos de partituras y documentos DSP en conjunto. | Obtén los problemas estructurales agrupados por documento compatible. |
+| [writeCandidateAudioCompSelection](#writecandidateaudiocompselection) | Cambia el montaje de audio que estará seleccionado al reabrir el proyecto. | Obtén el paquete con la selección actualizada. El motor de reproducción se encarga de ensamblar el audio. |
+| [writeOstfpAudioCompSelection](#writeostfpaudiocompselection) | Cambia el montaje de audio que estará seleccionado al reabrir el proyecto. | Obtén el paquete con la selección actualizada. El motor de reproducción se encarga de ensamblar el audio. |
+| [writeOstfpCompOutputVelocities](#writeostfpcompoutputvelocities) | Ajusta las velocidades de las notas de salida de un montaje aceptado. | Obtén una partitura o paquete con las velocidades de salida correspondientes actualizadas. |
+| [writeOstfpNoteSplits](#writeostfpnotesplits) | Guarda divisiones de notas en un proyecto OSTFP que contiene recursos. | Comprueba la identidad y la estructura compatible del ZIP y obtén un ZIP con las notas divididas y sus vínculos actualizados. |
+| [writeOstfpNoteVelocities](#writeostfpnotevelocities) | Guarda cambios de velocidad MIDI en un proyecto OSTFP. | Obtén un ZIP con las velocidades elegidas y los vínculos afectados actualizados para una disposición de paquete compatible. |
+| [writeOstfpScaleAdditions](#writeostfpscaleadditions) | Guarda la escala acordada para que otra aplicación la lea sin la herramienta. | Obtén la partitura o paquete compatible con la escala añadida en el intervalo seleccionado. |
+| [writeOstfpVelocityBatch](#writeostfpvelocitybatch) | Aplica cambios de velocidad MIDI en varios clips a la vez. | Asocia cada clip y nota con su propietario y reúne los cambios por clip en una sola escritura. |
+
 ## addCandidateProductionHostExtension
 
 [EN](../../../../en/sdk/reference/javascript/archive.md#addcandidateproductionhostextension) · [JA](../../../../ja/sdk/reference/javascript/archive.md#addcandidateproductionhostextension) · [ZH](../../../../zh/sdk/reference/javascript/archive.md#addcandidateproductionhostextension)
@@ -107,7 +166,9 @@ AudioModelPlaybackError
 
 **Miembros públicos**
 
-- `new AudioModelPlaybackError(reason, renderId, editPlanId, sourceTick, interval)`
+| Declaración | Descripción |
+|---|---|
+| `new AudioModelPlaybackError(reason, renderId, editPlanId, sourceTick, interval)` | — |
 
 [Declaración](../../../../../../sdk/typescript/src/package.ts#L4872) · [Contrato de la operación](../../API_REFERENCE.md#saved-audio-model-selection-across-a-finite-visit)
 
@@ -407,7 +468,9 @@ OstfpVelocityEditReviewError
 
 **Miembros públicos**
 
-- `new OstfpVelocityEditReviewError(reviews)`
+| Declaración | Descripción |
+|---|---|
+| `new OstfpVelocityEditReviewError(reviews)` | — |
 
 [Declaración](../../../../../../sdk/typescript/src/package.ts#L5260) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft)
 

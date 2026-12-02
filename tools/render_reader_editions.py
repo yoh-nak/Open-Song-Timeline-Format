@@ -17,6 +17,7 @@ from reader_history import render_history
 from reader_figures import PLOT_SET, localized_figures, plot_path
 from reader_locales import (
     HISTORY,
+    JAPANESE_DRAFTS,
     ROOT,
     READERS,
     GUIDES,
@@ -30,7 +31,7 @@ from reader_locales import (
 KANJI = re.compile(r"[\u3040-\u30ff\u3400-\u9fff]")
 WORDS = re.compile(r"[a-zA-Z\u3040-\u30ff\u3400-\u9fff]")
 TOKEN = re.compile(
-    r"(\x60+[^\x60\n]+\x60+|\[!\[[^\]\n]*\]\([^()\s]+\)\]\([^()\s]+\)|!?\[[^\]\n]*\]\([^()\s]+\)|https?://[^\s)>]+|<[^>\n]+>|\*\*|(?<!\w)__(?!\w)|\|)"
+    r"(\x60+[^\x60\n]+\x60+|\[!\[[^\]\n]*\]\([^()\s]+\)\]\([^()\s]+\)|!?\[[^\]\n]*\]\([^()\s]+\)|https?://[^\s)>]+|<[^>\n]+>|\*\*|(?<!\w)__(?!\w)|\\\||\|)"
 )
 API_NAME = re.compile(r"(?:[A-Za-z][A-Za-z0-9_]*(?:[.:][A-Za-z0-9_]+)*|C\+\+|A–Z)\Z")
 BANNER = {
@@ -53,8 +54,9 @@ def put(p, data):
         p.write_bytes(data)
 
 
-HANDWRITTEN = {Path("docs/OVERVIEW.md"), Path("sdk/reference/README.md")}
+HANDWRITTEN = {Path("docs/OVERVIEW.md"), Path("sdk/reference/README.md")} | JAPANESE_DRAFTS
 AUTHORED = {edition(src, lang) for src in HANDWRITTEN for lang in LANGUAGES}
+SHARED_WALKTHROUGHS = {Path("examples/sdk/daw-extensions/README.md")}
 
 CATALOG_TITLE = {
     "en": "Documentation directory",
@@ -169,11 +171,11 @@ def sources():
             originals.update(
                 ROOT / base / name for name in files if name.endswith(".md")
             )
-    translations = set(LANDINGS.values()) | (AUTHORED - HANDWRITTEN)
+    excluded = set(LANDINGS.values()) | (AUTHORED - HANDWRITTEN) | SHARED_WALKTHROUGHS
     return sorted(
         path.relative_to(ROOT)
         for path in originals
-        if path.relative_to(ROOT) not in translations
+        if path.relative_to(ROOT) not in excluded
     )
 
 
@@ -316,9 +318,13 @@ class Reader:
                 continue
             link = re.fullmatch(r"(!?)\[([^\]]*)\]\(([^)]+)\)", chunk)
             if link:
+                declaration_file = (
+                    source == Path("sdk/PUBLIC_API_INDEX.md")
+                    and link[2] == Path(urlsplit(link[3]).path).name
+                )
                 label = (
                     self.text(link[2], lang)
-                    if link[2] in self.reviewed or not API_NAME.fullmatch(link[2])
+                    if not declaration_file and (link[2] in self.reviewed or not API_NAME.fullmatch(link[2]))
                     else link[2]
                 )
                 chunk = f"{link[1]}[{label}]({self.destination(source, page, link[3], lang)})"

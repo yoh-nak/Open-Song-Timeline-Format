@@ -11,6 +11,12 @@ Conservar los bytes originales y consultar diagnósticos
 
 [Índice del lenguaje](README.md)
 
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [ByteError](#byteerror) | Trata los errores de lectura según su causa. | Los códigos de diagnóstico distinguen los límites superados de las entradas inválidas y ayudan a decidir qué comunicar o reintentar. |
+| [ByteSequence](#bytesequence) | Conservar los bytes originales al analizar o editar un documento. | Conserva los bytes dentro del límite indicado y lee intervalos de ellos más adelante. |
+| [sha256](#sha256) | Calcula una huella en Rust para comparar los bytes originales de un recurso. | Obtén la huella SHA-256 de 32 bytes y compárala con una huella conocida. |
+
 ## ByteError
 
 [EN](../../../../en/sdk/reference/rust/bytes.md#byteerror) · [JA](../../../../ja/sdk/reference/rust/bytes.md#byteerror) · [ZH](../../../../zh/sdk/reference/rust/bytes.md#byteerror)
@@ -29,17 +35,19 @@ pub enum ByteError
 
 **Miembros públicos**
 
-- `InvalidArgument`
-- `ResourceLimit`
-- `OutOfBounds`
-- `InvalidPackageHeader`
-- `UnsupportedFormat`
-- `InvalidManifest`
-- `InvalidStructure`
-- `UnresolvedResource`
-- `StaleArtifact`
-- `CryptoUnavailable`
-- `pub fn code(self) -> &'static str` — Obtenga la razón por la que se ha fallado el procesamiento con un código de error que puede ser identificado por la aplicación.
+| Declaración | Descripción |
+|---|---|
+| `InvalidArgument` | — |
+| `ResourceLimit` | — |
+| `OutOfBounds` | — |
+| `InvalidPackageHeader` | — |
+| `UnsupportedFormat` | — |
+| `InvalidManifest` | — |
+| `InvalidStructure` | — |
+| `UnresolvedResource` | — |
+| `StaleArtifact` | — |
+| `CryptoUnavailable` | — |
+| `pub fn code(self) -> &'static str` | Obtenga la razón por la que se ha fallado el procesamiento con un código de error que puede ser identificado por la aplicación. |
 
 **Usado por** [decode_ostfp_manifest_json](archive.md#decode_ostfp_manifest_json) · [elapsed_sample_frames](score.md#elapsed_sample_frames) · [elapsed_score_seconds](score.md#elapsed_score_seconds) · [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) · [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix)
 
@@ -63,10 +71,12 @@ pub struct ByteSequence(Vec<u8>)
 
 **Miembros públicos**
 
-- `pub fn capture(source: &[u8], max_byte_length: u64) -> Result<Self, ByteError>` — Obtener los ingresos en el límite superior y mantener un original independiente de la edición posterior. Capturar una copia independiente después de comprobar el límite de byte explícito.
-- `pub fn byte_length(&self) -> u64` — Examinar el número de activos y los bajos originales para determinar el alcance de la lectura.
-- `pub fn as_bytes(&self) -> &[u8]` — Consulte los contenidos conservados como líneas de bajos utilizadas para la serie o comparación. La propiedad se cumple con la Declaración. Lea los bajos originales exactos sin dar acceso mutable.
-- `pub fn copy_range( &self, offset: u64, length: u64, max_result_bytes: u64, ) -> Result<Vec<u8>, ByteError>` — Se extrae el rango indicado del original y se utiliza para la lectura y transferencia parcial de los activos. Copiar un intervalo medio abierto sin clamping o truncation.
+| Declaración | Descripción |
+|---|---|
+| `pub fn capture(source: &[u8], max_byte_length: u64) -> Result<Self, ByteError>` | Obtener los ingresos en el límite superior y mantener un original independiente de la edición posterior. Capturar una copia independiente después de comprobar el límite de byte explícito. |
+| `pub fn byte_length(&self) -> u64` | Examinar el número de activos y los bajos originales para determinar el alcance de la lectura. |
+| `pub fn as_bytes(&self) -> &[u8]` | Consulte los contenidos conservados como líneas de bajos utilizadas para la serie o comparación. La propiedad se cumple con la Declaración. Lea los bajos originales exactos sin dar acceso mutable. |
+| `pub fn copy_range( &self, offset: u64, length: u64, max_result_bytes: u64, ) -> Result<Vec<u8>, ByteError>` | Se extrae el rango indicado del original y se utiliza para la lectura y transferencia parcial de los activos. Copiar un intervalo medio abierto sin clamping o truncation. |
 
 **Usado por** [elapsed_sample_frames](score.md#elapsed_sample_frames) · [inspect_score_overview](score.md#inspect_score_overview) · [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route) · [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
 

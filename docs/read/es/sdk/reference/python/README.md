@@ -11,7 +11,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 Selecciona un nombre público para consultar su contrato y un ejemplo.
 
-[Mapa de OSTF](../../../../../OVERVIEW.es.md) · [Buscar por área](#by-area)
+[Mapa de OSTF](../../../../../OVERVIEW.es.md) · [Buscar por área](#by-area) · [A–Z](#公開名一覧--az)
 
 <a id="トラックを選んで読む--select-a-track"></a>
 ## Seleccione una pista
@@ -30,36 +30,39 @@ Pitch con nota. `pitch`El juego de percussion. `sound_slot_id` Lo leeré.[búsqu
 <a id="目的から探す--by-task"></a>
 ## Buscar por tarea
 
-| Tarea | Primera API que conviene usar |
-|---|---|
-| Mostrar en un editor vocal dónde empieza una consonante antes de la nota. | [read_core_phoneme_window](score.md#read_core_phoneme_window) |
-| Mostrar la letra de la pista seleccionada junto a sus notas en un editor vocal. | [read_core_lyric_window](score.md#read_core_lyric_window) |
-| Buscar las notas guardadas que suenan en una selección del piano roll. | [read_core_note_window](score.md#read_core_note_window) |
-| Mostrar las notas elegidas en cada pasada por un compás repetido. | [read_core_visit_note_window](score.md#read_core_visit_note_window) |
-| Mostrar las notas de los compases visibles de una melodía Lite. | [read_lite_note_window](migrate.md#read_lite_note_window) |
-| Dividir una nota escrita en una partitura independiente. | [write_draft_core_note_splits](tools.md#write_draft_core_note_splits) |
-| Ajustar los acentos de las notas seleccionadas en una partitura independiente. | [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) |
-| Aplicar ganancia, retardo, recorte duro o saturación suave guardados al audio | [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) |
-| Leer un carril de expresión en una posición de la partitura. | [sample_expression_source_lane](audio.md#sample_expression_source_lane) |
-| Usar un cifrado de acordes o melodía Lite en una aplicación que lee Core. | [expand_lite](migrate.md#expand_lite) |
-| Consulta el orden de los compases en una canción con repeticiones o saltos. | [inspect_score_performance_plan_route](sessions.md#inspect_score_performance_plan_route) |
-| Abrir una partitura o proyecto conservando sus bytes originales. | [open_project](archive.md#open_project) |
-| Envía a una IA el estado musical de la producción actual. | [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot) |
-| Comprueba que un arreglo candidato afecte solo al pasaje permitido. | [verify_draft_generation_note_scope](generation.md#verify_draft_generation_note_scope) |
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [read_core_phoneme_window](score.md#read_core_phoneme_window) | Mostrar en un editor vocal dónde empieza una consonante antes de la nota. | Obtener el intervalo completo, el desplazamiento en el clip y la unidad de letra de cada fonema. |
+| [read_core_lyric_window](score.md#read_core_lyric_window) | Mostrar la letra de la pista seleccionada junto a sus notas en un editor vocal. | Obtenga las notas del intervalo y siga los ID originales para ver cuáles comparten una sílaba. |
+| [read_core_note_window](score.md#read_core_note_window) | Buscar las notas guardadas que suenan en una selección del piano roll. | Lee pista, clip, altura o ranura de percusión y ticks inicial y final de cada nota solapada, incluidas las iniciadas antes de la selección. |
+| [read_core_visit_note_window](score.md#read_core_visit_note_window) | Mostrar las notas elegidas en cada pasada por un compás repetido. | Para las notas solapadas, lee el ID de Visit, posición original, altura o ranura de percusión y ticks de inicio y fin de ejecución tras aplicar Parts fijas o silenciosas y sus cortes por pista. |
+| [read_lite_note_window](migrate.md#read_lite_note_window) | Mostrar las notas de los compases visibles de una melodía Lite. | Obtén los ticks inicial y final a 960 PPQ, la altura y la velocidad MIDI si se indicó. |
+| [write_draft_core_note_splits](tools.md#write_draft_core_note_splits) | Dividir una nota escrita en una partitura independiente. | Obtén Core con la nota del clip dividida. Define el inicio, el fin y la velocidad de cada ataque. |
+| [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) | Ajustar los acentos de las notas seleccionadas en una partitura independiente. | Obtén Core con las velocidades modificadas en las notas que pertenecen directamente al clip. Se conservan altura, inicio y duración. |
+| [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) | Aplicar ganancia, retardo, recorte duro o saturación suave guardados al audio | Aporta PCM en coma flotante con frecuencia y canales compatibles. Obtén el PCM procesado, la compensación, la cola y, en salidas parciales, los frames completados. |
+| [sample_expression_source_lane](audio.md#sample_expression_source_lane) | Leer un carril de expresión en una posición de la partitura. | Evalúa la pista de automatización compatible según la interpolación guardada antes de aplicar el valor a su destino. |
+| [expand_lite](migrate.md#expand_lite) | Usar un cifrado de acordes o melodía Lite en una aplicación que lee Core. | Obtén una partitura Core con compases y acordes en intervalos de ticks. La operación sobre bytes conserva el archivo Lite original. |
+| [inspect_score_performance_plan_route](sessions.md#inspect_score_performance_plan_route) | Consulta el orden de los compases en una canción con repeticiones o saltos. | Relaciona las posiciones de la partitura con el orden de ejecución mediante las Visits y los intervalos del plan finito guardado. |
+| [open_project](archive.md#open_project) | Abrir una partitura o proyecto conservando sus bytes originales. | Detecta el formato y la versión en los bytes. Accede a la partitura suelta o usa el identificador del paquete para consultar la partitura y los recursos internos. |
+| [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot) | Envía a una IA el estado musical de la producción actual. | Obtén una instantánea basada en la partitura, la expresión activa y el DSP. Para transferir todo el proyecto, usa el inventario completo. |
+| [verify_draft_generation_note_scope](generation.md#verify_draft_generation_note_scope) | Comprueba que un arreglo candidato afecte solo al pasaje permitido. | Examina intervalos de notas o diferencias del paquete para decidir si aceptas el candidato. |
 
 <a id="分野別の全項目--all-entries-by-topic"></a>
 ### Todas las entradas por tema
 
-- [Descubrir herramientas y proponer ediciones](tools.md) (41)
-- [Intercambiar cambios y guardar transacciones](exchange.md) (54)
-- [Inspeccionar y reanudar sesiones](sessions.md) (14)
-- [Seguir las entradas, propuestas y adopciones de una generación](generation.md) (83)
-- [Interpretar la expresión y procesar audio](audio.md) (5)
-- [Comprobar capacidades y reproducibilidad](evidence.md) (22)
-- [Leer Lite y convertir formatos](migrate.md) (93)
-- [Abrir proyectos y resolver recursos](archive.md) (123)
-- [Consultar partituras, notas, tiempos e historial](score.md) (52)
-- [Conservar los bytes originales y consultar diagnósticos](bytes.md) (6)
+| Tema | API |
+|---|---|
+| [Descubrir herramientas y proponer ediciones](tools.md) | 41 |
+| [Intercambiar cambios y guardar transacciones](exchange.md) | 54 |
+| [Inspeccionar y reanudar sesiones](sessions.md) | 15 |
+| [Seguir las entradas, propuestas y adopciones de una generación](generation.md) | 86 |
+| [Interpretar la expresión y procesar audio](audio.md) | 5 |
+| [Comprobar capacidades y reproducibilidad](evidence.md) | 22 |
+| [Leer Lite y convertir formatos](migrate.md) | 93 |
+| [Abrir proyectos y resolver recursos](archive.md) | 123 |
+| [Consultar partituras, notas, tiempos e historial](score.md) | 52 |
+| [Conservar los bytes originales y consultar diagnósticos](bytes.md) | 6 |
+
 
 <a id="by-area"></a>
 ## Por área
@@ -70,1196 +73,1237 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 
 [Ver el área en el mapa](../../../../../OVERVIEW.es.md#lite)
 
-- [collapse_to_lite](migrate.md#collapse_to_lite)
-- [convert_core_to_lite](migrate.md#convert_core_to_lite)
-- [convert_lite_to_core](migrate.md#convert_lite_to_core)
-- [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite)
-- [expand_lite](migrate.md#expand_lite)
-- [expand_lite_bytes](migrate.md#expand_lite_bytes)
-- [LiteCollapseError](migrate.md#litecollapseerror)
-- [LiteCollapseIssue](migrate.md#litecollapseissue)
-- [LiteCollapseReason](migrate.md#litecollapsereason)
-- [LiteConversionLocations](migrate.md#liteconversionlocations)
-- [LiteCoreConversion](migrate.md#litecoreconversion)
-- [LiteExpansion](migrate.md#liteexpansion)
-- [LiteOmittedSongField](migrate.md#liteomittedsongfield)
-- [LiteWindowNote](migrate.md#litewindownote)
-- [project_core_to_lite](migrate.md#project_core_to_lite)
-- [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
-- [read_lite_note_window](migrate.md#read_lite_note_window)
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [collapse_to_lite](migrate.md#collapse_to_lite) | Comparte una partitura normal como archivo Lite más pequeño. | Obtén Lite cuando la expansión pueda recuperar el contenido lógico original. Elige la entrada para un valor Core o para los bytes del archivo. |
+| [convert_core_to_lite](migrate.md#convert_core_to_lite) | Comparte una partitura normal como archivo Lite más pequeño. | Obtén Lite cuando la expansión pueda recuperar el contenido lógico original. Elige la entrada para un valor Core o para los bytes del archivo. |
+| [convert_lite_to_core](migrate.md#convert_lite_to_core) | Envía una canción Lite a otro DAW como archivo Core. | Identifica el origen y el resultado y guarda los bytes de Core. |
+| [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) | Comprueba si una partitura empaquetada se puede intercambiar como Lite. | Prueba la conversión indicando cómo tratar la envoltura y conserva la identidad del proyecto original. |
+| [expand_lite](migrate.md#expand_lite) | Usar un cifrado de acordes o melodía Lite en una aplicación que lee Core. | Obtén una partitura Core con compases y acordes en intervalos de ticks. La operación sobre bytes conserva el archivo Lite original. |
+| [expand_lite_bytes](migrate.md#expand_lite_bytes) | Usar un cifrado de acordes o melodía Lite en una aplicación que lee Core. | Obtén una partitura Core con compases y acordes en intervalos de ticks. La operación sobre bytes conserva el archivo Lite original. |
+| [LiteCollapseError](migrate.md#litecollapseerror) | Explica qué partes de una partitura no se pueden enviar como Lite. | Consulta los elementos no representables y los motivos para decidir si conviene enviar la partitura Core. |
+| [LiteCollapseIssue](migrate.md#litecollapseissue) | Explica qué partes de una partitura no se pueden enviar como Lite. | Consulta los elementos no representables y los motivos para decidir si conviene enviar la partitura Core. |
+| [LiteCollapseReason](migrate.md#litecollapsereason) | Explica qué partes de una partitura no se pueden enviar como Lite. | Consulta los elementos no representables y los motivos para decidir si conviene enviar la partitura Core. |
+| [LiteConversionLocations](migrate.md#liteconversionlocations) | Envía una canción Lite a otro DAW como archivo Core. | Identifica el origen y el resultado y guarda los bytes de Core. |
+| [LiteCoreConversion](migrate.md#litecoreconversion) | Envía una canción Lite a otro DAW como archivo Core. | Identifica el origen y el resultado y guarda los bytes de Core. |
+| [LiteExpansion](migrate.md#liteexpansion) | Usar un cifrado de acordes o melodía Lite en una aplicación que lee Core. | Obtén una partitura Core con compases y acordes en intervalos de ticks. La operación sobre bytes conserva el archivo Lite original. |
+| [LiteOmittedSongField](migrate.md#liteomittedsongfield) | Permite omitir ciertos datos de la canción al intercambiarla en Lite. | Proyecta con las omisiones de Song permitidas expresamente. Usa la conversión estricta si el viaje de ida y vuelta debe conservar todo. |
+| [LiteWindowNote](migrate.md#litewindownote) | Mostrar las notas de los compases visibles de una melodía Lite. | Obtén los ticks inicial y final a 960 PPQ, la altura y la velocidad MIDI si se indicó. |
+| [project_core_to_lite](migrate.md#project_core_to_lite) | Permite omitir ciertos datos de la canción al intercambiarla en Lite. | Proyecta con las omisiones de Song permitidas expresamente. Usa la conversión estricta si el viaje de ida y vuelta debe conservar todo. |
+| [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite) | Exportar un proyecto con solo el score a Lite para el grupo | Omite solo el subtítulo, la descripción o la lista de idiomas autorizados y registra su ubicación y proyecto de origen. Los recursos o documentos de producción impiden la conversión. |
+| [read_lite_note_window](migrate.md#read_lite_note_window) | Mostrar las notas de los compases visibles de una melodía Lite. | Obtén los ticks inicial y final a 960 PPQ, la altura y la velocidad MIDI si se indicó. |
 
 ### Core
 
 [Ver el área en el mapa](../../../../../OVERVIEW.es.md#core)
 
-- [add_core_subtitle](score.md#add_core_subtitle)
-- [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle)
-- [collapse_to_lite](migrate.md#collapse_to_lite)
-- [convert_core_to_lite](migrate.md#convert_core_to_lite)
-- [convert_lite_to_core](migrate.md#convert_lite_to_core)
-- [CoreInspection](score.md#coreinspection)
-- [CoreInterchangeInspection](score.md#coreinterchangeinspection)
-- [CoreLyricWindow](score.md#corelyricwindow)
-- [CoreMigrationSource](score.md#coremigrationsource)
-- [CoreResourceStructureDiagnostic](score.md#coreresourcestructurediagnostic)
-- [CoreResourceStructureInspection](score.md#coreresourcestructureinspection)
-- [CoreSongReferenceInspection](score.md#coresongreferenceinspection)
-- [CoreSpecialTrackReferenceInspection](score.md#corespecialtrackreferenceinspection)
-- [CoreSubtitleEditPreview](score.md#coresubtitleeditpreview)
-- [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview)
-- [CoreTakeGroupDiagnostic](score.md#coretakegroupdiagnostic)
-- [CoreTakeGroupInspection](score.md#coretakegroupinspection)
-- [CoreTitleEditPreview](score.md#coretitleeditpreview)
-- [CoreVisitNote](score.md#corevisitnote)
-- [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection)
-- [CoreWindowAlignment](score.md#corewindowalignment)
-- [CoreWindowMidiEvent](score.md#corewindowmidievent)
-- [CoreWindowNote](score.md#corewindownote)
-- [CoreWindowPhoneme](score.md#corewindowphoneme)
-- [DraftClipVelocityEdit](tools.md#draftclipvelocityedit)
-- [DraftCoreBaselineProjection](migrate.md#draftcorebaselineprojection)
-- [DraftCoreNoteSplitOutput](tools.md#draftcorenotesplitoutput)
-- [DraftCoreVelocityOutput](tools.md#draftcorevelocityoutput)
-- [DraftScaleContext](tools.md#draftscalecontext)
-- [DraftTimeMapEvaluation](score.md#drafttimemapevaluation)
-- [DraftVelocityChange](tools.md#draftvelocitychange)
-- [encode_draft_scale_context](tools.md#encode_draft_scale_context)
-- [evaluate_draft_core_time_map](score.md#evaluate_draft_core_time_map)
-- [evaluate_draft_ostfp_time_map](score.md#evaluate_draft_ostfp_time_map)
-- [expand_lite](migrate.md#expand_lite)
-- [expand_lite_bytes](migrate.md#expand_lite_bytes)
-- [inspect_core](score.md#inspect_core)
-- [inspect_core_migration_source](score.md#inspect_core_migration_source)
-- [inspect_draft_core_comp_note_links](tools.md#inspect_draft_core_comp_note_links)
-- [inspect_native_core_candidate](score.md#inspect_native_core_candidate)
-- [inspect_native_core_draft](score.md#inspect_native_core_draft)
-- [inspect_ostfp_velocity_edit_scope](archive.md#inspect_ostfp_velocity_edit_scope)
-- [inspect_score_performance_plan_route](sessions.md#inspect_score_performance_plan_route)
-- [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
-- [interpret_expression_velocity](audio.md#interpret_expression_velocity)
-- [LiteConversionLocations](migrate.md#liteconversionlocations)
-- [LiteCoreConversion](migrate.md#litecoreconversion)
-- [LiteExpansion](migrate.md#liteexpansion)
-- [LiteOmittedSongField](migrate.md#liteomittedsongfield)
-- [migrate_core_to_native_draft](migrate.md#migrate_core_to_native_draft)
-- [migrate_core_with_supplied_resources](migrate.md#migrate_core_with_supplied_resources)
-- [migrate_draft_core_to_candidate](migrate.md#migrate_draft_core_to_candidate)
-- [NativeCoreMigration](migrate.md#nativecoremigration)
-- [open_project](archive.md#open_project)
-- [OstfpCoreResourceStructureDiagnostic](archive.md#ostfpcoreresourcestructurediagnostic)
-- [OstfpCoreResourceStructureInspection](archive.md#ostfpcoreresourcestructureinspection)
-- [OstfpFixedVisitEvents](archive.md#ostfpfixedvisitevents)
-- [OstfpFixedVisitGate](archive.md#ostfpfixedvisitgate)
-- [OstfpFixedVisitMidiEvent](archive.md#ostfpfixedvisitmidievent)
-- [OstfpMidiEntryOrder](archive.md#ostfpmidientryorder)
-- [OstfpMidiEntryProgram](archive.md#ostfpmidientryprogram)
-- [OstfpMidiEntryState](archive.md#ostfpmidientrystate)
-- [OstfpMidiEntryWarning](archive.md#ostfpmidientrywarning)
-- [OstfpScoreSubtitleEditPreview](archive.md#ostfpscoresubtitleeditpreview)
-- [OstfpScoreSubtitlePresenceEditPreview](archive.md#ostfpscoresubtitlepresenceeditpreview)
-- [OstfpScoreTitleEditPreview](archive.md#ostfpscoretitleeditpreview)
-- [OstfpScoreTitleImpact](archive.md#ostfpscoretitleimpact)
-- [OstfpVelocityEditReview](archive.md#ostfpvelocityeditreview)
-- [OstfpVelocityEditReviewError](archive.md#ostfpvelocityeditreviewerror)
-- [OstfpVelocityEditScope](archive.md#ostfpvelocityeditscope)
-- [OstfpVisitPlaybackInspection](archive.md#ostfpvisitplaybackinspection)
-- [OstfpVisitScoreTrackInspection](archive.md#ostfpvisitscoretrackinspection)
-- [package_score](archive.md#package_score)
-- [parse_draft_note_splits](tools.md#parse_draft_note_splits)
-- [parse_draft_scale_additions](tools.md#parse_draft_scale_additions)
-- [parse_draft_velocity_changes](tools.md#parse_draft_velocity_changes)
-- [plan_draft_velocity_clip_edits](tools.md#plan_draft_velocity_clip_edits)
-- [preview_core_subtitle_addition](score.md#preview_core_subtitle_addition)
-- [preview_core_subtitle_edit](score.md#preview_core_subtitle_edit)
-- [preview_core_subtitle_removal](score.md#preview_core_subtitle_removal)
-- [preview_core_title_edit](score.md#preview_core_title_edit)
-- [preview_ostfp_score_subtitle_addition](archive.md#preview_ostfp_score_subtitle_addition)
-- [preview_ostfp_score_subtitle_edit](archive.md#preview_ostfp_score_subtitle_edit)
-- [preview_ostfp_score_subtitle_removal](archive.md#preview_ostfp_score_subtitle_removal)
-- [preview_ostfp_score_title_edit](archive.md#preview_ostfp_score_title_edit)
-- [project_candidate_core_to_baseline](migrate.md#project_candidate_core_to_baseline)
-- [project_core_to_lite](migrate.md#project_core_to_lite)
-- [project_draft_core_to_baseline](migrate.md#project_draft_core_to_baseline)
-- [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
-- [project_ostfp_to_score](migrate.md#project_ostfp_to_score)
-- [read_core_lyric_window](score.md#read_core_lyric_window)
-- [read_core_midi_event_window](score.md#read_core_midi_event_window)
-- [read_core_note_window](score.md#read_core_note_window)
-- [read_core_phoneme_window](score.md#read_core_phoneme_window)
-- [read_core_visit_note_window](score.md#read_core_visit_note_window)
-- [read_draft_scale_context](tools.md#read_draft_scale_context)
-- [remove_core_subtitle](score.md#remove_core_subtitle)
-- [remove_ostfp_score_subtitle](archive.md#remove_ostfp_score_subtitle)
-- [replace_candidate_core_title](score.md#replace_candidate_core_title)
-- [replace_candidate_score_title](archive.md#replace_candidate_score_title)
-- [replace_core_subtitle](score.md#replace_core_subtitle)
-- [replace_core_title](score.md#replace_core_title)
-- [replace_draft_score_title_and_reissue_evidence](archive.md#replace_draft_score_title_and_reissue_evidence)
-- [replace_minimal_ostfp_score_title](archive.md#replace_minimal_ostfp_score_title)
-- [replace_ostfp_score_subtitle](archive.md#replace_ostfp_score_subtitle)
-- [replace_ostfp_score_title](archive.md#replace_ostfp_score_title)
-- [resolve_draft_core_comp_output_notes](tools.md#resolve_draft_core_comp_output_notes)
-- [resolve_draft_core_velocity_comp_spans](tools.md#resolve_draft_core_velocity_comp_spans)
-- [resolve_draft_velocity_comp_spans](tools.md#resolve_draft_velocity_comp_spans)
-- [resolve_draft_velocity_owner_notes](tools.md#resolve_draft_velocity_owner_notes)
-- [resolve_draft_velocity_owner_spans](tools.md#resolve_draft_velocity_owner_spans)
-- [resolve_draft_velocity_scope](tools.md#resolve_draft_velocity_scope)
-- [resolve_draft_velocity_target_range](tools.md#resolve_draft_velocity_target_range)
-- [ScoreProjection](migrate.md#scoreprojection)
-- [set_candidate_core_subtitle](score.md#set_candidate_core_subtitle)
-- [set_candidate_score_subtitle](archive.md#set_candidate_score_subtitle)
-- [set_draft_score_subtitle_and_reissue_evidence](archive.md#set_draft_score_subtitle_and_reissue_evidence)
-- [stage_draft_note_splits](tools.md#stage_draft_note_splits)
-- [stage_draft_scale_additions](tools.md#stage_draft_scale_additions)
-- [validate_candidate_core_take_groups](score.md#validate_candidate_core_take_groups)
-- [validate_core_interchange](score.md#validate_core_interchange)
-- [validate_core_resource_structure](score.md#validate_core_resource_structure)
-- [validate_core_song_references](score.md#validate_core_song_references)
-- [validate_core_special_track_references](score.md#validate_core_special_track_references)
-- [validate_core_take_groups](score.md#validate_core_take_groups)
-- [validate_core_vocal_references](score.md#validate_core_vocal_references)
-- [validate_ostfp_core_resource_structure](archive.md#validate_ostfp_core_resource_structure)
-- [write_draft_core_comp_output_velocities](tools.md#write_draft_core_comp_output_velocities)
-- [write_draft_core_note_splits](tools.md#write_draft_core_note_splits)
-- [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities)
-- [write_draft_core_scale_additions](tools.md#write_draft_core_scale_additions)
-- [write_draft_core_velocity_batch](tools.md#write_draft_core_velocity_batch)
-- [write_ostfp_comp_output_velocities](archive.md#write_ostfp_comp_output_velocities)
-- [write_ostfp_note_splits](archive.md#write_ostfp_note_splits)
-- [write_ostfp_note_velocities](archive.md#write_ostfp_note_velocities)
-- [write_ostfp_scale_additions](archive.md#write_ostfp_scale_additions)
-- [write_ostfp_velocity_batch](archive.md#write_ostfp_velocity_batch)
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [add_core_subtitle](score.md#add_core_subtitle) | Añade un subtítulo a una partitura que aún no lo tiene. | Obtén los bytes de la partitura o del proyecto con el subtítulo añadido. |
+| [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle) | Añade un subtítulo a una partitura que aún no lo tiene. | Obtén los bytes de la partitura o del proyecto con el subtítulo añadido. |
+| [collapse_to_lite](migrate.md#collapse_to_lite) | Comparte una partitura normal como archivo Lite más pequeño. | Obtén Lite cuando la expansión pueda recuperar el contenido lógico original. Elige la entrada para un valor Core o para los bytes del archivo. |
+| [convert_core_to_lite](migrate.md#convert_core_to_lite) | Comparte una partitura normal como archivo Lite más pequeño. | Obtén Lite cuando la expansión pueda recuperar el contenido lógico original. Elige la entrada para un valor Core o para los bytes del archivo. |
+| [convert_lite_to_core](migrate.md#convert_lite_to_core) | Envía una canción Lite a otro DAW como archivo Core. | Identifica el origen y el resultado y guarda los bytes de Core. |
+| [CoreInspection](score.md#coreinspection) | Muestra la información básica de una partitura conservando sus bytes originales. | Lee el título, la versión, la resolución PPQ y los bytes originales de una partitura Core compatible. |
+| [CoreInterchangeInspection](score.md#coreinterchangeinspection) | Examina el material externo original y sus destinos en la partitura. | Coteja referencias, huellas y destinos para identificar recursos necesarios y destinos pendientes. |
+| [CoreLyricWindow](score.md#corelyricwindow) | Enviar un pasaje vocal con su letra a otro editor. | Obtenga todas las notas, incluso las que carecen de letra, los grupos de alineación y el texto por ID de unidad. |
+| [CoreMigrationSource](score.md#coremigrationsource) | Detecta impedimentos antes de migrar una partitura anterior. | Examina el original, su versión, los recursos declarados y los impedimentos. |
+| [CoreResourceStructureDiagnostic](score.md#coreresourcestructurediagnostic) | Muestra dónde fallan las declaraciones de recursos en una partitura suelta. | Examina las entradas de recursos y localiza fallos estructurales mediante los diagnósticos. |
+| [CoreResourceStructureInspection](score.md#coreresourcestructureinspection) | Muestra dónde fallan las declaraciones de recursos en una partitura suelta. | Examina las entradas de recursos y localiza fallos estructurales mediante los diagnósticos. |
+| [CoreSongReferenceInspection](score.md#coresongreferenceinspection) | Comprueba la pista melódica o documento de letra referenciados por una canción. | Comprueba si se resuelven las referencias de Song examinadas. |
+| [CoreSpecialTrackReferenceInspection](score.md#corespecialtrackreferenceinspection) | Revisa las referencias de una pista especializada antes de abrirla. | Determina si se pueden resolver la voz, el documento u otros destinos. |
+| [CoreSubtitleEditPreview](score.md#coresubtitleeditpreview) | Revisa la sustitución de un subtítulo existente. | Compara el original con la vista previa del nuevo subtítulo. |
+| [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview) | Revisa cómo quedaría la partitura al añadir o quitar el subtítulo. | Compara el campo antes y después del cambio propuesto. |
+| [CoreTakeGroupDiagnostic](score.md#coretakegroupdiagnostic) | Comprueba las tomas y el montaje guardado antes de cambiar de toma. | Examina las referencias, intervalos y selecciones de tomas. Elige la función de la versión del documento y localiza los errores con sus diagnósticos. |
+| [CoreTakeGroupInspection](score.md#coretakegroupinspection) | Comprueba las tomas y el montaje guardado antes de cambiar de toma. | Examina las referencias, intervalos y selecciones de tomas. Elige la función de la versión del documento y localiza los errores con sus diagnósticos. |
+| [CoreTitleEditPreview](score.md#coretitleeditpreview) | Revisa un cambio de título antes de confirmarlo. | Compara los identificadores antes y después del cambio. En un paquete, comprueba también el efecto sobre los documentos relacionados. |
+| [CoreVisitNote](score.md#corevisitnote) | Distinguir las apariciones de una misma nota escrita. | Usa el ID de Visit y la posición de ejecución para cada aparición. Desde la nota, rastrea el clip, el ID original y el intervalo previo. |
+| [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection) | Comprueba letras, voces y notas antes de entregarlas a un programa de canto. | Comprueba si las referencias vocales examinadas corresponden a sus destinos en la partitura. |
+| [CoreWindowAlignment](score.md#corewindowalignment) | Mostrar dónde se sostiene una sílaba durante varias notas. | Recupere los ID originales de notas y unidades, incluidas las notas fuera de la ventana, y el ID de voz si existe. |
+| [CoreWindowMidiEvent](score.md#corewindowmidievent) | Examinar mensajes simultáneos por tipo, canal escrito y nota de destino. | Consulta el tick de origen, el desplazamiento del clip, los campos MIDI y, si se guardaron, el canal, el orden y el ID de la nota. |
+| [CoreWindowNote](score.md#corewindownote) | Buscar las notas guardadas que suenan en una selección del piano roll. | Lee pista, clip, altura o ranura de percusión y ticks inicial y final de cada nota solapada, incluidas las iniciadas antes de la selección. |
+| [CoreWindowPhoneme](score.md#corewindowphoneme) | Pasar un fonema escrito a otro editor con su tiempo original. | Leer símbolo, alfabeto, ID de unidad, nota opcional, tiempo y orden en caso de empate. |
+| [DraftClipVelocityEdit](tools.md#draftclipvelocityedit) | Aplica cambios de velocidad MIDI en varios clips a la vez. | Asocia cada clip y nota con su propietario y reúne los cambios por clip en una sola escritura. |
+| [DraftCoreBaselineProjection](migrate.md#draftcorebaselineprojection) | Envía una partitura 6.0 compatible a un DAW que lee 5.4. | Obtén la proyección a Core 5.4 para los casos que permiten recuperar la partitura original al migrarla de nuevo. |
+| [DraftCoreNoteSplitOutput](tools.md#draftcorenotesplitoutput) | Compara una partitura suelta antes y después de dividir una nota. | Examina el original, el resultado dividido y los datos de su relectura. |
+| [DraftCoreVelocityOutput](tools.md#draftcorevelocityoutput) | Revisa una edición de velocidad MIDI antes de guardar una partitura suelta. | Compara los bytes originales y actualizados y examina la partitura releída. |
+| [DraftScaleContext](tools.md#draftscalecontext) | Envía a una herramienta los acordes y escalas de los compases seleccionados. | Lee los eventos armónicos que se solapan conservando sus intervalos y orden, y codifica ese contexto para solicitar una propuesta. |
+| [DraftTimeMapEvaluation](score.md#drafttimemapevaluation) | Expresa una posición de una partitura o proyecto de borrador en otra base temporal. | Evalúa el mapa temporal guardado. Elige la operación para una partitura suelta o un paquete. |
+| [DraftVelocityChange](tools.md#draftvelocitychange) | Comprueba qué notas cambiaría una propuesta de velocidad MIDI. | Asocia cada nota con la velocidad propuesta y comprueba su selección y pertenencia. |
+| [encode_draft_scale_context](tools.md#encode_draft_scale_context) | Envía a una herramienta los acordes y escalas de los compases seleccionados. | Lee los eventos armónicos que se solapan conservando sus intervalos y orden, y codifica ese contexto para solicitar una propuesta. |
+| [evaluate_draft_core_time_map](score.md#evaluate_draft_core_time_map) | Expresa una posición de una partitura o proyecto de borrador en otra base temporal. | Evalúa el mapa temporal guardado. Elige la operación para una partitura suelta o un paquete. |
+| [evaluate_draft_ostfp_time_map](score.md#evaluate_draft_ostfp_time_map) | Expresa una posición de una partitura o proyecto de borrador en otra base temporal. | Evalúa el mapa temporal guardado. Elige la operación para una partitura suelta o un paquete. |
+| [expand_lite](migrate.md#expand_lite) | Usar un cifrado de acordes o melodía Lite en una aplicación que lee Core. | Obtén una partitura Core con compases y acordes en intervalos de ticks. La operación sobre bytes conserva el archivo Lite original. |
+| [expand_lite_bytes](migrate.md#expand_lite_bytes) | Usar un cifrado de acordes o melodía Lite en una aplicación que lee Core. | Obtén una partitura Core con compases y acordes en intervalos de ticks. La operación sobre bytes conserva el archivo Lite original. |
+| [inspect_core](score.md#inspect_core) | Muestra la información básica de una partitura conservando sus bytes originales. | Lee el título, la versión, la resolución PPQ y los bytes originales de una partitura Core compatible. |
+| [inspect_core_migration_source](score.md#inspect_core_migration_source) | Detecta impedimentos antes de migrar una partitura anterior. | Examina el original, su versión, los recursos declarados y los impedimentos. |
+| [inspect_draft_core_comp_note_links](tools.md#inspect_draft_core_comp_note_links) | Rastrea una nota del montaje hasta la toma original. | Usa la correspondencia entre toma y salida para identificar la nota que debes editar. |
+| [inspect_native_core_candidate](score.md#inspect_native_core_candidate) | Abre una partitura suelta específicamente como Core 6.0.0. | Examina la cabecera y el alcance compatible y recupera los bytes originales y la información básica. |
+| [inspect_native_core_draft](score.md#inspect_native_core_draft) | Abre un documento Core experimental anterior. | Usa el lector del identificador de borrador para obtener los bytes originales y un resumen de la partitura. |
+| [inspect_ostfp_velocity_edit_scope](archive.md#inspect_ostfp_velocity_edit_scope) | Identifica los documentos dependientes antes de editar la velocidad MIDI en un paquete. | Obtén la identidad del paquete y los documentos que requieren revisión, junto con el motivo. |
+| [inspect_score_performance_plan_route](sessions.md#inspect_score_performance_plan_route) | Consulta el orden de los compases en una canción con repeticiones o saltos. | Relaciona las posiciones de la partitura con el orden de ejecución mediante las Visits y los intervalos del plan finito guardado. |
+| [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource) | Comprobar por ID si el archivo recibido coincide con un recurso del archivo Core | Obtén la URI y el hash de los bytes recibidos. Un hash distinto del declarado genera un diagnóstico. |
+| [interpret_expression_velocity](audio.md#interpret_expression_velocity) | Usar la expresión para proponer una velocidad MIDI. | Evalúa la velocidad para las condiciones de Expression compatibles. Para editar la nota guardada, usa una operación de escritura. |
+| [LiteConversionLocations](migrate.md#liteconversionlocations) | Envía una canción Lite a otro DAW como archivo Core. | Identifica el origen y el resultado y guarda los bytes de Core. |
+| [LiteCoreConversion](migrate.md#litecoreconversion) | Envía una canción Lite a otro DAW como archivo Core. | Identifica el origen y el resultado y guarda los bytes de Core. |
+| [LiteExpansion](migrate.md#liteexpansion) | Usar un cifrado de acordes o melodía Lite en una aplicación que lee Core. | Obtén una partitura Core con compases y acordes en intervalos de ticks. La operación sobre bytes conserva el archivo Lite original. |
+| [LiteOmittedSongField](migrate.md#liteomittedsongfield) | Permite omitir ciertos datos de la canción al intercambiarla en Lite. | Proyecta con las omisiones de Song permitidas expresamente. Usa la conversión estricta si el viaje de ida y vuelta debe conservar todo. |
+| [migrate_core_to_native_draft](migrate.md#migrate_core_to_native_draft) | Migra una partitura 5.4 suelta a un formato de borrador 6.0 compatible. | Identifica y conserva tanto el Core migrado como el material 5.4 original. |
+| [migrate_core_with_supplied_resources](migrate.md#migrate_core_with_supplied_resources) | Migrar un archivo antiguo con las grabaciones disponibles | Comprueba cada recurso por ID y recupera el archivo convertido con sus URI relativas y los archivos comprobados. |
+| [migrate_draft_core_to_candidate](migrate.md#migrate_draft_core_to_candidate) | Migra una partitura o paquete de borrador al formato candidato posterior. | Obtén la salida candidata para el subconjunto compatible. Los miembros del paquete ajenos al cambio conservan sus bytes originales. |
+| [NativeCoreMigration](migrate.md#nativecoremigration) | Migra una partitura 5.4 suelta a un formato de borrador 6.0 compatible. | Identifica y conserva tanto el Core migrado como el material 5.4 original. |
+| [open_project](archive.md#open_project) | Abrir una partitura o proyecto conservando sus bytes originales. | Detecta el formato y la versión en los bytes. Accede a la partitura suelta o usa el identificador del paquete para consultar la partitura y los recursos internos. |
+| [OstfpCoreResourceStructureDiagnostic](archive.md#ostfpcoreresourcestructurediagnostic) | Encuentra declaraciones de recursos inválidas en una partitura incluida. | Usa el miembro y la ubicación del diagnóstico para encontrar la declaración que debes corregir. |
+| [OstfpCoreResourceStructureInspection](archive.md#ostfpcoreresourcestructureinspection) | Encuentra declaraciones de recursos inválidas en una partitura incluida. | Usa el miembro y la ubicación del diagnóstico para encontrar la declaración que debes corregir. |
+| [OstfpFixedVisitEvents](archive.md#ostfpfixedvisitevents) | Programa notas y eventos MIDI que cruzan límites de Visits finitas. | Relaciona el inicio y fin de notas y los eventos discretos de la Visit con las pistas, clips y notas originales. |
+| [OstfpFixedVisitGate](archive.md#ostfpfixedvisitgate) | Programa notas y eventos MIDI que cruzan límites de Visits finitas. | Relaciona el inicio y fin de notas y los eventos discretos de la Visit con las pistas, clips y notas originales. |
+| [OstfpFixedVisitMidiEvent](archive.md#ostfpfixedvisitmidievent) | Programa notas y eventos MIDI que cruzan límites de Visits finitas. | Relaciona el inicio y fin de notas y los eventos discretos de la Visit con las pistas, clips y notas originales. |
+| [OstfpMidiEntryOrder](archive.md#ostfpmidientryorder) | Determina el estado MIDI al saltar a un punto de la canción. | Consulta el orden de eventos, banco, programa, valores heredados e incertidumbres en el punto de entrada. |
+| [OstfpMidiEntryProgram](archive.md#ostfpmidientryprogram) | Determina el estado MIDI al saltar a un punto de la canción. | Consulta el orden de eventos, banco, programa, valores heredados e incertidumbres en el punto de entrada. |
+| [OstfpMidiEntryState](archive.md#ostfpmidientrystate) | Determina el estado MIDI al saltar a un punto de la canción. | Consulta el orden de eventos, banco, programa, valores heredados e incertidumbres en el punto de entrada. |
+| [OstfpMidiEntryWarning](archive.md#ostfpmidientrywarning) | Determina el estado MIDI al saltar a un punto de la canción. | Consulta el orden de eventos, banco, programa, valores heredados e incertidumbres en el punto de entrada. |
+| [OstfpScoreSubtitleEditPreview](archive.md#ostfpscoresubtitleeditpreview) | Revisa la sustitución de un subtítulo existente. | Compara el original con la vista previa del nuevo subtítulo. |
+| [OstfpScoreSubtitlePresenceEditPreview](archive.md#ostfpscoresubtitlepresenceeditpreview) | Revisa cómo quedaría la partitura al añadir o quitar el subtítulo. | Compara el campo antes y después del cambio propuesto. |
+| [OstfpScoreTitleEditPreview](archive.md#ostfpscoretitleeditpreview) | Revisa un cambio de título antes de confirmarlo. | Compara los identificadores antes y después del cambio. En un paquete, comprueba también el efecto sobre los documentos relacionados. |
+| [OstfpScoreTitleImpact](archive.md#ostfpscoretitleimpact) | Revisa un cambio de título antes de confirmarlo. | Compara los identificadores antes y después del cambio. En un paquete, comprueba también el efecto sobre los documentos relacionados. |
+| [OstfpVelocityEditReview](archive.md#ostfpvelocityeditreview) | Identifica los documentos dependientes antes de editar la velocidad MIDI en un paquete. | Obtén la identidad del paquete y los documentos que requieren revisión, junto con el motivo. |
+| [OstfpVelocityEditReviewError](archive.md#ostfpvelocityeditreviewerror) | Identifica los documentos dependientes antes de editar la velocidad MIDI en un paquete. | Obtén la identidad del paquete y los documentos que requieren revisión, junto con el motivo. |
+| [OstfpVelocityEditScope](archive.md#ostfpvelocityeditscope) | Identifica los documentos dependientes antes de editar la velocidad MIDI en un paquete. | Obtén la identidad del paquete y los documentos que requieren revisión, junto con el motivo. |
+| [OstfpVisitPlaybackInspection](archive.md#ostfpvisitplaybackinspection) | Determina si cada pista suena al repetirse un compás. | Examina la realización de la Visit, el estado de solo y la ruta a la salida principal en esa pasada. |
+| [OstfpVisitScoreTrackInspection](archive.md#ostfpvisitscoretrackinspection) | Determina si cada pista suena al repetirse un compás. | Examina la realización de la Visit, el estado de solo y la ruta a la salida principal en esa pasada. |
+| [package_score](archive.md#package_score) | Entrega una partitura suelta en formato de proyecto. | Obtén un OSTFP releído que conserva la partitura original e incorpora un Manifest. |
+| [parse_draft_note_splits](tools.md#parse_draft_note_splits) | Recibe una propuesta para dividir una nota sostenida en varios ataques. | Lee el inicio, el final y la velocidad MIDI de cada fragmento de la nota original. |
+| [parse_draft_scale_additions](tools.md#parse_draft_scale_additions) | Comprueba dónde se colocaría una escala propuesta en los compases seleccionados. | Compara el ID, el inicio y la duración con las escalas existentes. |
+| [parse_draft_velocity_changes](tools.md#parse_draft_velocity_changes) | Comprueba qué notas cambiaría una propuesta de velocidad MIDI. | Asocia cada nota con la velocidad propuesta y comprueba su selección y pertenencia. |
+| [plan_draft_velocity_clip_edits](tools.md#plan_draft_velocity_clip_edits) | Aplica cambios de velocidad MIDI en varios clips a la vez. | Asocia cada clip y nota con su propietario y reúne los cambios por clip en una sola escritura. |
+| [preview_core_subtitle_addition](score.md#preview_core_subtitle_addition) | Revisa la adición de un subtítulo a una canción que no lo tiene. | Obtén una vista previa que puedes contrastar con la identidad del original. |
+| [preview_core_subtitle_edit](score.md#preview_core_subtitle_edit) | Revisa la sustitución de un subtítulo existente. | Compara el original con la vista previa del nuevo subtítulo. |
+| [preview_core_subtitle_removal](score.md#preview_core_subtitle_removal) | Revisa cómo quedaría la partitura al añadir o quitar el subtítulo. | Compara el campo antes y después del cambio propuesto. |
+| [preview_core_title_edit](score.md#preview_core_title_edit) | Revisa un cambio de título antes de confirmarlo. | Compara los identificadores antes y después del cambio. En un paquete, comprueba también el efecto sobre los documentos relacionados. |
+| [preview_ostfp_score_subtitle_addition](archive.md#preview_ostfp_score_subtitle_addition) | Revisa la adición de un subtítulo a una canción que no lo tiene. | Obtén una vista previa que puedes contrastar con la identidad del original. |
+| [preview_ostfp_score_subtitle_edit](archive.md#preview_ostfp_score_subtitle_edit) | Revisa la sustitución de un subtítulo existente. | Compara el original con la vista previa del nuevo subtítulo. |
+| [preview_ostfp_score_subtitle_removal](archive.md#preview_ostfp_score_subtitle_removal) | Revisa cómo quedaría la partitura al añadir o quitar el subtítulo. | Compara el campo antes y después del cambio propuesto. |
+| [preview_ostfp_score_title_edit](archive.md#preview_ostfp_score_title_edit) | Revisa un cambio de título antes de confirmarlo. | Compara los identificadores antes y después del cambio. En un paquete, comprueba también el efecto sobre los documentos relacionados. |
+| [project_candidate_core_to_baseline](migrate.md#project_candidate_core_to_baseline) | Envía una partitura 6.0 compatible a un DAW que lee 5.4. | Obtén la proyección a Core 5.4 para los casos que permiten recuperar la partitura original al migrarla de nuevo. |
+| [project_core_to_lite](migrate.md#project_core_to_lite) | Permite omitir ciertos datos de la canción al intercambiarla en Lite. | Proyecta con las omisiones de Song permitidas expresamente. Usa la conversión estricta si el viaje de ida y vuelta debe conservar todo. |
+| [project_draft_core_to_baseline](migrate.md#project_draft_core_to_baseline) | Envía una partitura 6.0 compatible a un DAW que lee 5.4. | Obtén la proyección a Core 5.4 para los casos que permiten recuperar la partitura original al migrarla de nuevo. |
+| [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite) | Exportar un proyecto con solo el score a Lite para el grupo | Omite solo el subtítulo, la descripción o la lista de idiomas autorizados y registra su ubicación y proyecto de origen. Los recursos o documentos de producción impiden la conversión. |
+| [project_ostfp_to_score](migrate.md#project_ostfp_to_score) | Envía a otra aplicación solo la partitura del proyecto. | Extrae la partitura actual y conserva por separado el OSTFP original. |
+| [read_core_lyric_window](score.md#read_core_lyric_window) | Mostrar la letra de la pista seleccionada junto a sus notas en un editor vocal. | Obtenga las notas del intervalo y siga los ID originales para ver cuáles comparten una sílaba. |
+| [read_core_midi_event_window](score.md#read_core_midi_event_window) | Mostrar en una pista de control los puntos de CC, presión y bend del clip elegido. | Obtén cada valor MIDI guardado con su posición original dentro del pasaje. |
+| [read_core_note_window](score.md#read_core_note_window) | Buscar las notas guardadas que suenan en una selección del piano roll. | Lee pista, clip, altura o ranura de percusión y ticks inicial y final de cada nota solapada, incluidas las iniciadas antes de la selección. |
+| [read_core_phoneme_window](score.md#read_core_phoneme_window) | Mostrar en un editor vocal dónde empieza una consonante antes de la nota. | Obtener el intervalo completo, el desplazamiento en el clip y la unidad de letra de cada fonema. |
+| [read_core_visit_note_window](score.md#read_core_visit_note_window) | Mostrar las notas elegidas en cada pasada por un compás repetido. | Para las notas solapadas, lee el ID de Visit, posición original, altura o ranura de percusión y ticks de inicio y fin de ejecución tras aplicar Parts fijas o silenciosas y sus cortes por pista. |
+| [read_draft_scale_context](tools.md#read_draft_scale_context) | Envía a una herramienta los acordes y escalas de los compases seleccionados. | Lee los eventos armónicos que se solapan conservando sus intervalos y orden, y codifica ese contexto para solicitar una propuesta. |
+| [remove_core_subtitle](score.md#remove_core_subtitle) | Elimina un subtítulo guardado. | Obtén el resultado sin el campo de subtítulo. |
+| [remove_ostfp_score_subtitle](archive.md#remove_ostfp_score_subtitle) | Elimina un subtítulo guardado. | Obtén el resultado sin el campo de subtítulo. |
+| [replace_candidate_core_title](score.md#replace_candidate_core_title) | Cambia el título de la canción en la partitura. | Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente. |
+| [replace_candidate_score_title](archive.md#replace_candidate_score_title) | Cambia el título de la canción en la partitura. | Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente. |
+| [replace_core_subtitle](score.md#replace_core_subtitle) | Corrige el texto de un subtítulo existente. | Obtén el resultado con el subtítulo sustituido. |
+| [replace_core_title](score.md#replace_core_title) | Cambia el título de la canción en la partitura. | Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente. |
+| [replace_draft_score_title_and_reissue_evidence](archive.md#replace_draft_score_title_and_reissue_evidence) | Cambia el título o subtítulo de una partitura de borrador y mantén coherentes los documentos dependientes. | Aplica las ediciones de metadatos compatibles y reemite las pruebas. Las opciones de edición determinan el tratamiento de los renders asociados. |
+| [replace_minimal_ostfp_score_title](archive.md#replace_minimal_ostfp_score_title) | Cambia el título de la canción en la partitura. | Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente. |
+| [replace_ostfp_score_subtitle](archive.md#replace_ostfp_score_subtitle) | Corrige el texto de un subtítulo existente. | Obtén el resultado con el subtítulo sustituido. |
+| [replace_ostfp_score_title](archive.md#replace_ostfp_score_title) | Cambia el título de la canción en la partitura. | Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente. |
+| [resolve_draft_core_comp_output_notes](tools.md#resolve_draft_core_comp_output_notes) | Rastrea una nota del montaje hasta la toma original. | Usa la correspondencia entre toma y salida para identificar la nota que debes editar. |
+| [resolve_draft_core_velocity_comp_spans](tools.md#resolve_draft_core_velocity_comp_spans) | Edita velocidades MIDI en una selección que cambia de toma. | Asocia cada intervalo del montaje con su toma para delimitar la edición. |
+| [resolve_draft_velocity_comp_spans](tools.md#resolve_draft_velocity_comp_spans) | Edita velocidades MIDI en una selección que cambia de toma. | Asocia cada intervalo del montaje con su toma para delimitar la edición. |
+| [resolve_draft_velocity_owner_notes](tools.md#resolve_draft_velocity_owner_notes) | Separa una selección por la toma o pista propietaria. | Obtén las notas y los intervalos de cada propietario antes de editar. |
+| [resolve_draft_velocity_owner_spans](tools.md#resolve_draft_velocity_owner_spans) | Separa una selección por la toma o pista propietaria. | Obtén las notas y los intervalos de cada propietario antes de editar. |
+| [resolve_draft_velocity_scope](tools.md#resolve_draft_velocity_scope) | Determina qué notas se pueden editar en una pista, toma o selección. | Identifica el intervalo en ticks y las notas a las que se aplicará la propuesta de velocidad MIDI. |
+| [resolve_draft_velocity_target_range](tools.md#resolve_draft_velocity_target_range) | Determina qué notas se pueden editar en una pista, toma o selección. | Identifica el intervalo en ticks y las notas a las que se aplicará la propuesta de velocidad MIDI. |
+| [ScoreProjection](migrate.md#scoreprojection) | Envía a otra aplicación solo la partitura del proyecto. | Extrae la partitura actual y conserva por separado el OSTFP original. |
+| [set_candidate_core_subtitle](score.md#set_candidate_core_subtitle) | Establece un subtítulo en una partitura 6.0 suelta o un paquete compatible. | Obtén el resultado editado por separado de la entrada original. |
+| [set_candidate_score_subtitle](archive.md#set_candidate_score_subtitle) | Establece un subtítulo en una partitura 6.0 suelta o un paquete compatible. | Obtén el resultado editado por separado de la entrada original. |
+| [set_draft_score_subtitle_and_reissue_evidence](archive.md#set_draft_score_subtitle_and_reissue_evidence) | Cambia el título o subtítulo de una partitura de borrador y mantén coherentes los documentos dependientes. | Aplica las ediciones de metadatos compatibles y reemite las pruebas. Las opciones de edición determinan el tratamiento de los renders asociados. |
+| [stage_draft_note_splits](tools.md#stage_draft_note_splits) | Asigna ID a las partes de una nota y comprueba conflictos antes de confirmar. | Obtén un plan que conserva el ID original en la primera nota y asigna ID nuevos a las restantes. |
+| [stage_draft_scale_additions](tools.md#stage_draft_scale_additions) | Comprueba si hay conflictos con escalas o ediciones antes de insertar una escala. | Entrega al anfitrión una propuesta comprobada en cuanto a revisión, ID y solapamiento de intervalos. |
+| [validate_candidate_core_take_groups](score.md#validate_candidate_core_take_groups) | Comprueba las tomas y el montaje guardado antes de cambiar de toma. | Examina las referencias, intervalos y selecciones de tomas. Elige la función de la versión del documento y localiza los errores con sus diagnósticos. |
+| [validate_core_interchange](score.md#validate_core_interchange) | Examina el material externo original y sus destinos en la partitura. | Coteja referencias, huellas y destinos para identificar recursos necesarios y destinos pendientes. |
+| [validate_core_resource_structure](score.md#validate_core_resource_structure) | Muestra dónde fallan las declaraciones de recursos en una partitura suelta. | Examina las entradas de recursos y localiza fallos estructurales mediante los diagnósticos. |
+| [validate_core_song_references](score.md#validate_core_song_references) | Comprueba la pista melódica o documento de letra referenciados por una canción. | Comprueba si se resuelven las referencias de Song examinadas. |
+| [validate_core_special_track_references](score.md#validate_core_special_track_references) | Revisa las referencias de una pista especializada antes de abrirla. | Determina si se pueden resolver la voz, el documento u otros destinos. |
+| [validate_core_take_groups](score.md#validate_core_take_groups) | Comprueba las tomas y el montaje guardado antes de cambiar de toma. | Examina las referencias, intervalos y selecciones de tomas. Elige la función de la versión del documento y localiza los errores con sus diagnósticos. |
+| [validate_core_vocal_references](score.md#validate_core_vocal_references) | Comprueba letras, voces y notas antes de entregarlas a un programa de canto. | Comprueba si las referencias vocales examinadas corresponden a sus destinos en la partitura. |
+| [validate_ostfp_core_resource_structure](archive.md#validate_ostfp_core_resource_structure) | Encuentra declaraciones de recursos inválidas en una partitura incluida. | Usa el miembro y la ubicación del diagnóstico para encontrar la declaración que debes corregir. |
+| [write_draft_core_comp_output_velocities](tools.md#write_draft_core_comp_output_velocities) | Ajusta las velocidades de las notas de salida de un montaje aceptado. | Obtén una partitura o paquete con las velocidades de salida correspondientes actualizadas. |
+| [write_draft_core_note_splits](tools.md#write_draft_core_note_splits) | Dividir una nota escrita en una partitura independiente. | Obtén Core con la nota del clip dividida. Define el inicio, el fin y la velocidad de cada ataque. |
+| [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) | Ajustar los acentos de las notas seleccionadas en una partitura independiente. | Obtén Core con las velocidades modificadas en las notas que pertenecen directamente al clip. Se conservan altura, inicio y duración. |
+| [write_draft_core_scale_additions](tools.md#write_draft_core_scale_additions) | Guarda la escala acordada para que otra aplicación la lea sin la herramienta. | Obtén la partitura o paquete compatible con la escala añadida en el intervalo seleccionado. |
+| [write_draft_core_velocity_batch](tools.md#write_draft_core_velocity_batch) | Aplica cambios de velocidad MIDI en varios clips a la vez. | Asocia cada clip y nota con su propietario y reúne los cambios por clip en una sola escritura. |
+| [write_ostfp_comp_output_velocities](archive.md#write_ostfp_comp_output_velocities) | Ajusta las velocidades de las notas de salida de un montaje aceptado. | Obtén una partitura o paquete con las velocidades de salida correspondientes actualizadas. |
+| [write_ostfp_note_splits](archive.md#write_ostfp_note_splits) | Guarda divisiones de notas en un proyecto OSTFP que contiene recursos. | Comprueba la identidad y la estructura compatible del ZIP y obtén un ZIP con las notas divididas y sus vínculos actualizados. |
+| [write_ostfp_note_velocities](archive.md#write_ostfp_note_velocities) | Guarda cambios de velocidad MIDI en un proyecto OSTFP. | Obtén un ZIP con las velocidades elegidas y los vínculos afectados actualizados para una disposición de paquete compatible. |
+| [write_ostfp_scale_additions](archive.md#write_ostfp_scale_additions) | Guarda la escala acordada para que otra aplicación la lea sin la herramienta. | Obtén la partitura o paquete compatible con la escala añadida en el intervalo seleccionado. |
+| [write_ostfp_velocity_batch](archive.md#write_ostfp_velocity_batch) | Aplica cambios de velocidad MIDI en varios clips a la vez. | Asocia cada clip y nota con su propietario y reúne los cambios por clip en una sola escritura. |
 
 ### OSTFP
 
 [Ver el área en el mapa](../../../../../OVERVIEW.es.md#project)
 
-- [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension)
-- [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle)
-- [adopt_draft_generation_candidate](generation.md#adopt_draft_generation_candidate)
-- [append_candidate_history_snapshot](migrate.md#append_candidate_history_snapshot)
-- [append_candidate_history_snapshot_and_reissue_evidence](archive.md#append_candidate_history_snapshot_and_reissue_evidence)
-- [attach_baseline_generation_context](generation.md#attach_baseline_generation_context)
-- [attach_draft_package_evidence](archive.md#attach_draft_package_evidence)
-- [author_baseline_projection_provenance](migrate.md#author_baseline_projection_provenance)
-- [author_migrated_generation_context](migrate.md#author_migrated_generation_context)
-- [author_migrated_generation_request](migrate.md#author_migrated_generation_request)
-- [BaselineActiveGenerationContextDiagnostic](generation.md#baselineactivegenerationcontextdiagnostic)
-- [BaselineActiveGenerationContextValidation](generation.md#baselineactivegenerationcontextvalidation)
-- [BaselineAudioRenderProjectionValidation](migrate.md#baselineaudiorenderprojectionvalidation)
-- [BaselineAudioRenderProjectionVerification](migrate.md#baselineaudiorenderprojectionverification)
-- [BaselineGenerationContextAttachment](generation.md#baselinegenerationcontextattachment)
-- [BaselineProjectionProvenance](migrate.md#baselineprojectionprovenance)
-- [BoundInventoryInspection](exchange.md#boundinventoryinspection)
-- [CandidateAudioRenderMigrationVerification](migrate.md#candidateaudiorendermigrationverification)
-- [CandidateOstfpMigration](migrate.md#candidateostfpmigration)
-- [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite)
-- [DraftAudioRenderMigrationDiagnostic](migrate.md#draftaudiorendermigrationdiagnostic)
-- [DraftAudioRenderMigrationValidation](migrate.md#draftaudiorendermigrationvalidation)
-- [DraftAudioRenderMigrationVerification](migrate.md#draftaudiorendermigrationverification)
-- [DraftAudioRenderProvenanceDiagnostic](migrate.md#draftaudiorenderprovenancediagnostic)
-- [DraftAudioRenderProvenanceHop](migrate.md#draftaudiorenderprovenancehop)
-- [DraftAudioRenderProvenanceInspection](migrate.md#draftaudiorenderprovenanceinspection)
-- [DraftAudioRenderProvenanceLimits](migrate.md#draftaudiorenderprovenancelimits)
-- [DraftHistoryProjectInspection](migrate.md#drafthistoryprojectinspection)
-- [DraftHistorySnapshotInspection](migrate.md#drafthistorysnapshotinspection)
-- [DraftOstfpBaselineCompanionBlocker](migrate.md#draftostfpbaselinecompanionblocker)
-- [DraftOstfpBaselineCompanionInspection](migrate.md#draftostfpbaselinecompanioninspection)
-- [DraftOstfpBaselineProjection](migrate.md#draftostfpbaselineprojection)
-- [DraftOstfpBlockedCompanion](migrate.md#draftostfpblockedcompanion)
-- [DraftOstfpBlockedCompanionExtraction](migrate.md#draftostfpblockedcompanionextraction)
-- [DraftOstfpScaleHost](tools.md#draftostfpscalehost)
-- [DraftOstfpScaleSelection](tools.md#draftostfpscaleselection)
-- [DraftOstfpScaleSnapshot](tools.md#draftostfpscalesnapshot)
-- [evaluate_draft_ostfp_time_map](score.md#evaluate_draft_ostfp_time_map)
-- [extract_draft_ostfp_baseline_blocked_companions](migrate.md#extract_draft_ostfp_baseline_blocked_companions)
-- [extract_ostfp_interchange_original](archive.md#extract_ostfp_interchange_original)
-- [extract_ostfp_migration_evidence](migrate.md#extract_ostfp_migration_evidence)
-- [extract_ostfp_migration_review_companions](migrate.md#extract_ostfp_migration_review_companions)
-- [FullProjectInventory](exchange.md#fullprojectinventory)
-- [HistoricalGenerationCandidate](migrate.md#historicalgenerationcandidate)
-- [HistoricalGenerationContext](migrate.md#historicalgenerationcontext)
-- [HistoricalGenerationRequest](migrate.md#historicalgenerationrequest)
-- [inspect_bound_inventory](exchange.md#inspect_bound_inventory)
-- [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance)
-- [inspect_draft_history_project](migrate.md#inspect_draft_history_project)
-- [inspect_draft_history_snapshot](migrate.md#inspect_draft_history_snapshot)
-- [inspect_draft_ostfp_baseline_companions](migrate.md#inspect_draft_ostfp_baseline_companions)
-- [inspect_edition_ostfp](archive.md#inspect_edition_ostfp)
-- [inspect_migrated_generation_lineage](migrate.md#inspect_migrated_generation_lineage)
-- [inspect_native_ostfp_candidate](archive.md#inspect_native_ostfp_candidate)
-- [inspect_native_ostfp_draft](archive.md#inspect_native_ostfp_draft)
-- [inspect_ostfp](archive.md#inspect_ostfp)
-- [inspect_ostfp_host_inventory](archive.md#inspect_ostfp_host_inventory)
-- [inspect_ostfp_migration_source](archive.md#inspect_ostfp_migration_source)
-- [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix)
-- [inspect_ostfp_production_host_extension](archive.md#inspect_ostfp_production_host_extension)
-- [inspect_ostfp_velocity_edit_scope](archive.md#inspect_ostfp_velocity_edit_scope)
-- [inspect_supplied_ostfp_external_asset](archive.md#inspect_supplied_ostfp_external_asset)
-- [InventoryBindingEvidence](exchange.md#inventorybindingevidence)
-- [make_full_project_inventory](exchange.md#make_full_project_inventory)
-- [make_musical_snapshot_inventory](exchange.md#make_musical_snapshot_inventory)
-- [matches_migration_history_member](migrate.md#matches_migration_history_member)
-- [migrate_draft_ostfp_to_candidate](migrate.md#migrate_draft_ostfp_to_candidate)
-- [migrate_ostfp_to_native_draft](migrate.md#migrate_ostfp_to_native_draft)
-- [MigratedGenerationContext](migrate.md#migratedgenerationcontext)
-- [MigratedGenerationRequest](migrate.md#migratedgenerationrequest)
-- [MusicalSnapshotProjection](generation.md#musicalsnapshotprojection)
-- [NativeHistoryEntry](score.md#nativehistoryentry)
-- [NativeHistoryValidation](score.md#nativehistoryvalidation)
-- [NativeOstfpMigration](migrate.md#nativeostfpmigration)
-- [NativeOstfpMigrationPlan](migrate.md#nativeostfpmigrationplan)
-- [open_project](archive.md#open_project)
-- [OstfpCoreResourceStructureDiagnostic](archive.md#ostfpcoreresourcestructurediagnostic)
-- [OstfpCoreResourceStructureInspection](archive.md#ostfpcoreresourcestructureinspection)
-- [OstfpDocumentBytes](archive.md#ostfpdocumentbytes)
-- [OstfpFixedVisitEvents](archive.md#ostfpfixedvisitevents)
-- [OstfpFixedVisitGate](archive.md#ostfpfixedvisitgate)
-- [OstfpFixedVisitMidiEvent](archive.md#ostfpfixedvisitmidievent)
-- [OstfpGenerationReissuePlan](migrate.md#ostfpgenerationreissueplan)
-- [OstfpInspection](archive.md#ostfpinspection)
-- [OstfpInterchangeOriginal](archive.md#ostfpinterchangeoriginal)
-- [OstfpLimits](archive.md#ostfplimits)
-- [OstfpManifestAssetStructureInspection](archive.md#ostfpmanifestassetstructureinspection)
-- [OstfpManifestStructureInspection](archive.md#ostfpmanifeststructureinspection)
-- [OstfpMidiEntryOrder](archive.md#ostfpmidientryorder)
-- [OstfpMidiEntryProgram](archive.md#ostfpmidientryprogram)
-- [OstfpMidiEntryState](archive.md#ostfpmidientrystate)
-- [OstfpMidiEntryWarning](archive.md#ostfpmidientrywarning)
-- [OstfpMigrationEvidence](migrate.md#ostfpmigrationevidence)
-- [OstfpMigrationEvidenceBinding](migrate.md#ostfpmigrationevidencebinding)
-- [OstfpMigrationEvidenceExtraction](migrate.md#ostfpmigrationevidenceextraction)
-- [OstfpMigrationEvidenceResource](migrate.md#ostfpmigrationevidenceresource)
-- [OstfpMigrationSource](archive.md#ostfpmigrationsource)
-- [OstfpPrefixInspection](archive.md#ostfpprefixinspection)
-- [OstfpProductionHostExtension](archive.md#ostfpproductionhostextension)
-- [OstfpResourceMetadataIssue](archive.md#ostfpresourcemetadataissue)
-- [OstfpResourceStructureInspection](archive.md#ostfpresourcestructureinspection)
-- [OstfpResourceUseInspection](archive.md#ostfpresourceuseinspection)
-- [OstfpScoreSubtitleEditPreview](archive.md#ostfpscoresubtitleeditpreview)
-- [OstfpScoreSubtitlePresenceEditPreview](archive.md#ostfpscoresubtitlepresenceeditpreview)
-- [OstfpScoreTitleEditPreview](archive.md#ostfpscoretitleeditpreview)
-- [OstfpScoreTitleImpact](archive.md#ostfpscoretitleimpact)
-- [OstfpValidationReport](archive.md#ostfpvalidationreport)
-- [OstfpVelocityEditReview](archive.md#ostfpvelocityeditreview)
-- [OstfpVelocityEditReviewError](archive.md#ostfpvelocityeditreviewerror)
-- [OstfpVelocityEditScope](archive.md#ostfpvelocityeditscope)
-- [OstfpVisitPlaybackInspection](archive.md#ostfpvisitplaybackinspection)
-- [OstfpVisitScoreTrackInspection](archive.md#ostfpvisitscoretrackinspection)
-- [package_score](archive.md#package_score)
-- [plan_native_ostfp_migration](migrate.md#plan_native_ostfp_migration)
-- [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue)
-- [preview_ostfp_score_subtitle_addition](archive.md#preview_ostfp_score_subtitle_addition)
-- [preview_ostfp_score_subtitle_edit](archive.md#preview_ostfp_score_subtitle_edit)
-- [preview_ostfp_score_subtitle_removal](archive.md#preview_ostfp_score_subtitle_removal)
-- [preview_ostfp_score_title_edit](archive.md#preview_ostfp_score_title_edit)
-- [project_candidate_ostfp_to_baseline](migrate.md#project_candidate_ostfp_to_baseline)
-- [project_draft_ostfp_to_baseline](migrate.md#project_draft_ostfp_to_baseline)
-- [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot)
-- [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
-- [project_ostfp_to_score](migrate.md#project_ostfp_to_score)
-- [ProjectTransferInventory](exchange.md#projecttransferinventory)
-- [read_ostfp_document_bytes](archive.md#read_ostfp_document_bytes)
-- [recompute_packaged_observation](evidence.md#recompute_packaged_observation)
-- [record_packaged_equality_observation](evidence.md#record_packaged_equality_observation)
-- [remove_candidate_production_host_extension](archive.md#remove_candidate_production_host_extension)
-- [remove_ostfp_score_subtitle](archive.md#remove_ostfp_score_subtitle)
-- [replace_candidate_package_title_and_reissue_evidence](archive.md#replace_candidate_package_title_and_reissue_evidence)
-- [replace_candidate_production_host_extension](archive.md#replace_candidate_production_host_extension)
-- [replace_draft_package_title_and_reissue_evidence](archive.md#replace_draft_package_title_and_reissue_evidence)
-- [replace_draft_score_title_and_reissue_evidence](archive.md#replace_draft_score_title_and_reissue_evidence)
-- [replace_minimal_ostfp_score_title](archive.md#replace_minimal_ostfp_score_title)
-- [replace_ostfp_score_subtitle](archive.md#replace_ostfp_score_subtitle)
-- [replace_ostfp_score_title](archive.md#replace_ostfp_score_title)
-- [restore_candidate_history_snapshot](migrate.md#restore_candidate_history_snapshot)
-- [restore_candidate_migration_source](migrate.md#restore_candidate_migration_source)
-- [restore_draft_history_snapshot](migrate.md#restore_draft_history_snapshot)
-- [restore_draft_migration_source](migrate.md#restore_draft_migration_source)
-- [RestoredDraftMigrationSource](migrate.md#restoreddraftmigrationsource)
-- [ScoreProjection](migrate.md#scoreprojection)
-- [set_draft_score_subtitle_and_reissue_evidence](archive.md#set_draft_score_subtitle_and_reissue_evidence)
-- [transfer_reviewed_production_host_extension](archive.md#transfer_reviewed_production_host_extension)
-- [UnboundOstfpResource](archive.md#unboundostfpresource)
-- [validate_baseline_active_generation_context](generation.md#validate_baseline_active_generation_context)
-- [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections)
-- [validate_draft_audio_render_migrations](migrate.md#validate_draft_audio_render_migrations)
-- [validate_draft_audio_render_score_edits](migrate.md#validate_draft_audio_render_score_edits)
-- [validate_native_ostfp_history](score.md#validate_native_ostfp_history)
-- [validate_ostfp](archive.md#validate_ostfp)
-- [validate_ostfp_core_resource_structure](archive.md#validate_ostfp_core_resource_structure)
-- [validate_ostfp_manifest_asset_structure](archive.md#validate_ostfp_manifest_asset_structure)
-- [validate_ostfp_manifest_structure](archive.md#validate_ostfp_manifest_structure)
-- [validate_ostfp_resource_structure](archive.md#validate_ostfp_resource_structure)
-- [verify_baseline_audio_render_projection](migrate.md#verify_baseline_audio_render_projection)
-- [verify_candidate_audio_render_migration](migrate.md#verify_candidate_audio_render_migration)
-- [verify_draft_audio_render_migration](migrate.md#verify_draft_audio_render_migration)
-- [verify_draft_audio_render_score_edit](migrate.md#verify_draft_audio_render_score_edit)
-- [verify_packaged_pcm_audit](evidence.md#verify_packaged_pcm_audit)
-- [verify_packaged_pcm_audit_origins](evidence.md#verify_packaged_pcm_audit_origins)
-- [write_ostfp_comp_output_velocities](archive.md#write_ostfp_comp_output_velocities)
-- [write_ostfp_note_splits](archive.md#write_ostfp_note_splits)
-- [write_ostfp_note_velocities](archive.md#write_ostfp_note_velocities)
-- [write_ostfp_scale_additions](archive.md#write_ostfp_scale_additions)
-- [write_ostfp_velocity_batch](archive.md#write_ostfp_velocity_batch)
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension) | Guarda una nueva extensión del anfitrión en una sesión de producción existente. | Obtén el paquete con la extensión añadida al documento Production compatible. |
+| [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle) | Añade un subtítulo a una partitura que aún no lo tiene. | Obtén los bytes de la partitura o del proyecto con el subtítulo añadido. |
+| [adopt_draft_generation_candidate](generation.md#adopt_draft_generation_candidate) | Incorpora al proyecto un candidato de generación ya revisado. | Verifica las condiciones de adopción y obtén el estado resultante. Para solo inspeccionar el candidato, usa la validación. |
+| [append_candidate_history_snapshot](migrate.md#append_candidate_history_snapshot) | Guarda un punto de control para recuperar el proyecto actual. | Guarda el ZIP de entrada como historial con nombre. Las operaciones que reemiten pruebas actualizan también los materiales correspondientes. |
+| [append_candidate_history_snapshot_and_reissue_evidence](archive.md#append_candidate_history_snapshot_and_reissue_evidence) | Guarda un punto de control para recuperar el proyecto actual. | Guarda el ZIP de entrada como historial con nombre. Las operaciones que reemiten pruebas actualizan también los materiales correspondientes. |
+| [attach_baseline_generation_context](generation.md#attach_baseline_generation_context) | Entrega el Context de generación 5.4 junto con el proyecto. | Obtén un paquete con el Context indicado que otra aplicación pueda volver a leer. |
+| [attach_draft_package_evidence](archive.md#attach_draft_package_evidence) | Adjunta pruebas al proyecto e identifica el material al que se refieren. | Vincula la evidencia a su fuente e indica su función al añadirla al paquete. |
+| [author_baseline_projection_provenance](migrate.md#author_baseline_projection_provenance) | Muestra a terceros la procedencia de una proyección a 5.4. | Reproduce la proyección y crea un informe externo que la vincule con los bytes originales. |
+| [author_migrated_generation_context](migrate.md#author_migrated_generation_context) | Usa una canción migrada como entrada de una nueva solicitud de generación. | Crea un nuevo Context cotejado con la instantánea anterior. |
+| [author_migrated_generation_request](migrate.md#author_migrated_generation_request) | Emite una solicitud de generación para el Context migrado. | Conserva por separado la nueva Request y su relación con la solicitud anterior. |
+| [BaselineActiveGenerationContextDiagnostic](generation.md#baselineactivegenerationcontextdiagnostic) | Comprueba que el Context de generación guardado sigue correspondiendo a la canción. | Consulta el resultado de la comprobación del Context activo y la ubicación de los problemas. |
+| [BaselineActiveGenerationContextValidation](generation.md#baselineactivegenerationcontextvalidation) | Comprueba que el Context de generación guardado sigue correspondiendo a la canción. | Consulta el resultado de la comprobación del Context activo y la ubicación de los problemas. |
+| [BaselineAudioRenderProjectionValidation](migrate.md#baselineaudiorenderprojectionvalidation) | Reproduce y comprueba la proyección de un render a 5.4. | Repite la proyección y coteja documentos y referencias de un render o del conjunto. |
+| [BaselineAudioRenderProjectionVerification](migrate.md#baselineaudiorenderprojectionverification) | Reproduce y comprueba la proyección de un render a 5.4. | Repite la proyección y coteja documentos y referencias de un render o del conjunto. |
+| [BaselineGenerationContextAttachment](generation.md#baselinegenerationcontextattachment) | Entrega el Context de generación 5.4 junto con el proyecto. | Obtén un paquete con el Context indicado que otra aplicación pueda volver a leer. |
+| [BaselineProjectionProvenance](migrate.md#baselineprojectionprovenance) | Muestra a terceros la procedencia de una proyección a 5.4. | Reproduce la proyección y crea un informe externo que la vincule con los bytes originales. |
+| [BoundInventoryInspection](exchange.md#boundinventoryinspection) | Coteja el inventario recibido con los archivos locales. | Determina el alcance verificado al comparar el inventario con los materiales aportados. |
+| [CandidateAudioRenderMigrationVerification](migrate.md#candidateaudiorendermigrationverification) | Verifica la procedencia de un render migrado a un formato candidato. | Repite la migración desde los materiales históricos del borrador y compara el ZIP de destino byte a byte. |
+| [CandidateOstfpMigration](migrate.md#candidateostfpmigration) | Migra una partitura o paquete de borrador al formato candidato posterior. | Obtén la salida candidata para el subconjunto compatible. Los miembros del paquete ajenos al cambio conservan sus bytes originales. |
+| [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) | Comprueba si una partitura empaquetada se puede intercambiar como Lite. | Prueba la conversión indicando cómo tratar la envoltura y conserva la identidad del proyecto original. |
+| [DraftAudioRenderMigrationDiagnostic](migrate.md#draftaudiorendermigrationdiagnostic) | Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos. | Inspecciona el conjunto o coteja un render con el proyecto de origen para localizar discrepancias. |
+| [DraftAudioRenderMigrationValidation](migrate.md#draftaudiorendermigrationvalidation) | Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos. | Inspecciona el conjunto o coteja un render con el proyecto de origen para localizar discrepancias. |
+| [DraftAudioRenderMigrationVerification](migrate.md#draftaudiorendermigrationverification) | Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos. | Inspecciona el conjunto o coteja un render con el proyecto de origen para localizar discrepancias. |
+| [DraftAudioRenderProvenanceDiagnostic](migrate.md#draftaudiorenderprovenancediagnostic) | Rastrea el origen de un render de audio a través de varias migraciones. | Sigue la procedencia hasta el límite indicado y consulta las etapas verificadas y sus diagnósticos. |
+| [DraftAudioRenderProvenanceHop](migrate.md#draftaudiorenderprovenancehop) | Rastrea el origen de un render de audio a través de varias migraciones. | Sigue la procedencia hasta el límite indicado y consulta las etapas verificadas y sus diagnósticos. |
+| [DraftAudioRenderProvenanceInspection](migrate.md#draftaudiorenderprovenanceinspection) | Rastrea el origen de un render de audio a través de varias migraciones. | Sigue la procedencia hasta el límite indicado y consulta las etapas verificadas y sus diagnósticos. |
+| [DraftAudioRenderProvenanceLimits](migrate.md#draftaudiorenderprovenancelimits) | Rastrea el origen de un render de audio a través de varias migraciones. | Sigue la procedencia hasta el límite indicado y consulta las etapas verificadas y sus diagnósticos. |
+| [DraftHistoryProjectInspection](migrate.md#drafthistoryprojectinspection) | Examina un paquete 5.4 guardado en el historial del proyecto. | Lee el ZIP histórico con un límite de tamaño independiente. |
+| [DraftHistorySnapshotInspection](migrate.md#drafthistorysnapshotinspection) | Abre desde el historial un proyecto de borrador justo antes de una edición. | Selecciona y examina la instantánea deseada. |
+| [DraftOstfpBaselineCompanionBlocker](migrate.md#draftostfpbaselinecompanionblocker) | Comprueba qué documentos auxiliares se pueden proyectar a 5.4. | Identifica los documentos que impiden la proyección y sus motivos. |
+| [DraftOstfpBaselineCompanionInspection](migrate.md#draftostfpbaselinecompanioninspection) | Comprueba qué documentos auxiliares se pueden proyectar a 5.4. | Identifica los documentos que impiden la proyección y sus motivos. |
+| [DraftOstfpBaselineProjection](migrate.md#draftostfpbaselineprojection) | Abre un proyecto de producción compatible en una aplicación 5.4. | Crea un paquete 5.4 con las referencias activas vinculadas de nuevo. |
+| [DraftOstfpBlockedCompanion](migrate.md#draftostfpblockedcompanion) | Conserva los documentos auxiliares que no admite la proyección a 5.4. | Extrae esos miembros junto con la identidad del ZIP original. |
+| [DraftOstfpBlockedCompanionExtraction](migrate.md#draftostfpblockedcompanionextraction) | Conserva los documentos auxiliares que no admite la proyección a 5.4. | Extrae esos miembros junto con la identidad del ZIP original. |
+| [DraftOstfpScaleHost](tools.md#draftostfpscalehost) | Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión. | Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada. |
+| [DraftOstfpScaleSelection](tools.md#draftostfpscaleselection) | Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión. | Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada. |
+| [DraftOstfpScaleSnapshot](tools.md#draftostfpscalesnapshot) | Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión. | Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada. |
+| [evaluate_draft_ostfp_time_map](score.md#evaluate_draft_ostfp_time_map) | Expresa una posición de una partitura o proyecto de borrador en otra base temporal. | Evalúa el mapa temporal guardado. Elige la operación para una partitura suelta o un paquete. |
+| [extract_draft_ostfp_baseline_blocked_companions](migrate.md#extract_draft_ostfp_baseline_blocked_companions) | Conserva los documentos auxiliares que no admite la proyección a 5.4. | Extrae esos miembros junto con la identidad del ZIP original. |
+| [extract_ostfp_interchange_original](archive.md#extract_ostfp_interchange_original) | Recupera el archivo externo original conservado al importar. | Obtén los bytes y la identidad de la fuente elegida en su formato original. |
+| [extract_ostfp_migration_evidence](migrate.md#extract_ostfp_migration_evidence) | Identifica qué pruebas hay que reemitir después de migrar. | Coteja los materiales de origen, las referencias y los recursos para extraer las pruebas registradas en 5.4. |
+| [extract_ostfp_migration_review_companions](migrate.md#extract_ostfp_migration_review_companions) | Conserva los documentos auxiliares que requieren revisión humana tras la migración. | Extrae los bytes originales de los miembros 5.4 correspondientes antes de volver a vincular las referencias. |
+| [FullProjectInventory](exchange.md#fullprojectinventory) | Enumera los archivos necesarios para entregar un proyecto. | Prepara el inventario del paquete completo y compáralo con lo que ya tiene el destinatario. |
+| [HistoricalGenerationCandidate](migrate.md#historicalgenerationcandidate) | Rastrea la solicitud y el candidato que dieron origen al Context de generación. | Relaciona el candidato anterior elegido con las pruebas del nuevo Context. |
+| [HistoricalGenerationContext](migrate.md#historicalgenerationcontext) | Rastrea la solicitud y el candidato que dieron origen al Context de generación. | Relaciona el candidato anterior elegido con las pruebas del nuevo Context. |
+| [HistoricalGenerationRequest](migrate.md#historicalgenerationrequest) | Rastrea la solicitud y el candidato que dieron origen al Context de generación. | Relaciona el candidato anterior elegido con las pruebas del nuevo Context. |
+| [inspect_bound_inventory](exchange.md#inspect_bound_inventory) | Coteja el inventario recibido con los archivos locales. | Determina el alcance verificado al comparar el inventario con los materiales aportados. |
+| [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance) | Rastrea el origen de un render de audio a través de varias migraciones. | Sigue la procedencia hasta el límite indicado y consulta las etapas verificadas y sus diagnósticos. |
+| [inspect_draft_history_project](migrate.md#inspect_draft_history_project) | Examina un paquete 5.4 guardado en el historial del proyecto. | Lee el ZIP histórico con un límite de tamaño independiente. |
+| [inspect_draft_history_snapshot](migrate.md#inspect_draft_history_snapshot) | Abre desde el historial un proyecto de borrador justo antes de una edición. | Selecciona y examina la instantánea deseada. |
+| [inspect_draft_ostfp_baseline_companions](migrate.md#inspect_draft_ostfp_baseline_companions) | Comprueba qué documentos auxiliares se pueden proyectar a 5.4. | Identifica los documentos que impiden la proyección y sus motivos. |
+| [inspect_edition_ostfp](archive.md#inspect_edition_ostfp) | Abre un proyecto del formato publicado 6.0 con sus documentos asociados. | Accede al proyecto tras comprobar el Manifest 2.0.0 y sus vínculos con los documentos compatibles. |
+| [inspect_migrated_generation_lineage](migrate.md#inspect_migrated_generation_lineage) | Rastrea la solicitud y el candidato que dieron origen al Context de generación. | Relaciona el candidato anterior elegido con las pruebas del nuevo Context. |
+| [inspect_native_ostfp_candidate](archive.md#inspect_native_ostfp_candidate) | Abre un proyecto de una versión candidata o de borrador concreta. | Examina el contenido compatible y accede al paquete original y sus documentos. |
+| [inspect_native_ostfp_draft](archive.md#inspect_native_ostfp_draft) | Abre un proyecto de una versión candidata o de borrador concreta. | Examina el contenido compatible y accede al paquete original y sus documentos. |
+| [inspect_ostfp](archive.md#inspect_ostfp) | Explora la partitura y los recursos de un proyecto. | Abre el proyecto con la operación de su versión para examinar partitura, miembros y referencias conservando los bytes originales. |
+| [inspect_ostfp_host_inventory](archive.md#inspect_ostfp_host_inventory) | Enumera los documentos y recursos que debe manejar el anfitrión antes de cargar el proyecto. | Enumera el contenido del paquete. El anfitrión obtiene los recursos externos. |
+| [inspect_ostfp_migration_source](archive.md#inspect_ostfp_migration_source) | Evalúa un proyecto antiguo antes de migrarlo. | Examina el original, las versiones de partitura y paquete, los documentos, los recursos y los impedimentos. |
+| [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix) | Reconoce las primeras entradas de OSTFP al detectar el tipo de archivo. | Consulta el resultado para mimetype y Manifest. La verificación de todos los miembros se realiza después. |
+| [inspect_ostfp_production_host_extension](archive.md#inspect_ostfp_production_host_extension) | Entrega los datos de una extensión del anfitrión a un adaptador compatible. | Identifica los datos de la extensión y su documento. El adaptador interpreta el formato interno. |
+| [inspect_ostfp_velocity_edit_scope](archive.md#inspect_ostfp_velocity_edit_scope) | Identifica los documentos dependientes antes de editar la velocidad MIDI en un paquete. | Obtén la identidad del paquete y los documentos que requieren revisión, junto con el motivo. |
+| [inspect_supplied_ostfp_external_asset](archive.md#inspect_supplied_ostfp_external_asset) | Verifica si un recurso de audio obtenido por separado es el que pide el proyecto. | Compara los bytes ya obtenidos por el anfitrión con la declaración. La aplicación controla la descarga. |
+| [InventoryBindingEvidence](exchange.md#inventorybindingevidence) | Coteja el inventario recibido con los archivos locales. | Determina el alcance verificado al comparar el inventario con los materiales aportados. |
+| [make_full_project_inventory](exchange.md#make_full_project_inventory) | Enumera los archivos necesarios para entregar un proyecto. | Prepara el inventario del paquete completo y compáralo con lo que ya tiene el destinatario. |
+| [make_musical_snapshot_inventory](exchange.md#make_musical_snapshot_inventory) | Comparte la composición de una instantánea musical para generación o colaboración. | Crea un inventario de transferencia para el alcance seleccionado. La instantánea musical y el proyecto completo tienen alcances distintos. |
+| [matches_migration_history_member](migrate.md#matches_migration_history_member) | Verifica que un archivo del historial sea el original registrado. | Compara la identidad declarada con los bytes reales. |
+| [migrate_draft_ostfp_to_candidate](migrate.md#migrate_draft_ostfp_to_candidate) | Migra una partitura o paquete de borrador al formato candidato posterior. | Obtén la salida candidata para el subconjunto compatible. Los miembros del paquete ajenos al cambio conservan sus bytes originales. |
+| [migrate_ostfp_to_native_draft](migrate.md#migrate_ostfp_to_native_draft) | Crea un paquete de borrador a partir de un proyecto 5.4. | Obtén el ZIP migrado para una versión compatible y rastrea su origen. |
+| [MigratedGenerationContext](migrate.md#migratedgenerationcontext) | Usa una canción migrada como entrada de una nueva solicitud de generación. | Crea un nuevo Context cotejado con la instantánea anterior. |
+| [MigratedGenerationRequest](migrate.md#migratedgenerationrequest) | Emite una solicitud de generación para el Context migrado. | Conserva por separado la nueva Request y su relación con la solicitud anterior. |
+| [MusicalSnapshotProjection](generation.md#musicalsnapshotprojection) | Envía a una IA el estado musical de la producción actual. | Obtén una instantánea basada en la partitura, la expresión activa y el DSP. Para transferir todo el proyecto, usa el inventario completo. |
+| [NativeHistoryEntry](score.md#nativehistoryentry) | Examina el historial de cambios guardado en un paquete. | Sigue cada entrada hasta su objeto guardado para detectar incoherencias. |
+| [NativeHistoryValidation](score.md#nativehistoryvalidation) | Examina el historial de cambios guardado en un paquete. | Sigue cada entrada hasta su objeto guardado para detectar incoherencias. |
+| [NativeOstfpMigration](migrate.md#nativeostfpmigration) | Crea un paquete de borrador a partir de un proyecto 5.4. | Obtén el ZIP migrado para una versión compatible y rastrea su origen. |
+| [NativeOstfpMigrationPlan](migrate.md#nativeostfpmigrationplan) | Comprueba si un proyecto 5.4 cumple las condiciones de migración. | Evalúa la aptitud y el alcance conservando el ZIP original. |
+| [open_project](archive.md#open_project) | Abrir una partitura o proyecto conservando sus bytes originales. | Detecta el formato y la versión en los bytes. Accede a la partitura suelta o usa el identificador del paquete para consultar la partitura y los recursos internos. |
+| [OstfpCoreResourceStructureDiagnostic](archive.md#ostfpcoreresourcestructurediagnostic) | Encuentra declaraciones de recursos inválidas en una partitura incluida. | Usa el miembro y la ubicación del diagnóstico para encontrar la declaración que debes corregir. |
+| [OstfpCoreResourceStructureInspection](archive.md#ostfpcoreresourcestructureinspection) | Encuentra declaraciones de recursos inválidas en una partitura incluida. | Usa el miembro y la ubicación del diagnóstico para encontrar la declaración que debes corregir. |
+| [OstfpDocumentBytes](archive.md#ostfpdocumentbytes) | Extrae una partitura o documento auxiliar tal como se guardó. | Obtén sus bytes tras cotejar la ruta y la huella declaradas. |
+| [OstfpFixedVisitEvents](archive.md#ostfpfixedvisitevents) | Programa notas y eventos MIDI que cruzan límites de Visits finitas. | Relaciona el inicio y fin de notas y los eventos discretos de la Visit con las pistas, clips y notas originales. |
+| [OstfpFixedVisitGate](archive.md#ostfpfixedvisitgate) | Programa notas y eventos MIDI que cruzan límites de Visits finitas. | Relaciona el inicio y fin de notas y los eventos discretos de la Visit con las pistas, clips y notas originales. |
+| [OstfpFixedVisitMidiEvent](archive.md#ostfpfixedvisitmidievent) | Programa notas y eventos MIDI que cruzan límites de Visits finitas. | Relaciona el inicio y fin de notas y los eventos discretos de la Visit con las pistas, clips y notas originales. |
+| [OstfpGenerationReissuePlan](migrate.md#ostfpgenerationreissueplan) | Prepara la revinculación de solicitudes o documentos Context anteriores tras la migración. | Consulta el historial de solicitudes y sus materiales para elegir qué reemitir. |
+| [OstfpInspection](archive.md#ostfpinspection) | Explora la partitura y los recursos de un proyecto. | Abre el proyecto con la operación de su versión para examinar partitura, miembros y referencias conservando los bytes originales. |
+| [OstfpInterchangeOriginal](archive.md#ostfpinterchangeoriginal) | Recupera el archivo externo original conservado al importar. | Obtén los bytes y la identidad de la fuente elegida en su formato original. |
+| [OstfpLimits](archive.md#ostfplimits) | Limita el consumo de memoria al abrir un proyecto grande. | Fija límites adecuados para el tamaño del archivo, número de miembros y volumen descomprimido. |
+| [OstfpManifestAssetStructureInspection](archive.md#ostfpmanifestassetstructureinspection) | Detecta errores en listas de recursos y vínculos antes de cargarlos. | Localiza errores estructurales en las entradas de recursos y vínculos del Manifest. |
+| [OstfpManifestStructureInspection](archive.md#ostfpmanifeststructureinspection) | Valida el documento Manifest por separado. | Localiza problemas estructurales del Manifest por separado de la validación del paquete. |
+| [OstfpMidiEntryOrder](archive.md#ostfpmidientryorder) | Determina el estado MIDI al saltar a un punto de la canción. | Consulta el orden de eventos, banco, programa, valores heredados e incertidumbres en el punto de entrada. |
+| [OstfpMidiEntryProgram](archive.md#ostfpmidientryprogram) | Determina el estado MIDI al saltar a un punto de la canción. | Consulta el orden de eventos, banco, programa, valores heredados e incertidumbres en el punto de entrada. |
+| [OstfpMidiEntryState](archive.md#ostfpmidientrystate) | Determina el estado MIDI al saltar a un punto de la canción. | Consulta el orden de eventos, banco, programa, valores heredados e incertidumbres en el punto de entrada. |
+| [OstfpMidiEntryWarning](archive.md#ostfpmidientrywarning) | Determina el estado MIDI al saltar a un punto de la canción. | Consulta el orden de eventos, banco, programa, valores heredados e incertidumbres en el punto de entrada. |
+| [OstfpMigrationEvidence](migrate.md#ostfpmigrationevidence) | Identifica qué pruebas hay que reemitir después de migrar. | Coteja los materiales de origen, las referencias y los recursos para extraer las pruebas registradas en 5.4. |
+| [OstfpMigrationEvidenceBinding](migrate.md#ostfpmigrationevidencebinding) | Identifica qué pruebas hay que reemitir después de migrar. | Coteja los materiales de origen, las referencias y los recursos para extraer las pruebas registradas en 5.4. |
+| [OstfpMigrationEvidenceExtraction](migrate.md#ostfpmigrationevidenceextraction) | Identifica qué pruebas hay que reemitir después de migrar. | Coteja los materiales de origen, las referencias y los recursos para extraer las pruebas registradas en 5.4. |
+| [OstfpMigrationEvidenceResource](migrate.md#ostfpmigrationevidenceresource) | Identifica qué pruebas hay que reemitir después de migrar. | Coteja los materiales de origen, las referencias y los recursos para extraer las pruebas registradas en 5.4. |
+| [OstfpMigrationSource](archive.md#ostfpmigrationsource) | Evalúa un proyecto antiguo antes de migrarlo. | Examina el original, las versiones de partitura y paquete, los documentos, los recursos y los impedimentos. |
+| [OstfpPrefixInspection](archive.md#ostfpprefixinspection) | Reconoce las primeras entradas de OSTFP al detectar el tipo de archivo. | Consulta el resultado para mimetype y Manifest. La verificación de todos los miembros se realiza después. |
+| [OstfpProductionHostExtension](archive.md#ostfpproductionhostextension) | Entrega los datos de una extensión del anfitrión a un adaptador compatible. | Identifica los datos de la extensión y su documento. El adaptador interpreta el formato interno. |
+| [OstfpResourceMetadataIssue](archive.md#ostfpresourcemetadataissue) | Averigua por qué no se puede usar un recurso referenciado por un grafo o documento auxiliar. | Sigue el origen, el destino, el estado de resolución y los problemas de metadatos. |
+| [OstfpResourceStructureInspection](archive.md#ostfpresourcestructureinspection) | Examina las entradas de recursos de partituras y documentos DSP en conjunto. | Obtén los problemas estructurales agrupados por documento compatible. |
+| [OstfpResourceUseInspection](archive.md#ostfpresourceuseinspection) | Averigua por qué no se puede usar un recurso referenciado por un grafo o documento auxiliar. | Sigue el origen, el destino, el estado de resolución y los problemas de metadatos. |
+| [OstfpScoreSubtitleEditPreview](archive.md#ostfpscoresubtitleeditpreview) | Revisa la sustitución de un subtítulo existente. | Compara el original con la vista previa del nuevo subtítulo. |
+| [OstfpScoreSubtitlePresenceEditPreview](archive.md#ostfpscoresubtitlepresenceeditpreview) | Revisa cómo quedaría la partitura al añadir o quitar el subtítulo. | Compara el campo antes y después del cambio propuesto. |
+| [OstfpScoreTitleEditPreview](archive.md#ostfpscoretitleeditpreview) | Revisa un cambio de título antes de confirmarlo. | Compara los identificadores antes y después del cambio. En un paquete, comprueba también el efecto sobre los documentos relacionados. |
+| [OstfpScoreTitleImpact](archive.md#ostfpscoretitleimpact) | Revisa un cambio de título antes de confirmarlo. | Compara los identificadores antes y después del cambio. En un paquete, comprueba también el efecto sobre los documentos relacionados. |
+| [OstfpValidationReport](archive.md#ostfpvalidationreport) | Explica en qué paso falló la apertura de un proyecto. | Consulta los diagnósticos para saber hasta dónde llegó la inspección del ZIP, Manifest y referencias. |
+| [OstfpVelocityEditReview](archive.md#ostfpvelocityeditreview) | Identifica los documentos dependientes antes de editar la velocidad MIDI en un paquete. | Obtén la identidad del paquete y los documentos que requieren revisión, junto con el motivo. |
+| [OstfpVelocityEditReviewError](archive.md#ostfpvelocityeditreviewerror) | Identifica los documentos dependientes antes de editar la velocidad MIDI en un paquete. | Obtén la identidad del paquete y los documentos que requieren revisión, junto con el motivo. |
+| [OstfpVelocityEditScope](archive.md#ostfpvelocityeditscope) | Identifica los documentos dependientes antes de editar la velocidad MIDI en un paquete. | Obtén la identidad del paquete y los documentos que requieren revisión, junto con el motivo. |
+| [OstfpVisitPlaybackInspection](archive.md#ostfpvisitplaybackinspection) | Determina si cada pista suena al repetirse un compás. | Examina la realización de la Visit, el estado de solo y la ruta a la salida principal en esa pasada. |
+| [OstfpVisitScoreTrackInspection](archive.md#ostfpvisitscoretrackinspection) | Determina si cada pista suena al repetirse un compás. | Examina la realización de la Visit, el estado de solo y la ruta a la salida principal en esa pasada. |
+| [package_score](archive.md#package_score) | Entrega una partitura suelta en formato de proyecto. | Obtén un OSTFP releído que conserva la partitura original e incorpora un Manifest. |
+| [plan_native_ostfp_migration](migrate.md#plan_native_ostfp_migration) | Comprueba si un proyecto 5.4 cumple las condiciones de migración. | Evalúa la aptitud y el alcance conservando el ZIP original. |
+| [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue) | Prepara la revinculación de solicitudes o documentos Context anteriores tras la migración. | Consulta el historial de solicitudes y sus materiales para elegir qué reemitir. |
+| [preview_ostfp_score_subtitle_addition](archive.md#preview_ostfp_score_subtitle_addition) | Revisa la adición de un subtítulo a una canción que no lo tiene. | Obtén una vista previa que puedes contrastar con la identidad del original. |
+| [preview_ostfp_score_subtitle_edit](archive.md#preview_ostfp_score_subtitle_edit) | Revisa la sustitución de un subtítulo existente. | Compara el original con la vista previa del nuevo subtítulo. |
+| [preview_ostfp_score_subtitle_removal](archive.md#preview_ostfp_score_subtitle_removal) | Revisa cómo quedaría la partitura al añadir o quitar el subtítulo. | Compara el campo antes y después del cambio propuesto. |
+| [preview_ostfp_score_title_edit](archive.md#preview_ostfp_score_title_edit) | Revisa un cambio de título antes de confirmarlo. | Compara los identificadores antes y después del cambio. En un paquete, comprueba también el efecto sobre los documentos relacionados. |
+| [project_candidate_ostfp_to_baseline](migrate.md#project_candidate_ostfp_to_baseline) | Abre un proyecto de producción compatible en una aplicación 5.4. | Crea un paquete 5.4 con las referencias activas vinculadas de nuevo. |
+| [project_draft_ostfp_to_baseline](migrate.md#project_draft_ostfp_to_baseline) | Abre un proyecto de producción compatible en una aplicación 5.4. | Crea un paquete 5.4 con las referencias activas vinculadas de nuevo. |
+| [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot) | Envía a una IA el estado musical de la producción actual. | Obtén una instantánea basada en la partitura, la expresión activa y el DSP. Para transferir todo el proyecto, usa el inventario completo. |
+| [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite) | Exportar un proyecto con solo el score a Lite para el grupo | Omite solo el subtítulo, la descripción o la lista de idiomas autorizados y registra su ubicación y proyecto de origen. Los recursos o documentos de producción impiden la conversión. |
+| [project_ostfp_to_score](migrate.md#project_ostfp_to_score) | Envía a otra aplicación solo la partitura del proyecto. | Extrae la partitura actual y conserva por separado el OSTFP original. |
+| [ProjectTransferInventory](exchange.md#projecttransferinventory) | Comparte la composición de una instantánea musical para generación o colaboración. | Crea un inventario de transferencia para el alcance seleccionado. La instantánea musical y el proyecto completo tienen alcances distintos. |
+| [read_ostfp_document_bytes](archive.md#read_ostfp_document_bytes) | Extrae una partitura o documento auxiliar tal como se guardó. | Obtén sus bytes tras cotejar la ruta y la huella declaradas. |
+| [recompute_packaged_observation](evidence.md#recompute_packaged_observation) | Reproduce una observación del paquete con las pruebas indicadas. | Obtén el resultado recalculado con las referencias del paquete y las fuentes externas aportadas. |
+| [record_packaged_equality_observation](evidence.md#record_packaged_equality_observation) | Registra si los recursos locales coinciden en la observación actual. | Ejecuta la comparación con las condiciones de la versión fijada y registra el resultado. |
+| [remove_candidate_production_host_extension](archive.md#remove_candidate_production_host_extension) | Elimina del proyecto una extensión concreta del anfitrión. | Obtén el paquete sin la extensión identificada de forma inequívoca. |
+| [remove_ostfp_score_subtitle](archive.md#remove_ostfp_score_subtitle) | Elimina un subtítulo guardado. | Obtén el resultado sin el campo de subtítulo. |
+| [replace_candidate_package_title_and_reissue_evidence](archive.md#replace_candidate_package_title_and_reissue_evidence) | Mantén las pruebas vinculadas al Manifest actual después de renombrar un proyecto. | Obtén el paquete renombrado con los vínculos de las pruebas afectadas actualizados. |
+| [replace_candidate_production_host_extension](archive.md#replace_candidate_production_host_extension) | Aplica al proyecto la configuración revisada de una extensión del anfitrión. | Obtén un paquete con los datos de la extensión actualizados. El anfitrión los interpreta y determina su compatibilidad. |
+| [replace_draft_package_title_and_reissue_evidence](archive.md#replace_draft_package_title_and_reissue_evidence) | Mantén las pruebas vinculadas al Manifest actual después de renombrar un proyecto. | Obtén el paquete renombrado con los vínculos de las pruebas afectadas actualizados. |
+| [replace_draft_score_title_and_reissue_evidence](archive.md#replace_draft_score_title_and_reissue_evidence) | Cambia el título o subtítulo de una partitura de borrador y mantén coherentes los documentos dependientes. | Aplica las ediciones de metadatos compatibles y reemite las pruebas. Las opciones de edición determinan el tratamiento de los renders asociados. |
+| [replace_minimal_ostfp_score_title](archive.md#replace_minimal_ostfp_score_title) | Cambia el título de la canción en la partitura. | Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente. |
+| [replace_ostfp_score_subtitle](archive.md#replace_ostfp_score_subtitle) | Corrige el texto de un subtítulo existente. | Obtén el resultado con el subtítulo sustituido. |
+| [replace_ostfp_score_title](archive.md#replace_ostfp_score_title) | Cambia el título de la canción en la partitura. | Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente. |
+| [restore_candidate_history_snapshot](migrate.md#restore_candidate_history_snapshot) | Recupera el proyecto en un punto anterior de edición. | Lee los bytes originales del ZIP del miembro de historial elegido. |
+| [restore_candidate_migration_source](migrate.md#restore_candidate_migration_source) | Recupera el proyecto 5.4 original a partir del resultado de la migración. | Extrae la fuente conservada durante la migración para restaurar el archivo original. |
+| [restore_draft_history_snapshot](migrate.md#restore_draft_history_snapshot) | Recupera el proyecto en un punto anterior de edición. | Lee los bytes originales del ZIP del miembro de historial elegido. |
+| [restore_draft_migration_source](migrate.md#restore_draft_migration_source) | Recupera el proyecto 5.4 original a partir del resultado de la migración. | Extrae la fuente conservada durante la migración para restaurar el archivo original. |
+| [RestoredDraftMigrationSource](migrate.md#restoreddraftmigrationsource) | Recupera el proyecto 5.4 original a partir del resultado de la migración. | Extrae la fuente conservada durante la migración para restaurar el archivo original. |
+| [ScoreProjection](migrate.md#scoreprojection) | Envía a otra aplicación solo la partitura del proyecto. | Extrae la partitura actual y conserva por separado el OSTFP original. |
+| [set_draft_score_subtitle_and_reissue_evidence](archive.md#set_draft_score_subtitle_and_reissue_evidence) | Cambia el título o subtítulo de una partitura de borrador y mantén coherentes los documentos dependientes. | Aplica las ediciones de metadatos compatibles y reemite las pruebas. Las opciones de edición determinan el tratamiento de los renders asociados. |
+| [transfer_reviewed_production_host_extension](archive.md#transfer_reviewed_production_host_extension) | Aplica al proyecto la configuración revisada de una extensión del anfitrión. | Obtén un paquete con los datos de la extensión actualizados. El anfitrión los interpreta y determina su compatibilidad. |
+| [UnboundOstfpResource](archive.md#unboundostfpresource) | Localiza el recurso del paquete al que apunta un ID en un documento. | Sigue los vínculos por documento, tipo e ID para detectar recursos sin resolver. |
+| [validate_baseline_active_generation_context](generation.md#validate_baseline_active_generation_context) | Comprueba que el Context de generación guardado sigue correspondiendo a la canción. | Consulta el resultado de la comprobación del Context activo y la ubicación de los problemas. |
+| [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections) | Reproduce y comprueba la proyección de un render a 5.4. | Repite la proyección y coteja documentos y referencias de un render o del conjunto. |
+| [validate_draft_audio_render_migrations](migrate.md#validate_draft_audio_render_migrations) | Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos. | Inspecciona el conjunto o coteja un render con el proyecto de origen para localizar discrepancias. |
+| [validate_draft_audio_render_score_edits](migrate.md#validate_draft_audio_render_score_edits) | Comprueba los registros de render reemitidos tras editar metadatos de la partitura. | Verifica el vínculo con la instantánea anterior a la edición para un destino o para todo el conjunto. |
+| [validate_native_ostfp_history](score.md#validate_native_ostfp_history) | Examina el historial de cambios guardado en un paquete. | Sigue cada entrada hasta su objeto guardado para detectar incoherencias. |
+| [validate_ostfp](archive.md#validate_ostfp) | Explica en qué paso falló la apertura de un proyecto. | Consulta los diagnósticos para saber hasta dónde llegó la inspección del ZIP, Manifest y referencias. |
+| [validate_ostfp_core_resource_structure](archive.md#validate_ostfp_core_resource_structure) | Encuentra declaraciones de recursos inválidas en una partitura incluida. | Usa el miembro y la ubicación del diagnóstico para encontrar la declaración que debes corregir. |
+| [validate_ostfp_manifest_asset_structure](archive.md#validate_ostfp_manifest_asset_structure) | Detecta errores en listas de recursos y vínculos antes de cargarlos. | Localiza errores estructurales en las entradas de recursos y vínculos del Manifest. |
+| [validate_ostfp_manifest_structure](archive.md#validate_ostfp_manifest_structure) | Valida el documento Manifest por separado. | Localiza problemas estructurales del Manifest por separado de la validación del paquete. |
+| [validate_ostfp_resource_structure](archive.md#validate_ostfp_resource_structure) | Examina las entradas de recursos de partituras y documentos DSP en conjunto. | Obtén los problemas estructurales agrupados por documento compatible. |
+| [verify_baseline_audio_render_projection](migrate.md#verify_baseline_audio_render_projection) | Reproduce y comprueba la proyección de un render a 5.4. | Repite la proyección y coteja documentos y referencias de un render o del conjunto. |
+| [verify_candidate_audio_render_migration](migrate.md#verify_candidate_audio_render_migration) | Verifica la procedencia de un render migrado a un formato candidato. | Repite la migración desde los materiales históricos del borrador y compara el ZIP de destino byte a byte. |
+| [verify_draft_audio_render_migration](migrate.md#verify_draft_audio_render_migration) | Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos. | Inspecciona el conjunto o coteja un render con el proyecto de origen para localizar discrepancias. |
+| [verify_draft_audio_render_score_edit](migrate.md#verify_draft_audio_render_score_edit) | Comprueba los registros de render reemitidos tras editar metadatos de la partitura. | Verifica el vínculo con la instantánea anterior a la edición para un destino o para todo el conjunto. |
+| [verify_packaged_pcm_audit](evidence.md#verify_packaged_pcm_audit) | Examina la auditoría PCM recibida junto con un proyecto. | Verifica los registros de auditoría y su procedencia con el paquete de destino. |
+| [verify_packaged_pcm_audit_origins](evidence.md#verify_packaged_pcm_audit_origins) | Examina la auditoría PCM recibida junto con un proyecto. | Verifica los registros de auditoría y su procedencia con el paquete de destino. |
+| [write_ostfp_comp_output_velocities](archive.md#write_ostfp_comp_output_velocities) | Ajusta las velocidades de las notas de salida de un montaje aceptado. | Obtén una partitura o paquete con las velocidades de salida correspondientes actualizadas. |
+| [write_ostfp_note_splits](archive.md#write_ostfp_note_splits) | Guarda divisiones de notas en un proyecto OSTFP que contiene recursos. | Comprueba la identidad y la estructura compatible del ZIP y obtén un ZIP con las notas divididas y sus vínculos actualizados. |
+| [write_ostfp_note_velocities](archive.md#write_ostfp_note_velocities) | Guarda cambios de velocidad MIDI en un proyecto OSTFP. | Obtén un ZIP con las velocidades elegidas y los vínculos afectados actualizados para una disposición de paquete compatible. |
+| [write_ostfp_scale_additions](archive.md#write_ostfp_scale_additions) | Guarda la escala acordada para que otra aplicación la lea sin la herramienta. | Obtén la partitura o paquete compatible con la escala añadida en el intervalo seleccionado. |
+| [write_ostfp_velocity_batch](archive.md#write_ostfp_velocity_batch) | Aplica cambios de velocidad MIDI en varios clips a la vez. | Asocia cada clip y nota con su propietario y reúne los cambios por clip en una sola escritura. |
 
 ### Production
 
 [Ver el área en el mapa](../../../../../OVERVIEW.es.md#production)
 
-- [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension)
-- [adopt_draft_render_replacement_candidate](generation.md#adopt_draft_render_replacement_candidate)
-- [AudioModelPlaybackError](archive.md#audiomodelplaybackerror)
-- [BaselineAudioRenderProjectionValidation](migrate.md#baselineaudiorenderprojectionvalidation)
-- [BaselineAudioRenderProjectionVerification](migrate.md#baselineaudiorenderprojectionverification)
-- [CandidateAudioCompRenderReference](archive.md#candidateaudiocomprenderreference)
-- [CandidateAudioCompSelectionInspection](archive.md#candidateaudiocompselectioninspection)
-- [CandidateAudioRenderMigrationVerification](migrate.md#candidateaudiorendermigrationverification)
-- [CandidateRenderDependency](generation.md#candidaterenderdependency)
-- [DraftAudioModelDeferredRender](archive.md#draftaudiomodeldeferredrender)
-- [DraftAudioModelDiagnostic](archive.md#draftaudiomodeldiagnostic)
-- [DraftAudioModelValidation](archive.md#draftaudiomodelvalidation)
-- [DraftAudioRenderMigrationDiagnostic](migrate.md#draftaudiorendermigrationdiagnostic)
-- [DraftAudioRenderMigrationValidation](migrate.md#draftaudiorendermigrationvalidation)
-- [DraftAudioRenderMigrationVerification](migrate.md#draftaudiorendermigrationverification)
-- [DraftAudioRenderProvenanceDiagnostic](migrate.md#draftaudiorenderprovenancediagnostic)
-- [DraftAudioRenderProvenanceHop](migrate.md#draftaudiorenderprovenancehop)
-- [DraftAudioRenderProvenanceInspection](migrate.md#draftaudiorenderprovenanceinspection)
-- [DraftAudioRenderProvenanceLimits](migrate.md#draftaudiorenderprovenancelimits)
-- [DraftCandidateRenderDependencies](generation.md#draftcandidaterenderdependencies)
-- [DraftCandidateRenderReplacementVerification](generation.md#draftcandidaterenderreplacementverification)
-- [DraftDspFallbackReplacement](audio.md#draftdspfallbackreplacement)
-- [inspect_candidate_audio_comp_selection](archive.md#inspect_candidate_audio_comp_selection)
-- [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance)
-- [inspect_draft_candidate_render_dependencies](generation.md#inspect_draft_candidate_render_dependencies)
-- [inspect_ostfp_audio_comp_selection](archive.md#inspect_ostfp_audio_comp_selection)
-- [inspect_ostfp_production_host_extension](archive.md#inspect_ostfp_production_host_extension)
-- [OstfpAudioCropCheck](archive.md#ostfpaudiocropcheck)
-- [OstfpAudioSelectionDiagnostic](archive.md#ostfpaudioselectiondiagnostic)
-- [OstfpAudioTakeGroupValidation](archive.md#ostfpaudiotakegroupvalidation)
-- [OstfpAudioVisitGroup](archive.md#ostfpaudiovisitgroup)
-- [OstfpAudioVisitInspection](archive.md#ostfpaudiovisitinspection)
-- [OstfpAudioVisitSegment](archive.md#ostfpaudiovisitsegment)
-- [OstfpAudioVisitSlice](archive.md#ostfpaudiovisitslice)
-- [OstfpAutomationValue](archive.md#ostfpautomationvalue)
-- [OstfpFitPhase](archive.md#ostfpfitphase)
-- [OstfpFrameFraction](archive.md#ostfpframefraction)
-- [OstfpLiveAudioInspection](archive.md#ostfpliveaudioinspection)
-- [OstfpNativePhase](archive.md#ostfpnativephase)
-- [OstfpNativeStateInspection](archive.md#ostfpnativestateinspection)
-- [OstfpPlaybackAtInspection](archive.md#ostfpplaybackatinspection)
-- [OstfpPlaybackAtRegion](archive.md#ostfpplaybackatregion)
-- [OstfpPlaybackDeviceState](archive.md#ostfpplaybackdevicestate)
-- [OstfpPlaybackInspection](archive.md#ostfpplaybackinspection)
-- [OstfpPlaybackNativeState](archive.md#ostfpplaybacknativestate)
-- [OstfpPlaybackRegionInspection](archive.md#ostfpplaybackregioninspection)
-- [OstfpPlaybackRouteAt](archive.md#ostfpplaybackrouteat)
-- [OstfpPlaybackRoutingAt](archive.md#ostfpplaybackroutingat)
-- [OstfpPortableDeviceInspection](archive.md#ostfpportabledeviceinspection)
-- [OstfpPortableRoutingInspection](archive.md#ostfpportableroutinginspection)
-- [OstfpProductionDeviceSlot](archive.md#ostfpproductiondeviceslot)
-- [OstfpProductionHostExtension](archive.md#ostfpproductionhostextension)
-- [OstfpProductionRoute](archive.md#ostfpproductionroute)
-- [OstfpProductionRoutingInspection](archive.md#ostfpproductionroutinginspection)
-- [OstfpProductionRoutingIssue](archive.md#ostfpproductionroutingissue)
-- [OstfpRenderAlternativeInspection](archive.md#ostfprenderalternativeinspection)
-- [OstfpResourceMetadataIssue](archive.md#ostfpresourcemetadataissue)
-- [OstfpResourceUseInspection](archive.md#ostfpresourceuseinspection)
-- [OstfpSidechainInspection](archive.md#ostfpsidechaininspection)
-- [OstfpSoloInspection](archive.md#ostfpsoloinspection)
-- [OstfpStoredRenderersInspection](archive.md#ostfpstoredrenderersinspection)
-- [remove_candidate_production_host_extension](archive.md#remove_candidate_production_host_extension)
-- [replace_candidate_production_host_extension](archive.md#replace_candidate_production_host_extension)
-- [transfer_reviewed_production_host_extension](archive.md#transfer_reviewed_production_host_extension)
-- [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections)
-- [validate_candidate_audio_model](archive.md#validate_candidate_audio_model)
-- [validate_candidate_audio_take_groups](archive.md#validate_candidate_audio_take_groups)
-- [validate_draft_audio_model](archive.md#validate_draft_audio_model)
-- [validate_draft_audio_render_migrations](migrate.md#validate_draft_audio_render_migrations)
-- [validate_draft_audio_render_score_edits](migrate.md#validate_draft_audio_render_score_edits)
-- [validate_ostfp_audio_model](archive.md#validate_ostfp_audio_model)
-- [validate_ostfp_audio_take_groups](archive.md#validate_ostfp_audio_take_groups)
-- [verify_baseline_audio_render_projection](migrate.md#verify_baseline_audio_render_projection)
-- [verify_candidate_audio_render_migration](migrate.md#verify_candidate_audio_render_migration)
-- [verify_draft_audio_render_migration](migrate.md#verify_draft_audio_render_migration)
-- [verify_draft_audio_render_score_edit](migrate.md#verify_draft_audio_render_score_edit)
-- [verify_draft_candidate_render_replacement](generation.md#verify_draft_candidate_render_replacement)
-- [verify_draft_dsp_fallback_replacement](audio.md#verify_draft_dsp_fallback_replacement)
-- [verify_draft_render_replacement_package_scope](generation.md#verify_draft_render_replacement_package_scope)
-- [write_candidate_audio_comp_selection](archive.md#write_candidate_audio_comp_selection)
-- [write_ostfp_audio_comp_selection](archive.md#write_ostfp_audio_comp_selection)
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension) | Guarda una nueva extensión del anfitrión en una sesión de producción existente. | Obtén el paquete con la extensión añadida al documento Production compatible. |
+| [adopt_draft_render_replacement_candidate](generation.md#adopt_draft_render_replacement_candidate) | Sustituye un render antiguo por un candidato verificado. | Obtén el estado de adopción del intercambio de render compatible. |
+| [AudioModelPlaybackError](archive.md#audiomodelplaybackerror) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
+| [BaselineAudioRenderProjectionValidation](migrate.md#baselineaudiorenderprojectionvalidation) | Reproduce y comprueba la proyección de un render a 5.4. | Repite la proyección y coteja documentos y referencias de un render o del conjunto. |
+| [BaselineAudioRenderProjectionVerification](migrate.md#baselineaudiorenderprojectionverification) | Reproduce y comprueba la proyección de un render a 5.4. | Repite la proyección y coteja documentos y referencias de un render o del conjunto. |
+| [CandidateAudioCompRenderReference](archive.md#candidateaudiocomprenderreference) | Identifica qué renders dependen de la toma vocal seleccionada. | Obtén el ID del montaje guardado y las referencias de render que requieren revisión. |
+| [CandidateAudioCompSelectionInspection](archive.md#candidateaudiocompselectioninspection) | Identifica qué renders dependen de la toma vocal seleccionada. | Obtén el ID del montaje guardado y las referencias de render que requieren revisión. |
+| [CandidateAudioRenderMigrationVerification](migrate.md#candidateaudiorendermigrationverification) | Verifica la procedencia de un render migrado a un formato candidato. | Repite la migración desde los materiales históricos del borrador y compara el ZIP de destino byte a byte. |
+| [CandidateRenderDependency](generation.md#candidaterenderdependency) | Comprueba de qué recursos y documentos depende un render candidato. | Enumera las dependencias referenciadas para elegir qué aportar a la verificación. |
+| [DraftAudioModelDeferredRender](archive.md#draftaudiomodeldeferredrender) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
+| [DraftAudioModelDiagnostic](archive.md#draftaudiomodeldiagnostic) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
+| [DraftAudioModelValidation](archive.md#draftaudiomodelvalidation) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
+| [DraftAudioRenderMigrationDiagnostic](migrate.md#draftaudiorendermigrationdiagnostic) | Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos. | Inspecciona el conjunto o coteja un render con el proyecto de origen para localizar discrepancias. |
+| [DraftAudioRenderMigrationValidation](migrate.md#draftaudiorendermigrationvalidation) | Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos. | Inspecciona el conjunto o coteja un render con el proyecto de origen para localizar discrepancias. |
+| [DraftAudioRenderMigrationVerification](migrate.md#draftaudiorendermigrationverification) | Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos. | Inspecciona el conjunto o coteja un render con el proyecto de origen para localizar discrepancias. |
+| [DraftAudioRenderProvenanceDiagnostic](migrate.md#draftaudiorenderprovenancediagnostic) | Rastrea el origen de un render de audio a través de varias migraciones. | Sigue la procedencia hasta el límite indicado y consulta las etapas verificadas y sus diagnósticos. |
+| [DraftAudioRenderProvenanceHop](migrate.md#draftaudiorenderprovenancehop) | Rastrea el origen de un render de audio a través de varias migraciones. | Sigue la procedencia hasta el límite indicado y consulta las etapas verificadas y sus diagnósticos. |
+| [DraftAudioRenderProvenanceInspection](migrate.md#draftaudiorenderprovenanceinspection) | Rastrea el origen de un render de audio a través de varias migraciones. | Sigue la procedencia hasta el límite indicado y consulta las etapas verificadas y sus diagnósticos. |
+| [DraftAudioRenderProvenanceLimits](migrate.md#draftaudiorenderprovenancelimits) | Rastrea el origen de un render de audio a través de varias migraciones. | Sigue la procedencia hasta el límite indicado y consulta las etapas verificadas y sus diagnósticos. |
+| [DraftCandidateRenderDependencies](generation.md#draftcandidaterenderdependencies) | Comprueba de qué recursos y documentos depende un render candidato. | Enumera las dependencias referenciadas para elegir qué aportar a la verificación. |
+| [DraftCandidateRenderReplacementVerification](generation.md#draftcandidaterenderreplacementverification) | Revisa el impacto de sustituir un render antes de aceptar la propuesta. | Coteja las dependencias compatibles y las diferencias del paquete, incluido el audio guardado que se inspecciona. |
+| [DraftDspFallbackReplacement](audio.md#draftdspfallbackreplacement) | Revisa la sustitución de un render de respaldo de DSP obsoleto. | Compara el respaldo existente con la sustitución propuesta antes de decidir si la aceptas. |
+| [inspect_candidate_audio_comp_selection](archive.md#inspect_candidate_audio_comp_selection) | Identifica qué renders dependen de la toma vocal seleccionada. | Obtén el ID del montaje guardado y las referencias de render que requieren revisión. |
+| [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance) | Rastrea el origen de un render de audio a través de varias migraciones. | Sigue la procedencia hasta el límite indicado y consulta las etapas verificadas y sus diagnósticos. |
+| [inspect_draft_candidate_render_dependencies](generation.md#inspect_draft_candidate_render_dependencies) | Comprueba de qué recursos y documentos depende un render candidato. | Enumera las dependencias referenciadas para elegir qué aportar a la verificación. |
+| [inspect_ostfp_audio_comp_selection](archive.md#inspect_ostfp_audio_comp_selection) | Identifica qué renders dependen de la toma vocal seleccionada. | Obtén el ID del montaje guardado y las referencias de render que requieren revisión. |
+| [inspect_ostfp_production_host_extension](archive.md#inspect_ostfp_production_host_extension) | Entrega los datos de una extensión del anfitrión a un adaptador compatible. | Identifica los datos de la extensión y su documento. El adaptador interpreta el formato interno. |
+| [OstfpAudioCropCheck](archive.md#ostfpaudiocropcheck) | Verifica el recorte, la ganancia y los fundidos de una toma del montaje. | Compara las regiones candidatas y de salida con sus ID, el resultado del cotejo y los intervalos de frames esperados. |
+| [OstfpAudioSelectionDiagnostic](archive.md#ostfpaudioselectiondiagnostic) | Verifica el recorte, la ganancia y los fundidos de una toma del montaje. | Compara las regiones candidatas y de salida con sus ID, el resultado del cotejo y los intervalos de frames esperados. |
+| [OstfpAudioTakeGroupValidation](archive.md#ostfpaudiotakegroupvalidation) | Detecta referencias rotas a grupos de tomas o montajes antes de reproducir. | Localiza problemas de pertenencia y selección en un documento Production compatible. |
+| [OstfpAudioVisitGroup](archive.md#ostfpaudiovisitgroup) | Averigua qué toma y pasaje suenan durante repeticiones o saltos. | Asocia cada Visit con su intervalo en la partitura y sigue el montaje elegido y los tramos de los recursos usados. |
+| [OstfpAudioVisitInspection](archive.md#ostfpaudiovisitinspection) | Averigua qué toma y pasaje suenan durante repeticiones o saltos. | Asocia cada Visit con su intervalo en la partitura y sigue el montaje elegido y los tramos de los recursos usados. |
+| [OstfpAudioVisitSegment](archive.md#ostfpaudiovisitsegment) | Averigua qué toma y pasaje suenan durante repeticiones o saltos. | Asocia cada Visit con su intervalo en la partitura y sigue el montaje elegido y los tramos de los recursos usados. |
+| [OstfpAudioVisitSlice](archive.md#ostfpaudiovisitslice) | Averigua qué toma y pasaje suenan durante repeticiones o saltos. | Asocia cada Visit con su intervalo en la partitura y sigue el montaje elegido y los tramos de los recursos usados. |
+| [OstfpAutomationValue](archive.md#ostfpautomationvalue) | Muestra qué valor de parámetro se aplica en la posición del cursor. | Relaciona el carril y el destino de control con el origen del valor y el resultado evaluado. |
+| [OstfpFitPhase](archive.md#ostfpfitphase) | Localiza el punto de lectura al empezar a reproducir dentro de una región de audio. | Consulta las fases inicial y final y las fracciones de frame para decidir el redondeo y cómo tratar el final del recurso. |
+| [OstfpFrameFraction](archive.md#ostfpframefraction) | Localiza el punto de lectura al empezar a reproducir dentro de una región de audio. | Consulta las fases inicial y final y las fracciones de frame para decidir el redondeo y cómo tratar el final del recurso. |
+| [OstfpLiveAudioInspection](archive.md#ostfpliveaudioinspection) | Elige una toma durante la ejecución según la selección manual o el orden de activación. | Indica las condiciones de selección en vivo y consulta el montaje, la región elegida y los motivos de cualquier alternativa. |
+| [OstfpNativePhase](archive.md#ostfpnativephase) | Localiza el punto de lectura al empezar a reproducir dentro de una región de audio. | Consulta las fases inicial y final y las fracciones de frame para decidir el redondeo y cómo tratar el final del recurso. |
+| [OstfpNativeStateInspection](archive.md#ostfpnativestateinspection) | Busca el recurso necesario para restaurar el estado guardado de un complemento. | Relaciona el recurso de estado con el dispositivo y comprueba su disponibilidad antes de entregarlo al anfitrión. |
+| [OstfpPlaybackAtInspection](archive.md#ostfpplaybackatinspection) | Muestra las regiones candidatas y el estado de silencio en un tick concreto. | Sigue la selección y las rutas para determinar qué regiones y canales pueden sonar. |
+| [OstfpPlaybackAtRegion](archive.md#ostfpplaybackatregion) | Muestra las regiones candidatas y el estado de silencio en un tick concreto. | Sigue la selección y las rutas para determinar qué regiones y canales pueden sonar. |
+| [OstfpPlaybackDeviceState](archive.md#ostfpplaybackdevicestate) | Muestra el orden y el estado guardados de los efectos de la mesa de mezclas. | Consulta los dispositivos activos o en bypass y el complemento y estado declarados para cada ranura. |
+| [OstfpPlaybackInspection](archive.md#ostfpplaybackinspection) | Enumera el recurso de audio seleccionado para cada región de la canción. | Usa las selecciones guardadas y los problemas detectados para identificar regiones reproducibles. |
+| [OstfpPlaybackNativeState](archive.md#ostfpplaybacknativestate) | Busca el recurso necesario para restaurar el estado guardado de un complemento. | Relaciona el recurso de estado con el dispositivo y comprueba su disponibilidad antes de entregarlo al anfitrión. |
+| [OstfpPlaybackRegionInspection](archive.md#ostfpplaybackregioninspection) | Enumera el recurso de audio seleccionado para cada región de la canción. | Usa las selecciones guardadas y los problemas detectados para identificar regiones reproducibles. |
+| [OstfpPlaybackRouteAt](archive.md#ostfpplaybackrouteat) | Sigue la ruta de audio de un canal hasta la salida principal. | Sigue las conexiones de entrada y salida para localizar rutas ausentes y otros problemas detectados. |
+| [OstfpPlaybackRoutingAt](archive.md#ostfpplaybackroutingat) | Sigue la ruta de audio de un canal hasta la salida principal. | Sigue las conexiones de entrada y salida para localizar rutas ausentes y otros problemas detectados. |
+| [OstfpPortableDeviceInspection](archive.md#ostfpportabledeviceinspection) | Examina el grafo y las conexiones necesarios para ejecutar un dispositivo con Portable DSP. | Identifica nodos de salida, recursos referenciados y cadenas laterales necesarias para preparar la ejecución. |
+| [OstfpPortableRoutingInspection](archive.md#ostfpportableroutinginspection) | Examina el grafo y las conexiones necesarios para ejecutar un dispositivo con Portable DSP. | Identifica nodos de salida, recursos referenciados y cadenas laterales necesarias para preparar la ejecución. |
+| [OstfpProductionDeviceSlot](archive.md#ostfpproductiondeviceslot) | Muestra el orden y el estado guardados de los efectos de la mesa de mezclas. | Consulta los dispositivos activos o en bypass y el complemento y estado declarados para cada ranura. |
+| [OstfpProductionHostExtension](archive.md#ostfpproductionhostextension) | Entrega los datos de una extensión del anfitrión a un adaptador compatible. | Identifica los datos de la extensión y su documento. El adaptador interpreta el formato interno. |
+| [OstfpProductionRoute](archive.md#ostfpproductionroute) | Sigue la ruta de audio de un canal hasta la salida principal. | Sigue las conexiones de entrada y salida para localizar rutas ausentes y otros problemas detectados. |
+| [OstfpProductionRoutingInspection](archive.md#ostfpproductionroutinginspection) | Sigue la ruta de audio de un canal hasta la salida principal. | Sigue las conexiones de entrada y salida para localizar rutas ausentes y otros problemas detectados. |
+| [OstfpProductionRoutingIssue](archive.md#ostfpproductionroutingissue) | Sigue la ruta de audio de un canal hasta la salida principal. | Sigue las conexiones de entrada y salida para localizar rutas ausentes y otros problemas detectados. |
+| [OstfpRenderAlternativeInspection](archive.md#ostfprenderalternativeinspection) | Busca audio de respaldo cuando un complemento no esté disponible. | Identifica el dispositivo o región asociados al recurso y consulta su disponibilidad. |
+| [OstfpResourceMetadataIssue](archive.md#ostfpresourcemetadataissue) | Averigua por qué no se puede usar un recurso referenciado por un grafo o documento auxiliar. | Sigue el origen, el destino, el estado de resolución y los problemas de metadatos. |
+| [OstfpResourceUseInspection](archive.md#ostfpresourceuseinspection) | Averigua por qué no se puede usar un recurso referenciado por un grafo o documento auxiliar. | Sigue el origen, el destino, el estado de resolución y los problemas de metadatos. |
+| [OstfpSidechainInspection](archive.md#ostfpsidechaininspection) | Comprueba qué rutas de señal siguen activas con solo o cadena lateral. | Examina los canales fuente seleccionados, las conexiones de cadena lateral y su estado de activación. |
+| [OstfpSoloInspection](archive.md#ostfpsoloinspection) | Comprueba qué rutas de señal siguen activas con solo o cadena lateral. | Examina los canales fuente seleccionados, las conexiones de cadena lateral y su estado de activación. |
+| [OstfpStoredRenderersInspection](archive.md#ostfpstoredrenderersinspection) | Busca audio de respaldo cuando un complemento no esté disponible. | Identifica el dispositivo o región asociados al recurso y consulta su disponibilidad. |
+| [remove_candidate_production_host_extension](archive.md#remove_candidate_production_host_extension) | Elimina del proyecto una extensión concreta del anfitrión. | Obtén el paquete sin la extensión identificada de forma inequívoca. |
+| [replace_candidate_production_host_extension](archive.md#replace_candidate_production_host_extension) | Aplica al proyecto la configuración revisada de una extensión del anfitrión. | Obtén un paquete con los datos de la extensión actualizados. El anfitrión los interpreta y determina su compatibilidad. |
+| [transfer_reviewed_production_host_extension](archive.md#transfer_reviewed_production_host_extension) | Aplica al proyecto la configuración revisada de una extensión del anfitrión. | Obtén un paquete con los datos de la extensión actualizados. El anfitrión los interpreta y determina su compatibilidad. |
+| [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections) | Reproduce y comprueba la proyección de un render a 5.4. | Repite la proyección y coteja documentos y referencias de un render o del conjunto. |
+| [validate_candidate_audio_model](archive.md#validate_candidate_audio_model) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
+| [validate_candidate_audio_take_groups](archive.md#validate_candidate_audio_take_groups) | Detecta referencias rotas a grupos de tomas o montajes antes de reproducir. | Localiza problemas de pertenencia y selección en un documento Production compatible. |
+| [validate_draft_audio_model](archive.md#validate_draft_audio_model) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
+| [validate_draft_audio_render_migrations](migrate.md#validate_draft_audio_render_migrations) | Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos. | Inspecciona el conjunto o coteja un render con el proyecto de origen para localizar discrepancias. |
+| [validate_draft_audio_render_score_edits](migrate.md#validate_draft_audio_render_score_edits) | Comprueba los registros de render reemitidos tras editar metadatos de la partitura. | Verifica el vínculo con la instantánea anterior a la edición para un destino o para todo el conjunto. |
+| [validate_ostfp_audio_model](archive.md#validate_ostfp_audio_model) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
+| [validate_ostfp_audio_take_groups](archive.md#validate_ostfp_audio_take_groups) | Detecta referencias rotas a grupos de tomas o montajes antes de reproducir. | Localiza problemas de pertenencia y selección en un documento Production compatible. |
+| [verify_baseline_audio_render_projection](migrate.md#verify_baseline_audio_render_projection) | Reproduce y comprueba la proyección de un render a 5.4. | Repite la proyección y coteja documentos y referencias de un render o del conjunto. |
+| [verify_candidate_audio_render_migration](migrate.md#verify_candidate_audio_render_migration) | Verifica la procedencia de un render migrado a un formato candidato. | Repite la migración desde los materiales históricos del borrador y compara el ZIP de destino byte a byte. |
+| [verify_draft_audio_render_migration](migrate.md#verify_draft_audio_render_migration) | Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos. | Inspecciona el conjunto o coteja un render con el proyecto de origen para localizar discrepancias. |
+| [verify_draft_audio_render_score_edit](migrate.md#verify_draft_audio_render_score_edit) | Comprueba los registros de render reemitidos tras editar metadatos de la partitura. | Verifica el vínculo con la instantánea anterior a la edición para un destino o para todo el conjunto. |
+| [verify_draft_candidate_render_replacement](generation.md#verify_draft_candidate_render_replacement) | Revisa el impacto de sustituir un render antes de aceptar la propuesta. | Coteja las dependencias compatibles y las diferencias del paquete, incluido el audio guardado que se inspecciona. |
+| [verify_draft_dsp_fallback_replacement](audio.md#verify_draft_dsp_fallback_replacement) | Revisa la sustitución de un render de respaldo de DSP obsoleto. | Compara el respaldo existente con la sustitución propuesta antes de decidir si la aceptas. |
+| [verify_draft_render_replacement_package_scope](generation.md#verify_draft_render_replacement_package_scope) | Revisa el impacto de sustituir un render antes de aceptar la propuesta. | Coteja las dependencias compatibles y las diferencias del paquete, incluido el audio guardado que se inspecciona. |
+| [write_candidate_audio_comp_selection](archive.md#write_candidate_audio_comp_selection) | Cambia el montaje de audio que estará seleccionado al reabrir el proyecto. | Obtén el paquete con la selección actualizada. El motor de reproducción se encarga de ensamblar el audio. |
+| [write_ostfp_audio_comp_selection](archive.md#write_ostfp_audio_comp_selection) | Cambia el montaje de audio que estará seleccionado al reabrir el proyecto. | Obtén el paquete con la selección actualizada. El motor de reproducción se encarga de ensamblar el audio. |
 
 <a id="expression--dsp"></a>
 ### Expresión y DSP
 
 [Ver el área en el mapa](../../../../../OVERVIEW.es.md#sound)
 
-- [adopt_draft_dsp_fallback_replacement](generation.md#adopt_draft_dsp_fallback_replacement)
-- [DraftDspFallbackReplacement](audio.md#draftdspfallbackreplacement)
-- [interpret_expression_velocity](audio.md#interpret_expression_velocity)
-- [OstfpPortableDeviceInspection](archive.md#ostfpportabledeviceinspection)
-- [OstfpPortableRoutingInspection](archive.md#ostfpportableroutinginspection)
-- [render_portable_dsp_serial](audio.md#render_portable_dsp_serial)
-- [sample_expression_source_lane](audio.md#sample_expression_source_lane)
-- [verify_draft_dsp_fallback_replacement](audio.md#verify_draft_dsp_fallback_replacement)
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [adopt_draft_dsp_fallback_replacement](generation.md#adopt_draft_dsp_fallback_replacement) | Adopta un candidato generado que utiliza un render de respaldo de DSP. | Comprueba el recurso de respaldo y su vínculo antes de efectuar la adopción compatible. |
+| [DraftDspFallbackReplacement](audio.md#draftdspfallbackreplacement) | Revisa la sustitución de un render de respaldo de DSP obsoleto. | Compara el respaldo existente con la sustitución propuesta antes de decidir si la aceptas. |
+| [interpret_expression_velocity](audio.md#interpret_expression_velocity) | Usar la expresión para proponer una velocidad MIDI. | Evalúa la velocidad para las condiciones de Expression compatibles. Para editar la nota guardada, usa una operación de escritura. |
+| [OstfpPortableDeviceInspection](archive.md#ostfpportabledeviceinspection) | Examina el grafo y las conexiones necesarios para ejecutar un dispositivo con Portable DSP. | Identifica nodos de salida, recursos referenciados y cadenas laterales necesarias para preparar la ejecución. |
+| [OstfpPortableRoutingInspection](archive.md#ostfpportableroutinginspection) | Examina el grafo y las conexiones necesarios para ejecutar un dispositivo con Portable DSP. | Identifica nodos de salida, recursos referenciados y cadenas laterales necesarias para preparar la ejecución. |
+| [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) | Aplicar ganancia, retardo, recorte duro o saturación suave guardados al audio | Aporta PCM en coma flotante con frecuencia y canales compatibles. Obtén el PCM procesado, la compensación, la cola y, en salidas parciales, los frames completados. |
+| [sample_expression_source_lane](audio.md#sample_expression_source_lane) | Leer un carril de expresión en una posición de la partitura. | Evalúa la pista de automatización compatible según la interpolación guardada antes de aplicar el valor a su destino. |
+| [verify_draft_dsp_fallback_replacement](audio.md#verify_draft_dsp_fallback_replacement) | Revisa la sustitución de un render de respaldo de DSP obsoleto. | Compara el respaldo existente con la sustitución propuesta antes de decidir si la aceptas. |
 
 <a id="distributed-session"></a>
 ### Sesión distribuida
 
 [Ver el área en el mapa](../../../../../OVERVIEW.es.md#session)
 
-- [attach_draft_session_snapshot](sessions.md#attach_draft_session_snapshot)
-- [author_baseline_prepared_session](sessions.md#author_baseline_prepared_session)
-- [author_draft_session_snapshot](sessions.md#author_draft_session_snapshot)
-- [BaselinePreparedSession](sessions.md#baselinepreparedsession)
-- [BaselinePreparedSessionProjection](migrate.md#baselinepreparedsessionprojection)
-- [BaselinePreparedSessionProjectionVerification](migrate.md#baselinepreparedsessionprojectionverification)
-- [commit_baseline_session_state_event](sessions.md#commit_baseline_session_state_event)
-- [DraftSessionSnapshotVerification](sessions.md#draftsessionsnapshotverification)
-- [initialize_baseline_session_history](sessions.md#initialize_baseline_session_history)
-- [inspect_baseline_session_state_event](sessions.md#inspect_baseline_session_state_event)
-- [project_draft_session_lifecycle_to_baseline](sessions.md#project_draft_session_lifecycle_to_baseline)
-- [read_baseline_session_history](sessions.md#read_baseline_session_history)
-- [verify_baseline_prepared_session_projection](migrate.md#verify_baseline_prepared_session_projection)
-- [verify_baseline_session_state_history](sessions.md#verify_baseline_session_state_history)
-- [verify_draft_session_lifecycle](sessions.md#verify_draft_session_lifecycle)
-- [verify_draft_session_snapshot](sessions.md#verify_draft_session_snapshot)
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [attach_draft_session_snapshot](sessions.md#attach_draft_session_snapshot) | Prepara el mismo material inicial para todos los músicos. | Crea una instantánea de sesión preparada y adjúntala al paquete conservando sus demás miembros. |
+| [author_baseline_prepared_session](sessions.md#author_baseline_prepared_session) | Prepara una partitura común para participantes que usan 5.4. | Crea una instantánea preparada 0.7 que vincula participantes y partitura sin fijar una posición inicial. |
+| [author_draft_session_snapshot](sessions.md#author_draft_session_snapshot) | Prepara el mismo material inicial para todos los músicos. | Crea una instantánea de sesión preparada y adjúntala al paquete conservando sus demás miembros. |
+| [BaselinePreparedSession](sessions.md#baselinepreparedsession) | Prepara una partitura común para participantes que usan 5.4. | Crea una instantánea preparada 0.7 que vincula participantes y partitura sin fijar una posición inicial. |
+| [BaselinePreparedSessionProjection](migrate.md#baselinepreparedsessionprojection) | Permite que otro participante verifique una sesión proyectada para un anfitrión 5.4. | Reemite el historial de estados en la versión 0.7. Para verificar la proyección, aporta la lista de participantes por separado. |
+| [BaselinePreparedSessionProjectionVerification](migrate.md#baselinepreparedsessionprojectionverification) | Permite que otro participante verifique una sesión proyectada para un anfitrión 5.4. | Reemite el historial de estados en la versión 0.7. Para verificar la proyección, aporta la lista de participantes por separado. |
+| [commit_baseline_session_state_event](sessions.md#commit_baseline_session_state_event) | Registra los cambios de sesión para recuperarlos al reiniciar. | Inicializa un historial, confirma los eventos aceptados y recupera los cambios registrados. |
+| [DraftSessionSnapshotVerification](sessions.md#draftsessionsnapshotverification) | Comprueba que la instantánea de sesión corresponde al proyecto antes de reproducirlo. | Verifica su vínculo con los materiales aportados. |
+| [initialize_baseline_session_history](sessions.md#initialize_baseline_session_history) | Registra los cambios de sesión para recuperarlos al reiniciar. | Inicializa un historial, confirma los eventos aceptados y recupera los cambios registrados. |
+| [inspect_baseline_session_state_event](sessions.md#inspect_baseline_session_state_event) | Decide si se puede aceptar un cambio de estado de un participante. | Coteja el evento 0.7 con la revisión que conserva el anfitrión. |
+| [project_draft_session_lifecycle_to_baseline](sessions.md#project_draft_session_lifecycle_to_baseline) | Permite que otro participante verifique una sesión proyectada para un anfitrión 5.4. | Reemite el historial de estados en la versión 0.7. Para verificar la proyección, aporta la lista de participantes por separado. |
+| [read_baseline_session_history](sessions.md#read_baseline_session_history) | Registra los cambios de sesión para recuperarlos al reiniciar. | Inicializa un historial, confirma los eventos aceptados y recupera los cambios registrados. |
+| [verify_baseline_prepared_session_projection](migrate.md#verify_baseline_prepared_session_projection) | Permite que otro participante verifique una sesión proyectada para un anfitrión 5.4. | Reemite el historial de estados en la versión 0.7. Para verificar la proyección, aporta la lista de participantes por separado. |
+| [verify_baseline_session_state_history](sessions.md#verify_baseline_session_state_history) | Verifica el estado de una sesión con los registros de inicio y parada. | En 0.7, deriva el estado de una instantánea preparada de confianza y sus eventos. En el borrador, contrástalo con los permisos autenticados por el anfitrión. |
+| [verify_draft_session_lifecycle](sessions.md#verify_draft_session_lifecycle) | Verifica el estado de una sesión con los registros de inicio y parada. | En 0.7, deriva el estado de una instantánea preparada de confianza y sus eventos. En el borrador, contrástalo con los permisos autenticados por el anfitrión. |
+| [verify_draft_session_snapshot](sessions.md#verify_draft_session_snapshot) | Comprueba que la instantánea de sesión corresponde al proyecto antes de reproducirlo. | Verifica su vínculo con los materiales aportados. |
 
 <a id="efficient-exchange"></a>
 ### Eficiente intercambio
 
 [Ver el área en el mapa](../../../../../OVERVIEW.es.md#exchange)
 
-- [advance_efficient_proposal_status](exchange.md#advance_efficient_proposal_status)
-- [assemble_efficient_blob](exchange.md#assemble_efficient_blob)
-- [BoundInventoryInspection](exchange.md#boundinventoryinspection)
-- [check_efficient_proposal_resources](exchange.md#check_efficient_proposal_resources)
-- [EfficientBlobChunk](exchange.md#efficientblobchunk)
-- [EfficientBlobRequest](exchange.md#efficientblobrequest)
-- [EfficientCheckpointRecord](exchange.md#efficientcheckpointrecord)
-- [EfficientCheckpointStorage](exchange.md#efficientcheckpointstorage)
-- [EfficientCheckpointWrite](exchange.md#efficientcheckpointwrite)
-- [EfficientCommitHost](exchange.md#efficientcommithost)
-- [EfficientCommitReceipt](exchange.md#efficientcommitreceipt)
-- [EfficientCommitRequest](exchange.md#efficientcommitrequest)
-- [EfficientCommitResult](exchange.md#efficientcommitresult)
-- [EfficientFragmentRequest](exchange.md#efficientfragmentrequest)
-- [EfficientFragmentResponse](exchange.md#efficientfragmentresponse)
-- [EfficientInventoryRequest](exchange.md#efficientinventoryrequest)
-- [EfficientProposalInspection](exchange.md#efficientproposalinspection)
-- [EfficientProposalResources](exchange.md#efficientproposalresources)
-- [EfficientProposalStatus](exchange.md#efficientproposalstatus)
-- [EfficientStatusDiagnostic](exchange.md#efficientstatusdiagnostic)
-- [EfficientTransactionRequest](exchange.md#efficienttransactionrequest)
-- [EfficientTransactionSnapshot](exchange.md#efficienttransactionsnapshot)
-- [EfficientTransactionStore](exchange.md#efficienttransactionstore)
-- [FragmentSelector](exchange.md#fragmentselector)
-- [FullProjectInventory](exchange.md#fullprojectinventory)
-- [inspect_bound_inventory](exchange.md#inspect_bound_inventory)
-- [inspect_efficient_blob_chunk](exchange.md#inspect_efficient_blob_chunk)
-- [inspect_efficient_blob_request](exchange.md#inspect_efficient_blob_request)
-- [inspect_efficient_commit_request](exchange.md#inspect_efficient_commit_request)
-- [inspect_efficient_commit_result](exchange.md#inspect_efficient_commit_result)
-- [inspect_efficient_fragment_request](exchange.md#inspect_efficient_fragment_request)
-- [inspect_efficient_fragment_response](exchange.md#inspect_efficient_fragment_response)
-- [inspect_efficient_inventory_request](exchange.md#inspect_efficient_inventory_request)
-- [inspect_efficient_inventory_response](exchange.md#inspect_efficient_inventory_response)
-- [inspect_efficient_proposal](exchange.md#inspect_efficient_proposal)
-- [inspect_efficient_proposal_status](exchange.md#inspect_efficient_proposal_status)
-- [inspect_efficient_transaction_request](exchange.md#inspect_efficient_transaction_request)
-- [InventoryBindingEvidence](exchange.md#inventorybindingevidence)
-- [InventoryMember](exchange.md#inventorymember)
-- [InventoryMemberAvailability](exchange.md#inventorymemberavailability)
-- [make_efficient_blob_chunk](exchange.md#make_efficient_blob_chunk)
-- [make_efficient_commit_result](exchange.md#make_efficient_commit_result)
-- [make_efficient_proposal](exchange.md#make_efficient_proposal)
-- [make_efficient_proposal_status](exchange.md#make_efficient_proposal_status)
-- [make_full_project_inventory](exchange.md#make_full_project_inventory)
-- [make_musical_snapshot_inventory](exchange.md#make_musical_snapshot_inventory)
-- [ProjectTransferInventory](exchange.md#projecttransferinventory)
-- [read_blob_range](exchange.md#read_blob_range)
-- [reconstruct_efficient_blob_recipe](exchange.md#reconstruct_efficient_blob_recipe)
-- [resolve_efficient_fragment](exchange.md#resolve_efficient_fragment)
-- [restore_efficient_blob_chunk](exchange.md#restore_efficient_blob_chunk)
-- [save_efficient_checkpoint](exchange.md#save_efficient_checkpoint)
-- [SqliteEfficientCheckpointStorage](exchange.md#sqliteefficientcheckpointstorage)
-- [verify_efficient_fragment_values](exchange.md#verify_efficient_fragment_values)
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [advance_efficient_proposal_status](exchange.md#advance_efficient_proposal_status) | Registra el estado de una propuesta de edición y comunícalo a otro participante. | Inicializa el estado, registra una transición o examina el estado recibido. Los diagnósticos señalan los problemas. |
+| [assemble_efficient_blob](exchange.md#assemble_efficient_blob) | Reconstruye un recurso recibido por fragmentos. | Recupera los bytes verificados del recurso a partir de los fragmentos o de la receta de reconstrucción. |
+| [BoundInventoryInspection](exchange.md#boundinventoryinspection) | Coteja el inventario recibido con los archivos locales. | Determina el alcance verificado al comparar el inventario con los materiales aportados. |
+| [check_efficient_proposal_resources](exchange.md#check_efficient_proposal_resources) | Comprueba que están disponibles los recursos necesarios para aceptar un cambio. | Coteja los recursos requeridos e identifica cuáles faltan. |
+| [EfficientBlobChunk](exchange.md#efficientblobchunk) | Examina los fragmentos transferidos de un recurso. | Lee la identidad y la posición de cada fragmento en el recurso. |
+| [EfficientBlobRequest](exchange.md#efficientblobrequest) | Consulta el intervalo de bytes de un recurso grande que necesita otro participante. | Usa la solicitud Blob para determinar qué bytes enviar. |
+| [EfficientCheckpointRecord](exchange.md#efficientcheckpointrecord) | Reanuda una transacción de edición interrumpida. | Lee, escribe o guarda un punto de control. Para SQLite, elige el adaptador de almacenamiento compatible. |
+| [EfficientCheckpointStorage](exchange.md#efficientcheckpointstorage) | Reanuda una transacción de edición interrumpida. | Lee, escribe o guarda un punto de control. Para SQLite, elige el adaptador de almacenamiento compatible. |
+| [EfficientCheckpointWrite](exchange.md#efficientcheckpointwrite) | Reanuda una transacción de edición interrumpida. | Lee, escribe o guarda un punto de control. Para SQLite, elige el adaptador de almacenamiento compatible. |
+| [EfficientCommitHost](exchange.md#efficientcommithost) | Gestiona el progreso y la confirmación de varias solicitudes de edición en el anfitrión. | Conserva las transacciones y sus resultados para gestionar solicitudes reenviadas. |
+| [EfficientCommitReceipt](exchange.md#efficientcommitreceipt) | Devuelve el resultado de una solicitud de confirmación de edición. | Crea o lee una respuesta con el resultado de la confirmación y su comprobante. |
+| [EfficientCommitRequest](exchange.md#efficientcommitrequest) | Examina una solicitud de confirmación recibida por el anfitrión. | Lee el destino y las condiciones solicitadas antes de cotejarlos con el estado actual. |
+| [EfficientCommitResult](exchange.md#efficientcommitresult) | Devuelve el resultado de una solicitud de confirmación de edición. | Crea o lee una respuesta con el resultado de la confirmación y su comprobante. |
+| [EfficientFragmentRequest](exchange.md#efficientfragmentrequest) | Devuelve solo la parte de la partitura solicitada por otro participante. | Identifica el destino y las condiciones de selección del fragmento. |
+| [EfficientFragmentResponse](exchange.md#efficientfragmentresponse) | Comprueba la respuesta de un fragmento antes de usarlo. | Lee la respuesta y pasa al validador la fuente con la que debe cotejar los valores. |
+| [EfficientInventoryRequest](exchange.md#efficientinventoryrequest) | Lee la solicitud de inventario de un colaborador. | Examina qué se solicitó para preparar la respuesta. |
+| [EfficientProposalInspection](exchange.md#efficientproposalinspection) | Intercambia propuestas de edición de la canción con un colaborador. | Crea la propuesta al enviarla y examina su destino y sus cambios al recibirla. El anfitrión confirma las ediciones aceptadas. |
+| [EfficientProposalResources](exchange.md#efficientproposalresources) | Comprueba que están disponibles los recursos necesarios para aceptar un cambio. | Coteja los recursos requeridos e identifica cuáles faltan. |
+| [EfficientProposalStatus](exchange.md#efficientproposalstatus) | Registra el estado de una propuesta de edición y comunícalo a otro participante. | Inicializa el estado, registra una transición o examina el estado recibido. Los diagnósticos señalan los problemas. |
+| [EfficientStatusDiagnostic](exchange.md#efficientstatusdiagnostic) | Registra el estado de una propuesta de edición y comunícalo a otro participante. | Inicializa el estado, registra una transición o examina el estado recibido. Los diagnósticos señalan los problemas. |
+| [EfficientTransactionRequest](exchange.md#efficienttransactionrequest) | Consulta el estado de una transacción de edición anterior. | Devuelve el estado de la transacción indicada mediante la solicitud y la instantánea de estado. |
+| [EfficientTransactionSnapshot](exchange.md#efficienttransactionsnapshot) | Consulta el estado de una transacción de edición anterior. | Devuelve el estado de la transacción indicada mediante la solicitud y la instantánea de estado. |
+| [EfficientTransactionStore](exchange.md#efficienttransactionstore) | Gestiona el progreso y la confirmación de varias solicitudes de edición en el anfitrión. | Conserva las transacciones y sus resultados para gestionar solicitudes reenviadas. |
+| [FragmentSelector](exchange.md#fragmentselector) | Devuelve solo la parte de la partitura solicitada por otro participante. | Identifica el destino y las condiciones de selección del fragmento. |
+| [FullProjectInventory](exchange.md#fullprojectinventory) | Enumera los archivos necesarios para entregar un proyecto. | Prepara el inventario del paquete completo y compáralo con lo que ya tiene el destinatario. |
+| [inspect_bound_inventory](exchange.md#inspect_bound_inventory) | Coteja el inventario recibido con los archivos locales. | Determina el alcance verificado al comparar el inventario con los materiales aportados. |
+| [inspect_efficient_blob_chunk](exchange.md#inspect_efficient_blob_chunk) | Examina los fragmentos transferidos de un recurso. | Lee la identidad y la posición de cada fragmento en el recurso. |
+| [inspect_efficient_blob_request](exchange.md#inspect_efficient_blob_request) | Consulta el intervalo de bytes de un recurso grande que necesita otro participante. | Usa la solicitud Blob para determinar qué bytes enviar. |
+| [inspect_efficient_commit_request](exchange.md#inspect_efficient_commit_request) | Examina una solicitud de confirmación recibida por el anfitrión. | Lee el destino y las condiciones solicitadas antes de cotejarlos con el estado actual. |
+| [inspect_efficient_commit_result](exchange.md#inspect_efficient_commit_result) | Devuelve el resultado de una solicitud de confirmación de edición. | Crea o lee una respuesta con el resultado de la confirmación y su comprobante. |
+| [inspect_efficient_fragment_request](exchange.md#inspect_efficient_fragment_request) | Devuelve solo la parte de la partitura solicitada por otro participante. | Identifica el destino y las condiciones de selección del fragmento. |
+| [inspect_efficient_fragment_response](exchange.md#inspect_efficient_fragment_response) | Comprueba la respuesta de un fragmento antes de usarlo. | Lee la respuesta y pasa al validador la fuente con la que debe cotejar los valores. |
+| [inspect_efficient_inventory_request](exchange.md#inspect_efficient_inventory_request) | Lee la solicitud de inventario de un colaborador. | Examina qué se solicitó para preparar la respuesta. |
+| [inspect_efficient_inventory_response](exchange.md#inspect_efficient_inventory_response) | Consulta qué abarca un inventario de proyecto recibido. | Lee los destinos de transferencia declarados antes de obtener los recursos. |
+| [inspect_efficient_proposal](exchange.md#inspect_efficient_proposal) | Intercambia propuestas de edición de la canción con un colaborador. | Crea la propuesta al enviarla y examina su destino y sus cambios al recibirla. El anfitrión confirma las ediciones aceptadas. |
+| [inspect_efficient_proposal_status](exchange.md#inspect_efficient_proposal_status) | Registra el estado de una propuesta de edición y comunícalo a otro participante. | Inicializa el estado, registra una transición o examina el estado recibido. Los diagnósticos señalan los problemas. |
+| [inspect_efficient_transaction_request](exchange.md#inspect_efficient_transaction_request) | Consulta el estado de una transacción de edición anterior. | Devuelve el estado de la transacción indicada mediante la solicitud y la instantánea de estado. |
+| [InventoryBindingEvidence](exchange.md#inventorybindingevidence) | Coteja el inventario recibido con los archivos locales. | Determina el alcance verificado al comparar el inventario con los materiales aportados. |
+| [InventoryMember](exchange.md#inventorymember) | Decide qué recursos adquirir para una transferencia. | Consulta las identidades y la disponibilidad de los miembros para seleccionar los que faltan. |
+| [InventoryMemberAvailability](exchange.md#inventorymemberavailability) | Decide qué recursos adquirir para una transferencia. | Consulta las identidades y la disponibilidad de los miembros para seleccionar los que faltan. |
+| [make_efficient_blob_chunk](exchange.md#make_efficient_blob_chunk) | Envía solo la parte necesaria de un recurso grande. | Lee el intervalo de bytes indicado. Para intercambiarlo, utiliza la operación que crea fragmentos. |
+| [make_efficient_commit_result](exchange.md#make_efficient_commit_result) | Devuelve el resultado de una solicitud de confirmación de edición. | Crea o lee una respuesta con el resultado de la confirmación y su comprobante. |
+| [make_efficient_proposal](exchange.md#make_efficient_proposal) | Intercambia propuestas de edición de la canción con un colaborador. | Crea la propuesta al enviarla y examina su destino y sus cambios al recibirla. El anfitrión confirma las ediciones aceptadas. |
+| [make_efficient_proposal_status](exchange.md#make_efficient_proposal_status) | Registra el estado de una propuesta de edición y comunícalo a otro participante. | Inicializa el estado, registra una transición o examina el estado recibido. Los diagnósticos señalan los problemas. |
+| [make_full_project_inventory](exchange.md#make_full_project_inventory) | Enumera los archivos necesarios para entregar un proyecto. | Prepara el inventario del paquete completo y compáralo con lo que ya tiene el destinatario. |
+| [make_musical_snapshot_inventory](exchange.md#make_musical_snapshot_inventory) | Comparte la composición de una instantánea musical para generación o colaboración. | Crea un inventario de transferencia para el alcance seleccionado. La instantánea musical y el proyecto completo tienen alcances distintos. |
+| [ProjectTransferInventory](exchange.md#projecttransferinventory) | Comparte la composición de una instantánea musical para generación o colaboración. | Crea un inventario de transferencia para el alcance seleccionado. La instantánea musical y el proyecto completo tienen alcances distintos. |
+| [read_blob_range](exchange.md#read_blob_range) | Envía solo la parte necesaria de un recurso grande. | Lee el intervalo de bytes indicado. Para intercambiarlo, utiliza la operación que crea fragmentos. |
+| [reconstruct_efficient_blob_recipe](exchange.md#reconstruct_efficient_blob_recipe) | Reconstruye un recurso recibido por fragmentos. | Recupera los bytes verificados del recurso a partir de los fragmentos o de la receta de reconstrucción. |
+| [resolve_efficient_fragment](exchange.md#resolve_efficient_fragment) | Localiza los datos locales indicados en una solicitud de fragmento. | Resuelve el selector para preparar la respuesta. |
+| [restore_efficient_blob_chunk](exchange.md#restore_efficient_blob_chunk) | Accede a los bytes de un fragmento transferido. | Extrae los datos del fragmento recibido para reconstruir el recurso. |
+| [save_efficient_checkpoint](exchange.md#save_efficient_checkpoint) | Reanuda una transacción de edición interrumpida. | Lee, escribe o guarda un punto de control. Para SQLite, elige el adaptador de almacenamiento compatible. |
+| [SqliteEfficientCheckpointStorage](exchange.md#sqliteefficientcheckpointstorage) | Reanuda una transacción de edición interrumpida. | Lee, escribe o guarda un punto de control. Para SQLite, elige el adaptador de almacenamiento compatible. |
+| [verify_efficient_fragment_values](exchange.md#verify_efficient_fragment_values) | Comprueba la respuesta de un fragmento antes de usarlo. | Lee la respuesta y pasa al validador la fuente con la que debe cotejar los valores. |
 
 ### Generation
 
 [Ver el área en el mapa](../../../../../OVERVIEW.es.md#generation)
 
-- [adopt_draft_dsp_fallback_replacement](generation.md#adopt_draft_dsp_fallback_replacement)
-- [adopt_draft_generation_candidate](generation.md#adopt_draft_generation_candidate)
-- [adopt_draft_render_replacement_candidate](generation.md#adopt_draft_render_replacement_candidate)
-- [attach_baseline_generation_context](generation.md#attach_baseline_generation_context)
-- [author_baseline_generation_context](generation.md#author_baseline_generation_context)
-- [author_draft_generation_candidate](generation.md#author_draft_generation_candidate)
-- [author_draft_generation_outcome](generation.md#author_draft_generation_outcome)
-- [author_draft_generation_request](generation.md#author_draft_generation_request)
-- [author_migrated_generation_context](migrate.md#author_migrated_generation_context)
-- [author_migrated_generation_request](migrate.md#author_migrated_generation_request)
-- [BaselineActiveGenerationContextDiagnostic](generation.md#baselineactivegenerationcontextdiagnostic)
-- [BaselineActiveGenerationContextValidation](generation.md#baselineactivegenerationcontextvalidation)
-- [BaselineGenerationContext](generation.md#baselinegenerationcontext)
-- [BaselineGenerationContextAttachment](generation.md#baselinegenerationcontextattachment)
-- [CandidateGenerationInput](generation.md#candidategenerationinput)
-- [CandidateRenderDependency](generation.md#candidaterenderdependency)
-- [commit_generation_provider_candidate](generation.md#commit_generation_provider_candidate)
-- [commit_generation_provider_job_state](generation.md#commit_generation_provider_job_state)
-- [commit_generation_provider_submit](generation.md#commit_generation_provider_submit)
-- [compare_candidate_frame_duration_limit](generation.md#compare_candidate_frame_duration_limit)
-- [compare_candidate_source_duration_limit](generation.md#compare_candidate_source_duration_limit)
-- [compare_draft_visit_duration_limit](generation.md#compare_draft_visit_duration_limit)
-- [correlate_generation_candidate](generation.md#correlate_generation_candidate)
-- [correlate_generation_offer](generation.md#correlate_generation_offer)
-- [DraftAdoptionCheckpoint](generation.md#draftadoptioncheckpoint)
-- [DraftCandidateRenderDependencies](generation.md#draftcandidaterenderdependencies)
-- [DraftCandidateRenderReplacementVerification](generation.md#draftcandidaterenderreplacementverification)
-- [DraftCandidateReportReissueError](generation.md#draftcandidatereportreissueerror)
-- [DraftGenerationArtifacts](generation.md#draftgenerationartifacts)
-- [DraftGenerationCandidate](generation.md#draftgenerationcandidate)
-- [DraftGenerationOutcomeVerification](generation.md#draftgenerationoutcomeverification)
-- [DraftGenerationRequestVerification](generation.md#draftgenerationrequestverification)
-- [GenerationCancellationReply](generation.md#generationcancellationreply)
-- [GenerationCandidateBinding](generation.md#generationcandidatebinding)
-- [GenerationCandidateCorrelation](generation.md#generationcandidatecorrelation)
-- [GenerationCandidateDiagnostic](generation.md#generationcandidatediagnostic)
-- [GenerationCapabilities](generation.md#generationcapabilities)
-- [GenerationClientJob](generation.md#generationclientjob)
-- [GenerationDiagnosticNotice](generation.md#generationdiagnosticnotice)
-- [GenerationJobHistory](generation.md#generationjobhistory)
-- [GenerationJobProgress](generation.md#generationjobprogress)
-- [GenerationJobSnapshot](generation.md#generationjobsnapshot)
-- [GenerationJobUpdate](generation.md#generationjobupdate)
-- [GenerationOfferCorrelation](generation.md#generationoffercorrelation)
-- [GenerationProjectArtifactInspection](generation.md#generationprojectartifactinspection)
-- [GenerationProviderCandidateResult](generation.md#generationprovidercandidateresult)
-- [GenerationProviderCheckpoint](generation.md#generationprovidercheckpoint)
-- [GenerationProviderJob](generation.md#generationproviderjob)
-- [GenerationProviderJobStateResult](generation.md#generationproviderjobstateresult)
-- [GenerationProviderSubmitResult](generation.md#generationprovidersubmitresult)
-- [GenerationStatusReply](generation.md#generationstatusreply)
-- [GenerationSubmission](generation.md#generationsubmission)
-- [GenerationSubmissionDecision](generation.md#generationsubmissiondecision)
-- [GenerationSubmissionLedger](generation.md#generationsubmissionledger)
-- [GenerationSubmitBinding](generation.md#generationsubmitbinding)
-- [HistoricalGenerationCandidate](migrate.md#historicalgenerationcandidate)
-- [HistoricalGenerationContext](migrate.md#historicalgenerationcontext)
-- [HistoricalGenerationRequest](migrate.md#historicalgenerationrequest)
-- [initialize_draft_adoption](generation.md#initialize_draft_adoption)
-- [inspect_candidate_generation_input](generation.md#inspect_candidate_generation_input)
-- [inspect_draft_candidate_render_dependencies](generation.md#inspect_draft_candidate_render_dependencies)
-- [inspect_edition_generation_context](generation.md#inspect_edition_generation_context)
-- [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply)
-- [inspect_generation_candidate_binding](generation.md#inspect_generation_candidate_binding)
-- [inspect_generation_capabilities](generation.md#inspect_generation_capabilities)
-- [inspect_generation_client_job](generation.md#inspect_generation_client_job)
-- [inspect_generation_diagnostic](generation.md#inspect_generation_diagnostic)
-- [inspect_generation_job_history](generation.md#inspect_generation_job_history)
-- [inspect_generation_job_state](generation.md#inspect_generation_job_state)
-- [inspect_generation_project_artifact](generation.md#inspect_generation_project_artifact)
-- [inspect_generation_status_reply](generation.md#inspect_generation_status_reply)
-- [inspect_generation_submission](generation.md#inspect_generation_submission)
-- [inspect_generation_submit_binding](generation.md#inspect_generation_submit_binding)
-- [inspect_migrated_generation_lineage](migrate.md#inspect_migrated_generation_lineage)
-- [MigratedGenerationContext](migrate.md#migratedgenerationcontext)
-- [MigratedGenerationRequest](migrate.md#migratedgenerationrequest)
-- [MusicalSnapshotProjection](generation.md#musicalsnapshotprojection)
-- [OstfpGenerationReissuePlan](migrate.md#ostfpgenerationreissueplan)
-- [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue)
-- [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot)
-- [read_draft_adoption](generation.md#read_draft_adoption)
-- [respond_generation_provider_job](generation.md#respond_generation_provider_job)
-- [restore_generation_provider_checkpoint](generation.md#restore_generation_provider_checkpoint)
-- [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint)
-- [validate_baseline_active_generation_context](generation.md#validate_baseline_active_generation_context)
-- [validate_generation_candidate](generation.md#validate_generation_candidate)
-- [verify_draft_candidate_render_replacement](generation.md#verify_draft_candidate_render_replacement)
-- [verify_draft_generation_note_scope](generation.md#verify_draft_generation_note_scope)
-- [verify_draft_generation_outcome](generation.md#verify_draft_generation_outcome)
-- [verify_draft_generation_package_scope](generation.md#verify_draft_generation_package_scope)
-- [verify_draft_generation_request](generation.md#verify_draft_generation_request)
-- [verify_draft_render_replacement_package_scope](generation.md#verify_draft_render_replacement_package_scope)
-- [verify_generation_request_member](generation.md#verify_generation_request_member)
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [adopt_draft_dsp_fallback_replacement](generation.md#adopt_draft_dsp_fallback_replacement) | Adopta un candidato generado que utiliza un render de respaldo de DSP. | Comprueba el recurso de respaldo y su vínculo antes de efectuar la adopción compatible. |
+| [adopt_draft_generation_candidate](generation.md#adopt_draft_generation_candidate) | Incorpora al proyecto un candidato de generación ya revisado. | Verifica las condiciones de adopción y obtén el estado resultante. Para solo inspeccionar el candidato, usa la validación. |
+| [adopt_draft_render_replacement_candidate](generation.md#adopt_draft_render_replacement_candidate) | Sustituye un render antiguo por un candidato verificado. | Obtén el estado de adopción del intercambio de render compatible. |
+| [AiConnectionManager](generation.md#aiconnectionmanager) | Reutilizar una conexión de IA autorizada desde un DAW o plugin y consultar el mismo trabajo después de desconectarse. | Verificar el llamador, el proveedor y el alcance para descartar respuestas tardías y evitar envíos duplicados. |
+| [attach_baseline_generation_context](generation.md#attach_baseline_generation_context) | Entrega el Context de generación 5.4 junto con el proyecto. | Obtén un paquete con el Context indicado que otra aplicación pueda volver a leer. |
+| [author_baseline_generation_context](generation.md#author_baseline_generation_context) | Identifica la canción de entrada para un servicio de generación 5.4. | Crea un Context vinculado a la instantánea de canción indicada. |
+| [author_draft_generation_candidate](generation.md#author_draft_generation_candidate) | Comparte un arreglo generado por IA como candidato para compararlo o adoptarlo. | Crea o examina el documento candidato y sus materiales asociados. El programa que llama aporta las notas o el audio generados. |
+| [author_draft_generation_outcome](generation.md#author_draft_generation_outcome) | Registra qué candidato devolvió una solicitud de generación. | Crea un Outcome o verifícalo con la solicitud y los materiales candidatos aportados. |
+| [author_draft_generation_request](generation.md#author_draft_generation_request) | Solicita generación para una canción y verifica su origen al recibirla. | Crea una Request o comprueba su correspondencia con el Context y el ZIP aportados. |
+| [author_migrated_generation_context](migrate.md#author_migrated_generation_context) | Usa una canción migrada como entrada de una nueva solicitud de generación. | Crea un nuevo Context cotejado con la instantánea anterior. |
+| [author_migrated_generation_request](migrate.md#author_migrated_generation_request) | Emite una solicitud de generación para el Context migrado. | Conserva por separado la nueva Request y su relación con la solicitud anterior. |
+| [BaselineActiveGenerationContextDiagnostic](generation.md#baselineactivegenerationcontextdiagnostic) | Comprueba que el Context de generación guardado sigue correspondiendo a la canción. | Consulta el resultado de la comprobación del Context activo y la ubicación de los problemas. |
+| [BaselineActiveGenerationContextValidation](generation.md#baselineactivegenerationcontextvalidation) | Comprueba que el Context de generación guardado sigue correspondiendo a la canción. | Consulta el resultado de la comprobación del Context activo y la ubicación de los problemas. |
+| [BaselineGenerationContext](generation.md#baselinegenerationcontext) | Identifica la canción de entrada para un servicio de generación 5.4. | Crea un Context vinculado a la instantánea de canción indicada. |
+| [BaselineGenerationContextAttachment](generation.md#baselinegenerationcontextattachment) | Entrega el Context de generación 5.4 junto con el proyecto. | Obtén un paquete con el Context indicado que otra aplicación pueda volver a leer. |
+| [CandidateGenerationInput](generation.md#candidategenerationinput) | Comprueba los documentos de entrada y la canción antes de enviar un trabajo de generación. | Examina el Context de la versión indicada o el vínculo de entrada para identificar la canción referenciada. |
+| [CandidateRenderDependency](generation.md#candidaterenderdependency) | Comprueba de qué recursos y documentos depende un render candidato. | Enumera las dependencias referenciadas para elegir qué aportar a la verificación. |
+| [commit_generation_provider_candidate](generation.md#commit_generation_provider_candidate) | Registra el candidato en el trabajo antes de devolverlo desde el servicio. | Obtén el resultado confirmado y entrega el candidato vinculado a su solicitud. |
+| [commit_generation_provider_job_state](generation.md#commit_generation_provider_job_state) | Confirma avances o el estado terminal en un servicio de generación. | Obtén la actualización confirmada para consultas posteriores. |
+| [commit_generation_provider_submit](generation.md#commit_generation_provider_submit) | Registra una solicitud aceptada por el servicio de generación. | Obtén el resultado de recepción confirmado para consultar después el trabajo. |
+| [compare_candidate_frame_duration_limit](generation.md#compare_candidate_frame_duration_limit) | Comprueba si un pasaje cabe en el límite de duración de una solicitud de generación. | Compara el límite con fotogramas, un intervalo de la partitura o una Visit de ejecución según el reloj admitido. |
+| [compare_candidate_source_duration_limit](generation.md#compare_candidate_source_duration_limit) | Comprueba si un pasaje cabe en el límite de duración de una solicitud de generación. | Compara el límite con fotogramas, un intervalo de la partitura o una Visit de ejecución según el reloj admitido. |
+| [compare_draft_visit_duration_limit](generation.md#compare_draft_visit_duration_limit) | Comprueba si un pasaje cabe en el límite de duración de una solicitud de generación. | Compara el límite con fotogramas, un intervalo de la partitura o una Visit de ejecución según el reloj admitido. |
+| [correlate_generation_candidate](generation.md#correlate_generation_candidate) | Comprueba que un arreglo candidato procede del trabajo esperado. | Compara la identidad del candidato con la solicitud y el trabajo originales. |
+| [correlate_generation_offer](generation.md#correlate_generation_offer) | Coteja las condiciones ofrecidas por un servicio con una solicitud. | Usa el resultado de la comparación de capacidades para elegir el destino. |
+| [create_generation_exchange_ai_adapter](generation.md#create_generation_exchange_ai_adapter) | Enviar una solicitud de Generation Exchange aprobada mediante una conexión de IA compartida. | Crear un adaptador que envíe un Submit fijo y compruebe el estado y la cancelación de la misma solicitud. |
+| [DraftAdoptionCheckpoint](generation.md#draftadoptioncheckpoint) | Sigue la adopción de un candidato generado desde el estado inicial. | Crea un punto de control de adopción y lee después el estado guardado. |
+| [DraftCandidateRenderDependencies](generation.md#draftcandidaterenderdependencies) | Comprueba de qué recursos y documentos depende un render candidato. | Enumera las dependencias referenciadas para elegir qué aportar a la verificación. |
+| [DraftCandidateRenderReplacementVerification](generation.md#draftcandidaterenderreplacementverification) | Revisa el impacto de sustituir un render antes de aceptar la propuesta. | Coteja las dependencias compatibles y las diferencias del paquete, incluido el audio guardado que se inspecciona. |
+| [DraftCandidateReportReissueError](generation.md#draftcandidatereportreissueerror) | Averigua por qué no se puede reemitir el informe del candidato de sustitución. | Distingue en el cliente los errores que impidieron la reemisión. |
+| [DraftGenerationArtifacts](generation.md#draftgenerationartifacts) | Comparte un arreglo generado por IA como candidato para compararlo o adoptarlo. | Crea o examina el documento candidato y sus materiales asociados. El programa que llama aporta las notas o el audio generados. |
+| [DraftGenerationCandidate](generation.md#draftgenerationcandidate) | Comparte un arreglo generado por IA como candidato para compararlo o adoptarlo. | Crea o examina el documento candidato y sus materiales asociados. El programa que llama aporta las notas o el audio generados. |
+| [DraftGenerationOutcomeVerification](generation.md#draftgenerationoutcomeverification) | Registra qué candidato devolvió una solicitud de generación. | Crea un Outcome o verifícalo con la solicitud y los materiales candidatos aportados. |
+| [DraftGenerationRequestVerification](generation.md#draftgenerationrequestverification) | Solicita generación para una canción y verifica su origen al recibirla. | Crea una Request o comprueba su correspondencia con el Context y el ZIP aportados. |
+| [GenerationCancellationReply](generation.md#generationcancellationreply) | Responde a una consulta de estado o cancelación de un trabajo de generación. | El servicio emite una respuesta. El cliente puede consultar el estado comunicado o la decisión sobre la cancelación. |
+| [GenerationCandidateBinding](generation.md#generationcandidatebinding) | Comprueba que un arreglo candidato procede del trabajo esperado. | Compara la identidad del candidato con la solicitud y el trabajo originales. |
+| [GenerationCandidateCorrelation](generation.md#generationcandidatecorrelation) | Comprueba que un arreglo candidato procede del trabajo esperado. | Compara la identidad del candidato con la solicitud y el trabajo originales. |
+| [GenerationCandidateDiagnostic](generation.md#generationcandidatediagnostic) | Muestra al usuario un fallo de generación o un problema del candidato. | Lee los diagnósticos de la notificación o del candidato y muéstralos junto al trabajo o candidato correspondiente. |
+| [GenerationCapabilities](generation.md#generationcapabilities) | Elige un servicio al que enviar la solicitud de generación. | Lee las funciones y condiciones declaradas por el proveedor. |
+| [GenerationClientJob](generation.md#generationclientjob) | Sigue un trabajo de generación desde un cliente o servicio. | Conserva la asociación entre solicitudes y trabajos al procesar estados y respuestas. |
+| [GenerationDiagnosticNotice](generation.md#generationdiagnosticnotice) | Muestra al usuario un fallo de generación o un problema del candidato. | Lee los diagnósticos de la notificación o del candidato y muéstralos junto al trabajo o candidato correspondiente. |
+| [GenerationJobHistory](generation.md#generationjobhistory) | Rastrea los cambios de estado de un trabajo de generación. | Lee las transiciones registradas, las actualizaciones intermedias y el resultado final. |
+| [GenerationJobProgress](generation.md#generationjobprogress) | Muestra el progreso de un trabajo de generación prolongado. | Lee el estado, el progreso y las novedades del trabajo. |
+| [GenerationJobSnapshot](generation.md#generationjobsnapshot) | Muestra el progreso de un trabajo de generación prolongado. | Lee el estado, el progreso y las novedades del trabajo. |
+| [GenerationJobUpdate](generation.md#generationjobupdate) | Muestra el progreso de un trabajo de generación prolongado. | Lee el estado, el progreso y las novedades del trabajo. |
+| [GenerationOfferCorrelation](generation.md#generationoffercorrelation) | Coteja las condiciones ofrecidas por un servicio con una solicitud. | Usa el resultado de la comparación de capacidades para elegir el destino. |
+| [GenerationProjectArtifactInspection](generation.md#generationprojectartifactinspection) | Examina los materiales de proyecto referenciados en un intercambio de generación. | Examina los materiales aportados para cotejarlos con las referencias del candidato o la solicitud. |
+| [GenerationProviderCandidateResult](generation.md#generationprovidercandidateresult) | Registra el candidato en el trabajo antes de devolverlo desde el servicio. | Obtén el resultado confirmado y entrega el candidato vinculado a su solicitud. |
+| [GenerationProviderCheckpoint](generation.md#generationprovidercheckpoint) | Reanuda un servicio de generación tras una interrupción. | Guarda un punto de control y restaura los registros del servicio al reiniciar. |
+| [GenerationProviderJob](generation.md#generationproviderjob) | Sigue un trabajo de generación desde un cliente o servicio. | Conserva la asociación entre solicitudes y trabajos al procesar estados y respuestas. |
+| [GenerationProviderJobStateResult](generation.md#generationproviderjobstateresult) | Confirma avances o el estado terminal en un servicio de generación. | Obtén la actualización confirmada para consultas posteriores. |
+| [GenerationProviderSubmitResult](generation.md#generationprovidersubmitresult) | Registra una solicitud aceptada por el servicio de generación. | Obtén el resultado de recepción confirmado para consultar después el trabajo. |
+| [GenerationStatusReply](generation.md#generationstatusreply) | Responde a una consulta de estado o cancelación de un trabajo de generación. | El servicio emite una respuesta. El cliente puede consultar el estado comunicado o la decisión sobre la cancelación. |
+| [GenerationSubmission](generation.md#generationsubmission) | Comprueba qué materiales referencia una solicitud de generación enviada. | Rastrea las identidades del envío y de la solicitud para detectar confusiones entre solicitudes. |
+| [GenerationSubmissionDecision](generation.md#generationsubmissiondecision) | Gestiona una solicitud de generación reenviada. | Usa el historial de recepción y la decisión registrada para relacionar el envío con uno anterior. |
+| [GenerationSubmissionLedger](generation.md#generationsubmissionledger) | Gestiona una solicitud de generación reenviada. | Usa el historial de recepción y la decisión registrada para relacionar el envío con uno anterior. |
+| [GenerationSubmitBinding](generation.md#generationsubmitbinding) | Comprueba qué materiales referencia una solicitud de generación enviada. | Rastrea las identidades del envío y de la solicitud para detectar confusiones entre solicitudes. |
+| [HistoricalGenerationCandidate](migrate.md#historicalgenerationcandidate) | Rastrea la solicitud y el candidato que dieron origen al Context de generación. | Relaciona el candidato anterior elegido con las pruebas del nuevo Context. |
+| [HistoricalGenerationContext](migrate.md#historicalgenerationcontext) | Rastrea la solicitud y el candidato que dieron origen al Context de generación. | Relaciona el candidato anterior elegido con las pruebas del nuevo Context. |
+| [HistoricalGenerationRequest](migrate.md#historicalgenerationrequest) | Rastrea la solicitud y el candidato que dieron origen al Context de generación. | Relaciona el candidato anterior elegido con las pruebas del nuevo Context. |
+| [initialize_draft_adoption](generation.md#initialize_draft_adoption) | Sigue la adopción de un candidato generado desde el estado inicial. | Crea un punto de control de adopción y lee después el estado guardado. |
+| [inspect_candidate_generation_input](generation.md#inspect_candidate_generation_input) | Comprueba los documentos de entrada y la canción antes de enviar un trabajo de generación. | Examina el Context de la versión indicada o el vínculo de entrada para identificar la canción referenciada. |
+| [inspect_draft_candidate_render_dependencies](generation.md#inspect_draft_candidate_render_dependencies) | Comprueba de qué recursos y documentos depende un render candidato. | Enumera las dependencias referenciadas para elegir qué aportar a la verificación. |
+| [inspect_edition_generation_context](generation.md#inspect_edition_generation_context) | Comprueba los documentos de entrada y la canción antes de enviar un trabajo de generación. | Examina el Context de la versión indicada o el vínculo de entrada para identificar la canción referenciada. |
+| [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply) | Responde a una consulta de estado o cancelación de un trabajo de generación. | El servicio emite una respuesta. El cliente puede consultar el estado comunicado o la decisión sobre la cancelación. |
+| [inspect_generation_candidate_binding](generation.md#inspect_generation_candidate_binding) | Comprueba que un arreglo candidato procede del trabajo esperado. | Compara la identidad del candidato con la solicitud y el trabajo originales. |
+| [inspect_generation_capabilities](generation.md#inspect_generation_capabilities) | Elige un servicio al que enviar la solicitud de generación. | Lee las funciones y condiciones declaradas por el proveedor. |
+| [inspect_generation_client_job](generation.md#inspect_generation_client_job) | Sigue un trabajo de generación desde un cliente o servicio. | Conserva la asociación entre solicitudes y trabajos al procesar estados y respuestas. |
+| [inspect_generation_diagnostic](generation.md#inspect_generation_diagnostic) | Muestra al usuario un fallo de generación o un problema del candidato. | Lee los diagnósticos de la notificación o del candidato y muéstralos junto al trabajo o candidato correspondiente. |
+| [inspect_generation_job_history](generation.md#inspect_generation_job_history) | Rastrea los cambios de estado de un trabajo de generación. | Lee las transiciones registradas, las actualizaciones intermedias y el resultado final. |
+| [inspect_generation_job_state](generation.md#inspect_generation_job_state) | Muestra el progreso de un trabajo de generación prolongado. | Lee el estado, el progreso y las novedades del trabajo. |
+| [inspect_generation_project_artifact](generation.md#inspect_generation_project_artifact) | Examina los materiales de proyecto referenciados en un intercambio de generación. | Examina los materiales aportados para cotejarlos con las referencias del candidato o la solicitud. |
+| [inspect_generation_status_reply](generation.md#inspect_generation_status_reply) | Responde a una consulta de estado o cancelación de un trabajo de generación. | El servicio emite una respuesta. El cliente puede consultar el estado comunicado o la decisión sobre la cancelación. |
+| [inspect_generation_submission](generation.md#inspect_generation_submission) | Comprueba qué materiales referencia una solicitud de generación enviada. | Rastrea las identidades del envío y de la solicitud para detectar confusiones entre solicitudes. |
+| [inspect_generation_submit_binding](generation.md#inspect_generation_submit_binding) | Comprueba qué materiales referencia una solicitud de generación enviada. | Rastrea las identidades del envío y de la solicitud para detectar confusiones entre solicitudes. |
+| [inspect_migrated_generation_lineage](migrate.md#inspect_migrated_generation_lineage) | Rastrea la solicitud y el candidato que dieron origen al Context de generación. | Relaciona el candidato anterior elegido con las pruebas del nuevo Context. |
+| [MigratedGenerationContext](migrate.md#migratedgenerationcontext) | Usa una canción migrada como entrada de una nueva solicitud de generación. | Crea un nuevo Context cotejado con la instantánea anterior. |
+| [MigratedGenerationRequest](migrate.md#migratedgenerationrequest) | Emite una solicitud de generación para el Context migrado. | Conserva por separado la nueva Request y su relación con la solicitud anterior. |
+| [MusicalSnapshotProjection](generation.md#musicalsnapshotprojection) | Envía a una IA el estado musical de la producción actual. | Obtén una instantánea basada en la partitura, la expresión activa y el DSP. Para transferir todo el proyecto, usa el inventario completo. |
+| [OstfpGenerationReissuePlan](migrate.md#ostfpgenerationreissueplan) | Prepara la revinculación de solicitudes o documentos Context anteriores tras la migración. | Consulta el historial de solicitudes y sus materiales para elegir qué reemitir. |
+| [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue) | Prepara la revinculación de solicitudes o documentos Context anteriores tras la migración. | Consulta el historial de solicitudes y sus materiales para elegir qué reemitir. |
+| [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot) | Envía a una IA el estado musical de la producción actual. | Obtén una instantánea basada en la partitura, la expresión activa y el DSP. Para transferir todo el proyecto, usa el inventario completo. |
+| [read_draft_adoption](generation.md#read_draft_adoption) | Sigue la adopción de un candidato generado desde el estado inicial. | Crea un punto de control de adopción y lee después el estado guardado. |
+| [read_generation_provider_submission](generation.md#read_generation_provider_submission) | Recuperar la respuesta perdida después de que el proveedor aceptara la solicitud de generación. | Leer el trabajo guardado que coincide con el solicitante autenticado y los bytes exactos de Submit para recuperar la respuesta sin iniciar otro trabajo. |
+| [respond_generation_provider_job](generation.md#respond_generation_provider_job) | Responde a una consulta de estado o cancelación de un trabajo de generación. | El servicio emite una respuesta. El cliente puede consultar el estado comunicado o la decisión sobre la cancelación. |
+| [restore_generation_provider_checkpoint](generation.md#restore_generation_provider_checkpoint) | Reanuda un servicio de generación tras una interrupción. | Guarda un punto de control y restaura los registros del servicio al reiniciar. |
+| [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint) | Reanuda un servicio de generación tras una interrupción. | Guarda un punto de control y restaura los registros del servicio al reiniciar. |
+| [validate_baseline_active_generation_context](generation.md#validate_baseline_active_generation_context) | Comprueba que el Context de generación guardado sigue correspondiendo a la canción. | Consulta el resultado de la comprobación del Context activo y la ubicación de los problemas. |
+| [validate_generation_candidate](generation.md#validate_generation_candidate) | Comparte un arreglo generado por IA como candidato para compararlo o adoptarlo. | Crea o examina el documento candidato y sus materiales asociados. El programa que llama aporta las notas o el audio generados. |
+| [verify_draft_candidate_render_replacement](generation.md#verify_draft_candidate_render_replacement) | Revisa el impacto de sustituir un render antes de aceptar la propuesta. | Coteja las dependencias compatibles y las diferencias del paquete, incluido el audio guardado que se inspecciona. |
+| [verify_draft_generation_note_scope](generation.md#verify_draft_generation_note_scope) | Comprueba que un arreglo candidato afecte solo al pasaje permitido. | Examina intervalos de notas o diferencias del paquete para decidir si aceptas el candidato. |
+| [verify_draft_generation_outcome](generation.md#verify_draft_generation_outcome) | Registra qué candidato devolvió una solicitud de generación. | Crea un Outcome o verifícalo con la solicitud y los materiales candidatos aportados. |
+| [verify_draft_generation_package_scope](generation.md#verify_draft_generation_package_scope) | Comprueba que un arreglo candidato afecte solo al pasaje permitido. | Examina intervalos de notas o diferencias del paquete para decidir si aceptas el candidato. |
+| [verify_draft_generation_request](generation.md#verify_draft_generation_request) | Solicita generación para una canción y verifica su origen al recibirla. | Crea una Request o comprueba su correspondencia con el Context y el ZIP aportados. |
+| [verify_draft_render_replacement_package_scope](generation.md#verify_draft_render_replacement_package_scope) | Revisa el impacto de sustituir un render antes de aceptar la propuesta. | Coteja las dependencias compatibles y las diferencias del paquete, incluido el audio guardado que se inspecciona. |
+| [verify_generation_request_member](generation.md#verify_generation_request_member) | Compara una solicitud recibida por separado con la guardada en el paquete. | Coteja los bytes de Request en la ruta de miembro indicada expresamente. |
 
 <a id="ostf-tools"></a>
 ### herramientas OSTF
 
 [Ver el área en el mapa](../../../../../OVERVIEW.es.md#tools)
 
-- [DRAFT_VST3_TOOL_DISCOVERY_ID](tools.md#draft_vst3_tool_discovery_id)
-- [DraftOstfpScaleHost](tools.md#draftostfpscalehost)
-- [DraftOstfpScaleSelection](tools.md#draftostfpscaleselection)
-- [DraftOstfpScaleSnapshot](tools.md#draftostfpscalesnapshot)
-- [DraftScaleContext](tools.md#draftscalecontext)
-- [DraftVelocityChange](tools.md#draftvelocitychange)
-- [encode_draft_scale_context](tools.md#encode_draft_scale_context)
-- [encode_draft_tool_proposal_request](tools.md#encode_draft_tool_proposal_request)
-- [negotiate_draft_tool](tools.md#negotiate_draft_tool)
-- [parse_draft_note_splits](tools.md#parse_draft_note_splits)
-- [parse_draft_scale_additions](tools.md#parse_draft_scale_additions)
-- [parse_draft_tool_description](tools.md#parse_draft_tool_description)
-- [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request)
-- [parse_draft_velocity_changes](tools.md#parse_draft_velocity_changes)
-- [ProjectSyncClient](tools.md#projectsyncclient)
-- [ProjectSyncHost](tools.md#projectsynchost)
-- [ProjectSyncSnapshot](tools.md#projectsyncsnapshot)
-- [read_draft_scale_context](tools.md#read_draft_scale_context)
-- [stage_draft_note_splits](tools.md#stage_draft_note_splits)
-- [stage_draft_scale_additions](tools.md#stage_draft_scale_additions)
-- [ToolAgreement](tools.md#toolagreement)
-- [ToolCapabilities](tools.md#toolcapabilities)
-- [ToolOperation](tools.md#tooloperation)
-- [ToolProposalRequest](tools.md#toolproposalrequest)
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [DRAFT_VST3_TOOL_DISCOVERY_ID](tools.md#draft_vst3_tool_discovery_id) | Descubre una herramienta OSTF mediante su identificador público de interfaz. | Intercambia el descriptor de capacidades, comprueba su tamaño y contenido y consulta las operaciones que declara el complemento. |
+| [DraftOstfpScaleHost](tools.md#draftostfpscalehost) | Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión. | Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada. |
+| [DraftOstfpScaleSelection](tools.md#draftostfpscaleselection) | Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión. | Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada. |
+| [DraftOstfpScaleSnapshot](tools.md#draftostfpscalesnapshot) | Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión. | Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada. |
+| [DraftScaleContext](tools.md#draftscalecontext) | Envía a una herramienta los acordes y escalas de los compases seleccionados. | Lee los eventos armónicos que se solapan conservando sus intervalos y orden, y codifica ese contexto para solicitar una propuesta. |
+| [DraftVelocityChange](tools.md#draftvelocitychange) | Comprueba qué notas cambiaría una propuesta de velocidad MIDI. | Asocia cada nota con la velocidad propuesta y comprueba su selección y pertenencia. |
+| [encode_draft_scale_context](tools.md#encode_draft_scale_context) | Envía a una herramienta los acordes y escalas de los compases seleccionados. | Lee los eventos armónicos que se solapan conservando sus intervalos y orden, y codifica ese contexto para solicitar una propuesta. |
+| [encode_draft_tool_proposal_request](tools.md#encode_draft_tool_proposal_request) | Solicita propuestas de edición a herramientas distintas con el mismo contrato. | Envía la operación y el destino acordados a una herramienta compatible. El anfitrión confirma la propuesta que acepta. |
+| [negotiate_draft_tool](tools.md#negotiate_draft_tool) | Muestra solo las herramientas que pueden editar la selección actual. | Busca las coincidencias entre versiones, operaciones y destinos del anfitrión y de la herramienta. |
+| [parse_draft_note_splits](tools.md#parse_draft_note_splits) | Recibe una propuesta para dividir una nota sostenida en varios ataques. | Lee el inicio, el final y la velocidad MIDI de cada fragmento de la nota original. |
+| [parse_draft_scale_additions](tools.md#parse_draft_scale_additions) | Comprueba dónde se colocaría una escala propuesta en los compases seleccionados. | Compara el ID, el inicio y la duración con las escalas existentes. |
+| [parse_draft_tool_description](tools.md#parse_draft_tool_description) | Descubre una herramienta OSTF mediante su identificador público de interfaz. | Intercambia el descriptor de capacidades, comprueba su tamaño y contenido y consulta las operaciones que declara el complemento. |
+| [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request) | Solicita propuestas de edición a herramientas distintas con el mismo contrato. | Envía la operación y el destino acordados a una herramienta compatible. El anfitrión confirma la propuesta que acepta. |
+| [parse_draft_velocity_changes](tools.md#parse_draft_velocity_changes) | Comprueba qué notas cambiaría una propuesta de velocidad MIDI. | Asocia cada nota con la velocidad propuesta y comprueba su selección y pertenencia. |
+| [ProjectSyncClient](tools.md#projectsyncclient) | Para actualizar la vista de la parte trasera de la herramienta, desea eliminar las respuestas retrasadas. | Sólo se puede utilizar una vista completa que coincide con las últimas notificaciones y suscripciones, para desactivar la vista en el momento del corte. |
+| [ProjectSyncHost](tools.md#projectsynchost) | Quiero informarle de la edición confirmada a varias herramientas que abren la misma canción. | Ofrece una vista permitida para cada suscripción y le informa de las últimas modificaciones. La edición y el lanzamiento de los huéspedes cuando se confirme que Undo. |
+| [ProjectSyncSnapshot](tools.md#projectsyncsnapshot) | Se trata de una revisión de la armonía fuera del alcance de muestra. | Obtenga una vista especial de lectura asociada con el ID de suscripción y la modificación. |
+| [read_draft_scale_context](tools.md#read_draft_scale_context) | Envía a una herramienta los acordes y escalas de los compases seleccionados. | Lee los eventos armónicos que se solapan conservando sus intervalos y orden, y codifica ese contexto para solicitar una propuesta. |
+| [stage_draft_note_splits](tools.md#stage_draft_note_splits) | Asigna ID a las partes de una nota y comprueba conflictos antes de confirmar. | Obtén un plan que conserva el ID original en la primera nota y asigna ID nuevos a las restantes. |
+| [stage_draft_scale_additions](tools.md#stage_draft_scale_additions) | Comprueba si hay conflictos con escalas o ediciones antes de insertar una escala. | Entrega al anfitrión una propuesta comprobada en cuanto a revisión, ID y solapamiento de intervalos. |
+| [ToolAgreement](tools.md#toolagreement) | Muestra solo las herramientas que pueden editar la selección actual. | Busca las coincidencias entre versiones, operaciones y destinos del anfitrión y de la herramienta. |
+| [ToolCapabilities](tools.md#toolcapabilities) | Muestra solo las herramientas que pueden editar la selección actual. | Busca las coincidencias entre versiones, operaciones y destinos del anfitrión y de la herramienta. |
+| [ToolOperation](tools.md#tooloperation) | Muestra solo las herramientas que pueden editar la selección actual. | Busca las coincidencias entre versiones, operaciones y destinos del anfitrión y de la herramienta. |
+| [ToolProposalRequest](tools.md#toolproposalrequest) | Solicita propuestas de edición a herramientas distintas con el mismo contrato. | Envía la operación y el destino acordados a una herramienta compatible. El anfitrión confirma la propuesta que acepta. |
+
+<a id="daw-extensions"></a>
+### Extensiones de DAW
+
+[Ver el área en el mapa](../../../../../OVERVIEW.es.md#daw-extensions)
+
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [AiConnectionManager](generation.md#aiconnectionmanager) | Reutilizar una conexión de IA autorizada desde un DAW o plugin y consultar el mismo trabajo después de desconectarse. | Verificar el llamador, el proveedor y el alcance para descartar respuestas tardías y evitar envíos duplicados. |
+| [create_generation_exchange_ai_adapter](generation.md#create_generation_exchange_ai_adapter) | Enviar una solicitud de Generation Exchange aprobada mediante una conexión de IA compartida. | Crear un adaptador que envíe un Submit fijo y compruebe el estado y la cancelación de la misma solicitud. |
+| [ExternalOstfSession](sessions.md#externalostfsession) | Compartir una canción entre varias extensiones de un DAW sin integración OSTF. | Usar un gestor para las vistas acotadas, las ediciones con control de revisión, deshacer y guardar con condición. |
 
 <a id="profiles--evidence"></a>
 ### Perfiles y evidencias
 
 [Ver el área en el mapa](../../../../../OVERVIEW.es.md#assurance)
 
-- [attach_draft_package_evidence](archive.md#attach_draft_package_evidence)
-- [author_baseline_projection_provenance](migrate.md#author_baseline_projection_provenance)
-- [author_draft_evidence](evidence.md#author_draft_evidence)
-- [author_migrated_reproducibility_subject](migrate.md#author_migrated_reproducibility_subject)
-- [BaselineProjectionProvenance](migrate.md#baselineprojectionprovenance)
-- [check_implementation_offer](evidence.md#check_implementation_offer)
-- [describe_capabilities](evidence.md#describe_capabilities)
-- [DraftEvidenceVerification](evidence.md#draftevidenceverification)
-- [extract_ostfp_migration_evidence](migrate.md#extract_ostfp_migration_evidence)
-- [inspect_implementation_profile](evidence.md#inspect_implementation_profile)
-- [inspect_implementation_profile_evidence](evidence.md#inspect_implementation_profile_evidence)
-- [inspect_packaged_observation_availability](evidence.md#inspect_packaged_observation_availability)
-- [MigratedReproducibilitySubject](migrate.md#migratedreproducibilitysubject)
-- [OstfpMigrationEvidence](migrate.md#ostfpmigrationevidence)
-- [OstfpMigrationEvidenceBinding](migrate.md#ostfpmigrationevidencebinding)
-- [OstfpMigrationEvidenceExtraction](migrate.md#ostfpmigrationevidenceextraction)
-- [OstfpMigrationEvidenceResource](migrate.md#ostfpmigrationevidenceresource)
-- [PCM_WAVE_S16LE_DECODER](evidence.md#pcm_wave_s16le_decoder)
-- [PCM_WAVE_S24LE_DECODER](evidence.md#pcm_wave_s24le_decoder)
-- [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror)
-- [recompute_implementation_observation_equality](evidence.md#recompute_implementation_observation_equality)
-- [recompute_implementation_observation_pcm](evidence.md#recompute_implementation_observation_pcm)
-- [recompute_packaged_observation](evidence.md#recompute_packaged_observation)
-- [record_packaged_equality_observation](evidence.md#record_packaged_equality_observation)
-- [replace_candidate_package_title_and_reissue_evidence](archive.md#replace_candidate_package_title_and_reissue_evidence)
-- [replace_draft_package_title_and_reissue_evidence](archive.md#replace_draft_package_title_and_reissue_evidence)
-- [replace_draft_score_title_and_reissue_evidence](archive.md#replace_draft_score_title_and_reissue_evidence)
-- [select_offer](evidence.md#select_offer)
-- [set_draft_score_subtitle_and_reissue_evidence](archive.md#set_draft_score_subtitle_and_reissue_evidence)
-- [validate_reproducibility_graph](evidence.md#validate_reproducibility_graph)
-- [verify_draft_evidence](evidence.md#verify_draft_evidence)
-- [verify_implementation_observation_bindings](evidence.md#verify_implementation_observation_bindings)
-- [verify_packaged_pcm_audit](evidence.md#verify_packaged_pcm_audit)
-- [verify_packaged_pcm_audit_origins](evidence.md#verify_packaged_pcm_audit_origins)
-- [verify_pcm_audit_record](evidence.md#verify_pcm_audit_record)
-- [verify_pcm_audit_scope](evidence.md#verify_pcm_audit_scope)
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [attach_draft_package_evidence](archive.md#attach_draft_package_evidence) | Adjunta pruebas al proyecto e identifica el material al que se refieren. | Vincula la evidencia a su fuente e indica su función al añadirla al paquete. |
+| [author_baseline_projection_provenance](migrate.md#author_baseline_projection_provenance) | Muestra a terceros la procedencia de una proyección a 5.4. | Reproduce la proyección y crea un informe externo que la vincule con los bytes originales. |
+| [author_draft_evidence](evidence.md#author_draft_evidence) | Adjunta pruebas al proyecto e identifica el material al que se refieren. | Vincula la evidencia a su fuente e indica su función al añadirla al paquete. |
+| [author_migrated_reproducibility_subject](migrate.md#author_migrated_reproducibility_subject) | Conserva el historial de reproducibilidad al cambiar la versión de un archivo. | Conserva la observación previa en el historial y emite para el nuevo destino una declaración pendiente de verificación. |
+| [BaselineProjectionProvenance](migrate.md#baselineprojectionprovenance) | Muestra a terceros la procedencia de una proyección a 5.4. | Reproduce la proyección y crea un informe externo que la vincule con los bytes originales. |
+| [check_implementation_offer](evidence.md#check_implementation_offer) | Elige una implementación que admita la operación y cumpla las condiciones. | Comprueba los requisitos de una oferta concreta o selecciona la primera que los cumpla todos en el orden declarado. |
+| [describe_capabilities](evidence.md#describe_capabilities) | Descubre las capacidades del SDK al iniciar la aplicación. | Lee en UTF-8 las operaciones y condiciones declaradas por esta implementación. |
+| [DraftEvidenceVerification](evidence.md#draftevidenceverification) | Verifica que las pruebas externas corresponden al material indicado. | Compara las identidades de los materiales para confirmar el destino de las pruebas. |
+| [extract_ostfp_migration_evidence](migrate.md#extract_ostfp_migration_evidence) | Identifica qué pruebas hay que reemitir después de migrar. | Coteja los materiales de origen, las referencias y los recursos para extraer las pruebas registradas en 5.4. |
+| [inspect_implementation_profile](evidence.md#inspect_implementation_profile) | Averigua qué funciones declara admitir otra aplicación. | Examina su perfil y las referencias locales para identificar capacidades candidatas. |
+| [inspect_implementation_profile_evidence](evidence.md#inspect_implementation_profile_evidence) | Comprueba la estructura y las referencias de las pruebas de una capacidad declarada. | La inspección del grafo sigue las relaciones internas. Para comprobar un perfil de implementación, aporta las pruebas externas. |
+| [inspect_packaged_observation_availability](evidence.md#inspect_packaged_observation_availability) | Comprueba que están disponibles los recursos usados en una observación de reproducibilidad. | Relaciona las referencias de la observación con las pruebas y consulta qué recursos contiene el paquete. |
+| [MigratedReproducibilitySubject](migrate.md#migratedreproducibilitysubject) | Conserva el historial de reproducibilidad al cambiar la versión de un archivo. | Conserva la observación previa en el historial y emite para el nuevo destino una declaración pendiente de verificación. |
+| [OstfpMigrationEvidence](migrate.md#ostfpmigrationevidence) | Identifica qué pruebas hay que reemitir después de migrar. | Coteja los materiales de origen, las referencias y los recursos para extraer las pruebas registradas en 5.4. |
+| [OstfpMigrationEvidenceBinding](migrate.md#ostfpmigrationevidencebinding) | Identifica qué pruebas hay que reemitir después de migrar. | Coteja los materiales de origen, las referencias y los recursos para extraer las pruebas registradas en 5.4. |
+| [OstfpMigrationEvidenceExtraction](migrate.md#ostfpmigrationevidenceextraction) | Identifica qué pruebas hay que reemitir después de migrar. | Coteja los materiales de origen, las referencias y los recursos para extraer las pruebas registradas en 5.4. |
+| [OstfpMigrationEvidenceResource](migrate.md#ostfpmigrationevidenceresource) | Identifica qué pruebas hay que reemitir después de migrar. | Coteja los materiales de origen, las referencias y los recursos para extraer las pruebas registradas en 5.4. |
+| [PCM_WAVE_S16LE_DECODER](evidence.md#pcm_wave_s16le_decoder) | Identificar el decodificador usado para una grabación WAVE | Guarda este identificador en decodedAudio.decoderDescription para la profundidad de bits correspondiente. |
+| [PCM_WAVE_S24LE_DECODER](evidence.md#pcm_wave_s24le_decoder) | Identificar el decodificador usado para una grabación WAVE | Guarda este identificador en decodedAudio.decoderDescription para la profundidad de bits correspondiente. |
+| [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror) | Explicar por qué no se pueden comparar dos grabaciones | Consulta qué difiere entre la frecuencia de muestreo, el número de canales o la cantidad de cuadros, junto con ambos valores. |
+| [recompute_implementation_observation_equality](evidence.md#recompute_implementation_observation_equality) | Contrasta un informe de reproducibilidad con datos reales. | Evalúa las condiciones de coincidencia con las referencias verificadas. |
+| [recompute_implementation_observation_pcm](evidence.md#recompute_implementation_observation_pcm) | Medir la diferencia entre grabaciones de distinta profundidad de bits | Compara archivos WAVE de 16 y 24 bits en una misma escala de amplitud para calcular el error máximo o RMS. |
+| [recompute_packaged_observation](evidence.md#recompute_packaged_observation) | Reproduce una observación del paquete con las pruebas indicadas. | Obtén el resultado recalculado con las referencias del paquete y las fuentes externas aportadas. |
+| [record_packaged_equality_observation](evidence.md#record_packaged_equality_observation) | Registra si los recursos locales coinciden en la observación actual. | Ejecuta la comparación con las condiciones de la versión fijada y registra el resultado. |
+| [replace_candidate_package_title_and_reissue_evidence](archive.md#replace_candidate_package_title_and_reissue_evidence) | Mantén las pruebas vinculadas al Manifest actual después de renombrar un proyecto. | Obtén el paquete renombrado con los vínculos de las pruebas afectadas actualizados. |
+| [replace_draft_package_title_and_reissue_evidence](archive.md#replace_draft_package_title_and_reissue_evidence) | Mantén las pruebas vinculadas al Manifest actual después de renombrar un proyecto. | Obtén el paquete renombrado con los vínculos de las pruebas afectadas actualizados. |
+| [replace_draft_score_title_and_reissue_evidence](archive.md#replace_draft_score_title_and_reissue_evidence) | Cambia el título o subtítulo de una partitura de borrador y mantén coherentes los documentos dependientes. | Aplica las ediciones de metadatos compatibles y reemite las pruebas. Las opciones de edición determinan el tratamiento de los renders asociados. |
+| [select_offer](evidence.md#select_offer) | Elige una implementación que admita la operación y cumpla las condiciones. | Comprueba los requisitos de una oferta concreta o selecciona la primera que los cumpla todos en el orden declarado. |
+| [set_draft_score_subtitle_and_reissue_evidence](archive.md#set_draft_score_subtitle_and_reissue_evidence) | Cambia el título o subtítulo de una partitura de borrador y mantén coherentes los documentos dependientes. | Aplica las ediciones de metadatos compatibles y reemite las pruebas. Las opciones de edición determinan el tratamiento de los renders asociados. |
+| [validate_reproducibility_graph](evidence.md#validate_reproducibility_graph) | Comprueba la estructura y las referencias de las pruebas de una capacidad declarada. | La inspección del grafo sigue las relaciones internas. Para comprobar un perfil de implementación, aporta las pruebas externas. |
+| [verify_draft_evidence](evidence.md#verify_draft_evidence) | Verifica que las pruebas externas corresponden al material indicado. | Compara las identidades de los materiales para confirmar el destino de las pruebas. |
+| [verify_implementation_observation_bindings](evidence.md#verify_implementation_observation_bindings) | Comprueba que están disponibles los recursos usados en una observación de reproducibilidad. | Relaciona las referencias de la observación con las pruebas y consulta qué recursos contiene el paquete. |
+| [verify_packaged_pcm_audit](evidence.md#verify_packaged_pcm_audit) | Examina la auditoría PCM recibida junto con un proyecto. | Verifica los registros de auditoría y su procedencia con el paquete de destino. |
+| [verify_packaged_pcm_audit_origins](evidence.md#verify_packaged_pcm_audit_origins) | Examina la auditoría PCM recibida junto con un proyecto. | Verifica los registros de auditoría y su procedencia con el paquete de destino. |
+| [verify_pcm_audit_record](evidence.md#verify_pcm_audit_record) | Verifica el destino y las condiciones de una auditoría de comparación de audio. | Coteja un registro o sus intervalos. La edición de muestras requiere una operación de audio independiente. |
+| [verify_pcm_audit_scope](evidence.md#verify_pcm_audit_scope) | Verifica el destino y las condiciones de una auditoría de comparación de audio. | Coteja un registro o sus intervalos. La edición de muestras requiere una operación de audio independiente. |
 
 <a id="sdk-utilities"></a>
 ### Utilidades del SDK
 
 [Ver el área en el mapa](../../../../../OVERVIEW.es.md#sdk)
 
-- [ArtifactIdentity](bytes.md#artifactidentity)
-- [ByteSequence](bytes.md#bytesequence)
-- [Diagnostic](bytes.md#diagnostic)
-- [identify_bytes](bytes.md#identify_bytes)
-- [SDK_VERSION](bytes.md#sdk_version)
-- [SdkError](bytes.md#sdkerror)
-
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [ArtifactIdentity](bytes.md#artifactidentity) | Identificar los bytes exactos recibidos de otra aplicación. | Compara las huellas SHA-256. La identidad del artefacto también incluye su longitud total en bytes. |
+| [ByteSequence](bytes.md#bytesequence) | Conservar los bytes originales al analizar o editar un documento. | Conserva los bytes dentro del límite indicado y lee intervalos de ellos más adelante. |
+| [Diagnostic](bytes.md#diagnostic) | Trata los errores de lectura según su causa. | Los códigos de diagnóstico distinguen los límites superados de las entradas inválidas y ayudan a decidir qué comunicar o reintentar. |
+| [identify_bytes](bytes.md#identify_bytes) | Identificar los bytes exactos recibidos de otra aplicación. | Compara las huellas SHA-256. La identidad del artefacto también incluye su longitud total en bytes. |
+| [SDK_VERSION](bytes.md#sdk_version) | Comprueba qué versión del SDK está instalada. | Consulta la versión del SDK en ejecución. Las versiones de documentos OSTF admitidas se indican en su declaración de capacidades. |
+| [SdkError](bytes.md#sdkerror) | Trata los errores de lectura según su causa. | Los códigos de diagnóstico distinguen los límites superados de las entradas inválidas y ayudan a decidir qué comunicar o reintentar. |
 
 <a id="公開名一覧--az"></a>
 ## Nombres públicos de la A a la Z
 
-- [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension) — Guarda una nueva extensión del anfitrión en una sesión de producción existente.
-- [add_core_subtitle](score.md#add_core_subtitle) — Añade un subtítulo a una partitura que aún no lo tiene.
-- [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle) — Añade un subtítulo a una partitura que aún no lo tiene.
-- [adopt_draft_dsp_fallback_replacement](generation.md#adopt_draft_dsp_fallback_replacement) — Adopta un candidato generado que utiliza un render de respaldo de DSP.
-- [adopt_draft_generation_candidate](generation.md#adopt_draft_generation_candidate) — Incorpora al proyecto un candidato de generación ya revisado.
-- [adopt_draft_render_replacement_candidate](generation.md#adopt_draft_render_replacement_candidate) — Sustituye un render antiguo por un candidato verificado.
-- [advance_efficient_proposal_status](exchange.md#advance_efficient_proposal_status) — Registra el estado de una propuesta de edición y comunícalo a otro participante.
-- [append_candidate_history_snapshot](migrate.md#append_candidate_history_snapshot) — Guarda un punto de control para recuperar el proyecto actual.
-- [append_candidate_history_snapshot_and_reissue_evidence](archive.md#append_candidate_history_snapshot_and_reissue_evidence) — Guarda un punto de control para recuperar el proyecto actual.
-- [ArtifactIdentity](bytes.md#artifactidentity) — Identificar los bytes exactos recibidos de otra aplicación.
-- [assemble_efficient_blob](exchange.md#assemble_efficient_blob) — Reconstruye un recurso recibido por fragmentos.
-- [attach_baseline_generation_context](generation.md#attach_baseline_generation_context) — Entrega el Context de generación 5.4 junto con el proyecto.
-- [attach_draft_package_evidence](archive.md#attach_draft_package_evidence) — Adjunta pruebas al proyecto e identifica el material al que se refieren.
-- [attach_draft_session_snapshot](sessions.md#attach_draft_session_snapshot) — Prepara el mismo material inicial para todos los músicos.
-- [AudioModelPlaybackError](archive.md#audiomodelplaybackerror) — Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas.
-- [author_baseline_generation_context](generation.md#author_baseline_generation_context) — Identifica la canción de entrada para un servicio de generación 5.4.
-- [author_baseline_prepared_session](sessions.md#author_baseline_prepared_session) — Prepara una partitura común para participantes que usan 5.4.
-- [author_baseline_projection_provenance](migrate.md#author_baseline_projection_provenance) — Muestra a terceros la procedencia de una proyección a 5.4.
-- [author_draft_evidence](evidence.md#author_draft_evidence) — Adjunta pruebas al proyecto e identifica el material al que se refieren.
-- [author_draft_generation_candidate](generation.md#author_draft_generation_candidate) — Comparte un arreglo generado por IA como candidato para compararlo o adoptarlo.
-- [author_draft_generation_outcome](generation.md#author_draft_generation_outcome) — Registra qué candidato devolvió una solicitud de generación.
-- [author_draft_generation_request](generation.md#author_draft_generation_request) — Solicita generación para una canción y verifica su origen al recibirla.
-- [author_draft_session_snapshot](sessions.md#author_draft_session_snapshot) — Prepara el mismo material inicial para todos los músicos.
-- [author_migrated_generation_context](migrate.md#author_migrated_generation_context) — Usa una canción migrada como entrada de una nueva solicitud de generación.
-- [author_migrated_generation_request](migrate.md#author_migrated_generation_request) — Emite una solicitud de generación para el Context migrado.
-- [author_migrated_reproducibility_subject](migrate.md#author_migrated_reproducibility_subject) — Conserva el historial de reproducibilidad al cambiar la versión de un archivo.
-- [BaselineActiveGenerationContextDiagnostic](generation.md#baselineactivegenerationcontextdiagnostic) — Comprueba que el Context de generación guardado sigue correspondiendo a la canción.
-- [BaselineActiveGenerationContextValidation](generation.md#baselineactivegenerationcontextvalidation) — Comprueba que el Context de generación guardado sigue correspondiendo a la canción.
-- [BaselineAudioRenderProjectionValidation](migrate.md#baselineaudiorenderprojectionvalidation) — Reproduce y comprueba la proyección de un render a 5.4.
-- [BaselineAudioRenderProjectionVerification](migrate.md#baselineaudiorenderprojectionverification) — Reproduce y comprueba la proyección de un render a 5.4.
-- [BaselineGenerationContext](generation.md#baselinegenerationcontext) — Identifica la canción de entrada para un servicio de generación 5.4.
-- [BaselineGenerationContextAttachment](generation.md#baselinegenerationcontextattachment) — Entrega el Context de generación 5.4 junto con el proyecto.
-- [BaselinePreparedSession](sessions.md#baselinepreparedsession) — Prepara una partitura común para participantes que usan 5.4.
-- [BaselinePreparedSessionProjection](migrate.md#baselinepreparedsessionprojection) — Permite que otro participante verifique una sesión proyectada para un anfitrión 5.4.
-- [BaselinePreparedSessionProjectionVerification](migrate.md#baselinepreparedsessionprojectionverification) — Permite que otro participante verifique una sesión proyectada para un anfitrión 5.4.
-- [BaselineProjectionProvenance](migrate.md#baselineprojectionprovenance) — Muestra a terceros la procedencia de una proyección a 5.4.
-- [BoundInventoryInspection](exchange.md#boundinventoryinspection) — Coteja el inventario recibido con los archivos locales.
-- [ByteSequence](bytes.md#bytesequence) — Conservar los bytes originales al analizar o editar un documento.
-- [CandidateAudioCompRenderReference](archive.md#candidateaudiocomprenderreference) — Identifica qué renders dependen de la toma vocal seleccionada.
-- [CandidateAudioCompSelectionInspection](archive.md#candidateaudiocompselectioninspection) — Identifica qué renders dependen de la toma vocal seleccionada.
-- [CandidateAudioRenderMigrationVerification](migrate.md#candidateaudiorendermigrationverification) — Verifica la procedencia de un render migrado a un formato candidato.
-- [CandidateGenerationInput](generation.md#candidategenerationinput) — Comprueba los documentos de entrada y la canción antes de enviar un trabajo de generación.
-- [CandidateOstfpMigration](migrate.md#candidateostfpmigration) — Migra una partitura o paquete de borrador al formato candidato posterior.
-- [CandidateRenderDependency](generation.md#candidaterenderdependency) — Comprueba de qué recursos y documentos depende un render candidato.
-- [check_efficient_proposal_resources](exchange.md#check_efficient_proposal_resources) — Comprueba que están disponibles los recursos necesarios para aceptar un cambio.
-- [check_implementation_offer](evidence.md#check_implementation_offer) — Elige una implementación que admita la operación y cumpla las condiciones.
-- [collapse_to_lite](migrate.md#collapse_to_lite) — Comparte una partitura normal como archivo Lite más pequeño.
-- [commit_baseline_session_state_event](sessions.md#commit_baseline_session_state_event) — Registra los cambios de sesión para recuperarlos al reiniciar.
-- [commit_generation_provider_candidate](generation.md#commit_generation_provider_candidate) — Registra el candidato en el trabajo antes de devolverlo desde el servicio.
-- [commit_generation_provider_job_state](generation.md#commit_generation_provider_job_state) — Confirma avances o el estado terminal en un servicio de generación.
-- [commit_generation_provider_submit](generation.md#commit_generation_provider_submit) — Registra una solicitud aceptada por el servicio de generación.
-- [compare_candidate_frame_duration_limit](generation.md#compare_candidate_frame_duration_limit) — Comprueba si un pasaje cabe en el límite de duración de una solicitud de generación.
-- [compare_candidate_source_duration_limit](generation.md#compare_candidate_source_duration_limit) — Comprueba si un pasaje cabe en el límite de duración de una solicitud de generación.
-- [compare_draft_visit_duration_limit](generation.md#compare_draft_visit_duration_limit) — Comprueba si un pasaje cabe en el límite de duración de una solicitud de generación.
-- [convert_core_to_lite](migrate.md#convert_core_to_lite) — Comparte una partitura normal como archivo Lite más pequeño.
-- [convert_lite_to_core](migrate.md#convert_lite_to_core) — Envía una canción Lite a otro DAW como archivo Core.
-- [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) — Comprueba si una partitura empaquetada se puede intercambiar como Lite.
-- [CoreInspection](score.md#coreinspection) — Muestra la información básica de una partitura conservando sus bytes originales.
-- [CoreInterchangeInspection](score.md#coreinterchangeinspection) — Examina el material externo original y sus destinos en la partitura.
-- [CoreLyricWindow](score.md#corelyricwindow) — Enviar un pasaje vocal con su letra a otro editor.
-- [CoreMigrationSource](score.md#coremigrationsource) — Detecta impedimentos antes de migrar una partitura anterior.
-- [CoreResourceStructureDiagnostic](score.md#coreresourcestructurediagnostic) — Muestra dónde fallan las declaraciones de recursos en una partitura suelta.
-- [CoreResourceStructureInspection](score.md#coreresourcestructureinspection) — Muestra dónde fallan las declaraciones de recursos en una partitura suelta.
-- [CoreSongReferenceInspection](score.md#coresongreferenceinspection) — Comprueba la pista melódica o documento de letra referenciados por una canción.
-- [CoreSpecialTrackReferenceInspection](score.md#corespecialtrackreferenceinspection) — Revisa las referencias de una pista especializada antes de abrirla.
-- [CoreSubtitleEditPreview](score.md#coresubtitleeditpreview) — Revisa la sustitución de un subtítulo existente.
-- [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview) — Revisa cómo quedaría la partitura al añadir o quitar el subtítulo.
-- [CoreTakeGroupDiagnostic](score.md#coretakegroupdiagnostic) — Comprueba las tomas y el montaje guardado antes de cambiar de toma.
-- [CoreTakeGroupInspection](score.md#coretakegroupinspection) — Comprueba las tomas y el montaje guardado antes de cambiar de toma.
-- [CoreTitleEditPreview](score.md#coretitleeditpreview) — Revisa un cambio de título antes de confirmarlo.
-- [CoreVisitNote](score.md#corevisitnote) — Distinguir las apariciones de una misma nota escrita.
-- [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection) — Comprueba letras, voces y notas antes de entregarlas a un programa de canto.
-- [CoreWindowAlignment](score.md#corewindowalignment) — Mostrar dónde se sostiene una sílaba durante varias notas.
-- [CoreWindowMidiEvent](score.md#corewindowmidievent) — Examinar mensajes simultáneos por tipo, canal escrito y nota de destino.
-- [CoreWindowNote](score.md#corewindownote) — Buscar las notas guardadas que suenan en una selección del piano roll.
-- [CoreWindowPhoneme](score.md#corewindowphoneme) — Pasar un fonema escrito a otro editor con su tiempo original.
-- [correlate_generation_candidate](generation.md#correlate_generation_candidate) — Comprueba que un arreglo candidato procede del trabajo esperado.
-- [correlate_generation_offer](generation.md#correlate_generation_offer) — Coteja las condiciones ofrecidas por un servicio con una solicitud.
-- [describe_capabilities](evidence.md#describe_capabilities) — Descubre las capacidades del SDK al iniciar la aplicación.
-- [Diagnostic](bytes.md#diagnostic) — Trata los errores de lectura según su causa.
-- [DRAFT_VST3_TOOL_DISCOVERY_ID](tools.md#draft_vst3_tool_discovery_id) — Descubre una herramienta OSTF mediante su identificador público de interfaz.
-- [DraftAdoptionCheckpoint](generation.md#draftadoptioncheckpoint) — Sigue la adopción de un candidato generado desde el estado inicial.
-- [DraftAudioModelDeferredRender](archive.md#draftaudiomodeldeferredrender) — Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas.
-- [DraftAudioModelDiagnostic](archive.md#draftaudiomodeldiagnostic) — Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas.
-- [DraftAudioModelValidation](archive.md#draftaudiomodelvalidation) — Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas.
-- [DraftAudioRenderMigrationDiagnostic](migrate.md#draftaudiorendermigrationdiagnostic) — Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos.
-- [DraftAudioRenderMigrationValidation](migrate.md#draftaudiorendermigrationvalidation) — Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos.
-- [DraftAudioRenderMigrationVerification](migrate.md#draftaudiorendermigrationverification) — Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos.
-- [DraftAudioRenderProvenanceDiagnostic](migrate.md#draftaudiorenderprovenancediagnostic) — Rastrea el origen de un render de audio a través de varias migraciones.
-- [DraftAudioRenderProvenanceHop](migrate.md#draftaudiorenderprovenancehop) — Rastrea el origen de un render de audio a través de varias migraciones.
-- [DraftAudioRenderProvenanceInspection](migrate.md#draftaudiorenderprovenanceinspection) — Rastrea el origen de un render de audio a través de varias migraciones.
-- [DraftAudioRenderProvenanceLimits](migrate.md#draftaudiorenderprovenancelimits) — Rastrea el origen de un render de audio a través de varias migraciones.
-- [DraftCandidateRenderDependencies](generation.md#draftcandidaterenderdependencies) — Comprueba de qué recursos y documentos depende un render candidato.
-- [DraftCandidateRenderReplacementVerification](generation.md#draftcandidaterenderreplacementverification) — Revisa el impacto de sustituir un render antes de aceptar la propuesta.
-- [DraftCandidateReportReissueError](generation.md#draftcandidatereportreissueerror) — Averigua por qué no se puede reemitir el informe del candidato de sustitución.
-- [DraftClipVelocityEdit](tools.md#draftclipvelocityedit) — Aplica cambios de velocidad MIDI en varios clips a la vez.
-- [DraftCoreBaselineProjection](migrate.md#draftcorebaselineprojection) — Envía una partitura 6.0 compatible a un DAW que lee 5.4.
-- [DraftCoreNoteSplitOutput](tools.md#draftcorenotesplitoutput) — Compara una partitura suelta antes y después de dividir una nota.
-- [DraftCoreVelocityOutput](tools.md#draftcorevelocityoutput) — Revisa una edición de velocidad MIDI antes de guardar una partitura suelta.
-- [DraftDspFallbackReplacement](audio.md#draftdspfallbackreplacement) — Revisa la sustitución de un render de respaldo de DSP obsoleto.
-- [DraftEvidenceVerification](evidence.md#draftevidenceverification) — Verifica que las pruebas externas corresponden al material indicado.
-- [DraftGenerationArtifacts](generation.md#draftgenerationartifacts) — Comparte un arreglo generado por IA como candidato para compararlo o adoptarlo.
-- [DraftGenerationCandidate](generation.md#draftgenerationcandidate) — Comparte un arreglo generado por IA como candidato para compararlo o adoptarlo.
-- [DraftGenerationOutcomeVerification](generation.md#draftgenerationoutcomeverification) — Registra qué candidato devolvió una solicitud de generación.
-- [DraftGenerationRequestVerification](generation.md#draftgenerationrequestverification) — Solicita generación para una canción y verifica su origen al recibirla.
-- [DraftHistoryProjectInspection](migrate.md#drafthistoryprojectinspection) — Examina un paquete 5.4 guardado en el historial del proyecto.
-- [DraftHistorySnapshotInspection](migrate.md#drafthistorysnapshotinspection) — Abre desde el historial un proyecto de borrador justo antes de una edición.
-- [DraftOstfpBaselineCompanionBlocker](migrate.md#draftostfpbaselinecompanionblocker) — Comprueba qué documentos auxiliares se pueden proyectar a 5.4.
-- [DraftOstfpBaselineCompanionInspection](migrate.md#draftostfpbaselinecompanioninspection) — Comprueba qué documentos auxiliares se pueden proyectar a 5.4.
-- [DraftOstfpBaselineProjection](migrate.md#draftostfpbaselineprojection) — Abre un proyecto de producción compatible en una aplicación 5.4.
-- [DraftOstfpBlockedCompanion](migrate.md#draftostfpblockedcompanion) — Conserva los documentos auxiliares que no admite la proyección a 5.4.
-- [DraftOstfpBlockedCompanionExtraction](migrate.md#draftostfpblockedcompanionextraction) — Conserva los documentos auxiliares que no admite la proyección a 5.4.
-- [DraftOstfpScaleHost](tools.md#draftostfpscalehost) — Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión.
-- [DraftOstfpScaleSelection](tools.md#draftostfpscaleselection) — Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión.
-- [DraftOstfpScaleSnapshot](tools.md#draftostfpscalesnapshot) — Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión.
-- [DraftScaleContext](tools.md#draftscalecontext) — Envía a una herramienta los acordes y escalas de los compases seleccionados.
-- [DraftSessionSnapshotVerification](sessions.md#draftsessionsnapshotverification) — Comprueba que la instantánea de sesión corresponde al proyecto antes de reproducirlo.
-- [DraftTimeMapEvaluation](score.md#drafttimemapevaluation) — Expresa una posición de una partitura o proyecto de borrador en otra base temporal.
-- [DraftVelocityChange](tools.md#draftvelocitychange) — Comprueba qué notas cambiaría una propuesta de velocidad MIDI.
-- [EfficientBlobChunk](exchange.md#efficientblobchunk) — Examina los fragmentos transferidos de un recurso.
-- [EfficientBlobRequest](exchange.md#efficientblobrequest) — Consulta el intervalo de bytes de un recurso grande que necesita otro participante.
-- [EfficientCheckpointRecord](exchange.md#efficientcheckpointrecord) — Reanuda una transacción de edición interrumpida.
-- [EfficientCheckpointStorage](exchange.md#efficientcheckpointstorage) — Reanuda una transacción de edición interrumpida.
-- [EfficientCheckpointWrite](exchange.md#efficientcheckpointwrite) — Reanuda una transacción de edición interrumpida.
-- [EfficientCommitHost](exchange.md#efficientcommithost) — Gestiona el progreso y la confirmación de varias solicitudes de edición en el anfitrión.
-- [EfficientCommitReceipt](exchange.md#efficientcommitreceipt) — Devuelve el resultado de una solicitud de confirmación de edición.
-- [EfficientCommitRequest](exchange.md#efficientcommitrequest) — Examina una solicitud de confirmación recibida por el anfitrión.
-- [EfficientCommitResult](exchange.md#efficientcommitresult) — Devuelve el resultado de una solicitud de confirmación de edición.
-- [EfficientFragmentRequest](exchange.md#efficientfragmentrequest) — Devuelve solo la parte de la partitura solicitada por otro participante.
-- [EfficientFragmentResponse](exchange.md#efficientfragmentresponse) — Comprueba la respuesta de un fragmento antes de usarlo.
-- [EfficientInventoryRequest](exchange.md#efficientinventoryrequest) — Lee la solicitud de inventario de un colaborador.
-- [EfficientProposalInspection](exchange.md#efficientproposalinspection) — Intercambia propuestas de edición de la canción con un colaborador.
-- [EfficientProposalResources](exchange.md#efficientproposalresources) — Comprueba que están disponibles los recursos necesarios para aceptar un cambio.
-- [EfficientProposalStatus](exchange.md#efficientproposalstatus) — Registra el estado de una propuesta de edición y comunícalo a otro participante.
-- [EfficientStatusDiagnostic](exchange.md#efficientstatusdiagnostic) — Registra el estado de una propuesta de edición y comunícalo a otro participante.
-- [EfficientTransactionRequest](exchange.md#efficienttransactionrequest) — Consulta el estado de una transacción de edición anterior.
-- [EfficientTransactionSnapshot](exchange.md#efficienttransactionsnapshot) — Consulta el estado de una transacción de edición anterior.
-- [EfficientTransactionStore](exchange.md#efficienttransactionstore) — Gestiona el progreso y la confirmación de varias solicitudes de edición en el anfitrión.
-- [encode_draft_scale_context](tools.md#encode_draft_scale_context) — Envía a una herramienta los acordes y escalas de los compases seleccionados.
-- [encode_draft_tool_proposal_request](tools.md#encode_draft_tool_proposal_request) — Solicita propuestas de edición a herramientas distintas con el mismo contrato.
-- [evaluate_draft_core_time_map](score.md#evaluate_draft_core_time_map) — Expresa una posición de una partitura o proyecto de borrador en otra base temporal.
-- [evaluate_draft_ostfp_time_map](score.md#evaluate_draft_ostfp_time_map) — Expresa una posición de una partitura o proyecto de borrador en otra base temporal.
-- [expand_lite](migrate.md#expand_lite) — Usar un cifrado de acordes o melodía Lite en una aplicación que lee Core.
-- [expand_lite_bytes](migrate.md#expand_lite_bytes) — Usar un cifrado de acordes o melodía Lite en una aplicación que lee Core.
-- [extract_draft_ostfp_baseline_blocked_companions](migrate.md#extract_draft_ostfp_baseline_blocked_companions) — Conserva los documentos auxiliares que no admite la proyección a 5.4.
-- [extract_ostfp_interchange_original](archive.md#extract_ostfp_interchange_original) — Recupera el archivo externo original conservado al importar.
-- [extract_ostfp_migration_evidence](migrate.md#extract_ostfp_migration_evidence) — Identifica qué pruebas hay que reemitir después de migrar.
-- [extract_ostfp_migration_review_companions](migrate.md#extract_ostfp_migration_review_companions) — Conserva los documentos auxiliares que requieren revisión humana tras la migración.
-- [FragmentSelector](exchange.md#fragmentselector) — Devuelve solo la parte de la partitura solicitada por otro participante.
-- [FullProjectInventory](exchange.md#fullprojectinventory) — Enumera los archivos necesarios para entregar un proyecto.
-- [GenerationCancellationReply](generation.md#generationcancellationreply) — Responde a una consulta de estado o cancelación de un trabajo de generación.
-- [GenerationCandidateBinding](generation.md#generationcandidatebinding) — Comprueba que un arreglo candidato procede del trabajo esperado.
-- [GenerationCandidateCorrelation](generation.md#generationcandidatecorrelation) — Comprueba que un arreglo candidato procede del trabajo esperado.
-- [GenerationCandidateDiagnostic](generation.md#generationcandidatediagnostic) — Muestra al usuario un fallo de generación o un problema del candidato.
-- [GenerationCapabilities](generation.md#generationcapabilities) — Elige un servicio al que enviar la solicitud de generación.
-- [GenerationClientJob](generation.md#generationclientjob) — Sigue un trabajo de generación desde un cliente o servicio.
-- [GenerationDiagnosticNotice](generation.md#generationdiagnosticnotice) — Muestra al usuario un fallo de generación o un problema del candidato.
-- [GenerationJobHistory](generation.md#generationjobhistory) — Rastrea los cambios de estado de un trabajo de generación.
-- [GenerationJobProgress](generation.md#generationjobprogress) — Muestra el progreso de un trabajo de generación prolongado.
-- [GenerationJobSnapshot](generation.md#generationjobsnapshot) — Muestra el progreso de un trabajo de generación prolongado.
-- [GenerationJobUpdate](generation.md#generationjobupdate) — Muestra el progreso de un trabajo de generación prolongado.
-- [GenerationOfferCorrelation](generation.md#generationoffercorrelation) — Coteja las condiciones ofrecidas por un servicio con una solicitud.
-- [GenerationProjectArtifactInspection](generation.md#generationprojectartifactinspection) — Examina los materiales de proyecto referenciados en un intercambio de generación.
-- [GenerationProviderCandidateResult](generation.md#generationprovidercandidateresult) — Registra el candidato en el trabajo antes de devolverlo desde el servicio.
-- [GenerationProviderCheckpoint](generation.md#generationprovidercheckpoint) — Reanuda un servicio de generación tras una interrupción.
-- [GenerationProviderJob](generation.md#generationproviderjob) — Sigue un trabajo de generación desde un cliente o servicio.
-- [GenerationProviderJobStateResult](generation.md#generationproviderjobstateresult) — Confirma avances o el estado terminal en un servicio de generación.
-- [GenerationProviderSubmitResult](generation.md#generationprovidersubmitresult) — Registra una solicitud aceptada por el servicio de generación.
-- [GenerationStatusReply](generation.md#generationstatusreply) — Responde a una consulta de estado o cancelación de un trabajo de generación.
-- [GenerationSubmission](generation.md#generationsubmission) — Comprueba qué materiales referencia una solicitud de generación enviada.
-- [GenerationSubmissionDecision](generation.md#generationsubmissiondecision) — Gestiona una solicitud de generación reenviada.
-- [GenerationSubmissionLedger](generation.md#generationsubmissionledger) — Gestiona una solicitud de generación reenviada.
-- [GenerationSubmitBinding](generation.md#generationsubmitbinding) — Comprueba qué materiales referencia una solicitud de generación enviada.
-- [HistoricalGenerationCandidate](migrate.md#historicalgenerationcandidate) — Rastrea la solicitud y el candidato que dieron origen al Context de generación.
-- [HistoricalGenerationContext](migrate.md#historicalgenerationcontext) — Rastrea la solicitud y el candidato que dieron origen al Context de generación.
-- [HistoricalGenerationRequest](migrate.md#historicalgenerationrequest) — Rastrea la solicitud y el candidato que dieron origen al Context de generación.
-- [identify_bytes](bytes.md#identify_bytes) — Identificar los bytes exactos recibidos de otra aplicación.
-- [initialize_baseline_session_history](sessions.md#initialize_baseline_session_history) — Registra los cambios de sesión para recuperarlos al reiniciar.
-- [initialize_draft_adoption](generation.md#initialize_draft_adoption) — Sigue la adopción de un candidato generado desde el estado inicial.
-- [inspect_baseline_session_state_event](sessions.md#inspect_baseline_session_state_event) — Decide si se puede aceptar un cambio de estado de un participante.
-- [inspect_bound_inventory](exchange.md#inspect_bound_inventory) — Coteja el inventario recibido con los archivos locales.
-- [inspect_candidate_audio_comp_selection](archive.md#inspect_candidate_audio_comp_selection) — Identifica qué renders dependen de la toma vocal seleccionada.
-- [inspect_candidate_generation_input](generation.md#inspect_candidate_generation_input) — Comprueba los documentos de entrada y la canción antes de enviar un trabajo de generación.
-- [inspect_core](score.md#inspect_core) — Muestra la información básica de una partitura conservando sus bytes originales.
-- [inspect_core_migration_source](score.md#inspect_core_migration_source) — Detecta impedimentos antes de migrar una partitura anterior.
-- [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance) — Rastrea el origen de un render de audio a través de varias migraciones.
-- [inspect_draft_candidate_render_dependencies](generation.md#inspect_draft_candidate_render_dependencies) — Comprueba de qué recursos y documentos depende un render candidato.
-- [inspect_draft_core_comp_note_links](tools.md#inspect_draft_core_comp_note_links) — Rastrea una nota del montaje hasta la toma original.
-- [inspect_draft_history_project](migrate.md#inspect_draft_history_project) — Examina un paquete 5.4 guardado en el historial del proyecto.
-- [inspect_draft_history_snapshot](migrate.md#inspect_draft_history_snapshot) — Abre desde el historial un proyecto de borrador justo antes de una edición.
-- [inspect_draft_ostfp_baseline_companions](migrate.md#inspect_draft_ostfp_baseline_companions) — Comprueba qué documentos auxiliares se pueden proyectar a 5.4.
-- [inspect_edition_generation_context](generation.md#inspect_edition_generation_context) — Comprueba los documentos de entrada y la canción antes de enviar un trabajo de generación.
-- [inspect_edition_ostfp](archive.md#inspect_edition_ostfp) — Abre un proyecto del formato publicado 6.0 con sus documentos asociados.
-- [inspect_efficient_blob_chunk](exchange.md#inspect_efficient_blob_chunk) — Examina los fragmentos transferidos de un recurso.
-- [inspect_efficient_blob_request](exchange.md#inspect_efficient_blob_request) — Consulta el intervalo de bytes de un recurso grande que necesita otro participante.
-- [inspect_efficient_commit_request](exchange.md#inspect_efficient_commit_request) — Examina una solicitud de confirmación recibida por el anfitrión.
-- [inspect_efficient_commit_result](exchange.md#inspect_efficient_commit_result) — Devuelve el resultado de una solicitud de confirmación de edición.
-- [inspect_efficient_fragment_request](exchange.md#inspect_efficient_fragment_request) — Devuelve solo la parte de la partitura solicitada por otro participante.
-- [inspect_efficient_fragment_response](exchange.md#inspect_efficient_fragment_response) — Comprueba la respuesta de un fragmento antes de usarlo.
-- [inspect_efficient_inventory_request](exchange.md#inspect_efficient_inventory_request) — Lee la solicitud de inventario de un colaborador.
-- [inspect_efficient_inventory_response](exchange.md#inspect_efficient_inventory_response) — Consulta qué abarca un inventario de proyecto recibido.
-- [inspect_efficient_proposal](exchange.md#inspect_efficient_proposal) — Intercambia propuestas de edición de la canción con un colaborador.
-- [inspect_efficient_proposal_status](exchange.md#inspect_efficient_proposal_status) — Registra el estado de una propuesta de edición y comunícalo a otro participante.
-- [inspect_efficient_transaction_request](exchange.md#inspect_efficient_transaction_request) — Consulta el estado de una transacción de edición anterior.
-- [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply) — Responde a una consulta de estado o cancelación de un trabajo de generación.
-- [inspect_generation_candidate_binding](generation.md#inspect_generation_candidate_binding) — Comprueba que un arreglo candidato procede del trabajo esperado.
-- [inspect_generation_capabilities](generation.md#inspect_generation_capabilities) — Elige un servicio al que enviar la solicitud de generación.
-- [inspect_generation_client_job](generation.md#inspect_generation_client_job) — Sigue un trabajo de generación desde un cliente o servicio.
-- [inspect_generation_diagnostic](generation.md#inspect_generation_diagnostic) — Muestra al usuario un fallo de generación o un problema del candidato.
-- [inspect_generation_job_history](generation.md#inspect_generation_job_history) — Rastrea los cambios de estado de un trabajo de generación.
-- [inspect_generation_job_state](generation.md#inspect_generation_job_state) — Muestra el progreso de un trabajo de generación prolongado.
-- [inspect_generation_project_artifact](generation.md#inspect_generation_project_artifact) — Examina los materiales de proyecto referenciados en un intercambio de generación.
-- [inspect_generation_status_reply](generation.md#inspect_generation_status_reply) — Responde a una consulta de estado o cancelación de un trabajo de generación.
-- [inspect_generation_submission](generation.md#inspect_generation_submission) — Comprueba qué materiales referencia una solicitud de generación enviada.
-- [inspect_generation_submit_binding](generation.md#inspect_generation_submit_binding) — Comprueba qué materiales referencia una solicitud de generación enviada.
-- [inspect_implementation_profile](evidence.md#inspect_implementation_profile) — Averigua qué funciones declara admitir otra aplicación.
-- [inspect_implementation_profile_evidence](evidence.md#inspect_implementation_profile_evidence) — Comprueba la estructura y las referencias de las pruebas de una capacidad declarada.
-- [inspect_migrated_generation_lineage](migrate.md#inspect_migrated_generation_lineage) — Rastrea la solicitud y el candidato que dieron origen al Context de generación.
-- [inspect_native_core_candidate](score.md#inspect_native_core_candidate) — Leer un Score independiente indicando la versión 6.0.0
-- [inspect_native_core_draft](score.md#inspect_native_core_draft) — Abre un documento Core experimental anterior.
-- [inspect_native_ostfp_candidate](archive.md#inspect_native_ostfp_candidate) — Abre un proyecto de una versión candidata o de borrador concreta.
-- [inspect_native_ostfp_draft](archive.md#inspect_native_ostfp_draft) — Abre un proyecto de una versión candidata o de borrador concreta.
-- [inspect_ostfp](archive.md#inspect_ostfp) — Explora la partitura y los recursos de un proyecto.
-- [inspect_ostfp_audio_comp_selection](archive.md#inspect_ostfp_audio_comp_selection) — Identifica qué renders dependen de la toma vocal seleccionada.
-- [inspect_ostfp_host_inventory](archive.md#inspect_ostfp_host_inventory) — Enumera los documentos y recursos que debe manejar el anfitrión antes de cargar el proyecto.
-- [inspect_ostfp_migration_source](archive.md#inspect_ostfp_migration_source) — Evalúa un proyecto antiguo antes de migrarlo.
-- [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix) — Reconoce las primeras entradas de OSTFP al detectar el tipo de archivo.
-- [inspect_ostfp_production_host_extension](archive.md#inspect_ostfp_production_host_extension) — Entrega los datos de una extensión del anfitrión a un adaptador compatible.
-- [inspect_ostfp_velocity_edit_scope](archive.md#inspect_ostfp_velocity_edit_scope) — Identifica los documentos dependientes antes de editar la velocidad MIDI en un paquete.
-- [inspect_packaged_observation_availability](evidence.md#inspect_packaged_observation_availability) — Comprueba que están disponibles los recursos usados en una observación de reproducibilidad.
-- [inspect_score_performance_plan_route](sessions.md#inspect_score_performance_plan_route) — Consulta el orden de los compases en una canción con repeticiones o saltos.
-- [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource) — Comprobar por ID si el archivo recibido coincide con un recurso del archivo Core
-- [inspect_supplied_ostfp_external_asset](archive.md#inspect_supplied_ostfp_external_asset) — Verifica si un recurso de audio obtenido por separado es el que pide el proyecto.
-- [interpret_expression_velocity](audio.md#interpret_expression_velocity) — Usar la expresión para proponer una velocidad MIDI.
-- [InventoryBindingEvidence](exchange.md#inventorybindingevidence) — Coteja el inventario recibido con los archivos locales.
-- [InventoryMember](exchange.md#inventorymember) — Decide qué recursos adquirir para una transferencia.
-- [InventoryMemberAvailability](exchange.md#inventorymemberavailability) — Decide qué recursos adquirir para una transferencia.
-- [LiteCollapseError](migrate.md#litecollapseerror) — Explica qué partes de una partitura no se pueden enviar como Lite.
-- [LiteCollapseIssue](migrate.md#litecollapseissue) — Explica qué partes de una partitura no se pueden enviar como Lite.
-- [LiteCollapseReason](migrate.md#litecollapsereason) — Explica qué partes de una partitura no se pueden enviar como Lite.
-- [LiteConversionLocations](migrate.md#liteconversionlocations) — Envía una canción Lite a otro DAW como archivo Core.
-- [LiteCoreConversion](migrate.md#litecoreconversion) — Envía una canción Lite a otro DAW como archivo Core.
-- [LiteExpansion](migrate.md#liteexpansion) — Usar un cifrado de acordes o melodía Lite en una aplicación que lee Core.
-- [LiteOmittedSongField](migrate.md#liteomittedsongfield) — Permite omitir ciertos datos de la canción al intercambiarla en Lite.
-- [LiteWindowNote](migrate.md#litewindownote) — Mostrar las notas de los compases visibles de una melodía Lite.
-- [make_efficient_blob_chunk](exchange.md#make_efficient_blob_chunk) — Envía solo la parte necesaria de un recurso grande.
-- [make_efficient_commit_result](exchange.md#make_efficient_commit_result) — Devuelve el resultado de una solicitud de confirmación de edición.
-- [make_efficient_proposal](exchange.md#make_efficient_proposal) — Intercambia propuestas de edición de la canción con un colaborador.
-- [make_efficient_proposal_status](exchange.md#make_efficient_proposal_status) — Registra el estado de una propuesta de edición y comunícalo a otro participante.
-- [make_full_project_inventory](exchange.md#make_full_project_inventory) — Enumera los archivos necesarios para entregar un proyecto.
-- [make_musical_snapshot_inventory](exchange.md#make_musical_snapshot_inventory) — Comparte la composición de una instantánea musical para generación o colaboración.
-- [matches_migration_history_member](migrate.md#matches_migration_history_member) — Verifica que un archivo del historial sea el original registrado.
-- [migrate_core_to_native_draft](migrate.md#migrate_core_to_native_draft) — Migra una partitura 5.4 suelta a un formato de borrador 6.0 compatible.
-- [migrate_core_with_supplied_resources](migrate.md#migrate_core_with_supplied_resources) — Migrar un archivo antiguo con las grabaciones disponibles
-- [migrate_draft_core_to_candidate](migrate.md#migrate_draft_core_to_candidate) — Migra una partitura o paquete de borrador al formato candidato posterior.
-- [migrate_draft_ostfp_to_candidate](migrate.md#migrate_draft_ostfp_to_candidate) — Migra una partitura o paquete de borrador al formato candidato posterior.
-- [migrate_ostfp_to_native_draft](migrate.md#migrate_ostfp_to_native_draft) — Crea un paquete de borrador a partir de un proyecto 5.4.
-- [MigratedGenerationContext](migrate.md#migratedgenerationcontext) — Usa una canción migrada como entrada de una nueva solicitud de generación.
-- [MigratedGenerationRequest](migrate.md#migratedgenerationrequest) — Emite una solicitud de generación para el Context migrado.
-- [MigratedReproducibilitySubject](migrate.md#migratedreproducibilitysubject) — Conserva el historial de reproducibilidad al cambiar la versión de un archivo.
-- [MusicalSnapshotProjection](generation.md#musicalsnapshotprojection) — Envía a una IA el estado musical de la producción actual.
-- [NativeCoreMigration](migrate.md#nativecoremigration) — Migra una partitura 5.4 suelta a un formato de borrador 6.0 compatible.
-- [NativeHistoryEntry](score.md#nativehistoryentry) — Examina el historial de cambios guardado en un paquete.
-- [NativeHistoryValidation](score.md#nativehistoryvalidation) — Examina el historial de cambios guardado en un paquete.
-- [NativeOstfpMigration](migrate.md#nativeostfpmigration) — Crea un paquete de borrador a partir de un proyecto 5.4.
-- [NativeOstfpMigrationPlan](migrate.md#nativeostfpmigrationplan) — Comprueba si un proyecto 5.4 cumple las condiciones de migración.
-- [negotiate_draft_tool](tools.md#negotiate_draft_tool) — Muestra solo las herramientas que pueden editar la selección actual.
-- [open_project](archive.md#open_project) — Abrir una partitura o proyecto conservando sus bytes originales.
-- [OstfpAudioCropCheck](archive.md#ostfpaudiocropcheck) — Verifica el recorte, la ganancia y los fundidos de una toma del montaje.
-- [OstfpAudioSelectionDiagnostic](archive.md#ostfpaudioselectiondiagnostic) — Verifica el recorte, la ganancia y los fundidos de una toma del montaje.
-- [OstfpAudioTakeGroupValidation](archive.md#ostfpaudiotakegroupvalidation) — Detecta referencias rotas a grupos de tomas o montajes antes de reproducir.
-- [OstfpAudioVisitGroup](archive.md#ostfpaudiovisitgroup) — Averigua qué toma y pasaje suenan durante repeticiones o saltos.
-- [OstfpAudioVisitInspection](archive.md#ostfpaudiovisitinspection) — Averigua qué toma y pasaje suenan durante repeticiones o saltos.
-- [OstfpAudioVisitSegment](archive.md#ostfpaudiovisitsegment) — Averigua qué toma y pasaje suenan durante repeticiones o saltos.
-- [OstfpAudioVisitSlice](archive.md#ostfpaudiovisitslice) — Averigua qué toma y pasaje suenan durante repeticiones o saltos.
-- [OstfpAutomationValue](archive.md#ostfpautomationvalue) — Muestra qué valor de parámetro se aplica en la posición del cursor.
-- [OstfpCoreResourceStructureDiagnostic](archive.md#ostfpcoreresourcestructurediagnostic) — Encuentra declaraciones de recursos inválidas en una partitura incluida.
-- [OstfpCoreResourceStructureInspection](archive.md#ostfpcoreresourcestructureinspection) — Encuentra declaraciones de recursos inválidas en una partitura incluida.
-- [OstfpDocumentBytes](archive.md#ostfpdocumentbytes) — Extrae una partitura o documento auxiliar tal como se guardó.
-- [OstfpFitPhase](archive.md#ostfpfitphase) — Localiza el punto de lectura al empezar a reproducir dentro de una región de audio.
-- [OstfpFixedVisitEvents](archive.md#ostfpfixedvisitevents) — Programa notas y eventos MIDI que cruzan límites de Visits finitas.
-- [OstfpFixedVisitGate](archive.md#ostfpfixedvisitgate) — Programa notas y eventos MIDI que cruzan límites de Visits finitas.
-- [OstfpFixedVisitMidiEvent](archive.md#ostfpfixedvisitmidievent) — Programa notas y eventos MIDI que cruzan límites de Visits finitas.
-- [OstfpFrameFraction](archive.md#ostfpframefraction) — Localiza el punto de lectura al empezar a reproducir dentro de una región de audio.
-- [OstfpGenerationReissuePlan](migrate.md#ostfpgenerationreissueplan) — Prepara la revinculación de solicitudes o documentos Context anteriores tras la migración.
-- [OstfpInspection](archive.md#ostfpinspection) — Explora la partitura y los recursos de un proyecto.
-- [OstfpInterchangeOriginal](archive.md#ostfpinterchangeoriginal) — Recupera el archivo externo original conservado al importar.
-- [OstfpLimits](archive.md#ostfplimits) — Limita el consumo de memoria al abrir un proyecto grande.
-- [OstfpLiveAudioInspection](archive.md#ostfpliveaudioinspection) — Elige una toma durante la ejecución según la selección manual o el orden de activación.
-- [OstfpManifestAssetStructureInspection](archive.md#ostfpmanifestassetstructureinspection) — Detecta errores en listas de recursos y vínculos antes de cargarlos.
-- [OstfpManifestStructureInspection](archive.md#ostfpmanifeststructureinspection) — Valida el documento Manifest por separado.
-- [OstfpMidiEntryOrder](archive.md#ostfpmidientryorder) — Determina el estado MIDI al saltar a un punto de la canción.
-- [OstfpMidiEntryProgram](archive.md#ostfpmidientryprogram) — Determina el estado MIDI al saltar a un punto de la canción.
-- [OstfpMidiEntryState](archive.md#ostfpmidientrystate) — Determina el estado MIDI al saltar a un punto de la canción.
-- [OstfpMidiEntryWarning](archive.md#ostfpmidientrywarning) — Determina el estado MIDI al saltar a un punto de la canción.
-- [OstfpMigrationEvidence](migrate.md#ostfpmigrationevidence) — Identifica qué pruebas hay que reemitir después de migrar.
-- [OstfpMigrationEvidenceBinding](migrate.md#ostfpmigrationevidencebinding) — Identifica qué pruebas hay que reemitir después de migrar.
-- [OstfpMigrationEvidenceExtraction](migrate.md#ostfpmigrationevidenceextraction) — Identifica qué pruebas hay que reemitir después de migrar.
-- [OstfpMigrationEvidenceResource](migrate.md#ostfpmigrationevidenceresource) — Identifica qué pruebas hay que reemitir después de migrar.
-- [OstfpMigrationSource](archive.md#ostfpmigrationsource) — Evalúa un proyecto antiguo antes de migrarlo.
-- [OstfpNativePhase](archive.md#ostfpnativephase) — Localiza el punto de lectura al empezar a reproducir dentro de una región de audio.
-- [OstfpNativeStateInspection](archive.md#ostfpnativestateinspection) — Busca el recurso necesario para restaurar el estado guardado de un complemento.
-- [OstfpPlaybackAtInspection](archive.md#ostfpplaybackatinspection) — Muestra las regiones candidatas y el estado de silencio en un tick concreto.
-- [OstfpPlaybackAtRegion](archive.md#ostfpplaybackatregion) — Muestra las regiones candidatas y el estado de silencio en un tick concreto.
-- [OstfpPlaybackDeviceState](archive.md#ostfpplaybackdevicestate) — Muestra el orden y el estado guardados de los efectos de la mesa de mezclas.
-- [OstfpPlaybackInspection](archive.md#ostfpplaybackinspection) — Enumera el recurso de audio seleccionado para cada región de la canción.
-- [OstfpPlaybackNativeState](archive.md#ostfpplaybacknativestate) — Busca el recurso necesario para restaurar el estado guardado de un complemento.
-- [OstfpPlaybackRegionInspection](archive.md#ostfpplaybackregioninspection) — Enumera el recurso de audio seleccionado para cada región de la canción.
-- [OstfpPlaybackRouteAt](archive.md#ostfpplaybackrouteat) — Sigue la ruta de audio de un canal hasta la salida principal.
-- [OstfpPlaybackRoutingAt](archive.md#ostfpplaybackroutingat) — Sigue la ruta de audio de un canal hasta la salida principal.
-- [OstfpPortableDeviceInspection](archive.md#ostfpportabledeviceinspection) — Examina el grafo y las conexiones necesarios para ejecutar un dispositivo con Portable DSP.
-- [OstfpPortableRoutingInspection](archive.md#ostfpportableroutinginspection) — Examina el grafo y las conexiones necesarios para ejecutar un dispositivo con Portable DSP.
-- [OstfpPrefixInspection](archive.md#ostfpprefixinspection) — Reconoce las primeras entradas de OSTFP al detectar el tipo de archivo.
-- [OstfpProductionDeviceSlot](archive.md#ostfpproductiondeviceslot) — Muestra el orden y el estado guardados de los efectos de la mesa de mezclas.
-- [OstfpProductionHostExtension](archive.md#ostfpproductionhostextension) — Entrega los datos de una extensión del anfitrión a un adaptador compatible.
-- [OstfpProductionRoute](archive.md#ostfpproductionroute) — Sigue la ruta de audio de un canal hasta la salida principal.
-- [OstfpProductionRoutingInspection](archive.md#ostfpproductionroutinginspection) — Sigue la ruta de audio de un canal hasta la salida principal.
-- [OstfpProductionRoutingIssue](archive.md#ostfpproductionroutingissue) — Sigue la ruta de audio de un canal hasta la salida principal.
-- [OstfpRenderAlternativeInspection](archive.md#ostfprenderalternativeinspection) — Busca audio de respaldo cuando un complemento no esté disponible.
-- [OstfpResourceMetadataIssue](archive.md#ostfpresourcemetadataissue) — Averigua por qué no se puede usar un recurso referenciado por un grafo o documento auxiliar.
-- [OstfpResourceStructureInspection](archive.md#ostfpresourcestructureinspection) — Examina las entradas de recursos de partituras y documentos DSP en conjunto.
-- [OstfpResourceUseInspection](archive.md#ostfpresourceuseinspection) — Averigua por qué no se puede usar un recurso referenciado por un grafo o documento auxiliar.
-- [OstfpScoreSubtitleEditPreview](archive.md#ostfpscoresubtitleeditpreview) — Revisa la sustitución de un subtítulo existente.
-- [OstfpScoreSubtitlePresenceEditPreview](archive.md#ostfpscoresubtitlepresenceeditpreview) — Revisa cómo quedaría la partitura al añadir o quitar el subtítulo.
-- [OstfpScoreTitleEditPreview](archive.md#ostfpscoretitleeditpreview) — Revisa un cambio de título antes de confirmarlo.
-- [OstfpScoreTitleImpact](archive.md#ostfpscoretitleimpact) — Revisa un cambio de título antes de confirmarlo.
-- [OstfpSidechainInspection](archive.md#ostfpsidechaininspection) — Comprueba qué rutas de señal siguen activas con solo o cadena lateral.
-- [OstfpSoloInspection](archive.md#ostfpsoloinspection) — Comprueba qué rutas de señal siguen activas con solo o cadena lateral.
-- [OstfpStoredRenderersInspection](archive.md#ostfpstoredrenderersinspection) — Busca audio de respaldo cuando un complemento no esté disponible.
-- [OstfpValidationReport](archive.md#ostfpvalidationreport) — Explica en qué paso falló la apertura de un proyecto.
-- [OstfpVelocityEditReview](archive.md#ostfpvelocityeditreview) — Identifica los documentos dependientes antes de editar la velocidad MIDI en un paquete.
-- [OstfpVelocityEditReviewError](archive.md#ostfpvelocityeditreviewerror) — Identifica los documentos dependientes antes de editar la velocidad MIDI en un paquete.
-- [OstfpVelocityEditScope](archive.md#ostfpvelocityeditscope) — Identifica los documentos dependientes antes de editar la velocidad MIDI en un paquete.
-- [OstfpVisitPlaybackInspection](archive.md#ostfpvisitplaybackinspection) — Determina si cada pista suena al repetirse un compás.
-- [OstfpVisitScoreTrackInspection](archive.md#ostfpvisitscoretrackinspection) — Determina si cada pista suena al repetirse un compás.
-- [package_score](archive.md#package_score) — Entrega una partitura suelta en formato de proyecto.
-- [parse_draft_note_splits](tools.md#parse_draft_note_splits) — Recibe una propuesta para dividir una nota sostenida en varios ataques.
-- [parse_draft_scale_additions](tools.md#parse_draft_scale_additions) — Comprueba dónde se colocaría una escala propuesta en los compases seleccionados.
-- [parse_draft_tool_description](tools.md#parse_draft_tool_description) — Descubre una herramienta OSTF mediante su identificador público de interfaz.
-- [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request) — Solicita propuestas de edición a herramientas distintas con el mismo contrato.
-- [parse_draft_velocity_changes](tools.md#parse_draft_velocity_changes) — Comprueba qué notas cambiaría una propuesta de velocidad MIDI.
-- [PCM_WAVE_S16LE_DECODER](evidence.md#pcm_wave_s16le_decoder) — Identificar el decodificador usado para una grabación WAVE
-- [PCM_WAVE_S24LE_DECODER](evidence.md#pcm_wave_s24le_decoder) — Identificar el decodificador usado para una grabación WAVE
-- [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror) — Explicar por qué no se pueden comparar dos grabaciones
-- [plan_draft_velocity_clip_edits](tools.md#plan_draft_velocity_clip_edits) — Aplica cambios de velocidad MIDI en varios clips a la vez.
-- [plan_native_ostfp_migration](migrate.md#plan_native_ostfp_migration) — Comprueba si un proyecto 5.4 cumple las condiciones de migración.
-- [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue) — Prepara la revinculación de solicitudes o documentos Context anteriores tras la migración.
-- [preview_core_subtitle_addition](score.md#preview_core_subtitle_addition) — Revisa la adición de un subtítulo a una canción que no lo tiene.
-- [preview_core_subtitle_edit](score.md#preview_core_subtitle_edit) — Revisa la sustitución de un subtítulo existente.
-- [preview_core_subtitle_removal](score.md#preview_core_subtitle_removal) — Revisa cómo quedaría la partitura al añadir o quitar el subtítulo.
-- [preview_core_title_edit](score.md#preview_core_title_edit) — Revisa un cambio de título antes de confirmarlo.
-- [preview_ostfp_score_subtitle_addition](archive.md#preview_ostfp_score_subtitle_addition) — Revisa la adición de un subtítulo a una canción que no lo tiene.
-- [preview_ostfp_score_subtitle_edit](archive.md#preview_ostfp_score_subtitle_edit) — Revisa la sustitución de un subtítulo existente.
-- [preview_ostfp_score_subtitle_removal](archive.md#preview_ostfp_score_subtitle_removal) — Revisa cómo quedaría la partitura al añadir o quitar el subtítulo.
-- [preview_ostfp_score_title_edit](archive.md#preview_ostfp_score_title_edit) — Revisa un cambio de título antes de confirmarlo.
-- [project_candidate_core_to_baseline](migrate.md#project_candidate_core_to_baseline) — Envía una partitura 6.0 compatible a un DAW que lee 5.4.
-- [project_candidate_ostfp_to_baseline](migrate.md#project_candidate_ostfp_to_baseline) — Abre un proyecto de producción compatible en una aplicación 5.4.
-- [project_core_to_lite](migrate.md#project_core_to_lite) — Permite omitir ciertos datos de la canción al intercambiarla en Lite.
-- [project_draft_core_to_baseline](migrate.md#project_draft_core_to_baseline) — Envía una partitura 6.0 compatible a un DAW que lee 5.4.
-- [project_draft_ostfp_to_baseline](migrate.md#project_draft_ostfp_to_baseline) — Abre un proyecto de producción compatible en una aplicación 5.4.
-- [project_draft_session_lifecycle_to_baseline](sessions.md#project_draft_session_lifecycle_to_baseline) — Permite que otro participante verifique una sesión proyectada para un anfitrión 5.4.
-- [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot) — Envía a una IA el estado musical de la producción actual.
-- [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite) — Exportar un proyecto con solo el score a Lite para el grupo
-- [project_ostfp_to_score](migrate.md#project_ostfp_to_score) — Envía a otra aplicación solo la partitura del proyecto.
-- [ProjectSyncClient](tools.md#projectsyncclient) — Para actualizar la vista de la parte trasera de la herramienta, desea eliminar las respuestas retrasadas.
-- [ProjectSyncHost](tools.md#projectsynchost) — Quiero informarle de la edición confirmada a varias herramientas que abren la misma canción.
-- [ProjectSyncSnapshot](tools.md#projectsyncsnapshot) — Se trata de una revisión de la armonía fuera del alcance de muestra.
-- [ProjectTransferInventory](exchange.md#projecttransferinventory) — Comparte la composición de una instantánea musical para generación o colaboración.
-- [read_baseline_session_history](sessions.md#read_baseline_session_history) — Registra los cambios de sesión para recuperarlos al reiniciar.
-- [read_blob_range](exchange.md#read_blob_range) — Envía solo la parte necesaria de un recurso grande.
-- [read_core_lyric_window](score.md#read_core_lyric_window) — Mostrar la letra de la pista seleccionada junto a sus notas en un editor vocal.
-- [read_core_midi_event_window](score.md#read_core_midi_event_window) — Mostrar en una pista de control los puntos de CC, presión y bend del clip elegido.
-- [read_core_note_window](score.md#read_core_note_window) — Buscar las notas guardadas que suenan en una selección del piano roll.
-- [read_core_phoneme_window](score.md#read_core_phoneme_window) — Mostrar en un editor vocal dónde empieza una consonante antes de la nota.
-- [read_core_visit_note_window](score.md#read_core_visit_note_window) — Mostrar las notas elegidas en cada pasada por un compás repetido.
-- [read_draft_adoption](generation.md#read_draft_adoption) — Sigue la adopción de un candidato generado desde el estado inicial.
-- [read_draft_scale_context](tools.md#read_draft_scale_context) — Envía a una herramienta los acordes y escalas de los compases seleccionados.
-- [read_lite_note_window](migrate.md#read_lite_note_window) — Mostrar las notas de los compases visibles de una melodía Lite.
-- [read_ostfp_document_bytes](archive.md#read_ostfp_document_bytes) — Extrae una partitura o documento auxiliar tal como se guardó.
-- [recompute_implementation_observation_equality](evidence.md#recompute_implementation_observation_equality) — Contrasta un informe de reproducibilidad con datos reales.
-- [recompute_implementation_observation_pcm](evidence.md#recompute_implementation_observation_pcm) — Medir la diferencia entre grabaciones de distinta profundidad de bits
-- [recompute_packaged_observation](evidence.md#recompute_packaged_observation) — Reproduce una observación del paquete con las pruebas indicadas.
-- [reconstruct_efficient_blob_recipe](exchange.md#reconstruct_efficient_blob_recipe) — Reconstruye un recurso recibido por fragmentos.
-- [record_packaged_equality_observation](evidence.md#record_packaged_equality_observation) — Registra si los recursos locales coinciden en la observación actual.
-- [remove_candidate_production_host_extension](archive.md#remove_candidate_production_host_extension) — Elimina del proyecto una extensión concreta del anfitrión.
-- [remove_core_subtitle](score.md#remove_core_subtitle) — Elimina un subtítulo guardado.
-- [remove_ostfp_score_subtitle](archive.md#remove_ostfp_score_subtitle) — Elimina un subtítulo guardado.
-- [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) — Aplicar ganancia, retardo, recorte duro o saturación suave guardados al audio
-- [replace_candidate_core_title](score.md#replace_candidate_core_title) — Cambia el título de la canción en la partitura.
-- [replace_candidate_package_title_and_reissue_evidence](archive.md#replace_candidate_package_title_and_reissue_evidence) — Mantén las pruebas vinculadas al Manifest actual después de renombrar un proyecto.
-- [replace_candidate_production_host_extension](archive.md#replace_candidate_production_host_extension) — Aplica al proyecto la configuración revisada de una extensión del anfitrión.
-- [replace_candidate_score_title](archive.md#replace_candidate_score_title) — Cambia el título de la canción en la partitura.
-- [replace_core_subtitle](score.md#replace_core_subtitle) — Corrige el texto de un subtítulo existente.
-- [replace_core_title](score.md#replace_core_title) — Cambia el título de la canción en la partitura.
-- [replace_draft_package_title_and_reissue_evidence](archive.md#replace_draft_package_title_and_reissue_evidence) — Mantén las pruebas vinculadas al Manifest actual después de renombrar un proyecto.
-- [replace_draft_score_title_and_reissue_evidence](archive.md#replace_draft_score_title_and_reissue_evidence) — Cambia el título o subtítulo de una partitura de borrador y mantén coherentes los documentos dependientes.
-- [replace_minimal_ostfp_score_title](archive.md#replace_minimal_ostfp_score_title) — Cambia el título de la canción en la partitura.
-- [replace_ostfp_score_subtitle](archive.md#replace_ostfp_score_subtitle) — Corrige el texto de un subtítulo existente.
-- [replace_ostfp_score_title](archive.md#replace_ostfp_score_title) — Cambia el título de la canción en la partitura.
-- [resolve_draft_core_comp_output_notes](tools.md#resolve_draft_core_comp_output_notes) — Rastrea una nota del montaje hasta la toma original.
-- [resolve_draft_core_velocity_comp_spans](tools.md#resolve_draft_core_velocity_comp_spans) — Edita velocidades MIDI en una selección que cambia de toma.
-- [resolve_draft_velocity_comp_spans](tools.md#resolve_draft_velocity_comp_spans) — Edita velocidades MIDI en una selección que cambia de toma.
-- [resolve_draft_velocity_owner_notes](tools.md#resolve_draft_velocity_owner_notes) — Separa una selección por la toma o pista propietaria.
-- [resolve_draft_velocity_owner_spans](tools.md#resolve_draft_velocity_owner_spans) — Separa una selección por la toma o pista propietaria.
-- [resolve_draft_velocity_scope](tools.md#resolve_draft_velocity_scope) — Determina qué notas se pueden editar en una pista, toma o selección.
-- [resolve_draft_velocity_target_range](tools.md#resolve_draft_velocity_target_range) — Determina qué notas se pueden editar en una pista, toma o selección.
-- [resolve_efficient_fragment](exchange.md#resolve_efficient_fragment) — Localiza los datos locales indicados en una solicitud de fragmento.
-- [respond_generation_provider_job](generation.md#respond_generation_provider_job) — Responde a una consulta de estado o cancelación de un trabajo de generación.
-- [restore_candidate_history_snapshot](migrate.md#restore_candidate_history_snapshot) — Recupera el proyecto en un punto anterior de edición.
-- [restore_candidate_migration_source](migrate.md#restore_candidate_migration_source) — Recupera el proyecto 5.4 original a partir del resultado de la migración.
-- [restore_draft_history_snapshot](migrate.md#restore_draft_history_snapshot) — Recupera el proyecto en un punto anterior de edición.
-- [restore_draft_migration_source](migrate.md#restore_draft_migration_source) — Recupera el proyecto 5.4 original a partir del resultado de la migración.
-- [restore_efficient_blob_chunk](exchange.md#restore_efficient_blob_chunk) — Accede a los bytes de un fragmento transferido.
-- [restore_generation_provider_checkpoint](generation.md#restore_generation_provider_checkpoint) — Reanuda un servicio de generación tras una interrupción.
-- [RestoredDraftMigrationSource](migrate.md#restoreddraftmigrationsource) — Recupera el proyecto 5.4 original a partir del resultado de la migración.
-- [sample_expression_source_lane](audio.md#sample_expression_source_lane) — Leer un carril de expresión en una posición de la partitura.
-- [save_efficient_checkpoint](exchange.md#save_efficient_checkpoint) — Reanuda una transacción de edición interrumpida.
-- [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint) — Reanuda un servicio de generación tras una interrupción.
-- [ScoreProjection](migrate.md#scoreprojection) — Envía a otra aplicación solo la partitura del proyecto.
-- [SDK_VERSION](bytes.md#sdk_version) — Comprueba qué versión del SDK está instalada.
-- [SdkError](bytes.md#sdkerror) — Trata los errores de lectura según su causa.
-- [select_offer](evidence.md#select_offer) — Elige una implementación que admita la operación y cumpla las condiciones.
-- [set_candidate_core_subtitle](score.md#set_candidate_core_subtitle) — Establece un subtítulo en una partitura 6.0 suelta o un paquete compatible.
-- [set_candidate_score_subtitle](archive.md#set_candidate_score_subtitle) — Establece un subtítulo en una partitura 6.0 suelta o un paquete compatible.
-- [set_draft_score_subtitle_and_reissue_evidence](archive.md#set_draft_score_subtitle_and_reissue_evidence) — Cambia el título o subtítulo de una partitura de borrador y mantén coherentes los documentos dependientes.
-- [SqliteEfficientCheckpointStorage](exchange.md#sqliteefficientcheckpointstorage) — Reanuda una transacción de edición interrumpida.
-- [stage_draft_note_splits](tools.md#stage_draft_note_splits) — Asigna ID a las partes de una nota y comprueba conflictos antes de confirmar.
-- [stage_draft_scale_additions](tools.md#stage_draft_scale_additions) — Comprueba si hay conflictos con escalas o ediciones antes de insertar una escala.
-- [ToolAgreement](tools.md#toolagreement) — Muestra solo las herramientas que pueden editar la selección actual.
-- [ToolCapabilities](tools.md#toolcapabilities) — Muestra solo las herramientas que pueden editar la selección actual.
-- [ToolOperation](tools.md#tooloperation) — Muestra solo las herramientas que pueden editar la selección actual.
-- [ToolProposalRequest](tools.md#toolproposalrequest) — Solicita propuestas de edición a herramientas distintas con el mismo contrato.
-- [transfer_reviewed_production_host_extension](archive.md#transfer_reviewed_production_host_extension) — Aplica al proyecto la configuración revisada de una extensión del anfitrión.
-- [UnboundOstfpResource](archive.md#unboundostfpresource) — Localiza el recurso del paquete al que apunta un ID en un documento.
-- [validate_baseline_active_generation_context](generation.md#validate_baseline_active_generation_context) — Comprueba que el Context de generación guardado sigue correspondiendo a la canción.
-- [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections) — Reproduce y comprueba la proyección de un render a 5.4.
-- [validate_candidate_audio_model](archive.md#validate_candidate_audio_model) — Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas.
-- [validate_candidate_audio_take_groups](archive.md#validate_candidate_audio_take_groups) — Detecta referencias rotas a grupos de tomas o montajes antes de reproducir.
-- [validate_candidate_core_take_groups](score.md#validate_candidate_core_take_groups) — Comprueba las tomas y el montaje guardado antes de cambiar de toma.
-- [validate_core_interchange](score.md#validate_core_interchange) — Examina el material externo original y sus destinos en la partitura.
-- [validate_core_resource_structure](score.md#validate_core_resource_structure) — Muestra dónde fallan las declaraciones de recursos en una partitura suelta.
-- [validate_core_song_references](score.md#validate_core_song_references) — Comprueba la pista melódica o documento de letra referenciados por una canción.
-- [validate_core_special_track_references](score.md#validate_core_special_track_references) — Revisa las referencias de una pista especializada antes de abrirla.
-- [validate_core_take_groups](score.md#validate_core_take_groups) — Comprueba las tomas y el montaje guardado antes de cambiar de toma.
-- [validate_core_vocal_references](score.md#validate_core_vocal_references) — Comprueba letras, voces y notas antes de entregarlas a un programa de canto.
-- [validate_draft_audio_model](archive.md#validate_draft_audio_model) — Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas.
-- [validate_draft_audio_render_migrations](migrate.md#validate_draft_audio_render_migrations) — Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos.
-- [validate_draft_audio_render_score_edits](migrate.md#validate_draft_audio_render_score_edits) — Comprueba los registros de render reemitidos tras editar metadatos de la partitura.
-- [validate_generation_candidate](generation.md#validate_generation_candidate) — Comparte un arreglo generado por IA como candidato para compararlo o adoptarlo.
-- [validate_native_ostfp_history](score.md#validate_native_ostfp_history) — Examina el historial de cambios guardado en un paquete.
-- [validate_ostfp](archive.md#validate_ostfp) — Explica en qué paso falló la apertura de un proyecto.
-- [validate_ostfp_audio_model](archive.md#validate_ostfp_audio_model) — Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas.
-- [validate_ostfp_audio_take_groups](archive.md#validate_ostfp_audio_take_groups) — Detecta referencias rotas a grupos de tomas o montajes antes de reproducir.
-- [validate_ostfp_core_resource_structure](archive.md#validate_ostfp_core_resource_structure) — Encuentra declaraciones de recursos inválidas en una partitura incluida.
-- [validate_ostfp_manifest_asset_structure](archive.md#validate_ostfp_manifest_asset_structure) — Detecta errores en listas de recursos y vínculos antes de cargarlos.
-- [validate_ostfp_manifest_structure](archive.md#validate_ostfp_manifest_structure) — Valida el documento Manifest por separado.
-- [validate_ostfp_resource_structure](archive.md#validate_ostfp_resource_structure) — Examina las entradas de recursos de partituras y documentos DSP en conjunto.
-- [validate_reproducibility_graph](evidence.md#validate_reproducibility_graph) — Comprueba la estructura y las referencias de las pruebas de una capacidad declarada.
-- [verify_baseline_audio_render_projection](migrate.md#verify_baseline_audio_render_projection) — Reproduce y comprueba la proyección de un render a 5.4.
-- [verify_baseline_prepared_session_projection](migrate.md#verify_baseline_prepared_session_projection) — Permite que otro participante verifique una sesión proyectada para un anfitrión 5.4.
-- [verify_baseline_session_state_history](sessions.md#verify_baseline_session_state_history) — Verifica el estado de una sesión con los registros de inicio y parada.
-- [verify_candidate_audio_render_migration](migrate.md#verify_candidate_audio_render_migration) — Verifica la procedencia de un render migrado a un formato candidato.
-- [verify_draft_audio_render_migration](migrate.md#verify_draft_audio_render_migration) — Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos.
-- [verify_draft_audio_render_score_edit](migrate.md#verify_draft_audio_render_score_edit) — Comprueba los registros de render reemitidos tras editar metadatos de la partitura.
-- [verify_draft_candidate_render_replacement](generation.md#verify_draft_candidate_render_replacement) — Revisa el impacto de sustituir un render antes de aceptar la propuesta.
-- [verify_draft_dsp_fallback_replacement](audio.md#verify_draft_dsp_fallback_replacement) — Revisa la sustitución de un render de respaldo de DSP obsoleto.
-- [verify_draft_evidence](evidence.md#verify_draft_evidence) — Verifica que las pruebas externas corresponden al material indicado.
-- [verify_draft_generation_note_scope](generation.md#verify_draft_generation_note_scope) — Comprueba que un arreglo candidato afecte solo al pasaje permitido.
-- [verify_draft_generation_outcome](generation.md#verify_draft_generation_outcome) — Registra qué candidato devolvió una solicitud de generación.
-- [verify_draft_generation_package_scope](generation.md#verify_draft_generation_package_scope) — Comprueba que un arreglo candidato afecte solo al pasaje permitido.
-- [verify_draft_generation_request](generation.md#verify_draft_generation_request) — Solicita generación para una canción y verifica su origen al recibirla.
-- [verify_draft_render_replacement_package_scope](generation.md#verify_draft_render_replacement_package_scope) — Revisa el impacto de sustituir un render antes de aceptar la propuesta.
-- [verify_draft_session_lifecycle](sessions.md#verify_draft_session_lifecycle) — Verifica el estado de una sesión con los registros de inicio y parada.
-- [verify_draft_session_snapshot](sessions.md#verify_draft_session_snapshot) — Comprueba que la instantánea de sesión corresponde al proyecto antes de reproducirlo.
-- [verify_efficient_fragment_values](exchange.md#verify_efficient_fragment_values) — Comprueba la respuesta de un fragmento antes de usarlo.
-- [verify_generation_request_member](generation.md#verify_generation_request_member) — Compara una solicitud recibida por separado con la guardada en el paquete.
-- [verify_implementation_observation_bindings](evidence.md#verify_implementation_observation_bindings) — Comprueba que están disponibles los recursos usados en una observación de reproducibilidad.
-- [verify_packaged_pcm_audit](evidence.md#verify_packaged_pcm_audit) — Examina la auditoría PCM recibida junto con un proyecto.
-- [verify_packaged_pcm_audit_origins](evidence.md#verify_packaged_pcm_audit_origins) — Examina la auditoría PCM recibida junto con un proyecto.
-- [verify_pcm_audit_record](evidence.md#verify_pcm_audit_record) — Verifica el destino y las condiciones de una auditoría de comparación de audio.
-- [verify_pcm_audit_scope](evidence.md#verify_pcm_audit_scope) — Verifica el destino y las condiciones de una auditoría de comparación de audio.
-- [write_candidate_audio_comp_selection](archive.md#write_candidate_audio_comp_selection) — Cambia el montaje de audio que estará seleccionado al reabrir el proyecto.
-- [write_draft_core_comp_output_velocities](tools.md#write_draft_core_comp_output_velocities) — Ajusta las velocidades de las notas de salida de un montaje aceptado.
-- [write_draft_core_note_splits](tools.md#write_draft_core_note_splits) — Dividir una nota escrita en una partitura independiente.
-- [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) — Ajustar los acentos de las notas seleccionadas en una partitura independiente.
-- [write_draft_core_scale_additions](tools.md#write_draft_core_scale_additions) — Guarda la escala acordada para que otra aplicación la lea sin la herramienta.
-- [write_draft_core_velocity_batch](tools.md#write_draft_core_velocity_batch) — Aplica cambios de velocidad MIDI en varios clips a la vez.
-- [write_ostfp_audio_comp_selection](archive.md#write_ostfp_audio_comp_selection) — Cambia el montaje de audio que estará seleccionado al reabrir el proyecto.
-- [write_ostfp_comp_output_velocities](archive.md#write_ostfp_comp_output_velocities) — Ajusta las velocidades de las notas de salida de un montaje aceptado.
-- [write_ostfp_note_splits](archive.md#write_ostfp_note_splits) — Guarda divisiones de notas en un proyecto OSTFP que contiene recursos.
-- [write_ostfp_note_velocities](archive.md#write_ostfp_note_velocities) — Guarda cambios de velocidad MIDI en un proyecto OSTFP.
-- [write_ostfp_scale_additions](archive.md#write_ostfp_scale_additions) — Guarda la escala acordada para que otra aplicación la lea sin la herramienta.
-- [write_ostfp_velocity_batch](archive.md#write_ostfp_velocity_batch) — Aplica cambios de velocidad MIDI en varios clips a la vez.
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension) | Guarda una nueva extensión del anfitrión en una sesión de producción existente. | Obtén el paquete con la extensión añadida al documento Production compatible. |
+| [add_core_subtitle](score.md#add_core_subtitle) | Añade un subtítulo a una partitura que aún no lo tiene. | Obtén los bytes de la partitura o del proyecto con el subtítulo añadido. |
+| [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle) | Añade un subtítulo a una partitura que aún no lo tiene. | Obtén los bytes de la partitura o del proyecto con el subtítulo añadido. |
+| [adopt_draft_dsp_fallback_replacement](generation.md#adopt_draft_dsp_fallback_replacement) | Adopta un candidato generado que utiliza un render de respaldo de DSP. | Comprueba el recurso de respaldo y su vínculo antes de efectuar la adopción compatible. |
+| [adopt_draft_generation_candidate](generation.md#adopt_draft_generation_candidate) | Incorpora al proyecto un candidato de generación ya revisado. | Verifica las condiciones de adopción y obtén el estado resultante. Para solo inspeccionar el candidato, usa la validación. |
+| [adopt_draft_render_replacement_candidate](generation.md#adopt_draft_render_replacement_candidate) | Sustituye un render antiguo por un candidato verificado. | Obtén el estado de adopción del intercambio de render compatible. |
+| [advance_efficient_proposal_status](exchange.md#advance_efficient_proposal_status) | Registra el estado de una propuesta de edición y comunícalo a otro participante. | Inicializa el estado, registra una transición o examina el estado recibido. Los diagnósticos señalan los problemas. |
+| [AiConnectionManager](generation.md#aiconnectionmanager) | Reutilizar una conexión de IA autorizada desde un DAW o plugin y consultar el mismo trabajo después de desconectarse. | Verificar el llamador, el proveedor y el alcance para descartar respuestas tardías y evitar envíos duplicados. |
+| [append_candidate_history_snapshot](migrate.md#append_candidate_history_snapshot) | Guarda un punto de control para recuperar el proyecto actual. | Guarda el ZIP de entrada como historial con nombre. Las operaciones que reemiten pruebas actualizan también los materiales correspondientes. |
+| [append_candidate_history_snapshot_and_reissue_evidence](archive.md#append_candidate_history_snapshot_and_reissue_evidence) | Guarda un punto de control para recuperar el proyecto actual. | Guarda el ZIP de entrada como historial con nombre. Las operaciones que reemiten pruebas actualizan también los materiales correspondientes. |
+| [ArtifactIdentity](bytes.md#artifactidentity) | Identificar los bytes exactos recibidos de otra aplicación. | Compara las huellas SHA-256. La identidad del artefacto también incluye su longitud total en bytes. |
+| [assemble_efficient_blob](exchange.md#assemble_efficient_blob) | Reconstruye un recurso recibido por fragmentos. | Recupera los bytes verificados del recurso a partir de los fragmentos o de la receta de reconstrucción. |
+| [attach_baseline_generation_context](generation.md#attach_baseline_generation_context) | Entrega el Context de generación 5.4 junto con el proyecto. | Obtén un paquete con el Context indicado que otra aplicación pueda volver a leer. |
+| [attach_draft_package_evidence](archive.md#attach_draft_package_evidence) | Adjunta pruebas al proyecto e identifica el material al que se refieren. | Vincula la evidencia a su fuente e indica su función al añadirla al paquete. |
+| [attach_draft_session_snapshot](sessions.md#attach_draft_session_snapshot) | Prepara el mismo material inicial para todos los músicos. | Crea una instantánea de sesión preparada y adjúntala al paquete conservando sus demás miembros. |
+| [AudioModelPlaybackError](archive.md#audiomodelplaybackerror) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
+| [author_baseline_generation_context](generation.md#author_baseline_generation_context) | Identifica la canción de entrada para un servicio de generación 5.4. | Crea un Context vinculado a la instantánea de canción indicada. |
+| [author_baseline_prepared_session](sessions.md#author_baseline_prepared_session) | Prepara una partitura común para participantes que usan 5.4. | Crea una instantánea preparada 0.7 que vincula participantes y partitura sin fijar una posición inicial. |
+| [author_baseline_projection_provenance](migrate.md#author_baseline_projection_provenance) | Muestra a terceros la procedencia de una proyección a 5.4. | Reproduce la proyección y crea un informe externo que la vincule con los bytes originales. |
+| [author_draft_evidence](evidence.md#author_draft_evidence) | Adjunta pruebas al proyecto e identifica el material al que se refieren. | Vincula la evidencia a su fuente e indica su función al añadirla al paquete. |
+| [author_draft_generation_candidate](generation.md#author_draft_generation_candidate) | Comparte un arreglo generado por IA como candidato para compararlo o adoptarlo. | Crea o examina el documento candidato y sus materiales asociados. El programa que llama aporta las notas o el audio generados. |
+| [author_draft_generation_outcome](generation.md#author_draft_generation_outcome) | Registra qué candidato devolvió una solicitud de generación. | Crea un Outcome o verifícalo con la solicitud y los materiales candidatos aportados. |
+| [author_draft_generation_request](generation.md#author_draft_generation_request) | Solicita generación para una canción y verifica su origen al recibirla. | Crea una Request o comprueba su correspondencia con el Context y el ZIP aportados. |
+| [author_draft_session_snapshot](sessions.md#author_draft_session_snapshot) | Prepara el mismo material inicial para todos los músicos. | Crea una instantánea de sesión preparada y adjúntala al paquete conservando sus demás miembros. |
+| [author_migrated_generation_context](migrate.md#author_migrated_generation_context) | Usa una canción migrada como entrada de una nueva solicitud de generación. | Crea un nuevo Context cotejado con la instantánea anterior. |
+| [author_migrated_generation_request](migrate.md#author_migrated_generation_request) | Emite una solicitud de generación para el Context migrado. | Conserva por separado la nueva Request y su relación con la solicitud anterior. |
+| [author_migrated_reproducibility_subject](migrate.md#author_migrated_reproducibility_subject) | Conserva el historial de reproducibilidad al cambiar la versión de un archivo. | Conserva la observación previa en el historial y emite para el nuevo destino una declaración pendiente de verificación. |
+| [BaselineActiveGenerationContextDiagnostic](generation.md#baselineactivegenerationcontextdiagnostic) | Comprueba que el Context de generación guardado sigue correspondiendo a la canción. | Consulta el resultado de la comprobación del Context activo y la ubicación de los problemas. |
+| [BaselineActiveGenerationContextValidation](generation.md#baselineactivegenerationcontextvalidation) | Comprueba que el Context de generación guardado sigue correspondiendo a la canción. | Consulta el resultado de la comprobación del Context activo y la ubicación de los problemas. |
+| [BaselineAudioRenderProjectionValidation](migrate.md#baselineaudiorenderprojectionvalidation) | Reproduce y comprueba la proyección de un render a 5.4. | Repite la proyección y coteja documentos y referencias de un render o del conjunto. |
+| [BaselineAudioRenderProjectionVerification](migrate.md#baselineaudiorenderprojectionverification) | Reproduce y comprueba la proyección de un render a 5.4. | Repite la proyección y coteja documentos y referencias de un render o del conjunto. |
+| [BaselineGenerationContext](generation.md#baselinegenerationcontext) | Identifica la canción de entrada para un servicio de generación 5.4. | Crea un Context vinculado a la instantánea de canción indicada. |
+| [BaselineGenerationContextAttachment](generation.md#baselinegenerationcontextattachment) | Entrega el Context de generación 5.4 junto con el proyecto. | Obtén un paquete con el Context indicado que otra aplicación pueda volver a leer. |
+| [BaselinePreparedSession](sessions.md#baselinepreparedsession) | Prepara una partitura común para participantes que usan 5.4. | Crea una instantánea preparada 0.7 que vincula participantes y partitura sin fijar una posición inicial. |
+| [BaselinePreparedSessionProjection](migrate.md#baselinepreparedsessionprojection) | Permite que otro participante verifique una sesión proyectada para un anfitrión 5.4. | Reemite el historial de estados en la versión 0.7. Para verificar la proyección, aporta la lista de participantes por separado. |
+| [BaselinePreparedSessionProjectionVerification](migrate.md#baselinepreparedsessionprojectionverification) | Permite que otro participante verifique una sesión proyectada para un anfitrión 5.4. | Reemite el historial de estados en la versión 0.7. Para verificar la proyección, aporta la lista de participantes por separado. |
+| [BaselineProjectionProvenance](migrate.md#baselineprojectionprovenance) | Muestra a terceros la procedencia de una proyección a 5.4. | Reproduce la proyección y crea un informe externo que la vincule con los bytes originales. |
+| [BoundInventoryInspection](exchange.md#boundinventoryinspection) | Coteja el inventario recibido con los archivos locales. | Determina el alcance verificado al comparar el inventario con los materiales aportados. |
+| [ByteSequence](bytes.md#bytesequence) | Conservar los bytes originales al analizar o editar un documento. | Conserva los bytes dentro del límite indicado y lee intervalos de ellos más adelante. |
+| [CandidateAudioCompRenderReference](archive.md#candidateaudiocomprenderreference) | Identifica qué renders dependen de la toma vocal seleccionada. | Obtén el ID del montaje guardado y las referencias de render que requieren revisión. |
+| [CandidateAudioCompSelectionInspection](archive.md#candidateaudiocompselectioninspection) | Identifica qué renders dependen de la toma vocal seleccionada. | Obtén el ID del montaje guardado y las referencias de render que requieren revisión. |
+| [CandidateAudioRenderMigrationVerification](migrate.md#candidateaudiorendermigrationverification) | Verifica la procedencia de un render migrado a un formato candidato. | Repite la migración desde los materiales históricos del borrador y compara el ZIP de destino byte a byte. |
+| [CandidateGenerationInput](generation.md#candidategenerationinput) | Comprueba los documentos de entrada y la canción antes de enviar un trabajo de generación. | Examina el Context de la versión indicada o el vínculo de entrada para identificar la canción referenciada. |
+| [CandidateOstfpMigration](migrate.md#candidateostfpmigration) | Migra una partitura o paquete de borrador al formato candidato posterior. | Obtén la salida candidata para el subconjunto compatible. Los miembros del paquete ajenos al cambio conservan sus bytes originales. |
+| [CandidateRenderDependency](generation.md#candidaterenderdependency) | Comprueba de qué recursos y documentos depende un render candidato. | Enumera las dependencias referenciadas para elegir qué aportar a la verificación. |
+| [check_efficient_proposal_resources](exchange.md#check_efficient_proposal_resources) | Comprueba que están disponibles los recursos necesarios para aceptar un cambio. | Coteja los recursos requeridos e identifica cuáles faltan. |
+| [check_implementation_offer](evidence.md#check_implementation_offer) | Elige una implementación que admita la operación y cumpla las condiciones. | Comprueba los requisitos de una oferta concreta o selecciona la primera que los cumpla todos en el orden declarado. |
+| [collapse_to_lite](migrate.md#collapse_to_lite) | Comparte una partitura normal como archivo Lite más pequeño. | Obtén Lite cuando la expansión pueda recuperar el contenido lógico original. Elige la entrada para un valor Core o para los bytes del archivo. |
+| [commit_baseline_session_state_event](sessions.md#commit_baseline_session_state_event) | Registra los cambios de sesión para recuperarlos al reiniciar. | Inicializa un historial, confirma los eventos aceptados y recupera los cambios registrados. |
+| [commit_generation_provider_candidate](generation.md#commit_generation_provider_candidate) | Registra el candidato en el trabajo antes de devolverlo desde el servicio. | Obtén el resultado confirmado y entrega el candidato vinculado a su solicitud. |
+| [commit_generation_provider_job_state](generation.md#commit_generation_provider_job_state) | Confirma avances o el estado terminal en un servicio de generación. | Obtén la actualización confirmada para consultas posteriores. |
+| [commit_generation_provider_submit](generation.md#commit_generation_provider_submit) | Registra una solicitud aceptada por el servicio de generación. | Obtén el resultado de recepción confirmado para consultar después el trabajo. |
+| [compare_candidate_frame_duration_limit](generation.md#compare_candidate_frame_duration_limit) | Comprueba si un pasaje cabe en el límite de duración de una solicitud de generación. | Compara el límite con fotogramas, un intervalo de la partitura o una Visit de ejecución según el reloj admitido. |
+| [compare_candidate_source_duration_limit](generation.md#compare_candidate_source_duration_limit) | Comprueba si un pasaje cabe en el límite de duración de una solicitud de generación. | Compara el límite con fotogramas, un intervalo de la partitura o una Visit de ejecución según el reloj admitido. |
+| [compare_draft_visit_duration_limit](generation.md#compare_draft_visit_duration_limit) | Comprueba si un pasaje cabe en el límite de duración de una solicitud de generación. | Compara el límite con fotogramas, un intervalo de la partitura o una Visit de ejecución según el reloj admitido. |
+| [convert_core_to_lite](migrate.md#convert_core_to_lite) | Comparte una partitura normal como archivo Lite más pequeño. | Obtén Lite cuando la expansión pueda recuperar el contenido lógico original. Elige la entrada para un valor Core o para los bytes del archivo. |
+| [convert_lite_to_core](migrate.md#convert_lite_to_core) | Envía una canción Lite a otro DAW como archivo Core. | Identifica el origen y el resultado y guarda los bytes de Core. |
+| [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) | Comprueba si una partitura empaquetada se puede intercambiar como Lite. | Prueba la conversión indicando cómo tratar la envoltura y conserva la identidad del proyecto original. |
+| [CoreInspection](score.md#coreinspection) | Muestra la información básica de una partitura conservando sus bytes originales. | Lee el título, la versión, la resolución PPQ y los bytes originales de una partitura Core compatible. |
+| [CoreInterchangeInspection](score.md#coreinterchangeinspection) | Examina el material externo original y sus destinos en la partitura. | Coteja referencias, huellas y destinos para identificar recursos necesarios y destinos pendientes. |
+| [CoreLyricWindow](score.md#corelyricwindow) | Enviar un pasaje vocal con su letra a otro editor. | Obtenga todas las notas, incluso las que carecen de letra, los grupos de alineación y el texto por ID de unidad. |
+| [CoreMigrationSource](score.md#coremigrationsource) | Detecta impedimentos antes de migrar una partitura anterior. | Examina el original, su versión, los recursos declarados y los impedimentos. |
+| [CoreResourceStructureDiagnostic](score.md#coreresourcestructurediagnostic) | Muestra dónde fallan las declaraciones de recursos en una partitura suelta. | Examina las entradas de recursos y localiza fallos estructurales mediante los diagnósticos. |
+| [CoreResourceStructureInspection](score.md#coreresourcestructureinspection) | Muestra dónde fallan las declaraciones de recursos en una partitura suelta. | Examina las entradas de recursos y localiza fallos estructurales mediante los diagnósticos. |
+| [CoreSongReferenceInspection](score.md#coresongreferenceinspection) | Comprueba la pista melódica o documento de letra referenciados por una canción. | Comprueba si se resuelven las referencias de Song examinadas. |
+| [CoreSpecialTrackReferenceInspection](score.md#corespecialtrackreferenceinspection) | Revisa las referencias de una pista especializada antes de abrirla. | Determina si se pueden resolver la voz, el documento u otros destinos. |
+| [CoreSubtitleEditPreview](score.md#coresubtitleeditpreview) | Revisa la sustitución de un subtítulo existente. | Compara el original con la vista previa del nuevo subtítulo. |
+| [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview) | Revisa cómo quedaría la partitura al añadir o quitar el subtítulo. | Compara el campo antes y después del cambio propuesto. |
+| [CoreTakeGroupDiagnostic](score.md#coretakegroupdiagnostic) | Comprueba las tomas y el montaje guardado antes de cambiar de toma. | Examina las referencias, intervalos y selecciones de tomas. Elige la función de la versión del documento y localiza los errores con sus diagnósticos. |
+| [CoreTakeGroupInspection](score.md#coretakegroupinspection) | Comprueba las tomas y el montaje guardado antes de cambiar de toma. | Examina las referencias, intervalos y selecciones de tomas. Elige la función de la versión del documento y localiza los errores con sus diagnósticos. |
+| [CoreTitleEditPreview](score.md#coretitleeditpreview) | Revisa un cambio de título antes de confirmarlo. | Compara los identificadores antes y después del cambio. En un paquete, comprueba también el efecto sobre los documentos relacionados. |
+| [CoreVisitNote](score.md#corevisitnote) | Distinguir las apariciones de una misma nota escrita. | Usa el ID de Visit y la posición de ejecución para cada aparición. Desde la nota, rastrea el clip, el ID original y el intervalo previo. |
+| [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection) | Comprueba letras, voces y notas antes de entregarlas a un programa de canto. | Comprueba si las referencias vocales examinadas corresponden a sus destinos en la partitura. |
+| [CoreWindowAlignment](score.md#corewindowalignment) | Mostrar dónde se sostiene una sílaba durante varias notas. | Recupere los ID originales de notas y unidades, incluidas las notas fuera de la ventana, y el ID de voz si existe. |
+| [CoreWindowMidiEvent](score.md#corewindowmidievent) | Examinar mensajes simultáneos por tipo, canal escrito y nota de destino. | Consulta el tick de origen, el desplazamiento del clip, los campos MIDI y, si se guardaron, el canal, el orden y el ID de la nota. |
+| [CoreWindowNote](score.md#corewindownote) | Buscar las notas guardadas que suenan en una selección del piano roll. | Lee pista, clip, altura o ranura de percusión y ticks inicial y final de cada nota solapada, incluidas las iniciadas antes de la selección. |
+| [CoreWindowPhoneme](score.md#corewindowphoneme) | Pasar un fonema escrito a otro editor con su tiempo original. | Leer símbolo, alfabeto, ID de unidad, nota opcional, tiempo y orden en caso de empate. |
+| [correlate_generation_candidate](generation.md#correlate_generation_candidate) | Comprueba que un arreglo candidato procede del trabajo esperado. | Compara la identidad del candidato con la solicitud y el trabajo originales. |
+| [correlate_generation_offer](generation.md#correlate_generation_offer) | Coteja las condiciones ofrecidas por un servicio con una solicitud. | Usa el resultado de la comparación de capacidades para elegir el destino. |
+| [create_generation_exchange_ai_adapter](generation.md#create_generation_exchange_ai_adapter) | Enviar una solicitud de Generation Exchange aprobada mediante una conexión de IA compartida. | Crear un adaptador que envíe un Submit fijo y compruebe el estado y la cancelación de la misma solicitud. |
+| [describe_capabilities](evidence.md#describe_capabilities) | Descubre las capacidades del SDK al iniciar la aplicación. | Lee en UTF-8 las operaciones y condiciones declaradas por esta implementación. |
+| [Diagnostic](bytes.md#diagnostic) | Trata los errores de lectura según su causa. | Los códigos de diagnóstico distinguen los límites superados de las entradas inválidas y ayudan a decidir qué comunicar o reintentar. |
+| [DRAFT_VST3_TOOL_DISCOVERY_ID](tools.md#draft_vst3_tool_discovery_id) | Descubre una herramienta OSTF mediante su identificador público de interfaz. | Intercambia el descriptor de capacidades, comprueba su tamaño y contenido y consulta las operaciones que declara el complemento. |
+| [DraftAdoptionCheckpoint](generation.md#draftadoptioncheckpoint) | Sigue la adopción de un candidato generado desde el estado inicial. | Crea un punto de control de adopción y lee después el estado guardado. |
+| [DraftAudioModelDeferredRender](archive.md#draftaudiomodeldeferredrender) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
+| [DraftAudioModelDiagnostic](archive.md#draftaudiomodeldiagnostic) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
+| [DraftAudioModelValidation](archive.md#draftaudiomodelvalidation) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
+| [DraftAudioRenderMigrationDiagnostic](migrate.md#draftaudiorendermigrationdiagnostic) | Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos. | Inspecciona el conjunto o coteja un render con el proyecto de origen para localizar discrepancias. |
+| [DraftAudioRenderMigrationValidation](migrate.md#draftaudiorendermigrationvalidation) | Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos. | Inspecciona el conjunto o coteja un render con el proyecto de origen para localizar discrepancias. |
+| [DraftAudioRenderMigrationVerification](migrate.md#draftaudiorendermigrationverification) | Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos. | Inspecciona el conjunto o coteja un render con el proyecto de origen para localizar discrepancias. |
+| [DraftAudioRenderProvenanceDiagnostic](migrate.md#draftaudiorenderprovenancediagnostic) | Rastrea el origen de un render de audio a través de varias migraciones. | Sigue la procedencia hasta el límite indicado y consulta las etapas verificadas y sus diagnósticos. |
+| [DraftAudioRenderProvenanceHop](migrate.md#draftaudiorenderprovenancehop) | Rastrea el origen de un render de audio a través de varias migraciones. | Sigue la procedencia hasta el límite indicado y consulta las etapas verificadas y sus diagnósticos. |
+| [DraftAudioRenderProvenanceInspection](migrate.md#draftaudiorenderprovenanceinspection) | Rastrea el origen de un render de audio a través de varias migraciones. | Sigue la procedencia hasta el límite indicado y consulta las etapas verificadas y sus diagnósticos. |
+| [DraftAudioRenderProvenanceLimits](migrate.md#draftaudiorenderprovenancelimits) | Rastrea el origen de un render de audio a través de varias migraciones. | Sigue la procedencia hasta el límite indicado y consulta las etapas verificadas y sus diagnósticos. |
+| [DraftCandidateRenderDependencies](generation.md#draftcandidaterenderdependencies) | Comprueba de qué recursos y documentos depende un render candidato. | Enumera las dependencias referenciadas para elegir qué aportar a la verificación. |
+| [DraftCandidateRenderReplacementVerification](generation.md#draftcandidaterenderreplacementverification) | Revisa el impacto de sustituir un render antes de aceptar la propuesta. | Coteja las dependencias compatibles y las diferencias del paquete, incluido el audio guardado que se inspecciona. |
+| [DraftCandidateReportReissueError](generation.md#draftcandidatereportreissueerror) | Averigua por qué no se puede reemitir el informe del candidato de sustitución. | Distingue en el cliente los errores que impidieron la reemisión. |
+| [DraftClipVelocityEdit](tools.md#draftclipvelocityedit) | Aplica cambios de velocidad MIDI en varios clips a la vez. | Asocia cada clip y nota con su propietario y reúne los cambios por clip en una sola escritura. |
+| [DraftCoreBaselineProjection](migrate.md#draftcorebaselineprojection) | Envía una partitura 6.0 compatible a un DAW que lee 5.4. | Obtén la proyección a Core 5.4 para los casos que permiten recuperar la partitura original al migrarla de nuevo. |
+| [DraftCoreNoteSplitOutput](tools.md#draftcorenotesplitoutput) | Compara una partitura suelta antes y después de dividir una nota. | Examina el original, el resultado dividido y los datos de su relectura. |
+| [DraftCoreVelocityOutput](tools.md#draftcorevelocityoutput) | Revisa una edición de velocidad MIDI antes de guardar una partitura suelta. | Compara los bytes originales y actualizados y examina la partitura releída. |
+| [DraftDspFallbackReplacement](audio.md#draftdspfallbackreplacement) | Revisa la sustitución de un render de respaldo de DSP obsoleto. | Compara el respaldo existente con la sustitución propuesta antes de decidir si la aceptas. |
+| [DraftEvidenceVerification](evidence.md#draftevidenceverification) | Verifica que las pruebas externas corresponden al material indicado. | Compara las identidades de los materiales para confirmar el destino de las pruebas. |
+| [DraftGenerationArtifacts](generation.md#draftgenerationartifacts) | Comparte un arreglo generado por IA como candidato para compararlo o adoptarlo. | Crea o examina el documento candidato y sus materiales asociados. El programa que llama aporta las notas o el audio generados. |
+| [DraftGenerationCandidate](generation.md#draftgenerationcandidate) | Comparte un arreglo generado por IA como candidato para compararlo o adoptarlo. | Crea o examina el documento candidato y sus materiales asociados. El programa que llama aporta las notas o el audio generados. |
+| [DraftGenerationOutcomeVerification](generation.md#draftgenerationoutcomeverification) | Registra qué candidato devolvió una solicitud de generación. | Crea un Outcome o verifícalo con la solicitud y los materiales candidatos aportados. |
+| [DraftGenerationRequestVerification](generation.md#draftgenerationrequestverification) | Solicita generación para una canción y verifica su origen al recibirla. | Crea una Request o comprueba su correspondencia con el Context y el ZIP aportados. |
+| [DraftHistoryProjectInspection](migrate.md#drafthistoryprojectinspection) | Examina un paquete 5.4 guardado en el historial del proyecto. | Lee el ZIP histórico con un límite de tamaño independiente. |
+| [DraftHistorySnapshotInspection](migrate.md#drafthistorysnapshotinspection) | Abre desde el historial un proyecto de borrador justo antes de una edición. | Selecciona y examina la instantánea deseada. |
+| [DraftOstfpBaselineCompanionBlocker](migrate.md#draftostfpbaselinecompanionblocker) | Comprueba qué documentos auxiliares se pueden proyectar a 5.4. | Identifica los documentos que impiden la proyección y sus motivos. |
+| [DraftOstfpBaselineCompanionInspection](migrate.md#draftostfpbaselinecompanioninspection) | Comprueba qué documentos auxiliares se pueden proyectar a 5.4. | Identifica los documentos que impiden la proyección y sus motivos. |
+| [DraftOstfpBaselineProjection](migrate.md#draftostfpbaselineprojection) | Abre un proyecto de producción compatible en una aplicación 5.4. | Crea un paquete 5.4 con las referencias activas vinculadas de nuevo. |
+| [DraftOstfpBlockedCompanion](migrate.md#draftostfpblockedcompanion) | Conserva los documentos auxiliares que no admite la proyección a 5.4. | Extrae esos miembros junto con la identidad del ZIP original. |
+| [DraftOstfpBlockedCompanionExtraction](migrate.md#draftostfpblockedcompanionextraction) | Conserva los documentos auxiliares que no admite la proyección a 5.4. | Extrae esos miembros junto con la identidad del ZIP original. |
+| [DraftOstfpScaleHost](tools.md#draftostfpscalehost) | Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión. | Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada. |
+| [DraftOstfpScaleSelection](tools.md#draftostfpscaleselection) | Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión. | Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada. |
+| [DraftOstfpScaleSnapshot](tools.md#draftostfpscalesnapshot) | Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión. | Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada. |
+| [DraftScaleContext](tools.md#draftscalecontext) | Envía a una herramienta los acordes y escalas de los compases seleccionados. | Lee los eventos armónicos que se solapan conservando sus intervalos y orden, y codifica ese contexto para solicitar una propuesta. |
+| [DraftSessionSnapshotVerification](sessions.md#draftsessionsnapshotverification) | Comprueba que la instantánea de sesión corresponde al proyecto antes de reproducirlo. | Verifica su vínculo con los materiales aportados. |
+| [DraftTimeMapEvaluation](score.md#drafttimemapevaluation) | Expresa una posición de una partitura o proyecto de borrador en otra base temporal. | Evalúa el mapa temporal guardado. Elige la operación para una partitura suelta o un paquete. |
+| [DraftVelocityChange](tools.md#draftvelocitychange) | Comprueba qué notas cambiaría una propuesta de velocidad MIDI. | Asocia cada nota con la velocidad propuesta y comprueba su selección y pertenencia. |
+| [EfficientBlobChunk](exchange.md#efficientblobchunk) | Examina los fragmentos transferidos de un recurso. | Lee la identidad y la posición de cada fragmento en el recurso. |
+| [EfficientBlobRequest](exchange.md#efficientblobrequest) | Consulta el intervalo de bytes de un recurso grande que necesita otro participante. | Usa la solicitud Blob para determinar qué bytes enviar. |
+| [EfficientCheckpointRecord](exchange.md#efficientcheckpointrecord) | Reanuda una transacción de edición interrumpida. | Lee, escribe o guarda un punto de control. Para SQLite, elige el adaptador de almacenamiento compatible. |
+| [EfficientCheckpointStorage](exchange.md#efficientcheckpointstorage) | Reanuda una transacción de edición interrumpida. | Lee, escribe o guarda un punto de control. Para SQLite, elige el adaptador de almacenamiento compatible. |
+| [EfficientCheckpointWrite](exchange.md#efficientcheckpointwrite) | Reanuda una transacción de edición interrumpida. | Lee, escribe o guarda un punto de control. Para SQLite, elige el adaptador de almacenamiento compatible. |
+| [EfficientCommitHost](exchange.md#efficientcommithost) | Gestiona el progreso y la confirmación de varias solicitudes de edición en el anfitrión. | Conserva las transacciones y sus resultados para gestionar solicitudes reenviadas. |
+| [EfficientCommitReceipt](exchange.md#efficientcommitreceipt) | Devuelve el resultado de una solicitud de confirmación de edición. | Crea o lee una respuesta con el resultado de la confirmación y su comprobante. |
+| [EfficientCommitRequest](exchange.md#efficientcommitrequest) | Examina una solicitud de confirmación recibida por el anfitrión. | Lee el destino y las condiciones solicitadas antes de cotejarlos con el estado actual. |
+| [EfficientCommitResult](exchange.md#efficientcommitresult) | Devuelve el resultado de una solicitud de confirmación de edición. | Crea o lee una respuesta con el resultado de la confirmación y su comprobante. |
+| [EfficientFragmentRequest](exchange.md#efficientfragmentrequest) | Devuelve solo la parte de la partitura solicitada por otro participante. | Identifica el destino y las condiciones de selección del fragmento. |
+| [EfficientFragmentResponse](exchange.md#efficientfragmentresponse) | Comprueba la respuesta de un fragmento antes de usarlo. | Lee la respuesta y pasa al validador la fuente con la que debe cotejar los valores. |
+| [EfficientInventoryRequest](exchange.md#efficientinventoryrequest) | Lee la solicitud de inventario de un colaborador. | Examina qué se solicitó para preparar la respuesta. |
+| [EfficientProposalInspection](exchange.md#efficientproposalinspection) | Intercambia propuestas de edición de la canción con un colaborador. | Crea la propuesta al enviarla y examina su destino y sus cambios al recibirla. El anfitrión confirma las ediciones aceptadas. |
+| [EfficientProposalResources](exchange.md#efficientproposalresources) | Comprueba que están disponibles los recursos necesarios para aceptar un cambio. | Coteja los recursos requeridos e identifica cuáles faltan. |
+| [EfficientProposalStatus](exchange.md#efficientproposalstatus) | Registra el estado de una propuesta de edición y comunícalo a otro participante. | Inicializa el estado, registra una transición o examina el estado recibido. Los diagnósticos señalan los problemas. |
+| [EfficientStatusDiagnostic](exchange.md#efficientstatusdiagnostic) | Registra el estado de una propuesta de edición y comunícalo a otro participante. | Inicializa el estado, registra una transición o examina el estado recibido. Los diagnósticos señalan los problemas. |
+| [EfficientTransactionRequest](exchange.md#efficienttransactionrequest) | Consulta el estado de una transacción de edición anterior. | Devuelve el estado de la transacción indicada mediante la solicitud y la instantánea de estado. |
+| [EfficientTransactionSnapshot](exchange.md#efficienttransactionsnapshot) | Consulta el estado de una transacción de edición anterior. | Devuelve el estado de la transacción indicada mediante la solicitud y la instantánea de estado. |
+| [EfficientTransactionStore](exchange.md#efficienttransactionstore) | Gestiona el progreso y la confirmación de varias solicitudes de edición en el anfitrión. | Conserva las transacciones y sus resultados para gestionar solicitudes reenviadas. |
+| [encode_draft_scale_context](tools.md#encode_draft_scale_context) | Envía a una herramienta los acordes y escalas de los compases seleccionados. | Lee los eventos armónicos que se solapan conservando sus intervalos y orden, y codifica ese contexto para solicitar una propuesta. |
+| [encode_draft_tool_proposal_request](tools.md#encode_draft_tool_proposal_request) | Solicita propuestas de edición a herramientas distintas con el mismo contrato. | Envía la operación y el destino acordados a una herramienta compatible. El anfitrión confirma la propuesta que acepta. |
+| [evaluate_draft_core_time_map](score.md#evaluate_draft_core_time_map) | Expresa una posición de una partitura o proyecto de borrador en otra base temporal. | Evalúa el mapa temporal guardado. Elige la operación para una partitura suelta o un paquete. |
+| [evaluate_draft_ostfp_time_map](score.md#evaluate_draft_ostfp_time_map) | Expresa una posición de una partitura o proyecto de borrador en otra base temporal. | Evalúa el mapa temporal guardado. Elige la operación para una partitura suelta o un paquete. |
+| [expand_lite](migrate.md#expand_lite) | Usar un cifrado de acordes o melodía Lite en una aplicación que lee Core. | Obtén una partitura Core con compases y acordes en intervalos de ticks. La operación sobre bytes conserva el archivo Lite original. |
+| [expand_lite_bytes](migrate.md#expand_lite_bytes) | Usar un cifrado de acordes o melodía Lite en una aplicación que lee Core. | Obtén una partitura Core con compases y acordes en intervalos de ticks. La operación sobre bytes conserva el archivo Lite original. |
+| [ExternalOstfSession](sessions.md#externalostfsession) | Compartir una canción entre varias extensiones de un DAW sin integración OSTF. | Usar un gestor para las vistas acotadas, las ediciones con control de revisión, deshacer y guardar con condición. |
+| [extract_draft_ostfp_baseline_blocked_companions](migrate.md#extract_draft_ostfp_baseline_blocked_companions) | Conserva los documentos auxiliares que no admite la proyección a 5.4. | Extrae esos miembros junto con la identidad del ZIP original. |
+| [extract_ostfp_interchange_original](archive.md#extract_ostfp_interchange_original) | Recupera el archivo externo original conservado al importar. | Obtén los bytes y la identidad de la fuente elegida en su formato original. |
+| [extract_ostfp_migration_evidence](migrate.md#extract_ostfp_migration_evidence) | Identifica qué pruebas hay que reemitir después de migrar. | Coteja los materiales de origen, las referencias y los recursos para extraer las pruebas registradas en 5.4. |
+| [extract_ostfp_migration_review_companions](migrate.md#extract_ostfp_migration_review_companions) | Conserva los documentos auxiliares que requieren revisión humana tras la migración. | Extrae los bytes originales de los miembros 5.4 correspondientes antes de volver a vincular las referencias. |
+| [FragmentSelector](exchange.md#fragmentselector) | Devuelve solo la parte de la partitura solicitada por otro participante. | Identifica el destino y las condiciones de selección del fragmento. |
+| [FullProjectInventory](exchange.md#fullprojectinventory) | Enumera los archivos necesarios para entregar un proyecto. | Prepara el inventario del paquete completo y compáralo con lo que ya tiene el destinatario. |
+| [GenerationCancellationReply](generation.md#generationcancellationreply) | Responde a una consulta de estado o cancelación de un trabajo de generación. | El servicio emite una respuesta. El cliente puede consultar el estado comunicado o la decisión sobre la cancelación. |
+| [GenerationCandidateBinding](generation.md#generationcandidatebinding) | Comprueba que un arreglo candidato procede del trabajo esperado. | Compara la identidad del candidato con la solicitud y el trabajo originales. |
+| [GenerationCandidateCorrelation](generation.md#generationcandidatecorrelation) | Comprueba que un arreglo candidato procede del trabajo esperado. | Compara la identidad del candidato con la solicitud y el trabajo originales. |
+| [GenerationCandidateDiagnostic](generation.md#generationcandidatediagnostic) | Muestra al usuario un fallo de generación o un problema del candidato. | Lee los diagnósticos de la notificación o del candidato y muéstralos junto al trabajo o candidato correspondiente. |
+| [GenerationCapabilities](generation.md#generationcapabilities) | Elige un servicio al que enviar la solicitud de generación. | Lee las funciones y condiciones declaradas por el proveedor. |
+| [GenerationClientJob](generation.md#generationclientjob) | Sigue un trabajo de generación desde un cliente o servicio. | Conserva la asociación entre solicitudes y trabajos al procesar estados y respuestas. |
+| [GenerationDiagnosticNotice](generation.md#generationdiagnosticnotice) | Muestra al usuario un fallo de generación o un problema del candidato. | Lee los diagnósticos de la notificación o del candidato y muéstralos junto al trabajo o candidato correspondiente. |
+| [GenerationJobHistory](generation.md#generationjobhistory) | Rastrea los cambios de estado de un trabajo de generación. | Lee las transiciones registradas, las actualizaciones intermedias y el resultado final. |
+| [GenerationJobProgress](generation.md#generationjobprogress) | Muestra el progreso de un trabajo de generación prolongado. | Lee el estado, el progreso y las novedades del trabajo. |
+| [GenerationJobSnapshot](generation.md#generationjobsnapshot) | Muestra el progreso de un trabajo de generación prolongado. | Lee el estado, el progreso y las novedades del trabajo. |
+| [GenerationJobUpdate](generation.md#generationjobupdate) | Muestra el progreso de un trabajo de generación prolongado. | Lee el estado, el progreso y las novedades del trabajo. |
+| [GenerationOfferCorrelation](generation.md#generationoffercorrelation) | Coteja las condiciones ofrecidas por un servicio con una solicitud. | Usa el resultado de la comparación de capacidades para elegir el destino. |
+| [GenerationProjectArtifactInspection](generation.md#generationprojectartifactinspection) | Examina los materiales de proyecto referenciados en un intercambio de generación. | Examina los materiales aportados para cotejarlos con las referencias del candidato o la solicitud. |
+| [GenerationProviderCandidateResult](generation.md#generationprovidercandidateresult) | Registra el candidato en el trabajo antes de devolverlo desde el servicio. | Obtén el resultado confirmado y entrega el candidato vinculado a su solicitud. |
+| [GenerationProviderCheckpoint](generation.md#generationprovidercheckpoint) | Reanuda un servicio de generación tras una interrupción. | Guarda un punto de control y restaura los registros del servicio al reiniciar. |
+| [GenerationProviderJob](generation.md#generationproviderjob) | Sigue un trabajo de generación desde un cliente o servicio. | Conserva la asociación entre solicitudes y trabajos al procesar estados y respuestas. |
+| [GenerationProviderJobStateResult](generation.md#generationproviderjobstateresult) | Confirma avances o el estado terminal en un servicio de generación. | Obtén la actualización confirmada para consultas posteriores. |
+| [GenerationProviderSubmitResult](generation.md#generationprovidersubmitresult) | Registra una solicitud aceptada por el servicio de generación. | Obtén el resultado de recepción confirmado para consultar después el trabajo. |
+| [GenerationStatusReply](generation.md#generationstatusreply) | Responde a una consulta de estado o cancelación de un trabajo de generación. | El servicio emite una respuesta. El cliente puede consultar el estado comunicado o la decisión sobre la cancelación. |
+| [GenerationSubmission](generation.md#generationsubmission) | Comprueba qué materiales referencia una solicitud de generación enviada. | Rastrea las identidades del envío y de la solicitud para detectar confusiones entre solicitudes. |
+| [GenerationSubmissionDecision](generation.md#generationsubmissiondecision) | Gestiona una solicitud de generación reenviada. | Usa el historial de recepción y la decisión registrada para relacionar el envío con uno anterior. |
+| [GenerationSubmissionLedger](generation.md#generationsubmissionledger) | Gestiona una solicitud de generación reenviada. | Usa el historial de recepción y la decisión registrada para relacionar el envío con uno anterior. |
+| [GenerationSubmitBinding](generation.md#generationsubmitbinding) | Comprueba qué materiales referencia una solicitud de generación enviada. | Rastrea las identidades del envío y de la solicitud para detectar confusiones entre solicitudes. |
+| [HistoricalGenerationCandidate](migrate.md#historicalgenerationcandidate) | Rastrea la solicitud y el candidato que dieron origen al Context de generación. | Relaciona el candidato anterior elegido con las pruebas del nuevo Context. |
+| [HistoricalGenerationContext](migrate.md#historicalgenerationcontext) | Rastrea la solicitud y el candidato que dieron origen al Context de generación. | Relaciona el candidato anterior elegido con las pruebas del nuevo Context. |
+| [HistoricalGenerationRequest](migrate.md#historicalgenerationrequest) | Rastrea la solicitud y el candidato que dieron origen al Context de generación. | Relaciona el candidato anterior elegido con las pruebas del nuevo Context. |
+| [identify_bytes](bytes.md#identify_bytes) | Identificar los bytes exactos recibidos de otra aplicación. | Compara las huellas SHA-256. La identidad del artefacto también incluye su longitud total en bytes. |
+| [initialize_baseline_session_history](sessions.md#initialize_baseline_session_history) | Registra los cambios de sesión para recuperarlos al reiniciar. | Inicializa un historial, confirma los eventos aceptados y recupera los cambios registrados. |
+| [initialize_draft_adoption](generation.md#initialize_draft_adoption) | Sigue la adopción de un candidato generado desde el estado inicial. | Crea un punto de control de adopción y lee después el estado guardado. |
+| [inspect_baseline_session_state_event](sessions.md#inspect_baseline_session_state_event) | Decide si se puede aceptar un cambio de estado de un participante. | Coteja el evento 0.7 con la revisión que conserva el anfitrión. |
+| [inspect_bound_inventory](exchange.md#inspect_bound_inventory) | Coteja el inventario recibido con los archivos locales. | Determina el alcance verificado al comparar el inventario con los materiales aportados. |
+| [inspect_candidate_audio_comp_selection](archive.md#inspect_candidate_audio_comp_selection) | Identifica qué renders dependen de la toma vocal seleccionada. | Obtén el ID del montaje guardado y las referencias de render que requieren revisión. |
+| [inspect_candidate_generation_input](generation.md#inspect_candidate_generation_input) | Comprueba los documentos de entrada y la canción antes de enviar un trabajo de generación. | Examina el Context de la versión indicada o el vínculo de entrada para identificar la canción referenciada. |
+| [inspect_core](score.md#inspect_core) | Muestra la información básica de una partitura conservando sus bytes originales. | Lee el título, la versión, la resolución PPQ y los bytes originales de una partitura Core compatible. |
+| [inspect_core_migration_source](score.md#inspect_core_migration_source) | Detecta impedimentos antes de migrar una partitura anterior. | Examina el original, su versión, los recursos declarados y los impedimentos. |
+| [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance) | Rastrea el origen de un render de audio a través de varias migraciones. | Sigue la procedencia hasta el límite indicado y consulta las etapas verificadas y sus diagnósticos. |
+| [inspect_draft_candidate_render_dependencies](generation.md#inspect_draft_candidate_render_dependencies) | Comprueba de qué recursos y documentos depende un render candidato. | Enumera las dependencias referenciadas para elegir qué aportar a la verificación. |
+| [inspect_draft_core_comp_note_links](tools.md#inspect_draft_core_comp_note_links) | Rastrea una nota del montaje hasta la toma original. | Usa la correspondencia entre toma y salida para identificar la nota que debes editar. |
+| [inspect_draft_history_project](migrate.md#inspect_draft_history_project) | Examina un paquete 5.4 guardado en el historial del proyecto. | Lee el ZIP histórico con un límite de tamaño independiente. |
+| [inspect_draft_history_snapshot](migrate.md#inspect_draft_history_snapshot) | Abre desde el historial un proyecto de borrador justo antes de una edición. | Selecciona y examina la instantánea deseada. |
+| [inspect_draft_ostfp_baseline_companions](migrate.md#inspect_draft_ostfp_baseline_companions) | Comprueba qué documentos auxiliares se pueden proyectar a 5.4. | Identifica los documentos que impiden la proyección y sus motivos. |
+| [inspect_edition_generation_context](generation.md#inspect_edition_generation_context) | Comprueba los documentos de entrada y la canción antes de enviar un trabajo de generación. | Examina el Context de la versión indicada o el vínculo de entrada para identificar la canción referenciada. |
+| [inspect_edition_ostfp](archive.md#inspect_edition_ostfp) | Abre un proyecto del formato publicado 6.0 con sus documentos asociados. | Accede al proyecto tras comprobar el Manifest 2.0.0 y sus vínculos con los documentos compatibles. |
+| [inspect_efficient_blob_chunk](exchange.md#inspect_efficient_blob_chunk) | Examina los fragmentos transferidos de un recurso. | Lee la identidad y la posición de cada fragmento en el recurso. |
+| [inspect_efficient_blob_request](exchange.md#inspect_efficient_blob_request) | Consulta el intervalo de bytes de un recurso grande que necesita otro participante. | Usa la solicitud Blob para determinar qué bytes enviar. |
+| [inspect_efficient_commit_request](exchange.md#inspect_efficient_commit_request) | Examina una solicitud de confirmación recibida por el anfitrión. | Lee el destino y las condiciones solicitadas antes de cotejarlos con el estado actual. |
+| [inspect_efficient_commit_result](exchange.md#inspect_efficient_commit_result) | Devuelve el resultado de una solicitud de confirmación de edición. | Crea o lee una respuesta con el resultado de la confirmación y su comprobante. |
+| [inspect_efficient_fragment_request](exchange.md#inspect_efficient_fragment_request) | Devuelve solo la parte de la partitura solicitada por otro participante. | Identifica el destino y las condiciones de selección del fragmento. |
+| [inspect_efficient_fragment_response](exchange.md#inspect_efficient_fragment_response) | Comprueba la respuesta de un fragmento antes de usarlo. | Lee la respuesta y pasa al validador la fuente con la que debe cotejar los valores. |
+| [inspect_efficient_inventory_request](exchange.md#inspect_efficient_inventory_request) | Lee la solicitud de inventario de un colaborador. | Examina qué se solicitó para preparar la respuesta. |
+| [inspect_efficient_inventory_response](exchange.md#inspect_efficient_inventory_response) | Consulta qué abarca un inventario de proyecto recibido. | Lee los destinos de transferencia declarados antes de obtener los recursos. |
+| [inspect_efficient_proposal](exchange.md#inspect_efficient_proposal) | Intercambia propuestas de edición de la canción con un colaborador. | Crea la propuesta al enviarla y examina su destino y sus cambios al recibirla. El anfitrión confirma las ediciones aceptadas. |
+| [inspect_efficient_proposal_status](exchange.md#inspect_efficient_proposal_status) | Registra el estado de una propuesta de edición y comunícalo a otro participante. | Inicializa el estado, registra una transición o examina el estado recibido. Los diagnósticos señalan los problemas. |
+| [inspect_efficient_transaction_request](exchange.md#inspect_efficient_transaction_request) | Consulta el estado de una transacción de edición anterior. | Devuelve el estado de la transacción indicada mediante la solicitud y la instantánea de estado. |
+| [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply) | Responde a una consulta de estado o cancelación de un trabajo de generación. | El servicio emite una respuesta. El cliente puede consultar el estado comunicado o la decisión sobre la cancelación. |
+| [inspect_generation_candidate_binding](generation.md#inspect_generation_candidate_binding) | Comprueba que un arreglo candidato procede del trabajo esperado. | Compara la identidad del candidato con la solicitud y el trabajo originales. |
+| [inspect_generation_capabilities](generation.md#inspect_generation_capabilities) | Elige un servicio al que enviar la solicitud de generación. | Lee las funciones y condiciones declaradas por el proveedor. |
+| [inspect_generation_client_job](generation.md#inspect_generation_client_job) | Sigue un trabajo de generación desde un cliente o servicio. | Conserva la asociación entre solicitudes y trabajos al procesar estados y respuestas. |
+| [inspect_generation_diagnostic](generation.md#inspect_generation_diagnostic) | Muestra al usuario un fallo de generación o un problema del candidato. | Lee los diagnósticos de la notificación o del candidato y muéstralos junto al trabajo o candidato correspondiente. |
+| [inspect_generation_job_history](generation.md#inspect_generation_job_history) | Rastrea los cambios de estado de un trabajo de generación. | Lee las transiciones registradas, las actualizaciones intermedias y el resultado final. |
+| [inspect_generation_job_state](generation.md#inspect_generation_job_state) | Muestra el progreso de un trabajo de generación prolongado. | Lee el estado, el progreso y las novedades del trabajo. |
+| [inspect_generation_project_artifact](generation.md#inspect_generation_project_artifact) | Examina los materiales de proyecto referenciados en un intercambio de generación. | Examina los materiales aportados para cotejarlos con las referencias del candidato o la solicitud. |
+| [inspect_generation_status_reply](generation.md#inspect_generation_status_reply) | Responde a una consulta de estado o cancelación de un trabajo de generación. | El servicio emite una respuesta. El cliente puede consultar el estado comunicado o la decisión sobre la cancelación. |
+| [inspect_generation_submission](generation.md#inspect_generation_submission) | Comprueba qué materiales referencia una solicitud de generación enviada. | Rastrea las identidades del envío y de la solicitud para detectar confusiones entre solicitudes. |
+| [inspect_generation_submit_binding](generation.md#inspect_generation_submit_binding) | Comprueba qué materiales referencia una solicitud de generación enviada. | Rastrea las identidades del envío y de la solicitud para detectar confusiones entre solicitudes. |
+| [inspect_implementation_profile](evidence.md#inspect_implementation_profile) | Averigua qué funciones declara admitir otra aplicación. | Examina su perfil y las referencias locales para identificar capacidades candidatas. |
+| [inspect_implementation_profile_evidence](evidence.md#inspect_implementation_profile_evidence) | Comprueba la estructura y las referencias de las pruebas de una capacidad declarada. | La inspección del grafo sigue las relaciones internas. Para comprobar un perfil de implementación, aporta las pruebas externas. |
+| [inspect_migrated_generation_lineage](migrate.md#inspect_migrated_generation_lineage) | Rastrea la solicitud y el candidato que dieron origen al Context de generación. | Relaciona el candidato anterior elegido con las pruebas del nuevo Context. |
+| [inspect_native_core_candidate](score.md#inspect_native_core_candidate) | Abre una partitura suelta específicamente como Core 6.0.0. | Examina la cabecera y el alcance compatible y recupera los bytes originales y la información básica. |
+| [inspect_native_core_draft](score.md#inspect_native_core_draft) | Abre un documento Core experimental anterior. | Usa el lector del identificador de borrador para obtener los bytes originales y un resumen de la partitura. |
+| [inspect_native_ostfp_candidate](archive.md#inspect_native_ostfp_candidate) | Abre un proyecto de una versión candidata o de borrador concreta. | Examina el contenido compatible y accede al paquete original y sus documentos. |
+| [inspect_native_ostfp_draft](archive.md#inspect_native_ostfp_draft) | Abre un proyecto de una versión candidata o de borrador concreta. | Examina el contenido compatible y accede al paquete original y sus documentos. |
+| [inspect_ostfp](archive.md#inspect_ostfp) | Explora la partitura y los recursos de un proyecto. | Abre el proyecto con la operación de su versión para examinar partitura, miembros y referencias conservando los bytes originales. |
+| [inspect_ostfp_audio_comp_selection](archive.md#inspect_ostfp_audio_comp_selection) | Identifica qué renders dependen de la toma vocal seleccionada. | Obtén el ID del montaje guardado y las referencias de render que requieren revisión. |
+| [inspect_ostfp_host_inventory](archive.md#inspect_ostfp_host_inventory) | Enumera los documentos y recursos que debe manejar el anfitrión antes de cargar el proyecto. | Enumera el contenido del paquete. El anfitrión obtiene los recursos externos. |
+| [inspect_ostfp_migration_source](archive.md#inspect_ostfp_migration_source) | Evalúa un proyecto antiguo antes de migrarlo. | Examina el original, las versiones de partitura y paquete, los documentos, los recursos y los impedimentos. |
+| [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix) | Reconoce las primeras entradas de OSTFP al detectar el tipo de archivo. | Consulta el resultado para mimetype y Manifest. La verificación de todos los miembros se realiza después. |
+| [inspect_ostfp_production_host_extension](archive.md#inspect_ostfp_production_host_extension) | Entrega los datos de una extensión del anfitrión a un adaptador compatible. | Identifica los datos de la extensión y su documento. El adaptador interpreta el formato interno. |
+| [inspect_ostfp_velocity_edit_scope](archive.md#inspect_ostfp_velocity_edit_scope) | Identifica los documentos dependientes antes de editar la velocidad MIDI en un paquete. | Obtén la identidad del paquete y los documentos que requieren revisión, junto con el motivo. |
+| [inspect_packaged_observation_availability](evidence.md#inspect_packaged_observation_availability) | Comprueba que están disponibles los recursos usados en una observación de reproducibilidad. | Relaciona las referencias de la observación con las pruebas y consulta qué recursos contiene el paquete. |
+| [inspect_score_performance_plan_route](sessions.md#inspect_score_performance_plan_route) | Consulta el orden de los compases en una canción con repeticiones o saltos. | Relaciona las posiciones de la partitura con el orden de ejecución mediante las Visits y los intervalos del plan finito guardado. |
+| [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource) | Comprobar por ID si el archivo recibido coincide con un recurso del archivo Core | Obtén la URI y el hash de los bytes recibidos. Un hash distinto del declarado genera un diagnóstico. |
+| [inspect_supplied_ostfp_external_asset](archive.md#inspect_supplied_ostfp_external_asset) | Verifica si un recurso de audio obtenido por separado es el que pide el proyecto. | Compara los bytes ya obtenidos por el anfitrión con la declaración. La aplicación controla la descarga. |
+| [interpret_expression_velocity](audio.md#interpret_expression_velocity) | Usar la expresión para proponer una velocidad MIDI. | Evalúa la velocidad para las condiciones de Expression compatibles. Para editar la nota guardada, usa una operación de escritura. |
+| [InventoryBindingEvidence](exchange.md#inventorybindingevidence) | Coteja el inventario recibido con los archivos locales. | Determina el alcance verificado al comparar el inventario con los materiales aportados. |
+| [InventoryMember](exchange.md#inventorymember) | Decide qué recursos adquirir para una transferencia. | Consulta las identidades y la disponibilidad de los miembros para seleccionar los que faltan. |
+| [InventoryMemberAvailability](exchange.md#inventorymemberavailability) | Decide qué recursos adquirir para una transferencia. | Consulta las identidades y la disponibilidad de los miembros para seleccionar los que faltan. |
+| [LiteCollapseError](migrate.md#litecollapseerror) | Explica qué partes de una partitura no se pueden enviar como Lite. | Consulta los elementos no representables y los motivos para decidir si conviene enviar la partitura Core. |
+| [LiteCollapseIssue](migrate.md#litecollapseissue) | Explica qué partes de una partitura no se pueden enviar como Lite. | Consulta los elementos no representables y los motivos para decidir si conviene enviar la partitura Core. |
+| [LiteCollapseReason](migrate.md#litecollapsereason) | Explica qué partes de una partitura no se pueden enviar como Lite. | Consulta los elementos no representables y los motivos para decidir si conviene enviar la partitura Core. |
+| [LiteConversionLocations](migrate.md#liteconversionlocations) | Envía una canción Lite a otro DAW como archivo Core. | Identifica el origen y el resultado y guarda los bytes de Core. |
+| [LiteCoreConversion](migrate.md#litecoreconversion) | Envía una canción Lite a otro DAW como archivo Core. | Identifica el origen y el resultado y guarda los bytes de Core. |
+| [LiteExpansion](migrate.md#liteexpansion) | Usar un cifrado de acordes o melodía Lite en una aplicación que lee Core. | Obtén una partitura Core con compases y acordes en intervalos de ticks. La operación sobre bytes conserva el archivo Lite original. |
+| [LiteOmittedSongField](migrate.md#liteomittedsongfield) | Permite omitir ciertos datos de la canción al intercambiarla en Lite. | Proyecta con las omisiones de Song permitidas expresamente. Usa la conversión estricta si el viaje de ida y vuelta debe conservar todo. |
+| [LiteWindowNote](migrate.md#litewindownote) | Mostrar las notas de los compases visibles de una melodía Lite. | Obtén los ticks inicial y final a 960 PPQ, la altura y la velocidad MIDI si se indicó. |
+| [make_efficient_blob_chunk](exchange.md#make_efficient_blob_chunk) | Envía solo la parte necesaria de un recurso grande. | Lee el intervalo de bytes indicado. Para intercambiarlo, utiliza la operación que crea fragmentos. |
+| [make_efficient_commit_result](exchange.md#make_efficient_commit_result) | Devuelve el resultado de una solicitud de confirmación de edición. | Crea o lee una respuesta con el resultado de la confirmación y su comprobante. |
+| [make_efficient_proposal](exchange.md#make_efficient_proposal) | Intercambia propuestas de edición de la canción con un colaborador. | Crea la propuesta al enviarla y examina su destino y sus cambios al recibirla. El anfitrión confirma las ediciones aceptadas. |
+| [make_efficient_proposal_status](exchange.md#make_efficient_proposal_status) | Registra el estado de una propuesta de edición y comunícalo a otro participante. | Inicializa el estado, registra una transición o examina el estado recibido. Los diagnósticos señalan los problemas. |
+| [make_full_project_inventory](exchange.md#make_full_project_inventory) | Enumera los archivos necesarios para entregar un proyecto. | Prepara el inventario del paquete completo y compáralo con lo que ya tiene el destinatario. |
+| [make_musical_snapshot_inventory](exchange.md#make_musical_snapshot_inventory) | Comparte la composición de una instantánea musical para generación o colaboración. | Crea un inventario de transferencia para el alcance seleccionado. La instantánea musical y el proyecto completo tienen alcances distintos. |
+| [matches_migration_history_member](migrate.md#matches_migration_history_member) | Verifica que un archivo del historial sea el original registrado. | Compara la identidad declarada con los bytes reales. |
+| [migrate_core_to_native_draft](migrate.md#migrate_core_to_native_draft) | Migra una partitura 5.4 suelta a un formato de borrador 6.0 compatible. | Identifica y conserva tanto el Core migrado como el material 5.4 original. |
+| [migrate_core_with_supplied_resources](migrate.md#migrate_core_with_supplied_resources) | Migrar un archivo antiguo con las grabaciones disponibles | Comprueba cada recurso por ID y recupera el archivo convertido con sus URI relativas y los archivos comprobados. |
+| [migrate_draft_core_to_candidate](migrate.md#migrate_draft_core_to_candidate) | Migra una partitura o paquete de borrador al formato candidato posterior. | Obtén la salida candidata para el subconjunto compatible. Los miembros del paquete ajenos al cambio conservan sus bytes originales. |
+| [migrate_draft_ostfp_to_candidate](migrate.md#migrate_draft_ostfp_to_candidate) | Migra una partitura o paquete de borrador al formato candidato posterior. | Obtén la salida candidata para el subconjunto compatible. Los miembros del paquete ajenos al cambio conservan sus bytes originales. |
+| [migrate_ostfp_to_native_draft](migrate.md#migrate_ostfp_to_native_draft) | Crea un paquete de borrador a partir de un proyecto 5.4. | Obtén el ZIP migrado para una versión compatible y rastrea su origen. |
+| [MigratedGenerationContext](migrate.md#migratedgenerationcontext) | Usa una canción migrada como entrada de una nueva solicitud de generación. | Crea un nuevo Context cotejado con la instantánea anterior. |
+| [MigratedGenerationRequest](migrate.md#migratedgenerationrequest) | Emite una solicitud de generación para el Context migrado. | Conserva por separado la nueva Request y su relación con la solicitud anterior. |
+| [MigratedReproducibilitySubject](migrate.md#migratedreproducibilitysubject) | Conserva el historial de reproducibilidad al cambiar la versión de un archivo. | Conserva la observación previa en el historial y emite para el nuevo destino una declaración pendiente de verificación. |
+| [MusicalSnapshotProjection](generation.md#musicalsnapshotprojection) | Envía a una IA el estado musical de la producción actual. | Obtén una instantánea basada en la partitura, la expresión activa y el DSP. Para transferir todo el proyecto, usa el inventario completo. |
+| [NativeCoreMigration](migrate.md#nativecoremigration) | Migra una partitura 5.4 suelta a un formato de borrador 6.0 compatible. | Identifica y conserva tanto el Core migrado como el material 5.4 original. |
+| [NativeHistoryEntry](score.md#nativehistoryentry) | Examina el historial de cambios guardado en un paquete. | Sigue cada entrada hasta su objeto guardado para detectar incoherencias. |
+| [NativeHistoryValidation](score.md#nativehistoryvalidation) | Examina el historial de cambios guardado en un paquete. | Sigue cada entrada hasta su objeto guardado para detectar incoherencias. |
+| [NativeOstfpMigration](migrate.md#nativeostfpmigration) | Crea un paquete de borrador a partir de un proyecto 5.4. | Obtén el ZIP migrado para una versión compatible y rastrea su origen. |
+| [NativeOstfpMigrationPlan](migrate.md#nativeostfpmigrationplan) | Comprueba si un proyecto 5.4 cumple las condiciones de migración. | Evalúa la aptitud y el alcance conservando el ZIP original. |
+| [negotiate_draft_tool](tools.md#negotiate_draft_tool) | Muestra solo las herramientas que pueden editar la selección actual. | Busca las coincidencias entre versiones, operaciones y destinos del anfitrión y de la herramienta. |
+| [open_project](archive.md#open_project) | Abrir una partitura o proyecto conservando sus bytes originales. | Detecta el formato y la versión en los bytes. Accede a la partitura suelta o usa el identificador del paquete para consultar la partitura y los recursos internos. |
+| [OstfpAudioCropCheck](archive.md#ostfpaudiocropcheck) | Verifica el recorte, la ganancia y los fundidos de una toma del montaje. | Compara las regiones candidatas y de salida con sus ID, el resultado del cotejo y los intervalos de frames esperados. |
+| [OstfpAudioSelectionDiagnostic](archive.md#ostfpaudioselectiondiagnostic) | Verifica el recorte, la ganancia y los fundidos de una toma del montaje. | Compara las regiones candidatas y de salida con sus ID, el resultado del cotejo y los intervalos de frames esperados. |
+| [OstfpAudioTakeGroupValidation](archive.md#ostfpaudiotakegroupvalidation) | Detecta referencias rotas a grupos de tomas o montajes antes de reproducir. | Localiza problemas de pertenencia y selección en un documento Production compatible. |
+| [OstfpAudioVisitGroup](archive.md#ostfpaudiovisitgroup) | Averigua qué toma y pasaje suenan durante repeticiones o saltos. | Asocia cada Visit con su intervalo en la partitura y sigue el montaje elegido y los tramos de los recursos usados. |
+| [OstfpAudioVisitInspection](archive.md#ostfpaudiovisitinspection) | Averigua qué toma y pasaje suenan durante repeticiones o saltos. | Asocia cada Visit con su intervalo en la partitura y sigue el montaje elegido y los tramos de los recursos usados. |
+| [OstfpAudioVisitSegment](archive.md#ostfpaudiovisitsegment) | Averigua qué toma y pasaje suenan durante repeticiones o saltos. | Asocia cada Visit con su intervalo en la partitura y sigue el montaje elegido y los tramos de los recursos usados. |
+| [OstfpAudioVisitSlice](archive.md#ostfpaudiovisitslice) | Averigua qué toma y pasaje suenan durante repeticiones o saltos. | Asocia cada Visit con su intervalo en la partitura y sigue el montaje elegido y los tramos de los recursos usados. |
+| [OstfpAutomationValue](archive.md#ostfpautomationvalue) | Muestra qué valor de parámetro se aplica en la posición del cursor. | Relaciona el carril y el destino de control con el origen del valor y el resultado evaluado. |
+| [OstfpCoreResourceStructureDiagnostic](archive.md#ostfpcoreresourcestructurediagnostic) | Encuentra declaraciones de recursos inválidas en una partitura incluida. | Usa el miembro y la ubicación del diagnóstico para encontrar la declaración que debes corregir. |
+| [OstfpCoreResourceStructureInspection](archive.md#ostfpcoreresourcestructureinspection) | Encuentra declaraciones de recursos inválidas en una partitura incluida. | Usa el miembro y la ubicación del diagnóstico para encontrar la declaración que debes corregir. |
+| [OstfpDocumentBytes](archive.md#ostfpdocumentbytes) | Extrae una partitura o documento auxiliar tal como se guardó. | Obtén sus bytes tras cotejar la ruta y la huella declaradas. |
+| [OstfpFitPhase](archive.md#ostfpfitphase) | Localiza el punto de lectura al empezar a reproducir dentro de una región de audio. | Consulta las fases inicial y final y las fracciones de frame para decidir el redondeo y cómo tratar el final del recurso. |
+| [OstfpFixedVisitEvents](archive.md#ostfpfixedvisitevents) | Programa notas y eventos MIDI que cruzan límites de Visits finitas. | Relaciona el inicio y fin de notas y los eventos discretos de la Visit con las pistas, clips y notas originales. |
+| [OstfpFixedVisitGate](archive.md#ostfpfixedvisitgate) | Programa notas y eventos MIDI que cruzan límites de Visits finitas. | Relaciona el inicio y fin de notas y los eventos discretos de la Visit con las pistas, clips y notas originales. |
+| [OstfpFixedVisitMidiEvent](archive.md#ostfpfixedvisitmidievent) | Programa notas y eventos MIDI que cruzan límites de Visits finitas. | Relaciona el inicio y fin de notas y los eventos discretos de la Visit con las pistas, clips y notas originales. |
+| [OstfpFrameFraction](archive.md#ostfpframefraction) | Localiza el punto de lectura al empezar a reproducir dentro de una región de audio. | Consulta las fases inicial y final y las fracciones de frame para decidir el redondeo y cómo tratar el final del recurso. |
+| [OstfpGenerationReissuePlan](migrate.md#ostfpgenerationreissueplan) | Prepara la revinculación de solicitudes o documentos Context anteriores tras la migración. | Consulta el historial de solicitudes y sus materiales para elegir qué reemitir. |
+| [OstfpInspection](archive.md#ostfpinspection) | Explora la partitura y los recursos de un proyecto. | Abre el proyecto con la operación de su versión para examinar partitura, miembros y referencias conservando los bytes originales. |
+| [OstfpInterchangeOriginal](archive.md#ostfpinterchangeoriginal) | Recupera el archivo externo original conservado al importar. | Obtén los bytes y la identidad de la fuente elegida en su formato original. |
+| [OstfpLimits](archive.md#ostfplimits) | Limita el consumo de memoria al abrir un proyecto grande. | Fija límites adecuados para el tamaño del archivo, número de miembros y volumen descomprimido. |
+| [OstfpLiveAudioInspection](archive.md#ostfpliveaudioinspection) | Elige una toma durante la ejecución según la selección manual o el orden de activación. | Indica las condiciones de selección en vivo y consulta el montaje, la región elegida y los motivos de cualquier alternativa. |
+| [OstfpManifestAssetStructureInspection](archive.md#ostfpmanifestassetstructureinspection) | Detecta errores en listas de recursos y vínculos antes de cargarlos. | Localiza errores estructurales en las entradas de recursos y vínculos del Manifest. |
+| [OstfpManifestStructureInspection](archive.md#ostfpmanifeststructureinspection) | Valida el documento Manifest por separado. | Localiza problemas estructurales del Manifest por separado de la validación del paquete. |
+| [OstfpMidiEntryOrder](archive.md#ostfpmidientryorder) | Determina el estado MIDI al saltar a un punto de la canción. | Consulta el orden de eventos, banco, programa, valores heredados e incertidumbres en el punto de entrada. |
+| [OstfpMidiEntryProgram](archive.md#ostfpmidientryprogram) | Determina el estado MIDI al saltar a un punto de la canción. | Consulta el orden de eventos, banco, programa, valores heredados e incertidumbres en el punto de entrada. |
+| [OstfpMidiEntryState](archive.md#ostfpmidientrystate) | Determina el estado MIDI al saltar a un punto de la canción. | Consulta el orden de eventos, banco, programa, valores heredados e incertidumbres en el punto de entrada. |
+| [OstfpMidiEntryWarning](archive.md#ostfpmidientrywarning) | Determina el estado MIDI al saltar a un punto de la canción. | Consulta el orden de eventos, banco, programa, valores heredados e incertidumbres en el punto de entrada. |
+| [OstfpMigrationEvidence](migrate.md#ostfpmigrationevidence) | Identifica qué pruebas hay que reemitir después de migrar. | Coteja los materiales de origen, las referencias y los recursos para extraer las pruebas registradas en 5.4. |
+| [OstfpMigrationEvidenceBinding](migrate.md#ostfpmigrationevidencebinding) | Identifica qué pruebas hay que reemitir después de migrar. | Coteja los materiales de origen, las referencias y los recursos para extraer las pruebas registradas en 5.4. |
+| [OstfpMigrationEvidenceExtraction](migrate.md#ostfpmigrationevidenceextraction) | Identifica qué pruebas hay que reemitir después de migrar. | Coteja los materiales de origen, las referencias y los recursos para extraer las pruebas registradas en 5.4. |
+| [OstfpMigrationEvidenceResource](migrate.md#ostfpmigrationevidenceresource) | Identifica qué pruebas hay que reemitir después de migrar. | Coteja los materiales de origen, las referencias y los recursos para extraer las pruebas registradas en 5.4. |
+| [OstfpMigrationSource](archive.md#ostfpmigrationsource) | Evalúa un proyecto antiguo antes de migrarlo. | Examina el original, las versiones de partitura y paquete, los documentos, los recursos y los impedimentos. |
+| [OstfpNativePhase](archive.md#ostfpnativephase) | Localiza el punto de lectura al empezar a reproducir dentro de una región de audio. | Consulta las fases inicial y final y las fracciones de frame para decidir el redondeo y cómo tratar el final del recurso. |
+| [OstfpNativeStateInspection](archive.md#ostfpnativestateinspection) | Busca el recurso necesario para restaurar el estado guardado de un complemento. | Relaciona el recurso de estado con el dispositivo y comprueba su disponibilidad antes de entregarlo al anfitrión. |
+| [OstfpPlaybackAtInspection](archive.md#ostfpplaybackatinspection) | Muestra las regiones candidatas y el estado de silencio en un tick concreto. | Sigue la selección y las rutas para determinar qué regiones y canales pueden sonar. |
+| [OstfpPlaybackAtRegion](archive.md#ostfpplaybackatregion) | Muestra las regiones candidatas y el estado de silencio en un tick concreto. | Sigue la selección y las rutas para determinar qué regiones y canales pueden sonar. |
+| [OstfpPlaybackDeviceState](archive.md#ostfpplaybackdevicestate) | Muestra el orden y el estado guardados de los efectos de la mesa de mezclas. | Consulta los dispositivos activos o en bypass y el complemento y estado declarados para cada ranura. |
+| [OstfpPlaybackInspection](archive.md#ostfpplaybackinspection) | Enumera el recurso de audio seleccionado para cada región de la canción. | Usa las selecciones guardadas y los problemas detectados para identificar regiones reproducibles. |
+| [OstfpPlaybackNativeState](archive.md#ostfpplaybacknativestate) | Busca el recurso necesario para restaurar el estado guardado de un complemento. | Relaciona el recurso de estado con el dispositivo y comprueba su disponibilidad antes de entregarlo al anfitrión. |
+| [OstfpPlaybackRegionInspection](archive.md#ostfpplaybackregioninspection) | Enumera el recurso de audio seleccionado para cada región de la canción. | Usa las selecciones guardadas y los problemas detectados para identificar regiones reproducibles. |
+| [OstfpPlaybackRouteAt](archive.md#ostfpplaybackrouteat) | Sigue la ruta de audio de un canal hasta la salida principal. | Sigue las conexiones de entrada y salida para localizar rutas ausentes y otros problemas detectados. |
+| [OstfpPlaybackRoutingAt](archive.md#ostfpplaybackroutingat) | Sigue la ruta de audio de un canal hasta la salida principal. | Sigue las conexiones de entrada y salida para localizar rutas ausentes y otros problemas detectados. |
+| [OstfpPortableDeviceInspection](archive.md#ostfpportabledeviceinspection) | Examina el grafo y las conexiones necesarios para ejecutar un dispositivo con Portable DSP. | Identifica nodos de salida, recursos referenciados y cadenas laterales necesarias para preparar la ejecución. |
+| [OstfpPortableRoutingInspection](archive.md#ostfpportableroutinginspection) | Examina el grafo y las conexiones necesarios para ejecutar un dispositivo con Portable DSP. | Identifica nodos de salida, recursos referenciados y cadenas laterales necesarias para preparar la ejecución. |
+| [OstfpPrefixInspection](archive.md#ostfpprefixinspection) | Reconoce las primeras entradas de OSTFP al detectar el tipo de archivo. | Consulta el resultado para mimetype y Manifest. La verificación de todos los miembros se realiza después. |
+| [OstfpProductionDeviceSlot](archive.md#ostfpproductiondeviceslot) | Muestra el orden y el estado guardados de los efectos de la mesa de mezclas. | Consulta los dispositivos activos o en bypass y el complemento y estado declarados para cada ranura. |
+| [OstfpProductionHostExtension](archive.md#ostfpproductionhostextension) | Entrega los datos de una extensión del anfitrión a un adaptador compatible. | Identifica los datos de la extensión y su documento. El adaptador interpreta el formato interno. |
+| [OstfpProductionRoute](archive.md#ostfpproductionroute) | Sigue la ruta de audio de un canal hasta la salida principal. | Sigue las conexiones de entrada y salida para localizar rutas ausentes y otros problemas detectados. |
+| [OstfpProductionRoutingInspection](archive.md#ostfpproductionroutinginspection) | Sigue la ruta de audio de un canal hasta la salida principal. | Sigue las conexiones de entrada y salida para localizar rutas ausentes y otros problemas detectados. |
+| [OstfpProductionRoutingIssue](archive.md#ostfpproductionroutingissue) | Sigue la ruta de audio de un canal hasta la salida principal. | Sigue las conexiones de entrada y salida para localizar rutas ausentes y otros problemas detectados. |
+| [OstfpRenderAlternativeInspection](archive.md#ostfprenderalternativeinspection) | Busca audio de respaldo cuando un complemento no esté disponible. | Identifica el dispositivo o región asociados al recurso y consulta su disponibilidad. |
+| [OstfpResourceMetadataIssue](archive.md#ostfpresourcemetadataissue) | Averigua por qué no se puede usar un recurso referenciado por un grafo o documento auxiliar. | Sigue el origen, el destino, el estado de resolución y los problemas de metadatos. |
+| [OstfpResourceStructureInspection](archive.md#ostfpresourcestructureinspection) | Examina las entradas de recursos de partituras y documentos DSP en conjunto. | Obtén los problemas estructurales agrupados por documento compatible. |
+| [OstfpResourceUseInspection](archive.md#ostfpresourceuseinspection) | Averigua por qué no se puede usar un recurso referenciado por un grafo o documento auxiliar. | Sigue el origen, el destino, el estado de resolución y los problemas de metadatos. |
+| [OstfpScoreSubtitleEditPreview](archive.md#ostfpscoresubtitleeditpreview) | Revisa la sustitución de un subtítulo existente. | Compara el original con la vista previa del nuevo subtítulo. |
+| [OstfpScoreSubtitlePresenceEditPreview](archive.md#ostfpscoresubtitlepresenceeditpreview) | Revisa cómo quedaría la partitura al añadir o quitar el subtítulo. | Compara el campo antes y después del cambio propuesto. |
+| [OstfpScoreTitleEditPreview](archive.md#ostfpscoretitleeditpreview) | Revisa un cambio de título antes de confirmarlo. | Compara los identificadores antes y después del cambio. En un paquete, comprueba también el efecto sobre los documentos relacionados. |
+| [OstfpScoreTitleImpact](archive.md#ostfpscoretitleimpact) | Revisa un cambio de título antes de confirmarlo. | Compara los identificadores antes y después del cambio. En un paquete, comprueba también el efecto sobre los documentos relacionados. |
+| [OstfpSidechainInspection](archive.md#ostfpsidechaininspection) | Comprueba qué rutas de señal siguen activas con solo o cadena lateral. | Examina los canales fuente seleccionados, las conexiones de cadena lateral y su estado de activación. |
+| [OstfpSoloInspection](archive.md#ostfpsoloinspection) | Comprueba qué rutas de señal siguen activas con solo o cadena lateral. | Examina los canales fuente seleccionados, las conexiones de cadena lateral y su estado de activación. |
+| [OstfpStoredRenderersInspection](archive.md#ostfpstoredrenderersinspection) | Busca audio de respaldo cuando un complemento no esté disponible. | Identifica el dispositivo o región asociados al recurso y consulta su disponibilidad. |
+| [OstfpValidationReport](archive.md#ostfpvalidationreport) | Explica en qué paso falló la apertura de un proyecto. | Consulta los diagnósticos para saber hasta dónde llegó la inspección del ZIP, Manifest y referencias. |
+| [OstfpVelocityEditReview](archive.md#ostfpvelocityeditreview) | Identifica los documentos dependientes antes de editar la velocidad MIDI en un paquete. | Obtén la identidad del paquete y los documentos que requieren revisión, junto con el motivo. |
+| [OstfpVelocityEditReviewError](archive.md#ostfpvelocityeditreviewerror) | Identifica los documentos dependientes antes de editar la velocidad MIDI en un paquete. | Obtén la identidad del paquete y los documentos que requieren revisión, junto con el motivo. |
+| [OstfpVelocityEditScope](archive.md#ostfpvelocityeditscope) | Identifica los documentos dependientes antes de editar la velocidad MIDI en un paquete. | Obtén la identidad del paquete y los documentos que requieren revisión, junto con el motivo. |
+| [OstfpVisitPlaybackInspection](archive.md#ostfpvisitplaybackinspection) | Determina si cada pista suena al repetirse un compás. | Examina la realización de la Visit, el estado de solo y la ruta a la salida principal en esa pasada. |
+| [OstfpVisitScoreTrackInspection](archive.md#ostfpvisitscoretrackinspection) | Determina si cada pista suena al repetirse un compás. | Examina la realización de la Visit, el estado de solo y la ruta a la salida principal en esa pasada. |
+| [package_score](archive.md#package_score) | Entrega una partitura suelta en formato de proyecto. | Obtén un OSTFP releído que conserva la partitura original e incorpora un Manifest. |
+| [parse_draft_note_splits](tools.md#parse_draft_note_splits) | Recibe una propuesta para dividir una nota sostenida en varios ataques. | Lee el inicio, el final y la velocidad MIDI de cada fragmento de la nota original. |
+| [parse_draft_scale_additions](tools.md#parse_draft_scale_additions) | Comprueba dónde se colocaría una escala propuesta en los compases seleccionados. | Compara el ID, el inicio y la duración con las escalas existentes. |
+| [parse_draft_tool_description](tools.md#parse_draft_tool_description) | Descubre una herramienta OSTF mediante su identificador público de interfaz. | Intercambia el descriptor de capacidades, comprueba su tamaño y contenido y consulta las operaciones que declara el complemento. |
+| [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request) | Solicita propuestas de edición a herramientas distintas con el mismo contrato. | Envía la operación y el destino acordados a una herramienta compatible. El anfitrión confirma la propuesta que acepta. |
+| [parse_draft_velocity_changes](tools.md#parse_draft_velocity_changes) | Comprueba qué notas cambiaría una propuesta de velocidad MIDI. | Asocia cada nota con la velocidad propuesta y comprueba su selección y pertenencia. |
+| [PCM_WAVE_S16LE_DECODER](evidence.md#pcm_wave_s16le_decoder) | Identificar el decodificador usado para una grabación WAVE | Guarda este identificador en decodedAudio.decoderDescription para la profundidad de bits correspondiente. |
+| [PCM_WAVE_S24LE_DECODER](evidence.md#pcm_wave_s24le_decoder) | Identificar el decodificador usado para una grabación WAVE | Guarda este identificador en decodedAudio.decoderDescription para la profundidad de bits correspondiente. |
+| [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror) | Explicar por qué no se pueden comparar dos grabaciones | Consulta qué difiere entre la frecuencia de muestreo, el número de canales o la cantidad de cuadros, junto con ambos valores. |
+| [plan_draft_velocity_clip_edits](tools.md#plan_draft_velocity_clip_edits) | Aplica cambios de velocidad MIDI en varios clips a la vez. | Asocia cada clip y nota con su propietario y reúne los cambios por clip en una sola escritura. |
+| [plan_native_ostfp_migration](migrate.md#plan_native_ostfp_migration) | Comprueba si un proyecto 5.4 cumple las condiciones de migración. | Evalúa la aptitud y el alcance conservando el ZIP original. |
+| [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue) | Prepara la revinculación de solicitudes o documentos Context anteriores tras la migración. | Consulta el historial de solicitudes y sus materiales para elegir qué reemitir. |
+| [preview_core_subtitle_addition](score.md#preview_core_subtitle_addition) | Revisa la adición de un subtítulo a una canción que no lo tiene. | Obtén una vista previa que puedes contrastar con la identidad del original. |
+| [preview_core_subtitle_edit](score.md#preview_core_subtitle_edit) | Revisa la sustitución de un subtítulo existente. | Compara el original con la vista previa del nuevo subtítulo. |
+| [preview_core_subtitle_removal](score.md#preview_core_subtitle_removal) | Revisa cómo quedaría la partitura al añadir o quitar el subtítulo. | Compara el campo antes y después del cambio propuesto. |
+| [preview_core_title_edit](score.md#preview_core_title_edit) | Revisa un cambio de título antes de confirmarlo. | Compara los identificadores antes y después del cambio. En un paquete, comprueba también el efecto sobre los documentos relacionados. |
+| [preview_ostfp_score_subtitle_addition](archive.md#preview_ostfp_score_subtitle_addition) | Revisa la adición de un subtítulo a una canción que no lo tiene. | Obtén una vista previa que puedes contrastar con la identidad del original. |
+| [preview_ostfp_score_subtitle_edit](archive.md#preview_ostfp_score_subtitle_edit) | Revisa la sustitución de un subtítulo existente. | Compara el original con la vista previa del nuevo subtítulo. |
+| [preview_ostfp_score_subtitle_removal](archive.md#preview_ostfp_score_subtitle_removal) | Revisa cómo quedaría la partitura al añadir o quitar el subtítulo. | Compara el campo antes y después del cambio propuesto. |
+| [preview_ostfp_score_title_edit](archive.md#preview_ostfp_score_title_edit) | Revisa un cambio de título antes de confirmarlo. | Compara los identificadores antes y después del cambio. En un paquete, comprueba también el efecto sobre los documentos relacionados. |
+| [project_candidate_core_to_baseline](migrate.md#project_candidate_core_to_baseline) | Envía una partitura 6.0 compatible a un DAW que lee 5.4. | Obtén la proyección a Core 5.4 para los casos que permiten recuperar la partitura original al migrarla de nuevo. |
+| [project_candidate_ostfp_to_baseline](migrate.md#project_candidate_ostfp_to_baseline) | Abre un proyecto de producción compatible en una aplicación 5.4. | Crea un paquete 5.4 con las referencias activas vinculadas de nuevo. |
+| [project_core_to_lite](migrate.md#project_core_to_lite) | Permite omitir ciertos datos de la canción al intercambiarla en Lite. | Proyecta con las omisiones de Song permitidas expresamente. Usa la conversión estricta si el viaje de ida y vuelta debe conservar todo. |
+| [project_draft_core_to_baseline](migrate.md#project_draft_core_to_baseline) | Envía una partitura 6.0 compatible a un DAW que lee 5.4. | Obtén la proyección a Core 5.4 para los casos que permiten recuperar la partitura original al migrarla de nuevo. |
+| [project_draft_ostfp_to_baseline](migrate.md#project_draft_ostfp_to_baseline) | Abre un proyecto de producción compatible en una aplicación 5.4. | Crea un paquete 5.4 con las referencias activas vinculadas de nuevo. |
+| [project_draft_session_lifecycle_to_baseline](sessions.md#project_draft_session_lifecycle_to_baseline) | Permite que otro participante verifique una sesión proyectada para un anfitrión 5.4. | Reemite el historial de estados en la versión 0.7. Para verificar la proyección, aporta la lista de participantes por separado. |
+| [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot) | Envía a una IA el estado musical de la producción actual. | Obtén una instantánea basada en la partitura, la expresión activa y el DSP. Para transferir todo el proyecto, usa el inventario completo. |
+| [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite) | Exportar un proyecto con solo el score a Lite para el grupo | Omite solo el subtítulo, la descripción o la lista de idiomas autorizados y registra su ubicación y proyecto de origen. Los recursos o documentos de producción impiden la conversión. |
+| [project_ostfp_to_score](migrate.md#project_ostfp_to_score) | Envía a otra aplicación solo la partitura del proyecto. | Extrae la partitura actual y conserva por separado el OSTFP original. |
+| [ProjectSyncClient](tools.md#projectsyncclient) | Para actualizar la vista de la parte trasera de la herramienta, desea eliminar las respuestas retrasadas. | Sólo se puede utilizar una vista completa que coincide con las últimas notificaciones y suscripciones, para desactivar la vista en el momento del corte. |
+| [ProjectSyncHost](tools.md#projectsynchost) | Quiero informarle de la edición confirmada a varias herramientas que abren la misma canción. | Ofrece una vista permitida para cada suscripción y le informa de las últimas modificaciones. La edición y el lanzamiento de los huéspedes cuando se confirme que Undo. |
+| [ProjectSyncSnapshot](tools.md#projectsyncsnapshot) | Se trata de una revisión de la armonía fuera del alcance de muestra. | Obtenga una vista especial de lectura asociada con el ID de suscripción y la modificación. |
+| [ProjectTransferInventory](exchange.md#projecttransferinventory) | Comparte la composición de una instantánea musical para generación o colaboración. | Crea un inventario de transferencia para el alcance seleccionado. La instantánea musical y el proyecto completo tienen alcances distintos. |
+| [read_baseline_session_history](sessions.md#read_baseline_session_history) | Registra los cambios de sesión para recuperarlos al reiniciar. | Inicializa un historial, confirma los eventos aceptados y recupera los cambios registrados. |
+| [read_blob_range](exchange.md#read_blob_range) | Envía solo la parte necesaria de un recurso grande. | Lee el intervalo de bytes indicado. Para intercambiarlo, utiliza la operación que crea fragmentos. |
+| [read_core_lyric_window](score.md#read_core_lyric_window) | Mostrar la letra de la pista seleccionada junto a sus notas en un editor vocal. | Obtenga las notas del intervalo y siga los ID originales para ver cuáles comparten una sílaba. |
+| [read_core_midi_event_window](score.md#read_core_midi_event_window) | Mostrar en una pista de control los puntos de CC, presión y bend del clip elegido. | Obtén cada valor MIDI guardado con su posición original dentro del pasaje. |
+| [read_core_note_window](score.md#read_core_note_window) | Buscar las notas guardadas que suenan en una selección del piano roll. | Lee pista, clip, altura o ranura de percusión y ticks inicial y final de cada nota solapada, incluidas las iniciadas antes de la selección. |
+| [read_core_phoneme_window](score.md#read_core_phoneme_window) | Mostrar en un editor vocal dónde empieza una consonante antes de la nota. | Obtener el intervalo completo, el desplazamiento en el clip y la unidad de letra de cada fonema. |
+| [read_core_visit_note_window](score.md#read_core_visit_note_window) | Mostrar las notas elegidas en cada pasada por un compás repetido. | Para las notas solapadas, lee el ID de Visit, posición original, altura o ranura de percusión y ticks de inicio y fin de ejecución tras aplicar Parts fijas o silenciosas y sus cortes por pista. |
+| [read_draft_adoption](generation.md#read_draft_adoption) | Sigue la adopción de un candidato generado desde el estado inicial. | Crea un punto de control de adopción y lee después el estado guardado. |
+| [read_draft_scale_context](tools.md#read_draft_scale_context) | Envía a una herramienta los acordes y escalas de los compases seleccionados. | Lee los eventos armónicos que se solapan conservando sus intervalos y orden, y codifica ese contexto para solicitar una propuesta. |
+| [read_generation_provider_submission](generation.md#read_generation_provider_submission) | Recuperar la respuesta perdida después de que el proveedor aceptara la solicitud de generación. | Leer el trabajo guardado que coincide con el solicitante autenticado y los bytes exactos de Submit para recuperar la respuesta sin iniciar otro trabajo. |
+| [read_lite_note_window](migrate.md#read_lite_note_window) | Mostrar las notas de los compases visibles de una melodía Lite. | Obtén los ticks inicial y final a 960 PPQ, la altura y la velocidad MIDI si se indicó. |
+| [read_ostfp_document_bytes](archive.md#read_ostfp_document_bytes) | Extrae una partitura o documento auxiliar tal como se guardó. | Obtén sus bytes tras cotejar la ruta y la huella declaradas. |
+| [recompute_implementation_observation_equality](evidence.md#recompute_implementation_observation_equality) | Contrasta un informe de reproducibilidad con datos reales. | Evalúa las condiciones de coincidencia con las referencias verificadas. |
+| [recompute_implementation_observation_pcm](evidence.md#recompute_implementation_observation_pcm) | Medir la diferencia entre grabaciones de distinta profundidad de bits | Compara archivos WAVE de 16 y 24 bits en una misma escala de amplitud para calcular el error máximo o RMS. |
+| [recompute_packaged_observation](evidence.md#recompute_packaged_observation) | Reproduce una observación del paquete con las pruebas indicadas. | Obtén el resultado recalculado con las referencias del paquete y las fuentes externas aportadas. |
+| [reconstruct_efficient_blob_recipe](exchange.md#reconstruct_efficient_blob_recipe) | Reconstruye un recurso recibido por fragmentos. | Recupera los bytes verificados del recurso a partir de los fragmentos o de la receta de reconstrucción. |
+| [record_packaged_equality_observation](evidence.md#record_packaged_equality_observation) | Registra si los recursos locales coinciden en la observación actual. | Ejecuta la comparación con las condiciones de la versión fijada y registra el resultado. |
+| [remove_candidate_production_host_extension](archive.md#remove_candidate_production_host_extension) | Elimina del proyecto una extensión concreta del anfitrión. | Obtén el paquete sin la extensión identificada de forma inequívoca. |
+| [remove_core_subtitle](score.md#remove_core_subtitle) | Elimina un subtítulo guardado. | Obtén el resultado sin el campo de subtítulo. |
+| [remove_ostfp_score_subtitle](archive.md#remove_ostfp_score_subtitle) | Elimina un subtítulo guardado. | Obtén el resultado sin el campo de subtítulo. |
+| [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) | Aplicar ganancia, retardo, recorte duro o saturación suave guardados al audio | Aporta PCM en coma flotante con frecuencia y canales compatibles. Obtén el PCM procesado, la compensación, la cola y, en salidas parciales, los frames completados. |
+| [replace_candidate_core_title](score.md#replace_candidate_core_title) | Cambia el título de la canción en la partitura. | Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente. |
+| [replace_candidate_package_title_and_reissue_evidence](archive.md#replace_candidate_package_title_and_reissue_evidence) | Mantén las pruebas vinculadas al Manifest actual después de renombrar un proyecto. | Obtén el paquete renombrado con los vínculos de las pruebas afectadas actualizados. |
+| [replace_candidate_production_host_extension](archive.md#replace_candidate_production_host_extension) | Aplica al proyecto la configuración revisada de una extensión del anfitrión. | Obtén un paquete con los datos de la extensión actualizados. El anfitrión los interpreta y determina su compatibilidad. |
+| [replace_candidate_score_title](archive.md#replace_candidate_score_title) | Cambia el título de la canción en la partitura. | Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente. |
+| [replace_core_subtitle](score.md#replace_core_subtitle) | Corrige el texto de un subtítulo existente. | Obtén el resultado con el subtítulo sustituido. |
+| [replace_core_title](score.md#replace_core_title) | Cambia el título de la canción en la partitura. | Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente. |
+| [replace_draft_package_title_and_reissue_evidence](archive.md#replace_draft_package_title_and_reissue_evidence) | Mantén las pruebas vinculadas al Manifest actual después de renombrar un proyecto. | Obtén el paquete renombrado con los vínculos de las pruebas afectadas actualizados. |
+| [replace_draft_score_title_and_reissue_evidence](archive.md#replace_draft_score_title_and_reissue_evidence) | Cambia el título o subtítulo de una partitura de borrador y mantén coherentes los documentos dependientes. | Aplica las ediciones de metadatos compatibles y reemite las pruebas. Las opciones de edición determinan el tratamiento de los renders asociados. |
+| [replace_minimal_ostfp_score_title](archive.md#replace_minimal_ostfp_score_title) | Cambia el título de la canción en la partitura. | Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente. |
+| [replace_ostfp_score_subtitle](archive.md#replace_ostfp_score_subtitle) | Corrige el texto de un subtítulo existente. | Obtén el resultado con el subtítulo sustituido. |
+| [replace_ostfp_score_title](archive.md#replace_ostfp_score_title) | Cambia el título de la canción en la partitura. | Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente. |
+| [resolve_draft_core_comp_output_notes](tools.md#resolve_draft_core_comp_output_notes) | Rastrea una nota del montaje hasta la toma original. | Usa la correspondencia entre toma y salida para identificar la nota que debes editar. |
+| [resolve_draft_core_velocity_comp_spans](tools.md#resolve_draft_core_velocity_comp_spans) | Edita velocidades MIDI en una selección que cambia de toma. | Asocia cada intervalo del montaje con su toma para delimitar la edición. |
+| [resolve_draft_velocity_comp_spans](tools.md#resolve_draft_velocity_comp_spans) | Edita velocidades MIDI en una selección que cambia de toma. | Asocia cada intervalo del montaje con su toma para delimitar la edición. |
+| [resolve_draft_velocity_owner_notes](tools.md#resolve_draft_velocity_owner_notes) | Separa una selección por la toma o pista propietaria. | Obtén las notas y los intervalos de cada propietario antes de editar. |
+| [resolve_draft_velocity_owner_spans](tools.md#resolve_draft_velocity_owner_spans) | Separa una selección por la toma o pista propietaria. | Obtén las notas y los intervalos de cada propietario antes de editar. |
+| [resolve_draft_velocity_scope](tools.md#resolve_draft_velocity_scope) | Determina qué notas se pueden editar en una pista, toma o selección. | Identifica el intervalo en ticks y las notas a las que se aplicará la propuesta de velocidad MIDI. |
+| [resolve_draft_velocity_target_range](tools.md#resolve_draft_velocity_target_range) | Determina qué notas se pueden editar en una pista, toma o selección. | Identifica el intervalo en ticks y las notas a las que se aplicará la propuesta de velocidad MIDI. |
+| [resolve_efficient_fragment](exchange.md#resolve_efficient_fragment) | Localiza los datos locales indicados en una solicitud de fragmento. | Resuelve el selector para preparar la respuesta. |
+| [respond_generation_provider_job](generation.md#respond_generation_provider_job) | Responde a una consulta de estado o cancelación de un trabajo de generación. | El servicio emite una respuesta. El cliente puede consultar el estado comunicado o la decisión sobre la cancelación. |
+| [restore_candidate_history_snapshot](migrate.md#restore_candidate_history_snapshot) | Recupera el proyecto en un punto anterior de edición. | Lee los bytes originales del ZIP del miembro de historial elegido. |
+| [restore_candidate_migration_source](migrate.md#restore_candidate_migration_source) | Recupera el proyecto 5.4 original a partir del resultado de la migración. | Extrae la fuente conservada durante la migración para restaurar el archivo original. |
+| [restore_draft_history_snapshot](migrate.md#restore_draft_history_snapshot) | Recupera el proyecto en un punto anterior de edición. | Lee los bytes originales del ZIP del miembro de historial elegido. |
+| [restore_draft_migration_source](migrate.md#restore_draft_migration_source) | Recupera el proyecto 5.4 original a partir del resultado de la migración. | Extrae la fuente conservada durante la migración para restaurar el archivo original. |
+| [restore_efficient_blob_chunk](exchange.md#restore_efficient_blob_chunk) | Accede a los bytes de un fragmento transferido. | Extrae los datos del fragmento recibido para reconstruir el recurso. |
+| [restore_generation_provider_checkpoint](generation.md#restore_generation_provider_checkpoint) | Reanuda un servicio de generación tras una interrupción. | Guarda un punto de control y restaura los registros del servicio al reiniciar. |
+| [RestoredDraftMigrationSource](migrate.md#restoreddraftmigrationsource) | Recupera el proyecto 5.4 original a partir del resultado de la migración. | Extrae la fuente conservada durante la migración para restaurar el archivo original. |
+| [sample_expression_source_lane](audio.md#sample_expression_source_lane) | Leer un carril de expresión en una posición de la partitura. | Evalúa la pista de automatización compatible según la interpolación guardada antes de aplicar el valor a su destino. |
+| [save_efficient_checkpoint](exchange.md#save_efficient_checkpoint) | Reanuda una transacción de edición interrumpida. | Lee, escribe o guarda un punto de control. Para SQLite, elige el adaptador de almacenamiento compatible. |
+| [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint) | Reanuda un servicio de generación tras una interrupción. | Guarda un punto de control y restaura los registros del servicio al reiniciar. |
+| [ScoreProjection](migrate.md#scoreprojection) | Envía a otra aplicación solo la partitura del proyecto. | Extrae la partitura actual y conserva por separado el OSTFP original. |
+| [SDK_VERSION](bytes.md#sdk_version) | Comprueba qué versión del SDK está instalada. | Consulta la versión del SDK en ejecución. Las versiones de documentos OSTF admitidas se indican en su declaración de capacidades. |
+| [SdkError](bytes.md#sdkerror) | Trata los errores de lectura según su causa. | Los códigos de diagnóstico distinguen los límites superados de las entradas inválidas y ayudan a decidir qué comunicar o reintentar. |
+| [select_offer](evidence.md#select_offer) | Elige una implementación que admita la operación y cumpla las condiciones. | Comprueba los requisitos de una oferta concreta o selecciona la primera que los cumpla todos en el orden declarado. |
+| [set_candidate_core_subtitle](score.md#set_candidate_core_subtitle) | Establece un subtítulo en una partitura 6.0 suelta o un paquete compatible. | Obtén el resultado editado por separado de la entrada original. |
+| [set_candidate_score_subtitle](archive.md#set_candidate_score_subtitle) | Establece un subtítulo en una partitura 6.0 suelta o un paquete compatible. | Obtén el resultado editado por separado de la entrada original. |
+| [set_draft_score_subtitle_and_reissue_evidence](archive.md#set_draft_score_subtitle_and_reissue_evidence) | Cambia el título o subtítulo de una partitura de borrador y mantén coherentes los documentos dependientes. | Aplica las ediciones de metadatos compatibles y reemite las pruebas. Las opciones de edición determinan el tratamiento de los renders asociados. |
+| [SqliteEfficientCheckpointStorage](exchange.md#sqliteefficientcheckpointstorage) | Reanuda una transacción de edición interrumpida. | Lee, escribe o guarda un punto de control. Para SQLite, elige el adaptador de almacenamiento compatible. |
+| [stage_draft_note_splits](tools.md#stage_draft_note_splits) | Asigna ID a las partes de una nota y comprueba conflictos antes de confirmar. | Obtén un plan que conserva el ID original en la primera nota y asigna ID nuevos a las restantes. |
+| [stage_draft_scale_additions](tools.md#stage_draft_scale_additions) | Comprueba si hay conflictos con escalas o ediciones antes de insertar una escala. | Entrega al anfitrión una propuesta comprobada en cuanto a revisión, ID y solapamiento de intervalos. |
+| [ToolAgreement](tools.md#toolagreement) | Muestra solo las herramientas que pueden editar la selección actual. | Busca las coincidencias entre versiones, operaciones y destinos del anfitrión y de la herramienta. |
+| [ToolCapabilities](tools.md#toolcapabilities) | Muestra solo las herramientas que pueden editar la selección actual. | Busca las coincidencias entre versiones, operaciones y destinos del anfitrión y de la herramienta. |
+| [ToolOperation](tools.md#tooloperation) | Muestra solo las herramientas que pueden editar la selección actual. | Busca las coincidencias entre versiones, operaciones y destinos del anfitrión y de la herramienta. |
+| [ToolProposalRequest](tools.md#toolproposalrequest) | Solicita propuestas de edición a herramientas distintas con el mismo contrato. | Envía la operación y el destino acordados a una herramienta compatible. El anfitrión confirma la propuesta que acepta. |
+| [transfer_reviewed_production_host_extension](archive.md#transfer_reviewed_production_host_extension) | Aplica al proyecto la configuración revisada de una extensión del anfitrión. | Obtén un paquete con los datos de la extensión actualizados. El anfitrión los interpreta y determina su compatibilidad. |
+| [UnboundOstfpResource](archive.md#unboundostfpresource) | Localiza el recurso del paquete al que apunta un ID en un documento. | Sigue los vínculos por documento, tipo e ID para detectar recursos sin resolver. |
+| [validate_baseline_active_generation_context](generation.md#validate_baseline_active_generation_context) | Comprueba que el Context de generación guardado sigue correspondiendo a la canción. | Consulta el resultado de la comprobación del Context activo y la ubicación de los problemas. |
+| [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections) | Reproduce y comprueba la proyección de un render a 5.4. | Repite la proyección y coteja documentos y referencias de un render o del conjunto. |
+| [validate_candidate_audio_model](archive.md#validate_candidate_audio_model) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
+| [validate_candidate_audio_take_groups](archive.md#validate_candidate_audio_take_groups) | Detecta referencias rotas a grupos de tomas o montajes antes de reproducir. | Localiza problemas de pertenencia y selección en un documento Production compatible. |
+| [validate_candidate_core_take_groups](score.md#validate_candidate_core_take_groups) | Comprueba las tomas y el montaje guardado antes de cambiar de toma. | Examina las referencias, intervalos y selecciones de tomas. Elige la función de la versión del documento y localiza los errores con sus diagnósticos. |
+| [validate_core_interchange](score.md#validate_core_interchange) | Examina el material externo original y sus destinos en la partitura. | Coteja referencias, huellas y destinos para identificar recursos necesarios y destinos pendientes. |
+| [validate_core_resource_structure](score.md#validate_core_resource_structure) | Muestra dónde fallan las declaraciones de recursos en una partitura suelta. | Examina las entradas de recursos y localiza fallos estructurales mediante los diagnósticos. |
+| [validate_core_song_references](score.md#validate_core_song_references) | Comprueba la pista melódica o documento de letra referenciados por una canción. | Comprueba si se resuelven las referencias de Song examinadas. |
+| [validate_core_special_track_references](score.md#validate_core_special_track_references) | Revisa las referencias de una pista especializada antes de abrirla. | Determina si se pueden resolver la voz, el documento u otros destinos. |
+| [validate_core_take_groups](score.md#validate_core_take_groups) | Comprueba las tomas y el montaje guardado antes de cambiar de toma. | Examina las referencias, intervalos y selecciones de tomas. Elige la función de la versión del documento y localiza los errores con sus diagnósticos. |
+| [validate_core_vocal_references](score.md#validate_core_vocal_references) | Comprueba letras, voces y notas antes de entregarlas a un programa de canto. | Comprueba si las referencias vocales examinadas corresponden a sus destinos en la partitura. |
+| [validate_draft_audio_model](archive.md#validate_draft_audio_model) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
+| [validate_draft_audio_render_migrations](migrate.md#validate_draft_audio_render_migrations) | Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos. | Inspecciona el conjunto o coteja un render con el proyecto de origen para localizar discrepancias. |
+| [validate_draft_audio_render_score_edits](migrate.md#validate_draft_audio_render_score_edits) | Comprueba los registros de render reemitidos tras editar metadatos de la partitura. | Verifica el vínculo con la instantánea anterior a la edición para un destino o para todo el conjunto. |
+| [validate_generation_candidate](generation.md#validate_generation_candidate) | Comparte un arreglo generado por IA como candidato para compararlo o adoptarlo. | Crea o examina el documento candidato y sus materiales asociados. El programa que llama aporta las notas o el audio generados. |
+| [validate_native_ostfp_history](score.md#validate_native_ostfp_history) | Examina el historial de cambios guardado en un paquete. | Sigue cada entrada hasta su objeto guardado para detectar incoherencias. |
+| [validate_ostfp](archive.md#validate_ostfp) | Explica en qué paso falló la apertura de un proyecto. | Consulta los diagnósticos para saber hasta dónde llegó la inspección del ZIP, Manifest y referencias. |
+| [validate_ostfp_audio_model](archive.md#validate_ostfp_audio_model) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
+| [validate_ostfp_audio_take_groups](archive.md#validate_ostfp_audio_take_groups) | Detecta referencias rotas a grupos de tomas o montajes antes de reproducir. | Localiza problemas de pertenencia y selección en un documento Production compatible. |
+| [validate_ostfp_core_resource_structure](archive.md#validate_ostfp_core_resource_structure) | Encuentra declaraciones de recursos inválidas en una partitura incluida. | Usa el miembro y la ubicación del diagnóstico para encontrar la declaración que debes corregir. |
+| [validate_ostfp_manifest_asset_structure](archive.md#validate_ostfp_manifest_asset_structure) | Detecta errores en listas de recursos y vínculos antes de cargarlos. | Localiza errores estructurales en las entradas de recursos y vínculos del Manifest. |
+| [validate_ostfp_manifest_structure](archive.md#validate_ostfp_manifest_structure) | Valida el documento Manifest por separado. | Localiza problemas estructurales del Manifest por separado de la validación del paquete. |
+| [validate_ostfp_resource_structure](archive.md#validate_ostfp_resource_structure) | Examina las entradas de recursos de partituras y documentos DSP en conjunto. | Obtén los problemas estructurales agrupados por documento compatible. |
+| [validate_reproducibility_graph](evidence.md#validate_reproducibility_graph) | Comprueba la estructura y las referencias de las pruebas de una capacidad declarada. | La inspección del grafo sigue las relaciones internas. Para comprobar un perfil de implementación, aporta las pruebas externas. |
+| [verify_baseline_audio_render_projection](migrate.md#verify_baseline_audio_render_projection) | Reproduce y comprueba la proyección de un render a 5.4. | Repite la proyección y coteja documentos y referencias de un render o del conjunto. |
+| [verify_baseline_prepared_session_projection](migrate.md#verify_baseline_prepared_session_projection) | Permite que otro participante verifique una sesión proyectada para un anfitrión 5.4. | Reemite el historial de estados en la versión 0.7. Para verificar la proyección, aporta la lista de participantes por separado. |
+| [verify_baseline_session_state_history](sessions.md#verify_baseline_session_state_history) | Verifica el estado de una sesión con los registros de inicio y parada. | En 0.7, deriva el estado de una instantánea preparada de confianza y sus eventos. En el borrador, contrástalo con los permisos autenticados por el anfitrión. |
+| [verify_candidate_audio_render_migration](migrate.md#verify_candidate_audio_render_migration) | Verifica la procedencia de un render migrado a un formato candidato. | Repite la migración desde los materiales históricos del borrador y compara el ZIP de destino byte a byte. |
+| [verify_draft_audio_render_migration](migrate.md#verify_draft_audio_render_migration) | Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos. | Inspecciona el conjunto o coteja un render con el proyecto de origen para localizar discrepancias. |
+| [verify_draft_audio_render_score_edit](migrate.md#verify_draft_audio_render_score_edit) | Comprueba los registros de render reemitidos tras editar metadatos de la partitura. | Verifica el vínculo con la instantánea anterior a la edición para un destino o para todo el conjunto. |
+| [verify_draft_candidate_render_replacement](generation.md#verify_draft_candidate_render_replacement) | Revisa el impacto de sustituir un render antes de aceptar la propuesta. | Coteja las dependencias compatibles y las diferencias del paquete, incluido el audio guardado que se inspecciona. |
+| [verify_draft_dsp_fallback_replacement](audio.md#verify_draft_dsp_fallback_replacement) | Revisa la sustitución de un render de respaldo de DSP obsoleto. | Compara el respaldo existente con la sustitución propuesta antes de decidir si la aceptas. |
+| [verify_draft_evidence](evidence.md#verify_draft_evidence) | Verifica que las pruebas externas corresponden al material indicado. | Compara las identidades de los materiales para confirmar el destino de las pruebas. |
+| [verify_draft_generation_note_scope](generation.md#verify_draft_generation_note_scope) | Comprueba que un arreglo candidato afecte solo al pasaje permitido. | Examina intervalos de notas o diferencias del paquete para decidir si aceptas el candidato. |
+| [verify_draft_generation_outcome](generation.md#verify_draft_generation_outcome) | Registra qué candidato devolvió una solicitud de generación. | Crea un Outcome o verifícalo con la solicitud y los materiales candidatos aportados. |
+| [verify_draft_generation_package_scope](generation.md#verify_draft_generation_package_scope) | Comprueba que un arreglo candidato afecte solo al pasaje permitido. | Examina intervalos de notas o diferencias del paquete para decidir si aceptas el candidato. |
+| [verify_draft_generation_request](generation.md#verify_draft_generation_request) | Solicita generación para una canción y verifica su origen al recibirla. | Crea una Request o comprueba su correspondencia con el Context y el ZIP aportados. |
+| [verify_draft_render_replacement_package_scope](generation.md#verify_draft_render_replacement_package_scope) | Revisa el impacto de sustituir un render antes de aceptar la propuesta. | Coteja las dependencias compatibles y las diferencias del paquete, incluido el audio guardado que se inspecciona. |
+| [verify_draft_session_lifecycle](sessions.md#verify_draft_session_lifecycle) | Verifica el estado de una sesión con los registros de inicio y parada. | En 0.7, deriva el estado de una instantánea preparada de confianza y sus eventos. En el borrador, contrástalo con los permisos autenticados por el anfitrión. |
+| [verify_draft_session_snapshot](sessions.md#verify_draft_session_snapshot) | Comprueba que la instantánea de sesión corresponde al proyecto antes de reproducirlo. | Verifica su vínculo con los materiales aportados. |
+| [verify_efficient_fragment_values](exchange.md#verify_efficient_fragment_values) | Comprueba la respuesta de un fragmento antes de usarlo. | Lee la respuesta y pasa al validador la fuente con la que debe cotejar los valores. |
+| [verify_generation_request_member](generation.md#verify_generation_request_member) | Compara una solicitud recibida por separado con la guardada en el paquete. | Coteja los bytes de Request en la ruta de miembro indicada expresamente. |
+| [verify_implementation_observation_bindings](evidence.md#verify_implementation_observation_bindings) | Comprueba que están disponibles los recursos usados en una observación de reproducibilidad. | Relaciona las referencias de la observación con las pruebas y consulta qué recursos contiene el paquete. |
+| [verify_packaged_pcm_audit](evidence.md#verify_packaged_pcm_audit) | Examina la auditoría PCM recibida junto con un proyecto. | Verifica los registros de auditoría y su procedencia con el paquete de destino. |
+| [verify_packaged_pcm_audit_origins](evidence.md#verify_packaged_pcm_audit_origins) | Examina la auditoría PCM recibida junto con un proyecto. | Verifica los registros de auditoría y su procedencia con el paquete de destino. |
+| [verify_pcm_audit_record](evidence.md#verify_pcm_audit_record) | Verifica el destino y las condiciones de una auditoría de comparación de audio. | Coteja un registro o sus intervalos. La edición de muestras requiere una operación de audio independiente. |
+| [verify_pcm_audit_scope](evidence.md#verify_pcm_audit_scope) | Verifica el destino y las condiciones de una auditoría de comparación de audio. | Coteja un registro o sus intervalos. La edición de muestras requiere una operación de audio independiente. |
+| [write_candidate_audio_comp_selection](archive.md#write_candidate_audio_comp_selection) | Cambia el montaje de audio que estará seleccionado al reabrir el proyecto. | Obtén el paquete con la selección actualizada. El motor de reproducción se encarga de ensamblar el audio. |
+| [write_draft_core_comp_output_velocities](tools.md#write_draft_core_comp_output_velocities) | Ajusta las velocidades de las notas de salida de un montaje aceptado. | Obtén una partitura o paquete con las velocidades de salida correspondientes actualizadas. |
+| [write_draft_core_note_splits](tools.md#write_draft_core_note_splits) | Dividir una nota escrita en una partitura independiente. | Obtén Core con la nota del clip dividida. Define el inicio, el fin y la velocidad de cada ataque. |
+| [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) | Ajustar los acentos de las notas seleccionadas en una partitura independiente. | Obtén Core con las velocidades modificadas en las notas que pertenecen directamente al clip. Se conservan altura, inicio y duración. |
+| [write_draft_core_scale_additions](tools.md#write_draft_core_scale_additions) | Guarda la escala acordada para que otra aplicación la lea sin la herramienta. | Obtén la partitura o paquete compatible con la escala añadida en el intervalo seleccionado. |
+| [write_draft_core_velocity_batch](tools.md#write_draft_core_velocity_batch) | Aplica cambios de velocidad MIDI en varios clips a la vez. | Asocia cada clip y nota con su propietario y reúne los cambios por clip en una sola escritura. |
+| [write_ostfp_audio_comp_selection](archive.md#write_ostfp_audio_comp_selection) | Cambia el montaje de audio que estará seleccionado al reabrir el proyecto. | Obtén el paquete con la selección actualizada. El motor de reproducción se encarga de ensamblar el audio. |
+| [write_ostfp_comp_output_velocities](archive.md#write_ostfp_comp_output_velocities) | Ajusta las velocidades de las notas de salida de un montaje aceptado. | Obtén una partitura o paquete con las velocidades de salida correspondientes actualizadas. |
+| [write_ostfp_note_splits](archive.md#write_ostfp_note_splits) | Guarda divisiones de notas en un proyecto OSTFP que contiene recursos. | Comprueba la identidad y la estructura compatible del ZIP y obtén un ZIP con las notas divididas y sus vínculos actualizados. |
+| [write_ostfp_note_velocities](archive.md#write_ostfp_note_velocities) | Guarda cambios de velocidad MIDI en un proyecto OSTFP. | Obtén un ZIP con las velocidades elegidas y los vínculos afectados actualizados para una disposición de paquete compatible. |
+| [write_ostfp_scale_additions](archive.md#write_ostfp_scale_additions) | Guarda la escala acordada para que otra aplicación la lea sin la herramienta. | Obtén la partitura o paquete compatible con la escala añadida en el intervalo seleccionado. |
+| [write_ostfp_velocity_batch](archive.md#write_ostfp_velocity_batch) | Aplica cambios de velocidad MIDI en varios clips a la vez. | Asocia cada clip y nota con su propietario y reúne los cambios por clip en una sola escritura. |

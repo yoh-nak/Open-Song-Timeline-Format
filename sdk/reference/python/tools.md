@@ -6,6 +6,50 @@
 
 [言語別索引 / Index](README.md)
 
+| API | 使う場面 / When to use | 得られるもの / Outcome |
+|---|---|---|
+| [DRAFT_VST3_TOOL_DISCOVERY_ID](#draft_vst3_tool_discovery_id) | プラグイン名に頼らず、OSTFツールに対応しているかを発見したい | 公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。 |
+| [DraftClipVelocityEdit](#draftclipvelocityedit) | 複数クリップにまたがる強弱の変更をまとめて適用したい | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 |
+| [DraftCoreNoteSplitOutput](#draftcorenotesplitoutput) | ノート分割を保存する前に、元の単体譜面と編集後の譜面を比較したい | 分割前の原本、分割後の出力、読み直した検査結果を参照できる。 |
+| [DraftCoreVelocityOutput](#draftcorevelocityoutput) | 強弱を変えた単体譜面を保存する前に変更結果を確認したい | 原本と更新後のバイト、および更新後の譜面の検査結果を参照できる。 |
+| [DraftOstfpScaleHost](#draftostfpscalehost) | 選択範囲のスケール編集をホストの確定・Undoに結び付けたい | 選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。 |
+| [DraftOstfpScaleSelection](#draftostfpscaleselection) | 選択範囲のスケール編集をホストの確定・Undoに結び付けたい | 選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。 |
+| [DraftOstfpScaleSnapshot](#draftostfpscalesnapshot) | 選択範囲のスケール編集をホストの確定・Undoに結び付けたい | 選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。 |
+| [DraftScaleContext](#draftscalecontext) | 選択した小節のコードとスケールをツールへ渡したい | 区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。 |
+| [DraftVelocityChange](#draftvelocitychange) | ツールの強弱案がどのノートを変えるか確認したい | 対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。 |
+| [encode_draft_scale_context](#encode_draft_scale_context) | 選択した小節のコードとスケールをツールへ渡したい | 区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。 |
+| [encode_draft_tool_proposal_request](#encode_draft_tool_proposal_request) | 異なるツールへ同じ契約で編集案を依頼したい | 合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。 |
+| [inspect_draft_core_comp_note_links](#inspect_draft_core_comp_note_links) | Compのどの出力ノートが元テイクのノートに由来するか追いたい | テイクと出力ノートの対応をたどり、編集すべき出力側の対象を特定できる。 |
+| [negotiate_draft_tool](#negotiate_draft_tool) | 自作ホストで、選択範囲の編集に対応するツールだけを提示したい | ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。 |
+| [parse_draft_note_splits](#parse_draft_note_splits) | 長い1音を複数の打点に変える提案を受け取りたい | 元ノートに対応する分割片の開始・終了と強さを読み取れる。 |
+| [parse_draft_scale_additions](#parse_draft_scale_additions) | 受け取ったスケール案が、選択小節のどこに配置されるか確認したい | 追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。 |
+| [parse_draft_tool_description](#parse_draft_tool_description) | プラグイン名に頼らず、OSTFツールに対応しているかを発見したい | 公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。 |
+| [parse_draft_tool_proposal_request](#parse_draft_tool_proposal_request) | 異なるツールへ同じ契約で編集案を依頼したい | 合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。 |
+| [parse_draft_velocity_changes](#parse_draft_velocity_changes) | ツールの強弱案がどのノートを変えるか確認したい | 対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。 |
+| [plan_draft_velocity_clip_edits](#plan_draft_velocity_clip_edits) | 複数クリップにまたがる強弱の変更をまとめて適用したい | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 |
+| [ProjectSyncClient](#projectsyncclient) | Toolの裏側のビューを更新しながら遅延した応答を破棄したい | 最新の通知と購読に一致した完全なビューだけを使い、切断時はビューを無効にできる。 |
+| [ProjectSyncHost](#projectsynchost) | 同じ曲を開いている複数のToolへ確定済みの編集を知らせたい | 購読ごとに許可されたビューを提供し、最新の改訂を知らせる。編集やUndoが確定したときにホストから発行する。 |
+| [ProjectSyncSnapshot](#projectsyncsnapshot) | 表示範囲外の和声などを同じ改訂で読み直したい | 購読IDと改訂に結び付いた読み取り専用のビューを得る。 |
+| [read_draft_scale_context](#read_draft_scale_context) | 選択した小節のコードとスケールをツールへ渡したい | 区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。 |
+| [resolve_draft_core_comp_output_notes](#resolve_draft_core_comp_output_notes) | Compのどの出力ノートが元テイクのノートに由来するか追いたい | テイクと出力ノートの対応をたどり、編集すべき出力側の対象を特定できる。 |
+| [resolve_draft_core_velocity_comp_spans](#resolve_draft_core_velocity_comp_spans) | テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい | Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。 |
+| [resolve_draft_velocity_comp_spans](#resolve_draft_velocity_comp_spans) | テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい | Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。 |
+| [resolve_draft_velocity_owner_notes](#resolve_draft_velocity_owner_notes) | 選択範囲をテイクやトラックの所有者ごとに分けて編集したい | 所有者別の対象ノートや時間区間を得て、別パートへの誤適用を避けられる。 |
+| [resolve_draft_velocity_owner_spans](#resolve_draft_velocity_owner_spans) | 選択範囲をテイクやトラックの所有者ごとに分けて編集したい | 所有者別の対象ノートや時間区間を得て、別パートへの誤適用を避けられる。 |
+| [resolve_draft_velocity_scope](#resolve_draft_velocity_scope) | トラック・テイク・選択範囲の指定から編集可能なノートを決めたい | 指定対象のtick範囲やノートを特定し、強弱変更の提案対象を絞れる。 |
+| [resolve_draft_velocity_target_range](#resolve_draft_velocity_target_range) | トラック・テイク・選択範囲の指定から編集可能なノートを決めたい | 指定対象のtick範囲やノートを特定し、強弱変更の提案対象を絞れる。 |
+| [stage_draft_note_splits](#stage_draft_note_splits) | ノートの分割案にIDを割り当て、確定前に競合を確認したい | 元のIDを最初の音に残し、追加の音に新しいIDを持たせた編集計画を得られる。 |
+| [stage_draft_scale_additions](#stage_draft_scale_additions) | 既存スケールや別の編集と衝突しないことを確認してから追加したい | 改訂、ID、区間の重なりを確認した追加案をホストの確定処理に渡せる。 |
+| [ToolAgreement](#toolagreement) | 自作ホストで、選択範囲の編集に対応するツールだけを提示したい | ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。 |
+| [ToolCapabilities](#toolcapabilities) | 自作ホストで、選択範囲の編集に対応するツールだけを提示したい | ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。 |
+| [ToolOperation](#tooloperation) | 自作ホストで、選択範囲の編集に対応するツールだけを提示したい | ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。 |
+| [ToolProposalRequest](#toolproposalrequest) | 異なるツールへ同じ契約で編集案を依頼したい | 合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。 |
+| [write_draft_core_comp_output_velocities](#write_draft_core_comp_output_velocities) | テイク編集で採用したCompの出力ノートに強弱を付けたい | 対応する出力ノートのベロシティを変更した譜面・パッケージを得られる。 |
+| [write_draft_core_note_splits](#write_draft_core_note_splits) | 単体の.ostf譜面で、長い1音を刻んで途中に休符を入れたい | 指定したクリップ内のノートを分割したCoreを取得できる。打点ごとに開始・終了・強さを指定する。 |
+| [write_draft_core_note_velocities](#write_draft_core_note_velocities) | 単体の.ostf譜面で、選択した音だけアクセントを強めたり弱めたりしたい | 指定クリップに直接属するノートのベロシティを変更したCoreを得る。音高、開始位置、長さを保って強弱を編集できる。 |
+| [write_draft_core_scale_additions](#write_draft_core_scale_additions) | 合意したスケールを楽曲に保存し、ツールがない環境でも読みたい | 選択した区間のスケールを追加した譜面または対応パッケージを得られる。 |
+| [write_draft_core_velocity_batch](#write_draft_core_velocity_batch) | 複数クリップにまたがる強弱の変更をまとめて適用したい | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 |
+
 ## DRAFT_VST3_TOOL_DISCOVERY_ID
 
 **使う場面 / When to use**　プラグイン名に頼らず、OSTFツールに対応しているかを発見したい。
@@ -34,10 +78,12 @@ DraftClipVelocityEdit
 
 **公開メンバー / Members**
 
-- `track_id: str`
-- `clip_id: str`
-- `selected_note_ids: Sequence[str]`
-- `changes: Sequence[DraftVelocityChange]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `selected_note_ids: Sequence[str]` | — |
+| `changes: Sequence[DraftVelocityChange]` | — |
 
 **この型を使う操作 / Used by** [plan_draft_velocity_clip_edits](tools.md#plan_draft_velocity_clip_edits) · [write_draft_core_velocity_batch](tools.md#write_draft_core_velocity_batch) · [write_ostfp_velocity_batch](archive.md#write_ostfp_velocity_batch)
 
@@ -57,9 +103,11 @@ DraftCoreNoteSplitOutput
 
 **公開メンバー / Members**
 
-- `original: ByteSequence`
-- `output: ByteSequence`
-- `inspection: CoreInspection`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `inspection: CoreInspection` | — |
 
 **この型を使う操作 / Used by** [write_draft_core_note_splits](tools.md#write_draft_core_note_splits)
 
@@ -79,9 +127,11 @@ DraftCoreVelocityOutput
 
 **公開メンバー / Members**
 
-- `original: ByteSequence`
-- `output: ByteSequence`
-- `inspection: CoreInspection`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `inspection: CoreInspection` | — |
 
 **この型を使う操作 / Used by** [write_draft_core_comp_output_velocities](tools.md#write_draft_core_comp_output_velocities) · [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) · [write_draft_core_velocity_batch](tools.md#write_draft_core_velocity_batch)
 
@@ -103,13 +153,15 @@ DraftOstfpScaleHost
 
 **公開メンバー / Members**
 
-- `__init__(self, source: bytes, limits: OstfpLimits, *, candidate: bool=False)`
-- `snapshot(self) -> DraftOstfpScaleSnapshot` — 編集画面に、ホストが現在保持している状態と改訂を表示する。
-- `select(self, start_tick: int, end_tick: int) -> DraftOstfpScaleSelection` — 操作対象を選び、その時点の状態に結び付いた選択を取得する。
-- `stage(self, selection: DraftOstfpScaleSelection, proposal: bytes) -> _Transaction` — 選択に対する提案を検査し、確定前の編集トランザクションを作る。
-- `commit(self, transaction: object) -> DraftOstfpScaleSnapshot` — 用意した編集を現在の状態と照合して確定し、その結果を得る。
-- `discard(self, transaction: object) -> bool` — 確定前の編集案を取り下げる。
-- `undo(self) -> DraftOstfpScaleSnapshot` — 確定した直前の編集を取り消して復元後の状態を得る。
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `__init__(self, source: bytes, limits: OstfpLimits, *, candidate: bool=False)` | — |
+| `snapshot(self) -> DraftOstfpScaleSnapshot` | 編集画面に、ホストが現在保持している状態と改訂を表示する。 |
+| `select(self, start_tick: int, end_tick: int) -> DraftOstfpScaleSelection` | 操作対象を選び、その時点の状態に結び付いた選択を取得する。 |
+| `stage(self, selection: DraftOstfpScaleSelection, proposal: bytes) -> _Transaction` | 選択に対する提案を検査し、確定前の編集トランザクションを作る。 |
+| `commit(self, transaction: object) -> DraftOstfpScaleSnapshot` | 用意した編集を現在の状態と照合して確定し、その結果を得る。 |
+| `discard(self, transaction: object) -> bool` | 確定前の編集案を取り下げる。 |
+| `undo(self) -> DraftOstfpScaleSnapshot` | 確定した直前の編集を取り消して復元後の状態を得る。 |
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_scale_host.py#L29) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing)
 
@@ -127,8 +179,10 @@ DraftOstfpScaleSelection
 
 **公開メンバー / Members**
 
-- `revision: int`
-- `context: DraftScaleContext`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `revision: int` | — |
+| `context: DraftScaleContext` | — |
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_scale_host.py#L20)
 
@@ -146,8 +200,10 @@ DraftOstfpScaleSnapshot
 
 **公開メンバー / Members**
 
-- `revision: int`
-- `archive: ByteSequence`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `revision: int` | — |
+| `archive: ByteSequence` | — |
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_scale_host.py#L14)
 
@@ -165,12 +221,14 @@ DraftScaleContext
 
 **公開メンバー / Members**
 
-- `original: ByteSequence`
-- `ppq: int`
-- `start_tick: int`
-- `end_tick: int`
-- `chords: tuple[dict, ...]`
-- `scales: tuple[dict, ...]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `ppq: int` | — |
+| `start_tick: int` | — |
+| `end_tick: int` | — |
+| `chords: tuple[dict, ...]` | — |
+| `scales: tuple[dict, ...]` | — |
 
 **この型を使う操作 / Used by** [encode_draft_scale_context](tools.md#encode_draft_scale_context) · [read_draft_scale_context](tools.md#read_draft_scale_context)
 
@@ -190,9 +248,11 @@ DraftVelocityChange
 
 **公開メンバー / Members**
 
-- `note_id: str`
-- `before: int | None`
-- `after: int`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `note_id: str` | — |
+| `before: int \| None` | — |
+| `after: int` | — |
 
 **この型を使う操作 / Used by** [parse_draft_velocity_changes](tools.md#parse_draft_velocity_changes) · [write_draft_core_comp_output_velocities](tools.md#write_draft_core_comp_output_velocities) · [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) · [write_ostfp_comp_output_velocities](archive.md#write_ostfp_comp_output_velocities) · [write_ostfp_note_velocities](archive.md#write_ostfp_note_velocities)
 
@@ -414,12 +474,14 @@ ProjectSyncClient
 
 **公開メンバー / Members**
 
-- `__init__(self, initial: ProjectSyncSnapshot)`
-- `snapshot: ProjectSyncSnapshot | None (property)` — 編集画面に、ホストが現在保持している状態と改訂を表示する。 Return a fresh view, or None during refresh and after disconnect.
-- `notify(self, notice: Mapping[str, object]) -> bool` — Invalidate the view on a newer notice for this subscription.
-- `read_request(self) -> dict[str, str | int] | None` — Return the subscription and minimum revision for the host snapshot reader.
-- `accept(self, snapshot: ProjectSyncSnapshot) -> bool` — ホストが権限と編集範囲を確認した提案を受理する。 Accept only a complete reply satisfying the latest outstanding refresh.
-- `disconnect(self) -> None` — Hide the view and ignore all late replies; reconnect with a new client.
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `__init__(self, initial: ProjectSyncSnapshot)` | — |
+| `snapshot: ProjectSyncSnapshot \| None (property)` | 編集画面に、ホストが現在保持している状態と改訂を表示する。 Return a fresh view, or None during refresh and after disconnect. |
+| `notify(self, notice: Mapping[str, object]) -> bool` | Invalidate the view on a newer notice for this subscription. |
+| `read_request(self) -> dict[str, str \| int] \| None` | Return the subscription and minimum revision for the host snapshot reader. |
+| `accept(self, snapshot: ProjectSyncSnapshot) -> bool` | ホストが権限と編集範囲を確認した提案を受理する。 Accept only a complete reply satisfying the latest outstanding refresh. |
+| `disconnect(self) -> None` | Hide the view and ignore all late replies; reconnect with a new client. |
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L107)
 
@@ -439,14 +501,16 @@ ProjectSyncHost
 
 **公開メンバー / Members**
 
-- `__init__(self, instance_id: str, views: Mapping[str, ByteSequence])`
-- `project_revision: int (property)`
-- `subscribe(self, scope: str) -> ProjectSyncSnapshot` — Register a host-authorized scope and capture its initial view.
-- `notice(self, subscription_id: str, after_revision: int) -> dict[str, str | int] | None` — Return the latest coalesced wire notice without consuming it.
-- `read(self, subscription_id: str, minimum_revision: int) -> ProjectSyncSnapshot` — 指定の名前空間に保存されたチェックポイントを読み込む。 Read the complete authorized view at the current revision.
-- `publish_committed(self, expected_revision: int, views: Mapping[str, ByteSequence]) -> int` — Publish all projections of an already committed edit or Undo.
-- `unsubscribe(self, subscription_id: str) -> None` — Revoke a subscription and discard its pending notice.
-- `close(self) -> None` — 利用が終わったSQLite保存先との接続を閉じる。 End all subscriptions and reject subsequent reads.
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `__init__(self, instance_id: str, views: Mapping[str, ByteSequence])` | — |
+| `project_revision: int (property)` | — |
+| `subscribe(self, scope: str) -> ProjectSyncSnapshot` | Register a host-authorized scope and capture its initial view. |
+| `notice(self, subscription_id: str, after_revision: int) -> dict[str, str \| int] \| None` | Return the latest coalesced wire notice without consuming it. |
+| `read(self, subscription_id: str, minimum_revision: int) -> ProjectSyncSnapshot` | 指定の名前空間に保存されたチェックポイントを読み込む。 Read the complete authorized view at the current revision. |
+| `publish_committed(self, expected_revision: int, views: Mapping[str, ByteSequence]) -> int` | Publish all projections of an already committed edit or Undo. |
+| `unsubscribe(self, subscription_id: str) -> None` | Revoke a subscription and discard its pending notice. |
+| `close(self) -> None` | 利用が終わったSQLite保存先との接続を閉じる。 End all subscriptions and reject subsequent reads. |
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L16)
 
@@ -464,9 +528,11 @@ ProjectSyncSnapshot
 
 **公開メンバー / Members**
 
-- `subscription_id: str`
-- `project_revision: int`
-- `view: ByteSequence`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `subscription_id: str` | — |
+| `project_revision: int` | — |
+| `view: ByteSequence` | — |
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L10)
 
@@ -684,8 +750,10 @@ ToolAgreement
 
 **公開メンバー / Members**
 
-- `revision: int`
-- `operations: list[str]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `revision: int` | — |
+| `operations: list[str]` | — |
 
 **この型を使う操作 / Used by** [negotiate_draft_tool](tools.md#negotiate_draft_tool)
 
@@ -705,8 +773,10 @@ ToolCapabilities
 
 **公開メンバー / Members**
 
-- `revisions: Sequence[int]`
-- `operations: Sequence[ToolOperation]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `revisions: Sequence[int]` | — |
+| `operations: Sequence[ToolOperation]` | — |
 
 **この型を使う操作 / Used by** [encode_draft_tool_proposal_request](tools.md#encode_draft_tool_proposal_request) · [negotiate_draft_tool](tools.md#negotiate_draft_tool) · [parse_draft_tool_description](tools.md#parse_draft_tool_description)
 
@@ -726,9 +796,11 @@ ToolOperation
 
 **公開メンバー / Members**
 
-- `operation: str`
-- `target: str`
-- `requiredHostFeatures: Sequence[str]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `operation: str` | — |
+| `target: str` | — |
+| `requiredHostFeatures: Sequence[str]` | — |
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L13)
 
@@ -746,10 +818,12 @@ ToolProposalRequest
 
 **公開メンバー / Members**
 
-- `revision: int`
-- `operation: str`
-- `target: str`
-- `input: object`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `revision: int` | — |
+| `operation: str` | — |
+| `target: str` | — |
+| `input: object` | — |
 
 **この型を使う操作 / Used by** [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request)
 

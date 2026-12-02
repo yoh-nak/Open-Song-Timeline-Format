@@ -9,6 +9,50 @@
 
 [生态系统地图和API区域](../../../OVERVIEW.zh.md)
 
+<a id="manage-a-shared-ai-connection"></a>
+## 管理共用的 AI 连接
+
+用途 `AiConnectionManager` 应在 DAW、插件宿主或辅助应用的可信控制进程中使用。一个管理器可服务多个调用方，为每个调用方使用独立授权。先获得同意并协商提供方能力。适配器负责认证、网络或本地运行以及 Generation Exchange 消息和产物验证。
+
+| Method | 必需输入与结果 |
+| --- | --- |
+| `connect` | 传入已授权的客户端、提供方、端点、主体、范围、操作、字节上限、到期时间（Unix 毫秒）和适配器。返回新的本地连接 ID，无音乐数据发送。 |
+| `submit` | 调用方、活动连接、已批准的请求 ID、范围 ID、操作与不可变的 [自有字节快照](#byte-and-identity-apis)。返回包含请求 ID、任务 ID、序号与状态的提供方快照。调用方只能提供为此范围和目的地批准的字节。 |
+| `disconnect` | 传入连接所有者和连接 ID。撤销本地连接及仍在途中的响应。提供方上的任务可能继续。 |
+| `status` | 传入所有者、与原提供方和范围匹配的有效授权连接及已知请求 ID。若任务 ID 已知则一并传入，让适配器定位现有任务。不会再次提交。 |
+| `cancel` | 身份输入与 `status`，并使用支持取消的适配器。状态 `cancelled` 可确认取消。其他状态均不表示取消已确认。 |
+
+提供方回调是异步的。TypeScript/JavaScript 的输入字段为 `clientId`, `providerId`, `endpointId`, `principalId`, `scopeId`, `operations`, `maxBytes` 和 `expiresAtMs`。Python 使用相应的 snake_case 字段。 `submit(request)` 接收已批准的请求字段及字节。可选函数 `status(requestId, knownJobId)` 和 `cancel(requestId, knownJobId)` 仅对现有任务操作。适配器在返回规范化快照前必须验证消息身份、调用权限以及错误。若没有任务 ID 就无法定位请求，应报告失败而不重新提交。
+
+应用提供已认证的调用方身份，不应将管理器对象直接暴露为插件能力。范围 ID 表示应用定义的工程实例和授权数据范围。管理器检查身份与字节上限。应用准备范围内数据并请求批准。过期、外部、陈旧或冲突的响应以 `SDK.STALE_ARTIFACT`；重复提交返回 `SDK.IDEMPOTENCY_CONFLICT`；适配器未提供的操作返回 `SDK.UNSUPPORTED_FORMAT`。无效请求或响应返回 `SDK.INVALID_ARGUMENT` 或 `SDK.INVALID_STRUCTURE`。状态和任务查询记录保存在管理器生命周期内的内存中。候选字节、持久恢复和提供方认证由相应集成负责。 [草案及示意图](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md#ai-connection-diagram) · [模拟提供方示例](../../../../examples/sdk/daw-extensions/README.md#connect-to-a-mock-ai-provider)
+
+<a id="bind-an-ai-connection-to-generation-exchange"></a>
+### 将 AI 连接绑定到 Generation Exchange
+
+用途 `createGenerationExchangeAiAdapter` / `create_generation_exchange_ai_adapter` 为 AI 连接管理器提供一个已检查的 Generation Exchange 1.1 Submit 和一个授权范围。传入 [已检查的 Submit 绑定](#generation-exchange-11-project-artifacts)、消息大小上限、已绑定到认证连接的异步交换回调，以及新消息 ID 的分配函数。范围与已批准的不可变字节必须和已检查的 Submit 完全一致。管理器接收完整的 Submit 消息。操作名称须在协商好的授权内。
+
+适配器只发送一次消息，并检查 Submission、状态和取消响应是否与请求哈希及任务 ID 相符。重连后保留同一适配器查询已接受的任务。取消可能一直处于待确认状态，直到后续状态返回 `cancelled`。取消被拒绝时返回 `SDK.INVALID_ARGUMENT` ；没有任务快照的有效诊断返回 `SDK.UNRESOLVED_RESOURCE`。响应不匹配时返回 `SDK.STALE_ARTIFACT`.
+
+如果尝试 Submit 后本地没有确认记录，可选回调 `recoverSubmission` / `recover_submission` 会在执行以下操作时收到原始 Submit： `status`。返回已保存或重建的 Submission；没有匹配项时返回空结果。使用 `readGenerationProviderSubmission` / `read_generation_provider_submission` 在提供方端查找已持久化的快照，作为重放的 Submission 返回。查找键是已认证的请求者及完全相同的 Submit 字节。该函数只读检查点。客户端对照原消息验证确认响应，确认任务后才允许正常查询或取消。无匹配时返回 `SDK.UNRESOLVED_RESOURCE`。将恢复与正常 Submit 路径分开，避免创建新任务。
+
+提供方认证、准备获准的 OSTFP、候选发布和客户端重启后的恢复由应用或提供方负责。 [可运行的参考提供方](../../../../examples/sdk/daw-extensions/README.md#exercise-generation-exchange-with-a-local-provider)
+
+<a id="share-an-external-ostf-session"></a>
+## 共享外部 OSTF 会话
+
+用途 `ExternalOstfSession` 应在可信管理器中使用，适用于多个 DAW 扩展需直接查看和更新外部 Core。为各参与者提供单独的订阅和授权范围内的视图。调用方在打开时验证格式，并提供按范围投影的函数和验证目标与范围且保留完整产物的操作处理函数。管理器分配唯一实例 ID，授权参与，并向客户端发送失效或断开通知。
+
+| API | 输入与结果 |
+| --- | --- |
+| Constructor | 传入唯一会话实例 ID、不可变的已打开产物、同步投影函数及可选的绑定存储写入器。当前修订和已保存修订均从 1 开始。 |
+| `join`, `read`, `notice`, `leave` | 管理器分配范围与可信处理函数。采用相同的 Project Sync 快照和通知约定。撤销订阅会终止访问。 |
+| `apply` | 明确确认后传入订阅、准确基准修订、唯一提案 ID、操作名和受限字节。操作成功且返回完整修改后的字节后才发布新视图。 |
+| `undo`, `redo`, `exportSnapshot` / `export_snapshot` | 撤销与重做发布新修订。导出返回当前确切字节与修订，供显式另存为，且不更改存储目标。 |
+| `save`, `savedRevision` / `saved_revision` | 保存会将上次持久化的确切字节和新产物交给绑定的写入器。只有原子条件替换成功才返回 true。失败时保留基准字节与已保存修订。 |
+| `close` | 结束会话、撤销订阅并丢弃撤销历史。重新打开需要新的会话 ID。 |
+
+状态保存在单个进程内。Python 调用方串行执行调用。TypeScript/JavaScript 支持异步操作和存储，并在运行时拒绝重叠的状态变更。请在音频回调之外执行 I/O。陈旧修订、已结束的订阅或条件保存失败返回 `SDK.STALE_ARTIFACT`。在当前修订上重放已应用的提案 ID 会返回 `SDK.IDEMPOTENCY_CONFLICT`。未配置条件写入器时返回 `SDK.UNSUPPORTED_FORMAT`。不允许的操作、无变化操作或无撤销历史时返回 `SDK.INVALID_ARGUMENT`。导入或另存为可使用已有文件读写器。更改输出位置时应保留独立文件的资源路径与 OSTFP 绑定。 [约定与示意图](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session) · [可行的例子](../../../../examples/sdk/daw-extensions/README.md#manage-an-external-session)
+
 <a id="send-two-channels-to-one-bus"></a>
 ## 将两个通道发送到同一总线
 

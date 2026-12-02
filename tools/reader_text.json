@@ -1,4 +1,22 @@
 {
+  "分野 / Topic": {
+    "en": "Topic",
+    "ja": "分野",
+    "es": "Tema",
+    "zh": "主题"
+  },
+  "宣言 / Declaration": {
+    "en": "Declaration",
+    "ja": "宣言",
+    "es": "Declaración",
+    "zh": "声明"
+  },
+  "説明 / Description": {
+    "en": "Description",
+    "ja": "説明",
+    "es": "Descripción",
+    "zh": "说明"
+  },
   "使う場面 / When to use": {
     "en": "When to use",
     "ja": "使う場面",

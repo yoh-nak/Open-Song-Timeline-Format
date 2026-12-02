@@ -11,6 +11,70 @@
 
 [当前编程语言索引](README.md)
 
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [appendCandidateHistorySnapshot](#appendcandidatehistorysnapshot) | 保存可恢复当前项目的检查点。 | 将输入 ZIP 保存为带名称的历史。涉及证据重发的操作也会更新关联资料。 |
+| [authorBaselineProjectionProvenance](#authorbaselineprojectionprovenance) | 向第三方说明 5.4 投影资料的来源。 | 重现投影后，创建记录其与原始字节对应关系的外部报告。 |
+| [authorMigratedGenerationContext](#authormigratedgenerationcontext) | 将迁移后的歌曲用作新生成请求的输入。 | 创建已同旧快照核对的新 Context。 |
+| [authorMigratedGenerationRequest](#authormigratedgenerationrequest) | 为迁移后的 Context 签发生成请求。 | 分别保留新 Request 及其与旧请求的谱系关联。 |
+| [authorMigratedReproducibilitySubject](#authormigratedreproducibilitysubject) | 文件换版后继承其可复现性记录。 | 在历史中保留旧观测，对新对象签发标为尚未验证的声明。 |
+| [BaselineAudioRenderReplayOptions](#baselineaudiorenderreplayoptions) | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 |
+| [BaselinePreparedSessionProjection](#baselinepreparedsessionprojection) | 让另一位参与者复核面向 5.4 宿主的会话。 | 以 0.7 版重新生成状态历史。验证投影时需另行提供参与者列表。 |
+| [collapseToLite](#collapsetolite) | 把常规乐谱转成较小的 Lite 文件来分享。 | 仅对可重新展开还原逻辑内容的乐谱取得 Lite。按 Core 值或文件字节选择对应接口。 |
+| [convertCoreToLite](#convertcoretolite) | 把常规乐谱转成较小的 Lite 文件来分享。 | 仅对可重新展开还原逻辑内容的乐谱取得 Lite。按 Core 值或文件字节选择对应接口。 |
+| [convertLiteToCore](#convertlitetocore) | 把 Lite 歌曲作为 Core 文件交给其他 DAW。 | 识别原始 Lite 与转换结果，并保存 Core 的输出字节。 |
+| [convertOstfpToLite](#convertostfptolite) | 检查是否能将包内乐谱作为 Lite 交付。 | 明确指定外层包的处理后尝试转换，同时保留原项目标识。 |
+| [DraftAudioRenderMigrationDiagnostic](#draftaudiorendermigrationdiagnostic) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
+| [DraftAudioRenderProvenanceDiagnostic](#draftaudiorenderprovenancediagnostic) | 追溯多次迁移后的音频渲染来源。 | 在指定的历史搜索上限内追溯来源，查看已核实的环节和诊断信息。 |
+| [DraftAudioRenderProvenanceHop](#draftaudiorenderprovenancehop) | 追溯多次迁移后的音频渲染来源。 | 在指定的历史搜索上限内追溯来源，查看已核实的环节和诊断信息。 |
+| [DraftAudioRenderProvenanceLimits](#draftaudiorenderprovenancelimits) | 追溯多次迁移后的音频渲染来源。 | 在指定的历史搜索上限内追溯来源，查看已核实的环节和诊断信息。 |
+| [DraftOstfpBaselineProjectionOptions](#draftostfpbaselineprojectionoptions) | 让 5.4 应用能打开受支持的制作项目。 | 得到重新绑定了有效成员引用的 5.4 项目包。 |
+| [expandLite](#expandlite) | 在读取 Core 的应用中使用精简和弦谱或旋律。 | 得到将小节与和弦展开为 tick 区间的 Core 乐谱。字节输入接口还保留原始 Lite 数据。 |
+| [expandLiteBytes](#expandlitebytes) | 在读取 Core 的应用中使用精简和弦谱或旋律。 | 得到将小节与和弦展开为 tick 区间的 Core 乐谱。字节输入接口还保留原始 Lite 数据。 |
+| [extractDraftOstfpBaselineBlockedCompanions](#extractdraftostfpbaselineblockedcompanions) | 以原始状态保留无法投影到 5.4 的附属文档。 | 取出无法投影的成员和原始 ZIP 标识。 |
+| [extractOstfpMigrationEvidence](#extractostfpmigrationevidence) | 确定哪些既有证据需随迁移重新签发。 | 核对原资料、引用与素材的对应关系，提取 5.4 中记录的证据。 |
+| [extractOstfpMigrationReviewCompanions](#extractostfpmigrationreviewcompanions) | 保留迁移后需要人工复核的附属资料。 | 在重新绑定引用前，按原始字节提取相应的 5.4 成员。 |
+| [inspectDraftAudioRenderProvenance](#inspectdraftaudiorenderprovenance) | 追溯多次迁移后的音频渲染来源。 | 在指定的历史搜索上限内追溯来源，查看已核实的环节和诊断信息。 |
+| [inspectDraftHistoryProject](#inspectdrafthistoryproject) | 打开项目历史中保存的 5.4 资料。 | 可为历史 ZIP 另设大小上限并检查内容。 |
+| [inspectDraftHistorySnapshot](#inspectdrafthistorysnapshot) | 从历史中重新打开编辑前的草案项目。 | 指定所需快照并检查其中内容。 |
+| [inspectDraftOstfpBaselineCompanions](#inspectdraftostfpbaselinecompanions) | 降到 5.4 前检查哪些附属文档可随之迁移。 | 识别阻碍投影的文档及原因。 |
+| [inspectMigratedGenerationLineage](#inspectmigratedgenerationlineage) | 追溯当前生成 Context 源自哪个请求和候选。 | 将选中的历史候选与新 Context 的依据关联起来。 |
+| [LiteCollapseError](#litecollapseerror) | 向作者解释乐谱中哪些部分无法转为 Lite。 | 查看无法表达的元素及原因，据此决定是否交付 Core 乐谱。 |
+| [LiteCollapseIssue](#litecollapseissue) | 向作者解释乐谱中哪些部分无法转为 Lite。 | 查看无法表达的元素及原因，据此决定是否交付 Core 乐谱。 |
+| [LiteCollapseReason](#litecollapsereason) | 向作者解释乐谱中哪些部分无法转为 Lite。 | 查看无法表达的元素及原因，据此决定是否交付 Core 乐谱。 |
+| [LiteConversionLocations](#liteconversionlocations) | 把 Lite 歌曲作为 Core 文件交给其他 DAW。 | 识别原始 Lite 与转换结果，并保存 Core 的输出字节。 |
+| [LiteOmittedSongField](#liteomittedsongfield) | 以 Lite 交换时允许省略部分歌曲信息。 | 可显式允许投影时省略特定 Song 字段。需完整往返时选择严格转换。 |
+| [LiteWindowNote](#litewindownote) | 显示 Lite 旋律可见小节中的音符。 | 取得按 960 PPQ 展开的原始起止 tick、音高和明确指定的力度。 |
+| [matchesMigrationHistoryMember](#matchesmigrationhistorymember) | 核对提取的历史文件是否就是记录的原件。 | 比较声明标识与实际字节，判断是否一致。 |
+| [migrateCoreToNativeDraft](#migratecoretonativedraft) | 将独立 5.4 乐谱迁移到受支持的 6.0 草案格式。 | 识别并保留迁移后的 Core 和原始 5.4 资料。 |
+| [migrateCoreWithSuppliedResources](#migratecorewithsuppliedresources) | 连同本地录音迁移旧歌曲文件 | 按 ID 核对所有素材，获得保留原相对 URI 的歌曲文件和已核对的素材。 |
+| [MigratedGenerationSelection](#migratedgenerationselection) | 追溯当前生成 Context 源自哪个请求和候选。 | 将选中的历史候选与新 Context 的依据关联起来。 |
+| [migrateDraftCoreToCandidate](#migratedraftcoretocandidate) | 将草案格式的乐谱或项目包迁移到后续候选格式。 | 在支持范围内得到候选格式的输出。未修改的包成员保留原始字节。 |
+| [migrateDraftOstfpToCandidate](#migratedraftostfptocandidate) | 将草案格式的乐谱或项目包迁移到后续候选格式。 | 在支持范围内得到候选格式的输出。未修改的包成员保留原始字节。 |
+| [migrateOstfpToNativeDraft](#migrateostfptonativedraft) | 从 5.4 项目创建草案格式的包。 | 取得迁移至受支持版本的 ZIP，且之后可追踪迁移来源。 |
+| [planNativeOstfpMigration](#plannativeostfpmigration) | 开始迁移前核对 5.4 项目是否满足条件。 | 在保留原 ZIP 的同时确认迁移资格和支持范围。 |
+| [planOstfpGenerationReissue](#planostfpgenerationreissue) | 准备将旧生成请求或 Context 重新绑定到迁移结果。 | 核对请求历史与关联资料，选择需重新签发的对象。 |
+| [projectCandidateCoreToBaseline](#projectcandidatecoretobaseline) | 向只读 5.4 的旧 DAW 发送受支持的 6.0 乐谱。 | 在回迁可重现原谱的范围内，得到 5.4 Core 投影。 |
+| [projectCandidateOstfpToBaseline](#projectcandidateostfptobaseline) | 让 5.4 应用能打开受支持的制作项目。 | 得到重新绑定了有效成员引用的 5.4 项目包。 |
+| [projectCoreToLite](#projectcoretolite) | 以 Lite 交换时允许省略部分歌曲信息。 | 可显式允许投影时省略特定 Song 字段。需完整往返时选择严格转换。 |
+| [projectDraftCoreToBaseline](#projectdraftcoretobaseline) | 向只读 5.4 的旧 DAW 发送受支持的 6.0 乐谱。 | 在回迁可重现原谱的范围内，得到 5.4 Core 投影。 |
+| [projectDraftOstfpToBaseline](#projectdraftostfptobaseline) | 让 5.4 应用能打开受支持的制作项目。 | 得到重新绑定了有效成员引用的 5.4 项目包。 |
+| [projectOstfpToLite](#projectostfptolite) | 将仅含 Score 的项目导出为乐队使用的 Lite 文件 | 只省略获准的歌曲副标题、说明或语言列表，并记录其位置与源项目。存在素材或制作文档时停止转换。 |
+| [projectOstfpToScore](#projectostfptoscore) | 只将含素材项目中的乐谱交给另一应用。 | 提取当前乐谱，同时单独保留原始 OSTFP。 |
+| [readLiteNoteWindow](#readlitenotewindow) | 显示 Lite 旋律可见小节中的音符。 | 取得按 960 PPQ 展开的原始起止 tick、音高和明确指定的力度。 |
+| [restoreCandidateHistorySnapshot](#restorecandidatehistorysnapshot) | 取回先前编辑时的项目。 | 读取指定历史成员中保存的原始 ZIP 字节。 |
+| [restoreCandidateMigrationSource](#restorecandidatemigrationsource) | 从迁移结果中找回原来的 5.4 项目。 | 提取迁移时保留的原始数据，还原迁移前的文件。 |
+| [restoreDraftHistorySnapshot](#restoredrafthistorysnapshot) | 取回先前编辑时的项目。 | 读取指定历史成员中保存的原始 ZIP 字节。 |
+| [restoreDraftMigrationSource](#restoredraftmigrationsource) | 从迁移结果中找回原来的 5.4 项目。 | 提取迁移时保留的原始数据，还原迁移前的文件。 |
+| [validateBaselineAudioRenderProjections](#validatebaselineaudiorenderprojections) | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 |
+| [validateDraftAudioRenderMigrations](#validatedraftaudiorendermigrations) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
+| [validateDraftAudioRenderScoreEdits](#validatedraftaudiorenderscoreedits) | 检查乐谱元数据编辑后重新签发的渲染记录。 | 可针对单个对象或全部记录核对其与编辑前快照的联系。 |
+| [verifyBaselineAudioRenderProjection](#verifybaselineaudiorenderprojection) | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 |
+| [verifyBaselinePreparedSessionProjection](#verifybaselinepreparedsessionprojection) | 让另一位参与者复核面向 5.4 宿主的会话。 | 以 0.7 版重新生成状态历史。验证投影时需另行提供参与者列表。 |
+| [verifyCandidateAudioRenderMigration](#verifycandidateaudiorendermigration) | 核实迁移到候选格式的渲染依据。 | 用历史草案资料重现迁移，与目标 ZIP 逐字节比较。 |
+| [verifyDraftAudioRenderMigration](#verifydraftaudiorendermigration) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
+| [verifyDraftAudioRenderScoreEdit](#verifydraftaudiorenderscoreedit) | 检查乐谱元数据编辑后重新签发的渲染记录。 | 可针对单个对象或全部记录核对其与编辑前快照的联系。 |
+
 ## appendCandidateHistorySnapshot
 
 [EN](../../../../en/sdk/reference/typescript/migrate.md#appendcandidatehistorysnapshot) · [JA](../../../../ja/sdk/reference/typescript/migrate.md#appendcandidatehistorysnapshot) · [ES](../../../../es/sdk/reference/typescript/migrate.md#appendcandidatehistorysnapshot)
@@ -137,7 +201,9 @@ BaselineAudioRenderReplayOptions
 
 **公开成员**
 
-- `candidateSource?: boolean`
+| 声明 | 说明 |
+|---|---|
+| `candidateSource?: boolean` | — |
 
 **使用的** [validateBaselineAudioRenderProjections](migrate.md#validatebaselineaudiorenderprojections) · [verifyBaselineAudioRenderProjection](migrate.md#verifybaselineaudiorenderprojection)
 
@@ -159,8 +225,10 @@ BaselinePreparedSessionProjection
 
 **公开成员**
 
-- `participants: readonly BaselineSessionParticipant[]`
-- `maxDocumentBytes: number`
+| 声明 | 说明 |
+|---|---|
+| `participants: readonly BaselineSessionParticipant[]` | — |
+| `maxDocumentBytes: number` | — |
 
 **使用的** [authorBaselineProjectionProvenance](migrate.md#authorbaselineprojectionprovenance) · [verifyBaselinePreparedSessionProjection](migrate.md#verifybaselinepreparedsessionprojection)
 
@@ -270,8 +338,10 @@ DraftAudioRenderMigrationDiagnostic
 
 **公开成员**
 
-- `documentPath: string`
-- `pointer: string`
+| 声明 | 说明 |
+|---|---|
+| `documentPath: string` | — |
+| `pointer: string` | — |
 
 [声明](../../../../../../sdk/typescript/src/conversion.ts#L1084)
 
@@ -291,8 +361,10 @@ DraftAudioRenderProvenanceDiagnostic
 
 **公开成员**
 
-- `hopIndex: number`
-- `renderId: string`
+| 声明 | 说明 |
+|---|---|
+| `hopIndex: number` | — |
+| `renderId: string` | — |
 
 **使用的** [inspectDraftAudioRenderProvenance](migrate.md#inspectdraftaudiorenderprovenance)
 
@@ -314,7 +386,9 @@ DraftAudioRenderProvenanceHop
 
 **公开成员**
 
-- `kind: "score-edit" | "migration"`
+| 声明 | 说明 |
+|---|---|
+| `kind: "score-edit" \| "migration"` | — |
 
 **使用的** [inspectDraftAudioRenderProvenance](migrate.md#inspectdraftaudiorenderprovenance)
 
@@ -336,10 +410,12 @@ DraftAudioRenderProvenanceLimits
 
 **公开成员**
 
-- `historyLimits: OstfpLimits`
-- `maxHops: number`
-- `maxTotalArchiveBytes: number`
-- `maxTotalExpandedBytes: number`
+| 声明 | 说明 |
+|---|---|
+| `historyLimits: OstfpLimits` | — |
+| `maxHops: number` | — |
+| `maxTotalArchiveBytes: number` | — |
+| `maxTotalExpandedBytes: number` | — |
 
 **使用的** [inspectDraftAudioRenderProvenance](migrate.md#inspectdraftaudiorenderprovenance)
 
@@ -361,8 +437,10 @@ DraftOstfpBaselineProjectionOptions
 
 **公开成员**
 
-- `preparedSession?: BaselinePreparedSessionProjection`
-- `maxArchivedEvidenceBytes?: number`
+| 声明 | 说明 |
+|---|---|
+| `preparedSession?: BaselinePreparedSessionProjection` | — |
+| `maxArchivedEvidenceBytes?: number` | — |
 
 **使用的** [projectCandidateOstfpToBaseline](migrate.md#projectcandidateostfptobaseline) · [projectDraftOstfpToBaseline](migrate.md#projectdraftostfptobaseline) · [verifyBaselinePreparedSessionProjection](migrate.md#verifybaselinepreparedsessionprojection)
 
@@ -608,9 +686,11 @@ LiteCollapseError
 
 **公开成员**
 
-- `issues: readonly LiteCollapseIssue[]`
-- `report?: Readonly<Record<string, unknown>>`
-- `constructor(readonly pointer: string, readonly reason: LiteCollapseReason, readonly documentPath?: string, issues: readonly LiteCollapseIssue[] = [{ pointer, reason }], readonly truncated = false): LiteCollapseError`
+| 声明 | 说明 |
+|---|---|
+| `issues: readonly LiteCollapseIssue[]` | — |
+| `report?: Readonly<Record<string, unknown>>` | — |
+| `constructor(readonly pointer: string, readonly reason: LiteCollapseReason, readonly documentPath?: string, issues: readonly LiteCollapseIssue[] = [{ pointer, reason }], readonly truncated = false): LiteCollapseError` | — |
 
 [声明](../../../../../../sdk/typescript/src/lite.ts#L522) · [操作约定](../../API_REFERENCE.md#lite-expansion)
 
@@ -630,9 +710,11 @@ LiteCollapseIssue
 
 **公开成员**
 
-- `pointer: string`
-- `reason: LiteCollapseReason`
-- `documentPath?: string`
+| 声明 | 说明 |
+|---|---|
+| `pointer: string` | — |
+| `reason: LiteCollapseReason` | — |
+| `documentPath?: string` | — |
 
 [声明](../../../../../../sdk/typescript/src/lite.ts#L514)
 
@@ -668,8 +750,10 @@ LiteConversionLocations
 
 **公开成员**
 
-- `sourceUri: string`
-- `outputUri: string`
+| 声明 | 说明 |
+|---|---|
+| `sourceUri: string` | — |
+| `outputUri: string` | — |
 
 **使用的** [convertCoreToLite](migrate.md#convertcoretolite) · [convertLiteToCore](migrate.md#convertlitetocore) · [convertOstfpToLite](migrate.md#convertostfptolite) · [projectCoreToLite](migrate.md#projectcoretolite) · [projectOstfpToLite](migrate.md#projectostfptolite)
 
@@ -709,12 +793,14 @@ LiteWindowNote
 
 **公开成员**
 
-- `id: string`
-- `clipId: string`
-- `startTick: number`
-- `endTick: number`
-- `pitch: number`
-- `velocity?: number`
+| 声明 | 说明 |
+|---|---|
+| `id: string` | — |
+| `clipId: string` | — |
+| `startTick: number` | — |
+| `endTick: number` | — |
+| `pitch: number` | — |
+| `velocity?: number` | — |
 
 **使用的** [readLiteNoteWindow](migrate.md#readlitenotewindow)
 
@@ -806,9 +892,11 @@ MigratedGenerationSelection
 
 **公开成员**
 
-- `candidateId: string`
-- `contextRole: "base" | "output"`
-- `snapshotLimits: OstfpLimits`
+| 声明 | 说明 |
+|---|---|
+| `candidateId: string` | — |
+| `contextRole: "base" \| "output"` | — |
+| `snapshotLimits: OstfpLimits` | — |
 
 **使用的** [authorMigratedGenerationRequest](migrate.md#authormigratedgenerationrequest) · [inspectMigratedGenerationLineage](migrate.md#inspectmigratedgenerationlineage)
 

@@ -11,6 +11,31 @@
 
 [当前编程语言索引](README.md)
 
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [elapsed_sample_frames](#elapsed_sample_frames) | 将乐谱区间换算为缓冲区长度。 | 以既约分数取得指定采样率下的经过帧数，由宿主决定舍入方式。 |
+| [elapsed_score_seconds](#elapsed_score_seconds) | 显示所选乐段的演奏时长。 | 返回两个乐谱 tick 之间的秒数，并计入速度变化。在 480 PPQ 下，一拍 120 BPM 加一拍 60 BPM 共 1.5 秒。 |
+| [inspect_score_overview](#inspect_score_overview) | 用 Rust 打开乐谱并列出曲式与各轨音符。 | 利用曲名、PPQ、速度、拍号、区段、轨道和片段概要构建视图。 |
+| [inspect_score_performance_plan_route](#inspect_score_performance_plan_route) | 查看有反复和跳转的歌曲中各小节的演奏顺序。 | 根据已保存有限演奏计划中的 Visit 和区间顺序，将原谱位置与演奏顺序对应起来。 |
+| [inspect_supplied_core_resource](#inspect_supplied_core_resource) | 按 ID 检查收到的文件是否匹配独立 Core 资源 | 读取保存的 URI 与所供字节的哈希；不匹配时返回诊断。 |
+| [SampleFrameFraction](#sampleframefraction) | 将乐谱区间换算为缓冲区长度。 | 以既约分数取得指定采样率下的经过帧数，由宿主决定舍入方式。 |
+| [ScoreClipOverview](#scoreclipoverview) | 在编曲界面放置片段并列出其中音符。 | 查看片段标识、起点、长度及所含音符。 |
+| [ScoreKeyChangeOverview](#scorekeychangeoverview) | 在时间线显示歌曲中途的转调。 | 查看各变更位置与从该处生效的调。 |
+| [ScoreKeyOverview](#scorekeyoverview) | 查看歌曲的调性是否已确定。 | 区分显式声明的状态，使用已提供的主音和调式。 |
+| [ScoreKeyState](#scorekeystate) | 查看歌曲的调性是否已确定。 | 区分显式声明的状态，使用已提供的主音和调式。 |
+| [ScoreMeterOverview](#scoremeteroverview) | 随拍号变化绘制拍和小节参考线。 | 取得生效位置及拍号的分子和分母。 |
+| [ScoreNoteOverview](#scorenoteoverview) | 分别在钢琴卷帘与打击乐轨上绘制音符。 | 读取音符位置、时长和发音目标，区分音高与打击乐声音槽。 |
+| [ScoreNoteTarget](#scorenotetarget) | 分别在钢琴卷帘与打击乐轨上绘制音符。 | 读取音符位置、时长和发音目标，区分音高与打击乐声音槽。 |
+| [ScoreOverview](#scoreoverview) | 用 Rust 打开乐谱并列出曲式与各轨音符。 | 利用曲名、PPQ、速度、拍号、区段、轨道和片段概要构建视图。 |
+| [ScorePerformancePlanRoute](#scoreperformanceplanroute) | 查看有反复和跳转的歌曲中各小节的演奏顺序。 | 根据已保存有限演奏计划中的 Visit 和区间顺序，将原谱位置与演奏顺序对应起来。 |
+| [ScoreSectionOverview](#scoresectionoverview) | 在时间线上显示前奏、副歌等区段。 | 按区段 ID、名称、起点和长度确定标签及范围。 |
+| [ScoreSpecialTrackOverview](#scorespecialtrackoverview) | 区分歌词、声部等专用轨道和普通音符轨道。 | 识别专用轨道类型以及它引用的文档、声部或轨道。 |
+| [ScoreSpecialTrackTarget](#scorespecialtracktarget) | 区分歌词、声部等专用轨道和普通音符轨道。 | 识别专用轨道类型以及它引用的文档、声部或轨道。 |
+| [ScoreTempoOverview](#scoretempooverview) | 在速度轨上放置速度切换点。 | 读取生效 tick 和从该处起的 BPM。 |
+| [ScoreTrackOverview](#scoretrackoverview) | 从轨道列表中查找某个声部所属的片段。 | 一并读取轨道 ID、名称及所属片段。 |
+| [ScoreVisitPart](#scorevisitpart) | 检查仅在第二遍反复时更改演奏指令的声部。 | 读取该 Visit 的目标轨道、演奏方式、已指定的角色及被替代的指令。 |
+| [SuppliedCoreResource](#suppliedcoreresource) | 按 ID 检查收到的文件是否匹配独立 Core 资源 | 读取保存的 URI 与所供字节的哈希；不匹配时返回诊断。 |
+
 ## elapsed_sample_frames
 
 [EN](../../../../en/sdk/reference/rust/score.md#elapsed_sample_frames) · [JA](../../../../ja/sdk/reference/rust/score.md#elapsed_sample_frames) · [ES](../../../../es/sdk/reference/rust/score.md#elapsed_sample_frames)
@@ -141,8 +166,10 @@ pub struct SampleFrameFraction
 
 **公开成员**
 
-- `numerator: u64`
-- `denominator: u64`
+| 声明 | 说明 |
+|---|---|
+| `numerator: u64` | — |
+| `denominator: u64` | — |
 
 **使用的** [elapsed_sample_frames](score.md#elapsed_sample_frames)
 
@@ -164,13 +191,15 @@ pub struct ScoreClipOverview
 
 **公开成员**
 
-- `id: String`
-- `name: Option<String>`
-- `enabled: bool`
-- `start_tick: u64`
-- `duration_ticks: u64`
-- `note_count: usize`
-- `notes: Vec<ScoreNoteOverview>`
+| 声明 | 说明 |
+|---|---|
+| `id: String` | — |
+| `name: Option<String>` | — |
+| `enabled: bool` | — |
+| `start_tick: u64` | — |
+| `duration_ticks: u64` | — |
+| `note_count: usize` | — |
+| `notes: Vec<ScoreNoteOverview>` | — |
 
 [声明](../../../../../../sdk/rust/src/score.rs#L244)
 
@@ -190,10 +219,12 @@ pub struct ScoreKeyChangeOverview
 
 **公开成员**
 
-- `id: String`
-- `at_tick: u64`
-- `key: ScoreKeyOverview`
-- `label: Option<String>`
+| 声明 | 说明 |
+|---|---|
+| `id: String` | — |
+| `at_tick: u64` | — |
+| `key: ScoreKeyOverview` | — |
+| `label: Option<String>` | — |
 
 [声明](../../../../../../sdk/rust/src/score.rs#L192)
 
@@ -213,8 +244,10 @@ pub struct ScoreKeyOverview
 
 **公开成员**
 
-- `state: ScoreKeyState`
-- `label: Option<String>`
+| 声明 | 说明 |
+|---|---|
+| `state: ScoreKeyState` | — |
+| `label: Option<String>` | — |
 
 [声明](../../../../../../sdk/rust/src/score.rs#L186)
 
@@ -234,9 +267,11 @@ pub enum ScoreKeyState
 
 **公开成员**
 
-- `Tonal { step: char, alter: i8, mode: String }`
-- `Atonal`
-- `Unspecified`
+| 声明 | 说明 |
+|---|---|
+| `Tonal { step: char, alter: i8, mode: String }` | — |
+| `Atonal` | — |
+| `Unspecified` | — |
 
 [声明](../../../../../../sdk/rust/src/score.rs#L179)
 
@@ -256,10 +291,12 @@ pub struct ScoreMeterOverview
 
 **公开成员**
 
-- `at_tick: u64`
-- `numerator: u8`
-- `denominator: u8`
-- `beat_groups: Option<Vec<u8>>`
+| 声明 | 说明 |
+|---|---|
+| `at_tick: u64` | — |
+| `numerator: u8` | — |
+| `denominator: u8` | — |
+| `beat_groups: Option<Vec<u8>>` | — |
 
 [声明](../../../../../../sdk/rust/src/score.rs#L220)
 
@@ -279,13 +316,15 @@ pub struct ScoreNoteOverview
 
 **公开成员**
 
-- `id: String`
-- `relative_start_tick: i64`
-- `start_tick: u64`
-- `duration_ticks: u64`
-- `target: ScoreNoteTarget`
-- `velocity: Option<u8>`
-- `enabled: bool`
+| 声明 | 说明 |
+|---|---|
+| `id: String` | — |
+| `relative_start_tick: i64` | — |
+| `start_tick: u64` | — |
+| `duration_ticks: u64` | — |
+| `target: ScoreNoteTarget` | — |
+| `velocity: Option<u8>` | — |
+| `enabled: bool` | — |
 
 [声明](../../../../../../sdk/rust/src/score.rs#L261)
 
@@ -305,8 +344,10 @@ pub enum ScoreNoteTarget
 
 **公开成员**
 
-- `Pitch(u8)`
-- `SoundSlot(String)`
+| 声明 | 说明 |
+|---|---|
+| `Pitch(u8)` | — |
+| `SoundSlot(String)` | — |
 
 [声明](../../../../../../sdk/rust/src/score.rs#L255)
 
@@ -326,21 +367,23 @@ pub struct ScoreOverview
 
 **公开成员**
 
-- `version: String`
-- `title: String`
-- `primary_melody_track_id: Option<String>`
-- `melody_track_ids: Option<Vec<String>>`
-- `primary_lyric_document_id: Option<String>`
-- `special_tracks: Vec<ScoreSpecialTrackOverview>`
-- `ppq: u32`
-- `tempos: Vec<ScoreTempoOverview>`
-- `meters: Vec<ScoreMeterOverview>`
-- `sections: Vec<ScoreSectionOverview>`
-- `initial_key: Option<ScoreKeyOverview>`
-- `key_changes: Vec<ScoreKeyChangeOverview>`
-- `duration_ticks: Option<u64>`
-- `bar_origin_tick: Option<u64>`
-- `tracks: Vec<ScoreTrackOverview>`
+| 声明 | 说明 |
+|---|---|
+| `version: String` | — |
+| `title: String` | — |
+| `primary_melody_track_id: Option<String>` | — |
+| `melody_track_ids: Option<Vec<String>>` | — |
+| `primary_lyric_document_id: Option<String>` | — |
+| `special_tracks: Vec<ScoreSpecialTrackOverview>` | — |
+| `ppq: u32` | — |
+| `tempos: Vec<ScoreTempoOverview>` | — |
+| `meters: Vec<ScoreMeterOverview>` | — |
+| `sections: Vec<ScoreSectionOverview>` | — |
+| `initial_key: Option<ScoreKeyOverview>` | — |
+| `key_changes: Vec<ScoreKeyChangeOverview>` | — |
+| `duration_ticks: Option<u64>` | — |
+| `bar_origin_tick: Option<u64>` | — |
+| `tracks: Vec<ScoreTrackOverview>` | — |
 
 **使用的** [elapsed_score_seconds](score.md#elapsed_score_seconds) · [inspect_score_overview](score.md#inspect_score_overview)
 
@@ -364,11 +407,13 @@ pub struct ScorePerformancePlanRoute
 
 **公开成员**
 
-- `plan_id: String`
-- `default_realization: String`
-- `visits: Vec<OstfpPreparedVisit>`
-- `visit_segments: Vec<Vec<OstfpPreparedSegment>>`
-- `visit_parts: Vec<Vec<ScoreVisitPart>>`
+| 声明 | 说明 |
+|---|---|
+| `plan_id: String` | — |
+| `default_realization: String` | — |
+| `visits: Vec<OstfpPreparedVisit>` | — |
+| `visit_segments: Vec<Vec<OstfpPreparedSegment>>` | — |
+| `visit_parts: Vec<Vec<ScoreVisitPart>>` | — |
 
 **使用的** [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route)
 
@@ -390,11 +435,13 @@ pub struct ScoreSectionOverview
 
 **公开成员**
 
-- `id: String`
-- `name: String`
-- `start_tick: u64`
-- `duration_ticks: u64`
-- `role: Option<String>`
+| 声明 | 说明 |
+|---|---|
+| `id: String` | — |
+| `name: String` | — |
+| `start_tick: u64` | — |
+| `duration_ticks: u64` | — |
+| `role: Option<String>` | — |
 
 [声明](../../../../../../sdk/rust/src/score.rs#L228)
 
@@ -414,9 +461,11 @@ pub struct ScoreSpecialTrackOverview
 
 **公开成员**
 
-- `id: String`
-- `name: String`
-- `target: ScoreSpecialTrackTarget`
+| 声明 | 说明 |
+|---|---|
+| `id: String` | — |
+| `name: String` | — |
+| `target: ScoreSpecialTrackTarget` | — |
 
 [声明](../../../../../../sdk/rust/src/score.rs#L200)
 
@@ -436,9 +485,11 @@ pub enum ScoreSpecialTrackTarget
 
 **公开成员**
 
-- `Lyrics { document_id: String, voice_ids: Option<Vec<String>> }`
-- `Vocal { voice_id: String, track_id: String, document_id: String }`
-- `Chorus { member_track_ids: Vec<String> }`
+| 声明 | 说明 |
+|---|---|
+| `Lyrics { document_id: String, voice_ids: Option<Vec<String>> }` | — |
+| `Vocal { voice_id: String, track_id: String, document_id: String }` | — |
+| `Chorus { member_track_ids: Vec<String> }` | — |
 
 [声明](../../../../../../sdk/rust/src/score.rs#L207)
 
@@ -458,8 +509,10 @@ pub struct ScoreTempoOverview
 
 **公开成员**
 
-- `at_tick: u64`
-- `bpm: f64`
+| 声明 | 说明 |
+|---|---|
+| `at_tick: u64` | — |
+| `bpm: f64` | — |
 
 [声明](../../../../../../sdk/rust/src/score.rs#L214)
 
@@ -479,9 +532,11 @@ pub struct ScoreTrackOverview
 
 **公开成员**
 
-- `id: String`
-- `name: String`
-- `clips: Vec<ScoreClipOverview>`
+| 声明 | 说明 |
+|---|---|
+| `id: String` | — |
+| `name: String` | — |
+| `clips: Vec<ScoreClipOverview>` | — |
 
 [声明](../../../../../../sdk/rust/src/score.rs#L237)
 
@@ -503,10 +558,12 @@ pub struct ScoreVisitPart
 
 **公开成员**
 
-- `track_id: String`
-- `realization: String`
-- `role: Option<String>`
-- `replaces_direction_ids: Option<Vec<String>>`
+| 声明 | 说明 |
+|---|---|
+| `track_id: String` | — |
+| `realization: String` | — |
+| `role: Option<String>` | — |
+| `replaces_direction_ids: Option<Vec<String>>` | — |
 
 [声明](../../../../../../sdk/rust/src/score.rs#L18)
 
@@ -528,14 +585,16 @@ pub struct SuppliedCoreResource
 
 **公开成员**
 
-- `resource_id: String`
-- `kind: String`
-- `uri: String`
-- `declared_sha256: Option<[u8; 32]>`
-- `score_sha256: [u8; 32]`
-- `score_byte_length: u64`
-- `resource_sha256: [u8; 32]`
-- `resource_byte_length: u64`
+| 声明 | 说明 |
+|---|---|
+| `resource_id: String` | — |
+| `kind: String` | — |
+| `uri: String` | — |
+| `declared_sha256: Option<[u8; 32]>` | — |
+| `score_sha256: [u8; 32]` | — |
+| `score_byte_length: u64` | — |
+| `resource_sha256: [u8; 32]` | — |
+| `resource_byte_length: u64` | — |
 
 **使用的** [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
 

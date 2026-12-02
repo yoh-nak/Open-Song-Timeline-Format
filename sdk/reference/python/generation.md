@@ -6,6 +6,95 @@
 
 [言語別索引 / Index](README.md)
 
+| API | 使う場面 / When to use | 得られるもの / Outcome |
+|---|---|---|
+| [adopt_draft_dsp_fallback_replacement](#adopt_draft_dsp_fallback_replacement) | DSPの代替レンダーを用いる生成候補を採用したい | 代替素材とその結び付きを確認して、対応する採用処理を進められる。 |
+| [adopt_draft_generation_candidate](#adopt_draft_generation_candidate) | 確認した生成候補をプロジェクトに採用したい | 採用条件を照合し、採用後の状態を得られる。候補を検査するだけなら検証操作を使う。 |
+| [adopt_draft_render_replacement_candidate](#adopt_draft_render_replacement_candidate) | 古いレンダーを検査済み候補に差し替えたい | 対応するレンダー交換の採用状態を得られる。 |
+| [AiConnectionManager](#aiconnectionmanager) | DAWとプラグインから許可されたAI接続を再利用し、切断後に同じ生成ジョブを照会したい | 接続元・提供元・送信範囲を照合し、切断後の古い応答や二重送信を防ぐ。 |
+| [attach_baseline_generation_context](#attach_baseline_generation_context) | 作成した5.4生成Contextをプロジェクトと一緒に渡したい | 指定Contextを含むパッケージを得て、他のアプリで読み直せる。 |
+| [author_baseline_generation_context](#author_baseline_generation_context) | 5.4の生成サービスに、今回の入力曲を明示したい | 指定した楽曲スナップショットに結び付くContext文書を作成できる。 |
+| [author_draft_generation_candidate](#author_draft_generation_candidate) | AIが出した編曲案を、比較や採用のための候補として渡したい | 候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。 |
+| [author_draft_generation_outcome](#author_draft_generation_outcome) | 生成依頼の結果としてどの候補が返ったか記録したい | Outcomeを作成でき、検証時に渡された依頼や候補資料と対応付けられる。 |
+| [author_draft_generation_request](#author_draft_generation_request) | ある曲への生成依頼を作り、受信側で元の曲を照合したい | 作成操作でRequestを得られる。検証操作では提供したContextとZIPに対する依頼の対応を確かめられる。 |
+| [BaselineActiveGenerationContextDiagnostic](#baselineactivegenerationcontextdiagnostic) | プロジェクトに保存された生成Contextが今の曲に対応するか確認したい | 有効なContextの照合結果と、問題が見つかった箇所を確認できる。 |
+| [BaselineActiveGenerationContextValidation](#baselineactivegenerationcontextvalidation) | プロジェクトに保存された生成Contextが今の曲に対応するか確認したい | 有効なContextの照合結果と、問題が見つかった箇所を確認できる。 |
+| [BaselineGenerationContext](#baselinegenerationcontext) | 5.4の生成サービスに、今回の入力曲を明示したい | 指定した楽曲スナップショットに結び付くContext文書を作成できる。 |
+| [BaselineGenerationContextAttachment](#baselinegenerationcontextattachment) | 作成した5.4生成Contextをプロジェクトと一緒に渡したい | 指定Contextを含むパッケージを得て、他のアプリで読み直せる。 |
+| [CandidateGenerationInput](#candidategenerationinput) | 生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい | 指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。 |
+| [CandidateRenderDependency](#candidaterenderdependency) | 生成したレンダーの採用前に、どの素材や文書に依存するか調べたい | 候補が参照する依存資料を列挙し、検証時に渡す対象を決められる。 |
+| [commit_generation_provider_candidate](#commit_generation_provider_candidate) | サービスから返す生成候補をジョブに記録したい | 確定結果を取得し、依頼と結び付いた候補として受け渡せる。 |
+| [commit_generation_provider_job_state](#commit_generation_provider_job_state) | 生成サービスで進捗や終了状態を確定したい | 状態更新の確定結果を取得し、後続の照会に利用できる。 |
+| [commit_generation_provider_submit](#commit_generation_provider_submit) | 生成サービス側で受け付けた依頼を記録したい | 受付の確定結果を取得し、その後のジョブ照会に引き継げる。 |
+| [compare_candidate_frame_duration_limit](#compare_candidate_frame_duration_limit) | 長さ制限のある生成依頼に演奏区間が収まるか調べたい | 対応する時間軸のフレーム・元譜面区間・演奏Visitの長さを制限と照合できる。 |
+| [compare_candidate_source_duration_limit](#compare_candidate_source_duration_limit) | 長さ制限のある生成依頼に演奏区間が収まるか調べたい | 対応する時間軸のフレーム・元譜面区間・演奏Visitの長さを制限と照合できる。 |
+| [compare_draft_visit_duration_limit](#compare_draft_visit_duration_limit) | 長さ制限のある生成依頼に演奏区間が収まるか調べたい | 対応する時間軸のフレーム・元譜面区間・演奏Visitの長さを制限と照合できる。 |
+| [correlate_generation_candidate](#correlate_generation_candidate) | 受け取った編曲候補が、依頼していたジョブから来たものか知りたい | 候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。 |
+| [correlate_generation_offer](#correlate_generation_offer) | あるサービスの提示条件が依頼内容と対応するか確かめたい | 依頼と能力提示の対応結果を使い、送信先を選ぶ判断ができる。 |
+| [create_generation_exchange_ai_adapter](#create_generation_exchange_ai_adapter) | 共通AI接続から承認済みのGeneration Exchange依頼を送りたい | 固定済みのSubmitを送り、同じ依頼の状態・取消を照合できるアダプターを作る。 |
+| [DraftAdoptionCheckpoint](#draftadoptioncheckpoint) | 生成候補の採用を、元の状態から追跡したい | 採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。 |
+| [DraftCandidateRenderDependencies](#draftcandidaterenderdependencies) | 生成したレンダーの採用前に、どの素材や文書に依存するか調べたい | 候補が参照する依存資料を列挙し、検証時に渡す対象を決められる。 |
+| [DraftCandidateRenderReplacementVerification](#draftcandidaterenderreplacementverification) | 提案されたレンダー差し替えの影響を採用前に点検したい | 対応する依存関係やパッケージ差分を照合できる。保存済みの音声は検査対象となる。 |
+| [DraftCandidateReportReissueError](#draftcandidatereportreissueerror) | 差し替えた候補のレポートを再発行できない原因を調べたい | 再発行を妨げたエラーを呼び出し側で区別して扱える。 |
+| [DraftGenerationArtifacts](#draftgenerationartifacts) | AIが出した編曲案を、比較や採用のための候補として渡したい | 候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。 |
+| [DraftGenerationCandidate](#draftgenerationcandidate) | AIが出した編曲案を、比較や採用のための候補として渡したい | 候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。 |
+| [DraftGenerationOutcomeVerification](#draftgenerationoutcomeverification) | 生成依頼の結果としてどの候補が返ったか記録したい | Outcomeを作成でき、検証時に渡された依頼や候補資料と対応付けられる。 |
+| [DraftGenerationRequestVerification](#draftgenerationrequestverification) | ある曲への生成依頼を作り、受信側で元の曲を照合したい | 作成操作でRequestを得られる。検証操作では提供したContextとZIPに対する依頼の対応を確かめられる。 |
+| [GenerationCancellationReply](#generationcancellationreply) | 生成ジョブの状態照会や中止要求に対応したい | サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。 |
+| [GenerationCandidateBinding](#generationcandidatebinding) | 受け取った編曲候補が、依頼していたジョブから来たものか知りたい | 候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。 |
+| [GenerationCandidateCorrelation](#generationcandidatecorrelation) | 受け取った編曲候補が、依頼していたジョブから来たものか知りたい | 候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。 |
+| [GenerationCandidateDiagnostic](#generationcandidatediagnostic) | 生成の失敗や候補の問題を画面に表示したい | 通知や候補に結び付いた診断を読み、対象のジョブや候補と一緒に提示できる。 |
+| [GenerationCapabilities](#generationcapabilities) | どの生成サービスへ依頼を送れるか判断したい | プロバイダーが宣言した機能と対応条件を読み取れる。 |
+| [GenerationClientJob](#generationclientjob) | クライアントまたは生成サービスでジョブを追跡したい | 依頼とジョブの対応を保ち、状態や返信を一貫して扱える。 |
+| [GenerationDiagnosticNotice](#generationdiagnosticnotice) | 生成の失敗や候補の問題を画面に表示したい | 通知や候補に結び付いた診断を読み、対象のジョブや候補と一緒に提示できる。 |
+| [GenerationJobHistory](#generationjobhistory) | ジョブでいつどの状態に移ったかを調べたい | 記録された遷移をたどり、途中の更新や終了結果を追跡できる。 |
+| [GenerationJobProgress](#generationjobprogress) | 長い生成処理の進み具合を利用者に表示したい | ジョブ状態、進捗、更新内容を読み、現在どの段階かを表示できる。 |
+| [GenerationJobSnapshot](#generationjobsnapshot) | 長い生成処理の進み具合を利用者に表示したい | ジョブ状態、進捗、更新内容を読み、現在どの段階かを表示できる。 |
+| [GenerationJobUpdate](#generationjobupdate) | 長い生成処理の進み具合を利用者に表示したい | ジョブ状態、進捗、更新内容を読み、現在どの段階かを表示できる。 |
+| [GenerationOfferCorrelation](#generationoffercorrelation) | あるサービスの提示条件が依頼内容と対応するか確かめたい | 依頼と能力提示の対応結果を使い、送信先を選ぶ判断ができる。 |
+| [GenerationProjectArtifactInspection](#generationprojectartifactinspection) | 生成交換で参照されたプロジェクト資料を確認したい | 与えられた資料を検査し、候補や依頼の参照先との照合に利用できる。 |
+| [GenerationProviderCandidateResult](#generationprovidercandidateresult) | サービスから返す生成候補をジョブに記録したい | 確定結果を取得し、依頼と結び付いた候補として受け渡せる。 |
+| [GenerationProviderCheckpoint](#generationprovidercheckpoint) | 生成サービスの停止後に受付状態やジョブを引き継ぎたい | チェックポイントを保存し、再開時にサービスの記録を復元できる。 |
+| [GenerationProviderJob](#generationproviderjob) | クライアントまたは生成サービスでジョブを追跡したい | 依頼とジョブの対応を保ち、状態や返信を一貫して扱える。 |
+| [GenerationProviderJobStateResult](#generationproviderjobstateresult) | 生成サービスで進捗や終了状態を確定したい | 状態更新の確定結果を取得し、後続の照会に利用できる。 |
+| [GenerationProviderSubmitResult](#generationprovidersubmitresult) | 生成サービス側で受け付けた依頼を記録したい | 受付の確定結果を取得し、その後のジョブ照会に引き継げる。 |
+| [GenerationStatusReply](#generationstatusreply) | 生成ジョブの状態照会や中止要求に対応したい | サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。 |
+| [GenerationSubmission](#generationsubmission) | 送信済みの生成依頼が何を参照しているか確認したい | 提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。 |
+| [GenerationSubmissionDecision](#generationsubmissiondecision) | 同じ生成依頼が再送された場合に受付の扱いを決めたい | 受付履歴と判定から、新規の送信と以前の送信を対応付けられる。 |
+| [GenerationSubmissionLedger](#generationsubmissionledger) | 同じ生成依頼が再送された場合に受付の扱いを決めたい | 受付履歴と判定から、新規の送信と以前の送信を対応付けられる。 |
+| [GenerationSubmitBinding](#generationsubmitbinding) | 送信済みの生成依頼が何を参照しているか確認したい | 提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。 |
+| [initialize_draft_adoption](#initialize_draft_adoption) | 生成候補の採用を、元の状態から追跡したい | 採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。 |
+| [inspect_candidate_generation_input](#inspect_candidate_generation_input) | 生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい | 指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。 |
+| [inspect_draft_candidate_render_dependencies](#inspect_draft_candidate_render_dependencies) | 生成したレンダーの採用前に、どの素材や文書に依存するか調べたい | 候補が参照する依存資料を列挙し、検証時に渡す対象を決められる。 |
+| [inspect_edition_generation_context](#inspect_edition_generation_context) | 生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい | 指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。 |
+| [inspect_generation_cancellation_reply](#inspect_generation_cancellation_reply) | 生成ジョブの状態照会や中止要求に対応したい | サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。 |
+| [inspect_generation_candidate_binding](#inspect_generation_candidate_binding) | 受け取った編曲候補が、依頼していたジョブから来たものか知りたい | 候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。 |
+| [inspect_generation_capabilities](#inspect_generation_capabilities) | どの生成サービスへ依頼を送れるか判断したい | プロバイダーが宣言した機能と対応条件を読み取れる。 |
+| [inspect_generation_client_job](#inspect_generation_client_job) | クライアントまたは生成サービスでジョブを追跡したい | 依頼とジョブの対応を保ち、状態や返信を一貫して扱える。 |
+| [inspect_generation_diagnostic](#inspect_generation_diagnostic) | 生成の失敗や候補の問題を画面に表示したい | 通知や候補に結び付いた診断を読み、対象のジョブや候補と一緒に提示できる。 |
+| [inspect_generation_job_history](#inspect_generation_job_history) | ジョブでいつどの状態に移ったかを調べたい | 記録された遷移をたどり、途中の更新や終了結果を追跡できる。 |
+| [inspect_generation_job_state](#inspect_generation_job_state) | 長い生成処理の進み具合を利用者に表示したい | ジョブ状態、進捗、更新内容を読み、現在どの段階かを表示できる。 |
+| [inspect_generation_project_artifact](#inspect_generation_project_artifact) | 生成交換で参照されたプロジェクト資料を確認したい | 与えられた資料を検査し、候補や依頼の参照先との照合に利用できる。 |
+| [inspect_generation_status_reply](#inspect_generation_status_reply) | 生成ジョブの状態照会や中止要求に対応したい | サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。 |
+| [inspect_generation_submission](#inspect_generation_submission) | 送信済みの生成依頼が何を参照しているか確認したい | 提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。 |
+| [inspect_generation_submit_binding](#inspect_generation_submit_binding) | 送信済みの生成依頼が何を参照しているか確認したい | 提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。 |
+| [MusicalSnapshotProjection](#musicalsnapshotprojection) | AIへ現在の制作状態から楽曲部分を渡したい | 譜面と有効な演奏表現・DSPなどに基づくスナップショットを得られる。プロジェクト全体の転送には全体用の目録を使う。 |
+| [project_ostfp_musical_snapshot](#project_ostfp_musical_snapshot) | AIへ現在の制作状態から楽曲部分を渡したい | 譜面と有効な演奏表現・DSPなどに基づくスナップショットを得られる。プロジェクト全体の転送には全体用の目録を使う。 |
+| [read_draft_adoption](#read_draft_adoption) | 生成候補の採用を、元の状態から追跡したい | 採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。 |
+| [read_generation_provider_submission](#read_generation_provider_submission) | 提供元が受理した後に失われた生成依頼の応答を確認したい | 認証済みの依頼者と元のSubmitの全バイトが一致する保存済みジョブを読み取り、新しい仕事を作らずに応答を復元する。 |
+| [respond_generation_provider_job](#respond_generation_provider_job) | 生成ジョブの状態照会や中止要求に対応したい | サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。 |
+| [restore_generation_provider_checkpoint](#restore_generation_provider_checkpoint) | 生成サービスの停止後に受付状態やジョブを引き継ぎたい | チェックポイントを保存し、再開時にサービスの記録を復元できる。 |
+| [save_generation_provider_checkpoint](#save_generation_provider_checkpoint) | 生成サービスの停止後に受付状態やジョブを引き継ぎたい | チェックポイントを保存し、再開時にサービスの記録を復元できる。 |
+| [validate_baseline_active_generation_context](#validate_baseline_active_generation_context) | プロジェクトに保存された生成Contextが今の曲に対応するか確認したい | 有効なContextの照合結果と、問題が見つかった箇所を確認できる。 |
+| [validate_generation_candidate](#validate_generation_candidate) | AIが出した編曲案を、比較や採用のための候補として渡したい | 候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。 |
+| [verify_draft_candidate_render_replacement](#verify_draft_candidate_render_replacement) | 提案されたレンダー差し替えの影響を採用前に点検したい | 対応する依存関係やパッケージ差分を照合できる。保存済みの音声は検査対象となる。 |
+| [verify_draft_generation_note_scope](#verify_draft_generation_note_scope) | 部分アレンジが許可した範囲だけを変更したか採用前に確認したい | ノート範囲またはパッケージ差分を対象に、候補を採用できるか判断する根拠を得られる。 |
+| [verify_draft_generation_outcome](#verify_draft_generation_outcome) | 生成依頼の結果としてどの候補が返ったか記録したい | Outcomeを作成でき、検証時に渡された依頼や候補資料と対応付けられる。 |
+| [verify_draft_generation_package_scope](#verify_draft_generation_package_scope) | 部分アレンジが許可した範囲だけを変更したか採用前に確認したい | ノート範囲またはパッケージ差分を対象に、候補を採用できるか判断する根拠を得られる。 |
+| [verify_draft_generation_request](#verify_draft_generation_request) | ある曲への生成依頼を作り、受信側で元の曲を照合したい | 作成操作でRequestを得られる。検証操作では提供したContextとZIPに対する依頼の対応を確かめられる。 |
+| [verify_draft_render_replacement_package_scope](#verify_draft_render_replacement_package_scope) | 提案されたレンダー差し替えの影響を採用前に点検したい | 対応する依存関係やパッケージ差分を照合できる。保存済みの音声は検査対象となる。 |
+| [verify_generation_request_member](#verify_generation_request_member) | 別途受け取った生成依頼が、パッケージ内に保存された依頼と同じか確かめたい | 明示したメンバーパスでRequestのバイトを照合できる。 |
+
 ## adopt_draft_dsp_fallback_replacement
 
 **使う場面 / When to use**　DSPの代替レンダーを用いる生成候補を採用したい。
@@ -80,12 +169,14 @@ AiConnectionManager
 
 **公開メンバー / Members**
 
-- `__init__(self) -> None`
-- `connect(self, grant: _Grant, transport: _Transport) -> str` — 認可済みの提供元と利用範囲を登録し、呼び出し元専用の接続IDを取得する。 Register an authorized grant and an adapter bound to its provider.
-- `disconnect(self, client_id: str, connection_id: str) -> None` — Revoke the connection immediately. Provider jobs may continue.
-- `submit(self, client_id: str, connection_id: str, request: _Request) -> _Job` — 承認済みのデータだけを送り、応答したジョブの状態を確認する。 Send immutable bytes whose disclosure the application has approved.
-- `status(self, client_id: str, connection_id: str, request_id: str) -> _Job` — 同じ依頼と提供元の仕事を照会し、新たな生成を開始せずに状態を確認する。 Check the recorded request through the same authorized provider route.
-- `cancel(self, client_id: str, connection_id: str, request_id: str) -> _Job` — 提供元に取り消しを依頼し、結果が確認できたかを判別する。 Request cancellation. Only provider state 'cancelled' confirms it.
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `__init__(self) -> None` | — |
+| `connect(self, grant: _Grant, transport: _Transport) -> str` | 認可済みの提供元と利用範囲を登録し、呼び出し元専用の接続IDを取得する。 Register an authorized grant and an adapter bound to its provider. |
+| `disconnect(self, client_id: str, connection_id: str) -> None` | Revoke the connection immediately. Provider jobs may continue. |
+| `submit(self, client_id: str, connection_id: str, request: _Request) -> _Job` | 承認済みのデータだけを送り、応答したジョブの状態を確認する。 Send immutable bytes whose disclosure the application has approved. |
+| `status(self, client_id: str, connection_id: str, request_id: str) -> _Job` | 同じ依頼と提供元の仕事を照会し、新たな生成を開始せずに状態を確認する。 Check the recorded request through the same authorized provider route. |
+| `cancel(self, client_id: str, connection_id: str, request_id: str) -> _Job` | 提供元に取り消しを依頼し、結果が確認できたかを判別する。 Request cancellation. Only provider state 'cancelled' confirms it. |
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_ai_connection.py#L65) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#manage-a-shared-ai-connection)
 
@@ -203,10 +294,12 @@ BaselineActiveGenerationContextDiagnostic
 
 **公開メンバー / Members**
 
-- `code: str`
-- `message: str`
-- `document_path: str`
-- `pointer: str`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `code: str` | — |
+| `message: str` | — |
+| `document_path: str` | — |
+| `pointer: str` | — |
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L476)
 
@@ -224,12 +317,14 @@ BaselineActiveGenerationContextValidation
 
 **公開メンバー / Members**
 
-- `status: str`
-- `diagnostics: tuple[BaselineActiveGenerationContextDiagnostic, ...]`
-- `document_path: str | None`
-- `context_id: str | None`
-- `snapshot_identity: ArtifactIdentity | None`
-- `scope: str`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `status: str` | — |
+| `diagnostics: tuple[BaselineActiveGenerationContextDiagnostic, ...]` | — |
+| `document_path: str \| None` | — |
+| `context_id: str \| None` | — |
+| `snapshot_identity: ArtifactIdentity \| None` | — |
+| `scope: str` | — |
 
 **この型を使う操作 / Used by** [inspect_edition_generation_context](generation.md#inspect_edition_generation_context) · [validate_baseline_active_generation_context](generation.md#validate_baseline_active_generation_context)
 
@@ -249,11 +344,13 @@ BaselineGenerationContext
 
 **公開メンバー / Members**
 
-- `output: ByteSequence`
-- `output_identity: ArtifactIdentity`
-- `snapshot: ByteSequence`
-- `snapshot_identity: ArtifactIdentity`
-- `score_identity: ArtifactIdentity`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `output: ByteSequence` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `snapshot: ByteSequence` | — |
+| `snapshot_identity: ArtifactIdentity` | — |
+| `score_identity: ArtifactIdentity` | — |
 
 **この型を使う操作 / Used by** [author_baseline_generation_context](generation.md#author_baseline_generation_context)
 
@@ -273,11 +370,13 @@ BaselineGenerationContextAttachment
 
 **公開メンバー / Members**
 
-- `original: ByteSequence`
-- `output: ByteSequence`
-- `output_identity: ArtifactIdentity`
-- `snapshot_identity: ArtifactIdentity`
-- `inspection: OstfpInspection`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `snapshot_identity: ArtifactIdentity` | — |
+| `inspection: OstfpInspection` | — |
 
 **この型を使う操作 / Used by** [attach_baseline_generation_context](generation.md#attach_baseline_generation_context)
 
@@ -297,13 +396,15 @@ CandidateGenerationInput
 
 **公開メンバー / Members**
 
-- `project: OstfpInspection`
-- `context_id: str`
-- `context_path: str`
-- `context: ByteSequence`
-- `archive_identity: ArtifactIdentity`
-- `context_identity: ArtifactIdentity`
-- `scope: str`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `project: OstfpInspection` | — |
+| `context_id: str` | — |
+| `context_path: str` | — |
+| `context: ByteSequence` | — |
+| `archive_identity: ArtifactIdentity` | — |
+| `context_identity: ArtifactIdentity` | — |
+| `scope: str` | — |
 
 **この型を使う操作 / Used by** [inspect_candidate_generation_input](generation.md#inspect_candidate_generation_input)
 
@@ -323,13 +424,15 @@ CandidateRenderDependency
 
 **公開メンバー / Members**
 
-- `render_id: str`
-- `document_path: str`
-- `pointer: str`
-- `previous_score_sha256: str`
-- `candidate_score_sha256: str`
-- `output_asset_id: str`
-- `output_identity: ArtifactIdentity`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `render_id: str` | — |
+| `document_path: str` | — |
+| `pointer: str` | — |
+| `previous_score_sha256: str` | — |
+| `candidate_score_sha256: str` | — |
+| `output_asset_id: str` | — |
+| `output_identity: ArtifactIdentity` | — |
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_native_generation.py#L363)
 
@@ -527,9 +630,11 @@ DraftAdoptionCheckpoint
 
 **公開メンバー / Members**
 
-- `revision: str`
-- `project: ByteSequence`
-- `receipts: tuple[dict[str, object], ...]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `revision: str` | — |
+| `project: ByteSequence` | — |
+| `receipts: tuple[dict[str, object], ...]` | — |
 
 **この型を使う操作 / Used by** [read_draft_adoption](generation.md#read_draft_adoption)
 
@@ -549,12 +654,14 @@ DraftCandidateRenderDependencies
 
 **公開メンバー / Members**
 
-- `original: ByteSequence`
-- `original_identity: ArtifactIdentity`
-- `original_score_identity: ArtifactIdentity`
-- `candidate_score_identity: ArtifactIdentity`
-- `dependencies: tuple[CandidateRenderDependency, ...]`
-- `scope: str`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `original_identity: ArtifactIdentity` | — |
+| `original_score_identity: ArtifactIdentity` | — |
+| `candidate_score_identity: ArtifactIdentity` | — |
+| `dependencies: tuple[CandidateRenderDependency, ...]` | — |
+| `scope: str` | — |
 
 **この型を使う操作 / Used by** [inspect_draft_candidate_render_dependencies](generation.md#inspect_draft_candidate_render_dependencies)
 
@@ -574,17 +681,19 @@ DraftCandidateRenderReplacementVerification
 
 **公開メンバー / Members**
 
-- `previous_render_id: str`
-- `replacement_render_id: str`
-- `document_path: str`
-- `score_identity: ArtifactIdentity`
-- `previous_asset_id: str`
-- `previous_identity: ArtifactIdentity`
-- `asset_id: str`
-- `output_identity: ArtifactIdentity`
-- `source_identity: ArtifactIdentity`
-- `candidate_identity: ArtifactIdentity`
-- `scope: str`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `previous_render_id: str` | — |
+| `replacement_render_id: str` | — |
+| `document_path: str` | — |
+| `score_identity: ArtifactIdentity` | — |
+| `previous_asset_id: str` | — |
+| `previous_identity: ArtifactIdentity` | — |
+| `asset_id: str` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `source_identity: ArtifactIdentity` | — |
+| `candidate_identity: ArtifactIdentity` | — |
+| `scope: str` | — |
 
 **この型を使う操作 / Used by** [verify_draft_candidate_render_replacement](generation.md#verify_draft_candidate_render_replacement)
 
@@ -604,7 +713,9 @@ DraftCandidateReportReissueError
 
 **公開メンバー / Members**
 
-- `__init__(self, document_path: str, fields: tuple[str, ...]) -> None`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `__init__(self, document_path: str, fields: tuple[str, ...]) -> None` | — |
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_native_generation.py#L576) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-interchange原本の抽出)
 
@@ -622,8 +733,10 @@ DraftGenerationArtifacts
 
 **公開メンバー / Members**
 
-- `project: bytes | bytearray`
-- `context: bytes | bytearray`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `project: bytes \| bytearray` | — |
+| `context: bytes \| bytearray` | — |
 
 **この型を使う操作 / Used by** [adopt_draft_generation_candidate](generation.md#adopt_draft_generation_candidate) · [adopt_draft_render_replacement_candidate](generation.md#adopt_draft_render_replacement_candidate) · [author_draft_generation_candidate](generation.md#author_draft_generation_candidate) · [author_draft_generation_outcome](generation.md#author_draft_generation_outcome) · [verify_draft_generation_note_scope](generation.md#verify_draft_generation_note_scope)
 
@@ -643,10 +756,12 @@ DraftGenerationCandidate
 
 **公開メンバー / Members**
 
-- `candidate: ByteSequence`
-- `context: ByteSequence`
-- `outcome: ByteSequence`
-- `verification: dict[str, object]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `candidate: ByteSequence` | — |
+| `context: ByteSequence` | — |
+| `outcome: ByteSequence` | — |
+| `verification: dict[str, object]` | — |
 
 **この型を使う操作 / Used by** [author_draft_generation_candidate](generation.md#author_draft_generation_candidate)
 
@@ -666,10 +781,12 @@ DraftGenerationOutcomeVerification
 
 **公開メンバー / Members**
 
-- `original: ByteSequence`
-- `binding: dict[str, object]`
-- `verified_request: DraftGenerationRequestVerification`
-- `output_project: OstfpInspection`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `binding: dict[str, object]` | — |
+| `verified_request: DraftGenerationRequestVerification` | — |
+| `output_project: OstfpInspection` | — |
 
 **この型を使う操作 / Used by** [verify_draft_generation_outcome](generation.md#verify_draft_generation_outcome)
 
@@ -689,9 +806,11 @@ DraftGenerationRequestVerification
 
 **公開メンバー / Members**
 
-- `original: ByteSequence`
-- `binding: dict[str, object]`
-- `project: OstfpInspection`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `binding: dict[str, object]` | — |
+| `project: OstfpInspection` | — |
 
 **この型を使う操作 / Used by** [verify_draft_generation_request](generation.md#verify_draft_generation_request)
 
@@ -711,11 +830,13 @@ GenerationCancellationReply
 
 **公開メンバー / Members**
 
-- `original_request: ByteSequence`
-- `disposition: str`
-- `status: str`
-- `current: GenerationJobSnapshot`
-- `received: GenerationJobSnapshot`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original_request: ByteSequence` | — |
+| `disposition: str` | — |
+| `status: str` | — |
+| `current: GenerationJobSnapshot` | — |
+| `received: GenerationJobSnapshot` | — |
 
 **この型を使う操作 / Used by** [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply)
 
@@ -735,22 +856,24 @@ GenerationCandidateBinding
 
 **公開メンバー / Members**
 
-- `original: ByteSequence`
-- `artifact: GenerationProjectArtifactInspection`
-- `published_at_sequence: int`
-- `candidate_id: str`
-- `job_id: str`
-- `request_id: str`
-- `request_sha256: str`
-- `base_context_bytes: ByteSequence`
-- `output_context_bytes: ByteSequence`
-- `base_context: OstfpInspection`
-- `output_context: OstfpInspection`
-- `active_context_status: str`
-- `base_context_status: str`
-- `output_selections: tuple[GenerationOutputSelection, ...]`
-- `missing_required_output_ids: tuple[object, ...]`
-- `resource_bindings: tuple[GenerationResourceBinding, ...]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `artifact: GenerationProjectArtifactInspection` | — |
+| `published_at_sequence: int` | — |
+| `candidate_id: str` | — |
+| `job_id: str` | — |
+| `request_id: str` | — |
+| `request_sha256: str` | — |
+| `base_context_bytes: ByteSequence` | — |
+| `output_context_bytes: ByteSequence` | — |
+| `base_context: OstfpInspection` | — |
+| `output_context: OstfpInspection` | — |
+| `active_context_status: str` | — |
+| `base_context_status: str` | — |
+| `output_selections: tuple[GenerationOutputSelection, ...]` | — |
+| `missing_required_output_ids: tuple[object, ...]` | — |
+| `resource_bindings: tuple[GenerationResourceBinding, ...]` | — |
 
 **この型を使う操作 / Used by** [correlate_generation_candidate](generation.md#correlate_generation_candidate) · [inspect_generation_candidate_binding](generation.md#inspect_generation_candidate_binding) · [inspect_generation_client_job](generation.md#inspect_generation_client_job) · [inspect_generation_job_history](generation.md#inspect_generation_job_history) · [validate_generation_candidate](generation.md#validate_generation_candidate)
 
@@ -770,9 +893,11 @@ GenerationCandidateCorrelation
 
 **公開メンバー / Members**
 
-- `status: str`
-- `candidate: GenerationCandidateBinding`
-- `job: GenerationJobSnapshot`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `status: str` | — |
+| `candidate: GenerationCandidateBinding` | — |
+| `job: GenerationJobSnapshot` | — |
 
 **この型を使う操作 / Used by** [correlate_generation_candidate](generation.md#correlate_generation_candidate)
 
@@ -792,13 +917,15 @@ GenerationCandidateDiagnostic
 
 **公開メンバー / Members**
 
-- `code: str`
-- `severity: str`
-- `status: str`
-- `output_id: object`
-- `requirement_id: object`
-- `pointer: str | None`
-- `evidence_index: int | None`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `code: str` | — |
+| `severity: str` | — |
+| `status: str` | — |
+| `output_id: object` | — |
+| `requirement_id: object` | — |
+| `pointer: str \| None` | — |
+| `evidence_index: int \| None` | — |
 
 **この型を使う操作 / Used by** [validate_generation_candidate](generation.md#validate_generation_candidate)
 
@@ -818,10 +945,12 @@ GenerationCapabilities
 
 **公開メンバー / Members**
 
-- `original_request: ByteSequence`
-- `original_reply: ByteSequence`
-- `coverage: str`
-- `capability_ids: tuple[str, ...]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original_request: ByteSequence` | — |
+| `original_reply: ByteSequence` | — |
+| `coverage: str` | — |
+| `capability_ids: tuple[str, ...]` | — |
 
 **この型を使う操作 / Used by** [correlate_generation_offer](generation.md#correlate_generation_offer) · [inspect_generation_capabilities](generation.md#inspect_generation_capabilities)
 
@@ -841,8 +970,10 @@ GenerationClientJob
 
 **公開メンバー / Members**
 
-- `history: GenerationJobHistory`
-- `diagnostics: tuple[GenerationDiagnosticNotice, ...]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `history: GenerationJobHistory` | — |
+| `diagnostics: tuple[GenerationDiagnosticNotice, ...]` | — |
 
 **この型を使う操作 / Used by** [inspect_generation_client_job](generation.md#inspect_generation_client_job)
 
@@ -862,12 +993,14 @@ GenerationDiagnosticNotice
 
 **公開メンバー / Members**
 
-- `original: ByteSequence`
-- `message_id: str`
-- `in_reply_to: str | None`
-- `job_id: str | None`
-- `request_sha256: str | None`
-- `diagnostics: tuple[GenerationWireDiagnostic, ...]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `message_id: str` | — |
+| `in_reply_to: str \| None` | — |
+| `job_id: str \| None` | — |
+| `request_sha256: str \| None` | — |
+| `diagnostics: tuple[GenerationWireDiagnostic, ...]` | — |
 
 **この型を使う操作 / Used by** [inspect_generation_diagnostic](generation.md#inspect_generation_diagnostic)
 
@@ -887,10 +1020,12 @@ GenerationJobHistory
 
 **公開メンバー / Members**
 
-- `current: GenerationJobSnapshot`
-- `snapshots: tuple[GenerationJobSnapshot, ...]`
-- `candidates: tuple[GenerationCandidateCorrelation, ...]`
-- `missing_publication_ids: tuple[str, ...]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `current: GenerationJobSnapshot` | — |
+| `snapshots: tuple[GenerationJobSnapshot, ...]` | — |
+| `candidates: tuple[GenerationCandidateCorrelation, ...]` | — |
+| `missing_publication_ids: tuple[str, ...]` | — |
 
 **この型を使う操作 / Used by** [inspect_generation_job_history](generation.md#inspect_generation_job_history)
 
@@ -910,10 +1045,12 @@ GenerationJobProgress
 
 **公開メンバー / Members**
 
-- `phase_id: str`
-- `completed_units: int`
-- `total_units: int`
-- `unit: str`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `phase_id: str` | — |
+| `completed_units: int` | — |
+| `total_units: int` | — |
+| `unit: str` | — |
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1415)
 
@@ -931,15 +1068,17 @@ GenerationJobSnapshot
 
 **公開メンバー / Members**
 
-- `original: ByteSequence`
-- `job_id: str`
-- `request_id: str`
-- `request_sha256: str`
-- `sequence: int`
-- `state: str`
-- `cancellation_requested: bool`
-- `candidate_ids: tuple[str, ...]`
-- `progress: GenerationJobProgress | None`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `job_id: str` | — |
+| `request_id: str` | — |
+| `request_sha256: str` | — |
+| `sequence: int` | — |
+| `state: str` | — |
+| `cancellation_requested: bool` | — |
+| `candidate_ids: tuple[str, ...]` | — |
+| `progress: GenerationJobProgress \| None` | — |
 
 **この型を使う操作 / Used by** [correlate_generation_candidate](generation.md#correlate_generation_candidate) · [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply) · [inspect_generation_client_job](generation.md#inspect_generation_client_job) · [inspect_generation_job_history](generation.md#inspect_generation_job_history) · [inspect_generation_job_state](generation.md#inspect_generation_job_state)
 
@@ -959,9 +1098,11 @@ GenerationJobUpdate
 
 **公開メンバー / Members**
 
-- `status: str`
-- `current: GenerationJobSnapshot`
-- `received: GenerationJobSnapshot`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `status: str` | — |
+| `current: GenerationJobSnapshot` | — |
+| `received: GenerationJobSnapshot` | — |
 
 **この型を使う操作 / Used by** [inspect_generation_job_state](generation.md#inspect_generation_job_state)
 
@@ -981,11 +1122,13 @@ GenerationOfferCorrelation
 
 **公開メンバー / Members**
 
-- `capability_id: object`
-- `offer_id: object`
-- `status: str`
-- `findings: tuple[GenerationOfferFinding, ...]`
-- `resource_ids: tuple[str, ...]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `capability_id: object` | — |
+| `offer_id: object` | — |
+| `status: str` | — |
+| `findings: tuple[GenerationOfferFinding, ...]` | — |
+| `resource_ids: tuple[str, ...]` | — |
 
 **この型を使う操作 / Used by** [correlate_generation_offer](generation.md#correlate_generation_offer)
 
@@ -1005,8 +1148,10 @@ GenerationProjectArtifactInspection
 
 **公開メンバー / Members**
 
-- `archive_identity: ArtifactIdentity`
-- `project: OstfpInspection`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `archive_identity: ArtifactIdentity` | — |
+| `project: OstfpInspection` | — |
 
 **この型を使う操作 / Used by** [inspect_generation_project_artifact](generation.md#inspect_generation_project_artifact) · [verify_generation_request_member](generation.md#verify_generation_request_member)
 
@@ -1026,11 +1171,13 @@ GenerationProviderCandidateResult
 
 **公開メンバー / Members**
 
-- `state: str`
-- `revision: str | None`
-- `reconciled: bool`
-- `publication: ByteSequence | None`
-- `job_state: ByteSequence | None`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `state: str` | — |
+| `revision: str \| None` | — |
+| `reconciled: bool` | — |
+| `publication: ByteSequence \| None` | — |
+| `job_state: ByteSequence \| None` | — |
 
 **この型を使う操作 / Used by** [commit_generation_provider_candidate](generation.md#commit_generation_provider_candidate)
 
@@ -1050,8 +1197,10 @@ GenerationProviderCheckpoint
 
 **公開メンバー / Members**
 
-- `ledger: GenerationSubmissionLedger`
-- `jobs: tuple[GenerationProviderJob, ...]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `ledger: GenerationSubmissionLedger` | — |
+| `jobs: tuple[GenerationProviderJob, ...]` | — |
 
 **この型を使う操作 / Used by** [restore_generation_provider_checkpoint](generation.md#restore_generation_provider_checkpoint)
 
@@ -1071,10 +1220,12 @@ GenerationProviderJob
 
 **公開メンバー / Members**
 
-- `requester: str`
-- `request_path: str`
-- `submit: GenerationSubmitBinding`
-- `history: GenerationJobHistory`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `requester: str` | — |
+| `request_path: str` | — |
+| `submit: GenerationSubmitBinding` | — |
+| `history: GenerationJobHistory` | — |
 
 **この型を使う操作 / Used by** [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint)
 
@@ -1094,10 +1245,12 @@ GenerationProviderJobStateResult
 
 **公開メンバー / Members**
 
-- `state: str`
-- `revision: str | None`
-- `reconciled: bool`
-- `job_state: ByteSequence | None`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `state: str` | — |
+| `revision: str \| None` | — |
+| `reconciled: bool` | — |
+| `job_state: ByteSequence \| None` | — |
 
 **この型を使う操作 / Used by** [commit_generation_provider_job_state](generation.md#commit_generation_provider_job_state)
 
@@ -1117,10 +1270,12 @@ GenerationProviderSubmitResult
 
 **公開メンバー / Members**
 
-- `state: str`
-- `revision: str | None`
-- `reconciled: bool`
-- `response: ByteSequence | None`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `state: str` | — |
+| `revision: str \| None` | — |
+| `reconciled: bool` | — |
+| `response: ByteSequence \| None` | — |
 
 **この型を使う操作 / Used by** [commit_generation_provider_submit](generation.md#commit_generation_provider_submit) · [respond_generation_provider_job](generation.md#respond_generation_provider_job)
 
@@ -1140,11 +1295,13 @@ GenerationStatusReply
 
 **公開メンバー / Members**
 
-- `original_request: ByteSequence`
-- `reply_binding: str`
-- `status: str`
-- `current: GenerationJobSnapshot`
-- `received: GenerationJobSnapshot`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original_request: ByteSequence` | — |
+| `reply_binding: str` | — |
+| `status: str` | — |
+| `current: GenerationJobSnapshot` | — |
+| `received: GenerationJobSnapshot` | — |
 
 **この型を使う操作 / Used by** [inspect_generation_status_reply](generation.md#inspect_generation_status_reply)
 
@@ -1164,9 +1321,11 @@ GenerationSubmission
 
 **公開メンバー / Members**
 
-- `original: ByteSequence`
-- `disposition: str`
-- `job: GenerationJobSnapshot | None`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `disposition: str` | — |
+| `job: GenerationJobSnapshot \| None` | — |
 
 **この型を使う操作 / Used by** [inspect_generation_submission](generation.md#inspect_generation_submission)
 
@@ -1186,9 +1345,11 @@ GenerationSubmissionDecision
 
 **公開メンバー / Members**
 
-- `disposition: str`
-- `job_id: str | None`
-- `code: str | None`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `disposition: str` | — |
+| `job_id: str \| None` | — |
+| `code: str \| None` | — |
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1460)
 
@@ -1208,16 +1369,18 @@ GenerationSubmissionLedger
 
 **公開メンバー / Members**
 
-- `__init__(self, service_namespace: str) -> None`
-- `service_namespace: str (property)`
-- `register(self, requester: str, submit: GenerationSubmitBinding, new_job_id: str) -> GenerationSubmissionDecision` — 認証済み依頼者の生成依頼を登録し、重複受付か新しいジョブかを判定する。 Register an approved Submit for an identity authenticated by the host.
-- `expire(self, job_id: str) -> None` — 指定した生成ジョブを期限切れとして扱う。
-- `mark_state_lost(self) -> None` — ジョブの保存状態を失ったことを受付台帳に記録する。
-- `active_job_ids(self) -> tuple[str, ...]` — 受付台帳から現在有効なジョブのIDを列挙する。
-- `verify_advances_from(self, previous: 'GenerationSubmissionLedger') -> None` — 古い台帳から現在の台帳への変化が履歴と整合するか検証する。
-- `verify_retained_job(self, requester: str, submit: GenerationSubmitBinding, job_id: str) -> None` — 保存したジョブが依頼者と提出内容に正しく結び付くか確かめる。
-- `checkpoint(self, max_bytes: int) -> ByteSequence` — 現在の記録をチェックポイントとして取り出し、再開用に保存する。
-- `@classmethod restore(cls, service_namespace: str, source: bytes | bytearray, max_bytes: int) -> 'GenerationSubmissionLedger'` — 保存したチェックポイントを指定の名前空間で読み、追跡を再開する。
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `__init__(self, service_namespace: str) -> None` | — |
+| `service_namespace: str (property)` | — |
+| `register(self, requester: str, submit: GenerationSubmitBinding, new_job_id: str) -> GenerationSubmissionDecision` | 認証済み依頼者の生成依頼を登録し、重複受付か新しいジョブかを判定する。 Register an approved Submit for an identity authenticated by the host. |
+| `expire(self, job_id: str) -> None` | 指定した生成ジョブを期限切れとして扱う。 |
+| `mark_state_lost(self) -> None` | ジョブの保存状態を失ったことを受付台帳に記録する。 |
+| `active_job_ids(self) -> tuple[str, ...]` | 受付台帳から現在有効なジョブのIDを列挙する。 |
+| `verify_advances_from(self, previous: 'GenerationSubmissionLedger') -> None` | 古い台帳から現在の台帳への変化が履歴と整合するか検証する。 |
+| `verify_retained_job(self, requester: str, submit: GenerationSubmitBinding, job_id: str) -> None` | 保存したジョブが依頼者と提出内容に正しく結び付くか確かめる。 |
+| `checkpoint(self, max_bytes: int) -> ByteSequence` | 現在の記録をチェックポイントとして取り出し、再開用に保存する。 |
+| `@classmethod restore(cls, service_namespace: str, source: bytes \| bytearray, max_bytes: int) -> 'GenerationSubmissionLedger'` | 保存したチェックポイントを指定の名前空間で読み、追跡を再開する。 |
 
 **この型を使う操作 / Used by** [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint)
 
@@ -1237,14 +1400,16 @@ GenerationSubmitBinding
 
 **公開メンバー / Members**
 
-- `original: ByteSequence`
-- `request_bytes: ByteSequence`
-- `request_identity: ArtifactIdentity`
-- `project: GenerationProjectArtifactInspection`
-- `base_context: OstfpInspection`
-- `active_context_status: str`
-- `scope_anchors: tuple[GenerationScopeAnchor, ...]`
-- `resource_bindings: tuple[GenerationResourceBinding, ...]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `request_bytes: ByteSequence` | — |
+| `request_identity: ArtifactIdentity` | — |
+| `project: GenerationProjectArtifactInspection` | — |
+| `base_context: OstfpInspection` | — |
+| `active_context_status: str` | — |
+| `scope_anchors: tuple[GenerationScopeAnchor, ...]` | — |
+| `resource_bindings: tuple[GenerationResourceBinding, ...]` | — |
 
 **この型を使う操作 / Used by** [commit_generation_provider_submit](generation.md#commit_generation_provider_submit) · [correlate_generation_offer](generation.md#correlate_generation_offer) · [create_generation_exchange_ai_adapter](generation.md#create_generation_exchange_ai_adapter) · [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply) · [inspect_generation_candidate_binding](generation.md#inspect_generation_candidate_binding)
 
@@ -1560,9 +1725,11 @@ MusicalSnapshotProjection
 
 **公開メンバー / Members**
 
-- `original: ByteSequence`
-- `snapshot: OstfpInspection`
-- `omitted_member_paths: tuple[str, ...]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `snapshot: OstfpInspection` | — |
+| `omitted_member_paths: tuple[str, ...]` | — |
 
 **この型を使う操作 / Used by** [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot)
 

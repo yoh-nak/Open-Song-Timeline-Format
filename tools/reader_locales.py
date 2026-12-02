@@ -14,9 +14,15 @@ LANDINGS = dict(
 GUIDES = Path("docs/guides")
 READERS = Path("docs/read")
 HISTORY = Path("docs/PROGRESS.md")
+JAPANESE_DRAFTS = {
+    Path("spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md"),
+    Path("spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md"),
+}
 
 
 def edition(source, language):
+    if source in JAPANESE_DRAFTS and language == "ja":
+        return source
     if source in {Path("docs/OVERVIEW.md"), Path("sdk/reference/README.md")}:
         return source if language == "en" else source.with_suffix(f".{language}.md")
     if source in LANDINGS.values():

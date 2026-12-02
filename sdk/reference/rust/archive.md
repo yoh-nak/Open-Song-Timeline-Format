@@ -6,6 +6,26 @@
 
 [言語別索引 / Index](README.md)
 
+| API | 使う場面 / When to use | 得られるもの / Outcome |
+|---|---|---|
+| [decode_ostfp_manifest_json](#decode_ostfp_manifest_json) | ZIP内のManifestからScoreや素材の所在を取り出したい | 厳密に読み取った宣言を、メンバーと資源束縛の照合に使える。 |
+| [inspect_ostfp_manifest_bindings](#inspect_ostfp_manifest_bindings) | 抽出や再利用の前に、Manifestの宣言が実ファイルに合うか確認したい | 保存メンバーと宣言の照合結果を使って、譜面や明示的に束縛された資源を安全に参照できる。 |
+| [inspect_ostfp_prefix](#inspect_ostfp_prefix) | ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい | 先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。 |
+| [inspect_ostfp_stored_zip](#inspect_ostfp_stored_zip) | ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい | 検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。 |
+| [inspect_ostfp_zip](#inspect_ostfp_zip) | ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい | 検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。 |
+| [inspect_ostfp_zip32](#inspect_ostfp_zip32) | ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい | 検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。 |
+| [OstfpManifestProjection](#ostfpmanifestprojection) | ZIP内のManifestからScoreや素材の所在を取り出したい | 厳密に読み取った宣言を、メンバーと資源束縛の照合に使える。 |
+| [OstfpMemberDeclaration](#ostfpmemberdeclaration) | ZIP内の1ファイルの所在や大きさを調べたい | 対象メンバーをパスで識別し、読み取りや宣言との照合に利用できる。 |
+| [OstfpPrefixInspection](#ostfpprefixinspection) | ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい | 先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。 |
+| [OstfpPreparedRoute](#ostfppreparedroute) | セッション準備時に、どの演奏経路を使うか知りたい | 保存済みのルート宣言を読み、開始位置や経路を決める材料にできる。 |
+| [OstfpPreparedRouteDetails](#ostfppreparedroutedetails) | セッション準備時に、どの演奏経路を使うか知りたい | 保存済みのルート宣言を読み、開始位置や経路を決める材料にできる。 |
+| [OstfpPreparedSegment](#ostfppreparedsegment) | ジャンプの前後で演奏カーソルを元の譜面に対応付けたい | 区間の譜面上の開始、演奏上の開始、長さを使って位置を換算できる。 |
+| [OstfpPreparedVisit](#ostfppreparedvisit) | 同じ小節を2回通るときに、今回の通過を識別したい | VisitのIDを手掛かりに、演奏順のどの通過を扱っているか判断できる。 |
+| [OstfpStoredMember](#ostfpstoredmember) | ZIP内の1ファイルの所在や大きさを調べたい | 対象メンバーをパスで識別し、読み取りや宣言との照合に利用できる。 |
+| [OstfpStoredZipInspection](#ostfpstoredzipinspection) | ZIPに収まった譜面や素材を、ヘッダーとデータの対応を確かめて読みたい | 検査済みのメンバーを参照できる。格納のみのZIP32、Deflate対応のZIP32、対応範囲のZIP64などアーカイブに合う入口を選ぶ。 |
+| [OstfpVerifiedBindings](#ostfpverifiedbindings) | 抽出や再利用の前に、Manifestの宣言が実ファイルに合うか確認したい | 保存メンバーと宣言の照合結果を使って、譜面や明示的に束縛された資源を安全に参照できる。 |
+| [verify_ostfp_manifest_members](#verify_ostfp_manifest_members) | 抽出や再利用の前に、Manifestの宣言が実ファイルに合うか確認したい | 保存メンバーと宣言の照合結果を使って、譜面や明示的に束縛された資源を安全に参照できる。 |
+
 ## decode_ostfp_manifest_json
 
 **使う場面 / When to use**　ZIP内のManifestからScoreや素材の所在を取り出したい。
@@ -130,14 +150,16 @@ pub struct OstfpManifestProjection
 
 **公開メンバー / Members**
 
-- `package_format: String`
-- `package_version: String`
-- `score_format: String`
-- `score_version: String`
-- `score: OstfpMemberDeclaration`
-- `documents: Vec<OstfpMemberDeclaration>`
-- `assets: Vec<OstfpMemberDeclaration>`
-- `history: Vec<OstfpMemberDeclaration>`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `package_format: String` | — |
+| `package_version: String` | — |
+| `score_format: String` | — |
+| `score_version: String` | — |
+| `score: OstfpMemberDeclaration` | — |
+| `documents: Vec<OstfpMemberDeclaration>` | — |
+| `assets: Vec<OstfpMemberDeclaration>` | — |
+| `history: Vec<OstfpMemberDeclaration>` | — |
 
 **この型を使う操作 / Used by** [decode_ostfp_manifest_json](archive.md#decode_ostfp_manifest_json) · [verify_ostfp_manifest_members](archive.md#verify_ostfp_manifest_members)
 
@@ -159,9 +181,11 @@ pub struct OstfpMemberDeclaration
 
 **公開メンバー / Members**
 
-- `path: String`
-- `sha256: [u8; 32]`
-- `byte_length: Option<u64>`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `path: String` | — |
+| `sha256: [u8; 32]` | — |
+| `byte_length: Option<u64>` | — |
 
 [宣言 / Source](../../../sdk/rust/src/manifest.rs#L8)
 
@@ -181,7 +205,9 @@ pub struct OstfpPrefixInspection
 
 **公開メンバー / Members**
 
-- `original: ByteSequence`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original: ByteSequence` | — |
 
 **この型を使う操作 / Used by** [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix)
 
@@ -203,8 +229,10 @@ pub struct OstfpPreparedRoute
 
 **公開メンバー / Members**
 
-- `anchor_index: usize`
-- `visits: Vec<OstfpPreparedVisit>`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `anchor_index: usize` | — |
+| `visits: Vec<OstfpPreparedVisit>` | — |
 
 [宣言 / Source](../../../sdk/rust/src/manifest.rs#L48)
 
@@ -224,8 +252,10 @@ pub struct OstfpPreparedRouteDetails
 
 **公開メンバー / Members**
 
-- `route: OstfpPreparedRoute`
-- `visit_segments: Vec<Vec<OstfpPreparedSegment>>`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `route: OstfpPreparedRoute` | — |
+| `visit_segments: Vec<Vec<OstfpPreparedSegment>>` | — |
 
 [宣言 / Source](../../../sdk/rust/src/manifest.rs#L63)
 
@@ -245,9 +275,11 @@ pub struct OstfpPreparedSegment
 
 **公開メンバー / Members**
 
-- `source_start_tick: u64`
-- `performance_start_tick: u64`
-- `duration_ticks: u64`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `source_start_tick: u64` | — |
+| `performance_start_tick: u64` | — |
+| `duration_ticks: u64` | — |
 
 [宣言 / Source](../../../sdk/rust/src/manifest.rs#L55)
 
@@ -267,10 +299,12 @@ pub struct OstfpPreparedVisit
 
 **公開メンバー / Members**
 
-- `visit_id: String`
-- `source_tick: u64`
-- `performance_tick: u64`
-- `duration_ticks: u64`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `visit_id: String` | — |
+| `source_tick: u64` | — |
+| `performance_tick: u64` | — |
+| `duration_ticks: u64` | — |
 
 [宣言 / Source](../../../sdk/rust/src/manifest.rs#L39)
 
@@ -288,8 +322,10 @@ pub struct OstfpStoredMember
 
 **公開メンバー / Members**
 
-- `pub fn path(&self) -> &str` — メンバーが格納されたパッケージ内のパスを調べる。
-- `pub fn byte_length(&self) -> u64` — 素材や原本のバイト数を調べて、読み出す範囲を決める。
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `pub fn path(&self) -> &str` | メンバーが格納されたパッケージ内のパスを調べる。 |
+| `pub fn byte_length(&self) -> u64` | 素材や原本のバイト数を調べて、読み出す範囲を決める。 |
 
 [宣言 / Source](../../../sdk/rust/src/stored_zip.rs#L11)
 
@@ -307,9 +343,11 @@ pub struct OstfpStoredZipInspection
 
 **公開メンバー / Members**
 
-- `pub fn original(&self) -> &ByteSequence` — 検査に使ったZIPそのもののバイトを再利用する。
-- `pub fn members(&self) -> &[OstfpStoredMember]` — ZIP内のメンバーを列挙し、取り出すファイルを選ぶ。
-- `pub fn read_member(&self, path: &str, max_byte_length: u64) -> Result<Option<&[u8]>, ByteError>` — パッケージ内のファイルを指定パスで読み出す。
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `pub fn original(&self) -> &ByteSequence` | 検査に使ったZIPそのもののバイトを再利用する。 |
+| `pub fn members(&self) -> &[OstfpStoredMember]` | ZIP内のメンバーを列挙し、取り出すファイルを選ぶ。 |
+| `pub fn read_member(&self, path: &str, max_byte_length: u64) -> Result<Option<&[u8]>, ByteError>` | パッケージ内のファイルを指定パスで読み出す。 |
 
 **この型を使う操作 / Used by** [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) · [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip) · [inspect_ostfp_zip](archive.md#inspect_ostfp_zip) · [inspect_ostfp_zip32](archive.md#inspect_ostfp_zip32) · [verify_ostfp_manifest_members](archive.md#verify_ostfp_manifest_members)
 
@@ -331,18 +369,20 @@ pub struct OstfpVerifiedBindings<'a>
 
 **公開メンバー / Members**
 
-- `pub fn score(&self) -> &'a [u8]` — 検査したプロジェクトから譜面を参照する。
-- `pub fn score_overview(&self) -> Result<crate::ScoreOverview, ByteError>` — パッケージの譜面からタイムラインやトラックの概要を表示する。 Read the overview from the caller's verified Score member.
-- `pub fn score_performance_plan_route(&self, plan_id: &str) -> Result<crate::ScorePerformancePlanRoute, ByteError>` — 有限の演奏プランをたどり、譜面のどの区間がどの順番で演奏されるか調べる。 Read one finite plan directly from the verified package Score member.
-- `pub fn embedded_asset(&self, id: &str) -> Option<&'a [u8]>` — パッケージに同梱された素材を取り出す。
-- `pub fn bound_resource(&self, document_path: &str, resource_kind: &str, resource_id: &str) -> Option<&'a [u8]>` — 文書が参照する素材を特定して利用する。 Resolve an exact Manifest binding from a document resource identity.
-- `pub fn declared_resource(&self, document_path: &str, resource_kind: &str, resource_id: &str) -> Result<Option<&'a [u8]>, ByteError>` — 宣言された素材の参照情報を調べる。 Also verify the resource declaration and, for 5.4 Reproducibility, its dependency graph.
-- `pub fn reproducibility_resources(&self, document_path: &str, resource_id: &str) -> Result<Option<Vec<(String, &'a [u8])>>, ByteError>` — 再現性の確認に使う資料をプロジェクト内で探す。 Look up the root and its transitive 5.4 Reproducibility dependencies. The root comes first, followed by dependencies in depth-first declaration order. A shared dependency appears once. An absent root binding returns `None`. A missing or mismatched dependency binding fails the entire lookup.
-- `pub fn verify_all_resource_declarations(&self) -> Result<(), ByteError>` — プロジェクトが宣言した素材の対応を一括で照合する。 Check every explicit binding against its owning document. Unsupported source profiles produce an error. Unbound declarations and whole-document semantics are outside this check.
-- `pub fn verify_candidate_companion_score_pins(&self) -> Result<(), ByteError>` — 付随文書が参照している譜面とパッケージのScoreが一致するか確認する。 Check Score pins and any Production Session pins in the candidate Production Session, Expression and DSP documents. For Prepared Distributed Session, check the Score identity and the plan/Visit reference.
-- `pub fn candidate_prepared_route(&self) -> Result<Option<OstfpPreparedRoute>, ByteError>` — 準備済みセッションに保存された開始条件や演奏経路を確認する。 Check candidate companion pins and return the prepared route, if present.
-- `pub fn candidate_prepared_route_details(&self) -> Result<Option<OstfpPreparedRouteDetails>, ByteError>` — 準備済みセッションに保存された開始条件や演奏経路を確認する。 Check candidate companion pins and project all source intervals in playback order.
-- `pub fn verify_candidate_package_evidence(&self) -> Result<(), ByteError>` — パッケージに付いた根拠と対象資料の対応を点検する。 Check both candidate Package Evidence roles against the active Manifest projection. JSON object order is ignored and decimal values are compared without binary rounding.
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `pub fn score(&self) -> &'a [u8]` | 検査したプロジェクトから譜面を参照する。 |
+| `pub fn score_overview(&self) -> Result<crate::ScoreOverview, ByteError>` | パッケージの譜面からタイムラインやトラックの概要を表示する。 Read the overview from the caller's verified Score member. |
+| `pub fn score_performance_plan_route(&self, plan_id: &str) -> Result<crate::ScorePerformancePlanRoute, ByteError>` | 有限の演奏プランをたどり、譜面のどの区間がどの順番で演奏されるか調べる。 Read one finite plan directly from the verified package Score member. |
+| `pub fn embedded_asset(&self, id: &str) -> Option<&'a [u8]>` | パッケージに同梱された素材を取り出す。 |
+| `pub fn bound_resource(&self, document_path: &str, resource_kind: &str, resource_id: &str) -> Option<&'a [u8]>` | 文書が参照する素材を特定して利用する。 Resolve an exact Manifest binding from a document resource identity. |
+| `pub fn declared_resource(&self, document_path: &str, resource_kind: &str, resource_id: &str) -> Result<Option<&'a [u8]>, ByteError>` | 宣言された素材の参照情報を調べる。 Also verify the resource declaration and, for 5.4 Reproducibility, its dependency graph. |
+| `pub fn reproducibility_resources(&self, document_path: &str, resource_id: &str) -> Result<Option<Vec<(String, &'a [u8])>>, ByteError>` | 再現性の確認に使う資料をプロジェクト内で探す。 Look up the root and its transitive 5.4 Reproducibility dependencies. The root comes first, followed by dependencies in depth-first declaration order. A shared dependency appears once. An absent root binding returns `None`. A missing or mismatched dependency binding fails the entire lookup. |
+| `pub fn verify_all_resource_declarations(&self) -> Result<(), ByteError>` | プロジェクトが宣言した素材の対応を一括で照合する。 Check every explicit binding against its owning document. Unsupported source profiles produce an error. Unbound declarations and whole-document semantics are outside this check. |
+| `pub fn verify_candidate_companion_score_pins(&self) -> Result<(), ByteError>` | 付随文書が参照している譜面とパッケージのScoreが一致するか確認する。 Check Score pins and any Production Session pins in the candidate Production Session, Expression and DSP documents. For Prepared Distributed Session, check the Score identity and the plan/Visit reference. |
+| `pub fn candidate_prepared_route(&self) -> Result<Option<OstfpPreparedRoute>, ByteError>` | 準備済みセッションに保存された開始条件や演奏経路を確認する。 Check candidate companion pins and return the prepared route, if present. |
+| `pub fn candidate_prepared_route_details(&self) -> Result<Option<OstfpPreparedRouteDetails>, ByteError>` | 準備済みセッションに保存された開始条件や演奏経路を確認する。 Check candidate companion pins and project all source intervals in playback order. |
+| `pub fn verify_candidate_package_evidence(&self) -> Result<(), ByteError>` | パッケージに付いた根拠と対象資料の対応を点検する。 Check both candidate Package Evidence roles against the active Manifest projection. JSON object order is ignored and decimal values are compared without binary rounding. |
 
 **この型を使う操作 / Used by** [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings)
 

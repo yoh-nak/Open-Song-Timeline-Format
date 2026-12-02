@@ -4,6 +4,8 @@
 
 **开发草案阅读指南。** 歌声乐器、音频效果器或 Max for Live 设备可以导入文件、读取宿主工程的授权范围、跟踪已确认的修订或提出编辑。这些能力按需协商。实时同步和编辑提案需要读取能力。扩展可仅使用所需能力，无须声明符合 OSTF Tools 编辑配置。
 
+<a id="external-session"></a>
+
 在没有 OSTF 集成的 DAW 中，扩展可以独立打开或保存外部 OSTF 文件。不同产品要实时共享修改，须显式加入同一会话管理器，并实现兼容的连接。管理器负责提交修改、通知获准的参与者并防止覆盖外部修改。在此模式下，DAW 工程和共享 OSTF 文件分别保存。 [外部文件与共享会话草案](../../../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session)
 
 TypeScript/JavaScript 与 Python SDK 已提供进程内会话管理器，支持按权限读取、按修订提交、撤销与重做、条件保存。示例使用第二个 SQLite 连接模拟并验证保存冲突。跨产品通信与实际 DAW 插件连接仍待实现。 [实现与示例](../../../../../examples/sdk/daw-extensions/README.md#manage-an-external-session)

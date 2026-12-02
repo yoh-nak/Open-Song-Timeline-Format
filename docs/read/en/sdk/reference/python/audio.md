@@ -10,6 +10,14 @@ Interpret expression and process audio
 
 [Binding index](README.md)
 
+| API | When to use | What you get |
+|---|---|---|
+| [DraftDspFallbackReplacement](#draftdspfallbackreplacement) | Preview replacing a stale DSP fallback render. | Compare the existing fallback with its proposed replacement before deciding on adoption. |
+| [interpret_expression_velocity](#interpret_expression_velocity) | Use expression to propose a MIDI note velocity. | Evaluate velocity for supported Expression conditions. Use a write operation to edit the stored note. |
+| [render_portable_dsp_serial](#render_portable_dsp_serial) | Apply saved gain, delay, hard clipping or soft saturation to audio | Supply matching floating-point PCM, rate and channel count. Read the processed PCM, compensation, tail length and frames completed for partial output. |
+| [sample_expression_source_lane](#sample_expression_source_lane) | Read an expression lane at a score position. | Evaluate the supported lane with its saved interpolation rule before applying the value to its target. |
+| [verify_draft_dsp_fallback_replacement](#verify_draft_dsp_fallback_replacement) | Preview replacing a stale DSP fallback render. | Compare the existing fallback with its proposed replacement before deciding on adoption. |
+
 ## DraftDspFallbackReplacement
 
 [JA](../../../../ja/sdk/reference/python/audio.md#draftdspfallbackreplacement) · [ES](../../../../es/sdk/reference/python/audio.md#draftdspfallbackreplacement) · [ZH](../../../../zh/sdk/reference/python/audio.md#draftdspfallbackreplacement)
@@ -26,12 +34,14 @@ DraftDspFallbackReplacement
 
 **Public members**
 
-- `base_identity: ArtifactIdentity`
-- `alternative_id: str`
-- `previous_asset_id: str`
-- `asset_id: str`
-- `output_identity: ArtifactIdentity`
-- `output: ByteSequence`
+| Declaration | Description |
+|---|---|
+| `base_identity: ArtifactIdentity` | — |
+| `alternative_id: str` | — |
+| `previous_asset_id: str` | — |
+| `asset_id: str` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `output: ByteSequence` | — |
 
 **Used by** [verify_draft_dsp_fallback_replacement](audio.md#verify_draft_dsp_fallback_replacement)
 

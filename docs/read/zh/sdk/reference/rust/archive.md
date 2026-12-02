@@ -11,6 +11,26 @@
 
 [当前编程语言索引](README.md)
 
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [decode_ostfp_manifest_json](#decode_ostfp_manifest_json) | 从 ZIP 的 Manifest 找到乐谱与素材。 | 使用严格解析的声明核对包成员与资源绑定。 |
+| [inspect_ostfp_manifest_bindings](#inspect_ostfp_manifest_bindings) | 提取或复用前核对 Manifest 声明与实际文件。 | 根据成员与声明的核对结果读取乐谱或显式绑定的资源。 |
+| [inspect_ostfp_prefix](#inspect_ostfp_prefix) | 在文件类型识别阶段检查 OSTFP 的起始布局。 | 得到开头 mimetype 与 Manifest 的识别结果；全部成员的一致性需另行验证。 |
+| [inspect_ostfp_stored_zip](#inspect_ostfp_stored_zip) | 读取 ZIP 中的乐谱和素材，并核对文件头与数据。 | 按归档类型选择 ZIP32 存储、ZIP32 Deflate 或受支持的 ZIP64 入口，取得已检查的成员。 |
+| [inspect_ostfp_zip](#inspect_ostfp_zip) | 读取 ZIP 中的乐谱和素材，并核对文件头与数据。 | 按归档类型选择 ZIP32 存储、ZIP32 Deflate 或受支持的 ZIP64 入口，取得已检查的成员。 |
+| [inspect_ostfp_zip32](#inspect_ostfp_zip32) | 读取 ZIP 中的乐谱和素材，并核对文件头与数据。 | 按归档类型选择 ZIP32 存储、ZIP32 Deflate 或受支持的 ZIP64 入口，取得已检查的成员。 |
+| [OstfpManifestProjection](#ostfpmanifestprojection) | 从 ZIP 的 Manifest 找到乐谱与素材。 | 使用严格解析的声明核对包成员与资源绑定。 |
+| [OstfpMemberDeclaration](#ostfpmemberdeclaration) | 查找 ZIP 中某个文件的位置和大小。 | 按路径识别成员，以便读取或与声明比对。 |
+| [OstfpPrefixInspection](#ostfpprefixinspection) | 在文件类型识别阶段检查 OSTFP 的起始布局。 | 得到开头 mimetype 与 Manifest 的识别结果；全部成员的一致性需另行验证。 |
+| [OstfpPreparedRoute](#ostfppreparedroute) | 准备会话时选择演奏路径。 | 读取已保存的路径声明，为确定起始位置和路径提供依据。 |
+| [OstfpPreparedRouteDetails](#ostfppreparedroutedetails) | 准备会话时选择演奏路径。 | 读取已保存的路径声明，为确定起始位置和路径提供依据。 |
+| [OstfpPreparedSegment](#ostfppreparedsegment) | 在跳转前后将播放光标对应回原谱位置。 | 用区间在原谱和演奏上的起点及长度换算位置。 |
+| [OstfpPreparedVisit](#ostfppreparedvisit) | 同一小节经过两次时，识别当前是哪一次。 | 根据 Visit ID 判断演奏顺序中的当前通次。 |
+| [OstfpStoredMember](#ostfpstoredmember) | 查找 ZIP 中某个文件的位置和大小。 | 按路径识别成员，以便读取或与声明比对。 |
+| [OstfpStoredZipInspection](#ostfpstoredzipinspection) | 读取 ZIP 中的乐谱和素材，并核对文件头与数据。 | 按归档类型选择 ZIP32 存储、ZIP32 Deflate 或受支持的 ZIP64 入口，取得已检查的成员。 |
+| [OstfpVerifiedBindings](#ostfpverifiedbindings) | 提取或复用前核对 Manifest 声明与实际文件。 | 根据成员与声明的核对结果读取乐谱或显式绑定的资源。 |
+| [verify_ostfp_manifest_members](#verify_ostfp_manifest_members) | 提取或复用前核对 Manifest 声明与实际文件。 | 根据成员与声明的核对结果读取乐谱或显式绑定的资源。 |
+
 ## decode_ostfp_manifest_json
 
 [EN](../../../../en/sdk/reference/rust/archive.md#decode_ostfp_manifest_json) · [JA](../../../../ja/sdk/reference/rust/archive.md#decode_ostfp_manifest_json) · [ES](../../../../es/sdk/reference/rust/archive.md#decode_ostfp_manifest_json)
@@ -149,14 +169,16 @@ pub struct OstfpManifestProjection
 
 **公开成员**
 
-- `package_format: String`
-- `package_version: String`
-- `score_format: String`
-- `score_version: String`
-- `score: OstfpMemberDeclaration`
-- `documents: Vec<OstfpMemberDeclaration>`
-- `assets: Vec<OstfpMemberDeclaration>`
-- `history: Vec<OstfpMemberDeclaration>`
+| 声明 | 说明 |
+|---|---|
+| `package_format: String` | — |
+| `package_version: String` | — |
+| `score_format: String` | — |
+| `score_version: String` | — |
+| `score: OstfpMemberDeclaration` | — |
+| `documents: Vec<OstfpMemberDeclaration>` | — |
+| `assets: Vec<OstfpMemberDeclaration>` | — |
+| `history: Vec<OstfpMemberDeclaration>` | — |
 
 **使用的** [decode_ostfp_manifest_json](archive.md#decode_ostfp_manifest_json) · [verify_ostfp_manifest_members](archive.md#verify_ostfp_manifest_members)
 
@@ -180,9 +202,11 @@ pub struct OstfpMemberDeclaration
 
 **公开成员**
 
-- `path: String`
-- `sha256: [u8; 32]`
-- `byte_length: Option<u64>`
+| 声明 | 说明 |
+|---|---|
+| `path: String` | — |
+| `sha256: [u8; 32]` | — |
+| `byte_length: Option<u64>` | — |
 
 [声明](../../../../../../sdk/rust/src/manifest.rs#L8)
 
@@ -204,7 +228,9 @@ pub struct OstfpPrefixInspection
 
 **公开成员**
 
-- `original: ByteSequence`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
 
 **使用的** [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix)
 
@@ -228,8 +254,10 @@ pub struct OstfpPreparedRoute
 
 **公开成员**
 
-- `anchor_index: usize`
-- `visits: Vec<OstfpPreparedVisit>`
+| 声明 | 说明 |
+|---|---|
+| `anchor_index: usize` | — |
+| `visits: Vec<OstfpPreparedVisit>` | — |
 
 [声明](../../../../../../sdk/rust/src/manifest.rs#L48)
 
@@ -251,8 +279,10 @@ pub struct OstfpPreparedRouteDetails
 
 **公开成员**
 
-- `route: OstfpPreparedRoute`
-- `visit_segments: Vec<Vec<OstfpPreparedSegment>>`
+| 声明 | 说明 |
+|---|---|
+| `route: OstfpPreparedRoute` | — |
+| `visit_segments: Vec<Vec<OstfpPreparedSegment>>` | — |
 
 [声明](../../../../../../sdk/rust/src/manifest.rs#L63)
 
@@ -274,9 +304,11 @@ pub struct OstfpPreparedSegment
 
 **公开成员**
 
-- `source_start_tick: u64`
-- `performance_start_tick: u64`
-- `duration_ticks: u64`
+| 声明 | 说明 |
+|---|---|
+| `source_start_tick: u64` | — |
+| `performance_start_tick: u64` | — |
+| `duration_ticks: u64` | — |
 
 [声明](../../../../../../sdk/rust/src/manifest.rs#L55)
 
@@ -298,10 +330,12 @@ pub struct OstfpPreparedVisit
 
 **公开成员**
 
-- `visit_id: String`
-- `source_tick: u64`
-- `performance_tick: u64`
-- `duration_ticks: u64`
+| 声明 | 说明 |
+|---|---|
+| `visit_id: String` | — |
+| `source_tick: u64` | — |
+| `performance_tick: u64` | — |
+| `duration_ticks: u64` | — |
 
 [声明](../../../../../../sdk/rust/src/manifest.rs#L39)
 
@@ -321,8 +355,10 @@ pub struct OstfpStoredMember
 
 **公开成员**
 
-- `pub fn path(&self) -> &str` — 会员检查存储的包装中的路径。
-- `pub fn byte_length(&self) -> u64` — 查看资产和原始字符的数量,并确定要阅读的范围。
+| 声明 | 说明 |
+|---|---|
+| `pub fn path(&self) -> &str` | 会员检查存储的包装中的路径。 |
+| `pub fn byte_length(&self) -> u64` | 查看资产和原始字符的数量,并确定要阅读的范围。 |
 
 [声明](../../../../../../sdk/rust/src/stored_zip.rs#L11)
 
@@ -342,9 +378,11 @@ pub struct OstfpStoredZipInspection
 
 **公开成员**
 
-- `pub fn original(&self) -> &ByteSequence` — 使用的ZIP重复测试工作。
-- `pub fn members(&self) -> &[OstfpStoredMember]` — 在 ZIP 中列出会员并选择提取的文件。
-- `pub fn read_member(&self, path: &str, max_byte_length: u64) -> Result<Option<&[u8]>, ByteError>` — 将包中的文件列入指定的路径。
+| 声明 | 说明 |
+|---|---|
+| `pub fn original(&self) -> &ByteSequence` | 使用的ZIP重复测试工作。 |
+| `pub fn members(&self) -> &[OstfpStoredMember]` | 在 ZIP 中列出会员并选择提取的文件。 |
+| `pub fn read_member(&self, path: &str, max_byte_length: u64) -> Result<Option<&[u8]>, ByteError>` | 将包中的文件列入指定的路径。 |
 
 **使用的** [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) · [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip) · [inspect_ostfp_zip](archive.md#inspect_ostfp_zip) · [inspect_ostfp_zip32](archive.md#inspect_ostfp_zip32) · [verify_ostfp_manifest_members](archive.md#verify_ostfp_manifest_members)
 
@@ -368,18 +406,20 @@ pub struct OstfpVerifiedBindings<'a>
 
 **公开成员**
 
-- `pub fn score(&self) -> &'a [u8]` — 查看所测试的项目的评分。
-- `pub fn score_overview(&self) -> Result<crate::ScoreOverview, ByteError>` — 在包中的 score 中显示时间线和 track 的概述。 阅读来自呼叫者的验证得分成员的概述。
-- `pub fn score_performance_plan_route(&self, plan_id: &str) -> Result<crate::ScorePerformancePlanRoute, ByteError>` — 遵循有限的播放计划,看看得分的哪个区域将以哪个顺序播放。 阅读一个完整的计划直接从验证的包 Score 会员。
-- `pub fn embedded_asset(&self, id: &str) -> Option<&'a [u8]>` — 将包装中的资产提取出来。
-- `pub fn bound_resource(&self, document_path: &str, resource_kind: &str, resource_id: &str) -> Option<&'a [u8]>` — 使用文档参考的资产。 解决一个准确的宣言,从文件资源身份。
-- `pub fn declared_resource(&self, document_path: &str, resource_kind: &str, resource_id: &str) -> Result<Option<&'a [u8]>, ByteError>` — 查看已宣布的资产的参考信息。 此外,请检查资源声明,并在 5.4 可再生性情况下查看其依赖性图。
-- `pub fn reproducibility_resources(&self, document_path: &str, resource_id: &str) -> Result<Option<Vec<(String, &'a [u8])>>, ByteError>` — 在项目中寻找用于重复性确认的资料。 看看根及其过渡性 5.4 生殖性依赖。根首先来,随后依赖在深度第一声明顺序。共享依赖的出现一次。缺席的根束力回归 `None`是的缺失或错误的依赖性强制性,整个视图都失败了。
-- `pub fn verify_all_resource_declarations(&self) -> Result<(), ByteError>` — 项目宣布的资产应对一致。 检查对其持有文件的任何明确义务。未支持的源档案产生错误。无限的声明和完整的文档语法在此检查之外。
-- `pub fn verify_candidate_companion_score_pins(&self) -> Result<(), ByteError>` — 确保附件所引用的分数和包中的分数相匹配。 查看分数点和任何生产会议点在候选人生产会议、表达和DSP文件中。准备分布式会议,请检查分数身份和计划/访问参考。
-- `pub fn candidate_prepared_route(&self) -> Result<Option<OstfpPreparedRoute>, ByteError>` — 查看已准备的会议保存的开始条件和游戏路径。 检查候选人伴侣的线条,并返回准备的路线,如果有。
-- `pub fn candidate_prepared_route_details(&self) -> Result<Option<OstfpPreparedRouteDetails>, ByteError>` — 查看已准备的会议保存的开始条件和游戏路径。 查看候选人伴侣的插槽,并在播放顺序中项目所有源间隔。
-- `pub fn verify_candidate_package_evidence(&self) -> Result<(), ByteError>` — 检查包装中的基础和对象资料的响应。 查看候选人包证据的两个角色,反对活跃的 Manifest 投影。JSON 对象顺序被忽视,而无二轮值的十数值则被比较。
+| 声明 | 说明 |
+|---|---|
+| `pub fn score(&self) -> &'a [u8]` | 查看所测试的项目的评分。 |
+| `pub fn score_overview(&self) -> Result<crate::ScoreOverview, ByteError>` | 在包中的 score 中显示时间线和 track 的概述。 阅读来自呼叫者的验证得分成员的概述。 |
+| `pub fn score_performance_plan_route(&self, plan_id: &str) -> Result<crate::ScorePerformancePlanRoute, ByteError>` | 遵循有限的播放计划,看看得分的哪个区域将以哪个顺序播放。 阅读一个完整的计划直接从验证的包 Score 会员。 |
+| `pub fn embedded_asset(&self, id: &str) -> Option<&'a [u8]>` | 将包装中的资产提取出来。 |
+| `pub fn bound_resource(&self, document_path: &str, resource_kind: &str, resource_id: &str) -> Option<&'a [u8]>` | 使用文档参考的资产。 解决一个准确的宣言,从文件资源身份。 |
+| `pub fn declared_resource(&self, document_path: &str, resource_kind: &str, resource_id: &str) -> Result<Option<&'a [u8]>, ByteError>` | 查看已宣布的资产的参考信息。 此外,请检查资源声明,并在 5.4 可再生性情况下查看其依赖性图。 |
+| `pub fn reproducibility_resources(&self, document_path: &str, resource_id: &str) -> Result<Option<Vec<(String, &'a [u8])>>, ByteError>` | 在项目中寻找用于重复性确认的资料。 看看根及其过渡性 5.4 生殖性依赖。根首先来,随后依赖在深度第一声明顺序。共享依赖的出现一次。缺席的根束力回归 `None`是的缺失或错误的依赖性强制性,整个视图都失败了。 |
+| `pub fn verify_all_resource_declarations(&self) -> Result<(), ByteError>` | 项目宣布的资产应对一致。 检查对其持有文件的任何明确义务。未支持的源档案产生错误。无限的声明和完整的文档语法在此检查之外。 |
+| `pub fn verify_candidate_companion_score_pins(&self) -> Result<(), ByteError>` | 确保附件所引用的分数和包中的分数相匹配。 查看分数点和任何生产会议点在候选人生产会议、表达和DSP文件中。准备分布式会议,请检查分数身份和计划/访问参考。 |
+| `pub fn candidate_prepared_route(&self) -> Result<Option<OstfpPreparedRoute>, ByteError>` | 查看已准备的会议保存的开始条件和游戏路径。 检查候选人伴侣的线条,并返回准备的路线,如果有。 |
+| `pub fn candidate_prepared_route_details(&self) -> Result<Option<OstfpPreparedRouteDetails>, ByteError>` | 查看已准备的会议保存的开始条件和游戏路径。 查看候选人伴侣的插槽,并在播放顺序中项目所有源间隔。 |
+| `pub fn verify_candidate_package_evidence(&self) -> Result<(), ByteError>` | 检查包装中的基础和对象资料的响应。 查看候选人包证据的两个角色,反对活跃的 Manifest 投影。JSON 对象顺序被忽视,而无二轮值的十数值则被比较。 |
 
 **使用的** [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings)
 

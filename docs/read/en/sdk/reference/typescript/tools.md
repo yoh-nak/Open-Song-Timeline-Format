@@ -10,6 +10,56 @@ Discover tools and propose edits
 
 [Binding index](README.md)
 
+| API | When to use | What you get |
+|---|---|---|
+| [DraftClipVelocityEdit](#draftclipvelocityedit) | Apply note velocity edits across several clips together. | Match clips and notes to their owners, then use per-clip changes in a batch write. |
+| [DraftNoteSplit](#draftnotesplit) | Receive a proposal to split a sustained note into several attacks. | Read the start, end and velocity of each segment derived from the source note. |
+| [DraftOstfpScaleHost](#draftostfpscalehost) | Integrate scale edits on a selection with host commit and Undo. | Retain the selection revision and project state to distinguish a proposal from a saved edit. |
+| [DraftOwnedVelocityChange](#draftownedvelocitychange) | See which notes a proposed velocity change would affect. | Match each target note to its proposed velocity and check selection and ownership. |
+| [DraftScaleAddition](#draftscaleaddition) | Check where a proposed scale would be placed in the selected bars. | Compare its ID, start and duration with the existing scale layout. |
+| [DraftScalePlacement](#draftscaleplacement) | Check where a proposed scale would be placed in the selected bars. | Compare its ID, start and duration with the existing scale layout. |
+| [DraftSplitNote](#draftsplitnote) | Receive a proposal to split a sustained note into several attacks. | Read the start, end and velocity of each segment derived from the source note. |
+| [DraftToolTake](#drafttooltake) | Edit velocities across a selection that changes take partway through. | Match each comp interval to its owning take to delimit the edit. |
+| [DraftVelocityChange](#draftvelocitychange) | See which notes a proposed velocity change would affect. | Match each target note to its proposed velocity and check selection and ownership. |
+| [DraftVelocityCompRegion](#draftvelocitycompregion) | Edit velocities across a selection that changes take partway through. | Match each comp interval to its owning take to delimit the edit. |
+| [DraftVelocityHost](#draftvelocityhost) | Manage velocity previews, commits and Undo in a host. | Keep proposals bound to their project and revision from selection through Undo. |
+| [DraftVelocityOwnerNotes](#draftvelocityownernotes) | Split an edit selection by take or track owner. | Get the target notes and time intervals for each owner before editing. |
+| [DraftVelocityOwnerSpan](#draftvelocityownerspan) | Split an edit selection by take or track owner. | Get the target notes and time intervals for each owner before editing. |
+| [DraftVelocityScopeNote](#draftvelocityscopenote) | Determine which notes can be edited in a track, take or selection. | Identify the target tick range and notes for a velocity proposal. |
+| [DraftVelocityWriteTarget](#draftvelocitywritetarget) | Apply note velocity edits across several clips together. | Match clips and notes to their owners, then use per-clip changes in a batch write. |
+| [draftVst3ToolDiscoveryId](#draftvst3tooldiscoveryid) | Discover an OSTF tool by its public interface ID. | Exchange the capability descriptor, check its size and contents, and read the operations the plug-in declares. |
+| [encodeDraftScaleContext](#encodedraftscalecontext) | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. |
+| [encodeDraftToolProposalRequest](#encodedrafttoolproposalrequest) | Request an edit proposal from different tools through the same contract. | Send the agreed operation and target to a compatible tool. The host commits the proposal it accepts. |
+| [inspectDraftCoreCompNoteLinks](#inspectdraftcorecompnotelinks) | Trace a comp output note back to its source take. | Use the take-to-output mapping to identify the output note to edit. |
+| [negotiateDraftTool](#negotiatedrafttool) | Show only the tools that can edit the current selection. | Match the versions, operations and targets supported by both host and tool. |
+| [parseDraftNoteSplits](#parsedraftnotesplits) | Receive a proposal to split a sustained note into several attacks. | Read the start, end and velocity of each segment derived from the source note. |
+| [parseDraftScaleAdditions](#parsedraftscaleadditions) | Check where a proposed scale would be placed in the selected bars. | Compare its ID, start and duration with the existing scale layout. |
+| [parseDraftToolDescription](#parsedrafttooldescription) | Discover an OSTF tool by its public interface ID. | Exchange the capability descriptor, check its size and contents, and read the operations the plug-in declares. |
+| [parseDraftToolProposalRequest](#parsedrafttoolproposalrequest) | Request an edit proposal from different tools through the same contract. | Send the agreed operation and target to a compatible tool. The host commits the proposal it accepts. |
+| [parseDraftVelocityChanges](#parsedraftvelocitychanges) | See which notes a proposed velocity change would affect. | Match each target note to its proposed velocity and check selection and ownership. |
+| [planDraftVelocityClipEdits](#plandraftvelocityclipedits) | Apply note velocity edits across several clips together. | Match clips and notes to their owners, then use per-clip changes in a batch write. |
+| [ProjectSyncClient](#projectsyncclient) | Updated the back view of the tool, I want to destroy the delayed response. | Use only the full view that corresponds to the latest notifications and subscriptions, and you can disable the view during cutting. |
+| [ProjectSyncHost](#projectsynchost) | I want to inform you of the confirmed editing to multiple tools that open the same song. | Provide permitted views for each subscription and inform you about the latest modifications. Published by the host when the editing or undeo is confirmed. |
+| [ProjectSyncSnapshot](#projectsyncsnapshot) | I would like to read the harmony outside the display range and so on with the same modification. | Get a subscription ID and modified reading-specific view. |
+| [readDraftScaleContext](#readdraftscalecontext) | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. |
+| [resolveDraftCoreCompOutputNotes](#resolvedraftcorecompoutputnotes) | Trace a comp output note back to its source take. | Use the take-to-output mapping to identify the output note to edit. |
+| [resolveDraftCoreVelocityCompSpans](#resolvedraftcorevelocitycompspans) | Edit velocities across a selection that changes take partway through. | Match each comp interval to its owning take to delimit the edit. |
+| [resolveDraftVelocityCompSpans](#resolvedraftvelocitycompspans) | Edit velocities across a selection that changes take partway through. | Match each comp interval to its owning take to delimit the edit. |
+| [resolveDraftVelocityOwnerNotes](#resolvedraftvelocityownernotes) | Split an edit selection by take or track owner. | Get the target notes and time intervals for each owner before editing. |
+| [resolveDraftVelocityOwnerSpans](#resolvedraftvelocityownerspans) | Split an edit selection by take or track owner. | Get the target notes and time intervals for each owner before editing. |
+| [resolveDraftVelocityScope](#resolvedraftvelocityscope) | Determine which notes can be edited in a track, take or selection. | Identify the target tick range and notes for a velocity proposal. |
+| [resolveDraftVelocityTargetRange](#resolvedraftvelocitytargetrange) | Determine which notes can be edited in a track, take or selection. | Identify the target tick range and notes for a velocity proposal. |
+| [stageDraftNoteSplits](#stagedraftnotesplits) | Assign IDs to a note split and check conflicts before committing. | Get a plan that preserves the original ID on the first note and assigns fresh IDs to subsequent notes. |
+| [stageDraftScaleAdditions](#stagedraftscaleadditions) | Check for clashes with existing scales or edits before inserting a scale. | Pass the host a proposal checked for revision, IDs and overlapping intervals. |
+| [ToolCapabilities](#toolcapabilities) | Show only the tools that can edit the current selection. | Match the versions, operations and targets supported by both host and tool. |
+| [ToolOperation](#tooloperation) | Show only the tools that can edit the current selection. | Match the versions, operations and targets supported by both host and tool. |
+| [ToolProposalRequest](#toolproposalrequest) | Request an edit proposal from different tools through the same contract. | Send the agreed operation and target to a compatible tool. The host commits the proposal it accepts. |
+| [writeDraftCoreCompOutputVelocities](#writedraftcorecompoutputvelocities) | Adjust the velocities of output notes from an accepted comp. | Get a score or package with the matching output velocities updated. |
+| [writeDraftCoreNoteSplits](#writedraftcorenotesplits) | Split an authored note in a standalone score. | Get Core with the selected clip note split. Specify start, end and velocity for each attack. |
+| [writeDraftCoreNoteVelocities](#writedraftcorenotevelocities) | Adjust the accents of selected notes in a standalone score. | Get Core with updated velocities on notes directly owned by the clip. Their pitch, start and duration are preserved. |
+| [writeDraftCoreScaleAdditions](#writedraftcorescaleadditions) | Save an agreed scale so another application can read it without the tool. | Get the score or supported package with the scale added over the selected interval. |
+| [writeDraftCoreVelocityBatch](#writedraftcorevelocitybatch) | Apply note velocity edits across several clips together. | Match clips and notes to their owners, then use per-clip changes in a batch write. |
+
 ## DraftClipVelocityEdit
 
 [JA](../../../../ja/sdk/reference/typescript/tools.md#draftclipvelocityedit) · [ES](../../../../es/sdk/reference/typescript/tools.md#draftclipvelocityedit) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#draftclipvelocityedit)
@@ -26,10 +76,12 @@ DraftClipVelocityEdit
 
 **Public members**
 
-- `trackId: string`
-- `clipId: string`
-- `selectedNoteIds: readonly string[]`
-- `changes: readonly DraftVelocityChange[]`
+| Declaration | Description |
+|---|---|
+| `trackId: string` | — |
+| `clipId: string` | — |
+| `selectedNoteIds: readonly string[]` | — |
+| `changes: readonly DraftVelocityChange[]` | — |
 
 **Used by** [planDraftVelocityClipEdits](tools.md#plandraftvelocityclipedits) · [writeDraftCoreVelocityBatch](tools.md#writedraftcorevelocitybatch) · [writeOstfpVelocityBatch](archive.md#writeostfpvelocitybatch)
 
@@ -51,8 +103,10 @@ DraftNoteSplit
 
 **Public members**
 
-- `noteId: string`
-- `strokes: readonly { readonly startTick: number; readonly endTick: number; readonly velocity: number }[]`
+| Declaration | Description |
+|---|---|
+| `noteId: string` | — |
+| `strokes: readonly { readonly startTick: number; readonly endTick: number; readonly velocity: number }[]` | — |
 
 **Used by** [parseDraftNoteSplits](tools.md#parsedraftnotesplits)
 
@@ -76,13 +130,15 @@ DraftOstfpScaleHost
 
 **Public members**
 
-- `constructor(source: Uint8Array, limits: OstfpLimits, options: { readonly candidate?: boolean } = {}): DraftOstfpScaleHost`
-- `snapshot(): { revision: number; archive: ByteSequence; }` — The editing screen shows the status and modifications that the host is currently keeping.
-- `select(startTick: number, endTick: number): Promise<ScaleSelection>` — Select the operating object and obtain the choice associated with the state of the time.
-- `stage(selection: ScaleSelection, proposal: Uint8Array): Promise<object>` — Examine the suggestions for choice and create an editing transaction before confirmation.
-- `commit(transaction: object): { revision: number; archive: ByteSequence; }` — Confirm the prepared editing in accordance with the current state and obtain the results.
-- `discard(transaction: object): boolean` — Remove the previous editing proposal.
-- `undo(): { revision: number; archive: ByteSequence; }` — You can cancel the previous editing and get the status after restoration.
+| Declaration | Description |
+|---|---|
+| `constructor(source: Uint8Array, limits: OstfpLimits, options: { readonly candidate?: boolean } = {}): DraftOstfpScaleHost` | — |
+| `snapshot(): { revision: number; archive: ByteSequence; }` | The editing screen shows the status and modifications that the host is currently keeping. |
+| `select(startTick: number, endTick: number): Promise<ScaleSelection>` | Select the operating object and obtain the choice associated with the state of the time. |
+| `stage(selection: ScaleSelection, proposal: Uint8Array): Promise<object>` | Examine the suggestions for choice and create an editing transaction before confirmation. |
+| `commit(transaction: object): { revision: number; archive: ByteSequence; }` | Confirm the prepared editing in accordance with the current state and obtain the results. |
+| `discard(transaction: object): boolean` | Remove the previous editing proposal. |
+| `undo(): { revision: number; archive: ByteSequence; }` | You can cancel the previous editing and get the status after restoration. |
 
 [Declaration](../../../../../../sdk/typescript/src/tool-scale-host.ts#L10) · [Operation contract](../../API_REFERENCE.md#note-split-editing)
 
@@ -102,7 +158,9 @@ DraftOwnedVelocityChange
 
 **Public members**
 
-- `change: DraftVelocityChange`
+| Declaration | Description |
+|---|---|
+| `change: DraftVelocityChange` | — |
 
 **Used by** [planDraftVelocityClipEdits](tools.md#plandraftvelocityclipedits)
 
@@ -124,11 +182,13 @@ DraftScaleAddition
 
 **Public members**
 
-- `id: string`
-- `start: number`
-- `duration: number`
-- `tonic: { readonly step: string; readonly alter: number }`
-- `intervals: readonly number[]`
+| Declaration | Description |
+|---|---|
+| `id: string` | — |
+| `start: number` | — |
+| `duration: number` | — |
+| `tonic: { readonly step: string; readonly alter: number }` | — |
+| `intervals: readonly number[]` | — |
 
 **Used by** [parseDraftScaleAdditions](tools.md#parsedraftscaleadditions) · [stageDraftScaleAdditions](tools.md#stagedraftscaleadditions)
 
@@ -150,9 +210,11 @@ DraftScalePlacement
 
 **Public members**
 
-- `id: string`
-- `start: number`
-- `duration: number`
+| Declaration | Description |
+|---|---|
+| `id: string` | — |
+| `start: number` | — |
+| `duration: number` | — |
 
 **Used by** [readDraftScaleContext](tools.md#readdraftscalecontext) · [stageDraftScaleAdditions](tools.md#stagedraftscaleadditions)
 
@@ -174,9 +236,11 @@ DraftSplitNote
 
 **Public members**
 
-- `noteId: string`
-- `startTick: number`
-- `endTick: number`
+| Declaration | Description |
+|---|---|
+| `noteId: string` | — |
+| `startTick: number` | — |
+| `endTick: number` | — |
 
 **Used by** [parseDraftNoteSplits](tools.md#parsedraftnotesplits) · [stageDraftNoteSplits](tools.md#stagedraftnotesplits)
 
@@ -198,10 +262,12 @@ DraftToolTake
 
 **Public members**
 
-- `trackId: string`
-- `clipId: string`
-- `takeId: string`
-- `notes: readonly { readonly id: string; readonly velocity?: number; readonly velocityDeviation?: number; readonly [field: string]: unknown; }[]`
+| Declaration | Description |
+|---|---|
+| `trackId: string` | — |
+| `clipId: string` | — |
+| `takeId: string` | — |
+| `notes: readonly { readonly id: string; readonly velocity?: number; readonly velocityDeviation?: number; readonly [field: string]: unknown; }[]` | — |
 
 **Used by** [writeDraftCoreNoteVelocities](tools.md#writedraftcorenotevelocities) · [writeOstfpNoteVelocities](archive.md#writeostfpnotevelocities)
 
@@ -223,9 +289,11 @@ DraftVelocityChange
 
 **Public members**
 
-- `noteId: string`
-- `before: number | null`
-- `after: number`
+| Declaration | Description |
+|---|---|
+| `noteId: string` | — |
+| `before: number \| null` | — |
+| `after: number` | — |
 
 **Used by** [parseDraftVelocityChanges](tools.md#parsedraftvelocitychanges) · [writeDraftCoreCompOutputVelocities](tools.md#writedraftcorecompoutputvelocities) · [writeDraftCoreNoteVelocities](tools.md#writedraftcorenotevelocities) · [writeOstfpCompOutputVelocities](archive.md#writeostfpcompoutputvelocities) · [writeOstfpNoteVelocities](archive.md#writeostfpnotevelocities)
 
@@ -267,13 +335,15 @@ DraftVelocityHost
 
 **Public members**
 
-- `constructor(take: DraftToolTake): DraftVelocityHost`
-- `snapshot(): { revision: number; take: DraftToolTake; }` — The editing screen shows the status and modifications that the host is currently keeping.
-- `select(noteIds: readonly string[]): Selection` — Select the operating object and obtain the choice associated with the state of the time.
-- `stage(selection: Selection, changes: readonly DraftVelocityChange[]): object` — Examine the suggestions for choice and create an editing transaction before confirmation.
-- `commit(transaction: object): { revision: number; take: DraftToolTake; }` — Confirm the prepared editing in accordance with the current state and obtain the results.
-- `discard(transaction: object): boolean` — Remove the previous editing proposal.
-- `undo(): { revision: number; take: DraftToolTake; }` — You can cancel the previous editing and get the status after restoration.
+| Declaration | Description |
+|---|---|
+| `constructor(take: DraftToolTake): DraftVelocityHost` | — |
+| `snapshot(): { revision: number; take: DraftToolTake; }` | The editing screen shows the status and modifications that the host is currently keeping. |
+| `select(noteIds: readonly string[]): Selection` | Select the operating object and obtain the choice associated with the state of the time. |
+| `stage(selection: Selection, changes: readonly DraftVelocityChange[]): object` | Examine the suggestions for choice and create an editing transaction before confirmation. |
+| `commit(transaction: object): { revision: number; take: DraftToolTake; }` | Confirm the prepared editing in accordance with the current state and obtain the results. |
+| `discard(transaction: object): boolean` | Remove the previous editing proposal. |
+| `undo(): { revision: number; take: DraftToolTake; }` | You can cancel the previous editing and get the status after restoration. |
 
 [Declaration](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L368) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft)
 
@@ -293,8 +363,10 @@ DraftVelocityOwnerNotes
 
 **Public members**
 
-- `notes: readonly DraftVelocityScopeNote[]`
-- `selectedNoteIds?: readonly string[]`
+| Declaration | Description |
+|---|---|
+| `notes: readonly DraftVelocityScopeNote[]` | — |
+| `selectedNoteIds?: readonly string[]` | — |
 
 **Used by** [resolveDraftVelocityOwnerNotes](tools.md#resolvedraftvelocityownernotes)
 
@@ -316,11 +388,13 @@ DraftVelocityOwnerSpan
 
 **Public members**
 
-- `startTick: number`
-- `endTick: number`
-- `trackId: string`
-- `clipId: string`
-- `takeId: string`
+| Declaration | Description |
+|---|---|
+| `startTick: number` | — |
+| `endTick: number` | — |
+| `trackId: string` | — |
+| `clipId: string` | — |
+| `takeId: string` | — |
 
 **Used by** [resolveDraftCoreVelocityCompSpans](tools.md#resolvedraftcorevelocitycompspans) · [resolveDraftVelocityCompSpans](tools.md#resolvedraftvelocitycompspans) · [resolveDraftVelocityOwnerNotes](tools.md#resolvedraftvelocityownernotes) · [resolveDraftVelocityOwnerSpans](tools.md#resolvedraftvelocityownerspans)
 
@@ -342,9 +416,11 @@ DraftVelocityScopeNote
 
 **Public members**
 
-- `id: string`
-- `startTick: number`
-- `velocity?: number | null`
+| Declaration | Description |
+|---|---|
+| `id: string` | — |
+| `startTick: number` | — |
+| `velocity?: number \| null` | — |
 
 **Used by** [resolveDraftVelocityScope](tools.md#resolvedraftvelocityscope)
 
@@ -366,8 +442,10 @@ DraftVelocityWriteTarget
 
 **Public members**
 
-- `targetTrackId: string`
-- `targetClipId: string`
+| Declaration | Description |
+|---|---|
+| `targetTrackId: string` | — |
+| `targetClipId: string` | — |
 
 **Used by** [planDraftVelocityClipEdits](tools.md#plandraftvelocityclipedits)
 
@@ -627,12 +705,14 @@ ProjectSyncClient
 
 **Public members**
 
-- `constructor(initial: ProjectSyncSnapshot): ProjectSyncClient`
-- `get snapshot: ProjectSyncSnapshot | undefined` — A fresh view, unavailable while a refresh is pending or after disconnect.
-- `notify(notice: Omit<ProjectSyncSnapshot, "view">): boolean` — Apply a newer notice and hide the stale view; ignore duplicates and other subscriptions.
-- `readRequest(): Omit<ProjectSyncSnapshot, "view"> | undefined` — The subscription and minimum revision to pass to the host's snapshot reader.
-- `accept(snapshot: ProjectSyncSnapshot): boolean` — The host accepts the proposals confirmed by authorization and editing scope. Accept a complete reply only if it satisfies the latest outstanding refresh.
-- `disconnect(): void` — Hide the view and ignore all late replies for this connection.
+| Declaration | Description |
+|---|---|
+| `constructor(initial: ProjectSyncSnapshot): ProjectSyncClient` | — |
+| `get snapshot: ProjectSyncSnapshot \| undefined` | A fresh view, unavailable while a refresh is pending or after disconnect. |
+| `notify(notice: Omit<ProjectSyncSnapshot, "view">): boolean` | Apply a newer notice and hide the stale view; ignore duplicates and other subscriptions. |
+| `readRequest(): Omit<ProjectSyncSnapshot, "view"> \| undefined` | The subscription and minimum revision to pass to the host's snapshot reader. |
+| `accept(snapshot: ProjectSyncSnapshot): boolean` | The host accepts the proposals confirmed by authorization and editing scope. Accept a complete reply only if it satisfies the latest outstanding refresh. |
+| `disconnect(): void` | Hide the view and ignore all late replies for this connection. |
 
 [Declaration](../../../../../../sdk/typescript/src/tool-project-sync.ts#L105)
 
@@ -654,14 +734,16 @@ ProjectSyncHost
 
 **Public members**
 
-- `constructor(instanceId: string, views: ReadonlyMap<string, ByteSequence>): ProjectSyncHost`
-- `get projectRevision: number`
-- `subscribe(scope: string): ProjectSyncSnapshot` — Register a host-authorized scope and return its initial snapshot in one operation.
-- `notice(subscriptionId: string, afterRevision: number): Omit<ProjectSyncSnapshot, "view"> | undefined` — Return the latest coalesced notice without consuming it; callers poll outside audio and UI focus.
-- `read(subscriptionId: string, minimumRevision: number): ProjectSyncSnapshot` — Download the checkpoint stored in the specified name space. Read the complete authorized view at the current revision.
-- `publishCommitted(expectedRevision: number, views: ReadonlyMap<string, ByteSequence>): number` — Publish all projections of a committed edit or Undo. No-op and rejected edits must not call this.
-- `unsubscribe(subscriptionId: string): void` — Revoke one subscription. Resubscribing issues a fresh identifier.
-- `close(): void` — Closed the connection to the SQLite storage site. End all subscriptions and reject subsequent reads.
+| Declaration | Description |
+|---|---|
+| `constructor(instanceId: string, views: ReadonlyMap<string, ByteSequence>): ProjectSyncHost` | — |
+| `get projectRevision: number` | — |
+| `subscribe(scope: string): ProjectSyncSnapshot` | Register a host-authorized scope and return its initial snapshot in one operation. |
+| `notice(subscriptionId: string, afterRevision: number): Omit<ProjectSyncSnapshot, "view"> \| undefined` | Return the latest coalesced notice without consuming it; callers poll outside audio and UI focus. |
+| `read(subscriptionId: string, minimumRevision: number): ProjectSyncSnapshot` | Download the checkpoint stored in the specified name space. Read the complete authorized view at the current revision. |
+| `publishCommitted(expectedRevision: number, views: ReadonlyMap<string, ByteSequence>): number` | Publish all projections of a committed edit or Undo. No-op and rejected edits must not call this. |
+| `unsubscribe(subscriptionId: string): void` | Revoke one subscription. Resubscribing issues a fresh identifier. |
+| `close(): void` | Closed the connection to the SQLite storage site. End all subscriptions and reject subsequent reads. |
 
 [Declaration](../../../../../../sdk/typescript/src/tool-project-sync.ts#L11)
 
@@ -681,9 +763,11 @@ ProjectSyncSnapshot
 
 **Public members**
 
-- `subscriptionId: string`
-- `projectRevision: number`
-- `view: ByteSequence`
+| Declaration | Description |
+|---|---|
+| `subscriptionId: string` | — |
+| `projectRevision: number` | — |
+| `view: ByteSequence` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/tool-project-sync.ts#L4)
 
@@ -923,8 +1007,10 @@ ToolCapabilities
 
 **Public members**
 
-- `revisions: readonly number[]`
-- `operations: readonly ToolOperation[]`
+| Declaration | Description |
+|---|---|
+| `revisions: readonly number[]` | — |
+| `operations: readonly ToolOperation[]` | — |
 
 **Used by** [encodeDraftToolProposalRequest](tools.md#encodedrafttoolproposalrequest) · [negotiateDraftTool](tools.md#negotiatedrafttool) · [parseDraftToolDescription](tools.md#parsedrafttooldescription)
 
@@ -946,9 +1032,11 @@ ToolOperation
 
 **Public members**
 
-- `operation: string`
-- `target: string`
-- `requiredHostFeatures: readonly string[]`
+| Declaration | Description |
+|---|---|
+| `operation: string` | — |
+| `target: string` | — |
+| `requiredHostFeatures: readonly string[]` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/tool-negotiation.ts#L6)
 
@@ -968,10 +1056,12 @@ ToolProposalRequest
 
 **Public members**
 
-- `revision: number`
-- `operation: string`
-- `target: string`
-- `input: unknown`
+| Declaration | Description |
+|---|---|
+| `revision: number` | — |
+| `operation: string` | — |
+| `target: string` | — |
+| `input: unknown` | — |
 
 **Used by** [parseDraftToolProposalRequest](tools.md#parsedrafttoolproposalrequest)
 

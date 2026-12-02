@@ -11,6 +11,57 @@ Liteファイルを読み、版や形式を変換する
 
 [この言語の索引](README.md)
 
+| API | 使う場面 | 得られるもの |
+|---|---|---|
+| [appendCandidateHistorySnapshot](#appendcandidatehistorysnapshot) | 現在のプロジェクトに戻れるチェックポイントを残したい。 | 入力ZIPを名前付き履歴として保存できる。根拠再発行を伴う操作では対応する資料も更新する。 |
+| [authorBaselineProjectionProvenance](#authorbaselineprojectionprovenance) | 5.4へ投影した資料の由来を第三者に示したい。 | 投影を再現した上で、元のバイトとの対応を記録した外部レポートを作成できる。 |
+| [authorMigratedGenerationContext](#authormigratedgenerationcontext) | 移行した曲を新しい生成依頼の入力にしたい。 | 過去のスナップショットと照合された新しいContextを作成できる。 |
+| [authorMigratedGenerationRequest](#authormigratedgenerationrequest) | 移行後のContextに対応する生成依頼を発行したい。 | 新しいRequestと以前の依頼への系譜を区別して保持できる。 |
+| [authorMigratedReproducibilitySubject](#authormigratedreproducibilitysubject) | ファイルの版が変わったあと、再現性の記録を正しく引き継ぎたい。 | 古い観測を履歴に保持し、新しい対象の主張を未確認の状態で発行できる。 |
+| [collapseToLite](#collapsetolite) | 通常の譜面をLiteファイルに変換して共有したい。 | 再展開で元の論理内容に戻せる譜面からLiteを得る。Coreの値とファイルのバイト列にはそれぞれの入口を使う。 |
+| [convertCoreToLite](#convertcoretolite) | 通常の譜面をLiteファイルに変換して共有したい。 | 再展開で元の論理内容に戻せる譜面からLiteを得る。Coreの値とファイルのバイト列にはそれぞれの入口を使う。 |
+| [convertLiteToCore](#convertlitetocore) | Liteの曲をCoreファイルとして他のDAWへ渡したい。 | 変換元と変換結果を識別し、Coreの出力バイトを保存できる。 |
+| [convertOstfpToLite](#convertostfptolite) | パッケージの譜面をLiteで渡せるか調べたい。 | ラッパーの扱いを明示して変換を試し、元プロジェクトの識別情報を保持できる。 |
+| [expandLite](#expandlite) | 小節数やコード名で書いたLite曲を通常の譜面として扱いたい | 小節とコードがtick上の区間に展開されたCoreを得られる。バイト入力用の操作は元のLiteも保持する。 |
+| [expandLiteBytes](#expandlitebytes) | 小節数やコード名で書いたLite曲を通常の譜面として扱いたい | 小節とコードがtick上の区間に展開されたCoreを得られる。バイト入力用の操作は元のLiteも保持する。 |
+| [extractDraftOstfpBaselineBlockedCompanions](#extractdraftostfpbaselineblockedcompanions) | 5.4に戻せない付随文書も元の状態で保管したい。 | 投影できなかったメンバーを元ZIPの識別情報と一緒に取り出せる。 |
+| [extractOstfpMigrationEvidence](#extractostfpmigrationevidence) | 移行に伴い再発行すべき既存の根拠資料を特定したい。 | 元の資料・参照・素材の対応を調べ、5.4で記録された根拠を取り出せる。 |
+| [extractOstfpMigrationReviewCompanions](#extractostfpmigrationreviewcompanions) | 移行後に人のレビューが必要な付随資料を保管したい。 | 参照を結び直す前に、該当する5.4メンバーを元のバイトで取り出せる。 |
+| [inspectDraftAudioRenderProvenance](#inspectdraftaudiorenderprovenance) | 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい。 | 指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。 |
+| [inspectDraftHistoryProject](#inspectdrafthistoryproject) | プロジェクト履歴に入っている5.4資料を開きたい。 | 履歴のZIPについて独立したサイズ上限を指定し、内容を調べられる。 |
+| [inspectDraftHistorySnapshot](#inspectdrafthistorysnapshot) | 編集直前の草案プロジェクトを履歴から開きたい。 | 対象のスナップショットを指定して、内容を検査できる。 |
+| [inspectDraftOstfpBaselineCompanions](#inspectdraftostfpbaselinecompanions) | 5.4に戻す前に、一緒に移せる付随文書を確認したい。 | 互換性を点検し、投影を妨げる文書とその理由を確認できる。 |
+| [inspectMigratedGenerationLineage](#inspectmigratedgenerationlineage) | 過去のどの依頼・候補から今の生成Contextが派生したか知りたい。 | 選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。 |
+| [LiteCollapseError](#litecollapseerror) | Liteに変換できなかった譜面の箇所を作者に知らせたい。 | 表現できない要素と理由をたどり、Coreのまま渡すか判断できる。 |
+| [matchesMigrationHistoryMember](#matchesmigrationhistorymember) | 取り出した履歴ファイルが記録どおりの原本か確かめたい。 | 宣言された識別情報と実際のバイト列との一致を判定できる。 |
+| [migrateCoreToNativeDraft](#migratecoretonativedraft) | 5.4の単体譜面を6.0草案の対応形式へ移したい。 | 移行後のCoreと元の5.4資料を識別して保管できる。 |
+| [migrateCoreWithSuppliedResources](#migratecorewithsuppliedresources) | 旧版のスコアと手元の録音を一緒に移行したい | すべての素材をIDで照合し、相対URIを保ったスコアと照合した素材を受け取れる。 |
+| [migrateDraftCoreToCandidate](#migratedraftcoretocandidate) | 草案形式の譜面やパッケージを後続の候補形式へ移したい。 | 対応する範囲で候補形式の出力を得られる。パッケージでは変更対象外のメンバーのバイトを保持する。 |
+| [migrateDraftOstfpToCandidate](#migratedraftostfptocandidate) | 草案形式の譜面やパッケージを後続の候補形式へ移したい。 | 対応する範囲で候補形式の出力を得られる。パッケージでは変更対象外のメンバーのバイトを保持する。 |
+| [migrateOstfpToNativeDraft](#migrateostfptonativedraft) | 5.4プロジェクトから草案形式のパッケージを作りたい。 | 対応する版へ移行したZIPを得て、後から移行元をたどれる。 |
+| [planNativeOstfpMigration](#plannativeostfpmigration) | 移行を始める前に、5.4プロジェクトが対象条件を満たすか調べたい。 | 元のZIPを変更せずに適格性や対応範囲を確認できる。 |
+| [planOstfpGenerationReissue](#planostfpgenerationreissue) | 古い生成依頼やContextを移行先に結び直す準備をしたい。 | 依頼履歴と対応する資料を確認し、再発行の対象を選べる。 |
+| [projectCandidateCoreToBaseline](#projectcandidatecoretobaseline) | 古いDAWに渡すために対応する6.0譜面を5.4へ戻したい。 | 再移行で元の譜面を再現できる範囲で、5.4 Coreの投影結果を得られる。 |
+| [projectCandidateOstfpToBaseline](#projectcandidateostfptobaseline) | 対応する制作プロジェクトを5.4アプリで開ける形にしたい。 | 有効なメンバーの参照を結び直した5.4パッケージを作成できる。 |
+| [projectCoreToLite](#projectcoretolite) | 曲情報の一部を省略してLiteで交換したい。 | 明示的に許可したSong項目の省略を伴う投影を扱える。省略を許可しない往復には厳密な変換を選ぶ。 |
+| [projectDraftCoreToBaseline](#projectdraftcoretobaseline) | 古いDAWに渡すために対応する6.0譜面を5.4へ戻したい。 | 再移行で元の譜面を再現できる範囲で、5.4 Coreの投影結果を得られる。 |
+| [projectDraftOstfpToBaseline](#projectdraftostfptobaseline) | 対応する制作プロジェクトを5.4アプリで開ける形にしたい。 | 有効なメンバーの参照を結び直した5.4パッケージを作成できる。 |
+| [projectOstfpToLite](#projectostfptolite) | スコアだけのプロジェクトをバンド用のLiteファイルに書き出したい | 曲の副題・説明・言語一覧のうち許可した項目を省き、その場所と元のプロジェクトを記録する。素材や制作文書があれば変換を止める。 |
+| [projectOstfpToScore](#projectostfptoscore) | 素材を含むプロジェクトから譜面だけを別アプリへ渡したい。 | 現在のScoreを取り出し、元のOSTFPを別に保持できる。 |
+| [readLiteNoteWindow](#readlitenotewindow) | Liteファイルで、表示中の小節に重なる旋律だけを読みたい | 960 PPQで展開したノートの元の開始・終了、音高、指定されたベロシティを取得できる。 |
+| [restoreCandidateHistorySnapshot](#restorecandidatehistorysnapshot) | 過去の編集時点のプロジェクトを取り出したい。 | 指定した履歴メンバーの元のZIPバイトを取得できる。 |
+| [restoreCandidateMigrationSource](#restorecandidatemigrationsource) | 変換結果から移行前の5.4プロジェクトを回収したい。 | 移行時に保存した原本を取り出し、移行前のファイルを復元できる。 |
+| [restoreDraftHistorySnapshot](#restoredrafthistorysnapshot) | 過去の編集時点のプロジェクトを取り出したい。 | 指定した履歴メンバーの元のZIPバイトを取得できる。 |
+| [restoreDraftMigrationSource](#restoredraftmigrationsource) | 変換結果から移行前の5.4プロジェクトを回収したい。 | 移行時に保存した原本を取り出し、移行前のファイルを復元できる。 |
+| [validateBaselineAudioRenderProjections](#validatebaselineaudiorenderprojections) | 5.4に投影したレンダーを再現して照合したい。 | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 |
+| [validateDraftAudioRenderMigrations](#validatedraftaudiorendermigrations) | 5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい。 | 全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。 |
+| [validateDraftAudioRenderScoreEdits](#validatedraftaudiorenderscoreedits) | 譜面メタデータ編集後に再発行したレンダー記録を確認したい。 | 編集前スナップショットとの結び付きを全件または対象ごとに検査できる。 |
+| [verifyBaselineAudioRenderProjection](#verifybaselineaudiorenderprojection) | 5.4に投影したレンダーを再現して照合したい。 | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 |
+| [verifyBaselinePreparedSessionProjection](#verifybaselinepreparedsessionprojection) | 5.4対応ホストに移したセッションを別の参加者が追試できるようにしたい。 | 状態履歴を0.7として再発行できる。投影検証には別途用意した参加者一覧を使う。 |
+| [verifyCandidateAudioRenderMigration](#verifycandidateaudiorendermigration) | 候補形式に移行したレンダーの根拠を確認したい。 | 履歴の草案資料から移行を再現し、対象ZIPとのバイト一致を検査できる。 |
+| [verifyDraftAudioRenderMigration](#verifydraftaudiorendermigration) | 5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい。 | 全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。 |
+| [verifyDraftAudioRenderScoreEdit](#verifydraftaudiorenderscoreedit) | 譜面メタデータ編集後に再発行したレンダー記録を確認したい。 | 編集前スナップショットとの結び付きを全件または対象ごとに検査できる。 |
+
 ## appendCandidateHistorySnapshot
 
 [EN](../../../../en/sdk/reference/javascript/migrate.md#appendcandidatehistorysnapshot) · [ES](../../../../es/sdk/reference/javascript/migrate.md#appendcandidatehistorysnapshot) · [ZH](../../../../zh/sdk/reference/javascript/migrate.md#appendcandidatehistorysnapshot)
@@ -411,9 +462,11 @@ LiteCollapseError
 
 **公開メンバー**
 
-- `instance.issues`
-- `instance.report`
-- `new LiteCollapseError(pointer, reason, documentPath, issues, truncated)`
+| 宣言 | 説明 |
+|---|---|
+| `instance.issues` | — |
+| `instance.report` | — |
+| `new LiteCollapseError(pointer, reason, documentPath, issues, truncated)` | — |
 
 [宣言](../../../../../../sdk/typescript/src/lite.ts#L522) · [操作の契約](../../API_REFERENCE.md#lite-expansion)
 

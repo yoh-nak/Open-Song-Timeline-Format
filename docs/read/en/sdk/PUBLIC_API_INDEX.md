@@ -11,905 +11,913 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 ## TypeScript / JavaScript
 
-| Public name | Declaration |
-|---|---|
-| `ArtifactIdentity` | [index.ts](../../../../sdk/typescript/src/index.ts#L17) |
-| `AudioModelPlaybackError` | [package.ts](../../../../sdk/typescript/src/package.ts#L4872) |
-| `BaselineAudioRenderReplayOptions` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1095) |
-| `BaselinePreparedSessionProjection` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L873) |
-| `BaselineSessionEventEvidence` | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L383) |
-| `BaselineSessionParticipant` | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L377) |
-| `ByteSequence` | [index.ts](../../../../sdk/typescript/src/index.ts#L36) |
-| `CoreInspection` | [core.ts](../../../../sdk/typescript/src/core.ts#L16) |
-| `CoreLyricWindow` | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1803) |
-| `CoreSubtitleEditPreview` | [core.ts](../../../../sdk/typescript/src/core.ts#L207) |
-| `CoreSubtitlePresenceEditPreview` | [core.ts](../../../../sdk/typescript/src/core.ts#L215) |
-| `CoreTakeGroupDiagnostic` | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1324) |
-| `CoreTitleEditPreview` | [core.ts](../../../../sdk/typescript/src/core.ts#L148) |
-| `CoreVisitNote` | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1706) |
-| `CoreWindowAlignment` | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1795) |
-| `CoreWindowMidiEvent` | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1924) |
-| `CoreWindowNote` | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1607) |
-| `CoreWindowPhoneme` | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1852) |
-| `Diagnostic` | [errors.ts](../../../../sdk/typescript/src/errors.ts#L19) |
-| `DiagnosticCode` | [errors.ts](../../../../sdk/typescript/src/errors.ts#L2) |
-| `DraftAudioModelDeferredRender` | [package.ts](../../../../sdk/typescript/src/package.ts#L3026) |
-| `DraftAudioModelDiagnostic` | [package.ts](../../../../sdk/typescript/src/package.ts#L3021) |
-| `DraftAudioRenderMigrationDiagnostic` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1084) |
-| `DraftAudioRenderProvenanceDiagnostic` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1467) |
-| `DraftAudioRenderProvenanceHop` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1463) |
-| `DraftAudioRenderProvenanceLimits` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1456) |
-| `DraftCandidateReportReissueError` | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L507) |
-| `DraftClipVelocityEdit` | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L25) |
-| `DraftEvidenceInput` | [native-evidence.ts](../../../../sdk/typescript/src/native-evidence.ts#L7) |
-| `DraftGenerationArtifacts` | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L109) |
-| `DraftGenerationInput` | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L11) |
-| `DraftNoteSplit` | [tool-note-split.ts](../../../../sdk/typescript/src/tool-note-split.ts#L13) |
-| `DraftOstfpBaselineProjectionOptions` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L878) |
-| `DraftOstfpScaleHost` | [tool-scale-host.ts](../../../../sdk/typescript/src/tool-scale-host.ts#L10) |
-| `DraftOwnedVelocityChange` | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L192) |
-| `DraftScaleAddition` | [tool-scale.ts](../../../../sdk/typescript/src/tool-scale.ts#L6) |
-| `DraftScalePlacement` | [tool-scale.ts](../../../../sdk/typescript/src/tool-scale.ts#L14) |
-| `DraftScoreMetadataEditOptions` | [package.ts](../../../../sdk/typescript/src/package.ts#L3163) |
-| `DraftSessionInput` | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L8) |
-| `DraftSplitNote` | [tool-note-split.ts](../../../../sdk/typescript/src/tool-note-split.ts#L7) |
-| `DraftTimeCoordinate` | [native-time-map.ts](../../../../sdk/typescript/src/native-time-map.ts#L9) |
-| `DraftToolTake` | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L7) |
-| `DraftVelocityChange` | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L19) |
-| `DraftVelocityCompRegion` | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L68) |
-| `DraftVelocityHost` | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L368) |
-| `DraftVelocityOwnerNotes` | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L182) |
-| `DraftVelocityOwnerSpan` | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L60) |
-| `DraftVelocityScopeNote` | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L54) |
-| `DraftVelocityWriteTarget` | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L187) |
-| `EfficientCheckpointRecord` | [efficient_checkpoint_storage.ts](../../../../sdk/typescript/src/efficient_checkpoint_storage.ts#L4) |
-| `EfficientCheckpointStorage` | [efficient_checkpoint_storage.ts](../../../../sdk/typescript/src/efficient_checkpoint_storage.ts#L10) |
-| `EfficientCheckpointWrite` | [efficient_checkpoint_storage.ts](../../../../sdk/typescript/src/efficient_checkpoint_storage.ts#L17) |
-| `EfficientCommitHost` | [efficient_commit.ts](../../../../sdk/typescript/src/efficient_commit.ts#L46) |
-| `EfficientCommitReceipt` | [efficient_commit.ts](../../../../sdk/typescript/src/efficient_commit.ts#L11) |
-| `EfficientInventoryRequest` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L18) |
-| `EfficientTransactionSnapshot` | [efficient_transactions.ts](../../../../sdk/typescript/src/efficient_transactions.ts#L12) |
-| `EfficientTransactionStore` | [efficient_transactions.ts](../../../../sdk/typescript/src/efficient_transactions.ts#L31) |
-| `EqualityObserver` | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L844) |
-| `ExpressionVelocityReview` | [expression.ts](../../../../sdk/typescript/src/expression.ts#L142) |
-| `GenerationCandidateDiagnostic` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1061) |
-| `GenerationProjectArtifactInspection` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L23) |
-| `GenerationProviderJob` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L2019) |
-| `GenerationSubmissionLedger` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1085) |
-| `ImplementationOfferRequest` | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1283) |
-| `ImplementationOfferRequirement` | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1274) |
-| `InventoryMemberAvailability` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L108) |
-| `LiteCollapseError` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L522) |
-| `LiteCollapseIssue` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L514) |
-| `LiteCollapseReason` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L512) |
-| `LiteConversionLocations` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L14) |
-| `LiteOmittedSongField` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L49) |
-| `LiteWindowNote` | [lite-note-window.ts](../../../../sdk/typescript/src/lite-note-window.ts#L4) |
-| `MigratedGenerationSelection` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L182) |
-| `ObservationEvidenceOptions` | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L743) |
-| `OstfpAudioCropCheck` | [package.ts](../../../../sdk/typescript/src/package.ts#L235) |
-| `OstfpAudioSelectionDiagnostic` | [package.ts](../../../../sdk/typescript/src/package.ts#L154) |
-| `OstfpAudioVisitInspection` | [package.ts](../../../../sdk/typescript/src/package.ts#L249) |
-| `OstfpAudioVisitSegment` | [package.ts](../../../../sdk/typescript/src/package.ts#L201) |
-| `OstfpAudioVisitSlice` | [package.ts](../../../../sdk/typescript/src/package.ts#L218) |
-| `OstfpAutomationValue` | [package.ts](../../../../sdk/typescript/src/package.ts#L270) |
-| `OstfpFixedVisitEvents` | [package.ts](../../../../sdk/typescript/src/package.ts#L367) |
-| `OstfpInspection` | [package.ts](../../../../sdk/typescript/src/package.ts#L390) |
-| `OstfpLimits` | [zip.ts](../../../../sdk/typescript/src/zip.ts#L18) |
-| `OstfpLiveAudioInspection` | [package.ts](../../../../sdk/typescript/src/package.ts#L262) |
-| `OstfpLiveAudioOptions` | [package.ts](../../../../sdk/typescript/src/package.ts#L256) |
-| `OstfpMidiEntryOrder` | [package.ts](../../../../sdk/typescript/src/package.ts#L342) |
-| `OstfpMidiEntryProgram` | [package.ts](../../../../sdk/typescript/src/package.ts#L360) |
-| `OstfpMidiEntryState` | [package.ts](../../../../sdk/typescript/src/package.ts#L350) |
-| `OstfpMidiEntryWarning` | [package.ts](../../../../sdk/typescript/src/package.ts#L329) |
-| `OstfpNativePhase` | [package.ts](../../../../sdk/typescript/src/package.ts#L209) |
-| `OstfpNativeStateInspection` | [package.ts](../../../../sdk/typescript/src/package.ts#L176) |
-| `OstfpPlaybackAtInspection` | [package.ts](../../../../sdk/typescript/src/package.ts#L307) |
-| `OstfpPlaybackAtRegion` | [package.ts](../../../../sdk/typescript/src/package.ts#L279) |
-| `OstfpPlaybackInspection` | [package.ts](../../../../sdk/typescript/src/package.ts#L168) |
-| `OstfpPlaybackRegionInspection` | [package.ts](../../../../sdk/typescript/src/package.ts#L146) |
-| `OstfpPlaybackRouteAt` | [package.ts](../../../../sdk/typescript/src/package.ts#L289) |
-| `OstfpPlaybackRoutingAt` | [package.ts](../../../../sdk/typescript/src/package.ts#L301) |
-| `OstfpPortableDeviceInspection` | [package.ts](../../../../sdk/typescript/src/package.ts#L119) |
-| `OstfpPortableRoutingInspection` | [package.ts](../../../../sdk/typescript/src/package.ts#L112) |
-| `OstfpPrefixInspection` | [ostfp.ts](../../../../sdk/typescript/src/ostfp.ts#L3) |
-| `OstfpProductionDeviceSlot` | [package.ts](../../../../sdk/typescript/src/package.ts#L422) |
-| `OstfpProductionRoute` | [package.ts](../../../../sdk/typescript/src/package.ts#L130) |
-| `OstfpProductionRoutingInspection` | [package.ts](../../../../sdk/typescript/src/package.ts#L138) |
-| `OstfpRenderAlternativeInspection` | [package.ts](../../../../sdk/typescript/src/package.ts#L183) |
-| `OstfpResourceMetadataIssue` | [package.ts](../../../../sdk/typescript/src/package.ts#L86) |
-| `OstfpResourceUseInspection` | [package.ts](../../../../sdk/typescript/src/package.ts#L93) |
-| `OstfpScoreSubtitleEditPreview` | [package.ts](../../../../sdk/typescript/src/package.ts#L4087) |
-| `OstfpScoreSubtitlePresenceEditPreview` | [package.ts](../../../../sdk/typescript/src/package.ts#L4089) |
-| `OstfpScoreTitleEditPreview` | [package.ts](../../../../sdk/typescript/src/package.ts#L4086) |
-| `OstfpScoreTitleImpact` | [package.ts](../../../../sdk/typescript/src/package.ts#L4067) |
-| `OstfpSidechainInspection` | [package.ts](../../../../sdk/typescript/src/package.ts#L104) |
-| `OstfpSoloInspection` | [package.ts](../../../../sdk/typescript/src/package.ts#L294) |
-| `OstfpStoredRenderersInspection` | [package.ts](../../../../sdk/typescript/src/package.ts#L196) |
-| `OstfpVelocityEditReview` | [package.ts](../../../../sdk/typescript/src/package.ts#L5254) |
-| `OstfpVelocityEditReviewError` | [package.ts](../../../../sdk/typescript/src/package.ts#L5260) |
-| `OstfpVisitPlaybackInspection` | [package.ts](../../../../sdk/typescript/src/package.ts#L381) |
-| `OstfpVisitScoreTrackInspection` | [package.ts](../../../../sdk/typescript/src/package.ts#L316) |
-| `PackageEvidenceRole` | [package-evidence.ts](../../../../sdk/typescript/src/package-evidence.ts#L9) |
-| `PackagedObservationEvidenceOptions` | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L749) |
-| `PcmComparisonUnavailableError` | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L944) |
-| `ProjectSyncClient` | [tool-project-sync.ts](../../../../sdk/typescript/src/tool-project-sync.ts#L105) |
-| `ProjectSyncHost` | [tool-project-sync.ts](../../../../sdk/typescript/src/tool-project-sync.ts#L11) |
-| `ProjectSyncSnapshot` | [tool-project-sync.ts](../../../../sdk/typescript/src/tool-project-sync.ts#L4) |
-| `SDK_VERSION` | [index.ts](../../../../sdk/typescript/src/index.ts#L2) |
-| `SdkError` | [errors.ts](../../../../sdk/typescript/src/errors.ts#L24) |
-| `SerialDspInvocation` | [dsp-render.ts](../../../../sdk/typescript/src/dsp-render.ts#L110) |
-| `ToolCapabilities` | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L12) |
-| `ToolOperation` | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L6) |
-| `ToolProposalRequest` | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L17) |
-| `UnboundOstfpResource` | [package.ts](../../../../sdk/typescript/src/package.ts#L80) |
-| `addCandidateProductionHostExtension` | [package.ts](../../../../sdk/typescript/src/package.ts#L5555) |
-| `addCoreSubtitle` | [core.ts](../../../../sdk/typescript/src/core.ts#L269) |
-| `addOstfpScoreSubtitle` | [package.ts](../../../../sdk/typescript/src/package.ts#L5110) |
-| `adoptDraftDspFallbackReplacement` | [native-adoption.ts](../../../../sdk/typescript/src/native-adoption.ts#L91) |
-| `adoptDraftGenerationCandidate` | [native-adoption.ts](../../../../sdk/typescript/src/native-adoption.ts#L60) |
-| `adoptDraftRenderReplacementCandidate` | [native-adoption.ts](../../../../sdk/typescript/src/native-adoption.ts#L75) |
-| `advanceEfficientProposalStatus` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L1375) |
-| `appendCandidateHistorySnapshot` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L369) |
-| `appendCandidateHistorySnapshotAndReissueEvidence` | [package.ts](../../../../sdk/typescript/src/package.ts#L3133) |
-| `assembleEfficientBlob` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L430) |
-| `attachBaselineGenerationContext` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L287) |
-| `attachDraftPackageEvidence` | [package.ts](../../../../sdk/typescript/src/package.ts#L3088) |
-| `attachDraftSessionSnapshot` | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L266) |
-| `authorBaselineGenerationContext` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L259) |
-| `authorBaselinePreparedSession` | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L678) |
-| `authorBaselineProjectionProvenance` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1191) |
-| `authorDraftEvidence` | [native-evidence.ts](../../../../sdk/typescript/src/native-evidence.ts#L14) |
-| `authorDraftGenerationCandidate` | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L520) |
-| `authorDraftGenerationOutcome` | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L114) |
-| `authorDraftGenerationRequest` | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L54) |
-| `authorDraftSessionSnapshot` | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L48) |
-| `authorMigratedGenerationContext` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L151) |
-| `authorMigratedGenerationRequest` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L236) |
-| `authorMigratedReproducibilitySubject` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L767) |
-| `checkEfficientProposalResources` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L1240) |
-| `checkImplementationOffer` | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1307) |
-| `collapseToLite` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L548) |
-| `commitBaselineSessionStateEvent` | [baseline-session-storage.ts](../../../../sdk/typescript/src/baseline-session-storage.ts#L74) |
-| `commitGenerationProviderCandidate` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L2185) |
-| `commitGenerationProviderJobState` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L2292) |
-| `commitGenerationProviderSubmit` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L2133) |
-| `compareCandidateFrameDurationLimit` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1417) |
-| `compareCandidateSourceDurationLimit` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1392) |
-| `compareDraftVisitDurationLimit` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1433) |
-| `convertCoreToLite` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L38) |
-| `convertLiteToCore` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L27) |
-| `convertOstfpToLite` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L125) |
-| `correlateGenerationCandidate` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1888) |
-| `correlateGenerationOffer` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1297) |
-| `describeCapabilities` | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L16) |
-| `draftVst3ToolDiscoveryId` | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L4) |
-| `encodeDraftScaleContext` | [tool-scale.ts](../../../../sdk/typescript/src/tool-scale.ts#L53) |
-| `encodeDraftToolProposalRequest` | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L38) |
-| `evaluateDraftCoreTimeMap` | [native-time-map.ts](../../../../sdk/typescript/src/native-time-map.ts#L52) |
-| `evaluateDraftOstfpTimeMap` | [native-time-map.ts](../../../../sdk/typescript/src/native-time-map.ts#L57) |
-| `expandLite` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L415) |
-| `expandLiteBytes` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L8) |
-| `extractDraftOstfpBaselineBlockedCompanions` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L820) |
-| `extractOstfpInterchangeOriginal` | [package.ts](../../../../sdk/typescript/src/package.ts#L2820) |
-| `extractOstfpMigrationEvidence` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L47) |
-| `extractOstfpMigrationReviewCompanions` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L833) |
-| `identifyBytes` | [index.ts](../../../../sdk/typescript/src/index.ts#L114) |
-| `initializeBaselineSessionHistory` | [baseline-session-storage.ts](../../../../sdk/typescript/src/baseline-session-storage.ts#L56) |
-| `initializeDraftAdoption` | [native-adoption.ts](../../../../sdk/typescript/src/native-adoption.ts#L54) |
-| `inspectBaselineSessionStateEvent` | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L390) |
-| `inspectBoundInventory` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L186) |
-| `inspectCandidateAudioCompSelection` | [package.ts](../../../../sdk/typescript/src/package.ts#L5455) |
-| `inspectCandidateGenerationInput` | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L27) |
-| `inspectCore` | [core.ts](../../../../sdk/typescript/src/core.ts#L25) |
-| `inspectCoreMigrationSource` | [validation.ts](../../../../sdk/typescript/src/validation.ts#L617) |
-| `inspectDraftAudioRenderProvenance` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1473) |
-| `inspectDraftCandidateRenderDependencies` | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L358) |
-| `inspectDraftCoreCompNoteLinks` | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L83) |
-| `inspectDraftHistoryProject` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L316) |
-| `inspectDraftHistorySnapshot` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L353) |
-| `inspectDraftOstfpBaselineCompanions` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L815) |
-| `inspectEditionGenerationContext` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L343) |
-| `inspectEditionOstfp` | [package.ts](../../../../sdk/typescript/src/package.ts#L3016) |
-| `inspectEfficientBlobChunk` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L404) |
-| `inspectEfficientBlobRequest` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L392) |
-| `inspectEfficientCommitRequest` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L1419) |
-| `inspectEfficientCommitResult` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L1427) |
-| `inspectEfficientFragmentRequest` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L548) |
-| `inspectEfficientFragmentResponse` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L711) |
-| `inspectEfficientInventoryRequest` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L68) |
-| `inspectEfficientInventoryResponse` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L196) |
-| `inspectEfficientProposal` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L944) |
-| `inspectEfficientProposalStatus` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L1355) |
-| `inspectEfficientTransactionRequest` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L1336) |
-| `inspectGenerationCancellationReply` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1736) |
-| `inspectGenerationCandidateBinding` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1835) |
-| `inspectGenerationCapabilities` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1266) |
-| `inspectGenerationClientJob` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L2006) |
-| `inspectGenerationDiagnostic` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1970) |
-| `inspectGenerationJobHistory` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1919) |
-| `inspectGenerationJobState` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1688) |
-| `inspectGenerationProjectArtifact` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L29) |
-| `inspectGenerationStatusReply` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1768) |
-| `inspectGenerationSubmission` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1654) |
-| `inspectGenerationSubmitBinding` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L65) |
-| `inspectImplementationProfile` | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L193) |
-| `inspectImplementationProfileEvidence` | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L268) |
-| `inspectMigratedGenerationLineage` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L174) |
-| `inspectNativeCoreCandidate` | [validation.ts](../../../../sdk/typescript/src/validation.ts#L163) |
-| `inspectNativeCoreDraft` | [validation.ts](../../../../sdk/typescript/src/validation.ts#L159) |
-| `inspectNativeOstfpCandidate` | [package.ts](../../../../sdk/typescript/src/package.ts#L3010) |
-| `inspectNativeOstfpDraft` | [package.ts](../../../../sdk/typescript/src/package.ts#L3004) |
-| `inspectOstfp` | [package.ts](../../../../sdk/typescript/src/package.ts#L2758) |
-| `inspectOstfpAudioCompSelection` | [package.ts](../../../../sdk/typescript/src/package.ts#L5462) |
-| `inspectOstfpHostInventory` | [ostfp-host-inventory.ts](../../../../sdk/typescript/src/ostfp-host-inventory.ts#L17) |
-| `inspectOstfpMigrationSource` | [package.ts](../../../../sdk/typescript/src/package.ts#L3993) |
-| `inspectOstfpPrefix` | [ostfp.ts](../../../../sdk/typescript/src/ostfp.ts#L11) |
-| `inspectOstfpProductionHostExtension` | [package.ts](../../../../sdk/typescript/src/package.ts#L5282) |
-| `inspectOstfpVelocityEditScope` | [package.ts](../../../../sdk/typescript/src/package.ts#L5268) |
-| `inspectPackagedObservationAvailability` | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L356) |
-| `inspectScorePerformancePlanRoute` | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L109) |
-| `inspectSuppliedCoreResource` | [validation.ts](../../../../sdk/typescript/src/validation.ts#L208) |
-| `inspectSuppliedOstfpExternalAsset` | [ostfp-host-inventory.ts](../../../../sdk/typescript/src/ostfp-host-inventory.ts#L41) |
-| `interpretExpressionVelocity` | [expression.ts](../../../../sdk/typescript/src/expression.ts#L147) |
-| `makeEfficientBlobChunk` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L523) |
-| `makeEfficientCommitResult` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L1451) |
-| `makeEfficientProposal` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L900) |
-| `makeEfficientProposalStatus` | [efficient_transactions.ts](../../../../sdk/typescript/src/efficient_transactions.ts#L192) |
-| `makeFullProjectInventory` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L111) |
-| `makeMusicalSnapshotInventory` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L120) |
-| `matchesMigrationHistoryMember` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L417) |
-| `migrateCoreToNativeDraft` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L478) |
-| `migrateCoreWithSuppliedResources` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L423) |
-| `migrateDraftCoreToCandidate` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L508) |
-| `migrateDraftOstfpToCandidate` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L636) |
-| `migrateOstfpToNativeDraft` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L559) |
-| `negotiateDraftTool` | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L80) |
-| `openProject` | [package.ts](../../../../sdk/typescript/src/package.ts#L2786) |
-| `packageScore` | [package.ts](../../../../sdk/typescript/src/package.ts#L2765) |
-| `parseDraftNoteSplits` | [tool-note-split.ts](../../../../sdk/typescript/src/tool-note-split.ts#L440) |
-| `parseDraftScaleAdditions` | [tool-scale.ts](../../../../sdk/typescript/src/tool-scale.ts#L133) |
-| `parseDraftToolDescription` | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L58) |
-| `parseDraftToolProposalRequest` | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L25) |
-| `parseDraftVelocityChanges` | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L349) |
-| `pcmWaveS16leDecoder` | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L928) |
-| `pcmWaveS24leDecoder` | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L930) |
-| `planDraftVelocityClipEdits` | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L197) |
-| `planNativeOstfpMigration` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L28) |
-| `planOstfpGenerationReissue` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L86) |
-| `previewCoreSubtitleAddition` | [core.ts](../../../../sdk/typescript/src/core.ts#L228) |
-| `previewCoreSubtitleEdit` | [core.ts](../../../../sdk/typescript/src/core.ts#L221) |
-| `previewCoreSubtitleRemoval` | [core.ts](../../../../sdk/typescript/src/core.ts#L236) |
-| `previewCoreTitleEdit` | [core.ts](../../../../sdk/typescript/src/core.ts#L157) |
-| `previewOstfpScoreSubtitleAddition` | [package.ts](../../../../sdk/typescript/src/package.ts#L5021) |
-| `previewOstfpScoreSubtitleEdit` | [package.ts](../../../../sdk/typescript/src/package.ts#L5012) |
-| `previewOstfpScoreSubtitleRemoval` | [package.ts](../../../../sdk/typescript/src/package.ts#L5030) |
-| `previewOstfpScoreTitleEdit` | [package.ts](../../../../sdk/typescript/src/package.ts#L5003) |
-| `projectCandidateCoreToBaseline` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L541) |
-| `projectCandidateOstfpToBaseline` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L890) |
-| `projectCoreToLite` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L60) |
-| `projectDraftCoreToBaseline` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L522) |
-| `projectDraftOstfpToBaseline` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L884) |
-| `projectDraftSessionLifecycleToBaseline` | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L605) |
-| `projectOstfpMusicalSnapshot` | [musical-snapshot.ts](../../../../sdk/typescript/src/musical-snapshot.ts#L28) |
-| `projectOstfpToLite` | [lite.ts](../../../../sdk/typescript/src/lite.ts#L135) |
-| `projectOstfpToScore` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1542) |
-| `readBaselineSessionHistory` | [baseline-session-storage.ts](../../../../sdk/typescript/src/baseline-session-storage.ts#L63) |
-| `readBlobRange` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L503) |
-| `readCoreLyricWindow` | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1810) |
-| `readCoreMidiEventWindow` | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1940) |
-| `readCoreNoteWindow` | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1620) |
-| `readCorePhonemeWindow` | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1866) |
-| `readCoreVisitNoteWindow` | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1714) |
-| `readDraftAdoption` | [native-adoption.ts](../../../../sdk/typescript/src/native-adoption.ts#L32) |
-| `readDraftScaleContext` | [tool-scale.ts](../../../../sdk/typescript/src/tool-scale.ts#L20) |
-| `readLiteNoteWindow` | [lite-note-window.ts](../../../../sdk/typescript/src/lite-note-window.ts#L14) |
-| `readOstfpDocumentBytes` | [package.ts](../../../../sdk/typescript/src/package.ts#L3969) |
-| `recomputeImplementationObservationEquality` | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L817) |
-| `recomputeImplementationObservationPcm` | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1159) |
-| `recomputePackagedObservation` | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L754) |
-| `reconstructEfficientBlobRecipe` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L834) |
-| `recordPackagedEqualityObservation` | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L853) |
-| `removeCandidateProductionHostExtension` | [package.ts](../../../../sdk/typescript/src/package.ts#L5585) |
-| `removeCoreSubtitle` | [core.ts](../../../../sdk/typescript/src/core.ts#L276) |
-| `removeOstfpScoreSubtitle` | [package.ts](../../../../sdk/typescript/src/package.ts#L5117) |
-| `renderPortableDspSerial` | [dsp-render.ts](../../../../sdk/typescript/src/dsp-render.ts#L120) |
-| `replaceCandidateCoreTitle` | [core.ts](../../../../sdk/typescript/src/core.ts#L193) |
-| `replaceCandidatePackageTitleAndReissueEvidence` | [package.ts](../../../../sdk/typescript/src/package.ts#L3124) |
-| `replaceCandidateProductionHostExtension` | [package.ts](../../../../sdk/typescript/src/package.ts#L5547) |
-| `replaceCandidateScoreTitle` | [package.ts](../../../../sdk/typescript/src/package.ts#L3143) |
-| `replaceCoreSubtitle` | [core.ts](../../../../sdk/typescript/src/core.ts#L262) |
-| `replaceCoreTitle` | [core.ts](../../../../sdk/typescript/src/core.ts#L186) |
-| `replaceDraftPackageTitleAndReissueEvidence` | [package.ts](../../../../sdk/typescript/src/package.ts#L3108) |
-| `replaceDraftScoreTitleAndReissueEvidence` | [package.ts](../../../../sdk/typescript/src/package.ts#L3115) |
-| `replaceMinimalOstfpScoreTitle` | [package.ts](../../../../sdk/typescript/src/package.ts#L5089) |
-| `replaceOstfpScoreSubtitle` | [package.ts](../../../../sdk/typescript/src/package.ts#L5103) |
-| `replaceOstfpScoreTitle` | [package.ts](../../../../sdk/typescript/src/package.ts#L5096) |
-| `resolveDraftCoreCompOutputNotes` | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L92) |
-| `resolveDraftCoreVelocityCompSpans` | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L74) |
-| `resolveDraftVelocityCompSpans` | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L159) |
-| `resolveDraftVelocityOwnerNotes` | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L236) |
-| `resolveDraftVelocityOwnerSpans` | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L251) |
-| `resolveDraftVelocityScope` | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L312) |
-| `resolveDraftVelocityTargetRange` | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L279) |
-| `resolveEfficientFragment` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L597) |
-| `respondGenerationProviderJob` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L2231) |
-| `restoreCandidateHistorySnapshot` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L393) |
-| `restoreCandidateMigrationSource` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L337) |
-| `restoreDraftHistorySnapshot` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L359) |
-| `restoreDraftMigrationSource` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L331) |
-| `restoreEfficientBlobChunk` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L422) |
-| `restoreGenerationProviderCheckpoint` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L2040) |
-| `sampleExpressionSourceLane` | [expression.ts](../../../../sdk/typescript/src/expression.ts#L50) |
-| `saveEfficientCheckpoint` | [efficient_checkpoint_storage.ts](../../../../sdk/typescript/src/efficient_checkpoint_storage.ts#L23) |
-| `saveGenerationProviderCheckpoint` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L2082) |
-| `selectOffer` | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1316) |
-| `setCandidateCoreSubtitle` | [core.ts](../../../../sdk/typescript/src/core.ts#L200) |
-| `setCandidateScoreSubtitle` | [package.ts](../../../../sdk/typescript/src/package.ts#L3149) |
-| `setDraftScoreSubtitleAndReissueEvidence` | [package.ts](../../../../sdk/typescript/src/package.ts#L3155) |
-| `stageDraftNoteSplits` | [tool-note-split.ts](../../../../sdk/typescript/src/tool-note-split.ts#L409) |
-| `stageDraftScaleAdditions` | [tool-scale.ts](../../../../sdk/typescript/src/tool-scale.ts#L87) |
-| `transferReviewedProductionHostExtension` | [package.ts](../../../../sdk/typescript/src/package.ts#L5563) |
-| `validateBaselineActiveGenerationContext` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L335) |
-| `validateBaselineAudioRenderProjections` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1110) |
-| `validateCandidateAudioModel` | [package.ts](../../../../sdk/typescript/src/package.ts#L3059) |
-| `validateCandidateAudioTakeGroups` | [package.ts](../../../../sdk/typescript/src/package.ts#L4053) |
-| `validateCandidateCoreTakeGroups` | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1401) |
-| `validateCoreInterchange` | [validation.ts](../../../../sdk/typescript/src/validation.ts#L10) |
-| `validateCoreResourceStructure` | [validation.ts](../../../../sdk/typescript/src/validation.ts#L230) |
-| `validateCoreSongReferences` | [validation.ts](../../../../sdk/typescript/src/validation.ts#L47) |
-| `validateCoreSpecialTrackReferences` | [validation.ts](../../../../sdk/typescript/src/validation.ts#L69) |
-| `validateCoreTakeGroups` | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1395) |
-| `validateCoreVocalReferences` | [validation.ts](../../../../sdk/typescript/src/validation.ts#L55) |
-| `validateDraftAudioModel` | [package.ts](../../../../sdk/typescript/src/package.ts#L3054) |
-| `validateDraftAudioRenderMigrations` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1407) |
-| `validateDraftAudioRenderScoreEdits` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1412) |
-| `validateGenerationCandidate` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1795) |
-| `validateNativeOstfpHistory` | [native-history.ts](../../../../sdk/typescript/src/native-history.ts#L20) |
-| `validateOstfp` | [package.ts](../../../../sdk/typescript/src/package.ts#L2904) |
-| `validateOstfpAudioModel` | [package.ts](../../../../sdk/typescript/src/package.ts#L3064) |
-| `validateOstfpAudioTakeGroups` | [package.ts](../../../../sdk/typescript/src/package.ts#L4048) |
-| `validateOstfpCoreResourceStructure` | [package.ts](../../../../sdk/typescript/src/package.ts#L2869) |
-| `validateOstfpManifestAssetStructure` | [package.ts](../../../../sdk/typescript/src/package.ts#L2839) |
-| `validateOstfpManifestStructure` | [package.ts](../../../../sdk/typescript/src/package.ts#L2846) |
-| `validateOstfpResourceStructure` | [package.ts](../../../../sdk/typescript/src/package.ts#L2877) |
-| `validateReproducibilityGraph` | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L509) |
-| `verifyBaselineAudioRenderProjection` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1100) |
-| `verifyBaselinePreparedSessionProjection` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1176) |
-| `verifyBaselineSessionStateHistory` | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L476) |
-| `verifyCandidateAudioRenderMigration` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L745) |
-| `verifyDraftAudioRenderMigration` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1375) |
-| `verifyDraftAudioRenderScoreEdit` | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1380) |
-| `verifyDraftCandidateRenderReplacement` | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L386) |
-| `verifyDraftDspFallbackReplacement` | [dsp-fallback-replacement.ts](../../../../sdk/typescript/src/dsp-fallback-replacement.ts#L9) |
-| `verifyDraftEvidence` | [native-evidence.ts](../../../../sdk/typescript/src/native-evidence.ts#L44) |
-| `verifyDraftGenerationNoteScope` | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L188) |
-| `verifyDraftGenerationOutcome` | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L148) |
-| `verifyDraftGenerationPackageScope` | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L236) |
-| `verifyDraftGenerationRequest` | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L90) |
-| `verifyDraftRenderReplacementPackageScope` | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L424) |
-| `verifyDraftSessionLifecycle` | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L291) |
-| `verifyDraftSessionSnapshot` | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L258) |
-| `verifyEfficientFragmentValues` | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L785) |
-| `verifyGenerationRequestMember` | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L53) |
-| `verifyImplementationObservationBindings` | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L314) |
-| `verifyPackagedPcmAudit` | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1094) |
-| `verifyPackagedPcmAuditOrigins` | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1057) |
-| `verifyPcmAuditRecord` | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1029) |
-| `verifyPcmAuditScope` | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1112) |
-| `writeCandidateAudioCompSelection` | [package.ts](../../../../sdk/typescript/src/package.ts#L5325) |
-| `writeDraftCoreCompOutputVelocities` | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L114) |
-| `writeDraftCoreNoteSplits` | [tool-note-split.ts](../../../../sdk/typescript/src/tool-note-split.ts#L19) |
-| `writeDraftCoreNoteVelocities` | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L446) |
-| `writeDraftCoreScaleAdditions` | [tool-scale.ts](../../../../sdk/typescript/src/tool-scale.ts#L61) |
-| `writeDraftCoreVelocityBatch` | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L33) |
-| `writeOstfpAudioCompSelection` | [package.ts](../../../../sdk/typescript/src/package.ts#L5336) |
-| `writeOstfpCompOutputVelocities` | [package.ts](../../../../sdk/typescript/src/package.ts#L5154) |
-| `writeOstfpNoteSplits` | [package.ts](../../../../sdk/typescript/src/package.ts#L5182) |
-| `writeOstfpNoteVelocities` | [package.ts](../../../../sdk/typescript/src/package.ts#L5127) |
-| `writeOstfpScaleAdditions` | [package.ts](../../../../sdk/typescript/src/package.ts#L5169) |
-| `writeOstfpVelocityBatch` | [package.ts](../../../../sdk/typescript/src/package.ts#L5141) |
+| API | When to use | What you get | Declaration |
+|---|---|---|---|
+| `AiConnectionManager` | Reuse an authorized AI connection from a DAW or plug-in and check the same job after disconnecting. | Match the client, provider and scope to block late replies after disconnect and prevent duplicate submissions. | [ai-connection.ts](../../../../sdk/typescript/src/ai-connection.ts#L28) |
+| `ArtifactIdentity` | Identify the exact bytes received from another application. | Compare SHA-256 digests. An artifact identity also includes the total byte length. | [index.ts](../../../../sdk/typescript/src/index.ts#L17) |
+| `AudioModelPlaybackError` | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. | [package.ts](../../../../sdk/typescript/src/package.ts#L4872) |
+| `BaselineAudioRenderReplayOptions` | Reproduce and verify a render projection to 5.4. | Rerun the projection and compare documents and references for a selected render or the whole inspection. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1095) |
+| `BaselinePreparedSessionProjection` | Let another participant verify a session projected for a 5.4 host. | Reissue the state history in version 0.7. Supply the participant list separately to verify the projection. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L873) |
+| `BaselineSessionEventEvidence` | Decide whether to accept a participant's state change. | Check the 0.7 event against the revision held by the host. | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L383) |
+| `BaselineSessionParticipant` | Prepare a shared score for session participants using 5.4. | Create a prepared 0.7 snapshot linking participants and score, without specifying a start position. | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L377) |
+| `ByteSequence` | Keep the original bytes while inspecting or editing a document. | Retain the bytes within the specified limit and read ranges from them later. | [index.ts](../../../../sdk/typescript/src/index.ts#L36) |
+| `CoreInspection` | Display a score's basic information while retaining its original bytes. | Read a supported Core score's title, version, PPQ and unmodified byte sequence. | [core.ts](../../../../sdk/typescript/src/core.ts#L16) |
+| `CoreLyricWindow` | Send a selected vocal passage to another editor with its lyrics. | Read the notes, including those with no lyrics, the alignment groups and a lookup from unit ID to text. | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1803) |
+| `CoreSubtitleEditPreview` | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. | [core.ts](../../../../sdk/typescript/src/core.ts#L207) |
+| `CoreSubtitlePresenceEditPreview` | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. | [core.ts](../../../../sdk/typescript/src/core.ts#L215) |
+| `CoreTakeGroupDiagnostic` | Check takes and the saved comp before switching takes. | Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors. | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1324) |
+| `CoreTitleEditPreview` | Preview a title change before committing the edit. | Compare the before and after identities. For a package, also check the impact on related documents. | [core.ts](../../../../sdk/typescript/src/core.ts#L148) |
+| `CoreVisitNote` | Distinguish repeated appearances of one written note. | Use Visit ID and playback position for each occurrence. Trace its source clip, note ID and original interval through the note. | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1706) |
+| `CoreWindowAlignment` | Show where a singer sustains one syllable across several notes. | Read the original lists of note and lyric-unit IDs, including notes outside the window, and the voice ID when present. | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1795) |
+| `CoreWindowMidiEvent` | Inspect simultaneous messages by type, authored channel and target note. | Read the source tick, clip offset, raw fields for the message type and any authored channel, order and target note ID. | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1924) |
+| `CoreWindowNote` | Find saved notes sounding in a piano-roll selection. | Read each overlapping note's track, clip, pitch or drum slot and original start and end ticks, including notes that began before the selection. | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1607) |
+| `CoreWindowPhoneme` | Pass a timed phoneme to another editor without guessing its pronunciation. | Inspect the symbol and alphabet alongside the unit ID, optional note ID, timing and authored tie order. | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1852) |
+| `Diagnostic` | Handle read errors according to their cause. | Stable diagnostic codes distinguish limits from invalid input and help decide what to report or retry. | [errors.ts](../../../../sdk/typescript/src/errors.ts#L19) |
+| `DiagnosticCode` | Handle read errors according to their cause. | Stable diagnostic codes distinguish limits from invalid input and help decide what to report or retry. | [errors.ts](../../../../sdk/typescript/src/errors.ts#L2) |
+| `DraftAudioModelDeferredRender` | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. | [package.ts](../../../../sdk/typescript/src/package.ts#L3026) |
+| `DraftAudioModelDiagnostic` | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. | [package.ts](../../../../sdk/typescript/src/package.ts#L3021) |
+| `DraftAudioRenderMigrationDiagnostic` | Check that renders migrated from 5.4 still point to the correct assets. | Inspect the whole set or recheck one render against the source project to locate mismatches. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1084) |
+| `DraftAudioRenderProvenanceDiagnostic` | Trace an audio render through several migrations. | Follow provenance within the supplied search bound and inspect the verified steps and diagnostics. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1467) |
+| `DraftAudioRenderProvenanceHop` | Trace an audio render through several migrations. | Follow provenance within the supplied search bound and inspect the verified steps and diagnostics. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1463) |
+| `DraftAudioRenderProvenanceLimits` | Trace an audio render through several migrations. | Follow provenance within the supplied search bound and inspect the verified steps and diagnostics. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1456) |
+| `DraftCandidateReportReissueError` | Find why a replacement candidate's report cannot be reissued. | Distinguish the errors that blocked reissue in the caller. | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L507) |
+| `DraftClipVelocityEdit` | Apply note velocity edits across several clips together. | Match clips and notes to their owners, then use per-clip changes in a batch write. | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L25) |
+| `DraftEvidenceInput` | Attach evidence to the project and identify what it describes. | Bind evidence to the source and specify its role when adding it to the package. | [native-evidence.ts](../../../../sdk/typescript/src/native-evidence.ts#L7) |
+| `DraftGenerationArtifacts` | Share an AI arrangement as a candidate for comparison or adoption. | Create or inspect the candidate document and its evidence. The caller supplies the generated notes or audio. | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L109) |
+| `DraftGenerationInput` | Check the input documents and song before submitting a generation job. | Inspect the versioned generation Context or input binding to identify the referenced song. | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L11) |
+| `DraftNoteSplit` | Receive a proposal to split a sustained note into several attacks. | Read the start, end and velocity of each segment derived from the source note. | [tool-note-split.ts](../../../../sdk/typescript/src/tool-note-split.ts#L13) |
+| `DraftOstfpBaselineProjectionOptions` | Open a supported production project in a 5.4 application. | Create a 5.4 package with the active member references rebound. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L878) |
+| `DraftOstfpScaleHost` | Integrate scale edits on a selection with host commit and Undo. | Retain the selection revision and project state to distinguish a proposal from a saved edit. | [tool-scale-host.ts](../../../../sdk/typescript/src/tool-scale-host.ts#L10) |
+| `DraftOwnedVelocityChange` | See which notes a proposed velocity change would affect. | Match each target note to its proposed velocity and check selection and ownership. | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L192) |
+| `DraftScaleAddition` | Check where a proposed scale would be placed in the selected bars. | Compare its ID, start and duration with the existing scale layout. | [tool-scale.ts](../../../../sdk/typescript/src/tool-scale.ts#L6) |
+| `DraftScalePlacement` | Check where a proposed scale would be placed in the selected bars. | Compare its ID, start and duration with the existing scale layout. | [tool-scale.ts](../../../../sdk/typescript/src/tool-scale.ts#L14) |
+| `DraftScoreMetadataEditOptions` | Change a draft score title or subtitle and keep dependent documents consistent. | Apply supported metadata edits and reissue evidence. Edit options govern associated renders. | [package.ts](../../../../sdk/typescript/src/package.ts#L3163) |
+| `DraftSessionInput` | Prepare the same starting material for all musicians. | Create a prepared session snapshot and attach it to a package while preserving the other members. | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L8) |
+| `DraftSplitNote` | Receive a proposal to split a sustained note into several attacks. | Read the start, end and velocity of each segment derived from the source note. | [tool-note-split.ts](../../../../sdk/typescript/src/tool-note-split.ts#L7) |
+| `DraftTimeCoordinate` | Convert a position in a draft score or project to another clock. | Evaluate the stored time map. Select the entry point for a standalone score or a package. | [native-time-map.ts](../../../../sdk/typescript/src/native-time-map.ts#L9) |
+| `DraftToolTake` | Edit velocities across a selection that changes take partway through. | Match each comp interval to its owning take to delimit the edit. | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L7) |
+| `DraftVelocityChange` | See which notes a proposed velocity change would affect. | Match each target note to its proposed velocity and check selection and ownership. | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L19) |
+| `DraftVelocityCompRegion` | Edit velocities across a selection that changes take partway through. | Match each comp interval to its owning take to delimit the edit. | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L68) |
+| `DraftVelocityHost` | Manage velocity previews, commits and Undo in a host. | Keep proposals bound to their project and revision from selection through Undo. | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L368) |
+| `DraftVelocityOwnerNotes` | Split an edit selection by take or track owner. | Get the target notes and time intervals for each owner before editing. | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L182) |
+| `DraftVelocityOwnerSpan` | Split an edit selection by take or track owner. | Get the target notes and time intervals for each owner before editing. | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L60) |
+| `DraftVelocityScopeNote` | Determine which notes can be edited in a track, take or selection. | Identify the target tick range and notes for a velocity proposal. | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L54) |
+| `DraftVelocityWriteTarget` | Apply note velocity edits across several clips together. | Match clips and notes to their owners, then use per-clip changes in a batch write. | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L187) |
+| `EfficientCheckpointRecord` | Resume an interrupted edit transaction. | Read, write or store a checkpoint. Choose a compatible storage adapter when using SQLite. | [efficient_checkpoint_storage.ts](../../../../sdk/typescript/src/efficient_checkpoint_storage.ts#L4) |
+| `EfficientCheckpointStorage` | Resume an interrupted edit transaction. | Read, write or store a checkpoint. Choose a compatible storage adapter when using SQLite. | [efficient_checkpoint_storage.ts](../../../../sdk/typescript/src/efficient_checkpoint_storage.ts#L10) |
+| `EfficientCheckpointWrite` | Resume an interrupted edit transaction. | Read, write or store a checkpoint. Choose a compatible storage adapter when using SQLite. | [efficient_checkpoint_storage.ts](../../../../sdk/typescript/src/efficient_checkpoint_storage.ts#L17) |
+| `EfficientCommitHost` | Manage progress and commits for multiple edit requests in a host. | Retain transactions and commit results to handle retried requests. | [efficient_commit.ts](../../../../sdk/typescript/src/efficient_commit.ts#L46) |
+| `EfficientCommitReceipt` | Return the outcome of an edit commit request. | Create or read a response carrying the commit result and its receipt. | [efficient_commit.ts](../../../../sdk/typescript/src/efficient_commit.ts#L11) |
+| `EfficientInventoryRequest` | Read a collaborator's inventory request. | Inspect what was requested to prepare the response. | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L18) |
+| `EfficientTransactionSnapshot` | Query the state of an earlier edit transaction. | Return the specified transaction's state using the request and its state snapshot. | [efficient_transactions.ts](../../../../sdk/typescript/src/efficient_transactions.ts#L12) |
+| `EfficientTransactionStore` | Manage progress and commits for multiple edit requests in a host. | Retain transactions and commit results to handle retried requests. | [efficient_transactions.ts](../../../../sdk/typescript/src/efficient_transactions.ts#L31) |
+| `EqualityObserver` | Recheck a reproducibility report against actual data. | Evaluate the match conditions using verified references. | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L844) |
+| `ExpressionVelocityReview` | Use expression to propose a MIDI note velocity. | Evaluate velocity for supported Expression conditions. Use a write operation to edit the stored note. | [expression.ts](../../../../sdk/typescript/src/expression.ts#L142) |
+| `ExternalOstfSession` | Share a song among several extensions in a DAW without OSTF integration. | Use one manager for scoped views, revision-checked edits, Undo and conditional saving. | [external-session.ts](../../../../sdk/typescript/src/external-session.ts#L10) |
+| `GenerationCandidateDiagnostic` | Show a generation failure or candidate issue to the user. | Read diagnostics attached to a notification or candidate and display them with the corresponding job or candidate. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1061) |
+| `GenerationProjectArtifactInspection` | Inspect project materials referenced by a generation exchange. | Inspect supplied materials for comparison with candidate or request references. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L23) |
+| `GenerationProviderJob` | Track a generation job from a client or service. | Keep requests associated with their jobs when handling state and replies. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L2019) |
+| `GenerationSubmissionLedger` | Handle a resubmitted generation request. | Use intake history and its decision to relate the new submission to an earlier one. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1085) |
+| `ImplementationOfferRequest` | Choose an implementation that meets the required operation and conditions. | Inspect each requirement for a named offer or select the first fully matching offer in declaration order. | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1283) |
+| `ImplementationOfferRequirement` | Choose an implementation that meets the required operation and conditions. | Inspect each requirement for a named offer or select the first fully matching offer in declaration order. | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1274) |
+| `InventoryMemberAvailability` | Decide which assets to acquire for a transfer. | Check member identities and availability to select the missing items. | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L108) |
+| `LiteCollapseError` | Explain which parts of a score cannot be sent as Lite. | Read the unsupported elements and reasons, then decide whether to send the Core score instead. | [lite.ts](../../../../sdk/typescript/src/lite.ts#L522) |
+| `LiteCollapseIssue` | Explain which parts of a score cannot be sent as Lite. | Read the unsupported elements and reasons, then decide whether to send the Core score instead. | [lite.ts](../../../../sdk/typescript/src/lite.ts#L514) |
+| `LiteCollapseReason` | Explain which parts of a score cannot be sent as Lite. | Read the unsupported elements and reasons, then decide whether to send the Core score instead. | [lite.ts](../../../../sdk/typescript/src/lite.ts#L512) |
+| `LiteConversionLocations` | Send a Lite song to another DAW as a Core file. | Identify both source and result, and save the Core bytes. | [lite.ts](../../../../sdk/typescript/src/lite.ts#L14) |
+| `LiteOmittedSongField` | Allow selected song information to be omitted when exchanging Lite. | Project with explicitly allowed Song omissions. Choose strict conversion for a lossless round trip. | [lite.ts](../../../../sdk/typescript/src/lite.ts#L49) |
+| `LiteWindowNote` | Show the notes in the visible bars of a Lite melody. | Get original start and end ticks at 960 PPQ, pitch and any authored velocity. | [lite-note-window.ts](../../../../sdk/typescript/src/lite-note-window.ts#L4) |
+| `MigratedGenerationSelection` | Find the previous request and candidate behind a generation Context. | Link the selected past candidate to the evidence for the new Context. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L182) |
+| `ObservationEvidenceOptions` | Recheck a package observation using specified evidence. | Get a recomputed result from the package references and supplied external materials. | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L743) |
+| `OstfpAudioCropCheck` | Check the trim, gain and fades of a comped take. | Compare candidate and output regions using their IDs, status and expected frame ranges. | [package.ts](../../../../sdk/typescript/src/package.ts#L235) |
+| `OstfpAudioSelectionDiagnostic` | Check the trim, gain and fades of a comped take. | Compare candidate and output regions using their IDs, status and expected frame ranges. | [package.ts](../../../../sdk/typescript/src/package.ts#L154) |
+| `OstfpAudioVisitInspection` | Determine which take and passage plays during repetitions or jumps. | Map each Visit to its source-score interval and trace the selected comp and asset ranges. | [package.ts](../../../../sdk/typescript/src/package.ts#L249) |
+| `OstfpAudioVisitSegment` | Determine which take and passage plays during repetitions or jumps. | Map each Visit to its source-score interval and trace the selected comp and asset ranges. | [package.ts](../../../../sdk/typescript/src/package.ts#L201) |
+| `OstfpAudioVisitSlice` | Determine which take and passage plays during repetitions or jumps. | Map each Visit to its source-score interval and trace the selected comp and asset ranges. | [package.ts](../../../../sdk/typescript/src/package.ts#L218) |
+| `OstfpAutomationValue` | Show which parameter value applies at the playback cursor. | Associate the lane and control target with the value's source and evaluated result. | [package.ts](../../../../sdk/typescript/src/package.ts#L270) |
+| `OstfpFixedVisitEvents` | Schedule MIDI notes and events across finite Visit boundaries. | Relate note-on, note-off and discrete events in the Visit to their source tracks, clips and notes. | [package.ts](../../../../sdk/typescript/src/package.ts#L367) |
+| `OstfpInspection` | Explore the score and resources inside a project. | Open with the version-specific entry point to inspect embedded scores, members and resource references while retaining the original bytes. | [package.ts](../../../../sdk/typescript/src/package.ts#L390) |
+| `OstfpLimits` | Bound memory use when opening a large project. | Set limits appropriate to the caller on archive size, member count and decompressed data. | [zip.ts](../../../../sdk/typescript/src/zip.ts#L18) |
+| `OstfpLiveAudioInspection` | Select a take at playback using manual choices or activation order. | Supply live selection conditions to inspect the chosen comp, region and reasons for any fallback. | [package.ts](../../../../sdk/typescript/src/package.ts#L262) |
+| `OstfpLiveAudioOptions` | Select a take at playback using manual choices or activation order. | Supply live selection conditions to inspect the chosen comp, region and reasons for any fallback. | [package.ts](../../../../sdk/typescript/src/package.ts#L256) |
+| `OstfpMidiEntryOrder` | Determine the starting MIDI state after jumping into a song. | Inspect event order, bank, program, inherited values and uncertainties at the entry point. | [package.ts](../../../../sdk/typescript/src/package.ts#L342) |
+| `OstfpMidiEntryProgram` | Determine the starting MIDI state after jumping into a song. | Inspect event order, bank, program, inherited values and uncertainties at the entry point. | [package.ts](../../../../sdk/typescript/src/package.ts#L360) |
+| `OstfpMidiEntryState` | Determine the starting MIDI state after jumping into a song. | Inspect event order, bank, program, inherited values and uncertainties at the entry point. | [package.ts](../../../../sdk/typescript/src/package.ts#L350) |
+| `OstfpMidiEntryWarning` | Determine the starting MIDI state after jumping into a song. | Inspect event order, bank, program, inherited values and uncertainties at the entry point. | [package.ts](../../../../sdk/typescript/src/package.ts#L329) |
+| `OstfpNativePhase` | Find the source offset when starting playback inside an audio region. | Read start and end phase and fractional frames to choose boundary rounding and end-of-asset handling. | [package.ts](../../../../sdk/typescript/src/package.ts#L209) |
+| `OstfpNativeStateInspection` | Find the asset needed to restore a saved plug-in state. | Match the state asset to its device and check availability before handing it to the host. | [package.ts](../../../../sdk/typescript/src/package.ts#L176) |
+| `OstfpPlaybackAtInspection` | Show candidate regions and mute state at a given tick. | Follow the current selection and routing to determine which regions and channels can play. | [package.ts](../../../../sdk/typescript/src/package.ts#L307) |
+| `OstfpPlaybackAtRegion` | Show candidate regions and mute state at a given tick. | Follow the current selection and routing to determine which regions and channels can play. | [package.ts](../../../../sdk/typescript/src/package.ts#L279) |
+| `OstfpPlaybackInspection` | List the audio asset selected for each region of a song. | Use saved selections and reported problems to identify playable regions. | [package.ts](../../../../sdk/typescript/src/package.ts#L168) |
+| `OstfpPlaybackRegionInspection` | List the audio asset selected for each region of a song. | Use saved selections and reported problems to identify playable regions. | [package.ts](../../../../sdk/typescript/src/package.ts#L146) |
+| `OstfpPlaybackRouteAt` | Trace a channel's audio route to the master output. | Follow input and output connections to identify missing routes and other reported problems. | [package.ts](../../../../sdk/typescript/src/package.ts#L289) |
+| `OstfpPlaybackRoutingAt` | Trace a channel's audio route to the master output. | Follow input and output connections to identify missing routes and other reported problems. | [package.ts](../../../../sdk/typescript/src/package.ts#L301) |
+| `OstfpPortableDeviceInspection` | Inspect the graph and connections needed to run a device with Portable DSP. | Find output nodes, referenced resources and required sidechains for execution. | [package.ts](../../../../sdk/typescript/src/package.ts#L119) |
+| `OstfpPortableRoutingInspection` | Inspect the graph and connections needed to run a device with Portable DSP. | Find output nodes, referenced resources and required sidechains for execution. | [package.ts](../../../../sdk/typescript/src/package.ts#L112) |
+| `OstfpPrefixInspection` | Recognize the leading entries of an OSTFP archive during file detection. | Read the recognition result for mimetype and Manifest. Full member verification is a separate operation. | [ostfp.ts](../../../../sdk/typescript/src/ostfp.ts#L3) |
+| `OstfpProductionDeviceSlot` | Display the saved order and state of mixer inserts. | Inspect enabled and bypassed devices, including any plug-in and saved state declared for a slot. | [package.ts](../../../../sdk/typescript/src/package.ts#L422) |
+| `OstfpProductionRoute` | Trace a channel's audio route to the master output. | Follow input and output connections to identify missing routes and other reported problems. | [package.ts](../../../../sdk/typescript/src/package.ts#L130) |
+| `OstfpProductionRoutingInspection` | Trace a channel's audio route to the master output. | Follow input and output connections to identify missing routes and other reported problems. | [package.ts](../../../../sdk/typescript/src/package.ts#L138) |
+| `OstfpRenderAlternativeInspection` | Locate fallback audio when a plug-in is unavailable. | Find the asset's declared device or region and its availability. | [package.ts](../../../../sdk/typescript/src/package.ts#L183) |
+| `OstfpResourceMetadataIssue` | Find why an asset referenced by a graph or sidecar cannot be used. | Trace the source and target, resolution status and any metadata issue. | [package.ts](../../../../sdk/typescript/src/package.ts#L86) |
+| `OstfpResourceUseInspection` | Find why an asset referenced by a graph or sidecar cannot be used. | Trace the source and target, resolution status and any metadata issue. | [package.ts](../../../../sdk/typescript/src/package.ts#L93) |
+| `OstfpScoreSubtitleEditPreview` | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. | [package.ts](../../../../sdk/typescript/src/package.ts#L4087) |
+| `OstfpScoreSubtitlePresenceEditPreview` | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. | [package.ts](../../../../sdk/typescript/src/package.ts#L4089) |
+| `OstfpScoreTitleEditPreview` | Preview a title change before committing the edit. | Compare the before and after identities. For a package, also check the impact on related documents. | [package.ts](../../../../sdk/typescript/src/package.ts#L4086) |
+| `OstfpScoreTitleImpact` | Preview a title change before committing the edit. | Compare the before and after identities. For a package, also check the impact on related documents. | [package.ts](../../../../sdk/typescript/src/package.ts#L4067) |
+| `OstfpSidechainInspection` | Check which signal paths remain active under solo or sidechaining. | Inspect the selected source channels and sidechain connections and their enabled state. | [package.ts](../../../../sdk/typescript/src/package.ts#L104) |
+| `OstfpSoloInspection` | Check which signal paths remain active under solo or sidechaining. | Inspect the selected source channels and sidechain connections and their enabled state. | [package.ts](../../../../sdk/typescript/src/package.ts#L294) |
+| `OstfpStoredRenderersInspection` | Locate fallback audio when a plug-in is unavailable. | Find the asset's declared device or region and its availability. | [package.ts](../../../../sdk/typescript/src/package.ts#L196) |
+| `OstfpVelocityEditReview` | Identify dependent package documents before changing note velocities. | Read the package identity and see which documents need review and why. | [package.ts](../../../../sdk/typescript/src/package.ts#L5254) |
+| `OstfpVelocityEditReviewError` | Identify dependent package documents before changing note velocities. | Read the package identity and see which documents need review and why. | [package.ts](../../../../sdk/typescript/src/package.ts#L5260) |
+| `OstfpVisitPlaybackInspection` | Determine whether each track sounds on a repeat. | Inspect how the Visit is realized, solo state and routing to the master for that pass. | [package.ts](../../../../sdk/typescript/src/package.ts#L381) |
+| `OstfpVisitScoreTrackInspection` | Determine whether each track sounds on a repeat. | Inspect how the Visit is realized, solo state and routing to the master for that pass. | [package.ts](../../../../sdk/typescript/src/package.ts#L316) |
+| `PackageEvidenceRole` | Attach evidence to the project and identify what it describes. | Bind evidence to the source and specify its role when adding it to the package. | [package-evidence.ts](../../../../sdk/typescript/src/package-evidence.ts#L9) |
+| `PackagedObservationEvidenceOptions` | Recheck a package observation using specified evidence. | Get a recomputed result from the package references and supplied external materials. | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L749) |
+| `PcmComparisonUnavailableError` | Explain why two recordings cannot be compared | Inspect the mismatched sample rates, channel counts or frame counts of the two operands. | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L944) |
+| `ProjectSyncClient` | Updated the back view of the tool, I want to destroy the delayed response. | Use only the full view that corresponds to the latest notifications and subscriptions, and you can disable the view during cutting. | [tool-project-sync.ts](../../../../sdk/typescript/src/tool-project-sync.ts#L105) |
+| `ProjectSyncHost` | I want to inform you of the confirmed editing to multiple tools that open the same song. | Provide permitted views for each subscription and inform you about the latest modifications. Published by the host when the editing or undeo is confirmed. | [tool-project-sync.ts](../../../../sdk/typescript/src/tool-project-sync.ts#L11) |
+| `ProjectSyncSnapshot` | I would like to read the harmony outside the display range and so on with the same modification. | Get a subscription ID and modified reading-specific view. | [tool-project-sync.ts](../../../../sdk/typescript/src/tool-project-sync.ts#L4) |
+| `SDK_VERSION` | Check which SDK distribution is installed. | Read the running SDK version. Inspect its capability declaration for supported OSTF document versions. | [index.ts](../../../../sdk/typescript/src/index.ts#L2) |
+| `SdkError` | Handle read errors according to their cause. | Stable diagnostic codes distinguish limits from invalid input and help decide what to report or retry. | [errors.ts](../../../../sdk/typescript/src/errors.ts#L24) |
+| `SerialDspInvocation` | Choose PCM format and resource limits before running a serial DSP chain. | Specify sample rate, channel count, tail handling and budgets for processed frames and delay. | [dsp-render.ts](../../../../sdk/typescript/src/dsp-render.ts#L110) |
+| `ToolCapabilities` | Show only the tools that can edit the current selection. | Match the versions, operations and targets supported by both host and tool. | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L12) |
+| `ToolOperation` | Show only the tools that can edit the current selection. | Match the versions, operations and targets supported by both host and tool. | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L6) |
+| `ToolProposalRequest` | Request an edit proposal from different tools through the same contract. | Send the agreed operation and target to a compatible tool. The host commits the proposal it accepts. | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L17) |
+| `UnboundOstfpResource` | Locate the package asset referenced by a document resource ID. | Follow bindings by document, resource type and ID to find unresolved resources. | [package.ts](../../../../sdk/typescript/src/package.ts#L80) |
+| `addCandidateProductionHostExtension` | Save new host-extension settings in an existing production session. | Get a package with the extension added to a supported Production document. | [package.ts](../../../../sdk/typescript/src/package.ts#L5555) |
+| `addCoreSubtitle` | Add a subtitle to a score that has none. | Get the bytes of the score or project with the subtitle added. | [core.ts](../../../../sdk/typescript/src/core.ts#L269) |
+| `addOstfpScoreSubtitle` | Add a subtitle to a score that has none. | Get the bytes of the score or project with the subtitle added. | [package.ts](../../../../sdk/typescript/src/package.ts#L5110) |
+| `adoptDraftDspFallbackReplacement` | Adopt a generated candidate that uses a DSP fallback render. | Check the fallback asset and binding before proceeding with supported adoption. | [native-adoption.ts](../../../../sdk/typescript/src/native-adoption.ts#L91) |
+| `adoptDraftGenerationCandidate` | Adopt a reviewed generation candidate into a project. | Check adoption conditions and obtain the resulting state. Use validation for inspection alone. | [native-adoption.ts](../../../../sdk/typescript/src/native-adoption.ts#L60) |
+| `adoptDraftRenderReplacementCandidate` | Replace an older render with a verified candidate. | Get the adoption state of the supported render exchange. | [native-adoption.ts](../../../../sdk/typescript/src/native-adoption.ts#L75) |
+| `advanceEfficientProposalStatus` | Track an edit proposal and tell a peer its current state. | Initialize the state, record a transition or inspect the received state. Diagnostics identify invalid states. | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L1375) |
+| `appendCandidateHistorySnapshot` | Keep a checkpoint to restore the current project. | Store the input ZIP as named history. Operations that reissue evidence update the corresponding materials as well. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L369) |
+| `appendCandidateHistorySnapshotAndReissueEvidence` | Keep a checkpoint to restore the current project. | Store the input ZIP as named history. Operations that reissue evidence update the corresponding materials as well. | [package.ts](../../../../sdk/typescript/src/package.ts#L3133) |
+| `assembleEfficientBlob` | Reconstruct an asset received in fragments. | Recover verified asset bytes from the fragments or their reconstruction recipe. | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L430) |
+| `attachBaselineGenerationContext` | Deliver a generated 5.4 Context with the project. | Get a package that contains the specified Context and can be read by another app. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L287) |
+| `attachDraftPackageEvidence` | Attach evidence to the project and identify what it describes. | Bind evidence to the source and specify its role when adding it to the package. | [package.ts](../../../../sdk/typescript/src/package.ts#L3088) |
+| `attachDraftSessionSnapshot` | Prepare the same starting material for all musicians. | Create a prepared session snapshot and attach it to a package while preserving the other members. | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L266) |
+| `authorBaselineGenerationContext` | Specify the input song for a 5.4 generation service. | Create a Context bound to the specified song snapshot. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L259) |
+| `authorBaselinePreparedSession` | Prepare a shared score for session participants using 5.4. | Create a prepared 0.7 snapshot linking participants and score, without specifying a start position. | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L678) |
+| `authorBaselineProjectionProvenance` | Show a third party where a 5.4 projection came from. | Reproduce the projection and create an external report linking it to the source bytes. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1191) |
+| `authorDraftEvidence` | Attach evidence to the project and identify what it describes. | Bind evidence to the source and specify its role when adding it to the package. | [native-evidence.ts](../../../../sdk/typescript/src/native-evidence.ts#L14) |
+| `authorDraftGenerationCandidate` | Share an AI arrangement as a candidate for comparison or adoption. | Create or inspect the candidate document and its evidence. The caller supplies the generated notes or audio. | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L520) |
+| `authorDraftGenerationOutcome` | Record which candidate a generation request returned. | Create an Outcome or validate it against the supplied request and candidate materials. | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L114) |
+| `authorDraftGenerationRequest` | Request generation for a song and verify the source on receipt. | Create a Request or validate its correspondence with the supplied Context and ZIP. | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L54) |
+| `authorDraftSessionSnapshot` | Prepare the same starting material for all musicians. | Create a prepared session snapshot and attach it to a package while preserving the other members. | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L48) |
+| `authorMigratedGenerationContext` | Use a migrated song as input to another generation request. | Create a new Context checked against the earlier snapshot. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L151) |
+| `authorMigratedGenerationRequest` | Issue a generation request for the migrated Context. | Retain the new Request and its link to the earlier request separately. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L236) |
+| `authorMigratedReproducibilitySubject` | Carry reproducibility records forward after changing a file version. | Keep the old observation in history and issue a new claim marked unverified. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L767) |
+| `checkEfficientProposalResources` | Check that the assets required to accept a change are available. | Match the required resources and identify what still needs to be obtained. | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L1240) |
+| `checkImplementationOffer` | Choose an implementation that meets the required operation and conditions. | Inspect each requirement for a named offer or select the first fully matching offer in declaration order. | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1307) |
+| `collapseToLite` | Share a regular score as a smaller Lite file. | Get Lite when expansion can recover the original logical content. Choose the entry point for a Core value or serialized bytes. | [lite.ts](../../../../sdk/typescript/src/lite.ts#L548) |
+| `commitBaselineSessionStateEvent` | Record session changes and read them back after a restart. | Initialize a history, commit accepted events and retrieve the recorded history. | [baseline-session-storage.ts](../../../../sdk/typescript/src/baseline-session-storage.ts#L74) |
+| `commitGenerationProviderCandidate` | Record a candidate on the job before returning it from a service. | Obtain the commit result and hand over the candidate linked to its request. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L2185) |
+| `commitGenerationProviderJobState` | Commit progress or termination on a generation service. | Get the committed state update for later queries. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L2292) |
+| `commitGenerationProviderSubmit` | Record a request accepted by a generation service. | Get the committed intake result for subsequent job queries. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L2133) |
+| `compareCandidateFrameDurationLimit` | Check whether a musical interval fits a generation request's duration limit. | Compare the limit with frames, a source-score range or a performance Visit on the supported clock. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1417) |
+| `compareCandidateSourceDurationLimit` | Check whether a musical interval fits a generation request's duration limit. | Compare the limit with frames, a source-score range or a performance Visit on the supported clock. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1392) |
+| `compareDraftVisitDurationLimit` | Check whether a musical interval fits a generation request's duration limit. | Compare the limit with frames, a source-score range or a performance Visit on the supported clock. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1433) |
+| `convertCoreToLite` | Share a regular score as a smaller Lite file. | Get Lite when expansion can recover the original logical content. Choose the entry point for a Core value or serialized bytes. | [lite.ts](../../../../sdk/typescript/src/lite.ts#L38) |
+| `convertLiteToCore` | Send a Lite song to another DAW as a Core file. | Identify both source and result, and save the Core bytes. | [lite.ts](../../../../sdk/typescript/src/lite.ts#L27) |
+| `convertOstfpToLite` | Check whether a packaged score can be exchanged as Lite. | Try conversion with explicit wrapper handling and retain the source project's identity. | [lite.ts](../../../../sdk/typescript/src/lite.ts#L125) |
+| `correlateGenerationCandidate` | Check that a candidate arrangement belongs to the expected job. | Compare the candidate identity with the original request and job. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1888) |
+| `correlateGenerationOffer` | Check a service's offer against a request. | Use the capability match to decide where to send the request. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1297) |
+| `createGenerationExchangeAiAdapter` | Send an approved Generation Exchange request through a shared AI connection. | Create an adapter that sends a frozen Submit and correlates the status and cancellation of the same request. | [generation-ai-adapter.ts](../../../../sdk/typescript/src/generation-ai-adapter.ts#L15) |
+| `describeCapabilities` | Discover SDK capabilities when an application starts. | Read this binding's declared operations and conditions as UTF-8. | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L16) |
+| `draftVst3ToolDiscoveryId` | Discover an OSTF tool by its public interface ID. | Exchange the capability descriptor, check its size and contents, and read the operations the plug-in declares. | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L4) |
+| `encodeDraftScaleContext` | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. | [tool-scale.ts](../../../../sdk/typescript/src/tool-scale.ts#L53) |
+| `encodeDraftToolProposalRequest` | Request an edit proposal from different tools through the same contract. | Send the agreed operation and target to a compatible tool. The host commits the proposal it accepts. | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L38) |
+| `evaluateDraftCoreTimeMap` | Convert a position in a draft score or project to another clock. | Evaluate the stored time map. Select the entry point for a standalone score or a package. | [native-time-map.ts](../../../../sdk/typescript/src/native-time-map.ts#L52) |
+| `evaluateDraftOstfpTimeMap` | Convert a position in a draft score or project to another clock. | Evaluate the stored time map. Select the entry point for a standalone score or a package. | [native-time-map.ts](../../../../sdk/typescript/src/native-time-map.ts#L57) |
+| `expandLite` | Use a compact chord chart or melody in an application that reads Core. | Get a Core score with bars and chords expanded into tick intervals. The byte-input operation also retains the original Lite file. | [lite.ts](../../../../sdk/typescript/src/lite.ts#L415) |
+| `expandLiteBytes` | Use a compact chord chart or melody in an application that reads Core. | Get a Core score with bars and chords expanded into tick intervals. The byte-input operation also retains the original Lite file. | [lite.ts](../../../../sdk/typescript/src/lite.ts#L8) |
+| `extractDraftOstfpBaselineBlockedCompanions` | Retain sidecar documents that a 5.4 projection cannot represent. | Extract those members along with the identity of the original ZIP. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L820) |
+| `extractOstfpInterchangeOriginal` | Recover the original external file retained during import. | Get the bytes and identity of the selected source in its original media format. | [package.ts](../../../../sdk/typescript/src/package.ts#L2820) |
+| `extractOstfpMigrationEvidence` | Find the evidence that needs reissuing after migration. | Check the source materials, references and assets to extract the evidence recorded in 5.4. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L47) |
+| `extractOstfpMigrationReviewCompanions` | Keep sidecars that need human review after migration. | Extract the relevant 5.4 members as original bytes before rebinding references. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L833) |
+| `identifyBytes` | Identify the exact bytes received from another application. | Compare SHA-256 digests. An artifact identity also includes the total byte length. | [index.ts](../../../../sdk/typescript/src/index.ts#L114) |
+| `initializeBaselineSessionHistory` | Record session changes and read them back after a restart. | Initialize a history, commit accepted events and retrieve the recorded history. | [baseline-session-storage.ts](../../../../sdk/typescript/src/baseline-session-storage.ts#L56) |
+| `initializeDraftAdoption` | Track adoption of a generated candidate from its starting state. | Create an adoption checkpoint and read the saved adoption state later. | [native-adoption.ts](../../../../sdk/typescript/src/native-adoption.ts#L54) |
+| `inspectBaselineSessionStateEvent` | Decide whether to accept a participant's state change. | Check the 0.7 event against the revision held by the host. | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L390) |
+| `inspectBoundInventory` | Check the received inventory against local files. | Find the verified scope by comparing the inventory with the supplied materials. | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L186) |
+| `inspectCandidateAudioCompSelection` | Identify renders affected by choosing another vocal take. | Find the saved comp ID and the render references to review. | [package.ts](../../../../sdk/typescript/src/package.ts#L5455) |
+| `inspectCandidateGenerationInput` | Check the input documents and song before submitting a generation job. | Inspect the versioned generation Context or input binding to identify the referenced song. | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L27) |
+| `inspectCore` | Display a score's basic information while retaining its original bytes. | Read a supported Core score's title, version, PPQ and unmodified byte sequence. | [core.ts](../../../../sdk/typescript/src/core.ts#L25) |
+| `inspectCoreMigrationSource` | Find blockers before migrating an older score. | Inspect the original, its version, declared assets and migration blockers. | [validation.ts](../../../../sdk/typescript/src/validation.ts#L617) |
+| `inspectDraftAudioRenderProvenance` | Trace an audio render through several migrations. | Follow provenance within the supplied search bound and inspect the verified steps and diagnostics. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1473) |
+| `inspectDraftCandidateRenderDependencies` | Check which assets and documents a candidate render depends on. | List the referenced dependencies to select inputs for verification. | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L358) |
+| `inspectDraftCoreCompNoteLinks` | Trace a comp output note back to its source take. | Use the take-to-output mapping to identify the output note to edit. | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L83) |
+| `inspectDraftHistoryProject` | Inspect a 5.4 package saved in project history. | Read the historical ZIP with a separate size bound. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L316) |
+| `inspectDraftHistorySnapshot` | Reopen a draft project from immediately before an edit. | Select and inspect the desired snapshot. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L353) |
+| `inspectDraftOstfpBaselineCompanions` | Check which sidecar documents can be projected to 5.4. | Identify documents that block projection and the reasons. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L815) |
+| `inspectEditionGenerationContext` | Check the input documents and song before submitting a generation job. | Inspect the versioned generation Context or input binding to identify the referenced song. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L343) |
+| `inspectEditionOstfp` | Open a released 6.0 project with its associated documents. | Access the project after checking Manifest 2.0.0 and its bindings to supported documents. | [package.ts](../../../../sdk/typescript/src/package.ts#L3016) |
+| `inspectEfficientBlobChunk` | Inspect chunks of a transferred asset. | Read each chunk's identity and position in the target asset. | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L404) |
+| `inspectEfficientBlobRequest` | Read the byte range a peer needs from a large asset. | Use the Blob request to determine which bytes to send. | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L392) |
+| `inspectEfficientCommitRequest` | Inspect an incoming commit request in the host. | Read the requested target and conditions before comparing them with current state. | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L1419) |
+| `inspectEfficientCommitResult` | Return the outcome of an edit commit request. | Create or read a response carrying the commit result and its receipt. | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L1427) |
+| `inspectEfficientFragmentRequest` | Return only the portion of a score requested by a peer. | Identify the request target and fragment-selection conditions. | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L548) |
+| `inspectEfficientFragmentResponse` | Check a fragment response before using its contents. | Read the fragment response and pass the comparison source to the validator to check values. | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L711) |
+| `inspectEfficientInventoryRequest` | Read a collaborator's inventory request. | Inspect what was requested to prepare the response. | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L68) |
+| `inspectEfficientInventoryResponse` | Inspect what a received project inventory covers. | Read the declared transfer targets before fetching assets. | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L196) |
+| `inspectEfficientProposal` | Exchange proposed song edits with a collaborator. | Create a proposal when sending, inspect its target and changes on receipt, then let the host commit accepted edits. | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L944) |
+| `inspectEfficientProposalStatus` | Track an edit proposal and tell a peer its current state. | Initialize the state, record a transition or inspect the received state. Diagnostics identify invalid states. | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L1355) |
+| `inspectEfficientTransactionRequest` | Query the state of an earlier edit transaction. | Return the specified transaction's state using the request and its state snapshot. | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L1336) |
+| `inspectGenerationCancellationReply` | Answer a generation job status query or cancellation request. | The service produces a reply. The caller can inspect the reported state or cancellation decision. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1736) |
+| `inspectGenerationCandidateBinding` | Check that a candidate arrangement belongs to the expected job. | Compare the candidate identity with the original request and job. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1835) |
+| `inspectGenerationCapabilities` | Choose a generation service for a request. | Read the features and conditions declared by the provider. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1266) |
+| `inspectGenerationClientJob` | Track a generation job from a client or service. | Keep requests associated with their jobs when handling state and replies. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L2006) |
+| `inspectGenerationDiagnostic` | Show a generation failure or candidate issue to the user. | Read diagnostics attached to a notification or candidate and display them with the corresponding job or candidate. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1970) |
+| `inspectGenerationJobHistory` | Trace a generation job's state changes. | Read recorded transitions, intermediate updates and the terminal result. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1919) |
+| `inspectGenerationJobState` | Show progress during a long generation job. | Read the job state, progress and updates for display. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1688) |
+| `inspectGenerationProjectArtifact` | Inspect project materials referenced by a generation exchange. | Inspect supplied materials for comparison with candidate or request references. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L29) |
+| `inspectGenerationStatusReply` | Answer a generation job status query or cancellation request. | The service produces a reply. The caller can inspect the reported state or cancellation decision. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1768) |
+| `inspectGenerationSubmission` | Check what a submitted generation request refers to. | Trace the submission and request identities to detect a mix-up with another request. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1654) |
+| `inspectGenerationSubmitBinding` | Check what a submitted generation request refers to. | Trace the submission and request identities to detect a mix-up with another request. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L65) |
+| `inspectImplementationProfile` | Find out what another app declares it supports. | Inspect its profile and local references to identify candidate capabilities. | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L193) |
+| `inspectImplementationProfileEvidence` | Check the structure and references of evidence supporting a capability claim. | Graph inspection follows relationships inside the document. Supply the external evidence when checking an implementation profile. | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L268) |
+| `inspectMigratedGenerationLineage` | Find the previous request and candidate behind a generation Context. | Link the selected past candidate to the evidence for the new Context. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L174) |
+| `inspectNativeCoreCandidate` | Open a standalone score specifically as Core 6.0.0. | Inspect the header and supported scope, and retrieve the original bytes and basic information. | [validation.ts](../../../../sdk/typescript/src/validation.ts#L163) |
+| `inspectNativeCoreDraft` | Open an early experimental Core document. | Use the reader for the draft identifier to obtain the original bytes and a score overview. | [validation.ts](../../../../sdk/typescript/src/validation.ts#L159) |
+| `inspectNativeOstfpCandidate` | Open a project written in a specific candidate or early draft version. | Inspect supported content and access the original package and embedded documents. | [package.ts](../../../../sdk/typescript/src/package.ts#L3010) |
+| `inspectNativeOstfpDraft` | Open a project written in a specific candidate or early draft version. | Inspect supported content and access the original package and embedded documents. | [package.ts](../../../../sdk/typescript/src/package.ts#L3004) |
+| `inspectOstfp` | Explore the score and resources inside a project. | Open with the version-specific entry point to inspect embedded scores, members and resource references while retaining the original bytes. | [package.ts](../../../../sdk/typescript/src/package.ts#L2758) |
+| `inspectOstfpAudioCompSelection` | Identify renders affected by choosing another vocal take. | Find the saved comp ID and the render references to review. | [package.ts](../../../../sdk/typescript/src/package.ts#L5462) |
+| `inspectOstfpHostInventory` | List documents and assets a host must handle before loading. | List the package contents. The host retrieves external assets. | [ostfp-host-inventory.ts](../../../../sdk/typescript/src/ostfp-host-inventory.ts#L17) |
+| `inspectOstfpMigrationSource` | Assess an older project before migration. | Inspect the original, score and package versions, documents, assets and blockers. | [package.ts](../../../../sdk/typescript/src/package.ts#L3993) |
+| `inspectOstfpPrefix` | Recognize the leading entries of an OSTFP archive during file detection. | Read the recognition result for mimetype and Manifest. Full member verification is a separate operation. | [ostfp.ts](../../../../sdk/typescript/src/ostfp.ts#L11) |
+| `inspectOstfpProductionHostExtension` | Pass production host-extension data to a compatible adapter. | Identify the extension payload and its document. The adapter interprets its internal format. | [package.ts](../../../../sdk/typescript/src/package.ts#L5282) |
+| `inspectOstfpVelocityEditScope` | Identify dependent package documents before changing note velocities. | Read the package identity and see which documents need review and why. | [package.ts](../../../../sdk/typescript/src/package.ts#L5268) |
+| `inspectPackagedObservationAvailability` | Check whether the assets used for a reproducibility observation are available. | Match observation references to the evidence and see which assets the package provides. | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L356) |
+| `inspectScorePerformancePlanRoute` | Find the order of bars when a song repeats or jumps. | Map score positions to playback order using the Visits and intervals in the saved finite plan. | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L109) |
+| `inspectSuppliedCoreResource` | Check that a received file matches a standalone score resource by ID | Read the saved URI and the digest of the supplied bytes. A pin mismatch raises a diagnostic. | [validation.ts](../../../../sdk/typescript/src/validation.ts#L208) |
+| `inspectSuppliedOstfpExternalAsset` | Check whether a separately obtained audio asset is the one a project requires. | Compare bytes already obtained by the host with the declaration. The caller controls retrieval. | [ostfp-host-inventory.ts](../../../../sdk/typescript/src/ostfp-host-inventory.ts#L41) |
+| `interpretExpressionVelocity` | Use expression to propose a MIDI note velocity. | Evaluate velocity for supported Expression conditions. Use a write operation to edit the stored note. | [expression.ts](../../../../sdk/typescript/src/expression.ts#L147) |
+| `makeEfficientBlobChunk` | Send only the required part of a large asset. | Read the specified byte range. Use the chunk creation operation to package it for exchange. | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L523) |
+| `makeEfficientCommitResult` | Return the outcome of an edit commit request. | Create or read a response carrying the commit result and its receipt. | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L1451) |
+| `makeEfficientProposal` | Exchange proposed song edits with a collaborator. | Create a proposal when sending, inspect its target and changes on receipt, then let the host commit accepted edits. | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L900) |
+| `makeEfficientProposalStatus` | Track an edit proposal and tell a peer its current state. | Initialize the state, record a transition or inspect the received state. Diagnostics identify invalid states. | [efficient_transactions.ts](../../../../sdk/typescript/src/efficient_transactions.ts#L192) |
+| `makeFullProjectInventory` | List the files required to hand over a project. | Build a whole-package inventory and compare it with what the recipient already has. | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L111) |
+| `makeMusicalSnapshotInventory` | Share the contents of a musical snapshot for generation or collaboration. | Build a transfer inventory for the selected scope. Musical snapshots and whole projects have distinct scopes. | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L120) |
+| `matchesMigrationHistoryMember` | Verify that a history file is the recorded original. | Compare the declared identity with the actual bytes. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L417) |
+| `migrateCoreToNativeDraft` | Migrate a standalone 5.4 score to a supported 6.0 draft format. | Identify and retain both migrated Core and original 5.4 materials. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L478) |
+| `migrateCoreWithSuppliedResources` | Upgrade an older score together with locally supplied recordings | Match every resource by ID and recover the converted score with its original relative URIs and the checked files. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L423) |
+| `migrateDraftCoreToCandidate` | Migrate a draft score or package to the subsequent candidate format. | Get candidate-format output for the supported subset. Unchanged package members retain their original bytes. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L508) |
+| `migrateDraftOstfpToCandidate` | Migrate a draft score or package to the subsequent candidate format. | Get candidate-format output for the supported subset. Unchanged package members retain their original bytes. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L636) |
+| `migrateOstfpToNativeDraft` | Create a draft-format package from a 5.4 project. | Get a migrated ZIP for a supported version and trace it back to its source. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L559) |
+| `negotiateDraftTool` | Show only the tools that can edit the current selection. | Match the versions, operations and targets supported by both host and tool. | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L80) |
+| `openProject` | Open a score or project while retaining its original bytes. | Detect format and version from the bytes. Access the standalone score or use a package handle to reach its score and assets. | [package.ts](../../../../sdk/typescript/src/package.ts#L2786) |
+| `packageScore` | Give someone a standalone score as a project. | Get an OSTFP that preserves the original score, adds a Manifest and has been read back. | [package.ts](../../../../sdk/typescript/src/package.ts#L2765) |
+| `parseDraftNoteSplits` | Receive a proposal to split a sustained note into several attacks. | Read the start, end and velocity of each segment derived from the source note. | [tool-note-split.ts](../../../../sdk/typescript/src/tool-note-split.ts#L440) |
+| `parseDraftScaleAdditions` | Check where a proposed scale would be placed in the selected bars. | Compare its ID, start and duration with the existing scale layout. | [tool-scale.ts](../../../../sdk/typescript/src/tool-scale.ts#L133) |
+| `parseDraftToolDescription` | Discover an OSTF tool by its public interface ID. | Exchange the capability descriptor, check its size and contents, and read the operations the plug-in declares. | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L58) |
+| `parseDraftToolProposalRequest` | Request an edit proposal from different tools through the same contract. | Send the agreed operation and target to a compatible tool. The host commits the proposal it accepts. | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L25) |
+| `parseDraftVelocityChanges` | See which notes a proposed velocity change would affect. | Match each target note to its proposed velocity and check selection and ownership. | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L349) |
+| `pcmWaveS16leDecoder` | Identify the decoder used for a WAVE recording | Store this identifier in decodedAudio.decoderDescription for the corresponding bit depth. | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L928) |
+| `pcmWaveS24leDecoder` | Identify the decoder used for a WAVE recording | Store this identifier in decodedAudio.decoderDescription for the corresponding bit depth. | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L930) |
+| `planDraftVelocityClipEdits` | Apply note velocity edits across several clips together. | Match clips and notes to their owners, then use per-clip changes in a batch write. | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L197) |
+| `planNativeOstfpMigration` | Check whether a 5.4 project meets migration requirements. | Assess eligibility and coverage while preserving the original ZIP. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L28) |
+| `planOstfpGenerationReissue` | Prepare to rebind old generation requests or Context documents after migration. | Review request history and its associated materials to select items for reissue. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L86) |
+| `previewCoreSubtitleAddition` | Preview adding a subtitle to a song that has none. | Get a preview that can be compared with the original identity. | [core.ts](../../../../sdk/typescript/src/core.ts#L228) |
+| `previewCoreSubtitleEdit` | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. | [core.ts](../../../../sdk/typescript/src/core.ts#L221) |
+| `previewCoreSubtitleRemoval` | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. | [core.ts](../../../../sdk/typescript/src/core.ts#L236) |
+| `previewCoreTitleEdit` | Preview a title change before committing the edit. | Compare the before and after identities. For a package, also check the impact on related documents. | [core.ts](../../../../sdk/typescript/src/core.ts#L157) |
+| `previewOstfpScoreSubtitleAddition` | Preview adding a subtitle to a song that has none. | Get a preview that can be compared with the original identity. | [package.ts](../../../../sdk/typescript/src/package.ts#L5021) |
+| `previewOstfpScoreSubtitleEdit` | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. | [package.ts](../../../../sdk/typescript/src/package.ts#L5012) |
+| `previewOstfpScoreSubtitleRemoval` | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. | [package.ts](../../../../sdk/typescript/src/package.ts#L5030) |
+| `previewOstfpScoreTitleEdit` | Preview a title change before committing the edit. | Compare the before and after identities. For a package, also check the impact on related documents. | [package.ts](../../../../sdk/typescript/src/package.ts#L5003) |
+| `projectCandidateCoreToBaseline` | Send a supported 6.0 score to a DAW that reads 5.4. | Get a 5.4 Core projection for the subset that can reproduce the original score when migrated back. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L541) |
+| `projectCandidateOstfpToBaseline` | Open a supported production project in a 5.4 application. | Create a 5.4 package with the active member references rebound. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L890) |
+| `projectCoreToLite` | Allow selected song information to be omitted when exchanging Lite. | Project with explicitly allowed Song omissions. Choose strict conversion for a lossless round trip. | [lite.ts](../../../../sdk/typescript/src/lite.ts#L60) |
+| `projectDraftCoreToBaseline` | Send a supported 6.0 score to a DAW that reads 5.4. | Get a 5.4 Core projection for the subset that can reproduce the original score when migrated back. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L522) |
+| `projectDraftOstfpToBaseline` | Open a supported production project in a 5.4 application. | Create a 5.4 package with the active member references rebound. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L884) |
+| `projectDraftSessionLifecycleToBaseline` | Let another participant verify a session projected for a 5.4 host. | Reissue the state history in version 0.7. Supply the participant list separately to verify the projection. | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L605) |
+| `projectOstfpMusicalSnapshot` | Send musical state from the current production to an AI system. | Get a snapshot based on the score, active expression and DSP. Use the full-project inventory for a complete project transfer. | [musical-snapshot.ts](../../../../sdk/typescript/src/musical-snapshot.ts#L28) |
+| `projectOstfpToLite` | Export a score-only project as a Lite chart for the band | Omit only authorized song subtitles, descriptions or language lists and record where they came from. Attached assets or production documents stop the conversion. | [lite.ts](../../../../sdk/typescript/src/lite.ts#L135) |
+| `projectOstfpToScore` | Send only a project's score to another app. | Extract the current score and retain the original OSTFP separately. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1542) |
+| `readBaselineSessionHistory` | Record session changes and read them back after a restart. | Initialize a history, commit accepted events and retrieve the recorded history. | [baseline-session-storage.ts](../../../../sdk/typescript/src/baseline-session-storage.ts#L63) |
+| `readBlobRange` | Send only the required part of a large asset. | Read the specified byte range. Use the chunk creation operation to package it for exchange. | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L503) |
+| `readCoreLyricWindow` | Display the selected track’s lyrics alongside its notes in a vocal editor. | Find overlapping notes and follow the original IDs to see which notes share a syllable. | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1810) |
+| `readCoreMidiEventWindow` | Show CC, aftertouch and bend points for a selected clip in a controller lane. | Read each saved MIDI value and its original position within the selected passage. | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1940) |
+| `readCoreNoteWindow` | Find saved notes sounding in a piano-roll selection. | Read each overlapping note's track, clip, pitch or drum slot and original start and end ticks, including notes that began before the selection. | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1620) |
+| `readCorePhonemeWindow` | Show where a singer starts a consonant before the note. | Get each written phoneme with its complete score interval, clip offset and lyric unit. | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1866) |
+| `readCoreVisitNoteWindow` | Show the notes selected on each pass through a repeated bar. | For overlapping notes, read the Visit ID, source position, pitch or drum slot and playback start/end ticks after per-track fixed or silent Parts and cuts. | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1714) |
+| `readDraftAdoption` | Track adoption of a generated candidate from its starting state. | Create an adoption checkpoint and read the saved adoption state later. | [native-adoption.ts](../../../../sdk/typescript/src/native-adoption.ts#L32) |
+| `readDraftScaleContext` | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. | [tool-scale.ts](../../../../sdk/typescript/src/tool-scale.ts#L20) |
+| `readGenerationProviderSubmission` | Recover a generation reply lost after the provider accepted the request. | Read the saved job matching the authenticated requester and exact Submit bytes and recover its reply without starting another job. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L2329) |
+| `readLiteNoteWindow` | Show the notes in the visible bars of a Lite melody. | Get original start and end ticks at 960 PPQ, pitch and any authored velocity. | [lite-note-window.ts](../../../../sdk/typescript/src/lite-note-window.ts#L14) |
+| `readOstfpDocumentBytes` | Extract a specific score or sidecar exactly as stored. | Get the document bytes after checking the declared path and digest. | [package.ts](../../../../sdk/typescript/src/package.ts#L3969) |
+| `recomputeImplementationObservationEquality` | Recheck a reproducibility report against actual data. | Evaluate the match conditions using verified references. | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L817) |
+| `recomputeImplementationObservationPcm` | Measure the difference between recordings of different bit depths | Compare 16- and 24-bit WAVE recordings on the same amplitude scale for peak or RMS error. | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1159) |
+| `recomputePackagedObservation` | Recheck a package observation using specified evidence. | Get a recomputed result from the package references and supplied external materials. | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L754) |
+| `reconstructEfficientBlobRecipe` | Reconstruct an asset received in fragments. | Recover verified asset bytes from the fragments or their reconstruction recipe. | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L834) |
+| `recordPackagedEqualityObservation` | Record whether local assets match in the current observation. | Run the comparison under the supported fixed-version conditions and record its result. | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L853) |
+| `removeCandidateProductionHostExtension` | Remove one specified host extension from a project. | Get the package with the uniquely identified extension removed. | [package.ts](../../../../sdk/typescript/src/package.ts#L5585) |
+| `removeCoreSubtitle` | Remove a saved subtitle. | Get output with the subtitle field removed. | [core.ts](../../../../sdk/typescript/src/core.ts#L276) |
+| `removeOstfpScoreSubtitle` | Remove a saved subtitle. | Get output with the subtitle field removed. | [package.ts](../../../../sdk/typescript/src/package.ts#L5117) |
+| `renderPortableDspSerial` | Apply saved gain, delay, hard clipping or soft saturation to audio | Supply matching floating-point PCM, rate and channel count. Read the processed PCM, compensation, tail length and frames completed for partial output. | [dsp-render.ts](../../../../sdk/typescript/src/dsp-render.ts#L120) |
+| `replaceCandidateCoreTitle` | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. | [core.ts](../../../../sdk/typescript/src/core.ts#L193) |
+| `replaceCandidatePackageTitleAndReissueEvidence` | Keep evidence linked to the current Manifest after renaming a project. | Get the renamed package with the affected evidence bindings updated. | [package.ts](../../../../sdk/typescript/src/package.ts#L3124) |
+| `replaceCandidateProductionHostExtension` | Apply reviewed host-extension settings to a project. | Get a package with the extension payload updated. The host interprets it and decides compatibility. | [package.ts](../../../../sdk/typescript/src/package.ts#L5547) |
+| `replaceCandidateScoreTitle` | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. | [package.ts](../../../../sdk/typescript/src/package.ts#L3143) |
+| `replaceCoreSubtitle` | Correct the wording of an existing subtitle. | Get output containing the replacement subtitle. | [core.ts](../../../../sdk/typescript/src/core.ts#L262) |
+| `replaceCoreTitle` | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. | [core.ts](../../../../sdk/typescript/src/core.ts#L186) |
+| `replaceDraftPackageTitleAndReissueEvidence` | Keep evidence linked to the current Manifest after renaming a project. | Get the renamed package with the affected evidence bindings updated. | [package.ts](../../../../sdk/typescript/src/package.ts#L3108) |
+| `replaceDraftScoreTitleAndReissueEvidence` | Change a draft score title or subtitle and keep dependent documents consistent. | Apply supported metadata edits and reissue evidence. Edit options govern associated renders. | [package.ts](../../../../sdk/typescript/src/package.ts#L3115) |
+| `replaceMinimalOstfpScoreTitle` | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. | [package.ts](../../../../sdk/typescript/src/package.ts#L5089) |
+| `replaceOstfpScoreSubtitle` | Correct the wording of an existing subtitle. | Get output containing the replacement subtitle. | [package.ts](../../../../sdk/typescript/src/package.ts#L5103) |
+| `replaceOstfpScoreTitle` | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. | [package.ts](../../../../sdk/typescript/src/package.ts#L5096) |
+| `resolveDraftCoreCompOutputNotes` | Trace a comp output note back to its source take. | Use the take-to-output mapping to identify the output note to edit. | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L92) |
+| `resolveDraftCoreVelocityCompSpans` | Edit velocities across a selection that changes take partway through. | Match each comp interval to its owning take to delimit the edit. | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L74) |
+| `resolveDraftVelocityCompSpans` | Edit velocities across a selection that changes take partway through. | Match each comp interval to its owning take to delimit the edit. | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L159) |
+| `resolveDraftVelocityOwnerNotes` | Split an edit selection by take or track owner. | Get the target notes and time intervals for each owner before editing. | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L236) |
+| `resolveDraftVelocityOwnerSpans` | Split an edit selection by take or track owner. | Get the target notes and time intervals for each owner before editing. | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L251) |
+| `resolveDraftVelocityScope` | Determine which notes can be edited in a track, take or selection. | Identify the target tick range and notes for a velocity proposal. | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L312) |
+| `resolveDraftVelocityTargetRange` | Determine which notes can be edited in a track, take or selection. | Identify the target tick range and notes for a velocity proposal. | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L279) |
+| `resolveEfficientFragment` | Locate the local data requested in a fragment request. | Resolve the selector to prepare the response. | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L597) |
+| `respondGenerationProviderJob` | Answer a generation job status query or cancellation request. | The service produces a reply. The caller can inspect the reported state or cancellation decision. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L2231) |
+| `restoreCandidateHistorySnapshot` | Retrieve a project from an earlier edit. | Read the original ZIP bytes stored in the selected history member. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L393) |
+| `restoreCandidateMigrationSource` | Recover the original 5.4 project from a migration result. | Extract the source retained during migration to restore the original file. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L337) |
+| `restoreDraftHistorySnapshot` | Retrieve a project from an earlier edit. | Read the original ZIP bytes stored in the selected history member. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L359) |
+| `restoreDraftMigrationSource` | Recover the original 5.4 project from a migration result. | Extract the source retained during migration to restore the original file. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L331) |
+| `restoreEfficientBlobChunk` | Use a transferred chunk's payload as bytes. | Extract data from the received fragment for reconstruction. | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L422) |
+| `restoreGenerationProviderCheckpoint` | Resume a generation service after it stops. | Save a checkpoint and restore the service records from it on restart. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L2040) |
+| `sampleExpressionSourceLane` | Read an expression lane at a score position. | Evaluate the supported lane with its saved interpolation rule before applying the value to its target. | [expression.ts](../../../../sdk/typescript/src/expression.ts#L50) |
+| `saveEfficientCheckpoint` | Resume an interrupted edit transaction. | Read, write or store a checkpoint. Choose a compatible storage adapter when using SQLite. | [efficient_checkpoint_storage.ts](../../../../sdk/typescript/src/efficient_checkpoint_storage.ts#L23) |
+| `saveGenerationProviderCheckpoint` | Resume a generation service after it stops. | Save a checkpoint and restore the service records from it on restart. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L2082) |
+| `selectOffer` | Choose an implementation that meets the required operation and conditions. | Inspect each requirement for a named offer or select the first fully matching offer in declaration order. | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1316) |
+| `setCandidateCoreSubtitle` | Set a subtitle in a standalone 6.0 score or supported package. | Receive the edited output separately from the original input. | [core.ts](../../../../sdk/typescript/src/core.ts#L200) |
+| `setCandidateScoreSubtitle` | Set a subtitle in a standalone 6.0 score or supported package. | Receive the edited output separately from the original input. | [package.ts](../../../../sdk/typescript/src/package.ts#L3149) |
+| `setDraftScoreSubtitleAndReissueEvidence` | Change a draft score title or subtitle and keep dependent documents consistent. | Apply supported metadata edits and reissue evidence. Edit options govern associated renders. | [package.ts](../../../../sdk/typescript/src/package.ts#L3155) |
+| `stageDraftNoteSplits` | Assign IDs to a note split and check conflicts before committing. | Get a plan that preserves the original ID on the first note and assigns fresh IDs to subsequent notes. | [tool-note-split.ts](../../../../sdk/typescript/src/tool-note-split.ts#L409) |
+| `stageDraftScaleAdditions` | Check for clashes with existing scales or edits before inserting a scale. | Pass the host a proposal checked for revision, IDs and overlapping intervals. | [tool-scale.ts](../../../../sdk/typescript/src/tool-scale.ts#L87) |
+| `transferReviewedProductionHostExtension` | Apply reviewed host-extension settings to a project. | Get a package with the extension payload updated. The host interprets it and decides compatibility. | [package.ts](../../../../sdk/typescript/src/package.ts#L5563) |
+| `validateBaselineActiveGenerationContext` | Check that a saved generation Context still matches the song. | Read the active Context check and the locations of any problems. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L335) |
+| `validateBaselineAudioRenderProjections` | Reproduce and verify a render projection to 5.4. | Rerun the projection and compare documents and references for a selected render or the whole inspection. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1110) |
+| `validateCandidateAudioModel` | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. | [package.ts](../../../../sdk/typescript/src/package.ts#L3059) |
+| `validateCandidateAudioTakeGroups` | Catch broken take group or comp references before playback. | Locate membership and selection problems in a supported Production document. | [package.ts](../../../../sdk/typescript/src/package.ts#L4053) |
+| `validateCandidateCoreTakeGroups` | Check takes and the saved comp before switching takes. | Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors. | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1401) |
+| `validateCoreInterchange` | Inspect external source material and its targets in a score. | Check original references, digests and targets to identify required resources and deferred targets. | [validation.ts](../../../../sdk/typescript/src/validation.ts#L10) |
+| `validateCoreResourceStructure` | Show where resource declarations in a standalone score are invalid. | Inspect the resource entries and locate structural issues using their diagnostics. | [validation.ts](../../../../sdk/typescript/src/validation.ts#L230) |
+| `validateCoreSongReferences` | Check the melody track or lyrics document referenced by a song. | See whether the inspected Song references resolve. | [validation.ts](../../../../sdk/typescript/src/validation.ts#L47) |
+| `validateCoreSpecialTrackReferences` | Check a specialized track's references before opening it. | Determine whether its voice, document or other targets resolve. | [validation.ts](../../../../sdk/typescript/src/validation.ts#L69) |
+| `validateCoreTakeGroups` | Check takes and the saved comp before switching takes. | Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors. | [validation.ts](../../../../sdk/typescript/src/validation.ts#L1395) |
+| `validateCoreVocalReferences` | Check lyrics, voices and notes before handing data to a singing application. | See whether the inspected vocal references match their targets in the score. | [validation.ts](../../../../sdk/typescript/src/validation.ts#L55) |
+| `validateDraftAudioModel` | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. | [package.ts](../../../../sdk/typescript/src/package.ts#L3054) |
+| `validateDraftAudioRenderMigrations` | Check that renders migrated from 5.4 still point to the correct assets. | Inspect the whole set or recheck one render against the source project to locate mismatches. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1407) |
+| `validateDraftAudioRenderScoreEdits` | Check render records reissued after editing score metadata. | Verify links back to the pre-edit snapshot, for one target or the whole set. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1412) |
+| `validateGenerationCandidate` | Share an AI arrangement as a candidate for comparison or adoption. | Create or inspect the candidate document and its evidence. The caller supplies the generated notes or audio. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1795) |
+| `validateNativeOstfpHistory` | Inspect the edit history stored in a package. | Trace each history entry to its saved target to find inconsistencies. | [native-history.ts](../../../../sdk/typescript/src/native-history.ts#L20) |
+| `validateOstfp` | Explain which step failed when opening a project. | Use diagnostics to see how far ZIP, Manifest and reference inspection progressed. | [package.ts](../../../../sdk/typescript/src/package.ts#L2904) |
+| `validateOstfpAudioModel` | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. | [package.ts](../../../../sdk/typescript/src/package.ts#L3064) |
+| `validateOstfpAudioTakeGroups` | Catch broken take group or comp references before playback. | Locate membership and selection problems in a supported Production document. | [package.ts](../../../../sdk/typescript/src/package.ts#L4048) |
+| `validateOstfpCoreResourceStructure` | Find invalid resource declarations in an embedded score. | Use the member and diagnostic location to find the declaration to correct. | [package.ts](../../../../sdk/typescript/src/package.ts#L2869) |
+| `validateOstfpManifestAssetStructure` | Catch errors in asset lists and resource bindings before loading them. | Locate structural errors in Manifest asset and binding entries. | [package.ts](../../../../sdk/typescript/src/package.ts#L2839) |
+| `validateOstfpManifestStructure` | Validate the Manifest document on its own. | Locate structural issues in the Manifest independently of package validation. | [package.ts](../../../../sdk/typescript/src/package.ts#L2846) |
+| `validateOstfpResourceStructure` | Check resource entries across score and DSP documents. | Get structural issues grouped by supported document. | [package.ts](../../../../sdk/typescript/src/package.ts#L2877) |
+| `validateReproducibilityGraph` | Check the structure and references of evidence supporting a capability claim. | Graph inspection follows relationships inside the document. Supply the external evidence when checking an implementation profile. | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L509) |
+| `verifyBaselineAudioRenderProjection` | Reproduce and verify a render projection to 5.4. | Rerun the projection and compare documents and references for a selected render or the whole inspection. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1100) |
+| `verifyBaselinePreparedSessionProjection` | Let another participant verify a session projected for a 5.4 host. | Reissue the state history in version 0.7. Supply the participant list separately to verify the projection. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1176) |
+| `verifyBaselineSessionStateHistory` | Verify session state from start and stop records. | For 0.7, derive state from a trusted prepared snapshot and events. For the draft, check authority information authenticated by the host. | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L476) |
+| `verifyCandidateAudioRenderMigration` | Verify the provenance of a render migrated to a candidate format. | Repeat migration from historical draft materials and compare the target ZIP byte for byte. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L745) |
+| `verifyDraftAudioRenderMigration` | Check that renders migrated from 5.4 still point to the correct assets. | Inspect the whole set or recheck one render against the source project to locate mismatches. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1375) |
+| `verifyDraftAudioRenderScoreEdit` | Check render records reissued after editing score metadata. | Verify links back to the pre-edit snapshot, for one target or the whole set. | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1380) |
+| `verifyDraftCandidateRenderReplacement` | Review the impact of a proposed render replacement. | Compare supported dependencies and package differences, including the saved audio under inspection. | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L386) |
+| `verifyDraftDspFallbackReplacement` | Preview replacing a stale DSP fallback render. | Compare the existing fallback with its proposed replacement before deciding on adoption. | [dsp-fallback-replacement.ts](../../../../sdk/typescript/src/dsp-fallback-replacement.ts#L9) |
+| `verifyDraftEvidence` | Verify that external evidence describes the intended material. | Compare material identities to identify the evidence target. | [native-evidence.ts](../../../../sdk/typescript/src/native-evidence.ts#L44) |
+| `verifyDraftGenerationNoteScope` | Check whether an arrangement candidate changed only the permitted passage. | Inspect note ranges or package differences to decide whether to accept the candidate. | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L188) |
+| `verifyDraftGenerationOutcome` | Record which candidate a generation request returned. | Create an Outcome or validate it against the supplied request and candidate materials. | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L148) |
+| `verifyDraftGenerationPackageScope` | Check whether an arrangement candidate changed only the permitted passage. | Inspect note ranges or package differences to decide whether to accept the candidate. | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L236) |
+| `verifyDraftGenerationRequest` | Request generation for a song and verify the source on receipt. | Create a Request or validate its correspondence with the supplied Context and ZIP. | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L90) |
+| `verifyDraftRenderReplacementPackageScope` | Review the impact of a proposed render replacement. | Compare supported dependencies and package differences, including the saved audio under inspection. | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L424) |
+| `verifyDraftSessionLifecycle` | Verify session state from start and stop records. | For 0.7, derive state from a trusted prepared snapshot and events. For the draft, check authority information authenticated by the host. | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L291) |
+| `verifyDraftSessionSnapshot` | Check that a session snapshot refers to this project before playing. | Verify its binding against the supplied materials. | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L258) |
+| `verifyEfficientFragmentValues` | Check a fragment response before using its contents. | Read the fragment response and pass the comparison source to the validator to check values. | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L785) |
+| `verifyGenerationRequestMember` | Compare a separately received request with the one stored in a package. | Check the Request bytes at the explicitly supplied member path. | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L53) |
+| `verifyImplementationObservationBindings` | Check whether the assets used for a reproducibility observation are available. | Match observation references to the evidence and see which assets the package provides. | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L314) |
+| `verifyPackagedPcmAudit` | Inspect the PCM audit delivered with a project. | Verify the audit records and their provenance against the target package. | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1094) |
+| `verifyPackagedPcmAuditOrigins` | Inspect the PCM audit delivered with a project. | Verify the audit records and their provenance against the target package. | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1057) |
+| `verifyPcmAuditRecord` | Verify the target and conditions of an audio comparison audit. | Check a record or a set of target ranges. Editing samples requires a separate audio operation. | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1029) |
+| `verifyPcmAuditScope` | Verify the target and conditions of an audio comparison audit. | Check a record or a set of target ranges. Editing samples requires a separate audio operation. | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1112) |
+| `writeCandidateAudioCompSelection` | Change which audio comp will be selected when the project reopens. | Get a package with the saved selection updated. The playback engine assembles the audio for that selection. | [package.ts](../../../../sdk/typescript/src/package.ts#L5325) |
+| `writeDraftCoreCompOutputVelocities` | Adjust the velocities of output notes from an accepted comp. | Get a score or package with the matching output velocities updated. | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L114) |
+| `writeDraftCoreNoteSplits` | Split an authored note in a standalone score. | Get Core with the selected clip note split. Specify start, end and velocity for each attack. | [tool-note-split.ts](../../../../sdk/typescript/src/tool-note-split.ts#L19) |
+| `writeDraftCoreNoteVelocities` | Adjust the accents of selected notes in a standalone score. | Get Core with updated velocities on notes directly owned by the clip. Their pitch, start and duration are preserved. | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L446) |
+| `writeDraftCoreScaleAdditions` | Save an agreed scale so another application can read it without the tool. | Get the score or supported package with the scale added over the selected interval. | [tool-scale.ts](../../../../sdk/typescript/src/tool-scale.ts#L61) |
+| `writeDraftCoreVelocityBatch` | Apply note velocity edits across several clips together. | Match clips and notes to their owners, then use per-clip changes in a batch write. | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L33) |
+| `writeOstfpAudioCompSelection` | Change which audio comp will be selected when the project reopens. | Get a package with the saved selection updated. The playback engine assembles the audio for that selection. | [package.ts](../../../../sdk/typescript/src/package.ts#L5336) |
+| `writeOstfpCompOutputVelocities` | Adjust the velocities of output notes from an accepted comp. | Get a score or package with the matching output velocities updated. | [package.ts](../../../../sdk/typescript/src/package.ts#L5154) |
+| `writeOstfpNoteSplits` | Save note splits in an OSTFP project that also contains assets. | Check the input ZIP identity and supported layout, then get a ZIP with the clip edits and related bindings updated. | [package.ts](../../../../sdk/typescript/src/package.ts#L5182) |
+| `writeOstfpNoteVelocities` | Save note velocity edits inside an OSTFP project. | Get a ZIP with the selected velocities and affected bindings updated for a supported package layout. | [package.ts](../../../../sdk/typescript/src/package.ts#L5127) |
+| `writeOstfpScaleAdditions` | Save an agreed scale so another application can read it without the tool. | Get the score or supported package with the scale added over the selected interval. | [package.ts](../../../../sdk/typescript/src/package.ts#L5169) |
+| `writeOstfpVelocityBatch` | Apply note velocity edits across several clips together. | Match clips and notes to their owners, then use per-clip changes in a batch write. | [package.ts](../../../../sdk/typescript/src/package.ts#L5141) |
 
 ## TypeScript / JavaScript · storage/sqlite
 
-| Public name | Declaration |
-|---|---|
-| `SqliteEfficientCheckpointStorage` | [sqlite.mjs](../../../../sdk/typescript/storage/sqlite.mjs#L4) |
+| API | When to use | What you get | Declaration |
+|---|---|---|---|
+| `SqliteEfficientCheckpointStorage` | Resume an interrupted edit transaction. | Read, write or store a checkpoint. Choose a compatible storage adapter when using SQLite. | [sqlite.mjs](../../../../sdk/typescript/storage/sqlite.mjs#L4) |
 
 ## Python · ostf_sdk
 
-| Public name | Declaration |
-|---|---|
-| `ArtifactIdentity` | [__init__.py](../../../../sdk/python/src/ostf_sdk/__init__.py#L90) |
-| `AudioModelPlaybackError` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5430) |
-| `BaselineActiveGenerationContextDiagnostic` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L476) |
-| `BaselineActiveGenerationContextValidation` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L484) |
-| `BaselineAudioRenderProjectionValidation` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1642) |
-| `BaselineAudioRenderProjectionVerification` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1633) |
-| `BaselineGenerationContext` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L384) |
-| `BaselineGenerationContextAttachment` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L420) |
-| `BaselinePreparedSession` | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L442) |
-| `BaselinePreparedSessionProjection` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1492) |
-| `BaselinePreparedSessionProjectionVerification` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1731) |
-| `BaselineProjectionProvenance` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1756) |
-| `BoundInventoryInspection` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L129) |
-| `ByteSequence` | [__init__.py](../../../../sdk/python/src/ostf_sdk/__init__.py#L110) |
-| `CandidateAudioCompRenderReference` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5982) |
-| `CandidateAudioCompSelectionInspection` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5989) |
-| `CandidateAudioRenderMigrationVerification` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1294) |
-| `CandidateGenerationInput` | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L32) |
-| `CandidateOstfpMigration` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1172) |
-| `CandidateRenderDependency` | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L363) |
-| `CoreInspection` | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L20) |
-| `CoreInterchangeInspection` | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L17) |
-| `CoreLyricWindow` | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L2026) |
-| `CoreMigrationSource` | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L756) |
-| `CoreResourceStructureDiagnostic` | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L231) |
-| `CoreResourceStructureInspection` | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L237) |
-| `CoreSongReferenceInspection` | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L32) |
-| `CoreSpecialTrackReferenceInspection` | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L92) |
-| `CoreSubtitleEditPreview` | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L212) |
-| `CoreSubtitlePresenceEditPreview` | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L221) |
-| `CoreTakeGroupDiagnostic` | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L1526) |
-| `CoreTakeGroupInspection` | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L1532) |
-| `CoreTitleEditPreview` | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L156) |
-| `CoreVisitNote` | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L1926) |
-| `CoreVocalReferenceInspection` | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L72) |
-| `CoreWindowAlignment` | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L2016) |
-| `CoreWindowMidiEvent` | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L2150) |
-| `CoreWindowNote` | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L1827) |
-| `CoreWindowPhoneme` | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L2074) |
-| `DRAFT_VST3_TOOL_DISCOVERY_ID` | [_tool_negotiation.py](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L10) |
-| `Diagnostic` | [__init__.py](../../../../sdk/python/src/ostf_sdk/__init__.py#L75) |
-| `DraftAdoptionCheckpoint` | [_native_adoption.py](../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L26) |
-| `DraftAudioModelDeferredRender` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3353) |
-| `DraftAudioModelDiagnostic` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3345) |
-| `DraftAudioModelValidation` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3361) |
-| `DraftAudioRenderMigrationDiagnostic` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L565) |
-| `DraftAudioRenderMigrationValidation` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L573) |
-| `DraftAudioRenderMigrationVerification` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L533) |
-| `DraftAudioRenderProvenanceDiagnostic` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L813) |
-| `DraftAudioRenderProvenanceHop` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L808) |
-| `DraftAudioRenderProvenanceInspection` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L819) |
-| `DraftAudioRenderProvenanceLimits` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L800) |
-| `DraftCandidateRenderDependencies` | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L374) |
-| `DraftCandidateRenderReplacementVerification` | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L417) |
-| `DraftCandidateReportReissueError` | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L576) |
-| `DraftClipVelocityEdit` | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L22) |
-| `DraftCoreBaselineProjection` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1006) |
-| `DraftCoreNoteSplitOutput` | [_tool_note_split.py](../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L14) |
-| `DraftCoreVelocityOutput` | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L50) |
-| `DraftDspFallbackReplacement` | [_dsp_fallback_replacement.py](../../../../sdk/python/src/ostf_sdk/_dsp_fallback_replacement.py#L12) |
-| `DraftEvidenceVerification` | [_native_evidence.py](../../../../sdk/python/src/ostf_sdk/_native_evidence.py#L45) |
-| `DraftGenerationArtifacts` | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L127) |
-| `DraftGenerationCandidate` | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L355) |
-| `DraftGenerationOutcomeVerification` | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L161) |
-| `DraftGenerationRequestVerification` | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L98) |
-| `DraftHistoryProjectInspection` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L410) |
-| `DraftHistorySnapshotInspection` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L461) |
-| `DraftOstfpBaselineCompanionBlocker` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1380) |
-| `DraftOstfpBaselineCompanionInspection` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1390) |
-| `DraftOstfpBaselineProjection` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1368) |
-| `DraftOstfpBlockedCompanion` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1432) |
-| `DraftOstfpBlockedCompanionExtraction` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1439) |
-| `DraftOstfpScaleHost` | [_tool_scale_host.py](../../../../sdk/python/src/ostf_sdk/_tool_scale_host.py#L29) |
-| `DraftOstfpScaleSelection` | [_tool_scale_host.py](../../../../sdk/python/src/ostf_sdk/_tool_scale_host.py#L20) |
-| `DraftOstfpScaleSnapshot` | [_tool_scale_host.py](../../../../sdk/python/src/ostf_sdk/_tool_scale_host.py#L14) |
-| `DraftScaleContext` | [_tool_scale.py](../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L20) |
-| `DraftSessionSnapshotVerification` | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L251) |
-| `DraftTimeMapEvaluation` | [_native_time_map.py](../../../../sdk/python/src/ostf_sdk/_native_time_map.py#L15) |
-| `DraftVelocityChange` | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L15) |
-| `EfficientBlobChunk` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L452) |
-| `EfficientBlobRequest` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L442) |
-| `EfficientCheckpointRecord` | [_efficient_checkpoint_storage.py](../../../../sdk/python/src/ostf_sdk/_efficient_checkpoint_storage.py#L10) |
-| `EfficientCheckpointStorage` | [_efficient_checkpoint_storage.py](../../../../sdk/python/src/ostf_sdk/_efficient_checkpoint_storage.py#L22) |
-| `EfficientCheckpointWrite` | [_efficient_checkpoint_storage.py](../../../../sdk/python/src/ostf_sdk/_efficient_checkpoint_storage.py#L16) |
-| `EfficientCommitHost` | [_efficient_commit.py](../../../../sdk/python/src/ostf_sdk/_efficient_commit.py#L45) |
-| `EfficientCommitReceipt` | [_efficient_commit.py](../../../../sdk/python/src/ostf_sdk/_efficient_commit.py#L18) |
-| `EfficientCommitRequest` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1608) |
-| `EfficientCommitResult` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1618) |
-| `EfficientFragmentRequest` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L633) |
-| `EfficientFragmentResponse` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L803) |
-| `EfficientInventoryRequest` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L31) |
-| `EfficientProposalInspection` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1034) |
-| `EfficientProposalResources` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1399) |
-| `EfficientProposalStatus` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1532) |
-| `EfficientStatusDiagnostic` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1524) |
-| `EfficientTransactionRequest` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1493) |
-| `EfficientTransactionSnapshot` | [_efficient_transactions.py](../../../../sdk/python/src/ostf_sdk/_efficient_transactions.py#L18) |
-| `EfficientTransactionStore` | [_efficient_transactions.py](../../../../sdk/python/src/ostf_sdk/_efficient_transactions.py#L27) |
-| `FragmentSelector` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L624) |
-| `FullProjectInventory` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L168) |
-| `GenerationCancellationReply` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2153) |
-| `GenerationCandidateBinding` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L336) |
-| `GenerationCandidateCorrelation` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2233) |
-| `GenerationCandidateDiagnostic` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1362) |
-| `GenerationCapabilities` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1618) |
-| `GenerationClientJob` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2385) |
-| `GenerationDiagnosticNotice` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2333) |
-| `GenerationJobHistory` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2266) |
-| `GenerationJobProgress` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1415) |
-| `GenerationJobSnapshot` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1423) |
-| `GenerationJobUpdate` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1443) |
-| `GenerationOfferCorrelation` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1633) |
-| `GenerationProjectArtifactInspection` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L39) |
-| `GenerationProviderCandidateResult` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2590) |
-| `GenerationProviderCheckpoint` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2413) |
-| `GenerationProviderJob` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2405) |
-| `GenerationProviderJobStateResult` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2747) |
-| `GenerationProviderSubmitResult` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2529) |
-| `GenerationStatusReply` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2195) |
-| `GenerationSubmission` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1436) |
-| `GenerationSubmissionDecision` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1460) |
-| `GenerationSubmissionLedger` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1466) |
-| `GenerationSubmitBinding` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L95) |
-| `HistoricalGenerationCandidate` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L156) |
-| `HistoricalGenerationContext` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L138) |
-| `HistoricalGenerationRequest` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L148) |
-| `InventoryBindingEvidence` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L120) |
-| `InventoryMember` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L103) |
-| `InventoryMemberAvailability` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L114) |
-| `LiteCollapseError` | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L472) |
-| `LiteCollapseIssue` | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L463) |
-| `LiteCollapseReason` | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L459) |
-| `LiteConversionLocations` | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L28) |
-| `LiteCoreConversion` | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L34) |
-| `LiteExpansion` | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L16) |
-| `LiteOmittedSongField` | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L65) |
-| `LiteWindowNote` | [_lite_note_window.py](../../../../sdk/python/src/ostf_sdk/_lite_note_window.py#L8) |
-| `MigratedGenerationContext` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L256) |
-| `MigratedGenerationRequest` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L345) |
-| `MigratedReproducibilitySubject` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1320) |
-| `MusicalSnapshotProjection` | [_musical_snapshot.py](../../../../sdk/python/src/ostf_sdk/_musical_snapshot.py#L11) |
-| `NativeCoreMigration` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L908) |
-| `NativeHistoryEntry` | [_native_history.py](../../../../sdk/python/src/ostf_sdk/_native_history.py#L17) |
-| `NativeHistoryValidation` | [_native_history.py](../../../../sdk/python/src/ostf_sdk/_native_history.py#L27) |
-| `NativeOstfpMigration` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1048) |
-| `NativeOstfpMigrationPlan` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L39) |
-| `OstfpAudioCropCheck` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L305) |
-| `OstfpAudioSelectionDiagnostic` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L197) |
-| `OstfpAudioTakeGroupValidation` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L4301) |
-| `OstfpAudioVisitGroup` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L249) |
-| `OstfpAudioVisitInspection` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L317) |
-| `OstfpAudioVisitSegment` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L256) |
-| `OstfpAudioVisitSlice` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L290) |
-| `OstfpAutomationValue` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L341) |
-| `OstfpCoreResourceStructureDiagnostic` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3131) |
-| `OstfpCoreResourceStructureInspection` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3186) |
-| `OstfpDocumentBytes` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L4365) |
-| `OstfpFitPhase` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L282) |
-| `OstfpFixedVisitEvents` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L496) |
-| `OstfpFixedVisitGate` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L433) |
-| `OstfpFixedVisitMidiEvent` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L445) |
-| `OstfpFrameFraction` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L265) |
-| `OstfpGenerationReissuePlan` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L166) |
-| `OstfpInspection` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L530) |
-| `OstfpInterchangeOriginal` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3102) |
-| `OstfpLimits` | [_zip.py](../../../../sdk/python/src/ostf_sdk/_zip.py#L12) |
-| `OstfpLiveAudioInspection` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L329) |
-| `OstfpManifestAssetStructureInspection` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3136) |
-| `OstfpManifestStructureInspection` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3154) |
-| `OstfpMidiEntryOrder` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L468) |
-| `OstfpMidiEntryProgram` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L488) |
-| `OstfpMidiEntryState` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L477) |
-| `OstfpMidiEntryWarning` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L454) |
-| `OstfpMigrationEvidence` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L94) |
-| `OstfpMigrationEvidenceBinding` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L75) |
-| `OstfpMigrationEvidenceExtraction` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L102) |
-| `OstfpMigrationEvidenceResource` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L82) |
-| `OstfpMigrationSource` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L4333) |
-| `OstfpNativePhase` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L271) |
-| `OstfpNativeStateInspection` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L221) |
-| `OstfpPlaybackAtInspection` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L405) |
-| `OstfpPlaybackAtRegion` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L351) |
-| `OstfpPlaybackDeviceState` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L362) |
-| `OstfpPlaybackInspection` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L211) |
-| `OstfpPlaybackNativeState` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L369) |
-| `OstfpPlaybackRegionInspection` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L170) |
-| `OstfpPlaybackRouteAt` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L379) |
-| `OstfpPlaybackRoutingAt` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L398) |
-| `OstfpPortableDeviceInspection` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L129) |
-| `OstfpPortableRoutingInspection` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L121) |
-| `OstfpPrefixInspection` | [_ostfp.py](../../../../sdk/python/src/ostf_sdk/_ostfp.py#L13) |
-| `OstfpProductionDeviceSlot` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L518) |
-| `OstfpProductionHostExtension` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5811) |
-| `OstfpProductionRoute` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L141) |
-| `OstfpProductionRoutingInspection` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L156) |
-| `OstfpProductionRoutingIssue` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L150) |
-| `OstfpRenderAlternativeInspection` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L229) |
-| `OstfpResourceMetadataIssue` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L90) |
-| `OstfpResourceStructureInspection` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3204) |
-| `OstfpResourceUseInspection` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L94) |
-| `OstfpScoreSubtitleEditPreview` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L4499) |
-| `OstfpScoreSubtitlePresenceEditPreview` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L4504) |
-| `OstfpScoreTitleEditPreview` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L4494) |
-| `OstfpScoreTitleImpact` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L4470) |
-| `OstfpSidechainInspection` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L112) |
-| `OstfpSoloInspection` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L390) |
-| `OstfpStoredRenderersInspection` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L243) |
-| `OstfpValidationReport` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3233) |
-| `OstfpVelocityEditReview` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5778) |
-| `OstfpVelocityEditReviewError` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5784) |
-| `OstfpVelocityEditScope` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5791) |
-| `OstfpVisitPlaybackInspection` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L508) |
-| `OstfpVisitScoreTrackInspection` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L419) |
-| `PCM_WAVE_S16LE_DECODER` | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L981) |
-| `PCM_WAVE_S24LE_DECODER` | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L982) |
-| `PcmComparisonUnavailableError` | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L998) |
-| `ProjectSyncClient` | [_tool_project_sync.py](../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L107) |
-| `ProjectSyncHost` | [_tool_project_sync.py](../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L16) |
-| `ProjectSyncSnapshot` | [_tool_project_sync.py](../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L10) |
-| `ProjectTransferInventory` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L162) |
-| `RestoredDraftMigrationSource` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L429) |
-| `SDK_VERSION` | [__init__.py](../../../../sdk/python/src/ostf_sdk/__init__.py#L7) |
-| `ScoreProjection` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1346) |
-| `SdkError` | [__init__.py](../../../../sdk/python/src/ostf_sdk/__init__.py#L82) |
-| `SqliteEfficientCheckpointStorage` | [_efficient_checkpoint_sqlite.py](../../../../sdk/python/src/ostf_sdk/_efficient_checkpoint_sqlite.py#L11) |
-| `ToolAgreement` | [_tool_negotiation.py](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L24) |
-| `ToolCapabilities` | [_tool_negotiation.py](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L19) |
-| `ToolOperation` | [_tool_negotiation.py](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L13) |
-| `ToolProposalRequest` | [_tool_negotiation.py](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L29) |
-| `UnboundOstfpResource` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L82) |
-| `add_candidate_production_host_extension` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6081) |
-| `add_core_subtitle` | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L274) |
-| `add_ostfp_score_subtitle` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5632) |
-| `adopt_draft_dsp_fallback_replacement` | [_native_adoption.py](../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L101) |
-| `adopt_draft_generation_candidate` | [_native_adoption.py](../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L66) |
-| `adopt_draft_render_replacement_candidate` | [_native_adoption.py](../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L81) |
-| `advance_efficient_proposal_status` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1566) |
-| `append_candidate_history_snapshot` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L484) |
-| `append_candidate_history_snapshot_and_reissue_evidence` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3448) |
-| `assemble_efficient_blob` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L511) |
-| `attach_baseline_generation_context` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L428) |
-| `attach_draft_package_evidence` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3415) |
-| `attach_draft_session_snapshot` | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L324) |
-| `author_baseline_generation_context` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L392) |
-| `author_baseline_prepared_session` | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L755) |
-| `author_baseline_projection_provenance` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1764) |
-| `author_draft_evidence` | [_native_evidence.py](../../../../sdk/python/src/ostf_sdk/_native_evidence.py#L14) |
-| `author_draft_generation_candidate` | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L600) |
-| `author_draft_generation_outcome` | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L132) |
-| `author_draft_generation_request` | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L17) |
-| `author_draft_session_snapshot` | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L27) |
-| `author_migrated_generation_context` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L263) |
-| `author_migrated_generation_request` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L352) |
-| `author_migrated_reproducibility_subject` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1327) |
-| `check_efficient_proposal_resources` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1406) |
-| `check_implementation_offer` | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1325) |
-| `collapse_to_lite` | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L493) |
-| `commit_baseline_session_state_event` | [_baseline_session_storage.py](../../../../sdk/python/src/ostf_sdk/_baseline_session_storage.py#L75) |
-| `commit_generation_provider_candidate` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2598) |
-| `commit_generation_provider_job_state` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2754) |
-| `commit_generation_provider_submit` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2536) |
-| `compare_candidate_frame_duration_limit` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1813) |
-| `compare_candidate_source_duration_limit` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1793) |
-| `compare_draft_visit_duration_limit` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1831) |
-| `convert_core_to_lite` | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L53) |
-| `convert_lite_to_core` | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L42) |
-| `convert_ostfp_to_lite` | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L123) |
-| `correlate_generation_candidate` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2239) |
-| `correlate_generation_offer` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1710) |
-| `describe_capabilities` | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L21) |
-| `encode_draft_scale_context` | [_tool_scale.py](../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L59) |
-| `encode_draft_tool_proposal_request` | [_tool_negotiation.py](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L50) |
-| `evaluate_draft_core_time_map` | [_native_time_map.py](../../../../sdk/python/src/ostf_sdk/_native_time_map.py#L63) |
-| `evaluate_draft_ostfp_time_map` | [_native_time_map.py](../../../../sdk/python/src/ostf_sdk/_native_time_map.py#L72) |
-| `expand_lite` | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L355) |
-| `expand_lite_bytes` | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L21) |
-| `extract_draft_ostfp_baseline_blocked_companions` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1447) |
-| `extract_ostfp_interchange_original` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3110) |
-| `extract_ostfp_migration_evidence` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L107) |
-| `extract_ostfp_migration_review_companions` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1457) |
-| `identify_bytes` | [__init__.py](../../../../sdk/python/src/ostf_sdk/__init__.py#L162) |
-| `initialize_baseline_session_history` | [_baseline_session_storage.py](../../../../sdk/python/src/ostf_sdk/_baseline_session_storage.py#L54) |
-| `initialize_draft_adoption` | [_native_adoption.py](../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L59) |
-| `inspect_baseline_session_state_event` | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L452) |
-| `inspect_bound_inventory` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L245) |
-| `inspect_candidate_audio_comp_selection` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5997) |
-| `inspect_candidate_generation_input` | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L42) |
-| `inspect_core` | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L28) |
-| `inspect_core_migration_source` | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L769) |
-| `inspect_draft_audio_render_provenance` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L828) |
-| `inspect_draft_candidate_render_dependencies` | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L397) |
-| `inspect_draft_core_comp_note_links` | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L73) |
-| `inspect_draft_history_project` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L416) |
-| `inspect_draft_history_snapshot` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L466) |
-| `inspect_draft_ostfp_baseline_companions` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1421) |
-| `inspect_edition_generation_context` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L506) |
-| `inspect_edition_ostfp` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3684) |
-| `inspect_efficient_blob_chunk` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L481) |
-| `inspect_efficient_blob_request` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L468) |
-| `inspect_efficient_commit_request` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1632) |
-| `inspect_efficient_commit_result` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1640) |
-| `inspect_efficient_fragment_request` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L643) |
-| `inspect_efficient_fragment_response` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L813) |
-| `inspect_efficient_inventory_request` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L82) |
-| `inspect_efficient_inventory_response` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L255) |
-| `inspect_efficient_proposal` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1115) |
-| `inspect_efficient_proposal_status` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1544) |
-| `inspect_efficient_transaction_request` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1502) |
-| `inspect_generation_cancellation_reply` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2161) |
-| `inspect_generation_candidate_binding` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1306) |
-| `inspect_generation_capabilities` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1675) |
-| `inspect_generation_client_job` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2390) |
-| `inspect_generation_diagnostic` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2342) |
-| `inspect_generation_job_history` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2273) |
-| `inspect_generation_job_state` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2102) |
-| `inspect_generation_project_artifact` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L44) |
-| `inspect_generation_status_reply` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2203) |
-| `inspect_generation_submission` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2069) |
-| `inspect_generation_submit_binding` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L106) |
-| `inspect_implementation_profile` | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L200) |
-| `inspect_implementation_profile_evidence` | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L288) |
-| `inspect_migrated_generation_lineage` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L289) |
-| `inspect_native_core_candidate` | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L193) |
-| `inspect_native_core_draft` | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L188) |
-| `inspect_native_ostfp_candidate` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3678) |
-| `inspect_native_ostfp_draft` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3338) |
-| `inspect_ostfp` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3044) |
-| `inspect_ostfp_audio_comp_selection` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6006) |
-| `inspect_ostfp_host_inventory` | [_ostfp_host_inventory.py](../../../../sdk/python/src/ostf_sdk/_ostfp_host_inventory.py#L8) |
-| `inspect_ostfp_migration_source` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L4400) |
-| `inspect_ostfp_prefix` | [_ostfp.py](../../../../sdk/python/src/ostf_sdk/_ostfp.py#L18) |
-| `inspect_ostfp_production_host_extension` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5819) |
-| `inspect_ostfp_velocity_edit_scope` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5797) |
-| `inspect_packaged_observation_availability` | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L373) |
-| `inspect_score_performance_plan_route` | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L123) |
-| `inspect_supplied_core_resource` | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L253) |
-| `inspect_supplied_ostfp_external_asset` | [_ostfp_host_inventory.py](../../../../sdk/python/src/ostf_sdk/_ostfp_host_inventory.py#L46) |
-| `interpret_expression_velocity` | [_expression.py](../../../../sdk/python/src/ostf_sdk/_expression.py#L186) |
-| `make_efficient_blob_chunk` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L596) |
-| `make_efficient_commit_result` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1667) |
-| `make_efficient_proposal` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1058) |
-| `make_efficient_proposal_status` | [_efficient_transactions.py](../../../../sdk/python/src/ostf_sdk/_efficient_transactions.py#L206) |
-| `make_full_project_inventory` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L172) |
-| `make_musical_snapshot_inventory` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L181) |
-| `matches_migration_history_member` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L403) |
-| `migrate_core_to_native_draft` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L962) |
-| `migrate_core_with_supplied_resources` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L916) |
-| `migrate_draft_core_to_candidate` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L990) |
-| `migrate_draft_ostfp_to_candidate` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1180) |
-| `migrate_ostfp_to_native_draft` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1088) |
-| `negotiate_draft_tool` | [_tool_negotiation.py](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L87) |
-| `open_project` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3075) |
-| `package_score` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3051) |
-| `parse_draft_note_splits` | [_tool_note_split.py](../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L455) |
-| `parse_draft_scale_additions` | [_tool_scale.py](../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L138) |
-| `parse_draft_tool_description` | [_tool_negotiation.py](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L65) |
-| `parse_draft_tool_proposal_request` | [_tool_negotiation.py](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L36) |
-| `parse_draft_velocity_changes` | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L317) |
-| `plan_draft_velocity_clip_edits` | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L207) |
-| `plan_native_ostfp_migration` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L52) |
-| `plan_ostfp_generation_reissue` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L191) |
-| `preview_core_subtitle_addition` | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L236) |
-| `preview_core_subtitle_edit` | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L229) |
-| `preview_core_subtitle_removal` | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L245) |
-| `preview_core_title_edit` | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L164) |
-| `preview_ostfp_score_subtitle_addition` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5538) |
-| `preview_ostfp_score_subtitle_edit` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5527) |
-| `preview_ostfp_score_subtitle_removal` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5549) |
-| `preview_ostfp_score_title_edit` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5516) |
-| `project_candidate_core_to_baseline` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1030) |
-| `project_candidate_ostfp_to_baseline` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1504) |
-| `project_core_to_lite` | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L68) |
-| `project_draft_core_to_baseline` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1014) |
-| `project_draft_ostfp_to_baseline` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1497) |
-| `project_draft_session_lifecycle_to_baseline` | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L687) |
-| `project_ostfp_musical_snapshot` | [_musical_snapshot.py](../../../../sdk/python/src/ostf_sdk/_musical_snapshot.py#L30) |
-| `project_ostfp_to_lite` | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L131) |
-| `project_ostfp_to_score` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1354) |
-| `read_baseline_session_history` | [_baseline_session_storage.py](../../../../sdk/python/src/ostf_sdk/_baseline_session_storage.py#L62) |
-| `read_blob_range` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L575) |
-| `read_core_lyric_window` | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L2034) |
-| `read_core_midi_event_window` | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L2177) |
-| `read_core_note_window` | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L1839) |
-| `read_core_phoneme_window` | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L2089) |
-| `read_core_visit_note_window` | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L1934) |
-| `read_draft_adoption` | [_native_adoption.py](../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L32) |
-| `read_draft_scale_context` | [_tool_scale.py](../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L29) |
-| `read_lite_note_window` | [_lite_note_window.py](../../../../sdk/python/src/ostf_sdk/_lite_note_window.py#L17) |
-| `read_ostfp_document_bytes` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L4374) |
-| `recompute_implementation_observation_equality` | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L867) |
-| `recompute_implementation_observation_pcm` | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1205) |
-| `recompute_packaged_observation` | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L399) |
-| `reconstruct_efficient_blob_recipe` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L962) |
-| `record_packaged_equality_observation` | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L908) |
-| `remove_candidate_production_host_extension` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6107) |
-| `remove_core_subtitle` | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L281) |
-| `remove_ostfp_score_subtitle` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5640) |
-| `render_portable_dsp_serial` | [_dsp_render.py](../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L148) |
-| `replace_candidate_core_title` | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L196) |
-| `replace_candidate_package_title_and_reissue_evidence` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3460) |
-| `replace_candidate_production_host_extension` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6073) |
-| `replace_candidate_score_title` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3531) |
-| `replace_core_subtitle` | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L267) |
-| `replace_core_title` | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L189) |
-| `replace_draft_package_title_and_reissue_evidence` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3441) |
-| `replace_draft_score_title_and_reissue_evidence` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3470) |
-| `replace_minimal_ostfp_score_title` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5610) |
-| `replace_ostfp_score_subtitle` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5624) |
-| `replace_ostfp_score_title` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5617) |
-| `resolve_draft_core_comp_output_notes` | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L83) |
-| `resolve_draft_core_velocity_comp_spans` | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L64) |
-| `resolve_draft_velocity_comp_spans` | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L150) |
-| `resolve_draft_velocity_owner_notes` | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L240) |
-| `resolve_draft_velocity_owner_spans` | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L173) |
-| `resolve_draft_velocity_scope` | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L291) |
-| `resolve_draft_velocity_target_range` | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L260) |
-| `resolve_efficient_fragment` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L701) |
-| `respond_generation_provider_job` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2664) |
-| `restore_candidate_history_snapshot` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L507) |
-| `restore_candidate_migration_source` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L443) |
-| `restore_draft_history_snapshot` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L474) |
-| `restore_draft_migration_source` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L436) |
-| `restore_efficient_blob_chunk` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L502) |
-| `restore_generation_provider_checkpoint` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2424) |
-| `sample_expression_source_lane` | [_expression.py](../../../../sdk/python/src/ostf_sdk/_expression.py#L65) |
-| `save_efficient_checkpoint` | [_efficient_checkpoint_storage.py](../../../../sdk/python/src/ostf_sdk/_efficient_checkpoint_storage.py#L32) |
-| `save_generation_provider_checkpoint` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2472) |
-| `select_offer` | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1336) |
-| `set_candidate_core_subtitle` | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L203) |
-| `set_candidate_score_subtitle` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3537) |
-| `set_draft_score_subtitle_and_reissue_evidence` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3479) |
-| `stage_draft_note_splits` | [_tool_note_split.py](../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L426) |
-| `stage_draft_scale_additions` | [_tool_scale.py](../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L97) |
-| `transfer_reviewed_production_host_extension` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6089) |
-| `validate_baseline_active_generation_context` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L493) |
-| `validate_baseline_audio_render_projections` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1662) |
-| `validate_candidate_audio_model` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3384) |
-| `validate_candidate_audio_take_groups` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L4455) |
-| `validate_candidate_core_take_groups` | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L1617) |
-| `validate_core_interchange` | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L23) |
-| `validate_core_resource_structure` | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L276) |
-| `validate_core_song_references` | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L63) |
-| `validate_core_special_track_references` | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L97) |
-| `validate_core_take_groups` | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L1611) |
-| `validate_core_vocal_references` | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L79) |
-| `validate_draft_audio_model` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3379) |
-| `validate_draft_audio_render_migrations` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L754) |
-| `validate_draft_audio_render_score_edits` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L762) |
-| `validate_generation_candidate` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1372) |
-| `validate_native_ostfp_history` | [_native_history.py](../../../../sdk/python/src/ostf_sdk/_native_history.py#L42) |
-| `validate_ostfp` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3244) |
-| `validate_ostfp_audio_model` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3389) |
-| `validate_ostfp_audio_take_groups` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L4448) |
-| `validate_ostfp_core_resource_structure` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3192) |
-| `validate_ostfp_manifest_asset_structure` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3143) |
-| `validate_ostfp_manifest_structure` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3161) |
-| `validate_ostfp_resource_structure` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3210) |
-| `validate_reproducibility_graph` | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L604) |
-| `verify_baseline_audio_render_projection` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1648) |
-| `verify_baseline_prepared_session_projection` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1740) |
-| `verify_baseline_session_state_history` | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L541) |
-| `verify_candidate_audio_render_migration` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1300) |
-| `verify_draft_audio_render_migration` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L724) |
-| `verify_draft_audio_render_score_edit` | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L732) |
-| `verify_draft_candidate_render_replacement` | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L443) |
-| `verify_draft_dsp_fallback_replacement` | [_dsp_fallback_replacement.py](../../../../sdk/python/src/ostf_sdk/_dsp_fallback_replacement.py#L21) |
-| `verify_draft_evidence` | [_native_evidence.py](../../../../sdk/python/src/ostf_sdk/_native_evidence.py#L51) |
-| `verify_draft_generation_note_scope` | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L209) |
-| `verify_draft_generation_outcome` | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L168) |
-| `verify_draft_generation_package_scope` | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L268) |
-| `verify_draft_generation_request` | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L104) |
-| `verify_draft_render_replacement_package_scope` | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L481) |
-| `verify_draft_session_lifecycle` | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L350) |
-| `verify_draft_session_snapshot` | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L260) |
-| `verify_efficient_fragment_values` | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L893) |
-| `verify_generation_request_member` | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L61) |
-| `verify_implementation_observation_bindings` | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L336) |
-| `verify_packaged_pcm_audit` | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1134) |
-| `verify_packaged_pcm_audit_origins` | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1101) |
-| `verify_pcm_audit_record` | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1075) |
-| `verify_pcm_audit_scope` | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1157) |
-| `write_candidate_audio_comp_selection` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5865) |
-| `write_draft_core_comp_output_velocities` | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L110) |
-| `write_draft_core_note_splits` | [_tool_note_split.py](../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L20) |
-| `write_draft_core_note_velocities` | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L336) |
-| `write_draft_core_scale_additions` | [_tool_scale.py](../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L70) |
-| `write_draft_core_velocity_batch` | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L29) |
-| `write_ostfp_audio_comp_selection` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5874) |
-| `write_ostfp_comp_output_velocities` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5684) |
-| `write_ostfp_note_splits` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5717) |
-| `write_ostfp_note_velocities` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5653) |
-| `write_ostfp_scale_additions` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5702) |
-| `write_ostfp_velocity_batch` | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5669) |
+| API | When to use | What you get | Declaration |
+|---|---|---|---|
+| `AiConnectionManager` | Reuse an authorized AI connection from a DAW or plug-in and check the same job after disconnecting. | Match the client, provider and scope to block late replies after disconnect and prevent duplicate submissions. | [_ai_connection.py](../../../../sdk/python/src/ostf_sdk/_ai_connection.py#L65) |
+| `ArtifactIdentity` | Identify the exact bytes received from another application. | Compare SHA-256 digests. An artifact identity also includes the total byte length. | [__init__.py](../../../../sdk/python/src/ostf_sdk/__init__.py#L90) |
+| `AudioModelPlaybackError` | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5430) |
+| `BaselineActiveGenerationContextDiagnostic` | Check that a saved generation Context still matches the song. | Read the active Context check and the locations of any problems. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L476) |
+| `BaselineActiveGenerationContextValidation` | Check that a saved generation Context still matches the song. | Read the active Context check and the locations of any problems. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L484) |
+| `BaselineAudioRenderProjectionValidation` | Reproduce and verify a render projection to 5.4. | Rerun the projection and compare documents and references for a selected render or the whole inspection. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1642) |
+| `BaselineAudioRenderProjectionVerification` | Reproduce and verify a render projection to 5.4. | Rerun the projection and compare documents and references for a selected render or the whole inspection. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1633) |
+| `BaselineGenerationContext` | Specify the input song for a 5.4 generation service. | Create a Context bound to the specified song snapshot. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L384) |
+| `BaselineGenerationContextAttachment` | Deliver a generated 5.4 Context with the project. | Get a package that contains the specified Context and can be read by another app. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L420) |
+| `BaselinePreparedSession` | Prepare a shared score for session participants using 5.4. | Create a prepared 0.7 snapshot linking participants and score, without specifying a start position. | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L442) |
+| `BaselinePreparedSessionProjection` | Let another participant verify a session projected for a 5.4 host. | Reissue the state history in version 0.7. Supply the participant list separately to verify the projection. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1492) |
+| `BaselinePreparedSessionProjectionVerification` | Let another participant verify a session projected for a 5.4 host. | Reissue the state history in version 0.7. Supply the participant list separately to verify the projection. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1731) |
+| `BaselineProjectionProvenance` | Show a third party where a 5.4 projection came from. | Reproduce the projection and create an external report linking it to the source bytes. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1756) |
+| `BoundInventoryInspection` | Check the received inventory against local files. | Find the verified scope by comparing the inventory with the supplied materials. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L129) |
+| `ByteSequence` | Keep the original bytes while inspecting or editing a document. | Retain the bytes within the specified limit and read ranges from them later. | [__init__.py](../../../../sdk/python/src/ostf_sdk/__init__.py#L110) |
+| `CandidateAudioCompRenderReference` | Identify renders affected by choosing another vocal take. | Find the saved comp ID and the render references to review. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5982) |
+| `CandidateAudioCompSelectionInspection` | Identify renders affected by choosing another vocal take. | Find the saved comp ID and the render references to review. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5989) |
+| `CandidateAudioRenderMigrationVerification` | Verify the provenance of a render migrated to a candidate format. | Repeat migration from historical draft materials and compare the target ZIP byte for byte. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1294) |
+| `CandidateGenerationInput` | Check the input documents and song before submitting a generation job. | Inspect the versioned generation Context or input binding to identify the referenced song. | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L32) |
+| `CandidateOstfpMigration` | Migrate a draft score or package to the subsequent candidate format. | Get candidate-format output for the supported subset. Unchanged package members retain their original bytes. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1172) |
+| `CandidateRenderDependency` | Check which assets and documents a candidate render depends on. | List the referenced dependencies to select inputs for verification. | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L363) |
+| `CoreInspection` | Display a score's basic information while retaining its original bytes. | Read a supported Core score's title, version, PPQ and unmodified byte sequence. | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L20) |
+| `CoreInterchangeInspection` | Inspect external source material and its targets in a score. | Check original references, digests and targets to identify required resources and deferred targets. | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L17) |
+| `CoreLyricWindow` | Send a selected vocal passage to another editor with its lyrics. | Read the notes, including those with no lyrics, the alignment groups and a lookup from unit ID to text. | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L2026) |
+| `CoreMigrationSource` | Find blockers before migrating an older score. | Inspect the original, its version, declared assets and migration blockers. | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L756) |
+| `CoreResourceStructureDiagnostic` | Show where resource declarations in a standalone score are invalid. | Inspect the resource entries and locate structural issues using their diagnostics. | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L231) |
+| `CoreResourceStructureInspection` | Show where resource declarations in a standalone score are invalid. | Inspect the resource entries and locate structural issues using their diagnostics. | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L237) |
+| `CoreSongReferenceInspection` | Check the melody track or lyrics document referenced by a song. | See whether the inspected Song references resolve. | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L32) |
+| `CoreSpecialTrackReferenceInspection` | Check a specialized track's references before opening it. | Determine whether its voice, document or other targets resolve. | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L92) |
+| `CoreSubtitleEditPreview` | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L212) |
+| `CoreSubtitlePresenceEditPreview` | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L221) |
+| `CoreTakeGroupDiagnostic` | Check takes and the saved comp before switching takes. | Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors. | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L1526) |
+| `CoreTakeGroupInspection` | Check takes and the saved comp before switching takes. | Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors. | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L1532) |
+| `CoreTitleEditPreview` | Preview a title change before committing the edit. | Compare the before and after identities. For a package, also check the impact on related documents. | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L156) |
+| `CoreVisitNote` | Distinguish repeated appearances of one written note. | Use Visit ID and playback position for each occurrence. Trace its source clip, note ID and original interval through the note. | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L1926) |
+| `CoreVocalReferenceInspection` | Check lyrics, voices and notes before handing data to a singing application. | See whether the inspected vocal references match their targets in the score. | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L72) |
+| `CoreWindowAlignment` | Show where a singer sustains one syllable across several notes. | Read the original lists of note and lyric-unit IDs, including notes outside the window, and the voice ID when present. | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L2016) |
+| `CoreWindowMidiEvent` | Inspect simultaneous messages by type, authored channel and target note. | Read the source tick, clip offset, raw fields for the message type and any authored channel, order and target note ID. | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L2150) |
+| `CoreWindowNote` | Find saved notes sounding in a piano-roll selection. | Read each overlapping note's track, clip, pitch or drum slot and original start and end ticks, including notes that began before the selection. | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L1827) |
+| `CoreWindowPhoneme` | Pass a timed phoneme to another editor without guessing its pronunciation. | Inspect the symbol and alphabet alongside the unit ID, optional note ID, timing and authored tie order. | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L2074) |
+| `DRAFT_VST3_TOOL_DISCOVERY_ID` | Discover an OSTF tool by its public interface ID. | Exchange the capability descriptor, check its size and contents, and read the operations the plug-in declares. | [_tool_negotiation.py](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L10) |
+| `Diagnostic` | Handle read errors according to their cause. | Stable diagnostic codes distinguish limits from invalid input and help decide what to report or retry. | [__init__.py](../../../../sdk/python/src/ostf_sdk/__init__.py#L75) |
+| `DraftAdoptionCheckpoint` | Track adoption of a generated candidate from its starting state. | Create an adoption checkpoint and read the saved adoption state later. | [_native_adoption.py](../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L26) |
+| `DraftAudioModelDeferredRender` | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3353) |
+| `DraftAudioModelDiagnostic` | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3345) |
+| `DraftAudioModelValidation` | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3361) |
+| `DraftAudioRenderMigrationDiagnostic` | Check that renders migrated from 5.4 still point to the correct assets. | Inspect the whole set or recheck one render against the source project to locate mismatches. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L565) |
+| `DraftAudioRenderMigrationValidation` | Check that renders migrated from 5.4 still point to the correct assets. | Inspect the whole set or recheck one render against the source project to locate mismatches. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L573) |
+| `DraftAudioRenderMigrationVerification` | Check that renders migrated from 5.4 still point to the correct assets. | Inspect the whole set or recheck one render against the source project to locate mismatches. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L533) |
+| `DraftAudioRenderProvenanceDiagnostic` | Trace an audio render through several migrations. | Follow provenance within the supplied search bound and inspect the verified steps and diagnostics. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L813) |
+| `DraftAudioRenderProvenanceHop` | Trace an audio render through several migrations. | Follow provenance within the supplied search bound and inspect the verified steps and diagnostics. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L808) |
+| `DraftAudioRenderProvenanceInspection` | Trace an audio render through several migrations. | Follow provenance within the supplied search bound and inspect the verified steps and diagnostics. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L819) |
+| `DraftAudioRenderProvenanceLimits` | Trace an audio render through several migrations. | Follow provenance within the supplied search bound and inspect the verified steps and diagnostics. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L800) |
+| `DraftCandidateRenderDependencies` | Check which assets and documents a candidate render depends on. | List the referenced dependencies to select inputs for verification. | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L374) |
+| `DraftCandidateRenderReplacementVerification` | Review the impact of a proposed render replacement. | Compare supported dependencies and package differences, including the saved audio under inspection. | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L417) |
+| `DraftCandidateReportReissueError` | Find why a replacement candidate's report cannot be reissued. | Distinguish the errors that blocked reissue in the caller. | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L576) |
+| `DraftClipVelocityEdit` | Apply note velocity edits across several clips together. | Match clips and notes to their owners, then use per-clip changes in a batch write. | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L22) |
+| `DraftCoreBaselineProjection` | Send a supported 6.0 score to a DAW that reads 5.4. | Get a 5.4 Core projection for the subset that can reproduce the original score when migrated back. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1006) |
+| `DraftCoreNoteSplitOutput` | Compare a standalone score before and after a note split. | Inspect the original, split output and results of reading it back. | [_tool_note_split.py](../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L14) |
+| `DraftCoreVelocityOutput` | Review a velocity edit before saving a standalone score. | Compare original and updated bytes and inspect the reread score. | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L50) |
+| `DraftDspFallbackReplacement` | Preview replacing a stale DSP fallback render. | Compare the existing fallback with its proposed replacement before deciding on adoption. | [_dsp_fallback_replacement.py](../../../../sdk/python/src/ostf_sdk/_dsp_fallback_replacement.py#L12) |
+| `DraftEvidenceVerification` | Verify that external evidence describes the intended material. | Compare material identities to identify the evidence target. | [_native_evidence.py](../../../../sdk/python/src/ostf_sdk/_native_evidence.py#L45) |
+| `DraftGenerationArtifacts` | Share an AI arrangement as a candidate for comparison or adoption. | Create or inspect the candidate document and its evidence. The caller supplies the generated notes or audio. | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L127) |
+| `DraftGenerationCandidate` | Share an AI arrangement as a candidate for comparison or adoption. | Create or inspect the candidate document and its evidence. The caller supplies the generated notes or audio. | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L355) |
+| `DraftGenerationOutcomeVerification` | Record which candidate a generation request returned. | Create an Outcome or validate it against the supplied request and candidate materials. | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L161) |
+| `DraftGenerationRequestVerification` | Request generation for a song and verify the source on receipt. | Create a Request or validate its correspondence with the supplied Context and ZIP. | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L98) |
+| `DraftHistoryProjectInspection` | Inspect a 5.4 package saved in project history. | Read the historical ZIP with a separate size bound. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L410) |
+| `DraftHistorySnapshotInspection` | Reopen a draft project from immediately before an edit. | Select and inspect the desired snapshot. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L461) |
+| `DraftOstfpBaselineCompanionBlocker` | Check which sidecar documents can be projected to 5.4. | Identify documents that block projection and the reasons. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1380) |
+| `DraftOstfpBaselineCompanionInspection` | Check which sidecar documents can be projected to 5.4. | Identify documents that block projection and the reasons. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1390) |
+| `DraftOstfpBaselineProjection` | Open a supported production project in a 5.4 application. | Create a 5.4 package with the active member references rebound. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1368) |
+| `DraftOstfpBlockedCompanion` | Retain sidecar documents that a 5.4 projection cannot represent. | Extract those members along with the identity of the original ZIP. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1432) |
+| `DraftOstfpBlockedCompanionExtraction` | Retain sidecar documents that a 5.4 projection cannot represent. | Extract those members along with the identity of the original ZIP. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1439) |
+| `DraftOstfpScaleHost` | Integrate scale edits on a selection with host commit and Undo. | Retain the selection revision and project state to distinguish a proposal from a saved edit. | [_tool_scale_host.py](../../../../sdk/python/src/ostf_sdk/_tool_scale_host.py#L29) |
+| `DraftOstfpScaleSelection` | Integrate scale edits on a selection with host commit and Undo. | Retain the selection revision and project state to distinguish a proposal from a saved edit. | [_tool_scale_host.py](../../../../sdk/python/src/ostf_sdk/_tool_scale_host.py#L20) |
+| `DraftOstfpScaleSnapshot` | Integrate scale edits on a selection with host commit and Undo. | Retain the selection revision and project state to distinguish a proposal from a saved edit. | [_tool_scale_host.py](../../../../sdk/python/src/ostf_sdk/_tool_scale_host.py#L14) |
+| `DraftScaleContext` | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. | [_tool_scale.py](../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L20) |
+| `DraftSessionSnapshotVerification` | Check that a session snapshot refers to this project before playing. | Verify its binding against the supplied materials. | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L251) |
+| `DraftTimeMapEvaluation` | Convert a position in a draft score or project to another clock. | Evaluate the stored time map. Select the entry point for a standalone score or a package. | [_native_time_map.py](../../../../sdk/python/src/ostf_sdk/_native_time_map.py#L15) |
+| `DraftVelocityChange` | See which notes a proposed velocity change would affect. | Match each target note to its proposed velocity and check selection and ownership. | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L15) |
+| `EfficientBlobChunk` | Inspect chunks of a transferred asset. | Read each chunk's identity and position in the target asset. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L452) |
+| `EfficientBlobRequest` | Read the byte range a peer needs from a large asset. | Use the Blob request to determine which bytes to send. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L442) |
+| `EfficientCheckpointRecord` | Resume an interrupted edit transaction. | Read, write or store a checkpoint. Choose a compatible storage adapter when using SQLite. | [_efficient_checkpoint_storage.py](../../../../sdk/python/src/ostf_sdk/_efficient_checkpoint_storage.py#L10) |
+| `EfficientCheckpointStorage` | Resume an interrupted edit transaction. | Read, write or store a checkpoint. Choose a compatible storage adapter when using SQLite. | [_efficient_checkpoint_storage.py](../../../../sdk/python/src/ostf_sdk/_efficient_checkpoint_storage.py#L22) |
+| `EfficientCheckpointWrite` | Resume an interrupted edit transaction. | Read, write or store a checkpoint. Choose a compatible storage adapter when using SQLite. | [_efficient_checkpoint_storage.py](../../../../sdk/python/src/ostf_sdk/_efficient_checkpoint_storage.py#L16) |
+| `EfficientCommitHost` | Manage progress and commits for multiple edit requests in a host. | Retain transactions and commit results to handle retried requests. | [_efficient_commit.py](../../../../sdk/python/src/ostf_sdk/_efficient_commit.py#L45) |
+| `EfficientCommitReceipt` | Return the outcome of an edit commit request. | Create or read a response carrying the commit result and its receipt. | [_efficient_commit.py](../../../../sdk/python/src/ostf_sdk/_efficient_commit.py#L18) |
+| `EfficientCommitRequest` | Inspect an incoming commit request in the host. | Read the requested target and conditions before comparing them with current state. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1608) |
+| `EfficientCommitResult` | Return the outcome of an edit commit request. | Create or read a response carrying the commit result and its receipt. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1618) |
+| `EfficientFragmentRequest` | Return only the portion of a score requested by a peer. | Identify the request target and fragment-selection conditions. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L633) |
+| `EfficientFragmentResponse` | Check a fragment response before using its contents. | Read the fragment response and pass the comparison source to the validator to check values. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L803) |
+| `EfficientInventoryRequest` | Read a collaborator's inventory request. | Inspect what was requested to prepare the response. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L31) |
+| `EfficientProposalInspection` | Exchange proposed song edits with a collaborator. | Create a proposal when sending, inspect its target and changes on receipt, then let the host commit accepted edits. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1034) |
+| `EfficientProposalResources` | Check that the assets required to accept a change are available. | Match the required resources and identify what still needs to be obtained. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1399) |
+| `EfficientProposalStatus` | Track an edit proposal and tell a peer its current state. | Initialize the state, record a transition or inspect the received state. Diagnostics identify invalid states. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1532) |
+| `EfficientStatusDiagnostic` | Track an edit proposal and tell a peer its current state. | Initialize the state, record a transition or inspect the received state. Diagnostics identify invalid states. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1524) |
+| `EfficientTransactionRequest` | Query the state of an earlier edit transaction. | Return the specified transaction's state using the request and its state snapshot. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1493) |
+| `EfficientTransactionSnapshot` | Query the state of an earlier edit transaction. | Return the specified transaction's state using the request and its state snapshot. | [_efficient_transactions.py](../../../../sdk/python/src/ostf_sdk/_efficient_transactions.py#L18) |
+| `EfficientTransactionStore` | Manage progress and commits for multiple edit requests in a host. | Retain transactions and commit results to handle retried requests. | [_efficient_transactions.py](../../../../sdk/python/src/ostf_sdk/_efficient_transactions.py#L27) |
+| `ExternalOstfSession` | Share a song among several extensions in a DAW without OSTF integration. | Use one manager for scoped views, revision-checked edits, Undo and conditional saving. | [_external_session.py](../../../../sdk/python/src/ostf_sdk/_external_session.py#L13) |
+| `FragmentSelector` | Return only the portion of a score requested by a peer. | Identify the request target and fragment-selection conditions. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L624) |
+| `FullProjectInventory` | List the files required to hand over a project. | Build a whole-package inventory and compare it with what the recipient already has. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L168) |
+| `GenerationCancellationReply` | Answer a generation job status query or cancellation request. | The service produces a reply. The caller can inspect the reported state or cancellation decision. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2153) |
+| `GenerationCandidateBinding` | Check that a candidate arrangement belongs to the expected job. | Compare the candidate identity with the original request and job. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L336) |
+| `GenerationCandidateCorrelation` | Check that a candidate arrangement belongs to the expected job. | Compare the candidate identity with the original request and job. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2233) |
+| `GenerationCandidateDiagnostic` | Show a generation failure or candidate issue to the user. | Read diagnostics attached to a notification or candidate and display them with the corresponding job or candidate. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1362) |
+| `GenerationCapabilities` | Choose a generation service for a request. | Read the features and conditions declared by the provider. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1618) |
+| `GenerationClientJob` | Track a generation job from a client or service. | Keep requests associated with their jobs when handling state and replies. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2385) |
+| `GenerationDiagnosticNotice` | Show a generation failure or candidate issue to the user. | Read diagnostics attached to a notification or candidate and display them with the corresponding job or candidate. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2333) |
+| `GenerationJobHistory` | Trace a generation job's state changes. | Read recorded transitions, intermediate updates and the terminal result. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2266) |
+| `GenerationJobProgress` | Show progress during a long generation job. | Read the job state, progress and updates for display. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1415) |
+| `GenerationJobSnapshot` | Show progress during a long generation job. | Read the job state, progress and updates for display. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1423) |
+| `GenerationJobUpdate` | Show progress during a long generation job. | Read the job state, progress and updates for display. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1443) |
+| `GenerationOfferCorrelation` | Check a service's offer against a request. | Use the capability match to decide where to send the request. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1633) |
+| `GenerationProjectArtifactInspection` | Inspect project materials referenced by a generation exchange. | Inspect supplied materials for comparison with candidate or request references. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L39) |
+| `GenerationProviderCandidateResult` | Record a candidate on the job before returning it from a service. | Obtain the commit result and hand over the candidate linked to its request. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2590) |
+| `GenerationProviderCheckpoint` | Resume a generation service after it stops. | Save a checkpoint and restore the service records from it on restart. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2413) |
+| `GenerationProviderJob` | Track a generation job from a client or service. | Keep requests associated with their jobs when handling state and replies. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2405) |
+| `GenerationProviderJobStateResult` | Commit progress or termination on a generation service. | Get the committed state update for later queries. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2747) |
+| `GenerationProviderSubmitResult` | Record a request accepted by a generation service. | Get the committed intake result for subsequent job queries. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2529) |
+| `GenerationStatusReply` | Answer a generation job status query or cancellation request. | The service produces a reply. The caller can inspect the reported state or cancellation decision. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2195) |
+| `GenerationSubmission` | Check what a submitted generation request refers to. | Trace the submission and request identities to detect a mix-up with another request. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1436) |
+| `GenerationSubmissionDecision` | Handle a resubmitted generation request. | Use intake history and its decision to relate the new submission to an earlier one. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1460) |
+| `GenerationSubmissionLedger` | Handle a resubmitted generation request. | Use intake history and its decision to relate the new submission to an earlier one. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1466) |
+| `GenerationSubmitBinding` | Check what a submitted generation request refers to. | Trace the submission and request identities to detect a mix-up with another request. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L95) |
+| `HistoricalGenerationCandidate` | Find the previous request and candidate behind a generation Context. | Link the selected past candidate to the evidence for the new Context. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L156) |
+| `HistoricalGenerationContext` | Find the previous request and candidate behind a generation Context. | Link the selected past candidate to the evidence for the new Context. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L138) |
+| `HistoricalGenerationRequest` | Find the previous request and candidate behind a generation Context. | Link the selected past candidate to the evidence for the new Context. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L148) |
+| `InventoryBindingEvidence` | Check the received inventory against local files. | Find the verified scope by comparing the inventory with the supplied materials. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L120) |
+| `InventoryMember` | Decide which assets to acquire for a transfer. | Check member identities and availability to select the missing items. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L103) |
+| `InventoryMemberAvailability` | Decide which assets to acquire for a transfer. | Check member identities and availability to select the missing items. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L114) |
+| `LiteCollapseError` | Explain which parts of a score cannot be sent as Lite. | Read the unsupported elements and reasons, then decide whether to send the Core score instead. | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L472) |
+| `LiteCollapseIssue` | Explain which parts of a score cannot be sent as Lite. | Read the unsupported elements and reasons, then decide whether to send the Core score instead. | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L463) |
+| `LiteCollapseReason` | Explain which parts of a score cannot be sent as Lite. | Read the unsupported elements and reasons, then decide whether to send the Core score instead. | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L459) |
+| `LiteConversionLocations` | Send a Lite song to another DAW as a Core file. | Identify both source and result, and save the Core bytes. | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L28) |
+| `LiteCoreConversion` | Send a Lite song to another DAW as a Core file. | Identify both source and result, and save the Core bytes. | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L34) |
+| `LiteExpansion` | Use a compact chord chart or melody in an application that reads Core. | Get a Core score with bars and chords expanded into tick intervals. The byte-input operation also retains the original Lite file. | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L16) |
+| `LiteOmittedSongField` | Allow selected song information to be omitted when exchanging Lite. | Project with explicitly allowed Song omissions. Choose strict conversion for a lossless round trip. | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L65) |
+| `LiteWindowNote` | Show the notes in the visible bars of a Lite melody. | Get original start and end ticks at 960 PPQ, pitch and any authored velocity. | [_lite_note_window.py](../../../../sdk/python/src/ostf_sdk/_lite_note_window.py#L8) |
+| `MigratedGenerationContext` | Use a migrated song as input to another generation request. | Create a new Context checked against the earlier snapshot. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L256) |
+| `MigratedGenerationRequest` | Issue a generation request for the migrated Context. | Retain the new Request and its link to the earlier request separately. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L345) |
+| `MigratedReproducibilitySubject` | Carry reproducibility records forward after changing a file version. | Keep the old observation in history and issue a new claim marked unverified. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1320) |
+| `MusicalSnapshotProjection` | Send musical state from the current production to an AI system. | Get a snapshot based on the score, active expression and DSP. Use the full-project inventory for a complete project transfer. | [_musical_snapshot.py](../../../../sdk/python/src/ostf_sdk/_musical_snapshot.py#L11) |
+| `NativeCoreMigration` | Migrate a standalone 5.4 score to a supported 6.0 draft format. | Identify and retain both migrated Core and original 5.4 materials. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L908) |
+| `NativeHistoryEntry` | Inspect the edit history stored in a package. | Trace each history entry to its saved target to find inconsistencies. | [_native_history.py](../../../../sdk/python/src/ostf_sdk/_native_history.py#L17) |
+| `NativeHistoryValidation` | Inspect the edit history stored in a package. | Trace each history entry to its saved target to find inconsistencies. | [_native_history.py](../../../../sdk/python/src/ostf_sdk/_native_history.py#L27) |
+| `NativeOstfpMigration` | Create a draft-format package from a 5.4 project. | Get a migrated ZIP for a supported version and trace it back to its source. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1048) |
+| `NativeOstfpMigrationPlan` | Check whether a 5.4 project meets migration requirements. | Assess eligibility and coverage while preserving the original ZIP. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L39) |
+| `OstfpAudioCropCheck` | Check the trim, gain and fades of a comped take. | Compare candidate and output regions using their IDs, status and expected frame ranges. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L305) |
+| `OstfpAudioSelectionDiagnostic` | Check the trim, gain and fades of a comped take. | Compare candidate and output regions using their IDs, status and expected frame ranges. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L197) |
+| `OstfpAudioTakeGroupValidation` | Catch broken take group or comp references before playback. | Locate membership and selection problems in a supported Production document. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L4301) |
+| `OstfpAudioVisitGroup` | Determine which take and passage plays during repetitions or jumps. | Map each Visit to its source-score interval and trace the selected comp and asset ranges. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L249) |
+| `OstfpAudioVisitInspection` | Determine which take and passage plays during repetitions or jumps. | Map each Visit to its source-score interval and trace the selected comp and asset ranges. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L317) |
+| `OstfpAudioVisitSegment` | Determine which take and passage plays during repetitions or jumps. | Map each Visit to its source-score interval and trace the selected comp and asset ranges. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L256) |
+| `OstfpAudioVisitSlice` | Determine which take and passage plays during repetitions or jumps. | Map each Visit to its source-score interval and trace the selected comp and asset ranges. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L290) |
+| `OstfpAutomationValue` | Show which parameter value applies at the playback cursor. | Associate the lane and control target with the value's source and evaluated result. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L341) |
+| `OstfpCoreResourceStructureDiagnostic` | Find invalid resource declarations in an embedded score. | Use the member and diagnostic location to find the declaration to correct. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3131) |
+| `OstfpCoreResourceStructureInspection` | Find invalid resource declarations in an embedded score. | Use the member and diagnostic location to find the declaration to correct. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3186) |
+| `OstfpDocumentBytes` | Extract a specific score or sidecar exactly as stored. | Get the document bytes after checking the declared path and digest. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L4365) |
+| `OstfpFitPhase` | Find the source offset when starting playback inside an audio region. | Read start and end phase and fractional frames to choose boundary rounding and end-of-asset handling. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L282) |
+| `OstfpFixedVisitEvents` | Schedule MIDI notes and events across finite Visit boundaries. | Relate note-on, note-off and discrete events in the Visit to their source tracks, clips and notes. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L496) |
+| `OstfpFixedVisitGate` | Schedule MIDI notes and events across finite Visit boundaries. | Relate note-on, note-off and discrete events in the Visit to their source tracks, clips and notes. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L433) |
+| `OstfpFixedVisitMidiEvent` | Schedule MIDI notes and events across finite Visit boundaries. | Relate note-on, note-off and discrete events in the Visit to their source tracks, clips and notes. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L445) |
+| `OstfpFrameFraction` | Find the source offset when starting playback inside an audio region. | Read start and end phase and fractional frames to choose boundary rounding and end-of-asset handling. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L265) |
+| `OstfpGenerationReissuePlan` | Prepare to rebind old generation requests or Context documents after migration. | Review request history and its associated materials to select items for reissue. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L166) |
+| `OstfpInspection` | Explore the score and resources inside a project. | Open with the version-specific entry point to inspect embedded scores, members and resource references while retaining the original bytes. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L530) |
+| `OstfpInterchangeOriginal` | Recover the original external file retained during import. | Get the bytes and identity of the selected source in its original media format. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3102) |
+| `OstfpLimits` | Bound memory use when opening a large project. | Set limits appropriate to the caller on archive size, member count and decompressed data. | [_zip.py](../../../../sdk/python/src/ostf_sdk/_zip.py#L12) |
+| `OstfpLiveAudioInspection` | Select a take at playback using manual choices or activation order. | Supply live selection conditions to inspect the chosen comp, region and reasons for any fallback. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L329) |
+| `OstfpManifestAssetStructureInspection` | Catch errors in asset lists and resource bindings before loading them. | Locate structural errors in Manifest asset and binding entries. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3136) |
+| `OstfpManifestStructureInspection` | Validate the Manifest document on its own. | Locate structural issues in the Manifest independently of package validation. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3154) |
+| `OstfpMidiEntryOrder` | Determine the starting MIDI state after jumping into a song. | Inspect event order, bank, program, inherited values and uncertainties at the entry point. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L468) |
+| `OstfpMidiEntryProgram` | Determine the starting MIDI state after jumping into a song. | Inspect event order, bank, program, inherited values and uncertainties at the entry point. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L488) |
+| `OstfpMidiEntryState` | Determine the starting MIDI state after jumping into a song. | Inspect event order, bank, program, inherited values and uncertainties at the entry point. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L477) |
+| `OstfpMidiEntryWarning` | Determine the starting MIDI state after jumping into a song. | Inspect event order, bank, program, inherited values and uncertainties at the entry point. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L454) |
+| `OstfpMigrationEvidence` | Find the evidence that needs reissuing after migration. | Check the source materials, references and assets to extract the evidence recorded in 5.4. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L94) |
+| `OstfpMigrationEvidenceBinding` | Find the evidence that needs reissuing after migration. | Check the source materials, references and assets to extract the evidence recorded in 5.4. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L75) |
+| `OstfpMigrationEvidenceExtraction` | Find the evidence that needs reissuing after migration. | Check the source materials, references and assets to extract the evidence recorded in 5.4. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L102) |
+| `OstfpMigrationEvidenceResource` | Find the evidence that needs reissuing after migration. | Check the source materials, references and assets to extract the evidence recorded in 5.4. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L82) |
+| `OstfpMigrationSource` | Assess an older project before migration. | Inspect the original, score and package versions, documents, assets and blockers. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L4333) |
+| `OstfpNativePhase` | Find the source offset when starting playback inside an audio region. | Read start and end phase and fractional frames to choose boundary rounding and end-of-asset handling. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L271) |
+| `OstfpNativeStateInspection` | Find the asset needed to restore a saved plug-in state. | Match the state asset to its device and check availability before handing it to the host. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L221) |
+| `OstfpPlaybackAtInspection` | Show candidate regions and mute state at a given tick. | Follow the current selection and routing to determine which regions and channels can play. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L405) |
+| `OstfpPlaybackAtRegion` | Show candidate regions and mute state at a given tick. | Follow the current selection and routing to determine which regions and channels can play. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L351) |
+| `OstfpPlaybackDeviceState` | Display the saved order and state of mixer inserts. | Inspect enabled and bypassed devices, including any plug-in and saved state declared for a slot. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L362) |
+| `OstfpPlaybackInspection` | List the audio asset selected for each region of a song. | Use saved selections and reported problems to identify playable regions. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L211) |
+| `OstfpPlaybackNativeState` | Find the asset needed to restore a saved plug-in state. | Match the state asset to its device and check availability before handing it to the host. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L369) |
+| `OstfpPlaybackRegionInspection` | List the audio asset selected for each region of a song. | Use saved selections and reported problems to identify playable regions. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L170) |
+| `OstfpPlaybackRouteAt` | Trace a channel's audio route to the master output. | Follow input and output connections to identify missing routes and other reported problems. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L379) |
+| `OstfpPlaybackRoutingAt` | Trace a channel's audio route to the master output. | Follow input and output connections to identify missing routes and other reported problems. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L398) |
+| `OstfpPortableDeviceInspection` | Inspect the graph and connections needed to run a device with Portable DSP. | Find output nodes, referenced resources and required sidechains for execution. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L129) |
+| `OstfpPortableRoutingInspection` | Inspect the graph and connections needed to run a device with Portable DSP. | Find output nodes, referenced resources and required sidechains for execution. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L121) |
+| `OstfpPrefixInspection` | Recognize the leading entries of an OSTFP archive during file detection. | Read the recognition result for mimetype and Manifest. Full member verification is a separate operation. | [_ostfp.py](../../../../sdk/python/src/ostf_sdk/_ostfp.py#L13) |
+| `OstfpProductionDeviceSlot` | Display the saved order and state of mixer inserts. | Inspect enabled and bypassed devices, including any plug-in and saved state declared for a slot. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L518) |
+| `OstfpProductionHostExtension` | Pass production host-extension data to a compatible adapter. | Identify the extension payload and its document. The adapter interprets its internal format. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5811) |
+| `OstfpProductionRoute` | Trace a channel's audio route to the master output. | Follow input and output connections to identify missing routes and other reported problems. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L141) |
+| `OstfpProductionRoutingInspection` | Trace a channel's audio route to the master output. | Follow input and output connections to identify missing routes and other reported problems. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L156) |
+| `OstfpProductionRoutingIssue` | Trace a channel's audio route to the master output. | Follow input and output connections to identify missing routes and other reported problems. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L150) |
+| `OstfpRenderAlternativeInspection` | Locate fallback audio when a plug-in is unavailable. | Find the asset's declared device or region and its availability. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L229) |
+| `OstfpResourceMetadataIssue` | Find why an asset referenced by a graph or sidecar cannot be used. | Trace the source and target, resolution status and any metadata issue. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L90) |
+| `OstfpResourceStructureInspection` | Check resource entries across score and DSP documents. | Get structural issues grouped by supported document. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3204) |
+| `OstfpResourceUseInspection` | Find why an asset referenced by a graph or sidecar cannot be used. | Trace the source and target, resolution status and any metadata issue. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L94) |
+| `OstfpScoreSubtitleEditPreview` | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L4499) |
+| `OstfpScoreSubtitlePresenceEditPreview` | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L4504) |
+| `OstfpScoreTitleEditPreview` | Preview a title change before committing the edit. | Compare the before and after identities. For a package, also check the impact on related documents. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L4494) |
+| `OstfpScoreTitleImpact` | Preview a title change before committing the edit. | Compare the before and after identities. For a package, also check the impact on related documents. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L4470) |
+| `OstfpSidechainInspection` | Check which signal paths remain active under solo or sidechaining. | Inspect the selected source channels and sidechain connections and their enabled state. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L112) |
+| `OstfpSoloInspection` | Check which signal paths remain active under solo or sidechaining. | Inspect the selected source channels and sidechain connections and their enabled state. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L390) |
+| `OstfpStoredRenderersInspection` | Locate fallback audio when a plug-in is unavailable. | Find the asset's declared device or region and its availability. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L243) |
+| `OstfpValidationReport` | Explain which step failed when opening a project. | Use diagnostics to see how far ZIP, Manifest and reference inspection progressed. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3233) |
+| `OstfpVelocityEditReview` | Identify dependent package documents before changing note velocities. | Read the package identity and see which documents need review and why. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5778) |
+| `OstfpVelocityEditReviewError` | Identify dependent package documents before changing note velocities. | Read the package identity and see which documents need review and why. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5784) |
+| `OstfpVelocityEditScope` | Identify dependent package documents before changing note velocities. | Read the package identity and see which documents need review and why. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5791) |
+| `OstfpVisitPlaybackInspection` | Determine whether each track sounds on a repeat. | Inspect how the Visit is realized, solo state and routing to the master for that pass. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L508) |
+| `OstfpVisitScoreTrackInspection` | Determine whether each track sounds on a repeat. | Inspect how the Visit is realized, solo state and routing to the master for that pass. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L419) |
+| `PCM_WAVE_S16LE_DECODER` | Identify the decoder used for a WAVE recording | Store this identifier in decodedAudio.decoderDescription for the corresponding bit depth. | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L981) |
+| `PCM_WAVE_S24LE_DECODER` | Identify the decoder used for a WAVE recording | Store this identifier in decodedAudio.decoderDescription for the corresponding bit depth. | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L982) |
+| `PcmComparisonUnavailableError` | Explain why two recordings cannot be compared | Inspect the mismatched sample rates, channel counts or frame counts of the two operands. | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L998) |
+| `ProjectSyncClient` | Updated the back view of the tool, I want to destroy the delayed response. | Use only the full view that corresponds to the latest notifications and subscriptions, and you can disable the view during cutting. | [_tool_project_sync.py](../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L107) |
+| `ProjectSyncHost` | I want to inform you of the confirmed editing to multiple tools that open the same song. | Provide permitted views for each subscription and inform you about the latest modifications. Published by the host when the editing or undeo is confirmed. | [_tool_project_sync.py](../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L16) |
+| `ProjectSyncSnapshot` | I would like to read the harmony outside the display range and so on with the same modification. | Get a subscription ID and modified reading-specific view. | [_tool_project_sync.py](../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L10) |
+| `ProjectTransferInventory` | Share the contents of a musical snapshot for generation or collaboration. | Build a transfer inventory for the selected scope. Musical snapshots and whole projects have distinct scopes. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L162) |
+| `RestoredDraftMigrationSource` | Recover the original 5.4 project from a migration result. | Extract the source retained during migration to restore the original file. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L429) |
+| `SDK_VERSION` | Check which SDK distribution is installed. | Read the running SDK version. Inspect its capability declaration for supported OSTF document versions. | [__init__.py](../../../../sdk/python/src/ostf_sdk/__init__.py#L7) |
+| `ScoreProjection` | Send only a project's score to another app. | Extract the current score and retain the original OSTFP separately. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1346) |
+| `SdkError` | Handle read errors according to their cause. | Stable diagnostic codes distinguish limits from invalid input and help decide what to report or retry. | [__init__.py](../../../../sdk/python/src/ostf_sdk/__init__.py#L82) |
+| `SqliteEfficientCheckpointStorage` | Resume an interrupted edit transaction. | Read, write or store a checkpoint. Choose a compatible storage adapter when using SQLite. | [_efficient_checkpoint_sqlite.py](../../../../sdk/python/src/ostf_sdk/_efficient_checkpoint_sqlite.py#L11) |
+| `ToolAgreement` | Show only the tools that can edit the current selection. | Match the versions, operations and targets supported by both host and tool. | [_tool_negotiation.py](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L24) |
+| `ToolCapabilities` | Show only the tools that can edit the current selection. | Match the versions, operations and targets supported by both host and tool. | [_tool_negotiation.py](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L19) |
+| `ToolOperation` | Show only the tools that can edit the current selection. | Match the versions, operations and targets supported by both host and tool. | [_tool_negotiation.py](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L13) |
+| `ToolProposalRequest` | Request an edit proposal from different tools through the same contract. | Send the agreed operation and target to a compatible tool. The host commits the proposal it accepts. | [_tool_negotiation.py](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L29) |
+| `UnboundOstfpResource` | Locate the package asset referenced by a document resource ID. | Follow bindings by document, resource type and ID to find unresolved resources. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L82) |
+| `add_candidate_production_host_extension` | Save new host-extension settings in an existing production session. | Get a package with the extension added to a supported Production document. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6081) |
+| `add_core_subtitle` | Add a subtitle to a score that has none. | Get the bytes of the score or project with the subtitle added. | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L274) |
+| `add_ostfp_score_subtitle` | Add a subtitle to a score that has none. | Get the bytes of the score or project with the subtitle added. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5632) |
+| `adopt_draft_dsp_fallback_replacement` | Adopt a generated candidate that uses a DSP fallback render. | Check the fallback asset and binding before proceeding with supported adoption. | [_native_adoption.py](../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L101) |
+| `adopt_draft_generation_candidate` | Adopt a reviewed generation candidate into a project. | Check adoption conditions and obtain the resulting state. Use validation for inspection alone. | [_native_adoption.py](../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L66) |
+| `adopt_draft_render_replacement_candidate` | Replace an older render with a verified candidate. | Get the adoption state of the supported render exchange. | [_native_adoption.py](../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L81) |
+| `advance_efficient_proposal_status` | Track an edit proposal and tell a peer its current state. | Initialize the state, record a transition or inspect the received state. Diagnostics identify invalid states. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1566) |
+| `append_candidate_history_snapshot` | Keep a checkpoint to restore the current project. | Store the input ZIP as named history. Operations that reissue evidence update the corresponding materials as well. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L484) |
+| `append_candidate_history_snapshot_and_reissue_evidence` | Keep a checkpoint to restore the current project. | Store the input ZIP as named history. Operations that reissue evidence update the corresponding materials as well. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3448) |
+| `assemble_efficient_blob` | Reconstruct an asset received in fragments. | Recover verified asset bytes from the fragments or their reconstruction recipe. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L511) |
+| `attach_baseline_generation_context` | Deliver a generated 5.4 Context with the project. | Get a package that contains the specified Context and can be read by another app. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L428) |
+| `attach_draft_package_evidence` | Attach evidence to the project and identify what it describes. | Bind evidence to the source and specify its role when adding it to the package. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3415) |
+| `attach_draft_session_snapshot` | Prepare the same starting material for all musicians. | Create a prepared session snapshot and attach it to a package while preserving the other members. | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L324) |
+| `author_baseline_generation_context` | Specify the input song for a 5.4 generation service. | Create a Context bound to the specified song snapshot. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L392) |
+| `author_baseline_prepared_session` | Prepare a shared score for session participants using 5.4. | Create a prepared 0.7 snapshot linking participants and score, without specifying a start position. | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L755) |
+| `author_baseline_projection_provenance` | Show a third party where a 5.4 projection came from. | Reproduce the projection and create an external report linking it to the source bytes. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1764) |
+| `author_draft_evidence` | Attach evidence to the project and identify what it describes. | Bind evidence to the source and specify its role when adding it to the package. | [_native_evidence.py](../../../../sdk/python/src/ostf_sdk/_native_evidence.py#L14) |
+| `author_draft_generation_candidate` | Share an AI arrangement as a candidate for comparison or adoption. | Create or inspect the candidate document and its evidence. The caller supplies the generated notes or audio. | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L600) |
+| `author_draft_generation_outcome` | Record which candidate a generation request returned. | Create an Outcome or validate it against the supplied request and candidate materials. | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L132) |
+| `author_draft_generation_request` | Request generation for a song and verify the source on receipt. | Create a Request or validate its correspondence with the supplied Context and ZIP. | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L17) |
+| `author_draft_session_snapshot` | Prepare the same starting material for all musicians. | Create a prepared session snapshot and attach it to a package while preserving the other members. | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L27) |
+| `author_migrated_generation_context` | Use a migrated song as input to another generation request. | Create a new Context checked against the earlier snapshot. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L263) |
+| `author_migrated_generation_request` | Issue a generation request for the migrated Context. | Retain the new Request and its link to the earlier request separately. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L352) |
+| `author_migrated_reproducibility_subject` | Carry reproducibility records forward after changing a file version. | Keep the old observation in history and issue a new claim marked unverified. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1327) |
+| `check_efficient_proposal_resources` | Check that the assets required to accept a change are available. | Match the required resources and identify what still needs to be obtained. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1406) |
+| `check_implementation_offer` | Choose an implementation that meets the required operation and conditions. | Inspect each requirement for a named offer or select the first fully matching offer in declaration order. | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1325) |
+| `collapse_to_lite` | Share a regular score as a smaller Lite file. | Get Lite when expansion can recover the original logical content. Choose the entry point for a Core value or serialized bytes. | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L493) |
+| `commit_baseline_session_state_event` | Record session changes and read them back after a restart. | Initialize a history, commit accepted events and retrieve the recorded history. | [_baseline_session_storage.py](../../../../sdk/python/src/ostf_sdk/_baseline_session_storage.py#L75) |
+| `commit_generation_provider_candidate` | Record a candidate on the job before returning it from a service. | Obtain the commit result and hand over the candidate linked to its request. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2598) |
+| `commit_generation_provider_job_state` | Commit progress or termination on a generation service. | Get the committed state update for later queries. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2754) |
+| `commit_generation_provider_submit` | Record a request accepted by a generation service. | Get the committed intake result for subsequent job queries. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2536) |
+| `compare_candidate_frame_duration_limit` | Check whether a musical interval fits a generation request's duration limit. | Compare the limit with frames, a source-score range or a performance Visit on the supported clock. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1813) |
+| `compare_candidate_source_duration_limit` | Check whether a musical interval fits a generation request's duration limit. | Compare the limit with frames, a source-score range or a performance Visit on the supported clock. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1793) |
+| `compare_draft_visit_duration_limit` | Check whether a musical interval fits a generation request's duration limit. | Compare the limit with frames, a source-score range or a performance Visit on the supported clock. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1831) |
+| `convert_core_to_lite` | Share a regular score as a smaller Lite file. | Get Lite when expansion can recover the original logical content. Choose the entry point for a Core value or serialized bytes. | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L53) |
+| `convert_lite_to_core` | Send a Lite song to another DAW as a Core file. | Identify both source and result, and save the Core bytes. | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L42) |
+| `convert_ostfp_to_lite` | Check whether a packaged score can be exchanged as Lite. | Try conversion with explicit wrapper handling and retain the source project's identity. | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L123) |
+| `correlate_generation_candidate` | Check that a candidate arrangement belongs to the expected job. | Compare the candidate identity with the original request and job. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2239) |
+| `correlate_generation_offer` | Check a service's offer against a request. | Use the capability match to decide where to send the request. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1710) |
+| `create_generation_exchange_ai_adapter` | Send an approved Generation Exchange request through a shared AI connection. | Create an adapter that sends a frozen Submit and correlates the status and cancellation of the same request. | [_generation_ai_adapter.py](../../../../sdk/python/src/ostf_sdk/_generation_ai_adapter.py#L20) |
+| `describe_capabilities` | Discover SDK capabilities when an application starts. | Read this binding's declared operations and conditions as UTF-8. | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L21) |
+| `encode_draft_scale_context` | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. | [_tool_scale.py](../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L59) |
+| `encode_draft_tool_proposal_request` | Request an edit proposal from different tools through the same contract. | Send the agreed operation and target to a compatible tool. The host commits the proposal it accepts. | [_tool_negotiation.py](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L50) |
+| `evaluate_draft_core_time_map` | Convert a position in a draft score or project to another clock. | Evaluate the stored time map. Select the entry point for a standalone score or a package. | [_native_time_map.py](../../../../sdk/python/src/ostf_sdk/_native_time_map.py#L63) |
+| `evaluate_draft_ostfp_time_map` | Convert a position in a draft score or project to another clock. | Evaluate the stored time map. Select the entry point for a standalone score or a package. | [_native_time_map.py](../../../../sdk/python/src/ostf_sdk/_native_time_map.py#L72) |
+| `expand_lite` | Use a compact chord chart or melody in an application that reads Core. | Get a Core score with bars and chords expanded into tick intervals. The byte-input operation also retains the original Lite file. | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L355) |
+| `expand_lite_bytes` | Use a compact chord chart or melody in an application that reads Core. | Get a Core score with bars and chords expanded into tick intervals. The byte-input operation also retains the original Lite file. | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L21) |
+| `extract_draft_ostfp_baseline_blocked_companions` | Retain sidecar documents that a 5.4 projection cannot represent. | Extract those members along with the identity of the original ZIP. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1447) |
+| `extract_ostfp_interchange_original` | Recover the original external file retained during import. | Get the bytes and identity of the selected source in its original media format. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3110) |
+| `extract_ostfp_migration_evidence` | Find the evidence that needs reissuing after migration. | Check the source materials, references and assets to extract the evidence recorded in 5.4. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L107) |
+| `extract_ostfp_migration_review_companions` | Keep sidecars that need human review after migration. | Extract the relevant 5.4 members as original bytes before rebinding references. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1457) |
+| `identify_bytes` | Identify the exact bytes received from another application. | Compare SHA-256 digests. An artifact identity also includes the total byte length. | [__init__.py](../../../../sdk/python/src/ostf_sdk/__init__.py#L162) |
+| `initialize_baseline_session_history` | Record session changes and read them back after a restart. | Initialize a history, commit accepted events and retrieve the recorded history. | [_baseline_session_storage.py](../../../../sdk/python/src/ostf_sdk/_baseline_session_storage.py#L54) |
+| `initialize_draft_adoption` | Track adoption of a generated candidate from its starting state. | Create an adoption checkpoint and read the saved adoption state later. | [_native_adoption.py](../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L59) |
+| `inspect_baseline_session_state_event` | Decide whether to accept a participant's state change. | Check the 0.7 event against the revision held by the host. | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L452) |
+| `inspect_bound_inventory` | Check the received inventory against local files. | Find the verified scope by comparing the inventory with the supplied materials. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L245) |
+| `inspect_candidate_audio_comp_selection` | Identify renders affected by choosing another vocal take. | Find the saved comp ID and the render references to review. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5997) |
+| `inspect_candidate_generation_input` | Check the input documents and song before submitting a generation job. | Inspect the versioned generation Context or input binding to identify the referenced song. | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L42) |
+| `inspect_core` | Display a score's basic information while retaining its original bytes. | Read a supported Core score's title, version, PPQ and unmodified byte sequence. | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L28) |
+| `inspect_core_migration_source` | Find blockers before migrating an older score. | Inspect the original, its version, declared assets and migration blockers. | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L769) |
+| `inspect_draft_audio_render_provenance` | Trace an audio render through several migrations. | Follow provenance within the supplied search bound and inspect the verified steps and diagnostics. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L828) |
+| `inspect_draft_candidate_render_dependencies` | Check which assets and documents a candidate render depends on. | List the referenced dependencies to select inputs for verification. | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L397) |
+| `inspect_draft_core_comp_note_links` | Trace a comp output note back to its source take. | Use the take-to-output mapping to identify the output note to edit. | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L73) |
+| `inspect_draft_history_project` | Inspect a 5.4 package saved in project history. | Read the historical ZIP with a separate size bound. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L416) |
+| `inspect_draft_history_snapshot` | Reopen a draft project from immediately before an edit. | Select and inspect the desired snapshot. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L466) |
+| `inspect_draft_ostfp_baseline_companions` | Check which sidecar documents can be projected to 5.4. | Identify documents that block projection and the reasons. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1421) |
+| `inspect_edition_generation_context` | Check the input documents and song before submitting a generation job. | Inspect the versioned generation Context or input binding to identify the referenced song. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L506) |
+| `inspect_edition_ostfp` | Open a released 6.0 project with its associated documents. | Access the project after checking Manifest 2.0.0 and its bindings to supported documents. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3684) |
+| `inspect_efficient_blob_chunk` | Inspect chunks of a transferred asset. | Read each chunk's identity and position in the target asset. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L481) |
+| `inspect_efficient_blob_request` | Read the byte range a peer needs from a large asset. | Use the Blob request to determine which bytes to send. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L468) |
+| `inspect_efficient_commit_request` | Inspect an incoming commit request in the host. | Read the requested target and conditions before comparing them with current state. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1632) |
+| `inspect_efficient_commit_result` | Return the outcome of an edit commit request. | Create or read a response carrying the commit result and its receipt. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1640) |
+| `inspect_efficient_fragment_request` | Return only the portion of a score requested by a peer. | Identify the request target and fragment-selection conditions. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L643) |
+| `inspect_efficient_fragment_response` | Check a fragment response before using its contents. | Read the fragment response and pass the comparison source to the validator to check values. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L813) |
+| `inspect_efficient_inventory_request` | Read a collaborator's inventory request. | Inspect what was requested to prepare the response. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L82) |
+| `inspect_efficient_inventory_response` | Inspect what a received project inventory covers. | Read the declared transfer targets before fetching assets. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L255) |
+| `inspect_efficient_proposal` | Exchange proposed song edits with a collaborator. | Create a proposal when sending, inspect its target and changes on receipt, then let the host commit accepted edits. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1115) |
+| `inspect_efficient_proposal_status` | Track an edit proposal and tell a peer its current state. | Initialize the state, record a transition or inspect the received state. Diagnostics identify invalid states. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1544) |
+| `inspect_efficient_transaction_request` | Query the state of an earlier edit transaction. | Return the specified transaction's state using the request and its state snapshot. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1502) |
+| `inspect_generation_cancellation_reply` | Answer a generation job status query or cancellation request. | The service produces a reply. The caller can inspect the reported state or cancellation decision. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2161) |
+| `inspect_generation_candidate_binding` | Check that a candidate arrangement belongs to the expected job. | Compare the candidate identity with the original request and job. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1306) |
+| `inspect_generation_capabilities` | Choose a generation service for a request. | Read the features and conditions declared by the provider. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1675) |
+| `inspect_generation_client_job` | Track a generation job from a client or service. | Keep requests associated with their jobs when handling state and replies. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2390) |
+| `inspect_generation_diagnostic` | Show a generation failure or candidate issue to the user. | Read diagnostics attached to a notification or candidate and display them with the corresponding job or candidate. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2342) |
+| `inspect_generation_job_history` | Trace a generation job's state changes. | Read recorded transitions, intermediate updates and the terminal result. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2273) |
+| `inspect_generation_job_state` | Show progress during a long generation job. | Read the job state, progress and updates for display. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2102) |
+| `inspect_generation_project_artifact` | Inspect project materials referenced by a generation exchange. | Inspect supplied materials for comparison with candidate or request references. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L44) |
+| `inspect_generation_status_reply` | Answer a generation job status query or cancellation request. | The service produces a reply. The caller can inspect the reported state or cancellation decision. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2203) |
+| `inspect_generation_submission` | Check what a submitted generation request refers to. | Trace the submission and request identities to detect a mix-up with another request. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2069) |
+| `inspect_generation_submit_binding` | Check what a submitted generation request refers to. | Trace the submission and request identities to detect a mix-up with another request. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L106) |
+| `inspect_implementation_profile` | Find out what another app declares it supports. | Inspect its profile and local references to identify candidate capabilities. | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L200) |
+| `inspect_implementation_profile_evidence` | Check the structure and references of evidence supporting a capability claim. | Graph inspection follows relationships inside the document. Supply the external evidence when checking an implementation profile. | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L288) |
+| `inspect_migrated_generation_lineage` | Find the previous request and candidate behind a generation Context. | Link the selected past candidate to the evidence for the new Context. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L289) |
+| `inspect_native_core_candidate` | Open a standalone score specifically as Core 6.0.0. | Inspect the header and supported scope, and retrieve the original bytes and basic information. | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L193) |
+| `inspect_native_core_draft` | Open an early experimental Core document. | Use the reader for the draft identifier to obtain the original bytes and a score overview. | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L188) |
+| `inspect_native_ostfp_candidate` | Open a project written in a specific candidate or early draft version. | Inspect supported content and access the original package and embedded documents. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3678) |
+| `inspect_native_ostfp_draft` | Open a project written in a specific candidate or early draft version. | Inspect supported content and access the original package and embedded documents. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3338) |
+| `inspect_ostfp` | Explore the score and resources inside a project. | Open with the version-specific entry point to inspect embedded scores, members and resource references while retaining the original bytes. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3044) |
+| `inspect_ostfp_audio_comp_selection` | Identify renders affected by choosing another vocal take. | Find the saved comp ID and the render references to review. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6006) |
+| `inspect_ostfp_host_inventory` | List documents and assets a host must handle before loading. | List the package contents. The host retrieves external assets. | [_ostfp_host_inventory.py](../../../../sdk/python/src/ostf_sdk/_ostfp_host_inventory.py#L8) |
+| `inspect_ostfp_migration_source` | Assess an older project before migration. | Inspect the original, score and package versions, documents, assets and blockers. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L4400) |
+| `inspect_ostfp_prefix` | Recognize the leading entries of an OSTFP archive during file detection. | Read the recognition result for mimetype and Manifest. Full member verification is a separate operation. | [_ostfp.py](../../../../sdk/python/src/ostf_sdk/_ostfp.py#L18) |
+| `inspect_ostfp_production_host_extension` | Pass production host-extension data to a compatible adapter. | Identify the extension payload and its document. The adapter interprets its internal format. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5819) |
+| `inspect_ostfp_velocity_edit_scope` | Identify dependent package documents before changing note velocities. | Read the package identity and see which documents need review and why. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5797) |
+| `inspect_packaged_observation_availability` | Check whether the assets used for a reproducibility observation are available. | Match observation references to the evidence and see which assets the package provides. | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L373) |
+| `inspect_score_performance_plan_route` | Find the order of bars when a song repeats or jumps. | Map score positions to playback order using the Visits and intervals in the saved finite plan. | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L123) |
+| `inspect_supplied_core_resource` | Check that a received file matches a standalone score resource by ID | Read the saved URI and the digest of the supplied bytes. A pin mismatch raises a diagnostic. | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L253) |
+| `inspect_supplied_ostfp_external_asset` | Check whether a separately obtained audio asset is the one a project requires. | Compare bytes already obtained by the host with the declaration. The caller controls retrieval. | [_ostfp_host_inventory.py](../../../../sdk/python/src/ostf_sdk/_ostfp_host_inventory.py#L46) |
+| `interpret_expression_velocity` | Use expression to propose a MIDI note velocity. | Evaluate velocity for supported Expression conditions. Use a write operation to edit the stored note. | [_expression.py](../../../../sdk/python/src/ostf_sdk/_expression.py#L186) |
+| `make_efficient_blob_chunk` | Send only the required part of a large asset. | Read the specified byte range. Use the chunk creation operation to package it for exchange. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L596) |
+| `make_efficient_commit_result` | Return the outcome of an edit commit request. | Create or read a response carrying the commit result and its receipt. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1667) |
+| `make_efficient_proposal` | Exchange proposed song edits with a collaborator. | Create a proposal when sending, inspect its target and changes on receipt, then let the host commit accepted edits. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1058) |
+| `make_efficient_proposal_status` | Track an edit proposal and tell a peer its current state. | Initialize the state, record a transition or inspect the received state. Diagnostics identify invalid states. | [_efficient_transactions.py](../../../../sdk/python/src/ostf_sdk/_efficient_transactions.py#L206) |
+| `make_full_project_inventory` | List the files required to hand over a project. | Build a whole-package inventory and compare it with what the recipient already has. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L172) |
+| `make_musical_snapshot_inventory` | Share the contents of a musical snapshot for generation or collaboration. | Build a transfer inventory for the selected scope. Musical snapshots and whole projects have distinct scopes. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L181) |
+| `matches_migration_history_member` | Verify that a history file is the recorded original. | Compare the declared identity with the actual bytes. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L403) |
+| `migrate_core_to_native_draft` | Migrate a standalone 5.4 score to a supported 6.0 draft format. | Identify and retain both migrated Core and original 5.4 materials. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L962) |
+| `migrate_core_with_supplied_resources` | Upgrade an older score together with locally supplied recordings | Match every resource by ID and recover the converted score with its original relative URIs and the checked files. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L916) |
+| `migrate_draft_core_to_candidate` | Migrate a draft score or package to the subsequent candidate format. | Get candidate-format output for the supported subset. Unchanged package members retain their original bytes. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L990) |
+| `migrate_draft_ostfp_to_candidate` | Migrate a draft score or package to the subsequent candidate format. | Get candidate-format output for the supported subset. Unchanged package members retain their original bytes. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1180) |
+| `migrate_ostfp_to_native_draft` | Create a draft-format package from a 5.4 project. | Get a migrated ZIP for a supported version and trace it back to its source. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1088) |
+| `negotiate_draft_tool` | Show only the tools that can edit the current selection. | Match the versions, operations and targets supported by both host and tool. | [_tool_negotiation.py](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L87) |
+| `open_project` | Open a score or project while retaining its original bytes. | Detect format and version from the bytes. Access the standalone score or use a package handle to reach its score and assets. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3075) |
+| `package_score` | Give someone a standalone score as a project. | Get an OSTFP that preserves the original score, adds a Manifest and has been read back. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3051) |
+| `parse_draft_note_splits` | Receive a proposal to split a sustained note into several attacks. | Read the start, end and velocity of each segment derived from the source note. | [_tool_note_split.py](../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L455) |
+| `parse_draft_scale_additions` | Check where a proposed scale would be placed in the selected bars. | Compare its ID, start and duration with the existing scale layout. | [_tool_scale.py](../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L138) |
+| `parse_draft_tool_description` | Discover an OSTF tool by its public interface ID. | Exchange the capability descriptor, check its size and contents, and read the operations the plug-in declares. | [_tool_negotiation.py](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L65) |
+| `parse_draft_tool_proposal_request` | Request an edit proposal from different tools through the same contract. | Send the agreed operation and target to a compatible tool. The host commits the proposal it accepts. | [_tool_negotiation.py](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L36) |
+| `parse_draft_velocity_changes` | See which notes a proposed velocity change would affect. | Match each target note to its proposed velocity and check selection and ownership. | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L317) |
+| `plan_draft_velocity_clip_edits` | Apply note velocity edits across several clips together. | Match clips and notes to their owners, then use per-clip changes in a batch write. | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L207) |
+| `plan_native_ostfp_migration` | Check whether a 5.4 project meets migration requirements. | Assess eligibility and coverage while preserving the original ZIP. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L52) |
+| `plan_ostfp_generation_reissue` | Prepare to rebind old generation requests or Context documents after migration. | Review request history and its associated materials to select items for reissue. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L191) |
+| `preview_core_subtitle_addition` | Preview adding a subtitle to a song that has none. | Get a preview that can be compared with the original identity. | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L236) |
+| `preview_core_subtitle_edit` | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L229) |
+| `preview_core_subtitle_removal` | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L245) |
+| `preview_core_title_edit` | Preview a title change before committing the edit. | Compare the before and after identities. For a package, also check the impact on related documents. | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L164) |
+| `preview_ostfp_score_subtitle_addition` | Preview adding a subtitle to a song that has none. | Get a preview that can be compared with the original identity. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5538) |
+| `preview_ostfp_score_subtitle_edit` | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5527) |
+| `preview_ostfp_score_subtitle_removal` | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5549) |
+| `preview_ostfp_score_title_edit` | Preview a title change before committing the edit. | Compare the before and after identities. For a package, also check the impact on related documents. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5516) |
+| `project_candidate_core_to_baseline` | Send a supported 6.0 score to a DAW that reads 5.4. | Get a 5.4 Core projection for the subset that can reproduce the original score when migrated back. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1030) |
+| `project_candidate_ostfp_to_baseline` | Open a supported production project in a 5.4 application. | Create a 5.4 package with the active member references rebound. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1504) |
+| `project_core_to_lite` | Allow selected song information to be omitted when exchanging Lite. | Project with explicitly allowed Song omissions. Choose strict conversion for a lossless round trip. | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L68) |
+| `project_draft_core_to_baseline` | Send a supported 6.0 score to a DAW that reads 5.4. | Get a 5.4 Core projection for the subset that can reproduce the original score when migrated back. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1014) |
+| `project_draft_ostfp_to_baseline` | Open a supported production project in a 5.4 application. | Create a 5.4 package with the active member references rebound. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1497) |
+| `project_draft_session_lifecycle_to_baseline` | Let another participant verify a session projected for a 5.4 host. | Reissue the state history in version 0.7. Supply the participant list separately to verify the projection. | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L687) |
+| `project_ostfp_musical_snapshot` | Send musical state from the current production to an AI system. | Get a snapshot based on the score, active expression and DSP. Use the full-project inventory for a complete project transfer. | [_musical_snapshot.py](../../../../sdk/python/src/ostf_sdk/_musical_snapshot.py#L30) |
+| `project_ostfp_to_lite` | Export a score-only project as a Lite chart for the band | Omit only authorized song subtitles, descriptions or language lists and record where they came from. Attached assets or production documents stop the conversion. | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L131) |
+| `project_ostfp_to_score` | Send only a project's score to another app. | Extract the current score and retain the original OSTFP separately. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1354) |
+| `read_baseline_session_history` | Record session changes and read them back after a restart. | Initialize a history, commit accepted events and retrieve the recorded history. | [_baseline_session_storage.py](../../../../sdk/python/src/ostf_sdk/_baseline_session_storage.py#L62) |
+| `read_blob_range` | Send only the required part of a large asset. | Read the specified byte range. Use the chunk creation operation to package it for exchange. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L575) |
+| `read_core_lyric_window` | Display the selected track’s lyrics alongside its notes in a vocal editor. | Find overlapping notes and follow the original IDs to see which notes share a syllable. | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L2034) |
+| `read_core_midi_event_window` | Show CC, aftertouch and bend points for a selected clip in a controller lane. | Read each saved MIDI value and its original position within the selected passage. | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L2177) |
+| `read_core_note_window` | Find saved notes sounding in a piano-roll selection. | Read each overlapping note's track, clip, pitch or drum slot and original start and end ticks, including notes that began before the selection. | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L1839) |
+| `read_core_phoneme_window` | Show where a singer starts a consonant before the note. | Get each written phoneme with its complete score interval, clip offset and lyric unit. | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L2089) |
+| `read_core_visit_note_window` | Show the notes selected on each pass through a repeated bar. | For overlapping notes, read the Visit ID, source position, pitch or drum slot and playback start/end ticks after per-track fixed or silent Parts and cuts. | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L1934) |
+| `read_draft_adoption` | Track adoption of a generated candidate from its starting state. | Create an adoption checkpoint and read the saved adoption state later. | [_native_adoption.py](../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L32) |
+| `read_draft_scale_context` | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. | [_tool_scale.py](../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L29) |
+| `read_generation_provider_submission` | Recover a generation reply lost after the provider accepted the request. | Read the saved job matching the authenticated requester and exact Submit bytes and recover its reply without starting another job. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2802) |
+| `read_lite_note_window` | Show the notes in the visible bars of a Lite melody. | Get original start and end ticks at 960 PPQ, pitch and any authored velocity. | [_lite_note_window.py](../../../../sdk/python/src/ostf_sdk/_lite_note_window.py#L17) |
+| `read_ostfp_document_bytes` | Extract a specific score or sidecar exactly as stored. | Get the document bytes after checking the declared path and digest. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L4374) |
+| `recompute_implementation_observation_equality` | Recheck a reproducibility report against actual data. | Evaluate the match conditions using verified references. | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L867) |
+| `recompute_implementation_observation_pcm` | Measure the difference between recordings of different bit depths | Compare 16- and 24-bit WAVE recordings on the same amplitude scale for peak or RMS error. | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1205) |
+| `recompute_packaged_observation` | Recheck a package observation using specified evidence. | Get a recomputed result from the package references and supplied external materials. | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L399) |
+| `reconstruct_efficient_blob_recipe` | Reconstruct an asset received in fragments. | Recover verified asset bytes from the fragments or their reconstruction recipe. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L962) |
+| `record_packaged_equality_observation` | Record whether local assets match in the current observation. | Run the comparison under the supported fixed-version conditions and record its result. | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L908) |
+| `remove_candidate_production_host_extension` | Remove one specified host extension from a project. | Get the package with the uniquely identified extension removed. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6107) |
+| `remove_core_subtitle` | Remove a saved subtitle. | Get output with the subtitle field removed. | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L281) |
+| `remove_ostfp_score_subtitle` | Remove a saved subtitle. | Get output with the subtitle field removed. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5640) |
+| `render_portable_dsp_serial` | Apply saved gain, delay, hard clipping or soft saturation to audio | Supply matching floating-point PCM, rate and channel count. Read the processed PCM, compensation, tail length and frames completed for partial output. | [_dsp_render.py](../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L148) |
+| `replace_candidate_core_title` | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L196) |
+| `replace_candidate_package_title_and_reissue_evidence` | Keep evidence linked to the current Manifest after renaming a project. | Get the renamed package with the affected evidence bindings updated. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3460) |
+| `replace_candidate_production_host_extension` | Apply reviewed host-extension settings to a project. | Get a package with the extension payload updated. The host interprets it and decides compatibility. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6073) |
+| `replace_candidate_score_title` | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3531) |
+| `replace_core_subtitle` | Correct the wording of an existing subtitle. | Get output containing the replacement subtitle. | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L267) |
+| `replace_core_title` | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L189) |
+| `replace_draft_package_title_and_reissue_evidence` | Keep evidence linked to the current Manifest after renaming a project. | Get the renamed package with the affected evidence bindings updated. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3441) |
+| `replace_draft_score_title_and_reissue_evidence` | Change a draft score title or subtitle and keep dependent documents consistent. | Apply supported metadata edits and reissue evidence. Edit options govern associated renders. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3470) |
+| `replace_minimal_ostfp_score_title` | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5610) |
+| `replace_ostfp_score_subtitle` | Correct the wording of an existing subtitle. | Get output containing the replacement subtitle. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5624) |
+| `replace_ostfp_score_title` | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5617) |
+| `resolve_draft_core_comp_output_notes` | Trace a comp output note back to its source take. | Use the take-to-output mapping to identify the output note to edit. | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L83) |
+| `resolve_draft_core_velocity_comp_spans` | Edit velocities across a selection that changes take partway through. | Match each comp interval to its owning take to delimit the edit. | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L64) |
+| `resolve_draft_velocity_comp_spans` | Edit velocities across a selection that changes take partway through. | Match each comp interval to its owning take to delimit the edit. | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L150) |
+| `resolve_draft_velocity_owner_notes` | Split an edit selection by take or track owner. | Get the target notes and time intervals for each owner before editing. | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L240) |
+| `resolve_draft_velocity_owner_spans` | Split an edit selection by take or track owner. | Get the target notes and time intervals for each owner before editing. | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L173) |
+| `resolve_draft_velocity_scope` | Determine which notes can be edited in a track, take or selection. | Identify the target tick range and notes for a velocity proposal. | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L291) |
+| `resolve_draft_velocity_target_range` | Determine which notes can be edited in a track, take or selection. | Identify the target tick range and notes for a velocity proposal. | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L260) |
+| `resolve_efficient_fragment` | Locate the local data requested in a fragment request. | Resolve the selector to prepare the response. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L701) |
+| `respond_generation_provider_job` | Answer a generation job status query or cancellation request. | The service produces a reply. The caller can inspect the reported state or cancellation decision. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2664) |
+| `restore_candidate_history_snapshot` | Retrieve a project from an earlier edit. | Read the original ZIP bytes stored in the selected history member. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L507) |
+| `restore_candidate_migration_source` | Recover the original 5.4 project from a migration result. | Extract the source retained during migration to restore the original file. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L443) |
+| `restore_draft_history_snapshot` | Retrieve a project from an earlier edit. | Read the original ZIP bytes stored in the selected history member. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L474) |
+| `restore_draft_migration_source` | Recover the original 5.4 project from a migration result. | Extract the source retained during migration to restore the original file. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L436) |
+| `restore_efficient_blob_chunk` | Use a transferred chunk's payload as bytes. | Extract data from the received fragment for reconstruction. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L502) |
+| `restore_generation_provider_checkpoint` | Resume a generation service after it stops. | Save a checkpoint and restore the service records from it on restart. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2424) |
+| `sample_expression_source_lane` | Read an expression lane at a score position. | Evaluate the supported lane with its saved interpolation rule before applying the value to its target. | [_expression.py](../../../../sdk/python/src/ostf_sdk/_expression.py#L65) |
+| `save_efficient_checkpoint` | Resume an interrupted edit transaction. | Read, write or store a checkpoint. Choose a compatible storage adapter when using SQLite. | [_efficient_checkpoint_storage.py](../../../../sdk/python/src/ostf_sdk/_efficient_checkpoint_storage.py#L32) |
+| `save_generation_provider_checkpoint` | Resume a generation service after it stops. | Save a checkpoint and restore the service records from it on restart. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2472) |
+| `select_offer` | Choose an implementation that meets the required operation and conditions. | Inspect each requirement for a named offer or select the first fully matching offer in declaration order. | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1336) |
+| `set_candidate_core_subtitle` | Set a subtitle in a standalone 6.0 score or supported package. | Receive the edited output separately from the original input. | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L203) |
+| `set_candidate_score_subtitle` | Set a subtitle in a standalone 6.0 score or supported package. | Receive the edited output separately from the original input. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3537) |
+| `set_draft_score_subtitle_and_reissue_evidence` | Change a draft score title or subtitle and keep dependent documents consistent. | Apply supported metadata edits and reissue evidence. Edit options govern associated renders. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3479) |
+| `stage_draft_note_splits` | Assign IDs to a note split and check conflicts before committing. | Get a plan that preserves the original ID on the first note and assigns fresh IDs to subsequent notes. | [_tool_note_split.py](../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L426) |
+| `stage_draft_scale_additions` | Check for clashes with existing scales or edits before inserting a scale. | Pass the host a proposal checked for revision, IDs and overlapping intervals. | [_tool_scale.py](../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L97) |
+| `transfer_reviewed_production_host_extension` | Apply reviewed host-extension settings to a project. | Get a package with the extension payload updated. The host interprets it and decides compatibility. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6089) |
+| `validate_baseline_active_generation_context` | Check that a saved generation Context still matches the song. | Read the active Context check and the locations of any problems. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L493) |
+| `validate_baseline_audio_render_projections` | Reproduce and verify a render projection to 5.4. | Rerun the projection and compare documents and references for a selected render or the whole inspection. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1662) |
+| `validate_candidate_audio_model` | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3384) |
+| `validate_candidate_audio_take_groups` | Catch broken take group or comp references before playback. | Locate membership and selection problems in a supported Production document. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L4455) |
+| `validate_candidate_core_take_groups` | Check takes and the saved comp before switching takes. | Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors. | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L1617) |
+| `validate_core_interchange` | Inspect external source material and its targets in a score. | Check original references, digests and targets to identify required resources and deferred targets. | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L23) |
+| `validate_core_resource_structure` | Show where resource declarations in a standalone score are invalid. | Inspect the resource entries and locate structural issues using their diagnostics. | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L276) |
+| `validate_core_song_references` | Check the melody track or lyrics document referenced by a song. | See whether the inspected Song references resolve. | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L63) |
+| `validate_core_special_track_references` | Check a specialized track's references before opening it. | Determine whether its voice, document or other targets resolve. | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L97) |
+| `validate_core_take_groups` | Check takes and the saved comp before switching takes. | Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors. | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L1611) |
+| `validate_core_vocal_references` | Check lyrics, voices and notes before handing data to a singing application. | See whether the inspected vocal references match their targets in the score. | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L79) |
+| `validate_draft_audio_model` | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3379) |
+| `validate_draft_audio_render_migrations` | Check that renders migrated from 5.4 still point to the correct assets. | Inspect the whole set or recheck one render against the source project to locate mismatches. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L754) |
+| `validate_draft_audio_render_score_edits` | Check render records reissued after editing score metadata. | Verify links back to the pre-edit snapshot, for one target or the whole set. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L762) |
+| `validate_generation_candidate` | Share an AI arrangement as a candidate for comparison or adoption. | Create or inspect the candidate document and its evidence. The caller supplies the generated notes or audio. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1372) |
+| `validate_native_ostfp_history` | Inspect the edit history stored in a package. | Trace each history entry to its saved target to find inconsistencies. | [_native_history.py](../../../../sdk/python/src/ostf_sdk/_native_history.py#L42) |
+| `validate_ostfp` | Explain which step failed when opening a project. | Use diagnostics to see how far ZIP, Manifest and reference inspection progressed. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3244) |
+| `validate_ostfp_audio_model` | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3389) |
+| `validate_ostfp_audio_take_groups` | Catch broken take group or comp references before playback. | Locate membership and selection problems in a supported Production document. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L4448) |
+| `validate_ostfp_core_resource_structure` | Find invalid resource declarations in an embedded score. | Use the member and diagnostic location to find the declaration to correct. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3192) |
+| `validate_ostfp_manifest_asset_structure` | Catch errors in asset lists and resource bindings before loading them. | Locate structural errors in Manifest asset and binding entries. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3143) |
+| `validate_ostfp_manifest_structure` | Validate the Manifest document on its own. | Locate structural issues in the Manifest independently of package validation. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3161) |
+| `validate_ostfp_resource_structure` | Check resource entries across score and DSP documents. | Get structural issues grouped by supported document. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3210) |
+| `validate_reproducibility_graph` | Check the structure and references of evidence supporting a capability claim. | Graph inspection follows relationships inside the document. Supply the external evidence when checking an implementation profile. | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L604) |
+| `verify_baseline_audio_render_projection` | Reproduce and verify a render projection to 5.4. | Rerun the projection and compare documents and references for a selected render or the whole inspection. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1648) |
+| `verify_baseline_prepared_session_projection` | Let another participant verify a session projected for a 5.4 host. | Reissue the state history in version 0.7. Supply the participant list separately to verify the projection. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1740) |
+| `verify_baseline_session_state_history` | Verify session state from start and stop records. | For 0.7, derive state from a trusted prepared snapshot and events. For the draft, check authority information authenticated by the host. | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L541) |
+| `verify_candidate_audio_render_migration` | Verify the provenance of a render migrated to a candidate format. | Repeat migration from historical draft materials and compare the target ZIP byte for byte. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1300) |
+| `verify_draft_audio_render_migration` | Check that renders migrated from 5.4 still point to the correct assets. | Inspect the whole set or recheck one render against the source project to locate mismatches. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L724) |
+| `verify_draft_audio_render_score_edit` | Check render records reissued after editing score metadata. | Verify links back to the pre-edit snapshot, for one target or the whole set. | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L732) |
+| `verify_draft_candidate_render_replacement` | Review the impact of a proposed render replacement. | Compare supported dependencies and package differences, including the saved audio under inspection. | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L443) |
+| `verify_draft_dsp_fallback_replacement` | Preview replacing a stale DSP fallback render. | Compare the existing fallback with its proposed replacement before deciding on adoption. | [_dsp_fallback_replacement.py](../../../../sdk/python/src/ostf_sdk/_dsp_fallback_replacement.py#L21) |
+| `verify_draft_evidence` | Verify that external evidence describes the intended material. | Compare material identities to identify the evidence target. | [_native_evidence.py](../../../../sdk/python/src/ostf_sdk/_native_evidence.py#L51) |
+| `verify_draft_generation_note_scope` | Check whether an arrangement candidate changed only the permitted passage. | Inspect note ranges or package differences to decide whether to accept the candidate. | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L209) |
+| `verify_draft_generation_outcome` | Record which candidate a generation request returned. | Create an Outcome or validate it against the supplied request and candidate materials. | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L168) |
+| `verify_draft_generation_package_scope` | Check whether an arrangement candidate changed only the permitted passage. | Inspect note ranges or package differences to decide whether to accept the candidate. | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L268) |
+| `verify_draft_generation_request` | Request generation for a song and verify the source on receipt. | Create a Request or validate its correspondence with the supplied Context and ZIP. | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L104) |
+| `verify_draft_render_replacement_package_scope` | Review the impact of a proposed render replacement. | Compare supported dependencies and package differences, including the saved audio under inspection. | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L481) |
+| `verify_draft_session_lifecycle` | Verify session state from start and stop records. | For 0.7, derive state from a trusted prepared snapshot and events. For the draft, check authority information authenticated by the host. | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L350) |
+| `verify_draft_session_snapshot` | Check that a session snapshot refers to this project before playing. | Verify its binding against the supplied materials. | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L260) |
+| `verify_efficient_fragment_values` | Check a fragment response before using its contents. | Read the fragment response and pass the comparison source to the validator to check values. | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L893) |
+| `verify_generation_request_member` | Compare a separately received request with the one stored in a package. | Check the Request bytes at the explicitly supplied member path. | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L61) |
+| `verify_implementation_observation_bindings` | Check whether the assets used for a reproducibility observation are available. | Match observation references to the evidence and see which assets the package provides. | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L336) |
+| `verify_packaged_pcm_audit` | Inspect the PCM audit delivered with a project. | Verify the audit records and their provenance against the target package. | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1134) |
+| `verify_packaged_pcm_audit_origins` | Inspect the PCM audit delivered with a project. | Verify the audit records and their provenance against the target package. | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1101) |
+| `verify_pcm_audit_record` | Verify the target and conditions of an audio comparison audit. | Check a record or a set of target ranges. Editing samples requires a separate audio operation. | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1075) |
+| `verify_pcm_audit_scope` | Verify the target and conditions of an audio comparison audit. | Check a record or a set of target ranges. Editing samples requires a separate audio operation. | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1157) |
+| `write_candidate_audio_comp_selection` | Change which audio comp will be selected when the project reopens. | Get a package with the saved selection updated. The playback engine assembles the audio for that selection. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5865) |
+| `write_draft_core_comp_output_velocities` | Adjust the velocities of output notes from an accepted comp. | Get a score or package with the matching output velocities updated. | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L110) |
+| `write_draft_core_note_splits` | Split an authored note in a standalone score. | Get Core with the selected clip note split. Specify start, end and velocity for each attack. | [_tool_note_split.py](../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L20) |
+| `write_draft_core_note_velocities` | Adjust the accents of selected notes in a standalone score. | Get Core with updated velocities on notes directly owned by the clip. Their pitch, start and duration are preserved. | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L336) |
+| `write_draft_core_scale_additions` | Save an agreed scale so another application can read it without the tool. | Get the score or supported package with the scale added over the selected interval. | [_tool_scale.py](../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L70) |
+| `write_draft_core_velocity_batch` | Apply note velocity edits across several clips together. | Match clips and notes to their owners, then use per-clip changes in a batch write. | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L29) |
+| `write_ostfp_audio_comp_selection` | Change which audio comp will be selected when the project reopens. | Get a package with the saved selection updated. The playback engine assembles the audio for that selection. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5874) |
+| `write_ostfp_comp_output_velocities` | Adjust the velocities of output notes from an accepted comp. | Get a score or package with the matching output velocities updated. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5684) |
+| `write_ostfp_note_splits` | Save note splits in an OSTFP project that also contains assets. | Check the input ZIP identity and supported layout, then get a ZIP with the clip edits and related bindings updated. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5717) |
+| `write_ostfp_note_velocities` | Save note velocity edits inside an OSTFP project. | Get a ZIP with the selected velocities and affected bindings updated for a supported package layout. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5653) |
+| `write_ostfp_scale_additions` | Save an agreed scale so another application can read it without the tool. | Get the score or supported package with the scale added over the selected interval. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5702) |
+| `write_ostfp_velocity_batch` | Apply note velocity edits across several clips together. | Match clips and notes to their owners, then use per-clip changes in a batch write. | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5669) |

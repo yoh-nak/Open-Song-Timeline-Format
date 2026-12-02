@@ -10,6 +10,50 @@ Discover tools and propose edits
 
 [Binding index](README.md)
 
+| API | When to use | What you get |
+|---|---|---|
+| [DRAFT_VST3_TOOL_DISCOVERY_ID](#draft_vst3_tool_discovery_id) | Discover an OSTF tool by its public interface ID. | Exchange the capability descriptor, check its size and contents, and read the operations the plug-in declares. |
+| [DraftClipVelocityEdit](#draftclipvelocityedit) | Apply note velocity edits across several clips together. | Match clips and notes to their owners, then use per-clip changes in a batch write. |
+| [DraftCoreNoteSplitOutput](#draftcorenotesplitoutput) | Compare a standalone score before and after a note split. | Inspect the original, split output and results of reading it back. |
+| [DraftCoreVelocityOutput](#draftcorevelocityoutput) | Review a velocity edit before saving a standalone score. | Compare original and updated bytes and inspect the reread score. |
+| [DraftOstfpScaleHost](#draftostfpscalehost) | Integrate scale edits on a selection with host commit and Undo. | Retain the selection revision and project state to distinguish a proposal from a saved edit. |
+| [DraftOstfpScaleSelection](#draftostfpscaleselection) | Integrate scale edits on a selection with host commit and Undo. | Retain the selection revision and project state to distinguish a proposal from a saved edit. |
+| [DraftOstfpScaleSnapshot](#draftostfpscalesnapshot) | Integrate scale edits on a selection with host commit and Undo. | Retain the selection revision and project state to distinguish a proposal from a saved edit. |
+| [DraftScaleContext](#draftscalecontext) | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. |
+| [DraftVelocityChange](#draftvelocitychange) | See which notes a proposed velocity change would affect. | Match each target note to its proposed velocity and check selection and ownership. |
+| [encode_draft_scale_context](#encode_draft_scale_context) | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. |
+| [encode_draft_tool_proposal_request](#encode_draft_tool_proposal_request) | Request an edit proposal from different tools through the same contract. | Send the agreed operation and target to a compatible tool. The host commits the proposal it accepts. |
+| [inspect_draft_core_comp_note_links](#inspect_draft_core_comp_note_links) | Trace a comp output note back to its source take. | Use the take-to-output mapping to identify the output note to edit. |
+| [negotiate_draft_tool](#negotiate_draft_tool) | Show only the tools that can edit the current selection. | Match the versions, operations and targets supported by both host and tool. |
+| [parse_draft_note_splits](#parse_draft_note_splits) | Receive a proposal to split a sustained note into several attacks. | Read the start, end and velocity of each segment derived from the source note. |
+| [parse_draft_scale_additions](#parse_draft_scale_additions) | Check where a proposed scale would be placed in the selected bars. | Compare its ID, start and duration with the existing scale layout. |
+| [parse_draft_tool_description](#parse_draft_tool_description) | Discover an OSTF tool by its public interface ID. | Exchange the capability descriptor, check its size and contents, and read the operations the plug-in declares. |
+| [parse_draft_tool_proposal_request](#parse_draft_tool_proposal_request) | Request an edit proposal from different tools through the same contract. | Send the agreed operation and target to a compatible tool. The host commits the proposal it accepts. |
+| [parse_draft_velocity_changes](#parse_draft_velocity_changes) | See which notes a proposed velocity change would affect. | Match each target note to its proposed velocity and check selection and ownership. |
+| [plan_draft_velocity_clip_edits](#plan_draft_velocity_clip_edits) | Apply note velocity edits across several clips together. | Match clips and notes to their owners, then use per-clip changes in a batch write. |
+| [ProjectSyncClient](#projectsyncclient) | Updated the back view of the tool, I want to destroy the delayed response. | Use only the full view that corresponds to the latest notifications and subscriptions, and you can disable the view during cutting. |
+| [ProjectSyncHost](#projectsynchost) | I want to inform you of the confirmed editing to multiple tools that open the same song. | Provide permitted views for each subscription and inform you about the latest modifications. Published by the host when the editing or undeo is confirmed. |
+| [ProjectSyncSnapshot](#projectsyncsnapshot) | I would like to read the harmony outside the display range and so on with the same modification. | Get a subscription ID and modified reading-specific view. |
+| [read_draft_scale_context](#read_draft_scale_context) | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. |
+| [resolve_draft_core_comp_output_notes](#resolve_draft_core_comp_output_notes) | Trace a comp output note back to its source take. | Use the take-to-output mapping to identify the output note to edit. |
+| [resolve_draft_core_velocity_comp_spans](#resolve_draft_core_velocity_comp_spans) | Edit velocities across a selection that changes take partway through. | Match each comp interval to its owning take to delimit the edit. |
+| [resolve_draft_velocity_comp_spans](#resolve_draft_velocity_comp_spans) | Edit velocities across a selection that changes take partway through. | Match each comp interval to its owning take to delimit the edit. |
+| [resolve_draft_velocity_owner_notes](#resolve_draft_velocity_owner_notes) | Split an edit selection by take or track owner. | Get the target notes and time intervals for each owner before editing. |
+| [resolve_draft_velocity_owner_spans](#resolve_draft_velocity_owner_spans) | Split an edit selection by take or track owner. | Get the target notes and time intervals for each owner before editing. |
+| [resolve_draft_velocity_scope](#resolve_draft_velocity_scope) | Determine which notes can be edited in a track, take or selection. | Identify the target tick range and notes for a velocity proposal. |
+| [resolve_draft_velocity_target_range](#resolve_draft_velocity_target_range) | Determine which notes can be edited in a track, take or selection. | Identify the target tick range and notes for a velocity proposal. |
+| [stage_draft_note_splits](#stage_draft_note_splits) | Assign IDs to a note split and check conflicts before committing. | Get a plan that preserves the original ID on the first note and assigns fresh IDs to subsequent notes. |
+| [stage_draft_scale_additions](#stage_draft_scale_additions) | Check for clashes with existing scales or edits before inserting a scale. | Pass the host a proposal checked for revision, IDs and overlapping intervals. |
+| [ToolAgreement](#toolagreement) | Show only the tools that can edit the current selection. | Match the versions, operations and targets supported by both host and tool. |
+| [ToolCapabilities](#toolcapabilities) | Show only the tools that can edit the current selection. | Match the versions, operations and targets supported by both host and tool. |
+| [ToolOperation](#tooloperation) | Show only the tools that can edit the current selection. | Match the versions, operations and targets supported by both host and tool. |
+| [ToolProposalRequest](#toolproposalrequest) | Request an edit proposal from different tools through the same contract. | Send the agreed operation and target to a compatible tool. The host commits the proposal it accepts. |
+| [write_draft_core_comp_output_velocities](#write_draft_core_comp_output_velocities) | Adjust the velocities of output notes from an accepted comp. | Get a score or package with the matching output velocities updated. |
+| [write_draft_core_note_splits](#write_draft_core_note_splits) | Split an authored note in a standalone score. | Get Core with the selected clip note split. Specify start, end and velocity for each attack. |
+| [write_draft_core_note_velocities](#write_draft_core_note_velocities) | Adjust the accents of selected notes in a standalone score. | Get Core with updated velocities on notes directly owned by the clip. Their pitch, start and duration are preserved. |
+| [write_draft_core_scale_additions](#write_draft_core_scale_additions) | Save an agreed scale so another application can read it without the tool. | Get the score or supported package with the scale added over the selected interval. |
+| [write_draft_core_velocity_batch](#write_draft_core_velocity_batch) | Apply note velocity edits across several clips together. | Match clips and notes to their owners, then use per-clip changes in a batch write. |
+
 ## DRAFT_VST3_TOOL_DISCOVERY_ID
 
 [JA](../../../../ja/sdk/reference/python/tools.md#draft_vst3_tool_discovery_id) · [ES](../../../../es/sdk/reference/python/tools.md#draft_vst3_tool_discovery_id) · [ZH](../../../../zh/sdk/reference/python/tools.md#draft_vst3_tool_discovery_id)
@@ -42,10 +86,12 @@ DraftClipVelocityEdit
 
 **Public members**
 
-- `track_id: str`
-- `clip_id: str`
-- `selected_note_ids: Sequence[str]`
-- `changes: Sequence[DraftVelocityChange]`
+| Declaration | Description |
+|---|---|
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `selected_note_ids: Sequence[str]` | — |
+| `changes: Sequence[DraftVelocityChange]` | — |
 
 **Used by** [plan_draft_velocity_clip_edits](tools.md#plan_draft_velocity_clip_edits) · [write_draft_core_velocity_batch](tools.md#write_draft_core_velocity_batch) · [write_ostfp_velocity_batch](archive.md#write_ostfp_velocity_batch)
 
@@ -67,9 +113,11 @@ DraftCoreNoteSplitOutput
 
 **Public members**
 
-- `original: ByteSequence`
-- `output: ByteSequence`
-- `inspection: CoreInspection`
+| Declaration | Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `inspection: CoreInspection` | — |
 
 **Used by** [write_draft_core_note_splits](tools.md#write_draft_core_note_splits)
 
@@ -91,9 +139,11 @@ DraftCoreVelocityOutput
 
 **Public members**
 
-- `original: ByteSequence`
-- `output: ByteSequence`
-- `inspection: CoreInspection`
+| Declaration | Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `inspection: CoreInspection` | — |
 
 **Used by** [write_draft_core_comp_output_velocities](tools.md#write_draft_core_comp_output_velocities) · [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) · [write_draft_core_velocity_batch](tools.md#write_draft_core_velocity_batch)
 
@@ -117,13 +167,15 @@ DraftOstfpScaleHost
 
 **Public members**
 
-- `__init__(self, source: bytes, limits: OstfpLimits, *, candidate: bool=False)`
-- `snapshot(self) -> DraftOstfpScaleSnapshot` — The editing screen shows the status and modifications that the host is currently keeping.
-- `select(self, start_tick: int, end_tick: int) -> DraftOstfpScaleSelection` — Select the operating object and obtain the choice associated with the state of the time.
-- `stage(self, selection: DraftOstfpScaleSelection, proposal: bytes) -> _Transaction` — Examine the suggestions for choice and create an editing transaction before confirmation.
-- `commit(self, transaction: object) -> DraftOstfpScaleSnapshot` — Confirm the prepared editing in accordance with the current state and obtain the results.
-- `discard(self, transaction: object) -> bool` — Remove the previous editing proposal.
-- `undo(self) -> DraftOstfpScaleSnapshot` — You can cancel the previous editing and get the status after restoration.
+| Declaration | Description |
+|---|---|
+| `__init__(self, source: bytes, limits: OstfpLimits, *, candidate: bool=False)` | — |
+| `snapshot(self) -> DraftOstfpScaleSnapshot` | The editing screen shows the status and modifications that the host is currently keeping. |
+| `select(self, start_tick: int, end_tick: int) -> DraftOstfpScaleSelection` | Select the operating object and obtain the choice associated with the state of the time. |
+| `stage(self, selection: DraftOstfpScaleSelection, proposal: bytes) -> _Transaction` | Examine the suggestions for choice and create an editing transaction before confirmation. |
+| `commit(self, transaction: object) -> DraftOstfpScaleSnapshot` | Confirm the prepared editing in accordance with the current state and obtain the results. |
+| `discard(self, transaction: object) -> bool` | Remove the previous editing proposal. |
+| `undo(self) -> DraftOstfpScaleSnapshot` | You can cancel the previous editing and get the status after restoration. |
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_scale_host.py#L29) · [Operation contract](../../API_REFERENCE.md#note-split-editing)
 
@@ -143,8 +195,10 @@ DraftOstfpScaleSelection
 
 **Public members**
 
-- `revision: int`
-- `context: DraftScaleContext`
+| Declaration | Description |
+|---|---|
+| `revision: int` | — |
+| `context: DraftScaleContext` | — |
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_scale_host.py#L20)
 
@@ -164,8 +218,10 @@ DraftOstfpScaleSnapshot
 
 **Public members**
 
-- `revision: int`
-- `archive: ByteSequence`
+| Declaration | Description |
+|---|---|
+| `revision: int` | — |
+| `archive: ByteSequence` | — |
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_scale_host.py#L14)
 
@@ -185,12 +241,14 @@ DraftScaleContext
 
 **Public members**
 
-- `original: ByteSequence`
-- `ppq: int`
-- `start_tick: int`
-- `end_tick: int`
-- `chords: tuple[dict, ...]`
-- `scales: tuple[dict, ...]`
+| Declaration | Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `ppq: int` | — |
+| `start_tick: int` | — |
+| `end_tick: int` | — |
+| `chords: tuple[dict, ...]` | — |
+| `scales: tuple[dict, ...]` | — |
 
 **Used by** [encode_draft_scale_context](tools.md#encode_draft_scale_context) · [read_draft_scale_context](tools.md#read_draft_scale_context)
 
@@ -212,9 +270,11 @@ DraftVelocityChange
 
 **Public members**
 
-- `note_id: str`
-- `before: int | None`
-- `after: int`
+| Declaration | Description |
+|---|---|
+| `note_id: str` | — |
+| `before: int \| None` | — |
+| `after: int` | — |
 
 **Used by** [parse_draft_velocity_changes](tools.md#parse_draft_velocity_changes) · [write_draft_core_comp_output_velocities](tools.md#write_draft_core_comp_output_velocities) · [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) · [write_ostfp_comp_output_velocities](archive.md#write_ostfp_comp_output_velocities) · [write_ostfp_note_velocities](archive.md#write_ostfp_note_velocities)
 
@@ -458,12 +518,14 @@ ProjectSyncClient
 
 **Public members**
 
-- `__init__(self, initial: ProjectSyncSnapshot)`
-- `snapshot: ProjectSyncSnapshot | None (property)` — The editing screen shows the status and modifications that the host is currently keeping. Return a fresh view, or None during refresh and after disconnect.
-- `notify(self, notice: Mapping[str, object]) -> bool` — Invalidate the view on a newer notice for this subscription.
-- `read_request(self) -> dict[str, str | int] | None` — Return the subscription and minimum revision for the host snapshot reader.
-- `accept(self, snapshot: ProjectSyncSnapshot) -> bool` — The host accepts the proposals confirmed by authorization and editing scope. Accept only a complete reply satisfying the latest outstanding refresh.
-- `disconnect(self) -> None` — Hide the view and ignore all late replies; reconnect with a new client.
+| Declaration | Description |
+|---|---|
+| `__init__(self, initial: ProjectSyncSnapshot)` | — |
+| `snapshot: ProjectSyncSnapshot \| None (property)` | The editing screen shows the status and modifications that the host is currently keeping. Return a fresh view, or None during refresh and after disconnect. |
+| `notify(self, notice: Mapping[str, object]) -> bool` | Invalidate the view on a newer notice for this subscription. |
+| `read_request(self) -> dict[str, str \| int] \| None` | Return the subscription and minimum revision for the host snapshot reader. |
+| `accept(self, snapshot: ProjectSyncSnapshot) -> bool` | The host accepts the proposals confirmed by authorization and editing scope. Accept only a complete reply satisfying the latest outstanding refresh. |
+| `disconnect(self) -> None` | Hide the view and ignore all late replies; reconnect with a new client. |
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L107)
 
@@ -485,14 +547,16 @@ ProjectSyncHost
 
 **Public members**
 
-- `__init__(self, instance_id: str, views: Mapping[str, ByteSequence])`
-- `project_revision: int (property)`
-- `subscribe(self, scope: str) -> ProjectSyncSnapshot` — Register a host-authorized scope and capture its initial view.
-- `notice(self, subscription_id: str, after_revision: int) -> dict[str, str | int] | None` — Return the latest coalesced wire notice without consuming it.
-- `read(self, subscription_id: str, minimum_revision: int) -> ProjectSyncSnapshot` — Download the checkpoint stored in the specified name space. Read the complete authorized view at the current revision.
-- `publish_committed(self, expected_revision: int, views: Mapping[str, ByteSequence]) -> int` — Publish all projections of an already committed edit or Undo.
-- `unsubscribe(self, subscription_id: str) -> None` — Revoke a subscription and discard its pending notice.
-- `close(self) -> None` — Closed the connection to the SQLite storage site. End all subscriptions and reject subsequent reads.
+| Declaration | Description |
+|---|---|
+| `__init__(self, instance_id: str, views: Mapping[str, ByteSequence])` | — |
+| `project_revision: int (property)` | — |
+| `subscribe(self, scope: str) -> ProjectSyncSnapshot` | Register a host-authorized scope and capture its initial view. |
+| `notice(self, subscription_id: str, after_revision: int) -> dict[str, str \| int] \| None` | Return the latest coalesced wire notice without consuming it. |
+| `read(self, subscription_id: str, minimum_revision: int) -> ProjectSyncSnapshot` | Download the checkpoint stored in the specified name space. Read the complete authorized view at the current revision. |
+| `publish_committed(self, expected_revision: int, views: Mapping[str, ByteSequence]) -> int` | Publish all projections of an already committed edit or Undo. |
+| `unsubscribe(self, subscription_id: str) -> None` | Revoke a subscription and discard its pending notice. |
+| `close(self) -> None` | Closed the connection to the SQLite storage site. End all subscriptions and reject subsequent reads. |
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L16)
 
@@ -512,9 +576,11 @@ ProjectSyncSnapshot
 
 **Public members**
 
-- `subscription_id: str`
-- `project_revision: int`
-- `view: ByteSequence`
+| Declaration | Description |
+|---|---|
+| `subscription_id: str` | — |
+| `project_revision: int` | — |
+| `view: ByteSequence` | — |
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L10)
 
@@ -754,8 +820,10 @@ ToolAgreement
 
 **Public members**
 
-- `revision: int`
-- `operations: list[str]`
+| Declaration | Description |
+|---|---|
+| `revision: int` | — |
+| `operations: list[str]` | — |
 
 **Used by** [negotiate_draft_tool](tools.md#negotiate_draft_tool)
 
@@ -777,8 +845,10 @@ ToolCapabilities
 
 **Public members**
 
-- `revisions: Sequence[int]`
-- `operations: Sequence[ToolOperation]`
+| Declaration | Description |
+|---|---|
+| `revisions: Sequence[int]` | — |
+| `operations: Sequence[ToolOperation]` | — |
 
 **Used by** [encode_draft_tool_proposal_request](tools.md#encode_draft_tool_proposal_request) · [negotiate_draft_tool](tools.md#negotiate_draft_tool) · [parse_draft_tool_description](tools.md#parse_draft_tool_description)
 
@@ -800,9 +870,11 @@ ToolOperation
 
 **Public members**
 
-- `operation: str`
-- `target: str`
-- `requiredHostFeatures: Sequence[str]`
+| Declaration | Description |
+|---|---|
+| `operation: str` | — |
+| `target: str` | — |
+| `requiredHostFeatures: Sequence[str]` | — |
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L13)
 
@@ -822,10 +894,12 @@ ToolProposalRequest
 
 **Public members**
 
-- `revision: int`
-- `operation: str`
-- `target: str`
-- `input: object`
+| Declaration | Description |
+|---|---|
+| `revision: int` | — |
+| `operation: str` | — |
+| `target: str` | — |
+| `input: object` | — |
 
 **Used by** [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request)
 

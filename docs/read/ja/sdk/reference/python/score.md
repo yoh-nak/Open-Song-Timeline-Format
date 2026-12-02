@@ -11,6 +11,61 @@
 
 [この言語の索引](README.md)
 
+| API | 使う場面 | 得られるもの |
+|---|---|---|
+| [add_core_subtitle](#add_core_subtitle) | 副題が未設定の譜面に副題を付けたい。 | 副題を追加した譜面またはプロジェクトのバイト列を得られる。 |
+| [CoreInspection](#coreinspection) | 単体譜面の基本情報を表示し、読み込んだ原本も保持したい。 | 対応するCoreの曲名・版・PPQと、変更前のバイト列を参照できる。 |
+| [CoreInterchangeInspection](#coreinterchangeinspection) | 譜面に記録された外部形式の元資料と対象を確認したい。 | 元資料の参照・ダイジェストと対象を検査し、必要な資源や保留対象を特定できる。 |
+| [CoreLyricWindow](#corelyricwindow) | 選んだ歌唱区間を歌詞付きで別のエディターに渡したい | 歌詞のないノートも含む音列、対応グループ、ユニットIDから文字列を引く辞書を得られる。 |
+| [CoreMigrationSource](#coremigrationsource) | 旧版Scoreを移行する前に何が引っかかるか知りたい。 | 原本、版、素材宣言、移行を妨げる項目を確認できる。 |
+| [CoreResourceStructureDiagnostic](#coreresourcestructurediagnostic) | 単体Scoreの資源宣言に問題がある箇所を利用者へ示したい。 | 対象の資源行を検査し、構造の問題を診断位置からたどれる。 |
+| [CoreResourceStructureInspection](#coreresourcestructureinspection) | 単体Scoreの資源宣言に問題がある箇所を利用者へ示したい。 | 対象の資源行を検査し、構造の問題を診断位置からたどれる。 |
+| [CoreSongReferenceInspection](#coresongreferenceinspection) | 曲情報から指定した旋律トラックや歌詞文書を参照できるか確かめたい。 | 検査対象のSong参照が解決するかを確認できる。 |
+| [CoreSpecialTrackReferenceInspection](#corespecialtrackreferenceinspection) | 専用トラックを開く前に、その参照先を確かめたい。 | 専用トラックの参照を検査し、対応する声部や文書等を結び付けられるかを判断できる。 |
+| [CoreSubtitleEditPreview](#coresubtitleeditpreview) | 既存の副題の変更を確定前に見たい。 | 副題差し替えのプレビューで、原本と変更結果を比較できる。 |
+| [CoreSubtitlePresenceEditPreview](#coresubtitlepresenceeditpreview) | 副題の有無を変える際に変更を事前確認したい。 | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 |
+| [CoreTakeGroupDiagnostic](#coretakegroupdiagnostic) | テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。 | テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。 |
+| [CoreTakeGroupInspection](#coretakegroupinspection) | テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。 | テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。 |
+| [CoreTitleEditPreview](#coretitleeditpreview) | 曲名変更を確定する前に、元データと変更後の影響を比較したい。 | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 |
+| [CoreVisitNote](#corevisitnote) | 同じ元ノートの複数の演奏をピアノロール上で区別したい | Visit IDと演奏位置で各出現を区別し、noteから元クリップ・元ノートIDと編集前の区間をたどれる。 |
+| [CoreVocalReferenceInspection](#corevocalreferenceinspection) | 歌詞・声部・ノートの対応を歌唱ソフトへ渡す前に点検したい。 | 検査対象の歌唱参照が譜面内の対象と一致するかを確認できる。 |
+| [CoreWindowAlignment](#corewindowalignment) | ひとつの音節を複数音で歌う場所を表示したい | 区間外の音も含む元のノートID列と歌詞ユニットID列、指定があれば声部IDを得られる。 |
+| [CoreWindowMidiEvent](#corewindowmidievent) | 同じ時刻の操作をメッセージ種別ごとに表示し、チャンネル指定や対象ノートを確認したい。 | スコア上の位置、クリップからの位置、その種類の生値、記録があればチャンネル・順序・対象ノートIDを読める。 |
+| [CoreWindowNote](#corewindownote) | ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい | 選択区間に重なる有効なノートの所属トラック・クリップ、音高または打楽器スロット、元の開始・終了tickを読める。選択前から伸びている音も含む。 |
+| [CoreWindowPhoneme](#corewindowphoneme) | 作者が記録した音素を、別のエディターへ時刻付きで渡したい。 | 記号と表記体系、ユニットID、任意のノートID、時刻、同時刻に指定された順序を読める。 |
+| [DraftTimeMapEvaluation](#drafttimemapevaluation) | 草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい。 | 保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。 |
+| [evaluate_draft_core_time_map](#evaluate_draft_core_time_map) | 草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい。 | 保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。 |
+| [evaluate_draft_ostfp_time_map](#evaluate_draft_ostfp_time_map) | 草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい。 | 保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。 |
+| [inspect_core](#inspect_core) | 単体譜面の基本情報を表示し、読み込んだ原本も保持したい。 | 対応するCoreの曲名・版・PPQと、変更前のバイト列を参照できる。 |
+| [inspect_core_migration_source](#inspect_core_migration_source) | 旧版Scoreを移行する前に何が引っかかるか知りたい。 | 原本、版、素材宣言、移行を妨げる項目を確認できる。 |
+| [inspect_native_core_candidate](#inspect_native_core_candidate) | 6.0.0の単体Scoreを版指定で読みたい。 | 6.0.0のヘッダーと対応範囲を検査し、原本と基本情報を取り出せる。 |
+| [inspect_native_core_draft](#inspect_native_core_draft) | 初期の実験版Coreを開きたい。 | 草案の識別子に対応する読取経路で、原本と譜面概要を得られる。 |
+| [inspect_supplied_core_resource](#inspect_supplied_core_resource) | 単体スコアに記録した素材IDと受け取ったファイルを照合したい | 指定した素材のURIと実バイトのハッシュを取得できる。保存済みのハッシュと異なるファイルは診断で識別できる。 |
+| [NativeHistoryEntry](#nativehistoryentry) | パッケージに残された変更履歴を検査したい。 | 履歴項目と保存された対象との対応を追い、不整合を見つけられる。 |
+| [NativeHistoryValidation](#nativehistoryvalidation) | パッケージに残された変更履歴を検査したい。 | 履歴項目と保存された対象との対応を追い、不整合を見つけられる。 |
+| [preview_core_subtitle_addition](#preview_core_subtitle_addition) | 副題を持たない曲に副題を追加する前に変更案を確認したい。 | 追加操作のプレビューを得て、元の識別情報と照合できる。 |
+| [preview_core_subtitle_edit](#preview_core_subtitle_edit) | 既存の副題の変更を確定前に見たい。 | 副題差し替えのプレビューで、原本と変更結果を比較できる。 |
+| [preview_core_subtitle_removal](#preview_core_subtitle_removal) | 副題の有無を変える際に変更を事前確認したい。 | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 |
+| [preview_core_title_edit](#preview_core_title_edit) | 曲名変更を確定する前に、元データと変更後の影響を比較したい。 | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 |
+| [read_core_lyric_window](#read_core_lyric_window) | 歌唱エディターで選択したトラックの歌詞をノートに重ねたい | 区間に重なる音と、各音節がどの音にまたがるかを元のIDでたどれる。 |
+| [read_core_midi_event_window](#read_core_midi_event_window) | コントローラーレーンに選択クリップのCC、アフタータッチ、ベンドなどの打点を表示したい。 | 指定した元スコア区間に記録された操作を、MIDI保存値と元の位置で得られる。 |
+| [read_core_note_window](#read_core_note_window) | ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい | 選択区間に重なる有効なノートの所属トラック・クリップ、音高または打楽器スロット、元の開始・終了tickを読める。選択前から伸びている音も含む。 |
+| [read_core_phoneme_window](#read_core_phoneme_window) | 歌唱エディターでノートに先行する子音の位置を表示したい。 | 音素ごとにスコア上の完全な区間、クリップからの位置、歌詞ユニットを取得できる。 |
+| [read_core_visit_note_window](#read_core_visit_note_window) | 同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい | 演奏区間に重なるノートについて、Visit ID、元の譜面位置・音高または打楽器スロットと、トラック別の固定演奏・無音とカットを反映した演奏上の開始・終了tickを得られる。 |
+| [remove_core_subtitle](#remove_core_subtitle) | 保存済みの副題を取り除きたい。 | 副題のフィールドを削除した出力を得られる。 |
+| [replace_candidate_core_title](#replace_candidate_core_title) | 譜面の曲名を書き換えて保存したい。 | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 |
+| [replace_core_subtitle](#replace_core_subtitle) | 保存済みの副題を新しい表記に直したい。 | 対象の副題を置き換えた出力を得られる。 |
+| [replace_core_title](#replace_core_title) | 譜面の曲名を書き換えて保存したい。 | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 |
+| [set_candidate_core_subtitle](#set_candidate_core_subtitle) | 6.0の単体Scoreまたは対応するパッケージで副題を設定したい。 | 対応する副題編集の結果を、元の入力と別の出力として取得できる。 |
+| [validate_candidate_core_take_groups](#validate_candidate_core_take_groups) | テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。 | テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。 |
+| [validate_core_interchange](#validate_core_interchange) | 譜面に記録された外部形式の元資料と対象を確認したい。 | 元資料の参照・ダイジェストと対象を検査し、必要な資源や保留対象を特定できる。 |
+| [validate_core_resource_structure](#validate_core_resource_structure) | 単体Scoreの資源宣言に問題がある箇所を利用者へ示したい。 | 対象の資源行を検査し、構造の問題を診断位置からたどれる。 |
+| [validate_core_song_references](#validate_core_song_references) | 曲情報から指定した旋律トラックや歌詞文書を参照できるか確かめたい。 | 検査対象のSong参照が解決するかを確認できる。 |
+| [validate_core_special_track_references](#validate_core_special_track_references) | 専用トラックを開く前に、その参照先を確かめたい。 | 専用トラックの参照を検査し、対応する声部や文書等を結び付けられるかを判断できる。 |
+| [validate_core_take_groups](#validate_core_take_groups) | テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。 | テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。 |
+| [validate_core_vocal_references](#validate_core_vocal_references) | 歌詞・声部・ノートの対応を歌唱ソフトへ渡す前に点検したい。 | 検査対象の歌唱参照が譜面内の対象と一致するかを確認できる。 |
+| [validate_native_ostfp_history](#validate_native_ostfp_history) | パッケージに残された変更履歴を検査したい。 | 履歴項目と保存された対象との対応を追い、不整合を見つけられる。 |
+
 ## add_core_subtitle
 
 [EN](../../../../en/sdk/reference/python/score.md#add_core_subtitle) · [ES](../../../../es/sdk/reference/python/score.md#add_core_subtitle) · [ZH](../../../../zh/sdk/reference/python/score.md#add_core_subtitle)
@@ -49,11 +104,13 @@ CoreInspection
 
 **公開メンバー**
 
-- `original: ByteSequence`
-- `format: str`
-- `version: str`
-- `title: str`
-- `ppq: int`
+| 宣言 | 説明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `format: str` | — |
+| `version: str` | — |
+| `title: str` | — |
+| `ppq: int` | — |
 
 **この型を使う操作** [inspect_core](score.md#inspect_core) · [inspect_native_core_candidate](score.md#inspect_native_core_candidate) · [inspect_native_core_draft](score.md#inspect_native_core_draft) · [open_project](archive.md#open_project)
 
@@ -75,9 +132,11 @@ CoreInterchangeInspection
 
 **公開メンバー**
 
-- `core: CoreInspection`
-- `required_resource_ids: tuple[str, ...]`
-- `deferred_targets: tuple[str, ...]`
+| 宣言 | 説明 |
+|---|---|
+| `core: CoreInspection` | — |
+| `required_resource_ids: tuple[str, ...]` | — |
+| `deferred_targets: tuple[str, ...]` | — |
 
 **この型を使う操作** [validate_core_interchange](score.md#validate_core_interchange)
 
@@ -101,9 +160,11 @@ CoreLyricWindow
 
 **公開メンバー**
 
-- `notes: list[CoreWindowNote]`
-- `alignments: list[CoreWindowAlignment]`
-- `unit_text: dict[str, str]`
+| 宣言 | 説明 |
+|---|---|
+| `notes: list[CoreWindowNote]` | — |
+| `alignments: list[CoreWindowAlignment]` | — |
+| `unit_text: dict[str, str]` | — |
 
 **この型を使う操作** [read_core_lyric_window](score.md#read_core_lyric_window)
 
@@ -125,16 +186,18 @@ CoreMigrationSource
 
 **公開メンバー**
 
-- `original: ByteSequence`
-- `identity: ArtifactIdentity`
-- `format: str`
-- `version: str`
-- `inventory_status: str`
-- `inspection: CoreInspection | None`
-- `song_reference_diagnostic: Diagnostic | None`
-- `resources: tuple[CoreMigrationResource, ...]`
-- `blockers: tuple[CoreMigrationBlocker, ...]`
-- `special_track_diagnostic: Diagnostic | None`
+| 宣言 | 説明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `identity: ArtifactIdentity` | — |
+| `format: str` | — |
+| `version: str` | — |
+| `inventory_status: str` | — |
+| `inspection: CoreInspection \| None` | — |
+| `song_reference_diagnostic: Diagnostic \| None` | — |
+| `resources: tuple[CoreMigrationResource, ...]` | — |
+| `blockers: tuple[CoreMigrationBlocker, ...]` | — |
+| `special_track_diagnostic: Diagnostic \| None` | — |
 
 **この型を使う操作** [inspect_core_migration_source](score.md#inspect_core_migration_source)
 
@@ -156,8 +219,10 @@ CoreResourceStructureDiagnostic
 
 **公開メンバー**
 
-- `pointer: str`
-- `keyword: str`
+| 宣言 | 説明 |
+|---|---|
+| `pointer: str` | — |
+| `keyword: str` | — |
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L231)
 
@@ -177,9 +242,11 @@ CoreResourceStructureInspection
 
 **公開メンバー**
 
-- `core: CoreInspection`
-- `diagnostics: tuple[CoreResourceStructureDiagnostic, ...]`
-- `scope: str`
+| 宣言 | 説明 |
+|---|---|
+| `core: CoreInspection` | — |
+| `diagnostics: tuple[CoreResourceStructureDiagnostic, ...]` | — |
+| `scope: str` | — |
 
 **この型を使う操作** [validate_core_resource_structure](score.md#validate_core_resource_structure)
 
@@ -201,8 +268,10 @@ CoreSongReferenceInspection
 
 **公開メンバー**
 
-- `core: CoreInspection`
-- `scope: str`
+| 宣言 | 説明 |
+|---|---|
+| `core: CoreInspection` | — |
+| `scope: str` | — |
 
 **この型を使う操作** [validate_core_song_references](score.md#validate_core_song_references)
 
@@ -224,8 +293,10 @@ CoreSpecialTrackReferenceInspection
 
 **公開メンバー**
 
-- `core: CoreInspection`
-- `scope: str`
+| 宣言 | 説明 |
+|---|---|
+| `core: CoreInspection` | — |
+| `scope: str` | — |
 
 **この型を使う操作** [validate_core_special_track_references](score.md#validate_core_special_track_references)
 
@@ -247,11 +318,13 @@ CoreSubtitleEditPreview
 
 **公開メンバー**
 
-- `original_identity: ArtifactIdentity`
-- `result_identity: ArtifactIdentity`
-- `previous_subtitle: str`
-- `next_subtitle: str`
-- `changed_pointers: tuple[Literal['/song/subtitle'], ...]`
+| 宣言 | 説明 |
+|---|---|
+| `original_identity: ArtifactIdentity` | — |
+| `result_identity: ArtifactIdentity` | — |
+| `previous_subtitle: str` | — |
+| `next_subtitle: str` | — |
+| `changed_pointers: tuple[Literal['/song/subtitle'], ...]` | — |
 
 **この型を使う操作** [preview_core_subtitle_edit](score.md#preview_core_subtitle_edit)
 
@@ -273,11 +346,13 @@ CoreSubtitlePresenceEditPreview
 
 **公開メンバー**
 
-- `original_identity: ArtifactIdentity`
-- `result_identity: ArtifactIdentity`
-- `previous_subtitle: str | None`
-- `next_subtitle: str | None`
-- `changed_pointers: tuple[Literal['/song/subtitle'], ...]`
+| 宣言 | 説明 |
+|---|---|
+| `original_identity: ArtifactIdentity` | — |
+| `result_identity: ArtifactIdentity` | — |
+| `previous_subtitle: str \| None` | — |
+| `next_subtitle: str \| None` | — |
+| `changed_pointers: tuple[Literal['/song/subtitle'], ...]` | — |
 
 **この型を使う操作** [preview_core_subtitle_addition](score.md#preview_core_subtitle_addition) · [preview_core_subtitle_removal](score.md#preview_core_subtitle_removal)
 
@@ -299,8 +374,10 @@ CoreTakeGroupDiagnostic
 
 **公開メンバー**
 
-- `code: Literal['invalid-id', 'duplicate-id', 'unresolved-track', 'unresolved-active-comp'] | TakeSelectionDiagnosticCode | TakeGroupReferenceCode | TakeIntervalCode | VisitOverrideCode | ClipChoiceDiagnosticCode`
-- `pointer: str`
+| 宣言 | 説明 |
+|---|---|
+| `code: Literal['invalid-id', 'duplicate-id', 'unresolved-track', 'unresolved-active-comp'] \| TakeSelectionDiagnosticCode \| TakeGroupReferenceCode \| TakeIntervalCode \| VisitOverrideCode \| ClipChoiceDiagnosticCode` | — |
+| `pointer: str` | — |
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1526)
 
@@ -320,9 +397,11 @@ CoreTakeGroupInspection
 
 **公開メンバー**
 
-- `core: CoreInspection`
-- `diagnostics: tuple[CoreTakeGroupDiagnostic, ...]`
-- `scope: str`
+| 宣言 | 説明 |
+|---|---|
+| `core: CoreInspection` | — |
+| `diagnostics: tuple[CoreTakeGroupDiagnostic, ...]` | — |
+| `scope: str` | — |
 
 **この型を使う操作** [validate_candidate_core_take_groups](score.md#validate_candidate_core_take_groups) · [validate_core_take_groups](score.md#validate_core_take_groups)
 
@@ -344,11 +423,13 @@ CoreTitleEditPreview
 
 **公開メンバー**
 
-- `original_identity: ArtifactIdentity`
-- `result_identity: ArtifactIdentity`
-- `previous_title: str`
-- `next_title: str`
-- `changed_pointers: tuple[Literal['/song/title'], ...]`
+| 宣言 | 説明 |
+|---|---|
+| `original_identity: ArtifactIdentity` | — |
+| `result_identity: ArtifactIdentity` | — |
+| `previous_title: str` | — |
+| `next_title: str` | — |
+| `changed_pointers: tuple[Literal['/song/title'], ...]` | — |
 
 **この型を使う操作** [preview_core_title_edit](score.md#preview_core_title_edit)
 
@@ -376,10 +457,12 @@ CoreVisitNote
 
 **公開メンバー**
 
-- `visit_id: str`
-- `note: CoreWindowNote`
-- `performance_start_tick: int`
-- `performance_end_tick: int`
+| 宣言 | 説明 |
+|---|---|
+| `visit_id: str` | — |
+| `note: CoreWindowNote` | — |
+| `performance_start_tick: int` | — |
+| `performance_end_tick: int` | — |
 
 **この型を使う操作** [read_core_visit_note_window](score.md#read_core_visit_note_window)
 
@@ -401,10 +484,12 @@ CoreVocalReferenceInspection
 
 **公開メンバー**
 
-- `core: CoreInspection`
-- `document_ids: tuple[str, ...]`
-- `voice_ids: tuple[str, ...]`
-- `scope: str`
+| 宣言 | 説明 |
+|---|---|
+| `core: CoreInspection` | — |
+| `document_ids: tuple[str, ...]` | — |
+| `voice_ids: tuple[str, ...]` | — |
+| `scope: str` | — |
 
 **この型を使う操作** [validate_core_vocal_references](score.md#validate_core_vocal_references)
 
@@ -432,10 +517,12 @@ CoreWindowAlignment
 
 **公開メンバー**
 
-- `id: str`
-- `unit_ids: tuple[str, ...]`
-- `note_ids: tuple[str, ...]`
-- `voice_id: str | None`
+| 宣言 | 説明 |
+|---|---|
+| `id: str` | — |
+| `unit_ids: tuple[str, ...]` | — |
+| `note_ids: tuple[str, ...]` | — |
+| `voice_id: str \| None` | — |
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2016)
 
@@ -461,18 +548,20 @@ CoreWindowMidiEvent
 
 **公開メンバー**
 
-- `id: str`
-- `type: str`
-- `clip_offset_tick: int`
-- `start_tick: int`
-- `order: int | None`
-- `channel: int | None`
-- `target_note_id: str | None`
-- `controller: int | None`
-- `value: int | None`
-- `program: int | None`
-- `value14: int | None`
-- `pitch: int | None`
+| 宣言 | 説明 |
+|---|---|
+| `id: str` | — |
+| `type: str` | — |
+| `clip_offset_tick: int` | — |
+| `start_tick: int` | — |
+| `order: int \| None` | — |
+| `channel: int \| None` | — |
+| `target_note_id: str \| None` | — |
+| `controller: int \| None` | — |
+| `value: int \| None` | — |
+| `program: int \| None` | — |
+| `value14: int \| None` | — |
+| `pitch: int \| None` | — |
 
 **この型を使う操作** [read_core_midi_event_window](score.md#read_core_midi_event_window)
 
@@ -494,15 +583,17 @@ CoreWindowNote
 
 **公開メンバー**
 
-- `track_id: str`
-- `clip_id: str`
-- `id: str`
-- `start_tick: int`
-- `end_tick: int`
-- `pitch: int | None`
-- `sound_slot_id: str | None`
-- `velocity: int | None`
-- `probability: float`
+| 宣言 | 説明 |
+|---|---|
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `id: str` | — |
+| `start_tick: int` | — |
+| `end_tick: int` | — |
+| `pitch: int \| None` | — |
+| `sound_slot_id: str \| None` | — |
+| `velocity: int \| None` | — |
+| `probability: float` | — |
 
 **この型を使う操作** [read_core_note_window](score.md#read_core_note_window)
 
@@ -530,16 +621,18 @@ CoreWindowPhoneme
 
 **公開メンバー**
 
-- `id: str`
-- `unit_id: str`
-- `alphabet: str`
-- `symbol: str`
-- `clip_offset_tick: int`
-- `start_tick: int`
-- `end_tick: int`
-- `note_id: str | None`
-- `namespace: str | None`
-- `order: int | None`
+| 宣言 | 説明 |
+|---|---|
+| `id: str` | — |
+| `unit_id: str` | — |
+| `alphabet: str` | — |
+| `symbol: str` | — |
+| `clip_offset_tick: int` | — |
+| `start_tick: int` | — |
+| `end_tick: int` | — |
+| `note_id: str \| None` | — |
+| `namespace: str \| None` | — |
+| `order: int \| None` | — |
 
 **この型を使う操作** [read_core_phoneme_window](score.md#read_core_phoneme_window)
 
@@ -561,10 +654,12 @@ DraftTimeMapEvaluation
 
 **公開メンバー**
 
-- `map_id: str`
-- `from_clock_id: str`
-- `to_clock_id: str`
-- `coordinate: Fraction`
+| 宣言 | 説明 |
+|---|---|
+| `map_id: str` | — |
+| `from_clock_id: str` | — |
+| `to_clock_id: str` | — |
+| `coordinate: Fraction` | — |
 
 **この型を使う操作** [evaluate_draft_core_time_map](score.md#evaluate_draft_core_time_map) · [evaluate_draft_ostfp_time_map](score.md#evaluate_draft_ostfp_time_map)
 
@@ -744,12 +839,14 @@ NativeHistoryEntry
 
 **公開メンバー**
 
-- `id: str`
-- `path: str`
-- `kind: str`
-- `format_version: str`
-- `sha256: str`
-- `byte_length: int`
+| 宣言 | 説明 |
+|---|---|
+| `id: str` | — |
+| `path: str` | — |
+| `kind: str` | — |
+| `format_version: str` | — |
+| `sha256: str` | — |
+| `byte_length: int` | — |
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_native_history.py#L17)
 
@@ -769,8 +866,10 @@ NativeHistoryValidation
 
 **公開メンバー**
 
-- `entries: tuple[NativeHistoryEntry, ...]`
-- `source_history_id: str | None`
+| 宣言 | 説明 |
+|---|---|
+| `entries: tuple[NativeHistoryEntry, ...]` | — |
+| `source_history_id: str \| None` | — |
 
 **この型を使う操作** [validate_native_ostfp_history](score.md#validate_native_ostfp_history)
 
@@ -1036,7 +1135,7 @@ replace_candidate_core_title(source: bytes | bytearray, expected: ArtifactIdenti
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_core.py#L196) · [操作の契約](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し](../../../../../../examples/sdk/workshop/rename-score.py#L16)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_core.py#L196) · [操作の契約](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し](../../../../../../examples/sdk/daw-extensions/shared_session.py#L28)
 
 ## replace_core_subtitle
 

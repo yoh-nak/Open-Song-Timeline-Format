@@ -10,6 +10,25 @@ Inspect and resume sessions
 
 [Binding index](README.md)
 
+| API | When to use | What you get |
+|---|---|---|
+| [attachDraftSessionSnapshot](#attachdraftsessionsnapshot) | Prepare the same starting material for all musicians. | Create a prepared session snapshot and attach it to a package while preserving the other members. |
+| [authorBaselinePreparedSession](#authorbaselinepreparedsession) | Prepare a shared score for session participants using 5.4. | Create a prepared 0.7 snapshot linking participants and score, without specifying a start position. |
+| [authorDraftSessionSnapshot](#authordraftsessionsnapshot) | Prepare the same starting material for all musicians. | Create a prepared session snapshot and attach it to a package while preserving the other members. |
+| [BaselineSessionEventEvidence](#baselinesessioneventevidence) | Decide whether to accept a participant's state change. | Check the 0.7 event against the revision held by the host. |
+| [BaselineSessionParticipant](#baselinesessionparticipant) | Prepare a shared score for session participants using 5.4. | Create a prepared 0.7 snapshot linking participants and score, without specifying a start position. |
+| [commitBaselineSessionStateEvent](#commitbaselinesessionstateevent) | Record session changes and read them back after a restart. | Initialize a history, commit accepted events and retrieve the recorded history. |
+| [DraftSessionInput](#draftsessioninput) | Prepare the same starting material for all musicians. | Create a prepared session snapshot and attach it to a package while preserving the other members. |
+| [ExternalOstfSession](#externalostfsession) | Share a song among several extensions in a DAW without OSTF integration. | Use one manager for scoped views, revision-checked edits, Undo and conditional saving. |
+| [initializeBaselineSessionHistory](#initializebaselinesessionhistory) | Record session changes and read them back after a restart. | Initialize a history, commit accepted events and retrieve the recorded history. |
+| [inspectBaselineSessionStateEvent](#inspectbaselinesessionstateevent) | Decide whether to accept a participant's state change. | Check the 0.7 event against the revision held by the host. |
+| [inspectScorePerformancePlanRoute](#inspectscoreperformanceplanroute) | Find the order of bars when a song repeats or jumps. | Map score positions to playback order using the Visits and intervals in the saved finite plan. |
+| [projectDraftSessionLifecycleToBaseline](#projectdraftsessionlifecycletobaseline) | Let another participant verify a session projected for a 5.4 host. | Reissue the state history in version 0.7. Supply the participant list separately to verify the projection. |
+| [readBaselineSessionHistory](#readbaselinesessionhistory) | Record session changes and read them back after a restart. | Initialize a history, commit accepted events and retrieve the recorded history. |
+| [verifyBaselineSessionStateHistory](#verifybaselinesessionstatehistory) | Verify session state from start and stop records. | For 0.7, derive state from a trusted prepared snapshot and events. For the draft, check authority information authenticated by the host. |
+| [verifyDraftSessionLifecycle](#verifydraftsessionlifecycle) | Verify session state from start and stop records. | For 0.7, derive state from a trusted prepared snapshot and events. For the draft, check authority information authenticated by the host. |
+| [verifyDraftSessionSnapshot](#verifydraftsessionsnapshot) | Check that a session snapshot refers to this project before playing. | Verify its binding against the supplied materials. |
+
 ## attachDraftSessionSnapshot
 
 [JA](../../../../ja/sdk/reference/typescript/sessions.md#attachdraftsessionsnapshot) · [ES](../../../../es/sdk/reference/typescript/sessions.md#attachdraftsessionsnapshot) · [ZH](../../../../zh/sdk/reference/typescript/sessions.md#attachdraftsessionsnapshot)
@@ -90,9 +109,11 @@ BaselineSessionEventEvidence
 
 **Public members**
 
-- `eventId: string`
-- `uncertaintyMs?: number`
-- `effectivePerformanceTick?: number`
+| Declaration | Description |
+|---|---|
+| `eventId: string` | — |
+| `uncertaintyMs?: number` | — |
+| `effectivePerformanceTick?: number` | — |
 
 **Used by** [projectDraftSessionLifecycleToBaseline](sessions.md#projectdraftsessionlifecycletobaseline)
 
@@ -114,9 +135,11 @@ BaselineSessionParticipant
 
 **Public members**
 
-- `participantId: string`
-- `kind: "human" | "softwareAgent" | "physicalRobot"`
-- `assignedTrackIds: readonly string[]`
+| Declaration | Description |
+|---|---|
+| `participantId: string` | — |
+| `kind: "human" \| "softwareAgent" \| "physicalRobot"` | — |
+| `assignedTrackIds: readonly string[]` | — |
 
 **Used by** [authorBaselinePreparedSession](sessions.md#authorbaselinepreparedsession) · [verifyDraftSessionLifecycle](sessions.md#verifydraftsessionlifecycle)
 
@@ -158,15 +181,53 @@ DraftSessionInput
 
 **Public members**
 
-- `sessionId: string`
-- `authorityParticipantId: string`
-- `performancePlanId: string`
-- `visitId: string`
-- `participants?: readonly BaselineSessionParticipant[]`
+| Declaration | Description |
+|---|---|
+| `sessionId: string` | — |
+| `authorityParticipantId: string` | — |
+| `performancePlanId: string` | — |
+| `visitId: string` | — |
+| `participants?: readonly BaselineSessionParticipant[]` | — |
 
 **Used by** [authorDraftSessionSnapshot](sessions.md#authordraftsessionsnapshot)
 
 [Declaration](../../../../../../sdk/typescript/src/native-session.ts#L8)
+
+## ExternalOstfSession
+
+[JA](../../../../ja/sdk/reference/typescript/sessions.md#externalostfsession) · [ES](../../../../es/sdk/reference/typescript/sessions.md#externalostfsession) · [ZH](../../../../zh/sdk/reference/typescript/sessions.md#externalostfsession)
+
+**When to use**　Share a song among several extensions in a DAW without OSTF integration.
+
+**What you get**　Use one manager for scoped views, revision-checked edits, Undo and conditional saving.
+
+**Relevant part of OSTF**　[DAW extensions](../../../../../OVERVIEW.md#daw-extensions)
+
+Manage one external OSTF document in a serialized control process.
+
+~~~typescript
+ExternalOstfSession
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `constructor(instanceId: string, original: ByteSequence, project: Projector, compareAndReplace?: Replace): ExternalOstfSession` | — |
+| `get revision: number` | — |
+| `get savedRevision: number` | — |
+| `join(scope: string, edits: ReadonlyMap<string, Edit> = new Map()): ProjectSyncSnapshot` | The manager passes only the authorized scope and validated operation handlers. |
+| `notice(subscriptionId: string, afterRevision: number): ReturnType<ProjectSyncHost["notice"]>` | — |
+| `read(subscriptionId: string, minimumRevision: number): ProjectSyncSnapshot` | Read the view authorized for the subscription at the requested revision or newer. |
+| `leave(subscriptionId: string): void` | — |
+| `apply(subscriptionId: string, revision: number, proposalId: string, operation: string, payload: ByteSequence): Promise<number>` | Apply an explicitly confirmed proposal through its manager-authorized handler. |
+| `undo(): number` | You can cancel the previous editing and get the status after restoration. Restore the previous successful edit as a new revision. Manager only. |
+| `redo(): number` | Restore an undone edit as a new revision. Manager only. |
+| `exportSnapshot(): Readonly<{ revision: number; artifact: ByteSequence }>` | Return the complete current revision for explicit export. Manager only. |
+| `save(): Promise<number>` | Save only through the bound, atomic compare-and-replace storage adapter. Manager only. |
+| `close(): void` | Stop the manager and revoke all subscriptions. |
+
+[Declaration](../../../../../../sdk/typescript/src/external-session.ts#L10) · [Operation contract](../../API_REFERENCE.md#share-an-external-ostf-session)
 
 ## initializeBaselineSessionHistory
 

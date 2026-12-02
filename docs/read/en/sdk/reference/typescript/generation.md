@@ -10,6 +10,64 @@ Track generation inputs, candidates and adoption
 
 [Binding index](README.md)
 
+| API | When to use | What you get |
+|---|---|---|
+| [adoptDraftDspFallbackReplacement](#adoptdraftdspfallbackreplacement) | Adopt a generated candidate that uses a DSP fallback render. | Check the fallback asset and binding before proceeding with supported adoption. |
+| [adoptDraftGenerationCandidate](#adoptdraftgenerationcandidate) | Adopt a reviewed generation candidate into a project. | Check adoption conditions and obtain the resulting state. Use validation for inspection alone. |
+| [adoptDraftRenderReplacementCandidate](#adoptdraftrenderreplacementcandidate) | Replace an older render with a verified candidate. | Get the adoption state of the supported render exchange. |
+| [AiConnectionManager](#aiconnectionmanager) | Reuse an authorized AI connection from a DAW or plug-in and check the same job after disconnecting. | Match the client, provider and scope to block late replies after disconnect and prevent duplicate submissions. |
+| [attachBaselineGenerationContext](#attachbaselinegenerationcontext) | Deliver a generated 5.4 Context with the project. | Get a package that contains the specified Context and can be read by another app. |
+| [authorBaselineGenerationContext](#authorbaselinegenerationcontext) | Specify the input song for a 5.4 generation service. | Create a Context bound to the specified song snapshot. |
+| [authorDraftGenerationCandidate](#authordraftgenerationcandidate) | Share an AI arrangement as a candidate for comparison or adoption. | Create or inspect the candidate document and its evidence. The caller supplies the generated notes or audio. |
+| [authorDraftGenerationOutcome](#authordraftgenerationoutcome) | Record which candidate a generation request returned. | Create an Outcome or validate it against the supplied request and candidate materials. |
+| [authorDraftGenerationRequest](#authordraftgenerationrequest) | Request generation for a song and verify the source on receipt. | Create a Request or validate its correspondence with the supplied Context and ZIP. |
+| [commitGenerationProviderCandidate](#commitgenerationprovidercandidate) | Record a candidate on the job before returning it from a service. | Obtain the commit result and hand over the candidate linked to its request. |
+| [commitGenerationProviderJobState](#commitgenerationproviderjobstate) | Commit progress or termination on a generation service. | Get the committed state update for later queries. |
+| [commitGenerationProviderSubmit](#commitgenerationprovidersubmit) | Record a request accepted by a generation service. | Get the committed intake result for subsequent job queries. |
+| [compareCandidateFrameDurationLimit](#comparecandidateframedurationlimit) | Check whether a musical interval fits a generation request's duration limit. | Compare the limit with frames, a source-score range or a performance Visit on the supported clock. |
+| [compareCandidateSourceDurationLimit](#comparecandidatesourcedurationlimit) | Check whether a musical interval fits a generation request's duration limit. | Compare the limit with frames, a source-score range or a performance Visit on the supported clock. |
+| [compareDraftVisitDurationLimit](#comparedraftvisitdurationlimit) | Check whether a musical interval fits a generation request's duration limit. | Compare the limit with frames, a source-score range or a performance Visit on the supported clock. |
+| [correlateGenerationCandidate](#correlategenerationcandidate) | Check that a candidate arrangement belongs to the expected job. | Compare the candidate identity with the original request and job. |
+| [correlateGenerationOffer](#correlategenerationoffer) | Check a service's offer against a request. | Use the capability match to decide where to send the request. |
+| [createGenerationExchangeAiAdapter](#creategenerationexchangeaiadapter) | Send an approved Generation Exchange request through a shared AI connection. | Create an adapter that sends a frozen Submit and correlates the status and cancellation of the same request. |
+| [DraftCandidateReportReissueError](#draftcandidatereportreissueerror) | Find why a replacement candidate's report cannot be reissued. | Distinguish the errors that blocked reissue in the caller. |
+| [DraftGenerationArtifacts](#draftgenerationartifacts) | Share an AI arrangement as a candidate for comparison or adoption. | Create or inspect the candidate document and its evidence. The caller supplies the generated notes or audio. |
+| [DraftGenerationInput](#draftgenerationinput) | Check the input documents and song before submitting a generation job. | Inspect the versioned generation Context or input binding to identify the referenced song. |
+| [GenerationCandidateDiagnostic](#generationcandidatediagnostic) | Show a generation failure or candidate issue to the user. | Read diagnostics attached to a notification or candidate and display them with the corresponding job or candidate. |
+| [GenerationProjectArtifactInspection](#generationprojectartifactinspection) | Inspect project materials referenced by a generation exchange. | Inspect supplied materials for comparison with candidate or request references. |
+| [GenerationProviderJob](#generationproviderjob) | Track a generation job from a client or service. | Keep requests associated with their jobs when handling state and replies. |
+| [GenerationSubmissionLedger](#generationsubmissionledger) | Handle a resubmitted generation request. | Use intake history and its decision to relate the new submission to an earlier one. |
+| [initializeDraftAdoption](#initializedraftadoption) | Track adoption of a generated candidate from its starting state. | Create an adoption checkpoint and read the saved adoption state later. |
+| [inspectCandidateGenerationInput](#inspectcandidategenerationinput) | Check the input documents and song before submitting a generation job. | Inspect the versioned generation Context or input binding to identify the referenced song. |
+| [inspectDraftCandidateRenderDependencies](#inspectdraftcandidaterenderdependencies) | Check which assets and documents a candidate render depends on. | List the referenced dependencies to select inputs for verification. |
+| [inspectEditionGenerationContext](#inspecteditiongenerationcontext) | Check the input documents and song before submitting a generation job. | Inspect the versioned generation Context or input binding to identify the referenced song. |
+| [inspectGenerationCancellationReply](#inspectgenerationcancellationreply) | Answer a generation job status query or cancellation request. | The service produces a reply. The caller can inspect the reported state or cancellation decision. |
+| [inspectGenerationCandidateBinding](#inspectgenerationcandidatebinding) | Check that a candidate arrangement belongs to the expected job. | Compare the candidate identity with the original request and job. |
+| [inspectGenerationCapabilities](#inspectgenerationcapabilities) | Choose a generation service for a request. | Read the features and conditions declared by the provider. |
+| [inspectGenerationClientJob](#inspectgenerationclientjob) | Track a generation job from a client or service. | Keep requests associated with their jobs when handling state and replies. |
+| [inspectGenerationDiagnostic](#inspectgenerationdiagnostic) | Show a generation failure or candidate issue to the user. | Read diagnostics attached to a notification or candidate and display them with the corresponding job or candidate. |
+| [inspectGenerationJobHistory](#inspectgenerationjobhistory) | Trace a generation job's state changes. | Read recorded transitions, intermediate updates and the terminal result. |
+| [inspectGenerationJobState](#inspectgenerationjobstate) | Show progress during a long generation job. | Read the job state, progress and updates for display. |
+| [inspectGenerationProjectArtifact](#inspectgenerationprojectartifact) | Inspect project materials referenced by a generation exchange. | Inspect supplied materials for comparison with candidate or request references. |
+| [inspectGenerationStatusReply](#inspectgenerationstatusreply) | Answer a generation job status query or cancellation request. | The service produces a reply. The caller can inspect the reported state or cancellation decision. |
+| [inspectGenerationSubmission](#inspectgenerationsubmission) | Check what a submitted generation request refers to. | Trace the submission and request identities to detect a mix-up with another request. |
+| [inspectGenerationSubmitBinding](#inspectgenerationsubmitbinding) | Check what a submitted generation request refers to. | Trace the submission and request identities to detect a mix-up with another request. |
+| [projectOstfpMusicalSnapshot](#projectostfpmusicalsnapshot) | Send musical state from the current production to an AI system. | Get a snapshot based on the score, active expression and DSP. Use the full-project inventory for a complete project transfer. |
+| [readDraftAdoption](#readdraftadoption) | Track adoption of a generated candidate from its starting state. | Create an adoption checkpoint and read the saved adoption state later. |
+| [readGenerationProviderSubmission](#readgenerationprovidersubmission) | Recover a generation reply lost after the provider accepted the request. | Read the saved job matching the authenticated requester and exact Submit bytes and recover its reply without starting another job. |
+| [respondGenerationProviderJob](#respondgenerationproviderjob) | Answer a generation job status query or cancellation request. | The service produces a reply. The caller can inspect the reported state or cancellation decision. |
+| [restoreGenerationProviderCheckpoint](#restoregenerationprovidercheckpoint) | Resume a generation service after it stops. | Save a checkpoint and restore the service records from it on restart. |
+| [saveGenerationProviderCheckpoint](#savegenerationprovidercheckpoint) | Resume a generation service after it stops. | Save a checkpoint and restore the service records from it on restart. |
+| [validateBaselineActiveGenerationContext](#validatebaselineactivegenerationcontext) | Check that a saved generation Context still matches the song. | Read the active Context check and the locations of any problems. |
+| [validateGenerationCandidate](#validategenerationcandidate) | Share an AI arrangement as a candidate for comparison or adoption. | Create or inspect the candidate document and its evidence. The caller supplies the generated notes or audio. |
+| [verifyDraftCandidateRenderReplacement](#verifydraftcandidaterenderreplacement) | Review the impact of a proposed render replacement. | Compare supported dependencies and package differences, including the saved audio under inspection. |
+| [verifyDraftGenerationNoteScope](#verifydraftgenerationnotescope) | Check whether an arrangement candidate changed only the permitted passage. | Inspect note ranges or package differences to decide whether to accept the candidate. |
+| [verifyDraftGenerationOutcome](#verifydraftgenerationoutcome) | Record which candidate a generation request returned. | Create an Outcome or validate it against the supplied request and candidate materials. |
+| [verifyDraftGenerationPackageScope](#verifydraftgenerationpackagescope) | Check whether an arrangement candidate changed only the permitted passage. | Inspect note ranges or package differences to decide whether to accept the candidate. |
+| [verifyDraftGenerationRequest](#verifydraftgenerationrequest) | Request generation for a song and verify the source on receipt. | Create a Request or validate its correspondence with the supplied Context and ZIP. |
+| [verifyDraftRenderReplacementPackageScope](#verifydraftrenderreplacementpackagescope) | Review the impact of a proposed render replacement. | Compare supported dependencies and package differences, including the saved audio under inspection. |
+| [verifyGenerationRequestMember](#verifygenerationrequestmember) | Compare a separately received request with the one stored in a package. | Check the Request bytes at the explicitly supplied member path. |
+
 ## adoptDraftDspFallbackReplacement
 
 [JA](../../../../ja/sdk/reference/typescript/generation.md#adoptdraftdspfallbackreplacement) · [ES](../../../../es/sdk/reference/typescript/generation.md#adoptdraftdspfallbackreplacement) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#adoptdraftdspfallbackreplacement)
@@ -73,6 +131,34 @@ adoptDraftRenderReplacementCandidate(storage: EfficientCheckpointStorage, namesp
 **Returns** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "adopted"; receipt: AdoptionReceipt; replayed: true; }> | Readonly<...>>`
 
 [Declaration](../../../../../../sdk/typescript/src/native-adoption.ts#L75) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L808)
+
+## AiConnectionManager
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#aiconnectionmanager) · [ES](../../../../es/sdk/reference/typescript/generation.md#aiconnectionmanager) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#aiconnectionmanager)
+
+**When to use**　Reuse an authorized AI connection from a DAW or plug-in and check the same job after disconnecting.
+
+**What you get**　Match the client, provider and scope to block late replies after disconnect and prevent duplicate submissions.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [DAW extensions](../../../../../OVERVIEW.md#daw-extensions)
+
+Trusted application-side lifecycle for AI provider adapters. No network or credentials.
+
+~~~typescript
+AiConnectionManager
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `connect(grant: Grant, transport: Transport): string` | Register the authorized provider and scope and obtain a connection ID bound to the caller. Register an authorized, negotiated grant and an adapter already bound to that provider. |
+| `disconnect(clientId: string, connectionId: string): void` | End the grant immediately; any provider job may continue. |
+| `submit(clientId: string, connectionId: string, request: ApprovedRequest): Promise<Job>` | Send the approved data and check the status of the returned job. Send immutable bytes whose disclosure the application has already approved. |
+| `status(clientId: string, connectionId: string, requestId: string): Promise<Job>` | Check the same request and provider job without starting a new generation. Check an existing job with a current grant for the same client, route and scope. |
+| `cancel(clientId: string, connectionId: string, requestId: string): Promise<Job>` | Ask the provider to cancel and check whether it confirmed cancellation. Ask to cancel; only a provider response with state cancelled confirms cancellation. |
+
+[Declaration](../../../../../../sdk/typescript/src/ai-connection.ts#L28) · [Operation contract](../../API_REFERENCE.md#manage-a-shared-ai-connection)
 
 ## attachBaselineGenerationContext
 
@@ -226,7 +312,7 @@ commitGenerationProviderJobState(storage: EfficientCheckpointStorage, storageKey
 
 **Returns** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "replayed"; revision: string; jobState: ByteSequence; }> | Readonly<...>>`
 
-[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L2292) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L306)
+[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L2292) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L102)
 
 ## commitGenerationProviderSubmit
 
@@ -248,7 +334,7 @@ commitGenerationProviderSubmit(storage: EfficientCheckpointStorage, storageKey: 
 
 **Returns** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "rejected"; response: ByteSequence; }> | Readonly<{ ...; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L2133) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L201)
+[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L2133) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L33)
 
 ## compareCandidateFrameDurationLimit
 
@@ -360,6 +446,28 @@ correlateGenerationOffer(discovery: ReturnType<typeof inspectGenerationCapabilit
 
 [Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L1297) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L33)
 
+## createGenerationExchangeAiAdapter
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#creategenerationexchangeaiadapter) · [ES](../../../../es/sdk/reference/typescript/generation.md#creategenerationexchangeaiadapter) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#creategenerationexchangeaiadapter)
+
+**When to use**　Send an approved Generation Exchange request through a shared AI connection.
+
+**What you get**　Create an adapter that sends a frozen Submit and correlates the status and cancellation of the same request.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [DAW extensions](../../../../../OVERVIEW.md#daw-extensions)
+
+Bind one authorized frozen Generation Exchange 1.1 Submit to an AI connection adapter.
+
+~~~typescript
+createGenerationExchangeAiAdapter(binding: Binding, scopeId: string, maxMessageBytes: number, exchange: (message: ByteSequence) => Promise<ByteSequence>, nextMessageId: () => string, recoverSubmission?: (original: ByteSequence) => Promise<ByteSequence | undefined>): Transport
+~~~
+
+**Call** `createGenerationExchangeAiAdapter(binding, scopeId, maxMessageBytes, exchange, nextMessageId, recoverSubmission)`
+
+**Returns** `Transport`
+
+[Declaration](../../../../../../sdk/typescript/src/generation-ai-adapter.ts#L15) · [Operation contract](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [Usage example](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L28)
+
 ## DraftCandidateReportReissueError
 
 [JA](../../../../ja/sdk/reference/typescript/generation.md#draftcandidatereportreissueerror) · [ES](../../../../es/sdk/reference/typescript/generation.md#draftcandidatereportreissueerror) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#draftcandidatereportreissueerror)
@@ -376,9 +484,11 @@ DraftCandidateReportReissueError
 
 **Public members**
 
-- `documentPath: string`
-- `fields: readonly string[]`
-- `constructor(documentPath: string, fields: readonly string[]): DraftCandidateReportReissueError`
+| Declaration | Description |
+|---|---|
+| `documentPath: string` | — |
+| `fields: readonly string[]` | — |
+| `constructor(documentPath: string, fields: readonly string[]): DraftCandidateReportReissueError` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/native-generation.ts#L507) · [Operation contract](../../API_REFERENCE.md#ostfp-interchange原本の抽出)
 
@@ -398,8 +508,10 @@ DraftGenerationArtifacts
 
 **Public members**
 
-- `project: Uint8Array`
-- `context: Uint8Array`
+| Declaration | Description |
+|---|---|
+| `project: Uint8Array` | — |
+| `context: Uint8Array` | — |
 
 **Used by** [adoptDraftGenerationCandidate](generation.md#adoptdraftgenerationcandidate) · [adoptDraftRenderReplacementCandidate](generation.md#adoptdraftrenderreplacementcandidate) · [authorDraftGenerationCandidate](generation.md#authordraftgenerationcandidate) · [authorDraftGenerationOutcome](generation.md#authordraftgenerationoutcome) · [verifyDraftGenerationNoteScope](generation.md#verifydraftgenerationnotescope)
 
@@ -421,11 +533,13 @@ DraftGenerationInput
 
 **Public members**
 
-- `id: string`
-- `trackId: string`
-- `startTick: number`
-- `durationTicks: number`
-- `instruction: string`
+| Declaration | Description |
+|---|---|
+| `id: string` | — |
+| `trackId: string` | — |
+| `startTick: number` | — |
+| `durationTicks: number` | — |
+| `instruction: string` | — |
 
 **Used by** [authorDraftGenerationRequest](generation.md#authordraftgenerationrequest) · [authorMigratedGenerationRequest](migrate.md#authormigratedgenerationrequest)
 
@@ -447,13 +561,15 @@ GenerationCandidateDiagnostic
 
 **Public members**
 
-- `code: "missing-required-output" | "context-projection" | "resource-binding" | "output-selection" | "output-coverage" | "audio-dependency" | "score-dependency"`
-- `severity: "error" | "warning"`
-- `status: string`
-- `outputId?: unknown`
-- `requirementId?: unknown`
-- `pointer?: string`
-- `evidenceIndex?: number`
+| Declaration | Description |
+|---|---|
+| `code: "missing-required-output" \| "context-projection" \| "resource-binding" \| "output-selection" \| "output-coverage" \| "audio-dependency" \| "score-dependency"` | — |
+| `severity: "error" \| "warning"` | — |
+| `status: string` | — |
+| `outputId?: unknown` | — |
+| `requirementId?: unknown` | — |
+| `pointer?: string` | — |
+| `evidenceIndex?: number` | — |
 
 **Used by** [validateGenerationCandidate](generation.md#validategenerationcandidate)
 
@@ -475,8 +591,10 @@ GenerationProjectArtifactInspection
 
 **Public members**
 
-- `archiveIdentity: Readonly<ArtifactIdentity>`
-- `project: OstfpInspection`
+| Declaration | Description |
+|---|---|
+| `archiveIdentity: Readonly<ArtifactIdentity>` | — |
+| `project: OstfpInspection` | — |
 
 **Used by** [inspectGenerationProjectArtifact](generation.md#inspectgenerationprojectartifact) · [inspectGenerationSubmitBinding](generation.md#inspectgenerationsubmitbinding) · [verifyGenerationRequestMember](generation.md#verifygenerationrequestmember)
 
@@ -498,10 +616,12 @@ GenerationProviderJob
 
 **Public members**
 
-- `requester: string`
-- `requestPath: string`
-- `submit: InspectedSubmit`
-- `history: GenerationHistory`
+| Declaration | Description |
+|---|---|
+| `requester: string` | — |
+| `requestPath: string` | — |
+| `submit: InspectedSubmit` | — |
+| `history: GenerationHistory` | — |
 
 **Used by** [saveGenerationProviderCheckpoint](generation.md#savegenerationprovidercheckpoint)
 
@@ -525,15 +645,17 @@ GenerationSubmissionLedger
 
 **Public members**
 
-- `constructor(readonly serviceNamespace: string): GenerationSubmissionLedger`
-- `register(requester: string, submit: InspectedSubmit, newJobId: string): Readonly<{ disposition: "rejected"; code: "SERVICE_STATE_LOST"; }> | Readonly<{ disposition: "rejected"; code: "IDEMPOTENCY_CONFLICT"; }> | Readonly<{ disposition: "rejected"; code: "REQUEST_ID_CONFLICT"; }> | Readonly<...> | Readonly<...> | Readonly<...>` — Registrate the certificated customer's production request and determine whether it is re-received or new job. Register an approved Submit. The requester identity is supplied by the authenticated host.
-- `expire(jobId: string): void` — The designated production jobs are treated as deadline.
-- `markStateLost(): void` — Recording the loss of Job’s preservation status in the receipt book.
-- `activeJobIds(): readonly string[]` — List the IDs of the current work in the receipt book.
-- `verifyAdvancesFrom(previous: GenerationSubmissionLedger): void` — Check whether the changes from the old book to the present book match with history.
-- `verifyRetainedJob(requester: string, submit: InspectedSubmit, jobId: string): void` — Make sure the saved job is correctly linked to the customer and the submitted content.
-- `checkpoint(maxBytes: number): ByteSequence` — Remove the current record as a checkpoint and save it for reopen.
-- `static restore(serviceNamespace: string, source: Uint8Array, maxBytes: number): GenerationSubmissionLedger` — Read the saved checkpoint in the specified name space and start track again.
+| Declaration | Description |
+|---|---|
+| `constructor(readonly serviceNamespace: string): GenerationSubmissionLedger` | — |
+| `register(requester: string, submit: InspectedSubmit, newJobId: string): Readonly<{ disposition: "rejected"; code: "SERVICE_STATE_LOST"; }> \| Readonly<{ disposition: "rejected"; code: "IDEMPOTENCY_CONFLICT"; }> \| Readonly<{ disposition: "rejected"; code: "REQUEST_ID_CONFLICT"; }> \| Readonly<...> \| Readonly<...> \| Readonly<...>` | Registrate the certificated customer's production request and determine whether it is re-received or new job. Register an approved Submit. The requester identity is supplied by the authenticated host. |
+| `expire(jobId: string): void` | The designated production jobs are treated as deadline. |
+| `markStateLost(): void` | Recording the loss of Job’s preservation status in the receipt book. |
+| `activeJobIds(): readonly string[]` | List the IDs of the current work in the receipt book. |
+| `verifyAdvancesFrom(previous: GenerationSubmissionLedger): void` | Check whether the changes from the old book to the present book match with history. |
+| `verifyRetainedJob(requester: string, submit: InspectedSubmit, jobId: string): void` | Make sure the saved job is correctly linked to the customer and the submitted content. |
+| `checkpoint(maxBytes: number): ByteSequence` | Remove the current record as a checkpoint and save it for reopen. |
+| `static restore(serviceNamespace: string, source: Uint8Array, maxBytes: number): GenerationSubmissionLedger` | Read the saved checkpoint in the specified name space and start track again. |
 
 **Used by** [restoreGenerationProviderCheckpoint](generation.md#restoregenerationprovidercheckpoint) · [saveGenerationProviderCheckpoint](generation.md#savegenerationprovidercheckpoint)
 
@@ -865,7 +987,7 @@ inspectGenerationSubmitBinding(message: Uint8Array, maxMessageBytes: number, max
 
 **Returns** `Promise<Readonly<{ original: ByteSequence; requestBytes: ByteSequence; requestIdentity: Readonly<ArtifactIdentity>; project: GenerationProjectArtifactInspection; baseContext: OstfpInspection<...>; activeContextStatus: "unsupported" | ... 1 more ... | "mismatch"; scopeAnchors: readonly Readonly<...>[]; resourceBindin...`
 
-[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L65) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L17)
+[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L65) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L13)
 
 ## projectOstfpMusicalSnapshot
 
@@ -909,6 +1031,28 @@ readDraftAdoption(storage: EfficientCheckpointStorage, namespace: string, maxByt
 
 [Declaration](../../../../../../sdk/typescript/src/native-adoption.ts#L32) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/draft-adoption.mjs#L59)
 
+## readGenerationProviderSubmission
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#readgenerationprovidersubmission) · [ES](../../../../es/sdk/reference/typescript/generation.md#readgenerationprovidersubmission) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#readgenerationprovidersubmission)
+
+**When to use**　Recover a generation reply lost after the provider accepted the request.
+
+**What you get**　Read the saved job matching the authenticated requester and exact Submit bytes and recover its reply without starting another job.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation)
+
+Recover a retained Submission for the authenticated requester without writing or creating work.
+
+~~~typescript
+readGenerationProviderSubmission(storage: EfficientCheckpointStorage, storageKey: string, serviceNamespace: string, requester: string, originalSubmit: Uint8Array, responseMessageId: string, maxBytes: number, maxMessageBytes: number, limits: OstfpLimits): Promise<ByteSequence | undefined>
+~~~
+
+**Call** `await readGenerationProviderSubmission(storage, storageKey, serviceNamespace, requester, originalSubmit, responseMessageId, maxBytes, maxMessageBytes, limits)`
+
+**Returns** `Promise<ByteSequence | undefined>`
+
+[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L2329) · [Operation contract](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [Usage example](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L47)
+
 ## respondGenerationProviderJob
 
 [JA](../../../../ja/sdk/reference/typescript/generation.md#respondgenerationproviderjob) · [ES](../../../../es/sdk/reference/typescript/generation.md#respondgenerationproviderjob) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#respondgenerationproviderjob)
@@ -929,7 +1073,7 @@ respondGenerationProviderJob(storage: EfficientCheckpointStorage, storageKey: st
 
 **Returns** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "replied"; revision: string; response: ByteSequence; }> | Readonly<...>>`
 
-[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L2231) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L279)
+[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L2231) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L35)
 
 ## restoreGenerationProviderCheckpoint
 
@@ -951,7 +1095,7 @@ restoreGenerationProviderCheckpoint(serviceNamespace: string, source: Uint8Array
 
 **Returns** `Promise<Readonly<{ ledger: GenerationSubmissionLedger; jobs: readonly Readonly<{ requester: string; requestPath: string; submit: Readonly<{ original: ByteSequence; requestBytes: ByteSequence; ... 5 more ...; resourceBindings: readonly (Readonly<...> | ... 1 more ... | Readonly<...>)[]; }>; history: Readonly<...>; }>...`
 
-[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L2040) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L249)
+[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L2040) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L108)
 
 ## saveGenerationProviderCheckpoint
 
@@ -973,7 +1117,7 @@ saveGenerationProviderCheckpoint(storage: EfficientCheckpointStorage, storageKey
 
 **Returns** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "saved"; revision: string; reconciled: boolean; }> | Readonly<{ state: "unknown"; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L2082) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L172)
+[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L2082) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L111)
 
 ## validateBaselineActiveGenerationContext
 

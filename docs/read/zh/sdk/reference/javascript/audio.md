@@ -11,6 +11,13 @@
 
 [当前编程语言索引](README.md)
 
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [interpretExpressionVelocity](#interpretexpressionvelocity) | 根据表情提出 MIDI 音符力度。 | 在受支持的 Expression 条件下计算力度。修改原音符需另用写入操作。 |
+| [renderPortableDspSerial](#renderportabledspserial) | 对音频应用已保存的增益、延迟、硬削波或软饱和 | 提供采样率、通道数匹配的浮点 PCM，取得处理后 PCM、补偿量和尾部长度。部分输出还需核对已完成帧数。 |
+| [sampleExpressionSourceLane](#sampleexpressionsourcelane) | 在乐谱指定位置读取表情轨。 | 按保存的插值规则计算受支持的控制轨，取得尚未应用到目标的值。 |
+| [verifyDraftDspFallbackReplacement](#verifydraftdspfallbackreplacement) | 事先检查替换过期 DSP 备用音频的提案。 | 检查已有备用与替换候选的对应关系，辅助决定是否采纳。 |
+
 ## interpretExpressionVelocity
 
 [EN](../../../../en/sdk/reference/javascript/audio.md#interpretexpressionvelocity) · [JA](../../../../ja/sdk/reference/javascript/audio.md#interpretexpressionvelocity) · [ES](../../../../es/sdk/reference/javascript/audio.md#interpretexpressionvelocity)

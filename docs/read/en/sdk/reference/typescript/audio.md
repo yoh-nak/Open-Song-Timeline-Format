@@ -10,6 +10,15 @@ Interpret expression and process audio
 
 [Binding index](README.md)
 
+| API | When to use | What you get |
+|---|---|---|
+| [ExpressionVelocityReview](#expressionvelocityreview) | Use expression to propose a MIDI note velocity. | Evaluate velocity for supported Expression conditions. Use a write operation to edit the stored note. |
+| [interpretExpressionVelocity](#interpretexpressionvelocity) | Use expression to propose a MIDI note velocity. | Evaluate velocity for supported Expression conditions. Use a write operation to edit the stored note. |
+| [renderPortableDspSerial](#renderportabledspserial) | Apply saved gain, delay, hard clipping or soft saturation to audio | Supply matching floating-point PCM, rate and channel count. Read the processed PCM, compensation, tail length and frames completed for partial output. |
+| [sampleExpressionSourceLane](#sampleexpressionsourcelane) | Read an expression lane at a score position. | Evaluate the supported lane with its saved interpolation rule before applying the value to its target. |
+| [SerialDspInvocation](#serialdspinvocation) | Choose PCM format and resource limits before running a serial DSP chain. | Specify sample rate, channel count, tail handling and budgets for processed frames and delay. |
+| [verifyDraftDspFallbackReplacement](#verifydraftdspfallbackreplacement) | Preview replacing a stale DSP fallback render. | Compare the existing fallback with its proposed replacement before deciding on adoption. |
+
 ## ExpressionVelocityReview
 
 [JA](../../../../ja/sdk/reference/typescript/audio.md#expressionvelocityreview) · [ES](../../../../es/sdk/reference/typescript/audio.md#expressionvelocityreview) · [ZH](../../../../zh/sdk/reference/typescript/audio.md#expressionvelocityreview)
@@ -122,12 +131,14 @@ SerialDspInvocation
 
 **Public members**
 
-- `sampleRateHz: number`
-- `channels: 1 | 2`
-- `includeTail: boolean`
-- `maxFrames: number`
-- `maxNodeSamples: number`
-- `maxDelaySamples: number`
+| Declaration | Description |
+|---|---|
+| `sampleRateHz: number` | — |
+| `channels: 1 \| 2` | — |
+| `includeTail: boolean` | — |
+| `maxFrames: number` | — |
+| `maxNodeSamples: number` | — |
+| `maxDelaySamples: number` | — |
 
 **Used by** [renderPortableDspSerial](audio.md#renderportabledspserial)
 

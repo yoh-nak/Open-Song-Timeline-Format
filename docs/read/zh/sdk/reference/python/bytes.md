@@ -11,6 +11,15 @@
 
 [当前编程语言索引](README.md)
 
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [ArtifactIdentity](#artifactidentity) | 识别从其他应用收到的确切字节。 | 可比较 SHA-256 摘要；成果物标识还包含总字节数。 |
+| [ByteSequence](#bytesequence) | 检查或编辑文档时保留原始字节。 | 在指定上限内保留原始字节，以后可按区间读取。 |
+| [Diagnostic](#diagnostic) | 按读取失败原因分别处理错误。 | 用稳定的诊断码区分超过上限、输入无效等错误，决定如何说明或重试。 |
+| [identify_bytes](#identify_bytes) | 识别从其他应用收到的确切字节。 | 可比较 SHA-256 摘要；成果物标识还包含总字节数。 |
+| [SDK_VERSION](#sdk_version) | 确认当前安装并运行的 SDK 版本。 | 读取正在运行的 SDK 版本；支持的 OSTF 文档版本见能力声明。 |
+| [SdkError](#sdkerror) | 按读取失败原因分别处理错误。 | 用稳定的诊断码区分超过上限、输入无效等错误，决定如何说明或重试。 |
+
 ## ArtifactIdentity
 
 [EN](../../../../en/sdk/reference/python/bytes.md#artifactidentity) · [JA](../../../../ja/sdk/reference/python/bytes.md#artifactidentity) · [ES](../../../../es/sdk/reference/python/bytes.md#artifactidentity)
@@ -29,9 +38,11 @@ ArtifactIdentity
 
 **公开成员**
 
-- `sha256: str`
-- `byte_length: int`
-- `as_dict(self) -> dict[str, str | int]` — 将工作识别信息转换为与其他材料相匹配的词典。 返回一个新的可移动值与共享字节长度输入。
+| 声明 | 说明 |
+|---|---|
+| `sha256: str` | — |
+| `byte_length: int` | — |
+| `as_dict(self) -> dict[str, str \| int]` | 将工作识别信息转换为与其他材料相匹配的词典。 返回一个新的可移动值与共享字节长度输入。 |
 
 **使用的** [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension) · [add_core_subtitle](score.md#add_core_subtitle) · [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle) · [adopt_draft_dsp_fallback_replacement](generation.md#adopt_draft_dsp_fallback_replacement) · [assemble_efficient_blob](exchange.md#assemble_efficient_blob)
 
@@ -59,12 +70,14 @@ ByteSequence
 
 **公开成员**
 
-- `__init__(self, source: bytes | bytearray, max_byte_length: int) -> None`
-- `@classmethod capture(cls, source: bytes | bytearray, max_byte_length: int) -> 'ByteSequence'` — 获得输入的字符在上限内,随后编辑保持独立的原文。
-- `byte_length: int (property)` — 查看资产和原始字符的数量,并确定要阅读的范围。
-- `copy_bytes(self) -> bytes` — 将保留的内容视为用于叙利亚列或比较的字符串。所有权遵守宣言。 返回不可变的比特。身份可以重复使用,因为比特不能转换。
-- `copy_range(self, offset: int, length: int, max_result_bytes: int) -> bytes` — 取出原件指定范围,用来部分阅读和转让资产。 返回(折扣,折扣 + 长度),拒绝限制而不是粘贴。
-- `identify(self) -> ArtifactIdentity` — 以便随后可以相同的原件或相同的长度和哈什。
+| 声明 | 说明 |
+|---|---|
+| `__init__(self, source: bytes \| bytearray, max_byte_length: int) -> None` | — |
+| `@classmethod capture(cls, source: bytes \| bytearray, max_byte_length: int) -> 'ByteSequence'` | 获得输入的字符在上限内,随后编辑保持独立的原文。 |
+| `byte_length: int (property)` | 查看资产和原始字符的数量,并确定要阅读的范围。 |
+| `copy_bytes(self) -> bytes` | 将保留的内容视为用于叙利亚列或比较的字符串。所有权遵守宣言。 返回不可变的比特。身份可以重复使用,因为比特不能转换。 |
+| `copy_range(self, offset: int, length: int, max_result_bytes: int) -> bytes` | 取出原件指定范围,用来部分阅读和转让资产。 返回(折扣,折扣 + 长度),拒绝限制而不是粘贴。 |
+| `identify(self) -> ArtifactIdentity` | 以便随后可以相同的原件或相同的长度和哈什。 |
 
 **使用的** [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension) · [add_core_subtitle](score.md#add_core_subtitle) · [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle) · [assemble_efficient_blob](exchange.md#assemble_efficient_blob) · [attach_draft_package_evidence](archive.md#attach_draft_package_evidence)
 
@@ -88,8 +101,10 @@ Diagnostic
 
 **公开成员**
 
-- `code: str`
-- `message: str`
+| 声明 | 说明 |
+|---|---|
+| `code: str` | — |
+| `message: str` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L75)
 
@@ -149,6 +164,8 @@ SdkError
 
 **公开成员**
 
-- `__init__(self, code: str, message: str, *, pointer: str | None=None) -> None`
+| 声明 | 说明 |
+|---|---|
+| `__init__(self, code: str, message: str, *, pointer: str \| None=None) -> None` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L82) · [操作约定](../../API_REFERENCE.md#local-diagnostics)

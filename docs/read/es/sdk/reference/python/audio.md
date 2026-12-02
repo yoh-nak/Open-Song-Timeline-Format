@@ -11,6 +11,14 @@ Interpretar la expresión y procesar audio
 
 [Índice del lenguaje](README.md)
 
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [DraftDspFallbackReplacement](#draftdspfallbackreplacement) | Revisa la sustitución de un render de respaldo de DSP obsoleto. | Compara el respaldo existente con la sustitución propuesta antes de decidir si la aceptas. |
+| [interpret_expression_velocity](#interpret_expression_velocity) | Usar la expresión para proponer una velocidad MIDI. | Evalúa la velocidad para las condiciones de Expression compatibles. Para editar la nota guardada, usa una operación de escritura. |
+| [render_portable_dsp_serial](#render_portable_dsp_serial) | Aplicar ganancia, retardo, recorte duro o saturación suave guardados al audio | Aporta PCM en coma flotante con frecuencia y canales compatibles. Obtén el PCM procesado, la compensación, la cola y, en salidas parciales, los frames completados. |
+| [sample_expression_source_lane](#sample_expression_source_lane) | Leer un carril de expresión en una posición de la partitura. | Evalúa la pista de automatización compatible según la interpolación guardada antes de aplicar el valor a su destino. |
+| [verify_draft_dsp_fallback_replacement](#verify_draft_dsp_fallback_replacement) | Revisa la sustitución de un render de respaldo de DSP obsoleto. | Compara el respaldo existente con la sustitución propuesta antes de decidir si la aceptas. |
+
 ## DraftDspFallbackReplacement
 
 [EN](../../../../en/sdk/reference/python/audio.md#draftdspfallbackreplacement) · [JA](../../../../ja/sdk/reference/python/audio.md#draftdspfallbackreplacement) · [ZH](../../../../zh/sdk/reference/python/audio.md#draftdspfallbackreplacement)
@@ -27,12 +35,14 @@ DraftDspFallbackReplacement
 
 **Miembros públicos**
 
-- `base_identity: ArtifactIdentity`
-- `alternative_id: str`
-- `previous_asset_id: str`
-- `asset_id: str`
-- `output_identity: ArtifactIdentity`
-- `output: ByteSequence`
+| Declaración | Descripción |
+|---|---|
+| `base_identity: ArtifactIdentity` | — |
+| `alternative_id: str` | — |
+| `previous_asset_id: str` | — |
+| `asset_id: str` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `output: ByteSequence` | — |
 
 **Usado por** [verify_draft_dsp_fallback_replacement](audio.md#verify_draft_dsp_fallback_replacement)
 

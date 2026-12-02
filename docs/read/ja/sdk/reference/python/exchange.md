@@ -11,6 +11,63 @@
 
 [この言語の索引](README.md)
 
+| API | 使う場面 | 得られるもの |
+|---|---|---|
+| [advance_efficient_proposal_status](#advance_efficient_proposal_status) | 提案がどの段階にあるかを記録し、相手に伝えたい。 | 初期状態の作成、状態遷移、受信状態の確認をそれぞれの操作で扱える。診断は状態の問題を説明する。 |
+| [assemble_efficient_blob](#assemble_efficient_blob) | 分割転送した素材を受信側で復元したい。 | 断片の集合または再構成レシピから、検査した素材のバイト列を得られる。 |
+| [BoundInventoryInspection](#boundinventoryinspection) | 受信した目録が手元の実ファイルに対応するかを調べたい。 | 目録と指定した資料の対応を点検して、確認できた範囲を扱える。 |
+| [check_efficient_proposal_resources](#check_efficient_proposal_resources) | 変更を採用する前に必要な素材がそろっているか知りたい。 | 提案に必要なリソースを照合し、取得すべき項目を特定できる。 |
+| [EfficientBlobChunk](#efficientblobchunk) | 分割して届いた素材の断片を点検したい。 | チャンクの位置・識別情報を読んで、対象素材のどの部分に当たるか確認できる。 |
+| [EfficientBlobRequest](#efficientblobrequest) | 大きな素材のどのバイト範囲を相手が要求しているか知りたい。 | Blob要求に基づき、送信対象の範囲を決められる。 |
+| [EfficientCheckpointRecord](#efficientcheckpointrecord) | 編集を中断してもトランザクションを再開できるようにしたい。 | チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。 |
+| [EfficientCheckpointStorage](#efficientcheckpointstorage) | 編集を中断してもトランザクションを再開できるようにしたい。 | チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。 |
+| [EfficientCheckpointWrite](#efficientcheckpointwrite) | 編集を中断してもトランザクションを再開できるようにしたい。 | チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。 |
+| [EfficientCommitHost](#efficientcommithost) | 複数の編集要求に対しホスト側で進捗と確定を管理したい。 | トランザクションと確定結果を保持して、再送された要求を扱える。 |
+| [EfficientCommitReceipt](#efficientcommitreceipt) | 編集の確定要求に対する結果を呼び出し側に返したい。 | 応答の作成と読み取りにより、確定の結果や受領記録を共有できる。 |
+| [EfficientCommitRequest](#efficientcommitrequest) | 編集案を確定するよう要求されたホストで内容を点検したい。 | コミット要求の対象と条件を読み、現在の状態と照合する準備ができる。 |
+| [EfficientCommitResult](#efficientcommitresult) | 編集の確定要求に対する結果を呼び出し側に返したい。 | 応答の作成と読み取りにより、確定の結果や受領記録を共有できる。 |
+| [EfficientFragmentRequest](#efficientfragmentrequest) | 譜面から相手が指定した部分だけを返したい。 | 断片を選ぶ条件と要求の対象を把握できる。 |
+| [EfficientFragmentResponse](#efficientfragmentresponse) | 受け取った断片を使う前に応答内容や値の対応を点検したい。 | 断片の応答を読める。値の照合には検証関数に比較元を渡す。 |
+| [EfficientInventoryRequest](#efficientinventoryrequest) | 共同制作の相手がどの目録を求めているか読みたい。 | 受信した目録要求の内容を確認して応答の作成に使える。 |
+| [EfficientProposalInspection](#efficientproposalinspection) | 曲への変更案を共同制作者と交換したい。 | 送信時には提案を作成し、受信時には提案の対象と内容を調べられる。採用にはホストの確定処理を使う。 |
+| [EfficientProposalResources](#efficientproposalresources) | 変更を採用する前に必要な素材がそろっているか知りたい。 | 提案に必要なリソースを照合し、取得すべき項目を特定できる。 |
+| [EfficientProposalStatus](#efficientproposalstatus) | 提案がどの段階にあるかを記録し、相手に伝えたい。 | 初期状態の作成、状態遷移、受信状態の確認をそれぞれの操作で扱える。診断は状態の問題を説明する。 |
+| [EfficientStatusDiagnostic](#efficientstatusdiagnostic) | 提案がどの段階にあるかを記録し、相手に伝えたい。 | 初期状態の作成、状態遷移、受信状態の確認をそれぞれの操作で扱える。診断は状態の問題を説明する。 |
+| [EfficientTransactionRequest](#efficienttransactionrequest) | 以前の編集トランザクションの状態を照会したい。 | 要求と状態スナップショットを使い、指定トランザクションの状況を呼び出し側に返せる。 |
+| [EfficientTransactionSnapshot](#efficienttransactionsnapshot) | 以前の編集トランザクションの状態を照会したい。 | 要求と状態スナップショットを使い、指定トランザクションの状況を呼び出し側に返せる。 |
+| [EfficientTransactionStore](#efficienttransactionstore) | 複数の編集要求に対しホスト側で進捗と確定を管理したい。 | トランザクションと確定結果を保持して、再送された要求を扱える。 |
+| [FragmentSelector](#fragmentselector) | 譜面から相手が指定した部分だけを返したい。 | 断片を選ぶ条件と要求の対象を把握できる。 |
+| [FullProjectInventory](#fullprojectinventory) | 転送前に、プロジェクトの受け渡しに必要なファイルを列挙したい。 | パッケージ全体を対象とする目録を組み立て、受信側と所有状況を比較できる。 |
+| [inspect_bound_inventory](#inspect_bound_inventory) | 受信した目録が手元の実ファイルに対応するかを調べたい。 | 目録と指定した資料の対応を点検して、確認できた範囲を扱える。 |
+| [inspect_efficient_blob_chunk](#inspect_efficient_blob_chunk) | 分割して届いた素材の断片を点検したい。 | チャンクの位置・識別情報を読んで、対象素材のどの部分に当たるか確認できる。 |
+| [inspect_efficient_blob_request](#inspect_efficient_blob_request) | 大きな素材のどのバイト範囲を相手が要求しているか知りたい。 | Blob要求に基づき、送信対象の範囲を決められる。 |
+| [inspect_efficient_commit_request](#inspect_efficient_commit_request) | 編集案を確定するよう要求されたホストで内容を点検したい。 | コミット要求の対象と条件を読み、現在の状態と照合する準備ができる。 |
+| [inspect_efficient_commit_result](#inspect_efficient_commit_result) | 編集の確定要求に対する結果を呼び出し側に返したい。 | 応答の作成と読み取りにより、確定の結果や受領記録を共有できる。 |
+| [inspect_efficient_fragment_request](#inspect_efficient_fragment_request) | 譜面から相手が指定した部分だけを返したい。 | 断片を選ぶ条件と要求の対象を把握できる。 |
+| [inspect_efficient_fragment_response](#inspect_efficient_fragment_response) | 受け取った断片を使う前に応答内容や値の対応を点検したい。 | 断片の応答を読める。値の照合には検証関数に比較元を渡す。 |
+| [inspect_efficient_inventory_request](#inspect_efficient_inventory_request) | 共同制作の相手がどの目録を求めているか読みたい。 | 受信した目録要求の内容を確認して応答の作成に使える。 |
+| [inspect_efficient_inventory_response](#inspect_efficient_inventory_response) | プロジェクトの目録を受け取った側で対象を確認したい。 | 応答に宣言された転送対象を取得し、素材の取得に進める。 |
+| [inspect_efficient_proposal](#inspect_efficient_proposal) | 曲への変更案を共同制作者と交換したい。 | 送信時には提案を作成し、受信時には提案の対象と内容を調べられる。採用にはホストの確定処理を使う。 |
+| [inspect_efficient_proposal_status](#inspect_efficient_proposal_status) | 提案がどの段階にあるかを記録し、相手に伝えたい。 | 初期状態の作成、状態遷移、受信状態の確認をそれぞれの操作で扱える。診断は状態の問題を説明する。 |
+| [inspect_efficient_transaction_request](#inspect_efficient_transaction_request) | 以前の編集トランザクションの状態を照会したい。 | 要求と状態スナップショットを使い、指定トランザクションの状況を呼び出し側に返せる。 |
+| [InventoryBindingEvidence](#inventorybindingevidence) | 受信した目録が手元の実ファイルに対応するかを調べたい。 | 目録と指定した資料の対応を点検して、確認できた範囲を扱える。 |
+| [InventoryMember](#inventorymember) | 転送リストの各素材について何を用意するか決めたい。 | メンバーの識別情報や利用状況を追い、取得が必要なものを選べる。 |
+| [InventoryMemberAvailability](#inventorymemberavailability) | 転送リストの各素材について何を用意するか決めたい。 | メンバーの識別情報や利用状況を追い、取得が必要なものを選べる。 |
+| [make_efficient_blob_chunk](#make_efficient_blob_chunk) | 大きな素材の必要箇所だけを送信したい。 | 指定範囲のバイトを読み出せる。交換用のチャンクを作るときはチャンク作成操作を使う。 |
+| [make_efficient_commit_result](#make_efficient_commit_result) | 編集の確定要求に対する結果を呼び出し側に返したい。 | 応答の作成と読み取りにより、確定の結果や受領記録を共有できる。 |
+| [make_efficient_proposal](#make_efficient_proposal) | 曲への変更案を共同制作者と交換したい。 | 送信時には提案を作成し、受信時には提案の対象と内容を調べられる。採用にはホストの確定処理を使う。 |
+| [make_efficient_proposal_status](#make_efficient_proposal_status) | 提案がどの段階にあるかを記録し、相手に伝えたい。 | 初期状態の作成、状態遷移、受信状態の確認をそれぞれの操作で扱える。診断は状態の問題を説明する。 |
+| [make_full_project_inventory](#make_full_project_inventory) | 転送前に、プロジェクトの受け渡しに必要なファイルを列挙したい。 | パッケージ全体を対象とする目録を組み立て、受信側と所有状況を比較できる。 |
+| [make_musical_snapshot_inventory](#make_musical_snapshot_inventory) | 生成や共同作業へ渡す楽曲スナップショットの構成を共有したい。 | 対象を示す転送用目録を用意できる。楽曲スナップショットとプロジェクト全体の扱いを区別する。 |
+| [ProjectTransferInventory](#projecttransferinventory) | 生成や共同作業へ渡す楽曲スナップショットの構成を共有したい。 | 対象を示す転送用目録を用意できる。楽曲スナップショットとプロジェクト全体の扱いを区別する。 |
+| [read_blob_range](#read_blob_range) | 大きな素材の必要箇所だけを送信したい。 | 指定範囲のバイトを読み出せる。交換用のチャンクを作るときはチャンク作成操作を使う。 |
+| [reconstruct_efficient_blob_recipe](#reconstruct_efficient_blob_recipe) | 分割転送した素材を受信側で復元したい。 | 断片の集合または再構成レシピから、検査した素材のバイト列を得られる。 |
+| [resolve_efficient_fragment](#resolve_efficient_fragment) | 断片要求に対し、手元の資料から該当部分を探したい。 | セレクターで参照された部分を解決し、応答を用意する材料にできる。 |
+| [restore_efficient_blob_chunk](#restore_efficient_blob_chunk) | 転送されたチャンクの内容をバイト列として利用したい。 | 受け取った断片からデータを取り出して再構成に回せる。 |
+| [save_efficient_checkpoint](#save_efficient_checkpoint) | 編集を中断してもトランザクションを再開できるようにしたい。 | チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。 |
+| [SqliteEfficientCheckpointStorage](#sqliteefficientcheckpointstorage) | 編集を中断してもトランザクションを再開できるようにしたい。 | チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。 |
+| [verify_efficient_fragment_values](#verify_efficient_fragment_values) | 受け取った断片を使う前に応答内容や値の対応を点検したい。 | 断片の応答を読める。値の照合には検証関数に比較元を渡す。 |
+
 ## advance_efficient_proposal_status
 
 [EN](../../../../en/sdk/reference/python/exchange.md#advance_efficient_proposal_status) · [ES](../../../../es/sdk/reference/python/exchange.md#advance_efficient_proposal_status) · [ZH](../../../../zh/sdk/reference/python/exchange.md#advance_efficient_proposal_status)
@@ -71,16 +128,18 @@ BoundInventoryInspection
 
 **公開メンバー**
 
-- `original: ByteSequence`
-- `inventory_bytes: ByteSequence`
-- `inventory_identity: ArtifactIdentity`
-- `project_id: str`
-- `kind: str`
-- `members: tuple[InventoryMember, ...]`
-- `availability: tuple[InventoryMemberAvailability, ...]`
-- `binding_evidence: tuple[InventoryBindingEvidence, ...]`
-- `message_id: str | None`
-- `in_reply_to: str | None`
+| 宣言 | 説明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `inventory_bytes: ByteSequence` | — |
+| `inventory_identity: ArtifactIdentity` | — |
+| `project_id: str` | — |
+| `kind: str` | — |
+| `members: tuple[InventoryMember, ...]` | — |
+| `availability: tuple[InventoryMemberAvailability, ...]` | — |
+| `binding_evidence: tuple[InventoryBindingEvidence, ...]` | — |
+| `message_id: str \| None` | — |
+| `in_reply_to: str \| None` | — |
 
 **この型を使う操作** [check_efficient_proposal_resources](exchange.md#check_efficient_proposal_resources) · [inspect_bound_inventory](exchange.md#inspect_bound_inventory) · [inspect_efficient_fragment_response](exchange.md#inspect_efficient_fragment_response) · [inspect_efficient_inventory_response](exchange.md#inspect_efficient_inventory_response) · [inspect_efficient_proposal](exchange.md#inspect_efficient_proposal)
 
@@ -124,8 +183,10 @@ EfficientBlobChunk
 
 **公開メンバー**
 
-- `chunk_sha256: str`
-- `chunk: ByteSequence`
+| 宣言 | 説明 |
+|---|---|
+| `chunk_sha256: str` | — |
+| `chunk: ByteSequence` | — |
 
 **この型を使う操作** [assemble_efficient_blob](exchange.md#assemble_efficient_blob) · [inspect_efficient_blob_chunk](exchange.md#inspect_efficient_blob_chunk) · [restore_efficient_blob_chunk](exchange.md#restore_efficient_blob_chunk)
 
@@ -147,12 +208,14 @@ EfficientBlobRequest
 
 **公開メンバー**
 
-- `original: ByteSequence`
-- `message_id: str`
-- `in_reply_to: str | None`
-- `blob: ArtifactIdentity`
-- `offset: int`
-- `byte_length: int`
+| 宣言 | 説明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `message_id: str` | — |
+| `in_reply_to: str \| None` | — |
+| `blob: ArtifactIdentity` | — |
+| `offset: int` | — |
+| `byte_length: int` | — |
 
 **この型を使う操作** [inspect_efficient_blob_chunk](exchange.md#inspect_efficient_blob_chunk) · [inspect_efficient_blob_request](exchange.md#inspect_efficient_blob_request) · [make_efficient_blob_chunk](exchange.md#make_efficient_blob_chunk) · [read_blob_range](exchange.md#read_blob_range)
 
@@ -174,8 +237,10 @@ EfficientCheckpointRecord
 
 **公開メンバー**
 
-- `revision: str`
-- `bytes: ByteSequence`
+| 宣言 | 説明 |
+|---|---|
+| `revision: str` | — |
+| `bytes: ByteSequence` | — |
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_efficient_checkpoint_storage.py#L10)
 
@@ -195,8 +260,10 @@ EfficientCheckpointStorage
 
 **公開メンバー**
 
-- `read(self, namespace: str) -> EfficientCheckpointRecord | None` — 指定の名前空間に保存されたチェックポイントを読み込む。
-- `replace(self, namespace: str, expected_revision: str | None, data: ByteSequence) -> EfficientCheckpointWrite` — 現在のリビジョンを照合してからチェックポイントを丸ごと書き換える。 原子的に修正を比較し、完全なチェックポイントを永久に置き換える。
+| 宣言 | 説明 |
+|---|---|
+| `read(self, namespace: str) -> EfficientCheckpointRecord \| None` | 指定の名前空間に保存されたチェックポイントを読み込む。 |
+| `replace(self, namespace: str, expected_revision: str \| None, data: ByteSequence) -> EfficientCheckpointWrite` | 現在のリビジョンを照合してからチェックポイントを丸ごと書き換える。 原子的に修正を比較し、完全なチェックポイントを永久に置き換える。 |
 
 **この型を使う操作** [adopt_draft_dsp_fallback_replacement](generation.md#adopt_draft_dsp_fallback_replacement) · [adopt_draft_generation_candidate](generation.md#adopt_draft_generation_candidate) · [adopt_draft_render_replacement_candidate](generation.md#adopt_draft_render_replacement_candidate) · [commit_generation_provider_candidate](generation.md#commit_generation_provider_candidate) · [commit_generation_provider_job_state](generation.md#commit_generation_provider_job_state)
 
@@ -218,9 +285,11 @@ EfficientCheckpointWrite
 
 **公開メンバー**
 
-- `state: Literal['saved', 'conflict', 'unknown']`
-- `revision: str | None`
-- `reconciled: bool`
+| 宣言 | 説明 |
+|---|---|
+| `state: Literal['saved', 'conflict', 'unknown']` | — |
+| `revision: str \| None` | — |
+| `reconciled: bool` | — |
 
 **この型を使う操作** [save_efficient_checkpoint](exchange.md#save_efficient_checkpoint) · [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint)
 
@@ -244,12 +313,14 @@ EfficientCommitHost
 
 **公開メンバー**
 
-- `__init__(self, initial: BoundInventoryInspection, max_receipts: int) -> None`
-- `current(self) -> BoundInventoryInspection` — 差分を確定する基準となる、ホストの現在の目録を取得する。
-- `recover(self, transaction_id: str, proposal_sha256: str, commit_key: str) -> EfficientCommitReceipt` — 以前の確定要求の受領記録を照会し、返信が届かなかった場合の状態を確認する。 欠席は不明であり、新しいキーで退会を許可しません。
-- `checkpoint(self, transactions: EfficientTransactionStore, max_bytes: int) -> ByteSequence` — 現在の記録をチェックポイントとして取り出し、再開用に保存する。
-- `@classmethod restore(cls, source: bytes | bytearray, max_bytes: int, max_receipts: int, max_transactions: int, namespace: str, active: BoundInventoryInspection) -> tuple['EfficientCommitHost', EfficientTransactionStore]` — 保存したチェックポイントを指定の名前空間で読み、追跡を再開する。
-- `commit(self, transactions: EfficientTransactionStore, proposal: EfficientProposalInspection, commit_key: str, host_check: Callable[[BoundInventoryInspection, BoundInventoryInspection], bool]) -> EfficientCommitReceipt` — 用意した編集を現在の状態と照合して確定し、その結果を得る。 同期ホストチェックは、権威と現在の依存を再評価する必要があります。
+| 宣言 | 説明 |
+|---|---|
+| `__init__(self, initial: BoundInventoryInspection, max_receipts: int) -> None` | — |
+| `current(self) -> BoundInventoryInspection` | 差分を確定する基準となる、ホストの現在の目録を取得する。 |
+| `recover(self, transaction_id: str, proposal_sha256: str, commit_key: str) -> EfficientCommitReceipt` | 以前の確定要求の受領記録を照会し、返信が届かなかった場合の状態を確認する。 欠席は不明であり、新しいキーで退会を許可しません。 |
+| `checkpoint(self, transactions: EfficientTransactionStore, max_bytes: int) -> ByteSequence` | 現在の記録をチェックポイントとして取り出し、再開用に保存する。 |
+| `@classmethod restore(cls, source: bytes \| bytearray, max_bytes: int, max_receipts: int, max_transactions: int, namespace: str, active: BoundInventoryInspection) -> tuple['EfficientCommitHost', EfficientTransactionStore]` | 保存したチェックポイントを指定の名前空間で読み、追跡を再開する。 |
+| `commit(self, transactions: EfficientTransactionStore, proposal: EfficientProposalInspection, commit_key: str, host_check: Callable[[BoundInventoryInspection, BoundInventoryInspection], bool]) -> EfficientCommitReceipt` | 用意した編集を現在の状態と照合して確定し、その結果を得る。 同期ホストチェックは、権威と現在の依存を再評価する必要があります。 |
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_efficient_commit.py#L45) · [操作の契約](../../API_REFERENCE.md#sdk-contract-coverage)
 
@@ -269,12 +340,14 @@ EfficientCommitReceipt
 
 **公開メンバー**
 
-- `transaction_id: str`
-- `proposal_sha256: str`
-- `commit_key: str`
-- `outcome: Literal['applied', 'not-applied', 'unknown']`
-- `result_inventory_sha256: str | None`
-- `diagnostic: CommitDiagnostic | Literal['outcome-unknown'] | None`
+| 宣言 | 説明 |
+|---|---|
+| `transaction_id: str` | — |
+| `proposal_sha256: str` | — |
+| `commit_key: str` | — |
+| `outcome: Literal['applied', 'not-applied', 'unknown']` | — |
+| `result_inventory_sha256: str \| None` | — |
+| `diagnostic: CommitDiagnostic \| Literal['outcome-unknown'] \| None` | — |
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_efficient_commit.py#L18)
 
@@ -294,12 +367,14 @@ EfficientCommitRequest
 
 **公開メンバー**
 
-- `original: ByteSequence`
-- `message_id: str`
-- `in_reply_to: str | None`
-- `transaction_id: str`
-- `proposal_sha256: str`
-- `idempotency_key: str`
+| 宣言 | 説明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `message_id: str` | — |
+| `in_reply_to: str \| None` | — |
+| `transaction_id: str` | — |
+| `proposal_sha256: str` | — |
+| `idempotency_key: str` | — |
 
 **この型を使う操作** [inspect_efficient_commit_request](exchange.md#inspect_efficient_commit_request) · [inspect_efficient_commit_result](exchange.md#inspect_efficient_commit_result) · [make_efficient_commit_result](exchange.md#make_efficient_commit_result)
 
@@ -321,9 +396,11 @@ EfficientCommitResult
 
 **公開メンバー**
 
-- `outcome: Literal['applied', 'not-applied', 'unknown']`
-- `result_inventory_sha256: str | None`
-- `diagnostics: tuple[EfficientStatusDiagnostic, ...]`
+| 宣言 | 説明 |
+|---|---|
+| `outcome: Literal['applied', 'not-applied', 'unknown']` | — |
+| `result_inventory_sha256: str \| None` | — |
+| `diagnostics: tuple[EfficientStatusDiagnostic, ...]` | — |
 
 **この型を使う操作** [inspect_efficient_commit_result](exchange.md#inspect_efficient_commit_result)
 
@@ -345,13 +422,15 @@ EfficientFragmentRequest
 
 **公開メンバー**
 
-- `original: ByteSequence`
-- `message_id: str`
-- `in_reply_to: str | None`
-- `inventory: ArtifactIdentity`
-- `max_bytes: int`
-- `include_declared_dependencies: bool`
-- `selectors: tuple[FragmentSelector, ...]`
+| 宣言 | 説明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `message_id: str` | — |
+| `in_reply_to: str \| None` | — |
+| `inventory: ArtifactIdentity` | — |
+| `max_bytes: int` | — |
+| `include_declared_dependencies: bool` | — |
+| `selectors: tuple[FragmentSelector, ...]` | — |
 
 **この型を使う操作** [inspect_efficient_fragment_request](exchange.md#inspect_efficient_fragment_request) · [inspect_efficient_fragment_response](exchange.md#inspect_efficient_fragment_response) · [resolve_efficient_fragment](exchange.md#resolve_efficient_fragment) · [verify_efficient_fragment_values](exchange.md#verify_efficient_fragment_values)
 
@@ -373,13 +452,15 @@ EfficientFragmentResponse
 
 **公開メンバー**
 
-- `original: ByteSequence`
-- `message_id: str`
-- `in_reply_to: str | None`
-- `entry_count: int`
-- `omission_count: int`
-- `selection_complete: bool`
-- `reported_dependency_closure: str`
+| 宣言 | 説明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `message_id: str` | — |
+| `in_reply_to: str \| None` | — |
+| `entry_count: int` | — |
+| `omission_count: int` | — |
+| `selection_complete: bool` | — |
+| `reported_dependency_closure: str` | — |
 
 **この型を使う操作** [inspect_efficient_fragment_response](exchange.md#inspect_efficient_fragment_response) · [verify_efficient_fragment_values](exchange.md#verify_efficient_fragment_values)
 
@@ -401,12 +482,14 @@ EfficientInventoryRequest
 
 **公開メンバー**
 
-- `original: ByteSequence`
-- `message_id: str`
-- `in_reply_to: str | None`
-- `project_id: str`
-- `inventory_sha256: str | None`
-- `limits: Mapping[str, int]`
+| 宣言 | 説明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `message_id: str` | — |
+| `in_reply_to: str \| None` | — |
+| `project_id: str` | — |
+| `inventory_sha256: str \| None` | — |
+| `limits: Mapping[str, int]` | — |
 
 **この型を使う操作** [inspect_efficient_inventory_request](exchange.md#inspect_efficient_inventory_request)
 
@@ -428,21 +511,23 @@ EfficientProposalInspection
 
 **公開メンバー**
 
-- `original: ByteSequence`
-- `message_id: str`
-- `in_reply_to: str | None`
-- `transaction_id: str`
-- `idempotency_key: str`
-- `proposal_id: str`
-- `proposal_bytes: ByteSequence`
-- `proposal_identity: ArtifactIdentity`
-- `base_inventory_present: bool`
-- `result_inventory_present: bool`
-- `recipe_outputs_checked: bool`
-- `member_changes_checked: bool`
-- `document_scopes: tuple[tuple[str, str], ...]`
-- `base_inventory: BoundInventoryInspection | None`
-- `result_inventory: BoundInventoryInspection | None`
+| 宣言 | 説明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `message_id: str` | — |
+| `in_reply_to: str \| None` | — |
+| `transaction_id: str` | — |
+| `idempotency_key: str` | — |
+| `proposal_id: str` | — |
+| `proposal_bytes: ByteSequence` | — |
+| `proposal_identity: ArtifactIdentity` | — |
+| `base_inventory_present: bool` | — |
+| `result_inventory_present: bool` | — |
+| `recipe_outputs_checked: bool` | — |
+| `member_changes_checked: bool` | — |
+| `document_scopes: tuple[tuple[str, str], ...]` | — |
+| `base_inventory: BoundInventoryInspection \| None` | — |
+| `result_inventory: BoundInventoryInspection \| None` | — |
 
 **この型を使う操作** [inspect_efficient_proposal](exchange.md#inspect_efficient_proposal) · [make_efficient_proposal](exchange.md#make_efficient_proposal)
 
@@ -464,10 +549,12 @@ EfficientProposalResources
 
 **公開メンバー**
 
-- `proposal_identity: ArtifactIdentity`
-- `state: Literal['waiting-resources', 'local-checks-passed']`
-- `missing_blobs: tuple[ArtifactIdentity, ...]`
-- `document_scopes: tuple[tuple[str, str], ...]`
+| 宣言 | 説明 |
+|---|---|
+| `proposal_identity: ArtifactIdentity` | — |
+| `state: Literal['waiting-resources', 'local-checks-passed']` | — |
+| `missing_blobs: tuple[ArtifactIdentity, ...]` | — |
+| `document_scopes: tuple[tuple[str, str], ...]` | — |
 
 **この型を使う操作** [check_efficient_proposal_resources](exchange.md#check_efficient_proposal_resources)
 
@@ -489,15 +576,17 @@ EfficientProposalStatus
 
 **公開メンバー**
 
-- `original: ByteSequence`
-- `message_id: str`
-- `in_reply_to: str | None`
-- `transaction_id: str`
-- `proposal_sha256: str`
-- `sequence: int`
-- `state: str`
-- `missing_blobs: tuple[ArtifactIdentity, ...]`
-- `diagnostics: tuple[EfficientStatusDiagnostic, ...]`
+| 宣言 | 説明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `message_id: str` | — |
+| `in_reply_to: str \| None` | — |
+| `transaction_id: str` | — |
+| `proposal_sha256: str` | — |
+| `sequence: int` | — |
+| `state: str` | — |
+| `missing_blobs: tuple[ArtifactIdentity, ...]` | — |
+| `diagnostics: tuple[EfficientStatusDiagnostic, ...]` | — |
 
 **この型を使う操作** [advance_efficient_proposal_status](exchange.md#advance_efficient_proposal_status) · [inspect_efficient_proposal_status](exchange.md#inspect_efficient_proposal_status)
 
@@ -519,10 +608,12 @@ EfficientStatusDiagnostic
 
 **公開メンバー**
 
-- `code: str`
-- `message: str`
-- `path: str | None`
-- `pointer: str | None`
+| 宣言 | 説明 |
+|---|---|
+| `code: str` | — |
+| `message: str` | — |
+| `path: str \| None` | — |
+| `pointer: str \| None` | — |
 
 **この型を使う操作** [make_efficient_commit_result](exchange.md#make_efficient_commit_result)
 
@@ -544,12 +635,14 @@ EfficientTransactionRequest
 
 **公開メンバー**
 
-- `original: ByteSequence`
-- `operation: Literal['statusRequest', 'discard']`
-- `message_id: str`
-- `in_reply_to: str | None`
-- `transaction_id: str`
-- `proposal_sha256: str`
+| 宣言 | 説明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `operation: Literal['statusRequest', 'discard']` | — |
+| `message_id: str` | — |
+| `in_reply_to: str \| None` | — |
+| `transaction_id: str` | — |
+| `proposal_sha256: str` | — |
 
 **この型を使う操作** [inspect_efficient_transaction_request](exchange.md#inspect_efficient_transaction_request)
 
@@ -571,12 +664,14 @@ EfficientTransactionSnapshot
 
 **公開メンバー**
 
-- `transaction_id: str`
-- `proposal: ArtifactIdentity`
-- `sequence: int`
-- `phase: Phase`
-- `missing_blobs: tuple[ArtifactIdentity, ...]`
-- `reason: str | None`
+| 宣言 | 説明 |
+|---|---|
+| `transaction_id: str` | — |
+| `proposal: ArtifactIdentity` | — |
+| `sequence: int` | — |
+| `phase: Phase` | — |
+| `missing_blobs: tuple[ArtifactIdentity, ...]` | — |
+| `reason: str \| None` | — |
 
 **この型を使う操作** [make_efficient_proposal_status](exchange.md#make_efficient_proposal_status)
 
@@ -600,17 +695,19 @@ EfficientTransactionStore
 
 **公開メンバー**
 
-- `__init__(self, max_transactions: int, namespace: str | None=None) -> None`
-- `retain(self, proposal: EfficientProposalInspection, preflight: EfficientProposalResources) -> EfficientTransactionSnapshot` — 提案と事前点検結果を保管し、以後の照会に使う状態を得る。
-- `query(self, transaction_id: str, proposal: ArtifactIdentity) -> EfficientTransactionSnapshot` — 提案またはそのダイジェストに対応するトランザクションの現在の状態を調べる。
-- `query_digest(self, transaction_id: str, proposal_sha256: str) -> EfficientTransactionSnapshot` — 提案またはそのダイジェストに対応するトランザクションの現在の状態を調べる。
-- `refresh(self, transaction_id: str, preflight: EfficientProposalResources) -> EfficientTransactionSnapshot` — 事前点検をやり直した結果でトランザクションの状態を更新する。
-- `accept(self, transaction_id: str, proposal: ArtifactIdentity) -> EfficientTransactionSnapshot` — ホストが権限と編集範囲を確認した提案を受理する。 ホストは独立した範囲、セマンティックおよび権威チェックの後に移行のみです。
-- `end(self, transaction_id: str, proposal: ArtifactIdentity, phase: Terminal, reason: str) -> EfficientTransactionSnapshot` — トランザクションに終了状態とその理由を記録する。
-- `apply_accepted(self, transaction_id: str, proposal: ArtifactIdentity, publish: Callable[[], None]) -> bool` — 受理済みの提案をホスト側の同期処理で反映する。 ホストは、受け入れられた結果の同期メモリ公開のための制限です。
-- `snapshots(self) -> tuple[EfficientTransactionSnapshot, ...]` — 保持中のトランザクションの状態を一覧にする。
-- `checkpoint(self, max_bytes: int) -> ByteSequence` — 現在の記録をチェックポイントとして取り出し、再開用に保存する。 このホストに割り当てられた名称スペースのためのストレージチェックポイントを輸出します。
-- `@classmethod restore(cls, source: bytes | bytearray, max_bytes: int, max_transactions: int, namespace: str) -> 'EfficientTransactionStore'` — 保存したチェックポイントを指定の名前空間で読み、追跡を再開する。 すべてのレコードを復元するか、一部ストアを返すことなく失敗する。
+| 宣言 | 説明 |
+|---|---|
+| `__init__(self, max_transactions: int, namespace: str \| None=None) -> None` | — |
+| `retain(self, proposal: EfficientProposalInspection, preflight: EfficientProposalResources) -> EfficientTransactionSnapshot` | 提案と事前点検結果を保管し、以後の照会に使う状態を得る。 |
+| `query(self, transaction_id: str, proposal: ArtifactIdentity) -> EfficientTransactionSnapshot` | 提案またはそのダイジェストに対応するトランザクションの現在の状態を調べる。 |
+| `query_digest(self, transaction_id: str, proposal_sha256: str) -> EfficientTransactionSnapshot` | 提案またはそのダイジェストに対応するトランザクションの現在の状態を調べる。 |
+| `refresh(self, transaction_id: str, preflight: EfficientProposalResources) -> EfficientTransactionSnapshot` | 事前点検をやり直した結果でトランザクションの状態を更新する。 |
+| `accept(self, transaction_id: str, proposal: ArtifactIdentity) -> EfficientTransactionSnapshot` | ホストが権限と編集範囲を確認した提案を受理する。 ホストは独立した範囲、セマンティックおよび権威チェックの後に移行のみです。 |
+| `end(self, transaction_id: str, proposal: ArtifactIdentity, phase: Terminal, reason: str) -> EfficientTransactionSnapshot` | トランザクションに終了状態とその理由を記録する。 |
+| `apply_accepted(self, transaction_id: str, proposal: ArtifactIdentity, publish: Callable[[], None]) -> bool` | 受理済みの提案をホスト側の同期処理で反映する。 ホストは、受け入れられた結果の同期メモリ公開のための制限です。 |
+| `snapshots(self) -> tuple[EfficientTransactionSnapshot, ...]` | 保持中のトランザクションの状態を一覧にする。 |
+| `checkpoint(self, max_bytes: int) -> ByteSequence` | 現在の記録をチェックポイントとして取り出し、再開用に保存する。 このホストに割り当てられた名称スペースのためのストレージチェックポイントを輸出します。 |
+| `@classmethod restore(cls, source: bytes \| bytearray, max_bytes: int, max_transactions: int, namespace: str) -> 'EfficientTransactionStore'` | 保存したチェックポイントを指定の名前空間で読み、追跡を再開する。 すべてのレコードを復元するか、一部ストアを返すことなく失敗する。 |
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_efficient_transactions.py#L27) · [操作の契約](../../API_REFERENCE.md#sdk-contract-coverage)
 
@@ -630,11 +727,13 @@ FragmentSelector
 
 **公開メンバー**
 
-- `id: str`
-- `document_path: str`
-- `pointer: str`
-- `purpose: str`
-- `entity: Mapping[str, str] | None`
+| 宣言 | 説明 |
+|---|---|
+| `id: str` | — |
+| `document_path: str` | — |
+| `pointer: str` | — |
+| `purpose: str` | — |
+| `entity: Mapping[str, str] \| None` | — |
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L624)
 
@@ -938,11 +1037,13 @@ InventoryBindingEvidence
 
 **公開メンバー**
 
-- `document_path: str`
-- `resource_kind: str`
-- `resource_id: str`
-- `asset_id: str`
-- `status: str`
+| 宣言 | 説明 |
+|---|---|
+| `document_path: str` | — |
+| `resource_kind: str` | — |
+| `resource_id: str` | — |
+| `asset_id: str` | — |
+| `status: str` | — |
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L120)
 
@@ -962,10 +1063,12 @@ InventoryMember
 
 **公開メンバー**
 
-- `path: str`
-- `sha256: str`
-- `byte_length: int`
-- `media_type: str`
+| 宣言 | 説明 |
+|---|---|
+| `path: str` | — |
+| `sha256: str` | — |
+| `byte_length: int` | — |
+| `media_type: str` | — |
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L103)
 
@@ -987,8 +1090,10 @@ InventoryMemberAvailability
 
 **公開メンバー**
 
-- `path: str`
-- `status: InventoryMemberStatus`
+| 宣言 | 説明 |
+|---|---|
+| `path: str` | — |
+| `status: InventoryMemberStatus` | — |
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L114)
 
@@ -1140,8 +1245,10 @@ ProjectTransferInventory
 
 **公開メンバー**
 
-- `project: OstfpInspection`
-- `inventory: BoundInventoryInspection`
+| 宣言 | 説明 |
+|---|---|
+| `project: OstfpInspection` | — |
+| `inventory: BoundInventoryInspection` | — |
 
 **この型を使う操作** [make_musical_snapshot_inventory](exchange.md#make_musical_snapshot_inventory)
 
@@ -1273,10 +1380,12 @@ SqliteEfficientCheckpointStorage
 
 **公開メンバー**
 
-- `__init__(self, path: str | Path, max_bytes: int) -> None`
-- `close(self) -> None` — 利用が終わったSQLite保存先との接続を閉じる。
-- `read(self, namespace: str) -> EfficientCheckpointRecord | None` — 指定の名前空間に保存されたチェックポイントを読み込む。
-- `replace(self, namespace: str, expected_revision: str | None, data: ByteSequence) -> EfficientCheckpointWrite` — 現在のリビジョンを照合してからチェックポイントを丸ごと書き換える。
+| 宣言 | 説明 |
+|---|---|
+| `__init__(self, path: str \| Path, max_bytes: int) -> None` | — |
+| `close(self) -> None` | 利用が終わったSQLite保存先との接続を閉じる。 |
+| `read(self, namespace: str) -> EfficientCheckpointRecord \| None` | 指定の名前空間に保存されたチェックポイントを読み込む。 |
+| `replace(self, namespace: str, expected_revision: str \| None, data: ByteSequence) -> EfficientCheckpointWrite` | 現在のリビジョンを照合してからチェックポイントを丸ごと書き換える。 |
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_efficient_checkpoint_sqlite.py#L11) · [操作の契約](../../API_REFERENCE.md#efficient-exchange-request-inspection)
 

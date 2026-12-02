@@ -6,6 +6,13 @@
 
 [言語別索引 / Index](README.md)
 
+| API | 使う場面 / When to use | 得られるもの / Outcome |
+|---|---|---|
+| [interpretExpressionVelocity](#interpretexpressionvelocity) | 譜面に書かれた強さと表情指定を合わせて、ノートの発音の強さを決めたい | 対応するExpressionの条件でベロシティを評価できる。元ノートの値を編集する場合は別の書込操作を使う。 |
+| [renderPortableDspSerial](#renderportabledspserial) | 音声に保存済みのゲイン、ディレイ、ハードクリップ、ソフトサチュレーションをかけたい | サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。部分出力の場合は完了フレーム数も確認する。 |
+| [sampleExpressionSourceLane](#sampleexpressionsourcelane) | あるtickで表情カーブが指している値を読みたい | 対応するレーンを保存された補間規則で評価し、演奏先へ適用する前の値を得られる。 |
+| [verifyDraftDspFallbackReplacement](#verifydraftdspfallbackreplacement) | 古くなったDSPの代替音声を置き換える案を事前点検したい | 既存の代替と置換候補の対応を検査し、採用を判断する根拠を得られる。 |
+
 ## interpretExpressionVelocity
 
 **使う場面 / When to use**　譜面に書かれた強さと表情指定を合わせて、ノートの発音の強さを決めたい。

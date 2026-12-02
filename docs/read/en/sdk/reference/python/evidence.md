@@ -10,6 +10,31 @@ Check capabilities and reproducibility
 
 [Binding index](README.md)
 
+| API | When to use | What you get |
+|---|---|---|
+| [author_draft_evidence](#author_draft_evidence) | Attach evidence to the project and identify what it describes. | Bind evidence to the source and specify its role when adding it to the package. |
+| [check_implementation_offer](#check_implementation_offer) | Choose an implementation that meets the required operation and conditions. | Inspect each requirement for a named offer or select the first fully matching offer in declaration order. |
+| [describe_capabilities](#describe_capabilities) | Discover SDK capabilities when an application starts. | Read this binding's declared operations and conditions as UTF-8. |
+| [DraftEvidenceVerification](#draftevidenceverification) | Verify that external evidence describes the intended material. | Compare material identities to identify the evidence target. |
+| [inspect_implementation_profile](#inspect_implementation_profile) | Find out what another app declares it supports. | Inspect its profile and local references to identify candidate capabilities. |
+| [inspect_implementation_profile_evidence](#inspect_implementation_profile_evidence) | Check the structure and references of evidence supporting a capability claim. | Graph inspection follows relationships inside the document. Supply the external evidence when checking an implementation profile. |
+| [inspect_packaged_observation_availability](#inspect_packaged_observation_availability) | Check whether the assets used for a reproducibility observation are available. | Match observation references to the evidence and see which assets the package provides. |
+| [PCM_WAVE_S16LE_DECODER](#pcm_wave_s16le_decoder) | Identify the decoder used for a WAVE recording | Store this identifier in decodedAudio.decoderDescription for the corresponding bit depth. |
+| [PCM_WAVE_S24LE_DECODER](#pcm_wave_s24le_decoder) | Identify the decoder used for a WAVE recording | Store this identifier in decodedAudio.decoderDescription for the corresponding bit depth. |
+| [PcmComparisonUnavailableError](#pcmcomparisonunavailableerror) | Explain why two recordings cannot be compared | Inspect the mismatched sample rates, channel counts or frame counts of the two operands. |
+| [recompute_implementation_observation_equality](#recompute_implementation_observation_equality) | Recheck a reproducibility report against actual data. | Evaluate the match conditions using verified references. |
+| [recompute_implementation_observation_pcm](#recompute_implementation_observation_pcm) | Measure the difference between recordings of different bit depths | Compare 16- and 24-bit WAVE recordings on the same amplitude scale for peak or RMS error. |
+| [recompute_packaged_observation](#recompute_packaged_observation) | Recheck a package observation using specified evidence. | Get a recomputed result from the package references and supplied external materials. |
+| [record_packaged_equality_observation](#record_packaged_equality_observation) | Record whether local assets match in the current observation. | Run the comparison under the supported fixed-version conditions and record its result. |
+| [select_offer](#select_offer) | Choose an implementation that meets the required operation and conditions. | Inspect each requirement for a named offer or select the first fully matching offer in declaration order. |
+| [validate_reproducibility_graph](#validate_reproducibility_graph) | Check the structure and references of evidence supporting a capability claim. | Graph inspection follows relationships inside the document. Supply the external evidence when checking an implementation profile. |
+| [verify_draft_evidence](#verify_draft_evidence) | Verify that external evidence describes the intended material. | Compare material identities to identify the evidence target. |
+| [verify_implementation_observation_bindings](#verify_implementation_observation_bindings) | Check whether the assets used for a reproducibility observation are available. | Match observation references to the evidence and see which assets the package provides. |
+| [verify_packaged_pcm_audit](#verify_packaged_pcm_audit) | Inspect the PCM audit delivered with a project. | Verify the audit records and their provenance against the target package. |
+| [verify_packaged_pcm_audit_origins](#verify_packaged_pcm_audit_origins) | Inspect the PCM audit delivered with a project. | Verify the audit records and their provenance against the target package. |
+| [verify_pcm_audit_record](#verify_pcm_audit_record) | Verify the target and conditions of an audio comparison audit. | Check a record or a set of target ranges. Editing samples requires a separate audio operation. |
+| [verify_pcm_audit_scope](#verify_pcm_audit_scope) | Verify the target and conditions of an audio comparison audit. | Check a record or a set of target ranges. Editing samples requires a separate audio operation. |
+
 ## author_draft_evidence
 
 [JA](../../../../ja/sdk/reference/python/evidence.md#author_draft_evidence) · [ES](../../../../es/sdk/reference/python/evidence.md#author_draft_evidence) · [ZH](../../../../zh/sdk/reference/python/evidence.md#author_draft_evidence)
@@ -92,9 +117,11 @@ DraftEvidenceVerification
 
 **Public members**
 
-- `original: ByteSequence`
-- `binding: dict[str, object]`
-- `project: OstfpInspection`
+| Declaration | Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `binding: dict[str, object]` | — |
+| `project: OstfpInspection` | — |
 
 **Used by** [verify_draft_evidence](evidence.md#verify_draft_evidence)
 
@@ -218,8 +245,10 @@ PcmComparisonUnavailableError
 
 **Public members**
 
-- `__init__(self, message, verified_evidence, field, subject, reference)`
-- `to_audit_record(self, *, include_package_identity: bool=True) -> dict[str, object]` — Keep the conditions that are not able to perform the audio comparison in the audit record. Describe this local check without embedding original report or resource bytes.
+| Declaration | Description |
+|---|---|
+| `__init__(self, message, verified_evidence, field, subject, reference)` | — |
+| `to_audit_record(self, *, include_package_identity: bool=True) -> dict[str, object]` | Keep the conditions that are not able to perform the audio comparison in the audit record. Describe this local check without embedding original report or resource bytes. |
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L998) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations)
 

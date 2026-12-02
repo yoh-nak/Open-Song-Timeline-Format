@@ -20,16 +20,18 @@ Choose a musical task or the programming language you use. Each entry explains w
 
 ## Find an API by task
 
-- [Find notes sounding in a selection](../../docs/read/en/sdk/reference/python/score.md#read_core_note_window)
-- [Find the take used on a repeat](../../docs/read/en/sdk/reference/python/score.md#read_core_visit_note_window)
-- [Split one sustained note into two attacks and a rest](../../docs/read/en/sdk/reference/typescript/tools.md#writedraftcorenotesplits)
-- [Change the accents on selected notes](../../docs/read/en/sdk/reference/javascript/tools.md#writedraftcorenotevelocities)
-- [Sample an expression curve](../../docs/read/en/sdk/reference/python/audio.md#sample_expression_source_lane)
-- [Use expression to propose a velocity](../../docs/read/en/sdk/reference/python/audio.md#interpret_expression_velocity)
-- [Display the duration of two beats across a tempo change](../../docs/read/en/sdk/reference/cpp/archive.md#ostfelapsedscoreseconds)
-- [Place chords on a timeline](../../docs/read/en/sdk/reference/cpp/archive.md#ostfharmonyspan)
-- [Expand a compact Lite song into a score](../../docs/read/en/sdk/reference/python/migrate.md#expand_lite)
-- [Apply supported gain and delay operations to PCM](../../docs/read/en/sdk/reference/python/audio.md#render_portable_dsp_serial)
+| API | When to use |
+|---|---|
+| [read_core_note_window](../../docs/read/en/sdk/reference/python/score.md#read_core_note_window) | Find notes sounding in a selection |
+| [read_core_visit_note_window](../../docs/read/en/sdk/reference/python/score.md#read_core_visit_note_window) | Find the take used on a repeat |
+| [writeDraftCoreNoteSplits](../../docs/read/en/sdk/reference/typescript/tools.md#writedraftcorenotesplits) | Split one sustained note into two attacks and a rest |
+| [writeDraftCoreNoteVelocities](../../docs/read/en/sdk/reference/javascript/tools.md#writedraftcorenotevelocities) | Change the accents on selected notes |
+| [sample_expression_source_lane](../../docs/read/en/sdk/reference/python/audio.md#sample_expression_source_lane) | Sample an expression curve |
+| [interpret_expression_velocity](../../docs/read/en/sdk/reference/python/audio.md#interpret_expression_velocity) | Use expression to propose a velocity |
+| [ostfElapsedScoreSeconds](../../docs/read/en/sdk/reference/cpp/archive.md#ostfelapsedscoreseconds) | Display the duration of two beats across a tempo change |
+| [OstfHarmonySpan](../../docs/read/en/sdk/reference/cpp/archive.md#ostfharmonyspan) | Place chords on a timeline |
+| [expand_lite](../../docs/read/en/sdk/reference/python/migrate.md#expand_lite) | Expand a compact Lite song into a score |
+| [render_portable_dsp_serial](../../docs/read/en/sdk/reference/python/audio.md#render_portable_dsp_serial) | Apply supported gain and delay operations to PCM |
 
 <a id="譜面の選択範囲を読む例"></a>
 

@@ -11,6 +11,51 @@ Consultar partituras, notas, tiempos e historial
 
 [Índice del lenguaje](README.md)
 
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [addCoreSubtitle](#addcoresubtitle) | Añade un subtítulo a una partitura que aún no lo tiene. | Obtén los bytes de la partitura o del proyecto con el subtítulo añadido. |
+| [CoreInspection](#coreinspection) | Muestra la información básica de una partitura conservando sus bytes originales. | Lee el título, la versión, la resolución PPQ y los bytes originales de una partitura Core compatible. |
+| [CoreLyricWindow](#corelyricwindow) | Enviar un pasaje vocal con su letra a otro editor. | Obtenga todas las notas, incluso las que carecen de letra, los grupos de alineación y el texto por ID de unidad. |
+| [CoreSubtitleEditPreview](#coresubtitleeditpreview) | Revisa la sustitución de un subtítulo existente. | Compara el original con la vista previa del nuevo subtítulo. |
+| [CoreSubtitlePresenceEditPreview](#coresubtitlepresenceeditpreview) | Revisa cómo quedaría la partitura al añadir o quitar el subtítulo. | Compara el campo antes y después del cambio propuesto. |
+| [CoreTakeGroupDiagnostic](#coretakegroupdiagnostic) | Comprueba las tomas y el montaje guardado antes de cambiar de toma. | Examina las referencias, intervalos y selecciones de tomas. Elige la función de la versión del documento y localiza los errores con sus diagnósticos. |
+| [CoreTitleEditPreview](#coretitleeditpreview) | Revisa un cambio de título antes de confirmarlo. | Compara los identificadores antes y después del cambio. En un paquete, comprueba también el efecto sobre los documentos relacionados. |
+| [CoreVisitNote](#corevisitnote) | Distinguir las apariciones de una misma nota escrita. | Usa el ID de Visit y la posición de ejecución para cada aparición. Desde la nota, rastrea el clip, el ID original y el intervalo previo. |
+| [CoreWindowAlignment](#corewindowalignment) | Mostrar dónde se sostiene una sílaba durante varias notas. | Recupere los ID originales de notas y unidades, incluidas las notas fuera de la ventana, y el ID de voz si existe. |
+| [CoreWindowMidiEvent](#corewindowmidievent) | Examinar mensajes simultáneos por tipo, canal escrito y nota de destino. | Consulta el tick de origen, el desplazamiento del clip, los campos MIDI y, si se guardaron, el canal, el orden y el ID de la nota. |
+| [CoreWindowNote](#corewindownote) | Buscar las notas guardadas que suenan en una selección del piano roll. | Lee pista, clip, altura o ranura de percusión y ticks inicial y final de cada nota solapada, incluidas las iniciadas antes de la selección. |
+| [CoreWindowPhoneme](#corewindowphoneme) | Pasar un fonema escrito a otro editor con su tiempo original. | Leer símbolo, alfabeto, ID de unidad, nota opcional, tiempo y orden en caso de empate. |
+| [DraftTimeCoordinate](#drafttimecoordinate) | Expresa una posición de una partitura o proyecto de borrador en otra base temporal. | Evalúa el mapa temporal guardado. Elige la operación para una partitura suelta o un paquete. |
+| [evaluateDraftCoreTimeMap](#evaluatedraftcoretimemap) | Expresa una posición de una partitura o proyecto de borrador en otra base temporal. | Evalúa el mapa temporal guardado. Elige la operación para una partitura suelta o un paquete. |
+| [evaluateDraftOstfpTimeMap](#evaluatedraftostfptimemap) | Expresa una posición de una partitura o proyecto de borrador en otra base temporal. | Evalúa el mapa temporal guardado. Elige la operación para una partitura suelta o un paquete. |
+| [inspectCore](#inspectcore) | Muestra la información básica de una partitura conservando sus bytes originales. | Lee el título, la versión, la resolución PPQ y los bytes originales de una partitura Core compatible. |
+| [inspectCoreMigrationSource](#inspectcoremigrationsource) | Detecta impedimentos antes de migrar una partitura anterior. | Examina el original, su versión, los recursos declarados y los impedimentos. |
+| [inspectNativeCoreCandidate](#inspectnativecorecandidate) | Abre una partitura suelta específicamente como Core 6.0.0. | Examina la cabecera y el alcance compatible y recupera los bytes originales y la información básica. |
+| [inspectNativeCoreDraft](#inspectnativecoredraft) | Abre un documento Core experimental anterior. | Usa el lector del identificador de borrador para obtener los bytes originales y un resumen de la partitura. |
+| [inspectSuppliedCoreResource](#inspectsuppliedcoreresource) | Comprobar por ID si el archivo recibido coincide con un recurso del archivo Core | Obtén la URI y el hash de los bytes recibidos. Un hash distinto del declarado genera un diagnóstico. |
+| [previewCoreSubtitleAddition](#previewcoresubtitleaddition) | Revisa la adición de un subtítulo a una canción que no lo tiene. | Obtén una vista previa que puedes contrastar con la identidad del original. |
+| [previewCoreSubtitleEdit](#previewcoresubtitleedit) | Revisa la sustitución de un subtítulo existente. | Compara el original con la vista previa del nuevo subtítulo. |
+| [previewCoreSubtitleRemoval](#previewcoresubtitleremoval) | Revisa cómo quedaría la partitura al añadir o quitar el subtítulo. | Compara el campo antes y después del cambio propuesto. |
+| [previewCoreTitleEdit](#previewcoretitleedit) | Revisa un cambio de título antes de confirmarlo. | Compara los identificadores antes y después del cambio. En un paquete, comprueba también el efecto sobre los documentos relacionados. |
+| [readCoreLyricWindow](#readcorelyricwindow) | Mostrar la letra de la pista seleccionada junto a sus notas en un editor vocal. | Obtenga las notas del intervalo y siga los ID originales para ver cuáles comparten una sílaba. |
+| [readCoreMidiEventWindow](#readcoremidieventwindow) | Mostrar en una pista de control los puntos de CC, presión y bend del clip elegido. | Obtén cada valor MIDI guardado con su posición original dentro del pasaje. |
+| [readCoreNoteWindow](#readcorenotewindow) | Buscar las notas guardadas que suenan en una selección del piano roll. | Lee pista, clip, altura o ranura de percusión y ticks inicial y final de cada nota solapada, incluidas las iniciadas antes de la selección. |
+| [readCorePhonemeWindow](#readcorephonemewindow) | Mostrar en un editor vocal dónde empieza una consonante antes de la nota. | Obtener el intervalo completo, el desplazamiento en el clip y la unidad de letra de cada fonema. |
+| [readCoreVisitNoteWindow](#readcorevisitnotewindow) | Mostrar las notas elegidas en cada pasada por un compás repetido. | Para las notas solapadas, lee el ID de Visit, posición original, altura o ranura de percusión y ticks de inicio y fin de ejecución tras aplicar Parts fijas o silenciosas y sus cortes por pista. |
+| [removeCoreSubtitle](#removecoresubtitle) | Elimina un subtítulo guardado. | Obtén el resultado sin el campo de subtítulo. |
+| [replaceCandidateCoreTitle](#replacecandidatecoretitle) | Cambia el título de la canción en la partitura. | Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente. |
+| [replaceCoreSubtitle](#replacecoresubtitle) | Corrige el texto de un subtítulo existente. | Obtén el resultado con el subtítulo sustituido. |
+| [replaceCoreTitle](#replacecoretitle) | Cambia el título de la canción en la partitura. | Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente. |
+| [setCandidateCoreSubtitle](#setcandidatecoresubtitle) | Establece un subtítulo en una partitura 6.0 suelta o un paquete compatible. | Obtén el resultado editado por separado de la entrada original. |
+| [validateCandidateCoreTakeGroups](#validatecandidatecoretakegroups) | Comprueba las tomas y el montaje guardado antes de cambiar de toma. | Examina las referencias, intervalos y selecciones de tomas. Elige la función de la versión del documento y localiza los errores con sus diagnósticos. |
+| [validateCoreInterchange](#validatecoreinterchange) | Examina el material externo original y sus destinos en la partitura. | Coteja referencias, huellas y destinos para identificar recursos necesarios y destinos pendientes. |
+| [validateCoreResourceStructure](#validatecoreresourcestructure) | Muestra dónde fallan las declaraciones de recursos en una partitura suelta. | Examina las entradas de recursos y localiza fallos estructurales mediante los diagnósticos. |
+| [validateCoreSongReferences](#validatecoresongreferences) | Comprueba la pista melódica o documento de letra referenciados por una canción. | Comprueba si se resuelven las referencias de Song examinadas. |
+| [validateCoreSpecialTrackReferences](#validatecorespecialtrackreferences) | Revisa las referencias de una pista especializada antes de abrirla. | Determina si se pueden resolver la voz, el documento u otros destinos. |
+| [validateCoreTakeGroups](#validatecoretakegroups) | Comprueba las tomas y el montaje guardado antes de cambiar de toma. | Examina las referencias, intervalos y selecciones de tomas. Elige la función de la versión del documento y localiza los errores con sus diagnósticos. |
+| [validateCoreVocalReferences](#validatecorevocalreferences) | Comprueba letras, voces y notas antes de entregarlas a un programa de canto. | Comprueba si las referencias vocales examinadas corresponden a sus destinos en la partitura. |
+| [validateNativeOstfpHistory](#validatenativeostfphistory) | Examina el historial de cambios guardado en un paquete. | Sigue cada entrada hasta su objeto guardado para detectar incoherencias. |
+
 ## addCoreSubtitle
 
 [EN](../../../../en/sdk/reference/typescript/score.md#addcoresubtitle) · [JA](../../../../ja/sdk/reference/typescript/score.md#addcoresubtitle) · [ZH](../../../../zh/sdk/reference/typescript/score.md#addcoresubtitle)
@@ -49,11 +94,13 @@ CoreInspection
 
 **Miembros públicos**
 
-- `original: ByteSequence`
-- `format: "OSTF"`
-- `version: Version`
-- `title: string`
-- `ppq: number`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `format: "OSTF"` | — |
+| `version: Version` | — |
+| `title: string` | — |
+| `ppq: number` | — |
 
 **Usado por** [inspectCore](score.md#inspectcore) · [inspectNativeCoreCandidate](score.md#inspectnativecorecandidate) · [inspectNativeCoreDraft](score.md#inspectnativecoredraft) · [migrateCoreToNativeDraft](migrate.md#migratecoretonativedraft) · [migrateCoreWithSuppliedResources](migrate.md#migratecorewithsuppliedresources)
 
@@ -77,9 +124,11 @@ CoreLyricWindow
 
 **Miembros públicos**
 
-- `notes: readonly CoreWindowNote[]`
-- `alignments: readonly CoreWindowAlignment[]`
-- `unitText: Readonly<Record<string, string>>`
+| Declaración | Descripción |
+|---|---|
+| `notes: readonly CoreWindowNote[]` | — |
+| `alignments: readonly CoreWindowAlignment[]` | — |
+| `unitText: Readonly<Record<string, string>>` | — |
 
 **Usado por** [readCoreLyricWindow](score.md#readcorelyricwindow)
 
@@ -101,11 +150,13 @@ CoreSubtitleEditPreview
 
 **Miembros públicos**
 
-- `originalIdentity: Readonly<ArtifactIdentity>`
-- `resultIdentity: Readonly<ArtifactIdentity>`
-- `previousSubtitle: string`
-- `nextSubtitle: string`
-- `changedPointers: readonly "/song/subtitle"[]`
+| Declaración | Descripción |
+|---|---|
+| `originalIdentity: Readonly<ArtifactIdentity>` | — |
+| `resultIdentity: Readonly<ArtifactIdentity>` | — |
+| `previousSubtitle: string` | — |
+| `nextSubtitle: string` | — |
+| `changedPointers: readonly "/song/subtitle"[]` | — |
 
 **Usado por** [previewCoreSubtitleEdit](score.md#previewcoresubtitleedit)
 
@@ -127,8 +178,10 @@ CoreSubtitlePresenceEditPreview
 
 **Miembros públicos**
 
-- `previousSubtitle: string | null`
-- `nextSubtitle: string | null`
+| Declaración | Descripción |
+|---|---|
+| `previousSubtitle: string \| null` | — |
+| `nextSubtitle: string \| null` | — |
 
 **Usado por** [previewCoreSubtitleAddition](score.md#previewcoresubtitleaddition) · [previewCoreSubtitleRemoval](score.md#previewcoresubtitleremoval)
 
@@ -150,8 +203,10 @@ CoreTakeGroupDiagnostic
 
 **Miembros públicos**
 
-- `code: "invalid-id" | "duplicate-id" | "unresolved-track" | "unresolved-active-comp" | TakeSelectionDiagnosticCode | TakeGroupReferenceCode | TakeIntervalCode | VisitOverrideCode | ClipChoiceDiagnosticCode`
-- `pointer: string`
+| Declaración | Descripción |
+|---|---|
+| `code: "invalid-id" \| "duplicate-id" \| "unresolved-track" \| "unresolved-active-comp" \| TakeSelectionDiagnosticCode \| TakeGroupReferenceCode \| TakeIntervalCode \| VisitOverrideCode \| ClipChoiceDiagnosticCode` | — |
+| `pointer: string` | — |
 
 **Usado por** [validateCandidateCoreTakeGroups](score.md#validatecandidatecoretakegroups) · [validateCoreTakeGroups](score.md#validatecoretakegroups)
 
@@ -173,11 +228,13 @@ CoreTitleEditPreview
 
 **Miembros públicos**
 
-- `originalIdentity: Readonly<ArtifactIdentity>`
-- `resultIdentity: Readonly<ArtifactIdentity>`
-- `previousTitle: string`
-- `nextTitle: string`
-- `changedPointers: readonly "/song/title"[]`
+| Declaración | Descripción |
+|---|---|
+| `originalIdentity: Readonly<ArtifactIdentity>` | — |
+| `resultIdentity: Readonly<ArtifactIdentity>` | — |
+| `previousTitle: string` | — |
+| `nextTitle: string` | — |
+| `changedPointers: readonly "/song/title"[]` | — |
 
 **Usado por** [previewCoreTitleEdit](score.md#previewcoretitleedit)
 
@@ -205,10 +262,12 @@ CoreVisitNote
 
 **Miembros públicos**
 
-- `visitId: string`
-- `note: CoreWindowNote`
-- `performanceStartTick: number`
-- `performanceEndTick: number`
+| Declaración | Descripción |
+|---|---|
+| `visitId: string` | — |
+| `note: CoreWindowNote` | — |
+| `performanceStartTick: number` | — |
+| `performanceEndTick: number` | — |
 
 **Usado por** [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow)
 
@@ -236,10 +295,12 @@ CoreWindowAlignment
 
 **Miembros públicos**
 
-- `id: string`
-- `unitIds: readonly string[]`
-- `noteIds: readonly string[]`
-- `voiceId?: string`
+| Declaración | Descripción |
+|---|---|
+| `id: string` | — |
+| `unitIds: readonly string[]` | — |
+| `noteIds: readonly string[]` | — |
+| `voiceId?: string` | — |
 
 [Declaración](../../../../../../sdk/typescript/src/validation.ts#L1795)
 
@@ -283,15 +344,17 @@ CoreWindowNote
 
 **Miembros públicos**
 
-- `trackId: string`
-- `clipId: string`
-- `id: string`
-- `startTick: number`
-- `endTick: number`
-- `pitch?: number`
-- `soundSlotId?: string`
-- `velocity?: number`
-- `probability: number`
+| Declaración | Descripción |
+|---|---|
+| `trackId: string` | — |
+| `clipId: string` | — |
+| `id: string` | — |
+| `startTick: number` | — |
+| `endTick: number` | — |
+| `pitch?: number` | — |
+| `soundSlotId?: string` | — |
+| `velocity?: number` | — |
+| `probability: number` | — |
 
 **Usado por** [readCoreNoteWindow](score.md#readcorenotewindow)
 
@@ -319,16 +382,18 @@ CoreWindowPhoneme
 
 **Miembros públicos**
 
-- `id: string`
-- `unitId: string`
-- `noteId?: string`
-- `alphabet: "ipa" | "xsampa" | "arpabet" | "other"`
-- `namespace?: string`
-- `symbol: string`
-- `clipOffsetTick: number`
-- `startTick: number`
-- `endTick: number`
-- `order?: number`
+| Declaración | Descripción |
+|---|---|
+| `id: string` | — |
+| `unitId: string` | — |
+| `noteId?: string` | — |
+| `alphabet: "ipa" \| "xsampa" \| "arpabet" \| "other"` | — |
+| `namespace?: string` | — |
+| `symbol: string` | — |
+| `clipOffsetTick: number` | — |
+| `startTick: number` | — |
+| `endTick: number` | — |
+| `order?: number` | — |
 
 **Usado por** [readCorePhonemeWindow](score.md#readcorephonemewindow)
 
@@ -350,8 +415,10 @@ DraftTimeCoordinate
 
 **Miembros públicos**
 
-- `numerator: number`
-- `denominator: number`
+| Declaración | Descripción |
+|---|---|
+| `numerator: number` | — |
+| `denominator: number` | — |
 
 **Usado por** [evaluateDraftCoreTimeMap](score.md#evaluatedraftcoretimemap) · [evaluateDraftOstfpTimeMap](score.md#evaluatedraftostfptimemap)
 
@@ -627,7 +694,7 @@ readCoreLyricWindow(source: Uint8Array, trackId: string, startTick: number, endT
 
 **Devuelve** `CoreLyricWindow`
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1810) · [Contrato de la operación](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [Ejemplo de uso](../../../../../../examples/sdk/lyric-window/read.mjs#L5)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1810) · [Contrato de la operación](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [Ejemplo de uso](../../../../../../examples/sdk/daw-extensions/read-sync.mjs#L17)
 
 ## readCoreMidiEventWindow
 
@@ -775,7 +842,7 @@ replaceCandidateCoreTitle(source: Uint8Array, expected: Readonly<ArtifactIdentit
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/core.ts#L193) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../examples/sdk/workshop/rename-score.mjs#L14)
+[Declaración](../../../../../../sdk/typescript/src/core.ts#L193) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../examples/sdk/daw-extensions/shared-session.mjs#L17)
 
 ## replaceCoreSubtitle
 

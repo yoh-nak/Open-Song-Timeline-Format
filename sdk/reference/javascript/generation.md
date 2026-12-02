@@ -6,6 +6,59 @@
 
 [言語別索引 / Index](README.md)
 
+| API | 使う場面 / When to use | 得られるもの / Outcome |
+|---|---|---|
+| [adoptDraftDspFallbackReplacement](#adoptdraftdspfallbackreplacement) | DSPの代替レンダーを用いる生成候補を採用したい | 代替素材とその結び付きを確認して、対応する採用処理を進められる。 |
+| [adoptDraftGenerationCandidate](#adoptdraftgenerationcandidate) | 確認した生成候補をプロジェクトに採用したい | 採用条件を照合し、採用後の状態を得られる。候補を検査するだけなら検証操作を使う。 |
+| [adoptDraftRenderReplacementCandidate](#adoptdraftrenderreplacementcandidate) | 古いレンダーを検査済み候補に差し替えたい | 対応するレンダー交換の採用状態を得られる。 |
+| [AiConnectionManager](#aiconnectionmanager) | DAWとプラグインから許可されたAI接続を再利用し、切断後に同じ生成ジョブを照会したい | 接続元・提供元・送信範囲を照合し、切断後の古い応答や二重送信を防ぐ。 |
+| [attachBaselineGenerationContext](#attachbaselinegenerationcontext) | 作成した5.4生成Contextをプロジェクトと一緒に渡したい | 指定Contextを含むパッケージを得て、他のアプリで読み直せる。 |
+| [authorBaselineGenerationContext](#authorbaselinegenerationcontext) | 5.4の生成サービスに、今回の入力曲を明示したい | 指定した楽曲スナップショットに結び付くContext文書を作成できる。 |
+| [authorDraftGenerationCandidate](#authordraftgenerationcandidate) | AIが出した編曲案を、比較や採用のための候補として渡したい | 候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。 |
+| [authorDraftGenerationOutcome](#authordraftgenerationoutcome) | 生成依頼の結果としてどの候補が返ったか記録したい | Outcomeを作成でき、検証時に渡された依頼や候補資料と対応付けられる。 |
+| [authorDraftGenerationRequest](#authordraftgenerationrequest) | ある曲への生成依頼を作り、受信側で元の曲を照合したい | 作成操作でRequestを得られる。検証操作では提供したContextとZIPに対する依頼の対応を確かめられる。 |
+| [commitGenerationProviderCandidate](#commitgenerationprovidercandidate) | サービスから返す生成候補をジョブに記録したい | 確定結果を取得し、依頼と結び付いた候補として受け渡せる。 |
+| [commitGenerationProviderJobState](#commitgenerationproviderjobstate) | 生成サービスで進捗や終了状態を確定したい | 状態更新の確定結果を取得し、後続の照会に利用できる。 |
+| [commitGenerationProviderSubmit](#commitgenerationprovidersubmit) | 生成サービス側で受け付けた依頼を記録したい | 受付の確定結果を取得し、その後のジョブ照会に引き継げる。 |
+| [compareCandidateFrameDurationLimit](#comparecandidateframedurationlimit) | 長さ制限のある生成依頼に演奏区間が収まるか調べたい | 対応する時間軸のフレーム・元譜面区間・演奏Visitの長さを制限と照合できる。 |
+| [compareCandidateSourceDurationLimit](#comparecandidatesourcedurationlimit) | 長さ制限のある生成依頼に演奏区間が収まるか調べたい | 対応する時間軸のフレーム・元譜面区間・演奏Visitの長さを制限と照合できる。 |
+| [compareDraftVisitDurationLimit](#comparedraftvisitdurationlimit) | 長さ制限のある生成依頼に演奏区間が収まるか調べたい | 対応する時間軸のフレーム・元譜面区間・演奏Visitの長さを制限と照合できる。 |
+| [correlateGenerationCandidate](#correlategenerationcandidate) | 受け取った編曲候補が、依頼していたジョブから来たものか知りたい | 候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。 |
+| [correlateGenerationOffer](#correlategenerationoffer) | あるサービスの提示条件が依頼内容と対応するか確かめたい | 依頼と能力提示の対応結果を使い、送信先を選ぶ判断ができる。 |
+| [createGenerationExchangeAiAdapter](#creategenerationexchangeaiadapter) | 共通AI接続から承認済みのGeneration Exchange依頼を送りたい | 固定済みのSubmitを送り、同じ依頼の状態・取消を照合できるアダプターを作る。 |
+| [DraftCandidateReportReissueError](#draftcandidatereportreissueerror) | 差し替えた候補のレポートを再発行できない原因を調べたい | 再発行を妨げたエラーを呼び出し側で区別して扱える。 |
+| [GenerationSubmissionLedger](#generationsubmissionledger) | 同じ生成依頼が再送された場合に受付の扱いを決めたい | 受付履歴と判定から、新規の送信と以前の送信を対応付けられる。 |
+| [initializeDraftAdoption](#initializedraftadoption) | 生成候補の採用を、元の状態から追跡したい | 採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。 |
+| [inspectCandidateGenerationInput](#inspectcandidategenerationinput) | 生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい | 指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。 |
+| [inspectDraftCandidateRenderDependencies](#inspectdraftcandidaterenderdependencies) | 生成したレンダーの採用前に、どの素材や文書に依存するか調べたい | 候補が参照する依存資料を列挙し、検証時に渡す対象を決められる。 |
+| [inspectEditionGenerationContext](#inspecteditiongenerationcontext) | 生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい | 指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。 |
+| [inspectGenerationCancellationReply](#inspectgenerationcancellationreply) | 生成ジョブの状態照会や中止要求に対応したい | サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。 |
+| [inspectGenerationCandidateBinding](#inspectgenerationcandidatebinding) | 受け取った編曲候補が、依頼していたジョブから来たものか知りたい | 候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。 |
+| [inspectGenerationCapabilities](#inspectgenerationcapabilities) | どの生成サービスへ依頼を送れるか判断したい | プロバイダーが宣言した機能と対応条件を読み取れる。 |
+| [inspectGenerationClientJob](#inspectgenerationclientjob) | クライアントまたは生成サービスでジョブを追跡したい | 依頼とジョブの対応を保ち、状態や返信を一貫して扱える。 |
+| [inspectGenerationDiagnostic](#inspectgenerationdiagnostic) | 生成の失敗や候補の問題を画面に表示したい | 通知や候補に結び付いた診断を読み、対象のジョブや候補と一緒に提示できる。 |
+| [inspectGenerationJobHistory](#inspectgenerationjobhistory) | ジョブでいつどの状態に移ったかを調べたい | 記録された遷移をたどり、途中の更新や終了結果を追跡できる。 |
+| [inspectGenerationJobState](#inspectgenerationjobstate) | 長い生成処理の進み具合を利用者に表示したい | ジョブ状態、進捗、更新内容を読み、現在どの段階かを表示できる。 |
+| [inspectGenerationProjectArtifact](#inspectgenerationprojectartifact) | 生成交換で参照されたプロジェクト資料を確認したい | 与えられた資料を検査し、候補や依頼の参照先との照合に利用できる。 |
+| [inspectGenerationStatusReply](#inspectgenerationstatusreply) | 生成ジョブの状態照会や中止要求に対応したい | サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。 |
+| [inspectGenerationSubmission](#inspectgenerationsubmission) | 送信済みの生成依頼が何を参照しているか確認したい | 提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。 |
+| [inspectGenerationSubmitBinding](#inspectgenerationsubmitbinding) | 送信済みの生成依頼が何を参照しているか確認したい | 提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。 |
+| [projectOstfpMusicalSnapshot](#projectostfpmusicalsnapshot) | AIへ現在の制作状態から楽曲部分を渡したい | 譜面と有効な演奏表現・DSPなどに基づくスナップショットを得られる。プロジェクト全体の転送には全体用の目録を使う。 |
+| [readDraftAdoption](#readdraftadoption) | 生成候補の採用を、元の状態から追跡したい | 採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。 |
+| [readGenerationProviderSubmission](#readgenerationprovidersubmission) | 提供元が受理した後に失われた生成依頼の応答を確認したい | 認証済みの依頼者と元のSubmitの全バイトが一致する保存済みジョブを読み取り、新しい仕事を作らずに応答を復元する。 |
+| [respondGenerationProviderJob](#respondgenerationproviderjob) | 生成ジョブの状態照会や中止要求に対応したい | サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。 |
+| [restoreGenerationProviderCheckpoint](#restoregenerationprovidercheckpoint) | 生成サービスの停止後に受付状態やジョブを引き継ぎたい | チェックポイントを保存し、再開時にサービスの記録を復元できる。 |
+| [saveGenerationProviderCheckpoint](#savegenerationprovidercheckpoint) | 生成サービスの停止後に受付状態やジョブを引き継ぎたい | チェックポイントを保存し、再開時にサービスの記録を復元できる。 |
+| [validateBaselineActiveGenerationContext](#validatebaselineactivegenerationcontext) | プロジェクトに保存された生成Contextが今の曲に対応するか確認したい | 有効なContextの照合結果と、問題が見つかった箇所を確認できる。 |
+| [validateGenerationCandidate](#validategenerationcandidate) | AIが出した編曲案を、比較や採用のための候補として渡したい | 候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。 |
+| [verifyDraftCandidateRenderReplacement](#verifydraftcandidaterenderreplacement) | 提案されたレンダー差し替えの影響を採用前に点検したい | 対応する依存関係やパッケージ差分を照合できる。保存済みの音声は検査対象となる。 |
+| [verifyDraftGenerationNoteScope](#verifydraftgenerationnotescope) | 部分アレンジが許可した範囲だけを変更したか採用前に確認したい | ノート範囲またはパッケージ差分を対象に、候補を採用できるか判断する根拠を得られる。 |
+| [verifyDraftGenerationOutcome](#verifydraftgenerationoutcome) | 生成依頼の結果としてどの候補が返ったか記録したい | Outcomeを作成でき、検証時に渡された依頼や候補資料と対応付けられる。 |
+| [verifyDraftGenerationPackageScope](#verifydraftgenerationpackagescope) | 部分アレンジが許可した範囲だけを変更したか採用前に確認したい | ノート範囲またはパッケージ差分を対象に、候補を採用できるか判断する根拠を得られる。 |
+| [verifyDraftGenerationRequest](#verifydraftgenerationrequest) | ある曲への生成依頼を作り、受信側で元の曲を照合したい | 作成操作でRequestを得られる。検証操作では提供したContextとZIPに対する依頼の対応を確かめられる。 |
+| [verifyDraftRenderReplacementPackageScope](#verifydraftrenderreplacementpackagescope) | 提案されたレンダー差し替えの影響を採用前に点検したい | 対応する依存関係やパッケージ差分を照合できる。保存済みの音声は検査対象となる。 |
+| [verifyGenerationRequestMember](#verifygenerationrequestmember) | 別途受け取った生成依頼が、パッケージ内に保存された依頼と同じか確かめたい | 明示したメンバーパスでRequestのバイトを照合できる。 |
+
 ## adoptDraftDspFallbackReplacement
 
 **使う場面 / When to use**　DSPの代替レンダーを用いる生成候補を採用したい。
@@ -74,11 +127,13 @@ AiConnectionManager
 
 **公開メンバー / Members**
 
-- `instance.connect(grant, transport)` — 認可済みの提供元と利用範囲を登録し、呼び出し元専用の接続IDを取得する。 Register an authorized, negotiated grant and an adapter already bound to that provider.
-- `instance.disconnect(clientId, connectionId)` — End the grant immediately; any provider job may continue.
-- `instance.submit(clientId, connectionId, request)` — 承認済みのデータだけを送り、応答したジョブの状態を確認する。 Send immutable bytes whose disclosure the application has already approved.
-- `instance.status(clientId, connectionId, requestId)` — 同じ依頼と提供元の仕事を照会し、新たな生成を開始せずに状態を確認する。 Check an existing job with a current grant for the same client, route and scope.
-- `instance.cancel(clientId, connectionId, requestId)` — 提供元に取り消しを依頼し、結果が確認できたかを判別する。 Ask to cancel; only a provider response with state cancelled confirms cancellation.
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `instance.connect(grant, transport)` | 認可済みの提供元と利用範囲を登録し、呼び出し元専用の接続IDを取得する。 Register an authorized, negotiated grant and an adapter already bound to that provider. |
+| `instance.disconnect(clientId, connectionId)` | End the grant immediately; any provider job may continue. |
+| `instance.submit(clientId, connectionId, request)` | 承認済みのデータだけを送り、応答したジョブの状態を確認する。 Send immutable bytes whose disclosure the application has already approved. |
+| `instance.status(clientId, connectionId, requestId)` | 同じ依頼と提供元の仕事を照会し、新たな生成を開始せずに状態を確認する。 Check an existing job with a current grant for the same client, route and scope. |
+| `instance.cancel(clientId, connectionId, requestId)` | 提供元に取り消しを依頼し、結果が確認できたかを判別する。 Ask to cancel; only a provider response with state cancelled confirms cancellation. |
 
 [宣言 / Source](../../../sdk/typescript/src/ai-connection.ts#L28) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#manage-a-shared-ai-connection)
 
@@ -348,9 +403,11 @@ DraftCandidateReportReissueError
 
 **公開メンバー / Members**
 
-- `instance.documentPath`
-- `instance.fields`
-- `new DraftCandidateReportReissueError(documentPath, fields)`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `instance.documentPath` | — |
+| `instance.fields` | — |
+| `new DraftCandidateReportReissueError(documentPath, fields)` | — |
 
 [宣言 / Source](../../../sdk/typescript/src/native-generation.ts#L507) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-interchange原本の抽出)
 
@@ -370,15 +427,17 @@ GenerationSubmissionLedger
 
 **公開メンバー / Members**
 
-- `new GenerationSubmissionLedger(serviceNamespace)`
-- `instance.register(requester, submit, newJobId)` — 認証済み依頼者の生成依頼を登録し、重複受付か新しいジョブかを判定する。 Register an approved Submit. The requester identity is supplied by the authenticated host.
-- `instance.expire(jobId)` — 指定した生成ジョブを期限切れとして扱う。
-- `instance.markStateLost()` — ジョブの保存状態を失ったことを受付台帳に記録する。
-- `instance.activeJobIds()` — 受付台帳から現在有効なジョブのIDを列挙する。
-- `instance.verifyAdvancesFrom(previous)` — 古い台帳から現在の台帳への変化が履歴と整合するか検証する。
-- `instance.verifyRetainedJob(requester, submit, jobId)` — 保存したジョブが依頼者と提出内容に正しく結び付くか確かめる。
-- `instance.checkpoint(maxBytes)` — 現在の記録をチェックポイントとして取り出し、再開用に保存する。
-- `GenerationSubmissionLedger.restore(serviceNamespace, source, maxBytes)` — 保存したチェックポイントを指定の名前空間で読み、追跡を再開する。
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `new GenerationSubmissionLedger(serviceNamespace)` | — |
+| `instance.register(requester, submit, newJobId)` | 認証済み依頼者の生成依頼を登録し、重複受付か新しいジョブかを判定する。 Register an approved Submit. The requester identity is supplied by the authenticated host. |
+| `instance.expire(jobId)` | 指定した生成ジョブを期限切れとして扱う。 |
+| `instance.markStateLost()` | ジョブの保存状態を失ったことを受付台帳に記録する。 |
+| `instance.activeJobIds()` | 受付台帳から現在有効なジョブのIDを列挙する。 |
+| `instance.verifyAdvancesFrom(previous)` | 古い台帳から現在の台帳への変化が履歴と整合するか検証する。 |
+| `instance.verifyRetainedJob(requester, submit, jobId)` | 保存したジョブが依頼者と提出内容に正しく結び付くか確かめる。 |
+| `instance.checkpoint(maxBytes)` | 現在の記録をチェックポイントとして取り出し、再開用に保存する。 |
+| `GenerationSubmissionLedger.restore(serviceNamespace, source, maxBytes)` | 保存したチェックポイントを指定の名前空間で読み、追跡を再開する。 |
 
 **この型を使う操作 / Used by** [restoreGenerationProviderCheckpoint](generation.md#restoregenerationprovidercheckpoint) · [saveGenerationProviderCheckpoint](generation.md#savegenerationprovidercheckpoint)
 

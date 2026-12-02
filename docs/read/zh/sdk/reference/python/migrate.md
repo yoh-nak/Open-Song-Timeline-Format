@@ -11,6 +11,102 @@
 
 [当前编程语言索引](README.md)
 
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [append_candidate_history_snapshot](#append_candidate_history_snapshot) | 保存可恢复当前项目的检查点。 | 将输入 ZIP 保存为带名称的历史。涉及证据重发的操作也会更新关联资料。 |
+| [author_baseline_projection_provenance](#author_baseline_projection_provenance) | 向第三方说明 5.4 投影资料的来源。 | 重现投影后，创建记录其与原始字节对应关系的外部报告。 |
+| [author_migrated_generation_context](#author_migrated_generation_context) | 将迁移后的歌曲用作新生成请求的输入。 | 创建已同旧快照核对的新 Context。 |
+| [author_migrated_generation_request](#author_migrated_generation_request) | 为迁移后的 Context 签发生成请求。 | 分别保留新 Request 及其与旧请求的谱系关联。 |
+| [author_migrated_reproducibility_subject](#author_migrated_reproducibility_subject) | 文件换版后继承其可复现性记录。 | 在历史中保留旧观测，对新对象签发标为尚未验证的声明。 |
+| [BaselineAudioRenderProjectionValidation](#baselineaudiorenderprojectionvalidation) | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 |
+| [BaselineAudioRenderProjectionVerification](#baselineaudiorenderprojectionverification) | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 |
+| [BaselinePreparedSessionProjection](#baselinepreparedsessionprojection) | 让另一位参与者复核面向 5.4 宿主的会话。 | 以 0.7 版重新生成状态历史。验证投影时需另行提供参与者列表。 |
+| [BaselinePreparedSessionProjectionVerification](#baselinepreparedsessionprojectionverification) | 让另一位参与者复核面向 5.4 宿主的会话。 | 以 0.7 版重新生成状态历史。验证投影时需另行提供参与者列表。 |
+| [BaselineProjectionProvenance](#baselineprojectionprovenance) | 向第三方说明 5.4 投影资料的来源。 | 重现投影后，创建记录其与原始字节对应关系的外部报告。 |
+| [CandidateAudioRenderMigrationVerification](#candidateaudiorendermigrationverification) | 核实迁移到候选格式的渲染依据。 | 用历史草案资料重现迁移，与目标 ZIP 逐字节比较。 |
+| [CandidateOstfpMigration](#candidateostfpmigration) | 将草案格式的乐谱或项目包迁移到后续候选格式。 | 在支持范围内得到候选格式的输出。未修改的包成员保留原始字节。 |
+| [collapse_to_lite](#collapse_to_lite) | 把常规乐谱转成较小的 Lite 文件来分享。 | 仅对可重新展开还原逻辑内容的乐谱取得 Lite。按 Core 值或文件字节选择对应接口。 |
+| [convert_core_to_lite](#convert_core_to_lite) | 把常规乐谱转成较小的 Lite 文件来分享。 | 仅对可重新展开还原逻辑内容的乐谱取得 Lite。按 Core 值或文件字节选择对应接口。 |
+| [convert_lite_to_core](#convert_lite_to_core) | 把 Lite 歌曲作为 Core 文件交给其他 DAW。 | 识别原始 Lite 与转换结果，并保存 Core 的输出字节。 |
+| [convert_ostfp_to_lite](#convert_ostfp_to_lite) | 检查是否能将包内乐谱作为 Lite 交付。 | 明确指定外层包的处理后尝试转换，同时保留原项目标识。 |
+| [DraftAudioRenderMigrationDiagnostic](#draftaudiorendermigrationdiagnostic) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
+| [DraftAudioRenderMigrationValidation](#draftaudiorendermigrationvalidation) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
+| [DraftAudioRenderMigrationVerification](#draftaudiorendermigrationverification) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
+| [DraftAudioRenderProvenanceDiagnostic](#draftaudiorenderprovenancediagnostic) | 追溯多次迁移后的音频渲染来源。 | 在指定的历史搜索上限内追溯来源，查看已核实的环节和诊断信息。 |
+| [DraftAudioRenderProvenanceHop](#draftaudiorenderprovenancehop) | 追溯多次迁移后的音频渲染来源。 | 在指定的历史搜索上限内追溯来源，查看已核实的环节和诊断信息。 |
+| [DraftAudioRenderProvenanceInspection](#draftaudiorenderprovenanceinspection) | 追溯多次迁移后的音频渲染来源。 | 在指定的历史搜索上限内追溯来源，查看已核实的环节和诊断信息。 |
+| [DraftAudioRenderProvenanceLimits](#draftaudiorenderprovenancelimits) | 追溯多次迁移后的音频渲染来源。 | 在指定的历史搜索上限内追溯来源，查看已核实的环节和诊断信息。 |
+| [DraftCoreBaselineProjection](#draftcorebaselineprojection) | 向只读 5.4 的旧 DAW 发送受支持的 6.0 乐谱。 | 在回迁可重现原谱的范围内，得到 5.4 Core 投影。 |
+| [DraftHistoryProjectInspection](#drafthistoryprojectinspection) | 打开项目历史中保存的 5.4 资料。 | 可为历史 ZIP 另设大小上限并检查内容。 |
+| [DraftHistorySnapshotInspection](#drafthistorysnapshotinspection) | 从历史中重新打开编辑前的草案项目。 | 指定所需快照并检查其中内容。 |
+| [DraftOstfpBaselineCompanionBlocker](#draftostfpbaselinecompanionblocker) | 降到 5.4 前检查哪些附属文档可随之迁移。 | 识别阻碍投影的文档及原因。 |
+| [DraftOstfpBaselineCompanionInspection](#draftostfpbaselinecompanioninspection) | 降到 5.4 前检查哪些附属文档可随之迁移。 | 识别阻碍投影的文档及原因。 |
+| [DraftOstfpBaselineProjection](#draftostfpbaselineprojection) | 让 5.4 应用能打开受支持的制作项目。 | 得到重新绑定了有效成员引用的 5.4 项目包。 |
+| [DraftOstfpBlockedCompanion](#draftostfpblockedcompanion) | 以原始状态保留无法投影到 5.4 的附属文档。 | 取出无法投影的成员和原始 ZIP 标识。 |
+| [DraftOstfpBlockedCompanionExtraction](#draftostfpblockedcompanionextraction) | 以原始状态保留无法投影到 5.4 的附属文档。 | 取出无法投影的成员和原始 ZIP 标识。 |
+| [expand_lite](#expand_lite) | 在读取 Core 的应用中使用精简和弦谱或旋律。 | 得到将小节与和弦展开为 tick 区间的 Core 乐谱。字节输入接口还保留原始 Lite 数据。 |
+| [expand_lite_bytes](#expand_lite_bytes) | 在读取 Core 的应用中使用精简和弦谱或旋律。 | 得到将小节与和弦展开为 tick 区间的 Core 乐谱。字节输入接口还保留原始 Lite 数据。 |
+| [extract_draft_ostfp_baseline_blocked_companions](#extract_draft_ostfp_baseline_blocked_companions) | 以原始状态保留无法投影到 5.4 的附属文档。 | 取出无法投影的成员和原始 ZIP 标识。 |
+| [extract_ostfp_migration_evidence](#extract_ostfp_migration_evidence) | 确定哪些既有证据需随迁移重新签发。 | 核对原资料、引用与素材的对应关系，提取 5.4 中记录的证据。 |
+| [extract_ostfp_migration_review_companions](#extract_ostfp_migration_review_companions) | 保留迁移后需要人工复核的附属资料。 | 在重新绑定引用前，按原始字节提取相应的 5.4 成员。 |
+| [HistoricalGenerationCandidate](#historicalgenerationcandidate) | 追溯当前生成 Context 源自哪个请求和候选。 | 将选中的历史候选与新 Context 的依据关联起来。 |
+| [HistoricalGenerationContext](#historicalgenerationcontext) | 追溯当前生成 Context 源自哪个请求和候选。 | 将选中的历史候选与新 Context 的依据关联起来。 |
+| [HistoricalGenerationRequest](#historicalgenerationrequest) | 追溯当前生成 Context 源自哪个请求和候选。 | 将选中的历史候选与新 Context 的依据关联起来。 |
+| [inspect_draft_audio_render_provenance](#inspect_draft_audio_render_provenance) | 追溯多次迁移后的音频渲染来源。 | 在指定的历史搜索上限内追溯来源，查看已核实的环节和诊断信息。 |
+| [inspect_draft_history_project](#inspect_draft_history_project) | 打开项目历史中保存的 5.4 资料。 | 可为历史 ZIP 另设大小上限并检查内容。 |
+| [inspect_draft_history_snapshot](#inspect_draft_history_snapshot) | 从历史中重新打开编辑前的草案项目。 | 指定所需快照并检查其中内容。 |
+| [inspect_draft_ostfp_baseline_companions](#inspect_draft_ostfp_baseline_companions) | 降到 5.4 前检查哪些附属文档可随之迁移。 | 识别阻碍投影的文档及原因。 |
+| [inspect_migrated_generation_lineage](#inspect_migrated_generation_lineage) | 追溯当前生成 Context 源自哪个请求和候选。 | 将选中的历史候选与新 Context 的依据关联起来。 |
+| [LiteCollapseError](#litecollapseerror) | 向作者解释乐谱中哪些部分无法转为 Lite。 | 查看无法表达的元素及原因，据此决定是否交付 Core 乐谱。 |
+| [LiteCollapseIssue](#litecollapseissue) | 向作者解释乐谱中哪些部分无法转为 Lite。 | 查看无法表达的元素及原因，据此决定是否交付 Core 乐谱。 |
+| [LiteCollapseReason](#litecollapsereason) | 向作者解释乐谱中哪些部分无法转为 Lite。 | 查看无法表达的元素及原因，据此决定是否交付 Core 乐谱。 |
+| [LiteConversionLocations](#liteconversionlocations) | 把 Lite 歌曲作为 Core 文件交给其他 DAW。 | 识别原始 Lite 与转换结果，并保存 Core 的输出字节。 |
+| [LiteCoreConversion](#litecoreconversion) | 把 Lite 歌曲作为 Core 文件交给其他 DAW。 | 识别原始 Lite 与转换结果，并保存 Core 的输出字节。 |
+| [LiteExpansion](#liteexpansion) | 在读取 Core 的应用中使用精简和弦谱或旋律。 | 得到将小节与和弦展开为 tick 区间的 Core 乐谱。字节输入接口还保留原始 Lite 数据。 |
+| [LiteOmittedSongField](#liteomittedsongfield) | 以 Lite 交换时允许省略部分歌曲信息。 | 可显式允许投影时省略特定 Song 字段。需完整往返时选择严格转换。 |
+| [LiteWindowNote](#litewindownote) | 显示 Lite 旋律可见小节中的音符。 | 取得按 960 PPQ 展开的原始起止 tick、音高和明确指定的力度。 |
+| [matches_migration_history_member](#matches_migration_history_member) | 核对提取的历史文件是否就是记录的原件。 | 比较声明标识与实际字节，判断是否一致。 |
+| [migrate_core_to_native_draft](#migrate_core_to_native_draft) | 将独立 5.4 乐谱迁移到受支持的 6.0 草案格式。 | 识别并保留迁移后的 Core 和原始 5.4 资料。 |
+| [migrate_core_with_supplied_resources](#migrate_core_with_supplied_resources) | 连同本地录音迁移旧歌曲文件 | 按 ID 核对所有素材，获得保留原相对 URI 的歌曲文件和已核对的素材。 |
+| [migrate_draft_core_to_candidate](#migrate_draft_core_to_candidate) | 将草案格式的乐谱或项目包迁移到后续候选格式。 | 在支持范围内得到候选格式的输出。未修改的包成员保留原始字节。 |
+| [migrate_draft_ostfp_to_candidate](#migrate_draft_ostfp_to_candidate) | 将草案格式的乐谱或项目包迁移到后续候选格式。 | 在支持范围内得到候选格式的输出。未修改的包成员保留原始字节。 |
+| [migrate_ostfp_to_native_draft](#migrate_ostfp_to_native_draft) | 从 5.4 项目创建草案格式的包。 | 取得迁移至受支持版本的 ZIP，且之后可追踪迁移来源。 |
+| [MigratedGenerationContext](#migratedgenerationcontext) | 将迁移后的歌曲用作新生成请求的输入。 | 创建已同旧快照核对的新 Context。 |
+| [MigratedGenerationRequest](#migratedgenerationrequest) | 为迁移后的 Context 签发生成请求。 | 分别保留新 Request 及其与旧请求的谱系关联。 |
+| [MigratedReproducibilitySubject](#migratedreproducibilitysubject) | 文件换版后继承其可复现性记录。 | 在历史中保留旧观测，对新对象签发标为尚未验证的声明。 |
+| [NativeCoreMigration](#nativecoremigration) | 将独立 5.4 乐谱迁移到受支持的 6.0 草案格式。 | 识别并保留迁移后的 Core 和原始 5.4 资料。 |
+| [NativeOstfpMigration](#nativeostfpmigration) | 从 5.4 项目创建草案格式的包。 | 取得迁移至受支持版本的 ZIP，且之后可追踪迁移来源。 |
+| [NativeOstfpMigrationPlan](#nativeostfpmigrationplan) | 开始迁移前核对 5.4 项目是否满足条件。 | 在保留原 ZIP 的同时确认迁移资格和支持范围。 |
+| [OstfpGenerationReissuePlan](#ostfpgenerationreissueplan) | 准备将旧生成请求或 Context 重新绑定到迁移结果。 | 核对请求历史与关联资料，选择需重新签发的对象。 |
+| [OstfpMigrationEvidence](#ostfpmigrationevidence) | 确定哪些既有证据需随迁移重新签发。 | 核对原资料、引用与素材的对应关系，提取 5.4 中记录的证据。 |
+| [OstfpMigrationEvidenceBinding](#ostfpmigrationevidencebinding) | 确定哪些既有证据需随迁移重新签发。 | 核对原资料、引用与素材的对应关系，提取 5.4 中记录的证据。 |
+| [OstfpMigrationEvidenceExtraction](#ostfpmigrationevidenceextraction) | 确定哪些既有证据需随迁移重新签发。 | 核对原资料、引用与素材的对应关系，提取 5.4 中记录的证据。 |
+| [OstfpMigrationEvidenceResource](#ostfpmigrationevidenceresource) | 确定哪些既有证据需随迁移重新签发。 | 核对原资料、引用与素材的对应关系，提取 5.4 中记录的证据。 |
+| [plan_native_ostfp_migration](#plan_native_ostfp_migration) | 开始迁移前核对 5.4 项目是否满足条件。 | 在保留原 ZIP 的同时确认迁移资格和支持范围。 |
+| [plan_ostfp_generation_reissue](#plan_ostfp_generation_reissue) | 准备将旧生成请求或 Context 重新绑定到迁移结果。 | 核对请求历史与关联资料，选择需重新签发的对象。 |
+| [project_candidate_core_to_baseline](#project_candidate_core_to_baseline) | 向只读 5.4 的旧 DAW 发送受支持的 6.0 乐谱。 | 在回迁可重现原谱的范围内，得到 5.4 Core 投影。 |
+| [project_candidate_ostfp_to_baseline](#project_candidate_ostfp_to_baseline) | 让 5.4 应用能打开受支持的制作项目。 | 得到重新绑定了有效成员引用的 5.4 项目包。 |
+| [project_core_to_lite](#project_core_to_lite) | 以 Lite 交换时允许省略部分歌曲信息。 | 可显式允许投影时省略特定 Song 字段。需完整往返时选择严格转换。 |
+| [project_draft_core_to_baseline](#project_draft_core_to_baseline) | 向只读 5.4 的旧 DAW 发送受支持的 6.0 乐谱。 | 在回迁可重现原谱的范围内，得到 5.4 Core 投影。 |
+| [project_draft_ostfp_to_baseline](#project_draft_ostfp_to_baseline) | 让 5.4 应用能打开受支持的制作项目。 | 得到重新绑定了有效成员引用的 5.4 项目包。 |
+| [project_ostfp_to_lite](#project_ostfp_to_lite) | 将仅含 Score 的项目导出为乐队使用的 Lite 文件 | 只省略获准的歌曲副标题、说明或语言列表，并记录其位置与源项目。存在素材或制作文档时停止转换。 |
+| [project_ostfp_to_score](#project_ostfp_to_score) | 只将含素材项目中的乐谱交给另一应用。 | 提取当前乐谱，同时单独保留原始 OSTFP。 |
+| [read_lite_note_window](#read_lite_note_window) | 显示 Lite 旋律可见小节中的音符。 | 取得按 960 PPQ 展开的原始起止 tick、音高和明确指定的力度。 |
+| [restore_candidate_history_snapshot](#restore_candidate_history_snapshot) | 取回先前编辑时的项目。 | 读取指定历史成员中保存的原始 ZIP 字节。 |
+| [restore_candidate_migration_source](#restore_candidate_migration_source) | 从迁移结果中找回原来的 5.4 项目。 | 提取迁移时保留的原始数据，还原迁移前的文件。 |
+| [restore_draft_history_snapshot](#restore_draft_history_snapshot) | 取回先前编辑时的项目。 | 读取指定历史成员中保存的原始 ZIP 字节。 |
+| [restore_draft_migration_source](#restore_draft_migration_source) | 从迁移结果中找回原来的 5.4 项目。 | 提取迁移时保留的原始数据，还原迁移前的文件。 |
+| [RestoredDraftMigrationSource](#restoreddraftmigrationsource) | 从迁移结果中找回原来的 5.4 项目。 | 提取迁移时保留的原始数据，还原迁移前的文件。 |
+| [ScoreProjection](#scoreprojection) | 只将含素材项目中的乐谱交给另一应用。 | 提取当前乐谱，同时单独保留原始 OSTFP。 |
+| [validate_baseline_audio_render_projections](#validate_baseline_audio_render_projections) | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 |
+| [validate_draft_audio_render_migrations](#validate_draft_audio_render_migrations) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
+| [validate_draft_audio_render_score_edits](#validate_draft_audio_render_score_edits) | 检查乐谱元数据编辑后重新签发的渲染记录。 | 可针对单个对象或全部记录核对其与编辑前快照的联系。 |
+| [verify_baseline_audio_render_projection](#verify_baseline_audio_render_projection) | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 |
+| [verify_baseline_prepared_session_projection](#verify_baseline_prepared_session_projection) | 让另一位参与者复核面向 5.4 宿主的会话。 | 以 0.7 版重新生成状态历史。验证投影时需另行提供参与者列表。 |
+| [verify_candidate_audio_render_migration](#verify_candidate_audio_render_migration) | 核实迁移到候选格式的渲染依据。 | 用历史草案资料重现迁移，与目标 ZIP 逐字节比较。 |
+| [verify_draft_audio_render_migration](#verify_draft_audio_render_migration) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
+| [verify_draft_audio_render_score_edit](#verify_draft_audio_render_score_edit) | 检查乐谱元数据编辑后重新签发的渲染记录。 | 可针对单个对象或全部记录核对其与编辑前快照的联系。 |
+
 ## append_candidate_history_snapshot
 
 [EN](../../../../en/sdk/reference/python/migrate.md#append_candidate_history_snapshot) · [JA](../../../../ja/sdk/reference/python/migrate.md#append_candidate_history_snapshot) · [ES](../../../../es/sdk/reference/python/migrate.md#append_candidate_history_snapshot)
@@ -137,9 +233,11 @@ BaselineAudioRenderProjectionValidation
 
 **公开成员**
 
-- `verified: tuple[BaselineAudioRenderProjectionVerification, ...]`
-- `diagnostics: tuple[DraftAudioRenderMigrationDiagnostic, ...]`
-- `scope: str`
+| 声明 | 说明 |
+|---|---|
+| `verified: tuple[BaselineAudioRenderProjectionVerification, ...]` | — |
+| `diagnostics: tuple[DraftAudioRenderMigrationDiagnostic, ...]` | — |
+| `scope: str` | — |
 
 **使用的** [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections)
 
@@ -161,11 +259,13 @@ BaselineAudioRenderProjectionVerification
 
 **公开成员**
 
-- `render_id: str`
-- `source_render_id: str`
-- `draft_identity: ArtifactIdentity`
-- `baseline_identity: ArtifactIdentity`
-- `production_path: str`
+| 声明 | 说明 |
+|---|---|
+| `render_id: str` | — |
+| `source_render_id: str` | — |
+| `draft_identity: ArtifactIdentity` | — |
+| `baseline_identity: ArtifactIdentity` | — |
+| `production_path: str` | — |
 
 **使用的** [verify_baseline_audio_render_projection](migrate.md#verify_baseline_audio_render_projection)
 
@@ -187,8 +287,10 @@ BaselinePreparedSessionProjection
 
 **公开成员**
 
-- `participants: Sequence[dict[str, object]]`
-- `max_document_bytes: int`
+| 声明 | 说明 |
+|---|---|
+| `participants: Sequence[dict[str, object]]` | — |
+| `max_document_bytes: int` | — |
 
 **使用的** [author_baseline_projection_provenance](migrate.md#author_baseline_projection_provenance) · [project_candidate_ostfp_to_baseline](migrate.md#project_candidate_ostfp_to_baseline) · [project_draft_ostfp_to_baseline](migrate.md#project_draft_ostfp_to_baseline) · [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections) · [verify_baseline_audio_render_projection](migrate.md#verify_baseline_audio_render_projection)
 
@@ -210,12 +312,14 @@ BaselinePreparedSessionProjectionVerification
 
 **公开成员**
 
-- `baseline_identity: ArtifactIdentity`
-- `draft_identity: ArtifactIdentity`
-- `session_identity: ArtifactIdentity`
-- `source_session_identity: ArtifactIdentity`
-- `score_identity: ArtifactIdentity`
-- `anchor: dict[str, object]`
+| 声明 | 说明 |
+|---|---|
+| `baseline_identity: ArtifactIdentity` | — |
+| `draft_identity: ArtifactIdentity` | — |
+| `session_identity: ArtifactIdentity` | — |
+| `source_session_identity: ArtifactIdentity` | — |
+| `score_identity: ArtifactIdentity` | — |
+| `anchor: dict[str, object]` | — |
 
 **使用的** [verify_baseline_prepared_session_projection](migrate.md#verify_baseline_prepared_session_projection)
 
@@ -237,11 +341,13 @@ BaselineProjectionProvenance
 
 **公开成员**
 
-- `report: ByteSequence`
-- `report_identity: ArtifactIdentity`
-- `draft_identity: ArtifactIdentity`
-- `baseline_identity: ArtifactIdentity`
-- `score_identity: ArtifactIdentity`
+| 声明 | 说明 |
+|---|---|
+| `report: ByteSequence` | — |
+| `report_identity: ArtifactIdentity` | — |
+| `draft_identity: ArtifactIdentity` | — |
+| `baseline_identity: ArtifactIdentity` | — |
+| `score_identity: ArtifactIdentity` | — |
 
 **使用的** [author_baseline_projection_provenance](migrate.md#author_baseline_projection_provenance)
 
@@ -263,9 +369,11 @@ CandidateAudioRenderMigrationVerification
 
 **公开成员**
 
-- `source_history_id: str`
-- `source_identity: ArtifactIdentity`
-- `output_identity: ArtifactIdentity`
+| 声明 | 说明 |
+|---|---|
+| `source_history_id: str` | — |
+| `source_identity: ArtifactIdentity` | — |
+| `output_identity: ArtifactIdentity` | — |
 
 **使用的** [verify_candidate_audio_render_migration](migrate.md#verify_candidate_audio_render_migration)
 
@@ -287,11 +395,13 @@ CandidateOstfpMigration
 
 **公开成员**
 
-- `original: ByteSequence`
-- `original_identity: ArtifactIdentity`
-- `output: ByteSequence`
-- `output_identity: ArtifactIdentity`
-- `inspection: OstfpInspection`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `original_identity: ArtifactIdentity` | — |
+| `output: ByteSequence` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `inspection: OstfpInspection` | — |
 
 **使用的** [migrate_draft_ostfp_to_candidate](migrate.md#migrate_draft_ostfp_to_candidate)
 
@@ -401,10 +511,12 @@ DraftAudioRenderMigrationDiagnostic
 
 **公开成员**
 
-- `code: str`
-- `message: str`
-- `document_path: str`
-- `pointer: str`
+| 声明 | 说明 |
+|---|---|
+| `code: str` | — |
+| `message: str` | — |
+| `document_path: str` | — |
+| `pointer: str` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L565)
 
@@ -424,9 +536,11 @@ DraftAudioRenderMigrationValidation
 
 **公开成员**
 
-- `verified: tuple[DraftAudioRenderMigrationVerification, ...]`
-- `diagnostics: tuple[DraftAudioRenderMigrationDiagnostic, ...]`
-- `scope: str`
+| 声明 | 说明 |
+|---|---|
+| `verified: tuple[DraftAudioRenderMigrationVerification, ...]` | — |
+| `diagnostics: tuple[DraftAudioRenderMigrationDiagnostic, ...]` | — |
+| `scope: str` | — |
 
 **使用的** [validate_draft_audio_render_migrations](migrate.md#validate_draft_audio_render_migrations) · [validate_draft_audio_render_score_edits](migrate.md#validate_draft_audio_render_score_edits)
 
@@ -448,12 +562,14 @@ DraftAudioRenderMigrationVerification
 
 **公开成员**
 
-- `render_id: str`
-- `original_render_id: str`
-- `source_history_id: str`
-- `production_path: str`
-- `history_identity: ArtifactIdentity`
-- `output_identity: ArtifactIdentity`
+| 声明 | 说明 |
+|---|---|
+| `render_id: str` | — |
+| `original_render_id: str` | — |
+| `source_history_id: str` | — |
+| `production_path: str` | — |
+| `history_identity: ArtifactIdentity` | — |
+| `output_identity: ArtifactIdentity` | — |
 
 **使用的** [verify_draft_audio_render_migration](migrate.md#verify_draft_audio_render_migration) · [verify_draft_audio_render_score_edit](migrate.md#verify_draft_audio_render_score_edit)
 
@@ -475,8 +591,10 @@ DraftAudioRenderProvenanceDiagnostic
 
 **公开成员**
 
-- `hop_index: int`
-- `render_id: str`
+| 声明 | 说明 |
+|---|---|
+| `hop_index: int` | — |
+| `render_id: str` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L813)
 
@@ -496,7 +614,9 @@ DraftAudioRenderProvenanceHop
 
 **公开成员**
 
-- `kind: str`
+| 声明 | 说明 |
+|---|---|
+| `kind: str` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L808)
 
@@ -516,12 +636,14 @@ DraftAudioRenderProvenanceInspection
 
 **公开成员**
 
-- `status: str`
-- `hops: tuple[DraftAudioRenderProvenanceHop, ...]`
-- `render_id: str`
-- `history_archive_bytes: int`
-- `history_expanded_bytes: int`
-- `diagnostic: DraftAudioRenderProvenanceDiagnostic | None`
+| 声明 | 说明 |
+|---|---|
+| `status: str` | — |
+| `hops: tuple[DraftAudioRenderProvenanceHop, ...]` | — |
+| `render_id: str` | — |
+| `history_archive_bytes: int` | — |
+| `history_expanded_bytes: int` | — |
+| `diagnostic: DraftAudioRenderProvenanceDiagnostic \| None` | — |
 
 **使用的** [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance)
 
@@ -543,10 +665,12 @@ DraftAudioRenderProvenanceLimits
 
 **公开成员**
 
-- `history_limits: OstfpLimits`
-- `max_hops: int`
-- `max_total_archive_bytes: int`
-- `max_total_expanded_bytes: int`
+| 声明 | 说明 |
+|---|---|
+| `history_limits: OstfpLimits` | — |
+| `max_hops: int` | — |
+| `max_total_archive_bytes: int` | — |
+| `max_total_expanded_bytes: int` | — |
 
 **使用的** [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance)
 
@@ -568,11 +692,13 @@ DraftCoreBaselineProjection
 
 **公开成员**
 
-- `original: ByteSequence`
-- `original_identity: ArtifactIdentity`
-- `output: ByteSequence`
-- `output_identity: ArtifactIdentity`
-- `inspection: CoreInspection`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `original_identity: ArtifactIdentity` | — |
+| `output: ByteSequence` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `inspection: CoreInspection` | — |
 
 **使用的** [project_candidate_core_to_baseline](migrate.md#project_candidate_core_to_baseline) · [project_draft_core_to_baseline](migrate.md#project_draft_core_to_baseline)
 
@@ -594,9 +720,11 @@ DraftHistoryProjectInspection
 
 **公开成员**
 
-- `entry: NativeHistoryEntry`
-- `project: OstfpMigrationSource`
-- `evidence_profiles: tuple[MigrationProfileDeclaration, ...]`
+| 声明 | 说明 |
+|---|---|
+| `entry: NativeHistoryEntry` | — |
+| `project: OstfpMigrationSource` | — |
+| `evidence_profiles: tuple[MigrationProfileDeclaration, ...]` | — |
 
 **使用的** [inspect_draft_history_project](migrate.md#inspect_draft_history_project)
 
@@ -618,8 +746,10 @@ DraftHistorySnapshotInspection
 
 **公开成员**
 
-- `entry: NativeHistoryEntry`
-- `project: OstfpInspection`
+| 声明 | 说明 |
+|---|---|
+| `entry: NativeHistoryEntry` | — |
+| `project: OstfpInspection` | — |
 
 **使用的** [inspect_draft_history_snapshot](migrate.md#inspect_draft_history_snapshot)
 
@@ -641,12 +771,14 @@ DraftOstfpBaselineCompanionBlocker
 
 **公开成员**
 
-- `code: str`
-- `path: str`
-- `role: str`
-- `version: str`
-- `document_path: str`
-- `pointer: str`
+| 声明 | 说明 |
+|---|---|
+| `code: str` | — |
+| `path: str` | — |
+| `role: str` | — |
+| `version: str` | — |
+| `document_path: str` | — |
+| `pointer: str` | — |
 
 **使用的** [extract_draft_ostfp_baseline_blocked_companions](migrate.md#extract_draft_ostfp_baseline_blocked_companions)
 
@@ -668,10 +800,12 @@ DraftOstfpBaselineCompanionInspection
 
 **公开成员**
 
-- `original: ByteSequence`
-- `original_identity: ArtifactIdentity`
-- `blockers: tuple[DraftOstfpBaselineCompanionBlocker, ...]`
-- `scope: str`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `original_identity: ArtifactIdentity` | — |
+| `blockers: tuple[DraftOstfpBaselineCompanionBlocker, ...]` | — |
+| `scope: str` | — |
 
 **使用的** [inspect_draft_ostfp_baseline_companions](migrate.md#inspect_draft_ostfp_baseline_companions)
 
@@ -693,14 +827,16 @@ DraftOstfpBaselineProjection
 
 **公开成员**
 
-- `original: ByteSequence`
-- `original_identity: ArtifactIdentity`
-- `output: ByteSequence`
-- `output_identity: ArtifactIdentity`
-- `inspection: OstfpInspection`
-- `omitted_history_ids: tuple[str, ...]`
-- `prepared_session: BaselinePreparedSession | None`
-- `archived_evidence: tuple['DraftOstfpBlockedCompanion', ...]`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `original_identity: ArtifactIdentity` | — |
+| `output: ByteSequence` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `inspection: OstfpInspection` | — |
+| `omitted_history_ids: tuple[str, ...]` | — |
+| `prepared_session: BaselinePreparedSession \| None` | — |
+| `archived_evidence: tuple['DraftOstfpBlockedCompanion', ...]` | — |
 
 **使用的** [project_candidate_ostfp_to_baseline](migrate.md#project_candidate_ostfp_to_baseline) · [project_draft_ostfp_to_baseline](migrate.md#project_draft_ostfp_to_baseline)
 
@@ -722,9 +858,11 @@ DraftOstfpBlockedCompanion
 
 **公开成员**
 
-- `blocker: _CompanionBlocker`
-- `bytes: ByteSequence`
-- `identity: ArtifactIdentity`
+| 声明 | 说明 |
+|---|---|
+| `blocker: _CompanionBlocker` | — |
+| `bytes: ByteSequence` | — |
+| `identity: ArtifactIdentity` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1432)
 
@@ -744,11 +882,13 @@ DraftOstfpBlockedCompanionExtraction
 
 **公开成员**
 
-- `original: ByteSequence`
-- `original_identity: ArtifactIdentity`
-- `entries: tuple[DraftOstfpBlockedCompanion[_CompanionBlocker], ...]`
-- `extracted_bytes: int`
-- `scope: str`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `original_identity: ArtifactIdentity` | — |
+| `entries: tuple[DraftOstfpBlockedCompanion[_CompanionBlocker], ...]` | — |
+| `extracted_bytes: int` | — |
+| `scope: str` | — |
 
 **使用的** [extract_draft_ostfp_baseline_blocked_companions](migrate.md#extract_draft_ostfp_baseline_blocked_companions) · [extract_ostfp_migration_review_companions](migrate.md#extract_ostfp_migration_review_companions)
 
@@ -884,12 +1024,14 @@ HistoricalGenerationCandidate
 
 **公开成员**
 
-- `document_path: str`
-- `candidate_id: str`
-- `request_id: str | None`
-- `base: HistoricalGenerationContext | None`
-- `output: HistoricalGenerationContext | None`
-- `diagnostic: Diagnostic | None`
+| 声明 | 说明 |
+|---|---|
+| `document_path: str` | — |
+| `candidate_id: str` | — |
+| `request_id: str \| None` | — |
+| `base: HistoricalGenerationContext \| None` | — |
+| `output: HistoricalGenerationContext \| None` | — |
+| `diagnostic: Diagnostic \| None` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L156)
 
@@ -909,12 +1051,14 @@ HistoricalGenerationContext
 
 **公开成员**
 
-- `document_path: str`
-- `context_id: str`
-- `was_active: bool`
-- `project_resource_id: str`
-- `snapshot_identity: ArtifactIdentity | None`
-- `diagnostic: Diagnostic | None`
+| 声明 | 说明 |
+|---|---|
+| `document_path: str` | — |
+| `context_id: str` | — |
+| `was_active: bool` | — |
+| `project_resource_id: str` | — |
+| `snapshot_identity: ArtifactIdentity \| None` | — |
+| `diagnostic: Diagnostic \| None` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L138)
 
@@ -934,10 +1078,12 @@ HistoricalGenerationRequest
 
 **公开成员**
 
-- `document_path: str`
-- `request_id: str`
-- `base: HistoricalGenerationContext | None`
-- `diagnostic: Diagnostic | None`
+| 声明 | 说明 |
+|---|---|
+| `document_path: str` | — |
+| `request_id: str` | — |
+| `base: HistoricalGenerationContext \| None` | — |
+| `diagnostic: Diagnostic \| None` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L148)
 
@@ -1067,7 +1213,9 @@ LiteCollapseError
 
 **公开成员**
 
-- `__init__(self, pointer: str, reason: LiteCollapseReason, document_path: str | None=None, issues: tuple[LiteCollapseIssue, ...] | None=None, truncated: bool=False) -> None`
+| 声明 | 说明 |
+|---|---|
+| `__init__(self, pointer: str, reason: LiteCollapseReason, document_path: str \| None=None, issues: tuple[LiteCollapseIssue, ...] \| None=None, truncated: bool=False) -> None` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L472) · [操作约定](../../API_REFERENCE.md#lite-expansion)
 
@@ -1087,9 +1235,11 @@ LiteCollapseIssue
 
 **公开成员**
 
-- `pointer: str`
-- `reason: LiteCollapseReason`
-- `document_path: str | None`
+| 声明 | 说明 |
+|---|---|
+| `pointer: str` | — |
+| `reason: LiteCollapseReason` | — |
+| `document_path: str \| None` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L463)
 
@@ -1125,8 +1275,10 @@ LiteConversionLocations
 
 **公开成员**
 
-- `source_uri: str`
-- `output_uri: str`
+| 声明 | 说明 |
+|---|---|
+| `source_uri: str` | — |
+| `output_uri: str` | — |
 
 **使用的** [convert_core_to_lite](migrate.md#convert_core_to_lite) · [convert_lite_to_core](migrate.md#convert_lite_to_core) · [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) · [project_core_to_lite](migrate.md#project_core_to_lite) · [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
 
@@ -1148,11 +1300,13 @@ LiteCoreConversion
 
 **公开成员**
 
-- `original: ByteSequence`
-- `output: ByteSequence`
-- `source_identity: ArtifactIdentity`
-- `output_identity: ArtifactIdentity`
-- `report: dict[str, object] | None`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `source_identity: ArtifactIdentity` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `report: dict[str, object] \| None` | — |
 
 **使用的** [convert_core_to_lite](migrate.md#convert_core_to_lite) · [convert_lite_to_core](migrate.md#convert_lite_to_core) · [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) · [project_core_to_lite](migrate.md#project_core_to_lite) · [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
 
@@ -1174,8 +1328,10 @@ LiteExpansion
 
 **公开成员**
 
-- `original: ByteSequence`
-- `core: dict[str, object]`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `core: dict[str, object]` | — |
 
 **使用的** [expand_lite_bytes](migrate.md#expand_lite_bytes)
 
@@ -1215,12 +1371,14 @@ LiteWindowNote
 
 **公开成员**
 
-- `id: str`
-- `clip_id: str`
-- `start_tick: int`
-- `end_tick: int`
-- `pitch: int`
-- `velocity: int | None`
+| 声明 | 说明 |
+|---|---|
+| `id: str` | — |
+| `clip_id: str` | — |
+| `start_tick: int` | — |
+| `end_tick: int` | — |
+| `pitch: int` | — |
+| `velocity: int \| None` | — |
 
 **使用的** [read_lite_note_window](migrate.md#read_lite_note_window)
 
@@ -1378,10 +1536,12 @@ MigratedGenerationContext
 
 **公开成员**
 
-- `historical: HistoricalGenerationContext`
-- `migration: 'NativeOstfpMigration'`
-- `context: ByteSequence`
-- `context_identity: ArtifactIdentity`
+| 声明 | 说明 |
+|---|---|
+| `historical: HistoricalGenerationContext` | — |
+| `migration: 'NativeOstfpMigration'` | — |
+| `context: ByteSequence` | — |
+| `context_identity: ArtifactIdentity` | — |
 
 **使用的** [author_migrated_generation_context](migrate.md#author_migrated_generation_context)
 
@@ -1403,10 +1563,12 @@ MigratedGenerationRequest
 
 **公开成员**
 
-- `lineage: dict[str, object]`
-- `binding: dict[str, object]`
-- `request: ByteSequence`
-- `request_identity: ArtifactIdentity`
+| 声明 | 说明 |
+|---|---|
+| `lineage: dict[str, object]` | — |
+| `binding: dict[str, object]` | — |
+| `request: ByteSequence` | — |
+| `request_identity: ArtifactIdentity` | — |
 
 **使用的** [author_migrated_generation_request](migrate.md#author_migrated_generation_request)
 
@@ -1428,10 +1590,12 @@ MigratedReproducibilitySubject
 
 **公开成员**
 
-- `migration: NativeOstfpMigration`
-- `evidence: ByteSequence`
-- `evidence_identity: ArtifactIdentity`
-- `historical_document_identity: ArtifactIdentity`
+| 声明 | 说明 |
+|---|---|
+| `migration: NativeOstfpMigration` | — |
+| `evidence: ByteSequence` | — |
+| `evidence_identity: ArtifactIdentity` | — |
+| `historical_document_identity: ArtifactIdentity` | — |
 
 **使用的** [author_migrated_reproducibility_subject](migrate.md#author_migrated_reproducibility_subject)
 
@@ -1453,11 +1617,13 @@ NativeCoreMigration
 
 **公开成员**
 
-- `original: ByteSequence`
-- `original_identity: ArtifactIdentity`
-- `output: ByteSequence`
-- `output_identity: ArtifactIdentity`
-- `inspection: CoreInspection`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `original_identity: ArtifactIdentity` | — |
+| `output: ByteSequence` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `inspection: CoreInspection` | — |
 
 **使用的** [migrate_core_to_native_draft](migrate.md#migrate_core_to_native_draft) · [migrate_draft_core_to_candidate](migrate.md#migrate_draft_core_to_candidate)
 
@@ -1479,10 +1645,12 @@ NativeOstfpMigration
 
 **公开成员**
 
-- `plan: NativeOstfpMigrationPlan`
-- `output: ByteSequence`
-- `output_identity: ArtifactIdentity`
-- `inspection: OstfpInspection`
+| 声明 | 说明 |
+|---|---|
+| `plan: NativeOstfpMigrationPlan` | — |
+| `output: ByteSequence` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `inspection: OstfpInspection` | — |
 
 **使用的** [migrate_ostfp_to_native_draft](migrate.md#migrate_ostfp_to_native_draft)
 
@@ -1504,16 +1672,18 @@ NativeOstfpMigrationPlan
 
 **公开成员**
 
-- `original: ByteSequence`
-- `history_identity: ArtifactIdentity`
-- `eligible: bool`
-- `blockers: tuple[MigrationBlocker, ...]`
-- `reissue_audio_renders: bool`
-- `archive_reproducibility_path: str | None`
-- `archive_generation_path: str | None`
-- `archive_optional_supplement_path: str | None`
-- `target_score_version: str`
-- `target_package_version: str`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `history_identity: ArtifactIdentity` | — |
+| `eligible: bool` | — |
+| `blockers: tuple[MigrationBlocker, ...]` | — |
+| `reissue_audio_renders: bool` | — |
+| `archive_reproducibility_path: str \| None` | — |
+| `archive_generation_path: str \| None` | — |
+| `archive_optional_supplement_path: str \| None` | — |
+| `target_score_version: str` | — |
+| `target_package_version: str` | — |
 
 **使用的** [plan_native_ostfp_migration](migrate.md#plan_native_ostfp_migration)
 
@@ -1535,10 +1705,12 @@ OstfpGenerationReissuePlan
 
 **公开成员**
 
-- `plan: NativeOstfpMigrationPlan`
-- `contexts: tuple[HistoricalGenerationContext, ...]`
-- `requests: tuple[HistoricalGenerationRequest, ...]`
-- `candidates: tuple[HistoricalGenerationCandidate, ...]`
+| 声明 | 说明 |
+|---|---|
+| `plan: NativeOstfpMigrationPlan` | — |
+| `contexts: tuple[HistoricalGenerationContext, ...]` | — |
+| `requests: tuple[HistoricalGenerationRequest, ...]` | — |
+| `candidates: tuple[HistoricalGenerationCandidate, ...]` | — |
 
 **使用的** [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue)
 
@@ -1560,10 +1732,12 @@ OstfpMigrationEvidence
 
 **公开成员**
 
-- `path: str`
-- `original: ByteSequence`
-- `identity: ArtifactIdentity`
-- `resources: tuple[OstfpMigrationEvidenceResource, ...]`
+| 声明 | 说明 |
+|---|---|
+| `path: str` | — |
+| `original: ByteSequence` | — |
+| `identity: ArtifactIdentity` | — |
+| `resources: tuple[OstfpMigrationEvidenceResource, ...]` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L94)
 
@@ -1583,9 +1757,11 @@ OstfpMigrationEvidenceBinding
 
 **公开成员**
 
-- `asset_id: str`
-- `asset_path: str`
-- `original: ByteSequence`
+| 声明 | 说明 |
+|---|---|
+| `asset_id: str` | — |
+| `asset_path: str` | — |
+| `original: ByteSequence` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L75)
 
@@ -1605,8 +1781,10 @@ OstfpMigrationEvidenceExtraction
 
 **公开成员**
 
-- `plan: NativeOstfpMigrationPlan`
-- `evidence: tuple[OstfpMigrationEvidence, ...]`
+| 声明 | 说明 |
+|---|---|
+| `plan: NativeOstfpMigrationPlan` | — |
+| `evidence: tuple[OstfpMigrationEvidence, ...]` | — |
 
 **使用的** [extract_ostfp_migration_evidence](migrate.md#extract_ostfp_migration_evidence)
 
@@ -1628,14 +1806,16 @@ OstfpMigrationEvidenceResource
 
 **公开成员**
 
-- `resource_id: str`
-- `resource_kind: str`
-- `kind: str`
-- `uri: str`
-- `identity: ArtifactIdentity`
-- `media_type: str`
-- `dependencies: tuple[str, ...]`
-- `binding: OstfpMigrationEvidenceBinding | None`
+| 声明 | 说明 |
+|---|---|
+| `resource_id: str` | — |
+| `resource_kind: str` | — |
+| `kind: str` | — |
+| `uri: str` | — |
+| `identity: ArtifactIdentity` | — |
+| `media_type: str` | — |
+| `dependencies: tuple[str, ...]` | — |
+| `binding: OstfpMigrationEvidenceBinding \| None` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L82)
 
@@ -1967,10 +2147,12 @@ RestoredDraftMigrationSource
 
 **公开成员**
 
-- `original: ByteSequence`
-- `history_id: str`
-- `output: ByteSequence`
-- `output_identity: ArtifactIdentity`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `history_id: str` | — |
+| `output: ByteSequence` | — |
+| `output_identity: ArtifactIdentity` | — |
 
 **使用的** [append_candidate_history_snapshot](migrate.md#append_candidate_history_snapshot) · [restore_candidate_history_snapshot](migrate.md#restore_candidate_history_snapshot) · [restore_candidate_migration_source](migrate.md#restore_candidate_migration_source) · [restore_draft_history_snapshot](migrate.md#restore_draft_history_snapshot) · [restore_draft_migration_source](migrate.md#restore_draft_migration_source)
 
@@ -1992,11 +2174,13 @@ ScoreProjection
 
 **公开成员**
 
-- `original_package: ByteSequence`
-- `output: ByteSequence`
-- `omitted_member_paths: tuple[str, ...]`
-- `unresolved_external_asset_ids: tuple[str, ...]`
-- `direction: str`
+| 声明 | 说明 |
+|---|---|
+| `original_package: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `omitted_member_paths: tuple[str, ...]` | — |
+| `unresolved_external_asset_ids: tuple[str, ...]` | — |
+| `direction: str` | — |
 
 **使用的** [project_ostfp_to_score](migrate.md#project_ostfp_to_score)
 

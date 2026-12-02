@@ -11,6 +11,64 @@
 
 [当前编程语言索引](README.md)
 
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [adoptDraftDspFallbackReplacement](#adoptdraftdspfallbackreplacement) | 采纳使用 DSP 替代渲染的生成候选。 | 核对备用素材及其绑定，再继续受支持的采纳操作。 |
+| [adoptDraftGenerationCandidate](#adoptdraftgenerationcandidate) | 将已检查的生成候选采纳到项目中。 | 核对采纳条件并取得采纳后的状态。仅需检查时使用验证操作。 |
+| [adoptDraftRenderReplacementCandidate](#adoptdraftrenderreplacementcandidate) | 将旧渲染替换为已核实的候选。 | 取得受支持渲染替换的采纳状态。 |
+| [AiConnectionManager](#aiconnectionmanager) | 在 DAW 或插件中复用已授权的 AI 连接，并在断开后查询同一任务。 | 校验调用方、提供方和范围，拒绝断开后到达的旧响应并防止重复提交。 |
+| [attachBaselineGenerationContext](#attachbaselinegenerationcontext) | 将已创建的 5.4 生成 Context 随项目交付。 | 得到包含指定 Context 的包，供其他应用重新读取。 |
+| [authorBaselineGenerationContext](#authorbaselinegenerationcontext) | 向 5.4 生成服务明确本次输入的歌曲。 | 创建绑定到指定歌曲快照的 Context 文档。 |
+| [authorDraftGenerationCandidate](#authordraftgenerationcandidate) | 将 AI 编曲作为候选方案交给对方比较或采纳。 | 创建或检查候选文档及相关资料。生成音符或音频由调用方负责。 |
+| [authorDraftGenerationOutcome](#authordraftgenerationoutcome) | 记录生成请求返回了哪个候选结果。 | 创建 Outcome，或将其与传入的请求及候选资料核对。 |
+| [authorDraftGenerationRequest](#authordraftgenerationrequest) | 为一首歌创建生成请求，并在接收端核对来源。 | 可创建 Request，或核对请求与所提供 Context 和 ZIP 的对应关系。 |
+| [commitGenerationProviderCandidate](#commitgenerationprovidercandidate) | 将服务返回的生成候选记录到任务。 | 取得提交结果，并交付关联到请求的候选。 |
+| [commitGenerationProviderJobState](#commitgenerationproviderjobstate) | 在生成服务中提交进度或结束状态。 | 取得已提交的状态更新，以供后续查询。 |
+| [commitGenerationProviderSubmit](#commitgenerationprovidersubmit) | 记录生成服务已受理的请求。 | 取得已提交的受理结果，供之后查询任务。 |
+| [compareCandidateFrameDurationLimit](#comparecandidateframedurationlimit) | 检查一段演奏是否符合生成请求的时长限制。 | 可按受支持的时间轴，用帧、原谱区间或演奏 Visit 的长度核对限制。 |
+| [compareCandidateSourceDurationLimit](#comparecandidatesourcedurationlimit) | 检查一段演奏是否符合生成请求的时长限制。 | 可按受支持的时间轴，用帧、原谱区间或演奏 Visit 的长度核对限制。 |
+| [compareDraftVisitDurationLimit](#comparedraftvisitdurationlimit) | 检查一段演奏是否符合生成请求的时长限制。 | 可按受支持的时间轴，用帧、原谱区间或演奏 Visit 的长度核对限制。 |
+| [correlateGenerationCandidate](#correlategenerationcandidate) | 核对候选编曲是否来自预期的任务。 | 读取候选标识，检查其与原请求及任务的对应关系。 |
+| [correlateGenerationOffer](#correlategenerationoffer) | 检查服务提供的条件是否符合请求。 | 根据能力匹配结果选择请求接收方。 |
+| [createGenerationExchangeAiAdapter](#creategenerationexchangeaiadapter) | 通过共用的 AI 连接发送已批准的 Generation Exchange 请求。 | 创建适配器，发送固定的 Submit 并关联同一请求的状态与取消。 |
+| [DraftCandidateReportReissueError](#draftcandidatereportreissueerror) | 查明为何无法为替换后的候选重新签发报告。 | 调用方可区分阻碍重新签发的错误。 |
+| [DraftGenerationArtifacts](#draftgenerationartifacts) | 将 AI 编曲作为候选方案交给对方比较或采纳。 | 创建或检查候选文档及相关资料。生成音符或音频由调用方负责。 |
+| [DraftGenerationInput](#draftgenerationinput) | 确定生成任务输入前，核对文档与歌曲。 | 检查指定版本的生成 Context 或输入绑定，识别被引用的歌曲。 |
+| [GenerationCandidateDiagnostic](#generationcandidatediagnostic) | 向用户显示生成失败或候选问题。 | 读取通知或候选关联的诊断，与相应任务或候选一起展示。 |
+| [GenerationProjectArtifactInspection](#generationprojectartifactinspection) | 检查生成交换引用的项目资料。 | 检查传入资料，以便与候选或请求中的引用比对。 |
+| [GenerationProviderJob](#generationproviderjob) | 从客户端或生成服务跟踪任务。 | 处理状态和回复时保持请求与任务的对应关系。 |
+| [GenerationSubmissionLedger](#generationsubmissionledger) | 处理重复发送的生成请求。 | 根据受理历史及判定，将本次提交与先前提交关联起来。 |
+| [initializeDraftAdoption](#initializedraftadoption) | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 |
+| [inspectCandidateGenerationInput](#inspectcandidategenerationinput) | 确定生成任务输入前，核对文档与歌曲。 | 检查指定版本的生成 Context 或输入绑定，识别被引用的歌曲。 |
+| [inspectDraftCandidateRenderDependencies](#inspectdraftcandidaterenderdependencies) | 采纳生成的渲染前检查其依赖哪些素材和文档。 | 列出候选所引用的依赖，据此确定验证输入。 |
+| [inspectEditionGenerationContext](#inspecteditiongenerationcontext) | 确定生成任务输入前，核对文档与歌曲。 | 检查指定版本的生成 Context 或输入绑定，识别被引用的歌曲。 |
+| [inspectGenerationCancellationReply](#inspectgenerationcancellationreply) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
+| [inspectGenerationCandidateBinding](#inspectgenerationcandidatebinding) | 核对候选编曲是否来自预期的任务。 | 读取候选标识，检查其与原请求及任务的对应关系。 |
+| [inspectGenerationCapabilities](#inspectgenerationcapabilities) | 选择可接收生成请求的服务。 | 读取服务商声明的功能和支持条件。 |
+| [inspectGenerationClientJob](#inspectgenerationclientjob) | 从客户端或生成服务跟踪任务。 | 处理状态和回复时保持请求与任务的对应关系。 |
+| [inspectGenerationDiagnostic](#inspectgenerationdiagnostic) | 向用户显示生成失败或候选问题。 | 读取通知或候选关联的诊断，与相应任务或候选一起展示。 |
+| [inspectGenerationJobHistory](#inspectgenerationjobhistory) | 追踪生成任务的状态变更。 | 按记录查看状态转换、中途更新和最终结果。 |
+| [inspectGenerationJobState](#inspectgenerationjobstate) | 在耗时的生成任务中显示进度。 | 读取任务状态、进度与更新信息以供显示。 |
+| [inspectGenerationProjectArtifact](#inspectgenerationprojectartifact) | 检查生成交换引用的项目资料。 | 检查传入资料，以便与候选或请求中的引用比对。 |
+| [inspectGenerationStatusReply](#inspectgenerationstatusreply) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
+| [inspectGenerationSubmission](#inspectgenerationsubmission) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
+| [inspectGenerationSubmitBinding](#inspectgenerationsubmitbinding) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
+| [projectOstfpMusicalSnapshot](#projectostfpmusicalsnapshot) | 把当前制作状态中的音乐数据交给 AI。 | 取得基于乐谱、有效演奏表情和 DSP 等的快照。若传输整个项目，请使用完整项目清单。 |
+| [readDraftAdoption](#readdraftadoption) | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 |
+| [readGenerationProviderSubmission](#readgenerationprovidersubmission) | 恢复提供方已接受生成请求后丢失的回复。 | 读取与已认证请求者及原始 Submit 字节完全匹配的已保存任务，以恢复回复而无须创建新任务。 |
+| [respondGenerationProviderJob](#respondgenerationproviderjob) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
+| [restoreGenerationProviderCheckpoint](#restoregenerationprovidercheckpoint) | 生成服务中断后恢复受理状态和任务。 | 保存检查点，重启时恢复服务记录。 |
+| [saveGenerationProviderCheckpoint](#savegenerationprovidercheckpoint) | 生成服务中断后恢复受理状态和任务。 | 保存检查点，重启时恢复服务记录。 |
+| [validateBaselineActiveGenerationContext](#validatebaselineactivegenerationcontext) | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 |
+| [validateGenerationCandidate](#validategenerationcandidate) | 将 AI 编曲作为候选方案交给对方比较或采纳。 | 创建或检查候选文档及相关资料。生成音符或音频由调用方负责。 |
+| [verifyDraftCandidateRenderReplacement](#verifydraftcandidaterenderreplacement) | 采纳渲染替换提案前检查其影响。 | 核对受支持的依赖和包差异，已保存的音频也是检查对象。 |
+| [verifyDraftGenerationNoteScope](#verifydraftgenerationnotescope) | 采纳局部编曲前核对改动是否限于允许范围。 | 检查音符范围或包差异，以判断是否采纳候选。 |
+| [verifyDraftGenerationOutcome](#verifydraftgenerationoutcome) | 记录生成请求返回了哪个候选结果。 | 创建 Outcome，或将其与传入的请求及候选资料核对。 |
+| [verifyDraftGenerationPackageScope](#verifydraftgenerationpackagescope) | 采纳局部编曲前核对改动是否限于允许范围。 | 检查音符范围或包差异，以判断是否采纳候选。 |
+| [verifyDraftGenerationRequest](#verifydraftgenerationrequest) | 为一首歌创建生成请求，并在接收端核对来源。 | 可创建 Request，或核对请求与所提供 Context 和 ZIP 的对应关系。 |
+| [verifyDraftRenderReplacementPackageScope](#verifydraftrenderreplacementpackagescope) | 采纳渲染替换提案前检查其影响。 | 核对受支持的依赖和包差异，已保存的音频也是检查对象。 |
+| [verifyGenerationRequestMember](#verifygenerationrequestmember) | 核对另行收到的生成请求与包中所存的请求是否相同。 | 按明确指定的成员路径比对 Request 字节。 |
+
 ## adoptDraftDspFallbackReplacement
 
 [EN](../../../../en/sdk/reference/typescript/generation.md#adoptdraftdspfallbackreplacement) · [JA](../../../../ja/sdk/reference/typescript/generation.md#adoptdraftdspfallbackreplacement) · [ES](../../../../es/sdk/reference/typescript/generation.md#adoptdraftdspfallbackreplacement)
@@ -74,6 +132,34 @@ adoptDraftRenderReplacementCandidate(storage: EfficientCheckpointStorage, namesp
 **返回值** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "adopted"; receipt: AdoptionReceipt; replayed: true; }> | Readonly<...>>`
 
 [声明](../../../../../../sdk/typescript/src/native-adoption.ts#L75) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L808)
+
+## AiConnectionManager
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#aiconnectionmanager) · [JA](../../../../ja/sdk/reference/typescript/generation.md#aiconnectionmanager) · [ES](../../../../es/sdk/reference/typescript/generation.md#aiconnectionmanager)
+
+**使用场景**　在 DAW 或插件中复用已授权的 AI 连接，并在断开后查询同一任务。
+
+**可以获得什么**　校验调用方、提供方和范围，拒绝断开后到达的旧响应并防止重复提交。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [DAW 扩展](../../../../../OVERVIEW.zh.md#daw-extensions)
+
+在受信任的应用中管理 AI 适配器的连接。网络与凭据由集成方处理。
+
+~~~typescript
+AiConnectionManager
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `connect(grant: Grant, transport: Transport): string` | 登记已授权的提供方与范围，并取得绑定调用方的连接 ID。 注册已授权、已协商的许可及已绑定到提供方的适配器。 |
+| `disconnect(clientId: string, connectionId: string): void` | 立即撤销授权。提供方上的任务可能继续运行。 |
+| `submit(clientId: string, connectionId: string, request: ApprovedRequest): Promise<Job>` | 发送获准的数据并检查返回任务的状态。 发送应用已批准披露的不可变字节。 |
+| `status(clientId: string, connectionId: string, requestId: string): Promise<Job>` | 查询同一请求与提供方任务，无须启动新的生成。 用同一客户端、连接路径和范围的有效授权查询已有任务。 |
+| `cancel(clientId: string, connectionId: string, requestId: string): Promise<Job>` | 请求提供方取消，并确认是否已收到取消结果。 请求取消。只有提供方返回 cancelled 才表示取消已确认。 |
+
+[声明](../../../../../../sdk/typescript/src/ai-connection.ts#L28) · [操作约定](../../API_REFERENCE.md#manage-a-shared-ai-connection)
 
 ## attachBaselineGenerationContext
 
@@ -227,7 +313,7 @@ commitGenerationProviderJobState(storage: EfficientCheckpointStorage, storageKey
 
 **返回值** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "replayed"; revision: string; jobState: ByteSequence; }> | Readonly<...>>`
 
-[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2292) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L306)
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2292) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L102)
 
 ## commitGenerationProviderSubmit
 
@@ -249,7 +335,7 @@ commitGenerationProviderSubmit(storage: EfficientCheckpointStorage, storageKey: 
 
 **返回值** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "rejected"; response: ByteSequence; }> | Readonly<{ ...; }>>`
 
-[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2133) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L201)
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2133) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L33)
 
 ## compareCandidateFrameDurationLimit
 
@@ -361,6 +447,28 @@ correlateGenerationOffer(discovery: ReturnType<typeof inspectGenerationCapabilit
 
 [声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1297) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L33)
 
+## createGenerationExchangeAiAdapter
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#creategenerationexchangeaiadapter) · [JA](../../../../ja/sdk/reference/typescript/generation.md#creategenerationexchangeaiadapter) · [ES](../../../../es/sdk/reference/typescript/generation.md#creategenerationexchangeaiadapter)
+
+**使用场景**　通过共用的 AI 连接发送已批准的 Generation Exchange 请求。
+
+**可以获得什么**　创建适配器，发送固定的 Submit 并关联同一请求的状态与取消。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [DAW 扩展](../../../../../OVERVIEW.zh.md#daw-extensions)
+
+将已授权且固定的 Generation Exchange 1.1 Submit 绑定到 AI 连接适配器。
+
+~~~typescript
+createGenerationExchangeAiAdapter(binding: Binding, scopeId: string, maxMessageBytes: number, exchange: (message: ByteSequence) => Promise<ByteSequence>, nextMessageId: () => string, recoverSubmission?: (original: ByteSequence) => Promise<ByteSequence | undefined>): Transport
+~~~
+
+**调用方式** `createGenerationExchangeAiAdapter(binding, scopeId, maxMessageBytes, exchange, nextMessageId, recoverSubmission)`
+
+**返回值** `Transport`
+
+[声明](../../../../../../sdk/typescript/src/generation-ai-adapter.ts#L15) · [操作约定](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L28)
+
 ## DraftCandidateReportReissueError
 
 [EN](../../../../en/sdk/reference/typescript/generation.md#draftcandidatereportreissueerror) · [JA](../../../../ja/sdk/reference/typescript/generation.md#draftcandidatereportreissueerror) · [ES](../../../../es/sdk/reference/typescript/generation.md#draftcandidatereportreissueerror)
@@ -377,9 +485,11 @@ DraftCandidateReportReissueError
 
 **公开成员**
 
-- `documentPath: string`
-- `fields: readonly string[]`
-- `constructor(documentPath: string, fields: readonly string[]): DraftCandidateReportReissueError`
+| 声明 | 说明 |
+|---|---|
+| `documentPath: string` | — |
+| `fields: readonly string[]` | — |
+| `constructor(documentPath: string, fields: readonly string[]): DraftCandidateReportReissueError` | — |
 
 [声明](../../../../../../sdk/typescript/src/native-generation.ts#L507) · [操作约定](../../API_REFERENCE.md#ostfp-interchange原本の抽出)
 
@@ -399,8 +509,10 @@ DraftGenerationArtifacts
 
 **公开成员**
 
-- `project: Uint8Array`
-- `context: Uint8Array`
+| 声明 | 说明 |
+|---|---|
+| `project: Uint8Array` | — |
+| `context: Uint8Array` | — |
 
 **使用的** [adoptDraftGenerationCandidate](generation.md#adoptdraftgenerationcandidate) · [adoptDraftRenderReplacementCandidate](generation.md#adoptdraftrenderreplacementcandidate) · [authorDraftGenerationCandidate](generation.md#authordraftgenerationcandidate) · [authorDraftGenerationOutcome](generation.md#authordraftgenerationoutcome) · [verifyDraftGenerationNoteScope](generation.md#verifydraftgenerationnotescope)
 
@@ -422,11 +534,13 @@ DraftGenerationInput
 
 **公开成员**
 
-- `id: string`
-- `trackId: string`
-- `startTick: number`
-- `durationTicks: number`
-- `instruction: string`
+| 声明 | 说明 |
+|---|---|
+| `id: string` | — |
+| `trackId: string` | — |
+| `startTick: number` | — |
+| `durationTicks: number` | — |
+| `instruction: string` | — |
 
 **使用的** [authorDraftGenerationRequest](generation.md#authordraftgenerationrequest) · [authorMigratedGenerationRequest](migrate.md#authormigratedgenerationrequest)
 
@@ -448,13 +562,15 @@ GenerationCandidateDiagnostic
 
 **公开成员**
 
-- `code: "missing-required-output" | "context-projection" | "resource-binding" | "output-selection" | "output-coverage" | "audio-dependency" | "score-dependency"`
-- `severity: "error" | "warning"`
-- `status: string`
-- `outputId?: unknown`
-- `requirementId?: unknown`
-- `pointer?: string`
-- `evidenceIndex?: number`
+| 声明 | 说明 |
+|---|---|
+| `code: "missing-required-output" \| "context-projection" \| "resource-binding" \| "output-selection" \| "output-coverage" \| "audio-dependency" \| "score-dependency"` | — |
+| `severity: "error" \| "warning"` | — |
+| `status: string` | — |
+| `outputId?: unknown` | — |
+| `requirementId?: unknown` | — |
+| `pointer?: string` | — |
+| `evidenceIndex?: number` | — |
 
 **使用的** [validateGenerationCandidate](generation.md#validategenerationcandidate)
 
@@ -476,8 +592,10 @@ GenerationProjectArtifactInspection
 
 **公开成员**
 
-- `archiveIdentity: Readonly<ArtifactIdentity>`
-- `project: OstfpInspection`
+| 声明 | 说明 |
+|---|---|
+| `archiveIdentity: Readonly<ArtifactIdentity>` | — |
+| `project: OstfpInspection` | — |
 
 **使用的** [inspectGenerationProjectArtifact](generation.md#inspectgenerationprojectartifact) · [inspectGenerationSubmitBinding](generation.md#inspectgenerationsubmitbinding) · [verifyGenerationRequestMember](generation.md#verifygenerationrequestmember)
 
@@ -499,10 +617,12 @@ GenerationProviderJob
 
 **公开成员**
 
-- `requester: string`
-- `requestPath: string`
-- `submit: InspectedSubmit`
-- `history: GenerationHistory`
+| 声明 | 说明 |
+|---|---|
+| `requester: string` | — |
+| `requestPath: string` | — |
+| `submit: InspectedSubmit` | — |
+| `history: GenerationHistory` | — |
 
 **使用的** [saveGenerationProviderCheckpoint](generation.md#savegenerationprovidercheckpoint)
 
@@ -526,15 +646,17 @@ GenerationSubmissionLedger
 
 **公开成员**
 
-- `constructor(readonly serviceNamespace: string): GenerationSubmissionLedger`
-- `register(requester: string, submit: InspectedSubmit, newJobId: string): Readonly<{ disposition: "rejected"; code: "SERVICE_STATE_LOST"; }> | Readonly<{ disposition: "rejected"; code: "IDEMPOTENCY_CONFLICT"; }> | Readonly<{ disposition: "rejected"; code: "REQUEST_ID_CONFLICT"; }> | Readonly<...> | Readonly<...> | Readonly<...>` — 注册认证客户的生成请求,并确定是否重复接收或新工作。 登记已批准的提交。申请人身份由认证主机提供。
-- `expire(jobId: string): void` — 指定生產工作作為期限結束。
-- `markStateLost(): void` — 收到工作存储状态失去的记录。
-- `activeJobIds(): readonly string[]` — 在接收簿中列出目前有效的职位ID。
-- `verifyAdvancesFrom(previous: GenerationSubmissionLedger): void` — 从旧的图书馆到现有的图书馆的变化是否与历史相结合。
-- `verifyRetainedJob(requester: string, submit: InspectedSubmit, jobId: string): void` — 保留的工作是否正确地与客户提交内容相连。
-- `checkpoint(maxBytes: number): ByteSequence` — 将现有记录作为检查点提取并保存为重新打开。
-- `static restore(serviceNamespace: string, source: Uint8Array, maxBytes: number): GenerationSubmissionLedger` — 在指定名称空间中阅读保存的检查点,然后重新启动跟踪。
+| 声明 | 说明 |
+|---|---|
+| `constructor(readonly serviceNamespace: string): GenerationSubmissionLedger` | — |
+| `register(requester: string, submit: InspectedSubmit, newJobId: string): Readonly<{ disposition: "rejected"; code: "SERVICE_STATE_LOST"; }> \| Readonly<{ disposition: "rejected"; code: "IDEMPOTENCY_CONFLICT"; }> \| Readonly<{ disposition: "rejected"; code: "REQUEST_ID_CONFLICT"; }> \| Readonly<...> \| Readonly<...> \| Readonly<...>` | 注册认证客户的生成请求,并确定是否重复接收或新工作。 登记已批准的提交。申请人身份由认证主机提供。 |
+| `expire(jobId: string): void` | 指定生產工作作為期限結束。 |
+| `markStateLost(): void` | 收到工作存储状态失去的记录。 |
+| `activeJobIds(): readonly string[]` | 在接收簿中列出目前有效的职位ID。 |
+| `verifyAdvancesFrom(previous: GenerationSubmissionLedger): void` | 从旧的图书馆到现有的图书馆的变化是否与历史相结合。 |
+| `verifyRetainedJob(requester: string, submit: InspectedSubmit, jobId: string): void` | 保留的工作是否正确地与客户提交内容相连。 |
+| `checkpoint(maxBytes: number): ByteSequence` | 将现有记录作为检查点提取并保存为重新打开。 |
+| `static restore(serviceNamespace: string, source: Uint8Array, maxBytes: number): GenerationSubmissionLedger` | 在指定名称空间中阅读保存的检查点,然后重新启动跟踪。 |
 
 **使用的** [restoreGenerationProviderCheckpoint](generation.md#restoregenerationprovidercheckpoint) · [saveGenerationProviderCheckpoint](generation.md#savegenerationprovidercheckpoint)
 
@@ -866,7 +988,7 @@ inspectGenerationSubmitBinding(message: Uint8Array, maxMessageBytes: number, max
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; requestBytes: ByteSequence; requestIdentity: Readonly<ArtifactIdentity>; project: GenerationProjectArtifactInspection; baseContext: OstfpInspection<...>; activeContextStatus: "unsupported" | ... 1 more ... | "mismatch"; scopeAnchors: readonly Readonly<...>[]; resourceBindin...`
 
-[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L65) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L17)
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L65) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L13)
 
 ## projectOstfpMusicalSnapshot
 
@@ -910,6 +1032,28 @@ readDraftAdoption(storage: EfficientCheckpointStorage, namespace: string, maxByt
 
 [声明](../../../../../../sdk/typescript/src/native-adoption.ts#L32) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/draft-adoption.mjs#L59)
 
+## readGenerationProviderSubmission
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#readgenerationprovidersubmission) · [JA](../../../../ja/sdk/reference/typescript/generation.md#readgenerationprovidersubmission) · [ES](../../../../es/sdk/reference/typescript/generation.md#readgenerationprovidersubmission)
+
+**使用场景**　恢复提供方已接受生成请求后丢失的回复。
+
+**可以获得什么**　读取与已认证请求者及原始 Submit 字节完全匹配的已保存任务，以恢复回复而无须创建新任务。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+为已认证的请求者恢复保留的 Submission，无须写入或创建新任务。
+
+~~~typescript
+readGenerationProviderSubmission(storage: EfficientCheckpointStorage, storageKey: string, serviceNamespace: string, requester: string, originalSubmit: Uint8Array, responseMessageId: string, maxBytes: number, maxMessageBytes: number, limits: OstfpLimits): Promise<ByteSequence | undefined>
+~~~
+
+**调用方式** `await readGenerationProviderSubmission(storage, storageKey, serviceNamespace, requester, originalSubmit, responseMessageId, maxBytes, maxMessageBytes, limits)`
+
+**返回值** `Promise<ByteSequence | undefined>`
+
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2329) · [操作约定](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L47)
+
 ## respondGenerationProviderJob
 
 [EN](../../../../en/sdk/reference/typescript/generation.md#respondgenerationproviderjob) · [JA](../../../../ja/sdk/reference/typescript/generation.md#respondgenerationproviderjob) · [ES](../../../../es/sdk/reference/typescript/generation.md#respondgenerationproviderjob)
@@ -930,7 +1074,7 @@ respondGenerationProviderJob(storage: EfficientCheckpointStorage, storageKey: st
 
 **返回值** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "replied"; revision: string; response: ByteSequence; }> | Readonly<...>>`
 
-[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2231) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L279)
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2231) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L35)
 
 ## restoreGenerationProviderCheckpoint
 
@@ -952,7 +1096,7 @@ restoreGenerationProviderCheckpoint(serviceNamespace: string, source: Uint8Array
 
 **返回值** `Promise<Readonly<{ ledger: GenerationSubmissionLedger; jobs: readonly Readonly<{ requester: string; requestPath: string; submit: Readonly<{ original: ByteSequence; requestBytes: ByteSequence; ... 5 more ...; resourceBindings: readonly (Readonly<...> | ... 1 more ... | Readonly<...>)[]; }>; history: Readonly<...>; }>...`
 
-[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2040) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L249)
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2040) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L108)
 
 ## saveGenerationProviderCheckpoint
 
@@ -974,7 +1118,7 @@ saveGenerationProviderCheckpoint(storage: EfficientCheckpointStorage, storageKey
 
 **返回值** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "saved"; revision: string; reconciled: boolean; }> | Readonly<{ state: "unknown"; }>>`
 
-[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2082) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L172)
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2082) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L111)
 
 ## validateBaselineActiveGenerationContext
 

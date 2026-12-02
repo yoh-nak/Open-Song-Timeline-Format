@@ -11,6 +11,22 @@ Inspeccionar y reanudar sesiones
 
 [Índice del lenguaje](README.md)
 
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [attachDraftSessionSnapshot](#attachdraftsessionsnapshot) | Prepara el mismo material inicial para todos los músicos. | Crea una instantánea de sesión preparada y adjúntala al paquete conservando sus demás miembros. |
+| [authorBaselinePreparedSession](#authorbaselinepreparedsession) | Prepara una partitura común para participantes que usan 5.4. | Crea una instantánea preparada 0.7 que vincula participantes y partitura sin fijar una posición inicial. |
+| [authorDraftSessionSnapshot](#authordraftsessionsnapshot) | Prepara el mismo material inicial para todos los músicos. | Crea una instantánea de sesión preparada y adjúntala al paquete conservando sus demás miembros. |
+| [commitBaselineSessionStateEvent](#commitbaselinesessionstateevent) | Registra los cambios de sesión para recuperarlos al reiniciar. | Inicializa un historial, confirma los eventos aceptados y recupera los cambios registrados. |
+| [ExternalOstfSession](#externalostfsession) | Compartir una canción entre varias extensiones de un DAW sin integración OSTF. | Usar un gestor para las vistas acotadas, las ediciones con control de revisión, deshacer y guardar con condición. |
+| [initializeBaselineSessionHistory](#initializebaselinesessionhistory) | Registra los cambios de sesión para recuperarlos al reiniciar. | Inicializa un historial, confirma los eventos aceptados y recupera los cambios registrados. |
+| [inspectBaselineSessionStateEvent](#inspectbaselinesessionstateevent) | Decide si se puede aceptar un cambio de estado de un participante. | Coteja el evento 0.7 con la revisión que conserva el anfitrión. |
+| [inspectScorePerformancePlanRoute](#inspectscoreperformanceplanroute) | Consulta el orden de los compases en una canción con repeticiones o saltos. | Relaciona las posiciones de la partitura con el orden de ejecución mediante las Visits y los intervalos del plan finito guardado. |
+| [projectDraftSessionLifecycleToBaseline](#projectdraftsessionlifecycletobaseline) | Permite que otro participante verifique una sesión proyectada para un anfitrión 5.4. | Reemite el historial de estados en la versión 0.7. Para verificar la proyección, aporta la lista de participantes por separado. |
+| [readBaselineSessionHistory](#readbaselinesessionhistory) | Registra los cambios de sesión para recuperarlos al reiniciar. | Inicializa un historial, confirma los eventos aceptados y recupera los cambios registrados. |
+| [verifyBaselineSessionStateHistory](#verifybaselinesessionstatehistory) | Verifica el estado de una sesión con los registros de inicio y parada. | En 0.7, deriva el estado de una instantánea preparada de confianza y sus eventos. En el borrador, contrástalo con los permisos autenticados por el anfitrión. |
+| [verifyDraftSessionLifecycle](#verifydraftsessionlifecycle) | Verifica el estado de una sesión con los registros de inicio y parada. | En 0.7, deriva el estado de una instantánea preparada de confianza y sus eventos. En el borrador, contrástalo con los permisos autenticados por el anfitrión. |
+| [verifyDraftSessionSnapshot](#verifydraftsessionsnapshot) | Comprueba que la instantánea de sesión corresponde al proyecto antes de reproducirlo. | Verifica su vínculo con los materiales aportados. |
+
 ## attachDraftSessionSnapshot
 
 [EN](../../../../en/sdk/reference/javascript/sessions.md#attachdraftsessionsnapshot) · [JA](../../../../ja/sdk/reference/javascript/sessions.md#attachdraftsessionsnapshot) · [ZH](../../../../zh/sdk/reference/javascript/sessions.md#attachdraftsessionsnapshot)
@@ -86,6 +102,42 @@ await commitBaselineSessionStateEvent(storage, namespace, maxBytes, event, limit
 **Devuelve** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "replayed"; revision: string; stateRevision: number; }> | Readonly<{ ...; }>>`
 
 [Declaración](../../../../../../sdk/typescript/src/baseline-session-storage.ts#L74) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2098)
+
+## ExternalOstfSession
+
+[EN](../../../../en/sdk/reference/javascript/sessions.md#externalostfsession) · [JA](../../../../ja/sdk/reference/javascript/sessions.md#externalostfsession) · [ZH](../../../../zh/sdk/reference/javascript/sessions.md#externalostfsession)
+
+**Cuándo usarla**　Compartir una canción entre varias extensiones de un DAW sin integración OSTF.
+
+**Qué se obtiene**　Usar un gestor para las vistas acotadas, las ediciones con control de revisión, deshacer y guardar con condición.
+
+**Área de OSTF**　[Extensiones de DAW](../../../../../OVERVIEW.es.md#daw-extensions)
+
+Gestiona un documento OSTF externo en un proceso de control serializado.
+
+~~~js
+ExternalOstfSession
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `new ExternalOstfSession(instanceId, original, project, compareAndReplace)` | — |
+| `instance.revision` | — |
+| `instance.savedRevision` | — |
+| `instance.join(scope, edits)` | El gestor solo pasa el alcance autorizado y los controladores de operación validados. |
+| `instance.notice(subscriptionId, afterRevision)` | — |
+| `instance.read(subscriptionId, minimumRevision)` | Leer la vista autorizada para la suscripción en la revisión solicitada o en una posterior. |
+| `instance.leave(subscriptionId)` | — |
+| `instance.apply(subscriptionId, revision, proposalId, operation, payload)` | Aplica una propuesta confirmada mediante el controlador autorizado por el gestor. |
+| `instance.undo()` | Se cancelan las ediciones antes de la confirmación y se recuperan después. Deshace la última edición confirmada y crea una nueva revisión. Solo para el gestor. |
+| `instance.redo()` | Rehace una edición deshecha como nueva revisión. Solo para el gestor. |
+| `instance.exportSnapshot()` | Devuelve la revisión actual completa para una exportación explícita. Solo para el gestor. |
+| `instance.save()` | Guarda mediante el adaptador de almacenamiento enlazado que compara y reemplaza de forma atómica. Solo para el gestor. |
+| `instance.close()` | Detener el gestor y revocar todas las suscripciones. |
+
+[Declaración](../../../../../../sdk/typescript/src/external-session.ts#L10) · [Contrato de la operación](../../API_REFERENCE.md#share-an-external-ostf-session)
 
 ## initializeBaselineSessionHistory
 

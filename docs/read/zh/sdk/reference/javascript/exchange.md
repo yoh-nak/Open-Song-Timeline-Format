@@ -11,6 +11,39 @@
 
 [当前编程语言索引](README.md)
 
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [advanceEfficientProposalStatus](#advanceefficientproposalstatus) | 跟踪编辑提案并告知对方其当前状态。 | 可初始化状态、记录转换或检查收到的状态，诊断信息指出状态问题。 |
+| [assembleEfficientBlob](#assembleefficientblob) | 在接收端重建分片传输的素材。 | 从片段集合或重建配方取得已检查的素材字节。 |
+| [checkEfficientProposalResources](#checkefficientproposalresources) | 采纳变更前检查所需素材是否齐备。 | 核对提案所需资源，找出仍需获取的项目。 |
+| [EfficientCommitHost](#efficientcommithost) | 在宿主中管理多条编辑请求的进度与提交。 | 保留事务和提交结果，从而正确处理重发请求。 |
+| [EfficientTransactionStore](#efficienttransactionstore) | 在宿主中管理多条编辑请求的进度与提交。 | 保留事务和提交结果，从而正确处理重发请求。 |
+| [inspectBoundInventory](#inspectboundinventory) | 核对收到的清单与本地文件。 | 检查清单与指定资料的对应，确定已核实的范围。 |
+| [inspectEfficientBlobChunk](#inspectefficientblobchunk) | 检查分片传输来的素材。 | 读取分片标识和位置，确定它对应原素材的哪一部分。 |
+| [inspectEfficientBlobRequest](#inspectefficientblobrequest) | 确定对方请求的大型素材字节范围。 | 根据 Blob 请求确定需发送的字节区间。 |
+| [inspectEfficientCommitRequest](#inspectefficientcommitrequest) | 在宿主中检查收到的提交请求。 | 读取请求的对象和条件，准备与当前状态核对。 |
+| [inspectEfficientCommitResult](#inspectefficientcommitresult) | 向调用方返回编辑提交请求的结果。 | 通过创建或读取响应，交换提交结果和回执。 |
+| [inspectEfficientFragmentRequest](#inspectefficientfragmentrequest) | 仅返回对方请求的那部分乐谱。 | 识别请求目标和选择片段的条件。 |
+| [inspectEfficientFragmentResponse](#inspectefficientfragmentresponse) | 使用收到的片段前检查其响应和值。 | 可读取片段响应。核对数值时向验证函数提供比较来源。 |
+| [inspectEfficientInventoryRequest](#inspectefficientinventoryrequest) | 读取合作者发来的清单请求。 | 查明对方请求的内容，用于准备响应。 |
+| [inspectEfficientInventoryResponse](#inspectefficientinventoryresponse) | 在接收端核对项目清单的目标。 | 读取响应中声明的传输目标，再获取素材。 |
+| [inspectEfficientProposal](#inspectefficientproposal) | 与合作者交换歌曲的编辑提案。 | 发送时创建提案，接收时核对目标和内容，由宿主提交已接受的编辑。 |
+| [inspectEfficientProposalStatus](#inspectefficientproposalstatus) | 跟踪编辑提案并告知对方其当前状态。 | 可初始化状态、记录转换或检查收到的状态，诊断信息指出状态问题。 |
+| [inspectEfficientTransactionRequest](#inspectefficienttransactionrequest) | 查询先前编辑事务的状态。 | 利用请求和状态快照向调用方返回指定事务的状态。 |
+| [makeEfficientBlobChunk](#makeefficientblobchunk) | 只发送大型素材中所需的部分。 | 读出指定范围的字节；要生成交换用分片，请使用分片创建操作。 |
+| [makeEfficientCommitResult](#makeefficientcommitresult) | 向调用方返回编辑提交请求的结果。 | 通过创建或读取响应，交换提交结果和回执。 |
+| [makeEfficientProposal](#makeefficientproposal) | 与合作者交换歌曲的编辑提案。 | 发送时创建提案，接收时核对目标和内容，由宿主提交已接受的编辑。 |
+| [makeEfficientProposalStatus](#makeefficientproposalstatus) | 跟踪编辑提案并告知对方其当前状态。 | 可初始化状态、记录转换或检查收到的状态，诊断信息指出状态问题。 |
+| [makeFullProjectInventory](#makefullprojectinventory) | 传输前列出交付整个项目所需的文件。 | 创建全包清单，与接收端已持有的内容比对。 |
+| [makeMusicalSnapshotInventory](#makemusicalsnapshotinventory) | 共享供生成或协作使用的音乐快照组成。 | 为目标范围准备传输清单，区分音乐快照与整个项目。 |
+| [readBlobRange](#readblobrange) | 只发送大型素材中所需的部分。 | 读出指定范围的字节；要生成交换用分片，请使用分片创建操作。 |
+| [reconstructEfficientBlobRecipe](#reconstructefficientblobrecipe) | 在接收端重建分片传输的素材。 | 从片段集合或重建配方取得已检查的素材字节。 |
+| [resolveEfficientFragment](#resolveefficientfragment) | 根据片段请求在本地资料中寻找相应部分。 | 解析选择器引用的部分，用于准备响应。 |
+| [restoreEfficientBlobChunk](#restoreefficientblobchunk) | 以字节序列使用已传输分片的内容。 | 从收到的片段提取数据，供重建使用。 |
+| [saveEfficientCheckpoint](#saveefficientcheckpoint) | 在编辑中断后恢复事务。 | 可记录、写入或存储检查点。使用 SQLite 时，选择相应的存储实现。 |
+| [SqliteEfficientCheckpointStorage](#sqliteefficientcheckpointstorage) | 在编辑中断后恢复事务。 | 可记录、写入或存储检查点。使用 SQLite 时，选择相应的存储实现。 |
+| [verifyEfficientFragmentValues](#verifyefficientfragmentvalues) | 使用收到的片段前检查其响应和值。 | 可读取片段响应。核对数值时向验证函数提供比较来源。 |
+
 ## advanceEfficientProposalStatus
 
 [EN](../../../../en/sdk/reference/javascript/exchange.md#advanceefficientproposalstatus) · [JA](../../../../ja/sdk/reference/javascript/exchange.md#advanceefficientproposalstatus) · [ES](../../../../es/sdk/reference/javascript/exchange.md#advanceefficientproposalstatus)
@@ -89,12 +122,14 @@ EfficientCommitHost
 
 **公开成员**
 
-- `new EfficientCommitHost(initial, maxReceipts)`
-- `instance.current()` — 要确定差异的标准,获得主持人的当前目录。
-- `instance.recover(transactionId, proposalSha256, commitKey)` — 查看以前确认请求的接收记录,并确认未收到回复的情况。 缺失的收件具有未知的结果,并且不允许与新密钥退出。
-- `instance.checkpoint(transactions, maxBytes)` — 将现有记录作为检查点提取并保存为重新打开。
-- `EfficientCommitHost.restore(source, maxBytes, maxReceipts, maxTransactions, namespace, active)` — 在指定名称空间中阅读保存的检查点,然后重新启动跟踪。
-- `instance.commit(transactions, proposal, commitKey, hostCheck)` — 准备的编辑与现状相匹配,确定并获得结果。 同步托管检查必须重新评估权威和当前依赖性。
+| 声明 | 说明 |
+|---|---|
+| `new EfficientCommitHost(initial, maxReceipts)` | — |
+| `instance.current()` | 要确定差异的标准,获得主持人的当前目录。 |
+| `instance.recover(transactionId, proposalSha256, commitKey)` | 查看以前确认请求的接收记录,并确认未收到回复的情况。 缺失的收件具有未知的结果,并且不允许与新密钥退出。 |
+| `instance.checkpoint(transactions, maxBytes)` | 将现有记录作为检查点提取并保存为重新打开。 |
+| `EfficientCommitHost.restore(source, maxBytes, maxReceipts, maxTransactions, namespace, active)` | 在指定名称空间中阅读保存的检查点,然后重新启动跟踪。 |
+| `instance.commit(transactions, proposal, commitKey, hostCheck)` | 准备的编辑与现状相匹配,确定并获得结果。 同步托管检查必须重新评估权威和当前依赖性。 |
 
 [声明](../../../../../../sdk/typescript/src/efficient_commit.ts#L46) · [操作约定](../../API_REFERENCE.md#sdk-contract-coverage)
 
@@ -116,17 +151,19 @@ EfficientTransactionStore
 
 **公开成员**
 
-- `new EfficientTransactionStore(maxTransactions, namespace)`
-- `instance.retain(proposal, preflight)` — 保存提议和预检查结果,并获得后续审查状态。
-- `instance.query(transactionId, proposal)` — 查看提议或应对其指标的交易的现状。
-- `instance.queryDigest(transactionId, proposalSha256)` — 查看提议或应对其指标的交易的现状。
-- `instance.refresh(transactionId, preflight)` — 重新启动事先检查后,更新交易状态。
-- `instance.accept(transactionId, proposal)` — 主持人确认权限和编辑范围的提议接受。 由主持人仅在其自己的范围、语法和权威检查后进行呼叫。
-- `instance.end(transactionId, proposal, phase, reason)` — 记录交易的终止状态及其原因。
-- `instance.applyAccepted(transactionId, proposal, publish)` — 接受的提议将反映在主持人同期处理中。 托管限制:发布已准备的内存结果,而保留的交易仍准备好。
-- `instance.snapshots()` — 列出正在保留的交易状态。
-- `instance.checkpoint(maxBytes)` — 将现有记录作为检查点提取并保存为重新打开。 出口一个存储检查点为这个主机分配的名称空间。
-- `EfficientTransactionStore.restore(source, maxBytes, maxTransactions, namespace)` — 在指定名称空间中阅读保存的检查点,然后重新启动跟踪。 恢复所有记录或失败,而无需返回部分商店。
+| 声明 | 说明 |
+|---|---|
+| `new EfficientTransactionStore(maxTransactions, namespace)` | — |
+| `instance.retain(proposal, preflight)` | 保存提议和预检查结果,并获得后续审查状态。 |
+| `instance.query(transactionId, proposal)` | 查看提议或应对其指标的交易的现状。 |
+| `instance.queryDigest(transactionId, proposalSha256)` | 查看提议或应对其指标的交易的现状。 |
+| `instance.refresh(transactionId, preflight)` | 重新启动事先检查后,更新交易状态。 |
+| `instance.accept(transactionId, proposal)` | 主持人确认权限和编辑范围的提议接受。 由主持人仅在其自己的范围、语法和权威检查后进行呼叫。 |
+| `instance.end(transactionId, proposal, phase, reason)` | 记录交易的终止状态及其原因。 |
+| `instance.applyAccepted(transactionId, proposal, publish)` | 接受的提议将反映在主持人同期处理中。 托管限制:发布已准备的内存结果,而保留的交易仍准备好。 |
+| `instance.snapshots()` | 列出正在保留的交易状态。 |
+| `instance.checkpoint(maxBytes)` | 将现有记录作为检查点提取并保存为重新打开。 出口一个存储检查点为这个主机分配的名称空间。 |
+| `EfficientTransactionStore.restore(source, maxBytes, maxTransactions, namespace)` | 在指定名称空间中阅读保存的检查点,然后重新启动跟踪。 恢复所有记录或失败,而无需返回部分商店。 |
 
 [声明](../../../../../../sdk/typescript/src/efficient_transactions.ts#L31) · [操作约定](../../API_REFERENCE.md#sdk-contract-coverage)
 
@@ -606,10 +643,12 @@ SqliteEfficientCheckpointStorage
 
 **公开成员**
 
-- `new SqliteEfficientCheckpointStorage(path, maxBytes)`
-- `instance.close()` — 已使用的 SQLite 存储先关闭连接。
-- `instance.read(namespace)` — 在指定名称空间中保存的检查点下载。
-- `instance.replace(namespace, expectedRevision, data)` — 接下来的回报后,将整个检查点写换。
+| 声明 | 说明 |
+|---|---|
+| `new SqliteEfficientCheckpointStorage(path, maxBytes)` | — |
+| `instance.close()` | 已使用的 SQLite 存储先关闭连接。 |
+| `instance.read(namespace)` | 在指定名称空间中保存的检查点下载。 |
+| `instance.replace(namespace, expectedRevision, data)` | 接下来的回报后,将整个检查点写换。 |
 
 [声明](../../../../../../sdk/typescript/storage/sqlite.mjs#L4) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection)
 

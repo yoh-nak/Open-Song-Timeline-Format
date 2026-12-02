@@ -10,6 +10,57 @@ Read Lite and convert formats
 
 [Binding index](README.md)
 
+| API | When to use | What you get |
+|---|---|---|
+| [appendCandidateHistorySnapshot](#appendcandidatehistorysnapshot) | Keep a checkpoint to restore the current project. | Store the input ZIP as named history. Operations that reissue evidence update the corresponding materials as well. |
+| [authorBaselineProjectionProvenance](#authorbaselineprojectionprovenance) | Show a third party where a 5.4 projection came from. | Reproduce the projection and create an external report linking it to the source bytes. |
+| [authorMigratedGenerationContext](#authormigratedgenerationcontext) | Use a migrated song as input to another generation request. | Create a new Context checked against the earlier snapshot. |
+| [authorMigratedGenerationRequest](#authormigratedgenerationrequest) | Issue a generation request for the migrated Context. | Retain the new Request and its link to the earlier request separately. |
+| [authorMigratedReproducibilitySubject](#authormigratedreproducibilitysubject) | Carry reproducibility records forward after changing a file version. | Keep the old observation in history and issue a new claim marked unverified. |
+| [collapseToLite](#collapsetolite) | Share a regular score as a smaller Lite file. | Get Lite when expansion can recover the original logical content. Choose the entry point for a Core value or serialized bytes. |
+| [convertCoreToLite](#convertcoretolite) | Share a regular score as a smaller Lite file. | Get Lite when expansion can recover the original logical content. Choose the entry point for a Core value or serialized bytes. |
+| [convertLiteToCore](#convertlitetocore) | Send a Lite song to another DAW as a Core file. | Identify both source and result, and save the Core bytes. |
+| [convertOstfpToLite](#convertostfptolite) | Check whether a packaged score can be exchanged as Lite. | Try conversion with explicit wrapper handling and retain the source project's identity. |
+| [expandLite](#expandlite) | Use a compact chord chart or melody in an application that reads Core. | Get a Core score with bars and chords expanded into tick intervals. The byte-input operation also retains the original Lite file. |
+| [expandLiteBytes](#expandlitebytes) | Use a compact chord chart or melody in an application that reads Core. | Get a Core score with bars and chords expanded into tick intervals. The byte-input operation also retains the original Lite file. |
+| [extractDraftOstfpBaselineBlockedCompanions](#extractdraftostfpbaselineblockedcompanions) | Retain sidecar documents that a 5.4 projection cannot represent. | Extract those members along with the identity of the original ZIP. |
+| [extractOstfpMigrationEvidence](#extractostfpmigrationevidence) | Find the evidence that needs reissuing after migration. | Check the source materials, references and assets to extract the evidence recorded in 5.4. |
+| [extractOstfpMigrationReviewCompanions](#extractostfpmigrationreviewcompanions) | Keep sidecars that need human review after migration. | Extract the relevant 5.4 members as original bytes before rebinding references. |
+| [inspectDraftAudioRenderProvenance](#inspectdraftaudiorenderprovenance) | Trace an audio render through several migrations. | Follow provenance within the supplied search bound and inspect the verified steps and diagnostics. |
+| [inspectDraftHistoryProject](#inspectdrafthistoryproject) | Inspect a 5.4 package saved in project history. | Read the historical ZIP with a separate size bound. |
+| [inspectDraftHistorySnapshot](#inspectdrafthistorysnapshot) | Reopen a draft project from immediately before an edit. | Select and inspect the desired snapshot. |
+| [inspectDraftOstfpBaselineCompanions](#inspectdraftostfpbaselinecompanions) | Check which sidecar documents can be projected to 5.4. | Identify documents that block projection and the reasons. |
+| [inspectMigratedGenerationLineage](#inspectmigratedgenerationlineage) | Find the previous request and candidate behind a generation Context. | Link the selected past candidate to the evidence for the new Context. |
+| [LiteCollapseError](#litecollapseerror) | Explain which parts of a score cannot be sent as Lite. | Read the unsupported elements and reasons, then decide whether to send the Core score instead. |
+| [matchesMigrationHistoryMember](#matchesmigrationhistorymember) | Verify that a history file is the recorded original. | Compare the declared identity with the actual bytes. |
+| [migrateCoreToNativeDraft](#migratecoretonativedraft) | Migrate a standalone 5.4 score to a supported 6.0 draft format. | Identify and retain both migrated Core and original 5.4 materials. |
+| [migrateCoreWithSuppliedResources](#migratecorewithsuppliedresources) | Upgrade an older score together with locally supplied recordings | Match every resource by ID and recover the converted score with its original relative URIs and the checked files. |
+| [migrateDraftCoreToCandidate](#migratedraftcoretocandidate) | Migrate a draft score or package to the subsequent candidate format. | Get candidate-format output for the supported subset. Unchanged package members retain their original bytes. |
+| [migrateDraftOstfpToCandidate](#migratedraftostfptocandidate) | Migrate a draft score or package to the subsequent candidate format. | Get candidate-format output for the supported subset. Unchanged package members retain their original bytes. |
+| [migrateOstfpToNativeDraft](#migrateostfptonativedraft) | Create a draft-format package from a 5.4 project. | Get a migrated ZIP for a supported version and trace it back to its source. |
+| [planNativeOstfpMigration](#plannativeostfpmigration) | Check whether a 5.4 project meets migration requirements. | Assess eligibility and coverage while preserving the original ZIP. |
+| [planOstfpGenerationReissue](#planostfpgenerationreissue) | Prepare to rebind old generation requests or Context documents after migration. | Review request history and its associated materials to select items for reissue. |
+| [projectCandidateCoreToBaseline](#projectcandidatecoretobaseline) | Send a supported 6.0 score to a DAW that reads 5.4. | Get a 5.4 Core projection for the subset that can reproduce the original score when migrated back. |
+| [projectCandidateOstfpToBaseline](#projectcandidateostfptobaseline) | Open a supported production project in a 5.4 application. | Create a 5.4 package with the active member references rebound. |
+| [projectCoreToLite](#projectcoretolite) | Allow selected song information to be omitted when exchanging Lite. | Project with explicitly allowed Song omissions. Choose strict conversion for a lossless round trip. |
+| [projectDraftCoreToBaseline](#projectdraftcoretobaseline) | Send a supported 6.0 score to a DAW that reads 5.4. | Get a 5.4 Core projection for the subset that can reproduce the original score when migrated back. |
+| [projectDraftOstfpToBaseline](#projectdraftostfptobaseline) | Open a supported production project in a 5.4 application. | Create a 5.4 package with the active member references rebound. |
+| [projectOstfpToLite](#projectostfptolite) | Export a score-only project as a Lite chart for the band | Omit only authorized song subtitles, descriptions or language lists and record where they came from. Attached assets or production documents stop the conversion. |
+| [projectOstfpToScore](#projectostfptoscore) | Send only a project's score to another app. | Extract the current score and retain the original OSTFP separately. |
+| [readLiteNoteWindow](#readlitenotewindow) | Show the notes in the visible bars of a Lite melody. | Get original start and end ticks at 960 PPQ, pitch and any authored velocity. |
+| [restoreCandidateHistorySnapshot](#restorecandidatehistorysnapshot) | Retrieve a project from an earlier edit. | Read the original ZIP bytes stored in the selected history member. |
+| [restoreCandidateMigrationSource](#restorecandidatemigrationsource) | Recover the original 5.4 project from a migration result. | Extract the source retained during migration to restore the original file. |
+| [restoreDraftHistorySnapshot](#restoredrafthistorysnapshot) | Retrieve a project from an earlier edit. | Read the original ZIP bytes stored in the selected history member. |
+| [restoreDraftMigrationSource](#restoredraftmigrationsource) | Recover the original 5.4 project from a migration result. | Extract the source retained during migration to restore the original file. |
+| [validateBaselineAudioRenderProjections](#validatebaselineaudiorenderprojections) | Reproduce and verify a render projection to 5.4. | Rerun the projection and compare documents and references for a selected render or the whole inspection. |
+| [validateDraftAudioRenderMigrations](#validatedraftaudiorendermigrations) | Check that renders migrated from 5.4 still point to the correct assets. | Inspect the whole set or recheck one render against the source project to locate mismatches. |
+| [validateDraftAudioRenderScoreEdits](#validatedraftaudiorenderscoreedits) | Check render records reissued after editing score metadata. | Verify links back to the pre-edit snapshot, for one target or the whole set. |
+| [verifyBaselineAudioRenderProjection](#verifybaselineaudiorenderprojection) | Reproduce and verify a render projection to 5.4. | Rerun the projection and compare documents and references for a selected render or the whole inspection. |
+| [verifyBaselinePreparedSessionProjection](#verifybaselinepreparedsessionprojection) | Let another participant verify a session projected for a 5.4 host. | Reissue the state history in version 0.7. Supply the participant list separately to verify the projection. |
+| [verifyCandidateAudioRenderMigration](#verifycandidateaudiorendermigration) | Verify the provenance of a render migrated to a candidate format. | Repeat migration from historical draft materials and compare the target ZIP byte for byte. |
+| [verifyDraftAudioRenderMigration](#verifydraftaudiorendermigration) | Check that renders migrated from 5.4 still point to the correct assets. | Inspect the whole set or recheck one render against the source project to locate mismatches. |
+| [verifyDraftAudioRenderScoreEdit](#verifydraftaudiorenderscoreedit) | Check render records reissued after editing score metadata. | Verify links back to the pre-edit snapshot, for one target or the whole set. |
+
 ## appendCandidateHistorySnapshot
 
 [JA](../../../../ja/sdk/reference/javascript/migrate.md#appendcandidatehistorysnapshot) · [ES](../../../../es/sdk/reference/javascript/migrate.md#appendcandidatehistorysnapshot) · [ZH](../../../../zh/sdk/reference/javascript/migrate.md#appendcandidatehistorysnapshot)
@@ -410,9 +461,11 @@ LiteCollapseError
 
 **Public members**
 
-- `instance.issues`
-- `instance.report`
-- `new LiteCollapseError(pointer, reason, documentPath, issues, truncated)`
+| Declaration | Description |
+|---|---|
+| `instance.issues` | — |
+| `instance.report` | — |
+| `new LiteCollapseError(pointer, reason, documentPath, issues, truncated)` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/lite.ts#L522) · [Operation contract](../../API_REFERENCE.md#lite-expansion)
 

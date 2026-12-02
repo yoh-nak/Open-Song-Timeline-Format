@@ -11,6 +11,15 @@ Conservar los bytes originales y consultar diagnósticos
 
 [Índice del lenguaje](README.md)
 
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [ArtifactIdentity](#artifactidentity) | Identificar los bytes exactos recibidos de otra aplicación. | Compara las huellas SHA-256. La identidad del artefacto también incluye su longitud total en bytes. |
+| [ByteSequence](#bytesequence) | Conservar los bytes originales al analizar o editar un documento. | Conserva los bytes dentro del límite indicado y lee intervalos de ellos más adelante. |
+| [Diagnostic](#diagnostic) | Trata los errores de lectura según su causa. | Los códigos de diagnóstico distinguen los límites superados de las entradas inválidas y ayudan a decidir qué comunicar o reintentar. |
+| [identify_bytes](#identify_bytes) | Identificar los bytes exactos recibidos de otra aplicación. | Compara las huellas SHA-256. La identidad del artefacto también incluye su longitud total en bytes. |
+| [SDK_VERSION](#sdk_version) | Comprueba qué versión del SDK está instalada. | Consulta la versión del SDK en ejecución. Las versiones de documentos OSTF admitidas se indican en su declaración de capacidades. |
+| [SdkError](#sdkerror) | Trata los errores de lectura según su causa. | Los códigos de diagnóstico distinguen los límites superados de las entradas inválidas y ayudan a decidir qué comunicar o reintentar. |
+
 ## ArtifactIdentity
 
 [EN](../../../../en/sdk/reference/python/bytes.md#artifactidentity) · [JA](../../../../ja/sdk/reference/python/bytes.md#artifactidentity) · [ZH](../../../../zh/sdk/reference/python/bytes.md#artifactidentity)
@@ -29,9 +38,11 @@ ArtifactIdentity
 
 **Miembros públicos**
 
-- `sha256: str`
-- `byte_length: int`
-- `as_dict(self) -> dict[str, str | int]` — Convertir la información de identificación del empleo en un diccionario fácil de combinar con otros materiales. Devolver un nuevo valor portátil con el parto del byteLongth.
+| Declaración | Descripción |
+|---|---|
+| `sha256: str` | — |
+| `byte_length: int` | — |
+| `as_dict(self) -> dict[str, str \| int]` | Convertir la información de identificación del empleo en un diccionario fácil de combinar con otros materiales. Devolver un nuevo valor portátil con el parto del byteLongth. |
 
 **Usado por** [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension) · [add_core_subtitle](score.md#add_core_subtitle) · [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle) · [adopt_draft_dsp_fallback_replacement](generation.md#adopt_draft_dsp_fallback_replacement) · [assemble_efficient_blob](exchange.md#assemble_efficient_blob)
 
@@ -59,12 +70,14 @@ ByteSequence
 
 **Miembros públicos**
 
-- `__init__(self, source: bytes | bytearray, max_byte_length: int) -> None`
-- `@classmethod capture(cls, source: bytes | bytearray, max_byte_length: int) -> 'ByteSequence'` — Obtener los ingresos en el límite superior y mantener un original independiente de la edición posterior.
-- `byte_length: int (property)` — Examinar el número de activos y los bajos originales para determinar el alcance de la lectura.
-- `copy_bytes(self) -> bytes` — Consulte los contenidos conservados como líneas de bajos utilizadas para la serie o comparación. La propiedad se cumple con la Declaración. Retorno de los bajos inmutables. La identidad puede ser reutilizada porque los bytes no pueden mutarse.
-- `copy_range(self, offset: int, length: int, max_result_bytes: int) -> bytes` — Se extrae el rango indicado del original y se utiliza para la lectura y transferencia parcial de los activos. Retorno [offset, offset + longitud), rechazando los límites en lugar de clamping.
-- `identify(self) -> ArtifactIdentity` — Obtenga la longitud y el hash para que pueda conectarse más adelante con el mismo origen.
+| Declaración | Descripción |
+|---|---|
+| `__init__(self, source: bytes \| bytearray, max_byte_length: int) -> None` | — |
+| `@classmethod capture(cls, source: bytes \| bytearray, max_byte_length: int) -> 'ByteSequence'` | Obtener los ingresos en el límite superior y mantener un original independiente de la edición posterior. |
+| `byte_length: int (property)` | Examinar el número de activos y los bajos originales para determinar el alcance de la lectura. |
+| `copy_bytes(self) -> bytes` | Consulte los contenidos conservados como líneas de bajos utilizadas para la serie o comparación. La propiedad se cumple con la Declaración. Retorno de los bajos inmutables. La identidad puede ser reutilizada porque los bytes no pueden mutarse. |
+| `copy_range(self, offset: int, length: int, max_result_bytes: int) -> bytes` | Se extrae el rango indicado del original y se utiliza para la lectura y transferencia parcial de los activos. Retorno [offset, offset + longitud), rechazando los límites en lugar de clamping. |
+| `identify(self) -> ArtifactIdentity` | Obtenga la longitud y el hash para que pueda conectarse más adelante con el mismo origen. |
 
 **Usado por** [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension) · [add_core_subtitle](score.md#add_core_subtitle) · [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle) · [assemble_efficient_blob](exchange.md#assemble_efficient_blob) · [attach_draft_package_evidence](archive.md#attach_draft_package_evidence)
 
@@ -88,8 +101,10 @@ Diagnostic
 
 **Miembros públicos**
 
-- `code: str`
-- `message: str`
+| Declaración | Descripción |
+|---|---|
+| `code: str` | — |
+| `message: str` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L75)
 
@@ -149,6 +164,8 @@ SdkError
 
 **Miembros públicos**
 
-- `__init__(self, code: str, message: str, *, pointer: str | None=None) -> None`
+| Declaración | Descripción |
+|---|---|
+| `__init__(self, code: str, message: str, *, pointer: str \| None=None) -> None` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L82) · [Contrato de la operación](../../API_REFERENCE.md#local-diagnostics)

@@ -11,6 +11,132 @@ Abrir proyectos y resolver recursos
 
 [Índice del lenguaje](README.md)
 
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [add_candidate_production_host_extension](#add_candidate_production_host_extension) | Guarda una nueva extensión del anfitrión en una sesión de producción existente. | Obtén el paquete con la extensión añadida al documento Production compatible. |
+| [add_ostfp_score_subtitle](#add_ostfp_score_subtitle) | Añade un subtítulo a una partitura que aún no lo tiene. | Obtén los bytes de la partitura o del proyecto con el subtítulo añadido. |
+| [append_candidate_history_snapshot_and_reissue_evidence](#append_candidate_history_snapshot_and_reissue_evidence) | Guarda un punto de control para recuperar el proyecto actual. | Guarda el ZIP de entrada como historial con nombre. Las operaciones que reemiten pruebas actualizan también los materiales correspondientes. |
+| [attach_draft_package_evidence](#attach_draft_package_evidence) | Adjunta pruebas al proyecto e identifica el material al que se refieren. | Vincula la evidencia a su fuente e indica su función al añadirla al paquete. |
+| [AudioModelPlaybackError](#audiomodelplaybackerror) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
+| [CandidateAudioCompRenderReference](#candidateaudiocomprenderreference) | Identifica qué renders dependen de la toma vocal seleccionada. | Obtén el ID del montaje guardado y las referencias de render que requieren revisión. |
+| [CandidateAudioCompSelectionInspection](#candidateaudiocompselectioninspection) | Identifica qué renders dependen de la toma vocal seleccionada. | Obtén el ID del montaje guardado y las referencias de render que requieren revisión. |
+| [DraftAudioModelDeferredRender](#draftaudiomodeldeferredrender) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
+| [DraftAudioModelDiagnostic](#draftaudiomodeldiagnostic) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
+| [DraftAudioModelValidation](#draftaudiomodelvalidation) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
+| [extract_ostfp_interchange_original](#extract_ostfp_interchange_original) | Recupera el archivo externo original conservado al importar. | Obtén los bytes y la identidad de la fuente elegida en su formato original. |
+| [inspect_candidate_audio_comp_selection](#inspect_candidate_audio_comp_selection) | Identifica qué renders dependen de la toma vocal seleccionada. | Obtén el ID del montaje guardado y las referencias de render que requieren revisión. |
+| [inspect_edition_ostfp](#inspect_edition_ostfp) | Abre un proyecto del formato publicado 6.0 con sus documentos asociados. | Accede al proyecto tras comprobar el Manifest 2.0.0 y sus vínculos con los documentos compatibles. |
+| [inspect_native_ostfp_candidate](#inspect_native_ostfp_candidate) | Abre un proyecto de una versión candidata o de borrador concreta. | Examina el contenido compatible y accede al paquete original y sus documentos. |
+| [inspect_native_ostfp_draft](#inspect_native_ostfp_draft) | Abre un proyecto de una versión candidata o de borrador concreta. | Examina el contenido compatible y accede al paquete original y sus documentos. |
+| [inspect_ostfp](#inspect_ostfp) | Explora la partitura y los recursos de un proyecto. | Abre el proyecto con la operación de su versión para examinar partitura, miembros y referencias conservando los bytes originales. |
+| [inspect_ostfp_audio_comp_selection](#inspect_ostfp_audio_comp_selection) | Identifica qué renders dependen de la toma vocal seleccionada. | Obtén el ID del montaje guardado y las referencias de render que requieren revisión. |
+| [inspect_ostfp_host_inventory](#inspect_ostfp_host_inventory) | Enumera los documentos y recursos que debe manejar el anfitrión antes de cargar el proyecto. | Enumera el contenido del paquete. El anfitrión obtiene los recursos externos. |
+| [inspect_ostfp_migration_source](#inspect_ostfp_migration_source) | Evalúa un proyecto antiguo antes de migrarlo. | Examina el original, las versiones de partitura y paquete, los documentos, los recursos y los impedimentos. |
+| [inspect_ostfp_prefix](#inspect_ostfp_prefix) | Reconoce las primeras entradas de OSTFP al detectar el tipo de archivo. | Consulta el resultado para mimetype y Manifest. La verificación de todos los miembros se realiza después. |
+| [inspect_ostfp_production_host_extension](#inspect_ostfp_production_host_extension) | Entrega los datos de una extensión del anfitrión a un adaptador compatible. | Identifica los datos de la extensión y su documento. El adaptador interpreta el formato interno. |
+| [inspect_ostfp_velocity_edit_scope](#inspect_ostfp_velocity_edit_scope) | Identifica los documentos dependientes antes de editar la velocidad MIDI en un paquete. | Obtén la identidad del paquete y los documentos que requieren revisión, junto con el motivo. |
+| [inspect_supplied_ostfp_external_asset](#inspect_supplied_ostfp_external_asset) | Verifica si un recurso de audio obtenido por separado es el que pide el proyecto. | Compara los bytes ya obtenidos por el anfitrión con la declaración. La aplicación controla la descarga. |
+| [open_project](#open_project) | Abrir una partitura o proyecto conservando sus bytes originales. | Detecta el formato y la versión en los bytes. Accede a la partitura suelta o usa el identificador del paquete para consultar la partitura y los recursos internos. |
+| [OstfpAudioCropCheck](#ostfpaudiocropcheck) | Verifica el recorte, la ganancia y los fundidos de una toma del montaje. | Compara las regiones candidatas y de salida con sus ID, el resultado del cotejo y los intervalos de frames esperados. |
+| [OstfpAudioSelectionDiagnostic](#ostfpaudioselectiondiagnostic) | Verifica el recorte, la ganancia y los fundidos de una toma del montaje. | Compara las regiones candidatas y de salida con sus ID, el resultado del cotejo y los intervalos de frames esperados. |
+| [OstfpAudioTakeGroupValidation](#ostfpaudiotakegroupvalidation) | Detecta referencias rotas a grupos de tomas o montajes antes de reproducir. | Localiza problemas de pertenencia y selección en un documento Production compatible. |
+| [OstfpAudioVisitGroup](#ostfpaudiovisitgroup) | Averigua qué toma y pasaje suenan durante repeticiones o saltos. | Asocia cada Visit con su intervalo en la partitura y sigue el montaje elegido y los tramos de los recursos usados. |
+| [OstfpAudioVisitInspection](#ostfpaudiovisitinspection) | Averigua qué toma y pasaje suenan durante repeticiones o saltos. | Asocia cada Visit con su intervalo en la partitura y sigue el montaje elegido y los tramos de los recursos usados. |
+| [OstfpAudioVisitSegment](#ostfpaudiovisitsegment) | Averigua qué toma y pasaje suenan durante repeticiones o saltos. | Asocia cada Visit con su intervalo en la partitura y sigue el montaje elegido y los tramos de los recursos usados. |
+| [OstfpAudioVisitSlice](#ostfpaudiovisitslice) | Averigua qué toma y pasaje suenan durante repeticiones o saltos. | Asocia cada Visit con su intervalo en la partitura y sigue el montaje elegido y los tramos de los recursos usados. |
+| [OstfpAutomationValue](#ostfpautomationvalue) | Muestra qué valor de parámetro se aplica en la posición del cursor. | Relaciona el carril y el destino de control con el origen del valor y el resultado evaluado. |
+| [OstfpCoreResourceStructureDiagnostic](#ostfpcoreresourcestructurediagnostic) | Encuentra declaraciones de recursos inválidas en una partitura incluida. | Usa el miembro y la ubicación del diagnóstico para encontrar la declaración que debes corregir. |
+| [OstfpCoreResourceStructureInspection](#ostfpcoreresourcestructureinspection) | Encuentra declaraciones de recursos inválidas en una partitura incluida. | Usa el miembro y la ubicación del diagnóstico para encontrar la declaración que debes corregir. |
+| [OstfpDocumentBytes](#ostfpdocumentbytes) | Extrae una partitura o documento auxiliar tal como se guardó. | Obtén sus bytes tras cotejar la ruta y la huella declaradas. |
+| [OstfpFitPhase](#ostfpfitphase) | Localiza el punto de lectura al empezar a reproducir dentro de una región de audio. | Consulta las fases inicial y final y las fracciones de frame para decidir el redondeo y cómo tratar el final del recurso. |
+| [OstfpFixedVisitEvents](#ostfpfixedvisitevents) | Programa notas y eventos MIDI que cruzan límites de Visits finitas. | Relaciona el inicio y fin de notas y los eventos discretos de la Visit con las pistas, clips y notas originales. |
+| [OstfpFixedVisitGate](#ostfpfixedvisitgate) | Programa notas y eventos MIDI que cruzan límites de Visits finitas. | Relaciona el inicio y fin de notas y los eventos discretos de la Visit con las pistas, clips y notas originales. |
+| [OstfpFixedVisitMidiEvent](#ostfpfixedvisitmidievent) | Programa notas y eventos MIDI que cruzan límites de Visits finitas. | Relaciona el inicio y fin de notas y los eventos discretos de la Visit con las pistas, clips y notas originales. |
+| [OstfpFrameFraction](#ostfpframefraction) | Localiza el punto de lectura al empezar a reproducir dentro de una región de audio. | Consulta las fases inicial y final y las fracciones de frame para decidir el redondeo y cómo tratar el final del recurso. |
+| [OstfpInspection](#ostfpinspection) | Explora la partitura y los recursos de un proyecto. | Abre el proyecto con la operación de su versión para examinar partitura, miembros y referencias conservando los bytes originales. |
+| [OstfpInterchangeOriginal](#ostfpinterchangeoriginal) | Recupera el archivo externo original conservado al importar. | Obtén los bytes y la identidad de la fuente elegida en su formato original. |
+| [OstfpLimits](#ostfplimits) | Limita el consumo de memoria al abrir un proyecto grande. | Fija límites adecuados para el tamaño del archivo, número de miembros y volumen descomprimido. |
+| [OstfpLiveAudioInspection](#ostfpliveaudioinspection) | Elige una toma durante la ejecución según la selección manual o el orden de activación. | Indica las condiciones de selección en vivo y consulta el montaje, la región elegida y los motivos de cualquier alternativa. |
+| [OstfpManifestAssetStructureInspection](#ostfpmanifestassetstructureinspection) | Detecta errores en listas de recursos y vínculos antes de cargarlos. | Localiza errores estructurales en las entradas de recursos y vínculos del Manifest. |
+| [OstfpManifestStructureInspection](#ostfpmanifeststructureinspection) | Valida el documento Manifest por separado. | Localiza problemas estructurales del Manifest por separado de la validación del paquete. |
+| [OstfpMidiEntryOrder](#ostfpmidientryorder) | Determina el estado MIDI al saltar a un punto de la canción. | Consulta el orden de eventos, banco, programa, valores heredados e incertidumbres en el punto de entrada. |
+| [OstfpMidiEntryProgram](#ostfpmidientryprogram) | Determina el estado MIDI al saltar a un punto de la canción. | Consulta el orden de eventos, banco, programa, valores heredados e incertidumbres en el punto de entrada. |
+| [OstfpMidiEntryState](#ostfpmidientrystate) | Determina el estado MIDI al saltar a un punto de la canción. | Consulta el orden de eventos, banco, programa, valores heredados e incertidumbres en el punto de entrada. |
+| [OstfpMidiEntryWarning](#ostfpmidientrywarning) | Determina el estado MIDI al saltar a un punto de la canción. | Consulta el orden de eventos, banco, programa, valores heredados e incertidumbres en el punto de entrada. |
+| [OstfpMigrationSource](#ostfpmigrationsource) | Evalúa un proyecto antiguo antes de migrarlo. | Examina el original, las versiones de partitura y paquete, los documentos, los recursos y los impedimentos. |
+| [OstfpNativePhase](#ostfpnativephase) | Localiza el punto de lectura al empezar a reproducir dentro de una región de audio. | Consulta las fases inicial y final y las fracciones de frame para decidir el redondeo y cómo tratar el final del recurso. |
+| [OstfpNativeStateInspection](#ostfpnativestateinspection) | Busca el recurso necesario para restaurar el estado guardado de un complemento. | Relaciona el recurso de estado con el dispositivo y comprueba su disponibilidad antes de entregarlo al anfitrión. |
+| [OstfpPlaybackAtInspection](#ostfpplaybackatinspection) | Muestra las regiones candidatas y el estado de silencio en un tick concreto. | Sigue la selección y las rutas para determinar qué regiones y canales pueden sonar. |
+| [OstfpPlaybackAtRegion](#ostfpplaybackatregion) | Muestra las regiones candidatas y el estado de silencio en un tick concreto. | Sigue la selección y las rutas para determinar qué regiones y canales pueden sonar. |
+| [OstfpPlaybackDeviceState](#ostfpplaybackdevicestate) | Muestra el orden y el estado guardados de los efectos de la mesa de mezclas. | Consulta los dispositivos activos o en bypass y el complemento y estado declarados para cada ranura. |
+| [OstfpPlaybackInspection](#ostfpplaybackinspection) | Enumera el recurso de audio seleccionado para cada región de la canción. | Usa las selecciones guardadas y los problemas detectados para identificar regiones reproducibles. |
+| [OstfpPlaybackNativeState](#ostfpplaybacknativestate) | Busca el recurso necesario para restaurar el estado guardado de un complemento. | Relaciona el recurso de estado con el dispositivo y comprueba su disponibilidad antes de entregarlo al anfitrión. |
+| [OstfpPlaybackRegionInspection](#ostfpplaybackregioninspection) | Enumera el recurso de audio seleccionado para cada región de la canción. | Usa las selecciones guardadas y los problemas detectados para identificar regiones reproducibles. |
+| [OstfpPlaybackRouteAt](#ostfpplaybackrouteat) | Sigue la ruta de audio de un canal hasta la salida principal. | Sigue las conexiones de entrada y salida para localizar rutas ausentes y otros problemas detectados. |
+| [OstfpPlaybackRoutingAt](#ostfpplaybackroutingat) | Sigue la ruta de audio de un canal hasta la salida principal. | Sigue las conexiones de entrada y salida para localizar rutas ausentes y otros problemas detectados. |
+| [OstfpPortableDeviceInspection](#ostfpportabledeviceinspection) | Examina el grafo y las conexiones necesarios para ejecutar un dispositivo con Portable DSP. | Identifica nodos de salida, recursos referenciados y cadenas laterales necesarias para preparar la ejecución. |
+| [OstfpPortableRoutingInspection](#ostfpportableroutinginspection) | Examina el grafo y las conexiones necesarios para ejecutar un dispositivo con Portable DSP. | Identifica nodos de salida, recursos referenciados y cadenas laterales necesarias para preparar la ejecución. |
+| [OstfpPrefixInspection](#ostfpprefixinspection) | Reconoce las primeras entradas de OSTFP al detectar el tipo de archivo. | Consulta el resultado para mimetype y Manifest. La verificación de todos los miembros se realiza después. |
+| [OstfpProductionDeviceSlot](#ostfpproductiondeviceslot) | Muestra el orden y el estado guardados de los efectos de la mesa de mezclas. | Consulta los dispositivos activos o en bypass y el complemento y estado declarados para cada ranura. |
+| [OstfpProductionHostExtension](#ostfpproductionhostextension) | Entrega los datos de una extensión del anfitrión a un adaptador compatible. | Identifica los datos de la extensión y su documento. El adaptador interpreta el formato interno. |
+| [OstfpProductionRoute](#ostfpproductionroute) | Sigue la ruta de audio de un canal hasta la salida principal. | Sigue las conexiones de entrada y salida para localizar rutas ausentes y otros problemas detectados. |
+| [OstfpProductionRoutingInspection](#ostfpproductionroutinginspection) | Sigue la ruta de audio de un canal hasta la salida principal. | Sigue las conexiones de entrada y salida para localizar rutas ausentes y otros problemas detectados. |
+| [OstfpProductionRoutingIssue](#ostfpproductionroutingissue) | Sigue la ruta de audio de un canal hasta la salida principal. | Sigue las conexiones de entrada y salida para localizar rutas ausentes y otros problemas detectados. |
+| [OstfpRenderAlternativeInspection](#ostfprenderalternativeinspection) | Busca audio de respaldo cuando un complemento no esté disponible. | Identifica el dispositivo o región asociados al recurso y consulta su disponibilidad. |
+| [OstfpResourceMetadataIssue](#ostfpresourcemetadataissue) | Averigua por qué no se puede usar un recurso referenciado por un grafo o documento auxiliar. | Sigue el origen, el destino, el estado de resolución y los problemas de metadatos. |
+| [OstfpResourceStructureInspection](#ostfpresourcestructureinspection) | Examina las entradas de recursos de partituras y documentos DSP en conjunto. | Obtén los problemas estructurales agrupados por documento compatible. |
+| [OstfpResourceUseInspection](#ostfpresourceuseinspection) | Averigua por qué no se puede usar un recurso referenciado por un grafo o documento auxiliar. | Sigue el origen, el destino, el estado de resolución y los problemas de metadatos. |
+| [OstfpScoreSubtitleEditPreview](#ostfpscoresubtitleeditpreview) | Revisa la sustitución de un subtítulo existente. | Compara el original con la vista previa del nuevo subtítulo. |
+| [OstfpScoreSubtitlePresenceEditPreview](#ostfpscoresubtitlepresenceeditpreview) | Revisa cómo quedaría la partitura al añadir o quitar el subtítulo. | Compara el campo antes y después del cambio propuesto. |
+| [OstfpScoreTitleEditPreview](#ostfpscoretitleeditpreview) | Revisa un cambio de título antes de confirmarlo. | Compara los identificadores antes y después del cambio. En un paquete, comprueba también el efecto sobre los documentos relacionados. |
+| [OstfpScoreTitleImpact](#ostfpscoretitleimpact) | Revisa un cambio de título antes de confirmarlo. | Compara los identificadores antes y después del cambio. En un paquete, comprueba también el efecto sobre los documentos relacionados. |
+| [OstfpSidechainInspection](#ostfpsidechaininspection) | Comprueba qué rutas de señal siguen activas con solo o cadena lateral. | Examina los canales fuente seleccionados, las conexiones de cadena lateral y su estado de activación. |
+| [OstfpSoloInspection](#ostfpsoloinspection) | Comprueba qué rutas de señal siguen activas con solo o cadena lateral. | Examina los canales fuente seleccionados, las conexiones de cadena lateral y su estado de activación. |
+| [OstfpStoredRenderersInspection](#ostfpstoredrenderersinspection) | Busca audio de respaldo cuando un complemento no esté disponible. | Identifica el dispositivo o región asociados al recurso y consulta su disponibilidad. |
+| [OstfpValidationReport](#ostfpvalidationreport) | Explica en qué paso falló la apertura de un proyecto. | Consulta los diagnósticos para saber hasta dónde llegó la inspección del ZIP, Manifest y referencias. |
+| [OstfpVelocityEditReview](#ostfpvelocityeditreview) | Identifica los documentos dependientes antes de editar la velocidad MIDI en un paquete. | Obtén la identidad del paquete y los documentos que requieren revisión, junto con el motivo. |
+| [OstfpVelocityEditReviewError](#ostfpvelocityeditreviewerror) | Identifica los documentos dependientes antes de editar la velocidad MIDI en un paquete. | Obtén la identidad del paquete y los documentos que requieren revisión, junto con el motivo. |
+| [OstfpVelocityEditScope](#ostfpvelocityeditscope) | Identifica los documentos dependientes antes de editar la velocidad MIDI en un paquete. | Obtén la identidad del paquete y los documentos que requieren revisión, junto con el motivo. |
+| [OstfpVisitPlaybackInspection](#ostfpvisitplaybackinspection) | Determina si cada pista suena al repetirse un compás. | Examina la realización de la Visit, el estado de solo y la ruta a la salida principal en esa pasada. |
+| [OstfpVisitScoreTrackInspection](#ostfpvisitscoretrackinspection) | Determina si cada pista suena al repetirse un compás. | Examina la realización de la Visit, el estado de solo y la ruta a la salida principal en esa pasada. |
+| [package_score](#package_score) | Entrega una partitura suelta en formato de proyecto. | Obtén un OSTFP releído que conserva la partitura original e incorpora un Manifest. |
+| [preview_ostfp_score_subtitle_addition](#preview_ostfp_score_subtitle_addition) | Revisa la adición de un subtítulo a una canción que no lo tiene. | Obtén una vista previa que puedes contrastar con la identidad del original. |
+| [preview_ostfp_score_subtitle_edit](#preview_ostfp_score_subtitle_edit) | Revisa la sustitución de un subtítulo existente. | Compara el original con la vista previa del nuevo subtítulo. |
+| [preview_ostfp_score_subtitle_removal](#preview_ostfp_score_subtitle_removal) | Revisa cómo quedaría la partitura al añadir o quitar el subtítulo. | Compara el campo antes y después del cambio propuesto. |
+| [preview_ostfp_score_title_edit](#preview_ostfp_score_title_edit) | Revisa un cambio de título antes de confirmarlo. | Compara los identificadores antes y después del cambio. En un paquete, comprueba también el efecto sobre los documentos relacionados. |
+| [read_ostfp_document_bytes](#read_ostfp_document_bytes) | Extrae una partitura o documento auxiliar tal como se guardó. | Obtén sus bytes tras cotejar la ruta y la huella declaradas. |
+| [remove_candidate_production_host_extension](#remove_candidate_production_host_extension) | Elimina del proyecto una extensión concreta del anfitrión. | Obtén el paquete sin la extensión identificada de forma inequívoca. |
+| [remove_ostfp_score_subtitle](#remove_ostfp_score_subtitle) | Elimina un subtítulo guardado. | Obtén el resultado sin el campo de subtítulo. |
+| [replace_candidate_package_title_and_reissue_evidence](#replace_candidate_package_title_and_reissue_evidence) | Mantén las pruebas vinculadas al Manifest actual después de renombrar un proyecto. | Obtén el paquete renombrado con los vínculos de las pruebas afectadas actualizados. |
+| [replace_candidate_production_host_extension](#replace_candidate_production_host_extension) | Aplica al proyecto la configuración revisada de una extensión del anfitrión. | Obtén un paquete con los datos de la extensión actualizados. El anfitrión los interpreta y determina su compatibilidad. |
+| [replace_candidate_score_title](#replace_candidate_score_title) | Cambia el título de la canción en la partitura. | Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente. |
+| [replace_draft_package_title_and_reissue_evidence](#replace_draft_package_title_and_reissue_evidence) | Mantén las pruebas vinculadas al Manifest actual después de renombrar un proyecto. | Obtén el paquete renombrado con los vínculos de las pruebas afectadas actualizados. |
+| [replace_draft_score_title_and_reissue_evidence](#replace_draft_score_title_and_reissue_evidence) | Cambia el título o subtítulo de una partitura de borrador y mantén coherentes los documentos dependientes. | Aplica las ediciones de metadatos compatibles y reemite las pruebas. Las opciones de edición determinan el tratamiento de los renders asociados. |
+| [replace_minimal_ostfp_score_title](#replace_minimal_ostfp_score_title) | Cambia el título de la canción en la partitura. | Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente. |
+| [replace_ostfp_score_subtitle](#replace_ostfp_score_subtitle) | Corrige el texto de un subtítulo existente. | Obtén el resultado con el subtítulo sustituido. |
+| [replace_ostfp_score_title](#replace_ostfp_score_title) | Cambia el título de la canción en la partitura. | Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente. |
+| [set_candidate_score_subtitle](#set_candidate_score_subtitle) | Establece un subtítulo en una partitura 6.0 suelta o un paquete compatible. | Obtén el resultado editado por separado de la entrada original. |
+| [set_draft_score_subtitle_and_reissue_evidence](#set_draft_score_subtitle_and_reissue_evidence) | Cambia el título o subtítulo de una partitura de borrador y mantén coherentes los documentos dependientes. | Aplica las ediciones de metadatos compatibles y reemite las pruebas. Las opciones de edición determinan el tratamiento de los renders asociados. |
+| [transfer_reviewed_production_host_extension](#transfer_reviewed_production_host_extension) | Aplica al proyecto la configuración revisada de una extensión del anfitrión. | Obtén un paquete con los datos de la extensión actualizados. El anfitrión los interpreta y determina su compatibilidad. |
+| [UnboundOstfpResource](#unboundostfpresource) | Localiza el recurso del paquete al que apunta un ID en un documento. | Sigue los vínculos por documento, tipo e ID para detectar recursos sin resolver. |
+| [validate_candidate_audio_model](#validate_candidate_audio_model) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
+| [validate_candidate_audio_take_groups](#validate_candidate_audio_take_groups) | Detecta referencias rotas a grupos de tomas o montajes antes de reproducir. | Localiza problemas de pertenencia y selección en un documento Production compatible. |
+| [validate_draft_audio_model](#validate_draft_audio_model) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
+| [validate_ostfp](#validate_ostfp) | Explica en qué paso falló la apertura de un proyecto. | Consulta los diagnósticos para saber hasta dónde llegó la inspección del ZIP, Manifest y referencias. |
+| [validate_ostfp_audio_model](#validate_ostfp_audio_model) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
+| [validate_ostfp_audio_take_groups](#validate_ostfp_audio_take_groups) | Detecta referencias rotas a grupos de tomas o montajes antes de reproducir. | Localiza problemas de pertenencia y selección en un documento Production compatible. |
+| [validate_ostfp_core_resource_structure](#validate_ostfp_core_resource_structure) | Encuentra declaraciones de recursos inválidas en una partitura incluida. | Usa el miembro y la ubicación del diagnóstico para encontrar la declaración que debes corregir. |
+| [validate_ostfp_manifest_asset_structure](#validate_ostfp_manifest_asset_structure) | Detecta errores en listas de recursos y vínculos antes de cargarlos. | Localiza errores estructurales en las entradas de recursos y vínculos del Manifest. |
+| [validate_ostfp_manifest_structure](#validate_ostfp_manifest_structure) | Valida el documento Manifest por separado. | Localiza problemas estructurales del Manifest por separado de la validación del paquete. |
+| [validate_ostfp_resource_structure](#validate_ostfp_resource_structure) | Examina las entradas de recursos de partituras y documentos DSP en conjunto. | Obtén los problemas estructurales agrupados por documento compatible. |
+| [write_candidate_audio_comp_selection](#write_candidate_audio_comp_selection) | Cambia el montaje de audio que estará seleccionado al reabrir el proyecto. | Obtén el paquete con la selección actualizada. El motor de reproducción se encarga de ensamblar el audio. |
+| [write_ostfp_audio_comp_selection](#write_ostfp_audio_comp_selection) | Cambia el montaje de audio que estará seleccionado al reabrir el proyecto. | Obtén el paquete con la selección actualizada. El motor de reproducción se encarga de ensamblar el audio. |
+| [write_ostfp_comp_output_velocities](#write_ostfp_comp_output_velocities) | Ajusta las velocidades de las notas de salida de un montaje aceptado. | Obtén una partitura o paquete con las velocidades de salida correspondientes actualizadas. |
+| [write_ostfp_note_splits](#write_ostfp_note_splits) | Guarda divisiones de notas en un proyecto OSTFP que contiene recursos. | Comprueba la identidad y la estructura compatible del ZIP y obtén un ZIP con las notas divididas y sus vínculos actualizados. |
+| [write_ostfp_note_velocities](#write_ostfp_note_velocities) | Guarda cambios de velocidad MIDI en un proyecto OSTFP. | Obtén un ZIP con las velocidades elegidas y los vínculos afectados actualizados para una disposición de paquete compatible. |
+| [write_ostfp_scale_additions](#write_ostfp_scale_additions) | Guarda la escala acordada para que otra aplicación la lea sin la herramienta. | Obtén la partitura o paquete compatible con la escala añadida en el intervalo seleccionado. |
+| [write_ostfp_velocity_batch](#write_ostfp_velocity_batch) | Aplica cambios de velocidad MIDI en varios clips a la vez. | Asocia cada clip y nota con su propietario y reúne los cambios por clip en una sola escritura. |
+
 ## add_candidate_production_host_extension
 
 [EN](../../../../en/sdk/reference/python/archive.md#add_candidate_production_host_extension) · [JA](../../../../ja/sdk/reference/python/archive.md#add_candidate_production_host_extension) · [ZH](../../../../zh/sdk/reference/python/archive.md#add_candidate_production_host_extension)
@@ -113,7 +239,9 @@ AudioModelPlaybackError
 
 **Miembros públicos**
 
-- `__init__(self, reason: Literal['selection-conflict', 'unresolved-plan', 'participant-mute-automation'], render_id: str, edit_plan_id: str, source_tick: int, interval: tuple[str, str, int, int] | None=None)`
+| Declaración | Descripción |
+|---|---|
+| `__init__(self, reason: Literal['selection-conflict', 'unresolved-plan', 'participant-mute-automation'], render_id: str, edit_plan_id: str, source_tick: int, interval: tuple[str, str, int, int] \| None=None)` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5430) · [Contrato de la operación](../../API_REFERENCE.md#saved-audio-model-selection-across-a-finite-visit)
 
@@ -133,9 +261,11 @@ CandidateAudioCompRenderReference
 
 **Miembros públicos**
 
-- `render_id: str`
-- `region_id: str`
-- `pointer: str`
+| Declaración | Descripción |
+|---|---|
+| `render_id: str` | — |
+| `region_id: str` | — |
+| `pointer: str` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5982)
 
@@ -155,11 +285,13 @@ CandidateAudioCompSelectionInspection
 
 **Miembros públicos**
 
-- `archive_identity: ArtifactIdentity`
-- `document_path: str`
-- `existing_comp_id: str | None`
-- `requires_review: bool`
-- `render_references: tuple[CandidateAudioCompRenderReference, ...]`
+| Declaración | Descripción |
+|---|---|
+| `archive_identity: ArtifactIdentity` | — |
+| `document_path: str` | — |
+| `existing_comp_id: str \| None` | — |
+| `requires_review: bool` | — |
+| `render_references: tuple[CandidateAudioCompRenderReference, ...]` | — |
 
 **Usado por** [inspect_candidate_audio_comp_selection](archive.md#inspect_candidate_audio_comp_selection) · [inspect_ostfp_audio_comp_selection](archive.md#inspect_ostfp_audio_comp_selection)
 
@@ -181,10 +313,12 @@ DraftAudioModelDeferredRender
 
 **Miembros públicos**
 
-- `render_id: str`
-- `document_path: str`
-- `pointer: str`
-- `blocked_by: DraftAudioModelDiagnostic`
+| Declaración | Descripción |
+|---|---|
+| `render_id: str` | — |
+| `document_path: str` | — |
+| `pointer: str` | — |
+| `blocked_by: DraftAudioModelDiagnostic` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3353)
 
@@ -204,10 +338,12 @@ DraftAudioModelDiagnostic
 
 **Miembros públicos**
 
-- `code: str`
-- `message: str`
-- `document_path: str`
-- `pointer: str`
+| Declaración | Descripción |
+|---|---|
+| `code: str` | — |
+| `message: str` | — |
+| `document_path: str` | — |
+| `pointer: str` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3345)
 
@@ -227,9 +363,11 @@ DraftAudioModelValidation
 
 **Miembros públicos**
 
-- `diagnostics: tuple[DraftAudioModelDiagnostic, ...]`
-- `deferred_renders: tuple[DraftAudioModelDeferredRender, ...]`
-- `scope: str`
+| Declaración | Descripción |
+|---|---|
+| `diagnostics: tuple[DraftAudioModelDiagnostic, ...]` | — |
+| `deferred_renders: tuple[DraftAudioModelDeferredRender, ...]` | — |
+| `scope: str` | — |
 
 **Usado por** [validate_candidate_audio_model](archive.md#validate_candidate_audio_model) · [validate_draft_audio_model](archive.md#validate_draft_audio_model) · [validate_ostfp_audio_model](archive.md#validate_ostfp_audio_model)
 
@@ -559,14 +697,16 @@ OstfpAudioCropCheck
 
 **Miembros públicos**
 
-- `group_id: str`
-- `comp_id: str`
-- `output_region_id: str`
-- `candidate_region_id: str | None`
-- `status: Literal['exact', 'differs', 'unresolved']`
-- `gain_status: Literal['exact', 'differs', 'unresolved']`
-- `ideal_frame_range: tuple[OstfpFrameFraction, OstfpFrameFraction] | None`
-- `fade_status: Literal['exact', 'differs', 'unrepresentable', 'unresolved']`
+| Declaración | Descripción |
+|---|---|
+| `group_id: str` | — |
+| `comp_id: str` | — |
+| `output_region_id: str` | — |
+| `candidate_region_id: str \| None` | — |
+| `status: Literal['exact', 'differs', 'unresolved']` | — |
+| `gain_status: Literal['exact', 'differs', 'unresolved']` | — |
+| `ideal_frame_range: tuple[OstfpFrameFraction, OstfpFrameFraction] \| None` | — |
+| `fade_status: Literal['exact', 'differs', 'unrepresentable', 'unresolved']` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L305)
 
@@ -586,11 +726,13 @@ OstfpAudioSelectionDiagnostic
 
 **Miembros públicos**
 
-- `code: Literal['missing-region', 'conflicting-region', 'invalid-take-group-channel', 'missing-active-comp', 'managed-region-automation', 'duplicate-visit-override', 'unresolved-finite-visit', 'invalid-visit-source', 'visit-override-outside-group', 'unresolved-visit-comp'] | TakeSelectionDiagnosticCode | TakeGroupReferenceCode | TakeIntervalCode | _AudioTransitionCode | _AudioMemberCode | _AudioCropDiagnosticCode`
-- `document_path: str`
-- `pointer: str`
-- `subject_id: str`
-- `crop_check: 'OstfpAudioCropCheck | None'`
+| Declaración | Descripción |
+|---|---|
+| `code: Literal['missing-region', 'conflicting-region', 'invalid-take-group-channel', 'missing-active-comp', 'managed-region-automation', 'duplicate-visit-override', 'unresolved-finite-visit', 'invalid-visit-source', 'visit-override-outside-group', 'unresolved-visit-comp'] \| TakeSelectionDiagnosticCode \| TakeGroupReferenceCode \| TakeIntervalCode \| _AudioTransitionCode \| _AudioMemberCode \| _AudioCropDiagnosticCode` | — |
+| `document_path: str` | — |
+| `pointer: str` | — |
+| `subject_id: str` | — |
+| `crop_check: 'OstfpAudioCropCheck \| None'` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L197)
 
@@ -610,9 +752,11 @@ OstfpAudioTakeGroupValidation
 
 **Miembros públicos**
 
-- `production_present: bool`
-- `diagnostics: tuple[OstfpAudioSelectionDiagnostic, ...]`
-- `scope: Literal['ostfp-audio-take-group-selection']`
+| Declaración | Descripción |
+|---|---|
+| `production_present: bool` | — |
+| `diagnostics: tuple[OstfpAudioSelectionDiagnostic, ...]` | — |
+| `scope: Literal['ostfp-audio-take-group-selection']` | — |
 
 **Usado por** [validate_candidate_audio_take_groups](archive.md#validate_candidate_audio_take_groups) · [validate_ostfp_audio_take_groups](archive.md#validate_ostfp_audio_take_groups)
 
@@ -634,9 +778,11 @@ OstfpAudioVisitGroup
 
 **Miembros públicos**
 
-- `group_id: str`
-- `comp_id: str | None`
-- `source: Literal['saved', 'visit']`
+| Declaración | Descripción |
+|---|---|
+| `group_id: str` | — |
+| `comp_id: str \| None` | — |
+| `source: Literal['saved', 'visit']` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L249)
 
@@ -656,10 +802,12 @@ OstfpAudioVisitInspection
 
 **Miembros públicos**
 
-- `groups: tuple[OstfpAudioVisitGroup, ...]`
-- `segments: tuple[OstfpAudioVisitSegment, ...]`
-- `slices: tuple[OstfpAudioVisitSlice, ...]`
-- `crop_checks: tuple[OstfpAudioCropCheck, ...]`
+| Declaración | Descripción |
+|---|---|
+| `groups: tuple[OstfpAudioVisitGroup, ...]` | — |
+| `segments: tuple[OstfpAudioVisitSegment, ...]` | — |
+| `slices: tuple[OstfpAudioVisitSlice, ...]` | — |
+| `crop_checks: tuple[OstfpAudioCropCheck, ...]` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L317)
 
@@ -679,11 +827,13 @@ OstfpAudioVisitSegment
 
 **Miembros públicos**
 
-- `source_start_tick: int`
-- `source_end_tick: int`
-- `visit_start_tick: int`
-- `visit_end_tick: int`
-- `entry: Literal['visit-entry', 'continuous', 'hard-cut']`
+| Declaración | Descripción |
+|---|---|
+| `source_start_tick: int` | — |
+| `source_end_tick: int` | — |
+| `visit_start_tick: int` | — |
+| `visit_end_tick: int` | — |
+| `entry: Literal['visit-entry', 'continuous', 'hard-cut']` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L256)
 
@@ -703,17 +853,19 @@ OstfpAudioVisitSlice
 
 **Miembros públicos**
 
-- `region_id: str`
-- `asset_id: str`
-- `segment_index: int`
-- `start_tick: int`
-- `end_tick: int`
-- `visit_start_tick: int`
-- `visit_end_tick: int`
-- `region_start_offset_ticks: int`
-- `region_end_offset_ticks: int`
-- `region_duration_ticks: int`
-- `phase: OstfpNativePhase | OstfpFitPhase`
+| Declaración | Descripción |
+|---|---|
+| `region_id: str` | — |
+| `asset_id: str` | — |
+| `segment_index: int` | — |
+| `start_tick: int` | — |
+| `end_tick: int` | — |
+| `visit_start_tick: int` | — |
+| `visit_end_tick: int` | — |
+| `region_start_offset_ticks: int` | — |
+| `region_end_offset_ticks: int` | — |
+| `region_duration_ticks: int` | — |
+| `phase: OstfpNativePhase \| OstfpFitPhase` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L290)
 
@@ -733,12 +885,14 @@ OstfpAutomationValue
 
 **Miembros públicos**
 
-- `lane_id: str`
-- `target_kind: str`
-- `target_id: str`
-- `parameter: str`
-- `source: _AutomationSource`
-- `value: float | bool | None`
+| Declaración | Descripción |
+|---|---|
+| `lane_id: str` | — |
+| `target_kind: str` | — |
+| `target_id: str` | — |
+| `parameter: str` | — |
+| `source: _AutomationSource` | — |
+| `value: float \| bool \| None` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L341)
 
@@ -758,7 +912,9 @@ OstfpCoreResourceStructureDiagnostic
 
 **Miembros públicos**
 
-- `member_path: str`
+| Declaración | Descripción |
+|---|---|
+| `member_path: str` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3131)
 
@@ -778,9 +934,11 @@ OstfpCoreResourceStructureInspection
 
 **Miembros públicos**
 
-- `project: OstfpInspection`
-- `diagnostics: tuple[OstfpCoreResourceStructureDiagnostic, ...]`
-- `scope: str`
+| Declaración | Descripción |
+|---|---|
+| `project: OstfpInspection` | — |
+| `diagnostics: tuple[OstfpCoreResourceStructureDiagnostic, ...]` | — |
+| `scope: str` | — |
 
 **Usado por** [validate_ostfp_core_resource_structure](archive.md#validate_ostfp_core_resource_structure)
 
@@ -802,12 +960,14 @@ OstfpDocumentBytes
 
 **Miembros públicos**
 
-- `original: ByteSequence`
-- `package_version: str`
-- `score_version: str`
-- `declaration: MigrationProfileDeclaration`
-- `member: ByteSequence`
-- `scope: str`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `package_version: str` | — |
+| `score_version: str` | — |
+| `declaration: MigrationProfileDeclaration` | — |
+| `member: ByteSequence` | — |
+| `scope: str` | — |
 
 **Usado por** [read_ostfp_document_bytes](archive.md#read_ostfp_document_bytes)
 
@@ -829,10 +989,12 @@ OstfpFitPhase
 
 **Miembros públicos**
 
-- `denominator: str`
-- `start_numerator: str`
-- `end_numerator: str`
-- `mode: Literal['fit']`
+| Declaración | Descripción |
+|---|---|
+| `denominator: str` | — |
+| `start_numerator: str` | — |
+| `end_numerator: str` | — |
+| `mode: Literal['fit']` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L282)
 
@@ -852,14 +1014,16 @@ OstfpFixedVisitEvents
 
 **Miembros públicos**
 
-- `gates: tuple[OstfpFixedVisitGate, ...]`
-- `midi_events: tuple[OstfpFixedVisitMidiEvent, ...]`
-- `unsupported_track_ids: tuple[str, ...]`
-- `midi_entry_warnings: tuple[OstfpMidiEntryWarning, ...]`
-- `midi_entry_order: tuple[OstfpMidiEntryOrder, ...]`
-- `midi_entry_state: tuple[OstfpMidiEntryState, ...]`
-- `midi_entry_programs: tuple[OstfpMidiEntryProgram, ...]`
-- `clip_choice_dependency_diagnostics: tuple[CoreTakeGroupDiagnostic, ...]`
+| Declaración | Descripción |
+|---|---|
+| `gates: tuple[OstfpFixedVisitGate, ...]` | — |
+| `midi_events: tuple[OstfpFixedVisitMidiEvent, ...]` | — |
+| `unsupported_track_ids: tuple[str, ...]` | — |
+| `midi_entry_warnings: tuple[OstfpMidiEntryWarning, ...]` | — |
+| `midi_entry_order: tuple[OstfpMidiEntryOrder, ...]` | — |
+| `midi_entry_state: tuple[OstfpMidiEntryState, ...]` | — |
+| `midi_entry_programs: tuple[OstfpMidiEntryProgram, ...]` | — |
+| `clip_choice_dependency_diagnostics: tuple[CoreTakeGroupDiagnostic, ...]` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L496)
 
@@ -879,14 +1043,16 @@ OstfpFixedVisitGate
 
 **Miembros públicos**
 
-- `track_id: str`
-- `clip_id: str`
-- `note_id: str`
-- `source_attack_tick: int`
-- `source_release_tick: int`
-- `onset: bool`
-- `cut: bool`
-- `conditional: bool`
+| Declaración | Descripción |
+|---|---|
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `note_id: str` | — |
+| `source_attack_tick: int` | — |
+| `source_release_tick: int` | — |
+| `onset: bool` | — |
+| `cut: bool` | — |
+| `conditional: bool` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L433)
 
@@ -906,11 +1072,13 @@ OstfpFixedVisitMidiEvent
 
 **Miembros públicos**
 
-- `track_id: str`
-- `clip_id: str`
-- `event_id: str`
-- `target_note_id: str | None`
-- `status: Literal['untargeted', 'target-not-active', 'conditional-target', 'target-active']`
+| Declaración | Descripción |
+|---|---|
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `event_id: str` | — |
+| `target_note_id: str \| None` | — |
+| `status: Literal['untargeted', 'target-not-active', 'conditional-target', 'target-active']` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L445)
 
@@ -930,8 +1098,10 @@ OstfpFrameFraction
 
 **Miembros públicos**
 
-- `numerator: str`
-- `denominator: str`
+| Declaración | Descripción |
+|---|---|
+| `numerator: str` | — |
+| `denominator: str` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L265)
 
@@ -951,34 +1121,36 @@ OstfpInspection
 
 **Miembros públicos**
 
-- `stored_renderers: OstfpStoredRenderersInspection | None`
-- `playback: OstfpPlaybackInspection | None`
-- `production_routing: OstfpProductionRoutingInspection | None`
-- `portable_device_dependencies: tuple[OstfpPortableDeviceInspection, ...]`
-- `original: ByteSequence`
-- `score: CoreInspection`
-- `score_path: str`
-- `member_paths: tuple[str, ...]`
-- `opaque_document_paths: tuple[str, ...]`
-- `required_opaque_document_paths: tuple[str, ...]`
-- `unresolved_external_asset_ids: tuple[str, ...]`
-- `unbound_resources: tuple[UnboundOstfpResource, ...]`
-- `resource_uses: tuple[OstfpResourceUseInspection, ...]`
-- `dsp_graph_ids: tuple[str, ...]`
-- `scope: str`
-- `history: NativeHistoryValidation | None`
-- `inspect_prepared_session_route(self) -> dict[str, object] | None` — Verificar las condiciones de inicio y los caminos de juego almacenados en la sesión preparada. Devolver el ancho de snapshot verificado y finalizar la ruta de puntuación, si está presente.
-- `inspect_performance_plan_route(self, plan_id: str) -> dict[str, object]` — Siga un plan de juego limitado y vea cuáles son las zonas de la puntuación que se jugarán en qué orden. Inspecciona la ruta final del miembro de los resultados verificados.
-- `inspect_production_device_chain(self, channel_id: str) -> tuple[OstfpProductionDeviceSlot, ...]` — Obtener el espacio de la herramienta del canal y el estado almacenado en orden de configuración. Lea los slots salvos y el estado local opaco en orden de canal.
-- `inspect_audio_visit_override_diagnostics(self, max_checks: int, include_saved_selection: bool=False) -> tuple[OstfpAudioSelectionDiagnostic, ...]` — Visit muestra el problema de elección de voz que surge con otra especificación de take junto con el objeto.
-- `validate_visit_audio_model(self, plan_id: str, visit_id: str, max_checks: int, max_intervals: int) -> tuple[int, int]` — Verificar el modelo de voz dentro de Visit y obtener el número de zonas confirmadas y el final de Visit. Devolver el número de intervalos verificados y exclusivo Visit end Tick.
-- `inspect_visit_playback(self, plan_id: str, visit_id: str, visit_tick: int, max_checks: int) -> OstfpVisitPlaybackInspection` — Consulte las opciones de la localización de la carcasa en Visit y el estado de Production. Combinar una decisión de visita final con el estado de producción en un Tick relativo a la visita.
-- `inspect_playback_at(self, source_tick: int) -> OstfpPlaybackAtInspection` — Con el marcador indicado en la puntuación, verás los materiales y la preparación necesarios para la reproducción. Reporta los requisitos de reproducción limitados en una fuente original Tick.
-- `inspect_production_automation(self, source_tick: int) -> tuple[OstfpAutomationValue, ...]` — En el marcador indicado sobre la puntuación, se evalúa el valor de la línea automática almacenada. Evaluar las líneas de automatización autorizadas en una fuente original Tick.
-- `inspect_live_audio_comp(self, group_id: str, *, manual_comp_id: object=_ABSENT, launch_index: object=_ABSENT, unit_draw: object=_ABSENT) -> OstfpLiveAudioInspection` — Verificar el Comp seleccionado en condiciones de inicio en vivo y mantener las opciones almacenadas. Inspeccionar un lanzamiento gratuito sin actualizar el transporte o la selección salgada.
-- `inspect_audio_visit(self, plan_id: str, visit_id: str, max_checks: int) -> OstfpAudioVisitInspection` — En esta visita de reproducción repetida, veremos cuáles son las zonas sonoras de la compa que utilizamos. Inspectar las flechas de fuente finite-Visit sin mutar la selección salvada.
-- `read_member(self, path: str) -> ByteSequence` — Lea los archivos dentro del paquete en el paso especificado.
-- `resolve_resource(self, document_path: str, resource_kind: str, resource_id: str) -> ByteSequence` — Identificar y utilizar los activos que se refieren a los documentos.
+| Declaración | Descripción |
+|---|---|
+| `stored_renderers: OstfpStoredRenderersInspection \| None` | — |
+| `playback: OstfpPlaybackInspection \| None` | — |
+| `production_routing: OstfpProductionRoutingInspection \| None` | — |
+| `portable_device_dependencies: tuple[OstfpPortableDeviceInspection, ...]` | — |
+| `original: ByteSequence` | — |
+| `score: CoreInspection` | — |
+| `score_path: str` | — |
+| `member_paths: tuple[str, ...]` | — |
+| `opaque_document_paths: tuple[str, ...]` | — |
+| `required_opaque_document_paths: tuple[str, ...]` | — |
+| `unresolved_external_asset_ids: tuple[str, ...]` | — |
+| `unbound_resources: tuple[UnboundOstfpResource, ...]` | — |
+| `resource_uses: tuple[OstfpResourceUseInspection, ...]` | — |
+| `dsp_graph_ids: tuple[str, ...]` | — |
+| `scope: str` | — |
+| `history: NativeHistoryValidation \| None` | — |
+| `inspect_prepared_session_route(self) -> dict[str, object] \| None` | Verificar las condiciones de inicio y los caminos de juego almacenados en la sesión preparada. Devolver el ancho de snapshot verificado y finalizar la ruta de puntuación, si está presente. |
+| `inspect_performance_plan_route(self, plan_id: str) -> dict[str, object]` | Siga un plan de juego limitado y vea cuáles son las zonas de la puntuación que se jugarán en qué orden. Inspecciona la ruta final del miembro de los resultados verificados. |
+| `inspect_production_device_chain(self, channel_id: str) -> tuple[OstfpProductionDeviceSlot, ...]` | Obtener el espacio de la herramienta del canal y el estado almacenado en orden de configuración. Lea los slots salvos y el estado local opaco en orden de canal. |
+| `inspect_audio_visit_override_diagnostics(self, max_checks: int, include_saved_selection: bool=False) -> tuple[OstfpAudioSelectionDiagnostic, ...]` | Visit muestra el problema de elección de voz que surge con otra especificación de take junto con el objeto. |
+| `validate_visit_audio_model(self, plan_id: str, visit_id: str, max_checks: int, max_intervals: int) -> tuple[int, int]` | Verificar el modelo de voz dentro de Visit y obtener el número de zonas confirmadas y el final de Visit. Devolver el número de intervalos verificados y exclusivo Visit end Tick. |
+| `inspect_visit_playback(self, plan_id: str, visit_id: str, visit_tick: int, max_checks: int) -> OstfpVisitPlaybackInspection` | Consulte las opciones de la localización de la carcasa en Visit y el estado de Production. Combinar una decisión de visita final con el estado de producción en un Tick relativo a la visita. |
+| `inspect_playback_at(self, source_tick: int) -> OstfpPlaybackAtInspection` | Con el marcador indicado en la puntuación, verás los materiales y la preparación necesarios para la reproducción. Reporta los requisitos de reproducción limitados en una fuente original Tick. |
+| `inspect_production_automation(self, source_tick: int) -> tuple[OstfpAutomationValue, ...]` | En el marcador indicado sobre la puntuación, se evalúa el valor de la línea automática almacenada. Evaluar las líneas de automatización autorizadas en una fuente original Tick. |
+| `inspect_live_audio_comp(self, group_id: str, *, manual_comp_id: object=_ABSENT, launch_index: object=_ABSENT, unit_draw: object=_ABSENT) -> OstfpLiveAudioInspection` | Verificar el Comp seleccionado en condiciones de inicio en vivo y mantener las opciones almacenadas. Inspeccionar un lanzamiento gratuito sin actualizar el transporte o la selección salgada. |
+| `inspect_audio_visit(self, plan_id: str, visit_id: str, max_checks: int) -> OstfpAudioVisitInspection` | En esta visita de reproducción repetida, veremos cuáles son las zonas sonoras de la compa que utilizamos. Inspectar las flechas de fuente finite-Visit sin mutar la selección salvada. |
+| `read_member(self, path: str) -> ByteSequence` | Lea los archivos dentro del paquete en el paso especificado. |
+| `resolve_resource(self, document_path: str, resource_kind: str, resource_id: str) -> ByteSequence` | Identificar y utilizar los activos que se refieren a los documentos. |
 
 **Usado por** [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance) · [inspect_draft_history_project](migrate.md#inspect_draft_history_project) · [inspect_draft_history_snapshot](migrate.md#inspect_draft_history_snapshot) · [inspect_edition_generation_context](generation.md#inspect_edition_generation_context) · [inspect_edition_ostfp](archive.md#inspect_edition_ostfp)
 
@@ -1000,11 +1172,13 @@ OstfpInterchangeOriginal
 
 **Miembros públicos**
 
-- `source_id: str`
-- `resource_id: str`
-- `media_type: str`
-- `output: ByteSequence`
-- `identity: ArtifactIdentity`
+| Declaración | Descripción |
+|---|---|
+| `source_id: str` | — |
+| `resource_id: str` | — |
+| `media_type: str` | — |
+| `output: ByteSequence` | — |
+| `identity: ArtifactIdentity` | — |
 
 **Usado por** [extract_ostfp_interchange_original](archive.md#extract_ostfp_interchange_original)
 
@@ -1026,9 +1200,11 @@ OstfpLimits
 
 **Miembros públicos**
 
-- `max_archive_bytes: int`
-- `max_members: int`
-- `max_expanded_bytes: int`
+| Declaración | Descripción |
+|---|---|
+| `max_archive_bytes: int` | — |
+| `max_members: int` | — |
+| `max_expanded_bytes: int` | — |
 
 **Usado por** [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension) · [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle) · [adopt_draft_dsp_fallback_replacement](generation.md#adopt_draft_dsp_fallback_replacement) · [adopt_draft_generation_candidate](generation.md#adopt_draft_generation_candidate) · [adopt_draft_render_replacement_candidate](generation.md#adopt_draft_render_replacement_candidate)
 
@@ -1050,11 +1226,13 @@ OstfpLiveAudioInspection
 
 **Miembros públicos**
 
-- `group_id: str`
-- `comp_id: str | None`
-- `source: _LiveAudioSource`
-- `fallback_reason: _LiveAudioFallback | None`
-- `region_ids: tuple[str, ...]`
+| Declaración | Descripción |
+|---|---|
+| `group_id: str` | — |
+| `comp_id: str \| None` | — |
+| `source: _LiveAudioSource` | — |
+| `fallback_reason: _LiveAudioFallback \| None` | — |
+| `region_ids: tuple[str, ...]` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L329)
 
@@ -1074,10 +1252,12 @@ OstfpManifestAssetStructureInspection
 
 **Miembros públicos**
 
-- `original: ByteSequence`
-- `manifest: ByteSequence`
-- `diagnostics: tuple[OstfpCoreResourceStructureDiagnostic, ...]`
-- `scope: str`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `manifest: ByteSequence` | — |
+| `diagnostics: tuple[OstfpCoreResourceStructureDiagnostic, ...]` | — |
+| `scope: str` | — |
 
 **Usado por** [validate_ostfp_manifest_asset_structure](archive.md#validate_ostfp_manifest_asset_structure)
 
@@ -1099,10 +1279,12 @@ OstfpManifestStructureInspection
 
 **Miembros públicos**
 
-- `original: ByteSequence`
-- `manifest: ByteSequence`
-- `diagnostics: tuple[OstfpCoreResourceStructureDiagnostic, ...]`
-- `scope: str`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `manifest: ByteSequence` | — |
+| `diagnostics: tuple[OstfpCoreResourceStructureDiagnostic, ...]` | — |
+| `scope: str` | — |
 
 **Usado por** [validate_ostfp_manifest_structure](archive.md#validate_ostfp_manifest_structure)
 
@@ -1124,11 +1306,13 @@ OstfpMidiEntryOrder
 
 **Miembros públicos**
 
-- `event: OstfpMidiEntryWarning`
-- `controller: int | None`
-- `order: int`
-- `order_status: Literal['unique-key', 'tied-key', 'unresolved-route']`
-- `value: int | None`
+| Declaración | Descripción |
+|---|---|
+| `event: OstfpMidiEntryWarning` | — |
+| `controller: int \| None` | — |
+| `order: int` | — |
+| `order_status: Literal['unique-key', 'tied-key', 'unresolved-route']` | — |
+| `value: int \| None` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L468)
 
@@ -1148,10 +1332,12 @@ OstfpMidiEntryProgram
 
 **Miembros públicos**
 
-- `program: OstfpMidiEntryOrder`
-- `bank_msb: int | None`
-- `bank_lsb: int | None`
-- `status: Literal['explicit', 'missing-bank', 'ambiguous-order']`
+| Declaración | Descripción |
+|---|---|
+| `program: OstfpMidiEntryOrder` | — |
+| `bank_msb: int \| None` | — |
+| `bank_lsb: int \| None` | — |
+| `status: Literal['explicit', 'missing-bank', 'ambiguous-order']` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L488)
 
@@ -1171,13 +1357,15 @@ OstfpMidiEntryState
 
 **Miembros públicos**
 
-- `bus_id: str`
-- `channel: int`
-- `event_type: Literal['controlChange', 'programChange', 'pitchBend']`
-- `controller: int | None`
-- `source_entry_tick: int`
-- `value: int | None`
-- `status: Literal['explicit', 'tied-key']`
+| Declaración | Descripción |
+|---|---|
+| `bus_id: str` | — |
+| `channel: int` | — |
+| `event_type: Literal['controlChange', 'programChange', 'pitchBend']` | — |
+| `controller: int \| None` | — |
+| `source_entry_tick: int` | — |
+| `value: int \| None` | — |
+| `status: Literal['explicit', 'tied-key']` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L477)
 
@@ -1197,16 +1385,18 @@ OstfpMidiEntryWarning
 
 **Miembros públicos**
 
-- `track_id: str`
-- `clip_id: str`
-- `event_id: str`
-- `event_type: Literal['controlChange', 'programChange', 'pitchBend']`
-- `channel: int | None`
-- `source_event_tick: int`
-- `source_entry_tick: int`
-- `bus_id: str | None`
-- `bus_status: Literal['resolved', 'undeclared', 'missing', 'ambiguous']`
-- `effective_channel: int | None`
+| Declaración | Descripción |
+|---|---|
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `event_id: str` | — |
+| `event_type: Literal['controlChange', 'programChange', 'pitchBend']` | — |
+| `channel: int \| None` | — |
+| `source_event_tick: int` | — |
+| `source_entry_tick: int` | — |
+| `bus_id: str \| None` | — |
+| `bus_status: Literal['resolved', 'undeclared', 'missing', 'ambiguous']` | — |
+| `effective_channel: int \| None` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L454)
 
@@ -1226,18 +1416,20 @@ OstfpMigrationSource
 
 **Miembros públicos**
 
-- `original: ByteSequence`
-- `archive_identity: ArtifactIdentity`
-- `package_version: str`
-- `score_version: str`
-- `member_paths: tuple[str, ...]`
-- `profiles: tuple[MigrationProfileDeclaration, ...]`
-- `assets: tuple[MigrationAssetDeclaration, ...]`
-- `inventory_status: str`
-- `package_diagnostic: Diagnostic | None`
-- `inspection: OstfpInspection | None`
-- `blockers: tuple[MigrationBlocker, ...]`
-- `special_track_diagnostic: Diagnostic | None`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `archive_identity: ArtifactIdentity` | — |
+| `package_version: str` | — |
+| `score_version: str` | — |
+| `member_paths: tuple[str, ...]` | — |
+| `profiles: tuple[MigrationProfileDeclaration, ...]` | — |
+| `assets: tuple[MigrationAssetDeclaration, ...]` | — |
+| `inventory_status: str` | — |
+| `package_diagnostic: Diagnostic \| None` | — |
+| `inspection: OstfpInspection \| None` | — |
+| `blockers: tuple[MigrationBlocker, ...]` | — |
+| `special_track_diagnostic: Diagnostic \| None` | — |
 
 **Usado por** [inspect_ostfp_migration_source](archive.md#inspect_ostfp_migration_source) · [plan_native_ostfp_migration](migrate.md#plan_native_ostfp_migration)
 
@@ -1259,13 +1451,15 @@ OstfpNativePhase
 
 **Miembros públicos**
 
-- `source_start_frame: int`
-- `source_frame_count: int`
-- `status: Literal['integrated', 'missing-sample-rate', 'invalid-tempo-map', 'missing-tempo', 'precision-limit']`
-- `start: OstfpFrameFraction | None`
-- `end: OstfpFrameFraction | None`
-- `exhaustion: Literal['exhausted-at-entry', 'reaches-window-end', 'within-window'] | None`
-- `mode: Literal['native']`
+| Declaración | Descripción |
+|---|---|
+| `source_start_frame: int` | — |
+| `source_frame_count: int` | — |
+| `status: Literal['integrated', 'missing-sample-rate', 'invalid-tempo-map', 'missing-tempo', 'precision-limit']` | — |
+| `start: OstfpFrameFraction \| None` | — |
+| `end: OstfpFrameFraction \| None` | — |
+| `exhaustion: Literal['exhausted-at-entry', 'reaches-window-end', 'within-window'] \| None` | — |
+| `mode: Literal['native']` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L271)
 
@@ -1285,10 +1479,12 @@ OstfpNativeStateInspection
 
 **Miembros públicos**
 
-- `device_id: str`
-- `asset_id: str`
-- `required_by_saved_selection: bool`
-- `status: _StoredAssetStatus | Literal['missing-plugin']`
+| Declaración | Descripción |
+|---|---|
+| `device_id: str` | — |
+| `asset_id: str` | — |
+| `required_by_saved_selection: bool` | — |
+| `status: _StoredAssetStatus \| Literal['missing-plugin']` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L221)
 
@@ -1308,12 +1504,14 @@ OstfpPlaybackAtInspection
 
 **Miembros públicos**
 
-- `routing: OstfpPlaybackRoutingAt`
-- `source_tick: int`
-- `regions: tuple[OstfpPlaybackAtRegion, ...]`
-- `device_states: tuple[OstfpPlaybackDeviceState, ...]`
-- `portable_devices: tuple[OstfpPortableDeviceInspection, ...]`
-- `native_state_requirements: tuple[OstfpPlaybackNativeState, ...]`
+| Declaración | Descripción |
+|---|---|
+| `routing: OstfpPlaybackRoutingAt` | — |
+| `source_tick: int` | — |
+| `regions: tuple[OstfpPlaybackAtRegion, ...]` | — |
+| `device_states: tuple[OstfpPlaybackDeviceState, ...]` | — |
+| `portable_devices: tuple[OstfpPortableDeviceInspection, ...]` | — |
+| `native_state_requirements: tuple[OstfpPlaybackNativeState, ...]` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L405)
 
@@ -1333,13 +1531,15 @@ OstfpPlaybackAtRegion
 
 **Miembros públicos**
 
-- `id: str`
-- `channel_id: str`
-- `asset_id: str`
-- `selection: _AudioRegionSelection`
-- `region_muted: bool`
-- `channel_muted: bool | None`
-- `status: _AudioRegionStatus`
+| Declaración | Descripción |
+|---|---|
+| `id: str` | — |
+| `channel_id: str` | — |
+| `asset_id: str` | — |
+| `selection: _AudioRegionSelection` | — |
+| `region_muted: bool` | — |
+| `channel_muted: bool \| None` | — |
+| `status: _AudioRegionStatus` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L351)
 
@@ -1359,9 +1559,11 @@ OstfpPlaybackDeviceState
 
 **Miembros públicos**
 
-- `device_id: str`
-- `enabled: bool`
-- `bypass: bool`
+| Declaración | Descripción |
+|---|---|
+| `device_id: str` | — |
+| `enabled: bool` | — |
+| `bypass: bool` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L362)
 
@@ -1381,9 +1583,11 @@ OstfpPlaybackInspection
 
 **Miembros públicos**
 
-- `regions: tuple[OstfpPlaybackRegionInspection, ...]`
-- `selection_issues: tuple[str, ...]`
-- `selection_diagnostics: tuple[OstfpAudioSelectionDiagnostic, ...]`
+| Declaración | Descripción |
+|---|---|
+| `regions: tuple[OstfpPlaybackRegionInspection, ...]` | — |
+| `selection_issues: tuple[str, ...]` | — |
+| `selection_diagnostics: tuple[OstfpAudioSelectionDiagnostic, ...]` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L211)
 
@@ -1403,9 +1607,11 @@ OstfpPlaybackNativeState
 
 **Miembros públicos**
 
-- `device_id: str`
-- `asset_id: str`
-- `status: _StoredAssetStatus | Literal['missing-plugin']`
+| Declaración | Descripción |
+|---|---|
+| `device_id: str` | — |
+| `asset_id: str` | — |
+| `status: _StoredAssetStatus \| Literal['missing-plugin']` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L369)
 
@@ -1425,11 +1631,13 @@ OstfpPlaybackRegionInspection
 
 **Miembros públicos**
 
-- `id: str`
-- `channel_id: str`
-- `source_asset_id: str`
-- `selection: _AudioRegionSelection`
-- `status: _AudioRegionStatus`
+| Declaración | Descripción |
+|---|---|
+| `id: str` | — |
+| `channel_id: str` | — |
+| `source_asset_id: str` | — |
+| `selection: _AudioRegionSelection` | — |
+| `status: _AudioRegionStatus` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L170)
 
@@ -1449,13 +1657,15 @@ OstfpPlaybackRouteAt
 
 **Miembros públicos**
 
-- `kind: Literal['output', 'send', 'sidechain']`
-- `source_channel_id: str`
-- `target_channel_id: str`
-- `enabled: bool`
-- `id: str | None`
-- `gate: _PlaybackRouteGate`
-- `tap_point: Literal['preFader', 'postFader'] | None`
+| Declaración | Descripción |
+|---|---|
+| `kind: Literal['output', 'send', 'sidechain']` | — |
+| `source_channel_id: str` | — |
+| `target_channel_id: str` | — |
+| `enabled: bool` | — |
+| `id: str \| None` | — |
+| `gate: _PlaybackRouteGate` | — |
+| `tap_point: Literal['preFader', 'postFader'] \| None` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L379)
 
@@ -1475,9 +1685,11 @@ OstfpPlaybackRoutingAt
 
 **Miembros públicos**
 
-- `edges: tuple[OstfpPlaybackRouteAt, ...]`
-- `master_path_channel_ids: tuple[str, ...] | None`
-- `solo: OstfpSoloInspection | None`
+| Declaración | Descripción |
+|---|---|
+| `edges: tuple[OstfpPlaybackRouteAt, ...]` | — |
+| `master_path_channel_ids: tuple[str, ...] \| None` | — |
+| `solo: OstfpSoloInspection \| None` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L398)
 
@@ -1497,14 +1709,16 @@ OstfpPortableDeviceInspection
 
 **Miembros públicos**
 
-- `routing: OstfpPortableRoutingInspection | None`
-- `device_id: str`
-- `enabled: bool`
-- `bypass: bool`
-- `graph_id: str | None`
-- `status: Literal['disabled', 'missing-graph', 'role-mismatch', 'missing-production-pin', 'invalid-connections', 'instantaneous-cycle', 'mapped']`
-- `output_node_ids: tuple[str, ...]`
-- `resource_uses: tuple[OstfpResourceUseInspection, ...]`
+| Declaración | Descripción |
+|---|---|
+| `routing: OstfpPortableRoutingInspection \| None` | — |
+| `device_id: str` | — |
+| `enabled: bool` | — |
+| `bypass: bool` | — |
+| `graph_id: str \| None` | — |
+| `status: Literal['disabled', 'missing-graph', 'role-mismatch', 'missing-production-pin', 'invalid-connections', 'instantaneous-cycle', 'mapped']` | — |
+| `output_node_ids: tuple[str, ...]` | — |
+| `resource_uses: tuple[OstfpResourceUseInspection, ...]` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L129)
 
@@ -1524,10 +1738,12 @@ OstfpPortableRoutingInspection
 
 **Miembros públicos**
 
-- `channel_id: str | None`
-- `slot_status: Literal['missing-slot', 'ambiguous-slot', 'slot-width-mismatch', 'mapped']`
-- `sidechains: tuple[OstfpSidechainInspection, ...]`
-- `missing_required_sidechain_port_ids: tuple[str, ...]`
+| Declaración | Descripción |
+|---|---|
+| `channel_id: str \| None` | — |
+| `slot_status: Literal['missing-slot', 'ambiguous-slot', 'slot-width-mismatch', 'mapped']` | — |
+| `sidechains: tuple[OstfpSidechainInspection, ...]` | — |
+| `missing_required_sidechain_port_ids: tuple[str, ...]` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L121)
 
@@ -1547,8 +1763,10 @@ OstfpPrefixInspection
 
 **Miembros públicos**
 
-- `original: ByteSequence`
-- `scope: str`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `scope: str` | — |
 
 **Usado por** [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix)
 
@@ -1570,14 +1788,16 @@ OstfpProductionDeviceSlot
 
 **Miembros públicos**
 
-- `device_id: str`
-- `role: str`
-- `enabled: bool`
-- `bypass: bool`
-- `on_unavailable: Literal['reportAndPreserve', 'preserveAndBypass', 'preserveAndSilence'] | None`
-- `plugin: Mapping[str, object] | None`
-- `state: OstfpNativeStateInspection | None`
-- `state_bytes: ByteSequence | None`
+| Declaración | Descripción |
+|---|---|
+| `device_id: str` | — |
+| `role: str` | — |
+| `enabled: bool` | — |
+| `bypass: bool` | — |
+| `on_unavailable: Literal['reportAndPreserve', 'preserveAndBypass', 'preserveAndSilence'] \| None` | — |
+| `plugin: Mapping[str, object] \| None` | — |
+| `state: OstfpNativeStateInspection \| None` | — |
+| `state_bytes: ByteSequence \| None` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L518)
 
@@ -1597,11 +1817,13 @@ OstfpProductionHostExtension
 
 **Miembros públicos**
 
-- `document_path: str`
-- `production: ByteSequence`
-- `original: ByteSequence`
-- `data: object`
-- `inspection_scope: str`
+| Declaración | Descripción |
+|---|---|
+| `document_path: str` | — |
+| `production: ByteSequence` | — |
+| `original: ByteSequence` | — |
+| `data: object` | — |
+| `inspection_scope: str` | — |
 
 **Usado por** [inspect_ostfp_production_host_extension](archive.md#inspect_ostfp_production_host_extension)
 
@@ -1623,11 +1845,13 @@ OstfpProductionRoute
 
 **Miembros públicos**
 
-- `kind: Literal['output', 'send', 'sidechain']`
-- `source_channel_id: str`
-- `target_channel_id: str`
-- `enabled: bool`
-- `id: str | None`
+| Declaración | Descripción |
+|---|---|
+| `kind: Literal['output', 'send', 'sidechain']` | — |
+| `source_channel_id: str` | — |
+| `target_channel_id: str` | — |
+| `enabled: bool` | — |
+| `id: str \| None` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L141)
 
@@ -1647,9 +1871,11 @@ OstfpProductionRoutingInspection
 
 **Miembros públicos**
 
-- `edges: tuple[OstfpProductionRoute, ...]`
-- `issues: tuple[OstfpProductionRoutingIssue, ...]`
-- `cycle_status: Literal['detected', 'indeterminate', 'not-detected']`
+| Declaración | Descripción |
+|---|---|
+| `edges: tuple[OstfpProductionRoute, ...]` | — |
+| `issues: tuple[OstfpProductionRoutingIssue, ...]` | — |
+| `cycle_status: Literal['detected', 'indeterminate', 'not-detected']` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L156)
 
@@ -1669,8 +1895,10 @@ OstfpProductionRoutingIssue
 
 **Miembros públicos**
 
-- `path: str`
-- `code: str`
+| Declaración | Descripción |
+|---|---|
+| `path: str` | — |
+| `code: str` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L150)
 
@@ -1690,16 +1918,18 @@ OstfpRenderAlternativeInspection
 
 **Miembros públicos**
 
-- `id: str`
-- `device_id: str`
-- `graph_id: str`
-- `asset_id: str`
-- `asset_status: _StoredAssetStatus`
-- `region_ids: tuple[str, ...]`
-- `saved_region_ids: tuple[str, ...]`
-- `issues: tuple[str, ...]`
-- `relationship: Literal['unassessed', 'approximation'] | None`
-- `basis: Literal['author-declaration', 'authored-fixture'] | None`
+| Declaración | Descripción |
+|---|---|
+| `id: str` | — |
+| `device_id: str` | — |
+| `graph_id: str` | — |
+| `asset_id: str` | — |
+| `asset_status: _StoredAssetStatus` | — |
+| `region_ids: tuple[str, ...]` | — |
+| `saved_region_ids: tuple[str, ...]` | — |
+| `issues: tuple[str, ...]` | — |
+| `relationship: Literal['unassessed', 'approximation'] \| None` | — |
+| `basis: Literal['author-declaration', 'authored-fixture'] \| None` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L229)
 
@@ -1735,9 +1965,11 @@ OstfpResourceStructureInspection
 
 **Miembros públicos**
 
-- `project: OstfpInspection`
-- `diagnostics: tuple[OstfpCoreResourceStructureDiagnostic, ...]`
-- `scope: str`
+| Declaración | Descripción |
+|---|---|
+| `project: OstfpInspection` | — |
+| `diagnostics: tuple[OstfpCoreResourceStructureDiagnostic, ...]` | — |
+| `scope: str` | — |
 
 **Usado por** [validate_ostfp_resource_structure](archive.md#validate_ostfp_resource_structure)
 
@@ -1759,14 +1991,16 @@ OstfpResourceUseInspection
 
 **Miembros públicos**
 
-- `dsp_graph_id: str | None`
-- `metadata_issues: tuple[OstfpResourceMetadataIssue, ...]`
-- `document_path: str`
-- `source_pointer: str`
-- `target_document_path: str | None`
-- `resource_kind: str`
-- `resource_id: str`
-- `status: Literal['bound', 'unbound', 'undeclared', 'wrong-kind', 'missing-production', 'missing-production-pin']`
+| Declaración | Descripción |
+|---|---|
+| `dsp_graph_id: str \| None` | — |
+| `metadata_issues: tuple[OstfpResourceMetadataIssue, ...]` | — |
+| `document_path: str` | — |
+| `source_pointer: str` | — |
+| `target_document_path: str \| None` | — |
+| `resource_kind: str` | — |
+| `resource_id: str` | — |
+| `status: Literal['bound', 'unbound', 'undeclared', 'wrong-kind', 'missing-production', 'missing-production-pin']` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L94)
 
@@ -1846,12 +2080,14 @@ OstfpScoreTitleImpact
 
 **Miembros públicos**
 
-- `document_path: str`
-- `pointer: str`
-- `target_path: str`
-- `kind: Literal['score-digest', 'companion-digest', 'production-digest']`
-- `current_sha256: str`
-- `resulting_sha256: str | None`
+| Declaración | Descripción |
+|---|---|
+| `document_path: str` | — |
+| `pointer: str` | — |
+| `target_path: str` | — |
+| `kind: Literal['score-digest', 'companion-digest', 'production-digest']` | — |
+| `current_sha256: str` | — |
+| `resulting_sha256: str \| None` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4470)
 
@@ -1871,11 +2107,13 @@ OstfpSidechainInspection
 
 **Miembros públicos**
 
-- `id: str`
-- `source_channel_id: str`
-- `target_port_id: str`
-- `enabled: bool`
-- `status: _SidechainStatus`
+| Declaración | Descripción |
+|---|---|
+| `id: str` | — |
+| `source_channel_id: str` | — |
+| `target_port_id: str` | — |
+| `enabled: bool` | — |
+| `status: _SidechainStatus` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L112)
 
@@ -1895,10 +2133,12 @@ OstfpSoloInspection
 
 **Miembros públicos**
 
-- `active: bool`
-- `selected_source_channel_ids: tuple[str, ...]`
-- `source_channel_ids_with_master_path: tuple[str, ...]`
-- `eligible_sidechain_ids: tuple[str, ...]`
+| Declaración | Descripción |
+|---|---|
+| `active: bool` | — |
+| `selected_source_channel_ids: tuple[str, ...]` | — |
+| `source_channel_ids_with_master_path: tuple[str, ...]` | — |
+| `eligible_sidechain_ids: tuple[str, ...]` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L390)
 
@@ -1918,8 +2158,10 @@ OstfpStoredRenderersInspection
 
 **Miembros públicos**
 
-- `native_states: tuple[OstfpNativeStateInspection, ...]`
-- `alternatives: tuple[OstfpRenderAlternativeInspection, ...]`
+| Declaración | Descripción |
+|---|---|
+| `native_states: tuple[OstfpNativeStateInspection, ...]` | — |
+| `alternatives: tuple[OstfpRenderAlternativeInspection, ...]` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L243)
 
@@ -1939,14 +2181,16 @@ OstfpValidationReport
 
 **Miembros públicos**
 
-- `stage: Literal['zip', 'manifest', 'members', 'resources', 'reproducibility-graph', 'take-groups', 'special-tracks', 'core-vocal-references', 'interchange', 'generation-context']`
-- `original: ByteSequence`
-- `manifest: ByteSequence | None`
-- `project: OstfpInspection | None`
-- `diagnostics: tuple[OstfpCoreResourceStructureDiagnostic, ...]`
-- `error: Diagnostic | None`
-- `unbound_evidence: tuple[UnboundOstfpResource, ...]`
-- `unbound_evidence_truncated: bool`
+| Declaración | Descripción |
+|---|---|
+| `stage: Literal['zip', 'manifest', 'members', 'resources', 'reproducibility-graph', 'take-groups', 'special-tracks', 'core-vocal-references', 'interchange', 'generation-context']` | — |
+| `original: ByteSequence` | — |
+| `manifest: ByteSequence \| None` | — |
+| `project: OstfpInspection \| None` | — |
+| `diagnostics: tuple[OstfpCoreResourceStructureDiagnostic, ...]` | — |
+| `error: Diagnostic \| None` | — |
+| `unbound_evidence: tuple[UnboundOstfpResource, ...]` | — |
+| `unbound_evidence_truncated: bool` | — |
 
 **Usado por** [validate_ostfp](archive.md#validate_ostfp)
 
@@ -1968,9 +2212,11 @@ OstfpVelocityEditReview
 
 **Miembros públicos**
 
-- `document_path: str`
-- `role: str`
-- `reasons: tuple[str, ...]`
+| Declaración | Descripción |
+|---|---|
+| `document_path: str` | — |
+| `role: str` | — |
+| `reasons: tuple[str, ...]` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5778)
 
@@ -1990,7 +2236,9 @@ OstfpVelocityEditReviewError
 
 **Miembros públicos**
 
-- `__init__(self, reviews: tuple[OstfpVelocityEditReview, ...])`
+| Declaración | Descripción |
+|---|---|
+| `__init__(self, reviews: tuple[OstfpVelocityEditReview, ...])` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5784) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft)
 
@@ -2010,9 +2258,11 @@ OstfpVelocityEditScope
 
 **Miembros públicos**
 
-- `archive_identity: ArtifactIdentity`
-- `package_review_required: bool`
-- `reviews: tuple[OstfpVelocityEditReview, ...]`
+| Declaración | Descripción |
+|---|---|
+| `archive_identity: ArtifactIdentity` | — |
+| `package_review_required: bool` | — |
+| `reviews: tuple[OstfpVelocityEditReview, ...]` | — |
 
 **Usado por** [inspect_ostfp_velocity_edit_scope](archive.md#inspect_ostfp_velocity_edit_scope)
 
@@ -2034,12 +2284,14 @@ OstfpVisitPlaybackInspection
 
 **Miembros públicos**
 
-- `fixed_events: OstfpFixedVisitEvents`
-- `score_tracks: tuple[OstfpVisitScoreTrackInspection, ...]`
-- `visit_tick: int`
-- `segment_index: int`
-- `visit: OstfpAudioVisitInspection`
-- `playback: OstfpPlaybackAtInspection`
+| Declaración | Descripción |
+|---|---|
+| `fixed_events: OstfpFixedVisitEvents` | — |
+| `score_tracks: tuple[OstfpVisitScoreTrackInspection, ...]` | — |
+| `visit_tick: int` | — |
+| `segment_index: int` | — |
+| `visit: OstfpAudioVisitInspection` | — |
+| `playback: OstfpPlaybackAtInspection` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L508)
 
@@ -2059,16 +2311,18 @@ OstfpVisitScoreTrackInspection
 
 **Miembros públicos**
 
-- `track_id: str`
-- `channel_id: str | None`
-- `enabled: bool`
-- `realization: _VisitRealization`
-- `realization_source: Literal['part', 'plan-default']`
-- `status: _VisitTrackStatus`
-- `solo_selected: bool | None`
-- `master_path: bool | None`
-- `playing_role: str | None`
-- `playing_role_source: Literal['visit-part', 'direction', 'track'] | None`
+| Declaración | Descripción |
+|---|---|
+| `track_id: str` | — |
+| `channel_id: str \| None` | — |
+| `enabled: bool` | — |
+| `realization: _VisitRealization` | — |
+| `realization_source: Literal['part', 'plan-default']` | — |
+| `status: _VisitTrackStatus` | — |
+| `solo_selected: bool \| None` | — |
+| `master_path: bool \| None` | — |
+| `playing_role: str \| None` | — |
+| `playing_role_source: Literal['visit-part', 'direction', 'track'] \| None` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L419)
 
@@ -2500,9 +2754,11 @@ UnboundOstfpResource
 
 **Miembros públicos**
 
-- `document_path: str`
-- `resource_kind: str`
-- `resource_id: str`
+| Declaración | Descripción |
+|---|---|
+| `document_path: str` | — |
+| `resource_kind: str` | — |
+| `resource_id: str` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L82)
 

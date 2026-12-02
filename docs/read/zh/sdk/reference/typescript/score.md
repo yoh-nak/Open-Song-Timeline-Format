@@ -11,6 +11,51 @@
 
 [当前编程语言索引](README.md)
 
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [addCoreSubtitle](#addcoresubtitle) | 为尚未设置副标题的乐谱添加副标题。 | 得到添加了副标题的乐谱或项目字节。 |
+| [CoreInspection](#coreinspection) | 显示独立乐谱的基本信息，同时保留原始数据。 | 读取受支持 Core 乐谱的曲名、版本、PPQ 和未经修改的字节序列。 |
+| [CoreLyricWindow](#corelyricwindow) | 将所选唱段连同歌词发送给另一个编辑器。 | 获取音符（含无歌词音符）、对齐组以及按单元 ID 索引的歌词文本。 |
+| [CoreSubtitleEditPreview](#coresubtitleeditpreview) | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 |
+| [CoreSubtitlePresenceEditPreview](#coresubtitlepresenceeditpreview) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
+| [CoreTakeGroupDiagnostic](#coretakegroupdiagnostic) | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 |
+| [CoreTitleEditPreview](#coretitleeditpreview) | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 |
+| [CoreVisitNote](#corevisitnote) | 区分同一谱面音符的多次演奏。 | 用 Visit ID 和演奏位置区分各次出现，并通过 note 追溯原片段、音符 ID 及编辑前区间。 |
+| [CoreWindowAlignment](#corewindowalignment) | 显示一个音节在哪几个音符上延唱。 | 获取原始音符及单元 ID 列表，包括区间外的音符，并读取可选的声部 ID。 |
+| [CoreWindowMidiEvent](#corewindowmidievent) | 按类型查看同时发生的操作，核对作者写入的通道及目标音符。 | 获得源 tick、片段内偏移、该类型的原始数值及已写入的通道、顺序与目标音符 ID。 |
+| [CoreWindowNote](#corewindownote) | 查找钢琴卷帘选区中正在发声的已保存音符。 | 读取相交音符的轨道、片段、音高或打击乐槽以及原始起止 tick，包括在选区之前开始的延音。 |
+| [CoreWindowPhoneme](#corewindowphoneme) | 把作者写入的音素及原始时刻交给其他编辑器。 | 读取符号、音标体系、单元 ID、可选音符 ID、时间及指定的同刻顺序。 |
+| [DraftTimeCoordinate](#drafttimecoordinate) | 将草案乐谱或项目中的位置换算到另一时间坐标。 | 计算保存的时间映射并取得对应坐标；按独立乐谱或项目包选择入口。 |
+| [evaluateDraftCoreTimeMap](#evaluatedraftcoretimemap) | 将草案乐谱或项目中的位置换算到另一时间坐标。 | 计算保存的时间映射并取得对应坐标；按独立乐谱或项目包选择入口。 |
+| [evaluateDraftOstfpTimeMap](#evaluatedraftostfptimemap) | 将草案乐谱或项目中的位置换算到另一时间坐标。 | 计算保存的时间映射并取得对应坐标；按独立乐谱或项目包选择入口。 |
+| [inspectCore](#inspectcore) | 显示独立乐谱的基本信息，同时保留原始数据。 | 读取受支持 Core 乐谱的曲名、版本、PPQ 和未经修改的字节序列。 |
+| [inspectCoreMigrationSource](#inspectcoremigrationsource) | 迁移旧版 Score 前查找阻碍项。 | 可查看原件、版本、素材声明及阻碍迁移的条目。 |
+| [inspectNativeCoreCandidate](#inspectnativecorecandidate) | 按 Core 6.0.0 指定版本读取独立乐谱。 | 核对版本头和支持范围，取得原始字节及基本信息。 |
+| [inspectNativeCoreDraft](#inspectnativecoredraft) | 打开早期实验版 Core 文档。 | 通过对应草案标识的读取入口取得原件及乐谱概览。 |
+| [inspectSuppliedCoreResource](#inspectsuppliedcoreresource) | 按 ID 检查收到的文件是否匹配独立 Core 资源 | 读取保存的 URI 与所供字节的哈希；不匹配时返回诊断。 |
+| [previewCoreSubtitleAddition](#previewcoresubtitleaddition) | 向歌曲添加首个副标题前预览修改。 | 取得新增副标题的预览，并与原件标识比对。 |
+| [previewCoreSubtitleEdit](#previewcoresubtitleedit) | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 |
+| [previewCoreSubtitleRemoval](#previewcoresubtitleremoval) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
+| [previewCoreTitleEdit](#previewcoretitleedit) | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 |
+| [readCoreLyricWindow](#readcorelyricwindow) | 在歌唱编辑器中把所选轨道的歌词显示在对应音符旁。 | 读取相交的音符，并用原始 ID 查明哪些音符共用一个音节。 |
+| [readCoreMidiEventWindow](#readcoremidieventwindow) | 在控制器轨中显示所选片段的 CC、触后和弯音控制点。 | 获得选区内各条操作的原始 MIDI 值与源位置。 |
+| [readCoreNoteWindow](#readcorenotewindow) | 查找钢琴卷帘选区中正在发声的已保存音符。 | 读取相交音符的轨道、片段、音高或打击乐槽以及原始起止 tick，包括在选区之前开始的延音。 |
+| [readCorePhonemeWindow](#readcorephonemewindow) | 在歌唱编辑器中显示提前发出的辅音。 | 获取各音素的完整区间、片段偏移和歌词单元。 |
+| [readCoreVisitNoteWindow](#readcorevisitnotewindow) | 显示每次经过同一小节时采用的音符。 | 对相交音符读取 Visit ID、原谱位置、音高或打击乐槽，以及应用各轨固定演奏、静音和截断后的演奏起止 tick。 |
+| [removeCoreSubtitle](#removecoresubtitle) | 删除已保存的副标题。 | 得到已移除副标题字段的输出。 |
+| [replaceCandidateCoreTitle](#replacecandidatecoretitle) | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 |
+| [replaceCoreSubtitle](#replacecoresubtitle) | 修正已有副标题的文字。 | 得到已替换目标副标题的输出。 |
+| [replaceCoreTitle](#replacecoretitle) | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 |
+| [setCandidateCoreSubtitle](#setcandidatecoresubtitle) | 为独立 6.0 乐谱或受支持的项目包设置副标题。 | 取得单独的编辑输出，保留原始输入。 |
+| [validateCandidateCoreTakeGroups](#validatecandidatecoretakegroups) | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 |
+| [validateCoreInterchange](#validatecoreinterchange) | 检查乐谱中记录的外部格式来源资料与目标。 | 检查原资料引用、摘要与目标，识别所需资源及待处理目标。 |
+| [validateCoreResourceStructure](#validatecoreresourcestructure) | 向用户标明独立乐谱中资源声明的问题位置。 | 检查目标资源条目，通过诊断位置追踪结构问题。 |
+| [validateCoreSongReferences](#validatecoresongreferences) | 核对歌曲信息引用的旋律轨道或歌词文档。 | 查看受检的 Song 引用能否解析。 |
+| [validateCoreSpecialTrackReferences](#validatecorespecialtrackreferences) | 打开专用轨道前核对其引用。 | 检查引用能否解析到对应声部、文档等目标。 |
+| [validateCoreTakeGroups](#validatecoretakegroups) | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 |
+| [validateCoreVocalReferences](#validatecorevocalreferences) | 向歌声软件交付数据前，核对歌词、声部与音符。 | 确定受检歌唱引用是否与乐谱内相应目标一致。 |
+| [validateNativeOstfpHistory](#validatenativeostfphistory) | 检查包内保存的变更历史。 | 核对历史条目与保存对象的对应，发现不一致。 |
+
 ## addCoreSubtitle
 
 [EN](../../../../en/sdk/reference/typescript/score.md#addcoresubtitle) · [JA](../../../../ja/sdk/reference/typescript/score.md#addcoresubtitle) · [ES](../../../../es/sdk/reference/typescript/score.md#addcoresubtitle)
@@ -49,11 +94,13 @@ CoreInspection
 
 **公开成员**
 
-- `original: ByteSequence`
-- `format: "OSTF"`
-- `version: Version`
-- `title: string`
-- `ppq: number`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `format: "OSTF"` | — |
+| `version: Version` | — |
+| `title: string` | — |
+| `ppq: number` | — |
 
 **使用的** [inspectCore](score.md#inspectcore) · [inspectNativeCoreCandidate](score.md#inspectnativecorecandidate) · [inspectNativeCoreDraft](score.md#inspectnativecoredraft) · [migrateCoreToNativeDraft](migrate.md#migratecoretonativedraft) · [migrateCoreWithSuppliedResources](migrate.md#migratecorewithsuppliedresources)
 
@@ -77,9 +124,11 @@ CoreLyricWindow
 
 **公开成员**
 
-- `notes: readonly CoreWindowNote[]`
-- `alignments: readonly CoreWindowAlignment[]`
-- `unitText: Readonly<Record<string, string>>`
+| 声明 | 说明 |
+|---|---|
+| `notes: readonly CoreWindowNote[]` | — |
+| `alignments: readonly CoreWindowAlignment[]` | — |
+| `unitText: Readonly<Record<string, string>>` | — |
 
 **使用的** [readCoreLyricWindow](score.md#readcorelyricwindow)
 
@@ -101,11 +150,13 @@ CoreSubtitleEditPreview
 
 **公开成员**
 
-- `originalIdentity: Readonly<ArtifactIdentity>`
-- `resultIdentity: Readonly<ArtifactIdentity>`
-- `previousSubtitle: string`
-- `nextSubtitle: string`
-- `changedPointers: readonly "/song/subtitle"[]`
+| 声明 | 说明 |
+|---|---|
+| `originalIdentity: Readonly<ArtifactIdentity>` | — |
+| `resultIdentity: Readonly<ArtifactIdentity>` | — |
+| `previousSubtitle: string` | — |
+| `nextSubtitle: string` | — |
+| `changedPointers: readonly "/song/subtitle"[]` | — |
 
 **使用的** [previewCoreSubtitleEdit](score.md#previewcoresubtitleedit)
 
@@ -127,8 +178,10 @@ CoreSubtitlePresenceEditPreview
 
 **公开成员**
 
-- `previousSubtitle: string | null`
-- `nextSubtitle: string | null`
+| 声明 | 说明 |
+|---|---|
+| `previousSubtitle: string \| null` | — |
+| `nextSubtitle: string \| null` | — |
 
 **使用的** [previewCoreSubtitleAddition](score.md#previewcoresubtitleaddition) · [previewCoreSubtitleRemoval](score.md#previewcoresubtitleremoval)
 
@@ -150,8 +203,10 @@ CoreTakeGroupDiagnostic
 
 **公开成员**
 
-- `code: "invalid-id" | "duplicate-id" | "unresolved-track" | "unresolved-active-comp" | TakeSelectionDiagnosticCode | TakeGroupReferenceCode | TakeIntervalCode | VisitOverrideCode | ClipChoiceDiagnosticCode`
-- `pointer: string`
+| 声明 | 说明 |
+|---|---|
+| `code: "invalid-id" \| "duplicate-id" \| "unresolved-track" \| "unresolved-active-comp" \| TakeSelectionDiagnosticCode \| TakeGroupReferenceCode \| TakeIntervalCode \| VisitOverrideCode \| ClipChoiceDiagnosticCode` | — |
+| `pointer: string` | — |
 
 **使用的** [validateCandidateCoreTakeGroups](score.md#validatecandidatecoretakegroups) · [validateCoreTakeGroups](score.md#validatecoretakegroups)
 
@@ -173,11 +228,13 @@ CoreTitleEditPreview
 
 **公开成员**
 
-- `originalIdentity: Readonly<ArtifactIdentity>`
-- `resultIdentity: Readonly<ArtifactIdentity>`
-- `previousTitle: string`
-- `nextTitle: string`
-- `changedPointers: readonly "/song/title"[]`
+| 声明 | 说明 |
+|---|---|
+| `originalIdentity: Readonly<ArtifactIdentity>` | — |
+| `resultIdentity: Readonly<ArtifactIdentity>` | — |
+| `previousTitle: string` | — |
+| `nextTitle: string` | — |
+| `changedPointers: readonly "/song/title"[]` | — |
 
 **使用的** [previewCoreTitleEdit](score.md#previewcoretitleedit)
 
@@ -205,10 +262,12 @@ CoreVisitNote
 
 **公开成员**
 
-- `visitId: string`
-- `note: CoreWindowNote`
-- `performanceStartTick: number`
-- `performanceEndTick: number`
+| 声明 | 说明 |
+|---|---|
+| `visitId: string` | — |
+| `note: CoreWindowNote` | — |
+| `performanceStartTick: number` | — |
+| `performanceEndTick: number` | — |
 
 **使用的** [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow)
 
@@ -236,10 +295,12 @@ CoreWindowAlignment
 
 **公开成员**
 
-- `id: string`
-- `unitIds: readonly string[]`
-- `noteIds: readonly string[]`
-- `voiceId?: string`
+| 声明 | 说明 |
+|---|---|
+| `id: string` | — |
+| `unitIds: readonly string[]` | — |
+| `noteIds: readonly string[]` | — |
+| `voiceId?: string` | — |
 
 [声明](../../../../../../sdk/typescript/src/validation.ts#L1795)
 
@@ -283,15 +344,17 @@ CoreWindowNote
 
 **公开成员**
 
-- `trackId: string`
-- `clipId: string`
-- `id: string`
-- `startTick: number`
-- `endTick: number`
-- `pitch?: number`
-- `soundSlotId?: string`
-- `velocity?: number`
-- `probability: number`
+| 声明 | 说明 |
+|---|---|
+| `trackId: string` | — |
+| `clipId: string` | — |
+| `id: string` | — |
+| `startTick: number` | — |
+| `endTick: number` | — |
+| `pitch?: number` | — |
+| `soundSlotId?: string` | — |
+| `velocity?: number` | — |
+| `probability: number` | — |
 
 **使用的** [readCoreNoteWindow](score.md#readcorenotewindow)
 
@@ -319,16 +382,18 @@ CoreWindowPhoneme
 
 **公开成员**
 
-- `id: string`
-- `unitId: string`
-- `noteId?: string`
-- `alphabet: "ipa" | "xsampa" | "arpabet" | "other"`
-- `namespace?: string`
-- `symbol: string`
-- `clipOffsetTick: number`
-- `startTick: number`
-- `endTick: number`
-- `order?: number`
+| 声明 | 说明 |
+|---|---|
+| `id: string` | — |
+| `unitId: string` | — |
+| `noteId?: string` | — |
+| `alphabet: "ipa" \| "xsampa" \| "arpabet" \| "other"` | — |
+| `namespace?: string` | — |
+| `symbol: string` | — |
+| `clipOffsetTick: number` | — |
+| `startTick: number` | — |
+| `endTick: number` | — |
+| `order?: number` | — |
 
 **使用的** [readCorePhonemeWindow](score.md#readcorephonemewindow)
 
@@ -350,8 +415,10 @@ DraftTimeCoordinate
 
 **公开成员**
 
-- `numerator: number`
-- `denominator: number`
+| 声明 | 说明 |
+|---|---|
+| `numerator: number` | — |
+| `denominator: number` | — |
 
 **使用的** [evaluateDraftCoreTimeMap](score.md#evaluatedraftcoretimemap) · [evaluateDraftOstfpTimeMap](score.md#evaluatedraftostfptimemap)
 
@@ -627,7 +694,7 @@ readCoreLyricWindow(source: Uint8Array, trackId: string, startTick: number, endT
 
 **返回值** `CoreLyricWindow`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L1810) · [操作约定](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [调用示例](../../../../../../examples/sdk/lyric-window/read.mjs#L5)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L1810) · [操作约定](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [调用示例](../../../../../../examples/sdk/daw-extensions/read-sync.mjs#L17)
 
 ## readCoreMidiEventWindow
 
@@ -775,7 +842,7 @@ replaceCandidateCoreTitle(source: Uint8Array, expected: Readonly<ArtifactIdentit
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/core.ts#L193) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../examples/sdk/workshop/rename-score.mjs#L14)
+[声明](../../../../../../sdk/typescript/src/core.ts#L193) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../examples/sdk/daw-extensions/shared-session.mjs#L17)
 
 ## replaceCoreSubtitle
 

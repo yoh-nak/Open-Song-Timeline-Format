@@ -11,6 +11,37 @@
 
 [当前编程语言索引](README.md)
 
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [authorDraftEvidence](#authordraftevidence) | 把证据随项目交付，并注明它对应哪份资料。 | 将证据绑定到指定资料，加入包时声明其角色。 |
+| [checkImplementationOffer](#checkimplementationoffer) | 为所需操作及条件选择合适的实现。 | 对指定能力声明逐项匹配，或按声明顺序选取第一个满足全部要求的选项。 |
+| [describeCapabilities](#describecapabilities) | 应用启动时查询 SDK 支持哪些音乐编辑或交换操作。 | 以 UTF-8 取得当前语言实现声明的操作及适用条件。 |
+| [DraftEvidenceInput](#draftevidenceinput) | 把证据随项目交付，并注明它对应哪份资料。 | 将证据绑定到指定资料，加入包时声明其角色。 |
+| [EqualityObserver](#equalityobserver) | 用实际数据复核可复现性报告的匹配结论。 | 使用已核实的引用评估指定匹配条件。 |
+| [ImplementationOfferRequest](#implementationofferrequest) | 为所需操作及条件选择合适的实现。 | 对指定能力声明逐项匹配，或按声明顺序选取第一个满足全部要求的选项。 |
+| [ImplementationOfferRequirement](#implementationofferrequirement) | 为所需操作及条件选择合适的实现。 | 对指定能力声明逐项匹配，或按声明顺序选取第一个满足全部要求的选项。 |
+| [inspectImplementationProfile](#inspectimplementationprofile) | 查询其他应用声明支持的功能。 | 读取实现配置文件及本地引用，了解可能可用的能力。 |
+| [inspectImplementationProfileEvidence](#inspectimplementationprofileevidence) | 检查支持能力声明的证据结构和引用。 | 图检查处理文档内部关系；检查实现配置文件的证据时，需提供相应外部资料。 |
+| [inspectPackagedObservationAvailability](#inspectpackagedobservationavailability) | 确认可复现性观测使用的素材是否齐备。 | 核对观测引用与资料，并查看包内可取得哪些素材。 |
+| [ObservationEvidenceOptions](#observationevidenceoptions) | 使用指定证据重新验证包内观测。 | 根据包内引用和明确传入的外部资料取得重算结果。 |
+| [PackagedObservationEvidenceOptions](#packagedobservationevidenceoptions) | 使用指定证据重新验证包内观测。 | 根据包内引用和明确传入的外部资料取得重算结果。 |
+| [PackageEvidenceRole](#packageevidencerole) | 把证据随项目交付，并注明它对应哪份资料。 | 将证据绑定到指定资料，加入包时声明其角色。 |
+| [PcmComparisonUnavailableError](#pcmcomparisonunavailableerror) | 说明两段录音无法比较的原因 | 可查看采样率、声道数或比较帧数的哪一项不一致，以及两个输入的各自取值。 |
+| [pcmWaveS16leDecoder](#pcmwaves16ledecoder) | 标记读取 WAVE 录音所用的解码器 | 将对应位深的标识符写入 decodedAudio.decoderDescription。 |
+| [pcmWaveS24leDecoder](#pcmwaves24ledecoder) | 标记读取 WAVE 录音所用的解码器 | 将对应位深的标识符写入 decodedAudio.decoderDescription。 |
+| [recomputeImplementationObservationEquality](#recomputeimplementationobservationequality) | 用实际数据复核可复现性报告的匹配结论。 | 使用已核实的引用评估指定匹配条件。 |
+| [recomputeImplementationObservationPcm](#recomputeimplementationobservationpcm) | 测量不同位深录音之间的差异 | 以同一振幅刻度比较 16 位和 24 位 WAVE 录音，计算最大误差或均方根误差。 |
+| [recomputePackagedObservation](#recomputepackagedobservation) | 使用指定证据重新验证包内观测。 | 根据包内引用和明确传入的外部资料取得重算结果。 |
+| [recordPackagedEqualityObservation](#recordpackagedequalityobservation) | 验证本地素材是否一致，并记录本次观测。 | 在固定版本支持的条件下执行比较并记录结果。 |
+| [selectOffer](#selectoffer) | 为所需操作及条件选择合适的实现。 | 对指定能力声明逐项匹配，或按声明顺序选取第一个满足全部要求的选项。 |
+| [validateReproducibilityGraph](#validatereproducibilitygraph) | 检查支持能力声明的证据结构和引用。 | 图检查处理文档内部关系；检查实现配置文件的证据时，需提供相应外部资料。 |
+| [verifyDraftEvidence](#verifydraftevidence) | 核实外部证据是否指向指定资料。 | 通过比对资料标识确认该证据所指的对象。 |
+| [verifyImplementationObservationBindings](#verifyimplementationobservationbindings) | 确认可复现性观测使用的素材是否齐备。 | 核对观测引用与资料，并查看包内可取得哪些素材。 |
+| [verifyPackagedPcmAudit](#verifypackagedpcmaudit) | 检查随项目交付的 PCM 审核记录。 | 对照目标包核实审核记录及其来源。 |
+| [verifyPackagedPcmAuditOrigins](#verifypackagedpcmauditorigins) | 检查随项目交付的 PCM 审核记录。 | 对照目标包核实审核记录及其来源。 |
+| [verifyPcmAuditRecord](#verifypcmauditrecord) | 核对音频比较审核的目标和条件。 | 可按记录或目标范围核对；编辑采样需使用专门的音频操作。 |
+| [verifyPcmAuditScope](#verifypcmauditscope) | 核对音频比较审核的目标和条件。 | 可按记录或目标范围核对；编辑采样需使用专门的音频操作。 |
+
 ## authorDraftEvidence
 
 [EN](../../../../en/sdk/reference/typescript/evidence.md#authordraftevidence) · [JA](../../../../ja/sdk/reference/typescript/evidence.md#authordraftevidence) · [ES](../../../../es/sdk/reference/typescript/evidence.md#authordraftevidence)
@@ -93,9 +124,11 @@ DraftEvidenceInput
 
 **公开成员**
 
-- `kind: "generation-context" | "reproducibility-claim"`
-- `id: string`
-- `historyId?: string`
+| 声明 | 说明 |
+|---|---|
+| `kind: "generation-context" \| "reproducibility-claim"` | — |
+| `id: string` | — |
+| `historyId?: string` | — |
 
 **使用的** [authorDraftEvidence](evidence.md#authordraftevidence)
 
@@ -117,11 +150,13 @@ EqualityObserver
 
 **公开成员**
 
-- `observationId: string`
-- `environmentId: string`
-- `observer: string`
-- `operatingSystem: string`
-- `architecture: string`
+| 声明 | 说明 |
+|---|---|
+| `observationId: string` | — |
+| `environmentId: string` | — |
+| `observer: string` | — |
+| `operatingSystem: string` | — |
+| `architecture: string` | — |
 
 **使用的** [recordPackagedEqualityObservation](evidence.md#recordpackagedequalityobservation)
 
@@ -143,8 +178,10 @@ ImplementationOfferRequest
 
 **公开成员**
 
-- `requirements: readonly ImplementationOfferRequirement[]`
-- `limits?: Limits`
+| 声明 | 说明 |
+|---|---|
+| `requirements: readonly ImplementationOfferRequirement[]` | — |
+| `limits?: Limits` | — |
 
 **使用的** [checkImplementationOffer](evidence.md#checkimplementationoffer) · [selectOffer](evidence.md#selectoffer)
 
@@ -166,12 +203,14 @@ ImplementationOfferRequirement
 
 **公开成员**
 
-- `module: string`
-- `moduleVersion?: string`
-- `family: string`
-- `version: string`
-- `action: string`
-- `featureIds?: readonly string[]`
+| 声明 | 说明 |
+|---|---|
+| `module: string` | — |
+| `moduleVersion?: string` | — |
+| `family: string` | — |
+| `version: string` | — |
+| `action: string` | — |
+| `featureIds?: readonly string[]` | — |
 
 [声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L1274)
 
@@ -259,9 +298,11 @@ ObservationEvidenceOptions
 
 **公开成员**
 
-- `includeDependencies?: boolean`
-- `includeProcessResources?: boolean`
-- `includeObservationEnvironmentResources?: boolean`
+| 声明 | 说明 |
+|---|---|
+| `includeDependencies?: boolean` | — |
+| `includeProcessResources?: boolean` | — |
+| `includeObservationEnvironmentResources?: boolean` | — |
 
 **使用的** [inspectPackagedObservationAvailability](evidence.md#inspectpackagedobservationavailability) · [recomputeImplementationObservationEquality](evidence.md#recomputeimplementationobservationequality) · [recomputeImplementationObservationPcm](evidence.md#recomputeimplementationobservationpcm) · [verifyPcmAuditScope](evidence.md#verifypcmauditscope)
 
@@ -283,7 +324,9 @@ PackagedObservationEvidenceOptions
 
 **公开成员**
 
-- `externalResources?: ReadonlyMap<string, Uint8Array>`
+| 声明 | 说明 |
+|---|---|
+| `externalResources?: ReadonlyMap<string, Uint8Array>` | — |
 
 **使用的** [recomputePackagedObservation](evidence.md#recomputepackagedobservation) · [verifyPackagedPcmAudit](evidence.md#verifypackagedpcmaudit)
 
@@ -325,8 +368,10 @@ PcmComparisonUnavailableError
 
 **公开成员**
 
-- `constructor(message: string, readonly verifiedEvidence: Awaited<ReturnType<typeof verifyImplementationObservationBindings>>, readonly mismatch: Readonly<{ field: "sampleRateHz" | "audioChannels" | "comparedFrames"; subject: number; reference: number }>, readonly externallySuppliedResourceIds: readonly string[] = Object.freeze([]), readonly packageIdentity?: ArtifactIdentity): PcmComparisonUnavailableError`
-- `toAuditRecord({ includePackageIdentity = true } = {}): Readonly<{ observationId: string; claimId: string; reportedStatus: string; reportedBasis: string; evidenceScope: Readonly<{ includeDependencies: boolean; includeProcessResources: boolean; includeObservationEnvironmentResources: boolean; }>; ... 8 more ...; reportIdentity: Readonly<...>; }>` — 将无法进行音频比较的条件留在审计记录中。 描述本地检查,而不包含原始报告或资源字节。
+| 声明 | 说明 |
+|---|---|
+| `constructor(message: string, readonly verifiedEvidence: Awaited<ReturnType<typeof verifyImplementationObservationBindings>>, readonly mismatch: Readonly<{ field: "sampleRateHz" \| "audioChannels" \| "comparedFrames"; subject: number; reference: number }>, readonly externallySuppliedResourceIds: readonly string[] = Object.freeze([]), readonly packageIdentity?: ArtifactIdentity): PcmComparisonUnavailableError` | — |
+| `toAuditRecord({ includePackageIdentity = true } = {}): Readonly<{ observationId: string; claimId: string; reportedStatus: string; reportedBasis: string; evidenceScope: Readonly<{ includeDependencies: boolean; includeProcessResources: boolean; includeObservationEnvironmentResources: boolean; }>; ... 8 more ...; reportIdentity: Readonly<...>; }>` | 将无法进行音频比较的条件留在审计记录中。 描述本地检查,而不包含原始报告或资源字节。 |
 
 [声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L944) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations)
 

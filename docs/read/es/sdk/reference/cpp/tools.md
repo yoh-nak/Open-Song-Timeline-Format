@@ -11,6 +11,27 @@ Descubrir herramientas y proponer ediciones
 
 [Índice del lenguaje](README.md)
 
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [discovery_iid](#discovery_iid) | Descubre una herramienta OSTF mediante su identificador público de interfaz. | Intercambia el descriptor de capacidades, comprueba su tamaño y contenido y consulta las operaciones que declara el complemento. |
+| [DiscoveryStage](#discoverystage) | Descubre una herramienta OSTF mediante su identificador público de interfaz. | Intercambia el descriptor de capacidades, comprueba su tamaño y contenido y consulta las operaciones que declara el complemento. |
+| [INoteSplitProposal](#inotesplitproposal) | Solicita a una herramienta VST3 una subdivisión de las notas seleccionadas. | Envía la solicitud de división y recibe en el anfitrión los intervalos propuestos para cada ataque. |
+| [IScaleProposal](#iscaleproposal) | Solicita a una herramienta VST3 una escala que encaje con la progresión de acordes. | Recibe una propuesta de escala para el intervalo armónico aportado por el anfitrión. |
+| [IToolDiscovery](#itooldiscovery) | Descubre una herramienta OSTF mediante su identificador público de interfaz. | Intercambia el descriptor de capacidades, comprueba su tamaño y contenido y consulta las operaciones que declara el complemento. |
+| [IToolProposal](#itoolproposal) | Solicita propuestas de edición a herramientas distintas con el mismo contrato. | Envía la operación y el destino acordados a una herramienta compatible. El anfitrión confirma la propuesta que acepta. |
+| [IVelocityProposal](#ivelocityproposal) | Solicita a una herramienta VST3 que ajuste las velocidades de las notas seleccionadas. | Recibe las velocidades propuestas para que el anfitrión las revise antes de guardar. |
+| [max_description_bytes](#max_description_bytes) | Descubre una herramienta OSTF mediante su identificador público de interfaz. | Intercambia el descriptor de capacidades, comprueba su tamaño y contenido y consulta las operaciones que declara el complemento. |
+| [note_split_proposal_iid](#note_split_proposal_iid) | Solicita a una herramienta VST3 una subdivisión de las notas seleccionadas. | Envía la solicitud de división y recibe en el anfitrión los intervalos propuestos para cada ataque. |
+| [readNoteSplitProposal](#readnotesplitproposal) | Solicita a una herramienta VST3 una subdivisión de las notas seleccionadas. | Envía la solicitud de división y recibe en el anfitrión los intervalos propuestos para cada ataque. |
+| [readScaleProposal](#readscaleproposal) | Solicita a una herramienta VST3 una escala que encaje con la progresión de acordes. | Recibe una propuesta de escala para el intervalo armónico aportado por el anfitrión. |
+| [readToolDescription](#readtooldescription) | Descubre una herramienta OSTF mediante su identificador público de interfaz. | Intercambia el descriptor de capacidades, comprueba su tamaño y contenido y consulta las operaciones que declara el complemento. |
+| [readToolProposal](#readtoolproposal) | Solicita propuestas de edición a herramientas distintas con el mismo contrato. | Envía la operación y el destino acordados a una herramienta compatible. El anfitrión confirma la propuesta que acepta. |
+| [readVelocityProposal](#readvelocityproposal) | Solicita a una herramienta VST3 que ajuste las velocidades de las notas seleccionadas. | Recibe las velocidades propuestas para que el anfitrión las revise antes de guardar. |
+| [scale_proposal_iid](#scale_proposal_iid) | Solicita a una herramienta VST3 una escala que encaje con la progresión de acordes. | Recibe una propuesta de escala para el intervalo armónico aportado por el anfitrión. |
+| [tool_proposal_iid](#tool_proposal_iid) | Solicita propuestas de edición a herramientas distintas con el mismo contrato. | Envía la operación y el destino acordados a una herramienta compatible. El anfitrión confirma la propuesta que acepta. |
+| [velocity_proposal_iid](#velocity_proposal_iid) | Solicita a una herramienta VST3 que ajuste las velocidades de las notas seleccionadas. | Recibe las velocidades propuestas para que el anfitrión las revise antes de guardar. |
+| [writeToolDescription](#writetooldescription) | Descubre una herramienta OSTF mediante su identificador público de interfaz. | Intercambia el descriptor de capacidades, comprueba su tamaño y contenido y consulta las operaciones que declara el complemento. |
+
 ## discovery_iid
 
 [EN](../../../../en/sdk/reference/cpp/tools.md#discovery_iid) · [JA](../../../../ja/sdk/reference/cpp/tools.md#discovery_iid) · [ZH](../../../../zh/sdk/reference/cpp/tools.md#discovery_iid)
@@ -43,9 +64,11 @@ enum class DiscoveryStage
 
 **Miembros públicos**
 
-- `queryInterface`
-- `descriptionSize`
-- `descriptionCopy`
+| Declaración | Descripción |
+|---|---|
+| `queryInterface` | — |
+| `descriptionSize` | — |
+| `descriptionCopy` | — |
 
 **Usado por** [readToolDescription](tools.md#readtooldescription)
 
@@ -67,7 +90,9 @@ class INoteSplitProposal : public Steinberg::FUnknown
 
 **Miembros públicos**
 
-- `virtual Steinberg::tresult PLUGIN_API getNoteSplitProposal( const char* selection, Steinberg::uint32 selectionSize, char* buffer, Steinberg::uint32 capacity, Steinberg::uint32* size) = 0` — Dividir la nota seleccionada en qué punto y obtener una sugerencia de plugin. Solicitud de control con intervalos de nota seleccionados en los marcadores de puntuación.
+| Declaración | Descripción |
+|---|---|
+| `virtual Steinberg::tresult PLUGIN_API getNoteSplitProposal( const char* selection, Steinberg::uint32 selectionSize, char* buffer, Steinberg::uint32 capacity, Steinberg::uint32* size) = 0` | Dividir la nota seleccionada en qué punto y obtener una sugerencia de plugin. Solicitud de control con intervalos de nota seleccionados en los marcadores de puntuación. |
 
 [Declaración](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L49)
 
@@ -87,7 +112,9 @@ class IScaleProposal : public Steinberg::FUnknown
 
 **Miembros públicos**
 
-- `virtual Steinberg::tresult PLUGIN_API getScaleProposal( const char* context, Steinberg::uint32 contextSize, char* buffer, Steinberg::uint32 capacity, Steinberg::uint32* size) = 0` — Obtenga la adición de escala propuesta por el plugin a la zona harmony. Solicitud de control. El alojamiento proporciona un contexto de armonía limitado.
+| Declaración | Descripción |
+|---|---|
+| `virtual Steinberg::tresult PLUGIN_API getScaleProposal( const char* context, Steinberg::uint32 contextSize, char* buffer, Steinberg::uint32 capacity, Steinberg::uint32* size) = 0` | Obtenga la adición de escala propuesta por el plugin a la zona harmony. Solicitud de control. El alojamiento proporciona un contexto de armonía limitado. |
 
 [Declaración](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L41) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing)
 
@@ -107,7 +134,9 @@ class IToolDiscovery : public Steinberg::FUnknown
 
 **Miembros públicos**
 
-- `virtual Steinberg::tresult PLUGIN_API getToolDescription( char* buffer, Steinberg::uint32 capacity, Steinberg::uint32* written_or_required) = 0` — Se deciden las funciones y versiones correspondientes que la herramienta publica para leer y ver en el host. La llamada de control. Un buffer cero con capacidad cero requiere el tamaño. La herramienta informa la longitud de byte sin un terminador en escrito_o_required.
+| Declaración | Descripción |
+|---|---|
+| `virtual Steinberg::tresult PLUGIN_API getToolDescription( char* buffer, Steinberg::uint32 capacity, Steinberg::uint32* written_or_required) = 0` | Se deciden las funciones y versiones correspondientes que la herramienta publica para leer y ver en el host. La llamada de control. Un buffer cero con capacidad cero requiere el tamaño. La herramienta informa la longitud de byte sin un terminador en escrito_o_required. |
 
 [Declaración](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L25) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft)
 
@@ -127,7 +156,9 @@ class IToolProposal : public Steinberg::FUnknown
 
 **Miembros públicos**
 
-- `virtual Steinberg::tresult PLUGIN_API getProposal( const char* request, Steinberg::uint32 requestSize, char* buffer, Steinberg::uint32 capacity, Steinberg::uint32* size) = 0` — El proyecto de redacción de las operaciones acordadas se recibe y se entrega al examen del anfitrión. Transporte de control dividido. El adaptador valida la solicitud JSON.
+| Declaración | Descripción |
+|---|---|
+| `virtual Steinberg::tresult PLUGIN_API getProposal( const char* request, Steinberg::uint32 requestSize, char* buffer, Steinberg::uint32 capacity, Steinberg::uint32* size) = 0` | El proyecto de redacción de las operaciones acordadas se recibe y se entrega al examen del anfitrión. Transporte de control dividido. El adaptador valida la solicitud JSON. |
 
 [Declaración](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L57)
 
@@ -147,7 +178,9 @@ class IVelocityProposal : public Steinberg::FUnknown
 
 **Miembros públicos**
 
-- `virtual Steinberg::tresult PLUGIN_API getVelocityProposal( const char* selection, Steinberg::uint32 selectionSize, char* buffer, Steinberg::uint32 capacity, Steinberg::uint32* size) = 0` — En cuanto a las respuestas de la nota seleccionada, obtendrá los cambios propuestos por el plugin. Control-trade, una solicitud pura. Repita la entrada idéntica para el tamaño y la copia.
+| Declaración | Descripción |
+|---|---|
+| `virtual Steinberg::tresult PLUGIN_API getVelocityProposal( const char* selection, Steinberg::uint32 selectionSize, char* buffer, Steinberg::uint32 capacity, Steinberg::uint32* size) = 0` | En cuanto a las respuestas de la nota seleccionada, obtendrá los cambios propuestos por el plugin. Control-trade, una solicitud pura. Repita la entrada idéntica para el tamaño y la copia. |
 
 [Declaración](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L33)
 

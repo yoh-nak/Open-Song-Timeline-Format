@@ -10,6 +10,39 @@ Read scores, notes, timing and history
 
 [Binding index](README.md)
 
+| API | When to use | What you get |
+|---|---|---|
+| [addCoreSubtitle](#addcoresubtitle) | Add a subtitle to a score that has none. | Get the bytes of the score or project with the subtitle added. |
+| [evaluateDraftCoreTimeMap](#evaluatedraftcoretimemap) | Convert a position in a draft score or project to another clock. | Evaluate the stored time map. Select the entry point for a standalone score or a package. |
+| [evaluateDraftOstfpTimeMap](#evaluatedraftostfptimemap) | Convert a position in a draft score or project to another clock. | Evaluate the stored time map. Select the entry point for a standalone score or a package. |
+| [inspectCore](#inspectcore) | Display a score's basic information while retaining its original bytes. | Read a supported Core score's title, version, PPQ and unmodified byte sequence. |
+| [inspectCoreMigrationSource](#inspectcoremigrationsource) | Find blockers before migrating an older score. | Inspect the original, its version, declared assets and migration blockers. |
+| [inspectNativeCoreCandidate](#inspectnativecorecandidate) | Open a standalone score specifically as Core 6.0.0. | Inspect the header and supported scope, and retrieve the original bytes and basic information. |
+| [inspectNativeCoreDraft](#inspectnativecoredraft) | Open an early experimental Core document. | Use the reader for the draft identifier to obtain the original bytes and a score overview. |
+| [inspectSuppliedCoreResource](#inspectsuppliedcoreresource) | Check that a received file matches a standalone score resource by ID | Read the saved URI and the digest of the supplied bytes. A pin mismatch raises a diagnostic. |
+| [previewCoreSubtitleAddition](#previewcoresubtitleaddition) | Preview adding a subtitle to a song that has none. | Get a preview that can be compared with the original identity. |
+| [previewCoreSubtitleEdit](#previewcoresubtitleedit) | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. |
+| [previewCoreSubtitleRemoval](#previewcoresubtitleremoval) | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. |
+| [previewCoreTitleEdit](#previewcoretitleedit) | Preview a title change before committing the edit. | Compare the before and after identities. For a package, also check the impact on related documents. |
+| [readCoreLyricWindow](#readcorelyricwindow) | Display the selected track’s lyrics alongside its notes in a vocal editor. | Find overlapping notes and follow the original IDs to see which notes share a syllable. |
+| [readCoreMidiEventWindow](#readcoremidieventwindow) | Show CC, aftertouch and bend points for a selected clip in a controller lane. | Read each saved MIDI value and its original position within the selected passage. |
+| [readCoreNoteWindow](#readcorenotewindow) | Find saved notes sounding in a piano-roll selection. | Read each overlapping note's track, clip, pitch or drum slot and original start and end ticks, including notes that began before the selection. |
+| [readCorePhonemeWindow](#readcorephonemewindow) | Show where a singer starts a consonant before the note. | Get each written phoneme with its complete score interval, clip offset and lyric unit. |
+| [readCoreVisitNoteWindow](#readcorevisitnotewindow) | Show the notes selected on each pass through a repeated bar. | For overlapping notes, read the Visit ID, source position, pitch or drum slot and playback start/end ticks after per-track fixed or silent Parts and cuts. |
+| [removeCoreSubtitle](#removecoresubtitle) | Remove a saved subtitle. | Get output with the subtitle field removed. |
+| [replaceCandidateCoreTitle](#replacecandidatecoretitle) | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. |
+| [replaceCoreSubtitle](#replacecoresubtitle) | Correct the wording of an existing subtitle. | Get output containing the replacement subtitle. |
+| [replaceCoreTitle](#replacecoretitle) | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. |
+| [setCandidateCoreSubtitle](#setcandidatecoresubtitle) | Set a subtitle in a standalone 6.0 score or supported package. | Receive the edited output separately from the original input. |
+| [validateCandidateCoreTakeGroups](#validatecandidatecoretakegroups) | Check takes and the saved comp before switching takes. | Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors. |
+| [validateCoreInterchange](#validatecoreinterchange) | Inspect external source material and its targets in a score. | Check original references, digests and targets to identify required resources and deferred targets. |
+| [validateCoreResourceStructure](#validatecoreresourcestructure) | Show where resource declarations in a standalone score are invalid. | Inspect the resource entries and locate structural issues using their diagnostics. |
+| [validateCoreSongReferences](#validatecoresongreferences) | Check the melody track or lyrics document referenced by a song. | See whether the inspected Song references resolve. |
+| [validateCoreSpecialTrackReferences](#validatecorespecialtrackreferences) | Check a specialized track's references before opening it. | Determine whether its voice, document or other targets resolve. |
+| [validateCoreTakeGroups](#validatecoretakegroups) | Check takes and the saved comp before switching takes. | Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors. |
+| [validateCoreVocalReferences](#validatecorevocalreferences) | Check lyrics, voices and notes before handing data to a singing application. | See whether the inspected vocal references match their targets in the score. |
+| [validateNativeOstfpHistory](#validatenativeostfphistory) | Inspect the edit history stored in a package. | Trace each history entry to its saved target to find inconsistencies. |
+
 ## addCoreSubtitle
 
 [JA](../../../../ja/sdk/reference/javascript/score.md#addcoresubtitle) · [ES](../../../../es/sdk/reference/javascript/score.md#addcoresubtitle) · [ZH](../../../../zh/sdk/reference/javascript/score.md#addcoresubtitle)
@@ -276,7 +309,7 @@ readCoreLyricWindow(source, trackId, startTick, endTick, maxInputBytes, maxCheck
 
 **Returns** `CoreLyricWindow`
 
-[Declaration](../../../../../../sdk/typescript/src/validation.ts#L1810) · [Operation contract](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [Usage example](../../../../../../examples/sdk/lyric-window/read.mjs#L5)
+[Declaration](../../../../../../sdk/typescript/src/validation.ts#L1810) · [Operation contract](../../API_REFERENCE.md#read-the-lyrics-for-a-selected-vocal-passage) · [Usage example](../../../../../../examples/sdk/daw-extensions/read-sync.mjs#L17)
 
 ## readCoreMidiEventWindow
 
@@ -412,7 +445,7 @@ await replaceCandidateCoreTitle(source, expected, title, maxByteLength)
 
 **Returns** `Promise<ByteSequence>`
 
-[Declaration](../../../../../../sdk/typescript/src/core.ts#L193) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../examples/sdk/workshop/rename-score.mjs#L14)
+[Declaration](../../../../../../sdk/typescript/src/core.ts#L193) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../examples/sdk/daw-extensions/shared-session.mjs#L17)
 
 ## replaceCoreSubtitle
 

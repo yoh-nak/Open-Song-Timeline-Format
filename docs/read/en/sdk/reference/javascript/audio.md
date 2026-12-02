@@ -10,6 +10,13 @@ Interpret expression and process audio
 
 [Binding index](README.md)
 
+| API | When to use | What you get |
+|---|---|---|
+| [interpretExpressionVelocity](#interpretexpressionvelocity) | Use expression to propose a MIDI note velocity. | Evaluate velocity for supported Expression conditions. Use a write operation to edit the stored note. |
+| [renderPortableDspSerial](#renderportabledspserial) | Apply saved gain, delay, hard clipping or soft saturation to audio | Supply matching floating-point PCM, rate and channel count. Read the processed PCM, compensation, tail length and frames completed for partial output. |
+| [sampleExpressionSourceLane](#sampleexpressionsourcelane) | Read an expression lane at a score position. | Evaluate the supported lane with its saved interpolation rule before applying the value to its target. |
+| [verifyDraftDspFallbackReplacement](#verifydraftdspfallbackreplacement) | Preview replacing a stale DSP fallback render. | Compare the existing fallback with its proposed replacement before deciding on adoption. |
+
 ## interpretExpressionVelocity
 
 [JA](../../../../ja/sdk/reference/javascript/audio.md#interpretexpressionvelocity) · [ES](../../../../es/sdk/reference/javascript/audio.md#interpretexpressionvelocity) · [ZH](../../../../zh/sdk/reference/javascript/audio.md#interpretexpressionvelocity)

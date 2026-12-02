@@ -11,6 +11,24 @@
 
 [この言語の索引](README.md)
 
+| API | 使う場面 | 得られるもの |
+|---|---|---|
+| [attach_draft_session_snapshot](#attach_draft_session_snapshot) | 複数の演奏者が同じ資料で始められるようにしたい。 | 準備したセッションのスナップショットを作成し、添付操作で他のメンバーを保持したパッケージに保存できる。 |
+| [author_baseline_prepared_session](#author_baseline_prepared_session) | 5.4の参加者に共通の譜面でセッションを準備したい。 | 参加者と譜面を結び付けた、開始位置を持たない0.7版の準備済みスナップショットを作れる。 |
+| [author_draft_session_snapshot](#author_draft_session_snapshot) | 複数の演奏者が同じ資料で始められるようにしたい。 | 準備したセッションのスナップショットを作成し、添付操作で他のメンバーを保持したパッケージに保存できる。 |
+| [BaselinePreparedSession](#baselinepreparedsession) | 5.4の参加者に共通の譜面でセッションを準備したい。 | 参加者と譜面を結び付けた、開始位置を持たない0.7版の準備済みスナップショットを作れる。 |
+| [commit_baseline_session_state_event](#commit_baseline_session_state_event) | セッションの状態変更を記録し、再開時に読み直したい。 | 開始履歴を用意し、受理したイベントを確定して、記録された履歴を取得できる。 |
+| [DraftSessionSnapshotVerification](#draftsessionsnapshotverification) | 演奏開始前にスナップショットが今回のプロジェクトを指しているか点検したい。 | 渡された資料との結び付きを照合できる。 |
+| [ExternalOstfSession](#externalostfsession) | OSTF非対応DAWの外で複数の拡張機能に同じ曲を共有したい | 許可範囲に応じたビュー、改訂を照合する編集、Undoと条件付き保存を一つの管理役で扱う。 |
+| [initialize_baseline_session_history](#initialize_baseline_session_history) | セッションの状態変更を記録し、再開時に読み直したい。 | 開始履歴を用意し、受理したイベントを確定して、記録された履歴を取得できる。 |
+| [inspect_baseline_session_state_event](#inspect_baseline_session_state_event) | 参加者から届いた状態変更を受理できるか判断したい。 | ホストが保持するリビジョンと0.7版のイベントを照合できる。 |
+| [inspect_score_performance_plan_route](#inspect_score_performance_plan_route) | リピートやジャンプのある曲で、どの小節をどんな順番で通るか確認したい。 | 有限の演奏計画に保存されたVisitと区間の順序から、譜面上の位置と演奏順を対応付けられる。 |
+| [project_draft_session_lifecycle_to_baseline](#project_draft_session_lifecycle_to_baseline) | 5.4対応ホストに移したセッションを別の参加者が追試できるようにしたい。 | 状態履歴を0.7として再発行できる。投影検証には別途用意した参加者一覧を使う。 |
+| [read_baseline_session_history](#read_baseline_session_history) | セッションの状態変更を記録し、再開時に読み直したい。 | 開始履歴を用意し、受理したイベントを確定して、記録された履歴を取得できる。 |
+| [verify_baseline_session_state_history](#verify_baseline_session_state_history) | セッション開始・停止の記録から現在の状態を検証したい。 | 0.7では信頼する準備スナップショットとイベントから状態を導出する。草案ではホストが認証した権限情報と照合する。 |
+| [verify_draft_session_lifecycle](#verify_draft_session_lifecycle) | セッション開始・停止の記録から現在の状態を検証したい。 | 0.7では信頼する準備スナップショットとイベントから状態を導出する。草案ではホストが認証した権限情報と照合する。 |
+| [verify_draft_session_snapshot](#verify_draft_session_snapshot) | 演奏開始前にスナップショットが今回のプロジェクトを指しているか点検したい。 | 渡された資料との結び付きを照合できる。 |
+
 ## attach_draft_session_snapshot
 
 [EN](../../../../en/sdk/reference/python/sessions.md#attach_draft_session_snapshot) · [ES](../../../../es/sdk/reference/python/sessions.md#attach_draft_session_snapshot) · [ZH](../../../../zh/sdk/reference/python/sessions.md#attach_draft_session_snapshot)
@@ -91,13 +109,15 @@ BaselinePreparedSession
 
 **公開メンバー**
 
-- `original: ByteSequence`
-- `original_identity: ArtifactIdentity`
-- `output: ByteSequence`
-- `output_identity: ArtifactIdentity`
-- `score_identity: ArtifactIdentity`
-- `source_archive_identity: ArtifactIdentity`
-- `anchor: dict[str, object]`
+| 宣言 | 説明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `original_identity: ArtifactIdentity` | — |
+| `output: ByteSequence` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `score_identity: ArtifactIdentity` | — |
+| `source_archive_identity: ArtifactIdentity` | — |
+| `anchor: dict[str, object]` | — |
 
 **この型を使う操作** [author_baseline_prepared_session](sessions.md#author_baseline_prepared_session)
 
@@ -137,15 +157,53 @@ DraftSessionSnapshotVerification
 
 **公開メンバー**
 
-- `original: ByteSequence`
-- `binding: dict[str, object]`
-- `anchor: dict[str, object]`
-- `visits: tuple[dict[str, object], ...]`
-- `visit_segments: tuple[dict[str, object], ...]`
+| 宣言 | 説明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `binding: dict[str, object]` | — |
+| `anchor: dict[str, object]` | — |
+| `visits: tuple[dict[str, object], ...]` | — |
+| `visit_segments: tuple[dict[str, object], ...]` | — |
 
 **この型を使う操作** [verify_draft_session_snapshot](sessions.md#verify_draft_session_snapshot)
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_native_session.py#L251)
+
+## ExternalOstfSession
+
+[EN](../../../../en/sdk/reference/python/sessions.md#externalostfsession) · [ES](../../../../es/sdk/reference/python/sessions.md#externalostfsession) · [ZH](../../../../zh/sdk/reference/python/sessions.md#externalostfsession)
+
+**使う場面**　OSTF非対応DAWの外で複数の拡張機能に同じ曲を共有したい。
+
+**得られるもの**　許可範囲に応じたビュー、改訂を照合する編集、Undoと条件付き保存を一つの管理役で扱う。
+
+**関連する仕様分野**　[DAW拡張機能](../../../../../OVERVIEW.ja.md#daw-extensions)
+
+開いている外部ファイルを一つ管理します。呼び出し側がすべての呼び出しを直列化します。
+
+~~~python
+ExternalOstfSession
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `__init__(self, instance_id: str, original: ByteSequence, project: Projector, compare_and_replace: Replace \| None=None) -> None` | — |
+| `revision: int (property)` | — |
+| `saved_revision: int (property)` | — |
+| `join(self, scope: str, edits: Mapping[str, Edit] \| None=None) -> ProjectSyncSnapshot` | 管理役が許可した範囲と検証済みの操作処理だけを登録します。 |
+| `notice(self, subscription_id: str, after_revision: int) -> dict[str, str \| int] \| None` | — |
+| `read(self, subscription_id: str, minimum_revision: int) -> ProjectSyncSnapshot` | 購読に許可された範囲のビューを、要求した改訂以上で取得する。 |
+| `leave(self, subscription_id: str) -> None` | — |
+| `apply(self, subscription_id: str, revision: int, proposal_id: str, operation: str, payload: ByteSequence) -> int` | 確認済みの提案を、許可された処理で適用します。 |
+| `undo(self) -> int` | 確定した直前の編集を取り消して復元後の状態を得る。 直前に確定した編集を取り消し、新しい改訂を作ります。管理役が実行します。 |
+| `redo(self) -> int` | 取り消した編集を新しい改訂としてやり直します。管理役が実行します。 |
+| `export_snapshot(self) -> tuple[int, ByteSequence]` | 明示的な書き出しのために、現在の改訂の全体を返します。管理役が実行します。 |
+| `save(self) -> int` | 結び付け済みのアダプターを通じて、照合と置換を原子的に行い保存します。管理役が実行します。 |
+| `close(self) -> None` | 管理役を停止し、すべての購読を失効させる。 |
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_external_session.py#L13) · [操作の契約](../../API_REFERENCE.md#share-an-external-ostf-session)
 
 ## initialize_baseline_session_history
 

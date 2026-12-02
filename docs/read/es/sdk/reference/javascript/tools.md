@@ -11,6 +11,39 @@ Descubrir herramientas y proponer ediciones
 
 [Índice del lenguaje](README.md)
 
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [DraftOstfpScaleHost](#draftostfpscalehost) | Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión. | Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada. |
+| [DraftVelocityHost](#draftvelocityhost) | Gestiona desde el anfitrión las vistas previas, confirmaciones y deshacer de cambios de velocidad MIDI. | Mantén cada propuesta vinculada a su proyecto y revisión desde la selección hasta deshacer. |
+| [draftVst3ToolDiscoveryId](#draftvst3tooldiscoveryid) | Descubre una herramienta OSTF mediante su identificador público de interfaz. | Intercambia el descriptor de capacidades, comprueba su tamaño y contenido y consulta las operaciones que declara el complemento. |
+| [encodeDraftScaleContext](#encodedraftscalecontext) | Envía a una herramienta los acordes y escalas de los compases seleccionados. | Lee los eventos armónicos que se solapan conservando sus intervalos y orden, y codifica ese contexto para solicitar una propuesta. |
+| [encodeDraftToolProposalRequest](#encodedrafttoolproposalrequest) | Solicita propuestas de edición a herramientas distintas con el mismo contrato. | Envía la operación y el destino acordados a una herramienta compatible. El anfitrión confirma la propuesta que acepta. |
+| [inspectDraftCoreCompNoteLinks](#inspectdraftcorecompnotelinks) | Rastrea una nota del montaje hasta la toma original. | Usa la correspondencia entre toma y salida para identificar la nota que debes editar. |
+| [negotiateDraftTool](#negotiatedrafttool) | Muestra solo las herramientas que pueden editar la selección actual. | Busca las coincidencias entre versiones, operaciones y destinos del anfitrión y de la herramienta. |
+| [parseDraftNoteSplits](#parsedraftnotesplits) | Recibe una propuesta para dividir una nota sostenida en varios ataques. | Lee el inicio, el final y la velocidad MIDI de cada fragmento de la nota original. |
+| [parseDraftScaleAdditions](#parsedraftscaleadditions) | Comprueba dónde se colocaría una escala propuesta en los compases seleccionados. | Compara el ID, el inicio y la duración con las escalas existentes. |
+| [parseDraftToolDescription](#parsedrafttooldescription) | Descubre una herramienta OSTF mediante su identificador público de interfaz. | Intercambia el descriptor de capacidades, comprueba su tamaño y contenido y consulta las operaciones que declara el complemento. |
+| [parseDraftToolProposalRequest](#parsedrafttoolproposalrequest) | Solicita propuestas de edición a herramientas distintas con el mismo contrato. | Envía la operación y el destino acordados a una herramienta compatible. El anfitrión confirma la propuesta que acepta. |
+| [parseDraftVelocityChanges](#parsedraftvelocitychanges) | Comprueba qué notas cambiaría una propuesta de velocidad MIDI. | Asocia cada nota con la velocidad propuesta y comprueba su selección y pertenencia. |
+| [planDraftVelocityClipEdits](#plandraftvelocityclipedits) | Aplica cambios de velocidad MIDI en varios clips a la vez. | Asocia cada clip y nota con su propietario y reúne los cambios por clip en una sola escritura. |
+| [ProjectSyncClient](#projectsyncclient) | Para actualizar la vista de la parte trasera de la herramienta, desea eliminar las respuestas retrasadas. | Sólo se puede utilizar una vista completa que coincide con las últimas notificaciones y suscripciones, para desactivar la vista en el momento del corte. |
+| [ProjectSyncHost](#projectsynchost) | Quiero informarle de la edición confirmada a varias herramientas que abren la misma canción. | Ofrece una vista permitida para cada suscripción y le informa de las últimas modificaciones. La edición y el lanzamiento de los huéspedes cuando se confirme que Undo. |
+| [readDraftScaleContext](#readdraftscalecontext) | Envía a una herramienta los acordes y escalas de los compases seleccionados. | Lee los eventos armónicos que se solapan conservando sus intervalos y orden, y codifica ese contexto para solicitar una propuesta. |
+| [resolveDraftCoreCompOutputNotes](#resolvedraftcorecompoutputnotes) | Rastrea una nota del montaje hasta la toma original. | Usa la correspondencia entre toma y salida para identificar la nota que debes editar. |
+| [resolveDraftCoreVelocityCompSpans](#resolvedraftcorevelocitycompspans) | Edita velocidades MIDI en una selección que cambia de toma. | Asocia cada intervalo del montaje con su toma para delimitar la edición. |
+| [resolveDraftVelocityCompSpans](#resolvedraftvelocitycompspans) | Edita velocidades MIDI en una selección que cambia de toma. | Asocia cada intervalo del montaje con su toma para delimitar la edición. |
+| [resolveDraftVelocityOwnerNotes](#resolvedraftvelocityownernotes) | Separa una selección por la toma o pista propietaria. | Obtén las notas y los intervalos de cada propietario antes de editar. |
+| [resolveDraftVelocityOwnerSpans](#resolvedraftvelocityownerspans) | Separa una selección por la toma o pista propietaria. | Obtén las notas y los intervalos de cada propietario antes de editar. |
+| [resolveDraftVelocityScope](#resolvedraftvelocityscope) | Determina qué notas se pueden editar en una pista, toma o selección. | Identifica el intervalo en ticks y las notas a las que se aplicará la propuesta de velocidad MIDI. |
+| [resolveDraftVelocityTargetRange](#resolvedraftvelocitytargetrange) | Determina qué notas se pueden editar en una pista, toma o selección. | Identifica el intervalo en ticks y las notas a las que se aplicará la propuesta de velocidad MIDI. |
+| [stageDraftNoteSplits](#stagedraftnotesplits) | Asigna ID a las partes de una nota y comprueba conflictos antes de confirmar. | Obtén un plan que conserva el ID original en la primera nota y asigna ID nuevos a las restantes. |
+| [stageDraftScaleAdditions](#stagedraftscaleadditions) | Comprueba si hay conflictos con escalas o ediciones antes de insertar una escala. | Entrega al anfitrión una propuesta comprobada en cuanto a revisión, ID y solapamiento de intervalos. |
+| [writeDraftCoreCompOutputVelocities](#writedraftcorecompoutputvelocities) | Ajusta las velocidades de las notas de salida de un montaje aceptado. | Obtén una partitura o paquete con las velocidades de salida correspondientes actualizadas. |
+| [writeDraftCoreNoteSplits](#writedraftcorenotesplits) | Dividir una nota escrita en una partitura independiente. | Obtén Core con la nota del clip dividida. Define el inicio, el fin y la velocidad de cada ataque. |
+| [writeDraftCoreNoteVelocities](#writedraftcorenotevelocities) | Ajustar los acentos de las notas seleccionadas en una partitura independiente. | Obtén Core con las velocidades modificadas en las notas que pertenecen directamente al clip. Se conservan altura, inicio y duración. |
+| [writeDraftCoreScaleAdditions](#writedraftcorescaleadditions) | Guarda la escala acordada para que otra aplicación la lea sin la herramienta. | Obtén la partitura o paquete compatible con la escala añadida en el intervalo seleccionado. |
+| [writeDraftCoreVelocityBatch](#writedraftcorevelocitybatch) | Aplica cambios de velocidad MIDI en varios clips a la vez. | Asocia cada clip y nota con su propietario y reúne los cambios por clip en una sola escritura. |
+
 ## DraftOstfpScaleHost
 
 [EN](../../../../en/sdk/reference/javascript/tools.md#draftostfpscalehost) · [JA](../../../../ja/sdk/reference/javascript/tools.md#draftostfpscalehost) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#draftostfpscalehost)
@@ -29,13 +62,15 @@ DraftOstfpScaleHost
 
 **Miembros públicos**
 
-- `new DraftOstfpScaleHost(source, limits, options)`
-- `instance.snapshot()` — En la pantalla de edición se muestra el estado y la modificación que el anfitrión mantiene actualmente.
-- `instance.select(startTick, endTick)` — Selecciona el objeto de operación y obtenga la elección vinculada al estado del momento.
-- `instance.stage(selection, proposal)` — Examinar las propuestas para la elección y crear transacciones de edición antes de la confirmación.
-- `instance.commit(transaction)` — La redacción que se está preparando se adaptará a la situación actual y obtendrá los resultados.
-- `instance.discard(transaction)` — Descargar la edición previa.
-- `instance.undo()` — Se cancelan las ediciones antes de la confirmación y se recuperan después.
+| Declaración | Descripción |
+|---|---|
+| `new DraftOstfpScaleHost(source, limits, options)` | — |
+| `instance.snapshot()` | En la pantalla de edición se muestra el estado y la modificación que el anfitrión mantiene actualmente. |
+| `instance.select(startTick, endTick)` | Selecciona el objeto de operación y obtenga la elección vinculada al estado del momento. |
+| `instance.stage(selection, proposal)` | Examinar las propuestas para la elección y crear transacciones de edición antes de la confirmación. |
+| `instance.commit(transaction)` | La redacción que se está preparando se adaptará a la situación actual y obtendrá los resultados. |
+| `instance.discard(transaction)` | Descargar la edición previa. |
+| `instance.undo()` | Se cancelan las ediciones antes de la confirmación y se recuperan después. |
 
 [Declaración](../../../../../../sdk/typescript/src/tool-scale-host.ts#L10) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing)
 
@@ -57,13 +92,15 @@ DraftVelocityHost
 
 **Miembros públicos**
 
-- `new DraftVelocityHost(take)`
-- `instance.snapshot()` — En la pantalla de edición se muestra el estado y la modificación que el anfitrión mantiene actualmente.
-- `instance.select(noteIds)` — Selecciona el objeto de operación y obtenga la elección vinculada al estado del momento.
-- `instance.stage(selection, changes)` — Examinar las propuestas para la elección y crear transacciones de edición antes de la confirmación.
-- `instance.commit(transaction)` — La redacción que se está preparando se adaptará a la situación actual y obtendrá los resultados.
-- `instance.discard(transaction)` — Descargar la edición previa.
-- `instance.undo()` — Se cancelan las ediciones antes de la confirmación y se recuperan después.
+| Declaración | Descripción |
+|---|---|
+| `new DraftVelocityHost(take)` | — |
+| `instance.snapshot()` | En la pantalla de edición se muestra el estado y la modificación que el anfitrión mantiene actualmente. |
+| `instance.select(noteIds)` | Selecciona el objeto de operación y obtenga la elección vinculada al estado del momento. |
+| `instance.stage(selection, changes)` | Examinar las propuestas para la elección y crear transacciones de edición antes de la confirmación. |
+| `instance.commit(transaction)` | La redacción que se está preparando se adaptará a la situación actual y obtendrá los resultados. |
+| `instance.discard(transaction)` | Descargar la edición previa. |
+| `instance.undo()` | Se cancelan las ediciones antes de la confirmación y se recuperan después. |
 
 [Declaración](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L368) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft)
 
@@ -301,12 +338,14 @@ ProjectSyncClient
 
 **Miembros públicos**
 
-- `new ProjectSyncClient(initial)`
-- `instance.snapshot` — Una vista fresca, inaccesible mientras un refresco está pendiente o después de desconectarse.
-- `instance.notify(notice)` — Aplique un aviso más nuevo y esconde la vista de la roca; ignore duplicados y otras suscripciones.
-- `instance.readRequest()` — La suscripción y la revisión mínima para pasar al lector de snapshot del anfitrión.
-- `instance.accept(snapshot)` — El anfitrión acepta las propuestas que confirman los permisos y el alcance de la redacción. Aceptar una respuesta completa sólo si satisface el último refresco destacado.
-- `instance.disconnect()` — Esconde la vista y ignore todas las respuestas tardías para esta conexión.
+| Declaración | Descripción |
+|---|---|
+| `new ProjectSyncClient(initial)` | — |
+| `instance.snapshot` | Una vista fresca, inaccesible mientras un refresco está pendiente o después de desconectarse. |
+| `instance.notify(notice)` | Aplique un aviso más nuevo y esconde la vista de la roca; ignore duplicados y otras suscripciones. |
+| `instance.readRequest()` | La suscripción y la revisión mínima para pasar al lector de snapshot del anfitrión. |
+| `instance.accept(snapshot)` | El anfitrión acepta las propuestas que confirman los permisos y el alcance de la redacción. Aceptar una respuesta completa sólo si satisface el último refresco destacado. |
+| `instance.disconnect()` | Esconde la vista y ignore todas las respuestas tardías para esta conexión. |
 
 [Declaración](../../../../../../sdk/typescript/src/tool-project-sync.ts#L105)
 
@@ -328,14 +367,16 @@ ProjectSyncHost
 
 **Miembros públicos**
 
-- `new ProjectSyncHost(instanceId, views)`
-- `instance.projectRevision`
-- `instance.subscribe(scope)` — Registrar un alcance autorizado por el anfitrión y devolver su snapshot inicial en una sola operación.
-- `instance.notice(subscriptionId, afterRevision)` — Devolver el último aviso coalesado sin consumirlo; los llamadores sondeos fuera de audio y UI foco.
-- `instance.read(subscriptionId, minimumRevision)` — Descarga los puntos de verificación almacenados en el espacio de nombre especificado. Lea la visión autorizada completa en la actual revisión.
-- `instance.publishCommitted(expectedRevision, views)` — Publica todas las proyecciones de una edición comprometida o Undo. No-op y los editores rechazados no deben llamar esto.
-- `instance.unsubscribe(subscriptionId)` — Revoca una suscripción. La reinscripción es un nuevo identificador.
-- `instance.close()` — Se cierra la conexión con el archivo SQLite terminado. Terminar todas las suscripciones y rechazar las lecturas posteriores.
+| Declaración | Descripción |
+|---|---|
+| `new ProjectSyncHost(instanceId, views)` | — |
+| `instance.projectRevision` | — |
+| `instance.subscribe(scope)` | Registrar un alcance autorizado por el anfitrión y devolver su snapshot inicial en una sola operación. |
+| `instance.notice(subscriptionId, afterRevision)` | Devolver el último aviso coalesado sin consumirlo; los llamadores sondeos fuera de audio y UI foco. |
+| `instance.read(subscriptionId, minimumRevision)` | Descarga los puntos de verificación almacenados en el espacio de nombre especificado. Lea la visión autorizada completa en la actual revisión. |
+| `instance.publishCommitted(expectedRevision, views)` | Publica todas las proyecciones de una edición comprometida o Undo. No-op y los editores rechazados no deben llamar esto. |
+| `instance.unsubscribe(subscriptionId)` | Revoca una suscripción. La reinscripción es un nuevo identificador. |
+| `instance.close()` | Se cierra la conexión con el archivo SQLite terminado. Terminar todas las suscripciones y rechazar las lecturas posteriores. |
 
 [Declaración](../../../../../../sdk/typescript/src/tool-project-sync.ts#L11)
 

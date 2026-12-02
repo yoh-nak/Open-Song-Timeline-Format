@@ -10,6 +10,46 @@ Exchange changes and persist transactions
 
 [Binding index](README.md)
 
+| API | When to use | What you get |
+|---|---|---|
+| [advanceEfficientProposalStatus](#advanceefficientproposalstatus) | Track an edit proposal and tell a peer its current state. | Initialize the state, record a transition or inspect the received state. Diagnostics identify invalid states. |
+| [assembleEfficientBlob](#assembleefficientblob) | Reconstruct an asset received in fragments. | Recover verified asset bytes from the fragments or their reconstruction recipe. |
+| [checkEfficientProposalResources](#checkefficientproposalresources) | Check that the assets required to accept a change are available. | Match the required resources and identify what still needs to be obtained. |
+| [EfficientCheckpointRecord](#efficientcheckpointrecord) | Resume an interrupted edit transaction. | Read, write or store a checkpoint. Choose a compatible storage adapter when using SQLite. |
+| [EfficientCheckpointStorage](#efficientcheckpointstorage) | Resume an interrupted edit transaction. | Read, write or store a checkpoint. Choose a compatible storage adapter when using SQLite. |
+| [EfficientCheckpointWrite](#efficientcheckpointwrite) | Resume an interrupted edit transaction. | Read, write or store a checkpoint. Choose a compatible storage adapter when using SQLite. |
+| [EfficientCommitHost](#efficientcommithost) | Manage progress and commits for multiple edit requests in a host. | Retain transactions and commit results to handle retried requests. |
+| [EfficientCommitReceipt](#efficientcommitreceipt) | Return the outcome of an edit commit request. | Create or read a response carrying the commit result and its receipt. |
+| [EfficientInventoryRequest](#efficientinventoryrequest) | Read a collaborator's inventory request. | Inspect what was requested to prepare the response. |
+| [EfficientTransactionSnapshot](#efficienttransactionsnapshot) | Query the state of an earlier edit transaction. | Return the specified transaction's state using the request and its state snapshot. |
+| [EfficientTransactionStore](#efficienttransactionstore) | Manage progress and commits for multiple edit requests in a host. | Retain transactions and commit results to handle retried requests. |
+| [inspectBoundInventory](#inspectboundinventory) | Check the received inventory against local files. | Find the verified scope by comparing the inventory with the supplied materials. |
+| [inspectEfficientBlobChunk](#inspectefficientblobchunk) | Inspect chunks of a transferred asset. | Read each chunk's identity and position in the target asset. |
+| [inspectEfficientBlobRequest](#inspectefficientblobrequest) | Read the byte range a peer needs from a large asset. | Use the Blob request to determine which bytes to send. |
+| [inspectEfficientCommitRequest](#inspectefficientcommitrequest) | Inspect an incoming commit request in the host. | Read the requested target and conditions before comparing them with current state. |
+| [inspectEfficientCommitResult](#inspectefficientcommitresult) | Return the outcome of an edit commit request. | Create or read a response carrying the commit result and its receipt. |
+| [inspectEfficientFragmentRequest](#inspectefficientfragmentrequest) | Return only the portion of a score requested by a peer. | Identify the request target and fragment-selection conditions. |
+| [inspectEfficientFragmentResponse](#inspectefficientfragmentresponse) | Check a fragment response before using its contents. | Read the fragment response and pass the comparison source to the validator to check values. |
+| [inspectEfficientInventoryRequest](#inspectefficientinventoryrequest) | Read a collaborator's inventory request. | Inspect what was requested to prepare the response. |
+| [inspectEfficientInventoryResponse](#inspectefficientinventoryresponse) | Inspect what a received project inventory covers. | Read the declared transfer targets before fetching assets. |
+| [inspectEfficientProposal](#inspectefficientproposal) | Exchange proposed song edits with a collaborator. | Create a proposal when sending, inspect its target and changes on receipt, then let the host commit accepted edits. |
+| [inspectEfficientProposalStatus](#inspectefficientproposalstatus) | Track an edit proposal and tell a peer its current state. | Initialize the state, record a transition or inspect the received state. Diagnostics identify invalid states. |
+| [inspectEfficientTransactionRequest](#inspectefficienttransactionrequest) | Query the state of an earlier edit transaction. | Return the specified transaction's state using the request and its state snapshot. |
+| [InventoryMemberAvailability](#inventorymemberavailability) | Decide which assets to acquire for a transfer. | Check member identities and availability to select the missing items. |
+| [makeEfficientBlobChunk](#makeefficientblobchunk) | Send only the required part of a large asset. | Read the specified byte range. Use the chunk creation operation to package it for exchange. |
+| [makeEfficientCommitResult](#makeefficientcommitresult) | Return the outcome of an edit commit request. | Create or read a response carrying the commit result and its receipt. |
+| [makeEfficientProposal](#makeefficientproposal) | Exchange proposed song edits with a collaborator. | Create a proposal when sending, inspect its target and changes on receipt, then let the host commit accepted edits. |
+| [makeEfficientProposalStatus](#makeefficientproposalstatus) | Track an edit proposal and tell a peer its current state. | Initialize the state, record a transition or inspect the received state. Diagnostics identify invalid states. |
+| [makeFullProjectInventory](#makefullprojectinventory) | List the files required to hand over a project. | Build a whole-package inventory and compare it with what the recipient already has. |
+| [makeMusicalSnapshotInventory](#makemusicalsnapshotinventory) | Share the contents of a musical snapshot for generation or collaboration. | Build a transfer inventory for the selected scope. Musical snapshots and whole projects have distinct scopes. |
+| [readBlobRange](#readblobrange) | Send only the required part of a large asset. | Read the specified byte range. Use the chunk creation operation to package it for exchange. |
+| [reconstructEfficientBlobRecipe](#reconstructefficientblobrecipe) | Reconstruct an asset received in fragments. | Recover verified asset bytes from the fragments or their reconstruction recipe. |
+| [resolveEfficientFragment](#resolveefficientfragment) | Locate the local data requested in a fragment request. | Resolve the selector to prepare the response. |
+| [restoreEfficientBlobChunk](#restoreefficientblobchunk) | Use a transferred chunk's payload as bytes. | Extract data from the received fragment for reconstruction. |
+| [saveEfficientCheckpoint](#saveefficientcheckpoint) | Resume an interrupted edit transaction. | Read, write or store a checkpoint. Choose a compatible storage adapter when using SQLite. |
+| [SqliteEfficientCheckpointStorage](#sqliteefficientcheckpointstorage) | Resume an interrupted edit transaction. | Read, write or store a checkpoint. Choose a compatible storage adapter when using SQLite. |
+| [verifyEfficientFragmentValues](#verifyefficientfragmentvalues) | Check a fragment response before using its contents. | Read the fragment response and pass the comparison source to the validator to check values. |
+
 ## advanceEfficientProposalStatus
 
 [JA](../../../../ja/sdk/reference/typescript/exchange.md#advanceefficientproposalstatus) · [ES](../../../../es/sdk/reference/typescript/exchange.md#advanceefficientproposalstatus) · [ZH](../../../../zh/sdk/reference/typescript/exchange.md#advanceefficientproposalstatus)
@@ -92,8 +132,10 @@ EfficientCheckpointRecord
 
 **Public members**
 
-- `revision: string` — Storage-generated revision, never reused within the namespace.
-- `bytes: ByteSequence`
+| Declaration | Description |
+|---|---|
+| `revision: string` | Storage-generated revision, never reused within the namespace. |
+| `bytes: ByteSequence` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/efficient_checkpoint_storage.ts#L4)
 
@@ -113,8 +155,10 @@ EfficientCheckpointStorage
 
 **Public members**
 
-- `read(namespace: string): Promise<EfficientCheckpointRecord | undefined>` — Download the checkpoint stored in the specified name space.
-- `replace(namespace: string, expectedRevision: string | undefined, bytes: ByteSequence): Promise<{ readonly state: "saved"; readonly revision: string } | { readonly state: "conflict" }>` — Following the current revision, the checkpoint will be completely changed. Atomically compare the revision and durably replace the full checkpoint.
+| Declaration | Description |
+|---|---|
+| `read(namespace: string): Promise<EfficientCheckpointRecord \| undefined>` | Download the checkpoint stored in the specified name space. |
+| `replace(namespace: string, expectedRevision: string \| undefined, bytes: ByteSequence): Promise<{ readonly state: "saved"; readonly revision: string } \| { readonly state: "conflict" }>` | Following the current revision, the checkpoint will be completely changed. Atomically compare the revision and durably replace the full checkpoint. |
 
 **Used by** [adoptDraftDspFallbackReplacement](generation.md#adoptdraftdspfallbackreplacement) · [adoptDraftGenerationCandidate](generation.md#adoptdraftgenerationcandidate) · [adoptDraftRenderReplacementCandidate](generation.md#adoptdraftrenderreplacementcandidate) · [commitBaselineSessionStateEvent](sessions.md#commitbaselinesessionstateevent) · [commitGenerationProviderCandidate](generation.md#commitgenerationprovidercandidate)
 
@@ -156,12 +200,14 @@ EfficientCommitHost
 
 **Public members**
 
-- `constructor(initial: Inventory, readonly maxReceipts: number): EfficientCommitHost`
-- `current(): Inventory` — The criteria for determining the difference is to obtain the host's current catalogue.
-- `recover(transactionId: string, proposalSha256: string, commitKey: string): Readonly<{ transactionId: string; proposalSha256: string; commitKey: string; outcome: "applied" | "not-applied"; resultInventorySha256?: string; diagnostic?: "access-denied" | "stale-base" | "already-terminal"; }> | Readonly<...>` — Check the record of receipt of previous confirmation requests and verify the status if the reply was not received. A missing receipt has an unknown outcome and does not authorize a retry with a new key.
-- `checkpoint(transactions: EfficientTransactionStore, maxBytes: number): ByteSequence` — Remove the current record as a checkpoint and save it for reopen.
-- `static restore(source: Uint8Array, maxBytes: number, maxReceipts: number, maxTransactions: number, namespace: string, active: Inventory): Readonly<{ host: EfficientCommitHost; transactions: EfficientTransactionStore; }>` — Read the saved checkpoint in the specified name space and start track again.
-- `commit(transactions: EfficientTransactionStore, proposal: Proposal, commitKey: string, hostCheck: (current: Inventory, result: Inventory) => boolean): EfficientCommitReceipt` — Confirm the prepared editing in accordance with the current state and obtain the results. The synchronous host check must re-evaluate authority and current dependencies.
+| Declaration | Description |
+|---|---|
+| `constructor(initial: Inventory, readonly maxReceipts: number): EfficientCommitHost` | — |
+| `current(): Inventory` | The criteria for determining the difference is to obtain the host's current catalogue. |
+| `recover(transactionId: string, proposalSha256: string, commitKey: string): Readonly<{ transactionId: string; proposalSha256: string; commitKey: string; outcome: "applied" \| "not-applied"; resultInventorySha256?: string; diagnostic?: "access-denied" \| "stale-base" \| "already-terminal"; }> \| Readonly<...>` | Check the record of receipt of previous confirmation requests and verify the status if the reply was not received. A missing receipt has an unknown outcome and does not authorize a retry with a new key. |
+| `checkpoint(transactions: EfficientTransactionStore, maxBytes: number): ByteSequence` | Remove the current record as a checkpoint and save it for reopen. |
+| `static restore(source: Uint8Array, maxBytes: number, maxReceipts: number, maxTransactions: number, namespace: string, active: Inventory): Readonly<{ host: EfficientCommitHost; transactions: EfficientTransactionStore; }>` | Read the saved checkpoint in the specified name space and start track again. |
+| `commit(transactions: EfficientTransactionStore, proposal: Proposal, commitKey: string, hostCheck: (current: Inventory, result: Inventory) => boolean): EfficientCommitReceipt` | Confirm the prepared editing in accordance with the current state and obtain the results. The synchronous host check must re-evaluate authority and current dependencies. |
 
 [Declaration](../../../../../../sdk/typescript/src/efficient_commit.ts#L46) · [Operation contract](../../API_REFERENCE.md#sdk-contract-coverage)
 
@@ -197,12 +243,14 @@ EfficientInventoryRequest
 
 **Public members**
 
-- `original: ByteSequence`
-- `messageId: string`
-- `inReplyTo?: string`
-- `projectId: string`
-- `inventorySha256?: string`
-- `limits: Readonly<Partial<Record<typeof limitKeys[number], number>>>`
+| Declaration | Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `messageId: string` | — |
+| `inReplyTo?: string` | — |
+| `projectId: string` | — |
+| `inventorySha256?: string` | — |
+| `limits: Readonly<Partial<Record<typeof limitKeys[number], number>>>` | — |
 
 **Used by** [inspectEfficientInventoryRequest](exchange.md#inspectefficientinventoryrequest)
 
@@ -224,12 +272,14 @@ EfficientTransactionSnapshot
 
 **Public members**
 
-- `transactionId: string`
-- `proposal: Readonly<ArtifactIdentity>`
-- `sequence: number`
-- `phase: Phase` — Local phase; awaiting-host is not a wire protocol state.
-- `missingBlobs: readonly Readonly<ArtifactIdentity>[]`
-- `reason?: string`
+| Declaration | Description |
+|---|---|
+| `transactionId: string` | — |
+| `proposal: Readonly<ArtifactIdentity>` | — |
+| `sequence: number` | — |
+| `phase: Phase` | Local phase; awaiting-host is not a wire protocol state. |
+| `missingBlobs: readonly Readonly<ArtifactIdentity>[]` | — |
+| `reason?: string` | — |
 
 **Used by** [makeEfficientProposalStatus](exchange.md#makeefficientproposalstatus)
 
@@ -253,17 +303,19 @@ EfficientTransactionStore
 
 **Public members**
 
-- `constructor(readonly maxTransactions: number, readonly namespace?: string): EfficientTransactionStore`
-- `retain(proposal: Proposal, preflight: Preflight): EfficientTransactionSnapshot` — Preserve the proposals and pre-check results and get a state of use for subsequent review.
-- `query(transactionId: string, proposal: Readonly<ArtifactIdentity>): EfficientTransactionSnapshot` — Check the current state of the transaction that responds to the proposal or its digest.
-- `queryDigest(transactionId: string, proposalSha256: string): EfficientTransactionSnapshot` — Check the current state of the transaction that responds to the proposal or its digest.
-- `refresh(transactionId: string, preflight: Preflight): EfficientTransactionSnapshot` — After the pre-examination is started again, the transaction status is updated.
-- `accept(transactionId: string, proposal: Readonly<ArtifactIdentity>): EfficientTransactionSnapshot` — The host accepts the proposals confirmed by authorization and editing scope. Called by the host only after its own scope, semantic and authority checks.
-- `end(transactionId: string, proposal: Readonly<ArtifactIdentity>, phase: "rejected" | "discarded" | "expired", reason: string): EfficientTransactionSnapshot` — Record the termination of the transaction and its reasons.
-- `applyAccepted(transactionId: string, proposal: Readonly<ArtifactIdentity>, publish: () => void): boolean` — The accepted proposals are reflected in the synchronization processing by the host. Host boundary: publish a prepared in-memory result while the retained transaction is still ready.
-- `snapshots(): readonly EfficientTransactionSnapshot[]` — List the status of transactions in keeping.
-- `checkpoint(maxBytes: number): ByteSequence` — Remove the current record as a checkpoint and save it for reopen. Export a storage checkpoint for this host-assigned namespace.
-- `static restore(source: Uint8Array, maxBytes: number, maxTransactions: number, namespace: string): EfficientTransactionStore` — Read the saved checkpoint in the specified name space and start track again. Restore all records or fail without returning a partial store.
+| Declaration | Description |
+|---|---|
+| `constructor(readonly maxTransactions: number, readonly namespace?: string): EfficientTransactionStore` | — |
+| `retain(proposal: Proposal, preflight: Preflight): EfficientTransactionSnapshot` | Preserve the proposals and pre-check results and get a state of use for subsequent review. |
+| `query(transactionId: string, proposal: Readonly<ArtifactIdentity>): EfficientTransactionSnapshot` | Check the current state of the transaction that responds to the proposal or its digest. |
+| `queryDigest(transactionId: string, proposalSha256: string): EfficientTransactionSnapshot` | Check the current state of the transaction that responds to the proposal or its digest. |
+| `refresh(transactionId: string, preflight: Preflight): EfficientTransactionSnapshot` | After the pre-examination is started again, the transaction status is updated. |
+| `accept(transactionId: string, proposal: Readonly<ArtifactIdentity>): EfficientTransactionSnapshot` | The host accepts the proposals confirmed by authorization and editing scope. Called by the host only after its own scope, semantic and authority checks. |
+| `end(transactionId: string, proposal: Readonly<ArtifactIdentity>, phase: "rejected" \| "discarded" \| "expired", reason: string): EfficientTransactionSnapshot` | Record the termination of the transaction and its reasons. |
+| `applyAccepted(transactionId: string, proposal: Readonly<ArtifactIdentity>, publish: () => void): boolean` | The accepted proposals are reflected in the synchronization processing by the host. Host boundary: publish a prepared in-memory result while the retained transaction is still ready. |
+| `snapshots(): readonly EfficientTransactionSnapshot[]` | List the status of transactions in keeping. |
+| `checkpoint(maxBytes: number): ByteSequence` | Remove the current record as a checkpoint and save it for reopen. Export a storage checkpoint for this host-assigned namespace. |
+| `static restore(source: Uint8Array, maxBytes: number, maxTransactions: number, namespace: string): EfficientTransactionStore` | Read the saved checkpoint in the specified name space and start track again. Restore all records or fail without returning a partial store. |
 
 [Declaration](../../../../../../sdk/typescript/src/efficient_transactions.ts#L31) · [Operation contract](../../API_REFERENCE.md#sdk-contract-coverage)
 
@@ -807,10 +859,12 @@ SqliteEfficientCheckpointStorage
 
 **Public members**
 
-- `constructor(path, maxBytes)`
-- `close()` — Closed the connection to the SQLite storage site.
-- `read(namespace)` — Download the checkpoint stored in the specified name space.
-- `replace(namespace, expectedRevision, data)` — Following the current revision, the checkpoint will be completely changed.
+| Declaration | Description |
+|---|---|
+| `constructor(path, maxBytes)` | — |
+| `close()` | Closed the connection to the SQLite storage site. |
+| `read(namespace)` | Download the checkpoint stored in the specified name space. |
+| `replace(namespace, expectedRevision, data)` | Following the current revision, the checkpoint will be completely changed. |
 
 [Declaration](../../../../../../sdk/typescript/storage/sqlite.mjs#L4) · [Operation contract](../../API_REFERENCE.md#efficient-exchange-request-inspection)
 

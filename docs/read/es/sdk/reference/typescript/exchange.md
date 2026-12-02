@@ -11,6 +11,46 @@ Intercambiar cambios y guardar transacciones
 
 [Índice del lenguaje](README.md)
 
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [advanceEfficientProposalStatus](#advanceefficientproposalstatus) | Registra el estado de una propuesta de edición y comunícalo a otro participante. | Inicializa el estado, registra una transición o examina el estado recibido. Los diagnósticos señalan los problemas. |
+| [assembleEfficientBlob](#assembleefficientblob) | Reconstruye un recurso recibido por fragmentos. | Recupera los bytes verificados del recurso a partir de los fragmentos o de la receta de reconstrucción. |
+| [checkEfficientProposalResources](#checkefficientproposalresources) | Comprueba que están disponibles los recursos necesarios para aceptar un cambio. | Coteja los recursos requeridos e identifica cuáles faltan. |
+| [EfficientCheckpointRecord](#efficientcheckpointrecord) | Reanuda una transacción de edición interrumpida. | Lee, escribe o guarda un punto de control. Para SQLite, elige el adaptador de almacenamiento compatible. |
+| [EfficientCheckpointStorage](#efficientcheckpointstorage) | Reanuda una transacción de edición interrumpida. | Lee, escribe o guarda un punto de control. Para SQLite, elige el adaptador de almacenamiento compatible. |
+| [EfficientCheckpointWrite](#efficientcheckpointwrite) | Reanuda una transacción de edición interrumpida. | Lee, escribe o guarda un punto de control. Para SQLite, elige el adaptador de almacenamiento compatible. |
+| [EfficientCommitHost](#efficientcommithost) | Gestiona el progreso y la confirmación de varias solicitudes de edición en el anfitrión. | Conserva las transacciones y sus resultados para gestionar solicitudes reenviadas. |
+| [EfficientCommitReceipt](#efficientcommitreceipt) | Devuelve el resultado de una solicitud de confirmación de edición. | Crea o lee una respuesta con el resultado de la confirmación y su comprobante. |
+| [EfficientInventoryRequest](#efficientinventoryrequest) | Lee la solicitud de inventario de un colaborador. | Examina qué se solicitó para preparar la respuesta. |
+| [EfficientTransactionSnapshot](#efficienttransactionsnapshot) | Consulta el estado de una transacción de edición anterior. | Devuelve el estado de la transacción indicada mediante la solicitud y la instantánea de estado. |
+| [EfficientTransactionStore](#efficienttransactionstore) | Gestiona el progreso y la confirmación de varias solicitudes de edición en el anfitrión. | Conserva las transacciones y sus resultados para gestionar solicitudes reenviadas. |
+| [inspectBoundInventory](#inspectboundinventory) | Coteja el inventario recibido con los archivos locales. | Determina el alcance verificado al comparar el inventario con los materiales aportados. |
+| [inspectEfficientBlobChunk](#inspectefficientblobchunk) | Examina los fragmentos transferidos de un recurso. | Lee la identidad y la posición de cada fragmento en el recurso. |
+| [inspectEfficientBlobRequest](#inspectefficientblobrequest) | Consulta el intervalo de bytes de un recurso grande que necesita otro participante. | Usa la solicitud Blob para determinar qué bytes enviar. |
+| [inspectEfficientCommitRequest](#inspectefficientcommitrequest) | Examina una solicitud de confirmación recibida por el anfitrión. | Lee el destino y las condiciones solicitadas antes de cotejarlos con el estado actual. |
+| [inspectEfficientCommitResult](#inspectefficientcommitresult) | Devuelve el resultado de una solicitud de confirmación de edición. | Crea o lee una respuesta con el resultado de la confirmación y su comprobante. |
+| [inspectEfficientFragmentRequest](#inspectefficientfragmentrequest) | Devuelve solo la parte de la partitura solicitada por otro participante. | Identifica el destino y las condiciones de selección del fragmento. |
+| [inspectEfficientFragmentResponse](#inspectefficientfragmentresponse) | Comprueba la respuesta de un fragmento antes de usarlo. | Lee la respuesta y pasa al validador la fuente con la que debe cotejar los valores. |
+| [inspectEfficientInventoryRequest](#inspectefficientinventoryrequest) | Lee la solicitud de inventario de un colaborador. | Examina qué se solicitó para preparar la respuesta. |
+| [inspectEfficientInventoryResponse](#inspectefficientinventoryresponse) | Consulta qué abarca un inventario de proyecto recibido. | Lee los destinos de transferencia declarados antes de obtener los recursos. |
+| [inspectEfficientProposal](#inspectefficientproposal) | Intercambia propuestas de edición de la canción con un colaborador. | Crea la propuesta al enviarla y examina su destino y sus cambios al recibirla. El anfitrión confirma las ediciones aceptadas. |
+| [inspectEfficientProposalStatus](#inspectefficientproposalstatus) | Registra el estado de una propuesta de edición y comunícalo a otro participante. | Inicializa el estado, registra una transición o examina el estado recibido. Los diagnósticos señalan los problemas. |
+| [inspectEfficientTransactionRequest](#inspectefficienttransactionrequest) | Consulta el estado de una transacción de edición anterior. | Devuelve el estado de la transacción indicada mediante la solicitud y la instantánea de estado. |
+| [InventoryMemberAvailability](#inventorymemberavailability) | Decide qué recursos adquirir para una transferencia. | Consulta las identidades y la disponibilidad de los miembros para seleccionar los que faltan. |
+| [makeEfficientBlobChunk](#makeefficientblobchunk) | Envía solo la parte necesaria de un recurso grande. | Lee el intervalo de bytes indicado. Para intercambiarlo, utiliza la operación que crea fragmentos. |
+| [makeEfficientCommitResult](#makeefficientcommitresult) | Devuelve el resultado de una solicitud de confirmación de edición. | Crea o lee una respuesta con el resultado de la confirmación y su comprobante. |
+| [makeEfficientProposal](#makeefficientproposal) | Intercambia propuestas de edición de la canción con un colaborador. | Crea la propuesta al enviarla y examina su destino y sus cambios al recibirla. El anfitrión confirma las ediciones aceptadas. |
+| [makeEfficientProposalStatus](#makeefficientproposalstatus) | Registra el estado de una propuesta de edición y comunícalo a otro participante. | Inicializa el estado, registra una transición o examina el estado recibido. Los diagnósticos señalan los problemas. |
+| [makeFullProjectInventory](#makefullprojectinventory) | Enumera los archivos necesarios para entregar un proyecto. | Prepara el inventario del paquete completo y compáralo con lo que ya tiene el destinatario. |
+| [makeMusicalSnapshotInventory](#makemusicalsnapshotinventory) | Comparte la composición de una instantánea musical para generación o colaboración. | Crea un inventario de transferencia para el alcance seleccionado. La instantánea musical y el proyecto completo tienen alcances distintos. |
+| [readBlobRange](#readblobrange) | Envía solo la parte necesaria de un recurso grande. | Lee el intervalo de bytes indicado. Para intercambiarlo, utiliza la operación que crea fragmentos. |
+| [reconstructEfficientBlobRecipe](#reconstructefficientblobrecipe) | Reconstruye un recurso recibido por fragmentos. | Recupera los bytes verificados del recurso a partir de los fragmentos o de la receta de reconstrucción. |
+| [resolveEfficientFragment](#resolveefficientfragment) | Localiza los datos locales indicados en una solicitud de fragmento. | Resuelve el selector para preparar la respuesta. |
+| [restoreEfficientBlobChunk](#restoreefficientblobchunk) | Accede a los bytes de un fragmento transferido. | Extrae los datos del fragmento recibido para reconstruir el recurso. |
+| [saveEfficientCheckpoint](#saveefficientcheckpoint) | Reanuda una transacción de edición interrumpida. | Lee, escribe o guarda un punto de control. Para SQLite, elige el adaptador de almacenamiento compatible. |
+| [SqliteEfficientCheckpointStorage](#sqliteefficientcheckpointstorage) | Reanuda una transacción de edición interrumpida. | Lee, escribe o guarda un punto de control. Para SQLite, elige el adaptador de almacenamiento compatible. |
+| [verifyEfficientFragmentValues](#verifyefficientfragmentvalues) | Comprueba la respuesta de un fragmento antes de usarlo. | Lee la respuesta y pasa al validador la fuente con la que debe cotejar los valores. |
+
 ## advanceEfficientProposalStatus
 
 [EN](../../../../en/sdk/reference/typescript/exchange.md#advanceefficientproposalstatus) · [JA](../../../../ja/sdk/reference/typescript/exchange.md#advanceefficientproposalstatus) · [ZH](../../../../zh/sdk/reference/typescript/exchange.md#advanceefficientproposalstatus)
@@ -93,8 +133,10 @@ EfficientCheckpointRecord
 
 **Miembros públicos**
 
-- `revision: string` — Revisión generada por el almacenamiento, que nunca se reutiliza en el mismo espacio de nombres.
-- `bytes: ByteSequence`
+| Declaración | Descripción |
+|---|---|
+| `revision: string` | Revisión generada por el almacenamiento, que nunca se reutiliza en el mismo espacio de nombres. |
+| `bytes: ByteSequence` | — |
 
 [Declaración](../../../../../../sdk/typescript/src/efficient_checkpoint_storage.ts#L4)
 
@@ -114,8 +156,10 @@ EfficientCheckpointStorage
 
 **Miembros públicos**
 
-- `read(namespace: string): Promise<EfficientCheckpointRecord | undefined>` — Descarga los puntos de verificación almacenados en el espacio de nombre especificado.
-- `replace(namespace: string, expectedRevision: string | undefined, bytes: ByteSequence): Promise<{ readonly state: "saved"; readonly revision: string } | { readonly state: "conflict" }>` — Después de la revisión actual, se cambia el punto de verificación completo. Compare de forma atómica la revisión y sustituye duradero el punto de control completo.
+| Declaración | Descripción |
+|---|---|
+| `read(namespace: string): Promise<EfficientCheckpointRecord \| undefined>` | Descarga los puntos de verificación almacenados en el espacio de nombre especificado. |
+| `replace(namespace: string, expectedRevision: string \| undefined, bytes: ByteSequence): Promise<{ readonly state: "saved"; readonly revision: string } \| { readonly state: "conflict" }>` | Después de la revisión actual, se cambia el punto de verificación completo. Compare de forma atómica la revisión y sustituye duradero el punto de control completo. |
 
 **Usado por** [adoptDraftDspFallbackReplacement](generation.md#adoptdraftdspfallbackreplacement) · [adoptDraftGenerationCandidate](generation.md#adoptdraftgenerationcandidate) · [adoptDraftRenderReplacementCandidate](generation.md#adoptdraftrenderreplacementcandidate) · [commitBaselineSessionStateEvent](sessions.md#commitbaselinesessionstateevent) · [commitGenerationProviderCandidate](generation.md#commitgenerationprovidercandidate)
 
@@ -157,12 +201,14 @@ EfficientCommitHost
 
 **Miembros públicos**
 
-- `constructor(initial: Inventory, readonly maxReceipts: number): EfficientCommitHost`
-- `current(): Inventory` — Para determinar la diferencia, obtendrá el catálogo actual de los huéspedes.
-- `recover(transactionId: string, proposalSha256: string, commitKey: string): Readonly<{ transactionId: string; proposalSha256: string; commitKey: string; outcome: "applied" | "not-applied"; resultInventorySha256?: string; diagnostic?: "access-denied" | "stale-base" | "already-terminal"; }> | Readonly<...>` — Se debe revisar el registro de recepción de las solicitudes de confirmación previas y verificar la situación en que no se ha recibido la respuesta. Una recepción desaparecida tiene un resultado desconocido y no autoriza una retirada con una nueva llave.
-- `checkpoint(transactions: EfficientTransactionStore, maxBytes: number): ByteSequence` — Retire el registro actual como punto de verificación y conservarlo para reapertura.
-- `static restore(source: Uint8Array, maxBytes: number, maxReceipts: number, maxTransactions: number, namespace: string, active: Inventory): Readonly<{ host: EfficientCommitHost; transactions: EfficientTransactionStore; }>` — Lea los puntos de verificación almacenados en el espacio de nombre especificado y vuelve a rastrear.
-- `commit(transactions: EfficientTransactionStore, proposal: Proposal, commitKey: string, hostCheck: (current: Inventory, result: Inventory) => boolean): EfficientCommitReceipt` — La redacción que se está preparando se adaptará a la situación actual y obtendrá los resultados. El control de host sincronizado debe reevaluar la autoridad y las dependencias actuales.
+| Declaración | Descripción |
+|---|---|
+| `constructor(initial: Inventory, readonly maxReceipts: number): EfficientCommitHost` | — |
+| `current(): Inventory` | Para determinar la diferencia, obtendrá el catálogo actual de los huéspedes. |
+| `recover(transactionId: string, proposalSha256: string, commitKey: string): Readonly<{ transactionId: string; proposalSha256: string; commitKey: string; outcome: "applied" \| "not-applied"; resultInventorySha256?: string; diagnostic?: "access-denied" \| "stale-base" \| "already-terminal"; }> \| Readonly<...>` | Se debe revisar el registro de recepción de las solicitudes de confirmación previas y verificar la situación en que no se ha recibido la respuesta. Una recepción desaparecida tiene un resultado desconocido y no autoriza una retirada con una nueva llave. |
+| `checkpoint(transactions: EfficientTransactionStore, maxBytes: number): ByteSequence` | Retire el registro actual como punto de verificación y conservarlo para reapertura. |
+| `static restore(source: Uint8Array, maxBytes: number, maxReceipts: number, maxTransactions: number, namespace: string, active: Inventory): Readonly<{ host: EfficientCommitHost; transactions: EfficientTransactionStore; }>` | Lea los puntos de verificación almacenados en el espacio de nombre especificado y vuelve a rastrear. |
+| `commit(transactions: EfficientTransactionStore, proposal: Proposal, commitKey: string, hostCheck: (current: Inventory, result: Inventory) => boolean): EfficientCommitReceipt` | La redacción que se está preparando se adaptará a la situación actual y obtendrá los resultados. El control de host sincronizado debe reevaluar la autoridad y las dependencias actuales. |
 
 [Declaración](../../../../../../sdk/typescript/src/efficient_commit.ts#L46) · [Contrato de la operación](../../API_REFERENCE.md#sdk-contract-coverage)
 
@@ -198,12 +244,14 @@ EfficientInventoryRequest
 
 **Miembros públicos**
 
-- `original: ByteSequence`
-- `messageId: string`
-- `inReplyTo?: string`
-- `projectId: string`
-- `inventorySha256?: string`
-- `limits: Readonly<Partial<Record<typeof limitKeys[number], number>>>`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `messageId: string` | — |
+| `inReplyTo?: string` | — |
+| `projectId: string` | — |
+| `inventorySha256?: string` | — |
+| `limits: Readonly<Partial<Record<typeof limitKeys[number], number>>>` | — |
 
 **Usado por** [inspectEfficientInventoryRequest](exchange.md#inspectefficientinventoryrequest)
 
@@ -225,12 +273,14 @@ EfficientTransactionSnapshot
 
 **Miembros públicos**
 
-- `transactionId: string`
-- `proposal: Readonly<ArtifactIdentity>`
-- `sequence: number`
-- `phase: Phase` — Fase local. awaiting-host no es un estado del protocolo de comunicación.
-- `missingBlobs: readonly Readonly<ArtifactIdentity>[]`
-- `reason?: string`
+| Declaración | Descripción |
+|---|---|
+| `transactionId: string` | — |
+| `proposal: Readonly<ArtifactIdentity>` | — |
+| `sequence: number` | — |
+| `phase: Phase` | Fase local. awaiting-host no es un estado del protocolo de comunicación. |
+| `missingBlobs: readonly Readonly<ArtifactIdentity>[]` | — |
+| `reason?: string` | — |
 
 **Usado por** [makeEfficientProposalStatus](exchange.md#makeefficientproposalstatus)
 
@@ -254,17 +304,19 @@ EfficientTransactionStore
 
 **Miembros públicos**
 
-- `constructor(readonly maxTransactions: number, readonly namespace?: string): EfficientTransactionStore`
-- `retain(proposal: Proposal, preflight: Preflight): EfficientTransactionSnapshot` — Recuerda los resultados de las pruebas y los resultados de las pruebas previas para obtener el estado de uso para la consulta posterior.
-- `query(transactionId: string, proposal: Readonly<ArtifactIdentity>): EfficientTransactionSnapshot` — Examinar el estado actual de la transacción que responde a una propuesta o su diálogo.
-- `queryDigest(transactionId: string, proposalSha256: string): EfficientTransactionSnapshot` — Examinar el estado actual de la transacción que responde a una propuesta o su diálogo.
-- `refresh(transactionId: string, preflight: Preflight): EfficientTransactionSnapshot` — Reiniciar la verificación previa y actualizar el estado de la transacción.
-- `accept(transactionId: string, proposal: Readonly<ArtifactIdentity>): EfficientTransactionSnapshot` — El anfitrión acepta las propuestas que confirman los permisos y el alcance de la redacción. Convocado por el anfitrión sólo después de su propio alcance, semántico y controles de autoridad.
-- `end(transactionId: string, proposal: Readonly<ArtifactIdentity>, phase: "rejected" | "discarded" | "expired", reason: string): EfficientTransactionSnapshot` — Encuentra el estado de fin de la transacción y las razones.
-- `applyAccepted(transactionId: string, proposal: Readonly<ArtifactIdentity>, publish: () => void): boolean` — Se refleja la propuesta aceptada en el tratamiento de sincronización de la parte anfitriona. Frontería de alojamiento: publicar un resultado preparado en memoria mientras la transacción retenida es todavía listo.
-- `snapshots(): readonly EfficientTransactionSnapshot[]` — Listar el estado de las transacciones que se mantienen.
-- `checkpoint(maxBytes: number): ByteSequence` — Retire el registro actual como punto de verificación y conservarlo para reapertura. Exportar un punto de verificación de almacenamiento para este espacio de nombre asignado por host.
-- `static restore(source: Uint8Array, maxBytes: number, maxTransactions: number, namespace: string): EfficientTransactionStore` — Lea los puntos de verificación almacenados en el espacio de nombre especificado y vuelve a rastrear. Restablecer todos los registros o fallos sin devolver una tienda parcial.
+| Declaración | Descripción |
+|---|---|
+| `constructor(readonly maxTransactions: number, readonly namespace?: string): EfficientTransactionStore` | — |
+| `retain(proposal: Proposal, preflight: Preflight): EfficientTransactionSnapshot` | Recuerda los resultados de las pruebas y los resultados de las pruebas previas para obtener el estado de uso para la consulta posterior. |
+| `query(transactionId: string, proposal: Readonly<ArtifactIdentity>): EfficientTransactionSnapshot` | Examinar el estado actual de la transacción que responde a una propuesta o su diálogo. |
+| `queryDigest(transactionId: string, proposalSha256: string): EfficientTransactionSnapshot` | Examinar el estado actual de la transacción que responde a una propuesta o su diálogo. |
+| `refresh(transactionId: string, preflight: Preflight): EfficientTransactionSnapshot` | Reiniciar la verificación previa y actualizar el estado de la transacción. |
+| `accept(transactionId: string, proposal: Readonly<ArtifactIdentity>): EfficientTransactionSnapshot` | El anfitrión acepta las propuestas que confirman los permisos y el alcance de la redacción. Convocado por el anfitrión sólo después de su propio alcance, semántico y controles de autoridad. |
+| `end(transactionId: string, proposal: Readonly<ArtifactIdentity>, phase: "rejected" \| "discarded" \| "expired", reason: string): EfficientTransactionSnapshot` | Encuentra el estado de fin de la transacción y las razones. |
+| `applyAccepted(transactionId: string, proposal: Readonly<ArtifactIdentity>, publish: () => void): boolean` | Se refleja la propuesta aceptada en el tratamiento de sincronización de la parte anfitriona. Frontería de alojamiento: publicar un resultado preparado en memoria mientras la transacción retenida es todavía listo. |
+| `snapshots(): readonly EfficientTransactionSnapshot[]` | Listar el estado de las transacciones que se mantienen. |
+| `checkpoint(maxBytes: number): ByteSequence` | Retire el registro actual como punto de verificación y conservarlo para reapertura. Exportar un punto de verificación de almacenamiento para este espacio de nombre asignado por host. |
+| `static restore(source: Uint8Array, maxBytes: number, maxTransactions: number, namespace: string): EfficientTransactionStore` | Lea los puntos de verificación almacenados en el espacio de nombre especificado y vuelve a rastrear. Restablecer todos los registros o fallos sin devolver una tienda parcial. |
 
 [Declaración](../../../../../../sdk/typescript/src/efficient_transactions.ts#L31) · [Contrato de la operación](../../API_REFERENCE.md#sdk-contract-coverage)
 
@@ -808,10 +860,12 @@ SqliteEfficientCheckpointStorage
 
 **Miembros públicos**
 
-- `constructor(path, maxBytes)`
-- `close()` — Se cierra la conexión con el archivo SQLite terminado.
-- `read(namespace)` — Descarga los puntos de verificación almacenados en el espacio de nombre especificado.
-- `replace(namespace, expectedRevision, data)` — Después de la revisión actual, se cambia el punto de verificación completo.
+| Declaración | Descripción |
+|---|---|
+| `constructor(path, maxBytes)` | — |
+| `close()` | Se cierra la conexión con el archivo SQLite terminado. |
+| `read(namespace)` | Descarga los puntos de verificación almacenados en el espacio de nombre especificado. |
+| `replace(namespace, expectedRevision, data)` | Después de la revisión actual, se cambia el punto de verificación completo. |
 
 [Declaración](../../../../../../sdk/typescript/storage/sqlite.mjs#L4) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection)
 

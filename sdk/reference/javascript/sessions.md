@@ -6,6 +6,22 @@
 
 [言語別索引 / Index](README.md)
 
+| API | 使う場面 / When to use | 得られるもの / Outcome |
+|---|---|---|
+| [attachDraftSessionSnapshot](#attachdraftsessionsnapshot) | 複数の演奏者が同じ資料で始められるようにしたい | 準備したセッションのスナップショットを作成し、添付操作で他のメンバーを保持したパッケージに保存できる。 |
+| [authorBaselinePreparedSession](#authorbaselinepreparedsession) | 5.4の参加者に共通の譜面でセッションを準備したい | 参加者と譜面を結び付けた、開始位置を持たない0.7版の準備済みスナップショットを作れる。 |
+| [authorDraftSessionSnapshot](#authordraftsessionsnapshot) | 複数の演奏者が同じ資料で始められるようにしたい | 準備したセッションのスナップショットを作成し、添付操作で他のメンバーを保持したパッケージに保存できる。 |
+| [commitBaselineSessionStateEvent](#commitbaselinesessionstateevent) | セッションの状態変更を記録し、再開時に読み直したい | 開始履歴を用意し、受理したイベントを確定して、記録された履歴を取得できる。 |
+| [ExternalOstfSession](#externalostfsession) | OSTF非対応DAWの外で複数の拡張機能に同じ曲を共有したい | 許可範囲に応じたビュー、改訂を照合する編集、Undoと条件付き保存を一つの管理役で扱う。 |
+| [initializeBaselineSessionHistory](#initializebaselinesessionhistory) | セッションの状態変更を記録し、再開時に読み直したい | 開始履歴を用意し、受理したイベントを確定して、記録された履歴を取得できる。 |
+| [inspectBaselineSessionStateEvent](#inspectbaselinesessionstateevent) | 参加者から届いた状態変更を受理できるか判断したい | ホストが保持するリビジョンと0.7版のイベントを照合できる。 |
+| [inspectScorePerformancePlanRoute](#inspectscoreperformanceplanroute) | リピートやジャンプのある曲で、どの小節をどんな順番で通るか確認したい | 有限の演奏計画に保存されたVisitと区間の順序から、譜面上の位置と演奏順を対応付けられる。 |
+| [projectDraftSessionLifecycleToBaseline](#projectdraftsessionlifecycletobaseline) | 5.4対応ホストに移したセッションを別の参加者が追試できるようにしたい | 状態履歴を0.7として再発行できる。投影検証には別途用意した参加者一覧を使う。 |
+| [readBaselineSessionHistory](#readbaselinesessionhistory) | セッションの状態変更を記録し、再開時に読み直したい | 開始履歴を用意し、受理したイベントを確定して、記録された履歴を取得できる。 |
+| [verifyBaselineSessionStateHistory](#verifybaselinesessionstatehistory) | セッション開始・停止の記録から現在の状態を検証したい | 0.7では信頼する準備スナップショットとイベントから状態を導出する。草案ではホストが認証した権限情報と照合する。 |
+| [verifyDraftSessionLifecycle](#verifydraftsessionlifecycle) | セッション開始・停止の記録から現在の状態を検証したい | 0.7では信頼する準備スナップショットとイベントから状態を導出する。草案ではホストが認証した権限情報と照合する。 |
+| [verifyDraftSessionSnapshot](#verifydraftsessionsnapshot) | 演奏開始前にスナップショットが今回のプロジェクトを指しているか点検したい | 渡された資料との結び付きを照合できる。 |
+
 ## attachDraftSessionSnapshot
 
 **使う場面 / When to use**　複数の演奏者が同じ資料で始められるようにしたい。
@@ -90,19 +106,21 @@ ExternalOstfSession
 
 **公開メンバー / Members**
 
-- `new ExternalOstfSession(instanceId, original, project, compareAndReplace)`
-- `instance.revision`
-- `instance.savedRevision`
-- `instance.join(scope, edits)` — The manager passes only the authorized scope and validated operation handlers.
-- `instance.notice(subscriptionId, afterRevision)`
-- `instance.read(subscriptionId, minimumRevision)` — 購読に許可された範囲のビューを、要求した改訂以上で取得する。
-- `instance.leave(subscriptionId)`
-- `instance.apply(subscriptionId, revision, proposalId, operation, payload)` — Apply an explicitly confirmed proposal through its manager-authorized handler.
-- `instance.undo()` — 確定した直前の編集を取り消して復元後の状態を得る。 Restore the previous successful edit as a new revision. Manager only.
-- `instance.redo()` — Restore an undone edit as a new revision. Manager only.
-- `instance.exportSnapshot()` — Return the complete current revision for explicit export. Manager only.
-- `instance.save()` — Save only through the bound, atomic compare-and-replace storage adapter. Manager only.
-- `instance.close()` — 管理役を停止し、すべての購読を失効させる。
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `new ExternalOstfSession(instanceId, original, project, compareAndReplace)` | — |
+| `instance.revision` | — |
+| `instance.savedRevision` | — |
+| `instance.join(scope, edits)` | The manager passes only the authorized scope and validated operation handlers. |
+| `instance.notice(subscriptionId, afterRevision)` | — |
+| `instance.read(subscriptionId, minimumRevision)` | 購読に許可された範囲のビューを、要求した改訂以上で取得する。 |
+| `instance.leave(subscriptionId)` | — |
+| `instance.apply(subscriptionId, revision, proposalId, operation, payload)` | Apply an explicitly confirmed proposal through its manager-authorized handler. |
+| `instance.undo()` | 確定した直前の編集を取り消して復元後の状態を得る。 Restore the previous successful edit as a new revision. Manager only. |
+| `instance.redo()` | Restore an undone edit as a new revision. Manager only. |
+| `instance.exportSnapshot()` | Return the complete current revision for explicit export. Manager only. |
+| `instance.save()` | Save only through the bound, atomic compare-and-replace storage adapter. Manager only. |
+| `instance.close()` | 管理役を停止し、すべての購読を失効させる。 |
 
 [宣言 / Source](../../../sdk/typescript/src/external-session.ts#L10) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#share-an-external-ostf-session)
 

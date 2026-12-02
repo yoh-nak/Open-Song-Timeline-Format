@@ -11,6 +11,16 @@ Conservar los bytes originales y consultar diagnósticos
 
 [Índice del lenguaje](README.md)
 
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [ArtifactIdentity](#artifactidentity) | Identificar los bytes exactos recibidos de otra aplicación. | Compara las huellas SHA-256. La identidad del artefacto también incluye su longitud total en bytes. |
+| [ByteSequence](#bytesequence) | Conservar los bytes originales al analizar o editar un documento. | Conserva los bytes dentro del límite indicado y lee intervalos de ellos más adelante. |
+| [Diagnostic](#diagnostic) | Trata los errores de lectura según su causa. | Los códigos de diagnóstico distinguen los límites superados de las entradas inválidas y ayudan a decidir qué comunicar o reintentar. |
+| [DiagnosticCode](#diagnosticcode) | Trata los errores de lectura según su causa. | Los códigos de diagnóstico distinguen los límites superados de las entradas inválidas y ayudan a decidir qué comunicar o reintentar. |
+| [identifyBytes](#identifybytes) | Identificar los bytes exactos recibidos de otra aplicación. | Compara las huellas SHA-256. La identidad del artefacto también incluye su longitud total en bytes. |
+| [SDK_VERSION](#sdk_version) | Comprueba qué versión del SDK está instalada. | Consulta la versión del SDK en ejecución. Las versiones de documentos OSTF admitidas se indican en su declaración de capacidades. |
+| [SdkError](#sdkerror) | Trata los errores de lectura según su causa. | Los códigos de diagnóstico distinguen los límites superados de las entradas inválidas y ayudan a decidir qué comunicar o reintentar. |
+
 ## ArtifactIdentity
 
 [EN](../../../../en/sdk/reference/typescript/bytes.md#artifactidentity) · [JA](../../../../ja/sdk/reference/typescript/bytes.md#artifactidentity) · [ZH](../../../../zh/sdk/reference/typescript/bytes.md#artifactidentity)
@@ -29,8 +39,10 @@ ArtifactIdentity
 
 **Miembros públicos**
 
-- `sha256: string`
-- `byteLength: number`
+| Declaración | Descripción |
+|---|---|
+| `sha256: string` | — |
+| `byteLength: number` | — |
 
 **Usado por** [addCandidateProductionHostExtension](archive.md#addcandidateproductionhostextension) · [addCoreSubtitle](score.md#addcoresubtitle) · [addOstfpScoreSubtitle](archive.md#addostfpscoresubtitle) · [adoptDraftDspFallbackReplacement](generation.md#adoptdraftdspfallbackreplacement) · [appendCandidateHistorySnapshot](migrate.md#appendcandidatehistorysnapshot)
 
@@ -56,11 +68,13 @@ ByteSequence
 
 **Miembros públicos**
 
-- `static capture(source: Uint8Array, maxByteLength: number): ByteSequence` — Obtener los ingresos en el límite superior y mantener un original independiente de la edición posterior.
-- `get byteLength: number`
-- `copyBytes(): Uint8Array<ArrayBuffer>` — Consulte los contenidos conservados como líneas de bajos utilizadas para la serie o comparación. La propiedad se cumple con la Declaración. Devolve un nuevo buffer propiedad de caller, nunca el buffer almacenado.
-- `copyRange(offset: number, length: number, maxResultBytes: number): Uint8Array<ArrayBuffer>` — Se extrae el rango indicado del original y se utiliza para la lectura y transferencia parcial de los activos. Copias [offset, offset + longitud) sin clamping o truncation implícito. Se permite un rango de longitud cero al final. Este es el acceso a la memoria local, no el ResourceResolver o el Protocolo Efficient Exchange readBlobRange.
-- `identify(): Promise<Readonly<ArtifactIdentity>>` — Obtenga la longitud y el hash para que pueda conectarse más adelante con el mismo origen.
+| Declaración | Descripción |
+|---|---|
+| `static capture(source: Uint8Array, maxByteLength: number): ByteSequence` | Obtener los ingresos en el límite superior y mantener un original independiente de la edición posterior. |
+| `get byteLength: number` | — |
+| `copyBytes(): Uint8Array<ArrayBuffer>` | Consulte los contenidos conservados como líneas de bajos utilizadas para la serie o comparación. La propiedad se cumple con la Declaración. Devolve un nuevo buffer propiedad de caller, nunca el buffer almacenado. |
+| `copyRange(offset: number, length: number, maxResultBytes: number): Uint8Array<ArrayBuffer>` | Se extrae el rango indicado del original y se utiliza para la lectura y transferencia parcial de los activos. Copias [offset, offset + longitud) sin clamping o truncation implícito. Se permite un rango de longitud cero al final. Este es el acceso a la memoria local, no el ResourceResolver o el Protocolo Efficient Exchange readBlobRange. |
+| `identify(): Promise<Readonly<ArtifactIdentity>>` | Obtenga la longitud y el hash para que pueda conectarse más adelante con el mismo origen. |
 
 **Usado por** [addCandidateProductionHostExtension](archive.md#addcandidateproductionhostextension) · [addCoreSubtitle](score.md#addcoresubtitle) · [addOstfpScoreSubtitle](archive.md#addostfpscoresubtitle) · [appendCandidateHistorySnapshot](migrate.md#appendcandidatehistorysnapshot) · [appendCandidateHistorySnapshotAndReissueEvidence](archive.md#appendcandidatehistorysnapshotandreissueevidence)
 
@@ -84,8 +98,10 @@ Diagnostic
 
 **Miembros públicos**
 
-- `code: DiagnosticCode`
-- `message: string`
+| Declaración | Descripción |
+|---|---|
+| `code: DiagnosticCode` | — |
+| `message: string` | — |
 
 **Usado por** [authorMigratedReproducibilitySubject](migrate.md#authormigratedreproducibilitysubject) · [extractOstfpMigrationEvidence](migrate.md#extractostfpmigrationevidence) · [migrateOstfpToNativeDraft](migrate.md#migrateostfptonativedraft) · [planNativeOstfpMigration](migrate.md#plannativeostfpmigration) · [planOstfpGenerationReissue](migrate.md#planostfpgenerationreissue)
 
@@ -165,7 +181,9 @@ SdkError
 
 **Miembros públicos**
 
-- `diagnostic: Readonly<Diagnostic>`
-- `constructor(code: DiagnosticCode, message: string, readonly pointer?: string): SdkError`
+| Declaración | Descripción |
+|---|---|
+| `diagnostic: Readonly<Diagnostic>` | — |
+| `constructor(code: DiagnosticCode, message: string, readonly pointer?: string): SdkError` | — |
 
 [Declaración](../../../../../../sdk/typescript/src/errors.ts#L24) · [Contrato de la operación](../../API_REFERENCE.md#local-diagnostics)

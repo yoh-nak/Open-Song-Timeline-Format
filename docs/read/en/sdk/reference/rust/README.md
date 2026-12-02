@@ -12,7 +12,7 @@ Publications and members are published in the Preview. The range of responses fo
 
 [Rust · preview manual](../../rust/README.md)
 
-[OSTF ecosystem map](../../../../../OVERVIEW.md) · [Browse by area](#by-area)
+[OSTF ecosystem map](../../../../../OVERVIEW.md) · [Browse by area](#by-area) · [A–Z](#公開名一覧--az)
 
 <a id="原本の範囲をコピーする--copy-a-bounded-range"></a>
 ## Copy a bounded range
@@ -32,19 +32,22 @@ The source version. `sdk/rust` Select the cargo path dependency.`?` Returns the 
 <a id="目的から探す--by-task"></a>
 ## Find an API by task
 
-| Task | Start with this API |
-|---|---|
-| Show a selected passage’s playing time. | [elapsed_score_seconds](score.md#elapsed_score_seconds) |
-| List a song's structure and track notes in Rust. | [inspect_score_overview](score.md#inspect_score_overview) |
-| Find the order of bars when a song repeats or jumps. | [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route) |
-| Compare Manifest declarations with actual files before extraction or reuse. | [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) |
+| API | When to use | What you get |
+|---|---|---|
+| [elapsed_score_seconds](score.md#elapsed_score_seconds) | Show a selected passage’s playing time. | Display the seconds elapsed between two score ticks, including tempo changes. At 480 PPQ, one beat at 120 BPM plus one at 60 BPM lasts 1.5 seconds. |
+| [inspect_score_overview](score.md#inspect_score_overview) | List a song's structure and track notes in Rust. | Build a view from the title, PPQ, tempo, meter, sections, tracks and clips. |
+| [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route) | Find the order of bars when a song repeats or jumps. | Map score positions to playback order using the Visits and intervals in the saved finite plan. |
+| [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) | Compare Manifest declarations with actual files before extraction or reuse. | Use verified member bindings to access the score or explicitly bound resources. |
 
 <a id="分野別の全項目--all-entries-by-topic"></a>
 ### All entries by topic
 
-- [Open packages and resolve resources](archive.md) (17)
-- [Read scores, notes, timing and history](score.md) (22)
-- [Retain bytes and inspect diagnostics](bytes.md) (3)
+| Topic | API |
+|---|---|
+| [Open packages and resolve resources](archive.md) | 17 |
+| [Read scores, notes, timing and history](score.md) | 22 |
+| [Retain bytes and inspect diagnostics](bytes.md) | 3 |
+
 
 ## By area
 
@@ -54,109 +57,118 @@ You can find in the documents and interoperability contracts that the API deals 
 
 [See this area on the map](../../../../../OVERVIEW.md#core)
 
-- [elapsed_sample_frames](score.md#elapsed_sample_frames)
-- [elapsed_score_seconds](score.md#elapsed_score_seconds)
-- [inspect_score_overview](score.md#inspect_score_overview)
-- [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route)
-- [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
-- [OstfpPreparedSegment](archive.md#ostfppreparedsegment)
-- [OstfpPreparedVisit](archive.md#ostfppreparedvisit)
-- [SampleFrameFraction](score.md#sampleframefraction)
-- [ScoreClipOverview](score.md#scoreclipoverview)
-- [ScoreKeyChangeOverview](score.md#scorekeychangeoverview)
-- [ScoreKeyOverview](score.md#scorekeyoverview)
-- [ScoreKeyState](score.md#scorekeystate)
-- [ScoreMeterOverview](score.md#scoremeteroverview)
-- [ScoreNoteOverview](score.md#scorenoteoverview)
-- [ScoreNoteTarget](score.md#scorenotetarget)
-- [ScoreOverview](score.md#scoreoverview)
-- [ScorePerformancePlanRoute](score.md#scoreperformanceplanroute)
-- [ScoreSectionOverview](score.md#scoresectionoverview)
-- [ScoreSpecialTrackOverview](score.md#scorespecialtrackoverview)
-- [ScoreSpecialTrackTarget](score.md#scorespecialtracktarget)
-- [ScoreTempoOverview](score.md#scoretempooverview)
-- [ScoreTrackOverview](score.md#scoretrackoverview)
-- [ScoreVisitPart](score.md#scorevisitpart)
-- [SuppliedCoreResource](score.md#suppliedcoreresource)
+| API | When to use | What you get |
+|---|---|---|
+| [elapsed_sample_frames](score.md#elapsed_sample_frames) | Convert a score interval to a buffer length. | Get elapsed frames at the specified sample rate as a reduced fraction. The host chooses rounding. |
+| [elapsed_score_seconds](score.md#elapsed_score_seconds) | Show a selected passage’s playing time. | Display the seconds elapsed between two score ticks, including tempo changes. At 480 PPQ, one beat at 120 BPM plus one at 60 BPM lasts 1.5 seconds. |
+| [inspect_score_overview](score.md#inspect_score_overview) | List a song's structure and track notes in Rust. | Build a view from the title, PPQ, tempo, meter, sections, tracks and clips. |
+| [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route) | Find the order of bars when a song repeats or jumps. | Map score positions to playback order using the Visits and intervals in the saved finite plan. |
+| [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource) | Check that a received file matches a standalone score resource by ID | Read the saved URI and the digest of the supplied bytes. A pin mismatch raises a diagnostic. |
+| [OstfpPreparedSegment](archive.md#ostfppreparedsegment) | Map the playback cursor to the score around a jump. | Convert positions using the interval's score start, playback start and length. |
+| [OstfpPreparedVisit](archive.md#ostfppreparedvisit) | Identify the current pass when playback visits a bar twice. | Use the Visit ID to distinguish the occurrence in playback order. |
+| [SampleFrameFraction](score.md#sampleframefraction) | Convert a score interval to a buffer length. | Get elapsed frames at the specified sample rate as a reduced fraction. The host chooses rounding. |
+| [ScoreClipOverview](score.md#scoreclipoverview) | Place a clip in an arrangement view and list its notes. | Read the clip ID, start, length and contained notes. |
+| [ScoreKeyChangeOverview](score.md#scorekeychangeoverview) | Show mid-song key changes on a timeline. | Follow each change position and the key effective there. |
+| [ScoreKeyOverview](score.md#scorekeyoverview) | Check how firmly a song's key is specified. | Distinguish the declared states and use any supplied tonic and mode. |
+| [ScoreKeyState](score.md#scorekeystate) | Check how firmly a song's key is specified. | Distinguish the declared states and use any supplied tonic and mode. |
+| [ScoreMeterOverview](score.md#scoremeteroverview) | Draw beat and bar guides across meter changes. | Read the effective position and the time signature's numerator and denominator. |
+| [ScoreNoteOverview](score.md#scorenoteoverview) | Draw pitched notes and drum hits on different lanes. | Read each note's position, duration and destination as a pitch or sound slot. |
+| [ScoreNoteTarget](score.md#scorenotetarget) | Draw pitched notes and drum hits on different lanes. | Read each note's position, duration and destination as a pitch or sound slot. |
+| [ScoreOverview](score.md#scoreoverview) | List a song's structure and track notes in Rust. | Build a view from the title, PPQ, tempo, meter, sections, tracks and clips. |
+| [ScorePerformancePlanRoute](score.md#scoreperformanceplanroute) | Find the order of bars when a song repeats or jumps. | Map score positions to playback order using the Visits and intervals in the saved finite plan. |
+| [ScoreSectionOverview](score.md#scoresectionoverview) | Display song sections such as an intro or chorus on the timeline. | Use the section ID, name, start and length to position its label and range. |
+| [ScoreSpecialTrackOverview](score.md#scorespecialtrackoverview) | Distinguish lyrics and voice tracks from ordinary note tracks. | Identify the specialized track type and its referenced document, voice or track. |
+| [ScoreSpecialTrackTarget](score.md#scorespecialtracktarget) | Distinguish lyrics and voice tracks from ordinary note tracks. | Identify the specialized track type and its referenced document, voice or track. |
+| [ScoreTempoOverview](score.md#scoretempooverview) | Place tempo changes on a tempo track. | Read the starting tick and BPM effective from that position. |
+| [ScoreTrackOverview](score.md#scoretrackoverview) | Find the clips belonging to one part in the track list. | Read the track ID, name and associated clips together. |
+| [ScoreVisitPart](score.md#scorevisitpart) | Inspect a part that changes playing instructions on the second pass. | Read the target track, playing method, declared role and overridden directions for that Visit. |
+| [SuppliedCoreResource](score.md#suppliedcoreresource) | Check that a received file matches a standalone score resource by ID | Read the saved URI and the digest of the supplied bytes. A pin mismatch raises a diagnostic. |
 
 ### OSTFP
 
 [See this area on the map](../../../../../OVERVIEW.md#project)
 
-- [decode_ostfp_manifest_json](archive.md#decode_ostfp_manifest_json)
-- [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings)
-- [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix)
-- [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip)
-- [inspect_ostfp_zip](archive.md#inspect_ostfp_zip)
-- [inspect_ostfp_zip32](archive.md#inspect_ostfp_zip32)
-- [OstfpManifestProjection](archive.md#ostfpmanifestprojection)
-- [OstfpMemberDeclaration](archive.md#ostfpmemberdeclaration)
-- [OstfpPrefixInspection](archive.md#ostfpprefixinspection)
-- [OstfpPreparedSegment](archive.md#ostfppreparedsegment)
-- [OstfpPreparedVisit](archive.md#ostfppreparedvisit)
-- [OstfpStoredMember](archive.md#ostfpstoredmember)
-- [OstfpStoredZipInspection](archive.md#ostfpstoredzipinspection)
-- [OstfpVerifiedBindings](archive.md#ostfpverifiedbindings)
-- [verify_ostfp_manifest_members](archive.md#verify_ostfp_manifest_members)
+| API | When to use | What you get |
+|---|---|---|
+| [decode_ostfp_manifest_json](archive.md#decode_ostfp_manifest_json) | Locate a score and its assets using the Manifest in a ZIP. | Use strictly parsed declarations to check member and resource bindings. |
+| [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) | Compare Manifest declarations with actual files before extraction or reuse. | Use verified member bindings to access the score or explicitly bound resources. |
+| [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix) | Recognize the leading entries of an OSTFP archive during file detection. | Read the recognition result for mimetype and Manifest. Full member verification is a separate operation. |
+| [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip) | Read scores and assets from a ZIP while checking their headers against their data. | Access inspected members using the entry point for stored ZIP32, Deflate ZIP32 or the supported ZIP64 subset. |
+| [inspect_ostfp_zip](archive.md#inspect_ostfp_zip) | Read scores and assets from a ZIP while checking their headers against their data. | Access inspected members using the entry point for stored ZIP32, Deflate ZIP32 or the supported ZIP64 subset. |
+| [inspect_ostfp_zip32](archive.md#inspect_ostfp_zip32) | Read scores and assets from a ZIP while checking their headers against their data. | Access inspected members using the entry point for stored ZIP32, Deflate ZIP32 or the supported ZIP64 subset. |
+| [OstfpManifestProjection](archive.md#ostfpmanifestprojection) | Locate a score and its assets using the Manifest in a ZIP. | Use strictly parsed declarations to check member and resource bindings. |
+| [OstfpMemberDeclaration](archive.md#ostfpmemberdeclaration) | Locate one member in a ZIP and inspect its size. | Identify the member by path for reading or comparison with its declaration. |
+| [OstfpPrefixInspection](archive.md#ostfpprefixinspection) | Recognize the leading entries of an OSTFP archive during file detection. | Read the recognition result for mimetype and Manifest. Full member verification is a separate operation. |
+| [OstfpPreparedSegment](archive.md#ostfppreparedsegment) | Map the playback cursor to the score around a jump. | Convert positions using the interval's score start, playback start and length. |
+| [OstfpPreparedVisit](archive.md#ostfppreparedvisit) | Identify the current pass when playback visits a bar twice. | Use the Visit ID to distinguish the occurrence in playback order. |
+| [OstfpStoredMember](archive.md#ostfpstoredmember) | Locate one member in a ZIP and inspect its size. | Identify the member by path for reading or comparison with its declaration. |
+| [OstfpStoredZipInspection](archive.md#ostfpstoredzipinspection) | Read scores and assets from a ZIP while checking their headers against their data. | Access inspected members using the entry point for stored ZIP32, Deflate ZIP32 or the supported ZIP64 subset. |
+| [OstfpVerifiedBindings](archive.md#ostfpverifiedbindings) | Compare Manifest declarations with actual files before extraction or reuse. | Use verified member bindings to access the score or explicitly bound resources. |
+| [verify_ostfp_manifest_members](archive.md#verify_ostfp_manifest_members) | Compare Manifest declarations with actual files before extraction or reuse. | Use verified member bindings to access the score or explicitly bound resources. |
 
 ### Distributed Session
 
 [See this area on the map](../../../../../OVERVIEW.md#session)
 
-- [OstfpPreparedRoute](archive.md#ostfppreparedroute)
-- [OstfpPreparedRouteDetails](archive.md#ostfppreparedroutedetails)
+| API | When to use | What you get |
+|---|---|---|
+| [OstfpPreparedRoute](archive.md#ostfppreparedroute) | Choose a playback route while preparing a session. | Consult the saved route declarations to determine the start position and route. |
+| [OstfpPreparedRouteDetails](archive.md#ostfppreparedroutedetails) | Choose a playback route while preparing a session. | Consult the saved route declarations to determine the start position and route. |
 
 ### SDK utilities
 
 [See this area on the map](../../../../../OVERVIEW.md#sdk)
 
-- [ByteError](bytes.md#byteerror)
-- [ByteSequence](bytes.md#bytesequence)
-- [sha256](bytes.md#sha256)
-
+| API | When to use | What you get |
+|---|---|---|
+| [ByteError](bytes.md#byteerror) | Handle read errors according to their cause. | Stable diagnostic codes distinguish limits from invalid input and help decide what to report or retry. |
+| [ByteSequence](bytes.md#bytesequence) | Keep the original bytes while inspecting or editing a document. | Retain the bytes within the specified limit and read ranges from them later. |
+| [sha256](bytes.md#sha256) | Compute a digest in Rust to compare original asset bytes. | Get the 32-byte SHA-256 digest and compare it with a known digest. |
 
 <a id="公開名一覧--az"></a>
 ## All public names (A–Z)
 
-- [ByteError](bytes.md#byteerror) — Handle read errors according to their cause.
-- [ByteSequence](bytes.md#bytesequence) — Keep the original bytes while inspecting or editing a document.
-- [decode_ostfp_manifest_json](archive.md#decode_ostfp_manifest_json) — Locate a score and its assets using the Manifest in a ZIP.
-- [elapsed_sample_frames](score.md#elapsed_sample_frames) — Convert a score interval to a buffer length.
-- [elapsed_score_seconds](score.md#elapsed_score_seconds) — Show a selected passage’s playing time.
-- [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) — Compare Manifest declarations with actual files before extraction or reuse.
-- [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix) — Recognize the leading entries of an OSTFP archive during file detection.
-- [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip) — Read scores and assets from a ZIP while checking their headers against their data.
-- [inspect_ostfp_zip](archive.md#inspect_ostfp_zip) — Read scores and assets from a ZIP while checking their headers against their data.
-- [inspect_ostfp_zip32](archive.md#inspect_ostfp_zip32) — Read scores and assets from a ZIP while checking their headers against their data.
-- [inspect_score_overview](score.md#inspect_score_overview) — List a song's structure and track notes in Rust.
-- [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route) — Find the order of bars when a song repeats or jumps.
-- [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource) — Check that a received file matches a standalone score resource by ID
-- [OstfpManifestProjection](archive.md#ostfpmanifestprojection) — Locate a score and its assets using the Manifest in a ZIP.
-- [OstfpMemberDeclaration](archive.md#ostfpmemberdeclaration) — Locate one member in a ZIP and inspect its size.
-- [OstfpPrefixInspection](archive.md#ostfpprefixinspection) — Recognize the leading entries of an OSTFP archive during file detection.
-- [OstfpPreparedRoute](archive.md#ostfppreparedroute) — Choose a playback route while preparing a session.
-- [OstfpPreparedRouteDetails](archive.md#ostfppreparedroutedetails) — Choose a playback route while preparing a session.
-- [OstfpPreparedSegment](archive.md#ostfppreparedsegment) — Map the playback cursor to the score around a jump.
-- [OstfpPreparedVisit](archive.md#ostfppreparedvisit) — Identify the current pass when playback visits a bar twice.
-- [OstfpStoredMember](archive.md#ostfpstoredmember) — Locate one member in a ZIP and inspect its size.
-- [OstfpStoredZipInspection](archive.md#ostfpstoredzipinspection) — Read scores and assets from a ZIP while checking their headers against their data.
-- [OstfpVerifiedBindings](archive.md#ostfpverifiedbindings) — Compare Manifest declarations with actual files before extraction or reuse.
-- [SampleFrameFraction](score.md#sampleframefraction) — Convert a score interval to a buffer length.
-- [ScoreClipOverview](score.md#scoreclipoverview) — Place a clip in an arrangement view and list its notes.
-- [ScoreKeyChangeOverview](score.md#scorekeychangeoverview) — Show mid-song key changes on a timeline.
-- [ScoreKeyOverview](score.md#scorekeyoverview) — Check how firmly a song's key is specified.
-- [ScoreKeyState](score.md#scorekeystate) — Check how firmly a song's key is specified.
-- [ScoreMeterOverview](score.md#scoremeteroverview) — Draw beat and bar guides across meter changes.
-- [ScoreNoteOverview](score.md#scorenoteoverview) — Draw pitched notes and drum hits on different lanes.
-- [ScoreNoteTarget](score.md#scorenotetarget) — Draw pitched notes and drum hits on different lanes.
-- [ScoreOverview](score.md#scoreoverview) — List a song's structure and track notes in Rust.
-- [ScorePerformancePlanRoute](score.md#scoreperformanceplanroute) — Find the order of bars when a song repeats or jumps.
-- [ScoreSectionOverview](score.md#scoresectionoverview) — Display song sections such as an intro or chorus on the timeline.
-- [ScoreSpecialTrackOverview](score.md#scorespecialtrackoverview) — Distinguish lyrics and voice tracks from ordinary note tracks.
-- [ScoreSpecialTrackTarget](score.md#scorespecialtracktarget) — Distinguish lyrics and voice tracks from ordinary note tracks.
-- [ScoreTempoOverview](score.md#scoretempooverview) — Place tempo changes on a tempo track.
-- [ScoreTrackOverview](score.md#scoretrackoverview) — Find the clips belonging to one part in the track list.
-- [ScoreVisitPart](score.md#scorevisitpart) — Inspect a part that changes playing instructions on the second pass.
-- [sha256](bytes.md#sha256) — Compute a digest in Rust to compare original asset bytes.
-- [SuppliedCoreResource](score.md#suppliedcoreresource) — Check that a received file matches a standalone score resource by ID
-- [verify_ostfp_manifest_members](archive.md#verify_ostfp_manifest_members) — Compare Manifest declarations with actual files before extraction or reuse.
+| API | When to use | What you get |
+|---|---|---|
+| [ByteError](bytes.md#byteerror) | Handle read errors according to their cause. | Stable diagnostic codes distinguish limits from invalid input and help decide what to report or retry. |
+| [ByteSequence](bytes.md#bytesequence) | Keep the original bytes while inspecting or editing a document. | Retain the bytes within the specified limit and read ranges from them later. |
+| [decode_ostfp_manifest_json](archive.md#decode_ostfp_manifest_json) | Locate a score and its assets using the Manifest in a ZIP. | Use strictly parsed declarations to check member and resource bindings. |
+| [elapsed_sample_frames](score.md#elapsed_sample_frames) | Convert a score interval to a buffer length. | Get elapsed frames at the specified sample rate as a reduced fraction. The host chooses rounding. |
+| [elapsed_score_seconds](score.md#elapsed_score_seconds) | Show a selected passage’s playing time. | Display the seconds elapsed between two score ticks, including tempo changes. At 480 PPQ, one beat at 120 BPM plus one at 60 BPM lasts 1.5 seconds. |
+| [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) | Compare Manifest declarations with actual files before extraction or reuse. | Use verified member bindings to access the score or explicitly bound resources. |
+| [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix) | Recognize the leading entries of an OSTFP archive during file detection. | Read the recognition result for mimetype and Manifest. Full member verification is a separate operation. |
+| [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip) | Read scores and assets from a ZIP while checking their headers against their data. | Access inspected members using the entry point for stored ZIP32, Deflate ZIP32 or the supported ZIP64 subset. |
+| [inspect_ostfp_zip](archive.md#inspect_ostfp_zip) | Read scores and assets from a ZIP while checking their headers against their data. | Access inspected members using the entry point for stored ZIP32, Deflate ZIP32 or the supported ZIP64 subset. |
+| [inspect_ostfp_zip32](archive.md#inspect_ostfp_zip32) | Read scores and assets from a ZIP while checking their headers against their data. | Access inspected members using the entry point for stored ZIP32, Deflate ZIP32 or the supported ZIP64 subset. |
+| [inspect_score_overview](score.md#inspect_score_overview) | List a song's structure and track notes in Rust. | Build a view from the title, PPQ, tempo, meter, sections, tracks and clips. |
+| [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route) | Find the order of bars when a song repeats or jumps. | Map score positions to playback order using the Visits and intervals in the saved finite plan. |
+| [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource) | Check that a received file matches a standalone score resource by ID | Read the saved URI and the digest of the supplied bytes. A pin mismatch raises a diagnostic. |
+| [OstfpManifestProjection](archive.md#ostfpmanifestprojection) | Locate a score and its assets using the Manifest in a ZIP. | Use strictly parsed declarations to check member and resource bindings. |
+| [OstfpMemberDeclaration](archive.md#ostfpmemberdeclaration) | Locate one member in a ZIP and inspect its size. | Identify the member by path for reading or comparison with its declaration. |
+| [OstfpPrefixInspection](archive.md#ostfpprefixinspection) | Recognize the leading entries of an OSTFP archive during file detection. | Read the recognition result for mimetype and Manifest. Full member verification is a separate operation. |
+| [OstfpPreparedRoute](archive.md#ostfppreparedroute) | Choose a playback route while preparing a session. | Consult the saved route declarations to determine the start position and route. |
+| [OstfpPreparedRouteDetails](archive.md#ostfppreparedroutedetails) | Choose a playback route while preparing a session. | Consult the saved route declarations to determine the start position and route. |
+| [OstfpPreparedSegment](archive.md#ostfppreparedsegment) | Map the playback cursor to the score around a jump. | Convert positions using the interval's score start, playback start and length. |
+| [OstfpPreparedVisit](archive.md#ostfppreparedvisit) | Identify the current pass when playback visits a bar twice. | Use the Visit ID to distinguish the occurrence in playback order. |
+| [OstfpStoredMember](archive.md#ostfpstoredmember) | Locate one member in a ZIP and inspect its size. | Identify the member by path for reading or comparison with its declaration. |
+| [OstfpStoredZipInspection](archive.md#ostfpstoredzipinspection) | Read scores and assets from a ZIP while checking their headers against their data. | Access inspected members using the entry point for stored ZIP32, Deflate ZIP32 or the supported ZIP64 subset. |
+| [OstfpVerifiedBindings](archive.md#ostfpverifiedbindings) | Compare Manifest declarations with actual files before extraction or reuse. | Use verified member bindings to access the score or explicitly bound resources. |
+| [SampleFrameFraction](score.md#sampleframefraction) | Convert a score interval to a buffer length. | Get elapsed frames at the specified sample rate as a reduced fraction. The host chooses rounding. |
+| [ScoreClipOverview](score.md#scoreclipoverview) | Place a clip in an arrangement view and list its notes. | Read the clip ID, start, length and contained notes. |
+| [ScoreKeyChangeOverview](score.md#scorekeychangeoverview) | Show mid-song key changes on a timeline. | Follow each change position and the key effective there. |
+| [ScoreKeyOverview](score.md#scorekeyoverview) | Check how firmly a song's key is specified. | Distinguish the declared states and use any supplied tonic and mode. |
+| [ScoreKeyState](score.md#scorekeystate) | Check how firmly a song's key is specified. | Distinguish the declared states and use any supplied tonic and mode. |
+| [ScoreMeterOverview](score.md#scoremeteroverview) | Draw beat and bar guides across meter changes. | Read the effective position and the time signature's numerator and denominator. |
+| [ScoreNoteOverview](score.md#scorenoteoverview) | Draw pitched notes and drum hits on different lanes. | Read each note's position, duration and destination as a pitch or sound slot. |
+| [ScoreNoteTarget](score.md#scorenotetarget) | Draw pitched notes and drum hits on different lanes. | Read each note's position, duration and destination as a pitch or sound slot. |
+| [ScoreOverview](score.md#scoreoverview) | List a song's structure and track notes in Rust. | Build a view from the title, PPQ, tempo, meter, sections, tracks and clips. |
+| [ScorePerformancePlanRoute](score.md#scoreperformanceplanroute) | Find the order of bars when a song repeats or jumps. | Map score positions to playback order using the Visits and intervals in the saved finite plan. |
+| [ScoreSectionOverview](score.md#scoresectionoverview) | Display song sections such as an intro or chorus on the timeline. | Use the section ID, name, start and length to position its label and range. |
+| [ScoreSpecialTrackOverview](score.md#scorespecialtrackoverview) | Distinguish lyrics and voice tracks from ordinary note tracks. | Identify the specialized track type and its referenced document, voice or track. |
+| [ScoreSpecialTrackTarget](score.md#scorespecialtracktarget) | Distinguish lyrics and voice tracks from ordinary note tracks. | Identify the specialized track type and its referenced document, voice or track. |
+| [ScoreTempoOverview](score.md#scoretempooverview) | Place tempo changes on a tempo track. | Read the starting tick and BPM effective from that position. |
+| [ScoreTrackOverview](score.md#scoretrackoverview) | Find the clips belonging to one part in the track list. | Read the track ID, name and associated clips together. |
+| [ScoreVisitPart](score.md#scorevisitpart) | Inspect a part that changes playing instructions on the second pass. | Read the target track, playing method, declared role and overridden directions for that Visit. |
+| [sha256](bytes.md#sha256) | Compute a digest in Rust to compare original asset bytes. | Get the 32-byte SHA-256 digest and compare it with a known digest. |
+| [SuppliedCoreResource](score.md#suppliedcoreresource) | Check that a received file matches a standalone score resource by ID | Read the saved URI and the digest of the supplied bytes. A pin mismatch raises a diagnostic. |
+| [verify_ostfp_manifest_members](archive.md#verify_ostfp_manifest_members) | Compare Manifest declarations with actual files before extraction or reuse. | Use verified member bindings to access the score or explicitly bound resources. |

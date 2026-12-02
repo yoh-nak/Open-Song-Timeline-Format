@@ -11,6 +11,80 @@
 
 [当前编程语言索引](README.md)
 
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [classifyOstfpVersions](#classifyostfpversions) | 为声明的乐谱和工程包版本选择读取方式。 | 判断版本组合是已知还是不受支持。 |
+| [DecodeOstfpManifest](#decodeostfpmanifest) | 从 ZIP 的 Manifest 找到乐谱与素材。 | 使用严格解析的声明核对包成员与资源绑定。 |
+| [decodeOstfpManifestJson](#decodeostfpmanifestjson) | 从 ZIP 的 Manifest 找到乐谱与素材。 | 使用严格解析的声明核对包成员与资源绑定。 |
+| [identifyOstfpDeclaredVersions](#identifyostfpdeclaredversions) | 先查看声明的版本，再选择读取器。 | 读取 Score 版本；对于包还读取 Manifest 版本。内容需另行检查。 |
+| [identifyOstfScoreVersion](#identifyostfscoreversion) | 先查看声明的版本，再选择读取器。 | 读取 Score 版本；对于包还读取 Manifest 版本。内容需另行检查。 |
+| [InflateOstfpMember](#inflateostfpmember) | 为 ZIP 中使用 Deflate 压缩的素材或文档提供解压器。 | 向读取器提供将成员压缩数据展开到指定大小缓冲区的处理函数。 |
+| [inflateOstfpWithZlib](#inflateostfpwithzlib) | 为 ZIP 中使用 Deflate 压缩的素材或文档提供解压器。 | 向读取器提供将成员压缩数据展开到指定大小缓冲区的处理函数。 |
+| [inspectCandidatePreparedSessionRoute](#inspectcandidatepreparedsessionroute) | 准备会话时选择演奏路径。 | 读取已保存的路径声明，为确定起始位置和路径提供依据。 |
+| [inspectOstfpPrefix](#inspectostfpprefix) | 在文件类型识别阶段检查 OSTFP 的起始布局。 | 得到开头 mimetype 与 Manifest 的识别结果；全部成员的一致性需另行验证。 |
+| [inspectOstfpReadOnly](#inspectostfpreadonly) | 在大小上限内从原生宿主的文件或流读取项目。 | 将所提供范围读为快照。宿主流可通过回调实现范围读取。 |
+| [inspectOstfpStoredZip](#inspectostfpstoredzip) | 读取 ZIP 中的乐谱和素材，并核对文件头与数据。 | 按归档类型选择 ZIP32 存储、ZIP32 Deflate 或受支持的 ZIP64 入口，取得已检查的成员。 |
+| [inspectOstfpZip](#inspectostfpzip) | 读取 ZIP 中的乐谱和素材，并核对文件头与数据。 | 按归档类型选择 ZIP32 存储、ZIP32 Deflate 或受支持的 ZIP64 入口，取得已检查的成员。 |
+| [inspectOstfpZip](#inspectostfpzip-1) | 读取 ZIP 中的乐谱和素材，并核对文件头与数据。 | 按归档类型选择 ZIP32 存储、ZIP32 Deflate 或受支持的 ZIP64 入口，取得已检查的成员。 |
+| [inspectOstfpZip32](#inspectostfpzip32) | 读取 ZIP 中的乐谱和素材，并核对文件头与数据。 | 按归档类型选择 ZIP32 存储、ZIP32 Deflate 或受支持的 ZIP64 入口，取得已检查的成员。 |
+| [inspectOstfScoreOverview](#inspectostfscoreoverview) | 在 C++ 宿主中建立时间线或和弦谱的初始视图。 | 只读查看曲名、PPQ、轨道、音符、速度、保存的和弦、音阶及演奏计划。 |
+| [inspectSuppliedCoreResource](#inspectsuppliedcoreresource) | 按 ID 检查收到的文件是否匹配独立 Core 资源 | 读取保存的 URI 与所供字节的哈希；不匹配时返回诊断。 |
+| [OstfChordVoicing](#ostfchordvoicing) | 在键盘上显示某个和弦实际指定的音符排列。 | 读取 MIDI 音高序列，以及各音符已指定的力度。 |
+| [OstfClipOverview](#ostfclipoverview) | 在编曲界面放置片段并列出其中音符。 | 查看片段标识、起点、长度及所含音符。 |
+| [OstfDirectionOverview](#ostfdirectionoverview) | 按时间显示某轨道中的演奏指令。 | 读取指令的位置、类型及有关音域、乐句或即兴的详细条件。 |
+| [OstfEffectiveKeyScale](#ostfeffectivekeyscale) | 根据光标处的调性在键盘上标示提示音。 | 取得唯一可解析调性的主音与音程列。未知或不受支持的调性返回空。 |
+| [ostfEffectiveKeyScale](#ostfeffectivekeyscale-1) | 根据光标处的调性在键盘上标示提示音。 | 取得唯一可解析调性的主音与音程列。未知或不受支持的调性返回空。 |
+| [ostfElapsedSampleFrames](#ostfelapsedsampleframes) | 将乐谱区间换算为缓冲区长度。 | 以既约分数取得指定采样率下的经过帧数，由宿主决定舍入方式。 |
+| [ostfElapsedScoreSeconds](#ostfelapsedscoreseconds) | 显示所选乐段的演奏时长。 | 返回两个乐谱 tick 之间的秒数，并计入速度变化。在 480 PPQ 下，一拍 120 BPM 加一拍 60 BPM 共 1.5 秒。 |
+| [ostfElapsedSourceSampleFrames](#ostfelapsedsourcesampleframes) | 将乐谱区间换算为缓冲区长度。 | 以既约分数取得指定采样率下的经过帧数，由宿主决定舍入方式。 |
+| [OstfHarmonySpan](#ostfharmonyspan) | 按谱面时长绘制和弦或音阶。 | [inspectOstfScoreOverview](#inspectostfscoreoverview) 返回的乐曲概览包含 `chords` 又是 `scales` 中的一个区间。按起始 tick 和长度绘制区间，再显示保存的标签、音高和目标。 |
+| [OstfHarmonyTarget](#ostfharmonytarget) | 确定音阶适用于哪个和弦或轨道。 | [OstfHarmonySpan](#ostfharmonyspan) 是的 `targets` 中保存目标类型与 ID 的组合。例如类型为 chord 时，可将音阶关联到相同 ID 的和弦区间。 |
+| [OstfImprovisationOverview](#ostfimprovisationoverview) | 为即兴乐句选择可用音高。 | [inspectOstfScoreOverview](#inspectostfscoreoverview) 返回轨道的演奏指示，可据此判断即兴音符的来源以及须严格遵守还是建议使用。调用方利用音阶 ID 或明确的主音与音程选音并生成乐句。 |
+| [OstfKeyChangeOverview](#ostfkeychangeoverview) | 在时间线显示歌曲中途的转调。 | 查看各变更位置与从该处生效的调。 |
+| [OstfKeyOverview](#ostfkeyoverview) | 查看歌曲的调性是否已确定。 | 区分显式声明的状态，使用已提供的主音和调式。 |
+| [OstfMeterOverview](#ostfmeteroverview) | 随拍号变化绘制拍和小节参考线。 | 取得生效位置及拍号的分子和分母。 |
+| [OstfNoteOverview](#ostfnoteoverview) | 分别在钢琴卷帘与打击乐轨上绘制音符。 | 读取音符位置、时长和发音目标，区分音高与打击乐声音槽。 |
+| [OstfpDeclaredVersions](#ostfpdeclaredversions) | 先查看声明的版本，再选择读取器。 | 读取 Score 版本；对于包还读取 Manifest 版本。内容需另行检查。 |
+| [OstfPerformancePlanOverview](#ostfperformanceplanoverview) | 查看有反复和跳转的歌曲中各小节的演奏顺序。 | 根据已保存有限演奏计划中的 Visit 和区间顺序，将原谱位置与演奏顺序对应起来。 |
+| [OstfPhrasingOverview](#ostfphrasingoverview) | 生成旋律候选前读取乐句组织要求。 | 检查作者指定的长度、起音密度、轮廓、动机等条件。 |
+| [OstfPitchRangeDirectionOverview](#ostfpitchrangedirectionoverview) | 创建乐句时将其保持在该声部指定音域内。 | 读取指定的最低音、最高音和约束类型。 |
+| [OstfpManifestProjection](#ostfpmanifestprojection) | 从 ZIP 的 Manifest 找到乐谱与素材。 | 使用严格解析的声明核对包成员与资源绑定。 |
+| [OstfpMemberDeclaration](#ostfpmemberdeclaration) | 查找 ZIP 中某个文件的位置和大小。 | 按路径识别成员，以便读取或与声明比对。 |
+| [OstfpPrefixInspection](#ostfpprefixinspection) | 在文件类型识别阶段检查 OSTFP 的起始布局。 | 得到开头 mimetype 与 Manifest 的识别结果；全部成员的一致性需另行验证。 |
+| [OstfpPreparedSessionRoute](#ostfppreparedsessionroute) | 准备会话时选择演奏路径。 | 读取已保存的路径声明，为确定起始位置和路径提供依据。 |
+| [OstfpReadOnlyInspection](#ostfpreadonlyinspection) | 在大小上限内从原生宿主的文件或流读取项目。 | 将所提供范围读为快照。宿主流可通过回调实现范围读取。 |
+| [OstfpReadOnlyLimits](#ostfpreadonlylimits) | 限制打开大型项目时的内存用量。 | 由调用方指定归档大小、成员数和解压量等可接受上限。 |
+| [OstfpReadOnlyScore](#ostfpreadonlyscore) | 将内嵌乐谱交给只读查看器。 | 核对成员与 Score 头后取得原始乐谱字节和版本系列。 |
+| [OstfpResourceBinding](#ostfpresourcebinding) | 根据文档资源 ID 找到包内素材。 | 按所属文档、资源类型和 ID 追踪绑定，识别未解析的资源。 |
+| [OstfpStoredMember](#ostfpstoredmember) | 查找 ZIP 中某个文件的位置和大小。 | 按路径识别成员，以便读取或与声明比对。 |
+| [OstfpStoredZipInspection](#ostfpstoredzipinspection) | 读取 ZIP 中的乐谱和素材，并核对文件头与数据。 | 按归档类型选择 ZIP32 存储、ZIP32 Deflate 或受支持的 ZIP64 入口，取得已检查的成员。 |
+| [ostfpUnicode15PathKey](#ostfpunicode15pathkey) | 识别因 Unicode 表示差异而看起来相同的成员路径冲突。 | 检查允许的路径表示并创建比较键。读取时使用原路径。 |
+| [OstfpUnicodePathKey](#ostfpunicodepathkey) | 识别因 Unicode 表示差异而看起来相同的成员路径冲突。 | 检查允许的路径表示并创建比较键。读取时使用原路径。 |
+| [OstfpVersionFamily](#ostfpversionfamily) | 为声明的乐谱和工程包版本选择读取方式。 | 判断版本组合是已知还是不受支持。 |
+| [OstfSampleFrameFraction](#ostfsampleframefraction) | 将乐谱区间换算为缓冲区长度。 | 以既约分数取得指定采样率下的经过帧数，由宿主决定舍入方式。 |
+| [OstfScoreOverview](#ostfscoreoverview) | 在 C++ 宿主中建立时间线或和弦谱的初始视图。 | 只读查看曲名、PPQ、轨道、音符、速度、保存的和弦、音阶及演奏计划。 |
+| [OstfSectionOverview](#ostfsectionoverview) | 在时间线上显示前奏、副歌等区段。 | 按区段 ID、名称、起点和长度确定标签及范围。 |
+| [OstfSongScaleOverview](#ostfsongscaleoverview) | 查看为整首歌指定的音阶。 | 读取 ID、主音、音程列，以及可选的显示名称。 |
+| [OstfSpecialTrackOverview](#ostfspecialtrackoverview) | 区分歌词、声部等专用轨道和普通音符轨道。 | 识别专用轨道类型以及它引用的文档、声部或轨道。 |
+| [OstfSpelledPitchClass](#ostfspelledpitchclass) | 在和弦谱上区分键盘上音高相同的异名同音。 | 保留音名和升降信息，从而按原写法区分 C♯ 与 D♭。 |
+| [OstfTempoOverview](#ostftempooverview) | 在速度轨上放置速度切换点。 | 读取生效 tick 和从该处起的 BPM。 |
+| [OstfTimelineOverview](#ostftimelineoverview) | 构建歌曲的时间线视图。 | 在同一 Score tick 轴上布置速度、拍号、区段与调性变化。 |
+| [OstfTrackOverview](#ostftrackoverview) | 从轨道列表中查找某个声部所属的片段。 | 一并读取轨道 ID、名称及所属片段。 |
+| [OstfVendorDirectionOverview](#ostfvendordirectionoverview) | 将作者自定义的演奏指令交给理解其格式的扩展。 | 通过命名空间、名称及可选版本识别指令。 |
+| [OstfVisitOverview](#ostfvisitoverview) | 同一小节经过两次时，识别当前是哪一次。 | 根据 Visit ID 判断演奏顺序中的当前通次。 |
+| [OstfVisitPartOverview](#ostfvisitpartoverview) | 检查仅在第二遍反复时更改演奏指令的声部。 | 读取该 Visit 的目标轨道、演奏方式、已指定的角色及被替代的指令。 |
+| [OstfVisitSegmentOverview](#ostfvisitsegmentoverview) | 在跳转前后将播放光标对应回原谱位置。 | 用区间在原谱和演奏上的起点及长度换算位置。 |
+| [OstfVocalFreedomOverview](#ostfvocalfreedomoverview) | 改变唱法时确定哪些声部允许修改歌词或旋律。 | 读取声部 ID、歌词与旋律策略、候选乐句集合等已保存的允许条件。 |
+| [prepareOstfpReadOnlyScore](#prepareostfpreadonlyscore) | 将内嵌乐谱交给只读查看器。 | 核对成员与 Score 头后取得原始乐谱字节和版本系列。 |
+| [readOstfpBoundResource](#readostfpboundresource) | 从文档内的本地资源 ID 找到实际素材字节。 | 按文档路径、资源类型和 ID 追踪绑定。Declared 版还会检查原文档的资源声明。 |
+| [readOstfpDeclaredResource](#readostfpdeclaredresource) | 从文档内的本地资源 ID 找到实际素材字节。 | 按文档路径、资源类型和 ID 追踪绑定。Declared 版还会检查原文档的资源声明。 |
+| [readOstfpEmbeddedAsset](#readostfpembeddedasset) | 通过 Manifest 中的素材 ID 提取包内音频等素材。 | 核对本地成员声明后取得指定素材的字节。 |
+| [ReadOstfpRange](#readostfprange) | 在大小上限内从原生宿主的文件或流读取项目。 | 将所提供范围读为快照。宿主流可通过回调实现范围读取。 |
+| [readOstfpReadOnly](#readostfpreadonly) | 在大小上限内从原生宿主的文件或流读取项目。 | 将所提供范围读为快照。宿主流可通过回调实现范围读取。 |
+| [SuppliedCoreResource](#suppliedcoreresource) | 按 ID 检查收到的文件是否匹配独立 Core 资源 | 读取保存的 URI 与所供字节的哈希；不匹配时返回诊断。 |
+| [verifyCandidateCompanionScorePins](#verifycandidatecompanionscorepins) | 检查附属文档是否仍绑定着旧版乐谱。 | 核对受支持 Production、Expression、DSP、Prepared Session 文档中的 Score 引用。 |
+| [verifyOstfpManifestMembers](#verifyostfpmanifestmembers) | 提取或复用前核对 Manifest 声明与实际文件。 | 根据成员与声明的核对结果读取乐谱或显式绑定的资源。 |
+
 ## classifyOstfpVersions
 
 [EN](../../../../en/sdk/reference/cpp/archive.md#classifyostfpversions) · [JA](../../../../ja/sdk/reference/cpp/archive.md#classifyostfpversions) · [ES](../../../../es/sdk/reference/cpp/archive.md#classifyostfpversions)
@@ -351,8 +425,10 @@ struct OstfChordVoicing final
 
 **公开成员**
 
-- `std::vector<std::uint8_t> pitches`
-- `std::optional<std::vector<std::optional<std::uint8_t>>> velocities`
+| 声明 | 说明 |
+|---|---|
+| `std::vector<std::uint8_t> pitches` | — |
+| `std::optional<std::vector<std::optional<std::uint8_t>>> velocities` | — |
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L175)
 
@@ -372,13 +448,15 @@ struct OstfClipOverview final
 
 **公开成员**
 
-- `std::string id`
-- `std::optional<std::string> name`
-- `std::uint64_t startTick`
-- `std::uint64_t durationTicks`
-- `bool enabled`
-- `std::size_t noteCount`
-- `std::vector<OstfNoteOverview> notes`
+| 声明 | 说明 |
+|---|---|
+| `std::string id` | — |
+| `std::optional<std::string> name` | — |
+| `std::uint64_t startTick` | — |
+| `std::uint64_t durationTicks` | — |
+| `bool enabled` | — |
+| `std::size_t noteCount` | — |
+| `std::vector<OstfNoteOverview> notes` | — |
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L36)
 
@@ -398,17 +476,19 @@ struct OstfDirectionOverview final
 
 **公开成员**
 
-- `std::string id`
-- `std::string type`
-- `std::uint64_t startTick`
-- `std::optional<std::uint64_t> durationTicks`
-- `std::optional<std::string> label`
-- `std::optional<std::string> playingRole`
-- `std::optional<OstfPitchRangeDirectionOverview> pitchRange`
-- `std::optional<OstfImprovisationOverview> improvisation`
-- `std::optional<OstfPhrasingOverview> phrasing`
-- `std::optional<OstfVocalFreedomOverview> vocalFreedom`
-- `std::optional<OstfVendorDirectionOverview> vendor`
+| 声明 | 说明 |
+|---|---|
+| `std::string id` | — |
+| `std::string type` | — |
+| `std::uint64_t startTick` | — |
+| `std::optional<std::uint64_t> durationTicks` | — |
+| `std::optional<std::string> label` | — |
+| `std::optional<std::string> playingRole` | — |
+| `std::optional<OstfPitchRangeDirectionOverview> pitchRange` | — |
+| `std::optional<OstfImprovisationOverview> improvisation` | — |
+| `std::optional<OstfPhrasingOverview> phrasing` | — |
+| `std::optional<OstfVocalFreedomOverview> vocalFreedom` | — |
+| `std::optional<OstfVendorDirectionOverview> vendor` | — |
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L91)
 
@@ -428,8 +508,10 @@ struct OstfEffectiveKeyScale final
 
 **公开成员**
 
-- `OstfSpelledPitchClass tonic`
-- `std::vector<std::uint8_t> intervals`
+| 声明 | 说明 |
+|---|---|
+| `OstfSpelledPitchClass tonic` | — |
+| `std::vector<std::uint8_t> intervals` | — |
 
 **使用的** [ostfEffectiveKeyScale](archive.md#ostfeffectivekeyscale-1)
 
@@ -543,16 +625,18 @@ struct OstfHarmonySpan final
 
 **公开成员**
 
-- `std::string id`
-- `std::uint64_t startTick`
-- `std::uint64_t durationTicks`
-- `std::optional<std::string> label`
-- `std::vector<OstfHarmonyTarget> targets`
-- `std::optional<OstfSpelledPitchClass> tonic`
-- `std::optional<OstfSpelledPitchClass> root`
-- `std::optional<OstfSpelledPitchClass> bass`
-- `std::vector<std::uint8_t> intervals`
-- `std::optional<OstfChordVoicing> voicing`
+| 声明 | 说明 |
+|---|---|
+| `std::string id` | — |
+| `std::uint64_t startTick` | — |
+| `std::uint64_t durationTicks` | — |
+| `std::optional<std::string> label` | — |
+| `std::vector<OstfHarmonyTarget> targets` | — |
+| `std::optional<OstfSpelledPitchClass> tonic` | — |
+| `std::optional<OstfSpelledPitchClass> root` | — |
+| `std::optional<OstfSpelledPitchClass> bass` | — |
+| `std::vector<std::uint8_t> intervals` | — |
+| `std::optional<OstfChordVoicing> voicing` | — |
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L180)
 
@@ -572,8 +656,10 @@ struct OstfHarmonyTarget final
 
 **公开成员**
 
-- `std::string type`
-- `std::string id`
+| 声明 | 说明 |
+|---|---|
+| `std::string type` | — |
+| `std::string id` | — |
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L170)
 
@@ -593,12 +679,14 @@ struct OstfImprovisationOverview final
 
 **公开成员**
 
-- `std::string adherence`
-- `std::string sourceType`
-- `std::vector<std::string> scaleIds`
-- `std::optional<OstfSpelledPitchClass> explicitTonic`
-- `std::vector<std::uint8_t> explicitIntervals`
-- `std::optional<std::string> explicitLabel`
+| 声明 | 说明 |
+|---|---|
+| `std::string adherence` | — |
+| `std::string sourceType` | — |
+| `std::vector<std::string> scaleIds` | — |
+| `std::optional<OstfSpelledPitchClass> explicitTonic` | — |
+| `std::vector<std::uint8_t> explicitIntervals` | — |
+| `std::optional<std::string> explicitLabel` | — |
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L57)
 
@@ -618,10 +706,12 @@ struct OstfKeyChangeOverview final
 
 **公开成员**
 
-- `std::string id`
-- `std::uint64_t atTick`
-- `OstfKeyOverview key`
-- `std::optional<std::string> label`
+| 声明 | 说明 |
+|---|---|
+| `std::string id` | — |
+| `std::uint64_t atTick` | — |
+| `OstfKeyOverview key` | — |
+| `std::optional<std::string> label` | — |
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L142)
 
@@ -641,10 +731,12 @@ struct OstfKeyOverview final
 
 **公开成员**
 
-- `std::string state`
-- `std::optional<OstfSpelledPitchClass> tonic`
-- `std::optional<std::string> mode`
-- `std::optional<std::string> label`
+| 声明 | 说明 |
+|---|---|
+| `std::string state` | — |
+| `std::optional<OstfSpelledPitchClass> tonic` | — |
+| `std::optional<std::string> mode` | — |
+| `std::optional<std::string> label` | — |
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L135)
 
@@ -664,10 +756,12 @@ struct OstfMeterOverview final
 
 **公开成员**
 
-- `std::uint64_t atTick`
-- `std::uint8_t numerator`
-- `std::uint8_t denominator`
-- `std::vector<std::uint8_t> beatGroups`
+| 声明 | 说明 |
+|---|---|
+| `std::uint64_t atTick` | — |
+| `std::uint8_t numerator` | — |
+| `std::uint8_t denominator` | — |
+| `std::vector<std::uint8_t> beatGroups` | — |
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L118)
 
@@ -687,14 +781,16 @@ struct OstfNoteOverview final
 
 **公开成员**
 
-- `std::string id`
-- `std::int64_t relativeStartTick`
-- `std::uint64_t startTick`
-- `std::uint64_t durationTicks`
-- `std::optional<std::uint8_t> pitch`
-- `std::optional<std::string> soundSlotId`
-- `std::optional<std::uint8_t> velocity`
-- `bool enabled`
+| 声明 | 说明 |
+|---|---|
+| `std::string id` | — |
+| `std::int64_t relativeStartTick` | — |
+| `std::uint64_t startTick` | — |
+| `std::uint64_t durationTicks` | — |
+| `std::optional<std::uint8_t> pitch` | — |
+| `std::optional<std::string> soundSlotId` | — |
+| `std::optional<std::uint8_t> velocity` | — |
+| `bool enabled` | — |
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L25)
 
@@ -714,8 +810,10 @@ struct OstfpDeclaredVersions final
 
 **公开成员**
 
-- `std::string packageVersion`
-- `std::string scoreVersion`
+| 声明 | 说明 |
+|---|---|
+| `std::string packageVersion` | — |
+| `std::string scoreVersion` | — |
 
 **使用的** [identifyOstfpDeclaredVersions](archive.md#identifyostfpdeclaredversions)
 
@@ -737,9 +835,11 @@ struct OstfPerformancePlanOverview final
 
 **公开成员**
 
-- `std::string id`
-- `std::string defaultRealization`
-- `std::vector<OstfVisitOverview> visits`
+| 声明 | 说明 |
+|---|---|
+| `std::string id` | — |
+| `std::string defaultRealization` | — |
+| `std::vector<OstfVisitOverview> visits` | — |
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L219)
 
@@ -759,13 +859,15 @@ struct OstfPhrasingOverview final
 
 **公开成员**
 
-- `std::string adherence`
-- `std::optional<std::pair<std::uint64_t, std::uint64_t>> phraseLengthTicks`
-- `std::optional<std::pair<double, double>> onsetGroupsPerQuarter`
-- `std::optional<std::string> development`
-- `std::optional<std::string> contour`
-- `std::optional<std::string> energyShape`
-- `std::optional<std::string> motifRef`
+| 声明 | 说明 |
+|---|---|
+| `std::string adherence` | — |
+| `std::optional<std::pair<std::uint64_t, std::uint64_t>> phraseLengthTicks` | — |
+| `std::optional<std::pair<double, double>> onsetGroupsPerQuarter` | — |
+| `std::optional<std::string> development` | — |
+| `std::optional<std::string> contour` | — |
+| `std::optional<std::string> energyShape` | — |
+| `std::optional<std::string> motifRef` | — |
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L66)
 
@@ -785,9 +887,11 @@ struct OstfPitchRangeDirectionOverview final
 
 **公开成员**
 
-- `std::uint8_t lowPitch`
-- `std::uint8_t highPitch`
-- `std::string constraint`
+| 声明 | 说明 |
+|---|---|
+| `std::uint8_t lowPitch` | — |
+| `std::uint8_t highPitch` | — |
+| `std::string constraint` | — |
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L46)
 
@@ -807,15 +911,17 @@ struct OstfpManifestProjection final
 
 **公开成员**
 
-- `std::string packageFormat`
-- `std::string packageVersion`
-- `std::string scoreFormat`
-- `std::string scoreVersion`
-- `OstfpMemberDeclaration score`
-- `std::vector<OstfpMemberDeclaration> documents`
-- `std::vector<OstfpMemberDeclaration> assets`
-- `std::vector<OstfpMemberDeclaration> history`
-- `std::vector<OstfpResourceBinding> bindings`
+| 声明 | 说明 |
+|---|---|
+| `std::string packageFormat` | — |
+| `std::string packageVersion` | — |
+| `std::string scoreFormat` | — |
+| `std::string scoreVersion` | — |
+| `OstfpMemberDeclaration score` | — |
+| `std::vector<OstfpMemberDeclaration> documents` | — |
+| `std::vector<OstfpMemberDeclaration> assets` | — |
+| `std::vector<OstfpMemberDeclaration> history` | — |
+| `std::vector<OstfpResourceBinding> bindings` | — |
 
 **使用的** [decodeOstfpManifestJson](archive.md#decodeostfpmanifestjson)
 
@@ -837,15 +943,17 @@ struct OstfpMemberDeclaration final
 
 **公开成员**
 
-- `std::string path`
-- `std::string sha256`
-- `std::optional<std::uint64_t> byteLength`
-- `std::string assetId`
-- `std::string purpose`
-- `std::string mediaType`
-- `std::string role`
-- `std::string family`
-- `std::string version`
+| 声明 | 说明 |
+|---|---|
+| `std::string path` | — |
+| `std::string sha256` | — |
+| `std::optional<std::uint64_t> byteLength` | — |
+| `std::string assetId` | — |
+| `std::string purpose` | — |
+| `std::string mediaType` | — |
+| `std::string role` | — |
+| `std::string family` | — |
+| `std::string version` | — |
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_members.hpp#L16)
 
@@ -865,8 +973,10 @@ struct OstfpPrefixInspection final
 
 **公开成员**
 
-- `ByteSequence original`
-- `static constexpr std::string_view scope = "local-header-prefix"`
+| 声明 | 说明 |
+|---|---|
+| `ByteSequence original` | — |
+| `static constexpr std::string_view scope = "local-header-prefix"` | — |
 
 **使用的** [inspectOstfpPrefix](archive.md#inspectostfpprefix)
 
@@ -888,8 +998,10 @@ struct OstfpPreparedSessionRoute final
 
 **公开成员**
 
-- `OstfPerformancePlanOverview plan`
-- `std::size_t anchorIndex`
+| 声明 | 说明 |
+|---|---|
+| `OstfPerformancePlanOverview plan` | — |
+| `std::size_t anchorIndex` | — |
 
 **使用的** [inspectCandidatePreparedSessionRoute](archive.md#inspectcandidatepreparedsessionroute)
 
@@ -911,8 +1023,10 @@ struct OstfpReadOnlyInspection final
 
 **公开成员**
 
-- `OstfpDeclaredVersions versions`
-- `std::optional<OstfScoreOverview> overview`
+| 声明 | 说明 |
+|---|---|
+| `OstfpDeclaredVersions versions` | — |
+| `std::optional<OstfScoreOverview> overview` | — |
 
 **使用的** [inspectOstfpReadOnly](archive.md#inspectostfpreadonly) · [readOstfpReadOnly](archive.md#readostfpreadonly)
 
@@ -934,11 +1048,13 @@ struct OstfpReadOnlyLimits final
 
 **公开成员**
 
-- `std::uint64_t archiveBytes`
-- `std::uint64_t members`
-- `std::uint64_t expandedBytes`
-- `std::uint64_t manifestBytes`
-- `std::uint64_t memberBytes`
+| 声明 | 说明 |
+|---|---|
+| `std::uint64_t archiveBytes` | — |
+| `std::uint64_t members` | — |
+| `std::uint64_t expandedBytes` | — |
+| `std::uint64_t manifestBytes` | — |
+| `std::uint64_t memberBytes` | — |
 
 **使用的** [inspectOstfpReadOnly](archive.md#inspectostfpreadonly) · [readOstfpReadOnly](archive.md#readostfpreadonly)
 
@@ -960,8 +1076,10 @@ struct OstfpReadOnlyScore final
 
 **公开成员**
 
-- `OstfpVersionFamily family`
-- `ByteSequence score`
+| 声明 | 说明 |
+|---|---|
+| `OstfpVersionFamily family` | — |
+| `ByteSequence score` | — |
 
 **使用的** [prepareOstfpReadOnlyScore](archive.md#prepareostfpreadonlyscore)
 
@@ -983,10 +1101,12 @@ struct OstfpResourceBinding final
 
 **公开成员**
 
-- `std::string documentPath`
-- `std::string resourceKind`
-- `std::string resourceId`
-- `std::string assetId`
+| 声明 | 说明 |
+|---|---|
+| `std::string documentPath` | — |
+| `std::string resourceKind` | — |
+| `std::string resourceId` | — |
+| `std::string assetId` | — |
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_members.hpp#L28)
 
@@ -1006,10 +1126,12 @@ struct OstfpStoredMember final
 
 **公开成员**
 
-- `std::string path`
-- `std::uint64_t dataOffset`
-- `std::uint64_t byteLength`
-- `std::optional<ByteSequence> inflated`
+| 声明 | 说明 |
+|---|---|
+| `std::string path` | — |
+| `std::uint64_t dataOffset` | — |
+| `std::uint64_t byteLength` | — |
+| `std::optional<ByteSequence> inflated` | — |
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_stored_zip.hpp#L12)
 
@@ -1029,11 +1151,13 @@ struct OstfpStoredZipInspection final
 
 **公开成员**
 
-- `const ByteSequence original`
-- `const std::vector<OstfpStoredMember> members`
-- `static constexpr std::string_view scope = "stored-zip32"`
-- `ByteSequence readMember(std::string_view path, std::uint64_t maxByteLength) const` — 将包中的文件列入指定的路径。
-- `ByteSequence readVerifiedMember(std::string_view path, const ArtifactIdentity& expected, std::uint64_t maxByteLength) const` — 根据测试条件,阅读对 ZIP 成员的数据。
+| 声明 | 说明 |
+|---|---|
+| `const ByteSequence original` | — |
+| `const std::vector<OstfpStoredMember> members` | — |
+| `static constexpr std::string_view scope = "stored-zip32"` | — |
+| `ByteSequence readMember(std::string_view path, std::uint64_t maxByteLength) const` | 将包中的文件列入指定的路径。 |
+| `ByteSequence readVerifiedMember(std::string_view path, const ArtifactIdentity& expected, std::uint64_t maxByteLength) const` | 根据测试条件,阅读对 ZIP 成员的数据。 |
 
 **使用的** [identifyOstfpDeclaredVersions](archive.md#identifyostfpdeclaredversions) · [inspectCandidatePreparedSessionRoute](archive.md#inspectcandidatepreparedsessionroute) · [inspectOstfpStoredZip](archive.md#inspectostfpstoredzip) · [inspectOstfpZip](archive.md#inspectostfpzip) · [inspectOstfpZip](archive.md#inspectostfpzip-1)
 
@@ -1095,9 +1219,11 @@ enum class OstfpVersionFamily
 
 **公开成员**
 
-- `baseline54`
-- `candidate60`
-- `unsupported`
+| 声明 | 说明 |
+|---|---|
+| `baseline54` | — |
+| `candidate60` | — |
+| `unsupported` | — |
 
 **使用的** [classifyOstfpVersions](archive.md#classifyostfpversions)
 
@@ -1119,8 +1245,10 @@ struct OstfSampleFrameFraction final
 
 **公开成员**
 
-- `std::uint64_t numerator`
-- `std::uint64_t denominator`
+| 声明 | 说明 |
+|---|---|
+| `std::uint64_t numerator` | — |
+| `std::uint64_t denominator` | — |
 
 **使用的** [ostfElapsedSampleFrames](archive.md#ostfelapsedsampleframes) · [ostfElapsedSourceSampleFrames](archive.md#ostfelapsedsourcesampleframes)
 
@@ -1142,18 +1270,20 @@ struct OstfScoreOverview final
 
 **公开成员**
 
-- `std::string version`
-- `std::string title`
-- `std::uint32_t ppq`
-- `std::vector<OstfTrackOverview> tracks`
-- `OstfTimelineOverview timeline`
-- `std::optional<std::string> primaryMelodyTrackId`
-- `std::optional<std::string> primaryLyricDocumentId`
-- `std::vector<OstfSpecialTrackOverview> specialTracks`
-- `std::vector<OstfHarmonySpan> chords`
-- `std::vector<OstfHarmonySpan> scales`
-- `std::optional<OstfSongScaleOverview> songScale`
-- `std::vector<OstfPerformancePlanOverview> performancePlans`
+| 声明 | 说明 |
+|---|---|
+| `std::string version` | — |
+| `std::string title` | — |
+| `std::uint32_t ppq` | — |
+| `std::vector<OstfTrackOverview> tracks` | — |
+| `OstfTimelineOverview timeline` | — |
+| `std::optional<std::string> primaryMelodyTrackId` | — |
+| `std::optional<std::string> primaryLyricDocumentId` | — |
+| `std::vector<OstfSpecialTrackOverview> specialTracks` | — |
+| `std::vector<OstfHarmonySpan> chords` | — |
+| `std::vector<OstfHarmonySpan> scales` | — |
+| `std::optional<OstfSongScaleOverview> songScale` | — |
+| `std::vector<OstfPerformancePlanOverview> performancePlans` | — |
 
 **使用的** [inspectOstfScoreOverview](archive.md#inspectostfscoreoverview) · [ostfEffectiveKeyScale](archive.md#ostfeffectivekeyscale-1) · [ostfElapsedSampleFrames](archive.md#ostfelapsedsampleframes) · [ostfElapsedScoreSeconds](archive.md#ostfelapsedscoreseconds)
 
@@ -1175,11 +1305,13 @@ struct OstfSectionOverview final
 
 **公开成员**
 
-- `std::string id`
-- `std::string name`
-- `std::uint64_t startTick`
-- `std::uint64_t durationTicks`
-- `std::optional<std::string> role`
+| 声明 | 说明 |
+|---|---|
+| `std::string id` | — |
+| `std::string name` | — |
+| `std::uint64_t startTick` | — |
+| `std::uint64_t durationTicks` | — |
+| `std::optional<std::string> role` | — |
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L125)
 
@@ -1199,10 +1331,12 @@ struct OstfSongScaleOverview final
 
 **公开成员**
 
-- `std::string id`
-- `OstfSpelledPitchClass tonic`
-- `std::vector<std::uint8_t> intervals`
-- `std::optional<std::string> label`
+| 声明 | 说明 |
+|---|---|
+| `std::string id` | — |
+| `OstfSpelledPitchClass tonic` | — |
+| `std::vector<std::uint8_t> intervals` | — |
+| `std::optional<std::string> label` | — |
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L193)
 
@@ -1222,14 +1356,16 @@ struct OstfSpecialTrackOverview final
 
 **公开成员**
 
-- `std::string id`
-- `std::string name`
-- `std::string kind`
-- `std::optional<std::string> documentId`
-- `std::optional<std::string> voiceId`
-- `std::optional<std::string> trackId`
-- `std::vector<std::string> voiceIds`
-- `std::vector<std::string> memberTrackIds`
+| 声明 | 说明 |
+|---|---|
+| `std::string id` | — |
+| `std::string name` | — |
+| `std::string kind` | — |
+| `std::optional<std::string> documentId` | — |
+| `std::optional<std::string> voiceId` | — |
+| `std::optional<std::string> trackId` | — |
+| `std::vector<std::string> voiceIds` | — |
+| `std::vector<std::string> memberTrackIds` | — |
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L159)
 
@@ -1249,8 +1385,10 @@ struct OstfSpelledPitchClass final
 
 **公开成员**
 
-- `char step`
-- `std::int8_t alter`
+| 声明 | 说明 |
+|---|---|
+| `char step` | — |
+| `std::int8_t alter` | — |
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L52)
 
@@ -1270,8 +1408,10 @@ struct OstfTempoOverview final
 
 **公开成员**
 
-- `std::uint64_t atTick`
-- `double bpm`
+| 声明 | 说明 |
+|---|---|
+| `std::uint64_t atTick` | — |
+| `double bpm` | — |
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L113)
 
@@ -1291,13 +1431,15 @@ struct OstfTimelineOverview final
 
 **公开成员**
 
-- `std::vector<OstfTempoOverview> tempos`
-- `std::vector<OstfMeterOverview> meters`
-- `std::optional<std::uint64_t> durationTicks`
-- `std::optional<std::uint64_t> barOriginTick`
-- `std::vector<OstfSectionOverview> sections`
-- `std::optional<OstfKeyOverview> initialKey`
-- `std::vector<OstfKeyChangeOverview> keyChanges`
+| 声明 | 说明 |
+|---|---|
+| `std::vector<OstfTempoOverview> tempos` | — |
+| `std::vector<OstfMeterOverview> meters` | — |
+| `std::optional<std::uint64_t> durationTicks` | — |
+| `std::optional<std::uint64_t> barOriginTick` | — |
+| `std::vector<OstfSectionOverview> sections` | — |
+| `std::optional<OstfKeyOverview> initialKey` | — |
+| `std::vector<OstfKeyChangeOverview> keyChanges` | — |
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L149)
 
@@ -1317,11 +1459,13 @@ struct OstfTrackOverview final
 
 **公开成员**
 
-- `std::string id`
-- `std::string name`
-- `std::size_t clipCount`
-- `std::vector<OstfClipOverview> clips`
-- `std::vector<OstfDirectionOverview> directions`
+| 声明 | 说明 |
+|---|---|
+| `std::string id` | — |
+| `std::string name` | — |
+| `std::size_t clipCount` | — |
+| `std::vector<OstfClipOverview> clips` | — |
+| `std::vector<OstfDirectionOverview> directions` | — |
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L105)
 
@@ -1341,9 +1485,11 @@ struct OstfVendorDirectionOverview final
 
 **公开成员**
 
-- `std::string namespaceId`
-- `std::string name`
-- `std::optional<std::string> version`
+| 声明 | 说明 |
+|---|---|
+| `std::string namespaceId` | — |
+| `std::string name` | — |
+| `std::optional<std::string> version` | — |
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L85)
 
@@ -1363,9 +1509,11 @@ struct OstfVisitOverview final
 
 **公开成员**
 
-- `std::string id`
-- `std::vector<OstfVisitSegmentOverview> segments`
-- `std::vector<OstfVisitPartOverview> parts`
+| 声明 | 说明 |
+|---|---|
+| `std::string id` | — |
+| `std::vector<OstfVisitSegmentOverview> segments` | — |
+| `std::vector<OstfVisitPartOverview> parts` | — |
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L213)
 
@@ -1385,10 +1533,12 @@ struct OstfVisitPartOverview final
 
 **公开成员**
 
-- `std::string trackId`
-- `std::string realization`
-- `std::optional<std::string> role`
-- `std::optional<std::vector<std::string>> replacesDirectionIds`
+| 声明 | 说明 |
+|---|---|
+| `std::string trackId` | — |
+| `std::string realization` | — |
+| `std::optional<std::string> role` | — |
+| `std::optional<std::vector<std::string>> replacesDirectionIds` | — |
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L206)
 
@@ -1408,9 +1558,11 @@ struct OstfVisitSegmentOverview final
 
 **公开成员**
 
-- `std::uint64_t sourceStartTick`
-- `std::uint64_t performanceStartTick`
-- `std::uint64_t durationTicks`
+| 声明 | 说明 |
+|---|---|
+| `std::uint64_t sourceStartTick` | — |
+| `std::uint64_t performanceStartTick` | — |
+| `std::uint64_t durationTicks` | — |
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L200)
 
@@ -1430,12 +1582,14 @@ struct OstfVocalFreedomOverview final
 
 **公开成员**
 
-- `std::string voiceId`
-- `std::string textPolicy`
-- `std::string melodyPolicy`
-- `std::string adherence`
-- `std::optional<std::string> vocalizationKind`
-- `std::vector<std::vector<std::string>> candidatePhraseSets`
+| 声明 | 说明 |
+|---|---|
+| `std::string voiceId` | — |
+| `std::string textPolicy` | — |
+| `std::string melodyPolicy` | — |
+| `std::string adherence` | — |
+| `std::optional<std::string> vocalizationKind` | — |
+| `std::vector<std::vector<std::string>> candidatePhraseSets` | — |
 
 [声明](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L76)
 
@@ -1577,12 +1731,14 @@ struct SuppliedCoreResource final
 
 **公开成员**
 
-- `std::string resourceId`
-- `std::string kind`
-- `std::string uri`
-- `std::optional<std::string> declaredSha256`
-- `ArtifactIdentity scoreIdentity`
-- `ArtifactIdentity identity`
+| 声明 | 说明 |
+|---|---|
+| `std::string resourceId` | — |
+| `std::string kind` | — |
+| `std::string uri` | — |
+| `std::optional<std::string> declaredSha256` | — |
+| `ArtifactIdentity scoreIdentity` | — |
+| `ArtifactIdentity identity` | — |
 
 **使用的** [inspectSuppliedCoreResource](archive.md#inspectsuppliedcoreresource)
 

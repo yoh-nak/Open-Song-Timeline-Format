@@ -6,6 +6,102 @@ Liteファイルを読み、版や形式を変換する。
 
 [言語別索引 / Index](README.md)
 
+| API | 使う場面 / When to use | 得られるもの / Outcome |
+|---|---|---|
+| [append_candidate_history_snapshot](#append_candidate_history_snapshot) | 現在のプロジェクトに戻れるチェックポイントを残したい | 入力ZIPを名前付き履歴として保存できる。根拠再発行を伴う操作では対応する資料も更新する。 |
+| [author_baseline_projection_provenance](#author_baseline_projection_provenance) | 5.4へ投影した資料の由来を第三者に示したい | 投影を再現した上で、元のバイトとの対応を記録した外部レポートを作成できる。 |
+| [author_migrated_generation_context](#author_migrated_generation_context) | 移行した曲を新しい生成依頼の入力にしたい | 過去のスナップショットと照合された新しいContextを作成できる。 |
+| [author_migrated_generation_request](#author_migrated_generation_request) | 移行後のContextに対応する生成依頼を発行したい | 新しいRequestと以前の依頼への系譜を区別して保持できる。 |
+| [author_migrated_reproducibility_subject](#author_migrated_reproducibility_subject) | ファイルの版が変わったあと、再現性の記録を正しく引き継ぎたい | 古い観測を履歴に保持し、新しい対象の主張を未確認の状態で発行できる。 |
+| [BaselineAudioRenderProjectionValidation](#baselineaudiorenderprojectionvalidation) | 5.4に投影したレンダーを再現して照合したい | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 |
+| [BaselineAudioRenderProjectionVerification](#baselineaudiorenderprojectionverification) | 5.4に投影したレンダーを再現して照合したい | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 |
+| [BaselinePreparedSessionProjection](#baselinepreparedsessionprojection) | 5.4対応ホストに移したセッションを別の参加者が追試できるようにしたい | 状態履歴を0.7として再発行できる。投影検証には別途用意した参加者一覧を使う。 |
+| [BaselinePreparedSessionProjectionVerification](#baselinepreparedsessionprojectionverification) | 5.4対応ホストに移したセッションを別の参加者が追試できるようにしたい | 状態履歴を0.7として再発行できる。投影検証には別途用意した参加者一覧を使う。 |
+| [BaselineProjectionProvenance](#baselineprojectionprovenance) | 5.4へ投影した資料の由来を第三者に示したい | 投影を再現した上で、元のバイトとの対応を記録した外部レポートを作成できる。 |
+| [CandidateAudioRenderMigrationVerification](#candidateaudiorendermigrationverification) | 候補形式に移行したレンダーの根拠を確認したい | 履歴の草案資料から移行を再現し、対象ZIPとのバイト一致を検査できる。 |
+| [CandidateOstfpMigration](#candidateostfpmigration) | 草案形式の譜面やパッケージを後続の候補形式へ移したい | 対応する範囲で候補形式の出力を得られる。パッケージでは変更対象外のメンバーのバイトを保持する。 |
+| [collapse_to_lite](#collapse_to_lite) | 通常の譜面を小さなLiteファイルにして共有したい | 再展開で元の論理内容に戻せる譜面からLiteを得る。Coreの値とファイルのバイト列にはそれぞれの入口を使う。 |
+| [convert_core_to_lite](#convert_core_to_lite) | 通常の譜面を小さなLiteファイルにして共有したい | 再展開で元の論理内容に戻せる譜面からLiteを得る。Coreの値とファイルのバイト列にはそれぞれの入口を使う。 |
+| [convert_lite_to_core](#convert_lite_to_core) | Liteの曲をCoreファイルとして他のDAWへ渡したい | 変換元と変換結果を識別し、Coreの出力バイトを保存できる。 |
+| [convert_ostfp_to_lite](#convert_ostfp_to_lite) | パッケージの譜面をLiteで渡せるか調べたい | ラッパーの扱いを明示して変換を試し、元プロジェクトの識別情報を保持できる。 |
+| [DraftAudioRenderMigrationDiagnostic](#draftaudiorendermigrationdiagnostic) | 5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい | 全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。 |
+| [DraftAudioRenderMigrationValidation](#draftaudiorendermigrationvalidation) | 5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい | 全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。 |
+| [DraftAudioRenderMigrationVerification](#draftaudiorendermigrationverification) | 5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい | 全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。 |
+| [DraftAudioRenderProvenanceDiagnostic](#draftaudiorenderprovenancediagnostic) | 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい | 指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。 |
+| [DraftAudioRenderProvenanceHop](#draftaudiorenderprovenancehop) | 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい | 指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。 |
+| [DraftAudioRenderProvenanceInspection](#draftaudiorenderprovenanceinspection) | 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい | 指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。 |
+| [DraftAudioRenderProvenanceLimits](#draftaudiorenderprovenancelimits) | 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい | 指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。 |
+| [DraftCoreBaselineProjection](#draftcorebaselineprojection) | 古いDAWに渡すために対応する6.0譜面を5.4へ戻したい | 再移行で元の譜面を再現できる範囲で、5.4 Coreの投影結果を得られる。 |
+| [DraftHistoryProjectInspection](#drafthistoryprojectinspection) | プロジェクト履歴に入っている5.4資料を開きたい | 履歴のZIPについて独立したサイズ上限を指定し、内容を調べられる。 |
+| [DraftHistorySnapshotInspection](#drafthistorysnapshotinspection) | 編集直前の草案プロジェクトを履歴から開きたい | 対象のスナップショットを指定して、内容を検査できる。 |
+| [DraftOstfpBaselineCompanionBlocker](#draftostfpbaselinecompanionblocker) | 5.4に戻す前に、一緒に移せる付随文書を確認したい | 互換性を点検し、投影を妨げる文書とその理由を確認できる。 |
+| [DraftOstfpBaselineCompanionInspection](#draftostfpbaselinecompanioninspection) | 5.4に戻す前に、一緒に移せる付随文書を確認したい | 互換性を点検し、投影を妨げる文書とその理由を確認できる。 |
+| [DraftOstfpBaselineProjection](#draftostfpbaselineprojection) | 対応する制作プロジェクトを5.4アプリで開ける形にしたい | 有効なメンバーの参照を結び直した5.4パッケージを作成できる。 |
+| [DraftOstfpBlockedCompanion](#draftostfpblockedcompanion) | 5.4に戻せない付随文書も元の状態で保管したい | 投影できなかったメンバーを元ZIPの識別情報と一緒に取り出せる。 |
+| [DraftOstfpBlockedCompanionExtraction](#draftostfpblockedcompanionextraction) | 5.4に戻せない付随文書も元の状態で保管したい | 投影できなかったメンバーを元ZIPの識別情報と一緒に取り出せる。 |
+| [expand_lite](#expand_lite) | 小節数やコード名で書いたLite曲を通常の譜面として扱いたい | 小節とコードがtick上の区間に展開されたCoreを得られる。バイト入力用の操作は元のLiteも保持する。 |
+| [expand_lite_bytes](#expand_lite_bytes) | 小節数やコード名で書いたLite曲を通常の譜面として扱いたい | 小節とコードがtick上の区間に展開されたCoreを得られる。バイト入力用の操作は元のLiteも保持する。 |
+| [extract_draft_ostfp_baseline_blocked_companions](#extract_draft_ostfp_baseline_blocked_companions) | 5.4に戻せない付随文書も元の状態で保管したい | 投影できなかったメンバーを元ZIPの識別情報と一緒に取り出せる。 |
+| [extract_ostfp_migration_evidence](#extract_ostfp_migration_evidence) | 移行に伴い再発行すべき既存の根拠資料を特定したい | 元の資料・参照・素材の対応を調べ、5.4で記録された根拠を取り出せる。 |
+| [extract_ostfp_migration_review_companions](#extract_ostfp_migration_review_companions) | 移行後に人のレビューが必要な付随資料を保管したい | 参照を結び直す前に、該当する5.4メンバーを元のバイトで取り出せる。 |
+| [HistoricalGenerationCandidate](#historicalgenerationcandidate) | 過去のどの依頼・候補から今の生成Contextが派生したか知りたい | 選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。 |
+| [HistoricalGenerationContext](#historicalgenerationcontext) | 過去のどの依頼・候補から今の生成Contextが派生したか知りたい | 選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。 |
+| [HistoricalGenerationRequest](#historicalgenerationrequest) | 過去のどの依頼・候補から今の生成Contextが派生したか知りたい | 選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。 |
+| [inspect_draft_audio_render_provenance](#inspect_draft_audio_render_provenance) | 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい | 指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。 |
+| [inspect_draft_history_project](#inspect_draft_history_project) | プロジェクト履歴に入っている5.4資料を開きたい | 履歴のZIPについて独立したサイズ上限を指定し、内容を調べられる。 |
+| [inspect_draft_history_snapshot](#inspect_draft_history_snapshot) | 編集直前の草案プロジェクトを履歴から開きたい | 対象のスナップショットを指定して、内容を検査できる。 |
+| [inspect_draft_ostfp_baseline_companions](#inspect_draft_ostfp_baseline_companions) | 5.4に戻す前に、一緒に移せる付随文書を確認したい | 互換性を点検し、投影を妨げる文書とその理由を確認できる。 |
+| [inspect_migrated_generation_lineage](#inspect_migrated_generation_lineage) | 過去のどの依頼・候補から今の生成Contextが派生したか知りたい | 選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。 |
+| [LiteCollapseError](#litecollapseerror) | Liteに変換できなかった譜面の箇所を作者に知らせたい | 表現できない要素と理由をたどり、Coreのまま渡すか判断できる。 |
+| [LiteCollapseIssue](#litecollapseissue) | Liteに変換できなかった譜面の箇所を作者に知らせたい | 表現できない要素と理由をたどり、Coreのまま渡すか判断できる。 |
+| [LiteCollapseReason](#litecollapsereason) | Liteに変換できなかった譜面の箇所を作者に知らせたい | 表現できない要素と理由をたどり、Coreのまま渡すか判断できる。 |
+| [LiteConversionLocations](#liteconversionlocations) | Liteの曲をCoreファイルとして他のDAWへ渡したい | 変換元と変換結果を識別し、Coreの出力バイトを保存できる。 |
+| [LiteCoreConversion](#litecoreconversion) | Liteの曲をCoreファイルとして他のDAWへ渡したい | 変換元と変換結果を識別し、Coreの出力バイトを保存できる。 |
+| [LiteExpansion](#liteexpansion) | 小節数やコード名で書いたLite曲を通常の譜面として扱いたい | 小節とコードがtick上の区間に展開されたCoreを得られる。バイト入力用の操作は元のLiteも保持する。 |
+| [LiteOmittedSongField](#liteomittedsongfield) | 曲情報の一部を省略してLiteで交換したい | 明示的に許可したSong項目の省略を伴う投影を扱える。省略を許可しない往復には厳密な変換を選ぶ。 |
+| [LiteWindowNote](#litewindownote) | 小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい | 960 PPQで展開したノートの元の開始・終了、音高、指定されたベロシティを取得できる。 |
+| [matches_migration_history_member](#matches_migration_history_member) | 取り出した履歴ファイルが記録どおりの原本か確かめたい | 宣言された識別情報と実際のバイト列との一致を判定できる。 |
+| [migrate_core_to_native_draft](#migrate_core_to_native_draft) | 5.4の単体譜面を6.0草案の対応形式へ移したい | 移行後のCoreと元の5.4資料を識別して保管できる。 |
+| [migrate_core_with_supplied_resources](#migrate_core_with_supplied_resources) | 旧版のスコアと手元の録音を一緒に移行したい | すべての素材をIDで照合し、相対URIを保ったスコアと照合した素材を受け取れる。 |
+| [migrate_draft_core_to_candidate](#migrate_draft_core_to_candidate) | 草案形式の譜面やパッケージを後続の候補形式へ移したい | 対応する範囲で候補形式の出力を得られる。パッケージでは変更対象外のメンバーのバイトを保持する。 |
+| [migrate_draft_ostfp_to_candidate](#migrate_draft_ostfp_to_candidate) | 草案形式の譜面やパッケージを後続の候補形式へ移したい | 対応する範囲で候補形式の出力を得られる。パッケージでは変更対象外のメンバーのバイトを保持する。 |
+| [migrate_ostfp_to_native_draft](#migrate_ostfp_to_native_draft) | 5.4プロジェクトから草案形式のパッケージを作りたい | 対応する版へ移行したZIPを得て、後から移行元をたどれる。 |
+| [MigratedGenerationContext](#migratedgenerationcontext) | 移行した曲を新しい生成依頼の入力にしたい | 過去のスナップショットと照合された新しいContextを作成できる。 |
+| [MigratedGenerationRequest](#migratedgenerationrequest) | 移行後のContextに対応する生成依頼を発行したい | 新しいRequestと以前の依頼への系譜を区別して保持できる。 |
+| [MigratedReproducibilitySubject](#migratedreproducibilitysubject) | ファイルの版が変わったあと、再現性の記録を正しく引き継ぎたい | 古い観測を履歴に保持し、新しい対象の主張を未確認の状態で発行できる。 |
+| [NativeCoreMigration](#nativecoremigration) | 5.4の単体譜面を6.0草案の対応形式へ移したい | 移行後のCoreと元の5.4資料を識別して保管できる。 |
+| [NativeOstfpMigration](#nativeostfpmigration) | 5.4プロジェクトから草案形式のパッケージを作りたい | 対応する版へ移行したZIPを得て、後から移行元をたどれる。 |
+| [NativeOstfpMigrationPlan](#nativeostfpmigrationplan) | 移行を始める前に、5.4プロジェクトが対象条件を満たすか調べたい | 元のZIPを変更せずに適格性や対応範囲を確認できる。 |
+| [OstfpGenerationReissuePlan](#ostfpgenerationreissueplan) | 古い生成依頼やContextを移行先に結び直す準備をしたい | 依頼履歴と対応する資料を確認し、再発行の対象を選べる。 |
+| [OstfpMigrationEvidence](#ostfpmigrationevidence) | 移行に伴い再発行すべき既存の根拠資料を特定したい | 元の資料・参照・素材の対応を調べ、5.4で記録された根拠を取り出せる。 |
+| [OstfpMigrationEvidenceBinding](#ostfpmigrationevidencebinding) | 移行に伴い再発行すべき既存の根拠資料を特定したい | 元の資料・参照・素材の対応を調べ、5.4で記録された根拠を取り出せる。 |
+| [OstfpMigrationEvidenceExtraction](#ostfpmigrationevidenceextraction) | 移行に伴い再発行すべき既存の根拠資料を特定したい | 元の資料・参照・素材の対応を調べ、5.4で記録された根拠を取り出せる。 |
+| [OstfpMigrationEvidenceResource](#ostfpmigrationevidenceresource) | 移行に伴い再発行すべき既存の根拠資料を特定したい | 元の資料・参照・素材の対応を調べ、5.4で記録された根拠を取り出せる。 |
+| [plan_native_ostfp_migration](#plan_native_ostfp_migration) | 移行を始める前に、5.4プロジェクトが対象条件を満たすか調べたい | 元のZIPを変更せずに適格性や対応範囲を確認できる。 |
+| [plan_ostfp_generation_reissue](#plan_ostfp_generation_reissue) | 古い生成依頼やContextを移行先に結び直す準備をしたい | 依頼履歴と対応する資料を確認し、再発行の対象を選べる。 |
+| [project_candidate_core_to_baseline](#project_candidate_core_to_baseline) | 古いDAWに渡すために対応する6.0譜面を5.4へ戻したい | 再移行で元の譜面を再現できる範囲で、5.4 Coreの投影結果を得られる。 |
+| [project_candidate_ostfp_to_baseline](#project_candidate_ostfp_to_baseline) | 対応する制作プロジェクトを5.4アプリで開ける形にしたい | 有効なメンバーの参照を結び直した5.4パッケージを作成できる。 |
+| [project_core_to_lite](#project_core_to_lite) | 曲情報の一部を省略してLiteで交換したい | 明示的に許可したSong項目の省略を伴う投影を扱える。省略を許可しない往復には厳密な変換を選ぶ。 |
+| [project_draft_core_to_baseline](#project_draft_core_to_baseline) | 古いDAWに渡すために対応する6.0譜面を5.4へ戻したい | 再移行で元の譜面を再現できる範囲で、5.4 Coreの投影結果を得られる。 |
+| [project_draft_ostfp_to_baseline](#project_draft_ostfp_to_baseline) | 対応する制作プロジェクトを5.4アプリで開ける形にしたい | 有効なメンバーの参照を結び直した5.4パッケージを作成できる。 |
+| [project_ostfp_to_lite](#project_ostfp_to_lite) | スコアだけのプロジェクトをバンド用のLiteファイルに書き出したい | 曲の副題・説明・言語一覧のうち許可した項目を省き、その場所と元のプロジェクトを記録する。素材や制作文書があれば変換を止める。 |
+| [project_ostfp_to_score](#project_ostfp_to_score) | 素材を含むプロジェクトから譜面だけを別アプリへ渡したい | 現在のScoreを取り出し、元のOSTFPを別に保持できる。 |
+| [read_lite_note_window](#read_lite_note_window) | 小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい | 960 PPQで展開したノートの元の開始・終了、音高、指定されたベロシティを取得できる。 |
+| [restore_candidate_history_snapshot](#restore_candidate_history_snapshot) | 過去の編集時点のプロジェクトを取り出したい | 指定した履歴メンバーの元のZIPバイトを取得できる。 |
+| [restore_candidate_migration_source](#restore_candidate_migration_source) | 変換結果から移行前の5.4プロジェクトを回収したい | 移行時に保存した原本を取り出し、移行前のファイルを復元できる。 |
+| [restore_draft_history_snapshot](#restore_draft_history_snapshot) | 過去の編集時点のプロジェクトを取り出したい | 指定した履歴メンバーの元のZIPバイトを取得できる。 |
+| [restore_draft_migration_source](#restore_draft_migration_source) | 変換結果から移行前の5.4プロジェクトを回収したい | 移行時に保存した原本を取り出し、移行前のファイルを復元できる。 |
+| [RestoredDraftMigrationSource](#restoreddraftmigrationsource) | 変換結果から移行前の5.4プロジェクトを回収したい | 移行時に保存した原本を取り出し、移行前のファイルを復元できる。 |
+| [ScoreProjection](#scoreprojection) | 素材を含むプロジェクトから譜面だけを別アプリへ渡したい | 現在のScoreを取り出し、元のOSTFPを別に保持できる。 |
+| [validate_baseline_audio_render_projections](#validate_baseline_audio_render_projections) | 5.4に投影したレンダーを再現して照合したい | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 |
+| [validate_draft_audio_render_migrations](#validate_draft_audio_render_migrations) | 5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい | 全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。 |
+| [validate_draft_audio_render_score_edits](#validate_draft_audio_render_score_edits) | 譜面メタデータ編集後に再発行したレンダー記録を確認したい | 編集前スナップショットとの結び付きを全件または対象ごとに検査できる。 |
+| [verify_baseline_audio_render_projection](#verify_baseline_audio_render_projection) | 5.4に投影したレンダーを再現して照合したい | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 |
+| [verify_baseline_prepared_session_projection](#verify_baseline_prepared_session_projection) | 5.4対応ホストに移したセッションを別の参加者が追試できるようにしたい | 状態履歴を0.7として再発行できる。投影検証には別途用意した参加者一覧を使う。 |
+| [verify_candidate_audio_render_migration](#verify_candidate_audio_render_migration) | 候補形式に移行したレンダーの根拠を確認したい | 履歴の草案資料から移行を再現し、対象ZIPとのバイト一致を検査できる。 |
+| [verify_draft_audio_render_migration](#verify_draft_audio_render_migration) | 5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい | 全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。 |
+| [verify_draft_audio_render_score_edit](#verify_draft_audio_render_score_edit) | 譜面メタデータ編集後に再発行したレンダー記録を確認したい | 編集前スナップショットとの結び付きを全件または対象ごとに検査できる。 |
+
 ## append_candidate_history_snapshot
 
 **使う場面 / When to use**　現在のプロジェクトに戻れるチェックポイントを残したい。
@@ -120,9 +216,11 @@ BaselineAudioRenderProjectionValidation
 
 **公開メンバー / Members**
 
-- `verified: tuple[BaselineAudioRenderProjectionVerification, ...]`
-- `diagnostics: tuple[DraftAudioRenderMigrationDiagnostic, ...]`
-- `scope: str`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `verified: tuple[BaselineAudioRenderProjectionVerification, ...]` | — |
+| `diagnostics: tuple[DraftAudioRenderMigrationDiagnostic, ...]` | — |
+| `scope: str` | — |
 
 **この型を使う操作 / Used by** [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections)
 
@@ -142,11 +240,13 @@ BaselineAudioRenderProjectionVerification
 
 **公開メンバー / Members**
 
-- `render_id: str`
-- `source_render_id: str`
-- `draft_identity: ArtifactIdentity`
-- `baseline_identity: ArtifactIdentity`
-- `production_path: str`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `render_id: str` | — |
+| `source_render_id: str` | — |
+| `draft_identity: ArtifactIdentity` | — |
+| `baseline_identity: ArtifactIdentity` | — |
+| `production_path: str` | — |
 
 **この型を使う操作 / Used by** [verify_baseline_audio_render_projection](migrate.md#verify_baseline_audio_render_projection)
 
@@ -166,8 +266,10 @@ BaselinePreparedSessionProjection
 
 **公開メンバー / Members**
 
-- `participants: Sequence[dict[str, object]]`
-- `max_document_bytes: int`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `participants: Sequence[dict[str, object]]` | — |
+| `max_document_bytes: int` | — |
 
 **この型を使う操作 / Used by** [author_baseline_projection_provenance](migrate.md#author_baseline_projection_provenance) · [project_candidate_ostfp_to_baseline](migrate.md#project_candidate_ostfp_to_baseline) · [project_draft_ostfp_to_baseline](migrate.md#project_draft_ostfp_to_baseline) · [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections) · [verify_baseline_audio_render_projection](migrate.md#verify_baseline_audio_render_projection)
 
@@ -187,12 +289,14 @@ BaselinePreparedSessionProjectionVerification
 
 **公開メンバー / Members**
 
-- `baseline_identity: ArtifactIdentity`
-- `draft_identity: ArtifactIdentity`
-- `session_identity: ArtifactIdentity`
-- `source_session_identity: ArtifactIdentity`
-- `score_identity: ArtifactIdentity`
-- `anchor: dict[str, object]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `baseline_identity: ArtifactIdentity` | — |
+| `draft_identity: ArtifactIdentity` | — |
+| `session_identity: ArtifactIdentity` | — |
+| `source_session_identity: ArtifactIdentity` | — |
+| `score_identity: ArtifactIdentity` | — |
+| `anchor: dict[str, object]` | — |
 
 **この型を使う操作 / Used by** [verify_baseline_prepared_session_projection](migrate.md#verify_baseline_prepared_session_projection)
 
@@ -212,11 +316,13 @@ BaselineProjectionProvenance
 
 **公開メンバー / Members**
 
-- `report: ByteSequence`
-- `report_identity: ArtifactIdentity`
-- `draft_identity: ArtifactIdentity`
-- `baseline_identity: ArtifactIdentity`
-- `score_identity: ArtifactIdentity`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `report: ByteSequence` | — |
+| `report_identity: ArtifactIdentity` | — |
+| `draft_identity: ArtifactIdentity` | — |
+| `baseline_identity: ArtifactIdentity` | — |
+| `score_identity: ArtifactIdentity` | — |
 
 **この型を使う操作 / Used by** [author_baseline_projection_provenance](migrate.md#author_baseline_projection_provenance)
 
@@ -236,9 +342,11 @@ CandidateAudioRenderMigrationVerification
 
 **公開メンバー / Members**
 
-- `source_history_id: str`
-- `source_identity: ArtifactIdentity`
-- `output_identity: ArtifactIdentity`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `source_history_id: str` | — |
+| `source_identity: ArtifactIdentity` | — |
+| `output_identity: ArtifactIdentity` | — |
 
 **この型を使う操作 / Used by** [verify_candidate_audio_render_migration](migrate.md#verify_candidate_audio_render_migration)
 
@@ -258,11 +366,13 @@ CandidateOstfpMigration
 
 **公開メンバー / Members**
 
-- `original: ByteSequence`
-- `original_identity: ArtifactIdentity`
-- `output: ByteSequence`
-- `output_identity: ArtifactIdentity`
-- `inspection: OstfpInspection`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `original_identity: ArtifactIdentity` | — |
+| `output: ByteSequence` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `inspection: OstfpInspection` | — |
 
 **この型を使う操作 / Used by** [migrate_draft_ostfp_to_candidate](migrate.md#migrate_draft_ostfp_to_candidate)
 
@@ -362,10 +472,12 @@ DraftAudioRenderMigrationDiagnostic
 
 **公開メンバー / Members**
 
-- `code: str`
-- `message: str`
-- `document_path: str`
-- `pointer: str`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `code: str` | — |
+| `message: str` | — |
+| `document_path: str` | — |
+| `pointer: str` | — |
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L565)
 
@@ -383,9 +495,11 @@ DraftAudioRenderMigrationValidation
 
 **公開メンバー / Members**
 
-- `verified: tuple[DraftAudioRenderMigrationVerification, ...]`
-- `diagnostics: tuple[DraftAudioRenderMigrationDiagnostic, ...]`
-- `scope: str`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `verified: tuple[DraftAudioRenderMigrationVerification, ...]` | — |
+| `diagnostics: tuple[DraftAudioRenderMigrationDiagnostic, ...]` | — |
+| `scope: str` | — |
 
 **この型を使う操作 / Used by** [validate_draft_audio_render_migrations](migrate.md#validate_draft_audio_render_migrations) · [validate_draft_audio_render_score_edits](migrate.md#validate_draft_audio_render_score_edits)
 
@@ -405,12 +519,14 @@ DraftAudioRenderMigrationVerification
 
 **公開メンバー / Members**
 
-- `render_id: str`
-- `original_render_id: str`
-- `source_history_id: str`
-- `production_path: str`
-- `history_identity: ArtifactIdentity`
-- `output_identity: ArtifactIdentity`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `render_id: str` | — |
+| `original_render_id: str` | — |
+| `source_history_id: str` | — |
+| `production_path: str` | — |
+| `history_identity: ArtifactIdentity` | — |
+| `output_identity: ArtifactIdentity` | — |
 
 **この型を使う操作 / Used by** [verify_draft_audio_render_migration](migrate.md#verify_draft_audio_render_migration) · [verify_draft_audio_render_score_edit](migrate.md#verify_draft_audio_render_score_edit)
 
@@ -430,8 +546,10 @@ DraftAudioRenderProvenanceDiagnostic
 
 **公開メンバー / Members**
 
-- `hop_index: int`
-- `render_id: str`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `hop_index: int` | — |
+| `render_id: str` | — |
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L813)
 
@@ -449,7 +567,9 @@ DraftAudioRenderProvenanceHop
 
 **公開メンバー / Members**
 
-- `kind: str`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `kind: str` | — |
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L808)
 
@@ -467,12 +587,14 @@ DraftAudioRenderProvenanceInspection
 
 **公開メンバー / Members**
 
-- `status: str`
-- `hops: tuple[DraftAudioRenderProvenanceHop, ...]`
-- `render_id: str`
-- `history_archive_bytes: int`
-- `history_expanded_bytes: int`
-- `diagnostic: DraftAudioRenderProvenanceDiagnostic | None`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `status: str` | — |
+| `hops: tuple[DraftAudioRenderProvenanceHop, ...]` | — |
+| `render_id: str` | — |
+| `history_archive_bytes: int` | — |
+| `history_expanded_bytes: int` | — |
+| `diagnostic: DraftAudioRenderProvenanceDiagnostic \| None` | — |
 
 **この型を使う操作 / Used by** [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance)
 
@@ -492,10 +614,12 @@ DraftAudioRenderProvenanceLimits
 
 **公開メンバー / Members**
 
-- `history_limits: OstfpLimits`
-- `max_hops: int`
-- `max_total_archive_bytes: int`
-- `max_total_expanded_bytes: int`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `history_limits: OstfpLimits` | — |
+| `max_hops: int` | — |
+| `max_total_archive_bytes: int` | — |
+| `max_total_expanded_bytes: int` | — |
 
 **この型を使う操作 / Used by** [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance)
 
@@ -515,11 +639,13 @@ DraftCoreBaselineProjection
 
 **公開メンバー / Members**
 
-- `original: ByteSequence`
-- `original_identity: ArtifactIdentity`
-- `output: ByteSequence`
-- `output_identity: ArtifactIdentity`
-- `inspection: CoreInspection`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `original_identity: ArtifactIdentity` | — |
+| `output: ByteSequence` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `inspection: CoreInspection` | — |
 
 **この型を使う操作 / Used by** [project_candidate_core_to_baseline](migrate.md#project_candidate_core_to_baseline) · [project_draft_core_to_baseline](migrate.md#project_draft_core_to_baseline)
 
@@ -539,9 +665,11 @@ DraftHistoryProjectInspection
 
 **公開メンバー / Members**
 
-- `entry: NativeHistoryEntry`
-- `project: OstfpMigrationSource`
-- `evidence_profiles: tuple[MigrationProfileDeclaration, ...]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `entry: NativeHistoryEntry` | — |
+| `project: OstfpMigrationSource` | — |
+| `evidence_profiles: tuple[MigrationProfileDeclaration, ...]` | — |
 
 **この型を使う操作 / Used by** [inspect_draft_history_project](migrate.md#inspect_draft_history_project)
 
@@ -561,8 +689,10 @@ DraftHistorySnapshotInspection
 
 **公開メンバー / Members**
 
-- `entry: NativeHistoryEntry`
-- `project: OstfpInspection`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `entry: NativeHistoryEntry` | — |
+| `project: OstfpInspection` | — |
 
 **この型を使う操作 / Used by** [inspect_draft_history_snapshot](migrate.md#inspect_draft_history_snapshot)
 
@@ -582,12 +712,14 @@ DraftOstfpBaselineCompanionBlocker
 
 **公開メンバー / Members**
 
-- `code: str`
-- `path: str`
-- `role: str`
-- `version: str`
-- `document_path: str`
-- `pointer: str`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `code: str` | — |
+| `path: str` | — |
+| `role: str` | — |
+| `version: str` | — |
+| `document_path: str` | — |
+| `pointer: str` | — |
 
 **この型を使う操作 / Used by** [extract_draft_ostfp_baseline_blocked_companions](migrate.md#extract_draft_ostfp_baseline_blocked_companions)
 
@@ -607,10 +739,12 @@ DraftOstfpBaselineCompanionInspection
 
 **公開メンバー / Members**
 
-- `original: ByteSequence`
-- `original_identity: ArtifactIdentity`
-- `blockers: tuple[DraftOstfpBaselineCompanionBlocker, ...]`
-- `scope: str`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `original_identity: ArtifactIdentity` | — |
+| `blockers: tuple[DraftOstfpBaselineCompanionBlocker, ...]` | — |
+| `scope: str` | — |
 
 **この型を使う操作 / Used by** [inspect_draft_ostfp_baseline_companions](migrate.md#inspect_draft_ostfp_baseline_companions)
 
@@ -630,14 +764,16 @@ DraftOstfpBaselineProjection
 
 **公開メンバー / Members**
 
-- `original: ByteSequence`
-- `original_identity: ArtifactIdentity`
-- `output: ByteSequence`
-- `output_identity: ArtifactIdentity`
-- `inspection: OstfpInspection`
-- `omitted_history_ids: tuple[str, ...]`
-- `prepared_session: BaselinePreparedSession | None`
-- `archived_evidence: tuple['DraftOstfpBlockedCompanion', ...]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `original_identity: ArtifactIdentity` | — |
+| `output: ByteSequence` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `inspection: OstfpInspection` | — |
+| `omitted_history_ids: tuple[str, ...]` | — |
+| `prepared_session: BaselinePreparedSession \| None` | — |
+| `archived_evidence: tuple['DraftOstfpBlockedCompanion', ...]` | — |
 
 **この型を使う操作 / Used by** [project_candidate_ostfp_to_baseline](migrate.md#project_candidate_ostfp_to_baseline) · [project_draft_ostfp_to_baseline](migrate.md#project_draft_ostfp_to_baseline)
 
@@ -657,9 +793,11 @@ DraftOstfpBlockedCompanion
 
 **公開メンバー / Members**
 
-- `blocker: _CompanionBlocker`
-- `bytes: ByteSequence`
-- `identity: ArtifactIdentity`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `blocker: _CompanionBlocker` | — |
+| `bytes: ByteSequence` | — |
+| `identity: ArtifactIdentity` | — |
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1432)
 
@@ -677,11 +815,13 @@ DraftOstfpBlockedCompanionExtraction
 
 **公開メンバー / Members**
 
-- `original: ByteSequence`
-- `original_identity: ArtifactIdentity`
-- `entries: tuple[DraftOstfpBlockedCompanion[_CompanionBlocker], ...]`
-- `extracted_bytes: int`
-- `scope: str`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `original_identity: ArtifactIdentity` | — |
+| `entries: tuple[DraftOstfpBlockedCompanion[_CompanionBlocker], ...]` | — |
+| `extracted_bytes: int` | — |
+| `scope: str` | — |
 
 **この型を使う操作 / Used by** [extract_draft_ostfp_baseline_blocked_companions](migrate.md#extract_draft_ostfp_baseline_blocked_companions) · [extract_ostfp_migration_review_companions](migrate.md#extract_ostfp_migration_review_companions)
 
@@ -805,12 +945,14 @@ HistoricalGenerationCandidate
 
 **公開メンバー / Members**
 
-- `document_path: str`
-- `candidate_id: str`
-- `request_id: str | None`
-- `base: HistoricalGenerationContext | None`
-- `output: HistoricalGenerationContext | None`
-- `diagnostic: Diagnostic | None`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `document_path: str` | — |
+| `candidate_id: str` | — |
+| `request_id: str \| None` | — |
+| `base: HistoricalGenerationContext \| None` | — |
+| `output: HistoricalGenerationContext \| None` | — |
+| `diagnostic: Diagnostic \| None` | — |
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L156)
 
@@ -828,12 +970,14 @@ HistoricalGenerationContext
 
 **公開メンバー / Members**
 
-- `document_path: str`
-- `context_id: str`
-- `was_active: bool`
-- `project_resource_id: str`
-- `snapshot_identity: ArtifactIdentity | None`
-- `diagnostic: Diagnostic | None`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `document_path: str` | — |
+| `context_id: str` | — |
+| `was_active: bool` | — |
+| `project_resource_id: str` | — |
+| `snapshot_identity: ArtifactIdentity \| None` | — |
+| `diagnostic: Diagnostic \| None` | — |
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L138)
 
@@ -851,10 +995,12 @@ HistoricalGenerationRequest
 
 **公開メンバー / Members**
 
-- `document_path: str`
-- `request_id: str`
-- `base: HistoricalGenerationContext | None`
-- `diagnostic: Diagnostic | None`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `document_path: str` | — |
+| `request_id: str` | — |
+| `base: HistoricalGenerationContext \| None` | — |
+| `diagnostic: Diagnostic \| None` | — |
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L148)
 
@@ -972,7 +1118,9 @@ LiteCollapseError
 
 **公開メンバー / Members**
 
-- `__init__(self, pointer: str, reason: LiteCollapseReason, document_path: str | None=None, issues: tuple[LiteCollapseIssue, ...] | None=None, truncated: bool=False) -> None`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `__init__(self, pointer: str, reason: LiteCollapseReason, document_path: str \| None=None, issues: tuple[LiteCollapseIssue, ...] \| None=None, truncated: bool=False) -> None` | — |
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L472) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion)
 
@@ -990,9 +1138,11 @@ LiteCollapseIssue
 
 **公開メンバー / Members**
 
-- `pointer: str`
-- `reason: LiteCollapseReason`
-- `document_path: str | None`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `pointer: str` | — |
+| `reason: LiteCollapseReason` | — |
+| `document_path: str \| None` | — |
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L463)
 
@@ -1024,8 +1174,10 @@ LiteConversionLocations
 
 **公開メンバー / Members**
 
-- `source_uri: str`
-- `output_uri: str`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `source_uri: str` | — |
+| `output_uri: str` | — |
 
 **この型を使う操作 / Used by** [convert_core_to_lite](migrate.md#convert_core_to_lite) · [convert_lite_to_core](migrate.md#convert_lite_to_core) · [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) · [project_core_to_lite](migrate.md#project_core_to_lite) · [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
 
@@ -1045,11 +1197,13 @@ LiteCoreConversion
 
 **公開メンバー / Members**
 
-- `original: ByteSequence`
-- `output: ByteSequence`
-- `source_identity: ArtifactIdentity`
-- `output_identity: ArtifactIdentity`
-- `report: dict[str, object] | None`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `source_identity: ArtifactIdentity` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `report: dict[str, object] \| None` | — |
 
 **この型を使う操作 / Used by** [convert_core_to_lite](migrate.md#convert_core_to_lite) · [convert_lite_to_core](migrate.md#convert_lite_to_core) · [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) · [project_core_to_lite](migrate.md#project_core_to_lite) · [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
 
@@ -1069,8 +1223,10 @@ LiteExpansion
 
 **公開メンバー / Members**
 
-- `original: ByteSequence`
-- `core: dict[str, object]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `core: dict[str, object]` | — |
 
 **この型を使う操作 / Used by** [expand_lite_bytes](migrate.md#expand_lite_bytes)
 
@@ -1106,12 +1262,14 @@ LiteWindowNote
 
 **公開メンバー / Members**
 
-- `id: str`
-- `clip_id: str`
-- `start_tick: int`
-- `end_tick: int`
-- `pitch: int`
-- `velocity: int | None`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `id: str` | — |
+| `clip_id: str` | — |
+| `start_tick: int` | — |
+| `end_tick: int` | — |
+| `pitch: int` | — |
+| `velocity: int \| None` | — |
 
 **この型を使う操作 / Used by** [read_lite_note_window](migrate.md#read_lite_note_window)
 
@@ -1255,10 +1413,12 @@ MigratedGenerationContext
 
 **公開メンバー / Members**
 
-- `historical: HistoricalGenerationContext`
-- `migration: 'NativeOstfpMigration'`
-- `context: ByteSequence`
-- `context_identity: ArtifactIdentity`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `historical: HistoricalGenerationContext` | — |
+| `migration: 'NativeOstfpMigration'` | — |
+| `context: ByteSequence` | — |
+| `context_identity: ArtifactIdentity` | — |
 
 **この型を使う操作 / Used by** [author_migrated_generation_context](migrate.md#author_migrated_generation_context)
 
@@ -1278,10 +1438,12 @@ MigratedGenerationRequest
 
 **公開メンバー / Members**
 
-- `lineage: dict[str, object]`
-- `binding: dict[str, object]`
-- `request: ByteSequence`
-- `request_identity: ArtifactIdentity`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `lineage: dict[str, object]` | — |
+| `binding: dict[str, object]` | — |
+| `request: ByteSequence` | — |
+| `request_identity: ArtifactIdentity` | — |
 
 **この型を使う操作 / Used by** [author_migrated_generation_request](migrate.md#author_migrated_generation_request)
 
@@ -1301,10 +1463,12 @@ MigratedReproducibilitySubject
 
 **公開メンバー / Members**
 
-- `migration: NativeOstfpMigration`
-- `evidence: ByteSequence`
-- `evidence_identity: ArtifactIdentity`
-- `historical_document_identity: ArtifactIdentity`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `migration: NativeOstfpMigration` | — |
+| `evidence: ByteSequence` | — |
+| `evidence_identity: ArtifactIdentity` | — |
+| `historical_document_identity: ArtifactIdentity` | — |
 
 **この型を使う操作 / Used by** [author_migrated_reproducibility_subject](migrate.md#author_migrated_reproducibility_subject)
 
@@ -1324,11 +1488,13 @@ NativeCoreMigration
 
 **公開メンバー / Members**
 
-- `original: ByteSequence`
-- `original_identity: ArtifactIdentity`
-- `output: ByteSequence`
-- `output_identity: ArtifactIdentity`
-- `inspection: CoreInspection`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `original_identity: ArtifactIdentity` | — |
+| `output: ByteSequence` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `inspection: CoreInspection` | — |
 
 **この型を使う操作 / Used by** [migrate_core_to_native_draft](migrate.md#migrate_core_to_native_draft) · [migrate_draft_core_to_candidate](migrate.md#migrate_draft_core_to_candidate)
 
@@ -1348,10 +1514,12 @@ NativeOstfpMigration
 
 **公開メンバー / Members**
 
-- `plan: NativeOstfpMigrationPlan`
-- `output: ByteSequence`
-- `output_identity: ArtifactIdentity`
-- `inspection: OstfpInspection`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `plan: NativeOstfpMigrationPlan` | — |
+| `output: ByteSequence` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `inspection: OstfpInspection` | — |
 
 **この型を使う操作 / Used by** [migrate_ostfp_to_native_draft](migrate.md#migrate_ostfp_to_native_draft)
 
@@ -1371,16 +1539,18 @@ NativeOstfpMigrationPlan
 
 **公開メンバー / Members**
 
-- `original: ByteSequence`
-- `history_identity: ArtifactIdentity`
-- `eligible: bool`
-- `blockers: tuple[MigrationBlocker, ...]`
-- `reissue_audio_renders: bool`
-- `archive_reproducibility_path: str | None`
-- `archive_generation_path: str | None`
-- `archive_optional_supplement_path: str | None`
-- `target_score_version: str`
-- `target_package_version: str`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `history_identity: ArtifactIdentity` | — |
+| `eligible: bool` | — |
+| `blockers: tuple[MigrationBlocker, ...]` | — |
+| `reissue_audio_renders: bool` | — |
+| `archive_reproducibility_path: str \| None` | — |
+| `archive_generation_path: str \| None` | — |
+| `archive_optional_supplement_path: str \| None` | — |
+| `target_score_version: str` | — |
+| `target_package_version: str` | — |
 
 **この型を使う操作 / Used by** [plan_native_ostfp_migration](migrate.md#plan_native_ostfp_migration)
 
@@ -1400,10 +1570,12 @@ OstfpGenerationReissuePlan
 
 **公開メンバー / Members**
 
-- `plan: NativeOstfpMigrationPlan`
-- `contexts: tuple[HistoricalGenerationContext, ...]`
-- `requests: tuple[HistoricalGenerationRequest, ...]`
-- `candidates: tuple[HistoricalGenerationCandidate, ...]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `plan: NativeOstfpMigrationPlan` | — |
+| `contexts: tuple[HistoricalGenerationContext, ...]` | — |
+| `requests: tuple[HistoricalGenerationRequest, ...]` | — |
+| `candidates: tuple[HistoricalGenerationCandidate, ...]` | — |
 
 **この型を使う操作 / Used by** [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue)
 
@@ -1423,10 +1595,12 @@ OstfpMigrationEvidence
 
 **公開メンバー / Members**
 
-- `path: str`
-- `original: ByteSequence`
-- `identity: ArtifactIdentity`
-- `resources: tuple[OstfpMigrationEvidenceResource, ...]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `path: str` | — |
+| `original: ByteSequence` | — |
+| `identity: ArtifactIdentity` | — |
+| `resources: tuple[OstfpMigrationEvidenceResource, ...]` | — |
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L94)
 
@@ -1444,9 +1618,11 @@ OstfpMigrationEvidenceBinding
 
 **公開メンバー / Members**
 
-- `asset_id: str`
-- `asset_path: str`
-- `original: ByteSequence`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `asset_id: str` | — |
+| `asset_path: str` | — |
+| `original: ByteSequence` | — |
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L75)
 
@@ -1464,8 +1640,10 @@ OstfpMigrationEvidenceExtraction
 
 **公開メンバー / Members**
 
-- `plan: NativeOstfpMigrationPlan`
-- `evidence: tuple[OstfpMigrationEvidence, ...]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `plan: NativeOstfpMigrationPlan` | — |
+| `evidence: tuple[OstfpMigrationEvidence, ...]` | — |
 
 **この型を使う操作 / Used by** [extract_ostfp_migration_evidence](migrate.md#extract_ostfp_migration_evidence)
 
@@ -1485,14 +1663,16 @@ OstfpMigrationEvidenceResource
 
 **公開メンバー / Members**
 
-- `resource_id: str`
-- `resource_kind: str`
-- `kind: str`
-- `uri: str`
-- `identity: ArtifactIdentity`
-- `media_type: str`
-- `dependencies: tuple[str, ...]`
-- `binding: OstfpMigrationEvidenceBinding | None`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `resource_id: str` | — |
+| `resource_kind: str` | — |
+| `kind: str` | — |
+| `uri: str` | — |
+| `identity: ArtifactIdentity` | — |
+| `media_type: str` | — |
+| `dependencies: tuple[str, ...]` | — |
+| `binding: OstfpMigrationEvidenceBinding \| None` | — |
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L82)
 
@@ -1794,10 +1974,12 @@ RestoredDraftMigrationSource
 
 **公開メンバー / Members**
 
-- `original: ByteSequence`
-- `history_id: str`
-- `output: ByteSequence`
-- `output_identity: ArtifactIdentity`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `history_id: str` | — |
+| `output: ByteSequence` | — |
+| `output_identity: ArtifactIdentity` | — |
 
 **この型を使う操作 / Used by** [append_candidate_history_snapshot](migrate.md#append_candidate_history_snapshot) · [restore_candidate_history_snapshot](migrate.md#restore_candidate_history_snapshot) · [restore_candidate_migration_source](migrate.md#restore_candidate_migration_source) · [restore_draft_history_snapshot](migrate.md#restore_draft_history_snapshot) · [restore_draft_migration_source](migrate.md#restore_draft_migration_source)
 
@@ -1817,11 +1999,13 @@ ScoreProjection
 
 **公開メンバー / Members**
 
-- `original_package: ByteSequence`
-- `output: ByteSequence`
-- `omitted_member_paths: tuple[str, ...]`
-- `unresolved_external_asset_ids: tuple[str, ...]`
-- `direction: str`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original_package: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `omitted_member_paths: tuple[str, ...]` | — |
+| `unresolved_external_asset_ids: tuple[str, ...]` | — |
+| `direction: str` | — |
 
 **この型を使う操作 / Used by** [project_ostfp_to_score](migrate.md#project_ostfp_to_score)
 

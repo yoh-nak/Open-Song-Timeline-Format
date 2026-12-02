@@ -11,6 +11,24 @@ Inspeccionar y reanudar sesiones
 
 [Índice del lenguaje](README.md)
 
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [attach_draft_session_snapshot](#attach_draft_session_snapshot) | Prepara el mismo material inicial para todos los músicos. | Crea una instantánea de sesión preparada y adjúntala al paquete conservando sus demás miembros. |
+| [author_baseline_prepared_session](#author_baseline_prepared_session) | Prepara una partitura común para participantes que usan 5.4. | Crea una instantánea preparada 0.7 que vincula participantes y partitura sin fijar una posición inicial. |
+| [author_draft_session_snapshot](#author_draft_session_snapshot) | Prepara el mismo material inicial para todos los músicos. | Crea una instantánea de sesión preparada y adjúntala al paquete conservando sus demás miembros. |
+| [BaselinePreparedSession](#baselinepreparedsession) | Prepara una partitura común para participantes que usan 5.4. | Crea una instantánea preparada 0.7 que vincula participantes y partitura sin fijar una posición inicial. |
+| [commit_baseline_session_state_event](#commit_baseline_session_state_event) | Registra los cambios de sesión para recuperarlos al reiniciar. | Inicializa un historial, confirma los eventos aceptados y recupera los cambios registrados. |
+| [DraftSessionSnapshotVerification](#draftsessionsnapshotverification) | Comprueba que la instantánea de sesión corresponde al proyecto antes de reproducirlo. | Verifica su vínculo con los materiales aportados. |
+| [ExternalOstfSession](#externalostfsession) | Compartir una canción entre varias extensiones de un DAW sin integración OSTF. | Usar un gestor para las vistas acotadas, las ediciones con control de revisión, deshacer y guardar con condición. |
+| [initialize_baseline_session_history](#initialize_baseline_session_history) | Registra los cambios de sesión para recuperarlos al reiniciar. | Inicializa un historial, confirma los eventos aceptados y recupera los cambios registrados. |
+| [inspect_baseline_session_state_event](#inspect_baseline_session_state_event) | Decide si se puede aceptar un cambio de estado de un participante. | Coteja el evento 0.7 con la revisión que conserva el anfitrión. |
+| [inspect_score_performance_plan_route](#inspect_score_performance_plan_route) | Consulta el orden de los compases en una canción con repeticiones o saltos. | Relaciona las posiciones de la partitura con el orden de ejecución mediante las Visits y los intervalos del plan finito guardado. |
+| [project_draft_session_lifecycle_to_baseline](#project_draft_session_lifecycle_to_baseline) | Permite que otro participante verifique una sesión proyectada para un anfitrión 5.4. | Reemite el historial de estados en la versión 0.7. Para verificar la proyección, aporta la lista de participantes por separado. |
+| [read_baseline_session_history](#read_baseline_session_history) | Registra los cambios de sesión para recuperarlos al reiniciar. | Inicializa un historial, confirma los eventos aceptados y recupera los cambios registrados. |
+| [verify_baseline_session_state_history](#verify_baseline_session_state_history) | Verifica el estado de una sesión con los registros de inicio y parada. | En 0.7, deriva el estado de una instantánea preparada de confianza y sus eventos. En el borrador, contrástalo con los permisos autenticados por el anfitrión. |
+| [verify_draft_session_lifecycle](#verify_draft_session_lifecycle) | Verifica el estado de una sesión con los registros de inicio y parada. | En 0.7, deriva el estado de una instantánea preparada de confianza y sus eventos. En el borrador, contrástalo con los permisos autenticados por el anfitrión. |
+| [verify_draft_session_snapshot](#verify_draft_session_snapshot) | Comprueba que la instantánea de sesión corresponde al proyecto antes de reproducirlo. | Verifica su vínculo con los materiales aportados. |
+
 ## attach_draft_session_snapshot
 
 [EN](../../../../en/sdk/reference/python/sessions.md#attach_draft_session_snapshot) · [JA](../../../../ja/sdk/reference/python/sessions.md#attach_draft_session_snapshot) · [ZH](../../../../zh/sdk/reference/python/sessions.md#attach_draft_session_snapshot)
@@ -91,13 +109,15 @@ BaselinePreparedSession
 
 **Miembros públicos**
 
-- `original: ByteSequence`
-- `original_identity: ArtifactIdentity`
-- `output: ByteSequence`
-- `output_identity: ArtifactIdentity`
-- `score_identity: ArtifactIdentity`
-- `source_archive_identity: ArtifactIdentity`
-- `anchor: dict[str, object]`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `original_identity: ArtifactIdentity` | — |
+| `output: ByteSequence` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `score_identity: ArtifactIdentity` | — |
+| `source_archive_identity: ArtifactIdentity` | — |
+| `anchor: dict[str, object]` | — |
 
 **Usado por** [author_baseline_prepared_session](sessions.md#author_baseline_prepared_session)
 
@@ -137,15 +157,53 @@ DraftSessionSnapshotVerification
 
 **Miembros públicos**
 
-- `original: ByteSequence`
-- `binding: dict[str, object]`
-- `anchor: dict[str, object]`
-- `visits: tuple[dict[str, object], ...]`
-- `visit_segments: tuple[dict[str, object], ...]`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `binding: dict[str, object]` | — |
+| `anchor: dict[str, object]` | — |
+| `visits: tuple[dict[str, object], ...]` | — |
+| `visit_segments: tuple[dict[str, object], ...]` | — |
 
 **Usado por** [verify_draft_session_snapshot](sessions.md#verify_draft_session_snapshot)
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_session.py#L251)
+
+## ExternalOstfSession
+
+[EN](../../../../en/sdk/reference/python/sessions.md#externalostfsession) · [JA](../../../../ja/sdk/reference/python/sessions.md#externalostfsession) · [ZH](../../../../zh/sdk/reference/python/sessions.md#externalostfsession)
+
+**Cuándo usarla**　Compartir una canción entre varias extensiones de un DAW sin integración OSTF.
+
+**Qué se obtiene**　Usar un gestor para las vistas acotadas, las ediciones con control de revisión, deshacer y guardar con condición.
+
+**Área de OSTF**　[Extensiones de DAW](../../../../../OVERVIEW.es.md#daw-extensions)
+
+Gestiona un archivo externo abierto. El llamador serializa todas las llamadas.
+
+~~~python
+ExternalOstfSession
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `__init__(self, instance_id: str, original: ByteSequence, project: Projector, compare_and_replace: Replace \| None=None) -> None` | — |
+| `revision: int (property)` | — |
+| `saved_revision: int (property)` | — |
+| `join(self, scope: str, edits: Mapping[str, Edit] \| None=None) -> ProjectSyncSnapshot` | Registra únicamente el alcance y los controladores validados que autoriza el gestor. |
+| `notice(self, subscription_id: str, after_revision: int) -> dict[str, str \| int] \| None` | — |
+| `read(self, subscription_id: str, minimum_revision: int) -> ProjectSyncSnapshot` | Leer la vista autorizada para la suscripción en la revisión solicitada o en una posterior. |
+| `leave(self, subscription_id: str) -> None` | — |
+| `apply(self, subscription_id: str, revision: int, proposal_id: str, operation: str, payload: ByteSequence) -> int` | Aplica una propuesta confirmada mediante su controlador autorizado. |
+| `undo(self) -> int` | Se cancelan las ediciones antes de la confirmación y se recuperan después. Deshace la última edición confirmada y crea una nueva revisión. Solo para el gestor. |
+| `redo(self) -> int` | Rehace una edición deshecha como nueva revisión. Solo para el gestor. |
+| `export_snapshot(self) -> tuple[int, ByteSequence]` | Devuelve la revisión actual completa para una exportación explícita. Solo para el gestor. |
+| `save(self) -> int` | Guarda mediante el adaptador enlazado de comparación y reemplazo atómicos. Solo para el gestor. |
+| `close(self) -> None` | Detener el gestor y revocar todas las suscripciones. |
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_external_session.py#L13) · [Contrato de la operación](../../API_REFERENCE.md#share-an-external-ostf-session)
 
 ## initialize_baseline_session_history
 

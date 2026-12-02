@@ -11,6 +11,12 @@
 
 [当前编程语言索引](README.md)
 
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [ByteError](#byteerror) | 按读取失败原因分别处理错误。 | 用稳定的诊断码区分超过上限、输入无效等错误，决定如何说明或重试。 |
+| [ByteSequence](#bytesequence) | 检查或编辑文档时保留原始字节。 | 在指定上限内保留原始字节，以后可按区间读取。 |
+| [sha256](#sha256) | 在 Rust 中计算摘要以核对原始素材。 | 取得 32 字节的 SHA-256 摘要，与已知摘要比较。 |
+
 ## ByteError
 
 [EN](../../../../en/sdk/reference/rust/bytes.md#byteerror) · [JA](../../../../ja/sdk/reference/rust/bytes.md#byteerror) · [ES](../../../../es/sdk/reference/rust/bytes.md#byteerror)
@@ -29,17 +35,19 @@ pub enum ByteError
 
 **公开成员**
 
-- `InvalidArgument`
-- `ResourceLimit`
-- `OutOfBounds`
-- `InvalidPackageHeader`
-- `UnsupportedFormat`
-- `InvalidManifest`
-- `InvalidStructure`
-- `UnresolvedResource`
-- `StaleArtifact`
-- `CryptoUnavailable`
-- `pub fn code(self) -> &'static str` — 通过应用程序识别错误代码获取处理失败的原因。
+| 声明 | 说明 |
+|---|---|
+| `InvalidArgument` | — |
+| `ResourceLimit` | — |
+| `OutOfBounds` | — |
+| `InvalidPackageHeader` | — |
+| `UnsupportedFormat` | — |
+| `InvalidManifest` | — |
+| `InvalidStructure` | — |
+| `UnresolvedResource` | — |
+| `StaleArtifact` | — |
+| `CryptoUnavailable` | — |
+| `pub fn code(self) -> &'static str` | 通过应用程序识别错误代码获取处理失败的原因。 |
 
 **使用的** [decode_ostfp_manifest_json](archive.md#decode_ostfp_manifest_json) · [elapsed_sample_frames](score.md#elapsed_sample_frames) · [elapsed_score_seconds](score.md#elapsed_score_seconds) · [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) · [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix)
 
@@ -63,10 +71,12 @@ pub struct ByteSequence(Vec<u8>)
 
 **公开成员**
 
-- `pub fn capture(source: &[u8], max_byte_length: u64) -> Result<Self, ByteError>` — 获得输入的字符在上限内,随后编辑保持独立的原文。 查找一个独立的副本后检查明确的比特限制。
-- `pub fn byte_length(&self) -> u64` — 查看资产和原始字符的数量,并确定要阅读的范围。
-- `pub fn as_bytes(&self) -> &[u8]` — 将保留的内容视为用于叙利亚列或比较的字符串。所有权遵守宣言。 借用准确的原始比特,而无需提供可变的访问。
-- `pub fn copy_range( &self, offset: u64, length: u64, max_result_bytes: u64, ) -> Result<Vec<u8>, ByteError>` — 取出原件指定范围,用来部分阅读和转让资产。 复制半开放间隔,无粘贴或折叠。
+| 声明 | 说明 |
+|---|---|
+| `pub fn capture(source: &[u8], max_byte_length: u64) -> Result<Self, ByteError>` | 获得输入的字符在上限内,随后编辑保持独立的原文。 查找一个独立的副本后检查明确的比特限制。 |
+| `pub fn byte_length(&self) -> u64` | 查看资产和原始字符的数量,并确定要阅读的范围。 |
+| `pub fn as_bytes(&self) -> &[u8]` | 将保留的内容视为用于叙利亚列或比较的字符串。所有权遵守宣言。 借用准确的原始比特,而无需提供可变的访问。 |
+| `pub fn copy_range( &self, offset: u64, length: u64, max_result_bytes: u64, ) -> Result<Vec<u8>, ByteError>` | 取出原件指定范围,用来部分阅读和转让资产。 复制半开放间隔,无粘贴或折叠。 |
 
 **使用的** [elapsed_sample_frames](score.md#elapsed_sample_frames) · [inspect_score_overview](score.md#inspect_score_overview) · [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route) · [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
 

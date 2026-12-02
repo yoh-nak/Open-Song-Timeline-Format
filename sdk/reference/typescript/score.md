@@ -6,6 +6,51 @@
 
 [言語別索引 / Index](README.md)
 
+| API | 使う場面 / When to use | 得られるもの / Outcome |
+|---|---|---|
+| [addCoreSubtitle](#addcoresubtitle) | 副題が未設定の譜面に副題を付けたい | 副題を追加した譜面またはプロジェクトのバイト列を得られる。 |
+| [CoreInspection](#coreinspection) | 単体譜面の基本情報を表示し、読み込んだ原本も保持したい | 対応するCoreの曲名・版・PPQと、変更前のバイト列を参照できる。 |
+| [CoreLyricWindow](#corelyricwindow) | 選んだ歌唱区間を歌詞付きで別のエディターに渡したい | 歌詞のないノートも含む音列、対応グループ、ユニットIDから文字列を引く辞書を得られる。 |
+| [CoreSubtitleEditPreview](#coresubtitleeditpreview) | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 |
+| [CoreSubtitlePresenceEditPreview](#coresubtitlepresenceeditpreview) | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 |
+| [CoreTakeGroupDiagnostic](#coretakegroupdiagnostic) | テイク切替前に、保存された候補と採用Compが整合しているか確かめたい | テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。 |
+| [CoreTitleEditPreview](#coretitleeditpreview) | 曲名変更を確定する前に、元データと変更後の影響を比較したい | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 |
+| [CoreVisitNote](#corevisitnote) | 同じ元ノートの複数の演奏をピアノロール上で区別したい | Visit IDと演奏位置で各出現を区別し、noteから元クリップ・元ノートIDと編集前の区間をたどれる。 |
+| [CoreWindowAlignment](#corewindowalignment) | ひとつの音節を複数音で歌う場所を表示したい | 区間外の音も含む元のノートID列と歌詞ユニットID列、指定があれば声部IDを得られる。 |
+| [CoreWindowMidiEvent](#corewindowmidievent) | 同じ時刻の操作をメッセージ種別ごとに表示し、チャンネル指定や対象ノートを確認したい | スコア上の位置、クリップからの位置、その種類の生値、記録があればチャンネル・順序・対象ノートIDを読める。 |
+| [CoreWindowNote](#corewindownote) | ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい | 選択区間に重なる有効なノートの所属トラック・クリップ、音高または打楽器スロット、元の開始・終了tickを読める。選択前から伸びている音も含む。 |
+| [CoreWindowPhoneme](#corewindowphoneme) | 作者が記録した音素を、別のエディターへ時刻付きで渡したい | 記号と表記体系、ユニットID、任意のノートID、時刻、同時刻に指定された順序を読める。 |
+| [DraftTimeCoordinate](#drafttimecoordinate) | 草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい | 保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。 |
+| [evaluateDraftCoreTimeMap](#evaluatedraftcoretimemap) | 草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい | 保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。 |
+| [evaluateDraftOstfpTimeMap](#evaluatedraftostfptimemap) | 草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい | 保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。 |
+| [inspectCore](#inspectcore) | 単体譜面の基本情報を表示し、読み込んだ原本も保持したい | 対応するCoreの曲名・版・PPQと、変更前のバイト列を参照できる。 |
+| [inspectCoreMigrationSource](#inspectcoremigrationsource) | 旧版Scoreを移行する前に何が引っかかるか知りたい | 原本、版、素材宣言、移行を妨げる項目を確認できる。 |
+| [inspectNativeCoreCandidate](#inspectnativecorecandidate) | 6.0.0の単体Scoreを版指定で読みたい | 6.0.0のヘッダーと対応範囲を検査し、原本と基本情報を取り出せる。 |
+| [inspectNativeCoreDraft](#inspectnativecoredraft) | 初期の実験版Coreを開きたい | 草案の識別子に対応する読取経路で、原本と譜面概要を得られる。 |
+| [inspectSuppliedCoreResource](#inspectsuppliedcoreresource) | 単体スコアに記録した素材IDと受け取ったファイルを照合したい | 指定した素材のURIと実バイトのハッシュを取得できる。保存済みのハッシュと異なるファイルは診断で識別できる。 |
+| [previewCoreSubtitleAddition](#previewcoresubtitleaddition) | 副題を持たない曲に副題を追加する前に変更案を確認したい | 追加操作のプレビューを得て、元の識別情報と照合できる。 |
+| [previewCoreSubtitleEdit](#previewcoresubtitleedit) | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 |
+| [previewCoreSubtitleRemoval](#previewcoresubtitleremoval) | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 |
+| [previewCoreTitleEdit](#previewcoretitleedit) | 曲名変更を確定する前に、元データと変更後の影響を比較したい | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 |
+| [readCoreLyricWindow](#readcorelyricwindow) | 歌唱エディターで選択したトラックの歌詞をノートに重ねたい | 区間に重なる音と、各音節がどの音にまたがるかを元のIDでたどれる。 |
+| [readCoreMidiEventWindow](#readcoremidieventwindow) | コントローラーレーンに選択クリップのCC、アフタータッチ、ベンドなどの打点を表示したい | 指定した元スコア区間に記録された操作を、MIDI保存値と元の位置で得られる。 |
+| [readCoreNoteWindow](#readcorenotewindow) | ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい | 選択区間に重なる有効なノートの所属トラック・クリップ、音高または打楽器スロット、元の開始・終了tickを読める。選択前から伸びている音も含む。 |
+| [readCorePhonemeWindow](#readcorephonemewindow) | 歌唱エディターでノートに先行する子音の位置を表示したい | 音素ごとにスコア上の完全な区間、クリップからの位置、歌詞ユニットを取得できる。 |
+| [readCoreVisitNoteWindow](#readcorevisitnotewindow) | 同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい | 演奏区間に重なるノートについて、Visit ID、元の譜面位置・音高または打楽器スロットと、トラック別の固定演奏・無音とカットを反映した演奏上の開始・終了tickを得られる。 |
+| [removeCoreSubtitle](#removecoresubtitle) | 保存済みの副題を取り除きたい | 副題のフィールドを削除した出力を得られる。 |
+| [replaceCandidateCoreTitle](#replacecandidatecoretitle) | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 |
+| [replaceCoreSubtitle](#replacecoresubtitle) | 保存済みの副題を新しい表記に直したい | 対象の副題を置き換えた出力を得られる。 |
+| [replaceCoreTitle](#replacecoretitle) | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 |
+| [setCandidateCoreSubtitle](#setcandidatecoresubtitle) | 6.0の単体Scoreまたは対応するパッケージで副題を設定したい | 対応する副題編集の結果を、元の入力と別の出力として取得できる。 |
+| [validateCandidateCoreTakeGroups](#validatecandidatecoretakegroups) | テイク切替前に、保存された候補と採用Compが整合しているか確かめたい | テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。 |
+| [validateCoreInterchange](#validatecoreinterchange) | 譜面に記録された外部形式の元資料と対象を確認したい | 元資料の参照・ダイジェストと対象を検査し、必要な資源や保留対象を特定できる。 |
+| [validateCoreResourceStructure](#validatecoreresourcestructure) | 単体Scoreの資源宣言に問題がある箇所を利用者へ示したい | 対象の資源行を検査し、構造の問題を診断位置からたどれる。 |
+| [validateCoreSongReferences](#validatecoresongreferences) | 曲情報から指定した旋律トラックや歌詞文書を参照できるか確かめたい | 検査対象のSong参照が解決するかを確認できる。 |
+| [validateCoreSpecialTrackReferences](#validatecorespecialtrackreferences) | 専用トラックを開く前に、その参照先を確かめたい | 専用トラックの参照を検査し、対応する声部や文書等を結び付けられるかを判断できる。 |
+| [validateCoreTakeGroups](#validatecoretakegroups) | テイク切替前に、保存された候補と採用Compが整合しているか確かめたい | テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。 |
+| [validateCoreVocalReferences](#validatecorevocalreferences) | 歌詞・声部・ノートの対応を歌唱ソフトへ渡す前に点検したい | 検査対象の歌唱参照が譜面内の対象と一致するかを確認できる。 |
+| [validateNativeOstfpHistory](#validatenativeostfphistory) | パッケージに残された変更履歴を検査したい | 履歴項目と保存された対象との対応を追い、不整合を見つけられる。 |
+
 ## addCoreSubtitle
 
 **使う場面 / When to use**　副題が未設定の譜面に副題を付けたい。
@@ -40,11 +85,13 @@ CoreInspection
 
 **公開メンバー / Members**
 
-- `original: ByteSequence`
-- `format: "OSTF"`
-- `version: Version`
-- `title: string`
-- `ppq: number`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `format: "OSTF"` | — |
+| `version: Version` | — |
+| `title: string` | — |
+| `ppq: number` | — |
 
 **この型を使う操作 / Used by** [inspectCore](score.md#inspectcore) · [inspectNativeCoreCandidate](score.md#inspectnativecorecandidate) · [inspectNativeCoreDraft](score.md#inspectnativecoredraft) · [migrateCoreToNativeDraft](migrate.md#migratecoretonativedraft) · [migrateCoreWithSuppliedResources](migrate.md#migratecorewithsuppliedresources)
 
@@ -66,9 +113,11 @@ CoreLyricWindow
 
 **公開メンバー / Members**
 
-- `notes: readonly CoreWindowNote[]`
-- `alignments: readonly CoreWindowAlignment[]`
-- `unitText: Readonly<Record<string, string>>`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `notes: readonly CoreWindowNote[]` | — |
+| `alignments: readonly CoreWindowAlignment[]` | — |
+| `unitText: Readonly<Record<string, string>>` | — |
 
 **この型を使う操作 / Used by** [readCoreLyricWindow](score.md#readcorelyricwindow)
 
@@ -88,11 +137,13 @@ CoreSubtitleEditPreview
 
 **公開メンバー / Members**
 
-- `originalIdentity: Readonly<ArtifactIdentity>`
-- `resultIdentity: Readonly<ArtifactIdentity>`
-- `previousSubtitle: string`
-- `nextSubtitle: string`
-- `changedPointers: readonly "/song/subtitle"[]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `originalIdentity: Readonly<ArtifactIdentity>` | — |
+| `resultIdentity: Readonly<ArtifactIdentity>` | — |
+| `previousSubtitle: string` | — |
+| `nextSubtitle: string` | — |
+| `changedPointers: readonly "/song/subtitle"[]` | — |
 
 **この型を使う操作 / Used by** [previewCoreSubtitleEdit](score.md#previewcoresubtitleedit)
 
@@ -112,8 +163,10 @@ CoreSubtitlePresenceEditPreview
 
 **公開メンバー / Members**
 
-- `previousSubtitle: string | null`
-- `nextSubtitle: string | null`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `previousSubtitle: string \| null` | — |
+| `nextSubtitle: string \| null` | — |
 
 **この型を使う操作 / Used by** [previewCoreSubtitleAddition](score.md#previewcoresubtitleaddition) · [previewCoreSubtitleRemoval](score.md#previewcoresubtitleremoval)
 
@@ -133,8 +186,10 @@ CoreTakeGroupDiagnostic
 
 **公開メンバー / Members**
 
-- `code: "invalid-id" | "duplicate-id" | "unresolved-track" | "unresolved-active-comp" | TakeSelectionDiagnosticCode | TakeGroupReferenceCode | TakeIntervalCode | VisitOverrideCode | ClipChoiceDiagnosticCode`
-- `pointer: string`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `code: "invalid-id" \| "duplicate-id" \| "unresolved-track" \| "unresolved-active-comp" \| TakeSelectionDiagnosticCode \| TakeGroupReferenceCode \| TakeIntervalCode \| VisitOverrideCode \| ClipChoiceDiagnosticCode` | — |
+| `pointer: string` | — |
 
 **この型を使う操作 / Used by** [validateCandidateCoreTakeGroups](score.md#validatecandidatecoretakegroups) · [validateCoreTakeGroups](score.md#validatecoretakegroups)
 
@@ -154,11 +209,13 @@ CoreTitleEditPreview
 
 **公開メンバー / Members**
 
-- `originalIdentity: Readonly<ArtifactIdentity>`
-- `resultIdentity: Readonly<ArtifactIdentity>`
-- `previousTitle: string`
-- `nextTitle: string`
-- `changedPointers: readonly "/song/title"[]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `originalIdentity: Readonly<ArtifactIdentity>` | — |
+| `resultIdentity: Readonly<ArtifactIdentity>` | — |
+| `previousTitle: string` | — |
+| `nextTitle: string` | — |
+| `changedPointers: readonly "/song/title"[]` | — |
 
 **この型を使う操作 / Used by** [previewCoreTitleEdit](score.md#previewcoretitleedit)
 
@@ -184,10 +241,12 @@ CoreVisitNote
 
 **公開メンバー / Members**
 
-- `visitId: string`
-- `note: CoreWindowNote`
-- `performanceStartTick: number`
-- `performanceEndTick: number`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `visitId: string` | — |
+| `note: CoreWindowNote` | — |
+| `performanceStartTick: number` | — |
+| `performanceEndTick: number` | — |
 
 **この型を使う操作 / Used by** [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow)
 
@@ -213,10 +272,12 @@ CoreWindowAlignment
 
 **公開メンバー / Members**
 
-- `id: string`
-- `unitIds: readonly string[]`
-- `noteIds: readonly string[]`
-- `voiceId?: string`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `id: string` | — |
+| `unitIds: readonly string[]` | — |
+| `noteIds: readonly string[]` | — |
+| `voiceId?: string` | — |
 
 [宣言 / Source](../../../sdk/typescript/src/validation.ts#L1795)
 
@@ -256,15 +317,17 @@ CoreWindowNote
 
 **公開メンバー / Members**
 
-- `trackId: string`
-- `clipId: string`
-- `id: string`
-- `startTick: number`
-- `endTick: number`
-- `pitch?: number`
-- `soundSlotId?: string`
-- `velocity?: number`
-- `probability: number`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `trackId: string` | — |
+| `clipId: string` | — |
+| `id: string` | — |
+| `startTick: number` | — |
+| `endTick: number` | — |
+| `pitch?: number` | — |
+| `soundSlotId?: string` | — |
+| `velocity?: number` | — |
+| `probability: number` | — |
 
 **この型を使う操作 / Used by** [readCoreNoteWindow](score.md#readcorenotewindow)
 
@@ -290,16 +353,18 @@ CoreWindowPhoneme
 
 **公開メンバー / Members**
 
-- `id: string`
-- `unitId: string`
-- `noteId?: string`
-- `alphabet: "ipa" | "xsampa" | "arpabet" | "other"`
-- `namespace?: string`
-- `symbol: string`
-- `clipOffsetTick: number`
-- `startTick: number`
-- `endTick: number`
-- `order?: number`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `id: string` | — |
+| `unitId: string` | — |
+| `noteId?: string` | — |
+| `alphabet: "ipa" \| "xsampa" \| "arpabet" \| "other"` | — |
+| `namespace?: string` | — |
+| `symbol: string` | — |
+| `clipOffsetTick: number` | — |
+| `startTick: number` | — |
+| `endTick: number` | — |
+| `order?: number` | — |
 
 **この型を使う操作 / Used by** [readCorePhonemeWindow](score.md#readcorephonemewindow)
 
@@ -319,8 +384,10 @@ DraftTimeCoordinate
 
 **公開メンバー / Members**
 
-- `numerator: number`
-- `denominator: number`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `numerator: number` | — |
+| `denominator: number` | — |
 
 **この型を使う操作 / Used by** [evaluateDraftCoreTimeMap](score.md#evaluatedraftcoretimemap) · [evaluateDraftOstfpTimeMap](score.md#evaluatedraftostfptimemap)
 

@@ -1,4 +1,12 @@
 {
+  "apiReferenceTables": {
+    "branch": "develop",
+    "baseCommit": "32f69639",
+    "status": "localized-reference-tables-verified",
+    "scope": "API names, use cases and outcomes in A–Z, area and topic tables for five bindings and four reader editions. Declaration and public member tables.",
+    "verification": "GFM parsed 180 topic pages and checked 8640 task and area rows against their A–Z entries. Checked 60039 API reference links and anchors, and rendered the Japanese Lite area at desktop and mobile widths.",
+    "next": "Resume the SDK work described in ostfAiConnection."
+  },
   "ostfAiConnection": {
     "branch": "develop",
     "baseCommit": "7dd51505",

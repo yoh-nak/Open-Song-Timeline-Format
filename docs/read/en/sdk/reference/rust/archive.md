@@ -10,6 +10,26 @@ Open packages and resolve resources
 
 [Binding index](README.md)
 
+| API | When to use | What you get |
+|---|---|---|
+| [decode_ostfp_manifest_json](#decode_ostfp_manifest_json) | Locate a score and its assets using the Manifest in a ZIP. | Use strictly parsed declarations to check member and resource bindings. |
+| [inspect_ostfp_manifest_bindings](#inspect_ostfp_manifest_bindings) | Compare Manifest declarations with actual files before extraction or reuse. | Use verified member bindings to access the score or explicitly bound resources. |
+| [inspect_ostfp_prefix](#inspect_ostfp_prefix) | Recognize the leading entries of an OSTFP archive during file detection. | Read the recognition result for mimetype and Manifest. Full member verification is a separate operation. |
+| [inspect_ostfp_stored_zip](#inspect_ostfp_stored_zip) | Read scores and assets from a ZIP while checking their headers against their data. | Access inspected members using the entry point for stored ZIP32, Deflate ZIP32 or the supported ZIP64 subset. |
+| [inspect_ostfp_zip](#inspect_ostfp_zip) | Read scores and assets from a ZIP while checking their headers against their data. | Access inspected members using the entry point for stored ZIP32, Deflate ZIP32 or the supported ZIP64 subset. |
+| [inspect_ostfp_zip32](#inspect_ostfp_zip32) | Read scores and assets from a ZIP while checking their headers against their data. | Access inspected members using the entry point for stored ZIP32, Deflate ZIP32 or the supported ZIP64 subset. |
+| [OstfpManifestProjection](#ostfpmanifestprojection) | Locate a score and its assets using the Manifest in a ZIP. | Use strictly parsed declarations to check member and resource bindings. |
+| [OstfpMemberDeclaration](#ostfpmemberdeclaration) | Locate one member in a ZIP and inspect its size. | Identify the member by path for reading or comparison with its declaration. |
+| [OstfpPrefixInspection](#ostfpprefixinspection) | Recognize the leading entries of an OSTFP archive during file detection. | Read the recognition result for mimetype and Manifest. Full member verification is a separate operation. |
+| [OstfpPreparedRoute](#ostfppreparedroute) | Choose a playback route while preparing a session. | Consult the saved route declarations to determine the start position and route. |
+| [OstfpPreparedRouteDetails](#ostfppreparedroutedetails) | Choose a playback route while preparing a session. | Consult the saved route declarations to determine the start position and route. |
+| [OstfpPreparedSegment](#ostfppreparedsegment) | Map the playback cursor to the score around a jump. | Convert positions using the interval's score start, playback start and length. |
+| [OstfpPreparedVisit](#ostfppreparedvisit) | Identify the current pass when playback visits a bar twice. | Use the Visit ID to distinguish the occurrence in playback order. |
+| [OstfpStoredMember](#ostfpstoredmember) | Locate one member in a ZIP and inspect its size. | Identify the member by path for reading or comparison with its declaration. |
+| [OstfpStoredZipInspection](#ostfpstoredzipinspection) | Read scores and assets from a ZIP while checking their headers against their data. | Access inspected members using the entry point for stored ZIP32, Deflate ZIP32 or the supported ZIP64 subset. |
+| [OstfpVerifiedBindings](#ostfpverifiedbindings) | Compare Manifest declarations with actual files before extraction or reuse. | Use verified member bindings to access the score or explicitly bound resources. |
+| [verify_ostfp_manifest_members](#verify_ostfp_manifest_members) | Compare Manifest declarations with actual files before extraction or reuse. | Use verified member bindings to access the score or explicitly bound resources. |
+
 ## decode_ostfp_manifest_json
 
 [JA](../../../../ja/sdk/reference/rust/archive.md#decode_ostfp_manifest_json) · [ES](../../../../es/sdk/reference/rust/archive.md#decode_ostfp_manifest_json) · [ZH](../../../../zh/sdk/reference/rust/archive.md#decode_ostfp_manifest_json)
@@ -148,14 +168,16 @@ pub struct OstfpManifestProjection
 
 **Public members**
 
-- `package_format: String`
-- `package_version: String`
-- `score_format: String`
-- `score_version: String`
-- `score: OstfpMemberDeclaration`
-- `documents: Vec<OstfpMemberDeclaration>`
-- `assets: Vec<OstfpMemberDeclaration>`
-- `history: Vec<OstfpMemberDeclaration>`
+| Declaration | Description |
+|---|---|
+| `package_format: String` | — |
+| `package_version: String` | — |
+| `score_format: String` | — |
+| `score_version: String` | — |
+| `score: OstfpMemberDeclaration` | — |
+| `documents: Vec<OstfpMemberDeclaration>` | — |
+| `assets: Vec<OstfpMemberDeclaration>` | — |
+| `history: Vec<OstfpMemberDeclaration>` | — |
 
 **Used by** [decode_ostfp_manifest_json](archive.md#decode_ostfp_manifest_json) · [verify_ostfp_manifest_members](archive.md#verify_ostfp_manifest_members)
 
@@ -179,9 +201,11 @@ pub struct OstfpMemberDeclaration
 
 **Public members**
 
-- `path: String`
-- `sha256: [u8; 32]`
-- `byte_length: Option<u64>`
+| Declaration | Description |
+|---|---|
+| `path: String` | — |
+| `sha256: [u8; 32]` | — |
+| `byte_length: Option<u64>` | — |
 
 [Declaration](../../../../../../sdk/rust/src/manifest.rs#L8)
 
@@ -203,7 +227,9 @@ pub struct OstfpPrefixInspection
 
 **Public members**
 
-- `original: ByteSequence`
+| Declaration | Description |
+|---|---|
+| `original: ByteSequence` | — |
 
 **Used by** [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix)
 
@@ -227,8 +253,10 @@ pub struct OstfpPreparedRoute
 
 **Public members**
 
-- `anchor_index: usize`
-- `visits: Vec<OstfpPreparedVisit>`
+| Declaration | Description |
+|---|---|
+| `anchor_index: usize` | — |
+| `visits: Vec<OstfpPreparedVisit>` | — |
 
 [Declaration](../../../../../../sdk/rust/src/manifest.rs#L48)
 
@@ -250,8 +278,10 @@ pub struct OstfpPreparedRouteDetails
 
 **Public members**
 
-- `route: OstfpPreparedRoute`
-- `visit_segments: Vec<Vec<OstfpPreparedSegment>>`
+| Declaration | Description |
+|---|---|
+| `route: OstfpPreparedRoute` | — |
+| `visit_segments: Vec<Vec<OstfpPreparedSegment>>` | — |
 
 [Declaration](../../../../../../sdk/rust/src/manifest.rs#L63)
 
@@ -273,9 +303,11 @@ pub struct OstfpPreparedSegment
 
 **Public members**
 
-- `source_start_tick: u64`
-- `performance_start_tick: u64`
-- `duration_ticks: u64`
+| Declaration | Description |
+|---|---|
+| `source_start_tick: u64` | — |
+| `performance_start_tick: u64` | — |
+| `duration_ticks: u64` | — |
 
 [Declaration](../../../../../../sdk/rust/src/manifest.rs#L55)
 
@@ -297,10 +329,12 @@ pub struct OstfpPreparedVisit
 
 **Public members**
 
-- `visit_id: String`
-- `source_tick: u64`
-- `performance_tick: u64`
-- `duration_ticks: u64`
+| Declaration | Description |
+|---|---|
+| `visit_id: String` | — |
+| `source_tick: u64` | — |
+| `performance_tick: u64` | — |
+| `duration_ticks: u64` | — |
 
 [Declaration](../../../../../../sdk/rust/src/manifest.rs#L39)
 
@@ -320,8 +354,10 @@ pub struct OstfpStoredMember
 
 **Public members**
 
-- `pub fn path(&self) -> &str` — Check the passes within the package stored by members.
-- `pub fn byte_length(&self) -> u64` — Check the asset and the original byte number and determine the scope to read.
+| Declaration | Description |
+|---|---|
+| `pub fn path(&self) -> &str` | Check the passes within the package stored by members. |
+| `pub fn byte_length(&self) -> u64` | Check the asset and the original byte number and determine the scope to read. |
 
 [Declaration](../../../../../../sdk/rust/src/stored_zip.rs#L11)
 
@@ -341,9 +377,11 @@ pub struct OstfpStoredZipInspection
 
 **Public members**
 
-- `pub fn original(&self) -> &ByteSequence` — Repeat the work of the ZIP used for testing.
-- `pub fn members(&self) -> &[OstfpStoredMember]` — List members within ZIP and select the file to remove.
-- `pub fn read_member(&self, path: &str, max_byte_length: u64) -> Result<Option<&[u8]>, ByteError>` — Read the files in the package in the specified path.
+| Declaration | Description |
+|---|---|
+| `pub fn original(&self) -> &ByteSequence` | Repeat the work of the ZIP used for testing. |
+| `pub fn members(&self) -> &[OstfpStoredMember]` | List members within ZIP and select the file to remove. |
+| `pub fn read_member(&self, path: &str, max_byte_length: u64) -> Result<Option<&[u8]>, ByteError>` | Read the files in the package in the specified path. |
 
 **Used by** [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) · [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip) · [inspect_ostfp_zip](archive.md#inspect_ostfp_zip) · [inspect_ostfp_zip32](archive.md#inspect_ostfp_zip32) · [verify_ostfp_manifest_members](archive.md#verify_ostfp_manifest_members)
 
@@ -367,18 +405,20 @@ pub struct OstfpVerifiedBindings<'a>
 
 **Public members**
 
-- `pub fn score(&self) -> &'a [u8]` — See the score from the project tested.
-- `pub fn score_overview(&self) -> Result<crate::ScoreOverview, ByteError>` — Show a time line and track summary from the score of the package. Read the overview from the caller's verified Score member.
-- `pub fn score_performance_plan_route(&self, plan_id: &str) -> Result<crate::ScorePerformancePlanRoute, ByteError>` — Follow a limited play plan and see which areas of the score are played in what order. Read one finite plan directly from the verified package Score member.
-- `pub fn embedded_asset(&self, id: &str) -> Option<&'a [u8]>` — Remove the asset packed in the package.
-- `pub fn bound_resource(&self, document_path: &str, resource_kind: &str, resource_id: &str) -> Option<&'a [u8]>` — Identify and use the asset referred to in the document. Resolve an exact Manifest binding from a document resource identity.
-- `pub fn declared_resource(&self, document_path: &str, resource_kind: &str, resource_id: &str) -> Result<Option<&'a [u8]>, ByteError>` — Check the reference information on the declared asset. Also verify the resource declaration and, for 5.4 Reproducibility, its dependency graph.
-- `pub fn reproducibility_resources(&self, document_path: &str, resource_id: &str) -> Result<Option<Vec<(String, &'a [u8])>>, ByteError>` — Find the materials used to verify reproductivity within the project. Look up the root and its transitive 5.4 Reproducibility dependencies. The root comes first, followed by dependencies in depth-first declaration order. A shared dependency appears once. An absent root binding returns `None`. A missing or mismatched dependency binding fails the entire lookup.
-- `pub fn verify_all_resource_declarations(&self) -> Result<(), ByteError>` — The asset project has been declared as an asset. Check every explicit binding against its owning document. Unsupported source profiles produce an error. Unbound declarations and whole-document semantics are outside this check.
-- `pub fn verify_candidate_companion_score_pins(&self) -> Result<(), ByteError>` — Make sure that the score referred to in the accompanying document and the score in the package match. Check Score pins and any Production Session pins in the candidate Production Session, Expression and DSP documents. For Prepared Distributed Session, check the Score identity and the plan/Visit reference.
-- `pub fn candidate_prepared_route(&self) -> Result<Option<OstfpPreparedRoute>, ByteError>` — Check the starting conditions and play routes saved in the prepared session. Check candidate companion pins and return the prepared route, if present.
-- `pub fn candidate_prepared_route_details(&self) -> Result<Option<OstfpPreparedRouteDetails>, ByteError>` — Check the starting conditions and play routes saved in the prepared session. Check candidate companion pins and project all source intervals in playback order.
-- `pub fn verify_candidate_package_evidence(&self) -> Result<(), ByteError>` — Check the basis and response of the subject material on the package. Check both candidate Package Evidence roles against the active Manifest projection. JSON object order is ignored and decimal values are compared without binary rounding.
+| Declaration | Description |
+|---|---|
+| `pub fn score(&self) -> &'a [u8]` | See the score from the project tested. |
+| `pub fn score_overview(&self) -> Result<crate::ScoreOverview, ByteError>` | Show a time line and track summary from the score of the package. Read the overview from the caller's verified Score member. |
+| `pub fn score_performance_plan_route(&self, plan_id: &str) -> Result<crate::ScorePerformancePlanRoute, ByteError>` | Follow a limited play plan and see which areas of the score are played in what order. Read one finite plan directly from the verified package Score member. |
+| `pub fn embedded_asset(&self, id: &str) -> Option<&'a [u8]>` | Remove the asset packed in the package. |
+| `pub fn bound_resource(&self, document_path: &str, resource_kind: &str, resource_id: &str) -> Option<&'a [u8]>` | Identify and use the asset referred to in the document. Resolve an exact Manifest binding from a document resource identity. |
+| `pub fn declared_resource(&self, document_path: &str, resource_kind: &str, resource_id: &str) -> Result<Option<&'a [u8]>, ByteError>` | Check the reference information on the declared asset. Also verify the resource declaration and, for 5.4 Reproducibility, its dependency graph. |
+| `pub fn reproducibility_resources(&self, document_path: &str, resource_id: &str) -> Result<Option<Vec<(String, &'a [u8])>>, ByteError>` | Find the materials used to verify reproductivity within the project. Look up the root and its transitive 5.4 Reproducibility dependencies. The root comes first, followed by dependencies in depth-first declaration order. A shared dependency appears once. An absent root binding returns `None`. A missing or mismatched dependency binding fails the entire lookup. |
+| `pub fn verify_all_resource_declarations(&self) -> Result<(), ByteError>` | The asset project has been declared as an asset. Check every explicit binding against its owning document. Unsupported source profiles produce an error. Unbound declarations and whole-document semantics are outside this check. |
+| `pub fn verify_candidate_companion_score_pins(&self) -> Result<(), ByteError>` | Make sure that the score referred to in the accompanying document and the score in the package match. Check Score pins and any Production Session pins in the candidate Production Session, Expression and DSP documents. For Prepared Distributed Session, check the Score identity and the plan/Visit reference. |
+| `pub fn candidate_prepared_route(&self) -> Result<Option<OstfpPreparedRoute>, ByteError>` | Check the starting conditions and play routes saved in the prepared session. Check candidate companion pins and return the prepared route, if present. |
+| `pub fn candidate_prepared_route_details(&self) -> Result<Option<OstfpPreparedRouteDetails>, ByteError>` | Check the starting conditions and play routes saved in the prepared session. Check candidate companion pins and project all source intervals in playback order. |
+| `pub fn verify_candidate_package_evidence(&self) -> Result<(), ByteError>` | Check the basis and response of the subject material on the package. Check both candidate Package Evidence roles against the active Manifest projection. JSON object order is ignored and decimal values are compared without binary rounding. |
 
 **Used by** [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings)
 

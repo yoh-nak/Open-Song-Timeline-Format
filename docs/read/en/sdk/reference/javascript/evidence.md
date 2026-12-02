@@ -10,6 +10,30 @@ Check capabilities and reproducibility
 
 [Binding index](README.md)
 
+| API | When to use | What you get |
+|---|---|---|
+| [authorDraftEvidence](#authordraftevidence) | Attach evidence to the project and identify what it describes. | Bind evidence to the source and specify its role when adding it to the package. |
+| [checkImplementationOffer](#checkimplementationoffer) | Choose an implementation that meets the required operation and conditions. | Inspect each requirement for a named offer or select the first fully matching offer in declaration order. |
+| [describeCapabilities](#describecapabilities) | Discover SDK capabilities when an application starts. | Read this binding's declared operations and conditions as UTF-8. |
+| [inspectImplementationProfile](#inspectimplementationprofile) | Find out what another app declares it supports. | Inspect its profile and local references to identify candidate capabilities. |
+| [inspectImplementationProfileEvidence](#inspectimplementationprofileevidence) | Check the structure and references of evidence supporting a capability claim. | Graph inspection follows relationships inside the document. Supply the external evidence when checking an implementation profile. |
+| [inspectPackagedObservationAvailability](#inspectpackagedobservationavailability) | Check whether the assets used for a reproducibility observation are available. | Match observation references to the evidence and see which assets the package provides. |
+| [PcmComparisonUnavailableError](#pcmcomparisonunavailableerror) | Explain why two recordings cannot be compared | Inspect the mismatched sample rates, channel counts or frame counts of the two operands. |
+| [pcmWaveS16leDecoder](#pcmwaves16ledecoder) | Identify the decoder used for a WAVE recording | Store this identifier in decodedAudio.decoderDescription for the corresponding bit depth. |
+| [pcmWaveS24leDecoder](#pcmwaves24ledecoder) | Identify the decoder used for a WAVE recording | Store this identifier in decodedAudio.decoderDescription for the corresponding bit depth. |
+| [recomputeImplementationObservationEquality](#recomputeimplementationobservationequality) | Recheck a reproducibility report against actual data. | Evaluate the match conditions using verified references. |
+| [recomputeImplementationObservationPcm](#recomputeimplementationobservationpcm) | Measure the difference between recordings of different bit depths | Compare 16- and 24-bit WAVE recordings on the same amplitude scale for peak or RMS error. |
+| [recomputePackagedObservation](#recomputepackagedobservation) | Recheck a package observation using specified evidence. | Get a recomputed result from the package references and supplied external materials. |
+| [recordPackagedEqualityObservation](#recordpackagedequalityobservation) | Record whether local assets match in the current observation. | Run the comparison under the supported fixed-version conditions and record its result. |
+| [selectOffer](#selectoffer) | Choose an implementation that meets the required operation and conditions. | Inspect each requirement for a named offer or select the first fully matching offer in declaration order. |
+| [validateReproducibilityGraph](#validatereproducibilitygraph) | Check the structure and references of evidence supporting a capability claim. | Graph inspection follows relationships inside the document. Supply the external evidence when checking an implementation profile. |
+| [verifyDraftEvidence](#verifydraftevidence) | Verify that external evidence describes the intended material. | Compare material identities to identify the evidence target. |
+| [verifyImplementationObservationBindings](#verifyimplementationobservationbindings) | Check whether the assets used for a reproducibility observation are available. | Match observation references to the evidence and see which assets the package provides. |
+| [verifyPackagedPcmAudit](#verifypackagedpcmaudit) | Inspect the PCM audit delivered with a project. | Verify the audit records and their provenance against the target package. |
+| [verifyPackagedPcmAuditOrigins](#verifypackagedpcmauditorigins) | Inspect the PCM audit delivered with a project. | Verify the audit records and their provenance against the target package. |
+| [verifyPcmAuditRecord](#verifypcmauditrecord) | Verify the target and conditions of an audio comparison audit. | Check a record or a set of target ranges. Editing samples requires a separate audio operation. |
+| [verifyPcmAuditScope](#verifypcmauditscope) | Verify the target and conditions of an audio comparison audit. | Check a record or a set of target ranges. Editing samples requires a separate audio operation. |
+
 ## authorDraftEvidence
 
 [JA](../../../../ja/sdk/reference/javascript/evidence.md#authordraftevidence) · [ES](../../../../es/sdk/reference/javascript/evidence.md#authordraftevidence) · [ZH](../../../../zh/sdk/reference/javascript/evidence.md#authordraftevidence)
@@ -148,8 +172,10 @@ PcmComparisonUnavailableError
 
 **Public members**
 
-- `new PcmComparisonUnavailableError(message, verifiedEvidence, mismatch, externallySuppliedResourceIds, packageIdentity)`
-- `instance.toAuditRecord({ includePackageIdentity = true })` — Keep the conditions that are not able to perform the audio comparison in the audit record. Describe this local check without embedding original report or resource bytes.
+| Declaration | Description |
+|---|---|
+| `new PcmComparisonUnavailableError(message, verifiedEvidence, mismatch, externallySuppliedResourceIds, packageIdentity)` | — |
+| `instance.toAuditRecord({ includePackageIdentity = true })` | Keep the conditions that are not able to perform the audio comparison in the audit record. Describe this local check without embedding original report or resource bytes. |
 
 [Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L944) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations)
 

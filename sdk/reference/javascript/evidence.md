@@ -6,6 +6,30 @@
 
 [言語別索引 / Index](README.md)
 
+| API | 使う場面 / When to use | 得られるもの / Outcome |
+|---|---|---|
+| [authorDraftEvidence](#authordraftevidence) | どの資料についての根拠かを記録し、プロジェクトと一緒に渡したい | 指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。 |
+| [checkImplementationOffer](#checkimplementationoffer) | 必要な操作と条件に合う実装を選びたい | 名前を指定した照合では要件ごとの一致、選択操作では宣言順で最初に全条件に一致する提示を得られる。 |
+| [describeCapabilities](#describecapabilities) | SDKがどの音楽編集・交換操作に対応しているかアプリの起動時に調べたい | この言語実装が宣言する対応操作と条件をUTF-8で取得できる。 |
+| [inspectImplementationProfile](#inspectimplementationprofile) | 他のアプリがどの機能に対応すると宣言しているか知りたい | プロファイルとローカル参照を読んで、候補になる機能を調べられる。 |
+| [inspectImplementationProfileEvidence](#inspectimplementationprofileevidence) | 対応宣言を支える根拠の構造や参照を確認したい | グラフ検査は文書内の関係を扱う。プロファイルの根拠検査には照合対象の外部資料を渡す。 |
+| [inspectPackagedObservationAvailability](#inspectpackagedobservationavailability) | 再現性の観測に使われた素材がそろっているか確認したい | 観測の参照と資料の対応や、パッケージから取得できる素材を確認できる。 |
+| [PcmComparisonUnavailableError](#pcmcomparisonunavailableerror) | 2つの録音を比較できない理由を表示したい | サンプルレート、チャンネル数、比較フレーム数のどれが異なるかと、両入力の値を取得できる。 |
+| [pcmWaveS16leDecoder](#pcmwaves16ledecoder) | WAVE録音をどのデコーダーで読んだか記録したい | 対象のビット深度に合う識別子をdecodedAudio.decoderDescriptionに記録できる。 |
+| [pcmWaveS24leDecoder](#pcmwaves24ledecoder) | WAVE録音をどのデコーダーで読んだか記録したい | 対象のビット深度に合う識別子をdecodedAudio.decoderDescriptionに記録できる。 |
+| [recomputeImplementationObservationEquality](#recomputeimplementationobservationequality) | 再現性レポートの一致判定を実データで追試したい | 検証した参照先を使い、対象の一致条件を評価できる。 |
+| [recomputeImplementationObservationPcm](#recomputeimplementationobservationpcm) | 異なるビット深度の録音にどれだけ差があるか調べたい | 16・24ビットのWAVEを同じ振幅単位で比較し、最大誤差またはRMSを確認できる。 |
+| [recomputePackagedObservation](#recomputepackagedobservation) | パッケージ内の観測結果を、指定した根拠資料を使って追試したい | パッケージの参照と明示的に渡した外部資料に基づく再計算結果を得られる。 |
+| [recordPackagedEqualityObservation](#recordpackagedequalityobservation) | ローカル素材の一致を検証し、今回の観測として記録したい | 固定版の対応条件について比較を実行し、その結果を記録できる。 |
+| [selectOffer](#selectoffer) | 必要な操作と条件に合う実装を選びたい | 名前を指定した照合では要件ごとの一致、選択操作では宣言順で最初に全条件に一致する提示を得られる。 |
+| [validateReproducibilityGraph](#validatereproducibilitygraph) | 対応宣言を支える根拠の構造や参照を確認したい | グラフ検査は文書内の関係を扱う。プロファイルの根拠検査には照合対象の外部資料を渡す。 |
+| [verifyDraftEvidence](#verifydraftevidence) | 外部から渡された根拠が指定の資料と対応するか確かめたい | 資料の識別情報を照合して、その根拠が指す対象を確認できる。 |
+| [verifyImplementationObservationBindings](#verifyimplementationobservationbindings) | 再現性の観測に使われた素材がそろっているか確認したい | 観測の参照と資料の対応や、パッケージから取得できる素材を確認できる。 |
+| [verifyPackagedPcmAudit](#verifypackagedpcmaudit) | プロジェクトと一緒に渡されたPCM監査を点検したい | 対象パッケージで監査の記録や由来を検証できる。 |
+| [verifyPackagedPcmAuditOrigins](#verifypackagedpcmauditorigins) | プロジェクトと一緒に渡されたPCM監査を点検したい | 対象パッケージで監査の記録や由来を検証できる。 |
+| [verifyPcmAuditRecord](#verifypcmauditrecord) | 音声比較の監査記録が今回の対象や比較条件に対応するか確かめたい | 記録単位または対象範囲単位で照合できる。波形の編集には音声処理の項目を使う。 |
+| [verifyPcmAuditScope](#verifypcmauditscope) | 音声比較の監査記録が今回の対象や比較条件に対応するか確かめたい | 記録単位または対象範囲単位で照合できる。波形の編集には音声処理の項目を使う。 |
+
 ## authorDraftEvidence
 
 **使う場面 / When to use**　どの資料についての根拠かを記録し、プロジェクトと一緒に渡したい。
@@ -130,8 +154,10 @@ PcmComparisonUnavailableError
 
 **公開メンバー / Members**
 
-- `new PcmComparisonUnavailableError(message, verifiedEvidence, mismatch, externallySuppliedResourceIds, packageIdentity)`
-- `instance.toAuditRecord({ includePackageIdentity = true })` — 音声比較を実行できなかった条件を監査記録に残す。 Describe this local check without embedding original report or resource bytes.
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `new PcmComparisonUnavailableError(message, verifiedEvidence, mismatch, externallySuppliedResourceIds, packageIdentity)` | — |
+| `instance.toAuditRecord({ includePackageIdentity = true })` | 音声比較を実行できなかった条件を監査記録に残す。 Describe this local check without embedding original report or resource bytes. |
 
 [宣言 / Source](../../../sdk/typescript/src/implementation-profile.ts#L944) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#implementation-profile-10-declarations)
 

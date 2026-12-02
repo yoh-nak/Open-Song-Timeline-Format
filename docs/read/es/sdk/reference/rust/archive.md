@@ -11,6 +11,26 @@ Abrir proyectos y resolver recursos
 
 [Índice del lenguaje](README.md)
 
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [decode_ostfp_manifest_json](#decode_ostfp_manifest_json) | Localiza una partitura y sus recursos mediante el Manifest del ZIP. | Usa las declaraciones analizadas estrictamente para cotejar los miembros y los vínculos de recursos. |
+| [inspect_ostfp_manifest_bindings](#inspect_ostfp_manifest_bindings) | Coteja las declaraciones del Manifest con los archivos antes de extraerlos o reutilizarlos. | Usa los vínculos comprobados de los miembros para acceder a la partitura o a los recursos vinculados explícitamente. |
+| [inspect_ostfp_prefix](#inspect_ostfp_prefix) | Reconoce las primeras entradas de OSTFP al detectar el tipo de archivo. | Consulta el resultado para mimetype y Manifest. La verificación de todos los miembros se realiza después. |
+| [inspect_ostfp_stored_zip](#inspect_ostfp_stored_zip) | Lee partituras y recursos de un ZIP y comprueba que los datos coinciden con sus cabeceras. | Accede a los miembros comprobados con la operación adecuada para ZIP32 sin compresión, ZIP32 con Deflate o el subconjunto ZIP64 compatible. |
+| [inspect_ostfp_zip](#inspect_ostfp_zip) | Lee partituras y recursos de un ZIP y comprueba que los datos coinciden con sus cabeceras. | Accede a los miembros comprobados con la operación adecuada para ZIP32 sin compresión, ZIP32 con Deflate o el subconjunto ZIP64 compatible. |
+| [inspect_ostfp_zip32](#inspect_ostfp_zip32) | Lee partituras y recursos de un ZIP y comprueba que los datos coinciden con sus cabeceras. | Accede a los miembros comprobados con la operación adecuada para ZIP32 sin compresión, ZIP32 con Deflate o el subconjunto ZIP64 compatible. |
+| [OstfpManifestProjection](#ostfpmanifestprojection) | Localiza una partitura y sus recursos mediante el Manifest del ZIP. | Usa las declaraciones analizadas estrictamente para cotejar los miembros y los vínculos de recursos. |
+| [OstfpMemberDeclaration](#ostfpmemberdeclaration) | Localiza un miembro de un ZIP y consulta su tamaño. | Identifica el miembro por su ruta para leerlo o cotejarlo con su declaración. |
+| [OstfpPrefixInspection](#ostfpprefixinspection) | Reconoce las primeras entradas de OSTFP al detectar el tipo de archivo. | Consulta el resultado para mimetype y Manifest. La verificación de todos los miembros se realiza después. |
+| [OstfpPreparedRoute](#ostfppreparedroute) | Elige una ruta de ejecución al preparar una sesión. | Consulta las rutas declaradas para decidir la posición inicial y el recorrido. |
+| [OstfpPreparedRouteDetails](#ostfppreparedroutedetails) | Elige una ruta de ejecución al preparar una sesión. | Consulta las rutas declaradas para decidir la posición inicial y el recorrido. |
+| [OstfpPreparedSegment](#ostfppreparedsegment) | Asocia el cursor de reproducción con la partitura antes y después de un salto. | Convierte las posiciones con el inicio en la partitura, el inicio en ejecución y la longitud del intervalo. |
+| [OstfpPreparedVisit](#ostfppreparedvisit) | Identifica la pasada actual cuando se toca dos veces el mismo compás. | Usa el ID de Visit para distinguir la aparición en el orden de ejecución. |
+| [OstfpStoredMember](#ostfpstoredmember) | Localiza un miembro de un ZIP y consulta su tamaño. | Identifica el miembro por su ruta para leerlo o cotejarlo con su declaración. |
+| [OstfpStoredZipInspection](#ostfpstoredzipinspection) | Lee partituras y recursos de un ZIP y comprueba que los datos coinciden con sus cabeceras. | Accede a los miembros comprobados con la operación adecuada para ZIP32 sin compresión, ZIP32 con Deflate o el subconjunto ZIP64 compatible. |
+| [OstfpVerifiedBindings](#ostfpverifiedbindings) | Coteja las declaraciones del Manifest con los archivos antes de extraerlos o reutilizarlos. | Usa los vínculos comprobados de los miembros para acceder a la partitura o a los recursos vinculados explícitamente. |
+| [verify_ostfp_manifest_members](#verify_ostfp_manifest_members) | Coteja las declaraciones del Manifest con los archivos antes de extraerlos o reutilizarlos. | Usa los vínculos comprobados de los miembros para acceder a la partitura o a los recursos vinculados explícitamente. |
+
 ## decode_ostfp_manifest_json
 
 [EN](../../../../en/sdk/reference/rust/archive.md#decode_ostfp_manifest_json) · [JA](../../../../ja/sdk/reference/rust/archive.md#decode_ostfp_manifest_json) · [ZH](../../../../zh/sdk/reference/rust/archive.md#decode_ostfp_manifest_json)
@@ -149,14 +169,16 @@ pub struct OstfpManifestProjection
 
 **Miembros públicos**
 
-- `package_format: String`
-- `package_version: String`
-- `score_format: String`
-- `score_version: String`
-- `score: OstfpMemberDeclaration`
-- `documents: Vec<OstfpMemberDeclaration>`
-- `assets: Vec<OstfpMemberDeclaration>`
-- `history: Vec<OstfpMemberDeclaration>`
+| Declaración | Descripción |
+|---|---|
+| `package_format: String` | — |
+| `package_version: String` | — |
+| `score_format: String` | — |
+| `score_version: String` | — |
+| `score: OstfpMemberDeclaration` | — |
+| `documents: Vec<OstfpMemberDeclaration>` | — |
+| `assets: Vec<OstfpMemberDeclaration>` | — |
+| `history: Vec<OstfpMemberDeclaration>` | — |
 
 **Usado por** [decode_ostfp_manifest_json](archive.md#decode_ostfp_manifest_json) · [verify_ostfp_manifest_members](archive.md#verify_ostfp_manifest_members)
 
@@ -180,9 +202,11 @@ pub struct OstfpMemberDeclaration
 
 **Miembros públicos**
 
-- `path: String`
-- `sha256: [u8; 32]`
-- `byte_length: Option<u64>`
+| Declaración | Descripción |
+|---|---|
+| `path: String` | — |
+| `sha256: [u8; 32]` | — |
+| `byte_length: Option<u64>` | — |
 
 [Declaración](../../../../../../sdk/rust/src/manifest.rs#L8)
 
@@ -204,7 +228,9 @@ pub struct OstfpPrefixInspection
 
 **Miembros públicos**
 
-- `original: ByteSequence`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
 
 **Usado por** [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix)
 
@@ -228,8 +254,10 @@ pub struct OstfpPreparedRoute
 
 **Miembros públicos**
 
-- `anchor_index: usize`
-- `visits: Vec<OstfpPreparedVisit>`
+| Declaración | Descripción |
+|---|---|
+| `anchor_index: usize` | — |
+| `visits: Vec<OstfpPreparedVisit>` | — |
 
 [Declaración](../../../../../../sdk/rust/src/manifest.rs#L48)
 
@@ -251,8 +279,10 @@ pub struct OstfpPreparedRouteDetails
 
 **Miembros públicos**
 
-- `route: OstfpPreparedRoute`
-- `visit_segments: Vec<Vec<OstfpPreparedSegment>>`
+| Declaración | Descripción |
+|---|---|
+| `route: OstfpPreparedRoute` | — |
+| `visit_segments: Vec<Vec<OstfpPreparedSegment>>` | — |
 
 [Declaración](../../../../../../sdk/rust/src/manifest.rs#L63)
 
@@ -274,9 +304,11 @@ pub struct OstfpPreparedSegment
 
 **Miembros públicos**
 
-- `source_start_tick: u64`
-- `performance_start_tick: u64`
-- `duration_ticks: u64`
+| Declaración | Descripción |
+|---|---|
+| `source_start_tick: u64` | — |
+| `performance_start_tick: u64` | — |
+| `duration_ticks: u64` | — |
 
 [Declaración](../../../../../../sdk/rust/src/manifest.rs#L55)
 
@@ -298,10 +330,12 @@ pub struct OstfpPreparedVisit
 
 **Miembros públicos**
 
-- `visit_id: String`
-- `source_tick: u64`
-- `performance_tick: u64`
-- `duration_ticks: u64`
+| Declaración | Descripción |
+|---|---|
+| `visit_id: String` | — |
+| `source_tick: u64` | — |
+| `performance_tick: u64` | — |
+| `duration_ticks: u64` | — |
 
 [Declaración](../../../../../../sdk/rust/src/manifest.rs#L39)
 
@@ -321,8 +355,10 @@ pub struct OstfpStoredMember
 
 **Miembros públicos**
 
-- `pub fn path(&self) -> &str` — Verificar los pases dentro del paquete almacenado por los miembros.
-- `pub fn byte_length(&self) -> u64` — Examinar el número de activos y los bajos originales para determinar el alcance de la lectura.
+| Declaración | Descripción |
+|---|---|
+| `pub fn path(&self) -> &str` | Verificar los pases dentro del paquete almacenado por los miembros. |
+| `pub fn byte_length(&self) -> u64` | Examinar el número de activos y los bajos originales para determinar el alcance de la lectura. |
 
 [Declaración](../../../../../../sdk/rust/src/stored_zip.rs#L11)
 
@@ -342,9 +378,11 @@ pub struct OstfpStoredZipInspection
 
 **Miembros públicos**
 
-- `pub fn original(&self) -> &ByteSequence` — Reutilizar el ZIP utilizado para la prueba.
-- `pub fn members(&self) -> &[OstfpStoredMember]` — Lista los miembros dentro de ZIP y seleccione el archivo que se extrae.
-- `pub fn read_member(&self, path: &str, max_byte_length: u64) -> Result<Option<&[u8]>, ByteError>` — Lea los archivos dentro del paquete en el paso especificado.
+| Declaración | Descripción |
+|---|---|
+| `pub fn original(&self) -> &ByteSequence` | Reutilizar el ZIP utilizado para la prueba. |
+| `pub fn members(&self) -> &[OstfpStoredMember]` | Lista los miembros dentro de ZIP y seleccione el archivo que se extrae. |
+| `pub fn read_member(&self, path: &str, max_byte_length: u64) -> Result<Option<&[u8]>, ByteError>` | Lea los archivos dentro del paquete en el paso especificado. |
 
 **Usado por** [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) · [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip) · [inspect_ostfp_zip](archive.md#inspect_ostfp_zip) · [inspect_ostfp_zip32](archive.md#inspect_ostfp_zip32) · [verify_ostfp_manifest_members](archive.md#verify_ostfp_manifest_members)
 
@@ -368,18 +406,20 @@ pub struct OstfpVerifiedBindings<'a>
 
 **Miembros públicos**
 
-- `pub fn score(&self) -> &'a [u8]` — Ver los resultados del proyecto que se ha probado.
-- `pub fn score_overview(&self) -> Result<crate::ScoreOverview, ByteError>` — Mostrar el resumen de las líneas de tiempo y track en la puntuación del paquete. Lea la revisión de los miembros de puntuación verificados del llamador.
-- `pub fn score_performance_plan_route(&self, plan_id: &str) -> Result<crate::ScorePerformancePlanRoute, ByteError>` — Siga un plan de juego limitado y vea cuáles son las zonas de la puntuación que se jugarán en qué orden. Lea un plan finito directamente desde el miembro del paquete de puntuación verificado.
-- `pub fn embedded_asset(&self, id: &str) -> Option<&'a [u8]>` — Retirar los activos incorporados en el paquete.
-- `pub fn bound_resource(&self, document_path: &str, resource_kind: &str, resource_id: &str) -> Option<&'a [u8]>` — Identificar y utilizar los activos que se refieren a los documentos. Resolver un manifiesto exacto vinculante de una identidad de fuente de documento.
-- `pub fn declared_resource(&self, document_path: &str, resource_kind: &str, resource_id: &str) -> Result<Option<&'a [u8]>, ByteError>` — Examinar la información de referencia de los activos declarados. También verifique la declaración de los recursos y, para 5.4 Reproducibilidad, su gráfico de dependencia.
-- `pub fn reproducibility_resources(&self, document_path: &str, resource_id: &str) -> Result<Option<Vec<(String, &'a [u8])>>, ByteError>` — Buscar los materiales que se utilizan para verificar la reproductividad en el proyecto. Ver la raíz y sus dependencias transitivas 5.4 Reproductividad. La raíz viene primero, seguido por dependencias en orden de declaración profunda-primera. Una dependencia compartida aparece una vez. Una raíz de ausencia de retorno vinculante `None`. Una vinculación de dependencia ausente o equivocada fracasará toda la búsqueda.
-- `pub fn verify_all_resource_declarations(&self) -> Result<(), ByteError>` — Se trata de un activo que se presenta en el proyecto. Verifique cada vinculación explícita contra su documento de posesión. Los perfiles de fuente no apoyados producen un error. Las declaraciones sin límite y las semánticas de todo el documento están fuera de este control.
-- `pub fn verify_candidate_companion_score_pins(&self) -> Result<(), ByteError>` — Asegúrese de que el resultado y el resultado del paquete que se refiere a los documentos anexos coinciden. Véase los pinos de puntuación y cualquier pino de sesión de producción en el documento de sesión de producción, expresión y DSP del candidato. Para la sesión distribuida preparada, verifique la identidad de puntuación y la referencia de plan/visit.
-- `pub fn candidate_prepared_route(&self) -> Result<Option<OstfpPreparedRoute>, ByteError>` — Verificar las condiciones de inicio y los caminos de juego almacenados en la sesión preparada. Verifique los pines de compañero del candidato y devolva la ruta preparada, si está presente.
-- `pub fn candidate_prepared_route_details(&self) -> Result<Option<OstfpPreparedRouteDetails>, ByteError>` — Verificar las condiciones de inicio y los caminos de juego almacenados en la sesión preparada. Verifique los pines de compañero del candidato y proyecte todos los intervalos de fuente en orden de reproducción.
-- `pub fn verify_candidate_package_evidence(&self) -> Result<(), ByteError>` — Verificar la base y la respuesta de los documentos objeto en el paquete. Véase los dos papeles de la prueba del paquete del candidato contra la proyección activa del Manifiesto. El orden del objeto JSON se ignora y los valores decimales se comparan sin rotación binaria.
+| Declaración | Descripción |
+|---|---|
+| `pub fn score(&self) -> &'a [u8]` | Ver los resultados del proyecto que se ha probado. |
+| `pub fn score_overview(&self) -> Result<crate::ScoreOverview, ByteError>` | Mostrar el resumen de las líneas de tiempo y track en la puntuación del paquete. Lea la revisión de los miembros de puntuación verificados del llamador. |
+| `pub fn score_performance_plan_route(&self, plan_id: &str) -> Result<crate::ScorePerformancePlanRoute, ByteError>` | Siga un plan de juego limitado y vea cuáles son las zonas de la puntuación que se jugarán en qué orden. Lea un plan finito directamente desde el miembro del paquete de puntuación verificado. |
+| `pub fn embedded_asset(&self, id: &str) -> Option<&'a [u8]>` | Retirar los activos incorporados en el paquete. |
+| `pub fn bound_resource(&self, document_path: &str, resource_kind: &str, resource_id: &str) -> Option<&'a [u8]>` | Identificar y utilizar los activos que se refieren a los documentos. Resolver un manifiesto exacto vinculante de una identidad de fuente de documento. |
+| `pub fn declared_resource(&self, document_path: &str, resource_kind: &str, resource_id: &str) -> Result<Option<&'a [u8]>, ByteError>` | Examinar la información de referencia de los activos declarados. También verifique la declaración de los recursos y, para 5.4 Reproducibilidad, su gráfico de dependencia. |
+| `pub fn reproducibility_resources(&self, document_path: &str, resource_id: &str) -> Result<Option<Vec<(String, &'a [u8])>>, ByteError>` | Buscar los materiales que se utilizan para verificar la reproductividad en el proyecto. Ver la raíz y sus dependencias transitivas 5.4 Reproductividad. La raíz viene primero, seguido por dependencias en orden de declaración profunda-primera. Una dependencia compartida aparece una vez. Una raíz de ausencia de retorno vinculante `None`. Una vinculación de dependencia ausente o equivocada fracasará toda la búsqueda. |
+| `pub fn verify_all_resource_declarations(&self) -> Result<(), ByteError>` | Se trata de un activo que se presenta en el proyecto. Verifique cada vinculación explícita contra su documento de posesión. Los perfiles de fuente no apoyados producen un error. Las declaraciones sin límite y las semánticas de todo el documento están fuera de este control. |
+| `pub fn verify_candidate_companion_score_pins(&self) -> Result<(), ByteError>` | Asegúrese de que el resultado y el resultado del paquete que se refiere a los documentos anexos coinciden. Véase los pinos de puntuación y cualquier pino de sesión de producción en el documento de sesión de producción, expresión y DSP del candidato. Para la sesión distribuida preparada, verifique la identidad de puntuación y la referencia de plan/visit. |
+| `pub fn candidate_prepared_route(&self) -> Result<Option<OstfpPreparedRoute>, ByteError>` | Verificar las condiciones de inicio y los caminos de juego almacenados en la sesión preparada. Verifique los pines de compañero del candidato y devolva la ruta preparada, si está presente. |
+| `pub fn candidate_prepared_route_details(&self) -> Result<Option<OstfpPreparedRouteDetails>, ByteError>` | Verificar las condiciones de inicio y los caminos de juego almacenados en la sesión preparada. Verifique los pines de compañero del candidato y proyecte todos los intervalos de fuente en orden de reproducción. |
+| `pub fn verify_candidate_package_evidence(&self) -> Result<(), ByteError>` | Verificar la base y la respuesta de los documentos objeto en el paquete. Véase los dos papeles de la prueba del paquete del candidato contra la proyección activa del Manifiesto. El orden del objeto JSON se ignora y los valores decimales se comparan sin rotación binaria. |
 
 **Usado por** [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings)
 

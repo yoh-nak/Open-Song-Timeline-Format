@@ -20,16 +20,18 @@ Elige una tarea musical o el lenguaje con el que trabajas. Cada entrada explica 
 
 ## Buscar por tarea
 
-- [Buscar las notas que suenan en una selección](../../docs/read/es/sdk/reference/python/score.md#read_core_note_window)
-- [Identificar la toma que suena en una repetición](../../docs/read/es/sdk/reference/python/score.md#read_core_visit_note_window)
-- [Dividir una nota sostenida en dos ataques con un silencio](../../docs/read/es/sdk/reference/typescript/tools.md#writedraftcorenotesplits)
-- [Cambiar el acento de las notas seleccionadas](../../docs/read/es/sdk/reference/javascript/tools.md#writedraftcorenotevelocities)
-- [Consultar el valor de una curva de expresión](../../docs/read/es/sdk/reference/python/audio.md#sample_expression_source_lane)
-- [Proponer una velocidad MIDI a partir de la expresión](../../docs/read/es/sdk/reference/python/audio.md#interpret_expression_velocity)
-- [Mostrar cuánto duran dos pulsos con un cambio de tempo](../../docs/read/es/sdk/reference/cpp/archive.md#ostfelapsedscoreseconds)
-- [Situar los acordes en la línea de tiempo](../../docs/read/es/sdk/reference/cpp/archive.md#ostfharmonyspan)
-- [Expandir una canción Lite a una partitura](../../docs/read/es/sdk/reference/python/migrate.md#expand_lite)
-- [Aplicar ganancia y retardo compatibles a PCM](../../docs/read/es/sdk/reference/python/audio.md#render_portable_dsp_serial)
+| API | Cuándo usarla |
+|---|---|
+| [read_core_note_window](../../docs/read/es/sdk/reference/python/score.md#read_core_note_window) | Buscar las notas que suenan en una selección |
+| [read_core_visit_note_window](../../docs/read/es/sdk/reference/python/score.md#read_core_visit_note_window) | Identificar la toma que suena en una repetición |
+| [writeDraftCoreNoteSplits](../../docs/read/es/sdk/reference/typescript/tools.md#writedraftcorenotesplits) | Dividir una nota sostenida en dos ataques con un silencio |
+| [writeDraftCoreNoteVelocities](../../docs/read/es/sdk/reference/javascript/tools.md#writedraftcorenotevelocities) | Cambiar el acento de las notas seleccionadas |
+| [sample_expression_source_lane](../../docs/read/es/sdk/reference/python/audio.md#sample_expression_source_lane) | Consultar el valor de una curva de expresión |
+| [interpret_expression_velocity](../../docs/read/es/sdk/reference/python/audio.md#interpret_expression_velocity) | Proponer una velocidad MIDI a partir de la expresión |
+| [ostfElapsedScoreSeconds](../../docs/read/es/sdk/reference/cpp/archive.md#ostfelapsedscoreseconds) | Mostrar cuánto duran dos pulsos con un cambio de tempo |
+| [OstfHarmonySpan](../../docs/read/es/sdk/reference/cpp/archive.md#ostfharmonyspan) | Situar los acordes en la línea de tiempo |
+| [expand_lite](../../docs/read/es/sdk/reference/python/migrate.md#expand_lite) | Expandir una canción Lite a una partitura |
+| [render_portable_dsp_serial](../../docs/read/es/sdk/reference/python/audio.md#render_portable_dsp_serial) | Aplicar ganancia y retardo compatibles a PCM |
 
 <a id="譜面の選択範囲を読む例"></a>
 

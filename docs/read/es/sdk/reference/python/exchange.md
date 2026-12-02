@@ -11,6 +11,63 @@ Intercambiar cambios y guardar transacciones
 
 [Índice del lenguaje](README.md)
 
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [advance_efficient_proposal_status](#advance_efficient_proposal_status) | Registra el estado de una propuesta de edición y comunícalo a otro participante. | Inicializa el estado, registra una transición o examina el estado recibido. Los diagnósticos señalan los problemas. |
+| [assemble_efficient_blob](#assemble_efficient_blob) | Reconstruye un recurso recibido por fragmentos. | Recupera los bytes verificados del recurso a partir de los fragmentos o de la receta de reconstrucción. |
+| [BoundInventoryInspection](#boundinventoryinspection) | Coteja el inventario recibido con los archivos locales. | Determina el alcance verificado al comparar el inventario con los materiales aportados. |
+| [check_efficient_proposal_resources](#check_efficient_proposal_resources) | Comprueba que están disponibles los recursos necesarios para aceptar un cambio. | Coteja los recursos requeridos e identifica cuáles faltan. |
+| [EfficientBlobChunk](#efficientblobchunk) | Examina los fragmentos transferidos de un recurso. | Lee la identidad y la posición de cada fragmento en el recurso. |
+| [EfficientBlobRequest](#efficientblobrequest) | Consulta el intervalo de bytes de un recurso grande que necesita otro participante. | Usa la solicitud Blob para determinar qué bytes enviar. |
+| [EfficientCheckpointRecord](#efficientcheckpointrecord) | Reanuda una transacción de edición interrumpida. | Lee, escribe o guarda un punto de control. Para SQLite, elige el adaptador de almacenamiento compatible. |
+| [EfficientCheckpointStorage](#efficientcheckpointstorage) | Reanuda una transacción de edición interrumpida. | Lee, escribe o guarda un punto de control. Para SQLite, elige el adaptador de almacenamiento compatible. |
+| [EfficientCheckpointWrite](#efficientcheckpointwrite) | Reanuda una transacción de edición interrumpida. | Lee, escribe o guarda un punto de control. Para SQLite, elige el adaptador de almacenamiento compatible. |
+| [EfficientCommitHost](#efficientcommithost) | Gestiona el progreso y la confirmación de varias solicitudes de edición en el anfitrión. | Conserva las transacciones y sus resultados para gestionar solicitudes reenviadas. |
+| [EfficientCommitReceipt](#efficientcommitreceipt) | Devuelve el resultado de una solicitud de confirmación de edición. | Crea o lee una respuesta con el resultado de la confirmación y su comprobante. |
+| [EfficientCommitRequest](#efficientcommitrequest) | Examina una solicitud de confirmación recibida por el anfitrión. | Lee el destino y las condiciones solicitadas antes de cotejarlos con el estado actual. |
+| [EfficientCommitResult](#efficientcommitresult) | Devuelve el resultado de una solicitud de confirmación de edición. | Crea o lee una respuesta con el resultado de la confirmación y su comprobante. |
+| [EfficientFragmentRequest](#efficientfragmentrequest) | Devuelve solo la parte de la partitura solicitada por otro participante. | Identifica el destino y las condiciones de selección del fragmento. |
+| [EfficientFragmentResponse](#efficientfragmentresponse) | Comprueba la respuesta de un fragmento antes de usarlo. | Lee la respuesta y pasa al validador la fuente con la que debe cotejar los valores. |
+| [EfficientInventoryRequest](#efficientinventoryrequest) | Lee la solicitud de inventario de un colaborador. | Examina qué se solicitó para preparar la respuesta. |
+| [EfficientProposalInspection](#efficientproposalinspection) | Intercambia propuestas de edición de la canción con un colaborador. | Crea la propuesta al enviarla y examina su destino y sus cambios al recibirla. El anfitrión confirma las ediciones aceptadas. |
+| [EfficientProposalResources](#efficientproposalresources) | Comprueba que están disponibles los recursos necesarios para aceptar un cambio. | Coteja los recursos requeridos e identifica cuáles faltan. |
+| [EfficientProposalStatus](#efficientproposalstatus) | Registra el estado de una propuesta de edición y comunícalo a otro participante. | Inicializa el estado, registra una transición o examina el estado recibido. Los diagnósticos señalan los problemas. |
+| [EfficientStatusDiagnostic](#efficientstatusdiagnostic) | Registra el estado de una propuesta de edición y comunícalo a otro participante. | Inicializa el estado, registra una transición o examina el estado recibido. Los diagnósticos señalan los problemas. |
+| [EfficientTransactionRequest](#efficienttransactionrequest) | Consulta el estado de una transacción de edición anterior. | Devuelve el estado de la transacción indicada mediante la solicitud y la instantánea de estado. |
+| [EfficientTransactionSnapshot](#efficienttransactionsnapshot) | Consulta el estado de una transacción de edición anterior. | Devuelve el estado de la transacción indicada mediante la solicitud y la instantánea de estado. |
+| [EfficientTransactionStore](#efficienttransactionstore) | Gestiona el progreso y la confirmación de varias solicitudes de edición en el anfitrión. | Conserva las transacciones y sus resultados para gestionar solicitudes reenviadas. |
+| [FragmentSelector](#fragmentselector) | Devuelve solo la parte de la partitura solicitada por otro participante. | Identifica el destino y las condiciones de selección del fragmento. |
+| [FullProjectInventory](#fullprojectinventory) | Enumera los archivos necesarios para entregar un proyecto. | Prepara el inventario del paquete completo y compáralo con lo que ya tiene el destinatario. |
+| [inspect_bound_inventory](#inspect_bound_inventory) | Coteja el inventario recibido con los archivos locales. | Determina el alcance verificado al comparar el inventario con los materiales aportados. |
+| [inspect_efficient_blob_chunk](#inspect_efficient_blob_chunk) | Examina los fragmentos transferidos de un recurso. | Lee la identidad y la posición de cada fragmento en el recurso. |
+| [inspect_efficient_blob_request](#inspect_efficient_blob_request) | Consulta el intervalo de bytes de un recurso grande que necesita otro participante. | Usa la solicitud Blob para determinar qué bytes enviar. |
+| [inspect_efficient_commit_request](#inspect_efficient_commit_request) | Examina una solicitud de confirmación recibida por el anfitrión. | Lee el destino y las condiciones solicitadas antes de cotejarlos con el estado actual. |
+| [inspect_efficient_commit_result](#inspect_efficient_commit_result) | Devuelve el resultado de una solicitud de confirmación de edición. | Crea o lee una respuesta con el resultado de la confirmación y su comprobante. |
+| [inspect_efficient_fragment_request](#inspect_efficient_fragment_request) | Devuelve solo la parte de la partitura solicitada por otro participante. | Identifica el destino y las condiciones de selección del fragmento. |
+| [inspect_efficient_fragment_response](#inspect_efficient_fragment_response) | Comprueba la respuesta de un fragmento antes de usarlo. | Lee la respuesta y pasa al validador la fuente con la que debe cotejar los valores. |
+| [inspect_efficient_inventory_request](#inspect_efficient_inventory_request) | Lee la solicitud de inventario de un colaborador. | Examina qué se solicitó para preparar la respuesta. |
+| [inspect_efficient_inventory_response](#inspect_efficient_inventory_response) | Consulta qué abarca un inventario de proyecto recibido. | Lee los destinos de transferencia declarados antes de obtener los recursos. |
+| [inspect_efficient_proposal](#inspect_efficient_proposal) | Intercambia propuestas de edición de la canción con un colaborador. | Crea la propuesta al enviarla y examina su destino y sus cambios al recibirla. El anfitrión confirma las ediciones aceptadas. |
+| [inspect_efficient_proposal_status](#inspect_efficient_proposal_status) | Registra el estado de una propuesta de edición y comunícalo a otro participante. | Inicializa el estado, registra una transición o examina el estado recibido. Los diagnósticos señalan los problemas. |
+| [inspect_efficient_transaction_request](#inspect_efficient_transaction_request) | Consulta el estado de una transacción de edición anterior. | Devuelve el estado de la transacción indicada mediante la solicitud y la instantánea de estado. |
+| [InventoryBindingEvidence](#inventorybindingevidence) | Coteja el inventario recibido con los archivos locales. | Determina el alcance verificado al comparar el inventario con los materiales aportados. |
+| [InventoryMember](#inventorymember) | Decide qué recursos adquirir para una transferencia. | Consulta las identidades y la disponibilidad de los miembros para seleccionar los que faltan. |
+| [InventoryMemberAvailability](#inventorymemberavailability) | Decide qué recursos adquirir para una transferencia. | Consulta las identidades y la disponibilidad de los miembros para seleccionar los que faltan. |
+| [make_efficient_blob_chunk](#make_efficient_blob_chunk) | Envía solo la parte necesaria de un recurso grande. | Lee el intervalo de bytes indicado. Para intercambiarlo, utiliza la operación que crea fragmentos. |
+| [make_efficient_commit_result](#make_efficient_commit_result) | Devuelve el resultado de una solicitud de confirmación de edición. | Crea o lee una respuesta con el resultado de la confirmación y su comprobante. |
+| [make_efficient_proposal](#make_efficient_proposal) | Intercambia propuestas de edición de la canción con un colaborador. | Crea la propuesta al enviarla y examina su destino y sus cambios al recibirla. El anfitrión confirma las ediciones aceptadas. |
+| [make_efficient_proposal_status](#make_efficient_proposal_status) | Registra el estado de una propuesta de edición y comunícalo a otro participante. | Inicializa el estado, registra una transición o examina el estado recibido. Los diagnósticos señalan los problemas. |
+| [make_full_project_inventory](#make_full_project_inventory) | Enumera los archivos necesarios para entregar un proyecto. | Prepara el inventario del paquete completo y compáralo con lo que ya tiene el destinatario. |
+| [make_musical_snapshot_inventory](#make_musical_snapshot_inventory) | Comparte la composición de una instantánea musical para generación o colaboración. | Crea un inventario de transferencia para el alcance seleccionado. La instantánea musical y el proyecto completo tienen alcances distintos. |
+| [ProjectTransferInventory](#projecttransferinventory) | Comparte la composición de una instantánea musical para generación o colaboración. | Crea un inventario de transferencia para el alcance seleccionado. La instantánea musical y el proyecto completo tienen alcances distintos. |
+| [read_blob_range](#read_blob_range) | Envía solo la parte necesaria de un recurso grande. | Lee el intervalo de bytes indicado. Para intercambiarlo, utiliza la operación que crea fragmentos. |
+| [reconstruct_efficient_blob_recipe](#reconstruct_efficient_blob_recipe) | Reconstruye un recurso recibido por fragmentos. | Recupera los bytes verificados del recurso a partir de los fragmentos o de la receta de reconstrucción. |
+| [resolve_efficient_fragment](#resolve_efficient_fragment) | Localiza los datos locales indicados en una solicitud de fragmento. | Resuelve el selector para preparar la respuesta. |
+| [restore_efficient_blob_chunk](#restore_efficient_blob_chunk) | Accede a los bytes de un fragmento transferido. | Extrae los datos del fragmento recibido para reconstruir el recurso. |
+| [save_efficient_checkpoint](#save_efficient_checkpoint) | Reanuda una transacción de edición interrumpida. | Lee, escribe o guarda un punto de control. Para SQLite, elige el adaptador de almacenamiento compatible. |
+| [SqliteEfficientCheckpointStorage](#sqliteefficientcheckpointstorage) | Reanuda una transacción de edición interrumpida. | Lee, escribe o guarda un punto de control. Para SQLite, elige el adaptador de almacenamiento compatible. |
+| [verify_efficient_fragment_values](#verify_efficient_fragment_values) | Comprueba la respuesta de un fragmento antes de usarlo. | Lee la respuesta y pasa al validador la fuente con la que debe cotejar los valores. |
+
 ## advance_efficient_proposal_status
 
 [EN](../../../../en/sdk/reference/python/exchange.md#advance_efficient_proposal_status) · [JA](../../../../ja/sdk/reference/python/exchange.md#advance_efficient_proposal_status) · [ZH](../../../../zh/sdk/reference/python/exchange.md#advance_efficient_proposal_status)
@@ -71,16 +128,18 @@ BoundInventoryInspection
 
 **Miembros públicos**
 
-- `original: ByteSequence`
-- `inventory_bytes: ByteSequence`
-- `inventory_identity: ArtifactIdentity`
-- `project_id: str`
-- `kind: str`
-- `members: tuple[InventoryMember, ...]`
-- `availability: tuple[InventoryMemberAvailability, ...]`
-- `binding_evidence: tuple[InventoryBindingEvidence, ...]`
-- `message_id: str | None`
-- `in_reply_to: str | None`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `inventory_bytes: ByteSequence` | — |
+| `inventory_identity: ArtifactIdentity` | — |
+| `project_id: str` | — |
+| `kind: str` | — |
+| `members: tuple[InventoryMember, ...]` | — |
+| `availability: tuple[InventoryMemberAvailability, ...]` | — |
+| `binding_evidence: tuple[InventoryBindingEvidence, ...]` | — |
+| `message_id: str \| None` | — |
+| `in_reply_to: str \| None` | — |
 
 **Usado por** [check_efficient_proposal_resources](exchange.md#check_efficient_proposal_resources) · [inspect_bound_inventory](exchange.md#inspect_bound_inventory) · [inspect_efficient_fragment_response](exchange.md#inspect_efficient_fragment_response) · [inspect_efficient_inventory_response](exchange.md#inspect_efficient_inventory_response) · [inspect_efficient_proposal](exchange.md#inspect_efficient_proposal)
 
@@ -124,8 +183,10 @@ EfficientBlobChunk
 
 **Miembros públicos**
 
-- `chunk_sha256: str`
-- `chunk: ByteSequence`
+| Declaración | Descripción |
+|---|---|
+| `chunk_sha256: str` | — |
+| `chunk: ByteSequence` | — |
 
 **Usado por** [assemble_efficient_blob](exchange.md#assemble_efficient_blob) · [inspect_efficient_blob_chunk](exchange.md#inspect_efficient_blob_chunk) · [restore_efficient_blob_chunk](exchange.md#restore_efficient_blob_chunk)
 
@@ -147,12 +208,14 @@ EfficientBlobRequest
 
 **Miembros públicos**
 
-- `original: ByteSequence`
-- `message_id: str`
-- `in_reply_to: str | None`
-- `blob: ArtifactIdentity`
-- `offset: int`
-- `byte_length: int`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `message_id: str` | — |
+| `in_reply_to: str \| None` | — |
+| `blob: ArtifactIdentity` | — |
+| `offset: int` | — |
+| `byte_length: int` | — |
 
 **Usado por** [inspect_efficient_blob_chunk](exchange.md#inspect_efficient_blob_chunk) · [inspect_efficient_blob_request](exchange.md#inspect_efficient_blob_request) · [make_efficient_blob_chunk](exchange.md#make_efficient_blob_chunk) · [read_blob_range](exchange.md#read_blob_range)
 
@@ -174,8 +237,10 @@ EfficientCheckpointRecord
 
 **Miembros públicos**
 
-- `revision: str`
-- `bytes: ByteSequence`
+| Declaración | Descripción |
+|---|---|
+| `revision: str` | — |
+| `bytes: ByteSequence` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_checkpoint_storage.py#L10)
 
@@ -195,8 +260,10 @@ EfficientCheckpointStorage
 
 **Miembros públicos**
 
-- `read(self, namespace: str) -> EfficientCheckpointRecord | None` — Descarga los puntos de verificación almacenados en el espacio de nombre especificado.
-- `replace(self, namespace: str, expected_revision: str | None, data: ByteSequence) -> EfficientCheckpointWrite` — Después de la revisión actual, se cambia el punto de verificación completo. Compare de forma atómica la revisión y sustituye duradero el punto de control completo.
+| Declaración | Descripción |
+|---|---|
+| `read(self, namespace: str) -> EfficientCheckpointRecord \| None` | Descarga los puntos de verificación almacenados en el espacio de nombre especificado. |
+| `replace(self, namespace: str, expected_revision: str \| None, data: ByteSequence) -> EfficientCheckpointWrite` | Después de la revisión actual, se cambia el punto de verificación completo. Compare de forma atómica la revisión y sustituye duradero el punto de control completo. |
 
 **Usado por** [adopt_draft_dsp_fallback_replacement](generation.md#adopt_draft_dsp_fallback_replacement) · [adopt_draft_generation_candidate](generation.md#adopt_draft_generation_candidate) · [adopt_draft_render_replacement_candidate](generation.md#adopt_draft_render_replacement_candidate) · [commit_generation_provider_candidate](generation.md#commit_generation_provider_candidate) · [commit_generation_provider_job_state](generation.md#commit_generation_provider_job_state)
 
@@ -218,9 +285,11 @@ EfficientCheckpointWrite
 
 **Miembros públicos**
 
-- `state: Literal['saved', 'conflict', 'unknown']`
-- `revision: str | None`
-- `reconciled: bool`
+| Declaración | Descripción |
+|---|---|
+| `state: Literal['saved', 'conflict', 'unknown']` | — |
+| `revision: str \| None` | — |
+| `reconciled: bool` | — |
 
 **Usado por** [save_efficient_checkpoint](exchange.md#save_efficient_checkpoint) · [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint)
 
@@ -244,12 +313,14 @@ EfficientCommitHost
 
 **Miembros públicos**
 
-- `__init__(self, initial: BoundInventoryInspection, max_receipts: int) -> None`
-- `current(self) -> BoundInventoryInspection` — Para determinar la diferencia, obtendrá el catálogo actual de los huéspedes.
-- `recover(self, transaction_id: str, proposal_sha256: str, commit_key: str) -> EfficientCommitReceipt` — Se debe revisar el registro de recepción de las solicitudes de confirmación previas y verificar la situación en que no se ha recibido la respuesta. La ausencia es desconocida y no autoriza un retiro con una nueva llave.
-- `checkpoint(self, transactions: EfficientTransactionStore, max_bytes: int) -> ByteSequence` — Retire el registro actual como punto de verificación y conservarlo para reapertura.
-- `@classmethod restore(cls, source: bytes | bytearray, max_bytes: int, max_receipts: int, max_transactions: int, namespace: str, active: BoundInventoryInspection) -> tuple['EfficientCommitHost', EfficientTransactionStore]` — Lea los puntos de verificación almacenados en el espacio de nombre especificado y vuelve a rastrear.
-- `commit(self, transactions: EfficientTransactionStore, proposal: EfficientProposalInspection, commit_key: str, host_check: Callable[[BoundInventoryInspection, BoundInventoryInspection], bool]) -> EfficientCommitReceipt` — La redacción que se está preparando se adaptará a la situación actual y obtendrá los resultados. El control de host sincronizado debe reevaluar la autoridad y las dependencias actuales.
+| Declaración | Descripción |
+|---|---|
+| `__init__(self, initial: BoundInventoryInspection, max_receipts: int) -> None` | — |
+| `current(self) -> BoundInventoryInspection` | Para determinar la diferencia, obtendrá el catálogo actual de los huéspedes. |
+| `recover(self, transaction_id: str, proposal_sha256: str, commit_key: str) -> EfficientCommitReceipt` | Se debe revisar el registro de recepción de las solicitudes de confirmación previas y verificar la situación en que no se ha recibido la respuesta. La ausencia es desconocida y no autoriza un retiro con una nueva llave. |
+| `checkpoint(self, transactions: EfficientTransactionStore, max_bytes: int) -> ByteSequence` | Retire el registro actual como punto de verificación y conservarlo para reapertura. |
+| `@classmethod restore(cls, source: bytes \| bytearray, max_bytes: int, max_receipts: int, max_transactions: int, namespace: str, active: BoundInventoryInspection) -> tuple['EfficientCommitHost', EfficientTransactionStore]` | Lea los puntos de verificación almacenados en el espacio de nombre especificado y vuelve a rastrear. |
+| `commit(self, transactions: EfficientTransactionStore, proposal: EfficientProposalInspection, commit_key: str, host_check: Callable[[BoundInventoryInspection, BoundInventoryInspection], bool]) -> EfficientCommitReceipt` | La redacción que se está preparando se adaptará a la situación actual y obtendrá los resultados. El control de host sincronizado debe reevaluar la autoridad y las dependencias actuales. |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_commit.py#L45) · [Contrato de la operación](../../API_REFERENCE.md#sdk-contract-coverage)
 
@@ -269,12 +340,14 @@ EfficientCommitReceipt
 
 **Miembros públicos**
 
-- `transaction_id: str`
-- `proposal_sha256: str`
-- `commit_key: str`
-- `outcome: Literal['applied', 'not-applied', 'unknown']`
-- `result_inventory_sha256: str | None`
-- `diagnostic: CommitDiagnostic | Literal['outcome-unknown'] | None`
+| Declaración | Descripción |
+|---|---|
+| `transaction_id: str` | — |
+| `proposal_sha256: str` | — |
+| `commit_key: str` | — |
+| `outcome: Literal['applied', 'not-applied', 'unknown']` | — |
+| `result_inventory_sha256: str \| None` | — |
+| `diagnostic: CommitDiagnostic \| Literal['outcome-unknown'] \| None` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_commit.py#L18)
 
@@ -294,12 +367,14 @@ EfficientCommitRequest
 
 **Miembros públicos**
 
-- `original: ByteSequence`
-- `message_id: str`
-- `in_reply_to: str | None`
-- `transaction_id: str`
-- `proposal_sha256: str`
-- `idempotency_key: str`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `message_id: str` | — |
+| `in_reply_to: str \| None` | — |
+| `transaction_id: str` | — |
+| `proposal_sha256: str` | — |
+| `idempotency_key: str` | — |
 
 **Usado por** [inspect_efficient_commit_request](exchange.md#inspect_efficient_commit_request) · [inspect_efficient_commit_result](exchange.md#inspect_efficient_commit_result) · [make_efficient_commit_result](exchange.md#make_efficient_commit_result)
 
@@ -321,9 +396,11 @@ EfficientCommitResult
 
 **Miembros públicos**
 
-- `outcome: Literal['applied', 'not-applied', 'unknown']`
-- `result_inventory_sha256: str | None`
-- `diagnostics: tuple[EfficientStatusDiagnostic, ...]`
+| Declaración | Descripción |
+|---|---|
+| `outcome: Literal['applied', 'not-applied', 'unknown']` | — |
+| `result_inventory_sha256: str \| None` | — |
+| `diagnostics: tuple[EfficientStatusDiagnostic, ...]` | — |
 
 **Usado por** [inspect_efficient_commit_result](exchange.md#inspect_efficient_commit_result)
 
@@ -345,13 +422,15 @@ EfficientFragmentRequest
 
 **Miembros públicos**
 
-- `original: ByteSequence`
-- `message_id: str`
-- `in_reply_to: str | None`
-- `inventory: ArtifactIdentity`
-- `max_bytes: int`
-- `include_declared_dependencies: bool`
-- `selectors: tuple[FragmentSelector, ...]`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `message_id: str` | — |
+| `in_reply_to: str \| None` | — |
+| `inventory: ArtifactIdentity` | — |
+| `max_bytes: int` | — |
+| `include_declared_dependencies: bool` | — |
+| `selectors: tuple[FragmentSelector, ...]` | — |
 
 **Usado por** [inspect_efficient_fragment_request](exchange.md#inspect_efficient_fragment_request) · [inspect_efficient_fragment_response](exchange.md#inspect_efficient_fragment_response) · [resolve_efficient_fragment](exchange.md#resolve_efficient_fragment) · [verify_efficient_fragment_values](exchange.md#verify_efficient_fragment_values)
 
@@ -373,13 +452,15 @@ EfficientFragmentResponse
 
 **Miembros públicos**
 
-- `original: ByteSequence`
-- `message_id: str`
-- `in_reply_to: str | None`
-- `entry_count: int`
-- `omission_count: int`
-- `selection_complete: bool`
-- `reported_dependency_closure: str`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `message_id: str` | — |
+| `in_reply_to: str \| None` | — |
+| `entry_count: int` | — |
+| `omission_count: int` | — |
+| `selection_complete: bool` | — |
+| `reported_dependency_closure: str` | — |
 
 **Usado por** [inspect_efficient_fragment_response](exchange.md#inspect_efficient_fragment_response) · [verify_efficient_fragment_values](exchange.md#verify_efficient_fragment_values)
 
@@ -401,12 +482,14 @@ EfficientInventoryRequest
 
 **Miembros públicos**
 
-- `original: ByteSequence`
-- `message_id: str`
-- `in_reply_to: str | None`
-- `project_id: str`
-- `inventory_sha256: str | None`
-- `limits: Mapping[str, int]`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `message_id: str` | — |
+| `in_reply_to: str \| None` | — |
+| `project_id: str` | — |
+| `inventory_sha256: str \| None` | — |
+| `limits: Mapping[str, int]` | — |
 
 **Usado por** [inspect_efficient_inventory_request](exchange.md#inspect_efficient_inventory_request)
 
@@ -428,21 +511,23 @@ EfficientProposalInspection
 
 **Miembros públicos**
 
-- `original: ByteSequence`
-- `message_id: str`
-- `in_reply_to: str | None`
-- `transaction_id: str`
-- `idempotency_key: str`
-- `proposal_id: str`
-- `proposal_bytes: ByteSequence`
-- `proposal_identity: ArtifactIdentity`
-- `base_inventory_present: bool`
-- `result_inventory_present: bool`
-- `recipe_outputs_checked: bool`
-- `member_changes_checked: bool`
-- `document_scopes: tuple[tuple[str, str], ...]`
-- `base_inventory: BoundInventoryInspection | None`
-- `result_inventory: BoundInventoryInspection | None`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `message_id: str` | — |
+| `in_reply_to: str \| None` | — |
+| `transaction_id: str` | — |
+| `idempotency_key: str` | — |
+| `proposal_id: str` | — |
+| `proposal_bytes: ByteSequence` | — |
+| `proposal_identity: ArtifactIdentity` | — |
+| `base_inventory_present: bool` | — |
+| `result_inventory_present: bool` | — |
+| `recipe_outputs_checked: bool` | — |
+| `member_changes_checked: bool` | — |
+| `document_scopes: tuple[tuple[str, str], ...]` | — |
+| `base_inventory: BoundInventoryInspection \| None` | — |
+| `result_inventory: BoundInventoryInspection \| None` | — |
 
 **Usado por** [inspect_efficient_proposal](exchange.md#inspect_efficient_proposal) · [make_efficient_proposal](exchange.md#make_efficient_proposal)
 
@@ -464,10 +549,12 @@ EfficientProposalResources
 
 **Miembros públicos**
 
-- `proposal_identity: ArtifactIdentity`
-- `state: Literal['waiting-resources', 'local-checks-passed']`
-- `missing_blobs: tuple[ArtifactIdentity, ...]`
-- `document_scopes: tuple[tuple[str, str], ...]`
+| Declaración | Descripción |
+|---|---|
+| `proposal_identity: ArtifactIdentity` | — |
+| `state: Literal['waiting-resources', 'local-checks-passed']` | — |
+| `missing_blobs: tuple[ArtifactIdentity, ...]` | — |
+| `document_scopes: tuple[tuple[str, str], ...]` | — |
 
 **Usado por** [check_efficient_proposal_resources](exchange.md#check_efficient_proposal_resources)
 
@@ -489,15 +576,17 @@ EfficientProposalStatus
 
 **Miembros públicos**
 
-- `original: ByteSequence`
-- `message_id: str`
-- `in_reply_to: str | None`
-- `transaction_id: str`
-- `proposal_sha256: str`
-- `sequence: int`
-- `state: str`
-- `missing_blobs: tuple[ArtifactIdentity, ...]`
-- `diagnostics: tuple[EfficientStatusDiagnostic, ...]`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `message_id: str` | — |
+| `in_reply_to: str \| None` | — |
+| `transaction_id: str` | — |
+| `proposal_sha256: str` | — |
+| `sequence: int` | — |
+| `state: str` | — |
+| `missing_blobs: tuple[ArtifactIdentity, ...]` | — |
+| `diagnostics: tuple[EfficientStatusDiagnostic, ...]` | — |
 
 **Usado por** [advance_efficient_proposal_status](exchange.md#advance_efficient_proposal_status) · [inspect_efficient_proposal_status](exchange.md#inspect_efficient_proposal_status)
 
@@ -519,10 +608,12 @@ EfficientStatusDiagnostic
 
 **Miembros públicos**
 
-- `code: str`
-- `message: str`
-- `path: str | None`
-- `pointer: str | None`
+| Declaración | Descripción |
+|---|---|
+| `code: str` | — |
+| `message: str` | — |
+| `path: str \| None` | — |
+| `pointer: str \| None` | — |
 
 **Usado por** [make_efficient_commit_result](exchange.md#make_efficient_commit_result)
 
@@ -544,12 +635,14 @@ EfficientTransactionRequest
 
 **Miembros públicos**
 
-- `original: ByteSequence`
-- `operation: Literal['statusRequest', 'discard']`
-- `message_id: str`
-- `in_reply_to: str | None`
-- `transaction_id: str`
-- `proposal_sha256: str`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `operation: Literal['statusRequest', 'discard']` | — |
+| `message_id: str` | — |
+| `in_reply_to: str \| None` | — |
+| `transaction_id: str` | — |
+| `proposal_sha256: str` | — |
 
 **Usado por** [inspect_efficient_transaction_request](exchange.md#inspect_efficient_transaction_request)
 
@@ -571,12 +664,14 @@ EfficientTransactionSnapshot
 
 **Miembros públicos**
 
-- `transaction_id: str`
-- `proposal: ArtifactIdentity`
-- `sequence: int`
-- `phase: Phase`
-- `missing_blobs: tuple[ArtifactIdentity, ...]`
-- `reason: str | None`
+| Declaración | Descripción |
+|---|---|
+| `transaction_id: str` | — |
+| `proposal: ArtifactIdentity` | — |
+| `sequence: int` | — |
+| `phase: Phase` | — |
+| `missing_blobs: tuple[ArtifactIdentity, ...]` | — |
+| `reason: str \| None` | — |
 
 **Usado por** [make_efficient_proposal_status](exchange.md#make_efficient_proposal_status)
 
@@ -600,17 +695,19 @@ EfficientTransactionStore
 
 **Miembros públicos**
 
-- `__init__(self, max_transactions: int, namespace: str | None=None) -> None`
-- `retain(self, proposal: EfficientProposalInspection, preflight: EfficientProposalResources) -> EfficientTransactionSnapshot` — Recuerda los resultados de las pruebas y los resultados de las pruebas previas para obtener el estado de uso para la consulta posterior.
-- `query(self, transaction_id: str, proposal: ArtifactIdentity) -> EfficientTransactionSnapshot` — Examinar el estado actual de la transacción que responde a una propuesta o su diálogo.
-- `query_digest(self, transaction_id: str, proposal_sha256: str) -> EfficientTransactionSnapshot` — Examinar el estado actual de la transacción que responde a una propuesta o su diálogo.
-- `refresh(self, transaction_id: str, preflight: EfficientProposalResources) -> EfficientTransactionSnapshot` — Reiniciar la verificación previa y actualizar el estado de la transacción.
-- `accept(self, transaction_id: str, proposal: ArtifactIdentity) -> EfficientTransactionSnapshot` — El anfitrión acepta las propuestas que confirman los permisos y el alcance de la redacción. Host-sólo transición después de controles independientes, semánticos y de autoridad.
-- `end(self, transaction_id: str, proposal: ArtifactIdentity, phase: Terminal, reason: str) -> EfficientTransactionSnapshot` — Encuentra el estado de fin de la transacción y las razones.
-- `apply_accepted(self, transaction_id: str, proposal: ArtifactIdentity, publish: Callable[[], None]) -> bool` — Se refleja la propuesta aceptada en el tratamiento de sincronización de la parte anfitriona. Host límite para la publicación sincronizada en memoria de un resultado aceptado.
-- `snapshots(self) -> tuple[EfficientTransactionSnapshot, ...]` — Listar el estado de las transacciones que se mantienen.
-- `checkpoint(self, max_bytes: int) -> ByteSequence` — Retire el registro actual como punto de verificación y conservarlo para reapertura. Exportar un punto de verificación de almacenamiento para este espacio de nombre asignado por host.
-- `@classmethod restore(cls, source: bytes | bytearray, max_bytes: int, max_transactions: int, namespace: str) -> 'EfficientTransactionStore'` — Lea los puntos de verificación almacenados en el espacio de nombre especificado y vuelve a rastrear. Restablecer todos los registros o fallos sin devolver una tienda parcial.
+| Declaración | Descripción |
+|---|---|
+| `__init__(self, max_transactions: int, namespace: str \| None=None) -> None` | — |
+| `retain(self, proposal: EfficientProposalInspection, preflight: EfficientProposalResources) -> EfficientTransactionSnapshot` | Recuerda los resultados de las pruebas y los resultados de las pruebas previas para obtener el estado de uso para la consulta posterior. |
+| `query(self, transaction_id: str, proposal: ArtifactIdentity) -> EfficientTransactionSnapshot` | Examinar el estado actual de la transacción que responde a una propuesta o su diálogo. |
+| `query_digest(self, transaction_id: str, proposal_sha256: str) -> EfficientTransactionSnapshot` | Examinar el estado actual de la transacción que responde a una propuesta o su diálogo. |
+| `refresh(self, transaction_id: str, preflight: EfficientProposalResources) -> EfficientTransactionSnapshot` | Reiniciar la verificación previa y actualizar el estado de la transacción. |
+| `accept(self, transaction_id: str, proposal: ArtifactIdentity) -> EfficientTransactionSnapshot` | El anfitrión acepta las propuestas que confirman los permisos y el alcance de la redacción. Host-sólo transición después de controles independientes, semánticos y de autoridad. |
+| `end(self, transaction_id: str, proposal: ArtifactIdentity, phase: Terminal, reason: str) -> EfficientTransactionSnapshot` | Encuentra el estado de fin de la transacción y las razones. |
+| `apply_accepted(self, transaction_id: str, proposal: ArtifactIdentity, publish: Callable[[], None]) -> bool` | Se refleja la propuesta aceptada en el tratamiento de sincronización de la parte anfitriona. Host límite para la publicación sincronizada en memoria de un resultado aceptado. |
+| `snapshots(self) -> tuple[EfficientTransactionSnapshot, ...]` | Listar el estado de las transacciones que se mantienen. |
+| `checkpoint(self, max_bytes: int) -> ByteSequence` | Retire el registro actual como punto de verificación y conservarlo para reapertura. Exportar un punto de verificación de almacenamiento para este espacio de nombre asignado por host. |
+| `@classmethod restore(cls, source: bytes \| bytearray, max_bytes: int, max_transactions: int, namespace: str) -> 'EfficientTransactionStore'` | Lea los puntos de verificación almacenados en el espacio de nombre especificado y vuelve a rastrear. Restablecer todos los registros o fallos sin devolver una tienda parcial. |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_transactions.py#L27) · [Contrato de la operación](../../API_REFERENCE.md#sdk-contract-coverage)
 
@@ -630,11 +727,13 @@ FragmentSelector
 
 **Miembros públicos**
 
-- `id: str`
-- `document_path: str`
-- `pointer: str`
-- `purpose: str`
-- `entity: Mapping[str, str] | None`
+| Declaración | Descripción |
+|---|---|
+| `id: str` | — |
+| `document_path: str` | — |
+| `pointer: str` | — |
+| `purpose: str` | — |
+| `entity: Mapping[str, str] \| None` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L624)
 
@@ -938,11 +1037,13 @@ InventoryBindingEvidence
 
 **Miembros públicos**
 
-- `document_path: str`
-- `resource_kind: str`
-- `resource_id: str`
-- `asset_id: str`
-- `status: str`
+| Declaración | Descripción |
+|---|---|
+| `document_path: str` | — |
+| `resource_kind: str` | — |
+| `resource_id: str` | — |
+| `asset_id: str` | — |
+| `status: str` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L120)
 
@@ -962,10 +1063,12 @@ InventoryMember
 
 **Miembros públicos**
 
-- `path: str`
-- `sha256: str`
-- `byte_length: int`
-- `media_type: str`
+| Declaración | Descripción |
+|---|---|
+| `path: str` | — |
+| `sha256: str` | — |
+| `byte_length: int` | — |
+| `media_type: str` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L103)
 
@@ -987,8 +1090,10 @@ InventoryMemberAvailability
 
 **Miembros públicos**
 
-- `path: str`
-- `status: InventoryMemberStatus`
+| Declaración | Descripción |
+|---|---|
+| `path: str` | — |
+| `status: InventoryMemberStatus` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L114)
 
@@ -1140,8 +1245,10 @@ ProjectTransferInventory
 
 **Miembros públicos**
 
-- `project: OstfpInspection`
-- `inventory: BoundInventoryInspection`
+| Declaración | Descripción |
+|---|---|
+| `project: OstfpInspection` | — |
+| `inventory: BoundInventoryInspection` | — |
 
 **Usado por** [make_musical_snapshot_inventory](exchange.md#make_musical_snapshot_inventory)
 
@@ -1273,10 +1380,12 @@ SqliteEfficientCheckpointStorage
 
 **Miembros públicos**
 
-- `__init__(self, path: str | Path, max_bytes: int) -> None`
-- `close(self) -> None` — Se cierra la conexión con el archivo SQLite terminado.
-- `read(self, namespace: str) -> EfficientCheckpointRecord | None` — Descarga los puntos de verificación almacenados en el espacio de nombre especificado.
-- `replace(self, namespace: str, expected_revision: str | None, data: ByteSequence) -> EfficientCheckpointWrite` — Después de la revisión actual, se cambia el punto de verificación completo.
+| Declaración | Descripción |
+|---|---|
+| `__init__(self, path: str \| Path, max_bytes: int) -> None` | — |
+| `close(self) -> None` | Se cierra la conexión con el archivo SQLite terminado. |
+| `read(self, namespace: str) -> EfficientCheckpointRecord \| None` | Descarga los puntos de verificación almacenados en el espacio de nombre especificado. |
+| `replace(self, namespace: str, expected_revision: str \| None, data: ByteSequence) -> EfficientCheckpointWrite` | Después de la revisión actual, se cambia el punto de verificación completo. |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_efficient_checkpoint_sqlite.py#L11) · [Contrato de la operación](../../API_REFERENCE.md#efficient-exchange-request-inspection)
 

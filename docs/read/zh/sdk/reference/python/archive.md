@@ -11,6 +11,132 @@
 
 [当前编程语言索引](README.md)
 
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [add_candidate_production_host_extension](#add_candidate_production_host_extension) | 在已有制作会话中保存新的宿主扩展设置。 | 得到已在受支持 Production 文档中添加扩展的包。 |
+| [add_ostfp_score_subtitle](#add_ostfp_score_subtitle) | 为尚未设置副标题的乐谱添加副标题。 | 得到添加了副标题的乐谱或项目字节。 |
+| [append_candidate_history_snapshot_and_reissue_evidence](#append_candidate_history_snapshot_and_reissue_evidence) | 保存可恢复当前项目的检查点。 | 将输入 ZIP 保存为带名称的历史。涉及证据重发的操作也会更新关联资料。 |
+| [attach_draft_package_evidence](#attach_draft_package_evidence) | 把证据随项目交付，并注明它对应哪份资料。 | 将证据绑定到指定资料，加入包时声明其角色。 |
+| [AudioModelPlaybackError](#audiomodelplaybackerror) | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 |
+| [CandidateAudioCompRenderReference](#candidateaudiocomprenderreference) | 改用另一条人声 take 前，找出受影响的渲染。 | 可追踪已保存的 comp ID 以及更换时需复核的渲染引用。 |
+| [CandidateAudioCompSelectionInspection](#candidateaudiocompselectioninspection) | 改用另一条人声 take 前，找出受影响的渲染。 | 可追踪已保存的 comp ID 以及更换时需复核的渲染引用。 |
+| [DraftAudioModelDeferredRender](#draftaudiomodeldeferredrender) | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 |
+| [DraftAudioModelDiagnostic](#draftaudiomodeldiagnostic) | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 |
+| [DraftAudioModelValidation](#draftaudiomodelvalidation) | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 |
+| [extract_ostfp_interchange_original](#extract_ostfp_interchange_original) | 提取导入时保留的外部格式原件。 | 获取指定来源资料的字节和标识，保留其原始媒体格式。 |
+| [inspect_candidate_audio_comp_selection](#inspect_candidate_audio_comp_selection) | 改用另一条人声 take 前，找出受影响的渲染。 | 可追踪已保存的 comp ID 以及更换时需复核的渲染引用。 |
+| [inspect_edition_ostfp](#inspect_edition_ostfp) | 连同关联文档打开正式 6.0 项目。 | 检查 Manifest 2.0.0 与受支持文档的绑定后访问项目。 |
+| [inspect_native_ostfp_candidate](#inspect_native_ostfp_candidate) | 按指定候选版或早期草案版打开项目。 | 在相应版本的支持范围内检查内容，并访问原始包及内嵌文档。 |
+| [inspect_native_ostfp_draft](#inspect_native_ostfp_draft) | 按指定候选版或早期草案版打开项目。 | 在相应版本的支持范围内检查内容，并访问原始包及内嵌文档。 |
+| [inspect_ostfp](#inspect_ostfp) | 查看项目内的乐谱和资源。 | 按版本选择入口，保留原始字节，同时检查内嵌乐谱、成员及资源引用。 |
+| [inspect_ostfp_audio_comp_selection](#inspect_ostfp_audio_comp_selection) | 改用另一条人声 take 前，找出受影响的渲染。 | 可追踪已保存的 comp ID 以及更换时需复核的渲染引用。 |
+| [inspect_ostfp_host_inventory](#inspect_ostfp_host_inventory) | 加载前盘点宿主需处理的文档与素材。 | 列出收到的项目内容，由宿主另行获取外部素材。 |
+| [inspect_ostfp_migration_source](#inspect_ostfp_migration_source) | 迁移前评估旧版项目。 | 查看原件、乐谱与包版本、文档和素材清单及阻碍项。 |
+| [inspect_ostfp_prefix](#inspect_ostfp_prefix) | 在文件类型识别阶段检查 OSTFP 的起始布局。 | 得到开头 mimetype 与 Manifest 的识别结果；全部成员的一致性需另行验证。 |
+| [inspect_ostfp_production_host_extension](#inspect_ostfp_production_host_extension) | 将制作会话的宿主扩展交给兼容的适配器。 | 定位扩展数据及所属文档，由适配器解释其内部格式。 |
+| [inspect_ostfp_velocity_edit_scope](#inspect_ostfp_velocity_edit_scope) | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 |
+| [inspect_supplied_ostfp_external_asset](#inspect_supplied_ostfp_external_asset) | 检查另行取得的声音素材是否为项目要求的文件。 | 将宿主已取得的字节与声明比对，由调用方控制外部获取。 |
+| [open_project](#open_project) | 打开乐谱或工程并保留其原始字节。 | 从字节判定版本和格式。独立文件可访问乐谱；包句柄可访问内嵌乐谱与素材。 |
+| [OstfpAudioCropCheck](#ostfpaudiocropcheck) | 检查已采纳 take 的裁切、增益和淡入淡出是否偏移。 | 借助候选区域与输出区域的比对状态、ID 和预期帧范围定位原因。 |
+| [OstfpAudioSelectionDiagnostic](#ostfpaudioselectiondiagnostic) | 检查已采纳 take 的裁切、增益和淡入淡出是否偏移。 | 借助候选区域与输出区域的比对状态、ID 和预期帧范围定位原因。 |
+| [OstfpAudioTakeGroupValidation](#ostfpaudiotakegroupvalidation) | 播放前发现 take 组或 comp 的引用错误。 | 可在受支持的 Production 文档中定位归属与选择问题。 |
+| [OstfpAudioVisitGroup](#ostfpaudiovisitgroup) | 在反复或跳转时确定实际播放哪条 take 的哪一段。 | 将 Visit 区间对应回原谱，追踪实际选用的 comp 和素材范围。 |
+| [OstfpAudioVisitInspection](#ostfpaudiovisitinspection) | 在反复或跳转时确定实际播放哪条 take 的哪一段。 | 将 Visit 区间对应回原谱，追踪实际选用的 comp 和素材范围。 |
+| [OstfpAudioVisitSegment](#ostfpaudiovisitsegment) | 在反复或跳转时确定实际播放哪条 take 的哪一段。 | 将 Visit 区间对应回原谱，追踪实际选用的 comp 和素材范围。 |
+| [OstfpAudioVisitSlice](#ostfpaudiovisitslice) | 在反复或跳转时确定实际播放哪条 take 的哪一段。 | 将 Visit 区间对应回原谱，追踪实际选用的 comp 和素材范围。 |
+| [OstfpAutomationValue](#ostfpautomationvalue) | 显示播放光标位置应使用的参数值。 | 将控制轨、控制目标、值的来源及求值结果对应起来。 |
+| [OstfpCoreResourceStructureDiagnostic](#ostfpcoreresourcestructurediagnostic) | 查找内嵌乐谱中的无效资源声明。 | 通过目标成员和诊断位置找到需修正的声明。 |
+| [OstfpCoreResourceStructureInspection](#ostfpcoreresourcestructureinspection) | 查找内嵌乐谱中的无效资源声明。 | 通过目标成员和诊断位置找到需修正的声明。 |
+| [OstfpDocumentBytes](#ostfpdocumentbytes) | 从包中按原样提取指定乐谱或附属文档。 | 核对声明路径与摘要后得到目标文档的字节。 |
+| [OstfpFitPhase](#ostfpfitphase) | 从音频区域中段播放时，计算应从原素材何处读取。 | 保留起止相位及小数帧，据此决定边界取整和素材末端的处理方式。 |
+| [OstfpFixedVisitEvents](#ostfpfixedvisitevents) | 调度跨越有限 Visit 边界的 MIDI 音符和事件。 | 将 Visit 内的起音、止音和离散事件对应到原始轨道、片段与音符。 |
+| [OstfpFixedVisitGate](#ostfpfixedvisitgate) | 调度跨越有限 Visit 边界的 MIDI 音符和事件。 | 将 Visit 内的起音、止音和离散事件对应到原始轨道、片段与音符。 |
+| [OstfpFixedVisitMidiEvent](#ostfpfixedvisitmidievent) | 调度跨越有限 Visit 边界的 MIDI 音符和事件。 | 将 Visit 内的起音、止音和离散事件对应到原始轨道、片段与音符。 |
+| [OstfpFrameFraction](#ostfpframefraction) | 从音频区域中段播放时，计算应从原素材何处读取。 | 保留起止相位及小数帧，据此决定边界取整和素材末端的处理方式。 |
+| [OstfpInspection](#ostfpinspection) | 查看项目内的乐谱和资源。 | 按版本选择入口，保留原始字节，同时检查内嵌乐谱、成员及资源引用。 |
+| [OstfpInterchangeOriginal](#ostfpinterchangeoriginal) | 提取导入时保留的外部格式原件。 | 获取指定来源资料的字节和标识，保留其原始媒体格式。 |
+| [OstfpLimits](#ostfplimits) | 限制打开大型项目时的内存用量。 | 由调用方指定归档大小、成员数和解压量等可接受上限。 |
+| [OstfpLiveAudioInspection](#ostfpliveaudioinspection) | 演奏时按手动指定或激活顺序等条件选择 take。 | 提供实时选择条件，查看生效的 comp、区域及回退选择的原因。 |
+| [OstfpManifestAssetStructureInspection](#ostfpmanifestassetstructureinspection) | 读取素材清单与资源绑定前发现写错的条目。 | 对 Manifest 的素材与绑定条目进行结构诊断，定位需要修正之处。 |
+| [OstfpManifestStructureInspection](#ostfpmanifeststructureinspection) | 单独检查 Manifest 文档。 | 可区分 Manifest 的结构问题与项目包整体的验证结果。 |
+| [OstfpMidiEntryOrder](#ostfpmidientryorder) | 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。 | 查看进入位置的事件顺序、音色库、程序号、延续值和不确定项。 |
+| [OstfpMidiEntryProgram](#ostfpmidientryprogram) | 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。 | 查看进入位置的事件顺序、音色库、程序号、延续值和不确定项。 |
+| [OstfpMidiEntryState](#ostfpmidientrystate) | 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。 | 查看进入位置的事件顺序、音色库、程序号、延续值和不确定项。 |
+| [OstfpMidiEntryWarning](#ostfpmidientrywarning) | 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。 | 查看进入位置的事件顺序、音色库、程序号、延续值和不确定项。 |
+| [OstfpMigrationSource](#ostfpmigrationsource) | 迁移前评估旧版项目。 | 查看原件、乐谱与包版本、文档和素材清单及阻碍项。 |
+| [OstfpNativePhase](#ostfpnativephase) | 从音频区域中段播放时，计算应从原素材何处读取。 | 保留起止相位及小数帧，据此决定边界取整和素材末端的处理方式。 |
+| [OstfpNativeStateInspection](#ostfpnativestateinspection) | 找到恢复插件已保存状态所需的素材。 | 核对设备与状态素材的对应和可用性，再交给合适的宿主。 |
+| [OstfpPlaybackAtInspection](#ostfpplaybackatinspection) | 显示指定 tick 的候选区域及静音状态。 | 追踪该位置的选择和路由，判断区域或通道是否参与播放。 |
+| [OstfpPlaybackAtRegion](#ostfpplaybackatregion) | 显示指定 tick 的候选区域及静音状态。 | 追踪该位置的选择和路由，判断区域或通道是否参与播放。 |
+| [OstfpPlaybackDeviceState](#ostfpplaybackdevicestate) | 按保存的顺序和状态显示混音器效果链。 | 查看设备启用、旁通状态及各槽位指定的插件和保存状态。 |
+| [OstfpPlaybackInspection](#ostfpplaybackinspection) | 列出歌曲各区域预定使用的音频素材。 | 根据保存的素材选择及问题位置确定可播放区域。 |
+| [OstfpPlaybackNativeState](#ostfpplaybacknativestate) | 找到恢复插件已保存状态所需的素材。 | 核对设备与状态素材的对应和可用性，再交给合适的宿主。 |
+| [OstfpPlaybackRegionInspection](#ostfpplaybackregioninspection) | 列出歌曲各区域预定使用的音频素材。 | 根据保存的素材选择及问题位置确定可播放区域。 |
+| [OstfpPlaybackRouteAt](#ostfpplaybackrouteat) | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 |
+| [OstfpPlaybackRoutingAt](#ostfpplaybackroutingat) | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 |
+| [OstfpPortableDeviceInspection](#ostfpportabledeviceinspection) | 检查以 Portable DSP 运行设备所需的图及连接。 | 查看输出节点、资源引用及所需侧链，为运行作准备。 |
+| [OstfpPortableRoutingInspection](#ostfpportableroutinginspection) | 检查以 Portable DSP 运行设备所需的图及连接。 | 查看输出节点、资源引用及所需侧链，为运行作准备。 |
+| [OstfpPrefixInspection](#ostfpprefixinspection) | 在文件类型识别阶段检查 OSTFP 的起始布局。 | 得到开头 mimetype 与 Manifest 的识别结果；全部成员的一致性需另行验证。 |
+| [OstfpProductionDeviceSlot](#ostfpproductiondeviceslot) | 按保存的顺序和状态显示混音器效果链。 | 查看设备启用、旁通状态及各槽位指定的插件和保存状态。 |
+| [OstfpProductionHostExtension](#ostfpproductionhostextension) | 将制作会话的宿主扩展交给兼容的适配器。 | 定位扩展数据及所属文档，由适配器解释其内部格式。 |
+| [OstfpProductionRoute](#ostfpproductionroute) | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 |
+| [OstfpProductionRoutingInspection](#ostfpproductionroutinginspection) | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 |
+| [OstfpProductionRoutingIssue](#ostfpproductionroutingissue) | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 |
+| [OstfpRenderAlternativeInspection](#ostfprenderalternativeinspection) | 缺少插件时查找已保存的替代渲染。 | 核对素材声明对应的设备或区域及可用状态。 |
+| [OstfpResourceMetadataIssue](#ostfpresourcemetadataissue) | 查明图或附属文档引用的素材为何不可用。 | 追查引用来源、目标资源、解析状态及元数据问题。 |
+| [OstfpResourceStructureInspection](#ostfpresourcestructureinspection) | 集中检查乐谱和 DSP 文档的资源条目。 | 按受支持文档分别取得资源结构的问题位置。 |
+| [OstfpResourceUseInspection](#ostfpresourceuseinspection) | 查明图或附属文档引用的素材为何不可用。 | 追查引用来源、目标资源、解析状态及元数据问题。 |
+| [OstfpScoreSubtitleEditPreview](#ostfpscoresubtitleeditpreview) | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 |
+| [OstfpScoreSubtitlePresenceEditPreview](#ostfpscoresubtitlepresenceeditpreview) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
+| [OstfpScoreTitleEditPreview](#ostfpscoretitleeditpreview) | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 |
+| [OstfpScoreTitleImpact](#ostfpscoretitleimpact) | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 |
+| [OstfpSidechainInspection](#ostfpsidechaininspection) | 检查独奏或侧链下仍然生效的信号路径。 | 查看选中的音源通道、侧链连接及启用状态。 |
+| [OstfpSoloInspection](#ostfpsoloinspection) | 检查独奏或侧链下仍然生效的信号路径。 | 查看选中的音源通道、侧链连接及启用状态。 |
+| [OstfpStoredRenderersInspection](#ostfpstoredrenderersinspection) | 缺少插件时查找已保存的替代渲染。 | 核对素材声明对应的设备或区域及可用状态。 |
+| [OstfpValidationReport](#ostfpvalidationreport) | 向用户说明打开项目失败在哪一步。 | 结合诊断判断 ZIP、Manifest、引用等已成功读到哪一层。 |
+| [OstfpVelocityEditReview](#ostfpvelocityeditreview) | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 |
+| [OstfpVelocityEditReviewError](#ostfpvelocityeditreviewerror) | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 |
+| [OstfpVelocityEditScope](#ostfpvelocityeditscope) | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 |
+| [OstfpVisitPlaybackInspection](#ostfpvisitplaybackinspection) | 判断同一小节重奏时各轨道是否发声。 | 结合同次 Visit 的实现方式、独奏状态和主输出路由判断。 |
+| [OstfpVisitScoreTrackInspection](#ostfpvisitscoretrackinspection) | 判断同一小节重奏时各轨道是否发声。 | 结合同次 Visit 的实现方式、独奏状态和主输出路由判断。 |
+| [package_score](#package_score) | 把手头的独立乐谱以项目形式交付。 | 得到保留乐谱原件并已创建 Manifest、重新读取核对的 OSTFP。 |
+| [preview_ostfp_score_subtitle_addition](#preview_ostfp_score_subtitle_addition) | 向歌曲添加首个副标题前预览修改。 | 取得新增副标题的预览，并与原件标识比对。 |
+| [preview_ostfp_score_subtitle_edit](#preview_ostfp_score_subtitle_edit) | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 |
+| [preview_ostfp_score_subtitle_removal](#preview_ostfp_score_subtitle_removal) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
+| [preview_ostfp_score_title_edit](#preview_ostfp_score_title_edit) | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 |
+| [read_ostfp_document_bytes](#read_ostfp_document_bytes) | 从包中按原样提取指定乐谱或附属文档。 | 核对声明路径与摘要后得到目标文档的字节。 |
+| [remove_candidate_production_host_extension](#remove_candidate_production_host_extension) | 仅移除项目中指定的宿主扩展。 | 取得已移除唯一指定扩展的包。 |
+| [remove_ostfp_score_subtitle](#remove_ostfp_score_subtitle) | 删除已保存的副标题。 | 得到已移除副标题字段的输出。 |
+| [replace_candidate_package_title_and_reissue_evidence](#replace_candidate_package_title_and_reissue_evidence) | 更改项目名后，使证据仍关联到更新的 Manifest。 | 得到更新了包标题及受影响证据绑定的输出。 |
+| [replace_candidate_production_host_extension](#replace_candidate_production_host_extension) | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 |
+| [replace_candidate_score_title](#replace_candidate_score_title) | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 |
+| [replace_draft_package_title_and_reissue_evidence](#replace_draft_package_title_and_reissue_evidence) | 更改项目名后，使证据仍关联到更新的 Manifest。 | 得到更新了包标题及受影响证据绑定的输出。 |
+| [replace_draft_score_title_and_reissue_evidence](#replace_draft_score_title_and_reissue_evidence) | 修改草案项目乐谱的标题或副标题，并保持依赖文档一致。 | 执行受支持的元数据编辑并重新生成证据，通过编辑选项指定关联渲染的处理方式。 |
+| [replace_minimal_ostfp_score_title](#replace_minimal_ostfp_score_title) | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 |
+| [replace_ostfp_score_subtitle](#replace_ostfp_score_subtitle) | 修正已有副标题的文字。 | 得到已替换目标副标题的输出。 |
+| [replace_ostfp_score_title](#replace_ostfp_score_title) | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 |
+| [set_candidate_score_subtitle](#set_candidate_score_subtitle) | 为独立 6.0 乐谱或受支持的项目包设置副标题。 | 取得单独的编辑输出，保留原始输入。 |
+| [set_draft_score_subtitle_and_reissue_evidence](#set_draft_score_subtitle_and_reissue_evidence) | 修改草案项目乐谱的标题或副标题，并保持依赖文档一致。 | 执行受支持的元数据编辑并重新生成证据，通过编辑选项指定关联渲染的处理方式。 |
+| [transfer_reviewed_production_host_extension](#transfer_reviewed_production_host_extension) | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 |
+| [UnboundOstfpResource](#unboundostfpresource) | 根据文档资源 ID 找到包内素材。 | 按所属文档、资源类型和 ID 追踪绑定，识别未解析的资源。 |
+| [validate_candidate_audio_model](#validate_candidate_audio_model) | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 |
+| [validate_candidate_audio_take_groups](#validate_candidate_audio_take_groups) | 播放前发现 take 组或 comp 的引用错误。 | 可在受支持的 Production 文档中定位归属与选择问题。 |
+| [validate_draft_audio_model](#validate_draft_audio_model) | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 |
+| [validate_ostfp](#validate_ostfp) | 向用户说明打开项目失败在哪一步。 | 结合诊断判断 ZIP、Manifest、引用等已成功读到哪一层。 |
+| [validate_ostfp_audio_model](#validate_ostfp_audio_model) | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 |
+| [validate_ostfp_audio_take_groups](#validate_ostfp_audio_take_groups) | 播放前发现 take 组或 comp 的引用错误。 | 可在受支持的 Production 文档中定位归属与选择问题。 |
+| [validate_ostfp_core_resource_structure](#validate_ostfp_core_resource_structure) | 查找内嵌乐谱中的无效资源声明。 | 通过目标成员和诊断位置找到需修正的声明。 |
+| [validate_ostfp_manifest_asset_structure](#validate_ostfp_manifest_asset_structure) | 读取素材清单与资源绑定前发现写错的条目。 | 对 Manifest 的素材与绑定条目进行结构诊断，定位需要修正之处。 |
+| [validate_ostfp_manifest_structure](#validate_ostfp_manifest_structure) | 单独检查 Manifest 文档。 | 可区分 Manifest 的结构问题与项目包整体的验证结果。 |
+| [validate_ostfp_resource_structure](#validate_ostfp_resource_structure) | 集中检查乐谱和 DSP 文档的资源条目。 | 按受支持文档分别取得资源结构的问题位置。 |
+| [write_candidate_audio_comp_selection](#write_candidate_audio_comp_selection) | 切换下次打开项目时选中的音频 comp。 | 得到已更新选中项的项目包，切换后的音频合成由播放端处理。 |
+| [write_ostfp_audio_comp_selection](#write_ostfp_audio_comp_selection) | 切换下次打开项目时选中的音频 comp。 | 得到已更新选中项的项目包，切换后的音频合成由播放端处理。 |
+| [write_ostfp_comp_output_velocities](#write_ostfp_comp_output_velocities) | 修改已采纳 comp 输出音符的力度。 | 取得已更新相应输出音符力度的乐谱或项目包。 |
+| [write_ostfp_note_splits](#write_ostfp_note_splits) | 分割并保存含素材的 OSTFP 项目内的音符。 | 先核对输入 ZIP 标识和受支持结构，再取得已更新音符分割及关联绑定的 ZIP。 |
+| [write_ostfp_note_velocities](#write_ostfp_note_velocities) | 调整并保存 OSTFP 项目中的音符力度。 | 在受支持的包结构中得到更新所选力度及关联绑定的 ZIP。 |
+| [write_ostfp_scale_additions](#write_ostfp_scale_additions) | 把已协商的音阶写入歌曲，使其他应用能直接读取。 | 得到已在选中区间添加音阶的乐谱或受支持的项目包。 |
+| [write_ostfp_velocity_batch](#write_ostfp_velocity_batch) | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 |
+
 ## add_candidate_production_host_extension
 
 [EN](../../../../en/sdk/reference/python/archive.md#add_candidate_production_host_extension) · [JA](../../../../ja/sdk/reference/python/archive.md#add_candidate_production_host_extension) · [ES](../../../../es/sdk/reference/python/archive.md#add_candidate_production_host_extension)
@@ -113,7 +239,9 @@ AudioModelPlaybackError
 
 **公开成员**
 
-- `__init__(self, reason: Literal['selection-conflict', 'unresolved-plan', 'participant-mute-automation'], render_id: str, edit_plan_id: str, source_tick: int, interval: tuple[str, str, int, int] | None=None)`
+| 声明 | 说明 |
+|---|---|
+| `__init__(self, reason: Literal['selection-conflict', 'unresolved-plan', 'participant-mute-automation'], render_id: str, edit_plan_id: str, source_tick: int, interval: tuple[str, str, int, int] \| None=None)` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5430) · [操作约定](../../API_REFERENCE.md#saved-audio-model-selection-across-a-finite-visit)
 
@@ -133,9 +261,11 @@ CandidateAudioCompRenderReference
 
 **公开成员**
 
-- `render_id: str`
-- `region_id: str`
-- `pointer: str`
+| 声明 | 说明 |
+|---|---|
+| `render_id: str` | — |
+| `region_id: str` | — |
+| `pointer: str` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5982)
 
@@ -155,11 +285,13 @@ CandidateAudioCompSelectionInspection
 
 **公开成员**
 
-- `archive_identity: ArtifactIdentity`
-- `document_path: str`
-- `existing_comp_id: str | None`
-- `requires_review: bool`
-- `render_references: tuple[CandidateAudioCompRenderReference, ...]`
+| 声明 | 说明 |
+|---|---|
+| `archive_identity: ArtifactIdentity` | — |
+| `document_path: str` | — |
+| `existing_comp_id: str \| None` | — |
+| `requires_review: bool` | — |
+| `render_references: tuple[CandidateAudioCompRenderReference, ...]` | — |
 
 **使用的** [inspect_candidate_audio_comp_selection](archive.md#inspect_candidate_audio_comp_selection) · [inspect_ostfp_audio_comp_selection](archive.md#inspect_ostfp_audio_comp_selection)
 
@@ -181,10 +313,12 @@ DraftAudioModelDeferredRender
 
 **公开成员**
 
-- `render_id: str`
-- `document_path: str`
-- `pointer: str`
-- `blocked_by: DraftAudioModelDiagnostic`
+| 声明 | 说明 |
+|---|---|
+| `render_id: str` | — |
+| `document_path: str` | — |
+| `pointer: str` | — |
+| `blocked_by: DraftAudioModelDiagnostic` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3353)
 
@@ -204,10 +338,12 @@ DraftAudioModelDiagnostic
 
 **公开成员**
 
-- `code: str`
-- `message: str`
-- `document_path: str`
-- `pointer: str`
+| 声明 | 说明 |
+|---|---|
+| `code: str` | — |
+| `message: str` | — |
+| `document_path: str` | — |
+| `pointer: str` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3345)
 
@@ -227,9 +363,11 @@ DraftAudioModelValidation
 
 **公开成员**
 
-- `diagnostics: tuple[DraftAudioModelDiagnostic, ...]`
-- `deferred_renders: tuple[DraftAudioModelDeferredRender, ...]`
-- `scope: str`
+| 声明 | 说明 |
+|---|---|
+| `diagnostics: tuple[DraftAudioModelDiagnostic, ...]` | — |
+| `deferred_renders: tuple[DraftAudioModelDeferredRender, ...]` | — |
+| `scope: str` | — |
 
 **使用的** [validate_candidate_audio_model](archive.md#validate_candidate_audio_model) · [validate_draft_audio_model](archive.md#validate_draft_audio_model) · [validate_ostfp_audio_model](archive.md#validate_ostfp_audio_model)
 
@@ -559,14 +697,16 @@ OstfpAudioCropCheck
 
 **公开成员**
 
-- `group_id: str`
-- `comp_id: str`
-- `output_region_id: str`
-- `candidate_region_id: str | None`
-- `status: Literal['exact', 'differs', 'unresolved']`
-- `gain_status: Literal['exact', 'differs', 'unresolved']`
-- `ideal_frame_range: tuple[OstfpFrameFraction, OstfpFrameFraction] | None`
-- `fade_status: Literal['exact', 'differs', 'unrepresentable', 'unresolved']`
+| 声明 | 说明 |
+|---|---|
+| `group_id: str` | — |
+| `comp_id: str` | — |
+| `output_region_id: str` | — |
+| `candidate_region_id: str \| None` | — |
+| `status: Literal['exact', 'differs', 'unresolved']` | — |
+| `gain_status: Literal['exact', 'differs', 'unresolved']` | — |
+| `ideal_frame_range: tuple[OstfpFrameFraction, OstfpFrameFraction] \| None` | — |
+| `fade_status: Literal['exact', 'differs', 'unrepresentable', 'unresolved']` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L305)
 
@@ -586,11 +726,13 @@ OstfpAudioSelectionDiagnostic
 
 **公开成员**
 
-- `code: Literal['missing-region', 'conflicting-region', 'invalid-take-group-channel', 'missing-active-comp', 'managed-region-automation', 'duplicate-visit-override', 'unresolved-finite-visit', 'invalid-visit-source', 'visit-override-outside-group', 'unresolved-visit-comp'] | TakeSelectionDiagnosticCode | TakeGroupReferenceCode | TakeIntervalCode | _AudioTransitionCode | _AudioMemberCode | _AudioCropDiagnosticCode`
-- `document_path: str`
-- `pointer: str`
-- `subject_id: str`
-- `crop_check: 'OstfpAudioCropCheck | None'`
+| 声明 | 说明 |
+|---|---|
+| `code: Literal['missing-region', 'conflicting-region', 'invalid-take-group-channel', 'missing-active-comp', 'managed-region-automation', 'duplicate-visit-override', 'unresolved-finite-visit', 'invalid-visit-source', 'visit-override-outside-group', 'unresolved-visit-comp'] \| TakeSelectionDiagnosticCode \| TakeGroupReferenceCode \| TakeIntervalCode \| _AudioTransitionCode \| _AudioMemberCode \| _AudioCropDiagnosticCode` | — |
+| `document_path: str` | — |
+| `pointer: str` | — |
+| `subject_id: str` | — |
+| `crop_check: 'OstfpAudioCropCheck \| None'` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L197)
 
@@ -610,9 +752,11 @@ OstfpAudioTakeGroupValidation
 
 **公开成员**
 
-- `production_present: bool`
-- `diagnostics: tuple[OstfpAudioSelectionDiagnostic, ...]`
-- `scope: Literal['ostfp-audio-take-group-selection']`
+| 声明 | 说明 |
+|---|---|
+| `production_present: bool` | — |
+| `diagnostics: tuple[OstfpAudioSelectionDiagnostic, ...]` | — |
+| `scope: Literal['ostfp-audio-take-group-selection']` | — |
 
 **使用的** [validate_candidate_audio_take_groups](archive.md#validate_candidate_audio_take_groups) · [validate_ostfp_audio_take_groups](archive.md#validate_ostfp_audio_take_groups)
 
@@ -634,9 +778,11 @@ OstfpAudioVisitGroup
 
 **公开成员**
 
-- `group_id: str`
-- `comp_id: str | None`
-- `source: Literal['saved', 'visit']`
+| 声明 | 说明 |
+|---|---|
+| `group_id: str` | — |
+| `comp_id: str \| None` | — |
+| `source: Literal['saved', 'visit']` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L249)
 
@@ -656,10 +802,12 @@ OstfpAudioVisitInspection
 
 **公开成员**
 
-- `groups: tuple[OstfpAudioVisitGroup, ...]`
-- `segments: tuple[OstfpAudioVisitSegment, ...]`
-- `slices: tuple[OstfpAudioVisitSlice, ...]`
-- `crop_checks: tuple[OstfpAudioCropCheck, ...]`
+| 声明 | 说明 |
+|---|---|
+| `groups: tuple[OstfpAudioVisitGroup, ...]` | — |
+| `segments: tuple[OstfpAudioVisitSegment, ...]` | — |
+| `slices: tuple[OstfpAudioVisitSlice, ...]` | — |
+| `crop_checks: tuple[OstfpAudioCropCheck, ...]` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L317)
 
@@ -679,11 +827,13 @@ OstfpAudioVisitSegment
 
 **公开成员**
 
-- `source_start_tick: int`
-- `source_end_tick: int`
-- `visit_start_tick: int`
-- `visit_end_tick: int`
-- `entry: Literal['visit-entry', 'continuous', 'hard-cut']`
+| 声明 | 说明 |
+|---|---|
+| `source_start_tick: int` | — |
+| `source_end_tick: int` | — |
+| `visit_start_tick: int` | — |
+| `visit_end_tick: int` | — |
+| `entry: Literal['visit-entry', 'continuous', 'hard-cut']` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L256)
 
@@ -703,17 +853,19 @@ OstfpAudioVisitSlice
 
 **公开成员**
 
-- `region_id: str`
-- `asset_id: str`
-- `segment_index: int`
-- `start_tick: int`
-- `end_tick: int`
-- `visit_start_tick: int`
-- `visit_end_tick: int`
-- `region_start_offset_ticks: int`
-- `region_end_offset_ticks: int`
-- `region_duration_ticks: int`
-- `phase: OstfpNativePhase | OstfpFitPhase`
+| 声明 | 说明 |
+|---|---|
+| `region_id: str` | — |
+| `asset_id: str` | — |
+| `segment_index: int` | — |
+| `start_tick: int` | — |
+| `end_tick: int` | — |
+| `visit_start_tick: int` | — |
+| `visit_end_tick: int` | — |
+| `region_start_offset_ticks: int` | — |
+| `region_end_offset_ticks: int` | — |
+| `region_duration_ticks: int` | — |
+| `phase: OstfpNativePhase \| OstfpFitPhase` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L290)
 
@@ -733,12 +885,14 @@ OstfpAutomationValue
 
 **公开成员**
 
-- `lane_id: str`
-- `target_kind: str`
-- `target_id: str`
-- `parameter: str`
-- `source: _AutomationSource`
-- `value: float | bool | None`
+| 声明 | 说明 |
+|---|---|
+| `lane_id: str` | — |
+| `target_kind: str` | — |
+| `target_id: str` | — |
+| `parameter: str` | — |
+| `source: _AutomationSource` | — |
+| `value: float \| bool \| None` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L341)
 
@@ -758,7 +912,9 @@ OstfpCoreResourceStructureDiagnostic
 
 **公开成员**
 
-- `member_path: str`
+| 声明 | 说明 |
+|---|---|
+| `member_path: str` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3131)
 
@@ -778,9 +934,11 @@ OstfpCoreResourceStructureInspection
 
 **公开成员**
 
-- `project: OstfpInspection`
-- `diagnostics: tuple[OstfpCoreResourceStructureDiagnostic, ...]`
-- `scope: str`
+| 声明 | 说明 |
+|---|---|
+| `project: OstfpInspection` | — |
+| `diagnostics: tuple[OstfpCoreResourceStructureDiagnostic, ...]` | — |
+| `scope: str` | — |
 
 **使用的** [validate_ostfp_core_resource_structure](archive.md#validate_ostfp_core_resource_structure)
 
@@ -802,12 +960,14 @@ OstfpDocumentBytes
 
 **公开成员**
 
-- `original: ByteSequence`
-- `package_version: str`
-- `score_version: str`
-- `declaration: MigrationProfileDeclaration`
-- `member: ByteSequence`
-- `scope: str`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `package_version: str` | — |
+| `score_version: str` | — |
+| `declaration: MigrationProfileDeclaration` | — |
+| `member: ByteSequence` | — |
+| `scope: str` | — |
 
 **使用的** [read_ostfp_document_bytes](archive.md#read_ostfp_document_bytes)
 
@@ -829,10 +989,12 @@ OstfpFitPhase
 
 **公开成员**
 
-- `denominator: str`
-- `start_numerator: str`
-- `end_numerator: str`
-- `mode: Literal['fit']`
+| 声明 | 说明 |
+|---|---|
+| `denominator: str` | — |
+| `start_numerator: str` | — |
+| `end_numerator: str` | — |
+| `mode: Literal['fit']` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L282)
 
@@ -852,14 +1014,16 @@ OstfpFixedVisitEvents
 
 **公开成员**
 
-- `gates: tuple[OstfpFixedVisitGate, ...]`
-- `midi_events: tuple[OstfpFixedVisitMidiEvent, ...]`
-- `unsupported_track_ids: tuple[str, ...]`
-- `midi_entry_warnings: tuple[OstfpMidiEntryWarning, ...]`
-- `midi_entry_order: tuple[OstfpMidiEntryOrder, ...]`
-- `midi_entry_state: tuple[OstfpMidiEntryState, ...]`
-- `midi_entry_programs: tuple[OstfpMidiEntryProgram, ...]`
-- `clip_choice_dependency_diagnostics: tuple[CoreTakeGroupDiagnostic, ...]`
+| 声明 | 说明 |
+|---|---|
+| `gates: tuple[OstfpFixedVisitGate, ...]` | — |
+| `midi_events: tuple[OstfpFixedVisitMidiEvent, ...]` | — |
+| `unsupported_track_ids: tuple[str, ...]` | — |
+| `midi_entry_warnings: tuple[OstfpMidiEntryWarning, ...]` | — |
+| `midi_entry_order: tuple[OstfpMidiEntryOrder, ...]` | — |
+| `midi_entry_state: tuple[OstfpMidiEntryState, ...]` | — |
+| `midi_entry_programs: tuple[OstfpMidiEntryProgram, ...]` | — |
+| `clip_choice_dependency_diagnostics: tuple[CoreTakeGroupDiagnostic, ...]` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L496)
 
@@ -879,14 +1043,16 @@ OstfpFixedVisitGate
 
 **公开成员**
 
-- `track_id: str`
-- `clip_id: str`
-- `note_id: str`
-- `source_attack_tick: int`
-- `source_release_tick: int`
-- `onset: bool`
-- `cut: bool`
-- `conditional: bool`
+| 声明 | 说明 |
+|---|---|
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `note_id: str` | — |
+| `source_attack_tick: int` | — |
+| `source_release_tick: int` | — |
+| `onset: bool` | — |
+| `cut: bool` | — |
+| `conditional: bool` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L433)
 
@@ -906,11 +1072,13 @@ OstfpFixedVisitMidiEvent
 
 **公开成员**
 
-- `track_id: str`
-- `clip_id: str`
-- `event_id: str`
-- `target_note_id: str | None`
-- `status: Literal['untargeted', 'target-not-active', 'conditional-target', 'target-active']`
+| 声明 | 说明 |
+|---|---|
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `event_id: str` | — |
+| `target_note_id: str \| None` | — |
+| `status: Literal['untargeted', 'target-not-active', 'conditional-target', 'target-active']` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L445)
 
@@ -930,8 +1098,10 @@ OstfpFrameFraction
 
 **公开成员**
 
-- `numerator: str`
-- `denominator: str`
+| 声明 | 说明 |
+|---|---|
+| `numerator: str` | — |
+| `denominator: str` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L265)
 
@@ -951,34 +1121,36 @@ OstfpInspection
 
 **公开成员**
 
-- `stored_renderers: OstfpStoredRenderersInspection | None`
-- `playback: OstfpPlaybackInspection | None`
-- `production_routing: OstfpProductionRoutingInspection | None`
-- `portable_device_dependencies: tuple[OstfpPortableDeviceInspection, ...]`
-- `original: ByteSequence`
-- `score: CoreInspection`
-- `score_path: str`
-- `member_paths: tuple[str, ...]`
-- `opaque_document_paths: tuple[str, ...]`
-- `required_opaque_document_paths: tuple[str, ...]`
-- `unresolved_external_asset_ids: tuple[str, ...]`
-- `unbound_resources: tuple[UnboundOstfpResource, ...]`
-- `resource_uses: tuple[OstfpResourceUseInspection, ...]`
-- `dsp_graph_ids: tuple[str, ...]`
-- `scope: str`
-- `history: NativeHistoryValidation | None`
-- `inspect_prepared_session_route(self) -> dict[str, object] | None` — 查看已准备的会议保存的开始条件和游戏路径。 返回确认的截图轴承,并完成 Score 路线,如果存在。
-- `inspect_performance_plan_route(self, plan_id: str) -> dict[str, object]` — 遵循有限的播放计划,看看得分的哪个区域将以哪个顺序播放。 检查验证的分数成员的最终路线。
-- `inspect_production_device_chain(self, channel_id: str) -> tuple[OstfpProductionDeviceSlot, ...]` — 接收频道的设备插槽和存储状态的配置顺序。 在频道顺序中阅读保存的插槽和模糊的地方状态。
-- `inspect_audio_visit_override_diagnostics(self, max_checks: int, include_saved_selection: bool=False) -> tuple[OstfpAudioSelectionDiagnostic, ...]` — Visit 与对象一起显示由另一个 take 指定产生的音频选择问题。
-- `validate_visit_audio_model(self, plan_id: str, visit_id: str, max_checks: int, max_intervals: int) -> tuple[int, int]` — 在 Visit 中检查音频模型,并获得确认区域数量和Visit的终端。 返回已检查的间隔计算和独家访问终点点。
-- `inspect_visit_playback(self, plan_id: str, visit_id: str, visit_tick: int, max_checks: int) -> OstfpVisitPlaybackInspection` — 在 Visit 中查看卡索尔位置的选择和生产状态。 将最终的访问决议与生产状态相结合,在一个与访问相关的点。
-- `inspect_playback_at(self, source_tick: int) -> OstfpPlaybackAtInspection` — 在 score 上指定的tick 中查看播放所需的材料和准备状态。 报告在原始来源Tick上限制播放前提条件。
-- `inspect_production_automation(self, source_tick: int) -> tuple[OstfpAutomationValue, ...]` — 按 score 上指定的tick,评估存储的自动化列的值。 评估作者自动化线在一个原始来源Tick。
-- `inspect_live_audio_comp(self, group_id: str, *, manual_comp_id: object=_ABSENT, launch_index: object=_ABSENT, unit_draw: object=_ABSENT) -> OstfpLiveAudioInspection` — 在现场启动条件下查看所选的Comp,并保持保存的选项。 检查免费发射,无需更新运输或保存的选择。
-- `inspect_audio_visit(self, plan_id: str, visit_id: str, max_checks: int) -> OstfpAudioVisitInspection` — 在重复播放的Visit中,我们将检查哪个Comp的音频区域使用。 检查 Finite-Visit 源滑板,而无需转换保存的选择。
-- `read_member(self, path: str) -> ByteSequence` — 将包中的文件列入指定的路径。
-- `resolve_resource(self, document_path: str, resource_kind: str, resource_id: str) -> ByteSequence` — 使用文档参考的资产。
+| 声明 | 说明 |
+|---|---|
+| `stored_renderers: OstfpStoredRenderersInspection \| None` | — |
+| `playback: OstfpPlaybackInspection \| None` | — |
+| `production_routing: OstfpProductionRoutingInspection \| None` | — |
+| `portable_device_dependencies: tuple[OstfpPortableDeviceInspection, ...]` | — |
+| `original: ByteSequence` | — |
+| `score: CoreInspection` | — |
+| `score_path: str` | — |
+| `member_paths: tuple[str, ...]` | — |
+| `opaque_document_paths: tuple[str, ...]` | — |
+| `required_opaque_document_paths: tuple[str, ...]` | — |
+| `unresolved_external_asset_ids: tuple[str, ...]` | — |
+| `unbound_resources: tuple[UnboundOstfpResource, ...]` | — |
+| `resource_uses: tuple[OstfpResourceUseInspection, ...]` | — |
+| `dsp_graph_ids: tuple[str, ...]` | — |
+| `scope: str` | — |
+| `history: NativeHistoryValidation \| None` | — |
+| `inspect_prepared_session_route(self) -> dict[str, object] \| None` | 查看已准备的会议保存的开始条件和游戏路径。 返回确认的截图轴承,并完成 Score 路线,如果存在。 |
+| `inspect_performance_plan_route(self, plan_id: str) -> dict[str, object]` | 遵循有限的播放计划,看看得分的哪个区域将以哪个顺序播放。 检查验证的分数成员的最终路线。 |
+| `inspect_production_device_chain(self, channel_id: str) -> tuple[OstfpProductionDeviceSlot, ...]` | 接收频道的设备插槽和存储状态的配置顺序。 在频道顺序中阅读保存的插槽和模糊的地方状态。 |
+| `inspect_audio_visit_override_diagnostics(self, max_checks: int, include_saved_selection: bool=False) -> tuple[OstfpAudioSelectionDiagnostic, ...]` | Visit 与对象一起显示由另一个 take 指定产生的音频选择问题。 |
+| `validate_visit_audio_model(self, plan_id: str, visit_id: str, max_checks: int, max_intervals: int) -> tuple[int, int]` | 在 Visit 中检查音频模型,并获得确认区域数量和Visit的终端。 返回已检查的间隔计算和独家访问终点点。 |
+| `inspect_visit_playback(self, plan_id: str, visit_id: str, visit_tick: int, max_checks: int) -> OstfpVisitPlaybackInspection` | 在 Visit 中查看卡索尔位置的选择和生产状态。 将最终的访问决议与生产状态相结合,在一个与访问相关的点。 |
+| `inspect_playback_at(self, source_tick: int) -> OstfpPlaybackAtInspection` | 在 score 上指定的tick 中查看播放所需的材料和准备状态。 报告在原始来源Tick上限制播放前提条件。 |
+| `inspect_production_automation(self, source_tick: int) -> tuple[OstfpAutomationValue, ...]` | 按 score 上指定的tick,评估存储的自动化列的值。 评估作者自动化线在一个原始来源Tick。 |
+| `inspect_live_audio_comp(self, group_id: str, *, manual_comp_id: object=_ABSENT, launch_index: object=_ABSENT, unit_draw: object=_ABSENT) -> OstfpLiveAudioInspection` | 在现场启动条件下查看所选的Comp,并保持保存的选项。 检查免费发射,无需更新运输或保存的选择。 |
+| `inspect_audio_visit(self, plan_id: str, visit_id: str, max_checks: int) -> OstfpAudioVisitInspection` | 在重复播放的Visit中,我们将检查哪个Comp的音频区域使用。 检查 Finite-Visit 源滑板,而无需转换保存的选择。 |
+| `read_member(self, path: str) -> ByteSequence` | 将包中的文件列入指定的路径。 |
+| `resolve_resource(self, document_path: str, resource_kind: str, resource_id: str) -> ByteSequence` | 使用文档参考的资产。 |
 
 **使用的** [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance) · [inspect_draft_history_project](migrate.md#inspect_draft_history_project) · [inspect_draft_history_snapshot](migrate.md#inspect_draft_history_snapshot) · [inspect_edition_generation_context](generation.md#inspect_edition_generation_context) · [inspect_edition_ostfp](archive.md#inspect_edition_ostfp)
 
@@ -1000,11 +1172,13 @@ OstfpInterchangeOriginal
 
 **公开成员**
 
-- `source_id: str`
-- `resource_id: str`
-- `media_type: str`
-- `output: ByteSequence`
-- `identity: ArtifactIdentity`
+| 声明 | 说明 |
+|---|---|
+| `source_id: str` | — |
+| `resource_id: str` | — |
+| `media_type: str` | — |
+| `output: ByteSequence` | — |
+| `identity: ArtifactIdentity` | — |
 
 **使用的** [extract_ostfp_interchange_original](archive.md#extract_ostfp_interchange_original)
 
@@ -1026,9 +1200,11 @@ OstfpLimits
 
 **公开成员**
 
-- `max_archive_bytes: int`
-- `max_members: int`
-- `max_expanded_bytes: int`
+| 声明 | 说明 |
+|---|---|
+| `max_archive_bytes: int` | — |
+| `max_members: int` | — |
+| `max_expanded_bytes: int` | — |
 
 **使用的** [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension) · [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle) · [adopt_draft_dsp_fallback_replacement](generation.md#adopt_draft_dsp_fallback_replacement) · [adopt_draft_generation_candidate](generation.md#adopt_draft_generation_candidate) · [adopt_draft_render_replacement_candidate](generation.md#adopt_draft_render_replacement_candidate)
 
@@ -1050,11 +1226,13 @@ OstfpLiveAudioInspection
 
 **公开成员**
 
-- `group_id: str`
-- `comp_id: str | None`
-- `source: _LiveAudioSource`
-- `fallback_reason: _LiveAudioFallback | None`
-- `region_ids: tuple[str, ...]`
+| 声明 | 说明 |
+|---|---|
+| `group_id: str` | — |
+| `comp_id: str \| None` | — |
+| `source: _LiveAudioSource` | — |
+| `fallback_reason: _LiveAudioFallback \| None` | — |
+| `region_ids: tuple[str, ...]` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L329)
 
@@ -1074,10 +1252,12 @@ OstfpManifestAssetStructureInspection
 
 **公开成员**
 
-- `original: ByteSequence`
-- `manifest: ByteSequence`
-- `diagnostics: tuple[OstfpCoreResourceStructureDiagnostic, ...]`
-- `scope: str`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `manifest: ByteSequence` | — |
+| `diagnostics: tuple[OstfpCoreResourceStructureDiagnostic, ...]` | — |
+| `scope: str` | — |
 
 **使用的** [validate_ostfp_manifest_asset_structure](archive.md#validate_ostfp_manifest_asset_structure)
 
@@ -1099,10 +1279,12 @@ OstfpManifestStructureInspection
 
 **公开成员**
 
-- `original: ByteSequence`
-- `manifest: ByteSequence`
-- `diagnostics: tuple[OstfpCoreResourceStructureDiagnostic, ...]`
-- `scope: str`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `manifest: ByteSequence` | — |
+| `diagnostics: tuple[OstfpCoreResourceStructureDiagnostic, ...]` | — |
+| `scope: str` | — |
 
 **使用的** [validate_ostfp_manifest_structure](archive.md#validate_ostfp_manifest_structure)
 
@@ -1124,11 +1306,13 @@ OstfpMidiEntryOrder
 
 **公开成员**
 
-- `event: OstfpMidiEntryWarning`
-- `controller: int | None`
-- `order: int`
-- `order_status: Literal['unique-key', 'tied-key', 'unresolved-route']`
-- `value: int | None`
+| 声明 | 说明 |
+|---|---|
+| `event: OstfpMidiEntryWarning` | — |
+| `controller: int \| None` | — |
+| `order: int` | — |
+| `order_status: Literal['unique-key', 'tied-key', 'unresolved-route']` | — |
+| `value: int \| None` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L468)
 
@@ -1148,10 +1332,12 @@ OstfpMidiEntryProgram
 
 **公开成员**
 
-- `program: OstfpMidiEntryOrder`
-- `bank_msb: int | None`
-- `bank_lsb: int | None`
-- `status: Literal['explicit', 'missing-bank', 'ambiguous-order']`
+| 声明 | 说明 |
+|---|---|
+| `program: OstfpMidiEntryOrder` | — |
+| `bank_msb: int \| None` | — |
+| `bank_lsb: int \| None` | — |
+| `status: Literal['explicit', 'missing-bank', 'ambiguous-order']` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L488)
 
@@ -1171,13 +1357,15 @@ OstfpMidiEntryState
 
 **公开成员**
 
-- `bus_id: str`
-- `channel: int`
-- `event_type: Literal['controlChange', 'programChange', 'pitchBend']`
-- `controller: int | None`
-- `source_entry_tick: int`
-- `value: int | None`
-- `status: Literal['explicit', 'tied-key']`
+| 声明 | 说明 |
+|---|---|
+| `bus_id: str` | — |
+| `channel: int` | — |
+| `event_type: Literal['controlChange', 'programChange', 'pitchBend']` | — |
+| `controller: int \| None` | — |
+| `source_entry_tick: int` | — |
+| `value: int \| None` | — |
+| `status: Literal['explicit', 'tied-key']` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L477)
 
@@ -1197,16 +1385,18 @@ OstfpMidiEntryWarning
 
 **公开成员**
 
-- `track_id: str`
-- `clip_id: str`
-- `event_id: str`
-- `event_type: Literal['controlChange', 'programChange', 'pitchBend']`
-- `channel: int | None`
-- `source_event_tick: int`
-- `source_entry_tick: int`
-- `bus_id: str | None`
-- `bus_status: Literal['resolved', 'undeclared', 'missing', 'ambiguous']`
-- `effective_channel: int | None`
+| 声明 | 说明 |
+|---|---|
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `event_id: str` | — |
+| `event_type: Literal['controlChange', 'programChange', 'pitchBend']` | — |
+| `channel: int \| None` | — |
+| `source_event_tick: int` | — |
+| `source_entry_tick: int` | — |
+| `bus_id: str \| None` | — |
+| `bus_status: Literal['resolved', 'undeclared', 'missing', 'ambiguous']` | — |
+| `effective_channel: int \| None` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L454)
 
@@ -1226,18 +1416,20 @@ OstfpMigrationSource
 
 **公开成员**
 
-- `original: ByteSequence`
-- `archive_identity: ArtifactIdentity`
-- `package_version: str`
-- `score_version: str`
-- `member_paths: tuple[str, ...]`
-- `profiles: tuple[MigrationProfileDeclaration, ...]`
-- `assets: tuple[MigrationAssetDeclaration, ...]`
-- `inventory_status: str`
-- `package_diagnostic: Diagnostic | None`
-- `inspection: OstfpInspection | None`
-- `blockers: tuple[MigrationBlocker, ...]`
-- `special_track_diagnostic: Diagnostic | None`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `archive_identity: ArtifactIdentity` | — |
+| `package_version: str` | — |
+| `score_version: str` | — |
+| `member_paths: tuple[str, ...]` | — |
+| `profiles: tuple[MigrationProfileDeclaration, ...]` | — |
+| `assets: tuple[MigrationAssetDeclaration, ...]` | — |
+| `inventory_status: str` | — |
+| `package_diagnostic: Diagnostic \| None` | — |
+| `inspection: OstfpInspection \| None` | — |
+| `blockers: tuple[MigrationBlocker, ...]` | — |
+| `special_track_diagnostic: Diagnostic \| None` | — |
 
 **使用的** [inspect_ostfp_migration_source](archive.md#inspect_ostfp_migration_source) · [plan_native_ostfp_migration](migrate.md#plan_native_ostfp_migration)
 
@@ -1259,13 +1451,15 @@ OstfpNativePhase
 
 **公开成员**
 
-- `source_start_frame: int`
-- `source_frame_count: int`
-- `status: Literal['integrated', 'missing-sample-rate', 'invalid-tempo-map', 'missing-tempo', 'precision-limit']`
-- `start: OstfpFrameFraction | None`
-- `end: OstfpFrameFraction | None`
-- `exhaustion: Literal['exhausted-at-entry', 'reaches-window-end', 'within-window'] | None`
-- `mode: Literal['native']`
+| 声明 | 说明 |
+|---|---|
+| `source_start_frame: int` | — |
+| `source_frame_count: int` | — |
+| `status: Literal['integrated', 'missing-sample-rate', 'invalid-tempo-map', 'missing-tempo', 'precision-limit']` | — |
+| `start: OstfpFrameFraction \| None` | — |
+| `end: OstfpFrameFraction \| None` | — |
+| `exhaustion: Literal['exhausted-at-entry', 'reaches-window-end', 'within-window'] \| None` | — |
+| `mode: Literal['native']` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L271)
 
@@ -1285,10 +1479,12 @@ OstfpNativeStateInspection
 
 **公开成员**
 
-- `device_id: str`
-- `asset_id: str`
-- `required_by_saved_selection: bool`
-- `status: _StoredAssetStatus | Literal['missing-plugin']`
+| 声明 | 说明 |
+|---|---|
+| `device_id: str` | — |
+| `asset_id: str` | — |
+| `required_by_saved_selection: bool` | — |
+| `status: _StoredAssetStatus \| Literal['missing-plugin']` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L221)
 
@@ -1308,12 +1504,14 @@ OstfpPlaybackAtInspection
 
 **公开成员**
 
-- `routing: OstfpPlaybackRoutingAt`
-- `source_tick: int`
-- `regions: tuple[OstfpPlaybackAtRegion, ...]`
-- `device_states: tuple[OstfpPlaybackDeviceState, ...]`
-- `portable_devices: tuple[OstfpPortableDeviceInspection, ...]`
-- `native_state_requirements: tuple[OstfpPlaybackNativeState, ...]`
+| 声明 | 说明 |
+|---|---|
+| `routing: OstfpPlaybackRoutingAt` | — |
+| `source_tick: int` | — |
+| `regions: tuple[OstfpPlaybackAtRegion, ...]` | — |
+| `device_states: tuple[OstfpPlaybackDeviceState, ...]` | — |
+| `portable_devices: tuple[OstfpPortableDeviceInspection, ...]` | — |
+| `native_state_requirements: tuple[OstfpPlaybackNativeState, ...]` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L405)
 
@@ -1333,13 +1531,15 @@ OstfpPlaybackAtRegion
 
 **公开成员**
 
-- `id: str`
-- `channel_id: str`
-- `asset_id: str`
-- `selection: _AudioRegionSelection`
-- `region_muted: bool`
-- `channel_muted: bool | None`
-- `status: _AudioRegionStatus`
+| 声明 | 说明 |
+|---|---|
+| `id: str` | — |
+| `channel_id: str` | — |
+| `asset_id: str` | — |
+| `selection: _AudioRegionSelection` | — |
+| `region_muted: bool` | — |
+| `channel_muted: bool \| None` | — |
+| `status: _AudioRegionStatus` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L351)
 
@@ -1359,9 +1559,11 @@ OstfpPlaybackDeviceState
 
 **公开成员**
 
-- `device_id: str`
-- `enabled: bool`
-- `bypass: bool`
+| 声明 | 说明 |
+|---|---|
+| `device_id: str` | — |
+| `enabled: bool` | — |
+| `bypass: bool` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L362)
 
@@ -1381,9 +1583,11 @@ OstfpPlaybackInspection
 
 **公开成员**
 
-- `regions: tuple[OstfpPlaybackRegionInspection, ...]`
-- `selection_issues: tuple[str, ...]`
-- `selection_diagnostics: tuple[OstfpAudioSelectionDiagnostic, ...]`
+| 声明 | 说明 |
+|---|---|
+| `regions: tuple[OstfpPlaybackRegionInspection, ...]` | — |
+| `selection_issues: tuple[str, ...]` | — |
+| `selection_diagnostics: tuple[OstfpAudioSelectionDiagnostic, ...]` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L211)
 
@@ -1403,9 +1607,11 @@ OstfpPlaybackNativeState
 
 **公开成员**
 
-- `device_id: str`
-- `asset_id: str`
-- `status: _StoredAssetStatus | Literal['missing-plugin']`
+| 声明 | 说明 |
+|---|---|
+| `device_id: str` | — |
+| `asset_id: str` | — |
+| `status: _StoredAssetStatus \| Literal['missing-plugin']` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L369)
 
@@ -1425,11 +1631,13 @@ OstfpPlaybackRegionInspection
 
 **公开成员**
 
-- `id: str`
-- `channel_id: str`
-- `source_asset_id: str`
-- `selection: _AudioRegionSelection`
-- `status: _AudioRegionStatus`
+| 声明 | 说明 |
+|---|---|
+| `id: str` | — |
+| `channel_id: str` | — |
+| `source_asset_id: str` | — |
+| `selection: _AudioRegionSelection` | — |
+| `status: _AudioRegionStatus` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L170)
 
@@ -1449,13 +1657,15 @@ OstfpPlaybackRouteAt
 
 **公开成员**
 
-- `kind: Literal['output', 'send', 'sidechain']`
-- `source_channel_id: str`
-- `target_channel_id: str`
-- `enabled: bool`
-- `id: str | None`
-- `gate: _PlaybackRouteGate`
-- `tap_point: Literal['preFader', 'postFader'] | None`
+| 声明 | 说明 |
+|---|---|
+| `kind: Literal['output', 'send', 'sidechain']` | — |
+| `source_channel_id: str` | — |
+| `target_channel_id: str` | — |
+| `enabled: bool` | — |
+| `id: str \| None` | — |
+| `gate: _PlaybackRouteGate` | — |
+| `tap_point: Literal['preFader', 'postFader'] \| None` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L379)
 
@@ -1475,9 +1685,11 @@ OstfpPlaybackRoutingAt
 
 **公开成员**
 
-- `edges: tuple[OstfpPlaybackRouteAt, ...]`
-- `master_path_channel_ids: tuple[str, ...] | None`
-- `solo: OstfpSoloInspection | None`
+| 声明 | 说明 |
+|---|---|
+| `edges: tuple[OstfpPlaybackRouteAt, ...]` | — |
+| `master_path_channel_ids: tuple[str, ...] \| None` | — |
+| `solo: OstfpSoloInspection \| None` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L398)
 
@@ -1497,14 +1709,16 @@ OstfpPortableDeviceInspection
 
 **公开成员**
 
-- `routing: OstfpPortableRoutingInspection | None`
-- `device_id: str`
-- `enabled: bool`
-- `bypass: bool`
-- `graph_id: str | None`
-- `status: Literal['disabled', 'missing-graph', 'role-mismatch', 'missing-production-pin', 'invalid-connections', 'instantaneous-cycle', 'mapped']`
-- `output_node_ids: tuple[str, ...]`
-- `resource_uses: tuple[OstfpResourceUseInspection, ...]`
+| 声明 | 说明 |
+|---|---|
+| `routing: OstfpPortableRoutingInspection \| None` | — |
+| `device_id: str` | — |
+| `enabled: bool` | — |
+| `bypass: bool` | — |
+| `graph_id: str \| None` | — |
+| `status: Literal['disabled', 'missing-graph', 'role-mismatch', 'missing-production-pin', 'invalid-connections', 'instantaneous-cycle', 'mapped']` | — |
+| `output_node_ids: tuple[str, ...]` | — |
+| `resource_uses: tuple[OstfpResourceUseInspection, ...]` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L129)
 
@@ -1524,10 +1738,12 @@ OstfpPortableRoutingInspection
 
 **公开成员**
 
-- `channel_id: str | None`
-- `slot_status: Literal['missing-slot', 'ambiguous-slot', 'slot-width-mismatch', 'mapped']`
-- `sidechains: tuple[OstfpSidechainInspection, ...]`
-- `missing_required_sidechain_port_ids: tuple[str, ...]`
+| 声明 | 说明 |
+|---|---|
+| `channel_id: str \| None` | — |
+| `slot_status: Literal['missing-slot', 'ambiguous-slot', 'slot-width-mismatch', 'mapped']` | — |
+| `sidechains: tuple[OstfpSidechainInspection, ...]` | — |
+| `missing_required_sidechain_port_ids: tuple[str, ...]` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L121)
 
@@ -1547,8 +1763,10 @@ OstfpPrefixInspection
 
 **公开成员**
 
-- `original: ByteSequence`
-- `scope: str`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `scope: str` | — |
 
 **使用的** [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix)
 
@@ -1570,14 +1788,16 @@ OstfpProductionDeviceSlot
 
 **公开成员**
 
-- `device_id: str`
-- `role: str`
-- `enabled: bool`
-- `bypass: bool`
-- `on_unavailable: Literal['reportAndPreserve', 'preserveAndBypass', 'preserveAndSilence'] | None`
-- `plugin: Mapping[str, object] | None`
-- `state: OstfpNativeStateInspection | None`
-- `state_bytes: ByteSequence | None`
+| 声明 | 说明 |
+|---|---|
+| `device_id: str` | — |
+| `role: str` | — |
+| `enabled: bool` | — |
+| `bypass: bool` | — |
+| `on_unavailable: Literal['reportAndPreserve', 'preserveAndBypass', 'preserveAndSilence'] \| None` | — |
+| `plugin: Mapping[str, object] \| None` | — |
+| `state: OstfpNativeStateInspection \| None` | — |
+| `state_bytes: ByteSequence \| None` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L518)
 
@@ -1597,11 +1817,13 @@ OstfpProductionHostExtension
 
 **公开成员**
 
-- `document_path: str`
-- `production: ByteSequence`
-- `original: ByteSequence`
-- `data: object`
-- `inspection_scope: str`
+| 声明 | 说明 |
+|---|---|
+| `document_path: str` | — |
+| `production: ByteSequence` | — |
+| `original: ByteSequence` | — |
+| `data: object` | — |
+| `inspection_scope: str` | — |
 
 **使用的** [inspect_ostfp_production_host_extension](archive.md#inspect_ostfp_production_host_extension)
 
@@ -1623,11 +1845,13 @@ OstfpProductionRoute
 
 **公开成员**
 
-- `kind: Literal['output', 'send', 'sidechain']`
-- `source_channel_id: str`
-- `target_channel_id: str`
-- `enabled: bool`
-- `id: str | None`
+| 声明 | 说明 |
+|---|---|
+| `kind: Literal['output', 'send', 'sidechain']` | — |
+| `source_channel_id: str` | — |
+| `target_channel_id: str` | — |
+| `enabled: bool` | — |
+| `id: str \| None` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L141)
 
@@ -1647,9 +1871,11 @@ OstfpProductionRoutingInspection
 
 **公开成员**
 
-- `edges: tuple[OstfpProductionRoute, ...]`
-- `issues: tuple[OstfpProductionRoutingIssue, ...]`
-- `cycle_status: Literal['detected', 'indeterminate', 'not-detected']`
+| 声明 | 说明 |
+|---|---|
+| `edges: tuple[OstfpProductionRoute, ...]` | — |
+| `issues: tuple[OstfpProductionRoutingIssue, ...]` | — |
+| `cycle_status: Literal['detected', 'indeterminate', 'not-detected']` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L156)
 
@@ -1669,8 +1895,10 @@ OstfpProductionRoutingIssue
 
 **公开成员**
 
-- `path: str`
-- `code: str`
+| 声明 | 说明 |
+|---|---|
+| `path: str` | — |
+| `code: str` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L150)
 
@@ -1690,16 +1918,18 @@ OstfpRenderAlternativeInspection
 
 **公开成员**
 
-- `id: str`
-- `device_id: str`
-- `graph_id: str`
-- `asset_id: str`
-- `asset_status: _StoredAssetStatus`
-- `region_ids: tuple[str, ...]`
-- `saved_region_ids: tuple[str, ...]`
-- `issues: tuple[str, ...]`
-- `relationship: Literal['unassessed', 'approximation'] | None`
-- `basis: Literal['author-declaration', 'authored-fixture'] | None`
+| 声明 | 说明 |
+|---|---|
+| `id: str` | — |
+| `device_id: str` | — |
+| `graph_id: str` | — |
+| `asset_id: str` | — |
+| `asset_status: _StoredAssetStatus` | — |
+| `region_ids: tuple[str, ...]` | — |
+| `saved_region_ids: tuple[str, ...]` | — |
+| `issues: tuple[str, ...]` | — |
+| `relationship: Literal['unassessed', 'approximation'] \| None` | — |
+| `basis: Literal['author-declaration', 'authored-fixture'] \| None` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L229)
 
@@ -1735,9 +1965,11 @@ OstfpResourceStructureInspection
 
 **公开成员**
 
-- `project: OstfpInspection`
-- `diagnostics: tuple[OstfpCoreResourceStructureDiagnostic, ...]`
-- `scope: str`
+| 声明 | 说明 |
+|---|---|
+| `project: OstfpInspection` | — |
+| `diagnostics: tuple[OstfpCoreResourceStructureDiagnostic, ...]` | — |
+| `scope: str` | — |
 
 **使用的** [validate_ostfp_resource_structure](archive.md#validate_ostfp_resource_structure)
 
@@ -1759,14 +1991,16 @@ OstfpResourceUseInspection
 
 **公开成员**
 
-- `dsp_graph_id: str | None`
-- `metadata_issues: tuple[OstfpResourceMetadataIssue, ...]`
-- `document_path: str`
-- `source_pointer: str`
-- `target_document_path: str | None`
-- `resource_kind: str`
-- `resource_id: str`
-- `status: Literal['bound', 'unbound', 'undeclared', 'wrong-kind', 'missing-production', 'missing-production-pin']`
+| 声明 | 说明 |
+|---|---|
+| `dsp_graph_id: str \| None` | — |
+| `metadata_issues: tuple[OstfpResourceMetadataIssue, ...]` | — |
+| `document_path: str` | — |
+| `source_pointer: str` | — |
+| `target_document_path: str \| None` | — |
+| `resource_kind: str` | — |
+| `resource_id: str` | — |
+| `status: Literal['bound', 'unbound', 'undeclared', 'wrong-kind', 'missing-production', 'missing-production-pin']` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L94)
 
@@ -1846,12 +2080,14 @@ OstfpScoreTitleImpact
 
 **公开成员**
 
-- `document_path: str`
-- `pointer: str`
-- `target_path: str`
-- `kind: Literal['score-digest', 'companion-digest', 'production-digest']`
-- `current_sha256: str`
-- `resulting_sha256: str | None`
+| 声明 | 说明 |
+|---|---|
+| `document_path: str` | — |
+| `pointer: str` | — |
+| `target_path: str` | — |
+| `kind: Literal['score-digest', 'companion-digest', 'production-digest']` | — |
+| `current_sha256: str` | — |
+| `resulting_sha256: str \| None` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4470)
 
@@ -1871,11 +2107,13 @@ OstfpSidechainInspection
 
 **公开成员**
 
-- `id: str`
-- `source_channel_id: str`
-- `target_port_id: str`
-- `enabled: bool`
-- `status: _SidechainStatus`
+| 声明 | 说明 |
+|---|---|
+| `id: str` | — |
+| `source_channel_id: str` | — |
+| `target_port_id: str` | — |
+| `enabled: bool` | — |
+| `status: _SidechainStatus` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L112)
 
@@ -1895,10 +2133,12 @@ OstfpSoloInspection
 
 **公开成员**
 
-- `active: bool`
-- `selected_source_channel_ids: tuple[str, ...]`
-- `source_channel_ids_with_master_path: tuple[str, ...]`
-- `eligible_sidechain_ids: tuple[str, ...]`
+| 声明 | 说明 |
+|---|---|
+| `active: bool` | — |
+| `selected_source_channel_ids: tuple[str, ...]` | — |
+| `source_channel_ids_with_master_path: tuple[str, ...]` | — |
+| `eligible_sidechain_ids: tuple[str, ...]` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L390)
 
@@ -1918,8 +2158,10 @@ OstfpStoredRenderersInspection
 
 **公开成员**
 
-- `native_states: tuple[OstfpNativeStateInspection, ...]`
-- `alternatives: tuple[OstfpRenderAlternativeInspection, ...]`
+| 声明 | 说明 |
+|---|---|
+| `native_states: tuple[OstfpNativeStateInspection, ...]` | — |
+| `alternatives: tuple[OstfpRenderAlternativeInspection, ...]` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L243)
 
@@ -1939,14 +2181,16 @@ OstfpValidationReport
 
 **公开成员**
 
-- `stage: Literal['zip', 'manifest', 'members', 'resources', 'reproducibility-graph', 'take-groups', 'special-tracks', 'core-vocal-references', 'interchange', 'generation-context']`
-- `original: ByteSequence`
-- `manifest: ByteSequence | None`
-- `project: OstfpInspection | None`
-- `diagnostics: tuple[OstfpCoreResourceStructureDiagnostic, ...]`
-- `error: Diagnostic | None`
-- `unbound_evidence: tuple[UnboundOstfpResource, ...]`
-- `unbound_evidence_truncated: bool`
+| 声明 | 说明 |
+|---|---|
+| `stage: Literal['zip', 'manifest', 'members', 'resources', 'reproducibility-graph', 'take-groups', 'special-tracks', 'core-vocal-references', 'interchange', 'generation-context']` | — |
+| `original: ByteSequence` | — |
+| `manifest: ByteSequence \| None` | — |
+| `project: OstfpInspection \| None` | — |
+| `diagnostics: tuple[OstfpCoreResourceStructureDiagnostic, ...]` | — |
+| `error: Diagnostic \| None` | — |
+| `unbound_evidence: tuple[UnboundOstfpResource, ...]` | — |
+| `unbound_evidence_truncated: bool` | — |
 
 **使用的** [validate_ostfp](archive.md#validate_ostfp)
 
@@ -1968,9 +2212,11 @@ OstfpVelocityEditReview
 
 **公开成员**
 
-- `document_path: str`
-- `role: str`
-- `reasons: tuple[str, ...]`
+| 声明 | 说明 |
+|---|---|
+| `document_path: str` | — |
+| `role: str` | — |
+| `reasons: tuple[str, ...]` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5778)
 
@@ -1990,7 +2236,9 @@ OstfpVelocityEditReviewError
 
 **公开成员**
 
-- `__init__(self, reviews: tuple[OstfpVelocityEditReview, ...])`
+| 声明 | 说明 |
+|---|---|
+| `__init__(self, reviews: tuple[OstfpVelocityEditReview, ...])` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5784) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft)
 
@@ -2010,9 +2258,11 @@ OstfpVelocityEditScope
 
 **公开成员**
 
-- `archive_identity: ArtifactIdentity`
-- `package_review_required: bool`
-- `reviews: tuple[OstfpVelocityEditReview, ...]`
+| 声明 | 说明 |
+|---|---|
+| `archive_identity: ArtifactIdentity` | — |
+| `package_review_required: bool` | — |
+| `reviews: tuple[OstfpVelocityEditReview, ...]` | — |
 
 **使用的** [inspect_ostfp_velocity_edit_scope](archive.md#inspect_ostfp_velocity_edit_scope)
 
@@ -2034,12 +2284,14 @@ OstfpVisitPlaybackInspection
 
 **公开成员**
 
-- `fixed_events: OstfpFixedVisitEvents`
-- `score_tracks: tuple[OstfpVisitScoreTrackInspection, ...]`
-- `visit_tick: int`
-- `segment_index: int`
-- `visit: OstfpAudioVisitInspection`
-- `playback: OstfpPlaybackAtInspection`
+| 声明 | 说明 |
+|---|---|
+| `fixed_events: OstfpFixedVisitEvents` | — |
+| `score_tracks: tuple[OstfpVisitScoreTrackInspection, ...]` | — |
+| `visit_tick: int` | — |
+| `segment_index: int` | — |
+| `visit: OstfpAudioVisitInspection` | — |
+| `playback: OstfpPlaybackAtInspection` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L508)
 
@@ -2059,16 +2311,18 @@ OstfpVisitScoreTrackInspection
 
 **公开成员**
 
-- `track_id: str`
-- `channel_id: str | None`
-- `enabled: bool`
-- `realization: _VisitRealization`
-- `realization_source: Literal['part', 'plan-default']`
-- `status: _VisitTrackStatus`
-- `solo_selected: bool | None`
-- `master_path: bool | None`
-- `playing_role: str | None`
-- `playing_role_source: Literal['visit-part', 'direction', 'track'] | None`
+| 声明 | 说明 |
+|---|---|
+| `track_id: str` | — |
+| `channel_id: str \| None` | — |
+| `enabled: bool` | — |
+| `realization: _VisitRealization` | — |
+| `realization_source: Literal['part', 'plan-default']` | — |
+| `status: _VisitTrackStatus` | — |
+| `solo_selected: bool \| None` | — |
+| `master_path: bool \| None` | — |
+| `playing_role: str \| None` | — |
+| `playing_role_source: Literal['visit-part', 'direction', 'track'] \| None` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L419)
 
@@ -2500,9 +2754,11 @@ UnboundOstfpResource
 
 **公开成员**
 
-- `document_path: str`
-- `resource_kind: str`
-- `resource_id: str`
+| 声明 | 说明 |
+|---|---|
+| `document_path: str` | — |
+| `resource_kind: str` | — |
+| `resource_id: str` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L82)
 

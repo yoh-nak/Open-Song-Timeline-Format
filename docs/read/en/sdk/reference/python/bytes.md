@@ -10,6 +10,15 @@ Retain bytes and inspect diagnostics
 
 [Binding index](README.md)
 
+| API | When to use | What you get |
+|---|---|---|
+| [ArtifactIdentity](#artifactidentity) | Identify the exact bytes received from another application. | Compare SHA-256 digests. An artifact identity also includes the total byte length. |
+| [ByteSequence](#bytesequence) | Keep the original bytes while inspecting or editing a document. | Retain the bytes within the specified limit and read ranges from them later. |
+| [Diagnostic](#diagnostic) | Handle read errors according to their cause. | Stable diagnostic codes distinguish limits from invalid input and help decide what to report or retry. |
+| [identify_bytes](#identify_bytes) | Identify the exact bytes received from another application. | Compare SHA-256 digests. An artifact identity also includes the total byte length. |
+| [SDK_VERSION](#sdk_version) | Check which SDK distribution is installed. | Read the running SDK version. Inspect its capability declaration for supported OSTF document versions. |
+| [SdkError](#sdkerror) | Handle read errors according to their cause. | Stable diagnostic codes distinguish limits from invalid input and help decide what to report or retry. |
+
 ## ArtifactIdentity
 
 [JA](../../../../ja/sdk/reference/python/bytes.md#artifactidentity) · [ES](../../../../es/sdk/reference/python/bytes.md#artifactidentity) · [ZH](../../../../zh/sdk/reference/python/bytes.md#artifactidentity)
@@ -28,9 +37,11 @@ ArtifactIdentity
 
 **Public members**
 
-- `sha256: str`
-- `byte_length: int`
-- `as_dict(self) -> dict[str, str | int]` — Convert job identification information into a dictionary that is easily compatible with other materials. Return a new portable value with the shared byteLength spelling.
+| Declaration | Description |
+|---|---|
+| `sha256: str` | — |
+| `byte_length: int` | — |
+| `as_dict(self) -> dict[str, str \| int]` | Convert job identification information into a dictionary that is easily compatible with other materials. Return a new portable value with the shared byteLength spelling. |
 
 **Used by** [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension) · [add_core_subtitle](score.md#add_core_subtitle) · [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle) · [adopt_draft_dsp_fallback_replacement](generation.md#adopt_draft_dsp_fallback_replacement) · [assemble_efficient_blob](exchange.md#assemble_efficient_blob)
 
@@ -58,12 +69,14 @@ ByteSequence
 
 **Public members**
 
-- `__init__(self, source: bytes | bytearray, max_byte_length: int) -> None`
-- `@classmethod capture(cls, source: bytes | bytearray, max_byte_length: int) -> 'ByteSequence'` — Get the input bits within the upper limit and keep the original independent of the subsequent editing.
-- `byte_length: int (property)` — Check the asset and the original byte number and determine the scope to read.
-- `copy_bytes(self) -> bytes` — Refer to the content kept as a byte line used for series and comparisons. Property is in accordance with the Declaration. Return immutable bytes. Identity may be reused because bytes cannot mutate.
-- `copy_range(self, offset: int, length: int, max_result_bytes: int) -> bytes` — Remove the specific range of the original and use it to read and transfer parts of the asset. Return [offset, offset + length), rejecting bounds rather than clamping.
-- `identify(self) -> ArtifactIdentity` — Get the length and hash so that you can later match the same original.
+| Declaration | Description |
+|---|---|
+| `__init__(self, source: bytes \| bytearray, max_byte_length: int) -> None` | — |
+| `@classmethod capture(cls, source: bytes \| bytearray, max_byte_length: int) -> 'ByteSequence'` | Get the input bits within the upper limit and keep the original independent of the subsequent editing. |
+| `byte_length: int (property)` | Check the asset and the original byte number and determine the scope to read. |
+| `copy_bytes(self) -> bytes` | Refer to the content kept as a byte line used for series and comparisons. Property is in accordance with the Declaration. Return immutable bytes. Identity may be reused because bytes cannot mutate. |
+| `copy_range(self, offset: int, length: int, max_result_bytes: int) -> bytes` | Remove the specific range of the original and use it to read and transfer parts of the asset. Return [offset, offset + length), rejecting bounds rather than clamping. |
+| `identify(self) -> ArtifactIdentity` | Get the length and hash so that you can later match the same original. |
 
 **Used by** [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension) · [add_core_subtitle](score.md#add_core_subtitle) · [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle) · [assemble_efficient_blob](exchange.md#assemble_efficient_blob) · [attach_draft_package_evidence](archive.md#attach_draft_package_evidence)
 
@@ -87,8 +100,10 @@ Diagnostic
 
 **Public members**
 
-- `code: str`
-- `message: str`
+| Declaration | Description |
+|---|---|
+| `code: str` | — |
+| `message: str` | — |
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L75)
 
@@ -148,6 +163,8 @@ SdkError
 
 **Public members**
 
-- `__init__(self, code: str, message: str, *, pointer: str | None=None) -> None`
+| Declaration | Description |
+|---|---|
+| `__init__(self, code: str, message: str, *, pointer: str \| None=None) -> None` | — |
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/__init__.py#L82) · [Operation contract](../../API_REFERENCE.md#local-diagnostics)

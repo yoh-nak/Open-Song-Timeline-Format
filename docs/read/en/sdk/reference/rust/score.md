@@ -10,6 +10,31 @@ Read scores, notes, timing and history
 
 [Binding index](README.md)
 
+| API | When to use | What you get |
+|---|---|---|
+| [elapsed_sample_frames](#elapsed_sample_frames) | Convert a score interval to a buffer length. | Get elapsed frames at the specified sample rate as a reduced fraction. The host chooses rounding. |
+| [elapsed_score_seconds](#elapsed_score_seconds) | Show a selected passage’s playing time. | Display the seconds elapsed between two score ticks, including tempo changes. At 480 PPQ, one beat at 120 BPM plus one at 60 BPM lasts 1.5 seconds. |
+| [inspect_score_overview](#inspect_score_overview) | List a song's structure and track notes in Rust. | Build a view from the title, PPQ, tempo, meter, sections, tracks and clips. |
+| [inspect_score_performance_plan_route](#inspect_score_performance_plan_route) | Find the order of bars when a song repeats or jumps. | Map score positions to playback order using the Visits and intervals in the saved finite plan. |
+| [inspect_supplied_core_resource](#inspect_supplied_core_resource) | Check that a received file matches a standalone score resource by ID | Read the saved URI and the digest of the supplied bytes. A pin mismatch raises a diagnostic. |
+| [SampleFrameFraction](#sampleframefraction) | Convert a score interval to a buffer length. | Get elapsed frames at the specified sample rate as a reduced fraction. The host chooses rounding. |
+| [ScoreClipOverview](#scoreclipoverview) | Place a clip in an arrangement view and list its notes. | Read the clip ID, start, length and contained notes. |
+| [ScoreKeyChangeOverview](#scorekeychangeoverview) | Show mid-song key changes on a timeline. | Follow each change position and the key effective there. |
+| [ScoreKeyOverview](#scorekeyoverview) | Check how firmly a song's key is specified. | Distinguish the declared states and use any supplied tonic and mode. |
+| [ScoreKeyState](#scorekeystate) | Check how firmly a song's key is specified. | Distinguish the declared states and use any supplied tonic and mode. |
+| [ScoreMeterOverview](#scoremeteroverview) | Draw beat and bar guides across meter changes. | Read the effective position and the time signature's numerator and denominator. |
+| [ScoreNoteOverview](#scorenoteoverview) | Draw pitched notes and drum hits on different lanes. | Read each note's position, duration and destination as a pitch or sound slot. |
+| [ScoreNoteTarget](#scorenotetarget) | Draw pitched notes and drum hits on different lanes. | Read each note's position, duration and destination as a pitch or sound slot. |
+| [ScoreOverview](#scoreoverview) | List a song's structure and track notes in Rust. | Build a view from the title, PPQ, tempo, meter, sections, tracks and clips. |
+| [ScorePerformancePlanRoute](#scoreperformanceplanroute) | Find the order of bars when a song repeats or jumps. | Map score positions to playback order using the Visits and intervals in the saved finite plan. |
+| [ScoreSectionOverview](#scoresectionoverview) | Display song sections such as an intro or chorus on the timeline. | Use the section ID, name, start and length to position its label and range. |
+| [ScoreSpecialTrackOverview](#scorespecialtrackoverview) | Distinguish lyrics and voice tracks from ordinary note tracks. | Identify the specialized track type and its referenced document, voice or track. |
+| [ScoreSpecialTrackTarget](#scorespecialtracktarget) | Distinguish lyrics and voice tracks from ordinary note tracks. | Identify the specialized track type and its referenced document, voice or track. |
+| [ScoreTempoOverview](#scoretempooverview) | Place tempo changes on a tempo track. | Read the starting tick and BPM effective from that position. |
+| [ScoreTrackOverview](#scoretrackoverview) | Find the clips belonging to one part in the track list. | Read the track ID, name and associated clips together. |
+| [ScoreVisitPart](#scorevisitpart) | Inspect a part that changes playing instructions on the second pass. | Read the target track, playing method, declared role and overridden directions for that Visit. |
+| [SuppliedCoreResource](#suppliedcoreresource) | Check that a received file matches a standalone score resource by ID | Read the saved URI and the digest of the supplied bytes. A pin mismatch raises a diagnostic. |
+
 ## elapsed_sample_frames
 
 [JA](../../../../ja/sdk/reference/rust/score.md#elapsed_sample_frames) · [ES](../../../../es/sdk/reference/rust/score.md#elapsed_sample_frames) · [ZH](../../../../zh/sdk/reference/rust/score.md#elapsed_sample_frames)
@@ -140,8 +165,10 @@ pub struct SampleFrameFraction
 
 **Public members**
 
-- `numerator: u64`
-- `denominator: u64`
+| Declaration | Description |
+|---|---|
+| `numerator: u64` | — |
+| `denominator: u64` | — |
 
 **Used by** [elapsed_sample_frames](score.md#elapsed_sample_frames)
 
@@ -163,13 +190,15 @@ pub struct ScoreClipOverview
 
 **Public members**
 
-- `id: String`
-- `name: Option<String>`
-- `enabled: bool`
-- `start_tick: u64`
-- `duration_ticks: u64`
-- `note_count: usize`
-- `notes: Vec<ScoreNoteOverview>`
+| Declaration | Description |
+|---|---|
+| `id: String` | — |
+| `name: Option<String>` | — |
+| `enabled: bool` | — |
+| `start_tick: u64` | — |
+| `duration_ticks: u64` | — |
+| `note_count: usize` | — |
+| `notes: Vec<ScoreNoteOverview>` | — |
 
 [Declaration](../../../../../../sdk/rust/src/score.rs#L244)
 
@@ -189,10 +218,12 @@ pub struct ScoreKeyChangeOverview
 
 **Public members**
 
-- `id: String`
-- `at_tick: u64`
-- `key: ScoreKeyOverview`
-- `label: Option<String>`
+| Declaration | Description |
+|---|---|
+| `id: String` | — |
+| `at_tick: u64` | — |
+| `key: ScoreKeyOverview` | — |
+| `label: Option<String>` | — |
 
 [Declaration](../../../../../../sdk/rust/src/score.rs#L192)
 
@@ -212,8 +243,10 @@ pub struct ScoreKeyOverview
 
 **Public members**
 
-- `state: ScoreKeyState`
-- `label: Option<String>`
+| Declaration | Description |
+|---|---|
+| `state: ScoreKeyState` | — |
+| `label: Option<String>` | — |
 
 [Declaration](../../../../../../sdk/rust/src/score.rs#L186)
 
@@ -233,9 +266,11 @@ pub enum ScoreKeyState
 
 **Public members**
 
-- `Tonal { step: char, alter: i8, mode: String }`
-- `Atonal`
-- `Unspecified`
+| Declaration | Description |
+|---|---|
+| `Tonal { step: char, alter: i8, mode: String }` | — |
+| `Atonal` | — |
+| `Unspecified` | — |
 
 [Declaration](../../../../../../sdk/rust/src/score.rs#L179)
 
@@ -255,10 +290,12 @@ pub struct ScoreMeterOverview
 
 **Public members**
 
-- `at_tick: u64`
-- `numerator: u8`
-- `denominator: u8`
-- `beat_groups: Option<Vec<u8>>`
+| Declaration | Description |
+|---|---|
+| `at_tick: u64` | — |
+| `numerator: u8` | — |
+| `denominator: u8` | — |
+| `beat_groups: Option<Vec<u8>>` | — |
 
 [Declaration](../../../../../../sdk/rust/src/score.rs#L220)
 
@@ -278,13 +315,15 @@ pub struct ScoreNoteOverview
 
 **Public members**
 
-- `id: String`
-- `relative_start_tick: i64`
-- `start_tick: u64`
-- `duration_ticks: u64`
-- `target: ScoreNoteTarget`
-- `velocity: Option<u8>`
-- `enabled: bool`
+| Declaration | Description |
+|---|---|
+| `id: String` | — |
+| `relative_start_tick: i64` | — |
+| `start_tick: u64` | — |
+| `duration_ticks: u64` | — |
+| `target: ScoreNoteTarget` | — |
+| `velocity: Option<u8>` | — |
+| `enabled: bool` | — |
 
 [Declaration](../../../../../../sdk/rust/src/score.rs#L261)
 
@@ -304,8 +343,10 @@ pub enum ScoreNoteTarget
 
 **Public members**
 
-- `Pitch(u8)`
-- `SoundSlot(String)`
+| Declaration | Description |
+|---|---|
+| `Pitch(u8)` | — |
+| `SoundSlot(String)` | — |
 
 [Declaration](../../../../../../sdk/rust/src/score.rs#L255)
 
@@ -325,21 +366,23 @@ pub struct ScoreOverview
 
 **Public members**
 
-- `version: String`
-- `title: String`
-- `primary_melody_track_id: Option<String>`
-- `melody_track_ids: Option<Vec<String>>`
-- `primary_lyric_document_id: Option<String>`
-- `special_tracks: Vec<ScoreSpecialTrackOverview>`
-- `ppq: u32`
-- `tempos: Vec<ScoreTempoOverview>`
-- `meters: Vec<ScoreMeterOverview>`
-- `sections: Vec<ScoreSectionOverview>`
-- `initial_key: Option<ScoreKeyOverview>`
-- `key_changes: Vec<ScoreKeyChangeOverview>`
-- `duration_ticks: Option<u64>`
-- `bar_origin_tick: Option<u64>`
-- `tracks: Vec<ScoreTrackOverview>`
+| Declaration | Description |
+|---|---|
+| `version: String` | — |
+| `title: String` | — |
+| `primary_melody_track_id: Option<String>` | — |
+| `melody_track_ids: Option<Vec<String>>` | — |
+| `primary_lyric_document_id: Option<String>` | — |
+| `special_tracks: Vec<ScoreSpecialTrackOverview>` | — |
+| `ppq: u32` | — |
+| `tempos: Vec<ScoreTempoOverview>` | — |
+| `meters: Vec<ScoreMeterOverview>` | — |
+| `sections: Vec<ScoreSectionOverview>` | — |
+| `initial_key: Option<ScoreKeyOverview>` | — |
+| `key_changes: Vec<ScoreKeyChangeOverview>` | — |
+| `duration_ticks: Option<u64>` | — |
+| `bar_origin_tick: Option<u64>` | — |
+| `tracks: Vec<ScoreTrackOverview>` | — |
 
 **Used by** [elapsed_score_seconds](score.md#elapsed_score_seconds) · [inspect_score_overview](score.md#inspect_score_overview)
 
@@ -363,11 +406,13 @@ pub struct ScorePerformancePlanRoute
 
 **Public members**
 
-- `plan_id: String`
-- `default_realization: String`
-- `visits: Vec<OstfpPreparedVisit>`
-- `visit_segments: Vec<Vec<OstfpPreparedSegment>>`
-- `visit_parts: Vec<Vec<ScoreVisitPart>>`
+| Declaration | Description |
+|---|---|
+| `plan_id: String` | — |
+| `default_realization: String` | — |
+| `visits: Vec<OstfpPreparedVisit>` | — |
+| `visit_segments: Vec<Vec<OstfpPreparedSegment>>` | — |
+| `visit_parts: Vec<Vec<ScoreVisitPart>>` | — |
 
 **Used by** [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route)
 
@@ -389,11 +434,13 @@ pub struct ScoreSectionOverview
 
 **Public members**
 
-- `id: String`
-- `name: String`
-- `start_tick: u64`
-- `duration_ticks: u64`
-- `role: Option<String>`
+| Declaration | Description |
+|---|---|
+| `id: String` | — |
+| `name: String` | — |
+| `start_tick: u64` | — |
+| `duration_ticks: u64` | — |
+| `role: Option<String>` | — |
 
 [Declaration](../../../../../../sdk/rust/src/score.rs#L228)
 
@@ -413,9 +460,11 @@ pub struct ScoreSpecialTrackOverview
 
 **Public members**
 
-- `id: String`
-- `name: String`
-- `target: ScoreSpecialTrackTarget`
+| Declaration | Description |
+|---|---|
+| `id: String` | — |
+| `name: String` | — |
+| `target: ScoreSpecialTrackTarget` | — |
 
 [Declaration](../../../../../../sdk/rust/src/score.rs#L200)
 
@@ -435,9 +484,11 @@ pub enum ScoreSpecialTrackTarget
 
 **Public members**
 
-- `Lyrics { document_id: String, voice_ids: Option<Vec<String>> }`
-- `Vocal { voice_id: String, track_id: String, document_id: String }`
-- `Chorus { member_track_ids: Vec<String> }`
+| Declaration | Description |
+|---|---|
+| `Lyrics { document_id: String, voice_ids: Option<Vec<String>> }` | — |
+| `Vocal { voice_id: String, track_id: String, document_id: String }` | — |
+| `Chorus { member_track_ids: Vec<String> }` | — |
 
 [Declaration](../../../../../../sdk/rust/src/score.rs#L207)
 
@@ -457,8 +508,10 @@ pub struct ScoreTempoOverview
 
 **Public members**
 
-- `at_tick: u64`
-- `bpm: f64`
+| Declaration | Description |
+|---|---|
+| `at_tick: u64` | — |
+| `bpm: f64` | — |
 
 [Declaration](../../../../../../sdk/rust/src/score.rs#L214)
 
@@ -478,9 +531,11 @@ pub struct ScoreTrackOverview
 
 **Public members**
 
-- `id: String`
-- `name: String`
-- `clips: Vec<ScoreClipOverview>`
+| Declaration | Description |
+|---|---|
+| `id: String` | — |
+| `name: String` | — |
+| `clips: Vec<ScoreClipOverview>` | — |
 
 [Declaration](../../../../../../sdk/rust/src/score.rs#L237)
 
@@ -502,10 +557,12 @@ pub struct ScoreVisitPart
 
 **Public members**
 
-- `track_id: String`
-- `realization: String`
-- `role: Option<String>`
-- `replaces_direction_ids: Option<Vec<String>>`
+| Declaration | Description |
+|---|---|
+| `track_id: String` | — |
+| `realization: String` | — |
+| `role: Option<String>` | — |
+| `replaces_direction_ids: Option<Vec<String>>` | — |
 
 [Declaration](../../../../../../sdk/rust/src/score.rs#L18)
 
@@ -527,14 +584,16 @@ pub struct SuppliedCoreResource
 
 **Public members**
 
-- `resource_id: String`
-- `kind: String`
-- `uri: String`
-- `declared_sha256: Option<[u8; 32]>`
-- `score_sha256: [u8; 32]`
-- `score_byte_length: u64`
-- `resource_sha256: [u8; 32]`
-- `resource_byte_length: u64`
+| Declaration | Description |
+|---|---|
+| `resource_id: String` | — |
+| `kind: String` | — |
+| `uri: String` | — |
+| `declared_sha256: Option<[u8; 32]>` | — |
+| `score_sha256: [u8; 32]` | — |
+| `score_byte_length: u64` | — |
+| `resource_sha256: [u8; 32]` | — |
+| `resource_byte_length: u64` | — |
 
 **Used by** [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
 

@@ -6,6 +6,14 @@
 
 [言語別索引 / Index](README.md)
 
+| API | 使う場面 / When to use | 得られるもの / Outcome |
+|---|---|---|
+| [DraftDspFallbackReplacement](#draftdspfallbackreplacement) | 古くなったDSPの代替音声を置き換える案を事前点検したい | 既存の代替と置換候補の対応を検査し、採用を判断する根拠を得られる。 |
+| [interpret_expression_velocity](#interpret_expression_velocity) | 譜面に書かれた強さと表情指定を合わせて、ノートの発音の強さを決めたい | 対応するExpressionの条件でベロシティを評価できる。元ノートの値を編集する場合は別の書込操作を使う。 |
+| [render_portable_dsp_serial](#render_portable_dsp_serial) | 音声に保存済みのゲイン、ディレイ、ハードクリップ、ソフトサチュレーションをかけたい | サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。部分出力の場合は完了フレーム数も確認する。 |
+| [sample_expression_source_lane](#sample_expression_source_lane) | あるtickで表情カーブが指している値を読みたい | 対応するレーンを保存された補間規則で評価し、演奏先へ適用する前の値を得られる。 |
+| [verify_draft_dsp_fallback_replacement](#verify_draft_dsp_fallback_replacement) | 古くなったDSPの代替音声を置き換える案を事前点検したい | 既存の代替と置換候補の対応を検査し、採用を判断する根拠を得られる。 |
+
 ## DraftDspFallbackReplacement
 
 **使う場面 / When to use**　古くなったDSPの代替音声を置き換える案を事前点検したい。
@@ -20,12 +28,14 @@ DraftDspFallbackReplacement
 
 **公開メンバー / Members**
 
-- `base_identity: ArtifactIdentity`
-- `alternative_id: str`
-- `previous_asset_id: str`
-- `asset_id: str`
-- `output_identity: ArtifactIdentity`
-- `output: ByteSequence`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `base_identity: ArtifactIdentity` | — |
+| `alternative_id: str` | — |
+| `previous_asset_id: str` | — |
+| `asset_id: str` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `output: ByteSequence` | — |
 
 **この型を使う操作 / Used by** [verify_draft_dsp_fallback_replacement](audio.md#verify_draft_dsp_fallback_replacement)
 

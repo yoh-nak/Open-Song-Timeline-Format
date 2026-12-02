@@ -11,6 +11,111 @@
 
 [この言語の索引](README.md)
 
+| API | 使う場面 | 得られるもの |
+|---|---|---|
+| [addCandidateProductionHostExtension](#addcandidateproductionhostextension) | 既存の制作セッションにホストの拡張設定を新規保存したい。 | 対応するProduction文書に拡張を追加したパッケージを得られる。 |
+| [addOstfpScoreSubtitle](#addostfpscoresubtitle) | 副題が未設定の譜面に副題を付けたい。 | 副題を追加した譜面またはプロジェクトのバイト列を得られる。 |
+| [appendCandidateHistorySnapshotAndReissueEvidence](#appendcandidatehistorysnapshotandreissueevidence) | 現在のプロジェクトに戻れるチェックポイントを残したい。 | 入力ZIPを名前付き履歴として保存できる。根拠再発行を伴う操作では対応する資料も更新する。 |
+| [attachDraftPackageEvidence](#attachdraftpackageevidence) | どの資料についての根拠かを記録し、プロジェクトと一緒に渡したい。 | 指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。 |
+| [AudioModelPlaybackError](#audiomodelplaybackerror) | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。 | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 |
+| [DraftAudioModelDeferredRender](#draftaudiomodeldeferredrender) | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。 | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 |
+| [DraftAudioModelDiagnostic](#draftaudiomodeldiagnostic) | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。 | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 |
+| [DraftScoreMetadataEditOptions](#draftscoremetadataeditoptions) | 草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい。 | 対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。 |
+| [extractOstfpInterchangeOriginal](#extractostfpinterchangeoriginal) | 取り込み時に保存した外部形式の原本を取り出したい。 | 指定した元資料のバイト列と識別情報を取得できる。元資料の媒体形式を維持する。 |
+| [inspectCandidateAudioCompSelection](#inspectcandidateaudiocompselection) | 別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい。 | 保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。 |
+| [inspectEditionOstfp](#inspecteditionostfp) | 正式版の6.0プロジェクトを、関連文書を含めて開きたい。 | Manifest 2.0.0と対応する各文書の結び付きを検査したプロジェクトを参照できる。 |
+| [inspectNativeOstfpCandidate](#inspectnativeostfpcandidate) | 特定の候補版・初期草案のプロジェクトを版指定で読みたい。 | 該当する草案の対応範囲で保存内容を検査し、パッケージ原本と内包文書にアクセスできる。 |
+| [inspectNativeOstfpDraft](#inspectnativeostfpdraft) | 特定の候補版・初期草案のプロジェクトを版指定で読みたい。 | 該当する草案の対応範囲で保存内容を検査し、パッケージ原本と内包文書にアクセスできる。 |
+| [inspectOstfp](#inspectostfp) | プロジェクト内の譜面と素材をたどりたい。 | 原本を保持したまま、内包Score、メンバー、資源参照を調べられる。版に応じた入口でハンドルを取得する。 |
+| [inspectOstfpAudioCompSelection](#inspectostfpaudiocompselection) | 別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい。 | 保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。 |
+| [inspectOstfpHostInventory](#inspectostfphostinventory) | 読み込む前に、ホストが扱う必要のある文書や素材を棚卸ししたい。 | 受け取ったプロジェクトの収録内容を列挙できる。外部素材の取得はホストが行う。 |
+| [inspectOstfpMigrationSource](#inspectostfpmigrationsource) | 旧版プロジェクトを移行してよいか事前に調べたい。 | 譜面とパッケージの版、文書・素材の一覧、移行を妨げる項目と原本を確認できる。 |
+| [inspectOstfpPrefix](#inspectostfpprefix) | ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい。 | 先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。 |
+| [inspectOstfpProductionHostExtension](#inspectostfpproductionhostextension) | 制作セッションのホスト拡張を扱えるアダプターへ渡したい。 | 対象拡張のデータと所属文書を特定し、汎用SDKで内部形式を解釈せずに引き渡せる。 |
+| [inspectOstfpVelocityEditScope](#inspectostfpvelocityeditscope) | パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい。 | 対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。 |
+| [inspectSuppliedOstfpExternalAsset](#inspectsuppliedostfpexternalasset) | 別途入手した音素材がプロジェクトの求めるファイルか確認したい。 | ホストが取得済みのバイト列を宣言と照合できる。取得元へのアクセスは呼び出し側で制御する。 |
+| [openProject](#openproject) | 利用者が選んだ.ostfまたは.ostfpを編集画面に開きたい | バイト列から版と形式を判別して、単体ならScore、パッケージなら内包Scoreと素材を参照できるハンドルを返す。 |
+| [OstfpAudioCropCheck](#ostfpaudiocropcheck) | 採用したテイクの切り出し位置・ゲイン・フェードにずれがないか点検したい。 | 候補リージョンと出力リージョンの比較状態、対象IDや理想のフレーム範囲を手掛かりに原因を調べられる。 |
+| [OstfpAudioSelectionDiagnostic](#ostfpaudioselectiondiagnostic) | 採用したテイクの切り出し位置・ゲイン・フェードにずれがないか点検したい。 | 候補リージョンと出力リージョンの比較状態、対象IDや理想のフレーム範囲を手掛かりに原因を調べられる。 |
+| [OstfpAudioVisitInspection](#ostfpaudiovisitinspection) | 繰り返しやジャンプを含む演奏で、どのテイクのどの部分を鳴らすか知りたい。 | Visitの区間と元の譜面位置を対応付け、選択されたCompや素材の使用範囲をたどれる。 |
+| [OstfpAudioVisitSegment](#ostfpaudiovisitsegment) | 繰り返しやジャンプを含む演奏で、どのテイクのどの部分を鳴らすか知りたい。 | Visitの区間と元の譜面位置を対応付け、選択されたCompや素材の使用範囲をたどれる。 |
+| [OstfpAudioVisitSlice](#ostfpaudiovisitslice) | 繰り返しやジャンプを含む演奏で、どのテイクのどの部分を鳴らすか知りたい。 | Visitの区間と元の譜面位置を対応付け、選択されたCompや素材の使用範囲をたどれる。 |
+| [OstfpAutomationValue](#ostfpautomationvalue) | 再生カーソルの位置でどのパラメーター値を使うか表示したい。 | レーン、制御先、値の出典と評価値を対応付けて扱える。 |
+| [OstfpFixedVisitEvents](#ostfpfixedvisitevents) | 有限Visitの境界をまたぐMIDIノートやイベントを再生予定に載せたい。 | Visit内の発音・消音や離散イベントを元のトラック・クリップ・ノートに対応付けて扱える。 |
+| [OstfpInspection](#ostfpinspection) | プロジェクト内の譜面と素材をたどりたい。 | 原本を保持したまま、内包Score、メンバー、資源参照を調べられる。版に応じた入口でハンドルを取得する。 |
+| [OstfpLimits](#ostfplimits) | 大きすぎるプロジェクトを開く際のメモリ使用を制限したい。 | アーカイブのサイズ、メンバー数、展開量などに、呼び出し側で扱える上限を指定する。 |
+| [OstfpLiveAudioInspection](#ostfpliveaudioinspection) | 演奏時に手動指定や起動順などの条件でテイクを選びたい。 | ライブ選択の条件を与え、使われるCompやリージョン、代替選択の理由を調べられる。 |
+| [OstfpLiveAudioOptions](#ostfpliveaudiooptions) | 演奏時に手動指定や起動順などの条件でテイクを選びたい。 | ライブ選択の条件を与え、使われるCompやリージョン、代替選択の理由を調べられる。 |
+| [OstfpMidiEntryOrder](#ostfpmidientryorder) | 曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい。 | 進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。 |
+| [OstfpMidiEntryProgram](#ostfpmidientryprogram) | 曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい。 | 進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。 |
+| [OstfpMidiEntryState](#ostfpmidientrystate) | 曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい。 | 進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。 |
+| [OstfpMidiEntryWarning](#ostfpmidientrywarning) | 曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい。 | 進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。 |
+| [OstfpNativePhase](#ostfpnativephase) | 音声リージョンの途中から再生するとき、元素材のどこを読むか計算したい。 | 開始・終了の位相やフレーム端数を保持し、境界の丸めや素材の終端処理を決められる。 |
+| [OstfpNativeStateInspection](#ostfpnativestateinspection) | 保存済みのプラグイン状態を復元するのに必要な素材を探したい。 | デバイスと状態素材との対応・利用状況を確認し、適切なホストに引き渡せる。 |
+| [OstfpPlaybackAtInspection](#ostfpplaybackatinspection) | 特定のtickで鳴る候補のリージョンとミュート状態を画面に表示したい。 | その時点の選択とルーティングを追い、リージョンやチャンネルが再生対象になるか判断できる。 |
+| [OstfpPlaybackAtRegion](#ostfpplaybackatregion) | 特定のtickで鳴る候補のリージョンとミュート状態を画面に表示したい。 | その時点の選択とルーティングを追い、リージョンやチャンネルが再生対象になるか判断できる。 |
+| [OstfpPlaybackInspection](#ostfpplaybackinspection) | 開いた曲が各リージョンでどの音声素材を使う予定か一覧にしたい。 | 保存された素材の選択と問題箇所から、再生に使えるリージョンを絞れる。 |
+| [OstfpPlaybackRegionInspection](#ostfpplaybackregioninspection) | 開いた曲が各リージョンでどの音声素材を使う予定か一覧にしたい。 | 保存された素材の選択と問題箇所から、再生に使えるリージョンを絞れる。 |
+| [OstfpPlaybackRouteAt](#ostfpplaybackrouteat) | チャンネルの音がどの経路を通ってマスターへ届くか調べたい。 | 入出力チャンネルと接続状態をたどり、経路の欠落や検査対象の問題を確認できる。 |
+| [OstfpPlaybackRoutingAt](#ostfpplaybackroutingat) | チャンネルの音がどの経路を通ってマスターへ届くか調べたい。 | 入出力チャンネルと接続状態をたどり、経路の欠落や検査対象の問題を確認できる。 |
+| [OstfpPortableDeviceInspection](#ostfpportabledeviceinspection) | デバイスをPortable DSPで実現するのに必要なグラフと接続を調べたい。 | 出力ノードや資源参照、必要なサイドチェーンなど、実行を準備するための情報を確認できる。 |
+| [OstfpPortableRoutingInspection](#ostfpportableroutinginspection) | デバイスをPortable DSPで実現するのに必要なグラフと接続を調べたい。 | 出力ノードや資源参照、必要なサイドチェーンなど、実行を準備するための情報を確認できる。 |
+| [OstfpPrefixInspection](#ostfpprefixinspection) | ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい。 | 先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。 |
+| [OstfpProductionDeviceSlot](#ostfpproductiondeviceslot) | ミキサーのエフェクト列を保存時の順番と状態で表示したい。 | 各デバイスの有効・バイパス状態をたどれる。スロット情報には指定されたプラグインや保存状態も含まれる。 |
+| [OstfpProductionRoute](#ostfpproductionroute) | チャンネルの音がどの経路を通ってマスターへ届くか調べたい。 | 入出力チャンネルと接続状態をたどり、経路の欠落や検査対象の問題を確認できる。 |
+| [OstfpProductionRoutingInspection](#ostfpproductionroutinginspection) | チャンネルの音がどの経路を通ってマスターへ届くか調べたい。 | 入出力チャンネルと接続状態をたどり、経路の欠落や検査対象の問題を確認できる。 |
+| [OstfpRenderAlternativeInspection](#ostfprenderalternativeinspection) | プラグインを使えない環境で、保存された代替レンダーを探したい。 | どのデバイス・リージョンに使う素材か、宣言された関係と利用状態を調べられる。 |
+| [OstfpResourceMetadataIssue](#ostfpresourcemetadataissue) | グラフや付属文書から指した素材が使えない理由を調べたい。 | 参照元と対象資源、その解決状態やメタデータ上の問題箇所をたどれる。 |
+| [OstfpResourceUseInspection](#ostfpresourceuseinspection) | グラフや付属文書から指した素材が使えない理由を調べたい。 | 参照元と対象資源、その解決状態やメタデータ上の問題箇所をたどれる。 |
+| [OstfpScoreSubtitleEditPreview](#ostfpscoresubtitleeditpreview) | 既存の副題の変更を確定前に見たい。 | 副題差し替えのプレビューで、原本と変更結果を比較できる。 |
+| [OstfpScoreSubtitlePresenceEditPreview](#ostfpscoresubtitlepresenceeditpreview) | 副題の有無を変える際に変更を事前確認したい。 | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 |
+| [OstfpScoreTitleEditPreview](#ostfpscoretitleeditpreview) | 曲名変更を確定する前に、元データと変更後の影響を比較したい。 | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 |
+| [OstfpScoreTitleImpact](#ostfpscoretitleimpact) | 曲名変更を確定する前に、元データと変更後の影響を比較したい。 | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 |
+| [OstfpSidechainInspection](#ostfpsidechaininspection) | ソロ再生やサイドチェーンで実際に残る信号経路を確認したい。 | 選択された音源チャンネルやサイドチェーンの接続・有効状態を調べられる。 |
+| [OstfpSoloInspection](#ostfpsoloinspection) | ソロ再生やサイドチェーンで実際に残る信号経路を確認したい。 | 選択された音源チャンネルやサイドチェーンの接続・有効状態を調べられる。 |
+| [OstfpStoredRenderersInspection](#ostfpstoredrenderersinspection) | プラグインを使えない環境で、保存された代替レンダーを探したい。 | どのデバイス・リージョンに使う素材か、宣言された関係と利用状態を調べられる。 |
+| [OstfpVelocityEditReview](#ostfpvelocityeditreview) | パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい。 | 対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。 |
+| [OstfpVelocityEditReviewError](#ostfpvelocityeditreviewerror) | パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい。 | 対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。 |
+| [OstfpVisitPlaybackInspection](#ostfpvisitplaybackinspection) | 同じ小節を再演したときのトラックごとの発音条件を知りたい。 | Visitでの実現方法、ソロ、マスターへの経路などを照合し、その通過での扱いを判断できる。 |
+| [OstfpVisitScoreTrackInspection](#ostfpvisitscoretrackinspection) | 同じ小節を再演したときのトラックごとの発音条件を知りたい。 | Visitでの実現方法、ソロ、マスターへの経路などを照合し、その通過での扱いを判断できる。 |
+| [packageScore](#packagescore) | 手元の単体譜面をプロジェクト形式で渡したい。 | 譜面の原本をそのまま収め、Manifestを作って読み直したOSTFPが得られる。 |
+| [previewOstfpScoreSubtitleAddition](#previewostfpscoresubtitleaddition) | 副題を持たない曲に副題を追加する前に変更案を確認したい。 | 追加操作のプレビューを得て、元の識別情報と照合できる。 |
+| [previewOstfpScoreSubtitleEdit](#previewostfpscoresubtitleedit) | 既存の副題の変更を確定前に見たい。 | 副題差し替えのプレビューで、原本と変更結果を比較できる。 |
+| [previewOstfpScoreSubtitleRemoval](#previewostfpscoresubtitleremoval) | 副題の有無を変える際に変更を事前確認したい。 | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 |
+| [previewOstfpScoreTitleEdit](#previewostfpscoretitleedit) | 曲名変更を確定する前に、元データと変更後の影響を比較したい。 | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 |
+| [readOstfpDocumentBytes](#readostfpdocumentbytes) | パッケージから特定のScoreや付属文書を原本のまま取り出したい。 | 宣言パスとダイジェストを照合した対象文書のバイト列を使える。 |
+| [removeCandidateProductionHostExtension](#removecandidateproductionhostextension) | プロジェクトから指定したホスト拡張だけを外したい。 | 一意に特定した拡張を取り除いたパッケージを得られる。 |
+| [removeOstfpScoreSubtitle](#removeostfpscoresubtitle) | 保存済みの副題を取り除きたい。 | 副題のフィールドを削除した出力を得られる。 |
+| [replaceCandidatePackageTitleAndReissueEvidence](#replacecandidatepackagetitleandreissueevidence) | プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい。 | パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。 |
+| [replaceCandidateProductionHostExtension](#replacecandidateproductionhostextension) | レビューしたホスト拡張の設定をプロジェクトに反映したい。 | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 |
+| [replaceCandidateScoreTitle](#replacecandidatescoretitle) | 譜面の曲名を書き換えて保存したい。 | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 |
+| [replaceDraftPackageTitleAndReissueEvidence](#replacedraftpackagetitleandreissueevidence) | プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい。 | パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。 |
+| [replaceDraftScoreTitleAndReissueEvidence](#replacedraftscoretitleandreissueevidence) | 草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい。 | 対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。 |
+| [replaceMinimalOstfpScoreTitle](#replaceminimalostfpscoretitle) | 譜面の曲名を書き換えて保存したい。 | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 |
+| [replaceOstfpScoreSubtitle](#replaceostfpscoresubtitle) | 保存済みの副題を新しい表記に直したい。 | 対象の副題を置き換えた出力を得られる。 |
+| [replaceOstfpScoreTitle](#replaceostfpscoretitle) | 譜面の曲名を書き換えて保存したい。 | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 |
+| [setCandidateScoreSubtitle](#setcandidatescoresubtitle) | 6.0の単体Scoreまたは対応するパッケージで副題を設定したい。 | 対応する副題編集の結果を、元の入力と別の出力として取得できる。 |
+| [setDraftScoreSubtitleAndReissueEvidence](#setdraftscoresubtitleandreissueevidence) | 草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい。 | 対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。 |
+| [transferReviewedProductionHostExtension](#transferreviewedproductionhostextension) | レビューしたホスト拡張の設定をプロジェクトに反映したい。 | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 |
+| [UnboundOstfpResource](#unboundostfpresource) | 文書中の資源IDが、パッケージ内のどの素材を指すか点検したい。 | 所属文書と資源の種類・IDを手掛かりに束縛をたどり、未解決の資源を特定できる。 |
+| [validateCandidateAudioModel](#validatecandidateaudiomodel) | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。 | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 |
+| [validateCandidateAudioTakeGroups](#validatecandidateaudiotakegroups) | テイクグループやCompの参照ミスを再生前に検出したい。 | 対応するProductionのテイク構成について、所属や選択の問題箇所を調べられる。 |
+| [validateDraftAudioModel](#validatedraftaudiomodel) | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。 | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 |
+| [validateOstfp](#validateostfp) | プロジェクトを開けない理由を段階別に利用者に示したい。 | ZIP、Manifest、参照などのどこまで読めたか、診断とともに判断できる。 |
+| [validateOstfpAudioModel](#validateostfpaudiomodel) | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。 | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 |
+| [validateOstfpAudioTakeGroups](#validateostfpaudiotakegroups) | テイクグループやCompの参照ミスを再生前に検出したい。 | 対応するProductionのテイク構成について、所属や選択の問題箇所を調べられる。 |
+| [validateOstfpCoreResourceStructure](#validateostfpcoreresourcestructure) | 内包Scoreの資源宣言で不正な行を見つけたい。 | 対象のメンバーと診断の位置から、直すべき宣言をたどれる。 |
+| [validateOstfpManifestAssetStructure](#validateostfpmanifestassetstructure) | 素材一覧と資源束縛を読み込む前に記述ミスを確認したい。 | Manifestの素材行・束縛行を構造診断し、修正対象を絞れる。 |
+| [validateOstfpManifestStructure](#validateostfpmanifeststructure) | Manifest自体の記述を検査したい。 | Manifestの構造上の問題を、パッケージ全体の検査と分けて特定できる。 |
+| [validateOstfpResourceStructure](#validateostfpresourcestructure) | 譜面やDSP文書の資源行をまとめて点検したい。 | 対応する文書の資源構造について、文書ごとの問題箇所を取得できる。 |
+| [writeCandidateAudioCompSelection](#writecandidateaudiocompselection) | 編集済みの候補テイクから、次に開いたときに選ばれるAudio Compを切り替えたい。 | 保存時の選択を更新したパッケージを得られる。切替後の音声の合成は再生側で行う。 |
+| [writeOstfpAudioCompSelection](#writeostfpaudiocompselection) | 編集済みの候補テイクから、次に開いたときに選ばれるAudio Compを切り替えたい。 | 保存時の選択を更新したパッケージを得られる。切替後の音声の合成は再生側で行う。 |
+| [writeOstfpCompOutputVelocities](#writeostfpcompoutputvelocities) | テイク編集で採用したCompの出力ノートに強弱を付けたい。 | 対応する出力ノートのベロシティを変更した譜面・パッケージを得られる。 |
+| [writeOstfpNoteSplits](#writeostfpnotesplits) | 素材を含む.ostfpプロジェクトのノートを分割して保存したい。 | 対象クリップのノート分割と関連する束縛を反映したZIPを得られる。入力ZIPの識別情報と対応する構成を確認して使う。 |
+| [writeOstfpNoteVelocities](#writeostfpnotevelocities) | .ostfpプロジェクトに含まれるノートの強弱を調整して保存したい。 | 選択したノートのベロシティと関連する束縛を更新したZIPを得る。対応するパッケージ構成で使う。 |
+| [writeOstfpScaleAdditions](#writeostfpscaleadditions) | 合意したスケールを楽曲に保存し、ツールがない環境でも読みたい。 | 選択した区間のスケールを追加した譜面または対応パッケージを得られる。 |
+| [writeOstfpVelocityBatch](#writeostfpvelocitybatch) | 複数クリップにまたがる強弱の変更をまとめて適用したい。 | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 |
+
 ## addCandidateProductionHostExtension
 
 [EN](../../../../en/sdk/reference/typescript/archive.md#addcandidateproductionhostextension) · [ES](../../../../es/sdk/reference/typescript/archive.md#addcandidateproductionhostextension) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#addcandidateproductionhostextension)
@@ -115,7 +220,9 @@ AudioModelPlaybackError
 
 **公開メンバー**
 
-- `constructor(readonly reason: "selection-conflict" | "unresolved-plan" | "participant-mute-automation", readonly renderId: string, readonly editPlanId: string, readonly sourceTick: number, readonly interval?: Readonly<{ planId: string; visitId: string; startTick: number; endTick: number }>): AudioModelPlaybackError`
+| 宣言 | 説明 |
+|---|---|
+| `constructor(readonly reason: "selection-conflict" \| "unresolved-plan" \| "participant-mute-automation", readonly renderId: string, readonly editPlanId: string, readonly sourceTick: number, readonly interval?: Readonly<{ planId: string; visitId: string; startTick: number; endTick: number }>): AudioModelPlaybackError` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L4872) · [操作の契約](../../API_REFERENCE.md#saved-audio-model-selection-across-a-finite-visit)
 
@@ -135,10 +242,12 @@ DraftAudioModelDeferredRender
 
 **公開メンバー**
 
-- `renderId: string`
-- `documentPath: string`
-- `pointer: string`
-- `blockedBy: DraftAudioModelDiagnostic`
+| 宣言 | 説明 |
+|---|---|
+| `renderId: string` | — |
+| `documentPath: string` | — |
+| `pointer: string` | — |
+| `blockedBy: DraftAudioModelDiagnostic` | — |
 
 **この型を使う操作** [validateCandidateAudioModel](archive.md#validatecandidateaudiomodel) · [validateDraftAudioModel](archive.md#validatedraftaudiomodel) · [validateOstfpAudioModel](archive.md#validateostfpaudiomodel)
 
@@ -160,8 +269,10 @@ DraftAudioModelDiagnostic
 
 **公開メンバー**
 
-- `documentPath: string`
-- `pointer: string`
+| 宣言 | 説明 |
+|---|---|
+| `documentPath: string` | — |
+| `pointer: string` | — |
 
 **この型を使う操作** [validateCandidateAudioModel](archive.md#validatecandidateaudiomodel) · [validateDraftAudioModel](archive.md#validatedraftaudiomodel) · [validateOstfpAudioModel](archive.md#validateostfpaudiomodel)
 
@@ -183,7 +294,9 @@ DraftScoreMetadataEditOptions
 
 **公開メンバー**
 
-- `reissueAudioRenders?: boolean`
+| 宣言 | 説明 |
+|---|---|
+| `reissueAudioRenders?: boolean` | — |
 
 **この型を使う操作** [replaceDraftScoreTitleAndReissueEvidence](archive.md#replacedraftscoretitleandreissueevidence) · [setDraftScoreSubtitleAndReissueEvidence](archive.md#setdraftscoresubtitleandreissueevidence)
 
@@ -513,14 +626,16 @@ OstfpAudioCropCheck
 
 **公開メンバー**
 
-- `groupId: string`
-- `compId: string`
-- `outputRegionId: string`
-- `candidateRegionId: string | null`
-- `status: "exact" | "differs" | "unresolved"`
-- `gainStatus: "exact" | "differs" | "unresolved"`
-- `fadeStatus: "exact" | "differs" | "unrepresentable" | "unresolved"`
-- `idealFrameRange: Readonly<{ start: Readonly<{ numerator: string; denominator: string }>; end: Readonly<{ numerator: string; denominator: string }>; }> | null`
+| 宣言 | 説明 |
+|---|---|
+| `groupId: string` | — |
+| `compId: string` | — |
+| `outputRegionId: string` | — |
+| `candidateRegionId: string \| null` | — |
+| `status: "exact" \| "differs" \| "unresolved"` | — |
+| `gainStatus: "exact" \| "differs" \| "unresolved"` | — |
+| `fadeStatus: "exact" \| "differs" \| "unrepresentable" \| "unresolved"` | — |
+| `idealFrameRange: Readonly<{ start: Readonly<{ numerator: string; denominator: string }>; end: Readonly<{ numerator: string; denominator: string }>; }> \| null` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L235)
 
@@ -540,11 +655,13 @@ OstfpAudioSelectionDiagnostic
 
 **公開メンバー**
 
-- `code: "missing-region" | "conflicting-region" | "invalid-take-group-channel" | "missing-active-comp" | "managed-region-automation" | "duplicate-visit-override" | "unresolved-finite-visit" | "invalid-visit-source" | "visit-override-outside-group" | "unresolved-visit-comp" | AudioTransitionCode | AudioMemberCode | AudioCropDiagnosticCode | TakeSelectionDiagnosticCode | TakeGroupReferenceCode | TakeIntervalCode`
-- `documentPath: string`
-- `pointer: string`
-- `subjectId: string`
-- `cropCheck?: OstfpAudioCropCheck`
+| 宣言 | 説明 |
+|---|---|
+| `code: "missing-region" \| "conflicting-region" \| "invalid-take-group-channel" \| "missing-active-comp" \| "managed-region-automation" \| "duplicate-visit-override" \| "unresolved-finite-visit" \| "invalid-visit-source" \| "visit-override-outside-group" \| "unresolved-visit-comp" \| AudioTransitionCode \| AudioMemberCode \| AudioCropDiagnosticCode \| TakeSelectionDiagnosticCode \| TakeGroupReferenceCode \| TakeIntervalCode` | — |
+| `documentPath: string` | — |
+| `pointer: string` | — |
+| `subjectId: string` | — |
+| `cropCheck?: OstfpAudioCropCheck` | — |
 
 **この型を使う操作** [validateCandidateAudioTakeGroups](archive.md#validatecandidateaudiotakegroups) · [validateOstfpAudioTakeGroups](archive.md#validateostfpaudiotakegroups)
 
@@ -566,10 +683,12 @@ OstfpAudioVisitInspection
 
 **公開メンバー**
 
-- `cropChecks: readonly OstfpAudioCropCheck[]`
-- `groups: readonly { readonly groupId: string; readonly compId: string | null; readonly source: "saved" | "visit" }[]`
-- `segments: readonly OstfpAudioVisitSegment[]`
-- `slices: readonly OstfpAudioVisitSlice[]`
+| 宣言 | 説明 |
+|---|---|
+| `cropChecks: readonly OstfpAudioCropCheck[]` | — |
+| `groups: readonly { readonly groupId: string; readonly compId: string \| null; readonly source: "saved" \| "visit" }[]` | — |
+| `segments: readonly OstfpAudioVisitSegment[]` | — |
+| `slices: readonly OstfpAudioVisitSlice[]` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L249)
 
@@ -589,11 +708,13 @@ OstfpAudioVisitSegment
 
 **公開メンバー**
 
-- `sourceStartTick: number`
-- `sourceEndTick: number`
-- `visitStartTick: number`
-- `visitEndTick: number`
-- `entry: "visit-entry" | "continuous" | "hard-cut"`
+| 宣言 | 説明 |
+|---|---|
+| `sourceStartTick: number` | — |
+| `sourceEndTick: number` | — |
+| `visitStartTick: number` | — |
+| `visitEndTick: number` | — |
+| `entry: "visit-entry" \| "continuous" \| "hard-cut"` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L201)
 
@@ -613,17 +734,19 @@ OstfpAudioVisitSlice
 
 **公開メンバー**
 
-- `regionId: string`
-- `assetId: string`
-- `segmentIndex: number`
-- `startTick: number`
-- `endTick: number`
-- `visitStartTick: number`
-- `visitEndTick: number`
-- `regionStartOffsetTicks: number`
-- `regionEndOffsetTicks: number`
-- `regionDurationTicks: number`
-- `phase: Readonly< OstfpNativePhase | { mode: "fit"; denominator: string; startNumerator: string; endNumerator: string } >`
+| 宣言 | 説明 |
+|---|---|
+| `regionId: string` | — |
+| `assetId: string` | — |
+| `segmentIndex: number` | — |
+| `startTick: number` | — |
+| `endTick: number` | — |
+| `visitStartTick: number` | — |
+| `visitEndTick: number` | — |
+| `regionStartOffsetTicks: number` | — |
+| `regionEndOffsetTicks: number` | — |
+| `regionDurationTicks: number` | — |
+| `phase: Readonly< OstfpNativePhase \| { mode: "fit"; denominator: string; startNumerator: string; endNumerator: string } >` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L218)
 
@@ -643,12 +766,14 @@ OstfpAutomationValue
 
 **公開メンバー**
 
-- `laneId: string`
-- `targetKind: string`
-- `targetId: string`
-- `parameter: string`
-- `source: "static" | "point" | "linear" | "held" | "unresolved-baseline" | "outside-region"`
-- `value: number | boolean | null`
+| 宣言 | 説明 |
+|---|---|
+| `laneId: string` | — |
+| `targetKind: string` | — |
+| `targetId: string` | — |
+| `parameter: string` | — |
+| `source: "static" \| "point" \| "linear" \| "held" \| "unresolved-baseline" \| "outside-region"` | — |
+| `value: number \| boolean \| null` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L270)
 
@@ -668,14 +793,16 @@ OstfpFixedVisitEvents
 
 **公開メンバー**
 
-- `midiEntryPrograms: readonly OstfpMidiEntryProgram[]`
-- `midiEntryState: readonly OstfpMidiEntryState[]`
-- `midiEntryOrder: readonly OstfpMidiEntryOrder[]`
-- `midiEntryWarnings: readonly OstfpMidiEntryWarning[]`
-- `gates: readonly { readonly trackId: string; readonly clipId: string; readonly noteId: string; readonly sourceAttackTick: number; readonly sourceReleaseTick: number; readonly onset: boolean; readonly cut: boolean; readonly conditional: boolean }[]`
-- `midiEvents: readonly { readonly trackId: string; readonly clipId: string; readonly eventId: string; readonly targetNoteId: string | null; readonly status: "untargeted" | "target-not-active" | "conditional-target" | "target-active" }[]`
-- `unsupportedTrackIds: readonly string[]`
-- `clipChoiceDependencyDiagnostics: readonly CoreTakeGroupDiagnostic[]`
+| 宣言 | 説明 |
+|---|---|
+| `midiEntryPrograms: readonly OstfpMidiEntryProgram[]` | — |
+| `midiEntryState: readonly OstfpMidiEntryState[]` | — |
+| `midiEntryOrder: readonly OstfpMidiEntryOrder[]` | — |
+| `midiEntryWarnings: readonly OstfpMidiEntryWarning[]` | — |
+| `gates: readonly { readonly trackId: string; readonly clipId: string; readonly noteId: string; readonly sourceAttackTick: number; readonly sourceReleaseTick: number; readonly onset: boolean; readonly cut: boolean; readonly conditional: boolean }[]` | — |
+| `midiEvents: readonly { readonly trackId: string; readonly clipId: string; readonly eventId: string; readonly targetNoteId: string \| null; readonly status: "untargeted" \| "target-not-active" \| "conditional-target" \| "target-active" }[]` | — |
+| `unsupportedTrackIds: readonly string[]` | — |
+| `clipChoiceDependencyDiagnostics: readonly CoreTakeGroupDiagnostic[]` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L367)
 
@@ -695,34 +822,36 @@ OstfpInspection
 
 **公開メンバー**
 
-- `inspectPreparedSessionRoute(): Readonly<{ planId: string; visitId: string; anchorIndex: number; route: ReturnType<typeof inspectBoundScorePerformancePlanRoute> }> | null` — 準備済みセッションに保存された開始条件や演奏経路を確認する。
-- `inspectPerformancePlanRoute(planId: string): ReturnType<typeof inspectBoundScorePerformancePlanRoute>` — 有限の演奏プランをたどり、譜面のどの区間がどの順番で演奏されるか調べる。
-- `inspectProductionDeviceChain(channelId: string): readonly OstfpProductionDeviceSlot[]` — チャンネルの機器スロットと保存された状態を配置順に取得する。
-- `inspectAudioVisitOverrideDiagnostics(maxChecks: number, includeSavedSelection?: boolean): readonly OstfpAudioSelectionDiagnostic[]` — Visit別のテイク指定で生じる音声選択の問題を、対象と一緒に表示する。
-- `inspectVisitPlayback(planId: string, visitId: string, visitTick: number, maxChecks: number): OstfpVisitPlaybackInspection` — Visit内のカーソル位置における選択とProductionの状態を合わせて調べる。
-- `inspectPlaybackAt(sourceTick: number): OstfpPlaybackAtInspection` — 譜面上の指定tickで再生に必要な資料と準備状態を調べる。
-- `inspectProductionAutomation(sourceTick: number): readonly OstfpAutomationValue[]` — 譜面上の指定tickで、保存されたオートメーションレーンの値を評価する。
-- `inspectLiveAudioComp(groupId: string, options?: OstfpLiveAudioOptions): OstfpLiveAudioInspection` — ライブ起動条件で選ばれるCompを調べ、保存済みの選択を保持する。
-- `validateVisitAudioModel(planId: string, visitId: string, maxChecks: number, maxIntervals: number): { readonly checkedIntervals: number; readonly visitEndTick: number }` — Visit内で音声モデルを点検し、確認した区間数とVisitの終端を得る。
-- `inspectAudioVisit(planId: string, visitId: string, maxChecks: number): OstfpAudioVisitInspection` — 反復演奏の今回のVisitで、どのCompのどの音声区間を使うか調べる。
-- `storedRenderers: OstfpStoredRenderersInspection | null`
-- `playback: OstfpPlaybackInspection | null`
-- `productionRouting: OstfpProductionRoutingInspection | null`
-- `portableDeviceDependencies: readonly OstfpPortableDeviceInspection[]`
-- `scope: "manifest-member-bindings"`
-- `original: ByteSequence`
-- `score: CoreInspection<Version>`
-- `history?: Awaited<ReturnType<typeof validateNativeOstfpHistory>>`
-- `scorePath: string`
-- `memberPaths: readonly string[]`
-- `opaqueDocumentPaths: readonly string[]`
-- `requiredOpaqueDocumentPaths: readonly string[]`
-- `dspGraphIds: readonly string[]`
-- `resourceUses: readonly OstfpResourceUseInspection[]`
-- `unboundResources: readonly UnboundOstfpResource[]`
-- `unresolvedExternalAssetIds: readonly string[]`
-- `readMember(path: string): ByteSequence` — パッケージ内のファイルを指定パスで読み出す。
-- `resolveResource(documentPath: string, resourceKind: string, resourceId: string): ByteSequence` — 文書が参照する素材を特定して利用する。
+| 宣言 | 説明 |
+|---|---|
+| `inspectPreparedSessionRoute(): Readonly<{ planId: string; visitId: string; anchorIndex: number; route: ReturnType<typeof inspectBoundScorePerformancePlanRoute> }> \| null` | 準備済みセッションに保存された開始条件や演奏経路を確認する。 |
+| `inspectPerformancePlanRoute(planId: string): ReturnType<typeof inspectBoundScorePerformancePlanRoute>` | 有限の演奏プランをたどり、譜面のどの区間がどの順番で演奏されるか調べる。 |
+| `inspectProductionDeviceChain(channelId: string): readonly OstfpProductionDeviceSlot[]` | チャンネルの機器スロットと保存された状態を配置順に取得する。 |
+| `inspectAudioVisitOverrideDiagnostics(maxChecks: number, includeSavedSelection?: boolean): readonly OstfpAudioSelectionDiagnostic[]` | Visit別のテイク指定で生じる音声選択の問題を、対象と一緒に表示する。 |
+| `inspectVisitPlayback(planId: string, visitId: string, visitTick: number, maxChecks: number): OstfpVisitPlaybackInspection` | Visit内のカーソル位置における選択とProductionの状態を合わせて調べる。 |
+| `inspectPlaybackAt(sourceTick: number): OstfpPlaybackAtInspection` | 譜面上の指定tickで再生に必要な資料と準備状態を調べる。 |
+| `inspectProductionAutomation(sourceTick: number): readonly OstfpAutomationValue[]` | 譜面上の指定tickで、保存されたオートメーションレーンの値を評価する。 |
+| `inspectLiveAudioComp(groupId: string, options?: OstfpLiveAudioOptions): OstfpLiveAudioInspection` | ライブ起動条件で選ばれるCompを調べ、保存済みの選択を保持する。 |
+| `validateVisitAudioModel(planId: string, visitId: string, maxChecks: number, maxIntervals: number): { readonly checkedIntervals: number; readonly visitEndTick: number }` | Visit内で音声モデルを点検し、確認した区間数とVisitの終端を得る。 |
+| `inspectAudioVisit(planId: string, visitId: string, maxChecks: number): OstfpAudioVisitInspection` | 反復演奏の今回のVisitで、どのCompのどの音声区間を使うか調べる。 |
+| `storedRenderers: OstfpStoredRenderersInspection \| null` | — |
+| `playback: OstfpPlaybackInspection \| null` | — |
+| `productionRouting: OstfpProductionRoutingInspection \| null` | — |
+| `portableDeviceDependencies: readonly OstfpPortableDeviceInspection[]` | — |
+| `scope: "manifest-member-bindings"` | — |
+| `original: ByteSequence` | — |
+| `score: CoreInspection<Version>` | — |
+| `history?: Awaited<ReturnType<typeof validateNativeOstfpHistory>>` | — |
+| `scorePath: string` | — |
+| `memberPaths: readonly string[]` | — |
+| `opaqueDocumentPaths: readonly string[]` | — |
+| `requiredOpaqueDocumentPaths: readonly string[]` | — |
+| `dspGraphIds: readonly string[]` | — |
+| `resourceUses: readonly OstfpResourceUseInspection[]` | — |
+| `unboundResources: readonly UnboundOstfpResource[]` | — |
+| `unresolvedExternalAssetIds: readonly string[]` | — |
+| `readMember(path: string): ByteSequence` | パッケージ内のファイルを指定パスで読み出す。 |
+| `resolveResource(documentPath: string, resourceKind: string, resourceId: string): ByteSequence` | 文書が参照する素材を特定して利用する。 |
 
 **この型を使う操作** [attachBaselineGenerationContext](generation.md#attachbaselinegenerationcontext) · [inspectCandidateGenerationInput](generation.md#inspectcandidategenerationinput) · [inspectDraftAudioRenderProvenance](migrate.md#inspectdraftaudiorenderprovenance) · [inspectDraftHistoryProject](migrate.md#inspectdrafthistoryproject) · [inspectDraftHistorySnapshot](migrate.md#inspectdrafthistorysnapshot)
 
@@ -744,9 +873,11 @@ OstfpLimits
 
 **公開メンバー**
 
-- `maxArchiveBytes: number`
-- `maxMembers: number`
-- `maxExpandedBytes: number`
+| 宣言 | 説明 |
+|---|---|
+| `maxArchiveBytes: number` | — |
+| `maxMembers: number` | — |
+| `maxExpandedBytes: number` | — |
 
 **この型を使う操作** [addCandidateProductionHostExtension](archive.md#addcandidateproductionhostextension) · [addOstfpScoreSubtitle](archive.md#addostfpscoresubtitle) · [adoptDraftDspFallbackReplacement](generation.md#adoptdraftdspfallbackreplacement) · [adoptDraftGenerationCandidate](generation.md#adoptdraftgenerationcandidate) · [adoptDraftRenderReplacementCandidate](generation.md#adoptdraftrenderreplacementcandidate)
 
@@ -768,11 +899,13 @@ OstfpLiveAudioInspection
 
 **公開メンバー**
 
-- `groupId: string`
-- `compId: string | null`
-- `source: "saved" | "manual" | "cycle" | "random" | "weighted" | "fallback"`
-- `fallbackReason: "unknown-manual-comp" | "missing-launch-index" | "missing-unit-draw" | null`
-- `regionIds: readonly string[]`
+| 宣言 | 説明 |
+|---|---|
+| `groupId: string` | — |
+| `compId: string \| null` | — |
+| `source: "saved" \| "manual" \| "cycle" \| "random" \| "weighted" \| "fallback"` | — |
+| `fallbackReason: "unknown-manual-comp" \| "missing-launch-index" \| "missing-unit-draw" \| null` | — |
+| `regionIds: readonly string[]` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L262)
 
@@ -792,9 +925,11 @@ OstfpLiveAudioOptions
 
 **公開メンバー**
 
-- `manualCompId?: string | null`
-- `launchIndex?: number`
-- `unitDraw?: number`
+| 宣言 | 説明 |
+|---|---|
+| `manualCompId?: string \| null` | — |
+| `launchIndex?: number` | — |
+| `unitDraw?: number` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L256)
 
@@ -814,11 +949,13 @@ OstfpMidiEntryOrder
 
 **公開メンバー**
 
-- `event: OstfpMidiEntryWarning`
-- `controller: number | null`
-- `order: number`
-- `value: number`
-- `orderStatus: "unique-key" | "tied-key" | "unresolved-route"`
+| 宣言 | 説明 |
+|---|---|
+| `event: OstfpMidiEntryWarning` | — |
+| `controller: number \| null` | — |
+| `order: number` | — |
+| `value: number` | — |
+| `orderStatus: "unique-key" \| "tied-key" \| "unresolved-route"` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L342)
 
@@ -838,10 +975,12 @@ OstfpMidiEntryProgram
 
 **公開メンバー**
 
-- `program: OstfpMidiEntryOrder`
-- `bankMsb: number | null`
-- `bankLsb: number | null`
-- `status: "explicit" | "missing-bank" | "ambiguous-order"`
+| 宣言 | 説明 |
+|---|---|
+| `program: OstfpMidiEntryOrder` | — |
+| `bankMsb: number \| null` | — |
+| `bankLsb: number \| null` | — |
+| `status: "explicit" \| "missing-bank" \| "ambiguous-order"` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L360)
 
@@ -861,13 +1000,15 @@ OstfpMidiEntryState
 
 **公開メンバー**
 
-- `busId: string`
-- `channel: number`
-- `eventType: OstfpMidiEntryWarning["eventType"]`
-- `controller: number | null`
-- `sourceEntryTick: number`
-- `value: number | null`
-- `status: "explicit" | "tied-key"`
+| 宣言 | 説明 |
+|---|---|
+| `busId: string` | — |
+| `channel: number` | — |
+| `eventType: OstfpMidiEntryWarning["eventType"]` | — |
+| `controller: number \| null` | — |
+| `sourceEntryTick: number` | — |
+| `value: number \| null` | — |
+| `status: "explicit" \| "tied-key"` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L350)
 
@@ -887,16 +1028,18 @@ OstfpMidiEntryWarning
 
 **公開メンバー**
 
-- `trackId: string`
-- `clipId: string`
-- `eventId: string`
-- `eventType: "controlChange" | "programChange" | "pitchBend"`
-- `channel: number | null`
-- `sourceEventTick: number`
-- `sourceEntryTick: number`
-- `busId: string | null`
-- `busStatus: "resolved" | "undeclared" | "missing" | "ambiguous"`
-- `effectiveChannel: number | null`
+| 宣言 | 説明 |
+|---|---|
+| `trackId: string` | — |
+| `clipId: string` | — |
+| `eventId: string` | — |
+| `eventType: "controlChange" \| "programChange" \| "pitchBend"` | — |
+| `channel: number \| null` | — |
+| `sourceEventTick: number` | — |
+| `sourceEntryTick: number` | — |
+| `busId: string \| null` | — |
+| `busStatus: "resolved" \| "undeclared" \| "missing" \| "ambiguous"` | — |
+| `effectiveChannel: number \| null` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L329)
 
@@ -932,10 +1075,12 @@ OstfpNativeStateInspection
 
 **公開メンバー**
 
-- `deviceId: string`
-- `assetId: string`
-- `requiredBySavedSelection: boolean`
-- `status: OstfpStoredAssetStatus | "missing-plugin"`
+| 宣言 | 説明 |
+|---|---|
+| `deviceId: string` | — |
+| `assetId: string` | — |
+| `requiredBySavedSelection: boolean` | — |
+| `status: OstfpStoredAssetStatus \| "missing-plugin"` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L176)
 
@@ -955,12 +1100,14 @@ OstfpPlaybackAtInspection
 
 **公開メンバー**
 
-- `routing: OstfpPlaybackRoutingAt`
-- `sourceTick: number`
-- `regions: readonly OstfpPlaybackAtRegion[]`
-- `deviceStates: readonly { readonly deviceId: string; readonly enabled: boolean; readonly bypass: boolean }[]`
-- `portableDevices: readonly OstfpPortableDeviceInspection[]`
-- `nativeStateRequirements: readonly Pick<OstfpNativeStateInspection, "deviceId" | "assetId" | "status">[]`
+| 宣言 | 説明 |
+|---|---|
+| `routing: OstfpPlaybackRoutingAt` | — |
+| `sourceTick: number` | — |
+| `regions: readonly OstfpPlaybackAtRegion[]` | — |
+| `deviceStates: readonly { readonly deviceId: string; readonly enabled: boolean; readonly bypass: boolean }[]` | — |
+| `portableDevices: readonly OstfpPortableDeviceInspection[]` | — |
+| `nativeStateRequirements: readonly Pick<OstfpNativeStateInspection, "deviceId" \| "assetId" \| "status">[]` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L307)
 
@@ -980,13 +1127,15 @@ OstfpPlaybackAtRegion
 
 **公開メンバー**
 
-- `id: string`
-- `channelId: string`
-- `assetId: string`
-- `selection: AudioRegionSelection`
-- `regionMuted: boolean`
-- `channelMuted: boolean | null`
-- `status: OstfpPlaybackRegionInspection["status"]`
+| 宣言 | 説明 |
+|---|---|
+| `id: string` | — |
+| `channelId: string` | — |
+| `assetId: string` | — |
+| `selection: AudioRegionSelection` | — |
+| `regionMuted: boolean` | — |
+| `channelMuted: boolean \| null` | — |
+| `status: OstfpPlaybackRegionInspection["status"]` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L279)
 
@@ -1006,9 +1155,11 @@ OstfpPlaybackInspection
 
 **公開メンバー**
 
-- `selectionDiagnostics: readonly OstfpAudioSelectionDiagnostic[]`
-- `regions: readonly OstfpPlaybackRegionInspection[]`
-- `selectionIssues: readonly string[]`
+| 宣言 | 説明 |
+|---|---|
+| `selectionDiagnostics: readonly OstfpAudioSelectionDiagnostic[]` | — |
+| `regions: readonly OstfpPlaybackRegionInspection[]` | — |
+| `selectionIssues: readonly string[]` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L168)
 
@@ -1028,11 +1179,13 @@ OstfpPlaybackRegionInspection
 
 **公開メンバー**
 
-- `id: string`
-- `channelId: string`
-- `sourceAssetId: string`
-- `selection: AudioRegionSelection`
-- `status: "not-required" | "selection-conflict" | "invalid-channel" | "undeclared" | "wrong-kind" | "source-frame-range" | "bound" | "unbound"`
+| 宣言 | 説明 |
+|---|---|
+| `id: string` | — |
+| `channelId: string` | — |
+| `sourceAssetId: string` | — |
+| `selection: AudioRegionSelection` | — |
+| `status: "not-required" \| "selection-conflict" \| "invalid-channel" \| "undeclared" \| "wrong-kind" \| "source-frame-range" \| "bound" \| "unbound"` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L146)
 
@@ -1052,8 +1205,10 @@ OstfpPlaybackRouteAt
 
 **公開メンバー**
 
-- `gate: "passes" | "disabled" | "muted" | "unresolved"`
-- `tapPoint: "preFader" | "postFader" | null`
+| 宣言 | 説明 |
+|---|---|
+| `gate: "passes" \| "disabled" \| "muted" \| "unresolved"` | — |
+| `tapPoint: "preFader" \| "postFader" \| null` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L289)
 
@@ -1073,9 +1228,11 @@ OstfpPlaybackRoutingAt
 
 **公開メンバー**
 
-- `solo: OstfpSoloInspection | null`
-- `edges: readonly OstfpPlaybackRouteAt[]`
-- `masterPathChannelIds: readonly string[] | null`
+| 宣言 | 説明 |
+|---|---|
+| `solo: OstfpSoloInspection \| null` | — |
+| `edges: readonly OstfpPlaybackRouteAt[]` | — |
+| `masterPathChannelIds: readonly string[] \| null` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L301)
 
@@ -1095,14 +1252,16 @@ OstfpPortableDeviceInspection
 
 **公開メンバー**
 
-- `routing: OstfpPortableRoutingInspection | null`
-- `deviceId: string`
-- `enabled: boolean`
-- `bypass: boolean`
-- `graphId: string | null`
-- `status: "disabled" | "missing-graph" | "role-mismatch" | "missing-production-pin" | "invalid-connections" | "instantaneous-cycle" | "mapped"`
-- `outputNodeIds: readonly string[]`
-- `resourceUses: readonly OstfpResourceUseInspection[]`
+| 宣言 | 説明 |
+|---|---|
+| `routing: OstfpPortableRoutingInspection \| null` | — |
+| `deviceId: string` | — |
+| `enabled: boolean` | — |
+| `bypass: boolean` | — |
+| `graphId: string \| null` | — |
+| `status: "disabled" \| "missing-graph" \| "role-mismatch" \| "missing-production-pin" \| "invalid-connections" \| "instantaneous-cycle" \| "mapped"` | — |
+| `outputNodeIds: readonly string[]` | — |
+| `resourceUses: readonly OstfpResourceUseInspection[]` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L119)
 
@@ -1122,10 +1281,12 @@ OstfpPortableRoutingInspection
 
 **公開メンバー**
 
-- `channelId: string | null`
-- `slotStatus: "missing-slot" | "ambiguous-slot" | "slot-width-mismatch" | "mapped"`
-- `sidechains: readonly OstfpSidechainInspection[]`
-- `missingRequiredSidechainPortIds: readonly string[]`
+| 宣言 | 説明 |
+|---|---|
+| `channelId: string \| null` | — |
+| `slotStatus: "missing-slot" \| "ambiguous-slot" \| "slot-width-mismatch" \| "mapped"` | — |
+| `sidechains: readonly OstfpSidechainInspection[]` | — |
+| `missingRequiredSidechainPortIds: readonly string[]` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L112)
 
@@ -1145,8 +1306,10 @@ OstfpPrefixInspection
 
 **公開メンバー**
 
-- `original: ByteSequence`
-- `scope: "local-header-prefix"`
+| 宣言 | 説明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `scope: "local-header-prefix"` | — |
 
 **この型を使う操作** [inspectOstfpPrefix](archive.md#inspectostfpprefix)
 
@@ -1168,14 +1331,16 @@ OstfpProductionDeviceSlot
 
 **公開メンバー**
 
-- `deviceId: string`
-- `role: string`
-- `enabled: boolean`
-- `bypass: boolean`
-- `onUnavailable: "reportAndPreserve" | "preserveAndBypass" | "preserveAndSilence" | null`
-- `plugin: Readonly<RecordValue> | null`
-- `state: OstfpNativeStateInspection | null`
-- `stateBytes: ByteSequence | null`
+| 宣言 | 説明 |
+|---|---|
+| `deviceId: string` | — |
+| `role: string` | — |
+| `enabled: boolean` | — |
+| `bypass: boolean` | — |
+| `onUnavailable: "reportAndPreserve" \| "preserveAndBypass" \| "preserveAndSilence" \| null` | — |
+| `plugin: Readonly<RecordValue> \| null` | — |
+| `state: OstfpNativeStateInspection \| null` | — |
+| `stateBytes: ByteSequence \| null` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L422)
 
@@ -1195,11 +1360,13 @@ OstfpProductionRoute
 
 **公開メンバー**
 
-- `kind: "output" | "send" | "sidechain"`
-- `sourceChannelId: string`
-- `targetChannelId: string`
-- `enabled: boolean`
-- `id?: string`
+| 宣言 | 説明 |
+|---|---|
+| `kind: "output" \| "send" \| "sidechain"` | — |
+| `sourceChannelId: string` | — |
+| `targetChannelId: string` | — |
+| `enabled: boolean` | — |
+| `id?: string` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L130)
 
@@ -1219,9 +1386,11 @@ OstfpProductionRoutingInspection
 
 **公開メンバー**
 
-- `edges: readonly OstfpProductionRoute[]`
-- `issues: readonly { readonly path: string; readonly code: string }[]`
-- `cycleStatus: "detected" | "indeterminate" | "not-detected"`
+| 宣言 | 説明 |
+|---|---|
+| `edges: readonly OstfpProductionRoute[]` | — |
+| `issues: readonly { readonly path: string; readonly code: string }[]` | — |
+| `cycleStatus: "detected" \| "indeterminate" \| "not-detected"` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L138)
 
@@ -1241,16 +1410,18 @@ OstfpRenderAlternativeInspection
 
 **公開メンバー**
 
-- `id: string`
-- `relationship?: "unassessed" | "approximation"`
-- `basis?: "author-declaration" | "authored-fixture"`
-- `deviceId: string`
-- `graphId: string`
-- `assetId: string`
-- `assetStatus: OstfpStoredAssetStatus`
-- `regionIds: readonly string[]`
-- `savedRegionIds: readonly string[]`
-- `issues: readonly string[]`
+| 宣言 | 説明 |
+|---|---|
+| `id: string` | — |
+| `relationship?: "unassessed" \| "approximation"` | — |
+| `basis?: "author-declaration" \| "authored-fixture"` | — |
+| `deviceId: string` | — |
+| `graphId: string` | — |
+| `assetId: string` | — |
+| `assetStatus: OstfpStoredAssetStatus` | — |
+| `regionIds: readonly string[]` | — |
+| `savedRegionIds: readonly string[]` | — |
+| `issues: readonly string[]` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L183)
 
@@ -1286,14 +1457,16 @@ OstfpResourceUseInspection
 
 **公開メンバー**
 
-- `dspGraphId: string | null`
-- `metadataIssues: readonly OstfpResourceMetadataIssue[]`
-- `documentPath: string`
-- `sourcePointer: string`
-- `targetDocumentPath: string | null`
-- `resourceKind: string`
-- `resourceId: string`
-- `status: "bound" | "unbound" | "undeclared" | "wrong-kind" | "missing-production" | "missing-production-pin"`
+| 宣言 | 説明 |
+|---|---|
+| `dspGraphId: string \| null` | — |
+| `metadataIssues: readonly OstfpResourceMetadataIssue[]` | — |
+| `documentPath: string` | — |
+| `sourcePointer: string` | — |
+| `targetDocumentPath: string \| null` | — |
+| `resourceKind: string` | — |
+| `resourceId: string` | — |
+| `status: "bound" \| "unbound" \| "undeclared" \| "wrong-kind" \| "missing-production" \| "missing-production-pin"` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L93)
 
@@ -1373,12 +1546,14 @@ OstfpScoreTitleImpact
 
 **公開メンバー**
 
-- `documentPath: string`
-- `pointer: string`
-- `targetPath: string`
-- `kind: "score-digest" | "companion-digest" | "production-digest"`
-- `currentSha256: string`
-- `resultingSha256?: string`
+| 宣言 | 説明 |
+|---|---|
+| `documentPath: string` | — |
+| `pointer: string` | — |
+| `targetPath: string` | — |
+| `kind: "score-digest" \| "companion-digest" \| "production-digest"` | — |
+| `currentSha256: string` | — |
+| `resultingSha256?: string` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L4067)
 
@@ -1398,11 +1573,13 @@ OstfpSidechainInspection
 
 **公開メンバー**
 
-- `id: string`
-- `sourceChannelId: string`
-- `targetPortId: string`
-- `enabled: boolean`
-- `status: "unknown-port" | "duplicate-target" | "invalid-target" | "missing-source" | "invalid-source" | "width-mismatch" | "disabled" | "mapped"`
+| 宣言 | 説明 |
+|---|---|
+| `id: string` | — |
+| `sourceChannelId: string` | — |
+| `targetPortId: string` | — |
+| `enabled: boolean` | — |
+| `status: "unknown-port" \| "duplicate-target" \| "invalid-target" \| "missing-source" \| "invalid-source" \| "width-mismatch" \| "disabled" \| "mapped"` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L104)
 
@@ -1422,10 +1599,12 @@ OstfpSoloInspection
 
 **公開メンバー**
 
-- `active: boolean`
-- `selectedSourceChannelIds: readonly string[]`
-- `sourceChannelIdsWithMasterPath: readonly string[]`
-- `eligibleSidechainIds: readonly string[]`
+| 宣言 | 説明 |
+|---|---|
+| `active: boolean` | — |
+| `selectedSourceChannelIds: readonly string[]` | — |
+| `sourceChannelIdsWithMasterPath: readonly string[]` | — |
+| `eligibleSidechainIds: readonly string[]` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L294)
 
@@ -1445,8 +1624,10 @@ OstfpStoredRenderersInspection
 
 **公開メンバー**
 
-- `nativeStates: readonly OstfpNativeStateInspection[]`
-- `alternatives: readonly OstfpRenderAlternativeInspection[]`
+| 宣言 | 説明 |
+|---|---|
+| `nativeStates: readonly OstfpNativeStateInspection[]` | — |
+| `alternatives: readonly OstfpRenderAlternativeInspection[]` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L196)
 
@@ -1466,9 +1647,11 @@ OstfpVelocityEditReview
 
 **公開メンバー**
 
-- `documentPath: string`
-- `role: string`
-- `reasons: readonly string[]`
+| 宣言 | 説明 |
+|---|---|
+| `documentPath: string` | — |
+| `role: string` | — |
+| `reasons: readonly string[]` | — |
 
 **この型を使う操作** [inspectOstfpVelocityEditScope](archive.md#inspectostfpvelocityeditscope)
 
@@ -1490,7 +1673,9 @@ OstfpVelocityEditReviewError
 
 **公開メンバー**
 
-- `constructor(readonly reviews: readonly OstfpVelocityEditReview[]): OstfpVelocityEditReviewError`
+| 宣言 | 説明 |
+|---|---|
+| `constructor(readonly reviews: readonly OstfpVelocityEditReview[]): OstfpVelocityEditReviewError` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L5260) · [操作の契約](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft)
 
@@ -1510,12 +1695,14 @@ OstfpVisitPlaybackInspection
 
 **公開メンバー**
 
-- `fixedEvents: OstfpFixedVisitEvents`
-- `scoreTracks: readonly OstfpVisitScoreTrackInspection[]`
-- `visitTick: number`
-- `segmentIndex: number`
-- `visit: OstfpAudioVisitInspection`
-- `playback: OstfpPlaybackAtInspection`
+| 宣言 | 説明 |
+|---|---|
+| `fixedEvents: OstfpFixedVisitEvents` | — |
+| `scoreTracks: readonly OstfpVisitScoreTrackInspection[]` | — |
+| `visitTick: number` | — |
+| `segmentIndex: number` | — |
+| `visit: OstfpAudioVisitInspection` | — |
+| `playback: OstfpPlaybackAtInspection` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L381)
 
@@ -1535,16 +1722,18 @@ OstfpVisitScoreTrackInspection
 
 **公開メンバー**
 
-- `trackId: string`
-- `channelId: string | null`
-- `enabled: boolean`
-- `realization: "fixed" | "open" | "silent" | "unspecified"`
-- `realizationSource: "part" | "plan-default"`
-- `playingRole: string | null`
-- `playingRoleSource: "visit-part" | "direction" | "track" | null`
-- `status: "track-disabled" | "fixed-input" | "requires-realization" | "silent" | "unspecified"`
-- `soloSelected: boolean | null`
-- `masterPath: boolean | null`
+| 宣言 | 説明 |
+|---|---|
+| `trackId: string` | — |
+| `channelId: string \| null` | — |
+| `enabled: boolean` | — |
+| `realization: "fixed" \| "open" \| "silent" \| "unspecified"` | — |
+| `realizationSource: "part" \| "plan-default"` | — |
+| `playingRole: string \| null` | — |
+| `playingRoleSource: "visit-part" \| "direction" \| "track" \| null` | — |
+| `status: "track-disabled" \| "fixed-input" \| "requires-realization" \| "silent" \| "unspecified"` | — |
+| `soloSelected: boolean \| null` | — |
+| `masterPath: boolean \| null` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L316)
 
@@ -1982,9 +2171,11 @@ UnboundOstfpResource
 
 **公開メンバー**
 
-- `documentPath: string`
-- `resourceKind: string`
-- `resourceId: string`
+| 宣言 | 説明 |
+|---|---|
+| `documentPath: string` | — |
+| `resourceKind: string` | — |
+| `resourceId: string` | — |
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L80)
 

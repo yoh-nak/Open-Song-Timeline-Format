@@ -6,6 +6,24 @@
 
 [言語別索引 / Index](README.md)
 
+| API | 使う場面 / When to use | 得られるもの / Outcome |
+|---|---|---|
+| [attach_draft_session_snapshot](#attach_draft_session_snapshot) | 複数の演奏者が同じ資料で始められるようにしたい | 準備したセッションのスナップショットを作成し、添付操作で他のメンバーを保持したパッケージに保存できる。 |
+| [author_baseline_prepared_session](#author_baseline_prepared_session) | 5.4の参加者に共通の譜面でセッションを準備したい | 参加者と譜面を結び付けた、開始位置を持たない0.7版の準備済みスナップショットを作れる。 |
+| [author_draft_session_snapshot](#author_draft_session_snapshot) | 複数の演奏者が同じ資料で始められるようにしたい | 準備したセッションのスナップショットを作成し、添付操作で他のメンバーを保持したパッケージに保存できる。 |
+| [BaselinePreparedSession](#baselinepreparedsession) | 5.4の参加者に共通の譜面でセッションを準備したい | 参加者と譜面を結び付けた、開始位置を持たない0.7版の準備済みスナップショットを作れる。 |
+| [commit_baseline_session_state_event](#commit_baseline_session_state_event) | セッションの状態変更を記録し、再開時に読み直したい | 開始履歴を用意し、受理したイベントを確定して、記録された履歴を取得できる。 |
+| [DraftSessionSnapshotVerification](#draftsessionsnapshotverification) | 演奏開始前にスナップショットが今回のプロジェクトを指しているか点検したい | 渡された資料との結び付きを照合できる。 |
+| [ExternalOstfSession](#externalostfsession) | OSTF非対応DAWの外で複数の拡張機能に同じ曲を共有したい | 許可範囲に応じたビュー、改訂を照合する編集、Undoと条件付き保存を一つの管理役で扱う。 |
+| [initialize_baseline_session_history](#initialize_baseline_session_history) | セッションの状態変更を記録し、再開時に読み直したい | 開始履歴を用意し、受理したイベントを確定して、記録された履歴を取得できる。 |
+| [inspect_baseline_session_state_event](#inspect_baseline_session_state_event) | 参加者から届いた状態変更を受理できるか判断したい | ホストが保持するリビジョンと0.7版のイベントを照合できる。 |
+| [inspect_score_performance_plan_route](#inspect_score_performance_plan_route) | リピートやジャンプのある曲で、どの小節をどんな順番で通るか確認したい | 有限の演奏計画に保存されたVisitと区間の順序から、譜面上の位置と演奏順を対応付けられる。 |
+| [project_draft_session_lifecycle_to_baseline](#project_draft_session_lifecycle_to_baseline) | 5.4対応ホストに移したセッションを別の参加者が追試できるようにしたい | 状態履歴を0.7として再発行できる。投影検証には別途用意した参加者一覧を使う。 |
+| [read_baseline_session_history](#read_baseline_session_history) | セッションの状態変更を記録し、再開時に読み直したい | 開始履歴を用意し、受理したイベントを確定して、記録された履歴を取得できる。 |
+| [verify_baseline_session_state_history](#verify_baseline_session_state_history) | セッション開始・停止の記録から現在の状態を検証したい | 0.7では信頼する準備スナップショットとイベントから状態を導出する。草案ではホストが認証した権限情報と照合する。 |
+| [verify_draft_session_lifecycle](#verify_draft_session_lifecycle) | セッション開始・停止の記録から現在の状態を検証したい | 0.7では信頼する準備スナップショットとイベントから状態を導出する。草案ではホストが認証した権限情報と照合する。 |
+| [verify_draft_session_snapshot](#verify_draft_session_snapshot) | 演奏開始前にスナップショットが今回のプロジェクトを指しているか点検したい | 渡された資料との結び付きを照合できる。 |
+
 ## attach_draft_session_snapshot
 
 **使う場面 / When to use**　複数の演奏者が同じ資料で始められるようにしたい。
@@ -78,13 +96,15 @@ BaselinePreparedSession
 
 **公開メンバー / Members**
 
-- `original: ByteSequence`
-- `original_identity: ArtifactIdentity`
-- `output: ByteSequence`
-- `output_identity: ArtifactIdentity`
-- `score_identity: ArtifactIdentity`
-- `source_archive_identity: ArtifactIdentity`
-- `anchor: dict[str, object]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `original_identity: ArtifactIdentity` | — |
+| `output: ByteSequence` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `score_identity: ArtifactIdentity` | — |
+| `source_archive_identity: ArtifactIdentity` | — |
+| `anchor: dict[str, object]` | — |
 
 **この型を使う操作 / Used by** [author_baseline_prepared_session](sessions.md#author_baseline_prepared_session)
 
@@ -120,11 +140,13 @@ DraftSessionSnapshotVerification
 
 **公開メンバー / Members**
 
-- `original: ByteSequence`
-- `binding: dict[str, object]`
-- `anchor: dict[str, object]`
-- `visits: tuple[dict[str, object], ...]`
-- `visit_segments: tuple[dict[str, object], ...]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `binding: dict[str, object]` | — |
+| `anchor: dict[str, object]` | — |
+| `visits: tuple[dict[str, object], ...]` | — |
+| `visit_segments: tuple[dict[str, object], ...]` | — |
 
 **この型を使う操作 / Used by** [verify_draft_session_snapshot](sessions.md#verify_draft_session_snapshot)
 
@@ -146,19 +168,21 @@ ExternalOstfSession
 
 **公開メンバー / Members**
 
-- `__init__(self, instance_id: str, original: ByteSequence, project: Projector, compare_and_replace: Replace | None=None) -> None`
-- `revision: int (property)`
-- `saved_revision: int (property)`
-- `join(self, scope: str, edits: Mapping[str, Edit] | None=None) -> ProjectSyncSnapshot` — Register only the scope and validated operation handlers authorized by the manager.
-- `notice(self, subscription_id: str, after_revision: int) -> dict[str, str | int] | None`
-- `read(self, subscription_id: str, minimum_revision: int) -> ProjectSyncSnapshot` — 購読に許可された範囲のビューを、要求した改訂以上で取得する。
-- `leave(self, subscription_id: str) -> None`
-- `apply(self, subscription_id: str, revision: int, proposal_id: str, operation: str, payload: ByteSequence) -> int` — Apply an explicitly confirmed proposal through its authorized handler.
-- `undo(self) -> int` — 確定した直前の編集を取り消して復元後の状態を得る。 Restore the previous successful edit as a new revision. Manager only.
-- `redo(self) -> int` — Restore an undone edit as a new revision. Manager only.
-- `export_snapshot(self) -> tuple[int, ByteSequence]` — Return the complete current revision for explicit export. Manager only.
-- `save(self) -> int` — Save through the bound, atomic compare-and-replace adapter. Manager only.
-- `close(self) -> None` — 管理役を停止し、すべての購読を失効させる。
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `__init__(self, instance_id: str, original: ByteSequence, project: Projector, compare_and_replace: Replace \| None=None) -> None` | — |
+| `revision: int (property)` | — |
+| `saved_revision: int (property)` | — |
+| `join(self, scope: str, edits: Mapping[str, Edit] \| None=None) -> ProjectSyncSnapshot` | Register only the scope and validated operation handlers authorized by the manager. |
+| `notice(self, subscription_id: str, after_revision: int) -> dict[str, str \| int] \| None` | — |
+| `read(self, subscription_id: str, minimum_revision: int) -> ProjectSyncSnapshot` | 購読に許可された範囲のビューを、要求した改訂以上で取得する。 |
+| `leave(self, subscription_id: str) -> None` | — |
+| `apply(self, subscription_id: str, revision: int, proposal_id: str, operation: str, payload: ByteSequence) -> int` | Apply an explicitly confirmed proposal through its authorized handler. |
+| `undo(self) -> int` | 確定した直前の編集を取り消して復元後の状態を得る。 Restore the previous successful edit as a new revision. Manager only. |
+| `redo(self) -> int` | Restore an undone edit as a new revision. Manager only. |
+| `export_snapshot(self) -> tuple[int, ByteSequence]` | Return the complete current revision for explicit export. Manager only. |
+| `save(self) -> int` | Save through the bound, atomic compare-and-replace adapter. Manager only. |
+| `close(self) -> None` | 管理役を停止し、すべての購読を失効させる。 |
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_external_session.py#L13) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#share-an-external-ostf-session)
 

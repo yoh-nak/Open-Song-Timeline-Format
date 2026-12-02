@@ -11,6 +11,59 @@
 
 [この言語の索引](README.md)
 
+| API | 使う場面 | 得られるもの |
+|---|---|---|
+| [adoptDraftDspFallbackReplacement](#adoptdraftdspfallbackreplacement) | DSPの代替レンダーを用いる生成候補を採用したい。 | 代替素材とその結び付きを確認して、対応する採用処理を進められる。 |
+| [adoptDraftGenerationCandidate](#adoptdraftgenerationcandidate) | 確認した生成候補をプロジェクトに採用したい。 | 採用条件を照合し、採用後の状態を得られる。候補を検査するだけなら検証操作を使う。 |
+| [adoptDraftRenderReplacementCandidate](#adoptdraftrenderreplacementcandidate) | 古いレンダーを検査済み候補に差し替えたい。 | 対応するレンダー交換の採用状態を得られる。 |
+| [AiConnectionManager](#aiconnectionmanager) | DAWとプラグインから許可されたAI接続を再利用し、切断後に同じ生成ジョブを照会したい | 接続元・提供元・送信範囲を照合し、切断後の古い応答や二重送信を防ぐ。 |
+| [attachBaselineGenerationContext](#attachbaselinegenerationcontext) | 作成した5.4生成Contextをプロジェクトと一緒に渡したい。 | 指定Contextを含むパッケージを得て、他のアプリで読み直せる。 |
+| [authorBaselineGenerationContext](#authorbaselinegenerationcontext) | 5.4の生成サービスに、今回の入力曲を明示したい。 | 指定した楽曲スナップショットに結び付くContext文書を作成できる。 |
+| [authorDraftGenerationCandidate](#authordraftgenerationcandidate) | AIが出した編曲案を、比較や採用のための候補として渡したい。 | 候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。 |
+| [authorDraftGenerationOutcome](#authordraftgenerationoutcome) | 生成依頼の結果としてどの候補が返ったか記録したい。 | Outcomeを作成でき、検証時に渡された依頼や候補資料と対応付けられる。 |
+| [authorDraftGenerationRequest](#authordraftgenerationrequest) | ある曲への生成依頼を作り、受信側で元の曲を照合したい。 | 作成操作でRequestを得られる。検証操作では提供したContextとZIPに対する依頼の対応を確かめられる。 |
+| [commitGenerationProviderCandidate](#commitgenerationprovidercandidate) | サービスから返す生成候補をジョブに記録したい。 | 確定結果を取得し、依頼と結び付いた候補として受け渡せる。 |
+| [commitGenerationProviderJobState](#commitgenerationproviderjobstate) | 生成サービスで進捗や終了状態を確定したい。 | 状態更新の確定結果を取得し、後続の照会に利用できる。 |
+| [commitGenerationProviderSubmit](#commitgenerationprovidersubmit) | 生成サービス側で受け付けた依頼を記録したい。 | 受付の確定結果を取得し、その後のジョブ照会に引き継げる。 |
+| [compareCandidateFrameDurationLimit](#comparecandidateframedurationlimit) | 長さ制限のある生成依頼に演奏区間が収まるか調べたい。 | 対応する時間軸のフレーム・元譜面区間・演奏Visitの長さを制限と照合できる。 |
+| [compareCandidateSourceDurationLimit](#comparecandidatesourcedurationlimit) | 長さ制限のある生成依頼に演奏区間が収まるか調べたい。 | 対応する時間軸のフレーム・元譜面区間・演奏Visitの長さを制限と照合できる。 |
+| [compareDraftVisitDurationLimit](#comparedraftvisitdurationlimit) | 長さ制限のある生成依頼に演奏区間が収まるか調べたい。 | 対応する時間軸のフレーム・元譜面区間・演奏Visitの長さを制限と照合できる。 |
+| [correlateGenerationCandidate](#correlategenerationcandidate) | 受け取った編曲候補が、依頼していたジョブから来たものか知りたい。 | 候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。 |
+| [correlateGenerationOffer](#correlategenerationoffer) | あるサービスの提示条件が依頼内容と対応するか確かめたい。 | 依頼と能力提示の対応結果を使い、送信先を選ぶ判断ができる。 |
+| [createGenerationExchangeAiAdapter](#creategenerationexchangeaiadapter) | 共通AI接続から承認済みのGeneration Exchange依頼を送りたい | 固定済みのSubmitを送り、同じ依頼の状態・取消を照合できるアダプターを作る。 |
+| [DraftCandidateReportReissueError](#draftcandidatereportreissueerror) | 差し替えた候補のレポートを再発行できない原因を調べたい。 | 再発行を妨げたエラーを呼び出し側で区別して扱える。 |
+| [GenerationSubmissionLedger](#generationsubmissionledger) | 同じ生成依頼が再送された場合に受付の扱いを決めたい。 | 受付履歴と判定から、新規の送信と以前の送信を対応付けられる。 |
+| [initializeDraftAdoption](#initializedraftadoption) | 生成候補の採用を、元の状態から追跡したい。 | 採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。 |
+| [inspectCandidateGenerationInput](#inspectcandidategenerationinput) | 生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい。 | 指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。 |
+| [inspectDraftCandidateRenderDependencies](#inspectdraftcandidaterenderdependencies) | 生成したレンダーの採用前に、どの素材や文書に依存するか調べたい。 | 候補が参照する依存資料を列挙し、検証時に渡す対象を決められる。 |
+| [inspectEditionGenerationContext](#inspecteditiongenerationcontext) | 生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい。 | 指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。 |
+| [inspectGenerationCancellationReply](#inspectgenerationcancellationreply) | 生成ジョブの状態照会や中止要求に対応したい。 | サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。 |
+| [inspectGenerationCandidateBinding](#inspectgenerationcandidatebinding) | 受け取った編曲候補が、依頼していたジョブから来たものか知りたい。 | 候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。 |
+| [inspectGenerationCapabilities](#inspectgenerationcapabilities) | どの生成サービスへ依頼を送れるか判断したい。 | プロバイダーが宣言した機能と対応条件を読み取れる。 |
+| [inspectGenerationClientJob](#inspectgenerationclientjob) | クライアントまたは生成サービスでジョブを追跡したい。 | 依頼とジョブの対応を保ち、状態や返信を一貫して扱える。 |
+| [inspectGenerationDiagnostic](#inspectgenerationdiagnostic) | 生成の失敗や候補の問題を画面に表示したい。 | 通知や候補に結び付いた診断を読み、対象のジョブや候補と一緒に提示できる。 |
+| [inspectGenerationJobHistory](#inspectgenerationjobhistory) | ジョブでいつどの状態に移ったかを調べたい。 | 記録された遷移をたどり、途中の更新や終了結果を追跡できる。 |
+| [inspectGenerationJobState](#inspectgenerationjobstate) | 長い生成処理の進み具合を利用者に表示したい。 | ジョブ状態、進捗、更新内容を読み、現在どの段階かを表示できる。 |
+| [inspectGenerationProjectArtifact](#inspectgenerationprojectartifact) | 生成交換で参照されたプロジェクト資料を確認したい。 | 与えられた資料を検査し、候補や依頼の参照先との照合に利用できる。 |
+| [inspectGenerationStatusReply](#inspectgenerationstatusreply) | 生成ジョブの状態照会や中止要求に対応したい。 | サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。 |
+| [inspectGenerationSubmission](#inspectgenerationsubmission) | 送信済みの生成依頼が何を参照しているか確認したい。 | 提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。 |
+| [inspectGenerationSubmitBinding](#inspectgenerationsubmitbinding) | 送信済みの生成依頼が何を参照しているか確認したい。 | 提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。 |
+| [projectOstfpMusicalSnapshot](#projectostfpmusicalsnapshot) | AIへ現在の制作状態から楽曲部分を渡したい。 | 譜面と有効な演奏表現・DSPなどに基づくスナップショットを得られる。プロジェクト全体の転送には全体用の目録を使う。 |
+| [readDraftAdoption](#readdraftadoption) | 生成候補の採用を、元の状態から追跡したい。 | 採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。 |
+| [readGenerationProviderSubmission](#readgenerationprovidersubmission) | 提供元が受理した後に失われた生成依頼の応答を確認したい | 認証済みの依頼者と元のSubmitの全バイトが一致する保存済みジョブを読み取り、新しい仕事を作らずに応答を復元する。 |
+| [respondGenerationProviderJob](#respondgenerationproviderjob) | 生成ジョブの状態照会や中止要求に対応したい。 | サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。 |
+| [restoreGenerationProviderCheckpoint](#restoregenerationprovidercheckpoint) | 生成サービスの停止後に受付状態やジョブを引き継ぎたい。 | チェックポイントを保存し、再開時にサービスの記録を復元できる。 |
+| [saveGenerationProviderCheckpoint](#savegenerationprovidercheckpoint) | 生成サービスの停止後に受付状態やジョブを引き継ぎたい。 | チェックポイントを保存し、再開時にサービスの記録を復元できる。 |
+| [validateBaselineActiveGenerationContext](#validatebaselineactivegenerationcontext) | プロジェクトに保存された生成Contextが今の曲に対応するか確認したい。 | 有効なContextの照合結果と、問題が見つかった箇所を確認できる。 |
+| [validateGenerationCandidate](#validategenerationcandidate) | AIが出した編曲案を、比較や採用のための候補として渡したい。 | 候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。 |
+| [verifyDraftCandidateRenderReplacement](#verifydraftcandidaterenderreplacement) | 提案されたレンダー差し替えの影響を採用前に点検したい。 | 対応する依存関係やパッケージ差分を照合できる。保存済みの音声は検査対象となる。 |
+| [verifyDraftGenerationNoteScope](#verifydraftgenerationnotescope) | 部分アレンジが許可した範囲だけを変更したか採用前に確認したい。 | ノート範囲またはパッケージ差分を対象に、候補を採用できるか判断する根拠を得られる。 |
+| [verifyDraftGenerationOutcome](#verifydraftgenerationoutcome) | 生成依頼の結果としてどの候補が返ったか記録したい。 | Outcomeを作成でき、検証時に渡された依頼や候補資料と対応付けられる。 |
+| [verifyDraftGenerationPackageScope](#verifydraftgenerationpackagescope) | 部分アレンジが許可した範囲だけを変更したか採用前に確認したい。 | ノート範囲またはパッケージ差分を対象に、候補を採用できるか判断する根拠を得られる。 |
+| [verifyDraftGenerationRequest](#verifydraftgenerationrequest) | ある曲への生成依頼を作り、受信側で元の曲を照合したい。 | 作成操作でRequestを得られる。検証操作では提供したContextとZIPに対する依頼の対応を確かめられる。 |
+| [verifyDraftRenderReplacementPackageScope](#verifydraftrenderreplacementpackagescope) | 提案されたレンダー差し替えの影響を採用前に点検したい。 | 対応する依存関係やパッケージ差分を照合できる。保存済みの音声は検査対象となる。 |
+| [verifyGenerationRequestMember](#verifygenerationrequestmember) | 別途受け取った生成依頼が、パッケージ内に保存された依頼と同じか確かめたい。 | 明示したメンバーパスでRequestのバイトを照合できる。 |
+
 ## adoptDraftDspFallbackReplacement
 
 [EN](../../../../en/sdk/reference/javascript/generation.md#adoptdraftdspfallbackreplacement) · [ES](../../../../es/sdk/reference/javascript/generation.md#adoptdraftdspfallbackreplacement) · [ZH](../../../../zh/sdk/reference/javascript/generation.md#adoptdraftdspfallbackreplacement)
@@ -68,6 +121,34 @@ await adoptDraftRenderReplacementCandidate(storage, namespace, maxBytes, adoptio
 **戻り値** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "adopted"; receipt: AdoptionReceipt; replayed: true; }> | Readonly<...>>`
 
 [宣言](../../../../../../sdk/typescript/src/native-adoption.ts#L75) · [操作の契約](../../API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L808)
+
+## AiConnectionManager
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#aiconnectionmanager) · [ES](../../../../es/sdk/reference/javascript/generation.md#aiconnectionmanager) · [ZH](../../../../zh/sdk/reference/javascript/generation.md#aiconnectionmanager)
+
+**使う場面**　DAWとプラグインから許可されたAI接続を再利用し、切断後に同じ生成ジョブを照会したい。
+
+**得られるもの**　接続元・提供元・送信範囲を照合し、切断後の古い応答や二重送信を防ぐ。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [DAW拡張機能](../../../../../OVERVIEW.ja.md#daw-extensions)
+
+信頼できるアプリ側でAI提供元アダプターの接続を管理します。通信と認証情報は連携側が扱います。
+
+~~~js
+AiConnectionManager
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `instance.connect(grant, transport)` | 認可済みの提供元と利用範囲を登録し、呼び出し元専用の接続IDを取得する。 認可・合意済みの許可と、提供元に結び付け済みのアダプターを登録します。 |
+| `instance.disconnect(clientId, connectionId)` | 許可を即時失効させます。提供元のジョブは続く場合があります。 |
+| `instance.submit(clientId, connectionId, request)` | 承認済みのデータだけを送り、応答したジョブの状態を確認する。 アプリが送信を承認した不変のバイト列を送ります。 |
+| `instance.status(clientId, connectionId, requestId)` | 同じ依頼と提供元の仕事を照会し、新たな生成を開始せずに状態を確認する。 同じ呼び出し元・接続経路・範囲に対する有効な許可で、既存のジョブを照会します。 |
+| `instance.cancel(clientId, connectionId, requestId)` | 提供元に取り消しを依頼し、結果が確認できたかを判別する。 取消を要求します。提供元が cancelled を返した時点で取消が確定します。 |
+
+[宣言](../../../../../../sdk/typescript/src/ai-connection.ts#L28) · [操作の契約](../../API_REFERENCE.md#manage-a-shared-ai-connection)
 
 ## attachBaselineGenerationContext
 
@@ -207,7 +288,7 @@ await commitGenerationProviderJobState(storage, storageKey, expectedRevision, se
 
 **戻り値** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "replayed"; revision: string; jobState: ByteSequence; }> | Readonly<...>>`
 
-[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L2292) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L306)
+[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L2292) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L102)
 
 ## commitGenerationProviderSubmit
 
@@ -227,7 +308,7 @@ await commitGenerationProviderSubmit(storage, storageKey, expectedRevision, serv
 
 **戻り値** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "rejected"; response: ByteSequence; }> | Readonly<{ ...; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L2133) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L201)
+[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L2133) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L33)
 
 ## compareCandidateFrameDurationLimit
 
@@ -329,6 +410,26 @@ correlateGenerationOffer(discovery, submit)
 
 [宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L1297) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L33)
 
+## createGenerationExchangeAiAdapter
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#creategenerationexchangeaiadapter) · [ES](../../../../es/sdk/reference/javascript/generation.md#creategenerationexchangeaiadapter) · [ZH](../../../../zh/sdk/reference/javascript/generation.md#creategenerationexchangeaiadapter)
+
+**使う場面**　共通AI接続から承認済みのGeneration Exchange依頼を送りたい。
+
+**得られるもの**　固定済みのSubmitを送り、同じ依頼の状態・取消を照合できるアダプターを作る。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [DAW拡張機能](../../../../../OVERVIEW.ja.md#daw-extensions)
+
+承認済みの固定SubmitをGeneration Exchange 1.1のAI接続アダプターに結び付けます。
+
+~~~js
+createGenerationExchangeAiAdapter(binding, scopeId, maxMessageBytes, exchange, nextMessageId, recoverSubmission)
+~~~
+
+**戻り値** `Transport`
+
+[宣言](../../../../../../sdk/typescript/src/generation-ai-adapter.ts#L15) · [操作の契約](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [実際の呼び出し](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L28)
+
 ## DraftCandidateReportReissueError
 
 [EN](../../../../en/sdk/reference/javascript/generation.md#draftcandidatereportreissueerror) · [ES](../../../../es/sdk/reference/javascript/generation.md#draftcandidatereportreissueerror) · [ZH](../../../../zh/sdk/reference/javascript/generation.md#draftcandidatereportreissueerror)
@@ -345,9 +446,11 @@ DraftCandidateReportReissueError
 
 **公開メンバー**
 
-- `instance.documentPath`
-- `instance.fields`
-- `new DraftCandidateReportReissueError(documentPath, fields)`
+| 宣言 | 説明 |
+|---|---|
+| `instance.documentPath` | — |
+| `instance.fields` | — |
+| `new DraftCandidateReportReissueError(documentPath, fields)` | — |
 
 [宣言](../../../../../../sdk/typescript/src/native-generation.ts#L507) · [操作の契約](../../API_REFERENCE.md#ostfp-interchange原本の抽出)
 
@@ -369,15 +472,17 @@ GenerationSubmissionLedger
 
 **公開メンバー**
 
-- `new GenerationSubmissionLedger(serviceNamespace)`
-- `instance.register(requester, submit, newJobId)` — 認証済み依頼者の生成依頼を登録し、重複受付か新しいジョブかを判定する。 承認された提出を記録する。申請者の身元は、認定ホストによって提供されます。
-- `instance.expire(jobId)` — 指定した生成ジョブを期限切れとして扱う。
-- `instance.markStateLost()` — ジョブの保存状態を失ったことを受付台帳に記録する。
-- `instance.activeJobIds()` — 受付台帳から現在有効なジョブのIDを列挙する。
-- `instance.verifyAdvancesFrom(previous)` — 古い台帳から現在の台帳への変化が履歴と整合するか検証する。
-- `instance.verifyRetainedJob(requester, submit, jobId)` — 保存したジョブが依頼者と提出内容に正しく結び付くか確かめる。
-- `instance.checkpoint(maxBytes)` — 現在の記録をチェックポイントとして取り出し、再開用に保存する。
-- `GenerationSubmissionLedger.restore(serviceNamespace, source, maxBytes)` — 保存したチェックポイントを指定の名前空間で読み、追跡を再開する。
+| 宣言 | 説明 |
+|---|---|
+| `new GenerationSubmissionLedger(serviceNamespace)` | — |
+| `instance.register(requester, submit, newJobId)` | 認証済み依頼者の生成依頼を登録し、重複受付か新しいジョブかを判定する。 承認された提出を記録する。申請者の身元は、認定ホストによって提供されます。 |
+| `instance.expire(jobId)` | 指定した生成ジョブを期限切れとして扱う。 |
+| `instance.markStateLost()` | ジョブの保存状態を失ったことを受付台帳に記録する。 |
+| `instance.activeJobIds()` | 受付台帳から現在有効なジョブのIDを列挙する。 |
+| `instance.verifyAdvancesFrom(previous)` | 古い台帳から現在の台帳への変化が履歴と整合するか検証する。 |
+| `instance.verifyRetainedJob(requester, submit, jobId)` | 保存したジョブが依頼者と提出内容に正しく結び付くか確かめる。 |
+| `instance.checkpoint(maxBytes)` | 現在の記録をチェックポイントとして取り出し、再開用に保存する。 |
+| `GenerationSubmissionLedger.restore(serviceNamespace, source, maxBytes)` | 保存したチェックポイントを指定の名前空間で読み、追跡を再開する。 |
 
 **この型を使う操作** [restoreGenerationProviderCheckpoint](generation.md#restoregenerationprovidercheckpoint) · [saveGenerationProviderCheckpoint](generation.md#savegenerationprovidercheckpoint)
 
@@ -679,7 +784,7 @@ await inspectGenerationSubmitBinding(message, maxMessageBytes, maxRequestBytes, 
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; requestBytes: ByteSequence; requestIdentity: Readonly<ArtifactIdentity>; project: GenerationProjectArtifactInspection; baseContext: OstfpInspection<...>; activeContextStatus: "unsupported" | ... 1 more ... | "mismatch"; scopeAnchors: readonly Readonly<...>[]; resourceBindin...`
 
-[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L65) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L17)
+[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L65) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L13)
 
 ## projectOstfpMusicalSnapshot
 
@@ -719,6 +824,26 @@ await readDraftAdoption(storage, namespace, maxBytes)
 
 [宣言](../../../../../../sdk/typescript/src/native-adoption.ts#L32) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../examples/sdk/draft-adoption.mjs#L59)
 
+## readGenerationProviderSubmission
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#readgenerationprovidersubmission) · [ES](../../../../es/sdk/reference/javascript/generation.md#readgenerationprovidersubmission) · [ZH](../../../../zh/sdk/reference/javascript/generation.md#readgenerationprovidersubmission)
+
+**使う場面**　提供元が受理した後に失われた生成依頼の応答を確認したい。
+
+**得られるもの**　認証済みの依頼者と元のSubmitの全バイトが一致する保存済みジョブを読み取り、新しい仕事を作らずに応答を復元する。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation)
+
+認証済みの依頼者について、書き込みや新規ジョブの作成をせずに保存済みのSubmissionを復元します。
+
+~~~js
+await readGenerationProviderSubmission(storage, storageKey, serviceNamespace, requester, originalSubmit, responseMessageId, maxBytes, maxMessageBytes, limits)
+~~~
+
+**戻り値** `Promise<ByteSequence | undefined>`
+
+[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L2329) · [操作の契約](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [実際の呼び出し](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L47)
+
 ## respondGenerationProviderJob
 
 [EN](../../../../en/sdk/reference/javascript/generation.md#respondgenerationproviderjob) · [ES](../../../../es/sdk/reference/javascript/generation.md#respondgenerationproviderjob) · [ZH](../../../../zh/sdk/reference/javascript/generation.md#respondgenerationproviderjob)
@@ -737,7 +862,7 @@ await respondGenerationProviderJob(storage, storageKey, expectedRevision, servic
 
 **戻り値** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "replied"; revision: string; response: ByteSequence; }> | Readonly<...>>`
 
-[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L2231) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L279)
+[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L2231) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L35)
 
 ## restoreGenerationProviderCheckpoint
 
@@ -757,7 +882,7 @@ await restoreGenerationProviderCheckpoint(serviceNamespace, source, maxBytes, ma
 
 **戻り値** `Promise<Readonly<{ ledger: GenerationSubmissionLedger; jobs: readonly Readonly<{ requester: string; requestPath: string; submit: Readonly<{ original: ByteSequence; requestBytes: ByteSequence; ... 5 more ...; resourceBindings: readonly (Readonly<...> | ... 1 more ... | Readonly<...>)[]; }>; history: Readonly<...>; }>...`
 
-[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L2040) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L249)
+[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L2040) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L108)
 
 ## saveGenerationProviderCheckpoint
 
@@ -777,7 +902,7 @@ await saveGenerationProviderCheckpoint(storage, storageKey, expectedRevision, le
 
 **戻り値** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "saved"; revision: string; reconciled: boolean; }> | Readonly<{ state: "unknown"; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L2082) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L172)
+[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L2082) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L111)
 
 ## validateBaselineActiveGenerationContext
 

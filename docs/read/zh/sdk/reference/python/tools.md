@@ -11,6 +11,50 @@
 
 [当前编程语言索引](README.md)
 
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [DRAFT_VST3_TOOL_DISCOVERY_ID](#draft_vst3_tool_discovery_id) | 通过公共接口 ID 发现支持 OSTF 的工具。 | 获取或提供能力描述，核对其大小和内容，按插件声明判断支持哪些操作。 |
+| [DraftClipVelocityEdit](#draftclipvelocityedit) | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 |
+| [DraftCoreNoteSplitOutput](#draftcorenotesplitoutput) | 分割音符后，在保存前对比编辑前后的独立乐谱。 | 查看分割前原件、分割后输出及重新读取的检查结果。 |
+| [DraftCoreVelocityOutput](#draftcorevelocityoutput) | 保存独立乐谱前复核力度编辑结果。 | 可查看原件与更新字节，以及重新读取新乐谱的检查结果。 |
+| [DraftOstfpScaleHost](#draftostfpscalehost) | 把选区音阶编辑接入宿主的提交和撤销。 | 保留选择时的修订号及项目状态，区分建议与已保存的编辑。 |
+| [DraftOstfpScaleSelection](#draftostfpscaleselection) | 把选区音阶编辑接入宿主的提交和撤销。 | 保留选择时的修订号及项目状态，区分建议与已保存的编辑。 |
+| [DraftOstfpScaleSnapshot](#draftostfpscalesnapshot) | 把选区音阶编辑接入宿主的提交和撤销。 | 保留选择时的修订号及项目状态，区分建议与已保存的编辑。 |
+| [DraftScaleContext](#draftscalecontext) | 把选中小节的和弦与音阶交给工具。 | 按原有范围和顺序读取相交的和声事件，然后将上下文编码到提案请求。 |
+| [DraftVelocityChange](#draftvelocitychange) | 查看工具的力度提案将改变哪些音符。 | 对照每个目标音符与建议力度，核实其选区和归属。 |
+| [encode_draft_scale_context](#encode_draft_scale_context) | 把选中小节的和弦与音阶交给工具。 | 按原有范围和顺序读取相交的和声事件，然后将上下文编码到提案请求。 |
+| [encode_draft_tool_proposal_request](#encode_draft_tool_proposal_request) | 使用同一约定向不同工具请求编辑提案。 | 将协商的操作和目标发给兼容工具，由宿主提交其接受的提案。 |
+| [inspect_draft_core_comp_note_links](#inspect_draft_core_comp_note_links) | 追踪 comp 输出音符来自哪条原始 take。 | 根据 take 与输出音符的对应关系找出需编辑的输出音符。 |
+| [negotiate_draft_tool](#negotiate_draft_tool) | 在宿主中只显示能编辑当前选区的工具。 | 核对宿主与工具共同支持的版本、操作和目标，选出可用组合。 |
+| [parse_draft_note_splits](#parse_draft_note_splits) | 接收将长音拆成多次起音的提案。 | 读取每个分段相对原音符的起点、终点与力度。 |
+| [parse_draft_scale_additions](#parse_draft_scale_additions) | 核对建议的音阶将放在所选小节的什么位置。 | 将建议音阶的 ID、起点与时长同现有布局对照。 |
+| [parse_draft_tool_description](#parse_draft_tool_description) | 通过公共接口 ID 发现支持 OSTF 的工具。 | 获取或提供能力描述，核对其大小和内容，按插件声明判断支持哪些操作。 |
+| [parse_draft_tool_proposal_request](#parse_draft_tool_proposal_request) | 使用同一约定向不同工具请求编辑提案。 | 将协商的操作和目标发给兼容工具，由宿主提交其接受的提案。 |
+| [parse_draft_velocity_changes](#parse_draft_velocity_changes) | 查看工具的力度提案将改变哪些音符。 | 对照每个目标音符与建议力度，核实其选区和归属。 |
+| [plan_draft_velocity_clip_edits](#plan_draft_velocity_clip_edits) | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 |
+| [ProjectSyncClient](#projectsyncclient) | 更新工具的背面视图时,想破坏迟到的回复。 | 只使用与最新通知和订阅相匹配的完整视图,在切断时可以禁用视图。 |
+| [ProjectSyncHost](#projectsynchost) | 我想告诉你确定的编辑到多个工具打开相同的歌曲。 | 提供每份订阅允许的视图,并通知最新修改。编辑和Undo确认时由主机发行。 |
+| [ProjectSyncSnapshot](#projectsyncsnapshot) | 希望在外界的 Harmony 等,以相同的修改重新阅读。 | 接收订阅ID和修改相关的阅读专用视图。 |
+| [read_draft_scale_context](#read_draft_scale_context) | 把选中小节的和弦与音阶交给工具。 | 按原有范围和顺序读取相交的和声事件，然后将上下文编码到提案请求。 |
+| [resolve_draft_core_comp_output_notes](#resolve_draft_core_comp_output_notes) | 追踪 comp 输出音符来自哪条原始 take。 | 根据 take 与输出音符的对应关系找出需编辑的输出音符。 |
+| [resolve_draft_core_velocity_comp_spans](#resolve_draft_core_velocity_comp_spans) | 编辑中途切换 take 的选区内的音符力度。 | 将 comp 的每段区间与所属 take 对应，确定力度编辑范围。 |
+| [resolve_draft_velocity_comp_spans](#resolve_draft_velocity_comp_spans) | 编辑中途切换 take 的选区内的音符力度。 | 将 comp 的每段区间与所属 take 对应，确定力度编辑范围。 |
+| [resolve_draft_velocity_owner_notes](#resolve_draft_velocity_owner_notes) | 按所属 take 或轨道拆分待编辑选区。 | 取得各所有者对应的音符和时间区间，避免误改其他声部。 |
+| [resolve_draft_velocity_owner_spans](#resolve_draft_velocity_owner_spans) | 按所属 take 或轨道拆分待编辑选区。 | 取得各所有者对应的音符和时间区间，避免误改其他声部。 |
+| [resolve_draft_velocity_scope](#resolve_draft_velocity_scope) | 按轨道、take 或选区确定可编辑的音符。 | 定位目标 tick 区间与音符，限定力度提案的作用范围。 |
+| [resolve_draft_velocity_target_range](#resolve_draft_velocity_target_range) | 按轨道、take 或选区确定可编辑的音符。 | 定位目标 tick 区间与音符，限定力度提案的作用范围。 |
+| [stage_draft_note_splits](#stage_draft_note_splits) | 给分割音符分配 ID，提交前检查冲突。 | 取得在首个音符保留原 ID、为新增音符分配新 ID 的编辑计划。 |
+| [stage_draft_scale_additions](#stage_draft_scale_additions) | 添加音阶前检查与现有音阶或其他编辑的冲突。 | 将核对过修订号、ID 和区间重叠的添加提案交给宿主提交。 |
+| [ToolAgreement](#toolagreement) | 在宿主中只显示能编辑当前选区的工具。 | 核对宿主与工具共同支持的版本、操作和目标，选出可用组合。 |
+| [ToolCapabilities](#toolcapabilities) | 在宿主中只显示能编辑当前选区的工具。 | 核对宿主与工具共同支持的版本、操作和目标，选出可用组合。 |
+| [ToolOperation](#tooloperation) | 在宿主中只显示能编辑当前选区的工具。 | 核对宿主与工具共同支持的版本、操作和目标，选出可用组合。 |
+| [ToolProposalRequest](#toolproposalrequest) | 使用同一约定向不同工具请求编辑提案。 | 将协商的操作和目标发给兼容工具，由宿主提交其接受的提案。 |
+| [write_draft_core_comp_output_velocities](#write_draft_core_comp_output_velocities) | 修改已采纳 comp 输出音符的力度。 | 取得已更新相应输出音符力度的乐谱或项目包。 |
+| [write_draft_core_note_splits](#write_draft_core_note_splits) | 拆分独立乐谱中的已有音符。 | 得到已拆分指定片段内音符的 Core。可为各次起音指定起止位置和力度。 |
+| [write_draft_core_note_velocities](#write_draft_core_note_velocities) | 调整独立乐谱中选定音符的重音。 | 得到更新了指定片段直属音符力度的 Core，音高、起点和时长均保留。 |
+| [write_draft_core_scale_additions](#write_draft_core_scale_additions) | 把已协商的音阶写入歌曲，使其他应用能直接读取。 | 得到已在选中区间添加音阶的乐谱或受支持的项目包。 |
+| [write_draft_core_velocity_batch](#write_draft_core_velocity_batch) | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 |
+
 ## DRAFT_VST3_TOOL_DISCOVERY_ID
 
 [EN](../../../../en/sdk/reference/python/tools.md#draft_vst3_tool_discovery_id) · [JA](../../../../ja/sdk/reference/python/tools.md#draft_vst3_tool_discovery_id) · [ES](../../../../es/sdk/reference/python/tools.md#draft_vst3_tool_discovery_id)
@@ -43,10 +87,12 @@ DraftClipVelocityEdit
 
 **公开成员**
 
-- `track_id: str`
-- `clip_id: str`
-- `selected_note_ids: Sequence[str]`
-- `changes: Sequence[DraftVelocityChange]`
+| 声明 | 说明 |
+|---|---|
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `selected_note_ids: Sequence[str]` | — |
+| `changes: Sequence[DraftVelocityChange]` | — |
 
 **使用的** [plan_draft_velocity_clip_edits](tools.md#plan_draft_velocity_clip_edits) · [write_draft_core_velocity_batch](tools.md#write_draft_core_velocity_batch) · [write_ostfp_velocity_batch](archive.md#write_ostfp_velocity_batch)
 
@@ -68,9 +114,11 @@ DraftCoreNoteSplitOutput
 
 **公开成员**
 
-- `original: ByteSequence`
-- `output: ByteSequence`
-- `inspection: CoreInspection`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `inspection: CoreInspection` | — |
 
 **使用的** [write_draft_core_note_splits](tools.md#write_draft_core_note_splits)
 
@@ -92,9 +140,11 @@ DraftCoreVelocityOutput
 
 **公开成员**
 
-- `original: ByteSequence`
-- `output: ByteSequence`
-- `inspection: CoreInspection`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `inspection: CoreInspection` | — |
 
 **使用的** [write_draft_core_comp_output_velocities](tools.md#write_draft_core_comp_output_velocities) · [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) · [write_draft_core_velocity_batch](tools.md#write_draft_core_velocity_batch)
 
@@ -118,13 +168,15 @@ DraftOstfpScaleHost
 
 **公开成员**
 
-- `__init__(self, source: bytes, limits: OstfpLimits, *, candidate: bool=False)`
-- `snapshot(self) -> DraftOstfpScaleSnapshot` — 编辑屏幕显示主持人目前保持的状态和修改。
-- `select(self, start_tick: int, end_tick: int) -> DraftOstfpScaleSelection` — 选择操作对象,并获得与当时状态相关的选项。
-- `stage(self, selection: DraftOstfpScaleSelection, proposal: bytes) -> _Transaction` — 审查对选择的建议,并在确认之前创建编辑交易。
-- `commit(self, transaction: object) -> DraftOstfpScaleSnapshot` — 准备的编辑与现状相匹配,确定并获得结果。
-- `discard(self, transaction: object) -> bool` — 取消已确定的编辑草案。
-- `undo(self) -> DraftOstfpScaleSnapshot` — 已确定的直前编辑取消并获得恢复后状态。
+| 声明 | 说明 |
+|---|---|
+| `__init__(self, source: bytes, limits: OstfpLimits, *, candidate: bool=False)` | — |
+| `snapshot(self) -> DraftOstfpScaleSnapshot` | 编辑屏幕显示主持人目前保持的状态和修改。 |
+| `select(self, start_tick: int, end_tick: int) -> DraftOstfpScaleSelection` | 选择操作对象,并获得与当时状态相关的选项。 |
+| `stage(self, selection: DraftOstfpScaleSelection, proposal: bytes) -> _Transaction` | 审查对选择的建议,并在确认之前创建编辑交易。 |
+| `commit(self, transaction: object) -> DraftOstfpScaleSnapshot` | 准备的编辑与现状相匹配,确定并获得结果。 |
+| `discard(self, transaction: object) -> bool` | 取消已确定的编辑草案。 |
+| `undo(self) -> DraftOstfpScaleSnapshot` | 已确定的直前编辑取消并获得恢复后状态。 |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_tool_scale_host.py#L29) · [操作约定](../../API_REFERENCE.md#note-split-editing)
 
@@ -144,8 +196,10 @@ DraftOstfpScaleSelection
 
 **公开成员**
 
-- `revision: int`
-- `context: DraftScaleContext`
+| 声明 | 说明 |
+|---|---|
+| `revision: int` | — |
+| `context: DraftScaleContext` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_tool_scale_host.py#L20)
 
@@ -165,8 +219,10 @@ DraftOstfpScaleSnapshot
 
 **公开成员**
 
-- `revision: int`
-- `archive: ByteSequence`
+| 声明 | 说明 |
+|---|---|
+| `revision: int` | — |
+| `archive: ByteSequence` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_tool_scale_host.py#L14)
 
@@ -186,12 +242,14 @@ DraftScaleContext
 
 **公开成员**
 
-- `original: ByteSequence`
-- `ppq: int`
-- `start_tick: int`
-- `end_tick: int`
-- `chords: tuple[dict, ...]`
-- `scales: tuple[dict, ...]`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `ppq: int` | — |
+| `start_tick: int` | — |
+| `end_tick: int` | — |
+| `chords: tuple[dict, ...]` | — |
+| `scales: tuple[dict, ...]` | — |
 
 **使用的** [encode_draft_scale_context](tools.md#encode_draft_scale_context) · [read_draft_scale_context](tools.md#read_draft_scale_context)
 
@@ -213,9 +271,11 @@ DraftVelocityChange
 
 **公开成员**
 
-- `note_id: str`
-- `before: int | None`
-- `after: int`
+| 声明 | 说明 |
+|---|---|
+| `note_id: str` | — |
+| `before: int \| None` | — |
+| `after: int` | — |
 
 **使用的** [parse_draft_velocity_changes](tools.md#parse_draft_velocity_changes) · [write_draft_core_comp_output_velocities](tools.md#write_draft_core_comp_output_velocities) · [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) · [write_ostfp_comp_output_velocities](archive.md#write_ostfp_comp_output_velocities) · [write_ostfp_note_velocities](archive.md#write_ostfp_note_velocities)
 
@@ -459,12 +519,14 @@ ProjectSyncClient
 
 **公开成员**
 
-- `__init__(self, initial: ProjectSyncSnapshot)`
-- `snapshot: ProjectSyncSnapshot | None (property)` — 编辑屏幕显示主持人目前保持的状态和修改。 返回新鲜的视图,或在新鲜和关闭后没有。
-- `notify(self, notice: Mapping[str, object]) -> bool` — 将此订阅的更新的通知视图无效。
-- `read_request(self) -> dict[str, str | int] | None` — 返回订阅和最小审查为主机Snapshot阅读器。
-- `accept(self, snapshot: ProjectSyncSnapshot) -> bool` — 主持人确认权限和编辑范围的提议接受。 只接受一个完整的回复,满足最新的突出更新。
-- `disconnect(self) -> None` — 隐藏视图并忽略所有迟到的回复;重新连接到一个新的客户端。
+| 声明 | 说明 |
+|---|---|
+| `__init__(self, initial: ProjectSyncSnapshot)` | — |
+| `snapshot: ProjectSyncSnapshot \| None (property)` | 编辑屏幕显示主持人目前保持的状态和修改。 返回新鲜的视图,或在新鲜和关闭后没有。 |
+| `notify(self, notice: Mapping[str, object]) -> bool` | 将此订阅的更新的通知视图无效。 |
+| `read_request(self) -> dict[str, str \| int] \| None` | 返回订阅和最小审查为主机Snapshot阅读器。 |
+| `accept(self, snapshot: ProjectSyncSnapshot) -> bool` | 主持人确认权限和编辑范围的提议接受。 只接受一个完整的回复,满足最新的突出更新。 |
+| `disconnect(self) -> None` | 隐藏视图并忽略所有迟到的回复;重新连接到一个新的客户端。 |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L107)
 
@@ -486,14 +548,16 @@ ProjectSyncHost
 
 **公开成员**
 
-- `__init__(self, instance_id: str, views: Mapping[str, ByteSequence])`
-- `project_revision: int (property)`
-- `subscribe(self, scope: str) -> ProjectSyncSnapshot` — 记录主机授权范围,并捕获其初始视图。
-- `notice(self, subscription_id: str, after_revision: int) -> dict[str, str | int] | None` — 返回最新的加热电缆通知,而不消耗它。
-- `read(self, subscription_id: str, minimum_revision: int) -> ProjectSyncSnapshot` — 在指定名称空间中保存的检查点下载。 请在当前修订中查看完整的授权观点。
-- `publish_committed(self, expected_revision: int, views: Mapping[str, ByteSequence]) -> int` — 发布已承诺的编辑或 Undo 的所有项目。
-- `unsubscribe(self, subscription_id: str) -> None` — 取消订阅并取消即将到来的通知。
-- `close(self) -> None` — 已使用的 SQLite 存储先关闭连接。 终止所有订阅,并拒绝随后的阅读。
+| 声明 | 说明 |
+|---|---|
+| `__init__(self, instance_id: str, views: Mapping[str, ByteSequence])` | — |
+| `project_revision: int (property)` | — |
+| `subscribe(self, scope: str) -> ProjectSyncSnapshot` | 记录主机授权范围,并捕获其初始视图。 |
+| `notice(self, subscription_id: str, after_revision: int) -> dict[str, str \| int] \| None` | 返回最新的加热电缆通知,而不消耗它。 |
+| `read(self, subscription_id: str, minimum_revision: int) -> ProjectSyncSnapshot` | 在指定名称空间中保存的检查点下载。 请在当前修订中查看完整的授权观点。 |
+| `publish_committed(self, expected_revision: int, views: Mapping[str, ByteSequence]) -> int` | 发布已承诺的编辑或 Undo 的所有项目。 |
+| `unsubscribe(self, subscription_id: str) -> None` | 取消订阅并取消即将到来的通知。 |
+| `close(self) -> None` | 已使用的 SQLite 存储先关闭连接。 终止所有订阅,并拒绝随后的阅读。 |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L16)
 
@@ -513,9 +577,11 @@ ProjectSyncSnapshot
 
 **公开成员**
 
-- `subscription_id: str`
-- `project_revision: int`
-- `view: ByteSequence`
+| 声明 | 说明 |
+|---|---|
+| `subscription_id: str` | — |
+| `project_revision: int` | — |
+| `view: ByteSequence` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L10)
 
@@ -755,8 +821,10 @@ ToolAgreement
 
 **公开成员**
 
-- `revision: int`
-- `operations: list[str]`
+| 声明 | 说明 |
+|---|---|
+| `revision: int` | — |
+| `operations: list[str]` | — |
 
 **使用的** [negotiate_draft_tool](tools.md#negotiate_draft_tool)
 
@@ -778,8 +846,10 @@ ToolCapabilities
 
 **公开成员**
 
-- `revisions: Sequence[int]`
-- `operations: Sequence[ToolOperation]`
+| 声明 | 说明 |
+|---|---|
+| `revisions: Sequence[int]` | — |
+| `operations: Sequence[ToolOperation]` | — |
 
 **使用的** [encode_draft_tool_proposal_request](tools.md#encode_draft_tool_proposal_request) · [negotiate_draft_tool](tools.md#negotiate_draft_tool) · [parse_draft_tool_description](tools.md#parse_draft_tool_description)
 
@@ -801,9 +871,11 @@ ToolOperation
 
 **公开成员**
 
-- `operation: str`
-- `target: str`
-- `requiredHostFeatures: Sequence[str]`
+| 声明 | 说明 |
+|---|---|
+| `operation: str` | — |
+| `target: str` | — |
+| `requiredHostFeatures: Sequence[str]` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L13)
 
@@ -823,10 +895,12 @@ ToolProposalRequest
 
 **公开成员**
 
-- `revision: int`
-- `operation: str`
-- `target: str`
-- `input: object`
+| 声明 | 说明 |
+|---|---|
+| `revision: int` | — |
+| `operation: str` | — |
+| `target: str` | — |
+| `input: object` | — |
 
 **使用的** [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request)
 

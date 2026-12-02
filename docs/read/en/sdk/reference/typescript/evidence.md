@@ -10,6 +10,37 @@ Check capabilities and reproducibility
 
 [Binding index](README.md)
 
+| API | When to use | What you get |
+|---|---|---|
+| [authorDraftEvidence](#authordraftevidence) | Attach evidence to the project and identify what it describes. | Bind evidence to the source and specify its role when adding it to the package. |
+| [checkImplementationOffer](#checkimplementationoffer) | Choose an implementation that meets the required operation and conditions. | Inspect each requirement for a named offer or select the first fully matching offer in declaration order. |
+| [describeCapabilities](#describecapabilities) | Discover SDK capabilities when an application starts. | Read this binding's declared operations and conditions as UTF-8. |
+| [DraftEvidenceInput](#draftevidenceinput) | Attach evidence to the project and identify what it describes. | Bind evidence to the source and specify its role when adding it to the package. |
+| [EqualityObserver](#equalityobserver) | Recheck a reproducibility report against actual data. | Evaluate the match conditions using verified references. |
+| [ImplementationOfferRequest](#implementationofferrequest) | Choose an implementation that meets the required operation and conditions. | Inspect each requirement for a named offer or select the first fully matching offer in declaration order. |
+| [ImplementationOfferRequirement](#implementationofferrequirement) | Choose an implementation that meets the required operation and conditions. | Inspect each requirement for a named offer or select the first fully matching offer in declaration order. |
+| [inspectImplementationProfile](#inspectimplementationprofile) | Find out what another app declares it supports. | Inspect its profile and local references to identify candidate capabilities. |
+| [inspectImplementationProfileEvidence](#inspectimplementationprofileevidence) | Check the structure and references of evidence supporting a capability claim. | Graph inspection follows relationships inside the document. Supply the external evidence when checking an implementation profile. |
+| [inspectPackagedObservationAvailability](#inspectpackagedobservationavailability) | Check whether the assets used for a reproducibility observation are available. | Match observation references to the evidence and see which assets the package provides. |
+| [ObservationEvidenceOptions](#observationevidenceoptions) | Recheck a package observation using specified evidence. | Get a recomputed result from the package references and supplied external materials. |
+| [PackagedObservationEvidenceOptions](#packagedobservationevidenceoptions) | Recheck a package observation using specified evidence. | Get a recomputed result from the package references and supplied external materials. |
+| [PackageEvidenceRole](#packageevidencerole) | Attach evidence to the project and identify what it describes. | Bind evidence to the source and specify its role when adding it to the package. |
+| [PcmComparisonUnavailableError](#pcmcomparisonunavailableerror) | Explain why two recordings cannot be compared | Inspect the mismatched sample rates, channel counts or frame counts of the two operands. |
+| [pcmWaveS16leDecoder](#pcmwaves16ledecoder) | Identify the decoder used for a WAVE recording | Store this identifier in decodedAudio.decoderDescription for the corresponding bit depth. |
+| [pcmWaveS24leDecoder](#pcmwaves24ledecoder) | Identify the decoder used for a WAVE recording | Store this identifier in decodedAudio.decoderDescription for the corresponding bit depth. |
+| [recomputeImplementationObservationEquality](#recomputeimplementationobservationequality) | Recheck a reproducibility report against actual data. | Evaluate the match conditions using verified references. |
+| [recomputeImplementationObservationPcm](#recomputeimplementationobservationpcm) | Measure the difference between recordings of different bit depths | Compare 16- and 24-bit WAVE recordings on the same amplitude scale for peak or RMS error. |
+| [recomputePackagedObservation](#recomputepackagedobservation) | Recheck a package observation using specified evidence. | Get a recomputed result from the package references and supplied external materials. |
+| [recordPackagedEqualityObservation](#recordpackagedequalityobservation) | Record whether local assets match in the current observation. | Run the comparison under the supported fixed-version conditions and record its result. |
+| [selectOffer](#selectoffer) | Choose an implementation that meets the required operation and conditions. | Inspect each requirement for a named offer or select the first fully matching offer in declaration order. |
+| [validateReproducibilityGraph](#validatereproducibilitygraph) | Check the structure and references of evidence supporting a capability claim. | Graph inspection follows relationships inside the document. Supply the external evidence when checking an implementation profile. |
+| [verifyDraftEvidence](#verifydraftevidence) | Verify that external evidence describes the intended material. | Compare material identities to identify the evidence target. |
+| [verifyImplementationObservationBindings](#verifyimplementationobservationbindings) | Check whether the assets used for a reproducibility observation are available. | Match observation references to the evidence and see which assets the package provides. |
+| [verifyPackagedPcmAudit](#verifypackagedpcmaudit) | Inspect the PCM audit delivered with a project. | Verify the audit records and their provenance against the target package. |
+| [verifyPackagedPcmAuditOrigins](#verifypackagedpcmauditorigins) | Inspect the PCM audit delivered with a project. | Verify the audit records and their provenance against the target package. |
+| [verifyPcmAuditRecord](#verifypcmauditrecord) | Verify the target and conditions of an audio comparison audit. | Check a record or a set of target ranges. Editing samples requires a separate audio operation. |
+| [verifyPcmAuditScope](#verifypcmauditscope) | Verify the target and conditions of an audio comparison audit. | Check a record or a set of target ranges. Editing samples requires a separate audio operation. |
+
 ## authorDraftEvidence
 
 [JA](../../../../ja/sdk/reference/typescript/evidence.md#authordraftevidence) · [ES](../../../../es/sdk/reference/typescript/evidence.md#authordraftevidence) · [ZH](../../../../zh/sdk/reference/typescript/evidence.md#authordraftevidence)
@@ -92,9 +123,11 @@ DraftEvidenceInput
 
 **Public members**
 
-- `kind: "generation-context" | "reproducibility-claim"`
-- `id: string`
-- `historyId?: string`
+| Declaration | Description |
+|---|---|
+| `kind: "generation-context" \| "reproducibility-claim"` | — |
+| `id: string` | — |
+| `historyId?: string` | — |
 
 **Used by** [authorDraftEvidence](evidence.md#authordraftevidence)
 
@@ -116,11 +149,13 @@ EqualityObserver
 
 **Public members**
 
-- `observationId: string`
-- `environmentId: string`
-- `observer: string`
-- `operatingSystem: string`
-- `architecture: string`
+| Declaration | Description |
+|---|---|
+| `observationId: string` | — |
+| `environmentId: string` | — |
+| `observer: string` | — |
+| `operatingSystem: string` | — |
+| `architecture: string` | — |
 
 **Used by** [recordPackagedEqualityObservation](evidence.md#recordpackagedequalityobservation)
 
@@ -142,8 +177,10 @@ ImplementationOfferRequest
 
 **Public members**
 
-- `requirements: readonly ImplementationOfferRequirement[]`
-- `limits?: Limits`
+| Declaration | Description |
+|---|---|
+| `requirements: readonly ImplementationOfferRequirement[]` | — |
+| `limits?: Limits` | — |
 
 **Used by** [checkImplementationOffer](evidence.md#checkimplementationoffer) · [selectOffer](evidence.md#selectoffer)
 
@@ -165,12 +202,14 @@ ImplementationOfferRequirement
 
 **Public members**
 
-- `module: string`
-- `moduleVersion?: string`
-- `family: string`
-- `version: string`
-- `action: string`
-- `featureIds?: readonly string[]`
+| Declaration | Description |
+|---|---|
+| `module: string` | — |
+| `moduleVersion?: string` | — |
+| `family: string` | — |
+| `version: string` | — |
+| `action: string` | — |
+| `featureIds?: readonly string[]` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1274)
 
@@ -258,9 +297,11 @@ ObservationEvidenceOptions
 
 **Public members**
 
-- `includeDependencies?: boolean`
-- `includeProcessResources?: boolean`
-- `includeObservationEnvironmentResources?: boolean`
+| Declaration | Description |
+|---|---|
+| `includeDependencies?: boolean` | — |
+| `includeProcessResources?: boolean` | — |
+| `includeObservationEnvironmentResources?: boolean` | — |
 
 **Used by** [inspectPackagedObservationAvailability](evidence.md#inspectpackagedobservationavailability) · [recomputeImplementationObservationEquality](evidence.md#recomputeimplementationobservationequality) · [recomputeImplementationObservationPcm](evidence.md#recomputeimplementationobservationpcm) · [verifyPcmAuditScope](evidence.md#verifypcmauditscope)
 
@@ -282,7 +323,9 @@ PackagedObservationEvidenceOptions
 
 **Public members**
 
-- `externalResources?: ReadonlyMap<string, Uint8Array>`
+| Declaration | Description |
+|---|---|
+| `externalResources?: ReadonlyMap<string, Uint8Array>` | — |
 
 **Used by** [recomputePackagedObservation](evidence.md#recomputepackagedobservation) · [verifyPackagedPcmAudit](evidence.md#verifypackagedpcmaudit)
 
@@ -324,8 +367,10 @@ PcmComparisonUnavailableError
 
 **Public members**
 
-- `constructor(message: string, readonly verifiedEvidence: Awaited<ReturnType<typeof verifyImplementationObservationBindings>>, readonly mismatch: Readonly<{ field: "sampleRateHz" | "audioChannels" | "comparedFrames"; subject: number; reference: number }>, readonly externallySuppliedResourceIds: readonly string[] = Object.freeze([]), readonly packageIdentity?: ArtifactIdentity): PcmComparisonUnavailableError`
-- `toAuditRecord({ includePackageIdentity = true } = {}): Readonly<{ observationId: string; claimId: string; reportedStatus: string; reportedBasis: string; evidenceScope: Readonly<{ includeDependencies: boolean; includeProcessResources: boolean; includeObservationEnvironmentResources: boolean; }>; ... 8 more ...; reportIdentity: Readonly<...>; }>` — Keep the conditions that are not able to perform the audio comparison in the audit record. Describe this local check without embedding original report or resource bytes.
+| Declaration | Description |
+|---|---|
+| `constructor(message: string, readonly verifiedEvidence: Awaited<ReturnType<typeof verifyImplementationObservationBindings>>, readonly mismatch: Readonly<{ field: "sampleRateHz" \| "audioChannels" \| "comparedFrames"; subject: number; reference: number }>, readonly externallySuppliedResourceIds: readonly string[] = Object.freeze([]), readonly packageIdentity?: ArtifactIdentity): PcmComparisonUnavailableError` | — |
+| `toAuditRecord({ includePackageIdentity = true } = {}): Readonly<{ observationId: string; claimId: string; reportedStatus: string; reportedBasis: string; evidenceScope: Readonly<{ includeDependencies: boolean; includeProcessResources: boolean; includeObservationEnvironmentResources: boolean; }>; ... 8 more ...; reportIdentity: Readonly<...>; }>` | Keep the conditions that are not able to perform the audio comparison in the audit record. Describe this local check without embedding original report or resource bytes. |
 
 [Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L944) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations)
 

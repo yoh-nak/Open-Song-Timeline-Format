@@ -1,7 +1,6 @@
 import { describeExport } from "./api_reference_ts.mjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -70,20 +69,6 @@ const sections = [
   ["TypeScript / JavaScript · storage/sqlite", tsExports(sqlite)],
   ["Python · ostf_sdk", JSON.parse(py.stdout)],
 ];
-const lines = ["# OSTF SDK public API index", "",
-  "[![English](../docs/images/nav/lang-en.svg)](../docs/read/en/sdk/PUBLIC_API_INDEX.md) [![日本語](../docs/images/nav/lang-ja.svg)](../docs/read/ja/sdk/PUBLIC_API_INDEX.md) [![Español](../docs/images/nav/lang-es.svg)](../docs/read/es/sdk/PUBLIC_API_INDEX.md) [![简体中文](../docs/images/nav/lang-zh.svg)](../docs/read/zh/sdk/PUBLIC_API_INDEX.md)", "",
-  "[Illustrated reference by programming language](reference/README.md) · Start with a musical task or select a name to read when to use it, what it gives you, and its declaration. The TypeScript index includes type-only exports. The Python index covers the names in `ostf_sdk.__all__`. [Operation semantics, limitations and examples](API_REFERENCE.md)", ""];
-for (const [title, rows] of sections) {
-  lines.push("## " + title, "", "| Public name | Declaration |", "|---|---|");
-  for (const [name, path, line] of rows.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)) {
-    lines.push("| `" + name + "` | [" + path.split("/").at(-1) + "](" + path + "#L" + line + ") |");
-  }
-  lines.push("");
-}
-const index = join(root, "PUBLIC_API_INDEX.md");
-const output = lines.join("\n");
-if (mode === "--write") await writeFile(index, output);
-else assert.ok((await readFile(index, "utf8")).replaceAll("\r\n", "\n") === output, "Public API index differs from source declarations");
 const guide = spawnSync(python, ["-I", "-X", "utf8", join(root, "../tools/build_api_reference.py"), ...(mode ? [mode] : [])], {
   input: JSON.stringify(sections), encoding: "utf8", maxBuffer: 8 * 1024 * 1024
 });

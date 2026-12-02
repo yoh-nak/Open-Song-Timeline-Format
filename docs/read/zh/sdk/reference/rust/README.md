@@ -13,7 +13,7 @@
 
 [Rust · preview 手册](../../rust/README.md)
 
-[OSTF 全景图](../../../../../OVERVIEW.zh.md) · [按规范领域查找](#by-area)
+[OSTF 全景图](../../../../../OVERVIEW.zh.md) · [按规范领域查找](#by-area) · [A–Z](#公開名一覧--az)
 
 <a id="原本の範囲をコピーする--copy-a-bounded-range"></a>
 ## 复制有限范围
@@ -33,19 +33,22 @@ fn main() -> Result<(), ByteError> {
 <a id="目的から探す--by-task"></a>
 ## 按用途查找
 
-| 目标 | 首先调用的 API |
-|---|---|
-| 显示所选乐段的演奏时长。 | [elapsed_score_seconds](score.md#elapsed_score_seconds) |
-| 用 Rust 打开乐谱并列出曲式与各轨音符。 | [inspect_score_overview](score.md#inspect_score_overview) |
-| 查看有反复和跳转的歌曲中各小节的演奏顺序。 | [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route) |
-| 提取或复用前核对 Manifest 声明与实际文件。 | [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) |
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [elapsed_score_seconds](score.md#elapsed_score_seconds) | 显示所选乐段的演奏时长。 | 返回两个乐谱 tick 之间的秒数，并计入速度变化。在 480 PPQ 下，一拍 120 BPM 加一拍 60 BPM 共 1.5 秒。 |
+| [inspect_score_overview](score.md#inspect_score_overview) | 用 Rust 打开乐谱并列出曲式与各轨音符。 | 利用曲名、PPQ、速度、拍号、区段、轨道和片段概要构建视图。 |
+| [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route) | 查看有反复和跳转的歌曲中各小节的演奏顺序。 | 根据已保存有限演奏计划中的 Visit 和区间顺序，将原谱位置与演奏顺序对应起来。 |
+| [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) | 提取或复用前核对 Manifest 声明与实际文件。 | 根据成员与声明的核对结果读取乐谱或显式绑定的资源。 |
 
 <a id="分野別の全項目--all-entries-by-topic"></a>
 ### 按主题列出所有条目
 
-- [打开工程并解析资源](archive.md) (17)
-- [读取乐谱、音符、时间与编辑历史](score.md) (22)
-- [保留原始字节并查看诊断](bytes.md) (3)
+| 主题 | API |
+|---|---|
+| [打开工程并解析资源](archive.md) | 17 |
+| [读取乐谱、音符、时间与编辑历史](score.md) | 22 |
+| [保留原始字节并查看诊断](bytes.md) | 3 |
+
 
 <a id="by-area"></a>
 ## 按领域
@@ -56,111 +59,120 @@ fn main() -> Result<(), ByteError> {
 
 [查看该领域在全景图中的位置](../../../../../OVERVIEW.zh.md#core)
 
-- [elapsed_sample_frames](score.md#elapsed_sample_frames)
-- [elapsed_score_seconds](score.md#elapsed_score_seconds)
-- [inspect_score_overview](score.md#inspect_score_overview)
-- [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route)
-- [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
-- [OstfpPreparedSegment](archive.md#ostfppreparedsegment)
-- [OstfpPreparedVisit](archive.md#ostfppreparedvisit)
-- [SampleFrameFraction](score.md#sampleframefraction)
-- [ScoreClipOverview](score.md#scoreclipoverview)
-- [ScoreKeyChangeOverview](score.md#scorekeychangeoverview)
-- [ScoreKeyOverview](score.md#scorekeyoverview)
-- [ScoreKeyState](score.md#scorekeystate)
-- [ScoreMeterOverview](score.md#scoremeteroverview)
-- [ScoreNoteOverview](score.md#scorenoteoverview)
-- [ScoreNoteTarget](score.md#scorenotetarget)
-- [ScoreOverview](score.md#scoreoverview)
-- [ScorePerformancePlanRoute](score.md#scoreperformanceplanroute)
-- [ScoreSectionOverview](score.md#scoresectionoverview)
-- [ScoreSpecialTrackOverview](score.md#scorespecialtrackoverview)
-- [ScoreSpecialTrackTarget](score.md#scorespecialtracktarget)
-- [ScoreTempoOverview](score.md#scoretempooverview)
-- [ScoreTrackOverview](score.md#scoretrackoverview)
-- [ScoreVisitPart](score.md#scorevisitpart)
-- [SuppliedCoreResource](score.md#suppliedcoreresource)
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [elapsed_sample_frames](score.md#elapsed_sample_frames) | 将乐谱区间换算为缓冲区长度。 | 以既约分数取得指定采样率下的经过帧数，由宿主决定舍入方式。 |
+| [elapsed_score_seconds](score.md#elapsed_score_seconds) | 显示所选乐段的演奏时长。 | 返回两个乐谱 tick 之间的秒数，并计入速度变化。在 480 PPQ 下，一拍 120 BPM 加一拍 60 BPM 共 1.5 秒。 |
+| [inspect_score_overview](score.md#inspect_score_overview) | 用 Rust 打开乐谱并列出曲式与各轨音符。 | 利用曲名、PPQ、速度、拍号、区段、轨道和片段概要构建视图。 |
+| [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route) | 查看有反复和跳转的歌曲中各小节的演奏顺序。 | 根据已保存有限演奏计划中的 Visit 和区间顺序，将原谱位置与演奏顺序对应起来。 |
+| [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource) | 按 ID 检查收到的文件是否匹配独立 Core 资源 | 读取保存的 URI 与所供字节的哈希；不匹配时返回诊断。 |
+| [OstfpPreparedSegment](archive.md#ostfppreparedsegment) | 在跳转前后将播放光标对应回原谱位置。 | 用区间在原谱和演奏上的起点及长度换算位置。 |
+| [OstfpPreparedVisit](archive.md#ostfppreparedvisit) | 同一小节经过两次时，识别当前是哪一次。 | 根据 Visit ID 判断演奏顺序中的当前通次。 |
+| [SampleFrameFraction](score.md#sampleframefraction) | 将乐谱区间换算为缓冲区长度。 | 以既约分数取得指定采样率下的经过帧数，由宿主决定舍入方式。 |
+| [ScoreClipOverview](score.md#scoreclipoverview) | 在编曲界面放置片段并列出其中音符。 | 查看片段标识、起点、长度及所含音符。 |
+| [ScoreKeyChangeOverview](score.md#scorekeychangeoverview) | 在时间线显示歌曲中途的转调。 | 查看各变更位置与从该处生效的调。 |
+| [ScoreKeyOverview](score.md#scorekeyoverview) | 查看歌曲的调性是否已确定。 | 区分显式声明的状态，使用已提供的主音和调式。 |
+| [ScoreKeyState](score.md#scorekeystate) | 查看歌曲的调性是否已确定。 | 区分显式声明的状态，使用已提供的主音和调式。 |
+| [ScoreMeterOverview](score.md#scoremeteroverview) | 随拍号变化绘制拍和小节参考线。 | 取得生效位置及拍号的分子和分母。 |
+| [ScoreNoteOverview](score.md#scorenoteoverview) | 分别在钢琴卷帘与打击乐轨上绘制音符。 | 读取音符位置、时长和发音目标，区分音高与打击乐声音槽。 |
+| [ScoreNoteTarget](score.md#scorenotetarget) | 分别在钢琴卷帘与打击乐轨上绘制音符。 | 读取音符位置、时长和发音目标，区分音高与打击乐声音槽。 |
+| [ScoreOverview](score.md#scoreoverview) | 用 Rust 打开乐谱并列出曲式与各轨音符。 | 利用曲名、PPQ、速度、拍号、区段、轨道和片段概要构建视图。 |
+| [ScorePerformancePlanRoute](score.md#scoreperformanceplanroute) | 查看有反复和跳转的歌曲中各小节的演奏顺序。 | 根据已保存有限演奏计划中的 Visit 和区间顺序，将原谱位置与演奏顺序对应起来。 |
+| [ScoreSectionOverview](score.md#scoresectionoverview) | 在时间线上显示前奏、副歌等区段。 | 按区段 ID、名称、起点和长度确定标签及范围。 |
+| [ScoreSpecialTrackOverview](score.md#scorespecialtrackoverview) | 区分歌词、声部等专用轨道和普通音符轨道。 | 识别专用轨道类型以及它引用的文档、声部或轨道。 |
+| [ScoreSpecialTrackTarget](score.md#scorespecialtracktarget) | 区分歌词、声部等专用轨道和普通音符轨道。 | 识别专用轨道类型以及它引用的文档、声部或轨道。 |
+| [ScoreTempoOverview](score.md#scoretempooverview) | 在速度轨上放置速度切换点。 | 读取生效 tick 和从该处起的 BPM。 |
+| [ScoreTrackOverview](score.md#scoretrackoverview) | 从轨道列表中查找某个声部所属的片段。 | 一并读取轨道 ID、名称及所属片段。 |
+| [ScoreVisitPart](score.md#scorevisitpart) | 检查仅在第二遍反复时更改演奏指令的声部。 | 读取该 Visit 的目标轨道、演奏方式、已指定的角色及被替代的指令。 |
+| [SuppliedCoreResource](score.md#suppliedcoreresource) | 按 ID 检查收到的文件是否匹配独立 Core 资源 | 读取保存的 URI 与所供字节的哈希；不匹配时返回诊断。 |
 
 ### OSTFP
 
 [查看该领域在全景图中的位置](../../../../../OVERVIEW.zh.md#project)
 
-- [decode_ostfp_manifest_json](archive.md#decode_ostfp_manifest_json)
-- [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings)
-- [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix)
-- [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip)
-- [inspect_ostfp_zip](archive.md#inspect_ostfp_zip)
-- [inspect_ostfp_zip32](archive.md#inspect_ostfp_zip32)
-- [OstfpManifestProjection](archive.md#ostfpmanifestprojection)
-- [OstfpMemberDeclaration](archive.md#ostfpmemberdeclaration)
-- [OstfpPrefixInspection](archive.md#ostfpprefixinspection)
-- [OstfpPreparedSegment](archive.md#ostfppreparedsegment)
-- [OstfpPreparedVisit](archive.md#ostfppreparedvisit)
-- [OstfpStoredMember](archive.md#ostfpstoredmember)
-- [OstfpStoredZipInspection](archive.md#ostfpstoredzipinspection)
-- [OstfpVerifiedBindings](archive.md#ostfpverifiedbindings)
-- [verify_ostfp_manifest_members](archive.md#verify_ostfp_manifest_members)
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [decode_ostfp_manifest_json](archive.md#decode_ostfp_manifest_json) | 从 ZIP 的 Manifest 找到乐谱与素材。 | 使用严格解析的声明核对包成员与资源绑定。 |
+| [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) | 提取或复用前核对 Manifest 声明与实际文件。 | 根据成员与声明的核对结果读取乐谱或显式绑定的资源。 |
+| [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix) | 在文件类型识别阶段检查 OSTFP 的起始布局。 | 得到开头 mimetype 与 Manifest 的识别结果；全部成员的一致性需另行验证。 |
+| [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip) | 读取 ZIP 中的乐谱和素材，并核对文件头与数据。 | 按归档类型选择 ZIP32 存储、ZIP32 Deflate 或受支持的 ZIP64 入口，取得已检查的成员。 |
+| [inspect_ostfp_zip](archive.md#inspect_ostfp_zip) | 读取 ZIP 中的乐谱和素材，并核对文件头与数据。 | 按归档类型选择 ZIP32 存储、ZIP32 Deflate 或受支持的 ZIP64 入口，取得已检查的成员。 |
+| [inspect_ostfp_zip32](archive.md#inspect_ostfp_zip32) | 读取 ZIP 中的乐谱和素材，并核对文件头与数据。 | 按归档类型选择 ZIP32 存储、ZIP32 Deflate 或受支持的 ZIP64 入口，取得已检查的成员。 |
+| [OstfpManifestProjection](archive.md#ostfpmanifestprojection) | 从 ZIP 的 Manifest 找到乐谱与素材。 | 使用严格解析的声明核对包成员与资源绑定。 |
+| [OstfpMemberDeclaration](archive.md#ostfpmemberdeclaration) | 查找 ZIP 中某个文件的位置和大小。 | 按路径识别成员，以便读取或与声明比对。 |
+| [OstfpPrefixInspection](archive.md#ostfpprefixinspection) | 在文件类型识别阶段检查 OSTFP 的起始布局。 | 得到开头 mimetype 与 Manifest 的识别结果；全部成员的一致性需另行验证。 |
+| [OstfpPreparedSegment](archive.md#ostfppreparedsegment) | 在跳转前后将播放光标对应回原谱位置。 | 用区间在原谱和演奏上的起点及长度换算位置。 |
+| [OstfpPreparedVisit](archive.md#ostfppreparedvisit) | 同一小节经过两次时，识别当前是哪一次。 | 根据 Visit ID 判断演奏顺序中的当前通次。 |
+| [OstfpStoredMember](archive.md#ostfpstoredmember) | 查找 ZIP 中某个文件的位置和大小。 | 按路径识别成员，以便读取或与声明比对。 |
+| [OstfpStoredZipInspection](archive.md#ostfpstoredzipinspection) | 读取 ZIP 中的乐谱和素材，并核对文件头与数据。 | 按归档类型选择 ZIP32 存储、ZIP32 Deflate 或受支持的 ZIP64 入口，取得已检查的成员。 |
+| [OstfpVerifiedBindings](archive.md#ostfpverifiedbindings) | 提取或复用前核对 Manifest 声明与实际文件。 | 根据成员与声明的核对结果读取乐谱或显式绑定的资源。 |
+| [verify_ostfp_manifest_members](archive.md#verify_ostfp_manifest_members) | 提取或复用前核对 Manifest 声明与实际文件。 | 根据成员与声明的核对结果读取乐谱或显式绑定的资源。 |
 
 <a id="distributed-session"></a>
 ### 分布式会议
 
 [查看该领域在全景图中的位置](../../../../../OVERVIEW.zh.md#session)
 
-- [OstfpPreparedRoute](archive.md#ostfppreparedroute)
-- [OstfpPreparedRouteDetails](archive.md#ostfppreparedroutedetails)
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [OstfpPreparedRoute](archive.md#ostfppreparedroute) | 准备会话时选择演奏路径。 | 读取已保存的路径声明，为确定起始位置和路径提供依据。 |
+| [OstfpPreparedRouteDetails](archive.md#ostfppreparedroutedetails) | 准备会话时选择演奏路径。 | 读取已保存的路径声明，为确定起始位置和路径提供依据。 |
 
 <a id="sdk-utilities"></a>
 ### SDK 通用功能
 
 [查看该领域在全景图中的位置](../../../../../OVERVIEW.zh.md#sdk)
 
-- [ByteError](bytes.md#byteerror)
-- [ByteSequence](bytes.md#bytesequence)
-- [sha256](bytes.md#sha256)
-
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [ByteError](bytes.md#byteerror) | 按读取失败原因分别处理错误。 | 用稳定的诊断码区分超过上限、输入无效等错误，决定如何说明或重试。 |
+| [ByteSequence](bytes.md#bytesequence) | 检查或编辑文档时保留原始字节。 | 在指定上限内保留原始字节，以后可按区间读取。 |
+| [sha256](bytes.md#sha256) | 在 Rust 中计算摘要以核对原始素材。 | 取得 32 字节的 SHA-256 摘要，与已知摘要比较。 |
 
 <a id="公開名一覧--az"></a>
 ## 公开名称索引
 
-- [ByteError](bytes.md#byteerror) — 按读取失败原因分别处理错误。
-- [ByteSequence](bytes.md#bytesequence) — 检查或编辑文档时保留原始字节。
-- [decode_ostfp_manifest_json](archive.md#decode_ostfp_manifest_json) — 从 ZIP 的 Manifest 找到乐谱与素材。
-- [elapsed_sample_frames](score.md#elapsed_sample_frames) — 将乐谱区间换算为缓冲区长度。
-- [elapsed_score_seconds](score.md#elapsed_score_seconds) — 显示所选乐段的演奏时长。
-- [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) — 提取或复用前核对 Manifest 声明与实际文件。
-- [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix) — 在文件类型识别阶段检查 OSTFP 的起始布局。
-- [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip) — 读取 ZIP 中的乐谱和素材，并核对文件头与数据。
-- [inspect_ostfp_zip](archive.md#inspect_ostfp_zip) — 读取 ZIP 中的乐谱和素材，并核对文件头与数据。
-- [inspect_ostfp_zip32](archive.md#inspect_ostfp_zip32) — 读取 ZIP 中的乐谱和素材，并核对文件头与数据。
-- [inspect_score_overview](score.md#inspect_score_overview) — 用 Rust 打开乐谱并列出曲式与各轨音符。
-- [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route) — 查看有反复和跳转的歌曲中各小节的演奏顺序。
-- [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource) — 按 ID 检查收到的文件是否匹配独立 Core 资源
-- [OstfpManifestProjection](archive.md#ostfpmanifestprojection) — 从 ZIP 的 Manifest 找到乐谱与素材。
-- [OstfpMemberDeclaration](archive.md#ostfpmemberdeclaration) — 查找 ZIP 中某个文件的位置和大小。
-- [OstfpPrefixInspection](archive.md#ostfpprefixinspection) — 在文件类型识别阶段检查 OSTFP 的起始布局。
-- [OstfpPreparedRoute](archive.md#ostfppreparedroute) — 准备会话时选择演奏路径。
-- [OstfpPreparedRouteDetails](archive.md#ostfppreparedroutedetails) — 准备会话时选择演奏路径。
-- [OstfpPreparedSegment](archive.md#ostfppreparedsegment) — 在跳转前后将播放光标对应回原谱位置。
-- [OstfpPreparedVisit](archive.md#ostfppreparedvisit) — 同一小节经过两次时，识别当前是哪一次。
-- [OstfpStoredMember](archive.md#ostfpstoredmember) — 查找 ZIP 中某个文件的位置和大小。
-- [OstfpStoredZipInspection](archive.md#ostfpstoredzipinspection) — 读取 ZIP 中的乐谱和素材，并核对文件头与数据。
-- [OstfpVerifiedBindings](archive.md#ostfpverifiedbindings) — 提取或复用前核对 Manifest 声明与实际文件。
-- [SampleFrameFraction](score.md#sampleframefraction) — 将乐谱区间换算为缓冲区长度。
-- [ScoreClipOverview](score.md#scoreclipoverview) — 在编曲界面放置片段并列出其中音符。
-- [ScoreKeyChangeOverview](score.md#scorekeychangeoverview) — 在时间线显示歌曲中途的转调。
-- [ScoreKeyOverview](score.md#scorekeyoverview) — 查看歌曲的调性是否已确定。
-- [ScoreKeyState](score.md#scorekeystate) — 查看歌曲的调性是否已确定。
-- [ScoreMeterOverview](score.md#scoremeteroverview) — 随拍号变化绘制拍和小节参考线。
-- [ScoreNoteOverview](score.md#scorenoteoverview) — 分别在钢琴卷帘与打击乐轨上绘制音符。
-- [ScoreNoteTarget](score.md#scorenotetarget) — 分别在钢琴卷帘与打击乐轨上绘制音符。
-- [ScoreOverview](score.md#scoreoverview) — 用 Rust 打开乐谱并列出曲式与各轨音符。
-- [ScorePerformancePlanRoute](score.md#scoreperformanceplanroute) — 查看有反复和跳转的歌曲中各小节的演奏顺序。
-- [ScoreSectionOverview](score.md#scoresectionoverview) — 在时间线上显示前奏、副歌等区段。
-- [ScoreSpecialTrackOverview](score.md#scorespecialtrackoverview) — 区分歌词、声部等专用轨道和普通音符轨道。
-- [ScoreSpecialTrackTarget](score.md#scorespecialtracktarget) — 区分歌词、声部等专用轨道和普通音符轨道。
-- [ScoreTempoOverview](score.md#scoretempooverview) — 在速度轨上放置速度切换点。
-- [ScoreTrackOverview](score.md#scoretrackoverview) — 从轨道列表中查找某个声部所属的片段。
-- [ScoreVisitPart](score.md#scorevisitpart) — 检查仅在第二遍反复时更改演奏指令的声部。
-- [sha256](bytes.md#sha256) — 在 Rust 中计算摘要以核对原始素材。
-- [SuppliedCoreResource](score.md#suppliedcoreresource) — 按 ID 检查收到的文件是否匹配独立 Core 资源
-- [verify_ostfp_manifest_members](archive.md#verify_ostfp_manifest_members) — 提取或复用前核对 Manifest 声明与实际文件。
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [ByteError](bytes.md#byteerror) | 按读取失败原因分别处理错误。 | 用稳定的诊断码区分超过上限、输入无效等错误，决定如何说明或重试。 |
+| [ByteSequence](bytes.md#bytesequence) | 检查或编辑文档时保留原始字节。 | 在指定上限内保留原始字节，以后可按区间读取。 |
+| [decode_ostfp_manifest_json](archive.md#decode_ostfp_manifest_json) | 从 ZIP 的 Manifest 找到乐谱与素材。 | 使用严格解析的声明核对包成员与资源绑定。 |
+| [elapsed_sample_frames](score.md#elapsed_sample_frames) | 将乐谱区间换算为缓冲区长度。 | 以既约分数取得指定采样率下的经过帧数，由宿主决定舍入方式。 |
+| [elapsed_score_seconds](score.md#elapsed_score_seconds) | 显示所选乐段的演奏时长。 | 返回两个乐谱 tick 之间的秒数，并计入速度变化。在 480 PPQ 下，一拍 120 BPM 加一拍 60 BPM 共 1.5 秒。 |
+| [inspect_ostfp_manifest_bindings](archive.md#inspect_ostfp_manifest_bindings) | 提取或复用前核对 Manifest 声明与实际文件。 | 根据成员与声明的核对结果读取乐谱或显式绑定的资源。 |
+| [inspect_ostfp_prefix](archive.md#inspect_ostfp_prefix) | 在文件类型识别阶段检查 OSTFP 的起始布局。 | 得到开头 mimetype 与 Manifest 的识别结果；全部成员的一致性需另行验证。 |
+| [inspect_ostfp_stored_zip](archive.md#inspect_ostfp_stored_zip) | 读取 ZIP 中的乐谱和素材，并核对文件头与数据。 | 按归档类型选择 ZIP32 存储、ZIP32 Deflate 或受支持的 ZIP64 入口，取得已检查的成员。 |
+| [inspect_ostfp_zip](archive.md#inspect_ostfp_zip) | 读取 ZIP 中的乐谱和素材，并核对文件头与数据。 | 按归档类型选择 ZIP32 存储、ZIP32 Deflate 或受支持的 ZIP64 入口，取得已检查的成员。 |
+| [inspect_ostfp_zip32](archive.md#inspect_ostfp_zip32) | 读取 ZIP 中的乐谱和素材，并核对文件头与数据。 | 按归档类型选择 ZIP32 存储、ZIP32 Deflate 或受支持的 ZIP64 入口，取得已检查的成员。 |
+| [inspect_score_overview](score.md#inspect_score_overview) | 用 Rust 打开乐谱并列出曲式与各轨音符。 | 利用曲名、PPQ、速度、拍号、区段、轨道和片段概要构建视图。 |
+| [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route) | 查看有反复和跳转的歌曲中各小节的演奏顺序。 | 根据已保存有限演奏计划中的 Visit 和区间顺序，将原谱位置与演奏顺序对应起来。 |
+| [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource) | 按 ID 检查收到的文件是否匹配独立 Core 资源 | 读取保存的 URI 与所供字节的哈希；不匹配时返回诊断。 |
+| [OstfpManifestProjection](archive.md#ostfpmanifestprojection) | 从 ZIP 的 Manifest 找到乐谱与素材。 | 使用严格解析的声明核对包成员与资源绑定。 |
+| [OstfpMemberDeclaration](archive.md#ostfpmemberdeclaration) | 查找 ZIP 中某个文件的位置和大小。 | 按路径识别成员，以便读取或与声明比对。 |
+| [OstfpPrefixInspection](archive.md#ostfpprefixinspection) | 在文件类型识别阶段检查 OSTFP 的起始布局。 | 得到开头 mimetype 与 Manifest 的识别结果；全部成员的一致性需另行验证。 |
+| [OstfpPreparedRoute](archive.md#ostfppreparedroute) | 准备会话时选择演奏路径。 | 读取已保存的路径声明，为确定起始位置和路径提供依据。 |
+| [OstfpPreparedRouteDetails](archive.md#ostfppreparedroutedetails) | 准备会话时选择演奏路径。 | 读取已保存的路径声明，为确定起始位置和路径提供依据。 |
+| [OstfpPreparedSegment](archive.md#ostfppreparedsegment) | 在跳转前后将播放光标对应回原谱位置。 | 用区间在原谱和演奏上的起点及长度换算位置。 |
+| [OstfpPreparedVisit](archive.md#ostfppreparedvisit) | 同一小节经过两次时，识别当前是哪一次。 | 根据 Visit ID 判断演奏顺序中的当前通次。 |
+| [OstfpStoredMember](archive.md#ostfpstoredmember) | 查找 ZIP 中某个文件的位置和大小。 | 按路径识别成员，以便读取或与声明比对。 |
+| [OstfpStoredZipInspection](archive.md#ostfpstoredzipinspection) | 读取 ZIP 中的乐谱和素材，并核对文件头与数据。 | 按归档类型选择 ZIP32 存储、ZIP32 Deflate 或受支持的 ZIP64 入口，取得已检查的成员。 |
+| [OstfpVerifiedBindings](archive.md#ostfpverifiedbindings) | 提取或复用前核对 Manifest 声明与实际文件。 | 根据成员与声明的核对结果读取乐谱或显式绑定的资源。 |
+| [SampleFrameFraction](score.md#sampleframefraction) | 将乐谱区间换算为缓冲区长度。 | 以既约分数取得指定采样率下的经过帧数，由宿主决定舍入方式。 |
+| [ScoreClipOverview](score.md#scoreclipoverview) | 在编曲界面放置片段并列出其中音符。 | 查看片段标识、起点、长度及所含音符。 |
+| [ScoreKeyChangeOverview](score.md#scorekeychangeoverview) | 在时间线显示歌曲中途的转调。 | 查看各变更位置与从该处生效的调。 |
+| [ScoreKeyOverview](score.md#scorekeyoverview) | 查看歌曲的调性是否已确定。 | 区分显式声明的状态，使用已提供的主音和调式。 |
+| [ScoreKeyState](score.md#scorekeystate) | 查看歌曲的调性是否已确定。 | 区分显式声明的状态，使用已提供的主音和调式。 |
+| [ScoreMeterOverview](score.md#scoremeteroverview) | 随拍号变化绘制拍和小节参考线。 | 取得生效位置及拍号的分子和分母。 |
+| [ScoreNoteOverview](score.md#scorenoteoverview) | 分别在钢琴卷帘与打击乐轨上绘制音符。 | 读取音符位置、时长和发音目标，区分音高与打击乐声音槽。 |
+| [ScoreNoteTarget](score.md#scorenotetarget) | 分别在钢琴卷帘与打击乐轨上绘制音符。 | 读取音符位置、时长和发音目标，区分音高与打击乐声音槽。 |
+| [ScoreOverview](score.md#scoreoverview) | 用 Rust 打开乐谱并列出曲式与各轨音符。 | 利用曲名、PPQ、速度、拍号、区段、轨道和片段概要构建视图。 |
+| [ScorePerformancePlanRoute](score.md#scoreperformanceplanroute) | 查看有反复和跳转的歌曲中各小节的演奏顺序。 | 根据已保存有限演奏计划中的 Visit 和区间顺序，将原谱位置与演奏顺序对应起来。 |
+| [ScoreSectionOverview](score.md#scoresectionoverview) | 在时间线上显示前奏、副歌等区段。 | 按区段 ID、名称、起点和长度确定标签及范围。 |
+| [ScoreSpecialTrackOverview](score.md#scorespecialtrackoverview) | 区分歌词、声部等专用轨道和普通音符轨道。 | 识别专用轨道类型以及它引用的文档、声部或轨道。 |
+| [ScoreSpecialTrackTarget](score.md#scorespecialtracktarget) | 区分歌词、声部等专用轨道和普通音符轨道。 | 识别专用轨道类型以及它引用的文档、声部或轨道。 |
+| [ScoreTempoOverview](score.md#scoretempooverview) | 在速度轨上放置速度切换点。 | 读取生效 tick 和从该处起的 BPM。 |
+| [ScoreTrackOverview](score.md#scoretrackoverview) | 从轨道列表中查找某个声部所属的片段。 | 一并读取轨道 ID、名称及所属片段。 |
+| [ScoreVisitPart](score.md#scorevisitpart) | 检查仅在第二遍反复时更改演奏指令的声部。 | 读取该 Visit 的目标轨道、演奏方式、已指定的角色及被替代的指令。 |
+| [sha256](bytes.md#sha256) | 在 Rust 中计算摘要以核对原始素材。 | 取得 32 字节的 SHA-256 摘要，与已知摘要比较。 |
+| [SuppliedCoreResource](score.md#suppliedcoreresource) | 按 ID 检查收到的文件是否匹配独立 Core 资源 | 读取保存的 URI 与所供字节的哈希；不匹配时返回诊断。 |
+| [verify_ostfp_manifest_members](archive.md#verify_ostfp_manifest_members) | 提取或复用前核对 Manifest 声明与实际文件。 | 根据成员与声明的核对结果读取乐谱或显式绑定的资源。 |

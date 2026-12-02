@@ -11,6 +11,13 @@ Conservar los bytes originales y consultar diagnósticos
 
 [Índice del lenguaje](README.md)
 
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [ByteSequence](#bytesequence) | Conservar los bytes originales al analizar o editar un documento. | Conserva los bytes dentro del límite indicado y lee intervalos de ellos más adelante. |
+| [identifyBytes](#identifybytes) | Identificar los bytes exactos recibidos de otra aplicación. | Compara las huellas SHA-256. La identidad del artefacto también incluye su longitud total en bytes. |
+| [SDK_VERSION](#sdk_version) | Comprueba qué versión del SDK está instalada. | Consulta la versión del SDK en ejecución. Las versiones de documentos OSTF admitidas se indican en su declaración de capacidades. |
+| [SdkError](#sdkerror) | Trata los errores de lectura según su causa. | Los códigos de diagnóstico distinguen los límites superados de las entradas inválidas y ayudan a decidir qué comunicar o reintentar. |
+
 ## ByteSequence
 
 [EN](../../../../en/sdk/reference/javascript/bytes.md#bytesequence) · [JA](../../../../ja/sdk/reference/javascript/bytes.md#bytesequence) · [ZH](../../../../zh/sdk/reference/javascript/bytes.md#bytesequence)
@@ -31,11 +38,13 @@ ByteSequence
 
 **Miembros públicos**
 
-- `ByteSequence.capture(source, maxByteLength)` — Obtener los ingresos en el límite superior y mantener un original independiente de la edición posterior.
-- `instance.byteLength`
-- `instance.copyBytes()` — Consulte los contenidos conservados como líneas de bajos utilizadas para la serie o comparación. La propiedad se cumple con la Declaración. Devolve un nuevo buffer propiedad de caller, nunca el buffer almacenado.
-- `instance.copyRange(offset, length, maxResultBytes)` — Se extrae el rango indicado del original y se utiliza para la lectura y transferencia parcial de los activos. Copias [offset, offset + longitud) sin clamping o truncation implícito. Se permite un rango de longitud cero al final. Este es el acceso a la memoria local, no el ResourceResolver o el Protocolo Efficient Exchange readBlobRange.
-- `instance.identify()` — Obtenga la longitud y el hash para que pueda conectarse más adelante con el mismo origen.
+| Declaración | Descripción |
+|---|---|
+| `ByteSequence.capture(source, maxByteLength)` | Obtener los ingresos en el límite superior y mantener un original independiente de la edición posterior. |
+| `instance.byteLength` | — |
+| `instance.copyBytes()` | Consulte los contenidos conservados como líneas de bajos utilizadas para la serie o comparación. La propiedad se cumple con la Declaración. Devolve un nuevo buffer propiedad de caller, nunca el buffer almacenado. |
+| `instance.copyRange(offset, length, maxResultBytes)` | Se extrae el rango indicado del original y se utiliza para la lectura y transferencia parcial de los activos. Copias [offset, offset + longitud) sin clamping o truncation implícito. Se permite un rango de longitud cero al final. Este es el acceso a la memoria local, no el ResourceResolver o el Protocolo Efficient Exchange readBlobRange. |
+| `instance.identify()` | Obtenga la longitud y el hash para que pueda conectarse más adelante con el mismo origen. |
 
 **Usado por** [addCandidateProductionHostExtension](archive.md#addcandidateproductionhostextension) · [addCoreSubtitle](score.md#addcoresubtitle) · [addOstfpScoreSubtitle](archive.md#addostfpscoresubtitle) · [appendCandidateHistorySnapshot](migrate.md#appendcandidatehistorysnapshot) · [appendCandidateHistorySnapshotAndReissueEvidence](archive.md#appendcandidatehistorysnapshotandreissueevidence)
 
@@ -95,7 +104,9 @@ SdkError
 
 **Miembros públicos**
 
-- `instance.diagnostic`
-- `new SdkError(code, message, pointer)`
+| Declaración | Descripción |
+|---|---|
+| `instance.diagnostic` | — |
+| `new SdkError(code, message, pointer)` | — |
 
 [Declaración](../../../../../../sdk/typescript/src/errors.ts#L24) · [Contrato de la operación](../../API_REFERENCE.md#local-diagnostics)

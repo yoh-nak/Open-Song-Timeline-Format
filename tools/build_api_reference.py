@@ -43,6 +43,10 @@ def emit(path, body):
         title, content = body.split("\n\n", 1)
         source = path.relative_to(ROOT)
         body = title + "\n\n" + switcher(source, source) + "\n\n" + content
+    emit_text(path, body)
+
+
+def emit_text(path, body):
     if path.exists() and path.read_text("utf8") == body:
         return
     if "--write" not in sys.argv:
@@ -127,6 +131,16 @@ def examples(language):
     return found
 
 
+API_COLUMNS = ("API", "使う場面 / When to use", "得られるもの / Outcome")
+
+
+def table(columns, rows):
+    def row(cells):
+        return "| " + " | ".join(cell.replace("|", r"\|") for cell in cells) + " |"
+
+    return [row(columns), "|" + "|".join("---" for _ in columns) + "|", *(row(cells) for cells in rows), ""]
+
+
 def language_reference(language, rows):
     title = LANG[language]
     sorted_rows = sorted(rows, key=lambda r: (r["name"].lower(), r["line"]))
@@ -142,9 +156,8 @@ def language_reference(language, rows):
     else:
         header += ["関数・型・定数から宣言と使用例に進めます。 / Select a public name to see its contract and usage.", ""]
     header += ["[OSTFの全体図 / Ecosystem map](../../../docs/OVERVIEW.md) · "
-               "[仕様分野から探す / By area](#by-area)", ""]
+               "[仕様分野から探す / By area](#by-area) · [A–Z](#公開名一覧--az)", ""]
     header += INTRO[language].strip().splitlines() + ["", "## 目的から探す / By task", ""]
-    alphabetical = []
     anchors = {}
     for key, entries in grouped.items():
         seen = defaultdict(int)
@@ -154,24 +167,30 @@ def language_reference(language, rows):
             anchors[id(row)] = base + (f"-{index}" if index else "")
             seen[base] += 1
     callables = {canonical(row["name"]): row for row in sorted_rows if row["kind"] == "function"}
-    header += ["| したいこと | 最初に呼ぶAPI |", "|---|---|"]
-    for task in TASKS:
-        row = callables.get(canonical(task))
-        if row:
+    def api_rows(entries, *, same_page=False):
+        for row in entries:
             name = row["name"]
-            intent, _ = PURPOSES[canonical(name)]
-            header.append(f"| {intent} | [{name}]({topic(row)}.md#{anchors[id(row)]}) |")
-    header += ["", "### 分野別の全項目 / All entries by topic", ""]
+            path = "" if same_page else f"{topic(row)}.md"
+            intent, outcome = PURPOSES[canonical(name)]
+            # Editorial cross-references are relative to the API's detail page.
+            outcome = outcome.replace("](#", f"]({path}#")
+            yield (f"[{name}]({path}#{anchors[id(row)]})", intent, outcome)
+
+    header += table(API_COLUMNS, api_rows(callables[key] for task in TASKS if (key := canonical(task)) in callables))
+    header += ["### 分野別の全項目 / All entries by topic", ""]
+    header += table(("分野 / Topic", "API"), (
+        (f"[{ja} / {en}]({key}.md)", str(len(grouped[key])))
+        for key, _, ja, en in TOPICS if key in grouped
+    ))
     for key, _, ja, en in TOPICS:
         if key not in grouped:
             continue
-        header.append(f"- [{ja} / {en}]({key}.md) ({len(grouped[key])})")
         lines = [f"# {title} · {en}", "", ja + "。", "", "[言語別索引 / Index](README.md)", ""]
+        lines += table(API_COLUMNS, api_rows(grouped[key], same_page=True))
         for row in grouped[key]:
             name = row["name"]
             anchor = anchors[id(row)]
             intent, outcome = PURPOSES[canonical(name)]
-            alphabetical.append((name, f"[{name}]({key}.md#{anchor}) — {intent}"))
             lines += [f"## {name}", "", "**使う場面 / When to use**　" + intent + "。", "",
                       "**得られるもの / Outcome**　" + outcome, ""]
             areas = API_AREAS[canonical(name)]
@@ -199,6 +218,7 @@ def language_reference(language, rows):
                 lines += ["**戻り値 / Returns** " + inline(row["output"]), ""]
             if row["members"]:
                 lines += ["**公開メンバー / Members**", ""]
+                members = []
                 for m in row["members"]:
                     sig = m["signature"]
                     if language == "javascript":
@@ -213,8 +233,8 @@ def language_reference(language, rows):
                         descriptions.extend(METHODS.get(canonical(name) + "." + member, METHODS.get(member, ())))
                     if m.get("doc"):
                         descriptions.append(" ".join(m["doc"].split()))
-                    lines += ["- " + inline(sig) + (" — " + " ".join(descriptions) if descriptions else "")]
-                lines += [""]
+                    members.append((inline(sig), " ".join(descriptions) or "—"))
+                lines += table(("宣言 / Declaration", "説明 / Description"), members)
             links = [f"[宣言 / Source]({BACK}/{row['path']}#L{row['line']})", docs_for(name)]
             if is_fn and name in samples:
                 links.append(f"[実際の呼び出し / Example]({samples[name]})")
@@ -231,16 +251,33 @@ def language_reference(language, rows):
         entries = [r for r in sorted_rows if area in API_AREAS[canonical(r["name"])]]
         if entries:
             header += [f"### {label}", "", f"[全体図での位置 / Role](../../../docs/OVERVIEW.md#{area})", ""]
-            header += [f"- [{r['name']}]({topic(r)}.md#{anchors[id(r)]})" for r in entries]
-            header.append("")
-    header += ["", "## 公開名一覧 / A–Z", ""]
-    header.extend("- " + entry for _, entry in sorted(alphabetical, key=lambda pair: pair[0].lower()))
-    emit(f"{language}/README.md", "\n".join(header) + "\n")
+            header += table(API_COLUMNS, api_rows(entries))
+    header += ["## 公開名一覧 / A–Z", ""]
+    header += table(API_COLUMNS, api_rows(sorted_rows))
+    emit(f"{language}/README.md", "\n".join(header).rstrip() + "\n")
 
 
 def inline(value):
     fence = "\x60\x60" if "\x60" in value else "\x60"
     return fence + value + fence
+
+
+def public_api_index(sections):
+    path = Path("sdk/PUBLIC_API_INDEX.md")
+    lines = [
+        "# OSTF SDK public API index", "", switcher(path, path), "",
+        "[Illustrated reference by programming language](reference/README.md) · Start with a musical task or select a "
+        "name to read when to use it, what it gives you, and its declaration. The TypeScript index includes type-only "
+        "exports. The Python index covers the names in `ostf_sdk.__all__`. "
+        "[Operation semantics, limitations and examples](API_REFERENCE.md)", "",
+    ]
+    for title, rows in sections:
+        lines += [f"## {title}", ""]
+        lines += table((*API_COLUMNS, "宣言 / Declaration"), (
+            (inline(name), *PURPOSES[canonical(name)], f"[{Path(source).name}]({source}#L{line})")
+            for name, source, line, *_ in sorted(rows, key=lambda row: row[0])
+        ))
+    emit_text(ROOT / path, "\n".join(lines))
 
 
 def main():
@@ -264,6 +301,7 @@ def main():
     missing, obsolete = exported - PURPOSES.keys(), PURPOSES.keys() - exported
     if missing or obsolete:
         raise ValueError(f"Update tools/api_purposes: missing={sorted(missing)}, obsolete={sorted(obsolete)}")
+    public_api_index(sections)
     for name, svg in figures().items():
         emit(f"music/{name}.svg", svg)
     for language, rows in groups.items():

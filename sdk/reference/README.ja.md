@@ -20,16 +20,18 @@
 
 ## 目的からAPIを探す
 
-- [選択区間で鳴っている音を調べる](../../docs/read/ja/sdk/reference/python/score.md#read_core_note_window)
-- [繰り返しで採用されるテイクを調べる](../../docs/read/ja/sdk/reference/python/score.md#read_core_visit_note_window)
-- [持続音を2回の発音と休符に分ける](../../docs/read/ja/sdk/reference/typescript/tools.md#writedraftcorenotesplits)
-- [選択した音だけアクセントを変える](../../docs/read/ja/sdk/reference/javascript/tools.md#writedraftcorenotevelocities)
-- [演奏の表情カーブを読む](../../docs/read/ja/sdk/reference/python/audio.md#sample_expression_source_lane)
-- [表情からベロシティを提案する](../../docs/read/ja/sdk/reference/python/audio.md#interpret_expression_velocity)
-- [テンポ変更をまたぐ2拍を秒で表示する](../../docs/read/ja/sdk/reference/cpp/archive.md#ostfelapsedscoreseconds)
-- [コード区間をタイムラインに表示する](../../docs/read/ja/sdk/reference/cpp/archive.md#ostfharmonyspan)
-- [LiteファイルをScoreに展開する](../../docs/read/ja/sdk/reference/python/migrate.md#expand_lite)
-- [PCMに対応するゲインとディレイを掛ける](../../docs/read/ja/sdk/reference/python/audio.md#render_portable_dsp_serial)
+| API | 使う場面 |
+|---|---|
+| [read_core_note_window](../../docs/read/ja/sdk/reference/python/score.md#read_core_note_window) | 選択区間で鳴っている音を調べる |
+| [read_core_visit_note_window](../../docs/read/ja/sdk/reference/python/score.md#read_core_visit_note_window) | 繰り返しで採用されるテイクを調べる |
+| [writeDraftCoreNoteSplits](../../docs/read/ja/sdk/reference/typescript/tools.md#writedraftcorenotesplits) | 持続音を2回の発音と休符に分ける |
+| [writeDraftCoreNoteVelocities](../../docs/read/ja/sdk/reference/javascript/tools.md#writedraftcorenotevelocities) | 選択した音だけアクセントを変える |
+| [sample_expression_source_lane](../../docs/read/ja/sdk/reference/python/audio.md#sample_expression_source_lane) | 演奏の表情カーブを読む |
+| [interpret_expression_velocity](../../docs/read/ja/sdk/reference/python/audio.md#interpret_expression_velocity) | 表情からベロシティを提案する |
+| [ostfElapsedScoreSeconds](../../docs/read/ja/sdk/reference/cpp/archive.md#ostfelapsedscoreseconds) | テンポ変更をまたぐ2拍を秒で表示する |
+| [OstfHarmonySpan](../../docs/read/ja/sdk/reference/cpp/archive.md#ostfharmonyspan) | コード区間をタイムラインに表示する |
+| [expand_lite](../../docs/read/ja/sdk/reference/python/migrate.md#expand_lite) | LiteファイルをScoreに展開する |
+| [render_portable_dsp_serial](../../docs/read/ja/sdk/reference/python/audio.md#render_portable_dsp_serial) | PCMに対応するゲインとディレイを掛ける |
 
 <a id="譜面の選択範囲を読む例"></a>
 

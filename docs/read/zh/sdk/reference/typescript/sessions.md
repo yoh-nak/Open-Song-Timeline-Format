@@ -11,6 +11,25 @@
 
 [当前编程语言索引](README.md)
 
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [attachDraftSessionSnapshot](#attachdraftsessionsnapshot) | 为所有演奏者准备相同的起始资料。 | 创建已准备的会话快照，并在保留其他成员的前提下将其附加到包内。 |
+| [authorBaselinePreparedSession](#authorbaselinepreparedsession) | 为使用 5.4 的会话参与者准备同一份乐谱。 | 生成 0.7 版准备快照，关联参与者与乐谱，尚不指定起始位置。 |
+| [authorDraftSessionSnapshot](#authordraftsessionsnapshot) | 为所有演奏者准备相同的起始资料。 | 创建已准备的会话快照，并在保留其他成员的前提下将其附加到包内。 |
+| [BaselineSessionEventEvidence](#baselinesessioneventevidence) | 判断能否接受参与者发来的状态变更。 | 将 0.7 版事件与宿主持有的修订号比对。 |
+| [BaselineSessionParticipant](#baselinesessionparticipant) | 为使用 5.4 的会话参与者准备同一份乐谱。 | 生成 0.7 版准备快照，关联参与者与乐谱，尚不指定起始位置。 |
+| [commitBaselineSessionStateEvent](#commitbaselinesessionstateevent) | 记录会话状态变更，在重启后重新读取。 | 可创建初始历史，提交已接受的事件，读取记录下来的历史。 |
+| [DraftSessionInput](#draftsessioninput) | 为所有演奏者准备相同的起始资料。 | 创建已准备的会话快照，并在保留其他成员的前提下将其附加到包内。 |
+| [ExternalOstfSession](#externalostfsession) | 在未集成 OSTF 的 DAW 中让多个扩展共享一首歌。 | 使用同一个管理器处理授权范围内的视图、按修订校验编辑、撤销与条件保存。 |
+| [initializeBaselineSessionHistory](#initializebaselinesessionhistory) | 记录会话状态变更，在重启后重新读取。 | 可创建初始历史，提交已接受的事件，读取记录下来的历史。 |
+| [inspectBaselineSessionStateEvent](#inspectbaselinesessionstateevent) | 判断能否接受参与者发来的状态变更。 | 将 0.7 版事件与宿主持有的修订号比对。 |
+| [inspectScorePerformancePlanRoute](#inspectscoreperformanceplanroute) | 查看有反复和跳转的歌曲中各小节的演奏顺序。 | 根据已保存有限演奏计划中的 Visit 和区间顺序，将原谱位置与演奏顺序对应起来。 |
+| [projectDraftSessionLifecycleToBaseline](#projectdraftsessionlifecycletobaseline) | 让另一位参与者复核面向 5.4 宿主的会话。 | 以 0.7 版重新生成状态历史。验证投影时需另行提供参与者列表。 |
+| [readBaselineSessionHistory](#readbaselinesessionhistory) | 记录会话状态变更，在重启后重新读取。 | 可创建初始历史，提交已接受的事件，读取记录下来的历史。 |
+| [verifyBaselineSessionStateHistory](#verifybaselinesessionstatehistory) | 用开始、停止记录验证会话当前状态。 | 0.7 版根据可信的准备快照及事件推导状态；草案则核对经宿主认证的权限信息。 |
+| [verifyDraftSessionLifecycle](#verifydraftsessionlifecycle) | 用开始、停止记录验证会话当前状态。 | 0.7 版根据可信的准备快照及事件推导状态；草案则核对经宿主认证的权限信息。 |
+| [verifyDraftSessionSnapshot](#verifydraftsessionsnapshot) | 开始演奏前确认快照是否指向当前项目。 | 将其绑定关系与提供的资料比对。 |
+
 ## attachDraftSessionSnapshot
 
 [EN](../../../../en/sdk/reference/typescript/sessions.md#attachdraftsessionsnapshot) · [JA](../../../../ja/sdk/reference/typescript/sessions.md#attachdraftsessionsnapshot) · [ES](../../../../es/sdk/reference/typescript/sessions.md#attachdraftsessionsnapshot)
@@ -91,9 +110,11 @@ BaselineSessionEventEvidence
 
 **公开成员**
 
-- `eventId: string`
-- `uncertaintyMs?: number`
-- `effectivePerformanceTick?: number`
+| 声明 | 说明 |
+|---|---|
+| `eventId: string` | — |
+| `uncertaintyMs?: number` | — |
+| `effectivePerformanceTick?: number` | — |
 
 **使用的** [projectDraftSessionLifecycleToBaseline](sessions.md#projectdraftsessionlifecycletobaseline)
 
@@ -115,9 +136,11 @@ BaselineSessionParticipant
 
 **公开成员**
 
-- `participantId: string`
-- `kind: "human" | "softwareAgent" | "physicalRobot"`
-- `assignedTrackIds: readonly string[]`
+| 声明 | 说明 |
+|---|---|
+| `participantId: string` | — |
+| `kind: "human" \| "softwareAgent" \| "physicalRobot"` | — |
+| `assignedTrackIds: readonly string[]` | — |
 
 **使用的** [authorBaselinePreparedSession](sessions.md#authorbaselinepreparedsession) · [verifyDraftSessionLifecycle](sessions.md#verifydraftsessionlifecycle)
 
@@ -159,15 +182,53 @@ DraftSessionInput
 
 **公开成员**
 
-- `sessionId: string`
-- `authorityParticipantId: string`
-- `performancePlanId: string`
-- `visitId: string`
-- `participants?: readonly BaselineSessionParticipant[]`
+| 声明 | 说明 |
+|---|---|
+| `sessionId: string` | — |
+| `authorityParticipantId: string` | — |
+| `performancePlanId: string` | — |
+| `visitId: string` | — |
+| `participants?: readonly BaselineSessionParticipant[]` | — |
 
 **使用的** [authorDraftSessionSnapshot](sessions.md#authordraftsessionsnapshot)
 
 [声明](../../../../../../sdk/typescript/src/native-session.ts#L8)
+
+## ExternalOstfSession
+
+[EN](../../../../en/sdk/reference/typescript/sessions.md#externalostfsession) · [JA](../../../../ja/sdk/reference/typescript/sessions.md#externalostfsession) · [ES](../../../../es/sdk/reference/typescript/sessions.md#externalostfsession)
+
+**使用场景**　在未集成 OSTF 的 DAW 中让多个扩展共享一首歌。
+
+**可以获得什么**　使用同一个管理器处理授权范围内的视图、按修订校验编辑、撤销与条件保存。
+
+**所属规范领域**　[DAW 扩展](../../../../../OVERVIEW.zh.md#daw-extensions)
+
+在串行控制进程中管理一个外部 OSTF 文档。
+
+~~~typescript
+ExternalOstfSession
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `constructor(instanceId: string, original: ByteSequence, project: Projector, compareAndReplace?: Replace): ExternalOstfSession` | — |
+| `get revision: number` | — |
+| `get savedRevision: number` | — |
+| `join(scope: string, edits: ReadonlyMap<string, Edit> = new Map()): ProjectSyncSnapshot` | 管理器仅传递获准的范围和已验证的操作处理函数。 |
+| `notice(subscriptionId: string, afterRevision: number): ReturnType<ProjectSyncHost["notice"]>` | — |
+| `read(subscriptionId: string, minimumRevision: number): ProjectSyncSnapshot` | 读取订阅获准访问的视图，修订号不低于请求值。 |
+| `leave(subscriptionId: string): void` | — |
+| `apply(subscriptionId: string, revision: number, proposalId: string, operation: string, payload: ByteSequence): Promise<number>` | 通过管理器授权的处理函数应用已明确确认的提案。 |
+| `undo(): number` | 已确定的直前编辑取消并获得恢复后状态。 撤销上一次已确认的编辑并创建新修订。仅由管理器执行。 |
+| `redo(): number` | 将已撤销的编辑重做为新修订。仅由管理器执行。 |
+| `exportSnapshot(): Readonly<{ revision: number; artifact: ByteSequence }>` | 返回完整的当前修订以供显式导出。仅由管理器执行。 |
+| `save(): Promise<number>` | 通过已绑定的存储适配器原子地比较并替换。仅由管理器执行。 |
+| `close(): void` | 停止管理器并撤销所有订阅。 |
+
+[声明](../../../../../../sdk/typescript/src/external-session.ts#L10) · [操作约定](../../API_REFERENCE.md#share-an-external-ostf-session)
 
 ## initializeBaselineSessionHistory
 

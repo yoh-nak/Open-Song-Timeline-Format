@@ -11,6 +11,102 @@ Leer Lite y convertir formatos
 
 [Índice del lenguaje](README.md)
 
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [append_candidate_history_snapshot](#append_candidate_history_snapshot) | Guarda un punto de control para recuperar el proyecto actual. | Guarda el ZIP de entrada como historial con nombre. Las operaciones que reemiten pruebas actualizan también los materiales correspondientes. |
+| [author_baseline_projection_provenance](#author_baseline_projection_provenance) | Muestra a terceros la procedencia de una proyección a 5.4. | Reproduce la proyección y crea un informe externo que la vincule con los bytes originales. |
+| [author_migrated_generation_context](#author_migrated_generation_context) | Usa una canción migrada como entrada de una nueva solicitud de generación. | Crea un nuevo Context cotejado con la instantánea anterior. |
+| [author_migrated_generation_request](#author_migrated_generation_request) | Emite una solicitud de generación para el Context migrado. | Conserva por separado la nueva Request y su relación con la solicitud anterior. |
+| [author_migrated_reproducibility_subject](#author_migrated_reproducibility_subject) | Conserva el historial de reproducibilidad al cambiar la versión de un archivo. | Conserva la observación previa en el historial y emite para el nuevo destino una declaración pendiente de verificación. |
+| [BaselineAudioRenderProjectionValidation](#baselineaudiorenderprojectionvalidation) | Reproduce y comprueba la proyección de un render a 5.4. | Repite la proyección y coteja documentos y referencias de un render o del conjunto. |
+| [BaselineAudioRenderProjectionVerification](#baselineaudiorenderprojectionverification) | Reproduce y comprueba la proyección de un render a 5.4. | Repite la proyección y coteja documentos y referencias de un render o del conjunto. |
+| [BaselinePreparedSessionProjection](#baselinepreparedsessionprojection) | Permite que otro participante verifique una sesión proyectada para un anfitrión 5.4. | Reemite el historial de estados en la versión 0.7. Para verificar la proyección, aporta la lista de participantes por separado. |
+| [BaselinePreparedSessionProjectionVerification](#baselinepreparedsessionprojectionverification) | Permite que otro participante verifique una sesión proyectada para un anfitrión 5.4. | Reemite el historial de estados en la versión 0.7. Para verificar la proyección, aporta la lista de participantes por separado. |
+| [BaselineProjectionProvenance](#baselineprojectionprovenance) | Muestra a terceros la procedencia de una proyección a 5.4. | Reproduce la proyección y crea un informe externo que la vincule con los bytes originales. |
+| [CandidateAudioRenderMigrationVerification](#candidateaudiorendermigrationverification) | Verifica la procedencia de un render migrado a un formato candidato. | Repite la migración desde los materiales históricos del borrador y compara el ZIP de destino byte a byte. |
+| [CandidateOstfpMigration](#candidateostfpmigration) | Migra una partitura o paquete de borrador al formato candidato posterior. | Obtén la salida candidata para el subconjunto compatible. Los miembros del paquete ajenos al cambio conservan sus bytes originales. |
+| [collapse_to_lite](#collapse_to_lite) | Comparte una partitura normal como archivo Lite más pequeño. | Obtén Lite cuando la expansión pueda recuperar el contenido lógico original. Elige la entrada para un valor Core o para los bytes del archivo. |
+| [convert_core_to_lite](#convert_core_to_lite) | Comparte una partitura normal como archivo Lite más pequeño. | Obtén Lite cuando la expansión pueda recuperar el contenido lógico original. Elige la entrada para un valor Core o para los bytes del archivo. |
+| [convert_lite_to_core](#convert_lite_to_core) | Envía una canción Lite a otro DAW como archivo Core. | Identifica el origen y el resultado y guarda los bytes de Core. |
+| [convert_ostfp_to_lite](#convert_ostfp_to_lite) | Comprueba si una partitura empaquetada se puede intercambiar como Lite. | Prueba la conversión indicando cómo tratar la envoltura y conserva la identidad del proyecto original. |
+| [DraftAudioRenderMigrationDiagnostic](#draftaudiorendermigrationdiagnostic) | Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos. | Inspecciona el conjunto o coteja un render con el proyecto de origen para localizar discrepancias. |
+| [DraftAudioRenderMigrationValidation](#draftaudiorendermigrationvalidation) | Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos. | Inspecciona el conjunto o coteja un render con el proyecto de origen para localizar discrepancias. |
+| [DraftAudioRenderMigrationVerification](#draftaudiorendermigrationverification) | Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos. | Inspecciona el conjunto o coteja un render con el proyecto de origen para localizar discrepancias. |
+| [DraftAudioRenderProvenanceDiagnostic](#draftaudiorenderprovenancediagnostic) | Rastrea el origen de un render de audio a través de varias migraciones. | Sigue la procedencia hasta el límite indicado y consulta las etapas verificadas y sus diagnósticos. |
+| [DraftAudioRenderProvenanceHop](#draftaudiorenderprovenancehop) | Rastrea el origen de un render de audio a través de varias migraciones. | Sigue la procedencia hasta el límite indicado y consulta las etapas verificadas y sus diagnósticos. |
+| [DraftAudioRenderProvenanceInspection](#draftaudiorenderprovenanceinspection) | Rastrea el origen de un render de audio a través de varias migraciones. | Sigue la procedencia hasta el límite indicado y consulta las etapas verificadas y sus diagnósticos. |
+| [DraftAudioRenderProvenanceLimits](#draftaudiorenderprovenancelimits) | Rastrea el origen de un render de audio a través de varias migraciones. | Sigue la procedencia hasta el límite indicado y consulta las etapas verificadas y sus diagnósticos. |
+| [DraftCoreBaselineProjection](#draftcorebaselineprojection) | Envía una partitura 6.0 compatible a un DAW que lee 5.4. | Obtén la proyección a Core 5.4 para los casos que permiten recuperar la partitura original al migrarla de nuevo. |
+| [DraftHistoryProjectInspection](#drafthistoryprojectinspection) | Examina un paquete 5.4 guardado en el historial del proyecto. | Lee el ZIP histórico con un límite de tamaño independiente. |
+| [DraftHistorySnapshotInspection](#drafthistorysnapshotinspection) | Abre desde el historial un proyecto de borrador justo antes de una edición. | Selecciona y examina la instantánea deseada. |
+| [DraftOstfpBaselineCompanionBlocker](#draftostfpbaselinecompanionblocker) | Comprueba qué documentos auxiliares se pueden proyectar a 5.4. | Identifica los documentos que impiden la proyección y sus motivos. |
+| [DraftOstfpBaselineCompanionInspection](#draftostfpbaselinecompanioninspection) | Comprueba qué documentos auxiliares se pueden proyectar a 5.4. | Identifica los documentos que impiden la proyección y sus motivos. |
+| [DraftOstfpBaselineProjection](#draftostfpbaselineprojection) | Abre un proyecto de producción compatible en una aplicación 5.4. | Crea un paquete 5.4 con las referencias activas vinculadas de nuevo. |
+| [DraftOstfpBlockedCompanion](#draftostfpblockedcompanion) | Conserva los documentos auxiliares que no admite la proyección a 5.4. | Extrae esos miembros junto con la identidad del ZIP original. |
+| [DraftOstfpBlockedCompanionExtraction](#draftostfpblockedcompanionextraction) | Conserva los documentos auxiliares que no admite la proyección a 5.4. | Extrae esos miembros junto con la identidad del ZIP original. |
+| [expand_lite](#expand_lite) | Usar un cifrado de acordes o melodía Lite en una aplicación que lee Core. | Obtén una partitura Core con compases y acordes en intervalos de ticks. La operación sobre bytes conserva el archivo Lite original. |
+| [expand_lite_bytes](#expand_lite_bytes) | Usar un cifrado de acordes o melodía Lite en una aplicación que lee Core. | Obtén una partitura Core con compases y acordes en intervalos de ticks. La operación sobre bytes conserva el archivo Lite original. |
+| [extract_draft_ostfp_baseline_blocked_companions](#extract_draft_ostfp_baseline_blocked_companions) | Conserva los documentos auxiliares que no admite la proyección a 5.4. | Extrae esos miembros junto con la identidad del ZIP original. |
+| [extract_ostfp_migration_evidence](#extract_ostfp_migration_evidence) | Identifica qué pruebas hay que reemitir después de migrar. | Coteja los materiales de origen, las referencias y los recursos para extraer las pruebas registradas en 5.4. |
+| [extract_ostfp_migration_review_companions](#extract_ostfp_migration_review_companions) | Conserva los documentos auxiliares que requieren revisión humana tras la migración. | Extrae los bytes originales de los miembros 5.4 correspondientes antes de volver a vincular las referencias. |
+| [HistoricalGenerationCandidate](#historicalgenerationcandidate) | Rastrea la solicitud y el candidato que dieron origen al Context de generación. | Relaciona el candidato anterior elegido con las pruebas del nuevo Context. |
+| [HistoricalGenerationContext](#historicalgenerationcontext) | Rastrea la solicitud y el candidato que dieron origen al Context de generación. | Relaciona el candidato anterior elegido con las pruebas del nuevo Context. |
+| [HistoricalGenerationRequest](#historicalgenerationrequest) | Rastrea la solicitud y el candidato que dieron origen al Context de generación. | Relaciona el candidato anterior elegido con las pruebas del nuevo Context. |
+| [inspect_draft_audio_render_provenance](#inspect_draft_audio_render_provenance) | Rastrea el origen de un render de audio a través de varias migraciones. | Sigue la procedencia hasta el límite indicado y consulta las etapas verificadas y sus diagnósticos. |
+| [inspect_draft_history_project](#inspect_draft_history_project) | Examina un paquete 5.4 guardado en el historial del proyecto. | Lee el ZIP histórico con un límite de tamaño independiente. |
+| [inspect_draft_history_snapshot](#inspect_draft_history_snapshot) | Abre desde el historial un proyecto de borrador justo antes de una edición. | Selecciona y examina la instantánea deseada. |
+| [inspect_draft_ostfp_baseline_companions](#inspect_draft_ostfp_baseline_companions) | Comprueba qué documentos auxiliares se pueden proyectar a 5.4. | Identifica los documentos que impiden la proyección y sus motivos. |
+| [inspect_migrated_generation_lineage](#inspect_migrated_generation_lineage) | Rastrea la solicitud y el candidato que dieron origen al Context de generación. | Relaciona el candidato anterior elegido con las pruebas del nuevo Context. |
+| [LiteCollapseError](#litecollapseerror) | Explica qué partes de una partitura no se pueden enviar como Lite. | Consulta los elementos no representables y los motivos para decidir si conviene enviar la partitura Core. |
+| [LiteCollapseIssue](#litecollapseissue) | Explica qué partes de una partitura no se pueden enviar como Lite. | Consulta los elementos no representables y los motivos para decidir si conviene enviar la partitura Core. |
+| [LiteCollapseReason](#litecollapsereason) | Explica qué partes de una partitura no se pueden enviar como Lite. | Consulta los elementos no representables y los motivos para decidir si conviene enviar la partitura Core. |
+| [LiteConversionLocations](#liteconversionlocations) | Envía una canción Lite a otro DAW como archivo Core. | Identifica el origen y el resultado y guarda los bytes de Core. |
+| [LiteCoreConversion](#litecoreconversion) | Envía una canción Lite a otro DAW como archivo Core. | Identifica el origen y el resultado y guarda los bytes de Core. |
+| [LiteExpansion](#liteexpansion) | Usar un cifrado de acordes o melodía Lite en una aplicación que lee Core. | Obtén una partitura Core con compases y acordes en intervalos de ticks. La operación sobre bytes conserva el archivo Lite original. |
+| [LiteOmittedSongField](#liteomittedsongfield) | Permite omitir ciertos datos de la canción al intercambiarla en Lite. | Proyecta con las omisiones de Song permitidas expresamente. Usa la conversión estricta si el viaje de ida y vuelta debe conservar todo. |
+| [LiteWindowNote](#litewindownote) | Mostrar las notas de los compases visibles de una melodía Lite. | Obtén los ticks inicial y final a 960 PPQ, la altura y la velocidad MIDI si se indicó. |
+| [matches_migration_history_member](#matches_migration_history_member) | Verifica que un archivo del historial sea el original registrado. | Compara la identidad declarada con los bytes reales. |
+| [migrate_core_to_native_draft](#migrate_core_to_native_draft) | Migra una partitura 5.4 suelta a un formato de borrador 6.0 compatible. | Identifica y conserva tanto el Core migrado como el material 5.4 original. |
+| [migrate_core_with_supplied_resources](#migrate_core_with_supplied_resources) | Migrar un archivo antiguo con las grabaciones disponibles | Comprueba cada recurso por ID y recupera el archivo convertido con sus URI relativas y los archivos comprobados. |
+| [migrate_draft_core_to_candidate](#migrate_draft_core_to_candidate) | Migra una partitura o paquete de borrador al formato candidato posterior. | Obtén la salida candidata para el subconjunto compatible. Los miembros del paquete ajenos al cambio conservan sus bytes originales. |
+| [migrate_draft_ostfp_to_candidate](#migrate_draft_ostfp_to_candidate) | Migra una partitura o paquete de borrador al formato candidato posterior. | Obtén la salida candidata para el subconjunto compatible. Los miembros del paquete ajenos al cambio conservan sus bytes originales. |
+| [migrate_ostfp_to_native_draft](#migrate_ostfp_to_native_draft) | Crea un paquete de borrador a partir de un proyecto 5.4. | Obtén el ZIP migrado para una versión compatible y rastrea su origen. |
+| [MigratedGenerationContext](#migratedgenerationcontext) | Usa una canción migrada como entrada de una nueva solicitud de generación. | Crea un nuevo Context cotejado con la instantánea anterior. |
+| [MigratedGenerationRequest](#migratedgenerationrequest) | Emite una solicitud de generación para el Context migrado. | Conserva por separado la nueva Request y su relación con la solicitud anterior. |
+| [MigratedReproducibilitySubject](#migratedreproducibilitysubject) | Conserva el historial de reproducibilidad al cambiar la versión de un archivo. | Conserva la observación previa en el historial y emite para el nuevo destino una declaración pendiente de verificación. |
+| [NativeCoreMigration](#nativecoremigration) | Migra una partitura 5.4 suelta a un formato de borrador 6.0 compatible. | Identifica y conserva tanto el Core migrado como el material 5.4 original. |
+| [NativeOstfpMigration](#nativeostfpmigration) | Crea un paquete de borrador a partir de un proyecto 5.4. | Obtén el ZIP migrado para una versión compatible y rastrea su origen. |
+| [NativeOstfpMigrationPlan](#nativeostfpmigrationplan) | Comprueba si un proyecto 5.4 cumple las condiciones de migración. | Evalúa la aptitud y el alcance conservando el ZIP original. |
+| [OstfpGenerationReissuePlan](#ostfpgenerationreissueplan) | Prepara la revinculación de solicitudes o documentos Context anteriores tras la migración. | Consulta el historial de solicitudes y sus materiales para elegir qué reemitir. |
+| [OstfpMigrationEvidence](#ostfpmigrationevidence) | Identifica qué pruebas hay que reemitir después de migrar. | Coteja los materiales de origen, las referencias y los recursos para extraer las pruebas registradas en 5.4. |
+| [OstfpMigrationEvidenceBinding](#ostfpmigrationevidencebinding) | Identifica qué pruebas hay que reemitir después de migrar. | Coteja los materiales de origen, las referencias y los recursos para extraer las pruebas registradas en 5.4. |
+| [OstfpMigrationEvidenceExtraction](#ostfpmigrationevidenceextraction) | Identifica qué pruebas hay que reemitir después de migrar. | Coteja los materiales de origen, las referencias y los recursos para extraer las pruebas registradas en 5.4. |
+| [OstfpMigrationEvidenceResource](#ostfpmigrationevidenceresource) | Identifica qué pruebas hay que reemitir después de migrar. | Coteja los materiales de origen, las referencias y los recursos para extraer las pruebas registradas en 5.4. |
+| [plan_native_ostfp_migration](#plan_native_ostfp_migration) | Comprueba si un proyecto 5.4 cumple las condiciones de migración. | Evalúa la aptitud y el alcance conservando el ZIP original. |
+| [plan_ostfp_generation_reissue](#plan_ostfp_generation_reissue) | Prepara la revinculación de solicitudes o documentos Context anteriores tras la migración. | Consulta el historial de solicitudes y sus materiales para elegir qué reemitir. |
+| [project_candidate_core_to_baseline](#project_candidate_core_to_baseline) | Envía una partitura 6.0 compatible a un DAW que lee 5.4. | Obtén la proyección a Core 5.4 para los casos que permiten recuperar la partitura original al migrarla de nuevo. |
+| [project_candidate_ostfp_to_baseline](#project_candidate_ostfp_to_baseline) | Abre un proyecto de producción compatible en una aplicación 5.4. | Crea un paquete 5.4 con las referencias activas vinculadas de nuevo. |
+| [project_core_to_lite](#project_core_to_lite) | Permite omitir ciertos datos de la canción al intercambiarla en Lite. | Proyecta con las omisiones de Song permitidas expresamente. Usa la conversión estricta si el viaje de ida y vuelta debe conservar todo. |
+| [project_draft_core_to_baseline](#project_draft_core_to_baseline) | Envía una partitura 6.0 compatible a un DAW que lee 5.4. | Obtén la proyección a Core 5.4 para los casos que permiten recuperar la partitura original al migrarla de nuevo. |
+| [project_draft_ostfp_to_baseline](#project_draft_ostfp_to_baseline) | Abre un proyecto de producción compatible en una aplicación 5.4. | Crea un paquete 5.4 con las referencias activas vinculadas de nuevo. |
+| [project_ostfp_to_lite](#project_ostfp_to_lite) | Exportar un proyecto con solo el score a Lite para el grupo | Omite solo el subtítulo, la descripción o la lista de idiomas autorizados y registra su ubicación y proyecto de origen. Los recursos o documentos de producción impiden la conversión. |
+| [project_ostfp_to_score](#project_ostfp_to_score) | Envía a otra aplicación solo la partitura del proyecto. | Extrae la partitura actual y conserva por separado el OSTFP original. |
+| [read_lite_note_window](#read_lite_note_window) | Mostrar las notas de los compases visibles de una melodía Lite. | Obtén los ticks inicial y final a 960 PPQ, la altura y la velocidad MIDI si se indicó. |
+| [restore_candidate_history_snapshot](#restore_candidate_history_snapshot) | Recupera el proyecto en un punto anterior de edición. | Lee los bytes originales del ZIP del miembro de historial elegido. |
+| [restore_candidate_migration_source](#restore_candidate_migration_source) | Recupera el proyecto 5.4 original a partir del resultado de la migración. | Extrae la fuente conservada durante la migración para restaurar el archivo original. |
+| [restore_draft_history_snapshot](#restore_draft_history_snapshot) | Recupera el proyecto en un punto anterior de edición. | Lee los bytes originales del ZIP del miembro de historial elegido. |
+| [restore_draft_migration_source](#restore_draft_migration_source) | Recupera el proyecto 5.4 original a partir del resultado de la migración. | Extrae la fuente conservada durante la migración para restaurar el archivo original. |
+| [RestoredDraftMigrationSource](#restoreddraftmigrationsource) | Recupera el proyecto 5.4 original a partir del resultado de la migración. | Extrae la fuente conservada durante la migración para restaurar el archivo original. |
+| [ScoreProjection](#scoreprojection) | Envía a otra aplicación solo la partitura del proyecto. | Extrae la partitura actual y conserva por separado el OSTFP original. |
+| [validate_baseline_audio_render_projections](#validate_baseline_audio_render_projections) | Reproduce y comprueba la proyección de un render a 5.4. | Repite la proyección y coteja documentos y referencias de un render o del conjunto. |
+| [validate_draft_audio_render_migrations](#validate_draft_audio_render_migrations) | Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos. | Inspecciona el conjunto o coteja un render con el proyecto de origen para localizar discrepancias. |
+| [validate_draft_audio_render_score_edits](#validate_draft_audio_render_score_edits) | Comprueba los registros de render reemitidos tras editar metadatos de la partitura. | Verifica el vínculo con la instantánea anterior a la edición para un destino o para todo el conjunto. |
+| [verify_baseline_audio_render_projection](#verify_baseline_audio_render_projection) | Reproduce y comprueba la proyección de un render a 5.4. | Repite la proyección y coteja documentos y referencias de un render o del conjunto. |
+| [verify_baseline_prepared_session_projection](#verify_baseline_prepared_session_projection) | Permite que otro participante verifique una sesión proyectada para un anfitrión 5.4. | Reemite el historial de estados en la versión 0.7. Para verificar la proyección, aporta la lista de participantes por separado. |
+| [verify_candidate_audio_render_migration](#verify_candidate_audio_render_migration) | Verifica la procedencia de un render migrado a un formato candidato. | Repite la migración desde los materiales históricos del borrador y compara el ZIP de destino byte a byte. |
+| [verify_draft_audio_render_migration](#verify_draft_audio_render_migration) | Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos. | Inspecciona el conjunto o coteja un render con el proyecto de origen para localizar discrepancias. |
+| [verify_draft_audio_render_score_edit](#verify_draft_audio_render_score_edit) | Comprueba los registros de render reemitidos tras editar metadatos de la partitura. | Verifica el vínculo con la instantánea anterior a la edición para un destino o para todo el conjunto. |
+
 ## append_candidate_history_snapshot
 
 [EN](../../../../en/sdk/reference/python/migrate.md#append_candidate_history_snapshot) · [JA](../../../../ja/sdk/reference/python/migrate.md#append_candidate_history_snapshot) · [ZH](../../../../zh/sdk/reference/python/migrate.md#append_candidate_history_snapshot)
@@ -137,9 +233,11 @@ BaselineAudioRenderProjectionValidation
 
 **Miembros públicos**
 
-- `verified: tuple[BaselineAudioRenderProjectionVerification, ...]`
-- `diagnostics: tuple[DraftAudioRenderMigrationDiagnostic, ...]`
-- `scope: str`
+| Declaración | Descripción |
+|---|---|
+| `verified: tuple[BaselineAudioRenderProjectionVerification, ...]` | — |
+| `diagnostics: tuple[DraftAudioRenderMigrationDiagnostic, ...]` | — |
+| `scope: str` | — |
 
 **Usado por** [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections)
 
@@ -161,11 +259,13 @@ BaselineAudioRenderProjectionVerification
 
 **Miembros públicos**
 
-- `render_id: str`
-- `source_render_id: str`
-- `draft_identity: ArtifactIdentity`
-- `baseline_identity: ArtifactIdentity`
-- `production_path: str`
+| Declaración | Descripción |
+|---|---|
+| `render_id: str` | — |
+| `source_render_id: str` | — |
+| `draft_identity: ArtifactIdentity` | — |
+| `baseline_identity: ArtifactIdentity` | — |
+| `production_path: str` | — |
 
 **Usado por** [verify_baseline_audio_render_projection](migrate.md#verify_baseline_audio_render_projection)
 
@@ -187,8 +287,10 @@ BaselinePreparedSessionProjection
 
 **Miembros públicos**
 
-- `participants: Sequence[dict[str, object]]`
-- `max_document_bytes: int`
+| Declaración | Descripción |
+|---|---|
+| `participants: Sequence[dict[str, object]]` | — |
+| `max_document_bytes: int` | — |
 
 **Usado por** [author_baseline_projection_provenance](migrate.md#author_baseline_projection_provenance) · [project_candidate_ostfp_to_baseline](migrate.md#project_candidate_ostfp_to_baseline) · [project_draft_ostfp_to_baseline](migrate.md#project_draft_ostfp_to_baseline) · [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections) · [verify_baseline_audio_render_projection](migrate.md#verify_baseline_audio_render_projection)
 
@@ -210,12 +312,14 @@ BaselinePreparedSessionProjectionVerification
 
 **Miembros públicos**
 
-- `baseline_identity: ArtifactIdentity`
-- `draft_identity: ArtifactIdentity`
-- `session_identity: ArtifactIdentity`
-- `source_session_identity: ArtifactIdentity`
-- `score_identity: ArtifactIdentity`
-- `anchor: dict[str, object]`
+| Declaración | Descripción |
+|---|---|
+| `baseline_identity: ArtifactIdentity` | — |
+| `draft_identity: ArtifactIdentity` | — |
+| `session_identity: ArtifactIdentity` | — |
+| `source_session_identity: ArtifactIdentity` | — |
+| `score_identity: ArtifactIdentity` | — |
+| `anchor: dict[str, object]` | — |
 
 **Usado por** [verify_baseline_prepared_session_projection](migrate.md#verify_baseline_prepared_session_projection)
 
@@ -237,11 +341,13 @@ BaselineProjectionProvenance
 
 **Miembros públicos**
 
-- `report: ByteSequence`
-- `report_identity: ArtifactIdentity`
-- `draft_identity: ArtifactIdentity`
-- `baseline_identity: ArtifactIdentity`
-- `score_identity: ArtifactIdentity`
+| Declaración | Descripción |
+|---|---|
+| `report: ByteSequence` | — |
+| `report_identity: ArtifactIdentity` | — |
+| `draft_identity: ArtifactIdentity` | — |
+| `baseline_identity: ArtifactIdentity` | — |
+| `score_identity: ArtifactIdentity` | — |
 
 **Usado por** [author_baseline_projection_provenance](migrate.md#author_baseline_projection_provenance)
 
@@ -263,9 +369,11 @@ CandidateAudioRenderMigrationVerification
 
 **Miembros públicos**
 
-- `source_history_id: str`
-- `source_identity: ArtifactIdentity`
-- `output_identity: ArtifactIdentity`
+| Declaración | Descripción |
+|---|---|
+| `source_history_id: str` | — |
+| `source_identity: ArtifactIdentity` | — |
+| `output_identity: ArtifactIdentity` | — |
 
 **Usado por** [verify_candidate_audio_render_migration](migrate.md#verify_candidate_audio_render_migration)
 
@@ -287,11 +395,13 @@ CandidateOstfpMigration
 
 **Miembros públicos**
 
-- `original: ByteSequence`
-- `original_identity: ArtifactIdentity`
-- `output: ByteSequence`
-- `output_identity: ArtifactIdentity`
-- `inspection: OstfpInspection`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `original_identity: ArtifactIdentity` | — |
+| `output: ByteSequence` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `inspection: OstfpInspection` | — |
 
 **Usado por** [migrate_draft_ostfp_to_candidate](migrate.md#migrate_draft_ostfp_to_candidate)
 
@@ -401,10 +511,12 @@ DraftAudioRenderMigrationDiagnostic
 
 **Miembros públicos**
 
-- `code: str`
-- `message: str`
-- `document_path: str`
-- `pointer: str`
+| Declaración | Descripción |
+|---|---|
+| `code: str` | — |
+| `message: str` | — |
+| `document_path: str` | — |
+| `pointer: str` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L565)
 
@@ -424,9 +536,11 @@ DraftAudioRenderMigrationValidation
 
 **Miembros públicos**
 
-- `verified: tuple[DraftAudioRenderMigrationVerification, ...]`
-- `diagnostics: tuple[DraftAudioRenderMigrationDiagnostic, ...]`
-- `scope: str`
+| Declaración | Descripción |
+|---|---|
+| `verified: tuple[DraftAudioRenderMigrationVerification, ...]` | — |
+| `diagnostics: tuple[DraftAudioRenderMigrationDiagnostic, ...]` | — |
+| `scope: str` | — |
 
 **Usado por** [validate_draft_audio_render_migrations](migrate.md#validate_draft_audio_render_migrations) · [validate_draft_audio_render_score_edits](migrate.md#validate_draft_audio_render_score_edits)
 
@@ -448,12 +562,14 @@ DraftAudioRenderMigrationVerification
 
 **Miembros públicos**
 
-- `render_id: str`
-- `original_render_id: str`
-- `source_history_id: str`
-- `production_path: str`
-- `history_identity: ArtifactIdentity`
-- `output_identity: ArtifactIdentity`
+| Declaración | Descripción |
+|---|---|
+| `render_id: str` | — |
+| `original_render_id: str` | — |
+| `source_history_id: str` | — |
+| `production_path: str` | — |
+| `history_identity: ArtifactIdentity` | — |
+| `output_identity: ArtifactIdentity` | — |
 
 **Usado por** [verify_draft_audio_render_migration](migrate.md#verify_draft_audio_render_migration) · [verify_draft_audio_render_score_edit](migrate.md#verify_draft_audio_render_score_edit)
 
@@ -475,8 +591,10 @@ DraftAudioRenderProvenanceDiagnostic
 
 **Miembros públicos**
 
-- `hop_index: int`
-- `render_id: str`
+| Declaración | Descripción |
+|---|---|
+| `hop_index: int` | — |
+| `render_id: str` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L813)
 
@@ -496,7 +614,9 @@ DraftAudioRenderProvenanceHop
 
 **Miembros públicos**
 
-- `kind: str`
+| Declaración | Descripción |
+|---|---|
+| `kind: str` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L808)
 
@@ -516,12 +636,14 @@ DraftAudioRenderProvenanceInspection
 
 **Miembros públicos**
 
-- `status: str`
-- `hops: tuple[DraftAudioRenderProvenanceHop, ...]`
-- `render_id: str`
-- `history_archive_bytes: int`
-- `history_expanded_bytes: int`
-- `diagnostic: DraftAudioRenderProvenanceDiagnostic | None`
+| Declaración | Descripción |
+|---|---|
+| `status: str` | — |
+| `hops: tuple[DraftAudioRenderProvenanceHop, ...]` | — |
+| `render_id: str` | — |
+| `history_archive_bytes: int` | — |
+| `history_expanded_bytes: int` | — |
+| `diagnostic: DraftAudioRenderProvenanceDiagnostic \| None` | — |
 
 **Usado por** [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance)
 
@@ -543,10 +665,12 @@ DraftAudioRenderProvenanceLimits
 
 **Miembros públicos**
 
-- `history_limits: OstfpLimits`
-- `max_hops: int`
-- `max_total_archive_bytes: int`
-- `max_total_expanded_bytes: int`
+| Declaración | Descripción |
+|---|---|
+| `history_limits: OstfpLimits` | — |
+| `max_hops: int` | — |
+| `max_total_archive_bytes: int` | — |
+| `max_total_expanded_bytes: int` | — |
 
 **Usado por** [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance)
 
@@ -568,11 +692,13 @@ DraftCoreBaselineProjection
 
 **Miembros públicos**
 
-- `original: ByteSequence`
-- `original_identity: ArtifactIdentity`
-- `output: ByteSequence`
-- `output_identity: ArtifactIdentity`
-- `inspection: CoreInspection`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `original_identity: ArtifactIdentity` | — |
+| `output: ByteSequence` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `inspection: CoreInspection` | — |
 
 **Usado por** [project_candidate_core_to_baseline](migrate.md#project_candidate_core_to_baseline) · [project_draft_core_to_baseline](migrate.md#project_draft_core_to_baseline)
 
@@ -594,9 +720,11 @@ DraftHistoryProjectInspection
 
 **Miembros públicos**
 
-- `entry: NativeHistoryEntry`
-- `project: OstfpMigrationSource`
-- `evidence_profiles: tuple[MigrationProfileDeclaration, ...]`
+| Declaración | Descripción |
+|---|---|
+| `entry: NativeHistoryEntry` | — |
+| `project: OstfpMigrationSource` | — |
+| `evidence_profiles: tuple[MigrationProfileDeclaration, ...]` | — |
 
 **Usado por** [inspect_draft_history_project](migrate.md#inspect_draft_history_project)
 
@@ -618,8 +746,10 @@ DraftHistorySnapshotInspection
 
 **Miembros públicos**
 
-- `entry: NativeHistoryEntry`
-- `project: OstfpInspection`
+| Declaración | Descripción |
+|---|---|
+| `entry: NativeHistoryEntry` | — |
+| `project: OstfpInspection` | — |
 
 **Usado por** [inspect_draft_history_snapshot](migrate.md#inspect_draft_history_snapshot)
 
@@ -641,12 +771,14 @@ DraftOstfpBaselineCompanionBlocker
 
 **Miembros públicos**
 
-- `code: str`
-- `path: str`
-- `role: str`
-- `version: str`
-- `document_path: str`
-- `pointer: str`
+| Declaración | Descripción |
+|---|---|
+| `code: str` | — |
+| `path: str` | — |
+| `role: str` | — |
+| `version: str` | — |
+| `document_path: str` | — |
+| `pointer: str` | — |
 
 **Usado por** [extract_draft_ostfp_baseline_blocked_companions](migrate.md#extract_draft_ostfp_baseline_blocked_companions)
 
@@ -668,10 +800,12 @@ DraftOstfpBaselineCompanionInspection
 
 **Miembros públicos**
 
-- `original: ByteSequence`
-- `original_identity: ArtifactIdentity`
-- `blockers: tuple[DraftOstfpBaselineCompanionBlocker, ...]`
-- `scope: str`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `original_identity: ArtifactIdentity` | — |
+| `blockers: tuple[DraftOstfpBaselineCompanionBlocker, ...]` | — |
+| `scope: str` | — |
 
 **Usado por** [inspect_draft_ostfp_baseline_companions](migrate.md#inspect_draft_ostfp_baseline_companions)
 
@@ -693,14 +827,16 @@ DraftOstfpBaselineProjection
 
 **Miembros públicos**
 
-- `original: ByteSequence`
-- `original_identity: ArtifactIdentity`
-- `output: ByteSequence`
-- `output_identity: ArtifactIdentity`
-- `inspection: OstfpInspection`
-- `omitted_history_ids: tuple[str, ...]`
-- `prepared_session: BaselinePreparedSession | None`
-- `archived_evidence: tuple['DraftOstfpBlockedCompanion', ...]`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `original_identity: ArtifactIdentity` | — |
+| `output: ByteSequence` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `inspection: OstfpInspection` | — |
+| `omitted_history_ids: tuple[str, ...]` | — |
+| `prepared_session: BaselinePreparedSession \| None` | — |
+| `archived_evidence: tuple['DraftOstfpBlockedCompanion', ...]` | — |
 
 **Usado por** [project_candidate_ostfp_to_baseline](migrate.md#project_candidate_ostfp_to_baseline) · [project_draft_ostfp_to_baseline](migrate.md#project_draft_ostfp_to_baseline)
 
@@ -722,9 +858,11 @@ DraftOstfpBlockedCompanion
 
 **Miembros públicos**
 
-- `blocker: _CompanionBlocker`
-- `bytes: ByteSequence`
-- `identity: ArtifactIdentity`
+| Declaración | Descripción |
+|---|---|
+| `blocker: _CompanionBlocker` | — |
+| `bytes: ByteSequence` | — |
+| `identity: ArtifactIdentity` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1432)
 
@@ -744,11 +882,13 @@ DraftOstfpBlockedCompanionExtraction
 
 **Miembros públicos**
 
-- `original: ByteSequence`
-- `original_identity: ArtifactIdentity`
-- `entries: tuple[DraftOstfpBlockedCompanion[_CompanionBlocker], ...]`
-- `extracted_bytes: int`
-- `scope: str`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `original_identity: ArtifactIdentity` | — |
+| `entries: tuple[DraftOstfpBlockedCompanion[_CompanionBlocker], ...]` | — |
+| `extracted_bytes: int` | — |
+| `scope: str` | — |
 
 **Usado por** [extract_draft_ostfp_baseline_blocked_companions](migrate.md#extract_draft_ostfp_baseline_blocked_companions) · [extract_ostfp_migration_review_companions](migrate.md#extract_ostfp_migration_review_companions)
 
@@ -884,12 +1024,14 @@ HistoricalGenerationCandidate
 
 **Miembros públicos**
 
-- `document_path: str`
-- `candidate_id: str`
-- `request_id: str | None`
-- `base: HistoricalGenerationContext | None`
-- `output: HistoricalGenerationContext | None`
-- `diagnostic: Diagnostic | None`
+| Declaración | Descripción |
+|---|---|
+| `document_path: str` | — |
+| `candidate_id: str` | — |
+| `request_id: str \| None` | — |
+| `base: HistoricalGenerationContext \| None` | — |
+| `output: HistoricalGenerationContext \| None` | — |
+| `diagnostic: Diagnostic \| None` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L156)
 
@@ -909,12 +1051,14 @@ HistoricalGenerationContext
 
 **Miembros públicos**
 
-- `document_path: str`
-- `context_id: str`
-- `was_active: bool`
-- `project_resource_id: str`
-- `snapshot_identity: ArtifactIdentity | None`
-- `diagnostic: Diagnostic | None`
+| Declaración | Descripción |
+|---|---|
+| `document_path: str` | — |
+| `context_id: str` | — |
+| `was_active: bool` | — |
+| `project_resource_id: str` | — |
+| `snapshot_identity: ArtifactIdentity \| None` | — |
+| `diagnostic: Diagnostic \| None` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L138)
 
@@ -934,10 +1078,12 @@ HistoricalGenerationRequest
 
 **Miembros públicos**
 
-- `document_path: str`
-- `request_id: str`
-- `base: HistoricalGenerationContext | None`
-- `diagnostic: Diagnostic | None`
+| Declaración | Descripción |
+|---|---|
+| `document_path: str` | — |
+| `request_id: str` | — |
+| `base: HistoricalGenerationContext \| None` | — |
+| `diagnostic: Diagnostic \| None` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L148)
 
@@ -1067,7 +1213,9 @@ LiteCollapseError
 
 **Miembros públicos**
 
-- `__init__(self, pointer: str, reason: LiteCollapseReason, document_path: str | None=None, issues: tuple[LiteCollapseIssue, ...] | None=None, truncated: bool=False) -> None`
+| Declaración | Descripción |
+|---|---|
+| `__init__(self, pointer: str, reason: LiteCollapseReason, document_path: str \| None=None, issues: tuple[LiteCollapseIssue, ...] \| None=None, truncated: bool=False) -> None` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L472) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion)
 
@@ -1087,9 +1235,11 @@ LiteCollapseIssue
 
 **Miembros públicos**
 
-- `pointer: str`
-- `reason: LiteCollapseReason`
-- `document_path: str | None`
+| Declaración | Descripción |
+|---|---|
+| `pointer: str` | — |
+| `reason: LiteCollapseReason` | — |
+| `document_path: str \| None` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L463)
 
@@ -1125,8 +1275,10 @@ LiteConversionLocations
 
 **Miembros públicos**
 
-- `source_uri: str`
-- `output_uri: str`
+| Declaración | Descripción |
+|---|---|
+| `source_uri: str` | — |
+| `output_uri: str` | — |
 
 **Usado por** [convert_core_to_lite](migrate.md#convert_core_to_lite) · [convert_lite_to_core](migrate.md#convert_lite_to_core) · [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) · [project_core_to_lite](migrate.md#project_core_to_lite) · [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
 
@@ -1148,11 +1300,13 @@ LiteCoreConversion
 
 **Miembros públicos**
 
-- `original: ByteSequence`
-- `output: ByteSequence`
-- `source_identity: ArtifactIdentity`
-- `output_identity: ArtifactIdentity`
-- `report: dict[str, object] | None`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `source_identity: ArtifactIdentity` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `report: dict[str, object] \| None` | — |
 
 **Usado por** [convert_core_to_lite](migrate.md#convert_core_to_lite) · [convert_lite_to_core](migrate.md#convert_lite_to_core) · [convert_ostfp_to_lite](migrate.md#convert_ostfp_to_lite) · [project_core_to_lite](migrate.md#project_core_to_lite) · [project_ostfp_to_lite](migrate.md#project_ostfp_to_lite)
 
@@ -1174,8 +1328,10 @@ LiteExpansion
 
 **Miembros públicos**
 
-- `original: ByteSequence`
-- `core: dict[str, object]`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `core: dict[str, object]` | — |
 
 **Usado por** [expand_lite_bytes](migrate.md#expand_lite_bytes)
 
@@ -1215,12 +1371,14 @@ LiteWindowNote
 
 **Miembros públicos**
 
-- `id: str`
-- `clip_id: str`
-- `start_tick: int`
-- `end_tick: int`
-- `pitch: int`
-- `velocity: int | None`
+| Declaración | Descripción |
+|---|---|
+| `id: str` | — |
+| `clip_id: str` | — |
+| `start_tick: int` | — |
+| `end_tick: int` | — |
+| `pitch: int` | — |
+| `velocity: int \| None` | — |
 
 **Usado por** [read_lite_note_window](migrate.md#read_lite_note_window)
 
@@ -1378,10 +1536,12 @@ MigratedGenerationContext
 
 **Miembros públicos**
 
-- `historical: HistoricalGenerationContext`
-- `migration: 'NativeOstfpMigration'`
-- `context: ByteSequence`
-- `context_identity: ArtifactIdentity`
+| Declaración | Descripción |
+|---|---|
+| `historical: HistoricalGenerationContext` | — |
+| `migration: 'NativeOstfpMigration'` | — |
+| `context: ByteSequence` | — |
+| `context_identity: ArtifactIdentity` | — |
 
 **Usado por** [author_migrated_generation_context](migrate.md#author_migrated_generation_context)
 
@@ -1403,10 +1563,12 @@ MigratedGenerationRequest
 
 **Miembros públicos**
 
-- `lineage: dict[str, object]`
-- `binding: dict[str, object]`
-- `request: ByteSequence`
-- `request_identity: ArtifactIdentity`
+| Declaración | Descripción |
+|---|---|
+| `lineage: dict[str, object]` | — |
+| `binding: dict[str, object]` | — |
+| `request: ByteSequence` | — |
+| `request_identity: ArtifactIdentity` | — |
 
 **Usado por** [author_migrated_generation_request](migrate.md#author_migrated_generation_request)
 
@@ -1428,10 +1590,12 @@ MigratedReproducibilitySubject
 
 **Miembros públicos**
 
-- `migration: NativeOstfpMigration`
-- `evidence: ByteSequence`
-- `evidence_identity: ArtifactIdentity`
-- `historical_document_identity: ArtifactIdentity`
+| Declaración | Descripción |
+|---|---|
+| `migration: NativeOstfpMigration` | — |
+| `evidence: ByteSequence` | — |
+| `evidence_identity: ArtifactIdentity` | — |
+| `historical_document_identity: ArtifactIdentity` | — |
 
 **Usado por** [author_migrated_reproducibility_subject](migrate.md#author_migrated_reproducibility_subject)
 
@@ -1453,11 +1617,13 @@ NativeCoreMigration
 
 **Miembros públicos**
 
-- `original: ByteSequence`
-- `original_identity: ArtifactIdentity`
-- `output: ByteSequence`
-- `output_identity: ArtifactIdentity`
-- `inspection: CoreInspection`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `original_identity: ArtifactIdentity` | — |
+| `output: ByteSequence` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `inspection: CoreInspection` | — |
 
 **Usado por** [migrate_core_to_native_draft](migrate.md#migrate_core_to_native_draft) · [migrate_draft_core_to_candidate](migrate.md#migrate_draft_core_to_candidate)
 
@@ -1479,10 +1645,12 @@ NativeOstfpMigration
 
 **Miembros públicos**
 
-- `plan: NativeOstfpMigrationPlan`
-- `output: ByteSequence`
-- `output_identity: ArtifactIdentity`
-- `inspection: OstfpInspection`
+| Declaración | Descripción |
+|---|---|
+| `plan: NativeOstfpMigrationPlan` | — |
+| `output: ByteSequence` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `inspection: OstfpInspection` | — |
 
 **Usado por** [migrate_ostfp_to_native_draft](migrate.md#migrate_ostfp_to_native_draft)
 
@@ -1504,16 +1672,18 @@ NativeOstfpMigrationPlan
 
 **Miembros públicos**
 
-- `original: ByteSequence`
-- `history_identity: ArtifactIdentity`
-- `eligible: bool`
-- `blockers: tuple[MigrationBlocker, ...]`
-- `reissue_audio_renders: bool`
-- `archive_reproducibility_path: str | None`
-- `archive_generation_path: str | None`
-- `archive_optional_supplement_path: str | None`
-- `target_score_version: str`
-- `target_package_version: str`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `history_identity: ArtifactIdentity` | — |
+| `eligible: bool` | — |
+| `blockers: tuple[MigrationBlocker, ...]` | — |
+| `reissue_audio_renders: bool` | — |
+| `archive_reproducibility_path: str \| None` | — |
+| `archive_generation_path: str \| None` | — |
+| `archive_optional_supplement_path: str \| None` | — |
+| `target_score_version: str` | — |
+| `target_package_version: str` | — |
 
 **Usado por** [plan_native_ostfp_migration](migrate.md#plan_native_ostfp_migration)
 
@@ -1535,10 +1705,12 @@ OstfpGenerationReissuePlan
 
 **Miembros públicos**
 
-- `plan: NativeOstfpMigrationPlan`
-- `contexts: tuple[HistoricalGenerationContext, ...]`
-- `requests: tuple[HistoricalGenerationRequest, ...]`
-- `candidates: tuple[HistoricalGenerationCandidate, ...]`
+| Declaración | Descripción |
+|---|---|
+| `plan: NativeOstfpMigrationPlan` | — |
+| `contexts: tuple[HistoricalGenerationContext, ...]` | — |
+| `requests: tuple[HistoricalGenerationRequest, ...]` | — |
+| `candidates: tuple[HistoricalGenerationCandidate, ...]` | — |
 
 **Usado por** [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue)
 
@@ -1560,10 +1732,12 @@ OstfpMigrationEvidence
 
 **Miembros públicos**
 
-- `path: str`
-- `original: ByteSequence`
-- `identity: ArtifactIdentity`
-- `resources: tuple[OstfpMigrationEvidenceResource, ...]`
+| Declaración | Descripción |
+|---|---|
+| `path: str` | — |
+| `original: ByteSequence` | — |
+| `identity: ArtifactIdentity` | — |
+| `resources: tuple[OstfpMigrationEvidenceResource, ...]` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L94)
 
@@ -1583,9 +1757,11 @@ OstfpMigrationEvidenceBinding
 
 **Miembros públicos**
 
-- `asset_id: str`
-- `asset_path: str`
-- `original: ByteSequence`
+| Declaración | Descripción |
+|---|---|
+| `asset_id: str` | — |
+| `asset_path: str` | — |
+| `original: ByteSequence` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L75)
 
@@ -1605,8 +1781,10 @@ OstfpMigrationEvidenceExtraction
 
 **Miembros públicos**
 
-- `plan: NativeOstfpMigrationPlan`
-- `evidence: tuple[OstfpMigrationEvidence, ...]`
+| Declaración | Descripción |
+|---|---|
+| `plan: NativeOstfpMigrationPlan` | — |
+| `evidence: tuple[OstfpMigrationEvidence, ...]` | — |
 
 **Usado por** [extract_ostfp_migration_evidence](migrate.md#extract_ostfp_migration_evidence)
 
@@ -1628,14 +1806,16 @@ OstfpMigrationEvidenceResource
 
 **Miembros públicos**
 
-- `resource_id: str`
-- `resource_kind: str`
-- `kind: str`
-- `uri: str`
-- `identity: ArtifactIdentity`
-- `media_type: str`
-- `dependencies: tuple[str, ...]`
-- `binding: OstfpMigrationEvidenceBinding | None`
+| Declaración | Descripción |
+|---|---|
+| `resource_id: str` | — |
+| `resource_kind: str` | — |
+| `kind: str` | — |
+| `uri: str` | — |
+| `identity: ArtifactIdentity` | — |
+| `media_type: str` | — |
+| `dependencies: tuple[str, ...]` | — |
+| `binding: OstfpMigrationEvidenceBinding \| None` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L82)
 
@@ -1967,10 +2147,12 @@ RestoredDraftMigrationSource
 
 **Miembros públicos**
 
-- `original: ByteSequence`
-- `history_id: str`
-- `output: ByteSequence`
-- `output_identity: ArtifactIdentity`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `history_id: str` | — |
+| `output: ByteSequence` | — |
+| `output_identity: ArtifactIdentity` | — |
 
 **Usado por** [append_candidate_history_snapshot](migrate.md#append_candidate_history_snapshot) · [restore_candidate_history_snapshot](migrate.md#restore_candidate_history_snapshot) · [restore_candidate_migration_source](migrate.md#restore_candidate_migration_source) · [restore_draft_history_snapshot](migrate.md#restore_draft_history_snapshot) · [restore_draft_migration_source](migrate.md#restore_draft_migration_source)
 
@@ -1992,11 +2174,13 @@ ScoreProjection
 
 **Miembros públicos**
 
-- `original_package: ByteSequence`
-- `output: ByteSequence`
-- `omitted_member_paths: tuple[str, ...]`
-- `unresolved_external_asset_ids: tuple[str, ...]`
-- `direction: str`
+| Declaración | Descripción |
+|---|---|
+| `original_package: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `omitted_member_paths: tuple[str, ...]` | — |
+| `unresolved_external_asset_ids: tuple[str, ...]` | — |
+| `direction: str` | — |
 
 **Usado por** [project_ostfp_to_score](migrate.md#project_ostfp_to_score)
 

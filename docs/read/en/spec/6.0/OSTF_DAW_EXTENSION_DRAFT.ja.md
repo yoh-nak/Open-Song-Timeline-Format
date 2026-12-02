@@ -4,6 +4,8 @@
 
 **Reading guide to the development draft.** A singing instrument, effect or Max for Live device may import a file, read a scoped view of the host project, follow committed revisions or propose edits. These capabilities are negotiated independently where applicable. Reading is required for live sync and proposals. Each extension can use the capabilities it needs without claiming the OSTF Tools Editing Profile.
 
+<a id="external-session"></a>
+
 On a DAW without OSTF integration, extensions can open or save external OSTF files independently. Live sharing between products requires a common session manager, explicit participation and compatible bindings. The manager commits changes, notifies authorized participants and guards against saving over external edits. Saving the DAW project and saving the shared OSTF remain separate operations in this mode. [External file and shared session draft](../../../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session)
 
 The TypeScript/JavaScript and Python SDKs now provide an in-process session manager with scoped reads, revision-checked commits, Undo/Redo, and conditional save. The paired examples exercise a conflicting update from a second SQLite connection. Cross-product transport and DAW plug-in bindings are still open. [Implementation and examples](../../../../../examples/sdk/daw-extensions/README.md#manage-an-external-session)

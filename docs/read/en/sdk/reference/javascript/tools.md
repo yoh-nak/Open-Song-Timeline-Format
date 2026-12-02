@@ -10,6 +10,39 @@ Discover tools and propose edits
 
 [Binding index](README.md)
 
+| API | When to use | What you get |
+|---|---|---|
+| [DraftOstfpScaleHost](#draftostfpscalehost) | Integrate scale edits on a selection with host commit and Undo. | Retain the selection revision and project state to distinguish a proposal from a saved edit. |
+| [DraftVelocityHost](#draftvelocityhost) | Manage velocity previews, commits and Undo in a host. | Keep proposals bound to their project and revision from selection through Undo. |
+| [draftVst3ToolDiscoveryId](#draftvst3tooldiscoveryid) | Discover an OSTF tool by its public interface ID. | Exchange the capability descriptor, check its size and contents, and read the operations the plug-in declares. |
+| [encodeDraftScaleContext](#encodedraftscalecontext) | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. |
+| [encodeDraftToolProposalRequest](#encodedrafttoolproposalrequest) | Request an edit proposal from different tools through the same contract. | Send the agreed operation and target to a compatible tool. The host commits the proposal it accepts. |
+| [inspectDraftCoreCompNoteLinks](#inspectdraftcorecompnotelinks) | Trace a comp output note back to its source take. | Use the take-to-output mapping to identify the output note to edit. |
+| [negotiateDraftTool](#negotiatedrafttool) | Show only the tools that can edit the current selection. | Match the versions, operations and targets supported by both host and tool. |
+| [parseDraftNoteSplits](#parsedraftnotesplits) | Receive a proposal to split a sustained note into several attacks. | Read the start, end and velocity of each segment derived from the source note. |
+| [parseDraftScaleAdditions](#parsedraftscaleadditions) | Check where a proposed scale would be placed in the selected bars. | Compare its ID, start and duration with the existing scale layout. |
+| [parseDraftToolDescription](#parsedrafttooldescription) | Discover an OSTF tool by its public interface ID. | Exchange the capability descriptor, check its size and contents, and read the operations the plug-in declares. |
+| [parseDraftToolProposalRequest](#parsedrafttoolproposalrequest) | Request an edit proposal from different tools through the same contract. | Send the agreed operation and target to a compatible tool. The host commits the proposal it accepts. |
+| [parseDraftVelocityChanges](#parsedraftvelocitychanges) | See which notes a proposed velocity change would affect. | Match each target note to its proposed velocity and check selection and ownership. |
+| [planDraftVelocityClipEdits](#plandraftvelocityclipedits) | Apply note velocity edits across several clips together. | Match clips and notes to their owners, then use per-clip changes in a batch write. |
+| [ProjectSyncClient](#projectsyncclient) | Updated the back view of the tool, I want to destroy the delayed response. | Use only the full view that corresponds to the latest notifications and subscriptions, and you can disable the view during cutting. |
+| [ProjectSyncHost](#projectsynchost) | I want to inform you of the confirmed editing to multiple tools that open the same song. | Provide permitted views for each subscription and inform you about the latest modifications. Published by the host when the editing or undeo is confirmed. |
+| [readDraftScaleContext](#readdraftscalecontext) | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. |
+| [resolveDraftCoreCompOutputNotes](#resolvedraftcorecompoutputnotes) | Trace a comp output note back to its source take. | Use the take-to-output mapping to identify the output note to edit. |
+| [resolveDraftCoreVelocityCompSpans](#resolvedraftcorevelocitycompspans) | Edit velocities across a selection that changes take partway through. | Match each comp interval to its owning take to delimit the edit. |
+| [resolveDraftVelocityCompSpans](#resolvedraftvelocitycompspans) | Edit velocities across a selection that changes take partway through. | Match each comp interval to its owning take to delimit the edit. |
+| [resolveDraftVelocityOwnerNotes](#resolvedraftvelocityownernotes) | Split an edit selection by take or track owner. | Get the target notes and time intervals for each owner before editing. |
+| [resolveDraftVelocityOwnerSpans](#resolvedraftvelocityownerspans) | Split an edit selection by take or track owner. | Get the target notes and time intervals for each owner before editing. |
+| [resolveDraftVelocityScope](#resolvedraftvelocityscope) | Determine which notes can be edited in a track, take or selection. | Identify the target tick range and notes for a velocity proposal. |
+| [resolveDraftVelocityTargetRange](#resolvedraftvelocitytargetrange) | Determine which notes can be edited in a track, take or selection. | Identify the target tick range and notes for a velocity proposal. |
+| [stageDraftNoteSplits](#stagedraftnotesplits) | Assign IDs to a note split and check conflicts before committing. | Get a plan that preserves the original ID on the first note and assigns fresh IDs to subsequent notes. |
+| [stageDraftScaleAdditions](#stagedraftscaleadditions) | Check for clashes with existing scales or edits before inserting a scale. | Pass the host a proposal checked for revision, IDs and overlapping intervals. |
+| [writeDraftCoreCompOutputVelocities](#writedraftcorecompoutputvelocities) | Adjust the velocities of output notes from an accepted comp. | Get a score or package with the matching output velocities updated. |
+| [writeDraftCoreNoteSplits](#writedraftcorenotesplits) | Split an authored note in a standalone score. | Get Core with the selected clip note split. Specify start, end and velocity for each attack. |
+| [writeDraftCoreNoteVelocities](#writedraftcorenotevelocities) | Adjust the accents of selected notes in a standalone score. | Get Core with updated velocities on notes directly owned by the clip. Their pitch, start and duration are preserved. |
+| [writeDraftCoreScaleAdditions](#writedraftcorescaleadditions) | Save an agreed scale so another application can read it without the tool. | Get the score or supported package with the scale added over the selected interval. |
+| [writeDraftCoreVelocityBatch](#writedraftcorevelocitybatch) | Apply note velocity edits across several clips together. | Match clips and notes to their owners, then use per-clip changes in a batch write. |
+
 ## DraftOstfpScaleHost
 
 [JA](../../../../ja/sdk/reference/javascript/tools.md#draftostfpscalehost) · [ES](../../../../es/sdk/reference/javascript/tools.md#draftostfpscalehost) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#draftostfpscalehost)
@@ -28,13 +61,15 @@ DraftOstfpScaleHost
 
 **Public members**
 
-- `new DraftOstfpScaleHost(source, limits, options)`
-- `instance.snapshot()` — The editing screen shows the status and modifications that the host is currently keeping.
-- `instance.select(startTick, endTick)` — Select the operating object and obtain the choice associated with the state of the time.
-- `instance.stage(selection, proposal)` — Examine the suggestions for choice and create an editing transaction before confirmation.
-- `instance.commit(transaction)` — Confirm the prepared editing in accordance with the current state and obtain the results.
-- `instance.discard(transaction)` — Remove the previous editing proposal.
-- `instance.undo()` — You can cancel the previous editing and get the status after restoration.
+| Declaration | Description |
+|---|---|
+| `new DraftOstfpScaleHost(source, limits, options)` | — |
+| `instance.snapshot()` | The editing screen shows the status and modifications that the host is currently keeping. |
+| `instance.select(startTick, endTick)` | Select the operating object and obtain the choice associated with the state of the time. |
+| `instance.stage(selection, proposal)` | Examine the suggestions for choice and create an editing transaction before confirmation. |
+| `instance.commit(transaction)` | Confirm the prepared editing in accordance with the current state and obtain the results. |
+| `instance.discard(transaction)` | Remove the previous editing proposal. |
+| `instance.undo()` | You can cancel the previous editing and get the status after restoration. |
 
 [Declaration](../../../../../../sdk/typescript/src/tool-scale-host.ts#L10) · [Operation contract](../../API_REFERENCE.md#note-split-editing)
 
@@ -56,13 +91,15 @@ DraftVelocityHost
 
 **Public members**
 
-- `new DraftVelocityHost(take)`
-- `instance.snapshot()` — The editing screen shows the status and modifications that the host is currently keeping.
-- `instance.select(noteIds)` — Select the operating object and obtain the choice associated with the state of the time.
-- `instance.stage(selection, changes)` — Examine the suggestions for choice and create an editing transaction before confirmation.
-- `instance.commit(transaction)` — Confirm the prepared editing in accordance with the current state and obtain the results.
-- `instance.discard(transaction)` — Remove the previous editing proposal.
-- `instance.undo()` — You can cancel the previous editing and get the status after restoration.
+| Declaration | Description |
+|---|---|
+| `new DraftVelocityHost(take)` | — |
+| `instance.snapshot()` | The editing screen shows the status and modifications that the host is currently keeping. |
+| `instance.select(noteIds)` | Select the operating object and obtain the choice associated with the state of the time. |
+| `instance.stage(selection, changes)` | Examine the suggestions for choice and create an editing transaction before confirmation. |
+| `instance.commit(transaction)` | Confirm the prepared editing in accordance with the current state and obtain the results. |
+| `instance.discard(transaction)` | Remove the previous editing proposal. |
+| `instance.undo()` | You can cancel the previous editing and get the status after restoration. |
 
 [Declaration](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L368) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft)
 
@@ -300,12 +337,14 @@ ProjectSyncClient
 
 **Public members**
 
-- `new ProjectSyncClient(initial)`
-- `instance.snapshot` — A fresh view, unavailable while a refresh is pending or after disconnect.
-- `instance.notify(notice)` — Apply a newer notice and hide the stale view; ignore duplicates and other subscriptions.
-- `instance.readRequest()` — The subscription and minimum revision to pass to the host's snapshot reader.
-- `instance.accept(snapshot)` — The host accepts the proposals confirmed by authorization and editing scope. Accept a complete reply only if it satisfies the latest outstanding refresh.
-- `instance.disconnect()` — Hide the view and ignore all late replies for this connection.
+| Declaration | Description |
+|---|---|
+| `new ProjectSyncClient(initial)` | — |
+| `instance.snapshot` | A fresh view, unavailable while a refresh is pending or after disconnect. |
+| `instance.notify(notice)` | Apply a newer notice and hide the stale view; ignore duplicates and other subscriptions. |
+| `instance.readRequest()` | The subscription and minimum revision to pass to the host's snapshot reader. |
+| `instance.accept(snapshot)` | The host accepts the proposals confirmed by authorization and editing scope. Accept a complete reply only if it satisfies the latest outstanding refresh. |
+| `instance.disconnect()` | Hide the view and ignore all late replies for this connection. |
 
 [Declaration](../../../../../../sdk/typescript/src/tool-project-sync.ts#L105)
 
@@ -327,14 +366,16 @@ ProjectSyncHost
 
 **Public members**
 
-- `new ProjectSyncHost(instanceId, views)`
-- `instance.projectRevision`
-- `instance.subscribe(scope)` — Register a host-authorized scope and return its initial snapshot in one operation.
-- `instance.notice(subscriptionId, afterRevision)` — Return the latest coalesced notice without consuming it; callers poll outside audio and UI focus.
-- `instance.read(subscriptionId, minimumRevision)` — Download the checkpoint stored in the specified name space. Read the complete authorized view at the current revision.
-- `instance.publishCommitted(expectedRevision, views)` — Publish all projections of a committed edit or Undo. No-op and rejected edits must not call this.
-- `instance.unsubscribe(subscriptionId)` — Revoke one subscription. Resubscribing issues a fresh identifier.
-- `instance.close()` — Closed the connection to the SQLite storage site. End all subscriptions and reject subsequent reads.
+| Declaration | Description |
+|---|---|
+| `new ProjectSyncHost(instanceId, views)` | — |
+| `instance.projectRevision` | — |
+| `instance.subscribe(scope)` | Register a host-authorized scope and return its initial snapshot in one operation. |
+| `instance.notice(subscriptionId, afterRevision)` | Return the latest coalesced notice without consuming it; callers poll outside audio and UI focus. |
+| `instance.read(subscriptionId, minimumRevision)` | Download the checkpoint stored in the specified name space. Read the complete authorized view at the current revision. |
+| `instance.publishCommitted(expectedRevision, views)` | Publish all projections of a committed edit or Undo. No-op and rejected edits must not call this. |
+| `instance.unsubscribe(subscriptionId)` | Revoke one subscription. Resubscribing issues a fresh identifier. |
+| `instance.close()` | Closed the connection to the SQLite storage site. End all subscriptions and reject subsequent reads. |
 
 [Declaration](../../../../../../sdk/typescript/src/tool-project-sync.ts#L11)
 

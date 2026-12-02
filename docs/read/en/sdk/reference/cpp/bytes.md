@@ -10,6 +10,18 @@ Retain bytes and inspect diagnostics
 
 [Binding index](README.md)
 
+| API | When to use | What you get |
+|---|---|---|
+| [ArtifactIdentity](#artifactidentity) | Identify the exact bytes received from another application. | Compare SHA-256 digests. An artifact identity also includes the total byte length. |
+| [ByteError](#byteerror) | Handle read errors according to their cause. | Stable diagnostic codes distinguish limits from invalid input and help decide what to report or retry. |
+| [ByteSequence](#bytesequence) | Keep the original bytes while inspecting or editing a document. | Retain the bytes within the specified limit and read ranges from them later. |
+| [IProjectSyncSource](#iprojectsyncsource) | I want to get the latest permitted views from VST3 Tools. | Read more than specified modifications. |
+| [IProjectSyncTool](#iprojectsynctool) | I want to connect your subscription to VST3 Tools and notify you of the modification. | You can connect or disconnect the reader and notify the modification after confirmation. |
+| [IProjectSyncView](#iprojectsyncview) | I want to share the big synchronic view in several times. | Read the bits range from a view fixed on the same modification. |
+| [project_sync_source_iid](#project_sync_source_iid) | I want to see the subscriber interface. | Get the test ID used to obtain a special snapshot. |
+| [project_sync_tool_iid](#project_sync_tool_iid) | I want to find a real response in the VST3 instance. | Get the test ID used for the synchronization of the interface. |
+| [project_sync_view_iid](#project_sync_view_iid) | I want to see a fixed view interface for modification. | Get a test action ID to read the length and range of the view. |
+
 ## ArtifactIdentity
 
 [JA](../../../../ja/sdk/reference/cpp/bytes.md#artifactidentity) · [ES](../../../../es/sdk/reference/cpp/bytes.md#artifactidentity) · [ZH](../../../../zh/sdk/reference/cpp/bytes.md#artifactidentity)
@@ -26,8 +38,10 @@ struct ArtifactIdentity final
 
 **Public members**
 
-- `std::uint64_t byteLength`
-- `std::string sha256`
+| Declaration | Description |
+|---|---|
+| `std::uint64_t byteLength` | — |
+| `std::string sha256` | — |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/byte_sequence.hpp#L19) · [Operation contract](../../API_REFERENCE.md#identity-value)
 
@@ -47,8 +61,10 @@ class ByteError final : public std::runtime_error
 
 **Public members**
 
-- `explicit ByteError(const char* code)`
-- `const char* code() const noexcept` — Obtain the reason for failure in processing with error code that can be identified by the application.
+| Declaration | Description |
+|---|---|
+| `explicit ByteError(const char* code)` | — |
+| `const char* code() const noexcept` | Obtain the reason for failure in processing with error code that can be identified by the application. |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/byte_sequence.hpp#L13)
 
@@ -70,13 +86,15 @@ class ByteSequence final
 
 **Public members**
 
-- `using Bytes = std::vector<std::uint8_t>`
-- `static ByteSequence capture(const Bytes& source, std::uint64_t maxByteLength)` — Get the input bits within the upper limit and keep the original independent of the subsequent editing.
-- `std::uint64_t byteLength() const noexcept` — Check the asset and the original byte number and determine the scope to read.
-- `Bytes copyBytes() const` — Refer to the content kept as a byte line used for series and comparisons. Property is in accordance with the Declaration.
-- `ArtifactIdentity identify() const` — Get the length and hash so that you can later match the same original. Compute the full identity using the linked host platform implementation.
-- `Bytes copyRange(std::uint64_t offset, std::uint64_t length, std::uint64_t maxResultBytes) const` — Remove the specific range of the original and use it to read and transfer parts of the asset. Copy a half-open interval without clamping, including empty ranges at the end.
-- `ByteSequence snapshotRange(std::uint64_t offset, std::uint64_t length, std::uint64_t maxResultBytes) const` — Remove the specific range of the original and use it to read and transfer parts of the asset.
+| Declaration | Description |
+|---|---|
+| `using Bytes = std::vector<std::uint8_t>` | — |
+| `static ByteSequence capture(const Bytes& source, std::uint64_t maxByteLength)` | Get the input bits within the upper limit and keep the original independent of the subsequent editing. |
+| `std::uint64_t byteLength() const noexcept` | Check the asset and the original byte number and determine the scope to read. |
+| `Bytes copyBytes() const` | Refer to the content kept as a byte line used for series and comparisons. Property is in accordance with the Declaration. |
+| `ArtifactIdentity identify() const` | Get the length and hash so that you can later match the same original. Compute the full identity using the linked host platform implementation. |
+| `Bytes copyRange(std::uint64_t offset, std::uint64_t length, std::uint64_t maxResultBytes) const` | Remove the specific range of the original and use it to read and transfer parts of the asset. Copy a half-open interval without clamping, including empty ranges at the end. |
+| `ByteSequence snapshotRange(std::uint64_t offset, std::uint64_t length, std::uint64_t maxResultBytes) const` | Remove the specific range of the original and use it to read and transfer parts of the asset. |
 
 **Used by** [decodeOstfpManifestJson](archive.md#decodeostfpmanifestjson) · [identifyOstfScoreVersion](archive.md#identifyostfscoreversion) · [inspectOstfpPrefix](archive.md#inspectostfpprefix) · [inspectOstfpReadOnly](archive.md#inspectostfpreadonly) · [inspectOstfpStoredZip](archive.md#inspectostfpstoredzip)
 
@@ -98,7 +116,9 @@ class IProjectSyncSource : public Steinberg::FUnknown
 
 **Public members**
 
-- `virtual Steinberg::tresult PLUGIN_API capture( Steinberg::uint64 minimumRevision, IProjectSyncView** view) = 0` — Get the input bits within the upper limit and keep the original independent of the subsequent editing. Success returns one owned snapshot reference. A revoked source rejects capture.
+| Declaration | Description |
+|---|---|
+| `virtual Steinberg::tresult PLUGIN_API capture( Steinberg::uint64 minimumRevision, IProjectSyncView** view) = 0` | Get the input bits within the upper limit and keep the original independent of the subsequent editing. Success returns one owned snapshot reference. A revoked source rejects capture. |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp#L24)
 
@@ -118,8 +138,10 @@ class IProjectSyncTool : public Steinberg::FUnknown
 
 **Public members**
 
-- `virtual Steinberg::tresult PLUGIN_API setProjectSyncSource(IProjectSyncSource* source) = 0` — A successful attach retains the source; null detaches and releases it.
-- `virtual Steinberg::tresult PLUGIN_API projectChanged(Steinberg::uint64 revision) = 0` — Mark a newer revision pending. Read the view on the control path after returning.
+| Declaration | Description |
+|---|---|
+| `virtual Steinberg::tresult PLUGIN_API setProjectSyncSource(IProjectSyncSource* source) = 0` | A successful attach retains the source; null detaches and releases it. |
+| `virtual Steinberg::tresult PLUGIN_API projectChanged(Steinberg::uint64 revision) = 0` | Mark a newer revision pending. Read the view on the control path after returning. |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp#L31)
 
@@ -139,8 +161,10 @@ class IProjectSyncView : public Steinberg::FUnknown
 
 **Public members**
 
-- `virtual Steinberg::tresult PLUGIN_API describe( Steinberg::uint64* revision, Steinberg::uint64* byteLength) = 0` — Read-only, immutable authorized view. The caller owns the output buffer.
-- `virtual Steinberg::tresult PLUGIN_API copy( Steinberg::uint64 offset, char* buffer, Steinberg::uint32 length) = 0`
+| Declaration | Description |
+|---|---|
+| `virtual Steinberg::tresult PLUGIN_API describe( Steinberg::uint64* revision, Steinberg::uint64* byteLength) = 0` | Read-only, immutable authorized view. The caller owns the output buffer. |
+| `virtual Steinberg::tresult PLUGIN_API copy( Steinberg::uint64 offset, char* buffer, Steinberg::uint32 length) = 0` | — |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp#L15)
 

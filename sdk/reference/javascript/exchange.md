@@ -6,6 +6,39 @@
 
 [言語別索引 / Index](README.md)
 
+| API | 使う場面 / When to use | 得られるもの / Outcome |
+|---|---|---|
+| [advanceEfficientProposalStatus](#advanceefficientproposalstatus) | 提案がどの段階にあるかを記録し、相手に伝えたい | 初期状態の作成、状態遷移、受信状態の確認をそれぞれの操作で扱える。診断は状態の問題を説明する。 |
+| [assembleEfficientBlob](#assembleefficientblob) | 分割転送した素材を受信側で復元したい | 断片の集合または再構成レシピから、検査した素材のバイト列を得られる。 |
+| [checkEfficientProposalResources](#checkefficientproposalresources) | 変更を採用する前に必要な素材がそろっているか知りたい | 提案に必要なリソースを照合し、取得すべき項目を特定できる。 |
+| [EfficientCommitHost](#efficientcommithost) | 複数の編集要求に対しホスト側で進捗と確定を管理したい | トランザクションと確定結果を保持して、再送された要求を扱える。 |
+| [EfficientTransactionStore](#efficienttransactionstore) | 複数の編集要求に対しホスト側で進捗と確定を管理したい | トランザクションと確定結果を保持して、再送された要求を扱える。 |
+| [inspectBoundInventory](#inspectboundinventory) | 受信した目録が手元の実ファイルに対応するかを調べたい | 目録と指定した資料の対応を点検して、確認できた範囲を扱える。 |
+| [inspectEfficientBlobChunk](#inspectefficientblobchunk) | 分割して届いた素材の断片を点検したい | チャンクの位置・識別情報を読んで、対象素材のどの部分に当たるか確認できる。 |
+| [inspectEfficientBlobRequest](#inspectefficientblobrequest) | 大きな素材のどのバイト範囲を相手が要求しているか知りたい | Blob要求に基づき、送信対象の範囲を決められる。 |
+| [inspectEfficientCommitRequest](#inspectefficientcommitrequest) | 編集案を確定するよう要求されたホストで内容を点検したい | コミット要求の対象と条件を読み、現在の状態と照合する準備ができる。 |
+| [inspectEfficientCommitResult](#inspectefficientcommitresult) | 編集の確定要求に対する結果を呼び出し側に返したい | 応答の作成と読み取りにより、確定の結果や受領記録を共有できる。 |
+| [inspectEfficientFragmentRequest](#inspectefficientfragmentrequest) | 譜面から相手が指定した部分だけを返したい | 断片を選ぶ条件と要求の対象を把握できる。 |
+| [inspectEfficientFragmentResponse](#inspectefficientfragmentresponse) | 受け取った断片を使う前に応答内容や値の対応を点検したい | 断片の応答を読める。値の照合には検証関数に比較元を渡す。 |
+| [inspectEfficientInventoryRequest](#inspectefficientinventoryrequest) | 共同制作の相手がどの目録を求めているか読みたい | 受信した目録要求の内容を確認して応答の作成に使える。 |
+| [inspectEfficientInventoryResponse](#inspectefficientinventoryresponse) | プロジェクトの目録を受け取った側で対象を確認したい | 応答に宣言された転送対象を取得し、素材の取得に進める。 |
+| [inspectEfficientProposal](#inspectefficientproposal) | 曲への変更案を共同制作者と交換したい | 送信時には提案を作成し、受信時には提案の対象と内容を調べられる。採用にはホストの確定処理を使う。 |
+| [inspectEfficientProposalStatus](#inspectefficientproposalstatus) | 提案がどの段階にあるかを記録し、相手に伝えたい | 初期状態の作成、状態遷移、受信状態の確認をそれぞれの操作で扱える。診断は状態の問題を説明する。 |
+| [inspectEfficientTransactionRequest](#inspectefficienttransactionrequest) | 以前の編集トランザクションの状態を照会したい | 要求と状態スナップショットを使い、指定トランザクションの状況を呼び出し側に返せる。 |
+| [makeEfficientBlobChunk](#makeefficientblobchunk) | 大きな素材の必要箇所だけを送信したい | 指定範囲のバイトを読み出せる。交換用のチャンクを作るときはチャンク作成操作を使う。 |
+| [makeEfficientCommitResult](#makeefficientcommitresult) | 編集の確定要求に対する結果を呼び出し側に返したい | 応答の作成と読み取りにより、確定の結果や受領記録を共有できる。 |
+| [makeEfficientProposal](#makeefficientproposal) | 曲への変更案を共同制作者と交換したい | 送信時には提案を作成し、受信時には提案の対象と内容を調べられる。採用にはホストの確定処理を使う。 |
+| [makeEfficientProposalStatus](#makeefficientproposalstatus) | 提案がどの段階にあるかを記録し、相手に伝えたい | 初期状態の作成、状態遷移、受信状態の確認をそれぞれの操作で扱える。診断は状態の問題を説明する。 |
+| [makeFullProjectInventory](#makefullprojectinventory) | 転送前に、プロジェクトの受け渡しに必要なファイルを列挙したい | パッケージ全体を対象とする目録を組み立て、受信側と所有状況を比較できる。 |
+| [makeMusicalSnapshotInventory](#makemusicalsnapshotinventory) | 生成や共同作業へ渡す楽曲スナップショットの構成を共有したい | 対象を示す転送用目録を用意できる。楽曲スナップショットとプロジェクト全体の扱いを区別する。 |
+| [readBlobRange](#readblobrange) | 大きな素材の必要箇所だけを送信したい | 指定範囲のバイトを読み出せる。交換用のチャンクを作るときはチャンク作成操作を使う。 |
+| [reconstructEfficientBlobRecipe](#reconstructefficientblobrecipe) | 分割転送した素材を受信側で復元したい | 断片の集合または再構成レシピから、検査した素材のバイト列を得られる。 |
+| [resolveEfficientFragment](#resolveefficientfragment) | 断片要求に対し、手元の資料から該当部分を探したい | セレクターで参照された部分を解決し、応答を用意する材料にできる。 |
+| [restoreEfficientBlobChunk](#restoreefficientblobchunk) | 転送されたチャンクの内容をバイト列として利用したい | 受け取った断片からデータを取り出して再構成に回せる。 |
+| [saveEfficientCheckpoint](#saveefficientcheckpoint) | 編集を中断してもトランザクションを再開できるようにしたい | チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。 |
+| [SqliteEfficientCheckpointStorage](#sqliteefficientcheckpointstorage) | 編集を中断してもトランザクションを再開できるようにしたい | チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。 |
+| [verifyEfficientFragmentValues](#verifyefficientfragmentvalues) | 受け取った断片を使う前に応答内容や値の対応を点検したい | 断片の応答を読める。値の照合には検証関数に比較元を渡す。 |
+
 ## advanceEfficientProposalStatus
 
 **使う場面 / When to use**　提案がどの段階にあるかを記録し、相手に伝えたい。
@@ -76,12 +109,14 @@ EfficientCommitHost
 
 **公開メンバー / Members**
 
-- `new EfficientCommitHost(initial, maxReceipts)`
-- `instance.current()` — 差分を確定する基準となる、ホストの現在の目録を取得する。
-- `instance.recover(transactionId, proposalSha256, commitKey)` — 以前の確定要求の受領記録を照会し、返信が届かなかった場合の状態を確認する。 A missing receipt has an unknown outcome and does not authorize a retry with a new key.
-- `instance.checkpoint(transactions, maxBytes)` — 現在の記録をチェックポイントとして取り出し、再開用に保存する。
-- `EfficientCommitHost.restore(source, maxBytes, maxReceipts, maxTransactions, namespace, active)` — 保存したチェックポイントを指定の名前空間で読み、追跡を再開する。
-- `instance.commit(transactions, proposal, commitKey, hostCheck)` — 用意した編集を現在の状態と照合して確定し、その結果を得る。 The synchronous host check must re-evaluate authority and current dependencies.
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `new EfficientCommitHost(initial, maxReceipts)` | — |
+| `instance.current()` | 差分を確定する基準となる、ホストの現在の目録を取得する。 |
+| `instance.recover(transactionId, proposalSha256, commitKey)` | 以前の確定要求の受領記録を照会し、返信が届かなかった場合の状態を確認する。 A missing receipt has an unknown outcome and does not authorize a retry with a new key. |
+| `instance.checkpoint(transactions, maxBytes)` | 現在の記録をチェックポイントとして取り出し、再開用に保存する。 |
+| `EfficientCommitHost.restore(source, maxBytes, maxReceipts, maxTransactions, namespace, active)` | 保存したチェックポイントを指定の名前空間で読み、追跡を再開する。 |
+| `instance.commit(transactions, proposal, commitKey, hostCheck)` | 用意した編集を現在の状態と照合して確定し、その結果を得る。 The synchronous host check must re-evaluate authority and current dependencies. |
 
 [宣言 / Source](../../../sdk/typescript/src/efficient_commit.ts#L46) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#sdk-contract-coverage)
 
@@ -101,17 +136,19 @@ EfficientTransactionStore
 
 **公開メンバー / Members**
 
-- `new EfficientTransactionStore(maxTransactions, namespace)`
-- `instance.retain(proposal, preflight)` — 提案と事前点検結果を保管し、以後の照会に使う状態を得る。
-- `instance.query(transactionId, proposal)` — 提案またはそのダイジェストに対応するトランザクションの現在の状態を調べる。
-- `instance.queryDigest(transactionId, proposalSha256)` — 提案またはそのダイジェストに対応するトランザクションの現在の状態を調べる。
-- `instance.refresh(transactionId, preflight)` — 事前点検をやり直した結果でトランザクションの状態を更新する。
-- `instance.accept(transactionId, proposal)` — ホストが権限と編集範囲を確認した提案を受理する。 Called by the host only after its own scope, semantic and authority checks.
-- `instance.end(transactionId, proposal, phase, reason)` — トランザクションに終了状態とその理由を記録する。
-- `instance.applyAccepted(transactionId, proposal, publish)` — 受理済みの提案をホスト側の同期処理で反映する。 Host boundary: publish a prepared in-memory result while the retained transaction is still ready.
-- `instance.snapshots()` — 保持中のトランザクションの状態を一覧にする。
-- `instance.checkpoint(maxBytes)` — 現在の記録をチェックポイントとして取り出し、再開用に保存する。 Export a storage checkpoint for this host-assigned namespace.
-- `EfficientTransactionStore.restore(source, maxBytes, maxTransactions, namespace)` — 保存したチェックポイントを指定の名前空間で読み、追跡を再開する。 Restore all records or fail without returning a partial store.
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `new EfficientTransactionStore(maxTransactions, namespace)` | — |
+| `instance.retain(proposal, preflight)` | 提案と事前点検結果を保管し、以後の照会に使う状態を得る。 |
+| `instance.query(transactionId, proposal)` | 提案またはそのダイジェストに対応するトランザクションの現在の状態を調べる。 |
+| `instance.queryDigest(transactionId, proposalSha256)` | 提案またはそのダイジェストに対応するトランザクションの現在の状態を調べる。 |
+| `instance.refresh(transactionId, preflight)` | 事前点検をやり直した結果でトランザクションの状態を更新する。 |
+| `instance.accept(transactionId, proposal)` | ホストが権限と編集範囲を確認した提案を受理する。 Called by the host only after its own scope, semantic and authority checks. |
+| `instance.end(transactionId, proposal, phase, reason)` | トランザクションに終了状態とその理由を記録する。 |
+| `instance.applyAccepted(transactionId, proposal, publish)` | 受理済みの提案をホスト側の同期処理で反映する。 Host boundary: publish a prepared in-memory result while the retained transaction is still ready. |
+| `instance.snapshots()` | 保持中のトランザクションの状態を一覧にする。 |
+| `instance.checkpoint(maxBytes)` | 現在の記録をチェックポイントとして取り出し、再開用に保存する。 Export a storage checkpoint for this host-assigned namespace. |
+| `EfficientTransactionStore.restore(source, maxBytes, maxTransactions, namespace)` | 保存したチェックポイントを指定の名前空間で読み、追跡を再開する。 Restore all records or fail without returning a partial store. |
 
 [宣言 / Source](../../../sdk/typescript/src/efficient_transactions.ts#L31) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#sdk-contract-coverage)
 
@@ -543,10 +580,12 @@ SqliteEfficientCheckpointStorage
 
 **公開メンバー / Members**
 
-- `new SqliteEfficientCheckpointStorage(path, maxBytes)`
-- `instance.close()` — 利用が終わったSQLite保存先との接続を閉じる。
-- `instance.read(namespace)` — 指定の名前空間に保存されたチェックポイントを読み込む。
-- `instance.replace(namespace, expectedRevision, data)` — 現在のリビジョンを照合してからチェックポイントを丸ごと書き換える。
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `new SqliteEfficientCheckpointStorage(path, maxBytes)` | — |
+| `instance.close()` | 利用が終わったSQLite保存先との接続を閉じる。 |
+| `instance.read(namespace)` | 指定の名前空間に保存されたチェックポイントを読み込む。 |
+| `instance.replace(namespace, expectedRevision, data)` | 現在のリビジョンを照合してからチェックポイントを丸ごと書き換える。 |
 
 [宣言 / Source](../../../sdk/typescript/storage/sqlite.mjs#L4) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection)
 

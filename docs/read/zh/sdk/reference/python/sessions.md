@@ -11,6 +11,24 @@
 
 [当前编程语言索引](README.md)
 
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [attach_draft_session_snapshot](#attach_draft_session_snapshot) | 为所有演奏者准备相同的起始资料。 | 创建已准备的会话快照，并在保留其他成员的前提下将其附加到包内。 |
+| [author_baseline_prepared_session](#author_baseline_prepared_session) | 为使用 5.4 的会话参与者准备同一份乐谱。 | 生成 0.7 版准备快照，关联参与者与乐谱，尚不指定起始位置。 |
+| [author_draft_session_snapshot](#author_draft_session_snapshot) | 为所有演奏者准备相同的起始资料。 | 创建已准备的会话快照，并在保留其他成员的前提下将其附加到包内。 |
+| [BaselinePreparedSession](#baselinepreparedsession) | 为使用 5.4 的会话参与者准备同一份乐谱。 | 生成 0.7 版准备快照，关联参与者与乐谱，尚不指定起始位置。 |
+| [commit_baseline_session_state_event](#commit_baseline_session_state_event) | 记录会话状态变更，在重启后重新读取。 | 可创建初始历史，提交已接受的事件，读取记录下来的历史。 |
+| [DraftSessionSnapshotVerification](#draftsessionsnapshotverification) | 开始演奏前确认快照是否指向当前项目。 | 将其绑定关系与提供的资料比对。 |
+| [ExternalOstfSession](#externalostfsession) | 在未集成 OSTF 的 DAW 中让多个扩展共享一首歌。 | 使用同一个管理器处理授权范围内的视图、按修订校验编辑、撤销与条件保存。 |
+| [initialize_baseline_session_history](#initialize_baseline_session_history) | 记录会话状态变更，在重启后重新读取。 | 可创建初始历史，提交已接受的事件，读取记录下来的历史。 |
+| [inspect_baseline_session_state_event](#inspect_baseline_session_state_event) | 判断能否接受参与者发来的状态变更。 | 将 0.7 版事件与宿主持有的修订号比对。 |
+| [inspect_score_performance_plan_route](#inspect_score_performance_plan_route) | 查看有反复和跳转的歌曲中各小节的演奏顺序。 | 根据已保存有限演奏计划中的 Visit 和区间顺序，将原谱位置与演奏顺序对应起来。 |
+| [project_draft_session_lifecycle_to_baseline](#project_draft_session_lifecycle_to_baseline) | 让另一位参与者复核面向 5.4 宿主的会话。 | 以 0.7 版重新生成状态历史。验证投影时需另行提供参与者列表。 |
+| [read_baseline_session_history](#read_baseline_session_history) | 记录会话状态变更，在重启后重新读取。 | 可创建初始历史，提交已接受的事件，读取记录下来的历史。 |
+| [verify_baseline_session_state_history](#verify_baseline_session_state_history) | 用开始、停止记录验证会话当前状态。 | 0.7 版根据可信的准备快照及事件推导状态；草案则核对经宿主认证的权限信息。 |
+| [verify_draft_session_lifecycle](#verify_draft_session_lifecycle) | 用开始、停止记录验证会话当前状态。 | 0.7 版根据可信的准备快照及事件推导状态；草案则核对经宿主认证的权限信息。 |
+| [verify_draft_session_snapshot](#verify_draft_session_snapshot) | 开始演奏前确认快照是否指向当前项目。 | 将其绑定关系与提供的资料比对。 |
+
 ## attach_draft_session_snapshot
 
 [EN](../../../../en/sdk/reference/python/sessions.md#attach_draft_session_snapshot) · [JA](../../../../ja/sdk/reference/python/sessions.md#attach_draft_session_snapshot) · [ES](../../../../es/sdk/reference/python/sessions.md#attach_draft_session_snapshot)
@@ -91,13 +109,15 @@ BaselinePreparedSession
 
 **公开成员**
 
-- `original: ByteSequence`
-- `original_identity: ArtifactIdentity`
-- `output: ByteSequence`
-- `output_identity: ArtifactIdentity`
-- `score_identity: ArtifactIdentity`
-- `source_archive_identity: ArtifactIdentity`
-- `anchor: dict[str, object]`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `original_identity: ArtifactIdentity` | — |
+| `output: ByteSequence` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `score_identity: ArtifactIdentity` | — |
+| `source_archive_identity: ArtifactIdentity` | — |
+| `anchor: dict[str, object]` | — |
 
 **使用的** [author_baseline_prepared_session](sessions.md#author_baseline_prepared_session)
 
@@ -137,15 +157,53 @@ DraftSessionSnapshotVerification
 
 **公开成员**
 
-- `original: ByteSequence`
-- `binding: dict[str, object]`
-- `anchor: dict[str, object]`
-- `visits: tuple[dict[str, object], ...]`
-- `visit_segments: tuple[dict[str, object], ...]`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `binding: dict[str, object]` | — |
+| `anchor: dict[str, object]` | — |
+| `visits: tuple[dict[str, object], ...]` | — |
+| `visit_segments: tuple[dict[str, object], ...]` | — |
 
 **使用的** [verify_draft_session_snapshot](sessions.md#verify_draft_session_snapshot)
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_native_session.py#L251)
+
+## ExternalOstfSession
+
+[EN](../../../../en/sdk/reference/python/sessions.md#externalostfsession) · [JA](../../../../ja/sdk/reference/python/sessions.md#externalostfsession) · [ES](../../../../es/sdk/reference/python/sessions.md#externalostfsession)
+
+**使用场景**　在未集成 OSTF 的 DAW 中让多个扩展共享一首歌。
+
+**可以获得什么**　使用同一个管理器处理授权范围内的视图、按修订校验编辑、撤销与条件保存。
+
+**所属规范领域**　[DAW 扩展](../../../../../OVERVIEW.zh.md#daw-extensions)
+
+管理一个已打开的外部文件。调用方按顺序执行所有调用。
+
+~~~python
+ExternalOstfSession
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `__init__(self, instance_id: str, original: ByteSequence, project: Projector, compare_and_replace: Replace \| None=None) -> None` | — |
+| `revision: int (property)` | — |
+| `saved_revision: int (property)` | — |
+| `join(self, scope: str, edits: Mapping[str, Edit] \| None=None) -> ProjectSyncSnapshot` | 只注册管理器授权的范围和已验证的操作处理函数。 |
+| `notice(self, subscription_id: str, after_revision: int) -> dict[str, str \| int] \| None` | — |
+| `read(self, subscription_id: str, minimum_revision: int) -> ProjectSyncSnapshot` | 读取订阅获准访问的视图，修订号不低于请求值。 |
+| `leave(self, subscription_id: str) -> None` | — |
+| `apply(self, subscription_id: str, revision: int, proposal_id: str, operation: str, payload: ByteSequence) -> int` | 通过获准的处理函数应用已明确确认的提案。 |
+| `undo(self) -> int` | 已确定的直前编辑取消并获得恢复后状态。 撤销上一次已确认的编辑并创建新修订。仅由管理器执行。 |
+| `redo(self) -> int` | 将已撤销的编辑重做为新修订。仅由管理器执行。 |
+| `export_snapshot(self) -> tuple[int, ByteSequence]` | 返回完整的当前修订以供显式导出。仅由管理器执行。 |
+| `save(self) -> int` | 通过已绑定的适配器原子地比较并替换以保存。仅由管理器执行。 |
+| `close(self) -> None` | 停止管理器并撤销所有订阅。 |
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_external_session.py#L13) · [操作约定](../../API_REFERENCE.md#share-an-external-ostf-session)
 
 ## initialize_baseline_session_history
 

@@ -11,6 +11,30 @@ Comprobar capacidades y reproducibilidad
 
 [Índice del lenguaje](README.md)
 
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [authorDraftEvidence](#authordraftevidence) | Adjunta pruebas al proyecto e identifica el material al que se refieren. | Vincula la evidencia a su fuente e indica su función al añadirla al paquete. |
+| [checkImplementationOffer](#checkimplementationoffer) | Elige una implementación que admita la operación y cumpla las condiciones. | Comprueba los requisitos de una oferta concreta o selecciona la primera que los cumpla todos en el orden declarado. |
+| [describeCapabilities](#describecapabilities) | Descubre las capacidades del SDK al iniciar la aplicación. | Lee en UTF-8 las operaciones y condiciones declaradas por esta implementación. |
+| [inspectImplementationProfile](#inspectimplementationprofile) | Averigua qué funciones declara admitir otra aplicación. | Examina su perfil y las referencias locales para identificar capacidades candidatas. |
+| [inspectImplementationProfileEvidence](#inspectimplementationprofileevidence) | Comprueba la estructura y las referencias de las pruebas de una capacidad declarada. | La inspección del grafo sigue las relaciones internas. Para comprobar un perfil de implementación, aporta las pruebas externas. |
+| [inspectPackagedObservationAvailability](#inspectpackagedobservationavailability) | Comprueba que están disponibles los recursos usados en una observación de reproducibilidad. | Relaciona las referencias de la observación con las pruebas y consulta qué recursos contiene el paquete. |
+| [PcmComparisonUnavailableError](#pcmcomparisonunavailableerror) | Explicar por qué no se pueden comparar dos grabaciones | Consulta qué difiere entre la frecuencia de muestreo, el número de canales o la cantidad de cuadros, junto con ambos valores. |
+| [pcmWaveS16leDecoder](#pcmwaves16ledecoder) | Identificar el decodificador usado para una grabación WAVE | Guarda este identificador en decodedAudio.decoderDescription para la profundidad de bits correspondiente. |
+| [pcmWaveS24leDecoder](#pcmwaves24ledecoder) | Identificar el decodificador usado para una grabación WAVE | Guarda este identificador en decodedAudio.decoderDescription para la profundidad de bits correspondiente. |
+| [recomputeImplementationObservationEquality](#recomputeimplementationobservationequality) | Contrasta un informe de reproducibilidad con datos reales. | Evalúa las condiciones de coincidencia con las referencias verificadas. |
+| [recomputeImplementationObservationPcm](#recomputeimplementationobservationpcm) | Medir la diferencia entre grabaciones de distinta profundidad de bits | Compara archivos WAVE de 16 y 24 bits en una misma escala de amplitud para calcular el error máximo o RMS. |
+| [recomputePackagedObservation](#recomputepackagedobservation) | Reproduce una observación del paquete con las pruebas indicadas. | Obtén el resultado recalculado con las referencias del paquete y las fuentes externas aportadas. |
+| [recordPackagedEqualityObservation](#recordpackagedequalityobservation) | Registra si los recursos locales coinciden en la observación actual. | Ejecuta la comparación con las condiciones de la versión fijada y registra el resultado. |
+| [selectOffer](#selectoffer) | Elige una implementación que admita la operación y cumpla las condiciones. | Comprueba los requisitos de una oferta concreta o selecciona la primera que los cumpla todos en el orden declarado. |
+| [validateReproducibilityGraph](#validatereproducibilitygraph) | Comprueba la estructura y las referencias de las pruebas de una capacidad declarada. | La inspección del grafo sigue las relaciones internas. Para comprobar un perfil de implementación, aporta las pruebas externas. |
+| [verifyDraftEvidence](#verifydraftevidence) | Verifica que las pruebas externas corresponden al material indicado. | Compara las identidades de los materiales para confirmar el destino de las pruebas. |
+| [verifyImplementationObservationBindings](#verifyimplementationobservationbindings) | Comprueba que están disponibles los recursos usados en una observación de reproducibilidad. | Relaciona las referencias de la observación con las pruebas y consulta qué recursos contiene el paquete. |
+| [verifyPackagedPcmAudit](#verifypackagedpcmaudit) | Examina la auditoría PCM recibida junto con un proyecto. | Verifica los registros de auditoría y su procedencia con el paquete de destino. |
+| [verifyPackagedPcmAuditOrigins](#verifypackagedpcmauditorigins) | Examina la auditoría PCM recibida junto con un proyecto. | Verifica los registros de auditoría y su procedencia con el paquete de destino. |
+| [verifyPcmAuditRecord](#verifypcmauditrecord) | Verifica el destino y las condiciones de una auditoría de comparación de audio. | Coteja un registro o sus intervalos. La edición de muestras requiere una operación de audio independiente. |
+| [verifyPcmAuditScope](#verifypcmauditscope) | Verifica el destino y las condiciones de una auditoría de comparación de audio. | Coteja un registro o sus intervalos. La edición de muestras requiere una operación de audio independiente. |
+
 ## authorDraftEvidence
 
 [EN](../../../../en/sdk/reference/javascript/evidence.md#authordraftevidence) · [JA](../../../../ja/sdk/reference/javascript/evidence.md#authordraftevidence) · [ZH](../../../../zh/sdk/reference/javascript/evidence.md#authordraftevidence)
@@ -149,8 +173,10 @@ PcmComparisonUnavailableError
 
 **Miembros públicos**
 
-- `new PcmComparisonUnavailableError(message, verifiedEvidence, mismatch, externallySuppliedResourceIds, packageIdentity)`
-- `instance.toAuditRecord({ includePackageIdentity = true })` — Las condiciones que no pudieron efectuar la comparación sonora se dejan en el registro de auditoría. Describe este cheque local sin incorporar informes originales o bytes de recursos.
+| Declaración | Descripción |
+|---|---|
+| `new PcmComparisonUnavailableError(message, verifiedEvidence, mismatch, externallySuppliedResourceIds, packageIdentity)` | — |
+| `instance.toAuditRecord({ includePackageIdentity = true })` | Las condiciones que no pudieron efectuar la comparación sonora se dejan en el registro de auditoría. Describe este cheque local sin incorporar informes originales o bytes de recursos. |
 
 [Declaración](../../../../../../sdk/typescript/src/implementation-profile.ts#L944) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations)
 

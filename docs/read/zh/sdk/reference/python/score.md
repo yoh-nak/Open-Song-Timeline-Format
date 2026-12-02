@@ -11,6 +11,61 @@
 
 [当前编程语言索引](README.md)
 
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [add_core_subtitle](#add_core_subtitle) | 为尚未设置副标题的乐谱添加副标题。 | 得到添加了副标题的乐谱或项目字节。 |
+| [CoreInspection](#coreinspection) | 显示独立乐谱的基本信息，同时保留原始数据。 | 读取受支持 Core 乐谱的曲名、版本、PPQ 和未经修改的字节序列。 |
+| [CoreInterchangeInspection](#coreinterchangeinspection) | 检查乐谱中记录的外部格式来源资料与目标。 | 检查原资料引用、摘要与目标，识别所需资源及待处理目标。 |
+| [CoreLyricWindow](#corelyricwindow) | 将所选唱段连同歌词发送给另一个编辑器。 | 获取音符（含无歌词音符）、对齐组以及按单元 ID 索引的歌词文本。 |
+| [CoreMigrationSource](#coremigrationsource) | 迁移旧版 Score 前查找阻碍项。 | 可查看原件、版本、素材声明及阻碍迁移的条目。 |
+| [CoreResourceStructureDiagnostic](#coreresourcestructurediagnostic) | 向用户标明独立乐谱中资源声明的问题位置。 | 检查目标资源条目，通过诊断位置追踪结构问题。 |
+| [CoreResourceStructureInspection](#coreresourcestructureinspection) | 向用户标明独立乐谱中资源声明的问题位置。 | 检查目标资源条目，通过诊断位置追踪结构问题。 |
+| [CoreSongReferenceInspection](#coresongreferenceinspection) | 核对歌曲信息引用的旋律轨道或歌词文档。 | 查看受检的 Song 引用能否解析。 |
+| [CoreSpecialTrackReferenceInspection](#corespecialtrackreferenceinspection) | 打开专用轨道前核对其引用。 | 检查引用能否解析到对应声部、文档等目标。 |
+| [CoreSubtitleEditPreview](#coresubtitleeditpreview) | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 |
+| [CoreSubtitlePresenceEditPreview](#coresubtitlepresenceeditpreview) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
+| [CoreTakeGroupDiagnostic](#coretakegroupdiagnostic) | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 |
+| [CoreTakeGroupInspection](#coretakegroupinspection) | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 |
+| [CoreTitleEditPreview](#coretitleeditpreview) | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 |
+| [CoreVisitNote](#corevisitnote) | 区分同一谱面音符的多次演奏。 | 用 Visit ID 和演奏位置区分各次出现，并通过 note 追溯原片段、音符 ID 及编辑前区间。 |
+| [CoreVocalReferenceInspection](#corevocalreferenceinspection) | 向歌声软件交付数据前，核对歌词、声部与音符。 | 确定受检歌唱引用是否与乐谱内相应目标一致。 |
+| [CoreWindowAlignment](#corewindowalignment) | 显示一个音节在哪几个音符上延唱。 | 获取原始音符及单元 ID 列表，包括区间外的音符，并读取可选的声部 ID。 |
+| [CoreWindowMidiEvent](#corewindowmidievent) | 按类型查看同时发生的操作，核对作者写入的通道及目标音符。 | 获得源 tick、片段内偏移、该类型的原始数值及已写入的通道、顺序与目标音符 ID。 |
+| [CoreWindowNote](#corewindownote) | 查找钢琴卷帘选区中正在发声的已保存音符。 | 读取相交音符的轨道、片段、音高或打击乐槽以及原始起止 tick，包括在选区之前开始的延音。 |
+| [CoreWindowPhoneme](#corewindowphoneme) | 把作者写入的音素及原始时刻交给其他编辑器。 | 读取符号、音标体系、单元 ID、可选音符 ID、时间及指定的同刻顺序。 |
+| [DraftTimeMapEvaluation](#drafttimemapevaluation) | 将草案乐谱或项目中的位置换算到另一时间坐标。 | 计算保存的时间映射并取得对应坐标；按独立乐谱或项目包选择入口。 |
+| [evaluate_draft_core_time_map](#evaluate_draft_core_time_map) | 将草案乐谱或项目中的位置换算到另一时间坐标。 | 计算保存的时间映射并取得对应坐标；按独立乐谱或项目包选择入口。 |
+| [evaluate_draft_ostfp_time_map](#evaluate_draft_ostfp_time_map) | 将草案乐谱或项目中的位置换算到另一时间坐标。 | 计算保存的时间映射并取得对应坐标；按独立乐谱或项目包选择入口。 |
+| [inspect_core](#inspect_core) | 显示独立乐谱的基本信息，同时保留原始数据。 | 读取受支持 Core 乐谱的曲名、版本、PPQ 和未经修改的字节序列。 |
+| [inspect_core_migration_source](#inspect_core_migration_source) | 迁移旧版 Score 前查找阻碍项。 | 可查看原件、版本、素材声明及阻碍迁移的条目。 |
+| [inspect_native_core_candidate](#inspect_native_core_candidate) | 按 Core 6.0.0 指定版本读取独立乐谱。 | 核对版本头和支持范围，取得原始字节及基本信息。 |
+| [inspect_native_core_draft](#inspect_native_core_draft) | 打开早期实验版 Core 文档。 | 通过对应草案标识的读取入口取得原件及乐谱概览。 |
+| [inspect_supplied_core_resource](#inspect_supplied_core_resource) | 按 ID 检查收到的文件是否匹配独立 Core 资源 | 读取保存的 URI 与所供字节的哈希；不匹配时返回诊断。 |
+| [NativeHistoryEntry](#nativehistoryentry) | 检查包内保存的变更历史。 | 核对历史条目与保存对象的对应，发现不一致。 |
+| [NativeHistoryValidation](#nativehistoryvalidation) | 检查包内保存的变更历史。 | 核对历史条目与保存对象的对应，发现不一致。 |
+| [preview_core_subtitle_addition](#preview_core_subtitle_addition) | 向歌曲添加首个副标题前预览修改。 | 取得新增副标题的预览，并与原件标识比对。 |
+| [preview_core_subtitle_edit](#preview_core_subtitle_edit) | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 |
+| [preview_core_subtitle_removal](#preview_core_subtitle_removal) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
+| [preview_core_title_edit](#preview_core_title_edit) | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 |
+| [read_core_lyric_window](#read_core_lyric_window) | 在歌唱编辑器中把所选轨道的歌词显示在对应音符旁。 | 读取相交的音符，并用原始 ID 查明哪些音符共用一个音节。 |
+| [read_core_midi_event_window](#read_core_midi_event_window) | 在控制器轨中显示所选片段的 CC、触后和弯音控制点。 | 获得选区内各条操作的原始 MIDI 值与源位置。 |
+| [read_core_note_window](#read_core_note_window) | 查找钢琴卷帘选区中正在发声的已保存音符。 | 读取相交音符的轨道、片段、音高或打击乐槽以及原始起止 tick，包括在选区之前开始的延音。 |
+| [read_core_phoneme_window](#read_core_phoneme_window) | 在歌唱编辑器中显示提前发出的辅音。 | 获取各音素的完整区间、片段偏移和歌词单元。 |
+| [read_core_visit_note_window](#read_core_visit_note_window) | 显示每次经过同一小节时采用的音符。 | 对相交音符读取 Visit ID、原谱位置、音高或打击乐槽，以及应用各轨固定演奏、静音和截断后的演奏起止 tick。 |
+| [remove_core_subtitle](#remove_core_subtitle) | 删除已保存的副标题。 | 得到已移除副标题字段的输出。 |
+| [replace_candidate_core_title](#replace_candidate_core_title) | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 |
+| [replace_core_subtitle](#replace_core_subtitle) | 修正已有副标题的文字。 | 得到已替换目标副标题的输出。 |
+| [replace_core_title](#replace_core_title) | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 |
+| [set_candidate_core_subtitle](#set_candidate_core_subtitle) | 为独立 6.0 乐谱或受支持的项目包设置副标题。 | 取得单独的编辑输出，保留原始输入。 |
+| [validate_candidate_core_take_groups](#validate_candidate_core_take_groups) | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 |
+| [validate_core_interchange](#validate_core_interchange) | 检查乐谱中记录的外部格式来源资料与目标。 | 检查原资料引用、摘要与目标，识别所需资源及待处理目标。 |
+| [validate_core_resource_structure](#validate_core_resource_structure) | 向用户标明独立乐谱中资源声明的问题位置。 | 检查目标资源条目，通过诊断位置追踪结构问题。 |
+| [validate_core_song_references](#validate_core_song_references) | 核对歌曲信息引用的旋律轨道或歌词文档。 | 查看受检的 Song 引用能否解析。 |
+| [validate_core_special_track_references](#validate_core_special_track_references) | 打开专用轨道前核对其引用。 | 检查引用能否解析到对应声部、文档等目标。 |
+| [validate_core_take_groups](#validate_core_take_groups) | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 |
+| [validate_core_vocal_references](#validate_core_vocal_references) | 向歌声软件交付数据前，核对歌词、声部与音符。 | 确定受检歌唱引用是否与乐谱内相应目标一致。 |
+| [validate_native_ostfp_history](#validate_native_ostfp_history) | 检查包内保存的变更历史。 | 核对历史条目与保存对象的对应，发现不一致。 |
+
 ## add_core_subtitle
 
 [EN](../../../../en/sdk/reference/python/score.md#add_core_subtitle) · [JA](../../../../ja/sdk/reference/python/score.md#add_core_subtitle) · [ES](../../../../es/sdk/reference/python/score.md#add_core_subtitle)
@@ -49,11 +104,13 @@ CoreInspection
 
 **公开成员**
 
-- `original: ByteSequence`
-- `format: str`
-- `version: str`
-- `title: str`
-- `ppq: int`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `format: str` | — |
+| `version: str` | — |
+| `title: str` | — |
+| `ppq: int` | — |
 
 **使用的** [inspect_core](score.md#inspect_core) · [inspect_native_core_candidate](score.md#inspect_native_core_candidate) · [inspect_native_core_draft](score.md#inspect_native_core_draft) · [open_project](archive.md#open_project)
 
@@ -75,9 +132,11 @@ CoreInterchangeInspection
 
 **公开成员**
 
-- `core: CoreInspection`
-- `required_resource_ids: tuple[str, ...]`
-- `deferred_targets: tuple[str, ...]`
+| 声明 | 说明 |
+|---|---|
+| `core: CoreInspection` | — |
+| `required_resource_ids: tuple[str, ...]` | — |
+| `deferred_targets: tuple[str, ...]` | — |
 
 **使用的** [validate_core_interchange](score.md#validate_core_interchange)
 
@@ -101,9 +160,11 @@ CoreLyricWindow
 
 **公开成员**
 
-- `notes: list[CoreWindowNote]`
-- `alignments: list[CoreWindowAlignment]`
-- `unit_text: dict[str, str]`
+| 声明 | 说明 |
+|---|---|
+| `notes: list[CoreWindowNote]` | — |
+| `alignments: list[CoreWindowAlignment]` | — |
+| `unit_text: dict[str, str]` | — |
 
 **使用的** [read_core_lyric_window](score.md#read_core_lyric_window)
 
@@ -125,16 +186,18 @@ CoreMigrationSource
 
 **公开成员**
 
-- `original: ByteSequence`
-- `identity: ArtifactIdentity`
-- `format: str`
-- `version: str`
-- `inventory_status: str`
-- `inspection: CoreInspection | None`
-- `song_reference_diagnostic: Diagnostic | None`
-- `resources: tuple[CoreMigrationResource, ...]`
-- `blockers: tuple[CoreMigrationBlocker, ...]`
-- `special_track_diagnostic: Diagnostic | None`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `identity: ArtifactIdentity` | — |
+| `format: str` | — |
+| `version: str` | — |
+| `inventory_status: str` | — |
+| `inspection: CoreInspection \| None` | — |
+| `song_reference_diagnostic: Diagnostic \| None` | — |
+| `resources: tuple[CoreMigrationResource, ...]` | — |
+| `blockers: tuple[CoreMigrationBlocker, ...]` | — |
+| `special_track_diagnostic: Diagnostic \| None` | — |
 
 **使用的** [inspect_core_migration_source](score.md#inspect_core_migration_source)
 
@@ -156,8 +219,10 @@ CoreResourceStructureDiagnostic
 
 **公开成员**
 
-- `pointer: str`
-- `keyword: str`
+| 声明 | 说明 |
+|---|---|
+| `pointer: str` | — |
+| `keyword: str` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L231)
 
@@ -177,9 +242,11 @@ CoreResourceStructureInspection
 
 **公开成员**
 
-- `core: CoreInspection`
-- `diagnostics: tuple[CoreResourceStructureDiagnostic, ...]`
-- `scope: str`
+| 声明 | 说明 |
+|---|---|
+| `core: CoreInspection` | — |
+| `diagnostics: tuple[CoreResourceStructureDiagnostic, ...]` | — |
+| `scope: str` | — |
 
 **使用的** [validate_core_resource_structure](score.md#validate_core_resource_structure)
 
@@ -201,8 +268,10 @@ CoreSongReferenceInspection
 
 **公开成员**
 
-- `core: CoreInspection`
-- `scope: str`
+| 声明 | 说明 |
+|---|---|
+| `core: CoreInspection` | — |
+| `scope: str` | — |
 
 **使用的** [validate_core_song_references](score.md#validate_core_song_references)
 
@@ -224,8 +293,10 @@ CoreSpecialTrackReferenceInspection
 
 **公开成员**
 
-- `core: CoreInspection`
-- `scope: str`
+| 声明 | 说明 |
+|---|---|
+| `core: CoreInspection` | — |
+| `scope: str` | — |
 
 **使用的** [validate_core_special_track_references](score.md#validate_core_special_track_references)
 
@@ -247,11 +318,13 @@ CoreSubtitleEditPreview
 
 **公开成员**
 
-- `original_identity: ArtifactIdentity`
-- `result_identity: ArtifactIdentity`
-- `previous_subtitle: str`
-- `next_subtitle: str`
-- `changed_pointers: tuple[Literal['/song/subtitle'], ...]`
+| 声明 | 说明 |
+|---|---|
+| `original_identity: ArtifactIdentity` | — |
+| `result_identity: ArtifactIdentity` | — |
+| `previous_subtitle: str` | — |
+| `next_subtitle: str` | — |
+| `changed_pointers: tuple[Literal['/song/subtitle'], ...]` | — |
 
 **使用的** [preview_core_subtitle_edit](score.md#preview_core_subtitle_edit)
 
@@ -273,11 +346,13 @@ CoreSubtitlePresenceEditPreview
 
 **公开成员**
 
-- `original_identity: ArtifactIdentity`
-- `result_identity: ArtifactIdentity`
-- `previous_subtitle: str | None`
-- `next_subtitle: str | None`
-- `changed_pointers: tuple[Literal['/song/subtitle'], ...]`
+| 声明 | 说明 |
+|---|---|
+| `original_identity: ArtifactIdentity` | — |
+| `result_identity: ArtifactIdentity` | — |
+| `previous_subtitle: str \| None` | — |
+| `next_subtitle: str \| None` | — |
+| `changed_pointers: tuple[Literal['/song/subtitle'], ...]` | — |
 
 **使用的** [preview_core_subtitle_addition](score.md#preview_core_subtitle_addition) · [preview_core_subtitle_removal](score.md#preview_core_subtitle_removal)
 
@@ -299,8 +374,10 @@ CoreTakeGroupDiagnostic
 
 **公开成员**
 
-- `code: Literal['invalid-id', 'duplicate-id', 'unresolved-track', 'unresolved-active-comp'] | TakeSelectionDiagnosticCode | TakeGroupReferenceCode | TakeIntervalCode | VisitOverrideCode | ClipChoiceDiagnosticCode`
-- `pointer: str`
+| 声明 | 说明 |
+|---|---|
+| `code: Literal['invalid-id', 'duplicate-id', 'unresolved-track', 'unresolved-active-comp'] \| TakeSelectionDiagnosticCode \| TakeGroupReferenceCode \| TakeIntervalCode \| VisitOverrideCode \| ClipChoiceDiagnosticCode` | — |
+| `pointer: str` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1526)
 
@@ -320,9 +397,11 @@ CoreTakeGroupInspection
 
 **公开成员**
 
-- `core: CoreInspection`
-- `diagnostics: tuple[CoreTakeGroupDiagnostic, ...]`
-- `scope: str`
+| 声明 | 说明 |
+|---|---|
+| `core: CoreInspection` | — |
+| `diagnostics: tuple[CoreTakeGroupDiagnostic, ...]` | — |
+| `scope: str` | — |
 
 **使用的** [validate_candidate_core_take_groups](score.md#validate_candidate_core_take_groups) · [validate_core_take_groups](score.md#validate_core_take_groups)
 
@@ -344,11 +423,13 @@ CoreTitleEditPreview
 
 **公开成员**
 
-- `original_identity: ArtifactIdentity`
-- `result_identity: ArtifactIdentity`
-- `previous_title: str`
-- `next_title: str`
-- `changed_pointers: tuple[Literal['/song/title'], ...]`
+| 声明 | 说明 |
+|---|---|
+| `original_identity: ArtifactIdentity` | — |
+| `result_identity: ArtifactIdentity` | — |
+| `previous_title: str` | — |
+| `next_title: str` | — |
+| `changed_pointers: tuple[Literal['/song/title'], ...]` | — |
 
 **使用的** [preview_core_title_edit](score.md#preview_core_title_edit)
 
@@ -376,10 +457,12 @@ CoreVisitNote
 
 **公开成员**
 
-- `visit_id: str`
-- `note: CoreWindowNote`
-- `performance_start_tick: int`
-- `performance_end_tick: int`
+| 声明 | 说明 |
+|---|---|
+| `visit_id: str` | — |
+| `note: CoreWindowNote` | — |
+| `performance_start_tick: int` | — |
+| `performance_end_tick: int` | — |
 
 **使用的** [read_core_visit_note_window](score.md#read_core_visit_note_window)
 
@@ -401,10 +484,12 @@ CoreVocalReferenceInspection
 
 **公开成员**
 
-- `core: CoreInspection`
-- `document_ids: tuple[str, ...]`
-- `voice_ids: tuple[str, ...]`
-- `scope: str`
+| 声明 | 说明 |
+|---|---|
+| `core: CoreInspection` | — |
+| `document_ids: tuple[str, ...]` | — |
+| `voice_ids: tuple[str, ...]` | — |
+| `scope: str` | — |
 
 **使用的** [validate_core_vocal_references](score.md#validate_core_vocal_references)
 
@@ -432,10 +517,12 @@ CoreWindowAlignment
 
 **公开成员**
 
-- `id: str`
-- `unit_ids: tuple[str, ...]`
-- `note_ids: tuple[str, ...]`
-- `voice_id: str | None`
+| 声明 | 说明 |
+|---|---|
+| `id: str` | — |
+| `unit_ids: tuple[str, ...]` | — |
+| `note_ids: tuple[str, ...]` | — |
+| `voice_id: str \| None` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2016)
 
@@ -461,18 +548,20 @@ CoreWindowMidiEvent
 
 **公开成员**
 
-- `id: str`
-- `type: str`
-- `clip_offset_tick: int`
-- `start_tick: int`
-- `order: int | None`
-- `channel: int | None`
-- `target_note_id: str | None`
-- `controller: int | None`
-- `value: int | None`
-- `program: int | None`
-- `value14: int | None`
-- `pitch: int | None`
+| 声明 | 说明 |
+|---|---|
+| `id: str` | — |
+| `type: str` | — |
+| `clip_offset_tick: int` | — |
+| `start_tick: int` | — |
+| `order: int \| None` | — |
+| `channel: int \| None` | — |
+| `target_note_id: str \| None` | — |
+| `controller: int \| None` | — |
+| `value: int \| None` | — |
+| `program: int \| None` | — |
+| `value14: int \| None` | — |
+| `pitch: int \| None` | — |
 
 **使用的** [read_core_midi_event_window](score.md#read_core_midi_event_window)
 
@@ -494,15 +583,17 @@ CoreWindowNote
 
 **公开成员**
 
-- `track_id: str`
-- `clip_id: str`
-- `id: str`
-- `start_tick: int`
-- `end_tick: int`
-- `pitch: int | None`
-- `sound_slot_id: str | None`
-- `velocity: int | None`
-- `probability: float`
+| 声明 | 说明 |
+|---|---|
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `id: str` | — |
+| `start_tick: int` | — |
+| `end_tick: int` | — |
+| `pitch: int \| None` | — |
+| `sound_slot_id: str \| None` | — |
+| `velocity: int \| None` | — |
+| `probability: float` | — |
 
 **使用的** [read_core_note_window](score.md#read_core_note_window)
 
@@ -530,16 +621,18 @@ CoreWindowPhoneme
 
 **公开成员**
 
-- `id: str`
-- `unit_id: str`
-- `alphabet: str`
-- `symbol: str`
-- `clip_offset_tick: int`
-- `start_tick: int`
-- `end_tick: int`
-- `note_id: str | None`
-- `namespace: str | None`
-- `order: int | None`
+| 声明 | 说明 |
+|---|---|
+| `id: str` | — |
+| `unit_id: str` | — |
+| `alphabet: str` | — |
+| `symbol: str` | — |
+| `clip_offset_tick: int` | — |
+| `start_tick: int` | — |
+| `end_tick: int` | — |
+| `note_id: str \| None` | — |
+| `namespace: str \| None` | — |
+| `order: int \| None` | — |
 
 **使用的** [read_core_phoneme_window](score.md#read_core_phoneme_window)
 
@@ -561,10 +654,12 @@ DraftTimeMapEvaluation
 
 **公开成员**
 
-- `map_id: str`
-- `from_clock_id: str`
-- `to_clock_id: str`
-- `coordinate: Fraction`
+| 声明 | 说明 |
+|---|---|
+| `map_id: str` | — |
+| `from_clock_id: str` | — |
+| `to_clock_id: str` | — |
+| `coordinate: Fraction` | — |
 
 **使用的** [evaluate_draft_core_time_map](score.md#evaluate_draft_core_time_map) · [evaluate_draft_ostfp_time_map](score.md#evaluate_draft_ostfp_time_map)
 
@@ -744,12 +839,14 @@ NativeHistoryEntry
 
 **公开成员**
 
-- `id: str`
-- `path: str`
-- `kind: str`
-- `format_version: str`
-- `sha256: str`
-- `byte_length: int`
+| 声明 | 说明 |
+|---|---|
+| `id: str` | — |
+| `path: str` | — |
+| `kind: str` | — |
+| `format_version: str` | — |
+| `sha256: str` | — |
+| `byte_length: int` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_native_history.py#L17)
 
@@ -769,8 +866,10 @@ NativeHistoryValidation
 
 **公开成员**
 
-- `entries: tuple[NativeHistoryEntry, ...]`
-- `source_history_id: str | None`
+| 声明 | 说明 |
+|---|---|
+| `entries: tuple[NativeHistoryEntry, ...]` | — |
+| `source_history_id: str \| None` | — |
 
 **使用的** [validate_native_ostfp_history](score.md#validate_native_ostfp_history)
 
@@ -1036,7 +1135,7 @@ replace_candidate_core_title(source: bytes | bytearray, expected: ArtifactIdenti
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L196) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../examples/sdk/workshop/rename-score.py#L16)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L196) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../examples/sdk/daw-extensions/shared_session.py#L28)
 
 ## replace_core_subtitle
 

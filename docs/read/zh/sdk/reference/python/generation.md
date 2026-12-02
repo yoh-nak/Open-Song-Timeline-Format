@@ -11,6 +11,95 @@
 
 [当前编程语言索引](README.md)
 
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [adopt_draft_dsp_fallback_replacement](#adopt_draft_dsp_fallback_replacement) | 采纳使用 DSP 替代渲染的生成候选。 | 核对备用素材及其绑定，再继续受支持的采纳操作。 |
+| [adopt_draft_generation_candidate](#adopt_draft_generation_candidate) | 将已检查的生成候选采纳到项目中。 | 核对采纳条件并取得采纳后的状态。仅需检查时使用验证操作。 |
+| [adopt_draft_render_replacement_candidate](#adopt_draft_render_replacement_candidate) | 将旧渲染替换为已核实的候选。 | 取得受支持渲染替换的采纳状态。 |
+| [AiConnectionManager](#aiconnectionmanager) | 在 DAW 或插件中复用已授权的 AI 连接，并在断开后查询同一任务。 | 校验调用方、提供方和范围，拒绝断开后到达的旧响应并防止重复提交。 |
+| [attach_baseline_generation_context](#attach_baseline_generation_context) | 将已创建的 5.4 生成 Context 随项目交付。 | 得到包含指定 Context 的包，供其他应用重新读取。 |
+| [author_baseline_generation_context](#author_baseline_generation_context) | 向 5.4 生成服务明确本次输入的歌曲。 | 创建绑定到指定歌曲快照的 Context 文档。 |
+| [author_draft_generation_candidate](#author_draft_generation_candidate) | 将 AI 编曲作为候选方案交给对方比较或采纳。 | 创建或检查候选文档及相关资料。生成音符或音频由调用方负责。 |
+| [author_draft_generation_outcome](#author_draft_generation_outcome) | 记录生成请求返回了哪个候选结果。 | 创建 Outcome，或将其与传入的请求及候选资料核对。 |
+| [author_draft_generation_request](#author_draft_generation_request) | 为一首歌创建生成请求，并在接收端核对来源。 | 可创建 Request，或核对请求与所提供 Context 和 ZIP 的对应关系。 |
+| [BaselineActiveGenerationContextDiagnostic](#baselineactivegenerationcontextdiagnostic) | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 |
+| [BaselineActiveGenerationContextValidation](#baselineactivegenerationcontextvalidation) | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 |
+| [BaselineGenerationContext](#baselinegenerationcontext) | 向 5.4 生成服务明确本次输入的歌曲。 | 创建绑定到指定歌曲快照的 Context 文档。 |
+| [BaselineGenerationContextAttachment](#baselinegenerationcontextattachment) | 将已创建的 5.4 生成 Context 随项目交付。 | 得到包含指定 Context 的包，供其他应用重新读取。 |
+| [CandidateGenerationInput](#candidategenerationinput) | 确定生成任务输入前，核对文档与歌曲。 | 检查指定版本的生成 Context 或输入绑定，识别被引用的歌曲。 |
+| [CandidateRenderDependency](#candidaterenderdependency) | 采纳生成的渲染前检查其依赖哪些素材和文档。 | 列出候选所引用的依赖，据此确定验证输入。 |
+| [commit_generation_provider_candidate](#commit_generation_provider_candidate) | 将服务返回的生成候选记录到任务。 | 取得提交结果，并交付关联到请求的候选。 |
+| [commit_generation_provider_job_state](#commit_generation_provider_job_state) | 在生成服务中提交进度或结束状态。 | 取得已提交的状态更新，以供后续查询。 |
+| [commit_generation_provider_submit](#commit_generation_provider_submit) | 记录生成服务已受理的请求。 | 取得已提交的受理结果，供之后查询任务。 |
+| [compare_candidate_frame_duration_limit](#compare_candidate_frame_duration_limit) | 检查一段演奏是否符合生成请求的时长限制。 | 可按受支持的时间轴，用帧、原谱区间或演奏 Visit 的长度核对限制。 |
+| [compare_candidate_source_duration_limit](#compare_candidate_source_duration_limit) | 检查一段演奏是否符合生成请求的时长限制。 | 可按受支持的时间轴，用帧、原谱区间或演奏 Visit 的长度核对限制。 |
+| [compare_draft_visit_duration_limit](#compare_draft_visit_duration_limit) | 检查一段演奏是否符合生成请求的时长限制。 | 可按受支持的时间轴，用帧、原谱区间或演奏 Visit 的长度核对限制。 |
+| [correlate_generation_candidate](#correlate_generation_candidate) | 核对候选编曲是否来自预期的任务。 | 读取候选标识，检查其与原请求及任务的对应关系。 |
+| [correlate_generation_offer](#correlate_generation_offer) | 检查服务提供的条件是否符合请求。 | 根据能力匹配结果选择请求接收方。 |
+| [create_generation_exchange_ai_adapter](#create_generation_exchange_ai_adapter) | 通过共用的 AI 连接发送已批准的 Generation Exchange 请求。 | 创建适配器，发送固定的 Submit 并关联同一请求的状态与取消。 |
+| [DraftAdoptionCheckpoint](#draftadoptioncheckpoint) | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 |
+| [DraftCandidateRenderDependencies](#draftcandidaterenderdependencies) | 采纳生成的渲染前检查其依赖哪些素材和文档。 | 列出候选所引用的依赖，据此确定验证输入。 |
+| [DraftCandidateRenderReplacementVerification](#draftcandidaterenderreplacementverification) | 采纳渲染替换提案前检查其影响。 | 核对受支持的依赖和包差异，已保存的音频也是检查对象。 |
+| [DraftCandidateReportReissueError](#draftcandidatereportreissueerror) | 查明为何无法为替换后的候选重新签发报告。 | 调用方可区分阻碍重新签发的错误。 |
+| [DraftGenerationArtifacts](#draftgenerationartifacts) | 将 AI 编曲作为候选方案交给对方比较或采纳。 | 创建或检查候选文档及相关资料。生成音符或音频由调用方负责。 |
+| [DraftGenerationCandidate](#draftgenerationcandidate) | 将 AI 编曲作为候选方案交给对方比较或采纳。 | 创建或检查候选文档及相关资料。生成音符或音频由调用方负责。 |
+| [DraftGenerationOutcomeVerification](#draftgenerationoutcomeverification) | 记录生成请求返回了哪个候选结果。 | 创建 Outcome，或将其与传入的请求及候选资料核对。 |
+| [DraftGenerationRequestVerification](#draftgenerationrequestverification) | 为一首歌创建生成请求，并在接收端核对来源。 | 可创建 Request，或核对请求与所提供 Context 和 ZIP 的对应关系。 |
+| [GenerationCancellationReply](#generationcancellationreply) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
+| [GenerationCandidateBinding](#generationcandidatebinding) | 核对候选编曲是否来自预期的任务。 | 读取候选标识，检查其与原请求及任务的对应关系。 |
+| [GenerationCandidateCorrelation](#generationcandidatecorrelation) | 核对候选编曲是否来自预期的任务。 | 读取候选标识，检查其与原请求及任务的对应关系。 |
+| [GenerationCandidateDiagnostic](#generationcandidatediagnostic) | 向用户显示生成失败或候选问题。 | 读取通知或候选关联的诊断，与相应任务或候选一起展示。 |
+| [GenerationCapabilities](#generationcapabilities) | 选择可接收生成请求的服务。 | 读取服务商声明的功能和支持条件。 |
+| [GenerationClientJob](#generationclientjob) | 从客户端或生成服务跟踪任务。 | 处理状态和回复时保持请求与任务的对应关系。 |
+| [GenerationDiagnosticNotice](#generationdiagnosticnotice) | 向用户显示生成失败或候选问题。 | 读取通知或候选关联的诊断，与相应任务或候选一起展示。 |
+| [GenerationJobHistory](#generationjobhistory) | 追踪生成任务的状态变更。 | 按记录查看状态转换、中途更新和最终结果。 |
+| [GenerationJobProgress](#generationjobprogress) | 在耗时的生成任务中显示进度。 | 读取任务状态、进度与更新信息以供显示。 |
+| [GenerationJobSnapshot](#generationjobsnapshot) | 在耗时的生成任务中显示进度。 | 读取任务状态、进度与更新信息以供显示。 |
+| [GenerationJobUpdate](#generationjobupdate) | 在耗时的生成任务中显示进度。 | 读取任务状态、进度与更新信息以供显示。 |
+| [GenerationOfferCorrelation](#generationoffercorrelation) | 检查服务提供的条件是否符合请求。 | 根据能力匹配结果选择请求接收方。 |
+| [GenerationProjectArtifactInspection](#generationprojectartifactinspection) | 检查生成交换引用的项目资料。 | 检查传入资料，以便与候选或请求中的引用比对。 |
+| [GenerationProviderCandidateResult](#generationprovidercandidateresult) | 将服务返回的生成候选记录到任务。 | 取得提交结果，并交付关联到请求的候选。 |
+| [GenerationProviderCheckpoint](#generationprovidercheckpoint) | 生成服务中断后恢复受理状态和任务。 | 保存检查点，重启时恢复服务记录。 |
+| [GenerationProviderJob](#generationproviderjob) | 从客户端或生成服务跟踪任务。 | 处理状态和回复时保持请求与任务的对应关系。 |
+| [GenerationProviderJobStateResult](#generationproviderjobstateresult) | 在生成服务中提交进度或结束状态。 | 取得已提交的状态更新，以供后续查询。 |
+| [GenerationProviderSubmitResult](#generationprovidersubmitresult) | 记录生成服务已受理的请求。 | 取得已提交的受理结果，供之后查询任务。 |
+| [GenerationStatusReply](#generationstatusreply) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
+| [GenerationSubmission](#generationsubmission) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
+| [GenerationSubmissionDecision](#generationsubmissiondecision) | 处理重复发送的生成请求。 | 根据受理历史及判定，将本次提交与先前提交关联起来。 |
+| [GenerationSubmissionLedger](#generationsubmissionledger) | 处理重复发送的生成请求。 | 根据受理历史及判定，将本次提交与先前提交关联起来。 |
+| [GenerationSubmitBinding](#generationsubmitbinding) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
+| [initialize_draft_adoption](#initialize_draft_adoption) | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 |
+| [inspect_candidate_generation_input](#inspect_candidate_generation_input) | 确定生成任务输入前，核对文档与歌曲。 | 检查指定版本的生成 Context 或输入绑定，识别被引用的歌曲。 |
+| [inspect_draft_candidate_render_dependencies](#inspect_draft_candidate_render_dependencies) | 采纳生成的渲染前检查其依赖哪些素材和文档。 | 列出候选所引用的依赖，据此确定验证输入。 |
+| [inspect_edition_generation_context](#inspect_edition_generation_context) | 确定生成任务输入前，核对文档与歌曲。 | 检查指定版本的生成 Context 或输入绑定，识别被引用的歌曲。 |
+| [inspect_generation_cancellation_reply](#inspect_generation_cancellation_reply) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
+| [inspect_generation_candidate_binding](#inspect_generation_candidate_binding) | 核对候选编曲是否来自预期的任务。 | 读取候选标识，检查其与原请求及任务的对应关系。 |
+| [inspect_generation_capabilities](#inspect_generation_capabilities) | 选择可接收生成请求的服务。 | 读取服务商声明的功能和支持条件。 |
+| [inspect_generation_client_job](#inspect_generation_client_job) | 从客户端或生成服务跟踪任务。 | 处理状态和回复时保持请求与任务的对应关系。 |
+| [inspect_generation_diagnostic](#inspect_generation_diagnostic) | 向用户显示生成失败或候选问题。 | 读取通知或候选关联的诊断，与相应任务或候选一起展示。 |
+| [inspect_generation_job_history](#inspect_generation_job_history) | 追踪生成任务的状态变更。 | 按记录查看状态转换、中途更新和最终结果。 |
+| [inspect_generation_job_state](#inspect_generation_job_state) | 在耗时的生成任务中显示进度。 | 读取任务状态、进度与更新信息以供显示。 |
+| [inspect_generation_project_artifact](#inspect_generation_project_artifact) | 检查生成交换引用的项目资料。 | 检查传入资料，以便与候选或请求中的引用比对。 |
+| [inspect_generation_status_reply](#inspect_generation_status_reply) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
+| [inspect_generation_submission](#inspect_generation_submission) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
+| [inspect_generation_submit_binding](#inspect_generation_submit_binding) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
+| [MusicalSnapshotProjection](#musicalsnapshotprojection) | 把当前制作状态中的音乐数据交给 AI。 | 取得基于乐谱、有效演奏表情和 DSP 等的快照。若传输整个项目，请使用完整项目清单。 |
+| [project_ostfp_musical_snapshot](#project_ostfp_musical_snapshot) | 把当前制作状态中的音乐数据交给 AI。 | 取得基于乐谱、有效演奏表情和 DSP 等的快照。若传输整个项目，请使用完整项目清单。 |
+| [read_draft_adoption](#read_draft_adoption) | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 |
+| [read_generation_provider_submission](#read_generation_provider_submission) | 恢复提供方已接受生成请求后丢失的回复。 | 读取与已认证请求者及原始 Submit 字节完全匹配的已保存任务，以恢复回复而无须创建新任务。 |
+| [respond_generation_provider_job](#respond_generation_provider_job) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
+| [restore_generation_provider_checkpoint](#restore_generation_provider_checkpoint) | 生成服务中断后恢复受理状态和任务。 | 保存检查点，重启时恢复服务记录。 |
+| [save_generation_provider_checkpoint](#save_generation_provider_checkpoint) | 生成服务中断后恢复受理状态和任务。 | 保存检查点，重启时恢复服务记录。 |
+| [validate_baseline_active_generation_context](#validate_baseline_active_generation_context) | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 |
+| [validate_generation_candidate](#validate_generation_candidate) | 将 AI 编曲作为候选方案交给对方比较或采纳。 | 创建或检查候选文档及相关资料。生成音符或音频由调用方负责。 |
+| [verify_draft_candidate_render_replacement](#verify_draft_candidate_render_replacement) | 采纳渲染替换提案前检查其影响。 | 核对受支持的依赖和包差异，已保存的音频也是检查对象。 |
+| [verify_draft_generation_note_scope](#verify_draft_generation_note_scope) | 采纳局部编曲前核对改动是否限于允许范围。 | 检查音符范围或包差异，以判断是否采纳候选。 |
+| [verify_draft_generation_outcome](#verify_draft_generation_outcome) | 记录生成请求返回了哪个候选结果。 | 创建 Outcome，或将其与传入的请求及候选资料核对。 |
+| [verify_draft_generation_package_scope](#verify_draft_generation_package_scope) | 采纳局部编曲前核对改动是否限于允许范围。 | 检查音符范围或包差异，以判断是否采纳候选。 |
+| [verify_draft_generation_request](#verify_draft_generation_request) | 为一首歌创建生成请求，并在接收端核对来源。 | 可创建 Request，或核对请求与所提供 Context 和 ZIP 的对应关系。 |
+| [verify_draft_render_replacement_package_scope](#verify_draft_render_replacement_package_scope) | 采纳渲染替换提案前检查其影响。 | 核对受支持的依赖和包差异，已保存的音频也是检查对象。 |
+| [verify_generation_request_member](#verify_generation_request_member) | 核对另行收到的生成请求与包中所存的请求是否相同。 | 按明确指定的成员路径比对 Request 字节。 |
+
 ## adopt_draft_dsp_fallback_replacement
 
 [EN](../../../../en/sdk/reference/python/generation.md#adopt_draft_dsp_fallback_replacement) · [JA](../../../../ja/sdk/reference/python/generation.md#adopt_draft_dsp_fallback_replacement) · [ES](../../../../es/sdk/reference/python/generation.md#adopt_draft_dsp_fallback_replacement)
@@ -74,6 +163,35 @@ adopt_draft_render_replacement_candidate(storage: EfficientCheckpointStorage, na
 **返回值** `dict[str, object]`
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L81) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1359)
+
+## AiConnectionManager
+
+[EN](../../../../en/sdk/reference/python/generation.md#aiconnectionmanager) · [JA](../../../../ja/sdk/reference/python/generation.md#aiconnectionmanager) · [ES](../../../../es/sdk/reference/python/generation.md#aiconnectionmanager)
+
+**使用场景**　在 DAW 或插件中复用已授权的 AI 连接，并在断开后查询同一任务。
+
+**可以获得什么**　校验调用方、提供方和范围，拒绝断开后到达的旧响应并防止重复提交。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [DAW 扩展](../../../../../OVERVIEW.zh.md#daw-extensions)
+
+在单个应用事件循环中管理已授权的 AI 连接。
+
+~~~python
+AiConnectionManager
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `__init__(self) -> None` | — |
+| `connect(self, grant: _Grant, transport: _Transport) -> str` | 登记已授权的提供方与范围，并取得绑定调用方的连接 ID。 注册已授权的许可与绑定到相应提供方的适配器。 |
+| `disconnect(self, client_id: str, connection_id: str) -> None` | 立即撤销连接。提供方上的任务可能继续运行。 |
+| `submit(self, client_id: str, connection_id: str, request: _Request) -> _Job` | 发送获准的数据并检查返回任务的状态。 发送应用已批准披露的不可变字节。 |
+| `status(self, client_id: str, connection_id: str, request_id: str) -> _Job` | 查询同一请求与提供方任务，无须启动新的生成。 通过同一条授权的提供方路径查询已记录的请求。 |
+| `cancel(self, client_id: str, connection_id: str, request_id: str) -> _Job` | 请求提供方取消，并确认是否已收到取消结果。 请求取消。只有提供方返回 cancelled 才表示取消已确认。 |
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_ai_connection.py#L65) · [操作约定](../../API_REFERENCE.md#manage-a-shared-ai-connection)
 
 ## attach_baseline_generation_context
 
@@ -201,10 +319,12 @@ BaselineActiveGenerationContextDiagnostic
 
 **公开成员**
 
-- `code: str`
-- `message: str`
-- `document_path: str`
-- `pointer: str`
+| 声明 | 说明 |
+|---|---|
+| `code: str` | — |
+| `message: str` | — |
+| `document_path: str` | — |
+| `pointer: str` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L476)
 
@@ -224,12 +344,14 @@ BaselineActiveGenerationContextValidation
 
 **公开成员**
 
-- `status: str`
-- `diagnostics: tuple[BaselineActiveGenerationContextDiagnostic, ...]`
-- `document_path: str | None`
-- `context_id: str | None`
-- `snapshot_identity: ArtifactIdentity | None`
-- `scope: str`
+| 声明 | 说明 |
+|---|---|
+| `status: str` | — |
+| `diagnostics: tuple[BaselineActiveGenerationContextDiagnostic, ...]` | — |
+| `document_path: str \| None` | — |
+| `context_id: str \| None` | — |
+| `snapshot_identity: ArtifactIdentity \| None` | — |
+| `scope: str` | — |
 
 **使用的** [inspect_edition_generation_context](generation.md#inspect_edition_generation_context) · [validate_baseline_active_generation_context](generation.md#validate_baseline_active_generation_context)
 
@@ -251,11 +373,13 @@ BaselineGenerationContext
 
 **公开成员**
 
-- `output: ByteSequence`
-- `output_identity: ArtifactIdentity`
-- `snapshot: ByteSequence`
-- `snapshot_identity: ArtifactIdentity`
-- `score_identity: ArtifactIdentity`
+| 声明 | 说明 |
+|---|---|
+| `output: ByteSequence` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `snapshot: ByteSequence` | — |
+| `snapshot_identity: ArtifactIdentity` | — |
+| `score_identity: ArtifactIdentity` | — |
 
 **使用的** [author_baseline_generation_context](generation.md#author_baseline_generation_context)
 
@@ -277,11 +401,13 @@ BaselineGenerationContextAttachment
 
 **公开成员**
 
-- `original: ByteSequence`
-- `output: ByteSequence`
-- `output_identity: ArtifactIdentity`
-- `snapshot_identity: ArtifactIdentity`
-- `inspection: OstfpInspection`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `snapshot_identity: ArtifactIdentity` | — |
+| `inspection: OstfpInspection` | — |
 
 **使用的** [attach_baseline_generation_context](generation.md#attach_baseline_generation_context)
 
@@ -303,13 +429,15 @@ CandidateGenerationInput
 
 **公开成员**
 
-- `project: OstfpInspection`
-- `context_id: str`
-- `context_path: str`
-- `context: ByteSequence`
-- `archive_identity: ArtifactIdentity`
-- `context_identity: ArtifactIdentity`
-- `scope: str`
+| 声明 | 说明 |
+|---|---|
+| `project: OstfpInspection` | — |
+| `context_id: str` | — |
+| `context_path: str` | — |
+| `context: ByteSequence` | — |
+| `archive_identity: ArtifactIdentity` | — |
+| `context_identity: ArtifactIdentity` | — |
+| `scope: str` | — |
 
 **使用的** [inspect_candidate_generation_input](generation.md#inspect_candidate_generation_input)
 
@@ -331,13 +459,15 @@ CandidateRenderDependency
 
 **公开成员**
 
-- `render_id: str`
-- `document_path: str`
-- `pointer: str`
-- `previous_score_sha256: str`
-- `candidate_score_sha256: str`
-- `output_asset_id: str`
-- `output_identity: ArtifactIdentity`
+| 声明 | 说明 |
+|---|---|
+| `render_id: str` | — |
+| `document_path: str` | — |
+| `pointer: str` | — |
+| `previous_score_sha256: str` | — |
+| `candidate_score_sha256: str` | — |
+| `output_asset_id: str` | — |
+| `output_identity: ArtifactIdentity` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L363)
 
@@ -383,7 +513,7 @@ commit_generation_provider_job_state(storage: EfficientCheckpointStorage, storag
 
 **返回值** `GenerationProviderJobStateResult`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2754) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L182)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2754) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L142)
 
 ## commit_generation_provider_submit
 
@@ -405,7 +535,7 @@ commit_generation_provider_submit(storage: EfficientCheckpointStorage, storage_k
 
 **返回值** `GenerationProviderSubmitResult`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2536) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L176)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2536) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L58)
 
 ## compare_candidate_frame_duration_limit
 
@@ -517,6 +647,28 @@ correlate_generation_offer(discovery: GenerationCapabilities, submit: Generation
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1710) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L42)
 
+## create_generation_exchange_ai_adapter
+
+[EN](../../../../en/sdk/reference/python/generation.md#create_generation_exchange_ai_adapter) · [JA](../../../../ja/sdk/reference/python/generation.md#create_generation_exchange_ai_adapter) · [ES](../../../../es/sdk/reference/python/generation.md#create_generation_exchange_ai_adapter)
+
+**使用场景**　通过共用的 AI 连接发送已批准的 Generation Exchange 请求。
+
+**可以获得什么**　创建适配器，发送固定的 Submit 并关联同一请求的状态与取消。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [DAW 扩展](../../../../../OVERVIEW.zh.md#daw-extensions)
+
+将已授权且固定的 Generation Exchange 1.1 Submit 绑定到适配器。
+
+~~~python
+create_generation_exchange_ai_adapter(binding: GenerationSubmitBinding, scope_id: str, max_message_bytes: int, exchange: Callable[[ByteSequence], Awaitable[ByteSequence]], next_message_id: Callable[[], str], recover_submission: Callable[[ByteSequence], Awaitable[ByteSequence | None]] | None=None) -> _Transport
+~~~
+
+**调用方式** `create_generation_exchange_ai_adapter(binding, scope_id, max_message_bytes, exchange, next_message_id, recover_submission)`
+
+**返回值** `_Transport`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_ai_adapter.py#L20) · [操作约定](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L90)
+
 ## DraftAdoptionCheckpoint
 
 [EN](../../../../en/sdk/reference/python/generation.md#draftadoptioncheckpoint) · [JA](../../../../ja/sdk/reference/python/generation.md#draftadoptioncheckpoint) · [ES](../../../../es/sdk/reference/python/generation.md#draftadoptioncheckpoint)
@@ -533,9 +685,11 @@ DraftAdoptionCheckpoint
 
 **公开成员**
 
-- `revision: str`
-- `project: ByteSequence`
-- `receipts: tuple[dict[str, object], ...]`
+| 声明 | 说明 |
+|---|---|
+| `revision: str` | — |
+| `project: ByteSequence` | — |
+| `receipts: tuple[dict[str, object], ...]` | — |
 
 **使用的** [read_draft_adoption](generation.md#read_draft_adoption)
 
@@ -557,12 +711,14 @@ DraftCandidateRenderDependencies
 
 **公开成员**
 
-- `original: ByteSequence`
-- `original_identity: ArtifactIdentity`
-- `original_score_identity: ArtifactIdentity`
-- `candidate_score_identity: ArtifactIdentity`
-- `dependencies: tuple[CandidateRenderDependency, ...]`
-- `scope: str`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `original_identity: ArtifactIdentity` | — |
+| `original_score_identity: ArtifactIdentity` | — |
+| `candidate_score_identity: ArtifactIdentity` | — |
+| `dependencies: tuple[CandidateRenderDependency, ...]` | — |
+| `scope: str` | — |
 
 **使用的** [inspect_draft_candidate_render_dependencies](generation.md#inspect_draft_candidate_render_dependencies)
 
@@ -584,17 +740,19 @@ DraftCandidateRenderReplacementVerification
 
 **公开成员**
 
-- `previous_render_id: str`
-- `replacement_render_id: str`
-- `document_path: str`
-- `score_identity: ArtifactIdentity`
-- `previous_asset_id: str`
-- `previous_identity: ArtifactIdentity`
-- `asset_id: str`
-- `output_identity: ArtifactIdentity`
-- `source_identity: ArtifactIdentity`
-- `candidate_identity: ArtifactIdentity`
-- `scope: str`
+| 声明 | 说明 |
+|---|---|
+| `previous_render_id: str` | — |
+| `replacement_render_id: str` | — |
+| `document_path: str` | — |
+| `score_identity: ArtifactIdentity` | — |
+| `previous_asset_id: str` | — |
+| `previous_identity: ArtifactIdentity` | — |
+| `asset_id: str` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `source_identity: ArtifactIdentity` | — |
+| `candidate_identity: ArtifactIdentity` | — |
+| `scope: str` | — |
 
 **使用的** [verify_draft_candidate_render_replacement](generation.md#verify_draft_candidate_render_replacement)
 
@@ -616,7 +774,9 @@ DraftCandidateReportReissueError
 
 **公开成员**
 
-- `__init__(self, document_path: str, fields: tuple[str, ...]) -> None`
+| 声明 | 说明 |
+|---|---|
+| `__init__(self, document_path: str, fields: tuple[str, ...]) -> None` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L576) · [操作约定](../../API_REFERENCE.md#ostfp-interchange原本の抽出)
 
@@ -636,8 +796,10 @@ DraftGenerationArtifacts
 
 **公开成员**
 
-- `project: bytes | bytearray`
-- `context: bytes | bytearray`
+| 声明 | 说明 |
+|---|---|
+| `project: bytes \| bytearray` | — |
+| `context: bytes \| bytearray` | — |
 
 **使用的** [adopt_draft_generation_candidate](generation.md#adopt_draft_generation_candidate) · [adopt_draft_render_replacement_candidate](generation.md#adopt_draft_render_replacement_candidate) · [author_draft_generation_candidate](generation.md#author_draft_generation_candidate) · [author_draft_generation_outcome](generation.md#author_draft_generation_outcome) · [verify_draft_generation_note_scope](generation.md#verify_draft_generation_note_scope)
 
@@ -659,10 +821,12 @@ DraftGenerationCandidate
 
 **公开成员**
 
-- `candidate: ByteSequence`
-- `context: ByteSequence`
-- `outcome: ByteSequence`
-- `verification: dict[str, object]`
+| 声明 | 说明 |
+|---|---|
+| `candidate: ByteSequence` | — |
+| `context: ByteSequence` | — |
+| `outcome: ByteSequence` | — |
+| `verification: dict[str, object]` | — |
 
 **使用的** [author_draft_generation_candidate](generation.md#author_draft_generation_candidate)
 
@@ -684,10 +848,12 @@ DraftGenerationOutcomeVerification
 
 **公开成员**
 
-- `original: ByteSequence`
-- `binding: dict[str, object]`
-- `verified_request: DraftGenerationRequestVerification`
-- `output_project: OstfpInspection`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `binding: dict[str, object]` | — |
+| `verified_request: DraftGenerationRequestVerification` | — |
+| `output_project: OstfpInspection` | — |
 
 **使用的** [verify_draft_generation_outcome](generation.md#verify_draft_generation_outcome)
 
@@ -709,9 +875,11 @@ DraftGenerationRequestVerification
 
 **公开成员**
 
-- `original: ByteSequence`
-- `binding: dict[str, object]`
-- `project: OstfpInspection`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `binding: dict[str, object]` | — |
+| `project: OstfpInspection` | — |
 
 **使用的** [verify_draft_generation_request](generation.md#verify_draft_generation_request)
 
@@ -733,11 +901,13 @@ GenerationCancellationReply
 
 **公开成员**
 
-- `original_request: ByteSequence`
-- `disposition: str`
-- `status: str`
-- `current: GenerationJobSnapshot`
-- `received: GenerationJobSnapshot`
+| 声明 | 说明 |
+|---|---|
+| `original_request: ByteSequence` | — |
+| `disposition: str` | — |
+| `status: str` | — |
+| `current: GenerationJobSnapshot` | — |
+| `received: GenerationJobSnapshot` | — |
 
 **使用的** [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply)
 
@@ -759,22 +929,24 @@ GenerationCandidateBinding
 
 **公开成员**
 
-- `original: ByteSequence`
-- `artifact: GenerationProjectArtifactInspection`
-- `published_at_sequence: int`
-- `candidate_id: str`
-- `job_id: str`
-- `request_id: str`
-- `request_sha256: str`
-- `base_context_bytes: ByteSequence`
-- `output_context_bytes: ByteSequence`
-- `base_context: OstfpInspection`
-- `output_context: OstfpInspection`
-- `active_context_status: str`
-- `base_context_status: str`
-- `output_selections: tuple[GenerationOutputSelection, ...]`
-- `missing_required_output_ids: tuple[object, ...]`
-- `resource_bindings: tuple[GenerationResourceBinding, ...]`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `artifact: GenerationProjectArtifactInspection` | — |
+| `published_at_sequence: int` | — |
+| `candidate_id: str` | — |
+| `job_id: str` | — |
+| `request_id: str` | — |
+| `request_sha256: str` | — |
+| `base_context_bytes: ByteSequence` | — |
+| `output_context_bytes: ByteSequence` | — |
+| `base_context: OstfpInspection` | — |
+| `output_context: OstfpInspection` | — |
+| `active_context_status: str` | — |
+| `base_context_status: str` | — |
+| `output_selections: tuple[GenerationOutputSelection, ...]` | — |
+| `missing_required_output_ids: tuple[object, ...]` | — |
+| `resource_bindings: tuple[GenerationResourceBinding, ...]` | — |
 
 **使用的** [correlate_generation_candidate](generation.md#correlate_generation_candidate) · [inspect_generation_candidate_binding](generation.md#inspect_generation_candidate_binding) · [inspect_generation_client_job](generation.md#inspect_generation_client_job) · [inspect_generation_job_history](generation.md#inspect_generation_job_history) · [validate_generation_candidate](generation.md#validate_generation_candidate)
 
@@ -796,9 +968,11 @@ GenerationCandidateCorrelation
 
 **公开成员**
 
-- `status: str`
-- `candidate: GenerationCandidateBinding`
-- `job: GenerationJobSnapshot`
+| 声明 | 说明 |
+|---|---|
+| `status: str` | — |
+| `candidate: GenerationCandidateBinding` | — |
+| `job: GenerationJobSnapshot` | — |
 
 **使用的** [correlate_generation_candidate](generation.md#correlate_generation_candidate)
 
@@ -820,13 +994,15 @@ GenerationCandidateDiagnostic
 
 **公开成员**
 
-- `code: str`
-- `severity: str`
-- `status: str`
-- `output_id: object`
-- `requirement_id: object`
-- `pointer: str | None`
-- `evidence_index: int | None`
+| 声明 | 说明 |
+|---|---|
+| `code: str` | — |
+| `severity: str` | — |
+| `status: str` | — |
+| `output_id: object` | — |
+| `requirement_id: object` | — |
+| `pointer: str \| None` | — |
+| `evidence_index: int \| None` | — |
 
 **使用的** [validate_generation_candidate](generation.md#validate_generation_candidate)
 
@@ -848,10 +1024,12 @@ GenerationCapabilities
 
 **公开成员**
 
-- `original_request: ByteSequence`
-- `original_reply: ByteSequence`
-- `coverage: str`
-- `capability_ids: tuple[str, ...]`
+| 声明 | 说明 |
+|---|---|
+| `original_request: ByteSequence` | — |
+| `original_reply: ByteSequence` | — |
+| `coverage: str` | — |
+| `capability_ids: tuple[str, ...]` | — |
 
 **使用的** [correlate_generation_offer](generation.md#correlate_generation_offer) · [inspect_generation_capabilities](generation.md#inspect_generation_capabilities)
 
@@ -873,8 +1051,10 @@ GenerationClientJob
 
 **公开成员**
 
-- `history: GenerationJobHistory`
-- `diagnostics: tuple[GenerationDiagnosticNotice, ...]`
+| 声明 | 说明 |
+|---|---|
+| `history: GenerationJobHistory` | — |
+| `diagnostics: tuple[GenerationDiagnosticNotice, ...]` | — |
 
 **使用的** [inspect_generation_client_job](generation.md#inspect_generation_client_job)
 
@@ -896,12 +1076,14 @@ GenerationDiagnosticNotice
 
 **公开成员**
 
-- `original: ByteSequence`
-- `message_id: str`
-- `in_reply_to: str | None`
-- `job_id: str | None`
-- `request_sha256: str | None`
-- `diagnostics: tuple[GenerationWireDiagnostic, ...]`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `message_id: str` | — |
+| `in_reply_to: str \| None` | — |
+| `job_id: str \| None` | — |
+| `request_sha256: str \| None` | — |
+| `diagnostics: tuple[GenerationWireDiagnostic, ...]` | — |
 
 **使用的** [inspect_generation_diagnostic](generation.md#inspect_generation_diagnostic)
 
@@ -923,10 +1105,12 @@ GenerationJobHistory
 
 **公开成员**
 
-- `current: GenerationJobSnapshot`
-- `snapshots: tuple[GenerationJobSnapshot, ...]`
-- `candidates: tuple[GenerationCandidateCorrelation, ...]`
-- `missing_publication_ids: tuple[str, ...]`
+| 声明 | 说明 |
+|---|---|
+| `current: GenerationJobSnapshot` | — |
+| `snapshots: tuple[GenerationJobSnapshot, ...]` | — |
+| `candidates: tuple[GenerationCandidateCorrelation, ...]` | — |
+| `missing_publication_ids: tuple[str, ...]` | — |
 
 **使用的** [inspect_generation_job_history](generation.md#inspect_generation_job_history)
 
@@ -948,10 +1132,12 @@ GenerationJobProgress
 
 **公开成员**
 
-- `phase_id: str`
-- `completed_units: int`
-- `total_units: int`
-- `unit: str`
+| 声明 | 说明 |
+|---|---|
+| `phase_id: str` | — |
+| `completed_units: int` | — |
+| `total_units: int` | — |
+| `unit: str` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1415)
 
@@ -971,15 +1157,17 @@ GenerationJobSnapshot
 
 **公开成员**
 
-- `original: ByteSequence`
-- `job_id: str`
-- `request_id: str`
-- `request_sha256: str`
-- `sequence: int`
-- `state: str`
-- `cancellation_requested: bool`
-- `candidate_ids: tuple[str, ...]`
-- `progress: GenerationJobProgress | None`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `job_id: str` | — |
+| `request_id: str` | — |
+| `request_sha256: str` | — |
+| `sequence: int` | — |
+| `state: str` | — |
+| `cancellation_requested: bool` | — |
+| `candidate_ids: tuple[str, ...]` | — |
+| `progress: GenerationJobProgress \| None` | — |
 
 **使用的** [correlate_generation_candidate](generation.md#correlate_generation_candidate) · [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply) · [inspect_generation_client_job](generation.md#inspect_generation_client_job) · [inspect_generation_job_history](generation.md#inspect_generation_job_history) · [inspect_generation_job_state](generation.md#inspect_generation_job_state)
 
@@ -1001,9 +1189,11 @@ GenerationJobUpdate
 
 **公开成员**
 
-- `status: str`
-- `current: GenerationJobSnapshot`
-- `received: GenerationJobSnapshot`
+| 声明 | 说明 |
+|---|---|
+| `status: str` | — |
+| `current: GenerationJobSnapshot` | — |
+| `received: GenerationJobSnapshot` | — |
 
 **使用的** [inspect_generation_job_state](generation.md#inspect_generation_job_state)
 
@@ -1025,11 +1215,13 @@ GenerationOfferCorrelation
 
 **公开成员**
 
-- `capability_id: object`
-- `offer_id: object`
-- `status: str`
-- `findings: tuple[GenerationOfferFinding, ...]`
-- `resource_ids: tuple[str, ...]`
+| 声明 | 说明 |
+|---|---|
+| `capability_id: object` | — |
+| `offer_id: object` | — |
+| `status: str` | — |
+| `findings: tuple[GenerationOfferFinding, ...]` | — |
+| `resource_ids: tuple[str, ...]` | — |
 
 **使用的** [correlate_generation_offer](generation.md#correlate_generation_offer)
 
@@ -1051,8 +1243,10 @@ GenerationProjectArtifactInspection
 
 **公开成员**
 
-- `archive_identity: ArtifactIdentity`
-- `project: OstfpInspection`
+| 声明 | 说明 |
+|---|---|
+| `archive_identity: ArtifactIdentity` | — |
+| `project: OstfpInspection` | — |
 
 **使用的** [inspect_generation_project_artifact](generation.md#inspect_generation_project_artifact) · [verify_generation_request_member](generation.md#verify_generation_request_member)
 
@@ -1074,11 +1268,13 @@ GenerationProviderCandidateResult
 
 **公开成员**
 
-- `state: str`
-- `revision: str | None`
-- `reconciled: bool`
-- `publication: ByteSequence | None`
-- `job_state: ByteSequence | None`
+| 声明 | 说明 |
+|---|---|
+| `state: str` | — |
+| `revision: str \| None` | — |
+| `reconciled: bool` | — |
+| `publication: ByteSequence \| None` | — |
+| `job_state: ByteSequence \| None` | — |
 
 **使用的** [commit_generation_provider_candidate](generation.md#commit_generation_provider_candidate)
 
@@ -1100,8 +1296,10 @@ GenerationProviderCheckpoint
 
 **公开成员**
 
-- `ledger: GenerationSubmissionLedger`
-- `jobs: tuple[GenerationProviderJob, ...]`
+| 声明 | 说明 |
+|---|---|
+| `ledger: GenerationSubmissionLedger` | — |
+| `jobs: tuple[GenerationProviderJob, ...]` | — |
 
 **使用的** [restore_generation_provider_checkpoint](generation.md#restore_generation_provider_checkpoint)
 
@@ -1123,10 +1321,12 @@ GenerationProviderJob
 
 **公开成员**
 
-- `requester: str`
-- `request_path: str`
-- `submit: GenerationSubmitBinding`
-- `history: GenerationJobHistory`
+| 声明 | 说明 |
+|---|---|
+| `requester: str` | — |
+| `request_path: str` | — |
+| `submit: GenerationSubmitBinding` | — |
+| `history: GenerationJobHistory` | — |
 
 **使用的** [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint)
 
@@ -1148,10 +1348,12 @@ GenerationProviderJobStateResult
 
 **公开成员**
 
-- `state: str`
-- `revision: str | None`
-- `reconciled: bool`
-- `job_state: ByteSequence | None`
+| 声明 | 说明 |
+|---|---|
+| `state: str` | — |
+| `revision: str \| None` | — |
+| `reconciled: bool` | — |
+| `job_state: ByteSequence \| None` | — |
 
 **使用的** [commit_generation_provider_job_state](generation.md#commit_generation_provider_job_state)
 
@@ -1173,10 +1375,12 @@ GenerationProviderSubmitResult
 
 **公开成员**
 
-- `state: str`
-- `revision: str | None`
-- `reconciled: bool`
-- `response: ByteSequence | None`
+| 声明 | 说明 |
+|---|---|
+| `state: str` | — |
+| `revision: str \| None` | — |
+| `reconciled: bool` | — |
+| `response: ByteSequence \| None` | — |
 
 **使用的** [commit_generation_provider_submit](generation.md#commit_generation_provider_submit) · [respond_generation_provider_job](generation.md#respond_generation_provider_job)
 
@@ -1198,11 +1402,13 @@ GenerationStatusReply
 
 **公开成员**
 
-- `original_request: ByteSequence`
-- `reply_binding: str`
-- `status: str`
-- `current: GenerationJobSnapshot`
-- `received: GenerationJobSnapshot`
+| 声明 | 说明 |
+|---|---|
+| `original_request: ByteSequence` | — |
+| `reply_binding: str` | — |
+| `status: str` | — |
+| `current: GenerationJobSnapshot` | — |
+| `received: GenerationJobSnapshot` | — |
 
 **使用的** [inspect_generation_status_reply](generation.md#inspect_generation_status_reply)
 
@@ -1224,9 +1430,11 @@ GenerationSubmission
 
 **公开成员**
 
-- `original: ByteSequence`
-- `disposition: str`
-- `job: GenerationJobSnapshot | None`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `disposition: str` | — |
+| `job: GenerationJobSnapshot \| None` | — |
 
 **使用的** [inspect_generation_submission](generation.md#inspect_generation_submission)
 
@@ -1248,9 +1456,11 @@ GenerationSubmissionDecision
 
 **公开成员**
 
-- `disposition: str`
-- `job_id: str | None`
-- `code: str | None`
+| 声明 | 说明 |
+|---|---|
+| `disposition: str` | — |
+| `job_id: str \| None` | — |
+| `code: str \| None` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1460)
 
@@ -1272,16 +1482,18 @@ GenerationSubmissionLedger
 
 **公开成员**
 
-- `__init__(self, service_namespace: str) -> None`
-- `service_namespace: str (property)`
-- `register(self, requester: str, submit: GenerationSubmitBinding, new_job_id: str) -> GenerationSubmissionDecision` — 注册认证客户的生成请求,并确定是否重复接收或新工作。 注册已批准的提交,以便由主机验证的身份。
-- `expire(self, job_id: str) -> None` — 指定生產工作作為期限結束。
-- `mark_state_lost(self) -> None` — 收到工作存储状态失去的记录。
-- `active_job_ids(self) -> tuple[str, ...]` — 在接收簿中列出目前有效的职位ID。
-- `verify_advances_from(self, previous: 'GenerationSubmissionLedger') -> None` — 从旧的图书馆到现有的图书馆的变化是否与历史相结合。
-- `verify_retained_job(self, requester: str, submit: GenerationSubmitBinding, job_id: str) -> None` — 保留的工作是否正确地与客户提交内容相连。
-- `checkpoint(self, max_bytes: int) -> ByteSequence` — 将现有记录作为检查点提取并保存为重新打开。
-- `@classmethod restore(cls, service_namespace: str, source: bytes | bytearray, max_bytes: int) -> 'GenerationSubmissionLedger'` — 在指定名称空间中阅读保存的检查点,然后重新启动跟踪。
+| 声明 | 说明 |
+|---|---|
+| `__init__(self, service_namespace: str) -> None` | — |
+| `service_namespace: str (property)` | — |
+| `register(self, requester: str, submit: GenerationSubmitBinding, new_job_id: str) -> GenerationSubmissionDecision` | 注册认证客户的生成请求,并确定是否重复接收或新工作。 注册已批准的提交,以便由主机验证的身份。 |
+| `expire(self, job_id: str) -> None` | 指定生產工作作為期限結束。 |
+| `mark_state_lost(self) -> None` | 收到工作存储状态失去的记录。 |
+| `active_job_ids(self) -> tuple[str, ...]` | 在接收簿中列出目前有效的职位ID。 |
+| `verify_advances_from(self, previous: 'GenerationSubmissionLedger') -> None` | 从旧的图书馆到现有的图书馆的变化是否与历史相结合。 |
+| `verify_retained_job(self, requester: str, submit: GenerationSubmitBinding, job_id: str) -> None` | 保留的工作是否正确地与客户提交内容相连。 |
+| `checkpoint(self, max_bytes: int) -> ByteSequence` | 将现有记录作为检查点提取并保存为重新打开。 |
+| `@classmethod restore(cls, service_namespace: str, source: bytes \| bytearray, max_bytes: int) -> 'GenerationSubmissionLedger'` | 在指定名称空间中阅读保存的检查点,然后重新启动跟踪。 |
 
 **使用的** [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint)
 
@@ -1303,16 +1515,18 @@ GenerationSubmitBinding
 
 **公开成员**
 
-- `original: ByteSequence`
-- `request_bytes: ByteSequence`
-- `request_identity: ArtifactIdentity`
-- `project: GenerationProjectArtifactInspection`
-- `base_context: OstfpInspection`
-- `active_context_status: str`
-- `scope_anchors: tuple[GenerationScopeAnchor, ...]`
-- `resource_bindings: tuple[GenerationResourceBinding, ...]`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `request_bytes: ByteSequence` | — |
+| `request_identity: ArtifactIdentity` | — |
+| `project: GenerationProjectArtifactInspection` | — |
+| `base_context: OstfpInspection` | — |
+| `active_context_status: str` | — |
+| `scope_anchors: tuple[GenerationScopeAnchor, ...]` | — |
+| `resource_bindings: tuple[GenerationResourceBinding, ...]` | — |
 
-**使用的** [commit_generation_provider_submit](generation.md#commit_generation_provider_submit) · [correlate_generation_offer](generation.md#correlate_generation_offer) · [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply) · [inspect_generation_candidate_binding](generation.md#inspect_generation_candidate_binding) · [inspect_generation_client_job](generation.md#inspect_generation_client_job)
+**使用的** [commit_generation_provider_submit](generation.md#commit_generation_provider_submit) · [correlate_generation_offer](generation.md#correlate_generation_offer) · [create_generation_exchange_ai_adapter](generation.md#create_generation_exchange_ai_adapter) · [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply) · [inspect_generation_candidate_binding](generation.md#inspect_generation_candidate_binding)
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L95)
 
@@ -1640,7 +1854,7 @@ inspect_generation_submit_binding(message: bytes | bytearray, max_message_bytes:
 
 **返回值** `GenerationSubmitBinding`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L106) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L29)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L106) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L37)
 
 ## MusicalSnapshotProjection
 
@@ -1658,9 +1872,11 @@ MusicalSnapshotProjection
 
 **公开成员**
 
-- `original: ByteSequence`
-- `snapshot: OstfpInspection`
-- `omitted_member_paths: tuple[str, ...]`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `snapshot: OstfpInspection` | — |
+| `omitted_member_paths: tuple[str, ...]` | — |
 
 **使用的** [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot)
 
@@ -1708,6 +1924,28 @@ read_draft_adoption(storage: EfficientCheckpointStorage, namespace: str, max_byt
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L32) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/draft_adoption_replay.py#L28)
 
+## read_generation_provider_submission
+
+[EN](../../../../en/sdk/reference/python/generation.md#read_generation_provider_submission) · [JA](../../../../ja/sdk/reference/python/generation.md#read_generation_provider_submission) · [ES](../../../../es/sdk/reference/python/generation.md#read_generation_provider_submission)
+
+**使用场景**　恢复提供方已接受生成请求后丢失的回复。
+
+**可以获得什么**　读取与已认证请求者及原始 Submit 字节完全匹配的已保存任务，以恢复回复而无须创建新任务。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+恢复已认证请求者保留的 Submission，无须创建新任务。
+
+~~~python
+read_generation_provider_submission(storage: EfficientCheckpointStorage, storage_key: str, service_namespace: str, requester: str, original_submit: bytes | bytearray, response_message_id: str, max_bytes: int, max_message_bytes: int, limits: OstfpLimits) -> ByteSequence | None
+~~~
+
+**调用方式** `read_generation_provider_submission(storage, storage_key, service_namespace, requester, original_submit, response_message_id, max_bytes, max_message_bytes, limits)`
+
+**返回值** `ByteSequence | None`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2802) · [操作约定](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L79)
+
 ## respond_generation_provider_job
 
 [EN](../../../../en/sdk/reference/python/generation.md#respond_generation_provider_job) · [JA](../../../../ja/sdk/reference/python/generation.md#respond_generation_provider_job) · [ES](../../../../es/sdk/reference/python/generation.md#respond_generation_provider_job)
@@ -1728,7 +1966,7 @@ respond_generation_provider_job(storage: EfficientCheckpointStorage, storage_key
 
 **返回值** `GenerationProviderSubmitResult`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2664) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2664) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L63)
 
 ## restore_generation_provider_checkpoint
 
@@ -1750,7 +1988,7 @@ restore_generation_provider_checkpoint(service_namespace: str, source: bytes | b
 
 **返回值** `GenerationProviderCheckpoint`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2424) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2424) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L150)
 
 ## save_generation_provider_checkpoint
 
@@ -1772,7 +2010,7 @@ save_generation_provider_checkpoint(storage: EfficientCheckpointStorage, storage
 
 **返回值** `EfficientCheckpointWrite`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2472) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2472) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L154)
 
 ## validate_baseline_active_generation_context
 

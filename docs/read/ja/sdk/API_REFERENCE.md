@@ -9,6 +9,50 @@
 
 [全体図と仕様分野別API索引](../../../OVERVIEW.ja.md)
 
+<a id="manage-a-shared-ai-connection"></a>
+## 共通のAI接続を管理する
+
+用途 `AiConnectionManager` をDAW、プラグインホスト、補助アプリの信頼済み制御処理で使います。一つの管理役が、別々の許可を持つ複数の呼び出し元を扱えます。まず承認を取得し、提供元の能力を確認します。アダプターは認証、ネットワークやローカル実行、Generation Exchangeのメッセージと成果物の検査を担当します。
+
+| Method | 必要な入力と結果 |
+| --- | --- |
+| `connect` | 認可済みの呼び出し元・提供元・接続先・認証主体・範囲・操作・バイト上限・有効期限（Unixミリ秒）とアダプターを渡します。新しいローカル接続IDを返し、音楽データは送信しません。 |
+| `submit` | 呼び出し元、有効な接続、承認済み依頼ID・範囲ID・操作と、不変の [保持された不変バイト列](#byte-and-identity-apis)。依頼ID、ジョブID、状態番号、状態を返します。呼び出し元が渡せるのは、この範囲と送信先に対して承認済みのバイトだけです。 |
+| `disconnect` | 接続を所有する呼び出し元と接続IDを渡します。その接続を失効させ、途中の応答も無効にします。提供元のジョブは続く場合があります。 |
+| `status` | 所有する呼び出し元、元の提供元と範囲への有効な認可済み接続、既知の依頼IDを渡します。ジョブIDが判明していれば、それも渡して既存のジョブを探します。新しい依頼は送信しません。 |
+| `cancel` | 識別情報は `status`に加え、取消に対応するアダプターを使います。状態 `cancelled` が取消を確定します。それ以外の状態では取消は未確定です。 |
+
+提供元のコールバックは非同期です。TypeScript／JavaScriptの入力フィールドは `clientId`, `providerId`, `endpointId`, `principalId`, `scopeId`, `operations`, `maxBytes` そして、 `expiresAtMs`。Pythonでは対応するsnake_caseのフィールドを使います。 `submit(request)` は承認済みの依頼フィールドとバイト列を受け取ります。任意の関数 `status(requestId, knownJobId)` そして、 `cancel(requestId, knownJobId)` は既存のジョブだけを操作します。アダプターは状態を返す前にメッセージの識別情報、呼び出し元の許可、エラーを検証します。ジョブIDなしで依頼を照会できない場合は、再送せず失敗を返します。
+
+アプリは認証済みの呼び出し元IDを渡し、管理役オブジェクト自体をプラグインに公開しません。範囲IDは、アプリが定めたプロジェクトインスタンスと許可済みデータ範囲を表します。管理役がIDとバイト上限を照合し、アプリが範囲内のデータを用意して承認を求めます。古い、別の依頼に属する、期限切れ、矛盾する応答は `SDK.STALE_ARTIFACT`。重複送信には `SDK.IDEMPOTENCY_CONFLICT`。アダプターが提供しない操作には `SDK.UNSUPPORTED_FORMAT`。依頼や応答が不正な場合は `SDK.INVALID_ARGUMENT` あるいは `SDK.INVALID_STRUCTURE`。状態とジョブの照会記録は管理役の有効期間中、メモリに保持します。候補のバイト、永続化された復帰、提供元の認証はそれぞれの連携が担当します。 [草案と図解](../../../../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md#ai-connection-diagram) · [模擬提供元を使う例](../../../../examples/sdk/daw-extensions/README.md#connect-to-a-mock-ai-provider)
+
+<a id="bind-an-ai-connection-to-generation-exchange"></a>
+### AI接続をGeneration Exchangeにつなぐ
+
+用途 `createGenerationExchangeAiAdapter` / `create_generation_exchange_ai_adapter` を使い、検査済みのGeneration Exchange 1.1 Submit一件と認可済みの範囲をAI接続管理役につなぎます。渡すのは [検査済みSubmitの結び付き](#generation-exchange-11-project-artifacts)、メッセージサイズ上限、認証済み経路に結び付いた非同期の交換関数、新しいメッセージIDの割り当て関数を渡します。範囲と承認済みバイトは検査済みSubmitと完全一致させます。管理役に渡すのはSubmitメッセージ全体です。操作名は合意済みの許可に含まれます。
+
+アダプターはメッセージを一度送り、検査処理でSubmission・状態・取消を依頼ハッシュとジョブIDに照合します。再接続時は同じアダプターで受理済みジョブを照会します。状態応答が示すまで、取消は保留になることがあります。確定を示す状態は `cancelled`。取消が拒否された場合は `SDK.INVALID_ARGUMENT` 。ジョブの状態を含まない検証済み診断には `SDK.UNRESOLVED_RESOURCE`。応答が一致しない場合は `SDK.STALE_ARTIFACT`.
+
+Submitを試みたもののローカルに受理の記録がない場合、任意のコールバック `recoverSubmission` / `recover_submission` は次の操作時に元のSubmitを受け取ります。 `status`。保存済みまたは復元したSubmissionを返し、一致がなければ空の結果を返します。 `readGenerationProviderSubmission` / `read_generation_provider_submission` を提供元で使い、認証済みの依頼者と完全一致するSubmitバイトを基に、保存済み状態を再取得したSubmissionとして返します。提供元の関数はチェックポイントの読み取りだけを行います。クライアントは元のメッセージと受理応答を照合し、ジョブを確認してから通常の状態照会と取消を許可します。一致がなければ `SDK.UNRESOLVED_RESOURCE`。復帰は通常のSubmitと別の経路にして、新しいジョブが作られないようにします。
+
+提供元の認証、承認済みOSTFPの準備、候補の公開、クライアント再起動後の復帰は、アプリまたは提供元が担当します。 [実行できる参照提供元](../../../../examples/sdk/daw-extensions/README.md#exercise-generation-exchange-with-a-local-provider)
+
+<a id="share-an-external-ostf-session"></a>
+## 外部OSTFセッションを共有する
+
+用途 `ExternalOstfSession` は、DAWのOSTF連携を介さず複数の拡張機能が外部Coreを確認・更新するとき、信頼済みの管理役で使います。参加者ごとに購読と、読取を許可した範囲だけのビューを割り当てます。呼び出し側はファイルを開く際に形式を検査し、範囲に応じたビューと、対象・範囲を検証して安全に全体を返す処理を提供します。管理役がインスタンス固有のIDを割り当て、参加を認可し、無効化や切断を通知します。
+
+| API | 入力と結果 |
+| --- | --- |
+| Constructor | セッションインスタンス固有のID、開いた成果物の不変バイト列、同期的にビューを作る関数、保存先に結び付いた任意の書き込み処理を渡します。現在と保存済みの改訂は1から始まります。 |
+| `join`, `read`, `notice`, `leave` | 管理役が範囲と信頼済みの処理を割り当てます。ビューと通知はProject Syncの契約に従います。購読が失効するとアクセスできなくなります。 |
+| `apply` | 明示的な確定後、購読、正確な基準改訂、固有の提案ID、操作名と上限内のバイト列を渡します。操作成功で変更後の完全なバイト列を得た場合に、新しいビューを公開します。 |
+| `undo`, `redo`, `exportSnapshot` / `export_snapshot` | UndoとRedoは新しい改訂を公開します。別名保存用の書き出しは現在の正確なバイト列と改訂を返し、保存先は変更しません。 |
+| `save`, `savedRevision` / `saved_revision` | 保存では、最後に保存した正確なバイト列と新しい成果物を渡します。原子的な条件付き置換が成功したときだけtrueを返します。失敗時は基準バイト列と保存済み改訂を保持します。 |
+| `close` | セッションを終了し、購読を失効させてUndo履歴を破棄します。開き直すときは新しいセッションIDが必要です。 |
+
+状態は一つのプロセスにあります。Pythonでは呼び出しを直列化します。TypeScript／JavaScriptでは非同期の処理と保存を扱い、その実行中は重なる状態変更を拒否します。音声処理のコールバックでI/Oを行わないでください。古い改訂、終了した購読、条件付き保存の失敗には `SDK.STALE_ARTIFACT`。適用済みの提案IDを現在の改訂で再送すると `SDK.IDEMPOTENCY_CONFLICT`。条件付き書き込みが設定されていなければ `SDK.UNSUPPORTED_FORMAT`。未許可の操作、変更なし、Undo履歴が空の場合は `SDK.INVALID_ARGUMENT`。取込や別名保存には既存の読み書き機能を使えます。保存先を変える場合は、単体ファイルの素材パスとOSTFPの結び付きを保持します。 [契約と図解](../../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session) · [実行例](../../../../examples/sdk/daw-extensions/README.md#manage-an-external-session)
+
 <a id="send-two-channels-to-one-bus"></a>
 ## 2つのチャンネルから同じバスへ送る
 

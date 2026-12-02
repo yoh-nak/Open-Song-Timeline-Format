@@ -10,6 +10,95 @@ Track generation inputs, candidates and adoption
 
 [Binding index](README.md)
 
+| API | When to use | What you get |
+|---|---|---|
+| [adopt_draft_dsp_fallback_replacement](#adopt_draft_dsp_fallback_replacement) | Adopt a generated candidate that uses a DSP fallback render. | Check the fallback asset and binding before proceeding with supported adoption. |
+| [adopt_draft_generation_candidate](#adopt_draft_generation_candidate) | Adopt a reviewed generation candidate into a project. | Check adoption conditions and obtain the resulting state. Use validation for inspection alone. |
+| [adopt_draft_render_replacement_candidate](#adopt_draft_render_replacement_candidate) | Replace an older render with a verified candidate. | Get the adoption state of the supported render exchange. |
+| [AiConnectionManager](#aiconnectionmanager) | Reuse an authorized AI connection from a DAW or plug-in and check the same job after disconnecting. | Match the client, provider and scope to block late replies after disconnect and prevent duplicate submissions. |
+| [attach_baseline_generation_context](#attach_baseline_generation_context) | Deliver a generated 5.4 Context with the project. | Get a package that contains the specified Context and can be read by another app. |
+| [author_baseline_generation_context](#author_baseline_generation_context) | Specify the input song for a 5.4 generation service. | Create a Context bound to the specified song snapshot. |
+| [author_draft_generation_candidate](#author_draft_generation_candidate) | Share an AI arrangement as a candidate for comparison or adoption. | Create or inspect the candidate document and its evidence. The caller supplies the generated notes or audio. |
+| [author_draft_generation_outcome](#author_draft_generation_outcome) | Record which candidate a generation request returned. | Create an Outcome or validate it against the supplied request and candidate materials. |
+| [author_draft_generation_request](#author_draft_generation_request) | Request generation for a song and verify the source on receipt. | Create a Request or validate its correspondence with the supplied Context and ZIP. |
+| [BaselineActiveGenerationContextDiagnostic](#baselineactivegenerationcontextdiagnostic) | Check that a saved generation Context still matches the song. | Read the active Context check and the locations of any problems. |
+| [BaselineActiveGenerationContextValidation](#baselineactivegenerationcontextvalidation) | Check that a saved generation Context still matches the song. | Read the active Context check and the locations of any problems. |
+| [BaselineGenerationContext](#baselinegenerationcontext) | Specify the input song for a 5.4 generation service. | Create a Context bound to the specified song snapshot. |
+| [BaselineGenerationContextAttachment](#baselinegenerationcontextattachment) | Deliver a generated 5.4 Context with the project. | Get a package that contains the specified Context and can be read by another app. |
+| [CandidateGenerationInput](#candidategenerationinput) | Check the input documents and song before submitting a generation job. | Inspect the versioned generation Context or input binding to identify the referenced song. |
+| [CandidateRenderDependency](#candidaterenderdependency) | Check which assets and documents a candidate render depends on. | List the referenced dependencies to select inputs for verification. |
+| [commit_generation_provider_candidate](#commit_generation_provider_candidate) | Record a candidate on the job before returning it from a service. | Obtain the commit result and hand over the candidate linked to its request. |
+| [commit_generation_provider_job_state](#commit_generation_provider_job_state) | Commit progress or termination on a generation service. | Get the committed state update for later queries. |
+| [commit_generation_provider_submit](#commit_generation_provider_submit) | Record a request accepted by a generation service. | Get the committed intake result for subsequent job queries. |
+| [compare_candidate_frame_duration_limit](#compare_candidate_frame_duration_limit) | Check whether a musical interval fits a generation request's duration limit. | Compare the limit with frames, a source-score range or a performance Visit on the supported clock. |
+| [compare_candidate_source_duration_limit](#compare_candidate_source_duration_limit) | Check whether a musical interval fits a generation request's duration limit. | Compare the limit with frames, a source-score range or a performance Visit on the supported clock. |
+| [compare_draft_visit_duration_limit](#compare_draft_visit_duration_limit) | Check whether a musical interval fits a generation request's duration limit. | Compare the limit with frames, a source-score range or a performance Visit on the supported clock. |
+| [correlate_generation_candidate](#correlate_generation_candidate) | Check that a candidate arrangement belongs to the expected job. | Compare the candidate identity with the original request and job. |
+| [correlate_generation_offer](#correlate_generation_offer) | Check a service's offer against a request. | Use the capability match to decide where to send the request. |
+| [create_generation_exchange_ai_adapter](#create_generation_exchange_ai_adapter) | Send an approved Generation Exchange request through a shared AI connection. | Create an adapter that sends a frozen Submit and correlates the status and cancellation of the same request. |
+| [DraftAdoptionCheckpoint](#draftadoptioncheckpoint) | Track adoption of a generated candidate from its starting state. | Create an adoption checkpoint and read the saved adoption state later. |
+| [DraftCandidateRenderDependencies](#draftcandidaterenderdependencies) | Check which assets and documents a candidate render depends on. | List the referenced dependencies to select inputs for verification. |
+| [DraftCandidateRenderReplacementVerification](#draftcandidaterenderreplacementverification) | Review the impact of a proposed render replacement. | Compare supported dependencies and package differences, including the saved audio under inspection. |
+| [DraftCandidateReportReissueError](#draftcandidatereportreissueerror) | Find why a replacement candidate's report cannot be reissued. | Distinguish the errors that blocked reissue in the caller. |
+| [DraftGenerationArtifacts](#draftgenerationartifacts) | Share an AI arrangement as a candidate for comparison or adoption. | Create or inspect the candidate document and its evidence. The caller supplies the generated notes or audio. |
+| [DraftGenerationCandidate](#draftgenerationcandidate) | Share an AI arrangement as a candidate for comparison or adoption. | Create or inspect the candidate document and its evidence. The caller supplies the generated notes or audio. |
+| [DraftGenerationOutcomeVerification](#draftgenerationoutcomeverification) | Record which candidate a generation request returned. | Create an Outcome or validate it against the supplied request and candidate materials. |
+| [DraftGenerationRequestVerification](#draftgenerationrequestverification) | Request generation for a song and verify the source on receipt. | Create a Request or validate its correspondence with the supplied Context and ZIP. |
+| [GenerationCancellationReply](#generationcancellationreply) | Answer a generation job status query or cancellation request. | The service produces a reply. The caller can inspect the reported state or cancellation decision. |
+| [GenerationCandidateBinding](#generationcandidatebinding) | Check that a candidate arrangement belongs to the expected job. | Compare the candidate identity with the original request and job. |
+| [GenerationCandidateCorrelation](#generationcandidatecorrelation) | Check that a candidate arrangement belongs to the expected job. | Compare the candidate identity with the original request and job. |
+| [GenerationCandidateDiagnostic](#generationcandidatediagnostic) | Show a generation failure or candidate issue to the user. | Read diagnostics attached to a notification or candidate and display them with the corresponding job or candidate. |
+| [GenerationCapabilities](#generationcapabilities) | Choose a generation service for a request. | Read the features and conditions declared by the provider. |
+| [GenerationClientJob](#generationclientjob) | Track a generation job from a client or service. | Keep requests associated with their jobs when handling state and replies. |
+| [GenerationDiagnosticNotice](#generationdiagnosticnotice) | Show a generation failure or candidate issue to the user. | Read diagnostics attached to a notification or candidate and display them with the corresponding job or candidate. |
+| [GenerationJobHistory](#generationjobhistory) | Trace a generation job's state changes. | Read recorded transitions, intermediate updates and the terminal result. |
+| [GenerationJobProgress](#generationjobprogress) | Show progress during a long generation job. | Read the job state, progress and updates for display. |
+| [GenerationJobSnapshot](#generationjobsnapshot) | Show progress during a long generation job. | Read the job state, progress and updates for display. |
+| [GenerationJobUpdate](#generationjobupdate) | Show progress during a long generation job. | Read the job state, progress and updates for display. |
+| [GenerationOfferCorrelation](#generationoffercorrelation) | Check a service's offer against a request. | Use the capability match to decide where to send the request. |
+| [GenerationProjectArtifactInspection](#generationprojectartifactinspection) | Inspect project materials referenced by a generation exchange. | Inspect supplied materials for comparison with candidate or request references. |
+| [GenerationProviderCandidateResult](#generationprovidercandidateresult) | Record a candidate on the job before returning it from a service. | Obtain the commit result and hand over the candidate linked to its request. |
+| [GenerationProviderCheckpoint](#generationprovidercheckpoint) | Resume a generation service after it stops. | Save a checkpoint and restore the service records from it on restart. |
+| [GenerationProviderJob](#generationproviderjob) | Track a generation job from a client or service. | Keep requests associated with their jobs when handling state and replies. |
+| [GenerationProviderJobStateResult](#generationproviderjobstateresult) | Commit progress or termination on a generation service. | Get the committed state update for later queries. |
+| [GenerationProviderSubmitResult](#generationprovidersubmitresult) | Record a request accepted by a generation service. | Get the committed intake result for subsequent job queries. |
+| [GenerationStatusReply](#generationstatusreply) | Answer a generation job status query or cancellation request. | The service produces a reply. The caller can inspect the reported state or cancellation decision. |
+| [GenerationSubmission](#generationsubmission) | Check what a submitted generation request refers to. | Trace the submission and request identities to detect a mix-up with another request. |
+| [GenerationSubmissionDecision](#generationsubmissiondecision) | Handle a resubmitted generation request. | Use intake history and its decision to relate the new submission to an earlier one. |
+| [GenerationSubmissionLedger](#generationsubmissionledger) | Handle a resubmitted generation request. | Use intake history and its decision to relate the new submission to an earlier one. |
+| [GenerationSubmitBinding](#generationsubmitbinding) | Check what a submitted generation request refers to. | Trace the submission and request identities to detect a mix-up with another request. |
+| [initialize_draft_adoption](#initialize_draft_adoption) | Track adoption of a generated candidate from its starting state. | Create an adoption checkpoint and read the saved adoption state later. |
+| [inspect_candidate_generation_input](#inspect_candidate_generation_input) | Check the input documents and song before submitting a generation job. | Inspect the versioned generation Context or input binding to identify the referenced song. |
+| [inspect_draft_candidate_render_dependencies](#inspect_draft_candidate_render_dependencies) | Check which assets and documents a candidate render depends on. | List the referenced dependencies to select inputs for verification. |
+| [inspect_edition_generation_context](#inspect_edition_generation_context) | Check the input documents and song before submitting a generation job. | Inspect the versioned generation Context or input binding to identify the referenced song. |
+| [inspect_generation_cancellation_reply](#inspect_generation_cancellation_reply) | Answer a generation job status query or cancellation request. | The service produces a reply. The caller can inspect the reported state or cancellation decision. |
+| [inspect_generation_candidate_binding](#inspect_generation_candidate_binding) | Check that a candidate arrangement belongs to the expected job. | Compare the candidate identity with the original request and job. |
+| [inspect_generation_capabilities](#inspect_generation_capabilities) | Choose a generation service for a request. | Read the features and conditions declared by the provider. |
+| [inspect_generation_client_job](#inspect_generation_client_job) | Track a generation job from a client or service. | Keep requests associated with their jobs when handling state and replies. |
+| [inspect_generation_diagnostic](#inspect_generation_diagnostic) | Show a generation failure or candidate issue to the user. | Read diagnostics attached to a notification or candidate and display them with the corresponding job or candidate. |
+| [inspect_generation_job_history](#inspect_generation_job_history) | Trace a generation job's state changes. | Read recorded transitions, intermediate updates and the terminal result. |
+| [inspect_generation_job_state](#inspect_generation_job_state) | Show progress during a long generation job. | Read the job state, progress and updates for display. |
+| [inspect_generation_project_artifact](#inspect_generation_project_artifact) | Inspect project materials referenced by a generation exchange. | Inspect supplied materials for comparison with candidate or request references. |
+| [inspect_generation_status_reply](#inspect_generation_status_reply) | Answer a generation job status query or cancellation request. | The service produces a reply. The caller can inspect the reported state or cancellation decision. |
+| [inspect_generation_submission](#inspect_generation_submission) | Check what a submitted generation request refers to. | Trace the submission and request identities to detect a mix-up with another request. |
+| [inspect_generation_submit_binding](#inspect_generation_submit_binding) | Check what a submitted generation request refers to. | Trace the submission and request identities to detect a mix-up with another request. |
+| [MusicalSnapshotProjection](#musicalsnapshotprojection) | Send musical state from the current production to an AI system. | Get a snapshot based on the score, active expression and DSP. Use the full-project inventory for a complete project transfer. |
+| [project_ostfp_musical_snapshot](#project_ostfp_musical_snapshot) | Send musical state from the current production to an AI system. | Get a snapshot based on the score, active expression and DSP. Use the full-project inventory for a complete project transfer. |
+| [read_draft_adoption](#read_draft_adoption) | Track adoption of a generated candidate from its starting state. | Create an adoption checkpoint and read the saved adoption state later. |
+| [read_generation_provider_submission](#read_generation_provider_submission) | Recover a generation reply lost after the provider accepted the request. | Read the saved job matching the authenticated requester and exact Submit bytes and recover its reply without starting another job. |
+| [respond_generation_provider_job](#respond_generation_provider_job) | Answer a generation job status query or cancellation request. | The service produces a reply. The caller can inspect the reported state or cancellation decision. |
+| [restore_generation_provider_checkpoint](#restore_generation_provider_checkpoint) | Resume a generation service after it stops. | Save a checkpoint and restore the service records from it on restart. |
+| [save_generation_provider_checkpoint](#save_generation_provider_checkpoint) | Resume a generation service after it stops. | Save a checkpoint and restore the service records from it on restart. |
+| [validate_baseline_active_generation_context](#validate_baseline_active_generation_context) | Check that a saved generation Context still matches the song. | Read the active Context check and the locations of any problems. |
+| [validate_generation_candidate](#validate_generation_candidate) | Share an AI arrangement as a candidate for comparison or adoption. | Create or inspect the candidate document and its evidence. The caller supplies the generated notes or audio. |
+| [verify_draft_candidate_render_replacement](#verify_draft_candidate_render_replacement) | Review the impact of a proposed render replacement. | Compare supported dependencies and package differences, including the saved audio under inspection. |
+| [verify_draft_generation_note_scope](#verify_draft_generation_note_scope) | Check whether an arrangement candidate changed only the permitted passage. | Inspect note ranges or package differences to decide whether to accept the candidate. |
+| [verify_draft_generation_outcome](#verify_draft_generation_outcome) | Record which candidate a generation request returned. | Create an Outcome or validate it against the supplied request and candidate materials. |
+| [verify_draft_generation_package_scope](#verify_draft_generation_package_scope) | Check whether an arrangement candidate changed only the permitted passage. | Inspect note ranges or package differences to decide whether to accept the candidate. |
+| [verify_draft_generation_request](#verify_draft_generation_request) | Request generation for a song and verify the source on receipt. | Create a Request or validate its correspondence with the supplied Context and ZIP. |
+| [verify_draft_render_replacement_package_scope](#verify_draft_render_replacement_package_scope) | Review the impact of a proposed render replacement. | Compare supported dependencies and package differences, including the saved audio under inspection. |
+| [verify_generation_request_member](#verify_generation_request_member) | Compare a separately received request with the one stored in a package. | Check the Request bytes at the explicitly supplied member path. |
+
 ## adopt_draft_dsp_fallback_replacement
 
 [JA](../../../../ja/sdk/reference/python/generation.md#adopt_draft_dsp_fallback_replacement) · [ES](../../../../es/sdk/reference/python/generation.md#adopt_draft_dsp_fallback_replacement) · [ZH](../../../../zh/sdk/reference/python/generation.md#adopt_draft_dsp_fallback_replacement)
@@ -73,6 +162,35 @@ adopt_draft_render_replacement_candidate(storage: EfficientCheckpointStorage, na
 **Returns** `dict[str, object]`
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L81) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1359)
+
+## AiConnectionManager
+
+[JA](../../../../ja/sdk/reference/python/generation.md#aiconnectionmanager) · [ES](../../../../es/sdk/reference/python/generation.md#aiconnectionmanager) · [ZH](../../../../zh/sdk/reference/python/generation.md#aiconnectionmanager)
+
+**When to use**　Reuse an authorized AI connection from a DAW or plug-in and check the same job after disconnecting.
+
+**What you get**　Match the client, provider and scope to block late replies after disconnect and prevent duplicate submissions.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [DAW extensions](../../../../../OVERVIEW.md#daw-extensions)
+
+Manage authorized AI connections in one application event loop.
+
+~~~python
+AiConnectionManager
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `__init__(self) -> None` | — |
+| `connect(self, grant: _Grant, transport: _Transport) -> str` | Register the authorized provider and scope and obtain a connection ID bound to the caller. Register an authorized grant and an adapter bound to its provider. |
+| `disconnect(self, client_id: str, connection_id: str) -> None` | Revoke the connection immediately. Provider jobs may continue. |
+| `submit(self, client_id: str, connection_id: str, request: _Request) -> _Job` | Send the approved data and check the status of the returned job. Send immutable bytes whose disclosure the application has approved. |
+| `status(self, client_id: str, connection_id: str, request_id: str) -> _Job` | Check the same request and provider job without starting a new generation. Check the recorded request through the same authorized provider route. |
+| `cancel(self, client_id: str, connection_id: str, request_id: str) -> _Job` | Ask the provider to cancel and check whether it confirmed cancellation. Request cancellation. Only provider state 'cancelled' confirms it. |
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_ai_connection.py#L65) · [Operation contract](../../API_REFERENCE.md#manage-a-shared-ai-connection)
 
 ## attach_baseline_generation_context
 
@@ -200,10 +318,12 @@ BaselineActiveGenerationContextDiagnostic
 
 **Public members**
 
-- `code: str`
-- `message: str`
-- `document_path: str`
-- `pointer: str`
+| Declaration | Description |
+|---|---|
+| `code: str` | — |
+| `message: str` | — |
+| `document_path: str` | — |
+| `pointer: str` | — |
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L476)
 
@@ -223,12 +343,14 @@ BaselineActiveGenerationContextValidation
 
 **Public members**
 
-- `status: str`
-- `diagnostics: tuple[BaselineActiveGenerationContextDiagnostic, ...]`
-- `document_path: str | None`
-- `context_id: str | None`
-- `snapshot_identity: ArtifactIdentity | None`
-- `scope: str`
+| Declaration | Description |
+|---|---|
+| `status: str` | — |
+| `diagnostics: tuple[BaselineActiveGenerationContextDiagnostic, ...]` | — |
+| `document_path: str \| None` | — |
+| `context_id: str \| None` | — |
+| `snapshot_identity: ArtifactIdentity \| None` | — |
+| `scope: str` | — |
 
 **Used by** [inspect_edition_generation_context](generation.md#inspect_edition_generation_context) · [validate_baseline_active_generation_context](generation.md#validate_baseline_active_generation_context)
 
@@ -250,11 +372,13 @@ BaselineGenerationContext
 
 **Public members**
 
-- `output: ByteSequence`
-- `output_identity: ArtifactIdentity`
-- `snapshot: ByteSequence`
-- `snapshot_identity: ArtifactIdentity`
-- `score_identity: ArtifactIdentity`
+| Declaration | Description |
+|---|---|
+| `output: ByteSequence` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `snapshot: ByteSequence` | — |
+| `snapshot_identity: ArtifactIdentity` | — |
+| `score_identity: ArtifactIdentity` | — |
 
 **Used by** [author_baseline_generation_context](generation.md#author_baseline_generation_context)
 
@@ -276,11 +400,13 @@ BaselineGenerationContextAttachment
 
 **Public members**
 
-- `original: ByteSequence`
-- `output: ByteSequence`
-- `output_identity: ArtifactIdentity`
-- `snapshot_identity: ArtifactIdentity`
-- `inspection: OstfpInspection`
+| Declaration | Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `snapshot_identity: ArtifactIdentity` | — |
+| `inspection: OstfpInspection` | — |
 
 **Used by** [attach_baseline_generation_context](generation.md#attach_baseline_generation_context)
 
@@ -302,13 +428,15 @@ CandidateGenerationInput
 
 **Public members**
 
-- `project: OstfpInspection`
-- `context_id: str`
-- `context_path: str`
-- `context: ByteSequence`
-- `archive_identity: ArtifactIdentity`
-- `context_identity: ArtifactIdentity`
-- `scope: str`
+| Declaration | Description |
+|---|---|
+| `project: OstfpInspection` | — |
+| `context_id: str` | — |
+| `context_path: str` | — |
+| `context: ByteSequence` | — |
+| `archive_identity: ArtifactIdentity` | — |
+| `context_identity: ArtifactIdentity` | — |
+| `scope: str` | — |
 
 **Used by** [inspect_candidate_generation_input](generation.md#inspect_candidate_generation_input)
 
@@ -330,13 +458,15 @@ CandidateRenderDependency
 
 **Public members**
 
-- `render_id: str`
-- `document_path: str`
-- `pointer: str`
-- `previous_score_sha256: str`
-- `candidate_score_sha256: str`
-- `output_asset_id: str`
-- `output_identity: ArtifactIdentity`
+| Declaration | Description |
+|---|---|
+| `render_id: str` | — |
+| `document_path: str` | — |
+| `pointer: str` | — |
+| `previous_score_sha256: str` | — |
+| `candidate_score_sha256: str` | — |
+| `output_asset_id: str` | — |
+| `output_identity: ArtifactIdentity` | — |
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L363)
 
@@ -382,7 +512,7 @@ commit_generation_provider_job_state(storage: EfficientCheckpointStorage, storag
 
 **Returns** `GenerationProviderJobStateResult`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2754) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/python/tests/test_generation_exchange.py#L182)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2754) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L142)
 
 ## commit_generation_provider_submit
 
@@ -404,7 +534,7 @@ commit_generation_provider_submit(storage: EfficientCheckpointStorage, storage_k
 
 **Returns** `GenerationProviderSubmitResult`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2536) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/python/tests/test_generation_exchange.py#L176)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2536) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L58)
 
 ## compare_candidate_frame_duration_limit
 
@@ -516,6 +646,28 @@ correlate_generation_offer(discovery: GenerationCapabilities, submit: Generation
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1710) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/python/tests/test_generation_exchange.py#L42)
 
+## create_generation_exchange_ai_adapter
+
+[JA](../../../../ja/sdk/reference/python/generation.md#create_generation_exchange_ai_adapter) · [ES](../../../../es/sdk/reference/python/generation.md#create_generation_exchange_ai_adapter) · [ZH](../../../../zh/sdk/reference/python/generation.md#create_generation_exchange_ai_adapter)
+
+**When to use**　Send an approved Generation Exchange request through a shared AI connection.
+
+**What you get**　Create an adapter that sends a frozen Submit and correlates the status and cancellation of the same request.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [DAW extensions](../../../../../OVERVIEW.md#daw-extensions)
+
+Bind one authorized frozen Generation Exchange 1.1 Submit to an adapter.
+
+~~~python
+create_generation_exchange_ai_adapter(binding: GenerationSubmitBinding, scope_id: str, max_message_bytes: int, exchange: Callable[[ByteSequence], Awaitable[ByteSequence]], next_message_id: Callable[[], str], recover_submission: Callable[[ByteSequence], Awaitable[ByteSequence | None]] | None=None) -> _Transport
+~~~
+
+**Call** `create_generation_exchange_ai_adapter(binding, scope_id, max_message_bytes, exchange, next_message_id, recover_submission)`
+
+**Returns** `_Transport`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_generation_ai_adapter.py#L20) · [Operation contract](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [Usage example](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L90)
+
 ## DraftAdoptionCheckpoint
 
 [JA](../../../../ja/sdk/reference/python/generation.md#draftadoptioncheckpoint) · [ES](../../../../es/sdk/reference/python/generation.md#draftadoptioncheckpoint) · [ZH](../../../../zh/sdk/reference/python/generation.md#draftadoptioncheckpoint)
@@ -532,9 +684,11 @@ DraftAdoptionCheckpoint
 
 **Public members**
 
-- `revision: str`
-- `project: ByteSequence`
-- `receipts: tuple[dict[str, object], ...]`
+| Declaration | Description |
+|---|---|
+| `revision: str` | — |
+| `project: ByteSequence` | — |
+| `receipts: tuple[dict[str, object], ...]` | — |
 
 **Used by** [read_draft_adoption](generation.md#read_draft_adoption)
 
@@ -556,12 +710,14 @@ DraftCandidateRenderDependencies
 
 **Public members**
 
-- `original: ByteSequence`
-- `original_identity: ArtifactIdentity`
-- `original_score_identity: ArtifactIdentity`
-- `candidate_score_identity: ArtifactIdentity`
-- `dependencies: tuple[CandidateRenderDependency, ...]`
-- `scope: str`
+| Declaration | Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `original_identity: ArtifactIdentity` | — |
+| `original_score_identity: ArtifactIdentity` | — |
+| `candidate_score_identity: ArtifactIdentity` | — |
+| `dependencies: tuple[CandidateRenderDependency, ...]` | — |
+| `scope: str` | — |
 
 **Used by** [inspect_draft_candidate_render_dependencies](generation.md#inspect_draft_candidate_render_dependencies)
 
@@ -583,17 +739,19 @@ DraftCandidateRenderReplacementVerification
 
 **Public members**
 
-- `previous_render_id: str`
-- `replacement_render_id: str`
-- `document_path: str`
-- `score_identity: ArtifactIdentity`
-- `previous_asset_id: str`
-- `previous_identity: ArtifactIdentity`
-- `asset_id: str`
-- `output_identity: ArtifactIdentity`
-- `source_identity: ArtifactIdentity`
-- `candidate_identity: ArtifactIdentity`
-- `scope: str`
+| Declaration | Description |
+|---|---|
+| `previous_render_id: str` | — |
+| `replacement_render_id: str` | — |
+| `document_path: str` | — |
+| `score_identity: ArtifactIdentity` | — |
+| `previous_asset_id: str` | — |
+| `previous_identity: ArtifactIdentity` | — |
+| `asset_id: str` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `source_identity: ArtifactIdentity` | — |
+| `candidate_identity: ArtifactIdentity` | — |
+| `scope: str` | — |
 
 **Used by** [verify_draft_candidate_render_replacement](generation.md#verify_draft_candidate_render_replacement)
 
@@ -615,7 +773,9 @@ DraftCandidateReportReissueError
 
 **Public members**
 
-- `__init__(self, document_path: str, fields: tuple[str, ...]) -> None`
+| Declaration | Description |
+|---|---|
+| `__init__(self, document_path: str, fields: tuple[str, ...]) -> None` | — |
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L576) · [Operation contract](../../API_REFERENCE.md#ostfp-interchange原本の抽出)
 
@@ -635,8 +795,10 @@ DraftGenerationArtifacts
 
 **Public members**
 
-- `project: bytes | bytearray`
-- `context: bytes | bytearray`
+| Declaration | Description |
+|---|---|
+| `project: bytes \| bytearray` | — |
+| `context: bytes \| bytearray` | — |
 
 **Used by** [adopt_draft_generation_candidate](generation.md#adopt_draft_generation_candidate) · [adopt_draft_render_replacement_candidate](generation.md#adopt_draft_render_replacement_candidate) · [author_draft_generation_candidate](generation.md#author_draft_generation_candidate) · [author_draft_generation_outcome](generation.md#author_draft_generation_outcome) · [verify_draft_generation_note_scope](generation.md#verify_draft_generation_note_scope)
 
@@ -658,10 +820,12 @@ DraftGenerationCandidate
 
 **Public members**
 
-- `candidate: ByteSequence`
-- `context: ByteSequence`
-- `outcome: ByteSequence`
-- `verification: dict[str, object]`
+| Declaration | Description |
+|---|---|
+| `candidate: ByteSequence` | — |
+| `context: ByteSequence` | — |
+| `outcome: ByteSequence` | — |
+| `verification: dict[str, object]` | — |
 
 **Used by** [author_draft_generation_candidate](generation.md#author_draft_generation_candidate)
 
@@ -683,10 +847,12 @@ DraftGenerationOutcomeVerification
 
 **Public members**
 
-- `original: ByteSequence`
-- `binding: dict[str, object]`
-- `verified_request: DraftGenerationRequestVerification`
-- `output_project: OstfpInspection`
+| Declaration | Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `binding: dict[str, object]` | — |
+| `verified_request: DraftGenerationRequestVerification` | — |
+| `output_project: OstfpInspection` | — |
 
 **Used by** [verify_draft_generation_outcome](generation.md#verify_draft_generation_outcome)
 
@@ -708,9 +874,11 @@ DraftGenerationRequestVerification
 
 **Public members**
 
-- `original: ByteSequence`
-- `binding: dict[str, object]`
-- `project: OstfpInspection`
+| Declaration | Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `binding: dict[str, object]` | — |
+| `project: OstfpInspection` | — |
 
 **Used by** [verify_draft_generation_request](generation.md#verify_draft_generation_request)
 
@@ -732,11 +900,13 @@ GenerationCancellationReply
 
 **Public members**
 
-- `original_request: ByteSequence`
-- `disposition: str`
-- `status: str`
-- `current: GenerationJobSnapshot`
-- `received: GenerationJobSnapshot`
+| Declaration | Description |
+|---|---|
+| `original_request: ByteSequence` | — |
+| `disposition: str` | — |
+| `status: str` | — |
+| `current: GenerationJobSnapshot` | — |
+| `received: GenerationJobSnapshot` | — |
 
 **Used by** [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply)
 
@@ -758,22 +928,24 @@ GenerationCandidateBinding
 
 **Public members**
 
-- `original: ByteSequence`
-- `artifact: GenerationProjectArtifactInspection`
-- `published_at_sequence: int`
-- `candidate_id: str`
-- `job_id: str`
-- `request_id: str`
-- `request_sha256: str`
-- `base_context_bytes: ByteSequence`
-- `output_context_bytes: ByteSequence`
-- `base_context: OstfpInspection`
-- `output_context: OstfpInspection`
-- `active_context_status: str`
-- `base_context_status: str`
-- `output_selections: tuple[GenerationOutputSelection, ...]`
-- `missing_required_output_ids: tuple[object, ...]`
-- `resource_bindings: tuple[GenerationResourceBinding, ...]`
+| Declaration | Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `artifact: GenerationProjectArtifactInspection` | — |
+| `published_at_sequence: int` | — |
+| `candidate_id: str` | — |
+| `job_id: str` | — |
+| `request_id: str` | — |
+| `request_sha256: str` | — |
+| `base_context_bytes: ByteSequence` | — |
+| `output_context_bytes: ByteSequence` | — |
+| `base_context: OstfpInspection` | — |
+| `output_context: OstfpInspection` | — |
+| `active_context_status: str` | — |
+| `base_context_status: str` | — |
+| `output_selections: tuple[GenerationOutputSelection, ...]` | — |
+| `missing_required_output_ids: tuple[object, ...]` | — |
+| `resource_bindings: tuple[GenerationResourceBinding, ...]` | — |
 
 **Used by** [correlate_generation_candidate](generation.md#correlate_generation_candidate) · [inspect_generation_candidate_binding](generation.md#inspect_generation_candidate_binding) · [inspect_generation_client_job](generation.md#inspect_generation_client_job) · [inspect_generation_job_history](generation.md#inspect_generation_job_history) · [validate_generation_candidate](generation.md#validate_generation_candidate)
 
@@ -795,9 +967,11 @@ GenerationCandidateCorrelation
 
 **Public members**
 
-- `status: str`
-- `candidate: GenerationCandidateBinding`
-- `job: GenerationJobSnapshot`
+| Declaration | Description |
+|---|---|
+| `status: str` | — |
+| `candidate: GenerationCandidateBinding` | — |
+| `job: GenerationJobSnapshot` | — |
 
 **Used by** [correlate_generation_candidate](generation.md#correlate_generation_candidate)
 
@@ -819,13 +993,15 @@ GenerationCandidateDiagnostic
 
 **Public members**
 
-- `code: str`
-- `severity: str`
-- `status: str`
-- `output_id: object`
-- `requirement_id: object`
-- `pointer: str | None`
-- `evidence_index: int | None`
+| Declaration | Description |
+|---|---|
+| `code: str` | — |
+| `severity: str` | — |
+| `status: str` | — |
+| `output_id: object` | — |
+| `requirement_id: object` | — |
+| `pointer: str \| None` | — |
+| `evidence_index: int \| None` | — |
 
 **Used by** [validate_generation_candidate](generation.md#validate_generation_candidate)
 
@@ -847,10 +1023,12 @@ GenerationCapabilities
 
 **Public members**
 
-- `original_request: ByteSequence`
-- `original_reply: ByteSequence`
-- `coverage: str`
-- `capability_ids: tuple[str, ...]`
+| Declaration | Description |
+|---|---|
+| `original_request: ByteSequence` | — |
+| `original_reply: ByteSequence` | — |
+| `coverage: str` | — |
+| `capability_ids: tuple[str, ...]` | — |
 
 **Used by** [correlate_generation_offer](generation.md#correlate_generation_offer) · [inspect_generation_capabilities](generation.md#inspect_generation_capabilities)
 
@@ -872,8 +1050,10 @@ GenerationClientJob
 
 **Public members**
 
-- `history: GenerationJobHistory`
-- `diagnostics: tuple[GenerationDiagnosticNotice, ...]`
+| Declaration | Description |
+|---|---|
+| `history: GenerationJobHistory` | — |
+| `diagnostics: tuple[GenerationDiagnosticNotice, ...]` | — |
 
 **Used by** [inspect_generation_client_job](generation.md#inspect_generation_client_job)
 
@@ -895,12 +1075,14 @@ GenerationDiagnosticNotice
 
 **Public members**
 
-- `original: ByteSequence`
-- `message_id: str`
-- `in_reply_to: str | None`
-- `job_id: str | None`
-- `request_sha256: str | None`
-- `diagnostics: tuple[GenerationWireDiagnostic, ...]`
+| Declaration | Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `message_id: str` | — |
+| `in_reply_to: str \| None` | — |
+| `job_id: str \| None` | — |
+| `request_sha256: str \| None` | — |
+| `diagnostics: tuple[GenerationWireDiagnostic, ...]` | — |
 
 **Used by** [inspect_generation_diagnostic](generation.md#inspect_generation_diagnostic)
 
@@ -922,10 +1104,12 @@ GenerationJobHistory
 
 **Public members**
 
-- `current: GenerationJobSnapshot`
-- `snapshots: tuple[GenerationJobSnapshot, ...]`
-- `candidates: tuple[GenerationCandidateCorrelation, ...]`
-- `missing_publication_ids: tuple[str, ...]`
+| Declaration | Description |
+|---|---|
+| `current: GenerationJobSnapshot` | — |
+| `snapshots: tuple[GenerationJobSnapshot, ...]` | — |
+| `candidates: tuple[GenerationCandidateCorrelation, ...]` | — |
+| `missing_publication_ids: tuple[str, ...]` | — |
 
 **Used by** [inspect_generation_job_history](generation.md#inspect_generation_job_history)
 
@@ -947,10 +1131,12 @@ GenerationJobProgress
 
 **Public members**
 
-- `phase_id: str`
-- `completed_units: int`
-- `total_units: int`
-- `unit: str`
+| Declaration | Description |
+|---|---|
+| `phase_id: str` | — |
+| `completed_units: int` | — |
+| `total_units: int` | — |
+| `unit: str` | — |
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1415)
 
@@ -970,15 +1156,17 @@ GenerationJobSnapshot
 
 **Public members**
 
-- `original: ByteSequence`
-- `job_id: str`
-- `request_id: str`
-- `request_sha256: str`
-- `sequence: int`
-- `state: str`
-- `cancellation_requested: bool`
-- `candidate_ids: tuple[str, ...]`
-- `progress: GenerationJobProgress | None`
+| Declaration | Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `job_id: str` | — |
+| `request_id: str` | — |
+| `request_sha256: str` | — |
+| `sequence: int` | — |
+| `state: str` | — |
+| `cancellation_requested: bool` | — |
+| `candidate_ids: tuple[str, ...]` | — |
+| `progress: GenerationJobProgress \| None` | — |
 
 **Used by** [correlate_generation_candidate](generation.md#correlate_generation_candidate) · [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply) · [inspect_generation_client_job](generation.md#inspect_generation_client_job) · [inspect_generation_job_history](generation.md#inspect_generation_job_history) · [inspect_generation_job_state](generation.md#inspect_generation_job_state)
 
@@ -1000,9 +1188,11 @@ GenerationJobUpdate
 
 **Public members**
 
-- `status: str`
-- `current: GenerationJobSnapshot`
-- `received: GenerationJobSnapshot`
+| Declaration | Description |
+|---|---|
+| `status: str` | — |
+| `current: GenerationJobSnapshot` | — |
+| `received: GenerationJobSnapshot` | — |
 
 **Used by** [inspect_generation_job_state](generation.md#inspect_generation_job_state)
 
@@ -1024,11 +1214,13 @@ GenerationOfferCorrelation
 
 **Public members**
 
-- `capability_id: object`
-- `offer_id: object`
-- `status: str`
-- `findings: tuple[GenerationOfferFinding, ...]`
-- `resource_ids: tuple[str, ...]`
+| Declaration | Description |
+|---|---|
+| `capability_id: object` | — |
+| `offer_id: object` | — |
+| `status: str` | — |
+| `findings: tuple[GenerationOfferFinding, ...]` | — |
+| `resource_ids: tuple[str, ...]` | — |
 
 **Used by** [correlate_generation_offer](generation.md#correlate_generation_offer)
 
@@ -1050,8 +1242,10 @@ GenerationProjectArtifactInspection
 
 **Public members**
 
-- `archive_identity: ArtifactIdentity`
-- `project: OstfpInspection`
+| Declaration | Description |
+|---|---|
+| `archive_identity: ArtifactIdentity` | — |
+| `project: OstfpInspection` | — |
 
 **Used by** [inspect_generation_project_artifact](generation.md#inspect_generation_project_artifact) · [verify_generation_request_member](generation.md#verify_generation_request_member)
 
@@ -1073,11 +1267,13 @@ GenerationProviderCandidateResult
 
 **Public members**
 
-- `state: str`
-- `revision: str | None`
-- `reconciled: bool`
-- `publication: ByteSequence | None`
-- `job_state: ByteSequence | None`
+| Declaration | Description |
+|---|---|
+| `state: str` | — |
+| `revision: str \| None` | — |
+| `reconciled: bool` | — |
+| `publication: ByteSequence \| None` | — |
+| `job_state: ByteSequence \| None` | — |
 
 **Used by** [commit_generation_provider_candidate](generation.md#commit_generation_provider_candidate)
 
@@ -1099,8 +1295,10 @@ GenerationProviderCheckpoint
 
 **Public members**
 
-- `ledger: GenerationSubmissionLedger`
-- `jobs: tuple[GenerationProviderJob, ...]`
+| Declaration | Description |
+|---|---|
+| `ledger: GenerationSubmissionLedger` | — |
+| `jobs: tuple[GenerationProviderJob, ...]` | — |
 
 **Used by** [restore_generation_provider_checkpoint](generation.md#restore_generation_provider_checkpoint)
 
@@ -1122,10 +1320,12 @@ GenerationProviderJob
 
 **Public members**
 
-- `requester: str`
-- `request_path: str`
-- `submit: GenerationSubmitBinding`
-- `history: GenerationJobHistory`
+| Declaration | Description |
+|---|---|
+| `requester: str` | — |
+| `request_path: str` | — |
+| `submit: GenerationSubmitBinding` | — |
+| `history: GenerationJobHistory` | — |
 
 **Used by** [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint)
 
@@ -1147,10 +1347,12 @@ GenerationProviderJobStateResult
 
 **Public members**
 
-- `state: str`
-- `revision: str | None`
-- `reconciled: bool`
-- `job_state: ByteSequence | None`
+| Declaration | Description |
+|---|---|
+| `state: str` | — |
+| `revision: str \| None` | — |
+| `reconciled: bool` | — |
+| `job_state: ByteSequence \| None` | — |
 
 **Used by** [commit_generation_provider_job_state](generation.md#commit_generation_provider_job_state)
 
@@ -1172,10 +1374,12 @@ GenerationProviderSubmitResult
 
 **Public members**
 
-- `state: str`
-- `revision: str | None`
-- `reconciled: bool`
-- `response: ByteSequence | None`
+| Declaration | Description |
+|---|---|
+| `state: str` | — |
+| `revision: str \| None` | — |
+| `reconciled: bool` | — |
+| `response: ByteSequence \| None` | — |
 
 **Used by** [commit_generation_provider_submit](generation.md#commit_generation_provider_submit) · [respond_generation_provider_job](generation.md#respond_generation_provider_job)
 
@@ -1197,11 +1401,13 @@ GenerationStatusReply
 
 **Public members**
 
-- `original_request: ByteSequence`
-- `reply_binding: str`
-- `status: str`
-- `current: GenerationJobSnapshot`
-- `received: GenerationJobSnapshot`
+| Declaration | Description |
+|---|---|
+| `original_request: ByteSequence` | — |
+| `reply_binding: str` | — |
+| `status: str` | — |
+| `current: GenerationJobSnapshot` | — |
+| `received: GenerationJobSnapshot` | — |
 
 **Used by** [inspect_generation_status_reply](generation.md#inspect_generation_status_reply)
 
@@ -1223,9 +1429,11 @@ GenerationSubmission
 
 **Public members**
 
-- `original: ByteSequence`
-- `disposition: str`
-- `job: GenerationJobSnapshot | None`
+| Declaration | Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `disposition: str` | — |
+| `job: GenerationJobSnapshot \| None` | — |
 
 **Used by** [inspect_generation_submission](generation.md#inspect_generation_submission)
 
@@ -1247,9 +1455,11 @@ GenerationSubmissionDecision
 
 **Public members**
 
-- `disposition: str`
-- `job_id: str | None`
-- `code: str | None`
+| Declaration | Description |
+|---|---|
+| `disposition: str` | — |
+| `job_id: str \| None` | — |
+| `code: str \| None` | — |
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1460)
 
@@ -1271,16 +1481,18 @@ GenerationSubmissionLedger
 
 **Public members**
 
-- `__init__(self, service_namespace: str) -> None`
-- `service_namespace: str (property)`
-- `register(self, requester: str, submit: GenerationSubmitBinding, new_job_id: str) -> GenerationSubmissionDecision` — Registrate the certificated customer's production request and determine whether it is re-received or new job. Register an approved Submit for an identity authenticated by the host.
-- `expire(self, job_id: str) -> None` — The designated production jobs are treated as deadline.
-- `mark_state_lost(self) -> None` — Recording the loss of Job’s preservation status in the receipt book.
-- `active_job_ids(self) -> tuple[str, ...]` — List the IDs of the current work in the receipt book.
-- `verify_advances_from(self, previous: 'GenerationSubmissionLedger') -> None` — Check whether the changes from the old book to the present book match with history.
-- `verify_retained_job(self, requester: str, submit: GenerationSubmitBinding, job_id: str) -> None` — Make sure the saved job is correctly linked to the customer and the submitted content.
-- `checkpoint(self, max_bytes: int) -> ByteSequence` — Remove the current record as a checkpoint and save it for reopen.
-- `@classmethod restore(cls, service_namespace: str, source: bytes | bytearray, max_bytes: int) -> 'GenerationSubmissionLedger'` — Read the saved checkpoint in the specified name space and start track again.
+| Declaration | Description |
+|---|---|
+| `__init__(self, service_namespace: str) -> None` | — |
+| `service_namespace: str (property)` | — |
+| `register(self, requester: str, submit: GenerationSubmitBinding, new_job_id: str) -> GenerationSubmissionDecision` | Registrate the certificated customer's production request and determine whether it is re-received or new job. Register an approved Submit for an identity authenticated by the host. |
+| `expire(self, job_id: str) -> None` | The designated production jobs are treated as deadline. |
+| `mark_state_lost(self) -> None` | Recording the loss of Job’s preservation status in the receipt book. |
+| `active_job_ids(self) -> tuple[str, ...]` | List the IDs of the current work in the receipt book. |
+| `verify_advances_from(self, previous: 'GenerationSubmissionLedger') -> None` | Check whether the changes from the old book to the present book match with history. |
+| `verify_retained_job(self, requester: str, submit: GenerationSubmitBinding, job_id: str) -> None` | Make sure the saved job is correctly linked to the customer and the submitted content. |
+| `checkpoint(self, max_bytes: int) -> ByteSequence` | Remove the current record as a checkpoint and save it for reopen. |
+| `@classmethod restore(cls, service_namespace: str, source: bytes \| bytearray, max_bytes: int) -> 'GenerationSubmissionLedger'` | Read the saved checkpoint in the specified name space and start track again. |
 
 **Used by** [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint)
 
@@ -1302,16 +1514,18 @@ GenerationSubmitBinding
 
 **Public members**
 
-- `original: ByteSequence`
-- `request_bytes: ByteSequence`
-- `request_identity: ArtifactIdentity`
-- `project: GenerationProjectArtifactInspection`
-- `base_context: OstfpInspection`
-- `active_context_status: str`
-- `scope_anchors: tuple[GenerationScopeAnchor, ...]`
-- `resource_bindings: tuple[GenerationResourceBinding, ...]`
+| Declaration | Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `request_bytes: ByteSequence` | — |
+| `request_identity: ArtifactIdentity` | — |
+| `project: GenerationProjectArtifactInspection` | — |
+| `base_context: OstfpInspection` | — |
+| `active_context_status: str` | — |
+| `scope_anchors: tuple[GenerationScopeAnchor, ...]` | — |
+| `resource_bindings: tuple[GenerationResourceBinding, ...]` | — |
 
-**Used by** [commit_generation_provider_submit](generation.md#commit_generation_provider_submit) · [correlate_generation_offer](generation.md#correlate_generation_offer) · [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply) · [inspect_generation_candidate_binding](generation.md#inspect_generation_candidate_binding) · [inspect_generation_client_job](generation.md#inspect_generation_client_job)
+**Used by** [commit_generation_provider_submit](generation.md#commit_generation_provider_submit) · [correlate_generation_offer](generation.md#correlate_generation_offer) · [create_generation_exchange_ai_adapter](generation.md#create_generation_exchange_ai_adapter) · [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply) · [inspect_generation_candidate_binding](generation.md#inspect_generation_candidate_binding)
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L95)
 
@@ -1639,7 +1853,7 @@ inspect_generation_submit_binding(message: bytes | bytearray, max_message_bytes:
 
 **Returns** `GenerationSubmitBinding`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L106) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/python/tests/test_generation_exchange.py#L29)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L106) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L37)
 
 ## MusicalSnapshotProjection
 
@@ -1657,9 +1871,11 @@ MusicalSnapshotProjection
 
 **Public members**
 
-- `original: ByteSequence`
-- `snapshot: OstfpInspection`
-- `omitted_member_paths: tuple[str, ...]`
+| Declaration | Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `snapshot: OstfpInspection` | — |
+| `omitted_member_paths: tuple[str, ...]` | — |
 
 **Used by** [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot)
 
@@ -1707,6 +1923,28 @@ read_draft_adoption(storage: EfficientCheckpointStorage, namespace: str, max_byt
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L32) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/draft_adoption_replay.py#L28)
 
+## read_generation_provider_submission
+
+[JA](../../../../ja/sdk/reference/python/generation.md#read_generation_provider_submission) · [ES](../../../../es/sdk/reference/python/generation.md#read_generation_provider_submission) · [ZH](../../../../zh/sdk/reference/python/generation.md#read_generation_provider_submission)
+
+**When to use**　Recover a generation reply lost after the provider accepted the request.
+
+**What you get**　Read the saved job matching the authenticated requester and exact Submit bytes and recover its reply without starting another job.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation)
+
+Recover the authenticated requester's retained Submission without creating work.
+
+~~~python
+read_generation_provider_submission(storage: EfficientCheckpointStorage, storage_key: str, service_namespace: str, requester: str, original_submit: bytes | bytearray, response_message_id: str, max_bytes: int, max_message_bytes: int, limits: OstfpLimits) -> ByteSequence | None
+~~~
+
+**Call** `read_generation_provider_submission(storage, storage_key, service_namespace, requester, original_submit, response_message_id, max_bytes, max_message_bytes, limits)`
+
+**Returns** `ByteSequence | None`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2802) · [Operation contract](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [Usage example](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L79)
+
 ## respond_generation_provider_job
 
 [JA](../../../../ja/sdk/reference/python/generation.md#respond_generation_provider_job) · [ES](../../../../es/sdk/reference/python/generation.md#respond_generation_provider_job) · [ZH](../../../../zh/sdk/reference/python/generation.md#respond_generation_provider_job)
@@ -1727,7 +1965,7 @@ respond_generation_provider_job(storage: EfficientCheckpointStorage, storage_key
 
 **Returns** `GenerationProviderSubmitResult`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2664) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2664) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L63)
 
 ## restore_generation_provider_checkpoint
 
@@ -1749,7 +1987,7 @@ restore_generation_provider_checkpoint(service_namespace: str, source: bytes | b
 
 **Returns** `GenerationProviderCheckpoint`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2424) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2424) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L150)
 
 ## save_generation_provider_checkpoint
 
@@ -1771,7 +2009,7 @@ save_generation_provider_checkpoint(storage: EfficientCheckpointStorage, storage
 
 **Returns** `EfficientCheckpointWrite`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2472) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2472) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L154)
 
 ## validate_baseline_active_generation_context
 

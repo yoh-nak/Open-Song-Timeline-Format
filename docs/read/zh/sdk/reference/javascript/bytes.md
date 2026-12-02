@@ -11,6 +11,13 @@
 
 [当前编程语言索引](README.md)
 
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [ByteSequence](#bytesequence) | 检查或编辑文档时保留原始字节。 | 在指定上限内保留原始字节，以后可按区间读取。 |
+| [identifyBytes](#identifybytes) | 识别从其他应用收到的确切字节。 | 可比较 SHA-256 摘要；成果物标识还包含总字节数。 |
+| [SDK_VERSION](#sdk_version) | 确认当前安装并运行的 SDK 版本。 | 读取正在运行的 SDK 版本；支持的 OSTF 文档版本见能力声明。 |
+| [SdkError](#sdkerror) | 按读取失败原因分别处理错误。 | 用稳定的诊断码区分超过上限、输入无效等错误，决定如何说明或重试。 |
+
 ## ByteSequence
 
 [EN](../../../../en/sdk/reference/javascript/bytes.md#bytesequence) · [JA](../../../../ja/sdk/reference/javascript/bytes.md#bytesequence) · [ES](../../../../es/sdk/reference/javascript/bytes.md#bytesequence)
@@ -31,11 +38,13 @@ ByteSequence
 
 **公开成员**
 
-- `ByteSequence.capture(source, maxByteLength)` — 获得输入的字符在上限内,随后编辑保持独立的原文。
-- `instance.byteLength`
-- `instance.copyBytes()` — 将保留的内容视为用于叙利亚列或比较的字符串。所有权遵守宣言。 返回一个新的呼叫器所有的泡沫,永远不会存储的泡沫。
-- `instance.copyRange(offset, length, maxResultBytes)` — 取出原件指定范围,用来部分阅读和转让资产。 复制(折扣、折扣 + 长度)无粘贴或随机折叠。最终允许零长度范围。这是本地内存访问,而不是ResourceResolver 或 Efficient Exchange readBlobRange 协议。
-- `instance.identify()` — 以便随后可以相同的原件或相同的长度和哈什。
+| 声明 | 说明 |
+|---|---|
+| `ByteSequence.capture(source, maxByteLength)` | 获得输入的字符在上限内,随后编辑保持独立的原文。 |
+| `instance.byteLength` | — |
+| `instance.copyBytes()` | 将保留的内容视为用于叙利亚列或比较的字符串。所有权遵守宣言。 返回一个新的呼叫器所有的泡沫,永远不会存储的泡沫。 |
+| `instance.copyRange(offset, length, maxResultBytes)` | 取出原件指定范围,用来部分阅读和转让资产。 复制(折扣、折扣 + 长度)无粘贴或随机折叠。最终允许零长度范围。这是本地内存访问,而不是ResourceResolver 或 Efficient Exchange readBlobRange 协议。 |
+| `instance.identify()` | 以便随后可以相同的原件或相同的长度和哈什。 |
 
 **使用的** [addCandidateProductionHostExtension](archive.md#addcandidateproductionhostextension) · [addCoreSubtitle](score.md#addcoresubtitle) · [addOstfpScoreSubtitle](archive.md#addostfpscoresubtitle) · [appendCandidateHistorySnapshot](migrate.md#appendcandidatehistorysnapshot) · [appendCandidateHistorySnapshotAndReissueEvidence](archive.md#appendcandidatehistorysnapshotandreissueevidence)
 
@@ -95,7 +104,9 @@ SdkError
 
 **公开成员**
 
-- `instance.diagnostic`
-- `new SdkError(code, message, pointer)`
+| 声明 | 说明 |
+|---|---|
+| `instance.diagnostic` | — |
+| `new SdkError(code, message, pointer)` | — |
 
 [声明](../../../../../../sdk/typescript/src/errors.ts#L24) · [操作约定](../../API_REFERENCE.md#local-diagnostics)

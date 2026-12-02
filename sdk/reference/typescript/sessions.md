@@ -6,6 +6,25 @@
 
 [言語別索引 / Index](README.md)
 
+| API | 使う場面 / When to use | 得られるもの / Outcome |
+|---|---|---|
+| [attachDraftSessionSnapshot](#attachdraftsessionsnapshot) | 複数の演奏者が同じ資料で始められるようにしたい | 準備したセッションのスナップショットを作成し、添付操作で他のメンバーを保持したパッケージに保存できる。 |
+| [authorBaselinePreparedSession](#authorbaselinepreparedsession) | 5.4の参加者に共通の譜面でセッションを準備したい | 参加者と譜面を結び付けた、開始位置を持たない0.7版の準備済みスナップショットを作れる。 |
+| [authorDraftSessionSnapshot](#authordraftsessionsnapshot) | 複数の演奏者が同じ資料で始められるようにしたい | 準備したセッションのスナップショットを作成し、添付操作で他のメンバーを保持したパッケージに保存できる。 |
+| [BaselineSessionEventEvidence](#baselinesessioneventevidence) | 参加者から届いた状態変更を受理できるか判断したい | ホストが保持するリビジョンと0.7版のイベントを照合できる。 |
+| [BaselineSessionParticipant](#baselinesessionparticipant) | 5.4の参加者に共通の譜面でセッションを準備したい | 参加者と譜面を結び付けた、開始位置を持たない0.7版の準備済みスナップショットを作れる。 |
+| [commitBaselineSessionStateEvent](#commitbaselinesessionstateevent) | セッションの状態変更を記録し、再開時に読み直したい | 開始履歴を用意し、受理したイベントを確定して、記録された履歴を取得できる。 |
+| [DraftSessionInput](#draftsessioninput) | 複数の演奏者が同じ資料で始められるようにしたい | 準備したセッションのスナップショットを作成し、添付操作で他のメンバーを保持したパッケージに保存できる。 |
+| [ExternalOstfSession](#externalostfsession) | OSTF非対応DAWの外で複数の拡張機能に同じ曲を共有したい | 許可範囲に応じたビュー、改訂を照合する編集、Undoと条件付き保存を一つの管理役で扱う。 |
+| [initializeBaselineSessionHistory](#initializebaselinesessionhistory) | セッションの状態変更を記録し、再開時に読み直したい | 開始履歴を用意し、受理したイベントを確定して、記録された履歴を取得できる。 |
+| [inspectBaselineSessionStateEvent](#inspectbaselinesessionstateevent) | 参加者から届いた状態変更を受理できるか判断したい | ホストが保持するリビジョンと0.7版のイベントを照合できる。 |
+| [inspectScorePerformancePlanRoute](#inspectscoreperformanceplanroute) | リピートやジャンプのある曲で、どの小節をどんな順番で通るか確認したい | 有限の演奏計画に保存されたVisitと区間の順序から、譜面上の位置と演奏順を対応付けられる。 |
+| [projectDraftSessionLifecycleToBaseline](#projectdraftsessionlifecycletobaseline) | 5.4対応ホストに移したセッションを別の参加者が追試できるようにしたい | 状態履歴を0.7として再発行できる。投影検証には別途用意した参加者一覧を使う。 |
+| [readBaselineSessionHistory](#readbaselinesessionhistory) | セッションの状態変更を記録し、再開時に読み直したい | 開始履歴を用意し、受理したイベントを確定して、記録された履歴を取得できる。 |
+| [verifyBaselineSessionStateHistory](#verifybaselinesessionstatehistory) | セッション開始・停止の記録から現在の状態を検証したい | 0.7では信頼する準備スナップショットとイベントから状態を導出する。草案ではホストが認証した権限情報と照合する。 |
+| [verifyDraftSessionLifecycle](#verifydraftsessionlifecycle) | セッション開始・停止の記録から現在の状態を検証したい | 0.7では信頼する準備スナップショットとイベントから状態を導出する。草案ではホストが認証した権限情報と照合する。 |
+| [verifyDraftSessionSnapshot](#verifydraftsessionsnapshot) | 演奏開始前にスナップショットが今回のプロジェクトを指しているか点検したい | 渡された資料との結び付きを照合できる。 |
+
 ## attachDraftSessionSnapshot
 
 **使う場面 / When to use**　複数の演奏者が同じ資料で始められるようにしたい。
@@ -78,9 +97,11 @@ BaselineSessionEventEvidence
 
 **公開メンバー / Members**
 
-- `eventId: string`
-- `uncertaintyMs?: number`
-- `effectivePerformanceTick?: number`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `eventId: string` | — |
+| `uncertaintyMs?: number` | — |
+| `effectivePerformanceTick?: number` | — |
 
 **この型を使う操作 / Used by** [projectDraftSessionLifecycleToBaseline](sessions.md#projectdraftsessionlifecycletobaseline)
 
@@ -100,9 +121,11 @@ BaselineSessionParticipant
 
 **公開メンバー / Members**
 
-- `participantId: string`
-- `kind: "human" | "softwareAgent" | "physicalRobot"`
-- `assignedTrackIds: readonly string[]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `participantId: string` | — |
+| `kind: "human" \| "softwareAgent" \| "physicalRobot"` | — |
+| `assignedTrackIds: readonly string[]` | — |
 
 **この型を使う操作 / Used by** [authorBaselinePreparedSession](sessions.md#authorbaselinepreparedsession) · [verifyDraftSessionLifecycle](sessions.md#verifydraftsessionlifecycle)
 
@@ -140,11 +163,13 @@ DraftSessionInput
 
 **公開メンバー / Members**
 
-- `sessionId: string`
-- `authorityParticipantId: string`
-- `performancePlanId: string`
-- `visitId: string`
-- `participants?: readonly BaselineSessionParticipant[]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `sessionId: string` | — |
+| `authorityParticipantId: string` | — |
+| `performancePlanId: string` | — |
+| `visitId: string` | — |
+| `participants?: readonly BaselineSessionParticipant[]` | — |
 
 **この型を使う操作 / Used by** [authorDraftSessionSnapshot](sessions.md#authordraftsessionsnapshot)
 
@@ -166,19 +191,21 @@ ExternalOstfSession
 
 **公開メンバー / Members**
 
-- `constructor(instanceId: string, original: ByteSequence, project: Projector, compareAndReplace?: Replace): ExternalOstfSession`
-- `get revision: number`
-- `get savedRevision: number`
-- `join(scope: string, edits: ReadonlyMap<string, Edit> = new Map()): ProjectSyncSnapshot` — The manager passes only the authorized scope and validated operation handlers.
-- `notice(subscriptionId: string, afterRevision: number): ReturnType<ProjectSyncHost["notice"]>`
-- `read(subscriptionId: string, minimumRevision: number): ProjectSyncSnapshot` — 購読に許可された範囲のビューを、要求した改訂以上で取得する。
-- `leave(subscriptionId: string): void`
-- `apply(subscriptionId: string, revision: number, proposalId: string, operation: string, payload: ByteSequence): Promise<number>` — Apply an explicitly confirmed proposal through its manager-authorized handler.
-- `undo(): number` — 確定した直前の編集を取り消して復元後の状態を得る。 Restore the previous successful edit as a new revision. Manager only.
-- `redo(): number` — Restore an undone edit as a new revision. Manager only.
-- `exportSnapshot(): Readonly<{ revision: number; artifact: ByteSequence }>` — Return the complete current revision for explicit export. Manager only.
-- `save(): Promise<number>` — Save only through the bound, atomic compare-and-replace storage adapter. Manager only.
-- `close(): void` — 管理役を停止し、すべての購読を失効させる。
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `constructor(instanceId: string, original: ByteSequence, project: Projector, compareAndReplace?: Replace): ExternalOstfSession` | — |
+| `get revision: number` | — |
+| `get savedRevision: number` | — |
+| `join(scope: string, edits: ReadonlyMap<string, Edit> = new Map()): ProjectSyncSnapshot` | The manager passes only the authorized scope and validated operation handlers. |
+| `notice(subscriptionId: string, afterRevision: number): ReturnType<ProjectSyncHost["notice"]>` | — |
+| `read(subscriptionId: string, minimumRevision: number): ProjectSyncSnapshot` | 購読に許可された範囲のビューを、要求した改訂以上で取得する。 |
+| `leave(subscriptionId: string): void` | — |
+| `apply(subscriptionId: string, revision: number, proposalId: string, operation: string, payload: ByteSequence): Promise<number>` | Apply an explicitly confirmed proposal through its manager-authorized handler. |
+| `undo(): number` | 確定した直前の編集を取り消して復元後の状態を得る。 Restore the previous successful edit as a new revision. Manager only. |
+| `redo(): number` | Restore an undone edit as a new revision. Manager only. |
+| `exportSnapshot(): Readonly<{ revision: number; artifact: ByteSequence }>` | Return the complete current revision for explicit export. Manager only. |
+| `save(): Promise<number>` | Save only through the bound, atomic compare-and-replace storage adapter. Manager only. |
+| `close(): void` | 管理役を停止し、すべての購読を失効させる。 |
 
 [宣言 / Source](../../../sdk/typescript/src/external-session.ts#L10) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#share-an-external-ostf-session)
 

@@ -10,6 +10,111 @@ Open packages and resolve resources
 
 [Binding index](README.md)
 
+| API | When to use | What you get |
+|---|---|---|
+| [addCandidateProductionHostExtension](#addcandidateproductionhostextension) | Save new host-extension settings in an existing production session. | Get a package with the extension added to a supported Production document. |
+| [addOstfpScoreSubtitle](#addostfpscoresubtitle) | Add a subtitle to a score that has none. | Get the bytes of the score or project with the subtitle added. |
+| [appendCandidateHistorySnapshotAndReissueEvidence](#appendcandidatehistorysnapshotandreissueevidence) | Keep a checkpoint to restore the current project. | Store the input ZIP as named history. Operations that reissue evidence update the corresponding materials as well. |
+| [attachDraftPackageEvidence](#attachdraftpackageevidence) | Attach evidence to the project and identify what it describes. | Bind evidence to the source and specify its role when adding it to the package. |
+| [AudioModelPlaybackError](#audiomodelplaybackerror) | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. |
+| [DraftAudioModelDeferredRender](#draftaudiomodeldeferredrender) | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. |
+| [DraftAudioModelDiagnostic](#draftaudiomodeldiagnostic) | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. |
+| [DraftScoreMetadataEditOptions](#draftscoremetadataeditoptions) | Change a draft score title or subtitle and keep dependent documents consistent. | Apply supported metadata edits and reissue evidence. Edit options govern associated renders. |
+| [extractOstfpInterchangeOriginal](#extractostfpinterchangeoriginal) | Recover the original external file retained during import. | Get the bytes and identity of the selected source in its original media format. |
+| [inspectCandidateAudioCompSelection](#inspectcandidateaudiocompselection) | Identify renders affected by choosing another vocal take. | Find the saved comp ID and the render references to review. |
+| [inspectEditionOstfp](#inspecteditionostfp) | Open a released 6.0 project with its associated documents. | Access the project after checking Manifest 2.0.0 and its bindings to supported documents. |
+| [inspectNativeOstfpCandidate](#inspectnativeostfpcandidate) | Open a project written in a specific candidate or early draft version. | Inspect supported content and access the original package and embedded documents. |
+| [inspectNativeOstfpDraft](#inspectnativeostfpdraft) | Open a project written in a specific candidate or early draft version. | Inspect supported content and access the original package and embedded documents. |
+| [inspectOstfp](#inspectostfp) | Explore the score and resources inside a project. | Open with the version-specific entry point to inspect embedded scores, members and resource references while retaining the original bytes. |
+| [inspectOstfpAudioCompSelection](#inspectostfpaudiocompselection) | Identify renders affected by choosing another vocal take. | Find the saved comp ID and the render references to review. |
+| [inspectOstfpHostInventory](#inspectostfphostinventory) | List documents and assets a host must handle before loading. | List the package contents. The host retrieves external assets. |
+| [inspectOstfpMigrationSource](#inspectostfpmigrationsource) | Assess an older project before migration. | Inspect the original, score and package versions, documents, assets and blockers. |
+| [inspectOstfpPrefix](#inspectostfpprefix) | Recognize the leading entries of an OSTFP archive during file detection. | Read the recognition result for mimetype and Manifest. Full member verification is a separate operation. |
+| [inspectOstfpProductionHostExtension](#inspectostfpproductionhostextension) | Pass production host-extension data to a compatible adapter. | Identify the extension payload and its document. The adapter interprets its internal format. |
+| [inspectOstfpVelocityEditScope](#inspectostfpvelocityeditscope) | Identify dependent package documents before changing note velocities. | Read the package identity and see which documents need review and why. |
+| [inspectSuppliedOstfpExternalAsset](#inspectsuppliedostfpexternalasset) | Check whether a separately obtained audio asset is the one a project requires. | Compare bytes already obtained by the host with the declaration. The caller controls retrieval. |
+| [openProject](#openproject) | Open a score or project while retaining its original bytes. | Detect format and version from the bytes. Access the standalone score or use a package handle to reach its score and assets. |
+| [OstfpAudioCropCheck](#ostfpaudiocropcheck) | Check the trim, gain and fades of a comped take. | Compare candidate and output regions using their IDs, status and expected frame ranges. |
+| [OstfpAudioSelectionDiagnostic](#ostfpaudioselectiondiagnostic) | Check the trim, gain and fades of a comped take. | Compare candidate and output regions using their IDs, status and expected frame ranges. |
+| [OstfpAudioVisitInspection](#ostfpaudiovisitinspection) | Determine which take and passage plays during repetitions or jumps. | Map each Visit to its source-score interval and trace the selected comp and asset ranges. |
+| [OstfpAudioVisitSegment](#ostfpaudiovisitsegment) | Determine which take and passage plays during repetitions or jumps. | Map each Visit to its source-score interval and trace the selected comp and asset ranges. |
+| [OstfpAudioVisitSlice](#ostfpaudiovisitslice) | Determine which take and passage plays during repetitions or jumps. | Map each Visit to its source-score interval and trace the selected comp and asset ranges. |
+| [OstfpAutomationValue](#ostfpautomationvalue) | Show which parameter value applies at the playback cursor. | Associate the lane and control target with the value's source and evaluated result. |
+| [OstfpFixedVisitEvents](#ostfpfixedvisitevents) | Schedule MIDI notes and events across finite Visit boundaries. | Relate note-on, note-off and discrete events in the Visit to their source tracks, clips and notes. |
+| [OstfpInspection](#ostfpinspection) | Explore the score and resources inside a project. | Open with the version-specific entry point to inspect embedded scores, members and resource references while retaining the original bytes. |
+| [OstfpLimits](#ostfplimits) | Bound memory use when opening a large project. | Set limits appropriate to the caller on archive size, member count and decompressed data. |
+| [OstfpLiveAudioInspection](#ostfpliveaudioinspection) | Select a take at playback using manual choices or activation order. | Supply live selection conditions to inspect the chosen comp, region and reasons for any fallback. |
+| [OstfpLiveAudioOptions](#ostfpliveaudiooptions) | Select a take at playback using manual choices or activation order. | Supply live selection conditions to inspect the chosen comp, region and reasons for any fallback. |
+| [OstfpMidiEntryOrder](#ostfpmidientryorder) | Determine the starting MIDI state after jumping into a song. | Inspect event order, bank, program, inherited values and uncertainties at the entry point. |
+| [OstfpMidiEntryProgram](#ostfpmidientryprogram) | Determine the starting MIDI state after jumping into a song. | Inspect event order, bank, program, inherited values and uncertainties at the entry point. |
+| [OstfpMidiEntryState](#ostfpmidientrystate) | Determine the starting MIDI state after jumping into a song. | Inspect event order, bank, program, inherited values and uncertainties at the entry point. |
+| [OstfpMidiEntryWarning](#ostfpmidientrywarning) | Determine the starting MIDI state after jumping into a song. | Inspect event order, bank, program, inherited values and uncertainties at the entry point. |
+| [OstfpNativePhase](#ostfpnativephase) | Find the source offset when starting playback inside an audio region. | Read start and end phase and fractional frames to choose boundary rounding and end-of-asset handling. |
+| [OstfpNativeStateInspection](#ostfpnativestateinspection) | Find the asset needed to restore a saved plug-in state. | Match the state asset to its device and check availability before handing it to the host. |
+| [OstfpPlaybackAtInspection](#ostfpplaybackatinspection) | Show candidate regions and mute state at a given tick. | Follow the current selection and routing to determine which regions and channels can play. |
+| [OstfpPlaybackAtRegion](#ostfpplaybackatregion) | Show candidate regions and mute state at a given tick. | Follow the current selection and routing to determine which regions and channels can play. |
+| [OstfpPlaybackInspection](#ostfpplaybackinspection) | List the audio asset selected for each region of a song. | Use saved selections and reported problems to identify playable regions. |
+| [OstfpPlaybackRegionInspection](#ostfpplaybackregioninspection) | List the audio asset selected for each region of a song. | Use saved selections and reported problems to identify playable regions. |
+| [OstfpPlaybackRouteAt](#ostfpplaybackrouteat) | Trace a channel's audio route to the master output. | Follow input and output connections to identify missing routes and other reported problems. |
+| [OstfpPlaybackRoutingAt](#ostfpplaybackroutingat) | Trace a channel's audio route to the master output. | Follow input and output connections to identify missing routes and other reported problems. |
+| [OstfpPortableDeviceInspection](#ostfpportabledeviceinspection) | Inspect the graph and connections needed to run a device with Portable DSP. | Find output nodes, referenced resources and required sidechains for execution. |
+| [OstfpPortableRoutingInspection](#ostfpportableroutinginspection) | Inspect the graph and connections needed to run a device with Portable DSP. | Find output nodes, referenced resources and required sidechains for execution. |
+| [OstfpPrefixInspection](#ostfpprefixinspection) | Recognize the leading entries of an OSTFP archive during file detection. | Read the recognition result for mimetype and Manifest. Full member verification is a separate operation. |
+| [OstfpProductionDeviceSlot](#ostfpproductiondeviceslot) | Display the saved order and state of mixer inserts. | Inspect enabled and bypassed devices, including any plug-in and saved state declared for a slot. |
+| [OstfpProductionRoute](#ostfpproductionroute) | Trace a channel's audio route to the master output. | Follow input and output connections to identify missing routes and other reported problems. |
+| [OstfpProductionRoutingInspection](#ostfpproductionroutinginspection) | Trace a channel's audio route to the master output. | Follow input and output connections to identify missing routes and other reported problems. |
+| [OstfpRenderAlternativeInspection](#ostfprenderalternativeinspection) | Locate fallback audio when a plug-in is unavailable. | Find the asset's declared device or region and its availability. |
+| [OstfpResourceMetadataIssue](#ostfpresourcemetadataissue) | Find why an asset referenced by a graph or sidecar cannot be used. | Trace the source and target, resolution status and any metadata issue. |
+| [OstfpResourceUseInspection](#ostfpresourceuseinspection) | Find why an asset referenced by a graph or sidecar cannot be used. | Trace the source and target, resolution status and any metadata issue. |
+| [OstfpScoreSubtitleEditPreview](#ostfpscoresubtitleeditpreview) | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. |
+| [OstfpScoreSubtitlePresenceEditPreview](#ostfpscoresubtitlepresenceeditpreview) | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. |
+| [OstfpScoreTitleEditPreview](#ostfpscoretitleeditpreview) | Preview a title change before committing the edit. | Compare the before and after identities. For a package, also check the impact on related documents. |
+| [OstfpScoreTitleImpact](#ostfpscoretitleimpact) | Preview a title change before committing the edit. | Compare the before and after identities. For a package, also check the impact on related documents. |
+| [OstfpSidechainInspection](#ostfpsidechaininspection) | Check which signal paths remain active under solo or sidechaining. | Inspect the selected source channels and sidechain connections and their enabled state. |
+| [OstfpSoloInspection](#ostfpsoloinspection) | Check which signal paths remain active under solo or sidechaining. | Inspect the selected source channels and sidechain connections and their enabled state. |
+| [OstfpStoredRenderersInspection](#ostfpstoredrenderersinspection) | Locate fallback audio when a plug-in is unavailable. | Find the asset's declared device or region and its availability. |
+| [OstfpVelocityEditReview](#ostfpvelocityeditreview) | Identify dependent package documents before changing note velocities. | Read the package identity and see which documents need review and why. |
+| [OstfpVelocityEditReviewError](#ostfpvelocityeditreviewerror) | Identify dependent package documents before changing note velocities. | Read the package identity and see which documents need review and why. |
+| [OstfpVisitPlaybackInspection](#ostfpvisitplaybackinspection) | Determine whether each track sounds on a repeat. | Inspect how the Visit is realized, solo state and routing to the master for that pass. |
+| [OstfpVisitScoreTrackInspection](#ostfpvisitscoretrackinspection) | Determine whether each track sounds on a repeat. | Inspect how the Visit is realized, solo state and routing to the master for that pass. |
+| [packageScore](#packagescore) | Give someone a standalone score as a project. | Get an OSTFP that preserves the original score, adds a Manifest and has been read back. |
+| [previewOstfpScoreSubtitleAddition](#previewostfpscoresubtitleaddition) | Preview adding a subtitle to a song that has none. | Get a preview that can be compared with the original identity. |
+| [previewOstfpScoreSubtitleEdit](#previewostfpscoresubtitleedit) | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. |
+| [previewOstfpScoreSubtitleRemoval](#previewostfpscoresubtitleremoval) | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. |
+| [previewOstfpScoreTitleEdit](#previewostfpscoretitleedit) | Preview a title change before committing the edit. | Compare the before and after identities. For a package, also check the impact on related documents. |
+| [readOstfpDocumentBytes](#readostfpdocumentbytes) | Extract a specific score or sidecar exactly as stored. | Get the document bytes after checking the declared path and digest. |
+| [removeCandidateProductionHostExtension](#removecandidateproductionhostextension) | Remove one specified host extension from a project. | Get the package with the uniquely identified extension removed. |
+| [removeOstfpScoreSubtitle](#removeostfpscoresubtitle) | Remove a saved subtitle. | Get output with the subtitle field removed. |
+| [replaceCandidatePackageTitleAndReissueEvidence](#replacecandidatepackagetitleandreissueevidence) | Keep evidence linked to the current Manifest after renaming a project. | Get the renamed package with the affected evidence bindings updated. |
+| [replaceCandidateProductionHostExtension](#replacecandidateproductionhostextension) | Apply reviewed host-extension settings to a project. | Get a package with the extension payload updated. The host interprets it and decides compatibility. |
+| [replaceCandidateScoreTitle](#replacecandidatescoretitle) | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. |
+| [replaceDraftPackageTitleAndReissueEvidence](#replacedraftpackagetitleandreissueevidence) | Keep evidence linked to the current Manifest after renaming a project. | Get the renamed package with the affected evidence bindings updated. |
+| [replaceDraftScoreTitleAndReissueEvidence](#replacedraftscoretitleandreissueevidence) | Change a draft score title or subtitle and keep dependent documents consistent. | Apply supported metadata edits and reissue evidence. Edit options govern associated renders. |
+| [replaceMinimalOstfpScoreTitle](#replaceminimalostfpscoretitle) | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. |
+| [replaceOstfpScoreSubtitle](#replaceostfpscoresubtitle) | Correct the wording of an existing subtitle. | Get output containing the replacement subtitle. |
+| [replaceOstfpScoreTitle](#replaceostfpscoretitle) | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. |
+| [setCandidateScoreSubtitle](#setcandidatescoresubtitle) | Set a subtitle in a standalone 6.0 score or supported package. | Receive the edited output separately from the original input. |
+| [setDraftScoreSubtitleAndReissueEvidence](#setdraftscoresubtitleandreissueevidence) | Change a draft score title or subtitle and keep dependent documents consistent. | Apply supported metadata edits and reissue evidence. Edit options govern associated renders. |
+| [transferReviewedProductionHostExtension](#transferreviewedproductionhostextension) | Apply reviewed host-extension settings to a project. | Get a package with the extension payload updated. The host interprets it and decides compatibility. |
+| [UnboundOstfpResource](#unboundostfpresource) | Locate the package asset referenced by a document resource ID. | Follow bindings by document, resource type and ID to find unresolved resources. |
+| [validateCandidateAudioModel](#validatecandidateaudiomodel) | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. |
+| [validateCandidateAudioTakeGroups](#validatecandidateaudiotakegroups) | Catch broken take group or comp references before playback. | Locate membership and selection problems in a supported Production document. |
+| [validateDraftAudioModel](#validatedraftaudiomodel) | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. |
+| [validateOstfp](#validateostfp) | Explain which step failed when opening a project. | Use diagnostics to see how far ZIP, Manifest and reference inspection progressed. |
+| [validateOstfpAudioModel](#validateostfpaudiomodel) | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. |
+| [validateOstfpAudioTakeGroups](#validateostfpaudiotakegroups) | Catch broken take group or comp references before playback. | Locate membership and selection problems in a supported Production document. |
+| [validateOstfpCoreResourceStructure](#validateostfpcoreresourcestructure) | Find invalid resource declarations in an embedded score. | Use the member and diagnostic location to find the declaration to correct. |
+| [validateOstfpManifestAssetStructure](#validateostfpmanifestassetstructure) | Catch errors in asset lists and resource bindings before loading them. | Locate structural errors in Manifest asset and binding entries. |
+| [validateOstfpManifestStructure](#validateostfpmanifeststructure) | Validate the Manifest document on its own. | Locate structural issues in the Manifest independently of package validation. |
+| [validateOstfpResourceStructure](#validateostfpresourcestructure) | Check resource entries across score and DSP documents. | Get structural issues grouped by supported document. |
+| [writeCandidateAudioCompSelection](#writecandidateaudiocompselection) | Change which audio comp will be selected when the project reopens. | Get a package with the saved selection updated. The playback engine assembles the audio for that selection. |
+| [writeOstfpAudioCompSelection](#writeostfpaudiocompselection) | Change which audio comp will be selected when the project reopens. | Get a package with the saved selection updated. The playback engine assembles the audio for that selection. |
+| [writeOstfpCompOutputVelocities](#writeostfpcompoutputvelocities) | Adjust the velocities of output notes from an accepted comp. | Get a score or package with the matching output velocities updated. |
+| [writeOstfpNoteSplits](#writeostfpnotesplits) | Save note splits in an OSTFP project that also contains assets. | Check the input ZIP identity and supported layout, then get a ZIP with the clip edits and related bindings updated. |
+| [writeOstfpNoteVelocities](#writeostfpnotevelocities) | Save note velocity edits inside an OSTFP project. | Get a ZIP with the selected velocities and affected bindings updated for a supported package layout. |
+| [writeOstfpScaleAdditions](#writeostfpscaleadditions) | Save an agreed scale so another application can read it without the tool. | Get the score or supported package with the scale added over the selected interval. |
+| [writeOstfpVelocityBatch](#writeostfpvelocitybatch) | Apply note velocity edits across several clips together. | Match clips and notes to their owners, then use per-clip changes in a batch write. |
+
 ## addCandidateProductionHostExtension
 
 [JA](../../../../ja/sdk/reference/typescript/archive.md#addcandidateproductionhostextension) · [ES](../../../../es/sdk/reference/typescript/archive.md#addcandidateproductionhostextension) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#addcandidateproductionhostextension)
@@ -114,7 +219,9 @@ AudioModelPlaybackError
 
 **Public members**
 
-- `constructor(readonly reason: "selection-conflict" | "unresolved-plan" | "participant-mute-automation", readonly renderId: string, readonly editPlanId: string, readonly sourceTick: number, readonly interval?: Readonly<{ planId: string; visitId: string; startTick: number; endTick: number }>): AudioModelPlaybackError`
+| Declaration | Description |
+|---|---|
+| `constructor(readonly reason: "selection-conflict" \| "unresolved-plan" \| "participant-mute-automation", readonly renderId: string, readonly editPlanId: string, readonly sourceTick: number, readonly interval?: Readonly<{ planId: string; visitId: string; startTick: number; endTick: number }>): AudioModelPlaybackError` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L4872) · [Operation contract](../../API_REFERENCE.md#saved-audio-model-selection-across-a-finite-visit)
 
@@ -134,10 +241,12 @@ DraftAudioModelDeferredRender
 
 **Public members**
 
-- `renderId: string`
-- `documentPath: string`
-- `pointer: string`
-- `blockedBy: DraftAudioModelDiagnostic`
+| Declaration | Description |
+|---|---|
+| `renderId: string` | — |
+| `documentPath: string` | — |
+| `pointer: string` | — |
+| `blockedBy: DraftAudioModelDiagnostic` | — |
 
 **Used by** [validateCandidateAudioModel](archive.md#validatecandidateaudiomodel) · [validateDraftAudioModel](archive.md#validatedraftaudiomodel) · [validateOstfpAudioModel](archive.md#validateostfpaudiomodel)
 
@@ -159,8 +268,10 @@ DraftAudioModelDiagnostic
 
 **Public members**
 
-- `documentPath: string`
-- `pointer: string`
+| Declaration | Description |
+|---|---|
+| `documentPath: string` | — |
+| `pointer: string` | — |
 
 **Used by** [validateCandidateAudioModel](archive.md#validatecandidateaudiomodel) · [validateDraftAudioModel](archive.md#validatedraftaudiomodel) · [validateOstfpAudioModel](archive.md#validateostfpaudiomodel)
 
@@ -182,7 +293,9 @@ DraftScoreMetadataEditOptions
 
 **Public members**
 
-- `reissueAudioRenders?: boolean`
+| Declaration | Description |
+|---|---|
+| `reissueAudioRenders?: boolean` | — |
 
 **Used by** [replaceDraftScoreTitleAndReissueEvidence](archive.md#replacedraftscoretitleandreissueevidence) · [setDraftScoreSubtitleAndReissueEvidence](archive.md#setdraftscoresubtitleandreissueevidence)
 
@@ -512,14 +625,16 @@ OstfpAudioCropCheck
 
 **Public members**
 
-- `groupId: string`
-- `compId: string`
-- `outputRegionId: string`
-- `candidateRegionId: string | null`
-- `status: "exact" | "differs" | "unresolved"`
-- `gainStatus: "exact" | "differs" | "unresolved"`
-- `fadeStatus: "exact" | "differs" | "unrepresentable" | "unresolved"`
-- `idealFrameRange: Readonly<{ start: Readonly<{ numerator: string; denominator: string }>; end: Readonly<{ numerator: string; denominator: string }>; }> | null`
+| Declaration | Description |
+|---|---|
+| `groupId: string` | — |
+| `compId: string` | — |
+| `outputRegionId: string` | — |
+| `candidateRegionId: string \| null` | — |
+| `status: "exact" \| "differs" \| "unresolved"` | — |
+| `gainStatus: "exact" \| "differs" \| "unresolved"` | — |
+| `fadeStatus: "exact" \| "differs" \| "unrepresentable" \| "unresolved"` | — |
+| `idealFrameRange: Readonly<{ start: Readonly<{ numerator: string; denominator: string }>; end: Readonly<{ numerator: string; denominator: string }>; }> \| null` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L235)
 
@@ -539,11 +654,13 @@ OstfpAudioSelectionDiagnostic
 
 **Public members**
 
-- `code: "missing-region" | "conflicting-region" | "invalid-take-group-channel" | "missing-active-comp" | "managed-region-automation" | "duplicate-visit-override" | "unresolved-finite-visit" | "invalid-visit-source" | "visit-override-outside-group" | "unresolved-visit-comp" | AudioTransitionCode | AudioMemberCode | AudioCropDiagnosticCode | TakeSelectionDiagnosticCode | TakeGroupReferenceCode | TakeIntervalCode`
-- `documentPath: string`
-- `pointer: string`
-- `subjectId: string`
-- `cropCheck?: OstfpAudioCropCheck`
+| Declaration | Description |
+|---|---|
+| `code: "missing-region" \| "conflicting-region" \| "invalid-take-group-channel" \| "missing-active-comp" \| "managed-region-automation" \| "duplicate-visit-override" \| "unresolved-finite-visit" \| "invalid-visit-source" \| "visit-override-outside-group" \| "unresolved-visit-comp" \| AudioTransitionCode \| AudioMemberCode \| AudioCropDiagnosticCode \| TakeSelectionDiagnosticCode \| TakeGroupReferenceCode \| TakeIntervalCode` | — |
+| `documentPath: string` | — |
+| `pointer: string` | — |
+| `subjectId: string` | — |
+| `cropCheck?: OstfpAudioCropCheck` | — |
 
 **Used by** [validateCandidateAudioTakeGroups](archive.md#validatecandidateaudiotakegroups) · [validateOstfpAudioTakeGroups](archive.md#validateostfpaudiotakegroups)
 
@@ -565,10 +682,12 @@ OstfpAudioVisitInspection
 
 **Public members**
 
-- `cropChecks: readonly OstfpAudioCropCheck[]`
-- `groups: readonly { readonly groupId: string; readonly compId: string | null; readonly source: "saved" | "visit" }[]`
-- `segments: readonly OstfpAudioVisitSegment[]`
-- `slices: readonly OstfpAudioVisitSlice[]`
+| Declaration | Description |
+|---|---|
+| `cropChecks: readonly OstfpAudioCropCheck[]` | — |
+| `groups: readonly { readonly groupId: string; readonly compId: string \| null; readonly source: "saved" \| "visit" }[]` | — |
+| `segments: readonly OstfpAudioVisitSegment[]` | — |
+| `slices: readonly OstfpAudioVisitSlice[]` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L249)
 
@@ -588,11 +707,13 @@ OstfpAudioVisitSegment
 
 **Public members**
 
-- `sourceStartTick: number`
-- `sourceEndTick: number`
-- `visitStartTick: number`
-- `visitEndTick: number`
-- `entry: "visit-entry" | "continuous" | "hard-cut"`
+| Declaration | Description |
+|---|---|
+| `sourceStartTick: number` | — |
+| `sourceEndTick: number` | — |
+| `visitStartTick: number` | — |
+| `visitEndTick: number` | — |
+| `entry: "visit-entry" \| "continuous" \| "hard-cut"` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L201)
 
@@ -612,17 +733,19 @@ OstfpAudioVisitSlice
 
 **Public members**
 
-- `regionId: string`
-- `assetId: string`
-- `segmentIndex: number`
-- `startTick: number`
-- `endTick: number`
-- `visitStartTick: number`
-- `visitEndTick: number`
-- `regionStartOffsetTicks: number`
-- `regionEndOffsetTicks: number`
-- `regionDurationTicks: number`
-- `phase: Readonly< OstfpNativePhase | { mode: "fit"; denominator: string; startNumerator: string; endNumerator: string } >`
+| Declaration | Description |
+|---|---|
+| `regionId: string` | — |
+| `assetId: string` | — |
+| `segmentIndex: number` | — |
+| `startTick: number` | — |
+| `endTick: number` | — |
+| `visitStartTick: number` | — |
+| `visitEndTick: number` | — |
+| `regionStartOffsetTicks: number` | — |
+| `regionEndOffsetTicks: number` | — |
+| `regionDurationTicks: number` | — |
+| `phase: Readonly< OstfpNativePhase \| { mode: "fit"; denominator: string; startNumerator: string; endNumerator: string } >` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L218)
 
@@ -642,12 +765,14 @@ OstfpAutomationValue
 
 **Public members**
 
-- `laneId: string`
-- `targetKind: string`
-- `targetId: string`
-- `parameter: string`
-- `source: "static" | "point" | "linear" | "held" | "unresolved-baseline" | "outside-region"`
-- `value: number | boolean | null`
+| Declaration | Description |
+|---|---|
+| `laneId: string` | — |
+| `targetKind: string` | — |
+| `targetId: string` | — |
+| `parameter: string` | — |
+| `source: "static" \| "point" \| "linear" \| "held" \| "unresolved-baseline" \| "outside-region"` | — |
+| `value: number \| boolean \| null` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L270)
 
@@ -667,14 +792,16 @@ OstfpFixedVisitEvents
 
 **Public members**
 
-- `midiEntryPrograms: readonly OstfpMidiEntryProgram[]`
-- `midiEntryState: readonly OstfpMidiEntryState[]`
-- `midiEntryOrder: readonly OstfpMidiEntryOrder[]`
-- `midiEntryWarnings: readonly OstfpMidiEntryWarning[]`
-- `gates: readonly { readonly trackId: string; readonly clipId: string; readonly noteId: string; readonly sourceAttackTick: number; readonly sourceReleaseTick: number; readonly onset: boolean; readonly cut: boolean; readonly conditional: boolean }[]`
-- `midiEvents: readonly { readonly trackId: string; readonly clipId: string; readonly eventId: string; readonly targetNoteId: string | null; readonly status: "untargeted" | "target-not-active" | "conditional-target" | "target-active" }[]`
-- `unsupportedTrackIds: readonly string[]`
-- `clipChoiceDependencyDiagnostics: readonly CoreTakeGroupDiagnostic[]`
+| Declaration | Description |
+|---|---|
+| `midiEntryPrograms: readonly OstfpMidiEntryProgram[]` | — |
+| `midiEntryState: readonly OstfpMidiEntryState[]` | — |
+| `midiEntryOrder: readonly OstfpMidiEntryOrder[]` | — |
+| `midiEntryWarnings: readonly OstfpMidiEntryWarning[]` | — |
+| `gates: readonly { readonly trackId: string; readonly clipId: string; readonly noteId: string; readonly sourceAttackTick: number; readonly sourceReleaseTick: number; readonly onset: boolean; readonly cut: boolean; readonly conditional: boolean }[]` | — |
+| `midiEvents: readonly { readonly trackId: string; readonly clipId: string; readonly eventId: string; readonly targetNoteId: string \| null; readonly status: "untargeted" \| "target-not-active" \| "conditional-target" \| "target-active" }[]` | — |
+| `unsupportedTrackIds: readonly string[]` | — |
+| `clipChoiceDependencyDiagnostics: readonly CoreTakeGroupDiagnostic[]` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L367)
 
@@ -694,34 +821,36 @@ OstfpInspection
 
 **Public members**
 
-- `inspectPreparedSessionRoute(): Readonly<{ planId: string; visitId: string; anchorIndex: number; route: ReturnType<typeof inspectBoundScorePerformancePlanRoute> }> | null` — Check the starting conditions and play routes saved in the prepared session.
-- `inspectPerformancePlanRoute(planId: string): ReturnType<typeof inspectBoundScorePerformancePlanRoute>` — Follow a limited play plan and see which areas of the score are played in what order.
-- `inspectProductionDeviceChain(channelId: string): readonly OstfpProductionDeviceSlot[]` — Get the channel’s equipment slot and stored state in order.
-- `inspectAudioVisitOverrideDiagnostics(maxChecks: number, includeSavedSelection?: boolean): readonly OstfpAudioSelectionDiagnostic[]` — Visit shows the voice selection problem arising from another take specification along with the object.
-- `inspectVisitPlayback(planId: string, visitId: string, visitTick: number, maxChecks: number): OstfpVisitPlaybackInspection` — Check the selection and production status in the carcass position in Visit.
-- `inspectPlaybackAt(sourceTick: number): OstfpPlaybackAtInspection` — Check the material and preparation required for play at the score.
-- `inspectProductionAutomation(sourceTick: number): readonly OstfpAutomationValue[]` — The indicated ticket on the score evaluates the value of the stored automation trains.
-- `inspectLiveAudioComp(groupId: string, options?: OstfpLiveAudioOptions): OstfpLiveAudioInspection` — Check the comp selected in the live start conditions and keep the saved options.
-- `validateVisitAudioModel(planId: string, visitId: string, maxChecks: number, maxIntervals: number): { readonly checkedIntervals: number; readonly visitEndTick: number }` — Check the audio model within Visit and get the number of confirmed areas and the end of Visit.
-- `inspectAudioVisit(planId: string, visitId: string, maxChecks: number): OstfpAudioVisitInspection` — In this repeated play Visit, we will check which comp audio zone is used.
-- `storedRenderers: OstfpStoredRenderersInspection | null`
-- `playback: OstfpPlaybackInspection | null`
-- `productionRouting: OstfpProductionRoutingInspection | null`
-- `portableDeviceDependencies: readonly OstfpPortableDeviceInspection[]`
-- `scope: "manifest-member-bindings"`
-- `original: ByteSequence`
-- `score: CoreInspection<Version>`
-- `history?: Awaited<ReturnType<typeof validateNativeOstfpHistory>>`
-- `scorePath: string`
-- `memberPaths: readonly string[]`
-- `opaqueDocumentPaths: readonly string[]`
-- `requiredOpaqueDocumentPaths: readonly string[]`
-- `dspGraphIds: readonly string[]`
-- `resourceUses: readonly OstfpResourceUseInspection[]`
-- `unboundResources: readonly UnboundOstfpResource[]`
-- `unresolvedExternalAssetIds: readonly string[]`
-- `readMember(path: string): ByteSequence` — Read the files in the package in the specified path.
-- `resolveResource(documentPath: string, resourceKind: string, resourceId: string): ByteSequence` — Identify and use the asset referred to in the document.
+| Declaration | Description |
+|---|---|
+| `inspectPreparedSessionRoute(): Readonly<{ planId: string; visitId: string; anchorIndex: number; route: ReturnType<typeof inspectBoundScorePerformancePlanRoute> }> \| null` | Check the starting conditions and play routes saved in the prepared session. |
+| `inspectPerformancePlanRoute(planId: string): ReturnType<typeof inspectBoundScorePerformancePlanRoute>` | Follow a limited play plan and see which areas of the score are played in what order. |
+| `inspectProductionDeviceChain(channelId: string): readonly OstfpProductionDeviceSlot[]` | Get the channel’s equipment slot and stored state in order. |
+| `inspectAudioVisitOverrideDiagnostics(maxChecks: number, includeSavedSelection?: boolean): readonly OstfpAudioSelectionDiagnostic[]` | Visit shows the voice selection problem arising from another take specification along with the object. |
+| `inspectVisitPlayback(planId: string, visitId: string, visitTick: number, maxChecks: number): OstfpVisitPlaybackInspection` | Check the selection and production status in the carcass position in Visit. |
+| `inspectPlaybackAt(sourceTick: number): OstfpPlaybackAtInspection` | Check the material and preparation required for play at the score. |
+| `inspectProductionAutomation(sourceTick: number): readonly OstfpAutomationValue[]` | The indicated ticket on the score evaluates the value of the stored automation trains. |
+| `inspectLiveAudioComp(groupId: string, options?: OstfpLiveAudioOptions): OstfpLiveAudioInspection` | Check the comp selected in the live start conditions and keep the saved options. |
+| `validateVisitAudioModel(planId: string, visitId: string, maxChecks: number, maxIntervals: number): { readonly checkedIntervals: number; readonly visitEndTick: number }` | Check the audio model within Visit and get the number of confirmed areas and the end of Visit. |
+| `inspectAudioVisit(planId: string, visitId: string, maxChecks: number): OstfpAudioVisitInspection` | In this repeated play Visit, we will check which comp audio zone is used. |
+| `storedRenderers: OstfpStoredRenderersInspection \| null` | — |
+| `playback: OstfpPlaybackInspection \| null` | — |
+| `productionRouting: OstfpProductionRoutingInspection \| null` | — |
+| `portableDeviceDependencies: readonly OstfpPortableDeviceInspection[]` | — |
+| `scope: "manifest-member-bindings"` | — |
+| `original: ByteSequence` | — |
+| `score: CoreInspection<Version>` | — |
+| `history?: Awaited<ReturnType<typeof validateNativeOstfpHistory>>` | — |
+| `scorePath: string` | — |
+| `memberPaths: readonly string[]` | — |
+| `opaqueDocumentPaths: readonly string[]` | — |
+| `requiredOpaqueDocumentPaths: readonly string[]` | — |
+| `dspGraphIds: readonly string[]` | — |
+| `resourceUses: readonly OstfpResourceUseInspection[]` | — |
+| `unboundResources: readonly UnboundOstfpResource[]` | — |
+| `unresolvedExternalAssetIds: readonly string[]` | — |
+| `readMember(path: string): ByteSequence` | Read the files in the package in the specified path. |
+| `resolveResource(documentPath: string, resourceKind: string, resourceId: string): ByteSequence` | Identify and use the asset referred to in the document. |
 
 **Used by** [attachBaselineGenerationContext](generation.md#attachbaselinegenerationcontext) · [inspectCandidateGenerationInput](generation.md#inspectcandidategenerationinput) · [inspectDraftAudioRenderProvenance](migrate.md#inspectdraftaudiorenderprovenance) · [inspectDraftHistoryProject](migrate.md#inspectdrafthistoryproject) · [inspectDraftHistorySnapshot](migrate.md#inspectdrafthistorysnapshot)
 
@@ -743,9 +872,11 @@ OstfpLimits
 
 **Public members**
 
-- `maxArchiveBytes: number`
-- `maxMembers: number`
-- `maxExpandedBytes: number`
+| Declaration | Description |
+|---|---|
+| `maxArchiveBytes: number` | — |
+| `maxMembers: number` | — |
+| `maxExpandedBytes: number` | — |
 
 **Used by** [addCandidateProductionHostExtension](archive.md#addcandidateproductionhostextension) · [addOstfpScoreSubtitle](archive.md#addostfpscoresubtitle) · [adoptDraftDspFallbackReplacement](generation.md#adoptdraftdspfallbackreplacement) · [adoptDraftGenerationCandidate](generation.md#adoptdraftgenerationcandidate) · [adoptDraftRenderReplacementCandidate](generation.md#adoptdraftrenderreplacementcandidate)
 
@@ -767,11 +898,13 @@ OstfpLiveAudioInspection
 
 **Public members**
 
-- `groupId: string`
-- `compId: string | null`
-- `source: "saved" | "manual" | "cycle" | "random" | "weighted" | "fallback"`
-- `fallbackReason: "unknown-manual-comp" | "missing-launch-index" | "missing-unit-draw" | null`
-- `regionIds: readonly string[]`
+| Declaration | Description |
+|---|---|
+| `groupId: string` | — |
+| `compId: string \| null` | — |
+| `source: "saved" \| "manual" \| "cycle" \| "random" \| "weighted" \| "fallback"` | — |
+| `fallbackReason: "unknown-manual-comp" \| "missing-launch-index" \| "missing-unit-draw" \| null` | — |
+| `regionIds: readonly string[]` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L262)
 
@@ -791,9 +924,11 @@ OstfpLiveAudioOptions
 
 **Public members**
 
-- `manualCompId?: string | null`
-- `launchIndex?: number`
-- `unitDraw?: number`
+| Declaration | Description |
+|---|---|
+| `manualCompId?: string \| null` | — |
+| `launchIndex?: number` | — |
+| `unitDraw?: number` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L256)
 
@@ -813,11 +948,13 @@ OstfpMidiEntryOrder
 
 **Public members**
 
-- `event: OstfpMidiEntryWarning`
-- `controller: number | null`
-- `order: number`
-- `value: number`
-- `orderStatus: "unique-key" | "tied-key" | "unresolved-route"`
+| Declaration | Description |
+|---|---|
+| `event: OstfpMidiEntryWarning` | — |
+| `controller: number \| null` | — |
+| `order: number` | — |
+| `value: number` | — |
+| `orderStatus: "unique-key" \| "tied-key" \| "unresolved-route"` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L342)
 
@@ -837,10 +974,12 @@ OstfpMidiEntryProgram
 
 **Public members**
 
-- `program: OstfpMidiEntryOrder`
-- `bankMsb: number | null`
-- `bankLsb: number | null`
-- `status: "explicit" | "missing-bank" | "ambiguous-order"`
+| Declaration | Description |
+|---|---|
+| `program: OstfpMidiEntryOrder` | — |
+| `bankMsb: number \| null` | — |
+| `bankLsb: number \| null` | — |
+| `status: "explicit" \| "missing-bank" \| "ambiguous-order"` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L360)
 
@@ -860,13 +999,15 @@ OstfpMidiEntryState
 
 **Public members**
 
-- `busId: string`
-- `channel: number`
-- `eventType: OstfpMidiEntryWarning["eventType"]`
-- `controller: number | null`
-- `sourceEntryTick: number`
-- `value: number | null`
-- `status: "explicit" | "tied-key"`
+| Declaration | Description |
+|---|---|
+| `busId: string` | — |
+| `channel: number` | — |
+| `eventType: OstfpMidiEntryWarning["eventType"]` | — |
+| `controller: number \| null` | — |
+| `sourceEntryTick: number` | — |
+| `value: number \| null` | — |
+| `status: "explicit" \| "tied-key"` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L350)
 
@@ -886,16 +1027,18 @@ OstfpMidiEntryWarning
 
 **Public members**
 
-- `trackId: string`
-- `clipId: string`
-- `eventId: string`
-- `eventType: "controlChange" | "programChange" | "pitchBend"`
-- `channel: number | null`
-- `sourceEventTick: number`
-- `sourceEntryTick: number`
-- `busId: string | null`
-- `busStatus: "resolved" | "undeclared" | "missing" | "ambiguous"`
-- `effectiveChannel: number | null`
+| Declaration | Description |
+|---|---|
+| `trackId: string` | — |
+| `clipId: string` | — |
+| `eventId: string` | — |
+| `eventType: "controlChange" \| "programChange" \| "pitchBend"` | — |
+| `channel: number \| null` | — |
+| `sourceEventTick: number` | — |
+| `sourceEntryTick: number` | — |
+| `busId: string \| null` | — |
+| `busStatus: "resolved" \| "undeclared" \| "missing" \| "ambiguous"` | — |
+| `effectiveChannel: number \| null` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L329)
 
@@ -931,10 +1074,12 @@ OstfpNativeStateInspection
 
 **Public members**
 
-- `deviceId: string`
-- `assetId: string`
-- `requiredBySavedSelection: boolean`
-- `status: OstfpStoredAssetStatus | "missing-plugin"`
+| Declaration | Description |
+|---|---|
+| `deviceId: string` | — |
+| `assetId: string` | — |
+| `requiredBySavedSelection: boolean` | — |
+| `status: OstfpStoredAssetStatus \| "missing-plugin"` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L176)
 
@@ -954,12 +1099,14 @@ OstfpPlaybackAtInspection
 
 **Public members**
 
-- `routing: OstfpPlaybackRoutingAt`
-- `sourceTick: number`
-- `regions: readonly OstfpPlaybackAtRegion[]`
-- `deviceStates: readonly { readonly deviceId: string; readonly enabled: boolean; readonly bypass: boolean }[]`
-- `portableDevices: readonly OstfpPortableDeviceInspection[]`
-- `nativeStateRequirements: readonly Pick<OstfpNativeStateInspection, "deviceId" | "assetId" | "status">[]`
+| Declaration | Description |
+|---|---|
+| `routing: OstfpPlaybackRoutingAt` | — |
+| `sourceTick: number` | — |
+| `regions: readonly OstfpPlaybackAtRegion[]` | — |
+| `deviceStates: readonly { readonly deviceId: string; readonly enabled: boolean; readonly bypass: boolean }[]` | — |
+| `portableDevices: readonly OstfpPortableDeviceInspection[]` | — |
+| `nativeStateRequirements: readonly Pick<OstfpNativeStateInspection, "deviceId" \| "assetId" \| "status">[]` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L307)
 
@@ -979,13 +1126,15 @@ OstfpPlaybackAtRegion
 
 **Public members**
 
-- `id: string`
-- `channelId: string`
-- `assetId: string`
-- `selection: AudioRegionSelection`
-- `regionMuted: boolean`
-- `channelMuted: boolean | null`
-- `status: OstfpPlaybackRegionInspection["status"]`
+| Declaration | Description |
+|---|---|
+| `id: string` | — |
+| `channelId: string` | — |
+| `assetId: string` | — |
+| `selection: AudioRegionSelection` | — |
+| `regionMuted: boolean` | — |
+| `channelMuted: boolean \| null` | — |
+| `status: OstfpPlaybackRegionInspection["status"]` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L279)
 
@@ -1005,9 +1154,11 @@ OstfpPlaybackInspection
 
 **Public members**
 
-- `selectionDiagnostics: readonly OstfpAudioSelectionDiagnostic[]`
-- `regions: readonly OstfpPlaybackRegionInspection[]`
-- `selectionIssues: readonly string[]`
+| Declaration | Description |
+|---|---|
+| `selectionDiagnostics: readonly OstfpAudioSelectionDiagnostic[]` | — |
+| `regions: readonly OstfpPlaybackRegionInspection[]` | — |
+| `selectionIssues: readonly string[]` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L168)
 
@@ -1027,11 +1178,13 @@ OstfpPlaybackRegionInspection
 
 **Public members**
 
-- `id: string`
-- `channelId: string`
-- `sourceAssetId: string`
-- `selection: AudioRegionSelection`
-- `status: "not-required" | "selection-conflict" | "invalid-channel" | "undeclared" | "wrong-kind" | "source-frame-range" | "bound" | "unbound"`
+| Declaration | Description |
+|---|---|
+| `id: string` | — |
+| `channelId: string` | — |
+| `sourceAssetId: string` | — |
+| `selection: AudioRegionSelection` | — |
+| `status: "not-required" \| "selection-conflict" \| "invalid-channel" \| "undeclared" \| "wrong-kind" \| "source-frame-range" \| "bound" \| "unbound"` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L146)
 
@@ -1051,8 +1204,10 @@ OstfpPlaybackRouteAt
 
 **Public members**
 
-- `gate: "passes" | "disabled" | "muted" | "unresolved"`
-- `tapPoint: "preFader" | "postFader" | null`
+| Declaration | Description |
+|---|---|
+| `gate: "passes" \| "disabled" \| "muted" \| "unresolved"` | — |
+| `tapPoint: "preFader" \| "postFader" \| null` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L289)
 
@@ -1072,9 +1227,11 @@ OstfpPlaybackRoutingAt
 
 **Public members**
 
-- `solo: OstfpSoloInspection | null`
-- `edges: readonly OstfpPlaybackRouteAt[]`
-- `masterPathChannelIds: readonly string[] | null`
+| Declaration | Description |
+|---|---|
+| `solo: OstfpSoloInspection \| null` | — |
+| `edges: readonly OstfpPlaybackRouteAt[]` | — |
+| `masterPathChannelIds: readonly string[] \| null` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L301)
 
@@ -1094,14 +1251,16 @@ OstfpPortableDeviceInspection
 
 **Public members**
 
-- `routing: OstfpPortableRoutingInspection | null`
-- `deviceId: string`
-- `enabled: boolean`
-- `bypass: boolean`
-- `graphId: string | null`
-- `status: "disabled" | "missing-graph" | "role-mismatch" | "missing-production-pin" | "invalid-connections" | "instantaneous-cycle" | "mapped"`
-- `outputNodeIds: readonly string[]`
-- `resourceUses: readonly OstfpResourceUseInspection[]`
+| Declaration | Description |
+|---|---|
+| `routing: OstfpPortableRoutingInspection \| null` | — |
+| `deviceId: string` | — |
+| `enabled: boolean` | — |
+| `bypass: boolean` | — |
+| `graphId: string \| null` | — |
+| `status: "disabled" \| "missing-graph" \| "role-mismatch" \| "missing-production-pin" \| "invalid-connections" \| "instantaneous-cycle" \| "mapped"` | — |
+| `outputNodeIds: readonly string[]` | — |
+| `resourceUses: readonly OstfpResourceUseInspection[]` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L119)
 
@@ -1121,10 +1280,12 @@ OstfpPortableRoutingInspection
 
 **Public members**
 
-- `channelId: string | null`
-- `slotStatus: "missing-slot" | "ambiguous-slot" | "slot-width-mismatch" | "mapped"`
-- `sidechains: readonly OstfpSidechainInspection[]`
-- `missingRequiredSidechainPortIds: readonly string[]`
+| Declaration | Description |
+|---|---|
+| `channelId: string \| null` | — |
+| `slotStatus: "missing-slot" \| "ambiguous-slot" \| "slot-width-mismatch" \| "mapped"` | — |
+| `sidechains: readonly OstfpSidechainInspection[]` | — |
+| `missingRequiredSidechainPortIds: readonly string[]` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L112)
 
@@ -1144,8 +1305,10 @@ OstfpPrefixInspection
 
 **Public members**
 
-- `original: ByteSequence`
-- `scope: "local-header-prefix"`
+| Declaration | Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `scope: "local-header-prefix"` | — |
 
 **Used by** [inspectOstfpPrefix](archive.md#inspectostfpprefix)
 
@@ -1167,14 +1330,16 @@ OstfpProductionDeviceSlot
 
 **Public members**
 
-- `deviceId: string`
-- `role: string`
-- `enabled: boolean`
-- `bypass: boolean`
-- `onUnavailable: "reportAndPreserve" | "preserveAndBypass" | "preserveAndSilence" | null`
-- `plugin: Readonly<RecordValue> | null`
-- `state: OstfpNativeStateInspection | null`
-- `stateBytes: ByteSequence | null`
+| Declaration | Description |
+|---|---|
+| `deviceId: string` | — |
+| `role: string` | — |
+| `enabled: boolean` | — |
+| `bypass: boolean` | — |
+| `onUnavailable: "reportAndPreserve" \| "preserveAndBypass" \| "preserveAndSilence" \| null` | — |
+| `plugin: Readonly<RecordValue> \| null` | — |
+| `state: OstfpNativeStateInspection \| null` | — |
+| `stateBytes: ByteSequence \| null` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L422)
 
@@ -1194,11 +1359,13 @@ OstfpProductionRoute
 
 **Public members**
 
-- `kind: "output" | "send" | "sidechain"`
-- `sourceChannelId: string`
-- `targetChannelId: string`
-- `enabled: boolean`
-- `id?: string`
+| Declaration | Description |
+|---|---|
+| `kind: "output" \| "send" \| "sidechain"` | — |
+| `sourceChannelId: string` | — |
+| `targetChannelId: string` | — |
+| `enabled: boolean` | — |
+| `id?: string` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L130)
 
@@ -1218,9 +1385,11 @@ OstfpProductionRoutingInspection
 
 **Public members**
 
-- `edges: readonly OstfpProductionRoute[]`
-- `issues: readonly { readonly path: string; readonly code: string }[]`
-- `cycleStatus: "detected" | "indeterminate" | "not-detected"`
+| Declaration | Description |
+|---|---|
+| `edges: readonly OstfpProductionRoute[]` | — |
+| `issues: readonly { readonly path: string; readonly code: string }[]` | — |
+| `cycleStatus: "detected" \| "indeterminate" \| "not-detected"` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L138)
 
@@ -1240,16 +1409,18 @@ OstfpRenderAlternativeInspection
 
 **Public members**
 
-- `id: string`
-- `relationship?: "unassessed" | "approximation"`
-- `basis?: "author-declaration" | "authored-fixture"`
-- `deviceId: string`
-- `graphId: string`
-- `assetId: string`
-- `assetStatus: OstfpStoredAssetStatus`
-- `regionIds: readonly string[]`
-- `savedRegionIds: readonly string[]`
-- `issues: readonly string[]`
+| Declaration | Description |
+|---|---|
+| `id: string` | — |
+| `relationship?: "unassessed" \| "approximation"` | — |
+| `basis?: "author-declaration" \| "authored-fixture"` | — |
+| `deviceId: string` | — |
+| `graphId: string` | — |
+| `assetId: string` | — |
+| `assetStatus: OstfpStoredAssetStatus` | — |
+| `regionIds: readonly string[]` | — |
+| `savedRegionIds: readonly string[]` | — |
+| `issues: readonly string[]` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L183)
 
@@ -1285,14 +1456,16 @@ OstfpResourceUseInspection
 
 **Public members**
 
-- `dspGraphId: string | null`
-- `metadataIssues: readonly OstfpResourceMetadataIssue[]`
-- `documentPath: string`
-- `sourcePointer: string`
-- `targetDocumentPath: string | null`
-- `resourceKind: string`
-- `resourceId: string`
-- `status: "bound" | "unbound" | "undeclared" | "wrong-kind" | "missing-production" | "missing-production-pin"`
+| Declaration | Description |
+|---|---|
+| `dspGraphId: string \| null` | — |
+| `metadataIssues: readonly OstfpResourceMetadataIssue[]` | — |
+| `documentPath: string` | — |
+| `sourcePointer: string` | — |
+| `targetDocumentPath: string \| null` | — |
+| `resourceKind: string` | — |
+| `resourceId: string` | — |
+| `status: "bound" \| "unbound" \| "undeclared" \| "wrong-kind" \| "missing-production" \| "missing-production-pin"` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L93)
 
@@ -1372,12 +1545,14 @@ OstfpScoreTitleImpact
 
 **Public members**
 
-- `documentPath: string`
-- `pointer: string`
-- `targetPath: string`
-- `kind: "score-digest" | "companion-digest" | "production-digest"`
-- `currentSha256: string`
-- `resultingSha256?: string`
+| Declaration | Description |
+|---|---|
+| `documentPath: string` | — |
+| `pointer: string` | — |
+| `targetPath: string` | — |
+| `kind: "score-digest" \| "companion-digest" \| "production-digest"` | — |
+| `currentSha256: string` | — |
+| `resultingSha256?: string` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L4067)
 
@@ -1397,11 +1572,13 @@ OstfpSidechainInspection
 
 **Public members**
 
-- `id: string`
-- `sourceChannelId: string`
-- `targetPortId: string`
-- `enabled: boolean`
-- `status: "unknown-port" | "duplicate-target" | "invalid-target" | "missing-source" | "invalid-source" | "width-mismatch" | "disabled" | "mapped"`
+| Declaration | Description |
+|---|---|
+| `id: string` | — |
+| `sourceChannelId: string` | — |
+| `targetPortId: string` | — |
+| `enabled: boolean` | — |
+| `status: "unknown-port" \| "duplicate-target" \| "invalid-target" \| "missing-source" \| "invalid-source" \| "width-mismatch" \| "disabled" \| "mapped"` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L104)
 
@@ -1421,10 +1598,12 @@ OstfpSoloInspection
 
 **Public members**
 
-- `active: boolean`
-- `selectedSourceChannelIds: readonly string[]`
-- `sourceChannelIdsWithMasterPath: readonly string[]`
-- `eligibleSidechainIds: readonly string[]`
+| Declaration | Description |
+|---|---|
+| `active: boolean` | — |
+| `selectedSourceChannelIds: readonly string[]` | — |
+| `sourceChannelIdsWithMasterPath: readonly string[]` | — |
+| `eligibleSidechainIds: readonly string[]` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L294)
 
@@ -1444,8 +1623,10 @@ OstfpStoredRenderersInspection
 
 **Public members**
 
-- `nativeStates: readonly OstfpNativeStateInspection[]`
-- `alternatives: readonly OstfpRenderAlternativeInspection[]`
+| Declaration | Description |
+|---|---|
+| `nativeStates: readonly OstfpNativeStateInspection[]` | — |
+| `alternatives: readonly OstfpRenderAlternativeInspection[]` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L196)
 
@@ -1465,9 +1646,11 @@ OstfpVelocityEditReview
 
 **Public members**
 
-- `documentPath: string`
-- `role: string`
-- `reasons: readonly string[]`
+| Declaration | Description |
+|---|---|
+| `documentPath: string` | — |
+| `role: string` | — |
+| `reasons: readonly string[]` | — |
 
 **Used by** [inspectOstfpVelocityEditScope](archive.md#inspectostfpvelocityeditscope)
 
@@ -1489,7 +1672,9 @@ OstfpVelocityEditReviewError
 
 **Public members**
 
-- `constructor(readonly reviews: readonly OstfpVelocityEditReview[]): OstfpVelocityEditReviewError`
+| Declaration | Description |
+|---|---|
+| `constructor(readonly reviews: readonly OstfpVelocityEditReview[]): OstfpVelocityEditReviewError` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L5260) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft)
 
@@ -1509,12 +1694,14 @@ OstfpVisitPlaybackInspection
 
 **Public members**
 
-- `fixedEvents: OstfpFixedVisitEvents`
-- `scoreTracks: readonly OstfpVisitScoreTrackInspection[]`
-- `visitTick: number`
-- `segmentIndex: number`
-- `visit: OstfpAudioVisitInspection`
-- `playback: OstfpPlaybackAtInspection`
+| Declaration | Description |
+|---|---|
+| `fixedEvents: OstfpFixedVisitEvents` | — |
+| `scoreTracks: readonly OstfpVisitScoreTrackInspection[]` | — |
+| `visitTick: number` | — |
+| `segmentIndex: number` | — |
+| `visit: OstfpAudioVisitInspection` | — |
+| `playback: OstfpPlaybackAtInspection` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L381)
 
@@ -1534,16 +1721,18 @@ OstfpVisitScoreTrackInspection
 
 **Public members**
 
-- `trackId: string`
-- `channelId: string | null`
-- `enabled: boolean`
-- `realization: "fixed" | "open" | "silent" | "unspecified"`
-- `realizationSource: "part" | "plan-default"`
-- `playingRole: string | null`
-- `playingRoleSource: "visit-part" | "direction" | "track" | null`
-- `status: "track-disabled" | "fixed-input" | "requires-realization" | "silent" | "unspecified"`
-- `soloSelected: boolean | null`
-- `masterPath: boolean | null`
+| Declaration | Description |
+|---|---|
+| `trackId: string` | — |
+| `channelId: string \| null` | — |
+| `enabled: boolean` | — |
+| `realization: "fixed" \| "open" \| "silent" \| "unspecified"` | — |
+| `realizationSource: "part" \| "plan-default"` | — |
+| `playingRole: string \| null` | — |
+| `playingRoleSource: "visit-part" \| "direction" \| "track" \| null` | — |
+| `status: "track-disabled" \| "fixed-input" \| "requires-realization" \| "silent" \| "unspecified"` | — |
+| `soloSelected: boolean \| null` | — |
+| `masterPath: boolean \| null` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L316)
 
@@ -1981,9 +2170,11 @@ UnboundOstfpResource
 
 **Public members**
 
-- `documentPath: string`
-- `resourceKind: string`
-- `resourceId: string`
+| Declaration | Description |
+|---|---|
+| `documentPath: string` | — |
+| `resourceKind: string` | — |
+| `resourceId: string` | — |
 
 [Declaration](../../../../../../sdk/typescript/src/package.ts#L80)
 

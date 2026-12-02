@@ -20,16 +20,18 @@
 
 ## 按任务查找 API
 
-- [查找选区内正在发声的音符](../../docs/read/zh/sdk/reference/python/score.md#read_core_note_window)
-- [查找反复时采用的录制片段](../../docs/read/zh/sdk/reference/python/score.md#read_core_visit_note_window)
-- [将一个持续音拆为两次发音并留出休止](../../docs/read/zh/sdk/reference/typescript/tools.md#writedraftcorenotesplits)
-- [只修改选中音符的力度](../../docs/read/zh/sdk/reference/javascript/tools.md#writedraftcorenotevelocities)
-- [读取表情曲线的采样值](../../docs/read/zh/sdk/reference/python/audio.md#sample_expression_source_lane)
-- [根据表情提出 MIDI 力度建议](../../docs/read/zh/sdk/reference/python/audio.md#interpret_expression_velocity)
-- [把跨越速度变化的两拍换算成秒](../../docs/read/zh/sdk/reference/cpp/archive.md#ostfelapsedscoreseconds)
-- [在时间线上显示和弦区间](../../docs/read/zh/sdk/reference/cpp/archive.md#ostfharmonyspan)
-- [把 Lite 和弦谱展开为乐谱](../../docs/read/zh/sdk/reference/python/migrate.md#expand_lite)
-- [在 PCM 上应用受支持的增益和延迟操作](../../docs/read/zh/sdk/reference/python/audio.md#render_portable_dsp_serial)
+| API | 使用场景 |
+|---|---|
+| [read_core_note_window](../../docs/read/zh/sdk/reference/python/score.md#read_core_note_window) | 查找选区内正在发声的音符 |
+| [read_core_visit_note_window](../../docs/read/zh/sdk/reference/python/score.md#read_core_visit_note_window) | 查找反复时采用的录制片段 |
+| [writeDraftCoreNoteSplits](../../docs/read/zh/sdk/reference/typescript/tools.md#writedraftcorenotesplits) | 将一个持续音拆为两次发音并留出休止 |
+| [writeDraftCoreNoteVelocities](../../docs/read/zh/sdk/reference/javascript/tools.md#writedraftcorenotevelocities) | 只修改选中音符的力度 |
+| [sample_expression_source_lane](../../docs/read/zh/sdk/reference/python/audio.md#sample_expression_source_lane) | 读取表情曲线的采样值 |
+| [interpret_expression_velocity](../../docs/read/zh/sdk/reference/python/audio.md#interpret_expression_velocity) | 根据表情提出 MIDI 力度建议 |
+| [ostfElapsedScoreSeconds](../../docs/read/zh/sdk/reference/cpp/archive.md#ostfelapsedscoreseconds) | 把跨越速度变化的两拍换算成秒 |
+| [OstfHarmonySpan](../../docs/read/zh/sdk/reference/cpp/archive.md#ostfharmonyspan) | 在时间线上显示和弦区间 |
+| [expand_lite](../../docs/read/zh/sdk/reference/python/migrate.md#expand_lite) | 把 Lite 和弦谱展开为乐谱 |
+| [render_portable_dsp_serial](../../docs/read/zh/sdk/reference/python/audio.md#render_portable_dsp_serial) | 在 PCM 上应用受支持的增益和延迟操作 |
 
 <a id="譜面の選択範囲を読む例"></a>
 

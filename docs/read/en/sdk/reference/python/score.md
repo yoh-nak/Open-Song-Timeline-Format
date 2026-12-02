@@ -10,6 +10,61 @@ Read scores, notes, timing and history
 
 [Binding index](README.md)
 
+| API | When to use | What you get |
+|---|---|---|
+| [add_core_subtitle](#add_core_subtitle) | Add a subtitle to a score that has none. | Get the bytes of the score or project with the subtitle added. |
+| [CoreInspection](#coreinspection) | Display a score's basic information while retaining its original bytes. | Read a supported Core score's title, version, PPQ and unmodified byte sequence. |
+| [CoreInterchangeInspection](#coreinterchangeinspection) | Inspect external source material and its targets in a score. | Check original references, digests and targets to identify required resources and deferred targets. |
+| [CoreLyricWindow](#corelyricwindow) | Send a selected vocal passage to another editor with its lyrics. | Read the notes, including those with no lyrics, the alignment groups and a lookup from unit ID to text. |
+| [CoreMigrationSource](#coremigrationsource) | Find blockers before migrating an older score. | Inspect the original, its version, declared assets and migration blockers. |
+| [CoreResourceStructureDiagnostic](#coreresourcestructurediagnostic) | Show where resource declarations in a standalone score are invalid. | Inspect the resource entries and locate structural issues using their diagnostics. |
+| [CoreResourceStructureInspection](#coreresourcestructureinspection) | Show where resource declarations in a standalone score are invalid. | Inspect the resource entries and locate structural issues using their diagnostics. |
+| [CoreSongReferenceInspection](#coresongreferenceinspection) | Check the melody track or lyrics document referenced by a song. | See whether the inspected Song references resolve. |
+| [CoreSpecialTrackReferenceInspection](#corespecialtrackreferenceinspection) | Check a specialized track's references before opening it. | Determine whether its voice, document or other targets resolve. |
+| [CoreSubtitleEditPreview](#coresubtitleeditpreview) | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. |
+| [CoreSubtitlePresenceEditPreview](#coresubtitlepresenceeditpreview) | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. |
+| [CoreTakeGroupDiagnostic](#coretakegroupdiagnostic) | Check takes and the saved comp before switching takes. | Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors. |
+| [CoreTakeGroupInspection](#coretakegroupinspection) | Check takes and the saved comp before switching takes. | Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors. |
+| [CoreTitleEditPreview](#coretitleeditpreview) | Preview a title change before committing the edit. | Compare the before and after identities. For a package, also check the impact on related documents. |
+| [CoreVisitNote](#corevisitnote) | Distinguish repeated appearances of one written note. | Use Visit ID and playback position for each occurrence. Trace its source clip, note ID and original interval through the note. |
+| [CoreVocalReferenceInspection](#corevocalreferenceinspection) | Check lyrics, voices and notes before handing data to a singing application. | See whether the inspected vocal references match their targets in the score. |
+| [CoreWindowAlignment](#corewindowalignment) | Show where a singer sustains one syllable across several notes. | Read the original lists of note and lyric-unit IDs, including notes outside the window, and the voice ID when present. |
+| [CoreWindowMidiEvent](#corewindowmidievent) | Inspect simultaneous messages by type, authored channel and target note. | Read the source tick, clip offset, raw fields for the message type and any authored channel, order and target note ID. |
+| [CoreWindowNote](#corewindownote) | Find saved notes sounding in a piano-roll selection. | Read each overlapping note's track, clip, pitch or drum slot and original start and end ticks, including notes that began before the selection. |
+| [CoreWindowPhoneme](#corewindowphoneme) | Pass a timed phoneme to another editor without guessing its pronunciation. | Inspect the symbol and alphabet alongside the unit ID, optional note ID, timing and authored tie order. |
+| [DraftTimeMapEvaluation](#drafttimemapevaluation) | Convert a position in a draft score or project to another clock. | Evaluate the stored time map. Select the entry point for a standalone score or a package. |
+| [evaluate_draft_core_time_map](#evaluate_draft_core_time_map) | Convert a position in a draft score or project to another clock. | Evaluate the stored time map. Select the entry point for a standalone score or a package. |
+| [evaluate_draft_ostfp_time_map](#evaluate_draft_ostfp_time_map) | Convert a position in a draft score or project to another clock. | Evaluate the stored time map. Select the entry point for a standalone score or a package. |
+| [inspect_core](#inspect_core) | Display a score's basic information while retaining its original bytes. | Read a supported Core score's title, version, PPQ and unmodified byte sequence. |
+| [inspect_core_migration_source](#inspect_core_migration_source) | Find blockers before migrating an older score. | Inspect the original, its version, declared assets and migration blockers. |
+| [inspect_native_core_candidate](#inspect_native_core_candidate) | Open a standalone score specifically as Core 6.0.0. | Inspect the header and supported scope, and retrieve the original bytes and basic information. |
+| [inspect_native_core_draft](#inspect_native_core_draft) | Open an early experimental Core document. | Use the reader for the draft identifier to obtain the original bytes and a score overview. |
+| [inspect_supplied_core_resource](#inspect_supplied_core_resource) | Check that a received file matches a standalone score resource by ID | Read the saved URI and the digest of the supplied bytes. A pin mismatch raises a diagnostic. |
+| [NativeHistoryEntry](#nativehistoryentry) | Inspect the edit history stored in a package. | Trace each history entry to its saved target to find inconsistencies. |
+| [NativeHistoryValidation](#nativehistoryvalidation) | Inspect the edit history stored in a package. | Trace each history entry to its saved target to find inconsistencies. |
+| [preview_core_subtitle_addition](#preview_core_subtitle_addition) | Preview adding a subtitle to a song that has none. | Get a preview that can be compared with the original identity. |
+| [preview_core_subtitle_edit](#preview_core_subtitle_edit) | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. |
+| [preview_core_subtitle_removal](#preview_core_subtitle_removal) | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. |
+| [preview_core_title_edit](#preview_core_title_edit) | Preview a title change before committing the edit. | Compare the before and after identities. For a package, also check the impact on related documents. |
+| [read_core_lyric_window](#read_core_lyric_window) | Display the selected track’s lyrics alongside its notes in a vocal editor. | Find overlapping notes and follow the original IDs to see which notes share a syllable. |
+| [read_core_midi_event_window](#read_core_midi_event_window) | Show CC, aftertouch and bend points for a selected clip in a controller lane. | Read each saved MIDI value and its original position within the selected passage. |
+| [read_core_note_window](#read_core_note_window) | Find saved notes sounding in a piano-roll selection. | Read each overlapping note's track, clip, pitch or drum slot and original start and end ticks, including notes that began before the selection. |
+| [read_core_phoneme_window](#read_core_phoneme_window) | Show where a singer starts a consonant before the note. | Get each written phoneme with its complete score interval, clip offset and lyric unit. |
+| [read_core_visit_note_window](#read_core_visit_note_window) | Show the notes selected on each pass through a repeated bar. | For overlapping notes, read the Visit ID, source position, pitch or drum slot and playback start/end ticks after per-track fixed or silent Parts and cuts. |
+| [remove_core_subtitle](#remove_core_subtitle) | Remove a saved subtitle. | Get output with the subtitle field removed. |
+| [replace_candidate_core_title](#replace_candidate_core_title) | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. |
+| [replace_core_subtitle](#replace_core_subtitle) | Correct the wording of an existing subtitle. | Get output containing the replacement subtitle. |
+| [replace_core_title](#replace_core_title) | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. |
+| [set_candidate_core_subtitle](#set_candidate_core_subtitle) | Set a subtitle in a standalone 6.0 score or supported package. | Receive the edited output separately from the original input. |
+| [validate_candidate_core_take_groups](#validate_candidate_core_take_groups) | Check takes and the saved comp before switching takes. | Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors. |
+| [validate_core_interchange](#validate_core_interchange) | Inspect external source material and its targets in a score. | Check original references, digests and targets to identify required resources and deferred targets. |
+| [validate_core_resource_structure](#validate_core_resource_structure) | Show where resource declarations in a standalone score are invalid. | Inspect the resource entries and locate structural issues using their diagnostics. |
+| [validate_core_song_references](#validate_core_song_references) | Check the melody track or lyrics document referenced by a song. | See whether the inspected Song references resolve. |
+| [validate_core_special_track_references](#validate_core_special_track_references) | Check a specialized track's references before opening it. | Determine whether its voice, document or other targets resolve. |
+| [validate_core_take_groups](#validate_core_take_groups) | Check takes and the saved comp before switching takes. | Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors. |
+| [validate_core_vocal_references](#validate_core_vocal_references) | Check lyrics, voices and notes before handing data to a singing application. | See whether the inspected vocal references match their targets in the score. |
+| [validate_native_ostfp_history](#validate_native_ostfp_history) | Inspect the edit history stored in a package. | Trace each history entry to its saved target to find inconsistencies. |
+
 ## add_core_subtitle
 
 [JA](../../../../ja/sdk/reference/python/score.md#add_core_subtitle) · [ES](../../../../es/sdk/reference/python/score.md#add_core_subtitle) · [ZH](../../../../zh/sdk/reference/python/score.md#add_core_subtitle)
@@ -48,11 +103,13 @@ CoreInspection
 
 **Public members**
 
-- `original: ByteSequence`
-- `format: str`
-- `version: str`
-- `title: str`
-- `ppq: int`
+| Declaration | Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `format: str` | — |
+| `version: str` | — |
+| `title: str` | — |
+| `ppq: int` | — |
 
 **Used by** [inspect_core](score.md#inspect_core) · [inspect_native_core_candidate](score.md#inspect_native_core_candidate) · [inspect_native_core_draft](score.md#inspect_native_core_draft) · [open_project](archive.md#open_project)
 
@@ -74,9 +131,11 @@ CoreInterchangeInspection
 
 **Public members**
 
-- `core: CoreInspection`
-- `required_resource_ids: tuple[str, ...]`
-- `deferred_targets: tuple[str, ...]`
+| Declaration | Description |
+|---|---|
+| `core: CoreInspection` | — |
+| `required_resource_ids: tuple[str, ...]` | — |
+| `deferred_targets: tuple[str, ...]` | — |
 
 **Used by** [validate_core_interchange](score.md#validate_core_interchange)
 
@@ -100,9 +159,11 @@ CoreLyricWindow
 
 **Public members**
 
-- `notes: list[CoreWindowNote]`
-- `alignments: list[CoreWindowAlignment]`
-- `unit_text: dict[str, str]`
+| Declaration | Description |
+|---|---|
+| `notes: list[CoreWindowNote]` | — |
+| `alignments: list[CoreWindowAlignment]` | — |
+| `unit_text: dict[str, str]` | — |
 
 **Used by** [read_core_lyric_window](score.md#read_core_lyric_window)
 
@@ -124,16 +185,18 @@ CoreMigrationSource
 
 **Public members**
 
-- `original: ByteSequence`
-- `identity: ArtifactIdentity`
-- `format: str`
-- `version: str`
-- `inventory_status: str`
-- `inspection: CoreInspection | None`
-- `song_reference_diagnostic: Diagnostic | None`
-- `resources: tuple[CoreMigrationResource, ...]`
-- `blockers: tuple[CoreMigrationBlocker, ...]`
-- `special_track_diagnostic: Diagnostic | None`
+| Declaration | Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `identity: ArtifactIdentity` | — |
+| `format: str` | — |
+| `version: str` | — |
+| `inventory_status: str` | — |
+| `inspection: CoreInspection \| None` | — |
+| `song_reference_diagnostic: Diagnostic \| None` | — |
+| `resources: tuple[CoreMigrationResource, ...]` | — |
+| `blockers: tuple[CoreMigrationBlocker, ...]` | — |
+| `special_track_diagnostic: Diagnostic \| None` | — |
 
 **Used by** [inspect_core_migration_source](score.md#inspect_core_migration_source)
 
@@ -155,8 +218,10 @@ CoreResourceStructureDiagnostic
 
 **Public members**
 
-- `pointer: str`
-- `keyword: str`
+| Declaration | Description |
+|---|---|
+| `pointer: str` | — |
+| `keyword: str` | — |
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L231)
 
@@ -176,9 +241,11 @@ CoreResourceStructureInspection
 
 **Public members**
 
-- `core: CoreInspection`
-- `diagnostics: tuple[CoreResourceStructureDiagnostic, ...]`
-- `scope: str`
+| Declaration | Description |
+|---|---|
+| `core: CoreInspection` | — |
+| `diagnostics: tuple[CoreResourceStructureDiagnostic, ...]` | — |
+| `scope: str` | — |
 
 **Used by** [validate_core_resource_structure](score.md#validate_core_resource_structure)
 
@@ -200,8 +267,10 @@ CoreSongReferenceInspection
 
 **Public members**
 
-- `core: CoreInspection`
-- `scope: str`
+| Declaration | Description |
+|---|---|
+| `core: CoreInspection` | — |
+| `scope: str` | — |
 
 **Used by** [validate_core_song_references](score.md#validate_core_song_references)
 
@@ -223,8 +292,10 @@ CoreSpecialTrackReferenceInspection
 
 **Public members**
 
-- `core: CoreInspection`
-- `scope: str`
+| Declaration | Description |
+|---|---|
+| `core: CoreInspection` | — |
+| `scope: str` | — |
 
 **Used by** [validate_core_special_track_references](score.md#validate_core_special_track_references)
 
@@ -246,11 +317,13 @@ CoreSubtitleEditPreview
 
 **Public members**
 
-- `original_identity: ArtifactIdentity`
-- `result_identity: ArtifactIdentity`
-- `previous_subtitle: str`
-- `next_subtitle: str`
-- `changed_pointers: tuple[Literal['/song/subtitle'], ...]`
+| Declaration | Description |
+|---|---|
+| `original_identity: ArtifactIdentity` | — |
+| `result_identity: ArtifactIdentity` | — |
+| `previous_subtitle: str` | — |
+| `next_subtitle: str` | — |
+| `changed_pointers: tuple[Literal['/song/subtitle'], ...]` | — |
 
 **Used by** [preview_core_subtitle_edit](score.md#preview_core_subtitle_edit)
 
@@ -272,11 +345,13 @@ CoreSubtitlePresenceEditPreview
 
 **Public members**
 
-- `original_identity: ArtifactIdentity`
-- `result_identity: ArtifactIdentity`
-- `previous_subtitle: str | None`
-- `next_subtitle: str | None`
-- `changed_pointers: tuple[Literal['/song/subtitle'], ...]`
+| Declaration | Description |
+|---|---|
+| `original_identity: ArtifactIdentity` | — |
+| `result_identity: ArtifactIdentity` | — |
+| `previous_subtitle: str \| None` | — |
+| `next_subtitle: str \| None` | — |
+| `changed_pointers: tuple[Literal['/song/subtitle'], ...]` | — |
 
 **Used by** [preview_core_subtitle_addition](score.md#preview_core_subtitle_addition) · [preview_core_subtitle_removal](score.md#preview_core_subtitle_removal)
 
@@ -298,8 +373,10 @@ CoreTakeGroupDiagnostic
 
 **Public members**
 
-- `code: Literal['invalid-id', 'duplicate-id', 'unresolved-track', 'unresolved-active-comp'] | TakeSelectionDiagnosticCode | TakeGroupReferenceCode | TakeIntervalCode | VisitOverrideCode | ClipChoiceDiagnosticCode`
-- `pointer: str`
+| Declaration | Description |
+|---|---|
+| `code: Literal['invalid-id', 'duplicate-id', 'unresolved-track', 'unresolved-active-comp'] \| TakeSelectionDiagnosticCode \| TakeGroupReferenceCode \| TakeIntervalCode \| VisitOverrideCode \| ClipChoiceDiagnosticCode` | — |
+| `pointer: str` | — |
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1526)
 
@@ -319,9 +396,11 @@ CoreTakeGroupInspection
 
 **Public members**
 
-- `core: CoreInspection`
-- `diagnostics: tuple[CoreTakeGroupDiagnostic, ...]`
-- `scope: str`
+| Declaration | Description |
+|---|---|
+| `core: CoreInspection` | — |
+| `diagnostics: tuple[CoreTakeGroupDiagnostic, ...]` | — |
+| `scope: str` | — |
 
 **Used by** [validate_candidate_core_take_groups](score.md#validate_candidate_core_take_groups) · [validate_core_take_groups](score.md#validate_core_take_groups)
 
@@ -343,11 +422,13 @@ CoreTitleEditPreview
 
 **Public members**
 
-- `original_identity: ArtifactIdentity`
-- `result_identity: ArtifactIdentity`
-- `previous_title: str`
-- `next_title: str`
-- `changed_pointers: tuple[Literal['/song/title'], ...]`
+| Declaration | Description |
+|---|---|
+| `original_identity: ArtifactIdentity` | — |
+| `result_identity: ArtifactIdentity` | — |
+| `previous_title: str` | — |
+| `next_title: str` | — |
+| `changed_pointers: tuple[Literal['/song/title'], ...]` | — |
 
 **Used by** [preview_core_title_edit](score.md#preview_core_title_edit)
 
@@ -375,10 +456,12 @@ CoreVisitNote
 
 **Public members**
 
-- `visit_id: str`
-- `note: CoreWindowNote`
-- `performance_start_tick: int`
-- `performance_end_tick: int`
+| Declaration | Description |
+|---|---|
+| `visit_id: str` | — |
+| `note: CoreWindowNote` | — |
+| `performance_start_tick: int` | — |
+| `performance_end_tick: int` | — |
 
 **Used by** [read_core_visit_note_window](score.md#read_core_visit_note_window)
 
@@ -400,10 +483,12 @@ CoreVocalReferenceInspection
 
 **Public members**
 
-- `core: CoreInspection`
-- `document_ids: tuple[str, ...]`
-- `voice_ids: tuple[str, ...]`
-- `scope: str`
+| Declaration | Description |
+|---|---|
+| `core: CoreInspection` | — |
+| `document_ids: tuple[str, ...]` | — |
+| `voice_ids: tuple[str, ...]` | — |
+| `scope: str` | — |
 
 **Used by** [validate_core_vocal_references](score.md#validate_core_vocal_references)
 
@@ -431,10 +516,12 @@ CoreWindowAlignment
 
 **Public members**
 
-- `id: str`
-- `unit_ids: tuple[str, ...]`
-- `note_ids: tuple[str, ...]`
-- `voice_id: str | None`
+| Declaration | Description |
+|---|---|
+| `id: str` | — |
+| `unit_ids: tuple[str, ...]` | — |
+| `note_ids: tuple[str, ...]` | — |
+| `voice_id: str \| None` | — |
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2016)
 
@@ -460,18 +547,20 @@ CoreWindowMidiEvent
 
 **Public members**
 
-- `id: str`
-- `type: str`
-- `clip_offset_tick: int`
-- `start_tick: int`
-- `order: int | None`
-- `channel: int | None`
-- `target_note_id: str | None`
-- `controller: int | None`
-- `value: int | None`
-- `program: int | None`
-- `value14: int | None`
-- `pitch: int | None`
+| Declaration | Description |
+|---|---|
+| `id: str` | — |
+| `type: str` | — |
+| `clip_offset_tick: int` | — |
+| `start_tick: int` | — |
+| `order: int \| None` | — |
+| `channel: int \| None` | — |
+| `target_note_id: str \| None` | — |
+| `controller: int \| None` | — |
+| `value: int \| None` | — |
+| `program: int \| None` | — |
+| `value14: int \| None` | — |
+| `pitch: int \| None` | — |
 
 **Used by** [read_core_midi_event_window](score.md#read_core_midi_event_window)
 
@@ -493,15 +582,17 @@ CoreWindowNote
 
 **Public members**
 
-- `track_id: str`
-- `clip_id: str`
-- `id: str`
-- `start_tick: int`
-- `end_tick: int`
-- `pitch: int | None`
-- `sound_slot_id: str | None`
-- `velocity: int | None`
-- `probability: float`
+| Declaration | Description |
+|---|---|
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `id: str` | — |
+| `start_tick: int` | — |
+| `end_tick: int` | — |
+| `pitch: int \| None` | — |
+| `sound_slot_id: str \| None` | — |
+| `velocity: int \| None` | — |
+| `probability: float` | — |
 
 **Used by** [read_core_note_window](score.md#read_core_note_window)
 
@@ -529,16 +620,18 @@ CoreWindowPhoneme
 
 **Public members**
 
-- `id: str`
-- `unit_id: str`
-- `alphabet: str`
-- `symbol: str`
-- `clip_offset_tick: int`
-- `start_tick: int`
-- `end_tick: int`
-- `note_id: str | None`
-- `namespace: str | None`
-- `order: int | None`
+| Declaration | Description |
+|---|---|
+| `id: str` | — |
+| `unit_id: str` | — |
+| `alphabet: str` | — |
+| `symbol: str` | — |
+| `clip_offset_tick: int` | — |
+| `start_tick: int` | — |
+| `end_tick: int` | — |
+| `note_id: str \| None` | — |
+| `namespace: str \| None` | — |
+| `order: int \| None` | — |
 
 **Used by** [read_core_phoneme_window](score.md#read_core_phoneme_window)
 
@@ -560,10 +653,12 @@ DraftTimeMapEvaluation
 
 **Public members**
 
-- `map_id: str`
-- `from_clock_id: str`
-- `to_clock_id: str`
-- `coordinate: Fraction`
+| Declaration | Description |
+|---|---|
+| `map_id: str` | — |
+| `from_clock_id: str` | — |
+| `to_clock_id: str` | — |
+| `coordinate: Fraction` | — |
 
 **Used by** [evaluate_draft_core_time_map](score.md#evaluate_draft_core_time_map) · [evaluate_draft_ostfp_time_map](score.md#evaluate_draft_ostfp_time_map)
 
@@ -743,12 +838,14 @@ NativeHistoryEntry
 
 **Public members**
 
-- `id: str`
-- `path: str`
-- `kind: str`
-- `format_version: str`
-- `sha256: str`
-- `byte_length: int`
+| Declaration | Description |
+|---|---|
+| `id: str` | — |
+| `path: str` | — |
+| `kind: str` | — |
+| `format_version: str` | — |
+| `sha256: str` | — |
+| `byte_length: int` | — |
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_native_history.py#L17)
 
@@ -768,8 +865,10 @@ NativeHistoryValidation
 
 **Public members**
 
-- `entries: tuple[NativeHistoryEntry, ...]`
-- `source_history_id: str | None`
+| Declaration | Description |
+|---|---|
+| `entries: tuple[NativeHistoryEntry, ...]` | — |
+| `source_history_id: str \| None` | — |
 
 **Used by** [validate_native_ostfp_history](score.md#validate_native_ostfp_history)
 
@@ -1035,7 +1134,7 @@ replace_candidate_core_title(source: bytes | bytearray, expected: ArtifactIdenti
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_core.py#L196) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../examples/sdk/workshop/rename-score.py#L16)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_core.py#L196) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../examples/sdk/daw-extensions/shared_session.py#L28)
 
 ## replace_core_subtitle
 

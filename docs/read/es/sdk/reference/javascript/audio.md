@@ -11,6 +11,13 @@ Interpretar la expresión y procesar audio
 
 [Índice del lenguaje](README.md)
 
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [interpretExpressionVelocity](#interpretexpressionvelocity) | Usar la expresión para proponer una velocidad MIDI. | Evalúa la velocidad para las condiciones de Expression compatibles. Para editar la nota guardada, usa una operación de escritura. |
+| [renderPortableDspSerial](#renderportabledspserial) | Aplicar ganancia, retardo, recorte duro o saturación suave guardados al audio | Aporta PCM en coma flotante con frecuencia y canales compatibles. Obtén el PCM procesado, la compensación, la cola y, en salidas parciales, los frames completados. |
+| [sampleExpressionSourceLane](#sampleexpressionsourcelane) | Leer un carril de expresión en una posición de la partitura. | Evalúa la pista de automatización compatible según la interpolación guardada antes de aplicar el valor a su destino. |
+| [verifyDraftDspFallbackReplacement](#verifydraftdspfallbackreplacement) | Revisa la sustitución de un render de respaldo de DSP obsoleto. | Compara el respaldo existente con la sustitución propuesta antes de decidir si la aceptas. |
+
 ## interpretExpressionVelocity
 
 [EN](../../../../en/sdk/reference/javascript/audio.md#interpretexpressionvelocity) · [JA](../../../../ja/sdk/reference/javascript/audio.md#interpretexpressionvelocity) · [ZH](../../../../zh/sdk/reference/javascript/audio.md#interpretexpressionvelocity)

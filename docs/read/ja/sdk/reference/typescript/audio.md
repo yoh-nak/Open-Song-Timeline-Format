@@ -11,6 +11,15 @@
 
 [この言語の索引](README.md)
 
+| API | 使う場面 | 得られるもの |
+|---|---|---|
+| [ExpressionVelocityReview](#expressionvelocityreview) | 譜面に書かれた強さと表情指定を合わせて、ノートの発音の強さを決めたい | 対応するExpressionの条件でベロシティを評価できる。元ノートの値を編集する場合は別の書込操作を使う。 |
+| [interpretExpressionVelocity](#interpretexpressionvelocity) | 譜面に書かれた強さと表情指定を合わせて、ノートの発音の強さを決めたい | 対応するExpressionの条件でベロシティを評価できる。元ノートの値を編集する場合は別の書込操作を使う。 |
+| [renderPortableDspSerial](#renderportabledspserial) | 音声に保存済みのゲイン、ディレイ、ハードクリップ、ソフトサチュレーションをかけたい | サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。部分出力の場合は完了フレーム数も確認する。 |
+| [sampleExpressionSourceLane](#sampleexpressionsourcelane) | あるtickで表情カーブが指している値を読みたい | 対応するレーンを保存された補間規則で評価し、演奏先へ適用する前の値を得られる。 |
+| [SerialDspInvocation](#serialdspinvocation) | 直列DSPを実行する前に、渡すPCMの形式と処理の上限を決めたい。 | 実行条件としてサンプルレート、チャンネル数、テールを含めるか、処理フレームや遅延に許す予算を指定できる。 |
+| [verifyDraftDspFallbackReplacement](#verifydraftdspfallbackreplacement) | 古くなったDSPの代替音声を置き換える案を事前点検したい。 | 既存の代替と置換候補の対応を検査し、採用を判断する根拠を得られる。 |
+
 ## ExpressionVelocityReview
 
 [EN](../../../../en/sdk/reference/typescript/audio.md#expressionvelocityreview) · [ES](../../../../es/sdk/reference/typescript/audio.md#expressionvelocityreview) · [ZH](../../../../zh/sdk/reference/typescript/audio.md#expressionvelocityreview)
@@ -123,12 +132,14 @@ SerialDspInvocation
 
 **公開メンバー**
 
-- `sampleRateHz: number`
-- `channels: 1 | 2`
-- `includeTail: boolean`
-- `maxFrames: number`
-- `maxNodeSamples: number`
-- `maxDelaySamples: number`
+| 宣言 | 説明 |
+|---|---|
+| `sampleRateHz: number` | — |
+| `channels: 1 \| 2` | — |
+| `includeTail: boolean` | — |
+| `maxFrames: number` | — |
+| `maxNodeSamples: number` | — |
+| `maxDelaySamples: number` | — |
 
 **この型を使う操作** [renderPortableDspSerial](audio.md#renderportabledspserial)
 

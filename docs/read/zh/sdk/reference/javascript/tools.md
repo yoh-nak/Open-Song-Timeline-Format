@@ -11,6 +11,39 @@
 
 [当前编程语言索引](README.md)
 
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [DraftOstfpScaleHost](#draftostfpscalehost) | 把选区音阶编辑接入宿主的提交和撤销。 | 保留选择时的修订号及项目状态，区分建议与已保存的编辑。 |
+| [DraftVelocityHost](#draftvelocityhost) | 在宿主中管理力度编辑的预览、提交与撤销。 | 让提案绑定到相应项目及修订号，覆盖从选择到撤销的流程。 |
+| [draftVst3ToolDiscoveryId](#draftvst3tooldiscoveryid) | 通过公共接口 ID 发现支持 OSTF 的工具。 | 获取或提供能力描述，核对其大小和内容，按插件声明判断支持哪些操作。 |
+| [encodeDraftScaleContext](#encodedraftscalecontext) | 把选中小节的和弦与音阶交给工具。 | 按原有范围和顺序读取相交的和声事件，然后将上下文编码到提案请求。 |
+| [encodeDraftToolProposalRequest](#encodedrafttoolproposalrequest) | 使用同一约定向不同工具请求编辑提案。 | 将协商的操作和目标发给兼容工具，由宿主提交其接受的提案。 |
+| [inspectDraftCoreCompNoteLinks](#inspectdraftcorecompnotelinks) | 追踪 comp 输出音符来自哪条原始 take。 | 根据 take 与输出音符的对应关系找出需编辑的输出音符。 |
+| [negotiateDraftTool](#negotiatedrafttool) | 在宿主中只显示能编辑当前选区的工具。 | 核对宿主与工具共同支持的版本、操作和目标，选出可用组合。 |
+| [parseDraftNoteSplits](#parsedraftnotesplits) | 接收将长音拆成多次起音的提案。 | 读取每个分段相对原音符的起点、终点与力度。 |
+| [parseDraftScaleAdditions](#parsedraftscaleadditions) | 核对建议的音阶将放在所选小节的什么位置。 | 将建议音阶的 ID、起点与时长同现有布局对照。 |
+| [parseDraftToolDescription](#parsedrafttooldescription) | 通过公共接口 ID 发现支持 OSTF 的工具。 | 获取或提供能力描述，核对其大小和内容，按插件声明判断支持哪些操作。 |
+| [parseDraftToolProposalRequest](#parsedrafttoolproposalrequest) | 使用同一约定向不同工具请求编辑提案。 | 将协商的操作和目标发给兼容工具，由宿主提交其接受的提案。 |
+| [parseDraftVelocityChanges](#parsedraftvelocitychanges) | 查看工具的力度提案将改变哪些音符。 | 对照每个目标音符与建议力度，核实其选区和归属。 |
+| [planDraftVelocityClipEdits](#plandraftvelocityclipedits) | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 |
+| [ProjectSyncClient](#projectsyncclient) | 更新工具的背面视图时,想破坏迟到的回复。 | 只使用与最新通知和订阅相匹配的完整视图,在切断时可以禁用视图。 |
+| [ProjectSyncHost](#projectsynchost) | 我想告诉你确定的编辑到多个工具打开相同的歌曲。 | 提供每份订阅允许的视图,并通知最新修改。编辑和Undo确认时由主机发行。 |
+| [readDraftScaleContext](#readdraftscalecontext) | 把选中小节的和弦与音阶交给工具。 | 按原有范围和顺序读取相交的和声事件，然后将上下文编码到提案请求。 |
+| [resolveDraftCoreCompOutputNotes](#resolvedraftcorecompoutputnotes) | 追踪 comp 输出音符来自哪条原始 take。 | 根据 take 与输出音符的对应关系找出需编辑的输出音符。 |
+| [resolveDraftCoreVelocityCompSpans](#resolvedraftcorevelocitycompspans) | 编辑中途切换 take 的选区内的音符力度。 | 将 comp 的每段区间与所属 take 对应，确定力度编辑范围。 |
+| [resolveDraftVelocityCompSpans](#resolvedraftvelocitycompspans) | 编辑中途切换 take 的选区内的音符力度。 | 将 comp 的每段区间与所属 take 对应，确定力度编辑范围。 |
+| [resolveDraftVelocityOwnerNotes](#resolvedraftvelocityownernotes) | 按所属 take 或轨道拆分待编辑选区。 | 取得各所有者对应的音符和时间区间，避免误改其他声部。 |
+| [resolveDraftVelocityOwnerSpans](#resolvedraftvelocityownerspans) | 按所属 take 或轨道拆分待编辑选区。 | 取得各所有者对应的音符和时间区间，避免误改其他声部。 |
+| [resolveDraftVelocityScope](#resolvedraftvelocityscope) | 按轨道、take 或选区确定可编辑的音符。 | 定位目标 tick 区间与音符，限定力度提案的作用范围。 |
+| [resolveDraftVelocityTargetRange](#resolvedraftvelocitytargetrange) | 按轨道、take 或选区确定可编辑的音符。 | 定位目标 tick 区间与音符，限定力度提案的作用范围。 |
+| [stageDraftNoteSplits](#stagedraftnotesplits) | 给分割音符分配 ID，提交前检查冲突。 | 取得在首个音符保留原 ID、为新增音符分配新 ID 的编辑计划。 |
+| [stageDraftScaleAdditions](#stagedraftscaleadditions) | 添加音阶前检查与现有音阶或其他编辑的冲突。 | 将核对过修订号、ID 和区间重叠的添加提案交给宿主提交。 |
+| [writeDraftCoreCompOutputVelocities](#writedraftcorecompoutputvelocities) | 修改已采纳 comp 输出音符的力度。 | 取得已更新相应输出音符力度的乐谱或项目包。 |
+| [writeDraftCoreNoteSplits](#writedraftcorenotesplits) | 拆分独立乐谱中的已有音符。 | 得到已拆分指定片段内音符的 Core。可为各次起音指定起止位置和力度。 |
+| [writeDraftCoreNoteVelocities](#writedraftcorenotevelocities) | 调整独立乐谱中选定音符的重音。 | 得到更新了指定片段直属音符力度的 Core，音高、起点和时长均保留。 |
+| [writeDraftCoreScaleAdditions](#writedraftcorescaleadditions) | 把已协商的音阶写入歌曲，使其他应用能直接读取。 | 得到已在选中区间添加音阶的乐谱或受支持的项目包。 |
+| [writeDraftCoreVelocityBatch](#writedraftcorevelocitybatch) | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 |
+
 ## DraftOstfpScaleHost
 
 [EN](../../../../en/sdk/reference/javascript/tools.md#draftostfpscalehost) · [JA](../../../../ja/sdk/reference/javascript/tools.md#draftostfpscalehost) · [ES](../../../../es/sdk/reference/javascript/tools.md#draftostfpscalehost)
@@ -29,13 +62,15 @@ DraftOstfpScaleHost
 
 **公开成员**
 
-- `new DraftOstfpScaleHost(source, limits, options)`
-- `instance.snapshot()` — 编辑屏幕显示主持人目前保持的状态和修改。
-- `instance.select(startTick, endTick)` — 选择操作对象,并获得与当时状态相关的选项。
-- `instance.stage(selection, proposal)` — 审查对选择的建议,并在确认之前创建编辑交易。
-- `instance.commit(transaction)` — 准备的编辑与现状相匹配,确定并获得结果。
-- `instance.discard(transaction)` — 取消已确定的编辑草案。
-- `instance.undo()` — 已确定的直前编辑取消并获得恢复后状态。
+| 声明 | 说明 |
+|---|---|
+| `new DraftOstfpScaleHost(source, limits, options)` | — |
+| `instance.snapshot()` | 编辑屏幕显示主持人目前保持的状态和修改。 |
+| `instance.select(startTick, endTick)` | 选择操作对象,并获得与当时状态相关的选项。 |
+| `instance.stage(selection, proposal)` | 审查对选择的建议,并在确认之前创建编辑交易。 |
+| `instance.commit(transaction)` | 准备的编辑与现状相匹配,确定并获得结果。 |
+| `instance.discard(transaction)` | 取消已确定的编辑草案。 |
+| `instance.undo()` | 已确定的直前编辑取消并获得恢复后状态。 |
 
 [声明](../../../../../../sdk/typescript/src/tool-scale-host.ts#L10) · [操作约定](../../API_REFERENCE.md#note-split-editing)
 
@@ -57,13 +92,15 @@ DraftVelocityHost
 
 **公开成员**
 
-- `new DraftVelocityHost(take)`
-- `instance.snapshot()` — 编辑屏幕显示主持人目前保持的状态和修改。
-- `instance.select(noteIds)` — 选择操作对象,并获得与当时状态相关的选项。
-- `instance.stage(selection, changes)` — 审查对选择的建议,并在确认之前创建编辑交易。
-- `instance.commit(transaction)` — 准备的编辑与现状相匹配,确定并获得结果。
-- `instance.discard(transaction)` — 取消已确定的编辑草案。
-- `instance.undo()` — 已确定的直前编辑取消并获得恢复后状态。
+| 声明 | 说明 |
+|---|---|
+| `new DraftVelocityHost(take)` | — |
+| `instance.snapshot()` | 编辑屏幕显示主持人目前保持的状态和修改。 |
+| `instance.select(noteIds)` | 选择操作对象,并获得与当时状态相关的选项。 |
+| `instance.stage(selection, changes)` | 审查对选择的建议,并在确认之前创建编辑交易。 |
+| `instance.commit(transaction)` | 准备的编辑与现状相匹配,确定并获得结果。 |
+| `instance.discard(transaction)` | 取消已确定的编辑草案。 |
+| `instance.undo()` | 已确定的直前编辑取消并获得恢复后状态。 |
 
 [声明](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L368) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft)
 
@@ -301,12 +338,14 @@ ProjectSyncClient
 
 **公开成员**
 
-- `new ProjectSyncClient(initial)`
-- `instance.snapshot` — 新鲜的视野,在新鲜时不可用,或者在关闭后。
-- `instance.notify(notice)` — 应用一个更新的通知,隐藏钢板视图;忽略复制和其他订阅。
-- `instance.readRequest()` — 订阅和最低修订将转移到主机的Snapshot读者。
-- `instance.accept(snapshot)` — 主持人确认权限和编辑范围的提议接受。 只接受完整的回复,如果满足最新的突出更新。
-- `instance.disconnect()` — 隐藏视图并忽略所有迟到的回复这个连接。
+| 声明 | 说明 |
+|---|---|
+| `new ProjectSyncClient(initial)` | — |
+| `instance.snapshot` | 新鲜的视野,在新鲜时不可用,或者在关闭后。 |
+| `instance.notify(notice)` | 应用一个更新的通知,隐藏钢板视图;忽略复制和其他订阅。 |
+| `instance.readRequest()` | 订阅和最低修订将转移到主机的Snapshot读者。 |
+| `instance.accept(snapshot)` | 主持人确认权限和编辑范围的提议接受。 只接受完整的回复,如果满足最新的突出更新。 |
+| `instance.disconnect()` | 隐藏视图并忽略所有迟到的回复这个连接。 |
 
 [声明](../../../../../../sdk/typescript/src/tool-project-sync.ts#L105)
 
@@ -328,14 +367,16 @@ ProjectSyncHost
 
 **公开成员**
 
-- `new ProjectSyncHost(instanceId, views)`
-- `instance.projectRevision`
-- `instance.subscribe(scope)` — 记录主机授权范围,并在一个操作中返回其初始截图。
-- `instance.notice(subscriptionId, afterRevision)` — 返回最新的通讯通知,而不消耗它;呼叫者在音频和UI焦点外进行调查。
-- `instance.read(subscriptionId, minimumRevision)` — 在指定名称空间中保存的检查点下载。 请在当前修订中查看完整的授权观点。
-- `instance.publishCommitted(expectedRevision, views)` — 发布一个承诺编辑或 Undo 的所有项目。否定和拒绝的编辑不应称之为此。
-- `instance.unsubscribe(subscriptionId)` — 取消一份订阅。重新订阅提出新鲜的标识。
-- `instance.close()` — 已使用的 SQLite 存储先关闭连接。 终止所有订阅,并拒绝随后的阅读。
+| 声明 | 说明 |
+|---|---|
+| `new ProjectSyncHost(instanceId, views)` | — |
+| `instance.projectRevision` | — |
+| `instance.subscribe(scope)` | 记录主机授权范围,并在一个操作中返回其初始截图。 |
+| `instance.notice(subscriptionId, afterRevision)` | 返回最新的通讯通知,而不消耗它;呼叫者在音频和UI焦点外进行调查。 |
+| `instance.read(subscriptionId, minimumRevision)` | 在指定名称空间中保存的检查点下载。 请在当前修订中查看完整的授权观点。 |
+| `instance.publishCommitted(expectedRevision, views)` | 发布一个承诺编辑或 Undo 的所有项目。否定和拒绝的编辑不应称之为此。 |
+| `instance.unsubscribe(subscriptionId)` | 取消一份订阅。重新订阅提出新鲜的标识。 |
+| `instance.close()` | 已使用的 SQLite 存储先关闭连接。 终止所有订阅,并拒绝随后的阅读。 |
 
 [声明](../../../../../../sdk/typescript/src/tool-project-sync.ts#L11)
 

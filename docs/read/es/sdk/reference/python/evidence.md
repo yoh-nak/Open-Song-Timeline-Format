@@ -11,6 +11,31 @@ Comprobar capacidades y reproducibilidad
 
 [Índice del lenguaje](README.md)
 
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [author_draft_evidence](#author_draft_evidence) | Adjunta pruebas al proyecto e identifica el material al que se refieren. | Vincula la evidencia a su fuente e indica su función al añadirla al paquete. |
+| [check_implementation_offer](#check_implementation_offer) | Elige una implementación que admita la operación y cumpla las condiciones. | Comprueba los requisitos de una oferta concreta o selecciona la primera que los cumpla todos en el orden declarado. |
+| [describe_capabilities](#describe_capabilities) | Descubre las capacidades del SDK al iniciar la aplicación. | Lee en UTF-8 las operaciones y condiciones declaradas por esta implementación. |
+| [DraftEvidenceVerification](#draftevidenceverification) | Verifica que las pruebas externas corresponden al material indicado. | Compara las identidades de los materiales para confirmar el destino de las pruebas. |
+| [inspect_implementation_profile](#inspect_implementation_profile) | Averigua qué funciones declara admitir otra aplicación. | Examina su perfil y las referencias locales para identificar capacidades candidatas. |
+| [inspect_implementation_profile_evidence](#inspect_implementation_profile_evidence) | Comprueba la estructura y las referencias de las pruebas de una capacidad declarada. | La inspección del grafo sigue las relaciones internas. Para comprobar un perfil de implementación, aporta las pruebas externas. |
+| [inspect_packaged_observation_availability](#inspect_packaged_observation_availability) | Comprueba que están disponibles los recursos usados en una observación de reproducibilidad. | Relaciona las referencias de la observación con las pruebas y consulta qué recursos contiene el paquete. |
+| [PCM_WAVE_S16LE_DECODER](#pcm_wave_s16le_decoder) | Identificar el decodificador usado para una grabación WAVE | Guarda este identificador en decodedAudio.decoderDescription para la profundidad de bits correspondiente. |
+| [PCM_WAVE_S24LE_DECODER](#pcm_wave_s24le_decoder) | Identificar el decodificador usado para una grabación WAVE | Guarda este identificador en decodedAudio.decoderDescription para la profundidad de bits correspondiente. |
+| [PcmComparisonUnavailableError](#pcmcomparisonunavailableerror) | Explicar por qué no se pueden comparar dos grabaciones | Consulta qué difiere entre la frecuencia de muestreo, el número de canales o la cantidad de cuadros, junto con ambos valores. |
+| [recompute_implementation_observation_equality](#recompute_implementation_observation_equality) | Contrasta un informe de reproducibilidad con datos reales. | Evalúa las condiciones de coincidencia con las referencias verificadas. |
+| [recompute_implementation_observation_pcm](#recompute_implementation_observation_pcm) | Medir la diferencia entre grabaciones de distinta profundidad de bits | Compara archivos WAVE de 16 y 24 bits en una misma escala de amplitud para calcular el error máximo o RMS. |
+| [recompute_packaged_observation](#recompute_packaged_observation) | Reproduce una observación del paquete con las pruebas indicadas. | Obtén el resultado recalculado con las referencias del paquete y las fuentes externas aportadas. |
+| [record_packaged_equality_observation](#record_packaged_equality_observation) | Registra si los recursos locales coinciden en la observación actual. | Ejecuta la comparación con las condiciones de la versión fijada y registra el resultado. |
+| [select_offer](#select_offer) | Elige una implementación que admita la operación y cumpla las condiciones. | Comprueba los requisitos de una oferta concreta o selecciona la primera que los cumpla todos en el orden declarado. |
+| [validate_reproducibility_graph](#validate_reproducibility_graph) | Comprueba la estructura y las referencias de las pruebas de una capacidad declarada. | La inspección del grafo sigue las relaciones internas. Para comprobar un perfil de implementación, aporta las pruebas externas. |
+| [verify_draft_evidence](#verify_draft_evidence) | Verifica que las pruebas externas corresponden al material indicado. | Compara las identidades de los materiales para confirmar el destino de las pruebas. |
+| [verify_implementation_observation_bindings](#verify_implementation_observation_bindings) | Comprueba que están disponibles los recursos usados en una observación de reproducibilidad. | Relaciona las referencias de la observación con las pruebas y consulta qué recursos contiene el paquete. |
+| [verify_packaged_pcm_audit](#verify_packaged_pcm_audit) | Examina la auditoría PCM recibida junto con un proyecto. | Verifica los registros de auditoría y su procedencia con el paquete de destino. |
+| [verify_packaged_pcm_audit_origins](#verify_packaged_pcm_audit_origins) | Examina la auditoría PCM recibida junto con un proyecto. | Verifica los registros de auditoría y su procedencia con el paquete de destino. |
+| [verify_pcm_audit_record](#verify_pcm_audit_record) | Verifica el destino y las condiciones de una auditoría de comparación de audio. | Coteja un registro o sus intervalos. La edición de muestras requiere una operación de audio independiente. |
+| [verify_pcm_audit_scope](#verify_pcm_audit_scope) | Verifica el destino y las condiciones de una auditoría de comparación de audio. | Coteja un registro o sus intervalos. La edición de muestras requiere una operación de audio independiente. |
+
 ## author_draft_evidence
 
 [EN](../../../../en/sdk/reference/python/evidence.md#author_draft_evidence) · [JA](../../../../ja/sdk/reference/python/evidence.md#author_draft_evidence) · [ZH](../../../../zh/sdk/reference/python/evidence.md#author_draft_evidence)
@@ -93,9 +118,11 @@ DraftEvidenceVerification
 
 **Miembros públicos**
 
-- `original: ByteSequence`
-- `binding: dict[str, object]`
-- `project: OstfpInspection`
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `binding: dict[str, object]` | — |
+| `project: OstfpInspection` | — |
 
 **Usado por** [verify_draft_evidence](evidence.md#verify_draft_evidence)
 
@@ -219,8 +246,10 @@ PcmComparisonUnavailableError
 
 **Miembros públicos**
 
-- `__init__(self, message, verified_evidence, field, subject, reference)`
-- `to_audit_record(self, *, include_package_identity: bool=True) -> dict[str, object]` — Las condiciones que no pudieron efectuar la comparación sonora se dejan en el registro de auditoría. Describe este cheque local sin incorporar informes originales o bytes de recursos.
+| Declaración | Descripción |
+|---|---|
+| `__init__(self, message, verified_evidence, field, subject, reference)` | — |
+| `to_audit_record(self, *, include_package_identity: bool=True) -> dict[str, object]` | Las condiciones que no pudieron efectuar la comparación sonora se dejan en el registro de auditoría. Describe este cheque local sin incorporar informes originales o bytes de recursos. |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L998) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations)
 

@@ -4,6 +4,8 @@
 
 **Guía de lectura del borrador de desarrollo.** Un instrumento de canto, un efecto o un dispositivo Max for Live puede importar archivos, leer una vista acotada del proyecto, seguir revisiones confirmadas o proponer ediciones. Estas capacidades se negocian por separado cuando corresponde. La lectura es necesaria para la sincronización y las propuestas. Cada extensión puede usar las capacidades que necesita sin declarar conformidad con el perfil de edición de OSTF Tools.
 
+<a id="external-session"></a>
+
 En un DAW sin integración con OSTF, cada extensión puede abrir o guardar archivos OSTF externos. Para compartir cambios en vivo entre productos se requiere un gestor de sesión común, participación explícita y conexiones compatibles. El gestor confirma cambios, notifica a los participantes autorizados y evita sobrescribir ediciones externas. El DAW y la sesión OSTF guardan por separado en este modo. [Borrador de archivos externos y sesiones compartidas](../../../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session)
 
 Los SDK de TypeScript/JavaScript y Python ya ofrecen un gestor de sesión dentro de un proceso, con lectura acotada, edición con control de revisión, deshacer y rehacer, y guardado condicional. Los ejemplos prueban un conflicto con otra conexión SQLite. Quedan pendientes la comunicación entre productos y las conexiones con extensiones reales. [Implementación y ejemplos](../../../../../examples/sdk/daw-extensions/README.md#manage-an-external-session)

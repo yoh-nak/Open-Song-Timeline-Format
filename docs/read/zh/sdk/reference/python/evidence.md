@@ -11,6 +11,31 @@
 
 [当前编程语言索引](README.md)
 
+| API | 使用场景 | 可以获得什么 |
+|---|---|---|
+| [author_draft_evidence](#author_draft_evidence) | 把证据随项目交付，并注明它对应哪份资料。 | 将证据绑定到指定资料，加入包时声明其角色。 |
+| [check_implementation_offer](#check_implementation_offer) | 为所需操作及条件选择合适的实现。 | 对指定能力声明逐项匹配，或按声明顺序选取第一个满足全部要求的选项。 |
+| [describe_capabilities](#describe_capabilities) | 应用启动时查询 SDK 支持哪些音乐编辑或交换操作。 | 以 UTF-8 取得当前语言实现声明的操作及适用条件。 |
+| [DraftEvidenceVerification](#draftevidenceverification) | 核实外部证据是否指向指定资料。 | 通过比对资料标识确认该证据所指的对象。 |
+| [inspect_implementation_profile](#inspect_implementation_profile) | 查询其他应用声明支持的功能。 | 读取实现配置文件及本地引用，了解可能可用的能力。 |
+| [inspect_implementation_profile_evidence](#inspect_implementation_profile_evidence) | 检查支持能力声明的证据结构和引用。 | 图检查处理文档内部关系；检查实现配置文件的证据时，需提供相应外部资料。 |
+| [inspect_packaged_observation_availability](#inspect_packaged_observation_availability) | 确认可复现性观测使用的素材是否齐备。 | 核对观测引用与资料，并查看包内可取得哪些素材。 |
+| [PCM_WAVE_S16LE_DECODER](#pcm_wave_s16le_decoder) | 标记读取 WAVE 录音所用的解码器 | 将对应位深的标识符写入 decodedAudio.decoderDescription。 |
+| [PCM_WAVE_S24LE_DECODER](#pcm_wave_s24le_decoder) | 标记读取 WAVE 录音所用的解码器 | 将对应位深的标识符写入 decodedAudio.decoderDescription。 |
+| [PcmComparisonUnavailableError](#pcmcomparisonunavailableerror) | 说明两段录音无法比较的原因 | 可查看采样率、声道数或比较帧数的哪一项不一致，以及两个输入的各自取值。 |
+| [recompute_implementation_observation_equality](#recompute_implementation_observation_equality) | 用实际数据复核可复现性报告的匹配结论。 | 使用已核实的引用评估指定匹配条件。 |
+| [recompute_implementation_observation_pcm](#recompute_implementation_observation_pcm) | 测量不同位深录音之间的差异 | 以同一振幅刻度比较 16 位和 24 位 WAVE 录音，计算最大误差或均方根误差。 |
+| [recompute_packaged_observation](#recompute_packaged_observation) | 使用指定证据重新验证包内观测。 | 根据包内引用和明确传入的外部资料取得重算结果。 |
+| [record_packaged_equality_observation](#record_packaged_equality_observation) | 验证本地素材是否一致，并记录本次观测。 | 在固定版本支持的条件下执行比较并记录结果。 |
+| [select_offer](#select_offer) | 为所需操作及条件选择合适的实现。 | 对指定能力声明逐项匹配，或按声明顺序选取第一个满足全部要求的选项。 |
+| [validate_reproducibility_graph](#validate_reproducibility_graph) | 检查支持能力声明的证据结构和引用。 | 图检查处理文档内部关系；检查实现配置文件的证据时，需提供相应外部资料。 |
+| [verify_draft_evidence](#verify_draft_evidence) | 核实外部证据是否指向指定资料。 | 通过比对资料标识确认该证据所指的对象。 |
+| [verify_implementation_observation_bindings](#verify_implementation_observation_bindings) | 确认可复现性观测使用的素材是否齐备。 | 核对观测引用与资料，并查看包内可取得哪些素材。 |
+| [verify_packaged_pcm_audit](#verify_packaged_pcm_audit) | 检查随项目交付的 PCM 审核记录。 | 对照目标包核实审核记录及其来源。 |
+| [verify_packaged_pcm_audit_origins](#verify_packaged_pcm_audit_origins) | 检查随项目交付的 PCM 审核记录。 | 对照目标包核实审核记录及其来源。 |
+| [verify_pcm_audit_record](#verify_pcm_audit_record) | 核对音频比较审核的目标和条件。 | 可按记录或目标范围核对；编辑采样需使用专门的音频操作。 |
+| [verify_pcm_audit_scope](#verify_pcm_audit_scope) | 核对音频比较审核的目标和条件。 | 可按记录或目标范围核对；编辑采样需使用专门的音频操作。 |
+
 ## author_draft_evidence
 
 [EN](../../../../en/sdk/reference/python/evidence.md#author_draft_evidence) · [JA](../../../../ja/sdk/reference/python/evidence.md#author_draft_evidence) · [ES](../../../../es/sdk/reference/python/evidence.md#author_draft_evidence)
@@ -93,9 +118,11 @@ DraftEvidenceVerification
 
 **公开成员**
 
-- `original: ByteSequence`
-- `binding: dict[str, object]`
-- `project: OstfpInspection`
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `binding: dict[str, object]` | — |
+| `project: OstfpInspection` | — |
 
 **使用的** [verify_draft_evidence](evidence.md#verify_draft_evidence)
 
@@ -219,8 +246,10 @@ PcmComparisonUnavailableError
 
 **公开成员**
 
-- `__init__(self, message, verified_evidence, field, subject, reference)`
-- `to_audit_record(self, *, include_package_identity: bool=True) -> dict[str, object]` — 将无法进行音频比较的条件留在审计记录中。 描述本地检查,而不包含原始报告或资源字节。
+| 声明 | 说明 |
+|---|---|
+| `__init__(self, message, verified_evidence, field, subject, reference)` | — |
+| `to_audit_record(self, *, include_package_identity: bool=True) -> dict[str, object]` | 将无法进行音频比较的条件留在审计记录中。 描述本地检查,而不包含原始报告或资源字节。 |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L998) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations)
 

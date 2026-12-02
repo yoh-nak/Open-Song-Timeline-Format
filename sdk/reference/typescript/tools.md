@@ -6,6 +6,56 @@
 
 [言語別索引 / Index](README.md)
 
+| API | 使う場面 / When to use | 得られるもの / Outcome |
+|---|---|---|
+| [DraftClipVelocityEdit](#draftclipvelocityedit) | 複数クリップにまたがる強弱の変更をまとめて適用したい | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 |
+| [DraftNoteSplit](#draftnotesplit) | 長い1音を複数の打点に変える提案を受け取りたい | 元ノートに対応する分割片の開始・終了と強さを読み取れる。 |
+| [DraftOstfpScaleHost](#draftostfpscalehost) | 選択範囲のスケール編集をホストの確定・Undoに結び付けたい | 選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。 |
+| [DraftOwnedVelocityChange](#draftownedvelocitychange) | ツールの強弱案がどのノートを変えるか確認したい | 対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。 |
+| [DraftScaleAddition](#draftscaleaddition) | 受け取ったスケール案が、選択小節のどこに配置されるか確認したい | 追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。 |
+| [DraftScalePlacement](#draftscaleplacement) | 受け取ったスケール案が、選択小節のどこに配置されるか確認したい | 追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。 |
+| [DraftSplitNote](#draftsplitnote) | 長い1音を複数の打点に変える提案を受け取りたい | 元ノートに対応する分割片の開始・終了と強さを読み取れる。 |
+| [DraftToolTake](#drafttooltake) | テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい | Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。 |
+| [DraftVelocityChange](#draftvelocitychange) | ツールの強弱案がどのノートを変えるか確認したい | 対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。 |
+| [DraftVelocityCompRegion](#draftvelocitycompregion) | テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい | Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。 |
+| [DraftVelocityHost](#draftvelocityhost) | ホスト側で強弱変更のプレビュー、確定、取り消しを管理したい | プロジェクトと改訂に結び付いた編集案を保持し、選択からUndoまでを扱える。 |
+| [DraftVelocityOwnerNotes](#draftvelocityownernotes) | 選択範囲をテイクやトラックの所有者ごとに分けて編集したい | 所有者別の対象ノートや時間区間を得て、別パートへの誤適用を避けられる。 |
+| [DraftVelocityOwnerSpan](#draftvelocityownerspan) | 選択範囲をテイクやトラックの所有者ごとに分けて編集したい | 所有者別の対象ノートや時間区間を得て、別パートへの誤適用を避けられる。 |
+| [DraftVelocityScopeNote](#draftvelocityscopenote) | トラック・テイク・選択範囲の指定から編集可能なノートを決めたい | 指定対象のtick範囲やノートを特定し、強弱変更の提案対象を絞れる。 |
+| [DraftVelocityWriteTarget](#draftvelocitywritetarget) | 複数クリップにまたがる強弱の変更をまとめて適用したい | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 |
+| [draftVst3ToolDiscoveryId](#draftvst3tooldiscoveryid) | プラグイン名に頼らず、OSTFツールに対応しているかを発見したい | 公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。 |
+| [encodeDraftScaleContext](#encodedraftscalecontext) | 選択した小節のコードとスケールをツールへ渡したい | 区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。 |
+| [encodeDraftToolProposalRequest](#encodedrafttoolproposalrequest) | 異なるツールへ同じ契約で編集案を依頼したい | 合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。 |
+| [inspectDraftCoreCompNoteLinks](#inspectdraftcorecompnotelinks) | Compのどの出力ノートが元テイクのノートに由来するか追いたい | テイクと出力ノートの対応をたどり、編集すべき出力側の対象を特定できる。 |
+| [negotiateDraftTool](#negotiatedrafttool) | 自作ホストで、選択範囲の編集に対応するツールだけを提示したい | ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。 |
+| [parseDraftNoteSplits](#parsedraftnotesplits) | 長い1音を複数の打点に変える提案を受け取りたい | 元ノートに対応する分割片の開始・終了と強さを読み取れる。 |
+| [parseDraftScaleAdditions](#parsedraftscaleadditions) | 受け取ったスケール案が、選択小節のどこに配置されるか確認したい | 追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。 |
+| [parseDraftToolDescription](#parsedrafttooldescription) | プラグイン名に頼らず、OSTFツールに対応しているかを発見したい | 公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。 |
+| [parseDraftToolProposalRequest](#parsedrafttoolproposalrequest) | 異なるツールへ同じ契約で編集案を依頼したい | 合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。 |
+| [parseDraftVelocityChanges](#parsedraftvelocitychanges) | ツールの強弱案がどのノートを変えるか確認したい | 対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。 |
+| [planDraftVelocityClipEdits](#plandraftvelocityclipedits) | 複数クリップにまたがる強弱の変更をまとめて適用したい | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 |
+| [ProjectSyncClient](#projectsyncclient) | Toolの裏側のビューを更新しながら遅延した応答を破棄したい | 最新の通知と購読に一致した完全なビューだけを使い、切断時はビューを無効にできる。 |
+| [ProjectSyncHost](#projectsynchost) | 同じ曲を開いている複数のToolへ確定済みの編集を知らせたい | 購読ごとに許可されたビューを提供し、最新の改訂を知らせる。編集やUndoが確定したときにホストから発行する。 |
+| [ProjectSyncSnapshot](#projectsyncsnapshot) | 表示範囲外の和声などを同じ改訂で読み直したい | 購読IDと改訂に結び付いた読み取り専用のビューを得る。 |
+| [readDraftScaleContext](#readdraftscalecontext) | 選択した小節のコードとスケールをツールへ渡したい | 区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。 |
+| [resolveDraftCoreCompOutputNotes](#resolvedraftcorecompoutputnotes) | Compのどの出力ノートが元テイクのノートに由来するか追いたい | テイクと出力ノートの対応をたどり、編集すべき出力側の対象を特定できる。 |
+| [resolveDraftCoreVelocityCompSpans](#resolvedraftcorevelocitycompspans) | テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい | Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。 |
+| [resolveDraftVelocityCompSpans](#resolvedraftvelocitycompspans) | テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい | Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。 |
+| [resolveDraftVelocityOwnerNotes](#resolvedraftvelocityownernotes) | 選択範囲をテイクやトラックの所有者ごとに分けて編集したい | 所有者別の対象ノートや時間区間を得て、別パートへの誤適用を避けられる。 |
+| [resolveDraftVelocityOwnerSpans](#resolvedraftvelocityownerspans) | 選択範囲をテイクやトラックの所有者ごとに分けて編集したい | 所有者別の対象ノートや時間区間を得て、別パートへの誤適用を避けられる。 |
+| [resolveDraftVelocityScope](#resolvedraftvelocityscope) | トラック・テイク・選択範囲の指定から編集可能なノートを決めたい | 指定対象のtick範囲やノートを特定し、強弱変更の提案対象を絞れる。 |
+| [resolveDraftVelocityTargetRange](#resolvedraftvelocitytargetrange) | トラック・テイク・選択範囲の指定から編集可能なノートを決めたい | 指定対象のtick範囲やノートを特定し、強弱変更の提案対象を絞れる。 |
+| [stageDraftNoteSplits](#stagedraftnotesplits) | ノートの分割案にIDを割り当て、確定前に競合を確認したい | 元のIDを最初の音に残し、追加の音に新しいIDを持たせた編集計画を得られる。 |
+| [stageDraftScaleAdditions](#stagedraftscaleadditions) | 既存スケールや別の編集と衝突しないことを確認してから追加したい | 改訂、ID、区間の重なりを確認した追加案をホストの確定処理に渡せる。 |
+| [ToolCapabilities](#toolcapabilities) | 自作ホストで、選択範囲の編集に対応するツールだけを提示したい | ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。 |
+| [ToolOperation](#tooloperation) | 自作ホストで、選択範囲の編集に対応するツールだけを提示したい | ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。 |
+| [ToolProposalRequest](#toolproposalrequest) | 異なるツールへ同じ契約で編集案を依頼したい | 合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。 |
+| [writeDraftCoreCompOutputVelocities](#writedraftcorecompoutputvelocities) | テイク編集で採用したCompの出力ノートに強弱を付けたい | 対応する出力ノートのベロシティを変更した譜面・パッケージを得られる。 |
+| [writeDraftCoreNoteSplits](#writedraftcorenotesplits) | 単体の.ostf譜面で、長い1音を刻んで途中に休符を入れたい | 指定したクリップ内のノートを分割したCoreを取得できる。打点ごとに開始・終了・強さを指定する。 |
+| [writeDraftCoreNoteVelocities](#writedraftcorenotevelocities) | 単体の.ostf譜面で、選択した音だけアクセントを強めたり弱めたりしたい | 指定クリップに直接属するノートのベロシティを変更したCoreを得る。音高、開始位置、長さを保って強弱を編集できる。 |
+| [writeDraftCoreScaleAdditions](#writedraftcorescaleadditions) | 合意したスケールを楽曲に保存し、ツールがない環境でも読みたい | 選択した区間のスケールを追加した譜面または対応パッケージを得られる。 |
+| [writeDraftCoreVelocityBatch](#writedraftcorevelocitybatch) | 複数クリップにまたがる強弱の変更をまとめて適用したい | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 |
+
 ## DraftClipVelocityEdit
 
 **使う場面 / When to use**　複数クリップにまたがる強弱の変更をまとめて適用したい。
@@ -20,10 +70,12 @@ DraftClipVelocityEdit
 
 **公開メンバー / Members**
 
-- `trackId: string`
-- `clipId: string`
-- `selectedNoteIds: readonly string[]`
-- `changes: readonly DraftVelocityChange[]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `trackId: string` | — |
+| `clipId: string` | — |
+| `selectedNoteIds: readonly string[]` | — |
+| `changes: readonly DraftVelocityChange[]` | — |
 
 **この型を使う操作 / Used by** [planDraftVelocityClipEdits](tools.md#plandraftvelocityclipedits) · [writeDraftCoreVelocityBatch](tools.md#writedraftcorevelocitybatch) · [writeOstfpVelocityBatch](archive.md#writeostfpvelocitybatch)
 
@@ -43,8 +95,10 @@ DraftNoteSplit
 
 **公開メンバー / Members**
 
-- `noteId: string`
-- `strokes: readonly { readonly startTick: number; readonly endTick: number; readonly velocity: number }[]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `noteId: string` | — |
+| `strokes: readonly { readonly startTick: number; readonly endTick: number; readonly velocity: number }[]` | — |
 
 **この型を使う操作 / Used by** [parseDraftNoteSplits](tools.md#parsedraftnotesplits)
 
@@ -66,13 +120,15 @@ DraftOstfpScaleHost
 
 **公開メンバー / Members**
 
-- `constructor(source: Uint8Array, limits: OstfpLimits, options: { readonly candidate?: boolean } = {}): DraftOstfpScaleHost`
-- `snapshot(): { revision: number; archive: ByteSequence; }` — 編集画面に、ホストが現在保持している状態と改訂を表示する。
-- `select(startTick: number, endTick: number): Promise<ScaleSelection>` — 操作対象を選び、その時点の状態に結び付いた選択を取得する。
-- `stage(selection: ScaleSelection, proposal: Uint8Array): Promise<object>` — 選択に対する提案を検査し、確定前の編集トランザクションを作る。
-- `commit(transaction: object): { revision: number; archive: ByteSequence; }` — 用意した編集を現在の状態と照合して確定し、その結果を得る。
-- `discard(transaction: object): boolean` — 確定前の編集案を取り下げる。
-- `undo(): { revision: number; archive: ByteSequence; }` — 確定した直前の編集を取り消して復元後の状態を得る。
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `constructor(source: Uint8Array, limits: OstfpLimits, options: { readonly candidate?: boolean } = {}): DraftOstfpScaleHost` | — |
+| `snapshot(): { revision: number; archive: ByteSequence; }` | 編集画面に、ホストが現在保持している状態と改訂を表示する。 |
+| `select(startTick: number, endTick: number): Promise<ScaleSelection>` | 操作対象を選び、その時点の状態に結び付いた選択を取得する。 |
+| `stage(selection: ScaleSelection, proposal: Uint8Array): Promise<object>` | 選択に対する提案を検査し、確定前の編集トランザクションを作る。 |
+| `commit(transaction: object): { revision: number; archive: ByteSequence; }` | 用意した編集を現在の状態と照合して確定し、その結果を得る。 |
+| `discard(transaction: object): boolean` | 確定前の編集案を取り下げる。 |
+| `undo(): { revision: number; archive: ByteSequence; }` | 確定した直前の編集を取り消して復元後の状態を得る。 |
 
 [宣言 / Source](../../../sdk/typescript/src/tool-scale-host.ts#L10) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing)
 
@@ -90,7 +146,9 @@ DraftOwnedVelocityChange
 
 **公開メンバー / Members**
 
-- `change: DraftVelocityChange`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `change: DraftVelocityChange` | — |
 
 **この型を使う操作 / Used by** [planDraftVelocityClipEdits](tools.md#plandraftvelocityclipedits)
 
@@ -110,11 +168,13 @@ DraftScaleAddition
 
 **公開メンバー / Members**
 
-- `id: string`
-- `start: number`
-- `duration: number`
-- `tonic: { readonly step: string; readonly alter: number }`
-- `intervals: readonly number[]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `id: string` | — |
+| `start: number` | — |
+| `duration: number` | — |
+| `tonic: { readonly step: string; readonly alter: number }` | — |
+| `intervals: readonly number[]` | — |
 
 **この型を使う操作 / Used by** [parseDraftScaleAdditions](tools.md#parsedraftscaleadditions) · [stageDraftScaleAdditions](tools.md#stagedraftscaleadditions)
 
@@ -134,9 +194,11 @@ DraftScalePlacement
 
 **公開メンバー / Members**
 
-- `id: string`
-- `start: number`
-- `duration: number`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `id: string` | — |
+| `start: number` | — |
+| `duration: number` | — |
 
 **この型を使う操作 / Used by** [readDraftScaleContext](tools.md#readdraftscalecontext) · [stageDraftScaleAdditions](tools.md#stagedraftscaleadditions)
 
@@ -156,9 +218,11 @@ DraftSplitNote
 
 **公開メンバー / Members**
 
-- `noteId: string`
-- `startTick: number`
-- `endTick: number`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `noteId: string` | — |
+| `startTick: number` | — |
+| `endTick: number` | — |
 
 **この型を使う操作 / Used by** [parseDraftNoteSplits](tools.md#parsedraftnotesplits) · [stageDraftNoteSplits](tools.md#stagedraftnotesplits)
 
@@ -178,10 +242,12 @@ DraftToolTake
 
 **公開メンバー / Members**
 
-- `trackId: string`
-- `clipId: string`
-- `takeId: string`
-- `notes: readonly { readonly id: string; readonly velocity?: number; readonly velocityDeviation?: number; readonly [field: string]: unknown; }[]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `trackId: string` | — |
+| `clipId: string` | — |
+| `takeId: string` | — |
+| `notes: readonly { readonly id: string; readonly velocity?: number; readonly velocityDeviation?: number; readonly [field: string]: unknown; }[]` | — |
 
 **この型を使う操作 / Used by** [writeDraftCoreNoteVelocities](tools.md#writedraftcorenotevelocities) · [writeOstfpNoteVelocities](archive.md#writeostfpnotevelocities)
 
@@ -201,9 +267,11 @@ DraftVelocityChange
 
 **公開メンバー / Members**
 
-- `noteId: string`
-- `before: number | null`
-- `after: number`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `noteId: string` | — |
+| `before: number \| null` | — |
+| `after: number` | — |
 
 **この型を使う操作 / Used by** [parseDraftVelocityChanges](tools.md#parsedraftvelocitychanges) · [writeDraftCoreCompOutputVelocities](tools.md#writedraftcorecompoutputvelocities) · [writeDraftCoreNoteVelocities](tools.md#writedraftcorenotevelocities) · [writeOstfpCompOutputVelocities](archive.md#writeostfpcompoutputvelocities) · [writeOstfpNoteVelocities](archive.md#writeostfpnotevelocities)
 
@@ -241,13 +309,15 @@ DraftVelocityHost
 
 **公開メンバー / Members**
 
-- `constructor(take: DraftToolTake): DraftVelocityHost`
-- `snapshot(): { revision: number; take: DraftToolTake; }` — 編集画面に、ホストが現在保持している状態と改訂を表示する。
-- `select(noteIds: readonly string[]): Selection` — 操作対象を選び、その時点の状態に結び付いた選択を取得する。
-- `stage(selection: Selection, changes: readonly DraftVelocityChange[]): object` — 選択に対する提案を検査し、確定前の編集トランザクションを作る。
-- `commit(transaction: object): { revision: number; take: DraftToolTake; }` — 用意した編集を現在の状態と照合して確定し、その結果を得る。
-- `discard(transaction: object): boolean` — 確定前の編集案を取り下げる。
-- `undo(): { revision: number; take: DraftToolTake; }` — 確定した直前の編集を取り消して復元後の状態を得る。
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `constructor(take: DraftToolTake): DraftVelocityHost` | — |
+| `snapshot(): { revision: number; take: DraftToolTake; }` | 編集画面に、ホストが現在保持している状態と改訂を表示する。 |
+| `select(noteIds: readonly string[]): Selection` | 操作対象を選び、その時点の状態に結び付いた選択を取得する。 |
+| `stage(selection: Selection, changes: readonly DraftVelocityChange[]): object` | 選択に対する提案を検査し、確定前の編集トランザクションを作る。 |
+| `commit(transaction: object): { revision: number; take: DraftToolTake; }` | 用意した編集を現在の状態と照合して確定し、その結果を得る。 |
+| `discard(transaction: object): boolean` | 確定前の編集案を取り下げる。 |
+| `undo(): { revision: number; take: DraftToolTake; }` | 確定した直前の編集を取り消して復元後の状態を得る。 |
 
 [宣言 / Source](../../../sdk/typescript/src/tool-velocity-host.ts#L368) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft)
 
@@ -265,8 +335,10 @@ DraftVelocityOwnerNotes
 
 **公開メンバー / Members**
 
-- `notes: readonly DraftVelocityScopeNote[]`
-- `selectedNoteIds?: readonly string[]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `notes: readonly DraftVelocityScopeNote[]` | — |
+| `selectedNoteIds?: readonly string[]` | — |
 
 **この型を使う操作 / Used by** [resolveDraftVelocityOwnerNotes](tools.md#resolvedraftvelocityownernotes)
 
@@ -286,11 +358,13 @@ DraftVelocityOwnerSpan
 
 **公開メンバー / Members**
 
-- `startTick: number`
-- `endTick: number`
-- `trackId: string`
-- `clipId: string`
-- `takeId: string`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `startTick: number` | — |
+| `endTick: number` | — |
+| `trackId: string` | — |
+| `clipId: string` | — |
+| `takeId: string` | — |
 
 **この型を使う操作 / Used by** [resolveDraftCoreVelocityCompSpans](tools.md#resolvedraftcorevelocitycompspans) · [resolveDraftVelocityCompSpans](tools.md#resolvedraftvelocitycompspans) · [resolveDraftVelocityOwnerNotes](tools.md#resolvedraftvelocityownernotes) · [resolveDraftVelocityOwnerSpans](tools.md#resolvedraftvelocityownerspans)
 
@@ -310,9 +384,11 @@ DraftVelocityScopeNote
 
 **公開メンバー / Members**
 
-- `id: string`
-- `startTick: number`
-- `velocity?: number | null`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `id: string` | — |
+| `startTick: number` | — |
+| `velocity?: number \| null` | — |
 
 **この型を使う操作 / Used by** [resolveDraftVelocityScope](tools.md#resolvedraftvelocityscope)
 
@@ -332,8 +408,10 @@ DraftVelocityWriteTarget
 
 **公開メンバー / Members**
 
-- `targetTrackId: string`
-- `targetClipId: string`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `targetTrackId: string` | — |
+| `targetClipId: string` | — |
 
 **この型を使う操作 / Used by** [planDraftVelocityClipEdits](tools.md#plandraftvelocityclipedits)
 
@@ -569,12 +647,14 @@ ProjectSyncClient
 
 **公開メンバー / Members**
 
-- `constructor(initial: ProjectSyncSnapshot): ProjectSyncClient`
-- `get snapshot: ProjectSyncSnapshot | undefined` — A fresh view, unavailable while a refresh is pending or after disconnect.
-- `notify(notice: Omit<ProjectSyncSnapshot, "view">): boolean` — Apply a newer notice and hide the stale view; ignore duplicates and other subscriptions.
-- `readRequest(): Omit<ProjectSyncSnapshot, "view"> | undefined` — The subscription and minimum revision to pass to the host's snapshot reader.
-- `accept(snapshot: ProjectSyncSnapshot): boolean` — ホストが権限と編集範囲を確認した提案を受理する。 Accept a complete reply only if it satisfies the latest outstanding refresh.
-- `disconnect(): void` — Hide the view and ignore all late replies for this connection.
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `constructor(initial: ProjectSyncSnapshot): ProjectSyncClient` | — |
+| `get snapshot: ProjectSyncSnapshot \| undefined` | A fresh view, unavailable while a refresh is pending or after disconnect. |
+| `notify(notice: Omit<ProjectSyncSnapshot, "view">): boolean` | Apply a newer notice and hide the stale view; ignore duplicates and other subscriptions. |
+| `readRequest(): Omit<ProjectSyncSnapshot, "view"> \| undefined` | The subscription and minimum revision to pass to the host's snapshot reader. |
+| `accept(snapshot: ProjectSyncSnapshot): boolean` | ホストが権限と編集範囲を確認した提案を受理する。 Accept a complete reply only if it satisfies the latest outstanding refresh. |
+| `disconnect(): void` | Hide the view and ignore all late replies for this connection. |
 
 [宣言 / Source](../../../sdk/typescript/src/tool-project-sync.ts#L105)
 
@@ -594,14 +674,16 @@ ProjectSyncHost
 
 **公開メンバー / Members**
 
-- `constructor(instanceId: string, views: ReadonlyMap<string, ByteSequence>): ProjectSyncHost`
-- `get projectRevision: number`
-- `subscribe(scope: string): ProjectSyncSnapshot` — Register a host-authorized scope and return its initial snapshot in one operation.
-- `notice(subscriptionId: string, afterRevision: number): Omit<ProjectSyncSnapshot, "view"> | undefined` — Return the latest coalesced notice without consuming it; callers poll outside audio and UI focus.
-- `read(subscriptionId: string, minimumRevision: number): ProjectSyncSnapshot` — 指定の名前空間に保存されたチェックポイントを読み込む。 Read the complete authorized view at the current revision.
-- `publishCommitted(expectedRevision: number, views: ReadonlyMap<string, ByteSequence>): number` — Publish all projections of a committed edit or Undo. No-op and rejected edits must not call this.
-- `unsubscribe(subscriptionId: string): void` — Revoke one subscription. Resubscribing issues a fresh identifier.
-- `close(): void` — 利用が終わったSQLite保存先との接続を閉じる。 End all subscriptions and reject subsequent reads.
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `constructor(instanceId: string, views: ReadonlyMap<string, ByteSequence>): ProjectSyncHost` | — |
+| `get projectRevision: number` | — |
+| `subscribe(scope: string): ProjectSyncSnapshot` | Register a host-authorized scope and return its initial snapshot in one operation. |
+| `notice(subscriptionId: string, afterRevision: number): Omit<ProjectSyncSnapshot, "view"> \| undefined` | Return the latest coalesced notice without consuming it; callers poll outside audio and UI focus. |
+| `read(subscriptionId: string, minimumRevision: number): ProjectSyncSnapshot` | 指定の名前空間に保存されたチェックポイントを読み込む。 Read the complete authorized view at the current revision. |
+| `publishCommitted(expectedRevision: number, views: ReadonlyMap<string, ByteSequence>): number` | Publish all projections of a committed edit or Undo. No-op and rejected edits must not call this. |
+| `unsubscribe(subscriptionId: string): void` | Revoke one subscription. Resubscribing issues a fresh identifier. |
+| `close(): void` | 利用が終わったSQLite保存先との接続を閉じる。 End all subscriptions and reject subsequent reads. |
 
 [宣言 / Source](../../../sdk/typescript/src/tool-project-sync.ts#L11)
 
@@ -619,9 +701,11 @@ ProjectSyncSnapshot
 
 **公開メンバー / Members**
 
-- `subscriptionId: string`
-- `projectRevision: number`
-- `view: ByteSequence`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `subscriptionId: string` | — |
+| `projectRevision: number` | — |
+| `view: ByteSequence` | — |
 
 [宣言 / Source](../../../sdk/typescript/src/tool-project-sync.ts#L4)
 
@@ -839,8 +923,10 @@ ToolCapabilities
 
 **公開メンバー / Members**
 
-- `revisions: readonly number[]`
-- `operations: readonly ToolOperation[]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `revisions: readonly number[]` | — |
+| `operations: readonly ToolOperation[]` | — |
 
 **この型を使う操作 / Used by** [encodeDraftToolProposalRequest](tools.md#encodedrafttoolproposalrequest) · [negotiateDraftTool](tools.md#negotiatedrafttool) · [parseDraftToolDescription](tools.md#parsedrafttooldescription)
 
@@ -860,9 +946,11 @@ ToolOperation
 
 **公開メンバー / Members**
 
-- `operation: string`
-- `target: string`
-- `requiredHostFeatures: readonly string[]`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `operation: string` | — |
+| `target: string` | — |
+| `requiredHostFeatures: readonly string[]` | — |
 
 [宣言 / Source](../../../sdk/typescript/src/tool-negotiation.ts#L6)
 
@@ -880,10 +968,12 @@ ToolProposalRequest
 
 **公開メンバー / Members**
 
-- `revision: number`
-- `operation: string`
-- `target: string`
-- `input: unknown`
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `revision: number` | — |
+| `operation: string` | — |
+| `target: string` | — |
+| `input: unknown` | — |
 
 **この型を使う操作 / Used by** [parseDraftToolProposalRequest](tools.md#parsedrafttoolproposalrequest)
 

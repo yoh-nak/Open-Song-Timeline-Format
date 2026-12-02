@@ -9,6 +9,50 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 [Mapa de Ecosistemas y áreas de API](../../../OVERVIEW.es.md)
 
+<a id="manage-a-shared-ai-connection"></a>
+## Gestionar una conexión de IA compartida
+
+Uso `AiConnectionManager` en el proceso de control de confianza de un DAW, un anfitrión de plugins o una aplicación auxiliar. Un gestor puede servir a varios llamadores, cada uno con su permiso. Primero obtén el consentimiento y negocia las capacidades. El adaptador gestiona la autenticación, la red o la ejecución local y la validación de mensajes y artefactos de Generation Exchange.
+
+| Method | Entradas obligatorias y resultado |
+| --- | --- |
+| `connect` | Cliente, proveedor, punto de acceso, titular, alcance, operaciones, límite de bytes, caducidad en milisegundos Unix y adaptador autorizados. Devuelve un ID local de conexión nuevo sin enviar música. |
+| `submit` | El llamador, la conexión activa, el ID de solicitud, el ID de alcance, la operación aprobada y el [copia inmutable de los bytes](#byte-and-identity-apis). Devuelve el ID de solicitud, el ID de trabajo, la secuencia y el estado del proveedor. Solo se pueden enviar bytes aprobados para este alcance y destino. |
+| `disconnect` | El llamador propietario y el ID de conexión. Revoca la conexión local y sus respuestas pendientes. Los trabajos pueden continuar en el proveedor. |
+| `status` | El llamador propietario, una conexión activa y autorizada al proveedor y alcance originales, y el ID de solicitud. El adaptador busca el trabajo existente con su ID cuando se conoce. No vuelve a enviar la solicitud. |
+| `cancel` | Las mismas entradas de identidad que en `status`, además de un adaptador que admita cancelación. El estado `cancelled` confirma la cancelación. Los demás estados no la confirman. |
+
+Las funciones del proveedor son asíncronas. Los campos de entrada de TypeScript/JavaScript son `clientId`, `providerId`, `endpointId`, `principalId`, `scopeId`, `operations`, `maxBytes` y `expiresAtMs`. Python usa los campos equivalentes en snake_case. `submit(request)` recibe los campos y bytes ya aprobados. Las funciones opcionales `status(requestId, knownJobId)` y `cancel(requestId, knownJobId)` solo actúan sobre trabajos existentes. Los adaptadores validan la identidad del mensaje, los permisos y los errores antes de devolver un estado normalizado. Si no pueden localizar una solicitud sin ID de trabajo, devuelven un fallo sin volver a enviarla.
+
+La aplicación aporta las identidades autenticadas y conserva el gestor dentro de su proceso de confianza. El ID de alcance representa la instancia de proyecto y los datos autorizados que define la aplicación. El gestor comprueba la identidad y el límite de bytes. La aplicación prepara los datos acotados y solicita aprobación. Las respuestas antiguas, ajenas, caducadas o incompatibles se rechazan con `SDK.STALE_ARTIFACT`; los envíos duplicados devuelven `SDK.IDEMPOTENCY_CONFLICT`; las operaciones que el adaptador no ofrece devuelven `SDK.UNSUPPORTED_FORMAT`. Las solicitudes y respuestas inválidas devuelven `SDK.INVALID_ARGUMENT` o `SDK.INVALID_STRUCTURE`. El estado y el registro de consultas permanecen en memoria mientras vive el gestor. Los datos de candidatos, la recuperación persistente y la autenticación se resuelven en las integraciones correspondientes. [Borrador y diagrama](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md#ai-connection-diagram) · [Ejemplos con proveedor simulado](../../../../examples/sdk/daw-extensions/README.md#connect-to-a-mock-ai-provider)
+
+<a id="bind-an-ai-connection-to-generation-exchange"></a>
+### Vincular una conexión de IA a Generation Exchange
+
+Uso `createGenerationExchangeAiAdapter` / `create_generation_exchange_ai_adapter` para conectar un Submit 1.1 inspeccionado y un alcance autorizado con el gestor de IA. Proporciona una [vinculación de Submit inspeccionada](#generation-exchange-11-project-artifacts), el tamaño máximo del mensaje, una función asíncrona vinculada a la conexión autenticada y un generador de IDs nuevos. El alcance y los bytes aprobados deben coincidir con el Submit inspeccionado. El gestor recibe el mensaje Submit completo. La operación figura en el permiso negociado.
+
+El adaptador envía el mensaje una vez y verifica que el Submission, el estado y la cancelación corresponden al hash y al ID de trabajo correctos. Conserva el mismo adaptador para consultar el trabajo tras reconectar. La cancelación puede quedar pendiente hasta que el estado indique `cancelled`. Si se deniega la cancelación, devuelve `SDK.INVALID_ARGUMENT` y un diagnóstico válido sin vista del trabajo devuelve `SDK.UNRESOLVED_RESOURCE`. Una respuesta que no coincide devuelve `SDK.STALE_ARTIFACT`.
+
+Si se intentó el Submit y falta la confirmación local, la función opcional `recoverSubmission` / `recover_submission` recibe el Submit original durante `status`. Devuelve el Submission guardado o reconstruido, o un resultado vacío si no hay coincidencia. Usa `readGenerationProviderSubmission` / `read_generation_provider_submission` en el proveedor para leer la vista duradera como un Submission reproducido, asociado al solicitante autenticado y a los bytes exactos de Submit. Solo lee el punto de control. El cliente coteja el recibo con el mensaje original e identifica el trabajo antes de permitir consultas o cancelaciones. Si no coincide, devuelve `SDK.UNRESOLVED_RESOURCE`. Mantén la recuperación fuera de la ruta normal de Submit para evitar crear trabajos.
+
+La aplicación o el proveedor se encargan de autenticar al proveedor, preparar el OSTFP aprobado, publicar candidatos y recuperar el estado tras reiniciar el cliente. [Proveedores de referencia ejecutables](../../../../examples/sdk/daw-extensions/README.md#exercise-generation-exchange-with-a-local-provider)
+
+<a id="share-an-external-ostf-session"></a>
+## Compartir una sesión OSTF externa
+
+Uso `ExternalOstfSession` en el gestor de confianza cuando varias extensiones deben revisar y actualizar un Core externo en un DAW. Asigna a cada participante su propia suscripción y una vista limitada a los datos autorizados. El llamador valida el formato al abrir y proporciona proyecciones y controladores que verifican alcance y destino, y devuelven un artefacto completo. El gestor asigna una instancia única, autoriza a los participantes y notifica invalidaciones o desconexiones.
+
+| API | Entrada y resultado |
+| --- | --- |
+| Constructor | ID único de instancia, artefacto abierto inmutable, proyector síncrono y escritor opcional vinculado al objeto de almacenamiento. La revisión actual y la guardada empiezan en 1. |
+| `join`, `read`, `notice`, `leave` | El gestor asigna el alcance y los controladores de confianza. Rigen los mismos contratos de vistas y avisos de Project Sync. Revocar la suscripción corta el acceso. |
+| `apply` | Tras confirmar, pasa la suscripción, la revisión de partida exacta, el ID único de propuesta, la operación y sus bytes acotados. Publica nuevas proyecciones cuando la operación devuelve un artefacto completo modificado. |
+| `undo`, `redo`, `exportSnapshot` / `export_snapshot` | Deshacer y rehacer publican nuevas revisiones. Exportar devuelve los bytes exactos y la revisión actual para guardar una copia sin cambiar el destino. |
+| `save`, `savedRevision` / `saved_revision` | Guardar envía al escritor los últimos bytes persistidos y el nuevo artefacto. Devuelve true solo tras el reemplazo condicional atómico. Un fallo conserva la base y la revisión guardada. |
+| `close` | Cierra la sesión, revoca las suscripciones y elimina el historial de deshacer. Al volver a abrir hace falta otro ID de sesión. |
+
+El estado reside en un proceso. En Python se serializan las llamadas. TypeScript/JavaScript admite operaciones y almacenamiento asíncronos, y bloquea cambios solapados. Mantén la E/S fuera del procesamiento de audio. Una revisión antigua, una suscripción cerrada o un guardado condicional fallido devuelve `SDK.STALE_ARTIFACT`. Repetir un ID de propuesta ya aplicado en la revisión actual devuelve `SDK.IDEMPOTENCY_CONFLICT`. Sin escritor condicional, devuelve `SDK.UNSUPPORTED_FORMAT`. Una operación denegada, sin efecto o sin historial para deshacer devuelve `SDK.INVALID_ARGUMENT`. Para importar o guardar con otro nombre, usa los lectores y escritores existentes. Al cambiar el destino, conserva las rutas de recursos del archivo y los enlaces de OSTFP. [Contrato y diagrama](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session) · [Ejemplos Runnable](../../../../examples/sdk/daw-extensions/README.md#manage-an-external-session)
+
 <a id="send-two-channels-to-one-bus"></a>
 ## Enviar dos canales al mismo bus
 

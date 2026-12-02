@@ -10,6 +10,80 @@ Open packages and resolve resources
 
 [Binding index](README.md)
 
+| API | When to use | What you get |
+|---|---|---|
+| [classifyOstfpVersions](#classifyostfpversions) | Choose a reader for the declared score and package versions. | Distinguish recognized version combinations from unsupported ones. |
+| [DecodeOstfpManifest](#decodeostfpmanifest) | Locate a score and its assets using the Manifest in a ZIP. | Use strictly parsed declarations to check member and resource bindings. |
+| [decodeOstfpManifestJson](#decodeostfpmanifestjson) | Locate a score and its assets using the Manifest in a ZIP. | Use strictly parsed declarations to check member and resource bindings. |
+| [identifyOstfpDeclaredVersions](#identifyostfpdeclaredversions) | Choose a reader by inspecting the declared version first. | Read the score version and, for a package, the Manifest version. Inspect content separately. |
+| [identifyOstfScoreVersion](#identifyostfscoreversion) | Choose a reader by inspecting the declared version first. | Read the score version and, for a package, the Manifest version. Inspect content separately. |
+| [InflateOstfpMember](#inflateostfpmember) | Provide a decoder for Deflate-compressed ZIP assets or documents. | Give the reader a function that inflates a member into a buffer of the required size. |
+| [inflateOstfpWithZlib](#inflateostfpwithzlib) | Provide a decoder for Deflate-compressed ZIP assets or documents. | Give the reader a function that inflates a member into a buffer of the required size. |
+| [inspectCandidatePreparedSessionRoute](#inspectcandidatepreparedsessionroute) | Choose a playback route while preparing a session. | Consult the saved route declarations to determine the start position and route. |
+| [inspectOstfpPrefix](#inspectostfpprefix) | Recognize the leading entries of an OSTFP archive during file detection. | Read the recognition result for mimetype and Manifest. Full member verification is a separate operation. |
+| [inspectOstfpReadOnly](#inspectostfpreadonly) | Display a project from a native host's file or stream within a size limit. | Read a snapshot of the supplied range. Host streams can provide a callback for range reads. |
+| [inspectOstfpStoredZip](#inspectostfpstoredzip) | Read scores and assets from a ZIP while checking their headers against their data. | Access inspected members using the entry point for stored ZIP32, Deflate ZIP32 or the supported ZIP64 subset. |
+| [inspectOstfpZip](#inspectostfpzip) | Read scores and assets from a ZIP while checking their headers against their data. | Access inspected members using the entry point for stored ZIP32, Deflate ZIP32 or the supported ZIP64 subset. |
+| [inspectOstfpZip](#inspectostfpzip-1) | Read scores and assets from a ZIP while checking their headers against their data. | Access inspected members using the entry point for stored ZIP32, Deflate ZIP32 or the supported ZIP64 subset. |
+| [inspectOstfpZip32](#inspectostfpzip32) | Read scores and assets from a ZIP while checking their headers against their data. | Access inspected members using the entry point for stored ZIP32, Deflate ZIP32 or the supported ZIP64 subset. |
+| [inspectOstfScoreOverview](#inspectostfscoreoverview) | Build the first timeline or chord-chart view in a C++ host. | Read the title, PPQ, tracks, notes, tempos, authored chords, scales and performance plan. |
+| [inspectSuppliedCoreResource](#inspectsuppliedcoreresource) | Check that a received file matches a standalone score resource by ID | Read the saved URI and the digest of the supplied bytes. A pin mismatch raises a diagnostic. |
+| [OstfChordVoicing](#ostfchordvoicing) | Display the authored voicing of a named chord on a keyboard. | Read the MIDI pitches and any per-note velocities supplied. |
+| [OstfClipOverview](#ostfclipoverview) | Place a clip in an arrangement view and list its notes. | Read the clip ID, start, length and contained notes. |
+| [OstfDirectionOverview](#ostfdirectionoverview) | Display one track's performance directions over time. | Read each direction's position and type and applicable details such as range, phrasing or improvisation. |
+| [OstfEffectiveKeyScale](#ostfeffectivekeyscale) | Display guide notes on a keyboard using the key at the cursor. | Use the resolved tonic and intervals. An unknown or unsupported key yields no value. |
+| [ostfEffectiveKeyScale](#ostfeffectivekeyscale-1) | Display guide notes on a keyboard using the key at the cursor. | Use the resolved tonic and intervals. An unknown or unsupported key yields no value. |
+| [ostfElapsedSampleFrames](#ostfelapsedsampleframes) | Convert a score interval to a buffer length. | Get elapsed frames at the specified sample rate as a reduced fraction. The host chooses rounding. |
+| [ostfElapsedScoreSeconds](#ostfelapsedscoreseconds) | Show a selected passage’s playing time. | Display the seconds elapsed between two score ticks, including tempo changes. At 480 PPQ, one beat at 120 BPM plus one at 60 BPM lasts 1.5 seconds. |
+| [ostfElapsedSourceSampleFrames](#ostfelapsedsourcesampleframes) | Convert a score interval to a buffer length. | Get elapsed frames at the specified sample rate as a reduced fraction. The host chooses rounding. |
+| [OstfHarmonySpan](#ostfharmonyspan) | Draw a chord or scale over its authored duration. | [inspectOstfScoreOverview](#inspectostfscoreoverview) returns a score overview containing `chords` or `scales` entry. Use the start tick and duration to size the span, then display the saved label, pitches and targets. |
+| [OstfHarmonyTarget](#ostfharmonytarget) | Find the chord or track to which a scale applies. | [OstfHarmonySpan](#ostfharmonyspan) The `targets` contains pairs of target types and IDs. For a target of type chord, associate the scale with the chord span carrying the same ID. |
+| [OstfImprovisationOverview](#ostfimprovisationoverview) | Choose which pitches an improvised phrase may use. | [inspectOstfScoreOverview](#inspectostfscoreoverview) returns track performance instructions. Use them to find the source of improvisation pitches and see whether it is required or recommended. The caller uses scale IDs or an explicit tonic and intervals to choose pitches and generate the phrase. |
+| [OstfKeyChangeOverview](#ostfkeychangeoverview) | Show mid-song key changes on a timeline. | Follow each change position and the key effective there. |
+| [OstfKeyOverview](#ostfkeyoverview) | Check how firmly a song's key is specified. | Distinguish the declared states and use any supplied tonic and mode. |
+| [OstfMeterOverview](#ostfmeteroverview) | Draw beat and bar guides across meter changes. | Read the effective position and the time signature's numerator and denominator. |
+| [OstfNoteOverview](#ostfnoteoverview) | Draw pitched notes and drum hits on different lanes. | Read each note's position, duration and destination as a pitch or sound slot. |
+| [OstfpDeclaredVersions](#ostfpdeclaredversions) | Choose a reader by inspecting the declared version first. | Read the score version and, for a package, the Manifest version. Inspect content separately. |
+| [OstfPerformancePlanOverview](#ostfperformanceplanoverview) | Find the order of bars when a song repeats or jumps. | Map score positions to playback order using the Visits and intervals in the saved finite plan. |
+| [OstfPhrasingOverview](#ostfphrasingoverview) | Read phrasing constraints before generating a melody. | Inspect authored length, attack density, contour and motif conditions. |
+| [OstfPitchRangeDirectionOverview](#ostfpitchrangedirectionoverview) | Keep a generated phrase in the specified part's pitch range. | Read the declared lowest and highest pitches and the constraint type. |
+| [OstfpManifestProjection](#ostfpmanifestprojection) | Locate a score and its assets using the Manifest in a ZIP. | Use strictly parsed declarations to check member and resource bindings. |
+| [OstfpMemberDeclaration](#ostfpmemberdeclaration) | Locate one member in a ZIP and inspect its size. | Identify the member by path for reading or comparison with its declaration. |
+| [OstfpPrefixInspection](#ostfpprefixinspection) | Recognize the leading entries of an OSTFP archive during file detection. | Read the recognition result for mimetype and Manifest. Full member verification is a separate operation. |
+| [OstfpPreparedSessionRoute](#ostfppreparedsessionroute) | Choose a playback route while preparing a session. | Consult the saved route declarations to determine the start position and route. |
+| [OstfpReadOnlyInspection](#ostfpreadonlyinspection) | Display a project from a native host's file or stream within a size limit. | Read a snapshot of the supplied range. Host streams can provide a callback for range reads. |
+| [OstfpReadOnlyLimits](#ostfpreadonlylimits) | Bound memory use when opening a large project. | Set limits appropriate to the caller on archive size, member count and decompressed data. |
+| [OstfpReadOnlyScore](#ostfpreadonlyscore) | Pass an embedded score to a read-only viewer. | Check the member and Score header, then access the original score bytes and version family. |
+| [OstfpResourceBinding](#ostfpresourcebinding) | Locate the package asset referenced by a document resource ID. | Follow bindings by document, resource type and ID to find unresolved resources. |
+| [OstfpStoredMember](#ostfpstoredmember) | Locate one member in a ZIP and inspect its size. | Identify the member by path for reading or comparison with its declaration. |
+| [OstfpStoredZipInspection](#ostfpstoredzipinspection) | Read scores and assets from a ZIP while checking their headers against their data. | Access inspected members using the entry point for stored ZIP32, Deflate ZIP32 or the supported ZIP64 subset. |
+| [ostfpUnicode15PathKey](#ostfpunicode15pathkey) | Detect member paths that appear identical across Unicode spellings. | Check accepted path forms and build a comparison key. Use the original path to read the member. |
+| [OstfpUnicodePathKey](#ostfpunicodepathkey) | Detect member paths that appear identical across Unicode spellings. | Check accepted path forms and build a comparison key. Use the original path to read the member. |
+| [OstfpVersionFamily](#ostfpversionfamily) | Choose a reader for the declared score and package versions. | Distinguish recognized version combinations from unsupported ones. |
+| [OstfSampleFrameFraction](#ostfsampleframefraction) | Convert a score interval to a buffer length. | Get elapsed frames at the specified sample rate as a reduced fraction. The host chooses rounding. |
+| [OstfScoreOverview](#ostfscoreoverview) | Build the first timeline or chord-chart view in a C++ host. | Read the title, PPQ, tracks, notes, tempos, authored chords, scales and performance plan. |
+| [OstfSectionOverview](#ostfsectionoverview) | Display song sections such as an intro or chorus on the timeline. | Use the section ID, name, start and length to position its label and range. |
+| [OstfSongScaleOverview](#ostfsongscaleoverview) | Inspect the scale authored for the entire song. | Read its ID, tonic, intervals and optional display name. |
+| [OstfSpecialTrackOverview](#ostfspecialtrackoverview) | Distinguish lyrics and voice tracks from ordinary note tracks. | Identify the specialized track type and its referenced document, voice or track. |
+| [OstfSpelledPitchClass](#ostfspelledpitchclass) | Distinguish enharmonic spellings on a chord chart. | Preserve letter and accidental so C♯ and D♭ can be displayed as written. |
+| [OstfTempoOverview](#ostftempooverview) | Place tempo changes on a tempo track. | Read the starting tick and BPM effective from that position. |
+| [OstfTimelineOverview](#ostftimelineoverview) | Build the song timeline for display. | Place tempo and meter changes, sections and key changes on the same Score tick axis. |
+| [OstfTrackOverview](#ostftrackoverview) | Find the clips belonging to one part in the track list. | Read the track ID, name and associated clips together. |
+| [OstfVendorDirectionOverview](#ostfvendordirectionoverview) | Pass a custom performance direction to a compatible extension. | Identify the direction by namespace, name and optional version. |
+| [OstfVisitOverview](#ostfvisitoverview) | Identify the current pass when playback visits a bar twice. | Use the Visit ID to distinguish the occurrence in playback order. |
+| [OstfVisitPartOverview](#ostfvisitpartoverview) | Inspect a part that changes playing instructions on the second pass. | Read the target track, playing method, declared role and overridden directions for that Visit. |
+| [OstfVisitSegmentOverview](#ostfvisitsegmentoverview) | Map the playback cursor to the score around a jump. | Convert positions using the interval's score start, playback start and length. |
+| [OstfVocalFreedomOverview](#ostfvocalfreedomoverview) | Decide which voice permits changing lyrics or melody during variation. | Read the voice ID, lyric and melody policies, candidate phrase sets and other stored permissions. |
+| [prepareOstfpReadOnlyScore](#prepareostfpreadonlyscore) | Pass an embedded score to a read-only viewer. | Check the member and Score header, then access the original score bytes and version family. |
+| [readOstfpBoundResource](#readostfpboundresource) | Get asset bytes from a document-local resource ID. | Follow the binding by document path, resource type and ID. The Declared variant also checks the source document's declaration. |
+| [readOstfpDeclaredResource](#readostfpdeclaredresource) | Get asset bytes from a document-local resource ID. | Follow the binding by document path, resource type and ID. The Declared variant also checks the source document's declaration. |
+| [readOstfpEmbeddedAsset](#readostfpembeddedasset) | Extract a packaged asset by its Manifest asset ID. | Check the local member declaration and retrieve the asset bytes. |
+| [ReadOstfpRange](#readostfprange) | Display a project from a native host's file or stream within a size limit. | Read a snapshot of the supplied range. Host streams can provide a callback for range reads. |
+| [readOstfpReadOnly](#readostfpreadonly) | Display a project from a native host's file or stream within a size limit. | Read a snapshot of the supplied range. Host streams can provide a callback for range reads. |
+| [SuppliedCoreResource](#suppliedcoreresource) | Check that a received file matches a standalone score resource by ID | Read the saved URI and the digest of the supplied bytes. A pin mismatch raises a diagnostic. |
+| [verifyCandidateCompanionScorePins](#verifycandidatecompanionscorepins) | Check whether sidecars still reference an older score. | Verify the score references in supported Production, Expression, DSP and Prepared Session documents. |
+| [verifyOstfpManifestMembers](#verifyostfpmanifestmembers) | Compare Manifest declarations with actual files before extraction or reuse. | Use verified member bindings to access the score or explicitly bound resources. |
+
 ## classifyOstfpVersions
 
 [JA](../../../../ja/sdk/reference/cpp/archive.md#classifyostfpversions) · [ES](../../../../es/sdk/reference/cpp/archive.md#classifyostfpversions) · [ZH](../../../../zh/sdk/reference/cpp/archive.md#classifyostfpversions)
@@ -350,8 +424,10 @@ struct OstfChordVoicing final
 
 **Public members**
 
-- `std::vector<std::uint8_t> pitches`
-- `std::optional<std::vector<std::optional<std::uint8_t>>> velocities`
+| Declaration | Description |
+|---|---|
+| `std::vector<std::uint8_t> pitches` | — |
+| `std::optional<std::vector<std::optional<std::uint8_t>>> velocities` | — |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L175)
 
@@ -371,13 +447,15 @@ struct OstfClipOverview final
 
 **Public members**
 
-- `std::string id`
-- `std::optional<std::string> name`
-- `std::uint64_t startTick`
-- `std::uint64_t durationTicks`
-- `bool enabled`
-- `std::size_t noteCount`
-- `std::vector<OstfNoteOverview> notes`
+| Declaration | Description |
+|---|---|
+| `std::string id` | — |
+| `std::optional<std::string> name` | — |
+| `std::uint64_t startTick` | — |
+| `std::uint64_t durationTicks` | — |
+| `bool enabled` | — |
+| `std::size_t noteCount` | — |
+| `std::vector<OstfNoteOverview> notes` | — |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L36)
 
@@ -397,17 +475,19 @@ struct OstfDirectionOverview final
 
 **Public members**
 
-- `std::string id`
-- `std::string type`
-- `std::uint64_t startTick`
-- `std::optional<std::uint64_t> durationTicks`
-- `std::optional<std::string> label`
-- `std::optional<std::string> playingRole`
-- `std::optional<OstfPitchRangeDirectionOverview> pitchRange`
-- `std::optional<OstfImprovisationOverview> improvisation`
-- `std::optional<OstfPhrasingOverview> phrasing`
-- `std::optional<OstfVocalFreedomOverview> vocalFreedom`
-- `std::optional<OstfVendorDirectionOverview> vendor`
+| Declaration | Description |
+|---|---|
+| `std::string id` | — |
+| `std::string type` | — |
+| `std::uint64_t startTick` | — |
+| `std::optional<std::uint64_t> durationTicks` | — |
+| `std::optional<std::string> label` | — |
+| `std::optional<std::string> playingRole` | — |
+| `std::optional<OstfPitchRangeDirectionOverview> pitchRange` | — |
+| `std::optional<OstfImprovisationOverview> improvisation` | — |
+| `std::optional<OstfPhrasingOverview> phrasing` | — |
+| `std::optional<OstfVocalFreedomOverview> vocalFreedom` | — |
+| `std::optional<OstfVendorDirectionOverview> vendor` | — |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L91)
 
@@ -427,8 +507,10 @@ struct OstfEffectiveKeyScale final
 
 **Public members**
 
-- `OstfSpelledPitchClass tonic`
-- `std::vector<std::uint8_t> intervals`
+| Declaration | Description |
+|---|---|
+| `OstfSpelledPitchClass tonic` | — |
+| `std::vector<std::uint8_t> intervals` | — |
 
 **Used by** [ostfEffectiveKeyScale](archive.md#ostfeffectivekeyscale-1)
 
@@ -542,16 +624,18 @@ struct OstfHarmonySpan final
 
 **Public members**
 
-- `std::string id`
-- `std::uint64_t startTick`
-- `std::uint64_t durationTicks`
-- `std::optional<std::string> label`
-- `std::vector<OstfHarmonyTarget> targets`
-- `std::optional<OstfSpelledPitchClass> tonic`
-- `std::optional<OstfSpelledPitchClass> root`
-- `std::optional<OstfSpelledPitchClass> bass`
-- `std::vector<std::uint8_t> intervals`
-- `std::optional<OstfChordVoicing> voicing`
+| Declaration | Description |
+|---|---|
+| `std::string id` | — |
+| `std::uint64_t startTick` | — |
+| `std::uint64_t durationTicks` | — |
+| `std::optional<std::string> label` | — |
+| `std::vector<OstfHarmonyTarget> targets` | — |
+| `std::optional<OstfSpelledPitchClass> tonic` | — |
+| `std::optional<OstfSpelledPitchClass> root` | — |
+| `std::optional<OstfSpelledPitchClass> bass` | — |
+| `std::vector<std::uint8_t> intervals` | — |
+| `std::optional<OstfChordVoicing> voicing` | — |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L180)
 
@@ -571,8 +655,10 @@ struct OstfHarmonyTarget final
 
 **Public members**
 
-- `std::string type`
-- `std::string id`
+| Declaration | Description |
+|---|---|
+| `std::string type` | — |
+| `std::string id` | — |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L170)
 
@@ -592,12 +678,14 @@ struct OstfImprovisationOverview final
 
 **Public members**
 
-- `std::string adherence`
-- `std::string sourceType`
-- `std::vector<std::string> scaleIds`
-- `std::optional<OstfSpelledPitchClass> explicitTonic`
-- `std::vector<std::uint8_t> explicitIntervals`
-- `std::optional<std::string> explicitLabel`
+| Declaration | Description |
+|---|---|
+| `std::string adherence` | — |
+| `std::string sourceType` | — |
+| `std::vector<std::string> scaleIds` | — |
+| `std::optional<OstfSpelledPitchClass> explicitTonic` | — |
+| `std::vector<std::uint8_t> explicitIntervals` | — |
+| `std::optional<std::string> explicitLabel` | — |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L57)
 
@@ -617,10 +705,12 @@ struct OstfKeyChangeOverview final
 
 **Public members**
 
-- `std::string id`
-- `std::uint64_t atTick`
-- `OstfKeyOverview key`
-- `std::optional<std::string> label`
+| Declaration | Description |
+|---|---|
+| `std::string id` | — |
+| `std::uint64_t atTick` | — |
+| `OstfKeyOverview key` | — |
+| `std::optional<std::string> label` | — |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L142)
 
@@ -640,10 +730,12 @@ struct OstfKeyOverview final
 
 **Public members**
 
-- `std::string state`
-- `std::optional<OstfSpelledPitchClass> tonic`
-- `std::optional<std::string> mode`
-- `std::optional<std::string> label`
+| Declaration | Description |
+|---|---|
+| `std::string state` | — |
+| `std::optional<OstfSpelledPitchClass> tonic` | — |
+| `std::optional<std::string> mode` | — |
+| `std::optional<std::string> label` | — |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L135)
 
@@ -663,10 +755,12 @@ struct OstfMeterOverview final
 
 **Public members**
 
-- `std::uint64_t atTick`
-- `std::uint8_t numerator`
-- `std::uint8_t denominator`
-- `std::vector<std::uint8_t> beatGroups`
+| Declaration | Description |
+|---|---|
+| `std::uint64_t atTick` | — |
+| `std::uint8_t numerator` | — |
+| `std::uint8_t denominator` | — |
+| `std::vector<std::uint8_t> beatGroups` | — |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L118)
 
@@ -686,14 +780,16 @@ struct OstfNoteOverview final
 
 **Public members**
 
-- `std::string id`
-- `std::int64_t relativeStartTick`
-- `std::uint64_t startTick`
-- `std::uint64_t durationTicks`
-- `std::optional<std::uint8_t> pitch`
-- `std::optional<std::string> soundSlotId`
-- `std::optional<std::uint8_t> velocity`
-- `bool enabled`
+| Declaration | Description |
+|---|---|
+| `std::string id` | — |
+| `std::int64_t relativeStartTick` | — |
+| `std::uint64_t startTick` | — |
+| `std::uint64_t durationTicks` | — |
+| `std::optional<std::uint8_t> pitch` | — |
+| `std::optional<std::string> soundSlotId` | — |
+| `std::optional<std::uint8_t> velocity` | — |
+| `bool enabled` | — |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L25)
 
@@ -713,8 +809,10 @@ struct OstfpDeclaredVersions final
 
 **Public members**
 
-- `std::string packageVersion`
-- `std::string scoreVersion`
+| Declaration | Description |
+|---|---|
+| `std::string packageVersion` | — |
+| `std::string scoreVersion` | — |
 
 **Used by** [identifyOstfpDeclaredVersions](archive.md#identifyostfpdeclaredversions)
 
@@ -736,9 +834,11 @@ struct OstfPerformancePlanOverview final
 
 **Public members**
 
-- `std::string id`
-- `std::string defaultRealization`
-- `std::vector<OstfVisitOverview> visits`
+| Declaration | Description |
+|---|---|
+| `std::string id` | — |
+| `std::string defaultRealization` | — |
+| `std::vector<OstfVisitOverview> visits` | — |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L219)
 
@@ -758,13 +858,15 @@ struct OstfPhrasingOverview final
 
 **Public members**
 
-- `std::string adherence`
-- `std::optional<std::pair<std::uint64_t, std::uint64_t>> phraseLengthTicks`
-- `std::optional<std::pair<double, double>> onsetGroupsPerQuarter`
-- `std::optional<std::string> development`
-- `std::optional<std::string> contour`
-- `std::optional<std::string> energyShape`
-- `std::optional<std::string> motifRef`
+| Declaration | Description |
+|---|---|
+| `std::string adherence` | — |
+| `std::optional<std::pair<std::uint64_t, std::uint64_t>> phraseLengthTicks` | — |
+| `std::optional<std::pair<double, double>> onsetGroupsPerQuarter` | — |
+| `std::optional<std::string> development` | — |
+| `std::optional<std::string> contour` | — |
+| `std::optional<std::string> energyShape` | — |
+| `std::optional<std::string> motifRef` | — |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L66)
 
@@ -784,9 +886,11 @@ struct OstfPitchRangeDirectionOverview final
 
 **Public members**
 
-- `std::uint8_t lowPitch`
-- `std::uint8_t highPitch`
-- `std::string constraint`
+| Declaration | Description |
+|---|---|
+| `std::uint8_t lowPitch` | — |
+| `std::uint8_t highPitch` | — |
+| `std::string constraint` | — |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L46)
 
@@ -806,15 +910,17 @@ struct OstfpManifestProjection final
 
 **Public members**
 
-- `std::string packageFormat`
-- `std::string packageVersion`
-- `std::string scoreFormat`
-- `std::string scoreVersion`
-- `OstfpMemberDeclaration score`
-- `std::vector<OstfpMemberDeclaration> documents`
-- `std::vector<OstfpMemberDeclaration> assets`
-- `std::vector<OstfpMemberDeclaration> history`
-- `std::vector<OstfpResourceBinding> bindings`
+| Declaration | Description |
+|---|---|
+| `std::string packageFormat` | — |
+| `std::string packageVersion` | — |
+| `std::string scoreFormat` | — |
+| `std::string scoreVersion` | — |
+| `OstfpMemberDeclaration score` | — |
+| `std::vector<OstfpMemberDeclaration> documents` | — |
+| `std::vector<OstfpMemberDeclaration> assets` | — |
+| `std::vector<OstfpMemberDeclaration> history` | — |
+| `std::vector<OstfpResourceBinding> bindings` | — |
 
 **Used by** [decodeOstfpManifestJson](archive.md#decodeostfpmanifestjson)
 
@@ -836,15 +942,17 @@ struct OstfpMemberDeclaration final
 
 **Public members**
 
-- `std::string path`
-- `std::string sha256`
-- `std::optional<std::uint64_t> byteLength`
-- `std::string assetId`
-- `std::string purpose`
-- `std::string mediaType`
-- `std::string role`
-- `std::string family`
-- `std::string version`
+| Declaration | Description |
+|---|---|
+| `std::string path` | — |
+| `std::string sha256` | — |
+| `std::optional<std::uint64_t> byteLength` | — |
+| `std::string assetId` | — |
+| `std::string purpose` | — |
+| `std::string mediaType` | — |
+| `std::string role` | — |
+| `std::string family` | — |
+| `std::string version` | — |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_members.hpp#L16)
 
@@ -864,8 +972,10 @@ struct OstfpPrefixInspection final
 
 **Public members**
 
-- `ByteSequence original`
-- `static constexpr std::string_view scope = "local-header-prefix"`
+| Declaration | Description |
+|---|---|
+| `ByteSequence original` | — |
+| `static constexpr std::string_view scope = "local-header-prefix"` | — |
 
 **Used by** [inspectOstfpPrefix](archive.md#inspectostfpprefix)
 
@@ -887,8 +997,10 @@ struct OstfpPreparedSessionRoute final
 
 **Public members**
 
-- `OstfPerformancePlanOverview plan`
-- `std::size_t anchorIndex`
+| Declaration | Description |
+|---|---|
+| `OstfPerformancePlanOverview plan` | — |
+| `std::size_t anchorIndex` | — |
 
 **Used by** [inspectCandidatePreparedSessionRoute](archive.md#inspectcandidatepreparedsessionroute)
 
@@ -910,8 +1022,10 @@ struct OstfpReadOnlyInspection final
 
 **Public members**
 
-- `OstfpDeclaredVersions versions`
-- `std::optional<OstfScoreOverview> overview`
+| Declaration | Description |
+|---|---|
+| `OstfpDeclaredVersions versions` | — |
+| `std::optional<OstfScoreOverview> overview` | — |
 
 **Used by** [inspectOstfpReadOnly](archive.md#inspectostfpreadonly) · [readOstfpReadOnly](archive.md#readostfpreadonly)
 
@@ -933,11 +1047,13 @@ struct OstfpReadOnlyLimits final
 
 **Public members**
 
-- `std::uint64_t archiveBytes`
-- `std::uint64_t members`
-- `std::uint64_t expandedBytes`
-- `std::uint64_t manifestBytes`
-- `std::uint64_t memberBytes`
+| Declaration | Description |
+|---|---|
+| `std::uint64_t archiveBytes` | — |
+| `std::uint64_t members` | — |
+| `std::uint64_t expandedBytes` | — |
+| `std::uint64_t manifestBytes` | — |
+| `std::uint64_t memberBytes` | — |
 
 **Used by** [inspectOstfpReadOnly](archive.md#inspectostfpreadonly) · [readOstfpReadOnly](archive.md#readostfpreadonly)
 
@@ -959,8 +1075,10 @@ struct OstfpReadOnlyScore final
 
 **Public members**
 
-- `OstfpVersionFamily family`
-- `ByteSequence score`
+| Declaration | Description |
+|---|---|
+| `OstfpVersionFamily family` | — |
+| `ByteSequence score` | — |
 
 **Used by** [prepareOstfpReadOnlyScore](archive.md#prepareostfpreadonlyscore)
 
@@ -982,10 +1100,12 @@ struct OstfpResourceBinding final
 
 **Public members**
 
-- `std::string documentPath`
-- `std::string resourceKind`
-- `std::string resourceId`
-- `std::string assetId`
+| Declaration | Description |
+|---|---|
+| `std::string documentPath` | — |
+| `std::string resourceKind` | — |
+| `std::string resourceId` | — |
+| `std::string assetId` | — |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_members.hpp#L28)
 
@@ -1005,10 +1125,12 @@ struct OstfpStoredMember final
 
 **Public members**
 
-- `std::string path`
-- `std::uint64_t dataOffset`
-- `std::uint64_t byteLength`
-- `std::optional<ByteSequence> inflated`
+| Declaration | Description |
+|---|---|
+| `std::string path` | — |
+| `std::uint64_t dataOffset` | — |
+| `std::uint64_t byteLength` | — |
+| `std::optional<ByteSequence> inflated` | — |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_stored_zip.hpp#L12)
 
@@ -1028,11 +1150,13 @@ struct OstfpStoredZipInspection final
 
 **Public members**
 
-- `const ByteSequence original`
-- `const std::vector<OstfpStoredMember> members`
-- `static constexpr std::string_view scope = "stored-zip32"`
-- `ByteSequence readMember(std::string_view path, std::uint64_t maxByteLength) const` — Read the files in the package in the specified path.
-- `ByteSequence readVerifiedMember(std::string_view path, const ArtifactIdentity& expected, std::uint64_t maxByteLength) const` — Following the test conditions, the data of the target ZIP members is collected.
+| Declaration | Description |
+|---|---|
+| `const ByteSequence original` | — |
+| `const std::vector<OstfpStoredMember> members` | — |
+| `static constexpr std::string_view scope = "stored-zip32"` | — |
+| `ByteSequence readMember(std::string_view path, std::uint64_t maxByteLength) const` | Read the files in the package in the specified path. |
+| `ByteSequence readVerifiedMember(std::string_view path, const ArtifactIdentity& expected, std::uint64_t maxByteLength) const` | Following the test conditions, the data of the target ZIP members is collected. |
 
 **Used by** [identifyOstfpDeclaredVersions](archive.md#identifyostfpdeclaredversions) · [inspectCandidatePreparedSessionRoute](archive.md#inspectcandidatepreparedsessionroute) · [inspectOstfpStoredZip](archive.md#inspectostfpstoredzip) · [inspectOstfpZip](archive.md#inspectostfpzip) · [inspectOstfpZip](archive.md#inspectostfpzip-1)
 
@@ -1094,9 +1218,11 @@ enum class OstfpVersionFamily
 
 **Public members**
 
-- `baseline54`
-- `candidate60`
-- `unsupported`
+| Declaration | Description |
+|---|---|
+| `baseline54` | — |
+| `candidate60` | — |
+| `unsupported` | — |
 
 **Used by** [classifyOstfpVersions](archive.md#classifyostfpversions)
 
@@ -1118,8 +1244,10 @@ struct OstfSampleFrameFraction final
 
 **Public members**
 
-- `std::uint64_t numerator`
-- `std::uint64_t denominator`
+| Declaration | Description |
+|---|---|
+| `std::uint64_t numerator` | — |
+| `std::uint64_t denominator` | — |
 
 **Used by** [ostfElapsedSampleFrames](archive.md#ostfelapsedsampleframes) · [ostfElapsedSourceSampleFrames](archive.md#ostfelapsedsourcesampleframes)
 
@@ -1141,18 +1269,20 @@ struct OstfScoreOverview final
 
 **Public members**
 
-- `std::string version`
-- `std::string title`
-- `std::uint32_t ppq`
-- `std::vector<OstfTrackOverview> tracks`
-- `OstfTimelineOverview timeline`
-- `std::optional<std::string> primaryMelodyTrackId`
-- `std::optional<std::string> primaryLyricDocumentId`
-- `std::vector<OstfSpecialTrackOverview> specialTracks`
-- `std::vector<OstfHarmonySpan> chords`
-- `std::vector<OstfHarmonySpan> scales`
-- `std::optional<OstfSongScaleOverview> songScale`
-- `std::vector<OstfPerformancePlanOverview> performancePlans`
+| Declaration | Description |
+|---|---|
+| `std::string version` | — |
+| `std::string title` | — |
+| `std::uint32_t ppq` | — |
+| `std::vector<OstfTrackOverview> tracks` | — |
+| `OstfTimelineOverview timeline` | — |
+| `std::optional<std::string> primaryMelodyTrackId` | — |
+| `std::optional<std::string> primaryLyricDocumentId` | — |
+| `std::vector<OstfSpecialTrackOverview> specialTracks` | — |
+| `std::vector<OstfHarmonySpan> chords` | — |
+| `std::vector<OstfHarmonySpan> scales` | — |
+| `std::optional<OstfSongScaleOverview> songScale` | — |
+| `std::vector<OstfPerformancePlanOverview> performancePlans` | — |
 
 **Used by** [inspectOstfScoreOverview](archive.md#inspectostfscoreoverview) · [ostfEffectiveKeyScale](archive.md#ostfeffectivekeyscale-1) · [ostfElapsedSampleFrames](archive.md#ostfelapsedsampleframes) · [ostfElapsedScoreSeconds](archive.md#ostfelapsedscoreseconds)
 
@@ -1174,11 +1304,13 @@ struct OstfSectionOverview final
 
 **Public members**
 
-- `std::string id`
-- `std::string name`
-- `std::uint64_t startTick`
-- `std::uint64_t durationTicks`
-- `std::optional<std::string> role`
+| Declaration | Description |
+|---|---|
+| `std::string id` | — |
+| `std::string name` | — |
+| `std::uint64_t startTick` | — |
+| `std::uint64_t durationTicks` | — |
+| `std::optional<std::string> role` | — |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L125)
 
@@ -1198,10 +1330,12 @@ struct OstfSongScaleOverview final
 
 **Public members**
 
-- `std::string id`
-- `OstfSpelledPitchClass tonic`
-- `std::vector<std::uint8_t> intervals`
-- `std::optional<std::string> label`
+| Declaration | Description |
+|---|---|
+| `std::string id` | — |
+| `OstfSpelledPitchClass tonic` | — |
+| `std::vector<std::uint8_t> intervals` | — |
+| `std::optional<std::string> label` | — |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L193)
 
@@ -1221,14 +1355,16 @@ struct OstfSpecialTrackOverview final
 
 **Public members**
 
-- `std::string id`
-- `std::string name`
-- `std::string kind`
-- `std::optional<std::string> documentId`
-- `std::optional<std::string> voiceId`
-- `std::optional<std::string> trackId`
-- `std::vector<std::string> voiceIds`
-- `std::vector<std::string> memberTrackIds`
+| Declaration | Description |
+|---|---|
+| `std::string id` | — |
+| `std::string name` | — |
+| `std::string kind` | — |
+| `std::optional<std::string> documentId` | — |
+| `std::optional<std::string> voiceId` | — |
+| `std::optional<std::string> trackId` | — |
+| `std::vector<std::string> voiceIds` | — |
+| `std::vector<std::string> memberTrackIds` | — |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L159)
 
@@ -1248,8 +1384,10 @@ struct OstfSpelledPitchClass final
 
 **Public members**
 
-- `char step`
-- `std::int8_t alter`
+| Declaration | Description |
+|---|---|
+| `char step` | — |
+| `std::int8_t alter` | — |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L52)
 
@@ -1269,8 +1407,10 @@ struct OstfTempoOverview final
 
 **Public members**
 
-- `std::uint64_t atTick`
-- `double bpm`
+| Declaration | Description |
+|---|---|
+| `std::uint64_t atTick` | — |
+| `double bpm` | — |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L113)
 
@@ -1290,13 +1430,15 @@ struct OstfTimelineOverview final
 
 **Public members**
 
-- `std::vector<OstfTempoOverview> tempos`
-- `std::vector<OstfMeterOverview> meters`
-- `std::optional<std::uint64_t> durationTicks`
-- `std::optional<std::uint64_t> barOriginTick`
-- `std::vector<OstfSectionOverview> sections`
-- `std::optional<OstfKeyOverview> initialKey`
-- `std::vector<OstfKeyChangeOverview> keyChanges`
+| Declaration | Description |
+|---|---|
+| `std::vector<OstfTempoOverview> tempos` | — |
+| `std::vector<OstfMeterOverview> meters` | — |
+| `std::optional<std::uint64_t> durationTicks` | — |
+| `std::optional<std::uint64_t> barOriginTick` | — |
+| `std::vector<OstfSectionOverview> sections` | — |
+| `std::optional<OstfKeyOverview> initialKey` | — |
+| `std::vector<OstfKeyChangeOverview> keyChanges` | — |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L149)
 
@@ -1316,11 +1458,13 @@ struct OstfTrackOverview final
 
 **Public members**
 
-- `std::string id`
-- `std::string name`
-- `std::size_t clipCount`
-- `std::vector<OstfClipOverview> clips`
-- `std::vector<OstfDirectionOverview> directions`
+| Declaration | Description |
+|---|---|
+| `std::string id` | — |
+| `std::string name` | — |
+| `std::size_t clipCount` | — |
+| `std::vector<OstfClipOverview> clips` | — |
+| `std::vector<OstfDirectionOverview> directions` | — |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L105)
 
@@ -1340,9 +1484,11 @@ struct OstfVendorDirectionOverview final
 
 **Public members**
 
-- `std::string namespaceId`
-- `std::string name`
-- `std::optional<std::string> version`
+| Declaration | Description |
+|---|---|
+| `std::string namespaceId` | — |
+| `std::string name` | — |
+| `std::optional<std::string> version` | — |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L85)
 
@@ -1362,9 +1508,11 @@ struct OstfVisitOverview final
 
 **Public members**
 
-- `std::string id`
-- `std::vector<OstfVisitSegmentOverview> segments`
-- `std::vector<OstfVisitPartOverview> parts`
+| Declaration | Description |
+|---|---|
+| `std::string id` | — |
+| `std::vector<OstfVisitSegmentOverview> segments` | — |
+| `std::vector<OstfVisitPartOverview> parts` | — |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L213)
 
@@ -1384,10 +1532,12 @@ struct OstfVisitPartOverview final
 
 **Public members**
 
-- `std::string trackId`
-- `std::string realization`
-- `std::optional<std::string> role`
-- `std::optional<std::vector<std::string>> replacesDirectionIds`
+| Declaration | Description |
+|---|---|
+| `std::string trackId` | — |
+| `std::string realization` | — |
+| `std::optional<std::string> role` | — |
+| `std::optional<std::vector<std::string>> replacesDirectionIds` | — |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L206)
 
@@ -1407,9 +1557,11 @@ struct OstfVisitSegmentOverview final
 
 **Public members**
 
-- `std::uint64_t sourceStartTick`
-- `std::uint64_t performanceStartTick`
-- `std::uint64_t durationTicks`
+| Declaration | Description |
+|---|---|
+| `std::uint64_t sourceStartTick` | — |
+| `std::uint64_t performanceStartTick` | — |
+| `std::uint64_t durationTicks` | — |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L200)
 
@@ -1429,12 +1581,14 @@ struct OstfVocalFreedomOverview final
 
 **Public members**
 
-- `std::string voiceId`
-- `std::string textPolicy`
-- `std::string melodyPolicy`
-- `std::string adherence`
-- `std::optional<std::string> vocalizationKind`
-- `std::vector<std::vector<std::string>> candidatePhraseSets`
+| Declaration | Description |
+|---|---|
+| `std::string voiceId` | — |
+| `std::string textPolicy` | — |
+| `std::string melodyPolicy` | — |
+| `std::string adherence` | — |
+| `std::optional<std::string> vocalizationKind` | — |
+| `std::vector<std::vector<std::string>> candidatePhraseSets` | — |
 
 [Declaration](../../../../../../sdk/cpp/include/ostf/ostfp_manifest_json.hpp#L76)
 
@@ -1576,12 +1730,14 @@ struct SuppliedCoreResource final
 
 **Public members**
 
-- `std::string resourceId`
-- `std::string kind`
-- `std::string uri`
-- `std::optional<std::string> declaredSha256`
-- `ArtifactIdentity scoreIdentity`
-- `ArtifactIdentity identity`
+| Declaration | Description |
+|---|---|
+| `std::string resourceId` | — |
+| `std::string kind` | — |
+| `std::string uri` | — |
+| `std::optional<std::string> declaredSha256` | — |
+| `ArtifactIdentity scoreIdentity` | — |
+| `ArtifactIdentity identity` | — |
 
 **Used by** [inspectSuppliedCoreResource](archive.md#inspectsuppliedcoreresource)
 

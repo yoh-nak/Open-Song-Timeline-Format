@@ -10,6 +10,24 @@ Inspect and resume sessions
 
 [Binding index](README.md)
 
+| API | When to use | What you get |
+|---|---|---|
+| [attach_draft_session_snapshot](#attach_draft_session_snapshot) | Prepare the same starting material for all musicians. | Create a prepared session snapshot and attach it to a package while preserving the other members. |
+| [author_baseline_prepared_session](#author_baseline_prepared_session) | Prepare a shared score for session participants using 5.4. | Create a prepared 0.7 snapshot linking participants and score, without specifying a start position. |
+| [author_draft_session_snapshot](#author_draft_session_snapshot) | Prepare the same starting material for all musicians. | Create a prepared session snapshot and attach it to a package while preserving the other members. |
+| [BaselinePreparedSession](#baselinepreparedsession) | Prepare a shared score for session participants using 5.4. | Create a prepared 0.7 snapshot linking participants and score, without specifying a start position. |
+| [commit_baseline_session_state_event](#commit_baseline_session_state_event) | Record session changes and read them back after a restart. | Initialize a history, commit accepted events and retrieve the recorded history. |
+| [DraftSessionSnapshotVerification](#draftsessionsnapshotverification) | Check that a session snapshot refers to this project before playing. | Verify its binding against the supplied materials. |
+| [ExternalOstfSession](#externalostfsession) | Share a song among several extensions in a DAW without OSTF integration. | Use one manager for scoped views, revision-checked edits, Undo and conditional saving. |
+| [initialize_baseline_session_history](#initialize_baseline_session_history) | Record session changes and read them back after a restart. | Initialize a history, commit accepted events and retrieve the recorded history. |
+| [inspect_baseline_session_state_event](#inspect_baseline_session_state_event) | Decide whether to accept a participant's state change. | Check the 0.7 event against the revision held by the host. |
+| [inspect_score_performance_plan_route](#inspect_score_performance_plan_route) | Find the order of bars when a song repeats or jumps. | Map score positions to playback order using the Visits and intervals in the saved finite plan. |
+| [project_draft_session_lifecycle_to_baseline](#project_draft_session_lifecycle_to_baseline) | Let another participant verify a session projected for a 5.4 host. | Reissue the state history in version 0.7. Supply the participant list separately to verify the projection. |
+| [read_baseline_session_history](#read_baseline_session_history) | Record session changes and read them back after a restart. | Initialize a history, commit accepted events and retrieve the recorded history. |
+| [verify_baseline_session_state_history](#verify_baseline_session_state_history) | Verify session state from start and stop records. | For 0.7, derive state from a trusted prepared snapshot and events. For the draft, check authority information authenticated by the host. |
+| [verify_draft_session_lifecycle](#verify_draft_session_lifecycle) | Verify session state from start and stop records. | For 0.7, derive state from a trusted prepared snapshot and events. For the draft, check authority information authenticated by the host. |
+| [verify_draft_session_snapshot](#verify_draft_session_snapshot) | Check that a session snapshot refers to this project before playing. | Verify its binding against the supplied materials. |
+
 ## attach_draft_session_snapshot
 
 [JA](../../../../ja/sdk/reference/python/sessions.md#attach_draft_session_snapshot) · [ES](../../../../es/sdk/reference/python/sessions.md#attach_draft_session_snapshot) · [ZH](../../../../zh/sdk/reference/python/sessions.md#attach_draft_session_snapshot)
@@ -90,13 +108,15 @@ BaselinePreparedSession
 
 **Public members**
 
-- `original: ByteSequence`
-- `original_identity: ArtifactIdentity`
-- `output: ByteSequence`
-- `output_identity: ArtifactIdentity`
-- `score_identity: ArtifactIdentity`
-- `source_archive_identity: ArtifactIdentity`
-- `anchor: dict[str, object]`
+| Declaration | Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `original_identity: ArtifactIdentity` | — |
+| `output: ByteSequence` | — |
+| `output_identity: ArtifactIdentity` | — |
+| `score_identity: ArtifactIdentity` | — |
+| `source_archive_identity: ArtifactIdentity` | — |
+| `anchor: dict[str, object]` | — |
 
 **Used by** [author_baseline_prepared_session](sessions.md#author_baseline_prepared_session)
 
@@ -136,15 +156,53 @@ DraftSessionSnapshotVerification
 
 **Public members**
 
-- `original: ByteSequence`
-- `binding: dict[str, object]`
-- `anchor: dict[str, object]`
-- `visits: tuple[dict[str, object], ...]`
-- `visit_segments: tuple[dict[str, object], ...]`
+| Declaration | Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `binding: dict[str, object]` | — |
+| `anchor: dict[str, object]` | — |
+| `visits: tuple[dict[str, object], ...]` | — |
+| `visit_segments: tuple[dict[str, object], ...]` | — |
 
 **Used by** [verify_draft_session_snapshot](sessions.md#verify_draft_session_snapshot)
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_native_session.py#L251)
+
+## ExternalOstfSession
+
+[JA](../../../../ja/sdk/reference/python/sessions.md#externalostfsession) · [ES](../../../../es/sdk/reference/python/sessions.md#externalostfsession) · [ZH](../../../../zh/sdk/reference/python/sessions.md#externalostfsession)
+
+**When to use**　Share a song among several extensions in a DAW without OSTF integration.
+
+**What you get**　Use one manager for scoped views, revision-checked edits, Undo and conditional saving.
+
+**Relevant part of OSTF**　[DAW extensions](../../../../../OVERVIEW.md#daw-extensions)
+
+Manage a single open external artifact. The caller serializes all calls.
+
+~~~python
+ExternalOstfSession
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `__init__(self, instance_id: str, original: ByteSequence, project: Projector, compare_and_replace: Replace \| None=None) -> None` | — |
+| `revision: int (property)` | — |
+| `saved_revision: int (property)` | — |
+| `join(self, scope: str, edits: Mapping[str, Edit] \| None=None) -> ProjectSyncSnapshot` | Register only the scope and validated operation handlers authorized by the manager. |
+| `notice(self, subscription_id: str, after_revision: int) -> dict[str, str \| int] \| None` | — |
+| `read(self, subscription_id: str, minimum_revision: int) -> ProjectSyncSnapshot` | Read the view authorized for the subscription at the requested revision or newer. |
+| `leave(self, subscription_id: str) -> None` | — |
+| `apply(self, subscription_id: str, revision: int, proposal_id: str, operation: str, payload: ByteSequence) -> int` | Apply an explicitly confirmed proposal through its authorized handler. |
+| `undo(self) -> int` | You can cancel the previous editing and get the status after restoration. Restore the previous successful edit as a new revision. Manager only. |
+| `redo(self) -> int` | Restore an undone edit as a new revision. Manager only. |
+| `export_snapshot(self) -> tuple[int, ByteSequence]` | Return the complete current revision for explicit export. Manager only. |
+| `save(self) -> int` | Save through the bound, atomic compare-and-replace adapter. Manager only. |
+| `close(self) -> None` | Stop the manager and revoke all subscriptions. |
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_external_session.py#L13) · [Operation contract](../../API_REFERENCE.md#share-an-external-ostf-session)
 
 ## initialize_baseline_session_history
 

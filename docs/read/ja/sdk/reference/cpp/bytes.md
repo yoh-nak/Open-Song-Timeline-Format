@@ -11,6 +11,18 @@
 
 [この言語の索引](README.md)
 
+| API | 使う場面 | 得られるもの |
+|---|---|---|
+| [ArtifactIdentity](#artifactidentity) | 別の保存時点や転送先のデータが元のバイト列と同じか照合したい | SHA-256を比較に使える。成果物の識別情報には全体のバイト長も含まれる。 |
+| [ByteError](#byteerror) | 読み込みに失敗したとき、上限超過・不正な入力などの原因に応じて処理を変えたい。 | 安定した診断コードで失敗を分類し、利用者への説明や再試行の条件に使える。 |
+| [ByteSequence](#bytesequence) | 編集で入力バッファーが変わっても、読込時の原本を再利用したい | 上限内で元バイトを保持し、必要な範囲を後から読み出せる。 |
+| [IProjectSyncSource](#iprojectsyncsource) | VST3のToolから最新の許可済みビューを取得したい | 指定改訂以上の読み取り専用ビューを取得する。 |
+| [IProjectSyncTool](#iprojectsynctool) | VST3のToolに購読を接続して改訂を知らせたい | 読み取り元を接続または解除し、確定後に改訂を通知できる。 |
+| [IProjectSyncView](#iprojectsyncview) | 大きな同期ビューを複数回に分けて読みたい | 同じ改訂に固定されたビューからバイト範囲を読み取る。 |
+| [project_sync_source_iid](#project_sync_source_iid) | 購読元のインターフェースを照会したい | 読み取り専用スナップショットの取得に使う試作用IDを得る。 |
+| [project_sync_tool_iid](#project_sync_tool_iid) | VST3の実インスタンスで同期対応を発見したい | 同期インターフェースの照会に使う試作用IDを得る。 |
+| [project_sync_view_iid](#project_sync_view_iid) | 改訂に固定したビューのインターフェースを照会したい | ビューの長さと範囲を読み取るための試作用IDを得る。 |
+
 ## ArtifactIdentity
 
 [EN](../../../../en/sdk/reference/cpp/bytes.md#artifactidentity) · [ES](../../../../es/sdk/reference/cpp/bytes.md#artifactidentity) · [ZH](../../../../zh/sdk/reference/cpp/bytes.md#artifactidentity)
@@ -27,8 +39,10 @@ struct ArtifactIdentity final
 
 **公開メンバー**
 
-- `std::uint64_t byteLength`
-- `std::string sha256`
+| 宣言 | 説明 |
+|---|---|
+| `std::uint64_t byteLength` | — |
+| `std::string sha256` | — |
 
 [宣言](../../../../../../sdk/cpp/include/ostf/byte_sequence.hpp#L19) · [操作の契約](../../API_REFERENCE.md#identity-value)
 
@@ -48,8 +62,10 @@ class ByteError final : public std::runtime_error
 
 **公開メンバー**
 
-- `explicit ByteError(const char* code)`
-- `const char* code() const noexcept` — 処理に失敗した理由を、アプリから判別できるエラーコードで取得する。
+| 宣言 | 説明 |
+|---|---|
+| `explicit ByteError(const char* code)` | — |
+| `const char* code() const noexcept` | 処理に失敗した理由を、アプリから判別できるエラーコードで取得する。 |
 
 [宣言](../../../../../../sdk/cpp/include/ostf/byte_sequence.hpp#L13)
 
@@ -71,13 +87,15 @@ class ByteSequence final
 
 **公開メンバー**
 
-- `using Bytes = std::vector<std::uint8_t>`
-- `static ByteSequence capture(const Bytes& source, std::uint64_t maxByteLength)` — 入力のバイトを上限内で取得し、以後の編集とは独立した原本を保持する。
-- `std::uint64_t byteLength() const noexcept` — 素材や原本のバイト数を調べて、読み出す範囲を決める。
-- `Bytes copyBytes() const` — 保持した内容をシリアライズや比較に使うバイト列として参照する。所有権は宣言に従う。
-- `ArtifactIdentity identify() const` — 同一の原本かを後で照合できるように、長さとハッシュを取得する。 完全なアイデンティティをリンクされたホストプラットフォームの実装を使用して計算します。
-- `Bytes copyRange(std::uint64_t offset, std::uint64_t length, std::uint64_t maxResultBytes) const` — 原本の指定範囲を取り出し、素材の部分読み出しや転送に使う。 結末に空っぽの範囲を含む粘着なしで半開いた間隔をコピーします。
-- `ByteSequence snapshotRange(std::uint64_t offset, std::uint64_t length, std::uint64_t maxResultBytes) const` — 原本の指定範囲を取り出し、素材の部分読み出しや転送に使う。
+| 宣言 | 説明 |
+|---|---|
+| `using Bytes = std::vector<std::uint8_t>` | — |
+| `static ByteSequence capture(const Bytes& source, std::uint64_t maxByteLength)` | 入力のバイトを上限内で取得し、以後の編集とは独立した原本を保持する。 |
+| `std::uint64_t byteLength() const noexcept` | 素材や原本のバイト数を調べて、読み出す範囲を決める。 |
+| `Bytes copyBytes() const` | 保持した内容をシリアライズや比較に使うバイト列として参照する。所有権は宣言に従う。 |
+| `ArtifactIdentity identify() const` | 同一の原本かを後で照合できるように、長さとハッシュを取得する。 完全なアイデンティティをリンクされたホストプラットフォームの実装を使用して計算します。 |
+| `Bytes copyRange(std::uint64_t offset, std::uint64_t length, std::uint64_t maxResultBytes) const` | 原本の指定範囲を取り出し、素材の部分読み出しや転送に使う。 結末に空っぽの範囲を含む粘着なしで半開いた間隔をコピーします。 |
+| `ByteSequence snapshotRange(std::uint64_t offset, std::uint64_t length, std::uint64_t maxResultBytes) const` | 原本の指定範囲を取り出し、素材の部分読み出しや転送に使う。 |
 
 **この型を使う操作** [decodeOstfpManifestJson](archive.md#decodeostfpmanifestjson) · [identifyOstfScoreVersion](archive.md#identifyostfscoreversion) · [inspectOstfpPrefix](archive.md#inspectostfpprefix) · [inspectOstfpReadOnly](archive.md#inspectostfpreadonly) · [inspectOstfpStoredZip](archive.md#inspectostfpstoredzip)
 
@@ -99,7 +117,9 @@ class IProjectSyncSource : public Steinberg::FUnknown
 
 **公開メンバー**
 
-- `virtual Steinberg::tresult PLUGIN_API capture( Steinberg::uint64 minimumRevision, IProjectSyncView** view) = 0` — 入力のバイトを上限内で取得し、以後の編集とは独立した原本を保持する。 成功は、一つの独自のスナップショット参照を返します。撤回された情報源は捕獲を拒否する。
+| 宣言 | 説明 |
+|---|---|
+| `virtual Steinberg::tresult PLUGIN_API capture( Steinberg::uint64 minimumRevision, IProjectSyncView** view) = 0` | 入力のバイトを上限内で取得し、以後の編集とは独立した原本を保持する。 成功は、一つの独自のスナップショット参照を返します。撤回された情報源は捕獲を拒否する。 |
 
 [宣言](../../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp#L24)
 
@@ -119,8 +139,10 @@ class IProjectSyncTool : public Steinberg::FUnknown
 
 **公開メンバー**
 
-- `virtual Steinberg::tresult PLUGIN_API setProjectSyncSource(IProjectSyncSource* source) = 0` — 成功した関連付けは源を保存し、ゼロはそれを解放し、リリースします。
-- `virtual Steinberg::tresult PLUGIN_API projectChanged(Steinberg::uint64 revision) = 0` — 新たな改正が待っている。帰り後、コントロールパス上の視点を読む。
+| 宣言 | 説明 |
+|---|---|
+| `virtual Steinberg::tresult PLUGIN_API setProjectSyncSource(IProjectSyncSource* source) = 0` | 成功した関連付けは源を保存し、ゼロはそれを解放し、リリースします。 |
+| `virtual Steinberg::tresult PLUGIN_API projectChanged(Steinberg::uint64 revision) = 0` | 新たな改正が待っている。帰り後、コントロールパス上の視点を読む。 |
 
 [宣言](../../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp#L31)
 
@@ -140,8 +162,10 @@ class IProjectSyncView : public Steinberg::FUnknown
 
 **公開メンバー**
 
-- `virtual Steinberg::tresult PLUGIN_API describe( Steinberg::uint64* revision, Steinberg::uint64* byteLength) = 0` — 読まれたみ、変えられない許可された視点。通話者は出力バッファーを所有しています。
-- `virtual Steinberg::tresult PLUGIN_API copy( Steinberg::uint64 offset, char* buffer, Steinberg::uint32 length) = 0`
+| 宣言 | 説明 |
+|---|---|
+| `virtual Steinberg::tresult PLUGIN_API describe( Steinberg::uint64* revision, Steinberg::uint64* byteLength) = 0` | 読まれたみ、変えられない許可された視点。通話者は出力バッファーを所有しています。 |
+| `virtual Steinberg::tresult PLUGIN_API copy( Steinberg::uint64 offset, char* buffer, Steinberg::uint32 length) = 0` | — |
 
 [宣言](../../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp#L15)
 

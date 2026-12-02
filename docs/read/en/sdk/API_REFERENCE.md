@@ -9,6 +9,47 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 [Ecosystem map and API areas](../../../OVERVIEW.md)
 
+## Manage a shared AI connection
+
+Use `AiConnectionManager` in the trusted control process of a DAW, plug-in host, or companion application. One manager can serve several callers, with a separate authorized grant for each caller. Obtain consent and negotiate provider capabilities first. The adapter owns provider authentication, the network or local runtime, and validation of Generation Exchange messages and artifacts.
+
+| Method | Required inputs and result |
+| --- | --- |
+| `connect` | Authorized client, provider, endpoint, principal, scope, supported operations, byte limit, expiration (Unix milliseconds), and adapter. Returns a fresh local connection ID. It sends no music data |
+| `submit` | The caller, active connection, and an approved request ID, scope ID, operation and immutable [owned byte snapshot](#byte-and-identity-apis). Returns a provider job snapshot with request ID, job ID, sequence and state. The caller must supply only bytes approved for this scope and destination |
+| `disconnect` | The owning caller and connection ID. Revokes that connection locally, including replies still in flight. Existing jobs can continue at the provider |
+| `status` | The owning caller, an authorized active connection to the original provider and scope, and the known request ID. Asks the adapter to identify the existing job, passing the job ID when known. No new submission is issued |
+| `cancel` | The same identity inputs as `status`, plus a provider adapter that supports cancellation. A returned state of `cancelled` confirms it. Other states do not mean the job was cancelled |
+
+Provider callbacks are asynchronous. In TypeScript/JavaScript, the input fields are `clientId`, `providerId`, `endpointId`, `principalId`, `scopeId`, `operations`, `maxBytes` and `expiresAtMs`. Python uses the equivalent snake_case fields. `submit(request)` receives the approved request fields and bytes. Optional `status(requestId, knownJobId)` and `cancel(requestId, knownJobId)` only act on existing jobs. Adapters must verify message identity, caller permissions and any errors before returning a normalized job snapshot. An adapter unable to look up a request with no known job ID reports failure without re-submitting.
+
+The application supplies authenticated caller identities and must not expose the manager object directly as a plug-in capability. A scope ID represents an application-defined project instance and authorized data range. The manager checks its identity and the byte bound. The application creates the scoped payload and prompts for approval. Old, foreign, expired or conflicting replies are rejected with `SDK.STALE_ARTIFACT`, duplicated submissions with `SDK.IDEMPOTENCY_CONFLICT`, and unavailable adapter operations with `SDK.UNSUPPORTED_FORMAT`. Invalid requests and replies report `SDK.INVALID_ARGUMENT` or `SDK.INVALID_STRUCTURE`. State and job lookup records live in memory for the lifetime of the manager. Candidate bytes, persistent recovery and provider authentication belong to their respective integrations. [Draft and diagram](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md#ai-connection-diagram) · [Mock-provider examples](../../../../examples/sdk/daw-extensions/README.md#connect-to-a-mock-ai-provider)
+
+### Bind an AI connection to Generation Exchange
+
+Use `createGenerationExchangeAiAdapter` / `create_generation_exchange_ai_adapter` to give the AI connection manager a transport for one inspected Generation Exchange 1.1 Submit and one authorized scope ID. Supply an [inspected Submit binding](#generation-exchange-11-project-artifacts), the allowed message size, an asynchronous exchange callback already bound to the authenticated route, and an allocator for fresh wire message IDs. The scope and approved immutable payload must match the inspected Submit byte for byte. The manager payload is the complete Submit envelope. The operation label belongs to the manager's negotiated grant.
+
+The adapter sends that envelope once and uses the existing inspectors to correlate the Submission, status and cancellation replies to the correct request hash and job ID. Keep the same adapter across reconnection to poll the accepted job. An acknowledgement can be pending until a later status reply reports `cancelled`. A denied cancellation raises `SDK.INVALID_ARGUMENT` and a validated diagnostic without a job snapshot raises `SDK.UNRESOLVED_RESOURCE`. A mismatched response raises `SDK.STALE_ARTIFACT`.
+
+When the Submit was attempted but no acceptance is available locally, the optional `recoverSubmission` / `recover_submission` callback receives the original Submit during `status`. It returns the stored or reconstructed Submission, or an empty result if there is no retained match. Use `readGenerationProviderSubmission` / `read_generation_provider_submission` at the provider to retrieve the current durable snapshot as a replayed Submission, keyed by the authenticated requester and exact Submit bytes. The provider function only reads its checkpoint. The client validates the receipt against the original message and updates the job identity before allowing ordinary status or cancellation. An absent match reports `SDK.UNRESOLVED_RESOURCE`. Keep recovery separate from the normal Submit path so it cannot start a job.
+
+Provider authentication, staging the approved OSTFP, candidate publication and recovery after restarting the client are application or provider responsibilities. [Runnable reference providers](../../../../examples/sdk/daw-extensions/README.md#exercise-generation-exchange-with-a-local-provider)
+
+## Share an external OSTF session
+
+Use `ExternalOstfSession` in the trusted manager when multiple DAW extensions must review and update one external Core score without relying on a DAW's OSTF integration. Give each participant a separate subscription and a projection with only the data it may read. The caller validates the input format when opening a file and supplies scope-aware projectors and operation handlers that validate target and scope and return a complete preserved artifact. The manager assigns a unique session instance ID, authorizes participation and transmits invalidation or disconnect events to clients.
+
+| API | Input and outcome |
+| --- | --- |
+| Constructor | Unique session instance ID, immutable opened artifact, synchronous projector and optional writer bound to the opened storage object. Revision and saved revision start at 1 |
+| `join`, `read`, `notice`, `leave` | The manager assigns a scope and a table of trusted handlers. The same Project Sync snapshot and notice contracts apply. Revocation ends access through that subscription |
+| `apply` | After explicit confirmation pass the subscription, exact base revision, unique proposal ID, operation name and bounded bytes. Publishes fresh projections only after the operation succeeds and returns changed complete bytes |
+| `undo`, `redo`, `exportSnapshot` / `export_snapshot` | Undo and Redo publish new revisions. Export returns the exact current bytes and revision for explicit Save As without changing the storage target |
+| `save`, `savedRevision` / `saved_revision` | Save passes the exact last persisted bytes and new artifact to the bound writer. Return true only after atomic conditional replacement. A failed save leaves both the baseline and saved revision intact |
+| `close` | Ends the session, revokes its subscriptions and discards Undo history. Reopening needs a new session ID |
+
+The core state lives in one process. Python callers serialize calls. TypeScript/JavaScript accepts asynchronous operation and storage handlers and rejects overlapping state changes while they run. Keep I/O off the audio callback. A stale revision, ended subscription or failed conditional save reports `SDK.STALE_ARTIFACT`. A replay using an applied proposal ID and the current revision reports `SDK.IDEMPOTENCY_CONFLICT`. An absent conditional writer reports `SDK.UNSUPPORTED_FORMAT`. A disallowed operation, no-op, or empty Undo reports `SDK.INVALID_ARGUMENT`. An import or Save As can use existing artifact readers and writers. Keep standalone resource paths and OSTFP bindings intact when changing the output location. [Contract and diagram](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session) · [Runnable examples](../../../../examples/sdk/daw-extensions/README.md#manage-an-external-session)
+
 ## Send two channels to one bus
 
 The melody and recording each have a send to the parallel bus. Use a unique send ID throughout the mixer, even for disabled sends. If a later send repeats an ID, the routing report points to that entry with duplicate-send-id.

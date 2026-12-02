@@ -11,6 +11,70 @@ Leer Lite y convertir formatos
 
 [Índice del lenguaje](README.md)
 
+| API | Cuándo usarla | Qué se obtiene |
+|---|---|---|
+| [appendCandidateHistorySnapshot](#appendcandidatehistorysnapshot) | Guarda un punto de control para recuperar el proyecto actual. | Guarda el ZIP de entrada como historial con nombre. Las operaciones que reemiten pruebas actualizan también los materiales correspondientes. |
+| [authorBaselineProjectionProvenance](#authorbaselineprojectionprovenance) | Muestra a terceros la procedencia de una proyección a 5.4. | Reproduce la proyección y crea un informe externo que la vincule con los bytes originales. |
+| [authorMigratedGenerationContext](#authormigratedgenerationcontext) | Usa una canción migrada como entrada de una nueva solicitud de generación. | Crea un nuevo Context cotejado con la instantánea anterior. |
+| [authorMigratedGenerationRequest](#authormigratedgenerationrequest) | Emite una solicitud de generación para el Context migrado. | Conserva por separado la nueva Request y su relación con la solicitud anterior. |
+| [authorMigratedReproducibilitySubject](#authormigratedreproducibilitysubject) | Conserva el historial de reproducibilidad al cambiar la versión de un archivo. | Conserva la observación previa en el historial y emite para el nuevo destino una declaración pendiente de verificación. |
+| [BaselineAudioRenderReplayOptions](#baselineaudiorenderreplayoptions) | Reproduce y comprueba la proyección de un render a 5.4. | Repite la proyección y coteja documentos y referencias de un render o del conjunto. |
+| [BaselinePreparedSessionProjection](#baselinepreparedsessionprojection) | Permite que otro participante verifique una sesión proyectada para un anfitrión 5.4. | Reemite el historial de estados en la versión 0.7. Para verificar la proyección, aporta la lista de participantes por separado. |
+| [collapseToLite](#collapsetolite) | Comparte una partitura normal como archivo Lite más pequeño. | Obtén Lite cuando la expansión pueda recuperar el contenido lógico original. Elige la entrada para un valor Core o para los bytes del archivo. |
+| [convertCoreToLite](#convertcoretolite) | Comparte una partitura normal como archivo Lite más pequeño. | Obtén Lite cuando la expansión pueda recuperar el contenido lógico original. Elige la entrada para un valor Core o para los bytes del archivo. |
+| [convertLiteToCore](#convertlitetocore) | Envía una canción Lite a otro DAW como archivo Core. | Identifica el origen y el resultado y guarda los bytes de Core. |
+| [convertOstfpToLite](#convertostfptolite) | Comprueba si una partitura empaquetada se puede intercambiar como Lite. | Prueba la conversión indicando cómo tratar la envoltura y conserva la identidad del proyecto original. |
+| [DraftAudioRenderMigrationDiagnostic](#draftaudiorendermigrationdiagnostic) | Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos. | Inspecciona el conjunto o coteja un render con el proyecto de origen para localizar discrepancias. |
+| [DraftAudioRenderProvenanceDiagnostic](#draftaudiorenderprovenancediagnostic) | Rastrea el origen de un render de audio a través de varias migraciones. | Sigue la procedencia hasta el límite indicado y consulta las etapas verificadas y sus diagnósticos. |
+| [DraftAudioRenderProvenanceHop](#draftaudiorenderprovenancehop) | Rastrea el origen de un render de audio a través de varias migraciones. | Sigue la procedencia hasta el límite indicado y consulta las etapas verificadas y sus diagnósticos. |
+| [DraftAudioRenderProvenanceLimits](#draftaudiorenderprovenancelimits) | Rastrea el origen de un render de audio a través de varias migraciones. | Sigue la procedencia hasta el límite indicado y consulta las etapas verificadas y sus diagnósticos. |
+| [DraftOstfpBaselineProjectionOptions](#draftostfpbaselineprojectionoptions) | Abre un proyecto de producción compatible en una aplicación 5.4. | Crea un paquete 5.4 con las referencias activas vinculadas de nuevo. |
+| [expandLite](#expandlite) | Usar un cifrado de acordes o melodía Lite en una aplicación que lee Core. | Obtén una partitura Core con compases y acordes en intervalos de ticks. La operación sobre bytes conserva el archivo Lite original. |
+| [expandLiteBytes](#expandlitebytes) | Usar un cifrado de acordes o melodía Lite en una aplicación que lee Core. | Obtén una partitura Core con compases y acordes en intervalos de ticks. La operación sobre bytes conserva el archivo Lite original. |
+| [extractDraftOstfpBaselineBlockedCompanions](#extractdraftostfpbaselineblockedcompanions) | Conserva los documentos auxiliares que no admite la proyección a 5.4. | Extrae esos miembros junto con la identidad del ZIP original. |
+| [extractOstfpMigrationEvidence](#extractostfpmigrationevidence) | Identifica qué pruebas hay que reemitir después de migrar. | Coteja los materiales de origen, las referencias y los recursos para extraer las pruebas registradas en 5.4. |
+| [extractOstfpMigrationReviewCompanions](#extractostfpmigrationreviewcompanions) | Conserva los documentos auxiliares que requieren revisión humana tras la migración. | Extrae los bytes originales de los miembros 5.4 correspondientes antes de volver a vincular las referencias. |
+| [inspectDraftAudioRenderProvenance](#inspectdraftaudiorenderprovenance) | Rastrea el origen de un render de audio a través de varias migraciones. | Sigue la procedencia hasta el límite indicado y consulta las etapas verificadas y sus diagnósticos. |
+| [inspectDraftHistoryProject](#inspectdrafthistoryproject) | Examina un paquete 5.4 guardado en el historial del proyecto. | Lee el ZIP histórico con un límite de tamaño independiente. |
+| [inspectDraftHistorySnapshot](#inspectdrafthistorysnapshot) | Abre desde el historial un proyecto de borrador justo antes de una edición. | Selecciona y examina la instantánea deseada. |
+| [inspectDraftOstfpBaselineCompanions](#inspectdraftostfpbaselinecompanions) | Comprueba qué documentos auxiliares se pueden proyectar a 5.4. | Identifica los documentos que impiden la proyección y sus motivos. |
+| [inspectMigratedGenerationLineage](#inspectmigratedgenerationlineage) | Rastrea la solicitud y el candidato que dieron origen al Context de generación. | Relaciona el candidato anterior elegido con las pruebas del nuevo Context. |
+| [LiteCollapseError](#litecollapseerror) | Explica qué partes de una partitura no se pueden enviar como Lite. | Consulta los elementos no representables y los motivos para decidir si conviene enviar la partitura Core. |
+| [LiteCollapseIssue](#litecollapseissue) | Explica qué partes de una partitura no se pueden enviar como Lite. | Consulta los elementos no representables y los motivos para decidir si conviene enviar la partitura Core. |
+| [LiteCollapseReason](#litecollapsereason) | Explica qué partes de una partitura no se pueden enviar como Lite. | Consulta los elementos no representables y los motivos para decidir si conviene enviar la partitura Core. |
+| [LiteConversionLocations](#liteconversionlocations) | Envía una canción Lite a otro DAW como archivo Core. | Identifica el origen y el resultado y guarda los bytes de Core. |
+| [LiteOmittedSongField](#liteomittedsongfield) | Permite omitir ciertos datos de la canción al intercambiarla en Lite. | Proyecta con las omisiones de Song permitidas expresamente. Usa la conversión estricta si el viaje de ida y vuelta debe conservar todo. |
+| [LiteWindowNote](#litewindownote) | Mostrar las notas de los compases visibles de una melodía Lite. | Obtén los ticks inicial y final a 960 PPQ, la altura y la velocidad MIDI si se indicó. |
+| [matchesMigrationHistoryMember](#matchesmigrationhistorymember) | Verifica que un archivo del historial sea el original registrado. | Compara la identidad declarada con los bytes reales. |
+| [migrateCoreToNativeDraft](#migratecoretonativedraft) | Migra una partitura 5.4 suelta a un formato de borrador 6.0 compatible. | Identifica y conserva tanto el Core migrado como el material 5.4 original. |
+| [migrateCoreWithSuppliedResources](#migratecorewithsuppliedresources) | Migrar un archivo antiguo con las grabaciones disponibles | Comprueba cada recurso por ID y recupera el archivo convertido con sus URI relativas y los archivos comprobados. |
+| [MigratedGenerationSelection](#migratedgenerationselection) | Rastrea la solicitud y el candidato que dieron origen al Context de generación. | Relaciona el candidato anterior elegido con las pruebas del nuevo Context. |
+| [migrateDraftCoreToCandidate](#migratedraftcoretocandidate) | Migra una partitura o paquete de borrador al formato candidato posterior. | Obtén la salida candidata para el subconjunto compatible. Los miembros del paquete ajenos al cambio conservan sus bytes originales. |
+| [migrateDraftOstfpToCandidate](#migratedraftostfptocandidate) | Migra una partitura o paquete de borrador al formato candidato posterior. | Obtén la salida candidata para el subconjunto compatible. Los miembros del paquete ajenos al cambio conservan sus bytes originales. |
+| [migrateOstfpToNativeDraft](#migrateostfptonativedraft) | Crea un paquete de borrador a partir de un proyecto 5.4. | Obtén el ZIP migrado para una versión compatible y rastrea su origen. |
+| [planNativeOstfpMigration](#plannativeostfpmigration) | Comprueba si un proyecto 5.4 cumple las condiciones de migración. | Evalúa la aptitud y el alcance conservando el ZIP original. |
+| [planOstfpGenerationReissue](#planostfpgenerationreissue) | Prepara la revinculación de solicitudes o documentos Context anteriores tras la migración. | Consulta el historial de solicitudes y sus materiales para elegir qué reemitir. |
+| [projectCandidateCoreToBaseline](#projectcandidatecoretobaseline) | Envía una partitura 6.0 compatible a un DAW que lee 5.4. | Obtén la proyección a Core 5.4 para los casos que permiten recuperar la partitura original al migrarla de nuevo. |
+| [projectCandidateOstfpToBaseline](#projectcandidateostfptobaseline) | Abre un proyecto de producción compatible en una aplicación 5.4. | Crea un paquete 5.4 con las referencias activas vinculadas de nuevo. |
+| [projectCoreToLite](#projectcoretolite) | Permite omitir ciertos datos de la canción al intercambiarla en Lite. | Proyecta con las omisiones de Song permitidas expresamente. Usa la conversión estricta si el viaje de ida y vuelta debe conservar todo. |
+| [projectDraftCoreToBaseline](#projectdraftcoretobaseline) | Envía una partitura 6.0 compatible a un DAW que lee 5.4. | Obtén la proyección a Core 5.4 para los casos que permiten recuperar la partitura original al migrarla de nuevo. |
+| [projectDraftOstfpToBaseline](#projectdraftostfptobaseline) | Abre un proyecto de producción compatible en una aplicación 5.4. | Crea un paquete 5.4 con las referencias activas vinculadas de nuevo. |
+| [projectOstfpToLite](#projectostfptolite) | Exportar un proyecto con solo el score a Lite para el grupo | Omite solo el subtítulo, la descripción o la lista de idiomas autorizados y registra su ubicación y proyecto de origen. Los recursos o documentos de producción impiden la conversión. |
+| [projectOstfpToScore](#projectostfptoscore) | Envía a otra aplicación solo la partitura del proyecto. | Extrae la partitura actual y conserva por separado el OSTFP original. |
+| [readLiteNoteWindow](#readlitenotewindow) | Mostrar las notas de los compases visibles de una melodía Lite. | Obtén los ticks inicial y final a 960 PPQ, la altura y la velocidad MIDI si se indicó. |
+| [restoreCandidateHistorySnapshot](#restorecandidatehistorysnapshot) | Recupera el proyecto en un punto anterior de edición. | Lee los bytes originales del ZIP del miembro de historial elegido. |
+| [restoreCandidateMigrationSource](#restorecandidatemigrationsource) | Recupera el proyecto 5.4 original a partir del resultado de la migración. | Extrae la fuente conservada durante la migración para restaurar el archivo original. |
+| [restoreDraftHistorySnapshot](#restoredrafthistorysnapshot) | Recupera el proyecto en un punto anterior de edición. | Lee los bytes originales del ZIP del miembro de historial elegido. |
+| [restoreDraftMigrationSource](#restoredraftmigrationsource) | Recupera el proyecto 5.4 original a partir del resultado de la migración. | Extrae la fuente conservada durante la migración para restaurar el archivo original. |
+| [validateBaselineAudioRenderProjections](#validatebaselineaudiorenderprojections) | Reproduce y comprueba la proyección de un render a 5.4. | Repite la proyección y coteja documentos y referencias de un render o del conjunto. |
+| [validateDraftAudioRenderMigrations](#validatedraftaudiorendermigrations) | Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos. | Inspecciona el conjunto o coteja un render con el proyecto de origen para localizar discrepancias. |
+| [validateDraftAudioRenderScoreEdits](#validatedraftaudiorenderscoreedits) | Comprueba los registros de render reemitidos tras editar metadatos de la partitura. | Verifica el vínculo con la instantánea anterior a la edición para un destino o para todo el conjunto. |
+| [verifyBaselineAudioRenderProjection](#verifybaselineaudiorenderprojection) | Reproduce y comprueba la proyección de un render a 5.4. | Repite la proyección y coteja documentos y referencias de un render o del conjunto. |
+| [verifyBaselinePreparedSessionProjection](#verifybaselinepreparedsessionprojection) | Permite que otro participante verifique una sesión proyectada para un anfitrión 5.4. | Reemite el historial de estados en la versión 0.7. Para verificar la proyección, aporta la lista de participantes por separado. |
+| [verifyCandidateAudioRenderMigration](#verifycandidateaudiorendermigration) | Verifica la procedencia de un render migrado a un formato candidato. | Repite la migración desde los materiales históricos del borrador y compara el ZIP de destino byte a byte. |
+| [verifyDraftAudioRenderMigration](#verifydraftaudiorendermigration) | Comprueba que los renders migrados desde 5.4 siguen apuntando a los recursos correctos. | Inspecciona el conjunto o coteja un render con el proyecto de origen para localizar discrepancias. |
+| [verifyDraftAudioRenderScoreEdit](#verifydraftaudiorenderscoreedit) | Comprueba los registros de render reemitidos tras editar metadatos de la partitura. | Verifica el vínculo con la instantánea anterior a la edición para un destino o para todo el conjunto. |
+
 ## appendCandidateHistorySnapshot
 
 [EN](../../../../en/sdk/reference/typescript/migrate.md#appendcandidatehistorysnapshot) · [JA](../../../../ja/sdk/reference/typescript/migrate.md#appendcandidatehistorysnapshot) · [ZH](../../../../zh/sdk/reference/typescript/migrate.md#appendcandidatehistorysnapshot)
@@ -137,7 +201,9 @@ BaselineAudioRenderReplayOptions
 
 **Miembros públicos**
 
-- `candidateSource?: boolean`
+| Declaración | Descripción |
+|---|---|
+| `candidateSource?: boolean` | — |
 
 **Usado por** [validateBaselineAudioRenderProjections](migrate.md#validatebaselineaudiorenderprojections) · [verifyBaselineAudioRenderProjection](migrate.md#verifybaselineaudiorenderprojection)
 
@@ -159,8 +225,10 @@ BaselinePreparedSessionProjection
 
 **Miembros públicos**
 
-- `participants: readonly BaselineSessionParticipant[]`
-- `maxDocumentBytes: number`
+| Declaración | Descripción |
+|---|---|
+| `participants: readonly BaselineSessionParticipant[]` | — |
+| `maxDocumentBytes: number` | — |
 
 **Usado por** [authorBaselineProjectionProvenance](migrate.md#authorbaselineprojectionprovenance) · [verifyBaselinePreparedSessionProjection](migrate.md#verifybaselinepreparedsessionprojection)
 
@@ -270,8 +338,10 @@ DraftAudioRenderMigrationDiagnostic
 
 **Miembros públicos**
 
-- `documentPath: string`
-- `pointer: string`
+| Declaración | Descripción |
+|---|---|
+| `documentPath: string` | — |
+| `pointer: string` | — |
 
 [Declaración](../../../../../../sdk/typescript/src/conversion.ts#L1084)
 
@@ -291,8 +361,10 @@ DraftAudioRenderProvenanceDiagnostic
 
 **Miembros públicos**
 
-- `hopIndex: number`
-- `renderId: string`
+| Declaración | Descripción |
+|---|---|
+| `hopIndex: number` | — |
+| `renderId: string` | — |
 
 **Usado por** [inspectDraftAudioRenderProvenance](migrate.md#inspectdraftaudiorenderprovenance)
 
@@ -314,7 +386,9 @@ DraftAudioRenderProvenanceHop
 
 **Miembros públicos**
 
-- `kind: "score-edit" | "migration"`
+| Declaración | Descripción |
+|---|---|
+| `kind: "score-edit" \| "migration"` | — |
 
 **Usado por** [inspectDraftAudioRenderProvenance](migrate.md#inspectdraftaudiorenderprovenance)
 
@@ -336,10 +410,12 @@ DraftAudioRenderProvenanceLimits
 
 **Miembros públicos**
 
-- `historyLimits: OstfpLimits`
-- `maxHops: number`
-- `maxTotalArchiveBytes: number`
-- `maxTotalExpandedBytes: number`
+| Declaración | Descripción |
+|---|---|
+| `historyLimits: OstfpLimits` | — |
+| `maxHops: number` | — |
+| `maxTotalArchiveBytes: number` | — |
+| `maxTotalExpandedBytes: number` | — |
 
 **Usado por** [inspectDraftAudioRenderProvenance](migrate.md#inspectdraftaudiorenderprovenance)
 
@@ -361,8 +437,10 @@ DraftOstfpBaselineProjectionOptions
 
 **Miembros públicos**
 
-- `preparedSession?: BaselinePreparedSessionProjection`
-- `maxArchivedEvidenceBytes?: number`
+| Declaración | Descripción |
+|---|---|
+| `preparedSession?: BaselinePreparedSessionProjection` | — |
+| `maxArchivedEvidenceBytes?: number` | — |
 
 **Usado por** [projectCandidateOstfpToBaseline](migrate.md#projectcandidateostfptobaseline) · [projectDraftOstfpToBaseline](migrate.md#projectdraftostfptobaseline) · [verifyBaselinePreparedSessionProjection](migrate.md#verifybaselinepreparedsessionprojection)
 
@@ -608,9 +686,11 @@ LiteCollapseError
 
 **Miembros públicos**
 
-- `issues: readonly LiteCollapseIssue[]`
-- `report?: Readonly<Record<string, unknown>>`
-- `constructor(readonly pointer: string, readonly reason: LiteCollapseReason, readonly documentPath?: string, issues: readonly LiteCollapseIssue[] = [{ pointer, reason }], readonly truncated = false): LiteCollapseError`
+| Declaración | Descripción |
+|---|---|
+| `issues: readonly LiteCollapseIssue[]` | — |
+| `report?: Readonly<Record<string, unknown>>` | — |
+| `constructor(readonly pointer: string, readonly reason: LiteCollapseReason, readonly documentPath?: string, issues: readonly LiteCollapseIssue[] = [{ pointer, reason }], readonly truncated = false): LiteCollapseError` | — |
 
 [Declaración](../../../../../../sdk/typescript/src/lite.ts#L522) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion)
 
@@ -630,9 +710,11 @@ LiteCollapseIssue
 
 **Miembros públicos**
 
-- `pointer: string`
-- `reason: LiteCollapseReason`
-- `documentPath?: string`
+| Declaración | Descripción |
+|---|---|
+| `pointer: string` | — |
+| `reason: LiteCollapseReason` | — |
+| `documentPath?: string` | — |
 
 [Declaración](../../../../../../sdk/typescript/src/lite.ts#L514)
 
@@ -668,8 +750,10 @@ LiteConversionLocations
 
 **Miembros públicos**
 
-- `sourceUri: string`
-- `outputUri: string`
+| Declaración | Descripción |
+|---|---|
+| `sourceUri: string` | — |
+| `outputUri: string` | — |
 
 **Usado por** [convertCoreToLite](migrate.md#convertcoretolite) · [convertLiteToCore](migrate.md#convertlitetocore) · [convertOstfpToLite](migrate.md#convertostfptolite) · [projectCoreToLite](migrate.md#projectcoretolite) · [projectOstfpToLite](migrate.md#projectostfptolite)
 
@@ -709,12 +793,14 @@ LiteWindowNote
 
 **Miembros públicos**
 
-- `id: string`
-- `clipId: string`
-- `startTick: number`
-- `endTick: number`
-- `pitch: number`
-- `velocity?: number`
+| Declaración | Descripción |
+|---|---|
+| `id: string` | — |
+| `clipId: string` | — |
+| `startTick: number` | — |
+| `endTick: number` | — |
+| `pitch: number` | — |
+| `velocity?: number` | — |
 
 **Usado por** [readLiteNoteWindow](migrate.md#readlitenotewindow)
 
@@ -806,9 +892,11 @@ MigratedGenerationSelection
 
 **Miembros públicos**
 
-- `candidateId: string`
-- `contextRole: "base" | "output"`
-- `snapshotLimits: OstfpLimits`
+| Declaración | Descripción |
+|---|---|
+| `candidateId: string` | — |
+| `contextRole: "base" \| "output"` | — |
+| `snapshotLimits: OstfpLimits` | — |
 
 **Usado por** [authorMigratedGenerationRequest](migrate.md#authormigratedgenerationrequest) · [inspectMigratedGenerationLineage](migrate.md#inspectmigratedgenerationlineage)
 
