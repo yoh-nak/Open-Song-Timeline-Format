@@ -284,3 +284,31 @@ python examples/sdk/track-freeze/check-daw-capture.py PATH_TO_CAPTURES --channel
 ```
 
 The checker confirms that the compound edit changes only the existing enabled point and removes the freeze record, while retaining the fader level and render asset. It compares both sends and the master with the expected polarity for every frame. The extended procedure writes evidence version 2 and includes the SHA-256 of the revision trace. The original six-stage procedure continues to produce evidence version 1.
+
+### Run a DAW capture adapter
+
+The checker can start a DAW adapter and verify its exports in the same run. Choose an empty capture directory or a new directory beneath an existing parent. Use a separate trial project in the DAW.
+
+```sh
+python examples/sdk/track-freeze/check-daw-capture.py capture-audio --track-kind audio --channel source --device-edit polarity --host-adapter adapter.py --host-build "DAW and adapter build" --evidence audio-verification.json
+```
+
+```mermaid
+flowchart LR
+    Checker["Checker writes case.json"] --> Adapter["Adapter runs the DAW's operations"]
+    Adapter --> Export["OSTFP checkpoints, WAVs and optional trace"]
+    Export --> Verify["Checker verifies the captures"]
+    Verify --> Evidence["Evidence with file hashes"]
+```
+
+The checker invokes the executable, or uses the current Python interpreter for a `.py` adapter. Each `--adapter-arg` is passed as a separate argument, followed by the absolute path to the generated `case.json` and then the absolute output directory. The adapter writes the files directly to that directory and exits successfully after all exports are ready. For failures use a nonzero exit status. The default timeout is 900 seconds and can be set with `--adapter-timeout`.
+
+| Case field | What the adapter receives |
+|---|---|
+| `mode`, `captureVersion` | `track-freeze`, plus the base or extended capture version |
+| `trackKind`, `channelId`, optional `deviceId` | Which fixture to prepare and which Production channel and insert to exercise |
+| `sourceInterval`, `pcm` | Score tick interval, clock and PCM capture settings |
+| `stages`, `stems` | Ordered checkpoint names and the four output names per checkpoint |
+| `deviceEditTrace` | Filename for the extended revision trace |
+
+An adapter implements the documented operations in the actual DAW and exports each observed checkpoint and signal. The checker retains the exports and records the adapter and request hashes in verified evidence. An adapter failure or a failed capture check produces no evidence report. The offline mode continues to accept already captured directories.

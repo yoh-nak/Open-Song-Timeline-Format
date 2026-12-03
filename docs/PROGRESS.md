@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## DAWアダプターの起動と出力の照合を接続
+
+developのf5d6ee52から、`--host-adapter` で採取条件のJSONと出力先をDAWアダプターへ渡し、その出力を同じ実行で照合できるようにした。照合が通れば、アダプター、採取条件、各出力のSHA-256を記録する。採取済みのディレクトリーも従来どおり検証できる。模擬アダプターで基本版と拡張版を実行し、異常終了、タイムアウト、採取不足、出力先に既存ファイルがある場合の扱いを確認した。実DAWは未検証で、次は実DAWにつながるアダプターをこの入口に接続する。正式リリースは保留。 [実行方法とJSON項目](../examples/sdk/track-freeze/README.md#run-a-daw-capture-adapter)
+
 ## 実DAW向けの採取検証にフリーズ中の編集を追加
 
 developの2838ec3bから、照合ツールに `--device-edit` を追加した。OSTFP 11段階、WAV 44本、改訂履歴を使い、拒否後に保存状態が変わらないこと、解除と編集が1回で保存されること、Undo・RedoでZIPと信号が復元されることを確認する。従来の6段階の検証も利用できる。MIDI・オーディオの正常系と、改訂・信号・復元ZIPの誤りの検出を含む模擬テスト12件が通過した。実DAWと実プラグインは未検証で、次は対応アダプターから実データを取得する。正式リリースは保留。 [拡張した採取と照合の手順](../examples/sdk/track-freeze/README.md#capture-device-edits-while-frozen)

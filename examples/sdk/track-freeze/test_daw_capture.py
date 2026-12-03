@@ -17,6 +17,60 @@ CHECK = run_path(str(CHECKER))
 SIGNAL = run_path(str(HERE / "check-signal.py"))
 FIXTURE = HERE.parent / "mixer-sends/two-sends.ostfp"
 POLARITY = "fixture-polarity"
+MOCK_ADAPTER = """
+from pathlib import Path
+from shutil import copyfile
+import json
+import sys
+from time import sleep
+
+source, mode, request_path, output = sys.argv[1:]
+source, request_path, output = map(Path, (source, request_path, output))
+assert request_path.is_absolute() and output.is_absolute() and not any(output.iterdir())
+request = json.loads(request_path.read_bytes())
+assert request["mode"] == "track-freeze" and request["captureVersion"] in (1, 2)
+assert request["channelId"] == "source" and request["trackKind"] == "audio"
+if request["captureVersion"] == 2:
+    assert request["deviceId"] == "fixture-polarity" and request["deviceEditTrace"] == "device-edits.json"
+else:
+    assert "deviceId" not in request and "deviceEditTrace" not in request
+assert request["sourceInterval"] == {"startTick": 0, "endTick": 3840, "ppq": 960, "bpm": 128}
+assert request["pcm"] == {"sampleRateHz": 12000, "channels": 1, "bitsPerSample": 16, "frameCount": 22500}
+if mode == "fail":
+    sys.exit(17)
+if mode == "slow":
+    sleep(10)
+for stage in request["stages"]:
+    copyfile(source / f"{stage}.ostfp", output / f"{stage}.ostfp")
+    for stem in request["stems"]:
+        name = f"{stage}-{stem}.wav"
+        if mode != "missing" or name != "compound-redo-master.wav":
+            copyfile(source / name, output / name)
+if "deviceEditTrace" in request:
+    name = request["deviceEditTrace"]
+    copyfile(source / name, output / name)
+"""
+
+
+def invoke_adapter(test_case, captures, mode, *, device_edit=None, occupied=False, adapter_timeout=900):
+    folder = TemporaryDirectory(prefix="ostf mock freeze adapter ")
+    test_case.addCleanup(folder.cleanup)
+    root = Path(folder.name)
+    adapter = root / "mock adapter.py"
+    adapter.write_text(MOCK_ADAPTER, encoding="utf-8")
+    output = root / "capture output"
+    evidence = root / "verified.json"
+    if occupied:
+        output.mkdir()
+        (output / "stale.txt").write_text("prior capture", encoding="utf-8")
+    profile = ["--device-edit", device_edit] if device_edit is not None else []
+    result = subprocess.run([
+        sys.executable, CHECKER, output, "--channel", "source", "--track-kind", "audio",
+        *profile, "--host-build", "synthetic adapter", "--host-adapter", adapter,
+        "--adapter-arg", captures, "--adapter-arg", mode, "--adapter-timeout", str(adapter_timeout),
+        "--evidence", evidence,
+    ], capture_output=True, text=True, timeout=60)
+    return result, adapter, output, evidence
 
 
 def make_capture(root, original, channel, samples, end_tick, device_edit=False):
@@ -131,6 +185,14 @@ class AudioCaptureTest(unittest.TestCase):
         self.assertEqual(proof["trackKind"], "audio")
         self.assertEqual(len(proof["captureSha256"]), 30)
 
+    def test_adapter_runs_the_base_capture(self):
+        result, _, _, evidence = invoke_adapter(self, self.root, "copy")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        proof = json.loads(evidence.read_bytes())
+        self.assertEqual(proof["captureVersion"], 1)
+        self.assertEqual(proof["captureRequest"]["stages"], list(CHECK["STAGES"]))
+        self.assertEqual(len(proof["captureSha256"]), 30)
+
     def test_audio_capture_detects_wrong_source_offset(self):
         path = self.root / "live-pre-fader.wav"
         self.addCleanup(path.write_bytes, path.read_bytes())
@@ -189,6 +251,42 @@ class DeviceEditCaptureTest(unittest.TestCase):
         path = self.root / name
         self.addCleanup(path.write_bytes, path.read_bytes())
         path.write_bytes(content)
+
+    def test_adapter_runs_and_records_request_and_capture_hashes(self):
+        result, adapter, output, evidence = invoke_adapter(self, self.root, "copy", device_edit=POLARITY)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        proof = json.loads(evidence.read_bytes())
+        self.assertEqual(proof["adapterSha256"], sha256(adapter.read_bytes()).hexdigest())
+        request_bytes = json.dumps(proof["captureRequest"], ensure_ascii=False, indent=2).encode() + b"\n"
+        self.assertEqual(proof["captureRequestSha256"], sha256(request_bytes).hexdigest())
+        self.assertEqual(len(proof["captureSha256"]), 56)
+        self.assertEqual(proof["captureSha256"]["compound-edit.ostfp"],
+                         sha256((output / "compound-edit.ostfp").read_bytes()).hexdigest())
+
+    def test_adapter_nonzero_exit_does_not_write_evidence(self):
+        result, _, _, evidence = invoke_adapter(self, self.root, "fail", device_edit=POLARITY)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("exit status 17", result.stderr)
+        self.assertFalse(evidence.exists())
+
+    def test_incomplete_adapter_capture_does_not_write_evidence(self):
+        result, _, _, evidence = invoke_adapter(self, self.root, "missing", device_edit=POLARITY)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("compound-redo-master.wav", result.stderr)
+        self.assertFalse(evidence.exists())
+
+    def test_adapter_timeout_does_not_write_evidence(self):
+        result, _, _, evidence = invoke_adapter(self, self.root, "slow", device_edit=POLARITY, adapter_timeout=1)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("1-second timeout", result.stderr)
+        self.assertFalse(evidence.exists())
+
+    def test_adapter_does_not_start_in_an_occupied_directory(self):
+        result, _, output, evidence = invoke_adapter(self, self.root, "copy", device_edit=POLARITY, occupied=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Adapter capture directory must be empty", result.stderr)
+        self.assertEqual([path.name for path in output.iterdir()], ["stale.txt"])
+        self.assertFalse(evidence.exists())
 
     def test_extended_audio_capture_writes_v2_evidence(self):
         evidence = self.root / "verified-edit.json"

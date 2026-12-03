@@ -87,3 +87,5 @@ MIDIの検証ツールでは、6段階のOSTFPと24本のWAVを照合し、保�
 参照ホストではフリーズ中に元のデバイスのオートメーションだけを変更しようとすると拒否し、解除と編集を組み合わせた場合は1回の保存にまとめます。1回のUndoで元のZIPを完全に復元できます。 [参照ホスト](../../../../../examples/sdk/track-freeze/README.md#edit-a-frozen-track)
 
 実DAW向けの拡張手順では、元のデバイス編集の拒否、解除と編集の一括操作、Undo・Redoの後に、ZIPと信号、報告された改訂を照合します。 [拡張した採取手順](../../../../../examples/sdk/track-freeze/README.md#capture-device-edits-while-frozen)
+
+照合ツールから採取条件をJSONでDAWアダプターへ渡し、出力されたファイルを続けて検証できます。アダプターの実行テストには模擬データを使用しています。 [アダプターの接続手順](../../../../../examples/sdk/track-freeze/README.md#run-a-daw-capture-adapter)

@@ -82,3 +82,5 @@ The device dependency check combines saved flags with enabled and bypass automat
 The reference host rejects a device automation edit on a frozen source and can combine unfreeze and the edit in one saved revision. One Undo restores the exact previous archive. [Reference host](../../../../../examples/sdk/track-freeze/README.md#edit-a-frozen-track)
 
 The extended DAW capture verifies archive bytes, mixer signals and reported revisions after a refused source edit, combined unfreeze and edit, Undo and Redo. [Extended DAW capture](../../../../../examples/sdk/track-freeze/README.md#capture-device-edits-while-frozen)
+
+The checker can invoke a DAW adapter with a generated case file and then verify the exports. The current adapter tests use simulated captures. [Adapter interface](../../../../../examples/sdk/track-freeze/README.md#run-a-daw-capture-adapter)

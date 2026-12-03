@@ -87,3 +87,5 @@ La comprobación combina los indicadores guardados con la automatización de act
 El host de referencia rechaza la edición de automatización de un dispositivo en la fuente congelada y puede agrupar descongelación y edición en una sola revisión. Una operación de deshacer recupera el archivo anterior byte por byte. [Host de referencia](../../../../../examples/sdk/track-freeze/README.md#edit-a-frozen-track)
 
 La captura ampliada comprueba los proyectos, las señales y las revisiones tras rechazar una edición y después de descongelar y editar en una sola operación, deshacer y rehacer. [Captura ampliada del DAW](../../../../../examples/sdk/track-freeze/README.md#capture-device-edits-while-frozen)
+
+El verificador puede ejecutar un adaptador del DAW con un archivo de caso generado y comprobar los resultados. Las pruebas del adaptador usan capturas simuladas. [Interfaz del adaptador](../../../../../examples/sdk/track-freeze/README.md#run-a-daw-capture-adapter)

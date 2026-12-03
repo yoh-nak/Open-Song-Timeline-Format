@@ -73,6 +73,8 @@ The reference host also rejects a source device-control edit on a frozen channel
 
 The independent capture procedure can include a refused device edit, a failed combined operation and a successful combined operation with Undo and Redo. The checker compares the archive bytes, isolated mixer signals and reported revision transitions. The current results use synthetic captures. [Extended DAW capture](../../examples/sdk/track-freeze/README.md#capture-device-edits-while-frozen)
 
+An optional command-line adapter entry point supplies the capture requirements, runs the adapter and verifies the exported files. Its tests exercise a mock subprocess. Evidence from an independent DAW requires an adapter connected to that DAW's actual mixer and project operations. [Adapter interface](../../examples/sdk/track-freeze/README.md#run-a-daw-capture-adapter)
+
 A MIDI reference run compares 360,000 PCM frames before and after freeze using a test instrument and insert. Lowering the fader while frozen changes the post-fader send and leaves the pre-fader send at the same level. Unfreeze restores the instrument and insert with the new fader level. Both SDKs expose the stored send taps. Actual DAW and plug-in playback awaits integration testing. [Signal flow and measurements](../../examples/sdk/track-freeze/README.md#follow-a-midi-freeze-through-two-sends)
 
 Initial playback and transaction acceptance should use one MIDI channel and one audio channel, verify absence of double playback, preserve the original chain and bytes, exercise mixer edits while frozen, and reject stale or incomplete commits.

@@ -3,11 +3,14 @@
 import argparse
 from array import array
 from copy import deepcopy
-from hashlib import sha256
+from hashlib import file_digest, sha256
 from io import BytesIO
 import json
 from math import isclose
 from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
 from wave import Error as WaveError, open as open_wave
 
 from ostf_sdk import OstfpLimits, SdkError, inspect_draft_ostfp_track_freezes
@@ -140,6 +143,41 @@ def verify_edit_trace(trace, hashes):
         previous = revisions
 
 
+def capture_stages(device_edit):
+    return (*STAGES, *EDIT_STAGES) if device_edit is not None else STAGES
+
+
+def capture_request(channel_id, track_kind, device_edit):
+    end_tick, frames = CAPTURE_INTERVALS[track_kind]
+    return {
+        "mode": "track-freeze", "captureVersion": 2 if device_edit is not None else 1,
+        "trackKind": track_kind, "channelId": channel_id,
+        **({"deviceId": device_edit} if device_edit is not None else {}),
+        "sourceInterval": {"startTick": 0, "endTick": end_tick, "ppq": 960, "bpm": 128},
+        "pcm": {"sampleRateHz": RATE, "channels": 1, "bitsPerSample": 16, "frameCount": frames},
+        "stages": capture_stages(device_edit), "stems": STEMS,
+        **({"deviceEditTrace": "device-edits.json"} if device_edit is not None else {}),
+    }
+
+
+def run_adapter(adapter, arguments, directory, request, timeout):
+    adapter = adapter.resolve(strict=True)
+    with adapter.open("rb") as stream:
+        identity = file_digest(stream, "sha256").hexdigest()
+    if directory.exists():
+        require(directory.is_dir() and not any(directory.iterdir()), "Adapter capture directory must be empty.")
+    else:
+        directory.mkdir()
+    encoded = json.dumps(request, ensure_ascii=False, indent=2).encode("utf-8") + b"\n"
+    command = [sys.executable, str(adapter)] if adapter.suffix.lower() == ".py" else [str(adapter)]
+    with TemporaryDirectory(prefix="ostf-freeze-request-") as scratch:
+        request_path = Path(scratch) / "case.json"
+        request_path.write_bytes(encoded)
+        subprocess.run([*command, *arguments, str(request_path), str(directory.resolve())],
+                       check=True, timeout=timeout)
+    return {"adapterSha256": identity, "captureRequestSha256": sha256(encoded).hexdigest(), "captureRequest": request}
+
+
 def verify_capture(directory, channel_id, track_kind="midi", device_edit=None):
     end_tick, frames = CAPTURE_INTERVALS[track_kind]
     channel_kind = "track" if track_kind == "midi" else "audioTrack"
@@ -155,8 +193,7 @@ def verify_capture(directory, channel_id, track_kind="midi", device_edit=None):
         return pcm16(capture(name), name, frames)
 
     render_id = None
-    stages = (*STAGES, *EDIT_STAGES) if device_edit is not None else STAGES
-    for stage in stages:
+    for stage in capture_stages(device_edit):
         package = capture(f"{stage}.ostfp")
         project = _open_draft_track_freeze_archive(package, LIMITS)
         inspection = inspect_draft_ostfp_track_freezes(package, LIMITS)
@@ -280,23 +317,38 @@ def main():
     parser.add_argument("--channel", required=True, help="Production channel ID")
     parser.add_argument("--track-kind", choices=CAPTURE_INTERVALS, default="midi")
     parser.add_argument("--device-edit", metavar="DEVICE_ID", help="also check the frozen source edit profile")
+    parser.add_argument("--host-adapter", type=Path, help="run a DAW adapter before verification")
+    parser.add_argument("--adapter-arg", action="append", default=[], help="argument passed before the case and output paths")
+    parser.add_argument("--adapter-timeout", type=int, default=900, metavar="SECONDS")
     parser.add_argument("--host-build", required=True)
     parser.add_argument("--evidence", type=Path, required=True)
     args = parser.parse_args()
     if args.evidence.exists():
         parser.error("The evidence file must not already exist.")
+    if args.adapter_arg and args.host_adapter is None:
+        parser.error("--adapter-arg requires --host-adapter.")
+    if args.adapter_timeout <= 0:
+        parser.error("--adapter-timeout must be positive.")
     try:
+        request = capture_request(args.channel, args.track_kind, args.device_edit)
+        adapter_evidence = run_adapter(args.host_adapter, args.adapter_arg, args.directory, request,
+                                       args.adapter_timeout) if args.host_adapter is not None else {}
         hashes = verify_capture(args.directory, args.channel, args.track_kind, args.device_edit)
         with args.evidence.open("x", encoding="utf-8") as output:
-            json.dump({"kind": "OSTF-Track-Freeze-Capture-Check", "captureVersion": 2 if args.device_edit is not None else 1,
+            json.dump({"kind": "OSTF-Track-Freeze-Capture-Check", "captureVersion": request["captureVersion"],
                        "hostBuild": args.host_build, "channelId": args.channel, "trackKind": args.track_kind,
                        **({"deviceId": args.device_edit} if args.device_edit is not None else {}),
+                       **adapter_evidence,
                        "checkerSha256": sha256(Path(__file__).read_bytes()).hexdigest(),
                        "captureSha256": hashes}, output, ensure_ascii=False, indent=2)
             output.write("\n")
+    except subprocess.CalledProcessError as error:
+        parser.exit(1, f"DAW adapter returned exit status {error.returncode}.\n")
+    except subprocess.TimeoutExpired:
+        parser.exit(1, f"DAW adapter exceeded the {args.adapter_timeout}-second timeout.\n")
     except (OSError, EOFError, ValueError, WaveError, SdkError) as error:
         parser.exit(1, f"{error}\n")
-    count = len(STAGES) + (len(EDIT_STAGES) if args.device_edit is not None else 0)
+    count = len(request["stages"])
     print(f"{count} archive checkpoints and {count * len(STEMS)} audio captures checked")
 
 
