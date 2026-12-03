@@ -114,4 +114,6 @@ If a source is behind, its Tool waits for the requested revision. Another projec
 
 If the Tool disconnects while waiting, the replacement attachment reads from revision 1. Delayed notices and replies from the retired subscription cannot raise that minimum.
 
+The replacement Tool then reads its first edit at revision 2 once, even if an old revision-4 notice arrives again.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

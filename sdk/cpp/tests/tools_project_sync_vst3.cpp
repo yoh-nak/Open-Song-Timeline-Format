@@ -477,6 +477,23 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
         assert(reloadSources[0].captures == 4 && freshSections.captures == 2);
         assert(unrelatedSource.captures == 2);
 
+        // The first edit on the replacement attachment must still be deliverable at revision 2.
+        const auto reconnectedInitial = reconnectedTitle.json;
+        reconnectedTitle.revision = readRevision(directory / "discard-reconnected-edited-revision.txt");
+        reconnectedTitle.json = readFixture(directory / "discard-reconnected-edited-title.json");
+        assert(reconnectedTitle.revision == 2 && reconnectedTitle.json != reconnectedInitial);
+        const auto reconnectedNotice = routers[1].stamp(reconnectedTitle.revision);
+        assert(routers[1].deliver(reconnectedNotice) == kResultOk);
+        assert(routers[1].deliver(retiredNotice) == kResultFalse);
+        assert(reconnectedTitle.captures == 1);
+        check(reloadSources[0], reconnectedTitle);
+        assert(reconnectedTitle.requestedRevision == 2 && reconnectedTitle.captures == 2);
+        assert(routers[1].deliver(reconnectedNotice) == kResultOk);
+        check(reloadSources[0], reconnectedTitle);
+        assert(reconnectedTitle.captures == 2 && reloadSources[0].captures == 4);
+        assert(draft::readToolProposal(*unrelatedComponent, request, observed) == kResultOk);
+        assert(observed == unrelatedSource.json && unrelatedSource.captures == 2);
+
         assert(unrelated.attach(nullptr) == kResultOk && unrelatedSource.refs == 1);
         unrelatedTool->release();
         assert(unrelatedComponent->terminate() == kResultOk);

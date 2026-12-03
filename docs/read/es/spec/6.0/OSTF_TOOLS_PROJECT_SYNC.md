@@ -121,4 +121,6 @@ Si una fuente va por detrás, su Tool conserva la revisión solicitada. El otro 
 
 Si el Tool se desconecta mientras espera, la nueva conexión lee desde la revisión 1. Los avisos y las respuestas retrasados de la suscripción anterior no elevan ese mínimo.
 
+El Tool lee una sola vez la primera edición de la nueva conexión, en la revisión 2, incluso si vuelve a llegar un aviso antiguo de la revisión 4.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

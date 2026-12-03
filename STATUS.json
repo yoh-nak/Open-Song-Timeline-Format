@@ -32,8 +32,8 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "f3b86388",
-    "status": "ostfp-native-pending-read-reconnect-verified",
+    "baseCommit": "6b356443",
+    "status": "ostfp-native-reconnected-edit-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
     "verification": "JavaScript and Python SQLite examples verified explicit reload from the same storage, refusal of unsaved and stale revisions, no-op reload, projection failure preservation, notification of changed views, clearing Undo history, rejection of previously applied proposals and the next conditional save using the reloaded baseline. The native OSTFP conflict and cross-process examples also passed. Native DAW and plain-file save recovery remain open.",
     "ostfpReloadVerification": "JavaScript and Python independently reloaded an audio-bearing OSTFP, saved using the observed SQLite revision, adopted a newer storage revision for identical bytes without a project notice, and retained the local edit and winning package after a competing write. All ZIP member names and contents matched across both bindings for the saved, unsaved and winning artifacts.",
@@ -60,7 +60,8 @@
     "ostfpNativeMixedNoticeVerification": "Two independent OSTFP sessions generated revision-2 and revision-3 views. The live Windows VST3 fixtures processed a mixed queue with reversed order, duplicates, foreign notices and a retired attachment. Each active Tool requested revision 3 once and neither captured again for delayed lower revisions. The JavaScript client also rejected an intermediate snapshot and a foreign snapshot at the same revision.",
     "ostfpNativeLaggingSourceVerification": "The section source stopped at revision 2 while its VST3 Tool requested revision 3. The incomplete read returned no view. The other project's Tool refreshed normally. After a delayed revision-2 notice, the section Tool captured revision 3 once as soon as the source caught up, without another revision-3 notice.",
     "ostfpNativePendingReconnectVerification": "The native probe disconnected a Tool while revision 4 was pending, then reattached to a title-scoped session at revision 1. The old attachment notification was dropped before and after reconnect, the revoked source rejected capture even after reaching revision 4, and neither other Tool captured again. The SDK client rejected the retired view even when it was newer than the replacement subscription's pending request.",
-    "next": "Pass the replacement session's first own edit through the native probe as well, proving its revision-2 capture succeeds after revocation and that retired notices never raise its minimum."
+    "ostfpNativeReconnectedEditVerification": "The Windows probe consumed revision 2 from the fresh title attachment after the JavaScript manager's first edit. A delayed revision-4 notice from the retired attachment and a duplicate revision-2 notice produced no extra capture, and the other two Tools retained their views.",
+    "next": "Exercise the first native edit proposal after an OSTFP reconnection. Verify an old attachment's proposal is rejected even when the numeric revision matches, then apply a valid proposal from the new attachment."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",

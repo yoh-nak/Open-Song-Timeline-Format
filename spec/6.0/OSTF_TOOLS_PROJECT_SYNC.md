@@ -321,6 +321,8 @@ The test also holds the section source at revision 2 when its Tool requests revi
 
 The next read waits for revision 4 on the same source. This time the host detaches the Tool while the read is pending and opens a new title subscription at revision 1. The native host discards the old notice and the revoked source refuses new captures even after reaching revision 4. The JavaScript reference client rejects the delayed snapshot from the retired subscription while waiting for an edit in the new one.
 
+The probe also reads the JavaScript manager's first edit on the replacement attachment. Its revision-2 view is captured once despite another delayed revision-4 notice from the old session. Neither of the other Tools captures again.
+
 ```mermaid
 sequenceDiagram
     participant Tool
@@ -330,6 +332,8 @@ sequenceDiagram
     Host-->>Tool: Detach and open a new title subscription
     Note over Host,Tool: Drop retired notices and replies
     Tool->>Host: Read new title at revision 1
+    Host-->>Tool: First edit on the new subscription at revision 2
+    Tool->>Host: Read revision 2 once
 ```
 
 [C++ reference host helper](../../sdk/cpp/tests/tools_project_sync_reference_host.hpp)

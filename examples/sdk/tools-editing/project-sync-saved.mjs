@@ -418,8 +418,10 @@ async function readReopenedSections(artifact, views, oldNotice, oldClient) {
       assert.equal(titleClient.notify(reconnected.notice(title.subscriptionId, 1)), true);
       assert.equal(titleClient.accept(lateReply), false);
       assert.equal(titleClient.readRequest().projectRevision, changed);
-      assert.equal(titleClient.accept(reconnected.read(title.subscriptionId, changed)), true);
-      return { fresh, latest, pending, title };
+      const editedTitle = reconnected.read(title.subscriptionId, changed);
+      assert.equal(titleClient.accept(editedTitle), true);
+      assert.deepEqual(decode(editedTitle.view), { title: "New attachment edit" });
+      return { fresh, latest, pending, title, editedTitle };
     } finally {
       reconnected.close();
     }
@@ -488,6 +490,8 @@ async function verifyNativeDiscard(before, replacement, sections, edited, reopen
     writeFile(join(workspace, "discard-reopened-pending-revision.txt"), String(reopenedSections.pending), { flag: "wx" }),
     writeFile(join(workspace, "discard-reconnected-revision.txt"), String(reopenedSections.title.projectRevision), { flag: "wx" }),
     writeFile(join(workspace, "discard-reconnected-title.json"), reopenedSections.title.view.copyBytes(), { flag: "wx" }),
+    writeFile(join(workspace, "discard-reconnected-edited-revision.txt"), String(reopenedSections.editedTitle.projectRevision), { flag: "wx" }),
+    writeFile(join(workspace, "discard-reconnected-edited-title.json"), reopenedSections.editedTitle.view.copyBytes(), { flag: "wx" }),
     writeFile(join(workspace, "unrelated-before-revision.txt"), String(unrelated.title.projectRevision), { flag: "wx" }),
     writeFile(join(workspace, "unrelated-before-title.json"), unrelated.title.view.copyBytes(), { flag: "wx" }),
     writeFile(join(workspace, "unrelated-edited-revision.txt"), String(unrelated.edited.projectRevision), { flag: "wx" }),
@@ -500,6 +504,7 @@ async function verifyNativeDiscard(before, replacement, sections, edited, reopen
   console.log("PASS: mixed older, duplicate and foreign notices did not prevent one capture at the latest revision in each OSTFP session");
   console.log("PASS: a lagging VST3 source kept its pending minimum while the unrelated Tool refreshed");
   console.log("PASS: reconnect while a VST3 read was pending started at revision 1 and ignored the retired attachment");
+  console.log("PASS: the new VST3 connection fetched its own revision 2 once despite a late revision 4 from the retired attachment");
 }
 
 async function verifyPythonReload(initial, snapshots) {

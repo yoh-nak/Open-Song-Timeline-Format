@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 再接続後の最初の編集をVST3 Toolで読む
+
+developの6b356443から、再接続先で編集した曲名をWindows VST3プローブへ渡した。旧接続の改訂4の通知が届いても、新しい接続のToolは改訂2の曲名を一度だけ取得した。同じ通知の再送では取得は増えず、元のセッションと別プロジェクトのToolも更新されなかった。LLVM-MinGWでプローブを再ビルドし、C++単体、Core単体、音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は再接続したToolの編集提案をホストへ渡し、旧接続から届く提案と区別する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
 ## VST3の読み取り待機中に接続を失効させる
 
 developのf3b86388から、`examples/sdk/tools-editing/project-sync-saved.mjs` と `sdk/cpp/tests/tools_project_sync_vst3.cpp` で、改訂4を待つToolを切断し、保存済みOSTFPの新しいセッションへ接続した。旧通知を再接続の前後で破棄し、読み取り元が改訂4に追いついた後も旧接続は取得を拒否した。新しい購読は曲名を改訂1から取得し、JavaScriptの購読側は遅れて届いた旧表示データを拒否した。ほかのToolの取得回数は変わらなかった。LLVM-MinGWでプローブを再ビルドし、C++単体、Core単体、音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は再接続先の編集による改訂2の取得も実VST3で検証する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
