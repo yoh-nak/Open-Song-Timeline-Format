@@ -710,13 +710,20 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
             {"branch-velocity-edit", 21, 21}, {"branch-redo-rejected", 21, 0},
             {"branch-velocity-save", 21, 0}, {"branch-velocity-undo", 22, 22},
             {"branch-undo-save", 22, 0},
+            {"handoff-redo", 23, 23}, {"handoff-redo-save", 23, 0}, {"handoff-external-save", 23, 0},
+            {"handoff-local-undo", 24, 24}, {"handoff-save-conflict", 24, 0}, {"handoff-rejected-reload", 24, 0},
+            {"handoff-confirmed-reload", 25, 25}, {"handoff-resumed-edit", 26, 26}, {"handoff-resumed-save", 26, 0},
         };
         Source branchSources[2];
         ProjectNoticeRouter::Notice retiredBranchNotices[2]{};
         int branchCaptures = 1;
         const auto initialNotes = readFixture(directory / "branch-initial-notes.json");
         const auto editedNotes = readFixture(directory / "branch-velocity-edit-notes.json");
+        const auto initialTitle = readFixture(directory / "branch-initial-title.json");
+        const auto reloadedTitle = readFixture(directory / "handoff-confirmed-reload-title.json");
+        const auto resumedTitle = readFixture(directory / "handoff-resumed-edit-title.json");
         assert(initialNotes != editedNotes);
+        assert(initialTitle != reloadedTitle && reloadedTitle != resumedTitle && initialTitle != resumedTitle);
         for (const auto& stage : branchStages) {
             const std::string name(stage.name);
             assert(readRevision(directory / (name + "-revision.txt")) == stage.revision);
@@ -724,7 +731,10 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
             assert(notice == stage.notice);
             branchSources[0].json = readFixture(directory / (name + "-title.json"));
             branchSources[1].json = readFixture(directory / (name + "-notes.json"));
-            assert(branchSources[1].json == (stage.revision == 21 ? editedNotes : initialNotes));
+            const bool velocityEdited = stage.revision == 21 || stage.revision == 23 || stage.revision >= 25;
+            const auto& expectedTitle = stage.revision < 25 ? initialTitle : stage.revision == 25 ? reloadedTitle : resumedTitle;
+            assert(branchSources[0].json == expectedTitle);
+            assert(branchSources[1].json == (velocityEdited ? editedNotes : initialNotes));
             for (int index = 0; index < 2; ++index) {
                 auto& source = branchSources[index];
                 source.revision = stage.revision;
@@ -759,7 +769,7 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
             assert(routers[index].attach(&reopenedBranch[index]) == kResultOk && branchSources[index].refs == 1);
             assert(routers[index].deliver(retiredBranchNotices[index]) == kResultFalse);
         }
-        assert(reopenedBranch[1].json != branchSources[1].json);
+        assert(reopenedBranch[1].json == editedNotes);
         check(reopenedBranch[0], reopenedBranch[1]);
         for (int index = 0; index < 2; ++index) {
             assert(routers[index].deliver(retiredBranchNotices[index]) == kResultFalse);

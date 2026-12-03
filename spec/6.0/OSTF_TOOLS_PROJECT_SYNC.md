@@ -379,7 +379,7 @@ After Undo and Save at revision 8, Redo restores the scale in working revision 9
 
 The host rejects an ordinary reload of the unsaved project and a discard approval for revision 8. With explicit approval for revision 9, it adopts the stored package at project revision 10, keeps the subscriptions and clears the old Undo and Redo history. The host saves a fresh VST3 proposal against the adopted storage token and verifies that the external title and WAV survive. Undo and Save restore the exact external ZIP.
 
-In the Windows reference replay, separate VST3 instances follow views recorded independently by the JavaScript and Python hosts. All thirty-five stages agree on the revision, notice and parsed JSON values. Each instance captures one view at attachment and one per committed Redo, confirmed reload, edit and Undo. Failed operations and Saves cause no additional capture in either instance.
+In the Windows reference replay, separate VST3 instances follow views recorded independently by the JavaScript and Python hosts. All forty-four stages agree on the revision, notice and parsed JSON values. Each instance captures one view at attachment and one per committed Redo, confirmed reload, edit and Undo. Failed operations and Saves cause no additional capture in either instance.
 
 The replay also queues the reload notice at revision 10 until the scale edit at revision 11 is ready. Each Tool receives revision 11 first and captures its own revision-11 view once. An older notice and repeats of the latest notice leave that view in place.
 
@@ -426,6 +426,8 @@ The reopened hosts also change the title in their working projects and report re
 The conditional-save run restores the saved velocity edit, then has the reopened host save its local title edit against the observed SQLite revision. The original host's Undo creates a local revision 24. Its Save is rejected because the storage revision has advanced. The original host keeps that Undo in memory without an extra notice. A separate reader confirms the new title, the original velocity 90 and the identical WAV in the saved OSTFP.
 
 The original host can explicitly discard its reviewed revision-24 Undo. It loads the winning OSTFP and adopts the storage revision from that read. Revision 25 reaches the existing title and note subscriptions, and the earlier Undo and Redo entries are cleared. A new title edit at revision 26 saves against the newly adopted storage revision. Both SDKs preserve the selected note and WAV.
+
+The native replay checks the original attachments without reconnecting. Neither the competing Save nor the stale Save and rejected reload attempts trigger captures. The confirmed reload at revision 25 and the next title edit at revision 26 each refresh both views once. The note view reflects the local Undo until the confirmed reload restores velocity 90.
 
 ```mermaid
 sequenceDiagram

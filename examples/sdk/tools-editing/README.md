@@ -73,7 +73,7 @@ The same command starts `project-sync-writer.mjs` in an independent process. It 
 
 The session then explicitly discards the reviewed local revision and adopts the stored package and its storage token. A fresh VST3 request restores the scale while keeping the external title. Save after Undo restores the exact external ZIP.
 
-The same run replays the JavaScript host's recorded views and notices through two native Tool instances. Supply Python to record its independent run, compare all thirty-five stages across SDKs and replay its views separately. The probe verifies each view and capture count.
+The same run replays the JavaScript host's recorded views and notices through two native Tool instances. Supply Python to record its independent run, compare all forty-four stages across SDKs and replay its views separately. The probe verifies each view and capture count.
 
 The probe also delivers the scale-edit notice before the queued reload notice. Duplicate and delayed notices do not cause a second capture after the Tools refresh to the scale edit.
 
@@ -118,6 +118,8 @@ Both reopened hosts then edit the title locally and report the updated views at 
 The references also run the reopened host with a conditional writer. The original host then attempts to save its Undo against an older storage revision. The write fails, and another process reads the title, note and WAV from the reopened host's saved package.
 
 After reviewing and discarding that local Undo, the original host adopts the winning checkpoint and its storage revision. Existing title and note subscriptions receive revision 25, and a subsequent title edit saves as revision 26.
+
+The VST3 probe checks that a rejected Save and rejected reload leave the current title and note views intact. The confirmed reload and later title edit each cause one capture per Tool.
 
 ## Run a third-party host adapter
 

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存競合と復旧をWindows VST3で再生
+
+developのb8c06c91から、両SDKの通知記録に、別プロセスとの保存競合と復旧を含む9段階を追加した。Windows VST3で、別プロセスの保存、古い保存の拒否、再読込の拒否、保存の成功では取得回数が増えなかった。ローカルUndoと明示的な再読込、続く曲名編集では曲名とノートの各Toolが1回取得した。両SDKの全44段階が一致し、プローブ再ビルドと音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は別プロセスの保存記録を付け、後続の保存があってもその結果だけを確認できるか検証する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## 保存競合後、元のホストで新しい保存版を採用
 
 developのc4543fa7から、元のホストが改訂24で保存できなかったUndoを明示的に破棄し、別プロセスの保存版を改訂25として採用する試験を追加した。通常の再読込と古い改訂を使った破棄確認は両SDKで拒否された。採用後も曲名とノートの購読は継続し、以前のUndo・Redo履歴は消去された。取得したSQLiteの保存改訂を使い、次の曲名変更を改訂26として保存できた。別プロセスで新しい曲名、ベロシティ90、同じWAVを確認し、両SDKで全同梱ファイルが一致した。Windows VST3のCore単体と音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は競合から再開までをVST3で再生し、取得回数を確認する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

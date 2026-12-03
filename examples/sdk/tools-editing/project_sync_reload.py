@@ -798,7 +798,9 @@ def verify_reconnected_proposal(source, output, node):
             capture_branch("branch-undo-save", 22, False)
             assert storage.read(NAMESPACE).bytes == branch_point.bytes
             assert replacement.redo() == 23
+            capture_branch("handoff-redo", 22, True)
             assert replacement.save() == 23
+            capture_branch("handoff-redo-save", 23, False)
             reopen_baseline = storage.read(NAMESPACE)
             assert reopen_baseline.bytes == branch_saved.bytes
             save_witness = {
@@ -812,10 +814,13 @@ def verify_reconnected_proposal(source, output, node):
             winner_after_handoff = storage.read(NAMESPACE)
             assert winner_after_handoff.revision == reopened_save["saved"]["revision"]
             assert winner_after_handoff.bytes.identify().as_dict() == reopened_save["saved"]["packageIdentity"]
+            capture_branch("handoff-external-save", 23, False)
             assert replacement.undo() == 24
+            capture_branch("handoff-local-undo", 23, True)
             stale(replacement.save)
             assert replacement.saved_revision == 23 and replacement.export_snapshot() == (24, branch_point.bytes)
             assert all(replacement.notice(grant.subscription_id, 24) is None for grant in (title, notes_grant))
+            capture_branch("handoff-save-conflict", 24, False)
             written = read_branch({**save_witness, "mode": "inspect", "storageRevision": winner_after_handoff.revision})
             assert written["packageIdentity"] == reopened_save["saved"]["packageIdentity"]
             assert written["audioIdentity"] == audio.identify().as_dict()
@@ -825,9 +830,11 @@ def verify_reconnected_proposal(source, output, node):
             stale(lambda: replacement.discard_and_reload_saved(23, winner_after_handoff.bytes))
             assert replacement.export_snapshot() == (24, branch_point.bytes)
             assert storage.read(NAMESPACE) == winner_after_handoff
+            capture_branch("handoff-rejected-reload", 24, False)
             assert replacement.discard_and_reload_saved(24, winner_after_handoff.bytes) == 25
             revision, persisted = winner_after_handoff.revision, winner_after_handoff.bytes
             assert replacement.saved_revision == 25
+            capture_branch("handoff-confirmed-reload", 24, True)
             for scope, grant in (("title", title), ("notes", notes_grant)):
                 assert replacement.notice(grant.subscription_id, 24)["projectRevision"] == 25
                 value = json.loads(replacement.read(grant.subscription_id, 25).view.copy_bytes())
@@ -837,7 +844,9 @@ def verify_reconnected_proposal(source, output, node):
             resumed_title = "Title saved after conflict reload"
             assert replacement.apply(title.subscription_id, 25, "title-after-handoff-reload", "title",
                                      encode(resumed_title)) == 26
+            capture_branch("handoff-resumed-edit", 25, True)
             assert replacement.save() == 26
+            capture_branch("handoff-resumed-save", 26, False)
             resumed_branch = storage.read(NAMESPACE)
             assert resumed_branch.revision != winner_after_handoff.revision
             assert all(replacement.notice(grant.subscription_id, 26) is None for grant in (title, notes_grant))

@@ -141,7 +141,7 @@ Tras confirmar qué revisión local se descarta, el anfitrión carga el proyecto
 
 La prueba en Windows usa dos herramientas, una para el título y otra para la armonía. Cada una lee su vista una vez tras la recarga confirmada. Los conflictos de guardado y las recargas rechazadas conservan las vistas existentes.
 
-JavaScript y Python generaron las mismas notificaciones y vistas en las treinta y cinco etapas. Cada registro superó la misma prueba con dos instancias VST3 en Windows.
+JavaScript y Python generaron las mismas notificaciones y vistas en las cuarenta y cuatro etapas. Cada registro superó la misma prueba con dos instancias VST3 en Windows.
 
 Si el aviso de edición de la escala llega antes que el de recarga, cada herramienta lee una sola vez la vista más reciente. Los avisos antiguos o repetidos conservan esa vista.
 
@@ -190,5 +190,7 @@ Tras una edición local del título, cada herramienta lee la revisión 2 una vez
 En el ejemplo de guardado condicional, el anfitrión reabierto guarda su título. El guardado obsoleto se rechaza y otro lector verifica el nuevo título, la misma velocidad y el mismo WAV.
 
 Tras descartar expresamente su acción local de deshacer, el anfitrión original adopta el paquete guardado. Puede guardar otro título usando la revisión adoptada y conservar la nota y el WAV.
+
+Las herramientas VST3 conservan sus vistas tras un rechazo y leen una vez al confirmarse la recarga y otra tras la edición del título.
 
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

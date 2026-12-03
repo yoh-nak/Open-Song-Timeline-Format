@@ -958,7 +958,9 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     await captureBranch("branch-undo-save", 22, false);
     assert.deepEqual((await storage.read(storageKey)).bytes.copyBytes(), branchPoint.bytes.copyBytes());
     assert.equal(replacement.redo(), 23);
+    await captureBranch("handoff-redo", 22, true);
     assert.equal(await replacement.save(), 23);
+    await captureBranch("handoff-redo-save", 23, false);
     const reopenBaseline = await storage.read(storageKey);
     assert.deepEqual(reopenBaseline.bytes.copyBytes(), branchSaved.bytes.copyBytes());
     const saveWitness = {
@@ -972,12 +974,15 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     assert.equal(winnerAfterHandoff.revision, reopenedSave.saved.revision);
     assert.deepEqual(await winnerAfterHandoff.bytes.identify(), reopenedSave.saved.packageIdentity);
     await verifyPackageEdit(reopenBaseline.bytes, winnerAfterHandoff.bytes);
+    await captureBranch("handoff-external-save", 23, false);
     assert.equal(replacement.undo(), 24);
+    await captureBranch("handoff-local-undo", 23, true);
     await assert.rejects(replacement.save(),
       error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT");
     assert.equal(replacement.savedRevision, 23);
     assert.deepEqual(replacement.exportSnapshot().artifact.copyBytes(), branchPoint.bytes.copyBytes());
     for (const grant of [title, notesGrant]) assert.equal(replacement.notice(grant.subscriptionId, 24), undefined);
+    await captureBranch("handoff-save-conflict", 24, false);
     const written = readBranch(process.execPath, [reopener], {
       ...saveWitness, mode: "inspect", storageRevision: winnerAfterHandoff.revision,
     });
@@ -990,10 +995,12 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     assert.throws(() => replacement.discardAndReloadSaved(23, winnerAfterHandoff.bytes), staleReload);
     assert.deepEqual(replacement.exportSnapshot().artifact.copyBytes(), branchPoint.bytes.copyBytes());
     assert.equal((await storage.read(storageKey)).revision, winnerAfterHandoff.revision);
+    await captureBranch("handoff-rejected-reload", 24, false);
     await prepare(winnerAfterHandoff.bytes);
     assert.equal(replacement.discardAndReloadSaved(24, winnerAfterHandoff.bytes), 25);
     checkpoint = winnerAfterHandoff;
     assert.equal(replacement.savedRevision, 25);
+    await captureBranch("handoff-confirmed-reload", 24, true);
     for (const [scope, grant] of [["title", title], ["notes", notesGrant]]) {
       assert.equal(replacement.notice(grant.subscriptionId, 24).projectRevision, 25);
       assert.deepEqual(decode(replacement.read(grant.subscriptionId, 25).view), written.subscriptions[scope].value);
@@ -1002,7 +1009,9 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     assert.throws(() => replacement.redo(), /No edit to redo/);
     const resumedTitle = "Title saved after conflict reload";
     assert.equal(await replacement.apply(title.subscriptionId, 25, "title-after-handoff-reload", "title", encode(resumedTitle)), 26);
+    await captureBranch("handoff-resumed-edit", 25, true);
     assert.equal(await replacement.save(), 26);
+    await captureBranch("handoff-resumed-save", 26, false);
     const resumedBranch = await storage.read(storageKey);
     assert.notEqual(resumedBranch.revision, winnerAfterHandoff.revision);
     await verifyPackageEdit(winnerAfterHandoff.bytes, resumedBranch.bytes);
@@ -1038,6 +1047,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: both reopened Tools read the first local edit at revision 2, while the saved OSTFP stayed unchanged");
     console.log("PASS: the reopened host saved conditionally; the original host could not overwrite its title and WAV");
     console.log("PASS: explicit conflict reload restored the saved velocity and let the original host save a later title");
+    console.log("PASS: native title and note Tools captured the handoff reload and later edit once each; failed operations and Saves caused no capture");
     console.log("PASS: the projection failure and Saves caused no VST3 reads; retry and Undo refreshed both connected Tools once");
     console.log("PASS: both VST3 Tools captured once per committed Redo, reload, edit and Undo, and never during Save or conflict");
     console.log("PASS: delayed and duplicate reload/edit notices caused one capture at the latest revision in both VST3 Tools");

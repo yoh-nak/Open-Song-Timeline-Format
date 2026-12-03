@@ -134,7 +134,7 @@ After the manager confirms which local revision to discard, the host loads the e
 
 The Windows replay uses a Tool for the title and a Tool for the scale. Each captures once after confirmed reload. Failed Save, retry and rejected reload leave both Tools on their existing views.
 
-The JavaScript and Python hosts produced matching notifications and scoped views at all thirty-five stages. The same two-instance Windows VST3 replay passed with each host's recording.
+The JavaScript and Python hosts produced matching notifications and scoped views at all forty-four stages. The same two-instance Windows VST3 replay passed with each host's recording.
 
 If the scale-edit notice arrives before the delayed reload notice, each Tool reads the latest view once. Repeated or older notices leave that view in place.
 
@@ -183,5 +183,7 @@ After a local title edit, each Tool reads revision 2 once using the new attachme
 In the conditional-save example, the reopened host saves its title. The original host's stale Save is rejected, and a separate reader verifies the new title, the same velocity and the same WAV.
 
 After explicitly discarding its local Undo, the original host adopts the winning package. A later title edit saves using the adopted storage revision, while the note and WAV stay intact.
+
+The Windows VST3 Tools retain their views through rejected operations and refresh once on confirmed reload and once on the later title edit.
 
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.
