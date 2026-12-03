@@ -221,4 +221,6 @@ The host can replace the pending full-note subscription with a pitch-only subscr
 
 The existing title grant can still publish another edit. Both Tools read their authorized views once at revision 5. The pitch-only view stays narrow, and saving causes no additional read.
 
+The retired note subscription and the active pitch-only subscription both refuse the same title proposal. The saved OSTFP and its receipt stay intact. The authorized title subscription applies that proposal once.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

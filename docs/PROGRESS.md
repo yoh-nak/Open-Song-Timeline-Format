@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 旧購読と読み取り専用購読からの編集拒否を検証
+
+developの47a83863から、同じ曲名編集の提案IDと内容を、旧ノート購読と新しい音程だけの読み取り購読で送信した。Node・Pythonの両方で編集処理の呼び出し前に拒否され、表示、プロジェクト改訂、OSTFPのバイト列、既存の保存記録が維持された。既存の曲名権限から同じ提案を送ると1回だけ確定し、Windows VST3で拒否された2段階に追加の読み取りがないことを再生して確認した。C++プローブを再ビルドし、音声付きOSTFPとCore単体の試験が通過した。第三者DAWは未検証で、正式リリースは保留。次は `project-sync-reopen.mjs` と `project_sync_reload.py` で改訂5の正しい編集権限を使って、確定済みの提案IDを再送した場合を照合する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## 取得範囲の切り替え後も別のToolで編集・保存できることを検証
 
 developの2e3b6b4fから、Node・Pythonの参照ホストでノートの取得範囲を音程だけに絞ったあと、既存の曲名の購読から編集して改訂5を保存した。両SDKの通知と取得データが一致し、別接続から保存済みOSTFPと5件目の保存記録を照合できた。Windows VST3で曲名と音程の各Toolが改訂5を1回取得し、保存時は追加取得せず、旧取得元にも読み取り要求が戻らないことを確認した。C++プローブの再ビルドとCore単体・音声付きOSTFPの試験が通過した。第三者DAWは未検証で、正式リリースは保留。次は `project-sync-reopen.mjs` と `project_sync_reload.py` で同じ編集を旧ノート購読と音程だけの読み取り購読から送信し、拒否された操作で改訂・表示・保存記録が変わらないことを照合する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

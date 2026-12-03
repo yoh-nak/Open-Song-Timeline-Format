@@ -582,7 +582,7 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
         encoding: "utf8", timeout: 20_000,
         input: JSON.stringify({ ...witness, mode: "save", storageRevision: first.revision,
           operationId: latestOperationId, expectedPackageIdentity: latestIdentity, titleAfterReopen: latestTitle,
-          undoOperationId, redoOperationId, afterNarrow }),
+          undoOperationId, redoOperationId, afterNarrow: { ...afterNarrow, expectedIdentity: narrowedIdentity } }),
       }));
       assert.equal(undoReport.walTrace.length, 7);
       const recorded = { stages: undoReport.walTrace, narrowed: undoReport.walNarrowed };
@@ -591,7 +591,7 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
       const walTrace = join(workspace, `wal-sync-${name}`);
       await mkdir(walTrace);
       const { revision, retiredNotice, value, followup } = undoReport.walNarrowed;
-      assert.equal(followup.stages.length, 2);
+      assert.equal(followup.stages.length, 4);
       for (const stage of [...undoReport.walTrace, ...followup.stages]) {
         await writeFile(join(walTrace, stage.name + "-revision.txt"), String(stage.revision), { flag: "wx" });
         for (const [scope, { notice, value }] of Object.entries(stage.scopes)) {
@@ -1452,6 +1452,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: the native VST3 title and note Tools captured each WAL edit, Undo and Redo once and did not capture on Save");
     console.log("PASS: a pending WAL note read was replaced by a pitch-only grant without another title capture or retired-source read");
     console.log("PASS: both active VST3 scopes read revision 5 once after narrowing, with no extra read on Save or retired notice");
+    console.log("PASS: retired and pitch-only proposals caused no edits, notices or receipts before the same proposal saved under the title grant");
     console.log("PASS: independent writers replayed the same Save once and rejected different OSTFP bytes under its operation ID");
     console.log("PASS: competing OSTFPs under a fresh shared operation ID produced one saved package and one conflict");
     console.log("PASS: explicit conflict reload restored the saved velocity and let the original host save a later title");

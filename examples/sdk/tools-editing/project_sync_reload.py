@@ -79,7 +79,11 @@ def reopen_velocity(database, key, witness):
                 "note-pitch": encode({"pitch": note["pitch"]}),
             }
 
+        title_edit_calls = 0
+
         def edit_title_locally(item, payload):
+            nonlocal title_edit_calls
+            title_edit_calls += 1
             output = title_edit(item, json.loads(payload.copy_bytes()))
             edited = sdk.inspect_native_ostfp_candidate(output.copy_bytes(), LIMITS)
             assert edited.resolve_resource("production.json", "productionAsset", "source-audio") == audio
@@ -229,8 +233,40 @@ def reopen_velocity(database, key, witness):
                         assert storage.read_save_receipt(key, after.revision, checkpoint.bytes, stale_id) is None
                         title = after_narrow["title"]
                         grants = {"title": subscriptions["title"], "note-pitch": {"id": replacement.subscription_id}}
-                        assert session.apply(grants["title"]["id"], 4, "edit-after-note-narrowed",
-                                             "edit-title", encode(title)) == 5
+                        payload = encode(title)
+
+                        def apply_title(subscription_id):
+                            return session.apply(subscription_id, 4, "edit-after-note-narrowed", "edit-title", payload)
+
+                        previous = storage.read(key)
+                        previous_views = read_wal_stage("before-denials", 4, grants)["scopes"]
+                        previous_calls = title_edit_calls
+                        redo_receipt = storage.read_save_receipt(
+                            key, restored["revision"], previous.bytes, witness["redoOperationId"])
+                        assert redo_receipt is not None and redo_receipt.state == "saved"
+                        assert redo_receipt.revision == previous.revision
+                        identity = after_narrow["expectedIdentity"]
+                        expected_identity = sdk.ArtifactIdentity(identity["sha256"], identity["byteLength"])
+                        denials = (
+                            ("narrowed-retired-edit-denied", retired, "SDK.STALE_ARTIFACT"),
+                            ("narrowed-pitch-edit-denied", replacement.subscription_id, "SDK.INVALID_ARGUMENT"),
+                        )
+                        stages = []
+                        for name, subscription_id, code in denials:
+                            expect_sdk_error(code, lambda: apply_title(subscription_id))
+                            assert title_edit_calls == previous_calls
+                            assert session.revision == session.saved_revision == 4
+                            assert session.export_snapshot()[1] == previous.bytes
+                            assert storage.read(key) == previous
+                            assert storage.read_save_receipt(
+                                key, restored["revision"], previous.bytes, witness["redoOperationId"]) == redo_receipt
+                            assert storage.read_save_receipt(
+                                key, previous.revision, expected_identity, after_narrow["operationId"]) is None
+                            stage = read_wal_stage(name, 4, grants)
+                            assert stage["scopes"] == previous_views
+                            stages.append(stage)
+                        assert apply_title(grants["title"]["id"]) == 5
+                        assert title_edit_calls == previous_calls + 1
                         edited = read_wal_stage("narrowed-edit", 4, grants)
                         assert edited["scopes"]["title"]["value"] == {"title": title}
                         assert edited["scopes"]["note-pitch"]["value"] == wal_narrowed["value"]
@@ -238,7 +274,7 @@ def reopen_velocity(database, key, witness):
                         assert session.save() == 5
                         written = storage.read(key)
                         wal_narrowed["followup"] = {
-                            "stages": [edited, read_wal_stage("narrowed-edit-save", 5, grants)],
+                            "stages": [*stages, edited, read_wal_stage("narrowed-edit-save", 5, grants)],
                             "saved": {"revision": written.revision, "packageIdentity": written.bytes.identify().as_dict()},
                         }
                         stale(lambda: session.read(retired, 5))

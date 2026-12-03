@@ -784,6 +784,8 @@ In the scope-replacement replay, the host replaces the pending full-note attachm
 
 The existing title grant remains editable. A later title edit publishes revision 5. Both active Tools read their authorized views once, and the narrowed view still contains only pitch. Save records the new OSTFP and receipt without another capture. The retired attachment remains isolated.
 
+Before that edit, the reference sends the identical proposal under the retired note subscription and the active pitch-only read subscription. The host rejects both before dispatching the edit handler. It keeps the revision, views, exact stored OSTFP and earlier receipt. The native Tools do not capture an additional view on either refusal. The same proposal ID can then be applied once using the authorized title subscription.
+
 ```mermaid
 sequenceDiagram
     participant Host as VST3 reference host
@@ -796,6 +798,8 @@ sequenceDiagram
     Notes->>Host: Read the newly authorized view once
     Host-->>Notes: Only the selected pitch at revision 4
     Note over Title: Keep the existing view without another read
+    Notes->>Host: Submit the title proposal under the retired grant and the pitch-only grant
+    Host-->>Notes: Refuse both and keep revision 4
     Title->>Host: Submit the next authorized title edit
     Host-->>Title: Notify revision 5
     Host-->>Notes: Notify revision 5 for the pitch-only scope

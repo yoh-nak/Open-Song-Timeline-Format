@@ -44,7 +44,9 @@ try {
   } : undefined;
   session = new ExternalOstfSession(randomUUID(), checkpoint.bytes, () => views, compareAndReplace);
   const clients = new Map();
+  let titleEditCalls = 0;
   const titleEdits = new Map([["edit-title", async (artifact, payload) => {
+    ++titleEditCalls;
     const { output } = await replaceCandidateScoreTitle(
       artifact.copyBytes(), limits, JSON.parse(Buffer.from(payload.copyBytes())),
     );
@@ -184,16 +186,44 @@ try {
         const staleId = "stale-save-after-wal-redo";
         assert.deepEqual(await store.replace(key, after.revision, checkpoint.bytes, staleId), { state: "conflict" });
         assert.equal(await store.readSaveReceipt(key, after.revision, checkpoint.bytes, staleId), undefined);
-        const { operationId, title } = witness.afterNarrow;
+        const { operationId, title, expectedIdentity } = witness.afterNarrow;
         const grants = { title: subscriptions.title, "note-pitch": { id: replacement.subscriptionId } };
-        assert.equal(await session.apply(grants.title.id, 4, "edit-after-note-narrowed", "edit-title", encode(title)), 5);
+        const payload = encode(title);
+        const applyTitle = id => session.apply(id, 4, "edit-after-note-narrowed", "edit-title", payload);
+        const previous = await store.read(key);
+        const previousViews = readWalStage("before-denials", 4, grants).scopes;
+        const previousCalls = titleEditCalls;
+        const redoReceipt = { state: "saved", revision: previous.revision };
+        const denials = [
+          { name: "narrowed-retired-edit-denied", id: retired, code: "SDK.STALE_ARTIFACT" },
+          { name: "narrowed-pitch-edit-denied", id: replacement.subscriptionId, code: "SDK.INVALID_ARGUMENT" },
+        ];
+        const stages = [];
+        for (const { name, id, code } of denials) {
+          await assert.rejects(applyTitle(id), error => error instanceof SdkError && error.diagnostic.code === code);
+          assert.equal(titleEditCalls, previousCalls);
+          assert.equal(session.revision, 4);
+          assert.equal(session.savedRevision, 4);
+          assert.deepEqual(session.exportSnapshot().artifact.copyBytes(), previous.bytes.copyBytes());
+          const current = await store.read(key);
+          assert.equal(current.revision, previous.revision);
+          assert.deepEqual(current.bytes.copyBytes(), previous.bytes.copyBytes());
+          assert.deepEqual(await store.readSaveReceipt(key, restored.revision, previous.bytes, witness.redoOperationId),
+            redoReceipt);
+          assert.equal(await store.readSaveReceipt(key, previous.revision, expectedIdentity, operationId), undefined);
+          const stage = readWalStage(name, 4, grants);
+          assert.deepEqual(stage.scopes, previousViews);
+          stages.push(stage);
+        }
+        assert.equal(await applyTitle(grants.title.id), 5);
+        assert.equal(titleEditCalls, previousCalls + 1);
         const edited = readWalStage("narrowed-edit", 4, grants);
         assert.deepEqual(edited.scopes.title.value, { title });
         assert.deepEqual(edited.scopes["note-pitch"].value, { pitch });
         activeOperationId = operationId;
         assert.equal(await session.save(), 5);
         const saved = await store.read(key);
-        walNarrowed.followup = { stages: [edited, readWalStage("narrowed-edit-save", 5, grants)],
+        walNarrowed.followup = { stages: [...stages, edited, readWalStage("narrowed-edit-save", 5, grants)],
           saved: { revision: saved.revision, packageIdentity: await saved.bytes.identify() } };
         assert.throws(() => session.read(retired, 5),
           error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT");
