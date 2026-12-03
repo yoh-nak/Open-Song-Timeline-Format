@@ -189,6 +189,23 @@ With the TypeScript build and Python SDK available, run `python examples/sdk/tra
 
 The reference audio path covers the single region in `two-sends.ostfp`. The test render has a different PCM sample at the same frame. The reader selects one input before the mixer and reports that sample, the selected asset and the saved gain for each phase. The hosts compare these observations and the saved ZIP digests. This exercise runs against a stored audio fixture. Native DAW playback and real plug-in rendering remain separate integration work.
 
+### Save a replacement and undo it
+
+```mermaid
+flowchart LR
+    Old["Saved freeze with its original WAV"] --> Stage["Stage a replacement using the current ZIP digest"]
+    Stage --> Conflict["Competing fader Save wins"]
+    Conflict --> Reload["Reload winner; refuse the old render digest"]
+    Reload --> Save["Stage from the current ZIP and save once"]
+    Save --> Reopen["Reopen and select the new WAV"]
+    Reopen --> Undo["Undo restores the original WAV selection"]
+    Undo --> Redo["Redo restores the replacement ZIP"]
+```
+
+The reference run first stages the replacement while a second connection saves a fader change. The replacement Save loses the comparison and produces no receipt. After reloading, a proposal carrying the previous ZIP digest is also rejected. The next proposal uses the reloaded ZIP digest and publishes one revision. A separate connection still reads the winning project until the host saves the replacement conditionally.
+
+Reopening the saved project selects the new WAV before the fader, with the winning fader setting retained and both WAVs still bound. The fixture marks the same frame with opposite sample values so the test can distinguish the two inputs. Undo and Redo restore exactly the preceding and resulting ZIPs, respectively. The reference hosts compare all 12 saved checkpoints and test both Save conflicts.
+
 ### Edit a frozen track
 
 ```mermaid
@@ -206,7 +223,7 @@ flowchart LR
 
 The reference host grants separate operations for changing gain, editing the source device's enabled lane and unfreezing with the device edit. Its device-only handler rejects a change on the frozen source. The combined handler stages unfreeze, applies the device edit and returns one complete candidate to `ExternalOstfSession.apply`. If the lane edit fails, the staged unfreeze stays local to the handler. Both rejection cases preserve the current revision, persisted ZIP and notification state.
 
-The test then changes the lane successfully in the combined operation and verifies that the new revision precedes the conditional Save. The live path now applies a fixture polarity effect to the sample, with the saved fader value retained. Undo once restores the exact frozen ZIP, and Redo restores the edited live ZIP. The nine Save checkpoints and both rejection cases run in JavaScript and Python. The host handlers in this example enforce the edit policy for the operations they own.
+The test then changes the lane successfully in the combined operation and verifies that the new revision precedes the conditional Save. The live path now applies a fixture polarity effect to the sample, with the saved fader value retained. Undo once restores the exact frozen ZIP, and Redo restores the edited live ZIP. Both device-edit rejection cases run in JavaScript and Python. The host handlers in this example enforce the edit policy for the operations they own.
 
 ## Follow a MIDI freeze through two sends
 

@@ -91,3 +91,5 @@ La captura ampliada comprueba los proyectos, las señales y las revisiones tras 
 El verificador puede ejecutar un adaptador del DAW con un archivo de caso generado y comprobar los resultados. Las pruebas del adaptador usan capturas simuladas. [Interfaz del adaptador](../../../../../examples/sdk/track-freeze/README.md#run-a-daw-capture-adapter)
 
 El nuevo renderizado sustituye un registro de congelación y añade un WAV enlazado, conservando el WAV anterior y las demás congelaciones. [Sustituir el WAV congelado](../../../../../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)
+
+Los hosts de referencia rechazan un render desactualizado tras un guardado concurrente y verifican el nuevo WAV al reabrir. Deshacer y rehacer restauran los ZIP exactos. [Guardado y deshacer del reemplazo](../../../../../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)

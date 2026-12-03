@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 再レンダーの条件付き保存とUndoを参照ホストで検証
+
+developの726a4103から、差し替え候補を用意した後に別接続がフェーダーを保存するケースを追加した。競合した保存は記録を残さず、再読込後も古いZIPを元にした提案を拒否する。現在のZIPに基づく差し替えは1回の改訂で保存でき、再読込時に新しいWAVと競合で確定したフェーダー値を確認した。古いWAVも参照でき、UndoとRedoでそれぞれのZIPを完全に復元した。Node.jsとPythonの保存12段階が一致した。実DAWは未検証で、次は独立DAWの採取手順に同じ観測を追加する。正式リリースは保留。 [保存と再読込の図解](../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)
+
 ## 再レンダーでフリーズ音声を差し替えるAPIを追加
 
 developのcf2dfaa3から、TypeScript/JavaScriptの `stageDraftTrackRerender` とPythonの `stage_draft_track_rerender` を追加した。フリーズ中のZIPを基準に、新しいWAVとManifestの参照を追加し、対象のフリーズ記録だけを同じ配列位置で更新する。古いWAV、ほかのフリーズとミキサー編集を維持する。再レンダー10ケースと既存のフリーズ74ケースが両SDKで通過した。次は参照ホストで差し替えの条件付き保存、再読込、Undoを照合する。実DAW検証には引き続き対応アダプターが必要。正式リリースは保留。 [図解とAPIの使い方](../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)

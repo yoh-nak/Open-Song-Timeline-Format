@@ -2715,7 +2715,7 @@ stage_draft_track_freeze(source: bytes, limits: OstfpLimits, render: bytes, *, c
 
 **戻り値 / Returns** `DraftTrackFreezeStaging`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_track_freeze.py#L207) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-an-externally-rendered-track-freeze) · [実際の呼び出し / Example](../../../examples/sdk/track-freeze/check-host.py#L134)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_track_freeze.py#L207) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-an-externally-rendered-track-freeze) · [実際の呼び出し / Example](../../../examples/sdk/track-freeze/check-host.py#L140)
 
 ## stage_draft_track_rerender
 
@@ -2735,7 +2735,7 @@ stage_draft_track_rerender(source: bytes, limits: OstfpLimits, render: bytes, *,
 
 **戻り値 / Returns** `DraftTrackFreezeStaging`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_track_freeze.py#L216) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#replace-an-existing-freeze-render)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_track_freeze.py#L216) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#replace-an-existing-freeze-render) · [実際の呼び出し / Example](../../../examples/sdk/track-freeze/check-host.py#L144)
 
 ## stage_draft_track_unfreeze
 
@@ -2755,7 +2755,7 @@ stage_draft_track_unfreeze(source: bytes, limits: OstfpLimits, *, channel_id: st
 
 **戻り値 / Returns** `DraftTrackUnfreezeStaging`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_track_freeze.py#L309) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-an-unfreeze-without-deleting-the-render) · [実際の呼び出し / Example](../../../examples/sdk/track-freeze/check-host.py#L76)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_track_freeze.py#L309) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-an-unfreeze-without-deleting-the-render) · [実際の呼び出し / Example](../../../examples/sdk/track-freeze/check-host.py#L78)
 
 ## transfer_reviewed_production_host_extension
 

@@ -214,7 +214,7 @@ await inspectDraftOstfpTrackFreezes(source, limits)
 
 **戻り値 / Returns** `Promise<DraftOstfpTrackFreezeInspection>`
 
-[宣言 / Source](../../../sdk/typescript/src/track-freeze.ts#L143) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-the-embedded-render-in-a-draft-freeze-project) · [実際の呼び出し / Example](../../../examples/sdk/track-freeze/check-host.mjs#L89)
+[宣言 / Source](../../../sdk/typescript/src/track-freeze.ts#L143) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-the-embedded-render-in-a-draft-freeze-project) · [実際の呼び出し / Example](../../../examples/sdk/track-freeze/check-host.mjs#L96)
 
 ## inspectDraftTrackFreezes
 
@@ -810,7 +810,7 @@ await stageDraftTrackFreeze(source, limits, request, render)
 
 **戻り値 / Returns** `Promise<DraftTrackFreezeStaging>`
 
-[宣言 / Source](../../../sdk/typescript/src/track-freeze.ts#L195) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-an-externally-rendered-track-freeze) · [実際の呼び出し / Example](../../../examples/sdk/track-freeze/check-host.mjs#L127)
+[宣言 / Source](../../../sdk/typescript/src/track-freeze.ts#L195) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-an-externally-rendered-track-freeze) · [実際の呼び出し / Example](../../../examples/sdk/track-freeze/check-host.mjs#L134)
 
 ## stageDraftTrackRerender
 
@@ -828,7 +828,7 @@ await stageDraftTrackRerender(source, limits, request, render)
 
 **戻り値 / Returns** `Promise<DraftTrackFreezeStaging>`
 
-[宣言 / Source](../../../sdk/typescript/src/track-freeze.ts#L202) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#replace-an-existing-freeze-render)
+[宣言 / Source](../../../sdk/typescript/src/track-freeze.ts#L202) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#replace-an-existing-freeze-render) · [実際の呼び出し / Example](../../../examples/sdk/track-freeze/check-host.mjs#L138)
 
 ## stageDraftTrackUnfreeze
 
@@ -846,7 +846,7 @@ await stageDraftTrackUnfreeze(source, limits, channelId, expectedProjectSha256)
 
 **戻り値 / Returns** `Promise<DraftTrackUnfreezeStaging>`
 
-[宣言 / Source](../../../sdk/typescript/src/track-freeze.ts#L296) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-an-unfreeze-without-deleting-the-render) · [実際の呼び出し / Example](../../../examples/sdk/track-freeze/check-host.mjs#L65)
+[宣言 / Source](../../../sdk/typescript/src/track-freeze.ts#L296) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-an-unfreeze-without-deleting-the-render) · [実際の呼び出し / Example](../../../examples/sdk/track-freeze/check-host.mjs#L68)
 
 ## transferReviewedProductionHostExtension
 

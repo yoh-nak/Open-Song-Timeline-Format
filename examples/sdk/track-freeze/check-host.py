@@ -1,4 +1,4 @@
-"""Compare conditional freeze/unfreeze saves and the chosen pre-fader sample in both SDK hosts."""
+"""Compare conditional freeze, rerender and unfreeze saves in both SDK hosts."""
 
 from contextlib import closing
 import json
@@ -8,7 +8,8 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from ostf_sdk import (ByteSequence, ExternalOstfSession, OstfpLimits, SdkError, SqliteEfficientCheckpointStorage,
-                      inspect_draft_ostfp_track_freezes, stage_draft_track_freeze, stage_draft_track_unfreeze)
+                      inspect_draft_ostfp_track_freezes, stage_draft_track_freeze, stage_draft_track_rerender,
+                      stage_draft_track_unfreeze)
 from ostf_sdk._generation_exchange import _inspect_pcm_wave
 from ostf_sdk._package import _open_draft_track_freeze_archive
 from ostf_sdk._zip import _write_stored_ostfp
@@ -18,6 +19,7 @@ LIMIT = 200_000
 LIMITS = OstfpLimits(max_archive_bytes=LIMIT, max_expanded_bytes=LIMIT, max_members=16)
 CHANNEL, KEY = "source", "project"
 DEVICE = "fixture-polarity"
+SOURCE_ASSET, FREEZE_ASSET, RERENDER_ASSET = "source-audio", "source-freeze", "source-rerender"
 
 
 def encode(value):
@@ -82,7 +84,7 @@ def run(database):
     fixture = ByteSequence.capture((HERE.parent / "mixer-sends/two-sends.ostfp").read_bytes(), LIMIT)
     original = edit_production(fixture, setup_device)
     project = _open_draft_track_freeze_archive(original.copy_bytes(), LIMITS)
-    live = project.resolve_resource("production.json", "productionAsset", "source-audio")
+    live = project.resolve_resource("production.json", "productionAsset", SOURCE_ASSET)
     raw = bytearray(live.copy_bytes())
     frames, channels, rate, bits, data_offset = _inspect_pcm_wave(live)
     assert channels == 1 and bits == 16
@@ -90,6 +92,10 @@ def run(database):
                               if (sample := unpack("<h", raw[data_offset + frame * 2:data_offset + frame * 2 + 2])[0]))
     render_sample = 12346 if live_sample == 12345 else 12345
     pack_into("<h", raw, data_offset + frame * 2, render_sample)
+    replacement = bytearray(raw)
+    replacement_sample = -render_sample
+    pack_into("<h", replacement, data_offset + frame * 2, replacement_sample)
+    samples = {SOURCE_ASSET: live_sample, FREEZE_ASSET: render_sample, RERENDER_ASSET: replacement_sample}
     observations = []
 
     def project_views(artifact):
@@ -132,8 +138,12 @@ def run(database):
         with closing(ExternalOstfSession("freeze-reference", original, project_views, compare_and_replace)) as session:
             editor = session.join("track", {
                 "freeze": lambda artifact, _: stage_draft_track_freeze(
-                    artifact.copy_bytes(), LIMITS, bytes(raw), channel_id=CHANNEL, render_asset_id="source-freeze",
+                    artifact.copy_bytes(), LIMITS, bytes(raw), channel_id=CHANNEL, render_asset_id=FREEZE_ASSET,
                     end_tick=3840, input_project_sha256=artifact.identify().sha256,
+                ).output,
+                "rerender": lambda artifact, payload: stage_draft_track_rerender(
+                    artifact.copy_bytes(), LIMITS, bytes(replacement), channel_id=CHANNEL, render_asset_id=RERENDER_ASSET,
+                    end_tick=3840, input_project_sha256=json.loads(payload.copy_bytes()),
                 ).output,
                 "unfreeze": lambda artifact, _: unfreeze(artifact),
                 "mixer": lambda artifact, payload: edit_mixer(artifact, json.loads(payload.copy_bytes())),
@@ -146,7 +156,7 @@ def run(database):
             def apply(name, proposal=None, payload=None):
                 return session.apply(editor.subscription_id, session.revision, proposal or name, name, encode(payload))
 
-            def save(name, frozen, gain, device_enabled=False):
+            def save(name, asset, gain, device_enabled=False):
                 nonlocal operation
                 operation = name
                 previous = storage_revision
@@ -157,71 +167,98 @@ def run(database):
                 receipt = other.read_save_receipt(KEY, previous, working, name)
                 assert receipt.state == "saved" and receipt.revision == storage_revision
                 observed = json.loads(project_views(stored.bytes)["track"].copy_bytes())
-                sample = render_sample if frozen else (-live_sample if device_enabled else live_sample)
-                assert observed == {"asset": "source-freeze" if frozen else "source-audio",
-                                    "sample": sample, "gainDb": gain, "deviceEnabled": device_enabled}
+                sample = -live_sample if asset == SOURCE_ASSET and device_enabled else samples[asset]
+                assert observed == {"asset": asset, "sample": sample, "gainDb": gain, "deviceEnabled": device_enabled}
                 assert json.loads(session.read(editor.subscription_id, session.revision).view.copy_bytes()) == observed
                 observations.append({"name": name, "projectRevision": session.revision, "storageRevision": storage_revision,
                                      **observed, "sha256": working.identify().sha256})
                 return working
 
-            def reject_device_edit(name, payload, message):
+            def reject_apply(name, proposal, payload, code, message):
                 revision, artifact = session.export_snapshot()
                 try:
-                    apply(name, "device-automation", payload)
+                    apply(name, proposal, payload)
                 except SdkError as error:
-                    assert error.diagnostic.code == "SDK.INVALID_ARGUMENT"
+                    assert error.diagnostic.code == code
                     assert error.diagnostic.message == message
                 else:
-                    raise AssertionError("An invalid device edit was published")
+                    raise AssertionError("An invalid edit was published")
                 assert session.export_snapshot() == (revision, artifact)
                 saved = other.read(KEY)
                 assert saved.revision == storage_revision and saved.bytes == artifact
                 assert session.notice(editor.subscription_id, revision) is None
 
+            def lose_save(name, base, competing_gain):
+                nonlocal operation, storage_revision
+                working_revision, working = session.export_snapshot()
+                winner = edit_mixer(base, competing_gain)
+                agreed = other.replace(KEY, storage_revision, winner, "other-" + name)
+                assert agreed.state == "saved"
+                operation = name
+                try:
+                    session.save()
+                except SdkError as error:
+                    assert error.diagnostic.code == "SDK.STALE_ARTIFACT"
+                else:
+                    raise AssertionError("A competing save was overwritten")
+                assert other.read_save_receipt(KEY, storage_revision, working, operation) is None
+                assert other.read(KEY).bytes == winner
+                assert session.export_snapshot() == (working_revision, working)
+                assert session.notice(editor.subscription_id, working_revision) is None
+                session.discard_and_reload_saved(session.revision, winner)
+                storage_revision = agreed.revision
+                return winner
+
             apply("freeze")
-            frozen = save("freeze", True, 0)
-            reject_device_edit("edit-device-control", True,
-                               "Unfreeze the source before changing its device automation.")
+            frozen = save("freeze", FREEZE_ASSET, 0)
+            reject_apply("edit-device-control", "device-automation", True, "SDK.INVALID_ARGUMENT",
+                         "Unfreeze the source before changing its device automation.")
             session.undo()
-            assert save("undo-freeze", False, 0) == original
+            assert save("undo-freeze", SOURCE_ASSET, 0) == original
             session.redo()
-            assert save("redo-freeze", True, 0) == frozen
+            assert save("redo-freeze", FREEZE_ASSET, 0) == frozen
             apply("mixer", "gain-down", -5)
-            mixed = save("mixer", True, -5)
+            mixed = save("mixer", FREEZE_ASSET, -5)
+
+            stale_digest = mixed.identify().sha256
+            apply("rerender", "rerender-before-conflict", stale_digest)
+            reloaded = lose_save("conflicting-rerender", mixed, -6)
+            reject_apply("rerender", "rerender-after-conflict", stale_digest, "SDK.STALE_ARTIFACT",
+                         "The input ZIP differs from the render source.")
+            input_digest = reloaded.identify().sha256
+            previous = session.revision
+            apply("rerender", "rerender-after-conflict", input_digest)
+            assert session.revision == previous + 1
+            assert other.read(KEY).bytes == reloaded
+            replaced = save("rerender", RERENDER_ASSET, -6)
+            reopened = _open_draft_track_freeze_archive(other.read(KEY).bytes.copy_bytes(), LIMITS)
+            assert reopened.resolve_resource("production.json", "productionAsset", FREEZE_ASSET).copy_bytes() == bytes(raw)
+            assert reopened.resolve_resource("production.json", "productionAsset", RERENDER_ASSET).copy_bytes() == bytes(replacement)
+            inspected = inspect_draft_ostfp_track_freezes(replaced.copy_bytes(), LIMITS)
+            row, = inspected.records
+            assert row.declaration.input_project_sha256 == input_digest
+            session.undo()
+            assert save("undo-rerender", FREEZE_ASSET, -6) == reloaded
+            session.redo()
+            assert save("redo-rerender", RERENDER_ASSET, -6) == replaced
 
             apply("unfreeze", "before-conflict")
-            working_revision, working = session.export_snapshot()
-            winner = edit_mixer(mixed, -8)
-            agreed = other.replace(KEY, storage_revision, winner, "other-mixer")
-            assert agreed.state == "saved"
-            operation = "conflicting-unfreeze"
-            try:
-                session.save()
-            except SdkError as error:
-                assert error.diagnostic.code == "SDK.STALE_ARTIFACT"
-            else:
-                raise AssertionError("A competing save was overwritten")
-            assert other.read_save_receipt(KEY, storage_revision, working, operation) is None
-            assert other.read(KEY).bytes == winner
-            assert session.export_snapshot() == (working_revision, working)
-            assert session.notice(editor.subscription_id, working_revision) is None
-            session.discard_and_reload_saved(session.revision, winner)
-            storage_revision = agreed.revision
+            winner = lose_save("conflicting-unfreeze", replaced, -8)
             apply("unfreeze", "after-conflict")
-            save("unfreeze", False, -8)
+            save("unfreeze", SOURCE_ASSET, -8)
             session.undo()
-            assert save("undo-unfreeze", True, -8) == winner
-            reject_device_edit("unfreeze-and-edit-device", "true", "Expected a boolean device flag.")
+            assert save("undo-unfreeze", RERENDER_ASSET, -8) == winner
+            reject_apply("unfreeze-and-edit-device", "device-automation", "true", "SDK.INVALID_ARGUMENT",
+                         "Expected a boolean device flag.")
             previous = session.revision
             apply("unfreeze-and-edit-device", "device-automation", True)
             assert session.revision == previous + 1
             assert other.read(KEY).bytes == winner
-            edited = save("unfreeze-and-enable", False, -8, True)
+            edited = save("unfreeze-and-enable", SOURCE_ASSET, -8, True)
             session.undo()
-            assert save("undo-unfreeze-and-enable", True, -8) == winner
+            assert save("undo-unfreeze-and-enable", RERENDER_ASSET, -8) == winner
             session.redo()
-            assert save("redo-unfreeze-and-enable", False, -8, True) == edited
+            assert save("redo-unfreeze-and-enable", SOURCE_ASSET, -8, True) == edited
     return observations
 
 
@@ -232,4 +269,4 @@ if __name__ == "__main__":
         javascript = subprocess.run(["node", HERE / "check-host.mjs", root / "node.sqlite"],
                                     capture_output=True, text=True, check=True, timeout=45)
         assert json.loads(javascript.stdout) == python
-    print(f"PASS: both rejected device edits and {len(python)} saved stages match across JavaScript and Python")
+    print(f"PASS: {len(python)} saved stages, two competing saves and stale rerender rejection match across hosts")

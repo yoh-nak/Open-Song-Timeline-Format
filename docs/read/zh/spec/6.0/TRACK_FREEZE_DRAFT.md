@@ -91,3 +91,5 @@ MIDI 验证工具比对六个 OSTFP 检查点和 24 个 WAV 文件，以核对�
 验证工具可以生成采集条件文件、运行 DAW 适配器并核对导出结果。当前适配器测试使用模拟采集文件。 [适配器接口](../../../../../examples/sdk/track-freeze/README.md#run-a-daw-capture-adapter)
 
 重新渲染会替换选定轨道的冻结记录并添加绑定的 WAV，同时保留原 WAV 和其他冻结记录。 [替换冻结音频](../../../../../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)
+
+参考宿主会在保存冲突后拒绝基于旧版本的渲染，并在重新打开项目后核对新的 WAV。撤销与重做会精确还原对应的 ZIP。 [替换保存与撤销](../../../../../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)

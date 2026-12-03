@@ -178,6 +178,8 @@ Use `stageDraftTrackRerender(source, limits, request, render)` or `stage_draft_t
 
 The channel must already have a freeze and the replacement uses an unused asset ID. Violating either condition yields `SDK.INVALID_ARGUMENT`. A changed input ZIP yields `SDK.STALE_ARTIFACT`. Render, original-input and archive checks match freeze staging. The host applies the complete replacement through a conditional Save. [Replacement and example](../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)
 
+The reference host uses the captured input digest when applying the proposal and checks the storage revision again at Save. Reopening selects the new bound WAV. Undo and Redo restore the exact ZIPs on either side of the replacement. [Conditional replacement in the reference host](../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)
+
 ## Stage an unfreeze without deleting the render
 
 Use `stageDraftTrackUnfreeze(source, limits, channelId, expectedProjectSha256)` or `stage_draft_track_unfreeze(source, limits, *, channel_id, expected_project_sha256)`. The digest is that of the current reviewed ZIP. The output removes one freeze record, rebinds the Production digest and retains the render asset, its binding, current mixer settings and other freeze records. If the channel is already live, `removed` is `null` / `None` and the output is the exact input ZIP.

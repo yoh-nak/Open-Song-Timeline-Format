@@ -86,3 +86,5 @@ The extended DAW capture verifies archive bytes, mixer signals and reported revi
 The checker can invoke a DAW adapter with a generated case file and then verify the exports. The current adapter tests use simulated captures. [Adapter interface](../../../../../examples/sdk/track-freeze/README.md#run-a-daw-capture-adapter)
 
 Explicit rerender replaces one freeze record and adds a new bound WAVE while keeping the previous WAVE and other freezes. [Replacement staging](../../../../../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)
+
+The reference hosts reject an outdated render after a competing Save and verify the new WAV after reopening. Undo and Redo restore the exact ZIPs. [Replacement Save and Undo](../../../../../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)

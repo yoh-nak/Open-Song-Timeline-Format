@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import {
   ByteSequence, ExternalOstfSession, SdkError, inspectDraftOstfpTrackFreezes, stageDraftTrackFreeze,
-  stageDraftTrackUnfreeze,
+  stageDraftTrackRerender, stageDraftTrackUnfreeze,
 } from "../../../sdk/typescript/dist/index.js";
 import { openDraftTrackFreezeArchive } from "../../../sdk/typescript/dist/package.js";
 import { inspectPcmWave } from "../../../sdk/typescript/dist/generation_exchange.js";
@@ -15,6 +15,9 @@ const limits = { maxArchiveBytes: limit, maxExpandedBytes: limit, maxMembers: 16
 const channel = "source";
 const key = "project";
 const deviceId = "fixture-polarity";
+const sourceAsset = "source-audio";
+const freezeAsset = "source-freeze";
+const rerenderAsset = "source-rerender";
 const encode = value => ByteSequence.capture(Buffer.from(JSON.stringify(value)), limit);
 const decode = bytes => JSON.parse(Buffer.from(bytes.copyBytes()));
 
@@ -70,7 +73,7 @@ async function main(database) {
   const fixture = ByteSequence.capture(await readFile(new URL("../mixer-sends/two-sends.ostfp", import.meta.url)), limit);
   const original = await editProduction(fixture, setupDevice);
   const project = await openDraftTrackFreezeArchive(original.copyBytes(), limits);
-  const live = project.resolveResource("production.json", "productionAsset", "source-audio");
+  const live = project.resolveResource("production.json", "productionAsset", sourceAsset);
   const raw = Buffer.from(live.copyBytes());
   const pcm = inspectPcmWave(live);
   assert.equal(pcm.channels, 1);
@@ -81,6 +84,10 @@ async function main(database) {
   const renderSample = liveSample === 12345 ? 12346 : 12345;
   raw.writeInt16LE(renderSample, offset); // A distinct marker for this test-only render.
   const render = ByteSequence.capture(raw, limit);
+  const replacement = Buffer.from(raw);
+  const replacementSample = -renderSample;
+  replacement.writeInt16LE(replacementSample, offset);
+  const samples = new Map([[sourceAsset, liveSample], [freezeAsset, renderSample], [rerenderAsset, replacementSample]]);
   const frame = (offset - pcm.dataOffset) / pcm.alignment;
   const observations = [];
   const views = new WeakMap();
@@ -125,9 +132,13 @@ async function main(database) {
       });
     const editor = session.join("track", new Map([
       ["freeze", async artifact => prepare((await stageDraftTrackFreeze(artifact.copyBytes(), limits, {
-        channelId: channel, renderAssetId: "source-freeze", endTick: 3840,
+        channelId: channel, renderAssetId: freezeAsset, endTick: 3840,
         inputProjectSha256: (await artifact.identify()).sha256,
       }, render.copyBytes())).output)],
+      ["rerender", async (artifact, payload) => prepare((await stageDraftTrackRerender(artifact.copyBytes(), limits, {
+        channelId: channel, renderAssetId: rerenderAsset, endTick: 3840,
+        inputProjectSha256: decode(payload),
+      }, replacement)).output)],
       ["unfreeze", async artifact => prepare(await unfreeze(artifact))],
       ["mixer", async (artifact, payload) => prepare(await editMixer(artifact, decode(payload)))],
       ["edit-device-control", async (artifact, payload) => prepare(await editDeviceControl(artifact, decode(payload)))],
@@ -136,7 +147,7 @@ async function main(database) {
     ]));
     const apply = (name, proposal = name, payload = null) =>
       session.apply(editor.subscriptionId, session.revision, proposal, name, encode(payload));
-    async function save(name, frozen, gainDb, deviceEnabled = false) {
+    async function save(name, asset, gainDb, deviceEnabled = false) {
       operation = name;
       const previous = storageRevision;
       assert.equal(await session.save(), session.revision);
@@ -148,61 +159,88 @@ async function main(database) {
         { state: "saved", revision: storageRevision });
       await prepare(stored.bytes);
       const observed = decode(views.get(stored.bytes).get("track"));
-      const sample = frozen ? renderSample : (deviceEnabled ? -liveSample : liveSample);
-      assert.deepEqual(observed, { asset: frozen ? "source-freeze" : "source-audio",
-        sample, gainDb, deviceEnabled });
+      const sample = asset === sourceAsset && deviceEnabled ? -liveSample : samples.get(asset);
+      assert.deepEqual(observed, { asset, sample, gainDb, deviceEnabled });
       assert.deepEqual(decode(session.read(editor.subscriptionId, session.revision).view), observed);
       observations.push({ name, projectRevision: session.revision, storageRevision, ...observed,
         sha256: (await working.identify()).sha256 });
       return working;
     }
-    async function rejectDeviceEdit(name, payload, message) {
+    async function rejectApply(name, proposal, payload, code, message) {
       const previous = session.exportSnapshot();
-      await assert.rejects(apply(name, "device-automation", payload), error =>
-        error instanceof SdkError && error.diagnostic.code === "SDK.INVALID_ARGUMENT" && error.message === message);
+      await assert.rejects(apply(name, proposal, payload), error =>
+        error instanceof SdkError && error.diagnostic.code === code && error.message === message);
       assert.deepEqual(session.exportSnapshot(), previous);
       const saved = await other.read(key);
       assert.equal(saved.revision, storageRevision);
       assert.deepEqual(saved.bytes.copyBytes(), previous.artifact.copyBytes());
       assert.equal(session.notice(editor.subscriptionId, previous.revision), undefined);
     }
+    async function loseSave(name, base, competingGain) {
+      const working = session.exportSnapshot();
+      const winner = await editMixer(base, competingGain);
+      const agreed = await other.replace(key, storageRevision, winner, "other-" + name);
+      assert.equal(agreed.state, "saved");
+      operation = name;
+      await assert.rejects(session.save(), error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT");
+      assert.equal(await other.readSaveReceipt(key, storageRevision, working.artifact, operation), undefined);
+      assert.deepEqual((await other.read(key)).bytes.copyBytes(), winner.copyBytes());
+      assert.deepEqual(session.exportSnapshot(), working);
+      assert.equal(session.notice(editor.subscriptionId, working.revision), undefined);
+      session.discardAndReloadSaved(session.revision, await prepare(winner));
+      storageRevision = agreed.revision;
+      return winner;
+    }
     await apply("freeze");
-    const frozen = await save("freeze", true, 0);
-    await rejectDeviceEdit("edit-device-control", true, "Unfreeze the source before changing its device automation.");
+    const frozen = await save("freeze", freezeAsset, 0);
+    await rejectApply("edit-device-control", "device-automation", true, "SDK.INVALID_ARGUMENT",
+      "Unfreeze the source before changing its device automation.");
     session.undo();
-    assert.deepEqual((await save("undo-freeze", false, 0)).copyBytes(), original.copyBytes());
+    assert.deepEqual((await save("undo-freeze", sourceAsset, 0)).copyBytes(), original.copyBytes());
     session.redo();
-    assert.deepEqual((await save("redo-freeze", true, 0)).copyBytes(), frozen.copyBytes());
+    assert.deepEqual((await save("redo-freeze", freezeAsset, 0)).copyBytes(), frozen.copyBytes());
     await apply("mixer", "gain-down", -5);
-    const mixed = await save("mixer", true, -5);
+    const mixed = await save("mixer", freezeAsset, -5);
+
+    const staleDigest = (await mixed.identify()).sha256;
+    await apply("rerender", "rerender-before-conflict", staleDigest);
+    const reloaded = await loseSave("conflicting-rerender", mixed, -6);
+    await rejectApply("rerender", "rerender-after-conflict", staleDigest, "SDK.STALE_ARTIFACT",
+      "The input ZIP differs from the render source.");
+    const inputDigest = (await reloaded.identify()).sha256;
+    const priorRerender = session.revision;
+    await apply("rerender", "rerender-after-conflict", inputDigest);
+    assert.equal(session.revision, priorRerender + 1);
+    assert.deepEqual((await other.read(key)).bytes.copyBytes(), reloaded.copyBytes());
+    const replaced = await save("rerender", rerenderAsset, -6);
+    const reopened = await openDraftTrackFreezeArchive((await other.read(key)).bytes.copyBytes(), limits);
+    assert.deepEqual(reopened.resolveResource("production.json", "productionAsset", freezeAsset).copyBytes(), render.copyBytes());
+    assert.deepEqual(Buffer.from(reopened.resolveResource("production.json", "productionAsset", rerenderAsset).copyBytes()),
+      replacement);
+    const { records: [row] } = await inspectDraftOstfpTrackFreezes(replaced.copyBytes(), limits);
+    assert.equal(row.declaration.inputProjectSha256, inputDigest);
+    session.undo();
+    assert.deepEqual((await save("undo-rerender", freezeAsset, -6)).copyBytes(), reloaded.copyBytes());
+    session.redo();
+    assert.deepEqual((await save("redo-rerender", rerenderAsset, -6)).copyBytes(), replaced.copyBytes());
 
     await apply("unfreeze", "before-conflict");
-    const working = session.exportSnapshot();
-    const winner = await editMixer(mixed, -8);
-    const agreed = await other.replace(key, storageRevision, winner, "other-mixer");
-    assert.equal(agreed.state, "saved");
-    operation = "conflicting-unfreeze";
-    await assert.rejects(session.save(), error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT");
-    assert.equal(await other.readSaveReceipt(key, storageRevision, working.artifact, operation), undefined);
-    assert.deepEqual((await other.read(key)).bytes.copyBytes(), winner.copyBytes());
-    assert.deepEqual(session.exportSnapshot(), working);
-    assert.equal(session.notice(editor.subscriptionId, working.revision), undefined);
-    session.discardAndReloadSaved(session.revision, await prepare(winner));
-    storageRevision = agreed.revision;
+    const winner = await loseSave("conflicting-unfreeze", replaced, -8);
     await apply("unfreeze", "after-conflict");
-    await save("unfreeze", false, -8);
+    await save("unfreeze", sourceAsset, -8);
     session.undo();
-    assert.deepEqual((await save("undo-unfreeze", true, -8)).copyBytes(), winner.copyBytes());
-    await rejectDeviceEdit("unfreeze-and-edit-device", "true", "Expected a boolean device flag.");
+    assert.deepEqual((await save("undo-unfreeze", rerenderAsset, -8)).copyBytes(), winner.copyBytes());
+    await rejectApply("unfreeze-and-edit-device", "device-automation", "true", "SDK.INVALID_ARGUMENT",
+      "Expected a boolean device flag.");
     const previous = session.revision;
     await apply("unfreeze-and-edit-device", "device-automation", true);
     assert.equal(session.revision, previous + 1);
     assert.deepEqual((await other.read(key)).bytes.copyBytes(), winner.copyBytes());
-    const edited = await save("unfreeze-and-enable", false, -8, true);
+    const edited = await save("unfreeze-and-enable", sourceAsset, -8, true);
     session.undo();
-    assert.deepEqual((await save("undo-unfreeze-and-enable", true, -8)).copyBytes(), winner.copyBytes());
+    assert.deepEqual((await save("undo-unfreeze-and-enable", rerenderAsset, -8)).copyBytes(), winner.copyBytes());
     session.redo();
-    assert.deepEqual((await save("redo-unfreeze-and-enable", false, -8, true)).copyBytes(), edited.copyBytes());
+    assert.deepEqual((await save("redo-unfreeze-and-enable", sourceAsset, -8, true)).copyBytes(), edited.copyBytes());
     return observations;
   } finally {
     session?.close();

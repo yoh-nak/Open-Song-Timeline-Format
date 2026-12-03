@@ -262,6 +262,8 @@ The capture checker can run a DAW adapter with a machine-readable case for eithe
 
 Both SDKs stage an explicit replacement for one saved freeze using a new host-rendered WAVE. The candidate retains the old WAVE, other freezes and mixer edits. [Replacement staging](../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)
 
+The Node.js and Python reference hosts compare competing rerender Saves and reject an old render digest after reload. They verify the selected WAV after Save, then verify exact Undo and Redo. [Reference replacement round trip](../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)
+
 ## Match an audio boundary to the tempo saved in the score
 
 When aligning a waveform with the saved score, pass the original Core bytes to ostfElapsedSourceSampleFrames. At 480 ticks per quarter note, 120.1 BPM and 44,100 Hz, the first tick lasts exactly 55125/1201 sample frames. Rust returns the same fraction from elapsed_sample_frames. If your C++ editor has already changed the tempo in memory, use ostfElapsedSampleFrames on that overview to measure the edited value.
