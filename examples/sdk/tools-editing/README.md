@@ -81,6 +81,8 @@ The probe pauses the harmony source at the reload revision while the title sourc
 
 The recovery run also holds a native scale proposal while replacing its edit grant with a read-only sections grant. Submitting it through either grant fails before an edit handler runs. A separate authorized request can save the same change.
 
+After Undo restores the external checkpoint, the host attempts a change to an unknown read scope. The request fails and the original grant can still apply its pending native proposal. The sample checks one application, replay rejection and exact recovery after Undo.
+
 ## Run a third-party host adapter
 
 Use the Windows build above. Implement a command that receives exactly three trailing arguments after any adapter options: the working project file, the case JSON, and an output directory. The directory is new for each case. Operate on the supplied projects only.

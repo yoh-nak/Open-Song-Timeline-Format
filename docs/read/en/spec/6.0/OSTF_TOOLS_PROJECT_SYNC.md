@@ -146,4 +146,6 @@ Both SDK hosts use a new sections subscription for this switch. The Tool reads t
 
 A pending scale proposal also expires if the host replaces its editable harmony subscription with read-only sections at the same revision. Both grant checks fail before the edit handler runs.
 
+If the host rejects a switch to an unknown scope, the original grant stays active. Its pending proposal can still be applied once and saved. Undo restores the exact external package.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

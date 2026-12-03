@@ -153,4 +153,6 @@ Ambos anfitriones emiten una nueva suscripción a las secciones. La herramienta 
 
 Una propuesta de escala pendiente caduca al sustituir su suscripción editable a la armonía por una de secciones de solo lectura, incluso en la misma revisión. Ambas solicitudes se rechazan antes de ejecutar la edición.
 
+Si el anfitrión rechaza el cambio a un ámbito desconocido, el permiso original sigue activo. La propuesta pendiente puede aplicarse una vez y guardarse. Deshacer restaura el archivo externo exacto.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

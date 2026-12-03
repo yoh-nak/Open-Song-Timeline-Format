@@ -223,6 +223,7 @@ def verify_reconnected_proposal(source, output, node):
     assert fresh_bytes == replacement_bytes
     recovery_bytes = (output / "redo-recovery-proposal.json").read_bytes()
     pending_proposal = (output / "redo-retired-proposal.json").read_bytes()
+    retained_proposal = (output / "redo-retained-proposal.json").read_bytes()
     assert pending_proposal == recovery_bytes
     scale_range = json.loads((output / "reconnected-scale-request.json").read_bytes())["input"]
 
@@ -386,11 +387,11 @@ def verify_reconnected_proposal(source, output, node):
             reloaded = replacement.read(new.subscription_id, 10)
             expect_sdk_error("SDK.IDEMPOTENCY_CONFLICT", lambda: apply(reloaded, 10, fresh_bytes))
             assert replacement.notice(new.subscription_id, 10) is None
-            revoked_edit_calls = 0
+            tracked_edit_calls = 0
 
             def counted_edit(item, payload):
-                nonlocal revoked_edit_calls
-                revoked_edit_calls += 1
+                nonlocal tracked_edit_calls
+                tracked_edit_calls += 1
                 return edit(item, payload)
 
             editable = replacement.join("harmony", {"edit-scale": counted_edit})
@@ -399,7 +400,7 @@ def verify_reconnected_proposal(source, output, node):
             assert sections_only.subscription_id != editable.subscription_id
             for grant, code in ((editable, "SDK.STALE_ARTIFACT"), (sections_only, "SDK.INVALID_ARGUMENT")):
                 expect_sdk_error(code, lambda: apply(grant, grant.project_revision, pending_proposal, "pending-after-reload"))
-                assert revoked_edit_calls == 0
+                assert tracked_edit_calls == 0
                 assert replacement.export_snapshot() == (10, winner.bytes) and replacement.saved_revision == 10
                 assert replacement.notice(sections_only.subscription_id, 10) is None
                 assert storage.read(NAMESPACE) == winner
@@ -443,9 +444,28 @@ def verify_reconnected_proposal(source, output, node):
             assert replacement.save() == 12
             capture_stage("undo-save", 12, False)
             assert storage.read(NAMESPACE).bytes == winner.bytes
+            restored_after_recovery = storage.read(NAMESPACE)
+            retained = replacement.join("harmony", {"edit-scale": counted_edit})
+            expect_sdk_error("SDK.INVALID_ARGUMENT", lambda: replacement.replace_subscription(
+                retained.subscription_id, "unknown-scope"))
+            assert replacement.read(retained.subscription_id, 12) == retained
+            assert replacement.notice(retained.subscription_id, 12) is None
+            assert replacement.saved_revision == 12 and storage.read(NAMESPACE) == restored_after_recovery
+            assert apply(retained, retained.project_revision, retained_proposal, "proposal-after-failed-switch") == 13
+            assert tracked_edit_calls == 1
+            assert replacement.save() == 13
+            retained_save = storage.read(NAMESPACE)
+            assert retained_save.revision != restored_after_recovery.revision and retained_save.bytes == recovered.bytes
+            expect_sdk_error("SDK.IDEMPOTENCY_CONFLICT", lambda: apply(
+                retained, 13, retained_proposal, "proposal-after-failed-switch"))
+            assert tracked_edit_calls == 1 and replacement.notice(retained.subscription_id, 13) is None
+            assert replacement.undo() == 14
+            assert replacement.save() == 14
+            assert storage.read(NAMESPACE).bytes == restored_after_recovery.bytes
             for name, package in (("python-reconnected-saved.ostfp", saved.bytes),
                                   ("python-reconnected-undo.ostfp", restored.bytes),
-                                  ("python-redo-recovered.ostfp", recovered.bytes)):
+                                  ("python-redo-recovered.ostfp", recovered.bytes),
+                                  ("python-redo-retained.ostfp", retained_save.bytes)):
                 with (output / name).open("xb") as stream:
                     stream.write(package.copy_bytes())
         finally:

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 購読の切り替え失敗時に既存の編集権限を維持
+
+developの89b78ebaから、外部のOSTFPをUndoで復元した改訂12で、未定義の表示範囲への切り替えを試験した。両SDKは切り替えを拒否し、既存の購読で読み取りを続けられた。切り替え前に受け取ったVST3提案は、元の編集処理を1回だけ呼び出して改訂13として保存できた。再送は拒否され、Undoを保存すると外部のZIPを完全に復元した。保存したOSTFPは両SDKで全同梱ファイルが一致した。Windows VST3のCore単体・音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は切り替え失敗後の編集とUndoの通知をWindows VST3の取得回数で照合する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## 旧購読のVST3編集提案を適用前に拒否する
 
 developのb245fd6bから、音声付きOSTFPの復旧直後に、編集権限付きの和声購読でスケール提案を受け取り、その購読を同じ改訂10の読み取り専用セクション購読に切り替えた。両SDKは旧購読と切り替え先の両方からの適用を拒否し、編集処理の呼び出し、保存、通知はいずれも発生しなかった。編集権限のある別の購読で取り直した同じ内容の提案は保存できた。Windows VST3のJavaScript・Python併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は切り替え自体が拒否された場合に既存の編集権限と提案が有効であることを検証する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

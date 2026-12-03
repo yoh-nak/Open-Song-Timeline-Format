@@ -389,6 +389,8 @@ The replay also removes the harmony attachment while its read is pending. The re
 
 The references also exercise edit authorization at revision 10, before the recovery scale edit. A VST3 scale proposal is pending when its editable harmony grant is replaced with a read-only sections grant. Both hosts reject the old subscription and reject an edit submitted through the read-only subscription. The edit handler stays uncalled, the artifacts remain intact and no notice is published. The host requests the scale again under an authorized grant before applying it.
 
+After Undo restores the external package at revision 12, the reference host attempts to replace an editable harmony grant with an unknown scope. Both SDKs reject the request and keep the original subscription and handler. The pending proposal applies once under that grant, Save preserves the external title and WAV, and Undo restores the exact previously saved package.
+
 ```mermaid
 sequenceDiagram
     participant Host as OSTF host
@@ -459,6 +461,18 @@ sequenceDiagram
     Tool->>Host: Submit edit through the sections grant
     Host-->>Tool: Reject operation without edit permission
     Host->>Tool: Request a fresh proposal under an authorized grant
+```
+
+```mermaid
+sequenceDiagram
+    participant Tool as VST3 Tool
+    participant Host as OSTF host
+    participant Store as SQLite
+    Tool-->>Host: Pending proposal under harmony at revision 12
+    Note over Host: Reject unknown scope and keep harmony grant
+    Tool->>Host: Submit the proposal under the existing grant
+    Host->>Store: Apply and save revision 13
+    Host->>Store: Undo and save the exact external ZIP at revision 14
 ```
 
 ### Verify a queued notice across a subscription change
