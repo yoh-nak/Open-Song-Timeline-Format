@@ -288,6 +288,24 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
         for (const auto& source : reloadSources) {
             assert(source.captures == 3 && source.requestedRevision == savedRevision);
         }
+
+        const auto editedRevision = readRevision(directory / "discard-edited-revision.txt");
+        assert(editedRevision == savedRevision + 1);
+        reloadSources[0].json = readFixture(directory / "discard-edited-title.json");
+        reloadSources[1].json = readFixture(directory / "discard-edited-notes.json");
+        assert(title != reloadSources[0].json && notes == reloadSources[1].json);
+        for (int index = 0; index < 2; ++index) {
+            reloadSources[index].revision = editedRevision;
+            assert(tools[index]->projectChanged(editedRevision) == kResultOk);
+            assert(reloadSources[index].captures == 3);
+        }
+        check(reloadSources[0], reloadSources[1]);
+        for (const auto& source : reloadSources) {
+            assert(source.captures == 4 && source.requestedRevision == editedRevision);
+        }
+        // The manager saved the edit at the same project revision and issued no notice.
+        check(reloadSources[0], reloadSources[1]);
+        for (const auto& source : reloadSources) assert(source.captures == 4);
     }
     for (int index = 0; index < 2; ++index) {
         assert(tools[index]->setProjectSyncSource(nullptr) == kResultOk);

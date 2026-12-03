@@ -309,9 +309,9 @@ async function verifyReloadBaseline(storage) {
     assert.equal(session.savedRevision, 8);
     assert.equal(session.notice(editor.subscriptionId, 7).projectRevision, 8);
     assert.equal(session.notice(observer.subscriptionId, 7).projectRevision, 8);
-    await verifyNativeDiscard(beforeDiscard, [
+    const afterDiscard = [
       session.read(editor.subscriptionId, 8), session.read(observer.subscriptionId, 8),
-    ]);
+    ];
     assert.throws(() => session.undo(), /No edit to undo/);
     assert.throws(() => session.redo(), /No edit to redo/);
     assert.equal(session.reloadSaved(8, stored.bytes), 8);
@@ -321,11 +321,22 @@ async function verifyReloadBaseline(storage) {
     resumed = true;
     assert.equal(await session.apply(editor.subscriptionId, 8, "edit-after-discard", "title",
       encode("Saved after explicit reload")), 9);
+    assert.equal(session.notice(editor.subscriptionId, 8).projectRevision, 9);
+    assert.equal(session.notice(observer.subscriptionId, 8).projectRevision, 9);
+    const afterEdit = [
+      session.read(editor.subscriptionId, 9), session.read(observer.subscriptionId, 9),
+    ];
     assert.equal(await session.save(), 9);
+    assert.equal(session.notice(editor.subscriptionId, 9), undefined);
+    assert.equal(session.notice(observer.subscriptionId, 9), undefined);
     assert.equal(attempts.at(-1), winner.revision);
     const resumedSave = await reopen();
     assert.deepEqual(resumedSave.bytes.copyBytes(), session.exportSnapshot().artifact.copyBytes());
     await verifyPackageEdit(original, resumedSave.bytes);
+    const persisted = await readViews(resumedSave.bytes);
+    assert.deepEqual(afterEdit[0].view.copyBytes(), persisted.get("title").copyBytes());
+    assert.deepEqual(afterEdit[1].view.copyBytes(), persisted.get("notes").copyBytes());
+    await verifyNativeDiscard(beforeDiscard, afterDiscard, afterEdit);
     console.log("PASS: identical OSTFP write did not confirm the missing operation; explicit discard and reload adopted the externally saved state");
     if (python) await verifyPythonReload(initial, {
       saved, intervening: intervening.bytes, local: local.artifact, winner: stored.bytes, resumed: resumedSave.bytes,
@@ -351,21 +362,21 @@ async function verifyReloadBaseline(storage) {
   }
 }
 
-async function verifyNativeDiscard(before, saved) {
-  for (const [label, [title, notes]] of [["before", before], ["saved", saved]]) {
+async function verifyNativeDiscard(before, replacement, edited) {
+  for (const [label, [title, notes]] of [["before", before], ["saved", replacement], ["edited", edited]]) {
     assert.equal(title.projectRevision, notes.projectRevision);
+    assert.equal(before[0].subscriptionId, title.subscriptionId);
+    assert.equal(before[1].subscriptionId, notes.subscriptionId);
     await Promise.all([
       writeFile(join(workspace, `discard-${label}-revision.txt`), String(title.projectRevision), { flag: "wx" }),
       writeFile(join(workspace, `discard-${label}-title.json`), title.view.copyBytes(), { flag: "wx" }),
       writeFile(join(workspace, `discard-${label}-notes.json`), notes.view.copyBytes(), { flag: "wx" }),
     ]);
   }
-  assert.equal(before[0].subscriptionId, saved[0].subscriptionId);
-  assert.equal(before[1].subscriptionId, saved[1].subscriptionId);
   execFileSync(resolve(probe), [resolve(fixture), workspace, "--discard-reload"], {
     stdio: "inherit", timeout: 20_000,
   });
-  console.log("PASS: two Windows VST3 Tools rejected stale replies and read their authorized title or notes at the discard-and-reload revision");
+  console.log("PASS: two Windows VST3 Tools rejected stale replies, read their scoped views on reload and edit, and needed no new capture on Save");
 }
 
 async function verifyPythonReload(initial, snapshots) {

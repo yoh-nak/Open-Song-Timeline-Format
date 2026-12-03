@@ -229,6 +229,8 @@ The `--ostfp` example verifies stale confirmation, failed view generation, repla
 
 The Windows native probe then uses the title and selected-note snapshots taken before and after the confirmed reload. Both fixture Tools reject replies tagged with an older revision and request the new revision through their original scoped sources. The title changes while the selected-note bytes stay the same. A repeated read uses the cached view.
 
+The next title edit publishes one more revision. Each Tool captures its authorized view once, including the note Tool whose bytes stay the same. The subsequent conditional Save leaves the project revision unchanged and emits no new sync notice. Reopening the stored OSTFP produces the same title and note views as the edit.
+
 ```mermaid
 sequenceDiagram
     participant Host as Windows reference host
@@ -241,6 +243,9 @@ sequenceDiagram
     Notes->>Host: Read the selected notes at the new revision
     Host-->>Title: Restored title
     Host-->>Notes: Same notes, new revision
+    Host-->>Title: Send one new revision for the next edit
+    Host-->>Notes: Send one new revision for the next edit
+    Note over Host,Notes: Save persists that revision without a new notice
 ```
 
 The separate Node.js IPC example uses an editor and an effect with independent subscriptions. Both update on the confirmed reload and discard queued views from the old project revision. A fresh manager reopens the package saved by the subsequent edit and issues new subscriptions.

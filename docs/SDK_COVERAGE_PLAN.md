@@ -78,7 +78,7 @@ Both references verify that identical bytes saved under a different operation ID
 
 An explicit manager-confirmed discard and reload can replace the reviewed unsaved revision in both bindings. The audio-bearing OSTFP reference verifies retained subscriptions, cleared history and conditional Save from the resulting storage token. [Discard and reload example](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
 
-The Windows VST3 fixture uses projected OSTFP snapshots from before and after discard and reload. Two instances with separate title and note sources reject stale replies, read the replacement revision, and reuse their cached views on subsequent reads. [Native VST3 verification](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+The Windows VST3 fixture uses scoped OSTFP snapshots from before and after discard and reload. Two instances reject stale replies and read the replacement revision. The next edit triggers one fresh view per Tool. A conditional Save at that revision causes no new view capture, and the reopened stored package projects the same views. [Native VST3 verification](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
 
 The local Node.js IPC example verifies that independent editor and effect clients reject old views while retaining their read scopes. After a conditional Save, a new manager reopens the exact audio-bearing OSTFP and issues fresh subscriptions. [Independent participant example](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
 
