@@ -42,9 +42,9 @@ class DawTempoCaptureTest(unittest.TestCase):
         self.folder = Path(directory.name)
         write_reference_capture(self.folder)
 
-    def verify_diagnostic(self):
+    def verify_diagnostic(self, *options):
         command = [sys.executable, str(Path(__file__).with_name("check_daw_tempo_capture.py")), "verify",
-                   str(self.folder), "--diagnostics-json"]
+                   str(self.folder), "--diagnostics-json", *options]
         result = subprocess.run(command, capture_output=True)
         self.assertEqual(result.returncode, 2)
         self.assertEqual(result.stdout, b"")
@@ -241,8 +241,10 @@ class DawTempoCaptureTest(unittest.TestCase):
         ]:
             trace, observed = self.submitted_trace()
             trace["steps"][2].update(override)
-            with self.subTest(override=override), self.assertRaisesRegex(ValueError, diagnostic):
+            with self.subTest(override=override), self.assertRaisesRegex(CaptureDiagnostic, diagnostic) as caught:
                 verify_save_trace(trace, observed)
+            self.assertEqual(caught.exception.code, "save-trace-mismatch")
+            self.assertEqual(caught.exception.details["step"], "conflict")
 
     def test_rejects_stale_undo_even_when_the_reported_result_has_the_right_zip(self):
         for field, diagnostic in [
@@ -332,6 +334,31 @@ class DawTempoCaptureTest(unittest.TestCase):
         self.assertEqual(diagnostic["stage"], "saved")
         self.assertEqual(diagnostic["part"], "core")
         self.assertEqual(diagnostic["referenceMatches"], ["peer.ostfp", "undo.ostfp"])
+
+    def test_machine_diagnostic_for_stale_undo_revision(self):
+        trace, _ = self.submitted_trace()
+        trace["steps"][4]["expectedStorageRevision"] = 12
+        path = self.folder / "save-trace.json"
+        path.write_text(json.dumps(trace), encoding="utf-8")
+        diagnostic = self.verify_diagnostic("--save-trace", str(path))
+        self.assertEqual(diagnostic["code"], "save-trace-mismatch")
+        self.assertEqual(diagnostic["step"], "undo")
+        self.assertEqual(diagnostic["field"], "expectedStorageRevision")
+        self.assertEqual((diagnostic["expected"], diagnostic["observed"]), (13, 12))
+
+    def test_machine_diagnostic_for_stale_review_receipt(self):
+        proof, archives = self.submitted_proof()
+        proof["afterConflict"] = proof["beforeConflict"]
+        path = self.folder / "review-proof.json"
+        path.write_text(json.dumps(proof), encoding="utf-8")
+        (self.folder / "tempo.musicxml").write_bytes(SOURCE_XML)
+        diagnostic = self.verify_diagnostic("--review-proof", str(path))
+        self.assertEqual(diagnostic["code"], "review-acceptance-failed")
+        self.assertEqual(diagnostic["step"], "afterConflict")
+        self.assertEqual(diagnostic["stage"], "peer")
+        self.assertEqual(diagnostic["reason"], "review-changed")
+        self.assertEqual(diagnostic["expected"]["packageSha256"], digest(archives["peer"]))
+        self.assertEqual(diagnostic["observed"]["packageSha256"], digest(archives["seed"]))
 
     def test_machine_pcm_diagnostic_lists_all_reference_matches(self):
         path = self.folder / "saved-overdub.wav"

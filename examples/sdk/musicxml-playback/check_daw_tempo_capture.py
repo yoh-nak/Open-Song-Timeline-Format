@@ -341,50 +341,66 @@ def matching_stems(samples, name, expected_projects, windows, rate):
 
 def verify_save_trace(trace, observed):
     """Bind the reported storage transitions to the verified capture bytes."""
-    require(isinstance(trace, dict) and trace.keys() == {"kind", "version", "steps"}
-            and trace["kind"] == SAVE_TRACE_KIND and type(trace["version"]) is int and trace["version"] == 1
-            and isinstance(trace["steps"], list) and len(trace["steps"]) == len(SAVE_STEPS),
-            "Save trace: invalid kind, version or step count")
+    if (not isinstance(trace, dict) or trace.keys() != {"kind", "version", "steps"}
+            or trace["kind"] != SAVE_TRACE_KIND or type(trace["version"]) is not int or trace["version"] != 1
+            or not isinstance(trace["steps"], list) or len(trace["steps"]) != len(SAVE_STEPS)):
+        raise CaptureDiagnostic("save-trace-invalid", "Save trace: invalid kind, version or step count")
     revisions = {}
     previous_revision = None
     for row, (step, outcome, base, state) in zip(trace["steps"], SAVE_STEPS, strict=True):
-        require(isinstance(row, dict) and row.keys() == {
+        if not isinstance(row, dict) or row.keys() != {
             "step", "outcome", "expectedStorageRevision", "storageRevision", "baseSha256", "ostfpSha256",
-        } and row["step"] == step and row["outcome"] == outcome, f"Save trace {step}: invalid step or outcome")
+        }:
+            raise CaptureDiagnostic("save-trace-invalid", f"Save trace {step}: invalid step or outcome", step=step)
+        expected_fields = {
+            "step": (step, "invalid step or outcome"),
+            "outcome": (outcome, "invalid step or outcome"),
+            "expectedStorageRevision": (revisions.get(base), "wrong expected or resulting revision"),
+            "baseSha256": (observed[base]["ostfpSha256"] if base else None, "wrong base OSTFP"),
+            "ostfpSha256": (observed[state]["ostfpSha256"], f"ZIP digest differs from captured {state}.ostfp"),
+        }
         revision = row["storageRevision"]
-        expected_revision = row["expectedStorageRevision"]
-        require(type(revision) is int and revision >= 0
-                and (expected_revision is None if base is None else type(expected_revision) is int)
-                and expected_revision == revisions.get(base), f"Save trace {step}: wrong expected or resulting revision")
-        if previous_revision is not None:
-            require(revision == previous_revision + (outcome == "saved"),
-                    f"Save trace {step}: invalid storage revision transition")
-        base_digest = observed[base]["ostfpSha256"] if base else None
-        require(row["baseSha256"] == base_digest, f"Save trace {step}: wrong base OSTFP")
-        require(row["ostfpSha256"] == observed[state]["ostfpSha256"],
-                f"Save trace {step}: ZIP digest differs from captured {state}.ostfp")
+        if previous_revision is None:
+            if type(revision) is not int or revision < 0:
+                raise CaptureDiagnostic("save-trace-mismatch", f"Save trace {step}: wrong expected or resulting revision",
+                                        step=step, field="storageRevision", expected="non-negative integer", observed=revision)
+        else:
+            expected_fields["storageRevision"] = (previous_revision + (outcome == "saved"),
+                                                  "invalid storage revision transition")
+        for field, (expected, reason) in expected_fields.items():
+            actual = row[field]
+            if type(actual) is not type(expected) or actual != expected:
+                raise CaptureDiagnostic("save-trace-mismatch", f"Save trace {step}: {reason}",
+                                        step=step, field=field, expected=expected, observed=actual)
         revisions[step] = revision
         previous_revision = revision
     return trace
 
 
 def verify_review_proof(proof, xml, archives):
-    require(isinstance(proof, dict) and proof.keys() == {"kind", "version", "beforeConflict", "afterConflict"}
-            and proof["kind"] == REVIEW_PROOF_KIND and type(proof["version"]) is int and proof["version"] == 1,
-            "Review proof: invalid kind, version or acceptance records")
+    if (not isinstance(proof, dict) or proof.keys() != {"kind", "version", "beforeConflict", "afterConflict"}
+            or proof["kind"] != REVIEW_PROOF_KIND or type(proof["version"]) is not int or proof["version"] != 1):
+        raise CaptureDiagnostic("review-proof-invalid", "Review proof: invalid kind, version or acceptance records")
     accepted = {}
     for key, stage in (("beforeConflict", "seed"), ("afterConflict", "peer")):
+        receipt = proof[key]
         try:
-            accepted[key] = verify_native_region_acceptance(xml, archives[stage], proof[key], multiple=True)
+            accepted[key] = verify_native_region_acceptance(xml, archives[stage], receipt, multiple=True)
         except TempoError as error:
-            raise ValueError(f"Review proof {key}: {error.code}: {error}") from error
+            expected = {"packageSha256": digest(archives[stage]), "sourceSha256": digest(xml)}
+            actual = {field: receipt.get(field) for field in expected} if isinstance(receipt, dict) else None
+            raise CaptureDiagnostic("review-acceptance-failed", f"Review proof {key}: {error.code}: {error}",
+                                    step=key, stage=stage, reason=error.code, expected=expected, observed=actual) from error
     peer_review = accepted["afterConflict"]
     for stage in ("saved", "redo"):
         result = review_native_region_tempo(xml, archives[stage], multiple=True)
-        require(result["tempo"]["beforeQuarterBpm"] == peer_review["tempo"]["afterQuarterBpm"]
-                and [(item["region"], item["before"]) for item in result["recordings"]]
-                == [(item["region"], item["after"]) for item in peer_review["recordings"]],
-                f"Review proof {stage}: saved recording timing differs from the accepted review")
+        expected = {"quarterBpm": peer_review["tempo"]["afterQuarterBpm"],
+                    "recordings": [{"region": item["region"], "timing": item["after"]} for item in peer_review["recordings"]]}
+        actual = {"quarterBpm": result["tempo"]["beforeQuarterBpm"],
+                  "recordings": [{"region": item["region"], "timing": item["before"]} for item in result["recordings"]]}
+        if expected != actual:
+            raise CaptureDiagnostic("review-timing-mismatch", f"Review proof {stage}: saved recording timing differs "
+                                    "from the accepted review", stage=stage, expected=expected, observed=actual)
     return {
         "sourceSha256": peer_review["sourceSha256"],
         **{key: {"reviewSha256": review["reviewSha256"], "ostfpSha256": review["packageSha256"]}

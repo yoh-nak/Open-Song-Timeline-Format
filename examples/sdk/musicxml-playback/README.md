@@ -636,6 +636,10 @@ With this option, `verify` and `run-adapter` return exit status 2 and one JSON o
 | `wav-invalid` / `wav-truncated` | `wavPath`; truncated PCM reports expected and observed byte counts |
 | `capture-files-missing` | `missingFiles` |
 | `adapter-exit` / `adapter-timeout` | `exitStatus` or `timeoutSeconds` |
+| `save-trace-invalid` / `review-proof-invalid` | Invalid evidence shape, kind or version |
+| `save-trace-mismatch` | `step`, `field`, `expected` and `observed` revision, hash or outcome |
+| `review-acceptance-failed` | Receipt `step`, capture `stage`, `reason`, and expected and observed OSTFP and MusicXML hashes |
+| `review-timing-mismatch` | `stage` and the accepted and observed tempo and recording timing |
 | `capture-verification-failed` | Other verification errors |
 
 `referenceMatches` is present when the mismatched output matches another reference. It contains filenames for OSTFP and PCM mismatches and channel IDs for source WAV mismatches.
@@ -643,3 +647,5 @@ With this option, `verify` and `run-adapter` return exit status 2 and one JSON o
 JSONでは、エラーコードから書き出しの問題を判別できます。出音がずれた場合は最初にずれたフレーム番号を取得でき、他の出力と一致した場合は `referenceMatches` に候補が入ります。
 
 WAVの設定が違う場合は、`expected` と `observed` に4項目の設定が入り、`mismatchedFields` に違った項目だけが入ります。ヘッダーが読めない場合とPCMの途中で終わる場合は別のコードです。
+
+保存履歴の不一致では失敗した操作と項目を返します。たとえばUndoが古い改訂を参照した場合は、`step` が `undo`、`field` が `expectedStorageRevision` になり、必要だった改訂番号と提出された番号が入ります。
