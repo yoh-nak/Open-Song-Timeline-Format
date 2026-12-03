@@ -286,3 +286,25 @@ python examples/sdk/musicxml-playback/review_native_region_tempo.py SOURCE.music
 ```
 
 The record pins the full review and the OSTFP, embedded Core, MusicXML and WAV bytes. Verification recomputes the report from the current files. A Manifest-only edit or MusicXML reserialization requires a fresh review even if the proposed BPM is unchanged. This record binds the decision to reviewed content. The application owns user identity and authorization. The reference tool verifies acceptance without writing an OSTFP or publishing a candidate.
+
+<a id="native-region-tempo-candidate"></a>
+
+## Stage the accepted recording tempo
+
+Use the separate staging command with the original files and the acceptance record. It emits the candidate OSTFP bytes on standard output.
+
+```sh
+python examples/sdk/musicxml-playback/stage_reviewed_native_region_tempo.py SOURCE.musicxml BASE.ostfp acceptance.json
+python examples/sdk/musicxml-playback/test_reviewed_native_region_tempo_stage.py
+```
+
+```mermaid
+flowchart LR
+    R["Current files and accepted timing"] --> V["Verify the review and input digests"]
+    V --> T["Replace playback BPM at tick 0"]
+    T --> P["Update the Score and Production hashes"]
+    P --> C["Reopen the OSTFP and recheck timing"]
+    W["Same WAV, region ticks and source frames"] --> C
+```
+
+The candidate changes Core playback BPM at tick 0 and updates the affected Manifest and Production hashes. Later tempo events, written tempo marks, the recording's tick and frame anchors, resource bindings and WAV bytes are preserved. After reopening the candidate, the reference command checks that the timing at the new saved tempo matches the accepted comparison. With the same BPM it returns the original ZIP bytes. A stale or invalid acceptance produces a diagnostic and no candidate bytes. Saving the candidate over a project and integrating it with a real DAW are separate steps.

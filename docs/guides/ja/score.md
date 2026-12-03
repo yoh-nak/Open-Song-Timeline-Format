@@ -425,6 +425,8 @@ OSTFPの参照例では、Manifestの編集との保存競合を検出し、Undo
 
 テンポを適用する前に、録音の秒位置、読み出しの終端、末尾の無音時間をレポートで比較できます。 [録音を含むテンポ変更の事前確認](../../../examples/sdk/musicxml-playback/README.md#native-region-tempo-review)
 
+録音のタイミングを確認した記録から、元のtickとフレーム範囲を保持したOSTFP候補を生成できます。 [確認済みテンポの候補生成](../../../examples/sdk/musicxml-playback/README.md#native-region-tempo-candidate)
+
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
 
 <a id="exchange-plugin-state"></a>

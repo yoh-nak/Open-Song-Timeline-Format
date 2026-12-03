@@ -147,6 +147,14 @@ def verify_native_region_acceptance(xml, package, receipt, *, limits=LIMITS):
     return report
 
 
+def read_acceptance(path):
+    with path.open("rb") as record:
+        encoded = record.read(ACCEPTANCE_MAX_BYTES + 1)
+    if len(encoded) > ACCEPTANCE_MAX_BYTES:
+        raise TempoError("invalid-acceptance", "The acceptance record exceeds the input limit.")
+    return parse_json(encoded)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("musicxml", type=Path)
@@ -162,12 +170,7 @@ def main():
         if args.accept_review_sha256 is not None:
             result = accept_native_region_tempo(source, archive, args.accept_review_sha256)
         elif args.verify_acceptance is not None:
-            with args.verify_acceptance.open("rb") as record:
-                encoded = record.read(ACCEPTANCE_MAX_BYTES + 1)
-            if len(encoded) > ACCEPTANCE_MAX_BYTES:
-                raise TempoError("invalid-acceptance", "The acceptance record exceeds the input limit.")
-            receipt = parse_json(encoded)
-            result = verify_native_region_acceptance(source, archive, receipt)
+            result = verify_native_region_acceptance(source, archive, read_acceptance(args.verify_acceptance))
         else:
             result = review_native_region_tempo(source, archive)
     except (OSError, SdkError, TempoError) as error:

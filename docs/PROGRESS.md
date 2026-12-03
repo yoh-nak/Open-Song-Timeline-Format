@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 確認済みの録音テンポからOSTFP候補を生成
+
+developのb7dd2877から、受け入れ記録を再検証し、冒頭の再生BPMと必要な参照ハッシュを更新する参照コマンドを追加した。録音のtickと素材フレーム範囲、後続テンポ、記譜記号、WAVは保持する。6テストと、CLIでの候補生成・古い確認記録の拒否、6.0スキーマ検証、JavaScriptでのWAVとネイティブ再生位置の再読込が通過。次は条件付き保存とUndo・Redoにつなぐ。正式リリースは保留。 [確認済みテンポの候補生成](../examples/sdk/musicxml-playback/README.md#native-region-tempo-candidate)
+
 ## 録音リージョンのテンポ変更を確認した記録を検証
 
 developの345386d1から、秒位置と無音区間を含むレビュー全体のSHA-256を表示し、利用側が指定したレビューと現時点の結果が一致する場合にだけ受け入れ記録を作る参照操作を追加した。MusicXMLが空白だけ変化した場合、Coreが同じでもManifestが変化した場合、WAV識別子の差を含む10テストが通過した。元ファイルへの変更と候補の生成は行わない。次は受け入れ済みの単一リージョンを、参照を更新したOSTFP候補へ変換する。正式リリースは保留。 [受け入れ記録の作成と検証](../examples/sdk/musicxml-playback/README.md#native-region-tempo-acceptance)

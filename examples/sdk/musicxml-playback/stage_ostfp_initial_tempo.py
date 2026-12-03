@@ -91,6 +91,11 @@ def stage_ostfp_initial_tempo(
         return package
 
     inspect_package_scope(project, score_bytes)
+    return rebuild_tempo_package(project, revised, limits)
+
+
+def rebuild_tempo_package(project, revised, limits):
+    """Rebind and reopen the output after the caller has checked edit scope."""
     score = ByteSequence.capture(revised, limits.max_expanded_bytes)
     manifest, score, members, _ = _prepare_ostfp_score_members(project, score, limits)
     candidate = _write_stored_ostfp(

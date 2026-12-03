@@ -31,7 +31,7 @@ def recorded_wav(sample_rate=SAMPLE_RATE):
     return buffer.getvalue()
 
 
-def make_recording_project(bpm, wav, *, crop=False, later_tempos=()):
+def make_recording_project(bpm, wav, *, crop=False, later_tempos=(), keep_mark=False):
     """Author the bracketed examples independently of the tempo importer."""
     def setup_score(score):
         score["timeline"]["duration"] = 1920
@@ -79,7 +79,7 @@ def make_recording_project(bpm, wav, *, crop=False, later_tempos=()):
         manifest["bindings"].append({"assetId": "wave", "documentPath": PRODUCTION_PATH,
                                      "resourceKind": "productionAsset", "resourceId": "recorded-audio"})
 
-    return fixture(audio_bytes=wav, modify_score=setup_score, modify_production=setup_production,
+    return fixture(audio_bytes=wav, matching=keep_mark, modify_score=setup_score, modify_production=setup_production,
                    modify_manifest=setup_manifest)[:2]
 
 
