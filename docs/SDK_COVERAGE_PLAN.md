@@ -94,6 +94,8 @@ The native probe then detaches while awaiting revision 4 and binds the same Tool
 
 The native Tool also receives the replacement subscription's first edit and captures its revision 2 once. A delayed notice from the previous session and a duplicate notice for the new revision do not cause extra captures. [First edit after reconnect](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
 
+The Windows probe collects identical scale proposals from the same Tool before and after a grant replacement at project revision 1. A rejected proposal from the revoked subscription leaves storage and notices intact. The host accepts and saves the replacement proposal, preserving the WAV and the original checkpoint. [Proposal after reconnect](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+
 The local Node.js IPC example verifies that independent editor and effect clients reject old views while retaining their read scopes. After a conditional Save, a new manager reopens the exact audio-bearing OSTFP and issues fresh subscriptions. [Independent participant example](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
 
 The optional cross-language exercise opens the JavaScript checkpoint in Python. A competing JavaScript save blocks Python's stale attempt. Python discards and reloads with manager approval, then saves against the newer storage revision. A new JavaScript manager verifies the three committed Save receipts, the absent receipt for the rejected Save, title and timing views, and the archive and resolved WAV identities. [Cross-language handoff](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)

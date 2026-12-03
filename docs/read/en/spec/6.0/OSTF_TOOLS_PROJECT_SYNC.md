@@ -116,4 +116,6 @@ If the Tool disconnects while waiting, the replacement attachment reads from rev
 
 The replacement Tool then reads its first edit at revision 2 once, even if an old revision-4 notice arrives again.
 
+Two native scale proposals can have identical bytes and the same project revision. The host rejects the revoked subscription's proposal and applies the one bound to the replacement subscription. [Proposal after reconnect](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

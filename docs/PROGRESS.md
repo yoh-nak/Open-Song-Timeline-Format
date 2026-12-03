@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 同じ改訂番号の旧接続と新しい接続の提案を区別する
+
+developのbe285dd1から、`examples/sdk/tools-editing/project-sync-saved.mjs` と `sdk/cpp/tests/tools_project_sync_vst3.cpp` に、同じVST3 Toolを再接続してスケール編集を提案する試験を追加した。旧接続と新しい接続はともに改訂1で、提案のバイト列も同じだった。失効した購読の提案は、書き込みや通知を発生させずに拒否された。新しい購読の提案は適用・保存でき、保存済みOSTFPのスケールとWAV、元のチェックポイントの維持を確認した。C++単体、Windows VST3、Core単体と音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は同じ提案を繰り返し適用できないこととUndoによる原本の復元を検証する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+
 ## 再接続後の最初の編集をVST3 Toolで読む
 
 developの6b356443から、再接続先で編集した曲名をWindows VST3プローブへ渡した。旧接続の改訂4の通知が届いても、新しい接続のToolは改訂2の曲名を一度だけ取得した。同じ通知の再送では取得は増えず、元のセッションと別プロジェクトのToolも更新されなかった。LLVM-MinGWでプローブを再ビルドし、C++単体、Core単体、音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は再接続したToolの編集提案をホストへ渡し、旧接続から届く提案と区別する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)

@@ -35,6 +35,8 @@ const startTick = 480;
 const endTick = 960;
 const operation = "edit-scale";
 const target = "harmony-range";
+const hostOffer = { revisions: [1], operations: [{ operation, target, requiredHostFeatures: [] }] };
+const features = new Set(["edit-transaction"]);
 const readViews = async artifact => {
   const current = decode(await scoreOf(artifact));
   const note = current.tracks[0].clips[1].notes.find(item => item.id === selected);
@@ -175,7 +177,7 @@ async function verifySaveConflict(session, editor, observer, savedEdit, savedUnd
   console.log("PASS: a competing OSTFP save survived a failed save, retry and Undo save without extra sync notices");
 }
 
-async function verifyReloadBaseline(storage) {
+async function verifyReloadBaseline(storage, descriptor) {
   let baseline = await reopen();
   const initial = baseline.bytes;
   await prepare(baseline.bytes);
@@ -352,7 +354,8 @@ async function verifyReloadBaseline(storage) {
     assert.deepEqual(afterEdit[1].view.copyBytes(), persisted.get("sections").copyBytes());
     const reopenedSections = await readReopenedSections(resumedSave.bytes, persisted, sectionNotice, sectionsClient);
     const unrelated = await readUnrelatedProject(sectionNotice, reopenedSections.latest);
-    await verifyNativeDiscard(beforeDiscard, afterDiscard, sections, afterEdit, reopenedSections, unrelated);
+    await verifyReconnectedProposal(storage, resumedSave.bytes, descriptor, () =>
+      verifyNativeDiscard(beforeDiscard, afterDiscard, sections, afterEdit, reopenedSections, unrelated));
     console.log("PASS: identical OSTFP write did not confirm the missing operation; explicit discard and reload adopted the externally saved state");
     if (python) await verifyPythonReload(initial, {
       saved, intervening: intervening.bytes, local: local.artifact, winner: stored.bytes, resumed: resumedSave.bytes,
@@ -375,6 +378,63 @@ async function verifyReloadBaseline(storage) {
     assert.equal(checkpoint.revision, result.revision);
     await prepare(checkpoint.bytes);
     return checkpoint;
+  }
+}
+
+async function scaleRequest(artifact, descriptor) {
+  const context = readDraftScaleContext((await scoreOf(artifact)).copyBytes(), limit, startTick, endTick);
+  return encodeDraftToolProposalRequest(hostOffer, descriptor, target, features, operation, encodeDraftScaleContext(context));
+}
+
+async function verifyReconnectedProposal(storage, artifact, descriptor, invokeProbe) {
+  const storageKey = "native-proposal-after-reconnect";
+  const stored = await storage.replace(storageKey, undefined, artifact);
+  assert.equal(stored.state, "saved");
+  const project = item => preparedViews.get(item);
+  await prepare(artifact);
+  const retired = new ExternalOstfSession("native-proposal-retired", artifact, project);
+  const replacement = new ExternalOstfSession("native-proposal-replacement", artifact, project, async (before, after) => {
+    assert.deepEqual(before.copyBytes(), artifact.copyBytes());
+    return (await storage.replace(storageKey, stored.revision, after)).state === "saved";
+  });
+  try {
+    const oldGrant = retired.join("harmony", edits);
+    const newGrant = replacement.join("harmony", edits);
+    assert.equal(oldGrant.projectRevision, newGrant.projectRevision);
+    assert.notEqual(oldGrant.subscriptionId, newGrant.subscriptionId);
+    await Promise.all([
+      writeFile(join(workspace, "reconnected-scale-request.json"), await scaleRequest(artifact, descriptor), { flag: "wx" }),
+      writeFile(join(workspace, "reconnected-scale-harmony.json"), newGrant.view.copyBytes(), { flag: "wx" }),
+    ]);
+    await invokeProbe();
+    retired.leave(oldGrant.subscriptionId);
+    const oldProposal = ByteSequence.capture(await readFile(join(workspace, "retired-scale-proposal.json")), limit);
+    const newProposal = ByteSequence.capture(await readFile(join(workspace, "replacement-scale-proposal.json")), limit);
+    assert.deepEqual(oldProposal.copyBytes(), newProposal.copyBytes());
+    // The request context and proposal can be identical. The host keeps the grant from dispatch.
+    await assert.rejects(replacement.apply(oldGrant.subscriptionId, oldGrant.projectRevision, "scale-after-reconnect", operation, oldProposal),
+      error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT");
+    assert.deepEqual(replacement.exportSnapshot().artifact.copyBytes(), artifact.copyBytes());
+    assert.equal(replacement.notice(newGrant.subscriptionId, newGrant.projectRevision), undefined);
+    assert.equal((await storage.read(storageKey)).revision, stored.revision);
+    assert.equal(await replacement.apply(newGrant.subscriptionId, newGrant.projectRevision, "scale-after-reconnect", operation, newProposal), 2);
+    assert.equal(replacement.notice(newGrant.subscriptionId, 1).projectRevision, 2);
+    assert.equal(await replacement.save(), 2);
+    const saved = await storage.read(storageKey);
+    assert.notEqual(saved.revision, stored.revision);
+    assert.deepEqual(saved.bytes.copyBytes(), replacement.exportSnapshot().artifact.copyBytes());
+    const savedViews = await readViews(saved.bytes);
+    const oldScales = decode(newGrant.view).scales;
+    assert.deepEqual(decode(savedViews.get("harmony")).scales, [...oldScales, {
+      id: "profile.scale", start: startTick, duration: endTick - startTick, tonic: { step: "A", alter: 0 },
+      intervals: [0, 2, 3, 5, 7, 8, 10],
+    }]);
+    await verifyPackageEdit(artifact, saved.bytes);
+    assert.deepEqual((await reopen()).bytes.copyBytes(), artifact.copyBytes());
+    console.log("PASS: same-revision native proposal from the retired grant was rejected; the replacement proposal saved the scale and retained the WAV");
+  } finally {
+    retired.close();
+    replacement.close();
   }
 }
 
@@ -543,12 +603,8 @@ try {
   assert.equal((await storage.replace(namespace, undefined, original)).state, "saved");
   let head = await reopen();
   const descriptor = parseDraftToolDescription(callTool());
-  const hostOffer = { revisions: [1], operations: [{ operation, target, requiredHostFeatures: [] }] };
-  const features = new Set(["edit-transaction"]);
   assert.ok(negotiateDraftTool(hostOffer, descriptor, target, features)?.operations.includes(operation));
-  const context = readDraftScaleContext((await scoreOf(head.bytes)).copyBytes(), limit, startTick, endTick);
-  const request = encodeDraftToolProposalRequest(hostOffer, descriptor, target, features,
-    operation, encodeDraftScaleContext(context));
+  const request = await scaleRequest(head.bytes, descriptor);
   const requestPath = join(workspace, "request.json");
   await writeFile(requestPath, request, { flag: "wx" });
   const rawProposal = callTool(requestPath);
@@ -608,7 +664,7 @@ try {
     : "PASS: Windows VST3 scale proposal, saved Core, scoped Project Sync and byte-exact saved Undo");
   if (packaged) {
     await verifySaveConflict(session, editor, narrowed, committed, undone);
-    await verifyReloadBaseline(storage);
+    await verifyReloadBaseline(storage, descriptor);
   }
 } finally {
   session?.close();

@@ -123,4 +123,6 @@ Si el Tool se desconecta mientras espera, la nueva conexión lee desde la revisi
 
 El Tool lee una sola vez la primera edición de la nueva conexión, en la revisión 2, incluso si vuelve a llegar un aviso antiguo de la revisión 4.
 
+Dos propuestas nativas de escala pueden coincidir en bytes y revisión. El gestor rechaza la propuesta de la suscripción revocada y aplica la vinculada a la nueva. [Propuestas tras reconectar](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

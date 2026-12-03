@@ -338,6 +338,23 @@ sequenceDiagram
 
 [C++ reference host helper](../../sdk/cpp/tests/tools_project_sync_reference_host.hpp)
 
+### Apply an edit proposal after reconnecting
+
+The live Windows VST3 Tool makes the same scale proposal before and after replacing its attachment. Both host sessions expose project revision 1 and the same harmonic context, so the proposal bytes match. The reference host associates each reply with the subscription used to request it. It rejects the old proposal without writing or publishing a revision. It accepts the proposal from the new subscription, saves the scale to a separate checkpoint and verifies that the original OSTFP and the bound WAV are retained.
+
+```mermaid
+sequenceDiagram
+    participant Tool as Windows VST3 Tool
+    participant Host as Reference host
+    participant Store as SQLite
+    Host->>Tool: Request scale proposal under old subscription at revision 1
+    Tool-->>Host: Return proposal bound to old subscription
+    Host->>Tool: Reconnect and request the same operation at revision 1
+    Tool-->>Host: Return identical proposal bytes under new subscription
+    Note over Host: Reject the retired subscription
+    Host->>Store: Apply and save the proposal from the new subscription
+```
+
 ### Verify a queued notice across a subscription change
 
 The Windows reference host tags a queued notice with the attachment that produced it. The test holds an immutable view at revision 4, revokes its source, and attaches a new project whose section view starts at revision 1. The host discards the queued revision-4 notice. The Tool reads the section view from the new project and refreshes it after the new project's revision 2 notice. [Build and run the native reference test](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)

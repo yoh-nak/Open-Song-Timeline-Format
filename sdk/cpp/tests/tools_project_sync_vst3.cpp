@@ -191,6 +191,15 @@ uint64 readRevision(const std::filesystem::path& path) {
     return revision;
 }
 
+void requestProposal(Vst::IComponent& tool, const std::string& request, const std::filesystem::path& output) {
+    std::string proposal;
+    assert(draft::readToolProposal(tool, request, proposal) == kResultOk && !proposal.empty());
+    std::ofstream file(output, std::ios::binary | std::ios::trunc);
+    assert(file.write(proposal.data(), static_cast<std::streamsize>(proposal.size())));
+    file.close();
+    assert(file);
+}
+
 void runNative(const char* path, const SavedViews& views, const char* reloadDirectory = nullptr) {
     assert(views.initialHarmony != views.savedHarmony && views.initialHarmony == views.undoneHarmony);
     HMODULE module = LoadLibraryA(path);
@@ -498,6 +507,21 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
         unrelatedTool->release();
         assert(unrelatedComponent->terminate() == kResultOk);
         unrelatedComponent->release();
+
+        // Collect the proposal bytes on the same live Tool across a grant replacement.
+        Source retiredHarmony;
+        Source currentHarmony;
+        retiredHarmony.json = readFixture(directory / "reconnected-scale-harmony.json");
+        currentHarmony.json = retiredHarmony.json;
+        const auto scaleRequest = readFixture(directory / "reconnected-scale-request.json");
+        assert(routers[1].attach(&retiredHarmony) == kResultOk);
+        const auto formerGrant = routers[1].stamp(1);
+        requestProposal(*components[1], scaleRequest, directory / "retired-scale-proposal.json");
+        retiredHarmony.active = false;
+        assert(routers[1].attach(&currentHarmony) == kResultOk && retiredHarmony.refs == 1);
+        assert(routers[1].deliver(formerGrant) == kResultFalse);
+        requestProposal(*components[1], scaleRequest, directory / "replacement-scale-proposal.json");
+        assert(routers[1].attach(nullptr) == kResultOk && currentHarmony.refs == 1);
     }
     for (int index = 0; index < 2; ++index) {
         assert(routers[index].attach(nullptr) == kResultOk);
