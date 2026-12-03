@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Pythonで編集・保存したOSTFPをJavaScriptに戻す
+
+developの8286fe58から、`examples/sdk/daw-extensions/reopen_shared_ostfp.py` でJavaScriptから引き継いだSQLite改訂を条件に曲名を変更・保存した。新しいJavaScript管理プロセスでZIPの識別情報、新しい曲名、元のセクション位置、WAVのSHA-256とバイト長、両方の保存記録を照合した。元の購読IDは新しいセッションで拒否された。Node.js単独とPythonを組み合わせたプロセス間試験が通過した。第三者DAWと通常ファイルでの復旧は未検証。SDKの正式リリースは保留。次はPythonが同じチェックポイントを引き継いだあと、別のJavaScript管理役が先に保存するケースを検証する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
 ## JavaScriptからPythonへ、保存済みOSTFPを引き継ぐ
 
 developのb4498772から、`examples/sdk/daw-extensions/reopen_shared_ostfp.py` を追加した。別のPython管理プロセスがJavaScriptの競合復旧後に保存されたSQLiteを開き、ZIPとWAVのSHA-256・バイト長、保存先の改訂、操作IDに対応する保存結果を照合した。タイトルとセクション位置は新しい購読で読み出せ、元の購読IDは拒否された。SQLiteの保存改訂は変わらなかった。Node.jsのみとPythonを使う参照手順の比較が通過した。次はPythonで引き継いだ改訂を条件に新しい編集を保存し、JavaScriptでその結果を読み直す。第三者DAWと通常ファイルの復旧は未検証。SDKの正式リリースは保留。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)

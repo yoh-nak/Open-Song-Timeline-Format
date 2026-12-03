@@ -32,8 +32,8 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "b4498772",
-    "status": "ostfp-discard-reload-cross-runtime-handoff-verified",
+    "baseCommit": "8286fe58",
+    "status": "ostfp-discard-reload-cross-runtime-roundtrip-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
     "verification": "JavaScript and Python SQLite examples verified explicit reload from the same storage, refusal of unsaved and stale revisions, no-op reload, projection failure preservation, notification of changed views, clearing Undo history, rejection of previously applied proposals and the next conditional save using the reloaded baseline. The native OSTFP conflict and cross-process examples also passed. Native DAW and plain-file save recovery remain open.",
     "ostfpReloadVerification": "JavaScript and Python independently reloaded an audio-bearing OSTFP, saved using the observed SQLite revision, adopted a newer storage revision for identical bytes without a project notice, and retained the local edit and winning package after a competing write. All ZIP member names and contents matched across both bindings for the saved, unsaved and winning artifacts.",
@@ -43,7 +43,8 @@
     "ostfpDiscardReloadVerification": "Both bindings verified the explicit discard API, rejection of stale confirmation, atomic projection failure, fresh notices and cleared history even with matching working bytes, and a subsequent Save using the accepted OSTFP storage token. The five compared archives had identical member names and contents across bindings.",
     "ostfpDiscardIpcVerification": "Separate Node participant processes kept their scoped subscriptions after the manager-confirmed reload, rejected queued views and could not invoke the manager-only operation. The next edit saved conditionally and a different manager reopened the exact audio-bearing package with new subscriptions.",
     "ostfpPythonHandoffVerification": "An independent Python manager reopened the JavaScript-produced SQLite checkpoint without saving. It matched the archive identity, resolved WAV identity and original committed receipt, issued fresh scoped subscriptions and rejected the previous session's IDs.",
-    "next": "Extend examples/sdk/daw-extensions/reopen_shared_ostfp.py to save a new edit using the inherited token and verify the resulting OSTFP and operation receipt from a fresh JavaScript manager."
+    "ostfpPythonRoundTripVerification": "The Python manager edited the title and saved against the revision produced by JavaScript. An independent JavaScript manager verified the new archive and unchanged bound WAV identities, the title and timing scopes, and both committed Save receipts. The reopened session rejected prior subscriptions.",
+    "next": "Exercise a second JavaScript writer committing while the Python manager holds the inherited OSTFP revision. Verify stale Save refusal, retention of the independent writer's archive, and explicit reload before Python can save again."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",

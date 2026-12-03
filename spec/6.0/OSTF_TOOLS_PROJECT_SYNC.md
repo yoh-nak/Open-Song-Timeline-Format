@@ -198,6 +198,9 @@ sequenceDiagram
     opt Optional Python manager
         Reopened-->>Python: Same saved SQLite checkpoint
         Note over Python: Check the ZIP, WAV and original Save receipt
+        Note over Python: Save an edited title against the inherited storage revision
+        Python-->>Reopened: A fresh JavaScript manager opens the Python save
+        Note over Reopened: Check the new ZIP, unchanged WAV and both receipts
     end
 ```
 

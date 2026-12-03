@@ -99,4 +99,4 @@ Tras revisar la revisión actual, el gestor puede descartar explícitamente los 
 
 En el ejemplo de IPC local, el editor y el efecto funcionan en procesos separados y conservan sus suscripciones tras recargar. Ambos rechazan respuestas anteriores. Un nuevo gestor abre el paquete exacto después del siguiente guardado.
 
-Con `--python`, un gestor de Python abre el mismo SQLite y comprueba el ZIP guardado, el WAV vinculado, el comprobante original y las nuevas suscripciones.
+Con `--python`, un gestor de Python abre el mismo SQLite y guarda un título nuevo con la revisión recibida. Un gestor nuevo de JavaScript comprueba el ZIP guardado, el WAV sin cambios y ambos comprobantes.

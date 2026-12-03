@@ -237,7 +237,7 @@ The same run changes the editor to a section-timing viewer while its process sta
 
 The same command also opens an OSTFP containing a WAV. A second manager saves a title change while the first manager has a pending local edit. Only the first manager can confirm discarding its reviewed revision. The separate editor and effect clients retain their subscriptions, reject queued views from the previous revision and refresh their assigned title or timing view. The next edit uses the reloaded SQLite token for a conditional Save. A new manager then reopens the exact ZIP, preserving the saved title, timing and audio. [Sequence diagram](../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
 
-To verify that the saved project can be reopened by a different SDK binding, run `node examples/sdk/daw-extensions/shared-session-processes.mjs --python python`. The Python process reads the same SQLite file, matches the saved ZIP and WAV by SHA-256 and byte length, looks up the original operation receipt and issues fresh title and timing subscriptions.
+To verify editing across SDK bindings, run `node examples/sdk/daw-extensions/shared-session-processes.mjs --python python`. The Python manager opens the same SQLite file, checks the saved ZIP, WAV and original Save receipt, then saves a new title against the inherited storage revision. A fresh JavaScript process verifies the resulting title and timing, the ZIP and WAV by SHA-256 and byte length, and the receipts for both saves.
 
 ### Reopen a saved score after restarting the manager
 

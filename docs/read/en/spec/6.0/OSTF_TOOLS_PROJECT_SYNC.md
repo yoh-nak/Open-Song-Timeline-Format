@@ -92,4 +92,4 @@ After reviewing the current project revision, the manager can explicitly discard
 
 In the local IPC example, separate editor and effect processes keep their subscriptions after reload and reject old replies. A new manager reopens the exact package after the next Save.
 
-With `--python`, a Python manager opens the same SQLite checkpoint and checks the saved ZIP, the bound WAV, the original save receipt and fresh scoped subscriptions.
+With `--python`, a Python manager opens the same SQLite checkpoint and saves a new title using the inherited revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV and both save receipts.

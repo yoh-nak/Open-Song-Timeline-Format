@@ -74,7 +74,7 @@ An explicit manager-confirmed discard and reload can replace the reviewed unsave
 
 The local Node.js IPC example verifies that independent editor and effect clients reject old views while retaining their read scopes. After a conditional Save, a new manager reopens the exact audio-bearing OSTFP and issues fresh subscriptions. [Independent participant example](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
 
-The optional Python verifier reopens that same SQLite checkpoint and matches the archive and resolved WAV identities, storage revision, original Save receipt and scoped views. [Cross-language handoff](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
+The optional cross-language exercise opens the JavaScript checkpoint in Python, saves a new title against the inherited SQLite revision and opens the result in a fresh JavaScript manager. It verifies archive and resolved WAV identities, title and timing views, and both Save receipts across the handoff. [Cross-language handoff](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
 
 ## OSTF Tools editing profile
 

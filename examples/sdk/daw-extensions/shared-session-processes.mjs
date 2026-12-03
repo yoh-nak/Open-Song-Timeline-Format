@@ -115,7 +115,7 @@ if (role === "participant") {
       const child = spawnSync(phase, [verifier, projectPath], { encoding: "utf8", input: resumed, timeout: 30_000 });
       if (child.error) throw child.error;
       assert.equal(child.status, 0, child.stderr);
-      console.log(child.stdout.trim());
+      console.log(startManager("ostfp-reopen", projectPath, child.stdout));
     }
   } finally {
     for (const name of databases) {
@@ -331,6 +331,12 @@ async function runManager(phase, database) {
       assert.notEqual(process.pid, prior.managerPid);
       assert.equal(checkpoint.revision, prior.storageRevision);
       assert.deepEqual(await checkpoint.bytes.identify(), prior.packageIdentity);
+      const archive = await inspect(checkpoint.bytes);
+      const audio = archive.resolveResource("production.json", "productionAsset", "source-audio");
+      assert.deepEqual(await audio.identify(), prior.audioIdentity);
+      assert.deepEqual(await store.readSaveReceipt(
+        namespace, prior.expectedStorageRevision, checkpoint.bytes, prior.receiptOperation,
+      ), { state: "saved", revision: prior.storageRevision });
       const editorView = await editor.command("join");
       const effectView = await effect.command("join");
       assert.equal(editorView.projectRevision, 1);
@@ -340,9 +346,19 @@ async function runManager(phase, database) {
       assert.equal((await editor.command("read", { fields: {
         subscriptionId: prior.editorSubscription, projectRevision: 1,
       } })).error, "SDK.STALE_ARTIFACT");
-      assert.deepEqual(decode(fromWire(editorView).view), { title: resumedTitle });
+      assert.deepEqual(decode(fromWire(editorView).view), { title: prior.title });
       assert.deepEqual(decode(fromWire(effectView).view), prior.timing);
-      console.log("PASS: separate OSTFP clients rejected old views after discard, saved the next edit and reopened the exact archive with fresh grants");
+      if (prior.priorSave) {
+        const previous = prior.priorSave;
+        assert.equal(prior.expectedStorageRevision, previous.storageRevision);
+        assert.deepEqual(await store.readSaveReceipt(
+          namespace, previous.expectedStorageRevision, previous.packageIdentity, previous.receiptOperation,
+        ), { state: "saved", revision: previous.storageRevision });
+        console.log("PASS: Python saved against the JavaScript revision; a new JavaScript manager verified both receipts, saved title, timing, ZIP and WAV");
+      } else {
+        console.log("PASS: separate OSTFP clients rejected old views after discard, saved the next edit and reopened the exact archive with fresh grants");
+      }
+      assert.equal((await store.read(namespace)).revision, prior.storageRevision);
       return;
     }
     if (phase === "ostfp-discard") {
