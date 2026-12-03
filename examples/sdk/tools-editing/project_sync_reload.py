@@ -73,7 +73,11 @@ def reopen_velocity(database, key, witness):
             track = next(item for item in score["tracks"] if item["id"] == witness["trackId"])
             clip = next(item for item in track["clips"] if item["id"] == witness["clipId"])
             note = next(item for item in clip["notes"] if item["id"] == witness["noteId"])
-            return {"title": encode({"title": score["song"]["title"]}), "notes": encode({"notes": [note]})}
+            return {
+                "title": encode({"title": score["song"]["title"]}),
+                "notes": encode({"notes": [note]}),
+                "note-pitch": encode({"pitch": note["pitch"]}),
+            }
 
         def edit_title_locally(item, payload):
             output = title_edit(item, json.loads(payload.copy_bytes()))
@@ -190,6 +194,7 @@ def reopen_velocity(database, key, witness):
 
             restored = None
             redone = None
+            wal_narrowed = None
             if undo_operation_id := witness.get("undoOperationId"):
                 assert saving and not witness.get("interruptSave")
                 active_operation_id = undo_operation_id
@@ -202,6 +207,20 @@ def reopen_velocity(database, key, witness):
                     active_operation_id = redo_operation_id
                     assert session.redo() == 4
                     redone = save_restored_snapshot("redo", after)
+                    retired = subscriptions["notes"]["id"]
+                    queued_notice = session.notice(retired, 3)
+                    title_before = session.read(subscriptions["title"]["id"], 4)
+                    replacement = session.replace_subscription(retired, "note-pitch")
+                    assert replacement.subscription_id != retired and replacement.project_revision == 4
+                    client = sdk.ProjectSyncClient(replacement)
+                    assert not client.notify(queued_notice) and client.read_request() is None
+                    stale(lambda: session.read(retired, 4))
+                    assert session.read(subscriptions["title"]["id"], 4) == title_before
+                    wal_narrowed = {
+                        "revision": replacement.project_revision, "retiredNotice": queued_notice["projectRevision"],
+                        "value": json.loads(replacement.view.copy_bytes()),
+                    }
+                    assert wal_narrowed["value"] == {"pitch": subscriptions["notes"]["value"]["notes"][0]["pitch"]}
             if saving and witness.get("interruptSave"):
                 return None
             return {
@@ -215,6 +234,7 @@ def reopen_velocity(database, key, witness):
                 **({"restored": restored} if restored is not None else {}),
                 **({"redone": redone} if redone is not None else {}),
                 **({"walTrace": wal_trace} if wal_trace else {}),
+                **({"walNarrowed": wal_narrowed} if wal_narrowed is not None else {}),
                 "earlierSave": earlier_save,
             }
         finally:

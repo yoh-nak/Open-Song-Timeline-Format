@@ -63,6 +63,7 @@ class Source final : public Component<draft::IProjectSyncSource, draft::project_
 public:
     uint64 revision = 1;
     uint64 requestedRevision = 0;
+    int requests = 0;
     int captures = 0;
     bool active = true;
     bool staleReply = false;
@@ -70,6 +71,7 @@ public:
     tresult PLUGIN_API capture(uint64 minimum, draft::IProjectSyncView** result) override {
         if (!result) return kInvalidArgument;
         *result = nullptr;
+        ++requests;
         if (!active || minimum == 0) return kResultFalse;
         requestedRevision = minimum;
         if (minimum > revision) return kResultFalse;
@@ -806,7 +808,7 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
         const auto editedTitle = readFixture(directory / "edit-title.json");
         const auto notes = readFixture(directory / "open-notes.json");
         assert(originalTitle != editedTitle && originalTitle != notes && editedTitle != notes);
-        enum class WalReplay { ordered, delayedUndo, laggingNotes };
+        enum class WalReplay { ordered, delayedUndo, laggingNotes, narrowPendingNotes };
         const auto replayWal = [&](WalReplay mode) {
             Source walSources[2];
             ProjectNoticeRouter::Notice queuedUndo[2]{};
@@ -819,7 +821,8 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                 const auto& title = stage.revision == 1 || stage.revision == 3 ? originalTitle : editedTitle;
                 const bool holdUndo = mode == WalReplay::delayedUndo && stage.revision == 3;
                 const bool releaseUndo = mode == WalReplay::delayedUndo && stage.notice == 4;
-                const bool lagNotes = mode == WalReplay::laggingNotes && stage.notice == 4;
+                const bool narrowNotes = mode == WalReplay::narrowPendingNotes && stage.notice == 4;
+                const bool lagNotes = (mode == WalReplay::laggingNotes && stage.notice == 4) || narrowNotes;
                 for (int index = 0; index < 2; ++index) {
                     auto& source = walSources[index];
                     const auto prefix = name + (index == 0 ? "-title" : "-notes");
@@ -856,6 +859,28 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                     for (int attempt = 0; attempt < 2; ++attempt) {
                         expectPendingNote();
                         assert(noteSource.captures == captures - 1);
+                    }
+                    if (narrowNotes) {
+                        const auto retired = routers[1].stamp(readRevision(directory / "narrowed-retired-notice.txt"));
+                        assert(retired.revision == stage.revision);
+                        const auto retiredRequests = noteSource.requests;
+                        Source pitchOnly;
+                        pitchOnly.revision = readRevision(directory / "narrowed-revision.txt");
+                        pitchOnly.json = readFixture(directory / "narrowed-pitch.json");
+                        assert(pitchOnly.revision == stage.revision && pitchOnly.json != notes);
+                        noteSource.active = false;
+                        assert(routers[1].attach(&pitchOnly) == kResultOk && noteSource.refs == 1);
+                        assert(routers[1].deliver(retired) == kResultFalse);
+                        noteSource.revision = stage.revision;
+                        check(walSources[0], pitchOnly);
+                        assert(routers[1].deliver(retired) == kResultFalse);
+                        check(walSources[0], pitchOnly);
+                        assert(pitchOnly.requests == 1 && pitchOnly.captures == 1 && pitchOnly.requestedRevision == 1);
+                        assert(noteSource.requests == retiredRequests && noteSource.captures == captures - 1);
+                        assert(walSources[0].captures == captures && walSources[0].requestedRevision == stage.revision);
+                        assert(routers[0].attach(nullptr) == kResultOk && walSources[0].refs == 1);
+                        assert(routers[1].attach(nullptr) == kResultOk && pitchOnly.refs == 1);
+                        return;
                     }
                     // Retry the pending read once the note source publishes Redo, with no new notice.
                     noteSource.revision = stage.revision;
@@ -894,6 +919,7 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
         replayWal(WalReplay::ordered);
         replayWal(WalReplay::delayedUndo);
         replayWal(WalReplay::laggingNotes);
+        replayWal(WalReplay::narrowPendingNotes);
     }
     for (int index = 0; index < 2; ++index) {
         assert(routers[index].attach(nullptr) == kResultOk);

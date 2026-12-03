@@ -780,6 +780,22 @@ sequenceDiagram
     Host-->>Notes: Notes at revision 4
 ```
 
+In the scope-replacement replay, the host replaces the pending full-note attachment with a pitch-only view at revision 4. The new view contains only the selected note's pitch. The router discards the old attachment's queued notice, and the Tool reads from the replacement source once. The retired source receives no further requests after catching up. The existing title Tool keeps revision 4 and its capture count.
+
+```mermaid
+sequenceDiagram
+    participant Host as VST3 reference host
+    participant Notes as Note Tool
+    participant Title as Title Tool
+    Note over Notes: Full-note read for revision 4 is pending
+    Note over Title: Already displaying revision 4
+    Host->>Notes: Replace the source with a pitch-only grant
+    Host-->>Host: Discard queued notice from retired source
+    Notes->>Host: Read the newly authorized view once
+    Host-->>Notes: Only the selected pitch at revision 4
+    Note over Title: Keep the existing view without another read
+```
+
 ### Verify a queued notice across a subscription change
 
 The Windows reference host tags a queued notice with the attachment that produced it. The test holds an immutable view at revision 4, revokes its source, and attaches a new project whose section view starts at revision 1. The host discards the queued revision-4 notice. The Tool reads the section view from the new project and refreshes it after the new project's revision 2 notice. [Build and run the native reference test](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)

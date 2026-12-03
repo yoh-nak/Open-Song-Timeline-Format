@@ -182,6 +182,8 @@ Another WAL replay holds only the note source at revision 3 after Redo. The titl
 
 The replay also returns a note view labeled revision 3 with the exact bytes expected at revision 4. The Tool rejects the view, retains the pending revision-4 request, and accepts only the correctly labeled reply. The title Tool does not capture again.
 
+Both SDKs replace the note subscription with a pitch-only scope at revision 4. In the Windows replay the wider note read is still pending when the host attaches the pitch source. The retired source receives no further requests, and the title Tool keeps its revision-4 view without capturing again.
+
 Two independent writers also submit the same operation ID, expected storage revision and OSTFP bytes after both announce readiness. The revision advances once and the writers receive the same saved revision. Reusing that ID for different valid OSTFP bytes returns `SDK.IDEMPOTENCY_CONFLICT` in both SDKs and preserves the checkpoint and its receipt.
 
 When the prepared writers instead submit different OSTFP bytes under a new shared operation ID, exactly one save advances the revision. The other fails with the same diagnostic. A receipt lookup with the rejected bytes also fails, and the stored ZIP matches the winning request byte for byte.

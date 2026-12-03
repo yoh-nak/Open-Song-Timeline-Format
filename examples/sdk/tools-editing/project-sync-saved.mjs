@@ -581,8 +581,9 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
           undoOperationId, redoOperationId }),
       }));
       assert.equal(undoReport.walTrace.length, 7);
-      if (earlierTrace) assert.deepEqual(undoReport.walTrace, earlierTrace);
-      earlierTrace = undoReport.walTrace;
+      const recorded = { stages: undoReport.walTrace, narrowed: undoReport.walNarrowed };
+      if (earlierTrace) assert.deepEqual(recorded, earlierTrace);
+      earlierTrace = recorded;
       const walTrace = join(workspace, `wal-sync-${name}`);
       await mkdir(walTrace);
       for (const stage of undoReport.walTrace) {
@@ -592,6 +593,10 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
           await writeFile(join(walTrace, `${stage.name}-${scope}.json`), JSON.stringify(value), { flag: "wx" });
         }
       }
+      const { revision, retiredNotice, value } = undoReport.walNarrowed;
+      await writeFile(join(walTrace, "narrowed-revision.txt"), String(revision), { flag: "wx" });
+      await writeFile(join(walTrace, "narrowed-retired-notice.txt"), String(retiredNotice), { flag: "wx" });
+      await writeFile(join(walTrace, "narrowed-pitch.json"), JSON.stringify(value), { flag: "wx" });
       execFileSync(resolve(probe), [resolve(fixture), walTrace, "--wal-sync"], { stdio: "inherit", timeout: 20_000 });
       const secondRevision = String(BigInt(first.revision) + 1n);
       const undoRevision = String(BigInt(secondRevision) + 1n);
@@ -1436,6 +1441,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: a saved WAL Undo restored the first ZIP under a new receipt and rejected a Save using the first revision");
     console.log("PASS: a saved WAL Redo restored the second ZIP and scoped views under a fourth receipt and rejected the older matching revision");
     console.log("PASS: the native VST3 title and note Tools captured each WAL edit, Undo and Redo once and did not capture on Save");
+    console.log("PASS: a pending WAL note read was replaced by a pitch-only grant without another title capture or retired-source read");
     console.log("PASS: independent writers replayed the same Save once and rejected different OSTFP bytes under its operation ID");
     console.log("PASS: competing OSTFPs under a fresh shared operation ID produced one saved package and one conflict");
     console.log("PASS: explicit conflict reload restored the saved velocity and let the original host save a later title");

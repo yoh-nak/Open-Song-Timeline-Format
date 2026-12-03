@@ -217,4 +217,6 @@ If the note source is still at revision 3, the title Tool can read revision 4 in
 
 A reply labeled revision 3 is rejected even when its note bytes match revision 4. The pending read completes when the reply carries revision 4.
 
+The host can replace the pending full-note subscription with a pitch-only subscription. The old source receives no further read requests, and the title Tool keeps its current view.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

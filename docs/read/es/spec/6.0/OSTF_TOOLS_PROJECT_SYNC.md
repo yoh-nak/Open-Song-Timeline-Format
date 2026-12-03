@@ -224,4 +224,6 @@ Si la fuente de notas sigue en la revisión 3, la herramienta de título puede l
 
 Una respuesta marcada como revisión 3 se rechaza incluso si sus bytes coinciden con los de la revisión 4. La lectura pendiente termina cuando la respuesta indica la revisión 4.
 
+El anfitrión puede sustituir la suscripción de notas pendiente por una que solo muestre la altura. La fuente anterior deja de recibir solicitudes y la herramienta de título conserva su vista.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

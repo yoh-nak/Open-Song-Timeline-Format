@@ -28,6 +28,7 @@ try {
     return new Map([
       ["title", encode({ title: score.song.title })],
       ["notes", encode({ notes: [note] })],
+      ["note-pitch", encode({ pitch: note.pitch })],
     ]);
   };
   const originalViews = project(archive);
@@ -144,6 +145,7 @@ try {
   }
   let restored;
   let redone;
+  let walNarrowed;
   if (witness.undoOperationId) {
     assert.ok(saving && !witness.interruptSave);
     const editedViews = views;
@@ -159,6 +161,23 @@ try {
       views = editedViews;
       assert.equal(session.redo(), 4);
       redone = await saveRestoredSnapshot("redo", after);
+      const retired = subscriptions.notes.id;
+      const queuedNotice = session.notice(retired, 3);
+      const titleBefore = session.read(subscriptions.title.id, 4);
+      const replacement = session.replaceSubscription(retired, "note-pitch");
+      assert.notEqual(replacement.subscriptionId, retired);
+      assert.equal(replacement.projectRevision, 4);
+      const client = new ProjectSyncClient(replacement);
+      assert.equal(client.notify(queuedNotice), false);
+      assert.equal(client.readRequest(), undefined);
+      assert.throws(() => session.read(retired, 4),
+        error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT");
+      assert.deepEqual(session.read(subscriptions.title.id, 4), titleBefore);
+      walNarrowed = { revision: replacement.projectRevision, retiredNotice: queuedNotice.projectRevision,
+        value: JSON.parse(Buffer.from(replacement.view.copyBytes())) };
+      const { pitch } = subscriptions.notes.value.notes[0];
+      assert.ok(Number.isInteger(pitch));
+      assert.deepEqual(walNarrowed.value, { pitch });
     }
   }
   if (saving && witness.interruptSave) {
@@ -176,6 +195,7 @@ try {
       restored,
       redone,
       walTrace: witness.undoOperationId ? walTrace : undefined,
+      walNarrowed,
     }));
   }
 } finally {
