@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 録音リージョンの秒位置と素材フレームを別々に照合
+
+developの5f079eadから、同じWAVのフレーム範囲を参照するネイティブ録音を、120 BPMと108.125 BPMで比較した。再生開始は1/2秒から96/173秒に移り、遅い方では選択フレームが先に尽きた。Python・JavaScriptのVisit検査が一致し、既存のOSTFP取り込みが録音リージョンのあるProductionを要確認として拒否することも検証した。別途120.1 BPMでは、Pythonのフレーム分数がJSONの十進値から求めた結果とわずかに異なることを観測した。次は両SDKのテンポの取得経路を調べる。音声レンダーと正式リリースは保留。 [録音リージョンとテンポの図解](../examples/sdk/musicxml-playback/README.md#native-region-tempo)
+
 ## OSTFPのテンポ保存と復元をJavaScriptとPythonで照合
 
 developの2fa66c63から、Pythonで作ったOSTFP候補をJavaScriptの参照ホストにも渡し、独立したSQLiteデータベースで競合、保存、Undo・Redoを実行した。両ホストの改訂、ZIP・Core・Production・WAVのSHA-256と出力ルートが一致。JavaScriptが書いた保存記録4件と競合による記録なしをPythonから確認した。次はネイティブ録音リージョンを含むProductionで、ソースフレームを保持した場合の秒位置の変化を検証する。実DAWは未検証で、正式リリースは保留。 [両ホストの再現手順](../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp-save)

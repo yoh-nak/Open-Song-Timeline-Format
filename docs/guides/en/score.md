@@ -394,6 +394,8 @@ For an OSTFP with local assets and static routing, preview which member hashes c
 
 The OSTFP reference host can detect a competing Manifest edit and reopen the same WAV and routing after Undo or Redo. [OSTFP Save, Undo and Redo](../../../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp-save)
 
+A native recording region can start later in seconds at a slower tempo while keeping the same source frames. [Native Audio Region tempo comparison](../../../examples/sdk/musicxml-playback/README.md#native-region-tempo)
+
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
 
 <a id="exchange-plugin-state"></a>

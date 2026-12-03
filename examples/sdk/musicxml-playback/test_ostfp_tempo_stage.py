@@ -28,12 +28,14 @@ def encode(value):
     return json.dumps(value, indent=2).encode("utf-8")
 
 
-def fixture(*, production=True, matching=False, modify_production=None, modify_score=None, modify_manifest=None):
-    output = BytesIO()
-    with open_wave(output, "wb") as audio:
-        audio.setparams((1, 2, 8000, 16, "NONE", "not compressed"))
-        audio.writeframes(bytes(32))
-    audio_bytes = output.getvalue()
+def fixture(*, production=True, matching=False, modify_production=None, modify_score=None, modify_manifest=None,
+            audio_bytes=None):
+    if audio_bytes is None:
+        output = BytesIO()
+        with open_wave(output, "wb") as audio:
+            audio.setparams((1, 2, 8000, 16, "NONE", "not compressed"))
+            audio.writeframes(bytes(32))
+        audio_bytes = output.getvalue()
     score = json.loads(SCORE)
     if not matching:
         score["timeline"]["tempoChanges"] = [{"at": 480, "bpm": 120}]

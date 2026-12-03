@@ -36,7 +36,7 @@ WindowsのWALモード参照試験では、ベロシティ保存後の再読込�
 
 MIDI 2.0、表現制御、DAWproject、MusicXML、楽譜記号、プラグイン状態を6枚で図示した。楽譜記号を保持し、再生値の生成過程を記録する変換設計を追加した。
 
-MusicXML 4.0のサンプルで3種類の記号を照合し、Coreの有限Visit列から期待どおりの位置でノートが得られた。単体Coreと静的ルーティングのOSTFPは、PythonとJavaScriptの参照ホストで競合、条件付き保存、Undo・RedoとSQLiteの受領記録を照合した。次はネイティブ録音リージョンのソースフレーム範囲と、テンポ変更前後の秒位置を分けて検証する。 [OSTFPの保存と復元](../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp-save)
+MusicXML 4.0のサンプルで3種類の記号を照合し、単体Coreと静的ルーティングのOSTFPの条件付き保存を両SDKで検証した。ネイティブ録音リージョンのフレーム範囲と秒位置を比較し、同じ素材でも遅いテンポではリージョン末尾に無音区間が生じる例を確認した。次は120.1 BPMなどで素材フレームの分数を求める際に、元のCoreの十進値を使えるようにする。 [録音リージョンの時間軸](../examples/sdk/musicxml-playback/README.md#native-region-tempo)
 
 [変換と再生の設計](guides/ja/score.md#format-exchange)
 

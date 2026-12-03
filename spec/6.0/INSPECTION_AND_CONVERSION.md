@@ -33,6 +33,8 @@ OSTFPの試作では、同梱Coreとローカル素材、および静的ルー�
 
 OSTFPの条件付き保存では、同梱CoreのSHA-256が一致していても、提案元のZIPが現在のZIPと異なれば古い候補を拒否する。PythonとJavaScriptの参照ホストでManifestのタイトル変更との競合を実行し、再読込後の保存、Undo・Redoで各ZIPの完全一致、WAVの束縛、ルーティングと参照ハッシュを照合した。 [OSTFPの保存と復元の図解](../../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp-save)
 
+固定5.4のProduction Sessionが定義する `native` の比較例では、開始tickとWAVの選択フレーム範囲を両方保持する。120 BPMから108.125 BPMにすると、tick 480の開始時刻は1/2秒から96/173秒に移る。対応するWAVの先頭フレームはどちらも2000で、元の素材バイトは一致する。遅い方ではリージョン終端より前に選択フレームが尽きる。既存の取り込み試作はこの変更を自動適用せず、Productionの検討を要求する。 [録音リージョンの時間軸](../../examples/sdk/musicxml-playback/README.md#native-region-tempo)
+
 ## 5.4 Audio Modelの検査範囲
 
 固定5.4.0の COMPLETE_MANUAL §9 AUDIO-RENDER-01 は全依存元のピンを要求する。既知でダイジェストの合う追加のSourceピンも受理する。§9.1 AUDIO-PLAY-01 のdeltaに対しては、試作で明示された範囲・チャンネル・サンプル格子の1対1対応を検査する。例えば、一つの原本区間を複数の出力regionに分けた配置の照合は未対応として報告する。原本のバイト保存や移行の扱いは従来どおりで、スキーマ変更はない。

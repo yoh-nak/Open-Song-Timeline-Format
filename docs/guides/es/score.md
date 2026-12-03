@@ -394,6 +394,8 @@ En un OSTFP con recursos locales y encaminamiento estático, la vista previa ind
 
 El anfitrión de referencia detecta un cambio concurrente en el Manifest y verifica el mismo WAV y encaminamiento tras deshacer o rehacer. [Guardar, deshacer y rehacer un OSTFP](../../../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp-save)
 
+Con un tempo más lento, una región de audio nativa puede empezar más tarde en segundos y conservar los mismos fotogramas de origen. [Comparar el tempo de una región de audio nativa](../../../examples/sdk/musicxml-playback/README.md#native-region-tempo)
+
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
 
 <a id="exchange-plugin-state"></a>

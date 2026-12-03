@@ -394,6 +394,8 @@ python examples/sdk/visit-note-window/read.py examples/sdk/visit-note-window/res
 
 OSTFP 参考宿主会检测 Manifest 的并发修改，并在撤销和重做后重新验证相同的 WAV 和路由。 [OSTFP 保存、撤销和重做](../../../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp-save)
 
+降低速度后，原速播放的录音片段在秒时间轴上的起点可能推迟，而引用的源音频帧范围保持一致。 [录音片段与速度对照](../../../examples/sdk/musicxml-playback/README.md#native-region-tempo)
+
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
 
 <a id="exchange-plugin-state"></a>

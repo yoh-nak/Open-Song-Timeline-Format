@@ -223,3 +223,30 @@ python examples/sdk/musicxml-playback/check_ostfp_tempo_save.py --compare-javasc
 ```
 
 The JavaScript host independently edits the Manifest title and saves the Python-staged candidates in a separate database. The runner compares revisions, ZIP, Core, Production and WAV digests, and the output route. Python also reads the JavaScript database and checks all four successful Save receipts and the absence of a receipt for the rejected Save.
+
+<a id="native-region-tempo"></a>
+
+## Compare tempo changes with a native Audio Region
+
+Two independently authored OSTFPs place the same 8,000 Hz WAV region at source ticks `[480, 1440)`, with 480 ticks per quarter note. Both select source frames `[2000, 10400)` and play at the WAV's native sample rate. Tempo controls when the region opens and closes on the arrangement clock. The source window controls which part of the WAV is available.
+
+```mermaid
+flowchart LR
+    T["Saved region: ticks 480–1440"] --> S["120 BPM: 0.500–1.500 s"]
+    T --> R["108.125 BPM: 0.555–1.665 s"]
+    W["Same WAV: frames 2000–10399"] --> S
+    W --> R
+    R --> E["Source window runs out before the region ends"]
+```
+
+| Saved tempo | Arrangement start | Arrangement end | Ideal source frame at region end | Source window |
+| --- | ---: | ---: | ---: | --- |
+| 120 BPM | 1/2 s | 3/2 s | 10,000 | Playback ends with frames still available. |
+| 108.125 BPM | 96/173 s | 288/173 s | 1,882,000/173 | The selected window ends at frame 10,400. The remaining 207/3460 s are silent under the native playback rule. |
+
+```sh
+python examples/sdk/musicxml-playback/check_native_region_tempo.py
+python examples/sdk/musicxml-playback/check_native_region_tempo.py --compare-javascript
+```
+
+The check measures ideal frame coordinates through the SDK and computes arrangement seconds separately with exact arithmetic. The JavaScript comparison uses a built TypeScript SDK. The check also verifies that the tempo importer defers an OSTFP with an authored Audio Region in both preview and staging. It uses temporary fixtures and describes expected native playback without rendering audio.
