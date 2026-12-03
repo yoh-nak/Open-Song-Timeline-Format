@@ -82,6 +82,8 @@ The Windows VST3 fixture uses scoped OSTFP snapshots before and after discard an
 
 After reopening the saved OSTFP, the reference reattaches the section Tool to a fresh session at revision 1. The queued revision-9 notice from the old session is discarded and the first Tool stays on its original connection. [Native VST3 verification](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
 
+The C++ reference host uses one notice router per Tool. It rejects another Tool's token, preserves the earlier attachment token after a refused change, and drops notices from retired attachments. [Reference host helper](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
 The local Node.js IPC example verifies that independent editor and effect clients reject old views while retaining their read scopes. After a conditional Save, a new manager reopens the exact audio-bearing OSTFP and issues fresh subscriptions. [Independent participant example](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
 
 The optional cross-language exercise opens the JavaScript checkpoint in Python. A competing JavaScript save blocks Python's stale attempt. Python discards and reloads with manager approval, then saves against the newer storage revision. A new JavaScript manager verifies the three committed Save receipts, the absent receipt for the rejected Save, title and timing views, and the archive and resolved WAV identities. [Cross-language handoff](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)

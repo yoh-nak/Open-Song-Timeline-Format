@@ -286,6 +286,25 @@ sequenceDiagram
 
 [Run the independent participant example](../../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
 
+### Route native notices by attachment
+
+The C++ reference host keeps one router per Tool. When it queues a notice, it stamps the revision with the current attachment token. Delivery calls the Tool only if the stamp still matches. Another Tool's stamp, a retired stamp and a notice stamped while detached are all discarded. A refused attachment change preserves the existing token. The host owns the source grants, serializes this work on the control path and detaches before releasing the Tool.
+
+```mermaid
+sequenceDiagram
+    participant Queue as Host control queue
+    participant A as Tool A router
+    participant B as Tool B router
+    Queue->>A: Deliver a notice stamped before A changed grants
+    A-->>Queue: Drop the old stamp
+    Queue->>A: Deliver a notice stamped for B
+    A-->>Queue: Drop the other Tool's stamp
+    Queue->>B: Deliver B's notice on its unchanged grant
+    B-->>Queue: Forward to Tool B
+```
+
+[C++ reference host helper](../../sdk/cpp/tests/tools_project_sync_reference_host.hpp)
+
 ### Verify a queued notice across a subscription change
 
 The Windows reference host tags a queued notice with the attachment that produced it. The test holds an immutable view at revision 4, revokes its source, and attaches a new project whose section view starts at revision 1. The host discards the queued revision-4 notice. The Tool reads the section view from the new project and refreshes it after the new project's revision 2 notice. [Build and run the native reference test](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)

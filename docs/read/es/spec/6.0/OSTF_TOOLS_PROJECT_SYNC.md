@@ -111,4 +111,6 @@ Tras recargar, la prueba VST3 de Windows cambia el acceso de un Tool de notas a 
 
 El OSTFP guardado se vuelve a abrir en una nueva suscripción a partir de la revisión 1. El anfitrión descarta el aviso pendiente de la sesión anterior y el Tool de título conserva su conexión.
 
+El anfitrión nativo de referencia usa un enrutador por Tool. Descarta avisos dirigidos a otro Tool o a una conexión anterior, incluso si la revisión coincide. [Enrutamiento de avisos nativos](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

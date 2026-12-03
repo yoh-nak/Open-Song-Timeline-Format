@@ -8,7 +8,7 @@ SDKの正式リリースは、OSTF Toolsの共通編集・同期・適合試験�
 
 WindowsのVST3参照試験では、購読を切り替えたときにホストが旧通知を破棄し、新しい読み取り範囲の改訂に追従することを確認した。次は独立DAWの制御経路で、同じ購読切り替えを編集、保存、Undoと組み合わせて照合する。 [ネイティブ試験の図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
 
-Windows VST3の参照試験で、OSTFP再読込後に一方のToolの閲覧範囲を差し替えた。保存したOSTFPを開き直すと、旧セッションの改訂9の通知を破棄して改訂1で取得を開始した。次は接続ごとの通知の振り分けを再利用可能な参照ホスト処理にまとめる。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+Windows VST3の参照ホストで、Toolごとの接続に通知を結び付け、接続変更後ももう一方のToolには有効な通知が届くことを確認した。次は3つ目のToolを別プロジェクトに接続し、プロジェクト間で通知が混ざらないことを実VST3の参照試験で検証する。 [図と参照コード](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
 
 ## AIへの接続・切断
 

@@ -111,4 +111,6 @@ Windows VST3 参考测试在重新加载后，将一个工具的权限从选中�
 
 重新打开已保存的 OSTFP 后，新订阅从修订 1 开始。宿主丢弃旧会话中排队的通知，读取曲名的工具保留自己的连接。
 
+原生参考宿主为每个工具单独管理通知。即使修订号相同，也会丢弃发给其他工具或旧连接的通知。 [原生通知路由](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
 指定 `--python` 后，Python 编辑期间，另一个 JavaScript 管理器先保存。Python 的旧修订保存被拒绝后，显式放弃并重新加载，再按新修订保存。新的 JavaScript 管理器核对 ZIP、未变的 WAV、三次成功的保存回执，并确认被拒绝的操作没有回执。

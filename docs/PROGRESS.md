@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## C++参照ホストでToolごとの通知振り分けを共通化
+
+developの13d575e4から、`sdk/cpp/tests/tools_project_sync_reference_host.hpp` に、Toolごとに保留通知を接続へ紐付ける参照処理を追加した。別Tool宛て、旧接続宛て、切断中の通知を破棄し、接続変更に失敗しても元の接続を維持した。Windows VST3の試験では、一方の閲覧範囲を差し替えても、もう一方に宛てた有効な通知が届いた。LLVM-MinGWでプローブを再ビルドし、C++単体、Windows VST3、Core単体と音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は別プロジェクトにつないだ3つ目のネイティブToolを追加し、通知が混ざらないことを照合する。 [図と参照コード](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
 ## 保存済みOSTFPへの再接続で旧セッションの通知を破棄する
 
 developの83f3453dから、保存後にセクション表示のVST3 Toolを切断し、同じOSTFPをSQLiteから開き直した新しいセッションへ接続した。以前の改訂9の保留通知は破棄され、新しい購読は改訂1のセクションを取得した。失効した読み取り元は取得を拒否し、曲名を読むToolは元の接続で追加取得も発生しなかった。LLVM-MinGWで試験実行ファイルを再ビルドし、C++単体、Windows VST3、Core単体と音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は `sdk/cpp/tests/tools_project_sync_vst3.cpp` の通知振り分けを再利用できる参照ホストの処理にまとめ、2つのToolの接続が独立していることを確認する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
