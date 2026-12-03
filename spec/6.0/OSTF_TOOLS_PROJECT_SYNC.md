@@ -435,6 +435,23 @@ The host first prepares the proposed OSTFP's exact identity without saving. The 
 
 The before-write variant ends at the same response boundary before SQLite receives a conditional write. The original host's lookup returns no receipt, and the stored revision and bytes still match the previous checkpoint. The example explicitly retries with the same operation ID, proposed identity and expected revision.
 
+A separate reference case starts from the same OSTFP. After the first writer exits before writing, another process saves the exact proposed bytes with its own operation ID. Only the second operation has a receipt. Retrying the first operation with its previous storage revision returns a conflict and preserves the winning revision and ZIP.
+
+```mermaid
+sequenceDiagram
+    participant Host as Host awaiting Save A
+    participant Store as SQLite
+    participant Writer as Independent writer B
+    Note over Host: Save A stops before writing
+    Writer->>Store: Save byte-identical OSTFP using operation B
+    Store-->>Writer: Commit the OSTFP and receipt B
+    Host->>Store: Look up operation A
+    Store-->>Host: No receipt for A
+    Host->>Store: Retry A against the old storage revision
+    Store-->>Host: Conflict
+    Note over Store: Preserve the revision, OSTFP and receipt from B
+```
+
 ```mermaid
 sequenceDiagram
     participant Host as OSTF host

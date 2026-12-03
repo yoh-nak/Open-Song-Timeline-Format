@@ -970,9 +970,9 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     const writerCommand = python ?? process.execPath;
     const writerArgs = python ? [pythonReader, "--reopen-velocity"] : [reopener];
     const { proposedIdentity } = readBranch(writerCommand, writerArgs, { ...saveWitness, mode: "prepare" });
-    const interruptBranchSave = interruptSave => {
-      const result = spawnSync(writerCommand, [...writerArgs, database, storageKey], {
-        input: JSON.stringify({ ...saveWitness, expectedPackageIdentity: proposedIdentity, interruptSave }),
+    const interruptBranchSave = (interruptSave, key = storageKey, request = saveWitness) => {
+      const result = spawnSync(writerCommand, [...writerArgs, database, key], {
+        input: JSON.stringify({ ...request, expectedPackageIdentity: proposedIdentity, interruptSave }),
         encoding: "utf8", timeout: 20_000,
       });
       if (result.error) throw result.error;
@@ -994,6 +994,30 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     assert.equal(winnerAfterHandoff.revision, recoveredReceipt.revision);
     assert.deepEqual(await winnerAfterHandoff.bytes.identify(), proposedIdentity);
     await verifyPackageEdit(reopenBaseline.bytes, winnerAfterHandoff.bytes);
+
+    const competingKey = "identical-package-competing-save";
+    const seeded = await storage.replace(competingKey, undefined, reopenBaseline.bytes);
+    assert.equal(seeded.state, "saved");
+    const interrupted = { ...saveWitness, storageRevision: seeded.revision };
+    const competingSave = { ...interrupted, operationId: "competing-identical-save" };
+    const readCompetingReceipt = operationId => storage.readSaveReceipt(competingKey, seeded.revision,
+      proposedIdentity, operationId);
+    interruptBranchSave("before-write", competingKey, interrupted);
+    assert.equal(await readCompetingReceipt(interrupted.operationId), undefined);
+    interruptBranchSave("after-commit", competingKey, competingSave);
+    const competingCheckpoint = await storage.read(competingKey);
+    assert.deepEqual(competingCheckpoint.bytes.copyBytes(), winnerAfterHandoff.bytes.copyBytes());
+    assert.deepEqual(await readCompetingReceipt(competingSave.operationId),
+      { state: "saved", revision: competingCheckpoint.revision });
+    assert.equal(await readCompetingReceipt(interrupted.operationId), undefined);
+    const staleRetry = await storage.replace(competingKey, seeded.revision, winnerAfterHandoff.bytes,
+      interrupted.operationId);
+    assert.equal(staleRetry.state, "conflict");
+    assert.equal(await readCompetingReceipt(interrupted.operationId), undefined);
+    const afterStaleRetry = await storage.read(competingKey);
+    assert.equal(afterStaleRetry.revision, competingCheckpoint.revision);
+    assert.deepEqual(afterStaleRetry.bytes.copyBytes(), competingCheckpoint.bytes.copyBytes());
+
     await captureBranch("handoff-external-save", 23, false);
     assert.equal(replacement.undo(), 24);
     await captureBranch("handoff-local-undo", 23, true);
@@ -1074,6 +1098,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: the reopened host saved conditionally; the original host could not overwrite its title and WAV");
     console.log("PASS: read-only receipt recovery confirmed the committed Save after the child exited without a response");
     console.log("PASS: interruption before the write returned no receipt or storage change; only explicit retry created a checkpoint");
+    console.log("PASS: an identical OSTFP saved by another operation left the interrupted operation unconfirmed and its stale retry conflicted");
     console.log("PASS: explicit conflict reload restored the saved velocity and let the original host save a later title");
     console.log("PASS: a separate reader recovered the reopened host's earlier receipt without changing the latest package");
     console.log("PASS: native title and note Tools captured the handoff reload and later edit once each; failed operations and Saves caused no capture");

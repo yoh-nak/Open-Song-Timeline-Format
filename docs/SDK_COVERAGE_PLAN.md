@@ -160,7 +160,7 @@ The reopened host records its Save receipt in SQLite. After a later Save, an ind
 
 The handoff also records the proposed identity before the write. Both writers commit and exit without returning the Save response. The original host recovers the receipt by the prepared identity without another Save request and can then resume editing.
 
-If the same writers instead exit before the SQLite write, receipt lookup returns no record and the original checkpoint bytes and revision are preserved. Explicit retry is required to commit the edit.
+If the same writers instead exit before the SQLite write, receipt lookup returns no record and the original checkpoint bytes and revision are preserved. An explicit retry can commit against that revision. Both SDKs also verify that an independent writer can save the same OSTFP under a different operation ID. The interrupted operation still has no receipt and retrying it with the previous storage revision conflicts.
 
 The local Node.js IPC example verifies that independent editor and effect clients reject old views while retaining their read scopes. After a conditional Save, a new manager reopens the exact audio-bearing OSTFP and issues fresh subscriptions. [Independent participant example](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
 

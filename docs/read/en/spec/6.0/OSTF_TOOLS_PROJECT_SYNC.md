@@ -191,4 +191,6 @@ A separate reader can verify the reopened host's earlier save receipt even after
 If the writer exits after committing but before answering, the host can confirm the Save using the retained package identity and receipt. No repeat Save is needed.
 If the writer exits before the write, the lookup finds no receipt and the saved OSTFP is unchanged. An explicit retry can commit the prepared package.
 
+If another process saves the exact same OSTFP using its own operation ID, only that operation has a receipt. Retrying the interrupted operation with the old storage revision returns a conflict and preserves the winning OSTFP.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

@@ -834,20 +834,20 @@ def verify_reconnected_proposal(source, output, node):
             prepared_save = read_branch({**save_witness, "mode": "prepare"})
             proposed_identity = prepared_save["proposedIdentity"]
 
-            def interrupt_branch_save(when):
+            def interrupt_branch_save(when, key=NAMESPACE, request=save_witness):
                 interrupted = run_process(
-                    [node, str(reopener), str(database), NAMESPACE],
-                    input=json.dumps({**save_witness, "expectedPackageIdentity": proposed_identity, "interruptSave": when}),
+                    [node, str(reopener), str(database), key],
+                    input=json.dumps({**request, "expectedPackageIdentity": proposed_identity, "interruptSave": when}),
                     capture_output=True, encoding="utf-8", timeout=20, check=False,
                 )
                 assert interrupted.returncode == 73, interrupted.stderr
                 assert interrupted.stdout == ""
 
+            expected_identity = sdk.ArtifactIdentity(proposed_identity["sha256"], proposed_identity["byteLength"])
+
             def lookup_handoff():
                 return storage.read_save_receipt(
-                    NAMESPACE, reopen_baseline.revision,
-                    sdk.ArtifactIdentity(proposed_identity["sha256"], proposed_identity["byteLength"]),
-                    save_witness["operationId"],
+                    NAMESPACE, reopen_baseline.revision, expected_identity, save_witness["operationId"],
                 )
 
             interrupt_branch_save("before-write")
@@ -860,6 +860,31 @@ def verify_reconnected_proposal(source, output, node):
             winner_after_handoff = storage.read(NAMESPACE)
             assert winner_after_handoff.revision == recovered_receipt.revision
             assert winner_after_handoff.bytes.identify().as_dict() == proposed_identity
+
+            competing_key = "identical-package-competing-save"
+            seeded = storage.replace(competing_key, None, reopen_baseline.bytes)
+            assert seeded.state == "saved"
+            interrupted = {**save_witness, "storageRevision": seeded.revision}
+            competing_save = {**interrupted, "operationId": "competing-identical-save"}
+
+            def read_competing_receipt(operation_id):
+                return storage.read_save_receipt(competing_key, seeded.revision, expected_identity, operation_id)
+
+            interrupt_branch_save("before-write", competing_key, interrupted)
+            assert read_competing_receipt(interrupted["operationId"]) is None
+            interrupt_branch_save("after-commit", competing_key, competing_save)
+            competing_checkpoint = storage.read(competing_key)
+            assert competing_checkpoint.bytes == winner_after_handoff.bytes
+            competing_receipt = read_competing_receipt(competing_save["operationId"])
+            assert competing_receipt is not None and competing_receipt.state == "saved"
+            assert competing_receipt.revision == competing_checkpoint.revision
+            assert read_competing_receipt(interrupted["operationId"]) is None
+            stale_retry = storage.replace(competing_key, seeded.revision, winner_after_handoff.bytes,
+                                          interrupted["operationId"])
+            assert stale_retry.state == "conflict"
+            assert read_competing_receipt(interrupted["operationId"]) is None
+            assert storage.read(competing_key) == competing_checkpoint
+
             capture_branch("handoff-external-save", 23, False)
             assert replacement.undo() == 24
             capture_branch("handoff-local-undo", 23, True)

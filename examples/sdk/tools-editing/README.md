@@ -127,6 +127,8 @@ The test prepares the proposed identity before saving and interrupts the respons
 
 The example also interrupts before the SQLite write. The lookup finds no receipt and the stored revision and bytes stay the same. An explicit retry commits the prepared package once.
 
+On a separate checkpoint, another writer saves the exact same OSTFP with a different operation ID. Check that only its receipt exists. The interrupted operation still has no receipt, and retrying it against the previous revision leaves the winning revision and ZIP intact.
+
 ## Run a third-party host adapter
 
 Use the Windows build above. Implement a command that receives exactly three trailing arguments after any adapter options: the working project file, the case JSON, and an output directory. The directory is new for each case. Operate on the supplied projects only.
