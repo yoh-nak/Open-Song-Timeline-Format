@@ -8,7 +8,7 @@ SDKの正式リリースは、OSTF Toolsの共通編集・同期・適合試験�
 
 WindowsのVST3参照試験では、購読を切り替えたときにホストが旧通知を破棄し、新しい読み取り範囲の改訂に追従することを確認した。次は独立DAWの制御経路で、同じ購読切り替えを編集、保存、Undoと組み合わせて照合する。 [ネイティブ試験の図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
 
-音声付きOSTFPのプロセス間試験で、JavaScriptとPythonの両方から保持した候補を再試行した。候補がない場合や事前記録と一致しない場合は、どちらのSDKも保存先を書き換えなかった。次は同じOSTFPで複数の未確認操作を保持し、それぞれの保存結果を独立に照会・再試行できることを確認する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
+音声付きOSTFPのプロセス間試験で、同一のZIPを持つ複数の保存候補を両SDKで再試行した。保存記録は先に確定した操作だけに対応した。次はWindows VST3を使い、明示的な破棄と再読込後に各Toolが許可されたビューを取得することを確認する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
 
 ## AIへの接続・切断
 

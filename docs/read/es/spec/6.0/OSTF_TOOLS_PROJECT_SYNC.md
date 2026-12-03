@@ -99,6 +99,8 @@ Con `--python`, tanto JavaScript como Python actúan como el gestor que guarda y
 
 Ambos SDK repiten la operación solo si el hash y la longitud del ZIP coinciden con el diario. Si falta el ZIP o su identidad difiere, se conservan el contenido guardado y los comprobantes. [Repetir con el ZIP conservado](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
 
+Si dos operaciones pendientes guardan ZIP idénticos, el comprobante corresponde solo a la que se confirma primero. La otra devuelve un conflicto.
+
 Una escritura idéntica de otra operación deja el guardado original sin confirmar. Deshacer publica una revisión nueva y sigue sujeto a la condición de recarga.
 
 Tras revisar la revisión actual, el gestor puede descartar explícitamente los cambios locales y recargar el OSTFP guardado. El siguiente guardado usa la revisión de almacenamiento leída con el paquete. [Descartar y recargar](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)

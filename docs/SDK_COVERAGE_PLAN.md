@@ -46,6 +46,8 @@ With `--python`, each SDK writes the audio-bearing OSTFP journal and stops in a 
 
 Both bindings explicitly replay the separately retained OSTFP proposal. The examples cover a conditional commit, an existing receipt, a conflict, a missing ZIP and a different valid ZIP. Both bindings preserve the checkpoint on missing or mismatched bytes. All five reports agree on the current archive and WAV identities. [Replay diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
 
+Two separately journaled saves can propose identical ZIP bytes from one revision. Both replay orders confirm only the operation that commits, leaving the second operation in conflict. The Python option exercises it as both the successful and conflicting replayer. [Replay diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
+
 The [DAW extension draft](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md) specifies optional file import, project read, committed revision sync and edit proposals for instruments, effects and other extensions. The [read and sync reference example](../examples/sdk/daw-extensions/README.md) uses existing TypeScript Project Sync and lyric-window APIs to verify separate authorized views, commit/Undo, stale replies and revocation in one process. Dedicated bindings for VST3 and M4L and host edit transactions remain open.
 
 ## OSTF Tools Project Sync

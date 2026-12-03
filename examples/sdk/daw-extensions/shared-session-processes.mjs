@@ -182,6 +182,38 @@ if (role === "participant") {
     }
     console.log("PASS: OSTFP replay committed once, reused a receipt, or made no write on conflict, mismatched ZIP or missing ZIP");
     if (role === "--python") console.log("PASS: independent Python and JavaScript replay matched on all five OSTFP outcomes");
+    for (const first of ["a", "b"]) {
+      const second = first === "a" ? "b" : "a";
+      const name = `ostfp-pending-${first}.sqlite`;
+      databases.push(name);
+      const pendingPath = join(workspace, name);
+      const staged = runChild("interrupted-save", "ostfp-stage-pair", pendingPath);
+      assert.equal(staged.status, 0, staged.stderr);
+      const replayPending = key => {
+        if (role === "--python" && key === "a") {
+          return JSON.parse(runPython(phase, ["--replay-retained", pendingPath, key]));
+        }
+        const child = runChild("interrupted-save", `ostfp-replay-${key}`, pendingPath);
+        assert.equal(child.status, 0, child.stderr);
+        return JSON.parse(child.stdout);
+      };
+      const winner = replayPending(first);
+      assert.equal(winner.state, "saved");
+      assert.equal(winner.receiptBefore, null);
+      assert.notEqual(winner.currentBefore, winner.currentAfter);
+      assert.equal(winner.currentAfter, winner.receiptAfter);
+      const loser = replayPending(second);
+      assert.equal(loser.state, "conflict");
+      assert.equal(loser.receiptBefore, null);
+      assert.equal(loser.receiptAfter, null);
+      assert.equal(loser.currentBefore, winner.currentAfter);
+      assert.equal(loser.currentAfter, winner.currentAfter);
+      assert.deepEqual(loser.packageIdentity, winner.packageIdentity);
+      assert.deepEqual(loser.audioIdentity, winner.audioIdentity);
+      const repeated = replayPending(first);
+      assert.deepEqual(repeated, { ...winner, receiptBefore: winner.receiptAfter, currentBefore: winner.currentAfter });
+    }
+    console.log("PASS: two pending OSTFP operations with identical bytes kept separate receipts in both replay orders");
     const projectPath = join(workspace, "project.sqlite");
     const resumed = startManager("ostfp-discard", projectPath);
     console.log(startManager("ostfp-reopen", projectPath, resumed));
@@ -230,14 +262,26 @@ async function runInterruptedSave(phase, database) {
   const packaged = phase.startsWith("ostfp-");
   const mismatch = phase.endsWith("-mismatch");
   const retainProposal = phase.endsWith("-retained") || mismatch;
-  const step = (packaged ? phase.slice("ostfp-".length) : phase).replace(/-(retained|mismatch)$/, "");
-  assert.ok(["before", "after", "recover", "replay"].includes(step));
+  const replayKey = /^ostfp-replay-([ab])$/.exec(phase)?.[1];
+  const step = replayKey ? "replay" : (packaged ? phase.slice("ostfp-".length) : phase).replace(/-(retained|mismatch)$/, "");
+  assert.ok(["before", "after", "recover", "replay", "stage-pair"].includes(step));
   const source = await (packaged ? readPackagedScore() : readScore());
   const project = artifactReader(packaged);
   const store = new SqliteEfficientCheckpointStorage(database, limit);
   try {
     if (step === "replay") {
-      await replayRetainedPackage(store, source);
+      await replayRetainedPackage(store, source, replayKey);
+      return;
+    }
+    if (step === "stage-pair") {
+      const initial = await store.replace(namespace, undefined, source);
+      assert.equal(initial.state, "saved");
+      const title = encode(savedTitle);
+      const first = await editPackagedTitle(source, title);
+      const second = await editPackagedTitle(source, title);
+      assert.deepEqual(first.copyBytes(), second.copyBytes());
+      await retainSave(store, initial.revision, first, "a");
+      await retainSave(store, initial.revision, second, "b");
       return;
     }
     if (step === "recover") {
@@ -309,9 +353,21 @@ async function runInterruptedSave(phase, database) {
   }
 }
 
-async function replayRetainedPackage(store, source) {
-  const journal = await store.read(journalNamespace);
-  const retained = await store.read(proposalNamespace);
+function pendingKeys(key) {
+  return key ? [`${journalNamespace}-${key}`, `${proposalNamespace}-${key}`] : [journalNamespace, proposalNamespace];
+}
+
+async function retainSave(store, revision, proposal, key) {
+  const [journalKey, proposalKey] = pendingKeys(key);
+  const record = encode({ operationId: randomUUID(), expectedRevision: revision, identity: await proposal.identify() });
+  assert.equal((await store.replace(journalKey, undefined, record)).state, "saved");
+  assert.equal((await store.replace(proposalKey, undefined, proposal)).state, "saved");
+}
+
+async function replayRetainedPackage(store, source, key) {
+  const [journalKey, proposalKey] = pendingKeys(key);
+  const journal = await store.read(journalKey);
+  const retained = await store.read(proposalKey);
   const { operationId, expectedRevision, identity } = decode(journal.bytes);
   const proposal = retained?.bytes;
   const actual = await proposal?.identify();
@@ -342,8 +398,8 @@ async function replayRetainedPackage(store, source) {
   const repeated = await store.read(namespace);
   assert.equal(repeated.revision, after.revision);
   assert.deepEqual(repeated.bytes.copyBytes(), after.bytes.copyBytes());
-  assert.deepEqual(await store.read(journalNamespace), journal);
-  assert.deepEqual(await store.read(proposalNamespace), retained);
+  assert.deepEqual(await store.read(journalKey), journal);
+  assert.deepEqual(await store.read(proposalKey), retained);
   const audio = audioOf(await inspect(after.bytes));
   assert.deepEqual(audio.copyBytes(), audioOf(await inspect(source)).copyBytes());
   console.log(JSON.stringify({

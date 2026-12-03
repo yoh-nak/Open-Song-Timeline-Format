@@ -206,6 +206,8 @@ sequenceDiagram
     end
 ```
 
+The reference also holds two pending operations with distinct IDs, separate journal records, the same base revision and byte-identical ZIPs. It tries both replay orders. The winning operation receives the receipt. The other operation conflicts, and repeating the winning operation returns the same receipt without advancing the storage revision.
+
 ### Discard local edits and reload the stored OSTFP
 
 The manager first reviews the working project revision and explicitly confirms discarding its local history. It passes that revision and the verified OSTFP from the bound storage to `discardAndReloadSaved` or `discard_and_reload_saved`. Successful replacement publishes to the existing subscriptions, clears the previous Undo and Redo history, and takes the storage token from the same read. An older project revision or a projection failure leaves the session intact. The next Save uses the adopted storage token.

@@ -99,6 +99,8 @@ JavaScript 和 Python 测试会逐一核对已保存的包、本地未保存的�
 
 两个 SDK 仅在 ZIP 的哈希和字节长度与日志一致时重试。ZIP 缺失或不匹配时，已保存内容和回执保持原样。 [使用保留的 ZIP 重试](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
 
+两项待定操作保留同一 ZIP 时，只有先提交的操作获得回执，另一项会报告冲突。
+
 即使其他操作写入相同的 OSTFP 字节，原保存操作也仍未确认。撤销会发布新的项目修订，仍受当前重新加载条件约束。
 
 管理器核对当前项目修订后，可以显式放弃本地编辑并重新加载已保存的 OSTFP。下一次保存会使用随包读取的存储修订。 [放弃编辑并重新加载](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)

@@ -116,10 +116,12 @@ def interrupted_save(database, step):
             session.close()
 
 
-def replay_retained(database):
+def replay_retained(database, key=None):
+    journal_key = f"{JOURNAL_NAMESPACE}-{key}" if key else JOURNAL_NAMESPACE
+    proposal_key = f"{PROPOSAL_NAMESPACE}-{key}" if key else PROPOSAL_NAMESPACE
     with closing(sdk.SqliteEfficientCheckpointStorage(database, LIMIT)) as storage:
-        journal = storage.read(JOURNAL_NAMESPACE)
-        retained = storage.read(PROPOSAL_NAMESPACE)
+        journal = storage.read(journal_key)
+        retained = storage.read(proposal_key)
         claim = json.loads(journal.bytes.copy_bytes())
         proposed = claim["identity"]
         expected = sdk.ArtifactIdentity(proposed["sha256"], proposed["byteLength"])
@@ -144,8 +146,8 @@ def replay_retained(database):
         expected_bytes = before.bytes if after.revision == before.revision else retained.bytes
         assert after.bytes == expected_bytes
         assert storage.read(NAMESPACE) == after
-        assert storage.read(JOURNAL_NAMESPACE) == journal
-        assert storage.read(PROPOSAL_NAMESPACE) == retained
+        assert storage.read(journal_key) == journal
+        assert storage.read(proposal_key) == retained
         origin = inspect(before.bytes).resolve_resource("production.json", "productionAsset", "source-audio")
         current = inspect(after.bytes).resolve_resource("production.json", "productionAsset", "source-audio")
         assert current == origin
@@ -272,7 +274,7 @@ if __name__ == "__main__":
     if sys.argv[1] == "--recover-journal":
         result = recover_journal(Path(sys.argv[2]))
     elif sys.argv[1] == "--replay-retained":
-        result = replay_retained(Path(sys.argv[2]))
+        result = replay_retained(Path(sys.argv[2]), *sys.argv[3:])
     else:
         result = run(Path(sys.argv[1]), json.load(sys.stdin), sys.argv[2], sys.argv[3])
     print(json.dumps(result))

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 同じOSTFPへの複数の保存操作の記録を分ける
+
+developのf673bb48から、同じSQLite改訂を条件に、同一のZIPを保存しようとする2つの操作を別々に記録した。どちらを先に再試行しても、確定した操作だけに保存記録が付き、残る操作は競合となった。確定済みの操作を再試行しても保存改訂とWAVは変わらなかった。Node.js単独とPython併用のプロセス間試験が通過し、Pythonは先に確定する側と競合する側の両方を確認した。第三者DAWと通常ファイルでの復旧は未検証。SDKの正式リリースは保留。次はWindows VST3参照試験で、明示的な破棄と再読込後の表示を複数のToolから照合する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
+
 ## 保持したOSTFPの保存再試行を両SDKで照合する
 
 developの7c456b15から、PythonでJavaScriptが作成した事前記録と保持済みZIPを読み、元の操作を再試行する経路を追加した。確定、確定済み記録の取得、競合、異なる有効なZIP、候補ZIPなしの5ケースで、両SDKの保存結果、現在のZIP・WAVの識別情報が一致した。ZIPなし・識別情報不一致では保存を書き込まず、事前記録も維持した。Node.js単独とPython併用の参照試験が通過した。次は同じOSTFPに対する未確認の保存操作が複数ある場合に、操作ごとの事前記録と保存結果が混ざらないことを確認する。第三者DAWと通常ファイルでの復旧は未検証。SDKの正式リリースは保留。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)

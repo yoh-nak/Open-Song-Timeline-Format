@@ -92,6 +92,8 @@ With `--python`, both JavaScript and Python act as the writer that stops. Separa
 
 Both bindings replay the retained ZIP only when its digest and length match the journal. A missing or mismatched ZIP leaves storage and receipts unchanged. [Replay the retained ZIP](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
 
+When two pending operations hold identical ZIPs, the receipt belongs to the operation that committed first. The other operation conflicts.
+
 Identical OSTFP bytes written by another operation leave the original save unconfirmed. Undo publishes a new project revision, so the current reload guard still applies.
 
 After reviewing the current project revision, the manager can explicitly discard local edits and reload the saved OSTFP. The next Save uses the storage revision obtained with that package. [Discard and reload](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)

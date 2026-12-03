@@ -321,6 +321,8 @@ Run the same command with `--python python` to exercise both languages as the in
 
 The exercise retains the proposed OSTFP in a separate SQLite checkpoint and verifies it against the journal before replaying the original operation. A missing ZIP or a different valid OSTFP leaves the saved checkpoint and receipt unchanged. With `--python python`, Python replays separate databases prepared by JavaScript and reports the same outcome, revision, ZIP and WAV for all five cases. [Replay diagram](../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
 
+The exercise also records two pending operations with the same ZIP and expected storage revision. Retrying either one first confirms only that operation. Retrying the other reports a conflict. [Two pending saves](../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
+
 ### Read receipts across JavaScript and Python
 
 After building the TypeScript SDK, run `PYTHONPATH=sdk/python/src python examples/sdk/daw-extensions/sqlite_save_receipt.py`. On PowerShell, set `$env:PYTHONPATH = "sdk/python/src"` before running the Python script. Each binding opens the same temporary SQLite file in a separate process and verifies the receipt written by the other.
