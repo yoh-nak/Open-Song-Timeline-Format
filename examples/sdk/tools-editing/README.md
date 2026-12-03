@@ -171,6 +171,8 @@ The alternate replay continues through an explicit discard and reload and a new 
 
 Saving Undo then restores the intervening ZIP exactly. Look up the original and Undo receipts separately using their operation IDs and expected revisions. A write against the original storage revision conflicts even though the current package has the same bytes.
 
+Saving Redo then restores the edited ZIP exactly. The example checks the intervening, edit, Undo and Redo receipts individually, and verifies that a write based on the earlier matching edit revision fails.
+
 The same command starts two prepared save processes from one gate. With an identical operation ID, base revision and proposed OSTFP, both get the same saved revision from a single write. The example then sends different valid OSTFP bytes under that ID from each runtime and verifies `SDK.IDEMPOTENCY_CONFLICT`, exact saved bytes and the original receipt.
 
 With a fresh checkpoint and shared operation ID, the command starts both processes with different OSTFPs. It checks that exactly one save succeeds. The stored ZIP and receipt correspond to the successful request, and the losing bytes are refused during receipt lookup.

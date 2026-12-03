@@ -342,6 +342,7 @@ def reopen_velocity(database, key, witness):
             resumed_conflict = None
             save_after_retry_conflict = None
             undo_after_retry_conflict = None
+            redo_after_retry_conflict = None
             if competing := witness.get("competingSave"):
                 assert saving and witness["testRetiredEdit"]
                 assert session.apply(subscriptions["title"]["id"], 2, "edit-before-wal-conflict",
@@ -466,6 +467,29 @@ def reopen_velocity(database, key, witness):
                                     "revision": restored_undo.revision,
                                     "packageIdentity": restored_undo.bytes.identify().as_dict(),
                                 }
+                                if recovery_redo_id := followup.get("redoOperationId"):
+                                    stale_id = "stale-retry-conflict-undo-overwrite"
+                                    assert storage.replace(key, replacement.revision,
+                                                           written.bytes, stale_id).state == "conflict"
+                                    assert storage.read_save_receipt(key, replacement.revision, written.bytes, stale_id) is None
+                                    active_operation_id = recovery_redo_id
+                                    assert session.redo() == 9
+                                    assert session.export_snapshot()[1] == written.bytes
+                                    capture_wal_stage("retry-conflict-redo", 8)
+                                    assert session.save() == 9
+                                    restored_redo = storage.read(key)
+                                    assert restored_redo.bytes == written.bytes
+                                    redo_receipt = storage.read_save_receipt(
+                                        key, restored_undo.revision, restored_redo.bytes, recovery_redo_id)
+                                    earlier_edit = storage.read_save_receipt(
+                                        key, replacement.revision, restored_redo.bytes, followup["operationId"])
+                                    assert redo_receipt is not None and redo_receipt.revision == restored_redo.revision
+                                    assert earlier_edit is not None and earlier_edit.revision == written.revision
+                                    capture_wal_stage("retry-conflict-redo-save", 9)
+                                    redo_after_retry_conflict = {
+                                        "revision": restored_redo.revision,
+                                        "packageIdentity": restored_redo.bytes.identify().as_dict(),
+                                    }
                     else:
                         assert session.save() == 5
                         resumed = storage.read(key)
@@ -501,6 +525,7 @@ def reopen_velocity(database, key, witness):
                 **({"resumedConflict": resumed_conflict} if resumed_conflict is not None else {}),
                 **({"saveAfterRetryConflict": save_after_retry_conflict} if save_after_retry_conflict is not None else {}),
                 **({"undoAfterRetryConflict": undo_after_retry_conflict} if undo_after_retry_conflict is not None else {}),
+                **({"redoAfterRetryConflict": redo_after_retry_conflict} if redo_after_retry_conflict is not None else {}),
             }
         finally:
             session.close()

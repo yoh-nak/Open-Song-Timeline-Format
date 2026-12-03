@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 競合復旧後のRedoを保存し、保存記録を個別に照合
+
+developのe490dbb0から、復旧後の曲名編集をRedoしてプロジェクト改訂9を保存した。Node・Pythonの両ホストで、曲名編集後のOSTFPがWAVを含めてバイト単位で一致した。途中の別プロセスの保存、曲名編集、Undo、Redoの記録を個別に照合し、現在のOSTFPと内容が同じ古い編集改訂での書き込みは拒否された。Windows VST3の両ToolはRedoで一度取得し、保存では追加取得しなかった。音声付きOSTFPとCore単体が通過した。第三者DAWは未検証で、正式リリースは保留。次は別のノート編集権限でベロシティを変更し、音程だけの購読にベロシティが渡らず、保存したOSTFPに変更と音声が残ることを検証する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## 再試行の競合から復旧した後のUndoを保存
 
 developのdce97f98から、Node・Pythonの両ホストで復旧後の曲名編集をUndoして改訂8を保存した。途中で別プロセスが保存したOSTFPがWAVを含めてバイト単位で復元され、元の保存記録とUndo後の保存記録は、同じOSTFPの識別情報でもそれぞれの保存改訂と操作IDで照合できた。内容が一致する古い保存改訂での書き込みは拒否された。Windows VST3では両ToolがUndoで一度取得し、保存では追加取得しなかった。音声付きOSTFPとCore単体の試験が通過した。第三者DAWは未検証で、正式リリースは保留。次はRedoも保存し、曲名編集を復元したOSTFPとその保存記録を照合する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

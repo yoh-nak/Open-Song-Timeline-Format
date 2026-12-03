@@ -250,4 +250,6 @@ Tras descartar y recargar explícitamente, el anfitrión puede aplicar y guardar
 
 Deshacer esa edición restaura, byte por byte, el OSTFP del guardado intermedio. Guardar el Deshacer crea un recibo nuevo para los mismos bytes en otra revisión.
 
+Rehacer restaura byte por byte el OSTFP editado con otro recibo. Una escritura basada en la revisión anterior de esa edición sigue devolviendo un conflicto.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

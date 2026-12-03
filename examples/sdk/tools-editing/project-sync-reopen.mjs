@@ -184,6 +184,7 @@ try {
   let resumedConflict;
   let saveAfterRetryConflict;
   let undoAfterRetryConflict;
+  let redoAfterRetryConflict;
   if (witness.undoOperationId) {
     assert.ok(saving && !witness.interruptSave);
     const editedViews = views;
@@ -409,6 +410,7 @@ try {
           captureWalStage("retry-conflict-saved", 7);
           saveAfterRetryConflict = { revision: saved.revision, packageIdentity: followup.expectedIdentity };
           if (followup.undoOperationId) {
+            const editedViews = views;
             activeOperationId = followup.undoOperationId;
             views = interveningViews;
             assert.equal(session.undo(), 8);
@@ -424,6 +426,26 @@ try {
               { state: "saved", revision: intervening.revision });
             captureWalStage("retry-conflict-undo-save", 8);
             undoAfterRetryConflict = { revision: restored.revision, packageIdentity: restoredIdentity };
+            if (followup.redoOperationId) {
+              const staleId = "stale-retry-conflict-undo-overwrite";
+              assert.deepEqual(await store.replace(key, intervening.revision, saved.bytes, staleId), { state: "conflict" });
+              assert.equal(await store.readSaveReceipt(key, intervening.revision, saved.bytes, staleId), undefined);
+              activeOperationId = followup.redoOperationId;
+              views = editedViews;
+              assert.equal(session.redo(), 9);
+              assert.deepEqual(session.exportSnapshot().artifact.copyBytes(), saved.bytes.copyBytes());
+              captureWalStage("retry-conflict-redo", 8);
+              assert.equal(await session.save(), 9);
+              const redone = await store.read(key);
+              assert.deepEqual(redone.bytes.copyBytes(), saved.bytes.copyBytes());
+              const identity = await redone.bytes.identify();
+              assert.deepEqual(await store.readSaveReceipt(key, restored.revision, identity, followup.redoOperationId),
+                { state: "saved", revision: redone.revision });
+              assert.deepEqual(await store.readSaveReceipt(key, intervening.revision, identity, followup.operationId),
+                { state: "saved", revision: saved.revision });
+              captureWalStage("retry-conflict-redo-save", 9);
+              redoAfterRetryConflict = { revision: redone.revision, packageIdentity: identity };
+            }
           }
         }
       } else {
@@ -459,6 +481,7 @@ try {
       resumedConflict,
       saveAfterRetryConflict,
       undoAfterRetryConflict,
+      redoAfterRetryConflict,
       saved: witness.mode === "save" ? { revision: after.revision, packageIdentity: await after.bytes.identify() } : undefined,
       restored,
       redone,

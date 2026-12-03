@@ -806,6 +806,8 @@ Explicit discard and reload then adopts the intervening Save at project revision
 
 Undo of the revision-7 edit restores the intervening OSTFP byte for byte at project revision 8. Saving that Undo creates a separate receipt. The original receipt remains valid for the same bytes at its earlier storage revision, and a write conditioned on that earlier revision conflicts.
 
+Redo restores the revision-7 edit's exact OSTFP, including the original WAV, at project revision 9. Saving Redo creates a separate receipt and preserves the earlier records. A write conditioned on the earlier edit's storage revision conflicts despite the matching OSTFP bytes. Both active Tools capture once on Redo and do not capture again on Save.
+
 ```mermaid
 sequenceDiagram
     participant Host as VST3 reference host
@@ -860,6 +862,8 @@ sequenceDiagram
         Host-->>Title: Publish revision 7 and record the new Save
         Title->>Host: Undo and save the exact intervening OSTFP with a new operation ID
         Host-->>Title: Publish revision 8 and record the Undo Save
+        Title->>Host: Redo and save the exact edited OSTFP with another operation ID
+        Host-->>Title: Publish revision 9 and record the Redo Save
     end
 ```
 
