@@ -423,6 +423,8 @@ The Windows replay attaches the title and note Tools to these independently reco
 
 The reopened hosts also change the title in their working projects and report revision 2. The native Tools refresh on their new attachments once each. The title changes, the note stays at velocity 90 and the bound WAV remains identical. The hosts leave the saved SQLite checkpoint intact.
 
+The conditional-save run restores the saved velocity edit, then has the reopened host save its local title edit against the observed SQLite revision. The original host's Undo creates a local revision 24. Its Save is rejected because the storage revision has advanced. The original host keeps that Undo in memory without an extra notice. A separate reader confirms the new title, the original velocity 90 and the identical WAV in the saved OSTFP.
+
 ```mermaid
 sequenceDiagram
     participant Host as OSTF host
@@ -582,6 +584,20 @@ sequenceDiagram
     Note over Reader: The VST3 replay drops the old attachment notice and captures each new view once
     Note over Reader: Edit the title locally and publish revision 2 on the new grants
     Note over Store: The saved OSTFP remains unchanged
+```
+
+```mermaid
+sequenceDiagram
+    participant Original as Original host
+    participant Store as SQLite
+    participant Reopened as Reopened host
+    participant Reader as Independent reader
+    Reopened->>Store: Save title against the observed velocity checkpoint
+    Note over Original: Undo locally at project revision 24
+    Original->>Store: Attempt Save against the older storage revision
+    Store-->>Original: Reject the stale Save
+    Reader->>Store: Open the new saved checkpoint
+    Store-->>Reader: Return new title, velocity 90 and the same WAV
 ```
 
 ### Verify a queued notice across a subscription change

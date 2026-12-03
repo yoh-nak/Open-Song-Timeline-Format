@@ -187,4 +187,6 @@ La prueba de Windows VST3 descarta los avisos de la revisión 21 de la conexión
 
 Tras una edición local del título, cada herramienta lee la revisión 2 una vez en la nueva conexión. La velocidad de la nota y el OSTFP guardado se conservan.
 
+En el ejemplo de guardado condicional, el anfitrión reabierto guarda su título. El guardado obsoleto se rechaza y otro lector verifica el nuevo título, la misma velocidad y el mismo WAV.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

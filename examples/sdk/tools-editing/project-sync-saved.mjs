@@ -918,12 +918,12 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
       notices: { title: replacement.notice(title.subscriptionId, 20), notes: replacement.notice(notesGrant.subscriptionId, 20) },
     };
     const reopener = fileURLToPath(new URL("./project-sync-reopen.mjs", import.meta.url));
-    const readBranch = (command, args) => JSON.parse(execFileSync(command, [...args, database, storageKey], {
-      input: JSON.stringify(branchWitness), encoding: "utf8", timeout: 20_000,
+    const readBranch = (command, args, witness = branchWitness) => JSON.parse(execFileSync(command, [...args, database, storageKey], {
+      input: JSON.stringify(witness), encoding: "utf8", timeout: 20_000,
     }));
+    const pythonReader = fileURLToPath(new URL("./project_sync_reload.py", import.meta.url));
     const branchReports = [readBranch(process.execPath, [reopener])];
     if (python) {
-      const pythonReader = fileURLToPath(new URL("./project_sync_reload.py", import.meta.url));
       branchReports.push(readBranch(python, [pythonReader, "--reopen-velocity"]));
     }
     const [branchIdentity, branchAudioIdentity] = await Promise.all([branchSaved.bytes.identify(), branchAudio.identify()]);
@@ -957,6 +957,34 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     assert.equal(await replacement.save(), 22);
     await captureBranch("branch-undo-save", 22, false);
     assert.deepEqual((await storage.read(storageKey)).bytes.copyBytes(), branchPoint.bytes.copyBytes());
+    assert.equal(replacement.redo(), 23);
+    assert.equal(await replacement.save(), 23);
+    const reopenBaseline = await storage.read(storageKey);
+    assert.deepEqual(reopenBaseline.bytes.copyBytes(), branchSaved.bytes.copyBytes());
+    const saveWitness = {
+      ...branchWitness, mode: "save", storageRevision: reopenBaseline.revision,
+      notices: { title: replacement.notice(title.subscriptionId, 22), notes: replacement.notice(notesGrant.subscriptionId, 22) },
+    };
+    const reopenedSave = python
+      ? readBranch(python, [pythonReader, "--reopen-velocity"], saveWitness)
+      : readBranch(process.execPath, [reopener], saveWitness);
+    const winnerAfterHandoff = await storage.read(storageKey);
+    assert.equal(winnerAfterHandoff.revision, reopenedSave.saved.revision);
+    assert.deepEqual(await winnerAfterHandoff.bytes.identify(), reopenedSave.saved.packageIdentity);
+    await verifyPackageEdit(reopenBaseline.bytes, winnerAfterHandoff.bytes);
+    assert.equal(replacement.undo(), 24);
+    await assert.rejects(replacement.save(),
+      error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT");
+    assert.equal(replacement.savedRevision, 23);
+    assert.deepEqual(replacement.exportSnapshot().artifact.copyBytes(), branchPoint.bytes.copyBytes());
+    for (const grant of [title, notesGrant]) assert.equal(replacement.notice(grant.subscriptionId, 24), undefined);
+    const written = readBranch(process.execPath, [reopener], {
+      ...saveWitness, mode: "inspect", storageRevision: winnerAfterHandoff.revision,
+    });
+    assert.deepEqual(written.packageIdentity, reopenedSave.saved.packageIdentity);
+    assert.deepEqual(written.audioIdentity, branchAudioIdentity);
+    assert.deepEqual(written.subscriptions.title.value, { title: branchWitness.titleAfterReopen });
+    assert.deepEqual(written.subscriptions.notes.value, branchReports[0].subscriptions.notes.value);
     execFileSync(resolve(probe), [resolve(fixture), nativeTrace, "--redo-sync"], { stdio: "inherit", timeout: 20_000 });
     assert.deepEqual((await reopen()).bytes.copyBytes(), artifact.copyBytes());
     console.log("PASS: the intervening host edit invalidated the pending proposal; two saved Undos restored each exact checkpoint");
@@ -979,6 +1007,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: a separate host reopened the saved note and WAV with fresh grants and rejected old notices");
     console.log("PASS: the reopened VST3 Tools read the independent views once and discarded queued revision-21 notices");
     console.log("PASS: both reopened Tools read the first local edit at revision 2, while the saved OSTFP stayed unchanged");
+    console.log("PASS: the reopened host saved conditionally; the original host could not overwrite its title and WAV");
     console.log("PASS: the projection failure and Saves caused no VST3 reads; retry and Undo refreshed both connected Tools once");
     console.log("PASS: both VST3 Tools captured once per committed Redo, reload, edit and Undo, and never during Save or conflict");
     console.log("PASS: delayed and duplicate reload/edit notices caused one capture at the latest revision in both VST3 Tools");

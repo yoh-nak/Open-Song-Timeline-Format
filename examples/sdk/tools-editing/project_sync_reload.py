@@ -65,7 +65,13 @@ def reopen_velocity(database, key, witness):
             assert edited.resolve_resource("production.json", "productionAsset", "source-audio") == audio
             return output
 
-        session = sdk.ExternalOstfSession(str(uuid4()), checkpoint.bytes, project)
+        mode = witness.get("mode")
+
+        def save_reopened(before, after):
+            assert before == checkpoint.bytes
+            return storage.replace(key, checkpoint.revision, after).state == "saved"
+
+        session = sdk.ExternalOstfSession(str(uuid4()), checkpoint.bytes, project, save_reopened if mode == "save" else None)
         try:
             subscriptions = {}
             clients = {}
@@ -83,29 +89,38 @@ def reopen_velocity(database, key, witness):
                 }
             expect_sdk_error("SDK.INVALID_ARGUMENT", session.undo)
             expect_sdk_error("SDK.INVALID_ARGUMENT", session.redo)
-            assert session.apply(subscriptions["title"]["id"], 1, "reopened-title", "edit-title",
-                                 encode(witness["titleAfterReopen"])) == 2
             updated = {}
-            for scope, client in clients.items():
-                assert client.notify(session.notice(subscriptions[scope]["id"], 1))
-                assert not client.notify(witness["notices"][scope])
-                request = client.read_request()
-                assert request["projectRevision"] == 2
-                assert client.accept(session.read(request["subscriptionId"], request["projectRevision"]))
-                updated[scope] = {
-                    "revision": client.snapshot.project_revision,
-                    "value": json.loads(client.snapshot.view.copy_bytes()),
-                }
-            assert updated["title"]["value"]["title"] == witness["titleAfterReopen"]
-            assert updated["notes"]["value"] == subscriptions["notes"]["value"]
-            assert session.saved_revision == 1
-            assert storage.read(key) == checkpoint
+            if mode != "inspect":
+                assert session.apply(subscriptions["title"]["id"], 1, "reopened-title", "edit-title",
+                                     encode(witness["titleAfterReopen"])) == 2
+                for scope, client in clients.items():
+                    assert client.notify(session.notice(subscriptions[scope]["id"], 1))
+                    assert not client.notify(witness["notices"][scope])
+                    request = client.read_request()
+                    assert request["projectRevision"] == 2
+                    assert client.accept(session.read(request["subscriptionId"], request["projectRevision"]))
+                    updated[scope] = {
+                        "revision": client.snapshot.project_revision,
+                        "value": json.loads(client.snapshot.view.copy_bytes()),
+                    }
+                assert updated["title"]["value"]["title"] == witness["titleAfterReopen"]
+                assert updated["notes"]["value"] == subscriptions["notes"]["value"]
+            if mode == "save":
+                assert session.save() == 2
+                assert all(session.notice(scope["id"], 2) is None for scope in subscriptions.values())
+                after = storage.read(key)
+                assert after.revision != checkpoint.revision and after.bytes == session.export_snapshot()[1]
+                saved = {"revision": after.revision, "packageIdentity": after.bytes.identify().as_dict()}
+            else:
+                assert session.saved_revision == 1 and storage.read(key) == checkpoint
+                saved = None
             return {
                 "storageRevision": checkpoint.revision,
                 "packageIdentity": checkpoint.bytes.identify().as_dict(),
                 "audioIdentity": audio.identify().as_dict(),
                 "subscriptions": subscriptions,
                 "updated": updated,
+                "saved": saved,
             }
         finally:
             session.close()
@@ -752,10 +767,14 @@ def verify_reconnected_proposal(source, output, node):
                 "titleAfterReopen": "Title edited in the reopened host",
             }
             reopener = Path(__file__).with_name("project-sync-reopen.mjs")
-            opened = json.loads(run_process(
-                [node, str(reopener), str(database), NAMESPACE],
-                input=json.dumps(witness), capture_output=True, encoding="utf-8", timeout=20, check=True,
-            ).stdout)
+
+            def read_branch(report_witness):
+                return json.loads(run_process(
+                    [node, str(reopener), str(database), NAMESPACE],
+                    input=json.dumps(report_witness), capture_output=True, encoding="utf-8", timeout=20, check=True,
+                ).stdout)
+
+            opened = read_branch(witness)
             assert opened["storageRevision"] == branch_saved.revision
             assert opened["packageIdentity"] == branch_saved.bytes.identify().as_dict()
             assert opened["audioIdentity"] == audio.identify().as_dict()
@@ -778,6 +797,30 @@ def verify_reconnected_proposal(source, output, node):
             assert replacement.save() == 22
             capture_branch("branch-undo-save", 22, False)
             assert storage.read(NAMESPACE).bytes == branch_point.bytes
+            assert replacement.redo() == 23
+            assert replacement.save() == 23
+            reopen_baseline = storage.read(NAMESPACE)
+            assert reopen_baseline.bytes == branch_saved.bytes
+            save_witness = {
+                **witness, "mode": "save", "storageRevision": reopen_baseline.revision,
+                "notices": {
+                    "title": replacement.notice(title.subscription_id, 22),
+                    "notes": replacement.notice(notes_grant.subscription_id, 22),
+                },
+            }
+            reopened_save = read_branch(save_witness)
+            winner_after_handoff = storage.read(NAMESPACE)
+            assert winner_after_handoff.revision == reopened_save["saved"]["revision"]
+            assert winner_after_handoff.bytes.identify().as_dict() == reopened_save["saved"]["packageIdentity"]
+            assert replacement.undo() == 24
+            stale(replacement.save)
+            assert replacement.saved_revision == 23 and replacement.export_snapshot() == (24, branch_point.bytes)
+            assert all(replacement.notice(grant.subscription_id, 24) is None for grant in (title, notes_grant))
+            written = read_branch({**save_witness, "mode": "inspect", "storageRevision": winner_after_handoff.revision})
+            assert written["packageIdentity"] == reopened_save["saved"]["packageIdentity"]
+            assert written["audioIdentity"] == audio.identify().as_dict()
+            assert written["subscriptions"]["title"]["value"] == {"title": witness["titleAfterReopen"]}
+            assert written["subscriptions"]["notes"]["value"] == opened["subscriptions"]["notes"]["value"]
             for name, package in (("python-reconnected-saved.ostfp", saved.bytes),
                                   ("python-reconnected-undo.ostfp", restored.bytes),
                                   ("python-redo-recovered.ostfp", recovered.bytes),

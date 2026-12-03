@@ -31,7 +31,11 @@ try {
     ]);
   };
   let views = project(archive);
-  session = new ExternalOstfSession(randomUUID(), checkpoint.bytes, () => views);
+  const compareAndReplace = witness.mode === "save" ? async (before, after) => {
+    assert.deepEqual(before.copyBytes(), checkpoint.bytes.copyBytes());
+    return (await store.replace(key, checkpoint.revision, after)).state === "saved";
+  } : undefined;
+  session = new ExternalOstfSession(randomUUID(), checkpoint.bytes, () => views, compareAndReplace);
   const clients = new Map();
   const titleEdits = new Map([["edit-title", async (artifact, payload) => {
     const { output } = await replaceCandidateScoreTitle(
@@ -60,29 +64,41 @@ try {
   }
   assert.throws(() => session.undo(), /No edit to undo/);
   assert.throws(() => session.redo(), /No edit to redo/);
-  assert.equal(await session.apply(subscriptions.title.id, 1, "reopened-title", "edit-title", encode(witness.titleAfterReopen)), 2);
   const updated = {};
-  for (const [scope, client] of clients) {
-    const notice = session.notice(subscriptions[scope].id, 1);
-    assert.equal(client.notify(notice), true);
-    assert.equal(client.notify(witness.notices[scope]), false);
-    const request = client.readRequest();
-    assert.equal(request.projectRevision, 2);
-    assert.equal(client.accept(session.read(request.subscriptionId, request.projectRevision)), true);
-    updated[scope] = { revision: client.snapshot.projectRevision, value: JSON.parse(Buffer.from(client.snapshot.view.copyBytes())) };
+  if (witness.mode !== "inspect") {
+    assert.equal(await session.apply(subscriptions.title.id, 1, "reopened-title", "edit-title", encode(witness.titleAfterReopen)), 2);
+    for (const [scope, client] of clients) {
+      const notice = session.notice(subscriptions[scope].id, 1);
+      assert.equal(client.notify(notice), true);
+      assert.equal(client.notify(witness.notices[scope]), false);
+      const request = client.readRequest();
+      assert.equal(request.projectRevision, 2);
+      assert.equal(client.accept(session.read(request.subscriptionId, request.projectRevision)), true);
+      updated[scope] = { revision: client.snapshot.projectRevision, value: JSON.parse(Buffer.from(client.snapshot.view.copyBytes())) };
+    }
+    assert.equal(updated.title.value.title, witness.titleAfterReopen);
+    assert.deepEqual(updated.notes.value, subscriptions.notes.value);
   }
-  assert.equal(updated.title.value.title, witness.titleAfterReopen);
-  assert.deepEqual(updated.notes.value, subscriptions.notes.value);
-  assert.equal(session.savedRevision, 1);
+  if (witness.mode === "save") {
+    assert.equal(await session.save(), 2);
+    for (const { id } of Object.values(subscriptions)) assert.equal(session.notice(id, 2), undefined);
+  }
   const after = await store.read(key);
-  assert.equal(after.revision, checkpoint.revision);
-  assert.deepEqual(after.bytes.copyBytes(), checkpoint.bytes.copyBytes());
+  if (witness.mode === "save") {
+    assert.notEqual(after.revision, checkpoint.revision);
+    assert.deepEqual(after.bytes.copyBytes(), session.exportSnapshot().artifact.copyBytes());
+  } else {
+    assert.equal(session.savedRevision, 1);
+    assert.equal(after.revision, checkpoint.revision);
+    assert.deepEqual(after.bytes.copyBytes(), checkpoint.bytes.copyBytes());
+  }
   process.stdout.write(JSON.stringify({
     storageRevision: checkpoint.revision,
     packageIdentity: await checkpoint.bytes.identify(),
     audioIdentity: await audio.identify(),
     subscriptions,
     updated,
+    saved: witness.mode === "save" ? { revision: after.revision, packageIdentity: await after.bytes.identify() } : undefined,
   }));
 } finally {
   session?.close();

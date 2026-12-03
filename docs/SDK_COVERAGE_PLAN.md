@@ -150,6 +150,8 @@ The Windows probe replays the two independent reader views at revision 1. It dro
 
 Each reopened host then makes a local title edit at revision 2. The title view changes, the note stays at velocity 90, and the WAV and saved SQLite checkpoint stay unchanged. The native tools capture revision 2 once each on the new attachment.
 
+In a separate save path, the reopened host conditionally saves the title edit against the velocity checkpoint. Both original hosts reject a stale Save after a local Undo. An independent reader confirms the saved title, note and unchanged WAV.
+
 The local Node.js IPC example verifies that independent editor and effect clients reject old views while retaining their read scopes. After a conditional Save, a new manager reopens the exact audio-bearing OSTFP and issues fresh subscriptions. [Independent participant example](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
 
 The optional cross-language exercise opens the JavaScript checkpoint in Python. A competing JavaScript save blocks Python's stale attempt. Python discards and reloads with manager approval, then saves against the newer storage revision. A new JavaScript manager verifies the three committed Save receipts, the absent receipt for the rejected Save, title and timing views, and the archive and resolved WAV identities. [Cross-language handoff](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
