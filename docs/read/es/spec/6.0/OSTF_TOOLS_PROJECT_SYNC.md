@@ -145,4 +145,6 @@ JavaScript y Python generaron las mismas notificaciones y vistas en las diez eta
 
 Si el aviso de edición de la escala llega antes que el de recarga, cada herramienta lee una sola vez la vista más reciente. Los avisos antiguos o repetidos conservan esa vista.
 
+Si solo se retrasa la fuente de armonía, primero se actualiza el título. La herramienta de armonía espera la revisión más reciente y la lee cuando está disponible, sin otro aviso.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

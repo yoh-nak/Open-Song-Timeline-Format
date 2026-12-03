@@ -77,6 +77,8 @@ The same run replays the JavaScript host's recorded title and harmony views and 
 
 The probe also delivers the scale-edit notice before the queued reload notice. Duplicate and delayed notices do not cause a second capture after the Tools refresh to the scale edit.
 
+The final replay pauses the harmony source at the reload revision while the title source advances. It checks that the harmony Tool waits for the latest revision and completes one capture when its source catches up, without an additional notice.
+
 ## Run a third-party host adapter
 
 Use the Windows build above. Implement a command that receives exactly three trailing arguments after any adapter options: the working project file, the case JSON, and an output directory. The directory is new for each case. Operate on the supplied projects only.

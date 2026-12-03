@@ -234,13 +234,14 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
     }
     constexpr std::string_view request =
         R"({"revision":1,"operation":"example.org/project-sync-fixture-read","target":"project","input":{}})";
+    const auto checkScope = [&](int index, const Source& expected) {
+        std::string observed;
+        assert(draft::readToolProposal(*components[index], request, observed) == kResultOk);
+        assert(observed == expected.json);
+    };
     const auto check = [&](const Source& first, const Source& second) {
-        const Source* expected[] = {&first, &second};
-        for (int index = 0; index < 2; ++index) {
-            std::string observed;
-            assert(draft::readToolProposal(*components[index], request, observed) == kResultOk);
-            assert(observed == expected[index]->json);
-        }
+        checkScope(0, first);
+        checkScope(1, second);
     };
     check(sources[0], sources[1]);
     for (auto& source : sources) {
@@ -539,7 +540,9 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
             {"rejected-reload", 9, 0}, {"reload", 10, 10}, {"edit", 11, 11}, {"save", 11, 0},
             {"undo", 12, 12}, {"undo-save", 12, 0},
         };
-        const auto replay = [&](bool delayReloadNotice) {
+        enum class Replay { ordered, delayedNotice, laggingHarmony };
+        const auto replay = [&](Replay mode) {
+            const bool delayReloadNotice = mode != Replay::ordered;
             Source redoSources[2];
             decltype(routers[0].stamp(1)) queuedReload[2]{};
             int captures = 1;
@@ -548,9 +551,13 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                 const auto revision = readRevision(directory / (name + "-revision.txt"));
                 const auto notice = readRevision(directory / (name + "-notice.txt"), true);
                 assert(revision == stage.revision && notice == stage.notice);
+                const bool lagging = mode == Replay::laggingHarmony && notice == 11;
                 redoSources[0].json = readFixture(directory / (name + "-title.json"));
-                redoSources[1].json = readFixture(directory / (name + "-harmony.json"));
-                for (auto& source : redoSources) source.revision = revision;
+                redoSources[0].revision = revision;
+                if (!lagging) {
+                    redoSources[1].json = readFixture(directory / (name + "-harmony.json"));
+                    redoSources[1].revision = revision;
+                }
 
                 if (delayReloadNotice && notice == 10) {
                     for (int index = 0; index < 2; ++index) queuedReload[index] = routers[index].stamp(notice);
@@ -569,6 +576,24 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                     }
                 }
                 if (notice) ++captures;
+                if (lagging) {
+                    auto& harmony = redoSources[1];
+                    assert(harmony.revision == 10 && harmony.captures == captures - 1);
+                    const auto expectPending = [&]() {
+                        std::string unchanged = "untouched";
+                        assert(draft::readToolProposal(*components[1], request, unchanged) == kInternalError);
+                        assert(unchanged == "untouched" && harmony.requestedRevision == revision);
+                        assert(harmony.captures == captures - 1);
+                    };
+                    expectPending();
+                    checkScope(0, redoSources[0]);
+                    assert(redoSources[0].requestedRevision == revision && redoSources[0].captures == captures);
+                    assert(routers[1].deliver(queuedReload[1]) == kResultOk);
+                    expectPending();
+                    // Let the source catch up without sending another notification.
+                    harmony.json = readFixture(directory / (name + "-harmony.json"));
+                    harmony.revision = revision;
+                }
                 check(redoSources[0], redoSources[1]);
                 if (delayReloadNotice && notice == 11) {
                     for (int index = 0; index < 2; ++index) {
@@ -585,8 +610,9 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                 assert(routers[index].attach(nullptr) == kResultOk && redoSources[index].refs == 1);
             }
         };
-        replay(false);
-        replay(true);
+        replay(Replay::ordered);
+        replay(Replay::delayedNotice);
+        replay(Replay::laggingHarmony);
     }
     for (int index = 0; index < 2; ++index) {
         assert(routers[index].attach(nullptr) == kResultOk);

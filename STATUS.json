@@ -32,8 +32,8 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "f8cb5abb",
-    "status": "ostfp-native-redo-reload-notice-order-verified",
+    "baseCommit": "3397509d",
+    "status": "ostfp-native-redo-lagging-harmony-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
     "verification": "JavaScript and Python SQLite examples verified explicit reload from the same storage, refusal of unsaved and stale revisions, no-op reload, projection failure preservation, notification of changed views, clearing Undo history, rejection of previously applied proposals and the next conditional save using the reloaded baseline. The native OSTFP conflict and cross-process examples also passed. Native DAW and plain-file save recovery remain open.",
     "ostfpReloadVerification": "JavaScript and Python independently reloaded an audio-bearing OSTFP, saved using the observed SQLite revision, adopted a newer storage revision for identical bytes without a project notice, and retained the local edit and winning package after a competing write. All ZIP member names and contents matched across both bindings for the saved, unsaved and winning artifacts.",
@@ -72,7 +72,8 @@
     "ostfpNativeRedoSyncReplayVerification": "Replayed recorded JavaScript SDK host views and notices through two Windows VST3 fixture instances. Each captured its scope once at attachment and once each for Redo, confirmed reload, the fresh scale edit and Undo; failed Save, retry, rejected reload and successful Save caused no captures.",
     "ostfpNativeRedoPythonSyncReplayVerification": "Recorded both scope views and the presence or absence of a notice in the Python host's independent SQLite run. All ten stages matched JavaScript after parsing the JSON, and both recordings independently passed the Windows VST3 capture-count checks.",
     "ostfpNativeOutOfOrderRecoveryVerification": "Replayed both host traces with the revision-10 reload notice queued behind the revision-11 scale notice, repeated the newest notice before reading, and delivered the older notice again after reading. Each live VST3 fixture Tool requested revision 11 once and received its own scope; neither captured revision 10.",
-    "next": "Keep one of the two replay sources at revision 10 while revision 11 is required. Verify the other Tool still refreshes and the delayed Tool retains the revision-11 minimum until its source catches up."
+    "ostfpNativeLaggingHarmonyRecoveryVerification": "With only the harmony source parked at revision 10, the title Tool captured revision 11 while the harmony Tool returned no view and retained its revision-11 minimum after another revision-10 notice. When the source caught up, the harmony Tool captured once without a new notification. Both SDK traces passed.",
+    "next": "Extend the Redo conflict replay with revocation of the delayed harmony subscription while revision 11 is pending. Verify that the retired source and queued notices cannot affect a new read grant."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",

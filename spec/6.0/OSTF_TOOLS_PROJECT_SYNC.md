@@ -383,6 +383,8 @@ In the Windows reference replay, separate VST3 instances follow the title and ha
 
 The replay also queues the reload notice at revision 10 until the scale edit at revision 11 is ready. Each Tool receives revision 11 first and captures its own revision-11 view once. An older notice and repeats of the latest notice leave that view in place.
 
+In another replay, the harmony source remains at revision 10 while the title source is ready at revision 11. The title Tool refreshes immediately. The harmony Tool waits for revision 11 even after another revision-10 notice. Once its source catches up, a pending read obtains revision 11 without a fresh notice.
+
 ```mermaid
 sequenceDiagram
     participant Host as OSTF host
@@ -412,8 +414,16 @@ sequenceDiagram
     Note over Host: Queue the reload notice for revision 10
     Host-->>Tools: Deliver scale edit notice for revision 11
     Host-->>Tools: Deliver delayed revision 10 and duplicate revision 11
-    Tools->>Host: Request revision 11 once per Tool
-    Host-->>Tools: Return current title and harmony views
+    Tools->>Host: Request revision 11 for each scope
+    alt Both sources are ready
+        Host-->>Tools: Return both revision 11 views
+    else Harmony is still at revision 10
+        Host-->>Tools: Return title at revision 11 and keep harmony pending
+        Host-->>Tools: Deliver another older notice
+        Note over Host: Harmony source catches up
+        Tools->>Host: Retry pending harmony read at revision 11
+        Host-->>Tools: Return harmony at revision 11
+    end
     Host-->>Tools: Deliver revision 10 again
     Note over Tools: Keep revision 11 without further reads
 ```

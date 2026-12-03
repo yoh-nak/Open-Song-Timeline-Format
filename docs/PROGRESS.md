@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 和声の読み取り元が遅れても曲名側を更新
+
+developの3397509dから、VST3の再生試験で和声の読み取り元だけを再読込の改訂10にとどめた。改訂11の通知後、曲名側は先に1回取得できた。和声側は旧改訂を返さず、遅れて届いた改訂10の通知の後も改訂11を要求した。読み取り元が追いつくと新しい通知なしで1回だけ取得した。JavaScript・Python双方の記録で再生し、Windows VST3プローブの再ビルド、Core単体、音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は待機中に和声の購読を取り消した場合を確認する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## 再読込と直後の編集の通知を逆順で再生
 
 developのf8cb5abbから、`sdk/cpp/tests/tools_project_sync_vst3.cpp` のRedo復旧試験に順不同の再生を追加した。JavaScriptとPythonの記録を使い、スケール確定の改訂11を先に通知し、再読込の改訂10と改訂11の重複通知を渡した。曲名と和声の各VST3 Toolは改訂11を1回だけ取得し、取得後に届いた改訂10でも追加取得はなかった。Windowsプローブ再ビルドと音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は片方の読み取り元だけ改訂10に遅れた場合を確認する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
