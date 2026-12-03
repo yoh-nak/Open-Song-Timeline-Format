@@ -407,7 +407,7 @@ OSTF Notationには楽譜のパート・段・声部・小節や、音符・休�
 
 **改善案。** 現行の保存形式を使い、まず上の3種類で「印刷する記号」「明示済みの再生値」「アダプターが補った再生値」を突き合わせる相互変換プロファイルを作ります。既存ファイル・スキーマはそのままで、公開SDKへの変換器追加は別工程です。初期の合格条件は、パート限定のクレッシェンドを他声部へ適用しないこと、付点四分音符＝90の表示と135 BPMの再生値を併存できること、反復の各回が有限のVisit列と一致することです。対応が不明な記号は原本に残し、再生への反映を未解決として報告します。
 
-3小節の例で、フルートだけのクレッシェンドと1・2番括弧の対応を確認できます。MusicXML、記譜と再生の期待値、4回のVisitを照合する手順を掲載しています。 [MusicXMLサンプルと再生の図解](../../../examples/sdk/musicxml-playback/README.md)
+3小節の例で、フルートだけのクレッシェンド、1・2番括弧、記譜と再生テンポの対応を確認できます。再生値に108 BPMを明示した場合も、楽譜上は付点四分音符＝90を表示します。 [MusicXMLサンプルと再生の図解](../../../examples/sdk/musicxml-playback/README.md)
 
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
 

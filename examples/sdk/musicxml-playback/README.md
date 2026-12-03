@@ -20,6 +20,14 @@ flowchart LR
 | Flute `wedge` start and stop | Preserve `notation.spans[]` with voice and staff anchors. The cello remains outside the scope. Leave the playback intensity unresolved until a mapping supplies endpoints and a target. |
 | `repeat` and numbered `ending` | Preserve written barlines in `notation.navigation[]`, including the open second bracket. Use `performancePlans[].visits[]` for the unfolded order, keeping each Visit's source position. |
 
+The checker also runs two in-memory variants. All three preserve the printed dotted quarter = 90, which converts to 135 quarter-note BPM. The proposed mapping uses a positive explicit `sound tempo` when present and the printed tempo conversion otherwise.
+
+| MusicXML playback instruction | Selected quarter-note BPM | First measure at 2/4 |
+| --- | ---: | ---: |
+| `sound tempo="135"` | 135 | 8/9 s |
+| `sound tempo="108"` | 108 | 10/9 s |
+| No `sound` element | 135 | 8/9 s |
+
 Run after installing the repository's Python SDK.
 
 ```sh

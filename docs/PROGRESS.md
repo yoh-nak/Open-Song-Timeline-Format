@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## MusicXMLの表示テンポと明示再生テンポを別々に照合
+
+developのdacbf78cから、再生テンポが135 BPM、108 BPM、指定なしの3ケースを照合した。付点四分音符＝90の表示を保存し、108 BPMを明示した場合の最初の2/4小節は10/9秒、表示から135 BPMを採用した場合は8/9秒と分数で確認した。公式4.0 XSDと専用チェッカーは全3ケースで通過。次は限定したテンポ取り込みの入力範囲と診断を定義する。変換器と音声出力は未検証。正式リリースは保留。 [期待値と検証コード](../examples/sdk/musicxml-playback/README.md)
+
 ## MusicXMLの記譜と再生を照合するサンプルを追加
 
 developの9a44e76fから、フルートだけのクレッシェンド、付点四分音符＝90と明示の再生テンポ135 BPM、1・2番括弧を持つMusicXMLを追加した。公式4.0 XSDと専用チェッカーが通過した。期待値から用意したCoreをPython SDKで読み、小節1→2→1→3のノート開始・終了位置を確認した。次は明示テンポと記譜の四分音符換算値が異なる例を追加する。変換器・実アプリでの再生は未検証。正式リリースは保留。 [図解と再現手順](../examples/sdk/musicxml-playback/README.md)

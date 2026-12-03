@@ -1,6 +1,7 @@
 """Check the bounded MusicXML sample and replay its expected Visits with the SDK."""
 
 import json
+from copy import deepcopy
 from fractions import Fraction
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -68,10 +69,40 @@ def read_directions(parts, ppq):
     check(end[:5], (*start[:4], "stop"), "hairpin endpoint scope and number")
     hairpin = dict(zip(("partId", "staff", "voice"), start[:3]))
     hairpin.update(hairpinType=start[4], startTick=start[5], endTick=end[5])
-    check(len(parts[0].findall(".//sound")) + len(parts[1].findall(".//sound")), 1, "authored playback instruction count")
-    check(set(sound.attrib), {"tempo"}, "only a playback tempo was authored")
+    check(sum(len(part.findall(".//sound")) for part in parts), int(sound is not None), "authored playback instruction count")
+    sound_bpm = None
+    if sound is not None:
+        check(set(sound.attrib), {"tempo"}, "only a playback tempo was authored")
+        sound_bpm = Fraction(sound.get("tempo"))
     check(not any(part.findall(".//dynamics") for part in parts), True, "hairpin amplitude endpoints remain unresolved")
-    return tempo, Fraction(sound.get("tempo")), hairpin, lengths
+    return tempo, sound_bpm, hairpin, lengths
+
+
+def check_tempo_cases(score, expected):
+    ppq = expected["ppq"]
+    for case in expected["tempoCases"]:
+        variant = deepcopy(score)
+        direction = next(
+            direction for direction in variant.findall("part/measure/direction")
+            if direction.find("direction-type/metronome") is not None
+        )
+        sound = direction.find("sound")
+        if case["soundQuarterBpm"] is None:
+            direction.remove(sound)
+        else:
+            sound.set("tempo", str(case["soundQuarterBpm"]))
+        tempo, explicit, _, lengths = read_directions(variant.findall("part"), ppq)
+        label = case["id"]
+        check(tempo, expected["notation"]["tempo"], f"{label} printed tempo")
+        check(explicit, case["soundQuarterBpm"], f"{label} explicit tempo")
+        check(tempo["beatType"], "quarter", "fixture beat unit")
+        dotted_quarters = sum(Fraction(1, 2 ** dot) for dot in range(tempo["dots"] + 1))
+        derived = tempo["perMinute"] * dotted_quarters
+        check(derived, expected["derivedPlayback"]["quarterBpmFromPrintedMark"], f"{label} converted BPM")
+        selected, source = (derived, "metronome") if explicit is None else (explicit, "sound")
+        check((selected, source), (case["selectedQuarterBpm"], case["source"]), f"{label} playback tempo")
+        seconds = (lengths[1] / ppq) * 60 / selected
+        check(seconds, Fraction(case["firstMeasureSeconds"]), f"{label} first measure duration")
 
 
 def check_sdk_visits(expected):
@@ -132,9 +163,7 @@ def main():
     check(sound_bpm, expected["authoredPlayback"]["quarterBpm"], "explicit playback tempo")
     check(hairpin, notation["hairpin"], "scoped hairpin")
     playback = expected["derivedPlayback"]
-    check(tempo["beatType"], "quarter", "fixture beat unit")
-    dotted_quarters = sum(Fraction(1, 2 ** dot) for dot in range(tempo["dots"] + 1))
-    check(tempo["perMinute"] * dotted_quarters, playback["quarterBpmFromPrintedMark"], "derived quarter BPM")
+    check_tempo_cases(score, expected)
     check([hairpin["partId"]], playback["affectedPartIds"], "affected parts")
     check(playback["hairpinStatus"], "unresolved", "hairpin playback status")
     for part in parts:
@@ -149,7 +178,7 @@ def main():
               (visit["measure"], visit["sourceTick"], visit["performanceTick"]), "expected Visit")
         performance_tick += lengths[measure]
     check_sdk_visits(expected)
-    print("MusicXML fixture: notation, explicit tempo, scoped hairpin and four Core Visits passed.")
+    print("MusicXML fixture: notation, three tempo cases, scoped hairpin and four Core Visits passed.")
 
 
 if __name__ == "__main__":

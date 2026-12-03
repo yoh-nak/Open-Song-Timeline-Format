@@ -14,6 +14,11 @@
     }
   },
   "authoredPlayback": { "quarterBpm": 135 },
+  "tempoCases": [
+    { "id": "as-written", "soundQuarterBpm": 135, "selectedQuarterBpm": 135, "source": "sound", "firstMeasureSeconds": "8/9" },
+    { "id": "different-sound-tempo", "soundQuarterBpm": 108, "selectedQuarterBpm": 108, "source": "sound", "firstMeasureSeconds": "10/9" },
+    { "id": "printed-mark-only", "soundQuarterBpm": null, "selectedQuarterBpm": 135, "source": "metronome", "firstMeasureSeconds": "8/9" }
+  ],
   "derivedPlayback": {
     "quarterBpmFromPrintedMark": 135,
     "hairpinStatus": "unresolved",

@@ -258,7 +258,8 @@
     "verification": "Checked inherited schema fields and notation kinds, exact time examples, and the binding of a WAV in the sample OSTFP. All 24 localized SVGs passed Chromium text bounds checks. No converter or target application was executed.",
     "fixture": "examples/sdk/musicxml-playback/two-endings.musicxml",
     "fixtureVerification": "Develop milestone based on 9a44e76f. The W3C MusicXML v4.0 XSD and the bounded fixture check passed. The fixture distinguishes a flute-only wedge, a printed dotted quarter at 90, explicitly authored 135 quarter-note BPM, and closed/open numbered endings. A separately constructed Core plan returned note gates for four ordered Visits via the Python SDK. No MusicXML adapter, rendering or third-party application was exercised.",
-    "next": "Add a fixture variant where the explicit sound tempo differs from the converted metronome value, then record the expected import precedence before implementing an adapter."
+    "tempoPrecedenceVerification": "Develop milestone based on dacbf78c. The bounded reference check and W3C v4.0 XSD passed for sound tempo 135, sound tempo 108, and a printed-only variant. All retain dotted quarter = 90 and its derived 135 quarter-note BPM. The explicit 108 case selects 108 and measures 10/9 seconds for the first 2/4 bar by rational calculation; the other two select 135 and measure 8/9 seconds. Converter and audio rendering remain pending.",
+    "next": "Define the exact supported input and diagnostics for a bounded MusicXML tempo import. Use examples/sdk/musicxml-playback/check.py and expected.json as the first oracle, including distinct provenance for explicit sound tempo and metronome fallback."
   },
   "vocalInterchangeGuide": {
     "branch": "develop",
