@@ -271,8 +271,30 @@ class DawTempoCaptureTest(unittest.TestCase):
         )
         open_project(changed, LIMITS)
         (self.folder / "saved.ostfp").write_bytes(changed)
-        with self.assertRaisesRegex(ValueError, "saved: Manifest declarations changed"):
+        with self.assertRaisesRegex(ValueError, r"saved: source WAV audio/overdub\.wav for overdub changed"):
             verify_capture(self.folder)
+
+    def test_identifies_the_other_channel_when_bound_wavs_are_swapped(self):
+        seed = open_project((self.folder / "seed.ostfp").read_bytes(), LIMITS)
+        recording = seed.read_member(ASSET_PATH).copy_bytes()
+        overdub = seed.read_member(OVERDUB_PATH).copy_bytes()
+        swapped, _ = make_recording_project(
+            120, overdub, later_tempos=[{"at": 960, "bpm": 144}], keep_mark=True, overdub_wave=recording,
+            sample_rate=12000, overdub_rate=12000,
+        )
+        (self.folder / "seed.ostfp").write_bytes(swapped)
+        with self.assertRaisesRegex(ValueError, r"source WAV audio/source\.wav for recording changed .*matches source WAV for overdub"):
+            verify_capture(self.folder)
+
+    def test_identifies_matching_stems_for_a_wrong_channel_or_stage(self):
+        path = self.folder / "saved-overdub.wav"
+        for substitute, diagnostic in (
+            ("saved-recording.wav", "PCM matches reference output for saved-recording.wav, redo-recording.wav"),
+            ("peer-overdub.wav", "PCM matches reference output for peer-overdub.wav, undo-overdub.wav"),
+        ):
+            path.write_bytes((self.folder / substitute).read_bytes())
+            with self.subTest(substitute=substitute), self.assertRaisesRegex(ValueError, diagnostic):
+                verify_capture(self.folder)
 
     def test_rejects_restoring_older_placement_on_undo(self):
         (self.folder / "undo.ostfp").write_bytes((self.folder / "seed.ostfp").read_bytes())
@@ -289,9 +311,10 @@ class DawTempoCaptureTest(unittest.TestCase):
             (samples[:15000] + (500,) + samples[15001:], r"first mismatch at frame 15000 \(silent tail\)"),
         )
         for faulty, diagnostic in defects:
-            with self.subTest(), self.assertRaisesRegex(ValueError, diagnostic):
+            with self.subTest(), self.assertRaisesRegex(ValueError, diagnostic) as caught:
                 path.write_bytes(pcm_wave(faulty))
                 verify_capture(self.folder)
+            self.assertNotIn("PCM matches", str(caught.exception))
 
     def test_regions_exhaust_before_the_end_of_the_audio_window(self):
         archive = open_project((self.folder / "saved.ostfp").read_bytes(), LIMITS)
@@ -316,5 +339,5 @@ class DawTempoCaptureTest(unittest.TestCase):
         with metadata_path.open(encoding="utf-8") as metadata_file:
             metadata = json.load(metadata_file)
         metadata_path.write_text(json.dumps({**metadata, "profile": PROFILE}), encoding="utf-8")
-        with self.assertRaisesRegex(ValueError, "seed: Manifest declarations changed"):
+        with self.assertRaisesRegex(ValueError, r"seed: source WAV audio/source\.wav for recording changed"):
             verify_capture(self.folder)

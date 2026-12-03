@@ -158,6 +158,15 @@ def manifest_view(project):
 
 def check_archive(project, expected, stage):
     require(set(project.member_paths) == set(expected.member_paths), f"{stage}: unexpected ZIP members")
+    for channel, path in ASSETS.items():
+        actual = project.read_member(path)
+        original = expected.read_member(path)
+        if actual != original:
+            matching_channels = [other for other, source in ASSETS.items()
+                                 if other != channel and actual == expected.read_member(source)]
+            hint = "; matches source WAV for " + ", ".join(matching_channels) if matching_channels else ""
+            raise ValueError(f"{stage}: source WAV {path} for {channel} changed "
+                             f"(expected SHA-256 {original.identify().sha256}, observed {actual.identify().sha256}){hint}")
     require(manifest_view(project) == manifest_view(expected), f"{stage}: Manifest declarations changed")
     require(json_member(project, project.score_path) == json_member(expected, expected.score_path),
             f"{stage}: Core state differs")
@@ -166,8 +175,7 @@ def check_archive(project, expected, stage):
     for document in (production, target):
         del document["score"]["sha256"]
     require(production == target, f"{stage}: Production state differs")
-    for member in ("mimetype", *ASSETS.values()):
-        require(project.read_member(member) == expected.read_member(member), f"{stage}: {member} changed")
+    require(project.read_member("mimetype") == expected.read_member("mimetype"), f"{stage}: mimetype changed")
 
 
 def capture_windows(rate):
@@ -250,6 +258,13 @@ def compare_pcm(samples, expected, name, window):
     return peak
 
 
+def matching_stems(samples, name, expected_projects, windows, rate):
+    return [STEMS[stage][channel] for stage, project in expected_projects.items()
+            for channel, target in expected_stems(project, windows[stage], rate)
+            if STEMS[stage][channel] != name
+            and all(abs(actual - reference) <= TOLERANCE for actual, reference in zip(samples, target, strict=True))]
+
+
 def verify_save_trace(trace, observed):
     """Bind the reported storage transitions to the verified capture bytes."""
     require(isinstance(trace, dict) and trace.keys() == {"kind", "version", "steps"}
@@ -327,10 +342,10 @@ def verify_capture(folder, *, compare_javascript=False, save_trace=None, review_
     windows = capture_windows(rate)
     observed = {}
     archives = {}
-    for stage, expected_bytes in reference_archives(rate).items():
+    expected_projects = {stage: open_project(data, LIMITS) for stage, data in reference_archives(rate).items()}
+    for stage, expected in expected_projects.items():
         archive = read_limited(folder / ARCHIVES[stage], LIMITS.max_archive_bytes)
         project = open_project(archive, LIMITS)
-        expected = open_project(expected_bytes, LIMITS)
         check_archive(project, expected, stage)
         check_native_timing(archive, project, stage, windows[stage], rate)
         if compare_javascript or review_proof is not None:
@@ -340,7 +355,13 @@ def verify_capture(folder, *, compare_javascript=False, save_trace=None, review_
             name = STEMS[stage][channel]
             data = read_limited(folder / name, 2 * frames + 4096)
             samples = read_pcm(data, name, frames, rate)
-            error = compare_pcm(samples, expected_samples, name, windows[stage][channel])
+            try:
+                error = compare_pcm(samples, expected_samples, name, windows[stage][channel])
+            except ValueError as error:
+                matches = matching_stems(samples, name, expected_projects, windows, rate)
+                if matches:
+                    raise ValueError(f"{error}; PCM matches reference output for {', '.join(matches)}") from error
+                raise
             channels[channel] = {"sha256": digest(data), "peakPcmError": error}
         observed[stage] = {
             "ostfpSha256": digest(archive),

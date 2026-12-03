@@ -603,3 +603,11 @@ The default timeout is 900 seconds. Use `--timeout SECONDS` to change it. The re
 If an adapter exits successfully with an incomplete set, the error lists all missing files. For a timeout or a nonzero exit status, the runner reports the failure and keeps any files written to the output directory.
 
 書き出しが途中までの場合は、不足しているファイル名をまとめて表示します。時間切れや異常終了でも、書き出されたファイルは出力先に残ります。
+
+<a id="capture-mismatch-diagnostics"></a>
+
+### Identify a mismatched channel or stage
+
+For a changed source WAV inside the OSTFP, the verifier reports its member path, channel and the expected and observed SHA-256s. It names another channel when the bytes match that channel's source. For a mismatched stem, it reports the first differing PCM frame and lists any other reference stems that match all frames within the tolerance. Several matches can occur when operations produce the same sound, such as the peer save and Undo.
+
+元WAVの差し替えは、ファイル名、チャンネル、2つのSHA-256で確認できます。出音が異なる場合は、最初にずれたフレームと、全区間が一致する別の出力名を表示します。競合相手の保存とUndoのように同じ音になる段階は、該当する名前をすべて表示します。
