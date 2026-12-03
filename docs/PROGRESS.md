@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## MusicXML冒頭テンポの適用プレビューを追加
+
+developのfa86f58dから、MusicXMLと既存Coreを読み、冒頭テンポと指定したNotation小節への記号の追加・再利用・競合を判定するPythonの参照例を追加した。元ファイルのSHA-256と採用根拠を結果に記録する。小数の微差、同値の数値表記、IDの衝突、イベントに紐付いた既存の記号を含む10テストが通過。次は元のバイト列を照合したうえで、関係しないJSONを保持したCore候補を生成する。ファイル書き込み、SDK公開API、正式リリースは保留。 [適用プレビュー](../examples/sdk/musicxml-playback/README.md#tempo-import-preview)
+
 ## MusicXMLの冒頭テンポの保存先をCoreサンプルで確認
 
 developのf50aae5dから、再生値108.125 BPMをCoreのtick 0、付点四分音符＝90をNotationの小節先頭へ置いたサンプルを用意した。MusicXML読み取り結果と分数で照合し、6.0のスキーマ検証と、Python・JavaScript SDKでのノート読み取りが通過した。既存プロジェクトの競合判定と書き込みは未実装。次は既存のテンポと小節IDを確認する適用候補を検証する。正式リリースは保留。 [Coreの保存例と照合方法](../examples/sdk/musicxml-playback/README.md#tempo-placement)

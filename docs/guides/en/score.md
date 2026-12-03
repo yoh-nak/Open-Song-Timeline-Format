@@ -384,6 +384,8 @@ The three-measure example tests a flute-only crescendo, two numbered endings, an
 
 Use the reference reader to see where an initial playback tempo came from and which inputs need further handling. [Initial tempo reader and diagnostics](../../../examples/sdk/musicxml-playback/README.md#initial-tempo-reader)
 
+Preview a tempo import into an existing Core score to see what can be added or reused and where the values conflict. [Tempo import preview](../../../examples/sdk/musicxml-playback/README.md#tempo-import-preview)
+
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
 
 <a id="exchange-plugin-state"></a>

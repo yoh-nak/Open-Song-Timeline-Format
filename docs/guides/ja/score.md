@@ -411,6 +411,8 @@ OSTF Notationには楽譜のパート・段・声部・小節や、音符・休�
 
 参照ツールで、冒頭の再生テンポにどの指示を採用したかを確認できます。 [冒頭テンポの読み取り手順と診断一覧](../../../examples/sdk/musicxml-playback/README.md#initial-tempo-reader)
 
+適用プレビューで、既存のCoreに再利用できる値、追加できる項目、競合する値を確認できます。 [テンポ取り込みの適用プレビュー](../../../examples/sdk/musicxml-playback/README.md#tempo-import-preview)
+
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
 
 <a id="exchange-plugin-state"></a>

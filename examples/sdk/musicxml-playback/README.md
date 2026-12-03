@@ -79,4 +79,34 @@ On failure the command exits with status 2 and writes a JSON diagnostic to stand
 python examples/sdk/musicxml-playback/check_tempo_placement.py
 ```
 
-The reference report carries the MusicXML location and the reason for choosing 108.125 BPM. The authored example shows the two destination fields. When applying this mapping to an existing project, the proposed next step is to surface a conflict if a different tempo is already saved at tick 0. Keep the source measure binding explicit before proposing a Notation mark.
+The reference report carries the MusicXML location and the reason for choosing 108.125 BPM. The authored example shows the two destination fields.
+
+<a id="tempo-import-preview"></a>
+
+## Preview an import into an existing score
+
+Run the Python preview with a MusicXML source and a Core 6.0.0 destination. When the source has a printed tempo, pass the ID of its mapped opening measure in Notation. When inserting a new mark, supply an unused Notation ID.
+
+```sh
+python examples/sdk/musicxml-playback/plan_initial_tempo.py examples/sdk/musicxml-playback/two-endings.musicxml examples/sdk/musicxml-playback/tempo-placement.ostf --measure-id opening-measure --mark-id imported-tempo
+python examples/sdk/musicxml-playback/test_tempo_plan.py
+```
+
+The first command demonstrates a conflict. The source requests 135 BPM and the destination already has 108.125 BPM at tick 0. It exits with status 2 and prints `playback-conflict` as JSON to standard error. The tests also exercise successful reuse and insertion with matching source tempo.
+
+```mermaid
+flowchart LR
+    X["MusicXML: playback value and printed mark"] --> P["Preview reads the two values"]
+    C["Existing Core: tick 0 and mapped measure ID"] --> P
+    P --> N["Missing → propose insertion"]
+    P --> S["Equivalent → reuse"]
+    P --> F["Different or ambiguous → diagnose"]
+```
+
+| Destination | Proposed outcome |
+| --- | --- |
+| Core at tick 0 | Reuse one exactly equal BPM. Insert when absent. Diagnose a different BPM or multiple tick-0 events. Later tempo events stay outside the edit. |
+| Notation at the mapped opening measure | Reuse one equivalent, visible, unscoped metronome mark with the same measure-offset anchor. Diagnose a different, scoped or event-anchored opening mark. Insert with the supplied unused ID when no tempo mark occupies the opening. |
+| MusicXML carrying only a playback tempo | Plan the Core tempo and skip Notation. |
+
+The caller supplies the measure binding. The preview checks its ID and that it is the first measure in its part. Part names, measure labels and array order are never used to infer identity. The preview keeps source provenance, records SHA-256 of both input files, and emits exact decimal strings for the proposed numbers. The JSON describes a plan. Opening the score and simulating insertions are separate verification steps. The command never writes either input or a replacement Core file.

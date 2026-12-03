@@ -36,7 +36,7 @@ WindowsのWALモード参照試験では、ベロシティ保存後の再読込�
 
 MIDI 2.0、表現制御、DAWproject、MusicXML、楽譜記号、プラグイン状態を6枚で図示した。楽譜記号を保持し、再生値の生成過程を記録する変換設計を追加した。
 
-MusicXML 4.0のサンプルで3種類の記号を照合し、Coreの有限Visit列から期待どおりの位置でノートが得られた。冒頭テンポは参照ツールで表示値・換算値・明示再生値を読み分けられ、CoreとNotationの保存例も両SDKで開けた。次は既存プロジェクトの冒頭テンポと記譜小節への適用条件を検証する。 [Coreの保存例](../examples/sdk/musicxml-playback/README.md#tempo-placement)
+MusicXML 4.0のサンプルで3種類の記号を照合し、Coreの有限Visit列から期待どおりの位置でノートが得られた。冒頭テンポは参照ツールで表示値・換算値・明示再生値を読み分けられる。既存の冒頭テンポと、利用側が指定した記譜小節に対する適用プレビューも検証した。次は元のダイジェストと一致するCoreに対し、他のJSONを保持した候補を作成して再読込を確認する。 [適用プレビュー](../examples/sdk/musicxml-playback/README.md#tempo-import-preview)
 
 [変換と再生の設計](guides/ja/score.md#format-exchange)
 

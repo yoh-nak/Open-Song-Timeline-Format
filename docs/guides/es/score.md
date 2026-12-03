@@ -384,6 +384,8 @@ El ejemplo de tres compases prueba un crescendo solo para la flauta, dos casilla
 
 El lector de referencia indica de dónde procede el tempo inicial y emite un diagnóstico si el caso requiere otra interpretación. [Lector de tempo inicial y diagnósticos](../../../examples/sdk/musicxml-playback/README.md#initial-tempo-reader)
 
+La vista previa de importación muestra qué valores se pueden añadir o reutilizar y cuáles entran en conflicto con el Core existente. [Vista previa de importación de tempo](../../../examples/sdk/musicxml-playback/README.md#tempo-import-preview)
+
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
 
 <a id="exchange-plugin-state"></a>
