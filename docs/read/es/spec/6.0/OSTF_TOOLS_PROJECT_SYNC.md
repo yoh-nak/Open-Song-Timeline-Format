@@ -202,4 +202,6 @@ Si otro proceso guarda un OSTFP idéntico con su propio ID de operación, solo e
 
 En la prueba de referencia con SQLite, un lector que ya está activo ve el OSTFP anterior y ningún recibo nuevo mientras el escritor espera la confirmación. Tras confirmar, una nueva lectura obtiene el OSTFP actualizado y su recibo con la misma revisión. Si se agota el tiempo de espera y se revierte la transacción, se conserva el OSTFP anterior y no hay un recibo nuevo.
 
+El ejemplo también envía el mismo guardado desde dos procesos preparados. La revisión avanza una sola vez y ambos reciben esa misma revisión. Reutilizar el ID de operación con bytes de otro OSTFP devuelve `SDK.IDEMPOTENCY_CONFLICT` y conserva el paquete guardado.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

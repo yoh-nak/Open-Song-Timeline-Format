@@ -131,6 +131,8 @@ On a separate checkpoint, another writer saves the exact same OSTFP with a diffe
 
 The Windows OSTFP command with a Python executable also checks the commit boundary for Node and Python writers. An open read transaction prevents the writer from acquiring the SQLite lock it needs to commit. Releasing the reader lets a fresh read see the updated OSTFP and receipt. Holding the transaction until the writer times out preserves the previous OSTFP and leaves no new receipt. The example runs both cases automatically with the default rollback journal.
 
+The same command starts two prepared save processes from one gate. With an identical operation ID, base revision and proposed OSTFP, both get the same saved revision from a single write. The example then sends different valid OSTFP bytes under that ID from each runtime and verifies `SDK.IDEMPOTENCY_CONFLICT`, exact saved bytes and the original receipt.
+
 ## Run a third-party host adapter
 
 Use the Windows build above. Implement a command that receives exactly three trailing arguments after any adapter options: the working project file, the case JSON, and an output directory. The directory is new for each case. Operate on the supplied projects only.

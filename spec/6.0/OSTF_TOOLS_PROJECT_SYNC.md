@@ -454,6 +454,23 @@ sequenceDiagram
 
 The SQLite reference test holds an existing read transaction open while a separate writer tries to commit the changed OSTFP and its receipt. The reader still sees the previous saved bytes and no receipt for the pending operation. When the reader ends its transaction before the writer's timeout, a fresh read sees the new OSTFP and its receipt for the same storage revision. When the writer times out and rolls back, a fresh read sees the original OSTFP and no receipt. The test uses SQLite's rollback journal on Windows and runs both SDK writers.
 
+The reference also starts two prepared processes with the same operation ID, expected storage revision and exact OSTFP. Whichever writer commits first advances the revision once. The other writer receives the committed revision from the receipt. Submitting a different valid OSTFP under that ID after the commit returns `SDK.IDEMPOTENCY_CONFLICT` and preserves the saved package and receipt.
+
+```mermaid
+sequenceDiagram
+    participant A as Prepared writer A
+    participant Store as SQLite
+    participant B as Prepared writer B
+    Note over A,B: Both submit operation X with the same OSTFP and expected revision N
+    A->>Store: Commit operation X
+    Store-->>A: Saved at N+1 and receipt recorded
+    B->>Store: Submit the same operation X
+    Store-->>B: Return saved revision N+1 from receipt X
+    B->>Store: Submit a different OSTFP under X
+    Store-->>B: SDK.IDEMPOTENCY_CONFLICT
+    Note over Store: Preserve revision N+1, the saved OSTFP and receipt X
+```
+
 ```mermaid
 sequenceDiagram
     participant Reader as Existing read connection

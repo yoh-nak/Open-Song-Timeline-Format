@@ -45,6 +45,22 @@ def expect_sdk_error(code, action):
         raise AssertionError(f"Expected {code}")
 
 
+def write_checkpoint(database, key, expected_revision, source, operation_id):
+    artifact = sdk.ByteSequence.capture(Path(source).read_bytes(), LIMIT)
+    with closing(sdk.SqliteEfficientCheckpointStorage(database, LIMIT)) as storage:
+        print("ready", flush=True)
+        sys.stdin.read()
+        try:
+            result = storage.replace(key, expected_revision, artifact, operation_id)
+        except sdk.SdkError as error:
+            if error.diagnostic.code != "SDK.IDEMPOTENCY_CONFLICT":
+                raise
+            print(json.dumps({"code": error.diagnostic.code}))
+        else:
+            assert result.state == "saved"
+            print(json.dumps({"state": result.state, "revision": result.revision}))
+
+
 def reopen_velocity(database, key, witness):
     assert getpid() != witness["previousPid"]
     with closing(sdk.SqliteEfficientCheckpointStorage(database, LIMIT)) as storage:
@@ -960,6 +976,8 @@ if __name__ == "__main__":
         if result is None:
             raise SystemExit(73)
         print(json.dumps(result))
+    elif sys.argv[1] == "--write-checkpoint":
+        write_checkpoint(*sys.argv[2:])
     elif sys.argv[1] == "--native-proposal":
         verify_reconnected_proposal(Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4])
     else:

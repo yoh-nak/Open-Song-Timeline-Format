@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { execFile, execFileSync, spawnSync } from "node:child_process";
+import { once } from "node:events";
 import { mkdir, mkdtemp, readFile, readdir, rm, rmdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { createInterface } from "node:readline";
 import { DatabaseSync } from "node:sqlite";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
@@ -457,6 +459,68 @@ async function verifySaveAtCommitBoundary(database, storage, baseline, proposed,
     probe.close();
     await writer;
   }
+}
+
+async function verifyConcurrentSaveReplay(database, storage, baseline, proposed, workspace) {
+  const key = "concurrent-duplicate-save";
+  const operationId = "same-title-save";
+  const { state, revision } = await storage.replace(key, undefined, baseline);
+  assert.equal(state, "saved");
+  const proposedPath = join(workspace, "duplicate-save-proposed.ostfp");
+  const changedPath = join(workspace, "duplicate-save-changed.ostfp");
+  const changed = await titleEdit(baseline, "Different title under the same save ID");
+  await writeFile(proposedPath, proposed.copyBytes(), { flag: "wx" });
+  await writeFile(changedPath, changed.copyBytes(), { flag: "wx" });
+  const nodeWriter = [process.execPath, fileURLToPath(new URL("./project-sync-writer.mjs", import.meta.url))];
+  const pythonWriter = python
+    ? [python, fileURLToPath(new URL("./project_sync_reload.py", import.meta.url)), "--write-checkpoint"]
+    : nodeWriter;
+
+  async function runWriters(requests, checkBeforeWrite) {
+    const children = requests.map(([[command, ...args], source]) => {
+      let child;
+      const result = new Promise(resolveWriter => {
+        child = execFile(command, [...args, database, key, revision, source, operationId],
+          { encoding: "utf8", timeout: 20_000 }, (error, stdout) => resolveWriter({ error, stdout }));
+      });
+      child.stdin.on("error", () => { /* The process result carries the failure. */ });
+      const output = createInterface({ input: child.stdout });
+      return { child, output, result };
+    });
+    try {
+      await Promise.all(children.map(({ output, result }) => Promise.race([
+        once(output, "line").then(([line]) => assert.equal(line, "ready")),
+        result.then(({ error }) => assert.fail(error ?? "Writer exited before the save gate")),
+      ])));
+      await checkBeforeWrite?.();
+    } finally {
+      for (const { child } of children) child.stdin.end();
+      await Promise.all(children.map(({ result }) => result));
+    }
+    return Promise.all(children.map(async ({ result }) => {
+      const { error, stdout } = await result;
+      assert.ifError(error);
+      const [ready, reply] = stdout.trim().split(/\r?\n/u);
+      assert.equal(ready, "ready");
+      return JSON.parse(reply);
+    }));
+  }
+
+  const fetchReceipt = () => storage.readSaveReceipt(key, revision, proposed, operationId);
+  const identical = await runWriters([[nodeWriter, proposedPath], [pythonWriter, proposedPath]], async () => {
+    assert.equal((await storage.read(key)).revision, revision);
+    assert.equal(await fetchReceipt(), undefined);
+  });
+  const saved = { state: "saved", revision: String(BigInt(revision) + 1n) };
+  assert.deepEqual(identical, [saved, saved]);
+  assert.deepEqual(await fetchReceipt(), saved);
+  const conflicting = await runWriters([[nodeWriter, changedPath], [pythonWriter, changedPath]]);
+  const conflict = { code: "SDK.IDEMPOTENCY_CONFLICT" };
+  assert.deepEqual(conflicting, [conflict, conflict]);
+  const checkpoint = await storage.read(key);
+  assert.equal(checkpoint.revision, saved.revision);
+  assert.deepEqual(checkpoint.bytes.copyBytes(), proposed.copyBytes());
+  assert.deepEqual(await fetchReceipt(), saved);
 }
 
 async function verifyReconnectedProposal(storage, artifact, descriptor, invokeProbe) {
@@ -1099,6 +1163,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
           saveWitness, runtime, allowCommit);
       }
     }
+    await verifyConcurrentSaveReplay(database, storage, reopenBaseline.bytes, winnerAfterHandoff.bytes, workspace);
 
     await captureBranch("handoff-external-save", 23, false);
     assert.equal(replacement.undo(), 24);
@@ -1182,6 +1247,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: interruption before the write returned no receipt or storage change; only explicit retry created a checkpoint");
     console.log("PASS: an identical OSTFP saved by another operation left the interrupted operation unconfirmed and its stale retry conflicted");
     console.log("PASS: a reader saw the previous OSTFP and no receipt during commit contention; both appeared after commit and neither after rollback");
+    console.log("PASS: independent writers replayed the same Save once and rejected different OSTFP bytes under its operation ID");
     console.log("PASS: explicit conflict reload restored the saved velocity and let the original host save a later title");
     console.log("PASS: a separate reader recovered the reopened host's earlier receipt without changing the latest package");
     console.log("PASS: native title and note Tools captured the handoff reload and later edit once each; failed operations and Saves caused no capture");
