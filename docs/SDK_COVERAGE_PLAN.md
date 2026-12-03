@@ -106,7 +106,7 @@ An independent SQLite writer then wins a Save while a redone scale remains unsav
 
 The confirmed discard and reload adopts the winning storage token, preserves subscriptions and clears prior history. A fresh native proposal saves in both bindings, and saved Undo restores the winning ZIP byte for byte.
 
-Two Windows VST3 fixture instances replay the JavaScript host's notifications and scoped views. Each captures once for Redo, confirmed reload, the fresh scale edit and Undo. A rejected reload, failed Save, retry and successful Save require no capture.
+Two Windows VST3 fixture instances replay the JavaScript and Python hosts' notifications and scoped views separately. The ten stages agree across SDKs. Each instance captures once for Redo, confirmed reload, the fresh scale edit and Undo. A rejected reload, failed Save, retry and successful Save require no capture.
 
 The local Node.js IPC example verifies that independent editor and effect clients reject old views while retaining their read scopes. After a conditional Save, a new manager reopens the exact audio-bearing OSTFP and issues fresh subscriptions. [Independent participant example](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
 

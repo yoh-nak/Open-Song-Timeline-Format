@@ -141,4 +141,6 @@ Tras confirmar qué revisión local se descarta, el anfitrión carga el proyecto
 
 La prueba en Windows usa dos herramientas, una para el título y otra para la armonía. Cada una lee su vista una vez tras la recarga confirmada. Los conflictos de guardado y las recargas rechazadas conservan las vistas existentes.
 
+JavaScript y Python generaron las mismas notificaciones y vistas en las diez etapas. Cada registro superó la misma prueba con dos instancias VST3 en Windows.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

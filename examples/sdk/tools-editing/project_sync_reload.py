@@ -325,8 +325,25 @@ def verify_reconnected_proposal(source, output, node):
 
             assert replacement.undo() == 8
             assert replacement.save() == 8
-            assert replacement.redo() == 9
             scopes = (title, new)
+            trace = output / "redo-sync-python"
+            trace.mkdir()
+
+            def capture_stage(name, previous_revision, advances):
+                current = replacement.revision
+                for grant, scope in zip(scopes, ("title", "harmony")):
+                    notice = replacement.notice(grant.subscription_id, previous_revision)
+                    expected = {"subscriptionId": grant.subscription_id, "projectRevision": current} if advances else None
+                    assert notice == expected
+                    snapshot = replacement.read(grant.subscription_id, current)
+                    assert snapshot.subscription_id == grant.subscription_id and snapshot.project_revision == current
+                    (trace / f"{name}-{scope}.json").write_bytes(snapshot.view.copy_bytes())
+                (trace / f"{name}-revision.txt").write_text(str(current), encoding="ascii")
+                (trace / f"{name}-notice.txt").write_text(str(notice["projectRevision"] if notice else 0), encoding="ascii")
+
+            capture_stage("initial", 8, False)
+            assert replacement.redo() == 9
+            capture_stage("redo", 8, True)
             pending = [replacement.read(grant.subscription_id, 9).view for grant in scopes]
             for grant in scopes:
                 assert replacement.notice(grant.subscription_id, 8)["projectRevision"] == 9
@@ -339,7 +356,7 @@ def verify_reconnected_proposal(source, output, node):
                 [node, str(writer), str(database), NAMESPACE, revision, str(external_path)],
                 check=True, capture_output=True, text=True, timeout=20,
             ).stdout
-            for _ in range(2):
+            for stage in ("conflict", "retry"):
                 stale(replacement.save)
                 assert replacement.saved_revision == 8
                 assert replacement.export_snapshot() == (9, saved.bytes)
@@ -348,12 +365,15 @@ def verify_reconnected_proposal(source, output, node):
                     assert replacement.read(grant.subscription_id, 9).view == view
                 winner = storage.read(NAMESPACE)
                 assert winner.revision == external_revision and winner.bytes == external
+                capture_stage(stage, 9, False)
             stale(lambda: replacement.reload_saved(9, winner.bytes))
             stale(lambda: replacement.discard_and_reload_saved(8, winner.bytes))
             assert replacement.export_snapshot() == (9, saved.bytes) and replacement.saved_revision == 8
+            capture_stage("rejected-reload", 9, False)
             assert replacement.discard_and_reload_saved(9, winner.bytes) == 10
             revision, persisted = winner.revision, winner.bytes
             assert replacement.saved_revision == 10
+            capture_stage("reload", 9, True)
             for action in (replacement.undo, replacement.redo):
                 expect_sdk_error("SDK.INVALID_ARGUMENT", action)
             reloaded_views = harmony(winner.bytes)
@@ -364,7 +384,9 @@ def verify_reconnected_proposal(source, output, node):
             expect_sdk_error("SDK.IDEMPOTENCY_CONFLICT", lambda: apply(reloaded, 10, fresh_bytes))
             assert replacement.notice(new.subscription_id, 10) is None
             assert apply(reloaded, reloaded.project_revision, recovery_bytes, "scale-after-conflict-reload") == 11
+            capture_stage("edit", 10, True)
             assert replacement.save() == 11
+            capture_stage("save", 11, False)
             recovered = storage.read(NAMESPACE)
             assert recovered.revision != winner.revision
             recovered_views = harmony(recovered.bytes)
@@ -372,7 +394,9 @@ def verify_reconnected_proposal(source, output, node):
             assert recovered_views["harmony"] == pending[1]
             assert replacement.notice(new.subscription_id, 11) is None
             assert replacement.undo() == 12
+            capture_stage("undo", 11, True)
             assert replacement.save() == 12
+            capture_stage("undo-save", 12, False)
             assert storage.read(NAMESPACE).bytes == winner.bytes
             for name, package in (("python-reconnected-saved.ostfp", saved.bytes),
                                   ("python-reconnected-undo.ostfp", restored.bytes),

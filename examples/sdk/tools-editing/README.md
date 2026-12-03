@@ -73,7 +73,7 @@ The same command starts `project-sync-writer.mjs` in an independent process. It 
 
 The session then explicitly discards the reviewed local revision and adopts the stored package and its storage token. A fresh VST3 request restores the scale while keeping the external title. Save after Undo restores the exact external ZIP.
 
-The same run replays the JavaScript host's recorded title and harmony views and notices through two native Tool instances. The probe verifies the exact view and capture count at each stage.
+The same run replays the JavaScript host's recorded title and harmony views and notices through two native Tool instances. Supply Python to record its independent run, compare all ten stages across SDKs and replay its views separately. The probe verifies each view and capture count.
 
 ## Run a third-party host adapter
 

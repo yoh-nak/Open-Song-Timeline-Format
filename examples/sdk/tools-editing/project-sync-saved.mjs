@@ -513,7 +513,9 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     const captureStage = async (name, previousRevision, advances) => {
       const revision = replacement.revision;
       const notices = scopes.map(grant => replacement.notice(grant.subscriptionId, previousRevision));
-      for (const notice of notices) assert.equal(notice?.projectRevision, advances ? revision : undefined);
+      for (const [index, notice] of notices.entries()) {
+        assert.deepEqual(notice, advances ? { subscriptionId: scopes[index].subscriptionId, projectRevision: revision } : undefined);
+      }
       const [titleView, harmonyView] = scopes.map(grant => replacement.read(grant.subscriptionId, revision));
       await Promise.all([
         writeFile(join(nativeTrace, name + "-revision.txt"), String(revision), { flag: "wx" }),
@@ -614,7 +616,19 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
       await compareOstfpMembers(pythonWinner, external, "external winner after Redo");
       const pythonRecovered = ByteSequence.capture(await readFile(join(workspace, "python-redo-recovered.ostfp")), limit);
       await compareOstfpMembers(pythonRecovered, recovered.bytes, "fresh proposal after conflict reload");
+      const pythonTrace = join(workspace, "redo-sync-python");
+      const files = (await readdir(nativeTrace)).sort();
+      assert.deepEqual((await readdir(pythonTrace)).sort(), files);
+      for (const file of files) {
+        const [javascriptData, pythonData] = await Promise.all([
+          readFile(join(nativeTrace, file), "utf8"), readFile(join(pythonTrace, file), "utf8"),
+        ]);
+        if (file.endsWith(".json")) assert.deepEqual(JSON.parse(pythonData), JSON.parse(javascriptData), file);
+        else assert.equal(pythonData, javascriptData, file);
+      }
+      execFileSync(resolve(probe), [resolve(fixture), pythonTrace, "--redo-sync"], { stdio: "inherit", timeout: 20_000 });
       console.log("PASS: Python and JavaScript matched the saved OSTFP members and exact Undo for the reconnected native proposals");
+      console.log("PASS: independent Python and JavaScript notices and views matched at each stage and passed the same VST3 capture checks");
     }
   } finally {
     retired.close();
@@ -859,7 +873,7 @@ try {
   storage?.close();
   for (const entry of await readdir(workspace, { withFileTypes: true })) {
     const path = join(workspace, entry.name);
-    if (entry.isDirectory() && entry.name === "redo-sync-js") {
+    if (entry.isDirectory() && ["redo-sync-js", "redo-sync-python"].includes(entry.name)) {
       for (const file of await readdir(path)) await rm(join(path, file), { force: true });
       await rmdir(path);
     } else {

@@ -379,7 +379,7 @@ After Undo and Save at revision 8, Redo restores the scale in working revision 9
 
 The host rejects an ordinary reload of the unsaved project and a discard approval for revision 8. With explicit approval for revision 9, it adopts the stored package at project revision 10, keeps the subscriptions and clears the old Undo and Redo history. The host saves a fresh VST3 proposal against the adopted storage token and verifies that the external title and WAV survive. Undo and Save restore the exact external ZIP.
 
-In the Windows reference replay, separate VST3 instances follow the title and harmony views recorded by the JavaScript host. Each captures one view at attachment, then one per committed Redo, confirmed reload, edit and Undo. A conflict, retry, rejected reload or successful Save causes no additional capture in either instance.
+In the Windows reference replay, separate VST3 instances follow the title and harmony views recorded independently by the JavaScript and Python hosts. All ten stages agree on the revision, notice and parsed JSON values. Each instance captures one view at attachment, then one per committed Redo, confirmed reload, edit and Undo. A conflict, retry, rejected reload or successful Save causes no additional capture in either instance.
 
 ```mermaid
 sequenceDiagram

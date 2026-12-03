@@ -134,4 +134,6 @@ After the manager confirms which local revision to discard, the host loads the e
 
 The Windows replay uses a Tool for the title and a Tool for the scale. Each captures once after confirmed reload. Failed Save, retry and rejected reload leave both Tools on their existing views.
 
+The JavaScript and Python hosts produced matching notifications and scoped views at all ten stages. The same two-instance Windows VST3 replay passed with each host's recording.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

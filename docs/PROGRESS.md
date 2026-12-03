@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## JavaScriptとPythonの通知を同じWindows VST3で照合
+
+developのc5d2c852から、Python参照ホストが独立したSQLiteで実行した10段階の通知と曲名・和声のビューを記録した。JavaScriptの結果と比較し、改訂番号、通知の有無、JSONを読み取った値が全段階で一致した。両方の記録を個別にWindows VST3の2インスタンスに渡し、保存競合や保存のたびに取得回数が増えず、Redo・再読込・スケール適用・Undoで1回ずつ増えることを確認した。音声付きOSTFP試験はJavaScript単体とPython併用の両方が通過した。第三者DAWは未検証。正式リリースは保留。次は再読込とスケール適用の通知が遅れて届く場合を同じプローブで確認する。 [参照試験と図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## Redo後の競合と復旧をWindows VST3の取得回数で照合
 
 developの34604bd0から、`examples/sdk/tools-editing/project-sync-saved.mjs` にJavaScript参照ホストの通知と購読ビューの記録を追加した。Windows VST3の2インスタンスで記録を再生し、曲名と和声の各インスタンスが接続時とRedo・確認済み再読込・編集適用・Undoで1回ずつ取得することを確認した。保存失敗・再試行・拒否された再読込・成功した保存で追加取得はなかった。C++プローブの再ビルドと、Pythonを併用したWindows VST3の音声付きOSTFP試験が通過した。第三者DAWとPythonの通知記録のネイティブ再生は未検証。正式リリースは保留。次は同じプローブにPythonの独立した記録を渡す。 [参照試験と図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
