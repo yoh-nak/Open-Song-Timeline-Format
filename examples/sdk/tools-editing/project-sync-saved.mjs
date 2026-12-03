@@ -490,7 +490,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     assert.equal(replacement.notice(newGrant.subscriptionId, 5), undefined);
     assert.equal((await storage.read(storageKey)).revision, restored.revision);
 
-    for (const [expectedRevision, expected] of [[6, hostSave], [7, saved]]) {
+    const verifyRedo = async (expectedRevision, expected) => {
       assert.equal(replacement.redo(), expectedRevision);
       assert.equal(replacement.notice(newGrant.subscriptionId, expectedRevision - 1).projectRevision, expectedRevision);
       const expectedViews = await readViews(expected.bytes);
@@ -501,20 +501,52 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
       assert.equal(await replacement.save(), expectedRevision);
       assert.deepEqual((await storage.read(storageKey)).bytes.copyBytes(), expected.bytes.copyBytes());
       assert.equal(replacement.notice(newGrant.subscriptionId, expectedRevision), undefined);
+    };
+    await verifyRedo(6, hostSave);
+    await verifyRedo(7, saved);
+
+    assert.equal(replacement.undo(), 8);
+    assert.equal(await replacement.save(), 8);
+    assert.equal(replacement.redo(), 9);
+    const scopes = [title, newGrant];
+    const pending = scopes.map(grant => replacement.read(grant.subscriptionId, 9));
+    for (const grant of scopes) assert.equal(replacement.notice(grant.subscriptionId, 8).projectRevision, 9);
+    const external = await titleEdit(hostSave.bytes, "External title after Redo");
+    const externalPath = join(workspace, "redo-external.ostfp");
+    await writeFile(externalPath, external.copyBytes(), { flag: "wx" });
+    const writer = fileURLToPath(new URL("./project-sync-writer.mjs", import.meta.url));
+    const externalRevision = execFileSync(process.execPath, [writer, database, storageKey, checkpoint.revision, externalPath],
+      { encoding: "utf8", timeout: 20_000 });
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await assert.rejects(replacement.save(), error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT");
+      assert.equal(replacement.savedRevision, 8);
+      assert.equal(replacement.revision, 9);
+      assert.deepEqual(replacement.exportSnapshot().artifact.copyBytes(), saved.bytes.copyBytes());
+      for (const [index, grant] of scopes.entries()) {
+        assert.equal(replacement.notice(grant.subscriptionId, 9), undefined);
+        assert.deepEqual(replacement.read(grant.subscriptionId, 9).view.copyBytes(), pending[index].view.copyBytes());
+      }
+      const winner = await storage.read(storageKey);
+      assert.equal(winner.revision, externalRevision);
+      assert.deepEqual(winner.bytes.copyBytes(), external.copyBytes());
     }
+    await verifyPackageEdit(hostSave.bytes, external);
     assert.deepEqual((await reopen()).bytes.copyBytes(), artifact.copyBytes());
     console.log("PASS: the intervening host edit invalidated the pending proposal; two saved Undos restored each exact checkpoint");
     console.log("PASS: exact Undo did not revive the pending proposal; Redo restored both saved checkpoints and scoped views");
+    console.log("PASS: an independent writer won after Redo; failed Save and retry preserved the external ZIP and local views");
     if (python) {
       const source = join(workspace, "reconnected-proposal-source.ostfp");
       await writeFile(source, artifact.copyBytes(), { flag: "wx" });
       await writeFile(join(workspace, "fresh-scale-proposal.json"), freshProposal.copyBytes(), { flag: "wx" });
       const runner = fileURLToPath(new URL("./project_sync_reload.py", import.meta.url));
-      execFileSync(python, [runner, "--native-proposal", source, workspace], { stdio: "inherit", timeout: 35_000 });
+      execFileSync(python, [runner, "--native-proposal", source, workspace, process.execPath], { stdio: "inherit", timeout: 35_000 });
       const pythonSaved = ByteSequence.capture(await readFile(join(workspace, "python-reconnected-saved.ostfp")), limit);
       const pythonRestored = await readFile(join(workspace, "python-reconnected-undo.ostfp"));
       await compareOstfpMembers(pythonSaved, saved.bytes, "reconnected proposal");
       assert.ok(pythonRestored.equals(Buffer.from(restored.bytes.copyBytes())));
+      const pythonWinner = ByteSequence.capture(await readFile(join(workspace, "python-redo-winner.ostfp")), limit);
+      await compareOstfpMembers(pythonWinner, external, "external winner after Redo");
       console.log("PASS: Python and JavaScript matched the saved OSTFP members and exact Undo for the reconnected native proposals");
     }
   } finally {

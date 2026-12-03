@@ -69,6 +69,8 @@ The audio-bearing run obtains identical scale proposals from one VST3 instance u
 
 The pending revision-1 proposal still fails after the exact original bytes are restored. Redo restores the title-only checkpoint and then the title and scale checkpoint. Each Save produces exactly the bytes previously saved for that checkpoint.
 
+The same command starts `project-sync-writer.mjs` in an independent process. It saves a new title while the session holds an unsaved Redo. Save and retry report a conflict and preserve both the new stored package and the local title and harmony views.
+
 ## Run a third-party host adapter
 
 Use the Windows build above. Implement a command that receives exactly three trailing arguments after any adapter options: the working project file, the case JSON, and an output directory. The directory is new for each case. Operate on the supplied projects only.

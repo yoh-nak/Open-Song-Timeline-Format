@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Redo直後の保存競合を独立プロセスで検証
+
+developの62bbecfaから、`examples/sdk/tools-editing/project-sync-saved.mjs` と `project_sync_reload.py` に、別プロセスが先にOSTFPを保存するケースを追加した。両SDKでSaveと再試行が拒否され、保存済み改訂8と作業中のRedo改訂9、曲名と和声の購読ビューが保たれた。失敗後の追加通知はなく、先に保存されたOSTFPはWAVを含む全同梱ファイルが一致した。Windows VST3の音声付きOSTFP試験が通過した。第三者DAWは未検証。正式リリースは保留。次は明示的な破棄と再読込の後に、新しいVST3提案を保存する。 [参照試験と図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## Undoで同じファイルに戻っても旧提案が失効したままであることを確認
 
 developの9934a88fから、Windows VST3の音声付きOSTFP参照試験を拡張した。2回のUndoを保存して元のZIPと完全に一致した後も、JavaScriptとPythonの両SDKは一度も採用していない旧改訂の提案を拒否した。保存と通知は発生しなかった。Redoを2回行うと、曲名のみ、曲名とスケールの順で復元され、改訂6・7の購読ビューと保存後のZIPがそれぞれの保存時点と一致した。両SDKのSQLite併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は同じ2つの参照例でRedoの直後に外部保存が競合した場合を検証する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)

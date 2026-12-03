@@ -373,6 +373,24 @@ sequenceDiagram
     Host->>Store: Redo and save the exact title and scale ZIP at revision 7
 ```
 
+### Handle a competing save after Redo
+
+After Undo and Save at revision 8, Redo restores the scale in working revision 9. An independent process conditionally saves a different title to the same SQLite key. Save and retry on the first host report a storage conflict. The host keeps the working package and both subscribed views at revision 9. The saved revision stays at 8, and the failed attempts emit no update. The newer stored package remains intact, with matching ZIP members in the JavaScript and Python runs.
+
+```mermaid
+sequenceDiagram
+    participant Host as OSTF host
+    participant Store as SQLite
+    participant Writer as Separate writer process
+    Host->>Store: Save the title-only checkpoint at project revision 8
+    Note over Host: Redo the scale at working revision 9
+    Writer->>Store: Save a different title against the same checkpoint
+    Host->>Store: Try Save with the previous storage revision
+    Store-->>Host: Conflict
+    Note over Host: Keep local title and scale views at revision 9
+    Note over Store: Keep the external title and its WAV
+```
+
 ### Verify a queued notice across a subscription change
 
 The Windows reference host tags a queued notice with the attachment that produced it. The test holds an immutable view at revision 4, revokes its source, and attaches a new project whose section view starts at revision 1. The host discards the queued revision-4 notice. The Tool reads the section view from the new project and refreshes it after the new project's revision 2 notice. [Build and run the native reference test](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)

@@ -135,4 +135,6 @@ Si el anfitrión guarda un cambio de título antes de aprobar la propuesta, esta
 
 Restaurar el ZIP original exacto mantiene caducada la propuesta anterior. Rehacer recupera ambos puntos guardados y sus vistas de título y armonía.
 
+Si otro proceso guarda un título diferente mientras Rehacer está pendiente, ambos anfitriones rechazan Guardar y el reintento. Se conservan las vistas locales y el proyecto guardado por el otro proceso.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

@@ -8,7 +8,7 @@ SDKの正式リリースは、OSTF Toolsの共通編集・同期・適合試験�
 
 WindowsのVST3参照試験では、購読を切り替えたときにホストが旧通知を破棄し、新しい読み取り範囲の改訂に追従することを確認した。次は独立DAWの制御経路で、同じ購読切り替えを編集、保存、Undoと組み合わせて照合する。 [ネイティブ試験の図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
 
-Windows VST3の再接続試験で、Undoで元のZIPに戻っても旧改訂の未採用提案が拒否され、Redoで購読ビューと保存時点を復元できることを照合した。次はRedo直後に別のプロセスが保存した場合に、作業中のビューと先に保存されたファイルが両方残ることを検証する。 [図と参照コード](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+Windows VST3を使った両SDKの参照試験で、Redo後に別プロセスが先に保存した場合も、作業中の曲名・和声と先に保存されたOSTFPが両方残ることを確認した。次は管理側が明示的に破棄・再読込したあと、新しいVST3提案を保存する経路を照合する。 [図と参照コード](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
 
 ## AIへの接続・切断
 

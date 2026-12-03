@@ -128,4 +128,6 @@ If the host saves a title change before approval, the old proposal expires even 
 
 Restoring the exact original ZIP never makes the old proposal current again. Redo restores both saved checkpoints and their title and harmony views.
 
+If another process saves a different title while Redo is unsaved, both hosts reject Save and retry. The editor keeps its local title and scale, and SQLite keeps the package saved by the other process.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

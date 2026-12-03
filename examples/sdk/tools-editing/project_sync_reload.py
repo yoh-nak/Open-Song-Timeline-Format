@@ -3,6 +3,7 @@
 from contextlib import closing
 import json
 from pathlib import Path
+from subprocess import run as run_process
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "sdk/python/src"))
@@ -212,7 +213,7 @@ def run(source, output):
                 session.close()
 
 
-def verify_reconnected_proposal(source, output):
+def verify_reconnected_proposal(source, output, node):
     original = sdk.ByteSequence.capture(source.read_bytes(), LIMIT)
     retired_bytes = (output / "retired-scale-proposal.json").read_bytes()
     preview_bytes = (output / "preview-scale-proposal.json").read_bytes()
@@ -234,7 +235,8 @@ def verify_reconnected_proposal(source, output):
             scale_range["endTick"], payload.copy_bytes(), candidate=True,
         )
 
-    with closing(sdk.SqliteEfficientCheckpointStorage(output / "python-native-proposal.sqlite", LIMIT)) as storage:
+    database = output / "python-native-proposal.sqlite"
+    with closing(sdk.SqliteEfficientCheckpointStorage(database, LIMIT)) as storage:
         assert storage.replace(NAMESPACE, None, original).state == "saved"
         initial = storage.read(NAMESPACE)
         revision = initial.revision
@@ -319,6 +321,32 @@ def verify_reconnected_proposal(source, output):
                 assert replacement.save() == expected_revision
                 assert storage.read(NAMESPACE).bytes == expected.bytes
                 assert replacement.notice(new.subscription_id, expected_revision) is None
+
+            assert replacement.undo() == 8
+            assert replacement.save() == 8
+            assert replacement.redo() == 9
+            scopes = (title, new)
+            pending = [replacement.read(grant.subscription_id, 9).view for grant in scopes]
+            for grant in scopes:
+                assert replacement.notice(grant.subscription_id, 8)["projectRevision"] == 9
+            external = title_edit(host_save.bytes, "External title after Redo")
+            external_path = output / "python-redo-winner.ostfp"
+            with external_path.open("xb") as stream:
+                stream.write(external.copy_bytes())
+            writer = Path(__file__).with_name("project-sync-writer.mjs")
+            external_revision = run_process(
+                [node, str(writer), str(database), NAMESPACE, revision, str(external_path)],
+                check=True, capture_output=True, text=True, timeout=20,
+            ).stdout
+            for _ in range(2):
+                stale(replacement.save)
+                assert replacement.saved_revision == 8
+                assert replacement.export_snapshot() == (9, saved.bytes)
+                for grant, view in zip(scopes, pending):
+                    assert replacement.notice(grant.subscription_id, 9) is None
+                    assert replacement.read(grant.subscription_id, 9).view == view
+                winner = storage.read(NAMESPACE)
+                assert winner.revision == external_revision and winner.bytes == external
             for name, package in (("python-reconnected-saved.ostfp", saved.bytes),
                                   ("python-reconnected-undo.ostfp", restored.bytes)):
                 with (output / name).open("xb") as stream:
@@ -332,6 +360,6 @@ if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run the example without Python optimization.")
     if sys.argv[1] == "--native-proposal":
-        verify_reconnected_proposal(Path(sys.argv[2]), Path(sys.argv[3]))
+        verify_reconnected_proposal(Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4])
     else:
         run(Path(sys.argv[1]), Path(sys.argv[2]))
