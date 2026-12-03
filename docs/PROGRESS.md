@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 提出された保存履歴を5時点のOSTFPと照合
+
+developの9244e69dから、DAWが提出する保存履歴を任意で検証できるようにした。競合で拒否した保存がストレージ改訂を進めていないこと、再保存・Undo・Redoが正しい改訂とZIPを参照していることを照合する。再圧縮したUndoは、そのZIP自身のSHA-256を履歴に記録すれば検証できる。48 kHzの合成例を両SDKで確認し、MusicXML関連58テストが通過。次は競合前後のテンポ受け入れ記録も確認できるようにする。独立DAWは未検証で、正式リリースは保留。 [提出する保存履歴の形式](../examples/sdk/musicxml-playback/README.md#submitted-save-trace)
+
 ## SQLiteに保存したOSTFPを出音の検証に接続
 
 developのc00f62eeから、12 kHzと48 kHzの自己検証を参照ホストのSQLite保存に接続した。録音を移動した相手が先に保存すると、古い候補と確認記録を拒否して再確認する。保存・Undo・Redoを含む5時点のOSTFPをSQLiteから読み出し、両SDKでZIPの識別子と録音位置を照合した。MusicXML関連55テストが通過した。比較に使ったチャンネル別WAVは合成音声で、独立したDAWからの出力は未取得。正式リリースは保留。次は外部から提出する保存履歴をZIPと対応づけて検証できるようにする。 [DAWの保存と出音の検証](../examples/sdk/musicxml-playback/README.md#daw-tempo-capture)

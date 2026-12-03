@@ -26,6 +26,7 @@ CAPTURE_FRAMES = 28800
 TOLERANCE = 2
 PROFILE = "OSTF-Native-Tempo-DAW-Capture-1"
 PROFILES = {RATE: PROFILE, 48000: "OSTF-Native-Tempo-DAW-Capture-2"}
+SAVE_TRACE_KIND = "OSTF-Tempo-Capture-Save-Trace"
 SOURCE_XML = XML.replace(b'tempo="108.125"', b'tempo="100"', 1)
 ASSETS = {"recording": ASSET_PATH, "overdub": OVERDUB_PATH}
 # Output start and region end calculated at 480 PPQ, 12 kHz and the authored
@@ -77,6 +78,8 @@ def capture_request(rate):
         "stages": list(WINDOWS),
         "channels": list(ASSETS),
         "edits": {"peerOverdubStartTick": 720, "initialTempoAfterSaveBpm": 100},
+        "optionalSaveTrace": {"kind": SAVE_TRACE_KIND, "version": 1,
+                              "steps": ["seed", "peer", "conflict", "saved", "undo", "redo"]},
     }
 
 
@@ -202,7 +205,44 @@ def compare_pcm(samples, expected, name, window):
     return peak
 
 
-def verify_capture(folder, *, compare_javascript=False):
+def verify_save_trace(trace, observed):
+    """Bind the reported storage transitions to the verified capture bytes."""
+    steps = (
+        ("seed", "saved", None, "seed"),
+        ("peer", "saved", "seed", "peer"),
+        ("conflict", "rejected", "seed", "peer"),
+        ("saved", "saved", "peer", "saved"),
+        ("undo", "saved", "saved", "undo"),
+        ("redo", "saved", "undo", "redo"),
+    )
+    require(isinstance(trace, dict) and trace.keys() == {"kind", "version", "steps"}
+            and trace["kind"] == SAVE_TRACE_KIND and type(trace["version"]) is int and trace["version"] == 1
+            and isinstance(trace["steps"], list) and len(trace["steps"]) == len(steps),
+            "Save trace: invalid kind, version or step count")
+    revisions = {}
+    previous_revision = None
+    for row, (step, outcome, base, state) in zip(trace["steps"], steps, strict=True):
+        require(isinstance(row, dict) and row.keys() == {
+            "step", "outcome", "expectedStorageRevision", "storageRevision", "baseSha256", "ostfpSha256",
+        } and row["step"] == step and row["outcome"] == outcome, f"Save trace {step}: invalid step or outcome")
+        revision = row["storageRevision"]
+        expected_revision = row["expectedStorageRevision"]
+        require(type(revision) is int and revision >= 0
+                and (expected_revision is None if base is None else type(expected_revision) is int)
+                and expected_revision == revisions.get(base), f"Save trace {step}: wrong expected or resulting revision")
+        if previous_revision is not None:
+            require(revision == previous_revision + (outcome == "saved"),
+                    f"Save trace {step}: invalid storage revision transition")
+        base_digest = observed[base]["ostfpSha256"] if base else None
+        require(row["baseSha256"] == base_digest, f"Save trace {step}: wrong base OSTFP")
+        require(row["ostfpSha256"] == observed[state]["ostfpSha256"],
+                f"Save trace {step}: ZIP digest differs from captured {state}.ostfp")
+        revisions[step] = revision
+        previous_revision = revision
+    return trace
+
+
+def verify_capture(folder, *, compare_javascript=False, save_trace=None):
     info = json.loads(read_limited(folder / "capture.json", 4096))
     require(isinstance(info, dict) and info.get("profile") in tuple(PROFILES.values())
             and info.get("source") in ("reference", "daw-export")
@@ -234,11 +274,15 @@ def verify_capture(folder, *, compare_javascript=False):
         }
     if compare_javascript:
         compare_javascript_capture(archives, observed, windows, rate)
-    return {
+    report = {
         "profile": info["profile"], "source": info["source"], "reportedProducer": info["producer"],
         "nativeTimingCheckedWith": ["Python", "JavaScript"] if compare_javascript else ["Python"],
         "stages": observed,
     }
+    if save_trace is not None:
+        trace = json.loads(read_limited(save_trace, 16384))
+        report["reportedSaveTrace"] = verify_save_trace(trace, observed)
+    return report
 
 
 def write_reference_capture(folder, rate=RATE):
@@ -300,6 +344,7 @@ def main():
     verify = commands.add_parser("verify")
     verify.add_argument("folder", type=Path)
     verify.add_argument("--compare-javascript", action="store_true")
+    verify.add_argument("--save-trace", type=Path, help="Also verify a submitted revision trace against these archives.")
     self_check = commands.add_parser("self-check")
     self_check.add_argument("--compare-javascript", action="store_true")
     self_check.add_argument("--sample-rate", type=int, choices=PROFILES, default=RATE)
@@ -313,7 +358,7 @@ def main():
             (args.folder / "request.json").write_text(json.dumps(request, indent=2) + "\n", encoding="utf-8")
             return
         if args.command == "verify":
-            result = verify_capture(args.folder, compare_javascript=args.compare_javascript)
+            result = verify_capture(args.folder, compare_javascript=args.compare_javascript, save_trace=args.save_trace)
         else:
             with TemporaryDirectory(prefix="ostf-daw-tempo-") as directory:
                 folder = Path(directory)

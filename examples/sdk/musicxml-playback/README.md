@@ -514,3 +514,26 @@ Use the 48 kHz seed and write 115,200 mono PCM16 frames per channel. Set `captur
 The self-check uses SDK-staged OSTFPs for Save and Redo. A DAW can compress the ZIP differently while preserving the project content and OSTFP member ordering. It must keep `mimetype` first and uncompressed, with `manifest.json` second. The result records the submitted ZIP SHA-256, original WAV SHA-256 by channel, and rendered WAV SHA-256 separately. A project with replaced source audio is refused even when its updated digest declarations are valid.
 
 自己検証では、競合で古い候補を拒否したあと、再確認してSQLiteに保存したOSTFPを開きます。UndoとRedoでも、SQLiteから読み出したファイルを照合します。OSTFPの先頭メンバーの規則と中身を保った再圧縮は許容します。結果にはZIP、各チャンネルの元WAV、出音のWAVそれぞれのSHA-256が載ります。
+
+<a id="submitted-save-trace"></a>
+
+### Compare a submitted save trace
+
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify daw-capture --save-trace daw-capture/save-trace.json --compare-javascript
+```
+
+Use a JSON object with `kind: "OSTF-Tempo-Capture-Save-Trace"`, `version: 1` and a `steps` array. The table shows the fields for a capture starting at storage revision 11. In the two SHA-256 columns, substitute the hash of the named captured OSTFP. Use JSON `null` where shown.
+
+| `step` | `outcome` | `expectedStorageRevision` | `storageRevision` | `baseSha256` | `ostfpSha256` |
+| --- | --- | ---: | ---: | --- | --- |
+| `seed` | `saved` | `null` | 11 | `null` | `seed.ostfp` |
+| `peer` | `saved` | 11 | 12 | `seed.ostfp` | `peer.ostfp` |
+| `conflict` | `rejected` | 11 | 12 | `seed.ostfp` | `peer.ostfp` |
+| `saved` | `saved` | 12 | 13 | `peer.ostfp` | `saved.ostfp` |
+| `undo` | `saved` | 13 | 14 | `saved.ostfp` | `undo.ostfp` |
+| `redo` | `saved` | 14 | 15 | `undo.ostfp` | `redo.ostfp` |
+
+The submitted trace appears as `reportedSaveTrace`; the synthetic harness reports `referenceStorageTrace` separately. The capture can start at any nonnegative integer revision. In this controlled sequence each successful write advances it once. The rejected write leaves the peer's revision and ZIP current. If a checkpoint was recompressed, use the SHA-256 of the actual output file.
+
+保存履歴を提出する場合は、表の順に各操作を記録します。競合を拒否した直後は、相手の改訂番号とOSTFPが残ります。Undoは保存後の改訂とZIPを指定します。再圧縮した時点には、実際に提出するファイルのSHA-256を記録してください。

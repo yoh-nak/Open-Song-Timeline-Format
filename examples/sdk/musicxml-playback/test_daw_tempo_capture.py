@@ -11,7 +11,8 @@ from ostf_sdk import open_project
 
 from check_native_region_tempo import OVERDUB_PATH, make_recording_project
 from check_daw_tempo_capture import (
-    CAPTURE_FRAMES, PROFILE, PROFILES, pcm_wave, read_pcm, stage_reference_capture, verify_capture,
+    CAPTURE_FRAMES, PROFILE, PROFILES, SAVE_TRACE_KIND, pcm_wave, read_pcm, stage_reference_capture, verify_capture,
+    verify_save_trace,
     write_reference_capture,
 )
 from stage_ostfp_initial_tempo import LIMITS
@@ -42,6 +43,55 @@ class DawTempoCaptureTest(unittest.TestCase):
         self.assertEqual(observed["nativeTimingCheckedWith"], ["Python"])
         self.assertEqual(len(observed["stages"]), 5)
         self.assertEqual(observed["stages"]["saved"]["channels"]["overdub"]["peakPcmError"], 0)
+
+    def submitted_trace(self):
+        archives = {label: digest((self.folder / f"{label}.ostfp").read_bytes())
+                    for label in ("seed", "peer", "saved", "undo", "redo")}
+        seed, peer, saved, undo, redo = (archives[key] for key in ("seed", "peer", "saved", "undo", "redo"))
+        rows = [
+            ("seed", "saved", None, 11, None, seed),
+            ("peer", "saved", 11, 12, seed, peer),
+            ("conflict", "rejected", 11, 12, seed, peer),
+            ("saved", "saved", 12, 13, peer, saved),
+            ("undo", "saved", 13, 14, saved, undo),
+            ("redo", "saved", 14, 15, undo, redo),
+        ]
+        names = ("step", "outcome", "expectedStorageRevision", "storageRevision", "baseSha256", "ostfpSha256")
+        trace = {"kind": SAVE_TRACE_KIND, "version": 1, "steps": [dict(zip(names, row, strict=True)) for row in rows]}
+        return trace, {stage: {"ostfpSha256": checksum} for stage, checksum in archives.items()}
+
+    def test_binds_submitted_history_to_actual_recompressed_undo(self):
+        stage_reference_capture(self.folder)
+        undo_path = self.folder / "undo.ostfp"
+        undo_path.write_bytes(recompress(undo_path.read_bytes()))
+        trace, _ = self.submitted_trace()
+        self.assertNotEqual(trace["steps"][1]["ostfpSha256"], trace["steps"][4]["ostfpSha256"])
+        path = self.folder / "save-trace.json"
+        path.write_text(json.dumps(trace), encoding="utf-8")
+        observed = verify_capture(self.folder, save_trace=path)
+        self.assertEqual(observed["reportedSaveTrace"], trace)
+        self.assertEqual(observed["source"], "reference")
+
+    def test_rejects_conflict_that_advances_storage_or_claims_success(self):
+        for override, diagnostic in [
+            ({"storageRevision": 13}, "conflict: invalid storage revision transition"),
+            ({"outcome": "saved"}, "conflict: invalid step or outcome"),
+        ]:
+            trace, observed = self.submitted_trace()
+            trace["steps"][2].update(override)
+            with self.subTest(override=override), self.assertRaisesRegex(ValueError, diagnostic):
+                verify_save_trace(trace, observed)
+
+    def test_rejects_stale_undo_even_when_the_reported_result_has_the_right_zip(self):
+        for field, diagnostic in [
+            ("expectedStorageRevision", "undo: wrong expected or resulting revision"),
+            ("baseSha256", "undo: wrong base OSTFP"),
+            ("ostfpSha256", "undo: ZIP digest differs"),
+        ]:
+            trace, observed = self.submitted_trace()
+            trace["steps"][4][field] = trace["steps"][0]["ostfpSha256"] if field != "expectedStorageRevision" else 11
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, diagnostic):
+                verify_save_trace(trace, observed)
 
     def test_accepts_recompressed_48_khz_candidate_and_reports_unmodified_wav_digests(self):
         write_reference_capture(self.folder, rate=48000)
