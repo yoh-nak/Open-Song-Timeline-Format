@@ -111,6 +111,8 @@ Before the editor undoes the velocity change, `project-sync-reopen.mjs` opens th
 
 With Python supplied, its independent reader opens the JavaScript save and the Node reader opens the Python save. The test checks the same views, identities and old-grant rejection both ways.
 
+The Windows probe attaches the two tools to the returned title and note views, then delivers old notices on both sides of the first new capture. Each new attachment reads once, at revision 1.
+
 ## Run a third-party host adapter
 
 Use the Windows build above. Implement a command that receives exactly three trailing arguments after any adapter options: the working project file, the case JSON, and an output directory. The directory is new for each case. Operate on the supplied projects only.

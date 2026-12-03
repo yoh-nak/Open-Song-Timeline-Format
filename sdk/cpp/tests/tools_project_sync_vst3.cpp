@@ -712,6 +712,7 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
             {"branch-undo-save", 22, 0},
         };
         Source branchSources[2];
+        ProjectNoticeRouter::Notice retiredBranchNotices[2]{};
         int branchCaptures = 1;
         const auto initialNotes = readFixture(directory / "branch-initial-notes.json");
         const auto editedNotes = readFixture(directory / "branch-velocity-edit-notes.json");
@@ -732,6 +733,12 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                 } else if (notice) {
                     assert(routers[index].deliver(routers[index].stamp(notice)) == kResultOk);
                 }
+                if (name == "branch-velocity-save") {
+                    const std::string scope = index == 0 ? "title" : "notes";
+                    const auto formerNotice = readRevision(directory / ("branch-reopen-" + scope + "-old-notice.txt"));
+                    assert(formerNotice == stage.revision);
+                    retiredBranchNotices[index] = routers[index].stamp(formerNotice);
+                }
             }
             if (notice) ++branchCaptures;
             check(branchSources[0], branchSources[1]);
@@ -741,8 +748,27 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                 assert(source.requestedRevision == (stage.revision == 18 ? 1 : stage.revision));
             }
         }
+        Source reopenedBranch[2];
         for (int index = 0; index < 2; ++index) {
-            assert(routers[index].attach(nullptr) == kResultOk && branchSources[index].refs == 1);
+            const std::string scope = index == 0 ? "title" : "notes";
+            const auto prefix = "branch-reopen-" + scope;
+            reopenedBranch[index].revision = readRevision(directory / (prefix + "-revision.txt"));
+            reopenedBranch[index].json = readFixture(directory / (prefix + ".json"));
+            assert(reopenedBranch[index].revision == 1);
+            branchSources[index].active = false;
+            assert(routers[index].attach(&reopenedBranch[index]) == kResultOk && branchSources[index].refs == 1);
+            assert(routers[index].deliver(retiredBranchNotices[index]) == kResultFalse);
+        }
+        assert(reopenedBranch[1].json != branchSources[1].json);
+        check(reopenedBranch[0], reopenedBranch[1]);
+        for (int index = 0; index < 2; ++index) {
+            assert(routers[index].deliver(retiredBranchNotices[index]) == kResultFalse);
+        }
+        check(reopenedBranch[0], reopenedBranch[1]);
+        for (int index = 0; index < 2; ++index) {
+            assert(reopenedBranch[index].captures == 1 && reopenedBranch[index].requestedRevision == 1);
+            assert(branchSources[index].captures == branchCaptures);
+            assert(routers[index].attach(nullptr) == kResultOk && reopenedBranch[index].refs == 1);
         }
     }
     for (int index = 0; index < 2; ++index) {

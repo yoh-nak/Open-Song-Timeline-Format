@@ -183,4 +183,6 @@ JavaScript 和 Python 客户端还会拒绝其他订阅的修订 14 回复。收
 
 JavaScript 和 Python 各自打开由另一 SDK 保存的项目。两者读取相同的标题和音符，并核对 ZIP 和 WAV 的标识。
 
+Windows VST3 回放会丢弃旧连接中排队的修订 21 通知。标题和音符工具各读取一次新的修订 1 视图。
+
 指定 `--python` 后，Python 编辑期间，另一个 JavaScript 管理器先保存。Python 的旧修订保存被拒绝后，显式放弃并重新加载，再按新修订保存。新的 JavaScript 管理器核对 ZIP、未变的 WAV、三次成功的保存回执，并确认被拒绝的操作没有回执。

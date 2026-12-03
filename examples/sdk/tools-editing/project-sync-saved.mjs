@@ -936,6 +936,15 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
         assert.deepEqual(report.subscriptions[scope].value, decode(replacement.read(notice.subscriptionId, 21).view));
       }
     }
+    const reopenedBranch = branchReports.at(-1);
+    for (const [scope, formerNotice] of Object.entries(branchWitness.notices)) {
+      const subscription = reopenedBranch.subscriptions[scope];
+      await Promise.all([
+        writeFile(join(nativeTrace, `branch-reopen-${scope}.json`), JSON.stringify(subscription.value), { flag: "wx" }),
+        writeFile(join(nativeTrace, `branch-reopen-${scope}-revision.txt`), String(subscription.revision), { flag: "wx" }),
+        writeFile(join(nativeTrace, `branch-reopen-${scope}-old-notice.txt`), String(formerNotice.projectRevision), { flag: "wx" }),
+      ]);
+    }
     assert.equal((await storage.read(storageKey)).revision, branchSaved.revision);
     assert.equal(replacement.undo(), 22);
     await captureBranch("branch-velocity-undo", 21, true);
@@ -962,6 +971,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: a failed VST3 velocity edit preserved the old scale Redo; the committed edit replaced the Redo branch");
     console.log("PASS: the VST3 notes Tool read the velocity edit and its Undo; failed and rejected operations caused no reads");
     console.log("PASS: a separate host reopened the saved note and WAV with fresh grants and rejected old notices");
+    console.log("PASS: the reopened VST3 Tools read the independent views once and discarded queued revision-21 notices");
     console.log("PASS: the projection failure and Saves caused no VST3 reads; retry and Undo refreshed both connected Tools once");
     console.log("PASS: both VST3 Tools captured once per committed Redo, reload, edit and Undo, and never during Save or conflict");
     console.log("PASS: delayed and duplicate reload/edit notices caused one capture at the latest revision in both VST3 Tools");

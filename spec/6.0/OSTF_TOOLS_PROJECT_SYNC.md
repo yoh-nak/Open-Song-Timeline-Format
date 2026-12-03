@@ -419,6 +419,8 @@ An independent reference host also opens the saved velocity edit directly from S
 
 The reciprocal cross-SDK run uses an independent Python reader for the JavaScript save and an independent JavaScript reader for the Python save. Both confirm the stored archive and resolved WAV identities and receive identical scoped title and note values.
 
+The Windows replay attaches the title and note Tools to these independently recorded views at revision 1. It delivers the former attachment's queued revision-21 notice before and after the first capture, and the router drops it each time. Both Tools capture their new view once, and the old sources receive no new reads.
+
 ```mermaid
 sequenceDiagram
     participant Host as OSTF host
@@ -575,6 +577,7 @@ sequenceDiagram
     Note over Reader: Verify note and WAV, issue title and note grants at revision 1
     Editor-->>Reader: Deliver a notice from the original subscription
     Note over Reader: Reject the old subscription
+    Note over Reader: The VST3 replay drops the old attachment notice and captures each new view once
 ```
 
 ### Verify a queued notice across a subscription change

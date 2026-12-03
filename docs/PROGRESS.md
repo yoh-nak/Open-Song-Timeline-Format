@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立ホストへの再接続をWindows VST3で照合
+
+developの61c8e320から、JavaScriptとPythonの独立ホストが開き直したOSTFPの曲名・ノートのビューをWindows VST3で個別に再生した。旧接続の改訂21の通知を新しい接続での取得前後に渡しても拒否され、各Toolは改訂1を1回取得した。新しい接続のノートは保存時のベロシティ90を返し、旧接続の取得回数は増えなかった。プローブ再ビルドと音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は開き直したホストで行った最初の編集もVST3で取得する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## 保存済みのベロシティ編集を別のSDKで開き直す
 
 developの80e8425fから、JavaScriptで保存したOSTFPを独立したPythonプロセスで開き、Pythonで保存したOSTFPを独立したJavaScriptプロセスで開く検証を追加した。双方向で曲名、選択ノートのベロシティ90、ZIPとWAVの識別情報、SQLiteの保存改訂が一致した。開き直した各ホストはプロジェクト改訂1の購読を発行し、保存元の読み取り要求と改訂21の通知を拒否した。保存先への書き込みは発生しなかった。Windows VST3のCore単体と音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は独立ホストのビューをWindows VST3に渡し、新しい接続で旧通知による取得が発生しないことを確かめる。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

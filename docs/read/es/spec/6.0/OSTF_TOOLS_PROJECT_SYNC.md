@@ -183,4 +183,6 @@ Un proceso independiente abre el OSTFP guardado, verifica la nota y el WAV, y em
 
 JavaScript y Python abren el paquete guardado por el otro SDK. Ambos leen el mismo título y la misma nota, y cotejan las identidades del ZIP y del WAV.
 
+La prueba de Windows VST3 descarta los avisos de la revisión 21 de la conexión anterior. Cada herramienta lee su nueva vista de la revisión 1 una sola vez.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

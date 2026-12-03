@@ -735,6 +735,9 @@ def verify_reconnected_proposal(source, output, node):
                 observed = opened["subscriptions"][scope]
                 assert observed["revision"] == 1 and observed["id"] != notice["subscriptionId"]
                 assert observed["value"] == json.loads(replacement.read(notice["subscriptionId"], 21).view.copy_bytes())
+                (trace / f"branch-reopen-{scope}.json").write_text(json.dumps(observed["value"]), encoding="utf-8")
+                (trace / f"branch-reopen-{scope}-revision.txt").write_text(str(observed["revision"]), encoding="ascii")
+                (trace / f"branch-reopen-{scope}-old-notice.txt").write_text(str(notice["projectRevision"]), encoding="ascii")
             assert storage.read(NAMESPACE) == branch_saved
             assert replacement.undo() == 22
             capture_branch("branch-velocity-undo", 21, True)
