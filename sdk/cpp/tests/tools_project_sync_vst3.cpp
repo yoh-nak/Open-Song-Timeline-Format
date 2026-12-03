@@ -1013,9 +1013,20 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                                 assert(fresh[index].revision == 1 && fresh[index].json == previous[index]->json);
                                 previousRequests[index] = previous[index]->requests;
                                 previous[index]->active = false;
+                                if (index == 0) fresh[index].revision = 0; // The new note snapshot is not ready yet.
                                 assert(routers[index].attach(&fresh[index]) == kResultOk && previous[index]->refs == 1);
                                 assert(routers[index].deliver(delayed[index]) == kResultFalse);
                             }
+                            for (int attempt = 1; attempt <= 2; ++attempt) {
+                                std::string observed = "untouched";
+                                assert(draft::readToolProposal(*components[0], request, observed) == kInternalError);
+                                assert(observed == "untouched" && fresh[0].requests == attempt);
+                                assert(fresh[0].captures == 0 && fresh[0].requestedRevision == 1);
+                                checkScope(1, fresh[1]);
+                                assert(fresh[1].captures == 1 && fresh[1].requestedRevision == 1);
+                                assert(routers[0].deliver(delayed[0]) == kResultFalse);
+                            }
+                            fresh[0].revision = 1;
                             check(fresh[0], fresh[1]);
                             for (int index = 0; index < 2; ++index) {
                                 assert(routers[index].deliver(delayed[index]) == kResultFalse);

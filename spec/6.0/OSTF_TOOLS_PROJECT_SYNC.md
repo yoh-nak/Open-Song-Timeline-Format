@@ -816,6 +816,8 @@ A fresh process using the other SDK opens the saved velocity checkpoint. Its new
 
 The Windows VST3 replay connects two fixture instances to the reopened note and pitch-only views. Each reads revision 1 once. A queued revision-10 notice from the retired attachment is rejected before and after that read. The note instance receives the saved velocity and the pitch-only instance receives only pitch.
 
+If the fresh note source has yet to make revision 1 available, the pitch-only Tool can already display its view. The note Tool keeps revision 1 pending and reads it on a later refresh when available. No new change notice is needed.
+
 ```mermaid
 sequenceDiagram
     participant Editor as Note editor
@@ -832,8 +834,9 @@ sequenceDiagram
     Host->>Store: Save revised OSTFP with byte-identical WAV
     Store-->>Host: Separate receipt based on the saved Redo
     Note over Host,Store: The other SDK reopens the checkpoint
-    Host-->>Editor: New VST3 attachment reads note and velocity at revision 1
     Host-->>Pitch: New VST3 attachment reads only pitch at revision 1
+    Note over Editor: The new note view is still pending
+    Host-->>Editor: A later refresh reads the saved velocity at revision 1
 ```
 
 ```mermaid

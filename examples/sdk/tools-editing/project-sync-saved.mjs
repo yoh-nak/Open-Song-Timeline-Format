@@ -1658,6 +1658,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: the pitch-only grant refused velocity without a write or capture, then the same proposal saved via the note editor and preserved the WAV");
     console.log("PASS: a separate process reopened the velocity checkpoint with fresh scopes and verified both receipts and the exact WAV");
     console.log("PASS: fresh VST3 note and pitch-only attachments read revision 1 and ignored notices from the saved velocity session");
+    console.log("PASS: the new pitch-only attachment read while the note view was pending, and the note view caught up without another notice");
     console.log("PASS: saved Undo restored the intervening OSTFP exactly under a distinct receipt and refused a write against its older revision");
     console.log("PASS: saved Redo restored the recovery edit under a distinct receipt and refused a write against its older matching revision");
     console.log("PASS: independent writers replayed the same Save once and rejected different OSTFP bytes under its operation ID");

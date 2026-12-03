@@ -260,4 +260,6 @@ El otro SDK vuelve a abrir el punto de guardado en un proceso nuevo. Las suscrip
 
 En la prueba de Windows, las dos instancias VST3 leen una sola vez la revisión 1 con las conexiones nuevas. Ambas descartan los avisos pendientes de la revisión 10 de las conexiones anteriores.
 
+Si la vista de notas se retrasa, la herramienta de solo altura puede leer primero. La herramienta de notas obtiene la revisión 1 cuando está disponible, sin que el anfitrión tenga que enviar otro aviso.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

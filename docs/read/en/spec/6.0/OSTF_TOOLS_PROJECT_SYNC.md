@@ -253,4 +253,6 @@ The other SDK reopens the saved checkpoint in a fresh process. Fresh subscriptio
 
 Two Windows VST3 reference instances each read once at revision 1 on the new attachments. Both ignore queued revision-10 notices from the retired connections.
 
+When the note view is delayed, the pitch-only Tool reads first. The note Tool picks up revision 1 when its view becomes available. The host needs no extra change notice.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

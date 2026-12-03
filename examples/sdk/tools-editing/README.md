@@ -181,6 +181,8 @@ The other SDK reopens the final checkpoint in a separate process and reads each 
 
 The Windows VST3 replay consumes the reopened note and pitch-only views recorded by that reader. The two instances read revision 1 once and reject queued revision-10 notices from their previous attachments.
 
+The probe withholds the first note snapshot for two read attempts. The pitch-only Tool reads on the first attempt and keeps that view, while the note Tool captures once after the snapshot becomes available without another notification.
+
 The same command starts two prepared save processes from one gate. With an identical operation ID, base revision and proposed OSTFP, both get the same saved revision from a single write. The example then sends different valid OSTFP bytes under that ID from each runtime and verifies `SDK.IDEMPOTENCY_CONFLICT`, exact saved bytes and the original receipt.
 
 With a fresh checkpoint and shared operation ID, the command starts both processes with different OSTFPs. It checks that exactly one save succeeds. The stored ZIP and receipt correspond to the successful request, and the losing bytes are refused during receipt lookup.
