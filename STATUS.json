@@ -198,12 +198,13 @@
   },
   "trackFreeze": {
     "branch": "develop",
-    "status": "development-specification",
+    "baseCommit": "4b6910a3",
+    "status": "draft-saved-declarations-inspected",
     "contract": "spec/6.0/TRACK_FREEZE_DRAFT.md",
     "schemaFragment": "spec/6.0/track-freezes.draft-1.schema.json",
     "scope": "Production Session state, verified embedded pre-mixer PCM, reversible atomic freeze/unfreeze and compatibility handling.",
-    "verification": "Ajv 2020 accepted 2 shape cases and rejected 10 malformed cases. Verified and compiled all 18 schemas in the staged public layout. SDK rendering, runtime transitions and interoperability remain unverified.",
-    "next": "Implement saved-state and render binding inspection in both SDKs, then exercise stale and missing assets before freeze/unfreeze round trips and profile version assignment."
+    "verification": "Earlier Ajv 2020 checks accepted 2 shape cases and rejected 10 malformed cases. The TypeScript build and 18 shared JavaScript/Python cases now verify retained Production bytes, live documents, MIDI and audio freezes, missing/ambiguous declarations, stale Score digests and malformed and duplicate records. The example independently checked the Score digest from two-sends.ostfp. Manifest resolution, PCM/timeline verification, freeze/unfreeze and host interoperability remain unverified.",
+    "next": "Extend track freeze inspection with an explicit draft OSTFP context that resolves the render through the existing Manifest productionAsset binding. Reuse the PCM inspector and exact tempo-to-frame helpers to check media identity, channel count and render endpoint before attempting freeze/unfreeze transitions."
   },
   "staticSchemaImages": {
     "branch": "develop",

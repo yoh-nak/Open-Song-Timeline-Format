@@ -18,8 +18,11 @@
 | [DraftAudioModelDeferredRender](#draftaudiomodeldeferredrender) | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 |
 | [DraftAudioModelDiagnostic](#draftaudiomodeldiagnostic) | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 |
 | [DraftAudioModelValidation](#draftaudiomodelvalidation) | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 |
+| [DraftTrackFreezeInspection](#drafttrackfreezeinspection) | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 |
+| [DraftTrackFreezeRecordInspection](#drafttrackfreezerecordinspection) | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 |
 | [extract_ostfp_interchange_original](#extract_ostfp_interchange_original) | 取り込み時に保存した外部形式の原本を取り出したい | 指定した元資料のバイト列と識別情報を取得できる。元資料の媒体形式を維持する。 |
 | [inspect_candidate_audio_comp_selection](#inspect_candidate_audio_comp_selection) | 別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい | 保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。 |
+| [inspect_draft_track_freezes](#inspect_draft_track_freezes) | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 |
 | [inspect_edition_ostfp](#inspect_edition_ostfp) | 正式版の6.0プロジェクトを、関連文書を含めて開きたい | Manifest 2.0.0と対応する各文書の結び付きを検査したプロジェクトを参照できる。 |
 | [inspect_native_ostfp_candidate](#inspect_native_ostfp_candidate) | 特定の候補版・初期草案のプロジェクトを版指定で読みたい | 該当する草案の対応範囲で保存内容を検査し、パッケージ原本と内包文書にアクセスできる。 |
 | [inspect_native_ostfp_draft](#inspect_native_ostfp_draft) | 特定の候補版・初期草案のプロジェクトを版指定で読みたい | 該当する草案の対応範囲で保存内容を検査し、パッケージ原本と内包文書にアクセスできる。 |
@@ -348,6 +351,54 @@ DraftAudioModelValidation
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L3361)
 
+## DraftTrackFreezeInspection
+
+**使う場面 / When to use**　DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい。
+
+**得られるもの / Outcome**　フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
+~~~python
+DraftTrackFreezeInspection
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `records: tuple[DraftTrackFreezeRecordInspection, ...]` | — |
+
+**この型を使う操作 / Used by** [inspect_draft_track_freezes](archive.md#inspect_draft_track_freezes)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_track_freeze.py#L25)
+
+## DraftTrackFreezeRecordInspection
+
+**使う場面 / When to use**　DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい。
+
+**得られるもの / Outcome**　フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
+~~~python
+DraftTrackFreezeRecordInspection
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `channel_id: str` | — |
+| `render_asset_id: str` | — |
+| `end_tick: int` | — |
+| `score_sha256: str` | — |
+| `input_project_sha256: str` | — |
+| `issues: tuple[str, ...]` | — |
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_track_freeze.py#L15)
+
 ## extract_ostfp_interchange_original
 
 **使う場面 / When to use**　取り込み時に保存した外部形式の原本を取り出したい。
@@ -387,6 +438,26 @@ inspect_candidate_audio_comp_selection(source: bytes | bytearray, limits: OstfpL
 **戻り値 / Returns** `CandidateAudioCompSelectionInspection`
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L5997) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#保存済みaudio-compの選択) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_negotiation.py#L1174)
+
+## inspect_draft_track_freezes
+
+**使う場面 / When to use**　DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい。
+
+**得られるもの / Outcome**　フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。
+
+**仕様分野 / Area**　[Production](../../../docs/OVERVIEW.md#production)
+
+Inspect saved draft freeze records using declarations and the caller's active Score digest.
+
+~~~python
+inspect_draft_track_freezes(source: bytes, max_byte_length: int, active_score_sha256: str) -> DraftTrackFreezeInspection
+~~~
+
+**呼び出し方 / Call** `inspect_draft_track_freezes(source, max_byte_length, active_score_sha256)`
+
+**戻り値 / Returns** `DraftTrackFreezeInspection`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_track_freeze.py#L53) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#inspect-draft-track-freeze-declarations) · [実際の呼び出し / Example](../../../examples/sdk/track-freeze/check.py#L48)
 
 ## inspect_edition_ostfp
 

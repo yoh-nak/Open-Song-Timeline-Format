@@ -11,6 +11,7 @@ inspectSuppliedOstfpExternalAsset | project | 別途入手した音素材がプ�
 readOstfpDocumentBytes OstfpDocumentBytes | project | パッケージから特定のScoreや付属文書を原本のまま取り出したい | 宣言パスとダイジェストを照合した対象文書のバイト列を使える。
 extractOstfpInterchangeOriginal OstfpInterchangeOriginal | project | 取り込み時に保存した外部形式の原本を取り出したい | 指定した元資料のバイト列と識別情報を取得できる。元資料の媒体形式を維持する。
 inspectOstfpProductionHostExtension OstfpProductionHostExtension | project production | 制作セッションのホスト拡張を扱えるアダプターへ渡したい | 対象拡張のデータと所属文書を特定し、汎用SDKで内部形式を解釈せずに引き渡せる。
+inspectDraftTrackFreezes DraftTrackFreezeInspection DraftTrackFreezeRecordInspection | production | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。
 addCandidateProductionHostExtension | project production | 既存の制作セッションにホストの拡張設定を新規保存したい | 対応するProduction文書に拡張を追加したパッケージを得られる。
 removeCandidateProductionHostExtension | project production | プロジェクトから指定したホスト拡張だけを外したい | 一意に特定した拡張を取り除いたパッケージを得られる。
 replaceCandidateProductionHostExtension transferReviewedProductionHostExtension | project production | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。

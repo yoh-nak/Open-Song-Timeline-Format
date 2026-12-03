@@ -154,6 +154,12 @@ The result includes the selected ID, kind and URI. A non-null declared digest ma
 
 [C++](cpp/README.md) · [check_recording.cpp](../examples/sdk/check_recording.cpp) · [Rust](rust/README.md) · [check_recording.rs](rust/examples/check_recording.rs)
 
+## Inspect draft track freeze declarations
+
+Use `inspectDraftTrackFreezes(source, maxByteLength, activeScoreSha256)` or `inspect_draft_track_freezes(source, max_byte_length, active_score_sha256)` to list the channels with a saved freeze record. Pass Production JSON bytes, the capture bound in bytes, and the lowercase SHA-256 of the active Score obtained independently. The result retains the original Production bytes and each record's `[0, endTick)` interval, asset ID, Score and input ZIP digests, and declaration issues. Channel IDs and asset IDs must resolve uniquely. An empty record list means there are no saved freezes.
+
+Invalid input digests use `SDK.INVALID_ARGUMENT`, capture bounds use `SDK.RESOURCE_LIMIT`, an unexpected profile uses `SDK.UNSUPPORTED_FORMAT`, and malformed or duplicate records use `SDK.INVALID_STRUCTURE` with a JSON Pointer. Resource resolution, PCM inspection and timing validation remain separate work. An empty issue list indicates that the checked declarations agree. [Runnable examples and issue list](../examples/sdk/track-freeze/README.md)
+
 ## Check a WAV delivered with a Core file
 
 Use the byte identity operation on the WAV selected by the host. Compare its SHA-256 with the selected audio resource in the score. The caller chooses the file and interprets an absent digest as unpinned. The Daybreak example also shows two recordings of equal size with different audio.

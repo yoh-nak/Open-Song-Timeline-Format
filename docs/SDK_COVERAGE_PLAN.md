@@ -246,7 +246,7 @@ The [editing interoperability specification](../spec/6.0/OSTF_TOOLS_EDITING_PROF
 
 ## Track freeze
 
-The [track freeze draft](../spec/6.0/TRACK_FREEZE_DRAFT.md) defines state inspection, freeze, unfreeze and render playback. SDK work starts with validating the saved state and its bound audio asset. Rendering and atomic transitions remain planned.
+The [track freeze draft](../spec/6.0/TRACK_FREEZE_DRAFT.md) defines state inspection, freeze, unfreeze and render playback. TypeScript/JavaScript and Python inspect saved freeze records, declared channels and render assets and the active Score digest. This inspection stops at Production declarations. Manifest resolution, PCM verification, rendering and atomic transitions remain planned. [Draft inspection examples](../examples/sdk/track-freeze/README.md)
 
 ## Match an audio boundary to the tempo saved in the score
 

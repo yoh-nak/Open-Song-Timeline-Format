@@ -213,3 +213,4 @@ export { ExternalOstfSession } from "./external-session.js";
 export { AiConnectionManager } from "./ai-connection.js";
 export { createGenerationExchangeAiAdapter } from "./generation-ai-adapter.js";
 export { readGenerationProviderSubmission } from "./generation_exchange.js";
+export { inspectDraftTrackFreezes, type DraftTrackFreezeInspection, type DraftTrackFreezeRecordInspection } from "./track-freeze.js";

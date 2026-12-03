@@ -51,6 +51,8 @@
 | `DraftSplitNote` | 長い1音を複数の打点に変える提案を受け取りたい | 元ノートに対応する分割片の開始・終了と強さを読み取れる。 | [tool-note-split.ts](typescript/src/tool-note-split.ts#L7) |
 | `DraftTimeCoordinate` | 草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい | 保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。 | [native-time-map.ts](typescript/src/native-time-map.ts#L9) |
 | `DraftToolTake` | テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい | Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。 | [tool-velocity-host.ts](typescript/src/tool-velocity-host.ts#L7) |
+| `DraftTrackFreezeInspection` | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 | [track-freeze.ts](typescript/src/track-freeze.ts#L24) |
+| `DraftTrackFreezeRecordInspection` | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 | [track-freeze.ts](typescript/src/track-freeze.ts#L12) |
 | `DraftVelocityChange` | ツールの強弱案がどのノートを変えるか確認したい | 対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。 | [tool-velocity-host.ts](typescript/src/tool-velocity-host.ts#L19) |
 | `DraftVelocityCompRegion` | テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい | Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。 | [tool-velocity-host.ts](typescript/src/tool-velocity-host.ts#L68) |
 | `DraftVelocityHost` | ホスト側で強弱変更のプレビュー、確定、取り消しを管理したい | プロジェクトと改訂に結び付いた編集案を保持し、選択からUndoまでを扱える。 | [tool-velocity-host.ts](typescript/src/tool-velocity-host.ts#L368) |
@@ -207,6 +209,7 @@
 | `inspectDraftHistoryProject` | プロジェクト履歴に入っている5.4資料を開きたい | 履歴のZIPについて独立したサイズ上限を指定し、内容を調べられる。 | [conversion.ts](typescript/src/conversion.ts#L316) |
 | `inspectDraftHistorySnapshot` | 編集直前の草案プロジェクトを履歴から開きたい | 対象のスナップショットを指定して、内容を検査できる。 | [conversion.ts](typescript/src/conversion.ts#L353) |
 | `inspectDraftOstfpBaselineCompanions` | 5.4に戻す前に、一緒に移せる付随文書を確認したい | 互換性を点検し、投影を妨げる文書とその理由を確認できる。 | [conversion.ts](typescript/src/conversion.ts#L815) |
+| `inspectDraftTrackFreezes` | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 | [track-freeze.ts](typescript/src/track-freeze.ts#L47) |
 | `inspectEditionGenerationContext` | 生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい | 指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。 | [generation_exchange.ts](typescript/src/generation_exchange.ts#L343) |
 | `inspectEditionOstfp` | 正式版の6.0プロジェクトを、関連文書を含めて開きたい | Manifest 2.0.0と対応する各文書の結び付きを検査したプロジェクトを参照できる。 | [package.ts](typescript/src/package.ts#L3016) |
 | `inspectEfficientBlobChunk` | 分割して届いた素材の断片を点検したい | チャンクの位置・識別情報を読んで、対象素材のどの部分に当たるか確認できる。 | [efficient_exchange.ts](typescript/src/efficient_exchange.ts#L404) |
@@ -498,6 +501,8 @@
 | `DraftScaleContext` | 選択した小節のコードとスケールをツールへ渡したい | 区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。 | [_tool_scale.py](python/src/ostf_sdk/_tool_scale.py#L20) |
 | `DraftSessionSnapshotVerification` | 演奏開始前にスナップショットが今回のプロジェクトを指しているか点検したい | 渡された資料との結び付きを照合できる。 | [_native_session.py](python/src/ostf_sdk/_native_session.py#L251) |
 | `DraftTimeMapEvaluation` | 草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい | 保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。 | [_native_time_map.py](python/src/ostf_sdk/_native_time_map.py#L15) |
+| `DraftTrackFreezeInspection` | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 | [_track_freeze.py](python/src/ostf_sdk/_track_freeze.py#L25) |
+| `DraftTrackFreezeRecordInspection` | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 | [_track_freeze.py](python/src/ostf_sdk/_track_freeze.py#L15) |
 | `DraftVelocityChange` | ツールの強弱案がどのノートを変えるか確認したい | 対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。 | [_tool_velocity.py](python/src/ostf_sdk/_tool_velocity.py#L15) |
 | `EfficientBlobChunk` | 分割して届いた素材の断片を点検したい | チャンクの位置・識別情報を読んで、対象素材のどの部分に当たるか確認できる。 | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L452) |
 | `EfficientBlobRequest` | 大きな素材のどのバイト範囲を相手が要求しているか知りたい | Blob要求に基づき、送信対象の範囲を決められる。 | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L442) |
@@ -717,6 +722,7 @@
 | `inspect_draft_history_project` | プロジェクト履歴に入っている5.4資料を開きたい | 履歴のZIPについて独立したサイズ上限を指定し、内容を調べられる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L416) |
 | `inspect_draft_history_snapshot` | 編集直前の草案プロジェクトを履歴から開きたい | 対象のスナップショットを指定して、内容を検査できる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L466) |
 | `inspect_draft_ostfp_baseline_companions` | 5.4に戻す前に、一緒に移せる付随文書を確認したい | 互換性を点検し、投影を妨げる文書とその理由を確認できる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1421) |
+| `inspect_draft_track_freezes` | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 | [_track_freeze.py](python/src/ostf_sdk/_track_freeze.py#L53) |
 | `inspect_edition_generation_context` | 生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい | 指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。 | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L506) |
 | `inspect_edition_ostfp` | 正式版の6.0プロジェクトを、関連文書を含めて開きたい | Manifest 2.0.0と対応する各文書の結び付きを検査したプロジェクトを参照できる。 | [_package.py](python/src/ostf_sdk/_package.py#L3684) |
 | `inspect_efficient_blob_chunk` | 分割して届いた素材の断片を点検したい | チャンクの位置・識別情報を読んで、対象素材のどの部分に当たるか確認できる。 | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L481) |

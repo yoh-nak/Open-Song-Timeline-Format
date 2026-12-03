@@ -1,0 +1,30 @@
+{
+  "profile": "OSTF-Production-Session",
+  "score": {
+    "formatVersion": "6.0.0",
+    "sha256": "20e6719deda94b750ad2e0242e716a79e003baf3ea7b9e8c99c6954f2590d6d4"
+  },
+  "channels": [
+    { "id": "lead", "kind": "track", "audioChannels": 1 },
+    { "id": "recording", "kind": "audioTrack", "audioChannels": 1 }
+  ],
+  "assets": [
+    {
+      "id": "lead-freeze",
+      "purpose": "audioSource",
+      "sha256": "286c5d5bfb456b0b55c648c58105c0bca038d6df74e00aa78a4083d07d774c18",
+      "audioChannels": 1,
+      "sampleRateHz": 12000,
+      "frameCount": 22500
+    }
+  ],
+  "trackFreezes": [
+    {
+      "channelId": "lead",
+      "renderAssetId": "lead-freeze",
+      "endTick": 3840,
+      "scoreSha256": "20e6719deda94b750ad2e0242e716a79e003baf3ea7b9e8c99c6954f2590d6d4",
+      "inputProjectSha256": "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210"
+    }
+  ]
+}

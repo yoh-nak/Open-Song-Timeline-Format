@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存済みトラックフリーズの宣言を両SDKで検査
+
+developの4b6910a3から、TypeScript/JavaScriptに `inspectDraftTrackFreezes`、Pythonに `inspect_draft_track_freezes` を追加した。Productionの保存レコードからチャンネル・素材ID・終了tickを取得し、古いスコア、欠落や重複した宣言、チャンネル数の不一致を報告する。原本のProduction JSONは保持した。TypeScriptビルドと両SDK共通の18ケースが通過し、実行例では既存OSTFPのスコアSHA-256と照合した。Manifestによる実素材の解決、PCMとフレーム数の検証、フリーズ・解除の書き込みは未実装。次は既存のManifestリゾルバーとPCM・テンポ処理を接続する。正式リリースは保留。 [読み取りの実行例](../examples/sdk/track-freeze/README.md)
+
 ## 音声付きOSTFPの同一性比較を小さな区間に分割
 
 developの59c7aa0bから、TypeScript版の外部セッションが編集・再読込時に行うOSTFPのバイト比較を、最大64 KiBずつに分けた。別々に読み込んだ同一データでは再読込通知が出ず、末尾の1バイトだけ違う編集は確定でき、Undoで元の内容に戻ることを確認した。TypeScriptビルド、対象回帰試験、Windows VST3の音声付きOSTFPとCore単体の参照試験が通過した。公開APIと規格の変更はなく、正式リリースは保留。同期の第三者DAW試験は対応アダプター待ち。 [再読込の実行例](../examples/sdk/daw-extensions/README.md#reload-an-externally-saved-score)
