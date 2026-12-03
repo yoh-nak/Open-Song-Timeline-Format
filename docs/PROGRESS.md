@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## MusicXMLのテンポ取り込みを条件付き保存とUndoに接続
+
+developの58ecd776から、Python参照ホストとSQLiteの2接続で、保存直前に曲名の更新が割り込むケースを検証した。古い候補の保存は拒否され、受付記録も残らない。再読込後に候補を作り直すと、先に保存された曲名と後続テンポを保持しながら、冒頭テンポと記譜記号を同時に保存できた。UndoとRedoで各スコアのバイト列を完全に復元し、再接続でも最後の結果を確認した。次はJavaScript参照ホストで同じ保存とUndoを照合する。OSTFPと正式リリースは保留。 [保存競合の図解と実行手順](../examples/sdk/musicxml-playback/README.md#tempo-import-save)
+
 ## MusicXML冒頭テンポのCore候補を生成
 
 developの15af8b9cから、プレビューの両SHA-256を照合して冒頭テンポと記譜記号の不足分を追加するCore候補生成を実装した。7テストで、他のJSONの完全保持、追加不要時の原本一致、小数の保持、入力変更・競合時の拒否を確認した。CLIで生成した候補は6.0スキーマ検証とPython・JavaScript SDKでの再読込を通過。元ファイルへの保存、Undo、OSTFPは未実装。次は参照ホストの条件付き保存へ接続する。正式リリースは保留。 [候補生成と再読込](../examples/sdk/musicxml-playback/README.md#tempo-import-staging)

@@ -388,6 +388,8 @@ La vista previa de importación muestra qué valores se pueden añadir o reutili
 
 Puedes generar un archivo Core candidato tras cotejar ambos archivos originales con los resúmenes SHA-256 de la vista previa. [Generar y volver a leer el candidato Core](../../../examples/sdk/musicxml-playback/README.md#tempo-import-staging)
 
+El anfitrión de referencia conserva el título guardado por otro editor al importar el tempo y recupera los estados guardados al deshacer y rehacer. [Guardado condicional y deshacer](../../../examples/sdk/musicxml-playback/README.md#tempo-import-save)
+
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
 
 <a id="exchange-plugin-state"></a>

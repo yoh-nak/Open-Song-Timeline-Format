@@ -126,4 +126,32 @@ python examples/sdk/musicxml-playback/test_tempo_stage.py
 
 Staging checks both original byte sequences, repeats conflict detection, and inserts only the missing items. It writes the BPM and printed tempo as exact JSON decimal tokens. The existing tempo events, notation content and unrelated JSON bytes remain intact. When both values can be reused, the output is the original Core byte sequence.
 
-The command reopens the candidate through the Python SDK before emitting it. A changed source or base produces `source-changed` or `base-changed`, exits with status 2, and leaves standard output empty. The candidate is for a standalone Core score. Project Save, Undo and OSTFP rebuilding are separate operations.
+The command reopens the candidate through the Python SDK before emitting it. A changed source or base produces `source-changed` or `base-changed`, exits with status 2, and leaves standard output empty. The candidate is for a standalone Core score.
+
+<a id="tempo-import-save"></a>
+
+## Follow a competing Save, then Undo and Redo
+
+The Python reference host uses two connections to a temporary SQLite database. It stages both the initial playback tempo and the printed mark as one edit. A second connection saves a title change between the first connection's preflight read and its conditional update.
+
+```sh
+python examples/sdk/musicxml-playback/check_tempo_save.py
+```
+
+```mermaid
+sequenceDiagram
+    participant A as Tempo editor
+    participant S as SQLite checkpoint
+    participant B as Second editor
+    A->>A: Stage the tempo and mark against the current Core
+    A->>S: Read saved revision 1
+    B->>S: Save the title at revision 2
+    A->>S: Check revision 1 and attempt Save
+    S-->>A: Reject the outdated Save
+    A->>S: Reload revision 2 and stage a fresh candidate
+    A->>S: Save tempo and mark together at revision 3
+    A->>S: Undo and save exact title-only bytes at revision 4
+    A->>S: Redo and save exact imported bytes at revision 5
+```
+
+The check verifies that the losing Save creates no receipt, and that the old proposal is refused after reload even if submitted with the new project revision. Undo restores the exact bytes from the second editor's Save. Even when those bytes match the import's base again, a proposal carrying the old project revision is stale. Redo restores the imported bytes, including the second editor's title and the later tempo change. A new SQLite connection reopens the final checkpoint. This reference example covers standalone Core and uses a temporary database.

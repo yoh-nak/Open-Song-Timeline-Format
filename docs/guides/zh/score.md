@@ -388,6 +388,8 @@ python examples/sdk/visit-note-window/read.py examples/sdk/visit-note-window/res
 
 核对预览记录的两个原始文件摘要后，可以生成独立的 Core 候选文件。 [生成并重新读取 Core 候选文件](../../../examples/sdk/musicxml-playback/README.md#tempo-import-staging)
 
+参考宿主在导入速度时会保留另一位编辑者保存的曲名，并通过撤销和重做恢复相应的保存状态。 [条件保存与撤销](../../../examples/sdk/musicxml-playback/README.md#tempo-import-save)
+
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
 
 <a id="exchange-plugin-state"></a>

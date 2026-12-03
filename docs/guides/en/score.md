@@ -388,6 +388,8 @@ Preview a tempo import into an existing Core score to see what can be added or r
 
 Generate a standalone Core candidate after checking both original files against the preview digests. [Generate and reopen a Core candidate](../../../examples/sdk/musicxml-playback/README.md#tempo-import-staging)
 
+See how the reference host preserves another editor's title during tempo import and restores both saved states with Undo and Redo. [Conditional Save and Undo](../../../examples/sdk/musicxml-playback/README.md#tempo-import-save)
+
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
 
 <a id="exchange-plugin-state"></a>
