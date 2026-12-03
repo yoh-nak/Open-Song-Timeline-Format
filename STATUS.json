@@ -32,8 +32,8 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "d1c5387e",
-    "status": "ostfp-native-redo-velocity-branch-replay-verified",
+    "baseCommit": "49b116c2",
+    "status": "ostfp-velocity-branch-reopen-process-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
     "verification": "JavaScript and Python SQLite examples verified explicit reload from the same storage, refusal of unsaved and stale revisions, no-op reload, projection failure preservation, notification of changed views, clearing Undo history, rejection of previously applied proposals and the next conditional save using the reloaded baseline. The native OSTFP conflict and cross-process examples also passed. Native DAW and plain-file save recovery remain open.",
     "ostfpReloadVerification": "JavaScript and Python independently reloaded an audio-bearing OSTFP, saved using the observed SQLite revision, adopted a newer storage revision for identical bytes without a project notice, and retained the local edit and winning package after a competing write. All ZIP member names and contents matched across both bindings for the saved, unsaved and winning artifacts.",
@@ -89,7 +89,8 @@
     "ostfpNativeUndoRedoProjectionRetryVerification": "The JavaScript and Python traces now match across 26 stages including failed and retried Undo and Redo. Windows VST3 title and harmony or sections Tools capture no new views on either failed restoration or any Save, and one per successful revision at 16, 17 and 18.",
     "ostfpNewEditRedoHistoryVerification": "After Undo of a saved scale, a VST3 velocity edit whose projection failed left scale Redo available in both SDKs. After returning to the same checkpoint, a freshly requested velocity edit committed, removed the previous Redo entry, saved matching packages across bindings and could itself be undone to the exact checkpoint.",
     "ostfpNativeVelocityBranchReplayVerification": "Both hosts' nine velocity-branch stages match. Native title and selected-note Tools captured once per committed revision. The note view changed from velocity 100 to 90 only at revision 21 and restored 100 at revision 22; projection failure, rejected old Redo and Save caused no reads.",
-    "next": "Open the saved velocity branch from a separate host process and issue fresh project subscriptions. Verify the reopened process preserves note velocity and WAV identity and denies any queued notices from the closed project instance."
+    "ostfpVelocityBranchReopenProcessVerification": "A separate Node host opened the saved velocity branch directly from SQLite while the first host still held its working session. The new title and note grants started at revision 1, rejected the first host's revision-21 notices and read requests, retained velocity 90 and matched the saved ZIP and resolved WAV identities without writing.",
+    "next": "Open each saved velocity branch under the other SDK in an independent reader process. Compare both handoffs on scoped views, ZIP and WAV identity, storage revision and predecessor grant rejection."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",

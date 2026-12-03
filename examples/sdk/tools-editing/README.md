@@ -107,6 +107,8 @@ The branch check attempts a new VST3 velocity edit after undoing the scale. An i
 
 The probe replays the branch with title and selected-note subscriptions. It checks one capture per committed revision and no extra captures when the edit fails, old Redo is rejected or the project is saved.
 
+Before the editor undoes the velocity change, `project-sync-reopen.mjs` opens the checkpoint in a separate Node process. It reports the note and title under fresh subscriptions, checks the bound WAV, and refuses the original session's notices and read requests. The reader leaves SQLite at the saved revision.
+
 ## Run a third-party host adapter
 
 Use the Windows build above. Implement a command that receives exactly three trailing arguments after any adapter options: the working project file, the case JSON, and an output directory. The directory is new for each case. Operate on the supplied projects only.

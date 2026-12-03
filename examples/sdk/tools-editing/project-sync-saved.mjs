@@ -910,6 +910,24 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     assert.equal(branchScore.tracks[0].clips[1].notes[0].velocity, 90);
     assert.deepEqual(branchScore.harmony.scales, score.harmony.scales);
     await verifyPackageEdit(branchPoint.bytes, branchSaved.bytes);
+    const branchAudio = (await inspectPackage(branchSaved.bytes)).resolveResource("production.json", "productionAsset", "source-audio");
+    const branchWitness = {
+      previousPid: process.pid, storageRevision: branchSaved.revision,
+      trackId: track.id, clipId: clip.id, noteId: noteIds[0],
+      notices: { title: replacement.notice(title.subscriptionId, 20), notes: replacement.notice(notesGrant.subscriptionId, 20) },
+    };
+    const reopener = fileURLToPath(new URL("./project-sync-reopen.mjs", import.meta.url));
+    const branchReport = JSON.parse(execFileSync(process.execPath, [reopener, database, storageKey], {
+      input: JSON.stringify(branchWitness), encoding: "utf8", timeout: 20_000,
+    }));
+    assert.equal(branchReport.storageRevision, branchSaved.revision);
+    assert.deepEqual(branchReport.packageIdentity, await branchSaved.bytes.identify());
+    assert.deepEqual(branchReport.audioIdentity, await branchAudio.identify());
+    for (const [scope, notice] of Object.entries(branchWitness.notices)) {
+      assert.notEqual(branchReport.subscriptions[scope].id, notice.subscriptionId);
+      assert.equal(branchReport.subscriptions[scope].revision, 1);
+      assert.deepEqual(branchReport.subscriptions[scope].value, decode(replacement.read(notice.subscriptionId, 21).view));
+    }
     assert.equal(replacement.undo(), 22);
     await captureBranch("branch-velocity-undo", 21, true);
     assert.equal(await replacement.save(), 22);
@@ -934,6 +952,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: Windows VST3 captured only after successful Undo and Redo, once per committed revision");
     console.log("PASS: a failed VST3 velocity edit preserved the old scale Redo; the committed edit replaced the Redo branch");
     console.log("PASS: the VST3 notes Tool read the velocity edit and its Undo; failed and rejected operations caused no reads");
+    console.log("PASS: a separate host reopened the saved note and WAV with fresh grants and rejected old notices");
     console.log("PASS: the projection failure and Saves caused no VST3 reads; retry and Undo refreshed both connected Tools once");
     console.log("PASS: both VST3 Tools captured once per committed Redo, reload, edit and Undo, and never during Save or conflict");
     console.log("PASS: delayed and duplicate reload/edit notices caused one capture at the latest revision in both VST3 Tools");

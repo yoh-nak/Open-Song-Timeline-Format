@@ -415,6 +415,8 @@ The hosts also verify a new edit after Undo. At revision 18, a VST3 velocity pro
 
 The nine stages of this branch are replayed with one title Tool and one selected-note Tool. The selected note's view stays at velocity 100 until revision 21, shows 90 through the rejected scale Redo and Save, and returns to 100 at revision 22. The Tool captures once per committed revision, including scale Redo and Undo where the selected note's velocity happens to stay the same.
 
+An independent reference host also opens the saved velocity edit directly from SQLite before the saving host undoes it. The reopened host starts its own title and note subscriptions at revision 1. It checks the saved note and resolved WAV, rejects the preceding project's subscription IDs, and keeps the SQLite revision unchanged.
+
 ```mermaid
 sequenceDiagram
     participant Host as OSTF host
@@ -558,6 +560,19 @@ sequenceDiagram
     Host-->>Tool: Publish velocity 90
     Host->>History: Undo the velocity edit
     Host-->>Tool: Publish restored velocity 100
+```
+
+```mermaid
+sequenceDiagram
+    participant Editor as Saving host
+    participant Store as SQLite
+    participant Reader as Independent host
+    Editor->>Store: Save OSTFP with note velocity 90
+    Reader->>Store: Read the saved checkpoint
+    Store-->>Reader: Return OSTFP and storage revision
+    Note over Reader: Verify note and WAV, issue title and note grants at revision 1
+    Editor-->>Reader: Deliver a notice from the original subscription
+    Note over Reader: Reject the old subscription
 ```
 
 ### Verify a queued notice across a subscription change

@@ -179,4 +179,6 @@ Una edición de velocidad fallida tras deshacer mantiene disponible la opción d
 
 La vista VST3 de la nota lee velocidad 90 al confirmarse la edición y 100 tras deshacer. Una operación rechazada o un guardado no provoca lecturas adicionales.
 
+Un proceso independiente abre el OSTFP guardado, verifica la nota y el WAV, y emite nuevas suscripciones. Descarta los avisos de la sesión que guardó el archivo.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

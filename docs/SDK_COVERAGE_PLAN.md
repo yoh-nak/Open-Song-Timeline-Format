@@ -142,6 +142,8 @@ Both hosts preserve the pending scale Redo after a failed VST3 velocity edit. A 
 
 In the nine-stage replay of the new history branch, one native Tool reads the title and one reads the selected note. Failed edit, rejected Redo and Save cause no reads. The note view shows velocity 90 at revision 21 and 100 after Undo at revision 22.
 
+An independent Node host opens the saved velocity edit directly from SQLite. It verifies the package and resolved WAV identities, starts both views at revision 1, and rejects read requests and notices from the saving host's subscriptions.
+
 The local Node.js IPC example verifies that independent editor and effect clients reject old views while retaining their read scopes. After a conditional Save, a new manager reopens the exact audio-bearing OSTFP and issues fresh subscriptions. [Independent participant example](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
 
 The optional cross-language exercise opens the JavaScript checkpoint in Python. A competing JavaScript save blocks Python's stale attempt. Python discards and reloads with manager approval, then saves against the newer storage revision. A new JavaScript manager verifies the three committed Save receipts, the absent receipt for the rejected Save, title and timing views, and the archive and resolved WAV identities. [Cross-language handoff](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
