@@ -57,26 +57,6 @@ jobs:
           python tools/render_reader_editions.py check tools/reader_catalog
           python tools/check_reader_editions.py
 
-      - name: Verify offline DAW tempo diagnostics
-        id: tempo-diagnostics
-        if: runner.os == 'Linux'
-        env:
-          PYTHONPATH: sdk/python/src
-        run: |
-          fixture="$RUNNER_TEMP/ostf-tempo-diagnostics"
-          report="$RUNNER_TEMP/ostf-tempo-diagnostic-report.json"
-          python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py "$fixture"
-          python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py "$fixture" --check > "$report"
-
-      - name: Retain DAW tempo diagnostic report
-        if: ${{ !cancelled() && (steps.tempo-diagnostics.outcome == 'success' || steps.tempo-diagnostics.outcome == 'failure') }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: ostf-tempo-diagnostic-report
-          path: ${{ runner.temp }}/ostf-tempo-diagnostic-report.json
-          if-no-files-found: warn
-          retention-days: 14
-
       - name: Verify recorded distribution evidence
         id: distribution-evidence
         run: |
@@ -133,6 +113,36 @@ jobs:
           name: ostf-edition-source
           path: ${{ steps.edition-source.outputs.directory }}
           if-no-files-found: error
+          retention-days: 14
+
+  tempo-diagnostics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.9'
+      - name: Verify offline DAW tempo diagnostics
+        id: tempo-diagnostics
+        env:
+          PYTHONPATH: sdk/python/src
+        run: |
+          python tools/bootstrap_baseline.py
+          fixture="$RUNNER_TEMP/ostf-tempo-diagnostics"
+          report="$RUNNER_TEMP/ostf-tempo-diagnostic-report.json"
+          python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py "$fixture"
+          python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py "$fixture" --check > "$report"
+
+      - name: Retain DAW tempo diagnostic report
+        if: ${{ !cancelled() && (steps.tempo-diagnostics.outcome == 'success' || steps.tempo-diagnostics.outcome == 'failure') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ostf-tempo-diagnostic-report
+          path: ${{ runner.temp }}/ostf-tempo-diagnostic-report.json
+          if-no-files-found: warn
           retention-days: 14
 
   native-candidate:

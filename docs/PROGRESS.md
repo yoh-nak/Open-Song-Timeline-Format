@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CIを止めていたAPI用例へのリンクを修正
+
+developの42edd05eを対象にしたGitHub Actionsの実行47231389051は、3 OSすべてでTypeScriptのAPIリファレンスの鮮度チェックが失敗した。用例の呼び出し位置が移動していたため、TypeScript・JavaScriptの2ページを再生成した。ローカルでAPI索引とDAW診断6例が通過した。DAW診断は配布検証とは独立したUbuntuジョブへ移し、それぞれの結果が確認できるようにした。別途、ローカルの多言語資料チェックでは進捗追記前の翻訳カタログに4990件の欠落があった。次は診断ジョブの出力を確認し、翻訳カタログを補う。独立DAWは未検証で、正式リリースは保留。 [修正前のCI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47231389051)
+
 ## developのCIで診断再現データを照合
 
 developの35abf899から、既存のSDK検証のUbuntuジョブに、6種類のDAW診断を生成・照合してJSONを保存する工程を追加した。同じコマンドをローカルで実行し、6例が通過した。対象は合成データで、独立DAWは未検証。正式リリースは保留。次はGitHub Actionsの診断結果を確認し、実DAWの書き出しが利用できれば48 kHzの依頼で照合する。 [診断再現データの使い方](../examples/sdk/musicxml-playback/README.md#diagnostic-fixture)
