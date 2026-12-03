@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存の確定待ちとロールバックを別接続から検証
+
+developの91053863から、`examples/sdk/tools-editing/project-sync-saved.mjs` にSQLiteの読み取りを開いたまま別プロセスで保存するケースを追加した。NodeとPythonの書き込みが確定を待つ間は、既存の読み取り接続に元のOSTFPが見え、新しい保存記録は現れなかった。確定後は新しいOSTFPと同じ改訂の保存記録がそろい、ロック待ちがタイムアウトしてロールバックした後は元のOSTFPと改訂が維持された。Windows VST3の音声付きOSTFPとCore単体の試験が通過した。WALモードと第三者DAWは未検証。正式リリースは保留。次は同じ操作IDと同じ提出データで独立した保存プロセスを同時に起動し、保存改訂が1回だけ進み、同じ保存記録が返ることを照合する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## 同じOSTFPを別の保存操作が確定した場合を検証
 
 developの176dd212を起点に、音声付きOSTFPの参照試験へ競合ケースを追加した。書き込み前に中断した操作と、同じバイト列を保存した別プロセスの操作を比較し、保存記録は後者だけに作られることを確認した。中断した操作を古い保存改訂で再試行すると競合になり、先に保存された改訂とZIPは維持された。Windows VST3のCore単体と音声付きOSTFPのJavaScript・Python併用試験が通過した。第三者DAWは未検証で、正式リリースは保留。次は `examples/sdk/tools-editing/project-sync-saved.mjs` と `project_sync_reload.py` で、別接続が書き込みトランザクションの確定前、確定後、ロールバック後に何を読み取れるかを照合する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

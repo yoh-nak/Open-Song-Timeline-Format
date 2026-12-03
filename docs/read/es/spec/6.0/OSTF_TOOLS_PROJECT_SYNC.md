@@ -200,4 +200,6 @@ Si el proceso termina antes de escribir, la consulta no encuentra un recibo y el
 
 Si otro proceso guarda un OSTFP idéntico con su propio ID de operación, solo esa operación tiene recibo. Reintentar la operación interrumpida con la revisión anterior devuelve un conflicto y conserva el OSTFP ya guardado.
 
+En la prueba de referencia con SQLite, un lector que ya está activo ve el OSTFP anterior y ningún recibo nuevo mientras el escritor espera la confirmación. Tras confirmar, una nueva lectura obtiene el OSTFP actualizado y su recibo con la misma revisión. Si se agota el tiempo de espera y se revierte la transacción, se conserva el OSTFP anterior y no hay un recibo nuevo.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

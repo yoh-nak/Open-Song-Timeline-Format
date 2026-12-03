@@ -129,6 +129,8 @@ The example also interrupts before the SQLite write. The lookup finds no receipt
 
 On a separate checkpoint, another writer saves the exact same OSTFP with a different operation ID. Check that only its receipt exists. The interrupted operation still has no receipt, and retrying it against the previous revision leaves the winning revision and ZIP intact.
 
+The Windows OSTFP command with a Python executable also checks the commit boundary for Node and Python writers. An open read transaction prevents the writer from acquiring the SQLite lock it needs to commit. Releasing the reader lets a fresh read see the updated OSTFP and receipt. Holding the transaction until the writer times out preserves the previous OSTFP and leaves no new receipt. The example runs both cases automatically with the default rollback journal.
+
 ## Run a third-party host adapter
 
 Use the Windows build above. Implement a command that receives exactly three trailing arguments after any adapter options: the working project file, the case JSON, and an output directory. The directory is new for each case. Operate on the supplied projects only.

@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFile, execFileSync, spawnSync } from "node:child_process";
 import { mkdir, mkdtemp, readFile, readdir, rm, rmdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import {
   ByteSequence, ExternalOstfSession, ProjectSyncClient, SdkError, encodeDraftScaleContext, encodeDraftToolProposalRequest,
@@ -384,6 +386,77 @@ async function verifyReloadBaseline(storage, descriptor) {
 async function scaleRequest(artifact, descriptor) {
   const context = readDraftScaleContext((await scoreOf(artifact)).copyBytes(), limit, startTick, endTick);
   return encodeDraftToolProposalRequest(hostOffer, descriptor, target, features, operation, encodeDraftScaleContext(context));
+}
+
+async function verifySaveAtCommitBoundary(database, storage, baseline, proposed, witness, writerRuntime, allowCommit) {
+  const { name, command, args } = writerRuntime;
+  const key = `${name}-reader-during-${allowCommit ? "commit" : "rollback"}`;
+  const operationId = "save-title-under-reader-lock";
+  const { state, revision } = await storage.replace(key, undefined, baseline);
+  assert.equal(state, "saved");
+  const proposedIdentity = await proposed.identify();
+  const reader = new DatabaseSync(database, { readOnly: true });
+  const probe = new DatabaseSync(database, { readOnly: true });
+  let writer;
+  try {
+    assert.equal(reader.prepare("PRAGMA journal_mode").get().journal_mode, "delete");
+    const checkpointSql = "SELECT CAST(revision AS TEXT) AS revision, data FROM ostf_checkpoints WHERE namespace = ?";
+    const checkpoint = reader.prepare(checkpointSql);
+    const receipt = reader.prepare("SELECT revision FROM ostf_checkpoint_receipts WHERE namespace = ? AND operation_id = ?");
+    const assertOriginalSnapshot = () => {
+      const row = checkpoint.get(key);
+      assert.equal(row.revision, revision);
+      assert.deepEqual(row.data, baseline.copyBytes());
+      assert.equal(receipt.get(key, operationId), undefined);
+    };
+    reader.exec("BEGIN");
+    assertOriginalSnapshot();
+    const probeCheckpoint = probe.prepare(checkpointSql);
+
+    writer = new Promise(resolveWriter => {
+      const child = execFile(command, [...args, database, key], { encoding: "utf8", timeout: 20_000 },
+        (error, stdout, stderr) => resolveWriter({ error, stdout, stderr }));
+      child.stdin.on("error", () => { /* The process result carries the failure. */ });
+      child.stdin.end(JSON.stringify({ ...witness, mode: "save", storageRevision: revision, operationId,
+        expectedPackageIdentity: proposedIdentity }));
+    });
+    // With a rollback journal, SQLite blocks new readers when the writer tries to commit.
+    const deadline = performance.now() + 4000;
+    for (;;) {
+      try {
+        probeCheckpoint.get(key);
+      } catch (error) {
+        if (error.errcode !== 5) throw error;
+        break;
+      }
+      assert.ok(performance.now() < deadline, "Writer did not reach the SQLite commit lock");
+      await delay(10);
+    }
+    assertOriginalSnapshot();
+    if (allowCommit) reader.exec("COMMIT");
+    const result = await writer;
+    if (!allowCommit) reader.exec("COMMIT");
+
+    const stored = await storage.read(key);
+    const savedReceipt = await storage.readSaveReceipt(key, revision, proposedIdentity, operationId);
+    if (allowCommit) {
+      assert.ifError(result.error);
+      assert.equal(JSON.parse(result.stdout).saved.revision, stored.revision);
+      assert.notEqual(stored.revision, revision);
+      assert.deepEqual(stored.bytes.copyBytes(), proposed.copyBytes());
+      assert.deepEqual(savedReceipt, { state: "saved", revision: stored.revision });
+    } else {
+      assert.equal(result.error?.code, 1, result.stderr);
+      assert.match(result.stderr, /database is locked/u);
+      assert.equal(stored.revision, revision);
+      assert.deepEqual(stored.bytes.copyBytes(), baseline.copyBytes());
+      assert.equal(savedReceipt, undefined);
+    }
+  } finally {
+    reader.close();
+    probe.close();
+    await writer;
+  }
 }
 
 async function verifyReconnectedProposal(storage, artifact, descriptor, invokeProbe) {
@@ -1018,6 +1091,15 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     assert.equal(afterStaleRetry.revision, competingCheckpoint.revision);
     assert.deepEqual(afterStaleRetry.bytes.copyBytes(), competingCheckpoint.bytes.copyBytes());
 
+    const commitWriters = [{ name: "javascript", command: process.execPath, args: [reopener] }];
+    if (python) commitWriters.push({ name: "python", command: writerCommand, args: writerArgs });
+    for (const runtime of commitWriters) {
+      for (const allowCommit of [true, false]) {
+        await verifySaveAtCommitBoundary(database, storage, reopenBaseline.bytes, winnerAfterHandoff.bytes,
+          saveWitness, runtime, allowCommit);
+      }
+    }
+
     await captureBranch("handoff-external-save", 23, false);
     assert.equal(replacement.undo(), 24);
     await captureBranch("handoff-local-undo", 23, true);
@@ -1099,6 +1181,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: read-only receipt recovery confirmed the committed Save after the child exited without a response");
     console.log("PASS: interruption before the write returned no receipt or storage change; only explicit retry created a checkpoint");
     console.log("PASS: an identical OSTFP saved by another operation left the interrupted operation unconfirmed and its stale retry conflicted");
+    console.log("PASS: a reader saw the previous OSTFP and no receipt during commit contention; both appeared after commit and neither after rollback");
     console.log("PASS: explicit conflict reload restored the saved velocity and let the original host save a later title");
     console.log("PASS: a separate reader recovered the reopened host's earlier receipt without changing the latest package");
     console.log("PASS: native title and note Tools captured the handoff reload and later edit once each; failed operations and Saves caused no capture");

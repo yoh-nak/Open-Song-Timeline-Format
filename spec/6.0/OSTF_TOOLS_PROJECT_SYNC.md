@@ -452,6 +452,29 @@ sequenceDiagram
     Note over Store: Preserve the revision, OSTFP and receipt from B
 ```
 
+The SQLite reference test holds an existing read transaction open while a separate writer tries to commit the changed OSTFP and its receipt. The reader still sees the previous saved bytes and no receipt for the pending operation. When the reader ends its transaction before the writer's timeout, a fresh read sees the new OSTFP and its receipt for the same storage revision. When the writer times out and rolls back, a fresh read sees the original OSTFP and no receipt. The test uses SQLite's rollback journal on Windows and runs both SDK writers.
+
+```mermaid
+sequenceDiagram
+    participant Reader as Existing read connection
+    participant Store as SQLite
+    participant Writer as Independent writer
+    Reader->>Store: Hold a read transaction at revision N
+    Writer->>Store: Write edited OSTFP and receipt, then wait to commit
+    Reader->>Store: Read again in the same transaction
+    Store-->>Reader: Existing read sees revision N and no new receipt
+    alt Reader finishes before the write timeout
+        Reader->>Store: End the read transaction
+        Store-->>Writer: Commit both at revision N+1
+        Reader->>Store: Read the latest checkpoint and receipt
+        Store-->>Reader: Fresh read sees the edited OSTFP and its receipt
+    else Writer times out while the reader still holds its transaction
+        Store-->>Writer: Commit fails and the writer rolls back
+        Reader->>Store: End the read transaction and read again
+        Store-->>Reader: Fresh read sees revision N and no new receipt
+    end
+```
+
 ```mermaid
 sequenceDiagram
     participant Host as OSTF host

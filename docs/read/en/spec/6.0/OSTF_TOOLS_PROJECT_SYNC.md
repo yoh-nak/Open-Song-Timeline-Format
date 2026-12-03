@@ -193,4 +193,6 @@ If the writer exits before the write, the lookup finds no receipt and the saved 
 
 If another process saves the exact same OSTFP using its own operation ID, only that operation has a receipt. Retrying the interrupted operation with the old storage revision returns a conflict and preserves the winning OSTFP.
 
+In the SQLite reference test, an existing reader sees the previous OSTFP and no new receipt while the writer is waiting to commit. After a successful commit, a fresh read sees the new OSTFP and its receipt at the same storage revision. After a timeout and rollback, the original OSTFP remains and there is no new receipt.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.
