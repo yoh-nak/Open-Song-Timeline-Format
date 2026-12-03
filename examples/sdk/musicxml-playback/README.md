@@ -673,3 +673,5 @@ The version-1 fixture exports six synthetic 12 kHz captures. Each directory cont
 `--check` runs the capture verifier for every exported case. It checks that each returns the expected exit status, leaves stdout empty and writes one JSON diagnostic with the required fields on stderr. The fixture checker returns one report on stdout. It exits with status 1 when a case differs, including when a defect has been repaired and the verifier now succeeds.
 
 `--check` を付けると、全例の結果を1つのJSONで取得できます。期待したエラーが出ない例が1つでもある場合は終了コードが1になります。
+
+The Ubuntu job in the develop SDK conformance workflow runs this check and retains the JSON as `ostf-tempo-diagnostic-report`. The cases use the synthetic reference capture.

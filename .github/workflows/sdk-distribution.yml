@@ -57,6 +57,26 @@ jobs:
           python tools/render_reader_editions.py check tools/reader_catalog
           python tools/check_reader_editions.py
 
+      - name: Verify offline DAW tempo diagnostics
+        id: tempo-diagnostics
+        if: runner.os == 'Linux'
+        env:
+          PYTHONPATH: sdk/python/src
+        run: |
+          fixture="$RUNNER_TEMP/ostf-tempo-diagnostics"
+          report="$RUNNER_TEMP/ostf-tempo-diagnostic-report.json"
+          python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py "$fixture"
+          python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py "$fixture" --check > "$report"
+
+      - name: Retain DAW tempo diagnostic report
+        if: ${{ !cancelled() && (steps.tempo-diagnostics.outcome == 'success' || steps.tempo-diagnostics.outcome == 'failure') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ostf-tempo-diagnostic-report
+          path: ${{ runner.temp }}/ostf-tempo-diagnostic-report.json
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Verify recorded distribution evidence
         id: distribution-evidence
         run: |
