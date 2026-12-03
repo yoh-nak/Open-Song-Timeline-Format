@@ -7,7 +7,7 @@ import { requireCandidateMetadataExtensionReview } from "./core.js";
 import { validateNativeOstfpHistory } from "./native-history.js";
 import { inspectBoundCandidateSessionSnapshot, inspectBoundDraftSessionSnapshot, inspectBoundScorePerformancePlanRoute, inspectPlanParts, inspectTimedPlayingRoles, preparedSessionCandidateFamily, preparedSessionCandidateVersion } from "./native-session.js";
 import { buildPackageEvidence, candidatePackageEvidenceFamily, candidatePackageEvidenceVersion, packageEvidenceFamily, packageEvidenceVersion, verifyPackageEvidenceMember, type PackageEvidenceRole } from "./package-evidence.js";
-import { appendValidatedRootArrayMember } from "./json.js";
+import { appendValidatedRootArrayMember, validatedDecimalArrayFieldRatios } from "./json.js";
 
 import type { ArtifactIdentity } from "./index.js";
 import { insertValidatedNestedString, omitValidatedRootArrayItems, parseJson, removeValidatedNestedString, replaceValidatedArrayScalars, replaceValidatedNestedString, rewriteValidatedObjectArray } from "./json.js";
@@ -1333,14 +1333,18 @@ export function bpmFraction(bpm: number): FrameFraction {
   return shift >= 0 ? [significand << BigInt(shift), 1n] : [significand, 1n << BigInt(-shift)];
 }
 
-export function sourceTempos(score: RecordValue, spend?: () => void): TempoPoint[] | null {
+export function sourceTempos(score: RecordValue, spend?: () => void, source?: ByteSequence): TempoPoint[] | null {
   const points: TempoPoint[] = [];
   let previous = -1;
+  const ratios = source === undefined ? undefined
+    : validatedDecimalArrayFieldRatios(source.copyBytes(), "timeline", "tempoChanges", "bpm");
   for (const tempo of records(record(score.timeline).tempoChanges)) {
     spend?.();
     if (!integerIn(tempo.at, 0, Number.MAX_SAFE_INTEGER) || tempo.at <= previous ||
         typeof tempo.bpm !== "number" || !Number.isFinite(tempo.bpm) || tempo.bpm <= 0 || tempo.bpm > 1000) return null;
-    points.push({ at: tempo.at, bpm: bpmFraction(tempo.bpm) });
+    const ratio = ratios?.next();
+    if (ratio?.done) invalid("Expected an original BPM token.");
+    points.push({ at: tempo.at, bpm: ratio === undefined ? bpmFraction(tempo.bpm) : ratio.value });
     previous = tempo.at;
   }
   return points;
@@ -1951,7 +1955,7 @@ class AudioTransitionError extends SdkError {
 function validateAudioCompMaps(
   group: RecordValue, bounds: readonly [number, number], takes: ReadonlyMap<string, RecordValue>,
   regions: ReadonlyMap<string, RecordValue>, assets: ReadonlyMap<string, RecordValue>, spend: () => void,
-  score: RecordValue, cropChecks: OstfpAudioCropCheck[],
+  score: RecordValue, cropChecks: OstfpAudioCropCheck[], scoreBytes: ByteSequence,
 ): void {
   let tempos: TempoPoint[] | null | undefined;
   const candidates = new Map<string, string>();
@@ -2194,7 +2198,7 @@ function validateAudioCompMaps(
           status = (BigInt(region.sourceStartFrame as number) - frame) * duration === count * offset &&
             BigInt(region.sourceFrameCount as number) * duration === count * BigInt(end - start) ? "exact" : "differs";
         } else if (candidate.playbackMode === "native") {
-          if (tempos === undefined) tempos = sourceTempos(score, spend);
+          if (tempos === undefined) tempos = sourceTempos(score, spend, scoreBytes);
           const ppq = score.ppq;
           if (!integerIn(ppq, 1, 960000)) invalid("Invalid Score PPQ.");
           const asset = assets.get(requiredString(candidate.sourceAssetId));
@@ -2228,7 +2232,8 @@ function validateAudioCompMaps(
 
 function resolveAudioVisit(
   score: RecordValue, production: RecordValue, playback: OstfpPlaybackInspection,
-  plan: RecordValue, visit: RecordValue, maxChecks: number, assets: ReadonlyMap<string, RecordValue>, visitTick?: number,
+  plan: RecordValue, visit: RecordValue, maxChecks: number, assets: ReadonlyMap<string, RecordValue>,
+  scoreBytes: ByteSequence, visitTick?: number,
 ): OstfpAudioVisitInspection {
   if (!integerIn(maxChecks, 0, Number.MAX_SAFE_INTEGER)) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Invalid Visit intersection limit.");
@@ -2292,7 +2297,7 @@ function resolveAudioVisit(
     ranges.push(bounds);
     groupRangesByChannel.set(channelId, ranges);
     checkAnchor(group, bounds);
-    validateAudioCompMaps(group, bounds, indexTakes(group, spend), regionIndex, assets, spend, score, cropChecks);
+    validateAudioCompMaps(group, bounds, indexTakes(group, spend), regionIndex, assets, spend, score, cropChecks, scoreBytes);
     const overlaps = segments.some((segment) => intersect(bounds, segment) !== null);
     const overrides = savedVisitCompOverrides(score, group, bounds, overrideRanges, spend);
     const compIds = new Set<string>();
@@ -2381,7 +2386,7 @@ function resolveAudioVisit(
           endNumerator: (base + width * BigInt(regionEndOffsetTicks)).toString(),
         });
       } else if (region.playbackMode === "native") {
-        if (tempos === undefined) tempos = sourceTempos(score);
+        if (tempos === undefined) tempos = sourceTempos(score, undefined, scoreBytes);
         const ppq = score.ppq;
         if (!integerIn(ppq, 1, 960000)) invalid("Invalid Score PPQ.");
         phase = nativePhase(frame, count, assets.get(assetId), ppq, tempos, bounds[0], slice.startTick, slice.endTick, spend);
@@ -3787,7 +3792,8 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
               spend();
               const bounds = visitTickRange(group.startTick, group.durationTicks);
               const cropChecks: OstfpAudioCropCheck[] = [];
-              validateAudioCompMaps({ ...group, comps: [comp] }, bounds, takes, regionIndex, assets, spend, scoreRoot, cropChecks);
+              validateAudioCompMaps({ ...group, comps: [comp] }, bounds, takes, regionIndex, assets, spend, scoreRoot, cropChecks,
+                scoreMember.data);
               for (const cropCheck of cropChecks) {
                 const subjectId = cropCheck.outputRegionId;
                 const pointer = `/audioRegions/${regionPositions.get(subjectId)!}`;
@@ -3831,7 +3837,8 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
       }
       const assets = registries.get(path)!.resources;
       const finite = finiteVisit(scoreRoot, planId, visitId);
-      const visit = resolveAudioVisit(scoreRoot, productionDocument, playback, finite.plan, finite.visit, maxChecks, assets, visitTick);
+      const visit = resolveAudioVisit(scoreRoot, productionDocument, playback, finite.plan, finite.visit, maxChecks, assets,
+        scoreMember.data, visitTick);
       const point = visitPointAt(visit.segments, visitTick);
       const at = resolvePlaybackAt(point.sourceTick, productionDocument, routingIndex, productionRouting,
         playback, storedRenderers, dspDocument, resourceUseInspections, assets,
@@ -3922,7 +3929,8 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
         throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Audio Visit inspection requires Production.");
       }
       const finite = finiteVisit(scoreRoot, planId, visitId);
-      return resolveAudioVisit(scoreRoot, productionDocument, playback, finite.plan, finite.visit, maxChecks, registries.get(path)!.resources);
+      return resolveAudioVisit(scoreRoot, productionDocument, playback, finite.plan, finite.visit, maxChecks,
+        registries.get(path)!.resources, scoreMember.data);
     },
     inspectProductionDeviceChain(channelId: string) {
       const channel = routingIndex?.channels.get(channelId);
@@ -5860,7 +5868,7 @@ function collectMusicalScoreEditReviews(
                 if (records(group.comps).length) {
                   const cropChecks: OstfpAudioCropCheck[] = [];
                   validateAudioCompMaps(group, [startTick, startTick + durationTicks], takes, regionsById, assetsById,
-                    () => {}, score, cropChecks);
+                    () => {}, score, cropChecks, inspection.score.original);
                   if (cropChecks.some(check => check.status !== "exact" || check.gainStatus !== "exact" || check.fadeStatus !== "exact")) {
                     invalid("Production Comp output must match its source frames, gain and fades.");
                   }

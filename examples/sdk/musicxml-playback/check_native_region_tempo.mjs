@@ -48,6 +48,11 @@ async function observe(label) {
     secondsDenominator);
   const frameEnd = fraction(BigInt(phase.end.numerator), BigInt(phase.end.denominator));
   assert.equal(frameEnd, expectedEnd);
+  const point = project.inspectVisitPlayback("soundcheck", "first-visit", 960, 1000).visit.slices[0].phase;
+  assert.equal(point.status, "integrated");
+  assert.equal(fraction(BigInt(point.start.numerator), BigInt(point.start.denominator)),
+    fraction(BigInt(region.sourceStartFrame) * secondsDenominator + 60000n * BigInt(960 - region.startTick) * waveRate,
+      secondsDenominator));
   const tail = durationNumerator * waveRate - secondsDenominator * BigInt(region.sourceFrameCount);
   return {
     startSeconds: fraction(60000n * BigInt(region.startTick), secondsDenominator),
@@ -60,6 +65,13 @@ async function observe(label) {
   };
 }
 
-const [original, slower] = await Promise.all(["original", "slower"].map(observe));
+const [original, slower, decimal] = await Promise.all(["original", "slower", "decimal"].map(observe));
 assert.equal(original.wavSha256, slower.wavSha256);
-console.log(JSON.stringify({ original, slower }));
+assert.equal(original.wavSha256, decimal.wavSha256);
+const cropProject = await openProject(await readFile(join(directory, "crop.ostfp")), limits);
+const [cropCheck] = cropProject.inspectAudioVisit("soundcheck", "first-visit", 1000).cropChecks;
+assert.equal(cropCheck.status, "exact");
+const frames = [cropCheck.idealFrameRange.start, cropCheck.idealFrameRange.end]
+  .map(point => fraction(BigInt(point.numerator), BigInt(point.denominator)));
+assert.deepEqual(frames, ["4400", "5600"]);
+console.log(JSON.stringify({ original, slower, decimal, crop: { idealSourceFrames: frames, status: cropCheck.status } }));

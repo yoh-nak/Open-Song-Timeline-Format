@@ -175,7 +175,11 @@ function decimalRatioAt(decoded: string, path: readonly (string | number)[]): re
     else if (typeof part === "string" && token[0] === "{") token = objectFieldToken(decoded, token.index, part);
     else throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid path to a JSON number.");
   }
-  const match = /^(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/u.exec(token[0]);
+  return decimalTokenRatio(token[0]);
+}
+
+function decimalTokenRatio(token: string): readonly [bigint, bigint] {
+  const match = /^(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/u.exec(token);
   if (!match) throw new SdkError("SDK.INVALID_STRUCTURE", "Selected JSON value must be a number.");
   const fraction = match[3] ?? "";
   const digits = match[2]! + fraction;
@@ -185,6 +189,18 @@ function decimalRatioAt(decoded: string, path: readonly (string | number)[]): re
   }
   const coefficient = BigInt(match[1]! + digits);
   return scale >= 0 ? [coefficient * 10n ** BigInt(scale), 1n] : [coefficient, 10n ** BigInt(-scale)];
+}
+
+/** Read exact numbers in a validated object array in source order. */
+export function* validatedDecimalArrayFieldRatios(
+  source: Uint8Array, owner: string, array: string, field: string,
+): Generator<readonly [bigint, bigint], void> {
+  const decoded = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(source);
+  const parent = objectFieldToken(decoded, 0, owner);
+  const opening = objectFieldToken(decoded, parent.index, array);
+  for (const row of arrayValueTokens(decoded, opening)) {
+    yield decimalTokenRatio(objectFieldToken(decoded, row.index, field)[0]);
+  }
 }
 
 export function omitValidatedRootArrayItems(

@@ -16,6 +16,7 @@ from typing import Callable, Generic, Iterable, Literal, Mapping, Sequence, Type
 from . import ArtifactIdentity, ByteSequence, Diagnostic, MAX_SAFE_INTEGER, SdkError
 from ._core import CoreInspection, CoreSubtitleEditPreview, CoreSubtitlePresenceEditPreview, CoreTitleEditPreview, add_core_subtitle, preview_core_subtitle_addition, preview_core_subtitle_edit, preview_core_subtitle_removal, preview_core_title_edit, remove_core_subtitle, replace_core_subtitle, replace_core_title
 from ._json import _append_validated_root_array_member, _insert_validated_nested_string, _omit_validated_root_array_items, _remove_validated_nested_string, _replace_validated_array_scalars, _replace_validated_nested_string, _rewrite_validated_object_array, parse_json
+from ._json import _validated_decimal_array_field_ratios
 from ._package_evidence import (CANDIDATE_PACKAGE_EVIDENCE_FAMILY, CANDIDATE_PACKAGE_EVIDENCE_VERSION,
                                 PACKAGE_EVIDENCE_FAMILY, PACKAGE_EVIDENCE_VERSION, build_package_evidence,
                                 verify_package_evidence_member)
@@ -1568,9 +1569,13 @@ def _inspect_stored_renderers(
     return OstfpStoredRenderersInspection(tuple(native_states), tuple(alternatives))
 
 
-def _source_tempos(score: dict[str, object], spend: Callable[[], None] | None = None) -> list[tuple[int, Fraction]] | None:
+def _source_tempos(
+    score: dict[str, object], spend: Callable[[], None] | None = None, *, source: ByteSequence | None = None,
+) -> list[tuple[int, Fraction]] | None:
     points: list[tuple[int, Fraction]] = []
     previous = -1
+    ratios = (_validated_decimal_array_field_ratios(source.copy_bytes(), "timeline", "tempoChanges", "bpm")
+              if source is not None else None)
     for tempo in _records(_record(score.get("timeline")).get("tempoChanges")):
         if spend is not None:
             spend()
@@ -1579,7 +1584,7 @@ def _source_tempos(score: dict[str, object], spend: Callable[[], None] | None = 
                 or not isinstance(bpm, float) or not 0 < bpm <= 1000):
             return None
         previous = int(at)
-        points.append((previous, Fraction(bpm)))
+        points.append((previous, Fraction(*next(ratios)) if ratios is not None else Fraction(bpm)))
     return points
 
 
@@ -2223,7 +2228,7 @@ class _AudioTransitionError(SdkError):
 def _validate_audio_comp_maps(
     group: dict[str, object], bounds: tuple[int, int], takes: dict[str, dict[str, object]],
     regions: dict[str, dict[str, object]], assets: dict[str, dict[str, object]], spend: Callable[[], None],
-    score: dict[str, object], crop_checks: list[OstfpAudioCropCheck],
+    score: dict[str, object], crop_checks: list[OstfpAudioCropCheck], score_bytes: ByteSequence,
 ) -> None:
     tempos: list[tuple[int, Fraction]] | None = None
     tempo_indexed = False
@@ -2464,7 +2469,7 @@ def _validate_audio_comp_maps(
                     status = "exact" if same_start and same_rate else "differs"
                 elif candidate.get("playbackMode") == "native":
                     if not tempo_indexed:
-                        tempos = _source_tempos(score, spend)
+                        tempos = _source_tempos(score, spend, source=score_bytes)
                         tempo_indexed = True
                     ppq = score.get("ppq")
                     if not isinstance(ppq, float) or not _integer_in(ppq, 1, 960000):
@@ -2491,7 +2496,7 @@ def _validate_audio_comp_maps(
 def _inspect_audio_visit(
     score: dict[str, object], production: dict[str, object], playback: OstfpPlaybackInspection,
     plan: dict[str, object], visit: dict[str, object], max_checks: int, assets: dict[str, dict[str, object]],
-    visit_tick: int | None = None,
+    score_bytes: ByteSequence, visit_tick: int | None = None,
 ) -> OstfpAudioVisitInspection:
     if type(max_checks) is not int or not 0 <= max_checks <= MAX_SAFE_INTEGER:
         raise SdkError("SDK.INVALID_ARGUMENT", "Invalid Visit intersection limit.")
@@ -2555,7 +2560,9 @@ def _inspect_audio_visit(
         channel_id = _string(group.get("channelId"))
         group_ranges_by_channel.setdefault(channel_id, []).append(bounds)
         check_anchor(group, bounds, None)
-        _validate_audio_comp_maps(group, bounds, _index_takes(group, spend), region_index, assets, spend, score, crop_checks)
+        _validate_audio_comp_maps(
+            group, bounds, _index_takes(group, spend), region_index, assets, spend, score, crop_checks, score_bytes,
+        )
         overlaps = any(intersect(bounds, segment) is not None for segment in segments)
         overrides = _saved_visit_comp_overrides(score, group, bounds, override_ranges, spend)
         comp_ids: set[str] = set()
@@ -2646,7 +2653,7 @@ def _inspect_audio_visit(
                                      str(base + frame_count * end_offset))
             elif region.get("playbackMode") == "native":
                 if not tempo_indexed:
-                    tempos = _source_tempos(score)
+                    tempos = _source_tempos(score, source=score_bytes)
                     tempo_indexed = True
                 ppq = score.get("ppq")
                 if not isinstance(ppq, float) or not _integer_in(ppq, 1, 960000):
@@ -4054,7 +4061,9 @@ def _inspect_ostfp_members(
         if production_document is None or playback is None or production_path is None:
             raise SdkError("SDK.UNRESOLVED_RESOURCE", "Audio Visit inspection requires Production.")
         plan, visit = _finite_visit(score_root, plan_id, visit_id)
-        return _inspect_audio_visit(score_root, production_document, playback, plan, visit, max_checks, registries[production_path][1])
+        return _inspect_audio_visit(
+            score_root, production_document, playback, plan, visit, max_checks, registries[production_path][1], score_data,
+        )
 
     def inspect_live(group_id: str, manual: object, index: object, draw: object) -> OstfpLiveAudioInspection:
         if production_document is None or playback is None:
@@ -4086,7 +4095,7 @@ def _inspect_ostfp_members(
         assets = registries[production_path][1]
         plan, visit_record = _finite_visit(score_root, plan_id, visit_id)
         visit = _inspect_audio_visit(score_root, production_document, playback, plan, visit_record,
-                                    max_checks, assets, visit_tick)
+                                    max_checks, assets, score_data, visit_tick)
         segment_index, source_tick = _visit_point_at(visit.segments, visit_tick)
         at = _resolve_playback_at(source_tick, production_document, routing_index, production_routing,
                                   playback, stored_renderers, dsp_document, resource_use_inspections, assets,
@@ -4247,7 +4256,7 @@ def _inspect_ostfp_members(
                         bounds = _visit_tick_range(group.get("startTick"), group.get("durationTicks"))
                         crop_checks: list[OstfpAudioCropCheck] = []
                         _validate_audio_comp_maps(
-                            {**group, "comps": [comp]}, bounds, takes, region_index, assets, spend, score_root, crop_checks)
+                            {**group, "comps": [comp]}, bounds, takes, region_index, assets, spend, score_root, crop_checks, score_data)
                         for crop_check in crop_checks:
                             subject_id = crop_check.output_region_id
                             pointer = f"/audioRegions/{region_positions[subject_id]}"
@@ -6391,7 +6400,8 @@ def _collect_musical_score_edit_reviews(inspection, documents) -> tuple[OstfpVel
                                 if comps:
                                     crop_checks = []
                                     _validate_audio_comp_maps(group, (int(start), int(start + duration)), takes,
-                                                              regions_by_id, assets_by_id, lambda: None, score, crop_checks)
+                                                              regions_by_id, assets_by_id, lambda: None, score, crop_checks,
+                                                              inspection.score.original)
                                     if any(check.status != "exact" or check.gain_status != "exact" or check.fade_status != "exact"
                                            for check in crop_checks):
                                         raise _invalid("Production Comp output must match its source frames, gain and fades.")

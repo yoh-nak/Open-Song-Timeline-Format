@@ -23,15 +23,15 @@ SAMPLE_RATE, WAVE_FRAMES = 8000, 12000
 SOURCE_START, SOURCE_COUNT = 2000, 8400
 
 
-def recorded_wav():
+def recorded_wav(sample_rate=SAMPLE_RATE):
     buffer = BytesIO()
     with open_wave(buffer, "wb") as wav:
-        wav.setparams((1, 2, SAMPLE_RATE, WAVE_FRAMES, "NONE", "not compressed"))
+        wav.setparams((1, 2, sample_rate, WAVE_FRAMES, "NONE", "not compressed"))
         wav.writeframes(b"\x01\x00" * WAVE_FRAMES)
     return buffer.getvalue()
 
 
-def make_recording_project(bpm, wav):
+def make_recording_project(bpm, wav, *, crop=False):
     """Author the bracketed examples independently of the tempo importer."""
     def setup_score(score):
         score["timeline"]["duration"] = 1920
@@ -46,13 +46,33 @@ def make_recording_project(bpm, wav):
         production["channels"].append({**channel, "id": "recording", "kind": "audioTrack", "audioChannels": 1})
         production["assets"] = [{
             "id": "recorded-audio", "purpose": "audioSource", "uri": "../" + ASSET_PATH, "sha256": digest(wav),
-            "mediaType": "audio/wav", "sampleRateHz": SAMPLE_RATE, "frameCount": WAVE_FRAMES, "audioChannels": 1,
+            "mediaType": "audio/wav", "sampleRateHz": 9608 if crop else SAMPLE_RATE, "frameCount": WAVE_FRAMES, "audioChannels": 1,
         }]
         production["audioRegions"] = [{
             "id": REGION_ID, "channelId": "recording", "sourceAssetId": "recorded-audio",
             "startTick": START_TICK, "durationTicks": DURATION_TICKS, "playbackMode": "native",
             "sourceStartFrame": SOURCE_START, "sourceFrameCount": SOURCE_COUNT, "gainDb": 0, "mute": False,
         }]
+        if crop:
+            original, = production["audioRegions"]
+            original["mute"] = True
+            production["audioRegions"].append({
+                **original, "id": "crop-output", "startTick": 720, "durationTicks": 120,
+                "sourceStartFrame": 4400, "sourceFrameCount": 1200, "mute": False,
+            })
+            production["audioTakeGroups"] = [{
+                "id": "take-group", "channelId": "recording", "startTick": START_TICK, "durationTicks": DURATION_TICKS,
+                "takes": [{"id": "take", "kind": "take", "audioRegionIds": [REGION_ID]}],
+                "activeCompId": "comp", "comps": [{
+                    "id": "comp", "outputMode": "regions", "outputAudioRegionIds": ["crop-output"],
+                    "compRegions": [
+                        {"id": "before-crop", "kind": "silence", "startTick": 480, "durationTicks": 240},
+                        {"id": "crop", "kind": "source", "startTick": 720, "durationTicks": 120,
+                         "takeId": "take", "audioRegionId": REGION_ID},
+                        {"id": "after-crop", "kind": "silence", "startTick": 840, "durationTicks": 600},
+                    ],
+                }],
+            }]
 
     def setup_manifest(manifest):
         manifest["bindings"].append({"assetId": "wave", "documentPath": PRODUCTION_PATH,
@@ -88,6 +108,10 @@ def observe(package, wav):
     start_seconds = region["startTick"] * seconds_per_tick
     end_seconds = (region["startTick"] + region["durationTicks"]) * seconds_per_tick
     assert end_frame == SOURCE_START + SAMPLE_RATE * (end_seconds - start_seconds)
+    point, = project.inspect_visit_playback(PLAN_ID, VISIT_ID, 960, 1000).visit.slices
+    assert isinstance(point.phase, OstfpNativePhase) and point.phase.status == "integrated"
+    point_frame = Fraction(int(point.phase.start.numerator), int(point.phase.start.denominator))
+    assert point_frame == SOURCE_START + SAMPLE_RATE * (960 - START_TICK) * seconds_per_tick
     audible_seconds = min(end_seconds - start_seconds, Fraction(SOURCE_COUNT, SAMPLE_RATE))
     return {
         "startSeconds": str(start_seconds), "endSeconds": str(end_seconds),
@@ -105,7 +129,7 @@ def run_checks():
     original_production = open_project(original, LIMITS).read_member(PRODUCTION_PATH).copy_bytes()
     slower_production = open_project(slower, LIMITS).read_member(PRODUCTION_PATH).copy_bytes()
     assert slower_production == original_production.replace(digest(original_score).encode(), digest(slower_score).encode(), 1)
-    plans = {"original": original, "slower": slower}
+    plans = {"original": original, "slower": slower, "decimal": make_recording_project(120.1, wav)[0]}
     observations = {label: observe(package, wav) for label, package in plans.items()}
     assert observations == {
         "original": {"startSeconds": "1/2", "endSeconds": "3/2", "sourceWindow": [2000, 10400],
@@ -114,7 +138,17 @@ def run_checks():
         "slower": {"startSeconds": "96/173", "endSeconds": "288/173", "sourceWindow": [2000, 10400],
                    "idealEndFrame": "1882000/173", "exhaustion": "reaches-window-end", "silentTailSeconds": "207/3460",
                    "wavSha256": digest(wav)},
+        "decimal": {"startSeconds": "600/1201", "endSeconds": "1800/1201", "sourceWindow": [2000, 10400],
+                    "idealEndFrame": "12002000/1201", "exhaustion": "within-window", "silentTailSeconds": "0",
+                    "wavSha256": digest(wav)},
     }
+    # 9608 Hz at 120.1 BPM and 480 PPQ is exactly ten frames per tick.
+    plans["crop"] = make_recording_project(120.1, recorded_wav(9608), crop=True)[0]
+    crop_result, = open_project(plans["crop"], LIMITS).inspect_audio_visit(PLAN_ID, VISIT_ID, 1000).crop_checks
+    assert crop_result.status == "exact" and crop_result.ideal_frame_range is not None
+    frames = [str(Fraction(int(point.numerator), int(point.denominator))) for point in crop_result.ideal_frame_range]
+    assert frames == ["4400", "5600"]
+    observations["crop"] = {"idealSourceFrames": frames, "status": crop_result.status}
 
     unstaged, score = make_recording_project(None, wav)
     # Both the preview and candidate writer must defer time-dependent Production.

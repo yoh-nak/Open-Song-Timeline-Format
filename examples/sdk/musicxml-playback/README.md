@@ -228,7 +228,7 @@ The JavaScript host independently edits the Manifest title and saves the Python-
 
 ## Compare tempo changes with a native Audio Region
 
-Two independently authored OSTFPs place the same 8,000 Hz WAV region at source ticks `[480, 1440)`, with 480 ticks per quarter note. Both select source frames `[2000, 10400)` and play at the WAV's native sample rate. Tempo controls when the region opens and closes on the arrangement clock. The source window controls which part of the WAV is available.
+The authored OSTFP examples place the same 8,000 Hz WAV region at source ticks `[480, 1440)`, with 480 ticks per quarter note. They select source frames `[2000, 10400)` and play at the WAV's native sample rate. Tempo controls when the region opens and closes on the arrangement clock. The source window controls which part of the WAV is available.
 
 ```mermaid
 flowchart LR
@@ -243,10 +243,11 @@ flowchart LR
 | --- | ---: | ---: | ---: | --- |
 | 120 BPM | 1/2 s | 3/2 s | 10,000 | Playback ends with frames still available. |
 | 108.125 BPM | 96/173 s | 288/173 s | 1,882,000/173 | The selected window ends at frame 10,400. The remaining 207/3460 s are silent under the native playback rule. |
+| 120.1 BPM | 600/1201 s | 1800/1201 s | 12,002,000/1201 | Playback ends with frames still available. |
 
 ```sh
 python examples/sdk/musicxml-playback/check_native_region_tempo.py
 python examples/sdk/musicxml-playback/check_native_region_tempo.py --compare-javascript
 ```
 
-The check measures ideal frame coordinates through the SDK and computes arrangement seconds separately with exact arithmetic. The JavaScript comparison uses a built TypeScript SDK. The check also verifies that the tempo importer defers an OSTFP with an authored Audio Region in both preview and staging. It uses temporary fixtures and describes expected native playback without rendering audio.
+The check reads ideal frame coordinates through the SDK and computes arrangement seconds separately with exact arithmetic. Native Visit phase and Comp crop checks use the decimal tempo in the original Core JSON. A separate 9,608 Hz example at 120.1 BPM advances exactly ten frames per tick, so the crop from tick 720 to 840 maps to source frames `[4400, 5600)`. The JavaScript comparison uses a built TypeScript SDK. The check also verifies that the tempo importer defers an OSTFP with an authored Audio Region in both preview and staging. It uses temporary fixtures and describes expected native playback without rendering audio.

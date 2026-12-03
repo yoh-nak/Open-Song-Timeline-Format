@@ -56,7 +56,11 @@ def _decimal_ratio_at(decoded: str, path: tuple[str | int, ...]) -> tuple[int, i
             token = _object_field_token(decoded, token.start(), part)
         else:
             raise SdkError("SDK.INVALID_STRUCTURE", "Invalid path to a JSON number.")
-    match = re.fullmatch(r"(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?", token[0], re.ASCII)
+    return _decimal_token_ratio(token[0])
+
+
+def _decimal_token_ratio(token: str) -> tuple[int, int]:
+    match = re.fullmatch(r"(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?", token, re.ASCII)
     if match is None:
         raise SdkError("SDK.INVALID_STRUCTURE", "Selected JSON value must be a number.")
     sign, whole, fraction, exponent = match.groups()
@@ -67,6 +71,15 @@ def _decimal_ratio_at(decoded: str, path: tuple[str | int, ...]) -> tuple[int, i
         raise SdkError("SDK.NUMBER_RANGE", "Selected decimal exceeds the exact arithmetic bounds.")
     coefficient = int(sign + digits)
     return (coefficient * 10**scale, 1) if scale >= 0 else (coefficient, 10**-scale)
+
+
+def _validated_decimal_array_field_ratios(source: bytes, owner: str, array: str, field: str):
+    """Read exact numbers in a validated object array in source order."""
+    decoded = source.decode("utf-8")
+    parent = _object_field_token(decoded, 0, owner)
+    opening = _object_field_token(decoded, parent.start(), array)
+    for row in _array_value_tokens(decoded, opening):
+        yield _decimal_token_ratio(_object_field_token(decoded, row.start(), field)[0])
 
 
 def _object_field_token(decoded: str, start: int, key: str) -> re.Match[str]:

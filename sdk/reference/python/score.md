@@ -716,7 +716,7 @@ inspect_native_core_candidate(source: bytes | bytearray, max_byte_length: int) -
 
 **戻り値 / Returns** `CoreInspection`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L193) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.py#L45)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L193) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#standalone-core-migration-and-transaction-receipts) · [実際の呼び出し / Example](../../../examples/sdk/musicxml-playback/check_tempo_save.py#L37)
 
 ## inspect_native_core_draft
 
@@ -1008,7 +1008,7 @@ read_core_visit_note_window(source: bytes | bytearray, plan_id: str, start_tick:
 
 **戻り値 / Returns** `list[CoreVisitNote]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L1934) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-finite-visit-note-window) · [実際の呼び出し / Example](../../../examples/sdk/visit-note-window/read.py#L6)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L1934) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-finite-visit-note-window) · [実際の呼び出し / Example](../../../examples/sdk/musicxml-playback/check.py#L150)
 
 ## remove_core_subtitle
 
