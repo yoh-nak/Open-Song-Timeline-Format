@@ -180,6 +180,8 @@ A changed ZIP yields `SDK.STALE_ARTIFACT`. An absent owner or unavailable origin
 
 Both staging APIs reject an original audio region with invalid declared source bounds or fades using `SDK.INVALID_STRUCTURE`. The check uses the region's offset, length and fade ticks and the bound asset's declared frame count. When the original asset is recognized as supported integer PCM WAVE, its actual frame count, sample rate and channel count must also match the declaration. The host verifies that other original audio can be decoded and that the live device chain can run.
 
+An enabled, non-bypassed Portable DSP slot on the target channel requires a mapped graph and its stored resource bindings. An unavailable dependency yields `SDK.UNRESOLVED_RESOURCE`. On success the candidate updates an existing Portable DSP `productionSha256` and the corresponding Manifest digest along with Production. [Portable DSP dependencies](../examples/sdk/track-freeze/README.md#portable-dsp-dependencies)
+
 ## Check a WAV delivered with a Core file
 
 Use the byte identity operation on the WAV selected by the host. Compare its SHA-256 with the selected audio resource in the score. The caller chooses the file and interprets an absent digest as unpinned. The Daybreak example also shows two recordings of equal size with different audio.

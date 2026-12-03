@@ -100,6 +100,19 @@ Both staging operations reject an original audio region whose `sourceStartFrame`
 
 For an original source recognized as supported integer PCM WAVE, both operations also compare the saved frame count, sample rate and channel count against the bound bytes. Declaring 22,501 frames for a WAV that actually contains 22,500 is rejected even when the region fits the declaration. The host confirms decodability for original assets outside this subset.
 
+### Portable DSP dependencies
+
+```mermaid
+flowchart LR
+    Slot["Active Portable DSP device on the target channel"] --> Graph["Mapped graph and channel slot"]
+    Graph --> Input["Resolve required graph resources"]
+    Input --> Change["Stage the freeze or unfreeze in Production"]
+    Change --> Pin["Update the DSP document's Production SHA-256"]
+    Pin --> Manifest["Update both document digests in Manifest"]
+```
+
+The SDK checks devices enabled in saved state with bypass off. For an active Portable DSP device on the target channel, an unresolved graph, invalid slot mapping or missing graph resource blocks staging. A required coefficient file must have a matching resource declaration and Manifest binding. When Production changes, the SDK updates the existing Portable DSP Production pin and the two document digests in the Manifest. The graph definition and coefficient bytes are preserved. The host verifies time-varying device state and performs the actual rendering.
+
 Run `python examples/sdk/track-freeze/check-stage.py` to compare the exact archives staged by JavaScript and Python. Its test-only MIDI render is synthetic PCM.
 
 ## Stage an unfreeze

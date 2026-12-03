@@ -252,6 +252,8 @@ The offline DAW capture checker verifies six saved archive checkpoints and 24 WA
 
 Before staging freeze or unfreeze, both SDKs check the original regions' declared frame windows and fades as well as their media bindings. For recognized integer PCM WAVE sources, the actual frame count, sample rate and channel count are checked against the saved metadata. [Staging constraints](../examples/sdk/track-freeze/README.md#stage-a-render-for-conditional-save)
 
+Saved active Portable DSP slots on the target channel are checked for graph mapping and required media bindings. Staging updates the Portable DSP Production pin and its Manifest digest, preserving the graph and resource bytes. [Portable DSP dependency example](../examples/sdk/track-freeze/README.md#portable-dsp-dependencies)
+
 ## Match an audio boundary to the tempo saved in the score
 
 When aligning a waveform with the saved score, pass the original Core bytes to ostfElapsedSourceSampleFrames. At 480 ticks per quarter note, 120.1 BPM and 44,100 Hz, the first tick lasts exactly 55125/1201 sample frames. Rust returns the same fraction from elapsed_sample_frames. If your C++ editor has already changed the tempo in memory, use ostfElapsedSampleFrames on that overview to measure the edited value.

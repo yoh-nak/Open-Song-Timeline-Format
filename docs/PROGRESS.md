@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPの依存素材を検査してフリーズ・解除を保存
+
+developの5b45bed4から、保存時に有効なPortable DSPのグラフ、チャンネルへの割り当て、係数などの素材の参照を検査するようにした。ProductionへのSHA-256参照とManifestのハッシュを一緒に更新し、グラフの定義と係数ファイルを保持する。両SDKで65ケースが通過し、参照ホストと信号経路の検証、模擬採取7件も通過した。Portable DSPの実行や実DAWとの往復は未検証。次は有効化・バイパスのオートメーションで途中から必要になるDSP素材を検査する。正式リリースは保留。 [依存素材と保存の図解](../examples/sdk/track-freeze/README.md#portable-dsp-dependencies)
+
 ## 元のPCM WAVと素材の宣言値を照合
 
 developの8ffbcba8から、SDKが読み取れる整数PCM WAVについて、実フレーム数・チャンネル数・サンプルレートがProductionの宣言と異なる場合、フリーズまたは解除の保存候補を作らないようにした。3ケースを追加し、両SDKで計58ケース、参照ホストと信号経路の検証、模擬採取7件が通過した。次のSDK作業は、Portable DSPが選択されたデバイスについて、保存済みの依存素材を再生経路の検査で確認すること。実DAW検証には対応アダプターが必要。正式リリースは保留。 [元の素材の検査条件](../examples/sdk/track-freeze/README.md#stage-a-render-for-conditional-save)

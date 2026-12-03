@@ -260,7 +260,7 @@ export async function stageDraftTrackFreeze(
     { ...asset, path: renderPath, sizeBytes: identity.byteLength }, limit);
   nextManifest = appendValidatedRootArrayMember(nextManifest.copyBytes(), "bindings",
     { documentPath: path, resourceId: renderAssetId, assetId: renderAssetId, resourceKind: "productionAsset" }, limit);
-  const staged = writeProductionArchive(project, path, updated, nextManifest, limits, [[renderPath, wav]]);
+  const staged = await writeFreezeArchive(project, path, updated, nextManifest, limits, [[renderPath, wav]]);
   const inspected = await inspectDraftOstfpTrackFreezes(staged.copyBytes(), limits);
   const saved = inspected.records.find(item => item.declaration.channelId === channelId);
   if (!saved || saved.issues.length || saved.declaration.issues.length) {
@@ -306,7 +306,7 @@ export async function stageDraftTrackUnfreeze(
     : omitValidatedRootArrayItems(bytes, "trackFreezes", new Set([index]), limit);
   const nextManifest = replaceValidatedNestedString(manifestBytes.copyBytes(), "documents", "sha256",
     (await updated.identify()).sha256, limit, productionIndex);
-  const staged = writeProductionArchive(project, path, updated, nextManifest, limits);
+  const staged = await writeFreezeArchive(project, path, updated, nextManifest, limits);
   const verified = await openDraftTrackFreezeArchive(staged.copyBytes(), limits);
   return Object.freeze({ original: project.original, output: verified.original, removed: before.records[index]! });
 }
@@ -333,9 +333,17 @@ function requireChannelInputs(
       throw new SdkError("SDK.INVALID_STRUCTURE", `Original audio asset ${assetId} metadata differs from its PCM WAVE.`);
     }
   }
-  if (project.inspectProductionDeviceChain(channelId).some(slot =>
-    slot.enabled && !slot.bypass && slot.state !== null && slot.state.status !== "bound")) {
-    throw new SdkError("SDK.UNRESOLVED_RESOURCE", "An enabled device's saved state is unavailable.");
+  const active = project.inspectProductionDeviceChain(channelId).filter(slot => slot.enabled && !slot.bypass);
+  if (active.some(slot => slot.state?.requiredBySavedSelection && slot.state.status !== "bound")) {
+    throw new SdkError("SDK.UNRESOLVED_RESOURCE", "An enabled native device's saved state is unavailable.");
+  }
+  const activeIds = new Set(active.map(slot => slot.deviceId));
+  for (const device of project.portableDeviceDependencies) {
+    if (activeIds.has(device.deviceId) && (device.status !== "mapped" || device.routing?.slotStatus !== "mapped" ||
+        device.routing.missingRequiredSidechainPortIds.length ||
+        device.resourceUses.some(use => use.status !== "bound" || use.metadataIssues.length))) {
+      throw new SdkError("SDK.UNRESOLVED_RESOURCE", `Portable DSP dependencies are unavailable for ${device.deviceId}.`);
+    }
   }
 }
 
@@ -346,13 +354,27 @@ function requireLinearProject(score: Fields, production: Fields) {
   }
 }
 
-function writeProductionArchive(
+async function writeFreezeArchive(
   project: DraftFreezeArchive, path: string, updated: ByteSequence, manifest: ByteSequence, limits: OstfpLimits,
   added: readonly (readonly [string, ByteSequence])[] = [],
-): ByteSequence {
+): Promise<ByteSequence> {
+  const replacements = new Map<string, ByteSequence>([[path, updated]]);
+  const documents = (parseJson(manifest.copyBytes()) as { documents: Fields[] }).documents;
+  const dspIndex = documents.findIndex(document => document.role === "dsp");
+  if (dspIndex !== -1) {
+    const dspPath = documents[dspIndex]!.path as string;
+    const dsp = project.readMember(dspPath).copyBytes();
+    if ((parseJson(dsp) as Fields).productionSha256 !== undefined) {
+      const rebound = replaceValidatedNestedString(dsp, null, "productionSha256", (await updated.identify()).sha256,
+        limits.maxExpandedBytes);
+      replacements.set(dspPath, rebound);
+      manifest = replaceValidatedNestedString(manifest.copyBytes(), "documents", "sha256",
+        (await rebound.identify()).sha256, limits.maxExpandedBytes, dspIndex);
+    }
+  }
   const reserved = new Set(["mimetype", "manifest.json", project.scorePath]);
   const trailing = project.memberPaths.filter(member => !reserved.has(member)).map(member =>
-    [member, member === path ? updated : project.readMember(member)] as const);
+    [member, replacements.get(member) ?? project.readMember(member)] as const);
   return writeStoredOstfp(project.scorePath, project.readMember("mimetype"), manifest,
     project.score.original, [...trailing, ...added], limits);
 }

@@ -47,8 +47,9 @@ def check_saved(source, render, request, staged):
     with ZipFile(BytesIO(source)) as before, ZipFile(BytesIO(staged.output.copy_bytes())) as after:
         added = f"assets/track-freeze/{request['renderAssetId']}.wav"
         assert set(after.namelist()) == {*before.namelist(), added}
-        for name in set(before.namelist()) - {"production.json", "manifest.json"}:
+        for name in set(before.namelist()) - {"production.json", "manifest.json", "dsp.json"}:
             assert before.read(name) == after.read(name), name
+        check_dsp_pin(before, after)
         assert after.read(added) == render
         earlier = json.loads(before.read("production.json"))
         later = json.loads(after.read("production.json"))
@@ -59,8 +60,69 @@ def check_saved(source, render, request, staged):
         assert earlier == later
 
 
+def zip_files(files):
+    output = BytesIO()
+    with ZipFile(output, "w") as archive:
+        for name, data in files.items():
+            archive.writestr(name, data)
+    return output.getvalue()
+
+
+def update_dsp_pin(files, manifest):
+    dsp = json.loads(files["dsp.json"])
+    dsp["productionSha256"] = sha256(files["production.json"]).hexdigest()
+    files["dsp.json"] = json.dumps(dsp).encode()
+    next(row for row in manifest["documents"] if row["role"] == "dsp")["sha256"] = sha256(files["dsp.json"]).hexdigest()
+
+
+def portable_fixture(*, bypass=False, native_state=False, selected="portable"):
+    with ZipFile(ROOT / "examples/5.4/04-portable-dsp.ostfp") as old, ZipFile(BytesIO(ORIGINAL)) as example:
+        files = {name: example.read(name) for name in example.namelist()}
+        previous = json.loads(old.read("manifest.json"))
+        manifest = json.loads(files["manifest.json"])
+        production = json.loads(files["production.json"])
+        device, = json.loads(old.read("production.json"))["devices"]
+        device.update(bypass=bypass, rendererSelection=selected)
+        if native_state:
+            device.update(plugin={"format": "builtin", "pluginId": "fixture-fx", "name": "Fixture effect"},
+                          stateAssetId="unbound-plugin-state")
+            production["assets"].append({"id": "unbound-plugin-state", "purpose": "pluginState", "uri": "state.bin",
+                                         "sha256": sha256(b"state").hexdigest(), "byteLength": 5,
+                                         "mediaType": "application/octet-stream"})
+        production["devices"] = [device]
+        next(row for row in production["channels"] if row["id"] == "source")["deviceIds"] = [device["id"]]
+        files["production.json"] = json.dumps(production).encode()
+        manifest["documents"][0]["sha256"] = sha256(files["production.json"]).hexdigest()
+        dsp = json.loads(old.read("dsp.json"))
+        dsp.update(profileVersion="1.1.0", score=production["score"], graphs=dsp["graphs"][:1])
+        files["dsp.json"] = json.dumps(dsp).encode()
+        manifest["documents"].append({**next(row for row in previous["documents"] if row["role"] == "dsp"),
+                                      "version": "1.1.0"})
+        binding = next(row for row in previous["bindings"] if row["resourceKind"] == "dspResource")
+        asset = next(row for row in previous["assets"] if row["id"] == binding["assetId"])
+        manifest["assets"].append(asset)
+        manifest["bindings"].append(binding)
+        files[asset["path"]] = old.read(asset["path"])
+    update_dsp_pin(files, manifest)
+    files["manifest.json"] = json.dumps(manifest).encode()
+    return zip_files(files)
+
+
+def check_dsp_pin(before, after):
+    if "dsp.json" not in before.namelist():
+        return None
+    old_digest = sha256(before.read("production.json")).hexdigest().encode()
+    new_digest = sha256(after.read("production.json")).hexdigest().encode()
+    dsp = after.read("dsp.json")
+    assert dsp == before.read("dsp.json").replace(old_digest, new_digest, 1)
+    digest = sha256(dsp).hexdigest()
+    manifest = json.loads(after.read("manifest.json"))
+    assert next(row for row in manifest["documents"] if row["role"] == "dsp")["sha256"] == digest
+    return digest
+
+
 def variant(source, *, mixer=False, unsupported_render=False, missing_input=False,
-            missing_track=False, region_changes=None, asset_changes=None):
+            missing_track=False, region_changes=None, asset_changes=None, missing_dsp_input=False):
     with ZipFile(BytesIO(source)) as archive:
         files = {name: archive.read(name) for name in archive.namelist()}
     production = json.loads(files["production.json"])
@@ -85,12 +147,12 @@ def variant(source, *, mixer=False, unsupported_render=False, missing_input=Fals
         next(row for row in production["assets"] if row["id"] == "source-audio").update(asset_changes)
     files["production.json"] = json.dumps(production).encode()
     manifest["documents"][0]["sha256"] = sha256(files["production.json"]).hexdigest()
+    if "dsp.json" in files:
+        update_dsp_pin(files, manifest)
+    if missing_dsp_input:
+        manifest["bindings"] = [binding for binding in manifest["bindings"] if binding["resourceKind"] != "dspResource"]
     files["manifest.json"] = json.dumps(manifest).encode()
-    output = BytesIO()
-    with ZipFile(output, "w") as archive:
-        for name, data in files.items():
-            archive.writestr(name, data)
-    return output.getvalue()
+    return zip_files(files)
 
 
 def check_unfrozen(source, channel, staged):
@@ -105,7 +167,7 @@ def check_unfrozen(source, channel, staged):
             return
         assert staged.removed.channel_id == channel
         assert set(before.namelist()) == set(after.namelist())
-        for name in set(before.namelist()) - {"production.json", "manifest.json"}:
+        for name in set(before.namelist()) - {"production.json", "manifest.json", "dsp.json"}:
             assert before.read(name) == after.read(name), name
         expected = [freeze for freeze in freezes if freeze["channelId"] != channel]
         latest = json.loads(after.read("production.json"))
@@ -113,6 +175,9 @@ def check_unfrozen(source, channel, staged):
         assert latest == initial
         manifest = json.loads(before.read("manifest.json"))
         manifest["documents"][0]["sha256"] = sha256(after.read("production.json")).hexdigest()
+        dsp_digest = check_dsp_pin(before, after)
+        if dsp_digest is not None:
+            next(row for row in manifest["documents"] if row["role"] == "dsp")["sha256"] = dsp_digest
         assert json.loads(after.read("manifest.json")) == manifest
         if not expected:
             assert open_project(output, LIMITS).original.copy_bytes() == output
@@ -162,10 +227,11 @@ console.log(JSON.stringify(output));
 """
 
 
-def check_unfreeze_cases(audio, midi_render):
+def check_unfreeze_cases(audio, midi_render, portable):
     both = stage_python(audio, midi_render, selection(audio, channelId="melody",
                         renderAssetId="melody-freeze", endTick=61440)).output.copy_bytes()
     mixed = variant(both, mixer=True)
+    frozen_dsp = stage_python(portable, AUDIO, selection(portable)).output.copy_bytes()
     cases = [
         ("keep other freeze and later mixer edits", mixed, "source", sha256(mixed).hexdigest(), None),
         ("remove final freeze with undecodable render", variant(audio, unsupported_render=True), "source", None, None),
@@ -180,6 +246,9 @@ def check_unfreeze_cases(audio, midi_render):
          "source", None, "SDK.INVALID_STRUCTURE"),
         ("original source sample rate disagrees with WAV", variant(audio, asset_changes={"sampleRateHz": 24000}),
          "source", None, "SDK.INVALID_STRUCTURE"),
+        ("keep DSP bytes and later mixer edits", variant(frozen_dsp, mixer=True), "source", None, None),
+        ("missing selected DSP coefficient on reactivation", variant(frozen_dsp, missing_dsp_input=True),
+         "source", None, "SDK.UNRESOLVED_RESOURCE"),
     ]
     payload = [(name, b64encode(source).decode(), channel, expected or sha256(source).hexdigest())
                for name, source, channel, expected, _ in cases]
@@ -208,6 +277,11 @@ if __name__ == "__main__":
     bad_fades = variant(ORIGINAL, region_changes={"fadeInTicks": 2300, "fadeOutTicks": 2300})
     inflated_source = variant(ORIGINAL, region_changes={"sourceStartFrame": 1}, asset_changes={"frameCount": 22501})
     wrong_source_channels = variant(ORIGINAL, asset_changes={"audioChannels": 2})
+    portable = portable_fixture()
+    unbound_dsp = variant(portable, missing_dsp_input=True)
+    bypassed_dsp = variant(portable_fixture(bypass=True), missing_dsp_input=True)
+    portable_with_native_state = portable_fixture(native_state=True)
+    native_with_unbound_state = portable_fixture(native_state=True, selected="native")
     cases = [
         ("audio channel", ORIGINAL, AUDIO, selection(), LIMITS, None),
         ("MIDI channel with second freeze", audio, midi_render,
@@ -230,6 +304,14 @@ if __name__ == "__main__":
         ("inflated source frame count", inflated_source, AUDIO, selection(inflated_source), LIMITS, "SDK.INVALID_STRUCTURE"),
         ("wrong source channel metadata", wrong_source_channels, AUDIO, selection(wrong_source_channels),
          LIMITS, "SDK.INVALID_STRUCTURE"),
+        ("rebind selected DSP graph and keep coefficient bytes", portable, AUDIO, selection(portable), LIMITS, None),
+        ("missing selected DSP coefficient", unbound_dsp, AUDIO, selection(unbound_dsp),
+         LIMITS, "SDK.UNRESOLVED_RESOURCE"),
+        ("bypassed DSP does not use its unbound coefficient", bypassed_dsp, AUDIO, selection(bypassed_dsp), LIMITS, None),
+        ("portable selection does not require alternate native state", portable_with_native_state, AUDIO,
+         selection(portable_with_native_state), LIMITS, None),
+        ("native selection still requires its state", native_with_unbound_state, AUDIO,
+         selection(native_with_unbound_state), LIMITS, "SDK.UNRESOLVED_RESOURCE"),
     ]
     payload = [(name, b64encode(source).decode(), b64encode(render).decode(), request, {
         "maxArchiveBytes": limits.max_archive_bytes, "maxExpandedBytes": limits.max_expanded_bytes,
@@ -247,4 +329,4 @@ if __name__ == "__main__":
             check_saved(source, render, request, staged)
             assert staged.output.copy_bytes() == b64decode(javascript, validate=True), name
     print(f"PASS: {len(cases)} draft freeze staging cases across JavaScript and Python")
-    print(f"PASS: {check_unfreeze_cases(audio, midi_render)} draft unfreeze staging cases across JavaScript and Python")
+    print(f"PASS: {check_unfreeze_cases(audio, midi_render, portable)} draft unfreeze staging cases across JavaScript and Python")

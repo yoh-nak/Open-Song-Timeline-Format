@@ -344,9 +344,18 @@ def _require_channel_inputs(project, path, channel_id, production, regions):
         pcm = _pcm_wave_frames(source)
         if pcm is not None and pcm != (asset.get("frameCount"), asset.get("audioChannels"), asset.get("sampleRateHz")):
             raise SdkError("SDK.INVALID_STRUCTURE", f"Original audio asset {asset_id} metadata differs from its PCM WAVE.")
-    if any(slot.enabled and not slot.bypass and slot.state is not None and slot.state.status != "bound"
-           for slot in project.inspect_production_device_chain(channel_id)):
-        raise SdkError("SDK.UNRESOLVED_RESOURCE", "An enabled device's saved state is unavailable.")
+    active = [slot for slot in project.inspect_production_device_chain(channel_id) if slot.enabled and not slot.bypass]
+    if any(slot.state is not None and slot.state.required_by_saved_selection and slot.state.status != "bound"
+           for slot in active):
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "An enabled native device's saved state is unavailable.")
+    active_ids = {slot.device_id for slot in active}
+    for device in project.portable_device_dependencies:
+        if device.device_id in active_ids and (
+            device.status != "mapped" or device.routing is None or device.routing.slot_status != "mapped"
+            or device.routing.missing_required_sidechain_port_ids
+            or any(use.status != "bound" or use.metadata_issues for use in device.resource_uses)
+        ):
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", f"Portable DSP dependencies are unavailable for {device.device_id}.")
 
 
 def _require_linear_project(score, production):
@@ -357,8 +366,20 @@ def _require_linear_project(score, production):
 
 
 def _write_production_archive(project, path, updated, manifest, limits, added=()):
+    replacements = {path: updated}
+    documents = parse_json(manifest.copy_bytes())["documents"]
+    dsp_index = next((index for index, document in enumerate(documents) if document["role"] == "dsp"), None)
+    if dsp_index is not None:
+        dsp_path = documents[dsp_index]["path"]
+        dsp = project.read_member(dsp_path).copy_bytes()
+        if "productionSha256" in parse_json(dsp):
+            rebound = _replace_validated_nested_string(dsp, None, "productionSha256", updated.identify().sha256,
+                                                       limits.max_expanded_bytes)
+            replacements[dsp_path] = rebound
+            manifest = _replace_validated_nested_string(manifest.copy_bytes(), "documents", "sha256",
+                                                         rebound.identify().sha256, limits.max_expanded_bytes, index=dsp_index)
     reserved = {"mimetype", "manifest.json", project.score_path}
-    trailing = [(member, updated if member == path else project.read_member(member))
+    trailing = [(member, replacements[member] if member in replacements else project.read_member(member))
                 for member in project.member_paths if member not in reserved]
     return _write_stored_ostfp(project.score_path, project.read_member("mimetype"), manifest,
                               project.score.original, [*trailing, *added], limits)
