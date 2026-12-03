@@ -8,7 +8,7 @@ SDKの正式リリースは、OSTF Toolsの共通編集・同期・適合試験�
 
 WindowsのVST3参照試験では、購読を切り替えたときにホストが旧通知を破棄し、新しい読み取り範囲の改訂に追従することを確認した。次は独立DAWの制御経路で、同じ購読切り替えを編集、保存、Undoと組み合わせて照合する。 [ネイティブ試験の図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
 
-WindowsのWALモード参照試験では、両SDKの保存記録の書き込みに失敗しても元のOSTFPが維持され、障害を除いた再試行で一度だけ保存が確定した。次は読み取りを開いたまま2回保存し、新規接続が各保存記録と最新のOSTFPを照合できることを検証する。 [図と参照コード](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+WindowsのWALモード参照試験では、元の読み取りを続けたまま別プロセスで2回保存でき、新しい接続で両方の保存記録と最新のOSTFPを照合できた。次はUndo後に同じバイト列が再び保存された場合に、操作IDと保存改訂で以前の保存を区別できることを確認する。 [図と参照コード](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
 
 ## AIへの接続・切断
 

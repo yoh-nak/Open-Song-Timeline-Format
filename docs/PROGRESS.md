@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WALモードで連続した2回の保存記録を照合
+
+developのab9fa558から、`examples/sdk/tools-editing/project-sync-saved.mjs` の `verifyWalSaveSnapshot` で、読み取り中にNode・Pythonの各プロセスが2回の曲名編集を保存するケースを追加した。読み取り中の接続では元のOSTFPが見え、2回分の新しい記録はまだ見えなかった。新しい接続では最新のOSTFPと両方の保存記録を確認でき、それぞれのOSTFPの識別情報を入れ替えた照会は拒否された。Windows VST3の音声付きOSTFPとCore単体の試験が通過した。第三者DAWは未検証で、正式リリースは保留。次はUndoを保存して以前と同じバイト列に戻したとき、同じOSTFPに対応する2件の記録を保存改訂と操作IDで区別できるか検証する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## WALモードで保存記録の書き込み失敗と再試行を検証
 
 developの5272bd9eから、WAL参照データベースに試験用トリガーを追加し、Node・Pythonの保存記録の書き込みを意図的に失敗させた。既存の読み取り接続と新規接続の両方で、元の保存改訂とOSTFPのバイト列が維持され、新しい記録がないことを確認した。障害を除いて同じ操作を再試行すると保存改訂が1回だけ進み、確定済みOSTFPと記録がそろった。Windows VST3のCore単体と音声付きOSTFPの試験が通過した。第三者DAWは未検証で、正式リリースは保留。次は `examples/sdk/tools-editing/project-sync-saved.mjs` の `verifyWalSaveSnapshot` で元の読み取りを継続したまま2回保存し、新規接続が両方の保存記録と最新のOSTFPを照合できるかを検証する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

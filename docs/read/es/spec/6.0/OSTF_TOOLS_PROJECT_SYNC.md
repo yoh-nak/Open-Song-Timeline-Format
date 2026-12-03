@@ -210,4 +210,6 @@ En modo WAL, el escritor puede confirmar el guardado mientras sigue abierta una 
 
 La prueba en modo WAL también provoca un fallo al insertar el recibo. Ambas conexiones siguen viendo el OSTFP original sin un recibo nuevo. Al quitar el fallo, el reintento guarda juntos el OSTFP y su recibo.
 
+El ejemplo guarda después un segundo título con otro ID de operación. Una conexión nueva lee el OSTFP más reciente y verifica cada recibo con los bytes exactos de su guardado. La transacción anterior conserva su vista original hasta que termina.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

@@ -687,6 +687,8 @@ In the WAL reference case, an independent writer commits while an existing SQLit
 
 The reference test injects a failure during receipt insertion. Both the existing reader and a fresh SDK connection see the original OSTFP and no new receipt after the failed transaction. The test removes the fault and retries the same operation against the same expected revision. The retry advances the revision once and records the matching receipt.
 
+The writer later saves a second title without waiting for the original read transaction to end. A fresh SDK connection can read the latest OSTFP and verify both receipts by operation ID, expected revision and the identity of the respective exact ZIP. A query using the other package's identity fails. The existing read transaction continues to see the original OSTFP with neither receipt until it ends.
+
 ```mermaid
 sequenceDiagram
     participant Reader as Existing read connection
@@ -706,10 +708,14 @@ sequenceDiagram
     Store-->>Writer: Saved at revision N+1
     Fresh->>Store: Read the checkpoint and look up the receipt
     Store-->>Fresh: Edited OSTFP and receipt at N+1
+    Writer->>Store: Save a second title under a new operation ID
+    Store-->>Writer: Saved at revision N+2
+    Fresh->>Store: Read the latest OSTFP and verify each receipt by identity
+    Store-->>Fresh: Latest OSTFP at N+2 and matching receipts at N+1 and N+2
     Reader->>Store: Read again in the original transaction
-    Store-->>Reader: Previous OSTFP at N, no new receipt
+    Store-->>Reader: Previous OSTFP at N, neither new receipt
     Reader->>Store: End the transaction and read again
-    Store-->>Reader: Edited OSTFP and receipt at N+1
+    Store-->>Reader: Latest OSTFP at N+2 and both receipts
 ```
 
 ### Verify a queued notice across a subscription change

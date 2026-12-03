@@ -470,8 +470,13 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
     config.close();
   }
   const proposedIdentity = await proposed.identify();
+  const latestTitle = "Second title saved while WAL reader stays open";
+  const latest = await titleEdit(proposed, latestTitle);
+  const latestIdentity = await latest.identify();
+  await verifyPackageEdit(proposed, latest);
   const storage = new SqliteEfficientCheckpointStorage(database, limit);
   const operationId = "save-while-reader-holds-snapshot";
+  const latestOperationId = "second-save-while-reader-holds-snapshot";
   try {
     for (const { name, command, args } of runtimes) {
       const key = `${name}-wal-save`;
@@ -483,11 +488,12 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
         assert.equal(reader.prepare("PRAGMA journal_mode").get().journal_mode, "wal");
         const checkpoint = reader.prepare("SELECT CAST(revision AS TEXT) AS revision, data FROM ostf_checkpoints WHERE namespace = ?");
         const receipt = reader.prepare("SELECT revision FROM ostf_checkpoint_receipts WHERE namespace = ? AND operation_id = ?");
-        const assertSnapshot = (revision, bytes, receiptRevision) => {
+        const assertSnapshot = (revision, bytes, receiptRevision, latestReceiptRevision) => {
           const snapshot = checkpoint.get(key);
           assert.equal(snapshot.revision, revision);
           assert.deepEqual(snapshot.data, bytes.copyBytes());
           assert.equal(receipt.get(key, operationId)?.revision, receiptRevision);
+          assert.equal(receipt.get(key, latestOperationId)?.revision, latestReceiptRevision);
         };
         const assertFreshRead = async (revision, bytes, savedReceipt) => {
           const fresh = new SqliteEfficientCheckpointStorage(database, limit);
@@ -500,10 +506,10 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
             fresh.close();
           }
         };
-        const save = () => spawnSync(command, [...args, database, key], {
+        const save = (request = {}) => spawnSync(command, [...args, database, key], {
           encoding: "utf8", timeout: 20_000,
           input: JSON.stringify({ ...witness, mode: "save", storageRevision: seeded.revision, operationId,
-            expectedPackageIdentity: proposedIdentity }),
+            expectedPackageIdentity: proposedIdentity, ...request }),
         });
 
         fault.exec(`CREATE TRIGGER fail_wal_receipt AFTER INSERT ON ostf_checkpoint_receipts
@@ -528,8 +534,33 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
         assertSnapshot(seeded.revision, baseline, undefined);
 
         await assertFreshRead(committedRevision, proposed, { state: "saved", revision: committedRevision });
+
+        const second = save({ storageRevision: committedRevision, operationId: latestOperationId,
+          expectedPackageIdentity: latestIdentity, titleAfterReopen: latestTitle });
+        if (second.error) throw second.error;
+        assert.equal(second.status, 0, second.stderr);
+        const latestRevision = String(BigInt(committedRevision) + 1n);
+        assert.deepEqual(JSON.parse(second.stdout).saved, { revision: latestRevision, packageIdentity: latestIdentity });
+        assertSnapshot(seeded.revision, baseline, undefined);
+
+        const fresh = new SqliteEfficientCheckpointStorage(database, limit);
+        try {
+          const current = await fresh.read(key);
+          assert.equal(current.revision, latestRevision);
+          assert.deepEqual(current.bytes.copyBytes(), latest.copyBytes());
+          const earlierReceipt = await fresh.readSaveReceipt(key, seeded.revision, proposedIdentity, operationId);
+          const latestReceipt = await fresh.readSaveReceipt(key, committedRevision, latestIdentity, latestOperationId);
+          assert.deepEqual(earlierReceipt, { state: "saved", revision: committedRevision });
+          assert.deepEqual(latestReceipt, { state: "saved", revision: current.revision });
+          const identityConflict = error => error instanceof SdkError && error.diagnostic.code === "SDK.IDEMPOTENCY_CONFLICT";
+          await assert.rejects(fresh.readSaveReceipt(key, seeded.revision, current.bytes, operationId), identityConflict);
+          await assert.rejects(fresh.readSaveReceipt(key, committedRevision, proposedIdentity, latestOperationId),
+            identityConflict);
+        } finally {
+          fresh.close();
+        }
         reader.exec("COMMIT");
-        assertSnapshot(committedRevision, proposed, committedRevision);
+        assertSnapshot(latestRevision, latest, committedRevision, latestRevision);
       } finally {
         reader.close();
         fault.close();
@@ -1353,6 +1384,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: a reader saw the previous OSTFP and no receipt during commit contention; both appeared after commit and neither after rollback");
     console.log("PASS: a WAL reader kept its old OSTFP and receipt view while a fresh connection read the committed package and receipt");
     console.log("PASS: a failed WAL receipt write left both readers on the previous checkpoint; the same Save committed once on retry");
+    console.log("PASS: a WAL reader held the original snapshot through two Saves while fresh reads verified both exact receipts and the latest OSTFP");
     console.log("PASS: independent writers replayed the same Save once and rejected different OSTFP bytes under its operation ID");
     console.log("PASS: competing OSTFPs under a fresh shared operation ID produced one saved package and one conflict");
     console.log("PASS: explicit conflict reload restored the saved velocity and let the original host save a later title");

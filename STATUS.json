@@ -32,8 +32,8 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "5272bd9e",
-    "status": "ostfp-velocity-handoff-wal-receipt-failure-and-retry-verified",
+    "baseCommit": "ab9fa558",
+    "status": "ostfp-velocity-handoff-wal-historical-receipts-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
     "verification": "JavaScript and Python SQLite examples verified explicit reload from the same storage, refusal of unsaved and stale revisions, no-op reload, projection failure preservation, notification of changed views, clearing Undo history, rejection of previously applied proposals and the next conditional save using the reloaded baseline. The native OSTFP conflict and cross-process examples also passed. Native DAW and plain-file save recovery remain open.",
     "ostfpReloadVerification": "JavaScript and Python independently reloaded an audio-bearing OSTFP, saved using the observed SQLite revision, adopted a newer storage revision for identical bytes without a project notice, and retained the local edit and winning package after a competing write. All ZIP member names and contents matched across both bindings for the saved, unsaved and winning artifacts.",
@@ -105,7 +105,8 @@
     "ostfpVelocityHandoffConcurrentIdCollisionVerification": "Prepared Node and Python processes submitted different valid OSTFP bytes with one previously unused operation ID and expected revision. Exactly one save advanced the checkpoint and the other returned SDK.IDEMPOTENCY_CONFLICT. Only the winning bytes matched the receipt. Windows VST3 Core-only and OSTFP checks passed. WAL and independent DAWs are unverified.",
     "ostfpVelocityHandoffWalSnapshotVerification": "On the Windows SQLite WAL reference database, an existing read transaction kept the earlier exact OSTFP and saw no new receipt while each independent Node or Python writer completed Save. A fresh SDK connection saw the committed exact ZIP and matching receipt before the old reader ended. The original reader also saw both after ending its transaction. Both Windows VST3 smoke paths passed. Third-party DAWs are unverified. No SDK API or release change.",
     "ostfpVelocityHandoffWalReceiptFailureVerification": "A temporary fixture trigger aborted receipt insertion after the checkpoint update in each Node and Python writer. Neither the existing WAL reader nor a fresh SDK reader saw a change to the saved revision and exact OSTFP or a new receipt. Removing the trigger and retrying the same operation advanced the revision once and produced a matching receipt. Windows Core-only and OSTFP reference checks passed.",
-    "next": "In verifyWalSaveSnapshot, save a second edit under a new operation ID while the first read snapshot is still open. Check that a fresh reader can recover both receipts by exact identity and show which receipt corresponds to the current OSTFP."
+    "ostfpVelocityHandoffWalHistoricalReceiptsVerification": "Node and Python each committed two distinct title edits while a read transaction remained open in SQLite WAL mode. The existing reader kept the original exact OSTFP and had neither new receipt. A fresh SDK connection recovered both receipts by their respective expected revision, operation ID and exact bytes, rejected swapped identities, and saw the exact latest ZIP. The existing reader saw both receipts after ending the transaction. Windows VST3 Core-only and OSTFP reference checks passed. Third-party DAWs are unverified. No public API or release change.",
+    "next": "Extend verifyWalSaveSnapshot in examples/sdk/tools-editing/project-sync-saved.mjs with a saved Undo that restores the first ZIP byte for byte under a third operation ID. Confirm the first receipt and Undo receipt are both valid with the same artifact identity and distinct storage revisions, and that a write using the first revision conflicts."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",

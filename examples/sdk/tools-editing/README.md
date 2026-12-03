@@ -135,6 +135,8 @@ In a separate SQLite database configured for WAL mode, each writer commits while
 
 The WAL example also installs an isolated test trigger that aborts the receipt insertion on the first Save. Both readers observe the original OSTFP and no new receipt. The example drops the trigger and retries the same Save, verifying one revision advance and a matching receipt.
 
+With the original read still open, the example saves a second title under a new operation ID. A fresh connection recovers both receipts independently and reads the second package as the current OSTFP. It rejects checks that swap the package identities between receipts.
+
 The same command starts two prepared save processes from one gate. With an identical operation ID, base revision and proposed OSTFP, both get the same saved revision from a single write. The example then sends different valid OSTFP bytes under that ID from each runtime and verifies `SDK.IDEMPOTENCY_CONFLICT`, exact saved bytes and the original receipt.
 
 With a fresh checkpoint and shared operation ID, the command starts both processes with different OSTFPs. It checks that exactly one save succeeds. The stored ZIP and receipt correspond to the successful request, and the losing bytes are refused during receipt lookup.
