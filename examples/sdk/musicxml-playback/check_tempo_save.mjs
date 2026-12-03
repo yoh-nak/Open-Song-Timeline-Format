@@ -4,38 +4,88 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
   ByteSequence, ExternalOstfSession, SdkError, inspectNativeCoreCandidate,
-  readCoreNoteWindow, replaceCandidateCoreTitle,
+  openProject, readCoreNoteWindow, replaceCandidateCoreTitle, replaceCandidatePackageTitleAndReissueEvidence,
 } from "../../../sdk/typescript/dist/index.js";
 import { SqliteEfficientCheckpointStorage } from "../../../sdk/typescript/storage/sqlite.mjs";
 
 const limit = 8 * 1024 * 1024;
 const key = "tempo-import";
 const operation = "import-opening-tempo";
+const title = "Title saved by the other editor";
 const directory = process.argv[2];
+const packaged = process.argv[3] === "--ostfp";
+const limits = { maxArchiveBytes: limit, maxExpandedBytes: limit, maxMembers: 32 };
 const encode = value => ByteSequence.capture(Buffer.from(JSON.stringify(value)), limit);
 const decode = artifact => JSON.parse(Buffer.from(artifact.copyBytes()));
 const stale = error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT";
 
-function views(artifact) {
-  const score = decode(artifact);
-  return new Map([["tempo", encode({
-    title: score.song.title,
+function tempoView(score, scoreTitle = score.song.title) {
+  return {
+    title: scoreTitle,
     tempoChanges: score.timeline.tempoChanges,
     markIds: (score.notation.marks ?? []).map(mark => mark.id),
-  })]]);
+  };
+}
+
+function checkedCore(artifact) {
+  const raw = artifact.copyBytes();
+  assert.deepEqual(inspectNativeCoreCandidate(raw, limit).original.copyBytes(), raw);
+  assert.deepEqual(readCoreNoteWindow(raw, 0, 960, limit, 2000).map(note => note.id), ["first-note"]);
+  return decode(artifact);
+}
+
+async function packageViewer(seed) {
+  const original = await openProject(seed.copyBytes(), limits);
+  const originalManifest = decode(original.readMember("manifest.json"));
+  const wave = original.readMember("audio/source.wav").copyBytes();
+  return async artifact => {
+    const reopened = await openProject(artifact.copyBytes(), limits);
+    const manifest = decode(reopened.readMember("manifest.json"));
+    const production = reopened.readMember("mix/routing.json");
+    const audio = await reopened.resolveResource(reopened.scorePath, "coreResource", "raw-audio");
+    const [scoreSha, productionSha, wavSha] = await Promise.all([
+      reopened.score.original.identify(), production.identify(), audio.identify(),
+    ]);
+    assert.deepEqual(audio.copyBytes(), wave);
+    assert.deepEqual(manifest.assets, originalManifest.assets);
+    assert.deepEqual(manifest.bindings, originalManifest.bindings);
+    assert.equal(manifest.score.sha256, scoreSha.sha256);
+    assert.equal(decode(production).score.sha256, scoreSha.sha256);
+    assert.equal(manifest.documents[0].sha256, productionSha.sha256);
+    const routing = reopened.productionRouting;
+    assert.equal(routing.cycleStatus, "not-detected");
+    assert.deepEqual(routing.issues, []);
+    const routes = routing.edges.map(edge => [edge.kind, edge.sourceChannelId, edge.targetChannelId, edge.enabled]);
+    assert.deepEqual(routes, [["output", "flute-channel", "master", true]]);
+    return { ...tempoView(checkedCore(reopened.score.original), manifest.title),
+      scoreSha256: scoreSha.sha256, productionSha256: productionSha.sha256, wavSha256: wavSha.sha256, routes };
+  };
 }
 
 async function readScore(name) {
-  return ByteSequence.capture(await readFile(join(directory, name + ".ostf")), limit);
+  return ByteSequence.capture(await readFile(join(directory, name + (packaged ? ".ostfp" : ".ostf"))), limit);
 }
 
 async function checkSave() {
   const [seed, expectedWinner, staleCandidate, freshCandidate] = await Promise.all(
     ["seed", "winner", "stale", "fresh"].map(readScore),
   );
-  const winner = await replaceCandidateCoreTitle(seed.copyBytes(), await seed.identify(),
-    "Title saved by the other editor", limit);
+  const winner = packaged
+    ? (await replaceCandidatePackageTitleAndReissueEvidence(seed.copyBytes(), limits, title, {}, limit)).output
+    : await replaceCandidateCoreTitle(seed.copyBytes(), await seed.identify(), title, limit);
   assert.deepEqual(winner.copyBytes(), expectedWinner.copyBytes());
+  if (packaged) {
+    const original = await openProject(seed.copyBytes(), limits);
+    const updated = await openProject(winner.copyBytes(), limits);
+    assert.deepEqual(original.score.original.copyBytes(), updated.score.original.copyBytes());
+  }
+  const inspectView = packaged ? await packageViewer(seed) : artifact => tempoView(checkedCore(artifact));
+  const views = new WeakMap();
+  async function prepare(artifact) {
+    views.set(artifact, new Map([["tempo", encode(await inspectView(artifact))]]));
+    return artifact;
+  }
+  await Promise.all([seed, winner, staleCandidate, freshCandidate].map(prepare));
   const proposals = new Map([
     ["before-conflict", { base: await seed.identify(), output: staleCandidate }],
     ["after-conflict", { base: await winner.identify(), output: freshCandidate }],
@@ -50,7 +100,7 @@ async function checkSave() {
     let storageRevision = (await writer.replace(key, undefined, seed, "seed")).revision;
     let saveId;
     let competing = true;
-    session = new ExternalOstfSession(key, seed, views, async (previous, output) => {
+    session = new ExternalOstfSession(key, seed, artifact => views.get(artifact), async (previous, output) => {
       const current = await writer.read(key);
       if (current?.revision !== storageRevision || !Buffer.from(current.bytes.copyBytes()).equals(previous.copyBytes())) {
         return false;
@@ -66,7 +116,7 @@ async function checkSave() {
       if (proposal === undefined) throw new SdkError("SDK.INVALID_ARGUMENT", "Unknown staged candidate.");
       const actual = await artifact.identify();
       if (actual.byteLength !== proposal.base.byteLength || actual.sha256 !== proposal.base.sha256) {
-        throw new SdkError("SDK.STALE_ARTIFACT", "Candidate belongs to another Core revision.");
+        throw new SdkError("SDK.STALE_ARTIFACT", "Candidate belongs to another artifact revision.");
       }
       return proposal.output;
     }]]));
@@ -87,11 +137,7 @@ async function checkSave() {
       storageRevision = stored.revision;
       const view = session.read(reader.subscriptionId, revision).view;
       assert.equal(session.notice(reader.subscriptionId, previousProjectRevision).projectRevision, revision);
-      assert.deepEqual(decode(view), decode(views(stored.bytes).get("tempo")));
-      const raw = stored.bytes.copyBytes();
-      const opened = inspectNativeCoreCandidate(raw, limit);
-      assert.deepEqual(opened.original.copyBytes(), raw);
-      assert.deepEqual(readCoreNoteWindow(raw, 0, 960, limit, 2000).map(note => note.id), ["first-note"]);
+      assert.deepEqual(decode(view), await inspectView(stored.bytes));
       trace.push({ step: label, projectRevision: revision, storageRevision,
         sha256: (await stored.bytes.identify()).sha256, ...decode(view) });
     }
@@ -109,7 +155,7 @@ async function checkSave() {
     assert.equal(session.notice(reader.subscriptionId, working.revision), undefined);
     trace.push({ step: "competing-save", result: "rejected", storageRevision: storedWinner.revision });
 
-    const reloaded = session.discardAndReloadSaved(session.revision, storedWinner.bytes);
+    const reloaded = session.discardAndReloadSaved(session.revision, await prepare(storedWinner.bytes));
     storageRevision = storedWinner.revision;
     await assert.rejects(() => apply(startingRevision, "old-revision", "before-conflict"), stale);
     await assert.rejects(() => apply(reloaded, "old-digest", "before-conflict"), stale);

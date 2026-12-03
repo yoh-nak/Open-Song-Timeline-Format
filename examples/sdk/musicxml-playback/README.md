@@ -215,3 +215,11 @@ flowchart LR
 ```
 
 The competing edit changes the Manifest and leaves the embedded Core bytes intact. The reference host still refuses the old proposal because it is bound to the old ZIP identity. After import, Undo and Redo, the checker opens the saved package and resolves the same WAV bytes and the same flute-to-master route. It also checks the Core and Production hashes against the Manifest and the Production score pin. The exercise uses temporary storage and static routing. DAW integration and packages with timing-dependent companions remain separate.
+
+After building the TypeScript SDK, run both hosts with a Node.js version that provides `node:sqlite`.
+
+```sh
+python examples/sdk/musicxml-playback/check_ostfp_tempo_save.py --compare-javascript
+```
+
+The JavaScript host independently edits the Manifest title and saves the Python-staged candidates in a separate database. The runner compares revisions, ZIP, Core, Production and WAV digests, and the output route. Python also reads the JavaScript database and checks all four successful Save receipts and the absence of a receipt for the rejected Save.

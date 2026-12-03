@@ -211,15 +211,22 @@ def exercise_save(database, seed, winning, later, make_candidate, project):
 def verify_javascript(directory, python_trace):
     seed, xml, _ = fixture_inputs()
     winner = replace_candidate_core_title(seed.copy_bytes(), seed.identify(), WINNING_TITLE, CORE_LIMIT)
-    stale_candidate = stage_against(xml, seed)
-    fresh_candidate = stage_against(xml, winner)
+    compare_javascript(directory, python_trace, seed, winner, lambda base: stage_against(xml, base))
+
+
+def compare_javascript(directory, python_trace, seed, winner, make_candidate, *, packaged=False):
+    stale_candidate = make_candidate(seed)
+    fresh_candidate = make_candidate(winner)
+    extension = ".ostfp" if packaged else ".ostf"
     for name, artifact in [
         ("seed", seed), ("winner", winner), ("stale", stale_candidate), ("fresh", fresh_candidate),
     ]:
-        (directory / f"{name}.ostf").write_bytes(artifact.copy_bytes())
+        (directory / f"{name}{extension}").write_bytes(artifact.copy_bytes())
+    command = ["node", str(FOLDER / "check_tempo_save.mjs"), str(directory)]
+    if packaged:
+        command.append("--ostfp")
     result = subprocess.run(
-        ["node", str(FOLDER / "check_tempo_save.mjs"), str(directory)],
-        check=True, stdout=subprocess.PIPE, encoding="utf-8",
+        command, check=True, stdout=subprocess.PIPE, encoding="utf-8",
     )
     assert json.loads(result.stdout) == python_trace
     with closing(SqliteEfficientCheckpointStorage(directory / "javascript.sqlite", CORE_LIMIT)) as store:

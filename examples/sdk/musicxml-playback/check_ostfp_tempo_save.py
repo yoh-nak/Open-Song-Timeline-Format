@@ -1,17 +1,20 @@
 """Verify an OSTFP tempo edit against a competing Manifest Save, Undo and Redo."""
 
+import argparse
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from ostf_sdk import open_project, replace_candidate_package_title_and_reissue_evidence
 
-from check_tempo_save import WINNING_TITLE, capture, checked_score, exercise_save, tempo_projection, tempo_view
+from check_tempo_save import (
+    WINNING_TITLE, capture, checked_score, compare_javascript, exercise_save, tempo_projection, tempo_view,
+)
 from stage_ostfp_initial_tempo import LIMITS, preview_ostfp_initial_tempo, stage_ostfp_initial_tempo
 from test_ostfp_tempo_stage import ASSET_PATH, MARK_ID, MEASURE, PRODUCTION_PATH, SCORE_PATH, XML, digest, fixture
 
 
-def check_ostfp_save(database):
+def check_ostfp_save(database, *, compare_directory=None):
     package, score, wav = fixture()
     seed = capture(package)
     original = open_project(package, LIMITS)
@@ -63,9 +66,18 @@ def check_ostfp_save(database):
     assert undone["sha256"] == winner.identify().sha256
     assert redone["sha256"] == imported["sha256"]
     assert [row["markIds"] for row in (imported, undone, redone)] == [[MARK_ID], [], [MARK_ID]]
+    if compare_directory is not None:
+        compare_javascript(compare_directory, trace, seed, winner, stage, packaged=True)
     return trace
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--compare-javascript", action="store_true")
+    args = parser.parse_args()
     with TemporaryDirectory(prefix="ostf-package-tempo-save-") as directory:
-        print(json.dumps(check_ostfp_save(Path(directory) / "ostfp.sqlite"), indent=2))
+        directory = Path(directory)
+        trace = check_ostfp_save(directory / "ostfp.sqlite", compare_directory=directory if args.compare_javascript else None)
+        print(json.dumps(trace, indent=2))
+        if args.compare_javascript:
+            print("JavaScript OSTFP host trace and SQLite receipts match the Python reference.")

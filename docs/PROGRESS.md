@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTFPのテンポ保存と復元をJavaScriptとPythonで照合
+
+developの2fa66c63から、Pythonで作ったOSTFP候補をJavaScriptの参照ホストにも渡し、独立したSQLiteデータベースで競合、保存、Undo・Redoを実行した。両ホストの改訂、ZIP・Core・Production・WAVのSHA-256と出力ルートが一致。JavaScriptが書いた保存記録4件と競合による記録なしをPythonから確認した。次はネイティブ録音リージョンを含むProductionで、ソースフレームを保持した場合の秒位置の変化を検証する。実DAWは未検証で、正式リリースは保留。 [両ホストの再現手順](../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp-save)
+
 ## OSTFPのテンポ取り込みを条件付き保存とUndoに接続
 
 developのcd2e5733から、Python参照ホストで、同梱Coreが同じまま別接続がManifestのタイトルを保存する競合を再現した。古いZIPの候補は拒否し、再読込後は新しいタイトルを保持してテンポと記譜記号を保存できた。Undo・Redoで各ZIPをバイト単位で復元し、WAV、素材の束縛、ルーティングと参照ハッシュを再読込後も照合した。次はJavaScript参照ホストでも同じ検証を行う。実DAWと正式リリースは保留。 [保存と復元の図解](../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp-save)
