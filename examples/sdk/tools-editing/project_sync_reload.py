@@ -550,6 +550,7 @@ def reopen_velocity(database, key, witness):
                                     velocity_after_retry_conflict = {
                                         "revision": stored.revision, "packageIdentity": stored.bytes.identify().as_dict(),
                                         "pid": getpid(),
+                                        "noteView": {"notes": [read_note(10)]},
                                         "notices": {
                                             **{scope: session.notice(grant["id"], 9) for scope, grant in subscriptions.items()},
                                             "notes": editor_notice,

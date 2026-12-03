@@ -258,4 +258,6 @@ Si la misma propuesta llega primero desde la suscripción de solo altura, se rec
 
 El otro SDK vuelve a abrir el punto de guardado en un proceso nuevo. Las suscripciones nuevas comienzan en la revisión 1 e ignoran las notificaciones del proceso anterior. La vista de notas recupera la velocidad guardada y la vista de solo altura conserva la misma altura. También se verifican ambos recibos y el WAV.
 
+En la prueba de Windows, las dos instancias VST3 leen una sola vez la revisión 1 con las conexiones nuevas. Ambas descartan los avisos pendientes de la revisión 10 de las conexiones anteriores.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

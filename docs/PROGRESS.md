@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 再読込後のノートと音程をWindows VST3で照合
+
+developの2222fbfdから、NodeとPythonが保存・再読込で取得した表示データを使って、ノート用と音程用のVST3インスタンスを再接続した。両方とも改訂1を一度だけ取得し、旧接続の改訂10の通知は取得の前後で拒否した。ノート用にはベロシティ75が含まれ、音程用は同じ音程だけを受け取った。Windowsで音声付きOSTFPとCore単体の参照試験が通過した。第三者DAWは未検証。正式リリースは保留。次は `sdk/cpp/tests/tools_project_sync_vst3.cpp` でノート側の初回応答を遅らせ、音程側の読み取りへの影響を確認する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## 保存したベロシティを別プロセスで再読込
 
 developのb769c7b6から、NodeとPythonが互いの保存したOSTFPを別プロセスで開き直す試験を追加した。曲名・音程のみ・ノートの各購読は改訂1から始まり、前のプロセスの通知と読み取りIDを拒否した。ノート表示でベロシティ75を確認し、音程のみの表示では同じ音程だけを取得した。OSTFPとWAVの識別情報、Redoとベロシティ編集の保存記録も照合した。Windowsで音声付きOSTFPとCore単体の参照試験が通過した。再読込直後のWindows VST3接続と第三者DAWは未検証。正式リリースは保留。次は `sdk/cpp/tests/tools_project_sync_vst3.cpp` で、この再読込の購読を新しいVST3接続として再生する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

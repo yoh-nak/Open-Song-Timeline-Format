@@ -758,7 +758,7 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
       assert.deepEqual(retryReport.undoAfterRetryConflict,
         { revision: restoredRevision, packageIdentity: interveningIdentity });
       assert.deepEqual(retryReport.redoAfterRetryConflict, { revision: redoneRevision, packageIdentity: finalIdentity });
-      const { pid: velocityWriter, notices: velocityNotices, ...savedVelocity } = retryReport.velocityAfterRetryConflict;
+      const { pid: velocityWriter, notices: velocityNotices, noteView, ...savedVelocity } = retryReport.velocityAfterRetryConflict;
       assert.deepEqual(savedVelocity, { revision: velocityRevision, packageIdentity: velocityIdentity });
       assert.deepEqual(Object.keys(velocityNotices).sort(), ["note-pitch", "notes", "title"]);
       for (const notice of Object.values(velocityNotices)) assert.equal(notice.projectRevision, 10);
@@ -795,6 +795,15 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
       }));
       assert.deepEqual(reopenedValues, { title: { title: finalTitle }, "note-pitch": { pitch: note.pitch },
         notes: { notes: [{ ...note, velocity: velocityEdit.change.after }] } });
+      assert.deepEqual(noteView, reopenedValues.notes);
+      await writeFile(join(walTrace, "velocity-session-notes.json"), JSON.stringify(noteView), { flag: "wx" });
+      for (const scope of ["notes", "note-pitch"]) {
+        const prefix = join(walTrace, "velocity-reopen-" + scope);
+        const subscription = reopenedVelocity.subscriptions[scope];
+        await writeFile(prefix + "-revision.txt", String(subscription.revision), { flag: "wx" });
+        await writeFile(prefix + "-retired-notice.txt", String(velocityNotices[scope].projectRevision), { flag: "wx" });
+        await writeFile(prefix + ".json", JSON.stringify(subscription.value), { flag: "wx" });
+      }
       assert.deepEqual((await storage.read(retryKey)).bytes.copyBytes(), finalCheckpoint.bytes.copyBytes());
       const commonStageCount = reopened.walTrace.length - 1;
       assert.deepEqual(retryReport.walTrace.slice(0, commonStageCount), reopened.walTrace.slice(0, -1));
@@ -1648,6 +1657,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: after retry conflict the host explicitly reloaded the intervening WAL Save, then saved a fresh edit against it");
     console.log("PASS: the pitch-only grant refused velocity without a write or capture, then the same proposal saved via the note editor and preserved the WAV");
     console.log("PASS: a separate process reopened the velocity checkpoint with fresh scopes and verified both receipts and the exact WAV");
+    console.log("PASS: fresh VST3 note and pitch-only attachments read revision 1 and ignored notices from the saved velocity session");
     console.log("PASS: saved Undo restored the intervening OSTFP exactly under a distinct receipt and refused a write against its older revision");
     console.log("PASS: saved Redo restored the recovery edit under a distinct receipt and refused a write against its older matching revision");
     console.log("PASS: independent writers replayed the same Save once and rejected different OSTFP bytes under its operation ID");

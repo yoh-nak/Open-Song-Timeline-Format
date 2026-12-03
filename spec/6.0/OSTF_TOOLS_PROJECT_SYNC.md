@@ -814,6 +814,8 @@ The reference sends the same proposal through the pitch-only subscription first.
 
 A fresh process using the other SDK opens the saved velocity checkpoint. Its new subscriptions start at project revision 1. It ignores the previous process's notices and rejects the previous read IDs. The new note view contains the saved velocity, the pitch-only view contains the same pitch, and the WAV and both Save receipts still match.
 
+The Windows VST3 replay connects two fixture instances to the reopened note and pitch-only views. Each reads revision 1 once. A queued revision-10 notice from the retired attachment is rejected before and after that read. The note instance receives the saved velocity and the pitch-only instance receives only pitch.
+
 ```mermaid
 sequenceDiagram
     participant Editor as Note editor
@@ -829,7 +831,9 @@ sequenceDiagram
     Host-->>Pitch: Same pitch
     Host->>Store: Save revised OSTFP with byte-identical WAV
     Store-->>Host: Separate receipt based on the saved Redo
-    Note over Host,Store: The other SDK reopens the checkpoint with fresh subscriptions
+    Note over Host,Store: The other SDK reopens the checkpoint
+    Host-->>Editor: New VST3 attachment reads note and velocity at revision 1
+    Host-->>Pitch: New VST3 attachment reads only pitch at revision 1
 ```
 
 ```mermaid

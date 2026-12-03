@@ -991,6 +991,43 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                                 assert(former[index]->requests == formerRequests[index]);
                             }
                         }
+                        if (retryConflict) {
+                            constexpr const char* scopes[] = {"notes", "note-pitch"};
+                            Source savedNotes;
+                            savedNotes.revision = reopened[1].revision;
+                            savedNotes.json = readFixture(directory / "velocity-session-notes.json");
+                            assert(routers[0].attach(&savedNotes) == kResultOk && reopened[0].refs == 1);
+                            assert(routers[0].deliver(routers[0].stamp(savedNotes.revision)) == kResultOk);
+                            check(savedNotes, reopened[1]);
+
+                            Source fresh[2];
+                            Source* previous[] = {&savedNotes, &reopened[1]};
+                            ProjectNoticeRouter::Notice delayed[2]{};
+                            int previousRequests[2]{};
+                            for (int index = 0; index < 2; ++index) {
+                                const auto prefix = std::string("velocity-reopen-") + scopes[index];
+                                delayed[index] = routers[index].stamp(readRevision(directory / (prefix + "-retired-notice.txt")));
+                                assert(delayed[index].revision == previous[index]->revision);
+                                fresh[index].revision = readRevision(directory / (prefix + "-revision.txt"));
+                                fresh[index].json = readFixture(directory / (prefix + ".json"));
+                                assert(fresh[index].revision == 1 && fresh[index].json == previous[index]->json);
+                                previousRequests[index] = previous[index]->requests;
+                                previous[index]->active = false;
+                                assert(routers[index].attach(&fresh[index]) == kResultOk && previous[index]->refs == 1);
+                                assert(routers[index].deliver(delayed[index]) == kResultFalse);
+                            }
+                            check(fresh[0], fresh[1]);
+                            for (int index = 0; index < 2; ++index) {
+                                assert(routers[index].deliver(delayed[index]) == kResultFalse);
+                            }
+                            check(fresh[0], fresh[1]);
+                            for (int index = 0; index < 2; ++index) {
+                                assert(fresh[index].captures == 1 && fresh[index].requestedRevision == 1);
+                                assert(previous[index]->requests == previousRequests[index]);
+                                assert(routers[index].attach(nullptr) == kResultOk && fresh[index].refs == 1);
+                            }
+                            return;
+                        }
                         for (int index = 0; index < 2; ++index) {
                             assert(routers[index].attach(nullptr) == kResultOk && reopened[index].refs == 1);
                         }

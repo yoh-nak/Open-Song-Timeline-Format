@@ -495,6 +495,7 @@ try {
               const editorNotice = session.notice(editor.subscriptionId, 9);
               assert.ok(editorNotice);
               velocityAfterRetryConflict = { revision: stored.revision, packageIdentity, pid: process.pid,
+                noteView: { notes: [readNote(10)] },
                 notices: { ...Object.fromEntries(Object.entries(subscriptions).map(([scope, { id }]) =>
                   [scope, session.notice(id, 9)])), notes: editorNotice } };
             }

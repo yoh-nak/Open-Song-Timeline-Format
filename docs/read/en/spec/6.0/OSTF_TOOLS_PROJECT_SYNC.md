@@ -251,4 +251,6 @@ The same proposal sent first through the pitch-only subscription is rejected bef
 
 The other SDK reopens the saved checkpoint in a fresh process. Fresh subscriptions start at revision 1 and ignore notices from the former process. The note view reads the saved velocity, the pitch-only view still reads only pitch, and both Save receipts and the WAV can be verified.
 
+Two Windows VST3 reference instances each read once at revision 1 on the new attachments. Both ignore queued revision-10 notices from the retired connections.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

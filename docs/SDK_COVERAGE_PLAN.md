@@ -216,6 +216,8 @@ Submitting the identical proposal first through the pitch-only grant leaves the 
 
 Each SDK independently opens the other's saved velocity checkpoint. New title, pitch-only and note subscriptions start at revision 1 and reject notices and read IDs from the writer's session. The reader verifies the saved note, exact WAV and both Redo and velocity Save receipts.
 
+The Windows VST3 reference probe also replays the reopened note and pitch-only views. Both instances capture once at revision 1 and reject delayed revision-10 notices from the previous attachments.
+
 Two independent writers also submit the same operation ID, expected storage revision and OSTFP bytes after both announce readiness. The revision advances once and the writers receive the same saved revision. Reusing that ID for different valid OSTFP bytes returns `SDK.IDEMPOTENCY_CONFLICT` in both SDKs and preserves the checkpoint and its receipt.
 
 When the prepared writers instead submit different OSTFP bytes under a new shared operation ID, exactly one save advances the revision. The other fails with the same diagnostic. A receipt lookup with the rejected bytes also fails, and the stored ZIP matches the winning request byte for byte.
