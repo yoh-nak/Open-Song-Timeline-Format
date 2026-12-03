@@ -95,6 +95,17 @@ def require(condition, message):
         raise ValueError(message)
 
 
+class CaptureMismatch(ValueError):
+    def __init__(self, code, message, **details):
+        super().__init__(message)
+        self.code = code
+        self.details = details
+
+    def with_matches(self, description, matches):
+        return CaptureMismatch(self.code, f"{self}; {description} {', '.join(matches)}",
+                               **self.details, referenceMatches=matches)
+
+
 def capture_request(rate, seed):
     return {
         "kind": REQUEST_KIND,
@@ -157,27 +168,36 @@ def manifest_view(project):
 
 
 def check_archive(project, expected, stage):
-    require(set(project.member_paths) == set(expected.member_paths), f"{stage}: unexpected ZIP members")
+    def check(condition, part, message):
+        if not condition:
+            raise CaptureMismatch("archive-state-mismatch", f"{stage}: {message}", stage=stage, part=part)
+
+    check(set(project.member_paths) == set(expected.member_paths), "members", "unexpected ZIP members")
     for channel, path in ASSETS.items():
         actual = project.read_member(path)
         original = expected.read_member(path)
         if actual != original:
             matching_channels = [other for other, source in ASSETS.items()
                                  if other != channel and actual == expected.read_member(source)]
-            hint = "; matches source WAV for " + ", ".join(matching_channels) if matching_channels else ""
-            raise ValueError(f"{stage}: source WAV {path} for {channel} changed "
-                             f"(expected SHA-256 {original.identify().sha256}, observed {actual.identify().sha256}){hint}")
-    require(manifest_view(project) == manifest_view(expected), f"{stage}: Manifest declarations changed")
-    require(json_member(project, project.score_path) == json_member(expected, expected.score_path),
-            f"{stage}: Core state differs")
+            expected_sha256 = original.identify().sha256
+            actual_sha256 = actual.identify().sha256
+            error = CaptureMismatch("source-wav-mismatch", f"{stage}: source WAV {path} for {channel} changed "
+                                    f"(expected SHA-256 {expected_sha256}, observed {actual_sha256})",
+                                    stage=stage, channelId=channel, memberPath=path,
+                                    expectedSha256=expected_sha256, observedSha256=actual_sha256)
+            if matching_channels:
+                raise error.with_matches("matches source WAV for", matching_channels)
+            raise error
+    check(manifest_view(project) == manifest_view(expected), "manifest", "Manifest declarations changed")
+    check(json_member(project, project.score_path) == json_member(expected, expected.score_path), "core", "Core state differs")
     production = json_member(project, PRODUCTION_PATH)
     target = json_member(expected, PRODUCTION_PATH)
     for document in (production, target):
         del document["score"]["sha256"]
     if production != target:
         check_region_sources(production, target, stage)
-    require(production == target, f"{stage}: Production state differs")
-    require(project.read_member("mimetype") == expected.read_member("mimetype"), f"{stage}: mimetype changed")
+    check(production == target, "production", "Production state differs")
+    check(project.read_member("mimetype") == expected.read_member("mimetype"), "mimetype", "mimetype changed")
 
 def check_region_sources(production, target, stage):
     original_regions = {region["id"]: region for region in target["audioRegions"]}
@@ -189,25 +209,29 @@ def check_region_sources(production, target, stage):
             continue
         original = original_regions.get(region["id"])
         if original is not None and region.get("sourceAssetId") != original["sourceAssetId"]:
-            raise ValueError(f"{stage}: region {original['id']} on {original['channelId']} references source asset "
-                             f"{region.get('sourceAssetId')}, expected {original['sourceAssetId']}")
+            raise CaptureMismatch(
+                "region-source-mismatch", f"{stage}: region {original['id']} on {original['channelId']} references source asset "
+                f"{region.get('sourceAssetId')}, expected {original['sourceAssetId']}", stage=stage,
+                regionId=original["id"], channelId=original["channelId"],
+                observedAssetId=region.get("sourceAssetId"), expectedAssetId=original["sourceAssetId"],
+            )
 
 
 def check_capture_archive(project, expected_projects, stage):
     try:
         check_archive(project, expected_projects[stage], stage)
-    except ValueError as error:
+    except CaptureMismatch as error:
         matching = []
         for other_stage, expected in expected_projects.items():
             if other_stage == stage:
                 continue
             try:
                 check_archive(project, expected, other_stage)
-            except ValueError:
+            except CaptureMismatch:
                 continue
             matching.append(ARCHIVES[other_stage])
         if matching:
-            raise ValueError(f"{error}; OSTFP matches reference state for {', '.join(matching)}") from error
+            raise error.with_matches("OSTFP matches reference state for", matching) from error
         raise
 
 
@@ -270,7 +294,7 @@ def compare_javascript_capture(archives, observed, windows, rate):
             "JavaScript OSTFP identifiers or native Visit windows differ from the verified capture")
 
 
-def compare_pcm(samples, expected, name, window):
+def compare_pcm(samples, expected, stage, channel, window):
     first_bad = None
     peak = 0
     for frame, (actual, target) in enumerate(zip(samples, expected, strict=True)):
@@ -287,8 +311,13 @@ def compare_pcm(samples, expected, name, window):
             segment = "after region end"
         else:
             segment = "source audio" if target else "silent tail"
-        raise ValueError(f"{name}: peak PCM error {peak} exceeds {TOLERANCE}; first mismatch at frame {frame} "
-                         f"({segment}), observed {actual}, expected {target}")
+        name = STEMS[stage][channel]
+        raise CaptureMismatch(
+            "stem-pcm-mismatch", f"{name}: peak PCM error {peak} exceeds {TOLERANCE}; first mismatch at frame {frame} "
+            f"({segment}), observed {actual}, expected {target}", stage=stage, channelId=channel, stemPath=name,
+            frame=frame, segment=segment, observedSample=actual, expectedSample=target, peakPcmError=peak,
+            tolerance=TOLERANCE,
+        )
     return peak
 
 
@@ -390,11 +419,11 @@ def verify_capture(folder, *, compare_javascript=False, save_trace=None, review_
             data = read_limited(folder / name, 2 * frames + 4096)
             samples = read_pcm(data, name, frames, rate)
             try:
-                error = compare_pcm(samples, expected_samples, name, windows[stage][channel])
-            except ValueError as error:
+                error = compare_pcm(samples, expected_samples, stage, channel, windows[stage][channel])
+            except CaptureMismatch as error:
                 matches = matching_stems(samples, name, expected_projects, windows, rate)
                 if matches:
-                    raise ValueError(f"{error}; PCM matches reference output for {', '.join(matches)}") from error
+                    raise error.with_matches("PCM matches reference output for", matches) from error
                 raise
             channels[channel] = {"sha256": digest(data), "peakPcmError": error}
         observed[stage] = {
@@ -490,7 +519,7 @@ def stage_reference_capture(folder):
     return trace
 
 
-def run_capture_adapter(input_folder, output_folder, adapter, *, timeout, compare_javascript=False):
+def run_capture_adapter(input_folder, output_folder, adapter, *, timeout, compare_javascript=False, diagnostics_json=False):
     request_bytes = read_limited(input_folder / "request.json", 32768)
     request = json.loads(request_bytes)
     require(isinstance(request, dict) and request.get("profile") in tuple(PROFILES.values()),
@@ -516,7 +545,8 @@ def run_capture_adapter(input_folder, output_folder, adapter, *, timeout, compar
         (inputs / "tempo.musicxml").write_bytes(xml)
         try:
             subprocess.run([*command, str(request_path), str(output_folder.resolve())], check=True,
-                           timeout=timeout, stdout=subprocess.DEVNULL)
+                           timeout=timeout, stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL if diagnostics_json else None)
         except subprocess.CalledProcessError as error:
             raise ValueError(f"DAW adapter returned exit status {error.returncode}.") from error
         except subprocess.TimeoutExpired as error:
@@ -545,6 +575,7 @@ def main():
     verify.add_argument("--compare-javascript", action="store_true")
     verify.add_argument("--save-trace", type=Path, help="Also verify a submitted revision trace against these archives.")
     verify.add_argument("--review-proof", type=Path, help="Verify both timing receipts against the archives and MusicXML.")
+    verify.add_argument("--diagnostics-json", action="store_true", help="Write errors as JSON to stderr.")
     self_check = commands.add_parser("self-check")
     self_check.add_argument("--compare-javascript", action="store_true")
     self_check.add_argument("--sample-rate", type=int, choices=PROFILES, default=RATE)
@@ -555,6 +586,7 @@ def main():
     adapter_run.add_argument("--adapter", type=Path, required=True)
     adapter_run.add_argument("--timeout", type=int, default=900, metavar="SECONDS")
     adapter_run.add_argument("--compare-javascript", action="store_true")
+    adapter_run.add_argument("--diagnostics-json", action="store_true", help="Write errors as JSON to stderr.")
     args = parser.parse_args()
     try:
         if args.command == "prepare":
@@ -570,7 +602,7 @@ def main():
                                     review_proof=args.review_proof)
         elif args.command == "run-adapter":
             result = run_capture_adapter(args.input_folder, args.output_folder, args.adapter, timeout=args.timeout,
-                                         compare_javascript=args.compare_javascript)
+                                         compare_javascript=args.compare_javascript, diagnostics_json=args.diagnostics_json)
         else:
             with TemporaryDirectory(prefix="ostf-daw-tempo-") as directory:
                 folder = Path(directory)
@@ -582,6 +614,12 @@ def main():
                 if args.output is not None:
                     copytree(folder, args.output)
     except (OSError, ValueError, WaveError, EOFError, SdkError, TempoError) as error:
+        if getattr(args, "diagnostics_json", False):
+            if isinstance(error, CaptureMismatch):
+                diagnostic = {"code": error.code, "message": str(error), **error.details}
+            else:
+                diagnostic = {"code": "capture-verification-failed", "message": str(error)}
+            parser.exit(2, json.dumps(diagnostic) + "\n")
         parser.exit(2, f"{error}\n")
     print(json.dumps(result, indent=2))
 

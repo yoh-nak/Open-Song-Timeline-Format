@@ -3,6 +3,8 @@
 import json
 from io import BytesIO
 from pathlib import Path
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
@@ -37,6 +39,14 @@ class DawTempoCaptureTest(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.folder = Path(directory.name)
         write_reference_capture(self.folder)
+
+    def verify_diagnostic(self):
+        command = [sys.executable, str(Path(__file__).with_name("check_daw_tempo_capture.py")), "verify",
+                   str(self.folder), "--diagnostics-json"]
+        result = subprocess.run(command, capture_output=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stdout, b"")
+        return json.loads(result.stderr)
 
     def test_accepts_actual_staged_candidate_with_reference_wavs(self):
         trace = stage_reference_capture(self.folder)
@@ -307,6 +317,27 @@ class DawTempoCaptureTest(unittest.TestCase):
         path.write_bytes(recompress((self.folder / "peer.ostfp").read_bytes()))
         with self.assertRaisesRegex(ValueError, "saved: Core state differs; OSTFP matches reference state for peer.ostfp, undo.ostfp"):
             verify_capture(self.folder)
+
+    def test_machine_diagnostic_for_wrong_stage_ostfp(self):
+        path = self.folder / "saved.ostfp"
+        path.write_bytes((self.folder / "peer.ostfp").read_bytes())
+        diagnostic = self.verify_diagnostic()
+        self.assertEqual(diagnostic["code"], "archive-state-mismatch")
+        self.assertEqual(diagnostic["stage"], "saved")
+        self.assertEqual(diagnostic["part"], "core")
+        self.assertEqual(diagnostic["referenceMatches"], ["peer.ostfp", "undo.ostfp"])
+
+    def test_machine_pcm_diagnostic_lists_all_reference_matches(self):
+        path = self.folder / "saved-overdub.wav"
+        path.write_bytes((self.folder / "peer-overdub.wav").read_bytes())
+        diagnostic = self.verify_diagnostic()
+        self.assertEqual(diagnostic["code"], "stem-pcm-mismatch")
+        self.assertEqual(diagnostic["stemPath"], path.name)
+        self.assertEqual(diagnostic["stage"], "saved")
+        self.assertEqual(diagnostic["channelId"], "overdub")
+        self.assertEqual(diagnostic["frame"], 9000)
+        self.assertEqual(diagnostic["segment"], "leading silence")
+        self.assertEqual(diagnostic["referenceMatches"], ["peer-overdub.wav", "undo-overdub.wav"])
 
     def test_identifies_changed_region_asset_binding_with_the_same_wav_bytes(self):
         path = self.folder / "saved.ostfp"

@@ -615,3 +615,25 @@ For a changed source WAV inside the OSTFP, the verifier reports its member path,
 A valid OSTFP placed at the wrong stage reports which reference states it matches, including when the submitted ZIP was recompressed. A region that points at the wrong source asset reports both asset IDs, even if both original source WAVs remain intact.
 
 別の段階のOSTFPを提出した場合は、再圧縮されていても中身が一致する段階を表示します。元WAVが変わらず録音リージョンの参照先だけが変わった場合は、該当するリージョンと実際・期待の素材IDを表示します。
+
+<a id="capture-json-diagnostics"></a>
+
+### Read a JSON diagnostic
+
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify daw-capture --diagnostics-json
+```
+
+With this option, `verify` and `run-adapter` return exit status 2 and one JSON object on stderr when verification fails. The object always includes `code` and `message`. The JSON mode keeps the adapter's own stderr out of the result.
+
+| Code | Details |
+| --- | --- |
+| `archive-state-mismatch` | `stage` and the mismatched `part` |
+| `source-wav-mismatch` | `stage`, `channelId`, `memberPath` and the expected and observed SHA-256s |
+| `region-source-mismatch` | `stage`, `regionId`, `channelId` and both asset IDs |
+| `stem-pcm-mismatch` | `stage`, `channelId`, `stemPath`, first mismatched `frame`, sample values and error limits |
+| `capture-verification-failed` | Other verification errors |
+
+`referenceMatches` is present when the mismatched output matches another reference. It contains filenames for OSTFP and PCM mismatches and channel IDs for source WAV mismatches.
+
+JSONでは、エラーコードから書き出しの問題を判別できます。出音がずれた場合は最初にずれたフレーム番号を取得でき、他の出力と一致した場合は `referenceMatches` に候補が入ります。

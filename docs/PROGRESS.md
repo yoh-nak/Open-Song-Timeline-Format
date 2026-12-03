@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 取り違え診断をアダプター向けのJSONでも返す
+
+developのaf3fda7fから、検証コマンドに `--diagnostics-json` を追加した。OSTFPの状態、元WAV、録音の素材参照、出音の不一致をコードで識別し、最初にずれたフレームや一致候補を取り出せる。ローカルアダプターが標準エラーへ出力しても、検証器はJSONを1件だけ返す。MusicXML関連72テストと48 kHzの両SDKによる合成自己検証が通過。次はサンプルレート、チャンネル数、フレーム数、欠損ファイル、時間切れのエラーを構造化する。独立DAWは未検証で、正式リリースは保留。 [JSON診断の使い方](../examples/sdk/musicxml-playback/README.md#capture-json-diagnostics)
+
 ## OSTFPの保存段階と録音の参照先を診断
 
 developのafdc9a63から、別の段階のOSTFPを提出した場合に、再圧縮されていても中身が一致する段階を表示する。元WAVが両方とも保持され、リージョンの参照先だけが変わった場合はリージョン、チャンネル、実際と期待の素材IDを表示する。MusicXML関連70テストと48 kHzの両SDKによる合成自己検証が通過。次はこれらの診断をアダプターが処理できるJSONでも返す。独立DAWは未検証で、正式リリースは保留。 [ファイルの取り違えの診断](../examples/sdk/musicxml-playback/README.md#capture-mismatch-diagnostics)
