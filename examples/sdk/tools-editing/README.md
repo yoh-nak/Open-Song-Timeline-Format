@@ -117,6 +117,8 @@ Both reopened hosts then edit the title locally and report the updated views at 
 
 The references also run the reopened host with a conditional writer. The original host then attempts to save its Undo against an older storage revision. The write fails, and another process reads the title, note and WAV from the reopened host's saved package.
 
+After reviewing and discarding that local Undo, the original host adopts the winning checkpoint and its storage revision. Existing title and note subscriptions receive revision 25, and a subsequent title edit saves as revision 26.
+
 ## Run a third-party host adapter
 
 Use the Windows build above. Implement a command that receives exactly three trailing arguments after any adapter options: the working project file, the case JSON, and an output directory. The directory is new for each case. Operate on the supplied projects only.

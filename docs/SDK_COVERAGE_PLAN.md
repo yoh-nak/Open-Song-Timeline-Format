@@ -152,6 +152,8 @@ Each reopened host then makes a local title edit at revision 2. The title view c
 
 In a separate save path, the reopened host conditionally saves the title edit against the velocity checkpoint. Both original hosts reject a stale Save after a local Undo. An independent reader confirms the saved title, note and unchanged WAV.
 
+The original hosts then explicitly discard the unsaved Undo, retain both scoped subscriptions, and adopt the new storage revision. A later title edit saves against that revision in both SDKs. Independent reads and member comparisons confirm the resumed title, velocity and WAV.
+
 The local Node.js IPC example verifies that independent editor and effect clients reject old views while retaining their read scopes. After a conditional Save, a new manager reopens the exact audio-bearing OSTFP and issues fresh subscriptions. [Independent participant example](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
 
 The optional cross-language exercise opens the JavaScript checkpoint in Python. A competing JavaScript save blocks Python's stale attempt. Python discards and reloads with manager approval, then saves against the newer storage revision. A new JavaScript manager verifies the three committed Save receipts, the absent receipt for the rejected Save, title and timing views, and the archive and resolved WAV identities. [Cross-language handoff](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存競合後、元のホストで新しい保存版を採用
+
+developのc4543fa7から、元のホストが改訂24で保存できなかったUndoを明示的に破棄し、別プロセスの保存版を改訂25として採用する試験を追加した。通常の再読込と古い改訂を使った破棄確認は両SDKで拒否された。採用後も曲名とノートの購読は継続し、以前のUndo・Redo履歴は消去された。取得したSQLiteの保存改訂を使い、次の曲名変更を改訂26として保存できた。別プロセスで新しい曲名、ベロシティ90、同じWAVを確認し、両SDKで全同梱ファイルが一致した。Windows VST3のCore単体と音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は競合から再開までをVST3で再生し、取得回数を確認する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## 開き直したホストから条件付きで曲名を保存
 
 developの5ac571d5から、保存済みのベロシティ編集を開き直した別プロセスが、曲名の改訂2を元のSQLite保存改訂に対する条件付き書き込みで保存する試験を追加した。元のホストはローカルのUndoを改訂24として保持し、古い保存改訂での上書きは拒否された。独立した読み取りプロセスで、保存先の新しい曲名、ベロシティ90、WAVの識別情報を確認した。JavaScriptとPythonを併用した音声付きOSTFP試験が通過した。第三者DAWは未検証。正式リリースは保留。次は元のホストが保存競合後に作業内容を明示的に破棄し、新しい保存版で編集・保存を再開する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

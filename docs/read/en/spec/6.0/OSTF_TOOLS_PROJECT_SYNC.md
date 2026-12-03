@@ -182,4 +182,6 @@ After a local title edit, each Tool reads revision 2 once using the new attachme
 
 In the conditional-save example, the reopened host saves its title. The original host's stale Save is rejected, and a separate reader verifies the new title, the same velocity and the same WAV.
 
+After explicitly discarding its local Undo, the original host adopts the winning package. A later title edit saves using the adopted storage revision, while the note and WAV stay intact.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

@@ -985,6 +985,35 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     assert.deepEqual(written.audioIdentity, branchAudioIdentity);
     assert.deepEqual(written.subscriptions.title.value, { title: branchWitness.titleAfterReopen });
     assert.deepEqual(written.subscriptions.notes.value, branchReports[0].subscriptions.notes.value);
+    const staleReload = error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT";
+    assert.throws(() => replacement.reloadSaved(24, winnerAfterHandoff.bytes), staleReload);
+    assert.throws(() => replacement.discardAndReloadSaved(23, winnerAfterHandoff.bytes), staleReload);
+    assert.deepEqual(replacement.exportSnapshot().artifact.copyBytes(), branchPoint.bytes.copyBytes());
+    assert.equal((await storage.read(storageKey)).revision, winnerAfterHandoff.revision);
+    await prepare(winnerAfterHandoff.bytes);
+    assert.equal(replacement.discardAndReloadSaved(24, winnerAfterHandoff.bytes), 25);
+    checkpoint = winnerAfterHandoff;
+    assert.equal(replacement.savedRevision, 25);
+    for (const [scope, grant] of [["title", title], ["notes", notesGrant]]) {
+      assert.equal(replacement.notice(grant.subscriptionId, 24).projectRevision, 25);
+      assert.deepEqual(decode(replacement.read(grant.subscriptionId, 25).view), written.subscriptions[scope].value);
+    }
+    assert.throws(() => replacement.undo(), /No edit to undo/);
+    assert.throws(() => replacement.redo(), /No edit to redo/);
+    const resumedTitle = "Title saved after conflict reload";
+    assert.equal(await replacement.apply(title.subscriptionId, 25, "title-after-handoff-reload", "title", encode(resumedTitle)), 26);
+    assert.equal(await replacement.save(), 26);
+    const resumedBranch = await storage.read(storageKey);
+    assert.notEqual(resumedBranch.revision, winnerAfterHandoff.revision);
+    await verifyPackageEdit(winnerAfterHandoff.bytes, resumedBranch.bytes);
+    for (const grant of [title, notesGrant]) assert.equal(replacement.notice(grant.subscriptionId, 26), undefined);
+    const resumedRead = readBranch(process.execPath, [reopener], {
+      ...saveWitness, mode: "inspect", storageRevision: resumedBranch.revision,
+    });
+    assert.deepEqual(resumedRead.packageIdentity, await resumedBranch.bytes.identify());
+    assert.deepEqual(resumedRead.audioIdentity, branchAudioIdentity);
+    assert.deepEqual(resumedRead.subscriptions.title.value, { title: resumedTitle });
+    assert.deepEqual(resumedRead.subscriptions.notes.value, written.subscriptions.notes.value);
     execFileSync(resolve(probe), [resolve(fixture), nativeTrace, "--redo-sync"], { stdio: "inherit", timeout: 20_000 });
     assert.deepEqual((await reopen()).bytes.copyBytes(), artifact.copyBytes());
     console.log("PASS: the intervening host edit invalidated the pending proposal; two saved Undos restored each exact checkpoint");
@@ -1008,6 +1037,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: the reopened VST3 Tools read the independent views once and discarded queued revision-21 notices");
     console.log("PASS: both reopened Tools read the first local edit at revision 2, while the saved OSTFP stayed unchanged");
     console.log("PASS: the reopened host saved conditionally; the original host could not overwrite its title and WAV");
+    console.log("PASS: explicit conflict reload restored the saved velocity and let the original host save a later title");
     console.log("PASS: the projection failure and Saves caused no VST3 reads; retry and Undo refreshed both connected Tools once");
     console.log("PASS: both VST3 Tools captured once per committed Redo, reload, edit and Undo, and never during Save or conflict");
     console.log("PASS: delayed and duplicate reload/edit notices caused one capture at the latest revision in both VST3 Tools");
@@ -1039,6 +1069,8 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
       await compareOstfpMembers(pythonPostUndo, postUndoSave.bytes, "fresh proposal after byte-exact Undo");
       const pythonBranch = ByteSequence.capture(await readFile(join(workspace, "python-redo-velocity-branch.ostfp")), limit);
       await compareOstfpMembers(pythonBranch, branchSaved.bytes, "new velocity edit after Undo");
+      const pythonResumedBranch = ByteSequence.capture(await readFile(join(workspace, "python-redo-resumed-branch.ostfp")), limit);
+      await compareOstfpMembers(pythonResumedBranch, resumedBranch.bytes, "original host Save after handoff conflict reload");
       console.log("PASS: independent JavaScript and Python readers each reopened the other SDK's saved velocity branch");
       const pythonTrace = join(workspace, "redo-sync-python");
       const files = (await readdir(nativeTrace)).sort();

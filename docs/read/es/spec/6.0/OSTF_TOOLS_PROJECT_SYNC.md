@@ -189,4 +189,6 @@ Tras una edición local del título, cada herramienta lee la revisión 2 una vez
 
 En el ejemplo de guardado condicional, el anfitrión reabierto guarda su título. El guardado obsoleto se rechaza y otro lector verifica el nuevo título, la misma velocidad y el mismo WAV.
 
+Tras descartar expresamente su acción local de deshacer, el anfitrión original adopta el paquete guardado. Puede guardar otro título usando la revisión adoptada y conservar la nota y el WAV.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

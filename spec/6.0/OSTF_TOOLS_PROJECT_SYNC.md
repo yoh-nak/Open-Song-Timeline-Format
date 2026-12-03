@@ -425,6 +425,8 @@ The reopened hosts also change the title in their working projects and report re
 
 The conditional-save run restores the saved velocity edit, then has the reopened host save its local title edit against the observed SQLite revision. The original host's Undo creates a local revision 24. Its Save is rejected because the storage revision has advanced. The original host keeps that Undo in memory without an extra notice. A separate reader confirms the new title, the original velocity 90 and the identical WAV in the saved OSTFP.
 
+The original host can explicitly discard its reviewed revision-24 Undo. It loads the winning OSTFP and adopts the storage revision from that read. Revision 25 reaches the existing title and note subscriptions, and the earlier Undo and Redo entries are cleared. A new title edit at revision 26 saves against the newly adopted storage revision. Both SDKs preserve the selected note and WAV.
+
 ```mermaid
 sequenceDiagram
     participant Host as OSTF host
@@ -598,6 +600,9 @@ sequenceDiagram
     Store-->>Original: Reject the stale Save
     Reader->>Store: Open the new saved checkpoint
     Store-->>Reader: Return new title, velocity 90 and the same WAV
+    Original->>Store: With explicit discard approval, read the winning package and token
+    Note over Original: Publish project revision 25 to the existing subscriptions
+    Original->>Store: Save a later title at project revision 26
 ```
 
 ### Verify a queued notice across a subscription change

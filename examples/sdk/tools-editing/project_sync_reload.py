@@ -821,12 +821,38 @@ def verify_reconnected_proposal(source, output, node):
             assert written["audioIdentity"] == audio.identify().as_dict()
             assert written["subscriptions"]["title"]["value"] == {"title": witness["titleAfterReopen"]}
             assert written["subscriptions"]["notes"]["value"] == opened["subscriptions"]["notes"]["value"]
+            stale(lambda: replacement.reload_saved(24, winner_after_handoff.bytes))
+            stale(lambda: replacement.discard_and_reload_saved(23, winner_after_handoff.bytes))
+            assert replacement.export_snapshot() == (24, branch_point.bytes)
+            assert storage.read(NAMESPACE) == winner_after_handoff
+            assert replacement.discard_and_reload_saved(24, winner_after_handoff.bytes) == 25
+            revision, persisted = winner_after_handoff.revision, winner_after_handoff.bytes
+            assert replacement.saved_revision == 25
+            for scope, grant in (("title", title), ("notes", notes_grant)):
+                assert replacement.notice(grant.subscription_id, 24)["projectRevision"] == 25
+                value = json.loads(replacement.read(grant.subscription_id, 25).view.copy_bytes())
+                assert value == written["subscriptions"][scope]["value"]
+            expect_sdk_error("SDK.INVALID_ARGUMENT", replacement.undo)
+            expect_sdk_error("SDK.INVALID_ARGUMENT", replacement.redo)
+            resumed_title = "Title saved after conflict reload"
+            assert replacement.apply(title.subscription_id, 25, "title-after-handoff-reload", "title",
+                                     encode(resumed_title)) == 26
+            assert replacement.save() == 26
+            resumed_branch = storage.read(NAMESPACE)
+            assert resumed_branch.revision != winner_after_handoff.revision
+            assert all(replacement.notice(grant.subscription_id, 26) is None for grant in (title, notes_grant))
+            resumed_read = read_branch({**save_witness, "mode": "inspect", "storageRevision": resumed_branch.revision})
+            assert resumed_read["packageIdentity"] == resumed_branch.bytes.identify().as_dict()
+            assert resumed_read["audioIdentity"] == audio.identify().as_dict()
+            assert resumed_read["subscriptions"]["title"]["value"] == {"title": resumed_title}
+            assert resumed_read["subscriptions"]["notes"]["value"] == written["subscriptions"]["notes"]["value"]
             for name, package in (("python-reconnected-saved.ostfp", saved.bytes),
                                   ("python-reconnected-undo.ostfp", restored.bytes),
                                   ("python-redo-recovered.ostfp", recovered.bytes),
                                   ("python-redo-retained.ostfp", retained_save.bytes),
                                   ("python-redo-post-undo.ostfp", post_undo_save.bytes),
-                                  ("python-redo-velocity-branch.ostfp", branch_saved.bytes)):
+                                  ("python-redo-velocity-branch.ostfp", branch_saved.bytes),
+                                  ("python-redo-resumed-branch.ostfp", resumed_branch.bytes)):
                 with (output / name).open("xb") as stream:
                     stream.write(package.copy_bytes())
         finally:
