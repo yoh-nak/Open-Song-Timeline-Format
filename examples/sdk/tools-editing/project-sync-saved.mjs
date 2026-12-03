@@ -298,6 +298,9 @@ async function verifyReloadBaseline(storage) {
     assert.equal(session.savedRevision, 4);
     assert.equal(session.notice(editor.subscriptionId, 6), undefined);
     assert.equal(baseline.revision, sameBytes.revision);
+    const beforeDiscard = [
+      session.read(editor.subscriptionId, 6), session.read(observer.subscriptionId, 6),
+    ];
     assert.equal(session.redo(), 7);
     assert.deepEqual(session.exportSnapshot().artifact.copyBytes(), stored.bytes.copyBytes());
     await prepare(stored.bytes);
@@ -306,6 +309,9 @@ async function verifyReloadBaseline(storage) {
     assert.equal(session.savedRevision, 8);
     assert.equal(session.notice(editor.subscriptionId, 7).projectRevision, 8);
     assert.equal(session.notice(observer.subscriptionId, 7).projectRevision, 8);
+    await verifyNativeDiscard(beforeDiscard, [
+      session.read(editor.subscriptionId, 8), session.read(observer.subscriptionId, 8),
+    ]);
     assert.throws(() => session.undo(), /No edit to undo/);
     assert.throws(() => session.redo(), /No edit to redo/);
     assert.equal(session.reloadSaved(8, stored.bytes), 8);
@@ -343,6 +349,23 @@ async function verifyReloadBaseline(storage) {
     await prepare(checkpoint.bytes);
     return checkpoint;
   }
+}
+
+async function verifyNativeDiscard(before, saved) {
+  for (const [label, [title, notes]] of [["before", before], ["saved", saved]]) {
+    assert.equal(title.projectRevision, notes.projectRevision);
+    await Promise.all([
+      writeFile(join(workspace, `discard-${label}-revision.txt`), String(title.projectRevision), { flag: "wx" }),
+      writeFile(join(workspace, `discard-${label}-title.json`), title.view.copyBytes(), { flag: "wx" }),
+      writeFile(join(workspace, `discard-${label}-notes.json`), notes.view.copyBytes(), { flag: "wx" }),
+    ]);
+  }
+  assert.equal(before[0].subscriptionId, saved[0].subscriptionId);
+  assert.equal(before[1].subscriptionId, saved[1].subscriptionId);
+  execFileSync(resolve(probe), [resolve(fixture), workspace, "--discard-reload"], {
+    stdio: "inherit", timeout: 20_000,
+  });
+  console.log("PASS: two Windows VST3 Tools rejected stale replies and read their authorized title or notes at the discard-and-reload revision");
 }
 
 async function verifyPythonReload(initial, snapshots) {

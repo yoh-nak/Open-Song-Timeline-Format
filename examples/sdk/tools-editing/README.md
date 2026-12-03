@@ -61,6 +61,8 @@ clang++ -std=c++17 -O2 -static -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests
 & ./artifacts/tools-vst3-profile/project-sync-abi.exe artifacts/tools-vst3-profile/editing-profile.vst3
 ```
 
+Run `project-sync-saved.mjs` as shown in the specification to drive the VST3 comparison with saved OSTF or OSTFP data. In the audio-bearing case it also passes snapshots from before and after discard and reload to two fixture Tool instances with separate title and note scopes. [Commands and expected results](../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
+
 ## Run a third-party host adapter
 
 Use the Windows build above. Implement a command that receives exactly three trailing arguments after any adapter options: the working project file, the case JSON, and an output directory. The directory is new for each case. Operate on the supplied projects only.

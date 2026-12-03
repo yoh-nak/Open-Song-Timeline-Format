@@ -32,8 +32,8 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "f673bb48",
-    "status": "ostfp-independent-pending-save-receipts-verified",
+    "baseCommit": "c2b3444e",
+    "status": "ostfp-discard-reload-native-views-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
     "verification": "JavaScript and Python SQLite examples verified explicit reload from the same storage, refusal of unsaved and stale revisions, no-op reload, projection failure preservation, notification of changed views, clearing Undo history, rejection of previously applied proposals and the next conditional save using the reloaded baseline. The native OSTFP conflict and cross-process examples also passed. Native DAW and plain-file save recovery remain open.",
     "ostfpReloadVerification": "JavaScript and Python independently reloaded an audio-bearing OSTFP, saved using the observed SQLite revision, adopted a newer storage revision for identical bytes without a project notice, and retained the local edit and winning package after a competing write. All ZIP member names and contents matched across both bindings for the saved, unsaved and winning artifacts.",
@@ -51,7 +51,8 @@
     "ostfpRetainedReplayVerification": "An independent JavaScript process verified separately retained OSTFP bytes against the journal and explicitly replayed the same operation. The replay committed once against an unchanged base, returned the historical receipt after an intervening Save, or returned a conflict with no receipt if a different operation saved first. A repeated replay never advanced the storage revision, and all resulting packages retained the original WAV.",
     "ostfpRetainedReplayPythonVerification": "Independent Python and JavaScript managers replayed separate copies of the same journal scenario. Reports matched for a conditional commit, an existing receipt, a write conflict, a different valid ZIP and a missing ZIP. The last two stopped before requesting a write and left the checkpoint, journal and any retained proposal intact. Current ZIP and WAV identities matched in all five cases.",
     "ostfpMultiplePendingSaveVerification": "Two separately retained operations proposed byte-identical OSTFPs from the same storage revision. Both replay orders produced one receipt for the first operation and a conflict without a receipt for the second. Repeating the first operation returned its receipt without writing again. The optional run exercised Python as both the successful and conflicting reader.",
-    "next": "Extend examples/sdk/tools-editing/project-sync-saved.mjs to feed the confirmed discard-and-reload views into the Windows VST3 Project Sync probe and verify that each live Tool reads its authorized view at the replacement revision."
+    "ostfpNativeDiscardReloadVerification": "Two rebuilt Windows VST3 fixture instances used separate authorizations for title and selected notes. Session snapshots around confirmed OSTFP reload showed a changed title and identical notes. Both Tools rejected stale replies, requested the replacement revision and read their scoped bytes without capturing again on repeated reads.",
+    "next": "Extend the same Windows VST3 probe to replay the later edit and conditional Save, and verify that the Tools advance once for the edit and perform no new view capture when it is saved."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",

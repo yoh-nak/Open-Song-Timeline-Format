@@ -60,6 +60,7 @@ private:
 class Source final : public Component<draft::IProjectSyncSource, draft::project_sync_source_iid> {
 public:
     uint64 revision = 1;
+    uint64 requestedRevision = 0;
     int captures = 0;
     bool active = true;
     bool staleReply = false;
@@ -69,6 +70,7 @@ public:
         *result = nullptr;
         if (!active || minimum == 0 || minimum > revision) return kResultFalse;
         ++captures;
+        requestedRevision = minimum;
         *result = new View(staleReply ? revision - 1 : revision, json);
         return kResultOk;
     }
@@ -139,7 +141,15 @@ SavedViews readSavedViews(const char* directory) {
             readFixture(path / "sections.json")};
 }
 
-void runNative(const char* path, const SavedViews& views) {
+uint64 readRevision(const std::filesystem::path& path) {
+    const auto text = readFixture(path);
+    assert(text.find_first_not_of("0123456789") == std::string::npos);
+    const auto revision = std::stoull(text);
+    assert(revision > 0);
+    return revision;
+}
+
+void runNative(const char* path, const SavedViews& views, const char* reloadDirectory = nullptr) {
     assert(views.initialHarmony != views.savedHarmony && views.initialHarmony == views.undoneHarmony);
     HMODULE module = LoadLibraryA(path);
     assert(module);
@@ -242,6 +252,43 @@ void runNative(const char* path, const SavedViews& views) {
     assert(reopened.captures == 1);
     assert(draft::readToolProposal(*components[0], request, observed) == kResultOk);
     assert(observed == reopened.json && reopened.captures == 2);
+
+    Source reloadSources[2];
+    if (reloadDirectory) {
+        const std::filesystem::path directory(reloadDirectory);
+        const auto previousRevision = readRevision(directory / "discard-before-revision.txt");
+        const auto savedRevision = readRevision(directory / "discard-saved-revision.txt");
+        assert(savedRevision > previousRevision);
+        reloadSources[0].json = readFixture(directory / "discard-before-title.json");
+        reloadSources[1].json = readFixture(directory / "discard-before-notes.json");
+        const auto title = readFixture(directory / "discard-saved-title.json");
+        const auto notes = readFixture(directory / "discard-saved-notes.json");
+        assert(title != reloadSources[0].json && notes == reloadSources[1].json && title != notes);
+        for (int index = 0; index < 2; ++index) {
+            reloadSources[index].revision = previousRevision;
+            assert(tools[index]->setProjectSyncSource(&reloadSources[index]) == kResultOk);
+        }
+        check(reloadSources[0], reloadSources[1]);
+        reloadSources[0].json = title;
+        reloadSources[1].json = notes;
+        for (int index = 0; index < 2; ++index) {
+            auto& source = reloadSources[index];
+            source.revision = savedRevision;
+            assert(tools[index]->projectChanged(savedRevision) == kResultOk);
+            assert(tools[index]->projectChanged(previousRevision) == kResultOk);
+            assert(source.captures == 1);
+            source.staleReply = true;
+            std::string rejected = "untouched";
+            assert(draft::readToolProposal(*components[index], request, rejected) == kInternalError);
+            assert(rejected == "untouched" && source.requestedRevision == savedRevision);
+            source.staleReply = false;
+        }
+        check(reloadSources[0], reloadSources[1]);
+        check(reloadSources[0], reloadSources[1]);
+        for (const auto& source : reloadSources) {
+            assert(source.captures == 3 && source.requestedRevision == savedRevision);
+        }
+    }
     for (int index = 0; index < 2; ++index) {
         assert(tools[index]->setProjectSyncSource(nullptr) == kResultOk);
         std::string unused;
@@ -253,6 +300,7 @@ void runNative(const char* path, const SavedViews& views) {
     for (const auto& source : sources) assert(source.refs == 1);
     assert(replacement.refs == 1);
     assert(reopened.refs == 1);
+    for (const auto& source : reloadSources) assert(source.refs == 1);
     factory->release();
     assert(exit());
     FreeLibrary(module);
@@ -261,8 +309,9 @@ void runNative(const char* path, const SavedViews& views) {
 
 int main(int argc, char** argv) {
 #ifdef _WIN32
-    assert(argc <= 3);
-    if (argc >= 2) runNative(argv[1], argc == 3 ? readSavedViews(argv[2]) : SavedViews{});
+    assert(argc <= 4);
+    assert(argc != 4 || std::string_view(argv[3]) == "--discard-reload");
+    if (argc >= 2) runNative(argv[1], argc >= 3 ? readSavedViews(argv[2]) : SavedViews{}, argc == 4 ? argv[2] : nullptr);
 #else
     (void)argc;
     (void)argv;

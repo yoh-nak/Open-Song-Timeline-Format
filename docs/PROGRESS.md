@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 破棄・再読込後の音声付きOSTFPを2つのVST3 Toolで確認
+
+developのc2b3444eから、`examples/sdk/tools-editing/project-sync-saved.mjs` と `sdk/cpp/tests/tools_project_sync_vst3.cpp` を拡張した。JavaScriptの外部セッションが生成した再読込前後のビューを、Windows VST3の試験用モジュールの2インスタンスへそれぞれの読み取り範囲で渡した。曲名の変更と選択ノートの維持を確認し、古い改訂の応答は両Toolが拒否した。同じ改訂を繰り返し読んでも読み取り元への追加取得はなかった。LLVM-MinGWで試験実行ファイル、ローダー、モジュールを再ビルドし、C++単体、Core単体と音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は再読込後の編集と保存の通知を区別して確認する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
 ## 同じOSTFPへの複数の保存操作の記録を分ける
 
 developのf673bb48から、同じSQLite改訂を条件に、同一のZIPを保存しようとする2つの操作を別々に記録した。どちらを先に再試行しても、確定した操作だけに保存記録が付き、残る操作は競合となった。確定済みの操作を再試行しても保存改訂とWAVは変わらなかった。Node.js単独とPython併用のプロセス間試験が通過し、Pythonは先に確定する側と競合する側の両方を確認した。第三者DAWと通常ファイルでの復旧は未検証。SDKの正式リリースは保留。次はWindows VST3参照試験で、明示的な破棄と再読込後の表示を複数のToolから照合する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)

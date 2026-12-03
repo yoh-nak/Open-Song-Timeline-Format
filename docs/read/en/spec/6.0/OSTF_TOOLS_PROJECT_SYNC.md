@@ -100,4 +100,6 @@ After reviewing the current project revision, the manager can explicitly discard
 
 In the local IPC example, separate editor and effect processes keep their subscriptions after reload and reject old replies. A new manager reopens the exact package after the next Save.
 
+The Windows VST3 reference sends the replacement revision to two Tool instances with separate title and note scopes. Both reject replies with an older revision.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.
