@@ -187,6 +187,8 @@ The reopened process edits the title and saves against the velocity checkpoint. 
 
 The same process saves Undo and restores the exact velocity checkpoint. Both VST3 instances read revision 3 once and keep their views through Save. The example checks the original velocity, title edit and Undo receipts independently.
 
+The same process saves Redo. Both instances read revision 4 once, while Save produces no further capture. The example compares the exact title ZIP, checks the Redo receipt and confirms that a write based on the earlier matching title revision conflicts.
+
 The same command starts two prepared save processes from one gate. With an identical operation ID, base revision and proposed OSTFP, both get the same saved revision from a single write. The example then sends different valid OSTFP bytes under that ID from each runtime and verifies `SDK.IDEMPOTENCY_CONFLICT`, exact saved bytes and the original receipt.
 
 With a fresh checkpoint and shared operation ID, the command starts both processes with different OSTFPs. It checks that exactly one save succeeds. The stored ZIP and receipt correspond to the successful request, and the losing bytes are refused during receipt lookup.

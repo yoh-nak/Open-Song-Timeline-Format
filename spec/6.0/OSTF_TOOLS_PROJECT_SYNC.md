@@ -822,6 +822,8 @@ The reopened host then edits the title through its fresh title grant and saves a
 
 Undo of the title edit restores the velocity checkpoint byte for byte. Both VST3 Tools read revision 3 once. Saving Undo creates a separate receipt and sends no new project notice. The earlier velocity Save and this Undo Save have the same bytes and distinct storage revisions.
 
+Redo restores the exact title-edited OSTFP. Both Tools read revision 4 once and keep their cached views on Save. A conditional write based on the earlier title Save conflicts despite the matching checkpoint bytes. The title Save and Redo have distinct receipts.
+
 ```mermaid
 sequenceDiagram
     participant Editor as Note editor
@@ -849,6 +851,10 @@ sequenceDiagram
     Host-->>Editor: Read revision 3 once
     Host-->>Pitch: Read revision 3 once
     Host->>Store: Save the restored OSTFP under a separate receipt
+    Note over Host: Redo restores the title edit
+    Host-->>Editor: Read revision 4 once
+    Host-->>Pitch: Read revision 4 once
+    Host->>Store: Save Redo under a separate receipt
 ```
 
 ```mermaid

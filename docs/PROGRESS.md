@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 再接続後のRedo保存と古い保存改訂の拒否を検証
+
+developの73958a21から、再接続後の曲名編集をUndoしたあと、NodeとPythonでRedoを保存した。曲名編集後のOSTFPがバイト単位で復元され、両VST3 Toolは改訂4を一度だけ取得した。保存時の再取得はなかった。曲名編集とRedoの保存記録は別々に照合でき、内容が一致する過去の保存改訂からの書き込みは拒否された。Windowsで音声付きOSTFPとCore単体の参照試験が通過した。第三者DAWは未検証。正式リリースは保留。次は `examples/sdk/tools-editing/project-sync-saved.mjs` のRedo後の経路に、新しいVST3ベロシティ提案と権限の検証を接続する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## 再接続後の曲名編集をUndoし、保存内容を照合
 
 developの20e16d95から、再接続後の曲名編集をNodeとPythonでUndoして保存した。ベロシティ保存時点のOSTFPがWAVを含めてバイト単位で復元され、ベロシティ編集・曲名編集・Undoの保存記録をそれぞれ照合できた。ノート用と音程用のVST3は改訂3を一度ずつ取得し、保存時の再取得はなかった。Windowsで音声付きOSTFPとCore単体の参照試験が通過した。第三者DAWは未検証。正式リリースは保留。次は `examples/sdk/tools-editing/project-sync-saved.mjs` でRedoを保存し、改訂4への追従と過去の改訂からの書き込み拒否を検証する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

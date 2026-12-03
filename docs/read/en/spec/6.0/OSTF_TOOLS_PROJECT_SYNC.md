@@ -259,4 +259,6 @@ After reopening, a title edit advances both Tools to revision 2. Each reads once
 
 Undo restores the complete velocity checkpoint byte for byte. Both Tools read revision 3 once. Saving the restoration creates a new receipt without another Tool refresh.
 
+Redo restores the title-edited OSTFP byte for byte. Both Tools read revision 4 once. Redo has its own Save receipt, and a write conditioned on the earlier matching revision conflicts.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

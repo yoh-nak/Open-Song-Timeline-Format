@@ -1050,22 +1050,28 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                             for (int index = 0; index < 2; ++index) {
                                 assert(fresh[index].captures == 2 && fresh[index].requestedRevision == 2);
                                 assert(previous[index]->requests == previousRequests[index]);
-                                const auto prefix = std::string("velocity-reopen-") + scopes[index];
-                                fresh[index].revision = readRevision(directory / (prefix + "-undo-notice.txt"));
-                                assert(fresh[index].revision == 3);
-                                assert(readFixture(directory / (prefix + "-undo.json")) == fresh[index].json);
-                                assert(routers[index].deliver(routers[index].stamp(fresh[index].revision)) == kResultOk);
-                                assert(routers[index].deliver(delayed[index]) == kResultFalse);
                             }
-                            check(fresh[0], fresh[1]);
-                            for (int index = 0; index < 2; ++index) {
-                                const auto prefix = std::string("velocity-reopen-") + scopes[index];
-                                assert(readRevision(directory / (prefix + "-undo-save-notice.txt"), true) == 0);
+                            const Stage history[] = {
+                                {"undo", 3, 3}, {"undo-save", 3, 0}, {"redo", 4, 4}, {"redo-save", 4, 0},
+                            };
+                            for (const auto& next : history) {
+                                for (int index = 0; index < 2; ++index) {
+                                    const auto prefix = std::string("velocity-reopen-") + scopes[index] + "-" + next.name;
+                                    const auto notice = readRevision(directory / (prefix + "-notice.txt"), true);
+                                    assert(notice == next.notice);
+                                    assert(readFixture(directory / (prefix + ".json")) == fresh[index].json);
+                                    fresh[index].revision = next.revision;
+                                    if (notice) assert(routers[index].deliver(routers[index].stamp(notice)) == kResultOk);
+                                    assert(routers[index].deliver(delayed[index]) == kResultFalse);
+                                }
+                                check(fresh[0], fresh[1]);
+                                for (int index = 0; index < 2; ++index) {
+                                    assert(fresh[index].captures == static_cast<int>(next.revision));
+                                    assert(fresh[index].requestedRevision == next.revision);
+                                    assert(previous[index]->requests == previousRequests[index]);
+                                }
                             }
-                            check(fresh[0], fresh[1]);
                             for (int index = 0; index < 2; ++index) {
-                                assert(fresh[index].captures == 3 && fresh[index].requestedRevision == 3);
-                                assert(previous[index]->requests == previousRequests[index]);
                                 assert(routers[index].attach(nullptr) == kResultOk && fresh[index].refs == 1);
                             }
                             return;

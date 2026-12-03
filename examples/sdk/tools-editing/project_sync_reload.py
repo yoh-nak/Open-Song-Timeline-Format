@@ -240,6 +240,7 @@ def reopen_velocity(database, key, witness):
                     active_operation_id = redo_operation_id
                     assert session.redo() == 4
                     redone = save_restored_snapshot("redo", after)
+                if redo_operation_id and "note-pitch" not in subscriptions:
                     retired = subscriptions["notes"]["id"]
                     queued_notice = session.notice(retired, 3)
                     title_before = session.read(subscriptions["title"]["id"], 4)

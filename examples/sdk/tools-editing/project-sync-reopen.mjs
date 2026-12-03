@@ -202,6 +202,8 @@ try {
       views = editedViews;
       assert.equal(session.redo(), 4);
       redone = await saveRestoredSnapshot("redo", after);
+    }
+    if (witness.redoOperationId && !subscriptions["note-pitch"]) {
       const retired = subscriptions.notes.id;
       const queuedNotice = session.notice(retired, 3);
       const titleBefore = session.read(subscriptions.title.id, 4);
