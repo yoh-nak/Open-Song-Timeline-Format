@@ -32,8 +32,8 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "c5d2c852",
-    "status": "ostfp-native-redo-cross-binding-sync-replay-verified",
+    "baseCommit": "f8cb5abb",
+    "status": "ostfp-native-redo-reload-notice-order-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
     "verification": "JavaScript and Python SQLite examples verified explicit reload from the same storage, refusal of unsaved and stale revisions, no-op reload, projection failure preservation, notification of changed views, clearing Undo history, rejection of previously applied proposals and the next conditional save using the reloaded baseline. The native OSTFP conflict and cross-process examples also passed. Native DAW and plain-file save recovery remain open.",
     "ostfpReloadVerification": "JavaScript and Python independently reloaded an audio-bearing OSTFP, saved using the observed SQLite revision, adopted a newer storage revision for identical bytes without a project notice, and retained the local edit and winning package after a competing write. All ZIP member names and contents matched across both bindings for the saved, unsaved and winning artifacts.",
@@ -71,7 +71,8 @@
     "ostfpNativeRedoConflictReloadVerification": "Both hosts rejected an ordinary reload and outdated discard confirmation, explicitly discarded and reloaded the winning OSTFP, kept the title and harmony subscriptions, and cleared prior edit history. A freshly requested VST3 proposal saved against the winner's token in both SDKs, with identical ZIP members. Saved Undo restored the exact winning archive.",
     "ostfpNativeRedoSyncReplayVerification": "Replayed recorded JavaScript SDK host views and notices through two Windows VST3 fixture instances. Each captured its scope once at attachment and once each for Redo, confirmed reload, the fresh scale edit and Undo; failed Save, retry, rejected reload and successful Save caused no captures.",
     "ostfpNativeRedoPythonSyncReplayVerification": "Recorded both scope views and the presence or absence of a notice in the Python host's independent SQLite run. All ten stages matched JavaScript after parsing the JSON, and both recordings independently passed the Windows VST3 capture-count checks.",
-    "next": "Extend the Redo recovery replay with notifications queued across confirmed reload and the subsequent Scale edit. Verify a slow Tool sees only the latest authorized view when old and duplicate notices arrive after the latest revision."
+    "ostfpNativeOutOfOrderRecoveryVerification": "Replayed both host traces with the revision-10 reload notice queued behind the revision-11 scale notice, repeated the newest notice before reading, and delivered the older notice again after reading. Each live VST3 fixture Tool requested revision 11 once and received its own scope; neither captured revision 10.",
+    "next": "Keep one of the two replay sources at revision 10 while revision 11 is required. Verify the other Tool still refreshes and the delayed Tool retains the revision-11 minimum until its source catches up."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",

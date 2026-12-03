@@ -539,34 +539,54 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
             {"rejected-reload", 9, 0}, {"reload", 10, 10}, {"edit", 11, 11}, {"save", 11, 0},
             {"undo", 12, 12}, {"undo-save", 12, 0},
         };
-        Source redoSources[2];
-        int captures = 1;
-        for (const auto& stage : stages) {
-            const std::string name(stage.name);
-            const auto revision = readRevision(directory / (name + "-revision.txt"));
-            const auto notice = readRevision(directory / (name + "-notice.txt"), true);
-            assert(revision == stage.revision && notice == stage.notice);
-            redoSources[0].json = readFixture(directory / (name + "-title.json"));
-            redoSources[1].json = readFixture(directory / (name + "-harmony.json"));
-            for (int index = 0; index < 2; ++index) {
-                redoSources[index].revision = revision;
-                if (revision == stages[0].revision) {
-                    assert(routers[index].attach(&redoSources[index]) == kResultOk);
-                } else if (notice) {
-                    assert(routers[index].deliver(routers[index].stamp(notice)) == kResultOk);
+        const auto replay = [&](bool delayReloadNotice) {
+            Source redoSources[2];
+            decltype(routers[0].stamp(1)) queuedReload[2]{};
+            int captures = 1;
+            for (const auto& stage : stages) {
+                const std::string name(stage.name);
+                const auto revision = readRevision(directory / (name + "-revision.txt"));
+                const auto notice = readRevision(directory / (name + "-notice.txt"), true);
+                assert(revision == stage.revision && notice == stage.notice);
+                redoSources[0].json = readFixture(directory / (name + "-title.json"));
+                redoSources[1].json = readFixture(directory / (name + "-harmony.json"));
+                for (auto& source : redoSources) source.revision = revision;
+
+                if (delayReloadNotice && notice == 10) {
+                    for (int index = 0; index < 2; ++index) queuedReload[index] = routers[index].stamp(notice);
+                    continue;
+                }
+                for (int index = 0; index < 2; ++index) {
+                    if (revision == stages[0].revision) {
+                        assert(routers[index].attach(&redoSources[index]) == kResultOk);
+                    } else if (notice) {
+                        const auto current = routers[index].stamp(notice);
+                        assert(routers[index].deliver(current) == kResultOk);
+                        if (delayReloadNotice && notice == 11) {
+                            assert(routers[index].deliver(queuedReload[index]) == kResultOk);
+                            assert(routers[index].deliver(current) == kResultOk);
+                        }
+                    }
+                }
+                if (notice) ++captures;
+                check(redoSources[0], redoSources[1]);
+                if (delayReloadNotice && notice == 11) {
+                    for (int index = 0; index < 2; ++index) {
+                        assert(routers[index].deliver(queuedReload[index]) == kResultOk);
+                    }
+                }
+                check(redoSources[0], redoSources[1]);
+                for (const auto& source : redoSources) {
+                    const auto minimum = revision == stages[0].revision ? 1 : revision;
+                    assert(source.captures == captures && source.requestedRevision == minimum);
                 }
             }
-            if (notice) ++captures;
-            check(redoSources[0], redoSources[1]);
-            check(redoSources[0], redoSources[1]);
-            for (const auto& source : redoSources) {
-                const auto minimum = revision == stages[0].revision ? 1 : revision;
-                assert(source.captures == captures && source.requestedRevision == minimum);
+            for (int index = 0; index < 2; ++index) {
+                assert(routers[index].attach(nullptr) == kResultOk && redoSources[index].refs == 1);
             }
-        }
-        for (int index = 0; index < 2; ++index) {
-            assert(routers[index].attach(nullptr) == kResultOk && redoSources[index].refs == 1);
-        }
+        };
+        replay(false);
+        replay(true);
     }
     for (int index = 0; index < 2; ++index) {
         assert(routers[index].attach(nullptr) == kResultOk);

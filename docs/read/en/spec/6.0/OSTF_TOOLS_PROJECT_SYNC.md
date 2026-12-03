@@ -136,4 +136,6 @@ The Windows replay uses a Tool for the title and a Tool for the scale. Each capt
 
 The JavaScript and Python hosts produced matching notifications and scoped views at all ten stages. The same two-instance Windows VST3 replay passed with each host's recording.
 
+If the scale-edit notice arrives before the delayed reload notice, each Tool reads the latest view once. Repeated or older notices leave that view in place.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

@@ -143,4 +143,6 @@ La prueba en Windows usa dos herramientas, una para el título y otra para la ar
 
 JavaScript y Python generaron las mismas notificaciones y vistas en las diez etapas. Cada registro superó la misma prueba con dos instancias VST3 en Windows.
 
+Si el aviso de edición de la escala llega antes que el de recarga, cada herramienta lee una sola vez la vista más reciente. Los avisos antiguos o repetidos conservan esa vista.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

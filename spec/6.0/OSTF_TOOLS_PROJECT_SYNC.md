@@ -381,6 +381,8 @@ The host rejects an ordinary reload of the unsaved project and a discard approva
 
 In the Windows reference replay, separate VST3 instances follow the title and harmony views recorded independently by the JavaScript and Python hosts. All ten stages agree on the revision, notice and parsed JSON values. Each instance captures one view at attachment, then one per committed Redo, confirmed reload, edit and Undo. A conflict, retry, rejected reload or successful Save causes no additional capture in either instance.
 
+The replay also queues the reload notice at revision 10 until the scale edit at revision 11 is ready. Each Tool receives revision 11 first and captures its own revision-11 view once. An older notice and repeats of the latest notice leave that view in place.
+
 ```mermaid
 sequenceDiagram
     participant Host as OSTF host
@@ -401,6 +403,19 @@ sequenceDiagram
     Tools->>Host: Capture each current scoped view once
     Host->>Store: Apply the new proposal and save with the adopted token
     Host->>Store: Undo and save the exact external ZIP again
+```
+
+```mermaid
+sequenceDiagram
+    participant Host as OSTF host
+    participant Tools as Title and harmony Tools
+    Note over Host: Queue the reload notice for revision 10
+    Host-->>Tools: Deliver scale edit notice for revision 11
+    Host-->>Tools: Deliver delayed revision 10 and duplicate revision 11
+    Tools->>Host: Request revision 11 once per Tool
+    Host-->>Tools: Return current title and harmony views
+    Host-->>Tools: Deliver revision 10 again
+    Note over Tools: Keep revision 11 without further reads
 ```
 
 ### Verify a queued notice across a subscription change

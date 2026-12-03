@@ -108,6 +108,8 @@ The confirmed discard and reload adopts the winning storage token, preserves sub
 
 Two Windows VST3 fixture instances replay the JavaScript and Python hosts' notifications and scoped views separately. The ten stages agree across SDKs. Each instance captures once for Redo, confirmed reload, the fresh scale edit and Undo. A rejected reload, failed Save, retry and successful Save require no capture.
 
+A second replay delivers the scale-edit notice before the queued reload notice and repeats both. Each instance obtains its own revision-11 view once and skips the intermediate revision.
+
 The local Node.js IPC example verifies that independent editor and effect clients reject old views while retaining their read scopes. After a conditional Save, a new manager reopens the exact audio-bearing OSTFP and issues fresh subscriptions. [Independent participant example](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
 
 The optional cross-language exercise opens the JavaScript checkpoint in Python. A competing JavaScript save blocks Python's stale attempt. Python discards and reloads with manager approval, then saves against the newer storage revision. A new JavaScript manager verifies the three committed Save receipts, the absent receipt for the rejected Save, title and timing views, and the archive and resolved WAV identities. [Cross-language handoff](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)

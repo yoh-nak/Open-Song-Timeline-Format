@@ -75,6 +75,8 @@ The session then explicitly discards the reviewed local revision and adopts the 
 
 The same run replays the JavaScript host's recorded title and harmony views and notices through two native Tool instances. Supply Python to record its independent run, compare all ten stages across SDKs and replay its views separately. The probe verifies each view and capture count.
 
+The probe also delivers the scale-edit notice before the queued reload notice. Duplicate and delayed notices do not cause a second capture after the Tools refresh to the scale edit.
+
 ## Run a third-party host adapter
 
 Use the Windows build above. Implement a command that receives exactly three trailing arguments after any adapter options: the working project file, the case JSON, and an output directory. The directory is new for each case. Operate on the supplied projects only.

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 再読込と直後の編集の通知を逆順で再生
+
+developのf8cb5abbから、`sdk/cpp/tests/tools_project_sync_vst3.cpp` のRedo復旧試験に順不同の再生を追加した。JavaScriptとPythonの記録を使い、スケール確定の改訂11を先に通知し、再読込の改訂10と改訂11の重複通知を渡した。曲名と和声の各VST3 Toolは改訂11を1回だけ取得し、取得後に届いた改訂10でも追加取得はなかった。Windowsプローブ再ビルドと音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は片方の読み取り元だけ改訂10に遅れた場合を確認する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## JavaScriptとPythonの通知を同じWindows VST3で照合
 
 developのc5d2c852から、Python参照ホストが独立したSQLiteで実行した10段階の通知と曲名・和声のビューを記録した。JavaScriptの結果と比較し、改訂番号、通知の有無、JSONを読み取った値が全段階で一致した。両方の記録を個別にWindows VST3の2インスタンスに渡し、保存競合や保存のたびに取得回数が増えず、Redo・再読込・スケール適用・Undoで1回ずつ増えることを確認した。音声付きOSTFP試験はJavaScript単体とPython併用の両方が通過した。第三者DAWは未検証。正式リリースは保留。次は再読込とスケール適用の通知が遅れて届く場合を同じプローブで確認する。 [参照試験と図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
