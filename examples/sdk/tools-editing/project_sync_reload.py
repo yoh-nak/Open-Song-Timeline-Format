@@ -259,8 +259,8 @@ def verify_reconnected_proposal(source, output):
             assert old.subscription_id != preview.subscription_id
             retired.leave(old.subscription_id)
 
-            def apply(grant, project_revision, proposal):
-                return replacement.apply(grant.subscription_id, project_revision, "scale-after-reconnect", "edit-scale",
+            def apply(grant, project_revision, proposal, proposal_id="scale-after-reconnect"):
+                return replacement.apply(grant.subscription_id, project_revision, proposal_id, "edit-scale",
                                          sdk.ByteSequence.capture(proposal, LIMIT))
 
             stale(lambda: apply(old, 1, retired_bytes))
@@ -279,7 +279,7 @@ def verify_reconnected_proposal(source, output):
             host_save = storage.read(NAMESPACE)
             fresh = replacement.read(new.subscription_id, 2)
             assert fresh.subscription_id == new.subscription_id and fresh.view == new.view
-            stale(lambda: apply(new, 1, replacement_bytes))
+            stale(lambda: apply(new, 1, replacement_bytes, "pending-before-title"))
             assert replacement.export_snapshot() == (2, host_save.bytes)
             assert replacement.notice(new.subscription_id, 2) is None
             assert storage.read(NAMESPACE) == host_save
@@ -306,6 +306,19 @@ def verify_reconnected_proposal(source, output):
             expect_sdk_error("SDK.IDEMPOTENCY_CONFLICT", lambda: apply(fresh, 5, fresh_bytes))
             assert replacement.notice(new.subscription_id, 5) is None
             assert storage.read(NAMESPACE) == restored
+            stale(lambda: apply(new, 1, replacement_bytes, "pending-before-title"))
+            assert replacement.notice(new.subscription_id, 5) is None
+            assert storage.read(NAMESPACE) == restored
+
+            for expected_revision, expected in ((6, host_save), (7, saved)):
+                assert replacement.redo() == expected_revision
+                assert replacement.notice(new.subscription_id, expected_revision - 1)["projectRevision"] == expected_revision
+                expected_views = harmony(expected.bytes)
+                for grant, scope in ((title, "title"), (new, "harmony")):
+                    assert replacement.read(grant.subscription_id, expected_revision).view == expected_views[scope]
+                assert replacement.save() == expected_revision
+                assert storage.read(NAMESPACE).bytes == expected.bytes
+                assert replacement.notice(new.subscription_id, expected_revision) is None
             for name, package in (("python-reconnected-saved.ostfp", saved.bytes),
                                   ("python-reconnected-undo.ostfp", restored.bytes)):
                 with (output / name).open("xb") as stream:

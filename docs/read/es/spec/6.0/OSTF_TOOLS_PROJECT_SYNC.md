@@ -133,4 +133,6 @@ Ambos gestores también rechazan una propuesta recibida en una suscripción de s
 
 Si el anfitrión guarda un cambio de título antes de aprobar la propuesta, esta caduca aunque la vista armónica y la suscripción sigan iguales. Una nueva solicitud al VST3 usa la partitura actual. Ambos guardan la escala con el título editado y restauran el ZIP con solo el título cambiado y el ZIP original al guardar tras cada acción de deshacer.
 
+Restaurar el ZIP original exacto mantiene caducada la propuesta anterior. Rehacer recupera ambos puntos guardados y sus vistas de título y armonía.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

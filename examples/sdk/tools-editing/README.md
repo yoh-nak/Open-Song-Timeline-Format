@@ -67,6 +67,8 @@ The native example uses one [reference notice router](../../../sdk/cpp/tests/too
 
 The audio-bearing run obtains identical scale proposals from one VST3 instance under retired, read-only and writable attachments at revision 1. The host rejects the first two by grant. A separate title edit advances the revision, so the pending writable proposal also fails. The host sends a fresh VST3 request from the current score and saves the new reply with the title intact. With a Python executable, both references process the same VST3 replies in separate SQLite files and compare all saved members and both byte-exact Undo checkpoints. [Proposal sequence](../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
 
+The pending revision-1 proposal still fails after the exact original bytes are restored. Redo restores the title-only checkpoint and then the title and scale checkpoint. Each Save produces exactly the bytes previously saved for that checkpoint.
+
 ## Run a third-party host adapter
 
 Use the Windows build above. Implement a command that receives exactly three trailing arguments after any adapter options: the working project file, the case JSON, and an output directory. The directory is new for each case. Operate on the supplied projects only.

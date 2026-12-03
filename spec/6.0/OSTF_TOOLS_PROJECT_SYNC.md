@@ -346,6 +346,8 @@ Before approving the writable proposal, the reference host changes the song titl
 
 The reference submits the accepted proposal ID again at the current revision. It is rejected before and after Undo. Each Undo publishes a new project revision. The first saved Undo restores the title-only checkpoint, and the second restores the original OSTFP exactly. With a Python executable, both host bindings process the same native replies in independent SQLite files and compare every saved ZIP member.
 
+The original ZIP at revision 5 has the same bytes as revision 1. The outstanding revision-1 proposal still expires because approval uses the current project revision. Redo publishes revisions 6 and 7 and restores the saved title and harmony views in order. Each Redo Save matches the bytes of its earlier checkpoint.
+
 ```mermaid
 sequenceDiagram
     participant Tool as Windows VST3 Tool
@@ -366,6 +368,9 @@ sequenceDiagram
     Note over Host: Reject repeated proposal application
     Host->>Store: Undo and save the exact title-only ZIP
     Host->>Store: Undo again and save the exact original ZIP
+    Note over Host: Reject the never-applied revision 1 proposal at revision 5
+    Host->>Store: Redo and save the exact title-only ZIP at revision 6
+    Host->>Store: Redo and save the exact title and scale ZIP at revision 7
 ```
 
 ### Verify a queued notice across a subscription change

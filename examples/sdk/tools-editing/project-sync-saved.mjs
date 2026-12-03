@@ -438,7 +438,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     const freshGrant = replacement.read(newGrant.subscriptionId, 2);
     assert.equal(freshGrant.subscriptionId, newGrant.subscriptionId);
     assert.deepEqual(freshGrant.view.copyBytes(), newGrant.view.copyBytes());
-    await assert.rejects(replacement.apply(newGrant.subscriptionId, 1, "scale-after-reconnect", operation, newProposal),
+    await assert.rejects(replacement.apply(newGrant.subscriptionId, 1, "pending-before-title", operation, newProposal),
       error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT");
     assert.deepEqual(replacement.exportSnapshot().artifact.copyBytes(), hostSave.bytes.copyBytes());
     assert.equal(replacement.notice(newGrant.subscriptionId, 2), undefined);
@@ -485,8 +485,26 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
       error => error instanceof SdkError && error.diagnostic.code === "SDK.IDEMPOTENCY_CONFLICT");
     assert.equal(replacement.notice(newGrant.subscriptionId, 5), undefined);
     assert.equal((await storage.read(storageKey)).revision, restored.revision);
+    await assert.rejects(replacement.apply(newGrant.subscriptionId, 1, "pending-before-title", operation, newProposal),
+      error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT");
+    assert.equal(replacement.notice(newGrant.subscriptionId, 5), undefined);
+    assert.equal((await storage.read(storageKey)).revision, restored.revision);
+
+    for (const [expectedRevision, expected] of [[6, hostSave], [7, saved]]) {
+      assert.equal(replacement.redo(), expectedRevision);
+      assert.equal(replacement.notice(newGrant.subscriptionId, expectedRevision - 1).projectRevision, expectedRevision);
+      const expectedViews = await readViews(expected.bytes);
+      for (const [grant, scope] of [[title, "title"], [newGrant, "harmony"]]) {
+        assert.deepEqual(replacement.read(grant.subscriptionId, expectedRevision).view.copyBytes(),
+          expectedViews.get(scope).copyBytes());
+      }
+      assert.equal(await replacement.save(), expectedRevision);
+      assert.deepEqual((await storage.read(storageKey)).bytes.copyBytes(), expected.bytes.copyBytes());
+      assert.equal(replacement.notice(newGrant.subscriptionId, expectedRevision), undefined);
+    }
     assert.deepEqual((await reopen()).bytes.copyBytes(), artifact.copyBytes());
     console.log("PASS: the intervening host edit invalidated the pending proposal; two saved Undos restored each exact checkpoint");
+    console.log("PASS: exact Undo did not revive the pending proposal; Redo restored both saved checkpoints and scoped views");
     if (python) {
       const source = join(workspace, "reconnected-proposal-source.ostfp");
       await writeFile(source, artifact.copyBytes(), { flag: "wx" });

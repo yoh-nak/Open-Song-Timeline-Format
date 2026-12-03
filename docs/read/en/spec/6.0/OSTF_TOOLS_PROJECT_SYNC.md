@@ -126,4 +126,6 @@ Both hosts also reject an edit proposal on a read-only subscription. A fresh pro
 
 If the host saves a title change before approval, the old proposal expires even when the harmony view and subscription stay the same. A new VST3 request uses the current score. Both save the new scale with the edited title, then restore the title-only ZIP and the original ZIP in two saved Undos.
 
+Restoring the exact original ZIP never makes the old proposal current again. Redo restores both saved checkpoints and their title and harmony views.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

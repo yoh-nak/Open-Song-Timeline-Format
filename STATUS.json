@@ -32,8 +32,8 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "d9dbaf5a",
-    "status": "ostfp-native-intervening-host-edit-verified",
+    "baseCommit": "9934a88f",
+    "status": "ostfp-native-saved-undo-redo-freshness-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
     "verification": "JavaScript and Python SQLite examples verified explicit reload from the same storage, refusal of unsaved and stale revisions, no-op reload, projection failure preservation, notification of changed views, clearing Undo history, rejection of previously applied proposals and the next conditional save using the reloaded baseline. The native OSTFP conflict and cross-process examples also passed. Native DAW and plain-file save recovery remain open.",
     "ostfpReloadVerification": "JavaScript and Python independently reloaded an audio-bearing OSTFP, saved using the observed SQLite revision, adopted a newer storage revision for identical bytes without a project notice, and retained the local edit and winning package after a competing write. All ZIP member names and contents matched across both bindings for the saved, unsaved and winning artifacts.",
@@ -66,7 +66,8 @@
     "ostfpNativeReconnectedPythonVerification": "Python processed the pair of live VST3 proposals against an independent SQLite checkpoint of the same OSTFP. The retired and duplicate proposals caused no change or notice. The first authorized Save matched all JavaScript archive members, and saving Undo restored both exact original ZIPs.",
     "ostfpNativeReadOnlyProposalVerification": "The same live VST3 returned three byte-identical scale proposals under the retired, read-only and new writable grants at revision 1. Both SDK hosts rejected the read-only proposal, invalidated that subscription on replacement, then applied and saved the proposal from the new edit grant. The saved members and byte-exact Undo still matched.",
     "ostfpNativeInterveningHostEditVerification": "A host title edit advanced the revision from 1 to 2 without changing the harmony view or the writable grant. Both SDKs rejected the revision-1 proposal with no write or notice, then accepted the byte-identical VST3 reply acquired with revision-2 context. All saved OSTFP members matched across bindings. Two saved Undos restored the title-only checkpoint and the original ZIP exactly.",
-    "next": "Verify that restoring identical project bytes with Undo does not make a previously captured but unapplied proposal current again. Then exercise Redo and check scope notices and saved OSTFP identity in both bindings."
+    "ostfpNativeUndoRedoVerification": "After undoing both edits and saving the exact original ZIP, both hosts still rejected the never-applied revision-1 proposal without a notice or write. Redo restored the title-only and title-plus-scale checkpoints at revisions 6 and 7, with matching scoped views and exact saved ZIP bytes.",
+    "next": "Extend examples/sdk/tools-editing/project-sync-saved.mjs and project_sync_reload.py with a competing conditional save after Redo. Verify the winning storage bytes, unchanged working views and the absence of an extra notice after failed Save."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",
