@@ -185,20 +185,24 @@ With `--python`, JavaScript and Python each take a turn as the interrupted write
 
 ### Retry with the retained OSTFP
 
-When the manager has kept the exact proposed ZIP separately, it can compare its digest and byte length to the journal and explicitly replay the original operation. It passes the original expected storage revision and operation ID. The exercise verifies that repeated replay never writes a second copy and that the current package retains the original WAV.
+When the manager has kept the exact proposed ZIP separately, it can compare its digest and byte length to the journal and explicitly replay the original operation. It passes the original expected storage revision and operation ID. If the proposal is missing or differs from the recorded identity, the manager stops before requesting a write. Independent JavaScript and Python processes agree on all five outcomes and verify the current ZIP and bound WAV.
 
 ```mermaid
 sequenceDiagram
     participant Manager as Restarted manager
     participant Store as SQLite
     Note over Manager: Verify the retained ZIP against the journal
-    Manager->>Store: Replay the original operation and expected storage revision
-    alt Prior Save has a receipt
-        Store-->>Manager: Original receipt, keep the current ZIP
-    else Prior revision is still current
-        Store-->>Manager: New receipt, commit the retained ZIP once
-    else A different Save advanced the revision
-        Store-->>Manager: Conflict, keep the newer ZIP
+    alt Proposal missing or identity differs
+        Note over Manager: Stop before requesting a write
+    else Proposal matches
+        Manager->>Store: Replay the original operation and expected storage revision
+        alt Prior Save has a receipt
+            Store-->>Manager: Original receipt, keep the current ZIP
+        else Prior revision is still current
+            Store-->>Manager: New receipt, commit the retained ZIP once
+        else A different Save advanced the revision
+            Store-->>Manager: Conflict, keep the newer ZIP
+        end
     end
 ```
 

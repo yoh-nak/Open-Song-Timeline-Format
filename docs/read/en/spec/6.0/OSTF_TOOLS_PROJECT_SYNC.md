@@ -90,7 +90,7 @@ The reference stops the manager before and after SQLite commits an audio-bearing
 
 With `--python`, both JavaScript and Python act as the writer that stops. Separate processes in both languages compare their reports before and after another manager saves.
 
-When the manager retains the proposed ZIP separately, explicit replay with the original operation ID commits once, reuses an existing receipt or reports a conflict. [Replay the retained ZIP](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
+Both bindings replay the retained ZIP only when its digest and length match the journal. A missing or mismatched ZIP leaves storage and receipts unchanged. [Replay the retained ZIP](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
 
 Identical OSTFP bytes written by another operation leave the original save unconfirmed. Undo publishes a new project revision, so the current reload guard still applies.
 

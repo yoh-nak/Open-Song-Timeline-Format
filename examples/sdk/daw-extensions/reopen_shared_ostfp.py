@@ -16,6 +16,7 @@ LIMIT = 65536
 LIMITS = sdk.OstfpLimits(LIMIT, 32, 1_000_000)
 NAMESPACE = "shared-score"
 JOURNAL_NAMESPACE = "pending-score-save"
+PROPOSAL_NAMESPACE = "retained-ostfp-proposal"
 INTERRUPTED_EXIT = 73
 JOURNALED_TITLE = "Written by the editor"
 PYTHON_TITLE = "Written by the Python manager"
@@ -113,6 +114,50 @@ def interrupted_save(database, step):
             assert step == "matching-save"
         finally:
             session.close()
+
+
+def replay_retained(database):
+    with closing(sdk.SqliteEfficientCheckpointStorage(database, LIMIT)) as storage:
+        journal = storage.read(JOURNAL_NAMESPACE)
+        retained = storage.read(PROPOSAL_NAMESPACE)
+        claim = json.loads(journal.bytes.copy_bytes())
+        proposed = claim["identity"]
+        expected = sdk.ArtifactIdentity(proposed["sha256"], proposed["byteLength"])
+        revision, operation = claim["expectedRevision"], claim["operationId"]
+        receipt_before = storage.read_save_receipt(NAMESPACE, revision, expected, operation)
+        before = storage.read(NAMESPACE)
+        state = "identity-mismatch" if retained is not None else "proposal-missing"
+        after = before
+        if retained is not None and retained.bytes.identify() == expected:
+            replay = storage.replace(NAMESPACE, revision, retained.bytes, operation)
+            state = replay.state
+            after = storage.read(NAMESPACE)
+            assert storage.replace(NAMESPACE, revision, retained.bytes, operation) == replay
+        receipt_after = storage.read_save_receipt(NAMESPACE, revision, expected, operation)
+        if state == "saved":
+            assert receipt_after == replay
+        elif state in ("identity-mismatch", "proposal-missing"):
+            assert receipt_after == receipt_before
+        else:
+            assert state == "conflict" and receipt_after is None
+
+        expected_bytes = before.bytes if after.revision == before.revision else retained.bytes
+        assert after.bytes == expected_bytes
+        assert storage.read(NAMESPACE) == after
+        assert storage.read(JOURNAL_NAMESPACE) == journal
+        assert storage.read(PROPOSAL_NAMESPACE) == retained
+        origin = inspect(before.bytes).resolve_resource("production.json", "productionAsset", "source-audio")
+        current = inspect(after.bytes).resolve_resource("production.json", "productionAsset", "source-audio")
+        assert current == origin
+        return {
+            "state": state,
+            "receiptBefore": receipt_before.revision if receipt_before is not None else None,
+            "receiptAfter": receipt_after.revision if receipt_after is not None else None,
+            "currentBefore": before.revision,
+            "currentAfter": after.revision,
+            "packageIdentity": identity(after.bytes),
+            "audioIdentity": identity(current),
+        }
 
 
 def run(database, witness, node, manager_script):
@@ -226,6 +271,8 @@ if __name__ == "__main__":
         sys.exit(0)
     if sys.argv[1] == "--recover-journal":
         result = recover_journal(Path(sys.argv[2]))
+    elif sys.argv[1] == "--replay-retained":
+        result = replay_retained(Path(sys.argv[2]))
     else:
         result = run(Path(sys.argv[1]), json.load(sys.stdin), sys.argv[2], sys.argv[3])
     print(json.dumps(result))

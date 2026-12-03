@@ -44,7 +44,7 @@ Both SQLite bindings accept a retained exact byte identity for receipt lookup. T
 
 With `--python`, each SDK writes the audio-bearing OSTFP journal and stops in a separate run. Independent JavaScript and Python readers agree on all eight recovery reports, including the original receipt and current archive and WAV identities. [Recovery exercise](../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)
 
-The JavaScript exercise also retains the exact OSTFP proposal in a separate checkpoint. Explicit replay commits once against the original revision, returns the existing receipt after an intervening Save, or conflicts when another writer saved first. The WAV remains exact in each outcome. [Replay diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
+Both bindings explicitly replay the separately retained OSTFP proposal. The examples cover a conditional commit, an existing receipt, a conflict, a missing ZIP and a different valid ZIP. Both bindings preserve the checkpoint on missing or mismatched bytes. All five reports agree on the current archive and WAV identities. [Replay diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
 
 The [DAW extension draft](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md) specifies optional file import, project read, committed revision sync and edit proposals for instruments, effects and other extensions. The [read and sync reference example](../examples/sdk/daw-extensions/README.md) uses existing TypeScript Project Sync and lyric-window APIs to verify separate authorized views, commit/Undo, stale replies and revocation in one process. Dedicated bindings for VST3 and M4L and host edit transactions remain open.
 

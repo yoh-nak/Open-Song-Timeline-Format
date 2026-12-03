@@ -319,7 +319,7 @@ The example stops the first manager both before and after committing a standalon
 
 Run the same command with `--python python` to exercise both languages as the interrupted OSTFP writer. Independent JavaScript and Python processes read each journal and compare reports for the original operation and the current package before and after a later manager saves.
 
-The JavaScript exercise also retains the proposed OSTFP in a separate SQLite checkpoint. It verifies the ZIP against the journal before replaying the original operation. Run the same command to see a conditional commit, an existing receipt and a conflict without overwriting the newer saved package. [Replay diagram](../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
+The exercise retains the proposed OSTFP in a separate SQLite checkpoint and verifies it against the journal before replaying the original operation. A missing ZIP or a different valid OSTFP leaves the saved checkpoint and receipt unchanged. With `--python python`, Python replays separate databases prepared by JavaScript and reports the same outcome, revision, ZIP and WAV for all five cases. [Replay diagram](../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
 
 ### Read receipts across JavaScript and Python
 

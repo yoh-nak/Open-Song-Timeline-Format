@@ -32,8 +32,8 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "de264403",
-    "status": "ostfp-interrupted-save-retained-replay-verified",
+    "baseCommit": "7c456b15",
+    "status": "ostfp-interrupted-save-cross-binding-replay-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
     "verification": "JavaScript and Python SQLite examples verified explicit reload from the same storage, refusal of unsaved and stale revisions, no-op reload, projection failure preservation, notification of changed views, clearing Undo history, rejection of previously applied proposals and the next conditional save using the reloaded baseline. The native OSTFP conflict and cross-process examples also passed. Native DAW and plain-file save recovery remain open.",
     "ostfpReloadVerification": "JavaScript and Python independently reloaded an audio-bearing OSTFP, saved using the observed SQLite revision, adopted a newer storage revision for identical bytes without a project notice, and retained the local edit and winning package after a competing write. All ZIP member names and contents matched across both bindings for the saved, unsaved and winning artifacts.",
@@ -49,7 +49,8 @@
     "ostfpInterruptedSavePythonVerification": "An independent Python reader recovered the JavaScript pre-Save journal using the recorded digest and length. All four reports matched JavaScript for saved or unconfirmed status, original receipt revision, current storage revision, title, and ZIP and WAV identities. Recovery left both the journal and checkpoint intact.",
     "ostfpInterruptedSaveReverseVerification": "Both runtimes acted as the interrupted writer for the audio-bearing OSTFP. Independent JavaScript and Python readers matched all eight reports, before and after a later writer. Recovery checked the original receipt and current package/WAV identities without rewriting the checkpoint.",
     "ostfpRetainedReplayVerification": "An independent JavaScript process verified separately retained OSTFP bytes against the journal and explicitly replayed the same operation. The replay committed once against an unchanged base, returned the historical receipt after an intervening Save, or returned a conflict with no receipt if a different operation saved first. A repeated replay never advanced the storage revision, and all resulting packages retained the original WAV.",
-    "next": "Repeat retained-proposal replay in a Python process against JavaScript's SQLite journal and retained OSTFP. Verify that a candidate with a mismatched byte identity stops before a write in both bindings."
+    "ostfpRetainedReplayPythonVerification": "Independent Python and JavaScript managers replayed separate copies of the same journal scenario. Reports matched for a conditional commit, an existing receipt, a write conflict, a different valid ZIP and a missing ZIP. The last two stopped before requesting a write and left the checkpoint, journal and any retained proposal intact. Current ZIP and WAV identities matched in all five cases.",
+    "next": "Exercise two separately journaled unresolved saves for the same audio-bearing OSTFP, and verify that replaying either operation never consumes or confirms the other operation's receipt."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",

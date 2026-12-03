@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保持したOSTFPの保存再試行を両SDKで照合する
+
+developの7c456b15から、PythonでJavaScriptが作成した事前記録と保持済みZIPを読み、元の操作を再試行する経路を追加した。確定、確定済み記録の取得、競合、異なる有効なZIP、候補ZIPなしの5ケースで、両SDKの保存結果、現在のZIP・WAVの識別情報が一致した。ZIPなし・識別情報不一致では保存を書き込まず、事前記録も維持した。Node.js単独とPython併用の参照試験が通過した。次は同じOSTFPに対する未確認の保存操作が複数ある場合に、操作ごとの事前記録と保存結果が混ざらないことを確認する。第三者DAWと通常ファイルでの復旧は未検証。SDKの正式リリースは保留。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
+
 ## 保持したOSTFPで停止した保存を再試行する
 
 developのde264403から、`examples/sdk/daw-extensions/shared-session-processes.mjs` に、保存候補のZIPを事前記録とは別に保持して明示的に再試行するケースを追加した。別のJavaScriptプロセスが候補の識別情報を照合し、元の操作IDと保存改訂を指定した。保存先が同じなら一度だけ確定し、すでに確定済みなら元の記録を返し、別の保存が先行していれば競合になった。同じ操作を繰り返しても改訂は進まず、いずれのWAVも原本と一致した。Node.js単独とPython併用の参照試験が通過した。Pythonによる再試行、第三者DAWと通常ファイルでの復旧は未検証。SDKの正式リリースは保留。次はPythonで同じ事前記録を使って再試行し、候補の識別情報が一致しない場合にも書き込みを拒否することを確かめる。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
