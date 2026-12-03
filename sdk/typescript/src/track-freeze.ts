@@ -315,12 +315,22 @@ function requireChannelInputs(
   project: DraftFreezeArchive, path: string, channelId: string, production: Fields, regions: readonly Fields[],
 ) {
   const assets = new Map(((production.assets ?? []) as Fields[]).map(asset => [asset.id as string, asset]));
+  const checked = new Set<string>();
   for (const region of regions) {
-    project.resolveResource(path, "productionAsset", region.sourceAssetId as string);
+    const assetId = region.sourceAssetId as string;
+    const source = project.resolveResource(path, "productionAsset", assetId);
     const duration = region.durationTicks;
     const issue = positiveInteger(duration) ? audioMemberIssue(region, assets, duration) : { field: "durationTicks" };
     if (issue !== null) {
       throw new SdkError("SDK.INVALID_STRUCTURE", `Invalid original audio region ${region.id} at ${issue.field}.`);
+    }
+    if (checked.has(assetId)) continue;
+    checked.add(assetId);
+    const asset = assets.get(assetId)!; // audioMemberIssue resolved the audioSource declaration.
+    const pcm = inspectPcmWave(source);
+    if (pcm && (asset.frameCount !== pcm.frameCount || asset.audioChannels !== pcm.channels ||
+        asset.sampleRateHz !== pcm.sampleRate)) {
+      throw new SdkError("SDK.INVALID_STRUCTURE", `Original audio asset ${assetId} metadata differs from its PCM WAVE.`);
     }
   }
   if (project.inspectProductionDeviceChain(channelId).some(slot =>

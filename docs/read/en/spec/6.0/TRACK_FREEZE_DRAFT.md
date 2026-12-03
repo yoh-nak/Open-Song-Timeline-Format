@@ -73,4 +73,4 @@ A MIDI reference run compares 360,000 PCM frames before and after freeze using a
 
 The offline MIDI checker compares six OSTFP checkpoints and 24 WAV captures to verify saved state and signal flow. Automated tests use synthetic captures. The DAW adapter supplies actual mixer and project exports. The capture checker also supports one native audio region. It resolves the original WAV and uses the saved source offset and timeline position to check the captured signal and freeze WAV. [Capture and verification procedure](../../../../../examples/sdk/track-freeze/README.md#check-a-daw-capture)
 
-The development SDK checks that the original audio region's frame window fits the bound asset and its fades fit the region before staging either operation.
+The development SDK checks that the original audio region's frame window fits the bound asset and its fades fit the region before staging either operation. For supported integer PCM WAVE sources, the SDK also compares the actual frame count, sample rate and channel count with the declaration.

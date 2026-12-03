@@ -250,7 +250,7 @@ The [track freeze draft](../spec/6.0/TRACK_FREEZE_DRAFT.md) defines state inspec
 
 The offline DAW capture checker verifies six saved archive checkpoints and 24 WAVs for either MIDI or a single native audio region. The audio profile resolves the original bound WAV and checks source-frame offset, placement and silence outside the region independently of the host's live capture. Synthetic tests cover successful evidence, changed stale archives, wrong send taps, double playback, incorrect source offsets and region edits on unfreeze. Independent DAW captures remain pending. [DAW capture procedure](../examples/sdk/track-freeze/README.md#check-a-daw-capture)
 
-Before staging freeze or unfreeze, both SDKs check the original regions' declared frame windows and fades as well as their media bindings. [Staging constraints](../examples/sdk/track-freeze/README.md#stage-a-render-for-conditional-save)
+Before staging freeze or unfreeze, both SDKs check the original regions' declared frame windows and fades as well as their media bindings. For recognized integer PCM WAVE sources, the actual frame count, sample rate and channel count are checked against the saved metadata. [Staging constraints](../examples/sdk/track-freeze/README.md#stage-a-render-for-conditional-save)
 
 ## Match an audio boundary to the tempo saved in the score
 

@@ -60,7 +60,7 @@ def check_saved(source, render, request, staged):
 
 
 def variant(source, *, mixer=False, unsupported_render=False, missing_input=False,
-            missing_track=False, region_changes=None):
+            missing_track=False, region_changes=None, asset_changes=None):
     with ZipFile(BytesIO(source)) as archive:
         files = {name: archive.read(name) for name in archive.namelist()}
     production = json.loads(files["production.json"])
@@ -81,6 +81,8 @@ def variant(source, *, mixer=False, unsupported_render=False, missing_input=Fals
         next(row for row in production["channels"] if row["id"] == "melody")["trackId"] = "unknown-score-track"
     if region_changes is not None:
         production["audioRegions"][0].update(region_changes)
+    if asset_changes is not None:
+        next(row for row in production["assets"] if row["id"] == "source-audio").update(asset_changes)
     files["production.json"] = json.dumps(production).encode()
     manifest["documents"][0]["sha256"] = sha256(files["production.json"]).hexdigest()
     files["manifest.json"] = json.dumps(manifest).encode()
@@ -176,6 +178,8 @@ def check_unfreeze_cases(audio, midi_render):
         ("missing original Core track", variant(both, missing_track=True), "melody", None, "SDK.INVALID_MANIFEST"),
         ("original window exceeds source WAV", variant(audio, region_changes={"sourceStartFrame": 1}),
          "source", None, "SDK.INVALID_STRUCTURE"),
+        ("original source sample rate disagrees with WAV", variant(audio, asset_changes={"sampleRateHz": 24000}),
+         "source", None, "SDK.INVALID_STRUCTURE"),
     ]
     payload = [(name, b64encode(source).decode(), channel, expected or sha256(source).hexdigest())
                for name, source, channel, expected, _ in cases]
@@ -202,6 +206,8 @@ if __name__ == "__main__":
     missing_track = variant(ORIGINAL, missing_track=True)
     bad_window = variant(ORIGINAL, region_changes={"sourceStartFrame": 1})
     bad_fades = variant(ORIGINAL, region_changes={"fadeInTicks": 2300, "fadeOutTicks": 2300})
+    inflated_source = variant(ORIGINAL, region_changes={"sourceStartFrame": 1}, asset_changes={"frameCount": 22501})
+    wrong_source_channels = variant(ORIGINAL, asset_changes={"audioChannels": 2})
     cases = [
         ("audio channel", ORIGINAL, AUDIO, selection(), LIMITS, None),
         ("MIDI channel with second freeze", audio, midi_render,
@@ -221,6 +227,9 @@ if __name__ == "__main__":
          selection(missing_track, channelId="melody", endTick=61440), LIMITS, "SDK.INVALID_MANIFEST"),
         ("region beyond source WAV", bad_window, AUDIO, selection(bad_window), LIMITS, "SDK.INVALID_STRUCTURE"),
         ("fades exceed region", bad_fades, AUDIO, selection(bad_fades), LIMITS, "SDK.INVALID_STRUCTURE"),
+        ("inflated source frame count", inflated_source, AUDIO, selection(inflated_source), LIMITS, "SDK.INVALID_STRUCTURE"),
+        ("wrong source channel metadata", wrong_source_channels, AUDIO, selection(wrong_source_channels),
+         LIMITS, "SDK.INVALID_STRUCTURE"),
     ]
     payload = [(name, b64encode(source).decode(), b64encode(render).decode(), request, {
         "maxArchiveBytes": limits.max_archive_bytes, "maxExpandedBytes": limits.max_expanded_bytes,

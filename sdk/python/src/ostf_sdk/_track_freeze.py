@@ -327,14 +327,23 @@ def stage_draft_track_unfreeze(
 
 def _require_channel_inputs(project, path, channel_id, production, regions):
     assets = {asset["id"]: asset for asset in production.get("assets", [])}
+    checked = set()
     for region in regions:
-        project.resolve_resource(path, "productionAsset", region["sourceAssetId"])
+        asset_id = region["sourceAssetId"]
+        source = project.resolve_resource(path, "productionAsset", asset_id)
         duration = region.get("durationTicks")
         if not _positive_integer(duration):
             raise SdkError("SDK.INVALID_STRUCTURE", f"Invalid original audio region {region['id']} at durationTicks.")
         issue = _audio_member_issue(region, assets, int(duration))
         if issue is not None:
             raise SdkError("SDK.INVALID_STRUCTURE", f"Invalid original audio region {region['id']} at {issue[1]}.")
+        if asset_id in checked:
+            continue
+        checked.add(asset_id)
+        asset = assets[asset_id]
+        pcm = _pcm_wave_frames(source)
+        if pcm is not None and pcm != (asset.get("frameCount"), asset.get("audioChannels"), asset.get("sampleRateHz")):
+            raise SdkError("SDK.INVALID_STRUCTURE", f"Original audio asset {asset_id} metadata differs from its PCM WAVE.")
     if any(slot.enabled and not slot.bypass and slot.state is not None and slot.state.status != "bound"
            for slot in project.inspect_production_device_chain(channel_id)):
         raise SdkError("SDK.UNRESOLVED_RESOURCE", "An enabled device's saved state is unavailable.")

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 元のPCM WAVと素材の宣言値を照合
+
+developの8ffbcba8から、SDKが読み取れる整数PCM WAVについて、実フレーム数・チャンネル数・サンプルレートがProductionの宣言と異なる場合、フリーズまたは解除の保存候補を作らないようにした。3ケースを追加し、両SDKで計58ケース、参照ホストと信号経路の検証、模擬採取7件が通過した。次のSDK作業は、Portable DSPが選択されたデバイスについて、保存済みの依存素材を再生経路の検査で確認すること。実DAW検証には対応アダプターが必要。正式リリースは保留。 [元の素材の検査条件](../examples/sdk/track-freeze/README.md#stage-a-render-for-conditional-save)
+
 ## フリーズと解除の保存前に元の音声範囲を検査
 
 developの1e9416adから、TypeScript/JavaScriptとPythonで、素材の宣言フレーム数を超えるリージョンと、フェードの合計がリージョン長を超える指定を拒否するようにした。Coreトラックの参照切れも既存のパッケージ検査で拒否することを確認した。保存候補の16ケース、解除の10ケース、宣言とフリーズWAVの29ケース、参照ホストと模擬採取7件が通過した。元の音声のデコードと実DAW検証は未確認。次は `examples/sdk/track-freeze/check-stage.py` で元の整数PCM WAVEと素材の宣言値を照合する。正式リリースは保留。 [ステージングの図解と制約](../examples/sdk/track-freeze/README.md#stage-a-render-for-conditional-save)
