@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 48 kHzのDAW書き出しを照合できるようにする
+
+developの94e5770bから、48 kHzの素材とモノラルPCM16書き出しを使う検証例を追加した。元の12 kHz版も実行できる。両レートで5時点・2チャンネルの再生位置をPythonとJavaScriptで照合し、48 kHzの保存後は2本目が43200フレームから始まり59200フレームで素材が尽きることを確認した。MusicXML関連53テストが通過。実DAWからの採取は未実施で、正式リリースは保留。次は48 kHzでSDKが生成した保存候補やZIPの再圧縮を含む検証を追加する。 [DAWの出音を照合する](../examples/sdk/musicxml-playback/README.md#daw-tempo-capture)
+
 ## DAW検証のフレーム位置を両SDKで照合
 
 developの39d39e9cから、5時点・2チャンネルの検証用フレーム位置をPythonとJavaScriptのネイティブVisitで照合した。出音がずれた場合は、最初の不一致のフレーム番号、実際値と期待値、最大誤差を表示する。合成入力では再生開始の1フレーム遅れを10800フレーム、無音区間に残った音を15000フレームで検出した。MusicXML関連52テストが通過。次は12 kHzで書き出せないDAW向けに48 kHzの入力を追加する。実DAWは未検証で、正式リリースは保留。 [DAWの出音を照合する](../examples/sdk/musicxml-playback/README.md#daw-tempo-capture)

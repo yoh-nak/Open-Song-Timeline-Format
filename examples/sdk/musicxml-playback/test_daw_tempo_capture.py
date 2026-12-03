@@ -1,5 +1,6 @@
 """Exercise the offline verifier against synthetic captures and specific defects."""
 
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -7,7 +8,8 @@ import unittest
 from ostf_sdk import open_project
 
 from check_daw_tempo_capture import (
-    CAPTURE_FRAMES, SOURCE_XML, compare_native_timing, pcm_wave, read_pcm, verify_capture, write_reference_capture,
+    CAPTURE_FRAMES, PROFILE, PROFILES, SOURCE_XML, compare_native_timing, pcm_wave, read_pcm, verify_capture,
+    write_reference_capture,
 )
 from review_native_region_tempo import accept_native_region_tempo, review_native_region_tempo
 from stage_ostfp_initial_tempo import LIMITS
@@ -60,3 +62,21 @@ class DawTempoCaptureTest(unittest.TestCase):
         self.assertEqual(samples[7200], 3000)
         self.assertNotEqual(samples[15599], 0)
         self.assertFalse(any(samples[15600:]))
+
+    def test_48_khz_preserves_the_seconds_and_scales_source_frames(self):
+        rate = 48000
+        write_reference_capture(self.folder, rate)
+        report = verify_capture(self.folder)
+        self.assertEqual(report["profile"], PROFILES[rate])
+        compare_native_timing(self.folder, compare_javascript=False, rate=rate)
+        path = self.folder / "saved-overdub.wav"
+        samples = read_pcm(path.read_bytes(), path.name, 115200, rate)
+        self.assertEqual(samples[43199:43205], (0, -6860, -6860, -6860, -6860, -6920))
+        self.assertNotEqual(samples[59199], 0)
+        self.assertFalse(any(samples[59200:]))
+        metadata_path = self.folder / "capture.json"
+        with metadata_path.open(encoding="utf-8") as metadata_file:
+            metadata = json.load(metadata_file)
+        metadata_path.write_text(json.dumps({**metadata, "profile": PROFILE}), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "seed: Manifest declarations changed"):
+            verify_capture(self.folder)

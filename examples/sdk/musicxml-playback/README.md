@@ -499,3 +499,14 @@ For each stage shown, save `<stage>.ostfp` and export `<stage>-recording.wav` an
 In the output folder, add `capture.json` with `"profile": "OSTF-Native-Tempo-DAW-Capture-1"`, `"source": "daw-export"` and a `"producer"` string with the DAW name and version. The verifier checks the stored musical state, both original WAVs, source-frame offset, placement and silence. The result reports digests and peak PCM error. If a sample exceeds the tolerance, the error identifies the first mismatched frame, playback segment and both sample values. Frame numbering begins at zero. The source and producer fields describe the submitted files. An independent DAW capture is pending.
 
 各時点のOSTFPと、フェーダー前の2チャンネルを別々に書き出したWAVをそろえます。WAVは12,000 Hz、モノラルPCM16、曲頭から28,800フレームです。テンポ変更のUndoでは120 BPMに戻り、相手が選んだtick 720と元の音声素材は維持されます。自動試験は合成音声を使っており、実DAWでの出音は未確認です。
+
+### Capture at 48 kHz
+
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py prepare tempo-input-48k --sample-rate 48000
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py self-check --sample-rate 48000 --compare-javascript
+```
+
+Use the 48 kHz seed and write 115,200 mono PCM16 frames per channel. Set `capture.json`'s profile to `OSTF-Native-Tempo-DAW-Capture-2`, as shown in the exported `request.json`. The capture duration stays at 2.4 seconds. The two source WAVs are authored at 48 kHz, so the checker can compare samples directly. In the saved overdub the audible range is `[43200,59200)` in the capture.
+
+48 kHzで書き出すDAWでは、専用のOSTFPを開き、曲頭から115,200フレームを書き出します。`capture.json` のプロファイル名は同梱の `request.json` に合わせてください。48 kHz版も曲頭から2.4秒を検証します。

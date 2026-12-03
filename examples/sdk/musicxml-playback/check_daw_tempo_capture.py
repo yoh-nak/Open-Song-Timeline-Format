@@ -23,6 +23,7 @@ RATE = 12000
 CAPTURE_FRAMES = 28800
 TOLERANCE = 2
 PROFILE = "OSTF-Native-Tempo-DAW-Capture-1"
+PROFILES = {RATE: PROFILE, 48000: "OSTF-Native-Tempo-DAW-Capture-2"}
 SOURCE_XML = XML.replace(b'tempo="108.125"', b'tempo="100"', 1)
 ASSETS = {"recording": ASSET_PATH, "overdub": OVERDUB_PATH}
 # Output start and region end calculated at 480 PPQ, 12 kHz and the authored
@@ -36,24 +37,26 @@ WINDOWS = {
 }
 
 
-def pcm_wave(samples):
+def pcm_wave(samples, rate=RATE):
     buffer = BytesIO()
     with open_wave(buffer, "wb") as wav:
-        wav.setparams((1, 2, RATE, len(samples), "NONE", "not compressed"))
+        wav.setparams((1, 2, rate, len(samples), "NONE", "not compressed"))
         wav.writeframes(struct.pack(f"<{len(samples)}h", *samples))
     return buffer.getvalue()
 
 
-def reference_archives():
+def reference_archives(rate=RATE):
+    scale = rate // RATE
+    frames = WAVE_FRAMES * scale
     # Different periods and levels distinguish the channels and source offsets.
-    recording = pcm_wave(tuple(1000 + frame % 79 * 80 for frame in range(WAVE_FRAMES)))
-    overdub = pcm_wave(tuple(-1100 - frame % 113 * 60 for frame in range(WAVE_FRAMES)))
+    recording = pcm_wave(tuple(1000 + frame // scale % 79 * 80 for frame in range(frames)), rate)
+    overdub = pcm_wave(tuple(-1100 - frame // scale % 113 * 60 for frame in range(frames)), rate)
     archives = {}
     for stage in ("seed", "peer", "saved"):
         archives[stage], _ = make_recording_project(
             100 if stage == "saved" else 120, recording, later_tempos=[{"at": 960, "bpm": 144}],
             keep_mark=True, overdub_wave=overdub, overdub_start=1440 if stage == "seed" else 720,
-            sample_rate=RATE, overdub_rate=RATE,
+            sample_rate=rate, overdub_rate=rate, frame_scale=scale,
         )
     return {**archives, "undo": archives["peer"], "redo": archives["saved"]}
 
@@ -63,10 +66,10 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def capture_request():
+def capture_request(rate):
     return {
-        "profile": PROFILE,
-        "pcm": {"sampleRateHz": RATE, "channels": 1, "bitsPerSample": 16, "frameCount": CAPTURE_FRAMES},
+        "profile": PROFILES[rate],
+        "pcm": {"sampleRateHz": rate, "channels": 1, "bitsPerSample": 16, "frameCount": CAPTURE_FRAMES * (rate // RATE)},
         "stem": "pre-fader",
         "startTick": 0,
         "stages": list(WINDOWS),
@@ -82,10 +85,10 @@ def read_limited(path, limit):
     return data
 
 
-def read_pcm(data, name, count):
+def read_pcm(data, name, count, rate=RATE):
     with open_wave(BytesIO(data), "rb") as wav:
-        require((wav.getnchannels(), wav.getsampwidth(), wav.getframerate(), wav.getnframes()) == (1, 2, RATE, count),
-                f"{name}: expected {count} mono PCM16 frames at {RATE} Hz")
+        require((wav.getnchannels(), wav.getsampwidth(), wav.getframerate(), wav.getnframes()) == (1, 2, rate, count),
+                f"{name}: expected {count} mono PCM16 frames at {rate} Hz")
         samples = wav.readframes(count)
     require(len(samples) == count * 2, f"{name}: truncated PCM")
     return struct.unpack(f"<{count}h", samples)
@@ -117,22 +120,30 @@ def check_archive(project, expected, stage):
         require(project.read_member(member) == expected.read_member(member), f"{stage}: {member} changed")
 
 
-def expected_stems(project, stage):
+def capture_windows(rate):
+    scale = rate // RATE
+    return {stage: {channel: [start * scale, end * scale] for channel, (start, end) in channels.items()}
+            for stage, channels in WINDOWS.items()}
+
+
+def expected_stems(project, windows, rate):
+    scale = rate // RATE
     production = json_member(project, PRODUCTION_PATH)
     for region in production["audioRegions"]:
         channel = region["channelId"]
-        start, end = WINDOWS[stage][channel]
+        start, end = windows[channel]
         source = project.resolve_resource(PRODUCTION_PATH, "productionAsset", region["sourceAssetId"])
-        samples = read_pcm(source.copy_bytes(), channel, WAVE_FRAMES)
+        samples = read_pcm(source.copy_bytes(), channel, WAVE_FRAMES * scale, rate)
         length = min(end - start, region["sourceFrameCount"])
         offset = region["sourceStartFrame"]
         audible = samples[offset:offset + length]
-        require(len(audible) == length, f"{stage}/{channel}: source window exceeds the WAV")
-        yield channel, (0,) * start + audible + (0,) * (CAPTURE_FRAMES - start - length)
+        require(len(audible) == length, f"{channel}: source window exceeds the WAV")
+        yield channel, (0,) * start + audible + (0,) * (CAPTURE_FRAMES * scale - start - length)
 
 
-def compare_native_timing(folder, *, compare_javascript):
-    for stage, windows in WINDOWS.items():
+def compare_native_timing(folder, *, compare_javascript, rate=RATE):
+    windows_by_stage = capture_windows(rate)
+    for stage, windows in windows_by_stage.items():
         archive = read_limited(folder / f"{stage}.ostfp", LIMITS.max_archive_bytes)
         project = open_project(archive, LIMITS)
         review = review_native_region_tempo(SOURCE_XML, archive, multiple=True)
@@ -142,7 +153,8 @@ def compare_native_timing(folder, *, compare_javascript):
             region, timing = recording["region"], recording["before"]
             start, end = windows[region["channelId"]]
             source_start, source_limit = region["sourceWindow"]
-            require((Fraction(timing["startSeconds"]) * RATE, Fraction(timing["endSeconds"]) * RATE) == (start, end),
+            require(region["sampleRateHz"] == rate
+                    and (Fraction(timing["startSeconds"]) * rate, Fraction(timing["endSeconds"]) * rate) == (start, end),
                     f"{stage}/{region['id']}: tempo review differs from the reference capture window")
             phase = slices[region["id"]].phase
             require(isinstance(phase, OstfpNativePhase) and phase.status == "integrated",
@@ -154,15 +166,14 @@ def compare_native_timing(folder, *, compare_javascript):
                     and min(phase_end, source_limit) == Fraction(timing["sourceEndFrame"]),
                     f"{stage}/{region['id']}: native source phase differs from the capture window")
     if compare_javascript:
-        command = ["node", str(Path(__file__).with_suffix(".mjs")), str(folder)]
+        command = ["node", str(Path(__file__).with_suffix(".mjs")), str(folder), str(rate)]
         result = subprocess.run(command, capture_output=True, encoding="utf-8")
         require(result.returncode == 0, f"JavaScript native timing comparison failed: {result.stderr.strip()}")
-        require(json.loads(result.stdout) == {stage: {channel: list(window) for channel, window in windows.items()}
-                                              for stage, windows in WINDOWS.items()},
+        require(json.loads(result.stdout) == windows_by_stage,
                 "JavaScript native Visit windows differ from the capture request")
 
 
-def compare_pcm(samples, expected, name, channel, stage):
+def compare_pcm(samples, expected, name, window):
     first_bad = None
     peak = 0
     for frame, (actual, target) in enumerate(zip(samples, expected, strict=True)):
@@ -172,7 +183,7 @@ def compare_pcm(samples, expected, name, channel, stage):
             first_bad = frame, actual, target
     if first_bad is not None:
         frame, actual, target = first_bad
-        start, end = WINDOWS[stage][channel]
+        start, end = window
         if frame < start:
             segment = "leading silence"
         elif frame >= end:
@@ -186,58 +197,67 @@ def compare_pcm(samples, expected, name, channel, stage):
 
 def verify_capture(folder):
     info = json.loads(read_limited(folder / "capture.json", 4096))
-    require(isinstance(info, dict) and info.get("profile") == PROFILE and info.get("source") in ("reference", "daw-export")
+    require(isinstance(info, dict) and info.get("profile") in tuple(PROFILES.values())
+            and info.get("source") in ("reference", "daw-export")
             and isinstance(info.get("producer"), str) and info["producer"].strip(), "capture.json: invalid capture identity")
+    rate = next(rate for rate, profile in PROFILES.items() if profile == info["profile"])
+    frames = CAPTURE_FRAMES * (rate // RATE)
+    windows = capture_windows(rate)
     observed = {}
-    for stage, expected_bytes in reference_archives().items():
+    for stage, expected_bytes in reference_archives(rate).items():
         archive = read_limited(folder / f"{stage}.ostfp", LIMITS.max_archive_bytes)
         project = open_project(archive, LIMITS)
         expected = open_project(expected_bytes, LIMITS)
         check_archive(project, expected, stage)
         channels = {}
-        for channel, expected_samples in expected_stems(expected, stage):
+        for channel, expected_samples in expected_stems(expected, windows[stage], rate):
             name = f"{stage}-{channel}.wav"
-            data = read_limited(folder / name, 2 * CAPTURE_FRAMES + 4096)
-            samples = read_pcm(data, name, CAPTURE_FRAMES)
-            error = compare_pcm(samples, expected_samples, name, channel, stage)
+            data = read_limited(folder / name, 2 * frames + 4096)
+            samples = read_pcm(data, name, frames, rate)
+            error = compare_pcm(samples, expected_samples, name, windows[stage][channel])
             channels[channel] = {"sha256": digest(data), "peakPcmError": error}
         observed[stage] = {"ostfpSha256": digest(archive), "channels": channels}
-    return {"profile": PROFILE, "source": info["source"], "reportedProducer": info["producer"], "stages": observed}
+    return {"profile": info["profile"], "source": info["source"], "reportedProducer": info["producer"], "stages": observed}
 
 
-def write_reference_capture(folder):
+def write_reference_capture(folder, rate=RATE):
     (folder / "capture.json").write_text(json.dumps(
-        {"profile": PROFILE, "source": "reference", "producer": "OSTF synthetic fixture"}, indent=2,
+        {"profile": PROFILES[rate], "source": "reference", "producer": "OSTF synthetic fixture"}, indent=2,
     ), encoding="utf-8")
-    for stage, archive in reference_archives().items():
+    windows = capture_windows(rate)
+    for stage, archive in reference_archives(rate).items():
         (folder / f"{stage}.ostfp").write_bytes(archive)
-        for channel, samples in expected_stems(open_project(archive, LIMITS), stage):
-            (folder / f"{stage}-{channel}.wav").write_bytes(pcm_wave(samples))
+        for channel, samples in expected_stems(open_project(archive, LIMITS), windows[stage], rate):
+            (folder / f"{stage}-{channel}.wav").write_bytes(pcm_wave(samples, rate))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    for command in ("prepare", "verify"):
-        commands.add_parser(command).add_argument("folder", type=Path)
+    prepare = commands.add_parser("prepare")
+    prepare.add_argument("folder", type=Path)
+    prepare.add_argument("--sample-rate", type=int, choices=PROFILES, default=RATE)
+    commands.add_parser("verify").add_argument("folder", type=Path)
     self_check = commands.add_parser("self-check")
     self_check.add_argument("--compare-javascript", action="store_true")
+    self_check.add_argument("--sample-rate", type=int, choices=PROFILES, default=RATE)
     args = parser.parse_args()
     try:
         if args.command == "prepare":
             args.folder.mkdir()
-            (args.folder / "seed.ostfp").write_bytes(reference_archives()["seed"])
+            (args.folder / "seed.ostfp").write_bytes(reference_archives(args.sample_rate)["seed"])
             (args.folder / "tempo.musicxml").write_bytes(SOURCE_XML)
-            (args.folder / "request.json").write_text(json.dumps(capture_request(), indent=2) + "\n", encoding="utf-8")
+            request = capture_request(args.sample_rate)
+            (args.folder / "request.json").write_text(json.dumps(request, indent=2) + "\n", encoding="utf-8")
             return
         if args.command == "verify":
             result = verify_capture(args.folder)
         else:
             with TemporaryDirectory(prefix="ostf-daw-tempo-") as directory:
                 folder = Path(directory)
-                write_reference_capture(folder)
+                write_reference_capture(folder, args.sample_rate)
                 result = verify_capture(folder)
-                compare_native_timing(folder, compare_javascript=args.compare_javascript)
+                compare_native_timing(folder, compare_javascript=args.compare_javascript, rate=args.sample_rate)
                 result["nativeTimingCheckedWith"] = ["Python", "JavaScript"] if args.compare_javascript else ["Python"]
     except (OSError, ValueError, WaveError, EOFError, SdkError, TempoError) as error:
         parser.exit(2, f"{error}\n")
