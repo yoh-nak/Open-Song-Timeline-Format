@@ -417,6 +417,8 @@ OSTF Notationには楽譜のパート・段・声部・小節や、音符・休�
 
 参照ホストの例では、別の編集者が保存した曲名を保持しながらテンポを取り込み、Undo・Redoで保存状態を復元します。 [条件付き保存とUndoの図解](../../../examples/sdk/musicxml-playback/README.md#tempo-import-save)
 
+ローカル素材と静的ルーティングを含むOSTFPでは、テンポの取り込みでどのファイルの参照が変わるかを事前に確認できます。 [OSTFP候補と参照更新の図解](../../../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp)
+
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
 
 <a id="exchange-plugin-state"></a>

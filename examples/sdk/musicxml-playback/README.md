@@ -161,3 +161,35 @@ After building the TypeScript SDK, run the same sequence in the JavaScript refer
 ```sh
 python examples/sdk/musicxml-playback/check_tempo_save.py --compare-javascript
 ```
+
+<a id="tempo-import-ostfp"></a>
+
+## Stage the import inside an OSTFP
+
+The Python reference command accepts OSTFP 2.0 with an embedded Core 6.0 score. Use `--preview` to get the complete ZIP, embedded Core and MusicXML SHA-256 values together with the member paths that would change. Supply those three digests and the same measure and mark IDs to emit a new OSTFP candidate.
+
+```sh
+python examples/sdk/musicxml-playback/stage_ostfp_initial_tempo.py SOURCE.musicxml BASE.ostfp --preview \
+  --measure-id MEASURE_ID --mark-id NEW_MARK_ID
+python examples/sdk/musicxml-playback/stage_ostfp_initial_tempo.py SOURCE.musicxml BASE.ostfp \
+  --package-sha256 PACKAGE_SHA256 --base-sha256 CORE_SHA256 --source-sha256 MUSICXML_SHA256 \
+  --measure-id MEASURE_ID --mark-id NEW_MARK_ID
+python examples/sdk/musicxml-playback/test_ostfp_tempo_stage.py
+```
+
+```mermaid
+flowchart LR
+    C["Core: initial tempo and Notation mark"] --> H["New Score SHA-256"]
+    H --> M["Manifest score.sha256"]
+    H --> P["Routing-only Production score.sha256"]
+    P --> D["Manifest documents[].sha256"]
+    A["Local WAV and its resource binding"] --> K["Same member bytes and binding"]
+```
+
+| Package contents | Outcome |
+| --- | --- |
+| Core, local assets, and optionally one Production Session containing only static routing | Stage Core changes, rebind the supported hashes, preserve local assets and resource bindings, and reopen the new ZIP. |
+| Existing values can all be reused | Return the original ZIP bytes. |
+| Audio arrangements, automation, plug-in state used by Production, any other companion document, a versioned Core identity, Manifest history, undeclared members or external assets | Stop and diagnose the dependency that requires review when changes are requested. |
+
+The ZIP output uses stored members. Unchanged member contents remain byte-identical even when ZIP packaging changes. The command emits the candidate on standard output and leaves the inputs intact. File replacement, OSTFP Undo and real DAW integration are separate from this reference example.

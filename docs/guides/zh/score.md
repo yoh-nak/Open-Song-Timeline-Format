@@ -390,6 +390,8 @@ python examples/sdk/visit-note-window/read.py examples/sdk/visit-note-window/res
 
 参考宿主在导入速度时会保留另一位编辑者保存的曲名，并通过撤销和重做恢复相应的保存状态。 [条件保存与撤销](../../../examples/sdk/musicxml-playback/README.md#tempo-import-save)
 
+对于包含本地素材和静态路由的 OSTFP，速度导入预览会列出需要更新的成员。 [OSTFP 候选文件与引用示意图](../../../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp)
+
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
 
 <a id="exchange-plugin-state"></a>

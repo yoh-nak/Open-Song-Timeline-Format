@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## MusicXMLの冒頭テンポをOSTFP候補に反映
+
+developの09921092から、OSTFP・同梱Core・MusicXMLの識別子と変更対象メンバーをプレビューし、照合後にOSTFP候補を生成する参照例を追加した。静的ルーティングのProductionとManifestの参照を更新し、WAVと素材束縛を保持した。処理範囲外のオートメーション、Coreの改訂情報、Manifestメタデータは診断する。7テスト、6.0スキーマ検証、JavaScriptでの再読込とWAV解決が通過。既存OSTFPへの保存とUndoは未実装。正式リリースは保留。 [OSTFP候補生成の図解](../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp)
+
 ## 単体Coreのテンポ保存をJavaScriptとPythonで照合
 
 developの4a3e6f24から、Pythonで生成した候補をJavaScript参照ホストでも保存した。独立したSQLiteデータベースで競合、再読込、保存、Undo・Redoを実行し、改訂とCoreのSHA-256が一致した。JavaScriptの保存受領記録4件と拒否時の記録なしをPythonから確認した。次はOSTFPのManifestと付随文書への影響範囲を調べる。実DAWとOSTFPでの保存は未検証。正式リリースは保留。 [両ホストの再現手順](../examples/sdk/musicxml-playback/README.md#tempo-import-save)

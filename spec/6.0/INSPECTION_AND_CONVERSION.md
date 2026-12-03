@@ -29,6 +29,8 @@ MusicXMLの冒頭テンポを取り込む前に、記譜の拍単位と付点、
 
 条件付き保存の参照例では、ホストが提案時のプロジェクト改訂とCoreのバイト識別を確認し、SQLiteが保存済み改訂を照合して置き換える。再読込後は新しいCoreから候補を作り直す。Undoで元と同じバイト列に戻った場合も、古いプロジェクト改訂の提案は失効したままとする。PythonとJavaScriptの参照ホストで、各段階の改訂番号、保存バイトのSHA-256、両方のテンポ情報を照合した。 [保存競合とUndo・Redoの図解](../../examples/sdk/musicxml-playback/README.md#tempo-import-save)
 
+OSTFPの試作では、同梱Coreとローカル素材、および静的ルーティングのみのProduction Sessionを対象とする。テンポ編集後のCoreのSHA-256をManifestとProductionに設定し、変更したProductionのSHA-256をManifestの文書宣言に反映する。素材のバイト列と束縛は保持する。テンポは再生時間に影響するため、オートメーション、録音の配置、レンダー、セッションなどを含む場合は、ハッシュ更新だけで対応済みと判断せず診断を返す。文書・改訂IDを持つCoreも、改訂の発行と付随文書への影響を別に扱う。固定5.4仕様の§26にあるScore改訂と文書の再束縛の区別を踏まえた参照例であり、採用規格やスキーマの変更はない。 [OSTFP候補生成と参照更新の図解](../../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp)
+
 ## 5.4 Audio Modelの検査範囲
 
 固定5.4.0の COMPLETE_MANUAL §9 AUDIO-RENDER-01 は全依存元のピンを要求する。既知でダイジェストの合う追加のSourceピンも受理する。§9.1 AUDIO-PLAY-01 のdeltaに対しては、試作で明示された範囲・チャンネル・サンプル格子の1対1対応を検査する。例えば、一つの原本区間を複数の出力regionに分けた配置の照合は未対応として報告する。原本のバイト保存や移行の扱いは従来どおりで、スキーマ変更はない。
