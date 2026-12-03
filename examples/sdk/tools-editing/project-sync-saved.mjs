@@ -461,6 +461,66 @@ async function verifySaveAtCommitBoundary(database, storage, baseline, proposed,
   }
 }
 
+async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, runtimes) {
+  const database = join(workspace, "wal-save-snapshot.sqlite");
+  const config = new DatabaseSync(database);
+  try {
+    assert.equal(config.prepare("PRAGMA journal_mode = WAL").get().journal_mode, "wal");
+  } finally {
+    config.close();
+  }
+  const storage = new SqliteEfficientCheckpointStorage(database, limit);
+  const proposedIdentity = await proposed.identify();
+  const operationId = "save-while-reader-holds-snapshot";
+  try {
+    for (const { name, command, args } of runtimes) {
+      const key = `${name}-wal-save`;
+      const seeded = await storage.replace(key, undefined, baseline);
+      assert.equal(seeded.state, "saved");
+      const reader = new DatabaseSync(database, { readOnly: true });
+      try {
+        assert.equal(reader.prepare("PRAGMA journal_mode").get().journal_mode, "wal");
+        const checkpoint = reader.prepare("SELECT CAST(revision AS TEXT) AS revision, data FROM ostf_checkpoints WHERE namespace = ?");
+        const receipt = reader.prepare("SELECT revision FROM ostf_checkpoint_receipts WHERE namespace = ? AND operation_id = ?");
+        const assertSnapshot = (revision, bytes, receiptRevision) => {
+          const snapshot = checkpoint.get(key);
+          assert.equal(snapshot.revision, revision);
+          assert.deepEqual(snapshot.data, bytes.copyBytes());
+          assert.equal(receipt.get(key, operationId)?.revision, receiptRevision);
+        };
+        reader.exec("BEGIN");
+        assertSnapshot(seeded.revision, baseline, undefined);
+
+        const report = JSON.parse(execFileSync(command, [...args, database, key], {
+          encoding: "utf8", timeout: 20_000,
+          input: JSON.stringify({ ...witness, mode: "save", storageRevision: seeded.revision, operationId,
+            expectedPackageIdentity: proposedIdentity }),
+        }));
+        const committedRevision = String(BigInt(seeded.revision) + 1n);
+        assert.deepEqual(report.saved, { revision: committedRevision, packageIdentity: proposedIdentity });
+        assertSnapshot(seeded.revision, baseline, undefined);
+
+        const fresh = new SqliteEfficientCheckpointStorage(database, limit);
+        try {
+          const current = await fresh.read(key);
+          assert.equal(current.revision, committedRevision);
+          assert.deepEqual(current.bytes.copyBytes(), proposed.copyBytes());
+          assert.deepEqual(await fresh.readSaveReceipt(key, seeded.revision, proposedIdentity, operationId),
+            { state: "saved", revision: current.revision });
+        } finally {
+          fresh.close();
+        }
+        reader.exec("COMMIT");
+        assertSnapshot(committedRevision, proposed, committedRevision);
+      } finally {
+        reader.close();
+      }
+    }
+  } finally {
+    storage.close();
+  }
+}
+
 async function verifyConcurrentSaveReplay(database, storage, baseline, proposed, workspace) {
   const key = "concurrent-duplicate-save";
   const operationId = "same-title-save";
@@ -1187,6 +1247,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
           saveWitness, runtime, allowCommit);
       }
     }
+    await verifyWalSaveSnapshot(workspace, reopenBaseline.bytes, winnerAfterHandoff.bytes, saveWitness, commitWriters);
     await verifyConcurrentSaveReplay(database, storage, reopenBaseline.bytes, winnerAfterHandoff.bytes, workspace);
 
     await captureBranch("handoff-external-save", 23, false);
@@ -1271,6 +1332,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: interruption before the write returned no receipt or storage change; only explicit retry created a checkpoint");
     console.log("PASS: an identical OSTFP saved by another operation left the interrupted operation unconfirmed and its stale retry conflicted");
     console.log("PASS: a reader saw the previous OSTFP and no receipt during commit contention; both appeared after commit and neither after rollback");
+    console.log("PASS: a WAL reader kept its old OSTFP and receipt view while a fresh connection read the committed package and receipt");
     console.log("PASS: independent writers replayed the same Save once and rejected different OSTFP bytes under its operation ID");
     console.log("PASS: competing OSTFPs under a fresh shared operation ID produced one saved package and one conflict");
     console.log("PASS: explicit conflict reload restored the saved velocity and let the original host save a later title");

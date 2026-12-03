@@ -206,4 +206,6 @@ El ejemplo también envía el mismo guardado desde dos procesos preparados. La r
 
 Si los procesos parten de un ID compartido sin usar y envían OSTFP distintos, solo se confirma uno. El recibo corresponde únicamente a ese paquete.
 
+En modo WAL, el escritor puede confirmar el guardado mientras sigue abierta una lectura anterior. Una conexión nueva ve el OSTFP guardado y su recibo. La lectura anterior conserva el OSTFP previo hasta iniciar una nueva lectura.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

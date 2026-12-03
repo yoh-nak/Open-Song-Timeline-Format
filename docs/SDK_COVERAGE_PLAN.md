@@ -164,6 +164,8 @@ If the same writers instead exit before the SQLite write, receipt lookup returns
 
 The Windows OSTFP reference also holds a read transaction while each SDK writer reaches the SQLite commit lock. The existing reader sees the previous OSTFP and no receipt. Fresh reads confirm either the new package and its receipt after commit or the original package and no new receipt after the timeout and rollback.
 
+With a separate SQLite database in WAL mode, both SDK writers commit while an existing read transaction is open. A fresh SDK connection sees the exact committed OSTFP and matching receipt. The existing reader sees both after ending its previous read transaction.
+
 Two independent writers also submit the same operation ID, expected storage revision and OSTFP bytes after both announce readiness. The revision advances once and the writers receive the same saved revision. Reusing that ID for different valid OSTFP bytes returns `SDK.IDEMPOTENCY_CONFLICT` in both SDKs and preserves the checkpoint and its receipt.
 
 When the prepared writers instead submit different OSTFP bytes under a new shared operation ID, exactly one save advances the revision. The other fails with the same diagnostic. A receipt lookup with the rejected bytes also fails, and the stored ZIP matches the winning request byte for byte.

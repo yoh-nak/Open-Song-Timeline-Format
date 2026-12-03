@@ -683,6 +683,25 @@ sequenceDiagram
     Note over Reader: Read the latest OSTFP separately
 ```
 
+In the WAL reference case, an independent writer commits while an existing SQLite read transaction is still open. That transaction keeps its previous OSTFP and has no new receipt in its view. A fresh SDK connection opens the committed OSTFP and verifies its receipt under the same storage revision. Once the existing reader ends its old transaction, its next read sees the committed state too.
+
+```mermaid
+sequenceDiagram
+    participant Reader as Existing read connection
+    participant Store as SQLite in WAL mode
+    participant Writer as Independent writer
+    participant Fresh as Fresh SDK connection
+    Reader->>Store: Open a read transaction at revision N
+    Writer->>Store: Save the edited OSTFP and receipt together
+    Store-->>Writer: Saved at revision N+1
+    Fresh->>Store: Read the checkpoint and look up the receipt
+    Store-->>Fresh: Edited OSTFP and receipt at N+1
+    Reader->>Store: Read again in the original transaction
+    Store-->>Reader: Previous OSTFP at N, no new receipt
+    Reader->>Store: End the transaction and read again
+    Store-->>Reader: Edited OSTFP and receipt at N+1
+```
+
 ### Verify a queued notice across a subscription change
 
 The Windows reference host tags a queued notice with the attachment that produced it. The test holds an immutable view at revision 4, revokes its source, and attaches a new project whose section view starts at revision 1. The host discards the queued revision-4 notice. The Tool reads the section view from the new project and refreshes it after the new project's revision 2 notice. [Build and run the native reference test](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)

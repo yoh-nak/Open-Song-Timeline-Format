@@ -199,4 +199,6 @@ The example also submits the same save from two prepared processes. The storage 
 
 When the writers start with an unused shared ID and different OSTFPs, only one Save succeeds. Only that package matches the resulting receipt.
 
+In WAL mode, the writer can commit while an earlier read transaction remains open. A fresh connection sees the saved OSTFP and receipt. The earlier reader sees the previous OSTFP until it starts a new read.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

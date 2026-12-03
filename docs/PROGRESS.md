@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WALモードで保存中の読み取りを検証
+
+developのe17beee4から、`examples/sdk/tools-editing/project-sync-saved.mjs` にWALモード専用のSQLite参照試験を追加した。Node・Pythonの各プロセスが保存を確定したあとも、読み取りを継続中の接続には元のOSTFPが見え、新しい保存記録は現れなかった。その間に開いた新しい接続には保存済みのOSTFPと対応する記録が見え、元の接続も読み取りを終えてから両方を取得できた。Windows VST3の音声付きOSTFPとCore単体の試験が通過した。第三者DAWは未検証で、正式リリースは保留。次は `verifyWalSaveSnapshot` で保存記録の書き込みに失敗させ、新しい接続からも元のOSTFPだけが見えることと、障害を取り除いた再試行が一度だけ確定することを検証する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## 未使用の保存操作IDに異なるOSTFPが届く場合を検証
 
 developのe3dc42adから、同じ操作IDと保存改訂を使うNodeとPythonのプロセスに、それぞれ異なる有効なOSTFPを準備させ、同時に保存を開始した。片方だけが確定し、もう片方は `SDK.IDEMPOTENCY_CONFLICT` になった。保存改訂は1回だけ進み、確定したOSTFPのバイト列だけが保存記録と一致した。Windows VST3の音声付きOSTFPとCore単体が通過した。第三者DAWは未検証で、正式リリースは保留。次は `examples/sdk/tools-editing/project-sync-saved.mjs` にWALモード専用のSQLiteを用意し、読み取り中に保存が確定した場合の読み取り結果を比較する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
