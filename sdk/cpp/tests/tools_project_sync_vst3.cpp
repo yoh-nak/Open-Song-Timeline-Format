@@ -254,6 +254,7 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
     assert(observed == reopened.json && reopened.captures == 2);
 
     Source reloadSources[2];
+    Source reboundSections;
     if (reloadDirectory) {
         const std::filesystem::path directory(reloadDirectory);
         const auto previousRevision = readRevision(directory / "discard-before-revision.txt");
@@ -289,23 +290,48 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
             assert(source.captures == 3 && source.requestedRevision == savedRevision);
         }
 
+        // The old note read is already queued at the same revision as the new section grant.
+        uint64 noteAttachment = 1;
+        const auto queuedNoteAttachment = noteAttachment;
+        auto& oldNotes = reloadSources[1];
+        draft::IProjectSyncView* queuedNotes = nullptr;
+        assert(oldNotes.capture(savedRevision, &queuedNotes) == kResultOk && queuedNotes);
+        uint64 queuedNoteRevision = 0, queuedNoteLength = 0;
+        assert(queuedNotes->describe(&queuedNoteRevision, &queuedNoteLength) == kResultOk);
+        assert(queuedNoteRevision == savedRevision && queuedNoteLength == notes.size());
+        const auto deliverNoteNotice = [&](uint64 candidateAttachment, uint64 revision) {
+            if (candidateAttachment != noteAttachment) return false;
+            assert(tools[1]->projectChanged(revision) == kResultOk);
+            return true;
+        };
+        oldNotes.active = false;
+        reboundSections.revision = savedRevision;
+        reboundSections.json = readFixture(directory / "discard-rebound-sections.json");
+        assert(reboundSections.json != notes && reboundSections.json != title);
+        assert(tools[1]->setProjectSyncSource(&reboundSections) == kResultOk && oldNotes.refs == 1);
+        ++noteAttachment;
+        assert(!deliverNoteNotice(queuedNoteAttachment, queuedNoteRevision));
+        draft::IProjectSyncView* deniedNote = nullptr;
+        assert(oldNotes.capture(savedRevision, &deniedNote) == kResultFalse && !deniedNote);
+        check(reloadSources[0], reboundSections);
+        assert(reloadSources[0].captures == 3 && reboundSections.captures == 1);
+        queuedNotes->release();
+
         const auto editedRevision = readRevision(directory / "discard-edited-revision.txt");
         assert(editedRevision == savedRevision + 1);
         reloadSources[0].json = readFixture(directory / "discard-edited-title.json");
-        reloadSources[1].json = readFixture(directory / "discard-edited-notes.json");
-        assert(title != reloadSources[0].json && notes == reloadSources[1].json);
-        for (int index = 0; index < 2; ++index) {
-            reloadSources[index].revision = editedRevision;
-            assert(tools[index]->projectChanged(editedRevision) == kResultOk);
-            assert(reloadSources[index].captures == 3);
-        }
-        check(reloadSources[0], reloadSources[1]);
-        for (const auto& source : reloadSources) {
-            assert(source.captures == 4 && source.requestedRevision == editedRevision);
-        }
+        assert(title != reloadSources[0].json);
+        assert(reboundSections.json == readFixture(directory / "discard-edited-sections.json"));
+        reloadSources[0].revision = editedRevision;
+        reboundSections.revision = editedRevision;
+        assert(tools[0]->projectChanged(editedRevision) == kResultOk);
+        assert(deliverNoteNotice(noteAttachment, editedRevision));
+        check(reloadSources[0], reboundSections);
+        assert(reloadSources[0].captures == 4 && reloadSources[0].requestedRevision == editedRevision);
+        assert(reboundSections.captures == 2 && reboundSections.requestedRevision == editedRevision);
         // The manager saved the edit at the same project revision and issued no notice.
-        check(reloadSources[0], reloadSources[1]);
-        for (const auto& source : reloadSources) assert(source.captures == 4);
+        check(reloadSources[0], reboundSections);
+        assert(reloadSources[0].captures == 4 && reboundSections.captures == 2 && oldNotes.captures == 4);
     }
     for (int index = 0; index < 2; ++index) {
         assert(tools[index]->setProjectSyncSource(nullptr) == kResultOk);
@@ -319,6 +345,7 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
     assert(replacement.refs == 1);
     assert(reopened.refs == 1);
     for (const auto& source : reloadSources) assert(source.refs == 1);
+    assert(reboundSections.refs == 1);
     factory->release();
     assert(exit());
     FreeLibrary(module);

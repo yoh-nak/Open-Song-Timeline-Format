@@ -32,8 +32,8 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "671005b0",
-    "status": "ostfp-native-edit-versus-save-sync-verified",
+    "baseCommit": "fddcf961",
+    "status": "ostfp-native-grant-replacement-after-reload-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
     "verification": "JavaScript and Python SQLite examples verified explicit reload from the same storage, refusal of unsaved and stale revisions, no-op reload, projection failure preservation, notification of changed views, clearing Undo history, rejection of previously applied proposals and the next conditional save using the reloaded baseline. The native OSTFP conflict and cross-process examples also passed. Native DAW and plain-file save recovery remain open.",
     "ostfpReloadVerification": "JavaScript and Python independently reloaded an audio-bearing OSTFP, saved using the observed SQLite revision, adopted a newer storage revision for identical bytes without a project notice, and retained the local edit and winning package after a competing write. All ZIP member names and contents matched across both bindings for the saved, unsaved and winning artifacts.",
@@ -53,7 +53,8 @@
     "ostfpMultiplePendingSaveVerification": "Two separately retained operations proposed byte-identical OSTFPs from the same storage revision. Both replay orders produced one receipt for the first operation and a conflict without a receipt for the second. Repeating the first operation returned its receipt without writing again. The optional run exercised Python as both the successful and conflicting reader.",
     "ostfpNativeDiscardReloadVerification": "Two rebuilt Windows VST3 fixture instances used separate authorizations for title and selected notes. Session snapshots around confirmed OSTFP reload showed a changed title and identical notes. Both Tools rejected stale replies, requested the replacement revision and read their scoped bytes without capturing again on repeated reads.",
     "ostfpNativeEditAfterReloadVerification": "Both Windows VST3 fixture Tools advanced the scoped title and note views once for the next edit after reload. The conditional Save emitted no new session notice, reopened with matching scoped bytes, and did not trigger further native captures.",
-    "next": "Extend the Windows VST3 probe to replace one Tool's read grant between discard-and-reload and the next edit. Verify an old queued reply cannot reach the new grant while the other Tool keeps its subscription."
+    "ostfpNativeGrantReplacementVerification": "The Windows reference host revoked the note source after OSTFP reload, dropped its queued notice at the same revision, and attached a section source to the same fixture Tool. The SDK client rejected the old subscription's snapshot and the section grant could not edit the title. The unchanged title Tool and the section Tool advanced on the edit without recapturing on Save.",
+    "next": "Extend the Windows VST3 reference to detach the section Tool after a saved OSTFP edit and reattach it to a newly opened project. Verify that no queued notice from the prior project can set the new connection's minimum readable revision."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",

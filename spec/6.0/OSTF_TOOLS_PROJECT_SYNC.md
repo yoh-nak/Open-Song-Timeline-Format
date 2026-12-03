@@ -229,7 +229,9 @@ The `--ostfp` example verifies stale confirmation, failed view generation, repla
 
 The Windows native probe then uses the title and selected-note snapshots taken before and after the confirmed reload. Both fixture Tools reject replies tagged with an older revision and request the new revision through their original scoped sources. The title changes while the selected-note bytes stay the same. A repeated read uses the cached view.
 
-The next title edit publishes one more revision. Each Tool captures its authorized view once, including the note Tool whose bytes stay the same. The subsequent conditional Save leaves the project revision unchanged and emits no new sync notice. Reopening the stored OSTFP produces the same title and note views as the edit.
+At the reload revision, the reference host replaces the note Tool's grant with a section grant for the same Tool instance. It drops the notice queued under the old attachment, and the old source refuses new captures. The SDK client rejects a queued snapshot from the revoked subscription. The section grant has read access and cannot change the title.
+
+The next title edit publishes one revision to the unchanged title subscription and the replacement section subscription. Both Tools capture once. The subsequent conditional Save leaves the project revision unchanged and emits no new sync notice. Reopening the stored OSTFP produces the same title and section views as the edit.
 
 ```mermaid
 sequenceDiagram
@@ -243,8 +245,10 @@ sequenceDiagram
     Notes->>Host: Read the selected notes at the new revision
     Host-->>Title: Restored title
     Host-->>Notes: Same notes, new revision
+    Host-->>Notes: Replace the note grant with a section grant
+    Note over Host,Notes: Drop the notice queued on the revoked attachment
     Host-->>Title: Send one new revision for the next edit
-    Host-->>Notes: Send one new revision for the next edit
+    Host-->>Notes: Send the next revision to the section grant
     Note over Host,Notes: Save persists that revision without a new notice
 ```
 

@@ -107,6 +107,6 @@ Tras revisar la revisión actual, el gestor puede descartar explícitamente los 
 
 En el ejemplo de IPC local, el editor y el efecto funcionan en procesos separados y conservan sus suscripciones tras recargar. Ambos rechazan respuestas anteriores. Un nuevo gestor abre el paquete exacto después del siguiente guardado.
 
-La prueba VST3 de Windows usa dos instancias con acceso al título y a las notas respectivamente. Ambas rechazan respuestas anteriores y consultan la siguiente edición una sola vez. Guardarla no añade otra consulta.
+Tras recargar, la prueba VST3 de Windows cambia el acceso de un Tool de notas a secciones. Descarta los avisos pendientes de la conexión anterior. El Tool de título conserva su suscripción y guardar no provoca otra consulta.
 
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

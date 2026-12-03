@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  ByteSequence, ExternalOstfSession, SdkError, encodeDraftScaleContext, encodeDraftToolProposalRequest,
+  ByteSequence, ExternalOstfSession, ProjectSyncClient, SdkError, encodeDraftScaleContext, encodeDraftToolProposalRequest,
   inspectNativeOstfpCandidate, negotiateDraftTool, parseDraftToolDescription, readDraftScaleContext,
   replaceCandidateScoreTitle, writeDraftCoreScaleAdditions, writeOstfpScaleAdditions,
 } from "../../../sdk/typescript/dist/index.js";
@@ -318,25 +318,38 @@ async function verifyReloadBaseline(storage) {
     assert.equal(session.notice(editor.subscriptionId, 8), undefined);
     assert.equal((await reopen()).revision, winner.revision);
     assert.deepEqual(attempts, [external.revision, sameBytes.revision, sameBytes.revision]);
+    const sections = session.replaceSubscription(observer.subscriptionId, "sections");
+    assert.equal(sections.projectRevision, afterDiscard[1].projectRevision);
+    assert.notEqual(sections.subscriptionId, observer.subscriptionId);
+    assert.throws(() => session.read(observer.subscriptionId, 8),
+      error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT");
+    await assert.rejects(session.apply(sections.subscriptionId, 8, "read-only-title", "title", encode("Denied")),
+      error => error instanceof SdkError && error.diagnostic.code === "SDK.INVALID_ARGUMENT");
+    assert.equal(session.revision, 8);
+    const sectionsClient = new ProjectSyncClient(sections);
     resumed = true;
     assert.equal(await session.apply(editor.subscriptionId, 8, "edit-after-discard", "title",
       encode("Saved after explicit reload")), 9);
     assert.equal(session.notice(editor.subscriptionId, 8).projectRevision, 9);
-    assert.equal(session.notice(observer.subscriptionId, 8).projectRevision, 9);
+    assert.equal(sectionsClient.notify(session.notice(sections.subscriptionId, 8)), true);
+    assert.equal(sectionsClient.accept(afterDiscard[1]), false);
+    const sectionsRequest = sectionsClient.readRequest();
+    const editedSections = session.read(sectionsRequest.subscriptionId, sectionsRequest.projectRevision);
+    assert.equal(sectionsClient.accept(editedSections), true);
     const afterEdit = [
-      session.read(editor.subscriptionId, 9), session.read(observer.subscriptionId, 9),
+      session.read(editor.subscriptionId, 9), editedSections,
     ];
     assert.equal(await session.save(), 9);
     assert.equal(session.notice(editor.subscriptionId, 9), undefined);
-    assert.equal(session.notice(observer.subscriptionId, 9), undefined);
+    assert.equal(session.notice(sections.subscriptionId, 9), undefined);
     assert.equal(attempts.at(-1), winner.revision);
     const resumedSave = await reopen();
     assert.deepEqual(resumedSave.bytes.copyBytes(), session.exportSnapshot().artifact.copyBytes());
     await verifyPackageEdit(original, resumedSave.bytes);
     const persisted = await readViews(resumedSave.bytes);
     assert.deepEqual(afterEdit[0].view.copyBytes(), persisted.get("title").copyBytes());
-    assert.deepEqual(afterEdit[1].view.copyBytes(), persisted.get("notes").copyBytes());
-    await verifyNativeDiscard(beforeDiscard, afterDiscard, afterEdit);
+    assert.deepEqual(afterEdit[1].view.copyBytes(), persisted.get("sections").copyBytes());
+    await verifyNativeDiscard(beforeDiscard, afterDiscard, sections, afterEdit);
     console.log("PASS: identical OSTFP write did not confirm the missing operation; explicit discard and reload adopted the externally saved state");
     if (python) await verifyPythonReload(initial, {
       saved, intervening: intervening.bytes, local: local.artifact, winner: stored.bytes, resumed: resumedSave.bytes,
@@ -362,21 +375,25 @@ async function verifyReloadBaseline(storage) {
   }
 }
 
-async function verifyNativeDiscard(before, replacement, edited) {
-  for (const [label, [title, notes]] of [["before", before], ["saved", replacement], ["edited", edited]]) {
-    assert.equal(title.projectRevision, notes.projectRevision);
+async function verifyNativeDiscard(before, replacement, sections, edited) {
+  for (const [label, [title, second], scope, subscription] of [
+    ["before", before, "notes", before[1]], ["saved", replacement, "notes", before[1]],
+    ["edited", edited, "sections", sections],
+  ]) {
+    assert.equal(title.projectRevision, second.projectRevision);
     assert.equal(before[0].subscriptionId, title.subscriptionId);
-    assert.equal(before[1].subscriptionId, notes.subscriptionId);
+    assert.equal(subscription.subscriptionId, second.subscriptionId);
     await Promise.all([
       writeFile(join(workspace, `discard-${label}-revision.txt`), String(title.projectRevision), { flag: "wx" }),
       writeFile(join(workspace, `discard-${label}-title.json`), title.view.copyBytes(), { flag: "wx" }),
-      writeFile(join(workspace, `discard-${label}-notes.json`), notes.view.copyBytes(), { flag: "wx" }),
+      writeFile(join(workspace, `discard-${label}-${scope}.json`), second.view.copyBytes(), { flag: "wx" }),
     ]);
   }
+  await writeFile(join(workspace, "discard-rebound-sections.json"), sections.view.copyBytes(), { flag: "wx" });
   execFileSync(resolve(probe), [resolve(fixture), workspace, "--discard-reload"], {
     stdio: "inherit", timeout: 20_000,
   });
-  console.log("PASS: two Windows VST3 Tools rejected stale replies, read their scoped views on reload and edit, and needed no new capture on Save");
+  console.log("PASS: Windows VST3 Tools kept distinct reload views; the replaced grant rejected old notes and read only sections");
 }
 
 async function verifyPythonReload(initial, snapshots) {
