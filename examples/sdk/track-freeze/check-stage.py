@@ -59,7 +59,8 @@ def check_saved(source, render, request, staged):
         assert earlier == later
 
 
-def variant(source, *, mixer=False, unsupported_render=False, missing_input=False):
+def variant(source, *, mixer=False, unsupported_render=False, missing_input=False,
+            missing_track=False, region_changes=None):
     with ZipFile(BytesIO(source)) as archive:
         files = {name: archive.read(name) for name in archive.namelist()}
     production = json.loads(files["production.json"])
@@ -76,6 +77,10 @@ def variant(source, *, mixer=False, unsupported_render=False, missing_input=Fals
         next(row for row in production["assets"] if row["id"] == "source-freeze")["sha256"] = asset["sha256"]
     if missing_input:
         manifest["bindings"] = [binding for binding in manifest["bindings"] if binding["resourceId"] != "source-audio"]
+    if missing_track:
+        next(row for row in production["channels"] if row["id"] == "melody")["trackId"] = "unknown-score-track"
+    if region_changes is not None:
+        production["audioRegions"][0].update(region_changes)
     files["production.json"] = json.dumps(production).encode()
     manifest["documents"][0]["sha256"] = sha256(files["production.json"]).hexdigest()
     files["manifest.json"] = json.dumps(manifest).encode()
@@ -168,6 +173,9 @@ def check_unfreeze_cases(audio, midi_render):
         ("unknown channel", audio, "unknown", None, "SDK.UNRESOLVED_RESOURCE"),
         ("ineligible channel", audio, "parallel", None, "SDK.INVALID_STRUCTURE"),
         ("missing original input", variant(audio, missing_input=True), "source", None, "SDK.UNRESOLVED_RESOURCE"),
+        ("missing original Core track", variant(both, missing_track=True), "melody", None, "SDK.INVALID_MANIFEST"),
+        ("original window exceeds source WAV", variant(audio, region_changes={"sourceStartFrame": 1}),
+         "source", None, "SDK.INVALID_STRUCTURE"),
     ]
     payload = [(name, b64encode(source).decode(), channel, expected or sha256(source).hexdigest())
                for name, source, channel, expected, _ in cases]
@@ -191,6 +199,9 @@ if __name__ == "__main__":
     audio = stage_python(ORIGINAL, AUDIO, selection()).output.copy_bytes()
     midi_render = test_render(360_000)
     too_few_members = OstfpLimits(max_archive_bytes=2_000_000, max_members=5, max_expanded_bytes=2_000_000)
+    missing_track = variant(ORIGINAL, missing_track=True)
+    bad_window = variant(ORIGINAL, region_changes={"sourceStartFrame": 1})
+    bad_fades = variant(ORIGINAL, region_changes={"fadeInTicks": 2300, "fadeOutTicks": 2300})
     cases = [
         ("audio channel", ORIGINAL, AUDIO, selection(), LIMITS, None),
         ("MIDI channel with second freeze", audio, midi_render,
@@ -206,6 +217,10 @@ if __name__ == "__main__":
         ("uncaptured source material", ORIGINAL, test_render(22495), selection(endTick=3839), LIMITS, "SDK.INVALID_ARGUMENT"),
         ("not WAVE", ORIGINAL, b"not a WAVE file", selection(), LIMITS, "SDK.UNSUPPORTED_FORMAT"),
         ("output member limit", ORIGINAL, AUDIO, selection(), too_few_members, "SDK.RESOURCE_LIMIT"),
+        ("missing Core track", missing_track, midi_render,
+         selection(missing_track, channelId="melody", endTick=61440), LIMITS, "SDK.INVALID_MANIFEST"),
+        ("region beyond source WAV", bad_window, AUDIO, selection(bad_window), LIMITS, "SDK.INVALID_STRUCTURE"),
+        ("fades exceed region", bad_fades, AUDIO, selection(bad_fades), LIMITS, "SDK.INVALID_STRUCTURE"),
     ]
     payload = [(name, b64encode(source).decode(), b64encode(render).decode(), request, {
         "maxArchiveBytes": limits.max_archive_bytes, "maxExpandedBytes": limits.max_expanded_bytes,

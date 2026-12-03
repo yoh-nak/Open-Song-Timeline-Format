@@ -73,4 +73,6 @@ A MIDI reference run compares 360,000 PCM frames before and after freeze using a
 
 Initial playback and transaction acceptance should use one MIDI channel and one audio channel, verify absence of double playback, preserve the original chain and bytes, exercise mixer edits while frozen, and reject stale or incomplete commits.
 
+The development SDK checks the original audio regions before staging freeze or unfreeze. The declared source frame window must fit the bound asset, and the fade durations must fit the region. A failed check prevents a candidate from being staged. [Staging and source-bound example](../../examples/sdk/track-freeze/README.md#stage-a-render-for-conditional-save)
+
 The capture procedure accepts six exported OSTFP checkpoints and four PCM stems per checkpoint for a MIDI track or a single native audio region. For the audio region, the verifier resolves the original WAV and checks the source offset and timeline placement. It compares the saved state and each captured signal, including the rejected stale operation and Undo snapshots. This procedure is exercised with synthetic captures. Independent DAW evidence requires exports from the DAW's actual mixer and project operations. [Capture procedure and verification command](../../examples/sdk/track-freeze/README.md#check-a-daw-capture)

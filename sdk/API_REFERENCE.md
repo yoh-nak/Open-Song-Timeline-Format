@@ -178,6 +178,8 @@ Use `stageDraftTrackUnfreeze(source, limits, channelId, expectedProjectSha256)` 
 
 A changed ZIP yields `SDK.STALE_ARTIFACT`. An absent owner or unavailable original audio binding or enabled device state yields `SDK.UNRESOLVED_RESOURCE`. Ineligible or ambiguous channels return `SDK.INVALID_STRUCTURE`. A damaged render can remain in the project if the package and its hashes are intact. The host verifies that it can reactivate the channel and then saves conditionally. [Unfreeze and media retention](../examples/sdk/track-freeze/README.md#stage-an-unfreeze)
 
+Both staging APIs reject an original audio region with invalid declared source bounds or fades using `SDK.INVALID_STRUCTURE`. The check uses the region's offset, length and fade ticks and the bound asset's declared frame count. Decoding the original audio and confirming that the live device chain can run remain host responsibilities.
+
 ## Check a WAV delivered with a Core file
 
 Use the byte identity operation on the WAV selected by the host. Compare its SHA-256 with the selected audio resource in the score. The caller chooses the file and interprets an absent digest as unpinned. The Daybreak example also shows two recordings of equal size with different audio.

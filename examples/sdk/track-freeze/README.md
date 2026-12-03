@@ -69,6 +69,7 @@ The draft API reports render checks only after the corresponding declaration pas
 flowchart LR
     Current["Current OSTFP bytes"] --> Verify["Check render input SHA-256, channel and duration"]
     Render["Host-rendered pre-mixer WAVE"] --> Verify
+    Source["Bound original asset and valid region frames/fades"] --> Verify
     Verify --> Candidate["One draft ZIP with WAV, Manifest binding and freeze record"]
     Candidate --> Host["Host saves conditionally against the original ZIP"]
 ```
@@ -94,6 +95,8 @@ print(staged.freeze.expected_frame_count)  # 22500
 ```
 
 The sample uses an existing fixture WAV to demonstrate staging. Supply your host's pre-mixer render in a production workflow. Use IDs containing ASCII letters, digits, underscores or hyphens. The initial staging path accepts linear projects without saved performance plans, take groups, sidechain routes or Audio Model. The endpoint must cover the selected channel's clips and audio regions. The host checks actual rendering and live dependencies and performs the conditional Save and Undo registration.
+
+Both staging operations reject an original audio region whose `sourceStartFrame` plus `sourceFrameCount` exceeds the asset's declared `frameCount`, or whose fades exceed the region length. For example, a 22,500-frame source can supply 22,500 frames starting at frame 0. Moving the source start to frame 1 requires reducing the length to at most 22,499 frames. A changed range that exceeds the source is rejected before a candidate ZIP is returned.
 
 Run `python examples/sdk/track-freeze/check-stage.py` to compare the exact archives staged by JavaScript and Python. Its test-only MIDI render is synthetic PCM.
 

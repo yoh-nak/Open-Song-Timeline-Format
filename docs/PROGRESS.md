@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## フリーズと解除の保存前に元の音声範囲を検査
+
+developの1e9416adから、TypeScript/JavaScriptとPythonで、素材の宣言フレーム数を超えるリージョンと、フェードの合計がリージョン長を超える指定を拒否するようにした。Coreトラックの参照切れも既存のパッケージ検査で拒否することを確認した。保存候補の16ケース、解除の10ケース、宣言とフリーズWAVの29ケース、参照ホストと模擬採取7件が通過した。元の音声のデコードと実DAW検証は未確認。次は `examples/sdk/track-freeze/check-stage.py` で元の整数PCM WAVEと素材の宣言値を照合する。正式リリースは保留。 [ステージングの図解と制約](../examples/sdk/track-freeze/README.md#stage-a-render-for-conditional-save)
+
 ## オーディオトラックのフリーズで元のWAVと配置を照合
 
 developのfcc5fb8cから、実DAW向けの照合ツールに単一オーディオリージョンの検証を追加した。Manifestから元の録音WAVを解決し、素材内の開始フレームと曲上の開始tickを別々に反映した22,500フレームを、採取した信号とフリーズWAVに照合する。模擬データでは、素材フレーム1500からの音をタイムラインのフレーム3750へ配置し、前後が無音になることを確認した。誤った素材開始位置や解除時のリージョン変更を検出する。実DAWのMIDI・オーディオ両トラックの採取には対応アダプターが必要。正式リリースは保留。 [設定と再現手順](../examples/sdk/track-freeze/README.md#check-a-daw-capture)

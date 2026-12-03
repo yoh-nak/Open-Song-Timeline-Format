@@ -1,7 +1,7 @@
 import { ByteSequence, SdkError } from "./index.js";
 import { appendValidatedRootArrayMember, insertValidatedNestedString, omitValidatedRootArrayItems,
   parseJson, removeValidatedObjectField, replaceValidatedNestedString } from "./json.js";
-import { openDraftTrackFreezeArchive } from "./package.js";
+import { audioMemberIssue, openDraftTrackFreezeArchive } from "./package.js";
 import type { OstfpLimits } from "./zip.js";
 import { writeStoredOstfp } from "./zip.js";
 import { zipPathKey } from "./zip-path.js";
@@ -234,7 +234,7 @@ export async function stageDraftTrackFreeze(
       !positiveInteger(duration) || start < 0 || start + duration > endTick)) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Freeze endpoint must cover the selected channel's clips or audio regions.");
   }
-  requireChannelInputs(project, path, channelId, regions);
+  requireChannelInputs(project, path, channelId, production, regions);
   if (draftFreezeFrameCounter(project.score.original)(endTick, pcm.sampleRate) !== pcm.frameCount) {
     throw new SdkError("SDK.INVALID_STRUCTURE", "Render frame count differs from the saved tempo interval.");
   }
@@ -300,7 +300,7 @@ export async function stageDraftTrackUnfreeze(
 
   requireLinearProject(parseJson(project.score.original.copyBytes()) as Fields, production);
   const regions = ((production.audioRegions ?? []) as Fields[]).filter(region => region.channelId === channelId);
-  requireChannelInputs(project, path, channelId, regions);
+  requireChannelInputs(project, path, channelId, production, regions);
   const updated = before.records.length === 1
     ? removeValidatedObjectField(bytes, null, "trackFreezes", limit)
     : omitValidatedRootArrayItems(bytes, "trackFreezes", new Set([index]), limit);
@@ -311,8 +311,18 @@ export async function stageDraftTrackUnfreeze(
   return Object.freeze({ original: project.original, output: verified.original, removed: before.records[index]! });
 }
 
-function requireChannelInputs(project: DraftFreezeArchive, path: string, channelId: string, regions: readonly Fields[]) {
-  for (const region of regions) project.resolveResource(path, "productionAsset", region.sourceAssetId as string);
+function requireChannelInputs(
+  project: DraftFreezeArchive, path: string, channelId: string, production: Fields, regions: readonly Fields[],
+) {
+  const assets = new Map(((production.assets ?? []) as Fields[]).map(asset => [asset.id as string, asset]));
+  for (const region of regions) {
+    project.resolveResource(path, "productionAsset", region.sourceAssetId as string);
+    const duration = region.durationTicks;
+    const issue = positiveInteger(duration) ? audioMemberIssue(region, assets, duration) : { field: "durationTicks" };
+    if (issue !== null) {
+      throw new SdkError("SDK.INVALID_STRUCTURE", `Invalid original audio region ${region.id} at ${issue.field}.`);
+    }
+  }
   if (project.inspectProductionDeviceChain(channelId).some(slot =>
     slot.enabled && !slot.bypass && slot.state !== null && slot.state.status !== "bound")) {
     throw new SdkError("SDK.UNRESOLVED_RESOURCE", "An enabled device's saved state is unavailable.");

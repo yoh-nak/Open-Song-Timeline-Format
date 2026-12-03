@@ -6,7 +6,7 @@ import re
 from . import ByteSequence, MAX_SAFE_INTEGER, SdkError
 from ._json import (_append_validated_root_array_member, _insert_validated_nested_string,
                     _omit_validated_root_array_items, _remove_validated_object_field, _replace_validated_nested_string, parse_json)
-from ._package import _open_draft_track_freeze_archive
+from ._package import _audio_member_issue, _open_draft_track_freeze_archive
 from ._zip import OstfpLimits, _write_stored_ostfp
 from ._zip_path import zip_path_key
 from ._generation_exchange import _draft_freeze_frame_counter, _pcm_wave_frames
@@ -245,7 +245,7 @@ def stage_draft_track_freeze(
     if any((start != 0 and not _positive_integer(start)) or not _positive_integer(duration)
            or start + duration > end_tick for start, duration in spans):
         raise SdkError("SDK.INVALID_ARGUMENT", "Freeze endpoint must cover the selected channel's clips or audio regions.")
-    _require_channel_inputs(project, path, channel_id, regions)
+    _require_channel_inputs(project, path, channel_id, production, regions)
     if _draft_freeze_frame_counter(project.score.original)(end_tick, rate) != frame_count:
         raise SdkError("SDK.INVALID_STRUCTURE", "Render frame count differs from the saved tempo interval.")
     render_path = f"assets/track-freeze/{render_asset_id}.wav"
@@ -313,7 +313,7 @@ def stage_draft_track_unfreeze(
 
     _require_linear_project(parse_json(project.score.original.copy_bytes()), production)
     regions = [region for region in production.get("audioRegions", []) if region["channelId"] == channel_id]
-    _require_channel_inputs(project, path, channel_id, regions)
+    _require_channel_inputs(project, path, channel_id, production, regions)
     if len(before.records) == 1:
         updated = _remove_validated_object_field(production_bytes, None, "trackFreezes", limit)
     else:
@@ -325,9 +325,16 @@ def stage_draft_track_unfreeze(
     return DraftTrackUnfreezeStaging(project.original, verified.original, before.records[index])
 
 
-def _require_channel_inputs(project, path, channel_id, regions):
+def _require_channel_inputs(project, path, channel_id, production, regions):
+    assets = {asset["id"]: asset for asset in production.get("assets", [])}
     for region in regions:
         project.resolve_resource(path, "productionAsset", region["sourceAssetId"])
+        duration = region.get("durationTicks")
+        if not _positive_integer(duration):
+            raise SdkError("SDK.INVALID_STRUCTURE", f"Invalid original audio region {region['id']} at durationTicks.")
+        issue = _audio_member_issue(region, assets, int(duration))
+        if issue is not None:
+            raise SdkError("SDK.INVALID_STRUCTURE", f"Invalid original audio region {region['id']} at {issue[1]}.")
     if any(slot.enabled and not slot.bypass and slot.state is not None and slot.state.status != "bound"
            for slot in project.inspect_production_device_chain(channel_id)):
         raise SdkError("SDK.UNRESOLVED_RESOURCE", "An enabled device's saved state is unavailable.")

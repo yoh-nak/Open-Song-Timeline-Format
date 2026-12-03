@@ -250,6 +250,8 @@ The [track freeze draft](../spec/6.0/TRACK_FREEZE_DRAFT.md) defines state inspec
 
 The offline DAW capture checker verifies six saved archive checkpoints and 24 WAVs for either MIDI or a single native audio region. The audio profile resolves the original bound WAV and checks source-frame offset, placement and silence outside the region independently of the host's live capture. Synthetic tests cover successful evidence, changed stale archives, wrong send taps, double playback, incorrect source offsets and region edits on unfreeze. Independent DAW captures remain pending. [DAW capture procedure](../examples/sdk/track-freeze/README.md#check-a-daw-capture)
 
+Before staging freeze or unfreeze, both SDKs check the original regions' declared frame windows and fades as well as their media bindings. [Staging constraints](../examples/sdk/track-freeze/README.md#stage-a-render-for-conditional-save)
+
 ## Match an audio boundary to the tempo saved in the score
 
 When aligning a waveform with the saved score, pass the original Core bytes to ostfElapsedSourceSampleFrames. At 480 ticks per quarter note, 120.1 BPM and 44,100 Hz, the first tick lasts exactly 55125/1201 sample frames. Rust returns the same fraction from elapsed_sample_frames. If your C++ editor has already changed the tempo in memory, use ostfElapsedSampleFrames on that overview to measure the edited value.

@@ -1893,7 +1893,7 @@ function inspectFixedVisitEvents(
 type AudioMemberCode = "invalid-region-fade" | "region-fade-total" | "invalid-region-source-asset" |
   "invalid-asset-frame-count" | "invalid-region-frame-window" | "region-frame-window-outside-asset";
 
-function audioMemberIssue(region: RecordValue, assets: ReadonlyMap<string, RecordValue>, duration: number):
+export function audioMemberIssue(region: RecordValue, assets: ReadonlyMap<string, RecordValue>, duration: number):
   { code: AudioMemberCode; field: string; assetId?: string } | null {
   const fadeIn = region.fadeInTicks === undefined ? 0 : region.fadeInTicks;
   const fadeOut = region.fadeOutTicks === undefined ? 0 : region.fadeOutTicks;
