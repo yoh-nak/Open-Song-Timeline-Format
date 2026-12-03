@@ -97,6 +97,8 @@ El ejemplo detiene el gestor antes y después de confirmar en SQLite un OSTFP co
 
 Con `--python`, tanto JavaScript como Python actúan como el gestor que guarda y se detiene. Procesos independientes de ambos lenguajes comparan el resultado antes y después de otro guardado.
 
+Si se conserva por separado el ZIP propuesto, repetir explícitamente la operación original guarda una sola vez, devuelve un comprobante existente o informa de un conflicto. [Repetir con el ZIP conservado](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
+
 Una escritura idéntica de otra operación deja el guardado original sin confirmar. Deshacer publica una revisión nueva y sigue sujeto a la condición de recarga.
 
 Tras revisar la revisión actual, el gestor puede descartar explícitamente los cambios locales y recargar el OSTFP guardado. El siguiente guardado usa la revisión de almacenamiento leída con el paquete. [Descartar y recargar](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)

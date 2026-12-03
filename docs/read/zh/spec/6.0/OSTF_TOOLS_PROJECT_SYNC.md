@@ -97,6 +97,8 @@ JavaScript 和 Python 测试会逐一核对已保存的包、本地未保存的�
 
 指定 `--python` 后，JavaScript 和 Python 分别作为写入方停止。两种语言的独立进程在另一管理器保存前后都会核对恢复结果。
 
+若单独保留了拟保存的 ZIP，可使用原操作 ID 显式重试。结果会是提交一次、返回现有回执或报告冲突。 [使用保留的 ZIP 重试](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
+
 即使其他操作写入相同的 OSTFP 字节，原保存操作也仍未确认。撤销会发布新的项目修订，仍受当前重新加载条件约束。
 
 管理器核对当前项目修订后，可以显式放弃本地编辑并重新加载已保存的 OSTFP。下一次保存会使用随包读取的存储修订。 [放弃编辑并重新加载](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)

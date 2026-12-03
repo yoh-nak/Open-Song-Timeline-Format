@@ -27,6 +27,7 @@ const unsavedTitle = "Only in the former manager memory";
 const resumedTitle = "Written after confirmed reload";
 const namespace = "shared-score";
 const journalNamespace = "pending-score-save";
+const proposalNamespace = "retained-ostfp-proposal";
 const interruptedExit = 73;
 const [role, phase, database] = process.argv.slice(2);
 const readScore = async () => capture(await readFile(new URL("../lyric-window/chorus.ostf", import.meta.url)));
@@ -142,6 +143,33 @@ if (role === "participant") {
     if (role === "--python") {
       console.log("PASS: JavaScript and Python agreed on all eight OSTFP restart outcomes for both writers, including original receipts and current ZIP/WAV identities");
     }
+    for (const scenario of ["unchanged", "committed", "advanced"]) {
+      const name = `ostfp-replay-${scenario}.sqlite`;
+      databases.push(name);
+      const replayPath = join(workspace, name);
+      const step = scenario === "committed" ? "after" : "before";
+      const stopped = runChild("interrupted-save", `ostfp-${step}-retained`, replayPath);
+      assert.equal(stopped.status, interruptedExit, stopped.stderr);
+      if (scenario !== "unchanged") startManager("ostfp-competing-save", replayPath);
+      const child = runChild("interrupted-save", "ostfp-replay", replayPath);
+      assert.equal(child.status, 0, child.stderr);
+      const replay = JSON.parse(child.stdout);
+      if (scenario === "unchanged") {
+        assert.equal(replay.receiptBefore, null);
+        assert.notEqual(replay.currentAfter, replay.currentBefore);
+        assert.equal(replay.receiptAfter, replay.currentAfter);
+      } else {
+        assert.equal(replay.currentAfter, replay.currentBefore);
+        assert.equal(replay.receiptAfter, replay.receiptBefore);
+        if (scenario === "committed") {
+          assert.notEqual(replay.receiptBefore, null);
+          assert.notEqual(replay.receiptAfter, replay.currentAfter);
+        } else {
+          assert.equal(replay.receiptAfter, null);
+        }
+      }
+    }
+    console.log("PASS: explicit OSTFP replay committed once, reused a historical receipt, or preserved a newer save on conflict");
     const projectPath = join(workspace, "project.sqlite");
     const resumed = startManager("ostfp-discard", projectPath);
     console.log(startManager("ostfp-reopen", projectPath, resumed));
@@ -188,12 +216,17 @@ function runChild(role, phase, path, input) {
 
 async function runInterruptedSave(phase, database) {
   const packaged = phase.startsWith("ostfp-");
-  const step = packaged ? phase.slice("ostfp-".length) : phase;
-  assert.ok(["before", "after", "recover"].includes(step));
+  const retainProposal = phase.endsWith("-retained");
+  const step = (packaged ? phase.slice("ostfp-".length) : phase).replace(/-retained$/, "");
+  assert.ok(["before", "after", "recover", "replay"].includes(step));
   const source = await (packaged ? readPackagedScore() : readScore());
   const project = artifactReader(packaged);
   const store = new SqliteEfficientCheckpointStorage(database, limit);
   try {
+    if (step === "replay") {
+      await replayRetainedPackage(store, source);
+      return;
+    }
     if (step === "recover") {
       const journal = await store.read(journalNamespace);
       const { operationId, expectedRevision, identity } = decode(journal.bytes);
@@ -245,6 +278,9 @@ async function runInterruptedSave(phase, database) {
         const identity = await after.identify();
         const journal = encode({ operationId, expectedRevision: initial.revision, identity });
         assert.equal((await store.replace(journalNamespace, undefined, journal)).state, "saved");
+        if (retainProposal) {
+          assert.equal((await store.replace(proposalNamespace, undefined, after)).state, "saved");
+        }
         if (step === "after") {
           assert.equal((await store.replace(namespace, initial.revision, after, operationId)).state, "saved");
         }
@@ -258,6 +294,38 @@ async function runInterruptedSave(phase, database) {
   } finally {
     store.close();
   }
+}
+
+async function replayRetainedPackage(store, source) {
+  const { operationId, expectedRevision, identity } = decode((await store.read(journalNamespace)).bytes);
+  const proposal = (await store.read(proposalNamespace)).bytes;
+  assert.deepEqual(await proposal.identify(), identity);
+  const readReceipt = () => store.readSaveReceipt(namespace, expectedRevision, identity, operationId);
+  const receiptBefore = await readReceipt();
+  const before = await store.read(namespace);
+  // Explicit replay with the verified bytes uses the same operation ID and original storage token.
+  const replay = await store.replace(namespace, expectedRevision, proposal, operationId);
+  const after = await store.read(namespace);
+  const receiptAfter = await readReceipt();
+  if (replay.state === "saved") {
+    assert.deepEqual(replay, receiptAfter);
+  } else {
+    assert.equal(replay.state, "conflict");
+    assert.equal(receiptAfter, undefined);
+  }
+  const expectedBytes = after.revision === before.revision ? before.bytes : proposal;
+  assert.deepEqual(after.bytes.copyBytes(), expectedBytes.copyBytes());
+  assert.deepEqual(await store.replace(namespace, expectedRevision, proposal, operationId), replay);
+  const repeated = await store.read(namespace);
+  assert.equal(repeated.revision, after.revision);
+  assert.deepEqual(repeated.bytes.copyBytes(), after.bytes.copyBytes());
+  assert.deepEqual(audioOf(await inspect(after.bytes)).copyBytes(), audioOf(await inspect(source)).copyBytes());
+  console.log(JSON.stringify({
+    receiptBefore: receiptBefore?.revision ?? null,
+    receiptAfter: receiptAfter?.revision ?? null,
+    currentBefore: before.revision,
+    currentAfter: after.revision,
+  }));
 }
 
 function artifactReader(packaged) {

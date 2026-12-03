@@ -183,6 +183,25 @@ With `--python`, JavaScript and Python each take a turn as the interrupted write
 
 [Run the recovery example](../../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)
 
+### Retry with the retained OSTFP
+
+When the manager has kept the exact proposed ZIP separately, it can compare its digest and byte length to the journal and explicitly replay the original operation. It passes the original expected storage revision and operation ID. The exercise verifies that repeated replay never writes a second copy and that the current package retains the original WAV.
+
+```mermaid
+sequenceDiagram
+    participant Manager as Restarted manager
+    participant Store as SQLite
+    Note over Manager: Verify the retained ZIP against the journal
+    Manager->>Store: Replay the original operation and expected storage revision
+    alt Prior Save has a receipt
+        Store-->>Manager: Original receipt, keep the current ZIP
+    else Prior revision is still current
+        Store-->>Manager: New receipt, commit the retained ZIP once
+    else A different Save advanced the revision
+        Store-->>Manager: Conflict, keep the newer ZIP
+    end
+```
+
 ### Discard local edits and reload the stored OSTFP
 
 The manager first reviews the working project revision and explicitly confirms discarding its local history. It passes that revision and the verified OSTFP from the bound storage to `discardAndReloadSaved` or `discard_and_reload_saved`. Successful replacement publishes to the existing subscriptions, clears the previous Undo and Redo history, and takes the storage token from the same read. An older project revision or a projection failure leaves the session intact. The next Save uses the adopted storage token.
