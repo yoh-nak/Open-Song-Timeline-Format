@@ -7,6 +7,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 from ostf_sdk import read_core_visit_note_window
+from read_initial_tempo import read_initial_tempo
 
 
 def check(actual, expected, subject):
@@ -101,6 +102,11 @@ def check_tempo_cases(score, expected):
         check(derived, expected["derivedPlayback"]["quarterBpmFromPrintedMark"], f"{label} converted BPM")
         selected, source = (derived, "metronome") if explicit is None else (explicit, "sound")
         check((selected, source), (case["selectedQuarterBpm"], case["source"]), f"{label} playback tempo")
+        result = read_initial_tempo(ET.tostring(variant, encoding="utf-8"))
+        check((Fraction(result["selectedQuarterBpm"]), result["selectedFrom"]), (selected, source), f"{label} adapter result")
+        check(result["quarterBpmFromPrintedMark"], str(derived), f"{label} adapter metronome conversion")
+        check(result["printedMark"], {**tempo, "perMinute": str(tempo["perMinute"])}, f"{label} adapter printed mark")
+        check(result["soundQuarterBpm"], str(explicit) if explicit is not None else None, f"{label} adapter explicit tempo")
         seconds = (lengths[1] / ppq) * 60 / selected
         check(seconds, Fraction(case["firstMeasureSeconds"]), f"{label} first measure duration")
 

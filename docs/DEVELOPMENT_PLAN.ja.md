@@ -36,7 +36,7 @@ WindowsのWALモード参照試験では、ベロシティ保存後の再読込�
 
 MIDI 2.0、表現制御、DAWproject、MusicXML、楽譜記号、プラグイン状態を6枚で図示した。楽譜記号を保持し、再生値の生成過程を記録する変換設計を追加した。
 
-MusicXML 4.0のサンプルで3種類の記号を照合し、Coreの有限Visit列から期待どおりの位置でノートが得られた。表示値からの換算が135 BPMで明示再生値が108 BPMの例も照合した。次は、限定したテンポ取り込みの対応入力と診断を定義する。 [MusicXMLサンプル](../examples/sdk/musicxml-playback/README.md)
+MusicXML 4.0のサンプルで3種類の記号を照合し、Coreの有限Visit列から期待どおりの位置でノートが得られた。冒頭テンポは参照ツールで表示値・換算値・明示再生値を読み分けられる。次は既存CoreとNotationへの対応を候補として照合する。 [MusicXMLサンプルと診断](../examples/sdk/musicxml-playback/README.md#initial-tempo-reader)
 
 [変換と再生の設計](guides/ja/score.md#format-exchange)
 

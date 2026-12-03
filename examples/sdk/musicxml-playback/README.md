@@ -35,3 +35,30 @@ python examples/sdk/musicxml-playback/check.py
 ```
 
 The check reads this fixture's XML and compares it with the authored expectations. It also reads representative note gates from a small Core plan constructed from the expected Visits. The check is limited to this score. General import, export, and playback rendering remain future work. [W3C MusicXML 4.0 reference](https://www.w3.org/2021/06/musicxml40/musicxml-reference/)
+
+<a id="initial-tempo-reader"></a>
+
+## Inspect the initial tempo before importing
+
+The Python reference reader extracts the tempo at source tick 0 and explains which MusicXML instruction supplied the result. Run it with Python 3.11 or later.
+
+```sh
+python examples/sdk/musicxml-playback/read_initial_tempo.py examples/sdk/musicxml-playback/two-endings.musicxml
+python examples/sdk/musicxml-playback/test_initial_tempo.py
+```
+
+The JSON result identifies the part, measure number and one-based child position within that measure. `printedMark` keeps the beat unit, dots and decimal text. `soundQuarterBpm` keeps the explicit playback value when present. `quarterBpmFromPrintedMark` and `selectedQuarterBpm` are exact rational strings, such as `"135"` or `"865/8"`. `selectedFrom` records whether the selected value came from `sound` or the metronome calculation. A caller can retain the original XML and later map these values to Notation and Core.
+
+The example accepts an uncompressed, unnamespaced MusicXML 4.0 `score-partwise` document in UTF-8, up to 1 MiB, without DTD or entity declarations. It supports a single tempo direction in the first measure of the first part, before the first note, backup or forward. That direction can contain a single `sound tempo`, a single visible `metronome` mark, or both. The metronome beat may be a whole, half, quarter, eighth or sixteenth note with zero to three dots. Tempo values are positive decimal tokens of at most 32 characters. Words such as “Allegro” remain part of the supplied XML. Layout, the remaining score, and a complete MusicXML schema validation are outside this extraction.
+
+| Diagnostic | When it applies |
+| --- | --- |
+| `input-limit`, `input-read` | Input is over the reference limit or the command cannot read the file. |
+| `unsupported-document`, `invalid-xml` | The encoding, root, version or declaration is outside scope, or XML parsing fails. |
+| `tempo-absent` | No metronome mark or explicit playback tempo is present. |
+| `tempo-outside-scope` | A tempo is declared elsewhere, or the direction specifies an offset, voice, staff or pass. Standalone measure-level `sound` is also outside this scope. |
+| `tempo-multiple` | Competing start directions or multiple declarations of the same kind share the initial direction. |
+| `invalid-location` | The tempo source lacks a part ID or a measure number. |
+| `unsupported-metronome`, `unsupported-sound-tempo` | The reader cannot apply the tempo. Examples include a metronome range, a metric modulation, and `sound tempo="0"` requesting a pause. |
+
+On failure the command exits with status 2 and writes a JSON diagnostic to standard error. The reader emits advisory data for one tempo and leaves project writing to a later adapter. [MusicXML direction](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/direction/) · [Metronome](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/metronome/) · [Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)

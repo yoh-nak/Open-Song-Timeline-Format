@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## MusicXMLの冒頭テンポを読み取る参照ツールを追加
+
+developの7b133ad3から、MusicXML 4.0の冒頭の指示を読み取り、元の位置、記譜の表示値、四分音符換算値、明示再生値と採用元をJSONで返す参照ツールを追加した。23件の診断例を含む4テスト、既存3ケースとの比較、Coreの4回のVisitが通過した。次は既存CoreとNotationへの対応を、書き込みから独立した候補として照合する。SDK公開API、Coreの書き込み、再生は未実装。正式リリースは保留。 [参照ツールと診断](../examples/sdk/musicxml-playback/README.md#initial-tempo-reader)
+
 ## MusicXMLの表示テンポと明示再生テンポを別々に照合
 
 developのdacbf78cから、再生テンポが135 BPM、108 BPM、指定なしの3ケースを照合した。付点四分音符＝90の表示を保存し、108 BPMを明示した場合の最初の2/4小節は10/9秒、表示から135 BPMを採用した場合は8/9秒と分数で確認した。公式4.0 XSDと専用チェッカーは全3ケースで通過。次は限定したテンポ取り込みの入力範囲と診断を定義する。変換器と音声出力は未検証。正式リリースは保留。 [期待値と検証コード](../examples/sdk/musicxml-playback/README.md)

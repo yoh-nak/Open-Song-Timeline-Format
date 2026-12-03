@@ -382,6 +382,8 @@ Show shared tempo and repeats in a global view. Dynamics and hairpins can be sco
 
 The three-measure example tests a flute-only crescendo, two numbered endings, and a separate playback tempo. A printed dotted quarter = 90 stays visible even when the file explicitly requests 108 quarter-note BPM for playback. [MusicXML fixture and playback diagram](../../../examples/sdk/musicxml-playback/README.md)
 
+Use the reference reader to see where an initial playback tempo came from and which inputs need further handling. [Initial tempo reader and diagnostics](../../../examples/sdk/musicxml-playback/README.md#initial-tempo-reader)
+
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
 
 <a id="exchange-plugin-state"></a>

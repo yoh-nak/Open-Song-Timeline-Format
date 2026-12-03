@@ -409,6 +409,8 @@ OSTF Notationには楽譜のパート・段・声部・小節や、音符・休�
 
 3小節の例で、フルートだけのクレッシェンド、1・2番括弧、記譜と再生テンポの対応を確認できます。再生値に108 BPMを明示した場合も、楽譜上は付点四分音符＝90を表示します。 [MusicXMLサンプルと再生の図解](../../../examples/sdk/musicxml-playback/README.md)
 
+参照ツールで、冒頭の再生テンポにどの指示を採用したかを確認できます。 [冒頭テンポの読み取り手順と診断一覧](../../../examples/sdk/musicxml-playback/README.md#initial-tempo-reader)
+
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
 
 <a id="exchange-plugin-state"></a>

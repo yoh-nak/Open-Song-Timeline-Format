@@ -382,6 +382,8 @@ python examples/sdk/visit-note-window/read.py examples/sdk/visit-note-window/res
 
 三小节示例验证了仅作用于长笛的渐强、两个反复结尾和显式播放速度。即使文件指定按每分钟 108 个四分音符播放，谱面仍显示附点四分音符等于 90。 [MusicXML 示例与播放示意图](../../../examples/sdk/musicxml-playback/README.md)
 
+参考读取工具会说明初始播放速度取自哪条指令，并为超出范围的输入提供诊断。 [初始速度读取与诊断](../../../examples/sdk/musicxml-playback/README.md#initial-tempo-reader)
+
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
 
 <a id="exchange-plugin-state"></a>
