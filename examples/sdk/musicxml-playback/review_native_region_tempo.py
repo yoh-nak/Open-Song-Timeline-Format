@@ -18,6 +18,7 @@ from stage_ostfp_initial_tempo import LIMITS, inspect_package_scope, open_tempo_
 
 
 ACCEPTANCE_KIND = "OSTF-Native-Region-Tempo-Review-Acceptance"
+MULTIPLE_ACCEPTANCE_KIND = "OSTF-Native-Recordings-Tempo-Review-Acceptance"
 REVIEW_IDENTITIES = ("packageSha256", "baseSha256", "sourceSha256")
 SHA256 = re.compile(r"[a-f0-9]{64}")
 ACCEPTANCE_MAX_BYTES = 4096
@@ -134,55 +135,64 @@ def review_recordings(xml, package, *, limits, multiple):
     return {**report, "recordings": comparisons} if multiple else {**report, **comparisons[0]}
 
 
-def review_native_region_tempo(xml, package, *, limits=LIMITS):
-    report = review_recordings(xml, package, limits=limits, multiple=False)
+def review_native_region_tempo(xml, package, *, limits=LIMITS, multiple=False):
+    report = review_recordings(xml, package, limits=limits, multiple=multiple)
     canonical = json.dumps(report, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return {**report, "reviewSha256": sha256(canonical).hexdigest()}
 
 
-def acceptance_record(review):
+def acceptance_record(review, *, multiple=False):
+    audio = (
+        {"recordingWavSha256": [entry["region"]["wavSha256"] for entry in review["recordings"]]}
+        if multiple else {"wavSha256": review["region"]["wavSha256"]}
+    )
     return {
-        "kind": ACCEPTANCE_KIND,
+        "kind": MULTIPLE_ACCEPTANCE_KIND if multiple else ACCEPTANCE_KIND,
         "version": "1",
         "decision": "accept-reviewed-timing",
         **{key: review[key] for key in REVIEW_IDENTITIES},
-        "wavSha256": review["region"]["wavSha256"],
+        **audio,
         "reviewSha256": review["reviewSha256"],
     }
 
 
-def accept_native_region_tempo(xml, package, expected_review_sha256, *, limits=LIMITS):
+def accept_native_region_tempo(xml, package, expected_review_sha256, *, limits=LIMITS, multiple=False):
     """Return a record of the caller's explicit acceptance of exact reviewed timing."""
     if not isinstance(expected_review_sha256, str) or not SHA256.fullmatch(expected_review_sha256):
         raise TempoError("invalid-acceptance", "Supply the complete SHA-256 of the review being accepted.")
-    report = review_native_region_tempo(xml, package, limits=limits)
+    report = review_native_region_tempo(xml, package, limits=limits, multiple=multiple)
     if expected_review_sha256 != report["reviewSha256"]:
         raise TempoError("review-changed", "The current inputs do not produce the accepted timing review.")
-    return acceptance_record(report)
+    return acceptance_record(report, multiple=multiple)
 
 
-def verify_native_region_acceptance(xml, package, receipt, *, limits=LIMITS):
+def verify_native_region_acceptance(xml, package, receipt, *, limits=LIMITS, multiple=False):
     """Verify the saved acceptance against a freshly computed review."""
-    fixed = {"kind": ACCEPTANCE_KIND, "version": "1", "decision": "accept-reviewed-timing"}
-    hashes = (*REVIEW_IDENTITIES, "wavSha256", "reviewSha256")
-    if (not isinstance(receipt, dict) or receipt.keys() != {*fixed, *hashes}
+    kind = MULTIPLE_ACCEPTANCE_KIND if multiple else ACCEPTANCE_KIND
+    fixed = {"kind": kind, "version": "1", "decision": "accept-reviewed-timing"}
+    hashes = (*REVIEW_IDENTITIES, "reviewSha256")
+    audio_key = "recordingWavSha256" if multiple else "wavSha256"
+    if (not isinstance(receipt, dict) or receipt.keys() != {*fixed, *hashes, audio_key}
             or any(receipt[key] != value for key, value in fixed.items())
             or any(not isinstance(receipt[key], str) or not SHA256.fullmatch(receipt[key]) for key in hashes)):
         raise TempoError("invalid-acceptance", "The acceptance record has an invalid shape or digest.")
+    audio = receipt[audio_key] if multiple else [receipt[audio_key]]
+    if not isinstance(audio, list) or not audio or any(not isinstance(pin, str) or not SHA256.fullmatch(pin) for pin in audio):
+        raise TempoError("invalid-acceptance", "The acceptance record requires valid WAV digests in recording order.")
     if len(xml) > MAX_BYTES or len(package) > limits.max_archive_bytes:
         raise TempoError("input-limit", "The MusicXML or OSTFP input exceeds the review limits.")
     if receipt["packageSha256"] != sha256(package).hexdigest() or receipt["sourceSha256"] != sha256(xml).hexdigest():
         raise TempoError("review-changed", "The package or MusicXML bytes changed after timing acceptance.")
-    report = review_native_region_tempo(xml, package, limits=limits)
-    if receipt != acceptance_record(report):
+    report = review_native_region_tempo(xml, package, limits=limits, multiple=multiple)
+    if receipt != acceptance_record(report, multiple=multiple):
         raise TempoError("review-changed", "A digest in the acceptance record differs from the current timing review.")
     return report
 
 
-def read_acceptance(path):
+def read_acceptance(path, *, max_bytes=ACCEPTANCE_MAX_BYTES):
     with path.open("rb") as record:
-        encoded = record.read(ACCEPTANCE_MAX_BYTES + 1)
-    if len(encoded) > ACCEPTANCE_MAX_BYTES:
+        encoded = record.read(max_bytes + 1)
+    if len(encoded) > max_bytes:
         raise TempoError("invalid-acceptance", "The acceptance record exceeds the input limit.")
     return parse_json(encoded)
 
@@ -194,20 +204,20 @@ def main():
     decision = parser.add_mutually_exclusive_group()
     decision.add_argument("--accept-review-sha256")
     decision.add_argument("--verify-acceptance", type=Path)
-    decision.add_argument("--all-recordings", action="store_true", help="Preview all native recordings without accepting or staging.")
+    parser.add_argument("--all-recordings", action="store_true", help="Review or verify acceptance for all native recordings.")
     args = parser.parse_args()
     try:
         with args.musicxml.open("rb") as xml, args.package.open("rb") as package:
             source = xml.read(MAX_BYTES + 1)
             archive = package.read(LIMITS.max_archive_bytes + 1)
-        if args.all_recordings:
-            result = review_recordings(source, archive, limits=LIMITS, multiple=True)
-        elif args.accept_review_sha256 is not None:
-            result = accept_native_region_tempo(source, archive, args.accept_review_sha256)
+        if args.accept_review_sha256 is not None:
+            result = accept_native_region_tempo(source, archive, args.accept_review_sha256, multiple=args.all_recordings)
         elif args.verify_acceptance is not None:
-            result = verify_native_region_acceptance(source, archive, read_acceptance(args.verify_acceptance))
+            max_bytes = LIMITS.max_expanded_bytes if args.all_recordings else ACCEPTANCE_MAX_BYTES
+            receipt = read_acceptance(args.verify_acceptance, max_bytes=max_bytes)
+            result = verify_native_region_acceptance(source, archive, receipt, multiple=args.all_recordings)
         else:
-            result = review_native_region_tempo(source, archive)
+            result = review_native_region_tempo(source, archive, multiple=args.all_recordings)
     except (OSError, SdkError, TempoError) as error:
         parser.exit(2, json.dumps({"code": getattr(error, "code", "input-read"), "message": str(error)}) + "\n")
     print(json.dumps(result, ensure_ascii=True, indent=2))

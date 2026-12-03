@@ -4,7 +4,7 @@ import unittest
 
 from ostf_sdk import replace_candidate_package_title_and_reissue_evidence
 
-from check_native_region_tempo import make_recording_project, recorded_wav
+from check_native_region_tempo import OVERDUB_RATE, make_recording_project, recorded_wav
 from read_initial_tempo import TempoError
 from review_native_region_tempo import (
     accept_native_region_tempo, review_native_region_tempo, review_recordings, verify_native_region_acceptance,
@@ -14,6 +14,44 @@ from test_ostfp_tempo_stage import XML, digest
 
 
 class NativeRegionTempoReviewTest(unittest.TestCase):
+    def test_multi_region_acceptance_binds_both_wavs_in_region_order(self):
+        wav, overdub = recorded_wav(), recorded_wav(OVERDUB_RATE)
+        package, _ = make_recording_project(120, wav, overdub_wave=overdub)
+        review = review_native_region_tempo(XML, package, multiple=True)
+        receipt = accept_native_region_tempo(XML, package, review["reviewSha256"], multiple=True)
+        self.assertEqual(receipt["recordingWavSha256"], [digest(wav), digest(overdub)])
+        self.assertEqual(verify_native_region_acceptance(XML, package, receipt, multiple=True), review)
+        reordered = receipt | {"recordingWavSha256": receipt["recordingWavSha256"][::-1]}
+        with self.assertRaises(TempoError) as error:
+            verify_native_region_acceptance(XML, package, reordered, multiple=True)
+        self.assertEqual(error.exception.code, "review-changed")
+        with self.assertRaises(TempoError) as error:
+            verify_native_region_acceptance(XML, package, receipt)
+        self.assertEqual(error.exception.code, "invalid-acceptance")
+
+    def test_second_wav_replacement_or_manifest_only_save_retires_multi_region_acceptance(self):
+        wav, overdub = recorded_wav(), recorded_wav(OVERDUB_RATE)
+        package, core = make_recording_project(120, wav, overdub_wave=overdub)
+        review = review_native_region_tempo(XML, package, multiple=True)
+        receipt = accept_native_region_tempo(XML, package, review["reviewSha256"], multiple=True)
+        swapped, swapped_core = make_recording_project(120, wav, overdub_wave=overdub[:-2] + b"\x02\x00")
+        self.assertEqual(swapped_core, core)
+        swapped_review = review_native_region_tempo(XML, swapped, multiple=True)
+        self.assertEqual(swapped_review["recordings"][0], review["recordings"][0])
+        self.assertEqual(swapped_review["recordings"][1]["after"], review["recordings"][1]["after"])
+        self.assertNotEqual(swapped_review["recordings"][1]["region"]["wavSha256"],
+                            review["recordings"][1]["region"]["wavSha256"])
+        renamed = replace_candidate_package_title_and_reissue_evidence(
+            package, LIMITS, "New Manifest title", {}, LIMITS.max_expanded_bytes,
+        )["output"].copy_bytes()
+        renamed_review = review_native_region_tempo(XML, renamed, multiple=True)
+        self.assertEqual(renamed_review["baseSha256"], review["baseSha256"])
+        self.assertEqual(renamed_review["recordings"], review["recordings"])
+        for updated in (swapped, renamed):
+            with self.subTest(updated=digest(updated)), self.assertRaises(TempoError) as error:
+                verify_native_region_acceptance(XML, updated, receipt, multiple=True)
+            self.assertEqual(error.exception.code, "review-changed")
+
     def test_read_only_review_reports_two_channels_and_keeps_single_region_acceptance_bounded(self):
         package, _ = make_recording_project(120, recorded_wav(), later_tempos=[{"at": 960, "bpm": 144}],
                                             second_recording=True)

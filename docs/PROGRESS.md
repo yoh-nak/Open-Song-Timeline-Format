@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 複数の録音をまとめて確認済みとして記録
+
+developの1b306d54から、Python参照コマンドで比較結果全体と、元のOSTFP・Core・MusicXML・各WAVのSHA-256を照合する複数録音用の受け入れ記録を追加した。2本目のWAVの1サンプルだけの変更、Manifestだけの保存、記録内のWAV順序の入れ替えを拒否した。MusicXML関連47テスト、CLIでの発行・再検証、両SDKのプレビュー照合が通過。次は確認済みの全録音を照合しながらOSTFP候補を生成する。実DAWの出音は未検証で、正式リリースは保留。 [複数録音の確認と再検証](../examples/sdk/musicxml-playback/README.md#multiple-recordings-acceptance)
+
 ## チャンネルごとに異なるWAVを使う録音の位置を両SDKで照合
 
 developの7aa7ef84から、8,000 Hzと11,025 HzのWAVを別々にバインドしたOSTFPを作り、テンポ変更前後のPythonプレビューをJavaScriptのネイティブVisitと照合した。後者の録音は開始位置が移動しても、ソース範囲 `[1000,5000)` と無音区間 `95/1764` 秒を保持した。MusicXML関連45テスト、従来の録音フレームとCompの照合、単一リージョンの保存・復元2例が通過。次は全リージョンとWAVをまとめて確認済みとして記録する方式を定義する。実DAWの出音は未検証で、正式リリースは保留。 [複数録音の照合手順](../examples/sdk/musicxml-playback/README.md#multiple-recordings)

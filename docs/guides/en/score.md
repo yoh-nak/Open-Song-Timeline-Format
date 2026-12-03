@@ -398,6 +398,8 @@ A native recording region can start later in seconds at a slower tempo while kee
 
 Use the read-only timing report to review which source frames the region will reach and how much silent tail the proposed tempo leaves. [Review a recording before tempo import](../../../examples/sdk/musicxml-playback/README.md#native-region-tempo-review)
 
+Review every recording in the project and record acceptance of the exact timing report and WAVs. [Review and accept multiple recordings](../../../examples/sdk/musicxml-playback/README.md#multiple-recordings-acceptance)
+
 Generate an OSTFP candidate after explicitly accepting the recording's timing changes. The same source ticks and frame window carry over. [Stage the accepted recording tempo](../../../examples/sdk/musicxml-playback/README.md#native-region-tempo-candidate) · [Compare Save and Undo across hosts](../../../examples/sdk/musicxml-playback/README.md#native-region-tempo-save)
 
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)

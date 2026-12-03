@@ -363,7 +363,7 @@ After Save, the region starts at `96/173` s and ends at `3169/2076` s. Both span
 python examples/sdk/musicxml-playback/review_native_region_tempo.py tempo.musicxml song.ostfp --all-recordings
 ```
 
-The `recordings` array follows the Production Session's region order. Each entry identifies its audio channel, tick and source-frame windows, WAV digest and before/after timing. The example uses local bound PCM WAVs in unmuted native regions without fades or pitch policies. Acceptance and candidate staging cover one region.
+The `recordings` array follows the Production Session's region order. Each entry identifies its audio channel, tick and source-frame windows, WAV digest and before/after timing. The example uses local bound PCM WAVs in unmuted native regions without fades or pitch policies. Candidate staging covers one region.
 
 ```mermaid
 flowchart LR
@@ -374,7 +374,7 @@ flowchart LR
     E --> F["Still 5/12 s · same source end frame"]
 ```
 
-複数の録音を読み取り専用で比較できます。各リージョンのチャンネル、秒位置、参照するWAVとソースフレームの範囲が分かります。図の2本目は変更前から144 BPMの区間内にあるので、曲の先頭のテンポを変えても読み出す区間は同じです。受け入れと保存候補の生成は単一リージョンに対応します。
+複数の録音を読み取り専用で比較できます。各リージョンのチャンネル、秒位置、参照するWAVとソースフレームの範囲が分かります。図の2本目は変更前から144 BPMの区間内にあるので、曲の先頭のテンポを変えても読み出す区間は同じです。保存候補の生成は単一リージョンに対応します。
 
 After building the TypeScript SDK, run the comparison against JavaScript's native Visit inspection.
 
@@ -385,3 +385,27 @@ python examples/sdk/musicxml-playback/check_native_region_tempo.py --compare-jav
 The example binds a different WAV to each channel. Both SDKs agree on each asset's digest and timing before and after the tempo change. The overdub at 11,025 Hz still plays source frames `[1000,5000)` followed by `95/1764` s of silence. The recording at 8,000 Hz has no silent tail. The comparison inspects frame positions and WAV headers.
 
 このコマンドは両SDKでチャンネルごとに異なるWAVを解決し、再生位置と無音区間を照合します。11,025 Hzの録音は5,000フレーム目の境界で素材が尽き、リージョンの末尾まで `95/1764` 秒が無音になります。8,000 Hzの録音では末尾に無音はありません。
+
+<a id="multiple-recordings-acceptance"></a>
+
+## Accept and recheck all reviewed recordings
+
+After reviewing every recording, replace `REVIEW_SHA256` with the digest from the report and save the resulting receipt.
+
+```sh
+python examples/sdk/musicxml-playback/review_native_region_tempo.py tempo.musicxml song.ostfp --all-recordings --accept-review-sha256 REVIEW_SHA256 > accepted.json
+python examples/sdk/musicxml-playback/review_native_region_tempo.py tempo.musicxml song.ostfp --all-recordings --verify-acceptance accepted.json
+```
+
+```mermaid
+flowchart LR
+    A["OSTFP + MusicXML"] --> B["Review every region and bound WAV"]
+    B --> C["User accepts the exact report"]
+    C --> D["Recompute against current inputs"]
+    D -->|Same report and WAVs| E["Return verified report"]
+    D -->|Any input changed| F["Review again"]
+```
+
+The version-1 record uses the kind `OSTF-Native-Recordings-Tempo-Review-Acceptance`. Its `recordingWavSha256` array follows the report's region order, including repetitions when several regions share a WAV. The verifier compares the input and report SHA-256 values as well as the ordered list. Changing just one WAV sample or the Manifest title requires a new review. This command emits a report or receipt. Candidate staging still requires the single-region receipt.
+
+全リージョンの比較結果を確認し、レポートが返した `reviewSha256` を指定すると受け入れ記録を作れます。再検証では、2本目のWAVだけを差し替えた場合も、Manifestの曲名だけを変えた場合も再確認が必要です。この段階では確認記録を作成し、OSTFP保存候補の生成には単一リージョン用の記録を使います。

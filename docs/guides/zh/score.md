@@ -398,6 +398,8 @@ OSTFP 参考宿主会检测 Manifest 的并发修改，并在撤销和重做后�
 
 导入速度之前，可以用只读报告对比录音的起点、实际读取的帧边界和末尾静音时长。 [导入速度前检查录音片段](../../../examples/sdk/musicxml-playback/README.md#native-region-tempo-review)
 
+可以一次检查项目中的所有录音，并记录已确认的时间报告及对应的 WAV 文件。 [检查并确认多段录音](../../../examples/sdk/musicxml-playback/README.md#multiple-recordings-acceptance)
+
 确认录音的时间位置后，可以生成保留原始 tick 和音频帧范围的 OSTFP 候选。 [从已接受的速度审查生成候选](../../../examples/sdk/musicxml-playback/README.md#native-region-tempo-candidate) · [对比两个宿主的保存与撤销](../../../examples/sdk/musicxml-playback/README.md#native-region-tempo-save)
 
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
