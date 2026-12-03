@@ -174,8 +174,42 @@ def check_archive(project, expected, stage):
     target = json_member(expected, PRODUCTION_PATH)
     for document in (production, target):
         del document["score"]["sha256"]
+    if production != target:
+        check_region_sources(production, target, stage)
     require(production == target, f"{stage}: Production state differs")
     require(project.read_member("mimetype") == expected.read_member("mimetype"), f"{stage}: mimetype changed")
+
+def check_region_sources(production, target, stage):
+    original_regions = {region["id"]: region for region in target["audioRegions"]}
+    regions = production.get("audioRegions")
+    if not isinstance(regions, list):
+        return
+    for region in regions:
+        if not isinstance(region, dict) or not isinstance(region.get("id"), str):
+            continue
+        original = original_regions.get(region["id"])
+        if original is not None and region.get("sourceAssetId") != original["sourceAssetId"]:
+            raise ValueError(f"{stage}: region {original['id']} on {original['channelId']} references source asset "
+                             f"{region.get('sourceAssetId')}, expected {original['sourceAssetId']}")
+
+
+def check_capture_archive(project, expected_projects, stage):
+    try:
+        check_archive(project, expected_projects[stage], stage)
+    except ValueError as error:
+        matching = []
+        for other_stage, expected in expected_projects.items():
+            if other_stage == stage:
+                continue
+            try:
+                check_archive(project, expected, other_stage)
+            except ValueError:
+                continue
+            matching.append(ARCHIVES[other_stage])
+        if matching:
+            raise ValueError(f"{error}; OSTFP matches reference state for {', '.join(matching)}") from error
+        raise
+
 
 
 def capture_windows(rate):
@@ -346,7 +380,7 @@ def verify_capture(folder, *, compare_javascript=False, save_trace=None, review_
     for stage, expected in expected_projects.items():
         archive = read_limited(folder / ARCHIVES[stage], LIMITS.max_archive_bytes)
         project = open_project(archive, LIMITS)
-        check_archive(project, expected, stage)
+        check_capture_archive(project, expected_projects, stage)
         check_native_timing(archive, project, stage, windows[stage], rate)
         if compare_javascript or review_proof is not None:
             archives[stage] = archive

@@ -17,16 +17,17 @@ from check_daw_tempo_capture import (
 )
 from review_native_region_tempo import accept_native_region_tempo, review_native_region_tempo
 from stage_ostfp_initial_tempo import LIMITS
-from test_ostfp_tempo_stage import ASSET_PATH, digest
+from test_ostfp_tempo_stage import ASSET_PATH, PRODUCTION_PATH, digest
 
 
-def recompress(archive):
+def recompress(archive, replacements=None):
+    replacements = replacements or {}
     output = BytesIO()
     with ZipFile(BytesIO(archive)) as original, ZipFile(output, "w", compression=ZIP_DEFLATED) as rebuilt:
         rebuilt.writestr("mimetype", original.read("mimetype"), compress_type=ZIP_STORED)
-        rebuilt.writestr("manifest.json", original.read("manifest.json"))
+        rebuilt.writestr("manifest.json", replacements.get("manifest.json", original.read("manifest.json")))
         for name in reversed(original.namelist()[2:]):
-            rebuilt.writestr(name, original.read(name))
+            rebuilt.writestr(name, replacements.get(name, original.read(name)))
     return output.getvalue()
 
 
@@ -298,7 +299,32 @@ class DawTempoCaptureTest(unittest.TestCase):
 
     def test_rejects_restoring_older_placement_on_undo(self):
         (self.folder / "undo.ostfp").write_bytes((self.folder / "seed.ostfp").read_bytes())
-        with self.assertRaisesRegex(ValueError, "undo: Production state differs"):
+        with self.assertRaisesRegex(ValueError, "undo: Production state differs; OSTFP matches reference state for seed.ostfp"):
+            verify_capture(self.folder)
+
+    def test_identifies_all_matching_stages_for_a_valid_archive_at_the_wrong_stage(self):
+        path = self.folder / "saved.ostfp"
+        path.write_bytes(recompress((self.folder / "peer.ostfp").read_bytes()))
+        with self.assertRaisesRegex(ValueError, "saved: Core state differs; OSTFP matches reference state for peer.ostfp, undo.ostfp"):
+            verify_capture(self.folder)
+
+    def test_identifies_changed_region_asset_binding_with_the_same_wav_bytes(self):
+        path = self.folder / "saved.ostfp"
+        archive = path.read_bytes()
+        project = open_project(archive, LIMITS)
+        production = json.loads(project.read_member(PRODUCTION_PATH).copy_bytes())
+        production["audioRegions"][1]["sourceAssetId"] = "recorded-audio"
+        production_bytes = json.dumps(production).encode()
+        manifest = json.loads(project.read_member("manifest.json").copy_bytes())
+        manifest["documents"][0]["sha256"] = digest(production_bytes)
+        changed = recompress(archive, {"manifest.json": json.dumps(manifest).encode(), PRODUCTION_PATH: production_bytes})
+        reopened = open_project(changed, LIMITS)
+        for member in (ASSET_PATH, OVERDUB_PATH):
+            self.assertEqual(reopened.read_member(member), project.read_member(member))
+        path.write_bytes(changed)
+        with self.assertRaisesRegex(
+            ValueError, "saved: region overdub-region on overdub references source asset recorded-audio, expected overdub-audio",
+        ):
             verify_capture(self.folder)
 
     def test_rejects_one_frame_slip_or_audio_in_silent_tail(self):

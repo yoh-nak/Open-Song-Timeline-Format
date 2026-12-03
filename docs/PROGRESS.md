@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTFPの保存段階と録音の参照先を診断
+
+developのafdc9a63から、別の段階のOSTFPを提出した場合に、再圧縮されていても中身が一致する段階を表示する。元WAVが両方とも保持され、リージョンの参照先だけが変わった場合はリージョン、チャンネル、実際と期待の素材IDを表示する。MusicXML関連70テストと48 kHzの両SDKによる合成自己検証が通過。次はこれらの診断をアダプターが処理できるJSONでも返す。独立DAWは未検証で、正式リリースは保留。 [ファイルの取り違えの診断](../examples/sdk/musicxml-playback/README.md#capture-mismatch-diagnostics)
+
 ## 書き出したWAVのチャンネルと保存段階の取り違えを診断
 
 developのafafadc9から、OSTFP内の元WAVが変わった場合に、ファイル名、対象チャンネル、実際と期待のSHA-256を表示する。チャンネル別の出音では、失敗時に他の参照WAVと全フレームを比較し、一致する候補を表示する。保存時のWAVに競合相手の出音が入った試験では、同じ音になる競合相手とUndoの両方を示した。48 kHzの合成自己検証は両SDKで通過。次はOSTFP自体の保存段階の取り違えと参照先の変更も診断する。独立DAWは未検証で、正式リリースは保留。 [ファイルの取り違えの診断](../examples/sdk/musicxml-playback/README.md#capture-mismatch-diagnostics)
