@@ -13,41 +13,6 @@ const importSdk = name => installedSdk
   : import(`../dist/${name}`);
 const sdk = await importSdk("index.js");
 
-test("external session compares large artifacts without copying entire buffers", async t => {
-  const chunk = 64 * 1024;
-  const source = new Uint8Array(2 * chunk + 1).fill(17);
-  const original = sdk.ByteSequence.capture(source, source.length);
-  const identical = sdk.ByteSequence.capture(source, source.length);
-  source[source.length - 1] = 23;
-  const changed = sdk.ByteSequence.capture(source, source.length);
-  const compareRanges = [];
-  const copyRange = sdk.ByteSequence.prototype.copyRange;
-  t.mock.method(sdk.ByteSequence.prototype, "copyRange", function (offset, length, limit) {
-    compareRanges.push([offset, length]);
-    assert.ok(length <= chunk);
-    return copyRange.call(this, offset, length, limit);
-  });
-  t.mock.method(sdk.ByteSequence.prototype, "copyBytes", () => assert.fail("Unexpected whole-artifact copy"));
-
-  const session = new sdk.ExternalOstfSession("bounded-compare", original, artifact => new Map([["score", artifact]]));
-  try {
-    const grant = session.join("score", new Map([["replace", (_artifact, payload) => payload]]));
-    assert.equal(session.reloadSaved(1, identical), 1);
-    assert.deepEqual(compareRanges.splice(0), [[0, chunk], [0, chunk], [chunk, chunk], [chunk, chunk],
-      [2 * chunk, 1], [2 * chunk, 1]]);
-    assert.equal(session.notice(grant.subscriptionId, 1), undefined);
-    await assert.rejects(session.apply(grant.subscriptionId, 1, "change", "replace", identical),
-      errorCode("SDK.INVALID_ARGUMENT"));
-    assert.equal(session.revision, 1);
-    assert.equal(await session.apply(grant.subscriptionId, 1, "change", "replace", changed), 2);
-    assert.equal(session.read(grant.subscriptionId, 2).view, changed);
-    assert.equal(session.undo(), 3);
-    assert.equal(session.read(grant.subscriptionId, 3).view, original);
-  } finally {
-    session.close();
-  }
-});
-
 test("packageScore creates a fresh project around the exact standalone Score", async () => {
   const limits = { maxArchiveBytes: 200000, maxExpandedBytes: 200000, maxMembers: 3 };
   const empty = await readFile(new URL("../../../examples/sdk/empty-score.ostf", import.meta.url));
@@ -6048,4 +6013,39 @@ test("Production send IDs identify a send across the entire mixer", async () => 
   assert.deepEqual(inspected.productionRouting.issues, [{ path: "/channels/1/sends/0", code: "duplicate-send-id" }]);
   assert.equal(inspected.productionRouting.cycleStatus, "indeterminate");
   assert.deepEqual(inspected.original.copyBytes(), bytes);
+});
+
+test("external session compares large artifacts without copying entire buffers", async t => {
+  const chunk = 64 * 1024;
+  const source = new Uint8Array(2 * chunk + 1).fill(17);
+  const original = sdk.ByteSequence.capture(source, source.length);
+  const identical = sdk.ByteSequence.capture(source, source.length);
+  source[source.length - 1] = 23;
+  const changed = sdk.ByteSequence.capture(source, source.length);
+  const compareRanges = [];
+  const copyRange = sdk.ByteSequence.prototype.copyRange;
+  t.mock.method(sdk.ByteSequence.prototype, "copyRange", function (offset, length, limit) {
+    compareRanges.push([offset, length]);
+    assert.ok(length <= chunk);
+    return copyRange.call(this, offset, length, limit);
+  });
+  t.mock.method(sdk.ByteSequence.prototype, "copyBytes", () => assert.fail("Unexpected whole-artifact copy"));
+
+  const session = new sdk.ExternalOstfSession("bounded-compare", original, artifact => new Map([["score", artifact]]));
+  try {
+    const grant = session.join("score", new Map([["replace", (_artifact, payload) => payload]]));
+    assert.equal(session.reloadSaved(1, identical), 1);
+    assert.deepEqual(compareRanges.splice(0), [[0, chunk], [0, chunk], [chunk, chunk], [chunk, chunk],
+      [2 * chunk, 1], [2 * chunk, 1]]);
+    assert.equal(session.notice(grant.subscriptionId, 1), undefined);
+    await assert.rejects(session.apply(grant.subscriptionId, 1, "change", "replace", identical),
+      errorCode("SDK.INVALID_ARGUMENT"));
+    assert.equal(session.revision, 1);
+    assert.equal(await session.apply(grant.subscriptionId, 1, "change", "replace", changed), 2);
+    assert.equal(session.read(grant.subscriptionId, 2).view, changed);
+    assert.equal(session.undo(), 3);
+    assert.equal(session.read(grant.subscriptionId, 3).view, original);
+  } finally {
+    session.close();
+  }
 });
