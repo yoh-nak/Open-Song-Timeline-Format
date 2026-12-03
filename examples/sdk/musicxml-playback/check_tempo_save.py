@@ -33,15 +33,29 @@ def capture(data):
     return ByteSequence.capture(data, CORE_LIMIT)
 
 
-def project_views(artifact):
-    score = json.loads(artifact.copy_bytes())
+def checked_score(raw):
+    assert inspect_native_core_candidate(raw, CORE_LIMIT).original.copy_bytes() == raw
+    assert [note.id for note in read_core_note_window(raw, 0, 960, CORE_LIMIT, 2000)] == ["first-note"]
+    return json.loads(raw)
+
+
+def tempo_view(score, title):
     tempos = score["timeline"]["tempoChanges"]
     marks = score["notation"].get("marks", [])
-    return {"tempo": capture(json.dumps({
-        "title": score["song"]["title"],
+    return {
+        "title": title,
         "tempoChanges": tempos,
         "markIds": [mark["id"] for mark in marks],
-    }, ensure_ascii=False).encode("utf-8"))}
+    }
+
+
+def tempo_projection(view):
+    return {"tempo": capture(json.dumps(view, ensure_ascii=False).encode("utf-8"))}
+
+
+def project_views(artifact):
+    score = checked_score(artifact.copy_bytes())
+    return tempo_projection(tempo_view(score, score["song"]["title"]))
 
 
 def require_stale(action):
@@ -74,6 +88,12 @@ def stage_against(xml, base):
 
 def check_save(database):
     seed, xml, later = fixture_inputs()
+    winner = replace_candidate_core_title(seed.copy_bytes(), seed.identify(), WINNING_TITLE, CORE_LIMIT)
+    return exercise_save(database, seed, winner, later, lambda base: stage_against(xml, base), project_views)
+
+
+def exercise_save(database, seed, winning, later, make_candidate, project):
+    """Run the same conditional Save and Undo exercise for Core and OSTFP."""
     observations = []
 
     with (closing(SqliteEfficientCheckpointStorage(database, CORE_LIMIT)) as writer,
@@ -104,16 +124,16 @@ def check_save(database):
                 raise SdkError("SDK.INVALID_ARGUMENT", "Unknown staged candidate.")
             base_identity, candidate = proposal
             if previous.identify() != base_identity:
-                raise SdkError("SDK.STALE_ARTIFACT", "The staged candidate belongs to a different Core.")
+                raise SdkError("SDK.STALE_ARTIFACT", "The staged candidate belongs to a different artifact.")
             return candidate
 
-        with closing(ExternalOstfSession(KEY, seed, project_views, compare_and_replace)) as session:
+        with closing(ExternalOstfSession(KEY, seed, project, compare_and_replace)) as session:
             editor = session.join("tempo", {OPERATION: apply_staged})
             reader = session.join("tempo")
 
             def stage_current():
                 revision, base = session.export_snapshot()
-                candidate = stage_against(xml, base)
+                candidate = make_candidate(base)
                 identity = candidate.identify().sha256.encode("ascii")
                 pending[identity] = (base.identify(), candidate)
                 return revision, capture(identity), candidate
@@ -137,10 +157,7 @@ def check_save(database):
                 notice = session.notice(reader.subscription_id, previous_project_revision)
                 assert notice["projectRevision"] == session.revision
                 view = session.read(reader.subscription_id, session.revision).view
-                assert view == project_views(stored.bytes)["tempo"]
-                raw = stored.bytes.copy_bytes()
-                assert inspect_native_core_candidate(raw, CORE_LIMIT).original.copy_bytes() == raw
-                assert [note.id for note in read_core_note_window(raw, 0, 960, CORE_LIMIT, 2000)] == ["first-note"]
+                assert view == project(stored.bytes)["tempo"]
                 observations.append({
                     "step": label, "projectRevision": session.revision, "storageRevision": storage_revision,
                     "sha256": stored.bytes.identify().sha256, **json.loads(view.copy_bytes()),
@@ -148,7 +165,6 @@ def check_save(database):
 
             base_revision, first_payload, first_candidate = stage_current()
             apply(base_revision, "first-import", first_payload)
-            winning = replace_candidate_core_title(seed.copy_bytes(), seed.identify(), WINNING_TITLE, CORE_LIMIT)
             competing_edit = winning
             retry_base = session.export_snapshot()
             save_id = "losing-import"
@@ -188,6 +204,7 @@ def check_save(database):
     with closing(SqliteEfficientCheckpointStorage(database, CORE_LIMIT)) as reopened:
         record = reopened.read(KEY)
         assert record.bytes == imported and record.revision == storage_revision
+        project(record.bytes)
     return observations
 
 

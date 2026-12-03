@@ -192,4 +192,26 @@ flowchart LR
 | Existing values can all be reused | Return the original ZIP bytes. |
 | Audio arrangements, automation, plug-in state used by Production, any other companion document, a versioned Core identity, Manifest history, undeclared members or external assets | Stop and diagnose the dependency that requires review when changes are requested. |
 
-The ZIP output uses stored members. Unchanged member contents remain byte-identical even when ZIP packaging changes. The command emits the candidate on standard output and leaves the inputs intact. File replacement, OSTFP Undo and real DAW integration are separate from this reference example.
+The ZIP output uses stored members. Unchanged member contents remain byte-identical even when ZIP packaging changes. The command emits the candidate on standard output and leaves the inputs intact.
+
+<a id="tempo-import-ostfp-save"></a>
+
+## Save the OSTFP candidate and restore it with Undo
+
+Run the Python reference host with its temporary SQLite database and two independent connections.
+
+```sh
+python examples/sdk/musicxml-playback/check_ostfp_tempo_save.py
+```
+
+```mermaid
+flowchart LR
+    A["Stage tempo against the original ZIP"] --> B["Peer saves a new Manifest title"]
+    B --> C["Reject the old ZIP candidate"]
+    C --> D["Reload and stage against the peer's ZIP"]
+    D --> E["Save tempo and mark together"]
+    E --> F["Undo restores the peer's exact ZIP"]
+    F --> G["Redo restores the imported ZIP"]
+```
+
+The competing edit changes the Manifest and leaves the embedded Core bytes intact. The reference host still refuses the old proposal because it is bound to the old ZIP identity. After import, Undo and Redo, the checker opens the saved package and resolves the same WAV bytes and the same flute-to-master route. It also checks the Core and Production hashes against the Manifest and the Production score pin. The exercise uses temporary storage and static routing. DAW integration and packages with timing-dependent companions remain separate.

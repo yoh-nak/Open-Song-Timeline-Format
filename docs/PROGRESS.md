@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTFPのテンポ取り込みを条件付き保存とUndoに接続
+
+developのcd2e5733から、Python参照ホストで、同梱Coreが同じまま別接続がManifestのタイトルを保存する競合を再現した。古いZIPの候補は拒否し、再読込後は新しいタイトルを保持してテンポと記譜記号を保存できた。Undo・Redoで各ZIPをバイト単位で復元し、WAV、素材の束縛、ルーティングと参照ハッシュを再読込後も照合した。次はJavaScript参照ホストでも同じ検証を行う。実DAWと正式リリースは保留。 [保存と復元の図解](../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp-save)
+
 ## MusicXMLの冒頭テンポをOSTFP候補に反映
 
 developの09921092から、OSTFP・同梱Core・MusicXMLの識別子と変更対象メンバーをプレビューし、照合後にOSTFP候補を生成する参照例を追加した。静的ルーティングのProductionとManifestの参照を更新し、WAVと素材束縛を保持した。処理範囲外のオートメーション、Coreの改訂情報、Manifestメタデータは診断する。7テスト、6.0スキーマ検証、JavaScriptでの再読込とWAV解決が通過。既存OSTFPへの保存とUndoは未実装。正式リリースは保留。 [OSTFP候補生成の図解](../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp)

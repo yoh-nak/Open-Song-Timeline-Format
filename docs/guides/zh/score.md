@@ -392,6 +392,8 @@ python examples/sdk/visit-note-window/read.py examples/sdk/visit-note-window/res
 
 对于包含本地素材和静态路由的 OSTFP，速度导入预览会列出需要更新的成员。 [OSTFP 候选文件与引用示意图](../../../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp)
 
+OSTFP 参考宿主会检测 Manifest 的并发修改，并在撤销和重做后重新验证相同的 WAV 和路由。 [OSTFP 保存、撤销和重做](../../../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp-save)
+
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
 
 <a id="exchange-plugin-state"></a>
