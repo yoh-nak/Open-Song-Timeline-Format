@@ -163,4 +163,6 @@ Las respuestas de la revisión 13 se rechazan aunque incluyan la vista restaurad
 
 Los clientes JavaScript y Python también descartan una respuesta de la revisión 14 destinada a otra suscripción. La lectura termina al recibir la respuesta de su propia suscripción.
 
+Una propuesta pendiente de la revisión 12 sigue caducada aunque la revisión 14 restaure el mismo archivo. Una propuesta nueva de la misma suscripción puede aplicarse y guardarse.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

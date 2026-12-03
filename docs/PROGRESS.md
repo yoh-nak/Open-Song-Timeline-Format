@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Undoで同じファイルに戻っても旧提案は失効したまま
+
+developのae7dd9d7から、音声付きOSTFPの改訂12で取得した未適用のVST3提案を、同じZIPを復元したUndo改訂14で承認するケースを追加した。購読は有効なままだが、両SDKは旧改訂の提案を編集処理の呼び出し前に拒否し、保存先と通知を変えなかった。同じ購読で改訂14から取り直すと同じ提案バイトが返り、改訂15に保存できた。両SDKでWAVを含む全同梱ファイルが一致し、保存したUndoで外部のOSTFPを完全に復元した。Windows VST3のPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は新しい提案のビュー生成に失敗した場合の再試行を検証する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## 両SDKの同期クライアントでUndo後の応答を検証
 
 developの8ac2c393から、JavaScript・PythonのProjectSyncClientで曲名、和声、セクションを別々に購読し、改訂13の取得待ちをUndoの改訂14で更新した。各クライアントは旧改訂のビュー、復元後と同じ内容を持つ旧改訂の応答、他の購読から返った改訂14の応答を拒否した。待機中は取得済みとして表示に使えるビューを返さず、正しい購読の改訂14を受け取った時点で取得待ちを終了した。Windows VST3のCore単体と音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次はUndoで同じ内容に戻った後も旧改訂の未確定提案を適用できないことを、この復旧経路で確認する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

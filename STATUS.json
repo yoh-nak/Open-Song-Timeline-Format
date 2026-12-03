@@ -32,8 +32,8 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "8ac2c393",
-    "status": "ostfp-redo-undo-client-reply-isolation-verified",
+    "baseCommit": "ae7dd9d7",
+    "status": "ostfp-redo-undo-proposal-freshness-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
     "verification": "JavaScript and Python SQLite examples verified explicit reload from the same storage, refusal of unsaved and stale revisions, no-op reload, projection failure preservation, notification of changed views, clearing Undo history, rejection of previously applied proposals and the next conditional save using the reloaded baseline. The native OSTFP conflict and cross-process examples also passed. Native DAW and plain-file save recovery remain open.",
     "ostfpReloadVerification": "JavaScript and Python independently reloaded an audio-bearing OSTFP, saved using the observed SQLite revision, adopted a newer storage revision for identical bytes without a project notice, and retained the local edit and winning package after a competing write. All ZIP member names and contents matched across both bindings for the saved, unsaved and winning artifacts.",
@@ -81,7 +81,8 @@
     "ostfpNativeUndoFirstSyncVerification": "With edit revision 13 queued and Undo revision 14 delivered first, each attached Tool captured revision 14 once, despite scoped bytes matching revision 12. Revision-13 notices delivered before and after that capture caused no extra read. Both SDK traces passed the native replay with the original harmony attachment and with the replacement sections attachment.",
     "ostfpNativeUndoStaleReplyVerification": "Both VST3 fixture Tools refused a real revision-13 view and a reply labeled revision 13 whose bytes matched the revision-14 view. Each request still required revision 14 and returned its authorized view once the correct reply arrived. Both SDK recordings passed.",
     "ostfpUndoClientReplyIsolationVerification": "JavaScript and Python ProjectSyncClient instances for title, harmony and sections kept their revision-14 read pending and exposed no current view after both stale reply variants and a current reply under a different subscription. Each then accepted its own restored revision-14 view and cleared the pending read.",
-    "next": "Verify that a pending proposal captured at revision 12 cannot commit after the revision-14 Undo restores identical bytes, and that a fresh proposal from revision 14 can be applied under the unchanged grant."
+    "ostfpUndoProposalFreshnessVerification": "A never-applied VST3 proposal captured at revision 12 remained stale after Undo saved a byte-identical package at revision 14. Both hosts rejected it before edit dispatch without a write or notice. A fresh native proposal with identical bytes under the same grant saved at revision 15, with matching OSTFP members, and a saved Undo restored the external package exactly.",
+    "next": "Fail the first view projection of the revision-14 fresh proposal and verify the edit remains uncommitted. Retry the same proposal ID and base revision once the projector recovers, then check the saved package and notifications in both SDKs."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",

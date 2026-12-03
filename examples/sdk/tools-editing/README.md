@@ -91,6 +91,8 @@ If the source responds with revision 13, the Tools keep the request pending at r
 
 The JavaScript and Python runs also deliver those replies directly to their SDK synchronization clients. Each client ignores a current reply from a different subscription and accepts its own current view once.
 
+The host also holds an uncommitted VST3 proposal across Edit and Undo. Even after the original ZIP bytes return, that proposal is stale. A separate request against the current revision yields the same payload and can be applied and saved on the existing grant.
+
 ## Run a third-party host adapter
 
 Use the Windows build above. Implement a command that receives exactly three trailing arguments after any adapter options: the working project file, the case JSON, and an output directory. The directory is new for each case. Operate on the supplied projects only.

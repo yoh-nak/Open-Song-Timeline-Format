@@ -225,6 +225,8 @@ def verify_reconnected_proposal(source, output, node):
     recovery_bytes = (output / "redo-recovery-proposal.json").read_bytes()
     pending_proposal = (output / "redo-retired-proposal.json").read_bytes()
     retained_proposal = (output / "redo-retained-proposal.json").read_bytes()
+    pre_undo_proposal = (output / "redo-held-across-undo.json").read_bytes()
+    post_undo_proposal = (output / "redo-requested-after-undo.json").read_bytes()
     assert pending_proposal == recovery_bytes
     scale_range = json.loads((output / "reconnected-scale-request.json").read_bytes())["input"]
 
@@ -501,11 +503,28 @@ def verify_reconnected_proposal(source, output, node):
                 assert client.snapshot == restored_reply and client.read_request() is None
             assert replacement.save() == 14
             capture_after_switch("retained-undo-save", 14, False)
-            assert storage.read(NAMESPACE).bytes == restored_after_recovery.bytes
+            after_undo = storage.read(NAMESPACE)
+            assert after_undo.bytes == restored_after_recovery.bytes
+            stale(lambda: apply(retained, retained.project_revision, pre_undo_proposal, "held-across-undo"))
+            assert tracked_edit_calls == 1
+            assert replacement.export_snapshot() == (14, after_undo.bytes) and replacement.saved_revision == 14
+            assert storage.read(NAMESPACE) == after_undo and replacement.notice(retained.subscription_id, 14) is None
+            current_grant = replacement.read(retained.subscription_id, 14)
+            assert current_grant.subscription_id == retained.subscription_id
+            assert pre_undo_proposal == post_undo_proposal
+            assert apply(current_grant, current_grant.project_revision, post_undo_proposal, "requested-after-undo") == 15
+            assert tracked_edit_calls == 2
+            assert replacement.save() == 15
+            post_undo_save = storage.read(NAMESPACE)
+            assert post_undo_save.revision != after_undo.revision and post_undo_save.bytes == retained_save.bytes
+            assert replacement.undo() == 16
+            assert replacement.save() == 16
+            assert storage.read(NAMESPACE).bytes == after_undo.bytes
             for name, package in (("python-reconnected-saved.ostfp", saved.bytes),
                                   ("python-reconnected-undo.ostfp", restored.bytes),
                                   ("python-redo-recovered.ostfp", recovered.bytes),
-                                  ("python-redo-retained.ostfp", retained_save.bytes)):
+                                  ("python-redo-retained.ostfp", retained_save.bytes),
+                                  ("python-redo-post-undo.ostfp", post_undo_save.bytes)):
                 with (output / name).open("xb") as stream:
                     stream.write(package.copy_bytes())
         finally:

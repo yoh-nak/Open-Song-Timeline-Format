@@ -156,4 +156,6 @@ Replies from revision 13 are rejected even if they carry the restored view. The 
 
 The JavaScript and Python clients also ignore a revision-14 reply sent for another subscription. The pending read completes when its own revision-14 reply arrives.
 
+An unapplied edit from revision 12 is still stale when Undo restores the exact same file at revision 14. A new request on the same grant can be applied and saved.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

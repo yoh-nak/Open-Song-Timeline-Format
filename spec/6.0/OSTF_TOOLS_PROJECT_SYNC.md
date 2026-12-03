@@ -399,6 +399,8 @@ The Windows replay supplies a delayed revision-13 view first, then a reply carry
 
 In the JavaScript and Python client exercises, the title, harmony and sections clients also refuse a revision-14 reply from another subscription. The current snapshot stays unavailable while the read is pending. Only the reply for the current subscription at revision 14 completes the read.
 
+The host holds a second, unapplied scale proposal from revision 12 across the edit and Undo. At revision 14 the saved OSTFP is byte-identical to revision 12 and the original subscription is still active. Both hosts reject the pending proposal by revision before applying it. A fresh VST3 request at revision 14 yields the same payload bytes. The host can save the newly requested edit at revision 15 and Undo back to the exact external ZIP.
+
 ```mermaid
 sequenceDiagram
     participant Host as OSTF host
@@ -492,6 +494,11 @@ sequenceDiagram
         Tool->>Host: Reject the replies and retry at revision 14
     end
     Host-->>Tool: Return the authorized revision 14 view
+    Tool->>Host: Submit an unapplied proposal from revision 12
+    Host-->>Tool: Reject the stale proposal
+    Host->>Tool: Request a fresh proposal at revision 14
+    Tool-->>Host: Return the same scale payload
+    Host->>Store: Save the fresh edit at revision 15
 ```
 
 ### Verify a queued notice across a subscription change
