@@ -96,3 +96,30 @@ print(staged.freeze.expected_frame_count)  # 22500
 The sample uses an existing fixture WAV to demonstrate staging. Supply your host's pre-mixer render in a production workflow. Use IDs containing ASCII letters, digits, underscores or hyphens. The initial staging path accepts linear projects without saved performance plans, take groups, sidechain routes or Audio Model. The endpoint must cover the selected channel's clips and audio regions. The host checks actual rendering and live dependencies and performs the conditional Save and Undo registration.
 
 Run `python examples/sdk/track-freeze/check-stage.py` to compare the exact archives staged by JavaScript and Python. Its test-only MIDI render is synthetic PCM.
+
+## Stage an unfreeze
+
+```mermaid
+flowchart LR
+    Saved["Frozen OSTFP with current mixer settings"] --> Review["Check current ZIP digest and saved live inputs"]
+    Review --> Candidate["Remove only the selected freeze record"]
+    Candidate --> Host["Apply through the host's conditional Save"]
+    Candidate --> Retained["Keep render WAV, bindings and other freezes"]
+```
+
+Pass the current saved archive to `stageDraftTrackUnfreeze(source, limits, channelId, expectedProjectSha256)`. To extend the Python staging example above:
+
+```python
+from ostf_sdk import stage_draft_track_unfreeze
+
+frozen = staged.output.copy_bytes()
+restored = stage_draft_track_unfreeze(
+    frozen, OstfpLimits(max_archive_bytes=200_000, max_members=16, max_expanded_bytes=200_000),
+    channel_id="source", expected_project_sha256=sha256(frozen).hexdigest(),
+)
+print(restored.removed.channel_id)  # source
+```
+
+The check uses the digest of the current reviewed ZIP, so mixer edits made after freezing can be kept. The output drops the entire optional `trackFreezes` field when the last record is removed. The render still has its Manifest binding. For an already-live channel the function returns the input unchanged with no removed record. Before applying the candidate, the host confirms that the source and device chain can be activated in its environment.
+
+`check-stage.py` also checks that removing one record leaves the other intact, that missing original audio blocks unfreeze, and that an undecodable saved render can still be retained through unfreeze.

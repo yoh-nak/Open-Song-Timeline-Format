@@ -1,5 +1,6 @@
 import { ByteSequence, SdkError } from "./index.js";
-import { appendValidatedRootArrayMember, insertValidatedNestedString, parseJson, replaceValidatedNestedString } from "./json.js";
+import { appendValidatedRootArrayMember, insertValidatedNestedString, omitValidatedRootArrayItems,
+  parseJson, removeValidatedObjectField, replaceValidatedNestedString } from "./json.js";
 import { openDraftTrackFreezeArchive } from "./package.js";
 import type { OstfpLimits } from "./zip.js";
 import { writeStoredOstfp } from "./zip.js";
@@ -7,6 +8,7 @@ import { zipPathKey } from "./zip-path.js";
 import { draftFreezeFrameCounter, inspectPcmWave } from "./generation_exchange.js";
 
 type Fields = Record<string, unknown>;
+type DraftFreezeArchive = Awaited<ReturnType<typeof openDraftTrackFreezeArchive>>;
 const freezeFields = ["channelId", "renderAssetId", "endTick", "scoreSha256", "inputProjectSha256"];
 const id = (value: unknown): value is string => typeof value === "string" && value.length > 0 && !/\s/u.test(value);
 const sha256 = (value: unknown): value is string =>
@@ -56,6 +58,12 @@ export interface DraftTrackFreezeStaging {
   readonly original: ByteSequence;
   readonly output: ByteSequence;
   readonly freeze: DraftBoundTrackFreeze;
+}
+
+export interface DraftTrackUnfreezeStaging {
+  readonly original: ByteSequence;
+  readonly output: ByteSequence;
+  readonly removed: DraftTrackFreezeRecordInspection | null;
 }
 
 function object(value: unknown): Fields | undefined {
@@ -217,10 +225,7 @@ export async function stageDraftTrackFreeze(
   if ((channel.kind !== "track" && channel.kind !== "audioTrack") || channel.audioChannels !== pcm.channels) {
     throw new SdkError("SDK.INVALID_STRUCTURE", "Render channels must match an eligible mixer channel.");
   }
-  if ([score.performancePlans, score.takeGroups, production.audioTakeGroups, production.sidechainConnections]
-    .some(value => Array.isArray(value) && value.length > 0) || production.audioModel !== undefined) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "This freeze transaction supports linear projects without take selection, sidechains or Audio Model.");
-  }
+  requireLinearProject(score, production);
   const regions = ((production.audioRegions ?? []) as Fields[]).filter(region => region.channelId === channelId);
   const track = channel.kind === "track" ? (score.tracks as Fields[]).find(row => row.id === channel.trackId) : undefined;
   const spans = [...((track?.clips ?? []) as Fields[]).map(clip => [clip.start, clip.duration]),
@@ -229,13 +234,7 @@ export async function stageDraftTrackFreeze(
       !positiveInteger(duration) || start < 0 || start + duration > endTick)) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Freeze endpoint must cover the selected channel's clips or audio regions.");
   }
-  for (const region of regions) {
-    project.resolveResource(path, "productionAsset", region.sourceAssetId as string);
-  }
-  if (project.inspectProductionDeviceChain(channelId).some(slot =>
-    slot.enabled && !slot.bypass && slot.state !== null && slot.state.status !== "bound")) {
-    throw new SdkError("SDK.UNRESOLVED_RESOURCE", "An enabled device's saved state is unavailable.");
-  }
+  requireChannelInputs(project, path, channelId, regions);
   if (draftFreezeFrameCounter(project.score.original)(endTick, pcm.sampleRate) !== pcm.frameCount) {
     throw new SdkError("SDK.INVALID_STRUCTURE", "Render frame count differs from the saved tempo interval.");
   }
@@ -261,15 +260,79 @@ export async function stageDraftTrackFreeze(
     { ...asset, path: renderPath, sizeBytes: identity.byteLength }, limit);
   nextManifest = appendValidatedRootArrayMember(nextManifest.copyBytes(), "bindings",
     { documentPath: path, resourceId: renderAssetId, assetId: renderAssetId, resourceKind: "productionAsset" }, limit);
-  const reserved = new Set(["mimetype", "manifest.json", project.scorePath]);
-  const trailing = project.memberPaths.filter(member => !reserved.has(member)).map(member =>
-    [member, member === path ? updated : project.readMember(member)] as const);
-  trailing.push([renderPath, wav]);
-  const staged = writeStoredOstfp(project.scorePath, project.readMember("mimetype"), nextManifest, project.score.original, trailing, limits);
+  const staged = writeProductionArchive(project, path, updated, nextManifest, limits, [[renderPath, wav]]);
   const inspected = await inspectDraftOstfpTrackFreezes(staged.copyBytes(), limits);
   const saved = inspected.records.find(item => item.declaration.channelId === channelId);
   if (!saved || saved.issues.length || saved.declaration.issues.length) {
     throw new SdkError("SDK.INVALID_STRUCTURE", "Staged freeze failed declaration or render inspection.");
   }
   return Object.freeze({ original: project.original, output: inspected.original, freeze: saved });
+}
+
+/** Stage removal of one freeze record while retaining the render and all existing mixer settings. */
+export async function stageDraftTrackUnfreeze(
+  source: Uint8Array, limits: OstfpLimits, channelId: string, expectedProjectSha256: string,
+): Promise<DraftTrackUnfreezeStaging> {
+  if (!id(channelId) || !sha256(expectedProjectSha256)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a channel and current ZIP SHA-256.");
+  }
+  const project = await openDraftTrackFreezeArchive(source, limits);
+  if ((await project.original.identify()).sha256 !== expectedProjectSha256) {
+    throw new SdkError("SDK.STALE_ARTIFACT", "The current ZIP differs from the reviewed unfreeze input.");
+  }
+  const manifestBytes = project.readMember("manifest.json");
+  const manifest = parseJson(manifestBytes.copyBytes()) as { documents: Fields[] };
+  const productionIndex = manifest.documents.findIndex(document => document.role === "productionSession");
+  if (productionIndex < 0) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Expected a Production Session member.");
+  const path = manifest.documents[productionIndex]!.path as string;
+  const bytes = project.readMember(path).copyBytes();
+  const production = parseJson(bytes) as Fields;
+  const owners = (production.channels as Fields[]).filter(channel => channel.id === channelId);
+  if (owners.length === 0) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Unfreeze channel was not declared.");
+  if (owners.length !== 1 || (owners[0]!.kind !== "track" && owners[0]!.kind !== "audioTrack")) {
+    throw new SdkError("SDK.INVALID_STRUCTURE", "Unfreeze requires a unique track or audioTrack channel.");
+  }
+  const scoreSha256 = (await project.score.original.identify()).sha256;
+  const limit = limits.maxExpandedBytes;
+  const before = inspectDraftTrackFreezes(bytes, limit, scoreSha256);
+  const index = before.records.findIndex(record => record.channelId === channelId);
+  if (index < 0) return Object.freeze({ original: project.original, output: project.original, removed: null });
+
+  requireLinearProject(parseJson(project.score.original.copyBytes()) as Fields, production);
+  const regions = ((production.audioRegions ?? []) as Fields[]).filter(region => region.channelId === channelId);
+  requireChannelInputs(project, path, channelId, regions);
+  const updated = before.records.length === 1
+    ? removeValidatedObjectField(bytes, null, "trackFreezes", limit)
+    : omitValidatedRootArrayItems(bytes, "trackFreezes", new Set([index]), limit);
+  const nextManifest = replaceValidatedNestedString(manifestBytes.copyBytes(), "documents", "sha256",
+    (await updated.identify()).sha256, limit, productionIndex);
+  const staged = writeProductionArchive(project, path, updated, nextManifest, limits);
+  const verified = await openDraftTrackFreezeArchive(staged.copyBytes(), limits);
+  return Object.freeze({ original: project.original, output: verified.original, removed: before.records[index]! });
+}
+
+function requireChannelInputs(project: DraftFreezeArchive, path: string, channelId: string, regions: readonly Fields[]) {
+  for (const region of regions) project.resolveResource(path, "productionAsset", region.sourceAssetId as string);
+  if (project.inspectProductionDeviceChain(channelId).some(slot =>
+    slot.enabled && !slot.bypass && slot.state !== null && slot.state.status !== "bound")) {
+    throw new SdkError("SDK.UNRESOLVED_RESOURCE", "An enabled device's saved state is unavailable.");
+  }
+}
+
+function requireLinearProject(score: Fields, production: Fields) {
+  if ([score.performancePlans, score.takeGroups, production.audioTakeGroups, production.sidechainConnections]
+    .some(value => Array.isArray(value) && value.length > 0) || production.audioModel !== undefined) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "This freeze transaction supports linear projects without take selection, sidechains or Audio Model.");
+  }
+}
+
+function writeProductionArchive(
+  project: DraftFreezeArchive, path: string, updated: ByteSequence, manifest: ByteSequence, limits: OstfpLimits,
+  added: readonly (readonly [string, ByteSequence])[] = [],
+): ByteSequence {
+  const reserved = new Set(["mimetype", "manifest.json", project.scorePath]);
+  const trailing = project.memberPaths.filter(member => !reserved.has(member)).map(member =>
+    [member, member === path ? updated : project.readMember(member)] as const);
+  return writeStoredOstfp(project.scorePath, project.readMember("mimetype"), manifest,
+    project.score.original, [...trailing, ...added], limits);
 }

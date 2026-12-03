@@ -9,7 +9,7 @@ import subprocess
 from wave import open as open_wave
 from zipfile import ZipFile
 
-from ostf_sdk import OstfpLimits, SdkError, stage_draft_track_freeze
+from ostf_sdk import OstfpLimits, SdkError, open_project, stage_draft_track_freeze, stage_draft_track_unfreeze
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -59,6 +59,58 @@ def check_saved(source, render, request, staged):
         assert earlier == later
 
 
+def variant(source, *, mixer=False, unsupported_render=False, missing_input=False):
+    with ZipFile(BytesIO(source)) as archive:
+        files = {name: archive.read(name) for name in archive.namelist()}
+    production = json.loads(files["production.json"])
+    manifest = json.loads(files["manifest.json"])
+    if mixer:
+        channel = next(channel for channel in production["channels"] if channel["id"] == "source")
+        channel.update(gainDb=-5, pan=0.25)
+        channel["sends"][0].update(gainDb=-8, enabled=True)
+    if unsupported_render:
+        asset = next(asset for asset in manifest["assets"] if asset["id"] == "source-freeze")
+        content = b"X" + files[asset["path"]][1:]
+        files[asset["path"]] = content
+        asset["sha256"] = sha256(content).hexdigest()
+        next(row for row in production["assets"] if row["id"] == "source-freeze")["sha256"] = asset["sha256"]
+    if missing_input:
+        manifest["bindings"] = [binding for binding in manifest["bindings"] if binding["resourceId"] != "source-audio"]
+    files["production.json"] = json.dumps(production).encode()
+    manifest["documents"][0]["sha256"] = sha256(files["production.json"]).hexdigest()
+    files["manifest.json"] = json.dumps(manifest).encode()
+    output = BytesIO()
+    with ZipFile(output, "w") as archive:
+        for name, data in files.items():
+            archive.writestr(name, data)
+    return output.getvalue()
+
+
+def check_unfrozen(source, channel, staged):
+    assert staged.original.copy_bytes() == source
+    output = staged.output.copy_bytes()
+    with ZipFile(BytesIO(source)) as before, ZipFile(BytesIO(output)) as after:
+        initial = json.loads(before.read("production.json"))
+        freezes = initial.pop("trackFreezes", [])
+        removed = next((freeze for freeze in freezes if freeze["channelId"] == channel), None)
+        if removed is None:
+            assert staged.removed is None and output == source
+            return
+        assert staged.removed.channel_id == channel
+        assert set(before.namelist()) == set(after.namelist())
+        for name in set(before.namelist()) - {"production.json", "manifest.json"}:
+            assert before.read(name) == after.read(name), name
+        expected = [freeze for freeze in freezes if freeze["channelId"] != channel]
+        latest = json.loads(after.read("production.json"))
+        assert latest.pop("trackFreezes", None) == (expected or None)
+        assert latest == initial
+        manifest = json.loads(before.read("manifest.json"))
+        manifest["documents"][0]["sha256"] = sha256(after.read("production.json")).hexdigest()
+        assert json.loads(after.read("manifest.json")) == manifest
+        if not expected:
+            assert open_project(output, LIMITS).original.copy_bytes() == output
+
+
 NODE = """
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -81,6 +133,59 @@ for (const [name, source, render, request, limits] of cases) {
 }
 console.log(JSON.stringify(output));
 """
+
+NODE_UNFREEZE = """
+import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
+import { stageDraftTrackUnfreeze } from "./sdk/typescript/dist/index.js";
+const output = [];
+for (const [name, source, channel, expected] of JSON.parse(readFileSync(0, "utf8"))) {
+  const input = Buffer.from(source, "base64");
+  const limits = { maxArchiveBytes: 2_000_000, maxMembers: 16, maxExpandedBytes: 2_000_000 };
+  try {
+    const staged = await stageDraftTrackUnfreeze(input, limits, channel, expected);
+    assert.deepEqual(Buffer.from(staged.original.copyBytes()), input, name);
+    output.push([staged.removed?.channelId ?? null, Buffer.from(staged.output.copyBytes()).toString("base64")]);
+  } catch (error) {
+    if (!error.diagnostic) throw error;
+    output.push(error.diagnostic.code);
+  }
+}
+console.log(JSON.stringify(output));
+"""
+
+
+def check_unfreeze_cases(audio, midi_render):
+    both = stage_python(audio, midi_render, selection(audio, channelId="melody",
+                        renderAssetId="melody-freeze", endTick=61440)).output.copy_bytes()
+    mixed = variant(both, mixer=True)
+    cases = [
+        ("keep other freeze and later mixer edits", mixed, "source", sha256(mixed).hexdigest(), None),
+        ("remove final freeze with undecodable render", variant(audio, unsupported_render=True), "source", None, None),
+        ("already live", audio, "melody", None, None),
+        ("already live in published project", ORIGINAL, "source", None, None),
+        ("stale after mixer edit", mixed, "source", sha256(both).hexdigest(), "SDK.STALE_ARTIFACT"),
+        ("unknown channel", audio, "unknown", None, "SDK.UNRESOLVED_RESOURCE"),
+        ("ineligible channel", audio, "parallel", None, "SDK.INVALID_STRUCTURE"),
+        ("missing original input", variant(audio, missing_input=True), "source", None, "SDK.UNRESOLVED_RESOURCE"),
+    ]
+    payload = [(name, b64encode(source).decode(), channel, expected or sha256(source).hexdigest())
+               for name, source, channel, expected, _ in cases]
+    result = subprocess.run(["node", "--input-type=module", "-e", NODE_UNFREEZE], cwd=ROOT,
+                            input=json.dumps(payload), text=True, capture_output=True, check=True)
+    for (name, source, channel, expected, error), javascript in zip(cases, json.loads(result.stdout), strict=True):
+        try:
+            staged = stage_draft_track_unfreeze(source, LIMITS, channel_id=channel,
+                                                expected_project_sha256=expected or sha256(source).hexdigest())
+        except SdkError as failure:
+            assert failure.diagnostic.code == javascript == error, (name, failure.diagnostic, javascript, error)
+        else:
+            assert error is None, name
+            check_unfrozen(source, channel, staged)
+            assert javascript == [staged.removed.channel_id if staged.removed else None,
+                                  b64encode(staged.output.copy_bytes()).decode()], name
+    return len(cases)
+
 
 if __name__ == "__main__":
     audio = stage_python(ORIGINAL, AUDIO, selection()).output.copy_bytes()
@@ -118,3 +223,4 @@ if __name__ == "__main__":
             check_saved(source, render, request, staged)
             assert staged.output.copy_bytes() == b64decode(javascript, validate=True), name
     print(f"PASS: {len(cases)} draft freeze staging cases across JavaScript and Python")
+    print(f"PASS: {check_unfreeze_cases(audio, midi_render)} draft unfreeze staging cases across JavaScript and Python")

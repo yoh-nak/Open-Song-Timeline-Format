@@ -70,4 +70,4 @@ flowchart LR
 
 Core、Lite、公開済みのProduction Sessionスキーマには変更を加えません。この項目は将来のProduction Session版で扱います。旧リーダーは対応外として診断でき、元の音を暗黙に再生する必要はありません。旧版への書き出しでは、聴こえている結果を明示的に音声化して解除できなくなることを報告するか、明示的に解除して再生内容の変化を報告します。どちらの場合も元のプロジェクトを保持します。
 
-開発版SDKでは、Manifestから埋め込みPCM WAVEを解決し、実フレーム数と保存済みテンポから求めたフレーム数を照合できます。ホストが生成したWAVを使い、フリーズ音声・Manifestの参照・Productionの記録を含む保存候補も作れます。実際の条件付き保存、レンダリング、再生はホストが担当します。SDKでの解除処理は未実装です。 [保存候補の作成例](../../../../examples/sdk/track-freeze/README.md#stage-a-render-for-conditional-save)
+開発版SDKでは、保存済みのWAVを検査し、ホストが生成したWAVからフリーズの保存候補を作れます。フリーズ解除では対象の記録だけを外し、WAV、現在のミキサー設定、ほかのフリーズを保持します。実際の条件付き保存、レンダリング、再生はホストが担当します。 [解除の作成例](../../../../examples/sdk/track-freeze/README.md#stage-an-unfreeze)

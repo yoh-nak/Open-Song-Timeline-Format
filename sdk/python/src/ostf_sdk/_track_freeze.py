@@ -5,7 +5,7 @@ import re
 
 from . import ByteSequence, MAX_SAFE_INTEGER, SdkError
 from ._json import (_append_validated_root_array_member, _insert_validated_nested_string,
-                    _replace_validated_nested_string, parse_json)
+                    _omit_validated_root_array_items, _remove_validated_object_field, _replace_validated_nested_string, parse_json)
 from ._package import _open_draft_track_freeze_archive
 from ._zip import OstfpLimits, _write_stored_ostfp
 from ._zip_path import zip_path_key
@@ -53,6 +53,13 @@ class DraftTrackFreezeStaging:
     original: ByteSequence
     output: ByteSequence
     freeze: DraftBoundTrackFreeze
+
+
+@dataclass(frozen=True, slots=True)
+class DraftTrackUnfreezeStaging:
+    original: ByteSequence
+    output: ByteSequence
+    removed: DraftTrackFreezeRecordInspection | None
 
 
 def _id(value):
@@ -230,10 +237,7 @@ def stage_draft_track_freeze(
         raise SdkError("SDK.UNRESOLVED_RESOURCE", "Freeze channel was not declared.")
     if channel["kind"] not in ("track", "audioTrack") or channel["audioChannels"] != channels:
         raise SdkError("SDK.INVALID_STRUCTURE", "Render channels must match an eligible mixer channel.")
-    if (any(isinstance(value, list) and value for value in (score.get("performancePlans"), score.get("takeGroups"),
-                                                           production.get("audioTakeGroups"), production.get("sidechainConnections")))
-            or "audioModel" in production):
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "This freeze transaction supports linear projects without take selection, sidechains or Audio Model.")
+    _require_linear_project(score, production)
     regions = [region for region in production.get("audioRegions", []) if region["channelId"] == channel_id]
     track = next((row for row in score["tracks"] if row["id"] == channel.get("trackId")), {})
     spans = [(clip.get("start"), clip.get("duration")) for clip in track.get("clips", [])]
@@ -241,11 +245,7 @@ def stage_draft_track_freeze(
     if any((start != 0 and not _positive_integer(start)) or not _positive_integer(duration)
            or start + duration > end_tick for start, duration in spans):
         raise SdkError("SDK.INVALID_ARGUMENT", "Freeze endpoint must cover the selected channel's clips or audio regions.")
-    for region in regions:
-        project.resolve_resource(path, "productionAsset", region["sourceAssetId"])
-    if any(slot.enabled and not slot.bypass and slot.state is not None and slot.state.status != "bound"
-           for slot in project.inspect_production_device_chain(channel_id)):
-        raise SdkError("SDK.UNRESOLVED_RESOURCE", "An enabled device's saved state is unavailable.")
+    _require_channel_inputs(project, path, channel_id, regions)
     if _draft_freeze_frame_counter(project.score.original)(end_tick, rate) != frame_count:
         raise SdkError("SDK.INVALID_STRUCTURE", "Render frame count differs from the saved tempo interval.")
     render_path = f"assets/track-freeze/{render_asset_id}.wav"
@@ -274,14 +274,75 @@ def stage_draft_track_freeze(
                                                         {**asset, "path": render_path, "sizeBytes": identity.byte_length}, limit)
     binding = {"documentPath": path, "resourceId": render_asset_id, "assetId": render_asset_id, "resourceKind": "productionAsset"}
     next_manifest = _append_validated_root_array_member(next_manifest.copy_bytes(), "bindings", binding, limit)
-    reserved = {"mimetype", "manifest.json", project.score_path}
-    trailing = [(member, updated if member == path else project.read_member(member))
-                for member in project.member_paths if member not in reserved]
-    trailing.append((render_path, wav))
-    staged = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), next_manifest,
-                                project.score.original, trailing, limits)
+    staged = _write_production_archive(project, path, updated, next_manifest, limits, ((render_path, wav),))
     inspected = inspect_draft_ostfp_track_freezes(staged.copy_bytes(), limits)
     saved = next((row for row in inspected.records if row.declaration.channel_id == channel_id), None)
     if saved is None or saved.issues or saved.declaration.issues:
         raise SdkError("SDK.INVALID_STRUCTURE", "Staged freeze failed declaration or render inspection.")
     return DraftTrackFreezeStaging(project.original, inspected.original, saved)
+
+
+def stage_draft_track_unfreeze(
+    source: bytes, limits: OstfpLimits, *, channel_id: str, expected_project_sha256: str,
+) -> DraftTrackUnfreezeStaging:
+    """Stage removal of one freeze record while retaining the render and all mixer settings."""
+    if not _id(channel_id) or not _sha256(expected_project_sha256):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a channel and current ZIP SHA-256.")
+    project = _open_draft_track_freeze_archive(source, limits)
+    if project.original.identify().sha256 != expected_project_sha256:
+        raise SdkError("SDK.STALE_ARTIFACT", "The current ZIP differs from the reviewed unfreeze input.")
+    manifest_bytes = project.read_member("manifest.json").copy_bytes()
+    manifest = parse_json(manifest_bytes)
+    production_index = next((index for index, document in enumerate(manifest["documents"])
+                             if document["role"] == "productionSession"), None)
+    if production_index is None:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Expected a Production Session member.")
+    path = manifest["documents"][production_index]["path"]
+    production_bytes = project.read_member(path).copy_bytes()
+    production = parse_json(production_bytes)
+    owners = [row for row in production["channels"] if row["id"] == channel_id]
+    if not owners:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Unfreeze channel was not declared.")
+    if len(owners) != 1 or owners[0]["kind"] not in ("track", "audioTrack"):
+        raise SdkError("SDK.INVALID_STRUCTURE", "Unfreeze requires a unique track or audioTrack channel.")
+    limit = limits.max_expanded_bytes
+    before = inspect_draft_track_freezes(production_bytes, limit, project.score.original.identify().sha256)
+    index = next((index for index, record in enumerate(before.records) if record.channel_id == channel_id), None)
+    if index is None:
+        return DraftTrackUnfreezeStaging(project.original, project.original, None)
+
+    _require_linear_project(parse_json(project.score.original.copy_bytes()), production)
+    regions = [region for region in production.get("audioRegions", []) if region["channelId"] == channel_id]
+    _require_channel_inputs(project, path, channel_id, regions)
+    if len(before.records) == 1:
+        updated = _remove_validated_object_field(production_bytes, None, "trackFreezes", limit)
+    else:
+        updated = _omit_validated_root_array_items(production_bytes, "trackFreezes", {index}, limit)
+    next_manifest = _replace_validated_nested_string(manifest_bytes, "documents", "sha256",
+                                                     updated.identify().sha256, limit, index=production_index)
+    staged = _write_production_archive(project, path, updated, next_manifest, limits)
+    verified = _open_draft_track_freeze_archive(staged.copy_bytes(), limits)
+    return DraftTrackUnfreezeStaging(project.original, verified.original, before.records[index])
+
+
+def _require_channel_inputs(project, path, channel_id, regions):
+    for region in regions:
+        project.resolve_resource(path, "productionAsset", region["sourceAssetId"])
+    if any(slot.enabled and not slot.bypass and slot.state is not None and slot.state.status != "bound"
+           for slot in project.inspect_production_device_chain(channel_id)):
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "An enabled device's saved state is unavailable.")
+
+
+def _require_linear_project(score, production):
+    if (any(isinstance(value, list) and value for value in (score.get("performancePlans"), score.get("takeGroups"),
+                                                           production.get("audioTakeGroups"), production.get("sidechainConnections")))
+            or "audioModel" in production):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "This freeze transaction supports linear projects without take selection, sidechains or Audio Model.")
+
+
+def _write_production_archive(project, path, updated, manifest, limits, added=()):
+    reserved = {"mimetype", "manifest.json", project.score_path}
+    trailing = [(member, updated if member == path else project.read_member(member))
+                for member in project.member_paths if member not in reserved]
+    return _write_stored_ostfp(project.score_path, project.read_member("mimetype"), manifest,
+                              project.score.original, [*trailing, *added], limits)

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## フリーズ解除候補でミキサー設定と元の素材を保持
+
+developの1a3b2a8bから、TypeScript/JavaScriptとPythonで対象チャンネルだけを解除する草案OSTFPを作れるようにした。両SDKの候補はバイト単位で一致し、後から変更したゲイン・パン・センド設定、別チャンネルのフリーズ、既存WAVとManifestの参照を保持した。既にライブなら入力ZIPをそのまま返し、元の音声を解決できない場合や確認後にZIPが変わった場合は拒否する。最後の記録を外した候補は通常のOSTFPリーダーで開けることも確認した。解除8ケースと既存のフリーズ42ケースが通過した。正式リリースは保留。次は参照ホストで条件付き保存とUndoに接続し、フリーズ中と解除後の信号経路を検証する。 [解除候補の例](../examples/sdk/track-freeze/README.md#stage-an-unfreeze)
+
 ## フリーズ音声を含む草案OSTFPの保存候補を作成
 
 developの38e55655から、TypeScript/JavaScriptとPythonで、ホストが用意したPCM WAVEとフリーズ記録を保存候補のZIPにまとめる処理を追加した。レンダー元ZIPのSHA-256を照合し、スコア・既存のWAV・ミキサー設定を保持する。MIDIとオーディオの候補ZIPは両SDKでバイト単位に一致した。保存候補13ケース、音声付き検査11ケース、宣言検査18ケースが通過した。正式リリースは保留。条件付き保存・再生はホスト側で行う。次は `examples/sdk/track-freeze/check-stage.py` を使い、レンダーと他のチャンネルの記録を維持したまま対象のフリーズを解除する候補を検証する。 [図解と作成例](../examples/sdk/track-freeze/README.md#stage-a-render-for-conditional-save)

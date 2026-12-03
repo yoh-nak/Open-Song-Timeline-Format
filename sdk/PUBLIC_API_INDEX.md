@@ -35,7 +35,7 @@
 | `DraftAudioRenderProvenanceDiagnostic` | 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい | 指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。 | [conversion.ts](typescript/src/conversion.ts#L1467) |
 | `DraftAudioRenderProvenanceHop` | 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい | 指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。 | [conversion.ts](typescript/src/conversion.ts#L1463) |
 | `DraftAudioRenderProvenanceLimits` | 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい | 指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。 | [conversion.ts](typescript/src/conversion.ts#L1456) |
-| `DraftBoundTrackFreeze` | 保存済みフリーズの音声と再生区間が一致するか確認したい | Manifestの参照、埋め込みPCMの実フレーム数とテンポから求めたフレーム数を照合し、不一致を取得する。 | [track-freeze.ts](typescript/src/track-freeze.ts#L34) |
+| `DraftBoundTrackFreeze` | 保存済みフリーズの音声と再生区間が一致するか確認したい | Manifestの参照、埋め込みPCMの実フレーム数とテンポから求めたフレーム数を照合し、不一致を取得する。 | [track-freeze.ts](typescript/src/track-freeze.ts#L36) |
 | `DraftCandidateReportReissueError` | 差し替えた候補のレポートを再発行できない原因を調べたい | 再発行を妨げたエラーを呼び出し側で区別して扱える。 | [native-generation.ts](typescript/src/native-generation.ts#L507) |
 | `DraftClipVelocityEdit` | 複数クリップにまたがる強弱の変更をまとめて適用したい | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 | [tool-velocity-host.ts](typescript/src/tool-velocity-host.ts#L25) |
 | `DraftEvidenceInput` | どの資料についての根拠かを記録し、プロジェクトと一緒に渡したい | 指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。 | [native-evidence.ts](typescript/src/native-evidence.ts#L7) |
@@ -44,7 +44,7 @@
 | `DraftNoteSplit` | 長い1音を複数の打点に変える提案を受け取りたい | 元ノートに対応する分割片の開始・終了と強さを読み取れる。 | [tool-note-split.ts](typescript/src/tool-note-split.ts#L13) |
 | `DraftOstfpBaselineProjectionOptions` | 対応する制作プロジェクトを5.4アプリで開ける形にしたい | 有効なメンバーの参照を結び直した5.4パッケージを作成できる。 | [conversion.ts](typescript/src/conversion.ts#L878) |
 | `DraftOstfpScaleHost` | 選択範囲のスケール編集をホストの確定・Undoに結び付けたい | 選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。 | [tool-scale-host.ts](typescript/src/tool-scale-host.ts#L10) |
-| `DraftOstfpTrackFreezeInspection` | 保存済みフリーズの音声と再生区間が一致するか確認したい | Manifestの参照、埋め込みPCMの実フレーム数とテンポから求めたフレーム数を照合し、不一致を取得する。 | [track-freeze.ts](typescript/src/track-freeze.ts#L42) |
+| `DraftOstfpTrackFreezeInspection` | 保存済みフリーズの音声と再生区間が一致するか確認したい | Manifestの参照、埋め込みPCMの実フレーム数とテンポから求めたフレーム数を照合し、不一致を取得する。 | [track-freeze.ts](typescript/src/track-freeze.ts#L44) |
 | `DraftOwnedVelocityChange` | ツールの強弱案がどのノートを変えるか確認したい | 対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。 | [tool-velocity-host.ts](typescript/src/tool-velocity-host.ts#L192) |
 | `DraftScaleAddition` | 受け取ったスケール案が、選択小節のどこに配置されるか確認したい | 追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。 | [tool-scale.ts](typescript/src/tool-scale.ts#L6) |
 | `DraftScalePlacement` | 受け取ったスケール案が、選択小節のどこに配置されるか確認したい | 追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。 | [tool-scale.ts](typescript/src/tool-scale.ts#L14) |
@@ -53,10 +53,11 @@
 | `DraftSplitNote` | 長い1音を複数の打点に変える提案を受け取りたい | 元ノートに対応する分割片の開始・終了と強さを読み取れる。 | [tool-note-split.ts](typescript/src/tool-note-split.ts#L7) |
 | `DraftTimeCoordinate` | 草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい | 保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。 | [native-time-map.ts](typescript/src/native-time-map.ts#L9) |
 | `DraftToolTake` | テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい | Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。 | [tool-velocity-host.ts](typescript/src/tool-velocity-host.ts#L7) |
-| `DraftTrackFreezeInspection` | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 | [track-freeze.ts](typescript/src/track-freeze.ts#L29) |
-| `DraftTrackFreezeRecordInspection` | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 | [track-freeze.ts](typescript/src/track-freeze.ts#L17) |
-| `DraftTrackFreezeRequest` | 検証済みのレンダーをフリーズ音声として保存したい | 元の素材を保持し、音声・Manifest参照・Productionレコードを含む保存候補のOSTFPを得る。 | [track-freeze.ts](typescript/src/track-freeze.ts#L48) |
-| `DraftTrackFreezeStaging` | 検証済みのレンダーをフリーズ音声として保存したい | 元の素材を保持し、音声・Manifest参照・Productionレコードを含む保存候補のOSTFPを得る。 | [track-freeze.ts](typescript/src/track-freeze.ts#L55) |
+| `DraftTrackFreezeInspection` | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 | [track-freeze.ts](typescript/src/track-freeze.ts#L31) |
+| `DraftTrackFreezeRecordInspection` | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 | [track-freeze.ts](typescript/src/track-freeze.ts#L19) |
+| `DraftTrackFreezeRequest` | 検証済みのレンダーをフリーズ音声として保存したい | 元の素材を保持し、音声・Manifest参照・Productionレコードを含む保存候補のOSTFPを得る。 | [track-freeze.ts](typescript/src/track-freeze.ts#L50) |
+| `DraftTrackFreezeStaging` | 検証済みのレンダーをフリーズ音声として保存したい | 元の素材を保持し、音声・Manifest参照・Productionレコードを含む保存候補のOSTFPを得る。 | [track-freeze.ts](typescript/src/track-freeze.ts#L57) |
+| `DraftTrackUnfreezeStaging` | 現在のミキサー設定を保ってトラックのフリーズを解除したい | 対象の記録だけを外し、レンダー素材と他のフリーズを保持したOSTFPの保存候補を得る。 | [track-freeze.ts](typescript/src/track-freeze.ts#L63) |
 | `DraftVelocityChange` | ツールの強弱案がどのノートを変えるか確認したい | 対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。 | [tool-velocity-host.ts](typescript/src/tool-velocity-host.ts#L19) |
 | `DraftVelocityCompRegion` | テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい | Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。 | [tool-velocity-host.ts](typescript/src/tool-velocity-host.ts#L68) |
 | `DraftVelocityHost` | ホスト側で強弱変更のプレビュー、確定、取り消しを管理したい | プロジェクトと改訂に結び付いた編集案を保持し、選択からUndoまでを扱える。 | [tool-velocity-host.ts](typescript/src/tool-velocity-host.ts#L368) |
@@ -213,8 +214,8 @@
 | `inspectDraftHistoryProject` | プロジェクト履歴に入っている5.4資料を開きたい | 履歴のZIPについて独立したサイズ上限を指定し、内容を調べられる。 | [conversion.ts](typescript/src/conversion.ts#L316) |
 | `inspectDraftHistorySnapshot` | 編集直前の草案プロジェクトを履歴から開きたい | 対象のスナップショットを指定して、内容を検査できる。 | [conversion.ts](typescript/src/conversion.ts#L353) |
 | `inspectDraftOstfpBaselineCompanions` | 5.4に戻す前に、一緒に移せる付随文書を確認したい | 互換性を点検し、投影を妨げる文書とその理由を確認できる。 | [conversion.ts](typescript/src/conversion.ts#L815) |
-| `inspectDraftOstfpTrackFreezes` | 保存済みフリーズの音声と再生区間が一致するか確認したい | Manifestの参照、埋め込みPCMの実フレーム数とテンポから求めたフレーム数を照合し、不一致を取得する。 | [track-freeze.ts](typescript/src/track-freeze.ts#L135) |
-| `inspectDraftTrackFreezes` | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 | [track-freeze.ts](typescript/src/track-freeze.ts#L79) |
+| `inspectDraftOstfpTrackFreezes` | 保存済みフリーズの音声と再生区間が一致するか確認したい | Manifestの参照、埋め込みPCMの実フレーム数とテンポから求めたフレーム数を照合し、不一致を取得する。 | [track-freeze.ts](typescript/src/track-freeze.ts#L143) |
+| `inspectDraftTrackFreezes` | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 | [track-freeze.ts](typescript/src/track-freeze.ts#L87) |
 | `inspectEditionGenerationContext` | 生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい | 指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。 | [generation_exchange.ts](typescript/src/generation_exchange.ts#L343) |
 | `inspectEditionOstfp` | 正式版の6.0プロジェクトを、関連文書を含めて開きたい | Manifest 2.0.0と対応する各文書の結び付きを検査したプロジェクトを参照できる。 | [package.ts](typescript/src/package.ts#L3017) |
 | `inspectEfficientBlobChunk` | 分割して届いた素材の断片を点検したい | チャンクの位置・識別情報を読んで、対象素材のどの部分に当たるか確認できる。 | [efficient_exchange.ts](typescript/src/efficient_exchange.ts#L404) |
@@ -356,7 +357,8 @@
 | `setDraftScoreSubtitleAndReissueEvidence` | 草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい | 対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。 | [package.ts](typescript/src/package.ts#L3162) |
 | `stageDraftNoteSplits` | ノートの分割案にIDを割り当て、確定前に競合を確認したい | 元のIDを最初の音に残し、追加の音に新しいIDを持たせた編集計画を得られる。 | [tool-note-split.ts](typescript/src/tool-note-split.ts#L409) |
 | `stageDraftScaleAdditions` | 既存スケールや別の編集と衝突しないことを確認してから追加したい | 改訂、ID、区間の重なりを確認した追加案をホストの確定処理に渡せる。 | [tool-scale.ts](typescript/src/tool-scale.ts#L87) |
-| `stageDraftTrackFreeze` | 検証済みのレンダーをフリーズ音声として保存したい | 元の素材を保持し、音声・Manifest参照・Productionレコードを含む保存候補のOSTFPを得る。 | [track-freeze.ts](typescript/src/track-freeze.ts#L187) |
+| `stageDraftTrackFreeze` | 検証済みのレンダーをフリーズ音声として保存したい | 元の素材を保持し、音声・Manifest参照・Productionレコードを含む保存候補のOSTFPを得る。 | [track-freeze.ts](typescript/src/track-freeze.ts#L195) |
+| `stageDraftTrackUnfreeze` | 現在のミキサー設定を保ってトラックのフリーズを解除したい | 対象の記録だけを外し、レンダー素材と他のフリーズを保持したOSTFPの保存候補を得る。 | [track-freeze.ts](typescript/src/track-freeze.ts#L273) |
 | `transferReviewedProductionHostExtension` | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 | [package.ts](typescript/src/package.ts#L5571) |
 | `validateBaselineActiveGenerationContext` | プロジェクトに保存された生成Contextが今の曲に対応するか確認したい | 有効なContextの照合結果と、問題が見つかった箇所を確認できる。 | [generation_exchange.ts](typescript/src/generation_exchange.ts#L335) |
 | `validateBaselineAudioRenderProjections` | 5.4に投影したレンダーを再現して照合したい | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 | [conversion.ts](typescript/src/conversion.ts#L1110) |
@@ -512,6 +514,7 @@
 | `DraftTrackFreezeInspection` | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 | [_track_freeze.py](python/src/ostf_sdk/_track_freeze.py#L31) |
 | `DraftTrackFreezeRecordInspection` | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 | [_track_freeze.py](python/src/ostf_sdk/_track_freeze.py#L21) |
 | `DraftTrackFreezeStaging` | 検証済みのレンダーをフリーズ音声として保存したい | 元の素材を保持し、音声・Manifest参照・Productionレコードを含む保存候補のOSTFPを得る。 | [_track_freeze.py](python/src/ostf_sdk/_track_freeze.py#L52) |
+| `DraftTrackUnfreezeStaging` | 現在のミキサー設定を保ってトラックのフリーズを解除したい | 対象の記録だけを外し、レンダー素材と他のフリーズを保持したOSTFPの保存候補を得る。 | [_track_freeze.py](python/src/ostf_sdk/_track_freeze.py#L59) |
 | `DraftVelocityChange` | ツールの強弱案がどのノートを変えるか確認したい | 対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。 | [_tool_velocity.py](python/src/ostf_sdk/_tool_velocity.py#L15) |
 | `EfficientBlobChunk` | 分割して届いた素材の断片を点検したい | チャンクの位置・識別情報を読んで、対象素材のどの部分に当たるか確認できる。 | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L452) |
 | `EfficientBlobRequest` | 大きな素材のどのバイト範囲を相手が要求しているか知りたい | Blob要求に基づき、送信対象の範囲を決められる。 | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L442) |
@@ -731,8 +734,8 @@
 | `inspect_draft_history_project` | プロジェクト履歴に入っている5.4資料を開きたい | 履歴のZIPについて独立したサイズ上限を指定し、内容を調べられる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L416) |
 | `inspect_draft_history_snapshot` | 編集直前の草案プロジェクトを履歴から開きたい | 対象のスナップショットを指定して、内容を検査できる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L466) |
 | `inspect_draft_ostfp_baseline_companions` | 5.4に戻す前に、一緒に移せる付随文書を確認したい | 互換性を点検し、投影を妨げる文書とその理由を確認できる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1421) |
-| `inspect_draft_ostfp_track_freezes` | 保存済みフリーズの音声と再生区間が一致するか確認したい | Manifestの参照、埋め込みPCMの実フレーム数とテンポから求めたフレーム数を照合し、不一致を取得する。 | [_track_freeze.py](python/src/ostf_sdk/_track_freeze.py#L147) |
-| `inspect_draft_track_freezes` | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 | [_track_freeze.py](python/src/ostf_sdk/_track_freeze.py#L81) |
+| `inspect_draft_ostfp_track_freezes` | 保存済みフリーズの音声と再生区間が一致するか確認したい | Manifestの参照、埋め込みPCMの実フレーム数とテンポから求めたフレーム数を照合し、不一致を取得する。 | [_track_freeze.py](python/src/ostf_sdk/_track_freeze.py#L154) |
+| `inspect_draft_track_freezes` | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 | [_track_freeze.py](python/src/ostf_sdk/_track_freeze.py#L88) |
 | `inspect_edition_generation_context` | 生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい | 指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。 | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L506) |
 | `inspect_edition_ostfp` | 正式版の6.0プロジェクトを、関連文書を含めて開きたい | Manifest 2.0.0と対応する各文書の結び付きを検査したプロジェクトを参照できる。 | [_package.py](python/src/ostf_sdk/_package.py#L3687) |
 | `inspect_efficient_blob_chunk` | 分割して届いた素材の断片を点検したい | チャンクの位置・識別情報を読んで、対象素材のどの部分に当たるか確認できる。 | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L481) |
@@ -872,7 +875,8 @@
 | `set_draft_score_subtitle_and_reissue_evidence` | 草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい | 対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。 | [_package.py](python/src/ostf_sdk/_package.py#L3482) |
 | `stage_draft_note_splits` | ノートの分割案にIDを割り当て、確定前に競合を確認したい | 元のIDを最初の音に残し、追加の音に新しいIDを持たせた編集計画を得られる。 | [_tool_note_split.py](python/src/ostf_sdk/_tool_note_split.py#L426) |
 | `stage_draft_scale_additions` | 既存スケールや別の編集と衝突しないことを確認してから追加したい | 改訂、ID、区間の重なりを確認した追加案をホストの確定処理に渡せる。 | [_tool_scale.py](python/src/ostf_sdk/_tool_scale.py#L97) |
-| `stage_draft_track_freeze` | 検証済みのレンダーをフリーズ音声として保存したい | 元の素材を保持し、音声・Manifest参照・Productionレコードを含む保存候補のOSTFPを得る。 | [_track_freeze.py](python/src/ostf_sdk/_track_freeze.py#L198) |
+| `stage_draft_track_freeze` | 検証済みのレンダーをフリーズ音声として保存したい | 元の素材を保持し、音声・Manifest参照・Productionレコードを含む保存候補のOSTFPを得る。 | [_track_freeze.py](python/src/ostf_sdk/_track_freeze.py#L205) |
+| `stage_draft_track_unfreeze` | 現在のミキサー設定を保ってトラックのフリーズを解除したい | 対象の記録だけを外し、レンダー素材と他のフリーズを保持したOSTFPの保存候補を得る。 | [_track_freeze.py](python/src/ostf_sdk/_track_freeze.py#L285) |
 | `transfer_reviewed_production_host_extension` | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 | [_package.py](python/src/ostf_sdk/_package.py#L6097) |
 | `validate_baseline_active_generation_context` | プロジェクトに保存された生成Contextが今の曲に対応するか確認したい | 有効なContextの照合結果と、問題が見つかった箇所を確認できる。 | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L493) |
 | `validate_baseline_audio_render_projections` | 5.4に投影したレンダーを再現して照合したい | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1662) |

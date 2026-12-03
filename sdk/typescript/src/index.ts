@@ -216,3 +216,4 @@ export { readGenerationProviderSubmission } from "./generation_exchange.js";
 export { inspectDraftTrackFreezes, type DraftTrackFreezeInspection, type DraftTrackFreezeRecordInspection } from "./track-freeze.js";
 export { inspectDraftOstfpTrackFreezes, type DraftBoundTrackFreeze, type DraftOstfpTrackFreezeInspection } from "./track-freeze.js";
 export { stageDraftTrackFreeze, type DraftTrackFreezeRequest, type DraftTrackFreezeStaging } from "./track-freeze.js";
+export { stageDraftTrackUnfreeze, type DraftTrackUnfreezeStaging } from "./track-freeze.js";

@@ -246,7 +246,7 @@ The [editing interoperability specification](../spec/6.0/OSTF_TOOLS_EDITING_PROF
 
 ## Track freeze
 
-The [track freeze draft](../spec/6.0/TRACK_FREEZE_DRAFT.md) defines state inspection, freeze, unfreeze and render playback. TypeScript/JavaScript and Python inspect saved declarations, verify the bound PCM WAVE and stage one externally rendered freeze in a complete draft OSTFP. The host supplies and verifies the actual render and commits the staged ZIP conditionally. Playback, unfreeze and host integration remain planned. [Staging examples](../examples/sdk/track-freeze/README.md#stage-a-render-for-conditional-save)
+The [track freeze draft](../spec/6.0/TRACK_FREEZE_DRAFT.md) defines state inspection, freeze, unfreeze and render playback. TypeScript/JavaScript and Python inspect saved declarations, verify the bound PCM WAVE, and stage freeze and unfreeze candidates as complete OSTFP ZIPs. Unfreeze retains stored audio and current mixer settings. The host supplies and verifies the render and owns conditional Save, playback and Undo integration. [Staging examples](../examples/sdk/track-freeze/README.md#stage-an-unfreeze)
 
 ## Match an audio boundary to the tempo saved in the score
 

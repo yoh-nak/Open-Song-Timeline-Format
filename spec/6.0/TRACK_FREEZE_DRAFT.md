@@ -65,4 +65,6 @@ The development SDKs inspect draft freeze records in Production JSON and retain 
 
 The SDK also stages one externally rendered freeze for a linear project. It compares the input ZIP digest and checks the channel, source coverage and render. The output ZIP contains the WAV, its binding and the freeze record together. The original bytes remain available for conditional Save or Undo. The host still renders the track, controls playback and rechecks the ZIP identity at actual commit. [Stage a render](../../examples/sdk/track-freeze/README.md#stage-a-render-for-conditional-save)
 
+The draft unfreeze staging operation checks the current ZIP digest and the saved channel inputs in the same linear subset. It removes only the chosen record and retains render bytes and bindings, the current mixer settings and other freezes. A live channel returns the exact original ZIP. The host confirms device availability and applies the complete candidate through its conditional Save. [Stage an unfreeze](../../examples/sdk/track-freeze/README.md#stage-an-unfreeze)
+
 Initial playback and transaction acceptance should use one MIDI channel and one audio channel, verify absence of double playback, preserve the original chain and bytes, exercise mixer edits while frozen, and reject stale or incomplete commits.

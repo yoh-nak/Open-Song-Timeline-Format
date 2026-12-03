@@ -172,6 +172,12 @@ Call `stageDraftTrackFreeze(source, limits, request, render)` in TypeScript/Java
 
 A mismatched input digest yields `SDK.STALE_ARTIFACT`. An unusable endpoint, occupied ID or already frozen channel yields `SDK.INVALID_ARGUMENT`. Invalid render length or channel count yields `SDK.INVALID_STRUCTURE`. The staged ZIP remains subject to the supplied expanded byte, archive byte and member limits. Apply the complete output only through a conditional host save against the same original input ZIP. [Capabilities, example and limits](../examples/sdk/track-freeze/README.md#stage-a-render-for-conditional-save)
 
+## Stage an unfreeze without deleting the render
+
+Use `stageDraftTrackUnfreeze(source, limits, channelId, expectedProjectSha256)` or `stage_draft_track_unfreeze(source, limits, *, channel_id, expected_project_sha256)`. The digest is that of the current reviewed ZIP. The output removes one freeze record, rebinds the Production digest and retains the render asset, its binding, current mixer settings and other freeze records. If the channel is already live, `removed` is `null` / `None` and the output is the exact input ZIP.
+
+A changed ZIP yields `SDK.STALE_ARTIFACT`. An absent owner or unavailable original audio binding or enabled device state yields `SDK.UNRESOLVED_RESOURCE`. Ineligible or ambiguous channels return `SDK.INVALID_STRUCTURE`. A damaged render can remain in the project if the package and its hashes are intact. The host verifies that it can reactivate the channel and then saves conditionally. [Unfreeze and media retention](../examples/sdk/track-freeze/README.md#stage-an-unfreeze)
+
 ## Check a WAV delivered with a Core file
 
 Use the byte identity operation on the WAV selected by the host. Compare its SHA-256 with the selected audio resource in the score. The caller chooses the file and interprets an absent digest as unpinned. The Daybreak example also shows two recordings of equal size with different audio.
