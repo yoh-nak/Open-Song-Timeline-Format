@@ -31,6 +31,7 @@ PROFILE = "OSTF-Native-Tempo-DAW-Capture-1"
 PROFILES = {RATE: PROFILE, 48000: "OSTF-Native-Tempo-DAW-Capture-2"}
 SAVE_TRACE_KIND = "OSTF-Tempo-Capture-Save-Trace"
 REVIEW_PROOF_KIND = "OSTF-Tempo-Capture-Review-Proof"
+REQUEST_KIND = "OSTF-Tempo-Capture-Request"
 SAVE_STEPS = (
     ("seed", "saved", None, "seed"),
     ("peer", "saved", "seed", "peer"),
@@ -49,6 +50,16 @@ WINDOWS = {
     "saved": {"recording": (7200, 19400), "overdub": (10800, 16900)},
     "undo": {"recording": (6000, 17000), "overdub": (9000, 14500)},
     "redo": {"recording": (7200, 19400), "overdub": (10800, 16900)},
+}
+ARCHIVES = {stage: f"{stage}.ostfp" for stage in WINDOWS}
+STEMS = {stage: {channel: f"{stage}-{channel}.wav" for channel in ASSETS} for stage in WINDOWS}
+STAGE_ACTIONS = {
+    "seed": {"action": "open-input-and-stage-tempo"},
+    "peer": {"action": "move-audio-region", "regionId": "overdub-region", "startTick": 720},
+    "conflict": {"action": "save-stale-candidate", "candidateBasedOn": "seed"},
+    "saved": {"action": "review-and-save-tempo", "initialQuarterBpm": 100},
+    "undo": {"action": "undo-tempo", "restoreState": "peer"},
+    "redo": {"action": "redo-tempo", "restoreState": "saved"},
 }
 
 
@@ -69,8 +80,9 @@ def reference_archives(rate=RATE):
     archives = {}
     for stage in ("seed", "peer", "saved"):
         archives[stage], _ = make_recording_project(
-            100 if stage == "saved" else 120, recording, later_tempos=[{"at": 960, "bpm": 144}],
-            keep_mark=True, overdub_wave=overdub, overdub_start=1440 if stage == "seed" else 720,
+            STAGE_ACTIONS["saved"]["initialQuarterBpm"] if stage == "saved" else 120,
+            recording, later_tempos=[{"at": 960, "bpm": 144}], keep_mark=True, overdub_wave=overdub,
+            overdub_start=1440 if stage == "seed" else STAGE_ACTIONS["peer"]["startTick"],
             sample_rate=rate, overdub_rate=rate, frame_scale=scale,
         )
     return {**archives, "undo": archives["peer"], "redo": archives["saved"]}
@@ -81,17 +93,36 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def capture_request(rate):
+def capture_request(rate, seed):
     return {
+        "kind": REQUEST_KIND,
+        "version": 1,
         "profile": PROFILES[rate],
+        "inputs": {
+            "ostfp": {"path": ARCHIVES["seed"], "sha256": digest(seed)},
+            "musicXml": {"path": "tempo.musicxml", "sha256": digest(SOURCE_XML)},
+        },
         "pcm": {"sampleRateHz": rate, "channels": 1, "bitsPerSample": 16, "frameCount": CAPTURE_FRAMES * (rate // RATE)},
         "stem": "pre-fader",
         "startTick": 0,
         "stages": list(WINDOWS),
         "channels": list(ASSETS),
-        "edits": {"peerOverdubStartTick": 720, "initialTempoAfterSaveBpm": 100},
-        "optionalSaveTrace": {"kind": SAVE_TRACE_KIND, "version": 1, "steps": [step for step, *_ in SAVE_STEPS]},
-        "optionalReviewProof": {"kind": REVIEW_PROOF_KIND, "version": 1, "source": "tempo.musicxml"},
+        "edits": {"peerOverdubStartTick": STAGE_ACTIONS["peer"]["startTick"],
+                  "initialTempoAfterSaveBpm": STAGE_ACTIONS["saved"]["initialQuarterBpm"]},
+        "captureMetadata": {"path": "capture.json", "source": "daw-export",
+                            "requiredFields": ["profile", "source", "producer"]},
+        "operations": [
+            {
+                "step": step, "expectedOutcome": outcome, "baseStep": base, "latestSavedStep": state,
+                **STAGE_ACTIONS[step],
+                "capture": {"ostfp": ARCHIVES[step], "stems": STEMS[step]} if step in ARCHIVES else None,
+            }
+            for step, outcome, base, state in SAVE_STEPS
+        ],
+        "optionalSaveTrace": {"kind": SAVE_TRACE_KIND, "version": 1, "path": "save-trace.json",
+                              "steps": [step for step, *_ in SAVE_STEPS]},
+        "optionalReviewProof": {"kind": REVIEW_PROOF_KIND, "version": 1, "path": "review-proof.json",
+                                "source": "tempo.musicxml", "receipts": {"beforeConflict": "seed", "afterConflict": "peer"}},
     }
 
 
@@ -185,7 +216,7 @@ def compare_javascript_capture(archives, observed, windows, rate):
     # submitted files, which can be replaced while this process is running.
     with TemporaryDirectory(prefix="ostf-verified-tempo-") as directory:
         for stage, archive in archives.items():
-            (Path(directory) / f"{stage}.ostfp").write_bytes(archive)
+            (Path(directory) / ARCHIVES[stage]).write_bytes(archive)
         command = ["node", str(Path(__file__).with_suffix(".mjs")), directory, str(rate)]
         result = subprocess.run(command, capture_output=True, encoding="utf-8")
     require(result.returncode == 0, f"JavaScript native timing comparison failed: {result.stderr.strip()}")
@@ -281,7 +312,7 @@ def verify_capture(folder, *, compare_javascript=False, save_trace=None, review_
     observed = {}
     archives = {}
     for stage, expected_bytes in reference_archives(rate).items():
-        archive = read_limited(folder / f"{stage}.ostfp", LIMITS.max_archive_bytes)
+        archive = read_limited(folder / ARCHIVES[stage], LIMITS.max_archive_bytes)
         project = open_project(archive, LIMITS)
         expected = open_project(expected_bytes, LIMITS)
         check_archive(project, expected, stage)
@@ -290,7 +321,7 @@ def verify_capture(folder, *, compare_javascript=False, save_trace=None, review_
             archives[stage] = archive
         channels = {}
         for channel, expected_samples in expected_stems(expected, windows[stage], rate):
-            name = f"{stage}-{channel}.wav"
+            name = STEMS[stage][channel]
             data = read_limited(folder / name, 2 * frames + 4096)
             samples = read_pcm(data, name, frames, rate)
             error = compare_pcm(samples, expected_samples, name, windows[stage][channel])
@@ -323,9 +354,9 @@ def write_reference_capture(folder, rate=RATE):
     ), encoding="utf-8")
     windows = capture_windows(rate)
     for stage, archive in reference_archives(rate).items():
-        (folder / f"{stage}.ostfp").write_bytes(archive)
+        (folder / ARCHIVES[stage]).write_bytes(archive)
         for channel, samples in expected_stems(open_project(archive, LIMITS), windows[stage], rate):
-            (folder / f"{stage}-{channel}.wav").write_bytes(pcm_wave(samples, rate))
+            (folder / STEMS[stage][channel]).write_bytes(pcm_wave(samples, rate))
 
 
 def stage_reference_capture(folder):
@@ -360,7 +391,7 @@ def stage_reference_capture(folder):
 
     def export_checkpoint(label, artifact, revision):
         stage = "saved" if label == "import" else label
-        (folder / f"{stage}.ostfp").write_bytes(artifact.copy_bytes())
+        (folder / ARCHIVES[stage]).write_bytes(artifact.copy_bytes())
         checkpoints[stage] = {"storageRevision": int(revision), "ostfpSha256": artifact.identify().sha256}
 
     original = open_project(seed_archive, LIMITS)
@@ -407,9 +438,10 @@ def main():
     try:
         if args.command == "prepare":
             args.folder.mkdir()
-            (args.folder / "seed.ostfp").write_bytes(reference_archives(args.sample_rate)["seed"])
+            seed = reference_archives(args.sample_rate)["seed"]
+            (args.folder / ARCHIVES["seed"]).write_bytes(seed)
             (args.folder / "tempo.musicxml").write_bytes(SOURCE_XML)
-            request = capture_request(args.sample_rate)
+            request = capture_request(args.sample_rate, seed)
             (args.folder / "request.json").write_text(json.dumps(request, indent=2) + "\n", encoding="utf-8")
             return
         if args.command == "verify":

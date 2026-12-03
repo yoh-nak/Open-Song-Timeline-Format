@@ -565,3 +565,22 @@ python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify referenc
 The new output directory contains 19 files. The five OSTFPs come from SQLite. The ten WAVs are synthetic. The remaining files are `capture.json`, `tempo.musicxml`, `save-trace.json` and `review-proof.json`. The export keeps the `reference` source label. Choose a new directory for each run.
 
 参照ホストが保存したOSTFPと合成WAV、MusicXML、保存履歴、受け入れ記録をまとめて出力し、外部から提出されたデータと同じコマンドで再検証できます。出力先には新しいフォルダーを指定します。
+
+<a id="capture-adapter-request"></a>
+
+### Read the capture request in a DAW adapter
+
+`prepare` generates `request.json` with kind `OSTF-Tempo-Capture-Request` and version 1. The paths in `inputs` are relative to this request. Check each input SHA-256 before opening it. Output paths in `captureMetadata` and `operations[].capture` are relative to the adapter's capture directory.
+
+| Operation | Expected result |
+| --- | --- |
+| `open-input-and-stage-tempo` | Capture the input and hold a candidate based on its saved revision. |
+| `move-audio-region` | Have the peer save the overdub at tick 720 and capture the peer's state. |
+| `save-stale-candidate` | Reject the older candidate. The peer's state stays saved. This step has `capture: null`. |
+| `review-and-save-tempo` | Review the peer's saved state, accept 100 BPM at tick 0, then save and capture it. |
+| `undo-tempo` | Capture the peer's placement and the original opening tempo. |
+| `redo-tempo` | Capture the accepted tempo and peer placement again. |
+
+Each captured step gives the OSTFP filename and the WAV filename for each channel ID. Use the request's PCM settings. The optional trace and review proof describe which saved states their records refer to.
+
+`request.json` には、実行する順序と各時点の出力名が入っています。競合の操作だけは出力ファイルがなく、直前に相手が保存した状態を維持します。入力のSHA-256は出力先の指定と別に記録されています。

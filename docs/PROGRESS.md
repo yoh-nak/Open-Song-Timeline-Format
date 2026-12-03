@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 外部DAW向けに操作と出力を定義した依頼を生成
+
+developのbeb009dcから、12 kHzと48 kHzの `prepare` が作る依頼に、元OSTFPとMusicXMLのSHA-256、保存競合を含む6操作、5つのOSTFPと10本のWAVのファイル名を追加した。拒否された保存には出力を求めず、Undoが相手の状態、Redoがテンポ取り込み後の状態へ戻ることを機械可読で示す。両レートで入力のダイジェストを照合し、MusicXML関連61テストが通過。次は任意の外部アダプターを起動して結果を検証する入口を追加する。独立DAWは未検証で、正式リリースは保留。 [外部アダプター向け依頼](../examples/sdk/musicxml-playback/README.md#capture-adapter-request)
+
 ## DAW向けの再現データ一式を出力
 
 developの502d5bfcから、参照ホストがSQLiteに保存した5つのOSTFP、合成WAV 10本、保存履歴、受け入れ記録、MusicXML、採取元情報を一式で出力できるようにした。48 kHz版の19ファイルを通常の検証コマンドで読み直し、両SDKで照合した。既存の出力先は上書きせず、参照データの表示を維持する。MusicXML関連60テストが通過。独立DAWの出力は未取得で、正式リリースは保留。次は外部ホストが出力するファイル名と操作手順を機械可読の依頼に含める。 [再現データ一式の出力](../examples/sdk/musicxml-playback/README.md#export-the-reference-capture)

@@ -11,7 +11,7 @@ from ostf_sdk import open_project
 
 from check_native_region_tempo import OVERDUB_PATH, make_recording_project
 from check_daw_tempo_capture import (
-    CAPTURE_FRAMES, PROFILE, PROFILES, REVIEW_PROOF_KIND, SAVE_TRACE_KIND, SOURCE_XML, pcm_wave, read_pcm,
+    CAPTURE_FRAMES, PROFILE, PROFILES, REVIEW_PROOF_KIND, SAVE_TRACE_KIND, SOURCE_XML, capture_request, pcm_wave, read_pcm,
     stage_reference_capture, verify_capture, verify_review_proof, verify_save_trace, write_reference_capture,
 )
 from review_native_region_tempo import accept_native_region_tempo, review_native_region_tempo
@@ -48,6 +48,25 @@ class DawTempoCaptureTest(unittest.TestCase):
         self.assertEqual(steps[2]["storageRevision"], int(trace[0]["storageRevision"]))
         self.assertEqual(steps[3]["ostfpSha256"], trace[1]["sha256"])
         self.assertEqual(observed["reviewProof"]["afterConflict"]["ostfpSha256"], steps[3]["baseSha256"])
+
+    def test_capture_request_maps_actions_to_the_exported_artifacts(self):
+        stage_reference_capture(self.folder)
+        seed = (self.folder / "seed.ostfp").read_bytes()
+        request = capture_request(12000, seed)
+        self.assertEqual(request["inputs"]["ostfp"], {"path": "seed.ostfp", "sha256": digest(seed)})
+        self.assertEqual(request["inputs"]["musicXml"]["sha256"], digest((self.folder / "tempo.musicxml").read_bytes()))
+        self.assertEqual(request["optionalReviewProof"]["receipts"], {"beforeConflict": "seed", "afterConflict": "peer"})
+        operations = request["operations"]
+        self.assertEqual([row["step"] for row in operations], ["seed", "peer", "conflict", "saved", "undo", "redo"])
+        self.assertEqual(operations[2], {
+            "step": "conflict", "expectedOutcome": "rejected", "baseStep": "seed", "latestSavedStep": "peer",
+            "action": "save-stale-candidate", "candidateBasedOn": "seed", "capture": None,
+        })
+        self.assertEqual(operations[4]["restoreState"], "peer")
+        self.assertEqual(operations[5]["restoreState"], "saved")
+        listed = {path for row in operations if (files := row["capture"])
+                  for path in (files["ostfp"], *files["stems"].values())}
+        self.assertEqual(listed, {path.name for path in self.folder.iterdir() if path.suffix in (".ostfp", ".wav")})
 
     def submitted_trace(self):
         archives = {label: digest((self.folder / f"{label}.ostfp").read_bytes())
