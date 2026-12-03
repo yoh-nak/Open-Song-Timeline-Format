@@ -235,4 +235,6 @@ If another process saves first, a conflicting Save leaves the local title and pi
 
 A subsequent edit saves against the adopted storage revision. It keeps the exact WAV and the pitch-only view, and records a new receipt separately from the competing Save.
 
+If the first resumed receipt write fails, the working edit and previously saved OSTFP stay intact. After the fault is removed, the same operation can be retried without another view capture.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
 import {
   ByteSequence, ExternalOstfSession, ProjectSyncClient, SdkError, inspectNativeOstfpCandidate, replaceCandidateScoreTitle,
 } from "../../../sdk/typescript/dist/index.js";
@@ -333,6 +334,30 @@ try {
       assert.deepEqual(stage.scopes["note-pitch"].value, subscriptions["note-pitch"].value);
       walTrace.push(stage);
       activeOperationId = newOperation;
+      if (witness.afterReload.failReceiptFirst) {
+        const draftBytes = session.exportSnapshot().artifact;
+        const fault = new DatabaseSync(database);
+        try {
+          fault.exec(`CREATE TRIGGER fail_resumed_receipt AFTER INSERT ON ostf_checkpoint_receipts
+            BEGIN SELECT RAISE(ABORT, 'injected resumed receipt failure'); END`);
+          try {
+            await assert.rejects(session.save(), /injected resumed receipt failure/u);
+          } finally {
+            fault.exec("DROP TRIGGER fail_resumed_receipt");
+          }
+        } finally {
+          fault.close();
+        }
+        assert.equal(session.revision, 5);
+        assert.equal(session.savedRevision, 4);
+        assert.deepEqual(session.exportSnapshot().artifact.copyBytes(), draftBytes.copyBytes());
+        const unchanged = await store.read(key);
+        assert.equal(unchanged.revision, winner.revision);
+        assert.deepEqual(unchanged.bytes.copyBytes(), winner.bytes.copyBytes());
+        assert.deepEqual(await store.readSaveReceipt(key, after.revision, winner.bytes, winnerOperationId), winnerReceipt);
+        assert.equal(await store.readSaveReceipt(key, winner.revision, draftBytes, newOperation), undefined);
+        captureWalStage("conflict-resumed-save-failed", 5);
+      }
       assert.equal(await session.save(), 5);
       const resumed = await store.read(key);
       const resumedArchive = await inspectNativeOstfpCandidate(resumed.bytes.copyBytes(), limits);

@@ -951,7 +951,8 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                         const Stage reopenedStages[] = {
                             {"retired-edit-denied", 1, 0}, {"edit", 2, 2}, {"edit-save", 2, 0},
                             {"conflict-local-edit", 3, 3}, {"conflict-save-denied", 3, 0}, {"conflict-reloaded", 4, 4},
-                            {"conflict-resumed-edit", 5, 5}, {"conflict-resumed-save", 5, 0},
+                            {"conflict-resumed-edit", 5, 5}, {"conflict-resumed-save-failed", 5, 0},
+                            {"conflict-resumed-save", 5, 0},
                         };
                         for (const auto& next : reopenedStages) {
                             const auto phase = std::string("reopened-") + next.name;

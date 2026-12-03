@@ -5,6 +5,7 @@ from dataclasses import replace
 import json
 from os import getpid
 from pathlib import Path
+import sqlite3
 from subprocess import run as run_process
 import sys
 from uuid import uuid4
@@ -378,6 +379,27 @@ def reopen_velocity(database, key, witness):
                     assert stage["scopes"]["note-pitch"]["value"] == subscriptions["note-pitch"]["value"]
                     wal_trace.append(stage)
                     active_operation_id = after_reload["operationId"]
+                    if after_reload.get("failReceiptFirst"):
+                        draft_bytes = session.export_snapshot()[1]
+                        with closing(sqlite3.connect(database, isolation_level=None)) as fault:
+                            fault.execute("""CREATE TRIGGER fail_resumed_receipt AFTER INSERT ON ostf_checkpoint_receipts
+                                BEGIN SELECT RAISE(ABORT, 'injected resumed receipt failure'); END""")
+                            try:
+                                session.save()
+                            except sqlite3.IntegrityError as error:
+                                assert "injected resumed receipt failure" in str(error)
+                            else:
+                                raise AssertionError("Expected resumed Save to roll back")
+                            finally:
+                                fault.execute("DROP TRIGGER fail_resumed_receipt")
+                        assert session.revision == 5 and session.saved_revision == 4
+                        assert session.export_snapshot()[1] == draft_bytes
+                        assert storage.read(key) == winner
+                        earlier = storage.read_save_receipt(
+                            key, after.revision, winner.bytes, competing["winnerOperationId"])
+                        assert earlier is not None and earlier.state == "saved" and earlier.revision == winner.revision
+                        assert storage.read_save_receipt(key, winner.revision, draft_bytes, active_operation_id) is None
+                        capture_wal_stage("conflict-resumed-save-failed", 5)
                     assert session.save() == 5
                     resumed = storage.read(key)
                     resumed_archive = sdk.inspect_native_ostfp_candidate(resumed.bytes.copy_bytes(), LIMITS)

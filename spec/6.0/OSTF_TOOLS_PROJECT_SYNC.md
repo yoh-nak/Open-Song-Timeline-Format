@@ -798,6 +798,8 @@ A separate writer later saves a different OSTFP while the reopened host holds a 
 
 The existing title grant then publishes a fresh edit at project revision 5. The host saves against the storage revision adopted on reload. The committed OSTFP retains the exact WAV and the pitch-only view remains unchanged. The competing and resumed Saves have distinct receipts. The refused Save has no receipt, and the resumed Save causes no extra view capture.
 
+The probe injects a receipt-insertion failure on the first resumed Save. The whole transaction rolls back, leaving the adopted OSTFP and its receipt intact. The current edit stays available at project revision 5, and no receipt exists for the failed attempt. Removing the fault and retrying the same operation saves once against the adopted storage revision. Neither attempt announces a new project revision.
+
 ```mermaid
 sequenceDiagram
     participant Host as VST3 reference host
@@ -838,8 +840,10 @@ sequenceDiagram
     Host-->>Title: Publish the winning title at revision 4
     Host-->>Notes: Publish the same pitch-only scope at revision 4
     Title->>Host: Submit a new title edit and save against the adopted storage revision
-    Host-->>Title: Publish revision 5 and record the resumed Save
+    Host-->>Title: Publish revision 5, then roll back the first Save on receipt failure
     Host-->>Notes: Publish revision 5 for the existing pitch-only scope
+    Title->>Host: Retry the same Save after clearing the fault
+    Host-->>Title: Record the resumed Save, keep project revision 5
 ```
 
 ### Verify a queued notice across a subscription change

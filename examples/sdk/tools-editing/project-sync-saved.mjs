@@ -509,7 +509,8 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
   const resumedEdit = await titleEdit(winningEdit, recoveredTitle);
   const resumedIdentity = await resumedEdit.identify();
   await verifyPackageEdit(winningEdit, resumedEdit);
-  const afterReload = { title: recoveredTitle, expectedIdentity: resumedIdentity, operationId: "wal-save-after-conflict-reload" };
+  const afterReload = { title: recoveredTitle, expectedIdentity: resumedIdentity,
+    operationId: "wal-save-after-conflict-reload", failReceiptFirst: true };
   let earlierTrace;
   try {
     for (const { name, command, args } of runtimes) {
@@ -678,7 +679,7 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
       assert.deepEqual(reopened.saved, { revision: reopenedRevision, packageIdentity: reopenedIdentity });
       assert.deepEqual(reopened.updated.title.value, { title: reopenedTitle });
       assert.deepEqual(reopened.updated["note-pitch"].value, value);
-      assert.equal(reopened.walTrace.length, 9);
+      assert.equal(reopened.walTrace.length, 10);
       for (const [scope, notice] of Object.entries(notices)) {
         const opened = reopened.subscriptions[scope];
         assert.equal(notice.projectRevision, 6);
@@ -1545,6 +1546,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: an earlier session's edit grant was refused at the reopened project's current revision; only the fresh grant changed the title and saved");
     console.log("PASS: a reopened host preserved its local edit after a competing WAL Save and reloaded the winning title only on explicit discard");
     console.log("PASS: an edit after WAL conflict reload saved against the winning storage revision and kept the exact WAV and pitch scope");
+    console.log("PASS: a rolled-back receipt write after WAL recovery kept the working edit, and the same Save succeeded once on retry");
     console.log("PASS: independent writers replayed the same Save once and rejected different OSTFP bytes under its operation ID");
     console.log("PASS: competing OSTFPs under a fresh shared operation ID produced one saved package and one conflict");
     console.log("PASS: explicit conflict reload restored the saved velocity and let the original host save a later title");

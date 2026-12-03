@@ -200,6 +200,8 @@ An independent process then wins a competing WAL Save while the reopened host ho
 
 The hosts then publish a fresh title edit using the existing grant and save against the storage revision adopted on reload. The exact WAV and pitch-only view remain intact. The resumed and competing receipts are both readable, and there is no receipt for the refused Save.
 
+The reference also rolls back the first resumed write by failing receipt insertion. The live edit and adopted checkpoint stay intact. An explicit retry with the same operation ID saves once, and neither attempt triggers a native capture.
+
 Two independent writers also submit the same operation ID, expected storage revision and OSTFP bytes after both announce readiness. The revision advances once and the writers receive the same saved revision. Reusing that ID for different valid OSTFP bytes returns `SDK.IDEMPOTENCY_CONFLICT` in both SDKs and preserves the checkpoint and its receipt.
 
 When the prepared writers instead submit different OSTFP bytes under a new shared operation ID, exactly one save advances the revision. The other fails with the same diagnostic. A receipt lookup with the rejected bytes also fails, and the stored ZIP matches the winning request byte for byte.

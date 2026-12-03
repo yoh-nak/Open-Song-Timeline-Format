@@ -242,4 +242,6 @@ Si otro proceso guarda primero, el conflicto conserva el título local y el alca
 
 La edición posterior se guarda con la revisión adoptada como condición. Conserva el WAV exacto y la vista de solo altura y registra un recibo separado del guardado competidor.
 
+Si falla la escritura del primer recibo tras la recuperación, se conservan la edición en curso y el OSTFP guardado. Una vez eliminada la falla, se puede reintentar la misma operación sin otra lectura.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.
