@@ -206,6 +206,8 @@ On a separate WAL checkpoint, an independent Save advances the storage revision 
 
 Both hosts then discard the stale draft explicitly, reload the intervening OSTFP and save a fresh edit against its storage revision. The native Tools read each authorized view once per reload and edit, without an extra capture on Save.
 
+Undo of that fresh edit restores the intervening OSTFP byte for byte and saves it under a new receipt. Lookup of the original receipt still succeeds, and a write based on the older matching storage revision conflicts. The native Tools read once on Undo and stay cached through Save.
+
 Two independent writers also submit the same operation ID, expected storage revision and OSTFP bytes after both announce readiness. The revision advances once and the writers receive the same saved revision. Reusing that ID for different valid OSTFP bytes returns `SDK.IDEMPOTENCY_CONFLICT` in both SDKs and preserves the checkpoint and its receipt.
 
 When the prepared writers instead submit different OSTFP bytes under a new shared operation ID, exactly one save advances the revision. The other fails with the same diagnostic. A receipt lookup with the rejected bytes also fails, and the stored ZIP matches the winning request byte for byte.

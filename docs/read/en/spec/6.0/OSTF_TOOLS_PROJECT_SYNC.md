@@ -241,4 +241,6 @@ If another process saves before the retry, the older retry is refused. The compe
 
 After explicit discard and reload, the host can apply and save a fresh edit using the intervening storage revision. That Save has its own receipt. The refused retry still has no receipt.
 
+Undo of that edit restores the intervening OSTFP byte for byte. Saving the Undo creates a new receipt for the same bytes at a different storage revision.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

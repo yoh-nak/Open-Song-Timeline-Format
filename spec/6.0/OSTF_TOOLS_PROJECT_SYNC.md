@@ -804,6 +804,8 @@ On a separate checkpoint, another writer commits after the rollback and before t
 
 Explicit discard and reload then adopts the intervening Save at project revision 6 and clears the superseded Undo history. A fresh title edit is published at revision 7 and saved against the newly adopted storage revision. The title and pitch-only views refresh once on reload and once on edit. The intervening and fresh receipts are independent, and the refused retry still has no receipt.
 
+Undo of the revision-7 edit restores the intervening OSTFP byte for byte at project revision 8. Saving that Undo creates a separate receipt. The original receipt remains valid for the same bytes at its earlier storage revision, and a write conditioned on that earlier revision conflicts.
+
 ```mermaid
 sequenceDiagram
     participant Host as VST3 reference host
@@ -856,6 +858,8 @@ sequenceDiagram
         Host-->>Title: Publish the intervening title at revision 6
         Title->>Host: Apply a new title and save against the adopted storage revision
         Host-->>Title: Publish revision 7 and record the new Save
+        Title->>Host: Undo and save the exact intervening OSTFP with a new operation ID
+        Host-->>Title: Publish revision 8 and record the Undo Save
     end
 ```
 

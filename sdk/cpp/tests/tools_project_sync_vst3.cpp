@@ -954,6 +954,7 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                         assert(!retryConflict || (interveningTitle != resumedTitle && finalTitle != interveningTitle));
                         const std::string* reopenedTitles[] = {
                             &freshTitle, &reopenedTitle, &unsavedTitle, &winningTitle, &resumedTitle, &interveningTitle, &finalTitle,
+                            &interveningTitle,
                         };
                         const Stage reopenedStages[] = {
                             {"retired-edit-denied", 1, 0}, {"edit", 2, 2}, {"edit-save", 2, 0},
@@ -961,6 +962,7 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                             {"conflict-resumed-edit", 5, 5}, {"conflict-resumed-save-failed", 5, 0},
                             {retryConflict ? "conflict-resumed-retry-denied" : "conflict-resumed-save", 5, 0},
                             {"retry-conflict-reloaded", 6, 6}, {"retry-conflict-edited", 7, 7}, {"retry-conflict-saved", 7, 0},
+                            {"retry-conflict-undo", 8, 8}, {"retry-conflict-undo-save", 8, 0},
                         };
                         for (const auto& next : reopenedStages) {
                             if (!retryConflict && next.revision > 5) break;

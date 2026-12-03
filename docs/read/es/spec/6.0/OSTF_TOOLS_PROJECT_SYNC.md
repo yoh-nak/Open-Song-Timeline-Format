@@ -248,4 +248,6 @@ Si otro proceso guarda antes del reintento, se rechaza la escritura con la revis
 
 Tras descartar y recargar explícitamente, el anfitrión puede aplicar y guardar una nueva edición usando la revisión de almacenamiento adoptada. Ese guardado tiene su propio recibo. El reintento rechazado sigue sin recibo.
 
+Deshacer esa edición restaura, byte por byte, el OSTFP del guardado intermedio. Guardar el Deshacer crea un recibo nuevo para los mismos bytes en otra revisión.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.
