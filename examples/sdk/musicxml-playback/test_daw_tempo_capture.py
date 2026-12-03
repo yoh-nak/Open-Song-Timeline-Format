@@ -1,19 +1,31 @@
 """Exercise the offline verifier against synthetic captures and specific defects."""
 
 import json
+from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 from ostf_sdk import open_project
 
+from check_native_region_tempo import OVERDUB_PATH, make_recording_project
 from check_daw_tempo_capture import (
-    CAPTURE_FRAMES, PROFILE, PROFILES, SOURCE_XML, compare_native_timing, pcm_wave, read_pcm, verify_capture,
+    CAPTURE_FRAMES, PROFILE, PROFILES, compare_native_timing, pcm_wave, read_pcm, stage_reference_capture, verify_capture,
     write_reference_capture,
 )
-from review_native_region_tempo import accept_native_region_tempo, review_native_region_tempo
 from stage_ostfp_initial_tempo import LIMITS
-from stage_reviewed_native_region_tempo import stage_reviewed_native_region_tempo
+from test_ostfp_tempo_stage import ASSET_PATH, digest
+
+
+def recompress(archive):
+    output = BytesIO()
+    with ZipFile(BytesIO(archive)) as original, ZipFile(output, "w", compression=ZIP_DEFLATED) as rebuilt:
+        rebuilt.writestr("mimetype", original.read("mimetype"), compress_type=ZIP_STORED)
+        rebuilt.writestr("manifest.json", original.read("manifest.json"))
+        for name in reversed(original.namelist()[2:]):
+            rebuilt.writestr(name, original.read(name))
+    return output.getvalue()
 
 
 class DawTempoCaptureTest(unittest.TestCase):
@@ -24,16 +36,43 @@ class DawTempoCaptureTest(unittest.TestCase):
         write_reference_capture(self.folder)
 
     def test_accepts_actual_staged_candidate_with_reference_wavs(self):
-        peer = (self.folder / "peer.ostfp").read_bytes()
-        review = review_native_region_tempo(SOURCE_XML, peer, multiple=True)
-        receipt = accept_native_region_tempo(SOURCE_XML, peer, review["reviewSha256"], multiple=True)
-        candidate = stage_reviewed_native_region_tempo(SOURCE_XML, peer, receipt, multiple=True)
-        (self.folder / "saved.ostfp").write_bytes(candidate)
+        stage_reference_capture(self.folder)
         observed = verify_capture(self.folder)
         self.assertEqual(observed["source"], "reference")
         self.assertEqual(len(observed["stages"]), 5)
         self.assertEqual(observed["stages"]["saved"]["channels"]["overdub"]["peakPcmError"], 0)
         compare_native_timing(self.folder, compare_javascript=False)
+
+    def test_accepts_recompressed_48_khz_candidate_and_reports_unmodified_wav_digests(self):
+        write_reference_capture(self.folder, rate=48000)
+        candidate = stage_reference_capture(self.folder)
+        stored = verify_capture(self.folder)["stages"]["saved"]
+        rebuilt = recompress(candidate)
+        self.assertNotEqual(rebuilt, candidate)
+        (self.folder / "saved.ostfp").write_bytes(rebuilt)
+        checked = verify_capture(self.folder)["stages"]["saved"]
+        self.assertEqual(checked["ostfpSha256"], digest(rebuilt))
+        self.assertNotEqual(checked["ostfpSha256"], stored["ostfpSha256"])
+        self.assertEqual(checked["sourceAudioSha256"], stored["sourceAudioSha256"])
+        self.assertEqual(checked["channels"], stored["channels"])
+        compare_native_timing(self.folder, compare_javascript=False, rate=48000)
+
+    def test_rejects_valid_48_khz_package_with_a_replaced_source_wav(self):
+        rate = 48000
+        write_reference_capture(self.folder, rate)
+        candidate = stage_reference_capture(self.folder)
+        saved = open_project(candidate, LIMITS)
+        recording = saved.read_member(ASSET_PATH).copy_bytes()
+        overdub = saved.read_member(OVERDUB_PATH).copy_bytes()
+        replaced = overdub[:10000] + bytes([overdub[10000] ^ 1]) + overdub[10001:]
+        changed, _ = make_recording_project(
+            100, recording, later_tempos=[{"at": 960, "bpm": 144}], keep_mark=True, overdub_wave=replaced,
+            overdub_start=720, sample_rate=rate, overdub_rate=rate, frame_scale=4,
+        )
+        open_project(changed, LIMITS)
+        (self.folder / "saved.ostfp").write_bytes(changed)
+        with self.assertRaisesRegex(ValueError, "saved: Manifest declarations changed"):
+            verify_capture(self.folder)
 
     def test_rejects_restoring_older_placement_on_undo(self):
         (self.folder / "undo.ostfp").write_bytes((self.folder / "seed.ostfp").read_bytes())

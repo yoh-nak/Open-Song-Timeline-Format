@@ -510,3 +510,7 @@ python examples/sdk/musicxml-playback/check_daw_tempo_capture.py self-check --sa
 Use the 48 kHz seed and write 115,200 mono PCM16 frames per channel. Set `capture.json`'s profile to `OSTF-Native-Tempo-DAW-Capture-2`, as shown in the exported `request.json`. The capture duration stays at 2.4 seconds. The two source WAVs are authored at 48 kHz, so the checker can compare samples directly. In the saved overdub the audible range is `[43200,59200)` in the capture.
 
 48 kHzで書き出すDAWでは、専用のOSTFPを開き、曲頭から115,200フレームを書き出します。`capture.json` のプロファイル名は同梱の `request.json` に合わせてください。48 kHz版も曲頭から2.4秒を検証します。
+
+The self-check uses SDK-staged OSTFPs for Save and Redo. A DAW can compress the ZIP differently while preserving the project content and OSTFP member ordering. It must keep `mimetype` first and uncompressed, with `manifest.json` second. The result records the submitted ZIP SHA-256, original WAV SHA-256 by channel, and rendered WAV SHA-256 separately. A project with replaced source audio is refused even when its updated digest declarations are valid.
+
+自己検証では、保存とRedoにSDKが実際に作成したOSTFP候補を使います。OSTFPの先頭メンバーの規則と中身を保った再圧縮は許容します。結果にはZIP、各チャンネルの元WAV、出音のWAVそれぞれのSHA-256が載ります。

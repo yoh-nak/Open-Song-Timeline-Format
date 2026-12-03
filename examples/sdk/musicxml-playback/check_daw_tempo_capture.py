@@ -14,8 +14,9 @@ from ostf_sdk import OstfpNativePhase, SdkError, open_project
 
 from check_native_region_tempo import OVERDUB_PATH, PLAN_ID, VISIT_ID, WAVE_FRAMES, XML, make_recording_project
 from read_initial_tempo import TempoError
-from review_native_region_tempo import review_native_region_tempo
+from review_native_region_tempo import accept_native_region_tempo, review_native_region_tempo
 from stage_ostfp_initial_tempo import LIMITS
+from stage_reviewed_native_region_tempo import stage_reviewed_native_region_tempo
 from test_ostfp_tempo_stage import ASSET_PATH, PRODUCTION_PATH, digest
 
 
@@ -216,7 +217,11 @@ def verify_capture(folder):
             samples = read_pcm(data, name, frames, rate)
             error = compare_pcm(samples, expected_samples, name, windows[stage][channel])
             channels[channel] = {"sha256": digest(data), "peakPcmError": error}
-        observed[stage] = {"ostfpSha256": digest(archive), "channels": channels}
+        observed[stage] = {
+            "ostfpSha256": digest(archive),
+            "sourceAudioSha256": {channel: project.read_member(path).identify().sha256 for channel, path in ASSETS.items()},
+            "channels": channels,
+        }
     return {"profile": info["profile"], "source": info["source"], "reportedProducer": info["producer"], "stages": observed}
 
 
@@ -229,6 +234,16 @@ def write_reference_capture(folder, rate=RATE):
         (folder / f"{stage}.ostfp").write_bytes(archive)
         for channel, samples in expected_stems(open_project(archive, LIMITS), windows[stage], rate):
             (folder / f"{stage}-{channel}.wav").write_bytes(pcm_wave(samples, rate))
+
+
+def stage_reference_capture(folder):
+    peer = read_limited(folder / "peer.ostfp", LIMITS.max_archive_bytes)
+    review = review_native_region_tempo(SOURCE_XML, peer, multiple=True)
+    receipt = accept_native_region_tempo(SOURCE_XML, peer, review["reviewSha256"], multiple=True)
+    candidate = stage_reviewed_native_region_tempo(SOURCE_XML, peer, receipt, multiple=True)
+    for stage in ("saved", "redo"):
+        (folder / f"{stage}.ostfp").write_bytes(candidate)
+    return candidate
 
 
 def main():
@@ -256,6 +271,7 @@ def main():
             with TemporaryDirectory(prefix="ostf-daw-tempo-") as directory:
                 folder = Path(directory)
                 write_reference_capture(folder, args.sample_rate)
+                stage_reference_capture(folder)
                 result = verify_capture(folder)
                 compare_native_timing(folder, compare_javascript=args.compare_javascript, rate=args.sample_rate)
                 result["nativeTimingCheckedWith"] = ["Python", "JavaScript"] if args.compare_javascript else ["Python"]

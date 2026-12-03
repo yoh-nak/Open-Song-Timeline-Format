@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 48 kHzのSDK候補と再圧縮したOSTFPを照合
+
+developの827237a2から、自己検証でSDKが生成した保存・Redo候補を12 kHzと48 kHzの両方で開いて比較した。48 kHzの候補を規格の先頭2メンバー順序を守ってDEFLATEで再圧縮でき、ZIPのSHA-256が変わっても録音の状態、元WAV、チャンネル別WAVが一致した。一方、2本目の元WAVを変更して参照ハッシュを更新したプロジェクトは拒否した。MusicXML関連55テストが通過。次は提出されたOSTFPでも両SDKの再生位置を照合できるようにする。実DAWは未検証で、正式リリースは保留。 [48 kHzの検証手順](../examples/sdk/musicxml-playback/README.md#capture-at-48-khz)
+
 ## 48 kHzのDAW書き出しを照合できるようにする
 
 developの94e5770bから、48 kHzの素材とモノラルPCM16書き出しを使う検証例を追加した。元の12 kHz版も実行できる。両レートで5時点・2チャンネルの再生位置をPythonとJavaScriptで照合し、48 kHzの保存後は2本目が43200フレームから始まり59200フレームで素材が尽きることを確認した。MusicXML関連53テストが通過。実DAWからの採取は未実施で、正式リリースは保留。次は48 kHzでSDKが生成した保存候補やZIPの再圧縮を含む検証を追加する。 [DAWの出音を照合する](../examples/sdk/musicxml-playback/README.md#daw-tempo-capture)
