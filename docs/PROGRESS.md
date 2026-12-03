@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 和声の取得待ちで購読を解除する
+
+developの33a4606bから、和声側が改訂11を待つ間に接続を解除するWindows VST3参照試験を追加した。解除された読み取り元は改訂11に追いついた後も取得を拒否した。旧通知は解除中と同じ改訂11の曲名への再接続後の両方で拒否され、元から曲名を購読していたToolの取得回数に影響しなかった。Undoでは両方の有効な曲名購読が新改訂を受け取った。Windowsプローブの再ビルドとJavaScript・Python併用の音声付きOSTFP試験が通過した。第三者DAWは未検証。正式リリースは保留。次はSDKホストが実際に発行したセクション購読のビューで同じ再接続を検証する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## 和声の読み取り元が遅れても曲名側を更新
 
 developの3397509dから、VST3の再生試験で和声の読み取り元だけを再読込の改訂10にとどめた。改訂11の通知後、曲名側は先に1回取得できた。和声側は旧改訂を返さず、遅れて届いた改訂10の通知の後も改訂11を要求した。読み取り元が追いつくと新しい通知なしで1回だけ取得した。JavaScript・Python双方の記録で再生し、Windows VST3プローブの再ビルド、Core単体、音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は待機中に和声の購読を取り消した場合を確認する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

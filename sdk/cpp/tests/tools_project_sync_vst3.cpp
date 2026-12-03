@@ -540,23 +540,27 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
             {"rejected-reload", 9, 0}, {"reload", 10, 10}, {"edit", 11, 11}, {"save", 11, 0},
             {"undo", 12, 12}, {"undo-save", 12, 0},
         };
-        enum class Replay { ordered, delayedNotice, laggingHarmony };
+        enum class Replay { ordered, delayedNotice, laggingHarmony, revokeHarmony };
         const auto replay = [&](Replay mode) {
             const bool delayReloadNotice = mode != Replay::ordered;
             Source redoSources[2];
+            Source replacementTitle;
+            Source* second = &redoSources[1];
             decltype(routers[0].stamp(1)) queuedReload[2]{};
             int captures = 1;
+            int capturesBeforeReplacement = 0;
             for (const auto& stage : stages) {
                 const std::string name(stage.name);
                 const auto revision = readRevision(directory / (name + "-revision.txt"));
                 const auto notice = readRevision(directory / (name + "-notice.txt"), true);
                 assert(revision == stage.revision && notice == stage.notice);
-                const bool lagging = mode == Replay::laggingHarmony && notice == 11;
+                const bool lagging = notice == 11 && (mode == Replay::laggingHarmony || mode == Replay::revokeHarmony);
                 redoSources[0].json = readFixture(directory / (name + "-title.json"));
                 redoSources[0].revision = revision;
                 if (!lagging) {
-                    redoSources[1].json = readFixture(directory / (name + "-harmony.json"));
-                    redoSources[1].revision = revision;
+                    second->json = second == &replacementTitle
+                        ? redoSources[0].json : readFixture(directory / (name + "-harmony.json"));
+                    second->revision = revision;
                 }
 
                 if (delayReloadNotice && notice == 10) {
@@ -590,29 +594,51 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                     assert(redoSources[0].requestedRevision == revision && redoSources[0].captures == captures);
                     assert(routers[1].deliver(queuedReload[1]) == kResultOk);
                     expectPending();
-                    // Let the source catch up without sending another notification.
-                    harmony.json = readFixture(directory / (name + "-harmony.json"));
-                    harmony.revision = revision;
-                }
-                check(redoSources[0], redoSources[1]);
-                if (delayReloadNotice && notice == 11) {
-                    for (int index = 0; index < 2; ++index) {
-                        assert(routers[index].deliver(queuedReload[index]) == kResultOk);
+                    if (mode == Replay::revokeHarmony) {
+                        // Retire the grant while that read is still pending.
+                        const auto queuedEdit = routers[1].stamp(notice);
+                        harmony.active = false;
+                        assert(routers[1].attach(nullptr) == kResultOk && harmony.refs == 1);
+                        std::string closed = "untouched";
+                        assert(draft::readToolProposal(*components[1], request, closed) == kResultFalse);
+                        assert(closed == "untouched");
+                        harmony.json = readFixture(directory / (name + "-harmony.json"));
+                        harmony.revision = revision;
+                        draft::IProjectSyncView* denied = nullptr;
+                        assert(harmony.capture(revision, &denied) == kResultFalse && !denied);
+                        assert(routers[1].deliver(queuedEdit) == kResultFalse);
+                        replacementTitle.revision = revision;
+                        replacementTitle.json = redoSources[0].json;
+                        assert(replacementTitle.json != harmony.json);
+                        assert(routers[1].attach(&replacementTitle) == kResultOk);
+                        assert(routers[1].deliver(queuedEdit) == kResultFalse);
+                        second = &replacementTitle;
+                        capturesBeforeReplacement = captures - 1;
+                    } else {
+                        harmony.json = readFixture(directory / (name + "-harmony.json"));
+                        harmony.revision = revision;
                     }
                 }
-                check(redoSources[0], redoSources[1]);
-                for (const auto& source : redoSources) {
-                    const auto minimum = revision == stages[0].revision ? 1 : revision;
-                    assert(source.captures == captures && source.requestedRevision == minimum);
+                check(redoSources[0], *second);
+                if (delayReloadNotice && notice == 11) {
+                    assert(routers[0].deliver(queuedReload[0]) == kResultOk);
+                    assert(routers[1].deliver(queuedReload[1]) ==
+                           (second == &replacementTitle ? kResultFalse : kResultOk));
                 }
+                check(redoSources[0], *second);
+                const auto minimum = revision == stages[0].revision ? 1 : revision;
+                const auto secondMinimum = second == &replacementTitle && revision == 11 ? 1 : minimum;
+                assert(redoSources[0].captures == captures && redoSources[0].requestedRevision == minimum);
+                assert(second->captures == captures - capturesBeforeReplacement && second->requestedRevision == secondMinimum);
+                if (second == &replacementTitle) assert(redoSources[1].captures == capturesBeforeReplacement);
             }
-            for (int index = 0; index < 2; ++index) {
-                assert(routers[index].attach(nullptr) == kResultOk && redoSources[index].refs == 1);
-            }
+            assert(routers[0].attach(nullptr) == kResultOk && redoSources[0].refs == 1);
+            assert(routers[1].attach(nullptr) == kResultOk && second->refs == 1);
         };
         replay(Replay::ordered);
         replay(Replay::delayedNotice);
         replay(Replay::laggingHarmony);
+        replay(Replay::revokeHarmony);
     }
     for (int index = 0; index < 2; ++index) {
         assert(routers[index].attach(nullptr) == kResultOk);

@@ -385,6 +385,8 @@ The replay also queues the reload notice at revision 10 until the scale edit at 
 
 In another replay, the harmony source remains at revision 10 while the title source is ready at revision 11. The title Tool refreshes immediately. The harmony Tool waits for revision 11 even after another revision-10 notice. Once its source catches up, a pending read obtains revision 11 without a fresh notice.
 
+The replay also removes the harmony attachment while its read is pending. The retired source refuses a read even after it catches up. The same Tool can attach to a title view at revision 11. The router drops the queued revision-10 and revision-11 notices of the old grant, and Undo still reaches both active attachments.
+
 ```mermaid
 sequenceDiagram
     participant Host as OSTF host
@@ -426,6 +428,21 @@ sequenceDiagram
     end
     Host-->>Tools: Deliver revision 10 again
     Note over Tools: Keep revision 11 without further reads
+```
+
+```mermaid
+sequenceDiagram
+    participant Host as Reference host
+    participant Harmony as Tool waiting for harmony
+    participant Title as Existing title Tool
+    Host-->>Harmony: Notify revision 11 while harmony is at 10
+    Host-->>Title: Return title at revision 11
+    Host->>Harmony: Revoke the harmony read grant and disconnect
+    Note over Host,Harmony: Refuse old reads and drop queued harmony notices
+    Host->>Harmony: Attach a new title grant at revision 11
+    Harmony->>Host: Read the title from the new grant
+    Host-->>Harmony: Notify Undo at revision 12 under the new grant
+    Host-->>Title: Notify Undo at revision 12 under the existing grant
 ```
 
 ### Verify a queued notice across a subscription change

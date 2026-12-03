@@ -140,4 +140,6 @@ If the scale-edit notice arrives before the delayed reload notice, each Tool rea
 
 If only the harmony source is behind, the title Tool refreshes first. The harmony Tool waits for the latest revision and reads it when the source catches up, without another notice.
 
+If the host revokes harmony during the wait, the Tool can reconnect to a different view at the same revision. The router drops notifications from the revoked grant.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

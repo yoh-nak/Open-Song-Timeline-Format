@@ -77,7 +77,7 @@ The same run replays the JavaScript host's recorded title and harmony views and 
 
 The probe also delivers the scale-edit notice before the queued reload notice. Duplicate and delayed notices do not cause a second capture after the Tools refresh to the scale edit.
 
-The final replay pauses the harmony source at the reload revision while the title source advances. It checks that the harmony Tool waits for the latest revision and completes one capture when its source catches up, without an additional notice.
+The probe pauses the harmony source at the reload revision while the title source advances. One replay lets harmony catch up without another notice. Another revokes the pending attachment and checks that retired notices are dropped before and after connecting the Tool to a title view at the same revision.
 
 ## Run a third-party host adapter
 
