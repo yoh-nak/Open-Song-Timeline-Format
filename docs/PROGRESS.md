@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 録音リージョンのテンポ変更を確認した記録を検証
+
+developの345386d1から、秒位置と無音区間を含むレビュー全体のSHA-256を表示し、利用側が指定したレビューと現時点の結果が一致する場合にだけ受け入れ記録を作る参照操作を追加した。MusicXMLが空白だけ変化した場合、Coreが同じでもManifestが変化した場合、WAV識別子の差を含む10テストが通過した。元ファイルへの変更と候補の生成は行わない。次は受け入れ済みの単一リージョンを、参照を更新したOSTFP候補へ変換する。正式リリースは保留。 [受け入れ記録の作成と検証](../examples/sdk/musicxml-playback/README.md#native-region-tempo-acceptance)
+
 ## 録音を含むOSTFPのテンポ変更を事前に比較
 
 developのeaeef902から、単一のネイティブ録音について、変更前後の秒位置、読み出し終端と無音区間を比較する読み取り専用の参照ツールを追加した。後続テンポを含む場合と120.1 BPMの分数計算、CompやWAVの不一致を拒否する例を含む6テストが通過。CLIでも元のOSTFPが変化しないことを確認した。次はレビュー結果を明示的に承認するときの識別子と更新条件を定義する。保存への適用と正式リリースは保留。 [録音リージョンの事前確認](../examples/sdk/musicxml-playback/README.md#native-region-tempo-review)

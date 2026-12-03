@@ -271,3 +271,18 @@ The report identifies the original OSTFP, embedded Core, MusicXML and WAV by SHA
 | Available source window | The declared range stays `[2000, 10400)`. The old timing reaches frame 10,000 at the region end. The new timing runs out at frame 10,400 and leaves a 207/3460 s tail. |
 
 This review applies to one unmuted native region, one locally bound PCM WAVE asset, static routing and a usable saved tempo at tick 0. Fades, pitch policies, automation, Takes/Comps, additional companion documents and unresolved source claims require separate review. The tool checks the WAVE rate, channels and available frames against the asset declaration. Proceeding with this timing would require an explicit decision to keep the tick and frame anchors and accept the calculated placement and tail. The report does not stage a project or replace its inputs.
+
+<a id="native-region-tempo-acceptance"></a>
+
+## Record acceptance of the reviewed timing
+
+After reviewing the placement and silent tail, pass the displayed `reviewSha256` to record the decision. Use the same source files to verify that record before a later operation.
+
+```sh
+python examples/sdk/musicxml-playback/review_native_region_tempo.py SOURCE.musicxml BASE.ostfp \
+  --accept-review-sha256 REVIEW_SHA256 > acceptance.json
+python examples/sdk/musicxml-playback/review_native_region_tempo.py SOURCE.musicxml BASE.ostfp \
+  --verify-acceptance acceptance.json
+```
+
+The record pins the full review and the OSTFP, embedded Core, MusicXML and WAV bytes. Verification recomputes the report from the current files. A Manifest-only edit or MusicXML reserialization requires a fresh review even if the proposed BPM is unchanged. This record binds the decision to reviewed content. The application owns user identity and authorization. The reference tool verifies acceptance without writing an OSTFP or publishing a candidate.

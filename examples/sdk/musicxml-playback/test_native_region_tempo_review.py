@@ -2,9 +2,12 @@
 
 import unittest
 
+from ostf_sdk import replace_candidate_package_title_and_reissue_evidence
+
 from check_native_region_tempo import make_recording_project, recorded_wav
 from read_initial_tempo import TempoError
-from review_native_region_tempo import review_native_region_tempo
+from review_native_region_tempo import accept_native_region_tempo, review_native_region_tempo, verify_native_region_acceptance
+from stage_ostfp_initial_tempo import LIMITS
 from test_ostfp_tempo_stage import XML, digest
 
 
@@ -63,6 +66,42 @@ class NativeRegionTempoReviewTest(unittest.TestCase):
         with self.assertRaises(TempoError) as error:
             review_native_region_tempo(XML, package)
         self.assertEqual(error.exception.code, "recording-wave")
+
+    def test_acceptance_pins_the_complete_timing_and_original_inputs(self):
+        package, _ = make_recording_project(120, recorded_wav())
+        preview = review_native_region_tempo(XML, package)
+        record = accept_native_region_tempo(XML, package, preview["reviewSha256"])
+        self.assertEqual(record["decision"], "accept-reviewed-timing")
+        self.assertEqual(record["wavSha256"], preview["region"]["wavSha256"])
+        self.assertEqual(verify_native_region_acceptance(XML, package, record), preview)
+
+    def test_musicxml_byte_change_invalidates_acceptance_even_with_the_same_tempo(self):
+        package, _ = make_recording_project(120, recorded_wav())
+        digest_before = review_native_region_tempo(XML, package)["reviewSha256"]
+        with self.assertRaises(TempoError) as error:
+            accept_native_region_tempo(XML + b"\n", package, digest_before)
+        self.assertEqual(error.exception.code, "review-changed")
+
+    def test_manifest_only_edit_retires_prior_acceptance(self):
+        package, _ = make_recording_project(120, recorded_wav())
+        preview = review_native_region_tempo(XML, package)
+        record = accept_native_region_tempo(XML, package, preview["reviewSha256"])
+        renamed = replace_candidate_package_title_and_reissue_evidence(
+            package, LIMITS, "Changed OSTFP title", {}, LIMITS.max_expanded_bytes,
+        )["output"].copy_bytes()
+        self.assertEqual(review_native_region_tempo(XML, renamed)["baseSha256"], record["baseSha256"])
+        with self.assertRaises(TempoError) as error:
+            verify_native_region_acceptance(XML, renamed, record)
+        self.assertEqual(error.exception.code, "review-changed")
+
+    def test_missing_decision_and_incorrect_wav_pin_are_rejected(self):
+        package, _ = make_recording_project(120, recorded_wav())
+        preview = review_native_region_tempo(XML, package)
+        record = accept_native_region_tempo(XML, package, preview["reviewSha256"])
+        for replacement, code in [({"decision": None}, "invalid-acceptance"), ({"wavSha256": "0" * 64}, "review-changed")]:
+            with self.subTest(code=code), self.assertRaises(TempoError) as error:
+                verify_native_region_acceptance(XML, package, record | replacement)
+            self.assertEqual(error.exception.code, code)
 
 
 if __name__ == "__main__":
