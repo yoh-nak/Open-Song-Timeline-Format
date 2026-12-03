@@ -197,4 +197,6 @@ In the SQLite reference test, an existing reader sees the previous OSTFP and no 
 
 The example also submits the same save from two prepared processes. The storage revision advances once and both processes receive that saved revision. Reusing the operation ID for different OSTFP bytes returns `SDK.IDEMPOTENCY_CONFLICT` and preserves the saved package.
 
+When the writers start with an unused shared ID and different OSTFPs, only one Save succeeds. Only that package matches the resulting receipt.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

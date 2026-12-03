@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 未使用の保存操作IDに異なるOSTFPが届く場合を検証
+
+developのe3dc42adから、同じ操作IDと保存改訂を使うNodeとPythonのプロセスに、それぞれ異なる有効なOSTFPを準備させ、同時に保存を開始した。片方だけが確定し、もう片方は `SDK.IDEMPOTENCY_CONFLICT` になった。保存改訂は1回だけ進み、確定したOSTFPのバイト列だけが保存記録と一致した。Windows VST3の音声付きOSTFPとCore単体が通過した。第三者DAWは未検証で、正式リリースは保留。次は `examples/sdk/tools-editing/project-sync-saved.mjs` にWALモード専用のSQLiteを用意し、読み取り中に保存が確定した場合の読み取り結果を比較する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## 同じ保存操作が2つのプロセスから届く場合を検証
 
 developの3a668487から、NodeとPythonの保存プロセスを両方準備してから、同じ操作ID、保存改訂、OSTFPで保存を開始する参照試験を追加した。両方に同じ保存改訂が返り、保存改訂は1回だけ進んだ。続いて、同じ操作IDで異なる有効なOSTFPを渡すと両SDKが `SDK.IDEMPOTENCY_CONFLICT` を返し、保存済みのZIPと記録は維持された。Windows VST3の音声付きOSTFPとCore単体の試験が通過した。WALモードと第三者DAWは未検証で、正式リリースは保留。次は `examples/sdk/tools-editing/project-sync-saved.mjs` の `verifyConcurrentSaveReplay` で、未使用の操作IDに対し異なる2つのOSTFPが同時に届いた場合を検証する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

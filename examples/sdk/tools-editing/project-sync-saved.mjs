@@ -476,11 +476,11 @@ async function verifyConcurrentSaveReplay(database, storage, baseline, proposed,
     ? [python, fileURLToPath(new URL("./project_sync_reload.py", import.meta.url)), "--write-checkpoint"]
     : nodeWriter;
 
-  async function runWriters(requests, checkBeforeWrite) {
+  async function runWriters(target, requests, checkBeforeWrite) {
     const children = requests.map(([[command, ...args], source]) => {
       let child;
       const result = new Promise(resolveWriter => {
-        child = execFile(command, [...args, database, key, revision, source, operationId],
+        child = execFile(command, [...args, database, target.key, target.revision, source, target.operationId],
           { encoding: "utf8", timeout: 20_000 }, (error, stdout) => resolveWriter({ error, stdout }));
       });
       child.stdin.on("error", () => { /* The process result carries the failure. */ });
@@ -506,21 +506,45 @@ async function verifyConcurrentSaveReplay(database, storage, baseline, proposed,
     }));
   }
 
+  const target = { key, revision, operationId };
   const fetchReceipt = () => storage.readSaveReceipt(key, revision, proposed, operationId);
-  const identical = await runWriters([[nodeWriter, proposedPath], [pythonWriter, proposedPath]], async () => {
+  const identical = await runWriters(target, [[nodeWriter, proposedPath], [pythonWriter, proposedPath]], async () => {
     assert.equal((await storage.read(key)).revision, revision);
     assert.equal(await fetchReceipt(), undefined);
   });
   const saved = { state: "saved", revision: String(BigInt(revision) + 1n) };
   assert.deepEqual(identical, [saved, saved]);
   assert.deepEqual(await fetchReceipt(), saved);
-  const conflicting = await runWriters([[nodeWriter, changedPath], [pythonWriter, changedPath]]);
+  const conflicting = await runWriters(target, [[nodeWriter, changedPath], [pythonWriter, changedPath]]);
   const conflict = { code: "SDK.IDEMPOTENCY_CONFLICT" };
   assert.deepEqual(conflicting, [conflict, conflict]);
   const checkpoint = await storage.read(key);
   assert.equal(checkpoint.revision, saved.revision);
   assert.deepEqual(checkpoint.bytes.copyBytes(), proposed.copyBytes());
   assert.deepEqual(await fetchReceipt(), saved);
+
+  const raceKey = "concurrent-different-save";
+  const raceOperationId = "contended-title-save";
+  const seeded = await storage.replace(raceKey, undefined, baseline);
+  assert.equal(seeded.state, "saved");
+  const raceTarget = { key: raceKey, revision: seeded.revision, operationId: raceOperationId };
+  const candidates = [proposed, changed];
+  const replies = await runWriters(raceTarget, [[nodeWriter, proposedPath], [pythonWriter, changedPath]], async () => {
+    assert.equal(await storage.readSaveReceipt(raceKey, seeded.revision, proposed, raceOperationId), undefined);
+  });
+  const winner = replies.findIndex(reply => reply.state === "saved");
+  assert.notEqual(winner, -1);
+  const loser = 1 - winner;
+  const winningReceipt = { state: "saved", revision: String(BigInt(seeded.revision) + 1n) };
+  assert.deepEqual(replies[winner], winningReceipt);
+  assert.deepEqual(replies[loser], conflict);
+  assert.deepEqual(await storage.readSaveReceipt(raceKey, seeded.revision, candidates[winner], raceOperationId),
+    winningReceipt);
+  await assert.rejects(storage.readSaveReceipt(raceKey, seeded.revision, candidates[loser], raceOperationId),
+    error => error instanceof SdkError && error.diagnostic.code === conflict.code);
+  const winningCheckpoint = await storage.read(raceKey);
+  assert.equal(winningCheckpoint.revision, winningReceipt.revision);
+  assert.deepEqual(winningCheckpoint.bytes.copyBytes(), candidates[winner].copyBytes());
 }
 
 async function verifyReconnectedProposal(storage, artifact, descriptor, invokeProbe) {
@@ -1248,6 +1272,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: an identical OSTFP saved by another operation left the interrupted operation unconfirmed and its stale retry conflicted");
     console.log("PASS: a reader saw the previous OSTFP and no receipt during commit contention; both appeared after commit and neither after rollback");
     console.log("PASS: independent writers replayed the same Save once and rejected different OSTFP bytes under its operation ID");
+    console.log("PASS: competing OSTFPs under a fresh shared operation ID produced one saved package and one conflict");
     console.log("PASS: explicit conflict reload restored the saved velocity and let the original host save a later title");
     console.log("PASS: a separate reader recovered the reopened host's earlier receipt without changing the latest package");
     console.log("PASS: native title and note Tools captured the handoff reload and later edit once each; failed operations and Saves caused no capture");

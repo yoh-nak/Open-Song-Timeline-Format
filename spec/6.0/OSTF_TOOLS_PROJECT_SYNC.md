@@ -471,6 +471,8 @@ sequenceDiagram
     Note over Store: Preserve revision N+1, the saved OSTFP and receipt X
 ```
 
+The fixture also releases two prepared writers with different valid OSTFPs and a previously unused shared operation ID. The first successful transaction binds the ID to its proposed bytes. The second writer receives `SDK.IDEMPOTENCY_CONFLICT`. The stored ZIP matches the winning request exactly, and receipt lookup with the other request's bytes returns the same conflict.
+
 ```mermaid
 sequenceDiagram
     participant Reader as Existing read connection
