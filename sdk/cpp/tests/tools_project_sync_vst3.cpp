@@ -964,6 +964,7 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                             {"retry-conflict-reloaded", 6, 6}, {"retry-conflict-edited", 7, 7}, {"retry-conflict-saved", 7, 0},
                             {"retry-conflict-undo", 8, 8}, {"retry-conflict-undo-save", 8, 0},
                             {"retry-conflict-redo", 9, 9}, {"retry-conflict-redo-save", 9, 0},
+                            {"retry-conflict-velocity-denied", 9, 0},
                             {"retry-conflict-velocity", 10, 10}, {"retry-conflict-velocity-save", 10, 0},
                         };
                         for (const auto& next : reopenedStages) {

@@ -450,9 +450,11 @@ try {
               const staleRedoId = "stale-retry-conflict-redo-overwrite";
               assert.deepEqual(await store.replace(key, saved.revision, intervening.bytes, staleRedoId), { state: "conflict" });
               assert.equal(await store.readSaveReceipt(key, saved.revision, intervening.bytes, staleRedoId), undefined);
-              const { operationId, change } = followup.velocityEdit;
+              const { operationId, change, expectedIdentity } = followup.velocityEdit;
               const velocityOperation = "edit-note-velocity";
+              let velocityEditCalls = 0;
               const editor = session.join("notes", new Map([[velocityOperation, async (item, payload) => {
+                velocityEditCalls++;
                 const edited = await writeOstfpNoteVelocities(item.copyBytes(), await item.identify(), limits,
                   { trackId: witness.trackId, clipId: witness.clipId }, [witness.noteId],
                   parseDraftVelocityChanges(payload.copyBytes()), { candidate: true });
@@ -462,7 +464,22 @@ try {
               const readNote = revision =>
                 JSON.parse(Buffer.from(session.read(editor.subscriptionId, revision).view.copyBytes())).notes[0];
               const before = readNote(9);
-              assert.equal(await session.apply(editor.subscriptionId, 9, operationId, velocityOperation, encode([change])), 10);
+              const payload = encode([change]);
+              const applyVelocity = id => session.apply(id, 9, operationId, velocityOperation, payload);
+              await assert.rejects(applyVelocity(subscriptions["note-pitch"].id),
+                error => error instanceof SdkError && error.diagnostic.code === "SDK.INVALID_ARGUMENT");
+              assert.equal(velocityEditCalls, 0);
+              assert.equal(session.savedRevision, 9);
+              assert.equal(session.revision, 9);
+              assert.deepEqual(session.exportSnapshot().artifact.copyBytes(), redone.bytes.copyBytes());
+              assert.deepEqual(readNote(9), before);
+              const current = await store.read(key);
+              assert.equal(current.revision, redone.revision);
+              assert.deepEqual(current.bytes.copyBytes(), redone.bytes.copyBytes());
+              assert.equal(await store.readSaveReceipt(key, redone.revision, expectedIdentity, operationId), undefined);
+              captureWalStage("retry-conflict-velocity-denied", 9);
+              assert.equal(await applyVelocity(editor.subscriptionId), 10);
+              assert.equal(velocityEditCalls, 1);
               assert.deepEqual(readNote(10), { ...before, velocity: change.after });
               captureWalStage("retry-conflict-velocity", 9);
               activeOperationId = operationId;

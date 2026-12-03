@@ -254,4 +254,6 @@ Rehacer restaura byte por byte el OSTFP editado con otro recibo. Una escritura b
 
 Un editor de notas con su propio permiso cambia la velocidad de la nota seleccionada. El editor ve el valor nuevo y la herramienta que solo recibe la altura vuelve a leer la misma altura en la nueva revisión. El proyecto conserva el WAV original byte por byte y el guardado genera un recibo propio. [Diagrama de secuencia](../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
 
+Si la misma propuesta llega primero desde la suscripción de solo altura, se rechaza antes de ejecutar la edición. El proyecto conserva la revisión guardada de Rehacer y el editor de notas puede enviar el mismo ID de propuesta.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

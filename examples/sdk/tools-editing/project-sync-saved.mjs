@@ -531,7 +531,7 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
   const intervening = { path: join(workspace, "wal-retry-intervening.ostfp"), operationId: "wal-save-between-retries",
     followup: { title: finalTitle, operationId: "wal-save-after-retry-conflict", expectedIdentity: finalIdentity,
       undoOperationId: "wal-save-undo-after-retry-conflict", redoOperationId: "wal-save-redo-after-retry-conflict",
-      velocityEdit } };
+      velocityEdit: { ...velocityEdit, expectedIdentity: velocityIdentity } } };
   await writeFile(intervening.path, interveningEdit.copyBytes(), { flag: "wx" });
   let earlierTrace;
   try {
@@ -777,7 +777,7 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
       assert.deepEqual(retryReport.walTrace.slice(0, commonStageCount), reopened.walTrace.slice(0, -1));
       const [rejected, ...recovery] = retryReport.walTrace.slice(commonStageCount);
       assert.deepEqual(rejected, { ...reopened.walTrace.at(-1), name: "conflict-resumed-retry-denied" });
-      assert.equal(recovery.length, 9);
+      assert.equal(recovery.length, 10);
       for (const stage of [rejected, ...recovery]) {
         const prefix = join(walTrace, "reopened-" + stage.name);
         await writeFile(prefix + "-revision.txt", String(stage.revision), { flag: "wx" });
@@ -1623,7 +1623,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: a rolled-back receipt write after WAL recovery kept the working edit, and the same Save succeeded once on retry");
     console.log("PASS: an intervening writer after WAL rollback blocked the stale retry without a receipt or native view refresh");
     console.log("PASS: after retry conflict the host explicitly reloaded the intervening WAL Save, then saved a fresh edit against it");
-    console.log("PASS: after WAL recovery and Redo, a separate note editor saved velocity while the VST3 pitch view and bound WAV were preserved");
+    console.log("PASS: the pitch-only grant refused velocity without a write or capture, then the same proposal saved via the note editor and preserved the WAV");
     console.log("PASS: saved Undo restored the intervening OSTFP exactly under a distinct receipt and refused a write against its older revision");
     console.log("PASS: saved Redo restored the recovery edit under a distinct receipt and refused a write against its older matching revision");
     console.log("PASS: independent writers replayed the same Save once and rejected different OSTFP bytes under its operation ID");

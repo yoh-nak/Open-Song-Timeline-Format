@@ -810,12 +810,16 @@ Redo restores the revision-7 edit's exact OSTFP, including the original WAV, at 
 
 A separate note editor then changes the selected note's velocity at project revision 10. The pitch-only Tool refreshes its authorized view, which contains only the same pitch. The editor reads the new velocity. The Save keeps the exact bound WAV and uses its own receipt against the storage revision from Redo.
 
+The reference sends the same proposal through the pitch-only subscription first. Both hosts reject it before running the edit handler. Project revision 9, the saved checkpoint and the existing views stay intact. There is no new notice or receipt, and the same proposal ID remains usable by the authorized note editor.
+
 ```mermaid
 sequenceDiagram
     participant Editor as Note editor
     participant Host as Reference host
     participant Pitch as Pitch-only Tool
     participant Store as SQLite checkpoint
+    Pitch->>Host: Submit the velocity proposal at revision 9
+    Host-->>Pitch: Reject the edit under the read-only grant
     Editor->>Host: Change the selected note velocity at revision 9
     Host-->>Editor: Revision 10 with the changed velocity
     Host-->>Pitch: Notify revision 10

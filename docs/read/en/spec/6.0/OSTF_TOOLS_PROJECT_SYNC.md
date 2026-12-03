@@ -247,4 +247,6 @@ Redo restores the edited OSTFP byte for byte under another receipt. A write base
 
 A separate note editor changes the selected note's velocity. The editor sees the new value, and the pitch-only Tool refreshes to the same pitch at the new revision. The project keeps the exact WAV and records this Save separately. [Sequence diagram](../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
 
+The same proposal sent first through the pitch-only subscription is rejected before the edit handler runs. The project stays at the saved Redo revision, and the note editor can still submit the same proposal ID.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

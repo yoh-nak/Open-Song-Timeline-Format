@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 音程のみの権限からのベロシティ編集を拒否
+
+developの243fcd60から、同じベロシティ変更を先に音程のみの購読から送った。NodeとPythonの両ホストは編集処理を呼び出す前に拒否し、改訂9と保存済みOSTFPを保持した。新しい保存記録もWindows VST3の再取得も発生しなかった。同じ提案IDと内容をノート編集権限から送ると一度だけ適用・保存された。Windowsで音声付きOSTFPとCore単体の参照試験が通過した。第三者DAWは未検証。正式リリースは保留。次は `examples/sdk/tools-editing/project-sync-saved.mjs` の保存試験で、別プロセスが最終OSTFPを開き、権限別の情報と保存記録を照合する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## 競合復旧後のベロシティ編集と音程のみの購読を照合
 
 developの2e8fac95から、音声付きOSTFPの参照試験を進めた。NodeとPythonでRedo保存後に別のノート編集権限を追加し、選択したノートのベロシティを90から75に変更した。音程だけを購読するWindows VST3のToolは編集で一度だけ読み直し、同じ音程だけを受け取った。両SDKが保存したOSTFPのバイト列は一致し、WAVと文書の参照関係を保持した。Redoの保存改訂を基準に今回の保存記録を照合できた。Windowsで音声付きOSTFPとCore単体の参照試験が通過した。第三者DAWは未検証。正式リリースは保留。次は `examples/sdk/tools-editing/project-sync-reopen.mjs` と `project_sync_reload.py` で、同じ編集を音程のみの購読から送ると拒否され、編集権限からは適用できることを検証する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

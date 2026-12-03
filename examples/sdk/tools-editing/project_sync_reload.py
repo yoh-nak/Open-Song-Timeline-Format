@@ -497,8 +497,11 @@ def reopen_velocity(database, key, witness):
                                     velocity_edit = followup["velocityEdit"]
                                     change = velocity_edit["change"]
                                     velocity_operation = "edit-note-velocity"
+                                    velocity_edit_calls = 0
 
                                     def edit_velocity(item, payload):
+                                        nonlocal velocity_edit_calls
+                                        velocity_edit_calls += 1
                                         return sdk.write_ostfp_note_velocities(
                                             item.copy_bytes(), item.identify(), LIMITS,
                                             track_id=witness["trackId"], clip_id=witness["clipId"],
@@ -513,8 +516,25 @@ def reopen_velocity(database, key, witness):
 
                                     before = read_note(9)
                                     active_operation_id = velocity_edit["operationId"]
-                                    assert session.apply(editor.subscription_id, 9, active_operation_id,
-                                                         velocity_operation, encode([change])) == 10
+                                    payload = encode([change])
+
+                                    def apply_velocity(subscription_id):
+                                        return session.apply(subscription_id, 9, active_operation_id, velocity_operation, payload)
+
+                                    expect_sdk_error("SDK.INVALID_ARGUMENT",
+                                                     lambda: apply_velocity(subscriptions["note-pitch"]["id"]))
+                                    assert velocity_edit_calls == 0
+                                    assert session.revision == session.saved_revision == 9
+                                    assert session.export_snapshot()[1] == restored_redo.bytes
+                                    assert read_note(9) == before
+                                    assert storage.read(key) == restored_redo
+                                    identity = velocity_edit["expectedIdentity"]
+                                    expected_identity = sdk.ArtifactIdentity(identity["sha256"], identity["byteLength"])
+                                    assert storage.read_save_receipt(
+                                        key, restored_redo.revision, expected_identity, active_operation_id) is None
+                                    capture_wal_stage("retry-conflict-velocity-denied", 9)
+                                    assert apply_velocity(editor.subscription_id) == 10
+                                    assert velocity_edit_calls == 1
                                     assert read_note(10) == {**before, "velocity": change["after"]}
                                     capture_wal_stage("retry-conflict-velocity", 9)
                                     assert session.save() == 10
