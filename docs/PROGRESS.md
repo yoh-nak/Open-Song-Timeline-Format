@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 別プロジェクトのVST3 Toolに通知が混ざらないことを確認
+
+developの5f415dd0から、音声付きOSTFPのWindows参照試験に、別のOSTFPセッションに接続する3つ目のVST3 Toolを追加した。2つのプロジェクトの通知を相手側の処理へ渡しても拒否され、JavaScript側でも別の購読の表示データを拒否した。3つ目のToolは自分のプロジェクトの編集でだけ表示を更新し、元の2つのToolは追加で取得しなかった。LLVM-MinGWでプローブを再ビルドし、C++単体、Windows VST3、Core単体と音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は、各プロジェクトの通知が前後して届く場合も取得先の改訂が戻らないことを検証する。 [図と参照コード](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
 ## C++参照ホストでToolごとの通知振り分けを共通化
 
 developの13d575e4から、`sdk/cpp/tests/tools_project_sync_reference_host.hpp` に、Toolごとに保留通知を接続へ紐付ける参照処理を追加した。別Tool宛て、旧接続宛て、切断中の通知を破棄し、接続変更に失敗しても元の接続を維持した。Windows VST3の試験では、一方の閲覧範囲を差し替えても、もう一方に宛てた有効な通知が届いた。LLVM-MinGWでプローブを再ビルドし、C++単体、Windows VST3、Core単体と音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は別プロジェクトにつないだ3つ目のネイティブToolを追加し、通知が混ざらないことを照合する。 [図と参照コード](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)

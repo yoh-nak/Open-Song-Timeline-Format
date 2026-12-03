@@ -32,8 +32,8 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "13d575e4",
-    "status": "ostfp-native-notice-router-verified",
+    "baseCommit": "5f415dd0",
+    "status": "ostfp-native-cross-project-notice-isolation-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
     "verification": "JavaScript and Python SQLite examples verified explicit reload from the same storage, refusal of unsaved and stale revisions, no-op reload, projection failure preservation, notification of changed views, clearing Undo history, rejection of previously applied proposals and the next conditional save using the reloaded baseline. The native OSTFP conflict and cross-process examples also passed. Native DAW and plain-file save recovery remain open.",
     "ostfpReloadVerification": "JavaScript and Python independently reloaded an audio-bearing OSTFP, saved using the observed SQLite revision, adopted a newer storage revision for identical bytes without a project notice, and retained the local edit and winning package after a competing write. All ZIP member names and contents matched across both bindings for the saved, unsaved and winning artifacts.",
@@ -56,7 +56,8 @@
     "ostfpNativeGrantReplacementVerification": "The Windows reference host revoked the note source after OSTFP reload, dropped its queued notice at the same revision, and attached a section source to the same fixture Tool. The SDK client rejected the old subscription's snapshot and the section grant could not edit the title. The unchanged title Tool and the section Tool advanced on the edit without recapturing on Save.",
     "ostfpNativeReconnectVerification": "After saving, the Windows fixture detached the section Tool and then reattached it to the SQLite-reopened OSTFP session at revision 1. An old higher-revision notice was dropped, and the former source refused new captures. The JavaScript client rejected the old subscription and notice. The title Tool did not reconnect or recapture.",
     "ostfpNativeNoticeRoutingVerification": "The reusable C++ reference router stamps each queued notice with an attachment token and forwards it only to that Tool's current attachment. C++ and Windows VST3 checks covered unrelated Tool tokens, a failed attach retaining the earlier attachment, detachment/reconnect with delayed notices, and a valid queued notice surviving the other Tool's grant change.",
-    "next": "Run the same reference router with a third Windows VST3 Tool attached to an unrelated project and verify that neither project's queued notices advance views in the other project."
+    "ostfpNativeSeparateProjectVerification": "A third Windows VST3 fixture Tool read a different OSTFP through a separate session. Both projects' routers rejected the other's notices, the JavaScript client rejected the unrelated reply, and the third Tool refreshed only for its own edit. The two main-project Tools retained their cached scoped views.",
+    "next": "Exercise a mixed, out-of-order queue from the independent OSTFP sessions. Verify that repeated current-attachment notices coalesce to the latest permissible revision without reviving superseded attachments."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",

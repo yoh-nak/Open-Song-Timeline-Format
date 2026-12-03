@@ -303,6 +303,8 @@ sequenceDiagram
     B-->>Queue: Forward to Tool B
 ```
 
+The audio-bearing OSTFP test also attaches a third VST3 Tool to a separate OSTFP session. The host tries routing notices in both directions between projects. The other project's Tool keeps its current view and capture count. The third Tool refreshes once on its own title edit, and the two Tools in the first project keep their existing views.
+
 [C++ reference host helper](../../sdk/cpp/tests/tools_project_sync_reference_host.hpp)
 
 ### Verify a queued notice across a subscription change

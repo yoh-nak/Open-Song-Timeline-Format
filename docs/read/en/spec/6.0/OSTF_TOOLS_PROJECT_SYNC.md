@@ -106,4 +106,6 @@ Reopening the saved OSTFP starts a new subscription at revision 1. The Windows h
 
 The native reference host now routes queued notices through one router per Tool. A notice for another Tool or a former attachment is dropped even at the same revision. [Native notice routing](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
 
+The Windows fixture also opens a third Tool on an unrelated OSTFP. Notifications in either direction are rejected by the other project's routers.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

@@ -113,4 +113,6 @@ Windows VST3の参照試験では、再読込後に一方のToolの閲覧範囲�
 
 ネイティブ参照ホストでは、Toolごとに通知を振り分けます。改訂番号が同じでも、別のToolや以前の接続宛ての通知は破棄します。 [ネイティブ通知の振り分け](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
 
+Windows VST3の参照試験では、3つ目のToolを別のOSTFPに接続し、双方のプロジェクトの通知が混ざらないことを確認します。
+
 `--python` を付けると、Pythonの編集中に別のJavaScript管理役が先に保存します。Pythonは競合を検知し、明示的な破棄と再読込の後、新しい改訂を条件に保存します。新しいJavaScript管理プロセスがZIP、変更されていないWAV、3件の保存記録と、拒否された操作の記録がないことを確認します。

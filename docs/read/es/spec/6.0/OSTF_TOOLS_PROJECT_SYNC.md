@@ -113,4 +113,6 @@ El OSTFP guardado se vuelve a abrir en una nueva suscripción a partir de la rev
 
 El anfitrión nativo de referencia usa un enrutador por Tool. Descarta avisos dirigidos a otro Tool o a una conexión anterior, incluso si la revisión coincide. [Enrutamiento de avisos nativos](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
 
+La prueba de Windows también abre un tercer Tool en un OSTFP distinto. Los enrutadores de ambos proyectos rechazan los avisos del otro.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

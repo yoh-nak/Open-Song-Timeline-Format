@@ -205,14 +205,17 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
     Vst::IComponent* components[2]{};
     draft::IProjectSyncTool* tools[2]{};
     Source sources[2];
-    for (int index = 0; index < 2; ++index) {
-        sources[index].json = views.initialHarmony;
+    const auto createTool = [&](Vst::IComponent*& component, draft::IProjectSyncTool*& tool) {
         void* raw = nullptr;
         assert(factory->createInstance(info.cid, INLINE_UID_OF(Vst::IComponent), &raw) == kResultOk);
-        components[index] = static_cast<Vst::IComponent*>(raw);
-        assert(components[index]->initialize(nullptr) == kResultOk);
-        assert(components[index]->queryInterface(draft::project_sync_tool_iid, &raw) == kResultOk);
-        tools[index] = static_cast<draft::IProjectSyncTool*>(raw);
+        component = static_cast<Vst::IComponent*>(raw);
+        assert(component->initialize(nullptr) == kResultOk);
+        assert(component->queryInterface(draft::project_sync_tool_iid, &raw) == kResultOk);
+        tool = static_cast<draft::IProjectSyncTool*>(raw);
+    };
+    for (int index = 0; index < 2; ++index) {
+        sources[index].json = views.initialHarmony;
+        createTool(components[index], tools[index]);
     }
     ProjectNoticeRouter routers[] = {ProjectNoticeRouter(*tools[0]), ProjectNoticeRouter(*tools[1])};
     for (int index = 0; index < 2; ++index) {
@@ -382,6 +385,39 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
         check(reloadSources[0], freshSections);
         assert(reloadSources[0].captures == 4 && reboundSections.captures == 2);
         assert(freshSections.captures == 1 && freshSections.requestedRevision == 1);
+
+        Vst::IComponent* unrelatedComponent = nullptr;
+        draft::IProjectSyncTool* unrelatedTool = nullptr;
+        createTool(unrelatedComponent, unrelatedTool);
+        Source unrelatedSource;
+        unrelatedSource.revision = readRevision(directory / "unrelated-before-revision.txt");
+        unrelatedSource.json = readFixture(directory / "unrelated-before-title.json");
+        const auto unrelatedInitial = unrelatedSource.json;
+        ProjectNoticeRouter unrelated(*unrelatedTool);
+        assert(unrelated.attach(&unrelatedSource) == kResultOk);
+        assert(draft::readToolProposal(*unrelatedComponent, request, observed) == kResultOk);
+        assert(observed == unrelatedInitial && unrelatedSource.captures == 1);
+
+        const auto mainNotice = routers[0].stamp(editedRevision);
+        assert(unrelated.deliver(mainNotice) == kResultFalse);
+        unrelatedSource.revision = readRevision(directory / "unrelated-edited-revision.txt");
+        unrelatedSource.json = readFixture(directory / "unrelated-edited-title.json");
+        assert(unrelatedSource.json != unrelatedInitial && unrelatedSource.json != reloadSources[0].json);
+        const auto unrelatedNotice = unrelated.stamp(unrelatedSource.revision);
+        assert(routers[0].deliver(unrelatedNotice) == kResultFalse);
+        assert(routers[1].deliver(unrelatedNotice) == kResultFalse);
+        assert(draft::readToolProposal(*unrelatedComponent, request, observed) == kResultOk);
+        assert(observed == unrelatedInitial && unrelatedSource.captures == 1);
+        assert(unrelated.deliver(unrelatedNotice) == kResultOk);
+        assert(draft::readToolProposal(*unrelatedComponent, request, observed) == kResultOk);
+        assert(observed == unrelatedSource.json && unrelatedSource.captures == 2);
+        assert(unrelatedSource.requestedRevision == unrelatedSource.revision);
+        check(reloadSources[0], freshSections);
+        assert(reloadSources[0].captures == 4 && freshSections.captures == 1);
+        assert(unrelated.attach(nullptr) == kResultOk && unrelatedSource.refs == 1);
+        unrelatedTool->release();
+        assert(unrelatedComponent->terminate() == kResultOk);
+        unrelatedComponent->release();
     }
     for (int index = 0; index < 2; ++index) {
         assert(routers[index].attach(nullptr) == kResultOk);
