@@ -157,4 +157,6 @@ Si el anfitrión rechaza el cambio a un ámbito desconocido, el permiso original
 
 Las herramientas VST3 conservan sus vistas cuando falla la sustitución. Cada herramienta lee una vez tras la edición y otra tras deshacer.
 
+Cuando llega primero el aviso de deshacer, cada herramienta lee la revisión 14 una vez, aunque coincida con la vista de la revisión 12. El aviso de edición retrasado no hace retroceder la vista.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

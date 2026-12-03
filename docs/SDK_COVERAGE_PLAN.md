@@ -120,6 +120,8 @@ If an unknown read scope causes replacement to fail, both examples keep the orig
 
 The native replay retains the Tool attachments after the rejected scope replacement. They capture one view for the next committed edit and one for Undo, with no capture for the rejected switch or either Save.
 
+When Undo at revision 14 is delivered before the revision-13 edit notice, the Tools capture revision 14 once even though its view matches revision 12. Delayed revision-13 notices cause no further capture.
+
 The local Node.js IPC example verifies that independent editor and effect clients reject old views while retaining their read scopes. After a conditional Save, a new manager reopens the exact audio-bearing OSTFP and issues fresh subscriptions. [Independent participant example](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
 
 The optional cross-language exercise opens the JavaScript checkpoint in Python. A competing JavaScript save blocks Python's stale attempt. Python discards and reloads with manager approval, then saves against the newer storage revision. A new JavaScript manager verifies the three committed Save receipts, the absent receipt for the rejected Save, title and timing views, and the archive and resolved WAV identities. [Cross-language handoff](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)

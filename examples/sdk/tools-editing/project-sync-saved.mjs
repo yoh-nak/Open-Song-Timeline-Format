@@ -692,6 +692,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: retired edit and read-only sections grants rejected the pending native proposal before any edit or write");
     console.log("PASS: failed scope replacement preserved the old edit grant and its proposal; one Save and Undo restored the exact checkpoint");
     console.log("PASS: the rejected switch required no VST3 capture; the subsequent edit and Undo each refreshed the open Tools once");
+    console.log("PASS: a late edit notice after Undo caused no extra capture even though the restored view matched the earlier bytes");
     console.log("PASS: both VST3 Tools captured once per committed Redo, reload, edit and Undo, and never during Save or conflict");
     console.log("PASS: delayed and duplicate reload/edit notices caused one capture at the latest revision in both VST3 Tools");
     console.log("PASS: a lagging harmony view stayed pending while the title refreshed, then caught up without another notice");

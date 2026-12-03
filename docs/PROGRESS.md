@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Undoの通知が編集より先に届いたときの取得を確認
+
+developの6f0fb532から、編集の改訂13を保留し、Undoの改訂14を先にVST3へ通知した。復元した表示内容は改訂12と同じだったが、各Toolは改訂14を1回取得した。取得の前後に改訂13の通知を渡しても追加取得はなかった。両SDKの記録を使用し、曲名・和声の購読を継続する場合と、和声をセクション購読に切り替えた場合の両方を検証した。Windowsプローブの再ビルド、Core単体、音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は通知に加え、遅れて返る旧改訂のビュー自体を拒否することを確認する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## 購読切り替え失敗後の編集とUndoをVST3で再生
 
 developの083354d9から、JavaScriptとPythonの通知記録を15段階に拡張した。未定義の購読範囲への切り替え拒否と保存では、Windows VST3 Toolの追加取得はなかった。既存の購読を通じて改訂13の編集と改訂14のUndoを知らせると、各Toolが対応するビューを1回ずつ取得した。曲名・和声と、切り替え済みのセクションの経路を確認した。Windowsプローブの再ビルドと音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は編集とUndoの通知を逆順で届け、内容が元に戻っていても新しい改訂を1回取得することを確認する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

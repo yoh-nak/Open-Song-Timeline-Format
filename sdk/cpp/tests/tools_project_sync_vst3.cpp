@@ -543,12 +543,14 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
             {"retained-undo", 14, 14}, {"retained-undo-save", 14, 0},
         };
         enum class Replay { ordered, delayedNotice, laggingHarmony, revokeHarmony };
-        const auto replay = [&](Replay mode) {
+        const auto replay = [&](Replay mode, bool delayRetainedEdit = false) {
             const bool delayReloadNotice = mode != Replay::ordered;
             Source redoSources[2];
             Source replacementSections;
             Source* second = &redoSources[1];
             decltype(routers[0].stamp(1)) queuedReload[2]{};
+            decltype(routers[0].stamp(1)) queuedEdit[2]{};
+            std::string beforeEdit[2];
             int captures = 1;
             int capturesBeforeReplacement = 0;
             for (const auto& stage : stages) {
@@ -574,6 +576,20 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                     for (int index = 0; index < 2; ++index) queuedReload[index] = routers[index].stamp(notice);
                     continue;
                 }
+                if (delayRetainedEdit && name == "rejected-switch") {
+                    beforeEdit[0] = redoSources[0].json;
+                    beforeEdit[1] = second->json;
+                }
+                if (delayRetainedEdit && revision == 13) {
+                    if (notice) {
+                        assert(readFixture(directory / "retained-edit-harmony.json") !=
+                               readFixture(directory / "rejected-switch-harmony.json"));
+                        for (int index = 0; index < 2; ++index) queuedEdit[index] = routers[index].stamp(notice);
+                    }
+                    continue;
+                }
+                const bool undoFirst = delayRetainedEdit && notice == 14;
+                if (undoFirst) assert(redoSources[0].json == beforeEdit[0] && second->json == beforeEdit[1]);
                 for (int index = 0; index < 2; ++index) {
                     if (revision == stages[0].revision) {
                         assert(routers[index].attach(&redoSources[index]) == kResultOk);
@@ -582,6 +598,10 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                         assert(routers[index].deliver(current) == kResultOk);
                         if (delayReloadNotice && notice == 11) {
                             assert(routers[index].deliver(queuedReload[index]) == kResultOk);
+                            assert(routers[index].deliver(current) == kResultOk);
+                        }
+                        if (undoFirst) {
+                            assert(routers[index].deliver(queuedEdit[index]) == kResultOk);
                             assert(routers[index].deliver(current) == kResultOk);
                         }
                     }
@@ -603,7 +623,7 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                     expectPending();
                     if (mode == Replay::revokeHarmony) {
                         // Retire the grant while that read is still pending.
-                        const auto queuedEdit = routers[1].stamp(notice);
+                        const auto retiredEdit = routers[1].stamp(notice);
                         harmony.active = false;
                         assert(routers[1].attach(nullptr) == kResultOk && harmony.refs == 1);
                         std::string closed = "untouched";
@@ -613,12 +633,12 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                         harmony.revision = revision;
                         draft::IProjectSyncView* denied = nullptr;
                         assert(harmony.capture(revision, &denied) == kResultFalse && !denied);
-                        assert(routers[1].deliver(queuedEdit) == kResultFalse);
+                        assert(routers[1].deliver(retiredEdit) == kResultFalse);
                         replacementSections.revision = revision;
                         replacementSections.json = readFixture(directory / "rebound-edit-sections.json");
                         assert(replacementSections.json != harmony.json && replacementSections.json != redoSources[0].json);
                         assert(routers[1].attach(&replacementSections) == kResultOk);
-                        assert(routers[1].deliver(queuedEdit) == kResultFalse);
+                        assert(routers[1].deliver(retiredEdit) == kResultFalse);
                         second = &replacementSections;
                         capturesBeforeReplacement = captures - 1;
                     } else {
@@ -631,6 +651,11 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                     assert(routers[0].deliver(queuedReload[0]) == kResultOk);
                     assert(routers[1].deliver(queuedReload[1]) ==
                            (second == &replacementSections ? kResultFalse : kResultOk));
+                }
+                if (undoFirst) {
+                    for (int index = 0; index < 2; ++index) {
+                        assert(routers[index].deliver(queuedEdit[index]) == kResultOk);
+                    }
                 }
                 check(redoSources[0], *second);
                 const auto minimum = revision == stages[0].revision ? 1 : revision;
@@ -646,6 +671,8 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
         replay(Replay::delayedNotice);
         replay(Replay::laggingHarmony);
         replay(Replay::revokeHarmony);
+        replay(Replay::ordered, true);
+        replay(Replay::revokeHarmony, true);
     }
     for (int index = 0; index < 2; ++index) {
         assert(routers[index].attach(nullptr) == kResultOk);

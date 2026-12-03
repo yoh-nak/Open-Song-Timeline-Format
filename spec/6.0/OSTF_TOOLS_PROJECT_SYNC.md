@@ -393,6 +393,8 @@ After Undo restores the external package at revision 12, the reference host atte
 
 The Windows replay retains its existing attachments through the rejected switch. The edit at revision 13 and the Undo at revision 14 each trigger one capture for each authorized view. Rejected replacement and both Saves leave the capture count unchanged.
 
+The alternate replay delivers Undo revision 14 before the queued edit notice for revision 13. Each attached Tool captures revision 14 once even though its view is byte-identical to revision 12. Repeated Undo notices and delayed edit notices cause no further capture.
+
 ```mermaid
 sequenceDiagram
     participant Host as OSTF host
@@ -475,9 +477,15 @@ sequenceDiagram
     Note over Tool: Keep the existing view at revision 12
     Tool->>Host: Submit the proposal under the existing grant
     Host->>Store: Apply and save revision 13
-    Host-->>Tool: Notify edit and refresh once
+    opt Edit notice arrives before Undo
+        Host-->>Tool: Notify edit and refresh once
+    end
     Host->>Store: Undo and save the exact external ZIP at revision 14
     Host-->>Tool: Notify Undo and refresh once
+    opt Edit notice was delayed
+        Host-->>Tool: Deliver queued revision 13 notice
+        Note over Tool: Keep revision 14 without another capture
+    end
 ```
 
 ### Verify a queued notice across a subscription change

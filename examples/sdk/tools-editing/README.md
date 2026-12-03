@@ -85,6 +85,8 @@ After Undo restores the external checkpoint, the host attempts a change to an un
 
 The probe keeps the native attachments during the rejected switch and checks that the next edit and Undo each trigger one read of the authorized view.
 
+The probe also queues the edit notification until after Undo. The Tools request revision 14 once even when its scoped JSON matches revision 12 and ignore late edit notices.
+
 ## Run a third-party host adapter
 
 Use the Windows build above. Implement a command that receives exactly three trailing arguments after any adapter options: the working project file, the case JSON, and an output directory. The directory is new for each case. Operate on the supplied projects only.
