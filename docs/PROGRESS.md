@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 参照ホストでフリーズの条件付き保存・Undoと音声選択を検証
+
+developの55f769fbから、`examples/sdk/track-freeze/check-host.py` とNode.js参照ホストを追加した。SQLiteの保存結果と操作記録を別接続で確認し、両SDKで6つの保存時点の内容が一致した。競合した解除の保存は既存ZIPを上書きせず、開き直した後の解除は先に確定したゲインを保持した。Undoで直前のZIPをバイト単位で復元した。単一オーディオリージョンの実行例では、フリーズ中だけレンダー音声のPCMサンプルをフェーダー前で取得した。既存の50ケースも通過した。実DAWの音声出力・プラグイン処理とMIDIの再生は未検証。次は音源・インサート・センドを含む再生経路を検証する。正式リリースは保留。 [参照ホストの実行例](../examples/sdk/track-freeze/README.md#save-and-undo-in-a-reference-host)
+
 ## フリーズ解除候補でミキサー設定と元の素材を保持
 
 developの1a3b2a8bから、TypeScript/JavaScriptとPythonで対象チャンネルだけを解除する草案OSTFPを作れるようにした。両SDKの候補はバイト単位で一致し、後から変更したゲイン・パン・センド設定、別チャンネルのフリーズ、既存WAVとManifestの参照を保持した。既にライブなら入力ZIPをそのまま返し、元の音声を解決できない場合や確認後にZIPが変わった場合は拒否する。最後の記録を外した候補は通常のOSTFPリーダーで開けることも確認した。解除8ケースと既存のフリーズ42ケースが通過した。正式リリースは保留。次は参照ホストで条件付き保存とUndoに接続し、フリーズ中と解除後の信号経路を検証する。 [解除候補の例](../examples/sdk/track-freeze/README.md#stage-an-unfreeze)

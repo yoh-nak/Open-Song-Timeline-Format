@@ -67,4 +67,6 @@ The SDK also stages one externally rendered freeze for a linear project. It comp
 
 The draft unfreeze staging operation checks the current ZIP digest and the saved channel inputs in the same linear subset. It removes only the chosen record and retains render bytes and bindings, the current mixer settings and other freezes. A live channel returns the exact original ZIP. The host confirms device availability and applies the complete candidate through its conditional Save. [Stage an unfreeze](../../examples/sdk/track-freeze/README.md#stage-an-unfreeze)
 
+The Node.js and Python reference hosts save freeze and unfreeze through revision-checked SQLite checkpoints and verify each reopened ZIP and receipt. In the single-region audio fixture they select the original WAV or the frozen WAV before the mixer and read a distinct sample from the selected input. Undo restores the exact previous ZIP. A competing Save preserves the winner. After reload the next unfreeze retains the winner's gain. [Run the reference host](../../examples/sdk/track-freeze/README.md#save-and-undo-in-a-reference-host)
+
 Initial playback and transaction acceptance should use one MIDI channel and one audio channel, verify absence of double playback, preserve the original chain and bytes, exercise mixer edits while frozen, and reject stale or incomplete commits.

@@ -246,7 +246,7 @@ The [editing interoperability specification](../spec/6.0/OSTF_TOOLS_EDITING_PROF
 
 ## Track freeze
 
-The [track freeze draft](../spec/6.0/TRACK_FREEZE_DRAFT.md) defines state inspection, freeze, unfreeze and render playback. TypeScript/JavaScript and Python inspect saved declarations, verify the bound PCM WAVE, and stage freeze and unfreeze candidates as complete OSTFP ZIPs. Unfreeze retains stored audio and current mixer settings. The host supplies and verifies the render and owns conditional Save, playback and Undo integration. [Staging examples](../examples/sdk/track-freeze/README.md#stage-an-unfreeze)
+The [track freeze draft](../spec/6.0/TRACK_FREEZE_DRAFT.md) defines state inspection, freeze, unfreeze and render playback. TypeScript/JavaScript and Python inspect declarations, verify the bound PCM WAVE and stage complete ZIPs. Both reference hosts exercise conditional SQLite Save, reopen and Undo, including a competing mixer Save. A single-region fixture verifies the chosen pre-fader PCM sample. The host still owns rendering and audio-device playback. [Reference host exercise](../examples/sdk/track-freeze/README.md#save-and-undo-in-a-reference-host)
 
 ## Match an audio boundary to the tempo saved in the score
 

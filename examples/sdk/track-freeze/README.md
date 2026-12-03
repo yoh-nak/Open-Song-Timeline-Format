@@ -123,3 +123,18 @@ print(restored.removed.channel_id)  # source
 The check uses the digest of the current reviewed ZIP, so mixer edits made after freezing can be kept. The output drops the entire optional `trackFreezes` field when the last record is removed. The render still has its Manifest binding. For an already-live channel the function returns the input unchanged with no removed record. Before applying the candidate, the host confirms that the source and device chain can be activated in its environment.
 
 `check-stage.py` also checks that removing one record leaves the other intact, that missing original audio blocks unfreeze, and that an undecodable saved render can still be retained through unfreeze.
+
+## Save and Undo in a reference host
+
+```mermaid
+flowchart LR
+    Edit["Confirm freeze or unfreeze"] --> Stage["Stage complete OSTFP"]
+    Stage --> Save["Compare SQLite checkpoint revision and save"]
+    Save --> Reopen["Reopen through another connection"]
+    Reopen --> Select["Read either the original or the frozen pre-fader input"]
+    Save --> Undo["Undo restores the preceding ZIP"]
+```
+
+With the TypeScript build and Python SDK available, run `python examples/sdk/track-freeze/check-host.py`. The Node.js and Python reference hosts each open a temporary SQLite project and apply the draft operations through `ExternalOstfSession`. After each Save a separate connection reads the stored OSTFP and its receipt. The test changes the gain while frozen, then makes a second writer win a competing Save. The failed unfreeze creates no receipt and preserves that writer's stored project. After explicit reload, unfreeze retains the winning gain. One Undo restores the exact frozen ZIP.
+
+The reference audio path covers the single region in `two-sends.ostfp`. The test render has a different PCM sample at the same frame. The reader selects one input before the mixer and reports that sample, the selected asset and the saved gain for each phase. The hosts compare these observations and the saved ZIP digests. This exercise runs against a stored audio fixture. Native DAW playback and real plug-in rendering remain separate integration work.

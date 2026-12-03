@@ -71,3 +71,5 @@ flowchart LR
 核心、Lite 和发布的生产会议计划不变。此字段需要未来的制作修订,以便读者可以诊断不受支持的播放,而不是沉默地玩源。兼容性出口可以明确表明或表明可听的结果,并报告可逆转编辑损失,或者在出口前明确不冻结,并报告播放变更。保持原始项目在任何路线上。
 
 开发版 SDK 能检查内嵌的 PCM WAVE，并根据宿主提供的 WAV 生成冻结候选 OSTFP。生成解冻候选时，仅移除指定记录，同时保留 WAV、当前混音器设置和其他冻结记录。渲染、播放和有条件的保存由宿主负责。 [解冻候选示例](../../../../examples/sdk/track-freeze/README.md#stage-an-unfreeze)
+
+Node.js 和 Python 参考宿主通过 SQLite 保存并重新打开 OSTFP。发生保存冲突时保留先提交的项目，撤销会恢复上一个 ZIP。单音频区域的测试检查推子前采样来自哪个 WAV。 [参考宿主示例](../../../../examples/sdk/track-freeze/README.md#save-and-undo-in-a-reference-host)
