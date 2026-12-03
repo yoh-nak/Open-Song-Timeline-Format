@@ -379,7 +379,7 @@ After Undo and Save at revision 8, Redo restores the scale in working revision 9
 
 The host rejects an ordinary reload of the unsaved project and a discard approval for revision 8. With explicit approval for revision 9, it adopts the stored package at project revision 10, keeps the subscriptions and clears the old Undo and Redo history. The host saves a fresh VST3 proposal against the adopted storage token and verifies that the external title and WAV survive. Undo and Save restore the exact external ZIP.
 
-In the Windows reference replay, separate VST3 instances follow the title and harmony views recorded independently by the JavaScript and Python hosts. All twenty stages agree on the revision, notice and parsed JSON values. Each instance captures one view at attachment and one per committed Redo, confirmed reload, edit and Undo. Failed operations and Saves cause no additional capture in either instance.
+In the Windows reference replay, separate VST3 instances follow the title and harmony views recorded independently by the JavaScript and Python hosts. All twenty-six stages agree on the revision, notice and parsed JSON values. Each instance captures one view at attachment and one per committed Redo, confirmed reload, edit and Undo. Failed operations and Saves cause no additional capture in either instance.
 
 The replay also queues the reload notice at revision 10 until the scale edit at revision 11 is ready. Each Tool receives revision 11 first and captures its own revision-11 view once. An older notice and repeats of the latest notice leave that view in place.
 
@@ -408,6 +408,8 @@ The two Windows VST3 instances retain their revision-14 views through the projec
 The reference examples inspect the candidate just before the edit handler returns. A JavaScript asynchronous handler and a Python synchronous reentry check confirm that reads still return the committed revision 14. A second edit, Save, grant replacement and Undo cannot run while the first edit is in progress. Once the first handler returns and all views are available, the host publishes revision 15 and may save it.
 
 Undo and Redo must publish all authorized views before moving a history entry. The references omit the sections view during each action's first attempt. Both hosts preserve the working revision and saved OSTFP without a notice. The successful retries restore and save the previous ZIPs at revisions 16 and 17, and another Undo confirms that the inverse history entry remains available.
+
+In the replay, each active VST3 Tool keeps its last view through the failed Undo and failed Redo. It captures once for each successful restoration at revisions 16, 17 and 18. Saving each restored package causes no additional capture.
 
 ```mermaid
 sequenceDiagram
@@ -524,15 +526,19 @@ sequenceDiagram
     participant Host as Reference host
     participant Views as Scope projector
     participant Store as SQLite
+    participant Tools as VST3 Tools
     Host->>Views: Attempt Undo at revision 15
     Views-->>Host: Sections view is missing
     Note over Host: Keep revision 15 and the Undo entry
     Host->>Views: Retry Undo with every view available
+    Host-->>Tools: Notify revision 16 and refresh each view once
     Host->>Store: Save the original ZIP at revision 16
     Host->>Views: Attempt Redo with a missing sections view
     Note over Host: Keep revision 16 and the Redo entry
     Host->>Views: Retry Redo with every view available
+    Host-->>Tools: Notify revision 17 and refresh each view once
     Host->>Store: Save the edited ZIP at revision 17
+    Host-->>Tools: Notify the next Undo at revision 18
 ```
 
 ### Verify a queued notice across a subscription change

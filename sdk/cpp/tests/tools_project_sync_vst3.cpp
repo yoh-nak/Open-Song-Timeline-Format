@@ -542,7 +542,9 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
             {"retained-edit", 13, 13}, {"retained-save", 13, 0},
             {"retained-undo", 14, 14}, {"retained-undo-save", 14, 0},
             {"incomplete-projection", 14, 0}, {"projection-retry", 15, 15}, {"projection-save", 15, 0},
-            {"projection-undo", 16, 16}, {"projection-undo-save", 16, 0},
+            {"undo-projection-failed", 15, 0}, {"projection-undo", 16, 16}, {"projection-undo-save", 16, 0},
+            {"redo-projection-failed", 16, 0}, {"projection-redo", 17, 17}, {"projection-redo-save", 17, 0},
+            {"restoration-undo", 18, 18}, {"restoration-undo-save", 18, 0},
         };
         enum class Replay { ordered, delayedNotice, laggingHarmony, revokeHarmony };
         const auto replay = [&](Replay mode, bool delayRetainedEdit = false) {

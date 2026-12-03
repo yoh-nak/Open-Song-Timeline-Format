@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Undo・Redoの失敗と再試行をWindows VST3で再生
+
+developのa3fcdc70から、両SDKの通知とビューの記録を26段階に拡張した。Windows VST3の各ToolはUndo・Redoの失敗と保存で追加取得せず、再試行が確定した改訂16・17とその後のUndoの改訂18で、それぞれの購読範囲を1回ずつ取得した。両SDKで改訂、通知の有無、JSONの値が一致した。プローブ再ビルド、Core単体、音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次はUndo後に新しい編集を試み、確定の成否に応じてRedo履歴が正しく維持・破棄されることを確認する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## UndoとRedoの表示生成が失敗しても再試行できることを確認
 
 developの872b0912から、UndoとRedoでセクション表示を生成できない場合を音声付きOSTFPの参照試験に追加した。両SDKは確定を拒否し、曲名・和声・セクションのビュー、作業中のOSTFP、保存済みのZIPと保存先の改訂を維持した。失敗時は通知がなかった。表示生成を復旧させて再試行すると、Undoは改訂16、Redoは改訂17となり、それぞれの保存時点をバイト単位で復元した。Redo後のUndoも成功した。Windows VST3のPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は失敗と再試行をVST3の取得回数で照合する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

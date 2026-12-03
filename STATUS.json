@@ -32,8 +32,8 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "872b0912",
-    "status": "ostfp-undo-redo-projection-retry-verified",
+    "baseCommit": "a3fcdc70",
+    "status": "ostfp-native-undo-redo-projection-retry-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
     "verification": "JavaScript and Python SQLite examples verified explicit reload from the same storage, refusal of unsaved and stale revisions, no-op reload, projection failure preservation, notification of changed views, clearing Undo history, rejection of previously applied proposals and the next conditional save using the reloaded baseline. The native OSTFP conflict and cross-process examples also passed. Native DAW and plain-file save recovery remain open.",
     "ostfpReloadVerification": "JavaScript and Python independently reloaded an audio-bearing OSTFP, saved using the observed SQLite revision, adopted a newer storage revision for identical bytes without a project notice, and retained the local edit and winning package after a competing write. All ZIP member names and contents matched across both bindings for the saved, unsaved and winning artifacts.",
@@ -86,7 +86,8 @@
     "ostfpNativeProjectionRetrySyncVerification": "Added five replay stages from the JavaScript and Python hosts. Two Windows VST3 fixture Tools read no new views on projection failure or either Save, and each captured once on the successful retry at revision 15 and Undo at revision 16.",
     "ostfpInFlightEditIsolationVerification": "A JavaScript async handler and a Python synchronous handler tested reentry after preparing the VST3 candidate and before publishing it. Existing subscriptions returned revision 14 without a notice. A different edit, Save, grant replacement and Undo all failed as busy, storage remained byte-identical, and the original edit then committed and saved at revision 15.",
     "ostfpUndoRedoProjectionRetryVerification": "Both hosts rejected Undo and Redo when a required sections view was missing. Each failure preserved the working bytes, saved SQLite revision and bytes, and three scoped views without a notice. Retrying Undo and Redo published revisions 16 and 17 and saved the exact earlier ZIPs; another Undo confirmed the inverse history entry remained available.",
-    "next": "Record the failed and successful restore operations and run the Windows VST3 probe. Verify no captures on failed Undo or Redo, one per successful retry, and no additional captures when the restored package is saved."
+    "ostfpNativeUndoRedoProjectionRetryVerification": "The JavaScript and Python traces now match across 26 stages including failed and retried Undo and Redo. Windows VST3 title and harmony or sections Tools capture no new views on either failed restoration or any Save, and one per successful revision at 16, 17 and 18.",
+    "next": "With Redo still available after a rejected restoration, try a new VST3 edit that fails before publication, then verify Redo stays available. In a separate branch from the same checkpoint, verify a successful new edit clears the old Redo history only when it commits."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",
