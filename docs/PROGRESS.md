@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 提出されたOSTFPを両SDKで照合
+
+developの5a918798から、オフライン検証コマンドで提出されたOSTFPのネイティブVisitをPythonで照合し、任意でJavaScriptでも同じバイト列を確認できるようにした。48 kHzの合成検証例は、再圧縮した保存ZIPとSDK出力のRedo ZIPを異なるSHA-256として記録し、両SDKで各録音の位置が一致した。MusicXML関連55テストと従来の録音移動を伴う保存競合が通過。次は48 kHz用の参照例を実際のSQLite保存・Undo・Redoにも接続する。独立DAWは未検証で、正式リリースは保留。 [DAWの保存と出音の検証](../examples/sdk/musicxml-playback/README.md#daw-tempo-capture)
+
 ## 48 kHzのSDK候補と再圧縮したOSTFPを照合
 
 developの827237a2から、自己検証でSDKが生成した保存・Redo候補を12 kHzと48 kHzの両方で開いて比較した。48 kHzの候補を規格の先頭2メンバー順序を守ってDEFLATEで再圧縮でき、ZIPのSHA-256が変わっても録音の状態、元WAV、チャンネル別WAVが一致した。一方、2本目の元WAVを変更して参照ハッシュを更新したプロジェクトは拒否した。MusicXML関連55テストが通過。次は提出されたOSTFPでも両SDKの再生位置を照合できるようにする。実DAWは未検証で、正式リリースは保留。 [48 kHzの検証手順](../examples/sdk/musicxml-playback/README.md#capture-at-48-khz)

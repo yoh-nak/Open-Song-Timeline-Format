@@ -478,11 +478,11 @@ The other editor moves the overdub from tick 1440 to 720, so it now crosses the 
 
 ```sh
 python examples/sdk/musicxml-playback/check_daw_tempo_capture.py prepare tempo-input
-python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify daw-capture
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify daw-capture --compare-javascript
 python examples/sdk/musicxml-playback/check_daw_tempo_capture.py self-check --compare-javascript
 ```
 
-`prepare` writes the input OSTFP, the MusicXML for a 100 BPM opening tempo and a capture request. `verify` reads a separate folder of DAW outputs. The self-check builds synthetic audio and compares the expected frame windows with Python's native Visit inspection. Add `--compare-javascript` after building the TypeScript SDK to check both bindings.
+`prepare` writes the input OSTFP, the MusicXML for a 100 BPM opening tempo and a capture request. `verify` reads a separate folder of DAW outputs and uses Python's native Visit inspection. Add `--compare-javascript` after building the TypeScript SDK to check both bindings on the same submitted ZIP bytes. The optional check compares window boundaries and archive hashes. `self-check` generates a synthetic reference capture.
 
 ```mermaid
 flowchart LR

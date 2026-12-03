@@ -11,7 +11,7 @@ from ostf_sdk import open_project
 
 from check_native_region_tempo import OVERDUB_PATH, make_recording_project
 from check_daw_tempo_capture import (
-    CAPTURE_FRAMES, PROFILE, PROFILES, compare_native_timing, pcm_wave, read_pcm, stage_reference_capture, verify_capture,
+    CAPTURE_FRAMES, PROFILE, PROFILES, pcm_wave, read_pcm, stage_reference_capture, verify_capture,
     write_reference_capture,
 )
 from stage_ostfp_initial_tempo import LIMITS
@@ -39,9 +39,9 @@ class DawTempoCaptureTest(unittest.TestCase):
         stage_reference_capture(self.folder)
         observed = verify_capture(self.folder)
         self.assertEqual(observed["source"], "reference")
+        self.assertEqual(observed["nativeTimingCheckedWith"], ["Python"])
         self.assertEqual(len(observed["stages"]), 5)
         self.assertEqual(observed["stages"]["saved"]["channels"]["overdub"]["peakPcmError"], 0)
-        compare_native_timing(self.folder, compare_javascript=False)
 
     def test_accepts_recompressed_48_khz_candidate_and_reports_unmodified_wav_digests(self):
         write_reference_capture(self.folder, rate=48000)
@@ -55,7 +55,6 @@ class DawTempoCaptureTest(unittest.TestCase):
         self.assertNotEqual(checked["ostfpSha256"], stored["ostfpSha256"])
         self.assertEqual(checked["sourceAudioSha256"], stored["sourceAudioSha256"])
         self.assertEqual(checked["channels"], stored["channels"])
-        compare_native_timing(self.folder, compare_javascript=False, rate=48000)
 
     def test_rejects_valid_48_khz_package_with_a_replaced_source_wav(self):
         rate = 48000
@@ -107,7 +106,6 @@ class DawTempoCaptureTest(unittest.TestCase):
         write_reference_capture(self.folder, rate)
         report = verify_capture(self.folder)
         self.assertEqual(report["profile"], PROFILES[rate])
-        compare_native_timing(self.folder, compare_javascript=False, rate=rate)
         path = self.folder / "saved-overdub.wav"
         samples = read_pcm(path.read_bytes(), path.name, 115200, rate)
         self.assertEqual(samples[43199:43205], (0, -6860, -6860, -6860, -6860, -6920))

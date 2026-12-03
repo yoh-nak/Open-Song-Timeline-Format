@@ -142,36 +142,41 @@ def expected_stems(project, windows, rate):
         yield channel, (0,) * start + audible + (0,) * (CAPTURE_FRAMES * scale - start - length)
 
 
-def compare_native_timing(folder, *, compare_javascript, rate=RATE):
-    windows_by_stage = capture_windows(rate)
-    for stage, windows in windows_by_stage.items():
-        archive = read_limited(folder / f"{stage}.ostfp", LIMITS.max_archive_bytes)
-        project = open_project(archive, LIMITS)
-        review = review_native_region_tempo(SOURCE_XML, archive, multiple=True)
-        slices = {slice_.region_id: slice_ for slice_ in project.inspect_audio_visit(PLAN_ID, VISIT_ID, 1000).slices}
-        require(len(slices) == len(windows), f"{stage}: unexpected native region count")
-        for recording in review["recordings"]:
-            region, timing = recording["region"], recording["before"]
-            start, end = windows[region["channelId"]]
-            source_start, source_limit = region["sourceWindow"]
-            require(region["sampleRateHz"] == rate
-                    and (Fraction(timing["startSeconds"]) * rate, Fraction(timing["endSeconds"]) * rate) == (start, end),
-                    f"{stage}/{region['id']}: tempo review differs from the reference capture window")
-            phase = slices[region["id"]].phase
-            require(isinstance(phase, OstfpNativePhase) and phase.status == "integrated",
-                    f"{stage}/{region['id']}: native sample position is unresolved")
-            phase_start = Fraction(int(phase.start.numerator), int(phase.start.denominator))
-            phase_end = Fraction(int(phase.end.numerator), int(phase.end.denominator))
-            require((phase_start, phase_end) == (source_start, source_start + end - start)
-                    and phase.exhaustion == "reaches-window-end"
-                    and min(phase_end, source_limit) == Fraction(timing["sourceEndFrame"]),
-                    f"{stage}/{region['id']}: native source phase differs from the capture window")
-    if compare_javascript:
-        command = ["node", str(Path(__file__).with_suffix(".mjs")), str(folder), str(rate)]
+def check_native_timing(archive, project, stage, windows, rate):
+    review = review_native_region_tempo(SOURCE_XML, archive, multiple=True)
+    slices = {slice_.region_id: slice_ for slice_ in project.inspect_audio_visit(PLAN_ID, VISIT_ID, 1000).slices}
+    require(len(slices) == len(windows), f"{stage}: unexpected native region count")
+    for recording in review["recordings"]:
+        region, timing = recording["region"], recording["before"]
+        start, end = windows[region["channelId"]]
+        source_start, source_limit = region["sourceWindow"]
+        require(region["sampleRateHz"] == rate
+                and (Fraction(timing["startSeconds"]) * rate, Fraction(timing["endSeconds"]) * rate) == (start, end),
+                f"{stage}/{region['id']}: tempo review differs from the reference capture window")
+        phase = slices[region["id"]].phase
+        require(isinstance(phase, OstfpNativePhase) and phase.status == "integrated",
+                f"{stage}/{region['id']}: native sample position is unresolved")
+        phase_start = Fraction(int(phase.start.numerator), int(phase.start.denominator))
+        phase_end = Fraction(int(phase.end.numerator), int(phase.end.denominator))
+        require((phase_start, phase_end) == (source_start, source_start + end - start)
+                and phase.exhaustion == "reaches-window-end"
+                and min(phase_end, source_limit) == Fraction(timing["sourceEndFrame"]),
+                f"{stage}/{region['id']}: native source phase differs from the capture window")
+
+
+def compare_javascript_capture(archives, observed, windows, rate):
+    # Pass the exact archive bytes already checked instead of reopening the
+    # submitted files, which can be replaced while this process is running.
+    with TemporaryDirectory(prefix="ostf-verified-tempo-") as directory:
+        for stage, archive in archives.items():
+            (Path(directory) / f"{stage}.ostfp").write_bytes(archive)
+        command = ["node", str(Path(__file__).with_suffix(".mjs")), directory, str(rate)]
         result = subprocess.run(command, capture_output=True, encoding="utf-8")
-        require(result.returncode == 0, f"JavaScript native timing comparison failed: {result.stderr.strip()}")
-        require(json.loads(result.stdout) == windows_by_stage,
-                "JavaScript native Visit windows differ from the capture request")
+    require(result.returncode == 0, f"JavaScript native timing comparison failed: {result.stderr.strip()}")
+    expected = {stage: {"ostfpSha256": record["ostfpSha256"], "windows": windows[stage]}
+                for stage, record in observed.items()}
+    require(json.loads(result.stdout) == expected,
+            "JavaScript OSTFP identifiers or native Visit windows differ from the verified capture")
 
 
 def compare_pcm(samples, expected, name, window):
@@ -196,7 +201,7 @@ def compare_pcm(samples, expected, name, window):
     return peak
 
 
-def verify_capture(folder):
+def verify_capture(folder, *, compare_javascript=False):
     info = json.loads(read_limited(folder / "capture.json", 4096))
     require(isinstance(info, dict) and info.get("profile") in tuple(PROFILES.values())
             and info.get("source") in ("reference", "daw-export")
@@ -205,11 +210,15 @@ def verify_capture(folder):
     frames = CAPTURE_FRAMES * (rate // RATE)
     windows = capture_windows(rate)
     observed = {}
+    archives = {}
     for stage, expected_bytes in reference_archives(rate).items():
         archive = read_limited(folder / f"{stage}.ostfp", LIMITS.max_archive_bytes)
         project = open_project(archive, LIMITS)
         expected = open_project(expected_bytes, LIMITS)
         check_archive(project, expected, stage)
+        check_native_timing(archive, project, stage, windows[stage], rate)
+        if compare_javascript:
+            archives[stage] = archive
         channels = {}
         for channel, expected_samples in expected_stems(expected, windows[stage], rate):
             name = f"{stage}-{channel}.wav"
@@ -222,7 +231,13 @@ def verify_capture(folder):
             "sourceAudioSha256": {channel: project.read_member(path).identify().sha256 for channel, path in ASSETS.items()},
             "channels": channels,
         }
-    return {"profile": info["profile"], "source": info["source"], "reportedProducer": info["producer"], "stages": observed}
+    if compare_javascript:
+        compare_javascript_capture(archives, observed, windows, rate)
+    return {
+        "profile": info["profile"], "source": info["source"], "reportedProducer": info["producer"],
+        "nativeTimingCheckedWith": ["Python", "JavaScript"] if compare_javascript else ["Python"],
+        "stages": observed,
+    }
 
 
 def write_reference_capture(folder, rate=RATE):
@@ -252,7 +267,9 @@ def main():
     prepare = commands.add_parser("prepare")
     prepare.add_argument("folder", type=Path)
     prepare.add_argument("--sample-rate", type=int, choices=PROFILES, default=RATE)
-    commands.add_parser("verify").add_argument("folder", type=Path)
+    verify = commands.add_parser("verify")
+    verify.add_argument("folder", type=Path)
+    verify.add_argument("--compare-javascript", action="store_true")
     self_check = commands.add_parser("self-check")
     self_check.add_argument("--compare-javascript", action="store_true")
     self_check.add_argument("--sample-rate", type=int, choices=PROFILES, default=RATE)
@@ -266,15 +283,13 @@ def main():
             (args.folder / "request.json").write_text(json.dumps(request, indent=2) + "\n", encoding="utf-8")
             return
         if args.command == "verify":
-            result = verify_capture(args.folder)
+            result = verify_capture(args.folder, compare_javascript=args.compare_javascript)
         else:
             with TemporaryDirectory(prefix="ostf-daw-tempo-") as directory:
                 folder = Path(directory)
                 write_reference_capture(folder, args.sample_rate)
                 stage_reference_capture(folder)
-                result = verify_capture(folder)
-                compare_native_timing(folder, compare_javascript=args.compare_javascript, rate=args.sample_rate)
-                result["nativeTimingCheckedWith"] = ["Python", "JavaScript"] if args.compare_javascript else ["Python"]
+                result = verify_capture(folder, compare_javascript=args.compare_javascript)
     except (OSError, ValueError, WaveError, EOFError, SdkError, TempoError) as error:
         parser.exit(2, f"{error}\n")
     print(json.dumps(result, indent=2))

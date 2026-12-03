@@ -1,5 +1,6 @@
 // Derive the offline capture windows from the TypeScript SDK's native Visit phases.
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { openProject } from "../../../sdk/typescript/dist/index.js";
@@ -23,11 +24,12 @@ for (const stage of ["seed", "peer", "saved", "undo", "redo"]) {
   const project = await openProject(archive, limits);
   const entries = await inspectRecordingTimings(project, "mix/routing.json");
   assert.equal(entries.length, 2);
-  stages[stage] = Object.fromEntries(entries.map(({ region, timing }) => {
+  const windows = Object.fromEntries(entries.map(({ region, timing }) => {
     assert.equal(region.sampleRateHz, sampleRate);
     assert.equal(timing.sourceEndFrame, String(region.sourceWindow[1]));
     return [region.channelId, [frames(timing.startSeconds, region.sampleRateHz),
       frames(timing.endSeconds, region.sampleRateHz)]];
   }));
+  stages[stage] = { ostfpSha256: createHash("sha256").update(archive).digest("hex"), windows };
 }
 console.log(JSON.stringify(stages));
