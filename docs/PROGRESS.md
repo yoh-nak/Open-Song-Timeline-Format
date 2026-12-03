@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存済みの曲名編集を再送しても再適用されないことを検証
+
+developの223965ebから、改訂5を保存したあと、同じ提案IDと曲名を有効な曲名権限から最新の改訂を指定して再送した。Node・Pythonの両方で `SDK.IDEMPOTENCY_CONFLICT` になり、編集処理を呼び出さず、表示、作業改訂、保存済みOSTFPと5件目の保存記録を維持した。Windows VST3の再生でも拒否後の追加取得はなかった。C++プローブを再ビルドし、音声付きOSTFPとCore単体の試験が通過した。第三者DAWは未検証で、正式リリースは保留。次は `project-sync-reopen.mjs` と `project_sync_reload.py` で再送拒否のあとに別の提案IDで曲名を編集して保存し、両Toolが次の改訂を一度取得することを照合する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## 旧購読と読み取り専用購読からの編集拒否を検証
 
 developの47a83863から、同じ曲名編集の提案IDと内容を、旧ノート購読と新しい音程だけの読み取り購読で送信した。Node・Pythonの両方で編集処理の呼び出し前に拒否され、表示、プロジェクト改訂、OSTFPのバイト列、既存の保存記録が維持された。既存の曲名権限から同じ提案を送ると1回だけ確定し、Windows VST3で拒否された2段階に追加の読み取りがないことを再生して確認した。C++プローブを再ビルドし、音声付きOSTFPとCore単体の試験が通過した。第三者DAWは未検証で、正式リリースは保留。次は `project-sync-reopen.mjs` と `project_sync_reload.py` で改訂5の正しい編集権限を使って、確定済みの提案IDを再送した場合を照合する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

@@ -235,8 +235,8 @@ def reopen_velocity(database, key, witness):
                         grants = {"title": subscriptions["title"], "note-pitch": {"id": replacement.subscription_id}}
                         payload = encode(title)
 
-                        def apply_title(subscription_id):
-                            return session.apply(subscription_id, 4, "edit-after-note-narrowed", "edit-title", payload)
+                        def apply_title(subscription_id, revision):
+                            return session.apply(subscription_id, revision, "edit-after-note-narrowed", "edit-title", payload)
 
                         previous = storage.read(key)
                         previous_views = read_wal_stage("before-denials", 4, grants)["scopes"]
@@ -253,7 +253,7 @@ def reopen_velocity(database, key, witness):
                         )
                         stages = []
                         for name, subscription_id, code in denials:
-                            expect_sdk_error(code, lambda: apply_title(subscription_id))
+                            expect_sdk_error(code, lambda: apply_title(subscription_id, 4))
                             assert title_edit_calls == previous_calls
                             assert session.revision == session.saved_revision == 4
                             assert session.export_snapshot()[1] == previous.bytes
@@ -265,7 +265,7 @@ def reopen_velocity(database, key, witness):
                             stage = read_wal_stage(name, 4, grants)
                             assert stage["scopes"] == previous_views
                             stages.append(stage)
-                        assert apply_title(grants["title"]["id"]) == 5
+                        assert apply_title(grants["title"]["id"], 4) == 5
                         assert title_edit_calls == previous_calls + 1
                         edited = read_wal_stage("narrowed-edit", 4, grants)
                         assert edited["scopes"]["title"]["value"] == {"title": title}
@@ -273,8 +273,18 @@ def reopen_velocity(database, key, witness):
                         active_operation_id = after_narrow["operationId"]
                         assert session.save() == 5
                         written = storage.read(key)
+                        saved_stage = read_wal_stage("narrowed-edit-save", 5, grants)
+                        expect_sdk_error("SDK.IDEMPOTENCY_CONFLICT", lambda: apply_title(grants["title"]["id"], 5))
+                        assert title_edit_calls == previous_calls + 1 and session.saved_revision == 5
+                        replay = read_wal_stage("narrowed-edit-replay-denied", 5, grants)
+                        assert replay["revision"] == 5 and replay["scopes"] == saved_stage["scopes"]
+                        assert session.export_snapshot()[1] == written.bytes
+                        assert storage.read(key) == written
+                        receipt = storage.read_save_receipt(
+                            key, previous.revision, expected_identity, after_narrow["operationId"])
+                        assert receipt is not None and receipt.state == "saved" and receipt.revision == written.revision
                         wal_narrowed["followup"] = {
-                            "stages": [*stages, edited, read_wal_stage("narrowed-edit-save", 5, grants)],
+                            "stages": [*stages, edited, saved_stage, replay],
                             "saved": {"revision": written.revision, "packageIdentity": written.bytes.identify().as_dict()},
                         }
                         stale(lambda: session.read(retired, 5))

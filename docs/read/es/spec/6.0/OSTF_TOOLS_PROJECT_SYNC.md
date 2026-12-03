@@ -230,4 +230,6 @@ El permiso de título permite otra edición. Ambas herramientas leen una vez sus
 
 La suscripción de notas retirada y la suscripción de solo lectura de altura rechazan la misma propuesta de título. El OSTFP guardado y su recibo quedan intactos. La suscripción autorizada de título aplica la propuesta una sola vez.
 
+Reenviar esa propuesta ya aplicada en la revisión actual devuelve `SDK.IDEMPOTENCY_CONFLICT`, incluso desde la suscripción de título autorizada. El OSTFP guardado, el recibo y las vistas se conservan.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

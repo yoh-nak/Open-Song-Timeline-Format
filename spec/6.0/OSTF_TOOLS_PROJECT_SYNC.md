@@ -786,6 +786,8 @@ The existing title grant remains editable. A later title edit publishes revision
 
 Before that edit, the reference sends the identical proposal under the retired note subscription and the active pitch-only read subscription. The host rejects both before dispatching the edit handler. It keeps the revision, views, exact stored OSTFP and earlier receipt. The native Tools do not capture an additional view on either refusal. The same proposal ID can then be applied once using the authorized title subscription.
 
+After the authorized Save, both SDK hosts resubmit the applied proposal using the current project revision and the same title grant. The host returns `SDK.IDEMPOTENCY_CONFLICT` before dispatching the handler. The newer receipt and OSTFP stay intact, and neither Tool captures another view.
+
 ```mermaid
 sequenceDiagram
     participant Host as VST3 reference host
@@ -804,6 +806,8 @@ sequenceDiagram
     Host-->>Title: Notify revision 5
     Host-->>Notes: Notify revision 5 for the pitch-only scope
     Note over Title,Notes: Each Tool reads once, and Save adds no read
+    Title->>Host: Resend the applied proposal ID at revision 5
+    Host-->>Title: SDK.IDEMPOTENCY_CONFLICT
 ```
 
 ### Verify a queued notice across a subscription change

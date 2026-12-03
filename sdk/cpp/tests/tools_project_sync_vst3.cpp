@@ -883,7 +883,7 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                         assert(nextTitle != editedTitle && nextTitle != originalTitle);
                         const Stage followup[] = {
                             {"narrowed-retired-edit-denied", 4, 0}, {"narrowed-pitch-edit-denied", 4, 0},
-                            {"narrowed-edit", 5, 5}, {"narrowed-edit-save", 5, 0},
+                            {"narrowed-edit", 5, 5}, {"narrowed-edit-save", 5, 0}, {"narrowed-edit-replay-denied", 5, 0},
                         };
                         for (const auto& next : followup) {
                             const std::string phase(next.name);

@@ -189,7 +189,7 @@ try {
         const { operationId, title, expectedIdentity } = witness.afterNarrow;
         const grants = { title: subscriptions.title, "note-pitch": { id: replacement.subscriptionId } };
         const payload = encode(title);
-        const applyTitle = id => session.apply(id, 4, "edit-after-note-narrowed", "edit-title", payload);
+        const applyTitle = (id, revision) => session.apply(id, revision, "edit-after-note-narrowed", "edit-title", payload);
         const previous = await store.read(key);
         const previousViews = readWalStage("before-denials", 4, grants).scopes;
         const previousCalls = titleEditCalls;
@@ -200,7 +200,7 @@ try {
         ];
         const stages = [];
         for (const { name, id, code } of denials) {
-          await assert.rejects(applyTitle(id), error => error instanceof SdkError && error.diagnostic.code === code);
+          await assert.rejects(applyTitle(id, 4), error => error instanceof SdkError && error.diagnostic.code === code);
           assert.equal(titleEditCalls, previousCalls);
           assert.equal(session.revision, 4);
           assert.equal(session.savedRevision, 4);
@@ -215,7 +215,7 @@ try {
           assert.deepEqual(stage.scopes, previousViews);
           stages.push(stage);
         }
-        assert.equal(await applyTitle(grants.title.id), 5);
+        assert.equal(await applyTitle(grants.title.id, 4), 5);
         assert.equal(titleEditCalls, previousCalls + 1);
         const edited = readWalStage("narrowed-edit", 4, grants);
         assert.deepEqual(edited.scopes.title.value, { title });
@@ -223,7 +223,21 @@ try {
         activeOperationId = operationId;
         assert.equal(await session.save(), 5);
         const saved = await store.read(key);
-        walNarrowed.followup = { stages: [...stages, edited, readWalStage("narrowed-edit-save", 5, grants)],
+        const savedStage = readWalStage("narrowed-edit-save", 5, grants);
+        await assert.rejects(applyTitle(grants.title.id, 5),
+          error => error instanceof SdkError && error.diagnostic.code === "SDK.IDEMPOTENCY_CONFLICT");
+        assert.equal(titleEditCalls, previousCalls + 1);
+        assert.equal(session.savedRevision, 5);
+        const replay = readWalStage("narrowed-edit-replay-denied", 5, grants);
+        assert.equal(replay.revision, 5);
+        assert.deepEqual(replay.scopes, savedStage.scopes);
+        assert.deepEqual(session.exportSnapshot().artifact.copyBytes(), saved.bytes.copyBytes());
+        const retained = await store.read(key);
+        assert.equal(retained.revision, saved.revision);
+        assert.deepEqual(retained.bytes.copyBytes(), saved.bytes.copyBytes());
+        assert.deepEqual(await store.readSaveReceipt(key, previous.revision, expectedIdentity, operationId),
+          { state: "saved", revision: saved.revision });
+        walNarrowed.followup = { stages: [...stages, edited, savedStage, replay],
           saved: { revision: saved.revision, packageIdentity: await saved.bytes.identify() } };
         assert.throws(() => session.read(retired, 5),
           error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT");

@@ -151,6 +151,8 @@ The same replay applies a later title edit through its existing grant and saves 
 
 Before that edit, both hosts send the same proposal ID and payload through the retired note subscription and the pitch-only read subscription. Check that both refusals leave the edit handler uncalled, revision 4 and its receipt intact, and the Tool capture counts unchanged. The existing title subscription applies that proposal successfully.
 
+After the valid Save, the reference retries the applied proposal using the current project revision and authorized title grant. Both SDKs return `SDK.IDEMPOTENCY_CONFLICT`. The saved receipt and OSTFP stay intact, and the Windows replay captures no additional view.
+
 The same command starts two prepared save processes from one gate. With an identical operation ID, base revision and proposed OSTFP, both get the same saved revision from a single write. The example then sends different valid OSTFP bytes under that ID from each runtime and verifies `SDK.IDEMPOTENCY_CONFLICT`, exact saved bytes and the original receipt.
 
 With a fresh checkpoint and shared operation ID, the command starts both processes with different OSTFPs. It checks that exactly one save succeeds. The stored ZIP and receipt correspond to the successful request, and the losing bytes are refused during receipt lookup.

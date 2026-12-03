@@ -591,7 +591,7 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
       const walTrace = join(workspace, `wal-sync-${name}`);
       await mkdir(walTrace);
       const { revision, retiredNotice, value, followup } = undoReport.walNarrowed;
-      assert.equal(followup.stages.length, 4);
+      assert.equal(followup.stages.length, 5);
       for (const stage of [...undoReport.walTrace, ...followup.stages]) {
         await writeFile(join(walTrace, stage.name + "-revision.txt"), String(stage.revision), { flag: "wx" });
         for (const [scope, { notice, value }] of Object.entries(stage.scopes)) {
@@ -1453,6 +1453,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: a pending WAL note read was replaced by a pitch-only grant without another title capture or retired-source read");
     console.log("PASS: both active VST3 scopes read revision 5 once after narrowing, with no extra read on Save or retired notice");
     console.log("PASS: retired and pitch-only proposals caused no edits, notices or receipts before the same proposal saved under the title grant");
+    console.log("PASS: resubmitting that proposal under the writable title grant at revision 5 preserved the saved OSTFP and VST3 views");
     console.log("PASS: independent writers replayed the same Save once and rejected different OSTFP bytes under its operation ID");
     console.log("PASS: competing OSTFPs under a fresh shared operation ID produced one saved package and one conflict");
     console.log("PASS: explicit conflict reload restored the saved velocity and let the original host save a later title");
