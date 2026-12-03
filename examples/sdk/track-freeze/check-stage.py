@@ -75,14 +75,14 @@ def update_dsp_pin(files, manifest):
     next(row for row in manifest["documents"] if row["role"] == "dsp")["sha256"] = sha256(files["dsp.json"]).hexdigest()
 
 
-def portable_fixture(*, bypass=False, native_state=False, selected="portable"):
+def portable_fixture(*, enabled=True, bypass=False, native_state=False, selected="portable", automation=()):
     with ZipFile(ROOT / "examples/5.4/04-portable-dsp.ostfp") as old, ZipFile(BytesIO(ORIGINAL)) as example:
         files = {name: example.read(name) for name in example.namelist()}
         previous = json.loads(old.read("manifest.json"))
         manifest = json.loads(files["manifest.json"])
         production = json.loads(files["production.json"])
         device, = json.loads(old.read("production.json"))["devices"]
-        device.update(bypass=bypass, rendererSelection=selected)
+        device.update(enabled=enabled, bypass=bypass, rendererSelection=selected)
         if native_state:
             device.update(plugin={"format": "builtin", "pluginId": "fixture-fx", "name": "Fixture effect"},
                           stateAssetId="unbound-plugin-state")
@@ -90,6 +90,13 @@ def portable_fixture(*, bypass=False, native_state=False, selected="portable"):
                                          "sha256": sha256(b"state").hexdigest(), "byteLength": 5,
                                          "mediaType": "application/octet-stream"})
         production["devices"] = [device]
+        if automation:
+            production["automation"] = [
+                {"id": f"fx-{parameter}", "target": {"kind": "deviceControl", "deviceId": device["id"],
+                 "parameter": parameter}, "valueType": "boolean", "interpolation": "step",
+                 "points": [{"atTick": tick, "value": value} for tick, value in points]}
+                for parameter, points in automation
+            ]
         next(row for row in production["channels"] if row["id"] == "source")["deviceIds"] = [device["id"]]
         files["production.json"] = json.dumps(production).encode()
         manifest["documents"][0]["sha256"] = sha256(files["production.json"]).hexdigest()
@@ -227,11 +234,13 @@ console.log(JSON.stringify(output));
 """
 
 
-def check_unfreeze_cases(audio, midi_render, portable):
+def check_unfreeze_cases(audio, midi_render, portable, boundary, midway):
     both = stage_python(audio, midi_render, selection(audio, channelId="melody",
                         renderAssetId="melody-freeze", endTick=61440)).output.copy_bytes()
     mixed = variant(both, mixer=True)
     frozen_dsp = stage_python(portable, AUDIO, selection(portable)).output.copy_bytes()
+    frozen_boundary = stage_python(boundary, AUDIO, selection(boundary)).output.copy_bytes()
+    frozen_midway = stage_python(midway, AUDIO, selection(midway)).output.copy_bytes()
     cases = [
         ("keep other freeze and later mixer edits", mixed, "source", sha256(mixed).hexdigest(), None),
         ("remove final freeze with undecodable render", variant(audio, unsupported_render=True), "source", None, None),
@@ -248,6 +257,10 @@ def check_unfreeze_cases(audio, midi_render, portable):
          "source", None, "SDK.INVALID_STRUCTURE"),
         ("keep DSP bytes and later mixer edits", variant(frozen_dsp, mixer=True), "source", None, None),
         ("missing selected DSP coefficient on reactivation", variant(frozen_dsp, missing_dsp_input=True),
+         "source", None, "SDK.UNRESOLVED_RESOURCE"),
+        ("missing DSP input after freeze endpoint blocks live reactivation", frozen_boundary,
+         "source", None, "SDK.UNRESOLVED_RESOURCE"),
+        ("missing DSP input while active only by automation", variant(frozen_midway, missing_dsp_input=True),
          "source", None, "SDK.UNRESOLVED_RESOURCE"),
     ]
     payload = [(name, b64encode(source).decode(), channel, expected or sha256(source).hexdigest())
@@ -282,6 +295,18 @@ if __name__ == "__main__":
     bypassed_dsp = variant(portable_fixture(bypass=True), missing_dsp_input=True)
     portable_with_native_state = portable_fixture(native_state=True)
     native_with_unbound_state = portable_fixture(native_state=True, selected="native")
+    late_enable = (("enabled", ((1920, True),)),)
+    midway_dsp = portable_fixture(enabled=False, automation=late_enable)
+    unbound_midway = variant(midway_dsp, missing_dsp_input=True)
+    unbound_native_midway = portable_fixture(enabled=False, native_state=True, selected="native", automation=late_enable)
+    frozen_end_enable = variant(portable_fixture(enabled=False, automation=(("enabled", ((3840, True),)),)),
+                                missing_dsp_input=True)
+    swapped_controls = variant(portable_fixture(enabled=False, automation=(
+        ("enabled", ((1920, True),)), ("bypass", ((1920, True),)),
+    )), missing_dsp_input=True)
+    overridden_at_zero = variant(portable_fixture(automation=(("enabled", ((0, False),)),)), missing_dsp_input=True)
+    unbypassed_midway = variant(portable_fixture(bypass=True, automation=(("bypass", ((1920, False),)),)),
+                                missing_dsp_input=True)
     cases = [
         ("audio channel", ORIGINAL, AUDIO, selection(), LIMITS, None),
         ("MIDI channel with second freeze", audio, midi_render,
@@ -312,6 +337,17 @@ if __name__ == "__main__":
          selection(portable_with_native_state), LIMITS, None),
         ("native selection still requires its state", native_with_unbound_state, AUDIO,
          selection(native_with_unbound_state), LIMITS, "SDK.UNRESOLVED_RESOURCE"),
+        ("bound DSP enabled by automation", midway_dsp, AUDIO, selection(midway_dsp), LIMITS, None),
+        ("missing DSP input when enabled midway", unbound_midway, AUDIO,
+         selection(unbound_midway), LIMITS, "SDK.UNRESOLVED_RESOURCE"),
+        ("missing native state when enabled midway", unbound_native_midway, AUDIO,
+         selection(unbound_native_midway), LIMITS, "SDK.UNRESOLVED_RESOURCE"),
+        ("enable at exclusive freeze endpoint", frozen_end_enable, AUDIO, selection(frozen_end_enable), LIMITS, None),
+        ("same-tick enable and bypass have no active gap", swapped_controls, AUDIO, selection(swapped_controls), LIMITS, None),
+        ("point at zero overrides saved enabled flag", overridden_at_zero, AUDIO,
+         selection(overridden_at_zero), LIMITS, None),
+        ("missing DSP input when bypass turns off midway", unbypassed_midway, AUDIO,
+         selection(unbypassed_midway), LIMITS, "SDK.UNRESOLVED_RESOURCE"),
     ]
     payload = [(name, b64encode(source).decode(), b64encode(render).decode(), request, {
         "maxArchiveBytes": limits.max_archive_bytes, "maxExpandedBytes": limits.max_expanded_bytes,
@@ -329,4 +365,5 @@ if __name__ == "__main__":
             check_saved(source, render, request, staged)
             assert staged.output.copy_bytes() == b64decode(javascript, validate=True), name
     print(f"PASS: {len(cases)} draft freeze staging cases across JavaScript and Python")
-    print(f"PASS: {check_unfreeze_cases(audio, midi_render, portable)} draft unfreeze staging cases across JavaScript and Python")
+    unfreeze_count = check_unfreeze_cases(audio, midi_render, portable, frozen_end_enable, midway_dsp)
+    print(f"PASS: {unfreeze_count} draft unfreeze staging cases across JavaScript and Python")

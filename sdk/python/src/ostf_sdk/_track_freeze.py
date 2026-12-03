@@ -1,6 +1,7 @@
 """Read draft track freeze records without changing the Production document."""
 
 from dataclasses import dataclass
+from math import inf
 import re
 
 from . import ByteSequence, MAX_SAFE_INTEGER, SdkError
@@ -245,7 +246,7 @@ def stage_draft_track_freeze(
     if any((start != 0 and not _positive_integer(start)) or not _positive_integer(duration)
            or start + duration > end_tick for start, duration in spans):
         raise SdkError("SDK.INVALID_ARGUMENT", "Freeze endpoint must cover the selected channel's clips or audio regions.")
-    _require_channel_inputs(project, path, channel_id, production, regions)
+    _require_channel_inputs(project, path, channel_id, production, regions, end_tick)
     if _draft_freeze_frame_counter(project.score.original)(end_tick, rate) != frame_count:
         raise SdkError("SDK.INVALID_STRUCTURE", "Render frame count differs from the saved tempo interval.")
     render_path = f"assets/track-freeze/{render_asset_id}.wav"
@@ -311,9 +312,12 @@ def stage_draft_track_unfreeze(
     if index is None:
         return DraftTrackUnfreezeStaging(project.original, project.original, None)
 
-    _require_linear_project(parse_json(project.score.original.copy_bytes()), production)
+    score = parse_json(project.score.original.copy_bytes())
+    _require_linear_project(score, production)
     regions = [region for region in production.get("audioRegions", []) if region["channelId"] == channel_id]
-    _require_channel_inputs(project, path, channel_id, production, regions)
+    duration = score["timeline"].get("duration")
+    _require_channel_inputs(project, path, channel_id, production, regions,
+                            int(duration) if _positive_integer(duration) else inf)
     if len(before.records) == 1:
         updated = _remove_validated_object_field(production_bytes, None, "trackFreezes", limit)
     else:
@@ -325,7 +329,7 @@ def stage_draft_track_unfreeze(
     return DraftTrackUnfreezeStaging(project.original, verified.original, before.records[index])
 
 
-def _require_channel_inputs(project, path, channel_id, production, regions):
+def _require_channel_inputs(project, path, channel_id, production, regions, end_tick):
     assets = {asset["id"]: asset for asset in production.get("assets", [])}
     checked = set()
     for region in regions:
@@ -344,18 +348,49 @@ def _require_channel_inputs(project, path, channel_id, production, regions):
         pcm = _pcm_wave_frames(source)
         if pcm is not None and pcm != (asset.get("frameCount"), asset.get("audioChannels"), asset.get("sampleRateHz")):
             raise SdkError("SDK.INVALID_STRUCTURE", f"Original audio asset {asset_id} metadata differs from its PCM WAVE.")
-    active = [slot for slot in project.inspect_production_device_chain(channel_id) if slot.enabled and not slot.bypass]
-    if any(slot.state is not None and slot.state.required_by_saved_selection and slot.state.status != "bound"
-           for slot in active):
-        raise SdkError("SDK.UNRESOLVED_RESOURCE", "An enabled native device's saved state is unavailable.")
-    active_ids = {slot.device_id for slot in active}
-    for device in project.portable_device_dependencies:
-        if device.device_id in active_ids and (
-            device.status != "mapped" or device.routing is None or device.routing.slot_status != "mapped"
-            or device.routing.missing_required_sidechain_port_ids
-            or any(use.status != "bound" or use.metadata_issues for use in device.resource_uses)
-        ):
-            raise SdkError("SDK.UNRESOLVED_RESOURCE", f"Portable DSP dependencies are unavailable for {device.device_id}.")
+    chain = project.inspect_production_device_chain(channel_id)
+    controls = {slot.device_id: {} for slot in chain}
+    if "automation" in production:
+        project.inspect_production_automation(0)  # Validate targets, types and ordered points once.
+        for lane in production["automation"]:
+            target = lane["target"]
+            if target["kind"] == "deviceControl" and target["deviceId"] in controls:
+                controls[target["deviceId"]][target["parameter"]] = lane["points"]
+
+    portable = {device.device_id: device for device in project.portable_device_dependencies}
+    for slot in chain:
+        lanes = controls[slot.device_id]
+        if not _active_in_interval(slot.enabled, slot.bypass, lanes.get("enabled", ()), lanes.get("bypass", ()), end_tick):
+            continue
+        device = portable.get(slot.device_id)
+        if device is not None:
+            if (device.status != "mapped" or device.routing is None or device.routing.slot_status != "mapped"
+                    or device.routing.missing_required_sidechain_port_ids
+                    or any(use.status != "bound" or use.metadata_issues for use in device.resource_uses)):
+                raise SdkError("SDK.UNRESOLVED_RESOURCE", f"Portable DSP dependencies are unavailable for {slot.device_id}.")
+        elif slot.state is not None and slot.state.status != "bound":
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", f"Native device state is unavailable for {slot.device_id}.")
+
+
+def _active_in_interval(enabled, bypass, enable_points, bypass_points, end_tick):
+    enable_index = bypass_index = 0
+    next_enable = enable_points[0]["atTick"] if enable_points else inf
+    next_bypass = bypass_points[0]["atTick"] if bypass_points else inf
+    tick = 0
+    while tick < end_tick:
+        # Evaluate the combined state only after applying both points at the same tick.
+        if next_enable == tick:
+            enabled = enable_points[enable_index]["value"]
+            enable_index += 1
+            next_enable = enable_points[enable_index]["atTick"] if enable_index < len(enable_points) else inf
+        if next_bypass == tick:
+            bypass = bypass_points[bypass_index]["value"]
+            bypass_index += 1
+            next_bypass = bypass_points[bypass_index]["atTick"] if bypass_index < len(bypass_points) else inf
+        if enabled and not bypass:
+            return True
+        tick = min(next_enable, next_bypass)
+    return False
 
 
 def _require_linear_project(score, production):

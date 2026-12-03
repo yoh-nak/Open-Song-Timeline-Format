@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 途中で有効になるデバイスのフリーズ依存関係を検査
+
+developのb14149a0から、有効化とバイパスのステップオートメーションを同じtickで適用し、実際に有効となる区間に必要なDSP素材とネイティブ状態を検査するようにした。フリーズでは終了tickを含めず、解除ではライブのタイムライン全体を検査する。追加9ケースを含む両SDKの74ケースと参照ホスト、信号経路、模擬採取7件が通過した。DSP実行と実DAWは未検証。次はフリーズ中に元のデバイス制御を編集した場合と、フェーダー側を変更した場合の保存動作を照合する。正式リリースは保留。 [保存候補の依存関係](../examples/sdk/track-freeze/README.md#portable-dsp-dependencies)
+
 ## Portable DSPの依存素材を検査してフリーズ・解除を保存
 
 developの5b45bed4から、保存時に有効なPortable DSPのグラフ、チャンネルへの割り当て、係数などの素材の参照を検査するようにした。ProductionへのSHA-256参照とManifestのハッシュを一緒に更新し、グラフの定義と係数ファイルを保持する。両SDKで65ケースが通過し、参照ホストと信号経路の検証、模擬採取7件も通過した。Portable DSPの実行や実DAWとの往復は未検証。次は有効化・バイパスのオートメーションで途中から必要になるDSP素材を検査する。正式リリースは保留。 [依存素材と保存の図解](../examples/sdk/track-freeze/README.md#portable-dsp-dependencies)

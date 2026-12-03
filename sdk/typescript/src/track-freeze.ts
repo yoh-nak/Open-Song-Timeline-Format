@@ -234,7 +234,7 @@ export async function stageDraftTrackFreeze(
       !positiveInteger(duration) || start < 0 || start + duration > endTick)) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Freeze endpoint must cover the selected channel's clips or audio regions.");
   }
-  requireChannelInputs(project, path, channelId, production, regions);
+  requireChannelInputs(project, path, channelId, production, regions, endTick);
   if (draftFreezeFrameCounter(project.score.original)(endTick, pcm.sampleRate) !== pcm.frameCount) {
     throw new SdkError("SDK.INVALID_STRUCTURE", "Render frame count differs from the saved tempo interval.");
   }
@@ -298,9 +298,12 @@ export async function stageDraftTrackUnfreeze(
   const index = before.records.findIndex(record => record.channelId === channelId);
   if (index < 0) return Object.freeze({ original: project.original, output: project.original, removed: null });
 
-  requireLinearProject(parseJson(project.score.original.copyBytes()) as Fields, production);
+  const score = parseJson(project.score.original.copyBytes()) as Fields;
+  requireLinearProject(score, production);
   const regions = ((production.audioRegions ?? []) as Fields[]).filter(region => region.channelId === channelId);
-  requireChannelInputs(project, path, channelId, production, regions);
+  const duration = (score.timeline as Fields).duration;
+  requireChannelInputs(project, path, channelId, production, regions,
+    positiveInteger(duration) ? duration : Infinity);
   const updated = before.records.length === 1
     ? removeValidatedObjectField(bytes, null, "trackFreezes", limit)
     : omitValidatedRootArrayItems(bytes, "trackFreezes", new Set([index]), limit);
@@ -313,6 +316,7 @@ export async function stageDraftTrackUnfreeze(
 
 function requireChannelInputs(
   project: DraftFreezeArchive, path: string, channelId: string, production: Fields, regions: readonly Fields[],
+  endTick: number,
 ) {
   const assets = new Map(((production.assets ?? []) as Fields[]).map(asset => [asset.id as string, asset]));
   const checked = new Set<string>();
@@ -333,18 +337,53 @@ function requireChannelInputs(
       throw new SdkError("SDK.INVALID_STRUCTURE", `Original audio asset ${assetId} metadata differs from its PCM WAVE.`);
     }
   }
-  const active = project.inspectProductionDeviceChain(channelId).filter(slot => slot.enabled && !slot.bypass);
-  if (active.some(slot => slot.state?.requiredBySavedSelection && slot.state.status !== "bound")) {
-    throw new SdkError("SDK.UNRESOLVED_RESOURCE", "An enabled native device's saved state is unavailable.");
-  }
-  const activeIds = new Set(active.map(slot => slot.deviceId));
-  for (const device of project.portableDeviceDependencies) {
-    if (activeIds.has(device.deviceId) && (device.status !== "mapped" || device.routing?.slotStatus !== "mapped" ||
-        device.routing.missingRequiredSidechainPortIds.length ||
-        device.resourceUses.some(use => use.status !== "bound" || use.metadataIssues.length))) {
-      throw new SdkError("SDK.UNRESOLVED_RESOURCE", `Portable DSP dependencies are unavailable for ${device.deviceId}.`);
+  const chain = project.inspectProductionDeviceChain(channelId);
+  const controls = new Map(chain.map(slot => [slot.deviceId, new Map<string, readonly ControlPoint[]>()]));
+  if (production.automation !== undefined) {
+    project.inspectProductionAutomation(0); // Validate lane targets, types and ordered points once.
+    for (const lane of production.automation as Fields[]) {
+      const target = lane.target as Fields;
+      if (target.kind === "deviceControl") {
+        controls.get(target.deviceId as string)?.set(target.parameter as string, lane.points as ControlPoint[]);
+      }
     }
   }
+  const portable = new Map(project.portableDeviceDependencies.map(device => [device.deviceId, device]));
+  for (const slot of chain) {
+    const lanes = controls.get(slot.deviceId)!;
+    if (!activeInInterval(slot.enabled, slot.bypass, lanes.get("enabled") ?? [], lanes.get("bypass") ?? [], endTick)) {
+      continue;
+    }
+    const device = portable.get(slot.deviceId);
+    if (device) {
+      if (device.status !== "mapped" || device.routing?.slotStatus !== "mapped" ||
+          device.routing.missingRequiredSidechainPortIds.length ||
+          device.resourceUses.some(use => use.status !== "bound" || use.metadataIssues.length)) {
+        throw new SdkError("SDK.UNRESOLVED_RESOURCE", `Portable DSP dependencies are unavailable for ${slot.deviceId}.`);
+      }
+    } else if (slot.state !== null && slot.state.status !== "bound") {
+      throw new SdkError("SDK.UNRESOLVED_RESOURCE", `Native device state is unavailable for ${slot.deviceId}.`);
+    }
+  }
+}
+
+type ControlPoint = { readonly atTick: number; readonly value: boolean };
+
+function activeInInterval(
+  enabled: boolean, bypass: boolean, enablePoints: readonly ControlPoint[], bypassPoints: readonly ControlPoint[],
+  endTick: number,
+): boolean {
+  let enableIndex = 0;
+  let bypassIndex = 0;
+  let tick = 0;
+  while (tick < endTick) {
+    // A point at zero overrides the saved flag. Apply simultaneous points before checking the state.
+    if (enablePoints[enableIndex]?.atTick === tick) enabled = enablePoints[enableIndex++]!.value;
+    if (bypassPoints[bypassIndex]?.atTick === tick) bypass = bypassPoints[bypassIndex++]!.value;
+    if (enabled && !bypass) return true;
+    tick = Math.min(enablePoints[enableIndex]?.atTick ?? Infinity, bypassPoints[bypassIndex]?.atTick ?? Infinity);
+  }
+  return false;
 }
 
 function requireLinearProject(score: Fields, production: Fields) {

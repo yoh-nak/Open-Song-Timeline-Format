@@ -76,3 +76,5 @@ The offline MIDI checker compares six OSTFP checkpoints and 24 WAV captures to v
 The development SDK checks that the original audio region's frame window fits the bound asset and its fades fit the region before staging either operation. For supported integer PCM WAVE sources, the SDK also compares the actual frame count, sample rate and channel count with the declaration.
 
 For a saved active Portable DSP device, staging checks graph mapping and resource bindings. The candidate updates the Production pin and Manifest digest while preserving the graph and its resources.
+
+The device dependency check combines saved flags with enabled and bypass automation. It covers the render interval for freeze and the live timeline for unfreeze. Points at the same tick are evaluated together.

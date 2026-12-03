@@ -104,14 +104,19 @@ For an original source recognized as supported integer PCM WAVE, both operations
 
 ```mermaid
 flowchart LR
-    Slot["Active Portable DSP device on the target channel"] --> Graph["Mapped graph and channel slot"]
+    Controls["Saved flags and step automation"] --> Slot["Device active during the checked interval"]
+    Slot --> Graph["Mapped graph and channel slot"]
     Graph --> Input["Resolve required graph resources"]
     Input --> Change["Stage the freeze or unfreeze in Production"]
     Change --> Pin["Update the DSP document's Production SHA-256"]
     Pin --> Manifest["Update both document digests in Manifest"]
 ```
 
-The SDK checks devices enabled in saved state with bypass off. For an active Portable DSP device on the target channel, an unresolved graph, invalid slot mapping or missing graph resource blocks staging. A required coefficient file must have a matching resource declaration and Manifest binding. When Production changes, the SDK updates the existing Portable DSP Production pin and the two document digests in the Manifest. The graph definition and coefficient bytes are preserved. The host verifies time-varying device state and performs the actual rendering.
+The SDK checks a device if it is enabled with bypass off at any tick in the interval. It evaluates the saved flags and boolean `deviceControl` step automation together. A point at tick zero takes precedence over a saved flag. Points at the same tick take effect together. For an active Portable DSP device on the target channel, an unresolved graph, invalid slot mapping or missing graph resource blocks staging. A required coefficient file must have a matching resource declaration and Manifest binding. An active native device's saved state also needs its binding when a state asset was declared.
+
+Freeze checks `[0, endTick)`. Unfreeze checks the full live timeline, or all authored control points when no positive duration is stored. In the test fixture, a device with a missing coefficient becomes enabled at tick 3840. A freeze ending at 3840 can be staged. Unfreeze requires the coefficient because the live timeline continues beyond that point.
+
+When Production changes, the SDK updates the existing Portable DSP Production pin and the two document digests in the Manifest. The graph definition and coefficient bytes are preserved. The host performs the actual rendering and verifies device execution.
 
 Run `python examples/sdk/track-freeze/check-stage.py` to compare the exact archives staged by JavaScript and Python. Its test-only MIDI render is synthetic PCM.
 

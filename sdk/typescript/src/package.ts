@@ -1102,6 +1102,7 @@ function inspectProductionRouting(index: ProductionRoutingIndex): OstfpProductio
 
 function inspectPortableDevices(
   routingIndex: ProductionRoutingIndex | null, dsp: RecordValue | undefined, uses: readonly OstfpResourceUseInspection[],
+  includeDisabled = false,
 ): OstfpPortableDeviceInspection[] {
   if (routingIndex === null) return [];
   const { channels, slots, sidechains, devices } = routingIndex;
@@ -1124,7 +1125,7 @@ function inspectPortableDevices(
     let status: OstfpPortableDeviceInspection["status"];
     let nodes: readonly string[] = [];
     let resources: readonly OstfpResourceUseInspection[] = [];
-    if (!device.enabled) status = "disabled";
+    if (!device.enabled && !includeDisabled) status = "disabled";
     else if (graphId === null || graph === undefined) status = "missing-graph";
     else if (graph.role !== requiredString(device.role)) status = "role-mismatch";
     else if (dsp?.productionSha256 === undefined) status = "missing-production-pin";
@@ -3945,7 +3946,8 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
       }));
     },
     productionRouting,
-    portableDeviceDependencies: Object.freeze(inspectPortableDevices(routingIndex, dspDocument, resourceUseInspections)),
+    portableDeviceDependencies: Object.freeze(inspectPortableDevices(routingIndex, dspDocument, resourceUseInspections,
+      draftTrackFreezes)),
     dspGraphIds: Object.freeze([...dspGraphIds]),
     resourceUses: Object.freeze(resourceUseInspections),
     unboundResources: Object.freeze(unboundResources),

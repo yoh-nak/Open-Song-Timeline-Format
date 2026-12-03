@@ -81,3 +81,5 @@ El verificador MIDI compara seis capturas OSTFP y 24 archivos WAV para comprobar
 Antes de preparar la congelación o descongelación, el SDK verifica que la ventana de fotogramas de la región de audio original quepa en el recurso vinculado y que sus fundidos quepan en la región. Con fuentes WAVE PCM entero compatibles, el SDK también compara la cantidad real de fotogramas, la frecuencia de muestreo y los canales con la declaración.
 
 Para un dispositivo Portable DSP activo en el estado guardado, se comprueban el grafo y los enlaces de recursos. El candidato conserva el grafo y los recursos y actualiza las referencias SHA-256 de Production y del manifiesto.
+
+La comprobación combina los indicadores guardados con la automatización de activación y bypass. Examina el intervalo renderizado al congelar y la línea de tiempo en vivo al descongelar. Los puntos del mismo tick se evalúan juntos.

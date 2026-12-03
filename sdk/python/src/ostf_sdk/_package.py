@@ -1347,6 +1347,7 @@ def _inspect_production_routing(routing: _ProductionRoutingIndex) -> OstfpProduc
 
 def _inspect_portable_devices(
     routing_index: _ProductionRoutingIndex | None, dsp: dict[str, object] | None, uses: list[OstfpResourceUseInspection],
+    include_disabled: bool = False,
 ) -> tuple[OstfpPortableDeviceInspection, ...]:
     if routing_index is None:
         return ()
@@ -1370,7 +1371,7 @@ def _inspect_portable_devices(
         nodes: tuple[str, ...] = ()
         resources: tuple[OstfpResourceUseInspection, ...] = ()
         status: Literal["disabled", "missing-graph", "role-mismatch", "missing-production-pin", "invalid-connections", "instantaneous-cycle", "mapped"]
-        if not enabled:
+        if not enabled and not include_disabled:
             status = "disabled"
         elif graph_id is None or graph is None:
             status = "missing-graph"
@@ -4304,7 +4305,7 @@ def _inspect_ostfp_members(
         stored_renderers,
         playback,
         production_routing,
-        _inspect_portable_devices(routing_index, dsp_document, resource_use_inspections),
+        _inspect_portable_devices(routing_index, dsp_document, resource_use_inspections, draft_track_freezes),
         original, score, score_path, tuple(members), tuple(opaque), tuple(required_opaque),
         tuple(external), unbound_resources, tuple(resource_use_inspections), tuple(dsp_graph_ids), MappingProxyType(members), MappingProxyType(bindings), inspect_visit, inspect_live, inspect_automation, inspect_playback_at, inspect_visit_playback,
         inspect_audio_visit_overrides, validate_visit_audio_model, inspect_production_device_chain, history=history,
