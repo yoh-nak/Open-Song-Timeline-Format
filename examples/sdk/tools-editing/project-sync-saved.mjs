@@ -644,6 +644,14 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     await captureStage("undo-save", 12, false);
     assert.deepEqual((await storage.read(storageKey)).bytes.copyBytes(), winner.bytes.copyBytes());
     const restoredAfterRecovery = await storage.read(storageKey);
+    const captureAfterSwitch = async (name, previousRevision, advances) => {
+      await captureStage(name, previousRevision, advances);
+      const revision = replacement.revision;
+      assert.deepEqual(replacement.notice(sections.subscriptionId, previousRevision),
+        advances ? { subscriptionId: sections.subscriptionId, projectRevision: revision } : undefined);
+      const view = replacement.read(sections.subscriptionId, revision);
+      await writeFile(join(nativeTrace, name + "-sections.json"), view.view.copyBytes(), { flag: "wx" });
+    };
     const retained = replacement.join("harmony", new Map([[operation, (item, payload) => {
       trackedEditCalls++;
       return edits.get(operation)(item, payload);
@@ -655,10 +663,12 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     assert.equal(replacement.notice(retained.subscriptionId, 12), undefined);
     assert.equal(replacement.savedRevision, 12);
     assert.equal((await storage.read(storageKey)).revision, restoredAfterRecovery.revision);
+    await captureAfterSwitch("rejected-switch", 12, false);
     const applyRetained = revision => replacement.apply(
       retained.subscriptionId, revision, "proposal-after-failed-switch", operation, retainedProposal);
     assert.equal(await applyRetained(retained.projectRevision), 13);
     assert.equal(trackedEditCalls, 1);
+    await captureAfterSwitch("retained-edit", 12, true);
     assert.equal(await replacement.save(), 13);
     const retainedSave = await storage.read(storageKey);
     assert.notEqual(retainedSave.revision, restoredAfterRecovery.revision);
@@ -667,8 +677,11 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
       error => error instanceof SdkError && error.diagnostic.code === "SDK.IDEMPOTENCY_CONFLICT");
     assert.equal(trackedEditCalls, 1);
     assert.equal(replacement.notice(retained.subscriptionId, 13), undefined);
+    await captureAfterSwitch("retained-save", 13, false);
     assert.equal(replacement.undo(), 14);
+    await captureAfterSwitch("retained-undo", 13, true);
     assert.equal(await replacement.save(), 14);
+    await captureAfterSwitch("retained-undo-save", 14, false);
     assert.deepEqual((await storage.read(storageKey)).bytes.copyBytes(), restoredAfterRecovery.bytes.copyBytes());
     execFileSync(resolve(probe), [resolve(fixture), nativeTrace, "--redo-sync"], { stdio: "inherit", timeout: 20_000 });
     assert.deepEqual((await reopen()).bytes.copyBytes(), artifact.copyBytes());
@@ -678,6 +691,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: explicit reload followed by a fresh VST3 proposal saved against the winning token and Undo restored that ZIP");
     console.log("PASS: retired edit and read-only sections grants rejected the pending native proposal before any edit or write");
     console.log("PASS: failed scope replacement preserved the old edit grant and its proposal; one Save and Undo restored the exact checkpoint");
+    console.log("PASS: the rejected switch required no VST3 capture; the subsequent edit and Undo each refreshed the open Tools once");
     console.log("PASS: both VST3 Tools captured once per committed Redo, reload, edit and Undo, and never during Save or conflict");
     console.log("PASS: delayed and duplicate reload/edit notices caused one capture at the latest revision in both VST3 Tools");
     console.log("PASS: a lagging harmony view stayed pending while the title refreshed, then caught up without another notice");

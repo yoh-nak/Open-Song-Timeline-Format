@@ -445,22 +445,36 @@ def verify_reconnected_proposal(source, output, node):
             capture_stage("undo-save", 12, False)
             assert storage.read(NAMESPACE).bytes == winner.bytes
             restored_after_recovery = storage.read(NAMESPACE)
+
+            def capture_after_switch(name, previous_revision, advances):
+                capture_stage(name, previous_revision, advances)
+                current = replacement.revision
+                expected = {"subscriptionId": sections.subscription_id, "projectRevision": current} if advances else None
+                assert replacement.notice(sections.subscription_id, previous_revision) == expected
+                view = replacement.read(sections.subscription_id, current)
+                (trace / f"{name}-sections.json").write_bytes(view.view.copy_bytes())
+
             retained = replacement.join("harmony", {"edit-scale": counted_edit})
             expect_sdk_error("SDK.INVALID_ARGUMENT", lambda: replacement.replace_subscription(
                 retained.subscription_id, "unknown-scope"))
             assert replacement.read(retained.subscription_id, 12) == retained
             assert replacement.notice(retained.subscription_id, 12) is None
             assert replacement.saved_revision == 12 and storage.read(NAMESPACE) == restored_after_recovery
+            capture_after_switch("rejected-switch", 12, False)
             assert apply(retained, retained.project_revision, retained_proposal, "proposal-after-failed-switch") == 13
             assert tracked_edit_calls == 1
+            capture_after_switch("retained-edit", 12, True)
             assert replacement.save() == 13
             retained_save = storage.read(NAMESPACE)
             assert retained_save.revision != restored_after_recovery.revision and retained_save.bytes == recovered.bytes
             expect_sdk_error("SDK.IDEMPOTENCY_CONFLICT", lambda: apply(
                 retained, 13, retained_proposal, "proposal-after-failed-switch"))
             assert tracked_edit_calls == 1 and replacement.notice(retained.subscription_id, 13) is None
+            capture_after_switch("retained-save", 13, False)
             assert replacement.undo() == 14
+            capture_after_switch("retained-undo", 13, True)
             assert replacement.save() == 14
+            capture_after_switch("retained-undo-save", 14, False)
             assert storage.read(NAMESPACE).bytes == restored_after_recovery.bytes
             for name, package in (("python-reconnected-saved.ostfp", saved.bytes),
                                   ("python-reconnected-undo.ostfp", restored.bytes),

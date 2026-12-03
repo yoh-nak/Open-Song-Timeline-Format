@@ -106,7 +106,7 @@ An independent SQLite writer then wins a Save while a redone scale remains unsav
 
 The confirmed discard and reload adopts the winning storage token, preserves subscriptions and clears prior history. A fresh native proposal saves in both bindings, and saved Undo restores the winning ZIP byte for byte.
 
-Two Windows VST3 fixture instances replay the JavaScript and Python hosts' notifications and scoped views separately. The ten stages agree across SDKs. Each instance captures once for Redo, confirmed reload, the fresh scale edit and Undo. A rejected reload, failed Save, retry and successful Save require no capture.
+Two Windows VST3 fixture instances replay the JavaScript and Python hosts' notifications and scoped views separately. The fifteen stages agree across SDKs. Each instance captures once for Redo, confirmed reload, the fresh scale edit and Undo. A rejected reload, failed Save, retry and successful Save require no capture.
 
 A second replay delivers the scale-edit notice before the queued reload notice and repeats both. Each instance obtains its own revision-11 view once and skips the intermediate revision.
 
@@ -117,6 +117,8 @@ The native replay also revokes the pending harmony attachment. Both SDK hosts is
 During conflict recovery, both SDK examples reject an uncommitted VST3 scale proposal after its edit grant is replaced by a read-only sections grant at the same revision. The old handler is never called. The hosts retain their working and saved artifacts and emit no notice.
 
 If an unknown read scope causes replacement to fail, both examples keep the original grant. The pending VST3 edit saves once through that grant, a duplicate is rejected, and Undo restores the stored OSTFP exactly.
+
+The native replay retains the Tool attachments after the rejected scope replacement. They capture one view for the next committed edit and one for Undo, with no capture for the rejected switch or either Save.
 
 The local Node.js IPC example verifies that independent editor and effect clients reject old views while retaining their read scopes. After a conditional Save, a new manager reopens the exact audio-bearing OSTFP and issues fresh subscriptions. [Independent participant example](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
 

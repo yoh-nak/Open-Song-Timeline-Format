@@ -379,7 +379,7 @@ After Undo and Save at revision 8, Redo restores the scale in working revision 9
 
 The host rejects an ordinary reload of the unsaved project and a discard approval for revision 8. With explicit approval for revision 9, it adopts the stored package at project revision 10, keeps the subscriptions and clears the old Undo and Redo history. The host saves a fresh VST3 proposal against the adopted storage token and verifies that the external title and WAV survive. Undo and Save restore the exact external ZIP.
 
-In the Windows reference replay, separate VST3 instances follow the title and harmony views recorded independently by the JavaScript and Python hosts. All ten stages agree on the revision, notice and parsed JSON values. Each instance captures one view at attachment, then one per committed Redo, confirmed reload, edit and Undo. A conflict, retry, rejected reload or successful Save causes no additional capture in either instance.
+In the Windows reference replay, separate VST3 instances follow the title and harmony views recorded independently by the JavaScript and Python hosts. All fifteen stages agree on the revision, notice and parsed JSON values. Each instance captures one view at attachment, then one per committed Redo, confirmed reload, edit and Undo. A conflict, retry, rejected reload or successful Save causes no additional capture in either instance.
 
 The replay also queues the reload notice at revision 10 until the scale edit at revision 11 is ready. Each Tool receives revision 11 first and captures its own revision-11 view once. An older notice and repeats of the latest notice leave that view in place.
 
@@ -390,6 +390,8 @@ The replay also removes the harmony attachment while its read is pending. The re
 The references also exercise edit authorization at revision 10, before the recovery scale edit. A VST3 scale proposal is pending when its editable harmony grant is replaced with a read-only sections grant. Both hosts reject the old subscription and reject an edit submitted through the read-only subscription. The edit handler stays uncalled, the artifacts remain intact and no notice is published. The host requests the scale again under an authorized grant before applying it.
 
 After Undo restores the external package at revision 12, the reference host attempts to replace an editable harmony grant with an unknown scope. Both SDKs reject the request and keep the original subscription and handler. The pending proposal applies once under that grant, Save preserves the external title and WAV, and Undo restores the exact previously saved package.
+
+The Windows replay retains its existing attachments through the rejected switch. The edit at revision 13 and the Undo at revision 14 each trigger one capture for each authorized view. Rejected replacement and both Saves leave the capture count unchanged.
 
 ```mermaid
 sequenceDiagram
@@ -470,9 +472,12 @@ sequenceDiagram
     participant Store as SQLite
     Tool-->>Host: Pending proposal under harmony at revision 12
     Note over Host: Reject unknown scope and keep harmony grant
+    Note over Tool: Keep the existing view at revision 12
     Tool->>Host: Submit the proposal under the existing grant
     Host->>Store: Apply and save revision 13
+    Host-->>Tool: Notify edit and refresh once
     Host->>Store: Undo and save the exact external ZIP at revision 14
+    Host-->>Tool: Notify Undo and refresh once
 ```
 
 ### Verify a queued notice across a subscription change

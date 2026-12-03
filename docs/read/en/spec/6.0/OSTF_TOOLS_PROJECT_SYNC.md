@@ -134,7 +134,7 @@ After the manager confirms which local revision to discard, the host loads the e
 
 The Windows replay uses a Tool for the title and a Tool for the scale. Each captures once after confirmed reload. Failed Save, retry and rejected reload leave both Tools on their existing views.
 
-The JavaScript and Python hosts produced matching notifications and scoped views at all ten stages. The same two-instance Windows VST3 replay passed with each host's recording.
+The JavaScript and Python hosts produced matching notifications and scoped views at all fifteen stages. The same two-instance Windows VST3 replay passed with each host's recording.
 
 If the scale-edit notice arrives before the delayed reload notice, each Tool reads the latest view once. Repeated or older notices leave that view in place.
 
@@ -147,5 +147,7 @@ Both SDK hosts use a new sections subscription for this switch. The Tool reads t
 A pending scale proposal also expires if the host replaces its editable harmony subscription with read-only sections at the same revision. Both grant checks fail before the edit handler runs.
 
 If the host rejects a switch to an unknown scope, the original grant stays active. Its pending proposal can still be applied once and saved. Undo restores the exact external package.
+
+The VST3 Tools keep their existing views when replacement fails. Each then captures once for the edit and once for Undo.
 
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

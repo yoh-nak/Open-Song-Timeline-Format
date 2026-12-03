@@ -73,7 +73,7 @@ The same command starts `project-sync-writer.mjs` in an independent process. It 
 
 The session then explicitly discards the reviewed local revision and adopts the stored package and its storage token. A fresh VST3 request restores the scale while keeping the external title. Save after Undo restores the exact external ZIP.
 
-The same run replays the JavaScript host's recorded title and harmony views and notices through two native Tool instances. Supply Python to record its independent run, compare all ten stages across SDKs and replay its views separately. The probe verifies each view and capture count.
+The same run replays the JavaScript host's recorded title and harmony views and notices through two native Tool instances. Supply Python to record its independent run, compare all fifteen stages across SDKs and replay its views separately. The probe verifies each view and capture count.
 
 The probe also delivers the scale-edit notice before the queued reload notice. Duplicate and delayed notices do not cause a second capture after the Tools refresh to the scale edit.
 
@@ -82,6 +82,8 @@ The probe pauses the harmony source at the reload revision while the title sourc
 The recovery run also holds a native scale proposal while replacing its edit grant with a read-only sections grant. Submitting it through either grant fails before an edit handler runs. A separate authorized request can save the same change.
 
 After Undo restores the external checkpoint, the host attempts a change to an unknown read scope. The request fails and the original grant can still apply its pending native proposal. The sample checks one application, replay rejection and exact recovery after Undo.
+
+The probe keeps the native attachments during the rejected switch and checks that the next edit and Undo each trigger one read of the authorized view.
 
 ## Run a third-party host adapter
 

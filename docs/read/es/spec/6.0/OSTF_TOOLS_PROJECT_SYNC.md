@@ -141,7 +141,7 @@ Tras confirmar qué revisión local se descarta, el anfitrión carga el proyecto
 
 La prueba en Windows usa dos herramientas, una para el título y otra para la armonía. Cada una lee su vista una vez tras la recarga confirmada. Los conflictos de guardado y las recargas rechazadas conservan las vistas existentes.
 
-JavaScript y Python generaron las mismas notificaciones y vistas en las diez etapas. Cada registro superó la misma prueba con dos instancias VST3 en Windows.
+JavaScript y Python generaron las mismas notificaciones y vistas en las quince etapas. Cada registro superó la misma prueba con dos instancias VST3 en Windows.
 
 Si el aviso de edición de la escala llega antes que el de recarga, cada herramienta lee una sola vez la vista más reciente. Los avisos antiguos o repetidos conservan esa vista.
 
@@ -154,5 +154,7 @@ Ambos anfitriones emiten una nueva suscripción a las secciones. La herramienta 
 Una propuesta de escala pendiente caduca al sustituir su suscripción editable a la armonía por una de secciones de solo lectura, incluso en la misma revisión. Ambas solicitudes se rechazan antes de ejecutar la edición.
 
 Si el anfitrión rechaza el cambio a un ámbito desconocido, el permiso original sigue activo. La propuesta pendiente puede aplicarse una vez y guardarse. Deshacer restaura el archivo externo exacto.
+
+Las herramientas VST3 conservan sus vistas cuando falla la sustitución. Cada herramienta lee una vez tras la edición y otra tras deshacer.
 
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

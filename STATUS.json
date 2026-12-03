@@ -32,8 +32,8 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "89b78eba",
-    "status": "ostfp-native-redo-failed-grant-switch-verified",
+    "baseCommit": "083354d9",
+    "status": "ostfp-native-redo-post-switch-sync-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
     "verification": "JavaScript and Python SQLite examples verified explicit reload from the same storage, refusal of unsaved and stale revisions, no-op reload, projection failure preservation, notification of changed views, clearing Undo history, rejection of previously applied proposals and the next conditional save using the reloaded baseline. The native OSTFP conflict and cross-process examples also passed. Native DAW and plain-file save recovery remain open.",
     "ostfpReloadVerification": "JavaScript and Python independently reloaded an audio-bearing OSTFP, saved using the observed SQLite revision, adopted a newer storage revision for identical bytes without a project notice, and retained the local edit and winning package after a competing write. All ZIP member names and contents matched across both bindings for the saved, unsaved and winning artifacts.",
@@ -77,7 +77,8 @@
     "ostfpNativeSectionGrantRecoveryVerification": "JavaScript and Python issued a replacement sections grant at project revision 11. Both hosts rejected old subscription reads and the clients ignored the queued harmony notice and reply. Both native replays read the recorded sections view and advanced it at Undo revision 12 while the title Tool kept its subscription.",
     "ostfpNativeRetiredEditProposalVerification": "At recovery revision 10, replaced an editable harmony grant after a native proposal had been captured. Both hosts rejected the retired grant and its read-only sections replacement before invoking the edit handler. The saved artifact and revision, working artifact, and notices stayed intact. A separate request under the authorized grant then saved successfully.",
     "ostfpNativeFailedGrantSwitchVerification": "After restoring the external checkpoint at revision 12, both SDKs rejected replacement with an unknown scope and kept the original read and edit grant. The VST3 proposal captured before the failed replacement ran the existing handler once and saved revision 13. Replay was rejected, both saved archives matched, and Undo at revision 14 restored the exact external checkpoint.",
-    "next": "Record the post-failure edit and Undo views as native replay stages. Verify that the rejected switch emits no update and the existing VST3 attachment receives the next edit and Undo exactly once."
+    "ostfpNativePostFailureSyncVerification": "Both JavaScript and Python traces now include the rejected scope replacement, the accepted edit at revision 13, and Undo at revision 14. Native title, harmony and replacement sections views are checked in their respective replay paths. No capture occurred on the rejected switch or the two Saves; the edit and Undo caused one capture each per attached Tool.",
+    "next": "Queue the post-switch edit notice, then deliver Undo first. Verify both fixture Tools capture the exact restored view at revision 14 once and ignore late revision 13, even where the view bytes equal revision 12."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",

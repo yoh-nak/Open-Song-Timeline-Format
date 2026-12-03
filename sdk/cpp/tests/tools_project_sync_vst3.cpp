@@ -538,7 +538,9 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
         const Stage stages[] = {
             {"initial", 8, 0}, {"redo", 9, 9}, {"conflict", 9, 0}, {"retry", 9, 0},
             {"rejected-reload", 9, 0}, {"reload", 10, 10}, {"edit", 11, 11}, {"save", 11, 0},
-            {"undo", 12, 12}, {"undo-save", 12, 0},
+            {"undo", 12, 12}, {"undo-save", 12, 0}, {"rejected-switch", 12, 0},
+            {"retained-edit", 13, 13}, {"retained-save", 13, 0},
+            {"retained-undo", 14, 14}, {"retained-undo-save", 14, 0},
         };
         enum class Replay { ordered, delayedNotice, laggingHarmony, revokeHarmony };
         const auto replay = [&](Replay mode) {
@@ -558,9 +560,12 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                 redoSources[0].json = readFixture(directory / (name + "-title.json"));
                 redoSources[0].revision = revision;
                 if (!lagging) {
-                    const auto filename = second == &replacementSections
-                        ? (revision == 11 ? "rebound-edit-sections.json" : "rebound-undo-sections.json")
-                        : name + "-harmony.json";
+                    auto filename = name + "-harmony.json";
+                    if (second == &replacementSections) {
+                        if (name == "undo" || name == "undo-save") filename = "rebound-undo-sections.json";
+                        else if (name == "save") filename = "rebound-edit-sections.json";
+                        else filename = name + "-sections.json";
+                    }
                     second->json = readFixture(directory / filename);
                     second->revision = revision;
                 }
