@@ -109,4 +109,6 @@ En el ejemplo de IPC local, el editor y el efecto funcionan en procesos separado
 
 Tras recargar, la prueba VST3 de Windows cambia el acceso de un Tool de notas a secciones. Descarta los avisos pendientes de la conexión anterior. El Tool de título conserva su suscripción y guardar no provoca otra consulta.
 
+El OSTFP guardado se vuelve a abrir en una nueva suscripción a partir de la revisión 1. El anfitrión descarta el aviso pendiente de la sesión anterior y el Tool de título conserva su conexión.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

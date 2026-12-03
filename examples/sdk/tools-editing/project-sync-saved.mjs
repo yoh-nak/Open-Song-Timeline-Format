@@ -331,7 +331,8 @@ async function verifyReloadBaseline(storage) {
     assert.equal(await session.apply(editor.subscriptionId, 8, "edit-after-discard", "title",
       encode("Saved after explicit reload")), 9);
     assert.equal(session.notice(editor.subscriptionId, 8).projectRevision, 9);
-    assert.equal(sectionsClient.notify(session.notice(sections.subscriptionId, 8)), true);
+    const sectionNotice = session.notice(sections.subscriptionId, 8);
+    assert.equal(sectionsClient.notify(sectionNotice), true);
     assert.equal(sectionsClient.accept(afterDiscard[1]), false);
     const sectionsRequest = sectionsClient.readRequest();
     const editedSections = session.read(sectionsRequest.subscriptionId, sectionsRequest.projectRevision);
@@ -349,7 +350,8 @@ async function verifyReloadBaseline(storage) {
     const persisted = await readViews(resumedSave.bytes);
     assert.deepEqual(afterEdit[0].view.copyBytes(), persisted.get("title").copyBytes());
     assert.deepEqual(afterEdit[1].view.copyBytes(), persisted.get("sections").copyBytes());
-    await verifyNativeDiscard(beforeDiscard, afterDiscard, sections, afterEdit);
+    const reopenedSections = readReopenedSections(resumedSave.bytes, persisted, sectionNotice, sectionsClient);
+    await verifyNativeDiscard(beforeDiscard, afterDiscard, sections, afterEdit, reopenedSections);
     console.log("PASS: identical OSTFP write did not confirm the missing operation; explicit discard and reload adopted the externally saved state");
     if (python) await verifyPythonReload(initial, {
       saved, intervening: intervening.bytes, local: local.artifact, winner: stored.bytes, resumed: resumedSave.bytes,
@@ -375,7 +377,26 @@ async function verifyReloadBaseline(storage) {
   }
 }
 
-async function verifyNativeDiscard(before, replacement, sections, edited) {
+function readReopenedSections(artifact, views, oldNotice, oldClient) {
+  const reopened = new ExternalOstfSession("reopened-native-reference", artifact, () => views);
+  try {
+    const fresh = reopened.join("sections");
+    assert.equal(fresh.projectRevision, 1);
+    assert.notEqual(fresh.subscriptionId, oldNotice.subscriptionId);
+    assert.throws(() => reopened.read(oldNotice.subscriptionId, fresh.projectRevision),
+      error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT");
+    const client = new ProjectSyncClient(fresh);
+    assert.equal(client.notify(oldNotice), false);
+    assert.deepEqual(client.snapshot.view.copyBytes(), views.get("sections").copyBytes());
+    oldClient.disconnect();
+    assert.equal(oldClient.notify(oldNotice), false);
+    return fresh;
+  } finally {
+    reopened.close();
+  }
+}
+
+async function verifyNativeDiscard(before, replacement, sections, edited, reopenedSections) {
   for (const [label, [title, second], scope, subscription] of [
     ["before", before, "notes", before[1]], ["saved", replacement, "notes", before[1]],
     ["edited", edited, "sections", sections],
@@ -389,11 +410,15 @@ async function verifyNativeDiscard(before, replacement, sections, edited) {
       writeFile(join(workspace, `discard-${label}-${scope}.json`), second.view.copyBytes(), { flag: "wx" }),
     ]);
   }
-  await writeFile(join(workspace, "discard-rebound-sections.json"), sections.view.copyBytes(), { flag: "wx" });
+  await Promise.all([
+    writeFile(join(workspace, "discard-rebound-sections.json"), sections.view.copyBytes(), { flag: "wx" }),
+    writeFile(join(workspace, "discard-reopened-revision.txt"), String(reopenedSections.projectRevision), { flag: "wx" }),
+    writeFile(join(workspace, "discard-reopened-sections.json"), reopenedSections.view.copyBytes(), { flag: "wx" }),
+  ]);
   execFileSync(resolve(probe), [resolve(fixture), workspace, "--discard-reload"], {
     stdio: "inherit", timeout: 20_000,
   });
-  console.log("PASS: Windows VST3 Tools kept distinct reload views; the replaced grant rejected old notes and read only sections");
+  console.log("PASS: Windows VST3 Tools kept distinct views across reload, grant replacement and reconnect to the saved OSTFP at revision 1");
 }
 
 async function verifyPythonReload(initial, snapshots) {

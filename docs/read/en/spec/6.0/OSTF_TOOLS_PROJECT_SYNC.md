@@ -102,4 +102,6 @@ In the local IPC example, separate editor and effect processes keep their subscr
 
 After reload, the Windows VST3 reference replaces the note Tool's grant with a section grant. It drops queued notices from the old attachment, and the title Tool stays on its original grant. Saving causes no additional fetch.
 
+Reopening the saved OSTFP starts a new subscription at revision 1. The Windows host drops the previous session's queued notice and the title Tool keeps its own connection.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

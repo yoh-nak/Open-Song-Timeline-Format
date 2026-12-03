@@ -233,6 +233,8 @@ At the reload revision, the reference host replaces the note Tool's grant with a
 
 The next title edit publishes one revision to the unchanged title subscription and the replacement section subscription. Both Tools capture once. The subsequent conditional Save leaves the project revision unchanged and emits no new sync notice. Reopening the stored OSTFP produces the same title and section views as the edit.
 
+The section Tool then detaches and reconnects to the saved OSTFP in a fresh session. The new subscription starts at revision 1. The host discards the queued revision-9 notice from the old attachment. The previous source rejects captures, and the title Tool remains on its own connection.
+
 ```mermaid
 sequenceDiagram
     participant Host as Windows reference host
@@ -250,6 +252,8 @@ sequenceDiagram
     Host-->>Title: Send one new revision for the next edit
     Host-->>Notes: Send the next revision to the section grant
     Note over Host,Notes: Save persists that revision without a new notice
+    Host-->>Notes: Reopen the saved OSTFP and attach a new subscription at revision 1
+    Note over Host,Notes: Discard the old session's queued revision-9 notice
 ```
 
 The separate Node.js IPC example uses an editor and an effect with independent subscriptions. Both update on the confirmed reload and discard queued views from the old project revision. A fresh manager reopens the package saved by the subsequent edit and issues new subscriptions.

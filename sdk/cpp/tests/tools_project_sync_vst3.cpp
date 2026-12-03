@@ -255,6 +255,7 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
 
     Source reloadSources[2];
     Source reboundSections;
+    Source freshSections;
     if (reloadDirectory) {
         const std::filesystem::path directory(reloadDirectory);
         const auto previousRevision = readRevision(directory / "discard-before-revision.txt");
@@ -332,6 +333,25 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
         // The manager saved the edit at the same project revision and issued no notice.
         check(reloadSources[0], reboundSections);
         assert(reloadSources[0].captures == 4 && reboundSections.captures == 2 && oldNotes.captures == 4);
+
+        // A delayed notice from the saved session must not raise the new session's minimum.
+        const auto previousSectionAttachment = noteAttachment;
+        reboundSections.active = false;
+        assert(tools[1]->setProjectSyncSource(nullptr) == kResultOk && reboundSections.refs == 1);
+        std::string detached = "untouched";
+        assert(draft::readToolProposal(*components[1], request, detached) == kResultFalse);
+        assert(detached == "untouched");
+        freshSections.revision = readRevision(directory / "discard-reopened-revision.txt");
+        freshSections.json = readFixture(directory / "discard-reopened-sections.json");
+        assert(freshSections.revision == 1 && freshSections.json == reboundSections.json);
+        assert(tools[1]->setProjectSyncSource(&freshSections) == kResultOk);
+        ++noteAttachment;
+        assert(!deliverNoteNotice(previousSectionAttachment, editedRevision));
+        draft::IProjectSyncView* deniedSection = nullptr;
+        assert(reboundSections.capture(editedRevision, &deniedSection) == kResultFalse && !deniedSection);
+        check(reloadSources[0], freshSections);
+        assert(reloadSources[0].captures == 4 && reboundSections.captures == 2);
+        assert(freshSections.captures == 1 && freshSections.requestedRevision == 1);
     }
     for (int index = 0; index < 2; ++index) {
         assert(tools[index]->setProjectSyncSource(nullptr) == kResultOk);
@@ -346,6 +366,7 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
     assert(reopened.refs == 1);
     for (const auto& source : reloadSources) assert(source.refs == 1);
     assert(reboundSections.refs == 1);
+    assert(freshSections.refs == 1);
     factory->release();
     assert(exit());
     FreeLibrary(module);

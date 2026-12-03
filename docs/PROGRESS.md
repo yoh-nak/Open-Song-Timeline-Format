@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存済みOSTFPへの再接続で旧セッションの通知を破棄する
+
+developの83f3453dから、保存後にセクション表示のVST3 Toolを切断し、同じOSTFPをSQLiteから開き直した新しいセッションへ接続した。以前の改訂9の保留通知は破棄され、新しい購読は改訂1のセクションを取得した。失効した読み取り元は取得を拒否し、曲名を読むToolは元の接続で追加取得も発生しなかった。LLVM-MinGWで試験実行ファイルを再ビルドし、C++単体、Windows VST3、Core単体と音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は `sdk/cpp/tests/tools_project_sync_vst3.cpp` の通知振り分けを再利用できる参照ホストの処理にまとめ、2つのToolの接続が独立していることを確認する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
 ## OSTFP再読込後にVST3 Toolの閲覧範囲を差し替える
 
 developのfddcf961から、`examples/sdk/tools-editing/project-sync-saved.mjs` と `sdk/cpp/tests/tools_project_sync_vst3.cpp` で、再読込直後に一方のToolの閲覧範囲を選択ノートからセクション情報へ切り替えた。Windows試験用ホストは同じ改訂に残っていた旧接続の通知を破棄し、失効した読み取り元は追加取得を拒否した。JavaScriptの購読側も旧購読の応答を拒否した。セクションの購読では曲名を編集できず、曲名を読むToolは元の購読を継続した。次の編集で各Toolが一度だけ更新され、保存では追加取得がなかった。LLVM-MinGWの再ビルド後、C++単体とWindows VST3、Core単体と音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は保存後に別のプロジェクトへ接続し、旧プロジェクトの保留通知を検証する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
