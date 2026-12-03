@@ -90,6 +90,7 @@ def reopen_velocity(database, key, witness):
             expect_sdk_error("SDK.INVALID_ARGUMENT", session.undo)
             expect_sdk_error("SDK.INVALID_ARGUMENT", session.redo)
             updated = {}
+            proposed_identity = None
             if mode != "inspect":
                 assert session.apply(subscriptions["title"]["id"], 1, "reopened-title", "edit-title",
                                      encode(witness["titleAfterReopen"])) == 2
@@ -105,7 +106,10 @@ def reopen_velocity(database, key, witness):
                     }
                 assert updated["title"]["value"]["title"] == witness["titleAfterReopen"]
                 assert updated["notes"]["value"] == subscriptions["notes"]["value"]
+                proposed_identity = session.export_snapshot()[1].identify().as_dict()
             if mode == "save":
+                if "expectedPackageIdentity" in witness:
+                    assert proposed_identity == witness["expectedPackageIdentity"]
                 assert session.save() == 2
                 assert all(session.notice(scope["id"], 2) is None for scope in subscriptions.values())
                 after = storage.read(key)
@@ -125,12 +129,15 @@ def reopen_velocity(database, key, witness):
                     key, query["expectedRevision"], checkpoint.bytes, query["operationId"]))
                 assert storage.read(key) == checkpoint
                 earlier_save = {"state": receipt.state, "revision": receipt.revision}
+            if mode == "save" and witness.get("dropResponse"):
+                return None
             return {
                 "storageRevision": checkpoint.revision,
                 "packageIdentity": checkpoint.bytes.identify().as_dict(),
                 "audioIdentity": audio.identify().as_dict(),
                 "subscriptions": subscriptions,
                 "updated": updated,
+                "proposedIdentity": proposed_identity,
                 "saved": saved,
                 "earlierSave": earlier_save,
             }
@@ -822,10 +829,24 @@ def verify_reconnected_proposal(source, output, node):
                     "notes": replacement.notice(notes_grant.subscription_id, 22),
                 },
             }
-            reopened_save = read_branch(save_witness)
+            prepared_save = read_branch({**save_witness, "mode": "prepare"})
+            proposed_identity = prepared_save["proposedIdentity"]
+            interrupted_save = run_process(
+                [node, str(reopener), str(database), NAMESPACE],
+                input=json.dumps({**save_witness, "expectedPackageIdentity": proposed_identity, "dropResponse": True}),
+                capture_output=True, encoding="utf-8", timeout=20, check=False,
+            )
+            assert interrupted_save.returncode == 73, interrupted_save.stderr
+            assert interrupted_save.stdout == ""
+            recovered_receipt = storage.read_save_receipt(
+                NAMESPACE, reopen_baseline.revision,
+                sdk.ArtifactIdentity(proposed_identity["sha256"], proposed_identity["byteLength"]),
+                save_witness["operationId"],
+            )
+            assert recovered_receipt is not None and recovered_receipt.state == "saved"
             winner_after_handoff = storage.read(NAMESPACE)
-            assert winner_after_handoff.revision == reopened_save["saved"]["revision"]
-            assert winner_after_handoff.bytes.identify().as_dict() == reopened_save["saved"]["packageIdentity"]
+            assert winner_after_handoff.revision == recovered_receipt.revision
+            assert winner_after_handoff.bytes.identify().as_dict() == proposed_identity
             capture_branch("handoff-external-save", 23, False)
             assert replacement.undo() == 24
             capture_branch("handoff-local-undo", 23, True)
@@ -834,7 +855,7 @@ def verify_reconnected_proposal(source, output, node):
             assert all(replacement.notice(grant.subscription_id, 24) is None for grant in (title, notes_grant))
             capture_branch("handoff-save-conflict", 24, False)
             written = read_branch({**save_witness, "mode": "inspect", "storageRevision": winner_after_handoff.revision})
-            assert written["packageIdentity"] == reopened_save["saved"]["packageIdentity"]
+            assert written["packageIdentity"] == proposed_identity
             assert written["audioIdentity"] == audio.identify().as_dict()
             assert written["subscriptions"]["title"]["value"] == {"title": witness["titleAfterReopen"]}
             assert written["subscriptions"]["notes"]["value"] == opened["subscriptions"]["notes"]["value"]
@@ -866,7 +887,7 @@ def verify_reconnected_proposal(source, output, node):
                 **save_witness, "mode": "inspect", "storageRevision": resumed_branch.revision,
                 "receiptQuery": {
                     "expectedRevision": reopen_baseline.revision, "operationId": save_witness["operationId"],
-                    "packageIdentity": reopened_save["saved"]["packageIdentity"],
+                    "packageIdentity": proposed_identity,
                 },
             }
             resumed_read = read_branch(resume_witness)
@@ -897,7 +918,10 @@ if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run the example without Python optimization.")
     if sys.argv[1] == "--reopen-velocity":
-        print(json.dumps(reopen_velocity(Path(sys.argv[2]), sys.argv[3], json.load(sys.stdin))))
+        result = reopen_velocity(Path(sys.argv[2]), sys.argv[3], json.load(sys.stdin))
+        if result is None:
+            raise SystemExit(73)
+        print(json.dumps(result))
     elif sys.argv[1] == "--native-proposal":
         verify_reconnected_proposal(Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4])
     else:

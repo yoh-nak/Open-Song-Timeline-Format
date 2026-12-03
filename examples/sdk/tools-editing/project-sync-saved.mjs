@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdir, mkdtemp, readFile, readdir, rm, rmdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -967,12 +967,22 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
       ...branchWitness, mode: "save", storageRevision: reopenBaseline.revision, operationId: "reopened-title-save",
       notices: { title: replacement.notice(title.subscriptionId, 22), notes: replacement.notice(notesGrant.subscriptionId, 22) },
     };
-    const reopenedSave = python
-      ? readBranch(python, [pythonReader, "--reopen-velocity"], saveWitness)
-      : readBranch(process.execPath, [reopener], saveWitness);
+    const writerCommand = python ?? process.execPath;
+    const writerArgs = python ? [pythonReader, "--reopen-velocity"] : [reopener];
+    const { proposedIdentity } = readBranch(writerCommand, writerArgs, { ...saveWitness, mode: "prepare" });
+    const interruptedSave = spawnSync(writerCommand, [...writerArgs, database, storageKey], {
+      input: JSON.stringify({ ...saveWitness, expectedPackageIdentity: proposedIdentity, dropResponse: true }),
+      encoding: "utf8", timeout: 20_000,
+    });
+    if (interruptedSave.error) throw interruptedSave.error;
+    assert.equal(interruptedSave.status, 73, interruptedSave.stderr);
+    assert.equal(interruptedSave.stdout, "");
+    const recoveredReceipt = await storage.readSaveReceipt(storageKey, reopenBaseline.revision,
+      proposedIdentity, saveWitness.operationId);
+    assert.equal(recoveredReceipt?.state, "saved");
     const winnerAfterHandoff = await storage.read(storageKey);
-    assert.equal(winnerAfterHandoff.revision, reopenedSave.saved.revision);
-    assert.deepEqual(await winnerAfterHandoff.bytes.identify(), reopenedSave.saved.packageIdentity);
+    assert.equal(winnerAfterHandoff.revision, recoveredReceipt.revision);
+    assert.deepEqual(await winnerAfterHandoff.bytes.identify(), proposedIdentity);
     await verifyPackageEdit(reopenBaseline.bytes, winnerAfterHandoff.bytes);
     await captureBranch("handoff-external-save", 23, false);
     assert.equal(replacement.undo(), 24);
@@ -986,7 +996,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     const written = readBranch(process.execPath, [reopener], {
       ...saveWitness, mode: "inspect", storageRevision: winnerAfterHandoff.revision,
     });
-    assert.deepEqual(written.packageIdentity, reopenedSave.saved.packageIdentity);
+    assert.deepEqual(written.packageIdentity, proposedIdentity);
     assert.deepEqual(written.audioIdentity, branchAudioIdentity);
     assert.deepEqual(written.subscriptions.title.value, { title: branchWitness.titleAfterReopen });
     assert.deepEqual(written.subscriptions.notes.value, branchReports[0].subscriptions.notes.value);
@@ -1020,7 +1030,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
       ...saveWitness, mode: "inspect", storageRevision: resumedBranch.revision,
       receiptQuery: {
         expectedRevision: reopenBaseline.revision, operationId: saveWitness.operationId,
-        packageIdentity: reopenedSave.saved.packageIdentity,
+        packageIdentity: proposedIdentity,
       },
     });
     assert.deepEqual(resumedRead.earlierSave, { state: "saved", revision: winnerAfterHandoff.revision });
@@ -1052,6 +1062,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: the reopened VST3 Tools read the independent views once and discarded queued revision-21 notices");
     console.log("PASS: both reopened Tools read the first local edit at revision 2, while the saved OSTFP stayed unchanged");
     console.log("PASS: the reopened host saved conditionally; the original host could not overwrite its title and WAV");
+    console.log("PASS: read-only receipt recovery confirmed the committed Save after the child exited without a response");
     console.log("PASS: explicit conflict reload restored the saved velocity and let the original host save a later title");
     console.log("PASS: a separate reader recovered the reopened host's earlier receipt without changing the latest package");
     console.log("PASS: native title and note Tools captured the handoff reload and later edit once each; failed operations and Saves caused no capture");

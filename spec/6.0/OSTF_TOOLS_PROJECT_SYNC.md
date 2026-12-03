@@ -431,6 +431,8 @@ The native replay checks the original attachments without reconnecting. Neither 
 
 The reopened host's conditional Save records an operation receipt in the same SQLite transaction. After the original host saves another title, an independent process looks up the earlier receipt using its operation ID, expected storage revision and exact OSTFP identity. It reports the earlier committed storage revision separately from the current saved package. Substituting the current bytes into the earlier query fails the identity check and leaves storage intact.
 
+The host first prepares the proposed OSTFP's exact identity without saving. The writer verifies that identity, saves the package and receipt, and exits without sending the response. The original host looks up the receipt using its retained identity, operation ID and expected storage revision. It confirms the commit without resubmitting the package, then adopts the saved checkpoint.
+
 ```mermaid
 sequenceDiagram
     participant Host as OSTF host
@@ -598,7 +600,10 @@ sequenceDiagram
     participant Store as SQLite
     participant Reopened as Reopened host
     participant Reader as Independent reader
+    Note over Original,Reopened: Prepare and retain the exact proposed identity
     Reopened->>Store: Save title against the observed velocity checkpoint
+    Note over Reopened: Exit without returning the Save response
+    Original->>Store: Confirm the commit by read-only receipt lookup
     Note over Original: Undo locally at project revision 24
     Original->>Store: Attempt Save against the older storage revision
     Store-->>Original: Reject the stale Save

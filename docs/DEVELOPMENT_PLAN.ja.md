@@ -8,7 +8,7 @@ SDKの正式リリースは、OSTF Toolsの共通編集・同期・適合試験�
 
 WindowsのVST3参照試験では、購読を切り替えたときにホストが旧通知を破棄し、新しい読み取り範囲の改訂に追従することを確認した。次は独立DAWの制御経路で、同じ購読切り替えを編集、保存、Undoと組み合わせて照合する。 [ネイティブ試験の図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
 
-両SDKで、別プロセスの条件付き保存の結果を記録し、その後に別の曲名を保存しても過去の保存結果を独立して確認できることを検証した。次は保存応答を失った場合に、再送せず保存結果を確認する。 [図と参照コード](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+別プロセスがSQLiteへの保存を確定して応答なしで終了した場合に、両SDKで保存記録を使って復旧した。次は書き込み前に終了し、保存記録が存在しない場合に、元のパッケージを維持できることを検証する。 [図と参照コード](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
 
 ## AIへの接続・切断
 

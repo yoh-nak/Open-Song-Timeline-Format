@@ -65,6 +65,7 @@ try {
   assert.throws(() => session.undo(), /No edit to undo/);
   assert.throws(() => session.redo(), /No edit to redo/);
   const updated = {};
+  let proposedIdentity;
   if (witness.mode !== "inspect") {
     assert.equal(await session.apply(subscriptions.title.id, 1, "reopened-title", "edit-title", encode(witness.titleAfterReopen)), 2);
     for (const [scope, client] of clients) {
@@ -78,8 +79,10 @@ try {
     }
     assert.equal(updated.title.value.title, witness.titleAfterReopen);
     assert.deepEqual(updated.notes.value, subscriptions.notes.value);
+    proposedIdentity = await session.exportSnapshot().artifact.identify();
   }
   if (witness.mode === "save") {
+    if (witness.expectedPackageIdentity) assert.deepEqual(proposedIdentity, witness.expectedPackageIdentity);
     assert.equal(await session.save(), 2);
     for (const { id } of Object.values(subscriptions)) assert.equal(session.notice(id, 2), undefined);
   }
@@ -101,15 +104,20 @@ try {
     assert.equal(after.revision, checkpoint.revision);
     assert.deepEqual(after.bytes.copyBytes(), checkpoint.bytes.copyBytes());
   }
-  process.stdout.write(JSON.stringify({
-    storageRevision: checkpoint.revision,
-    packageIdentity: await checkpoint.bytes.identify(),
-    audioIdentity: await audio.identify(),
-    subscriptions,
-    updated,
-    earlierSave,
-    saved: witness.mode === "save" ? { revision: after.revision, packageIdentity: await after.bytes.identify() } : undefined,
-  }));
+  if (witness.mode === "save" && witness.dropResponse) {
+    process.exitCode = 73;
+  } else {
+    process.stdout.write(JSON.stringify({
+      storageRevision: checkpoint.revision,
+      packageIdentity: await checkpoint.bytes.identify(),
+      audioIdentity: await audio.identify(),
+      subscriptions,
+      updated,
+      proposedIdentity,
+      earlierSave,
+      saved: witness.mode === "save" ? { revision: after.revision, packageIdentity: await after.bytes.identify() } : undefined,
+    }));
+  }
 } finally {
   session?.close();
   store.close();
