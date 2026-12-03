@@ -395,6 +395,8 @@ The Windows replay retains its existing attachments through the rejected switch.
 
 The alternate replay delivers Undo revision 14 before the queued edit notice for revision 13. Each attached Tool captures revision 14 once even though its view is byte-identical to revision 12. Repeated Undo notices and delayed edit notices cause no further capture.
 
+The Windows replay supplies a delayed revision-13 view first, then a reply carrying revision 13 with the restored payload. The Tools reject both and keep revision 14 as the minimum. They accept the correctly labeled revision-14 view when it arrives.
+
 ```mermaid
 sequenceDiagram
     participant Host as OSTF host
@@ -481,11 +483,13 @@ sequenceDiagram
         Host-->>Tool: Notify edit and refresh once
     end
     Host->>Store: Undo and save the exact external ZIP at revision 14
-    Host-->>Tool: Notify Undo and refresh once
+    Host-->>Tool: Notify Undo at revision 14
     opt Edit notice was delayed
         Host-->>Tool: Deliver queued revision 13 notice
-        Note over Tool: Keep revision 14 without another capture
+        Host-->>Tool: Return late revision 13 replies
+        Tool->>Host: Reject the replies and retry at revision 14
     end
+    Host-->>Tool: Return the authorized revision 14 view
 ```
 
 ### Verify a queued notice across a subscription change

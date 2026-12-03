@@ -553,6 +553,7 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
             std::string beforeEdit[2];
             int captures = 1;
             int capturesBeforeReplacement = 0;
+            int rejectedUndoReplies = 0;
             for (const auto& stage : stages) {
                 const std::string name(stage.name);
                 const auto revision = readRevision(directory / (name + "-revision.txt"));
@@ -646,6 +647,30 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                         harmony.revision = revision;
                     }
                 }
+                if (undoFirst) {
+                    Source* undoSources[] = {&redoSources[0], second};
+                    const char* editedViewFiles[] = {
+                        "retained-edit-title.json",
+                        second == &replacementSections ? "retained-edit-sections.json" : "retained-edit-harmony.json",
+                    };
+                    for (int index = 0; index < 2; ++index) {
+                        auto& source = *undoSources[index];
+                        const auto restored = source.json;
+                        const auto priorCaptures = source.captures;
+                        source.staleReply = true;
+                        source.json = readFixture(directory / editedViewFiles[index]);
+                        for (int reply = 0; reply < 2; ++reply) {
+                            // First return the previous edit, then give the same old revision the restored payload.
+                            std::string untouched = "untouched";
+                            assert(draft::readToolProposal(*components[index], request, untouched) == kInternalError);
+                            assert(untouched == "untouched" && source.requestedRevision == revision);
+                            assert(source.captures == priorCaptures + reply + 1);
+                            source.json = restored;
+                        }
+                        source.staleReply = false;
+                    }
+                    rejectedUndoReplies = 2;
+                }
                 check(redoSources[0], *second);
                 if (delayReloadNotice && notice == 11) {
                     assert(routers[0].deliver(queuedReload[0]) == kResultOk);
@@ -660,8 +685,9 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                 check(redoSources[0], *second);
                 const auto minimum = revision == stages[0].revision ? 1 : revision;
                 const auto secondMinimum = second == &replacementSections && revision == 11 ? 1 : minimum;
-                assert(redoSources[0].captures == captures && redoSources[0].requestedRevision == minimum);
-                assert(second->captures == captures - capturesBeforeReplacement && second->requestedRevision == secondMinimum);
+                assert(redoSources[0].captures == captures + rejectedUndoReplies && redoSources[0].requestedRevision == minimum);
+                assert(second->captures == captures - capturesBeforeReplacement + rejectedUndoReplies &&
+                       second->requestedRevision == secondMinimum);
                 if (second == &replacementSections) assert(redoSources[1].captures == capturesBeforeReplacement);
             }
             assert(routers[0].attach(nullptr) == kResultOk && redoSources[0].refs == 1);

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Undo後に届く旧改訂の読み取り応答を拒否
+
+developの9da4bc18から、Undoの改訂14を待つWindows VST3 Toolへ、まず実際の改訂13のビューを返し、次に復元済みの内容を改訂13として返した。曲名・和声またはセクションの各Toolは両方の応答を拒否して改訂14を要求し続け、正しい応答を受け取った時点で更新した。Windowsプローブの再ビルドと、JavaScript・Python併用の音声付きOSTFP試験が通過した。第三者DAWは未検証。正式リリースは保留。次は同じケースを両SDKのProjectSyncClientでも直接検証する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## Undoの通知が編集より先に届いたときの取得を確認
 
 developの6f0fb532から、編集の改訂13を保留し、Undoの改訂14を先にVST3へ通知した。復元した表示内容は改訂12と同じだったが、各Toolは改訂14を1回取得した。取得の前後に改訂13の通知を渡しても追加取得はなかった。両SDKの記録を使用し、曲名・和声の購読を継続する場合と、和声をセクション購読に切り替えた場合の両方を検証した。Windowsプローブの再ビルド、Core単体、音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は通知に加え、遅れて返る旧改訂のビュー自体を拒否することを確認する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

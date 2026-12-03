@@ -32,8 +32,8 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "6f0fb532",
-    "status": "ostfp-native-redo-undo-first-sync-verified",
+    "baseCommit": "9da4bc18",
+    "status": "ostfp-native-redo-undo-stale-reply-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
     "verification": "JavaScript and Python SQLite examples verified explicit reload from the same storage, refusal of unsaved and stale revisions, no-op reload, projection failure preservation, notification of changed views, clearing Undo history, rejection of previously applied proposals and the next conditional save using the reloaded baseline. The native OSTFP conflict and cross-process examples also passed. Native DAW and plain-file save recovery remain open.",
     "ostfpReloadVerification": "JavaScript and Python independently reloaded an audio-bearing OSTFP, saved using the observed SQLite revision, adopted a newer storage revision for identical bytes without a project notice, and retained the local edit and winning package after a competing write. All ZIP member names and contents matched across both bindings for the saved, unsaved and winning artifacts.",
@@ -79,7 +79,8 @@
     "ostfpNativeFailedGrantSwitchVerification": "After restoring the external checkpoint at revision 12, both SDKs rejected replacement with an unknown scope and kept the original read and edit grant. The VST3 proposal captured before the failed replacement ran the existing handler once and saved revision 13. Replay was rejected, both saved archives matched, and Undo at revision 14 restored the exact external checkpoint.",
     "ostfpNativePostFailureSyncVerification": "Both JavaScript and Python traces now include the rejected scope replacement, the accepted edit at revision 13, and Undo at revision 14. Native title, harmony and replacement sections views are checked in their respective replay paths. No capture occurred on the rejected switch or the two Saves; the edit and Undo caused one capture each per attached Tool.",
     "ostfpNativeUndoFirstSyncVerification": "With edit revision 13 queued and Undo revision 14 delivered first, each attached Tool captured revision 14 once, despite scoped bytes matching revision 12. Revision-13 notices delivered before and after that capture caused no extra read. Both SDK traces passed the native replay with the original harmony attachment and with the replacement sections attachment.",
-    "next": "Extend the Undo-first replay using a delayed revision-13 snapshot and a stale snapshot whose JSON matches the restored view. Verify both are refused and the pending minimum remains 14 until the correct reply arrives."
+    "ostfpNativeUndoStaleReplyVerification": "Both VST3 fixture Tools refused a real revision-13 view and a reply labeled revision 13 whose bytes matched the revision-14 view. Each request still required revision 14 and returned its authorized view once the correct reply arrived. Both SDK recordings passed.",
+    "next": "Repeat the Undo-first stale-reply checks through the TypeScript and Python ProjectSyncClient APIs, including a reply under a different subscription at revision 14."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",
