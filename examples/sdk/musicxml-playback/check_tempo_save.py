@@ -89,10 +89,19 @@ def stage_against(xml, base):
 def check_save(database):
     seed, xml, later = fixture_inputs()
     winner = replace_candidate_core_title(seed.copy_bytes(), seed.identify(), WINNING_TITLE, CORE_LIMIT)
-    return exercise_save(database, seed, winner, later, lambda base: stage_against(xml, base), project_views)
+    trace = exercise_save(database, seed, winner, lambda base: stage_against(xml, base), project_views)
+    check_insert_trace(trace, later)
+    return trace
 
 
-def exercise_save(database, seed, winning, later, make_candidate, project):
+def check_insert_trace(trace, later):
+    _, imported, undone, redone = trace
+    assert imported["tempoChanges"] == [{"at": 0, "bpm": 108.125}, later]
+    assert imported["markIds"] == redone["markIds"] == [MARK]
+    assert undone["tempoChanges"] == [later] and undone["markIds"] == []
+
+
+def exercise_save(database, seed, winning, make_candidate, project):
     """Run the same conditional Save and Undo exercise for Core and OSTFP."""
     observations = []
 
@@ -188,13 +197,10 @@ def exercise_save(database, seed, winning, later, make_candidate, project):
             apply(revision, "fresh-import", payload)
             save("import", imported, reloaded_revision)
             assert observations[-1]["title"] == WINNING_TITLE
-            assert observations[-1]["tempoChanges"] == [{"at": 0, "bpm": 108.125}, later]
-            assert observations[-1]["markIds"] == [MARK]
 
             imported_revision = session.revision
             session.undo()
             save("undo", winning, imported_revision)
-            assert observations[-1]["tempoChanges"] == [later] and observations[-1]["markIds"] == []
             # The base bytes match again after Undo, but the review revision is stale.
             require_stale(lambda: apply(revision, "old-after-undo", payload))
             assert session.notice(reader.subscription_id, session.revision) is None

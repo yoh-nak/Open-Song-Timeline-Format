@@ -308,3 +308,15 @@ flowchart LR
 ```
 
 The candidate changes Core playback BPM at tick 0 and updates the affected Manifest and Production hashes. Later tempo events, written tempo marks, the recording's tick and frame anchors, resource bindings and WAV bytes are preserved. After reopening the candidate, the reference command checks that the timing at the new saved tempo matches the accepted comparison. With the same BPM it returns the original ZIP bytes. A stale or invalid acceptance produces a diagnostic and no candidate bytes. Saving the candidate over a project and integrating it with a real DAW are separate steps.
+
+<a id="native-region-tempo-save"></a>
+
+## Save accepted recording timing and undo it
+
+The Python reference host exercises a competing Save using two connections to a temporary SQLite database.
+
+```sh
+python examples/sdk/musicxml-playback/check_reviewed_native_region_tempo_save.py
+```
+
+The second connection saves a Manifest title change while the first connection holds a candidate. The conditional write fails and the old acceptance also fails against the new ZIP. The example models explicitly accepting a fresh review before generating the new candidate. Undo restores the exact ZIP with the peer's title and the old recording timing. Redo restores the exact imported ZIP and the accepted timing. The check reopens each saved OSTFP and compares the WAV, region anchors, timing and written tempo mark. The original inputs are left intact.

@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from ostf_sdk import open_project, replace_candidate_package_title_and_reissue_evidence
 
 from check_tempo_save import (
-    WINNING_TITLE, capture, checked_score, compare_javascript, exercise_save, tempo_projection, tempo_view,
+    WINNING_TITLE, capture, check_insert_trace, checked_score, compare_javascript, exercise_save, tempo_projection, tempo_view,
 )
 from stage_ostfp_initial_tempo import LIMITS, preview_ostfp_initial_tempo, stage_ostfp_initial_tempo
 from test_ostfp_tempo_stage import ASSET_PATH, MARK_ID, MEASURE, PRODUCTION_PATH, SCORE_PATH, XML, digest, fixture
@@ -59,13 +59,13 @@ def check_ostfp_save(database, *, compare_directory=None):
             "wavSha256": digest(audio), "routes": routes,
         })
 
-    trace = exercise_save(database, seed, winner, {"at": 480, "bpm": 120}, stage, project)
+    trace = exercise_save(database, seed, winner, stage, project)
+    check_insert_trace(trace, {"at": 480, "bpm": 120})
     _, imported, undone, redone = trace
     assert imported["scoreSha256"] != digest(score)
     assert undone["scoreSha256"] == digest(score)
     assert undone["sha256"] == winner.identify().sha256
     assert redone["sha256"] == imported["sha256"]
-    assert [row["markIds"] for row in (imported, undone, redone)] == [[MARK_ID], [], [MARK_ID]]
     if compare_directory is not None:
         compare_javascript(compare_directory, trace, seed, winner, stage, packaged=True)
     return trace

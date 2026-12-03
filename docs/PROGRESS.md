@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 確認済みの録音テンポを条件付き保存とUndoに接続
+
+developの4c5c5b1aから、Python参照ホストでManifestだけが先に保存された場合の競合を再現した。同梱Coreが同じでも受け入れ記録は失効し、再確認して作り直した候補だけを保存できた。Undo・Redoで各時点のZIP、録音位置、無音区間を復元し、WAVと記譜のテンポ記号が一致した。次はJavaScript参照ホストで保存記録とネイティブ再生位置を照合する。正式リリースは保留。 [録音テンポの保存と復元](../examples/sdk/musicxml-playback/README.md#native-region-tempo-save)
+
 ## 確認済みの録音テンポからOSTFP候補を生成
 
 developのb7dd2877から、受け入れ記録を再検証し、冒頭の再生BPMと必要な参照ハッシュを更新する参照コマンドを追加した。録音のtickと素材フレーム範囲、後続テンポ、記譜記号、WAVは保持する。6テストと、CLIでの候補生成・古い確認記録の拒否、6.0スキーマ検証、JavaScriptでのWAVとネイティブ再生位置の再読込が通過。次は条件付き保存とUndo・Redoにつなぐ。正式リリースは保留。 [確認済みテンポの候補生成](../examples/sdk/musicxml-playback/README.md#native-region-tempo-candidate)
