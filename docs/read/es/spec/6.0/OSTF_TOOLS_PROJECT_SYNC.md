@@ -193,4 +193,6 @@ Tras descartar expresamente su acción local de deshacer, el anfitrión original
 
 Las herramientas VST3 conservan sus vistas tras un rechazo y leen una vez al confirmarse la recarga y otra tras la edición del título.
 
+Otro lector puede verificar el recibo anterior del anfitrión reabierto incluso tras guardarse un título posterior. Informa por separado del recibo y del proyecto guardado actual.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

@@ -186,4 +186,6 @@ After explicitly discarding its local Undo, the original host adopts the winning
 
 The Windows VST3 Tools retain their views through rejected operations and refresh once on confirmed reload and once on the later title edit.
 
+A separate reader can verify the reopened host's earlier save receipt even after a newer title is stored. It reports the receipt and the current saved project separately.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

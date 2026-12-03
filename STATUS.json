@@ -32,8 +32,8 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "b8c06c91",
-    "status": "ostfp-native-velocity-handoff-conflict-replay-verified",
+    "baseCommit": "34d49807",
+    "status": "ostfp-velocity-handoff-save-receipt-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
     "verification": "JavaScript and Python SQLite examples verified explicit reload from the same storage, refusal of unsaved and stale revisions, no-op reload, projection failure preservation, notification of changed views, clearing Undo history, rejection of previously applied proposals and the next conditional save using the reloaded baseline. The native OSTFP conflict and cross-process examples also passed. Native DAW and plain-file save recovery remain open.",
     "ostfpReloadVerification": "JavaScript and Python independently reloaded an audio-bearing OSTFP, saved using the observed SQLite revision, adopted a newer storage revision for identical bytes without a project notice, and retained the local edit and winning package after a competing write. All ZIP member names and contents matched across both bindings for the saved, unsaved and winning artifacts.",
@@ -96,7 +96,8 @@
     "ostfpVelocityReopenConditionalSaveVerification": "After reopening the velocity checkpoint in a separate process, each SDK conditionally saved a title edit at its project revision 2. The original hosts' local Undo at revision 24 could not overwrite that checkpoint. A separate reader confirmed the new title and the original velocity and WAV identities.",
     "ostfpVelocityReopenConflictRecoveryVerification": "Both original hosts rejected a normal reload and outdated discard approval while holding the unsaved Undo. Explicit discard at revision 24 adopted the winning title and velocity at revision 25 and cleared the old history. A later title edit saved at revision 26 using the rebound SQLite token. Independent reads and cross-SDK comparisons confirmed matching ZIP members, velocity 90 and WAV identity.",
     "ostfpNativeVelocityHandoffConflictReplayVerification": "Both host traces include nine additional stages covering project revisions 23–26. The Windows title and note Tools captured once for each committed revision and did not capture on the competing Save, rejected Save, rejected reload or successful Saves.",
-    "next": "Attach a durable save receipt to the reopened host's successful conditional Save. Verify an independent reader can report that receipt after the original host commits a later Save without mistaking it for the latest checkpoint."
+    "ostfpVelocityHandoffReceiptVerification": "The reopened host's conditional Save committed with an operation receipt. After the original host saved a newer title, an independent process retrieved the receipt using the original storage revision and package identity. Both SDKs verified the older receipt separately from the current checkpoint, rejected a lookup pairing the old operation with the current bytes, and left storage intact.",
+    "next": "Simulate loss of the reopened host's Save response before its original caller receives it. Recover the committed receipt without resubmitting the package, then verify the original host can still adopt the saved checkpoint and continue."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",

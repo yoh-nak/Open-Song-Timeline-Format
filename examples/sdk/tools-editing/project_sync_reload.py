@@ -69,7 +69,7 @@ def reopen_velocity(database, key, witness):
 
         def save_reopened(before, after):
             assert before == checkpoint.bytes
-            return storage.replace(key, checkpoint.revision, after).state == "saved"
+            return storage.replace(key, checkpoint.revision, after, witness["operationId"]).state == "saved"
 
         session = sdk.ExternalOstfSession(str(uuid4()), checkpoint.bytes, project, save_reopened if mode == "save" else None)
         try:
@@ -114,6 +114,17 @@ def reopen_velocity(database, key, witness):
             else:
                 assert session.saved_revision == 1 and storage.read(key) == checkpoint
                 saved = None
+            earlier_save = None
+            if "receiptQuery" in witness:
+                query = witness["receiptQuery"]
+                identity = query["packageIdentity"]
+                expected = sdk.ArtifactIdentity(identity["sha256"], identity["byteLength"])
+                receipt = storage.read_save_receipt(key, query["expectedRevision"], expected, query["operationId"])
+                assert receipt is not None and receipt.state == "saved" and receipt.revision != checkpoint.revision
+                expect_sdk_error("SDK.IDEMPOTENCY_CONFLICT", lambda: storage.read_save_receipt(
+                    key, query["expectedRevision"], checkpoint.bytes, query["operationId"]))
+                assert storage.read(key) == checkpoint
+                earlier_save = {"state": receipt.state, "revision": receipt.revision}
             return {
                 "storageRevision": checkpoint.revision,
                 "packageIdentity": checkpoint.bytes.identify().as_dict(),
@@ -121,6 +132,7 @@ def reopen_velocity(database, key, witness):
                 "subscriptions": subscriptions,
                 "updated": updated,
                 "saved": saved,
+                "earlierSave": earlier_save,
             }
         finally:
             session.close()
@@ -804,7 +816,7 @@ def verify_reconnected_proposal(source, output, node):
             reopen_baseline = storage.read(NAMESPACE)
             assert reopen_baseline.bytes == branch_saved.bytes
             save_witness = {
-                **witness, "mode": "save", "storageRevision": reopen_baseline.revision,
+                **witness, "mode": "save", "storageRevision": reopen_baseline.revision, "operationId": "reopened-title-save",
                 "notices": {
                     "title": replacement.notice(title.subscription_id, 22),
                     "notes": replacement.notice(notes_grant.subscription_id, 22),
@@ -850,7 +862,19 @@ def verify_reconnected_proposal(source, output, node):
             resumed_branch = storage.read(NAMESPACE)
             assert resumed_branch.revision != winner_after_handoff.revision
             assert all(replacement.notice(grant.subscription_id, 26) is None for grant in (title, notes_grant))
-            resumed_read = read_branch({**save_witness, "mode": "inspect", "storageRevision": resumed_branch.revision})
+            resume_witness = {
+                **save_witness, "mode": "inspect", "storageRevision": resumed_branch.revision,
+                "receiptQuery": {
+                    "expectedRevision": reopen_baseline.revision, "operationId": save_witness["operationId"],
+                    "packageIdentity": reopened_save["saved"]["packageIdentity"],
+                },
+            }
+            resumed_read = read_branch(resume_witness)
+            assert resumed_read["earlierSave"] == {"state": "saved", "revision": winner_after_handoff.revision}
+            local_receipt = storage.read_save_receipt(NAMESPACE, reopen_baseline.revision, winner_after_handoff.bytes,
+                                                      save_witness["operationId"])
+            assert local_receipt is not None and local_receipt.revision == resumed_read["earlierSave"]["revision"]
+            assert resumed_read["storageRevision"] != local_receipt.revision
             assert resumed_read["packageIdentity"] == resumed_branch.bytes.identify().as_dict()
             assert resumed_read["audioIdentity"] == audio.identify().as_dict()
             assert resumed_read["subscriptions"]["title"]["value"] == {"title": resumed_title}

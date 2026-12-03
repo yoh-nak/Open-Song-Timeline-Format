@@ -33,7 +33,7 @@ try {
   let views = project(archive);
   const compareAndReplace = witness.mode === "save" ? async (before, after) => {
     assert.deepEqual(before.copyBytes(), checkpoint.bytes.copyBytes());
-    return (await store.replace(key, checkpoint.revision, after)).state === "saved";
+    return (await store.replace(key, checkpoint.revision, after, witness.operationId)).state === "saved";
   } : undefined;
   session = new ExternalOstfSession(randomUUID(), checkpoint.bytes, () => views, compareAndReplace);
   const clients = new Map();
@@ -83,6 +83,15 @@ try {
     assert.equal(await session.save(), 2);
     for (const { id } of Object.values(subscriptions)) assert.equal(session.notice(id, 2), undefined);
   }
+  let earlierSave;
+  if (witness.receiptQuery) {
+    const { expectedRevision, packageIdentity, operationId } = witness.receiptQuery;
+    earlierSave = await store.readSaveReceipt(key, expectedRevision, packageIdentity, operationId);
+    assert.equal(earlierSave?.state, "saved");
+    assert.notEqual(earlierSave.revision, checkpoint.revision);
+    await assert.rejects(store.readSaveReceipt(key, expectedRevision, checkpoint.bytes, operationId),
+      error => error instanceof SdkError && error.diagnostic.code === "SDK.IDEMPOTENCY_CONFLICT");
+  }
   const after = await store.read(key);
   if (witness.mode === "save") {
     assert.notEqual(after.revision, checkpoint.revision);
@@ -98,6 +107,7 @@ try {
     audioIdentity: await audio.identify(),
     subscriptions,
     updated,
+    earlierSave,
     saved: witness.mode === "save" ? { revision: after.revision, packageIdentity: await after.bytes.identify() } : undefined,
   }));
 } finally {

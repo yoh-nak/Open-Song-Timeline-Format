@@ -964,7 +964,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     const reopenBaseline = await storage.read(storageKey);
     assert.deepEqual(reopenBaseline.bytes.copyBytes(), branchSaved.bytes.copyBytes());
     const saveWitness = {
-      ...branchWitness, mode: "save", storageRevision: reopenBaseline.revision,
+      ...branchWitness, mode: "save", storageRevision: reopenBaseline.revision, operationId: "reopened-title-save",
       notices: { title: replacement.notice(title.subscriptionId, 22), notes: replacement.notice(notesGrant.subscriptionId, 22) },
     };
     const reopenedSave = python
@@ -1018,7 +1018,13 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     for (const grant of [title, notesGrant]) assert.equal(replacement.notice(grant.subscriptionId, 26), undefined);
     const resumedRead = readBranch(process.execPath, [reopener], {
       ...saveWitness, mode: "inspect", storageRevision: resumedBranch.revision,
+      receiptQuery: {
+        expectedRevision: reopenBaseline.revision, operationId: saveWitness.operationId,
+        packageIdentity: reopenedSave.saved.packageIdentity,
+      },
     });
+    assert.deepEqual(resumedRead.earlierSave, { state: "saved", revision: winnerAfterHandoff.revision });
+    assert.notEqual(resumedRead.storageRevision, resumedRead.earlierSave.revision);
     assert.deepEqual(resumedRead.packageIdentity, await resumedBranch.bytes.identify());
     assert.deepEqual(resumedRead.audioIdentity, branchAudioIdentity);
     assert.deepEqual(resumedRead.subscriptions.title.value, { title: resumedTitle });
@@ -1047,6 +1053,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: both reopened Tools read the first local edit at revision 2, while the saved OSTFP stayed unchanged");
     console.log("PASS: the reopened host saved conditionally; the original host could not overwrite its title and WAV");
     console.log("PASS: explicit conflict reload restored the saved velocity and let the original host save a later title");
+    console.log("PASS: a separate reader recovered the reopened host's earlier receipt without changing the latest package");
     console.log("PASS: native title and note Tools captured the handoff reload and later edit once each; failed operations and Saves caused no capture");
     console.log("PASS: the projection failure and Saves caused no VST3 reads; retry and Undo refreshed both connected Tools once");
     console.log("PASS: both VST3 Tools captured once per committed Redo, reload, edit and Undo, and never during Save or conflict");

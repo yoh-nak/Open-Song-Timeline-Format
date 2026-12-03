@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 別プロセスの保存記録を後続の保存から独立して確認
+
+developの34d49807から、開き直したホストが曲名を条件付き保存するとき、操作IDに対応する保存記録をSQLiteに残す経路を追加した。元のホストがその後に別の曲名を保存しても、独立プロセスは最初の保存改訂とOSTFPの識別情報から過去の保存結果を確認できた。過去の操作IDに最新OSTFPを組み合わせた照会は拒否され、最新ファイルはそのまま保持された。JavaScriptとPythonの照合、Windows VST3のCore単体と音声付きOSTFPの試験が通過した。第三者DAWは未検証。正式リリースは保留。次は別プロセスの保存応答が失われた場合に、同じ保存を送り直さず記録から復旧する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## 保存競合と復旧をWindows VST3で再生
 
 developのb8c06c91から、両SDKの通知記録に、別プロセスとの保存競合と復旧を含む9段階を追加した。Windows VST3で、別プロセスの保存、古い保存の拒否、再読込の拒否、保存の成功では取得回数が増えなかった。ローカルUndoと明示的な再読込、続く曲名編集では曲名とノートの各Toolが1回取得した。両SDKの全44段階が一致し、プローブ再ビルドと音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は別プロセスの保存記録を付け、後続の保存があってもその結果だけを確認できるか検証する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

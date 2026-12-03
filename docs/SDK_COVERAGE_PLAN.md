@@ -156,6 +156,8 @@ The original hosts then explicitly discard the unsaved Undo, retain both scoped 
 
 The Windows replay covers the original host's recovery. The Tools retain their local views through the rejected Save and reload attempts. They capture the adopted title and note at revision 25 and the later edit at revision 26 once per Tool.
 
+The reopened host records its Save receipt in SQLite. After a later Save, an independent reader uses the original expected revision, operation ID and exact package identity to recover the earlier receipt. The latest OSTFP and a query using its bytes are checked separately.
+
 The local Node.js IPC example verifies that independent editor and effect clients reject old views while retaining their read scopes. After a conditional Save, a new manager reopens the exact audio-bearing OSTFP and issues fresh subscriptions. [Independent participant example](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
 
 The optional cross-language exercise opens the JavaScript checkpoint in Python. A competing JavaScript save blocks Python's stale attempt. Python discards and reloads with manager approval, then saves against the newer storage revision. A new JavaScript manager verifies the three committed Save receipts, the absent receipt for the rejected Save, title and timing views, and the archive and resolved WAV identities. [Cross-language handoff](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)

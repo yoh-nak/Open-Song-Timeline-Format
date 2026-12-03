@@ -121,6 +121,8 @@ After reviewing and discarding that local Undo, the original host adopts the win
 
 The VST3 probe checks that a rejected Save and rejected reload leave the current title and note views intact. The confirmed reload and later title edit each cause one capture per Tool.
 
+The reopened process also records its conditional Save with an operation ID. After a later title is saved, a reader recovers the earlier receipt without writing. A query pairing the earlier operation ID with the latest package fails the identity check.
+
 ## Run a third-party host adapter
 
 Use the Windows build above. Implement a command that receives exactly three trailing arguments after any adapter options: the working project file, the case JSON, and an output directory. The directory is new for each case. Operate on the supplied projects only.

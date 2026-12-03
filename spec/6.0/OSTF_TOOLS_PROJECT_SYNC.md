@@ -429,6 +429,8 @@ The original host can explicitly discard its reviewed revision-24 Undo. It loads
 
 The native replay checks the original attachments without reconnecting. Neither the competing Save nor the stale Save and rejected reload attempts trigger captures. The confirmed reload at revision 25 and the next title edit at revision 26 each refresh both views once. The note view reflects the local Undo until the confirmed reload restores velocity 90.
 
+The reopened host's conditional Save records an operation receipt in the same SQLite transaction. After the original host saves another title, an independent process looks up the earlier receipt using its operation ID, expected storage revision and exact OSTFP identity. It reports the earlier committed storage revision separately from the current saved package. Substituting the current bytes into the earlier query fails the identity check and leaves storage intact.
+
 ```mermaid
 sequenceDiagram
     participant Host as OSTF host
@@ -605,6 +607,9 @@ sequenceDiagram
     Original->>Store: With explicit discard approval, read the winning package and token
     Note over Original: Publish project revision 25 to the existing subscriptions
     Original->>Store: Save a later title at project revision 26
+    Reader->>Store: Look up the reopened host's earlier Save receipt
+    Store-->>Reader: Return the earlier storage revision
+    Note over Reader: Read the latest OSTFP separately
 ```
 
 ### Verify a queued notice across a subscription change
