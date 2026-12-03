@@ -510,16 +510,23 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
 
         // Collect the proposal bytes on the same live Tool across a grant replacement.
         Source retiredHarmony;
+        Source previewHarmony;
         Source currentHarmony;
         retiredHarmony.json = readFixture(directory / "reconnected-scale-harmony.json");
+        previewHarmony.json = retiredHarmony.json;
         currentHarmony.json = retiredHarmony.json;
         const auto scaleRequest = readFixture(directory / "reconnected-scale-request.json");
         assert(routers[1].attach(&retiredHarmony) == kResultOk);
         const auto formerGrant = routers[1].stamp(1);
         requestProposal(*components[1], scaleRequest, directory / "retired-scale-proposal.json");
         retiredHarmony.active = false;
-        assert(routers[1].attach(&currentHarmony) == kResultOk && retiredHarmony.refs == 1);
+        assert(routers[1].attach(&previewHarmony) == kResultOk && retiredHarmony.refs == 1);
         assert(routers[1].deliver(formerGrant) == kResultFalse);
+        const auto readOnlyGrant = routers[1].stamp(1);
+        requestProposal(*components[1], scaleRequest, directory / "preview-scale-proposal.json");
+        previewHarmony.active = false;
+        assert(routers[1].attach(&currentHarmony) == kResultOk && previewHarmony.refs == 1);
+        assert(routers[1].deliver(readOnlyGrant) == kResultFalse);
         requestProposal(*components[1], scaleRequest, directory / "replacement-scale-proposal.json");
         assert(routers[1].attach(nullptr) == kResultOk && currentHarmony.refs == 1);
     }

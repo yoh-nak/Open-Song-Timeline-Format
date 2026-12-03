@@ -215,8 +215,9 @@ def run(source, output):
 def verify_reconnected_proposal(source, output):
     original = sdk.ByteSequence.capture(source.read_bytes(), LIMIT)
     retired_bytes = (output / "retired-scale-proposal.json").read_bytes()
+    preview_bytes = (output / "preview-scale-proposal.json").read_bytes()
     replacement_bytes = (output / "replacement-scale-proposal.json").read_bytes()
-    assert retired_bytes == replacement_bytes
+    assert retired_bytes == preview_bytes == replacement_bytes
     scale_range = json.loads((output / "reconnected-scale-request.json").read_bytes())["input"]
 
     def harmony(artifact):
@@ -249,9 +250,9 @@ def verify_reconnected_proposal(source, output):
         try:
             handlers = {"edit-scale": edit}
             old = retired.join("harmony", handlers)
-            new = replacement.join("harmony", handlers)
-            assert old.project_revision == new.project_revision == 1
-            assert old.subscription_id != new.subscription_id
+            preview = replacement.join("harmony")
+            assert old.project_revision == preview.project_revision == 1
+            assert old.subscription_id != preview.subscription_id
             retired.leave(old.subscription_id)
 
             def apply(grant, project_revision, proposal):
@@ -259,10 +260,14 @@ def verify_reconnected_proposal(source, output):
                                          sdk.ByteSequence.capture(proposal, LIMIT))
 
             stale(lambda: apply(old, 1, retired_bytes))
+            expect_sdk_error("SDK.INVALID_ARGUMENT", lambda: apply(preview, 1, preview_bytes))
             assert replacement.export_snapshot() == (1, original)
-            assert replacement.notice(new.subscription_id, 1) is None
+            assert replacement.notice(preview.subscription_id, 1) is None
             assert storage.read(NAMESPACE) == initial
 
+            new = replacement.replace_subscription(preview.subscription_id, "harmony", handlers)
+            assert new.project_revision == 1 and new.subscription_id != preview.subscription_id
+            stale(lambda: apply(preview, 1, preview_bytes))
             assert apply(new, 1, replacement_bytes) == 2
             assert replacement.notice(new.subscription_id, 1)["projectRevision"] == 2
             assert replacement.save() == 2

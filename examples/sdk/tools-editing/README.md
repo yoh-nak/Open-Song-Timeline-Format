@@ -65,7 +65,7 @@ Run `project-sync-saved.mjs` as shown in the specification to drive the VST3 com
 
 The native example uses one [reference notice router](../../../sdk/cpp/tests/tools_project_sync_reference_host.hpp) per Tool. Stamp the notice when it is queued, then deliver it on the host's control path. The host owns source grants and explicitly detaches the Tool before releasing it. A third fixture Tool on a separate OSTFP helps verify that mixed notices cannot cross projects and that each Tool captures its latest revision once. [Lifecycle diagram](../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
 
-The audio-bearing run also asks the same VST3 instance for a scale proposal before and after a grant replacement. Both proposals have identical bytes, and both host sessions start at revision 1. The old grant fails without changing storage, while the replacement grant saves the scale. With a Python executable, the two references process the same proposal bytes in separate SQLite files and compare all saved members and byte-exact Undo. [Proposal sequence](../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+The audio-bearing run also obtains identical scale proposals from the same VST3 instance under retired, read-only and writable attachments at project revision 1. The host refuses the first two and saves only the proposal acquired on the writable subscription. With a Python executable, both references process the same proposals in separate SQLite files and compare all saved members and byte-exact Undo. [Proposal sequence](../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
 
 ## Run a third-party host adapter
 

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 読み取り専用で再接続したVST3 Toolの提案を拒否する
+
+developの51c11187から、Windows VST3の同じToolで、旧接続、読み取り専用の接続、編集権限付きの接続から同一のスケール提案を取得した。JavaScriptとPythonの両ホストは、読み取り専用の購読からの提案を拒否し、購読の差し替え後も旧購読の提案を拒否した。編集権限付きの購読から取得した提案だけが適用・保存され、両SDKで保存後の全同梱ファイルとUndo後のZIPが一致した。プローブを再ビルドし、C++単体、Core単体とWindows VST3の音声付きOSTFP試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は提案の取得後、承認前にホスト側で別の編集が入った場合を検証する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+
 ## 再接続後のVST3提案をJavaScriptとPythonで照合
 
 developのaecd3eecから、`examples/sdk/tools-editing/project_sync_reload.py` に、同じVST3提案をPythonで処理する経路を追加した。独立したSQLiteで、旧購読と採用済み提案が拒否され、追加の書き込みや通知が発生しないことを確認した。採用後のOSTFPはWAVを含む全同梱ファイルがJavaScript側と一致し、Undo保存後のZIPは両SDKで入力と一致した。Windows VST3の音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は再接続時に読み取りだけ許可した場合の提案拒否と、編集権限を付け直した後の最初の適用を検証する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)

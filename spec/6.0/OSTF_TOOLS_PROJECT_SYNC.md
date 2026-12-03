@@ -340,7 +340,7 @@ sequenceDiagram
 
 ### Apply an edit proposal after reconnecting
 
-The live Windows VST3 Tool makes the same scale proposal before and after replacing its attachment. Both host sessions expose project revision 1 and the same harmonic context, so the proposal bytes match. The reference host associates each reply with the subscription used to request it. It rejects the old proposal without writing or publishing a revision. It accepts the proposal from the new subscription, saves the scale to a separate checkpoint and verifies that the original OSTFP and the bound WAV are retained.
+The live Windows VST3 fixture returns the same scale proposal on the retired, read-only and writable attachments. Each request uses project revision 1 and the same harmonic context. The host associates each reply with the subscription used for that request. It refuses both the retired and read-only proposals without writing or publishing a revision. Adding edit permission issues a fresh grant, so the outstanding read-only proposal still fails. The host applies only the proposal acquired under the writable subscription.
 
 The reference submits the accepted proposal ID again at the current revision. It is rejected before and after Undo. Undo publishes one new harmony-view revision. The next conditional Save restores the exact prior OSTFP bytes without a further notice. With a Python executable, both host bindings process the same native proposals in independent SQLite files. All saved ZIP members match, and each saved Undo matches the original ZIP exactly.
 
@@ -351,10 +351,12 @@ sequenceDiagram
     participant Store as SQLite
     Host->>Tool: Request scale proposal under old subscription at revision 1
     Tool-->>Host: Return proposal bound to old subscription
-    Host->>Tool: Reconnect and request the same operation at revision 1
-    Tool-->>Host: Return identical proposal bytes under new subscription
-    Note over Host: Reject the retired subscription
-    Host->>Store: Apply and save the proposal from the new subscription
+    Host->>Tool: Reconnect with a read-only subscription
+    Tool-->>Host: Return identical proposal bytes
+    Note over Host: Reject proposals under the retired and read-only subscriptions
+    Host->>Tool: Replace the grant and request a proposal under the writable subscription
+    Tool-->>Host: Return proposal bound to the writable subscription
+    Host->>Store: Apply and save under the new subscription
     Note over Host: Reject repeated proposal application
     Host->>Store: Undo in a new revision, then save the prior ZIP bytes
 ```

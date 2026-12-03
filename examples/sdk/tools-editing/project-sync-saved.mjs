@@ -403,24 +403,33 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
   });
   try {
     const oldGrant = retired.join("harmony", edits);
-    const newGrant = replacement.join("harmony", edits);
-    assert.equal(oldGrant.projectRevision, newGrant.projectRevision);
-    assert.notEqual(oldGrant.subscriptionId, newGrant.subscriptionId);
+    const previewGrant = replacement.join("harmony");
+    assert.equal(oldGrant.projectRevision, previewGrant.projectRevision);
+    assert.notEqual(oldGrant.subscriptionId, previewGrant.subscriptionId);
     await Promise.all([
       writeFile(join(workspace, "reconnected-scale-request.json"), await scaleRequest(artifact, descriptor), { flag: "wx" }),
-      writeFile(join(workspace, "reconnected-scale-harmony.json"), newGrant.view.copyBytes(), { flag: "wx" }),
+      writeFile(join(workspace, "reconnected-scale-harmony.json"), previewGrant.view.copyBytes(), { flag: "wx" }),
     ]);
     await invokeProbe();
     retired.leave(oldGrant.subscriptionId);
     const oldProposal = ByteSequence.capture(await readFile(join(workspace, "retired-scale-proposal.json")), limit);
+    const previewProposal = ByteSequence.capture(await readFile(join(workspace, "preview-scale-proposal.json")), limit);
     const newProposal = ByteSequence.capture(await readFile(join(workspace, "replacement-scale-proposal.json")), limit);
     assert.deepEqual(oldProposal.copyBytes(), newProposal.copyBytes());
+    assert.deepEqual(previewProposal.copyBytes(), newProposal.copyBytes());
     // The request context and proposal can be identical. The host keeps the grant from dispatch.
     await assert.rejects(replacement.apply(oldGrant.subscriptionId, oldGrant.projectRevision, "scale-after-reconnect", operation, oldProposal),
       error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT");
+    await assert.rejects(replacement.apply(previewGrant.subscriptionId, 1, "scale-after-reconnect", operation, previewProposal),
+      error => error instanceof SdkError && error.diagnostic.code === "SDK.INVALID_ARGUMENT");
     assert.deepEqual(replacement.exportSnapshot().artifact.copyBytes(), artifact.copyBytes());
-    assert.equal(replacement.notice(newGrant.subscriptionId, newGrant.projectRevision), undefined);
+    assert.equal(replacement.notice(previewGrant.subscriptionId, 1), undefined);
     assert.equal((await storage.read(storageKey)).revision, stored.revision);
+    const newGrant = replacement.replaceSubscription(previewGrant.subscriptionId, "harmony", edits);
+    assert.equal(newGrant.projectRevision, 1);
+    assert.notEqual(newGrant.subscriptionId, previewGrant.subscriptionId);
+    await assert.rejects(replacement.apply(previewGrant.subscriptionId, 1, "scale-after-reconnect", operation, previewProposal),
+      error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT");
     assert.equal(await replacement.apply(newGrant.subscriptionId, newGrant.projectRevision, "scale-after-reconnect", operation, newProposal), 2);
     assert.equal(replacement.notice(newGrant.subscriptionId, 1).projectRevision, 2);
     assert.equal(await replacement.save(), 2);
@@ -435,7 +444,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     }]);
     await verifyPackageEdit(artifact, saved.bytes);
     assert.deepEqual((await reopen()).bytes.copyBytes(), artifact.copyBytes());
-    console.log("PASS: same-revision native proposal from the retired grant was rejected; the replacement proposal saved the scale and retained the WAV");
+    console.log("PASS: identical native proposals from retired and read-only grants were rejected; the edit grant saved the scale and retained the WAV");
     await assert.rejects(replacement.apply(newGrant.subscriptionId, 2, "scale-after-reconnect", operation, newProposal),
       error => error instanceof SdkError && error.diagnostic.code === "SDK.IDEMPOTENCY_CONFLICT");
     assert.deepEqual(replacement.exportSnapshot().artifact.copyBytes(), saved.bytes.copyBytes());

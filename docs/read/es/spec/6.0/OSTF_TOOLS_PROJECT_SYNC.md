@@ -129,4 +129,6 @@ El ejemplo rechaza la misma propuesta antes y después de deshacer. Deshacer pub
 
 Los gestores de JavaScript y Python procesan las mismas propuestas nativas. Coinciden todos los miembros ZIP guardados y ambos restauran el ZIP de origen al guardar tras deshacer.
 
+Ambos gestores también rechazan una propuesta recibida en una suscripción de solo lectura. Una propuesta nueva puede aplicarse tras conceder permiso de edición a la suscripción nueva.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

@@ -96,7 +96,7 @@ The native Tool also receives the replacement subscription's first edit and capt
 
 The Windows probe collects identical scale proposals from the same Tool before and after a grant replacement at project revision 1. A rejected proposal from the revoked subscription leaves storage and notices intact. The host accepts and saves the replacement proposal, preserving the WAV and the original checkpoint. [Proposal after reconnect](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
 
-Both host bindings process the identical native proposal pair from the reconnection probe. They reject replay before and after Undo, agree on every saved OSTFP member, and restore the original ZIP byte for byte on saved Undo. [Undo and replay check](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+Both host bindings process identical proposals from retired, read-only and writable native attachments. The read-only proposal cannot apply before or after grant replacement. Only the proposal acquired on the writable subscription is saved. Both bindings reject replay, agree on every saved OSTFP member and restore the original ZIP on saved Undo. [Undo and replay check](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
 
 The local Node.js IPC example verifies that independent editor and effect clients reject old views while retaining their read scopes. After a conditional Save, a new manager reopens the exact audio-bearing OSTFP and issues fresh subscriptions. [Independent participant example](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
 
