@@ -179,6 +179,7 @@ try {
   let redone;
   let walNarrowed;
   let conflictReload;
+  let resumedSave;
   if (witness.undoOperationId) {
     assert.ok(saving && !witness.interruptSave);
     const editedViews = views;
@@ -324,6 +325,27 @@ try {
     assert.throws(() => session.undo(), /No edit to undo/);
     captureWalStage("conflict-reloaded", 3);
     conflictReload = { revision: winner.revision, packageIdentity: await winner.bytes.identify() };
+    if (witness.afterReload) {
+      const { title: newTitle, operationId: newOperation, expectedIdentity } = witness.afterReload;
+      assert.equal(await session.apply(subscriptions.title.id, 4, "edit-after-wal-reload", "edit-title", encode(newTitle)), 5);
+      const stage = readWalStage("conflict-resumed-edit", 4, subscriptions);
+      assert.deepEqual(stage.scopes.title.value, { title: newTitle });
+      assert.deepEqual(stage.scopes["note-pitch"].value, subscriptions["note-pitch"].value);
+      walTrace.push(stage);
+      activeOperationId = newOperation;
+      assert.equal(await session.save(), 5);
+      const resumed = await store.read(key);
+      const resumedArchive = await inspectNativeOstfpCandidate(resumed.bytes.copyBytes(), limits);
+      const resumedAudio = resumedArchive.resolveResource("production.json", "productionAsset", "source-audio");
+      assert.deepEqual(resumedAudio.copyBytes(), audio.copyBytes());
+      assert.deepEqual(await resumed.bytes.identify(), expectedIdentity);
+      assert.deepEqual(await store.readSaveReceipt(key, winner.revision, expectedIdentity, newOperation),
+        { state: "saved", revision: resumed.revision });
+      assert.deepEqual(await store.readSaveReceipt(key, after.revision, winner.bytes, winnerOperationId), winnerReceipt);
+      assert.equal(await store.readSaveReceipt(key, after.revision, localIdentity, operationId), undefined);
+      captureWalStage("conflict-resumed-save", 5);
+      resumedSave = { revision: resumed.revision, packageIdentity: expectedIdentity };
+    }
   }
   if (saving && witness.interruptSave) {
     process.exitCode = 73;
@@ -338,6 +360,7 @@ try {
       earlierSave,
       currentSave,
       conflictReload,
+      resumedSave,
       saved: witness.mode === "save" ? { revision: after.revision, packageIdentity: await after.bytes.identify() } : undefined,
       restored,
       redone,

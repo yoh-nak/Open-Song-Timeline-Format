@@ -240,4 +240,6 @@ El anfitrión rechaza las ediciones con la suscripción anterior aunque indiquen
 
 Si otro proceso guarda primero, el conflicto conserva el título local y el alcance de solo altura. Al descartar y recargar explícitamente, las herramientas conectadas reciben el título del OSTFP guardado primero.
 
+La edición posterior se guarda con la revisión adoptada como condición. Conserva el WAV exacto y la vista de solo altura y registra un recibo separado del guardado competidor.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

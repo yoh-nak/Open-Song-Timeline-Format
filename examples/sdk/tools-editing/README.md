@@ -161,6 +161,8 @@ The reopened process submits the same title proposal twice at project revision 1
 
 A separate writer then saves a different title from the same checkpoint. The reopened host's stale Save leaves its local edit in memory and the winning OSTFP in storage. A normal reload is refused with unsaved edits present. After explicit discard and reload, both Tools read the new revision once and the pitch-only view stays within its authorized scope.
 
+After reloading the winning OSTFP, a fresh title edit saves against that checkpoint's storage revision. The example compares the original WAV bytes and verifies the competing and resumed receipts. The Tools read once on the edit and keep their views on Save.
+
 The same command starts two prepared save processes from one gate. With an identical operation ID, base revision and proposed OSTFP, both get the same saved revision from a single write. The example then sends different valid OSTFP bytes under that ID from each runtime and verifies `SDK.IDEMPOTENCY_CONFLICT`, exact saved bytes and the original receipt.
 
 With a fresh checkpoint and shared operation ID, the command starts both processes with different OSTFPs. It checks that exactly one save succeeds. The stored ZIP and receipt correspond to the successful request, and the losing bytes are refused during receipt lookup.

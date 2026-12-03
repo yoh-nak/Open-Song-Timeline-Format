@@ -944,11 +944,14 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                         assert(reopenedTitle != freshTitle);
                         const auto unsavedTitle = readFixture(directory / "reopened-conflict-local-edit-title.json");
                         const auto winningTitle = readFixture(directory / "reopened-conflict-reloaded-title.json");
+                        const auto resumedTitle = readFixture(directory / "reopened-conflict-resumed-edit-title.json");
                         assert(unsavedTitle != winningTitle && unsavedTitle != reopenedTitle && winningTitle != reopenedTitle);
-                        const std::string* reopenedTitles[] = {&freshTitle, &reopenedTitle, &unsavedTitle, &winningTitle};
+                        assert(resumedTitle != winningTitle && resumedTitle != unsavedTitle);
+                        const std::string* reopenedTitles[] = {&freshTitle, &reopenedTitle, &unsavedTitle, &winningTitle, &resumedTitle};
                         const Stage reopenedStages[] = {
                             {"retired-edit-denied", 1, 0}, {"edit", 2, 2}, {"edit-save", 2, 0},
                             {"conflict-local-edit", 3, 3}, {"conflict-save-denied", 3, 0}, {"conflict-reloaded", 4, 4},
+                            {"conflict-resumed-edit", 5, 5}, {"conflict-resumed-save", 5, 0},
                         };
                         for (const auto& next : reopenedStages) {
                             const auto phase = std::string("reopened-") + next.name;

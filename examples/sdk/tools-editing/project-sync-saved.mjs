@@ -505,6 +505,11 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
     writer: fileURLToPath(new URL("./project-sync-writer.mjs", import.meta.url)),
     winnerOperationId: "wal-reopened-external-save", operationId: "wal-reopened-conflicting-save",
   };
+  const recoveredTitle = "Title saved after explicitly reloading the winning OSTFP";
+  const resumedEdit = await titleEdit(winningEdit, recoveredTitle);
+  const resumedIdentity = await resumedEdit.identify();
+  await verifyPackageEdit(winningEdit, resumedEdit);
+  const afterReload = { title: recoveredTitle, expectedIdentity: resumedIdentity, operationId: "wal-save-after-conflict-reload" };
   let earlierTrace;
   try {
     for (const { name, command, args } of runtimes) {
@@ -660,7 +665,7 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
         encoding: "utf8", timeout: 20_000,
         input: JSON.stringify({ ...witness, mode: "save", storageRevision: freshRevision, notices,
           testRetiredEdit: true, titleAfterReopen: reopenedTitle, operationId: reopenedOperationId,
-          expectedPackageIdentity: reopenedIdentity, competingSave,
+          expectedPackageIdentity: reopenedIdentity, competingSave, afterReload,
           receiptQuery: { expectedRevision: redoRevision, packageIdentity: narrowedIdentity, operationId: afterNarrow.operationId },
           currentReceiptQuery: { expectedRevision: narrowedRevision, operationId: afterReplay.operationId } }),
       }));
@@ -673,7 +678,7 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
       assert.deepEqual(reopened.saved, { revision: reopenedRevision, packageIdentity: reopenedIdentity });
       assert.deepEqual(reopened.updated.title.value, { title: reopenedTitle });
       assert.deepEqual(reopened.updated["note-pitch"].value, value);
-      assert.equal(reopened.walTrace.length, 7);
+      assert.equal(reopened.walTrace.length, 9);
       for (const [scope, notice] of Object.entries(notices)) {
         const opened = reopened.subscriptions[scope];
         assert.equal(notice.projectRevision, 6);
@@ -695,14 +700,18 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
       }
       const afterReopen = await storage.read(undoKey);
       const winningRevision = String(BigInt(reopenedRevision) + 1n);
+      const resumedRevision = String(BigInt(winningRevision) + 1n);
       assert.deepEqual(reopened.conflictReload, { revision: winningRevision, packageIdentity: winningIdentity });
-      assert.equal(afterReopen.revision, winningRevision);
-      assert.deepEqual(afterReopen.bytes.copyBytes(), winningEdit.copyBytes());
+      assert.deepEqual(reopened.resumedSave, { revision: resumedRevision, packageIdentity: resumedIdentity });
+      assert.equal(afterReopen.revision, resumedRevision);
+      assert.deepEqual(afterReopen.bytes.copyBytes(), resumedEdit.copyBytes());
       assert.deepEqual(await storage.readSaveReceipt(undoKey, freshRevision, reopenedIdentity, reopenedOperationId),
         { state: "saved", revision: reopenedRevision });
       assert.deepEqual(await storage.readSaveReceipt(undoKey, reopenedRevision, winningIdentity, competingSave.winnerOperationId),
         { state: "saved", revision: winningRevision });
       assert.equal(await storage.readSaveReceipt(undoKey, reopenedRevision, localIdentity, competingSave.operationId), undefined);
+      assert.deepEqual(await storage.readSaveReceipt(undoKey, winningRevision, resumedIdentity, afterReload.operationId),
+        { state: "saved", revision: resumedRevision });
       execFileSync(resolve(probe), [resolve(fixture), walTrace, "--wal-sync"], { stdio: "inherit", timeout: 20_000 });
     }
   } finally {
@@ -1535,6 +1544,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: independent WAL readers reopened the latest title and pitch with fresh grants, verified two receipts and ignored retired notices");
     console.log("PASS: an earlier session's edit grant was refused at the reopened project's current revision; only the fresh grant changed the title and saved");
     console.log("PASS: a reopened host preserved its local edit after a competing WAL Save and reloaded the winning title only on explicit discard");
+    console.log("PASS: an edit after WAL conflict reload saved against the winning storage revision and kept the exact WAV and pitch scope");
     console.log("PASS: independent writers replayed the same Save once and rejected different OSTFP bytes under its operation ID");
     console.log("PASS: competing OSTFPs under a fresh shared operation ID produced one saved package and one conflict");
     console.log("PASS: explicit conflict reload restored the saved velocity and let the original host save a later title");
