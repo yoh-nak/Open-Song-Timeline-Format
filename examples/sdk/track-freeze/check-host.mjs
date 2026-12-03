@@ -2,15 +2,15 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import {
-  ByteSequence, ExternalOstfSession, SdkError, inspectDraftOstfpTrackFreezes, stageDraftTrackFreeze,
-  stageDraftTrackRerender, stageDraftTrackUnfreeze,
+  ByteSequence, ExternalOstfSession, SdkError, inspectDraftOstfpTrackFreezes, openProject, stageDraftTrackFreeze,
+  stageDraftTrackRerender, stageDraftTrackUnfreeze, stageDraftTrackUnfreezeAll,
 } from "../../../sdk/typescript/dist/index.js";
 import { openDraftTrackFreezeArchive } from "../../../sdk/typescript/dist/package.js";
 import { inspectPcmWave } from "../../../sdk/typescript/dist/generation_exchange.js";
 import { writeStoredOstfp } from "../../../sdk/typescript/dist/zip.js";
 import { SqliteEfficientCheckpointStorage } from "../../../sdk/typescript/storage/sqlite.mjs";
 
-const limit = 200_000;
+const limit = 2_000_000;
 const limits = { maxArchiveBytes: limit, maxExpandedBytes: limit, maxMembers: 16 };
 const channel = "source";
 const key = "project";
@@ -18,6 +18,8 @@ const deviceId = "fixture-polarity";
 const sourceAsset = "source-audio";
 const freezeAsset = "source-freeze";
 const rerenderAsset = "source-rerender";
+const melody = "melody";
+const melodyAsset = "melody-freeze";
 const encode = value => ByteSequence.capture(Buffer.from(JSON.stringify(value)), limit);
 const decode = bytes => JSON.parse(Buffer.from(bytes.copyBytes()));
 
@@ -88,6 +90,13 @@ async function main(database) {
   const replacementSample = -renderSample;
   replacement.writeInt16LE(replacementSample, offset);
   const samples = new Map([[sourceAsset, liveSample], [freezeAsset, renderSample], [rerenderAsset, replacementSample]]);
+  // The fixture Score lasts 61,440 ticks at 128 BPM and 960 PPQ. The MIDI render tests storage only.
+  assert.equal(pcm.dataOffset, 44);
+  assert.equal(pcm.sampleRate, 12000);
+  const melodyWav = Buffer.alloc(pcm.dataOffset + 360_000 * 2);
+  raw.copy(melodyWav, 0, 0, pcm.dataOffset);
+  melodyWav.writeUInt32LE(melodyWav.length - 8, 4);
+  melodyWav.writeUInt32LE(melodyWav.length - pcm.dataOffset, 40);
   const frame = (offset - pcm.dataOffset) / pcm.alignment;
   const observations = [];
   const views = new WeakMap();
@@ -96,9 +105,9 @@ async function main(database) {
     const inspection = await inspectDraftOstfpTrackFreezes(artifact.copyBytes(), limits);
     const production = decode(snapshot.readMember(inspection.productionPath));
     const frozen = inspection.records.find(row => row.declaration.channelId === channel);
-    if (frozen) {
-      assert.deepEqual(frozen.declaration.issues, []);
-      assert.deepEqual(frozen.issues, []);
+    for (const record of inspection.records) {
+      assert.deepEqual(record.declaration.issues, []);
+      assert.deepEqual(record.issues, []);
     }
     // The fixture has one original audio region. The selection switches its input, before the fader.
     const region = production.audioRegions.find(row => row.channelId === channel);
@@ -112,6 +121,7 @@ async function main(database) {
     views.set(artifact, new Map([["track", encode({
       asset, sample: !frozen && device.enabled ? -sample : sample, deviceEnabled: device.enabled,
       gainDb: production.channels.find(row => row.id === channel).gainDb,
+      frozenChannels: inspection.records.map(row => row.declaration.channelId),
     })]]));
     return artifact;
   }
@@ -135,11 +145,20 @@ async function main(database) {
         channelId: channel, renderAssetId: freezeAsset, endTick: 3840,
         inputProjectSha256: (await artifact.identify()).sha256,
       }, render.copyBytes())).output)],
+      ["freeze-melody", async artifact => prepare((await stageDraftTrackFreeze(artifact.copyBytes(), limits, {
+        channelId: melody, renderAssetId: melodyAsset, endTick: 61440,
+        inputProjectSha256: (await artifact.identify()).sha256,
+      }, melodyWav)).output)],
       ["rerender", async (artifact, payload) => prepare((await stageDraftTrackRerender(artifact.copyBytes(), limits, {
         channelId: channel, renderAssetId: rerenderAsset, endTick: 3840,
         inputProjectSha256: decode(payload),
       }, replacement)).output)],
       ["unfreeze", async artifact => prepare(await unfreeze(artifact))],
+      ["unfreeze-all", async (artifact, payload) => {
+        const staged = await stageDraftTrackUnfreezeAll(artifact.copyBytes(), limits, decode(payload));
+        assert.deepEqual(staged.removed.map(row => row.channelId), [channel, melody]);
+        return prepare(staged.output);
+      }],
       ["mixer", async (artifact, payload) => prepare(await editMixer(artifact, decode(payload)))],
       ["edit-device-control", async (artifact, payload) => prepare(await editDeviceControl(artifact, decode(payload)))],
       ["unfreeze-and-edit-device", async (artifact, payload) =>
@@ -147,20 +166,23 @@ async function main(database) {
     ]));
     const apply = (name, proposal = name, payload = null) =>
       session.apply(editor.subscriptionId, session.revision, proposal, name, encode(payload));
-    async function save(name, asset, gainDb, deviceEnabled = false) {
+    async function save(name, asset, gainDb, deviceEnabled = false, melodyFrozen = false) {
       operation = name;
       const previous = storageRevision;
       assert.equal(await session.save(), session.revision);
       const stored = await other.read(key);
       const working = session.exportSnapshot().artifact;
       assert.equal(stored.revision, storageRevision);
+      assert.equal(BigInt(storageRevision), BigInt(previous) + 1n);
       assert.deepEqual(stored.bytes.copyBytes(), working.copyBytes());
       assert.deepEqual(await other.readSaveReceipt(key, previous, working, name),
         { state: "saved", revision: storageRevision });
       await prepare(stored.bytes);
       const observed = decode(views.get(stored.bytes).get("track"));
       const sample = asset === sourceAsset && deviceEnabled ? -liveSample : samples.get(asset);
-      assert.deepEqual(observed, { asset, sample, gainDb, deviceEnabled });
+      const frozenChannels = asset === sourceAsset ? [] : [channel];
+      if (melodyFrozen) frozenChannels.push(melody);
+      assert.deepEqual(observed, { asset, sample, gainDb, deviceEnabled, frozenChannels });
       assert.deepEqual(decode(session.read(editor.subscriptionId, session.revision).view), observed);
       observations.push({ name, projectRevision: session.revision, storageRevision, ...observed,
         sha256: (await working.identify()).sha256 });
@@ -241,6 +263,33 @@ async function main(database) {
     assert.deepEqual((await save("undo-unfreeze-and-enable", rerenderAsset, -8)).copyBytes(), winner.copyBytes());
     session.redo();
     assert.deepEqual((await save("redo-unfreeze-and-enable", sourceAsset, -8, true)).copyBytes(), edited.copyBytes());
+
+    session.undo();
+    await apply("freeze-melody");
+    const both = await save("both-frozen", rerenderAsset, -8, false, true);
+    const oldBatchDigest = (await both.identify()).sha256;
+    const priorBatch = session.revision;
+    await apply("unfreeze-all", "all-before-conflict", oldBatchDigest);
+    assert.equal(session.revision, priorBatch + 1);
+    assert.deepEqual(decode(session.read(editor.subscriptionId, session.revision).view).frozenChannels, []);
+    assert.deepEqual((await other.read(key)).bytes.copyBytes(), both.copyBytes());
+    const batchWinner = await loseSave("conflicting-unfreeze-all", both, -10);
+    await rejectApply("unfreeze-all", "all-after-conflict", oldBatchDigest, "SDK.STALE_ARTIFACT",
+      "The current ZIP differs from the reviewed unfreeze input.");
+    const priorRetry = session.revision;
+    await apply("unfreeze-all", "all-after-conflict", (await batchWinner.identify()).sha256);
+    assert.equal(session.revision, priorRetry + 1);
+    assert.deepEqual((await other.read(key)).bytes.copyBytes(), batchWinner.copyBytes());
+    const allLive = await save("unfreeze-all", sourceAsset, -10);
+    const saved = await openProject((await other.read(key)).bytes.copyBytes(), limits);
+    assert.deepEqual(Buffer.from(saved.resolveResource("production.json", "productionAsset", rerenderAsset).copyBytes()),
+      replacement);
+    assert.deepEqual(Buffer.from(saved.resolveResource("production.json", "productionAsset", melodyAsset).copyBytes()),
+      melodyWav);
+    session.undo();
+    assert.deepEqual((await save("undo-unfreeze-all", rerenderAsset, -10, false, true)).copyBytes(), batchWinner.copyBytes());
+    session.redo();
+    assert.deepEqual((await save("redo-unfreeze-all", sourceAsset, -10)).copyBytes(), allLive.copyBytes());
     return observations;
   } finally {
     session?.close();

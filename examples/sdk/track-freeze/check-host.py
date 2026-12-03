@@ -8,18 +8,19 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from ostf_sdk import (ByteSequence, ExternalOstfSession, OstfpLimits, SdkError, SqliteEfficientCheckpointStorage,
-                      inspect_draft_ostfp_track_freezes, stage_draft_track_freeze, stage_draft_track_rerender,
-                      stage_draft_track_unfreeze)
+                      inspect_draft_ostfp_track_freezes, open_project, stage_draft_track_freeze,
+                      stage_draft_track_rerender, stage_draft_track_unfreeze, stage_draft_track_unfreeze_all)
 from ostf_sdk._generation_exchange import _inspect_pcm_wave
 from ostf_sdk._package import _open_draft_track_freeze_archive
 from ostf_sdk._zip import _write_stored_ostfp
 
 HERE = Path(__file__).resolve().parent
-LIMIT = 200_000
+LIMIT = 2_000_000
 LIMITS = OstfpLimits(max_archive_bytes=LIMIT, max_expanded_bytes=LIMIT, max_members=16)
 CHANNEL, KEY = "source", "project"
 DEVICE = "fixture-polarity"
 SOURCE_ASSET, FREEZE_ASSET, RERENDER_ASSET = "source-audio", "source-freeze", "source-rerender"
+MELODY, MELODY_ASSET = "melody", "melody-freeze"
 
 
 def encode(value):
@@ -96,6 +97,11 @@ def run(database):
     replacement_sample = -render_sample
     pack_into("<h", replacement, data_offset + frame * 2, replacement_sample)
     samples = {SOURCE_ASSET: live_sample, FREEZE_ASSET: render_sample, RERENDER_ASSET: replacement_sample}
+    # The fixture Score lasts 61,440 ticks at 128 BPM and 960 PPQ. The MIDI render tests storage only.
+    assert data_offset == 44 and rate == 12000
+    melody_wav = raw[:data_offset] + bytes(360_000 * 2)
+    pack_into("<I", melody_wav, 4, len(melody_wav) - 8)
+    pack_into("<I", melody_wav, 40, len(melody_wav) - data_offset)
     observations = []
 
     def project_views(artifact):
@@ -104,8 +110,7 @@ def run(database):
         path = inspection.production_path
         production = json.loads(snapshot.read_member(path).copy_bytes())
         frozen = next((row for row in inspection.records if row.declaration.channel_id == CHANNEL), None)
-        if frozen is not None:
-            assert not frozen.issues and not frozen.declaration.issues
+        assert all(not row.issues and not row.declaration.issues for row in inspection.records)
         region = next(row for row in production["audioRegions"] if row["channelId"] == CHANNEL)
         asset = frozen.declaration.render_asset_id if frozen is not None else region["sourceAssetId"]
         selected = snapshot.resolve_resource(path, "productionAsset", asset)
@@ -118,6 +123,7 @@ def run(database):
             "asset": asset, "sample": -sample if device.enabled and frozen is None else sample,
             "deviceEnabled": device.enabled,
             "gainDb": next(row["gainDb"] for row in production["channels"] if row["id"] == CHANNEL),
+            "frozenChannels": [row.declaration.channel_id for row in inspection.records],
         })}
 
     with (closing(SqliteEfficientCheckpointStorage(database, LIMIT)) as writer,
@@ -136,16 +142,28 @@ def run(database):
             return True
 
         with closing(ExternalOstfSession("freeze-reference", original, project_views, compare_and_replace)) as session:
+            def unfreeze_all(artifact, payload):
+                staged = stage_draft_track_unfreeze_all(
+                    artifact.copy_bytes(), LIMITS, expected_project_sha256=json.loads(payload.copy_bytes()),
+                )
+                assert [row.channel_id for row in staged.removed] == [CHANNEL, MELODY]
+                return staged.output
+
             editor = session.join("track", {
                 "freeze": lambda artifact, _: stage_draft_track_freeze(
                     artifact.copy_bytes(), LIMITS, bytes(raw), channel_id=CHANNEL, render_asset_id=FREEZE_ASSET,
                     end_tick=3840, input_project_sha256=artifact.identify().sha256,
+                ).output,
+                "freeze-melody": lambda artifact, _: stage_draft_track_freeze(
+                    artifact.copy_bytes(), LIMITS, bytes(melody_wav), channel_id=MELODY, render_asset_id=MELODY_ASSET,
+                    end_tick=61440, input_project_sha256=artifact.identify().sha256,
                 ).output,
                 "rerender": lambda artifact, payload: stage_draft_track_rerender(
                     artifact.copy_bytes(), LIMITS, bytes(replacement), channel_id=CHANNEL, render_asset_id=RERENDER_ASSET,
                     end_tick=3840, input_project_sha256=json.loads(payload.copy_bytes()),
                 ).output,
                 "unfreeze": lambda artifact, _: unfreeze(artifact),
+                "unfreeze-all": unfreeze_all,
                 "mixer": lambda artifact, payload: edit_mixer(artifact, json.loads(payload.copy_bytes())),
                 "edit-device-control": lambda artifact, payload: edit_device_control(
                     artifact, json.loads(payload.copy_bytes())),
@@ -156,19 +174,24 @@ def run(database):
             def apply(name, proposal=None, payload=None):
                 return session.apply(editor.subscription_id, session.revision, proposal or name, name, encode(payload))
 
-            def save(name, asset, gain, device_enabled=False):
+            def save(name, asset, gain, device_enabled=False, *, melody_frozen=False):
                 nonlocal operation
                 operation = name
                 previous = storage_revision
                 assert session.save() == session.revision
                 stored = other.read(KEY)
                 _, working = session.export_snapshot()
-                assert stored.revision == storage_revision and stored.bytes == working
+                assert stored.revision == storage_revision and int(storage_revision) == int(previous) + 1
+                assert stored.bytes == working
                 receipt = other.read_save_receipt(KEY, previous, working, name)
                 assert receipt.state == "saved" and receipt.revision == storage_revision
                 observed = json.loads(project_views(stored.bytes)["track"].copy_bytes())
                 sample = -live_sample if asset == SOURCE_ASSET and device_enabled else samples[asset]
-                assert observed == {"asset": asset, "sample": sample, "gainDb": gain, "deviceEnabled": device_enabled}
+                frozen_channels = [] if asset == SOURCE_ASSET else [CHANNEL]
+                if melody_frozen:
+                    frozen_channels.append(MELODY)
+                assert observed == {"asset": asset, "sample": sample, "gainDb": gain, "deviceEnabled": device_enabled,
+                                    "frozenChannels": frozen_channels}
                 assert json.loads(session.read(editor.subscription_id, session.revision).view.copy_bytes()) == observed
                 observations.append({"name": name, "projectRevision": session.revision, "storageRevision": storage_revision,
                                      **observed, "sha256": working.identify().sha256})
@@ -259,6 +282,30 @@ def run(database):
             assert save("undo-unfreeze-and-enable", RERENDER_ASSET, -8) == winner
             session.redo()
             assert save("redo-unfreeze-and-enable", SOURCE_ASSET, -8, True) == edited
+
+            session.undo()
+            apply("freeze-melody")
+            both = save("both-frozen", RERENDER_ASSET, -8, melody_frozen=True)
+            old_batch_digest = both.identify().sha256
+            previous = session.revision
+            apply("unfreeze-all", "all-before-conflict", old_batch_digest)
+            assert session.revision == previous + 1
+            assert json.loads(session.read(editor.subscription_id, session.revision).view.copy_bytes())["frozenChannels"] == []
+            assert other.read(KEY).bytes == both
+            winner = lose_save("conflicting-unfreeze-all", both, -10)
+            reject_apply("unfreeze-all", "all-after-conflict", old_batch_digest, "SDK.STALE_ARTIFACT",
+                         "The current ZIP differs from the reviewed unfreeze input.")
+            previous = session.revision
+            apply("unfreeze-all", "all-after-conflict", winner.identify().sha256)
+            assert session.revision == previous + 1 and other.read(KEY).bytes == winner
+            all_live = save("unfreeze-all", SOURCE_ASSET, -10)
+            saved = open_project(other.read(KEY).bytes.copy_bytes(), LIMITS)
+            assert saved.resolve_resource("production.json", "productionAsset", RERENDER_ASSET).copy_bytes() == bytes(replacement)
+            assert saved.resolve_resource("production.json", "productionAsset", MELODY_ASSET).copy_bytes() == bytes(melody_wav)
+            session.undo()
+            assert save("undo-unfreeze-all", RERENDER_ASSET, -10, melody_frozen=True) == winner
+            session.redo()
+            assert save("redo-unfreeze-all", SOURCE_ASSET, -10) == all_live
     return observations
 
 
@@ -269,4 +316,4 @@ if __name__ == "__main__":
         javascript = subprocess.run(["node", HERE / "check-host.mjs", root / "node.sqlite"],
                                     capture_output=True, text=True, check=True, timeout=45)
         assert json.loads(javascript.stdout) == python
-    print(f"PASS: {len(python)} saved stages, two competing saves and stale rerender rejection match across hosts")
+    print(f"PASS: {len(python)} saved stages and three competing saves match across hosts, including all-track Undo and Redo")

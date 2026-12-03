@@ -97,3 +97,5 @@ Los hosts de referencia rechazan un render desactualizado tras un guardado concu
 La captura de un nuevo renderizado comprueba el guardado concurrente, el rechazo del render desactualizado, la selección del WAV nuevo y la restauración exacta al deshacer y rehacer. [Captura de nuevo renderizado](../../../../../examples/sdk/track-freeze/README.md#capture-a-replacement-freeze-render)
 
 La descongelación conjunta verifica las entradas de todas las pistas congeladas y elimina sus registros en un solo proyecto provisional. Conserva los WAV anteriores y los ajustes del mezclador. [Descongelar todas las pistas](../../../../../examples/sdk/track-freeze/README.md#unfreeze-all-tracks-in-one-save)
+
+Los hosts de referencia guardan la descongelación conjunta en una revisión. Un guardado concurrente conserva ambos congelados y deshacer restaura el ZIP exacto. [Guardado y deshacer de la descongelación conjunta](../../../../../examples/sdk/track-freeze/README.md#save-all-track-unfreeze-and-undo-it)

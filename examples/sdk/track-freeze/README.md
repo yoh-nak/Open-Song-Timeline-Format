@@ -214,6 +214,22 @@ With the TypeScript build and Python SDK available, run `python examples/sdk/tra
 
 The reference audio path covers the single region in `two-sends.ostfp`. The test render has a different PCM sample at the same frame. The reader selects one input before the mixer and reports that sample, the selected asset and the saved gain for each phase. The hosts compare these observations and the saved ZIP digests. This exercise runs against a stored audio fixture. Native DAW playback and real plug-in rendering remain separate integration work.
 
+### Save all-track unfreeze and undo it
+
+```mermaid
+flowchart LR
+    Both["MIDI and audio both frozen"] --> Stage["Stage all-track unfreeze as one revision"]
+    Stage --> Conflict["Competing fader Save keeps both frozen"]
+    Conflict --> Retry["Reload and apply to the current ZIP"]
+    Retry --> Save["One Save: both tracks live"]
+    Save --> Undo["One Undo: both tracks frozen again"]
+    Undo --> Redo["One Redo: both tracks live again"]
+```
+
+The reference hosts add a fixture WAV for the MIDI channel while the audio channel is already frozen. They publish both removals in one project revision. Before Save, the separate SQLite reader still sees the previously saved pair of freezes. A competing fader Save wins and the failed all-track Save has no receipt. After reload, the SDK rejects the previous ZIP digest and accepts the digest of the winning project.
+
+One successful Save advances storage by one revision. The published reader reopens the resulting OSTFP with both tracks live and resolves both retained WAVs. Undo restores the exact winning ZIP with both freeze records. Redo restores the exact all-live ZIP. JavaScript and Python compare all 16 saved checkpoints, including the four new all-track checkpoints.
+
 ### Save a replacement and undo it
 
 ```mermaid
@@ -229,7 +245,7 @@ flowchart LR
 
 The reference run first stages the replacement while a second connection saves a fader change. The replacement Save loses the comparison and produces no receipt. After reloading, a proposal carrying the previous ZIP digest is also rejected. The next proposal uses the reloaded ZIP digest and publishes one revision. A separate connection still reads the winning project until the host saves the replacement conditionally.
 
-Reopening the saved project selects the new WAV before the fader, with the winning fader setting retained and both WAVs still bound. The fixture marks the same frame with opposite sample values so the test can distinguish the two inputs. Undo and Redo restore exactly the preceding and resulting ZIPs, respectively. The reference hosts compare all 12 saved checkpoints and test both Save conflicts.
+Reopening the saved project selects the new WAV before the fader, with the winning fader setting retained and both WAVs still bound. The fixture marks the same frame with opposite sample values so the test can distinguish the two inputs. Undo and Redo restore exactly the preceding and resulting ZIPs, respectively.
 
 ### Edit a frozen track
 

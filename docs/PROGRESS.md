@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 一括解除の保存とUndoを参照ホストで検証
+
+developの877a8616から、MIDIとオーディオの一括解除を1回の改訂として処理する参照例を追加した。保存が競合すると、保存済みZIPには両方のフリーズと先に確定したフェーダー値が残る。再読込後は古いZIPを元にした解除を拒否し、現在のZIPに基づく一括解除を1回で保存する。公開形式のリーダーで両WAVを解決し、Undo・Redoで直前と直後のZIPを完全に復元した。両参照ホストで保存16段階が一致した。実DAWの再生は未検証。正式リリースは保留。 [一括解除の保存とUndoの図解](../examples/sdk/track-freeze/README.md#save-all-track-unfreeze-and-undo-it)
+
 ## 全トラックのフリーズを一括解除するSDK APIを追加
 
 developのa271b9feから、`stageDraftTrackUnfreezeAll` と `stage_draft_track_unfreeze_all` を追加した。フリーズ中の全トラックが再び元の入力を使えるか確認し、フリーズ記録をまとめて外したOSTFPの保存候補を返す。WAVとミキサー設定は保持する。入力不足では候補を返さない。MIDIとオーディオの一括解除、個別解除との比較、入力ZIPの競合やDSP文書の参照更新を含む9ケースが両SDKで通過した。次は一括解除を参照ホストの条件付き保存とUndoにつなぐ。実DAW検証は未実施。正式リリースは保留。 [全トラック解除の図解と例](../examples/sdk/track-freeze/README.md#unfreeze-all-tracks-in-one-save)

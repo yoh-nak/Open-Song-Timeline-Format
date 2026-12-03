@@ -268,6 +268,8 @@ The optional rerender capture profile verifies the same sequence from 12 OSTFP c
 
 Both SDKs can validate and clear every saved freeze record in one candidate. The operation preserves render assets, bindings and mixer settings and fails as a unit if live inputs are unavailable. [All-track unfreeze](../examples/sdk/track-freeze/README.md#unfreeze-all-tracks-in-one-save)
 
+Both reference hosts verify one conditional Save and one Undo for a project with frozen MIDI and audio tracks. A competing mixer Save retains both freezes, and a successful retry reopens through the published package reader. [All-track Save and Undo](../examples/sdk/track-freeze/README.md#save-all-track-unfreeze-and-undo-it)
+
 ## Match an audio boundary to the tempo saved in the score
 
 When aligning a waveform with the saved score, pass the original Core bytes to ostfElapsedSourceSampleFrames. At 480 ticks per quarter note, 120.1 BPM and 44,100 Hz, the first tick lasts exactly 55125/1201 sample frames. Rust returns the same fraction from elapsed_sample_frames. If your C++ editor has already changed the tempo in memory, use ostfElapsedSampleFrames on that overview to measure the edited value.

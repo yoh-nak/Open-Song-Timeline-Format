@@ -198,6 +198,8 @@ Use `stageDraftTrackUnfreezeAll(source, limits, expectedProjectSha256)` or `stag
 
 An unavailable live input or a stale input digest fails the entire call. The previous renders and mixer edits remain available in a successful output. Use the output through one conditional Save. [All-track unfreeze example](../examples/sdk/track-freeze/README.md#unfreeze-all-tracks-in-one-save)
 
+The reference host applies the complete candidate as one revision, checks the persisted revision at Save, and restores both freeze records with one Undo. [Conditional Save and Undo](../examples/sdk/track-freeze/README.md#save-all-track-unfreeze-and-undo-it)
+
 ## Check a WAV delivered with a Core file
 
 Use the byte identity operation on the WAV selected by the host. Compare its SHA-256 with the selected audio resource in the score. The caller chooses the file and interprets an absent digest as unpinned. The Daybreak example also shows two recordings of equal size with different audio.
