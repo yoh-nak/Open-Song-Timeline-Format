@@ -380,6 +380,8 @@ python examples/sdk/visit-note-window/read.py examples/sdk/visit-note-window/res
 
 共享速度和反复可显示在全局轨道，力度可限定到声部。提案保留印刷符号，另行解析播放值，不改变模式。
 
+三小节示例展示了仅作用于长笛的渐强以及两个反复结尾。示例提供 MusicXML 文件、记谱和播放的预期数据，以及四次 Visit 的验证方法。 [MusicXML 示例与播放示意图](../../../examples/sdk/musicxml-playback/README.md)
+
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
 
 <a id="exchange-plugin-state"></a>

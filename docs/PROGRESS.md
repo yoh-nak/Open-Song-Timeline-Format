@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## MusicXMLの記譜と再生を照合するサンプルを追加
+
+developの9a44e76fから、フルートだけのクレッシェンド、付点四分音符＝90と明示の再生テンポ135 BPM、1・2番括弧を持つMusicXMLを追加した。公式4.0 XSDと専用チェッカーが通過した。期待値から用意したCoreをPython SDKで読み、小節1→2→1→3のノート開始・終了位置を確認した。次は明示テンポと記譜の四分音符換算値が異なる例を追加する。変換器・実アプリでの再生は未検証。正式リリースは保留。 [図解と再現手順](../examples/sdk/musicxml-playback/README.md)
+
 ## 全トラックの一括解除を実DAW向けの採取検証に追加
 
 developのdb56f2e8から、`--all-track-unfreeze` でMIDIとオーディオを含むOSTFP 13段階、WAV 59本、改訂記録を照合できるようにした。保存競合後の両フリーズとフェーダー値、解除後の両信号と残されたWAV、Undo・Redo後のZIPを確認する。模擬テスト29件が通過し、片方だけの解除、復元ZIPの変更、拒否時の改訂の進行、MIDI信号の誤りを検出した。実DAWでの採取は未実施で、次は対応アダプターで採取する。正式リリースは保留。 [一括解除の採取手順](../examples/sdk/track-freeze/README.md#capture-all-track-unfreeze)

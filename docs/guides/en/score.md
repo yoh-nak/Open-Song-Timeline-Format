@@ -380,6 +380,8 @@ Existing Notation mappings use parts, voices, measures and written events. Choos
 
 Show shared tempo and repeats in a global view. Dynamics and hairpins can be scoped to a part or voice. Preserve the printed sign in Notation and resolve playback separately. Proposed first checks include a local hairpin, dotted quarter = 90 alongside 135 quarter-note BPM, and an ending mapped to a finite Visit sequence. This proposal adds no schema fields.
 
+The three-measure example shows how a flute-only crescendo and two numbered endings map to OSTF. It includes a MusicXML file, expected notation and playback data, and a runnable check for the four Visits. [MusicXML fixture and playback diagram](../../../examples/sdk/musicxml-playback/README.md)
+
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
 
 <a id="exchange-plugin-state"></a>

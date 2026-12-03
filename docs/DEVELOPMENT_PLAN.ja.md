@@ -36,6 +36,8 @@ WindowsのWALモード参照試験では、ベロシティ保存後の再読込�
 
 MIDI 2.0、表現制御、DAWproject、MusicXML、楽譜記号、プラグイン状態を6枚で図示した。楽譜記号を保持し、再生値の生成過程を記録する変換設計を追加した。
 
+MusicXML 4.0のサンプルで3種類の記号を照合し、Coreの有限Visit列から期待どおりの位置でノートが得られた。次は記譜の換算値と明示再生値が異なるサンプルを追加し、変換時の優先順を確認する。 [MusicXMLサンプル](../examples/sdk/musicxml-playback/README.md)
+
 [変換と再生の設計](guides/ja/score.md#format-exchange)
 
 ## スコアに保存したテンポでオーディオの境界を求める

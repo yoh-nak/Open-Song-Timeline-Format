@@ -380,6 +380,8 @@ Usa Notation para partes, compases, voces, figuras y direcciones. Elige division
 
 El tempo y las repeticiones comunes se muestran en el carril global. La dinámica puede pertenecer a una parte o voz. La propuesta conserva los signos y resuelve los valores de reproducción sin cambiar el esquema.
 
+El ejemplo de tres compases muestra un crescendo solo para la flauta y dos casillas. Incluye el archivo MusicXML, los valores esperados para la notación y la reproducción, y una comprobación de las cuatro visitas. [Ejemplo MusicXML y diagrama de reproducción](../../../examples/sdk/musicxml-playback/README.md)
+
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
 
 <a id="exchange-plugin-state"></a>

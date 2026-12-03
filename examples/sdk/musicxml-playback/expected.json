@@ -1,0 +1,28 @@
+{
+  "ppq": 480,
+  "notation": {
+    "tempo": { "beatType": "quarter", "dots": 1, "perMinute": 90 },
+    "hairpin": { "hairpinType": "crescendo", "partId": "P1", "staff": 1, "voice": "1", "startTick": 0, "endTick": 480 },
+    "navigation": {
+      "repeatStartMeasure": 1,
+      "repeatEndMeasure": 2,
+      "repeatCount": 2,
+      "endings": [
+        { "measure": 2, "pass": 1, "text": "1.", "endingType": "closed" },
+        { "measure": 3, "pass": 2, "text": "2.", "endingType": "open" }
+      ]
+    }
+  },
+  "authoredPlayback": { "quarterBpm": 135 },
+  "derivedPlayback": {
+    "quarterBpmFromPrintedMark": 135,
+    "hairpinStatus": "unresolved",
+    "affectedPartIds": ["P1"],
+    "visits": [
+      { "measure": 1, "sourceTick": 0, "performanceTick": 0 },
+      { "measure": 2, "sourceTick": 960, "performanceTick": 960 },
+      { "measure": 1, "sourceTick": 0, "performanceTick": 1920 },
+      { "measure": 3, "sourceTick": 1920, "performanceTick": 2880 }
+    ]
+  }
+}
