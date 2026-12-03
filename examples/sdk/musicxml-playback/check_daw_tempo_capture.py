@@ -303,7 +303,21 @@ def verify_review_proof(proof, xml, archives):
     }
 
 
+def require_capture_files(folder, save_trace, review_proof):
+    required = [folder / "capture.json"]
+    for stage, archive in ARCHIVES.items():
+        required.append(folder / archive)
+        required.extend(folder / filename for filename in STEMS[stage].values())
+    if save_trace is not None:
+        required.append(save_trace)
+    if review_proof is not None:
+        required.extend((review_proof, folder / "tempo.musicxml"))
+    missing = [path.name for path in required if not path.is_file()]
+    require(not missing, "Missing capture files: " + ", ".join(missing))
+
+
 def verify_capture(folder, *, compare_javascript=False, save_trace=None, review_proof=None):
+    require_capture_files(folder, save_trace, review_proof)
     info = json.loads(read_limited(folder / "capture.json", 4096))
     require(isinstance(info, dict) and info.get("profile") in tuple(PROFILES.values())
             and info.get("source") in ("reference", "daw-export")

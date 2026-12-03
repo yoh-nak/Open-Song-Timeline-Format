@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## アダプターの部分出力と時間切れを検出
+
+developのdf53ee5bから、不足しているOSTFP・WAV・MusicXMLのファイル名をまとめて表示するようにした。3ファイルを欠いたまま正常終了する合成アダプターを拒否し、時間切れと終了コード7の診断も実行して確認した。途中までの出力は調査用に残る。MusicXML関連66テストと48 kHzの両SDKによる自己検証が通過。独立DAWは未検証で、正式リリースは保留。次は書き出し時にステージやチャンネルを取り違えた場合の診断を追加する。 [アダプターの実行と検証](../examples/sdk/musicxml-playback/README.md#run-a-local-capture-adapter)
+
 ## 指定したDAWアダプターを実行し、その出力を照合
 
 developの14cde333から、準備済みの入力とSHA-256を確認してローカルアダプターへ渡し、出力されたOSTFP・WAV・任意の保存履歴と受け入れ記録を検証するコマンドを追加した。48 kHzの合成アダプターで実行し、両SDKで結果を照合した。入力が変わった場合、出力先がすでにある場合、アダプターが正常終了しても古い受け入れ記録が返った場合を拒否した。MusicXML関連64テストが通過。独立DAWは未検証で、正式リリースは保留。次は部分的な書き出しと時間切れを検証する。 [アダプターの実行と検証](../examples/sdk/musicxml-playback/README.md#run-a-local-capture-adapter)

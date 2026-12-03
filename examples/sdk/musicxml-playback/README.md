@@ -599,3 +599,7 @@ The command runs the supplied Python script or local executable with two positio
 The default timeout is 900 seconds. Use `--timeout SECONDS` to change it. The report includes the adapter and request SHA-256s. The source label comes from `capture.json`. The runner has been exercised with synthetic output.
 
 指定したアダプターへ、照合済みの依頼ファイルと新しい出力先を渡します。終了後にOSTFPとWAVを検証し、保存履歴や受け入れ記録もあれば照合します。アダプターが正常終了しても、古い受け入れ記録が返れば検証は失敗します。
+
+If an adapter exits successfully with an incomplete set, the error lists all missing files. For a timeout or a nonzero exit status, the runner reports the failure and keeps any files written to the output directory.
+
+書き出しが途中までの場合は、不足しているファイル名をまとめて表示します。時間切れや異常終了でも、書き出されたファイルは出力先に残ります。

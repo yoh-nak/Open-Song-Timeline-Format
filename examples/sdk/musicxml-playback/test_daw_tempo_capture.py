@@ -124,6 +124,32 @@ class DawTempoCaptureTest(unittest.TestCase):
             run_capture_adapter(source, output, adapter, timeout=30)
         self.assertTrue((output / "review-proof.json").is_file())
 
+    def test_partial_adapter_export_reports_the_missing_files(self):
+        source = self.prepare_adapter_input()
+        output = self.folder / "adapter-capture"
+        adapter = self.write_test_adapter(
+            "(output / 'undo.ostfp').unlink()",
+            "(output / 'redo-overdub.wav').unlink()",
+            "(output / 'tempo.musicxml').unlink()",
+        )
+        with self.assertRaisesRegex(ValueError, r"Missing capture files: undo\.ostfp, redo-overdub\.wav, tempo\.musicxml"):
+            run_capture_adapter(source, output, adapter, timeout=30)
+        self.assertTrue((output / "capture.json").is_file())
+
+    def test_reports_adapter_timeout_and_nonzero_exit(self):
+        source = self.prepare_adapter_input()
+        adapter = self.folder / "incomplete_adapter.py"
+        for label, command, timeout, diagnostic in [
+            ("timeout", "import time\ntime.sleep(30)\n", 1, "exceeded the 1-second timeout"),
+            ("exit-status", "raise SystemExit(7)\n", 30, "returned exit status 7"),
+        ]:
+            adapter.write_text(command, encoding="utf-8")
+            output = self.folder / label
+            with self.subTest(label=label), self.assertRaisesRegex(ValueError, diagnostic):
+                run_capture_adapter(source, output, adapter, timeout=timeout)
+            self.assertTrue(output.is_dir())
+            self.assertFalse(any(output.iterdir()))
+
     def test_rejects_changed_adapter_input_before_launch_and_leaves_output_absent(self):
         source = self.prepare_adapter_input()
         (source / "tempo.musicxml").write_bytes(SOURCE_XML + b"\n")
