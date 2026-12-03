@@ -128,6 +128,8 @@ The JavaScript and Python SDK clients run the same stale-reply checks directly f
 
 Both hosts reject a never-applied revision-12 VST3 proposal after Undo restores the exact same OSTFP at revision 14. A fresh proposal on the unchanged grant saves at revision 15 and a subsequent Undo restores the external ZIP exactly.
 
+If preparing that edit omits a required view, both hosts preserve the project, stored package and all current views. Retrying the same proposal ID at the same base revision commits once when every view is available.
+
 The local Node.js IPC example verifies that independent editor and effect clients reject old views while retaining their read scopes. After a conditional Save, a new manager reopens the exact audio-bearing OSTFP and issues fresh subscriptions. [Independent participant example](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
 
 The optional cross-language exercise opens the JavaScript checkpoint in Python. A competing JavaScript save blocks Python's stale attempt. Python discards and reloads with manager approval, then saves against the newer storage revision. A new JavaScript manager verifies the three committed Save receipts, the absent receipt for the rejected Save, title and timing views, and the archive and resolved WAV identities. [Cross-language handoff](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)

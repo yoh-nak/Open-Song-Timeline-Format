@@ -237,6 +237,14 @@ def verify_reconnected_proposal(source, output, node):
                 "title": encode({"title": decoded["song"]["title"]}),
                 "sections": encode({"sections": decoded["timeline"]["sections"]})}
 
+    omit_sections_from_projection = False
+
+    def project_views(artifact):
+        views = harmony(artifact)
+        if omit_sections_from_projection:
+            del views["sections"]
+        return views
+
     def edit(artifact, payload):
         return sdk.write_ostfp_scale_additions(
             artifact.copy_bytes(), artifact.identify(), LIMITS, scale_range["startTick"],
@@ -260,7 +268,7 @@ def verify_reconnected_proposal(source, output, node):
             return True
 
         retired = sdk.ExternalOstfSession("python-native-retired", original, harmony)
-        replacement = sdk.ExternalOstfSession("python-native-replacement", original, harmony, save)
+        replacement = sdk.ExternalOstfSession("python-native-replacement", original, project_views, save)
         try:
             handlers = {"edit-scale": edit}
             old = retired.join("harmony", handlers)
@@ -512,11 +520,34 @@ def verify_reconnected_proposal(source, output, node):
             current_grant = replacement.read(retained.subscription_id, 14)
             assert current_grant.subscription_id == retained.subscription_id
             assert pre_undo_proposal == post_undo_proposal
-            assert apply(current_grant, current_grant.project_revision, post_undo_proposal, "requested-after-undo") == 15
+
+            def apply_post_undo():
+                return apply(current_grant, current_grant.project_revision, post_undo_proposal, "requested-after-undo")
+
+            omit_sections_from_projection = True
+            try:
+                expect_sdk_error("SDK.INVALID_ARGUMENT", apply_post_undo)
+            finally:
+                omit_sections_from_projection = False
             assert tracked_edit_calls == 2
+            assert replacement.export_snapshot() == (14, after_undo.bytes) and replacement.saved_revision == 14
+            assert storage.read(NAMESPACE) == after_undo
+            for client in clients_after_switch:
+                snapshot = client.snapshot
+                assert replacement.notice(snapshot.subscription_id, 14) is None
+                assert replacement.read(snapshot.subscription_id, 14) == snapshot
+            assert apply_post_undo() == 15
+            assert tracked_edit_calls == 3
+            for client in clients_after_switch:
+                subscription = client.snapshot.subscription_id
+                assert client.notify(replacement.notice(subscription, 14))
+                assert client.accept(replacement.read(subscription, 15))
+                assert client.snapshot.project_revision == 15
             assert replacement.save() == 15
             post_undo_save = storage.read(NAMESPACE)
             assert post_undo_save.revision != after_undo.revision and post_undo_save.bytes == retained_save.bytes
+            expect_sdk_error("SDK.IDEMPOTENCY_CONFLICT", lambda: apply(current_grant, 15, post_undo_proposal, "requested-after-undo"))
+            assert tracked_edit_calls == 3 and replacement.notice(current_grant.subscription_id, 15) is None
             assert replacement.undo() == 16
             assert replacement.save() == 16
             assert storage.read(NAMESPACE).bytes == after_undo.bytes

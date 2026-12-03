@@ -165,4 +165,6 @@ Los clientes JavaScript y Python también descartan una respuesta de la revisió
 
 Una propuesta pendiente de la revisión 12 sigue caducada aunque la revisión 14 restaure el mismo archivo. Una propuesta nueva de la misma suscripción puede aplicarse y guardarse.
 
+Si falta la vista de secciones al preparar la edición, el anfitrión conserva la revisión y las vistas existentes. La misma propuesta se puede reintentar cuando todas estén disponibles.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

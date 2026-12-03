@@ -93,6 +93,8 @@ The JavaScript and Python runs also deliver those replies directly to their SDK 
 
 The host also holds an uncommitted VST3 proposal across Edit and Undo. Even after the original ZIP bytes return, that proposal is stale. A separate request against the current revision yields the same payload and can be applied and saved on the existing grant.
 
+For the first attempt, the sample omits the sections view. The host keeps its existing views at revision 14 and emits no notice. Once the projector supplies all views, the same proposal commits once and can be saved and undone normally.
+
 ## Run a third-party host adapter
 
 Use the Windows build above. Implement a command that receives exactly three trailing arguments after any adapter options: the working project file, the case JSON, and an output directory. The directory is new for each case. Operate on the supplied projects only.

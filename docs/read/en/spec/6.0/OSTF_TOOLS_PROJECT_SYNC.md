@@ -158,4 +158,6 @@ The JavaScript and Python clients also ignore a revision-14 reply sent for anoth
 
 An unapplied edit from revision 12 is still stale when Undo restores the exact same file at revision 14. A new request on the same grant can be applied and saved.
 
+If preparing the new edit omits the sections view, the host keeps the existing revision and views. The same proposal can be retried once every view is available.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

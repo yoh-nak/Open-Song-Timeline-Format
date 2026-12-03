@@ -401,6 +401,8 @@ In the JavaScript and Python client exercises, the title, harmony and sections c
 
 The host holds a second, unapplied scale proposal from revision 12 across the edit and Undo. At revision 14 the saved OSTFP is byte-identical to revision 12 and the original subscription is still active. Both hosts reject the pending proposal by revision before applying it. A fresh VST3 request at revision 14 yields the same payload bytes. The host can save the newly requested edit at revision 15 and Undo back to the exact external ZIP.
 
+During the first application of the new proposal, the reference projector omits the sections view. The host keeps revision 14, every existing view, both working and stored bytes, and the proposal remains uncommitted. When every scope can be projected, retrying the same proposal ID at revision 14 commits once. A subsequent replay is rejected.
+
 ```mermaid
 sequenceDiagram
     participant Host as OSTF host
@@ -498,6 +500,8 @@ sequenceDiagram
     Host-->>Tool: Reject the stale proposal
     Host->>Tool: Request a fresh proposal at revision 14
     Tool-->>Host: Return the same scale payload
+    Note over Host: Incomplete sections view prevents applying the first attempt
+    Tool->>Host: Retry the same proposal at revision 14
     Host->>Store: Save the fresh edit at revision 15
 ```
 
