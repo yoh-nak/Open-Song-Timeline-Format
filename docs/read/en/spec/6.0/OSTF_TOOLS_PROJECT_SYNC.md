@@ -213,4 +213,6 @@ The Windows VST3 reference replays the recorded WAL notifications from both SDKs
 
 When Redo arrives before a delayed Undo notice, both Tools read the latest revision once. The delayed Undo and a duplicate Redo leave that view intact.
 
+If the note source is still at revision 3, the title Tool can read revision 4 independently. The note Tool keeps revision 4 pending and reads it once the source catches up, without another notice.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

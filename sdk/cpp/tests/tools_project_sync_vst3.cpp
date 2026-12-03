@@ -806,7 +806,8 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
         const auto editedTitle = readFixture(directory / "edit-title.json");
         const auto notes = readFixture(directory / "open-notes.json");
         assert(originalTitle != editedTitle && originalTitle != notes && editedTitle != notes);
-        const auto replayWal = [&](bool delayUndo) {
+        enum class WalReplay { ordered, delayedUndo, laggingNotes };
+        const auto replayWal = [&](WalReplay mode) {
             Source walSources[2];
             ProjectNoticeRouter::Notice queuedUndo[2]{};
             uint64 lastDelivered = 1;
@@ -815,8 +816,9 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                 const std::string name(stage.name);
                 assert(readRevision(directory / (name + "-revision.txt")) == stage.revision);
                 const auto& title = stage.revision == 1 || stage.revision == 3 ? originalTitle : editedTitle;
-                const bool holdUndo = delayUndo && stage.revision == 3;
-                const bool releaseUndo = delayUndo && stage.notice == 4;
+                const bool holdUndo = mode == WalReplay::delayedUndo && stage.revision == 3;
+                const bool releaseUndo = mode == WalReplay::delayedUndo && stage.notice == 4;
+                const bool lagNotes = mode == WalReplay::laggingNotes && stage.notice == 4;
                 for (int index = 0; index < 2; ++index) {
                     auto& source = walSources[index];
                     const auto prefix = name + (index == 0 ? "-title" : "-notes");
@@ -824,7 +826,7 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                     assert(notice == stage.notice);
                     source.json = readFixture(directory / (prefix + ".json"));
                     assert(source.json == (index == 0 ? title : notes));
-                    source.revision = stage.revision;
+                    if (!lagNotes || index == 0) source.revision = stage.revision;
                     if (stage.revision == 1) {
                         assert(routers[index].attach(&source) == kResultOk);
                     } else if (notice) {
@@ -839,6 +841,20 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                 if (stage.notice && !holdUndo) {
                     lastDelivered = stage.notice;
                     ++captures;
+                }
+                if (lagNotes) {
+                    auto& noteSource = walSources[1];
+                    assert(noteSource.revision == 3 && noteSource.captures == captures - 1);
+                    checkScope(0, walSources[0]);
+                    assert(walSources[0].captures == captures && walSources[0].requestedRevision == stage.revision);
+                    for (int attempt = 0; attempt < 2; ++attempt) {
+                        std::string observed = "untouched";
+                        assert(draft::readToolProposal(*components[1], request, observed) == kInternalError);
+                        assert(observed == "untouched" && noteSource.requestedRevision == stage.revision);
+                        assert(noteSource.captures == captures - 1);
+                    }
+                    // Retry the pending read once the note source publishes Redo, with no new notice.
+                    noteSource.revision = stage.revision;
                 }
                 if (holdUndo) {
                     // The newer snapshot is available from the host, but its notice is still queued.
@@ -865,8 +881,9 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                 assert(routers[index].attach(nullptr) == kResultOk && walSources[index].refs == 1);
             }
         };
-        replayWal(false);
-        replayWal(true);
+        replayWal(WalReplay::ordered);
+        replayWal(WalReplay::delayedUndo);
+        replayWal(WalReplay::laggingNotes);
     }
     for (int index = 0; index < 2; ++index) {
         assert(routers[index].attach(nullptr) == kResultOk);

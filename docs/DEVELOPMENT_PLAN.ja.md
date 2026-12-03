@@ -8,7 +8,7 @@ SDKの正式リリースは、OSTF Toolsの共通編集・同期・適合試験�
 
 WindowsのVST3参照試験では、購読を切り替えたときにホストが旧通知を破棄し、新しい読み取り範囲の改訂に追従することを確認した。次は独立DAWの制御経路で、同じ購読切り替えを編集、保存、Undoと組み合わせて照合する。 [ネイティブ試験の図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
 
-WindowsのWALモード参照試験では、Redoが先に届くと曲名とノートの各Toolが最新の改訂を1回取得し、遅れたUndoと重複したRedoでは追加取得しなかった。次は、片方の取得元だけが最新改訂に追いついていないときの表示と読み取りの再開を検証する。 [図と参照コード](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+WindowsのWALモード参照試験では、曲名のToolがRedoを先に取得し、ノートの取得元が追いつくとノートのToolも新しい通知なしで1回取得できた。次はノートの内容が同じでも、古い改訂番号の応答を受け取ったときに最新の改訂を待ち続けることを確認する。 [図と参照コード](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
 
 ## AIへの接続・切断
 

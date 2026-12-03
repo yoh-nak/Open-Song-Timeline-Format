@@ -757,6 +757,24 @@ sequenceDiagram
     Note over Tools: Keep revision 4 without another read
 ```
 
+A further replay holds the note source at Undo revision 3 while the title source can already serve Redo revision 4. The title Tool reads immediately. The note Tool requests revision 4, leaves its output unchanged while the source cannot satisfy the request, and captures once after the note source catches up. The host sends no additional notice.
+
+```mermaid
+sequenceDiagram
+    participant Title as Title Tool
+    participant Host as VST3 reference host
+    participant Notes as Note Tool
+    Host-->>Title: Notify Redo at revision 4
+    Host-->>Notes: Notify Redo at revision 4
+    Title->>Host: Read title at revision 4
+    Host-->>Title: Title at revision 4
+    Notes->>Host: Request notes at revision 4
+    Host-->>Notes: Note source is still at revision 3
+    Note over Host: Note source advances to revision 4
+    Notes->>Host: Retry the pending read
+    Host-->>Notes: Notes at revision 4
+```
+
 ### Verify a queued notice across a subscription change
 
 The Windows reference host tags a queued notice with the attachment that produced it. The test holds an immutable view at revision 4, revokes its source, and attaches a new project whose section view starts at revision 1. The host discards the queued revision-4 notice. The Tool reads the section view from the new project and refreshes it after the new project's revision 2 notice. [Build and run the native reference test](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)
