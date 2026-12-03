@@ -400,6 +400,8 @@ OSTFP 参考宿主会检测 Manifest 的并发修改，并在撤销和重做后�
 
 可以一次检查项目中的所有录音，并记录已确认的时间报告及对应的 WAV 文件。 [检查并确认多段录音](../../../examples/sdk/musicxml-playback/README.md#multiple-recordings-acceptance)
 
+保存和撤销速度变更后，可以核对 DAW 保存的 OSTFP 及逐通道导出的音频。 [验证 DAW 速度变更的保存结果与音频](../../../examples/sdk/musicxml-playback/README.md#daw-tempo-capture)
+
 确认录音的时间位置后，可以生成保留原始 tick 和音频帧范围的 OSTFP 候选。 [从已接受的速度审查生成候选](../../../examples/sdk/musicxml-playback/README.md#native-region-tempo-candidate) · [对比两个宿主的保存与撤销](../../../examples/sdk/musicxml-playback/README.md#native-region-tempo-save)
 
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)

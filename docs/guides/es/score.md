@@ -400,6 +400,8 @@ Antes de importar el tempo, el informe permite comparar el inicio, el límite de
 
 Revisa todas las grabaciones del proyecto y registra la aceptación del informe y de los WAV exactos. [Revisar y aceptar varias grabaciones](../../../examples/sdk/musicxml-playback/README.md#multiple-recordings-acceptance)
 
+Comprueba el OSTFP guardado y el audio aislado del DAW después de guardar y deshacer un cambio de tempo. [Verificar una captura de tempo del DAW](../../../examples/sdk/musicxml-playback/README.md#daw-tempo-capture)
+
 Tras aceptar los cambios de tiempo de la grabación, puedes generar un candidato OSTFP que conserva los ticks y el intervalo de fotogramas de origen. [Preparar el candidato con el tempo aceptado](../../../examples/sdk/musicxml-playback/README.md#native-region-tempo-candidate) · [Comparar guardado y deshacer en los anfitriones](../../../examples/sdk/musicxml-playback/README.md#native-region-tempo-save)
 
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)

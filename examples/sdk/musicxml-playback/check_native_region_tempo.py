@@ -35,7 +35,7 @@ def recorded_wav(sample_rate=SAMPLE_RATE):
 
 
 def make_recording_project(bpm, wav, *, crop=False, later_tempos=(), keep_mark=False, second_recording=False,
-                           overdub_wave=None, overdub_start=1440):
+                           overdub_wave=None, overdub_start=1440, sample_rate=SAMPLE_RATE, overdub_rate=OVERDUB_RATE):
     """Author the bracketed examples independently of the tempo importer."""
     def setup_score(score):
         score["timeline"]["duration"] = 1920
@@ -51,7 +51,7 @@ def make_recording_project(bpm, wav, *, crop=False, later_tempos=(), keep_mark=F
         production["channels"].append({**channel, "id": "recording", "kind": "audioTrack", "audioChannels": 1})
         production["assets"] = [{
             "id": "recorded-audio", "purpose": "audioSource", "uri": "../" + ASSET_PATH, "sha256": digest(wav),
-            "mediaType": "audio/wav", "sampleRateHz": 9608 if crop else SAMPLE_RATE, "frameCount": WAVE_FRAMES, "audioChannels": 1,
+            "mediaType": "audio/wav", "sampleRateHz": 9608 if crop else sample_rate, "frameCount": WAVE_FRAMES, "audioChannels": 1,
         }]
         production["audioRegions"] = [{
             "id": REGION_ID, "channelId": "recording", "sourceAssetId": "recorded-audio",
@@ -67,7 +67,7 @@ def make_recording_project(bpm, wav, *, crop=False, later_tempos=(), keep_mark=F
         if overdub_wave is not None:
             production["assets"].append({
                 **production["assets"][0], "id": "overdub-audio", "uri": "../" + OVERDUB_PATH,
-                "sha256": digest(overdub_wave), "sampleRateHz": OVERDUB_RATE,
+                "sha256": digest(overdub_wave), "sampleRateHz": overdub_rate,
             })
             production["audioRegions"][-1]["sourceAssetId"] = "overdub-audio"
         if crop:

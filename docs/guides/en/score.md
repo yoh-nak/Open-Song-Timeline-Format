@@ -400,6 +400,8 @@ Use the read-only timing report to review which source frames the region will re
 
 Review every recording in the project and record acceptance of the exact timing report and WAVs. [Review and accept multiple recordings](../../../examples/sdk/musicxml-playback/README.md#multiple-recordings-acceptance)
 
+Check the saved OSTFP and the DAW's isolated audio after saving and undoing a tempo change. [Check a DAW tempo capture](../../../examples/sdk/musicxml-playback/README.md#daw-tempo-capture)
+
 Generate an OSTFP candidate after explicitly accepting the recording's timing changes. The same source ticks and frame window carry over. [Stage the accepted recording tempo](../../../examples/sdk/musicxml-playback/README.md#native-region-tempo-candidate) · [Compare Save and Undo across hosts](../../../examples/sdk/musicxml-playback/README.md#native-region-tempo-save)
 
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)

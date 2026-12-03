@@ -471,3 +471,31 @@ python examples/sdk/musicxml-playback/check_reviewed_native_region_tempo_save.py
 The other editor moves the overdub from tick 1440 to 720, so it now crosses the change to 144 BPM at tick 960. The same WAV and source-frame window are still used. The fresh review changes the overdub's start and silent tail. After saving the initial 108.125 BPM, the overdub starts at `144/173` s. Undo restores 120 BPM at the start of the song, and the overdub starts at `3/4` s while keeping the peer's tick 720 placement. Redo restores the accepted timing. The two SDKs compare the entire ZIP and both SQLite receipt sets.
 
 相手が2本目の録音をtick 720へ移動すると、録音が途中のテンポ変更をまたぐため、秒位置と無音区間を再確認します。テンポ変更をUndoしても相手が選んだtick 720とWAVは保持されます。
+
+<a id="daw-tempo-capture"></a>
+
+## Check a DAW's saved OSTFPs and isolated audio
+
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py prepare tempo-input
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify daw-capture
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py self-check
+```
+
+`prepare` writes the input OSTFP, the MusicXML for a 100 BPM opening tempo and a capture request. `verify` reads a separate folder of DAW outputs. The self-check builds synthetic audio to test the verifier.
+
+```mermaid
+flowchart LR
+    A["seed · open the original OSTFP"] --> B["peer · move the overdub to tick 720"]
+    B --> C["saved · confirm 100 BPM and save"]
+    C --> D["undo · restore 120 BPM and keep tick 720"]
+    D --> E["redo · restore 100 BPM"]
+    B --> F["Each stage · OSTFP + 2 isolated WAVs"]
+    E --> F
+```
+
+For each stage shown, save `<stage>.ostfp` and export `<stage>-recording.wav` and `<stage>-overdub.wav`. Export each channel before the fader from tick 0, at the source rate of 12,000 Hz, mono PCM16, for exactly 28,800 frames (2.4 seconds). Preserve leading and trailing silence, use unity gain, and disable normalization and dither. When testing the tempo edit, re-review the MusicXML against the peer's OSTFP and accept the new timing. Transport, mix playback and application UI are outside this capture.
+
+In the output folder, add `capture.json` with `"profile": "OSTF-Native-Tempo-DAW-Capture-1"`, `"source": "daw-export"` and a `"producer"` string with the DAW name and version. The verifier checks the stored musical state, both original WAVs, source-frame offset, placement and silence. The result reports digests and peak PCM error. The source and producer fields describe the submitted files. An independent DAW capture is pending.
+
+各時点のOSTFPと、フェーダー前の2チャンネルを別々に書き出したWAVをそろえます。WAVは12,000 Hz、モノラルPCM16、曲頭から28,800フレームです。テンポ変更のUndoでは120 BPMに戻り、相手が選んだtick 720と元の音声素材は維持されます。自動試験は合成音声を使っており、実DAWでの出音は未確認です。
