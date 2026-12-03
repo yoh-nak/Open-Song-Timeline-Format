@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 再接続後の初回編集を両VST3インスタンスに反映
+
+developのf0a862d4から、別プロセスで開き直したOSTFPの曲名を新しい権限で編集し、保存した。ノート用と音程用のVST3は改訂2を一度ずつ取得し、重複通知での再取得はなかった。ノート用はベロシティ75を維持し、音程用には同じ音程だけが届いた。NodeとPythonの保存結果が一致し、WAVとベロシティ編集時の保存記録を保持した。Windowsで音声付きOSTFPとCore単体の参照試験が通過した。第三者DAWは未検証。正式リリースは保留。次は `examples/sdk/tools-editing/project-sync-saved.mjs` で今回の曲名編集をUndoし、ベロシティ保存時のOSTFPを復元して別の保存記録で照合する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## VST3再接続時に音程側が先に表示できることを確認
 
 developのe57d7bd3から、再接続後のノート側で改訂1がまだ取得できない状態を2回再現した。音程用Toolは先に一度だけ読み取り、ノート用Toolは取得を保留した。ノート側の応答を用意すると、追加の通知なしで保存済みベロシティを一度だけ読み取った。Windowsで音声付きOSTFPとCore単体の参照試験が通過した。第三者DAWは未検証。正式リリースは保留。次は `examples/sdk/tools-editing/project-sync-saved.mjs` で再読込後に新しい編集を行い、VST3の各購読が改訂2へ進むことを確認する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

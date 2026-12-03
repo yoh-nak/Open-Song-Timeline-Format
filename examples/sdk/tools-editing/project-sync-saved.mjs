@@ -528,6 +528,11 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
     { trackId, clipId }, [noteId], [velocityEdit.change], { candidate: true });
   const velocityIdentity = await velocityBytes.identify();
   await verifyPackageEdit(finalEdit, velocityBytes);
+  const reopenedVelocityTitle = "Title edited after reopening the saved velocity";
+  const reopenedVelocityOperation = "wal-save-title-after-velocity-reopen";
+  const reopenedVelocityBytes = await titleEdit(velocityBytes, reopenedVelocityTitle);
+  const reopenedVelocityIdentity = await reopenedVelocityBytes.identify();
+  await verifyPackageEdit(velocityBytes, reopenedVelocityBytes);
   const intervening = { path: join(workspace, "wal-retry-intervening.ostfp"), operationId: "wal-save-between-retries",
     followup: { title: finalTitle, operationId: "wal-save-after-retry-conflict", expectedIdentity: finalIdentity,
       undoOperationId: "wal-save-undo-after-retry-conflict", redoOperationId: "wal-save-redo-after-retry-conflict",
@@ -778,8 +783,10 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
         { state: "saved", revision: velocityRevision });
       const reopenedVelocity = JSON.parse(execFileSync(command, [...args, database, retryKey], {
         encoding: "utf8", timeout: 20_000,
-        input: JSON.stringify({ ...witness, previousPid: velocityWriter, mode: "inspect",
+        input: JSON.stringify({ ...witness, previousPid: velocityWriter, mode: "save",
           storageRevision: velocityRevision, notices: velocityNotices,
+          titleAfterReopen: reopenedVelocityTitle, operationId: reopenedVelocityOperation,
+          expectedPackageIdentity: reopenedVelocityIdentity,
           receiptQuery: { expectedRevision: restoredRevision, packageIdentity: finalIdentity,
             operationId: intervening.followup.redoOperationId },
           currentReceiptQuery: { expectedRevision: redoneRevision, operationId: velocityEdit.operationId } }),
@@ -795,6 +802,11 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
       }));
       assert.deepEqual(reopenedValues, { title: { title: finalTitle }, "note-pitch": { pitch: note.pitch },
         notes: { notes: [{ ...note, velocity: velocityEdit.change.after }] } });
+      assert.deepEqual(reopenedVelocity.updated, {
+        title: { revision: 2, value: { title: reopenedVelocityTitle } },
+        notes: { revision: 2, value: reopenedValues.notes },
+        "note-pitch": { revision: 2, value: reopenedValues["note-pitch"] },
+      });
       assert.deepEqual(noteView, reopenedValues.notes);
       await writeFile(join(walTrace, "velocity-session-notes.json"), JSON.stringify(noteView), { flag: "wx" });
       for (const scope of ["notes", "note-pitch"]) {
@@ -803,8 +815,18 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
         await writeFile(prefix + "-revision.txt", String(subscription.revision), { flag: "wx" });
         await writeFile(prefix + "-retired-notice.txt", String(velocityNotices[scope].projectRevision), { flag: "wx" });
         await writeFile(prefix + ".json", JSON.stringify(subscription.value), { flag: "wx" });
+        const updated = reopenedVelocity.updated[scope];
+        await writeFile(prefix + "-edit-revision.txt", String(updated.revision), { flag: "wx" });
+        await writeFile(prefix + "-edit.json", JSON.stringify(updated.value), { flag: "wx" });
       }
-      assert.deepEqual((await storage.read(retryKey)).bytes.copyBytes(), finalCheckpoint.bytes.copyBytes());
+      const nextCheckpoint = await storage.read(retryKey);
+      assert.equal(nextCheckpoint.revision, String(BigInt(velocityRevision) + 1n));
+      assert.deepEqual(nextCheckpoint.bytes.copyBytes(), reopenedVelocityBytes.copyBytes());
+      assert.deepEqual(reopenedVelocity.saved, { revision: nextCheckpoint.revision, packageIdentity: reopenedVelocityIdentity });
+      assert.deepEqual(await storage.readSaveReceipt(retryKey, velocityRevision, reopenedVelocityIdentity, reopenedVelocityOperation),
+        { state: "saved", revision: nextCheckpoint.revision });
+      assert.deepEqual(await storage.readSaveReceipt(retryKey, redoneRevision, velocityIdentity, velocityEdit.operationId),
+        { state: "saved", revision: velocityRevision });
       const commonStageCount = reopened.walTrace.length - 1;
       assert.deepEqual(retryReport.walTrace.slice(0, commonStageCount), reopened.walTrace.slice(0, -1));
       const [rejected, ...recovery] = retryReport.walTrace.slice(commonStageCount);
@@ -1659,6 +1681,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: a separate process reopened the velocity checkpoint with fresh scopes and verified both receipts and the exact WAV");
     console.log("PASS: fresh VST3 note and pitch-only attachments read revision 1 and ignored notices from the saved velocity session");
     console.log("PASS: the new pitch-only attachment read while the note view was pending, and the note view caught up without another notice");
+    console.log("PASS: the first edit after velocity reopen saved once and both fresh VST3 attachments advanced to revision 2");
     console.log("PASS: saved Undo restored the intervening OSTFP exactly under a distinct receipt and refused a write against its older revision");
     console.log("PASS: saved Redo restored the recovery edit under a distinct receipt and refused a write against its older matching revision");
     console.log("PASS: independent writers replayed the same Save once and rejected different OSTFP bytes under its operation ID");

@@ -818,6 +818,8 @@ The Windows VST3 replay connects two fixture instances to the reopened note and 
 
 If the fresh note source has yet to make revision 1 available, the pitch-only Tool can already display its view. The note Tool keeps revision 1 pending and reads it on a later refresh when available. No new change notice is needed.
 
+The reopened host then edits the title through its fresh title grant and saves against the velocity checkpoint. Both VST3 Tools read revision 2 once with their existing note and pitch values. A duplicate revision-2 notice causes no additional read. The saved OSTFP retains the WAV and the earlier velocity Save receipt.
+
 ```mermaid
 sequenceDiagram
     participant Editor as Note editor
@@ -837,6 +839,10 @@ sequenceDiagram
     Host-->>Pitch: New VST3 attachment reads only pitch at revision 1
     Note over Editor: The new note view is still pending
     Host-->>Editor: A later refresh reads the saved velocity at revision 1
+    Note over Host: The reopened host edits the title
+    Host-->>Editor: Read the same note at revision 2
+    Host-->>Pitch: Read the same pitch at revision 2
+    Host->>Store: Save the title edit against the velocity checkpoint
 ```
 
 ```mermaid

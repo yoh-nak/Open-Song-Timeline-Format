@@ -255,4 +255,6 @@ Two Windows VST3 reference instances each read once at revision 1 on the new att
 
 When the note view is delayed, the pitch-only Tool reads first. The note Tool picks up revision 1 when its view becomes available. The host needs no extra change notice.
 
+After reopening, a title edit advances both Tools to revision 2. Each reads once and keeps its note or pitch values. The Save keeps the bound WAV and the previous velocity receipt.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.
