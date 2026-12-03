@@ -201,4 +201,6 @@ When the writers start with an unused shared ID and different OSTFPs, only one S
 
 In WAL mode, the writer can commit while an earlier read transaction remains open. A fresh connection sees the saved OSTFP and receipt. The earlier reader sees the previous OSTFP until it starts a new read.
 
+The WAL test also forces receipt insertion to fail. Both readers still see the original OSTFP with no new receipt. After the fault is removed, the retry saves the new OSTFP and receipt together.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

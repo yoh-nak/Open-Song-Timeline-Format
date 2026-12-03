@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WALモードで保存記録の書き込み失敗と再試行を検証
+
+developの5272bd9eから、WAL参照データベースに試験用トリガーを追加し、Node・Pythonの保存記録の書き込みを意図的に失敗させた。既存の読み取り接続と新規接続の両方で、元の保存改訂とOSTFPのバイト列が維持され、新しい記録がないことを確認した。障害を除いて同じ操作を再試行すると保存改訂が1回だけ進み、確定済みOSTFPと記録がそろった。Windows VST3のCore単体と音声付きOSTFPの試験が通過した。第三者DAWは未検証で、正式リリースは保留。次は `examples/sdk/tools-editing/project-sync-saved.mjs` の `verifyWalSaveSnapshot` で元の読み取りを継続したまま2回保存し、新規接続が両方の保存記録と最新のOSTFPを照合できるかを検証する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## WALモードで保存中の読み取りを検証
 
 developのe17beee4から、`examples/sdk/tools-editing/project-sync-saved.mjs` にWALモード専用のSQLite参照試験を追加した。Node・Pythonの各プロセスが保存を確定したあとも、読み取りを継続中の接続には元のOSTFPが見え、新しい保存記録は現れなかった。その間に開いた新しい接続には保存済みのOSTFPと対応する記録が見え、元の接続も読み取りを終えてから両方を取得できた。Windows VST3の音声付きOSTFPとCore単体の試験が通過した。第三者DAWは未検証で、正式リリースは保留。次は `verifyWalSaveSnapshot` で保存記録の書き込みに失敗させ、新しい接続からも元のOSTFPだけが見えることと、障害を取り除いた再試行が一度だけ確定することを検証する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

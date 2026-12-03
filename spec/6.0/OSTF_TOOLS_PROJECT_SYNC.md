@@ -685,6 +685,8 @@ sequenceDiagram
 
 In the WAL reference case, an independent writer commits while an existing SQLite read transaction is still open. That transaction keeps its previous OSTFP and has no new receipt in its view. A fresh SDK connection opens the committed OSTFP and verifies its receipt under the same storage revision. Once the existing reader ends its old transaction, its next read sees the committed state too.
 
+The reference test injects a failure during receipt insertion. Both the existing reader and a fresh SDK connection see the original OSTFP and no new receipt after the failed transaction. The test removes the fault and retries the same operation against the same expected revision. The retry advances the revision once and records the matching receipt.
+
 ```mermaid
 sequenceDiagram
     participant Reader as Existing read connection
@@ -692,6 +694,14 @@ sequenceDiagram
     participant Writer as Independent writer
     participant Fresh as Fresh SDK connection
     Reader->>Store: Open a read transaction at revision N
+    opt Inject a receipt-write failure
+        Writer->>Store: Write the edited OSTFP and attempt to insert the receipt
+        Store-->>Writer: Receipt insertion fails
+        Writer->>Store: Roll back the transaction
+        Fresh->>Store: Read the checkpoint and look up the receipt
+        Store-->>Fresh: Previous OSTFP at N, no new receipt
+        Note over Store,Writer: Remove the fault and retry the same operation
+    end
     Writer->>Store: Save the edited OSTFP and receipt together
     Store-->>Writer: Saved at revision N+1
     Fresh->>Store: Read the checkpoint and look up the receipt

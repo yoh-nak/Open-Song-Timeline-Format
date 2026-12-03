@@ -166,6 +166,8 @@ The Windows OSTFP reference also holds a read transaction while each SDK writer 
 
 With a separate SQLite database in WAL mode, both SDK writers commit while an existing read transaction is open. A fresh SDK connection sees the exact committed OSTFP and matching receipt. The existing reader sees both after ending its previous read transaction.
 
+A fixture-induced receipt insertion failure in WAL mode rolls the checkpoint update back too. Existing and fresh readers both see the earlier exact OSTFP and no new receipt. Removing the fault and retrying the same Save advances the revision once in each SDK.
+
 Two independent writers also submit the same operation ID, expected storage revision and OSTFP bytes after both announce readiness. The revision advances once and the writers receive the same saved revision. Reusing that ID for different valid OSTFP bytes returns `SDK.IDEMPOTENCY_CONFLICT` in both SDKs and preserves the checkpoint and its receipt.
 
 When the prepared writers instead submit different OSTFP bytes under a new shared operation ID, exactly one save advances the revision. The other fails with the same diagnostic. A receipt lookup with the rejected bytes also fails, and the stored ZIP matches the winning request byte for byte.
