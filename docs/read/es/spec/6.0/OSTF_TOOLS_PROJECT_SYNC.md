@@ -212,4 +212,6 @@ La prueba en modo WAL también provoca un fallo al insertar el recibo. Ambas con
 
 El ejemplo guarda después un segundo título con otro ID de operación. Una conexión nueva lee el OSTFP más reciente y verifica cada recibo con los bytes exactos de su guardado. La transacción anterior conserva su vista original hasta que termina.
 
+Otra prueba en modo WAL guarda un Deshacer que restaura, byte por byte, el OSTFP anterior. El guardado original y el del Deshacer tienen distintos IDs de operación y revisiones. Una escritura basada en la revisión anterior devuelve un conflicto aunque los bytes del OSTFP coincidan.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

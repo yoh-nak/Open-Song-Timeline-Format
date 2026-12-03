@@ -718,6 +718,22 @@ sequenceDiagram
     Store-->>Reader: Latest OSTFP at N+2 and both receipts
 ```
 
+The separate WAL Undo reference saves a title edit, then uses the same reopened host's Undo to restore the exact earlier OSTFP and its scoped views. The host saves the Undo using the latest storage revision and a new operation ID. The earlier Save and saved Undo now share the package identity. Their receipts still identify distinct operations and storage revisions. A write conditioned on the earlier revision conflicts and leaves the restored checkpoint intact.
+
+```mermaid
+sequenceDiagram
+    participant Host as Reopened host
+    participant Store as SQLite in WAL mode
+    Note over Store: OSTFP A saved at revision N with receipt A
+    Host->>Store: Save revised title as OSTFP B
+    Store-->>Host: Revision N+1 and receipt B
+    Note over Host: Undo restores the exact OSTFP A and its scoped views
+    Host->>Store: Save Undo against revision N+1 with a new operation ID
+    Store-->>Host: Revision N+2 and Undo receipt for the same OSTFP A
+    Host->>Store: Try a new write against revision N
+    Store-->>Host: Conflict, keep revision N+2 and OSTFP A
+```
+
 ### Verify a queued notice across a subscription change
 
 The Windows reference host tags a queued notice with the attachment that produced it. The test holds an immutable view at revision 4, revokes its source, and attaches a new project whose section view starts at revision 1. The host discards the queued revision-4 notice. The Tool reads the section view from the new project and refreshes it after the new project's revision 2 notice. [Build and run the native reference test](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)

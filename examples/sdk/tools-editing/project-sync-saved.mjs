@@ -477,6 +477,7 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
   const storage = new SqliteEfficientCheckpointStorage(database, limit);
   const operationId = "save-while-reader-holds-snapshot";
   const latestOperationId = "second-save-while-reader-holds-snapshot";
+  const undoOperationId = "save-undo-to-first-ostfp";
   try {
     for (const { name, command, args } of runtimes) {
       const key = `${name}-wal-save`;
@@ -565,6 +566,34 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
         reader.close();
         fault.close();
       }
+
+      const undoKey = `${name}-wal-saved-undo`;
+      const original = await storage.replace(undoKey, undefined, baseline);
+      assert.equal(original.state, "saved");
+      const first = await storage.replace(undoKey, original.revision, proposed, operationId);
+      assert.equal(first.state, "saved");
+      const undoReport = JSON.parse(execFileSync(command, [...args, database, undoKey], {
+        encoding: "utf8", timeout: 20_000,
+        input: JSON.stringify({ ...witness, mode: "save", storageRevision: first.revision,
+          operationId: latestOperationId, expectedPackageIdentity: latestIdentity, titleAfterReopen: latestTitle,
+          undoOperationId }),
+      }));
+      const secondRevision = String(BigInt(first.revision) + 1n);
+      const undoRevision = String(BigInt(secondRevision) + 1n);
+      assert.deepEqual(undoReport.saved, { revision: secondRevision, packageIdentity: latestIdentity });
+      assert.deepEqual(undoReport.restored, { revision: undoRevision, packageIdentity: proposedIdentity });
+      assert.deepEqual(await storage.readSaveReceipt(undoKey, original.revision, proposedIdentity, operationId), first);
+      assert.deepEqual(await storage.readSaveReceipt(undoKey, first.revision, latestIdentity, latestOperationId),
+        { state: "saved", revision: secondRevision });
+      assert.deepEqual(await storage.readSaveReceipt(undoKey, secondRevision, proposedIdentity, undoOperationId),
+        { state: "saved", revision: undoRevision });
+
+      const staleOperationId = "stale-save-after-wal-undo";
+      assert.deepEqual(await storage.replace(undoKey, first.revision, latest, staleOperationId), { state: "conflict" });
+      assert.equal(await storage.readSaveReceipt(undoKey, first.revision, latestIdentity, staleOperationId), undefined);
+      const savedUndo = await storage.read(undoKey);
+      assert.equal(savedUndo.revision, undoRevision);
+      assert.deepEqual(savedUndo.bytes.copyBytes(), proposed.copyBytes());
     }
   } finally {
     storage.close();
@@ -1385,6 +1414,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: a WAL reader kept its old OSTFP and receipt view while a fresh connection read the committed package and receipt");
     console.log("PASS: a failed WAL receipt write left both readers on the previous checkpoint; the same Save committed once on retry");
     console.log("PASS: a WAL reader held the original snapshot through two Saves while fresh reads verified both exact receipts and the latest OSTFP");
+    console.log("PASS: a saved WAL Undo restored the first ZIP under a new receipt and rejected a Save using the first revision");
     console.log("PASS: independent writers replayed the same Save once and rejected different OSTFP bytes under its operation ID");
     console.log("PASS: competing OSTFPs under a fresh shared operation ID produced one saved package and one conflict");
     console.log("PASS: explicit conflict reload restored the saved velocity and let the original host save a later title");

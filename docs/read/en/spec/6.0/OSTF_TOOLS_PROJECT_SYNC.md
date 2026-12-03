@@ -205,4 +205,6 @@ The WAL test also forces receipt insertion to fail. Both readers still see the o
 
 The example then saves a second title under a different operation ID. A fresh connection reads the latest OSTFP and verifies each receipt with the original bytes for that save. The earlier transaction keeps its original view until it ends.
 
+A separate WAL case saves an Undo that restores the earlier OSTFP byte for byte. The original Save and the saved Undo have different operation IDs and storage revisions. A write based on the earlier revision conflicts even though the current OSTFP matches those earlier bytes.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

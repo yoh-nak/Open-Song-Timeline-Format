@@ -82,10 +82,17 @@ def reopen_velocity(database, key, witness):
             return output
 
         mode = witness.get("mode")
+        persisted = checkpoint
+        active_operation_id = witness.get("operationId")
 
         def save_reopened(before, after):
-            assert before == checkpoint.bytes
-            return storage.replace(key, checkpoint.revision, after, witness["operationId"]).state == "saved"
+            nonlocal persisted
+            assert before == persisted.bytes
+            result = storage.replace(key, persisted.revision, after, active_operation_id)
+            if result.state != "saved":
+                return False
+            persisted = replace(persisted, revision=result.revision, bytes=after)
+            return True
 
         session = sdk.ExternalOstfSession(str(uuid4()), checkpoint.bytes, project, save_reopened if mode == "save" else None)
         try:
@@ -147,6 +154,19 @@ def reopen_velocity(database, key, witness):
                     key, query["expectedRevision"], checkpoint.bytes, query["operationId"]))
                 assert storage.read(key) == checkpoint
                 earlier_save = {"state": receipt.state, "revision": receipt.revision}
+            restored = None
+            if undo_operation_id := witness.get("undoOperationId"):
+                assert saving and not witness.get("interruptSave")
+                active_operation_id = undo_operation_id
+                assert session.undo() == 3
+                assert session.export_snapshot()[1] == checkpoint.bytes
+                for scope in subscriptions.values():
+                    assert session.notice(scope["id"], 2)["projectRevision"] == 3
+                    assert json.loads(session.read(scope["id"], 3).view.copy_bytes()) == scope["value"]
+                assert session.save() == 3
+                saved_undo = storage.read(key)
+                assert saved_undo.bytes == checkpoint.bytes
+                restored = {"revision": saved_undo.revision, "packageIdentity": saved_undo.bytes.identify().as_dict()}
             if saving and witness.get("interruptSave"):
                 return None
             return {
@@ -157,6 +177,7 @@ def reopen_velocity(database, key, witness):
                 "updated": updated,
                 "proposedIdentity": proposed_identity,
                 "saved": saved,
+                **({"restored": restored} if restored is not None else {}),
                 "earlierSave": earlier_save,
             }
         finally:

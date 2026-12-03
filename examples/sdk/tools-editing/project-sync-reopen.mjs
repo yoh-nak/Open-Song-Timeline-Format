@@ -30,10 +30,16 @@ try {
       ["notes", encode({ notes: [note] })],
     ]);
   };
-  let views = project(archive);
+  const originalViews = project(archive);
+  let views = originalViews;
+  let persisted = checkpoint;
+  let activeOperationId = witness.operationId;
   const compareAndReplace = witness.mode === "save" ? async (before, after) => {
-    assert.deepEqual(before.copyBytes(), checkpoint.bytes.copyBytes());
-    return (await store.replace(key, checkpoint.revision, after, witness.operationId)).state === "saved";
+    assert.deepEqual(before.copyBytes(), persisted.bytes.copyBytes());
+    const result = await store.replace(key, persisted.revision, after, activeOperationId);
+    if (result.state !== "saved") return false;
+    persisted = { revision: result.revision, bytes: after };
+    return true;
   } : undefined;
   session = new ExternalOstfSession(randomUUID(), checkpoint.bytes, () => views, compareAndReplace);
   const clients = new Map();
@@ -106,6 +112,22 @@ try {
     assert.equal(after.revision, checkpoint.revision);
     assert.deepEqual(after.bytes.copyBytes(), checkpoint.bytes.copyBytes());
   }
+  let restored;
+  if (witness.undoOperationId) {
+    assert.ok(saving && !witness.interruptSave);
+    activeOperationId = witness.undoOperationId;
+    views = originalViews;
+    assert.equal(session.undo(), 3);
+    assert.deepEqual(session.exportSnapshot().artifact.copyBytes(), checkpoint.bytes.copyBytes());
+    for (const { id, value } of Object.values(subscriptions)) {
+      assert.equal(session.notice(id, 2).projectRevision, 3);
+      assert.deepEqual(JSON.parse(Buffer.from(session.read(id, 3).view.copyBytes())), value);
+    }
+    assert.equal(await session.save(), 3);
+    const savedUndo = await store.read(key);
+    assert.deepEqual(savedUndo.bytes.copyBytes(), checkpoint.bytes.copyBytes());
+    restored = { revision: savedUndo.revision, packageIdentity: await savedUndo.bytes.identify() };
+  }
   if (saving && witness.interruptSave) {
     process.exitCode = 73;
   } else {
@@ -118,6 +140,7 @@ try {
       proposedIdentity,
       earlierSave,
       saved: witness.mode === "save" ? { revision: after.revision, packageIdentity: await after.bytes.identify() } : undefined,
+      restored,
     }));
   }
 } finally {
