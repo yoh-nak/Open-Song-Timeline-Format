@@ -257,6 +257,16 @@ export function replaceValidatedNestedString(
   return ByteSequence.capture(new TextEncoder().encode(next), maxByteLength);
 }
 
+/** Replace one member of a validated root array while retaining every surrounding token. */
+export function replaceValidatedRootArrayMember(
+  source: Uint8Array, arrayKey: string, index: number, value: object, maxByteLength: number,
+): ByteSequence {
+  const decoded = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(source);
+  const item = arrayItemToken(decoded, objectFieldToken(decoded, 0, arrayKey), index);
+  const updated = decoded.slice(0, item.index) + JSON.stringify(value) + decoded.slice(jsonValueEnd(decoded, item));
+  return ByteSequence.capture(new TextEncoder().encode(updated), maxByteLength);
+}
+
 /** Replace existing scalar fields of validated root array rows in one pass. */
 export function replaceValidatedArrayScalars(
   source: Uint8Array, arrayKey: string, field: string,

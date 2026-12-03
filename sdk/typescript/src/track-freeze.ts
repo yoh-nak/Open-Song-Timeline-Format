@@ -1,6 +1,6 @@
 import { ByteSequence, SdkError } from "./index.js";
 import { appendValidatedRootArrayMember, insertValidatedNestedString, omitValidatedRootArrayItems,
-  parseJson, removeValidatedObjectField, replaceValidatedNestedString } from "./json.js";
+  parseJson, removeValidatedObjectField, replaceValidatedNestedString, replaceValidatedRootArrayMember } from "./json.js";
 import { audioMemberIssue, openDraftTrackFreezeArchive } from "./package.js";
 import type { OstfpLimits } from "./zip.js";
 import { writeStoredOstfp } from "./zip.js";
@@ -195,6 +195,20 @@ export async function inspectDraftOstfpTrackFreezes(
 export async function stageDraftTrackFreeze(
   source: Uint8Array, limits: OstfpLimits, request: DraftTrackFreezeRequest, render: Uint8Array,
 ): Promise<DraftTrackFreezeStaging> {
+  return stageFreezeRender(source, limits, request, render, "freeze");
+}
+
+/** Replace one saved freeze with a new host render and retain the previous WAVE for existing references. */
+export async function stageDraftTrackRerender(
+  source: Uint8Array, limits: OstfpLimits, request: DraftTrackFreezeRequest, render: Uint8Array,
+): Promise<DraftTrackFreezeStaging> {
+  return stageFreezeRender(source, limits, request, render, "rerender");
+}
+
+async function stageFreezeRender(
+  source: Uint8Array, limits: OstfpLimits, request: DraftTrackFreezeRequest, render: Uint8Array,
+  operation: "freeze" | "rerender",
+): Promise<DraftTrackFreezeStaging> {
   const { channelId, renderAssetId, endTick, inputProjectSha256 } = request ?? {};
   if (!id(channelId) || typeof renderAssetId !== "string" || !/^[A-Za-z0-9_-]+(?![\s\S])/u.test(renderAssetId) ||
       !positiveInteger(endTick) || !sha256(inputProjectSha256)) {
@@ -217,8 +231,15 @@ export async function stageDraftTrackFreeze(
   const score = parseJson(project.score.original.copyBytes()) as Fields;
   const scoreSha256 = (await project.score.original.identify()).sha256;
   const before = inspectDraftTrackFreezes(productionBytes.copyBytes(), limits.maxExpandedBytes, scoreSha256);
-  if (before.records.some(record => record.channelId === channelId)) {
+  const freezeIndex = before.records.findIndex(record => record.channelId === channelId);
+  if (operation === "freeze" && freezeIndex >= 0) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Channel is already frozen.");
+  }
+  if (operation === "rerender" && freezeIndex < 0) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Rerender requires a saved freeze on the selected channel.");
+  }
+  if (freezeIndex >= 0 && before.records[freezeIndex]!.renderAssetId === renderAssetId) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Rerender requires a new render asset ID.");
   }
   const channel = (production.channels as Fields[]).find(row => row.id === channelId);
   if (!channel) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Freeze channel was not declared.");
@@ -253,7 +274,9 @@ export async function stageDraftTrackFreeze(
   const addProduction = (bytes: ByteSequence, key: string, entry: object) => production[key] === undefined
     ? insertValidatedNestedString(bytes.copyBytes(), null, "profileVersion", key, [entry], limit)
     : appendValidatedRootArrayMember(bytes.copyBytes(), key, entry, limit);
-  const updated = addProduction(addProduction(productionBytes, "assets", sourceAsset), "trackFreezes", freeze);
+  const updatedAssets = addProduction(productionBytes, "assets", sourceAsset);
+  const updated = freezeIndex < 0 ? addProduction(updatedAssets, "trackFreezes", freeze)
+    : replaceValidatedRootArrayMember(updatedAssets.copyBytes(), "trackFreezes", freezeIndex, freeze, limit);
   let nextManifest = replaceValidatedNestedString(manifestBytes.copyBytes(), "documents", "sha256",
     (await updated.identify()).sha256, limit, productionIndex);
   nextManifest = appendValidatedRootArrayMember(nextManifest.copyBytes(), "assets",

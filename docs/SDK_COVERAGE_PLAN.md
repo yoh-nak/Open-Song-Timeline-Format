@@ -260,6 +260,8 @@ The optional offline capture profile verifies the same edits across 11 OSTFP che
 
 The capture checker can run a DAW adapter with a machine-readable case for either capture version, then verify the output. The subprocess tests use simulated files. [Adapter execution and case fields](../examples/sdk/track-freeze/README.md#run-a-daw-capture-adapter)
 
+Both SDKs stage an explicit replacement for one saved freeze using a new host-rendered WAVE. The candidate retains the old WAVE, other freezes and mixer edits. [Replacement staging](../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)
+
 ## Match an audio boundary to the tempo saved in the score
 
 When aligning a waveform with the saved score, pass the original Core bytes to ostfElapsedSourceSampleFrames. At 480 ticks per quarter note, 120.1 BPM and 44,100 Hz, the first tick lasts exactly 55125/1201 sample frames. Rust returns the same fraction from elapsed_sample_frames. If your C++ editor has already changed the tempo in memory, use ostfElapsedSampleFrames on that overview to measure the edited value.

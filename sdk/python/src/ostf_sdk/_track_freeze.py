@@ -5,8 +5,9 @@ from math import inf
 import re
 
 from . import ByteSequence, MAX_SAFE_INTEGER, SdkError
-from ._json import (_append_validated_root_array_member, _insert_validated_nested_string,
-                    _omit_validated_root_array_items, _remove_validated_object_field, _replace_validated_nested_string, parse_json)
+from ._json import (_append_validated_root_array_member, _insert_validated_nested_string, _omit_validated_root_array_items,
+                    _remove_validated_object_field, _replace_validated_nested_string,
+                    _replace_validated_root_array_member, parse_json)
 from ._package import _audio_member_issue, _open_draft_track_freeze_archive
 from ._zip import OstfpLimits, _write_stored_ostfp
 from ._zip_path import zip_path_key
@@ -208,6 +209,20 @@ def stage_draft_track_freeze(
     end_tick: int, input_project_sha256: str,
 ) -> DraftTrackFreezeStaging:
     """Stage an externally rendered PCM WAVE as a draft freeze. The host owns conditional persistence."""
+    return _stage_freeze_render(source, limits, render, channel_id, render_asset_id, end_tick, input_project_sha256,
+                                rerender=False)
+
+
+def stage_draft_track_rerender(
+    source: bytes, limits: OstfpLimits, render: bytes, *, channel_id: str, render_asset_id: str,
+    end_tick: int, input_project_sha256: str,
+) -> DraftTrackFreezeStaging:
+    """Replace one saved freeze with a new host render while retaining the previous WAVE."""
+    return _stage_freeze_render(source, limits, render, channel_id, render_asset_id, end_tick, input_project_sha256,
+                                rerender=True)
+
+
+def _stage_freeze_render(source, limits, render, channel_id, render_asset_id, end_tick, input_project_sha256, *, rerender):
     if (not _id(channel_id) or not isinstance(render_asset_id, str) or _RENDER_ID.fullmatch(render_asset_id) is None
             or type(end_tick) is not int or not _positive_integer(end_tick) or not _sha256(input_project_sha256)):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a channel, safe render ID, positive endpoint and input ZIP SHA-256.")
@@ -231,8 +246,13 @@ def stage_draft_track_freeze(
     score = parse_json(project.score.original.copy_bytes())
     score_sha256 = project.score.original.identify().sha256
     before = inspect_draft_track_freezes(production_bytes, limits.max_expanded_bytes, score_sha256)
-    if any(record.channel_id == channel_id for record in before.records):
+    freeze_index = next((index for index, row in enumerate(before.records) if row.channel_id == channel_id), None)
+    if not rerender and freeze_index is not None:
         raise SdkError("SDK.INVALID_ARGUMENT", "Channel is already frozen.")
+    if rerender and freeze_index is None:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Rerender requires a saved freeze on the selected channel.")
+    if freeze_index is not None and before.records[freeze_index].render_asset_id == render_asset_id:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Rerender requires a new render asset ID.")
     channel = next((row for row in production["channels"] if row["id"] == channel_id), None)
     if channel is None:
         raise SdkError("SDK.UNRESOLVED_RESOURCE", "Freeze channel was not declared.")
@@ -268,7 +288,10 @@ def stage_draft_track_freeze(
         return _append_validated_root_array_member(data, key, entry, limit)
 
     updated_assets = add_production(production_bytes, "assets", source_asset)
-    updated = add_production(updated_assets.copy_bytes(), "trackFreezes", freeze)
+    if freeze_index is None:
+        updated = add_production(updated_assets.copy_bytes(), "trackFreezes", freeze)
+    else:
+        updated = _replace_validated_root_array_member(updated_assets.copy_bytes(), "trackFreezes", freeze_index, freeze, limit)
     next_manifest = _replace_validated_nested_string(manifest_bytes, "documents", "sha256",
                                                      updated.identify().sha256, limit, index=production_index)
     next_manifest = _append_validated_root_array_member(next_manifest.copy_bytes(), "assets",

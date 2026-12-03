@@ -53,7 +53,7 @@ El [El proyecto de JSON Schema fragment](../../../../../spec/6.0/track-freezes.d
 | `renderAssetId` | Resolución a través de producción `assets[]` y el existente OSTFP Manifiesto vinculante a un embajado `audioSource` Los activos de PCM. Verifique sus bajos exactos, la tasa de muestra declarada, el número de canales y el número de cuadros. El número de canales debe corresponder al canal de mezcla del objetivo. |
 | `endTick` | Punto final exclusivo del intervalo renderado `[0, endTick)` en el TIC de la fuente. Los cuadros seleccionados comienzan en el cuadro cero y utilizan el mapa de ritmo salvado a la tasa nativa. Almacenar exactamente el techo de los segundos elapsados multiplicado por la tasa de muestra en los cuadros, calculado con la aritmética del ritmo exacto adoptado. El renderer incluye cualquier cola requerida dentro del intervalo declarado. El cambio es silencioso más allá de ese intervalo. |
 | `scoreSha256` | SHA-256 de los bajos de puntuación exactos utilizados para render. Tiene que coincidir con la vinculación de puntuación activa y de puntuación de Production para utilizar el rendimiento. |
-| `inputProjectSha256` | SHA-256 de la precisión pre-frío OSTFP ZIP utilizado como la entrada de rendimiento. Los registros provienen y son la precondencia fresca de la transacción. El ZIP contiene su propia identidad independiente. |
+| `inputProjectSha256` | SHA-256 del ZIP OSTFP exacto usado en el renderizado. En un nuevo renderizado se usa el ZIP congelado antes de sustituirlo. El hash registra el origen y permite comprobar la revisión antes de guardar. |
 
 <a id="freeze-reopen-and-unfreeze"></a>
 ## Frío, reabierto y no congelado
@@ -89,3 +89,5 @@ El host de referencia rechaza la edición de automatización de un dispositivo e
 La captura ampliada comprueba los proyectos, las señales y las revisiones tras rechazar una edición y después de descongelar y editar en una sola operación, deshacer y rehacer. [Captura ampliada del DAW](../../../../../examples/sdk/track-freeze/README.md#capture-device-edits-while-frozen)
 
 El verificador puede ejecutar un adaptador del DAW con un archivo de caso generado y comprobar los resultados. Las pruebas del adaptador usan capturas simuladas. [Interfaz del adaptador](../../../../../examples/sdk/track-freeze/README.md#run-a-daw-capture-adapter)
+
+El nuevo renderizado sustituye un registro de congelación y añade un WAV enlazado, conservando el WAV anterior y las demás congelaciones. [Sustituir el WAV congelado](../../../../../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)

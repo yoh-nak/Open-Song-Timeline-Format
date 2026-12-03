@@ -120,6 +120,33 @@ When Production changes, the SDK updates the existing Portable DSP Production pi
 
 Run `python examples/sdk/track-freeze/check-stage.py` to compare the exact archives staged by JavaScript and Python. Its test-only MIDI render is synthetic PCM.
 
+## Replace a saved freeze render
+
+```mermaid
+flowchart LR
+    Current["Current frozen OSTFP and its SHA-256"] --> Stage["Stage a replacement for one channel"]
+    Render["New pre-fader WAVE"] --> Stage
+    Stage --> Next["Candidate selects the new WAVE"]
+    Stage --> Keep["Retain the old WAVE, source and other freezes"]
+    Next --> Save["Host compares current ZIP and saves once"]
+```
+
+Use `stageDraftTrackRerender(source, limits, request, render)` or `stage_draft_track_rerender(source, limits, render, *, channel_id, render_asset_id, end_tick, input_project_sha256)` when the channel already has a freeze. Render the original source and device chain from the current project snapshot, using the same pre-fader tap as for a first freeze. Pass that frozen ZIP's SHA-256 and a new render asset ID.
+
+```python
+from ostf_sdk import stage_draft_track_rerender
+
+current = staged.output.copy_bytes()
+replacement = stage_draft_track_rerender(
+    current, OstfpLimits(max_archive_bytes=200_000, max_members=16, max_expanded_bytes=200_000),
+    test_render, channel_id="source", render_asset_id="source-freeze-2", end_tick=3840,
+    input_project_sha256=sha256(current).hexdigest(),
+)
+print(replacement.freeze.declaration.render_asset_id)  # source-freeze-2
+```
+
+This standalone example reuses the fixture PCM from the freeze example. A host supplies a newly rendered WAVE. The candidate replaces one freeze record in its original array position and adds a new WAVE binding. It retains the old WAVE and its binding, current mixer settings and other freezes. An undecodable prior WAVE can be replaced if the ZIP and its member hashes are valid and the original live inputs resolve. Use the candidate as one conditional Save and one Undo step.
+
 ## Stage an unfreeze
 
 ```mermaid

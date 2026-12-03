@@ -50,7 +50,7 @@ The [draft JSON Schema fragment](../../../../../spec/6.0/track-freezes.draft-1.s
 | `renderAssetId` | Resolves through Production `assets[]` and the existing OSTFP Manifest binding to an embedded `audioSource` PCM asset. Verify its exact bytes, declared sample rate, channel count and frame count. The channel count must match the target mixer channel. |
 | `endTick` | Exclusive endpoint of the rendered interval `[0, endTick)` in Source Score ticks. The selected frames start at frame zero and use the saved tempo map at native rate. Store exactly the ceiling of the elapsed seconds multiplied by sample rate in frames, calculated with the adopted exact tempo arithmetic. The renderer includes any required tail inside the declared interval. The replacement is silent beyond that interval. |
 | `scoreSha256` | SHA-256 of the exact Score bytes used to render. Must match the active Score and Production's Score binding to use the render. |
-| `inputProjectSha256` | SHA-256 of the exact pre-freeze OSTFP ZIP used as the render input. Records provenance and is the transaction's freshness precondition. The containing ZIP has its own independent identity. |
+| `inputProjectSha256` | SHA-256 of the exact OSTFP ZIP used to render. For an explicit rerender use the frozen ZIP before replacement. The digest records provenance and checks freshness at Save. |
 
 ## Freeze, reopen and unfreeze
 
@@ -84,3 +84,5 @@ The reference host rejects a device automation edit on a frozen source and can c
 The extended DAW capture verifies archive bytes, mixer signals and reported revisions after a refused source edit, combined unfreeze and edit, Undo and Redo. [Extended DAW capture](../../../../../examples/sdk/track-freeze/README.md#capture-device-edits-while-frozen)
 
 The checker can invoke a DAW adapter with a generated case file and then verify the exports. The current adapter tests use simulated captures. [Adapter interface](../../../../../examples/sdk/track-freeze/README.md#run-a-daw-capture-adapter)
+
+Explicit rerender replaces one freeze record and adds a new bound WAVE while keeping the previous WAVE and other freezes. [Replacement staging](../../../../../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)

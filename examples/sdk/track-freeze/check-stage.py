@@ -9,7 +9,8 @@ import subprocess
 from wave import open as open_wave
 from zipfile import ZipFile
 
-from ostf_sdk import OstfpLimits, SdkError, open_project, stage_draft_track_freeze, stage_draft_track_unfreeze
+from ostf_sdk import (OstfpLimits, SdkError, open_project, stage_draft_track_freeze, stage_draft_track_rerender,
+                      stage_draft_track_unfreeze)
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -33,10 +34,11 @@ def selection(source=ORIGINAL, **updates):
             "inputProjectSha256": sha256(source).hexdigest(), **updates}
 
 
-def stage_python(source, render, request, limits=LIMITS):
-    return stage_draft_track_freeze(source, limits, render, channel_id=request["channelId"],
-                                   render_asset_id=request["renderAssetId"], end_tick=request["endTick"],
-                                   input_project_sha256=request["inputProjectSha256"])
+def stage_python(source, render, request, limits=LIMITS, *, rerender=False):
+    operation = stage_draft_track_rerender if rerender else stage_draft_track_freeze
+    return operation(source, limits, render, channel_id=request["channelId"],
+                     render_asset_id=request["renderAssetId"], end_tick=request["endTick"],
+                     input_project_sha256=request["inputProjectSha256"])
 
 
 def check_saved(source, render, request, staged):
@@ -49,15 +51,27 @@ def check_saved(source, render, request, staged):
         assert set(after.namelist()) == {*before.namelist(), added}
         for name in set(before.namelist()) - {"production.json", "manifest.json", "dsp.json"}:
             assert before.read(name) == after.read(name), name
-        check_dsp_pin(before, after)
+        dsp_digest = check_dsp_pin(before, after)
         assert after.read(added) == render
         earlier = json.loads(before.read("production.json"))
         later = json.loads(after.read("production.json"))
-        freezes = later.pop("trackFreezes")
-        assert freezes[:-1] == earlier.pop("trackFreezes", [])
-        assert freezes[-1] == {**request, "scoreSha256": sha256(before.read("score.ostf")).hexdigest()}
+        expected = earlier.pop("trackFreezes", [])
+        index = next((index for index, record in enumerate(expected) if record["channelId"] == request["channelId"]),
+                     len(expected))
+        expected[index:index + 1] = [{**request, "scoreSha256": sha256(before.read("score.ostf")).hexdigest()}]
+        assert later.pop("trackFreezes") == expected
         assert later["assets"].pop()["id"] == request["renderAssetId"]
         assert earlier == later
+        old_manifest = json.loads(before.read("manifest.json"))
+        new_manifest = json.loads(after.read("manifest.json"))
+        assert new_manifest["assets"].pop()["path"] == added
+        assert new_manifest["bindings"].pop()["resourceId"] == request["renderAssetId"]
+        next(row for row in old_manifest["documents"] if row["role"] == "productionSession")["sha256"] = (
+            sha256(after.read("production.json")).hexdigest()
+        )
+        if dsp_digest is not None:
+            next(row for row in old_manifest["documents"] if row["role"] == "dsp")["sha256"] = dsp_digest
+        assert new_manifest == old_manifest
 
 
 def zip_files(files):
@@ -193,14 +207,15 @@ def check_unfrozen(source, channel, staged):
 NODE = """
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { stageDraftTrackFreeze } from "./sdk/typescript/dist/index.js";
+import { stageDraftTrackFreeze, stageDraftTrackRerender } from "./sdk/typescript/dist/index.js";
+const stage = process.argv[1] === "rerender" ? stageDraftTrackRerender : stageDraftTrackFreeze;
 const cases = JSON.parse(readFileSync(0, "utf8"));
 const output = [];
 for (const [name, source, render, request, limits] of cases) {
   const current = Buffer.from(source, "base64");
   const wav = Buffer.from(render, "base64");
   try {
-    const result = await stageDraftTrackFreeze(current, limits, request, wav);
+    const result = await stage(current, limits, request, wav);
     assert.deepEqual(Buffer.from(result.original.copyBytes()), current, name);
     assert.deepEqual(result.freeze.issues, []);
     assert.deepEqual(result.freeze.declaration.issues, []);
@@ -212,6 +227,59 @@ for (const [name, source, render, request, limits] of cases) {
 }
 console.log(JSON.stringify(output));
 """
+
+def check_render_cases(cases, *, rerender=False):
+    payload = [(name, b64encode(source).decode(), b64encode(render).decode(), request, {
+        "maxArchiveBytes": limits.max_archive_bytes, "maxExpandedBytes": limits.max_expanded_bytes,
+        "maxMembers": limits.max_members,
+    }) for name, source, render, request, limits, _ in cases]
+    operation = "rerender" if rerender else "freeze"
+    process = subprocess.run(["node", "--input-type=module", "-e", NODE, operation], cwd=ROOT,
+                             input=json.dumps(payload), text=True, capture_output=True, check=True)
+    for (name, source, render, request, limits, error), javascript in zip(cases, json.loads(process.stdout), strict=True):
+        try:
+            staged = stage_python(source, render, request, limits, rerender=rerender)
+        except SdkError as failure:
+            assert failure.diagnostic.code == javascript == error, (name, failure.diagnostic, javascript, error)
+        else:
+            assert error is None, name
+            check_saved(source, render, request, staged)
+            assert staged.output.copy_bytes() == b64decode(javascript, validate=True), name
+    print(f"PASS: {len(cases)} draft {operation} staging cases across JavaScript and Python")
+
+
+def check_rerender_cases(audio, midi_render, portable):
+    second = selection(audio, channelId="melody", renderAssetId="melody-freeze", endTick=61440)
+    both = stage_python(audio, midi_render, second).output.copy_bytes()
+    mixed = variant(both, mixer=True)
+    damaged = variant(audio, unsupported_render=True)
+    missing = variant(audio, missing_input=True)
+    frozen_dsp = stage_python(portable, AUDIO, selection(portable)).output.copy_bytes()
+    request = selection(mixed, renderAssetId="source-rerender")
+    replacement = test_render(22500)
+    tight = OstfpLimits(max_archive_bytes=2_000_000, max_members=6, max_expanded_bytes=2_000_000)
+    cases = [
+        ("replace only the first freeze and retain later mixer edits", mixed, replacement, request, LIMITS, None),
+        ("recover from an undecodable saved render", damaged, replacement,
+         selection(damaged, renderAssetId="source-rerender"), LIMITS, None),
+        ("rerender refreshes the Portable DSP pin", frozen_dsp, replacement,
+         selection(frozen_dsp, renderAssetId="source-rerender"), LIMITS, None),
+        ("rerender requires a saved freeze", ORIGINAL, replacement,
+         selection(renderAssetId="source-rerender"), LIMITS, "SDK.INVALID_ARGUMENT"),
+        ("cannot overwrite the previous WAVE", mixed, replacement,
+         selection(mixed), LIMITS, "SDK.INVALID_ARGUMENT"),
+        ("cannot use another channel's render ID", mixed, replacement,
+         selection(mixed, renderAssetId="melody-freeze"), LIMITS, "SDK.INVALID_ARGUMENT"),
+        ("old ZIP digest after mixer edit", mixed, replacement,
+         {**request, "inputProjectSha256": sha256(both).hexdigest()}, LIMITS, "SDK.STALE_ARTIFACT"),
+        ("new render does not cover the interval", mixed, test_render(22499), request, LIMITS, "SDK.INVALID_STRUCTURE"),
+        ("missing original audio", missing, replacement, selection(missing, renderAssetId="source-rerender"),
+         LIMITS, "SDK.UNRESOLVED_RESOURCE"),
+        ("replacement would exceed the member limit", audio, replacement,
+         selection(audio, renderAssetId="source-rerender"), tight, "SDK.RESOURCE_LIMIT"),
+    ]
+    check_render_cases(cases, rerender=True)
+
 
 NODE_UNFREEZE = """
 import { readFileSync } from "node:fs";
@@ -349,21 +417,7 @@ if __name__ == "__main__":
         ("missing DSP input when bypass turns off midway", unbypassed_midway, AUDIO,
          selection(unbypassed_midway), LIMITS, "SDK.UNRESOLVED_RESOURCE"),
     ]
-    payload = [(name, b64encode(source).decode(), b64encode(render).decode(), request, {
-        "maxArchiveBytes": limits.max_archive_bytes, "maxExpandedBytes": limits.max_expanded_bytes,
-        "maxMembers": limits.max_members,
-    }) for name, source, render, request, limits, _ in cases]
-    process = subprocess.run(["node", "--input-type=module", "-e", NODE], cwd=ROOT,
-                             input=json.dumps(payload), text=True, capture_output=True, check=True)
-    for (name, source, render, request, limits, error), javascript in zip(cases, json.loads(process.stdout), strict=True):
-        try:
-            staged = stage_python(source, render, request, limits)
-        except SdkError as failure:
-            assert failure.diagnostic.code == javascript == error, (name, failure.diagnostic, javascript, error)
-        else:
-            assert error is None, name
-            check_saved(source, render, request, staged)
-            assert staged.output.copy_bytes() == b64decode(javascript, validate=True), name
-    print(f"PASS: {len(cases)} draft freeze staging cases across JavaScript and Python")
+    check_render_cases(cases)
+    check_rerender_cases(audio, midi_render, portable)
     unfreeze_count = check_unfreeze_cases(audio, midi_render, portable, frozen_end_enable, midway_dsp)
     print(f"PASS: {unfreeze_count} draft unfreeze staging cases across JavaScript and Python")

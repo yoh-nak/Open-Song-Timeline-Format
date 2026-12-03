@@ -101,6 +101,7 @@
 | [setCandidateScoreSubtitle](#setcandidatescoresubtitle) | 6.0の単体Scoreまたは対応するパッケージで副題を設定したい | 対応する副題編集の結果を、元の入力と別の出力として取得できる。 |
 | [setDraftScoreSubtitleAndReissueEvidence](#setdraftscoresubtitleandreissueevidence) | 草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい | 対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。 |
 | [stageDraftTrackFreeze](#stagedrafttrackfreeze) | 検証済みのレンダーをフリーズ音声として保存したい | 元の素材を保持し、音声・Manifest参照・Productionレコードを含む保存候補のOSTFPを得る。 |
+| [stageDraftTrackRerender](#stagedrafttrackrerender) | フリーズ中のトラックを新しいレンダー音声に切り替えたい | 古いWAVと他トラックを保持し、選択トラックのフリーズ音声を差し替えたOSTFPの保存候補を得る。 |
 | [stageDraftTrackUnfreeze](#stagedrafttrackunfreeze) | 現在のミキサー設定を保ってトラックのフリーズを解除したい | 対象の記録だけを外し、レンダー素材と他のフリーズを保持したOSTFPの保存候補を得る。 |
 | [transferReviewedProductionHostExtension](#transferreviewedproductionhostextension) | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 |
 | [UnboundOstfpResource](#unboundostfpresource) | 文書中の資源IDが、パッケージ内のどの素材を指すか点検したい | 所属文書と資源の種類・IDを手掛かりに束縛をたどり、未解決の資源を特定できる。 |
@@ -408,7 +409,7 @@ DraftTrackFreezeRequest
 | `endTick: number` | — |
 | `inputProjectSha256: string` | — |
 
-**この型を使う操作 / Used by** [stageDraftTrackFreeze](archive.md#stagedrafttrackfreeze)
+**この型を使う操作 / Used by** [stageDraftTrackFreeze](archive.md#stagedrafttrackfreeze) · [stageDraftTrackRerender](archive.md#stagedrafttrackrerender)
 
 [宣言 / Source](../../../sdk/typescript/src/track-freeze.ts#L50)
 
@@ -432,7 +433,7 @@ DraftTrackFreezeStaging
 | `output: ByteSequence` | — |
 | `freeze: DraftBoundTrackFreeze` | — |
 
-**この型を使う操作 / Used by** [stageDraftTrackFreeze](archive.md#stagedrafttrackfreeze)
+**この型を使う操作 / Used by** [stageDraftTrackFreeze](archive.md#stagedrafttrackfreeze) · [stageDraftTrackRerender](archive.md#stagedrafttrackrerender)
 
 [宣言 / Source](../../../sdk/typescript/src/track-freeze.ts#L57)
 
@@ -2201,6 +2202,26 @@ stageDraftTrackFreeze(source: Uint8Array, limits: OstfpLimits, request: DraftTra
 
 [宣言 / Source](../../../sdk/typescript/src/track-freeze.ts#L195) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-an-externally-rendered-track-freeze) · [実際の呼び出し / Example](../../../examples/sdk/track-freeze/check-host.mjs#L127)
 
+## stageDraftTrackRerender
+
+**使う場面 / When to use**　フリーズ中のトラックを新しいレンダー音声に切り替えたい。
+
+**得られるもの / Outcome**　古いWAVと他トラックを保持し、選択トラックのフリーズ音声を差し替えたOSTFPの保存候補を得る。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Production](../../../docs/OVERVIEW.md#production)
+
+Replace one saved freeze with a new host render and retain the previous WAVE for existing references.
+
+~~~typescript
+stageDraftTrackRerender(source: Uint8Array, limits: OstfpLimits, request: DraftTrackFreezeRequest, render: Uint8Array): Promise<DraftTrackFreezeStaging>
+~~~
+
+**呼び出し方 / Call** `await stageDraftTrackRerender(source, limits, request, render)`
+
+**戻り値 / Returns** `Promise<DraftTrackFreezeStaging>`
+
+[宣言 / Source](../../../sdk/typescript/src/track-freeze.ts#L202) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#replace-an-existing-freeze-render)
+
 ## stageDraftTrackUnfreeze
 
 **使う場面 / When to use**　現在のミキサー設定を保ってトラックのフリーズを解除したい。
@@ -2219,7 +2240,7 @@ stageDraftTrackUnfreeze(source: Uint8Array, limits: OstfpLimits, channelId: stri
 
 **戻り値 / Returns** `Promise<DraftTrackUnfreezeStaging>`
 
-[宣言 / Source](../../../sdk/typescript/src/track-freeze.ts#L273) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-an-unfreeze-without-deleting-the-render) · [実際の呼び出し / Example](../../../examples/sdk/track-freeze/check-host.mjs#L65)
+[宣言 / Source](../../../sdk/typescript/src/track-freeze.ts#L296) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-an-unfreeze-without-deleting-the-render) · [実際の呼び出し / Example](../../../examples/sdk/track-freeze/check-host.mjs#L65)
 
 ## transferReviewedProductionHostExtension
 

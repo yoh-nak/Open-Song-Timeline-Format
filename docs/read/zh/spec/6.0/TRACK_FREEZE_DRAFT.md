@@ -53,7 +53,7 @@ flowchart LR
 | `renderAssetId` | 通过生产解决 `assets[]` 和现有 OSTFP 宣言 强制到一个包围的 `audioSource` PCM 资产检查其准确的比特、申报样品率、频道计算和框架计算。频道计算必须匹配目标混合器频道。 |
 | `endTick` | 仅限的终点 所提供的间隔 `[0, endTick)` 源点点点点点。选择的框架从零框开始,并在原始速度上使用保存的节奏地图。保留精确的天花板,以样品速度在框架中加倍,根据采用准确的速度算法计算。雷达器包含所需的尾巴在所宣布的间隔内。交换时间在这个间隔之外保持沉默。 |
 | `scoreSha256` | SHA-256 的准确的分数比特用于发行。必须符合活跃的分数和生产的分数强制性,以便使用分数。 |
-| `inputProjectSha256` | SHA-256 是正確的預凍 OSTFP ZIP 用作 render 输入。记录来源,是交易的新鲜前提条件。包含 ZIP 的内容具有自己的独立身份。 |
+| `inputProjectSha256` | 用于渲染的原始 OSTFP ZIP 的 SHA-256。重新渲染时使用替换前的冻结 ZIP。该摘要用于记录来源及保存前核对修订。 |
 
 <a id="freeze-reopen-and-unfreeze"></a>
 ## 冷却、重新打开、不冷却
@@ -89,3 +89,5 @@ MIDI 验证工具比对六个 OSTFP 检查点和 24 个 WAV 文件，以核对�
 扩展采集流程会核对源编辑被拒、合并解冻和编辑、撤销及重做后的归档文件、混音信号与所报告的修订。 [扩展 DAW 采集步骤](../../../../../examples/sdk/track-freeze/README.md#capture-device-edits-while-frozen)
 
 验证工具可以生成采集条件文件、运行 DAW 适配器并核对导出结果。当前适配器测试使用模拟采集文件。 [适配器接口](../../../../../examples/sdk/track-freeze/README.md#run-a-daw-capture-adapter)
+
+重新渲染会替换选定轨道的冻结记录并添加绑定的 WAV，同时保留原 WAV 和其他冻结记录。 [替换冻结音频](../../../../../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)

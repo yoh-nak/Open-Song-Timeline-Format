@@ -303,6 +303,17 @@ def _replace_validated_array_scalars(
     return ByteSequence.capture("".join(fragments).encode("utf-8"), max_byte_length)
 
 
+def _replace_validated_root_array_member(
+    source: bytes, array_key: str, index: int, value: object, max_byte_length: int,
+) -> ByteSequence:
+    """Replace one member of a validated root array while retaining every surrounding token."""
+    decoded = source.decode("utf-8")
+    item = _array_item_token(decoded, _object_field_token(decoded, 0, array_key), index)
+    encoded = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+    updated = decoded[:item.start()] + encoded + decoded[_json_value_end(decoded, item):]
+    return ByteSequence.capture(updated.encode("utf-8"), max_byte_length)
+
+
 def _insert_validated_nested_string(
     source: bytes, owner_key: str | None, after_key: str, key: str, value: object, max_byte_length: int,
 ) -> ByteSequence:

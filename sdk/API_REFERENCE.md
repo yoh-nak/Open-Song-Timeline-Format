@@ -172,6 +172,12 @@ Call `stageDraftTrackFreeze(source, limits, request, render)` in TypeScript/Java
 
 A mismatched input digest yields `SDK.STALE_ARTIFACT`. An unusable endpoint, occupied ID or already frozen channel yields `SDK.INVALID_ARGUMENT`. Invalid render length or channel count yields `SDK.INVALID_STRUCTURE`. The staged ZIP remains subject to the supplied expanded byte, archive byte and member limits. Apply the complete output only through a conditional host save against the same original input ZIP. [Capabilities, example and limits](../examples/sdk/track-freeze/README.md#stage-a-render-for-conditional-save)
 
+## Replace an existing freeze render
+
+Use `stageDraftTrackRerender(source, limits, request, render)` or `stage_draft_track_rerender(source, limits, render, *, channel_id, render_asset_id, end_tick, input_project_sha256)`. These use the same request and staging result as freeze. The input digest is the exact current frozen ZIP used to render the live source chain. The result replaces the selected freeze record in place, adds the new bound WAVE, and preserves the earlier WAVE and other freezes.
+
+The channel must already have a freeze and the replacement uses an unused asset ID. Violating either condition yields `SDK.INVALID_ARGUMENT`. A changed input ZIP yields `SDK.STALE_ARTIFACT`. Render, original-input and archive checks match freeze staging. The host applies the complete replacement through a conditional Save. [Replacement and example](../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)
+
 ## Stage an unfreeze without deleting the render
 
 Use `stageDraftTrackUnfreeze(source, limits, channelId, expectedProjectSha256)` or `stage_draft_track_unfreeze(source, limits, *, channel_id, expected_project_sha256)`. The digest is that of the current reviewed ZIP. The output removes one freeze record, rebinds the Production digest and retains the render asset, its binding, current mixer settings and other freeze records. If the channel is already live, `removed` is `null` / `None` and the output is the exact input ZIP.

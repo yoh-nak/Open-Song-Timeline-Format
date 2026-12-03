@@ -404,9 +404,9 @@ from ._track_freeze import DraftBoundTrackFreeze, DraftOstfpTrackFreezeInspectio
 
 __all__ += ["DraftBoundTrackFreeze", "DraftOstfpTrackFreezeInspection", "inspect_draft_ostfp_track_freezes"]
 
-from ._track_freeze import DraftTrackFreezeStaging, stage_draft_track_freeze
+from ._track_freeze import DraftTrackFreezeStaging, stage_draft_track_freeze, stage_draft_track_rerender
 
-__all__ += ["DraftTrackFreezeStaging", "stage_draft_track_freeze"]
+__all__ += ["DraftTrackFreezeStaging", "stage_draft_track_freeze", "stage_draft_track_rerender"]
 
 from ._track_freeze import DraftTrackUnfreezeStaging, stage_draft_track_unfreeze
 

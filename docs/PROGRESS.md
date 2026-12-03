@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 再レンダーでフリーズ音声を差し替えるAPIを追加
+
+developのcf2dfaa3から、TypeScript/JavaScriptの `stageDraftTrackRerender` とPythonの `stage_draft_track_rerender` を追加した。フリーズ中のZIPを基準に、新しいWAVとManifestの参照を追加し、対象のフリーズ記録だけを同じ配列位置で更新する。古いWAV、ほかのフリーズとミキサー編集を維持する。再レンダー10ケースと既存のフリーズ74ケースが両SDKで通過した。次は参照ホストで差し替えの条件付き保存、再読込、Undoを照合する。実DAW検証には引き続き対応アダプターが必要。正式リリースは保留。 [図解とAPIの使い方](../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)
+
 ## DAWアダプターの起動と出力の照合を接続
 
 developのf5d6ee52から、`--host-adapter` で採取条件のJSONと出力先をDAWアダプターへ渡し、その出力を同じ実行で照合できるようにした。照合が通れば、アダプター、採取条件、各出力のSHA-256を記録する。採取済みのディレクトリーも従来どおり検証できる。模擬アダプターで基本版と拡張版を実行し、異常終了、タイムアウト、採取不足、出力先に既存ファイルがある場合の扱いを確認した。実DAWは未検証で、次は実DAWにつながるアダプターをこの入口に接続する。正式リリースは保留。 [実行方法とJSON項目](../examples/sdk/track-freeze/README.md#run-a-daw-capture-adapter)

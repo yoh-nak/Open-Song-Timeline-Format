@@ -53,7 +53,7 @@ flowchart LR
 | `renderAssetId` | Productionの `assets[]` と既存のOSTFP Manifestの束縛をたどって、埋め込まれた `audioSource` PCM素材を指します。素材のバイト列、サンプルレート、チャンネル数、フレーム数を検証します。チャンネル数は対象ミキサーチャンネルと一致させます。 |
 | `endTick` | レンダー対象の半開区間 `[0, endTick)` の右端です。位置は元スコアのtickで指定します。音声はフレーム0から始まり、保存済みのテンポマップを使って元のレートで再生します。正確なテンポ換算で求めた秒数にサンプルレートを掛け、切り上げた値をフレーム数とします。余韻が必要ならこの区間内に含めます。区間外の置換信号は無音です。 |
 | `scoreSha256` | レンダーに使用したスコアの原本バイトのSHA-256です。レンダーを使うには、現在のスコアとProductionが参照するスコアの両方に一致する必要があります。 |
-| `inputProjectSha256` | レンダー入力としたフリーズ前のOSTFP ZIP原本のSHA-256です。入力の出所を記録し、確定前の版の照合にも使います。保存先のZIPは独自の識別値を持ちます。 |
+| `inputProjectSha256` | レンダーに使ったOSTFP ZIP原本のSHA-256です。再レンダーには差し替え前のフリーズ済みZIPの値を使います。レンダー元の記録と保存直前の改訂の照合に使います。 |
 
 <a id="freeze-reopen-and-unfreeze"></a>
 ## フリーズ・再読込・解除
@@ -89,3 +89,5 @@ MIDIの検証ツールでは、6段階のOSTFPと24本のWAVを照合し、保�
 実DAW向けの拡張手順では、元のデバイス編集の拒否、解除と編集の一括操作、Undo・Redoの後に、ZIPと信号、報告された改訂を照合します。 [拡張した採取手順](../../../../../examples/sdk/track-freeze/README.md#capture-device-edits-while-frozen)
 
 照合ツールから採取条件をJSONでDAWアダプターへ渡し、出力されたファイルを続けて検証できます。アダプターの実行テストには模擬データを使用しています。 [アダプターの接続手順](../../../../../examples/sdk/track-freeze/README.md#run-a-daw-capture-adapter)
+
+再レンダーでは選んだトラックのフリーズ記録を差し替えます。古いWAVとその参照、ほかのトラックのフリーズは保持します。 [フリーズ音声の差し替え手順](../../../../../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)
