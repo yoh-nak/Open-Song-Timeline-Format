@@ -182,6 +182,8 @@ Both staging APIs reject an original audio region with invalid declared source b
 
 A device slot on the target channel requires its selected renderer's stored dependencies if enabled and non-bypassed at any tick in the operation's interval. The check overlays boolean `deviceControl` points on the saved flags, applies simultaneous changes together and excludes the endpoint. Freeze uses the render interval and unfreeze uses the live timeline or all authored control points if no positive timeline duration is available. An unavailable Portable DSP graph or resource binding, or an unavailable declared native state, yields `SDK.UNRESOLVED_RESOURCE`. On success the candidate updates an existing Portable DSP `productionSha256` and the corresponding Manifest digest along with Production. [Portable DSP dependencies](../examples/sdk/track-freeze/README.md#portable-dsp-dependencies)
 
+A host can combine unfreeze and an edit to the original source in one authorized `ExternalOstfSession.apply` operation. The handler uses the current ZIP to stage the unfreeze, applies and validates the source edit against that candidate, and returns the complete result. One Undo then restores the exact pre-edit frozen ZIP. [Reference host operation and failure cases](../examples/sdk/track-freeze/README.md#edit-a-frozen-track)
+
 ## Check a WAV delivered with a Core file
 
 Use the byte identity operation on the WAV selected by the host. Compare its SHA-256 with the selected audio resource in the score. The caller chooses the file and interprets an absent digest as unpinned. The Daybreak example also shows two recordings of equal size with different audio.

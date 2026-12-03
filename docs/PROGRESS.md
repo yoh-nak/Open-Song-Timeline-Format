@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## フリーズ中の編集と、解除を伴う編集の保存を照合
+
+developの9dc1f9f5から、Node.jsとPythonの参照ホストで、フリーズ中のフェーダー変更と元のデバイス制御の編集を比較した。フェーダーの変更ではフリーズWAVを維持し、元のデバイス制御だけを変える操作は拒否した。解除と編集を組み合わせた場合は1回の改訂と条件付き保存で反映でき、編集段階で失敗すると保存ZIPと通知の状態が変化しなかった。1回のUndoとRedoで各ZIPを完全に復元した。9段階と拒否2件を両言語で照合した。実DAWは未検証。次は独立DAW用の採取手順に同じ操作を追加する。正式リリースは保留。 [編集と保存の図解](../examples/sdk/track-freeze/README.md#edit-a-frozen-track)
+
 ## 途中で有効になるデバイスのフリーズ依存関係を検査
 
 developのb14149a0から、有効化とバイパスのステップオートメーションを同じtickで適用し、実際に有効となる区間に必要なDSP素材とネイティブ状態を検査するようにした。フリーズでは終了tickを含めず、解除ではライブのタイムライン全体を検査する。追加9ケースを含む両SDKの74ケースと参照ホスト、信号経路、模擬採取7件が通過した。DSP実行と実DAWは未検証。次はフリーズ中に元のデバイス制御を編集した場合と、フェーダー側を変更した場合の保存動作を照合する。正式リリースは保留。 [保存候補の依存関係](../examples/sdk/track-freeze/README.md#portable-dsp-dependencies)

@@ -162,6 +162,25 @@ With the TypeScript build and Python SDK available, run `python examples/sdk/tra
 
 The reference audio path covers the single region in `two-sends.ostfp`. The test render has a different PCM sample at the same frame. The reader selects one input before the mixer and reports that sample, the selected asset and the saved gain for each phase. The hosts compare these observations and the saved ZIP digests. This exercise runs against a stored audio fixture. Native DAW playback and real plug-in rendering remain separate integration work.
 
+### Edit a frozen track
+
+```mermaid
+flowchart LR
+    Frozen["Saved freeze"] --> Gain["Change the fader"]
+    Gain --> Keep["Save with the same freeze WAV"]
+    Frozen --> Device["Change pre-fader device automation"]
+    Device --> Refuse["Refuse a device-only edit"]
+    Device --> Confirm["Confirmed unfreeze and device edit"]
+    Confirm --> Stage["Stage both changes in one OSTFP"]
+    Stage --> Save["Publish one revision and save"]
+    Stage --> Fail["Edit fails: keep the original freeze"]
+    Save --> Undo["One Undo restores the frozen ZIP"]
+```
+
+The reference host grants separate operations for changing gain, editing the source device's enabled lane and unfreezing with the device edit. Its device-only handler rejects a change on the frozen source. The combined handler stages unfreeze, applies the device edit and returns one complete candidate to `ExternalOstfSession.apply`. If the lane edit fails, the staged unfreeze stays local to the handler. Both rejection cases preserve the current revision, persisted ZIP and notification state.
+
+The test then changes the lane successfully in the combined operation and verifies that the new revision precedes the conditional Save. The live path now applies a fixture polarity effect to the sample, with the saved fader value retained. Undo once restores the exact frozen ZIP, and Redo restores the edited live ZIP. The nine Save checkpoints and both rejection cases run in JavaScript and Python. The host handlers in this example enforce the edit policy for the operations they own.
+
 ## Follow a MIDI freeze through two sends
 
 ```mermaid

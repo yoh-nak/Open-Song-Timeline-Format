@@ -14,15 +14,16 @@ const limit = 200_000;
 const limits = { maxArchiveBytes: limit, maxExpandedBytes: limit, maxMembers: 16 };
 const channel = "source";
 const key = "project";
+const deviceId = "fixture-polarity";
 const encode = value => ByteSequence.capture(Buffer.from(JSON.stringify(value)), limit);
 const decode = bytes => JSON.parse(Buffer.from(bytes.copyBytes()));
 
-async function editMixer(artifact, gainDb) {
+async function editProduction(artifact, edit) {
   const project = await openDraftTrackFreezeArchive(artifact.copyBytes(), limits);
   const manifest = decode(project.readMember("manifest.json"));
   const document = manifest.documents.find(item => item.role === "productionSession");
   const production = decode(project.readMember(document.path));
-  production.channels.find(row => row.id === channel).gainDb = gainDb;
+  edit(production);
   const updated = encode(production);
   document.sha256 = (await updated.identify()).sha256;
   const reserved = new Set(["mimetype", "manifest.json", project.scorePath]);
@@ -31,8 +32,43 @@ async function editMixer(artifact, gainDb) {
       [path, path === document.path ? updated : project.readMember(path)]), limits);
 }
 
+function editMixer(artifact, gainDb) {
+  return editProduction(artifact, production => {
+    production.channels.find(row => row.id === channel).gainDb = gainDb;
+  });
+}
+
+function setupDevice(production) {
+  production.channels.find(row => row.id === channel).deviceIds = [deviceId];
+  production.devices = [{
+    id: deviceId, role: "effect", enabled: false, bypass: false,
+    plugin: { format: "builtin", pluginId: deviceId, name: "Fixture polarity" },
+  }];
+  production.automation = [{
+    id: "effect-enabled", target: { kind: "deviceControl", deviceId, parameter: "enabled" },
+    valueType: "boolean", interpolation: "step", points: [{ atTick: 0, value: false }],
+  }];
+}
+
+function editDeviceControl(artifact, enabled) {
+  if (typeof enabled !== "boolean") throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a boolean device flag.");
+  return editProduction(artifact, production => {
+    if (production.trackFreezes?.some(row => row.channelId === channel)) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Unfreeze the source before changing its device automation.");
+    }
+    const [lane] = production.automation;
+    lane.points[0].value = enabled;
+  });
+}
+
+async function unfreeze(artifact) {
+  return (await stageDraftTrackUnfreeze(artifact.copyBytes(), limits, channel,
+    (await artifact.identify()).sha256)).output;
+}
+
 async function main(database) {
-  const original = ByteSequence.capture(await readFile(new URL("../mixer-sends/two-sends.ostfp", import.meta.url)), limit);
+  const fixture = ByteSequence.capture(await readFile(new URL("../mixer-sends/two-sends.ostfp", import.meta.url)), limit);
+  const original = await editProduction(fixture, setupDevice);
   const project = await openDraftTrackFreezeArchive(original.copyBytes(), limits);
   const live = project.resolveResource("production.json", "productionAsset", "source-audio");
   const raw = Buffer.from(live.copyBytes());
@@ -63,8 +99,12 @@ async function main(database) {
     const selected = snapshot.resolveResource(inspection.productionPath, "productionAsset", asset);
     const audio = inspectPcmWave(selected);
     const sample = Buffer.from(selected.copyRange(audio.dataOffset + frame * audio.alignment, 2, 2)).readInt16LE();
+    const [device] = snapshot.inspectPlaybackAt(0).deviceStates;
+    assert.equal(device.deviceId, deviceId);
+    assert.equal(device.bypass, false);
     views.set(artifact, new Map([["track", encode({
-      asset, sample, gainDb: production.channels.find(row => row.id === channel).gainDb,
+      asset, sample: !frozen && device.enabled ? -sample : sample, deviceEnabled: device.enabled,
+      gainDb: production.channels.find(row => row.id === channel).gainDb,
     })]]));
     return artifact;
   }
@@ -88,13 +128,15 @@ async function main(database) {
         channelId: channel, renderAssetId: "source-freeze", endTick: 3840,
         inputProjectSha256: (await artifact.identify()).sha256,
       }, render.copyBytes())).output)],
-      ["unfreeze", async artifact => prepare((await stageDraftTrackUnfreeze(artifact.copyBytes(), limits,
-        channel, (await artifact.identify()).sha256)).output)],
+      ["unfreeze", async artifact => prepare(await unfreeze(artifact))],
       ["mixer", async (artifact, payload) => prepare(await editMixer(artifact, decode(payload)))],
+      ["edit-device-control", async (artifact, payload) => prepare(await editDeviceControl(artifact, decode(payload)))],
+      ["unfreeze-and-edit-device", async (artifact, payload) =>
+        prepare(await editDeviceControl(await unfreeze(artifact), decode(payload)))],
     ]));
     const apply = (name, proposal = name, payload = null) =>
       session.apply(editor.subscriptionId, session.revision, proposal, name, encode(payload));
-    async function save(name, frozen, gainDb) {
+    async function save(name, frozen, gainDb, deviceEnabled = false) {
       operation = name;
       const previous = storageRevision;
       assert.equal(await session.save(), session.revision);
@@ -106,15 +148,27 @@ async function main(database) {
         { state: "saved", revision: storageRevision });
       await prepare(stored.bytes);
       const observed = decode(views.get(stored.bytes).get("track"));
+      const sample = frozen ? renderSample : (deviceEnabled ? -liveSample : liveSample);
       assert.deepEqual(observed, { asset: frozen ? "source-freeze" : "source-audio",
-        sample: frozen ? renderSample : liveSample, gainDb });
+        sample, gainDb, deviceEnabled });
       assert.deepEqual(decode(session.read(editor.subscriptionId, session.revision).view), observed);
       observations.push({ name, projectRevision: session.revision, storageRevision, ...observed,
         sha256: (await working.identify()).sha256 });
       return working;
     }
+    async function rejectDeviceEdit(name, payload, message) {
+      const previous = session.exportSnapshot();
+      await assert.rejects(apply(name, "device-automation", payload), error =>
+        error instanceof SdkError && error.diagnostic.code === "SDK.INVALID_ARGUMENT" && error.message === message);
+      assert.deepEqual(session.exportSnapshot(), previous);
+      const saved = await other.read(key);
+      assert.equal(saved.revision, storageRevision);
+      assert.deepEqual(saved.bytes.copyBytes(), previous.artifact.copyBytes());
+      assert.equal(session.notice(editor.subscriptionId, previous.revision), undefined);
+    }
     await apply("freeze");
     const frozen = await save("freeze", true, 0);
+    await rejectDeviceEdit("edit-device-control", true, "Unfreeze the source before changing its device automation.");
     session.undo();
     assert.deepEqual((await save("undo-freeze", false, 0)).copyBytes(), original.copyBytes());
     session.redo();
@@ -139,6 +193,16 @@ async function main(database) {
     await save("unfreeze", false, -8);
     session.undo();
     assert.deepEqual((await save("undo-unfreeze", true, -8)).copyBytes(), winner.copyBytes());
+    await rejectDeviceEdit("unfreeze-and-edit-device", "true", "Expected a boolean device flag.");
+    const previous = session.revision;
+    await apply("unfreeze-and-edit-device", "device-automation", true);
+    assert.equal(session.revision, previous + 1);
+    assert.deepEqual((await other.read(key)).bytes.copyBytes(), winner.copyBytes());
+    const edited = await save("unfreeze-and-enable", false, -8, true);
+    session.undo();
+    assert.deepEqual((await save("undo-unfreeze-and-enable", true, -8)).copyBytes(), winner.copyBytes());
+    session.redo();
+    assert.deepEqual((await save("redo-unfreeze-and-enable", false, -8, true)).copyBytes(), edited.copyBytes());
     return observations;
   } finally {
     session?.close();

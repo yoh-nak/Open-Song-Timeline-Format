@@ -69,6 +69,8 @@ The draft unfreeze staging operation checks the current ZIP digest and the saved
 
 The Node.js and Python reference hosts save freeze and unfreeze through revision-checked SQLite checkpoints and verify each reopened ZIP and receipt. In the single-region audio fixture they select the original WAV or the frozen WAV before the mixer and read a distinct sample from the selected input. Undo restores the exact previous ZIP. A competing Save preserves the winner. After reload the next unfreeze retains the winner's gain. [Run the reference host](../../examples/sdk/track-freeze/README.md#save-and-undo-in-a-reference-host)
 
+The reference host also rejects a source device-control edit on a frozen channel and accepts a fader edit. A combined operation publishes unfreeze and the source edit as one revision. Failure of the second step preserves the frozen project. The combined success uses one conditional Save and one Undo step. [Frozen edit and combined operation](../../examples/sdk/track-freeze/README.md#edit-a-frozen-track)
+
 A MIDI reference run compares 360,000 PCM frames before and after freeze using a test instrument and insert. Lowering the fader while frozen changes the post-fader send and leaves the pre-fader send at the same level. Unfreeze restores the instrument and insert with the new fader level. Both SDKs expose the stored send taps. Actual DAW and plug-in playback awaits integration testing. [Signal flow and measurements](../../examples/sdk/track-freeze/README.md#follow-a-midi-freeze-through-two-sends)
 
 Initial playback and transaction acceptance should use one MIDI channel and one audio channel, verify absence of double playback, preserve the original chain and bytes, exercise mixer edits while frozen, and reject stale or incomplete commits.

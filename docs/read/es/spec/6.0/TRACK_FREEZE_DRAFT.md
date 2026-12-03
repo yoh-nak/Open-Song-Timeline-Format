@@ -83,3 +83,5 @@ Antes de preparar la congelación o descongelación, el SDK verifica que la vent
 Para un dispositivo Portable DSP activo en el estado guardado, se comprueban el grafo y los enlaces de recursos. El candidato conserva el grafo y los recursos y actualiza las referencias SHA-256 de Production y del manifiesto.
 
 La comprobación combina los indicadores guardados con la automatización de activación y bypass. Examina el intervalo renderizado al congelar y la línea de tiempo en vivo al descongelar. Los puntos del mismo tick se evalúan juntos.
+
+El host de referencia rechaza la edición de automatización de un dispositivo en la fuente congelada y puede agrupar descongelación y edición en una sola revisión. Una operación de deshacer recupera el archivo anterior byte por byte. [Host de referencia](../../../../../examples/sdk/track-freeze/README.md#edit-a-frozen-track)

@@ -254,6 +254,8 @@ Before staging freeze or unfreeze, both SDKs check the original regions' declare
 
 Active Portable DSP slots on the target channel are checked for graph mapping and required media bindings. Boolean device automation contributes to both this check and the native state check across the render interval for freeze or the live timeline for unfreeze. Staging updates the Portable DSP Production pin and its Manifest digest, preserving the graph and resource bytes. [Portable DSP dependency example](../examples/sdk/track-freeze/README.md#portable-dsp-dependencies)
 
+The JavaScript and Python reference hosts reject source device automation edits while frozen and demonstrate combining unfreeze and source editing in one saved revision with Undo and Redo. The host's operation handlers enforce this edit policy. [Frozen edit reference test](../examples/sdk/track-freeze/README.md#edit-a-frozen-track)
+
 ## Match an audio boundary to the tempo saved in the score
 
 When aligning a waveform with the saved score, pass the original Core bytes to ostfElapsedSourceSampleFrames. At 480 ticks per quarter note, 120.1 BPM and 44,100 Hz, the first tick lasts exactly 55125/1201 sample frames. Rust returns the same fraction from elapsed_sample_frames. If your C++ editor has already changed the tempo in memory, use ostfElapsedSampleFrames on that overview to measure the edited value.

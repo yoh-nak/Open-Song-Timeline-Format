@@ -78,3 +78,5 @@ The development SDK checks that the original audio region's frame window fits th
 For a saved active Portable DSP device, staging checks graph mapping and resource bindings. The candidate updates the Production pin and Manifest digest while preserving the graph and its resources.
 
 The device dependency check combines saved flags with enabled and bypass automation. It covers the render interval for freeze and the live timeline for unfreeze. Points at the same tick are evaluated together.
+
+The reference host rejects a device automation edit on a frozen source and can combine unfreeze and the edit in one saved revision. One Undo restores the exact previous archive. [Reference host](../../../../../examples/sdk/track-freeze/README.md#edit-a-frozen-track)

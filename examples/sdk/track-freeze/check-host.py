@@ -17,19 +17,20 @@ HERE = Path(__file__).resolve().parent
 LIMIT = 200_000
 LIMITS = OstfpLimits(max_archive_bytes=LIMIT, max_expanded_bytes=LIMIT, max_members=16)
 CHANNEL, KEY = "source", "project"
+DEVICE = "fixture-polarity"
 
 
 def encode(value):
     return ByteSequence.capture(json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode(), LIMIT)
 
 
-def edit_mixer(artifact, gain):
+def edit_production(artifact, edit):
     project = _open_draft_track_freeze_archive(artifact.copy_bytes(), LIMITS)
     manifest = json.loads(project.read_member("manifest.json").copy_bytes())
     document = next(item for item in manifest["documents"] if item["role"] == "productionSession")
     path = document["path"]
     production = json.loads(project.read_member(path).copy_bytes())
-    next(row for row in production["channels"] if row["id"] == CHANNEL)["gainDb"] = gain
+    edit(production)
     updated = encode(production)
     document["sha256"] = updated.identify().sha256
     reserved = {"mimetype", "manifest.json", project.score_path}
@@ -39,8 +40,47 @@ def edit_mixer(artifact, gain):
                               project.score.original, trailing, LIMITS)
 
 
+def edit_mixer(artifact, gain):
+    def edit(production):
+        next(row for row in production["channels"] if row["id"] == CHANNEL)["gainDb"] = gain
+
+    return edit_production(artifact, edit)
+
+
+def setup_device(production):
+    next(row for row in production["channels"] if row["id"] == CHANNEL)["deviceIds"] = [DEVICE]
+    production["devices"] = [
+        {"id": DEVICE, "role": "effect", "enabled": False, "bypass": False,
+         "plugin": {"format": "builtin", "pluginId": DEVICE, "name": "Fixture polarity"}}
+    ]
+    production["automation"] = [
+        {"id": "effect-enabled", "target": {"kind": "deviceControl", "deviceId": DEVICE, "parameter": "enabled"},
+         "valueType": "boolean", "interpolation": "step", "points": [{"atTick": 0, "value": False}]}
+    ]
+
+
+def edit_device_control(artifact, enabled):
+    if type(enabled) is not bool:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a boolean device flag.")
+
+    def edit(production):
+        if any(row["channelId"] == CHANNEL for row in production.get("trackFreezes", [])):
+            raise SdkError("SDK.INVALID_ARGUMENT", "Unfreeze the source before changing its device automation.")
+        lane, = production["automation"]
+        lane["points"][0]["value"] = enabled
+
+    return edit_production(artifact, edit)
+
+
+def unfreeze(artifact):
+    return stage_draft_track_unfreeze(
+        artifact.copy_bytes(), LIMITS, channel_id=CHANNEL, expected_project_sha256=artifact.identify().sha256,
+    ).output
+
+
 def run(database):
-    original = ByteSequence.capture((HERE.parent / "mixer-sends/two-sends.ostfp").read_bytes(), LIMIT)
+    fixture = ByteSequence.capture((HERE.parent / "mixer-sends/two-sends.ostfp").read_bytes(), LIMIT)
+    original = edit_production(fixture, setup_device)
     project = _open_draft_track_freeze_archive(original.copy_bytes(), LIMITS)
     live = project.resolve_resource("production.json", "productionAsset", "source-audio")
     raw = bytearray(live.copy_bytes())
@@ -65,8 +105,12 @@ def run(database):
         selected = snapshot.resolve_resource(path, "productionAsset", asset)
         selected_frames, selected_channels, selected_rate, selected_bits, offset = _inspect_pcm_wave(selected)
         assert selected_channels == 1 and selected_rate == rate and selected_bits == 16 and frame < selected_frames
+        device, = snapshot.inspect_playback_at(0).device_states
+        assert device.device_id == DEVICE and not device.bypass
+        sample = unpack("<h", selected.copy_range(offset + frame * 2, 2, 2))[0]
         return {"track": encode({
-            "asset": asset, "sample": unpack("<h", selected.copy_range(offset + frame * 2, 2, 2))[0],
+            "asset": asset, "sample": -sample if device.enabled and frozen is None else sample,
+            "deviceEnabled": device.enabled,
             "gainDb": next(row["gainDb"] for row in production["channels"] if row["id"] == CHANNEL),
         })}
 
@@ -91,16 +135,18 @@ def run(database):
                     artifact.copy_bytes(), LIMITS, bytes(raw), channel_id=CHANNEL, render_asset_id="source-freeze",
                     end_tick=3840, input_project_sha256=artifact.identify().sha256,
                 ).output,
-                "unfreeze": lambda artifact, _: stage_draft_track_unfreeze(
-                    artifact.copy_bytes(), LIMITS, channel_id=CHANNEL, expected_project_sha256=artifact.identify().sha256,
-                ).output,
+                "unfreeze": lambda artifact, _: unfreeze(artifact),
                 "mixer": lambda artifact, payload: edit_mixer(artifact, json.loads(payload.copy_bytes())),
+                "edit-device-control": lambda artifact, payload: edit_device_control(
+                    artifact, json.loads(payload.copy_bytes())),
+                "unfreeze-and-edit-device": lambda artifact, payload: edit_device_control(
+                    unfreeze(artifact), json.loads(payload.copy_bytes())),
             })
 
             def apply(name, proposal=None, payload=None):
                 return session.apply(editor.subscription_id, session.revision, proposal or name, name, encode(payload))
 
-            def save(name, frozen, gain):
+            def save(name, frozen, gain, device_enabled=False):
                 nonlocal operation
                 operation = name
                 previous = storage_revision
@@ -111,15 +157,32 @@ def run(database):
                 receipt = other.read_save_receipt(KEY, previous, working, name)
                 assert receipt.state == "saved" and receipt.revision == storage_revision
                 observed = json.loads(project_views(stored.bytes)["track"].copy_bytes())
+                sample = render_sample if frozen else (-live_sample if device_enabled else live_sample)
                 assert observed == {"asset": "source-freeze" if frozen else "source-audio",
-                                    "sample": render_sample if frozen else live_sample, "gainDb": gain}
+                                    "sample": sample, "gainDb": gain, "deviceEnabled": device_enabled}
                 assert json.loads(session.read(editor.subscription_id, session.revision).view.copy_bytes()) == observed
                 observations.append({"name": name, "projectRevision": session.revision, "storageRevision": storage_revision,
                                      **observed, "sha256": working.identify().sha256})
                 return working
 
+            def reject_device_edit(name, payload, message):
+                revision, artifact = session.export_snapshot()
+                try:
+                    apply(name, "device-automation", payload)
+                except SdkError as error:
+                    assert error.diagnostic.code == "SDK.INVALID_ARGUMENT"
+                    assert error.diagnostic.message == message
+                else:
+                    raise AssertionError("An invalid device edit was published")
+                assert session.export_snapshot() == (revision, artifact)
+                saved = other.read(KEY)
+                assert saved.revision == storage_revision and saved.bytes == artifact
+                assert session.notice(editor.subscription_id, revision) is None
+
             apply("freeze")
             frozen = save("freeze", True, 0)
+            reject_device_edit("edit-device-control", True,
+                               "Unfreeze the source before changing its device automation.")
             session.undo()
             assert save("undo-freeze", False, 0) == original
             session.redo()
@@ -149,6 +212,16 @@ def run(database):
             save("unfreeze", False, -8)
             session.undo()
             assert save("undo-unfreeze", True, -8) == winner
+            reject_device_edit("unfreeze-and-edit-device", "true", "Expected a boolean device flag.")
+            previous = session.revision
+            apply("unfreeze-and-edit-device", "device-automation", True)
+            assert session.revision == previous + 1
+            assert other.read(KEY).bytes == winner
+            edited = save("unfreeze-and-enable", False, -8, True)
+            session.undo()
+            assert save("undo-unfreeze-and-enable", True, -8) == winner
+            session.redo()
+            assert save("redo-unfreeze-and-enable", False, -8, True) == edited
     return observations
 
 
@@ -159,4 +232,4 @@ if __name__ == "__main__":
         javascript = subprocess.run(["node", HERE / "check-host.mjs", root / "node.sqlite"],
                                     capture_output=True, text=True, check=True, timeout=45)
         assert json.loads(javascript.stdout) == python
-    print(f"PASS: {len(python)} saved freeze host stages match across JavaScript and Python")
+    print(f"PASS: both rejected device edits and {len(python)} saved stages match across JavaScript and Python")
