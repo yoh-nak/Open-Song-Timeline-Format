@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## アダプター向けの診断再現データを追加
+
+developの17119917から、DAWを起動せずに検証できる12 kHzの診断再現データを生成する手順を追加した。WAV不足、レート違い、保存段階違い、古いUndo改訂、古い受け入れ記録、不正な保存履歴JSONの6例で、検証コマンドの終了コードとJSON項目が事前の期待値と一致した。MusicXML関連81テストが通過。次は各例をまとめて実行しCIから検証できる入口を追加する。独立DAWは未検証で、正式リリースは保留。 [診断再現データの使い方](../examples/sdk/musicxml-playback/README.md#diagnostic-fixture)
+
 ## 証跡ファイルの読み取りエラーを切り分け
 
 developの8458c94eから、検証用JSONの構文、文字コード、サイズ超過を、保存履歴や受け入れ記録の内容不一致と区別する。構文エラーは行・列、文字コードエラーはファイルのバイト位置、サイズ超過は上限を返す。任意の証跡ファイルは音声比較の前に読み取る。MusicXML関連81テストが通過し、12 kHzと48 kHzの合成自己検証は両SDKで一致した。次はアダプター開発者が診断コードとフィールドを確認できる再現例を追加する。独立DAWは未検証で、正式リリースは保留。 [JSON診断の使い方](../examples/sdk/musicxml-playback/README.md#capture-json-diagnostics)

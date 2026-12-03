@@ -1,0 +1,67 @@
+{
+  "kind": "OSTF-Tempo-Capture-Diagnostic-Fixture",
+  "version": 1,
+  "sampleRateHz": 12000,
+  "cases": {
+    "missing-stem": {
+      "exitStatus": 2,
+      "diagnostic": {
+        "code": "capture-files-missing",
+        "missingFiles": ["redo-overdub.wav"]
+      }
+    },
+    "wrong-wav-rate": {
+      "exitStatus": 2,
+      "diagnostic": {
+        "code": "wav-format-mismatch",
+        "stage": "seed",
+        "channelId": "recording",
+        "wavPath": "seed-recording.wav",
+        "mismatchedFields": ["sampleRateHz"],
+        "expected": {"sampleRateHz": 12000},
+        "observed": {"sampleRateHz": 48000}
+      }
+    },
+    "wrong-checkpoint": {
+      "exitStatus": 2,
+      "diagnostic": {
+        "code": "archive-state-mismatch",
+        "stage": "saved",
+        "part": "core",
+        "referenceMatches": ["peer.ostfp", "undo.ostfp"]
+      }
+    },
+    "stale-undo": {
+      "exitStatus": 2,
+      "saveTrace": true,
+      "diagnostic": {
+        "code": "save-trace-mismatch",
+        "step": "undo",
+        "field": "expectedStorageRevision",
+        "expected": 3,
+        "observed": 2
+      }
+    },
+    "stale-acceptance": {
+      "exitStatus": 2,
+      "reviewProof": true,
+      "diagnostic": {
+        "code": "review-acceptance-failed",
+        "stage": "peer",
+        "step": "afterConflict",
+        "reason": "review-changed"
+      }
+    },
+    "malformed-trace": {
+      "exitStatus": 2,
+      "saveTrace": true,
+      "diagnostic": {
+        "code": "capture-json-invalid",
+        "file": "save-trace.json",
+        "line": 2,
+        "column": 3,
+        "characterOffset": 4
+      }
+    }
+  }
+}

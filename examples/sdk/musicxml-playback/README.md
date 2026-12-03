@@ -654,3 +654,17 @@ WAVの設定が違う場合は、`expected` と `observed` に4項目の設定�
 保存履歴の不一致では失敗した操作と項目を返します。たとえばUndoが古い改訂を参照した場合は、`step` が `undo`、`field` が `expectedStorageRevision` になり、必要だった改訂番号と提出された番号が入ります。
 
 JSONの行・列は1から、文字位置とバイト位置は0から数えます。サイズ超過では上限を超えることが分かったところで読み取りを止めるため、`observedAtLeastBytes` はファイル全体のサイズの下限です。
+
+<a id="diagnostic-fixture"></a>
+
+### Try the diagnostics without a DAW
+
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py tempo-diagnostics
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify tempo-diagnostics/stale-undo \
+  --save-trace tempo-diagnostics/stale-undo/save-trace.json --diagnostics-json
+```
+
+The version-1 fixture exports six synthetic 12 kHz captures. Each directory contains one intentional defect, covering a missing stem, a wrong sample rate, a wrong OSTFP checkpoint, a stale Undo revision, reused acceptance and malformed JSON. The exported `expectations.json` gives the expected exit status and required diagnostic fields for each case. Set the matching `--save-trace` or `--review-proof` option when its flag is present. Expected object fields are a subset of the returned diagnostic.
+
+合成データで、DAWを起動せずに診断を試せます。各フォルダーには1つの異常だけを入れてあります。`expectations.json` に終了コードと必要な診断項目があるので、アダプターで受け取ったJSONと照合できます。

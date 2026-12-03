@@ -36,7 +36,7 @@ WindowsのWALモード参照試験では、ベロシティ保存後の再読込�
 
 MIDI 2.0、表現制御、DAWproject、MusicXML、楽譜記号、プラグイン状態を6枚で図示した。楽譜記号を保持し、再生値の生成過程を記録する変換設計を追加した。
 
-MusicXML 4.0のサンプルで3種類の記号を照合し、単体Coreと静的ルーティングのOSTFPの条件付き保存を両SDKで検証した。単一・複数録音の保存競合、再適用とUndo・RedoをPythonとJavaScriptで照合した。DAW検証では12 kHzと48 kHzの出音、保存ZIP、保存履歴と受け入れ記録を一式で再検証できる。出力や証跡の不一致はJSONで診断できる。次は証跡ファイルの構文エラーを区別し、実DAWの出力が利用できた時点で照合する。 [JSON診断の使い方](../examples/sdk/musicxml-playback/README.md#capture-json-diagnostics)
+MusicXML 4.0のサンプルで3種類の記号を照合し、単体Coreと静的ルーティングのOSTFPの条件付き保存を両SDKで検証した。単一・複数録音の保存競合、再適用とUndo・RedoをPythonとJavaScriptで照合した。DAW検証では12 kHzと48 kHzの出音、保存ZIP、保存履歴と受け入れ記録を一式で再検証できる。代表的なJSON診断をDAWなしで再現できるようにした。次は診断をCIでまとめて照合し、実DAWの出力が利用できた時点で検証する。 [診断再現データの使い方](../examples/sdk/musicxml-playback/README.md#diagnostic-fixture)
 
 [変換と再生の設計](guides/ja/score.md#format-exchange)
 
