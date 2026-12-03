@@ -342,7 +342,7 @@ sequenceDiagram
 
 The live Windows VST3 Tool makes the same scale proposal before and after replacing its attachment. Both host sessions expose project revision 1 and the same harmonic context, so the proposal bytes match. The reference host associates each reply with the subscription used to request it. It rejects the old proposal without writing or publishing a revision. It accepts the proposal from the new subscription, saves the scale to a separate checkpoint and verifies that the original OSTFP and the bound WAV are retained.
 
-The JavaScript reference submits the accepted proposal ID again at the current revision. It is rejected before and after Undo. Undo publishes one new harmony-view revision. The next conditional Save restores the exact prior OSTFP bytes without a further notice or a change to the independent checkpoint.
+The reference submits the accepted proposal ID again at the current revision. It is rejected before and after Undo. Undo publishes one new harmony-view revision. The next conditional Save restores the exact prior OSTFP bytes without a further notice. With a Python executable, both host bindings process the same native proposals in independent SQLite files. All saved ZIP members match, and each saved Undo matches the original ZIP exactly.
 
 ```mermaid
 sequenceDiagram

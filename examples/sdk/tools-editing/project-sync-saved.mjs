@@ -457,6 +457,17 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     assert.equal((await storage.read(storageKey)).revision, restored.revision);
     assert.deepEqual((await reopen()).bytes.copyBytes(), artifact.copyBytes());
     console.log("PASS: replay of the accepted native proposal was rejected before and after Undo restored the exact OSTFP");
+    if (python) {
+      const source = join(workspace, "reconnected-proposal-source.ostfp");
+      await writeFile(source, artifact.copyBytes(), { flag: "wx" });
+      const runner = fileURLToPath(new URL("./project_sync_reload.py", import.meta.url));
+      execFileSync(python, [runner, "--native-proposal", source, workspace], { stdio: "inherit", timeout: 35_000 });
+      const pythonSaved = ByteSequence.capture(await readFile(join(workspace, "python-reconnected-saved.ostfp")), limit);
+      const pythonRestored = await readFile(join(workspace, "python-reconnected-undo.ostfp"));
+      await compareOstfpMembers(pythonSaved, saved.bytes, "reconnected proposal");
+      assert.ok(pythonRestored.equals(Buffer.from(restored.bytes.copyBytes())));
+      console.log("PASS: Python and JavaScript matched the saved OSTFP members and exact Undo for the reconnected native proposals");
+    }
   } finally {
     retired.close();
     replacement.close();
@@ -599,16 +610,20 @@ async function verifyPythonReload(initial, snapshots) {
   execFileSync(python, [runner, path, workspace], { stdio: "inherit", timeout: 35_000 });
   for (const [name, expected] of Object.entries(snapshots)) {
     const actual = ByteSequence.capture(await readFile(join(workspace, "python-reload-" + name + ".ostfp")), limit);
-    const jsArchive = await inspectPackage(expected);
-    const pyArchive = await inspectPackage(actual);
-    assert.deepEqual([...pyArchive.memberPaths].sort(), [...jsArchive.memberPaths].sort());
-    for (const member of jsArchive.memberPaths) {
-      const actualBytes = Buffer.from(pyArchive.readMember(member).copyBytes());
-      const expectedBytes = Buffer.from(jsArchive.readMember(member).copyBytes());
-      assert.ok(actualBytes.equals(expectedBytes), `${name}: ${member} differs between the bindings`);
-    }
+    await compareOstfpMembers(actual, expected, name);
   }
   console.log("PASS: Python and JavaScript agree on all five OSTFP snapshots after receipt recovery, reload and resumed Save");
+}
+
+async function compareOstfpMembers(actual, expected, label) {
+  const jsArchive = await inspectPackage(expected);
+  const pyArchive = await inspectPackage(actual);
+  assert.deepEqual([...pyArchive.memberPaths].sort(), [...jsArchive.memberPaths].sort(), label);
+  for (const member of jsArchive.memberPaths) {
+    const actualBytes = Buffer.from(pyArchive.readMember(member).copyBytes());
+    const expectedBytes = Buffer.from(jsArchive.readMember(member).copyBytes());
+    assert.ok(actualBytes.equals(expectedBytes), `${label}: ${member} differs between the bindings`);
+  }
 }
 
 async function prepare(artifact) {

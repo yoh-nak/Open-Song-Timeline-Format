@@ -29,12 +29,16 @@ def title_edit(artifact, title):
 
 
 def stale(action):
+    expect_sdk_error("SDK.STALE_ARTIFACT", action)
+
+
+def expect_sdk_error(code, action):
     try:
         action()
     except sdk.SdkError as error:
-        assert error.diagnostic.code == "SDK.STALE_ARTIFACT"
+        assert error.diagnostic.code == code
     else:
-        raise AssertionError("Expected a stale revision to be rejected")
+        raise AssertionError(f"Expected {code}")
 
 
 def run(source, output):
@@ -208,7 +212,89 @@ def run(source, output):
                 session.close()
 
 
+def verify_reconnected_proposal(source, output):
+    original = sdk.ByteSequence.capture(source.read_bytes(), LIMIT)
+    retired_bytes = (output / "retired-scale-proposal.json").read_bytes()
+    replacement_bytes = (output / "replacement-scale-proposal.json").read_bytes()
+    assert retired_bytes == replacement_bytes
+    scale_range = json.loads((output / "reconnected-scale-request.json").read_bytes())["input"]
+
+    def harmony(artifact):
+        score = sdk.inspect_native_ostfp_candidate(artifact.copy_bytes(), LIMITS).score.original
+        return {"harmony": encode({"scales": json.loads(score.copy_bytes())["harmony"]["scales"]})}
+
+    def edit(artifact, payload):
+        return sdk.write_ostfp_scale_additions(
+            artifact.copy_bytes(), artifact.identify(), LIMITS, scale_range["startTick"],
+            scale_range["endTick"], payload.copy_bytes(), candidate=True,
+        )
+
+    with closing(sdk.SqliteEfficientCheckpointStorage(output / "python-native-proposal.sqlite", LIMIT)) as storage:
+        assert storage.replace(NAMESPACE, None, original).state == "saved"
+        initial = storage.read(NAMESPACE)
+        revision = initial.revision
+        persisted = initial.bytes
+
+        def save(before, after):
+            nonlocal revision, persisted
+            assert before == persisted
+            result = storage.replace(NAMESPACE, revision, after)
+            if result.state != "saved":
+                return False
+            revision, persisted = result.revision, after
+            return True
+
+        retired = sdk.ExternalOstfSession("python-native-retired", original, harmony)
+        replacement = sdk.ExternalOstfSession("python-native-replacement", original, harmony, save)
+        try:
+            handlers = {"edit-scale": edit}
+            old = retired.join("harmony", handlers)
+            new = replacement.join("harmony", handlers)
+            assert old.project_revision == new.project_revision == 1
+            assert old.subscription_id != new.subscription_id
+            retired.leave(old.subscription_id)
+
+            def apply(grant, project_revision, proposal):
+                return replacement.apply(grant.subscription_id, project_revision, "scale-after-reconnect", "edit-scale",
+                                         sdk.ByteSequence.capture(proposal, LIMIT))
+
+            stale(lambda: apply(old, 1, retired_bytes))
+            assert replacement.export_snapshot() == (1, original)
+            assert replacement.notice(new.subscription_id, 1) is None
+            assert storage.read(NAMESPACE) == initial
+
+            assert apply(new, 1, replacement_bytes) == 2
+            assert replacement.notice(new.subscription_id, 1)["projectRevision"] == 2
+            assert replacement.save() == 2
+            saved = storage.read(NAMESPACE)
+            assert saved.bytes == replacement.export_snapshot()[1] and saved.revision != initial.revision
+            expect_sdk_error("SDK.IDEMPOTENCY_CONFLICT", lambda: apply(new, 2, replacement_bytes))
+            assert replacement.export_snapshot() == (2, saved.bytes)
+            assert replacement.notice(new.subscription_id, 2) is None
+            assert storage.read(NAMESPACE) == saved
+
+            assert replacement.undo() == 3
+            assert replacement.notice(new.subscription_id, 2)["projectRevision"] == 3
+            assert replacement.read(new.subscription_id, 3).view == new.view
+            assert replacement.save() == 3
+            restored = storage.read(NAMESPACE)
+            assert restored.bytes == original and restored.revision != saved.revision
+            expect_sdk_error("SDK.IDEMPOTENCY_CONFLICT", lambda: apply(new, 3, replacement_bytes))
+            assert replacement.notice(new.subscription_id, 3) is None
+            assert storage.read(NAMESPACE) == restored
+            for name, package in (("python-reconnected-saved.ostfp", saved.bytes),
+                                  ("python-reconnected-undo.ostfp", restored.bytes)):
+                with (output / name).open("xb") as stream:
+                    stream.write(package.copy_bytes())
+        finally:
+            retired.close()
+            replacement.close()
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run the example without Python optimization.")
-    run(Path(sys.argv[1]), Path(sys.argv[2]))
+    if sys.argv[1] == "--native-proposal":
+        verify_reconnected_proposal(Path(sys.argv[2]), Path(sys.argv[3]))
+    else:
+        run(Path(sys.argv[1]), Path(sys.argv[2]))

@@ -120,4 +120,6 @@ Two native scale proposals can have identical bytes and the same project revisio
 
 The reference also rejects a duplicate proposal before and after Undo. Undo publishes a fresh revision and restores the exact preceding OSTFP when saved.
 
+Python and JavaScript hosts now process the same native proposals. Their saved ZIP members match, and both restore the exact source ZIP on saved Undo.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

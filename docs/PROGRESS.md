@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 再接続後のVST3提案をJavaScriptとPythonで照合
+
+developのaecd3eecから、`examples/sdk/tools-editing/project_sync_reload.py` に、同じVST3提案をPythonで処理する経路を追加した。独立したSQLiteで、旧購読と採用済み提案が拒否され、追加の書き込みや通知が発生しないことを確認した。採用後のOSTFPはWAVを含む全同梱ファイルがJavaScript側と一致し、Undo保存後のZIPは両SDKで入力と一致した。Windows VST3の音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は再接続時に読み取りだけ許可した場合の提案拒否と、編集権限を付け直した後の最初の適用を検証する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+
 ## 再接続後に採用したVST3提案の再送とUndoを検証
 
 developのf3ad3206から、`examples/sdk/tools-editing/project-sync-saved.mjs` で、採用済みのネイティブ提案IDを現在の改訂で再送した。Undoの前後ともSDKは再適用を拒否し、保存先や同期通知は増えなかった。Undoは新しい改訂を通知し、条件付き保存で編集前のOSTFPの全バイトを復元した。元の独立したチェックポイントにも変更はなかった。C++単体、Windows VST3、Core単体と音声付きOSTFPのPython併用試験が通過した。再接続した提案の処理はJavaScript側で検証し、Python側と第三者DAWでは未検証。SDKの正式リリースは保留。次は同じ提案をPythonの参照ホストにも渡して結果を照合する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
