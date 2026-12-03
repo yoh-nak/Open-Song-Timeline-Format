@@ -1,8 +1,10 @@
 """Exercise conditional Save, reload and Undo for a staged standalone Core tempo edit."""
 
+import argparse
 from contextlib import closing
 import json
 from pathlib import Path
+import subprocess
 from tempfile import TemporaryDirectory
 
 from ostf_sdk import (
@@ -51,13 +53,27 @@ def require_stale(action):
         raise AssertionError("The stale edit or Save was accepted.")
 
 
-def check_save(database):
+def fixture_inputs():
     original = json.loads((FOLDER / "tempo-placement.ostf").read_bytes())
     later = {"at": 480, "bpm": 120}
     original["timeline"]["tempoChanges"] = [later]
     del original["notation"]["marks"]
     seed = capture(json.dumps(original, ensure_ascii=False, indent=2).encode("utf-8"))
     xml = (FOLDER / "two-endings.musicxml").read_bytes().replace(b'tempo="135"', b'tempo="108.125"', 1)
+    return seed, xml, later
+
+
+def stage_against(xml, base):
+    raw = base.copy_bytes()
+    preview = plan_initial_tempo(xml, raw, measure_id=MEASURE, mark_id=MARK)
+    return capture(stage_initial_tempo(
+        xml, raw, expected_source_sha256=preview["sourceSha256"], expected_base_sha256=preview["baseSha256"],
+        measure_id=MEASURE, mark_id=MARK,
+    ))
+
+
+def check_save(database):
+    seed, xml, later = fixture_inputs()
     observations = []
 
     with (closing(SqliteEfficientCheckpointStorage(database, CORE_LIMIT)) as writer,
@@ -97,12 +113,7 @@ def check_save(database):
 
             def stage_current():
                 revision, base = session.export_snapshot()
-                raw = base.copy_bytes()
-                preview = plan_initial_tempo(xml, raw, measure_id=MEASURE, mark_id=MARK)
-                candidate = capture(stage_initial_tempo(
-                    xml, raw, expected_source_sha256=preview["sourceSha256"], expected_base_sha256=preview["baseSha256"],
-                    measure_id=MEASURE, mark_id=MARK,
-                ))
+                candidate = stage_against(xml, base)
                 identity = candidate.identify().sha256.encode("ascii")
                 pending[identity] = (base.identify(), candidate)
                 return revision, capture(identity), candidate
@@ -180,6 +191,42 @@ def check_save(database):
     return observations
 
 
+def verify_javascript(directory, python_trace):
+    seed, xml, _ = fixture_inputs()
+    winner = replace_candidate_core_title(seed.copy_bytes(), seed.identify(), WINNING_TITLE, CORE_LIMIT)
+    stale_candidate = stage_against(xml, seed)
+    fresh_candidate = stage_against(xml, winner)
+    for name, artifact in [
+        ("seed", seed), ("winner", winner), ("stale", stale_candidate), ("fresh", fresh_candidate),
+    ]:
+        (directory / f"{name}.ostf").write_bytes(artifact.copy_bytes())
+    result = subprocess.run(
+        ["node", str(FOLDER / "check_tempo_save.mjs"), str(directory)],
+        check=True, stdout=subprocess.PIPE, encoding="utf-8",
+    )
+    assert json.loads(result.stdout) == python_trace
+    with closing(SqliteEfficientCheckpointStorage(directory / "javascript.sqlite", CORE_LIMIT)) as store:
+        for label, previous_revision, revision, artifact in [
+            ("peer-title", "1", "2", winner),
+            ("import", "2", "3", fresh_candidate),
+            ("undo", "3", "4", winner),
+            ("redo", "4", "5", fresh_candidate),
+        ]:
+            receipt = store.read_save_receipt(KEY, previous_revision, artifact, label)
+            assert receipt is not None and receipt.state == "saved" and receipt.revision == revision
+        assert store.read_save_receipt(KEY, "1", stale_candidate, "losing-import") is None
+        assert store.read(KEY).bytes == fresh_candidate
+
+
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--compare-javascript", action="store_true")
+    args = parser.parse_args()
     with TemporaryDirectory(prefix="ostf-tempo-save-") as directory:
-        print(json.dumps(check_save(Path(directory) / "core.sqlite"), indent=2))
+        workspace = Path(directory)
+        observations = check_save(workspace / "core.sqlite")
+        if args.compare_javascript:
+            verify_javascript(workspace, observations)
+        print(json.dumps(observations, indent=2))
+        if args.compare_javascript:
+            print("JavaScript host trace and SQLite receipts match the Python reference.")

@@ -27,7 +27,7 @@ MusicXMLの冒頭テンポを取り込む前に、記譜の拍単位と付点、
 
 手作業で用意したCore例では、再生の108.125 BPMを `timeline.tempoChanges[0]` のtick 0に置き、付点四分音符＝90を `notation.marks[0].tempo` に置く。Notationのアンカーは対象小節の先頭を指す。参照プレビューは既存のtick 0と明示指定した記譜小節を照合して、同一値の再利用、未設定への追加、競合を区別する。候補の生成は、両入力のダイジェストを照合した後に再判定し、追加箇所以外のJSONをバイト単位で保持する。必要な値をすべて再利用できる場合は元のCoreバイトを返す。元のファイルへの保存は別工程とする。 [候補生成と診断](../../examples/sdk/musicxml-playback/README.md#tempo-import-staging)
 
-条件付き保存の参照例では、ホストが提案時のプロジェクト改訂とCoreのバイト識別を確認し、SQLiteが保存済み改訂を照合して置き換える。再読込後は新しいCoreから候補を作り直す。Undoで元と同じバイト列に戻った場合も、古いプロジェクト改訂の提案は失効したままとする。 [保存競合とUndo・Redoの図解](../../examples/sdk/musicxml-playback/README.md#tempo-import-save)
+条件付き保存の参照例では、ホストが提案時のプロジェクト改訂とCoreのバイト識別を確認し、SQLiteが保存済み改訂を照合して置き換える。再読込後は新しいCoreから候補を作り直す。Undoで元と同じバイト列に戻った場合も、古いプロジェクト改訂の提案は失効したままとする。PythonとJavaScriptの参照ホストで、各段階の改訂番号、保存バイトのSHA-256、両方のテンポ情報を照合した。 [保存競合とUndo・Redoの図解](../../examples/sdk/musicxml-playback/README.md#tempo-import-save)
 
 ## 5.4 Audio Modelの検査範囲
 

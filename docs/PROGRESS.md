@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 単体Coreのテンポ保存をJavaScriptとPythonで照合
+
+developの4a3e6f24から、Pythonで生成した候補をJavaScript参照ホストでも保存した。独立したSQLiteデータベースで競合、再読込、保存、Undo・Redoを実行し、改訂とCoreのSHA-256が一致した。JavaScriptの保存受領記録4件と拒否時の記録なしをPythonから確認した。次はOSTFPのManifestと付随文書への影響範囲を調べる。実DAWとOSTFPでの保存は未検証。正式リリースは保留。 [両ホストの再現手順](../examples/sdk/musicxml-playback/README.md#tempo-import-save)
+
 ## MusicXMLのテンポ取り込みを条件付き保存とUndoに接続
 
 developの58ecd776から、Python参照ホストとSQLiteの2接続で、保存直前に曲名の更新が割り込むケースを検証した。古い候補の保存は拒否され、受付記録も残らない。再読込後に候補を作り直すと、先に保存された曲名と後続テンポを保持しながら、冒頭テンポと記譜記号を同時に保存できた。UndoとRedoで各スコアのバイト列を完全に復元し、再接続でも最後の結果を確認した。次はJavaScript参照ホストで同じ保存とUndoを照合する。OSTFPと正式リリースは保留。 [保存競合の図解と実行手順](../examples/sdk/musicxml-playback/README.md#tempo-import-save)

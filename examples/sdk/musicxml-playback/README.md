@@ -155,3 +155,9 @@ sequenceDiagram
 ```
 
 The check verifies that the losing Save creates no receipt, and that the old proposal is refused after reload even if submitted with the new project revision. Undo restores the exact bytes from the second editor's Save. Even when those bytes match the import's base again, a proposal carrying the old project revision is stale. Redo restores the imported bytes, including the second editor's title and the later tempo change. A new SQLite connection reopens the final checkpoint. This reference example covers standalone Core and uses a temporary database.
+
+After building the TypeScript SDK, run the same sequence in the JavaScript reference host with a Node.js version that provides `node:sqlite`. Python supplies the staged candidate bytes. The JavaScript host independently performs the title edit, Save conflict, reload, Undo and Redo. The runner compares the traces and uses Python to reopen the JavaScript database and verify its Save receipts.
+
+```sh
+python examples/sdk/musicxml-playback/check_tempo_save.py --compare-javascript
+```
