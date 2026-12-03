@@ -545,8 +545,15 @@ def reopen_velocity(database, key, witness):
                                         key, restored_redo.revision, stored.bytes, active_operation_id)
                                     assert receipt is not None and receipt.state == "saved" and receipt.revision == stored.revision
                                     capture_wal_stage("retry-conflict-velocity-save", 10)
+                                    editor_notice = session.notice(editor.subscription_id, 9)
+                                    assert editor_notice is not None
                                     velocity_after_retry_conflict = {
                                         "revision": stored.revision, "packageIdentity": stored.bytes.identify().as_dict(),
+                                        "pid": getpid(),
+                                        "notices": {
+                                            **{scope: session.notice(grant["id"], 9) for scope, grant in subscriptions.items()},
+                                            "notes": editor_notice,
+                                        },
                                     }
                     else:
                         assert session.save() == 5

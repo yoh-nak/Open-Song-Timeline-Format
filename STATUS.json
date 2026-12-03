@@ -32,8 +32,8 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "243fcd60",
-    "status": "ostfp-velocity-handoff-wal-retry-conflict-pitch-grant-refusal-verified",
+    "baseCommit": "b769c7b6",
+    "status": "ostfp-velocity-handoff-wal-retry-conflict-cross-binding-reopen-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
     "verification": "JavaScript and Python SQLite examples verified explicit reload from the same storage, refusal of unsaved and stale revisions, no-op reload, projection failure preservation, notification of changed views, clearing Undo history, rejection of previously applied proposals and the next conditional save using the reloaded baseline. The native OSTFP conflict and cross-process examples also passed. Native DAW and plain-file save recovery remain open.",
     "ostfpReloadVerification": "JavaScript and Python independently reloaded an audio-bearing OSTFP, saved using the observed SQLite revision, adopted a newer storage revision for identical bytes without a project notice, and retained the local edit and winning package after a competing write. All ZIP member names and contents matched across both bindings for the saved, unsaved and winning artifacts.",
@@ -128,7 +128,8 @@
     "ostfpVelocityHandoffWalRetryConflictSavedRedoVerification": "Both SDKs saved Redo at project revision 9 and restored the exact post-recovery title ZIP, including its bound audio. The intervening, edit, Undo and Redo receipts remained independently readable with their original expected storage revisions. A new conditional Save using the earlier matching edit revision conflicted and created no receipt. Both native Tools captured once at Redo and remained cached on Save. Windows OSTFP and Core-only references passed. Third-party DAWs remain unverified.",
     "ostfpVelocityHandoffWalRetryConflictScopedVelocityVerification": "After saving Redo, a separately authorized note editor changed the selected velocity from 90 to 75 at project revision 10. Node and Python saved the same OSTFP, kept the bound WAV byte for byte, and read the new receipt against the Redo storage revision. Windows VST3 replay refreshed the pitch-only Tool once with the same pitch and did not refresh it on Save. OSTFP and Core-only checks passed. Third-party DAWs remain unverified. Existing SDK APIs and release versions are unchanged.",
     "ostfpVelocityHandoffWalRetryConflictPitchGrantRefusalVerification": "Node and Python refused the exact note-velocity proposal under the pitch-only grant before running the edit handler. Live revision 9 and the saved Redo checkpoint stayed intact without a new receipt or native VST3 capture. The same proposal ID and payload succeeded once via the note editor and saved the exact expected OSTFP. Windows Core and OSTFP tests passed. Third-party DAWs remain unverified.",
-    "next": "In examples/sdk/tools-editing/project-sync-reopen.mjs and project_sync_reload.py, reopen the saved post-recovery velocity checkpoint in a separate process. Verify fresh title and pitch-only grants, the full note velocity under a separate notes grant, the saved receipt and the bound WAV."
+    "ostfpVelocityHandoffWalRetryConflictCrossBindingReopenVerification": "Each SDK reopened the other's saved velocity checkpoint in a separate process. Fresh title, pitch-only and note views started at project revision 1 and rejected the old notices and read IDs. The reader verified velocity 75, unchanged pitch, exact OSTFP and WAV identities and distinct Redo and velocity receipts. Windows OSTFP and Core-only references passed. Third-party DAWs remain unverified.",
+    "next": "In sdk/cpp/tests/tools_project_sync_vst3.cpp, replay a fresh native attachment for the post-recovery saved velocity checkpoint, with the note and pitch-only subscriptions sourced from the cross-binding reopening report."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",

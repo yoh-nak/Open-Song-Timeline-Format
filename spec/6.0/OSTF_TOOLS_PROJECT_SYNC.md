@@ -812,6 +812,8 @@ A separate note editor then changes the selected note's velocity at project revi
 
 The reference sends the same proposal through the pitch-only subscription first. Both hosts reject it before running the edit handler. Project revision 9, the saved checkpoint and the existing views stay intact. There is no new notice or receipt, and the same proposal ID remains usable by the authorized note editor.
 
+A fresh process using the other SDK opens the saved velocity checkpoint. Its new subscriptions start at project revision 1. It ignores the previous process's notices and rejects the previous read IDs. The new note view contains the saved velocity, the pitch-only view contains the same pitch, and the WAV and both Save receipts still match.
+
 ```mermaid
 sequenceDiagram
     participant Editor as Note editor
@@ -827,6 +829,7 @@ sequenceDiagram
     Host-->>Pitch: Same pitch
     Host->>Store: Save revised OSTFP with byte-identical WAV
     Store-->>Host: Separate receipt based on the saved Redo
+    Note over Host,Store: The other SDK reopens the checkpoint with fresh subscriptions
 ```
 
 ```mermaid

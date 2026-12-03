@@ -758,7 +758,10 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
       assert.deepEqual(retryReport.undoAfterRetryConflict,
         { revision: restoredRevision, packageIdentity: interveningIdentity });
       assert.deepEqual(retryReport.redoAfterRetryConflict, { revision: redoneRevision, packageIdentity: finalIdentity });
-      assert.deepEqual(retryReport.velocityAfterRetryConflict, { revision: velocityRevision, packageIdentity: velocityIdentity });
+      const { pid: velocityWriter, notices: velocityNotices, ...savedVelocity } = retryReport.velocityAfterRetryConflict;
+      assert.deepEqual(savedVelocity, { revision: velocityRevision, packageIdentity: velocityIdentity });
+      assert.deepEqual(Object.keys(velocityNotices).sort(), ["note-pitch", "notes", "title"]);
+      for (const notice of Object.values(velocityNotices)) assert.equal(notice.projectRevision, 10);
       const finalCheckpoint = await storage.read(retryKey);
       assert.equal(finalCheckpoint.revision, velocityRevision);
       assert.deepEqual(finalCheckpoint.bytes.copyBytes(), velocityBytes.copyBytes());
@@ -773,6 +776,26 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
         intervening.followup.redoOperationId), { state: "saved", revision: redoneRevision });
       assert.deepEqual(await storage.readSaveReceipt(retryKey, redoneRevision, velocityIdentity, velocityEdit.operationId),
         { state: "saved", revision: velocityRevision });
+      const reopenedVelocity = JSON.parse(execFileSync(command, [...args, database, retryKey], {
+        encoding: "utf8", timeout: 20_000,
+        input: JSON.stringify({ ...witness, previousPid: velocityWriter, mode: "inspect",
+          storageRevision: velocityRevision, notices: velocityNotices,
+          receiptQuery: { expectedRevision: restoredRevision, packageIdentity: finalIdentity,
+            operationId: intervening.followup.redoOperationId },
+          currentReceiptQuery: { expectedRevision: redoneRevision, operationId: velocityEdit.operationId } }),
+      }));
+      assert.deepEqual(reopenedVelocity.packageIdentity, velocityIdentity);
+      assert.deepEqual(reopenedVelocity.audioIdentity, retryReport.audioIdentity);
+      assert.deepEqual(reopenedVelocity.earlierSave, { state: "saved", revision: redoneRevision });
+      assert.deepEqual(reopenedVelocity.currentSave, { state: "saved", revision: velocityRevision });
+      const reopenedValues = Object.fromEntries(Object.entries(reopenedVelocity.subscriptions).map(([scope, subscription]) => {
+        assert.equal(subscription.revision, 1);
+        assert.notEqual(subscription.id, velocityNotices[scope].subscriptionId);
+        return [scope, subscription.value];
+      }));
+      assert.deepEqual(reopenedValues, { title: { title: finalTitle }, "note-pitch": { pitch: note.pitch },
+        notes: { notes: [{ ...note, velocity: velocityEdit.change.after }] } });
+      assert.deepEqual((await storage.read(retryKey)).bytes.copyBytes(), finalCheckpoint.bytes.copyBytes());
       const commonStageCount = reopened.walTrace.length - 1;
       assert.deepEqual(retryReport.walTrace.slice(0, commonStageCount), reopened.walTrace.slice(0, -1));
       const [rejected, ...recovery] = retryReport.walTrace.slice(commonStageCount);
@@ -1624,6 +1647,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: an intervening writer after WAL rollback blocked the stale retry without a receipt or native view refresh");
     console.log("PASS: after retry conflict the host explicitly reloaded the intervening WAL Save, then saved a fresh edit against it");
     console.log("PASS: the pitch-only grant refused velocity without a write or capture, then the same proposal saved via the note editor and preserved the WAV");
+    console.log("PASS: a separate process reopened the velocity checkpoint with fresh scopes and verified both receipts and the exact WAV");
     console.log("PASS: saved Undo restored the intervening OSTFP exactly under a distinct receipt and refused a write against its older revision");
     console.log("PASS: saved Redo restored the recovery edit under a distinct receipt and refused a write against its older matching revision");
     console.log("PASS: independent writers replayed the same Save once and rejected different OSTFP bytes under its operation ID");

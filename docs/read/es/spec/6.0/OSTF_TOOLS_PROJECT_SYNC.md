@@ -256,4 +256,6 @@ Un editor de notas con su propio permiso cambia la velocidad de la nota seleccio
 
 Si la misma propuesta llega primero desde la suscripción de solo altura, se rechaza antes de ejecutar la edición. El proyecto conserva la revisión guardada de Rehacer y el editor de notas puede enviar el mismo ID de propuesta.
 
+El otro SDK vuelve a abrir el punto de guardado en un proceso nuevo. Las suscripciones nuevas comienzan en la revisión 1 e ignoran las notificaciones del proceso anterior. La vista de notas recupera la velocidad guardada y la vista de solo altura conserva la misma altura. También se verifican ambos recibos y el WAV.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

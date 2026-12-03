@@ -177,6 +177,8 @@ A separate note editor changes the selected note's velocity after Redo. Both SDK
 
 The example first tries the same proposal through the pitch-only subscription and checks that the editor handler is never called. The host keeps the saved Redo and sends no new notice. The authorized editor then applies the same payload with the same proposal ID.
 
+The other SDK reopens the final checkpoint in a separate process and reads each fresh scope at revision 1. The previous session's IDs and notices are rejected. The reader checks the saved velocity, unchanged pitch and WAV, and both the Redo and velocity Save receipts.
+
 The same command starts two prepared save processes from one gate. With an identical operation ID, base revision and proposed OSTFP, both get the same saved revision from a single write. The example then sends different valid OSTFP bytes under that ID from each runtime and verifies `SDK.IDEMPOTENCY_CONFLICT`, exact saved bytes and the original receipt.
 
 With a fresh checkpoint and shared operation ID, the command starts both processes with different OSTFPs. It checks that exactly one save succeeds. The stored ZIP and receipt correspond to the successful request, and the losing bytes are refused during receipt lookup.

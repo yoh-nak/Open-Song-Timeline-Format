@@ -249,4 +249,6 @@ A separate note editor changes the selected note's velocity. The editor sees the
 
 The same proposal sent first through the pitch-only subscription is rejected before the edit handler runs. The project stays at the saved Redo revision, and the note editor can still submit the same proposal ID.
 
+The other SDK reopens the saved checkpoint in a fresh process. Fresh subscriptions start at revision 1 and ignore notices from the former process. The note view reads the saved velocity, the pitch-only view still reads only pitch, and both Save receipts and the WAV can be verified.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

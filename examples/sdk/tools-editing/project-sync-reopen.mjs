@@ -492,7 +492,11 @@ try {
               assert.deepEqual(await store.readSaveReceipt(key, redone.revision, packageIdentity, operationId),
                 { state: "saved", revision: stored.revision });
               captureWalStage("retry-conflict-velocity-save", 10);
-              velocityAfterRetryConflict = { revision: stored.revision, packageIdentity };
+              const editorNotice = session.notice(editor.subscriptionId, 9);
+              assert.ok(editorNotice);
+              velocityAfterRetryConflict = { revision: stored.revision, packageIdentity, pid: process.pid,
+                notices: { ...Object.fromEntries(Object.entries(subscriptions).map(([scope, { id }]) =>
+                  [scope, session.notice(id, 9)])), notes: editorNotice } };
             }
           }
         }
