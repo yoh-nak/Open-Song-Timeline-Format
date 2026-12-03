@@ -101,7 +101,7 @@ def check_insert_trace(trace, later):
     assert undone["tempoChanges"] == [later] and undone["markIds"] == []
 
 
-def exercise_save(database, seed, winning, make_candidate, project):
+def exercise_save(database, seed, winning, make_candidate, project, *, saved_title=WINNING_TITLE):
     """Run the same conditional Save and Undo exercise for Core and OSTFP."""
     observations = []
 
@@ -196,7 +196,7 @@ def exercise_save(database, seed, winning, make_candidate, project):
             revision, payload, imported = stage_current()
             apply(revision, "fresh-import", payload)
             save("import", imported, reloaded_revision)
-            assert observations[-1]["title"] == WINNING_TITLE
+            assert observations[-1]["title"] == saved_title
 
             imported_revision = session.revision
             session.undo()

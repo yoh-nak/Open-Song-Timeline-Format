@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 別の編集者が差し替えたWAVを再確認とUndoで保持
+
+developのd03dae2cから、別の編集者が2本目のWAVの読み出し区間内にある1サンプルを書き換え、ProductionとManifestの参照ハッシュを更新して先に保存するケースを追加した。Coreと1本目のWAV、両録音の秒位置は相手の保存で変わらない。両参照ホストで古い候補を拒否し、再確認では新しいWAVのハッシュを記録した。再適用・Undo・Redoの全てで相手のWAVを保持し、ZIPとSQLiteの保存記録も一致した。MusicXML関連48テストが通過。次は2本目の録音の配置が変わる競合を検証する。実DAWは未検証で、正式リリースは保留。 [WAV差し替えとの競合](../examples/sdk/musicxml-playback/README.md#multiple-recordings-replacement)
+
 ## 複数録音のテンポ変更で保存競合とUndo・Redoを照合
 
 developの3166c6cfから、2本のWAVが入ったOSTFPで別の編集者がManifestを先に保存するケースを両言語で再現した。同梱Coreが同じでも古い確認記録は失効し、再確認した候補だけを保存できた。Undo・Redo後のOSTFPが各時点のZIPとバイト単位で一致し、両チャンネルの録音位置、WAV、後続テンポと記譜のテンポ記号を保持した。PythonとJavaScriptは相手側のSQLiteの保存記録も照合した。MusicXML関連48テストが通過。次は競合相手が2本目のWAVだけを差し替えるケースを確認する。実DAWは未検証で、正式リリースは保留。 [複数録音の保存と復元](../examples/sdk/musicxml-playback/README.md#multiple-recordings-save)

@@ -444,6 +444,18 @@ sequenceDiagram
     Editor->>SQLite: Redo to the accepted OSTFP
 ```
 
-The Python and JavaScript hosts keep the same two WAVs and the later tempo event. The 11,025 Hz overdub starts at `3169/2076` s after Save, returns to `17/12` s on Undo and moves forward again on Redo. Its source endpoint remains frame 5000 and its silent tail remains `95/1764` s. The hosts compare the complete ZIP at each saved revision, plus the successful and refused Save receipts.
+The Python and JavaScript hosts keep the same two WAVs and the later tempo event. The 11,025 Hz overdub starts at `3169/2076` s after Save, returns to `17/12` s on Undo and moves forward again on Redo. Its source endpoint remains frame 5000 and its silent tail remains `95/1764` s. The hosts compare the complete ZIP at each saved revision and both sets of successful Save receipts. They confirm that the refused Save creates no receipt.
 
 別の編集者が先に曲名を保存した場合は、両方の録音を再確認してからテンポ変更を保存します。Undoでは相手の曲名と変更前の再生位置が復元され、Redoでは確認済みの位置に戻ります。実DAWでの出音は未検証です。
+
+<a id="multiple-recordings-replacement"></a>
+
+### Keep a WAV replaced by the other editor
+
+```sh
+python examples/sdk/musicxml-playback/check_reviewed_native_region_tempo_save.py --replace-overdub --compare-javascript
+```
+
+The other editor changes one PCM sample at frame 1200 in the overdub's source window and updates its Production and Manifest digests. Core and the first WAV remain byte-identical. The second WAV's digest changes even though both recordings have the same timing as before the competing Save. A new acceptance covers the changed WAV. Import, Undo and Redo all preserve the peer's replacement WAV.
+
+相手が2本目のWAVの1サンプルを変更すると、再生位置が同じでも古い確認記録は失効します。再確認後にテンポを保存し、Undoしても相手が差し替えたWAVは保持されます。

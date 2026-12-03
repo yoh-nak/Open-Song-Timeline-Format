@@ -6,6 +6,7 @@ import {
   ByteSequence, ExternalOstfSession, SdkError, inspectNativeCoreCandidate,
   openProject, readCoreNoteWindow, replaceCandidateCoreTitle, replaceCandidatePackageTitleAndReissueEvidence,
 } from "../../../sdk/typescript/dist/index.js";
+import { inspectPcmWave } from "../../../sdk/typescript/dist/generation_exchange.js";
 import { fraction, inspectRecordingTimings } from "./native_recording_timing.mjs";
 import { SqliteEfficientCheckpointStorage } from "../../../sdk/typescript/storage/sqlite.mjs";
 
@@ -14,7 +15,8 @@ const key = "tempo-import";
 const operation = "import-opening-tempo";
 const title = "Title saved by the other editor";
 const directory = process.argv[2];
-const multiple = process.argv[3] === "--reviewed-recordings-ostfp";
+const replaceOverdub = process.argv[3] === "--reviewed-wav-replacement-ostfp";
+const multiple = replaceOverdub || process.argv[3] === "--reviewed-recordings-ostfp";
 const reviewed = multiple || process.argv[3] === "--reviewed-ostfp";
 const packaged = reviewed || process.argv[3] === "--ostfp";
 const limits = { maxArchiveBytes: limit, maxExpandedBytes: limit, maxMembers: 32 };
@@ -37,10 +39,37 @@ function checkedCore(artifact) {
   return decode(artifact);
 }
 
-async function packageViewer(seed) {
+const overdubPath = "audio/overdub.wav";
+
+async function verifyPeerOverdub(original, peer) {
+  const beforeAudio = original.readMember(overdubPath);
+  const afterAudio = peer.readMember(overdubPath);
+  const wave = inspectPcmWave(beforeAudio);
+  assert.equal(wave.alignment, 2);
+  const expectedAudio = Buffer.from(beforeAudio.copyBytes());
+  expectedAudio.writeInt16LE(2, wave.dataOffset + 1200 * wave.alignment);
+  assert.deepEqual(afterAudio.copyBytes(), Uint8Array.from(expectedAudio));
+  const [beforeIdentity, afterIdentity] = await Promise.all([beforeAudio.identify(), afterAudio.identify()]);
+  assert.notEqual(beforeIdentity.sha256, afterIdentity.sha256);
+  const productionPath = "mix/routing.json";
+  const beforeProduction = original.readMember(productionPath);
+  const afterProduction = peer.readMember(productionPath);
+  assert.equal(Buffer.from(afterProduction.copyBytes()).toString(),
+    Buffer.from(beforeProduction.copyBytes()).toString().replace(beforeIdentity.sha256, afterIdentity.sha256));
+  const expectedManifest = decode(original.readMember("manifest.json"));
+  expectedManifest.assets.find(({ path }) => path === overdubPath).sha256 = afterIdentity.sha256;
+  expectedManifest.documents.find(({ path }) => path === productionPath).sha256 = (await afterProduction.identify()).sha256;
+  assert.deepEqual(decode(peer.readMember("manifest.json")), expectedManifest);
+}
+
+async function packageViewer(seed, winner) {
   const original = await openProject(seed.copyBytes(), limits);
   const originalManifest = decode(original.readMember("manifest.json"));
   const waves = new Map(originalManifest.assets.map(({ path }) => [path, original.readMember(path).copyBytes()]));
+  const peer = replaceOverdub ? await openProject(winner.copyBytes(), limits) : original;
+  const peerAssets = decode(peer.readMember("manifest.json")).assets;
+  const peerOverdubDigest = peerAssets.find(({ path }) => path === overdubPath)?.sha256;
+  const peerOverdub = replaceOverdub ? peer.readMember(overdubPath).copyBytes() : null;
   return async artifact => {
     const reopened = await openProject(artifact.copyBytes(), limits);
     const manifest = decode(reopened.readMember("manifest.json"));
@@ -48,8 +77,13 @@ async function packageViewer(seed) {
     const [scoreSha, productionSha] = await Promise.all([
       reopened.score.original.identify(), production.identify(),
     ]);
-    for (const [path, bytes] of waves) assert.deepEqual(reopened.readMember(path).copyBytes(), bytes);
-    assert.deepEqual(manifest.assets, originalManifest.assets);
+    const matchesPeer = replaceOverdub && manifest.assets.find(({ path }) => path === overdubPath)?.sha256 === peerOverdubDigest;
+    const selectedAssets = matchesPeer ? peerAssets : originalManifest.assets;
+    assert.deepEqual(manifest.assets, selectedAssets);
+    for (const [path, bytes] of waves) {
+      const expected = path === overdubPath && matchesPeer ? peerOverdub : bytes;
+      assert.deepEqual(reopened.readMember(path).copyBytes(), expected);
+    }
     assert.deepEqual(manifest.bindings, originalManifest.bindings);
     assert.equal(manifest.score.sha256, scoreSha.sha256);
     assert.equal(decode(production).score.sha256, scoreSha.sha256);
@@ -157,7 +191,7 @@ async function checkSave() {
   const [seed, expectedWinner, staleCandidate, freshCandidate] = await Promise.all(
     ["seed", "winner", "stale", "fresh"].map(readScore),
   );
-  const winner = packaged
+  const winner = replaceOverdub ? expectedWinner : packaged
     ? (await replaceCandidatePackageTitleAndReissueEvidence(seed.copyBytes(), limits, title, {}, limit)).output
     : await replaceCandidateCoreTitle(seed.copyBytes(), await seed.identify(), title, limit);
   assert.deepEqual(winner.copyBytes(), expectedWinner.copyBytes());
@@ -165,8 +199,9 @@ async function checkSave() {
     const original = await openProject(seed.copyBytes(), limits);
     const updated = await openProject(winner.copyBytes(), limits);
     assert.deepEqual(original.score.original.copyBytes(), updated.score.original.copyBytes());
+    if (replaceOverdub) await verifyPeerOverdub(original, updated);
   }
-  const inspectView = packaged ? await packageViewer(seed) : artifact => tempoView(checkedCore(artifact));
+  const inspectView = packaged ? await packageViewer(seed, winner) : artifact => tempoView(checkedCore(artifact));
   const views = new WeakMap();
   async function prepare(artifact) {
     views.set(artifact, new Map([["tempo", encode(await inspectView(artifact))]]));
