@@ -2,12 +2,14 @@
 
 import argparse
 from fractions import Fraction
+from hashlib import file_digest
 from io import BytesIO
 import json
 from pathlib import Path
 from shutil import copytree
 import struct
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 from wave import Error as WaveError, open as open_wave
 
@@ -419,6 +421,50 @@ def stage_reference_capture(folder):
     return trace
 
 
+def run_capture_adapter(input_folder, output_folder, adapter, *, timeout, compare_javascript=False):
+    request_bytes = read_limited(input_folder / "request.json", 32768)
+    request = json.loads(request_bytes)
+    require(isinstance(request, dict) and request.get("profile") in tuple(PROFILES.values()),
+            "request.json: invalid capture profile")
+    rate = next(rate for rate, profile in PROFILES.items() if profile == request["profile"])
+    seed = read_limited(input_folder / ARCHIVES["seed"], LIMITS.max_archive_bytes)
+    xml = read_limited(input_folder / "tempo.musicxml", MAX_BYTES)
+    require(request == capture_request(rate, seed) and xml == SOURCE_XML,
+            "request.json: the request or its input files differ from the prepared capture")
+    expected_seed = reference_archives(rate)["seed"]
+    check_archive(open_project(seed, LIMITS), open_project(expected_seed, LIMITS), "adapter seed")
+    adapter = adapter.resolve(strict=True)
+    with adapter.open("rb") as program:
+        adapter_sha256 = file_digest(program, "sha256").hexdigest()
+    require(timeout > 0, "Adapter timeout must be positive.")
+    output_folder.mkdir()
+    command = [sys.executable, str(adapter)] if adapter.suffix.lower() == ".py" else [str(adapter)]
+    with TemporaryDirectory(prefix="ostf-tempo-adapter-") as directory:
+        inputs = Path(directory)
+        request_path = inputs / "request.json"
+        request_path.write_bytes(request_bytes)
+        (inputs / ARCHIVES["seed"]).write_bytes(seed)
+        (inputs / "tempo.musicxml").write_bytes(xml)
+        try:
+            subprocess.run([*command, str(request_path), str(output_folder.resolve())], check=True,
+                           timeout=timeout, stdout=subprocess.DEVNULL)
+        except subprocess.CalledProcessError as error:
+            raise ValueError(f"DAW adapter returned exit status {error.returncode}.") from error
+        except subprocess.TimeoutExpired as error:
+            raise ValueError(f"DAW adapter exceeded the {timeout}-second timeout.") from error
+    save_trace = output_folder / "save-trace.json"
+    review_proof = output_folder / "review-proof.json"
+    verified = verify_capture(output_folder, compare_javascript=compare_javascript,
+                              save_trace=save_trace if save_trace.exists() else None,
+                              review_proof=review_proof if review_proof.exists() else None)
+    require(verified["profile"] == request["profile"], "Adapter capture profile differs from the request.")
+    require(verified["stages"]["seed"]["ostfpSha256"] == digest(seed), "Adapter seed OSTFP differs from the prepared input.")
+    if "reviewProof" in verified:
+        require(verified["reviewProof"]["sourceSha256"] == digest(xml), "Adapter review used different MusicXML bytes.")
+    verified["adapterRun"] = {"adapterSha256": adapter_sha256, "requestSha256": digest(request_bytes)}
+    return verified
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -434,6 +480,12 @@ def main():
     self_check.add_argument("--compare-javascript", action="store_true")
     self_check.add_argument("--sample-rate", type=int, choices=PROFILES, default=RATE)
     self_check.add_argument("--output", type=Path, help="Export the verified reference files to a new folder.")
+    adapter_run = commands.add_parser("run-adapter")
+    adapter_run.add_argument("input_folder", type=Path)
+    adapter_run.add_argument("output_folder", type=Path)
+    adapter_run.add_argument("--adapter", type=Path, required=True)
+    adapter_run.add_argument("--timeout", type=int, default=900, metavar="SECONDS")
+    adapter_run.add_argument("--compare-javascript", action="store_true")
     args = parser.parse_args()
     try:
         if args.command == "prepare":
@@ -447,6 +499,9 @@ def main():
         if args.command == "verify":
             result = verify_capture(args.folder, compare_javascript=args.compare_javascript, save_trace=args.save_trace,
                                     review_proof=args.review_proof)
+        elif args.command == "run-adapter":
+            result = run_capture_adapter(args.input_folder, args.output_folder, args.adapter, timeout=args.timeout,
+                                         compare_javascript=args.compare_javascript)
         else:
             with TemporaryDirectory(prefix="ostf-daw-tempo-") as directory:
                 folder = Path(directory)

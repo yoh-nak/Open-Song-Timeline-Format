@@ -12,7 +12,8 @@ from ostf_sdk import open_project
 from check_native_region_tempo import OVERDUB_PATH, make_recording_project
 from check_daw_tempo_capture import (
     CAPTURE_FRAMES, PROFILE, PROFILES, REVIEW_PROOF_KIND, SAVE_TRACE_KIND, SOURCE_XML, capture_request, pcm_wave, read_pcm,
-    stage_reference_capture, verify_capture, verify_review_proof, verify_save_trace, write_reference_capture,
+    run_capture_adapter, stage_reference_capture, verify_capture, verify_review_proof, verify_save_trace,
+    write_reference_capture,
 )
 from review_native_region_tempo import accept_native_region_tempo, review_native_region_tempo
 from stage_ostfp_initial_tempo import LIMITS
@@ -67,6 +68,69 @@ class DawTempoCaptureTest(unittest.TestCase):
         listed = {path for row in operations if (files := row["capture"])
                   for path in (files["ostfp"], *files["stems"].values())}
         self.assertEqual(listed, {path.name for path in self.folder.iterdir() if path.suffix in (".ostfp", ".wav")})
+
+    def prepare_adapter_input(self):
+        source = self.folder / "input"
+        source.mkdir()
+        seed = (self.folder / "seed.ostfp").read_bytes()
+        (source / "seed.ostfp").write_bytes(seed)
+        (source / "tempo.musicxml").write_bytes(SOURCE_XML)
+        request = capture_request(12000, seed)
+        (source / "request.json").write_text(json.dumps(request), encoding="utf-8")
+        return source
+
+    def write_test_adapter(self, *extra_lines):
+        adapter = self.folder / "capture_adapter.py"
+        adapter.write_text(
+            "import json, sys\n"
+            "from pathlib import Path\n"
+            f"sys.path.insert(0, {str(Path(__file__).resolve().parent)!r})\n"
+            "from check_daw_tempo_capture import stage_reference_capture, write_reference_capture\n"
+            "request_path, output = map(Path, sys.argv[1:])\n"
+            "request = json.loads(request_path.read_bytes())\n"
+            "write_reference_capture(output, request['pcm']['sampleRateHz'])\n"
+            "seed = request_path.parent / request['inputs']['ostfp']['path']\n"
+            "(output / 'seed.ostfp').write_bytes(seed.read_bytes())\n"
+            "stage_reference_capture(output)\n"
+            + "".join(line + "\n" for line in extra_lines),
+            encoding="utf-8",
+        )
+        return adapter
+
+    def test_local_adapter_exercises_the_request_and_keeps_reference_label(self):
+        source = self.prepare_adapter_input()
+        adapter = self.write_test_adapter()
+        output = self.folder / "adapter-capture"
+        result = run_capture_adapter(source, output, adapter, timeout=30)
+        self.assertEqual(result["source"], "reference")
+        self.assertEqual(result["adapterRun"]["adapterSha256"], digest(adapter.read_bytes()))
+        self.assertEqual(result["adapterRun"]["requestSha256"], digest((source / "request.json").read_bytes()))
+        self.assertIn("reportedSaveTrace", result)
+        self.assertIn("reviewProof", result)
+        self.assertEqual(result["stages"]["seed"]["ostfpSha256"], digest((source / "seed.ostfp").read_bytes()))
+        with self.assertRaises(FileExistsError):
+            run_capture_adapter(source, output, adapter, timeout=30)
+
+    def test_local_adapter_success_exit_does_not_accept_a_stale_review(self):
+        source = self.prepare_adapter_input()
+        output = self.folder / "adapter-capture"
+        adapter = self.write_test_adapter(
+            "path = output / 'review-proof.json'",
+            "record = json.loads(path.read_bytes())",
+            "record['afterConflict'] = record['beforeConflict']",
+            "path.write_text(json.dumps(record), encoding='utf-8')",
+        )
+        with self.assertRaisesRegex(ValueError, "afterConflict: review-changed"):
+            run_capture_adapter(source, output, adapter, timeout=30)
+        self.assertTrue((output / "review-proof.json").is_file())
+
+    def test_rejects_changed_adapter_input_before_launch_and_leaves_output_absent(self):
+        source = self.prepare_adapter_input()
+        (source / "tempo.musicxml").write_bytes(SOURCE_XML + b"\n")
+        output = self.folder / "adapter-capture"
+        with self.assertRaisesRegex(ValueError, "the request or its input files differ"):
+            run_capture_adapter(source, output, self.folder / "missing.py", timeout=30)
+        self.assertFalse(output.exists())
 
     def submitted_trace(self):
         archives = {label: digest((self.folder / f"{label}.ostfp").read_bytes())

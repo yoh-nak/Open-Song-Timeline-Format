@@ -584,3 +584,18 @@ The new output directory contains 19 files. The five OSTFPs come from SQLite. Th
 Each captured step gives the OSTFP filename and the WAV filename for each channel ID. Use the request's PCM settings. The optional trace and review proof describe which saved states their records refer to.
 
 `request.json` には、実行する順序と各時点の出力名が入っています。競合の操作だけは出力ファイルがなく、直前に相手が保存した状態を維持します。入力のSHA-256は出力先の指定と別に記録されています。
+
+<a id="run-a-local-capture-adapter"></a>
+
+### Run a local capture adapter
+
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py run-adapter tempo-input-48k daw-capture \
+  --adapter ./my-daw-adapter.py --compare-javascript
+```
+
+The command runs the supplied Python script or local executable with two positional arguments. The first is the path to a verified copy of `request.json`, with its input files next to it. The second is the new output directory. Retain the exact input bytes as `seed.ostfp`. If the adapter writes `review-proof.json`, also include the unchanged MusicXML as `tempo.musicxml`. If it writes `save-trace.json`, the verifier checks the trace automatically.
+
+The default timeout is 900 seconds. Use `--timeout SECONDS` to change it. The report includes the adapter and request SHA-256s. The source label comes from `capture.json`. The runner has been exercised with synthetic output.
+
+指定したアダプターへ、照合済みの依頼ファイルと新しい出力先を渡します。終了後にOSTFPとWAVを検証し、保存履歴や受け入れ記録もあれば照合します。アダプターが正常終了しても、古い受け入れ記録が返れば検証は失敗します。

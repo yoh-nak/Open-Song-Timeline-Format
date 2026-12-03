@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 指定したDAWアダプターを実行し、その出力を照合
+
+developの14cde333から、準備済みの入力とSHA-256を確認してローカルアダプターへ渡し、出力されたOSTFP・WAV・任意の保存履歴と受け入れ記録を検証するコマンドを追加した。48 kHzの合成アダプターで実行し、両SDKで結果を照合した。入力が変わった場合、出力先がすでにある場合、アダプターが正常終了しても古い受け入れ記録が返った場合を拒否した。MusicXML関連64テストが通過。独立DAWは未検証で、正式リリースは保留。次は部分的な書き出しと時間切れを検証する。 [アダプターの実行と検証](../examples/sdk/musicxml-playback/README.md#run-a-local-capture-adapter)
+
 ## 外部DAW向けに操作と出力を定義した依頼を生成
 
 developのbeb009dcから、12 kHzと48 kHzの `prepare` が作る依頼に、元OSTFPとMusicXMLのSHA-256、保存競合を含む6操作、5つのOSTFPと10本のWAVのファイル名を追加した。拒否された保存には出力を求めず、Undoが相手の状態、Redoがテンポ取り込み後の状態へ戻ることを機械可読で示す。両レートで入力のダイジェストを照合し、MusicXML関連61テストが通過。次は任意の外部アダプターを起動して結果を検証する入口を追加する。独立DAWは未検証で、正式リリースは保留。 [外部アダプター向け依頼](../examples/sdk/musicxml-playback/README.md#capture-adapter-request)
