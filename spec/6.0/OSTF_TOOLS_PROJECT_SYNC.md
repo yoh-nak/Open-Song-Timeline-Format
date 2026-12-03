@@ -179,6 +179,8 @@ sequenceDiagram
     Note over New: Open the current title and check the bound WAV
 ```
 
+With `--python`, the same SQLite journal is read by an independent Python process. The two reports agree on the original receipt, current storage revision and title, current ZIP identity and bound WAV identity across all four cases.
+
 [Run the recovery example](../../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)
 
 ### Discard local edits and reload the stored OSTFP

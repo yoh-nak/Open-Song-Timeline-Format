@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 停止後のOSTFP復旧結果をJavaScriptとPythonで照合
+
+developの2575951eから、`examples/sdk/daw-extensions/reopen_shared_ostfp.py` にJavaScriptが書いた事前記録の照会を追加した。保存確定の前後で停止させ、別の管理役が保存する前後も含めた4ケースで、元の操作の確定・未確認と保存改訂、現在の曲名とSQLite改訂、ZIPとWAVのSHA-256・バイト長が両SDKで一致した。照会後も事前記録と現在の保存は同じだった。Node.js単独とPython併用のプロセス間試験が通過した。第三者DAWと通常ファイルの復旧は未検証。SDKの正式リリースは保留。次はPythonが事前記録を書いて停止し、JavaScriptが復旧する逆方向の試験を追加する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-after-the-ostfp-manager-stops)
+
 ## 管理プロセスが停止した後に音声付きOSTFPを復旧する
 
 developのdd428a29から、`examples/sdk/daw-extensions/shared-session-processes.mjs` で音声付きOSTFPの保存確定前と確定後に管理プロセスを終了させた。別のプロセスがSQLiteの事前記録を読み、元の操作が確定したかを判別した。さらに別の管理役が同じ内容を保存しても元の操作が未確認のままであることと、新しい内容を保存しても確定済みの元の記録が残ることを確認した。再読込と照会で保存先は変わらず、WAVは原本とバイト単位で一致した。CoreとOSTFPのプロセス間参照試験を実行し、Pythonを組み合わせた既存のOSTFP競合復旧も通過した。第三者DAWと通常ファイルでの復旧は未検証。SDKの正式リリースは保留。次は同じ事前記録をPythonで読み直して結果を照合する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-after-the-ostfp-manager-stops)

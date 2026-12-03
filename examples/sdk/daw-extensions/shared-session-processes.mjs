@@ -108,7 +108,12 @@ if (role === "participant") {
         const recover = () => {
           const result = runChild("interrupted-save", prefix + "recover", interruptedPath);
           assert.equal(result.status, 0, result.stderr);
-          return JSON.parse(result.stdout);
+          const report = JSON.parse(result.stdout);
+          if (prefix && role === "--python") {
+            const python = runPython(phase, ["--recover-journal", interruptedPath]);
+            assert.deepEqual(JSON.parse(python), report);
+          }
+          return report;
         };
         const recovered = recover();
         assert.equal(recovered.state, stop === "before" ? "unconfirmed" : "saved");
@@ -123,17 +128,15 @@ if (role === "participant") {
       }
     }
     console.log("PASS: Core and audio-bearing OSTFP recovered exact receipts before and after later writes; the WAV was retained");
+    if (role === "--python") {
+      console.log("PASS: Python independently agreed on all four OSTFP restart outcomes, original receipts and current ZIP/WAV identities");
+    }
     const projectPath = join(workspace, "project.sqlite");
     const resumed = startManager("ostfp-discard", projectPath);
     console.log(startManager("ostfp-reopen", projectPath, resumed));
     if (role === "--python") {
-      const verifier = fileURLToPath(new URL("./reopen_shared_ostfp.py", import.meta.url));
-      const child = spawnSync(phase, [verifier, projectPath, process.execPath, script], {
-        encoding: "utf8", input: resumed, timeout: 30_000,
-      });
-      if (child.error) throw child.error;
-      assert.equal(child.status, 0, child.stderr);
-      console.log(startManager("ostfp-reopen", projectPath, child.stdout));
+      const verified = runPython(phase, [projectPath, process.execPath, script], resumed);
+      console.log(startManager("ostfp-reopen", projectPath, verified));
     }
   } finally {
     for (const name of databases) {
@@ -143,6 +146,14 @@ if (role === "participant") {
     }
     await rmdir(workspace);
   }
+}
+
+function runPython(executable, args, input) {
+  const verifier = fileURLToPath(new URL("./reopen_shared_ostfp.py", import.meta.url));
+  const child = spawnSync(executable, [verifier, ...args], { encoding: "utf8", input, timeout: 30_000 });
+  if (child.error) throw child.error;
+  assert.equal(child.status, 0, child.stderr);
+  return child.stdout;
 }
 
 function startManager(phase, path, input) {
@@ -183,8 +194,11 @@ async function runInterruptedSave(phase, database) {
         if (after.revision === receipt.revision) assert.deepEqual(current, identity);
       }
       if (after.revision === expectedRevision) assert.deepEqual(current, await source.identify());
+      let audioIdentity;
       if (packaged) {
-        assert.deepEqual(audioOf(await inspect(after.bytes)).copyBytes(), audioOf(await inspect(source)).copyBytes());
+        const audio = audioOf(await inspect(after.bytes));
+        assert.deepEqual(audio.copyBytes(), audioOf(await inspect(source)).copyBytes());
+        audioIdentity = await audio.identify();
       }
       await project.prepare(after.bytes);
       const reopened = new ExternalOstfSession(randomUUID(), after.bytes, project.views);
@@ -196,6 +210,9 @@ async function runInterruptedSave(phase, database) {
           committedRevision: receipt?.revision,
           proposalMatchesCurrent: current.sha256 === identity.sha256 && current.byteLength === identity.byteLength,
           title: decode(subscription.view).title,
+          storageRevision: after.revision,
+          packageIdentity: current,
+          audioIdentity,
         }));
       } finally {
         reopened.close();

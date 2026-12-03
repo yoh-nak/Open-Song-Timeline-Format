@@ -43,6 +43,39 @@ def edit_title(artifact, payload):
     return sdk.replace_candidate_score_title(artifact.copy_bytes(), LIMITS, json.loads(payload.copy_bytes()))["output"]
 
 
+def recover_journal(database):
+    with closing(sdk.SqliteEfficientCheckpointStorage(database, LIMIT)) as storage:
+        record = storage.read("pending-score-save")
+        journal = json.loads(record.bytes.copy_bytes())
+        proposed = journal["identity"]
+        expected = sdk.ArtifactIdentity(proposed["sha256"], proposed["byteLength"])
+        checkpoint = storage.read(NAMESPACE)
+        receipt = storage.read_save_receipt(NAMESPACE, journal["expectedRevision"], expected, journal["operationId"])
+        current = checkpoint.bytes.identify()
+        archive = inspect(checkpoint.bytes)
+        audio = archive.resolve_resource("production.json", "productionAsset", "source-audio")
+        session = sdk.ExternalOstfSession(str(uuid4()), checkpoint.bytes, project)
+        try:
+            song = session.join("song")
+            assert song.project_revision == 1
+            report = {
+                "state": "saved" if receipt is not None else "unconfirmed",
+                "proposalMatchesCurrent": current == expected,
+                "title": json.loads(song.view.copy_bytes())["title"],
+                "storageRevision": checkpoint.revision,
+                "packageIdentity": current.as_dict(),
+                "audioIdentity": identity(audio),
+            }
+            if receipt is not None:
+                assert receipt.state == "saved"
+                report["committedRevision"] = receipt.revision
+        finally:
+            session.close()
+        assert storage.read(NAMESPACE) == checkpoint
+        assert storage.read("pending-score-save") == record
+        return report
+
+
 def run(database, witness, node, manager_script):
     assert os.getpid() != witness["managerPid"]
     with closing(sdk.SqliteEfficientCheckpointStorage(database, LIMIT)) as storage:
@@ -149,4 +182,8 @@ def run(database, witness, node, manager_script):
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run the example without Python optimization.")
-    print(json.dumps(run(Path(sys.argv[1]), json.load(sys.stdin), sys.argv[2], sys.argv[3])))
+    if sys.argv[1] == "--recover-journal":
+        result = recover_journal(Path(sys.argv[2]))
+    else:
+        result = run(Path(sys.argv[1]), json.load(sys.stdin), sys.argv[2], sys.argv[3])
+    print(json.dumps(result))

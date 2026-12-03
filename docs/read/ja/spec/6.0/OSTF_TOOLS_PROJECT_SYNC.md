@@ -95,6 +95,8 @@ JavaScriptとPythonの試験では、保存済みのパッケージ、手元の�
 
 音声付きOSTFPの保存をSQLiteが確定する直前と直後に管理プロセスを停止します。次のプロセスで元の保存記録と現在のWAVを照合します。別の操作が同じバイト列を保存しても、元の記録がなければ保存は未確認です。 [停止後の保存復旧](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-after-the-ostfp-manager-stops)
 
+`--python` を付けると、独立したPythonプロセスも同じ事前記録を読みます。別の管理役が保存する前後で、JavaScriptと判定結果が一致することを確認します。
+
 別の操作が同じOSTFPを保存しても、元の保存結果は未確認のままです。Undoは新しいプロジェクト改訂を発行するため、現行SDKの再読込条件は引き続き適用されます。
 
 管理役は現在の改訂を確認したうえで、手元の編集を明示的に破棄し、保存済みのOSTFPを読み直せます。次の保存では、再読込したパッケージと一緒に取得した保存先の改訂を使います。 [編集の破棄と再読込](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)

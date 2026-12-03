@@ -95,6 +95,8 @@ Ambos ejemplos simulan una respuesta de guardado perdida seguida de una escritur
 
 El ejemplo detiene el gestor antes y después de confirmar en SQLite un OSTFP con audio. El siguiente proceso comprueba el comprobante original y el WAV actual. Guardar los mismos bytes con otra operación deja el resultado original sin confirmar si falta su comprobante. [Recuperación tras la interrupción](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-after-the-ostfp-manager-stops)
 
+Con `--python`, un proceso de Python lee el mismo diario. Su informe coincide con el de JavaScript antes y después de que otro gestor guarde.
+
 Una escritura idéntica de otra operación deja el guardado original sin confirmar. Deshacer publica una revisión nueva y sigue sujeto a la condición de recarga.
 
 Tras revisar la revisión actual, el gestor puede descartar explícitamente los cambios locales y recargar el OSTFP guardado. El siguiente guardado usa la revisión de almacenamiento leída con el paquete. [Descartar y recargar](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)

@@ -317,6 +317,8 @@ sequenceDiagram
 
 The example stops the first manager both before and after committing a standalone Core score or an OSTFP containing audio. A later operation saving the same bytes leaves the first operation unconfirmed if its receipt is missing. An existing receipt still confirms the original Save after a later edit becomes current. Each lookup leaves storage unchanged. The restarted manager checks the bound WAV against the original fixture and opens the current title in a fresh session. [SQLite save receipt API](../../../sdk/API_REFERENCE.md#sqlite-save-receipts)
 
+Run the same command with `--python python` to read the OSTFP journal and reopen the resulting project in Python too. The reference compares both reports for the original operation and the current package before and after another manager saves.
+
 ### Read receipts across JavaScript and Python
 
 After building the TypeScript SDK, run `PYTHONPATH=sdk/python/src python examples/sdk/daw-extensions/sqlite_save_receipt.py`. On PowerShell, set `$env:PYTHONPATH = "sdk/python/src"` before running the Python script. Each binding opens the same temporary SQLite file in a separate process and verifies the receipt written by the other.
