@@ -106,7 +106,7 @@ An independent SQLite writer then wins a Save while a redone scale remains unsav
 
 The confirmed discard and reload adopts the winning storage token, preserves subscriptions and clears prior history. A fresh native proposal saves in both bindings, and saved Undo restores the winning ZIP byte for byte.
 
-Two Windows VST3 fixture instances replay the JavaScript and Python hosts' notifications and scoped views separately. The twenty-six stages agree across SDKs. Each instance captures once per committed edit, reload, Undo or Redo. Rejected operations and Saves require no capture.
+Two Windows VST3 fixture instances replay the JavaScript and Python hosts' notifications and scoped views separately. The thirty-five stages agree across SDKs. Each instance captures once per committed edit, reload, Undo or Redo. Rejected operations and Saves require no capture.
 
 A second replay delivers the scale-edit notice before the queued reload notice and repeats both. Each instance obtains its own revision-11 view once and skips the intermediate revision.
 
@@ -139,6 +139,8 @@ Both hosts also fail view projection during Undo and Redo. The failed operation 
 The Windows replay verifies no capture on either failed restoration or on its Save. Each Tool captures one view on the successful Undo and Redo retries and the subsequent Undo.
 
 Both hosts preserve the pending scale Redo after a failed VST3 velocity edit. A successful velocity edit from the same restored ZIP clears the old Redo history. The velocity change saves in both hosts, preserves the WAV and can be undone.
+
+In the nine-stage replay of the new history branch, one native Tool reads the title and one reads the selected note. Failed edit, rejected Redo and Save cause no reads. The note view shows velocity 90 at revision 21 and 100 after Undo at revision 22.
 
 The local Node.js IPC example verifies that independent editor and effect clients reject old views while retaining their read scopes. After a conditional Save, a new manager reopens the exact audio-bearing OSTFP and issues fresh subscriptions. [Independent participant example](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
 

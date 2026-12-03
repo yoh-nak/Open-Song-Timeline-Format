@@ -868,6 +868,15 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
         { trackId: track.id, clipId: clip.id }, noteIds, changes, { candidate: true });
       return prepare(candidate);
     }]]));
+    const captureBranch = async (name, previousRevision, advances) => {
+      await captureStage(name, previousRevision, advances);
+      const revision = replacement.revision;
+      assert.deepEqual(replacement.notice(notesGrant.subscriptionId, previousRevision),
+        advances ? { subscriptionId: notesGrant.subscriptionId, projectRevision: revision } : undefined);
+      const view = replacement.read(notesGrant.subscriptionId, revision);
+      await writeFile(join(nativeTrace, name + "-notes.json"), view.view.copyBytes(), { flag: "wx" });
+    };
+    await captureBranch("branch-initial", 18, false);
     const failedBranch = ByteSequence.capture(callTool(velocityRequest), limit);
     omitSectionsFromProjection = true;
     try {
@@ -879,24 +888,32 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     assert.equal(replacement.notice(notesGrant.subscriptionId, 18), undefined);
     assert.equal(replacement.revision, 18);
     assert.equal((await storage.read(storageKey)).revision, branchPoint.revision);
+    await captureBranch("branch-edit-failed", 18, false);
     assert.equal(replacement.redo(), 19);
     assert.deepEqual(replacement.exportSnapshot().artifact.copyBytes(), postUndoSave.bytes.copyBytes());
+    await captureBranch("branch-scale-redo", 18, true);
     assert.equal(replacement.undo(), 20);
     assert.deepEqual(replacement.exportSnapshot().artifact.copyBytes(), branchPoint.bytes.copyBytes());
+    await captureBranch("branch-scale-undo", 19, true);
     const newBranch = ByteSequence.capture(callTool(velocityRequest), limit);
     assert.deepEqual(newBranch.copyBytes(), failedBranch.copyBytes());
     assert.equal(await replacement.apply(notesGrant.subscriptionId, 20, "committed-velocity-branch", velocityOperation, newBranch), 21);
+    await captureBranch("branch-velocity-edit", 20, true);
     assert.throws(() => replacement.redo(),
       error => error instanceof SdkError && error.diagnostic.code === "SDK.INVALID_ARGUMENT");
     assert.equal(replacement.notice(notesGrant.subscriptionId, 21), undefined);
+    await captureBranch("branch-redo-rejected", 21, false);
     assert.equal(await replacement.save(), 21);
+    await captureBranch("branch-velocity-save", 21, false);
     const branchSaved = await storage.read(storageKey);
     const branchScore = decode(await scoreOf(branchSaved.bytes));
     assert.equal(branchScore.tracks[0].clips[1].notes[0].velocity, 90);
     assert.deepEqual(branchScore.harmony.scales, score.harmony.scales);
     await verifyPackageEdit(branchPoint.bytes, branchSaved.bytes);
     assert.equal(replacement.undo(), 22);
+    await captureBranch("branch-velocity-undo", 21, true);
     assert.equal(await replacement.save(), 22);
+    await captureBranch("branch-undo-save", 22, false);
     assert.deepEqual((await storage.read(storageKey)).bytes.copyBytes(), branchPoint.bytes.copyBytes());
     execFileSync(resolve(probe), [resolve(fixture), nativeTrace, "--redo-sync"], { stdio: "inherit", timeout: 20_000 });
     assert.deepEqual((await reopen()).bytes.copyBytes(), artifact.copyBytes());
@@ -916,6 +933,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: rejected Undo and Redo projections preserved storage and history; both retries restored the exact checkpoints");
     console.log("PASS: Windows VST3 captured only after successful Undo and Redo, once per committed revision");
     console.log("PASS: a failed VST3 velocity edit preserved the old scale Redo; the committed edit replaced the Redo branch");
+    console.log("PASS: the VST3 notes Tool read the velocity edit and its Undo; failed and rejected operations caused no reads");
     console.log("PASS: the projection failure and Saves caused no VST3 reads; retry and Undo refreshed both connected Tools once");
     console.log("PASS: both VST3 Tools captured once per committed Redo, reload, edit and Undo, and never during Save or conflict");
     console.log("PASS: delayed and duplicate reload/edit notices caused one capture at the latest revision in both VST3 Tools");

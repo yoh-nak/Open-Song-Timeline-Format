@@ -379,7 +379,7 @@ After Undo and Save at revision 8, Redo restores the scale in working revision 9
 
 The host rejects an ordinary reload of the unsaved project and a discard approval for revision 8. With explicit approval for revision 9, it adopts the stored package at project revision 10, keeps the subscriptions and clears the old Undo and Redo history. The host saves a fresh VST3 proposal against the adopted storage token and verifies that the external title and WAV survive. Undo and Save restore the exact external ZIP.
 
-In the Windows reference replay, separate VST3 instances follow the title and harmony views recorded independently by the JavaScript and Python hosts. All twenty-six stages agree on the revision, notice and parsed JSON values. Each instance captures one view at attachment and one per committed Redo, confirmed reload, edit and Undo. Failed operations and Saves cause no additional capture in either instance.
+In the Windows reference replay, separate VST3 instances follow views recorded independently by the JavaScript and Python hosts. All thirty-five stages agree on the revision, notice and parsed JSON values. Each instance captures one view at attachment and one per committed Redo, confirmed reload, edit and Undo. Failed operations and Saves cause no additional capture in either instance.
 
 The replay also queues the reload notice at revision 10 until the scale edit at revision 11 is ready. Each Tool receives revision 11 first and captures its own revision-11 view once. An older notice and repeats of the latest notice leave that view in place.
 
@@ -412,6 +412,8 @@ Undo and Redo must publish all authorized views before moving a history entry. T
 In the replay, each active VST3 Tool keeps its last view through the failed Undo and failed Redo. It captures once for each successful restoration at revisions 16, 17 and 18. Saving each restored package causes no additional capture.
 
 The hosts also verify a new edit after Undo. At revision 18, a VST3 velocity proposal fails because the host cannot project all views. The previous scale still Redoes at revision 19. Undo returns to the same checkpoint at revision 20. A new velocity proposal then lowers the selected note from 100 to 90 at revision 21. The old scale can no longer be redone, and Undo of the velocity edit restores the exact checkpoint at revision 22.
+
+The nine stages of this branch are replayed with one title Tool and one selected-note Tool. The selected note's view stays at velocity 100 until revision 21, shows 90 through the rejected scale Redo and Save, and returns to 100 at revision 22. The Tool captures once per committed revision, including scale Redo and Undo where the selected note's velocity happens to stay the same.
 
 ```mermaid
 sequenceDiagram

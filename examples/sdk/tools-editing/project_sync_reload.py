@@ -633,10 +633,19 @@ def verify_reconnected_proposal(source, output, node):
 
             notes_grant = replacement.join("notes", {"edit-note-velocity": change_velocity})
 
+            def capture_branch(name, previous_revision, advances):
+                capture_stage(name, previous_revision, advances)
+                current = replacement.revision
+                expected = {"subscriptionId": notes_grant.subscription_id, "projectRevision": current} if advances else None
+                assert replacement.notice(notes_grant.subscription_id, previous_revision) == expected
+                view = replacement.read(notes_grant.subscription_id, current)
+                (trace / f"{name}-notes.json").write_bytes(view.view.copy_bytes())
+
             def apply_velocity(project_revision, proposal_id):
                 return replacement.apply(notes_grant.subscription_id, project_revision, proposal_id,
                                          "edit-note-velocity", sdk.ByteSequence.capture(velocity_proposal, LIMIT))
 
+            capture_branch("branch-initial", 18, False)
             omit_sections_from_projection = True
             try:
                 expect_sdk_error("SDK.INVALID_ARGUMENT", lambda: apply_velocity(18, "failed-velocity-branch"))
@@ -645,20 +654,28 @@ def verify_reconnected_proposal(source, output, node):
             assert replacement.notice(notes_grant.subscription_id, 18) is None
             assert replacement.export_snapshot() == (18, branch_point.bytes)
             assert storage.read(NAMESPACE) == branch_point
+            capture_branch("branch-edit-failed", 18, False)
             assert replacement.redo() == 19
             assert replacement.export_snapshot() == (19, post_undo_save.bytes)
+            capture_branch("branch-scale-redo", 18, True)
             assert replacement.undo() == 20
             assert replacement.export_snapshot() == (20, branch_point.bytes)
+            capture_branch("branch-scale-undo", 19, True)
             assert apply_velocity(20, "committed-velocity-branch") == 21
+            capture_branch("branch-velocity-edit", 20, True)
             expect_sdk_error("SDK.INVALID_ARGUMENT", replacement.redo)
             assert replacement.notice(notes_grant.subscription_id, 21) is None
+            capture_branch("branch-redo-rejected", 21, False)
             assert replacement.save() == 21
+            capture_branch("branch-velocity-save", 21, False)
             branch_saved = storage.read(NAMESPACE)
             branch_score = json.loads(sdk.inspect_native_ostfp_candidate(branch_saved.bytes.copy_bytes(), LIMITS).score.original.copy_bytes())
             assert branch_score["tracks"][0]["clips"][1]["notes"][0]["velocity"] == 90
             assert branch_score["harmony"]["scales"] == score["harmony"]["scales"]
             assert replacement.undo() == 22
+            capture_branch("branch-velocity-undo", 21, True)
             assert replacement.save() == 22
+            capture_branch("branch-undo-save", 22, False)
             assert storage.read(NAMESPACE).bytes == branch_point.bytes
             for name, package in (("python-reconnected-saved.ostfp", saved.bytes),
                                   ("python-reconnected-undo.ostfp", restored.bytes),

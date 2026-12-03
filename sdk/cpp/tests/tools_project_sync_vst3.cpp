@@ -703,6 +703,47 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
         replay(Replay::revokeHarmony);
         replay(Replay::ordered, true);
         replay(Replay::revokeHarmony, true);
+
+        const Stage branchStages[] = {
+            {"branch-initial", 18, 0}, {"branch-edit-failed", 18, 0},
+            {"branch-scale-redo", 19, 19}, {"branch-scale-undo", 20, 20},
+            {"branch-velocity-edit", 21, 21}, {"branch-redo-rejected", 21, 0},
+            {"branch-velocity-save", 21, 0}, {"branch-velocity-undo", 22, 22},
+            {"branch-undo-save", 22, 0},
+        };
+        Source branchSources[2];
+        int branchCaptures = 1;
+        const auto initialNotes = readFixture(directory / "branch-initial-notes.json");
+        const auto editedNotes = readFixture(directory / "branch-velocity-edit-notes.json");
+        assert(initialNotes != editedNotes);
+        for (const auto& stage : branchStages) {
+            const std::string name(stage.name);
+            assert(readRevision(directory / (name + "-revision.txt")) == stage.revision);
+            const auto notice = readRevision(directory / (name + "-notice.txt"), true);
+            assert(notice == stage.notice);
+            branchSources[0].json = readFixture(directory / (name + "-title.json"));
+            branchSources[1].json = readFixture(directory / (name + "-notes.json"));
+            assert(branchSources[1].json == (stage.revision == 21 ? editedNotes : initialNotes));
+            for (int index = 0; index < 2; ++index) {
+                auto& source = branchSources[index];
+                source.revision = stage.revision;
+                if (name == "branch-initial") {
+                    assert(routers[index].attach(&source) == kResultOk);
+                } else if (notice) {
+                    assert(routers[index].deliver(routers[index].stamp(notice)) == kResultOk);
+                }
+            }
+            if (notice) ++branchCaptures;
+            check(branchSources[0], branchSources[1]);
+            check(branchSources[0], branchSources[1]);
+            for (const auto& source : branchSources) {
+                assert(source.captures == branchCaptures);
+                assert(source.requestedRevision == (stage.revision == 18 ? 1 : stage.revision));
+            }
+        }
+        for (int index = 0; index < 2; ++index) {
+            assert(routers[index].attach(nullptr) == kResultOk && branchSources[index].refs == 1);
+        }
     }
     for (int index = 0; index < 2; ++index) {
         assert(routers[index].attach(nullptr) == kResultOk);
