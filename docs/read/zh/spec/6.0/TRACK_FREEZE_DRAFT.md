@@ -73,3 +73,5 @@ flowchart LR
 开发版 SDK 能检查内嵌的 PCM WAVE，并根据宿主提供的 WAV 生成冻结候选 OSTFP。生成解冻候选时，仅移除指定记录，同时保留 WAV、当前混音器设置和其他冻结记录。渲染、播放和有条件的保存由宿主负责。 [解冻候选示例](../../../../examples/sdk/track-freeze/README.md#stage-an-unfreeze)
 
 Node.js 和 Python 参考宿主通过 SQLite 保存并重新打开 OSTFP。发生保存冲突时保留先提交的项目，撤销会恢复上一个 ZIP。单音频区域的测试检查推子前采样来自哪个 WAV。 [参考宿主示例](../../../../examples/sdk/track-freeze/README.md#save-and-undo-in-a-reference-host)
+
+MIDI 参考宿主使用测试乐器和插入效果，对比冻结前后的 36 万个 PCM 帧。冻结时降低推子，推子后发送随之降低，推子前发送保持原电平。解冻会恢复乐器和插入效果，并保留新的推子电平。两个 SDK 均可读取已保存的发送取样点。实际 DAW 和插件的播放尚待验证。 [信号流程和测量结果](../../../../../examples/sdk/track-freeze/README.md#follow-a-midi-freeze-through-two-sends)

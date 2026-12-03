@@ -138,3 +138,33 @@ flowchart LR
 With the TypeScript build and Python SDK available, run `python examples/sdk/track-freeze/check-host.py`. The Node.js and Python reference hosts each open a temporary SQLite project and apply the draft operations through `ExternalOstfSession`. After each Save a separate connection reads the stored OSTFP and its receipt. The test changes the gain while frozen, then makes a second writer win a competing Save. The failed unfreeze creates no receipt and preserves that writer's stored project. After explicit reload, unfreeze retains the winning gain. One Undo restores the exact frozen ZIP.
 
 The reference audio path covers the single region in `two-sends.ostfp`. The test render has a different PCM sample at the same frame. The reader selects one input before the mixer and reports that sample, the selected asset and the saved gain for each phase. The hosts compare these observations and the saved ZIP digests. This exercise runs against a stored audio fixture. Native DAW playback and real plug-in rendering remain separate integration work.
+
+## Follow a MIDI freeze through two sends
+
+```mermaid
+flowchart LR
+    Notes["Core notes"] --> Instrument["Test instrument"]
+    Instrument --> Insert["Test insert"]
+    Insert --> Pick{"One pre-fader input"}
+    WAV["Bound freeze WAV"] --> Pick
+    Pick --> Pre["Pre-fader send"]
+    Pick --> Fader["Track fader"]
+    Fader --> Post["Post-fader send"]
+    Pre --> Bus["Parallel bus"]
+    Post --> Bus
+    Bus --> Master["Master"]
+    Fader --> Master
+```
+
+Run `python examples/sdk/track-freeze/check-signal.py` with the same TypeScript build and Python SDK. A reference host turns the saved notes into PCM with a deterministic oscillator and a one-sample echo insert. It freezes the selected MIDI track, decodes the bound WAV and compares all 360,000 pre-fader samples. The frozen path runs neither fixture processor. Unfreeze restores both processors in their saved order and preserves the lowered fader.
+
+At frame 1, the example measures the selected track's contribution in PCM sample units. Both sends have fixed gain. The bus and master are at unity.
+
+| Stage | Pre-fader send | Post-fader send | Master contribution |
+|---|---:|---:|---:|
+| Live | 1920 | 1920 | 7680 |
+| Frozen | 1920 | 1920 | 7680 |
+| Frozen, fader halved | 1920 | 960 | 4800 |
+| Unfrozen, fader still halved | 1920 | 960 | 4800 |
+
+The example also checks that the JavaScript SDK reports the same saved send taps, including the disabled audio send, while output edges have no tap. The signal model is a Python reference host. The separate SQLite example above covers revision-checked Save and Undo.

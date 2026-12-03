@@ -2881,6 +2881,11 @@ def _playback_routing_at(
         link.id: link for device in portable if device.routing is not None for link in device.routing.sidechains
     }
     issues = {issue.path for issue in declared.issues}
+    send_taps = {
+        (channel_id, send["id"]): send.get("preFader")
+        for channel_id, channel in index.channels.items()
+        for send in _records(channel.get("sends", []))
+    }
     edges: list[OstfpPlaybackRouteAt] = []
     incoming: dict[str, list[str]] = {}
     for edge in declared.edges:
@@ -2912,6 +2917,9 @@ def _playback_routing_at(
             if edge.kind == "send":
                 assert edge.id is not None
                 enabled = flag("send", edge.id, "enabled", {"enabled": edge.enabled})
+                pre_fader = send_taps.get((edge.source_channel_id, edge.id))
+                if type(pre_fader) is bool:
+                    tap_point = "preFader" if pre_fader else "postFader"
             else:
                 enabled = True
             gate = "disabled" if not enabled else "muted" if muted else "passes"

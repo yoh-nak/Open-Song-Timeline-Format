@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## MIDIフリーズと2種類のセンドの信号を検証
+
+developの06b16bc6から、TypeScript/JavaScriptとPythonの再生経路検査が、保存されたプリ／ポストフェーダーのセンドを返すよう修正した。Pythonの参照ホストはテスト音源とインサートで作った36万PCMフレームとフリーズWAVを照合した。フリーズ中は2つの処理を通さず、フェーダーを半分にしてもプリのセンドは1920のまま、ポストは1920から960に下がった。解除後は両処理を復帰し、フェーダー値を保持した。JavaScriptでも各段階のセンド設定を照合した。既存のフリーズ50ケース、SQLite参照ホストの6段階、Pythonのバイト処理55件を再検証した。実DAWの信号・プラグイン処理は未検証。次は参照例を基準に実ホストの音声、保存、Undoを採取する。実ホストでの採取には対応アダプターが必要。正式リリースは保留。 [信号経路と再現手順](../examples/sdk/track-freeze/README.md#follow-a-midi-freeze-through-two-sends)
+
 ## 参照ホストでフリーズの条件付き保存・Undoと音声選択を検証
 
 developの55f769fbから、`examples/sdk/track-freeze/check-host.py` とNode.js参照ホストを追加した。SQLiteの保存結果と操作記録を別接続で確認し、両SDKで6つの保存時点の内容が一致した。競合した解除の保存は既存ZIPを上書きせず、開き直した後の解除は先に確定したゲインを保持した。Undoで直前のZIPをバイト単位で復元した。単一オーディオリージョンの実行例では、フリーズ中だけレンダー音声のPCMサンプルをフェーダー前で取得した。既存の50ケースも通過した。実DAWの音声出力・プラグイン処理とMIDIの再生は未検証。次は音源・インサート・センドを含む再生経路を検証する。正式リリースは保留。 [参照ホストの実行例](../examples/sdk/track-freeze/README.md#save-and-undo-in-a-reference-host)

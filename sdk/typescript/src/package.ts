@@ -2576,6 +2576,9 @@ function playbackRoutingAt(
     for (const link of device.routing?.sidechains ?? []) portablePorts.set(link.id, link);
   }
   const issues = new Set(declared.issues.map((issue) => issue.path));
+  const sendTaps = new Map([...index.channels].map(([id, channel]) => [
+    id, new Map(records(channel.sends === undefined ? [] : channel.sends).map((send) => [send.id, send.preFader])),
+  ]));
   const edges: OstfpPlaybackRouteAt[] = [];
   const incoming = new Map<string, string[]>();
   for (const edge of declared.edges) {
@@ -2601,6 +2604,10 @@ function playbackRoutingAt(
       } else gate = "unresolved";
     } else {
       const override = edge.kind === "send" ? flag("send", edge.id!, "enabled", { enabled: edge.enabled }) : true;
+      if (edge.kind === "send") {
+        const preFader = sendTaps.get(edge.sourceChannelId)?.get(edge.id);
+        if (typeof preFader === "boolean") tapPoint = preFader ? "preFader" : "postFader";
+      }
       gate = !override ? "disabled" : muted ? "muted" : "passes";
       if (gate === "passes") {
         const from = incoming.get(edge.targetChannelId) ?? [];

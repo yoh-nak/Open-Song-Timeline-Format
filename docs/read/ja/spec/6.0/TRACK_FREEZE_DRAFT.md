@@ -73,3 +73,5 @@ Core、Lite、公開済みのProduction Sessionスキーマには変更を加え
 開発版SDKでは、保存済みのWAVを検査し、ホストが生成したWAVからフリーズの保存候補を作れます。フリーズ解除では対象の記録だけを外し、WAV、現在のミキサー設定、ほかのフリーズを保持します。実際の条件付き保存、レンダリング、再生はホストが担当します。 [解除の作成例](../../../../examples/sdk/track-freeze/README.md#stage-an-unfreeze)
 
 Node.jsとPythonの参照ホストは、SQLiteに条件付きで保存し、別接続で開き直します。保存が競合した場合は先に確定したZIPを保持し、Undoでは直前のZIPを復元します。音声リージョンが一つのテストデータで、フェーダーに入る音が元のWAVとフリーズWAVのどちらかを確認します。 [参照ホストの実行例](../../../../examples/sdk/track-freeze/README.md#save-and-undo-in-a-reference-host)
+
+MIDIの参照ホストでは、テスト音源とインサートで生成したPCMとフリーズWAVの36万フレームを照合しました。フリーズ中にフェーダーを下げるとポストフェーダーのセンドが下がり、プリフェーダーのセンドは同じレベルを維持します。解除すると音源とインサートが復帰し、変更したフェーダー値も保持されます。両SDKでセンドの保存設定を取得できます。実DAWとプラグインでの再生は未検証です。 [信号経路の図解と測定結果](../../../../../examples/sdk/track-freeze/README.md#follow-a-midi-freeze-through-two-sends)
