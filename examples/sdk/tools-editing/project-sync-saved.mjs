@@ -917,17 +917,26 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
       notices: { title: replacement.notice(title.subscriptionId, 20), notes: replacement.notice(notesGrant.subscriptionId, 20) },
     };
     const reopener = fileURLToPath(new URL("./project-sync-reopen.mjs", import.meta.url));
-    const branchReport = JSON.parse(execFileSync(process.execPath, [reopener, database, storageKey], {
+    const readBranch = (command, args) => JSON.parse(execFileSync(command, [...args, database, storageKey], {
       input: JSON.stringify(branchWitness), encoding: "utf8", timeout: 20_000,
     }));
-    assert.equal(branchReport.storageRevision, branchSaved.revision);
-    assert.deepEqual(branchReport.packageIdentity, await branchSaved.bytes.identify());
-    assert.deepEqual(branchReport.audioIdentity, await branchAudio.identify());
-    for (const [scope, notice] of Object.entries(branchWitness.notices)) {
-      assert.notEqual(branchReport.subscriptions[scope].id, notice.subscriptionId);
-      assert.equal(branchReport.subscriptions[scope].revision, 1);
-      assert.deepEqual(branchReport.subscriptions[scope].value, decode(replacement.read(notice.subscriptionId, 21).view));
+    const branchReports = [readBranch(process.execPath, [reopener])];
+    if (python) {
+      const pythonReader = fileURLToPath(new URL("./project_sync_reload.py", import.meta.url));
+      branchReports.push(readBranch(python, [pythonReader, "--reopen-velocity"]));
     }
+    const [branchIdentity, branchAudioIdentity] = await Promise.all([branchSaved.bytes.identify(), branchAudio.identify()]);
+    for (const report of branchReports) {
+      assert.equal(report.storageRevision, branchSaved.revision);
+      assert.deepEqual(report.packageIdentity, branchIdentity);
+      assert.deepEqual(report.audioIdentity, branchAudioIdentity);
+      for (const [scope, notice] of Object.entries(branchWitness.notices)) {
+        assert.notEqual(report.subscriptions[scope].id, notice.subscriptionId);
+        assert.equal(report.subscriptions[scope].revision, 1);
+        assert.deepEqual(report.subscriptions[scope].value, decode(replacement.read(notice.subscriptionId, 21).view));
+      }
+    }
+    assert.equal((await storage.read(storageKey)).revision, branchSaved.revision);
     assert.equal(replacement.undo(), 22);
     await captureBranch("branch-velocity-undo", 21, true);
     assert.equal(await replacement.save(), 22);
@@ -984,6 +993,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
       await compareOstfpMembers(pythonPostUndo, postUndoSave.bytes, "fresh proposal after byte-exact Undo");
       const pythonBranch = ByteSequence.capture(await readFile(join(workspace, "python-redo-velocity-branch.ostfp")), limit);
       await compareOstfpMembers(pythonBranch, branchSaved.bytes, "new velocity edit after Undo");
+      console.log("PASS: independent JavaScript and Python readers each reopened the other SDK's saved velocity branch");
       const pythonTrace = join(workspace, "redo-sync-python");
       const files = (await readdir(nativeTrace)).sort();
       assert.deepEqual((await readdir(pythonTrace)).sort(), files);

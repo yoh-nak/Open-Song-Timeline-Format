@@ -181,4 +181,6 @@ La vista VST3 de la nota lee velocidad 90 al confirmarse la edición y 100 tras 
 
 Un proceso independiente abre el OSTFP guardado, verifica la nota y el WAV, y emite nuevas suscripciones. Descarta los avisos de la sesión que guardó el archivo.
 
+JavaScript y Python abren el paquete guardado por el otro SDK. Ambos leen el mismo título y la misma nota, y cotejan las identidades del ZIP y del WAV.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

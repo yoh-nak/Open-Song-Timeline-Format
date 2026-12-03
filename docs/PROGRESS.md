@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存済みのベロシティ編集を別のSDKで開き直す
+
+developの80e8425fから、JavaScriptで保存したOSTFPを独立したPythonプロセスで開き、Pythonで保存したOSTFPを独立したJavaScriptプロセスで開く検証を追加した。双方向で曲名、選択ノートのベロシティ90、ZIPとWAVの識別情報、SQLiteの保存改訂が一致した。開き直した各ホストはプロジェクト改訂1の購読を発行し、保存元の読み取り要求と改訂21の通知を拒否した。保存先への書き込みは発生しなかった。Windows VST3のCore単体と音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は独立ホストのビューをWindows VST3に渡し、新しい接続で旧通知による取得が発生しないことを確かめる。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## ベロシティ編集済みのOSTFPを独立ホストで開き直す
 
 developの49b116c2から、新しいNode.jsホストが同じSQLiteの保存先を別プロセスで開く参照試験を追加した。元のホストが作業セッションを開いている間も、新しいホストは改訂1から曲名と選択ノートを購読し、改訂21の旧ホストの通知と読み取り要求を拒否した。ベロシティ90、OSTFPとWAVの識別情報、保存先の改訂が一致した。新しいホストにUndo・Redo履歴は引き継がれず、読み込みは保存先を更新しなかった。Windows VST3の音声付きOSTFP試験が通過した。第三者DAWは未検証。正式リリースは保留。次は保存と再読込を別々のSDKで行う。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

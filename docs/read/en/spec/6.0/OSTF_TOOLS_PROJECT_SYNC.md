@@ -174,4 +174,6 @@ The VST3 note view reads velocity 90 after the committed edit and 100 after its 
 
 An independent process opens the saved OSTFP, verifies the note and WAV, and issues new subscriptions. It ignores notices from the saving host's session.
 
+JavaScript and Python each reopen the package saved by the other SDK. Both read the same title and note and verify the ZIP and WAV identities.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

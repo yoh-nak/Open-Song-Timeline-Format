@@ -3,9 +3,11 @@
 from contextlib import closing
 from dataclasses import replace
 import json
+from os import getpid
 from pathlib import Path
 from subprocess import run as run_process
 import sys
+from uuid import uuid4
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "sdk/python/src"))
 import ostf_sdk as sdk
@@ -41,6 +43,45 @@ def expect_sdk_error(code, action):
         assert error.diagnostic.code == code
     else:
         raise AssertionError(f"Expected {code}")
+
+
+def reopen_velocity(database, key, witness):
+    assert getpid() != witness["previousPid"]
+    with closing(sdk.SqliteEfficientCheckpointStorage(database, LIMIT)) as storage:
+        checkpoint = storage.read(key)
+        assert checkpoint.revision == witness["storageRevision"]
+        archive = sdk.inspect_native_ostfp_candidate(checkpoint.bytes.copy_bytes(), LIMITS)
+        audio = archive.resolve_resource("production.json", "productionAsset", "source-audio")
+        score = json.loads(archive.score.original.copy_bytes())
+        track = next(item for item in score["tracks"] if item["id"] == witness["trackId"])
+        clip = next(item for item in track["clips"] if item["id"] == witness["clipId"])
+        note = next(item for item in clip["notes"] if item["id"] == witness["noteId"])
+        views = {"title": encode({"title": score["song"]["title"]}), "notes": encode({"notes": [note]})}
+        session = sdk.ExternalOstfSession(str(uuid4()), checkpoint.bytes, lambda _: views)
+        try:
+            subscriptions = {}
+            for scope, former in witness["notices"].items():
+                snapshot = session.join(scope)
+                assert snapshot.project_revision == 1 and snapshot.subscription_id != former["subscriptionId"]
+                client = sdk.ProjectSyncClient(snapshot)
+                assert not client.notify(former) and client.read_request() is None
+                stale(lambda: session.read(former["subscriptionId"], 1))
+                subscriptions[scope] = {
+                    "id": snapshot.subscription_id,
+                    "revision": snapshot.project_revision,
+                    "value": json.loads(client.snapshot.view.copy_bytes()),
+                }
+            expect_sdk_error("SDK.INVALID_ARGUMENT", session.undo)
+            expect_sdk_error("SDK.INVALID_ARGUMENT", session.redo)
+            assert storage.read(key) == checkpoint
+            return {
+                "storageRevision": checkpoint.revision,
+                "packageIdentity": checkpoint.bytes.identify().as_dict(),
+                "audioIdentity": audio.identify().as_dict(),
+                "subscriptions": subscriptions,
+            }
+        finally:
+            session.close()
 
 
 def run(source, output):
@@ -672,6 +713,29 @@ def verify_reconnected_proposal(source, output, node):
             branch_score = json.loads(sdk.inspect_native_ostfp_candidate(branch_saved.bytes.copy_bytes(), LIMITS).score.original.copy_bytes())
             assert branch_score["tracks"][0]["clips"][1]["notes"][0]["velocity"] == 90
             assert branch_score["harmony"]["scales"] == score["harmony"]["scales"]
+            archive = sdk.inspect_native_ostfp_candidate(branch_saved.bytes.copy_bytes(), LIMITS)
+            audio = archive.resolve_resource("production.json", "productionAsset", "source-audio")
+            notices = {
+                "title": replacement.notice(title.subscription_id, 20),
+                "notes": replacement.notice(notes_grant.subscription_id, 20),
+            }
+            witness = {
+                "previousPid": getpid(), "storageRevision": branch_saved.revision,
+                "trackId": track["id"], "clipId": clip["id"], "noteId": note_ids[0], "notices": notices,
+            }
+            reopener = Path(__file__).with_name("project-sync-reopen.mjs")
+            opened = json.loads(run_process(
+                [node, str(reopener), str(database), NAMESPACE],
+                input=json.dumps(witness), capture_output=True, encoding="utf-8", timeout=20, check=True,
+            ).stdout)
+            assert opened["storageRevision"] == branch_saved.revision
+            assert opened["packageIdentity"] == branch_saved.bytes.identify().as_dict()
+            assert opened["audioIdentity"] == audio.identify().as_dict()
+            for scope, notice in notices.items():
+                observed = opened["subscriptions"][scope]
+                assert observed["revision"] == 1 and observed["id"] != notice["subscriptionId"]
+                assert observed["value"] == json.loads(replacement.read(notice["subscriptionId"], 21).view.copy_bytes())
+            assert storage.read(NAMESPACE) == branch_saved
             assert replacement.undo() == 22
             capture_branch("branch-velocity-undo", 21, True)
             assert replacement.save() == 22
@@ -693,7 +757,9 @@ def verify_reconnected_proposal(source, output, node):
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run the example without Python optimization.")
-    if sys.argv[1] == "--native-proposal":
+    if sys.argv[1] == "--reopen-velocity":
+        print(json.dumps(reopen_velocity(Path(sys.argv[2]), sys.argv[3], json.load(sys.stdin))))
+    elif sys.argv[1] == "--native-proposal":
         verify_reconnected_proposal(Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4])
     else:
         run(Path(sys.argv[1]), Path(sys.argv[2]))

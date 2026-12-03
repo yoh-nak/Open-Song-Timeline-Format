@@ -417,6 +417,8 @@ The nine stages of this branch are replayed with one title Tool and one selected
 
 An independent reference host also opens the saved velocity edit directly from SQLite before the saving host undoes it. The reopened host starts its own title and note subscriptions at revision 1. It checks the saved note and resolved WAV, rejects the preceding project's subscription IDs, and keeps the SQLite revision unchanged.
 
+The reciprocal cross-SDK run uses an independent Python reader for the JavaScript save and an independent JavaScript reader for the Python save. Both confirm the stored archive and resolved WAV identities and receive identical scoped title and note values.
+
 ```mermaid
 sequenceDiagram
     participant Host as OSTF host

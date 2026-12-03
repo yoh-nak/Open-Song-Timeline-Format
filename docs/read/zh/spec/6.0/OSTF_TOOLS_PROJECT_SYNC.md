@@ -181,4 +181,6 @@ JavaScript 和 Python 客户端还会拒绝其他订阅的修订 14 回复。收
 
 独立进程打开已保存的 OSTFP，核对音符和 WAV 并建立新订阅。保存方会话发来的通知会被拒绝。
 
+JavaScript 和 Python 各自打开由另一 SDK 保存的项目。两者读取相同的标题和音符，并核对 ZIP 和 WAV 的标识。
+
 指定 `--python` 后，Python 编辑期间，另一个 JavaScript 管理器先保存。Python 的旧修订保存被拒绝后，显式放弃并重新加载，再按新修订保存。新的 JavaScript 管理器核对 ZIP、未变的 WAV、三次成功的保存回执，并确认被拒绝的操作没有回执。
