@@ -35,7 +35,7 @@ def recorded_wav(sample_rate=SAMPLE_RATE):
 
 
 def make_recording_project(bpm, wav, *, crop=False, later_tempos=(), keep_mark=False, second_recording=False,
-                           overdub_wave=None):
+                           overdub_wave=None, overdub_start=1440):
     """Author the bracketed examples independently of the tempo importer."""
     def setup_score(score):
         score["timeline"]["duration"] = 1920
@@ -62,7 +62,7 @@ def make_recording_project(bpm, wav, *, crop=False, later_tempos=(), keep_mark=F
             production["channels"].append({**production["channels"][-1], "id": "overdub"})
             production["audioRegions"].append({
                 **production["audioRegions"][0], "id": "overdub-region", "channelId": "overdub",
-                "startTick": 1440, "durationTicks": 480, "sourceStartFrame": 1000, "sourceFrameCount": 4000,
+                "startTick": overdub_start, "durationTicks": 480, "sourceStartFrame": 1000, "sourceFrameCount": 4000,
             })
         if overdub_wave is not None:
             production["assets"].append({

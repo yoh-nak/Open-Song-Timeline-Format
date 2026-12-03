@@ -36,7 +36,7 @@ WindowsのWALモード参照試験では、ベロシティ保存後の再読込�
 
 MIDI 2.0、表現制御、DAWproject、MusicXML、楽譜記号、プラグイン状態を6枚で図示した。楽譜記号を保持し、再生値の生成過程を記録する変換設計を追加した。
 
-MusicXML 4.0のサンプルで3種類の記号を照合し、単体Coreと静的ルーティングのOSTFPの条件付き保存を両SDKで検証した。単一のネイティブ録音と異なるWAVを持つ複数録音の両方で、録音途中の後続テンポ、保存競合、再適用、Undo・Redo、SQLiteの保存記録をPythonとJavaScriptで照合した。2本目のWAVを差し替える競合では、再確認とUndoが相手のWAVを保持した。次は素材を保持したまま録音の配置を変える競合を検証する。 [WAV差し替えとの競合](../examples/sdk/musicxml-playback/README.md#multiple-recordings-replacement)
+MusicXML 4.0のサンプルで3種類の記号を照合し、単体Coreと静的ルーティングのOSTFPの条件付き保存を両SDKで検証した。単一のネイティブ録音と異なるWAVを持つ複数録音の両方で、録音途中の後続テンポ、保存競合、再適用、Undo・Redo、SQLiteの保存記録をPythonとJavaScriptで照合した。相手がWAVを差し替えるケースと、同じWAVで配置を移動するケースも検証した。次は実DAWから得た保存チェックポイントとチャンネル別の出音を検証する手順を作る。 [録音の移動との競合](../examples/sdk/musicxml-playback/README.md#multiple-recordings-move)
 
 [変換と再生の設計](guides/ja/score.md#format-exchange)
 

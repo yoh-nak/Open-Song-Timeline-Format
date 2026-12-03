@@ -16,7 +16,8 @@ const operation = "import-opening-tempo";
 const title = "Title saved by the other editor";
 const directory = process.argv[2];
 const replaceOverdub = process.argv[3] === "--reviewed-wav-replacement-ostfp";
-const multiple = replaceOverdub || process.argv[3] === "--reviewed-recordings-ostfp";
+const moveOverdub = process.argv[3] === "--reviewed-region-move-ostfp";
+const multiple = replaceOverdub || moveOverdub || process.argv[3] === "--reviewed-recordings-ostfp";
 const reviewed = multiple || process.argv[3] === "--reviewed-ostfp";
 const packaged = reviewed || process.argv[3] === "--ostfp";
 const limits = { maxArchiveBytes: limit, maxExpandedBytes: limit, maxMembers: 32 };
@@ -51,13 +52,18 @@ async function verifyPeerOverdub(original, peer) {
   assert.deepEqual(afterAudio.copyBytes(), Uint8Array.from(expectedAudio));
   const [beforeIdentity, afterIdentity] = await Promise.all([beforeAudio.identify(), afterAudio.identify()]);
   assert.notEqual(beforeIdentity.sha256, afterIdentity.sha256);
+  const expectedManifest = decode(original.readMember("manifest.json"));
+  expectedManifest.assets.find(({ path }) => path === overdubPath).sha256 = afterIdentity.sha256;
+  await verifyPeerProduction(original, peer, expectedManifest,
+    original => original.replace(beforeIdentity.sha256, afterIdentity.sha256));
+}
+
+async function verifyPeerProduction(original, peer, expectedManifest, replaceProductionToken) {
   const productionPath = "mix/routing.json";
   const beforeProduction = original.readMember(productionPath);
   const afterProduction = peer.readMember(productionPath);
   assert.equal(Buffer.from(afterProduction.copyBytes()).toString(),
-    Buffer.from(beforeProduction.copyBytes()).toString().replace(beforeIdentity.sha256, afterIdentity.sha256));
-  const expectedManifest = decode(original.readMember("manifest.json"));
-  expectedManifest.assets.find(({ path }) => path === overdubPath).sha256 = afterIdentity.sha256;
+    replaceProductionToken(Buffer.from(beforeProduction.copyBytes()).toString()));
   expectedManifest.documents.find(({ path }) => path === productionPath).sha256 = (await afterProduction.identify()).sha256;
   assert.deepEqual(decode(peer.readMember("manifest.json")), expectedManifest);
 }
@@ -191,7 +197,7 @@ async function checkSave() {
   const [seed, expectedWinner, staleCandidate, freshCandidate] = await Promise.all(
     ["seed", "winner", "stale", "fresh"].map(readScore),
   );
-  const winner = replaceOverdub ? expectedWinner : packaged
+  const winner = replaceOverdub || moveOverdub ? expectedWinner : packaged
     ? (await replaceCandidatePackageTitleAndReissueEvidence(seed.copyBytes(), limits, title, {}, limit)).output
     : await replaceCandidateCoreTitle(seed.copyBytes(), await seed.identify(), title, limit);
   assert.deepEqual(winner.copyBytes(), expectedWinner.copyBytes());
@@ -200,6 +206,10 @@ async function checkSave() {
     const updated = await openProject(winner.copyBytes(), limits);
     assert.deepEqual(original.score.original.copyBytes(), updated.score.original.copyBytes());
     if (replaceOverdub) await verifyPeerOverdub(original, updated);
+    if (moveOverdub) {
+      await verifyPeerProduction(original, updated, decode(original.readMember("manifest.json")),
+        production => production.replace('"startTick": 1440', '"startTick": 720'));
+    }
   }
   const inspectView = packaged ? await packageViewer(seed, winner) : artifact => tempoView(checkedCore(artifact));
   const views = new WeakMap();

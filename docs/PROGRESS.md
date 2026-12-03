@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 録音の配置を変更した相手の編集をUndo後も保持
+
+developのed3dfb9aから、相手が2本目の録音をtick 1440から720へ移動する保存競合を追加した。移動後は144 BPMへの切り替えをまたぐため、再確認で秒位置と無音区間を再計算した。テンポ変更後の開始時刻は `144/173` 秒、Undo後は `3/4` 秒で、相手が選んだtickと両WAVは保存・Undo・Redoの全てで保持した。PythonとJavaScriptでZIPとSQLiteの保存記録が一致し、MusicXML関連48テストが通過。次は実DAWから得た保存ファイルとチャンネル別の出音を検証する手順を用意する。正式リリースは保留。 [録音の移動との競合](../examples/sdk/musicxml-playback/README.md#multiple-recordings-move)
+
 ## 別の編集者が差し替えたWAVを再確認とUndoで保持
 
 developのd03dae2cから、別の編集者が2本目のWAVの読み出し区間内にある1サンプルを書き換え、ProductionとManifestの参照ハッシュを更新して先に保存するケースを追加した。Coreと1本目のWAV、両録音の秒位置は相手の保存で変わらない。両参照ホストで古い候補を拒否し、再確認では新しいWAVのハッシュを記録した。再適用・Undo・Redoの全てで相手のWAVを保持し、ZIPとSQLiteの保存記録も一致した。MusicXML関連48テストが通過。次は2本目の録音の配置が変わる競合を検証する。実DAWは未検証で、正式リリースは保留。 [WAV差し替えとの競合](../examples/sdk/musicxml-playback/README.md#multiple-recordings-replacement)

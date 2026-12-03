@@ -459,3 +459,15 @@ python examples/sdk/musicxml-playback/check_reviewed_native_region_tempo_save.py
 The other editor changes one PCM sample at frame 1200 in the overdub's source window and updates its Production and Manifest digests. Core and the first WAV remain byte-identical. The second WAV's digest changes even though both recordings have the same timing as before the competing Save. A new acceptance covers the changed WAV. Import, Undo and Redo all preserve the peer's replacement WAV.
 
 相手が2本目のWAVの1サンプルを変更すると、再生位置が同じでも古い確認記録は失効します。再確認後にテンポを保存し、Undoしても相手が差し替えたWAVは保持されます。
+
+<a id="multiple-recordings-move"></a>
+
+### Keep the other editor's placement when undoing tempo
+
+```sh
+python examples/sdk/musicxml-playback/check_reviewed_native_region_tempo_save.py --move-overdub --compare-javascript
+```
+
+The other editor moves the overdub from tick 1440 to 720, so it now crosses the change to 144 BPM at tick 960. The same WAV and source-frame window are still used. The fresh review changes the overdub's start and silent tail. After saving the initial 108.125 BPM, the overdub starts at `144/173` s. Undo restores 120 BPM at the start of the song, and the overdub starts at `3/4` s while keeping the peer's tick 720 placement. Redo restores the accepted timing. The two SDKs compare the entire ZIP and both SQLite receipt sets.
+
+相手が2本目の録音をtick 720へ移動すると、録音が途中のテンポ変更をまたぐため、秒位置と無音区間を再確認します。テンポ変更をUndoしても相手が選んだtick 720とWAVは保持されます。
