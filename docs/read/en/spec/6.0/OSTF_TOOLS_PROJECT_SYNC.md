@@ -207,4 +207,6 @@ The example then saves a second title under a different operation ID. A fresh co
 
 A separate WAL case saves an Undo that restores the earlier OSTFP byte for byte. The original Save and the saved Undo have different operation IDs and storage revisions. A write based on the earlier revision conflicts even though the current OSTFP matches those earlier bytes.
 
+Saving Redo restores the second OSTFP byte for byte under a fourth operation ID. The reference checks all four receipts and confirms that a write using the second revision also conflicts.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

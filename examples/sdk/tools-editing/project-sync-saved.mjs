@@ -478,6 +478,7 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
   const operationId = "save-while-reader-holds-snapshot";
   const latestOperationId = "second-save-while-reader-holds-snapshot";
   const undoOperationId = "save-undo-to-first-ostfp";
+  const redoOperationId = "save-redo-to-second-ostfp";
   try {
     for (const { name, command, args } of runtimes) {
       const key = `${name}-wal-save`;
@@ -576,24 +577,28 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
         encoding: "utf8", timeout: 20_000,
         input: JSON.stringify({ ...witness, mode: "save", storageRevision: first.revision,
           operationId: latestOperationId, expectedPackageIdentity: latestIdentity, titleAfterReopen: latestTitle,
-          undoOperationId }),
+          undoOperationId, redoOperationId }),
       }));
       const secondRevision = String(BigInt(first.revision) + 1n);
       const undoRevision = String(BigInt(secondRevision) + 1n);
+      const redoRevision = String(BigInt(undoRevision) + 1n);
       assert.deepEqual(undoReport.saved, { revision: secondRevision, packageIdentity: latestIdentity });
       assert.deepEqual(undoReport.restored, { revision: undoRevision, packageIdentity: proposedIdentity });
+      assert.deepEqual(undoReport.redone, { revision: redoRevision, packageIdentity: latestIdentity });
       assert.deepEqual(await storage.readSaveReceipt(undoKey, original.revision, proposedIdentity, operationId), first);
       assert.deepEqual(await storage.readSaveReceipt(undoKey, first.revision, latestIdentity, latestOperationId),
         { state: "saved", revision: secondRevision });
       assert.deepEqual(await storage.readSaveReceipt(undoKey, secondRevision, proposedIdentity, undoOperationId),
         { state: "saved", revision: undoRevision });
+      assert.deepEqual(await storage.readSaveReceipt(undoKey, undoRevision, latestIdentity, redoOperationId),
+        { state: "saved", revision: redoRevision });
 
-      const staleOperationId = "stale-save-after-wal-undo";
-      assert.deepEqual(await storage.replace(undoKey, first.revision, latest, staleOperationId), { state: "conflict" });
-      assert.equal(await storage.readSaveReceipt(undoKey, first.revision, latestIdentity, staleOperationId), undefined);
-      const savedUndo = await storage.read(undoKey);
-      assert.equal(savedUndo.revision, undoRevision);
-      assert.deepEqual(savedUndo.bytes.copyBytes(), proposed.copyBytes());
+      const staleOperationId = "stale-save-after-wal-redo";
+      assert.deepEqual(await storage.replace(undoKey, secondRevision, proposed, staleOperationId), { state: "conflict" });
+      assert.equal(await storage.readSaveReceipt(undoKey, secondRevision, proposedIdentity, staleOperationId), undefined);
+      const savedRedo = await storage.read(undoKey);
+      assert.equal(savedRedo.revision, redoRevision);
+      assert.deepEqual(savedRedo.bytes.copyBytes(), latest.copyBytes());
     }
   } finally {
     storage.close();
@@ -1415,6 +1420,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: a failed WAL receipt write left both readers on the previous checkpoint; the same Save committed once on retry");
     console.log("PASS: a WAL reader held the original snapshot through two Saves while fresh reads verified both exact receipts and the latest OSTFP");
     console.log("PASS: a saved WAL Undo restored the first ZIP under a new receipt and rejected a Save using the first revision");
+    console.log("PASS: a saved WAL Redo restored the second ZIP and scoped views under a fourth receipt and rejected the older matching revision");
     console.log("PASS: independent writers replayed the same Save once and rejected different OSTFP bytes under its operation ID");
     console.log("PASS: competing OSTFPs under a fresh shared operation ID produced one saved package and one conflict");
     console.log("PASS: explicit conflict reload restored the saved velocity and let the original host save a later title");

@@ -720,6 +720,8 @@ sequenceDiagram
 
 The separate WAL Undo reference saves a title edit, then uses the same reopened host's Undo to restore the exact earlier OSTFP and its scoped views. The host saves the Undo using the latest storage revision and a new operation ID. The earlier Save and saved Undo now share the package identity. Their receipts still identify distinct operations and storage revisions. A write conditioned on the earlier revision conflicts and leaves the restored checkpoint intact.
 
+Redo restores the second OSTFP exactly and publishes the title and note views at the next project revision. The host saves Redo with a fourth operation ID. The second Save and the saved Redo have the same package identity and their own storage revisions. The reference verifies all four receipts and rejects a new write against the second revision.
+
 ```mermaid
 sequenceDiagram
     participant Host as Reopened host
@@ -732,6 +734,11 @@ sequenceDiagram
     Store-->>Host: Revision N+2 and Undo receipt for the same OSTFP A
     Host->>Store: Try a new write against revision N
     Store-->>Host: Conflict, keep revision N+2 and OSTFP A
+    Note over Host: Redo restores the exact OSTFP B and its scoped views
+    Host->>Store: Save Redo against revision N+2
+    Store-->>Host: Revision N+3 and Redo receipt for the same OSTFP B
+    Host->>Store: Try a new write against revision N+1
+    Store-->>Host: Conflict, keep revision N+3 and OSTFP B
 ```
 
 ### Verify a queued notice across a subscription change

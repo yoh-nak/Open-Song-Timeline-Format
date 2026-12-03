@@ -154,19 +154,32 @@ def reopen_velocity(database, key, witness):
                     key, query["expectedRevision"], checkpoint.bytes, query["operationId"]))
                 assert storage.read(key) == checkpoint
                 earlier_save = {"state": receipt.state, "revision": receipt.revision}
+            def save_restored_snapshot(expected):
+                revision, artifact = session.export_snapshot()
+                assert artifact == expected.bytes
+                views = project(expected.bytes)
+                for name, scope in subscriptions.items():
+                    assert session.notice(scope["id"], revision - 1)["projectRevision"] == revision
+                    assert session.read(scope["id"], revision).view == views[name]
+                assert session.save() == revision
+                written = storage.read(key)
+                assert written.bytes == expected.bytes
+                return {"revision": written.revision, "packageIdentity": written.bytes.identify().as_dict()}
+
             restored = None
+            redone = None
             if undo_operation_id := witness.get("undoOperationId"):
                 assert saving and not witness.get("interruptSave")
                 active_operation_id = undo_operation_id
                 assert session.undo() == 3
-                assert session.export_snapshot()[1] == checkpoint.bytes
-                for scope in subscriptions.values():
-                    assert session.notice(scope["id"], 2)["projectRevision"] == 3
-                    assert json.loads(session.read(scope["id"], 3).view.copy_bytes()) == scope["value"]
-                assert session.save() == 3
-                saved_undo = storage.read(key)
-                assert saved_undo.bytes == checkpoint.bytes
-                restored = {"revision": saved_undo.revision, "packageIdentity": saved_undo.bytes.identify().as_dict()}
+                restored = save_restored_snapshot(checkpoint)
+                if redo_operation_id := witness.get("redoOperationId"):
+                    stale_id = "stale-save-after-wal-undo"
+                    assert storage.replace(key, checkpoint.revision, after.bytes, stale_id).state == "conflict"
+                    assert storage.read_save_receipt(key, checkpoint.revision, after.bytes, stale_id) is None
+                    active_operation_id = redo_operation_id
+                    assert session.redo() == 4
+                    redone = save_restored_snapshot(after)
             if saving and witness.get("interruptSave"):
                 return None
             return {
@@ -178,6 +191,7 @@ def reopen_velocity(database, key, witness):
                 "proposedIdentity": proposed_identity,
                 "saved": saved,
                 **({"restored": restored} if restored is not None else {}),
+                **({"redone": redone} if redone is not None else {}),
                 "earlierSave": earlier_save,
             }
         finally:

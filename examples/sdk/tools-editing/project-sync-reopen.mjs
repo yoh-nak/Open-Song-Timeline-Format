@@ -112,21 +112,36 @@ try {
     assert.equal(after.revision, checkpoint.revision);
     assert.deepEqual(after.bytes.copyBytes(), checkpoint.bytes.copyBytes());
   }
+  async function saveRestoredSnapshot(expected) {
+    const { revision, artifact } = session.exportSnapshot();
+    assert.deepEqual(artifact.copyBytes(), expected.bytes.copyBytes());
+    for (const [scope, { id }] of Object.entries(subscriptions)) {
+      assert.equal(session.notice(id, revision - 1).projectRevision, revision);
+      assert.deepEqual(session.read(id, revision).view.copyBytes(), views.get(scope).copyBytes());
+    }
+    assert.equal(await session.save(), revision);
+    const saved = await store.read(key);
+    assert.deepEqual(saved.bytes.copyBytes(), expected.bytes.copyBytes());
+    return { revision: saved.revision, packageIdentity: await saved.bytes.identify() };
+  }
   let restored;
+  let redone;
   if (witness.undoOperationId) {
     assert.ok(saving && !witness.interruptSave);
+    const editedViews = views;
     activeOperationId = witness.undoOperationId;
     views = originalViews;
     assert.equal(session.undo(), 3);
-    assert.deepEqual(session.exportSnapshot().artifact.copyBytes(), checkpoint.bytes.copyBytes());
-    for (const { id, value } of Object.values(subscriptions)) {
-      assert.equal(session.notice(id, 2).projectRevision, 3);
-      assert.deepEqual(JSON.parse(Buffer.from(session.read(id, 3).view.copyBytes())), value);
+    restored = await saveRestoredSnapshot(checkpoint);
+    if (witness.redoOperationId) {
+      const staleId = "stale-save-after-wal-undo";
+      assert.deepEqual(await store.replace(key, checkpoint.revision, after.bytes, staleId), { state: "conflict" });
+      assert.equal(await store.readSaveReceipt(key, checkpoint.revision, after.bytes, staleId), undefined);
+      activeOperationId = witness.redoOperationId;
+      views = editedViews;
+      assert.equal(session.redo(), 4);
+      redone = await saveRestoredSnapshot(after);
     }
-    assert.equal(await session.save(), 3);
-    const savedUndo = await store.read(key);
-    assert.deepEqual(savedUndo.bytes.copyBytes(), checkpoint.bytes.copyBytes());
-    restored = { revision: savedUndo.revision, packageIdentity: await savedUndo.bytes.identify() };
   }
   if (saving && witness.interruptSave) {
     process.exitCode = 73;
@@ -141,6 +156,7 @@ try {
       earlierSave,
       saved: witness.mode === "save" ? { revision: after.revision, packageIdentity: await after.bytes.identify() } : undefined,
       restored,
+      redone,
     }));
   }
 } finally {

@@ -214,4 +214,6 @@ El ejemplo guarda después un segundo título con otro ID de operación. Una con
 
 Otra prueba en modo WAL guarda un Deshacer que restaura, byte por byte, el OSTFP anterior. El guardado original y el del Deshacer tienen distintos IDs de operación y revisiones. Una escritura basada en la revisión anterior devuelve un conflicto aunque los bytes del OSTFP coincidan.
 
+Al guardar Rehacer, se restaura byte por byte el segundo OSTFP con un cuarto ID de operación. La prueba verifica los cuatro recibos y confirma que una escritura con la segunda revisión también devuelve un conflicto.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

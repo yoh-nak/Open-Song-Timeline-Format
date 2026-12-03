@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WALモードでRedoまで保存し、4件の保存記録を照合
+
+developの9d841e9eから、Node・Pythonの参照ホストでUndo後にRedoし、2回目の保存とバイト単位で同じOSTFPを4つ目の操作IDで保存した。曲名とノートの購読はプロジェクト改訂4に進み、4件の保存記録を別々に照合できた。2回目とRedoのOSTFPが同じでも、2回目の保存改訂での書き込みは拒否され、記録は作られなかった。WindowsのCore単体と音声付きOSTFPの参照試験が通過した。WAL経路の購読はSDKで確認済みで、専用のVST3再生と第三者DAWは未検証。正式リリースは保留。次は `examples/sdk/tools-editing/project-sync-saved.mjs` と `project_sync_reload.py` のWAL経路でUndo・Redoの通知と取得データを記録し、Windows VST3が操作ごとに1回取得し保存だけでは取得しないことを再生して確認する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## 過去と同じOSTFPを保存したUndoの記録を照合
 
 developのaec7676fから、`examples/sdk/tools-editing/project-sync-saved.mjs` のWAL参照試験にUndoの保存を追加した。Node・Pythonの別プロセスが曲名編集を保存し、SDKのUndoで曲名とノートの表示を元に戻したあと、最初のOSTFPと完全に同じバイト列を3つ目の操作IDで保存した。最初の保存とUndoの保存は、同じOSTFPの識別情報でも、それぞれ別の保存改訂と操作IDで照合できた。古い保存改訂での書き込みは拒否され、新しい記録は作られなかった。Windows VST3のCore単体と音声付きOSTFPの試験が通過した。第三者DAWは未検証で、正式リリースは保留。次は `project-sync-reopen.mjs` と `project_sync_reload.py` でRedoも保存し、戻した編集と4回分の保存記録を照合する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
