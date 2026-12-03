@@ -792,6 +792,8 @@ The same title grant then applies a different title with a fresh proposal ID and
 
 An independent process using the other SDK reopens the exact OSTFP, checks its bound WAV and verifies both recent receipts. The new title and pitch-only grants start at project revision 1. The former read IDs and revision-6 notices do not belong to these attachments. The native Tools each capture once from the new source, even when the reference host delivers the retired notices before and after that read.
 
+The reopened host also receives a title proposal under the previous session's grant with the reopened session's current project revision. It refuses that request before dispatching a handler. The same proposal under the new title grant applies at project revision 2 and saves against the reopened storage revision. The title and pitch-only Tools each refresh once on the valid edit. Refusal and Save leave the capture counts unchanged.
+
 ```mermaid
 sequenceDiagram
     participant Host as VST3 reference host
@@ -819,6 +821,11 @@ sequenceDiagram
     Host->>Title: Attach a fresh title source at revision 1
     Host->>Notes: Attach a fresh pitch-only source at revision 1
     Host-->>Host: Discard revision-6 notices for the former attachments
+    Title->>Host: Submit an edit at project revision 1 with the retired grant
+    Host-->>Title: Refuse the retired grant
+    Title->>Host: Submit the same edit through the fresh title grant
+    Host-->>Title: Publish project revision 2 and save against the reopened storage revision
+    Host-->>Notes: Notify revision 2 for the pitch-only scope
 ```
 
 ### Verify a queued notice across a subscription change

@@ -487,6 +487,11 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
   const freshEdit = await titleEdit(narrowedEdit, afterReplay.title);
   const freshIdentity = await freshEdit.identify();
   await verifyPackageEdit(narrowedEdit, freshEdit);
+  const reopenedTitle = "Title saved after reopening with fresh grants";
+  const reopenedOperationId = "save-title-in-reopened-wal-host";
+  const reopenedEdit = await titleEdit(freshEdit, reopenedTitle);
+  const reopenedIdentity = await reopenedEdit.identify();
+  await verifyPackageEdit(freshEdit, reopenedEdit);
   let earlierTrace;
   try {
     for (const { name, command, args } of runtimes) {
@@ -640,7 +645,9 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
       const readerRuntime = runtimes.find(runtime => runtime.name !== name) ?? runtimes[0];
       const reopened = JSON.parse(execFileSync(readerRuntime.command, [...readerRuntime.args, database, undoKey], {
         encoding: "utf8", timeout: 20_000,
-        input: JSON.stringify({ ...witness, mode: "inspect", storageRevision: freshRevision, notices,
+        input: JSON.stringify({ ...witness, mode: "save", storageRevision: freshRevision, notices,
+          testRetiredEdit: true, titleAfterReopen: reopenedTitle, operationId: reopenedOperationId,
+          expectedPackageIdentity: reopenedIdentity,
           receiptQuery: { expectedRevision: redoRevision, packageIdentity: narrowedIdentity, operationId: afterNarrow.operationId },
           currentReceiptQuery: { expectedRevision: narrowedRevision, operationId: afterReplay.operationId } }),
       }));
@@ -649,6 +656,11 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
       assert.deepEqual(reopened.audioIdentity, undoReport.audioIdentity);
       assert.deepEqual(reopened.earlierSave, { state: "saved", revision: narrowedRevision });
       assert.deepEqual(reopened.currentSave, { state: "saved", revision: freshRevision });
+      const reopenedRevision = String(BigInt(freshRevision) + 1n);
+      assert.deepEqual(reopened.saved, { revision: reopenedRevision, packageIdentity: reopenedIdentity });
+      assert.deepEqual(reopened.updated.title.value, { title: reopenedTitle });
+      assert.deepEqual(reopened.updated["note-pitch"].value, value);
+      assert.equal(reopened.walTrace.length, 4);
       for (const [scope, notice] of Object.entries(notices)) {
         const opened = reopened.subscriptions[scope];
         assert.equal(notice.projectRevision, 6);
@@ -660,9 +672,19 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
         await writeFile(prefix + "-retired-notice.txt", String(notice.projectRevision), { flag: "wx" });
         await writeFile(prefix + ".json", JSON.stringify(opened.value), { flag: "wx" });
       }
+      for (const stage of reopened.walTrace.slice(1)) {
+        const prefix = join(walTrace, "reopened-" + stage.name);
+        await writeFile(prefix + "-revision.txt", String(stage.revision), { flag: "wx" });
+        for (const [scope, { notice, value }] of Object.entries(stage.scopes)) {
+          await writeFile(`${prefix}-${scope}-notice.txt`, String(notice), { flag: "wx" });
+          await writeFile(`${prefix}-${scope}.json`, JSON.stringify(value), { flag: "wx" });
+        }
+      }
       const afterReopen = await storage.read(undoKey);
-      assert.equal(afterReopen.revision, freshRevision);
-      assert.deepEqual(afterReopen.bytes.copyBytes(), freshCheckpoint.bytes.copyBytes());
+      assert.equal(afterReopen.revision, reopenedRevision);
+      assert.deepEqual(afterReopen.bytes.copyBytes(), reopenedEdit.copyBytes());
+      assert.deepEqual(await storage.readSaveReceipt(undoKey, freshRevision, reopenedIdentity, reopenedOperationId),
+        { state: "saved", revision: reopenedRevision });
       execFileSync(resolve(probe), [resolve(fixture), walTrace, "--wal-sync"], { stdio: "inherit", timeout: 20_000 });
     }
   } finally {
@@ -1493,6 +1515,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: resubmitting that proposal under the writable title grant at revision 5 preserved the saved OSTFP and VST3 views");
     console.log("PASS: a fresh title proposal after replay refusal saved revision 6 and refreshed title and pitch once");
     console.log("PASS: independent WAL readers reopened the latest title and pitch with fresh grants, verified two receipts and ignored retired notices");
+    console.log("PASS: an earlier session's edit grant was refused at the reopened project's current revision; only the fresh grant changed the title and saved");
     console.log("PASS: independent writers replayed the same Save once and rejected different OSTFP bytes under its operation ID");
     console.log("PASS: competing OSTFPs under a fresh shared operation ID produced one saved package and one conflict");
     console.log("PASS: explicit conflict reload restored the saved velocity and let the original host save a later title");

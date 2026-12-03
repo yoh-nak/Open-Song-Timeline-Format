@@ -136,15 +136,32 @@ def reopen_velocity(database, key, witness):
                 return {"name": name, "revision": revision, "scopes": scopes}
 
             def capture_wal_stage(name, previous_revision):
-                if witness.get("undoOperationId"):
+                if witness.get("undoOperationId") or witness.get("testRetiredEdit"):
                     wal_trace.append(read_wal_stage(name, previous_revision, subscriptions))
 
             capture_wal_stage("open", 1)
             updated = {}
             proposed_identity = None
             if mode != "inspect":
-                assert session.apply(subscriptions["title"]["id"], 1, "reopened-title", "edit-title",
-                                     encode(witness["titleAfterReopen"])) == 2
+                payload = encode(witness["titleAfterReopen"])
+
+                def apply_title(subscription_id):
+                    return session.apply(subscription_id, 1, "reopened-title", "edit-title", payload)
+
+                if witness.get("testRetiredEdit"):
+                    assert mode == "save"
+                    stale(lambda: apply_title(witness["notices"]["title"]["subscriptionId"]))
+                    assert title_edit_calls == 0 and session.saved_revision == 1
+                    assert session.export_snapshot()[1] == checkpoint.bytes
+                    assert storage.read(key) == checkpoint
+                    identity = witness["expectedPackageIdentity"]
+                    proposed = sdk.ArtifactIdentity(identity["sha256"], identity["byteLength"])
+                    assert storage.read_save_receipt(
+                        key, checkpoint.revision, proposed, witness["operationId"]) is None
+                    capture_wal_stage("retired-edit-denied", 1)
+                    assert wal_trace[1] == {**wal_trace[0], "name": "retired-edit-denied"}
+
+                assert apply_title(subscriptions["title"]["id"]) == 2
                 for scope, client in clients.items():
                     assert client.notify(session.notice(subscriptions[scope]["id"], 1))
                     assert not client.notify(witness["notices"][scope])
@@ -156,7 +173,9 @@ def reopen_velocity(database, key, witness):
                         "value": json.loads(client.snapshot.view.copy_bytes()),
                     }
                 assert updated["title"]["value"]["title"] == witness["titleAfterReopen"]
-                assert updated["notes"]["value"] == subscriptions["notes"]["value"]
+                for name, view in updated.items():
+                    if name != "title":
+                        assert view["value"] == subscriptions[name]["value"]
                 proposed_identity = session.export_snapshot()[1].identify().as_dict()
                 capture_wal_stage("edit", 1)
             saving = mode == "save"
@@ -182,7 +201,7 @@ def reopen_velocity(database, key, witness):
                 assert receipt is not None and receipt.state == "saved" and receipt.revision != checkpoint.revision
                 expect_sdk_error("SDK.IDEMPOTENCY_CONFLICT", lambda: storage.read_save_receipt(
                     key, query["expectedRevision"], checkpoint.bytes, query["operationId"]))
-                assert storage.read(key) == checkpoint
+                assert storage.read(key) == persisted
                 earlier_save = {"state": receipt.state, "revision": receipt.revision}
             current_save = None
             if current_query := witness.get("currentReceiptQuery"):

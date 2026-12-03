@@ -236,4 +236,6 @@ El mismo permiso de título puede guardar otro título con un ID de propuesta nu
 
 Otro proceso vuelve a abrir el OSTFP guardado y verifica los dos recibos recientes. Las herramientas de título y altura leen una vez desde sus nuevas conexiones en la revisión 1 del proyecto. Se descartan los avisos de las conexiones anteriores.
 
+El anfitrión rechaza las ediciones con la suscripción anterior aunque indiquen la revisión actual. La misma edición se aplica una sola vez con la nueva suscripción de título y se guarda con la revisión de almacenamiento reabierta como condición.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

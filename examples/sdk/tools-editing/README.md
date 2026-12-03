@@ -155,7 +155,9 @@ After the valid Save, the reference retries the applied proposal using the curre
 
 Send a different title with a fresh proposal ID after that refusal. The reference verifies the new saved OSTFP and both title-edit receipts. Both live Tools capture once at project revision 6, and Save causes no extra read.
 
-Each SDK then reopens the other SDK's WAL checkpoint in an independent read-only test process. The new title and pitch-only subscriptions start at project revision 1 while the saved ZIP and both recent receipts keep their respective storage revisions. Replaying the retired revision-6 notices before and after the initial VST3 capture does not trigger another read.
+Each SDK then reopens the other SDK's WAL checkpoint in an independent process. The new title and pitch-only subscriptions start at project revision 1 while the saved ZIP and both recent receipts keep their respective storage revisions. Replaying the retired revision-6 notices before and after the initial VST3 capture does not trigger another read.
+
+The reopened process submits the same title proposal twice at project revision 1, first with the retired grant and then with its new grant. The first request is refused without an edit or a new receipt. The new grant applies the edit at revision 2 and saves against the reopened storage revision. Both native Tools refresh once on the edit and do not read again on Save.
 
 The same command starts two prepared save processes from one gate. With an identical operation ID, base revision and proposed OSTFP, both get the same saved revision from a single write. The example then sends different valid OSTFP bytes under that ID from each runtime and verifies `SDK.IDEMPOTENCY_CONFLICT`, exact saved bytes and the original receipt.
 

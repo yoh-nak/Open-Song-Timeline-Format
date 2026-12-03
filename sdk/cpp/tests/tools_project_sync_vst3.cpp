@@ -939,6 +939,34 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                         for (int index = 0; index < 2; ++index) {
                             assert(reopened[index].captures == 1 && reopened[index].requestedRevision == 1);
                             assert(former[index]->requests == formerRequests[index]);
+                        }
+                        const auto reopenedTitle = readFixture(directory / "reopened-edit-title.json");
+                        assert(reopenedTitle != freshTitle);
+                        const Stage reopenedStages[] = {{"retired-edit-denied", 1, 0}, {"edit", 2, 2}, {"edit-save", 2, 0}};
+                        for (const auto& next : reopenedStages) {
+                            const auto phase = std::string("reopened-") + next.name;
+                            assert(readRevision(directory / (phase + "-revision.txt")) == next.revision);
+                            for (int index = 0; index < 2; ++index) {
+                                auto& source = reopened[index];
+                                const auto prefix = phase + (index == 0 ? "-title" : "-note-pitch");
+                                const auto notice = readRevision(directory / (prefix + "-notice.txt"), true);
+                                assert(notice == next.notice);
+                                source.revision = next.revision;
+                                source.json = readFixture(directory / (prefix + ".json"));
+                                const auto& expectedTitle = next.revision == 1 ? freshTitle : reopenedTitle;
+                                assert(source.json == (index == 0 ? expectedTitle : pitchView));
+                                if (notice) assert(routers[index].deliver(routers[index].stamp(notice)) == kResultOk);
+                                assert(routers[index].deliver(retiredReconnect[index]) == kResultFalse);
+                            }
+                            check(reopened[0], reopened[1]);
+                            check(reopened[0], reopened[1]);
+                            for (int index = 0; index < 2; ++index) {
+                                assert(reopened[index].captures == static_cast<int>(next.revision) &&
+                                       reopened[index].requestedRevision == next.revision);
+                                assert(former[index]->requests == formerRequests[index]);
+                            }
+                        }
+                        for (int index = 0; index < 2; ++index) {
                             assert(routers[index].attach(nullptr) == kResultOk && reopened[index].refs == 1);
                         }
                         return;

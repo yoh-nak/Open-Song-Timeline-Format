@@ -86,13 +86,32 @@ try {
     return { name, revision, scopes };
   }
   function captureWalStage(name, previousRevision) {
-    if (witness.undoOperationId) walTrace.push(readWalStage(name, previousRevision, subscriptions));
+    if (witness.undoOperationId || witness.testRetiredEdit) {
+      walTrace.push(readWalStage(name, previousRevision, subscriptions));
+    }
   }
   captureWalStage("open", 1);
   const updated = {};
   let proposedIdentity;
   if (witness.mode !== "inspect") {
-    assert.equal(await session.apply(subscriptions.title.id, 1, "reopened-title", "edit-title", encode(witness.titleAfterReopen)), 2);
+    const payload = encode(witness.titleAfterReopen);
+    const applyTitle = id => session.apply(id, 1, "reopened-title", "edit-title", payload);
+    if (witness.testRetiredEdit) {
+      assert.equal(witness.mode, "save");
+      await assert.rejects(applyTitle(witness.notices.title.subscriptionId),
+        error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT");
+      assert.equal(titleEditCalls, 0);
+      assert.equal(session.savedRevision, 1);
+      assert.deepEqual(session.exportSnapshot().artifact.copyBytes(), checkpoint.bytes.copyBytes());
+      const unchanged = await store.read(key);
+      assert.equal(unchanged.revision, checkpoint.revision);
+      assert.deepEqual(unchanged.bytes.copyBytes(), checkpoint.bytes.copyBytes());
+      assert.equal(await store.readSaveReceipt(key, checkpoint.revision, witness.expectedPackageIdentity, witness.operationId),
+        undefined);
+      captureWalStage("retired-edit-denied", 1);
+      assert.deepEqual(walTrace[1], { ...walTrace[0], name: "retired-edit-denied" });
+    }
+    assert.equal(await applyTitle(subscriptions.title.id), 2);
     for (const [scope, client] of clients) {
       const notice = session.notice(subscriptions[scope].id, 1);
       assert.equal(client.notify(notice), true);
@@ -103,7 +122,9 @@ try {
       updated[scope] = { revision: client.snapshot.projectRevision, value: JSON.parse(Buffer.from(client.snapshot.view.copyBytes())) };
     }
     assert.equal(updated.title.value.title, witness.titleAfterReopen);
-    assert.deepEqual(updated.notes.value, subscriptions.notes.value);
+    for (const [scope, view] of Object.entries(updated)) {
+      if (scope !== "title") assert.deepEqual(view.value, subscriptions[scope].value);
+    }
     proposedIdentity = await session.exportSnapshot().artifact.identify();
     captureWalStage("edit", 1);
   }
@@ -283,7 +304,7 @@ try {
       saved: witness.mode === "save" ? { revision: after.revision, packageIdentity: await after.bytes.identify() } : undefined,
       restored,
       redone,
-      walTrace: witness.undoOperationId ? walTrace : undefined,
+      walTrace: walTrace.length ? walTrace : undefined,
       walNarrowed,
     }));
   }

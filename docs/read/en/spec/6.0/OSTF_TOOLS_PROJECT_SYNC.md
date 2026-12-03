@@ -229,4 +229,6 @@ The same title grant can then save a different title under a fresh proposal ID. 
 
 A separate process reopens the saved OSTFP and verifies both recent receipts. The title and pitch Tools each read once from a fresh attachment at project revision 1. Notices for their old attachments are discarded.
 
+The reopened host refuses edits under the old subscription even if the request uses its current project revision. The same edit under a fresh title subscription applies once and saves against the reopened storage revision.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

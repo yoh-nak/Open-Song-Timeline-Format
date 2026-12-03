@@ -194,6 +194,8 @@ The same title grant can still apply a different title under a fresh proposal ID
 
 An independent process using the other SDK reopens the WAL checkpoint, checks the OSTFP, WAV and both title-edit receipts, then starts new title and pitch-only subscriptions at project revision 1. The previous notices and read IDs are refused. The native replay drops the previous attachment notices before and after one capture per new Tool.
 
+The reopened host refuses the previous title grant even when a proposal names the current project revision. The same proposal through the new grant is applied once at revision 2 and saved against the reopened storage revision. The two fresh native views capture once on the edit. Refusal and Save cause no additional capture.
+
 Two independent writers also submit the same operation ID, expected storage revision and OSTFP bytes after both announce readiness. The revision advances once and the writers receive the same saved revision. Reusing that ID for different valid OSTFP bytes returns `SDK.IDEMPOTENCY_CONFLICT` in both SDKs and preserves the checkpoint and its receipt.
 
 When the prepared writers instead submit different OSTFP bytes under a new shared operation ID, exactly one save advances the revision. The other fails with the same diagnostic. A receipt lookup with the rejected bytes also fails, and the stored ZIP matches the winning request byte for byte.
