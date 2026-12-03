@@ -808,6 +808,23 @@ Undo of the revision-7 edit restores the intervening OSTFP byte for byte at proj
 
 Redo restores the revision-7 edit's exact OSTFP, including the original WAV, at project revision 9. Saving Redo creates a separate receipt and preserves the earlier records. A write conditioned on the earlier edit's storage revision conflicts despite the matching OSTFP bytes. Both active Tools capture once on Redo and do not capture again on Save.
 
+A separate note editor then changes the selected note's velocity at project revision 10. The pitch-only Tool refreshes its authorized view, which contains only the same pitch. The editor reads the new velocity. The Save keeps the exact bound WAV and uses its own receipt against the storage revision from Redo.
+
+```mermaid
+sequenceDiagram
+    participant Editor as Note editor
+    participant Host as Reference host
+    participant Pitch as Pitch-only Tool
+    participant Store as SQLite checkpoint
+    Editor->>Host: Change the selected note velocity at revision 9
+    Host-->>Editor: Revision 10 with the changed velocity
+    Host-->>Pitch: Notify revision 10
+    Pitch->>Host: Read the authorized view
+    Host-->>Pitch: Same pitch
+    Host->>Store: Save revised OSTFP with byte-identical WAV
+    Store-->>Host: Separate receipt based on the saved Redo
+```
+
 ```mermaid
 sequenceDiagram
     participant Host as VST3 reference host

@@ -252,4 +252,6 @@ Deshacer esa edición restaura, byte por byte, el OSTFP del guardado intermedio.
 
 Rehacer restaura byte por byte el OSTFP editado con otro recibo. Una escritura basada en la revisión anterior de esa edición sigue devolviendo un conflicto.
 
+Un editor de notas con su propio permiso cambia la velocidad de la nota seleccionada. El editor ve el valor nuevo y la herramienta que solo recibe la altura vuelve a leer la misma altura en la nueva revisión. El proyecto conserva el WAV original byte por byte y el guardado genera un recibo propio. [Diagrama de secuencia](../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

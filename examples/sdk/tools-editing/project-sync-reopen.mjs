@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import {
   ByteSequence, ExternalOstfSession, ProjectSyncClient, SdkError, inspectNativeOstfpCandidate, replaceCandidateScoreTitle,
+  parseDraftVelocityChanges, writeOstfpNoteVelocities,
 } from "../../../sdk/typescript/dist/index.js";
 import { SqliteEfficientCheckpointStorage } from "../../../sdk/typescript/storage/sqlite.mjs";
 
@@ -185,6 +186,7 @@ try {
   let saveAfterRetryConflict;
   let undoAfterRetryConflict;
   let redoAfterRetryConflict;
+  let velocityAfterRetryConflict;
   if (witness.undoOperationId) {
     assert.ok(saving && !witness.interruptSave);
     const editedViews = views;
@@ -445,6 +447,35 @@ try {
                 { state: "saved", revision: saved.revision });
               captureWalStage("retry-conflict-redo-save", 9);
               redoAfterRetryConflict = { revision: redone.revision, packageIdentity: identity };
+              const staleRedoId = "stale-retry-conflict-redo-overwrite";
+              assert.deepEqual(await store.replace(key, saved.revision, intervening.bytes, staleRedoId), { state: "conflict" });
+              assert.equal(await store.readSaveReceipt(key, saved.revision, intervening.bytes, staleRedoId), undefined);
+              const { operationId, change } = followup.velocityEdit;
+              const velocityOperation = "edit-note-velocity";
+              const editor = session.join("notes", new Map([[velocityOperation, async (item, payload) => {
+                const edited = await writeOstfpNoteVelocities(item.copyBytes(), await item.identify(), limits,
+                  { trackId: witness.trackId, clipId: witness.clipId }, [witness.noteId],
+                  parseDraftVelocityChanges(payload.copyBytes()), { candidate: true });
+                views = project(await inspectNativeOstfpCandidate(edited.copyBytes(), limits));
+                return edited;
+              }]]));
+              const readNote = revision =>
+                JSON.parse(Buffer.from(session.read(editor.subscriptionId, revision).view.copyBytes())).notes[0];
+              const before = readNote(9);
+              assert.equal(await session.apply(editor.subscriptionId, 9, operationId, velocityOperation, encode([change])), 10);
+              assert.deepEqual(readNote(10), { ...before, velocity: change.after });
+              captureWalStage("retry-conflict-velocity", 9);
+              activeOperationId = operationId;
+              assert.equal(await session.save(), 10);
+              const stored = await store.read(key);
+              const storedArchive = await inspectNativeOstfpCandidate(stored.bytes.copyBytes(), limits);
+              assert.deepEqual(storedArchive.resolveResource("production.json", "productionAsset", "source-audio").copyBytes(),
+                audio.copyBytes());
+              const packageIdentity = await stored.bytes.identify();
+              assert.deepEqual(await store.readSaveReceipt(key, redone.revision, packageIdentity, operationId),
+                { state: "saved", revision: stored.revision });
+              captureWalStage("retry-conflict-velocity-save", 10);
+              velocityAfterRetryConflict = { revision: stored.revision, packageIdentity };
             }
           }
         }
@@ -482,6 +513,7 @@ try {
       saveAfterRetryConflict,
       undoAfterRetryConflict,
       redoAfterRetryConflict,
+      velocityAfterRetryConflict,
       saved: witness.mode === "save" ? { revision: after.revision, packageIdentity: await after.bytes.identify() } : undefined,
       restored,
       redone,

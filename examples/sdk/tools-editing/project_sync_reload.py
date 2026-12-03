@@ -343,6 +343,7 @@ def reopen_velocity(database, key, witness):
             save_after_retry_conflict = None
             undo_after_retry_conflict = None
             redo_after_retry_conflict = None
+            velocity_after_retry_conflict = None
             if competing := witness.get("competingSave"):
                 assert saving and witness["testRetiredEdit"]
                 assert session.apply(subscriptions["title"]["id"], 2, "edit-before-wal-conflict",
@@ -490,6 +491,43 @@ def reopen_velocity(database, key, witness):
                                         "revision": restored_redo.revision,
                                         "packageIdentity": restored_redo.bytes.identify().as_dict(),
                                     }
+                                    stale_redo_id = "stale-retry-conflict-redo-overwrite"
+                                    assert storage.replace(key, written.revision, replacement.bytes, stale_redo_id).state == "conflict"
+                                    assert storage.read_save_receipt(key, written.revision, replacement.bytes, stale_redo_id) is None
+                                    velocity_edit = followup["velocityEdit"]
+                                    change = velocity_edit["change"]
+                                    velocity_operation = "edit-note-velocity"
+
+                                    def edit_velocity(item, payload):
+                                        return sdk.write_ostfp_note_velocities(
+                                            item.copy_bytes(), item.identify(), LIMITS,
+                                            track_id=witness["trackId"], clip_id=witness["clipId"],
+                                            selected_note_ids=[witness["noteId"]],
+                                            changes=sdk.parse_draft_velocity_changes(payload.copy_bytes()), candidate=True,
+                                        )
+
+                                    editor = session.join("notes", {velocity_operation: edit_velocity})
+
+                                    def read_note(revision):
+                                        return json.loads(session.read(editor.subscription_id, revision).view.copy_bytes())["notes"][0]
+
+                                    before = read_note(9)
+                                    active_operation_id = velocity_edit["operationId"]
+                                    assert session.apply(editor.subscription_id, 9, active_operation_id,
+                                                         velocity_operation, encode([change])) == 10
+                                    assert read_note(10) == {**before, "velocity": change["after"]}
+                                    capture_wal_stage("retry-conflict-velocity", 9)
+                                    assert session.save() == 10
+                                    stored = storage.read(key)
+                                    stored_archive = sdk.inspect_native_ostfp_candidate(stored.bytes.copy_bytes(), LIMITS)
+                                    assert stored_archive.resolve_resource("production.json", "productionAsset", "source-audio") == audio
+                                    receipt = storage.read_save_receipt(
+                                        key, restored_redo.revision, stored.bytes, active_operation_id)
+                                    assert receipt is not None and receipt.state == "saved" and receipt.revision == stored.revision
+                                    capture_wal_stage("retry-conflict-velocity-save", 10)
+                                    velocity_after_retry_conflict = {
+                                        "revision": stored.revision, "packageIdentity": stored.bytes.identify().as_dict(),
+                                    }
                     else:
                         assert session.save() == 5
                         resumed = storage.read(key)
@@ -526,6 +564,7 @@ def reopen_velocity(database, key, witness):
                 **({"saveAfterRetryConflict": save_after_retry_conflict} if save_after_retry_conflict is not None else {}),
                 **({"undoAfterRetryConflict": undo_after_retry_conflict} if undo_after_retry_conflict is not None else {}),
                 **({"redoAfterRetryConflict": redo_after_retry_conflict} if redo_after_retry_conflict is not None else {}),
+                **({"velocityAfterRetryConflict": velocity_after_retry_conflict} if velocity_after_retry_conflict is not None else {}),
             }
         finally:
             session.close()

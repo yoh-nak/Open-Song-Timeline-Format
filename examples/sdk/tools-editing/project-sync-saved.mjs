@@ -518,9 +518,20 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
   const finalEdit = await titleEdit(interveningEdit, finalTitle);
   const finalIdentity = await finalEdit.identify();
   await verifyPackageEdit(interveningEdit, finalEdit);
+  const { trackId, clipId, noteId } = witness;
+  const score = decode((await inspectPackage(finalEdit)).score.original);
+  const note = score.tracks.find(track => track.id === trackId).clips.find(clip => clip.id === clipId)
+    .notes.find(note => note.id === noteId);
+  const velocityEdit = { operationId: "wal-save-velocity-after-retry-conflict",
+    change: { noteId, before: note.velocity ?? null, after: note.velocity === 75 ? 76 : 75 } };
+  const velocityBytes = await writeOstfpNoteVelocities(finalEdit.copyBytes(), finalIdentity, limits,
+    { trackId, clipId }, [noteId], [velocityEdit.change], { candidate: true });
+  const velocityIdentity = await velocityBytes.identify();
+  await verifyPackageEdit(finalEdit, velocityBytes);
   const intervening = { path: join(workspace, "wal-retry-intervening.ostfp"), operationId: "wal-save-between-retries",
     followup: { title: finalTitle, operationId: "wal-save-after-retry-conflict", expectedIdentity: finalIdentity,
-      undoOperationId: "wal-save-undo-after-retry-conflict", redoOperationId: "wal-save-redo-after-retry-conflict" } };
+      undoOperationId: "wal-save-undo-after-retry-conflict", redoOperationId: "wal-save-redo-after-retry-conflict",
+      velocityEdit } };
   await writeFile(intervening.path, interveningEdit.copyBytes(), { flag: "wx" });
   let earlierTrace;
   try {
@@ -741,14 +752,16 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
       const finalRevision = String(BigInt(interveningRevision) + 1n);
       const restoredRevision = String(BigInt(finalRevision) + 1n);
       const redoneRevision = String(BigInt(restoredRevision) + 1n);
+      const velocityRevision = String(BigInt(redoneRevision) + 1n);
       assert.deepEqual(retryReport.resumedConflict, { revision: interveningRevision, packageIdentity: interveningIdentity });
       assert.deepEqual(retryReport.saveAfterRetryConflict, { revision: finalRevision, packageIdentity: finalIdentity });
       assert.deepEqual(retryReport.undoAfterRetryConflict,
         { revision: restoredRevision, packageIdentity: interveningIdentity });
       assert.deepEqual(retryReport.redoAfterRetryConflict, { revision: redoneRevision, packageIdentity: finalIdentity });
+      assert.deepEqual(retryReport.velocityAfterRetryConflict, { revision: velocityRevision, packageIdentity: velocityIdentity });
       const finalCheckpoint = await storage.read(retryKey);
-      assert.equal(finalCheckpoint.revision, redoneRevision);
-      assert.deepEqual(finalCheckpoint.bytes.copyBytes(), finalEdit.copyBytes());
+      assert.equal(finalCheckpoint.revision, velocityRevision);
+      assert.deepEqual(finalCheckpoint.bytes.copyBytes(), velocityBytes.copyBytes());
       assert.deepEqual(await storage.readSaveReceipt(retryKey, retryBase, interveningIdentity, intervening.operationId),
         { state: "saved", revision: interveningRevision });
       assert.equal(await storage.readSaveReceipt(retryKey, retryBase, resumedIdentity, afterReload.operationId), undefined);
@@ -758,14 +771,13 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
         intervening.followup.undoOperationId), { state: "saved", revision: restoredRevision });
       assert.deepEqual(await storage.readSaveReceipt(retryKey, restoredRevision, finalIdentity,
         intervening.followup.redoOperationId), { state: "saved", revision: redoneRevision });
-      const staleRedoOperation = "stale-retry-conflict-redo-overwrite";
-      assert.deepEqual(await storage.replace(retryKey, finalRevision, interveningEdit, staleRedoOperation), { state: "conflict" });
-      assert.equal(await storage.readSaveReceipt(retryKey, finalRevision, interveningIdentity, staleRedoOperation), undefined);
+      assert.deepEqual(await storage.readSaveReceipt(retryKey, redoneRevision, velocityIdentity, velocityEdit.operationId),
+        { state: "saved", revision: velocityRevision });
       const commonStageCount = reopened.walTrace.length - 1;
       assert.deepEqual(retryReport.walTrace.slice(0, commonStageCount), reopened.walTrace.slice(0, -1));
       const [rejected, ...recovery] = retryReport.walTrace.slice(commonStageCount);
       assert.deepEqual(rejected, { ...reopened.walTrace.at(-1), name: "conflict-resumed-retry-denied" });
-      assert.equal(recovery.length, 7);
+      assert.equal(recovery.length, 9);
       for (const stage of [rejected, ...recovery]) {
         const prefix = join(walTrace, "reopened-" + stage.name);
         await writeFile(prefix + "-revision.txt", String(stage.revision), { flag: "wx" });
@@ -1611,6 +1623,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: a rolled-back receipt write after WAL recovery kept the working edit, and the same Save succeeded once on retry");
     console.log("PASS: an intervening writer after WAL rollback blocked the stale retry without a receipt or native view refresh");
     console.log("PASS: after retry conflict the host explicitly reloaded the intervening WAL Save, then saved a fresh edit against it");
+    console.log("PASS: after WAL recovery and Redo, a separate note editor saved velocity while the VST3 pitch view and bound WAV were preserved");
     console.log("PASS: saved Undo restored the intervening OSTFP exactly under a distinct receipt and refused a write against its older revision");
     console.log("PASS: saved Redo restored the recovery edit under a distinct receipt and refused a write against its older matching revision");
     console.log("PASS: independent writers replayed the same Save once and rejected different OSTFP bytes under its operation ID");

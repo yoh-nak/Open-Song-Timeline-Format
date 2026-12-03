@@ -210,6 +210,8 @@ Undo of that fresh edit restores the intervening OSTFP byte for byte and saves i
 
 Saving Redo restores the post-recovery edit's ZIP at a new storage revision. Both receipts for that same ZIP remain valid. A conditional write against the original edit's matching-but-older revision conflicts. The Windows replay sees one capture per Tool on Redo and no additional capture on Save.
 
+Both reference SDK hosts use a new note-editing grant after that Redo. They verify the changed velocity in the full note view, the same pitch alone in the pitch-only view, and identical saved OSTFP bytes across the two hosts. The exact WAV and valid Score bindings are preserved. The Windows replay checks one refresh at the edit and none on Save.
+
 Two independent writers also submit the same operation ID, expected storage revision and OSTFP bytes after both announce readiness. The revision advances once and the writers receive the same saved revision. Reusing that ID for different valid OSTFP bytes returns `SDK.IDEMPOTENCY_CONFLICT` in both SDKs and preserves the checkpoint and its receipt.
 
 When the prepared writers instead submit different OSTFP bytes under a new shared operation ID, exactly one save advances the revision. The other fails with the same diagnostic. A receipt lookup with the rejected bytes also fails, and the stored ZIP matches the winning request byte for byte.
