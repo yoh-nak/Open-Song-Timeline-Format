@@ -531,14 +531,54 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
       assert.deepEqual(winner.bytes.copyBytes(), external.copyBytes());
     }
     await verifyPackageEdit(hostSave.bytes, external);
+    const winner = await storage.read(storageKey);
+    assert.throws(() => replacement.reloadSaved(9, winner.bytes),
+      error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT");
+    assert.throws(() => replacement.discardAndReloadSaved(8, winner.bytes),
+      error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT");
+    assert.equal(replacement.revision, 9);
+    assert.equal(replacement.savedRevision, 8);
+    await prepare(winner.bytes);
+    assert.equal(replacement.discardAndReloadSaved(9, winner.bytes), 10);
+    checkpoint = winner;
+    assert.equal(replacement.savedRevision, 10);
+    assert.throws(() => replacement.undo(), /No edit to undo/);
+    assert.throws(() => replacement.redo(), /No edit to redo/);
+    const reloadedViews = await readViews(winner.bytes);
+    for (const [grant, scope] of [[title, "title"], [newGrant, "harmony"]]) {
+      assert.equal(replacement.notice(grant.subscriptionId, 9).projectRevision, 10);
+      assert.deepEqual(replacement.read(grant.subscriptionId, 10).view.copyBytes(), reloadedViews.get(scope).copyBytes());
+    }
+    const reloadedGrant = replacement.read(newGrant.subscriptionId, 10);
+    await assert.rejects(replacement.apply(newGrant.subscriptionId, 10, "scale-after-reconnect", operation, freshProposal),
+      error => error instanceof SdkError && error.diagnostic.code === "SDK.IDEMPOTENCY_CONFLICT");
+    assert.equal(replacement.notice(newGrant.subscriptionId, 10), undefined);
+    const recoveryRequest = join(workspace, "redo-recovery-request.json");
+    await writeFile(recoveryRequest, await scaleRequest(winner.bytes, descriptor), { flag: "wx" });
+    const recoveryProposal = ByteSequence.capture(callTool(recoveryRequest), limit);
+    assert.equal(await replacement.apply(reloadedGrant.subscriptionId, reloadedGrant.projectRevision,
+      "scale-after-conflict-reload", operation, recoveryProposal), 11);
+    assert.equal(await replacement.save(), 11);
+    const recovered = await storage.read(storageKey);
+    assert.notEqual(recovered.revision, externalRevision);
+    const recoveredViews = await readViews(recovered.bytes);
+    assert.equal(decode(recoveredViews.get("title")).title, "External title after Redo");
+    assert.deepEqual(recoveredViews.get("harmony").copyBytes(), pending[1].view.copyBytes());
+    assert.equal(replacement.notice(newGrant.subscriptionId, 11), undefined);
+    await verifyPackageEdit(winner.bytes, recovered.bytes);
+    assert.equal(replacement.undo(), 12);
+    assert.equal(await replacement.save(), 12);
+    assert.deepEqual((await storage.read(storageKey)).bytes.copyBytes(), winner.bytes.copyBytes());
     assert.deepEqual((await reopen()).bytes.copyBytes(), artifact.copyBytes());
     console.log("PASS: the intervening host edit invalidated the pending proposal; two saved Undos restored each exact checkpoint");
     console.log("PASS: exact Undo did not revive the pending proposal; Redo restored both saved checkpoints and scoped views");
     console.log("PASS: an independent writer won after Redo; failed Save and retry preserved the external ZIP and local views");
+    console.log("PASS: explicit reload followed by a fresh VST3 proposal saved against the winning token and Undo restored that ZIP");
     if (python) {
       const source = join(workspace, "reconnected-proposal-source.ostfp");
       await writeFile(source, artifact.copyBytes(), { flag: "wx" });
       await writeFile(join(workspace, "fresh-scale-proposal.json"), freshProposal.copyBytes(), { flag: "wx" });
+      await writeFile(join(workspace, "redo-recovery-proposal.json"), recoveryProposal.copyBytes(), { flag: "wx" });
       const runner = fileURLToPath(new URL("./project_sync_reload.py", import.meta.url));
       execFileSync(python, [runner, "--native-proposal", source, workspace, process.execPath], { stdio: "inherit", timeout: 35_000 });
       const pythonSaved = ByteSequence.capture(await readFile(join(workspace, "python-reconnected-saved.ostfp")), limit);
@@ -547,6 +587,8 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
       assert.ok(pythonRestored.equals(Buffer.from(restored.bytes.copyBytes())));
       const pythonWinner = ByteSequence.capture(await readFile(join(workspace, "python-redo-winner.ostfp")), limit);
       await compareOstfpMembers(pythonWinner, external, "external winner after Redo");
+      const pythonRecovered = ByteSequence.capture(await readFile(join(workspace, "python-redo-recovered.ostfp")), limit);
+      await compareOstfpMembers(pythonRecovered, recovered.bytes, "fresh proposal after conflict reload");
       console.log("PASS: Python and JavaScript matched the saved OSTFP members and exact Undo for the reconnected native proposals");
     }
   } finally {

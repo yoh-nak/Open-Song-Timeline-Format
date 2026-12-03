@@ -221,6 +221,7 @@ def verify_reconnected_proposal(source, output, node):
     assert retired_bytes == preview_bytes == replacement_bytes
     fresh_bytes = (output / "fresh-scale-proposal.json").read_bytes()
     assert fresh_bytes == replacement_bytes
+    recovery_bytes = (output / "redo-recovery-proposal.json").read_bytes()
     scale_range = json.loads((output / "reconnected-scale-request.json").read_bytes())["input"]
 
     def harmony(artifact):
@@ -347,8 +348,35 @@ def verify_reconnected_proposal(source, output, node):
                     assert replacement.read(grant.subscription_id, 9).view == view
                 winner = storage.read(NAMESPACE)
                 assert winner.revision == external_revision and winner.bytes == external
+            stale(lambda: replacement.reload_saved(9, winner.bytes))
+            stale(lambda: replacement.discard_and_reload_saved(8, winner.bytes))
+            assert replacement.export_snapshot() == (9, saved.bytes) and replacement.saved_revision == 8
+            assert replacement.discard_and_reload_saved(9, winner.bytes) == 10
+            revision, persisted = winner.revision, winner.bytes
+            assert replacement.saved_revision == 10
+            for action in (replacement.undo, replacement.redo):
+                expect_sdk_error("SDK.INVALID_ARGUMENT", action)
+            reloaded_views = harmony(winner.bytes)
+            for grant, scope in ((title, "title"), (new, "harmony")):
+                assert replacement.notice(grant.subscription_id, 9)["projectRevision"] == 10
+                assert replacement.read(grant.subscription_id, 10).view == reloaded_views[scope]
+            reloaded = replacement.read(new.subscription_id, 10)
+            expect_sdk_error("SDK.IDEMPOTENCY_CONFLICT", lambda: apply(reloaded, 10, fresh_bytes))
+            assert replacement.notice(new.subscription_id, 10) is None
+            assert apply(reloaded, reloaded.project_revision, recovery_bytes, "scale-after-conflict-reload") == 11
+            assert replacement.save() == 11
+            recovered = storage.read(NAMESPACE)
+            assert recovered.revision != winner.revision
+            recovered_views = harmony(recovered.bytes)
+            assert json.loads(recovered_views["title"].copy_bytes())["title"] == "External title after Redo"
+            assert recovered_views["harmony"] == pending[1]
+            assert replacement.notice(new.subscription_id, 11) is None
+            assert replacement.undo() == 12
+            assert replacement.save() == 12
+            assert storage.read(NAMESPACE).bytes == winner.bytes
             for name, package in (("python-reconnected-saved.ostfp", saved.bytes),
-                                  ("python-reconnected-undo.ostfp", restored.bytes)):
+                                  ("python-reconnected-undo.ostfp", restored.bytes),
+                                  ("python-redo-recovered.ostfp", recovered.bytes)):
                 with (output / name).open("xb") as stream:
                     stream.write(package.copy_bytes())
         finally:

@@ -130,4 +130,6 @@ Restoring the exact original ZIP never makes the old proposal current again. Red
 
 If another process saves a different title while Redo is unsaved, both hosts reject Save and retry. The editor keeps its local title and scale, and SQLite keeps the package saved by the other process.
 
+After the manager confirms which local revision to discard, the host loads the external package. A fresh VST3 proposal adds the scale while keeping the external title. Undo and Save restore the external ZIP exactly.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

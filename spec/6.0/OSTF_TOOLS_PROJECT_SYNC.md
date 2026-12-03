@@ -377,6 +377,8 @@ sequenceDiagram
 
 After Undo and Save at revision 8, Redo restores the scale in working revision 9. An independent process conditionally saves a different title to the same SQLite key. Save and retry on the first host report a storage conflict. The host keeps the working package and both subscribed views at revision 9. The saved revision stays at 8, and the failed attempts emit no update. The newer stored package remains intact, with matching ZIP members in the JavaScript and Python runs.
 
+The host rejects an ordinary reload of the unsaved project and a discard approval for revision 8. With explicit approval for revision 9, it adopts the stored package at project revision 10, keeps the subscriptions and clears the old Undo and Redo history. The host saves a fresh VST3 proposal against the adopted storage token and verifies that the external title and WAV survive. Undo and Save restore the exact external ZIP.
+
 ```mermaid
 sequenceDiagram
     participant Host as OSTF host
@@ -389,6 +391,10 @@ sequenceDiagram
     Store-->>Host: Conflict
     Note over Host: Keep local title and scale views at revision 9
     Note over Store: Keep the external title and its WAV
+    Host->>Store: With confirmation for revision 9, read the winning ZIP and adopt its storage token
+    Note over Host: Publish revision 10 and request a fresh scale proposal
+    Host->>Store: Apply the new proposal and save with the adopted token
+    Host->>Store: Undo and save the exact external ZIP again
 ```
 
 ### Verify a queued notice across a subscription change

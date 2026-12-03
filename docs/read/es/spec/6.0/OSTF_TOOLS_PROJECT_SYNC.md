@@ -137,4 +137,6 @@ Restaurar el ZIP original exacto mantiene caducada la propuesta anterior. Rehace
 
 Si otro proceso guarda un título diferente mientras Rehacer está pendiente, ambos anfitriones rechazan Guardar y el reintento. Se conservan las vistas locales y el proyecto guardado por el otro proceso.
 
+Tras confirmar qué revisión local se descarta, el anfitrión carga el proyecto externo. Una nueva propuesta VST3 añade la escala y conserva el título externo. Deshacer y guardar restaura exactamente el ZIP externo.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

@@ -32,8 +32,8 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "62bbecfa",
-    "status": "ostfp-native-redo-save-conflict-verified",
+    "baseCommit": "ff4bf29e",
+    "status": "ostfp-native-redo-conflict-reload-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
     "verification": "JavaScript and Python SQLite examples verified explicit reload from the same storage, refusal of unsaved and stale revisions, no-op reload, projection failure preservation, notification of changed views, clearing Undo history, rejection of previously applied proposals and the next conditional save using the reloaded baseline. The native OSTFP conflict and cross-process examples also passed. Native DAW and plain-file save recovery remain open.",
     "ostfpReloadVerification": "JavaScript and Python independently reloaded an audio-bearing OSTFP, saved using the observed SQLite revision, adopted a newer storage revision for identical bytes without a project notice, and retained the local edit and winning package after a competing write. All ZIP member names and contents matched across both bindings for the saved, unsaved and winning artifacts.",
@@ -68,7 +68,8 @@
     "ostfpNativeInterveningHostEditVerification": "A host title edit advanced the revision from 1 to 2 without changing the harmony view or the writable grant. Both SDKs rejected the revision-1 proposal with no write or notice, then accepted the byte-identical VST3 reply acquired with revision-2 context. All saved OSTFP members matched across bindings. Two saved Undos restored the title-only checkpoint and the original ZIP exactly.",
     "ostfpNativeUndoRedoVerification": "After undoing both edits and saving the exact original ZIP, both hosts still rejected the never-applied revision-1 proposal without a notice or write. Redo restored the title-only and title-plus-scale checkpoints at revisions 6 and 7, with matching scoped views and exact saved ZIP bytes.",
     "ostfpNativeRedoSaveConflictVerification": "A separate Node process saved a competing OSTFP after Redo in each host's SQLite file. JavaScript and Python both rejected Save and retry, retained saved revision 8 and working revision 9 with both scoped views, and matched all winning ZIP members including the WAV.",
-    "next": "Extend the Redo contention example with manager-confirmed discard and reload of the winner, then confirm a fresh VST3 proposal can save against the new token in both SDKs."
+    "ostfpNativeRedoConflictReloadVerification": "Both hosts rejected an ordinary reload and outdated discard confirmation, explicitly discarded and reloaded the winning OSTFP, kept the title and harmony subscriptions, and cleared prior edit history. A freshly requested VST3 proposal saved against the winner's token in both SDKs, with identical ZIP members. Saved Undo restored the exact winning archive.",
+    "next": "Replay the Redo conflict and recovery chronology with Windows VST3 Project Sync clients attached to both scopes, verifying that the conflict triggers no capture and explicit reload refreshes each view once."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",
