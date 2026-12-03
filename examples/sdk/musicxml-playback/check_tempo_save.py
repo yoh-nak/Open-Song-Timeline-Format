@@ -220,17 +220,17 @@ def verify_javascript(directory, python_trace):
     compare_javascript(directory, python_trace, seed, winner, lambda base: stage_against(xml, base))
 
 
-def compare_javascript(directory, python_trace, seed, winner, make_candidate, *, packaged=False):
+def compare_javascript(directory, python_trace, seed, winner, make_candidate, *, mode="core"):
     stale_candidate = make_candidate(seed)
     fresh_candidate = make_candidate(winner)
-    extension = ".ostfp" if packaged else ".ostf"
+    extension = ".ostf" if mode == "core" else ".ostfp"
     for name, artifact in [
         ("seed", seed), ("winner", winner), ("stale", stale_candidate), ("fresh", fresh_candidate),
     ]:
         (directory / f"{name}{extension}").write_bytes(artifact.copy_bytes())
     command = ["node", str(FOLDER / "check_tempo_save.mjs"), str(directory)]
-    if packaged:
-        command.append("--ostfp")
+    if mode != "core":
+        command.append("--" + mode)
     result = subprocess.run(
         command, check=True, stdout=subprocess.PIPE, encoding="utf-8",
     )

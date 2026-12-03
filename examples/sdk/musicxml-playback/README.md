@@ -320,3 +320,21 @@ python examples/sdk/musicxml-playback/check_reviewed_native_region_tempo_save.py
 ```
 
 The second connection saves a Manifest title change while the first connection holds a candidate. The conditional write fails and the old acceptance also fails against the new ZIP. The example models explicitly accepting a fresh review before generating the new candidate. Undo restores the exact ZIP with the peer's title and the old recording timing. Redo restores the exact imported ZIP and the accepted timing. The check reopens each saved OSTFP and compares the WAV, region anchors, timing and written tempo mark. The original inputs are left intact.
+
+After building the TypeScript SDK, use a Node.js version with `node:sqlite` to compare the reference hosts.
+
+```sh
+python examples/sdk/musicxml-playback/check_reviewed_native_region_tempo_save.py --compare-javascript
+```
+
+```mermaid
+flowchart LR
+    A["Two accepted reviews and Python-staged ZIPs"] --> P["Python host and SQLite"]
+    A --> J["JavaScript host and separate SQLite"]
+    P --> R["ZIP identity, Save receipts, Undo and Redo"]
+    J --> R
+    J --> T["Native Visit frame phase and silent tail"]
+    T --> C["Compare with accepted timing"]
+```
+
+JavaScript checks that each acceptance identifies the exact input archive, Core, MusicXML and WAV. It also recomputes the recording timing from the SDK's native Visit phase. The hosts independently perform the competing Save and compare the saved ZIP hashes and timing. Each language reopens the other's database and verifies the successful Save receipts and the absence of a receipt for the refused Save.

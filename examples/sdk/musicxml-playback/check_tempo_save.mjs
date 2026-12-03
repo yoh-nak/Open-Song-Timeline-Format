@@ -13,7 +13,8 @@ const key = "tempo-import";
 const operation = "import-opening-tempo";
 const title = "Title saved by the other editor";
 const directory = process.argv[2];
-const packaged = process.argv[3] === "--ostfp";
+const reviewed = process.argv[3] === "--reviewed-ostfp";
+const packaged = reviewed || process.argv[3] === "--ostfp";
 const limits = { maxArchiveBytes: limit, maxExpandedBytes: limit, maxMembers: 32 };
 const encode = value => ByteSequence.capture(Buffer.from(JSON.stringify(value)), limit);
 const decode = artifact => JSON.parse(Buffer.from(artifact.copyBytes()));
@@ -34,6 +35,46 @@ function checkedCore(artifact) {
   return decode(artifact);
 }
 
+function fraction(numerator, denominator) {
+  let a = numerator, b = denominator;
+  while (b !== 0n) [a, b] = [b, a % b];
+  const n = numerator / a, d = denominator / a;
+  return d === 1n ? String(n) : n + "/" + d;
+}
+
+function recordingTiming(project, score, production) {
+  const [region] = production.audioRegions;
+  const [asset] = production.assets;
+  const endTick = region.startTick + region.durationTicks;
+  const [slice] = project.inspectAudioVisit("soundcheck", "first-visit", 1000).slices;
+  const { phase } = slice;
+  assert.equal(phase.mode, "native");
+  assert.equal(phase.status, "integrated");
+  assert.equal(slice.startTick, region.startTick);
+  assert.equal(slice.endTick, endTick);
+  assert.equal(phase.sourceStartFrame, region.sourceStartFrame);
+  assert.equal(phase.sourceFrameCount, region.sourceFrameCount);
+  assert.deepEqual(phase.start, { numerator: String(region.sourceStartFrame), denominator: "1" });
+  // This fixture has one effective tempo from the origin through the region.
+  const [initial, later] = score.timeline.tempoChanges;
+  assert.equal(initial.at, 0);
+  assert.ok(later.at >= endTick);
+  const frameDen = BigInt(phase.end.denominator);
+  const firstFrame = BigInt(phase.start.numerator) * frameDen;
+  const idealFrames = BigInt(phase.end.numerator) - firstFrame;
+  const window = BigInt(region.sourceFrameCount) * frameDen;
+  const available = idealFrames < window ? idealFrames : window;
+  const secondsDen = frameDen * BigInt(asset.sampleRateHz);
+  const ticksDen = secondsDen * BigInt(region.durationTicks);
+  return {
+    startSeconds: fraction(idealFrames * BigInt(region.startTick), ticksDen),
+    endSeconds: fraction(idealFrames * BigInt(endTick), ticksDen),
+    sourceEndFrame: fraction(firstFrame + available, frameDen),
+    sourceDurationSeconds: fraction(available, secondsDen),
+    silentTailSeconds: fraction(idealFrames - available, secondsDen),
+  };
+}
+
 async function packageViewer(seed) {
   const original = await openProject(seed.copyBytes(), limits);
   const originalManifest = decode(original.readMember("manifest.json"));
@@ -42,7 +83,9 @@ async function packageViewer(seed) {
     const reopened = await openProject(artifact.copyBytes(), limits);
     const manifest = decode(reopened.readMember("manifest.json"));
     const production = reopened.readMember("mix/routing.json");
-    const audio = await reopened.resolveResource(reopened.scorePath, "coreResource", "raw-audio");
+    const audio = reviewed
+      ? await reopened.resolveResource("mix/routing.json", "productionAsset", "recorded-audio")
+      : await reopened.resolveResource(reopened.scorePath, "coreResource", "raw-audio");
     const [scoreSha, productionSha, wavSha] = await Promise.all([
       reopened.score.original.identify(), production.identify(), audio.identify(),
     ]);
@@ -56,10 +99,79 @@ async function packageViewer(seed) {
     assert.equal(routing.cycleStatus, "not-detected");
     assert.deepEqual(routing.issues, []);
     const routes = routing.edges.map(edge => [edge.kind, edge.sourceChannelId, edge.targetChannelId, edge.enabled]);
-    assert.deepEqual(routes, [["output", "flute-channel", "master", true]]);
-    return { ...tempoView(checkedCore(reopened.score.original), manifest.title),
+    const expectedRoutes = [["output", "flute-channel", "master", true]];
+    if (reviewed) expectedRoutes.push(["output", "recording", "master", true]);
+    assert.deepEqual(routes, expectedRoutes);
+    const score = checkedCore(reopened.score.original);
+    const view = tempoView(score, manifest.title);
+    if (reviewed) return { ...view, recording: recordingTiming(reopened, score, decode(production)), wavSha256: wavSha.sha256 };
+    return { ...view,
       scoreSha256: scoreSha.sha256, productionSha256: productionSha.sha256, wavSha256: wavSha.sha256, routes };
   };
+}
+
+function sortedRecord(value) {
+  if (Array.isArray(value)) return value.map(sortedRecord);
+  if (value !== null && typeof value === "object") {
+    return Object.fromEntries(Object.keys(value).sort().map(key => [key, sortedRecord(value[key])]));
+  }
+  return value;
+}
+
+async function verifyReviewedInputs(proposals, seed, winner, inspectView) {
+  const [sourceXml, decisions] = await Promise.all([
+    readFile(join(directory, "tempo-source.musicxml")),
+    readFile(join(directory, "reviewed-decisions.json"), "utf8").then(JSON.parse),
+  ]);
+  const sourceIdentity = await ByteSequence.capture(sourceXml, limit).identify();
+  for (const [name, base] of [["before-conflict", seed], ["after-conflict", winner]]) {
+    const { review, acceptance } = decisions[name];
+    const { reviewSha256, ...payload } = review;
+    const candidate = proposals.get(name).output;
+    const [baseView, outputView, project, edited, calculated] = await Promise.all([
+      inspectView(base), inspectView(candidate), openProject(base.copyBytes(), limits), openProject(candidate.copyBytes(), limits),
+      encode(sortedRecord(payload)).identify(),
+    ]);
+    assert.equal(calculated.sha256, reviewSha256);
+    assert.equal(review.packageSha256, proposals.get(name).base.sha256);
+    assert.equal(review.baseSha256, (await project.score.original.identify()).sha256);
+    assert.equal(review.sourceSha256, sourceIdentity.sha256);
+    for (const archive of [project, edited]) {
+      const production = decode(archive.readMember("mix/routing.json"));
+      const [region] = production.audioRegions;
+      assert.deepEqual(review.region, {
+        id: region.id, sourceTicks: [region.startTick, region.startTick + region.durationTicks],
+        sourceWindow: [region.sourceStartFrame, region.sourceStartFrame + region.sourceFrameCount],
+        sampleRateHz: production.assets[0].sampleRateHz, wavSha256: baseView.wavSha256,
+      });
+    }
+    assert.equal(review.tempo.beforeQuarterBpm, fraction(BigInt(baseView.tempoChanges[0].bpm * 1000), 1000n));
+    assert.equal(review.tempo.afterQuarterBpm, fraction(BigInt(outputView.tempoChanges[0].bpm * 1000), 1000n));
+    assert.deepEqual(review.before, baseView.recording);
+    assert.deepEqual(review.after, outputView.recording);
+    assert.deepEqual(acceptance, {
+      kind: "OSTF-Native-Region-Tempo-Review-Acceptance", version: "1", decision: "accept-reviewed-timing",
+      packageSha256: review.packageSha256, baseSha256: review.baseSha256, sourceSha256: review.sourceSha256,
+      wavSha256: review.region.wavSha256, reviewSha256,
+    });
+  }
+  assert.notEqual(decisions["before-conflict"].acceptance.reviewSha256, decisions["after-conflict"].acceptance.reviewSha256);
+}
+
+async function verifyPythonReceipts(winner, staleCandidate, freshCandidate) {
+  const database = new SqliteEfficientCheckpointStorage(join(directory, "reviewed.sqlite"), limit);
+  try {
+    for (const [label, previous, revision, artifact] of [
+      ["peer-title", "1", "2", winner], ["import", "2", "3", freshCandidate],
+      ["undo", "3", "4", winner], ["redo", "4", "5", freshCandidate],
+    ]) {
+      assert.deepEqual(await database.readSaveReceipt(key, previous, artifact, label), { state: "saved", revision });
+    }
+    assert.equal(await database.readSaveReceipt(key, "1", staleCandidate, "losing-import"), undefined);
+    assert.deepEqual((await database.read(key)).bytes.copyBytes(), freshCandidate.copyBytes());
+  } finally {
+    database.close();
+  }
 }
 
 async function readScore(name) {
@@ -90,6 +202,10 @@ async function checkSave() {
     ["before-conflict", { base: await seed.identify(), output: staleCandidate }],
     ["after-conflict", { base: await winner.identify(), output: freshCandidate }],
   ]);
+  if (reviewed) {
+    await verifyReviewedInputs(proposals, seed, winner, inspectView);
+    await verifyPythonReceipts(winner, staleCandidate, freshCandidate);
+  }
 
   const database = join(directory, "javascript.sqlite");
   const writer = new SqliteEfficientCheckpointStorage(database, limit);

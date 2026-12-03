@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 確認済み録音テンポの保存と復元を両SDKで照合
+
+developの4ac3af4cから、JavaScript参照ホストで確認記録と元のZIP・Core・MusicXML・WAVを照合し、保存の競合、再適用、Undo・Redoを再現した。各段階のZIP識別子、録音位置、無音区間がPythonと一致した。両言語で相手側のSQLiteを開き、成功した保存記録4件と拒否時の記録なしを確認した。次は録音リージョンの途中に後続テンポ変更があるケースを比較する。実DAWは未検証で、正式リリースは保留。 [両ホストの再現手順](../examples/sdk/musicxml-playback/README.md#native-region-tempo-save)
+
 ## 確認済みの録音テンポを条件付き保存とUndoに接続
 
 developの4c5c5b1aから、Python参照ホストでManifestだけが先に保存された場合の競合を再現した。同梱Coreが同じでも受け入れ記録は失効し、再確認して作り直した候補だけを保存できた。Undo・Redoで各時点のZIP、録音位置、無音区間を復元し、WAVと記譜のテンポ記号が一致した。次はJavaScript参照ホストで保存記録とネイティブ再生位置を照合する。正式リリースは保留。 [録音テンポの保存と復元](../examples/sdk/musicxml-playback/README.md#native-region-tempo-save)

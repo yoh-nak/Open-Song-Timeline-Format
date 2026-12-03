@@ -1,5 +1,6 @@
 """Verify a reviewed native tempo candidate across a competing Save and Undo."""
 
+import argparse
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -7,7 +8,7 @@ from tempfile import TemporaryDirectory
 from ostf_sdk import open_project, replace_candidate_package_title_and_reissue_evidence
 
 from check_native_region_tempo import XML, make_recording_project, recorded_wav
-from check_tempo_save import WINNING_TITLE, capture, checked_score, exercise_save, tempo_projection, tempo_view
+from check_tempo_save import WINNING_TITLE, capture, checked_score, compare_javascript, exercise_save, tempo_projection, tempo_view
 from read_initial_tempo import TempoError
 from review_native_region_tempo import accept_native_region_tempo, review_native_region_tempo
 from stage_ostfp_initial_tempo import LIMITS
@@ -15,7 +16,7 @@ from stage_reviewed_native_region_tempo import stage_reviewed_native_region_temp
 from test_ostfp_tempo_stage import ASSET_PATH, PRODUCTION_PATH, digest
 
 
-def check_reviewed_save(database):
+def check_reviewed_save(database, *, compare_directory=None):
     wav = recorded_wav()
     later = {"at": 1680, "bpm": 144}
     package, core = make_recording_project(120, wav, later_tempos=[later], keep_mark=True)
@@ -28,6 +29,7 @@ def check_reviewed_save(database):
     assert open_project(winner.copy_bytes(), LIMITS).score.original.copy_bytes() == core
     seed_review = review_native_region_tempo(XML, package)
     seed_receipt = accept_native_region_tempo(XML, package, seed_review["reviewSha256"])
+    decisions = {"before-conflict": {"review": seed_review, "acceptance": seed_receipt}}
 
     def stage(base):
         archive = base.copy_bytes()
@@ -44,6 +46,7 @@ def check_reviewed_save(database):
         assert fresh["region"] == seed_review["region"]
         # Model a new, explicit acceptance after inspecting the peer's saved ZIP.
         accepted = accept_native_region_tempo(XML, archive, fresh["reviewSha256"])
+        decisions["after-conflict"] = {"review": fresh, "acceptance": accepted}
         return capture(stage_reviewed_native_region_tempo(XML, archive, accepted))
 
     def project(artifact):
@@ -66,9 +69,20 @@ def check_reviewed_save(database):
     assert imported["recording"] == redone["recording"] == seed_review["after"]
     assert undone["recording"] == seed_review["before"]
     assert imported["markIds"] == undone["markIds"] == redone["markIds"] == ["opening-tempo"]
+    if compare_directory is not None:
+        (compare_directory / "tempo-source.musicxml").write_bytes(XML)
+        (compare_directory / "reviewed-decisions.json").write_text(json.dumps(decisions), encoding="utf-8")
+        compare_javascript(compare_directory, trace, seed, winner, stage, mode="reviewed-ostfp")
     return trace
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--compare-javascript", action="store_true")
+    args = parser.parse_args()
     with TemporaryDirectory(prefix="ostf-reviewed-tempo-save-") as directory:
-        print(json.dumps(check_reviewed_save(Path(directory) / "reviewed.sqlite"), indent=2))
+        directory = Path(directory)
+        trace = check_reviewed_save(directory / "reviewed.sqlite", compare_directory=directory if args.compare_javascript else None)
+        print(json.dumps(trace, indent=2))
+        if args.compare_javascript:
+            print("Reviewed OSTFP timing, host traces and SQLite receipts match in Python and JavaScript.")

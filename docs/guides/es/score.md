@@ -398,7 +398,7 @@ Con un tempo más lento, una región de audio nativa puede empezar más tarde en
 
 Antes de importar el tempo, el informe permite comparar el inicio, el límite de lectura y el silencio al final de la región. [Revisar una grabación antes de importar el tempo](../../../examples/sdk/musicxml-playback/README.md#native-region-tempo-review)
 
-Tras aceptar los cambios de tiempo de la grabación, puedes generar un candidato OSTFP que conserva los ticks y el intervalo de fotogramas de origen. [Preparar el candidato con el tempo aceptado](../../../examples/sdk/musicxml-playback/README.md#native-region-tempo-candidate)
+Tras aceptar los cambios de tiempo de la grabación, puedes generar un candidato OSTFP que conserva los ticks y el intervalo de fotogramas de origen. [Preparar el candidato con el tempo aceptado](../../../examples/sdk/musicxml-playback/README.md#native-region-tempo-candidate) · [Comparar guardado y deshacer en los anfitriones](../../../examples/sdk/musicxml-playback/README.md#native-region-tempo-save)
 
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
 

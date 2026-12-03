@@ -67,7 +67,7 @@ def check_ostfp_save(database, *, compare_directory=None):
     assert undone["sha256"] == winner.identify().sha256
     assert redone["sha256"] == imported["sha256"]
     if compare_directory is not None:
-        compare_javascript(compare_directory, trace, seed, winner, stage, packaged=True)
+        compare_javascript(compare_directory, trace, seed, winner, stage, mode="ostfp")
     return trace
 
 
