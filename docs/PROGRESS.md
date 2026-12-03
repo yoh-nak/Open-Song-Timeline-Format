@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## チャンネルごとに異なるWAVを使う録音の位置を両SDKで照合
+
+developの7aa7ef84から、8,000 Hzと11,025 HzのWAVを別々にバインドしたOSTFPを作り、テンポ変更前後のPythonプレビューをJavaScriptのネイティブVisitと照合した。後者の録音は開始位置が移動しても、ソース範囲 `[1000,5000)` と無音区間 `95/1764` 秒を保持した。MusicXML関連45テスト、従来の録音フレームとCompの照合、単一リージョンの保存・復元2例が通過。次は全リージョンとWAVをまとめて確認済みとして記録する方式を定義する。実DAWの出音は未検証で、正式リリースは保留。 [複数録音の照合手順](../examples/sdk/musicxml-playback/README.md#multiple-recordings)
+
 ## 同じテンポ変更が複数の録音に与える影響を比較
 
 developのae8cee26から、Python参照例に複数の録音リージョンを比較する `--all-recordings` を追加した。別々のオーディオチャンネルに置いた2本を検証し、144 BPMの区間内に収まる2本目は、曲中での秒位置が移動しても再生時間とソース終端フレームが変わらないことを確認した。MusicXML関連45テストと、既存の両言語による録音の保存・復元2例が成功。複数リージョンは読み取り専用で、次は異なるWAVをバインドした2チャンネルの位置をJavaScriptのネイティブVisitで照合する。実DAWは未検証で、正式リリースは保留。 [複数録音の再現例](../examples/sdk/musicxml-playback/README.md#multiple-recordings)

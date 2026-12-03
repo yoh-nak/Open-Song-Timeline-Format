@@ -7,6 +7,7 @@ import {
   openProject, readCoreNoteWindow, replaceCandidateCoreTitle, replaceCandidatePackageTitleAndReissueEvidence,
 } from "../../../sdk/typescript/dist/index.js";
 import { scopedDecimalReader } from "../../../sdk/typescript/dist/json.js";
+import { fraction, recordingTiming } from "./native_recording_timing.mjs";
 import { SqliteEfficientCheckpointStorage } from "../../../sdk/typescript/storage/sqlite.mjs";
 
 const limit = 8 * 1024 * 1024;
@@ -34,61 +35,6 @@ function checkedCore(artifact) {
   assert.deepEqual(inspectNativeCoreCandidate(raw, limit).original.copyBytes(), raw);
   assert.deepEqual(readCoreNoteWindow(raw, 0, 960, limit, 2000).map(note => note.id), ["first-note"]);
   return decode(artifact);
-}
-
-function fraction(numerator, denominator) {
-  let a = numerator, b = denominator;
-  while (b !== 0n) [a, b] = [b, a % b];
-  const n = numerator / a, d = denominator / a;
-  return d === 1n ? String(n) : n + "/" + d;
-}
-
-function secondsAt(tick, score, readRatio) {
-  const changes = score.timeline.tempoChanges;
-  let numerator = 0n, denominator = 1n;
-  assert.equal(changes[0].at, 0);
-  for (const [index, change] of changes.entries()) {
-    if (change.at >= tick) break;
-    const end = Math.min(changes[index + 1]?.at ?? tick, tick);
-    const [bpmNumerator, bpmDenominator] = readRatio(["timeline", "tempoChanges", index, "bpm"]);
-    const spanNumerator = 60n * BigInt(end - change.at) * bpmDenominator;
-    const spanDenominator = BigInt(score.ppq) * bpmNumerator;
-    numerator = numerator * spanDenominator + spanNumerator * denominator;
-    denominator *= spanDenominator;
-  }
-  return [numerator, denominator];
-}
-
-function recordingTiming(project, production) {
-  const [region] = production.audioRegions;
-  const [asset] = production.assets;
-  const endTick = region.startTick + region.durationTicks;
-  const [slice] = project.inspectAudioVisit("soundcheck", "first-visit", 1000).slices;
-  const { phase } = slice;
-  assert.equal(phase.mode, "native");
-  assert.equal(phase.status, "integrated");
-  assert.equal(slice.startTick, region.startTick);
-  assert.equal(slice.endTick, endTick);
-  assert.equal(phase.sourceStartFrame, region.sourceStartFrame);
-  assert.equal(phase.sourceFrameCount, region.sourceFrameCount);
-  assert.deepEqual(phase.start, { numerator: String(region.sourceStartFrame), denominator: "1" });
-  const { value: score, ratio } = scopedDecimalReader(project.score.original.copyBytes());
-  const [startN, startD] = secondsAt(region.startTick, score, ratio);
-  const [endN, endD] = secondsAt(endTick, score, ratio);
-  const frameDen = BigInt(phase.end.denominator);
-  const firstFrame = BigInt(phase.start.numerator) * frameDen;
-  const idealFrames = BigInt(phase.end.numerator) - firstFrame;
-  const window = BigInt(region.sourceFrameCount) * frameDen;
-  const available = idealFrames < window ? idealFrames : window;
-  const secondsDen = frameDen * BigInt(asset.sampleRateHz);
-  assert.equal(fraction(idealFrames, secondsDen), fraction(endN * startD - startN * endD, endD * startD));
-  return {
-    startSeconds: fraction(startN, startD),
-    endSeconds: fraction(endN, endD),
-    sourceEndFrame: fraction(firstFrame + available, frameDen),
-    sourceDurationSeconds: fraction(available, secondsDen),
-    silentTailSeconds: fraction(idealFrames - available, secondsDen),
-  };
 }
 
 async function packageViewer(seed) {
@@ -120,7 +66,12 @@ async function packageViewer(seed) {
     assert.deepEqual(routes, expectedRoutes);
     const score = checkedCore(reopened.score.original);
     const view = tempoView(score, manifest.title);
-    if (reviewed) return { ...view, recording: recordingTiming(reopened, decode(production)), wavSha256: wavSha.sha256 };
+    if (reviewed) {
+      const { audioRegions: [region], assets: [asset] } = decode(production);
+      const [slice] = reopened.inspectAudioVisit("soundcheck", "first-visit", 1000).slices;
+      const clock = scopedDecimalReader(reopened.score.original.copyBytes());
+      return { ...view, recording: recordingTiming(clock, region, slice, asset.sampleRateHz), wavSha256: wavSha.sha256 };
+    }
     return { ...view,
       scoreSha256: scoreSha.sha256, productionSha256: productionSha.sha256, wavSha256: wavSha.sha256, routes };
   };

@@ -29,7 +29,7 @@ def encode(value):
 
 
 def fixture(*, production=True, matching=False, modify_production=None, modify_score=None, modify_manifest=None,
-            audio_bytes=None):
+            audio_bytes=None, extra_members=()):
     if audio_bytes is None:
         output = BytesIO()
         with open_wave(output, "wb") as audio:
@@ -81,6 +81,8 @@ def fixture(*, production=True, matching=False, modify_production=None, modify_s
         if companion is not None:
             archive.writestr(PRODUCTION_PATH, companion)
         archive.writestr(ASSET_PATH, audio_bytes)
+        for name, content in extra_members:
+            archive.writestr(name, content)
     return buffer.getvalue(), score_bytes, audio_bytes
 
 

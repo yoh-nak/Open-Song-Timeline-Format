@@ -12,6 +12,7 @@ from wave import open as open_wave
 from ostf_sdk import OstfpNativePhase, open_project
 
 from read_initial_tempo import TempoError
+from review_native_region_tempo import review_recordings
 from stage_ostfp_initial_tempo import LIMITS, preview_ostfp_initial_tempo
 from test_ostfp_tempo_stage import ASSET_PATH, MARK_ID, MEASURE, PRODUCTION_PATH, XML, digest, fixture, stage
 
@@ -21,6 +22,7 @@ PLAN_ID, VISIT_ID = "soundcheck", "first-visit"
 START_TICK, DURATION_TICKS = 480, 960
 SAMPLE_RATE, WAVE_FRAMES = 8000, 12000
 SOURCE_START, SOURCE_COUNT = 2000, 8400
+OVERDUB_PATH, OVERDUB_RATE = "audio/overdub.wav", 11025
 
 
 def recorded_wav(sample_rate=SAMPLE_RATE):
@@ -31,7 +33,8 @@ def recorded_wav(sample_rate=SAMPLE_RATE):
     return buffer.getvalue()
 
 
-def make_recording_project(bpm, wav, *, crop=False, later_tempos=(), keep_mark=False, second_recording=False):
+def make_recording_project(bpm, wav, *, crop=False, later_tempos=(), keep_mark=False, second_recording=False,
+                           overdub_wave=None):
     """Author the bracketed examples independently of the tempo importer."""
     def setup_score(score):
         score["timeline"]["duration"] = 1920
@@ -54,12 +57,18 @@ def make_recording_project(bpm, wav, *, crop=False, later_tempos=(), keep_mark=F
             "startTick": START_TICK, "durationTicks": DURATION_TICKS, "playbackMode": "native",
             "sourceStartFrame": SOURCE_START, "sourceFrameCount": SOURCE_COUNT, "gainDb": 0, "mute": False,
         }]
-        if second_recording:
+        if second_recording or overdub_wave is not None:
             production["channels"].append({**production["channels"][-1], "id": "overdub"})
             production["audioRegions"].append({
                 **production["audioRegions"][0], "id": "overdub-region", "channelId": "overdub",
                 "startTick": 1440, "durationTicks": 480, "sourceStartFrame": 1000, "sourceFrameCount": 4000,
             })
+        if overdub_wave is not None:
+            production["assets"].append({
+                **production["assets"][0], "id": "overdub-audio", "uri": "../" + OVERDUB_PATH,
+                "sha256": digest(overdub_wave), "sampleRateHz": OVERDUB_RATE,
+            })
+            production["audioRegions"][-1]["sourceAssetId"] = "overdub-audio"
         if crop:
             original, = production["audioRegions"]
             original["mute"] = True
@@ -84,9 +93,17 @@ def make_recording_project(bpm, wav, *, crop=False, later_tempos=(), keep_mark=F
     def setup_manifest(manifest):
         manifest["bindings"].append({"assetId": "wave", "documentPath": PRODUCTION_PATH,
                                      "resourceKind": "productionAsset", "resourceId": "recorded-audio"})
+        if overdub_wave is not None:
+            manifest["assets"].append({
+                **manifest["assets"][0], "id": "overdub-wave", "path": OVERDUB_PATH, "sha256": digest(overdub_wave),
+                "sizeBytes": len(overdub_wave),
+            })
+            manifest["bindings"].append({"assetId": "overdub-wave", "documentPath": PRODUCTION_PATH,
+                                         "resourceKind": "productionAsset", "resourceId": "overdub-audio"})
 
+    extra_members = () if overdub_wave is None else ((OVERDUB_PATH, overdub_wave),)
     return fixture(audio_bytes=wav, matching=keep_mark, modify_score=setup_score, modify_production=setup_production,
-                   modify_manifest=setup_manifest)[:2]
+                   modify_manifest=setup_manifest, extra_members=extra_members)[:2]
 
 
 def observe(package, wav):
@@ -129,6 +146,24 @@ def observe(package, wav):
     }
 
 
+def check_multiple_recordings(wav):
+    overdub = recorded_wav(OVERDUB_RATE)
+    packages = {
+        label: make_recording_project(bpm, wav, later_tempos=[{"at": 960, "bpm": 144}], overdub_wave=overdub)[0]
+        for label, bpm in (("multiple-before", 120), ("multiple-after", 108.125))
+    }
+    review = review_recordings(XML, packages["multiple-before"], limits=LIMITS, multiple=True)
+    first, second = review["recordings"]
+    assert first["region"]["wavSha256"] == digest(wav)
+    assert second["region"]["wavSha256"] == digest(overdub) != digest(wav)
+    assert second["region"]["sampleRateHz"] == OVERDUB_RATE
+    assert second["before"]["startSeconds"] == "17/12" and second["after"]["startSeconds"] == "3169/2076"
+    for state in ("before", "after"):
+        assert second[state]["sourceEndFrame"] == "5000"
+        assert second[state]["silentTailSeconds"] == "95/1764"
+    return review["recordings"], packages
+
+
 def run_checks():
     wav = recorded_wav()
     original, original_score = make_recording_project(120, wav)
@@ -169,7 +204,8 @@ def run_checks():
             assert error.code == "companion-review"
         else:
             raise AssertionError("Tempo import accepted an audio arrangement without review.")
-    return observations, plans
+    observations["multiple"], multiple_packages = check_multiple_recordings(wav)
+    return observations, plans | multiple_packages
 
 
 if __name__ == "__main__":
