@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 6つの診断例を実際の検証コマンドで一括照合
+
+developのd2087c8fから、`--check` で6例を検証CLIに通し、終了コード、標準出力、標準エラーのJSONに必要な項目がそろうかを照合する。結果はCIで読めるJSONになり、不一致があっても全例の結果を返す。欠損WAVだけを復元した試験では、その例だけが期待したエラーを返さず検証に失敗した。次は既存のdevelop向けCIで自動実行し、JSON結果を残す。独立DAWは未検証で、正式リリースは保留。 [診断再現データの使い方](../examples/sdk/musicxml-playback/README.md#diagnostic-fixture)
+
 ## アダプター向けの診断再現データを追加
 
 developの17119917から、DAWを起動せずに検証できる12 kHzの診断再現データを生成する手順を追加した。WAV不足、レート違い、保存段階違い、古いUndo改訂、古い受け入れ記録、不正な保存履歴JSONの6例で、検証コマンドの終了コードとJSON項目が事前の期待値と一致した。MusicXML関連81テストが通過。次は各例をまとめて実行しCIから検証できる入口を追加する。独立DAWは未検証で、正式リリースは保留。 [診断再現データの使い方](../examples/sdk/musicxml-playback/README.md#diagnostic-fixture)

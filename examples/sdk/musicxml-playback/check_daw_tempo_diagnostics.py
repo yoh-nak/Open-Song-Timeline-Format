@@ -4,10 +4,12 @@ import argparse
 import json
 from pathlib import Path
 from shutil import copyfile, copytree
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 
 from check_daw_tempo_capture import (
-    ARCHIVES, CAPTURE_FRAMES, STEMS, pcm_wave, read_pcm, stage_reference_capture, write_reference_capture,
+    ARCHIVES, CAPTURE_FRAMES, STEMS, pcm_wave, read_capture_json, read_pcm, stage_reference_capture, write_reference_capture,
 )
 
 
@@ -73,11 +75,68 @@ def export_fixture(output):
             mutate(folder)
 
 
+def matches_fields(observed, expected):
+    if isinstance(expected, dict):
+        return isinstance(observed, dict) and all(
+            key in observed and matches_fields(observed[key], value) for key, value in expected.items()
+        )
+    if isinstance(expected, list):
+        return isinstance(observed, list) and len(observed) == len(expected) and all(
+            matches_fields(actual, target) for actual, target in zip(observed, expected, strict=True)
+        )
+    return type(observed) is type(expected) and observed == expected
+
+
+def check_fixture(root):
+    expected = json.loads(EXPECTATIONS.read_bytes())
+    exported = read_capture_json(root / "expectations.json", 16384)
+    if exported != expected or not matches_fields(exported, expected):
+        raise ValueError("The exported expectations differ from the version-1 fixture.")
+    results = {}
+    verifier = Path(__file__).with_name("check_daw_tempo_capture.py")
+    for case, contract in expected["cases"].items():
+        folder = root / case
+        command = [sys.executable, str(verifier), "verify", str(folder), "--diagnostics-json"]
+        if contract.get("saveTrace"):
+            command.extend(("--save-trace", str(folder / "save-trace.json")))
+        if contract.get("reviewProof"):
+            command.extend(("--review-proof", str(folder / "review-proof.json")))
+        completed = subprocess.run(command, capture_output=True)
+        diagnostic = None
+        problems = []
+        if completed.returncode != contract["exitStatus"]:
+            problems.append(f"expected exit status {contract['exitStatus']}, observed {completed.returncode}")
+        if completed.stdout:
+            problems.append("expected no stdout")
+        try:
+            diagnostic = json.loads(completed.stderr)
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            problems.append("expected one JSON diagnostic on stderr")
+        else:
+            if not matches_fields(diagnostic, contract["diagnostic"]):
+                problems.append("diagnostic fields differ from expectations")
+        result = {"passed": not problems, "exitStatus": completed.returncode}
+        if isinstance(diagnostic, dict):
+            result["code"] = diagnostic.get("code")
+        if problems:
+            result.update(problems=problems, expected=contract["diagnostic"], observed=diagnostic)
+        results[case] = result
+    return {"fixtureKind": expected["kind"], "fixtureVersion": expected["version"],
+            "passed": all(result["passed"] for result in results.values()), "cases": results}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("output", type=Path, help="New directory for the six diagnostic cases.")
+    parser.add_argument("output", type=Path, help="Directory for the six diagnostic cases.")
+    parser.add_argument("--check", action="store_true", help="Check an exported fixture and print a JSON report.")
     args = parser.parse_args()
     try:
+        if args.check:
+            report = check_fixture(args.output)
+            print(json.dumps(report, indent=2))
+            if not report["passed"]:
+                parser.exit(1)
+            return
         export_fixture(args.output)
     except (OSError, ValueError) as error:
         parser.exit(2, f"{error}\n")

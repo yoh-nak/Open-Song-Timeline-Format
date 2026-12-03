@@ -661,6 +661,7 @@ JSONの行・列は1から、文字位置とバイト位置は0から数えま�
 
 ```sh
 python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py tempo-diagnostics
+python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py tempo-diagnostics --check
 python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify tempo-diagnostics/stale-undo \
   --save-trace tempo-diagnostics/stale-undo/save-trace.json --diagnostics-json
 ```
@@ -668,3 +669,7 @@ python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify tempo-di
 The version-1 fixture exports six synthetic 12 kHz captures. Each directory contains one intentional defect, covering a missing stem, a wrong sample rate, a wrong OSTFP checkpoint, a stale Undo revision, reused acceptance and malformed JSON. The exported `expectations.json` gives the expected exit status and required diagnostic fields for each case. Set the matching `--save-trace` or `--review-proof` option when its flag is present. Expected object fields are a subset of the returned diagnostic.
 
 合成データで、DAWを起動せずに診断を試せます。各フォルダーには1つの異常だけを入れてあります。`expectations.json` に終了コードと必要な診断項目があるので、アダプターで受け取ったJSONと照合できます。
+
+`--check` runs the capture verifier for every exported case. It checks that each returns the expected exit status, leaves stdout empty and writes one JSON diagnostic with the required fields on stderr. The fixture checker returns one report on stdout. It exits with status 1 when a case differs, including when a defect has been repaired and the verifier now succeeds.
+
+`--check` を付けると、全例の結果を1つのJSONで取得できます。期待したエラーが出ない例が1つでもある場合は終了コードが1になります。
