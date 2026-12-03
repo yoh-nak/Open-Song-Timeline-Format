@@ -211,4 +211,6 @@ Saving Redo restores the second OSTFP byte for byte under a fourth operation ID.
 
 The Windows VST3 reference replays the recorded WAL notifications from both SDKs. The title and note Tools each read once when attached and once for each edit, Undo and Redo. Saving does not cause another read.
 
+When Redo arrives before a delayed Undo notice, both Tools read the latest revision once. The delayed Undo and a duplicate Redo leave that view intact.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

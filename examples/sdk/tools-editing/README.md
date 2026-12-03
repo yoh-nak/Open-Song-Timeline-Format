@@ -141,6 +141,8 @@ On a separate WAL checkpoint, each reopened host saves a title edit, saves its U
 
 The command uses the rebuilt probe's `--wal-sync` mode to replay the seven WAL stages recorded from each SDK. It checks the title and note views in two VST3 instances and expects one capture at attach, edit, Undo and Redo. Each intervening Save keeps the capture count unchanged.
 
+The same mode also runs a second replay that holds the Undo notification until after the Tools read Redo. Check that each Tool keeps the previously read view while waiting, captures revision 4 only once, and retains that view when the delayed Undo and duplicate Redo arrive.
+
 The same command starts two prepared save processes from one gate. With an identical operation ID, base revision and proposed OSTFP, both get the same saved revision from a single write. The example then sends different valid OSTFP bytes under that ID from each runtime and verifies `SDK.IDEMPOTENCY_CONFLICT`, exact saved bytes and the original receipt.
 
 With a fresh checkpoint and shared operation ID, the command starts both processes with different OSTFPs. It checks that exactly one save succeeds. The stored ZIP and receipt correspond to the successful request, and the losing bytes are refused during receipt lookup.

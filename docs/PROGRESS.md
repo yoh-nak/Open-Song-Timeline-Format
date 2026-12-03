@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## VST3でUndoより先にRedoが届く場合を検証
+
+developの93ca7156から、`sdk/cpp/tests/tools_project_sync_vst3.cpp` のWAL再生に通知順序を変えるケースを追加した。曲名・ノートのToolは、Undo通知を保留している間は編集後の改訂2を表示し続けた。Redo通知が先に届くと改訂4を1回取得し、後から届いたUndoと重複したRedoでは表示も取得回数も変わらなかった。C++の参照プローブを再ビルドし、Node・Pythonの記録によるWindows VST3の音声付きOSTFP試験とCore単体のスモーク試験が通過した。第三者DAWは未検証で、正式リリースは保留。次はノートの取得元だけを改訂3に留め、曲名が改訂4に進んでもノートの取得が保留され、追いついた時点で一度だけ取得できることを確認する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## WAL経路のUndo・Redo通知をWindows VST3で再生
 
 developのf3e77f33から、Node・Pythonの参照ホストがWAL経路で出した曲名とノートの通知・取得データを7段階で記録し、Windows VST3の2インスタンスで各記録を再生した。記録は両SDKで一致し、曲名とノートの各Toolは接続時と編集・Undo・Redoで1回ずつ取得し、保存だけでは追加取得しなかった。曲名は編集とUndo・Redoに追従し、選択ノートは同じ状態を保った。C++の参照プローブを再ビルドし、音声付きOSTFPとCore単体の試験が通過した。第三者DAWは未検証で、正式リリースは保留。次は `sdk/cpp/tests/tools_project_sync_vst3.cpp` の `--wal-sync` でUndoの通知を保留してRedoを先に届け、遅れたUndoと重複したRedoで取得回数や表示が変わらないことを検証する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

@@ -32,8 +32,8 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "f3e77f33",
-    "status": "ostfp-velocity-handoff-wal-native-undo-and-redo-replay-verified",
+    "baseCommit": "93ca7156",
+    "status": "ostfp-velocity-handoff-wal-native-delayed-undo-replay-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
     "verification": "JavaScript and Python SQLite examples verified explicit reload from the same storage, refusal of unsaved and stale revisions, no-op reload, projection failure preservation, notification of changed views, clearing Undo history, rejection of previously applied proposals and the next conditional save using the reloaded baseline. The native OSTFP conflict and cross-process examples also passed. Native DAW and plain-file save recovery remain open.",
     "ostfpReloadVerification": "JavaScript and Python independently reloaded an audio-bearing OSTFP, saved using the observed SQLite revision, adopted a newer storage revision for identical bytes without a project notice, and retained the local edit and winning package after a competing write. All ZIP member names and contents matched across both bindings for the saved, unsaved and winning artifacts.",
@@ -109,7 +109,8 @@
     "ostfpVelocityHandoffWalSavedUndoVerification": "Independent Node and Python WAL hosts saved a title edit, used ExternalOstfSession Undo to restore the first OSTFP exactly, published the restored title and note views and saved Undo with a third operation ID. The first Save and saved Undo receipts share the exact ZIP identity and have distinct storage revisions. A competing write against the first revision returned conflict, created no receipt and left the restored bytes intact. Windows VST3 Core-only and OSTFP reference checks passed. Third-party DAWs remain unverified. No SDK API or release change.",
     "ostfpVelocityHandoffWalSavedRedoVerification": "Independent Node and Python WAL hosts redid the title edit and saved the identical second ZIP under a fourth operation ID. Title and note subscriptions advanced to project revision 4. Independent storage lookup verified all four receipts, including separate revisions for byte-identical Saves. A write against the earlier title-edit revision conflicted despite its matching ZIP, and created no receipt. Windows OSTFP and Core-only reference checks passed. The WAL Undo and Redo notification sequence was verified in SDK reads, not in a separate native VST3 replay.",
     "ostfpVelocityHandoffWalNativeReplayVerification": "Independent Node and Python WAL hosts recorded identical seven-stage traces for open, title edit, Save, Undo, Save, Redo and Save. The rebuilt Windows VST3 probe replayed each trace on separate title and note Tools. Each instance captured once for open and once per edit, Undo and Redo, with no extra capture on any Save. The title alternated as expected and the selected note stayed the same. Core-only reference smoke passed. Third-party DAWs remain unverified. No public API or release change.",
-    "next": "Extend the --wal-sync replay in sdk/cpp/tests/tools_project_sync_vst3.cpp to hold the Undo notification, deliver Redo first, then deliver the delayed Undo and a duplicate Redo. Verify both Tools read the latest views once and never display the superseded Undo view."
+    "ostfpVelocityHandoffWalNativeDelayedUndoVerification": "The rebuilt Windows --wal-sync probe replayed both SDK traces while holding the revision-3 Undo notice. Both native Tools retained their revision-2 views until Redo arrived, then captured revision 4 once. Delivering Undo and a duplicate Redo after that did not change either view or capture count. OSTFP and Core-only Windows reference checks passed. Third-party DAWs remain unverified.",
+    "next": "In sdk/cpp/tests/tools_project_sync_vst3.cpp, hold only the note source at Undo revision 3 when revision 4 is requested in --wal-sync. Verify the title reads revision 4 while the note request stays pending and subsequently reads revision 4 once when its source catches up."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",

@@ -176,6 +176,8 @@ The reopened hosts then Redo the title edit, refresh the SDK title and note view
 
 The Windows VST3 fixture replays the seven recorded stages from each SDK's WAL run on title and note Tool instances. Each Tool captures once on opening, edit, Undo and Redo. The three Saves cause no additional captures.
 
+The late-notice replay holds the Undo notice while the sources advance. Both Tools keep their revision-2 views until Redo arrives, capture revision 4 once, then retain it when the delayed Undo and duplicate Redo are delivered.
+
 Two independent writers also submit the same operation ID, expected storage revision and OSTFP bytes after both announce readiness. The revision advances once and the writers receive the same saved revision. Reusing that ID for different valid OSTFP bytes returns `SDK.IDEMPOTENCY_CONFLICT` in both SDKs and preserves the checkpoint and its receipt.
 
 When the prepared writers instead submit different OSTFP bytes under a new shared operation ID, exactly one save advances the revision. The other fails with the same diagnostic. A receipt lookup with the rejected bytes also fails, and the stored ZIP matches the winning request byte for byte.

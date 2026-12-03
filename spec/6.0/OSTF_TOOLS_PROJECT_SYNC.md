@@ -743,6 +743,20 @@ sequenceDiagram
 
 The Windows reference probe replays the seven recorded WAL stages from each SDK through two VST3 fixture instances. The title Tool displays the edited title, the original title on Undo, and the edited title again on Redo. The selected-note Tool reads its authorized view at each revision, even with unchanged note data. Each Tool captures once at attach, edit, Undo and Redo. Saving any of the three states leaves the capture count unchanged.
 
+A second replay holds the Undo notice while the sources advance to project revision 3. Both Tools continue to display their revision-2 views. Redo arrives first and each Tool captures revision 4 once. The late Undo and a duplicate Redo leave those views and capture counts intact.
+
+```mermaid
+sequenceDiagram
+    participant Host as VST3 reference host
+    participant Tools as Title and note Tools
+    Note over Tools: Display revision 2
+    Note over Host: Queue the Undo notice for revision 3
+    Host-->>Tools: Deliver the Redo notice for revision 4
+    Tools->>Host: Read their authorized views at revision 4 once
+    Host-->>Tools: Deliver the delayed Undo and a duplicate Redo
+    Note over Tools: Keep revision 4 without another read
+```
+
 ### Verify a queued notice across a subscription change
 
 The Windows reference host tags a queued notice with the attachment that produced it. The test holds an immutable view at revision 4, revokes its source, and attaches a new project whose section view starts at revision 1. The host discards the queued revision-4 notice. The Tool reads the section view from the new project and refreshes it after the new project's revision 2 notice. [Build and run the native reference test](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)
