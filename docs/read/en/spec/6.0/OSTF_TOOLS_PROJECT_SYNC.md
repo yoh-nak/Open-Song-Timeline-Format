@@ -132,4 +132,6 @@ If another process saves a different title while Redo is unsaved, both hosts rej
 
 After the manager confirms which local revision to discard, the host loads the external package. A fresh VST3 proposal adds the scale while keeping the external title. Undo and Save restore the external ZIP exactly.
 
+The Windows replay uses a Tool for the title and a Tool for the scale. Each captures once after confirmed reload. Failed Save, retry and rejected reload leave both Tools on their existing views.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Redo後の競合と復旧をWindows VST3の取得回数で照合
+
+developの34604bd0から、`examples/sdk/tools-editing/project-sync-saved.mjs` にJavaScript参照ホストの通知と購読ビューの記録を追加した。Windows VST3の2インスタンスで記録を再生し、曲名と和声の各インスタンスが接続時とRedo・確認済み再読込・編集適用・Undoで1回ずつ取得することを確認した。保存失敗・再試行・拒否された再読込・成功した保存で追加取得はなかった。C++プローブの再ビルドと、Pythonを併用したWindows VST3の音声付きOSTFP試験が通過した。第三者DAWとPythonの通知記録のネイティブ再生は未検証。正式リリースは保留。次は同じプローブにPythonの独立した記録を渡す。 [参照試験と図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## Redo後の保存競合から外部の保存版を読み込み直す
 
 developのff4bf29eから、両SDKの参照試験で、通常の再読込と古い改訂への破棄確認を拒否した。改訂9の破棄を明示的に確認すると、先に保存されたOSTFPを改訂10として読み込み、既存の購読を維持して古いUndo・Redo履歴を終了した。新しいVST3提案を改訂11として保存した結果、別プロセスが設定した曲名とWAVを保持できた。JavaScriptとPythonで全同梱ファイルが一致し、Undo後の保存は外部のZIPをバイト単位で復元した。Windows VST3のCore単体・音声付きOSTFP・Python併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は競合時と再読込時の通知をWindows VST3側の実取得回数で照合する。 [参照試験と図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

@@ -139,4 +139,6 @@ Si otro proceso guarda un título diferente mientras Rehacer está pendiente, am
 
 Tras confirmar qué revisión local se descarta, el anfitrión carga el proyecto externo. Una nueva propuesta VST3 añade la escala y conserva el título externo. Deshacer y guardar restaura exactamente el ZIP externo.
 
+La prueba en Windows usa dos herramientas, una para el título y otra para la armonía. Cada una lee su vista una vez tras la recarga confirmada. Los conflictos de guardado y las recargas rechazadas conservan las vistas existentes.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

@@ -73,6 +73,8 @@ The same command starts `project-sync-writer.mjs` in an independent process. It 
 
 The session then explicitly discards the reviewed local revision and adopts the stored package and its storage token. A fresh VST3 request restores the scale while keeping the external title. Save after Undo restores the exact external ZIP.
 
+The same run replays the JavaScript host's recorded title and harmony views and notices through two native Tool instances. The probe verifies the exact view and capture count at each stage.
+
 ## Run a third-party host adapter
 
 Use the Windows build above. Implement a command that receives exactly three trailing arguments after any adapter options: the working project file, the case JSON, and an output directory. The directory is new for each case. Operate on the supplied projects only.

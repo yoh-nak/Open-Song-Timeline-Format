@@ -183,11 +183,11 @@ SavedViews readSavedViews(const char* directory) {
             readFixture(path / "sections.json")};
 }
 
-uint64 readRevision(const std::filesystem::path& path) {
+uint64 readRevision(const std::filesystem::path& path, bool allowAbsent = false) {
     const auto text = readFixture(path);
     assert(text.find_first_not_of("0123456789") == std::string::npos);
     const auto revision = std::stoull(text);
-    assert(revision > 0);
+    assert(revision > 0 || allowAbsent);
     return revision;
 }
 
@@ -200,7 +200,8 @@ void requestProposal(Vst::IComponent& tool, const std::string& request, const st
     assert(file);
 }
 
-void runNative(const char* path, const SavedViews& views, const char* reloadDirectory = nullptr) {
+void runNative(const char* path, const SavedViews& views, const char* reloadDirectory = nullptr,
+               const char* redoDirectory = nullptr) {
     assert(views.initialHarmony != views.savedHarmony && views.initialHarmony == views.undoneHarmony);
     HMODULE module = LoadLibraryA(path);
     assert(module);
@@ -530,6 +531,43 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
         requestProposal(*components[1], scaleRequest, directory / "replacement-scale-proposal.json");
         assert(routers[1].attach(nullptr) == kResultOk && currentHarmony.refs == 1);
     }
+    if (redoDirectory) {
+        const std::filesystem::path directory(redoDirectory);
+        struct Stage { const char* name; uint64 revision; uint64 notice; };
+        const Stage stages[] = {
+            {"initial", 8, 0}, {"redo", 9, 9}, {"conflict", 9, 0}, {"retry", 9, 0},
+            {"rejected-reload", 9, 0}, {"reload", 10, 10}, {"edit", 11, 11}, {"save", 11, 0},
+            {"undo", 12, 12}, {"undo-save", 12, 0},
+        };
+        Source redoSources[2];
+        int captures = 1;
+        for (const auto& stage : stages) {
+            const std::string name(stage.name);
+            const auto revision = readRevision(directory / (name + "-revision.txt"));
+            const auto notice = readRevision(directory / (name + "-notice.txt"), true);
+            assert(revision == stage.revision && notice == stage.notice);
+            redoSources[0].json = readFixture(directory / (name + "-title.json"));
+            redoSources[1].json = readFixture(directory / (name + "-harmony.json"));
+            for (int index = 0; index < 2; ++index) {
+                redoSources[index].revision = revision;
+                if (revision == stages[0].revision) {
+                    assert(routers[index].attach(&redoSources[index]) == kResultOk);
+                } else if (notice) {
+                    assert(routers[index].deliver(routers[index].stamp(notice)) == kResultOk);
+                }
+            }
+            if (notice) ++captures;
+            check(redoSources[0], redoSources[1]);
+            check(redoSources[0], redoSources[1]);
+            for (const auto& source : redoSources) {
+                const auto minimum = revision == stages[0].revision ? 1 : revision;
+                assert(source.captures == captures && source.requestedRevision == minimum);
+            }
+        }
+        for (int index = 0; index < 2; ++index) {
+            assert(routers[index].attach(nullptr) == kResultOk && redoSources[index].refs == 1);
+        }
+    }
     for (int index = 0; index < 2; ++index) {
         assert(routers[index].attach(nullptr) == kResultOk);
         std::string unused;
@@ -555,8 +593,12 @@ int main(int argc, char** argv) {
     verifyNoticeRouting();
 #ifdef _WIN32
     assert(argc <= 4);
-    assert(argc != 4 || std::string_view(argv[3]) == "--discard-reload");
-    if (argc >= 2) runNative(argv[1], argc >= 3 ? readSavedViews(argv[2]) : SavedViews{}, argc == 4 ? argv[2] : nullptr);
+    if (argc == 4 && std::string_view(argv[3]) == "--redo-sync") {
+        runNative(argv[1], {}, nullptr, argv[2]);
+    } else if (argc >= 2) {
+        assert(argc != 4 || std::string_view(argv[3]) == "--discard-reload");
+        runNative(argv[1], argc >= 3 ? readSavedViews(argv[2]) : SavedViews{}, argc == 4 ? argv[2] : nullptr);
+    }
 #else
     (void)argc;
     (void)argv;

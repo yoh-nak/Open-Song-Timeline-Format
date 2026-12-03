@@ -379,20 +379,26 @@ After Undo and Save at revision 8, Redo restores the scale in working revision 9
 
 The host rejects an ordinary reload of the unsaved project and a discard approval for revision 8. With explicit approval for revision 9, it adopts the stored package at project revision 10, keeps the subscriptions and clears the old Undo and Redo history. The host saves a fresh VST3 proposal against the adopted storage token and verifies that the external title and WAV survive. Undo and Save restore the exact external ZIP.
 
+In the Windows reference replay, separate VST3 instances follow the title and harmony views recorded by the JavaScript host. Each captures one view at attachment, then one per committed Redo, confirmed reload, edit and Undo. A conflict, retry, rejected reload or successful Save causes no additional capture in either instance.
+
 ```mermaid
 sequenceDiagram
     participant Host as OSTF host
     participant Store as SQLite
     participant Writer as Separate writer process
+    participant Tools as Title and harmony Tools
     Host->>Store: Save the title-only checkpoint at project revision 8
     Note over Host: Redo the scale at working revision 9
     Writer->>Store: Save a different title against the same checkpoint
     Host->>Store: Try Save with the previous storage revision
     Store-->>Host: Conflict
+    Note over Tools: Keep the two revision 9 views without capturing again
     Note over Host: Keep local title and scale views at revision 9
     Note over Store: Keep the external title and its WAV
     Host->>Store: With confirmation for revision 9, read the winning ZIP and adopt its storage token
     Note over Host: Publish revision 10 and request a fresh scale proposal
+    Host-->>Tools: Notify revision 10
+    Tools->>Host: Capture each current scoped view once
     Host->>Store: Apply the new proposal and save with the adopted token
     Host->>Store: Undo and save the exact external ZIP again
 ```

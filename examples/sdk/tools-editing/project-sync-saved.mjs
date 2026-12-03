@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtemp, readFile, readdir, rm, rmdir, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, rm, rmdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -507,8 +507,24 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
 
     assert.equal(replacement.undo(), 8);
     assert.equal(await replacement.save(), 8);
-    assert.equal(replacement.redo(), 9);
     const scopes = [title, newGrant];
+    const nativeTrace = join(workspace, "redo-sync-js");
+    await mkdir(nativeTrace);
+    const captureStage = async (name, previousRevision, advances) => {
+      const revision = replacement.revision;
+      const notices = scopes.map(grant => replacement.notice(grant.subscriptionId, previousRevision));
+      for (const notice of notices) assert.equal(notice?.projectRevision, advances ? revision : undefined);
+      const [titleView, harmonyView] = scopes.map(grant => replacement.read(grant.subscriptionId, revision));
+      await Promise.all([
+        writeFile(join(nativeTrace, name + "-revision.txt"), String(revision), { flag: "wx" }),
+        writeFile(join(nativeTrace, name + "-notice.txt"), String(notices[0]?.projectRevision ?? 0), { flag: "wx" }),
+        writeFile(join(nativeTrace, name + "-title.json"), titleView.view.copyBytes(), { flag: "wx" }),
+        writeFile(join(nativeTrace, name + "-harmony.json"), harmonyView.view.copyBytes(), { flag: "wx" }),
+      ]);
+    };
+    await captureStage("initial", 8, false);
+    assert.equal(replacement.redo(), 9);
+    await captureStage("redo", 8, true);
     const pending = scopes.map(grant => replacement.read(grant.subscriptionId, 9));
     for (const grant of scopes) assert.equal(replacement.notice(grant.subscriptionId, 8).projectRevision, 9);
     const external = await titleEdit(hostSave.bytes, "External title after Redo");
@@ -529,6 +545,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
       const winner = await storage.read(storageKey);
       assert.equal(winner.revision, externalRevision);
       assert.deepEqual(winner.bytes.copyBytes(), external.copyBytes());
+      await captureStage(attempt === 0 ? "conflict" : "retry", 9, false);
     }
     await verifyPackageEdit(hostSave.bytes, external);
     const winner = await storage.read(storageKey);
@@ -538,10 +555,12 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
       error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT");
     assert.equal(replacement.revision, 9);
     assert.equal(replacement.savedRevision, 8);
+    await captureStage("rejected-reload", 9, false);
     await prepare(winner.bytes);
     assert.equal(replacement.discardAndReloadSaved(9, winner.bytes), 10);
     checkpoint = winner;
     assert.equal(replacement.savedRevision, 10);
+    await captureStage("reload", 9, true);
     assert.throws(() => replacement.undo(), /No edit to undo/);
     assert.throws(() => replacement.redo(), /No edit to redo/);
     const reloadedViews = await readViews(winner.bytes);
@@ -558,7 +577,9 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     const recoveryProposal = ByteSequence.capture(callTool(recoveryRequest), limit);
     assert.equal(await replacement.apply(reloadedGrant.subscriptionId, reloadedGrant.projectRevision,
       "scale-after-conflict-reload", operation, recoveryProposal), 11);
+    await captureStage("edit", 10, true);
     assert.equal(await replacement.save(), 11);
+    await captureStage("save", 11, false);
     const recovered = await storage.read(storageKey);
     assert.notEqual(recovered.revision, externalRevision);
     const recoveredViews = await readViews(recovered.bytes);
@@ -567,13 +588,17 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     assert.equal(replacement.notice(newGrant.subscriptionId, 11), undefined);
     await verifyPackageEdit(winner.bytes, recovered.bytes);
     assert.equal(replacement.undo(), 12);
+    await captureStage("undo", 11, true);
     assert.equal(await replacement.save(), 12);
+    await captureStage("undo-save", 12, false);
     assert.deepEqual((await storage.read(storageKey)).bytes.copyBytes(), winner.bytes.copyBytes());
+    execFileSync(resolve(probe), [resolve(fixture), nativeTrace, "--redo-sync"], { stdio: "inherit", timeout: 20_000 });
     assert.deepEqual((await reopen()).bytes.copyBytes(), artifact.copyBytes());
     console.log("PASS: the intervening host edit invalidated the pending proposal; two saved Undos restored each exact checkpoint");
     console.log("PASS: exact Undo did not revive the pending proposal; Redo restored both saved checkpoints and scoped views");
     console.log("PASS: an independent writer won after Redo; failed Save and retry preserved the external ZIP and local views");
     console.log("PASS: explicit reload followed by a fresh VST3 proposal saved against the winning token and Undo restored that ZIP");
+    console.log("PASS: both VST3 Tools captured once per committed Redo, reload, edit and Undo, and never during Save or conflict");
     if (python) {
       const source = join(workspace, "reconnected-proposal-source.ostfp");
       await writeFile(source, artifact.copyBytes(), { flag: "wx" });
@@ -832,6 +857,14 @@ try {
 } finally {
   session?.close();
   storage?.close();
-  for (const file of await readdir(workspace)) await rm(join(workspace, file), { force: true });
+  for (const entry of await readdir(workspace, { withFileTypes: true })) {
+    const path = join(workspace, entry.name);
+    if (entry.isDirectory() && entry.name === "redo-sync-js") {
+      for (const file of await readdir(path)) await rm(join(path, file), { force: true });
+      await rmdir(path);
+    } else {
+      await rm(path, { force: true });
+    }
+  }
   await rmdir(workspace);
 }
