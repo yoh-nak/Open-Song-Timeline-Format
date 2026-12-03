@@ -118,12 +118,10 @@ def reopen_velocity(database, key, witness):
             expect_sdk_error("SDK.INVALID_ARGUMENT", session.redo)
             wal_trace = []
 
-            def capture_wal_stage(name, previous_revision):
-                if not witness.get("undoOperationId"):
-                    return
+            def read_wal_stage(name, previous_revision, grants):
                 revision = session.revision
                 scopes = {}
-                for scope, subscription in subscriptions.items():
+                for scope, subscription in grants.items():
                     notice = session.notice(subscription["id"], previous_revision)
                     view = session.read(subscription["id"], revision)
                     assert view.project_revision == revision
@@ -131,7 +129,11 @@ def reopen_velocity(database, key, witness):
                         "notice": notice["projectRevision"] if notice else 0,
                         "value": json.loads(view.view.copy_bytes()),
                     }
-                wal_trace.append({"name": name, "revision": revision, "scopes": scopes})
+                return {"name": name, "revision": revision, "scopes": scopes}
+
+            def capture_wal_stage(name, previous_revision):
+                if witness.get("undoOperationId"):
+                    wal_trace.append(read_wal_stage(name, previous_revision, subscriptions))
 
             capture_wal_stage("open", 1)
             updated = {}
@@ -221,6 +223,25 @@ def reopen_velocity(database, key, witness):
                         "value": json.loads(replacement.view.copy_bytes()),
                     }
                     assert wal_narrowed["value"] == {"pitch": subscriptions["notes"]["value"]["notes"][0]["pitch"]}
+                    if after_narrow := witness.get("afterNarrow"):
+                        stale_id = "stale-save-after-wal-redo"
+                        assert storage.replace(key, after.revision, checkpoint.bytes, stale_id).state == "conflict"
+                        assert storage.read_save_receipt(key, after.revision, checkpoint.bytes, stale_id) is None
+                        title = after_narrow["title"]
+                        grants = {"title": subscriptions["title"], "note-pitch": {"id": replacement.subscription_id}}
+                        assert session.apply(grants["title"]["id"], 4, "edit-after-note-narrowed",
+                                             "edit-title", encode(title)) == 5
+                        edited = read_wal_stage("narrowed-edit", 4, grants)
+                        assert edited["scopes"]["title"]["value"] == {"title": title}
+                        assert edited["scopes"]["note-pitch"]["value"] == wal_narrowed["value"]
+                        active_operation_id = after_narrow["operationId"]
+                        assert session.save() == 5
+                        written = storage.read(key)
+                        wal_narrowed["followup"] = {
+                            "stages": [edited, read_wal_stage("narrowed-edit-save", 5, grants)],
+                            "saved": {"revision": written.revision, "packageIdentity": written.bytes.identify().as_dict()},
+                        }
+                        stale(lambda: session.read(retired, 5))
             if saving and witness.get("interruptSave"):
                 return None
             return {

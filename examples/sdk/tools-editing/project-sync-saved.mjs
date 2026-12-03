@@ -479,6 +479,10 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
   const latestOperationId = "second-save-while-reader-holds-snapshot";
   const undoOperationId = "save-undo-to-first-ostfp";
   const redoOperationId = "save-redo-to-second-ostfp";
+  const afterNarrow = { operationId: "save-title-after-pitch-narrowed", title: "Title after pitch-only attachment" };
+  const narrowedEdit = await titleEdit(latest, afterNarrow.title);
+  const narrowedIdentity = await narrowedEdit.identify();
+  await verifyPackageEdit(latest, narrowedEdit);
   let earlierTrace;
   try {
     for (const { name, command, args } of runtimes) {
@@ -578,7 +582,7 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
         encoding: "utf8", timeout: 20_000,
         input: JSON.stringify({ ...witness, mode: "save", storageRevision: first.revision,
           operationId: latestOperationId, expectedPackageIdentity: latestIdentity, titleAfterReopen: latestTitle,
-          undoOperationId, redoOperationId }),
+          undoOperationId, redoOperationId, afterNarrow }),
       }));
       assert.equal(undoReport.walTrace.length, 7);
       const recorded = { stages: undoReport.walTrace, narrowed: undoReport.walNarrowed };
@@ -586,14 +590,15 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
       earlierTrace = recorded;
       const walTrace = join(workspace, `wal-sync-${name}`);
       await mkdir(walTrace);
-      for (const stage of undoReport.walTrace) {
+      const { revision, retiredNotice, value, followup } = undoReport.walNarrowed;
+      assert.equal(followup.stages.length, 2);
+      for (const stage of [...undoReport.walTrace, ...followup.stages]) {
         await writeFile(join(walTrace, stage.name + "-revision.txt"), String(stage.revision), { flag: "wx" });
         for (const [scope, { notice, value }] of Object.entries(stage.scopes)) {
           await writeFile(join(walTrace, `${stage.name}-${scope}-notice.txt`), String(notice), { flag: "wx" });
           await writeFile(join(walTrace, `${stage.name}-${scope}.json`), JSON.stringify(value), { flag: "wx" });
         }
       }
-      const { revision, retiredNotice, value } = undoReport.walNarrowed;
       await writeFile(join(walTrace, "narrowed-revision.txt"), String(revision), { flag: "wx" });
       await writeFile(join(walTrace, "narrowed-retired-notice.txt"), String(retiredNotice), { flag: "wx" });
       await writeFile(join(walTrace, "narrowed-pitch.json"), JSON.stringify(value), { flag: "wx" });
@@ -601,9 +606,11 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
       const secondRevision = String(BigInt(first.revision) + 1n);
       const undoRevision = String(BigInt(secondRevision) + 1n);
       const redoRevision = String(BigInt(undoRevision) + 1n);
+      const narrowedRevision = String(BigInt(redoRevision) + 1n);
       assert.deepEqual(undoReport.saved, { revision: secondRevision, packageIdentity: latestIdentity });
       assert.deepEqual(undoReport.restored, { revision: undoRevision, packageIdentity: proposedIdentity });
       assert.deepEqual(undoReport.redone, { revision: redoRevision, packageIdentity: latestIdentity });
+      assert.deepEqual(followup.saved, { revision: narrowedRevision, packageIdentity: narrowedIdentity });
       assert.deepEqual(await storage.readSaveReceipt(undoKey, original.revision, proposedIdentity, operationId), first);
       assert.deepEqual(await storage.readSaveReceipt(undoKey, first.revision, latestIdentity, latestOperationId),
         { state: "saved", revision: secondRevision });
@@ -611,13 +618,15 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
         { state: "saved", revision: undoRevision });
       assert.deepEqual(await storage.readSaveReceipt(undoKey, undoRevision, latestIdentity, redoOperationId),
         { state: "saved", revision: redoRevision });
+      assert.deepEqual(await storage.readSaveReceipt(undoKey, redoRevision, narrowedIdentity, afterNarrow.operationId),
+        { state: "saved", revision: narrowedRevision });
 
       const staleOperationId = "stale-save-after-wal-redo";
       assert.deepEqual(await storage.replace(undoKey, secondRevision, proposed, staleOperationId), { state: "conflict" });
       assert.equal(await storage.readSaveReceipt(undoKey, secondRevision, proposedIdentity, staleOperationId), undefined);
-      const savedRedo = await storage.read(undoKey);
-      assert.equal(savedRedo.revision, redoRevision);
-      assert.deepEqual(savedRedo.bytes.copyBytes(), latest.copyBytes());
+      const narrowedCheckpoint = await storage.read(undoKey);
+      assert.equal(narrowedCheckpoint.revision, narrowedRevision);
+      assert.deepEqual(narrowedCheckpoint.bytes.copyBytes(), narrowedEdit.copyBytes());
     }
   } finally {
     storage.close();
@@ -1442,6 +1451,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: a saved WAL Redo restored the second ZIP and scoped views under a fourth receipt and rejected the older matching revision");
     console.log("PASS: the native VST3 title and note Tools captured each WAL edit, Undo and Redo once and did not capture on Save");
     console.log("PASS: a pending WAL note read was replaced by a pitch-only grant without another title capture or retired-source read");
+    console.log("PASS: both active VST3 scopes read revision 5 once after narrowing, with no extra read on Save or retired notice");
     console.log("PASS: independent writers replayed the same Save once and rejected different OSTFP bytes under its operation ID");
     console.log("PASS: competing OSTFPs under a fresh shared operation ID produced one saved package and one conflict");
     console.log("PASS: explicit conflict reload restored the saved velocity and let the original host save a later title");

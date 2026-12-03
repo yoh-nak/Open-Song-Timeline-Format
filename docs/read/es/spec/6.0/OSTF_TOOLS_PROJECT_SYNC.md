@@ -226,4 +226,6 @@ Una respuesta marcada como revisión 3 se rechaza incluso si sus bytes coinciden
 
 El anfitrión puede sustituir la suscripción de notas pendiente por una que solo muestre la altura. La fuente anterior deja de recibir solicitudes y la herramienta de título conserva su vista.
 
+El permiso de título permite otra edición. Ambas herramientas leen una vez sus vistas autorizadas en la revisión 5. La vista de altura conserva su alcance limitado y guardar no genera lecturas adicionales.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

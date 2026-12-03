@@ -184,6 +184,8 @@ The replay also returns a note view labeled revision 3 with the exact bytes expe
 
 Both SDKs replace the note subscription with a pitch-only scope at revision 4. In the Windows replay the wider note read is still pending when the host attaches the pitch source. The retired source receives no further requests, and the title Tool keeps its revision-4 view without capturing again.
 
+The existing title grant can then publish and save a new title at revision 5. The native title and pitch-only Tools each read once at the new revision. Save produces a matching receipt and no further captures or requests to the retired source.
+
 Two independent writers also submit the same operation ID, expected storage revision and OSTFP bytes after both announce readiness. The revision advances once and the writers receive the same saved revision. Reusing that ID for different valid OSTFP bytes returns `SDK.IDEMPOTENCY_CONFLICT` in both SDKs and preserves the checkpoint and its receipt.
 
 When the prepared writers instead submit different OSTFP bytes under a new shared operation ID, exactly one save advances the revision. The other fails with the same diagnostic. A receipt lookup with the rejected bytes also fails, and the stored ZIP matches the winning request byte for byte.

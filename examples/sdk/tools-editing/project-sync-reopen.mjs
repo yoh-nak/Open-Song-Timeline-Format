@@ -72,17 +72,19 @@ try {
   assert.throws(() => session.undo(), /No edit to undo/);
   assert.throws(() => session.redo(), /No edit to redo/);
   const walTrace = [];
-  function captureWalStage(name, previousRevision) {
-    if (!witness.undoOperationId) return;
+  function readWalStage(name, previousRevision, grants) {
     const revision = session.revision;
-    const scopes = Object.fromEntries(Object.entries(subscriptions).map(([scope, { id }]) => {
+    const scopes = Object.fromEntries(Object.entries(grants).map(([scope, { id }]) => {
       const notice = session.notice(id, previousRevision);
       const view = session.read(id, revision);
       assert.equal(view.projectRevision, revision);
       return [scope, { notice: notice?.projectRevision ?? 0,
         value: JSON.parse(Buffer.from(view.view.copyBytes())) }];
     }));
-    walTrace.push({ name, revision, scopes });
+    return { name, revision, scopes };
+  }
+  function captureWalStage(name, previousRevision) {
+    if (witness.undoOperationId) walTrace.push(readWalStage(name, previousRevision, subscriptions));
   }
   captureWalStage("open", 1);
   const updated = {};
@@ -178,6 +180,24 @@ try {
       const { pitch } = subscriptions.notes.value.notes[0];
       assert.ok(Number.isInteger(pitch));
       assert.deepEqual(walNarrowed.value, { pitch });
+      if (witness.afterNarrow) {
+        const staleId = "stale-save-after-wal-redo";
+        assert.deepEqual(await store.replace(key, after.revision, checkpoint.bytes, staleId), { state: "conflict" });
+        assert.equal(await store.readSaveReceipt(key, after.revision, checkpoint.bytes, staleId), undefined);
+        const { operationId, title } = witness.afterNarrow;
+        const grants = { title: subscriptions.title, "note-pitch": { id: replacement.subscriptionId } };
+        assert.equal(await session.apply(grants.title.id, 4, "edit-after-note-narrowed", "edit-title", encode(title)), 5);
+        const edited = readWalStage("narrowed-edit", 4, grants);
+        assert.deepEqual(edited.scopes.title.value, { title });
+        assert.deepEqual(edited.scopes["note-pitch"].value, { pitch });
+        activeOperationId = operationId;
+        assert.equal(await session.save(), 5);
+        const saved = await store.read(key);
+        walNarrowed.followup = { stages: [edited, readWalStage("narrowed-edit-save", 5, grants)],
+          saved: { revision: saved.revision, packageIdentity: await saved.bytes.identify() } };
+        assert.throws(() => session.read(retired, 5),
+          error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT");
+      }
     }
   }
   if (saving && witness.interruptSave) {

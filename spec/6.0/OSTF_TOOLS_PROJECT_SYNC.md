@@ -782,6 +782,8 @@ sequenceDiagram
 
 In the scope-replacement replay, the host replaces the pending full-note attachment with a pitch-only view at revision 4. The new view contains only the selected note's pitch. The router discards the old attachment's queued notice, and the Tool reads from the replacement source once. The retired source receives no further requests after catching up. The existing title Tool keeps revision 4 and its capture count.
 
+The existing title grant remains editable. A later title edit publishes revision 5. Both active Tools read their authorized views once, and the narrowed view still contains only pitch. Save records the new OSTFP and receipt without another capture. The retired attachment remains isolated.
+
 ```mermaid
 sequenceDiagram
     participant Host as VST3 reference host
@@ -794,6 +796,10 @@ sequenceDiagram
     Notes->>Host: Read the newly authorized view once
     Host-->>Notes: Only the selected pitch at revision 4
     Note over Title: Keep the existing view without another read
+    Title->>Host: Submit the next authorized title edit
+    Host-->>Title: Notify revision 5
+    Host-->>Notes: Notify revision 5 for the pitch-only scope
+    Note over Title,Notes: Each Tool reads once, and Save adds no read
 ```
 
 ### Verify a queued notice across a subscription change

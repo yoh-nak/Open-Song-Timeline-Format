@@ -147,6 +147,8 @@ A third replay keeps the note source at Undo revision 3 while the title Tool rea
 
 Another replay uses the pitch-only view recorded after replacing the SDK note subscription. The probe attaches that source while the full-note read is still pending. It checks that the queued notice is discarded and the retired source receives no further requests, even after it catches up. The title view stays at revision 4.
 
+The same replay applies a later title edit through its existing grant and saves it. Both active Tools refresh once at revision 5. The pitch Tool still sees only pitch, and Save leaves both capture counts unchanged.
+
 The same command starts two prepared save processes from one gate. With an identical operation ID, base revision and proposed OSTFP, both get the same saved revision from a single write. The example then sends different valid OSTFP bytes under that ID from each runtime and verifies `SDK.IDEMPOTENCY_CONFLICT`, exact saved bytes and the original receipt.
 
 With a fresh checkpoint and shared operation ID, the command starts both processes with different OSTFPs. It checks that exactly one save succeeds. The stored ZIP and receipt correspond to the successful request, and the losing bytes are refused during receipt lookup.

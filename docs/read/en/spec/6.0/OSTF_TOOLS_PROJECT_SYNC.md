@@ -219,4 +219,6 @@ A reply labeled revision 3 is rejected even when its note bytes match revision 4
 
 The host can replace the pending full-note subscription with a pitch-only subscription. The old source receives no further read requests, and the title Tool keeps its current view.
 
+The existing title grant can still publish another edit. Both Tools read their authorized views once at revision 5. The pitch-only view stays narrow, and saving causes no additional read.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.
