@@ -63,7 +63,7 @@ clang++ -std=c++17 -O2 -static -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests
 
 Run `project-sync-saved.mjs` as shown in the specification to drive the VST3 comparison with saved OSTF or OSTFP data. In the audio-bearing case two Tool instances read the title and selected notes after reload. The second Tool then switches to sections and the host drops a queued notice from the old attachment. The title Tool keeps its subscription. [Commands and expected results](../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
 
-The native example uses one [reference notice router](../../../sdk/cpp/tests/tools_project_sync_reference_host.hpp) per Tool. Stamp the notice when it is queued, then deliver it on the host's control path. The host owns source grants and explicitly detaches the Tool before releasing it. A third fixture Tool on a separate OSTFP confirms that neither project receives the other's notices. [Lifecycle diagram](../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+The native example uses one [reference notice router](../../../sdk/cpp/tests/tools_project_sync_reference_host.hpp) per Tool. Stamp the notice when it is queued, then deliver it on the host's control path. The host owns source grants and explicitly detaches the Tool before releasing it. A third fixture Tool on a separate OSTFP helps verify that mixed notices cannot cross projects and that each Tool captures its latest revision once. [Lifecycle diagram](../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
 
 ## Run a third-party host adapter
 

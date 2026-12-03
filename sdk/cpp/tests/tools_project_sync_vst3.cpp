@@ -400,20 +400,44 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
 
         const auto mainNotice = routers[0].stamp(editedRevision);
         assert(unrelated.deliver(mainNotice) == kResultFalse);
+        const auto earlySections = routers[1].stamp(freshSections.revision + 1);
+        const auto earlyUnrelated = unrelated.stamp(unrelatedSource.revision + 1);
+        freshSections.revision = readRevision(directory / "discard-reopened-latest-revision.txt");
+        assert(freshSections.json == readFixture(directory / "discard-reopened-latest-sections.json"));
         unrelatedSource.revision = readRevision(directory / "unrelated-edited-revision.txt");
         unrelatedSource.json = readFixture(directory / "unrelated-edited-title.json");
         assert(unrelatedSource.json != unrelatedInitial && unrelatedSource.json != reloadSources[0].json);
         const auto unrelatedNotice = unrelated.stamp(unrelatedSource.revision);
+        const auto latestSections = routers[1].stamp(freshSections.revision);
+        assert(latestSections.revision == unrelatedNotice.revision);
+        assert(earlySections.revision + 1 == latestSections.revision && earlyUnrelated.revision + 1 == unrelatedNotice.revision);
         assert(routers[0].deliver(unrelatedNotice) == kResultFalse);
         assert(routers[1].deliver(unrelatedNotice) == kResultFalse);
+        assert(unrelated.deliver(latestSections) == kResultFalse);
+        assert(routers[1].deliver(previousSectionNotice) == kResultFalse);
         assert(draft::readToolProposal(*unrelatedComponent, request, observed) == kResultOk);
         assert(observed == unrelatedInitial && unrelatedSource.captures == 1);
+
+        // Mix new, delayed, duplicate and foreign notices before either Tool captures.
         assert(unrelated.deliver(unrelatedNotice) == kResultOk);
+        assert(routers[1].deliver(latestSections) == kResultOk);
+        assert(unrelated.deliver(earlyUnrelated) == kResultOk);
+        assert(routers[1].deliver(earlySections) == kResultOk);
+        assert(unrelated.deliver(unrelatedNotice) == kResultOk);
+        assert(routers[1].deliver(latestSections) == kResultOk);
+        assert(unrelatedSource.captures == 1 && freshSections.captures == 1);
         assert(draft::readToolProposal(*unrelatedComponent, request, observed) == kResultOk);
         assert(observed == unrelatedSource.json && unrelatedSource.captures == 2);
         assert(unrelatedSource.requestedRevision == unrelatedSource.revision);
         check(reloadSources[0], freshSections);
-        assert(reloadSources[0].captures == 4 && freshSections.captures == 1);
+        assert(reloadSources[0].captures == 4 && freshSections.captures == 2);
+        assert(freshSections.requestedRevision == freshSections.revision);
+        assert(unrelated.deliver(earlyUnrelated) == kResultOk);
+        assert(routers[1].deliver(earlySections) == kResultOk);
+        assert(draft::readToolProposal(*unrelatedComponent, request, observed) == kResultOk);
+        assert(observed == unrelatedSource.json && unrelatedSource.captures == 2);
+        check(reloadSources[0], freshSections);
+        assert(reloadSources[0].captures == 4 && freshSections.captures == 2);
         assert(unrelated.attach(nullptr) == kResultOk && unrelatedSource.refs == 1);
         unrelatedTool->release();
         assert(unrelatedComponent->terminate() == kResultOk);

@@ -303,7 +303,19 @@ sequenceDiagram
     B-->>Queue: Forward to Tool B
 ```
 
-The audio-bearing OSTFP test also attaches a third VST3 Tool to a separate OSTFP session. The host tries routing notices in both directions between projects. The other project's Tool keeps its current view and capture count. The third Tool refreshes once on its own title edit, and the two Tools in the first project keep their existing views.
+The audio-bearing OSTFP test also attaches a third VST3 Tool to a separate OSTFP session. Both sessions reach revision 3. The host mixes valid, delayed, duplicate and foreign notices. Each active Tool captures its own revision 3 once, even when its scope's bytes did not change. A delayed revision-2 notice after that capture causes no new read. The title Tool on the old attachment also keeps its current view.
+
+```mermaid
+sequenceDiagram
+    participant Queue as Mixed control queue
+    participant A as Reopened OSTFP Tool
+    participant B as Unrelated OSTFP Tool
+    Queue-->>A: Revision 3, then delayed revision 2
+    Queue-->>B: Revision 3, then duplicate revision 3
+    Note over Queue,B: Drop foreign and retired stamps
+    A->>Queue: Capture own revision 3 once
+    B->>Queue: Capture own revision 3 once
+```
 
 [C++ reference host helper](../../sdk/cpp/tests/tools_project_sync_reference_host.hpp)
 

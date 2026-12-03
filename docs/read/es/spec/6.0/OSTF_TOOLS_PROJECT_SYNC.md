@@ -115,4 +115,6 @@ El anfitrión nativo de referencia usa un enrutador por Tool. Descarta avisos di
 
 La prueba de Windows también abre un tercer Tool en un OSTFP distinto. Los enrutadores de ambos proyectos rechazan los avisos del otro.
 
+Si los avisos llegan fuera de orden, cada Tool lee su propia revisión más reciente una sola vez. Los avisos antiguos, duplicados o de otro proyecto no añaden lecturas.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

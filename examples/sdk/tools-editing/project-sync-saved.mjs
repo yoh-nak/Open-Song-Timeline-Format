@@ -350,8 +350,8 @@ async function verifyReloadBaseline(storage) {
     const persisted = await readViews(resumedSave.bytes);
     assert.deepEqual(afterEdit[0].view.copyBytes(), persisted.get("title").copyBytes());
     assert.deepEqual(afterEdit[1].view.copyBytes(), persisted.get("sections").copyBytes());
-    const reopenedSections = readReopenedSections(resumedSave.bytes, persisted, sectionNotice, sectionsClient);
-    const unrelated = await readUnrelatedProject(sectionNotice, editedSections);
+    const reopenedSections = await readReopenedSections(resumedSave.bytes, persisted, sectionNotice, sectionsClient);
+    const unrelated = await readUnrelatedProject(sectionNotice, reopenedSections.latest);
     await verifyNativeDiscard(beforeDiscard, afterDiscard, sections, afterEdit, reopenedSections, unrelated);
     console.log("PASS: identical OSTFP write did not confirm the missing operation; explicit discard and reload adopted the externally saved state");
     if (python) await verifyPythonReload(initial, {
@@ -378,8 +378,9 @@ async function verifyReloadBaseline(storage) {
   }
 }
 
-function readReopenedSections(artifact, views, oldNotice, oldClient) {
-  const reopened = new ExternalOstfSession("reopened-native-reference", artifact, () => views);
+async function readReopenedSections(artifact, views, oldNotice, oldClient) {
+  preparedViews.set(artifact, views);
+  const reopened = new ExternalOstfSession("reopened-native-reference", artifact, item => preparedViews.get(item));
   try {
     const fresh = reopened.join("sections");
     assert.equal(fresh.projectRevision, 1);
@@ -391,7 +392,9 @@ function readReopenedSections(artifact, views, oldNotice, oldClient) {
     assert.deepEqual(client.snapshot.view.copyBytes(), views.get("sections").copyBytes());
     oldClient.disconnect();
     assert.equal(oldClient.notify(oldNotice), false);
-    return fresh;
+    const editor = reopened.join("title", new Map([["title", (item, payload) => titleEdit(item, decode(payload))]]));
+    const latest = await readEditBurst(reopened, fresh, editor, client, "Reopened project");
+    return { fresh, latest };
   } finally {
     reopened.close();
   }
@@ -404,17 +407,34 @@ async function readUnrelatedProject(otherNotice, otherView) {
     const title = unrelated.join("title", new Map([["title", (item, payload) => titleEdit(item, decode(payload))]]));
     const client = new ProjectSyncClient(title);
     assert.equal(client.notify(otherNotice), false);
-    const revision = await unrelated.apply(title.subscriptionId, 1, "unrelated-edit", "title", encode("Unrelated project, edited"));
-    const notice = unrelated.notice(title.subscriptionId, 1);
-    assert.equal(notice.projectRevision, revision);
-    assert.equal(client.notify(notice), true);
-    assert.equal(client.accept(otherView), false);
-    const edited = unrelated.read(title.subscriptionId, revision);
-    assert.equal(client.accept(edited), true);
+    const edited = await readEditBurst(unrelated, title, title, client, "Unrelated project", otherView);
     return { title, edited };
   } finally {
     unrelated.close();
   }
+}
+
+async function readEditBurst(session, initial, editor, client, title, foreignView) {
+  const first = await session.apply(editor.subscriptionId, initial.projectRevision,
+    "burst-first", "title", encode(`${title}, first edit`));
+  const firstNotice = session.notice(initial.subscriptionId, initial.projectRevision);
+  const firstView = session.read(initial.subscriptionId, first);
+  const latest = await session.apply(editor.subscriptionId, first, "burst-latest", "title", encode(`${title}, latest edit`));
+  const latestNotice = session.notice(initial.subscriptionId, first);
+  assert.equal(latestNotice.projectRevision, latest);
+  assert.equal(client.notify(latestNotice), true);
+  assert.equal(client.notify(firstNotice), false);
+  assert.equal(client.notify(latestNotice), false);
+  assert.equal(client.accept(firstView), false);
+  if (foreignView) {
+    assert.equal(foreignView.projectRevision, latest);
+    assert.equal(client.accept(foreignView), false);
+  }
+  const request = client.readRequest();
+  assert.equal(request.projectRevision, latest);
+  const view = session.read(request.subscriptionId, request.projectRevision);
+  assert.equal(client.accept(view), true);
+  return view;
 }
 
 async function verifyNativeDiscard(before, replacement, sections, edited, reopenedSections, unrelated) {
@@ -433,8 +453,10 @@ async function verifyNativeDiscard(before, replacement, sections, edited, reopen
   }
   await Promise.all([
     writeFile(join(workspace, "discard-rebound-sections.json"), sections.view.copyBytes(), { flag: "wx" }),
-    writeFile(join(workspace, "discard-reopened-revision.txt"), String(reopenedSections.projectRevision), { flag: "wx" }),
-    writeFile(join(workspace, "discard-reopened-sections.json"), reopenedSections.view.copyBytes(), { flag: "wx" }),
+    writeFile(join(workspace, "discard-reopened-revision.txt"), String(reopenedSections.fresh.projectRevision), { flag: "wx" }),
+    writeFile(join(workspace, "discard-reopened-sections.json"), reopenedSections.fresh.view.copyBytes(), { flag: "wx" }),
+    writeFile(join(workspace, "discard-reopened-latest-revision.txt"), String(reopenedSections.latest.projectRevision), { flag: "wx" }),
+    writeFile(join(workspace, "discard-reopened-latest-sections.json"), reopenedSections.latest.view.copyBytes(), { flag: "wx" }),
     writeFile(join(workspace, "unrelated-before-revision.txt"), String(unrelated.title.projectRevision), { flag: "wx" }),
     writeFile(join(workspace, "unrelated-before-title.json"), unrelated.title.view.copyBytes(), { flag: "wx" }),
     writeFile(join(workspace, "unrelated-edited-revision.txt"), String(unrelated.edited.projectRevision), { flag: "wx" }),
@@ -444,6 +466,7 @@ async function verifyNativeDiscard(before, replacement, sections, edited, reopen
     stdio: "inherit", timeout: 20_000,
   });
   console.log("PASS: Windows VST3 Tools kept distinct views across reload, reconnect and updates in an unrelated project");
+  console.log("PASS: mixed older, duplicate and foreign notices did not prevent one capture at the latest revision in each OSTFP session");
 }
 
 async function verifyPythonReload(initial, snapshots) {

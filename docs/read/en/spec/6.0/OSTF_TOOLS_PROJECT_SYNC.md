@@ -108,4 +108,6 @@ The native reference host now routes queued notices through one router per Tool.
 
 The Windows fixture also opens a third Tool on an unrelated OSTFP. Notifications in either direction are rejected by the other project's routers.
 
+When notifications arrive out of order, each Tool reads its own latest revision once. Older, duplicate and foreign notices produce no further reads.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

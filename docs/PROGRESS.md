@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 順不同のVST3通知でも各OSTFPの最新改訂を取得する
+
+developのa5f3bd5fから、`examples/sdk/tools-editing/project-sync-saved.mjs` と `sdk/cpp/tests/tools_project_sync_vst3.cpp` で、独立した2つのOSTFPセッションに改訂2・3を作った。Windows VST3のToolへ、逆順と重複、別プロジェクト、失効した接続の通知を交ぜて届けた。各Toolは改訂3を一度だけ取得し、遅れて届いた改訂2では再取得しなかった。JavaScriptのクライアントでも中間改訂と同じ改訂番号の別プロジェクトの表示を拒否した。プローブを再ビルドし、C++単体、Core単体と音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は読み取り元が要求改訂に追いついていない場合の再取得を検証する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
 ## 別プロジェクトのVST3 Toolに通知が混ざらないことを確認
 
 developの5f415dd0から、音声付きOSTFPのWindows参照試験に、別のOSTFPセッションに接続する3つ目のVST3 Toolを追加した。2つのプロジェクトの通知を相手側の処理へ渡しても拒否され、JavaScript側でも別の購読の表示データを拒否した。3つ目のToolは自分のプロジェクトの編集でだけ表示を更新し、元の2つのToolは追加で取得しなかった。LLVM-MinGWでプローブを再ビルドし、C++単体、Windows VST3、Core単体と音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は、各プロジェクトの通知が前後して届く場合も取得先の改訂が戻らないことを検証する。 [図と参照コード](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
