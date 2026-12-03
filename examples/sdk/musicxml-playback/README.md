@@ -482,7 +482,7 @@ python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify daw-capt
 python examples/sdk/musicxml-playback/check_daw_tempo_capture.py self-check --compare-javascript
 ```
 
-`prepare` writes the input OSTFP, the MusicXML for a 100 BPM opening tempo and a capture request. `verify` reads a separate folder of DAW outputs and uses Python's native Visit inspection. Add `--compare-javascript` after building the TypeScript SDK to check both bindings on the same submitted ZIP bytes. The optional check compares window boundaries and archive hashes. `self-check` generates a synthetic reference capture.
+`prepare` writes the input OSTFP, the MusicXML for a 100 BPM opening tempo and a capture request. `verify` reads a separate folder of DAW outputs and uses Python's native Visit inspection. Add `--compare-javascript` after building the TypeScript SDK to check both bindings on the same submitted ZIP bytes. The optional check compares window boundaries and archive hashes. `self-check` uses synthetic channel audio and ZIPs read from the reference host's SQLite storage. Its `referenceStorageTrace` records the rejected competing Save and the subsequent Save, Undo and Redo.
 
 ```mermaid
 flowchart LR
@@ -513,4 +513,4 @@ Use the 48 kHz seed and write 115,200 mono PCM16 frames per channel. Set `captur
 
 The self-check uses SDK-staged OSTFPs for Save and Redo. A DAW can compress the ZIP differently while preserving the project content and OSTFP member ordering. It must keep `mimetype` first and uncompressed, with `manifest.json` second. The result records the submitted ZIP SHA-256, original WAV SHA-256 by channel, and rendered WAV SHA-256 separately. A project with replaced source audio is refused even when its updated digest declarations are valid.
 
-自己検証では、保存とRedoにSDKが実際に作成したOSTFP候補を使います。OSTFPの先頭メンバーの規則と中身を保った再圧縮は許容します。結果にはZIP、各チャンネルの元WAV、出音のWAVそれぞれのSHA-256が載ります。
+自己検証では、競合で古い候補を拒否したあと、再確認してSQLiteに保存したOSTFPを開きます。UndoとRedoでも、SQLiteから読み出したファイルを照合します。OSTFPの先頭メンバーの規則と中身を保った再圧縮は許容します。結果にはZIP、各チャンネルの元WAV、出音のWAVそれぞれのSHA-256が載ります。

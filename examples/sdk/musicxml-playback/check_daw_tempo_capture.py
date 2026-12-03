@@ -13,6 +13,7 @@ from wave import Error as WaveError, open as open_wave
 from ostf_sdk import OstfpNativePhase, SdkError, open_project
 
 from check_native_region_tempo import OVERDUB_PATH, PLAN_ID, VISIT_ID, WAVE_FRAMES, XML, make_recording_project
+from check_tempo_save import capture, exercise_save, tempo_projection, tempo_view
 from read_initial_tempo import TempoError
 from review_native_region_tempo import accept_native_region_tempo, review_native_region_tempo
 from stage_ostfp_initial_tempo import LIMITS
@@ -252,13 +253,42 @@ def write_reference_capture(folder, rate=RATE):
 
 
 def stage_reference_capture(folder):
-    peer = read_limited(folder / "peer.ostfp", LIMITS.max_archive_bytes)
-    review = review_native_region_tempo(SOURCE_XML, peer, multiple=True)
-    receipt = accept_native_region_tempo(SOURCE_XML, peer, review["reviewSha256"], multiple=True)
-    candidate = stage_reviewed_native_region_tempo(SOURCE_XML, peer, receipt, multiple=True)
-    for stage in ("saved", "redo"):
-        (folder / f"{stage}.ostfp").write_bytes(candidate)
-    return candidate
+    seed = capture(read_limited(folder / "seed.ostfp", LIMITS.max_archive_bytes))
+    peer = capture(read_limited(folder / "peer.ostfp", LIMITS.max_archive_bytes))
+    seed_archive = seed.copy_bytes()
+    review = review_native_region_tempo(SOURCE_XML, seed_archive, multiple=True)
+    original_receipt = accept_native_region_tempo(SOURCE_XML, seed_archive, review["reviewSha256"], multiple=True)
+
+    def stage(base):
+        archive = base.copy_bytes()
+        if base == seed:
+            return capture(stage_reviewed_native_region_tempo(SOURCE_XML, archive, original_receipt, multiple=True))
+        try:
+            stage_reviewed_native_region_tempo(SOURCE_XML, archive, original_receipt, multiple=True)
+        except TempoError as error:
+            if error.code != "review-changed":
+                raise
+        else:
+            raise ValueError("The older timing receipt survived the competing region move.")
+        current = review_native_region_tempo(SOURCE_XML, archive, multiple=True)
+        receipt = accept_native_region_tempo(SOURCE_XML, archive, current["reviewSha256"], multiple=True)
+        return capture(stage_reviewed_native_region_tempo(SOURCE_XML, archive, receipt, multiple=True))
+
+    def view(artifact):
+        project = open_project(artifact.copy_bytes(), LIMITS)
+        score = json.loads(project.score.original.copy_bytes())
+        return tempo_projection(tempo_view(score, json_member(project, "manifest.json")["title"]))
+
+    def export_checkpoint(label, artifact):
+        path = "saved" if label == "import" else label
+        (folder / f"{path}.ostfp").write_bytes(artifact.copy_bytes())
+
+    original = open_project(seed_archive, LIMITS)
+    title = json_member(original, "manifest.json")["title"]
+    with TemporaryDirectory(prefix="ostf-tempo-storage-") as directory:
+        trace = exercise_save(Path(directory) / "reference.sqlite", seed, peer, stage, view,
+                              saved_title=title, export_checkpoint=export_checkpoint)
+    return trace
 
 
 def main():
@@ -288,8 +318,9 @@ def main():
             with TemporaryDirectory(prefix="ostf-daw-tempo-") as directory:
                 folder = Path(directory)
                 write_reference_capture(folder, args.sample_rate)
-                stage_reference_capture(folder)
+                trace = stage_reference_capture(folder)
                 result = verify_capture(folder, compare_javascript=args.compare_javascript)
+                result["referenceStorageTrace"] = trace
     except (OSError, ValueError, WaveError, EOFError, SdkError, TempoError) as error:
         parser.exit(2, f"{error}\n")
     print(json.dumps(result, indent=2))

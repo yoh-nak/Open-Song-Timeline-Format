@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SQLiteに保存したOSTFPを出音の検証に接続
+
+developのc00f62eeから、12 kHzと48 kHzの自己検証を参照ホストのSQLite保存に接続した。録音を移動した相手が先に保存すると、古い候補と確認記録を拒否して再確認する。保存・Undo・Redoを含む5時点のOSTFPをSQLiteから読み出し、両SDKでZIPの識別子と録音位置を照合した。MusicXML関連55テストが通過した。比較に使ったチャンネル別WAVは合成音声で、独立したDAWからの出力は未取得。正式リリースは保留。次は外部から提出する保存履歴をZIPと対応づけて検証できるようにする。 [DAWの保存と出音の検証](../examples/sdk/musicxml-playback/README.md#daw-tempo-capture)
+
 ## 提出されたOSTFPを両SDKで照合
 
 developの5a918798から、オフライン検証コマンドで提出されたOSTFPのネイティブVisitをPythonで照合し、任意でJavaScriptでも同じバイト列を確認できるようにした。48 kHzの合成検証例は、再圧縮した保存ZIPとSDK出力のRedo ZIPを異なるSHA-256として記録し、両SDKで各録音の位置が一致した。MusicXML関連55テストと従来の録音移動を伴う保存競合が通過。次は48 kHz用の参照例を実際のSQLite保存・Undo・Redoにも接続する。独立DAWは未検証で、正式リリースは保留。 [DAWの保存と出音の検証](../examples/sdk/musicxml-playback/README.md#daw-tempo-capture)

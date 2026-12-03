@@ -45,7 +45,12 @@ class DawTempoCaptureTest(unittest.TestCase):
 
     def test_accepts_recompressed_48_khz_candidate_and_reports_unmodified_wav_digests(self):
         write_reference_capture(self.folder, rate=48000)
-        candidate = stage_reference_capture(self.folder)
+        trace = stage_reference_capture(self.folder)
+        candidate = (self.folder / "saved.ostfp").read_bytes()
+        self.assertEqual(trace[0]["result"], "rejected")
+        self.assertEqual(trace[1]["sha256"], digest(candidate))
+        self.assertEqual(trace[2]["sha256"], digest((self.folder / "peer.ostfp").read_bytes()))
+        self.assertEqual(trace[3]["sha256"], digest(candidate))
         stored = verify_capture(self.folder)["stages"]["saved"]
         rebuilt = recompress(candidate)
         self.assertNotEqual(rebuilt, candidate)
@@ -59,7 +64,8 @@ class DawTempoCaptureTest(unittest.TestCase):
     def test_rejects_valid_48_khz_package_with_a_replaced_source_wav(self):
         rate = 48000
         write_reference_capture(self.folder, rate)
-        candidate = stage_reference_capture(self.folder)
+        stage_reference_capture(self.folder)
+        candidate = (self.folder / "saved.ostfp").read_bytes()
         saved = open_project(candidate, LIMITS)
         recording = saved.read_member(ASSET_PATH).copy_bytes()
         overdub = saved.read_member(OVERDUB_PATH).copy_bytes()

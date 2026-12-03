@@ -101,7 +101,7 @@ def check_insert_trace(trace, later):
     assert undone["tempoChanges"] == [later] and undone["markIds"] == []
 
 
-def exercise_save(database, seed, winning, make_candidate, project, *, saved_title=WINNING_TITLE):
+def exercise_save(database, seed, winning, make_candidate, project, *, saved_title=WINNING_TITLE, export_checkpoint=None):
     """Run the same conditional Save and Undo exercise for Core and OSTFP."""
     observations = []
 
@@ -110,6 +110,10 @@ def exercise_save(database, seed, winning, make_candidate, project, *, saved_tit
         initial = writer.replace(KEY, None, seed, "seed")
         assert initial.state == "saved"
         storage_revision = initial.revision
+        if export_checkpoint is not None:
+            stored_seed = peer.read(KEY)
+            assert stored_seed.bytes == seed and stored_seed.revision == storage_revision
+            export_checkpoint("seed", stored_seed.bytes)
         save_id = None
         competing_edit = None
 
@@ -171,6 +175,8 @@ def exercise_save(database, seed, winning, make_candidate, project, *, saved_tit
                     "step": label, "projectRevision": session.revision, "storageRevision": storage_revision,
                     "sha256": stored.bytes.identify().sha256, **json.loads(view.copy_bytes()),
                 })
+                if export_checkpoint is not None:
+                    export_checkpoint(label, stored.bytes)
 
             base_revision, first_payload, first_candidate = stage_current()
             apply(base_revision, "first-import", first_payload)
@@ -185,6 +191,8 @@ def exercise_save(database, seed, winning, make_candidate, project, *, saved_tit
             assert session.saved_revision == base_revision
             assert session.notice(reader.subscription_id, retry_base[0]) is None
             observations.append({"step": "competing-save", "result": "rejected", "storageRevision": winner.revision})
+            if export_checkpoint is not None:
+                export_checkpoint("peer", winner.bytes)
 
             reloaded_revision = session.discard_and_reload_saved(session.revision, winning)
             storage_revision = winner.revision
