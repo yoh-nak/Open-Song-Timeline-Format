@@ -13,7 +13,7 @@ import sys
 from tempfile import TemporaryDirectory
 from wave import Error as WaveError, open as open_wave
 
-from ostf_sdk import OstfpLimits, SdkError, inspect_draft_ostfp_track_freezes
+from ostf_sdk import OstfpLimits, SdkError, inspect_draft_ostfp_track_freezes, open_project
 from ostf_sdk._package import _open_draft_track_freeze_archive
 
 LIMIT = 2_000_000
@@ -22,12 +22,13 @@ STAGES = ("live", "frozen", "mixed", "stale", "unfrozen", "undo")
 EDIT_STAGES = ("edit-denied", "compound-failed", "compound-edit", "compound-undo", "compound-redo")
 RERENDER_STAGES = ("rerender-winner", "rerender-save-conflict", "rerender-stale", "rerender-saved",
                    "rerender-undo", "rerender-redo")
+BATCH_STAGES = ("batch-frozen", "batch-winner", "batch-conflict", "batch-stale", "batch-live", "batch-undo", "batch-redo")
 RESTORE_STAGES = ("stale", "undo", "edit-denied", "compound-failed", "compound-undo")
 STEMS = ("pre-fader", "pre-send", "post-send", "master")
 RATE = 12000
 CAPTURE_INTERVALS = {"midi": (61440, 360000), "audio": (3840, 22500)}
 TOLERANCE = 2  # PCM16 units, allowing independent quantization at each capture point.
-RERENDER_GAIN = 0.25
+COMPETING_GAIN = 0.25
 
 
 def require(condition, message):
@@ -155,24 +156,34 @@ def verify_trace(trace, hashes, stages, outcomes, label):
     return rows
 
 
-def capture_stages(device_edit, rerender=False):
+def capture_stages(device_edit, rerender=False, all_track_midi=None):
+    if all_track_midi is not None:
+        return (*STAGES, *BATCH_STAGES)
     if rerender:
         return (*STAGES, *RERENDER_STAGES)
     return (*STAGES, *EDIT_STAGES) if device_edit is not None else STAGES
 
 
-def capture_request(channel_id, track_kind, device_edit, rerender=False):
+def capture_request(channel_id, track_kind, device_edit, rerender=False, all_track_midi=None):
     end_tick, frames = CAPTURE_INTERVALS[track_kind]
-    return {
-        "mode": "track-freeze", "captureVersion": 3 if rerender else 2 if device_edit is not None else 1,
+    request = {
+        "mode": "track-freeze", "captureVersion": 1,
         "trackKind": track_kind, "channelId": channel_id,
-        **({"deviceId": device_edit} if device_edit is not None else {}),
         "sourceInterval": {"startTick": 0, "endTick": end_tick, "ppq": 960, "bpm": 128},
         "pcm": {"sampleRateHz": RATE, "channels": 1, "bitsPerSample": 16, "frameCount": frames},
-        "stages": capture_stages(device_edit, rerender), "stems": STEMS,
-        **({"deviceEditTrace": "device-edits.json"} if device_edit is not None else {}),
-        **({"rerenderTrace": "rerender.json", "rerenderWinnerGain": RERENDER_GAIN} if rerender else {}),
+        "stages": capture_stages(device_edit, rerender, all_track_midi), "stems": STEMS,
     }
+    if all_track_midi is not None:
+        request.update(captureVersion=4, allTrackUnfreeze={
+            "midiChannelId": all_track_midi, "midiEndTick": CAPTURE_INTERVALS["midi"][0],
+            "midiFrameCount": CAPTURE_INTERVALS["midi"][1], "midiStem": "midi-pre-fader",
+            "midiStages": BATCH_STAGES, "trace": "all-track-unfreeze.json", "winnerGain": COMPETING_GAIN,
+        })
+    elif rerender:
+        request.update(captureVersion=3, rerenderTrace="rerender.json", rerenderWinnerGain=COMPETING_GAIN)
+    elif device_edit is not None:
+        request.update(captureVersion=2, deviceId=device_edit, deviceEditTrace="device-edits.json")
+    return request
 
 
 def run_adapter(adapter, arguments, directory, request, timeout):
@@ -193,7 +204,9 @@ def run_adapter(adapter, arguments, directory, request, timeout):
     return {"adapterSha256": identity, "captureRequestSha256": sha256(encoded).hexdigest(), "captureRequest": request}
 
 
-def verify_capture(directory, channel_id, track_kind="midi", device_edit=None, rerender=False):
+def verify_capture(directory, channel_id, track_kind="midi", device_edit=None, rerender=False, *, all_track_midi=None):
+    if all_track_midi is not None:
+        require(track_kind == "audio" and all_track_midi != channel_id, "All-track capture requires distinct audio and MIDI channels.")
     end_tick, frames = CAPTURE_INTERVALS[track_kind]
     channel_kind = "track" if track_kind == "midi" else "audioTrack"
     hashes = {}
@@ -203,9 +216,9 @@ def verify_capture(directory, channel_id, track_kind="midi", device_edit=None, r
         hashes[name] = sha256(content).hexdigest()
         return content
 
-    def stem(stage, kind):
+    def stem(stage, kind, frame_limit=frames):
         name = f"{stage}-{kind}.wav"
-        return pcm16(capture(name), name, frames)
+        return pcm16(capture(name), name, frame_limit)
 
     render_id = None
     for stage in capture_stages(device_edit):
@@ -320,6 +333,8 @@ def verify_capture(directory, channel_id, track_kind="midi", device_edit=None, r
                      ("baseline", "rejected", "rejected", "saved", "saved", "saved"), "device edit trace")
     if rerender:
         verify_rerender(capture, stem, hashes, mixed_project, source)
+    if all_track_midi is not None:
+        verify_all_track_unfreeze(capture, stem, hashes, mixed_project, source, all_track_midi)
     return hashes
 
 
@@ -337,7 +352,7 @@ def verify_rerender(capture, stem, hashes, mixed, source):
     expected = production_view(mixed, path)
     after = production_view(winner, path)
     channel = next(row for row in after["channels"] if row["id"] == channel_id)
-    require(isclose(10 ** (channel["gainDb"] / 20), RERENDER_GAIN), "rerender-winner: expected quarter fader gain")
+    require(isclose(10 ** (channel["gainDb"] / 20), COMPETING_GAIN), "rerender-winner: expected quarter fader gain")
     next(row for row in expected["channels"] if row["id"] == channel_id)["gainDb"] = channel["gainDb"]
     require(after == expected, "rerender-winner: expected only the fader to change")
 
@@ -369,7 +384,7 @@ def verify_rerender(capture, stem, hashes, mixed, source):
             expected_bytes = replacement_bytes if replaced_stage else winner_bytes
             require(capture(f"{stage}.ostfp") == expected_bytes, f"{stage}: expected exact saved ZIP bytes")
         samples = new_pcm if replaced_stage else old_pcm
-        for kind, scale in zip(STEMS, (1, 0.5, 0.5 * RERENDER_GAIN, 0.5 + 1.5 * RERENDER_GAIN), strict=True):
+        for kind, scale in zip(STEMS, (1, 0.5, 0.5 * COMPETING_GAIN, 0.5 + 1.5 * COMPETING_GAIN), strict=True):
             compare(stem(stage, kind), (sample * scale for sample in samples), f"{stage} {kind}")
 
     stages = ("undo", *RERENDER_STAGES)
@@ -385,6 +400,87 @@ def verify_rerender(capture, stem, hashes, mixed, source):
                 f"rerender trace: wrong render input digest at {stage}")
 
 
+def verify_all_track_unfreeze(capture, stem, hashes, mixed, audio_source, midi_id):
+    baseline = inspect_draft_ostfp_track_freezes(mixed.original.copy_bytes(), LIMITS)
+    audio_record, = baseline.records
+    path = baseline.production_path
+    audio_id = audio_record.declaration.channel_id
+    audio_wav_id = audio_record.declaration.render_asset_id
+    midi_end, midi_frames = CAPTURE_INTERVALS["midi"]
+
+    both_bytes = capture("batch-frozen.ostfp")
+    both = _open_draft_track_freeze_archive(both_bytes, LIMITS)
+    review = inspect_draft_ostfp_track_freezes(both_bytes, LIMITS)
+    require(len(review.records) == 2 and review.records[0] == audio_record, "batch-frozen: expected the original audio freeze and a new MIDI freeze")
+    midi_record = review.records[1]
+    declaration = midi_record.declaration
+    require(not midi_record.issues and not declaration.issues and declaration.channel_id == midi_id
+            and declaration.end_tick == midi_end and declaration.input_project_sha256 == hashes["undo.ostfp"],
+            "batch-frozen: invalid MIDI freeze or input ZIP digest")
+    midi_wav_id = declaration.render_asset_id
+    check_members(mixed, both, path, "batch-frozen", midi_wav_id)
+    require(production_view(both, path, midi_wav_id) == production_view(mixed, path),
+            "batch-frozen: expected only a new MIDI freeze")
+    expected = production_view(both, path)
+    midi_channels = [row for row in expected["channels"] if row["id"] == midi_id]
+    require(len(midi_channels) == 1 and midi_channels[0]["kind"] == "track" and midi_channels[0]["audioChannels"] == 1,
+            "batch-frozen: expected a mono MIDI track")
+
+    winner_bytes = capture("batch-winner.ostfp")
+    winner = _open_draft_track_freeze_archive(winner_bytes, LIMITS)
+    require(inspect_draft_ostfp_track_freezes(winner_bytes, LIMITS).records == review.records,
+            "batch-winner: a saved freeze changed")
+    check_members(both, winner, path, "batch-winner")
+    after = production_view(winner, path)
+    winner_gain = next(row["gainDb"] for row in after["channels"] if row["id"] == audio_id)
+    require(isclose(10 ** (winner_gain / 20), COMPETING_GAIN), "batch-winner: expected quarter audio fader gain")
+    next(row for row in expected["channels"] if row["id"] == audio_id)["gainDb"] = winner_gain
+    require(after == expected, "batch-winner: expected only the audio fader to change")
+
+    live_bytes = capture("batch-live.ostfp")
+    require(not inspect_draft_ostfp_track_freezes(live_bytes, LIMITS).records, "batch-live: expected both tracks live")
+    live = open_project(live_bytes, LIMITS)
+    check_members(winner, live, path, "batch-live")
+    require(production_view(live, path) == expected, "batch-live: unexpected Production change")
+    audio_wav = winner.resolve_resource(path, "productionAsset", audio_wav_id)
+    midi_wav = winner.resolve_resource(path, "productionAsset", midi_wav_id)
+    require(live.resolve_resource(path, "productionAsset", audio_wav_id) == audio_wav
+            and live.resolve_resource(path, "productionAsset", midi_wav_id) == midi_wav,
+            "batch-live: a retained render changed")
+    frozen_audio = pcm16(audio_wav.copy_bytes(), "bound audio render", len(audio_source))
+    frozen_midi = pcm16(midi_wav.copy_bytes(), "bound MIDI render", midi_frames)
+    live_midi = stem("batch-live", "midi-pre-fader", midi_frames)
+    require(128 <= max(map(abs, live_midi)) <= 16000, "batch-live: expected a measurable live MIDI signal")
+    compare(live_midi, frozen_midi, "batch-live MIDI versus deterministic render")
+
+    for stage in BATCH_STAGES:
+        is_live = stage in ("batch-live", "batch-redo")
+        if stage not in ("batch-frozen", "batch-winner", "batch-live"):
+            require(capture(f"{stage}.ostfp") == (live_bytes if is_live else winner_bytes),
+                    f"{stage}: expected exact saved ZIP bytes")
+        if stage != "batch-live":
+            compare(stem(stage, "midi-pre-fader", midi_frames), live_midi if is_live else frozen_midi, f"{stage} MIDI input")
+        gain = 0.5 if stage == "batch-frozen" else COMPETING_GAIN
+        samples = audio_source if is_live else frozen_audio
+        for kind, scale in zip(STEMS, (1, 0.5, 0.5 * gain, 0.5 + 1.5 * gain), strict=True):
+            compare(stem(stage, kind), (sample * scale for sample in samples), f"{stage} {kind}")
+
+    stages = ("undo", *BATCH_STAGES)
+    rows = verify_trace(json.loads(capture("all-track-unfreeze.json")), hashes, stages,
+                        ("baseline", "saved", "saved", "rejected", "rejected", "saved", "saved", "saved"),
+                        "all-track trace")
+    for stage, row in zip(stages, rows, strict=True):
+        selected = {} if stage in ("batch-live", "batch-redo") else {audio_id: audio_wav_id}
+        if stage not in ("undo", "batch-live", "batch-redo"):
+            selected[midi_id] = midi_wav_id
+        require(row.get("selectedRenderAssetIds") == selected, f"all-track trace: wrong selected renders at {stage}")
+    reported = {row["stage"]: row for row in rows}
+    for stage, input_stage in (("batch-conflict", "batch-frozen"), ("batch-stale", "batch-frozen"),
+                               ("batch-live", "batch-winner")):
+        require(reported[stage].get("expectedProjectSha256") == hashes[f"{input_stage}.ostfp"],
+                f"all-track trace: wrong reviewed ZIP digest at {stage}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
@@ -393,6 +489,7 @@ def main():
     profile = parser.add_mutually_exclusive_group()
     profile.add_argument("--device-edit", metavar="DEVICE_ID", help="also check the frozen source edit profile")
     profile.add_argument("--rerender", action="store_true", help="also check the replacement render profile")
+    profile.add_argument("--all-track-unfreeze", metavar="MIDI_CHANNEL_ID", help="also check two-track unfreeze")
     parser.add_argument("--host-adapter", type=Path, help="run a DAW adapter before verification")
     parser.add_argument("--adapter-arg", action="append", default=[], help="argument passed before the case and output paths")
     parser.add_argument("--adapter-timeout", type=int, default=900, metavar="SECONDS")
@@ -405,15 +502,19 @@ def main():
         parser.error("--adapter-arg requires --host-adapter.")
     if args.adapter_timeout <= 0:
         parser.error("--adapter-timeout must be positive.")
+    if args.all_track_unfreeze is not None and (args.track_kind != "audio" or args.all_track_unfreeze == args.channel):
+        parser.error("--all-track-unfreeze requires --track-kind audio and a separate MIDI channel ID.")
     try:
-        request = capture_request(args.channel, args.track_kind, args.device_edit, args.rerender)
+        request = capture_request(args.channel, args.track_kind, args.device_edit, args.rerender, args.all_track_unfreeze)
         adapter_evidence = run_adapter(args.host_adapter, args.adapter_arg, args.directory, request,
                                        args.adapter_timeout) if args.host_adapter is not None else {}
-        hashes = verify_capture(args.directory, args.channel, args.track_kind, args.device_edit, args.rerender)
+        hashes = verify_capture(args.directory, args.channel, args.track_kind, args.device_edit, args.rerender,
+                                all_track_midi=args.all_track_unfreeze)
         with args.evidence.open("x", encoding="utf-8") as output:
             json.dump({"kind": "OSTF-Track-Freeze-Capture-Check", "captureVersion": request["captureVersion"],
                        "hostBuild": args.host_build, "channelId": args.channel, "trackKind": args.track_kind,
                        **({"deviceId": args.device_edit} if args.device_edit is not None else {}),
+                       **({"midiChannelId": args.all_track_unfreeze} if args.all_track_unfreeze is not None else {}),
                        **adapter_evidence,
                        "checkerSha256": sha256(Path(__file__).read_bytes()).hexdigest(),
                        "captureSha256": hashes}, output, ensure_ascii=False, indent=2)
@@ -425,7 +526,8 @@ def main():
     except (OSError, EOFError, ValueError, WaveError, SdkError) as error:
         parser.exit(1, f"{error}\n")
     count = len(request["stages"])
-    print(f"{count} archive checkpoints and {count * len(STEMS)} audio captures checked")
+    extra_stems = len(BATCH_STAGES) if args.all_track_unfreeze is not None else 0
+    print(f"{count} archive checkpoints and {count * len(STEMS) + extra_stems} audio captures checked")
 
 
 if __name__ == "__main__":

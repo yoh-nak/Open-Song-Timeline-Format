@@ -390,12 +390,13 @@ The checker invokes the executable, or uses the current Python interpreter for a
 
 | Case field | What the adapter receives |
 |---|---|
-| `mode`, `captureVersion` | `track-freeze`, plus the base, device-edit or rerender capture version |
+| `mode`, `captureVersion` | `track-freeze`, plus the base, device-edit, rerender or all-track capture version |
 | `trackKind`, `channelId`, optional `deviceId` | Which fixture to prepare and which Production channel and insert to exercise |
 | `sourceInterval`, `pcm` | Score tick interval, clock and PCM capture settings |
 | `stages`, `stems` | Ordered checkpoint names and the four output names per checkpoint |
 | `deviceEditTrace` | Filename for the extended revision trace |
 | `rerenderTrace`, `rerenderWinnerGain` | Revision trace filename and winning linear fader gain for the rerender profile |
+| `allTrackUnfreeze` | MIDI channel, independent MIDI capture interval and stem, trace filename and winning audio fader gain |
 
 An adapter implements the documented operations in the actual DAW and exports each observed checkpoint and signal. The checker retains the exports and records the adapter and request hashes in verified evidence. An adapter failure or a failed capture check produces no evidence report. The offline mode continues to accept already captured directories.
 
@@ -430,3 +431,36 @@ python examples/sdk/track-freeze/check-daw-capture.py capture-rerender --track-k
 ```
 
 This profile produces evidence version 3 after verifying 12 OSTFP checkpoints, 48 WAVs and the rerender trace. The existing profiles continue to produce versions 1 and 2.
+
+### Capture all-track unfreeze
+
+Use `--all-track-unfreeze MIDI_CHANNEL_ID` with `--track-kind audio`. Start with the base audio procedure in a project that also has a deterministic mono MIDI track. Continue from its final `undo` checkpoint, where the audio channel is frozen and the MIDI channel is live.
+
+```mermaid
+flowchart LR
+    Audio["Audio freeze saved"] --> Both["Add the MIDI freeze"]
+    Both --> Conflict["Competing mixer Save keeps both freezes"]
+    Conflict --> Live["Reload and save both tracks live"]
+    Live --> Undo["Undo restores both freezes"]
+    Undo --> Redo["Redo restores the all-live ZIP"]
+```
+
+| Additional stage | What to capture |
+|---|---|
+| `batch-frozen` | Freeze the MIDI track from `undo.ostfp` and save both freezes. Keep the audio fader at half gain. |
+| `batch-winner` | Stage all-track unfreeze, then let a separate writer save the audio fader at quarter gain with both freezes still present. |
+| `batch-conflict` | Capture the winning ZIP after the staged all-track Save is refused. |
+| `batch-stale` | Reload, submit the old ZIP digest again and capture the unchanged winning ZIP. |
+| `batch-live` | Apply all-track unfreeze against the winning ZIP and save. Capture both tracks live. Retain both render assets in the package. |
+| `batch-undo` | Undo once and save the restored two-track frozen ZIP. |
+| `batch-redo` | Redo once and save the restored all-live ZIP. |
+
+At each additional stage, export the OSTFP and the four standard WAVs for the isolated audio track. Also export `<stage>-midi-pre-fader.wav` from the MIDI channel. The MIDI span is `[0, 61440)` Source Score ticks at 128 BPM and 960 PPQ, or 360,000 mono PCM16 frames at 12 kHz. The audio capture remains 22,500 frames. Keep the MIDI instrument deterministic so the live and frozen paths can be compared.
+
+Write `all-track-unfreeze.json` with `stages` starting at `undo`, followed by the seven checkpoints. Use the usual outcome, revision and project SHA-256 fields. Add `selectedRenderAssetIds` as an object mapping each frozen channel ID to its selected asset ID. It contains only the audio channel at `undo`, both channels when frozen, and is empty when both are live. Use `rejected` for `batch-conflict` and `batch-stale`, `baseline` for `undo`, and `saved` for the other rows. Include `expectedProjectSha256` for the two rejections and for `batch-live`. The rejected operations use the digest from `batch-frozen`; the successful operation uses the digest from `batch-winner`.
+
+```sh
+python examples/sdk/track-freeze/check-daw-capture.py capture-all --track-kind audio --channel source --all-track-unfreeze melody --host-adapter adapter.py --host-build "DAW and adapter build" --evidence all-track-verification.json
+```
+
+This option verifies 13 OSTFPs, 59 WAVs and the trace before producing evidence version 4. It reopens the all-live archive through the published package reader, checks the two retained WAVs and compares exact saved ZIPs after Undo and Redo. The other capture profiles remain available.

@@ -94,3 +94,5 @@ The rerender capture verifies a competing Save, refusal of the stale render, the
 The all-track operation validates every saved frozen track and removes all freeze records in one staged project. It keeps the previous renders and mixer settings. [All-track unfreeze](../../../../../examples/sdk/track-freeze/README.md#unfreeze-all-tracks-in-one-save)
 
 The reference hosts save the all-track unfreeze in one revision. A competing save retains both freezes, and Undo restores the exact frozen ZIP. [All-track Save and Undo](../../../../../examples/sdk/track-freeze/README.md#save-all-track-unfreeze-and-undo-it)
+
+The all-track capture checks both MIDI and audio, the competing Save and exact Undo and Redo. [All-track capture procedure](../../../../../examples/sdk/track-freeze/README.md#capture-all-track-unfreeze)

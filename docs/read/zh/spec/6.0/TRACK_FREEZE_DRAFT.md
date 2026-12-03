@@ -99,3 +99,5 @@ MIDI 验证工具比对六个 OSTFP 检查点和 24 个 WAV 文件，以核对�
 批量解冻会验证所有冻结轨道的原始输入，并在一个保存候选中移除所有冻结记录，同时保留原渲染和混音设置。 [解除所有轨道的冻结](../../../../../examples/sdk/track-freeze/README.md#unfreeze-all-tracks-in-one-save)
 
 参考宿主会在一个修订中保存批量解冻。保存冲突会保留两条轨道的冻结状态，撤销后精确还原冻结 ZIP。 [批量解冻的保存和撤销](../../../../../examples/sdk/track-freeze/README.md#save-all-track-unfreeze-and-undo-it)
+
+批量解冻采集流程会核对 MIDI 和音频、保存冲突，以及撤销和重做后 ZIP 是否完全一致。 [批量解冻采集步骤](../../../../../examples/sdk/track-freeze/README.md#capture-all-track-unfreeze)

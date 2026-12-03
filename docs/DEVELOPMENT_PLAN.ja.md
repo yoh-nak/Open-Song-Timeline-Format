@@ -30,7 +30,7 @@ WindowsのWALモード参照試験では、ベロシティ保存後の再読込�
 
 [再レンダーによるフリーズ音声の差し替え](../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)では、選択トラックの記録を置き換え、旧WAVを保持する。[参照ホスト](../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)で条件付き保存の競合を再現し、再読込で新WAVを選び、Undo・RedoでそれぞれのZIPを完全に復元できることを確認した。[再レンダーの採取手順](../examples/sdk/track-freeze/README.md#capture-a-replacement-freeze-render)でもこれらの観測を照合できる。次は対応するDAWアダプターから出力を取得する。
 
-[全トラックのフリーズ解除](../examples/sdk/track-freeze/README.md#unfreeze-all-tracks-in-one-save)では全対象を検査し、記録を一つの候補で解除する。[参照ホスト](../examples/sdk/track-freeze/README.md#save-all-track-unfreeze-and-undo-it)で、1回の保存で両トラックを解除し、Undo・RedoでそれぞれのZIPを完全に復元できることを確認した。次は独立DAW用の採取手順に一括解除と保存競合の観測を追加する。
+[全トラックのフリーズ解除](../examples/sdk/track-freeze/README.md#unfreeze-all-tracks-in-one-save)では全対象を検査し、記録を一つの候補で解除する。[参照ホスト](../examples/sdk/track-freeze/README.md#save-all-track-unfreeze-and-undo-it)で、1回の保存で両トラックを解除し、Undo・RedoでそれぞれのZIPを完全に復元できることを確認した。[一括解除の採取手順](../examples/sdk/track-freeze/README.md#capture-all-track-unfreeze)でも保存競合と両トラックの信号を確認できる。実DAWの出力を照合した後に版結合を決める。
 
 ## MIDI・楽譜の変換とプラグイン状態を図解
 

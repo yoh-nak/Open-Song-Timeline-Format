@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 全トラックの一括解除を実DAW向けの採取検証に追加
+
+developのdb56f2e8から、`--all-track-unfreeze` でMIDIとオーディオを含むOSTFP 13段階、WAV 59本、改訂記録を照合できるようにした。保存競合後の両フリーズとフェーダー値、解除後の両信号と残されたWAV、Undo・Redo後のZIPを確認する。模擬テスト29件が通過し、片方だけの解除、復元ZIPの変更、拒否時の改訂の進行、MIDI信号の誤りを検出した。実DAWでの採取は未実施で、次は対応アダプターで採取する。正式リリースは保留。 [一括解除の採取手順](../examples/sdk/track-freeze/README.md#capture-all-track-unfreeze)
+
 ## 一括解除の保存とUndoを参照ホストで検証
 
 developの877a8616から、MIDIとオーディオの一括解除を1回の改訂として処理する参照例を追加した。保存が競合すると、保存済みZIPには両方のフリーズと先に確定したフェーダー値が残る。再読込後は古いZIPを元にした解除を拒否し、現在のZIPに基づく一括解除を1回で保存する。公開形式のリーダーで両WAVを解決し、Undo・Redoで直前と直後のZIPを完全に復元した。両参照ホストで保存16段階が一致した。実DAWの再生は未検証。正式リリースは保留。 [一括解除の保存とUndoの図解](../examples/sdk/track-freeze/README.md#save-all-track-unfreeze-and-undo-it)

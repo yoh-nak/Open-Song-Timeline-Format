@@ -10,7 +10,8 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
-from ostf_sdk import stage_draft_track_freeze, stage_draft_track_rerender, stage_draft_track_unfreeze
+from ostf_sdk import (stage_draft_track_freeze, stage_draft_track_rerender, stage_draft_track_unfreeze,
+                      stage_draft_track_unfreeze_all)
 
 HERE = Path(__file__).resolve().parent
 CHECKER = HERE / "check-daw-capture.py"
@@ -29,7 +30,7 @@ source, mode, request_path, output = sys.argv[1:]
 source, request_path, output = map(Path, (source, request_path, output))
 assert request_path.is_absolute() and output.is_absolute() and not any(output.iterdir())
 request = json.loads(request_path.read_bytes())
-assert request["mode"] == "track-freeze" and request["captureVersion"] in (1, 2, 3)
+assert request["mode"] == "track-freeze" and request["captureVersion"] in (1, 2, 3, 4)
 assert request["channelId"] == "source" and request["trackKind"] == "audio"
 if request["captureVersion"] == 2:
     assert request["deviceId"] == "fixture-polarity" and request["deviceEditTrace"] == "device-edits.json"
@@ -37,6 +38,14 @@ else:
     assert "deviceId" not in request and "deviceEditTrace" not in request
 if request["captureVersion"] == 3:
     assert request["rerenderTrace"] == "rerender.json" and request["rerenderWinnerGain"] == 0.25
+if request["captureVersion"] == 4:
+    batch = request["allTrackUnfreeze"]
+    assert batch["trace"] == "all-track-unfreeze.json" and batch["midiChannelId"] == "melody"
+    assert batch["midiEndTick"] == 61440 and batch["midiFrameCount"] == 360000
+    for stage in batch["midiStages"]:
+        name = f"{stage}-{batch['midiStem']}.wav"
+        copyfile(source / name, output / name)
+    copyfile(source / batch["trace"], output / batch["trace"])
 assert request["sourceInterval"] == {"startTick": 0, "endTick": 3840, "ppq": 960, "bpm": 128}
 assert request["pcm"] == {"sampleRateHz": 12000, "channels": 1, "bitsPerSample": 16, "frameCount": 22500}
 if mode == "fail":
@@ -56,7 +65,8 @@ for key in ("deviceEditTrace", "rerenderTrace"):
 """
 
 
-def invoke_adapter(test_case, captures, mode, *, device_edit=None, occupied=False, adapter_timeout=900, rerender=False):
+def invoke_adapter(test_case, captures, mode, *, device_edit=None, occupied=False, adapter_timeout=900, rerender=False,
+                   all_track_midi=None):
     folder = TemporaryDirectory(prefix="ostf mock freeze adapter ")
     test_case.addCleanup(folder.cleanup)
     root = Path(folder.name)
@@ -70,6 +80,8 @@ def invoke_adapter(test_case, captures, mode, *, device_edit=None, occupied=Fals
     profile = ["--device-edit", device_edit] if device_edit is not None else []
     if rerender:
         profile.append("--rerender")
+    if all_track_midi is not None:
+        profile.extend(["--all-track-unfreeze", all_track_midi])
     result = subprocess.run([
         sys.executable, CHECKER, output, "--channel", "source", "--track-kind", "audio",
         *profile, "--host-build", "synthetic adapter", "--host-adapter", adapter,
@@ -228,10 +240,106 @@ def configure_recording(production, channel):
     )
 
 
+def make_all_track_capture(root):
+    audio_input = SIGNAL["rewrite"](FIXTURE.read_bytes(), configure_recording, "source")
+    original = SIGNAL["rewrite"](audio_input, SIGNAL["configure"])
+    project = SIGNAL["_open_draft_track_freeze_archive"](original, SIGNAL["LIMITS"])
+    wav = project.resolve_resource("production.json", "productionAsset", "source-audio")
+    audio_samples = [0] * 3750 + list(CHECK["pcm16"](wav.copy_bytes(), "source"))[1500:16500] + [0] * 3750
+    midi_wav = SIGNAL["wave_bytes"](SIGNAL["render_chain"](project, []))
+    make_capture(root, original, "source", audio_samples, 3840)
+    base = (root / "undo.ostfp").read_bytes()
+    both = stage_draft_track_freeze(
+        base, SIGNAL["LIMITS"], midi_wav, channel_id="melody", render_asset_id="midi-freeze",
+        end_tick=SIGNAL["END"], input_project_sha256=sha256(base).hexdigest(),
+    ).output.copy_bytes()
+    gain = CHECK["COMPETING_GAIN"]
+    winner = SIGNAL["rewrite"](both, lambda _, row: row.update(gainDb=20 * log10(gain)), "source")
+    live = stage_draft_track_unfreeze_all(
+        winner, SIGNAL["LIMITS"], expected_project_sha256=sha256(winner).hexdigest(),
+    ).output.copy_bytes()
+    stages = CHECK["BATCH_STAGES"]
+    packages = (both, winner, winner, winner, live, winner, live)
+    for stage, package in zip(stages, packages, strict=True):
+        (root / f"{stage}.ostfp").write_bytes(package)
+        (root / f"{stage}-midi-pre-fader.wav").write_bytes(midi_wav)
+        fader = 0.5 if stage == "batch-frozen" else gain
+        for kind, scale in zip(CHECK["STEMS"], (1, 0.5, 0.5 * fader, 0.5 + 1.5 * fader), strict=True):
+            (root / f"{stage}-{kind}.wav").write_bytes(SIGNAL["wave_bytes"]([round(sample * scale) for sample in audio_samples]))
+    outcomes = ("baseline", "saved", "saved", "rejected", "rejected", "saved", "saved", "saved")
+    revisions = (0, 1, 2, 2, 2, 3, 4, 5)
+    rows = []
+    for stage, package, outcome, revision in zip(("undo", *stages), (base, *packages), outcomes, revisions, strict=True):
+        selected = {} if stage in ("batch-live", "batch-redo") else {"source": "fixture-freeze"}
+        if stage not in ("undo", "batch-live", "batch-redo"):
+            selected["melody"] = "midi-freeze"
+        row = {"stage": stage, "outcome": outcome, "projectRevision": 10 + revision, "storageRevision": 4 + revision,
+               "projectSha256": sha256(package).hexdigest(), "selectedRenderAssetIds": selected}
+        if stage in ("batch-conflict", "batch-stale", "batch-live"):
+            row["expectedProjectSha256"] = sha256(winner if stage == "batch-live" else both).hexdigest()
+        rows.append(row)
+    (root / "all-track-unfreeze.json").write_text(json.dumps({"stages": rows}), encoding="utf-8")
+
+
+class AllTrackCaptureTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        temp = TemporaryDirectory(prefix="ostf-all-track-capture-")
+        cls.addClassCleanup(temp.cleanup)
+        cls.root = Path(temp.name)
+        make_all_track_capture(cls.root)
+
+    def replace(self, name, content):
+        path = self.root / name
+        self.addCleanup(path.write_bytes, path.read_bytes())
+        path.write_bytes(content)
+
+    def verify(self):
+        return CHECK["verify_capture"](self.root, "source", "audio", all_track_midi="melody")
+
+    def test_all_track_profile_collects_both_inputs_with_adapter(self):
+        result, _, _, evidence = invoke_adapter(self, self.root, "copy", all_track_midi="melody")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        proof = json.loads(evidence.read_bytes())
+        self.assertEqual(proof["captureVersion"], 4)
+        self.assertEqual(proof["midiChannelId"], "melody")
+        self.assertEqual(len(proof["captureSha256"]), 73)
+        self.assertIn("batch-redo-midi-pre-fader.wav", proof["captureSha256"])
+
+    def test_partial_unfreeze_cannot_be_recorded_as_all_live(self):
+        partial = stage_draft_track_unfreeze(
+            (self.root / "batch-winner.ostfp").read_bytes(), SIGNAL["LIMITS"], channel_id="source",
+            expected_project_sha256=sha256((self.root / "batch-winner.ostfp").read_bytes()).hexdigest(),
+        ).output
+        self.replace("batch-live.ostfp", partial.copy_bytes())
+        with self.assertRaisesRegex(ValueError, "batch-live: expected both tracks live"):
+            self.verify()
+
+    def test_undo_cannot_rewrite_the_restored_zip(self):
+        archive = (self.root / "batch-undo.ostfp").read_bytes()
+        self.replace("batch-undo.ostfp", archive[:-2] + b"\x01\x00!")
+        with self.assertRaisesRegex(ValueError, "batch-undo: expected exact saved ZIP bytes"):
+            self.verify()
+
+    def test_rejected_all_track_edit_cannot_advance_storage_revision(self):
+        trace = json.loads((self.root / "all-track-unfreeze.json").read_bytes())
+        conflict = next(row for row in trace["stages"] if row["stage"] == "batch-conflict")
+        conflict["storageRevision"] += 1
+        self.replace("all-track-unfreeze.json", json.dumps(trace).encode())
+        with self.assertRaisesRegex(ValueError, "unexpected revision change at batch-conflict"):
+            self.verify()
+
+    def test_live_midi_input_must_match_the_deterministic_source(self):
+        samples = CHECK["pcm16"]((self.root / "batch-live-midi-pre-fader.wav").read_bytes(), "live MIDI")
+        self.replace("batch-live-midi-pre-fader.wav", SIGNAL["wave_bytes"]([-sample for sample in samples]))
+        with self.assertRaisesRegex(ValueError, "batch-live MIDI versus deterministic render"):
+            self.verify()
+
+
 def make_rerender_capture(root, original, channel, samples, end_tick):
     make_capture(root, original, channel, samples, end_tick)
     base = (root / "undo.ostfp").read_bytes()
-    gain = CHECK["RERENDER_GAIN"]
+    gain = CHECK["COMPETING_GAIN"]
     winner = SIGNAL["rewrite"](base, lambda _, row: row.update(gainDb=20 * log10(gain)), channel)
     replaced = stage_draft_track_rerender(
         winner, SIGNAL["LIMITS"], SIGNAL["wave_bytes"](samples),

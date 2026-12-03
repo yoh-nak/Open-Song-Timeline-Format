@@ -99,3 +99,5 @@ MIDIの検証ツールでは、6段階のOSTFPと24本のWAVを照合し、保�
 一括解除では、全フリーズの元の入力を検査してから、フリーズ記録を取り除いた一つの保存候補を作ります。元のレンダーとミキサー設定は保持します。 [全トラックのフリーズ解除](../../../../../examples/sdk/track-freeze/README.md#unfreeze-all-tracks-in-one-save)
 
 参照ホストは一括解除を1回の改訂として保存します。保存が競合した場合は両トラックのフリーズを維持し、Undoでフリーズ済みのZIPを完全に復元します。 [一括解除の保存とUndo](../../../../../examples/sdk/track-freeze/README.md#save-all-track-unfreeze-and-undo-it)
+
+一括解除の採取手順では、MIDIとオーディオの両方、保存競合、Undo・Redo後のZIPの完全一致を照合します。 [一括解除の採取手順](../../../../../examples/sdk/track-freeze/README.md#capture-all-track-unfreeze)
