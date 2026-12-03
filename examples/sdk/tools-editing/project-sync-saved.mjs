@@ -577,9 +577,27 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     const recoveryRequest = join(workspace, "redo-recovery-request.json");
     await writeFile(recoveryRequest, await scaleRequest(winner.bytes, descriptor), { flag: "wx" });
     const recoveryProposal = ByteSequence.capture(callTool(recoveryRequest), limit);
+    const delayedGrant = replacement.join("harmony");
+    const delayedClient = new ProjectSyncClient(delayedGrant);
     assert.equal(await replacement.apply(reloadedGrant.subscriptionId, reloadedGrant.projectRevision,
       "scale-after-conflict-reload", operation, recoveryProposal), 11);
     await captureStage("edit", 10, true);
+    const retiredNotice = replacement.notice(delayedGrant.subscriptionId, 10);
+    assert.equal(delayedClient.notify(retiredNotice), true);
+    const retiredReply = replacement.read(delayedGrant.subscriptionId, 11);
+    const sections = replacement.replaceSubscription(delayedGrant.subscriptionId, "sections");
+    assert.equal(sections.projectRevision, retiredReply.projectRevision);
+    assert.notEqual(sections.subscriptionId, delayedGrant.subscriptionId);
+    for (const action of [() => replacement.read(delayedGrant.subscriptionId, 11),
+      () => replacement.notice(delayedGrant.subscriptionId, 10)]) {
+      assert.throws(action, error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT");
+    }
+    delayedClient.disconnect();
+    assert.equal(delayedClient.accept(retiredReply), false);
+    const sectionClient = new ProjectSyncClient(sections);
+    assert.equal(sectionClient.notify(retiredNotice), false);
+    assert.equal(sectionClient.accept(retiredReply), false);
+    await writeFile(join(nativeTrace, "rebound-edit-sections.json"), sections.view.copyBytes(), { flag: "wx" });
     assert.equal(await replacement.save(), 11);
     await captureStage("save", 11, false);
     const recovered = await storage.read(storageKey);
@@ -591,6 +609,14 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     await verifyPackageEdit(winner.bytes, recovered.bytes);
     assert.equal(replacement.undo(), 12);
     await captureStage("undo", 11, true);
+    const sectionNotice = replacement.notice(sections.subscriptionId, 11);
+    assert.equal(sectionClient.notify(sectionNotice), true);
+    const sectionRead = sectionClient.readRequest();
+    assert.deepEqual(sectionRead, { subscriptionId: sections.subscriptionId, projectRevision: 12 });
+    const sectionReply = replacement.read(sectionRead.subscriptionId, sectionRead.projectRevision);
+    assert.equal(sectionClient.accept(sectionReply), true);
+    assert.equal(sectionClient.notify(retiredNotice), false);
+    await writeFile(join(nativeTrace, "rebound-undo-sections.json"), sectionReply.view.copyBytes(), { flag: "wx" });
     assert.equal(await replacement.save(), 12);
     await captureStage("undo-save", 12, false);
     assert.deepEqual((await storage.read(storageKey)).bytes.copyBytes(), winner.bytes.copyBytes());
@@ -603,7 +629,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: both VST3 Tools captured once per committed Redo, reload, edit and Undo, and never during Save or conflict");
     console.log("PASS: delayed and duplicate reload/edit notices caused one capture at the latest revision in both VST3 Tools");
     console.log("PASS: a lagging harmony view stayed pending while the title refreshed, then caught up without another notice");
-    console.log("PASS: revoking the pending harmony read isolated the replacement title grant from retired notices and source");
+    console.log("PASS: revoking the pending harmony read isolated the replacement sections grant from retired notices and source");
     if (python) {
       const source = join(workspace, "reconnected-proposal-source.ostfp");
       await writeFile(source, artifact.copyBytes(), { flag: "wx" });

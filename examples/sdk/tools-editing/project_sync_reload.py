@@ -228,7 +228,8 @@ def verify_reconnected_proposal(source, output, node):
         score = sdk.inspect_native_ostfp_candidate(artifact.copy_bytes(), LIMITS).score.original
         decoded = json.loads(score.copy_bytes())
         return {"harmony": encode({"scales": decoded["harmony"]["scales"]}),
-                "title": encode({"title": decoded["song"]["title"]})}
+                "title": encode({"title": decoded["song"]["title"]}),
+                "sections": encode({"sections": decoded["timeline"]["sections"]})}
 
     def edit(artifact, payload):
         return sdk.write_ostfp_scale_additions(
@@ -383,8 +384,24 @@ def verify_reconnected_proposal(source, output, node):
             reloaded = replacement.read(new.subscription_id, 10)
             expect_sdk_error("SDK.IDEMPOTENCY_CONFLICT", lambda: apply(reloaded, 10, fresh_bytes))
             assert replacement.notice(new.subscription_id, 10) is None
+            delayed = replacement.join("harmony")
+            delayed_client = sdk.ProjectSyncClient(delayed)
             assert apply(reloaded, reloaded.project_revision, recovery_bytes, "scale-after-conflict-reload") == 11
             capture_stage("edit", 10, True)
+            retired_notice = replacement.notice(delayed.subscription_id, 10)
+            assert delayed_client.notify(retired_notice)
+            retired_reply = replacement.read(delayed.subscription_id, 11)
+            sections = replacement.replace_subscription(delayed.subscription_id, "sections")
+            assert sections.project_revision == retired_reply.project_revision
+            assert sections.subscription_id != delayed.subscription_id
+            stale(lambda: replacement.read(delayed.subscription_id, 11))
+            stale(lambda: replacement.notice(delayed.subscription_id, 10))
+            delayed_client.disconnect()
+            assert not delayed_client.accept(retired_reply)
+            section_client = sdk.ProjectSyncClient(sections)
+            assert not section_client.notify(retired_notice)
+            assert not section_client.accept(retired_reply)
+            (trace / "rebound-edit-sections.json").write_bytes(sections.view.copy_bytes())
             assert replacement.save() == 11
             capture_stage("save", 11, False)
             recovered = storage.read(NAMESPACE)
@@ -395,6 +412,14 @@ def verify_reconnected_proposal(source, output, node):
             assert replacement.notice(new.subscription_id, 11) is None
             assert replacement.undo() == 12
             capture_stage("undo", 11, True)
+            section_notice = replacement.notice(sections.subscription_id, 11)
+            assert section_client.notify(section_notice)
+            section_read = section_client.read_request()
+            assert section_read == {"subscriptionId": sections.subscription_id, "projectRevision": 12}
+            section_reply = replacement.read(section_read["subscriptionId"], section_read["projectRevision"])
+            assert section_client.accept(section_reply)
+            assert not section_client.notify(retired_notice)
+            (trace / "rebound-undo-sections.json").write_bytes(section_reply.view.copy_bytes())
             assert replacement.save() == 12
             capture_stage("undo-save", 12, False)
             assert storage.read(NAMESPACE).bytes == winner.bytes

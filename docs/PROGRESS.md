@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SDKが発行したセクション購読をVST3で再生
+
+developのf54b89b6から、JavaScriptとPythonのホストが改訂11で和声購読をセクション購読に切り替える経路を追加した。両ホストは旧購読の読み取りと通知の照会を拒否し、クライアントは待機中だった和声の応答と通知を受け付けなかった。両SDKが発行したセクションビューをWindows VST3で個別に再生し、改訂11で1回、Undoの改訂12で1回取得することを確認した。曲名側は既存の購読を継続した。Windows VST3のCore単体と、音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は旧購読にひも付いた未確定の編集提案も拒否されるかを同じ復旧経路で検証する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## 和声の取得待ちで購読を解除する
 
 developの33a4606bから、和声側が改訂11を待つ間に接続を解除するWindows VST3参照試験を追加した。解除された読み取り元は改訂11に追いついた後も取得を拒否した。旧通知は解除中と同じ改訂11の曲名への再接続後の両方で拒否され、元から曲名を購読していたToolの取得回数に影響しなかった。Undoでは両方の有効な曲名購読が新改訂を受け取った。Windowsプローブの再ビルドとJavaScript・Python併用の音声付きOSTFP試験が通過した。第三者DAWは未検証。正式リリースは保留。次はSDKホストが実際に発行したセクション購読のビューで同じ再接続を検証する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

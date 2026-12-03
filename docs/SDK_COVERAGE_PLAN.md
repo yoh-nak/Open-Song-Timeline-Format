@@ -112,7 +112,7 @@ A second replay delivers the scale-edit notice before the queued reload notice a
 
 When only the harmony view is behind, the title Tool still obtains revision 11. The harmony Tool keeps revision 11 pending despite an older notice, then captures once when its source catches up without another notice.
 
-The native replay also revokes the pending harmony attachment. The retired source and its queued notices cannot reach a replacement title view at the same revision. The existing title Tool continues to follow the project.
+The native replay also revokes the pending harmony attachment. Both SDK hosts issue a replacement sections grant at the same revision and reject reads under the retired grant. The native Tool reads the recorded sections view at attachment and after Undo. The existing title Tool keeps following the project on its original grant.
 
 The local Node.js IPC example verifies that independent editor and effect clients reject old views while retaining their read scopes. After a conditional Save, a new manager reopens the exact audio-bearing OSTFP and issues fresh subscriptions. [Independent participant example](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
 

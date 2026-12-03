@@ -544,7 +544,7 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
         const auto replay = [&](Replay mode) {
             const bool delayReloadNotice = mode != Replay::ordered;
             Source redoSources[2];
-            Source replacementTitle;
+            Source replacementSections;
             Source* second = &redoSources[1];
             decltype(routers[0].stamp(1)) queuedReload[2]{};
             int captures = 1;
@@ -558,8 +558,10 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                 redoSources[0].json = readFixture(directory / (name + "-title.json"));
                 redoSources[0].revision = revision;
                 if (!lagging) {
-                    second->json = second == &replacementTitle
-                        ? redoSources[0].json : readFixture(directory / (name + "-harmony.json"));
+                    const auto filename = second == &replacementSections
+                        ? (revision == 11 ? "rebound-edit-sections.json" : "rebound-undo-sections.json")
+                        : name + "-harmony.json";
+                    second->json = readFixture(directory / filename);
                     second->revision = revision;
                 }
 
@@ -607,12 +609,12 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                         draft::IProjectSyncView* denied = nullptr;
                         assert(harmony.capture(revision, &denied) == kResultFalse && !denied);
                         assert(routers[1].deliver(queuedEdit) == kResultFalse);
-                        replacementTitle.revision = revision;
-                        replacementTitle.json = redoSources[0].json;
-                        assert(replacementTitle.json != harmony.json);
-                        assert(routers[1].attach(&replacementTitle) == kResultOk);
+                        replacementSections.revision = revision;
+                        replacementSections.json = readFixture(directory / "rebound-edit-sections.json");
+                        assert(replacementSections.json != harmony.json && replacementSections.json != redoSources[0].json);
+                        assert(routers[1].attach(&replacementSections) == kResultOk);
                         assert(routers[1].deliver(queuedEdit) == kResultFalse);
-                        second = &replacementTitle;
+                        second = &replacementSections;
                         capturesBeforeReplacement = captures - 1;
                     } else {
                         harmony.json = readFixture(directory / (name + "-harmony.json"));
@@ -623,14 +625,14 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                 if (delayReloadNotice && notice == 11) {
                     assert(routers[0].deliver(queuedReload[0]) == kResultOk);
                     assert(routers[1].deliver(queuedReload[1]) ==
-                           (second == &replacementTitle ? kResultFalse : kResultOk));
+                           (second == &replacementSections ? kResultFalse : kResultOk));
                 }
                 check(redoSources[0], *second);
                 const auto minimum = revision == stages[0].revision ? 1 : revision;
-                const auto secondMinimum = second == &replacementTitle && revision == 11 ? 1 : minimum;
+                const auto secondMinimum = second == &replacementSections && revision == 11 ? 1 : minimum;
                 assert(redoSources[0].captures == captures && redoSources[0].requestedRevision == minimum);
                 assert(second->captures == captures - capturesBeforeReplacement && second->requestedRevision == secondMinimum);
-                if (second == &replacementTitle) assert(redoSources[1].captures == capturesBeforeReplacement);
+                if (second == &replacementSections) assert(redoSources[1].captures == capturesBeforeReplacement);
             }
             assert(routers[0].attach(nullptr) == kResultOk && redoSources[0].refs == 1);
             assert(routers[1].attach(nullptr) == kResultOk && second->refs == 1);

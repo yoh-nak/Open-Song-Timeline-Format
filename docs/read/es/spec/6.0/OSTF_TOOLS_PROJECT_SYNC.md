@@ -149,4 +149,6 @@ Si solo se retrasa la fuente de armonía, primero se actualiza el título. La he
 
 Si el anfitrión revoca el permiso de armonía durante la espera, la herramienta puede conectarse a otra vista de la misma revisión. El anfitrión descarta los avisos del permiso revocado.
 
+Ambos anfitriones emiten una nueva suscripción a las secciones. La herramienta lee las secciones al conectarse y después de deshacer. La suscripción al título sigue activa.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.
