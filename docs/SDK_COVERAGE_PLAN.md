@@ -228,6 +228,8 @@ Saving Redo restores the title-edited ZIP under a distinct receipt. A conditiona
 
 The Windows VST3 returns a new velocity proposal after Redo, both when loaded directly and in the connected replay. Node and Python refuse it through the pitch-only grant and save the identical edited OSTFP through the note grant. Only the note view exposes velocity 65. The original WAV and earlier receipts are retained.
 
+The external Project Sync checker validates the observed DAW trace separately from the Editing Profile checker. Its adapter interface covers two active subscriptions, scope replacement, old-attachment replay, Save, Undo, Redo and reopen. It verifies the Score, the bound WAV and the Manifest and Production hashes in both exports. The checker has regression coverage with a mock adapter. Execution in an independent DAW remains pending. [External checker](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
 Two independent writers also submit the same operation ID, expected storage revision and OSTFP bytes after both announce readiness. The revision advances once and the writers receive the same saved revision. Reusing that ID for different valid OSTFP bytes returns `SDK.IDEMPOTENCY_CONFLICT` in both SDKs and preserves the checkpoint and its receipt.
 
 When the prepared writers instead submit different OSTFP bytes under a new shared operation ID, exactly one save advances the revision. The other fails with the same diagnostic. A receipt lookup with the rejected bytes also fails, and the stored ZIP matches the winning request byte for byte.

@@ -1,0 +1,142 @@
+"""Regression cases for the external DAW Project Sync evidence checker."""
+
+import copy
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from zipfile import ZipFile
+
+import check_project_sync as checker
+
+
+def view(identifier, revision, payload):
+    return {"subscriptionId": identifier, "minimumRevision": revision, "projectRevision": revision, "view": payload}
+
+
+def export_edit(output, original, replacements=None):
+    manifest = json.loads(original.read("manifest.json"))
+    score_path = manifest["score"]["path"]
+    score = json.loads(original.read(score_path))
+    checker.selected_note(score)["velocity"] = 90
+    score_bytes = json.dumps(score).encode()
+    manifest["score"]["sha256"] = checker.sha256(score_bytes)
+    production = json.loads(original.read("production.json"))
+    production["score"]["sha256"] = checker.sha256(score_bytes)
+    production_bytes = json.dumps(production).encode()
+    manifest["documents"][0]["sha256"] = checker.sha256(production_bytes)
+    changed = {"manifest.json": json.dumps(manifest).encode(), score_path: score_bytes,
+               "production.json": production_bytes, **(replacements or {})}
+    with ZipFile(output, "w") as package:
+        for member in original.namelist():
+            package.writestr(member, changed.get(member, original.read(member)))
+    return score
+
+
+class ProjectSyncEvidenceTests(unittest.TestCase):
+    def setUp(self):
+        with ZipFile(checker.FIXTURE) as original:
+            path = json.loads(original.read("manifest.json"))["score"]["path"]
+            self.note = checker.selected_note(json.loads(original.read(path)))
+        original = {"notes": [self.note]}
+        changed = {"notes": [{**self.note, "velocity": 90}]}
+        pitch = {"pitch": 77}
+        initial = {"editor": "A", "observer": "B"}
+        narrowed = {"editor": "A", "observer": "C"}
+        reopened = {"editor": "D", "observer": "E"}
+
+        def notices(ids, revision):
+            return [{"subscriptionId": identifier, "projectRevision": revision} for identifier in ids]
+
+        def row(stage, revision, subscriptions, reads=(), announced=(), **extra):
+            return {"stage": stage, "revision": revision, "subscriptions": subscriptions,
+                    "notices": list(announced), "reads": list(reads), **extra}
+
+        self.trace = {"traceVersion": 1, "stages": [
+            row("open", 1, initial, [view("B", 1, original), view("A", 1, original)]),
+            row("edit", 2, initial, [view("A", 2, changed), view("B", 2, changed)], notices(("B", "A"), 2),
+                attempt={"subscriptionId": "A", "proposalId": "edit", "outcome": "committed",
+                         "proposal": checker.VELOCITY_PROPOSAL}),
+            row("narrow", 2, narrowed, [view("C", 2, pitch)]),
+            row("late", 2, narrowed, replayed={
+                "notice": {"subscriptionId": "B", "projectRevision": 2},
+                "reply": {"subscriptionId": "B", "projectRevision": 2, "view": changed},
+            }),
+            row("save", 2, narrowed),
+            row("undo", 3, narrowed, [view("A", 3, original), view("C", 3, pitch)], notices(("A", "C"), 3)),
+            row("denied", 3, narrowed, attempt={"subscriptionId": "C", "proposalId": "denied",
+                                               "outcome": "not-authorized", "proposal": checker.VELOCITY_PROPOSAL}),
+            row("redo", 4, narrowed, [view("A", 4, changed), view("C", 4, pitch)], notices(("A", "C"), 4)),
+            row("reopen", 1, reopened, [view("D", 1, changed), view("E", 1, pitch)]),
+        ]}
+
+    def test_valid_transcript(self):
+        checker.check_trace(self.trace, self.note)
+
+    def test_rejects_scope_leak_late_read_and_extra_save_notice(self):
+        for index, key, value, diagnostic in (
+            (2, "reads", [view("C", 2, {"pitch": 77, "velocity": 90})], "outside the grant"),
+            (3, "reads", [view("B", 2, {"notes": [self.note]})], "wrong reads"),
+            (4, "notices", [{"subscriptionId": "C", "projectRevision": 2}], "notification"),
+            (8, "subscriptions", {"editor": "D", "observer": "B"}, "reused an old ID"),
+        ):
+            with self.subTest(index=index, key=key):
+                evidence = copy.deepcopy(self.trace)
+                evidence["stages"][index][key] = value
+                with self.assertRaisesRegex(ValueError, diagnostic):
+                    checker.check_trace(evidence, self.note)
+
+    def test_saved_project_preserves_audio_and_both_score_bindings(self):
+        with TemporaryDirectory() as directory, ZipFile(checker.FIXTURE) as original:
+            output = Path(directory) / "saved.ostfp"
+            score = export_edit(output, original)
+            checker.check_package(output, score, original)
+            export_edit(output, original, {"assets/phrase.wav": b"changed audio"})
+            with self.assertRaisesRegex(ValueError, "changed member"):
+                checker.check_package(output, score, original)
+            export_edit(output, original, {"production.json": original.read("production.json")})
+            with self.assertRaisesRegex(ValueError, "Production changed"):
+                checker.check_package(output, score, original)
+
+    def test_cli_writes_report_only_for_checked_outputs(self):
+        with TemporaryDirectory() as directory, ZipFile(checker.FIXTURE) as original:
+            root = Path(directory)
+            edited = root / "expected.ostfp"
+            export_edit(edited, original)
+            trace_path = root / "trace.json"
+            trace_path.write_text(json.dumps(self.trace), encoding="utf-8")
+            adapter = root / "mock_adapter.py"
+            adapter.write_text(
+                "import json, shutil, sys\n"
+                "from pathlib import Path\n"
+                "source, trace, working, case, directory = map(Path, sys.argv[1:])\n"
+                "assert working.is_file() and json.loads(case.read_text())['mode'] == 'project-sync'\n"
+                "shutil.copyfile(trace, directory / 'project-sync.json')\n"
+                "for name in ('saved.ostfp', 'reopened.ostfp'):\n"
+                "    shutil.copyfile(source, directory / name)\n",
+                encoding="utf-8",
+            )
+            command = [
+                sys.executable, checker.__file__, "--vst3", str(adapter), str(adapter),
+                "--host-adapter", sys.executable, "--adapter-arg", str(adapter),
+                "--adapter-arg", str(edited), "--adapter-arg", str(trace_path), "--host-build", "Mock adapter",
+            ]
+            evidence = root / "valid.json"
+            result = subprocess.run([*command, "--evidence", evidence], capture_output=True, check=True, timeout=15)
+            self.assertIn(b"9 Project Sync stages", result.stdout)
+            report = json.loads(evidence.read_bytes())
+            self.assertEqual(report["trace"], self.trace)
+            self.assertEqual(report["outputs"]["reopened.ostfp"], checker.sha256(edited.read_bytes()))
+            self.trace["stages"][4]["notices"] = [{"subscriptionId": "C", "projectRevision": 2}]
+            trace_path.write_text(json.dumps(self.trace), encoding="utf-8")
+            failed_evidence = root / "invalid.json"
+            result = subprocess.run([*command, "--evidence", failed_evidence], capture_output=True, timeout=15)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(b"save: unexpected notification", result.stderr)
+            self.assertFalse(failed_evidence.exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

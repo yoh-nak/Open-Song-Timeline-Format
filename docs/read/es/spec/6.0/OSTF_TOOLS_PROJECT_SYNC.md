@@ -270,4 +270,6 @@ Rehacer restaura byte por byte el OSTFP con el título editado. Ambas herramient
 
 Tras Rehacer, el VST3 de Windows propone cambiar la velocidad de 75 a 65. Ambos anfitriones rechazan esa propuesta con el permiso de solo altura y la aplican una vez con el permiso de edición de notas. Se conservan el WAV y la altura original en la vista de solo altura.
 
+Para probar un DAW externo, el verificador proporciona un OSTFP con audio y compara las notificaciones y lecturas observadas, el proyecto guardado y la exportación tras volver a abrirlo. [Verificación en un DAW externo](../../../../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

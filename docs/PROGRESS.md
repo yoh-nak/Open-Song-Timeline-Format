@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 第三者DAWの同期記録を照合するチェッカーを追加
+
+developの21fde66aから、`examples/sdk/tools-editing/check_project_sync.py` を追加した。二つのToolを開くところから、権限変更、旧通知・応答の破棄、保存、Undo/Redo、再読込までの9段階と、保存時・再読込時のOSTFPを照合できる。模擬アダプターを別プロセスで実行するケースを含む4テストが通過した。権限外の情報、旧購読での再取得、保存時の余分な通知、音声改変、Production Sessionの参照不整合を拒否した。第三者DAWでは未実施。対応アダプターが利用でき次第、`check_project_sync.py --vst3 … --host-adapter … --host-build … --evidence …` を使い、実DAWの記録を照合する。正式リリースは保留。 [外部DAWでの検証手順](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
 ## Redo後のVST3提案を両SDKで検証
 
 developの0ce7661aから、WindowsのVST3参照プラグインをビルドし、Redo後にベロシティ75を65へ変更する提案を取得した。NodeとPythonは、音程のみの閲覧権限では編集処理前に拒否し、ノート編集権限で同じ提案を一度だけ適用・保存した。両Toolは改訂5を一度取得し、音程側には元の音程だけが届いた。保存したOSTFPは両SDKで一致し、元のWAVと既存の保存記録を保持した。Windowsの音声付きOSTFP・Core単体、API索引の照合が通過した。

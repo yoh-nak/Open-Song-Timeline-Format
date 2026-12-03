@@ -270,4 +270,6 @@ Redoでは、曲名編集後のOSTFPがバイト単位で戻り、両Toolが改�
 
 Redo後にWindows VST3が、ノートのベロシティを75から65に変える編集を提案します。両SDKの参照ホストは、音程のみの権限では同じ提案を拒否し、ノート編集権限で一度だけ適用します。元のWAVは保持され、音程用Toolには同じ音程だけが届きます。
 
+第三者DAWで試す場合は、検証コマンドが音声付きOSTFPを渡し、DAWが記録した通知と読み取り、保存時と再読込時のOSTFPを照合します。 [第三者DAWでの検証手順](../../../../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
 `--python` を付けると、Pythonの編集中に別のJavaScript管理役が先に保存します。Pythonは競合を検知し、明示的な破棄と再読込の後、新しい改訂を条件に保存します。新しいJavaScript管理プロセスがZIP、変更されていないWAV、3件の保存記録と、拒否された操作の記録がないことを確認します。

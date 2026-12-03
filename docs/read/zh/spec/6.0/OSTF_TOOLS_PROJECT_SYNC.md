@@ -270,4 +270,6 @@ Windows 参考测试中的两个 VST3 实例各从新连接读取一次修订 1�
 
 重做后，Windows VST3 提议将音符力度从 75 改为 65。两个参考宿主都会拒绝以仅音高权限提交的同一提案，并在具有音符编辑权限时应用一次。WAV 保持不变，仅音高视图仍只包含原来的音高。
 
+测试外部 DAW 时，检查器提供含音频的 OSTFP，并核对 DAW 记录的通知和读取、保存的项目以及重新打开后的导出文件。 [外部 DAW 验证步骤](../../../../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
 指定 `--python` 后，Python 编辑期间，另一个 JavaScript 管理器先保存。Python 的旧修订保存被拒绝后，显式放弃并重新加载，再按新修订保存。新的 JavaScript 管理器核对 ZIP、未变的 WAV、三次成功的保存回执，并确认被拒绝的操作没有回执。

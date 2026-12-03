@@ -263,4 +263,6 @@ Redo restores the title-edited OSTFP byte for byte. Both Tools read revision 4 o
 
 The Windows VST3 then proposes changing the note's velocity from 75 to 65. Both reference hosts reject that proposal through the pitch-only grant and apply it once through the note grant. The WAV is retained and the pitch-only view still contains only the original pitch.
 
+For an external DAW, the checker supplies an audio-bearing project and compares the DAW's observed notification and read trace, saved project and reopened export. [External DAW verification](../../../../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

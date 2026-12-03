@@ -10,7 +10,7 @@ WindowsのVST3参照試験では、購読を切り替えたときにホストが
 
 WindowsのWALモード参照試験では、ベロシティ保存後の再読込、VST3再接続、曲名編集とUndo・Redo、Redo後のVST3提案の適用と権限外の拒否まで確認した。 [図と参照コード](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
 
-現時点で残る同期の検証は、第三者DAWでの相互運用試験1セット。実DAWの接続・通知経路、閲覧権限の切り替え、編集・保存・再読込・Undo/Redoを同じToolで確認し、DAW側の観測結果を残す。作業環境には対応アダプターがないため、実行にはDAW側の接続実装が必要。検証で不具合が出た場合は修正箇所を再検証する。 [外部アダプター手順](../examples/sdk/tools-editing/README.md#run-a-third-party-host-adapter)
+現時点で残る同期の検証は、第三者DAWでの相互運用試験1セット。専用チェッカーは、実DAWが記録する二つの購読の通知・読み取りと、保存・再読込したOSTFPを照合できる。作業環境には対応アダプターがないため、実行にはDAW側の接続実装が必要。不具合が出た場合は修正箇所を再検証する。 [外部DAWの同期検証手順](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
 
 ## AIへの接続・切断
 

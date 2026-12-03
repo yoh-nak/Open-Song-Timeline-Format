@@ -225,15 +225,28 @@ The checker writes the evidence report only after every case passes. The report 
 
 ### Verify Project Sync in the same DAW
 
-Run the scoped scenario with two instances of the same VST3. The comparison above covers editing and persistence. Use the DAW's control path to record the Project Sync exchanges in the same run.
+Run the scoped scenario with two instances of the same VST3. The separate checker gives the adapter an audio-bearing OSTFP and sends a case with `mode: "project-sync"`, the native loader and module paths, and the velocity-edit selection. The adapter uses the DAW's own control path and writes `project-sync.json`, `saved.ostfp` and `reopened.ostfp` to the supplied output directory.
 
-| Action | Record in the DAW |
-|---|---|
-| Open the project with a note grant and a pitch-only grant | Initial authorized snapshots and the two attachment identifiers. The pitch-only Tool can remain in the background. |
-| Apply the velocity proposal, including an attempt under the pitch-only grant | Refusal leaves the project unchanged. A commit under the note grant advances both subscriptions, and only the editor receives the changed velocity. |
-| Delay an old reply, switch a grant or reopen | Confirm that the obsolete attachment cannot update the current view and that the other Tool can refresh independently. |
-| Save, reopen, Undo and Redo | Observe the DAW's actual project at each step, including velocity, title and bound audio. Record the revision and snapshot at each committed change and the absence of a separate update for Save. |
+```powershell
+python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --host-adapter PATH_TO_ADAPTER.exe --host-build "DAW name and exact build" --evidence artifacts/daw-project-sync-evidence.json
+```
 
-Keep the DAW build, Tool build and actual observed trace with the Editing Profile report. The reference replay in this repository provides fixtures to compare against.
+Use the same trailing arguments and optional `--adapter-arg` flags as for the editing checker. Export `saved.ostfp` at Save and `reopened.ostfp` after reopening through the host. The checker verifies the Score, the bound WAV, and the Manifest and Production Session digests.
+
+| Stage | Revision | Observations |
+|---|---|---|
+| `open` | 1 | Two distinct note subscriptions. Both Tools read the selected note at velocity 100. |
+| `edit` | 2 | Apply the VST3 proposal through the editor grant. Both Tools are notified and read velocity 90. |
+| `narrow` | 2 | Replace the observer's subscription. The new observer reads only pitch 77. |
+| `late` | 2 | Replay the observer's original edit notice and note reply through their old subscription. Both current subscriptions stay idle. |
+| `save` | 2 | Export the actual saved project. Neither Tool gets a notice or reads again. |
+| `undo` | 3 | Both Tools are notified. The editor reads velocity 100 and the observer reads pitch 77. |
+| `denied` | 3 | Submit the same native proposal with a fresh ID through the pitch-only grant. Neither Tool gets a notice or reads again. |
+| `redo` | 4 | Both Tools are notified. The editor reads velocity 90 and the observer reads pitch 77. |
+| `reopen` | 1 | Reopen the saved project, export it and read the two views through fresh subscriptions. |
+
+Start the trace with `{"traceVersion":1,"stages":[...]}`. Each row records `stage`, `revision`, `subscriptions` with `editor` and `observer` IDs, and arrays of `notices` and `reads`. Notices carry `subscriptionId` and `projectRevision`. Each read adds `minimumRevision` and a `view` containing either `{"notes":[...]}` with the selected Score note or `{"pitch":77}`. Record the initial capture as a read at the stage's revision. An idle stage has empty arrays. At `late`, `replayed.notice` and `replayed.reply` carry the retired ID and project revision. The reply also carries its original `view`. For `edit` and `denied`, `attempt` carries the submitting `subscriptionId`, a `proposalId`, the returned `proposal` and the observed `outcome` (`committed` or `not-authorized`).
+
+The checker retains the reported trace and hashes of the exports, fixture, checker, adapter, loader and Tool. An external DAW claim requires the actual DAW run and its source records. Keep them with the Editing Profile report.
 
 [OSTF Tools Editing Profile](../../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)

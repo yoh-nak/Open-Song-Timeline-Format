@@ -937,3 +937,17 @@ sequenceDiagram
     Host->>Tool: Notify new project revision 2
     Tool->>Host: Refresh the section view
 ```
+
+### Check an external DAW's Project Sync trace
+
+The external-host checker supplies an audio-bearing OSTFP and the native Tool paths to the adapter. The adapter runs the staged edits and exports the DAW's observed trace and both saved and reopened packages. The checker compares notification recipients and revisions, full-note and pitch-only views, the retired subscription replay, and both ZIP exports with the reference scenario. Preserve the actual DAW-side records alongside the resulting report. [Run the external Project Sync checker](../../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+```mermaid
+flowchart LR
+    Fixture["OSTFP with WAV and test selection"] --> DAW["DAW adapter and two VST3 instances"]
+    DAW --> Trace["Notices and authorized reads"]
+    DAW --> Packages["Saved and reopened OSTFP"]
+    Trace --> Check["Check the evidence"]
+    Packages --> Check
+    Check --> Report["Report with trace and file hashes"]
+```
