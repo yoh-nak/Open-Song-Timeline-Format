@@ -8,7 +8,7 @@ SDKの正式リリースは、OSTF Toolsの共通編集・同期・適合試験�
 
 WindowsのVST3参照試験では、購読を切り替えたときにホストが旧通知を破棄し、新しい読み取り範囲の改訂に追従することを確認した。次は独立DAWの制御経路で、同じ購読切り替えを編集、保存、Undoと組み合わせて照合する。 [ネイティブ試験の図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
 
-WindowsのWALモード参照試験では、最新の改訂と有効な曲名権限を使っても、確定済みの提案IDの再送を拒否し、保存版を維持した。次は拒否後に別の提案IDで編集・保存できることを確認する。 [図と参照コード](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+WindowsのWALモード参照試験では、確定済みの提案の再送を拒否したあと、同じ権限から別の提案IDで曲名を編集・保存できた。次は保存版を別プロセスで開き直し、新しく発行した曲名・音程の購読と以前の通知を分離できることを確認する。 [図と参照コード](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
 
 ## AIへの接続・切断
 

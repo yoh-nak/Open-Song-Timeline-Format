@@ -190,6 +190,8 @@ Both SDK hosts first refuse the identical title proposal under the retired full-
 
 After saving, both hosts replay that proposal through the authorized title grant at the current project revision. They return `SDK.IDEMPOTENCY_CONFLICT` and keep the newer receipt, exact OSTFP and scoped views. The VST3 replay captures no additional view.
 
+The same title grant can still apply a different title under a fresh proposal ID. Both SDKs save project revision 6, preserve the earlier receipt, and return a new receipt for the exact OSTFP. Both active VST3 views refresh once on the edit and stay cached through Save.
+
 Two independent writers also submit the same operation ID, expected storage revision and OSTFP bytes after both announce readiness. The revision advances once and the writers receive the same saved revision. Reusing that ID for different valid OSTFP bytes returns `SDK.IDEMPOTENCY_CONFLICT` in both SDKs and preserves the checkpoint and its receipt.
 
 When the prepared writers instead submit different OSTFP bytes under a new shared operation ID, exactly one save advances the revision. The other fails with the same diagnostic. A receipt lookup with the rejected bytes also fails, and the stored ZIP matches the winning request byte for byte.

@@ -788,6 +788,8 @@ Before that edit, the reference sends the identical proposal under the retired n
 
 After the authorized Save, both SDK hosts resubmit the applied proposal using the current project revision and the same title grant. The host returns `SDK.IDEMPOTENCY_CONFLICT` before dispatching the handler. The newer receipt and OSTFP stay intact, and neither Tool captures another view.
 
+The same title grant then applies a different title with a fresh proposal ID and saves revision 6. Both active Tools capture their authorized views once. The pitch-only view stays within its scope, and the fresh Save records its own receipt while the earlier receipt remains available.
+
 ```mermaid
 sequenceDiagram
     participant Host as VST3 reference host
@@ -808,6 +810,9 @@ sequenceDiagram
     Note over Title,Notes: Each Tool reads once, and Save adds no read
     Title->>Host: Resend the applied proposal ID at revision 5
     Host-->>Title: SDK.IDEMPOTENCY_CONFLICT
+    Title->>Host: Submit a different title with a fresh proposal ID
+    Host-->>Title: Publish revision 6 and save under a new operation ID
+    Host-->>Notes: Notify revision 6 for the pitch-only scope
 ```
 
 ### Verify a queued notice across a subscription change

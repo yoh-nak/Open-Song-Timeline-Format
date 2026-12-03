@@ -239,7 +239,23 @@ try {
           { state: "saved", revision: saved.revision });
         walNarrowed.followup = { stages: [...stages, edited, savedStage, replay],
           saved: { revision: saved.revision, packageIdentity: await saved.bytes.identify() } };
-        assert.throws(() => session.read(retired, 5),
+        if (witness.afterReplay) {
+          const { operationId: nextOperation, title: nextTitle, expectedIdentity: nextIdentity } = witness.afterReplay;
+          assert.equal(await session.apply(grants.title.id, 5, "fresh-edit-after-replay", "edit-title", encode(nextTitle)), 6);
+          assert.equal(titleEditCalls, previousCalls + 2);
+          const next = readWalStage("narrowed-fresh-edit", 5, grants);
+          assert.deepEqual(next.scopes.title.value, { title: nextTitle });
+          assert.deepEqual(next.scopes["note-pitch"].value, { pitch });
+          activeOperationId = nextOperation;
+          assert.equal(await session.save(), 6);
+          const nextSaved = await store.read(key);
+          assert.deepEqual(await nextSaved.bytes.identify(), nextIdentity);
+          assert.deepEqual(await store.readSaveReceipt(key, previous.revision, expectedIdentity, operationId),
+            { state: "saved", revision: saved.revision });
+          walNarrowed.followup.stages.push(next, readWalStage("narrowed-fresh-edit-save", 6, grants));
+          walNarrowed.followup.nextSaved = { revision: nextSaved.revision, packageIdentity: nextIdentity };
+        }
+        assert.throws(() => session.read(retired, session.revision),
           error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT");
       }
     }

@@ -287,7 +287,26 @@ def reopen_velocity(database, key, witness):
                             "stages": [*stages, edited, saved_stage, replay],
                             "saved": {"revision": written.revision, "packageIdentity": written.bytes.identify().as_dict()},
                         }
-                        stale(lambda: session.read(retired, 5))
+                        if after_replay := witness.get("afterReplay"):
+                            next_title = after_replay["title"]
+                            assert session.apply(grants["title"]["id"], 5, "fresh-edit-after-replay",
+                                                 "edit-title", encode(next_title)) == 6
+                            assert title_edit_calls == previous_calls + 2
+                            next_stage = read_wal_stage("narrowed-fresh-edit", 5, grants)
+                            assert next_stage["scopes"]["title"]["value"] == {"title": next_title}
+                            assert next_stage["scopes"]["note-pitch"]["value"] == wal_narrowed["value"]
+                            active_operation_id = after_replay["operationId"]
+                            assert session.save() == 6
+                            next_saved = storage.read(key)
+                            assert next_saved.bytes.identify().as_dict() == after_replay["expectedIdentity"]
+                            assert storage.read_save_receipt(
+                                key, previous.revision, expected_identity, after_narrow["operationId"]) == receipt
+                            followup = wal_narrowed["followup"]
+                            followup["stages"].extend([next_stage, read_wal_stage("narrowed-fresh-edit-save", 6, grants)])
+                            followup["nextSaved"] = {
+                                "revision": next_saved.revision, "packageIdentity": after_replay["expectedIdentity"],
+                            }
+                        stale(lambda: session.read(retired, session.revision))
             if saving and witness.get("interruptSave"):
                 return None
             return {

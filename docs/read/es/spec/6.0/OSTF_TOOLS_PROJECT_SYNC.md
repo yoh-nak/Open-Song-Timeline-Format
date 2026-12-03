@@ -232,4 +232,6 @@ La suscripción de notas retirada y la suscripción de solo lectura de altura re
 
 Reenviar esa propuesta ya aplicada en la revisión actual devuelve `SDK.IDEMPOTENCY_CONFLICT`, incluso desde la suscripción de título autorizada. El OSTFP guardado, el recibo y las vistas se conservan.
 
+El mismo permiso de título puede guardar otro título con un ID de propuesta nuevo. Las herramientas de título y altura leen una sola vez la revisión 6. Los dos guardados tienen recibos separados.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

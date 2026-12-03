@@ -881,14 +881,19 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                         const auto pitchView = pitchOnly.json;
                         const auto nextTitle = readFixture(directory / "narrowed-edit-title.json");
                         assert(nextTitle != editedTitle && nextTitle != originalTitle);
+                        const auto freshTitle = readFixture(directory / "narrowed-fresh-edit-title.json");
+                        assert(freshTitle != nextTitle && freshTitle != editedTitle && freshTitle != originalTitle);
                         const Stage followup[] = {
                             {"narrowed-retired-edit-denied", 4, 0}, {"narrowed-pitch-edit-denied", 4, 0},
                             {"narrowed-edit", 5, 5}, {"narrowed-edit-save", 5, 0}, {"narrowed-edit-replay-denied", 5, 0},
+                            {"narrowed-fresh-edit", 6, 6}, {"narrowed-fresh-edit-save", 6, 0},
                         };
                         for (const auto& next : followup) {
                             const std::string phase(next.name);
                             assert(readRevision(directory / (phase + "-revision.txt")) == next.revision);
-                            const bool edited = next.revision == 5;
+                            const auto& expectedTitle = next.revision == 4 ? editedTitle :
+                                                        next.revision == 5 ? nextTitle : freshTitle;
+                            const auto extraCaptures = static_cast<int>(next.revision - 4);
                             Source* activeSources[] = {&walSources[0], &pitchOnly};
                             for (int index = 0; index < 2; ++index) {
                                 auto& source = *activeSources[index];
@@ -897,16 +902,16 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                                 assert(notice == next.notice);
                                 source.revision = next.revision;
                                 source.json = readFixture(directory / (prefix + ".json"));
-                                assert(source.json == (index == 0 ? (edited ? nextTitle : editedTitle) : pitchView));
+                                assert(source.json == (index == 0 ? expectedTitle : pitchView));
                                 if (notice) assert(routers[index].deliver(routers[index].stamp(notice)) == kResultOk);
                             }
                             assert(routers[1].deliver(retired) == kResultFalse);
                             check(walSources[0], pitchOnly);
                             check(walSources[0], pitchOnly);
-                            assert(walSources[0].captures == captures + (edited ? 1 : 0) &&
+                            assert(walSources[0].captures == captures + extraCaptures &&
                                    walSources[0].requestedRevision == next.revision);
-                            assert(pitchOnly.captures == (edited ? 2 : 1) &&
-                                   pitchOnly.requestedRevision == (edited ? next.revision : 1));
+                            assert(pitchOnly.captures == 1 + extraCaptures &&
+                                   pitchOnly.requestedRevision == (extraCaptures ? next.revision : 1));
                             assert(noteSource.requests == retiredRequests);
                         }
                         assert(routers[0].attach(nullptr) == kResultOk && walSources[0].refs == 1);
