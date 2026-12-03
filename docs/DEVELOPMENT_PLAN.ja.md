@@ -8,7 +8,7 @@ SDKの正式リリースは、OSTF Toolsの共通編集・同期・適合試験�
 
 WindowsのVST3参照試験では、購読を切り替えたときにホストが旧通知を破棄し、新しい読み取り範囲の改訂に追従することを確認した。次は独立DAWの制御経路で、同じ購読切り替えを編集、保存、Undoと組み合わせて照合する。 [ネイティブ試験の図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
 
-Windows VST3の参照ホストで、逆順・重複・別プロジェクトの通知が混ざっても、各Toolは自分の最新改訂を一度だけ取得した。次は読み取り元が要求改訂に追いつくまで表示取得を保留するケースを検証する。 [図と参照コード](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+Windows VST3の参照ホストで、読み取り元が遅れていてもToolが要求改訂を保持し、追いついた時点で取得できることを確認した。次は取得の待機中に読み取り元を失効させ、再接続先の改訂1から安全に読み始めることを確認する。 [図と参照コード](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
 
 ## AIへの接続・切断
 

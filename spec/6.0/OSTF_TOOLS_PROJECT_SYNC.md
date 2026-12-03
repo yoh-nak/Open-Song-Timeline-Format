@@ -317,6 +317,8 @@ sequenceDiagram
     B->>Queue: Capture own revision 3 once
 ```
 
+The test also holds the section source at revision 2 when its Tool requests revision 3. The early read returns no view and the other project continues to refresh. A delayed revision-2 notice leaves the pending minimum at 3. Once the section source reaches revision 3, the next read succeeds without another revision-3 notice.
+
 [C++ reference host helper](../../sdk/cpp/tests/tools_project_sync_reference_host.hpp)
 
 ### Verify a queued notice across a subscription change

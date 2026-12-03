@@ -70,9 +70,10 @@ public:
     tresult PLUGIN_API capture(uint64 minimum, draft::IProjectSyncView** result) override {
         if (!result) return kInvalidArgument;
         *result = nullptr;
-        if (!active || minimum == 0 || minimum > revision) return kResultFalse;
-        ++captures;
+        if (!active || minimum == 0) return kResultFalse;
         requestedRevision = minimum;
+        if (minimum > revision) return kResultFalse;
+        ++captures;
         *result = new View(staleReply ? revision - 1 : revision, json);
         return kResultOk;
     }
@@ -402,13 +403,14 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
         assert(unrelated.deliver(mainNotice) == kResultFalse);
         const auto earlySections = routers[1].stamp(freshSections.revision + 1);
         const auto earlyUnrelated = unrelated.stamp(unrelatedSource.revision + 1);
-        freshSections.revision = readRevision(directory / "discard-reopened-latest-revision.txt");
+        const auto readySectionsRevision = readRevision(directory / "discard-reopened-latest-revision.txt");
+        freshSections.revision = earlySections.revision;
         assert(freshSections.json == readFixture(directory / "discard-reopened-latest-sections.json"));
         unrelatedSource.revision = readRevision(directory / "unrelated-edited-revision.txt");
         unrelatedSource.json = readFixture(directory / "unrelated-edited-title.json");
         assert(unrelatedSource.json != unrelatedInitial && unrelatedSource.json != reloadSources[0].json);
         const auto unrelatedNotice = unrelated.stamp(unrelatedSource.revision);
-        const auto latestSections = routers[1].stamp(freshSections.revision);
+        const auto latestSections = routers[1].stamp(readySectionsRevision);
         assert(latestSections.revision == unrelatedNotice.revision);
         assert(earlySections.revision + 1 == latestSections.revision && earlyUnrelated.revision + 1 == unrelatedNotice.revision);
         assert(routers[0].deliver(unrelatedNotice) == kResultFalse);
@@ -426,9 +428,18 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
         assert(unrelated.deliver(unrelatedNotice) == kResultOk);
         assert(routers[1].deliver(latestSections) == kResultOk);
         assert(unrelatedSource.captures == 1 && freshSections.captures == 1);
+        std::string waiting = "untouched";
+        assert(draft::readToolProposal(*components[1], request, waiting) == kInternalError);
+        assert(waiting == "untouched" && freshSections.captures == 1);
+        assert(freshSections.requestedRevision == readySectionsRevision);
+
         assert(draft::readToolProposal(*unrelatedComponent, request, observed) == kResultOk);
         assert(observed == unrelatedSource.json && unrelatedSource.captures == 2);
         assert(unrelatedSource.requestedRevision == unrelatedSource.revision);
+
+        // The delayed source can now satisfy the pending read without a new notice.
+        assert(routers[1].deliver(earlySections) == kResultOk);
+        freshSections.revision = readySectionsRevision;
         check(reloadSources[0], freshSections);
         assert(reloadSources[0].captures == 4 && freshSections.captures == 2);
         assert(freshSections.requestedRevision == freshSections.revision);

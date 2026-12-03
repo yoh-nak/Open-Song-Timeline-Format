@@ -88,6 +88,8 @@ The Windows fixture attaches a third Tool to a separate OSTFP session. Both sess
 
 Both OSTFP sessions produce two edit revisions. The Windows fixture delivers mixed newer, older, duplicate, foreign and retired notices and verifies one capture of each Tool's latest revision. The JavaScript client rejects stale or foreign snapshots while waiting for that revision. [Mixed-notice test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
 
+One Windows source is held at revision 2 while its Tool requests revision 3. The unrelated Tool can refresh, and when the delayed source catches up, its Tool reads revision 3 without a second revision-3 notice. [Lagging source test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
 The local Node.js IPC example verifies that independent editor and effect clients reject old views while retaining their read scopes. After a conditional Save, a new manager reopens the exact audio-bearing OSTFP and issues fresh subscriptions. [Independent participant example](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
 
 The optional cross-language exercise opens the JavaScript checkpoint in Python. A competing JavaScript save blocks Python's stale attempt. Python discards and reloads with manager approval, then saves against the newer storage revision. A new JavaScript manager verifies the three committed Save receipts, the absent receipt for the rejected Save, title and timing views, and the archive and resolved WAV identities. [Cross-language handoff](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)

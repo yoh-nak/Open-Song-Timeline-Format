@@ -117,4 +117,6 @@ La prueba de Windows también abre un tercer Tool en un OSTFP distinto. Los enru
 
 Si los avisos llegan fuera de orden, cada Tool lee su propia revisión más reciente una sola vez. Los avisos antiguos, duplicados o de otro proyecto no añaden lecturas.
 
+Si una fuente va por detrás, su Tool conserva la revisión solicitada. El otro proyecto puede actualizarse y el primero vuelve a leer cuando su fuente se pone al día.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

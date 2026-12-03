@@ -467,6 +467,7 @@ async function verifyNativeDiscard(before, replacement, sections, edited, reopen
   });
   console.log("PASS: Windows VST3 Tools kept distinct views across reload, reconnect and updates in an unrelated project");
   console.log("PASS: mixed older, duplicate and foreign notices did not prevent one capture at the latest revision in each OSTFP session");
+  console.log("PASS: a lagging VST3 source kept its pending minimum while the unrelated Tool refreshed");
 }
 
 async function verifyPythonReload(initial, snapshots) {
