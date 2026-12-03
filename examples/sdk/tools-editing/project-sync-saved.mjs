@@ -970,15 +970,25 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     const writerCommand = python ?? process.execPath;
     const writerArgs = python ? [pythonReader, "--reopen-velocity"] : [reopener];
     const { proposedIdentity } = readBranch(writerCommand, writerArgs, { ...saveWitness, mode: "prepare" });
-    const interruptedSave = spawnSync(writerCommand, [...writerArgs, database, storageKey], {
-      input: JSON.stringify({ ...saveWitness, expectedPackageIdentity: proposedIdentity, dropResponse: true }),
-      encoding: "utf8", timeout: 20_000,
-    });
-    if (interruptedSave.error) throw interruptedSave.error;
-    assert.equal(interruptedSave.status, 73, interruptedSave.stderr);
-    assert.equal(interruptedSave.stdout, "");
-    const recoveredReceipt = await storage.readSaveReceipt(storageKey, reopenBaseline.revision,
+    const interruptBranchSave = interruptSave => {
+      const result = spawnSync(writerCommand, [...writerArgs, database, storageKey], {
+        input: JSON.stringify({ ...saveWitness, expectedPackageIdentity: proposedIdentity, interruptSave }),
+        encoding: "utf8", timeout: 20_000,
+      });
+      if (result.error) throw result.error;
+      assert.equal(result.status, 73, result.stderr);
+      assert.equal(result.stdout, "");
+    };
+    const lookupHandoff = () => storage.readSaveReceipt(storageKey, reopenBaseline.revision,
       proposedIdentity, saveWitness.operationId);
+    interruptBranchSave("before-write");
+    assert.equal(await lookupHandoff(), undefined);
+    const unconfirmed = await storage.read(storageKey);
+    assert.equal(unconfirmed.revision, reopenBaseline.revision);
+    assert.deepEqual(unconfirmed.bytes.copyBytes(), reopenBaseline.bytes.copyBytes());
+    for (const grant of [title, notesGrant]) assert.equal(replacement.notice(grant.subscriptionId, 23), undefined);
+    interruptBranchSave("after-commit");
+    const recoveredReceipt = await lookupHandoff();
     assert.equal(recoveredReceipt?.state, "saved");
     const winnerAfterHandoff = await storage.read(storageKey);
     assert.equal(winnerAfterHandoff.revision, recoveredReceipt.revision);
@@ -1063,6 +1073,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: both reopened Tools read the first local edit at revision 2, while the saved OSTFP stayed unchanged");
     console.log("PASS: the reopened host saved conditionally; the original host could not overwrite its title and WAV");
     console.log("PASS: read-only receipt recovery confirmed the committed Save after the child exited without a response");
+    console.log("PASS: interruption before the write returned no receipt or storage change; only explicit retry created a checkpoint");
     console.log("PASS: explicit conflict reload restored the saved velocity and let the original host save a later title");
     console.log("PASS: a separate reader recovered the reopened host's earlier receipt without changing the latest package");
     console.log("PASS: native title and note Tools captured the handoff reload and later edit once each; failed operations and Saves caused no capture");

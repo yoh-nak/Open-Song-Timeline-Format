@@ -32,8 +32,8 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "c924928f",
-    "status": "ostfp-velocity-handoff-lost-save-response-verified",
+    "baseCommit": "30768536",
+    "status": "ostfp-velocity-handoff-save-interruption-boundary-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
     "verification": "JavaScript and Python SQLite examples verified explicit reload from the same storage, refusal of unsaved and stale revisions, no-op reload, projection failure preservation, notification of changed views, clearing Undo history, rejection of previously applied proposals and the next conditional save using the reloaded baseline. The native OSTFP conflict and cross-process examples also passed. Native DAW and plain-file save recovery remain open.",
     "ostfpReloadVerification": "JavaScript and Python independently reloaded an audio-bearing OSTFP, saved using the observed SQLite revision, adopted a newer storage revision for identical bytes without a project notice, and retained the local edit and winning package after a competing write. All ZIP member names and contents matched across both bindings for the saved, unsaved and winning artifacts.",
@@ -98,7 +98,8 @@
     "ostfpNativeVelocityHandoffConflictReplayVerification": "Both host traces include nine additional stages covering project revisions 23–26. The Windows title and note Tools captured once for each committed revision and did not capture on the competing Save, rejected Save, rejected reload or successful Saves.",
     "ostfpVelocityHandoffReceiptVerification": "The reopened host's conditional Save committed with an operation receipt. After the original host saved a newer title, an independent process retrieved the receipt using the original storage revision and package identity. Both SDKs verified the older receipt separately from the current checkpoint, rejected a lookup pairing the old operation with the current bytes, and left storage intact.",
     "ostfpVelocityHandoffLostResponseVerification": "A read-only preparation pass captured the proposed OSTFP identity. Independent JavaScript and Python writers then committed package and receipt and exited without a Save response. The original host verified the receipt by the retained identity without sending another Save, adopted the winning checkpoint, and saved a later title with velocity and WAV preserved.",
-    "next": "Interrupt the same handoff before the SQLite write, and verify that receipt lookup remains unconfirmed, the previous checkpoint stays exact, and any later Save requires an explicit retry."
+    "ostfpVelocityHandoffBeforeWriteVerification": "Both independent writers were stopped before issuing the conditional SQLite write. The same read-only lookup returned no receipt, the previous storage revision and package bytes stayed exact, and no notice fired. A deliberate retry with the same operation and expected revision committed once, and its lost response was recovered by receipt.",
+    "next": "Exercise an independent writer saving identical proposed OSTFP bytes under a different operation ID after the before-write interruption. Verify the original lookup remains unconfirmed and a retry against the now-stale token cannot overwrite the stored checkpoint."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",

@@ -125,6 +125,8 @@ The reopened process also records its conditional Save with an operation ID. Aft
 
 The test prepares the proposed identity before saving and interrupts the response after the commit. The host recovers the result with a read-only receipt lookup, then resumes from the saved OSTFP.
 
+The example also interrupts before the SQLite write. The lookup finds no receipt and the stored revision and bytes stay the same. An explicit retry commits the prepared package once.
+
 ## Run a third-party host adapter
 
 Use the Windows build above. Implement a command that receives exactly three trailing arguments after any adapter options: the working project file, the case JSON, and an output directory. The directory is new for each case. Operate on the supplied projects only.

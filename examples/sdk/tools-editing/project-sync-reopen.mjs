@@ -81,8 +81,10 @@ try {
     assert.deepEqual(updated.notes.value, subscriptions.notes.value);
     proposedIdentity = await session.exportSnapshot().artifact.identify();
   }
-  if (witness.mode === "save") {
-    if (witness.expectedPackageIdentity) assert.deepEqual(proposedIdentity, witness.expectedPackageIdentity);
+  const saving = witness.mode === "save";
+  const interruptedBeforeWrite = saving && witness.interruptSave === "before-write";
+  if (saving && witness.expectedPackageIdentity) assert.deepEqual(proposedIdentity, witness.expectedPackageIdentity);
+  if (saving && !interruptedBeforeWrite) {
     assert.equal(await session.save(), 2);
     for (const { id } of Object.values(subscriptions)) assert.equal(session.notice(id, 2), undefined);
   }
@@ -96,7 +98,7 @@ try {
       error => error instanceof SdkError && error.diagnostic.code === "SDK.IDEMPOTENCY_CONFLICT");
   }
   const after = await store.read(key);
-  if (witness.mode === "save") {
+  if (saving && !interruptedBeforeWrite) {
     assert.notEqual(after.revision, checkpoint.revision);
     assert.deepEqual(after.bytes.copyBytes(), session.exportSnapshot().artifact.copyBytes());
   } else {
@@ -104,7 +106,7 @@ try {
     assert.equal(after.revision, checkpoint.revision);
     assert.deepEqual(after.bytes.copyBytes(), checkpoint.bytes.copyBytes());
   }
-  if (witness.mode === "save" && witness.dropResponse) {
+  if (saving && witness.interruptSave) {
     process.exitCode = 73;
   } else {
     process.stdout.write(JSON.stringify({

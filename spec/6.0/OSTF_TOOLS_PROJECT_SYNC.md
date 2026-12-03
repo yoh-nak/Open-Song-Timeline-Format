@@ -433,6 +433,8 @@ The reopened host's conditional Save records an operation receipt in the same SQ
 
 The host first prepares the proposed OSTFP's exact identity without saving. The writer verifies that identity, saves the package and receipt, and exits without sending the response. The original host looks up the receipt using its retained identity, operation ID and expected storage revision. It confirms the commit without resubmitting the package, then adopts the saved checkpoint.
 
+The before-write variant ends at the same response boundary before SQLite receives a conditional write. The original host's lookup returns no receipt, and the stored revision and bytes still match the previous checkpoint. The example explicitly retries with the same operation ID, proposed identity and expected revision.
+
 ```mermaid
 sequenceDiagram
     participant Host as OSTF host
@@ -601,6 +603,11 @@ sequenceDiagram
     participant Reopened as Reopened host
     participant Reader as Independent reader
     Note over Original,Reopened: Prepare and retain the exact proposed identity
+    opt Writer exits before SQLite receives the write
+        Original->>Store: Look up the retained operation
+        Store-->>Original: No receipt, previous checkpoint intact
+        Original->>Reopened: Explicitly retry the same operation
+    end
     Reopened->>Store: Save title against the observed velocity checkpoint
     Note over Reopened: Exit without returning the Save response
     Original->>Store: Confirm the commit by read-only receipt lookup

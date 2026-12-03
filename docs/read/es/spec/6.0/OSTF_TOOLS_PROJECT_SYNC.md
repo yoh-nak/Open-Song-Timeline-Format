@@ -196,5 +196,6 @@ Las herramientas VST3 conservan sus vistas tras un rechazo y leen una vez al con
 Otro lector puede verificar el recibo anterior del anfitrión reabierto incluso tras guardarse un título posterior. Informa por separado del recibo y del proyecto guardado actual.
 
 Si el escritor termina tras confirmar el guardado y antes de responder, el anfitrión puede consultar el recibo con la identidad del paquete que retuvo, sin repetir el guardado.
+Si el proceso termina antes de escribir, la consulta no encuentra un recibo y el OSTFP guardado se conserva. El reintento explícito puede guardar el paquete preparado.
 
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

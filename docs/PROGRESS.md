@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 書き込み前と確定後の中断を保存記録で区別
+
+developの30768536から、別プロセスをSQLiteへの書き込み前に終了させるケースを追加した。両SDKで、操作IDと提出予定ファイルの識別情報を使って照会しても保存記録はなく、保存改訂、OSTFPのバイト、購読側の通知は変化しなかった。同じ条件で明示的に再試行すると保存は1回確定し、応答を失った後も保存記録を照会して確認できた。Windows VST3のCore単体、音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は中断後に別の操作が同じ内容を保存した場合も、元の操作の成功と区別できることを検証する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## 別プロセスの保存応答を失ったときの復旧を検証
 
 developのc924928fから、ベロシティ編集を開き直した独立ホストの条件付き保存を、応答が届かない状態で検証した。保存前の読み取り専用処理で提出予定のOSTFPの識別情報を得た。JavaScriptとPythonの保存プロセスはパッケージと保存記録を確定してから、成功応答を返さず終了した。元のホストは同じ保存を再送せず、保持した識別情報で記録を照会して成功を確認した。その保存版を採用し、新しい曲名を保存でき、ベロシティ90とWAVは維持された。Windows VST3の音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は書き込み前に終了し、保存記録がない場合の扱いを検証する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

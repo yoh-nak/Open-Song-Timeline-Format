@@ -107,9 +107,11 @@ def reopen_velocity(database, key, witness):
                 assert updated["title"]["value"]["title"] == witness["titleAfterReopen"]
                 assert updated["notes"]["value"] == subscriptions["notes"]["value"]
                 proposed_identity = session.export_snapshot()[1].identify().as_dict()
-            if mode == "save":
-                if "expectedPackageIdentity" in witness:
-                    assert proposed_identity == witness["expectedPackageIdentity"]
+            saving = mode == "save"
+            interrupted_before_write = saving and witness.get("interruptSave") == "before-write"
+            if saving and "expectedPackageIdentity" in witness:
+                assert proposed_identity == witness["expectedPackageIdentity"]
+            if saving and not interrupted_before_write:
                 assert session.save() == 2
                 assert all(session.notice(scope["id"], 2) is None for scope in subscriptions.values())
                 after = storage.read(key)
@@ -129,7 +131,7 @@ def reopen_velocity(database, key, witness):
                     key, query["expectedRevision"], checkpoint.bytes, query["operationId"]))
                 assert storage.read(key) == checkpoint
                 earlier_save = {"state": receipt.state, "revision": receipt.revision}
-            if mode == "save" and witness.get("dropResponse"):
+            if saving and witness.get("interruptSave"):
                 return None
             return {
                 "storageRevision": checkpoint.revision,
@@ -831,18 +833,29 @@ def verify_reconnected_proposal(source, output, node):
             }
             prepared_save = read_branch({**save_witness, "mode": "prepare"})
             proposed_identity = prepared_save["proposedIdentity"]
-            interrupted_save = run_process(
-                [node, str(reopener), str(database), NAMESPACE],
-                input=json.dumps({**save_witness, "expectedPackageIdentity": proposed_identity, "dropResponse": True}),
-                capture_output=True, encoding="utf-8", timeout=20, check=False,
-            )
-            assert interrupted_save.returncode == 73, interrupted_save.stderr
-            assert interrupted_save.stdout == ""
-            recovered_receipt = storage.read_save_receipt(
-                NAMESPACE, reopen_baseline.revision,
-                sdk.ArtifactIdentity(proposed_identity["sha256"], proposed_identity["byteLength"]),
-                save_witness["operationId"],
-            )
+
+            def interrupt_branch_save(when):
+                interrupted = run_process(
+                    [node, str(reopener), str(database), NAMESPACE],
+                    input=json.dumps({**save_witness, "expectedPackageIdentity": proposed_identity, "interruptSave": when}),
+                    capture_output=True, encoding="utf-8", timeout=20, check=False,
+                )
+                assert interrupted.returncode == 73, interrupted.stderr
+                assert interrupted.stdout == ""
+
+            def lookup_handoff():
+                return storage.read_save_receipt(
+                    NAMESPACE, reopen_baseline.revision,
+                    sdk.ArtifactIdentity(proposed_identity["sha256"], proposed_identity["byteLength"]),
+                    save_witness["operationId"],
+                )
+
+            interrupt_branch_save("before-write")
+            assert lookup_handoff() is None
+            assert storage.read(NAMESPACE) == reopen_baseline
+            assert all(replacement.notice(grant.subscription_id, 23) is None for grant in (title, notes_grant))
+            interrupt_branch_save("after-commit")
+            recovered_receipt = lookup_handoff()
             assert recovered_receipt is not None and recovered_receipt.state == "saved"
             winner_after_handoff = storage.read(NAMESPACE)
             assert winner_after_handoff.revision == recovered_receipt.revision
