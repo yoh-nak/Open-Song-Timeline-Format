@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ノート内容が同じでも古い改訂の応答をVST3で拒否
+
+developの52ad3582から、WAL再生で改訂4を要求中のノートToolに、改訂4と同じバイト列を持つ改訂3の応答を返した。Toolは応答を採用せず、出力を変えずに改訂4を待ち続けた。正しい改訂番号の応答が返ると、新しい通知なしで1回だけ取得でき、曲名の取得回数も増えなかった。C++プローブを再ビルドし、Node・Pythonの記録によるWindows VST3の音声付きOSTFPとCore単体の試験が通過した。第三者DAWは未検証で、正式リリースは保留。次は `sdk/cpp/tests/tools_project_sync_vst3.cpp` の `--wal-sync` で、読み取りが保留中にノートの取得範囲を絞った取得元へ切り替え、古い取得元への読み取りと通知を隔離する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## VST3でノートの取得元だけがRedoに遅れる場合を検証
 
 developの148c2968から、`sdk/cpp/tests/tools_project_sync_vst3.cpp` のWAL再生に、ノートの取得元だけが改訂3に留まるケースを追加した。曲名のToolはRedoの改訂4を先に取得した。ノートのToolは2回取得を試しても結果を返さず、改訂4を待ち続けた。ノートの取得元が改訂4に追いつくと、新しい通知がなくても1回だけ取得できた。C++の参照プローブを再ビルドし、Node・Pythonの記録によるWindows VST3の音声付きOSTFP試験とCore単体の試験が通過した。第三者DAWは未検証で、正式リリースは保留。次はノート内容が同じでも改訂番号が古い応答が返ったとき、改訂4の要求を維持できることを検証する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

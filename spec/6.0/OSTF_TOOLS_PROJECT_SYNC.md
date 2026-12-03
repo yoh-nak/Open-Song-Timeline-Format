@@ -759,6 +759,8 @@ sequenceDiagram
 
 A further replay holds the note source at Undo revision 3 while the title source can already serve Redo revision 4. The title Tool reads immediately. The note Tool requests revision 4, leaves its output unchanged while the source cannot satisfy the request, and captures once after the note source catches up. The host sends no additional notice.
 
+The probe also returns a view labeled revision 3 with the same note bytes expected at revision 4. That view leaves the output untouched and the revision-4 request pending. A correctly labeled reply completes the read. The title Tool's capture count stays unchanged.
+
 ```mermaid
 sequenceDiagram
     participant Title as Title Tool
@@ -771,6 +773,9 @@ sequenceDiagram
     Notes->>Host: Request notes at revision 4
     Host-->>Notes: Note source is still at revision 3
     Note over Host: Note source advances to revision 4
+    Notes->>Host: Retry and verify the returned revision
+    Host-->>Notes: Revision 3 reply with identical note bytes
+    Note over Notes: Keep the request for revision 4 pending
     Notes->>Host: Retry the pending read
     Host-->>Notes: Notes at revision 4
 ```

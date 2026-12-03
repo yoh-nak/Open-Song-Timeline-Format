@@ -812,6 +812,7 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
             ProjectNoticeRouter::Notice queuedUndo[2]{};
             uint64 lastDelivered = 1;
             int captures = 1;
+            int rejectedNoteReplies = 0;
             for (const auto& stage : stages) {
                 const std::string name(stage.name);
                 assert(readRevision(directory / (name + "-revision.txt")) == stage.revision);
@@ -847,14 +848,23 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                     assert(noteSource.revision == 3 && noteSource.captures == captures - 1);
                     checkScope(0, walSources[0]);
                     assert(walSources[0].captures == captures && walSources[0].requestedRevision == stage.revision);
-                    for (int attempt = 0; attempt < 2; ++attempt) {
+                    const auto expectPendingNote = [&]() {
                         std::string observed = "untouched";
                         assert(draft::readToolProposal(*components[1], request, observed) == kInternalError);
                         assert(observed == "untouched" && noteSource.requestedRevision == stage.revision);
+                    };
+                    for (int attempt = 0; attempt < 2; ++attempt) {
+                        expectPendingNote();
                         assert(noteSource.captures == captures - 1);
                     }
                     // Retry the pending read once the note source publishes Redo, with no new notice.
                     noteSource.revision = stage.revision;
+                    // The old and new note views have identical bytes. Only the revision distinguishes them.
+                    noteSource.staleReply = true;
+                    expectPendingNote();
+                    ++rejectedNoteReplies;
+                    assert(noteSource.captures == captures - 1 + rejectedNoteReplies);
+                    noteSource.staleReply = false;
                 }
                 if (holdUndo) {
                     // The newer snapshot is available from the host, but its notice is still queued.
@@ -873,9 +883,9 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                     }
                     check(walSources[0], walSources[1]);
                 }
-                for (const auto& source : walSources) {
-                    assert(source.captures == captures && source.requestedRevision == lastDelivered);
-                }
+                assert(walSources[0].captures == captures && walSources[0].requestedRevision == lastDelivered);
+                assert(walSources[1].captures == captures + rejectedNoteReplies &&
+                       walSources[1].requestedRevision == lastDelivered);
             }
             for (int index = 0; index < 2; ++index) {
                 assert(routers[index].attach(nullptr) == kResultOk && walSources[index].refs == 1);

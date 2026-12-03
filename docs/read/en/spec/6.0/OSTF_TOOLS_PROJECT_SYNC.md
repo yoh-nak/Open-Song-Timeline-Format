@@ -215,4 +215,6 @@ When Redo arrives before a delayed Undo notice, both Tools read the latest revis
 
 If the note source is still at revision 3, the title Tool can read revision 4 independently. The note Tool keeps revision 4 pending and reads it once the source catches up, without another notice.
 
+A reply labeled revision 3 is rejected even when its note bytes match revision 4. The pending read completes when the reply carries revision 4.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

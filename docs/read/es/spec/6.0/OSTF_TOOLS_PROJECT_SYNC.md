@@ -222,4 +222,6 @@ Si Rehacer llega antes de un aviso de Deshacer retrasado, ambas herramientas lee
 
 Si la fuente de notas sigue en la revisión 3, la herramienta de título puede leer la revisión 4 por separado. La herramienta de notas mantiene pendiente esa revisión y la lee cuando la fuente se pone al día, sin otro aviso.
 
+Una respuesta marcada como revisión 3 se rechaza incluso si sus bytes coinciden con los de la revisión 4. La lectura pendiente termina cuando la respuesta indica la revisión 4.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.
