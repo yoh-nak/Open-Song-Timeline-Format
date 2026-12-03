@@ -62,3 +62,21 @@ The example accepts an uncompressed, unnamespaced MusicXML 4.0 `score-partwise` 
 | `unsupported-metronome`, `unsupported-sound-tempo` | The reader cannot apply the tempo. Examples include a metronome range, a metric modulation, and `sound tempo="0"` requesting a pause. |
 
 On failure the command exits with status 2 and writes a JSON diagnostic to standard error. The reader emits advisory data for one tempo and leaves project writing to a later adapter. [MusicXML direction](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/direction/) · [Metronome](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/metronome/) · [Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
+
+<a id="tempo-placement"></a>
+
+## See where the two values live in Core
+
+[Tempo placement score](tempo-placement.ostf) is an authored Core example for the variant with explicit 108.125 BPM. The checker compares it with the reader's report and opens it with the Python SDK.
+
+| Purpose | Where to look in the score | Value |
+| --- | --- | --- |
+| Playback tempo at the source origin | `timeline.tempoChanges[0]` | `at: 0`, `bpm: 108.125` (865/8 exactly) |
+| Printed beat and speed | `notation.marks[0].tempo` | Quarter, one dot, 90 per minute |
+| Written position | `notation.marks[0].anchor` | Start of `opening-measure`, with quarter-note offset 0/1 |
+
+```sh
+python examples/sdk/musicxml-playback/check_tempo_placement.py
+```
+
+The reference report carries the MusicXML location and the reason for choosing 108.125 BPM. The authored example shows the two destination fields. When applying this mapping to an existing project, the proposed next step is to surface a conflict if a different tempo is already saved at tick 0. Keep the source measure binding explicit before proposing a Notation mark.

@@ -25,6 +25,8 @@ MusicXMLの冒頭テンポを取り込む前に、記譜の拍単位と付点、
 
 固定5.4のMusicXML Mapping §6が区別する記譜と再生を、Pythonの参照ツールで検証した。規格本文やスキーマに変更を加えず、Coreへの書き込み、一般的な相互変換、原本のプロジェクト内保管は別工程とする。呼び出し側は元のMusicXMLを保持する。 [対応する入力、診断一覧と実行例](../../examples/sdk/musicxml-playback/README.md#initial-tempo-reader)
 
+手作業で用意したCore例では、再生の108.125 BPMを `timeline.tempoChanges[0]` のtick 0に置き、付点四分音符＝90を `notation.marks[0].tempo` に置く。Notationのアンカーは対象小節の先頭を指す。開発中の適用案では、既存のtick 0の値と異なれば候補を競合として提示し、記譜の小節は明示的な対応から決める。元資料の位置と採用根拠は参照ツールの出力で確認できる。 [Coreの保存例と照合方法](../../examples/sdk/musicxml-playback/README.md#tempo-placement)
+
 ## 5.4 Audio Modelの検査範囲
 
 固定5.4.0の COMPLETE_MANUAL §9 AUDIO-RENDER-01 は全依存元のピンを要求する。既知でダイジェストの合う追加のSourceピンも受理する。§9.1 AUDIO-PLAY-01 のdeltaに対しては、試作で明示された範囲・チャンネル・サンプル格子の1対1対応を検査する。例えば、一つの原本区間を複数の出力regionに分けた配置の照合は未対応として報告する。原本のバイト保存や移行の扱いは従来どおりで、スキーマ変更はない。

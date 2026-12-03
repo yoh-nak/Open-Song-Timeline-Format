@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## MusicXMLの冒頭テンポの保存先をCoreサンプルで確認
+
+developのf50aae5dから、再生値108.125 BPMをCoreのtick 0、付点四分音符＝90をNotationの小節先頭へ置いたサンプルを用意した。MusicXML読み取り結果と分数で照合し、6.0のスキーマ検証と、Python・JavaScript SDKでのノート読み取りが通過した。既存プロジェクトの競合判定と書き込みは未実装。次は既存のテンポと小節IDを確認する適用候補を検証する。正式リリースは保留。 [Coreの保存例と照合方法](../examples/sdk/musicxml-playback/README.md#tempo-placement)
+
 ## MusicXMLの冒頭テンポを読み取る参照ツールを追加
 
 developの7b133ad3から、MusicXML 4.0の冒頭の指示を読み取り、元の位置、記譜の表示値、四分音符換算値、明示再生値と採用元をJSONで返す参照ツールを追加した。23件の診断例を含む4テスト、既存3ケースとの比較、Coreの4回のVisitが通過した。次は既存CoreとNotationへの対応を、書き込みから独立した候補として照合する。SDK公開API、Coreの書き込み、再生は未実装。正式リリースは保留。 [参照ツールと診断](../examples/sdk/musicxml-playback/README.md#initial-tempo-reader)
