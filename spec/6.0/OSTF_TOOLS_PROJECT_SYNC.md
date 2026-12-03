@@ -188,6 +188,7 @@ sequenceDiagram
     participant Effect as Effect process
     participant Reopened as New manager process
     participant Python as Python manager process
+    participant Competing as Competing JavaScript manager
     Editor->>Manager: Submit a title edit
     Note over Manager: Save conflicts, then manager confirms discard and reload
     Manager-->>Editor: New revision on the existing title subscription
@@ -198,9 +199,11 @@ sequenceDiagram
     opt Optional Python manager
         Reopened-->>Python: Same saved SQLite checkpoint
         Note over Python: Check the ZIP, WAV and original Save receipt
-        Note over Python: Save an edited title against the inherited storage revision
+        Competing-->>Python: Save a newer revision to the shared SQLite file
+        Note over Python: Stale Save fails, manager confirms discard and reload
+        Note over Python: Save a new title against the reloaded revision
         Python-->>Reopened: A fresh JavaScript manager opens the Python save
-        Note over Reopened: Check the new ZIP, unchanged WAV and both receipts
+        Note over Reopened: Check the new ZIP, unchanged WAV and receipts
     end
 ```
 

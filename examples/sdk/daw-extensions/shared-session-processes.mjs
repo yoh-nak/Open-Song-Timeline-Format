@@ -112,7 +112,9 @@ if (role === "participant") {
     console.log(startManager("ostfp-reopen", projectPath, resumed));
     if (role === "--python") {
       const verifier = fileURLToPath(new URL("./reopen_shared_ostfp.py", import.meta.url));
-      const child = spawnSync(phase, [verifier, projectPath], { encoding: "utf8", input: resumed, timeout: 30_000 });
+      const child = spawnSync(phase, [verifier, projectPath, process.execPath, script], {
+        encoding: "utf8", input: resumed, timeout: 30_000,
+      });
       if (child.error) throw child.error;
       assert.equal(child.status, 0, child.stderr);
       console.log(startManager("ostfp-reopen", projectPath, child.stdout));
@@ -323,6 +325,12 @@ async function runManager(phase, database) {
         proposalId: phase, operation: "title", payload: encode(title).copyBytes(),
       } })).value, 2);
       assert.equal(await session.save(), 2);
+      if (phase === "ostfp-competing-save") {
+        console.log(JSON.stringify({
+          storageRevision: checkpoint.revision, packageIdentity: await checkpoint.bytes.identify(),
+          expectedStorageRevision: firstRevision, receiptOperation: lastSaveOperation, title,
+        }));
+      }
       return;
     }
     effect = participant("timing");
@@ -349,12 +357,17 @@ async function runManager(phase, database) {
       assert.deepEqual(decode(fromWire(editorView).view), { title: prior.title });
       assert.deepEqual(decode(fromWire(effectView).view), prior.timing);
       if (prior.priorSave) {
-        const previous = prior.priorSave;
-        assert.equal(prior.expectedStorageRevision, previous.storageRevision);
-        assert.deepEqual(await store.readSaveReceipt(
-          namespace, previous.expectedStorageRevision, previous.packageIdentity, previous.receiptOperation,
-        ), { state: "saved", revision: previous.storageRevision });
-        console.log("PASS: Python saved against the JavaScript revision; a new JavaScript manager verified both receipts, saved title, timing, ZIP and WAV");
+        assert.equal(prior.competingSave.expectedStorageRevision, prior.priorSave.storageRevision);
+        assert.equal(prior.expectedStorageRevision, prior.competingSave.storageRevision);
+        for (const previous of [prior.priorSave, prior.competingSave]) {
+          assert.deepEqual(await store.readSaveReceipt(
+            namespace, previous.expectedStorageRevision, previous.packageIdentity, previous.receiptOperation,
+          ), { state: "saved", revision: previous.storageRevision });
+        }
+        assert.equal(await store.readSaveReceipt(
+          namespace, prior.priorSave.storageRevision, prior.rejectedSave.packageIdentity, prior.rejectedSave.operation,
+        ), undefined);
+        console.log("PASS: Python recovered from a competing JavaScript save; fresh JavaScript verified three receipts, the missing receipt, title, timing, ZIP and WAV");
       } else {
         console.log("PASS: separate OSTFP clients rejected old views after discard, saved the next edit and reopened the exact archive with fresh grants");
       }

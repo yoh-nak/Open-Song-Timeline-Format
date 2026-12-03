@@ -4,6 +4,7 @@ from contextlib import closing
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 from uuid import uuid4
 
@@ -42,7 +43,7 @@ def edit_title(artifact, payload):
     return sdk.replace_candidate_score_title(artifact.copy_bytes(), LIMITS, json.loads(payload.copy_bytes()))["output"]
 
 
-def run(database, witness):
+def run(database, witness, node, manager_script):
     assert os.getpid() != witness["managerPid"]
     with closing(sdk.SqliteEfficientCheckpointStorage(database, LIMIT)) as storage:
         checkpoint = storage.read(NAMESPACE)
@@ -89,8 +90,35 @@ def run(database, witness):
             assert json.loads(session.read(editor.subscription_id, 2).view.copy_bytes()) == {"title": PYTHON_TITLE}
             assert session.notice(effect.subscription_id, 1)["projectRevision"] == 2
             assert json.loads(session.read(effect.subscription_id, 2).view.copy_bytes()) == witness["timing"]
-            assert session.save() == 2
+            pending = session.export_snapshot()[1]
+            rejected = {"operation": operation, "packageIdentity": identity(pending)}
+            other_manager = subprocess.run(
+                [node, manager_script, "manager", "ostfp-competing-save", str(database)],
+                capture_output=True, text=True, timeout=20,
+            )
+            if other_manager.returncode != 0:
+                raise RuntimeError(other_manager.stderr)
+            competing = json.loads(other_manager.stdout)
+            try:
+                session.save()
+            except sdk.SdkError as error:
+                assert error.diagnostic.code == "SDK.STALE_ARTIFACT"
+            else:
+                raise AssertionError("The Python save overwrote a newer JavaScript checkpoint")
+            assert session.revision == 2 and session.saved_revision == 1
+            assert session.export_snapshot()[1].copy_bytes() == pending.copy_bytes()
+            assert storage.read_save_receipt(NAMESPACE, checkpoint.revision, pending, operation) is None
+            newer = storage.read(NAMESPACE)
+            assert newer.revision == competing["storageRevision"]
+            assert identity(newer.bytes) == competing["packageIdentity"]
             assert session.notice(effect.subscription_id, 2) is None
+            assert session.discard_and_reload_saved(2, newer.bytes) == 3
+            checkpoint, storage_revision = newer, newer.revision
+            assert json.loads(session.read(editor.subscription_id, 3).view.copy_bytes()) == {"title": competing["title"]}
+            operation = str(uuid4())
+            assert session.apply(editor.subscription_id, 3, str(uuid4()), "title", encode(PYTHON_TITLE)) == 4
+            assert session.save() == 4
+            assert session.notice(effect.subscription_id, 4) is None
             saved = storage.read(NAMESPACE)
             assert saved.revision == storage_revision and saved.revision != checkpoint.revision
             assert saved.bytes.copy_bytes() == session.export_snapshot()[1].copy_bytes()
@@ -108,6 +136,8 @@ def run(database, witness):
                 "effectSubscription": effect.subscription_id,
                 "title": PYTHON_TITLE,
                 "timing": witness["timing"],
+                "competingSave": competing,
+                "rejectedSave": rejected,
                 "priorSave": {key: witness[key] for key in (
                     "storageRevision", "packageIdentity", "receiptOperation", "expectedStorageRevision",
                 )},
@@ -119,4 +149,4 @@ def run(database, witness):
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run the example without Python optimization.")
-    print(json.dumps(run(Path(sys.argv[1]), json.load(sys.stdin))))
+    print(json.dumps(run(Path(sys.argv[1]), json.load(sys.stdin), sys.argv[2], sys.argv[3])))
