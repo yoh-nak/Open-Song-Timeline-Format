@@ -93,3 +93,5 @@ El verificador puede ejecutar un adaptador del DAW con un archivo de caso genera
 El nuevo renderizado sustituye un registro de congelación y añade un WAV enlazado, conservando el WAV anterior y las demás congelaciones. [Sustituir el WAV congelado](../../../../../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)
 
 Los hosts de referencia rechazan un render desactualizado tras un guardado concurrente y verifican el nuevo WAV al reabrir. Deshacer y rehacer restauran los ZIP exactos. [Guardado y deshacer del reemplazo](../../../../../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)
+
+La captura de un nuevo renderizado comprueba el guardado concurrente, el rechazo del render desactualizado, la selección del WAV nuevo y la restauración exacta al deshacer y rehacer. [Captura de nuevo renderizado](../../../../../examples/sdk/track-freeze/README.md#capture-a-replacement-freeze-render)

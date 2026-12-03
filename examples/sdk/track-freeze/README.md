@@ -349,10 +349,43 @@ The checker invokes the executable, or uses the current Python interpreter for a
 
 | Case field | What the adapter receives |
 |---|---|
-| `mode`, `captureVersion` | `track-freeze`, plus the base or extended capture version |
+| `mode`, `captureVersion` | `track-freeze`, plus the base, device-edit or rerender capture version |
 | `trackKind`, `channelId`, optional `deviceId` | Which fixture to prepare and which Production channel and insert to exercise |
 | `sourceInterval`, `pcm` | Score tick interval, clock and PCM capture settings |
 | `stages`, `stems` | Ordered checkpoint names and the four output names per checkpoint |
 | `deviceEditTrace` | Filename for the extended revision trace |
+| `rerenderTrace`, `rerenderWinnerGain` | Revision trace filename and winning linear fader gain for the rerender profile |
 
 An adapter implements the documented operations in the actual DAW and exports each observed checkpoint and signal. The checker retains the exports and records the adapter and request hashes in verified evidence. An adapter failure or a failed capture check produces no evidence report. The offline mode continues to accept already captured directories.
+
+### Capture a replacement freeze render
+
+Use `--rerender` with the base MIDI or audio profile. Run the device-edit profile separately. Continue from `undo`, where the original frozen WAV is selected and the fader is at half gain. Prepare a new render from that ZIP. Before trying to save it, use a separate writer to lower the fader to quarter gain and save.
+
+```mermaid
+flowchart LR
+    Base["Original frozen ZIP · half gain"] --> Winner["Competing Save · quarter gain"]
+    Winner --> Refuse["Old Save and old input digest rejected"]
+    Refuse --> Replace["Save replacement based on winning ZIP"]
+    Replace --> Undo["Undo restores winning ZIP"]
+    Undo --> Redo["Redo restores replacement ZIP"]
+```
+
+Keep the source deterministic throughout. Both renders can contain identical PCM because the fader is downstream. The checker compares all four recorded signals and uses the reported selected asset ID to distinguish the two bound WAVs.
+
+| Additional stage | What to capture |
+|---|---|
+| `rerender-winner` | The separately saved quarter-gain project, with the original freeze. |
+| `rerender-save-conflict` | The winning project after the first replacement Save is refused. |
+| `rerender-stale` | The same project after reload and rejection of the old input digest. |
+| `rerender-saved` | The replacement based on the winning ZIP, with a new render ID and both WAVs retained. |
+| `rerender-undo` | The winning ZIP after one Undo and Save. |
+| `rerender-redo` | The replacement ZIP after one Redo and Save. |
+
+Write one OSTFP and the four standard WAVs per stage. Write `rerender.json` with a `stages` array containing `undo` and the six rows above in order. Use the same revision and project SHA-256 fields as in the device-edit trace and add `selectedRenderAssetId` to each row. Use outcome `baseline` for `undo`, `rejected` for the two rejected stages, and `saved` for the other rows. Report the revision counters of the persisted checkpoints. The competing Save and each successful Save advance both counters once. Rejections leave those counters unchanged. Include `inputProjectSha256` for the two rejections and for `rerender-saved`. The former two use the ZIP digest from `undo`, and the latter uses the digest from `rerender-winner`.
+
+```sh
+python examples/sdk/track-freeze/check-daw-capture.py capture-rerender --track-kind audio --channel source --rerender --host-adapter adapter.py --host-build "DAW and adapter build" --evidence rerender-verification.json
+```
+
+This profile produces evidence version 3 after verifying 12 OSTFP checkpoints, 48 WAVs and the rerender trace. The existing profiles continue to produce versions 1 and 2.

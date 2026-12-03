@@ -20,11 +20,14 @@ LIMIT = 2_000_000
 LIMITS = OstfpLimits(max_archive_bytes=LIMIT, max_expanded_bytes=LIMIT, max_members=32)
 STAGES = ("live", "frozen", "mixed", "stale", "unfrozen", "undo")
 EDIT_STAGES = ("edit-denied", "compound-failed", "compound-edit", "compound-undo", "compound-redo")
+RERENDER_STAGES = ("rerender-winner", "rerender-save-conflict", "rerender-stale", "rerender-saved",
+                   "rerender-undo", "rerender-redo")
 RESTORE_STAGES = ("stale", "undo", "edit-denied", "compound-failed", "compound-undo")
 STEMS = ("pre-fader", "pre-send", "post-send", "master")
 RATE = 12000
 CAPTURE_INTERVALS = {"midi": (61440, 360000), "audio": (3840, 22500)}
 TOLERANCE = 2  # PCM16 units, allowing independent quantization at each capture point.
+RERENDER_GAIN = 0.25
 
 
 def require(condition, message):
@@ -84,6 +87,16 @@ def manifest_view(project, path, render_id):
     return manifest, set()
 
 
+def check_members(before, after, path, stage, added_asset=None):
+    original, _ = manifest_view(before, path, None)
+    current, added = manifest_view(after, path, added_asset)
+    members = set(before.member_paths)
+    require(current == original and not (added & members)
+            and set(after.member_paths) == members | added, f"{stage}: unexpected Manifest or ZIP members")
+    for member in members - {"manifest.json", path}:
+        require(after.read_member(member) == before.read_member(member), f"{stage}: original member changed: {member}")
+
+
 def expected_recording(project, path, production, channel_id, frames):
     """Resolve a single native region and map its source offset to the capture clock."""
     score = json.loads(project.score.original.copy_bytes())
@@ -124,39 +137,41 @@ def edit_lane_index(production, slots, track_kind, device_id):
     return index
 
 
-def verify_edit_trace(trace, hashes):
+def verify_trace(trace, hashes, stages, outcomes, label):
     rows = trace.get("stages") if isinstance(trace, dict) else None
-    stages = ("undo", *EDIT_STAGES)
-    require(isinstance(rows, list) and len(rows) == len(stages), "device edit trace: wrong stage count")
-    outcomes = ("baseline", "rejected", "rejected", "saved", "saved", "saved")
+    require(isinstance(rows, list) and len(rows) == len(stages), f"{label}: wrong stage count")
     for index, (stage, outcome, row) in enumerate(zip(stages, outcomes, rows, strict=True)):
         require(isinstance(row, dict) and row.get("stage") == stage and row.get("outcome") == outcome
                 and row.get("projectSha256") == hashes[f"{stage}.ostfp"],
-                f"device edit trace: wrong outcome or ZIP identity at {stage}")
+                f"{label}: wrong outcome or ZIP identity at {stage}")
         revisions = (row.get("projectRevision"), row.get("storageRevision"))
         require(all(type(value) is int and value >= 0 for value in revisions),
-                f"device edit trace: invalid revision at {stage}")
+                f"{label}: invalid revision at {stage}")
         if index:
             increment = int(outcome == "saved")
             require(revisions == tuple(value + increment for value in previous),
-                    f"device edit trace: unexpected revision change at {stage}")
+                    f"{label}: unexpected revision change at {stage}")
         previous = revisions
+    return rows
 
 
-def capture_stages(device_edit):
+def capture_stages(device_edit, rerender=False):
+    if rerender:
+        return (*STAGES, *RERENDER_STAGES)
     return (*STAGES, *EDIT_STAGES) if device_edit is not None else STAGES
 
 
-def capture_request(channel_id, track_kind, device_edit):
+def capture_request(channel_id, track_kind, device_edit, rerender=False):
     end_tick, frames = CAPTURE_INTERVALS[track_kind]
     return {
-        "mode": "track-freeze", "captureVersion": 2 if device_edit is not None else 1,
+        "mode": "track-freeze", "captureVersion": 3 if rerender else 2 if device_edit is not None else 1,
         "trackKind": track_kind, "channelId": channel_id,
         **({"deviceId": device_edit} if device_edit is not None else {}),
         "sourceInterval": {"startTick": 0, "endTick": end_tick, "ppq": 960, "bpm": 128},
         "pcm": {"sampleRateHz": RATE, "channels": 1, "bitsPerSample": 16, "frameCount": frames},
-        "stages": capture_stages(device_edit), "stems": STEMS,
+        "stages": capture_stages(device_edit, rerender), "stems": STEMS,
         **({"deviceEditTrace": "device-edits.json"} if device_edit is not None else {}),
+        **({"rerenderTrace": "rerender.json", "rerenderWinnerGain": RERENDER_GAIN} if rerender else {}),
     }
 
 
@@ -178,7 +193,7 @@ def run_adapter(adapter, arguments, directory, request, timeout):
     return {"adapterSha256": identity, "captureRequestSha256": sha256(encoded).hexdigest(), "captureRequest": request}
 
 
-def verify_capture(directory, channel_id, track_kind="midi", device_edit=None):
+def verify_capture(directory, channel_id, track_kind="midi", device_edit=None, rerender=False):
     end_tick, frames = CAPTURE_INTERVALS[track_kind]
     channel_kind = "track" if track_kind == "midi" else "audioTrack"
     hashes = {}
@@ -217,8 +232,6 @@ def verify_capture(directory, channel_id, track_kind="midi", device_edit=None):
         if stage == "live":
             original_project = project
             expected_mixer = production_view(project, path)
-            original_manifest, _ = manifest_view(project, path, None)
-            original_members = set(project.member_paths)
             playback = project.inspect_playback_at(0)
             slots = project.inspect_production_device_chain(channel_id)
             if device_edit is not None:
@@ -234,12 +247,7 @@ def verify_capture(directory, channel_id, track_kind="midi", device_edit=None):
         else:
             require(project.score.original == original_project.score.original, f"{stage}: Score bytes changed")
             require(path == original_path, f"{stage}: Production path changed")
-            manifest, added = manifest_view(project, path, render_id)
-            require(manifest == original_manifest and not (added & original_members)
-                    and set(project.member_paths) == original_members | added, f"{stage}: unexpected Manifest or ZIP members")
-            for member in original_members - {"manifest.json", path}:
-                require(project.read_member(member) == original_project.read_member(member),
-                        f"{stage}: original member changed: {member}")
+            check_members(original_project, project, path, stage, render_id)
         current = production_view(project, path, render_id)
         channel = next((row for row in current["channels"] if row["id"] == channel_id), None)
         require(channel is not None and channel["kind"] == channel_kind and channel["audioChannels"] == 1,
@@ -266,6 +274,7 @@ def verify_capture(directory, channel_id, track_kind="midi", device_edit=None):
                     and bus.get("outputChannelId") == master["id"] and channel["pan"] == 0,
                     "live: expected direct output and a unity bus feeding the same unity master")
         elif stage == "mixed":
+            mixed_project = project
             next(row for row in expected_mixer["channels"] if row["id"] == channel_id)["gainDb"] = channel["gainDb"]
         if stage == "compound-edit":
             edited_mixer = deepcopy(expected_mixer)
@@ -307,8 +316,73 @@ def verify_capture(directory, channel_id, track_kind="midi", device_edit=None):
                 scale = -scale
             compare(stem(stage, kind), (sample * scale for sample in source), f"{stage} {kind}")
     if device_edit is not None:
-        verify_edit_trace(json.loads(capture("device-edits.json")), hashes)
+        verify_trace(json.loads(capture("device-edits.json")), hashes, ("undo", *EDIT_STAGES),
+                     ("baseline", "rejected", "rejected", "saved", "saved", "saved"), "device edit trace")
+    if rerender:
+        verify_rerender(capture, stem, hashes, mixed_project, source)
     return hashes
+
+
+def verify_rerender(capture, stem, hashes, mixed, source):
+    baseline = inspect_draft_ostfp_track_freezes(mixed.original.copy_bytes(), LIMITS)
+    old, = baseline.records
+    path = baseline.production_path
+    old_id = old.declaration.render_asset_id
+    channel_id = old.declaration.channel_id
+    winner_bytes = capture("rerender-winner.ostfp")
+    winner = _open_draft_track_freeze_archive(winner_bytes, LIMITS)
+    require(inspect_draft_ostfp_track_freezes(winner_bytes, LIMITS).records == baseline.records,
+            "rerender-winner: original freeze record changed")
+    check_members(mixed, winner, path, "rerender-winner")
+    expected = production_view(mixed, path)
+    after = production_view(winner, path)
+    channel = next(row for row in after["channels"] if row["id"] == channel_id)
+    require(isclose(10 ** (channel["gainDb"] / 20), RERENDER_GAIN), "rerender-winner: expected quarter fader gain")
+    next(row for row in expected["channels"] if row["id"] == channel_id)["gainDb"] = channel["gainDb"]
+    require(after == expected, "rerender-winner: expected only the fader to change")
+
+    replacement_bytes = capture("rerender-saved.ostfp")
+    replaced = _open_draft_track_freeze_archive(replacement_bytes, LIMITS)
+    inspection = inspect_draft_ostfp_track_freezes(replacement_bytes, LIMITS)
+    require(inspection.production_path == path and len(inspection.records) == 1,
+            "rerender-saved: expected one replacement on the original Production path")
+    replacement, = inspection.records
+    declaration = replacement.declaration
+    require(not replacement.issues and not declaration.issues and declaration.channel_id == channel_id
+            and declaration.end_tick == old.declaration.end_tick and declaration.render_asset_id != old_id
+            and declaration.input_project_sha256 == hashes["rerender-winner.ostfp"],
+            "rerender-saved: invalid replacement record or input digest")
+    new_id = declaration.render_asset_id
+    check_members(winner, replaced, path, "rerender-saved", new_id)
+    require(production_view(replaced, path, new_id) == expected, "rerender-saved: unexpected Production change")
+    original_wav = winner.resolve_resource(path, "productionAsset", old_id)
+    require(replaced.resolve_resource(path, "productionAsset", old_id) == original_wav,
+            "rerender-saved: previous render binding or bytes changed")
+    new_wav = replaced.resolve_resource(path, "productionAsset", new_id)
+    old_pcm = pcm16(original_wav.copy_bytes(), "original bound render", len(source))
+    new_pcm = pcm16(new_wav.copy_bytes(), "replacement bound render", len(source))
+    compare(new_pcm, source, "replacement render from the deterministic source")
+
+    for stage in RERENDER_STAGES:
+        replaced_stage = stage in ("rerender-saved", "rerender-redo")
+        if stage not in ("rerender-winner", "rerender-saved"):
+            expected_bytes = replacement_bytes if replaced_stage else winner_bytes
+            require(capture(f"{stage}.ostfp") == expected_bytes, f"{stage}: expected exact saved ZIP bytes")
+        samples = new_pcm if replaced_stage else old_pcm
+        for kind, scale in zip(STEMS, (1, 0.5, 0.5 * RERENDER_GAIN, 0.5 + 1.5 * RERENDER_GAIN), strict=True):
+            compare(stem(stage, kind), (sample * scale for sample in samples), f"{stage} {kind}")
+
+    stages = ("undo", *RERENDER_STAGES)
+    rows = verify_trace(json.loads(capture("rerender.json")), hashes, stages,
+                        ("baseline", "saved", "rejected", "rejected", "saved", "saved", "saved"), "rerender trace")
+    for stage, row in zip(stages, rows, strict=True):
+        selected = new_id if stage in ("rerender-saved", "rerender-redo") else old_id
+        require(row.get("selectedRenderAssetId") == selected, f"rerender trace: wrong selected render at {stage}")
+    reported = {row["stage"]: row for row in rows}
+    for stage, input_stage in (("rerender-save-conflict", "undo"), ("rerender-stale", "undo"),
+                               ("rerender-saved", "rerender-winner")):
+        require(reported[stage].get("inputProjectSha256") == hashes[f"{input_stage}.ostfp"],
+                f"rerender trace: wrong render input digest at {stage}")
 
 
 def main():
@@ -316,7 +390,9 @@ def main():
     parser.add_argument("directory", type=Path)
     parser.add_argument("--channel", required=True, help="Production channel ID")
     parser.add_argument("--track-kind", choices=CAPTURE_INTERVALS, default="midi")
-    parser.add_argument("--device-edit", metavar="DEVICE_ID", help="also check the frozen source edit profile")
+    profile = parser.add_mutually_exclusive_group()
+    profile.add_argument("--device-edit", metavar="DEVICE_ID", help="also check the frozen source edit profile")
+    profile.add_argument("--rerender", action="store_true", help="also check the replacement render profile")
     parser.add_argument("--host-adapter", type=Path, help="run a DAW adapter before verification")
     parser.add_argument("--adapter-arg", action="append", default=[], help="argument passed before the case and output paths")
     parser.add_argument("--adapter-timeout", type=int, default=900, metavar="SECONDS")
@@ -330,10 +406,10 @@ def main():
     if args.adapter_timeout <= 0:
         parser.error("--adapter-timeout must be positive.")
     try:
-        request = capture_request(args.channel, args.track_kind, args.device_edit)
+        request = capture_request(args.channel, args.track_kind, args.device_edit, args.rerender)
         adapter_evidence = run_adapter(args.host_adapter, args.adapter_arg, args.directory, request,
                                        args.adapter_timeout) if args.host_adapter is not None else {}
-        hashes = verify_capture(args.directory, args.channel, args.track_kind, args.device_edit)
+        hashes = verify_capture(args.directory, args.channel, args.track_kind, args.device_edit, args.rerender)
         with args.evidence.open("x", encoding="utf-8") as output:
             json.dump({"kind": "OSTF-Track-Freeze-Capture-Check", "captureVersion": request["captureVersion"],
                        "hostBuild": args.host_build, "channelId": args.channel, "trackKind": args.track_kind,

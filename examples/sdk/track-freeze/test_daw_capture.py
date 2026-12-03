@@ -2,6 +2,7 @@
 
 from hashlib import sha256
 import json
+from math import log10
 from pathlib import Path
 from runpy import run_path
 import subprocess
@@ -9,7 +10,7 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
-from ostf_sdk import stage_draft_track_freeze, stage_draft_track_unfreeze
+from ostf_sdk import stage_draft_track_freeze, stage_draft_track_rerender, stage_draft_track_unfreeze
 
 HERE = Path(__file__).resolve().parent
 CHECKER = HERE / "check-daw-capture.py"
@@ -28,12 +29,14 @@ source, mode, request_path, output = sys.argv[1:]
 source, request_path, output = map(Path, (source, request_path, output))
 assert request_path.is_absolute() and output.is_absolute() and not any(output.iterdir())
 request = json.loads(request_path.read_bytes())
-assert request["mode"] == "track-freeze" and request["captureVersion"] in (1, 2)
+assert request["mode"] == "track-freeze" and request["captureVersion"] in (1, 2, 3)
 assert request["channelId"] == "source" and request["trackKind"] == "audio"
 if request["captureVersion"] == 2:
     assert request["deviceId"] == "fixture-polarity" and request["deviceEditTrace"] == "device-edits.json"
 else:
     assert "deviceId" not in request and "deviceEditTrace" not in request
+if request["captureVersion"] == 3:
+    assert request["rerenderTrace"] == "rerender.json" and request["rerenderWinnerGain"] == 0.25
 assert request["sourceInterval"] == {"startTick": 0, "endTick": 3840, "ppq": 960, "bpm": 128}
 assert request["pcm"] == {"sampleRateHz": 12000, "channels": 1, "bitsPerSample": 16, "frameCount": 22500}
 if mode == "fail":
@@ -46,13 +49,14 @@ for stage in request["stages"]:
         name = f"{stage}-{stem}.wav"
         if mode != "missing" or name != "compound-redo-master.wav":
             copyfile(source / name, output / name)
-if "deviceEditTrace" in request:
-    name = request["deviceEditTrace"]
-    copyfile(source / name, output / name)
+for key in ("deviceEditTrace", "rerenderTrace"):
+    if key in request:
+        name = request[key]
+        copyfile(source / name, output / name)
 """
 
 
-def invoke_adapter(test_case, captures, mode, *, device_edit=None, occupied=False, adapter_timeout=900):
+def invoke_adapter(test_case, captures, mode, *, device_edit=None, occupied=False, adapter_timeout=900, rerender=False):
     folder = TemporaryDirectory(prefix="ostf mock freeze adapter ")
     test_case.addCleanup(folder.cleanup)
     root = Path(folder.name)
@@ -64,6 +68,8 @@ def invoke_adapter(test_case, captures, mode, *, device_edit=None, occupied=Fals
         output.mkdir()
         (output / "stale.txt").write_text("prior capture", encoding="utf-8")
     profile = ["--device-edit", device_edit] if device_edit is not None else []
+    if rerender:
+        profile.append("--rerender")
     result = subprocess.run([
         sys.executable, CHECKER, output, "--channel", "source", "--track-kind", "audio",
         *profile, "--host-build", "synthetic adapter", "--host-adapter", adapter,
@@ -220,6 +226,101 @@ def configure_recording(production, channel):
     production["audioRegions"][0].update(
         startTick=640, durationTicks=2560, sourceStartFrame=1500, sourceFrameCount=15000,
     )
+
+
+def make_rerender_capture(root, original, channel, samples, end_tick):
+    make_capture(root, original, channel, samples, end_tick)
+    base = (root / "undo.ostfp").read_bytes()
+    gain = CHECK["RERENDER_GAIN"]
+    winner = SIGNAL["rewrite"](base, lambda _, row: row.update(gainDb=20 * log10(gain)), channel)
+    replaced = stage_draft_track_rerender(
+        winner, SIGNAL["LIMITS"], SIGNAL["wave_bytes"](samples),
+        channel_id=channel, render_asset_id="new-freeze", end_tick=end_tick,
+        input_project_sha256=sha256(winner).hexdigest(),
+    ).output.copy_bytes()
+    stages = CHECK["RERENDER_STAGES"]
+    packages = (winner, winner, winner, replaced, winner, replaced)
+    scales = (1, 0.5, 0.5 * gain, 0.5 + 1.5 * gain)
+    wavs = {kind: SIGNAL["wave_bytes"]([round(sample * scale) for sample in samples])
+            for kind, scale in zip(CHECK["STEMS"], scales, strict=True)}
+    for stage, package in zip(stages, packages, strict=True):
+        (root / f"{stage}.ostfp").write_bytes(package)
+        for kind, wav in wavs.items():
+            (root / f"{stage}-{kind}.wav").write_bytes(wav)
+
+    outcomes = ("baseline", "saved", "rejected", "rejected", "saved", "saved", "saved")
+    revisions = (0, 1, 1, 1, 2, 3, 4)
+    rows = []
+    for stage, outcome, revision, package in zip(("undo", *stages), outcomes, revisions, (base, *packages), strict=True):
+        row = {"stage": stage, "outcome": outcome, "projectRevision": 10 + revision,
+               "storageRevision": 4 + revision, "projectSha256": sha256(package).hexdigest(),
+               "selectedRenderAssetId": "new-freeze" if stage in ("rerender-saved", "rerender-redo") else "fixture-freeze"}
+        if stage in ("rerender-save-conflict", "rerender-stale", "rerender-saved"):
+            row["inputProjectSha256"] = sha256(winner if stage == "rerender-saved" else base).hexdigest()
+        rows.append(row)
+    (root / "rerender.json").write_text(json.dumps({"stages": rows}), encoding="utf-8")
+
+
+class RerenderCaptureTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        temp = TemporaryDirectory(prefix="ostf-rerender-capture-")
+        cls.addClassCleanup(temp.cleanup)
+        cls.root = Path(temp.name)
+        original = SIGNAL["rewrite"](FIXTURE.read_bytes(), configure_recording, "source")
+        project = SIGNAL["_open_draft_track_freeze_archive"](original, SIGNAL["LIMITS"])
+        wav = project.resolve_resource("production.json", "productionAsset", "source-audio")
+        samples = [0] * 3750 + list(CHECK["pcm16"](wav.copy_bytes(), "source"))[1500:16500] + [0] * 3750
+        make_rerender_capture(cls.root, original, "source", samples, 3840)
+
+    def replace(self, name, content):
+        path = self.root / name
+        self.addCleanup(path.write_bytes, path.read_bytes())
+        path.write_bytes(content)
+
+    def test_rerender_adapter_audio(self):
+        result, _, _, evidence = invoke_adapter(self, self.root, "copy", rerender=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        proof = json.loads(evidence.read_bytes())
+        self.assertEqual(proof["captureVersion"], 3)
+        self.assertEqual(proof["captureRequest"]["rerenderTrace"], "rerender.json")
+        self.assertEqual(len(proof["captureSha256"]), 61)
+
+    def test_rerender_midi(self):
+        with TemporaryDirectory(prefix="ostf-midi-rerender-capture-") as folder:
+            root = Path(folder)
+            original = SIGNAL["rewrite"](FIXTURE.read_bytes(), SIGNAL["configure"])
+            project = SIGNAL["_open_draft_track_freeze_archive"](original, SIGNAL["LIMITS"])
+            samples = SIGNAL["render_chain"](project, [])
+            make_rerender_capture(root, original, SIGNAL["CHANNEL"], samples, SIGNAL["END"])
+            self.assertEqual(len(CHECK["verify_capture"](root, SIGNAL["CHANNEL"], rerender=True)), 61)
+
+    def test_replacement_cannot_pin_the_stale_snapshot(self):
+        def use_stale_input(production, _):
+            production["trackFreezes"][0]["inputProjectSha256"] = sha256((self.root / "undo.ostfp").read_bytes()).hexdigest()
+
+        original = (self.root / "rerender-saved.ostfp").read_bytes()
+        self.replace("rerender-saved.ostfp", SIGNAL["rewrite"](original, use_stale_input, "source"))
+        with self.assertRaisesRegex(ValueError, "rerender-saved: invalid replacement record or input digest"):
+            CHECK["verify_capture"](self.root, "source", "audio", rerender=True)
+
+    def test_rerender_undo_requires_exact_archive(self):
+        original = (self.root / "rerender-undo.ostfp").read_bytes()
+        self.replace("rerender-undo.ostfp", original[:-2] + b"\x01\x00!")
+        with self.assertRaisesRegex(ValueError, "rerender-undo: expected exact saved ZIP bytes"):
+            CHECK["verify_capture"](self.root, "source", "audio", rerender=True)
+
+    def test_replacement_keeps_the_winning_fader_in_master_audio(self):
+        self.replace("rerender-saved-master.wav", (self.root / "mixed-master.wav").read_bytes())
+        with self.assertRaisesRegex(ValueError, "rerender-saved master: frame"):
+            CHECK["verify_capture"](self.root, "source", "audio", rerender=True)
+
+    def test_redo_requires_selection_of_the_new_asset_even_with_equal_pcm(self):
+        trace = json.loads((self.root / "rerender.json").read_bytes())
+        trace["stages"][-1]["selectedRenderAssetId"] = "fixture-freeze"
+        self.replace("rerender.json", json.dumps(trace).encode())
+        with self.assertRaisesRegex(ValueError, "wrong selected render at rerender-redo"):
+            CHECK["verify_capture"](self.root, "source", "audio", rerender=True)
 
 
 def add_polarity(production, channel):

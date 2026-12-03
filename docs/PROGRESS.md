@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 再レンダーを実DAW向けの採取検証に追加
+
+developの69c1f849から、`--rerender` でOSTFP 12段階、WAV 48本、改訂記録を検証できるようにした。先に確定したフェーダー値、古い入力の拒否、両WAVの紐付けと選択ID、Undo・Redo後のZIPを照合する。既存の採取形式も使える。模擬テスト24件が通過し、MIDIとオーディオの正常系と、入力ハッシュ・マスター信号・選択ID・復元ZIPの誤りを検出した。実DAWの採取は未実施で、次は対応するDAWアダプターから出力を取得する。正式リリースは保留。 [再レンダーの採取手順と図解](../examples/sdk/track-freeze/README.md#capture-a-replacement-freeze-render)
+
 ## 再レンダーの条件付き保存とUndoを参照ホストで検証
 
 developの726a4103から、差し替え候補を用意した後に別接続がフェーダーを保存するケースを追加した。競合した保存は記録を残さず、再読込後も古いZIPを元にした提案を拒否する。現在のZIPに基づく差し替えは1回の改訂で保存でき、再読込時に新しいWAVと競合で確定したフェーダー値を確認した。古いWAVも参照でき、UndoとRedoでそれぞれのZIPを完全に復元した。Node.jsとPythonの保存12段階が一致した。実DAWは未検証で、次は独立DAWの採取手順に同じ観測を追加する。正式リリースは保留。 [保存と再読込の図解](../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)

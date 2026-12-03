@@ -28,7 +28,7 @@ WindowsのWALモード参照試験では、ベロシティ保存後の再読込�
 
 保存候補を作る前に元の音声リージョンの参照フレームとフェード範囲を調べる。SDKが読み取れる整数PCM WAVEでは、実際のフレーム数、サンプルレート、チャンネル数を保存済みの素材情報と照合する。Portable DSPのグラフと素材を確認し、フリーズと解除の保存候補でProductionへのハッシュ参照を更新する。有効化とバイパスのオートメーションで途中から必要になる素材も検査する。参照ホストでは、フェーダー変更、元のデバイス編集の拒否、解除と編集をまとめた保存とUndoを照合した。[独立DAW用アダプターの入口](../examples/sdk/track-freeze/README.md#run-a-daw-capture-adapter)から同じ操作の出力を採取して照合できる。次は対応する実DAWアダプターでMIDI・オーディオの出力を取得する。
 
-[再レンダーによるフリーズ音声の差し替え](../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)では、選択トラックの記録を置き換え、旧WAVを保持する。[参照ホスト](../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)で条件付き保存の競合を再現し、再読込で新WAVを選び、Undo・RedoでそれぞれのZIPを完全に復元できることを確認した。次は独立DAW向けの採取手順に、再レンダーと保存競合の観測項目を加える。
+[再レンダーによるフリーズ音声の差し替え](../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)では、選択トラックの記録を置き換え、旧WAVを保持する。[参照ホスト](../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)で条件付き保存の競合を再現し、再読込で新WAVを選び、Undo・RedoでそれぞれのZIPを完全に復元できることを確認した。[再レンダーの採取手順](../examples/sdk/track-freeze/README.md#capture-a-replacement-freeze-render)でもこれらの観測を照合できる。次は対応するDAWアダプターから出力を取得する。
 
 ## MIDI・楽譜の変換とプラグイン状態を図解
 

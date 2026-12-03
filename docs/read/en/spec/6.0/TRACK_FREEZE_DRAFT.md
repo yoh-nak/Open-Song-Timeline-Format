@@ -88,3 +88,5 @@ The checker can invoke a DAW adapter with a generated case file and then verify 
 Explicit rerender replaces one freeze record and adds a new bound WAVE while keeping the previous WAVE and other freezes. [Replacement staging](../../../../../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)
 
 The reference hosts reject an outdated render after a competing Save and verify the new WAV after reopening. Undo and Redo restore the exact ZIPs. [Replacement Save and Undo](../../../../../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)
+
+The rerender capture verifies a competing Save, refusal of the stale render, the replacement WAV selection and exact Undo and Redo. [Rerender capture procedure](../../../../../examples/sdk/track-freeze/README.md#capture-a-replacement-freeze-render)

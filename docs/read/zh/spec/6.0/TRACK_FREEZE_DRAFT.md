@@ -93,3 +93,5 @@ MIDI 验证工具比对六个 OSTFP 检查点和 24 个 WAV 文件，以核对�
 重新渲染会替换选定轨道的冻结记录并添加绑定的 WAV，同时保留原 WAV 和其他冻结记录。 [替换冻结音频](../../../../../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)
 
 参考宿主会在保存冲突后拒绝基于旧版本的渲染，并在重新打开项目后核对新的 WAV。撤销与重做会精确还原对应的 ZIP。 [替换保存与撤销](../../../../../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)
+
+重新渲染采集流程会核对保存冲突、拒绝过时渲染、选择新的 WAV，以及撤销和重做时精确恢复 ZIP。 [重新渲染采集步骤](../../../../../examples/sdk/track-freeze/README.md#capture-a-replacement-freeze-render)
