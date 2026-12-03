@@ -72,6 +72,8 @@ Both references verify that identical bytes saved under a different operation ID
 
 An explicit manager-confirmed discard and reload can replace the reviewed unsaved revision in both bindings. The audio-bearing OSTFP reference verifies retained subscriptions, cleared history and conditional Save from the resulting storage token. [Discard and reload example](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
 
+The local Node.js IPC example verifies that independent editor and effect clients reject old views while retaining their read scopes. After a conditional Save, a new manager reopens the exact audio-bearing OSTFP and issues fresh subscriptions. [Independent participant example](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
+
 ## OSTF Tools editing profile
 
 The [editing interoperability specification](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md) defines required DAW operations and saved musical equivalence. The reference exercise runs the same tool against JavaScript and Python hosts with standalone Core and Score-only OSTFP. The Windows exercise additionally runs a native VST3 and tests revision-checked SQLite commit, reopen and Undo in the Python host. The external adapter exercise verifies the acceptance interface with a reference loopback. A third-party DAW must run the same cases through its actual Save and Undo operations.

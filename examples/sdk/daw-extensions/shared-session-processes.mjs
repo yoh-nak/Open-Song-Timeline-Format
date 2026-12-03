@@ -9,10 +9,12 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   ByteSequence, ExternalOstfSession, ProjectSyncClient, SdkError, replaceCandidateCoreTitle,
+  inspectNativeOstfpCandidate, replaceCandidateScoreTitle,
 } from "../../../sdk/typescript/dist/index.js";
 import { SqliteEfficientCheckpointStorage } from "../../../sdk/typescript/storage/sqlite.mjs";
 
 const limit = 65536;
+const packageLimits = { maxArchiveBytes: limit, maxExpandedBytes: 1_000_000, maxMembers: 32 };
 const capture = bytes => ByteSequence.capture(bytes, limit);
 const encode = value => capture(Buffer.from(JSON.stringify(value)));
 const decode = bytes => JSON.parse(Buffer.from(bytes.copyBytes()));
@@ -22,6 +24,7 @@ const script = fileURLToPath(import.meta.url);
 const savedTitle = "Written by the editor";
 const competingTitle = "Saved by a different manager";
 const unsavedTitle = "Only in the former manager memory";
+const resumedTitle = "Written after confirmed reload";
 const namespace = "shared-score";
 const journalNamespace = "pending-score-save";
 const interruptedExit = 73;
@@ -81,7 +84,7 @@ if (role === "participant") {
   await runInterruptedSave(phase, database);
 } else {
   const workspace = await mkdtemp(join(tmpdir(), "ostf-shared-session-"));
-  const databases = ["shared.sqlite", "before-save.sqlite", "after-save.sqlite"];
+  const databases = ["shared.sqlite", "before-save.sqlite", "after-save.sqlite", "project.sqlite"];
   const path = join(workspace, databases[0]);
   try {
     const prior = startManager("save", path);
@@ -102,6 +105,9 @@ if (role === "participant") {
       assert.equal(afterOtherSave.stdout.trim(), stop === "before" ? "unconfirmed" : "saved");
     }
     console.log("PASS: a fresh manager recovered the committed receipt from the pre-save journal; a missing receipt stayed unconfirmed");
+    const projectPath = join(workspace, "project.sqlite");
+    const resumed = startManager("ostfp-discard", projectPath);
+    console.log(startManager("ostfp-reopen", projectPath, resumed));
   } finally {
     for (const name of databases) {
       for (const suffix of ["", "-journal", "-wal", "-shm"]) {
@@ -174,13 +180,26 @@ async function runInterruptedSave(phase, database) {
 }
 
 async function runManager(phase, database) {
-  assert.ok(["save", "reopen", "competing-save", "restore-saved-title"].includes(phase));
-  const score = await readScore();
+  assert.ok(["save", "reopen", "competing-save", "restore-saved-title",
+    "ostfp-discard", "ostfp-competing-save", "ostfp-reopen"].includes(phase));
+  const packaged = phase.startsWith("ostfp-");
+  const score = packaged
+    ? capture(await readFile(new URL("../mixer-sends/two-sends.ostfp", import.meta.url)))
+    : await readScore();
+  const prepared = new WeakMap();
+  const inspect = artifact => inspectNativeOstfpCandidate(artifact.copyBytes(), packageLimits);
+  async function prepare(artifact) {
+    if (packaged) prepared.set(artifact, decode((await inspect(artifact)).score.original));
+    return artifact;
+  }
   const project = artifact => {
-    const { song, timeline } = decode(artifact);
+    const { song, timeline } = packaged ? prepared.get(artifact) : decode(artifact);
     return new Map([["song", encode({ title: song.title })], ["timing", encode({ sections: timeline.sections })]]);
   };
-  const edits = new Map([["title", editTitle]]);
+  const edits = new Map([["title", packaged
+    ? async (artifact, proposal) => prepare((await replaceCandidateScoreTitle(
+      artifact.copyBytes(), packageLimits, decode(proposal))).output)
+    : editTitle]]);
   const store = new SqliteEfficientCheckpointStorage(database, limit);
   let session;
   let editor;
@@ -256,11 +275,12 @@ async function runManager(phase, database) {
   }
 
   try {
-    if (phase === "save") {
+    if (phase === "save" || phase === "ostfp-discard") {
       assert.equal((await store.replace(namespace, undefined, score)).state, "saved");
     }
     let checkpoint = await store.read(namespace);
     assert.ok(checkpoint);
+    await prepare(checkpoint.bytes);
     const firstRevision = checkpoint.revision;
     const firstOperation = phase === "save" ? randomUUID() : undefined;
     let receiptLookups = 0;
@@ -284,9 +304,9 @@ async function runManager(phase, database) {
       return true;
     });
     editor = participant("song", edits);
-    if (phase === "competing-save" || phase === "restore-saved-title") {
+    if (["competing-save", "restore-saved-title", "ostfp-competing-save"].includes(phase)) {
       const view = await editor.command("join");
-      const title = phase === "competing-save" ? competingTitle : savedTitle;
+      const title = phase === "restore-saved-title" ? savedTitle : competingTitle;
       assert.equal((await editor.command("apply", { fields: {
         subscriptionId: view.subscriptionId, projectRevision: view.projectRevision,
         proposalId: phase, operation: "title", payload: encode(title).copyBytes(),
@@ -295,6 +315,80 @@ async function runManager(phase, database) {
       return;
     }
     effect = participant("timing");
+    if (phase === "ostfp-reopen") {
+      const prior = JSON.parse(readFileSync(0, "utf8"));
+      assert.notEqual(process.pid, prior.managerPid);
+      assert.equal(checkpoint.revision, prior.storageRevision);
+      assert.deepEqual(await checkpoint.bytes.identify(), prior.packageIdentity);
+      const editorView = await editor.command("join");
+      const effectView = await effect.command("join");
+      assert.equal(editorView.projectRevision, 1);
+      assert.equal(effectView.projectRevision, 1);
+      assert.notEqual(editorView.subscriptionId, prior.editorSubscription);
+      assert.notEqual(effectView.subscriptionId, prior.effectSubscription);
+      assert.equal((await editor.command("read", { fields: {
+        subscriptionId: prior.editorSubscription, projectRevision: 1,
+      } })).error, "SDK.STALE_ARTIFACT");
+      assert.deepEqual(decode(fromWire(editorView).view), { title: resumedTitle });
+      assert.deepEqual(decode(fromWire(effectView).view), prior.timing);
+      console.log("PASS: separate OSTFP clients rejected old views after discard, saved the next edit and reopened the exact archive with fresh grants");
+      return;
+    }
+    if (phase === "ostfp-discard") {
+      const editorView = await editor.command("join");
+      const effectView = await effect.command("join");
+      const timing = decode(fromWire(effectView).view);
+      assert.ok(timing.sections.length > 0);
+      const apply = (projectRevision, proposalId, title) => editor.command("apply", { fields: {
+        subscriptionId: editorView.subscriptionId, projectRevision, proposalId,
+        operation: "title", payload: encode(title).copyBytes(),
+      } });
+      assert.equal((await apply(1, "pending-title", unsavedTitle)).value, 2);
+      assert.deepEqual(await editor.command("refresh", { oldView: editorView }), { title: unsavedTitle });
+      assert.deepEqual(await effect.command("refresh", { oldView: effectView }), timing);
+      const pending = session.exportSnapshot();
+      const pendingViews = await Promise.all([
+        editor.command("read", { fields: { subscriptionId: editorView.subscriptionId, projectRevision: 2 } }),
+        effect.command("read", { fields: { subscriptionId: effectView.subscriptionId, projectRevision: 2 } }),
+      ]);
+
+      startManager("ostfp-competing-save", database);
+      const competing = await store.read(namespace);
+      await prepare(competing.bytes);
+      assert.equal(prepared.get(competing.bytes).song.title, competingTitle);
+      await assert.rejects(session.save(), error => error.diagnostic?.code === "SDK.STALE_ARTIFACT");
+      assert.throws(() => session.reloadSaved(2, competing.bytes), /unsaved session/);
+      assert.equal((await editor.command("discardAndReloadSaved", { fields: {
+        subscriptionId: editorView.subscriptionId, projectRevision: 2,
+      } })).error, "SDK.INVALID_ARGUMENT");
+      assert.deepEqual(session.exportSnapshot(), pending);
+      assert.equal(session.savedRevision, 1);
+      assert.equal(session.notice(effectView.subscriptionId, 2), undefined);
+
+      // The manager confirms replacement of the reviewed revision, outside participant IPC.
+      assert.equal(session.discardAndReloadSaved(pending.revision, competing.bytes), 3);
+      checkpoint = competing;
+      assert.equal(session.savedRevision, 3);
+      assert.deepEqual(await editor.command("refresh", { oldView: pendingViews[0].value }), { title: competingTitle });
+      assert.deepEqual(await effect.command("refresh", { oldView: pendingViews[1].value }), timing);
+      assert.throws(() => session.undo(), /No edit to undo/);
+      assert.equal((await store.read(namespace)).revision, competing.revision);
+      assert.equal((await apply(3, "resumed-title", resumedTitle)).value, 4);
+      assert.equal(await session.save(), 4);
+      const saved = await store.read(namespace);
+      assert.notEqual(saved.revision, competing.revision);
+      assert.deepEqual(saved.bytes.copyBytes(), session.exportSnapshot().artifact.copyBytes());
+      const productionPath = "production.json";
+      const asset = archive => archive.resolveResource(productionPath, "productionAsset", "source-audio").copyBytes();
+      const result = await inspect(saved.bytes);
+      assert.equal(decode(result.score.original).song.title, resumedTitle);
+      assert.deepEqual(asset(result), asset(await inspect(score)));
+      console.log(JSON.stringify({
+        managerPid: process.pid, storageRevision: saved.revision, packageIdentity: await saved.bytes.identify(),
+        editorSubscription: editorView.subscriptionId, effectSubscription: effectView.subscriptionId, timing,
+      }));
+      return;
+    }
     if (phase === "reopen") {
       const prior = JSON.parse(readFileSync(0, "utf8"));
       assert.notEqual(process.pid, prior.managerPid);

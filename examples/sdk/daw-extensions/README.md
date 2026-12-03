@@ -233,6 +233,10 @@ The manager rejects an edit from the effect and a read using the editor's subscr
 
 The same run changes the editor to a section-timing viewer while its process stays connected. The manager changes the subscription bound to that channel. Requests using the old ID and requests from the effect channel using the new ID are rejected. After Undo, the editor process discards the outstanding title reply from its old subscription and reads section timing through the new one. [Grant replacement diagram](#replace-the-read-and-edit-grant)
 
+### Recover an OSTFP with independent participants
+
+The same command also opens an OSTFP containing a WAV. A second manager saves a title change while the first manager has a pending local edit. Only the first manager can confirm discarding its reviewed revision. The separate editor and effect clients retain their subscriptions, reject queued views from the previous revision and refresh their assigned title or timing view. The next edit uses the reloaded SQLite token for a conditional Save. A new manager then reopens the exact ZIP, preserving the saved title, timing and audio. [Sequence diagram](../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
 ### Reopen a saved score after restarting the manager
 
 The same command launches a first manager, saves the edited title to SQLite at session revision 2 and makes a further edit at revision 3 without saving it. After the first manager exits, a separate manager process opens the SQLite checkpoint. The example compares the recovered score bytes with the expected saved edit and checks that the checkpoint revision is unchanged by reopening.

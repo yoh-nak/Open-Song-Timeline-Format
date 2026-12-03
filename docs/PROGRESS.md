@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立プロセスで音声付きOSTFPの競合復旧と再起動を検証
+
+developの84cc65e3から、`examples/sdk/daw-extensions/shared-session-processes.mjs` に音声付きOSTFPの競合復旧を追加した。エディターとエフェクトを別のNode.jsプロセスとして起動し、管理役が手元の改訂を確認して破棄・再読込したあとも両者の購読が有効で、古い応答だけが拒否されることを確認した。クライアントからの破棄要求は拒否された。次の条件付き保存ではWAVが保持され、別の管理プロセスで同じZIPを開き直して新しい購読を発行した。プロセス間の参照試験とWindows VST3の音声付きOSTFP両SDK比較が通過した。第三者DAW、通常ファイルの競合復旧と、同じDBをPython管理プロセスで引き継ぐ試験は未実施。SDKの正式リリースは保留。次は同じSQLiteをPythonで開き、ZIP、保存先の改訂、閲覧範囲、WAVを照合する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
 ## 競合後に手元の編集を明示的に破棄して再読込する
 
 TypeScriptビルド、JavaScript 83件とPython 72件のテスト、API索引の再生成と照合が通過した。

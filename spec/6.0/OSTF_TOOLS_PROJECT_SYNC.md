@@ -179,6 +179,25 @@ sequenceDiagram
 
 The `--ostfp` example verifies stale confirmation, failed view generation, replacement when working bytes already match the saved package, cleared history and the next conditional Save in both bindings.
 
+The separate Node.js IPC example uses an editor and an effect with independent subscriptions. Both update on the confirmed reload and discard queued views from the old project revision. A fresh manager reopens the package saved by the subsequent edit and issues new subscriptions.
+
+```mermaid
+sequenceDiagram
+    participant Editor as Editor process
+    participant Manager as Session manager
+    participant Effect as Effect process
+    participant Reopened as New manager process
+    Editor->>Manager: Submit a title edit
+    Note over Manager: Save conflicts, then manager confirms discard and reload
+    Manager-->>Editor: New revision on the existing title subscription
+    Manager-->>Effect: New revision on the existing timing subscription
+    Note over Editor,Effect: Drop queued views from the previous revision
+    Manager->>Reopened: Next edit saved, then new manager opens the same archive
+    Note over Reopened: Issue fresh subscriptions at session revision 1
+```
+
+[Run the independent participant example](../../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
+
 ### Verify a queued notice across a subscription change
 
 The Windows reference host tags a queued notice with the attachment that produced it. The test holds an immutable view at revision 4, revokes its source, and attaches a new project whose section view starts at revision 1. The host discards the queued revision-4 notice. The Tool reads the section view from the new project and refreshes it after the new project's revision 2 notice. [Build and run the native reference test](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)

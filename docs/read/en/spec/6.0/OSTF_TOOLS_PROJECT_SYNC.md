@@ -89,3 +89,5 @@ Both examples simulate a lost Save response followed by a newer write from anoth
 Identical OSTFP bytes written by another operation leave the original save unconfirmed. Undo publishes a new project revision, so the current reload guard still applies.
 
 After reviewing the current project revision, the manager can explicitly discard local edits and reload the saved OSTFP. The next Save uses the storage revision obtained with that package. [Discard and reload](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
+In the local IPC example, separate editor and effect processes keep their subscriptions after reload and reject old replies. A new manager reopens the exact package after the next Save.
