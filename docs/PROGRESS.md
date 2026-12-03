@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 表示生成失敗からの再試行をWindows VST3で再生
+
+developの9fc36565から、表示生成の失敗、再試行と保存、Undoと保存を両SDKの記録に追加した。Windows VST3の2インスタンスは、失敗と保存では追加取得せず、再試行の改訂15とUndoの改訂16でそれぞれ1回取得した。曲名・和声・セクションの記録を両SDKで照合し、Windowsプローブ再ビルドと音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は編集候補を公開前で止め、ホストが公開済みの表示だけを返すことを確認する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## 購読ビューの生成に失敗した編集を安全に再試行
 
 developのbd105766から、改訂14の新しいVST3提案を初めて適用する際、ホストがセクション表示を生成できない場合を再現した。両SDKは編集の確定を拒否し、曲名・和声・セクションの既存の表示、作業中のOSTFP、保存済みのOSTFPを維持した。通知も発生しなかった。完全な表示を生成できる状態で同じ提案IDと改訂を使って再試行すると、改訂15が1回確定し、保存できた。以後の再送は拒否され、Undo保存で外部のZIPを完全に復元した。Windows VST3のCore単体と音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は失敗・再試行・Undoの通知をVST3側の取得回数で照合する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

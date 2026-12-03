@@ -536,8 +536,10 @@ def verify_reconnected_proposal(source, output, node):
                 snapshot = client.snapshot
                 assert replacement.notice(snapshot.subscription_id, 14) is None
                 assert replacement.read(snapshot.subscription_id, 14) == snapshot
+            capture_after_switch("incomplete-projection", 14, False)
             assert apply_post_undo() == 15
             assert tracked_edit_calls == 3
+            capture_after_switch("projection-retry", 14, True)
             for client in clients_after_switch:
                 subscription = client.snapshot.subscription_id
                 assert client.notify(replacement.notice(subscription, 14))
@@ -548,8 +550,11 @@ def verify_reconnected_proposal(source, output, node):
             assert post_undo_save.revision != after_undo.revision and post_undo_save.bytes == retained_save.bytes
             expect_sdk_error("SDK.IDEMPOTENCY_CONFLICT", lambda: apply(current_grant, 15, post_undo_proposal, "requested-after-undo"))
             assert tracked_edit_calls == 3 and replacement.notice(current_grant.subscription_id, 15) is None
+            capture_after_switch("projection-save", 15, False)
             assert replacement.undo() == 16
+            capture_after_switch("projection-undo", 15, True)
             assert replacement.save() == 16
+            capture_after_switch("projection-undo-save", 16, False)
             assert storage.read(NAMESPACE).bytes == after_undo.bytes
             for name, package in (("python-reconnected-saved.ostfp", saved.bytes),
                                   ("python-reconnected-undo.ostfp", restored.bytes),

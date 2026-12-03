@@ -379,7 +379,7 @@ After Undo and Save at revision 8, Redo restores the scale in working revision 9
 
 The host rejects an ordinary reload of the unsaved project and a discard approval for revision 8. With explicit approval for revision 9, it adopts the stored package at project revision 10, keeps the subscriptions and clears the old Undo and Redo history. The host saves a fresh VST3 proposal against the adopted storage token and verifies that the external title and WAV survive. Undo and Save restore the exact external ZIP.
 
-In the Windows reference replay, separate VST3 instances follow the title and harmony views recorded independently by the JavaScript and Python hosts. All fifteen stages agree on the revision, notice and parsed JSON values. Each instance captures one view at attachment, then one per committed Redo, confirmed reload, edit and Undo. A conflict, retry, rejected reload or successful Save causes no additional capture in either instance.
+In the Windows reference replay, separate VST3 instances follow the title and harmony views recorded independently by the JavaScript and Python hosts. All twenty stages agree on the revision, notice and parsed JSON values. Each instance captures one view at attachment and one per committed Redo, confirmed reload, edit and Undo. Failed operations and Saves cause no additional capture in either instance.
 
 The replay also queues the reload notice at revision 10 until the scale edit at revision 11 is ready. Each Tool receives revision 11 first and captures its own revision-11 view once. An older notice and repeats of the latest notice leave that view in place.
 
@@ -402,6 +402,8 @@ In the JavaScript and Python client exercises, the title, harmony and sections c
 The host holds a second, unapplied scale proposal from revision 12 across the edit and Undo. At revision 14 the saved OSTFP is byte-identical to revision 12 and the original subscription is still active. Both hosts reject the pending proposal by revision before applying it. A fresh VST3 request at revision 14 yields the same payload bytes. The host can save the newly requested edit at revision 15 and Undo back to the exact external ZIP.
 
 During the first application of the new proposal, the reference projector omits the sections view. The host keeps revision 14, every existing view, both working and stored bytes, and the proposal remains uncommitted. When every scope can be projected, retrying the same proposal ID at revision 14 commits once. A subsequent replay is rejected.
+
+The two Windows VST3 instances retain their revision-14 views through the projection failure. They each read once after the successful retry at revision 15 and once after Undo at revision 16.
 
 ```mermaid
 sequenceDiagram
@@ -501,8 +503,12 @@ sequenceDiagram
     Host->>Tool: Request a fresh proposal at revision 14
     Tool-->>Host: Return the same scale payload
     Note over Host: Incomplete sections view prevents applying the first attempt
+    Note over Tool: Keep the revision 14 view
     Tool->>Host: Retry the same proposal at revision 14
     Host->>Store: Save the fresh edit at revision 15
+    Host-->>Tool: Publish edit revision 15 once
+    Host->>Store: Undo and save revision 16
+    Host-->>Tool: Publish Undo revision 16 once
 ```
 
 ### Verify a queued notice across a subscription change

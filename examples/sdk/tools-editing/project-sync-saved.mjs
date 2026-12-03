@@ -760,8 +760,10 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
       assert.equal(replacement.notice(snapshot.subscriptionId, 14), undefined);
       assert.deepEqual(replacement.read(snapshot.subscriptionId, 14).view.copyBytes(), snapshot.view.copyBytes());
     }
+    await captureAfterSwitch("incomplete-projection", 14, false);
     assert.equal(await applyPostUndo(), 15);
     assert.equal(trackedEditCalls, 3);
+    await captureAfterSwitch("projection-retry", 14, true);
     for (const { client } of clientsAfterSwitch) {
       const { subscriptionId } = client.snapshot;
       assert.equal(client.notify(replacement.notice(subscriptionId, 14)), true);
@@ -776,8 +778,11 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
       error => error instanceof SdkError && error.diagnostic.code === "SDK.IDEMPOTENCY_CONFLICT");
     assert.equal(trackedEditCalls, 3);
     assert.equal(replacement.notice(currentGrant.subscriptionId, 15), undefined);
+    await captureAfterSwitch("projection-save", 15, false);
     assert.equal(replacement.undo(), 16);
+    await captureAfterSwitch("projection-undo", 15, true);
     assert.equal(await replacement.save(), 16);
+    await captureAfterSwitch("projection-undo-save", 16, false);
     assert.deepEqual((await storage.read(storageKey)).bytes.copyBytes(), afterUndo.bytes.copyBytes());
     execFileSync(resolve(probe), [resolve(fixture), nativeTrace, "--redo-sync"], { stdio: "inherit", timeout: 20_000 });
     assert.deepEqual((await reopen()).bytes.copyBytes(), artifact.copyBytes());
@@ -793,6 +798,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: the SDK clients rejected delayed and cross-subscription replies before accepting Undo at revision 14");
     console.log("PASS: byte-exact Undo did not revive a pending edit; a fresh VST3 proposal under the same grant saved once");
     console.log("PASS: incomplete projection left all scopes and storage intact; the same proposal then committed once on retry");
+    console.log("PASS: the projection failure and Saves caused no VST3 reads; retry and Undo refreshed both connected Tools once");
     console.log("PASS: both VST3 Tools captured once per committed Redo, reload, edit and Undo, and never during Save or conflict");
     console.log("PASS: delayed and duplicate reload/edit notices caused one capture at the latest revision in both VST3 Tools");
     console.log("PASS: a lagging harmony view stayed pending while the title refreshed, then caught up without another notice");

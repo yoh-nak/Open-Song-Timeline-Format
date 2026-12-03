@@ -32,8 +32,8 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "bd105766",
-    "status": "ostfp-redo-undo-projection-retry-verified",
+    "baseCommit": "9fc36565",
+    "status": "ostfp-native-projection-retry-sync-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
     "verification": "JavaScript and Python SQLite examples verified explicit reload from the same storage, refusal of unsaved and stale revisions, no-op reload, projection failure preservation, notification of changed views, clearing Undo history, rejection of previously applied proposals and the next conditional save using the reloaded baseline. The native OSTFP conflict and cross-process examples also passed. Native DAW and plain-file save recovery remain open.",
     "ostfpReloadVerification": "JavaScript and Python independently reloaded an audio-bearing OSTFP, saved using the observed SQLite revision, adopted a newer storage revision for identical bytes without a project notice, and retained the local edit and winning package after a competing write. All ZIP member names and contents matched across both bindings for the saved, unsaved and winning artifacts.",
@@ -83,7 +83,8 @@
     "ostfpUndoClientReplyIsolationVerification": "JavaScript and Python ProjectSyncClient instances for title, harmony and sections kept their revision-14 read pending and exposed no current view after both stale reply variants and a current reply under a different subscription. Each then accepted its own restored revision-14 view and cleared the pending read.",
     "ostfpUndoProposalFreshnessVerification": "A never-applied VST3 proposal captured at revision 12 remained stale after Undo saved a byte-identical package at revision 14. Both hosts rejected it before edit dispatch without a write or notice. A fresh native proposal with identical bytes under the same grant saved at revision 15, with matching OSTFP members, and a saved Undo restored the external package exactly.",
     "ostfpUndoEditProjectionRetryVerification": "The first application of the fresh revision-14 proposal omitted the sections view. Both SDK hosts rejected publication and kept all working and saved bytes, revision 14, views and notices. Retrying the same proposal ID and base revision with complete views committed revision 15 once. Replay was rejected and saved Undo restored the exact external OSTFP.",
-    "next": "Record the incomplete projection, successful retry, and Undo as native replay stages. Verify no VST3 retrieval on failure and one per Tool on the successful edit and Undo."
+    "ostfpNativeProjectionRetrySyncVerification": "Added five replay stages from the JavaScript and Python hosts. Two Windows VST3 fixture Tools read no new views on projection failure or either Save, and each captured once on the successful retry at revision 15 and Undo at revision 16.",
+    "next": "Hold the retry candidate before publication. Verify an in-flight JavaScript handler and a reentrant Python handler allow reading only the last committed views while a second edit, Save and grant replacement are rejected."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",

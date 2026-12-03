@@ -134,7 +134,7 @@ After the manager confirms which local revision to discard, the host loads the e
 
 The Windows replay uses a Tool for the title and a Tool for the scale. Each captures once after confirmed reload. Failed Save, retry and rejected reload leave both Tools on their existing views.
 
-The JavaScript and Python hosts produced matching notifications and scoped views at all fifteen stages. The same two-instance Windows VST3 replay passed with each host's recording.
+The JavaScript and Python hosts produced matching notifications and scoped views at all twenty stages. The same two-instance Windows VST3 replay passed with each host's recording.
 
 If the scale-edit notice arrives before the delayed reload notice, each Tool reads the latest view once. Repeated or older notices leave that view in place.
 
@@ -159,5 +159,7 @@ The JavaScript and Python clients also ignore a revision-14 reply sent for anoth
 An unapplied edit from revision 12 is still stale when Undo restores the exact same file at revision 14. A new request on the same grant can be applied and saved.
 
 If preparing the new edit omits the sections view, the host keeps the existing revision and views. The same proposal can be retried once every view is available.
+
+In the Windows replay, only the successful retry and the next Undo trigger reads. Each Tool reads its view once per committed revision.
 
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

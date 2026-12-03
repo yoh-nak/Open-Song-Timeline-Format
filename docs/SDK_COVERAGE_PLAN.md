@@ -106,7 +106,7 @@ An independent SQLite writer then wins a Save while a redone scale remains unsav
 
 The confirmed discard and reload adopts the winning storage token, preserves subscriptions and clears prior history. A fresh native proposal saves in both bindings, and saved Undo restores the winning ZIP byte for byte.
 
-Two Windows VST3 fixture instances replay the JavaScript and Python hosts' notifications and scoped views separately. The fifteen stages agree across SDKs. Each instance captures once for Redo, confirmed reload, the fresh scale edit and Undo. A rejected reload, failed Save, retry and successful Save require no capture.
+Two Windows VST3 fixture instances replay the JavaScript and Python hosts' notifications and scoped views separately. The twenty stages agree across SDKs. Each instance captures once for Redo, confirmed reload, the fresh scale edit and Undo. A rejected reload, failed Save, retry and successful Save require no capture.
 
 A second replay delivers the scale-edit notice before the queued reload notice and repeats both. Each instance obtains its own revision-11 view once and skips the intermediate revision.
 
@@ -129,6 +129,8 @@ The JavaScript and Python SDK clients run the same stale-reply checks directly f
 Both hosts reject a never-applied revision-12 VST3 proposal after Undo restores the exact same OSTFP at revision 14. A fresh proposal on the unchanged grant saves at revision 15 and a subsequent Undo restores the external ZIP exactly.
 
 If preparing that edit omits a required view, both hosts preserve the project, stored package and all current views. Retrying the same proposal ID at the same base revision commits once when every view is available.
+
+The native replay captures no view on the failed projection or on either Save. Both fixture Tools capture once at the successful edit at revision 15 and once at Undo revision 16.
 
 The local Node.js IPC example verifies that independent editor and effect clients reject old views while retaining their read scopes. After a conditional Save, a new manager reopens the exact audio-bearing OSTFP and issues fresh subscriptions. [Independent participant example](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
 

@@ -141,7 +141,7 @@ Tras confirmar qué revisión local se descarta, el anfitrión carga el proyecto
 
 La prueba en Windows usa dos herramientas, una para el título y otra para la armonía. Cada una lee su vista una vez tras la recarga confirmada. Los conflictos de guardado y las recargas rechazadas conservan las vistas existentes.
 
-JavaScript y Python generaron las mismas notificaciones y vistas en las quince etapas. Cada registro superó la misma prueba con dos instancias VST3 en Windows.
+JavaScript y Python generaron las mismas notificaciones y vistas en las veinte etapas. Cada registro superó la misma prueba con dos instancias VST3 en Windows.
 
 Si el aviso de edición de la escala llega antes que el de recarga, cada herramienta lee una sola vez la vista más reciente. Los avisos antiguos o repetidos conservan esa vista.
 
@@ -166,5 +166,7 @@ Los clientes JavaScript y Python también descartan una respuesta de la revisió
 Una propuesta pendiente de la revisión 12 sigue caducada aunque la revisión 14 restaure el mismo archivo. Una propuesta nueva de la misma suscripción puede aplicarse y guardarse.
 
 Si falta la vista de secciones al preparar la edición, el anfitrión conserva la revisión y las vistas existentes. La misma propuesta se puede reintentar cuando todas estén disponibles.
+
+En Windows, cada herramienta lee una vez tras el reintento exitoso y otra tras deshacer. El fallo y los guardados no provocan lecturas adicionales.
 
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.
