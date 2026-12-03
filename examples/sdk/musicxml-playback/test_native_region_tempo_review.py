@@ -6,12 +6,36 @@ from ostf_sdk import replace_candidate_package_title_and_reissue_evidence
 
 from check_native_region_tempo import make_recording_project, recorded_wav
 from read_initial_tempo import TempoError
-from review_native_region_tempo import accept_native_region_tempo, review_native_region_tempo, verify_native_region_acceptance
+from review_native_region_tempo import (
+    accept_native_region_tempo, review_native_region_tempo, review_recordings, verify_native_region_acceptance,
+)
 from stage_ostfp_initial_tempo import LIMITS
 from test_ostfp_tempo_stage import XML, digest
 
 
 class NativeRegionTempoReviewTest(unittest.TestCase):
+    def test_read_only_review_reports_two_channels_and_keeps_single_region_acceptance_bounded(self):
+        package, _ = make_recording_project(120, recorded_wav(), later_tempos=[{"at": 960, "bpm": 144}],
+                                            second_recording=True)
+        result = review_recordings(XML, package, limits=LIMITS, multiple=True)
+        first, second = result["recordings"]
+        self.assertEqual(result["packageSha256"], digest(package))
+        self.assertNotIn("reviewSha256", result)
+        self.assertEqual(first["region"]["channelId"], "recording")
+        self.assertEqual(first["after"]["endSeconds"], "3169/2076")
+        self.assertEqual(second["region"]["channelId"], "overdub")
+        self.assertEqual(second["region"]["sourceWindow"], [1000, 5000])
+        self.assertEqual(second["region"]["wavSha256"], first["region"]["wavSha256"])
+        self.assertEqual(second["before"]["startSeconds"], "17/12")
+        self.assertEqual(second["after"]["startSeconds"], "3169/2076")
+        for timing in (second["before"], second["after"]):
+            self.assertEqual(timing["sourceDurationSeconds"], "5/12")
+            self.assertEqual(timing["sourceEndFrame"], "13000/3")
+            self.assertEqual(timing["silentTailSeconds"], "0")
+        with self.assertRaises(TempoError) as error:
+            accept_native_region_tempo(XML, package, "0" * 64)
+        self.assertEqual(error.exception.code, "companion-review")
+
     def test_source_window_stays_fixed_when_recording_moves_and_gains_a_silent_tail(self):
         wav = recorded_wav()
         package, core = make_recording_project(120, wav)

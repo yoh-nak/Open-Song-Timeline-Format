@@ -354,3 +354,24 @@ flowchart LR
 After Save, the region starts at `96/173` s and ends at `3169/2076` s. Both spans fit within the saved WAV source window, leaving zero silent tail. Undo restores the original 120 BPM at the start of the song and moves the recording end back to `17/12` s. Save, Undo and Redo preserve the 144 BPM event, source anchors and WAV bytes. This check measures the saved project and SDK frame positions. Audio output in a DAW remains unverified.
 
 録音リージョンはtick 480から1440です。保存後は途中のtick 960まで108.125 BPM、その後は144 BPMで時間を計算します。録音の終端は保存後が `3169/2076` 秒、Undo後が `17/12` 秒です。後続のテンポ変更、ソースフレームの指定、WAVの内容を維持したまま、両参照ホストで保存と復元を照合できます。
+
+<a id="multiple-recordings"></a>
+
+## Preview the effect on several recordings
+
+```sh
+python examples/sdk/musicxml-playback/review_native_region_tempo.py tempo.musicxml song.ostfp --all-recordings
+```
+
+The `recordings` array follows the Production Session's region order. Each entry identifies its audio channel, tick and source-frame windows, WAV digest and before/after timing. The example uses local bound PCM WAVs in unmuted native regions without fades or pitch policies. Acceptance and candidate staging cover one region.
+
+```mermaid
+flowchart LR
+    A["Initial BPM changes at tick 0"] --> B["Recording · ticks 480–1440"]
+    A --> C["Overdub · ticks 1440–1920"]
+    B --> D["Crosses the 144 BPM boundary at tick 960"]
+    C --> E["Both ends move on the time axis"]
+    E --> F["Still 5/12 s · same source end frame"]
+```
+
+複数の録音を読み取り専用で比較できます。各リージョンのチャンネル、秒位置、参照するWAVとソースフレームの範囲が分かります。図の2本目は変更前から144 BPMの区間内にあるので、曲の先頭のテンポを変えても読み出す区間は同じです。受け入れと保存候補の生成は単一リージョンに対応します。

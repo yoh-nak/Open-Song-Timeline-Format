@@ -31,7 +31,7 @@ def recorded_wav(sample_rate=SAMPLE_RATE):
     return buffer.getvalue()
 
 
-def make_recording_project(bpm, wav, *, crop=False, later_tempos=(), keep_mark=False):
+def make_recording_project(bpm, wav, *, crop=False, later_tempos=(), keep_mark=False, second_recording=False):
     """Author the bracketed examples independently of the tempo importer."""
     def setup_score(score):
         score["timeline"]["duration"] = 1920
@@ -54,6 +54,12 @@ def make_recording_project(bpm, wav, *, crop=False, later_tempos=(), keep_mark=F
             "startTick": START_TICK, "durationTicks": DURATION_TICKS, "playbackMode": "native",
             "sourceStartFrame": SOURCE_START, "sourceFrameCount": SOURCE_COUNT, "gainDb": 0, "mute": False,
         }]
+        if second_recording:
+            production["channels"].append({**production["channels"][-1], "id": "overdub"})
+            production["audioRegions"].append({
+                **production["audioRegions"][0], "id": "overdub-region", "channelId": "overdub",
+                "startTick": 1440, "durationTicks": 480, "sourceStartFrame": 1000, "sourceFrameCount": 4000,
+            })
         if crop:
             original, = production["audioRegions"]
             original["mute"] = True

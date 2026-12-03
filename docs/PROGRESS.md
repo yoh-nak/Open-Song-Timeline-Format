@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 同じテンポ変更が複数の録音に与える影響を比較
+
+developのae8cee26から、Python参照例に複数の録音リージョンを比較する `--all-recordings` を追加した。別々のオーディオチャンネルに置いた2本を検証し、144 BPMの区間内に収まる2本目は、曲中での秒位置が移動しても再生時間とソース終端フレームが変わらないことを確認した。MusicXML関連45テストと、既存の両言語による録音の保存・復元2例が成功。複数リージョンは読み取り専用で、次は異なるWAVをバインドした2チャンネルの位置をJavaScriptのネイティブVisitで照合する。実DAWは未検証で、正式リリースは保留。 [複数録音の再現例](../examples/sdk/musicxml-playback/README.md#multiple-recordings)
+
 ## 録音区間の途中でテンポが切り替わる場合の保存と復元
 
 developの22f89c41から、録音の途中のtick 960に144 BPMのテンポ変更を置く検証例を追加した。JavaScriptではCoreのBPMの原文を有理数として読み、テンポ区間をまたぐ再生時間とSDKが求めるソースフレームを照合した。PythonとJavaScriptで、保存競合、再適用、Undo・Redo、録音の秒位置、WAVとZIPの識別子、SQLiteの保存記録が一致した。従来の録音例も再検証した。実DAWでの音声出力は未検証で、正式リリースは保留。次は一つのテンポ変更の影響を複数の録音リージョンについて確認できるよう、読み取り専用のレビューを拡張する。 [録音テンポの再現手順](../examples/sdk/musicxml-playback/README.md#native-region-tempo-save)

@@ -1,4 +1,4 @@
-"""Review the effect of a MusicXML initial tempo on one native recording in OSTFP."""
+"""Review the effect of a MusicXML initial tempo on native recordings in OSTFP."""
 
 import argparse
 from fractions import Fraction
@@ -23,13 +23,7 @@ SHA256 = re.compile(r"[a-f0-9]{64}")
 ACCEPTANCE_MAX_BYTES = 4096
 
 
-def resolve_single_recording(project, score_bytes):
-    documents, production = inspect_package_scope(project, score_bytes.copy_bytes(), native_region_review=True)
-    regions = [] if production is None else production.get("audioRegions", [])
-    assets = [] if production is None else production.get("assets", [])
-    if len(regions) != 1 or len(assets) != 1:
-        raise TempoError("companion-review", "Review requires exactly one recording region and its one local Production asset.")
-    region, asset = regions[0], assets[0]
+def resolve_recording(project, path, region, asset, waves):
     if (region["playbackMode"] != "native" or region.get("pitchPolicy") is not None
             or any(region.get(key, 0) for key in ("fadeInTicks", "fadeOutTicks"))
             or region["mute"] or region["sourceAssetId"] != asset["id"] or asset["purpose"] != "audioSource"):
@@ -41,7 +35,16 @@ def resolve_single_recording(project, score_bytes):
     if not duration or not frame_count:
         raise TempoError("companion-review", "The recording must have a nonempty tick and source-frame window.")
 
-    audio = project.resolve_resource(documents[0]["path"], "productionAsset", asset["id"]).copy_bytes()
+    if asset["id"] not in waves:
+        waves[asset["id"]] = read_recording_wave(project, path, asset)
+    rate, frames, audio_sha256 = waves[asset["id"]]
+    if start_frame + frame_count > frames:
+        raise TempoError("recording-wave", "The recording's declared window exceeds the available WAVE samples.")
+    return region["id"], rate, audio_sha256, start_tick, duration, start_frame, frame_count
+
+
+def read_recording_wave(project, path, asset):
+    audio = project.resolve_resource(path, "productionAsset", asset["id"]).copy_bytes()
     try:
         with open_wave(BytesIO(audio), "rb") as wav:
             rate, frames, channels = wav.getframerate(), wav.getnframes(), wav.getnchannels()
@@ -50,9 +53,9 @@ def resolve_single_recording(project, score_bytes):
     except (WaveError, EOFError) as error:
         raise TempoError("recording-wave", "The recording asset could not be read as PCM WAVE.") from error
     if ((rate, frames, channels) != (asset["sampleRateHz"], asset["frameCount"], asset["audioChannels"])
-            or payload_size != expected_size or start_frame + frame_count > frames):
+            or payload_size != expected_size):
         raise TempoError("recording-wave", "WAVE metadata or available samples differ from the declared recording.")
-    return region["id"], rate, sha256(audio).hexdigest(), start_tick, duration, start_frame, frame_count
+    return rate, frames, sha256(audio).hexdigest()
 
 
 def seconds_at(tick, ppq, tempos):
@@ -76,7 +79,7 @@ def timing(tempos, ppq, start_tick, end_tick, start_frame, frame_count, rate):
     }
 
 
-def review_native_region_tempo(xml, package, *, limits=LIMITS):
+def review_recordings(xml, package, *, limits, multiple):
     proposed = read_initial_tempo(xml)
     project = open_tempo_project(package, limits)
     original = project.score.original
@@ -88,10 +91,37 @@ def review_native_region_tempo(xml, package, *, limits=LIMITS):
     if bpm > 1000:
         raise TempoError("unresolved-clock", "The proposed BPM exceeds the range of native tempo inspection.")
 
-    region_id, rate, audio_sha256, start_tick, duration, start_frame, frame_count = resolve_single_recording(project, original)
-    args = (project.score.ppq, start_tick, start_tick + duration, start_frame, frame_count, rate)
-    before = timing(tempos, *args)
-    after = timing([(0, bpm), *tempos[1:]], *args)
+    documents, production = inspect_package_scope(project, original.copy_bytes(), native_region_review=True)
+    regions = [] if production is None else production.get("audioRegions", [])
+    assets = [] if production is None else production.get("assets", [])
+    if multiple and not regions:
+        raise TempoError("companion-review", "Review requires at least one native recording region.")
+    if not multiple and (len(regions) != 1 or len(assets) != 1):
+        raise TempoError("companion-review", "Review requires exactly one recording region and its one local Production asset.")
+    assets_by_id = {asset["id"]: asset for asset in assets}
+    audio_channels = {channel["id"] for channel in production["channels"] if channel["kind"] == "audioTrack"}
+    if len(assets_by_id) != len(assets) or len({region["id"] for region in regions}) != len(regions):
+        raise TempoError("companion-review", "Recording region and asset IDs must be unique.")
+    waves = {}
+    comparisons = []
+    proposed_tempos = [(0, bpm), *tempos[1:]]
+    for region in regions:
+        asset = assets_by_id.get(region["sourceAssetId"])
+        if asset is None or region["channelId"] not in audio_channels:
+            raise TempoError("companion-review", "Each region must identify a Production audio track and local source asset.")
+        region_id, rate, audio_sha256, start_tick, duration, start_frame, frame_count = resolve_recording(
+            project, documents[0]["path"], region, asset, waves,
+        )
+        ticks = [start_tick, start_tick + duration]
+        args = (project.score.ppq, *ticks, start_frame, frame_count, rate)
+        comparisons.append({
+            "region": {"id": region_id, "sourceTicks": ticks, "sourceWindow": [start_frame, start_frame + frame_count],
+                       "sampleRateHz": rate, "wavSha256": audio_sha256},
+            "before": timing(tempos, *args),
+            "after": timing(proposed_tempos, *args),
+        })
+        if multiple:
+            comparisons[-1]["region"]["channelId"] = region["channelId"]
     report = {
         "disposition": "review-required",
         "comparisonPolicy": "keep-source-ticks-and-frame-window",
@@ -100,10 +130,12 @@ def review_native_region_tempo(xml, package, *, limits=LIMITS):
         "sourceSha256": sha256(xml).hexdigest(),
         "tempo": {"beforeQuarterBpm": str(tempos[0][1]), "afterQuarterBpm": str(bpm),
                   "selectedFrom": proposed["selectedFrom"], "location": proposed["location"]},
-        "region": {"id": region_id, "sourceTicks": [start_tick, start_tick + duration],
-                   "sourceWindow": [start_frame, start_frame + frame_count], "sampleRateHz": rate, "wavSha256": audio_sha256},
-        "before": before, "after": after,
     }
+    return {**report, "recordings": comparisons} if multiple else {**report, **comparisons[0]}
+
+
+def review_native_region_tempo(xml, package, *, limits=LIMITS):
+    report = review_recordings(xml, package, limits=limits, multiple=False)
     canonical = json.dumps(report, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return {**report, "reviewSha256": sha256(canonical).hexdigest()}
 
@@ -162,12 +194,15 @@ def main():
     decision = parser.add_mutually_exclusive_group()
     decision.add_argument("--accept-review-sha256")
     decision.add_argument("--verify-acceptance", type=Path)
+    decision.add_argument("--all-recordings", action="store_true", help="Preview all native recordings without accepting or staging.")
     args = parser.parse_args()
     try:
         with args.musicxml.open("rb") as xml, args.package.open("rb") as package:
             source = xml.read(MAX_BYTES + 1)
             archive = package.read(LIMITS.max_archive_bytes + 1)
-        if args.accept_review_sha256 is not None:
+        if args.all_recordings:
+            result = review_recordings(source, archive, limits=LIMITS, multiple=True)
+        elif args.accept_review_sha256 is not None:
             result = accept_native_region_tempo(source, archive, args.accept_review_sha256)
         elif args.verify_acceptance is not None:
             result = verify_native_region_acceptance(source, archive, read_acceptance(args.verify_acceptance))
