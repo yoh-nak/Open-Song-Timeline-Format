@@ -5,6 +5,7 @@ from fractions import Fraction
 from io import BytesIO
 import json
 from pathlib import Path
+from shutil import copytree
 import struct
 import subprocess
 from tempfile import TemporaryDirectory
@@ -30,6 +31,14 @@ PROFILE = "OSTF-Native-Tempo-DAW-Capture-1"
 PROFILES = {RATE: PROFILE, 48000: "OSTF-Native-Tempo-DAW-Capture-2"}
 SAVE_TRACE_KIND = "OSTF-Tempo-Capture-Save-Trace"
 REVIEW_PROOF_KIND = "OSTF-Tempo-Capture-Review-Proof"
+SAVE_STEPS = (
+    ("seed", "saved", None, "seed"),
+    ("peer", "saved", "seed", "peer"),
+    ("conflict", "rejected", "seed", "peer"),
+    ("saved", "saved", "peer", "saved"),
+    ("undo", "saved", "saved", "undo"),
+    ("redo", "saved", "undo", "redo"),
+)
 SOURCE_XML = XML.replace(b'tempo="108.125"', b'tempo="100"', 1)
 ASSETS = {"recording": ASSET_PATH, "overdub": OVERDUB_PATH}
 # Output start and region end calculated at 480 PPQ, 12 kHz and the authored
@@ -81,8 +90,7 @@ def capture_request(rate):
         "stages": list(WINDOWS),
         "channels": list(ASSETS),
         "edits": {"peerOverdubStartTick": 720, "initialTempoAfterSaveBpm": 100},
-        "optionalSaveTrace": {"kind": SAVE_TRACE_KIND, "version": 1,
-                              "steps": ["seed", "peer", "conflict", "saved", "undo", "redo"]},
+        "optionalSaveTrace": {"kind": SAVE_TRACE_KIND, "version": 1, "steps": [step for step, *_ in SAVE_STEPS]},
         "optionalReviewProof": {"kind": REVIEW_PROOF_KIND, "version": 1, "source": "tempo.musicxml"},
     }
 
@@ -211,21 +219,13 @@ def compare_pcm(samples, expected, name, window):
 
 def verify_save_trace(trace, observed):
     """Bind the reported storage transitions to the verified capture bytes."""
-    steps = (
-        ("seed", "saved", None, "seed"),
-        ("peer", "saved", "seed", "peer"),
-        ("conflict", "rejected", "seed", "peer"),
-        ("saved", "saved", "peer", "saved"),
-        ("undo", "saved", "saved", "undo"),
-        ("redo", "saved", "undo", "redo"),
-    )
     require(isinstance(trace, dict) and trace.keys() == {"kind", "version", "steps"}
             and trace["kind"] == SAVE_TRACE_KIND and type(trace["version"]) is int and trace["version"] == 1
-            and isinstance(trace["steps"], list) and len(trace["steps"]) == len(steps),
+            and isinstance(trace["steps"], list) and len(trace["steps"]) == len(SAVE_STEPS),
             "Save trace: invalid kind, version or step count")
     revisions = {}
     previous_revision = None
-    for row, (step, outcome, base, state) in zip(trace["steps"], steps, strict=True):
+    for row, (step, outcome, base, state) in zip(trace["steps"], SAVE_STEPS, strict=True):
         require(isinstance(row, dict) and row.keys() == {
             "step", "outcome", "expectedStorageRevision", "storageRevision", "baseSha256", "ostfpSha256",
         } and row["step"] == step and row["outcome"] == outcome, f"Save trace {step}: invalid step or outcome")
@@ -334,6 +334,8 @@ def stage_reference_capture(folder):
     seed_archive = seed.copy_bytes()
     review = review_native_region_tempo(SOURCE_XML, seed_archive, multiple=True)
     original_receipt = accept_native_region_tempo(SOURCE_XML, seed_archive, review["reviewSha256"], multiple=True)
+    proof = {"kind": REVIEW_PROOF_KIND, "version": 1, "beforeConflict": original_receipt}
+    checkpoints = {}
 
     def stage(base):
         archive = base.copy_bytes()
@@ -348,6 +350,7 @@ def stage_reference_capture(folder):
             raise ValueError("The older timing receipt survived the competing region move.")
         current = review_native_region_tempo(SOURCE_XML, archive, multiple=True)
         receipt = accept_native_region_tempo(SOURCE_XML, archive, current["reviewSha256"], multiple=True)
+        proof["afterConflict"] = receipt
         return capture(stage_reviewed_native_region_tempo(SOURCE_XML, archive, receipt, multiple=True))
 
     def view(artifact):
@@ -355,15 +358,33 @@ def stage_reference_capture(folder):
         score = json.loads(project.score.original.copy_bytes())
         return tempo_projection(tempo_view(score, json_member(project, "manifest.json")["title"]))
 
-    def export_checkpoint(label, artifact):
-        path = "saved" if label == "import" else label
-        (folder / f"{path}.ostfp").write_bytes(artifact.copy_bytes())
+    def export_checkpoint(label, artifact, revision):
+        stage = "saved" if label == "import" else label
+        (folder / f"{stage}.ostfp").write_bytes(artifact.copy_bytes())
+        checkpoints[stage] = {"storageRevision": int(revision), "ostfpSha256": artifact.identify().sha256}
 
     original = open_project(seed_archive, LIMITS)
     title = json_member(original, "manifest.json")["title"]
     with TemporaryDirectory(prefix="ostf-tempo-storage-") as directory:
         trace = exercise_save(Path(directory) / "reference.sqlite", seed, peer, stage, view,
                               saved_title=title, export_checkpoint=export_checkpoint)
+    conflict = trace[0]
+    steps = [
+        {
+            "step": step,
+            "outcome": conflict["result"] if step == "conflict" else outcome,
+            "expectedStorageRevision": checkpoints[base]["storageRevision"] if base else None,
+            "storageRevision": int(conflict["storageRevision"]) if step == "conflict"
+            else checkpoints[state]["storageRevision"],
+            "baseSha256": checkpoints[base]["ostfpSha256"] if base else None,
+            "ostfpSha256": checkpoints[state]["ostfpSha256"],
+        }
+        for step, outcome, base, state in SAVE_STEPS
+    ]
+    save_trace = {"kind": SAVE_TRACE_KIND, "version": 1, "steps": steps}
+    (folder / "save-trace.json").write_text(json.dumps(save_trace, indent=2) + "\n", encoding="utf-8")
+    (folder / "review-proof.json").write_text(json.dumps(proof, indent=2) + "\n", encoding="utf-8")
+    (folder / "tempo.musicxml").write_bytes(SOURCE_XML)
     return trace
 
 
@@ -381,6 +402,7 @@ def main():
     self_check = commands.add_parser("self-check")
     self_check.add_argument("--compare-javascript", action="store_true")
     self_check.add_argument("--sample-rate", type=int, choices=PROFILES, default=RATE)
+    self_check.add_argument("--output", type=Path, help="Export the verified reference files to a new folder.")
     args = parser.parse_args()
     try:
         if args.command == "prepare":
@@ -398,8 +420,11 @@ def main():
                 folder = Path(directory)
                 write_reference_capture(folder, args.sample_rate)
                 trace = stage_reference_capture(folder)
-                result = verify_capture(folder, compare_javascript=args.compare_javascript)
+                result = verify_capture(folder, compare_javascript=args.compare_javascript,
+                                        save_trace=folder / "save-trace.json", review_proof=folder / "review-proof.json")
                 result["referenceStorageTrace"] = trace
+                if args.output is not None:
+                    copytree(folder, args.output)
     except (OSError, ValueError, WaveError, EOFError, SdkError, TempoError) as error:
         parser.exit(2, f"{error}\n")
     print(json.dumps(result, indent=2))

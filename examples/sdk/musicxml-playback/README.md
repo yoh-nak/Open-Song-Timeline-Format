@@ -550,3 +550,18 @@ python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify daw-capt
 ```
 
 競合前と再確認後の受け入れ記録を、対応するOSTFPと取り込みに使ったMusicXMLに照合します。確認後にどちらかの原本が変わった場合は、その原本から新しい確認記録が必要です。受け入れ記録と保存履歴はそれぞれ任意で、同じ検証コマンドで指定できます。
+
+<a id="export-the-reference-capture"></a>
+
+### Export the reference capture
+
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py self-check \
+  --sample-rate 48000 --compare-javascript --output reference-capture
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify reference-capture \
+  --save-trace reference-capture/save-trace.json --review-proof reference-capture/review-proof.json --compare-javascript
+```
+
+The new output directory contains 19 files. The five OSTFPs come from SQLite. The ten WAVs are synthetic. The remaining files are `capture.json`, `tempo.musicxml`, `save-trace.json` and `review-proof.json`. The export keeps the `reference` source label. Choose a new directory for each run.
+
+参照ホストが保存したOSTFPと合成WAV、MusicXML、保存履歴、受け入れ記録をまとめて出力し、外部から提出されたデータと同じコマンドで再検証できます。出力先には新しいフォルダーを指定します。

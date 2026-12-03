@@ -113,7 +113,7 @@ def exercise_save(database, seed, winning, make_candidate, project, *, saved_tit
         if export_checkpoint is not None:
             stored_seed = peer.read(KEY)
             assert stored_seed.bytes == seed and stored_seed.revision == storage_revision
-            export_checkpoint("seed", stored_seed.bytes)
+            export_checkpoint("seed", stored_seed.bytes, stored_seed.revision)
         save_id = None
         competing_edit = None
 
@@ -176,7 +176,7 @@ def exercise_save(database, seed, winning, make_candidate, project, *, saved_tit
                     "sha256": stored.bytes.identify().sha256, **json.loads(view.copy_bytes()),
                 })
                 if export_checkpoint is not None:
-                    export_checkpoint(label, stored.bytes)
+                    export_checkpoint(label, stored.bytes, stored.revision)
 
             base_revision, first_payload, first_candidate = stage_current()
             apply(base_revision, "first-import", first_payload)
@@ -192,7 +192,7 @@ def exercise_save(database, seed, winning, make_candidate, project, *, saved_tit
             assert session.notice(reader.subscription_id, retry_base[0]) is None
             observations.append({"step": "competing-save", "result": "rejected", "storageRevision": winner.revision})
             if export_checkpoint is not None:
-                export_checkpoint("peer", winner.bytes)
+                export_checkpoint("peer", winner.bytes, winner.revision)
 
             reloaded_revision = session.discard_and_reload_saved(session.revision, winning)
             storage_revision = winner.revision

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## DAW向けの再現データ一式を出力
+
+developの502d5bfcから、参照ホストがSQLiteに保存した5つのOSTFP、合成WAV 10本、保存履歴、受け入れ記録、MusicXML、採取元情報を一式で出力できるようにした。48 kHz版の19ファイルを通常の検証コマンドで読み直し、両SDKで照合した。既存の出力先は上書きせず、参照データの表示を維持する。MusicXML関連60テストが通過。独立DAWの出力は未取得で、正式リリースは保留。次は外部ホストが出力するファイル名と操作手順を機械可読の依頼に含める。 [再現データ一式の出力](../examples/sdk/musicxml-playback/README.md#export-the-reference-capture)
+
 ## 競合前後のテンポ受け入れ記録を照合
 
 developのc7bcef5cから、競合前後に確認したテンポの記録を、提出されたOSTFPとMusicXMLの原本に照合できるようにした。相手が録音を移動したあとに古い記録を使った場合、MusicXMLを整形し直した場合、確認済みの再生位置が保存・Redoに反映されていない場合を検出する。48 kHzの合成例で保存履歴と受け入れ記録を同時に検証し、MusicXML関連60テストが通過。次は参照ホストが実際に保存したファイルと両方の記録を一式で出力する。実DAWは未検証で、正式リリースは保留。 [再確認に使った記録の照合](../examples/sdk/musicxml-playback/README.md#submitted-review-proof)

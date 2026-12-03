@@ -37,12 +37,17 @@ class DawTempoCaptureTest(unittest.TestCase):
         write_reference_capture(self.folder)
 
     def test_accepts_actual_staged_candidate_with_reference_wavs(self):
-        stage_reference_capture(self.folder)
-        observed = verify_capture(self.folder)
+        trace = stage_reference_capture(self.folder)
+        observed = verify_capture(self.folder, save_trace=self.folder / "save-trace.json",
+                                  review_proof=self.folder / "review-proof.json")
         self.assertEqual(observed["source"], "reference")
         self.assertEqual(observed["nativeTimingCheckedWith"], ["Python"])
         self.assertEqual(len(observed["stages"]), 5)
         self.assertEqual(observed["stages"]["saved"]["channels"]["overdub"]["peakPcmError"], 0)
+        steps = observed["reportedSaveTrace"]["steps"]
+        self.assertEqual(steps[2]["storageRevision"], int(trace[0]["storageRevision"]))
+        self.assertEqual(steps[3]["ostfpSha256"], trace[1]["sha256"])
+        self.assertEqual(observed["reviewProof"]["afterConflict"]["ostfpSha256"], steps[3]["baseSha256"])
 
     def submitted_trace(self):
         archives = {label: digest((self.folder / f"{label}.ostfp").read_bytes())
