@@ -248,6 +248,8 @@ The [editing interoperability specification](../spec/6.0/OSTF_TOOLS_EDITING_PROF
 
 The [track freeze draft](../spec/6.0/TRACK_FREEZE_DRAFT.md) defines state inspection, freeze, unfreeze and render playback. TypeScript/JavaScript and Python inspect declarations, verify the bound PCM WAVE and stage complete ZIPs. Both reference hosts exercise conditional SQLite Save, reopen and Undo, including a competing mixer Save. A single-region fixture verifies the chosen pre-fader PCM sample. The MIDI signal exercise checks the instrument and insert switch and measures pre- and post-fader sends. Both SDKs report the saved tap for each send through playback inspection. Native rendering and audio-device playback remain host responsibilities. [MIDI signal exercise](../examples/sdk/track-freeze/README.md#follow-a-midi-freeze-through-two-sends)
 
+The offline DAW capture checker verifies six saved archive checkpoints and 24 WAVs from the MIDI track's mixer routes. Synthetic capture tests cover accepted evidence, a changed stale archive, a send at the wrong tap and double playback. Independent DAW captures and external audio-track integration are pending. [DAW capture procedure](../examples/sdk/track-freeze/README.md#check-a-daw-capture)
+
 ## Match an audio boundary to the tempo saved in the score
 
 When aligning a waveform with the saved score, pass the original Core bytes to ostfElapsedSourceSampleFrames. At 480 ticks per quarter note, 120.1 BPM and 44,100 Hz, the first tick lasts exactly 55125/1201 sample frames. Rust returns the same fraction from elapsed_sample_frames. If your C++ editor has already changed the tempo in memory, use ostfElapsedSampleFrames on that overview to measure the edited value.

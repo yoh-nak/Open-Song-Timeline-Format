@@ -75,3 +75,5 @@ Core、Lite、公開済みのProduction Sessionスキーマには変更を加え
 Node.jsとPythonの参照ホストは、SQLiteに条件付きで保存し、別接続で開き直します。保存が競合した場合は先に確定したZIPを保持し、Undoでは直前のZIPを復元します。音声リージョンが一つのテストデータで、フェーダーに入る音が元のWAVとフリーズWAVのどちらかを確認します。 [参照ホストの実行例](../../../../examples/sdk/track-freeze/README.md#save-and-undo-in-a-reference-host)
 
 MIDIの参照ホストでは、テスト音源とインサートで生成したPCMとフリーズWAVの36万フレームを照合しました。フリーズ中にフェーダーを下げるとポストフェーダーのセンドが下がり、プリフェーダーのセンドは同じレベルを維持します。解除すると音源とインサートが復帰し、変更したフェーダー値も保持されます。両SDKでセンドの保存設定を取得できます。実DAWとプラグインでの再生は未検証です。 [信号経路の図解と測定結果](../../../../../examples/sdk/track-freeze/README.md#follow-a-midi-freeze-through-two-sends)
+
+MIDIの検証ツールでは、6段階のOSTFPと24本のWAVを照合し、保存状態と信号経路を確認できます。自動テストには模擬データを使用しています。実DAWでの検証には、DAWのミキサーとプロジェクト操作の出力を取得するアダプターが必要です。 [採取と照合の手順](../../../../../examples/sdk/track-freeze/README.md#check-a-daw-capture)

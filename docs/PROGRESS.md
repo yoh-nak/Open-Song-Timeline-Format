@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 実DAWのMIDIフリーズ計測を照合する手順を追加
+
+developの4f6583f1から、外部ホストが出力したOSTFPの6段階とWAVの24本を比較するツールを追加した。元のスコアと素材、フリーズWAV、プリとポストのセンド、マスターの信号を照合する。古い改訂を使った解除の後と、現在の改訂で解除してUndoした後のZIPは、フェーダー変更を確定したZIPと完全一致することを確認する。模擬データ4件で、正常時の証拠記録と、ZIPの変更・センドの取り違え・二重再生の検出を確認した。実DAWと実プラグインは未検証で、次は対応アダプターで出力を採取し、同ツールを実データに適用する。正式リリースは保留。 [採取と照合の手順](../examples/sdk/track-freeze/README.md#check-a-daw-capture)
+
 ## MIDIフリーズと2種類のセンドの信号を検証
 
 developの06b16bc6から、TypeScript/JavaScriptとPythonの再生経路検査が、保存されたプリ／ポストフェーダーのセンドを返すよう修正した。Pythonの参照ホストはテスト音源とインサートで作った36万PCMフレームとフリーズWAVを照合した。フリーズ中は2つの処理を通さず、フェーダーを半分にしてもプリのセンドは1920のまま、ポストは1920から960に下がった。解除後は両処理を復帰し、フェーダー値を保持した。JavaScriptでも各段階のセンド設定を照合した。既存のフリーズ50ケース、SQLite参照ホストの6段階、Pythonのバイト処理55件を再検証した。実DAWの信号・プラグイン処理は未検証。次は参照例を基準に実ホストの音声、保存、Undoを採取する。実ホストでの採取には対応アダプターが必要。正式リリースは保留。 [信号経路と再現手順](../examples/sdk/track-freeze/README.md#follow-a-midi-freeze-through-two-sends)

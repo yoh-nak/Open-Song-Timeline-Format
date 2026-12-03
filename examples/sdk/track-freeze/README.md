@@ -168,3 +168,26 @@ At frame 1, the example measures the selected track's contribution in PCM sample
 | Unfrozen, fader still halved | 1920 | 960 | 4800 |
 
 The example also checks that the JavaScript SDK reports the same saved send taps, including the disabled audio send, while output edges have no tap. The signal model is a Python reference host. The separate SQLite example above covers revision-checked Save and Undo.
+
+## Check a DAW capture
+
+Use `check-daw-capture.py` to verify files exported from a DAW or its automation adapter. Prepare a deterministic MIDI track with one active instrument and one insert. Route it directly to a unity master and through two active sends to a unity bus feeding the same master. Each send uses half gain (about −6.0206 dB). Put one send before the fader and the other after. Use centered pan and isolate the selected track's contribution.
+
+```mermaid
+flowchart LR
+    Live["live: save original"] --> Freeze["frozen: freeze, save, reopen"]
+    Freeze --> Mix["mixed: halve fader and save"]
+    Mix --> Stale["stale: reject unfreeze based on frozen ZIP"]
+    Stale --> Unfreeze["unfrozen: reload, unfreeze and save"]
+    Unfreeze --> Undo["undo: undo unfreeze and save"]
+```
+
+Capture `<stage>.ostfp` and four WAV files for each of the six stages in the diagram. Use the names `<stage>-pre-fader.wav`, `<stage>-pre-send.wav`, `<stage>-post-send.wav`, and `<stage>-master.wav`. Capture the mixer input after the source chain or freeze selection, each send after its send gain, and the resulting contribution at the master. Use the same frame-zero origin and interval for each file. This first capture profile covers `[0, 61440)` Source Score ticks and 360,000 mono PCM16 frames at 12 kHz. Set the tempo and PPQ to match this duration, for example 128 BPM at 960 PPQ. Disable dither, normalization, additional processing on the tested routes and unrelated audio. Choose a live peak between 128 and 16,000 PCM units to keep the measured signals away from silence and clipping.
+
+At the stale step, attempt to commit unfreeze using the revision from `frozen.ostfp` after the fader change has already been saved. Capture the unchanged persisted project. Then reload and unfreeze using the current revision. Undo once. The `stale` and `undo` archives must match the preceding `mixed` archive byte for byte. This evidence profile checks exact restoration of the captured archive.
+
+```sh
+python examples/sdk/track-freeze/check-daw-capture.py PATH_TO_CAPTURES --channel melody --host-build "DAW and adapter build" --evidence verification.json
+```
+
+The checker verifies the freeze revision, bound WAV, Score and original members, expected mixer edit, and both send signals and the master across all frames. Independently rounded signals may differ by up to two PCM16 units. It writes SHA-256 identities of the checked files only after every check passes. The adapter is responsible for recording these files from real host operations. The checker tests file consistency and cannot establish capture provenance from the files alone. Its automated tests use synthetic files.
