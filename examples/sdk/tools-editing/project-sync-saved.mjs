@@ -430,45 +430,67 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     assert.notEqual(newGrant.subscriptionId, previewGrant.subscriptionId);
     await assert.rejects(replacement.apply(previewGrant.subscriptionId, 1, "scale-after-reconnect", operation, previewProposal),
       error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT");
-    assert.equal(await replacement.apply(newGrant.subscriptionId, newGrant.projectRevision, "scale-after-reconnect", operation, newProposal), 2);
+    const title = replacement.join("title", new Map([["title", (item, payload) => titleEdit(item, decode(payload))]]));
+    assert.equal(await replacement.apply(title.subscriptionId, 1, "host-title", "title", encode("Host title before approval")), 2);
     assert.equal(replacement.notice(newGrant.subscriptionId, 1).projectRevision, 2);
     assert.equal(await replacement.save(), 2);
+    const hostSave = await storage.read(storageKey);
+    const freshGrant = replacement.read(newGrant.subscriptionId, 2);
+    assert.equal(freshGrant.subscriptionId, newGrant.subscriptionId);
+    assert.deepEqual(freshGrant.view.copyBytes(), newGrant.view.copyBytes());
+    await assert.rejects(replacement.apply(newGrant.subscriptionId, 1, "scale-after-reconnect", operation, newProposal),
+      error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT");
+    assert.deepEqual(replacement.exportSnapshot().artifact.copyBytes(), hostSave.bytes.copyBytes());
+    assert.equal(replacement.notice(newGrant.subscriptionId, 2), undefined);
+    assert.equal((await storage.read(storageKey)).revision, hostSave.revision);
+    const freshRequest = join(workspace, "fresh-scale-request.json");
+    await writeFile(freshRequest, await scaleRequest(hostSave.bytes, descriptor), { flag: "wx" });
+    const freshProposal = ByteSequence.capture(callTool(freshRequest), limit);
+    assert.deepEqual(freshProposal.copyBytes(), newProposal.copyBytes());
+    assert.equal(await replacement.apply(freshGrant.subscriptionId, freshGrant.projectRevision, "scale-after-reconnect", operation, freshProposal), 3);
+    assert.equal(replacement.notice(newGrant.subscriptionId, 2).projectRevision, 3);
+    assert.equal(await replacement.save(), 3);
     const saved = await storage.read(storageKey);
-    assert.notEqual(saved.revision, stored.revision);
+    assert.notEqual(saved.revision, hostSave.revision);
     assert.deepEqual(saved.bytes.copyBytes(), replacement.exportSnapshot().artifact.copyBytes());
     const savedViews = await readViews(saved.bytes);
+    assert.equal(decode(savedViews.get("title")).title, "Host title before approval");
     const oldScales = decode(newGrant.view).scales;
     assert.deepEqual(decode(savedViews.get("harmony")).scales, [...oldScales, {
       id: "profile.scale", start: startTick, duration: endTick - startTick, tonic: { step: "A", alter: 0 },
       intervals: [0, 2, 3, 5, 7, 8, 10],
     }]);
-    await verifyPackageEdit(artifact, saved.bytes);
+    await verifyPackageEdit(hostSave.bytes, saved.bytes);
     assert.deepEqual((await reopen()).bytes.copyBytes(), artifact.copyBytes());
     console.log("PASS: identical native proposals from retired and read-only grants were rejected; the edit grant saved the scale and retained the WAV");
-    await assert.rejects(replacement.apply(newGrant.subscriptionId, 2, "scale-after-reconnect", operation, newProposal),
+    await assert.rejects(replacement.apply(newGrant.subscriptionId, 3, "scale-after-reconnect", operation, freshProposal),
       error => error instanceof SdkError && error.diagnostic.code === "SDK.IDEMPOTENCY_CONFLICT");
     assert.deepEqual(replacement.exportSnapshot().artifact.copyBytes(), saved.bytes.copyBytes());
-    assert.equal(replacement.notice(newGrant.subscriptionId, 2), undefined);
+    assert.equal(replacement.notice(newGrant.subscriptionId, 3), undefined);
     assert.equal((await storage.read(storageKey)).revision, saved.revision);
 
-    assert.equal(replacement.undo(), 3);
-    assert.equal(replacement.notice(newGrant.subscriptionId, 2).projectRevision, 3);
-    assert.deepEqual(replacement.read(newGrant.subscriptionId, 3).view.copyBytes(), newGrant.view.copyBytes());
-    assert.equal(replacement.savedRevision, 2);
-    assert.equal(await replacement.save(), 3);
+    assert.equal(replacement.undo(), 4);
+    assert.equal(replacement.notice(newGrant.subscriptionId, 3).projectRevision, 4);
+    assert.deepEqual(replacement.read(newGrant.subscriptionId, 4).view.copyBytes(), newGrant.view.copyBytes());
+    assert.equal(replacement.savedRevision, 3);
+    assert.equal(await replacement.save(), 4);
+    assert.deepEqual((await storage.read(storageKey)).bytes.copyBytes(), hostSave.bytes.copyBytes());
+    assert.equal(replacement.undo(), 5);
+    assert.equal(await replacement.save(), 5);
     const restored = await storage.read(storageKey);
     assert.notEqual(restored.revision, saved.revision);
     assert.deepEqual(restored.bytes.copyBytes(), artifact.copyBytes());
-    assert.equal(replacement.notice(newGrant.subscriptionId, 3), undefined);
-    await assert.rejects(replacement.apply(newGrant.subscriptionId, 3, "scale-after-reconnect", operation, newProposal),
+    assert.equal(replacement.notice(newGrant.subscriptionId, 5), undefined);
+    await assert.rejects(replacement.apply(newGrant.subscriptionId, 5, "scale-after-reconnect", operation, freshProposal),
       error => error instanceof SdkError && error.diagnostic.code === "SDK.IDEMPOTENCY_CONFLICT");
-    assert.equal(replacement.notice(newGrant.subscriptionId, 3), undefined);
+    assert.equal(replacement.notice(newGrant.subscriptionId, 5), undefined);
     assert.equal((await storage.read(storageKey)).revision, restored.revision);
     assert.deepEqual((await reopen()).bytes.copyBytes(), artifact.copyBytes());
-    console.log("PASS: replay of the accepted native proposal was rejected before and after Undo restored the exact OSTFP");
+    console.log("PASS: the intervening host edit invalidated the pending proposal; two saved Undos restored each exact checkpoint");
     if (python) {
       const source = join(workspace, "reconnected-proposal-source.ostfp");
       await writeFile(source, artifact.copyBytes(), { flag: "wx" });
+      await writeFile(join(workspace, "fresh-scale-proposal.json"), freshProposal.copyBytes(), { flag: "wx" });
       const runner = fileURLToPath(new URL("./project_sync_reload.py", import.meta.url));
       execFileSync(python, [runner, "--native-proposal", source, workspace], { stdio: "inherit", timeout: 35_000 });
       const pythonSaved = ByteSequence.capture(await readFile(join(workspace, "python-reconnected-saved.ostfp")), limit);

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 提案の取得後に入ったホスト編集を保護する
+
+developのd9dbaf5aから、`examples/sdk/tools-editing/project-sync-saved.mjs` と `project_sync_reload.py` を拡張した。承認を待つ間にホストが曲名を編集して保存すると、和声ビューと購読IDが同じでも両SDKは旧改訂の提案を拒否し、保存先と通知を変えなかった。新しい改訂のスコアからVST3に再依頼すると同じ提案バイトが返り、両SDKは曲名を維持してスケールを保存した。WAVを含む全同梱ファイルが両SDKで一致し、2回のUndoをそれぞれ保存すると曲名編集後と原本のZIPを完全に復元した。Windowsの参照VST3と独立SQLiteを使用。第三者DAWは未検証。SDKの正式リリースは保留。次はUndoで内容が同一に戻った際の未採用提案の失効とRedoを同じ参照例で確認する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+
 ## 読み取り専用で再接続したVST3 Toolの提案を拒否する
 
 developの51c11187から、Windows VST3の同じToolで、旧接続、読み取り専用の接続、編集権限付きの接続から同一のスケール提案を取得した。JavaScriptとPythonの両ホストは、読み取り専用の購読からの提案を拒否し、購読の差し替え後も旧購読の提案を拒否した。編集権限付きの購読から取得した提案だけが適用・保存され、両SDKで保存後の全同梱ファイルとUndo後のZIPが一致した。プローブを再ビルドし、C++単体、Core単体とWindows VST3の音声付きOSTFP試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は提案の取得後、承認前にホスト側で別の編集が入った場合を検証する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)

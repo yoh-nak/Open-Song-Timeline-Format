@@ -218,11 +218,15 @@ def verify_reconnected_proposal(source, output):
     preview_bytes = (output / "preview-scale-proposal.json").read_bytes()
     replacement_bytes = (output / "replacement-scale-proposal.json").read_bytes()
     assert retired_bytes == preview_bytes == replacement_bytes
+    fresh_bytes = (output / "fresh-scale-proposal.json").read_bytes()
+    assert fresh_bytes == replacement_bytes
     scale_range = json.loads((output / "reconnected-scale-request.json").read_bytes())["input"]
 
     def harmony(artifact):
         score = sdk.inspect_native_ostfp_candidate(artifact.copy_bytes(), LIMITS).score.original
-        return {"harmony": encode({"scales": json.loads(score.copy_bytes())["harmony"]["scales"]})}
+        decoded = json.loads(score.copy_bytes())
+        return {"harmony": encode({"scales": decoded["harmony"]["scales"]}),
+                "title": encode({"title": decoded["song"]["title"]})}
 
     def edit(artifact, payload):
         return sdk.write_ostfp_scale_additions(
@@ -268,24 +272,39 @@ def verify_reconnected_proposal(source, output):
             new = replacement.replace_subscription(preview.subscription_id, "harmony", handlers)
             assert new.project_revision == 1 and new.subscription_id != preview.subscription_id
             stale(lambda: apply(preview, 1, preview_bytes))
-            assert apply(new, 1, replacement_bytes) == 2
+            title = replacement.join("title", {"title": lambda item, payload: title_edit(item, json.loads(payload.copy_bytes()))})
+            assert replacement.apply(title.subscription_id, 1, "host-title", "title", encode("Host title before approval")) == 2
             assert replacement.notice(new.subscription_id, 1)["projectRevision"] == 2
             assert replacement.save() == 2
-            saved = storage.read(NAMESPACE)
-            assert saved.bytes == replacement.export_snapshot()[1] and saved.revision != initial.revision
-            expect_sdk_error("SDK.IDEMPOTENCY_CONFLICT", lambda: apply(new, 2, replacement_bytes))
-            assert replacement.export_snapshot() == (2, saved.bytes)
+            host_save = storage.read(NAMESPACE)
+            fresh = replacement.read(new.subscription_id, 2)
+            assert fresh.subscription_id == new.subscription_id and fresh.view == new.view
+            stale(lambda: apply(new, 1, replacement_bytes))
+            assert replacement.export_snapshot() == (2, host_save.bytes)
             assert replacement.notice(new.subscription_id, 2) is None
+            assert storage.read(NAMESPACE) == host_save
+            assert apply(fresh, fresh.project_revision, fresh_bytes) == 3
+            assert replacement.notice(new.subscription_id, 2)["projectRevision"] == 3
+            assert replacement.save() == 3
+            saved = storage.read(NAMESPACE)
+            assert saved.bytes == replacement.export_snapshot()[1] and saved.revision != host_save.revision
+            assert json.loads(project(saved.bytes)["title"].copy_bytes())["title"] == "Host title before approval"
+            expect_sdk_error("SDK.IDEMPOTENCY_CONFLICT", lambda: apply(fresh, 3, fresh_bytes))
+            assert replacement.export_snapshot() == (3, saved.bytes)
+            assert replacement.notice(new.subscription_id, 3) is None
             assert storage.read(NAMESPACE) == saved
 
-            assert replacement.undo() == 3
-            assert replacement.notice(new.subscription_id, 2)["projectRevision"] == 3
-            assert replacement.read(new.subscription_id, 3).view == new.view
-            assert replacement.save() == 3
+            assert replacement.undo() == 4
+            assert replacement.notice(new.subscription_id, 3)["projectRevision"] == 4
+            assert replacement.read(new.subscription_id, 4).view == new.view
+            assert replacement.save() == 4
+            assert storage.read(NAMESPACE).bytes == host_save.bytes
+            assert replacement.undo() == 5
+            assert replacement.save() == 5
             restored = storage.read(NAMESPACE)
             assert restored.bytes == original and restored.revision != saved.revision
-            expect_sdk_error("SDK.IDEMPOTENCY_CONFLICT", lambda: apply(new, 3, replacement_bytes))
-            assert replacement.notice(new.subscription_id, 3) is None
+            expect_sdk_error("SDK.IDEMPOTENCY_CONFLICT", lambda: apply(fresh, 5, fresh_bytes))
+            assert replacement.notice(new.subscription_id, 5) is None
             assert storage.read(NAMESPACE) == restored
             for name, package in (("python-reconnected-saved.ostfp", saved.bytes),
                                   ("python-reconnected-undo.ostfp", restored.bytes)):

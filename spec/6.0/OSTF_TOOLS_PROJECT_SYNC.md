@@ -342,7 +342,9 @@ sequenceDiagram
 
 The live Windows VST3 fixture returns the same scale proposal on the retired, read-only and writable attachments. Each request uses project revision 1 and the same harmonic context. The host associates each reply with the subscription used for that request. It refuses both the retired and read-only proposals without writing or publishing a revision. Adding edit permission issues a fresh grant, so the outstanding read-only proposal still fails. The host applies only the proposal acquired under the writable subscription.
 
-The reference submits the accepted proposal ID again at the current revision. It is rejected before and after Undo. Undo publishes one new harmony-view revision. The next conditional Save restores the exact prior OSTFP bytes without a further notice. With a Python executable, both host bindings process the same native proposals in independent SQLite files. All saved ZIP members match, and each saved Undo matches the original ZIP exactly.
+Before approving the writable proposal, the reference host changes the song title and saves revision 2. Although the harmony view and the subscription ID still match, the revision-1 proposal is stale. The rejection leaves the saved checkpoint and notifications intact. A fresh VST3 request uses the current score and returns the same payload bytes, which the host can now apply with revision 2 as its base.
+
+The reference submits the accepted proposal ID again at the current revision. It is rejected before and after Undo. Each Undo publishes a new project revision. The first saved Undo restores the title-only checkpoint, and the second restores the original OSTFP exactly. With a Python executable, both host bindings process the same native replies in independent SQLite files and compare every saved ZIP member.
 
 ```mermaid
 sequenceDiagram
@@ -356,9 +358,14 @@ sequenceDiagram
     Note over Host: Reject proposals under the retired and read-only subscriptions
     Host->>Tool: Replace the grant and request a proposal under the writable subscription
     Tool-->>Host: Return proposal bound to the writable subscription
-    Host->>Store: Apply and save under the new subscription
+    Host->>Store: Change the title and save revision 2
+    Note over Host: Reject the pending proposal from revision 1
+    Host->>Tool: Request a new proposal from the revision 2 score
+    Tool-->>Host: Return identical payload bytes for the fresh request
+    Host->>Store: Apply and save the new scale with the edited title
     Note over Host: Reject repeated proposal application
-    Host->>Store: Undo in a new revision, then save the prior ZIP bytes
+    Host->>Store: Undo and save the exact title-only ZIP
+    Host->>Store: Undo again and save the exact original ZIP
 ```
 
 ### Verify a queued notice across a subscription change
