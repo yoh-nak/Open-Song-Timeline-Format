@@ -31,11 +31,12 @@ def recorded_wav(sample_rate=SAMPLE_RATE):
     return buffer.getvalue()
 
 
-def make_recording_project(bpm, wav, *, crop=False):
+def make_recording_project(bpm, wav, *, crop=False, later_tempos=()):
     """Author the bracketed examples independently of the tempo importer."""
     def setup_score(score):
         score["timeline"]["duration"] = 1920
         score["timeline"]["tempoChanges"] = [] if bpm is None else [{"at": 0, "bpm": bpm}]
+        score["timeline"]["tempoChanges"].extend(later_tempos)
         score["performancePlans"] = [{
             "id": PLAN_ID, "mode": "orderedFinite", "defaultRealization": "fixed",
             "visits": [{"id": VISIT_ID, "ordinal": 0, "sourceRange": {"start": 0, "duration": 1920}, "parts": []}],

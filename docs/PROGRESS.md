@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 録音を含むOSTFPのテンポ変更を事前に比較
+
+developのeaeef902から、単一のネイティブ録音について、変更前後の秒位置、読み出し終端と無音区間を比較する読み取り専用の参照ツールを追加した。後続テンポを含む場合と120.1 BPMの分数計算、CompやWAVの不一致を拒否する例を含む6テストが通過。CLIでも元のOSTFPが変化しないことを確認した。次はレビュー結果を明示的に承認するときの識別子と更新条件を定義する。保存への適用と正式リリースは保留。 [録音リージョンの事前確認](../examples/sdk/musicxml-playback/README.md#native-region-tempo-review)
+
 ## ネイティブ録音のフレーム位置を元Coreの十進BPMで計算
 
 developのecce90beから、PythonとJavaScriptのVisit再生位置およびAudio Compの切り出しを、元のJSONのBPMを使って計算するよう修正した。120.1 BPMの例で理想の終端フレームは12002000/1201となり、9,608 Hzの別例では切り出しがフレーム[4400, 5600)と完全に一致した。両言語の参照照合、TypeScriptビルド、JavaScript 84テスト、Python 72テストが通過。次は録音の位置が変わることを確認したうえで適用できる条件を定義する。実DAWでの確認と正式リリースは保留。 [再現手順](../examples/sdk/musicxml-playback/README.md#native-region-tempo)

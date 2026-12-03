@@ -22,7 +22,7 @@ ROUTING_FIELDS = {"profile", "profileVersion", "score", "channels", "notes"}
 EMPTY_ROUTING_FIELDS = {"assets", "automation", "devices", "audioRegions", "audioTakeGroups", "sidechainConnections"}
 
 
-def require_package_scope(project, score_bytes):
+def inspect_package_scope(project, score_bytes, *, native_region_review=False):
     manifest = json.loads(project.read_member("manifest.json").copy_bytes())
     if manifest.keys() - MANIFEST_FIELDS:
         raise TempoError("package-review", "Manifest history, external assets or extension metadata require separate review.")
@@ -36,18 +36,21 @@ def require_package_scope(project, score_bytes):
         raise TempoError("package-review", "Undeclared ZIP members require separate review.")
     if len(documents) > 1 or any(item["role"] != "productionSession" for item in documents):
         raise TempoError("companion-review", "Only one routing-only Production Session companion can be rebound.")
+    production = None
     if documents:
         production = json.loads(project.read_member(documents[0]["path"]).copy_bytes())
+        allowed_state = {"assets", "audioRegions"} if native_region_review else set()
         if (
             production.keys() - ROUTING_FIELDS - EMPTY_ROUTING_FIELDS
-            or any(production.get(key, []) != [] for key in EMPTY_ROUTING_FIELDS)
+            or any(production.get(key, []) != [] for key in EMPTY_ROUTING_FIELDS - allowed_state)
             or production["score"].keys() - {"formatVersion", "sha256"}
-            or any(channel["kind"] == "audioTrack" or channel["deviceIds"] for channel in production["channels"])
+            or any(channel["deviceIds"] or (channel["kind"] == "audioTrack" and not native_region_review)
+                   for channel in production["channels"])
             or project.production_routing is None
             or project.production_routing.issues
         ):
             raise TempoError("companion-review", "Production contains audio placement, time-dependent state or other bindings.")
-    return ["manifest.json", project.score_path, *(item["path"] for item in documents)]
+    return documents, production
 
 
 def open_tempo_project(package, limits):
@@ -63,7 +66,8 @@ def preview_ostfp_initial_tempo(xml, package, *, measure_id=None, mark_id=None, 
     preview = plan_initial_tempo(xml, score, measure_id=measure_id, mark_id=mark_id)
     changed = []
     if any(preview[part]["action"] == "insert" for part in ("playback", "notation")):
-        changed = require_package_scope(project, score)
+        documents, _ = inspect_package_scope(project, score)
+        changed = ["manifest.json", project.score_path, *(item["path"] for item in documents)]
     return {**preview, "packageSha256": project.original.identify().sha256, "changedMembers": changed}
 
 
@@ -86,7 +90,7 @@ def stage_ostfp_initial_tempo(
     if revised == score_bytes:
         return package
 
-    require_package_scope(project, score_bytes)
+    inspect_package_scope(project, score_bytes)
     score = ByteSequence.capture(revised, limits.max_expanded_bytes)
     manifest, score, members, _ = _prepare_ostfp_score_members(project, score, limits)
     candidate = _write_stored_ostfp(

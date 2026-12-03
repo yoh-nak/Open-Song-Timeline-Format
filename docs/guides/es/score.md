@@ -396,6 +396,8 @@ El anfitrión de referencia detecta un cambio concurrente en el Manifest y verif
 
 Con un tempo más lento, una región de audio nativa puede empezar más tarde en segundos y conservar los mismos fotogramas de origen. [Comparar el tempo de una región de audio nativa](../../../examples/sdk/musicxml-playback/README.md#native-region-tempo)
 
+Antes de importar el tempo, el informe permite comparar el inicio, el límite de lectura y el silencio al final de la región. [Revisar una grabación antes de importar el tempo](../../../examples/sdk/musicxml-playback/README.md#native-region-tempo-review)
+
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
 
 <a id="exchange-plugin-state"></a>

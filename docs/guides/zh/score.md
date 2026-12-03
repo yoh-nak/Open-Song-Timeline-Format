@@ -396,6 +396,8 @@ OSTFP 参考宿主会检测 Manifest 的并发修改，并在撤销和重做后�
 
 降低速度后，原速播放的录音片段在秒时间轴上的起点可能推迟，而引用的源音频帧范围保持一致。 [录音片段与速度对照](../../../examples/sdk/musicxml-playback/README.md#native-region-tempo)
 
+导入速度之前，可以用只读报告对比录音的起点、实际读取的帧边界和末尾静音时长。 [导入速度前检查录音片段](../../../examples/sdk/musicxml-playback/README.md#native-region-tempo-review)
+
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
 
 <a id="exchange-plugin-state"></a>

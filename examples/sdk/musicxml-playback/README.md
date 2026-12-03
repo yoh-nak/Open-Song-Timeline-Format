@@ -251,3 +251,23 @@ python examples/sdk/musicxml-playback/check_native_region_tempo.py --compare-jav
 ```
 
 The check reads ideal frame coordinates through the SDK and computes arrangement seconds separately with exact arithmetic. Native Visit phase and Comp crop checks use the decimal tempo in the original Core JSON. A separate 9,608 Hz example at 120.1 BPM advances exactly ten frames per tick, so the crop from tick 720 to 840 maps to source frames `[4400, 5600)`. The JavaScript comparison uses a built TypeScript SDK. The check also verifies that the tempo importer defers an OSTFP with an authored Audio Region in both preview and staging. It uses temporary fixtures and describes expected native playback without rendering audio.
+
+<a id="native-region-tempo-review"></a>
+
+## Review timing before changing a project with a recording
+
+Use the read-only review to compare the saved initial tempo with the one selected from MusicXML. It assumes that the region stays at its authored ticks and keeps the same source-frame window. Later saved tempo changes stay in the timeline, including changes inside the region.
+
+```sh
+python examples/sdk/musicxml-playback/review_native_region_tempo.py SOURCE.musicxml BASE.ostfp
+python examples/sdk/musicxml-playback/test_native_region_tempo_review.py
+```
+
+The report identifies the original OSTFP, embedded Core, MusicXML and WAV by SHA-256. It gives the old and proposed BPM, the region's ticks and declared source window, and two sets of exact rational values for start and end seconds, the last source-frame boundary reached, source-backed duration and silent tail. These values describe the region's ideal timing before mixing.
+
+| What to review | Example with 120 → 108.125 BPM |
+| --- | --- |
+| Arrangement placement | The first sample moves from 1/2 s to 96/173 s. |
+| Available source window | The declared range stays `[2000, 10400)`. The old timing reaches frame 10,000 at the region end. The new timing runs out at frame 10,400 and leaves a 207/3460 s tail. |
+
+This review applies to one unmuted native region, one locally bound PCM WAVE asset, static routing and a usable saved tempo at tick 0. Fades, pitch policies, automation, Takes/Comps, additional companion documents and unresolved source claims require separate review. The tool checks the WAVE rate, channels and available frames against the asset declaration. Proceeding with this timing would require an explicit decision to keep the tick and frame anchors and accept the calculated placement and tail. The report does not stage a project or replace its inputs.

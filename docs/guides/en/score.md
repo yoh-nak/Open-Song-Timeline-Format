@@ -396,6 +396,8 @@ The OSTFP reference host can detect a competing Manifest edit and reopen the sam
 
 A native recording region can start later in seconds at a slower tempo while keeping the same source frames. [Native Audio Region tempo comparison](../../../examples/sdk/musicxml-playback/README.md#native-region-tempo)
 
+Use the read-only timing report to review which source frames the region will reach and how much silent tail the proposed tempo leaves. [Review a recording before tempo import](../../../examples/sdk/musicxml-playback/README.md#native-region-tempo-review)
+
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
 
 <a id="exchange-plugin-state"></a>
