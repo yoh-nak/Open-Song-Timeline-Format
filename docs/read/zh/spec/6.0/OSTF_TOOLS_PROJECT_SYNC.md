@@ -125,4 +125,6 @@ Windows 参考测试还将第三个工具连接到另一份 OSTFP。两个项目
 
 两项原生音阶编辑提案可能具有完全相同的字节和修订号。宿主拒绝已撤销订阅的提案，并应用与新订阅绑定的提案。 [重连后的编辑提案](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
 
+示例在撤销前后都拒绝重复应用同一提案。撤销发布新修订，保存后按字节恢复编辑前的 OSTFP。
+
 指定 `--python` 后，Python 编辑期间，另一个 JavaScript 管理器先保存。Python 的旧修订保存被拒绝后，显式放弃并重新加载，再按新修订保存。新的 JavaScript 管理器核对 ZIP、未变的 WAV、三次成功的保存回执，并确认被拒绝的操作没有回执。

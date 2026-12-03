@@ -125,4 +125,6 @@ El Tool lee una sola vez la primera edición de la nueva conexión, en la revisi
 
 Dos propuestas nativas de escala pueden coincidir en bytes y revisión. El gestor rechaza la propuesta de la suscripción revocada y aplica la vinculada a la nueva. [Propuestas tras reconectar](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
 
+El ejemplo rechaza la misma propuesta antes y después de deshacer. Deshacer publica una revisión nueva y, al guardar, restaura el OSTFP anterior byte por byte.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

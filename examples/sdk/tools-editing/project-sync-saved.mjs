@@ -390,12 +390,16 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
   const storageKey = "native-proposal-after-reconnect";
   const stored = await storage.replace(storageKey, undefined, artifact);
   assert.equal(stored.state, "saved");
+  let checkpoint = { revision: stored.revision, bytes: artifact };
   const project = item => preparedViews.get(item);
   await prepare(artifact);
   const retired = new ExternalOstfSession("native-proposal-retired", artifact, project);
   const replacement = new ExternalOstfSession("native-proposal-replacement", artifact, project, async (before, after) => {
-    assert.deepEqual(before.copyBytes(), artifact.copyBytes());
-    return (await storage.replace(storageKey, stored.revision, after)).state === "saved";
+    assert.deepEqual(before.copyBytes(), checkpoint.bytes.copyBytes());
+    const result = await storage.replace(storageKey, checkpoint.revision, after);
+    if (result.state !== "saved") return false;
+    checkpoint = { revision: result.revision, bytes: after };
+    return true;
   });
   try {
     const oldGrant = retired.join("harmony", edits);
@@ -432,6 +436,27 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     await verifyPackageEdit(artifact, saved.bytes);
     assert.deepEqual((await reopen()).bytes.copyBytes(), artifact.copyBytes());
     console.log("PASS: same-revision native proposal from the retired grant was rejected; the replacement proposal saved the scale and retained the WAV");
+    await assert.rejects(replacement.apply(newGrant.subscriptionId, 2, "scale-after-reconnect", operation, newProposal),
+      error => error instanceof SdkError && error.diagnostic.code === "SDK.IDEMPOTENCY_CONFLICT");
+    assert.deepEqual(replacement.exportSnapshot().artifact.copyBytes(), saved.bytes.copyBytes());
+    assert.equal(replacement.notice(newGrant.subscriptionId, 2), undefined);
+    assert.equal((await storage.read(storageKey)).revision, saved.revision);
+
+    assert.equal(replacement.undo(), 3);
+    assert.equal(replacement.notice(newGrant.subscriptionId, 2).projectRevision, 3);
+    assert.deepEqual(replacement.read(newGrant.subscriptionId, 3).view.copyBytes(), newGrant.view.copyBytes());
+    assert.equal(replacement.savedRevision, 2);
+    assert.equal(await replacement.save(), 3);
+    const restored = await storage.read(storageKey);
+    assert.notEqual(restored.revision, saved.revision);
+    assert.deepEqual(restored.bytes.copyBytes(), artifact.copyBytes());
+    assert.equal(replacement.notice(newGrant.subscriptionId, 3), undefined);
+    await assert.rejects(replacement.apply(newGrant.subscriptionId, 3, "scale-after-reconnect", operation, newProposal),
+      error => error instanceof SdkError && error.diagnostic.code === "SDK.IDEMPOTENCY_CONFLICT");
+    assert.equal(replacement.notice(newGrant.subscriptionId, 3), undefined);
+    assert.equal((await storage.read(storageKey)).revision, restored.revision);
+    assert.deepEqual((await reopen()).bytes.copyBytes(), artifact.copyBytes());
+    console.log("PASS: replay of the accepted native proposal was rejected before and after Undo restored the exact OSTFP");
   } finally {
     retired.close();
     replacement.close();

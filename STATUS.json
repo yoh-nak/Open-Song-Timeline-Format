@@ -32,8 +32,8 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "be285dd1",
-    "status": "ostfp-native-reconnected-edit-proposal-verified",
+    "baseCommit": "f3ad3206",
+    "status": "ostfp-native-reconnected-proposal-replay-and-undo-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
     "verification": "JavaScript and Python SQLite examples verified explicit reload from the same storage, refusal of unsaved and stale revisions, no-op reload, projection failure preservation, notification of changed views, clearing Undo history, rejection of previously applied proposals and the next conditional save using the reloaded baseline. The native OSTFP conflict and cross-process examples also passed. Native DAW and plain-file save recovery remain open.",
     "ostfpReloadVerification": "JavaScript and Python independently reloaded an audio-bearing OSTFP, saved using the observed SQLite revision, adopted a newer storage revision for identical bytes without a project notice, and retained the local edit and winning package after a competing write. All ZIP member names and contents matched across both bindings for the saved, unsaved and winning artifacts.",
@@ -62,7 +62,8 @@
     "ostfpNativePendingReconnectVerification": "The native probe disconnected a Tool while revision 4 was pending, then reattached to a title-scoped session at revision 1. The old attachment notification was dropped before and after reconnect, the revoked source rejected capture even after reaching revision 4, and neither other Tool captured again. The SDK client rejected the retired view even when it was newer than the replacement subscription's pending request.",
     "ostfpNativeReconnectedEditVerification": "The Windows probe consumed revision 2 from the fresh title attachment after the JavaScript manager's first edit. A delayed revision-4 notice from the retired attachment and a duplicate revision-2 notice produced no extra capture, and the other two Tools retained their views.",
     "ostfpNativeReconnectedProposalVerification": "The same live Windows VST3 Tool returned byte-identical scale proposals on two attachments at project revision 1. The host rejected the proposal bound to the retired subscription without creating a notice or write, then accepted and saved the replacement proposal. The independent original checkpoint and bound WAV were preserved.",
-    "next": "Extend the native reconnection example to verify an already applied proposal cannot commit again and Undo restores the exact prior OSTFP while issuing a new scoped revision."
+    "ostfpNativeReconnectedUndoVerification": "The JavaScript host rejected the same accepted native proposal ID at the current revision both before and after Undo. Undo issued one new scoped revision, and the conditional Save restored the exact OSTFP bytes while preserving the independent checkpoint.",
+    "next": "Replay the native proposal pair from the reconnection exercise in the Python reference host. Check retired subscription rejection, one accepted commit, duplicate rejection and byte-exact saved Undo under the same OSTFP input."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",

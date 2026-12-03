@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 再接続後に採用したVST3提案の再送とUndoを検証
+
+developのf3ad3206から、`examples/sdk/tools-editing/project-sync-saved.mjs` で、採用済みのネイティブ提案IDを現在の改訂で再送した。Undoの前後ともSDKは再適用を拒否し、保存先や同期通知は増えなかった。Undoは新しい改訂を通知し、条件付き保存で編集前のOSTFPの全バイトを復元した。元の独立したチェックポイントにも変更はなかった。C++単体、Windows VST3、Core単体と音声付きOSTFPのPython併用試験が通過した。再接続した提案の処理はJavaScript側で検証し、Python側と第三者DAWでは未検証。SDKの正式リリースは保留。次は同じ提案をPythonの参照ホストにも渡して結果を照合する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+
 ## 同じ改訂番号の旧接続と新しい接続の提案を区別する
 
 developのbe285dd1から、`examples/sdk/tools-editing/project-sync-saved.mjs` と `sdk/cpp/tests/tools_project_sync_vst3.cpp` に、同じVST3 Toolを再接続してスケール編集を提案する試験を追加した。旧接続と新しい接続はともに改訂1で、提案のバイト列も同じだった。失効した購読の提案は、書き込みや通知を発生させずに拒否された。新しい購読の提案は適用・保存でき、保存済みOSTFPのスケールとWAV、元のチェックポイントの維持を確認した。C++単体、Windows VST3、Core単体と音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は同じ提案を繰り返し適用できないこととUndoによる原本の復元を検証する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
