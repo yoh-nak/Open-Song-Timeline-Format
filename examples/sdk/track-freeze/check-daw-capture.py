@@ -2,6 +2,7 @@
 
 import argparse
 from array import array
+from copy import deepcopy
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -15,6 +16,8 @@ from ostf_sdk._package import _open_draft_track_freeze_archive
 LIMIT = 2_000_000
 LIMITS = OstfpLimits(max_archive_bytes=LIMIT, max_expanded_bytes=LIMIT, max_members=32)
 STAGES = ("live", "frozen", "mixed", "stale", "unfrozen", "undo")
+EDIT_STAGES = ("edit-denied", "compound-failed", "compound-edit", "compound-undo", "compound-redo")
+RESTORE_STAGES = ("stale", "undo", "edit-denied", "compound-failed", "compound-undo")
 STEMS = ("pre-fader", "pre-send", "post-send", "master")
 RATE = 12000
 CAPTURE_INTERVALS = {"midi": (61440, 360000), "audio": (3840, 22500)}
@@ -100,7 +103,44 @@ def expected_recording(project, path, production, channel_id, frames):
     return array("h", [0]) * start + values[begin:begin + length] + array("h", [0]) * (frames - start - length)
 
 
-def verify_capture(directory, channel_id, track_kind="midi"):
+def edit_lane_index(production, slots, track_kind, device_id):
+    expected = ["instrument", "effect"] if track_kind == "midi" else ["effect"]
+    require([slot.role for slot in slots] == expected and slots[-1].device_id == device_id
+            and not slots[-1].enabled and all(not slot.bypass for slot in slots)
+            and all(slot.enabled for slot in slots[:-1]),
+            "live: expected the selected polarity insert to be disabled at the end of the device chain")
+    lanes = [(index, lane) for index, lane in enumerate(production.get("automation", []))
+             if lane["target"].get("kind") == "deviceControl" and lane["target"].get("deviceId") == device_id]
+    require(len(lanes) == 1, "live: expected one device-control lane for the selected insert")
+    index, lane = lanes[0]
+    require(lane["target"] == {"kind": "deviceControl", "deviceId": device_id, "parameter": "enabled"}
+            and lane["valueType"] == "boolean" and lane["interpolation"] == "step"
+            and lane["points"] == [{"atTick": 0, "value": False}]
+            and type(lane["points"][0]["value"]) is bool,
+            "live: expected a boolean enabled step lane with one false point at tick zero")
+    return index
+
+
+def verify_edit_trace(trace, hashes):
+    rows = trace.get("stages") if isinstance(trace, dict) else None
+    stages = ("undo", *EDIT_STAGES)
+    require(isinstance(rows, list) and len(rows) == len(stages), "device edit trace: wrong stage count")
+    outcomes = ("baseline", "rejected", "rejected", "saved", "saved", "saved")
+    for index, (stage, outcome, row) in enumerate(zip(stages, outcomes, rows, strict=True)):
+        require(isinstance(row, dict) and row.get("stage") == stage and row.get("outcome") == outcome
+                and row.get("projectSha256") == hashes[f"{stage}.ostfp"],
+                f"device edit trace: wrong outcome or ZIP identity at {stage}")
+        revisions = (row.get("projectRevision"), row.get("storageRevision"))
+        require(all(type(value) is int and value >= 0 for value in revisions),
+                f"device edit trace: invalid revision at {stage}")
+        if index:
+            increment = int(outcome == "saved")
+            require(revisions == tuple(value + increment for value in previous),
+                    f"device edit trace: unexpected revision change at {stage}")
+        previous = revisions
+
+
+def verify_capture(directory, channel_id, track_kind="midi", device_edit=None):
     end_tick, frames = CAPTURE_INTERVALS[track_kind]
     channel_kind = "track" if track_kind == "midi" else "audioTrack"
     hashes = {}
@@ -115,13 +155,14 @@ def verify_capture(directory, channel_id, track_kind="midi"):
         return pcm16(capture(name), name, frames)
 
     render_id = None
-    for stage in STAGES:
+    stages = (*STAGES, *EDIT_STAGES) if device_edit is not None else STAGES
+    for stage in stages:
         package = capture(f"{stage}.ostfp")
         project = _open_draft_track_freeze_archive(package, LIMITS)
         inspection = inspect_draft_ostfp_track_freezes(package, LIMITS)
         path = inspection.production_path
         require(path is not None, f"{stage}: no Production Session")
-        frozen = stage in ("frozen", "mixed", "stale", "undo")
+        frozen = stage in ("frozen", "mixed", *RESTORE_STAGES)
         if frozen:
             require(len(inspection.records) == 1, f"{stage}: expected exactly one freeze record")
             record = inspection.records[0]
@@ -141,13 +182,17 @@ def verify_capture(directory, channel_id, track_kind="midi"):
             expected_mixer = production_view(project, path)
             original_manifest, _ = manifest_view(project, path, None)
             original_members = set(project.member_paths)
+            playback = project.inspect_playback_at(0)
             slots = project.inspect_production_device_chain(channel_id)
-            if track_kind == "midi":
+            if device_edit is not None:
+                lane_index = edit_lane_index(expected_mixer, slots, track_kind, device_edit)
+            elif track_kind == "midi":
                 require([slot.role for slot in slots] == ["instrument", "effect"]
                         and all(slot.enabled and not slot.bypass for slot in slots),
                         "live: expected an active instrument followed by one active insert")
             else:
                 require(not slots, "live: audio capture expects an empty device chain")
+            if track_kind == "audio":
                 recording = expected_recording(project, path, expected_mixer, channel_id, frames)
         else:
             require(project.score.original == original_project.score.original, f"{stage}: Score bytes changed")
@@ -162,13 +207,12 @@ def verify_capture(directory, channel_id, track_kind="midi"):
         channel = next((row for row in current["channels"] if row["id"] == channel_id), None)
         require(channel is not None and channel["kind"] == channel_kind and channel["audioChannels"] == 1,
                 f"{stage}: expected a mono {track_kind} track")
-        gain = 0.5 if stage in ("mixed", "stale", "unfrozen", "undo") else 1.0
+        gain = 1.0 if stage in ("live", "frozen") else 0.5
         require(isclose(10 ** (channel["gainDb"] / 20), gain), f"{stage}: wrong saved fader gain")
         if stage == "live":
             original_path = path
             require(not project.production_routing.issues, "live: invalid routing")
-            routes = [edge for edge in project.inspect_playback_at(0).routing.edges
-                      if edge.source_channel_id == channel_id]
+            routes = [edge for edge in playback.routing.edges if edge.source_channel_id == channel_id]
             sends = [edge for edge in routes if edge.kind == "send" and edge.gate == "passes"]
             require(sorted(edge.tap_point or "" for edge in sends) == ["postFader", "preFader"]
                     and len({edge.target_channel_id for edge in sends}) == 1
@@ -186,7 +230,15 @@ def verify_capture(directory, channel_id, track_kind="midi"):
                     "live: expected direct output and a unity bus feeding the same unity master")
         elif stage == "mixed":
             next(row for row in expected_mixer["channels"] if row["id"] == channel_id)["gainDb"] = channel["gainDb"]
-        require(current == expected_mixer, f"{stage}: unexpected Production change")
+        if stage == "compound-edit":
+            edited_mixer = deepcopy(expected_mixer)
+            edited_mixer["automation"][lane_index]["points"][0]["value"] = True
+        live_edit = stage in ("compound-edit", "compound-redo")
+        require(current == (edited_mixer if live_edit else expected_mixer), f"{stage}: unexpected Production change")
+        if live_edit:
+            require(any(device.device_id == device_edit and device.enabled and not device.bypass
+                        for device in project.inspect_playback_at(0).device_states),
+                    f"{stage}: edited insert should be active")
 
         if render_id is not None:
             embedded = project.resolve_resource(path, "productionAsset", render_id).copy_bytes()
@@ -195,9 +247,12 @@ def verify_capture(directory, channel_id, track_kind="midi"):
                 render_samples = pcm16(render_wave, "embedded render", frames)
                 compare(render_samples, source, "frozen embedded render")
             require(embedded == render_wave, f"{stage}: embedded render bytes changed")
-        if stage in ("stale", "undo"):
+        if stage in RESTORE_STAGES:
             require(hashes[f"{stage}.ostfp"] == hashes["mixed.ostfp"],
                     f"{stage}: expected exact bytes of the last successful frozen mixer Save")
+        if stage == "compound-redo":
+            require(hashes["compound-redo.ostfp"] == hashes["compound-edit.ostfp"],
+                    "compound-redo: expected exact bytes of the compound edit Save")
 
         captured = stem(stage, STEMS[0])
         if stage == "live":
@@ -207,11 +262,15 @@ def verify_capture(directory, channel_id, track_kind="midi"):
                 source = recording
                 compare(captured, source, "live original region")
         else:
-            compare(captured, source, f"{stage} pre-fader input")
+            compare(captured, (-sample for sample in source) if live_edit else source, f"{stage} pre-fader input")
         if frozen:
             compare(captured, render_samples, f"{stage} embedded pre-fader render")
         for kind, scale in zip(STEMS[1:], (0.5, 0.5 * gain, 0.5 + 1.5 * gain), strict=True):
+            if live_edit:
+                scale = -scale
             compare(stem(stage, kind), (sample * scale for sample in source), f"{stage} {kind}")
+    if device_edit is not None:
+        verify_edit_trace(json.loads(capture("device-edits.json")), hashes)
     return hashes
 
 
@@ -220,22 +279,25 @@ def main():
     parser.add_argument("directory", type=Path)
     parser.add_argument("--channel", required=True, help="Production channel ID")
     parser.add_argument("--track-kind", choices=CAPTURE_INTERVALS, default="midi")
+    parser.add_argument("--device-edit", metavar="DEVICE_ID", help="also check the frozen source edit profile")
     parser.add_argument("--host-build", required=True)
     parser.add_argument("--evidence", type=Path, required=True)
     args = parser.parse_args()
     if args.evidence.exists():
         parser.error("The evidence file must not already exist.")
     try:
-        hashes = verify_capture(args.directory, args.channel, args.track_kind)
+        hashes = verify_capture(args.directory, args.channel, args.track_kind, args.device_edit)
         with args.evidence.open("x", encoding="utf-8") as output:
-            json.dump({"kind": "OSTF-Track-Freeze-Capture-Check", "captureVersion": 1,
+            json.dump({"kind": "OSTF-Track-Freeze-Capture-Check", "captureVersion": 2 if args.device_edit is not None else 1,
                        "hostBuild": args.host_build, "channelId": args.channel, "trackKind": args.track_kind,
+                       **({"deviceId": args.device_edit} if args.device_edit is not None else {}),
                        "checkerSha256": sha256(Path(__file__).read_bytes()).hexdigest(),
                        "captureSha256": hashes}, output, ensure_ascii=False, indent=2)
             output.write("\n")
     except (OSError, EOFError, ValueError, WaveError, SdkError) as error:
         parser.exit(1, f"{error}\n")
-    print(f"{len(STAGES)} archive checkpoints and {len(STAGES) * len(STEMS)} audio captures checked")
+    count = len(STAGES) + (len(EDIT_STAGES) if args.device_edit is not None else 0)
+    print(f"{count} archive checkpoints and {count * len(STEMS)} audio captures checked")
 
 
 if __name__ == "__main__":

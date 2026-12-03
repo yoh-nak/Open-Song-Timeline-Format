@@ -85,3 +85,5 @@ MIDI 验证工具比对六个 OSTFP 检查点和 24 个 WAV 文件，以核对�
 依赖检查会同时考虑保存的状态与启用、旁路自动化。冻结按渲染区间检查，解冻按实时播放时间线检查。同一 tick 的点同时生效。
 
 参考宿主会拒绝单独编辑冻结轨道源设备的自动化，并可在一个保存修订中完成解冻和编辑。一次撤销即可精确恢复此前的压缩包。 [参考宿主](../../../../../examples/sdk/track-freeze/README.md#edit-a-frozen-track)
+
+扩展采集流程会核对源编辑被拒、合并解冻和编辑、撤销及重做后的归档文件、混音信号与所报告的修订。 [扩展 DAW 采集步骤](../../../../../examples/sdk/track-freeze/README.md#capture-device-edits-while-frozen)

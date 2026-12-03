@@ -256,6 +256,8 @@ Active Portable DSP slots on the target channel are checked for graph mapping an
 
 The JavaScript and Python reference hosts reject source device automation edits while frozen and demonstrate combining unfreeze and source editing in one saved revision with Undo and Redo. The host's operation handlers enforce this edit policy. [Frozen edit reference test](../examples/sdk/track-freeze/README.md#edit-a-frozen-track)
 
+The optional offline capture profile verifies the same edits across 11 OSTFP checkpoints, 44 PCM WAVs and a reported revision trace. The base six-checkpoint profile remains available. Independent DAW capture is pending. [Extended DAW capture](../examples/sdk/track-freeze/README.md#capture-device-edits-while-frozen)
+
 ## Match an audio boundary to the tempo saved in the score
 
 When aligning a waveform with the saved score, pass the original Core bytes to ostfElapsedSourceSampleFrames. At 480 ticks per quarter note, 120.1 BPM and 44,100 Hz, the first tick lasts exactly 55125/1201 sample frames. Rust returns the same fraction from elapsed_sample_frames. If your C++ editor has already changed the tempo in memory, use ostfElapsedSampleFrames on that overview to measure the edited value.

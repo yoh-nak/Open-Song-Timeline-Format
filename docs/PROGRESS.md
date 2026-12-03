@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 実DAW向けの採取検証にフリーズ中の編集を追加
+
+developの2838ec3bから、照合ツールに `--device-edit` を追加した。OSTFP 11段階、WAV 44本、改訂履歴を使い、拒否後に保存状態が変わらないこと、解除と編集が1回で保存されること、Undo・RedoでZIPと信号が復元されることを確認する。従来の6段階の検証も利用できる。MIDI・オーディオの正常系と、改訂・信号・復元ZIPの誤りの検出を含む模擬テスト12件が通過した。実DAWと実プラグインは未検証で、次は対応アダプターから実データを取得する。正式リリースは保留。 [拡張した採取と照合の手順](../examples/sdk/track-freeze/README.md#capture-device-edits-while-frozen)
+
 ## フリーズ中の編集と、解除を伴う編集の保存を照合
 
 developの9dc1f9f5から、Node.jsとPythonの参照ホストで、フリーズ中のフェーダー変更と元のデバイス制御の編集を比較した。フェーダーの変更ではフリーズWAVを維持し、元のデバイス制御だけを変える操作は拒否した。解除と編集を組み合わせた場合は1回の改訂と条件付き保存で反映でき、編集段階で失敗すると保存ZIPと通知の状態が変化しなかった。1回のUndoとRedoで各ZIPを完全に復元した。9段階と拒否2件を両言語で照合した。実DAWは未検証。次は独立DAW用の採取手順に同じ操作を追加する。正式リリースは保留。 [編集と保存の図解](../examples/sdk/track-freeze/README.md#edit-a-frozen-track)

@@ -80,3 +80,5 @@ For a saved active Portable DSP device, staging checks graph mapping and resourc
 The device dependency check combines saved flags with enabled and bypass automation. It covers the render interval for freeze and the live timeline for unfreeze. Points at the same tick are evaluated together.
 
 The reference host rejects a device automation edit on a frozen source and can combine unfreeze and the edit in one saved revision. One Undo restores the exact previous archive. [Reference host](../../../../../examples/sdk/track-freeze/README.md#edit-a-frozen-track)
+
+The extended DAW capture verifies archive bytes, mixer signals and reported revisions after a refused source edit, combined unfreeze and edit, Undo and Redo. [Extended DAW capture](../../../../../examples/sdk/track-freeze/README.md#capture-device-edits-while-frozen)

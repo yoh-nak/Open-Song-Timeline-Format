@@ -253,3 +253,34 @@ python examples/sdk/track-freeze/check-daw-capture.py PATH_TO_AUDIO_CAPTURES --c
 ```
 
 The checker verifies the freeze revision, bound WAV, Score and original members, expected mixer edit, and both send signals and the master across all frames. Independently rounded signals may differ by up to two PCM16 units. It writes SHA-256 identities of the checked files only after every check passes. The adapter is responsible for recording these files from real host operations. The checker tests file consistency and cannot establish capture provenance from the files alone. Its automated tests use synthetic files.
+
+### Capture device edits while frozen
+
+Add `--device-edit DEVICE_ID` to extend either track profile. Configure the selected device as the last insert, a polarity inversion effect with no latency. Start with the device disabled and bypass off. Give it one boolean `deviceControl.enabled` step point set to `false` at tick zero. In this profile the MIDI chain starts with its active instrument and the audio chain contains just the polarity insert.
+
+```mermaid
+flowchart LR
+    Base["undo · saved frozen ZIP"] --> Denied["Device-only edit rejected"]
+    Denied --> Failed["Unfreeze + invalid edit rejected"]
+    Failed --> Edit["Unfreeze + enable insert saved"]
+    Edit --> Undo["One Undo restores frozen ZIP"]
+    Undo --> Redo["One Redo restores edited ZIP"]
+```
+
+Continue after the base procedure's `undo` checkpoint. Capture an OSTFP and the same four WAVs for each additional stage. The extended procedure checks 11 OSTFPs and 44 WAVs in total.
+
+| Additional stage | What to capture |
+|---|---|
+| `edit-denied` | Attempt to enable the insert without unfreezing. Capture the unchanged frozen project. |
+| `compound-failed` | Confirm a combined operation with an invalid lane edit, such as a string in place of the boolean. Capture the unchanged frozen project. |
+| `compound-edit` | Unfreeze and set the existing enabled point to `true` in one operation. Save and capture the live project and its inverted signal. |
+| `compound-undo` | Undo once and save. Capture the restored frozen ZIP and its original signal. |
+| `compound-redo` | Redo once and save. Capture the restored live ZIP and its inverted signal. |
+
+Write `device-edits.json` with a `stages` array starting at `undo`, followed by the five rows above in order. Each row records `stage`, `outcome`, `projectRevision`, `storageRevision` and `projectSha256` for the saved ZIP. Use outcome `baseline` for `undo`, `rejected` for the next two rows and `saved` for the final three. The revision counters may start at any nonnegative integer. Each stays unchanged for a rejection and advances once for each successful operation and Save. The adapter records these revisions and outcomes from the host's actual operations.
+
+```sh
+python examples/sdk/track-freeze/check-daw-capture.py PATH_TO_CAPTURES --channel source --track-kind audio --device-edit polarity --host-build "DAW and adapter build" --evidence edit-verification.json
+```
+
+The checker confirms that the compound edit changes only the existing enabled point and removes the freeze record, while retaining the fader level and render asset. It compares both sends and the master with the expected polarity for every frame. The extended procedure writes evidence version 2 and includes the SHA-256 of the revision trace. The original six-stage procedure continues to produce evidence version 1.
