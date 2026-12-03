@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存失敗と再試行の間に別プロセスの保存が入る場合を検証
+
+developのef9d00bfから、保存記録を意図的に失敗させたあと、再試行前に別プロセスで異なるOSTFPを保存した。Node・Pythonの両ホストで同じ操作IDによる再試行は古い保存改訂のため拒否され、編集中の曲名と音程の表示、先に確定したOSTFPと保存記録が維持された。拒否された操作には保存記録がなかった。Windows VST3で別経路の記録を再生し、拒否後の追加取得がないことを確認した。音声付きOSTFPとCore単体の試験が通過した。第三者DAWは未検証で、正式リリースは保留。次は再試行の競合後に明示的に再読込して先に保存された版を取り込み、その保存改訂から編集を続けられることを検証する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## 競合復旧後の保存記録の書き込み失敗と再試行を検証
 
 developのff243d08から、再読込後の最初の保存で保存記録の書き込みを意図的に失敗させた。Node・Pythonの両ホストで、改訂5の編集中の曲名と音程の表示、改訂4の保存版、先に確定したOSTFPと保存記録が維持された。障害を除いて同じ操作IDで再試行すると、再読込時に取り込んだ保存改訂を条件に一度だけ保存できた。Windows VST3は保存の失敗時も再試行の成功時も追加取得しなかった。C++プローブを再ビルドし、音声付きOSTFPとCore単体が通過した。第三者DAWは未検証で、正式リリースは保留。次は書き込み失敗と再試行の間に別のプロセスが保存した場合、古い改訂の再試行が拒否されることを確認する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

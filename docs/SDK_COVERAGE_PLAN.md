@@ -202,6 +202,8 @@ The hosts then publish a fresh title edit using the existing grant and save agai
 
 The reference also rolls back the first resumed write by failing receipt insertion. The live edit and adopted checkpoint stay intact. An explicit retry with the same operation ID saves once, and neither attempt triggers a native capture.
 
+On a separate WAL checkpoint, an independent Save advances the storage revision between rollback and retry. Both SDKs refuse the stale retry, keep their live title and pitch-only views, and leave the competing OSTFP and its receipt intact. The original operation has no receipt.
+
 Two independent writers also submit the same operation ID, expected storage revision and OSTFP bytes after both announce readiness. The revision advances once and the writers receive the same saved revision. Reusing that ID for different valid OSTFP bytes returns `SDK.IDEMPOTENCY_CONFLICT` in both SDKs and preserves the checkpoint and its receipt.
 
 When the prepared writers instead submit different OSTFP bytes under a new shared operation ID, exactly one save advances the revision. The other fails with the same diagnostic. A receipt lookup with the rejected bytes also fails, and the stored ZIP matches the winning request byte for byte.

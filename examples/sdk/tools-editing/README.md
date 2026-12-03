@@ -165,6 +165,8 @@ After reloading the winning OSTFP, a fresh title edit saves against that checkpo
 
 The first resumed Save trips a fixture trigger during receipt insertion. The probe checks that the working edit stays visible, the saved checkpoint stays intact and there is no receipt for that attempt. After dropping the trigger, retrying the same Save advances the storage revision once.
 
+An alternate replay uses `--wal-sync-retry-conflict`. An independent process saves different OSTFP bytes after the receipt rollback but before the retry. Both SDK hosts report a stale Save, preserve the other writer's stored OSTFP and receipt, and keep the local edit visible without another capture.
+
 The same command starts two prepared save processes from one gate. With an identical operation ID, base revision and proposed OSTFP, both get the same saved revision from a single write. The example then sends different valid OSTFP bytes under that ID from each runtime and verifies `SDK.IDEMPOTENCY_CONFLICT`, exact saved bytes and the original receipt.
 
 With a fresh checkpoint and shared operation ID, the command starts both processes with different OSTFPs. It checks that exactly one save succeeds. The stored ZIP and receipt correspond to the successful request, and the losing bytes are refused during receipt lookup.

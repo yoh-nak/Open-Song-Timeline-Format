@@ -181,6 +181,7 @@ try {
   let walNarrowed;
   let conflictReload;
   let resumedSave;
+  let resumedConflict;
   if (witness.undoOperationId) {
     assert.ok(saving && !witness.interruptSave);
     const editedViews = views;
@@ -300,12 +301,18 @@ try {
     captureWalStage("conflict-local-edit", 2);
     const local = session.exportSnapshot().artifact;
     assert.deepEqual(await local.identify(), localIdentity);
-    const [, receiptJson] = execFileSync(process.execPath,
-      [writer, database, key, after.revision, winnerPath, winnerOperationId],
-      { encoding: "utf8", input: "", timeout: 20_000 }).trim().split(/\r?\n/u);
-    const winnerReceipt = JSON.parse(receiptJson);
-    const winner = await store.read(key);
-    assert.deepEqual(winnerReceipt, { state: "saved", revision: winner.revision });
+    async function saveFromIndependentWriter(previousRevision, source, opId) {
+      const [, receiptJson] = execFileSync(process.execPath,
+        [writer, database, key, previousRevision, source, opId],
+        { encoding: "utf8", input: "", timeout: 20_000 }).trim().split(/\r?\n/u);
+      const current = await store.read(key);
+      const receipt = { state: "saved", revision: current.revision };
+      assert.deepEqual(JSON.parse(receiptJson), receipt);
+      assert.deepEqual(await store.readSaveReceipt(key, previousRevision, current.bytes, opId), receipt);
+      return current;
+    }
+    const winner = await saveFromIndependentWriter(after.revision, winnerPath, winnerOperationId);
+    const winnerReceipt = { state: "saved", revision: winner.revision };
     activeOperationId = operationId;
     const stale = error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT";
     await assert.rejects(session.save(), stale);
@@ -358,18 +365,36 @@ try {
         assert.equal(await store.readSaveReceipt(key, winner.revision, draftBytes, newOperation), undefined);
         captureWalStage("conflict-resumed-save-failed", 5);
       }
-      assert.equal(await session.save(), 5);
-      const resumed = await store.read(key);
-      const resumedArchive = await inspectNativeOstfpCandidate(resumed.bytes.copyBytes(), limits);
-      const resumedAudio = resumedArchive.resolveResource("production.json", "productionAsset", "source-audio");
-      assert.deepEqual(resumedAudio.copyBytes(), audio.copyBytes());
-      assert.deepEqual(await resumed.bytes.identify(), expectedIdentity);
-      assert.deepEqual(await store.readSaveReceipt(key, winner.revision, expectedIdentity, newOperation),
-        { state: "saved", revision: resumed.revision });
-      assert.deepEqual(await store.readSaveReceipt(key, after.revision, winner.bytes, winnerOperationId), winnerReceipt);
-      assert.equal(await store.readSaveReceipt(key, after.revision, localIdentity, operationId), undefined);
-      captureWalStage("conflict-resumed-save", 5);
-      resumedSave = { revision: resumed.revision, packageIdentity: expectedIdentity };
+      if (witness.afterReload.intervening) {
+        const { path, operationId } = witness.afterReload.intervening;
+        const intervening = await saveFromIndependentWriter(winner.revision, path, operationId);
+        const working = session.exportSnapshot().artifact;
+        await assert.rejects(session.save(), stale);
+        assert.equal(session.revision, 5);
+        assert.equal(session.savedRevision, 4);
+        assert.deepEqual(session.exportSnapshot().artifact.copyBytes(), working.copyBytes());
+        const stored = await store.read(key);
+        assert.equal(stored.revision, intervening.revision);
+        assert.deepEqual(stored.bytes.copyBytes(), intervening.bytes.copyBytes());
+        assert.equal(await store.readSaveReceipt(key, winner.revision, working, newOperation), undefined);
+        const rejected = readWalStage("conflict-resumed-retry-denied", 5, subscriptions);
+        assert.deepEqual(rejected.scopes, walTrace.at(-1).scopes);
+        walTrace.push(rejected);
+        resumedConflict = { revision: intervening.revision, packageIdentity: await intervening.bytes.identify() };
+      } else {
+        assert.equal(await session.save(), 5);
+        const resumed = await store.read(key);
+        const resumedArchive = await inspectNativeOstfpCandidate(resumed.bytes.copyBytes(), limits);
+        const resumedAudio = resumedArchive.resolveResource("production.json", "productionAsset", "source-audio");
+        assert.deepEqual(resumedAudio.copyBytes(), audio.copyBytes());
+        assert.deepEqual(await resumed.bytes.identify(), expectedIdentity);
+        assert.deepEqual(await store.readSaveReceipt(key, winner.revision, expectedIdentity, newOperation),
+          { state: "saved", revision: resumed.revision });
+        assert.deepEqual(await store.readSaveReceipt(key, after.revision, winner.bytes, winnerOperationId), winnerReceipt);
+        assert.equal(await store.readSaveReceipt(key, after.revision, localIdentity, operationId), undefined);
+        captureWalStage("conflict-resumed-save", 5);
+        resumedSave = { revision: resumed.revision, packageIdentity: expectedIdentity };
+      }
     }
   }
   if (saving && witness.interruptSave) {
@@ -386,6 +411,7 @@ try {
       currentSave,
       conflictReload,
       resumedSave,
+      resumedConflict,
       saved: witness.mode === "save" ? { revision: after.revision, packageIdentity: await after.bytes.identify() } : undefined,
       restored,
       redone,

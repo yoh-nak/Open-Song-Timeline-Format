@@ -203,7 +203,7 @@ void requestProposal(Vst::IComponent& tool, const std::string& request, const st
 }
 
 void runNative(const char* path, const SavedViews& views, const char* reloadDirectory = nullptr,
-               const char* redoDirectory = nullptr, const char* walDirectory = nullptr) {
+               const char* redoDirectory = nullptr, const char* walDirectory = nullptr, bool retryConflict = false) {
     assert(views.initialHarmony != views.savedHarmony && views.initialHarmony == views.undoneHarmony);
     HMODULE module = LoadLibraryA(path);
     assert(module);
@@ -952,7 +952,7 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                             {"retired-edit-denied", 1, 0}, {"edit", 2, 2}, {"edit-save", 2, 0},
                             {"conflict-local-edit", 3, 3}, {"conflict-save-denied", 3, 0}, {"conflict-reloaded", 4, 4},
                             {"conflict-resumed-edit", 5, 5}, {"conflict-resumed-save-failed", 5, 0},
-                            {"conflict-resumed-save", 5, 0},
+                            {retryConflict ? "conflict-resumed-retry-denied" : "conflict-resumed-save", 5, 0},
                         };
                         for (const auto& next : reopenedStages) {
                             const auto phase = std::string("reopened-") + next.name;
@@ -1050,6 +1050,8 @@ int main(int argc, char** argv) {
         runNative(argv[1], {}, nullptr, argv[2]);
     } else if (argc == 4 && std::string_view(argv[3]) == "--wal-sync") {
         runNative(argv[1], {}, nullptr, nullptr, argv[2]);
+    } else if (argc == 4 && std::string_view(argv[3]) == "--wal-sync-retry-conflict") {
+        runNative(argv[1], {}, nullptr, nullptr, argv[2], true);
     } else if (argc >= 2) {
         assert(argc != 4 || std::string_view(argv[3]) == "--discard-reload");
         runNative(argv[1], argc >= 3 ? readSavedViews(argv[2]) : SavedViews{}, argc == 4 ? argv[2] : nullptr);

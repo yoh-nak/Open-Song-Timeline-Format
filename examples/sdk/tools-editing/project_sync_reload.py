@@ -339,6 +339,7 @@ def reopen_velocity(database, key, witness):
                         stale(lambda: session.read(retired, session.revision))
             conflict_reload = None
             resumed_save = None
+            resumed_conflict = None
             if competing := witness.get("competingSave"):
                 assert saving and witness["testRetiredEdit"]
                 assert session.apply(subscriptions["title"]["id"], 2, "edit-before-wal-conflict",
@@ -347,14 +348,19 @@ def reopen_velocity(database, key, witness):
                 local = session.export_snapshot()[1]
                 identity = competing["localIdentity"]
                 assert local.identify().as_dict() == identity
-                result = run_process(
-                    [competing["node"], competing["writer"], str(database), key, after.revision,
-                     competing["winnerPath"], competing["winnerOperationId"]],
-                    input="", encoding="utf-8", capture_output=True, timeout=20, check=True,
-                )
-                _, receipt_json = result.stdout.strip().splitlines()
-                winner = storage.read(key)
-                assert json.loads(receipt_json) == {"state": "saved", "revision": winner.revision}
+                def save_from_independent_writer(previous_revision, source, operation_id):
+                    result = run_process(
+                        [competing["node"], competing["writer"], str(database), key, previous_revision, source, operation_id],
+                        input="", encoding="utf-8", capture_output=True, timeout=20, check=True,
+                    )
+                    _, receipt_json = result.stdout.strip().splitlines()
+                    current = storage.read(key)
+                    receipt = storage.read_save_receipt(key, previous_revision, current.bytes, operation_id)
+                    assert receipt is not None and receipt.state == "saved" and receipt.revision == current.revision
+                    assert json.loads(receipt_json) == {"state": receipt.state, "revision": receipt.revision}
+                    return current
+
+                winner = save_from_independent_writer(after.revision, competing["winnerPath"], competing["winnerOperationId"])
                 active_operation_id = competing["operationId"]
                 stale(session.save)
                 assert session.saved_revision == 2 and session.export_snapshot()[1] == local
@@ -400,19 +406,35 @@ def reopen_velocity(database, key, witness):
                         assert earlier is not None and earlier.state == "saved" and earlier.revision == winner.revision
                         assert storage.read_save_receipt(key, winner.revision, draft_bytes, active_operation_id) is None
                         capture_wal_stage("conflict-resumed-save-failed", 5)
-                    assert session.save() == 5
-                    resumed = storage.read(key)
-                    resumed_archive = sdk.inspect_native_ostfp_candidate(resumed.bytes.copy_bytes(), LIMITS)
-                    assert resumed_archive.resolve_resource("production.json", "productionAsset", "source-audio") == audio
-                    identity = after_reload["expectedIdentity"]
-                    assert resumed.bytes.identify().as_dict() == identity
-                    receipt = storage.read_save_receipt(key, winner.revision, resumed.bytes, active_operation_id)
-                    assert receipt is not None and receipt.state == "saved" and receipt.revision == resumed.revision
-                    earlier = storage.read_save_receipt(key, after.revision, winner.bytes, competing["winnerOperationId"])
-                    assert earlier is not None and earlier.state == "saved" and earlier.revision == winner.revision
-                    assert storage.read_save_receipt(key, after.revision, local, competing["operationId"]) is None
-                    capture_wal_stage("conflict-resumed-save", 5)
-                    resumed_save = {"revision": resumed.revision, "packageIdentity": identity}
+                    if intervening := after_reload.get("intervening"):
+                        replacement = save_from_independent_writer(
+                            winner.revision, intervening["path"], intervening["operationId"])
+                        working = session.export_snapshot()[1]
+                        stale(session.save)
+                        assert session.revision == 5 and session.saved_revision == 4
+                        assert session.export_snapshot()[1] == working
+                        assert storage.read(key) == replacement
+                        assert storage.read_save_receipt(key, winner.revision, working, active_operation_id) is None
+                        rejected = read_wal_stage("conflict-resumed-retry-denied", 5, subscriptions)
+                        assert rejected["scopes"] == wal_trace[-1]["scopes"]
+                        wal_trace.append(rejected)
+                        resumed_conflict = {
+                            "revision": replacement.revision, "packageIdentity": replacement.bytes.identify().as_dict(),
+                        }
+                    else:
+                        assert session.save() == 5
+                        resumed = storage.read(key)
+                        resumed_archive = sdk.inspect_native_ostfp_candidate(resumed.bytes.copy_bytes(), LIMITS)
+                        assert resumed_archive.resolve_resource("production.json", "productionAsset", "source-audio") == audio
+                        identity = after_reload["expectedIdentity"]
+                        assert resumed.bytes.identify().as_dict() == identity
+                        receipt = storage.read_save_receipt(key, winner.revision, resumed.bytes, active_operation_id)
+                        assert receipt is not None and receipt.state == "saved" and receipt.revision == resumed.revision
+                        earlier = storage.read_save_receipt(key, after.revision, winner.bytes, competing["winnerOperationId"])
+                        assert earlier is not None and earlier.state == "saved" and earlier.revision == winner.revision
+                        assert storage.read_save_receipt(key, after.revision, local, competing["operationId"]) is None
+                        capture_wal_stage("conflict-resumed-save", 5)
+                        resumed_save = {"revision": resumed.revision, "packageIdentity": identity}
             if saving and witness.get("interruptSave"):
                 return None
             return {
@@ -431,6 +453,7 @@ def reopen_velocity(database, key, witness):
                 **({"currentSave": current_save} if current_save is not None else {}),
                 **({"conflictReload": conflict_reload} if conflict_reload is not None else {}),
                 **({"resumedSave": resumed_save} if resumed_save is not None else {}),
+                **({"resumedConflict": resumed_conflict} if resumed_conflict is not None else {}),
             }
         finally:
             session.close()

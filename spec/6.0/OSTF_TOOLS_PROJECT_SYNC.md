@@ -800,6 +800,8 @@ The existing title grant then publishes a fresh edit at project revision 5. The 
 
 The probe injects a receipt-insertion failure on the first resumed Save. The whole transaction rolls back, leaving the adopted OSTFP and its receipt intact. The current edit stays available at project revision 5, and no receipt exists for the failed attempt. Removing the fault and retrying the same operation saves once against the adopted storage revision. Neither attempt announces a new project revision.
 
+On a separate checkpoint, another writer commits after the rollback and before the retry. The original operation still has no receipt. The retry uses its original storage revision and conflicts. The live edit stays at project revision 5, the other writer's OSTFP and receipt remain intact, and neither Tool captures another view.
+
 ```mermaid
 sequenceDiagram
     participant Host as VST3 reference host
@@ -842,8 +844,13 @@ sequenceDiagram
     Title->>Host: Submit a new title edit and save against the adopted storage revision
     Host-->>Title: Publish revision 5, then roll back the first Save on receipt failure
     Host-->>Notes: Publish revision 5 for the existing pitch-only scope
-    Title->>Host: Retry the same Save after clearing the fault
-    Host-->>Title: Record the resumed Save, keep project revision 5
+    alt Storage revision still matches
+        Title->>Host: Retry the same Save after clearing the fault
+        Host-->>Title: Record the resumed Save, keep project revision 5
+    else Another writer commits first
+        Title->>Host: Retry the same Save against the original storage revision
+        Host-->>Title: Refuse the stale Save and keep the local edit
+    end
 ```
 
 ### Verify a queued notice across a subscription change
