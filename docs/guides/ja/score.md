@@ -413,6 +413,8 @@ OSTF Notationには楽譜のパート・段・声部・小節や、音符・休�
 
 適用プレビューで、既存のCoreに再利用できる値、追加できる項目、競合する値を確認できます。 [テンポ取り込みの適用プレビュー](../../../examples/sdk/musicxml-playback/README.md#tempo-import-preview)
 
+プレビュー後に2つの元ファイルが変わっていないことを確認して、単体Coreの候補を生成できます。 [Core候補の生成と再読込](../../../examples/sdk/musicxml-playback/README.md#tempo-import-staging)
+
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
 
 <a id="exchange-plugin-state"></a>

@@ -386,6 +386,8 @@ Use the reference reader to see where an initial playback tempo came from and wh
 
 Preview a tempo import into an existing Core score to see what can be added or reused and where the values conflict. [Tempo import preview](../../../examples/sdk/musicxml-playback/README.md#tempo-import-preview)
 
+Generate a standalone Core candidate after checking both original files against the preview digests. [Generate and reopen a Core candidate](../../../examples/sdk/musicxml-playback/README.md#tempo-import-staging)
+
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
 
 <a id="exchange-plugin-state"></a>

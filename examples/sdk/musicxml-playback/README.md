@@ -110,3 +110,20 @@ flowchart LR
 | MusicXML carrying only a playback tempo | Plan the Core tempo and skip Notation. |
 
 The caller supplies the measure binding. The preview checks its ID and that it is the first measure in its part. Part names, measure labels and array order are never used to infer identity. The preview keeps source provenance, records SHA-256 of both input files, and emits exact decimal strings for the proposed numbers. The JSON describes a plan. Opening the score and simulating insertions are separate verification steps. The command never writes either input or a replacement Core file.
+
+<a id="tempo-import-staging"></a>
+
+## Generate and reopen a Core candidate
+
+Run the staging example from the repository checkout with its Python SDK available. Pass the `sourceSha256` and `baseSha256` from a successful preview, along with the same measure and mark IDs. The command emits the candidate's UTF-8 bytes to standard output.
+
+```sh
+python examples/sdk/musicxml-playback/stage_initial_tempo.py SOURCE.musicxml BASE.ostf \
+  --source-sha256 SOURCE_SHA256 --base-sha256 BASE_SHA256 \
+  --measure-id MEASURE_ID --mark-id NEW_MARK_ID
+python examples/sdk/musicxml-playback/test_tempo_stage.py
+```
+
+Staging checks both original byte sequences, repeats conflict detection, and inserts only the missing items. It writes the BPM and printed tempo as exact JSON decimal tokens. The existing tempo events, notation content and unrelated JSON bytes remain intact. When both values can be reused, the output is the original Core byte sequence.
+
+The command reopens the candidate through the Python SDK before emitting it. A changed source or base produces `source-changed` or `base-changed`, exits with status 2, and leaves standard output empty. The candidate is for a standalone Core score. Project Save, Undo and OSTFP rebuilding are separate operations.

@@ -386,6 +386,8 @@ El lector de referencia indica de dónde procede el tempo inicial y emite un dia
 
 La vista previa de importación muestra qué valores se pueden añadir o reutilizar y cuáles entran en conflicto con el Core existente. [Vista previa de importación de tempo](../../../examples/sdk/musicxml-playback/README.md#tempo-import-preview)
 
+Puedes generar un archivo Core candidato tras cotejar ambos archivos originales con los resúmenes SHA-256 de la vista previa. [Generar y volver a leer el candidato Core](../../../examples/sdk/musicxml-playback/README.md#tempo-import-staging)
+
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
 
 <a id="exchange-plugin-state"></a>

@@ -25,7 +25,7 @@ MusicXMLの冒頭テンポを取り込む前に、記譜の拍単位と付点、
 
 固定5.4のMusicXML Mapping §6が区別する記譜と再生を、Pythonの参照ツールで検証した。規格本文やスキーマに変更を加えず、Coreへの書き込み、一般的な相互変換、原本のプロジェクト内保管は別工程とする。呼び出し側は元のMusicXMLを保持する。 [対応する入力、診断一覧と実行例](../../examples/sdk/musicxml-playback/README.md#initial-tempo-reader)
 
-手作業で用意したCore例では、再生の108.125 BPMを `timeline.tempoChanges[0]` のtick 0に置き、付点四分音符＝90を `notation.marks[0].tempo` に置く。Notationのアンカーは対象小節の先頭を指す。参照プレビューは既存のtick 0と明示指定した記譜小節を照合して、同一値の再利用、未設定への追加、競合を区別する。入力のダイジェストと読み取った根拠を保持し、競合時は部分的な適用案も返さない。既存Coreを書き換える処理は別工程とする。 [適用プレビューと診断](../../examples/sdk/musicxml-playback/README.md#tempo-import-preview)
+手作業で用意したCore例では、再生の108.125 BPMを `timeline.tempoChanges[0]` のtick 0に置き、付点四分音符＝90を `notation.marks[0].tempo` に置く。Notationのアンカーは対象小節の先頭を指す。参照プレビューは既存のtick 0と明示指定した記譜小節を照合して、同一値の再利用、未設定への追加、競合を区別する。候補の生成は、両入力のダイジェストを照合した後に再判定し、追加箇所以外のJSONをバイト単位で保持する。必要な値をすべて再利用できる場合は元のCoreバイトを返す。元のファイルへの保存は別工程とする。 [候補生成と診断](../../examples/sdk/musicxml-playback/README.md#tempo-import-staging)
 
 ## 5.4 Audio Modelの検査範囲
 

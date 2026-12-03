@@ -386,6 +386,8 @@ python examples/sdk/visit-note-window/read.py examples/sdk/visit-note-window/res
 
 导入预览会显示可新增或复用的速度信息，以及与现有 Core 数据冲突的值。 [速度导入预览](../../../examples/sdk/musicxml-playback/README.md#tempo-import-preview)
 
+核对预览记录的两个原始文件摘要后，可以生成独立的 Core 候选文件。 [生成并重新读取 Core 候选文件](../../../examples/sdk/musicxml-playback/README.md#tempo-import-staging)
+
 [MusicXML · Wedge](https://www.w3.org/2021/06/musicxml40/musicxml-reference/examples/wedge-element/) · [MusicXML · Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
 
 <a id="exchange-plugin-state"></a>
