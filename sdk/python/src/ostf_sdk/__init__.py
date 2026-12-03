@@ -403,3 +403,7 @@ __all__ += ["DraftTrackFreezeInspection", "DraftTrackFreezeRecordInspection", "i
 from ._track_freeze import DraftBoundTrackFreeze, DraftOstfpTrackFreezeInspection, inspect_draft_ostfp_track_freezes
 
 __all__ += ["DraftBoundTrackFreeze", "DraftOstfpTrackFreezeInspection", "inspect_draft_ostfp_track_freezes"]
+
+from ._track_freeze import DraftTrackFreezeStaging, stage_draft_track_freeze
+
+__all__ += ["DraftTrackFreezeStaging", "stage_draft_track_freeze"]

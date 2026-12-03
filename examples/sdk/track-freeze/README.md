@@ -62,3 +62,37 @@ Call `inspectDraftOstfpTrackFreezes(archive, limits)` (JavaScript) or `inspect_d
 | `render-length-mismatch` | The actual frame count differs from the rounded-up duration at the render rate. |
 
 The draft API reports render checks only after the corresponding declaration passes. A malformed ZIP or mismatched member hash fails at package inspection. The ordinary package reader continues to use the published shape.
+
+## Stage a render for conditional save
+
+```mermaid
+flowchart LR
+    Current["Current OSTFP bytes"] --> Verify["Check render input SHA-256, channel and duration"]
+    Render["Host-rendered pre-mixer WAVE"] --> Verify
+    Verify --> Candidate["One draft ZIP with WAV, Manifest binding and freeze record"]
+    Candidate --> Host["Host saves conditionally against the original ZIP"]
+```
+
+In JavaScript, call `stageDraftTrackFreeze(source, limits, { channelId, renderAssetId, endTick, inputProjectSha256 }, render)`. In Python:
+
+```python
+from hashlib import sha256
+from pathlib import Path
+from zipfile import ZipFile
+from ostf_sdk import OstfpLimits, stage_draft_track_freeze
+
+path = Path("examples/sdk/mixer-sends/two-sends.ostfp")
+source = path.read_bytes()
+with ZipFile(path) as package:
+    test_render = package.read("assets/phrase.wav")
+staged = stage_draft_track_freeze(
+    source, OstfpLimits(max_archive_bytes=200_000, max_members=16, max_expanded_bytes=200_000),
+    test_render, channel_id="source", render_asset_id="source-freeze", end_tick=3840,
+    input_project_sha256=sha256(source).hexdigest(),
+)
+print(staged.freeze.expected_frame_count)  # 22500
+```
+
+The sample uses an existing fixture WAV to demonstrate staging. Supply your host's pre-mixer render in a production workflow. Use IDs containing ASCII letters, digits, underscores or hyphens. The initial staging path accepts linear projects without saved performance plans, take groups, sidechain routes or Audio Model. The endpoint must cover the selected channel's clips and audio regions. The host checks actual rendering and live dependencies and performs the conditional Save and Undo registration.
+
+Run `python examples/sdk/track-freeze/check-stage.py` to compare the exact archives staged by JavaScript and Python. Its test-only MIDI render is synthetic PCM.

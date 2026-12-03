@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## フリーズ音声を含む草案OSTFPの保存候補を作成
+
+developの38e55655から、TypeScript/JavaScriptとPythonで、ホストが用意したPCM WAVEとフリーズ記録を保存候補のZIPにまとめる処理を追加した。レンダー元ZIPのSHA-256を照合し、スコア・既存のWAV・ミキサー設定を保持する。MIDIとオーディオの候補ZIPは両SDKでバイト単位に一致した。保存候補13ケース、音声付き検査11ケース、宣言検査18ケースが通過した。正式リリースは保留。条件付き保存・再生はホスト側で行う。次は `examples/sdk/track-freeze/check-stage.py` を使い、レンダーと他のチャンネルの記録を維持したまま対象のフリーズを解除する候補を検証する。 [図解と作成例](../examples/sdk/track-freeze/README.md#stage-a-render-for-conditional-save)
+
 ## 草案OSTFPのフリーズ音声とフレーム数を照合
 
 developの8c571e2bから、TypeScript/JavaScriptとPythonに草案OSTFP専用のフリーズ検査APIを追加した。Manifestの明示的な束縛を通じて埋め込みWAVを読み、PCMのチャンネル数・サンプルレート・実フレーム数を照合した。保存済みの小数BPMや途中のテンポ変更から、必要なフレーム数を正確に切り上げて求められる。両SDKで宣言18ケースと音声付き11ケースが通過し、従来の公開リーダーは草案を引き続き拒否した。TypeScriptビルド、両SDKの既存の区間長試験、API索引の照合も通過した。再生やフリーズ・解除の確定は未実装。次は `examples/sdk/track-freeze/check-bound.py` の検査を使い、WAV・Manifestの束縛・フリーズ記録をまとめて保存する処理を検証する。正式リリースは保留。 [図解と検査例](../examples/sdk/track-freeze/README.md#check-an-embedded-render)

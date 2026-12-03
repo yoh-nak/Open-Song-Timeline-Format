@@ -198,13 +198,14 @@
   },
   "trackFreeze": {
     "branch": "develop",
-    "baseCommit": "8c571e2b",
-    "status": "draft-bound-pcm-and-frame-count-inspected",
+    "baseCommit": "38e55655",
+    "status": "draft-freeze-staging-verified",
     "contract": "spec/6.0/TRACK_FREEZE_DRAFT.md",
     "schemaFragment": "spec/6.0/track-freezes.draft-1.schema.json",
     "scope": "Production Session state, verified embedded pre-mixer PCM, reversible atomic freeze/unfreeze and compatibility handling.",
     "verification": "The TypeScript build and 18 shared declaration cases passed. Eleven bound JavaScript/Python cases exercised the Manifest binding, tampered WAV digest, unsupported PCM, frame-count mismatch, decimal ceiling, mid-interval tempo change, stale Score and the published reader's refusal to accept the draft. The existing Source/Performance Tick and bound-frame duration tests passed in JavaScript and Python, as did the API reference index check. The draft reader verifies media and timing within the saved Timeline for supported PCM WAVE; live playback, freeze/unfreeze transactions and independent host interoperability remain unverified.",
-    "next": "Add a draft freeze staging transaction that accepts externally rendered PCM, compares the current ZIP identity with inputProjectSha256, preserves original sources and mixer settings and writes the validated asset, Manifest binding and record atomically. Use the existing reader in examples/sdk/track-freeze/check-bound.py to verify the result. Keep the published readers and package versions unchanged."
+    "stagingVerification": "Thirteen cross-binding staging cases verified byte-identical TypeScript/JavaScript and Python archives for audio and MIDI channels, retention of original sources and the first freeze on a second channel, stale digest refusal, duplicate and unsafe IDs, incomplete or mismatched media, and archive member limits. The 18 declaration and 11 bound-render cases also passed. Rendering, conditional persistence, undo registration, unfreeze and playback remain host or future SDK work.",
+    "next": "Add a draft unfreeze staging operation beside stageDraftTrackFreeze and stage_draft_track_freeze. Compare the original ZIP digest, remove only the selected record, keep the WAV and Manifest binding by default, and verify retained mixer values and other freeze records in examples/sdk/track-freeze/check-stage.py."
   },
   "staticSchemaImages": {
     "branch": "develop",

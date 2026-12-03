@@ -166,6 +166,12 @@ Invalid input digests use `SDK.INVALID_ARGUMENT`, capture bounds use `SDK.RESOUR
 
 The current subset checks embedded RIFF integer PCM WAVE, mono or stereo, at 8, 16, 24 or 32 bits. It compares declaration metadata with the WAVE header and compares actual frames with the ceiling of the exact saved step-tempo duration at the native rate. The interval starts at source tick zero and must fit within the saved Timeline duration. A missing binding, undecodable PCM or timing disagreement is recorded per freeze. An invalid archive or inconsistent Manifest/member hash still fails package inspection. Playback, rendering, reactivation and the continued validity of upstream inputs remain separate. [Run the bound render cases](../examples/sdk/track-freeze/README.md#check-an-embedded-render)
 
+## Stage an externally rendered track freeze
+
+Call `stageDraftTrackFreeze(source, limits, request, render)` in TypeScript/JavaScript or `stage_draft_track_freeze(source, limits, render, *, channel_id, render_asset_id, end_tick, input_project_sha256)` in Python. Pass the current OSTFP snapshot, the input ZIP digest captured for the render, one mixer channel, an unused ASCII render ID, the exclusive Source Tick endpoint and the WAV bytes rendered by the host immediately before the mixer. The result carries the original ZIP, the complete draft output and the reopened freeze inspection.
+
+A mismatched input digest yields `SDK.STALE_ARTIFACT`. An unusable endpoint, occupied ID or already frozen channel yields `SDK.INVALID_ARGUMENT`. Invalid render length or channel count yields `SDK.INVALID_STRUCTURE`. The staged ZIP remains subject to the supplied expanded byte, archive byte and member limits. Apply the complete output only through a conditional host save against the same original input ZIP. [Capabilities, example and limits](../examples/sdk/track-freeze/README.md#stage-a-render-for-conditional-save)
+
 ## Check a WAV delivered with a Core file
 
 Use the byte identity operation on the WAV selected by the host. Compare its SHA-256 with the selected audio resource in the score. The caller chooses the file and interprets an absent digest as unpinned. The Daybreak example also shows two recordings of equal size with different audio.

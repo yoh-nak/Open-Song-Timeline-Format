@@ -4,14 +4,17 @@ from dataclasses import dataclass
 import re
 
 from . import ByteSequence, MAX_SAFE_INTEGER, SdkError
-from ._json import parse_json
+from ._json import (_append_validated_root_array_member, _insert_validated_nested_string,
+                    _replace_validated_nested_string, parse_json)
 from ._package import _open_draft_track_freeze_archive
-from ._zip import OstfpLimits
+from ._zip import OstfpLimits, _write_stored_ostfp
+from ._zip_path import zip_path_key
 from ._generation_exchange import _draft_freeze_frame_counter, _pcm_wave_frames
 
 _FIELDS = {"channelId", "renderAssetId", "endTick", "scoreSha256", "inputProjectSha256"}
 _WHITESPACE = re.compile(r"[\x09-\x0d\x20\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]")
 _SHA256 = re.compile(r"[0-9a-f]{64}")
+_RENDER_ID = re.compile(r"[A-Za-z0-9_-]+")
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,6 +46,13 @@ class DraftOstfpTrackFreezeInspection:
     original: ByteSequence
     production_path: str
     records: tuple[DraftBoundTrackFreeze, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class DraftTrackFreezeStaging:
+    original: ByteSequence
+    output: ByteSequence
+    freeze: DraftBoundTrackFreeze
 
 
 def _id(value):
@@ -183,3 +193,95 @@ def inspect_draft_ostfp_track_freezes(source: bytes, limits: OstfpLimits) -> Dra
                             issues.append("render-length-mismatch")
         records.append(DraftBoundTrackFreeze(declaration, tuple(issues), observed_frames, expected_frames))
     return DraftOstfpTrackFreezeInspection(project.original, path, tuple(records))
+
+
+def stage_draft_track_freeze(
+    source: bytes, limits: OstfpLimits, render: bytes, *, channel_id: str, render_asset_id: str,
+    end_tick: int, input_project_sha256: str,
+) -> DraftTrackFreezeStaging:
+    """Stage an externally rendered PCM WAVE as a draft freeze. The host owns conditional persistence."""
+    if (not _id(channel_id) or not isinstance(render_asset_id, str) or _RENDER_ID.fullmatch(render_asset_id) is None
+            or type(end_tick) is not int or not _positive_integer(end_tick) or not _sha256(input_project_sha256)):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a channel, safe render ID, positive endpoint and input ZIP SHA-256.")
+    wav = ByteSequence.capture(render, limits.max_expanded_bytes)
+    project = _open_draft_track_freeze_archive(source, limits)
+    if project.original.identify().sha256 != input_project_sha256:
+        raise SdkError("SDK.STALE_ARTIFACT", "The input ZIP differs from the render source.")
+    pcm = _pcm_wave_frames(wav)
+    if pcm is None:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected an integer PCM WAVE render.")
+    frame_count, channels, rate = pcm
+    manifest_bytes = project.read_member("manifest.json").copy_bytes()
+    manifest = parse_json(manifest_bytes)
+    production_index = next((index for index, doc in enumerate(manifest["documents"])
+                             if doc["role"] == "productionSession"), None)
+    if production_index is None:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Expected a Production Session member.")
+    path = manifest["documents"][production_index]["path"]
+    production_bytes = project.read_member(path).copy_bytes()
+    production = parse_json(production_bytes)
+    score = parse_json(project.score.original.copy_bytes())
+    score_sha256 = project.score.original.identify().sha256
+    before = inspect_draft_track_freezes(production_bytes, limits.max_expanded_bytes, score_sha256)
+    if any(record.channel_id == channel_id for record in before.records):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Channel is already frozen.")
+    channel = next((row for row in production["channels"] if row["id"] == channel_id), None)
+    if channel is None:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Freeze channel was not declared.")
+    if channel["kind"] not in ("track", "audioTrack") or channel["audioChannels"] != channels:
+        raise SdkError("SDK.INVALID_STRUCTURE", "Render channels must match an eligible mixer channel.")
+    if (any(isinstance(value, list) and value for value in (score.get("performancePlans"), score.get("takeGroups"),
+                                                           production.get("audioTakeGroups"), production.get("sidechainConnections")))
+            or "audioModel" in production):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "This freeze transaction supports linear projects without take selection, sidechains or Audio Model.")
+    regions = [region for region in production.get("audioRegions", []) if region["channelId"] == channel_id]
+    track = next((row for row in score["tracks"] if row["id"] == channel.get("trackId")), {})
+    spans = [(clip.get("start"), clip.get("duration")) for clip in track.get("clips", [])]
+    spans.extend((region.get("startTick"), region.get("durationTicks")) for region in regions)
+    if any((start != 0 and not _positive_integer(start)) or not _positive_integer(duration)
+           or start + duration > end_tick for start, duration in spans):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Freeze endpoint must cover the selected channel's clips or audio regions.")
+    for region in regions:
+        project.resolve_resource(path, "productionAsset", region["sourceAssetId"])
+    if any(slot.enabled and not slot.bypass and slot.state is not None and slot.state.status != "bound"
+           for slot in project.inspect_production_device_chain(channel_id)):
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "An enabled device's saved state is unavailable.")
+    if _draft_freeze_frame_counter(project.score.original)(end_tick, rate) != frame_count:
+        raise SdkError("SDK.INVALID_STRUCTURE", "Render frame count differs from the saved tempo interval.")
+    render_path = f"assets/track-freeze/{render_asset_id}.wav"
+    assets = [*production.get("assets", []), *manifest["assets"], *manifest.get("externalAssets", [])]
+    if (any(asset["id"] == render_asset_id for asset in assets)
+            or any(zip_path_key(member) == zip_path_key(render_path) for member in project.member_paths)):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Render ID or member path already exists.")
+    identity = wav.identify()
+    asset = {"id": render_asset_id, "purpose": "audioSource", "sha256": identity.sha256, "mediaType": "audio/wav"}
+    freeze = {"channelId": channel_id, "renderAssetId": render_asset_id, "endTick": end_tick,
+              "scoreSha256": score_sha256, "inputProjectSha256": input_project_sha256}
+    limit = limits.max_expanded_bytes
+    source_asset = {**asset, "uri": render_path, "byteLength": identity.byte_length,
+                    "audioChannels": channels, "sampleRateHz": rate, "frameCount": frame_count}
+
+    def add_production(data, key, entry):
+        if key not in production:
+            return _insert_validated_nested_string(data, None, "profileVersion", key, [entry], limit)
+        return _append_validated_root_array_member(data, key, entry, limit)
+
+    updated_assets = add_production(production_bytes, "assets", source_asset)
+    updated = add_production(updated_assets.copy_bytes(), "trackFreezes", freeze)
+    next_manifest = _replace_validated_nested_string(manifest_bytes, "documents", "sha256",
+                                                     updated.identify().sha256, limit, index=production_index)
+    next_manifest = _append_validated_root_array_member(next_manifest.copy_bytes(), "assets",
+                                                        {**asset, "path": render_path, "sizeBytes": identity.byte_length}, limit)
+    binding = {"documentPath": path, "resourceId": render_asset_id, "assetId": render_asset_id, "resourceKind": "productionAsset"}
+    next_manifest = _append_validated_root_array_member(next_manifest.copy_bytes(), "bindings", binding, limit)
+    reserved = {"mimetype", "manifest.json", project.score_path}
+    trailing = [(member, updated if member == path else project.read_member(member))
+                for member in project.member_paths if member not in reserved]
+    trailing.append((render_path, wav))
+    staged = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), next_manifest,
+                                project.score.original, trailing, limits)
+    inspected = inspect_draft_ostfp_track_freezes(staged.copy_bytes(), limits)
+    saved = next((row for row in inspected.records if row.declaration.channel_id == channel_id), None)
+    if saved is None or saved.issues or saved.declaration.issues:
+        raise SdkError("SDK.INVALID_STRUCTURE", "Staged freeze failed declaration or render inspection.")
+    return DraftTrackFreezeStaging(project.original, inspected.original, saved)

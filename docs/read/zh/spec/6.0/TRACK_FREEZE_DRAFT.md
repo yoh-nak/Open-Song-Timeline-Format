@@ -70,4 +70,4 @@ flowchart LR
 
 核心、Lite 和发布的生产会议计划不变。此字段需要未来的制作修订,以便读者可以诊断不受支持的播放,而不是沉默地玩源。兼容性出口可以明确表明或表明可听的结果,并报告可逆转编辑损失,或者在出口前明确不冻结,并报告播放变更。保持原始项目在任何路线上。
 
-开发版 SDK 能读取草案声明，并通过 Manifest 找到内嵌的 PCM WAVE。检查 API 根据已保存的速度精确计算时长并向上取整，再与音频的实际帧数核对。播放、渲染以及冻结和解冻事务仍待实现。 [可运行示例](../../../../examples/sdk/track-freeze/README.md#check-an-embedded-render)
+开发版 SDK 能通过 Manifest 查找内嵌的 PCM WAVE，并将实际帧数与按保存速度计算的精确时长核对。SDK 也可以根据宿主提供的 WAV 生成完整的候选 OSTFP。渲染、播放和有条件的保存由宿主负责。SDK 解冻操作仍待实现。 [候选文件示例](../../../../examples/sdk/track-freeze/README.md#stage-a-render-for-conditional-save)
