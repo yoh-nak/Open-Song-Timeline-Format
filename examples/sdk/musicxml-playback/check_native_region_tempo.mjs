@@ -99,7 +99,10 @@ assert.equal(cropCheck.status, "exact");
 const frames = [cropCheck.idealFrameRange.start, cropCheck.idealFrameRange.end]
   .map(point => fraction(BigInt(point.numerator), BigInt(point.denominator)));
 assert.deepEqual(frames, ["4400", "5600"]);
-const [before, after] = await Promise.all(["multiple-before", "multiple-after"].map(observeMultiple));
+const [before, after, staged] = await Promise.all(
+  ["multiple-before", "multiple-after", "multiple-staged"].map(observeMultiple),
+);
+assert.deepEqual(staged, after);
 assert.notEqual(before[0].region.wavSha256, before[1].region.wavSha256);
 assert.notEqual(before[0].region.sampleRateHz, before[1].region.sampleRateHz);
 const multiple = before.map(({ region, timing }, index) => {

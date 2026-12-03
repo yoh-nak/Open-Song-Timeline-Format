@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 複数の録音を確認した記録からOSTFP候補を生成
+
+developの14fced30から、複数録音用の確認記録を使ってOSTFP候補を生成し、全リージョンのチャンネル、位置、ソースフレーム、WAVを開き直して照合した。バイト比較では冒頭BPMと必要な参照ハッシュだけが変わった。実際に生成した候補をJavaScriptでも開き、両チャンネルの結果が別に用意したOSTFPと一致した。MusicXML関連48テストとCLIが通過。次は複数録音の保存競合とUndo・Redoを検証する。実DAWの出音は未検証で、正式リリースは保留。 [複数録音の候補生成](../examples/sdk/musicxml-playback/README.md#multiple-recordings-stage)
+
 ## 複数の録音をまとめて確認済みとして記録
 
 developの1b306d54から、Python参照コマンドで比較結果全体と、元のOSTFP・Core・MusicXML・各WAVのSHA-256を照合する複数録音用の受け入れ記録を追加した。2本目のWAVの1サンプルだけの変更、Manifestだけの保存、記録内のWAV順序の入れ替えを拒否した。MusicXML関連47テスト、CLIでの発行・再検証、両SDKのプレビュー照合が通過。次は確認済みの全録音を照合しながらOSTFP候補を生成する。実DAWの出音は未検証で、正式リリースは保留。 [複数録音の確認と再検証](../examples/sdk/musicxml-playback/README.md#multiple-recordings-acceptance)

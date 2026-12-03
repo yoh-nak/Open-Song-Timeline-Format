@@ -12,8 +12,9 @@ from wave import open as open_wave
 from ostf_sdk import OstfpNativePhase, open_project
 
 from read_initial_tempo import TempoError
-from review_native_region_tempo import review_recordings
+from review_native_region_tempo import accept_native_region_tempo, review_native_region_tempo
 from stage_ostfp_initial_tempo import LIMITS, preview_ostfp_initial_tempo
+from stage_reviewed_native_region_tempo import stage_reviewed_native_region_tempo
 from test_ostfp_tempo_stage import ASSET_PATH, MARK_ID, MEASURE, PRODUCTION_PATH, XML, digest, fixture, stage
 
 
@@ -152,7 +153,10 @@ def check_multiple_recordings(wav):
         label: make_recording_project(bpm, wav, later_tempos=[{"at": 960, "bpm": 144}], overdub_wave=overdub)[0]
         for label, bpm in (("multiple-before", 120), ("multiple-after", 108.125))
     }
-    review = review_recordings(XML, packages["multiple-before"], limits=LIMITS, multiple=True)
+    original = packages["multiple-before"]
+    review = review_native_region_tempo(XML, original, multiple=True)
+    receipt = accept_native_region_tempo(XML, original, review["reviewSha256"], multiple=True)
+    packages["multiple-staged"] = stage_reviewed_native_region_tempo(XML, original, receipt, multiple=True)
     first, second = review["recordings"]
     assert first["region"]["wavSha256"] == digest(wav)
     assert second["region"]["wavSha256"] == digest(overdub) != digest(wav)

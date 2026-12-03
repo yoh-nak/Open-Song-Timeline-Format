@@ -8,7 +8,7 @@ from zipfile import ZipFile
 
 from ostf_sdk import OstfpLimits, SdkError, open_project, replace_candidate_package_title_and_reissue_evidence
 
-from check_native_region_tempo import PLAN_ID, VISIT_ID, make_recording_project, recorded_wav
+from check_native_region_tempo import OVERDUB_RATE, PLAN_ID, VISIT_ID, make_recording_project, recorded_wav
 from read_initial_tempo import TempoError
 from review_native_region_tempo import accept_native_region_tempo, review_native_region_tempo
 from stage_ostfp_initial_tempo import LIMITS
@@ -16,17 +16,13 @@ from stage_reviewed_native_region_tempo import stage_reviewed_native_region_temp
 from test_ostfp_tempo_stage import ASSET_PATH, PRODUCTION_PATH, SCORE_PATH, XML, digest
 
 
-def accept(xml, package):
-    reviewed = review_native_region_tempo(xml, package)
-    return reviewed, accept_native_region_tempo(xml, package, reviewed["reviewSha256"])
+def accept(xml, package, *, multiple=False):
+    reviewed = review_native_region_tempo(xml, package, multiple=multiple)
+    return reviewed, accept_native_region_tempo(xml, package, reviewed["reviewSha256"], multiple=multiple)
 
 
 class ReviewedNativeRegionStageTest(unittest.TestCase):
-    def test_only_tempo_and_required_hash_tokens_change(self):
-        wav = recorded_wav()
-        package, core = make_recording_project(120, wav, later_tempos=[{"at": 960, "bpm": 150}], keep_mark=True)
-        reviewed, receipt = accept(XML, package)
-        candidate = stage_reviewed_native_region_tempo(XML, package, receipt)
+    def assert_only_tempo_and_required_hash_tokens_change(self, package, core, candidate):
         revised = core.replace(b'"bpm": 120', b'"bpm": 108.125', 1)
         with ZipFile(BytesIO(package)) as before, ZipFile(BytesIO(candidate)) as after:
             changed = {SCORE_PATH, PRODUCTION_PATH, "manifest.json"}
@@ -40,6 +36,13 @@ class ReviewedNativeRegionStageTest(unittest.TestCase):
             output_manifest = before.read("manifest.json").replace(digest(core).encode(), digest(revised).encode(), 1)
             output_manifest = output_manifest.replace(digest(original_production).encode(), digest(output_production).encode(), 1)
             self.assertEqual(after.read("manifest.json"), output_manifest)
+
+    def test_only_tempo_and_required_hash_tokens_change(self):
+        wav = recorded_wav()
+        package, core = make_recording_project(120, wav, later_tempos=[{"at": 960, "bpm": 150}], keep_mark=True)
+        reviewed, receipt = accept(XML, package)
+        candidate = stage_reviewed_native_region_tempo(XML, package, receipt)
+        self.assert_only_tempo_and_required_hash_tokens_change(package, core, candidate)
         opened = open_project(candidate, LIMITS)
         self.assertEqual(opened.resolve_resource(PRODUCTION_PATH, "productionAsset", "recorded-audio").copy_bytes(), wav)
         self.assertEqual(opened.read_member(ASSET_PATH).copy_bytes(), wav)
@@ -49,6 +52,23 @@ class ReviewedNativeRegionStageTest(unittest.TestCase):
         actual = review_native_region_tempo(XML, candidate)
         self.assertEqual(actual["before"], reviewed["after"])
         self.assertEqual(actual["region"], reviewed["region"])
+
+    def test_multi_region_candidate_preserves_both_wavs_and_accepted_timing(self):
+        package, core = make_recording_project(120, recorded_wav(), later_tempos=[{"at": 960, "bpm": 144}],
+                                               keep_mark=True, overdub_wave=recorded_wav(OVERDUB_RATE))
+        reviewed, receipt = accept(XML, package, multiple=True)
+        candidate = stage_reviewed_native_region_tempo(XML, package, receipt, multiple=True)
+        self.assert_only_tempo_and_required_hash_tokens_change(package, core, candidate)
+        reopened = review_native_region_tempo(XML, candidate, multiple=True)
+        self.assertEqual(len(reopened["recordings"]), 2)
+        for expected, actual in zip(reviewed["recordings"], reopened["recordings"]):
+            self.assertEqual(actual["before"], expected["after"])
+            self.assertEqual(actual["region"], expected["region"])
+        _, fresh_receipt = accept(XML, candidate, multiple=True)
+        self.assertEqual(stage_reviewed_native_region_tempo(XML, candidate, fresh_receipt, multiple=True), candidate)
+        with self.assertRaises(TempoError) as error:
+            stage_reviewed_native_region_tempo(XML, candidate, receipt, multiple=True)
+        self.assertEqual(error.exception.code, "review-changed")
 
     def test_reopened_recording_matches_the_accepted_silent_tail(self):
         package, _ = make_recording_project(120, recorded_wav())
