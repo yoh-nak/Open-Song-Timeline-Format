@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 音声付きOSTFPの同一性比較を小さな区間に分割
+
+developの59c7aa0bから、TypeScript版の外部セッションが編集・再読込時に行うOSTFPのバイト比較を、最大64 KiBずつに分けた。別々に読み込んだ同一データでは再読込通知が出ず、末尾の1バイトだけ違う編集は確定でき、Undoで元の内容に戻ることを確認した。TypeScriptビルド、対象回帰試験、Windows VST3の音声付きOSTFPとCore単体の参照試験が通過した。公開APIと規格の変更はなく、正式リリースは保留。同期の第三者DAW試験は対応アダプター待ち。 [再読込の実行例](../examples/sdk/daw-extensions/README.md#reload-an-externally-saved-score)
+
 ## 第三者DAWの同期記録を照合するチェッカーを追加
 
 developの21fde66aから、`examples/sdk/tools-editing/check_project_sync.py` を追加した。二つのToolを開くところから、権限変更、旧通知・応答の破棄、保存、Undo/Redo、再読込までの9段階と、保存時・再読込時のOSTFPを照合できる。模擬アダプターを別プロセスで実行するケースを含む4テストが通過した。権限外の情報、旧購読での再取得、保存時の余分な通知、音声改変、Production Sessionの参照不整合を拒否した。第三者DAWでは未実施。対応アダプターが利用でき次第、`check_project_sync.py --vst3 … --host-adapter … --host-build … --evidence …` を使い、実DAWの記録を照合する。正式リリースは保留。 [外部DAWでの検証手順](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)

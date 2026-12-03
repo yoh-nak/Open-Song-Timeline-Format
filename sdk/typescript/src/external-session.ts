@@ -199,8 +199,15 @@ export class ExternalOstfSession {
   #sameBytes(a: ByteSequence, b: ByteSequence): boolean {
     if (a === b) return true;
     if (a.byteLength !== b.byteLength) return false;
-    const right = b.copyBytes();
-    return a.copyBytes().every((byte, index) => byte === right[index]);
+    // Large OSTFPs can include WAV files. Compare exact bytes without copying both archives.
+    const comparisonChunkBytes = 64 * 1024;
+    for (let offset = 0; offset < a.byteLength; offset += comparisonChunkBytes) {
+      const length = Math.min(comparisonChunkBytes, a.byteLength - offset);
+      const left = a.copyRange(offset, length, comparisonChunkBytes);
+      const right = b.copyRange(offset, length, comparisonChunkBytes);
+      if (!left.every((byte, index) => byte === right[index])) return false;
+    }
+    return true;
   }
 
   #requireIdle(): void {

@@ -192,6 +192,8 @@ While replacing the grant, the manager supplies the new edit handlers explicitly
 
 The JavaScript and Python exercises also take a clean session through an external SQLite write. The manager reads the stored score, verifies the same session revision and explicitly reloads it. Participants refresh their permitted views through their existing subscriptions. The next Save uses the reloaded bytes as its expected baseline.
 
+An identical save can be loaded without refreshing subscribers. The TypeScript/JavaScript session compares the exact bytes in chunks of up to 64 KiB when deciding whether a reload or edit changes the artifact. This also applies to OSTFP containing WAV assets.
+
 ```mermaid
 sequenceDiagram
     participant Other as Another writer

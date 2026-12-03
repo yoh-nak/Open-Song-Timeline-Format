@@ -32,6 +32,12 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
+    "boundedArtifactComparison": {
+      "baseCommit": "59c7aa0b",
+      "implementation": "sdk/typescript/src/external-session.ts compares exact artifact bytes in chunks of at most 64 KiB before publishing edits and during clean reload. Published APIs and schema are unchanged.",
+      "verification": "TypeScript build, focused large-artifact regression, Windows VST3 OSTFP comparison with Node and Python and standalone Core smoke passed. The regression checks a fresh snapshot of identical bytes and a change in the last byte across three chunks, without a whole-artifact copy.",
+      "remaining": "Independent DAW verification still needs a compatible real-host adapter. No release."
+    },
     "baseCommit": "0ce7661a",
     "status": "ostfp-velocity-handoff-wal-native-proposal-after-reopen-redo-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
