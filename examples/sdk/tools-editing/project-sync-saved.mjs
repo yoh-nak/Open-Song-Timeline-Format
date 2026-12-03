@@ -576,7 +576,30 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     assert.equal(replacement.notice(newGrant.subscriptionId, 10), undefined);
     const recoveryRequest = join(workspace, "redo-recovery-request.json");
     await writeFile(recoveryRequest, await scaleRequest(winner.bytes, descriptor), { flag: "wx" });
+    let revokedEditCalls = 0;
+    const editable = replacement.join("harmony", new Map([[operation, (item, payload) => {
+      revokedEditCalls++;
+      return edits.get(operation)(item, payload);
+    }]]));
+    const pendingProposal = ByteSequence.capture(callTool(recoveryRequest), limit);
+    const sectionsOnly = replacement.replaceSubscription(editable.subscriptionId, "sections");
+    assert.equal(sectionsOnly.projectRevision, editable.projectRevision);
+    assert.notEqual(sectionsOnly.subscriptionId, editable.subscriptionId);
+    for (const [grant, code] of [[editable, "SDK.STALE_ARTIFACT"], [sectionsOnly, "SDK.INVALID_ARGUMENT"]]) {
+      await assert.rejects(replacement.apply(grant.subscriptionId, grant.projectRevision, "pending-after-reload", operation, pendingProposal),
+        error => error instanceof SdkError && error.diagnostic.code === code);
+      assert.equal(revokedEditCalls, 0);
+      assert.equal(replacement.revision, 10);
+      assert.equal(replacement.savedRevision, 10);
+      assert.deepEqual(replacement.exportSnapshot().artifact.copyBytes(), winner.bytes.copyBytes());
+      assert.equal(replacement.notice(sectionsOnly.subscriptionId, 10), undefined);
+      const storedWinner = await storage.read(storageKey);
+      assert.equal(storedWinner.revision, winner.revision);
+      assert.deepEqual(storedWinner.bytes.copyBytes(), winner.bytes.copyBytes());
+    }
+    replacement.leave(sectionsOnly.subscriptionId);
     const recoveryProposal = ByteSequence.capture(callTool(recoveryRequest), limit);
+    assert.deepEqual(recoveryProposal.copyBytes(), pendingProposal.copyBytes());
     const delayedGrant = replacement.join("harmony");
     const delayedClient = new ProjectSyncClient(delayedGrant);
     assert.equal(await replacement.apply(reloadedGrant.subscriptionId, reloadedGrant.projectRevision,
@@ -626,6 +649,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: exact Undo did not revive the pending proposal; Redo restored both saved checkpoints and scoped views");
     console.log("PASS: an independent writer won after Redo; failed Save and retry preserved the external ZIP and local views");
     console.log("PASS: explicit reload followed by a fresh VST3 proposal saved against the winning token and Undo restored that ZIP");
+    console.log("PASS: retired edit and read-only sections grants rejected the pending native proposal before any edit or write");
     console.log("PASS: both VST3 Tools captured once per committed Redo, reload, edit and Undo, and never during Save or conflict");
     console.log("PASS: delayed and duplicate reload/edit notices caused one capture at the latest revision in both VST3 Tools");
     console.log("PASS: a lagging harmony view stayed pending while the title refreshed, then caught up without another notice");
@@ -635,6 +659,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
       await writeFile(source, artifact.copyBytes(), { flag: "wx" });
       await writeFile(join(workspace, "fresh-scale-proposal.json"), freshProposal.copyBytes(), { flag: "wx" });
       await writeFile(join(workspace, "redo-recovery-proposal.json"), recoveryProposal.copyBytes(), { flag: "wx" });
+      await writeFile(join(workspace, "redo-retired-proposal.json"), pendingProposal.copyBytes(), { flag: "wx" });
       const runner = fileURLToPath(new URL("./project_sync_reload.py", import.meta.url));
       execFileSync(python, [runner, "--native-proposal", source, workspace, process.execPath], { stdio: "inherit", timeout: 35_000 });
       const pythonSaved = ByteSequence.capture(await readFile(join(workspace, "python-reconnected-saved.ostfp")), limit);

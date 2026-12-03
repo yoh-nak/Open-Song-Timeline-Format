@@ -222,6 +222,8 @@ def verify_reconnected_proposal(source, output, node):
     fresh_bytes = (output / "fresh-scale-proposal.json").read_bytes()
     assert fresh_bytes == replacement_bytes
     recovery_bytes = (output / "redo-recovery-proposal.json").read_bytes()
+    pending_proposal = (output / "redo-retired-proposal.json").read_bytes()
+    assert pending_proposal == recovery_bytes
     scale_range = json.loads((output / "reconnected-scale-request.json").read_bytes())["input"]
 
     def harmony(artifact):
@@ -384,6 +386,24 @@ def verify_reconnected_proposal(source, output, node):
             reloaded = replacement.read(new.subscription_id, 10)
             expect_sdk_error("SDK.IDEMPOTENCY_CONFLICT", lambda: apply(reloaded, 10, fresh_bytes))
             assert replacement.notice(new.subscription_id, 10) is None
+            revoked_edit_calls = 0
+
+            def counted_edit(item, payload):
+                nonlocal revoked_edit_calls
+                revoked_edit_calls += 1
+                return edit(item, payload)
+
+            editable = replacement.join("harmony", {"edit-scale": counted_edit})
+            sections_only = replacement.replace_subscription(editable.subscription_id, "sections")
+            assert sections_only.project_revision == editable.project_revision == 10
+            assert sections_only.subscription_id != editable.subscription_id
+            for grant, code in ((editable, "SDK.STALE_ARTIFACT"), (sections_only, "SDK.INVALID_ARGUMENT")):
+                expect_sdk_error(code, lambda: apply(grant, grant.project_revision, pending_proposal, "pending-after-reload"))
+                assert revoked_edit_calls == 0
+                assert replacement.export_snapshot() == (10, winner.bytes) and replacement.saved_revision == 10
+                assert replacement.notice(sections_only.subscription_id, 10) is None
+                assert storage.read(NAMESPACE) == winner
+            replacement.leave(sections_only.subscription_id)
             delayed = replacement.join("harmony")
             delayed_client = sdk.ProjectSyncClient(delayed)
             assert apply(reloaded, reloaded.project_revision, recovery_bytes, "scale-after-conflict-reload") == 11

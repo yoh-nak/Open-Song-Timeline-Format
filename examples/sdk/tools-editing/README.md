@@ -79,6 +79,8 @@ The probe also delivers the scale-edit notice before the queued reload notice. D
 
 The probe pauses the harmony source at the reload revision while the title source advances. One replay lets harmony catch up without another notice. Another revokes the pending attachment and checks that retired notices are dropped before and after connecting the Tool to the sections view recorded from a new SDK subscription at the same revision. The newly attached Tool then reads the sections view at Undo.
 
+The recovery run also holds a native scale proposal while replacing its edit grant with a read-only sections grant. Submitting it through either grant fails before an edit handler runs. A separate authorized request can save the same change.
+
 ## Run a third-party host adapter
 
 Use the Windows build above. Implement a command that receives exactly three trailing arguments after any adapter options: the working project file, the case JSON, and an output directory. The directory is new for each case. Operate on the supplied projects only.

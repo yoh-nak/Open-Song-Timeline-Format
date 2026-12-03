@@ -32,8 +32,8 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "f54b89b6",
-    "status": "ostfp-native-redo-section-grant-verified",
+    "baseCommit": "b245fd6b",
+    "status": "ostfp-native-redo-retired-edit-proposal-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
     "verification": "JavaScript and Python SQLite examples verified explicit reload from the same storage, refusal of unsaved and stale revisions, no-op reload, projection failure preservation, notification of changed views, clearing Undo history, rejection of previously applied proposals and the next conditional save using the reloaded baseline. The native OSTFP conflict and cross-process examples also passed. Native DAW and plain-file save recovery remain open.",
     "ostfpReloadVerification": "JavaScript and Python independently reloaded an audio-bearing OSTFP, saved using the observed SQLite revision, adopted a newer storage revision for identical bytes without a project notice, and retained the local edit and winning package after a competing write. All ZIP member names and contents matched across both bindings for the saved, unsaved and winning artifacts.",
@@ -75,7 +75,8 @@
     "ostfpNativeLaggingHarmonyRecoveryVerification": "With only the harmony source parked at revision 10, the title Tool captured revision 11 while the harmony Tool returned no view and retained its revision-11 minimum after another revision-10 notice. When the source caught up, the harmony Tool captured once without a new notification. Both SDK traces passed.",
     "ostfpNativePendingHarmonyRevocationVerification": "Detached the VST3 harmony Tool with revision 11 pending. The retired source refused reads after catching up, and the router rejected queued notices before and after the Tool attached to a new title view of the same revision. The other title attachment kept its capture count and both active attachments received Undo.",
     "ostfpNativeSectionGrantRecoveryVerification": "JavaScript and Python issued a replacement sections grant at project revision 11. Both hosts rejected old subscription reads and the clients ignored the queued harmony notice and reply. Both native replays read the recorded sections view and advanced it at Undo revision 12 while the title Tool kept its subscription.",
-    "next": "Extend the same recovery replay with an uncommitted edit proposal bound to the retired editable harmony grant. Assert the host rejects it before invoking the mutator and keeps the section grant read-only."
+    "ostfpNativeRetiredEditProposalVerification": "At recovery revision 10, replaced an editable harmony grant after a native proposal had been captured. Both hosts rejected the retired grant and its read-only sections replacement before invoking the edit handler. The saved artifact and revision, working artifact, and notices stayed intact. A separate request under the authorized grant then saved successfully.",
+    "next": "At the restored OSTFP checkpoint, verify that a failed scope replacement leaves the existing edit grant and pending native proposal usable. Save the accepted proposal once and restore the exact checkpoint with Undo in both SDKs."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",

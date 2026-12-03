@@ -387,6 +387,8 @@ In another replay, the harmony source remains at revision 10 while the title sou
 
 The replay also removes the harmony attachment while its read is pending. The retired source refuses a read even after it catches up. Both SDK hosts provision a sections subscription at the same project revision 11 and record its view for the new attachment. The host refuses reads under the old subscription and the clients disregard its queued notice and response. The native router drops queued revision-10 and revision-11 notices from the old attachment. Undo still updates the sections and the existing title views at revision 12.
 
+The references also exercise edit authorization at revision 10, before the recovery scale edit. A VST3 scale proposal is pending when its editable harmony grant is replaced with a read-only sections grant. Both hosts reject the old subscription and reject an edit submitted through the read-only subscription. The edit handler stays uncalled, the artifacts remain intact and no notice is published. The host requests the scale again under an authorized grant before applying it.
+
 ```mermaid
 sequenceDiagram
     participant Host as OSTF host
@@ -443,6 +445,20 @@ sequenceDiagram
     Harmony->>Host: Read the sections from the new grant
     Host-->>Harmony: Notify Undo at revision 12 under the new grant
     Host-->>Title: Notify Undo at revision 12 under the existing grant
+```
+
+```mermaid
+sequenceDiagram
+    participant Host as OSTF host
+    participant Tool as VST3 Tool
+    Host->>Tool: Request scale proposal under editable harmony grant
+    Tool-->>Host: Pending scale proposal for revision 10
+    Note over Host: Replace harmony grant with read-only sections at revision 10
+    Tool->>Host: Submit captured proposal
+    Host-->>Tool: Reject expired grant before edit handler
+    Tool->>Host: Submit edit through the sections grant
+    Host-->>Tool: Reject operation without edit permission
+    Host->>Tool: Request a fresh proposal under an authorized grant
 ```
 
 ### Verify a queued notice across a subscription change
