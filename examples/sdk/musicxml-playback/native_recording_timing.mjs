@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { inspectPcmWave } from "../../../sdk/typescript/dist/generation_exchange.js";
+import { scopedDecimalReader } from "../../../sdk/typescript/dist/json.js";
 
 export function fraction(numerator, denominator) {
   let a = numerator, b = denominator;
@@ -52,4 +54,32 @@ export function recordingTiming(clock, region, slice, sampleRateHz) {
     sourceDurationSeconds: fraction(available, secondsDen),
     silentTailSeconds: fraction(idealFrames - available, secondsDen),
   };
+}
+
+export async function inspectRecordingTimings(project, path) {
+  const production = JSON.parse(Buffer.from(project.readMember(path).copyBytes()));
+  const clock = scopedDecimalReader(project.score.original.copyBytes());
+  const { slices } = project.inspectAudioVisit("soundcheck", "first-visit", 1000);
+  assert.equal(slices.length, production.audioRegions.length);
+
+  return Promise.all(production.audioRegions.map(async region => {
+    const asset = production.assets.find(asset => asset.id === region.sourceAssetId);
+    const slice = slices.find(slice => slice.regionId === region.id);
+    assert.ok(asset && slice);
+    const audio = await project.resolveResource(path, "productionAsset", slice.assetId);
+    const wave = inspectPcmWave(audio);
+    assert.ok(wave);
+    assert.equal(wave.sampleRate, asset.sampleRateHz);
+    assert.equal(wave.channels, asset.audioChannels);
+    assert.equal(wave.frameCount, asset.frameCount);
+    assert.ok(region.sourceStartFrame + region.sourceFrameCount <= wave.frameCount);
+    return {
+      region: {
+        id: region.id, channelId: region.channelId, sourceTicks: [slice.startTick, slice.endTick],
+        sourceWindow: [slice.phase.sourceStartFrame, slice.phase.sourceStartFrame + slice.phase.sourceFrameCount],
+        sampleRateHz: wave.sampleRate, wavSha256: (await audio.identify()).sha256,
+      },
+      timing: recordingTiming(clock, region, slice, wave.sampleRate),
+    };
+  }));
 }

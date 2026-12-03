@@ -6,8 +6,7 @@ import {
   ByteSequence, ExternalOstfSession, SdkError, inspectNativeCoreCandidate,
   openProject, readCoreNoteWindow, replaceCandidateCoreTitle, replaceCandidatePackageTitleAndReissueEvidence,
 } from "../../../sdk/typescript/dist/index.js";
-import { scopedDecimalReader } from "../../../sdk/typescript/dist/json.js";
-import { fraction, recordingTiming } from "./native_recording_timing.mjs";
+import { fraction, inspectRecordingTimings } from "./native_recording_timing.mjs";
 import { SqliteEfficientCheckpointStorage } from "../../../sdk/typescript/storage/sqlite.mjs";
 
 const limit = 8 * 1024 * 1024;
@@ -15,7 +14,8 @@ const key = "tempo-import";
 const operation = "import-opening-tempo";
 const title = "Title saved by the other editor";
 const directory = process.argv[2];
-const reviewed = process.argv[3] === "--reviewed-ostfp";
+const multiple = process.argv[3] === "--reviewed-recordings-ostfp";
+const reviewed = multiple || process.argv[3] === "--reviewed-ostfp";
 const packaged = reviewed || process.argv[3] === "--ostfp";
 const limits = { maxArchiveBytes: limit, maxExpandedBytes: limit, maxMembers: 32 };
 const encode = value => ByteSequence.capture(Buffer.from(JSON.stringify(value)), limit);
@@ -40,18 +40,15 @@ function checkedCore(artifact) {
 async function packageViewer(seed) {
   const original = await openProject(seed.copyBytes(), limits);
   const originalManifest = decode(original.readMember("manifest.json"));
-  const wave = original.readMember("audio/source.wav").copyBytes();
+  const waves = new Map(originalManifest.assets.map(({ path }) => [path, original.readMember(path).copyBytes()]));
   return async artifact => {
     const reopened = await openProject(artifact.copyBytes(), limits);
     const manifest = decode(reopened.readMember("manifest.json"));
     const production = reopened.readMember("mix/routing.json");
-    const audio = reviewed
-      ? await reopened.resolveResource("mix/routing.json", "productionAsset", "recorded-audio")
-      : await reopened.resolveResource(reopened.scorePath, "coreResource", "raw-audio");
-    const [scoreSha, productionSha, wavSha] = await Promise.all([
-      reopened.score.original.identify(), production.identify(), audio.identify(),
+    const [scoreSha, productionSha] = await Promise.all([
+      reopened.score.original.identify(), production.identify(),
     ]);
-    assert.deepEqual(audio.copyBytes(), wave);
+    for (const [path, bytes] of waves) assert.deepEqual(reopened.readMember(path).copyBytes(), bytes);
     assert.deepEqual(manifest.assets, originalManifest.assets);
     assert.deepEqual(manifest.bindings, originalManifest.bindings);
     assert.equal(manifest.score.sha256, scoreSha.sha256);
@@ -63,15 +60,20 @@ async function packageViewer(seed) {
     const routes = routing.edges.map(edge => [edge.kind, edge.sourceChannelId, edge.targetChannelId, edge.enabled]);
     const expectedRoutes = [["output", "flute-channel", "master", true]];
     if (reviewed) expectedRoutes.push(["output", "recording", "master", true]);
+    if (multiple) expectedRoutes.push(["output", "overdub", "master", true]);
     assert.deepEqual(routes, expectedRoutes);
     const score = checkedCore(reopened.score.original);
     const view = tempoView(score, manifest.title);
     if (reviewed) {
-      const { audioRegions: [region], assets: [asset] } = decode(production);
-      const [slice] = reopened.inspectAudioVisit("soundcheck", "first-visit", 1000).slices;
-      const clock = scopedDecimalReader(reopened.score.original.copyBytes());
-      return { ...view, recording: recordingTiming(clock, region, slice, asset.sampleRateHz), wavSha256: wavSha.sha256 };
+      const recordings = await inspectRecordingTimings(reopened, "mix/routing.json");
+      assert.equal(recordings.length, multiple ? 2 : 1);
+      if (multiple) return { ...view, recordings };
+      const [{ region, timing }] = recordings;
+      return { ...view, recording: timing, wavSha256: region.wavSha256 };
     }
+    const audio = await reopened.resolveResource(reopened.scorePath, "coreResource", "raw-audio");
+    assert.deepEqual(audio.copyBytes(), waves.get("audio/source.wav"));
+    const wavSha = await audio.identify();
     return { ...view,
       scoreSha256: scoreSha.sha256, productionSha256: productionSha.sha256, wavSha256: wavSha.sha256, routes };
   };
@@ -95,31 +97,37 @@ async function verifyReviewedInputs(proposals, seed, winner, inspectView) {
     const { review, acceptance } = decisions[name];
     const { reviewSha256, ...payload } = review;
     const candidate = proposals.get(name).output;
-    const [baseView, outputView, project, edited, calculated] = await Promise.all([
-      inspectView(base), inspectView(candidate), openProject(base.copyBytes(), limits), openProject(candidate.copyBytes(), limits),
+    const [baseView, outputView, project, calculated] = await Promise.all([
+      inspectView(base), inspectView(candidate), openProject(base.copyBytes(), limits),
       encode(sortedRecord(payload)).identify(),
     ]);
     assert.equal(calculated.sha256, reviewSha256);
     assert.equal(review.packageSha256, proposals.get(name).base.sha256);
     assert.equal(review.baseSha256, (await project.score.original.identify()).sha256);
     assert.equal(review.sourceSha256, sourceIdentity.sha256);
-    for (const archive of [project, edited]) {
-      const production = decode(archive.readMember("mix/routing.json"));
-      const [region] = production.audioRegions;
-      assert.deepEqual(review.region, {
-        id: region.id, sourceTicks: [region.startTick, region.startTick + region.durationTicks],
-        sourceWindow: [region.sourceStartFrame, region.sourceStartFrame + region.sourceFrameCount],
-        sampleRateHz: production.assets[0].sampleRateHz, wavSha256: baseView.wavSha256,
-      });
-    }
     assert.equal(review.tempo.beforeQuarterBpm, fraction(BigInt(baseView.tempoChanges[0].bpm * 1000), 1000n));
     assert.equal(review.tempo.afterQuarterBpm, fraction(BigInt(outputView.tempoChanges[0].bpm * 1000), 1000n));
-    assert.deepEqual(review.before, baseView.recording);
-    assert.deepEqual(review.after, outputView.recording);
+    if (multiple) {
+      assert.deepEqual(baseView.recordings, review.recordings.map(({ region, before }) => ({ region, timing: before })));
+      assert.deepEqual(outputView.recordings, review.recordings.map(({ region, after }) => ({ region, timing: after })));
+    } else {
+      const edited = await openProject(candidate.copyBytes(), limits);
+      for (const archive of [project, edited]) {
+        const [{ region }] = await inspectRecordingTimings(archive, "mix/routing.json");
+        const { channelId, ...singleRegion } = region;
+        assert.deepEqual(review.region, singleRegion);
+      }
+      assert.deepEqual(review.before, baseView.recording);
+      assert.deepEqual(review.after, outputView.recording);
+    }
+    const audio = multiple
+      ? { recordingWavSha256: review.recordings.map(({ region }) => region.wavSha256) }
+      : { wavSha256: review.region.wavSha256 };
     assert.deepEqual(acceptance, {
-      kind: "OSTF-Native-Region-Tempo-Review-Acceptance", version: "1", decision: "accept-reviewed-timing",
+      kind: multiple ? "OSTF-Native-Recordings-Tempo-Review-Acceptance" : "OSTF-Native-Region-Tempo-Review-Acceptance",
+      version: "1", decision: "accept-reviewed-timing",
       packageSha256: review.packageSha256, baseSha256: review.baseSha256, sourceSha256: review.sourceSha256,
-      wavSha256: review.region.wavSha256, reviewSha256,
+      ...audio, reviewSha256,
     });
   }
   assert.notEqual(decisions["before-conflict"].acceptance.reviewSha256, decisions["after-conflict"].acceptance.reviewSha256);

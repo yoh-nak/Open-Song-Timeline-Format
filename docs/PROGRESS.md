@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 複数録音のテンポ変更で保存競合とUndo・Redoを照合
+
+developの3166c6cfから、2本のWAVが入ったOSTFPで別の編集者がManifestを先に保存するケースを両言語で再現した。同梱Coreが同じでも古い確認記録は失効し、再確認した候補だけを保存できた。Undo・Redo後のOSTFPが各時点のZIPとバイト単位で一致し、両チャンネルの録音位置、WAV、後続テンポと記譜のテンポ記号を保持した。PythonとJavaScriptは相手側のSQLiteの保存記録も照合した。MusicXML関連48テストが通過。次は競合相手が2本目のWAVだけを差し替えるケースを確認する。実DAWは未検証で、正式リリースは保留。 [複数録音の保存と復元](../examples/sdk/musicxml-playback/README.md#multiple-recordings-save)
+
 ## 複数の録音を確認した記録からOSTFP候補を生成
 
 developの14fced30から、複数録音用の確認記録を使ってOSTFP候補を生成し、全リージョンのチャンネル、位置、ソースフレーム、WAVを開き直して照合した。バイト比較では冒頭BPMと必要な参照ハッシュだけが変わった。実際に生成した候補をJavaScriptでも開き、両チャンネルの結果が別に用意したOSTFPと一致した。MusicXML関連48テストとCLIが通過。次は複数録音の保存競合とUndo・Redoを検証する。実DAWの出音は未検証で、正式リリースは保留。 [複数録音の候補生成](../examples/sdk/musicxml-playback/README.md#multiple-recordings-stage)

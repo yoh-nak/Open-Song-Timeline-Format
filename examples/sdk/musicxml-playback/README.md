@@ -418,6 +418,32 @@ The version-1 record uses the kind `OSTF-Native-Recordings-Tempo-Review-Acceptan
 python examples/sdk/musicxml-playback/stage_reviewed_native_region_tempo.py tempo.musicxml song.ostfp accepted.json --all-recordings > candidate.ostfp
 ```
 
-Redirect the binary output to a separate file using a shell that preserves native command bytes. The staging command checks the receipt, updates the initial playback BPM and required digests, then reopens the candidate to check the accepted timing for every region. The fixture preserves both WAVs and the written tempo mark byte for byte. Conditional Save and Undo for the multi-recording case remain pending.
+Redirect the binary output to a separate file using a shell that preserves native command bytes. The staging command checks the receipt, updates the initial playback BPM and required digests, then reopens the candidate to check the accepted timing for every region. The fixture preserves both WAVs and the written tempo mark byte for byte.
 
-複数録音用の受け入れ記録から、別ファイルとして候補を出力します。候補を開き直し、確認済みの全リージョンのタイミングとWAVを照合します。元のOSTFPへの条件付き保存とUndoは、複数録音では未検証です。
+複数録音用の受け入れ記録から、別ファイルとして候補を出力します。候補を開き直し、確認済みの全リージョンのタイミングとWAVを照合します。
+
+<a id="multiple-recordings-save"></a>
+
+## Save the tempo change and restore both recordings
+
+```sh
+python examples/sdk/musicxml-playback/check_reviewed_native_region_tempo_save.py --all-recordings --compare-javascript
+```
+
+```mermaid
+sequenceDiagram
+    participant Editor
+    participant Peer
+    participant SQLite
+    Peer->>SQLite: Save the new Manifest title
+    Editor->>SQLite: Try to save the older candidate
+    SQLite-->>Editor: Reject the older package revision
+    Editor->>Editor: Review both recordings and accept again
+    Editor->>SQLite: Save the candidate from the new revision
+    Editor->>SQLite: Undo to the peer's exact OSTFP
+    Editor->>SQLite: Redo to the accepted OSTFP
+```
+
+The Python and JavaScript hosts keep the same two WAVs and the later tempo event. The 11,025 Hz overdub starts at `3169/2076` s after Save, returns to `17/12` s on Undo and moves forward again on Redo. Its source endpoint remains frame 5000 and its silent tail remains `95/1764` s. The hosts compare the complete ZIP at each saved revision, plus the successful and refused Save receipts.
+
+別の編集者が先に曲名を保存した場合は、両方の録音を再確認してからテンポ変更を保存します。Undoでは相手の曲名と変更前の再生位置が復元され、Redoでは確認済みの位置に戻ります。実DAWでの出音は未検証です。

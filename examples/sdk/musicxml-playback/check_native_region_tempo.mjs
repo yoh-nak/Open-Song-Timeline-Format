@@ -3,9 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { openProject } from "../../../sdk/typescript/dist/index.js";
-import { inspectPcmWave } from "../../../sdk/typescript/dist/generation_exchange.js";
-import { scopedDecimalReader } from "../../../sdk/typescript/dist/json.js";
-import { fraction, recordingTiming } from "./native_recording_timing.mjs";
+import { fraction, inspectRecordingTimings } from "./native_recording_timing.mjs";
 
 const limits = { maxArchiveBytes: 65536, maxExpandedBytes: 65536, maxMembers: 16 };
 const decode = artifact => JSON.parse(Buffer.from(artifact.copyBytes()));
@@ -61,33 +59,9 @@ async function observe(label) {
 
 async function observeMultiple(label) {
   const project = await openProject(await readFile(join(directory, label + ".ostfp")), limits);
-  const path = "mix/routing.json";
-  const production = decode(project.readMember(path));
-  const clock = scopedDecimalReader(project.score.original.copyBytes());
-  const { slices } = project.inspectAudioVisit("soundcheck", "first-visit", 1000);
-  assert.equal(slices.length, production.audioRegions.length);
-  assert.equal(slices.length, 2);
-
-  return Promise.all(production.audioRegions.map(async region => {
-    const asset = production.assets.find(asset => asset.id === region.sourceAssetId);
-    const slice = slices.find(slice => slice.regionId === region.id);
-    assert.ok(asset && slice);
-    const audio = await project.resolveResource(path, "productionAsset", slice.assetId);
-    const wave = inspectPcmWave(audio);
-    assert.ok(wave);
-    assert.equal(wave.sampleRate, asset.sampleRateHz);
-    assert.equal(wave.channels, asset.audioChannels);
-    assert.equal(wave.frameCount, asset.frameCount);
-    assert.ok(region.sourceStartFrame + region.sourceFrameCount <= wave.frameCount);
-    return {
-      region: {
-        id: region.id, channelId: region.channelId, sourceTicks: [slice.startTick, slice.endTick],
-        sourceWindow: [slice.phase.sourceStartFrame, slice.phase.sourceStartFrame + slice.phase.sourceFrameCount],
-        sampleRateHz: wave.sampleRate, wavSha256: (await audio.identify()).sha256,
-      },
-      timing: recordingTiming(clock, region, slice, wave.sampleRate),
-    };
-  }));
+  const recordings = await inspectRecordingTimings(project, "mix/routing.json");
+  assert.equal(recordings.length, 2);
+  return recordings;
 }
 
 const [original, slower, decimal] = await Promise.all(["original", "slower", "decimal"].map(observe));

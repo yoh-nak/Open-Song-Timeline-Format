@@ -36,7 +36,7 @@ WindowsのWALモード参照試験では、ベロシティ保存後の再読込�
 
 MIDI 2.0、表現制御、DAWproject、MusicXML、楽譜記号、プラグイン状態を6枚で図示した。楽譜記号を保持し、再生値の生成過程を記録する変換設計を追加した。
 
-MusicXML 4.0のサンプルで3種類の記号を照合し、単体Coreと静的ルーティングのOSTFPの条件付き保存を両SDKで検証した。単一のネイティブ録音についても、リージョンの途中に後続テンポの切り替えを置き、PythonとJavaScriptでフレーム積分、競合後の再適用、Undo・Redoと保存記録を照合した。複数録音の確認記録から生成したOSTFP候補は、異なるWAVをバインドした2チャンネルでJavaScriptのネイティブVisitと照合した。次は複数録音の候補を条件付き保存に接続し、保存競合、Undo・Redo、バイト一致を検証する。 [複数録音の候補生成](../examples/sdk/musicxml-playback/README.md#multiple-recordings-stage)
+MusicXML 4.0のサンプルで3種類の記号を照合し、単体Coreと静的ルーティングのOSTFPの条件付き保存を両SDKで検証した。単一のネイティブ録音と異なるWAVを持つ複数録音の両方で、録音途中の後続テンポ、保存競合、再適用、Undo・Redo、SQLiteの保存記録をPythonとJavaScriptで照合した。次は競合相手が2本目のWAVを差し替えた場合に、再確認とUndoが新しいWAVを維持することを検証する。 [複数録音の保存と復元](../examples/sdk/musicxml-playback/README.md#multiple-recordings-save)
 
 [変換と再生の設計](guides/ja/score.md#format-exchange)
 
