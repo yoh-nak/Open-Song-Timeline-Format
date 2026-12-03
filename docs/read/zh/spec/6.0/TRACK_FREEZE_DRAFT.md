@@ -76,4 +76,4 @@ Node.js 和 Python 参考宿主通过 SQLite 保存并重新打开 OSTFP。发�
 
 MIDI 参考宿主使用测试乐器和插入效果，对比冻结前后的 36 万个 PCM 帧。冻结时降低推子，推子后发送随之降低，推子前发送保持原电平。解冻会恢复乐器和插入效果，并保留新的推子电平。两个 SDK 均可读取已保存的发送取样点。实际 DAW 和插件的播放尚待验证。 [信号流程和测量结果](../../../../../examples/sdk/track-freeze/README.md#follow-a-midi-freeze-through-two-sends)
 
-MIDI 验证工具比对六个 OSTFP 检查点和 24 个 WAV 文件，以核对保存状态和信号路径。自动测试使用模拟采集文件。实际验证需要 DAW 适配器导出混音信号和项目操作结果。 [采集和验证步骤](../../../../../examples/sdk/track-freeze/README.md#check-a-daw-capture)
+MIDI 验证工具比对六个 OSTFP 检查点和 24 个 WAV 文件，以核对保存状态和信号路径。自动测试使用模拟采集文件。实际验证需要 DAW 适配器导出混音信号和项目操作结果。 验证工具也支持单个原生音频片段。它解析原始 WAV，按保存的素材起点和时间线位置还原音频，并与采集信号及冻结 WAV 比对。 [采集和验证步骤](../../../../../examples/sdk/track-freeze/README.md#check-a-daw-capture)

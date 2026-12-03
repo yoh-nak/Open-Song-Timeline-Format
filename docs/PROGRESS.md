@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## オーディオトラックのフリーズで元のWAVと配置を照合
+
+developのfcc5fb8cから、実DAW向けの照合ツールに単一オーディオリージョンの検証を追加した。Manifestから元の録音WAVを解決し、素材内の開始フレームと曲上の開始tickを別々に反映した22,500フレームを、採取した信号とフリーズWAVに照合する。模擬データでは、素材フレーム1500からの音をタイムラインのフレーム3750へ配置し、前後が無音になることを確認した。誤った素材開始位置や解除時のリージョン変更を検出する。実DAWのMIDI・オーディオ両トラックの採取には対応アダプターが必要。正式リリースは保留。 [設定と再現手順](../examples/sdk/track-freeze/README.md#check-a-daw-capture)
+
 ## 実DAWのMIDIフリーズ計測を照合する手順を追加
 
 developの4f6583f1から、外部ホストが出力したOSTFPの6段階とWAVの24本を比較するツールを追加した。元のスコアと素材、フリーズWAV、プリとポストのセンド、マスターの信号を照合する。古い改訂を使った解除の後と、現在の改訂で解除してUndoした後のZIPは、フェーダー変更を確定したZIPと完全一致することを確認する。模擬データ4件で、正常時の証拠記録と、ZIPの変更・センドの取り違え・二重再生の検出を確認した。実DAWと実プラグインは未検証で、次は対応アダプターで出力を採取し、同ツールを実データに適用する。正式リリースは保留。 [採取と照合の手順](../examples/sdk/track-freeze/README.md#check-a-daw-capture)

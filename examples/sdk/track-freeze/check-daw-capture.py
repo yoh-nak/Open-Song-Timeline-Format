@@ -7,7 +7,6 @@ from io import BytesIO
 import json
 from math import isclose
 from pathlib import Path
-import sys
 from wave import Error as WaveError, open as open_wave
 
 from ostf_sdk import OstfpLimits, SdkError, inspect_draft_ostfp_track_freezes
@@ -17,7 +16,8 @@ LIMIT = 2_000_000
 LIMITS = OstfpLimits(max_archive_bytes=LIMIT, max_expanded_bytes=LIMIT, max_members=32)
 STAGES = ("live", "frozen", "mixed", "stale", "unfrozen", "undo")
 STEMS = ("pre-fader", "pre-send", "post-send", "master")
-RATE, FRAMES, END_TICK = 12000, 360000, 61440
+RATE = 12000
+CAPTURE_INTERVALS = {"midi": (61440, 360000), "audio": (3840, 22500)}
 TOLERANCE = 2  # PCM16 units, allowing independent quantization at each capture point.
 
 
@@ -33,14 +33,14 @@ def read(path):
     return data
 
 
-def pcm16(data, name):
+def pcm16(data, name, frames=None):
     with open_wave(BytesIO(data), "rb") as wav:
-        require((wav.getnchannels(), wav.getsampwidth(), wav.getframerate(), wav.getnframes())
-                == (1, 2, RATE, FRAMES), f"{name}: expected {FRAMES} mono PCM16 frames at {RATE} Hz")
-        samples = array("h", wav.readframes(FRAMES))
-    require(len(samples) == FRAMES, f"{name}: PCM is truncated")
-    if sys.byteorder == "big":
-        samples.byteswap()
+        require((wav.getnchannels(), wav.getsampwidth(), wav.getframerate()) == (1, 2, RATE),
+                f"{name}: expected mono PCM16 at {RATE} Hz")
+        count = wav.getnframes()
+        require(frames is None or count == frames, f"{name}: expected {frames} frames")
+        samples = array("h", wav.readframes(count))
+    require(len(samples) == count, f"{name}: PCM is truncated")
     return samples
 
 
@@ -78,7 +78,31 @@ def manifest_view(project, path, render_id):
     return manifest, set()
 
 
-def verify_capture(directory, channel_id):
+def expected_recording(project, path, production, channel_id, frames):
+    """Resolve a single native region and map its source offset to the capture clock."""
+    score = json.loads(project.score.original.copy_bytes())
+    require(score["ppq"] == 960 and score["timeline"]["tempoChanges"] == [{"at": 0, "bpm": 128}],
+            "live: audio capture requires a fixed 128 BPM at 960 PPQ")
+    regions = [region for region in production.get("audioRegions", []) if region["channelId"] == channel_id]
+    require(len(regions) == 1, "live: expected one audio region on the selected channel")
+    region, = regions
+    require(region["playbackMode"] == "native" and not region["mute"] and region["gainDb"] == 0,
+            "live: expected an unmuted native region at unity gain")
+    # With this clock, one tick is exactly 375/64 frames.
+    start, remainder = divmod(region["startTick"] * 375, 64)
+    length, length_remainder = divmod(region["durationTicks"] * 375, 64)
+    require(not remainder and not length_remainder and length == region["sourceFrameCount"]
+            and start + length <= frames, "live: region must map one-to-one to whole frames inside the capture")
+    asset = project.resolve_resource(path, "productionAsset", region["sourceAssetId"])
+    values = pcm16(asset.copy_bytes(), "original region source")
+    begin = region["sourceStartFrame"]
+    require(begin + length <= len(values), "live: region exceeds the original WAV")
+    return array("h", [0]) * start + values[begin:begin + length] + array("h", [0]) * (frames - start - length)
+
+
+def verify_capture(directory, channel_id, track_kind="midi"):
+    end_tick, frames = CAPTURE_INTERVALS[track_kind]
+    channel_kind = "track" if track_kind == "midi" else "audioTrack"
     hashes = {}
 
     def capture(name):
@@ -88,7 +112,7 @@ def verify_capture(directory, channel_id):
 
     def stem(stage, kind):
         name = f"{stage}-{kind}.wav"
-        return pcm16(capture(name), name)
+        return pcm16(capture(name), name, frames)
 
     render_id = None
     for stage in STAGES:
@@ -103,7 +127,7 @@ def verify_capture(directory, channel_id):
             record = inspection.records[0]
             declaration = record.declaration
             require(not record.issues and not declaration.issues and declaration.channel_id == channel_id
-                    and declaration.end_tick == END_TICK
+                    and declaration.end_tick == end_tick
                     and declaration.input_project_sha256 == hashes["live.ostfp"],
                     f"{stage}: invalid freeze record, input revision or interval")
             if stage == "frozen":
@@ -118,9 +142,13 @@ def verify_capture(directory, channel_id):
             original_manifest, _ = manifest_view(project, path, None)
             original_members = set(project.member_paths)
             slots = project.inspect_production_device_chain(channel_id)
-            require([slot.role for slot in slots] == ["instrument", "effect"]
-                    and all(slot.enabled and not slot.bypass for slot in slots),
-                    "live: expected an active instrument followed by one active insert")
+            if track_kind == "midi":
+                require([slot.role for slot in slots] == ["instrument", "effect"]
+                        and all(slot.enabled and not slot.bypass for slot in slots),
+                        "live: expected an active instrument followed by one active insert")
+            else:
+                require(not slots, "live: audio capture expects an empty device chain")
+                recording = expected_recording(project, path, expected_mixer, channel_id, frames)
         else:
             require(project.score.original == original_project.score.original, f"{stage}: Score bytes changed")
             require(path == original_path, f"{stage}: Production path changed")
@@ -132,8 +160,8 @@ def verify_capture(directory, channel_id):
                         f"{stage}: original member changed: {member}")
         current = production_view(project, path, render_id)
         channel = next((row for row in current["channels"] if row["id"] == channel_id), None)
-        require(channel is not None and channel["kind"] == "track" and channel["audioChannels"] == 1,
-                f"{stage}: expected a mono MIDI track")
+        require(channel is not None and channel["kind"] == channel_kind and channel["audioChannels"] == 1,
+                f"{stage}: expected a mono {track_kind} track")
         gain = 0.5 if stage in ("mixed", "stale", "unfrozen", "undo") else 1.0
         require(isclose(10 ** (channel["gainDb"] / 20), gain), f"{stage}: wrong saved fader gain")
         if stage == "live":
@@ -164,7 +192,8 @@ def verify_capture(directory, channel_id):
             embedded = project.resolve_resource(path, "productionAsset", render_id).copy_bytes()
             if stage == "frozen":
                 render_wave = embedded
-                render_samples = pcm16(render_wave, "embedded render")
+                render_samples = pcm16(render_wave, "embedded render", frames)
+                compare(render_samples, source, "frozen embedded render")
             require(embedded == render_wave, f"{stage}: embedded render bytes changed")
         if stage in ("stale", "undo"):
             require(hashes[f"{stage}.ostfp"] == hashes["mixed.ostfp"],
@@ -174,6 +203,9 @@ def verify_capture(directory, channel_id):
         if stage == "live":
             require(128 <= max(map(abs, captured)) <= 16000, "live: use a measurable nonclipping source")
             source = captured
+            if track_kind == "audio":
+                source = recording
+                compare(captured, source, "live original region")
         else:
             compare(captured, source, f"{stage} pre-fader input")
         if frozen:
@@ -187,16 +219,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--channel", required=True, help="Production channel ID")
+    parser.add_argument("--track-kind", choices=CAPTURE_INTERVALS, default="midi")
     parser.add_argument("--host-build", required=True)
     parser.add_argument("--evidence", type=Path, required=True)
     args = parser.parse_args()
     if args.evidence.exists():
         parser.error("The evidence file must not already exist.")
     try:
-        hashes = verify_capture(args.directory, args.channel)
+        hashes = verify_capture(args.directory, args.channel, args.track_kind)
         with args.evidence.open("x", encoding="utf-8") as output:
             json.dump({"kind": "OSTF-Track-Freeze-Capture-Check", "captureVersion": 1,
-                       "hostBuild": args.host_build, "channelId": args.channel,
+                       "hostBuild": args.host_build, "channelId": args.channel, "trackKind": args.track_kind,
                        "checkerSha256": sha256(Path(__file__).read_bytes()).hexdigest(),
                        "captureSha256": hashes}, output, ensure_ascii=False, indent=2)
             output.write("\n")

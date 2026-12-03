@@ -29,11 +29,11 @@ def encode(value):
     return ByteSequence.capture(json.dumps(value, separators=(",", ":")).encode(), LIMITS.max_expanded_bytes)
 
 
-def rewrite(source, edit):
+def rewrite(source, edit, channel_id=CHANNEL):
     project = _open_draft_track_freeze_archive(source, LIMITS)
     production = json.loads(project.read_member(PATH).copy_bytes())
     manifest = json.loads(project.read_member("manifest.json").copy_bytes())
-    channel = next(row for row in production["channels"] if row["id"] == CHANNEL)
+    channel = next(row for row in production["channels"] if row["id"] == channel_id)
     edit(production, channel)
     updated = encode(production)
     next(row for row in manifest["documents"] if row["path"] == PATH)["sha256"] = updated.identify().sha256
