@@ -187,6 +187,7 @@ sequenceDiagram
     participant Manager as Session manager
     participant Effect as Effect process
     participant Reopened as New manager process
+    participant Python as Python manager process
     Editor->>Manager: Submit a title edit
     Note over Manager: Save conflicts, then manager confirms discard and reload
     Manager-->>Editor: New revision on the existing title subscription
@@ -194,6 +195,10 @@ sequenceDiagram
     Note over Editor,Effect: Drop queued views from the previous revision
     Manager->>Reopened: Next edit saved, then new manager opens the same archive
     Note over Reopened: Issue fresh subscriptions at session revision 1
+    opt Optional Python manager
+        Reopened-->>Python: Same saved SQLite checkpoint
+        Note over Python: Check the ZIP, WAV and original Save receipt
+    end
 ```
 
 [Run the independent participant example](../../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)

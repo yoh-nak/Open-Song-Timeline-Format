@@ -91,3 +91,5 @@ Identical OSTFP bytes written by another operation leave the original save uncon
 After reviewing the current project revision, the manager can explicitly discard local edits and reload the saved OSTFP. The next Save uses the storage revision obtained with that package. [Discard and reload](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
 
 In the local IPC example, separate editor and effect processes keep their subscriptions after reload and reject old replies. A new manager reopens the exact package after the next Save.
+
+With `--python`, a Python manager opens the same SQLite checkpoint and checks the saved ZIP, the bound WAV, the original save receipt and fresh scoped subscriptions.

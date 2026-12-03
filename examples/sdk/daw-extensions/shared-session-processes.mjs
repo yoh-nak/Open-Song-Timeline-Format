@@ -83,6 +83,8 @@ if (role === "participant") {
 } else if (role === "interrupted-save") {
   await runInterruptedSave(phase, database);
 } else {
+  assert.ok(role === undefined || (role === "--python" && phase && database === undefined),
+    "Pass --python followed by a Python executable to verify the OSTFP handoff in Python.");
   const workspace = await mkdtemp(join(tmpdir(), "ostf-shared-session-"));
   const databases = ["shared.sqlite", "before-save.sqlite", "after-save.sqlite", "project.sqlite"];
   const path = join(workspace, databases[0]);
@@ -108,6 +110,13 @@ if (role === "participant") {
     const projectPath = join(workspace, "project.sqlite");
     const resumed = startManager("ostfp-discard", projectPath);
     console.log(startManager("ostfp-reopen", projectPath, resumed));
+    if (role === "--python") {
+      const verifier = fileURLToPath(new URL("./reopen_shared_ostfp.py", import.meta.url));
+      const child = spawnSync(phase, [verifier, projectPath], { encoding: "utf8", input: resumed, timeout: 30_000 });
+      if (child.error) throw child.error;
+      assert.equal(child.status, 0, child.stderr);
+      console.log(child.stdout.trim());
+    }
   } finally {
     for (const name of databases) {
       for (const suffix of ["", "-journal", "-wal", "-shm"]) {
@@ -285,6 +294,7 @@ async function runManager(phase, database) {
     const firstOperation = phase === "save" ? randomUUID() : undefined;
     let receiptLookups = 0;
     let saveAttempts = 0;
+    let lastSaveOperation;
     session = new ExternalOstfSession(randomUUID(), checkpoint.bytes, project, async (before, after) => {
       assert.deepEqual(before.copyBytes(), checkpoint.bytes.copyBytes());
       const expectedRevision = checkpoint.revision;
@@ -301,6 +311,7 @@ async function runManager(phase, database) {
       }
       if (result.state !== "saved") return false;
       checkpoint = { bytes: after, revision: result.revision };
+      lastSaveOperation = operationId;
       return true;
     });
     editor = participant("song", edits);
@@ -379,13 +390,15 @@ async function runManager(phase, database) {
       assert.notEqual(saved.revision, competing.revision);
       assert.deepEqual(saved.bytes.copyBytes(), session.exportSnapshot().artifact.copyBytes());
       const productionPath = "production.json";
-      const asset = archive => archive.resolveResource(productionPath, "productionAsset", "source-audio").copyBytes();
+      const asset = archive => archive.resolveResource(productionPath, "productionAsset", "source-audio");
       const result = await inspect(saved.bytes);
       assert.equal(decode(result.score.original).song.title, resumedTitle);
-      assert.deepEqual(asset(result), asset(await inspect(score)));
+      assert.deepEqual(asset(result).copyBytes(), asset(await inspect(score)).copyBytes());
       console.log(JSON.stringify({
         managerPid: process.pid, storageRevision: saved.revision, packageIdentity: await saved.bytes.identify(),
-        editorSubscription: editorView.subscriptionId, effectSubscription: effectView.subscriptionId, timing,
+        receiptOperation: lastSaveOperation, expectedStorageRevision: competing.revision,
+        editorSubscription: editorView.subscriptionId, effectSubscription: effectView.subscriptionId,
+        title: resumedTitle, timing, audioIdentity: await asset(result).identify(),
       }));
       return;
     }

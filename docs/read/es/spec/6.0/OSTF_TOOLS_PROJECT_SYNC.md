@@ -98,3 +98,5 @@ Una escritura idéntica de otra operación deja el guardado original sin confirm
 Tras revisar la revisión actual, el gestor puede descartar explícitamente los cambios locales y recargar el OSTFP guardado. El siguiente guardado usa la revisión de almacenamiento leída con el paquete. [Descartar y recargar](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
 
 En el ejemplo de IPC local, el editor y el efecto funcionan en procesos separados y conservan sus suscripciones tras recargar. Ambos rechazan respuestas anteriores. Un nuevo gestor abre el paquete exacto después del siguiente guardado.
+
+Con `--python`, un gestor de Python abre el mismo SQLite y comprueba el ZIP guardado, el WAV vinculado, el comprobante original y las nuevas suscripciones.

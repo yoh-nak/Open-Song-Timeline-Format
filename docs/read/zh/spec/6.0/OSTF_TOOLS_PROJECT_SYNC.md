@@ -98,3 +98,5 @@ JavaScript 和 Python 测试会逐一核对已保存的包、本地未保存的�
 管理器核对当前项目修订后，可以显式放弃本地编辑并重新加载已保存的 OSTFP。下一次保存会使用随包读取的存储修订。 [放弃编辑并重新加载](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
 
 本地进程间通信示例中，独立的编辑器和效果器进程在重新加载后保留各自的订阅，并拒绝旧响应。下一次保存后，新管理器会打开字节完全一致的包。
+
+指定 `--python` 后，Python 管理进程会打开同一个 SQLite 检查点，核对已保存的 ZIP、绑定的 WAV、原始保存回执和新订阅的视图。
