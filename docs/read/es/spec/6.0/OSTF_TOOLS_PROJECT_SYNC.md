@@ -169,4 +169,6 @@ Si falta la vista de secciones al preparar la edición, el anfitrión conserva l
 
 En Windows, cada herramienta lee una vez tras el reintento exitoso y otra tras deshacer. El fallo y los guardados no provocan lecturas adicionales.
 
+Mientras se prepara una edición, el anfitrión sirve las vistas de la última revisión confirmada. Otra edición, guardar, sustituir permisos y deshacer esperan a que termine la primera.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

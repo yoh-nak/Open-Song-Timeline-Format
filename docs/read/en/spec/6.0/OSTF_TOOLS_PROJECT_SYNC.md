@@ -162,4 +162,6 @@ If preparing the new edit omits the sections view, the host keeps the existing r
 
 In the Windows replay, only the successful retry and the next Undo trigger reads. Each Tool reads its view once per committed revision.
 
+While an edit is in progress, the host still serves the committed views. Another edit, Save, grant replacement and Undo must wait for the running edit to finish.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

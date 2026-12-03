@@ -405,6 +405,8 @@ During the first application of the new proposal, the reference projector omits 
 
 The two Windows VST3 instances retain their revision-14 views through the projection failure. They each read once after the successful retry at revision 15 and once after Undo at revision 16.
 
+The reference examples inspect the candidate just before the edit handler returns. A JavaScript asynchronous handler and a Python synchronous reentry check confirm that reads still return the committed revision 14. A second edit, Save, grant replacement and Undo cannot run while the first edit is in progress. Once the first handler returns and all views are available, the host publishes revision 15 and may save it.
+
 ```mermaid
 sequenceDiagram
     participant Host as OSTF host
@@ -505,6 +507,10 @@ sequenceDiagram
     Note over Host: Incomplete sections view prevents applying the first attempt
     Note over Tool: Keep the revision 14 view
     Tool->>Host: Retry the same proposal at revision 14
+    Note over Host: Candidate ready while published views stay at revision 14
+    Tool->>Host: Read during the in-flight edit
+    Host-->>Tool: Return the committed revision 14 view
+    Note over Host: Refuse a second edit, Save, grant replacement and Undo
     Host->>Store: Save the fresh edit at revision 15
     Host-->>Tool: Publish edit revision 15 once
     Host->>Store: Undo and save revision 16

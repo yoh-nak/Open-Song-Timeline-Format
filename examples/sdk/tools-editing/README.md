@@ -97,6 +97,8 @@ For the first attempt, the sample omits the sections view. The host keeps its ex
 
 The probe verifies no captures on the failed projection and one capture per Tool on the successful retry and Undo. The two Saves add no captures.
 
+The reference host also reads the subscribed views while the retry candidate is prepared. A second edit, Save, grant replacement and Undo are refused during the in-flight JavaScript handler or the reentrant Python handler. The first edit then commits normally.
+
 ## Run a third-party host adapter
 
 Use the Windows build above. Implement a command that receives exactly three trailing arguments after any adapter options: the working project file, the case JSON, and an output directory. The directory is new for each case. Operate on the supplied projects only.

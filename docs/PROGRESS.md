@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 編集候補を確定するまで既存の表示と保存済みの状態を保つ
+
+developの95ee7cbdから、VST3提案を再試行してOSTFPの編集候補を作成した直後に、同じホストへ別の処理を要求するケースを追加した。JavaScriptは非同期ハンドラー、Pythonは同期ハンドラー内の再入呼び出しを使用した。どちらも既存の購読には改訂14を返し、別の編集・保存・購読切り替え・Undoは拒否した。保存済みのZIPと通知を維持したまま、元の編集は改訂15として1回だけ確定し、保存された。Windows VST3のCore単体と音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次はUndoとRedoの表示生成が失敗した場合に再試行できることを確認する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## 表示生成失敗からの再試行をWindows VST3で再生
 
 developの9fc36565から、表示生成の失敗、再試行と保存、Undoと保存を両SDKの記録に追加した。Windows VST3の2インスタンスは、失敗と保存では追加取得せず、再試行の改訂15とUndoの改訂16でそれぞれ1回取得した。曲名・和声・セクションの記録を両SDKで照合し、Windowsプローブ再ビルドと音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は編集候補を公開前で止め、ホストが公開済みの表示だけを返すことを確認する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

@@ -584,10 +584,14 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     const recoveryRequest = join(workspace, "redo-recovery-request.json");
     await writeFile(recoveryRequest, await scaleRequest(winner.bytes, descriptor), { flag: "wx" });
     let trackedEditCalls = 0;
-    const editable = replacement.join("harmony", new Map([[operation, (item, payload) => {
+    let inspectPendingEdit;
+    const trackedEdits = new Map([[operation, async (item, payload) => {
       trackedEditCalls++;
-      return edits.get(operation)(item, payload);
-    }]]));
+      const candidate = await edits.get(operation)(item, payload);
+      await inspectPendingEdit?.(candidate);
+      return candidate;
+    }]]);
+    const editable = replacement.join("harmony", trackedEdits);
     const pendingProposal = ByteSequence.capture(callTool(recoveryRequest), limit);
     const sectionsOnly = replacement.replaceSubscription(editable.subscriptionId, "sections");
     assert.equal(sectionsOnly.projectRevision, editable.projectRevision);
@@ -659,10 +663,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
       const view = replacement.read(sections.subscriptionId, revision);
       await writeFile(join(nativeTrace, name + "-sections.json"), view.view.copyBytes(), { flag: "wx" });
     };
-    const retained = replacement.join("harmony", new Map([[operation, (item, payload) => {
-      trackedEditCalls++;
-      return edits.get(operation)(item, payload);
-    }]]));
+    const retained = replacement.join("harmony", trackedEdits);
     const retainedProposal = ByteSequence.capture(callTool(recoveryRequest), limit);
     const preUndoProposal = ByteSequence.capture(callTool(recoveryRequest), limit);
     assert.throws(() => replacement.replaceSubscription(retained.subscriptionId, "unknown-scope"),
@@ -761,7 +762,34 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
       assert.deepEqual(replacement.read(snapshot.subscriptionId, 14).view.copyBytes(), snapshot.view.copyBytes());
     }
     await captureAfterSwitch("incomplete-projection", 14, false);
-    assert.equal(await applyPostUndo(), 15);
+    let inspectedPending = false;
+    inspectPendingEdit = async candidate => {
+      inspectedPending = true;
+      assert.deepEqual(candidate.copyBytes(), retainedSave.bytes.copyBytes());
+      assert.notDeepEqual(candidate.copyBytes(), afterUndo.bytes.copyBytes());
+      const stale = error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT";
+      await assert.rejects(replacement.apply(currentGrant.subscriptionId, currentGrant.projectRevision,
+        "concurrent-post-undo", operation, postUndoProposal), stale);
+      await assert.rejects(replacement.save(), stale);
+      assert.throws(() => replacement.replaceSubscription(retained.subscriptionId, "sections"), stale);
+      assert.throws(() => replacement.undo(), stale);
+      assert.equal(replacement.revision, 14);
+      assert.equal(replacement.savedRevision, 14);
+      const storedWhilePending = await storage.read(storageKey);
+      assert.equal(storedWhilePending.revision, afterUndo.revision);
+      assert.deepEqual(storedWhilePending.bytes.copyBytes(), afterUndo.bytes.copyBytes());
+      for (const { client } of clientsAfterSwitch) {
+        const snapshot = client.snapshot;
+        assert.equal(replacement.notice(snapshot.subscriptionId, 14), undefined);
+        assert.deepEqual(replacement.read(snapshot.subscriptionId, 14).view.copyBytes(), snapshot.view.copyBytes());
+      }
+    };
+    try {
+      assert.equal(await applyPostUndo(), 15);
+    } finally {
+      inspectPendingEdit = undefined;
+    }
+    assert.equal(inspectedPending, true);
     assert.equal(trackedEditCalls, 3);
     await captureAfterSwitch("projection-retry", 14, true);
     for (const { client } of clientsAfterSwitch) {
@@ -798,6 +826,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: the SDK clients rejected delayed and cross-subscription replies before accepting Undo at revision 14");
     console.log("PASS: byte-exact Undo did not revive a pending edit; a fresh VST3 proposal under the same grant saved once");
     console.log("PASS: incomplete projection left all scopes and storage intact; the same proposal then committed once on retry");
+    console.log("PASS: while an edit awaited publication, reads stayed committed and competing control operations were rejected");
     console.log("PASS: the projection failure and Saves caused no VST3 reads; retry and Undo refreshed both connected Tools once");
     console.log("PASS: both VST3 Tools captured once per committed Redo, reload, edit and Undo, and never during Save or conflict");
     console.log("PASS: delayed and duplicate reload/edit notices caused one capture at the latest revision in both VST3 Tools");

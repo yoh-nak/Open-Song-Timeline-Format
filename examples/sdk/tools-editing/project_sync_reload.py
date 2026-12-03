@@ -399,11 +399,15 @@ def verify_reconnected_proposal(source, output, node):
             expect_sdk_error("SDK.IDEMPOTENCY_CONFLICT", lambda: apply(reloaded, 10, fresh_bytes))
             assert replacement.notice(new.subscription_id, 10) is None
             tracked_edit_calls = 0
+            inspect_pending_edit = None
 
             def counted_edit(item, payload):
                 nonlocal tracked_edit_calls
                 tracked_edit_calls += 1
-                return edit(item, payload)
+                candidate = edit(item, payload)
+                if inspect_pending_edit is not None:
+                    inspect_pending_edit(candidate)
+                return candidate
 
             editable = replacement.join("harmony", {"edit-scale": counted_edit})
             sections_only = replacement.replace_subscription(editable.subscription_id, "sections")
@@ -537,7 +541,29 @@ def verify_reconnected_proposal(source, output, node):
                 assert replacement.notice(snapshot.subscription_id, 14) is None
                 assert replacement.read(snapshot.subscription_id, 14) == snapshot
             capture_after_switch("incomplete-projection", 14, False)
-            assert apply_post_undo() == 15
+            inspected_pending = False
+
+            def inspect_candidate(candidate):
+                nonlocal inspected_pending
+                inspected_pending = True
+                assert candidate == retained_save.bytes and candidate != after_undo.bytes
+                stale(lambda: apply(current_grant, current_grant.project_revision, post_undo_proposal, "concurrent-post-undo"))
+                stale(replacement.save)
+                stale(lambda: replacement.replace_subscription(retained.subscription_id, "sections"))
+                stale(replacement.undo)
+                assert replacement.revision == replacement.saved_revision == 14
+                assert storage.read(NAMESPACE) == after_undo
+                for client in clients_after_switch:
+                    snapshot = client.snapshot
+                    assert replacement.notice(snapshot.subscription_id, 14) is None
+                    assert replacement.read(snapshot.subscription_id, 14) == snapshot
+
+            inspect_pending_edit = inspect_candidate
+            try:
+                assert apply_post_undo() == 15
+            finally:
+                inspect_pending_edit = None
+            assert inspected_pending
             assert tracked_edit_calls == 3
             capture_after_switch("projection-retry", 14, True)
             for client in clients_after_switch:
