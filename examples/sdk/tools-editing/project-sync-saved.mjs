@@ -514,7 +514,12 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
   const interveningEdit = await titleEdit(winningEdit, "Independent title saved before retry");
   const interveningIdentity = await interveningEdit.identify();
   await verifyPackageEdit(winningEdit, interveningEdit);
-  const intervening = { path: join(workspace, "wal-retry-intervening.ostfp"), operationId: "wal-save-between-retries" };
+  const finalTitle = "Title saved after reloading the intervening WAL checkpoint";
+  const finalEdit = await titleEdit(interveningEdit, finalTitle);
+  const finalIdentity = await finalEdit.identify();
+  await verifyPackageEdit(interveningEdit, finalEdit);
+  const intervening = { path: join(workspace, "wal-retry-intervening.ostfp"), operationId: "wal-save-between-retries",
+    followup: { title: finalTitle, operationId: "wal-save-after-retry-conflict", expectedIdentity: finalIdentity } };
   await writeFile(intervening.path, interveningEdit.copyBytes(), { flag: "wx" });
   let earlierTrace;
   try {
@@ -732,21 +737,29 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
       assert.equal(retryReport.resumedSave, undefined);
       const retryBase = String(BigInt(opening.revision) + 2n);
       const interveningRevision = String(BigInt(retryBase) + 1n);
+      const finalRevision = String(BigInt(interveningRevision) + 1n);
       assert.deepEqual(retryReport.resumedConflict, { revision: interveningRevision, packageIdentity: interveningIdentity });
-      const interveningCheckpoint = await storage.read(retryKey);
-      assert.equal(interveningCheckpoint.revision, interveningRevision);
-      assert.deepEqual(interveningCheckpoint.bytes.copyBytes(), interveningEdit.copyBytes());
+      assert.deepEqual(retryReport.saveAfterRetryConflict, { revision: finalRevision, packageIdentity: finalIdentity });
+      const finalCheckpoint = await storage.read(retryKey);
+      assert.equal(finalCheckpoint.revision, finalRevision);
+      assert.deepEqual(finalCheckpoint.bytes.copyBytes(), finalEdit.copyBytes());
       assert.deepEqual(await storage.readSaveReceipt(retryKey, retryBase, interveningIdentity, intervening.operationId),
         { state: "saved", revision: interveningRevision });
       assert.equal(await storage.readSaveReceipt(retryKey, retryBase, resumedIdentity, afterReload.operationId), undefined);
-      assert.deepEqual(retryReport.walTrace.slice(0, -1), reopened.walTrace.slice(0, -1));
-      const rejected = retryReport.walTrace.at(-1);
+      assert.deepEqual(await storage.readSaveReceipt(retryKey, interveningRevision, finalIdentity,
+        intervening.followup.operationId), { state: "saved", revision: finalRevision });
+      const commonStageCount = reopened.walTrace.length - 1;
+      assert.deepEqual(retryReport.walTrace.slice(0, commonStageCount), reopened.walTrace.slice(0, -1));
+      const [rejected, ...recovery] = retryReport.walTrace.slice(commonStageCount);
       assert.deepEqual(rejected, { ...reopened.walTrace.at(-1), name: "conflict-resumed-retry-denied" });
-      const rejectedPath = join(walTrace, "reopened-" + rejected.name);
-      await writeFile(rejectedPath + "-revision.txt", String(rejected.revision), { flag: "wx" });
-      for (const [scope, { notice, value }] of Object.entries(rejected.scopes)) {
-        await writeFile(`${rejectedPath}-${scope}-notice.txt`, String(notice), { flag: "wx" });
-        await writeFile(`${rejectedPath}-${scope}.json`, JSON.stringify(value), { flag: "wx" });
+      assert.equal(recovery.length, 3);
+      for (const stage of [rejected, ...recovery]) {
+        const prefix = join(walTrace, "reopened-" + stage.name);
+        await writeFile(prefix + "-revision.txt", String(stage.revision), { flag: "wx" });
+        for (const [scope, { notice, value }] of Object.entries(stage.scopes)) {
+          await writeFile(`${prefix}-${scope}-notice.txt`, String(notice), { flag: "wx" });
+          await writeFile(`${prefix}-${scope}.json`, JSON.stringify(value), { flag: "wx" });
+        }
       }
       execFileSync(resolve(probe), [resolve(fixture), walTrace, "--wal-sync-retry-conflict"],
         { stdio: "inherit", timeout: 20_000 });
@@ -1584,6 +1597,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: an edit after WAL conflict reload saved against the winning storage revision and kept the exact WAV and pitch scope");
     console.log("PASS: a rolled-back receipt write after WAL recovery kept the working edit, and the same Save succeeded once on retry");
     console.log("PASS: an intervening writer after WAL rollback blocked the stale retry without a receipt or native view refresh");
+    console.log("PASS: after retry conflict the host explicitly reloaded the intervening WAL Save, then saved a fresh edit against it");
     console.log("PASS: independent writers replayed the same Save once and rejected different OSTFP bytes under its operation ID");
     console.log("PASS: competing OSTFPs under a fresh shared operation ID produced one saved package and one conflict");
     console.log("PASS: explicit conflict reload restored the saved velocity and let the original host save a later title");

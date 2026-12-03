@@ -945,16 +945,25 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                         const auto unsavedTitle = readFixture(directory / "reopened-conflict-local-edit-title.json");
                         const auto winningTitle = readFixture(directory / "reopened-conflict-reloaded-title.json");
                         const auto resumedTitle = readFixture(directory / "reopened-conflict-resumed-edit-title.json");
+                        const auto interveningTitle = retryConflict ?
+                            readFixture(directory / "reopened-retry-conflict-reloaded-title.json") : std::string{};
+                        const auto finalTitle = retryConflict ?
+                            readFixture(directory / "reopened-retry-conflict-edited-title.json") : std::string{};
                         assert(unsavedTitle != winningTitle && unsavedTitle != reopenedTitle && winningTitle != reopenedTitle);
                         assert(resumedTitle != winningTitle && resumedTitle != unsavedTitle);
-                        const std::string* reopenedTitles[] = {&freshTitle, &reopenedTitle, &unsavedTitle, &winningTitle, &resumedTitle};
+                        assert(!retryConflict || (interveningTitle != resumedTitle && finalTitle != interveningTitle));
+                        const std::string* reopenedTitles[] = {
+                            &freshTitle, &reopenedTitle, &unsavedTitle, &winningTitle, &resumedTitle, &interveningTitle, &finalTitle,
+                        };
                         const Stage reopenedStages[] = {
                             {"retired-edit-denied", 1, 0}, {"edit", 2, 2}, {"edit-save", 2, 0},
                             {"conflict-local-edit", 3, 3}, {"conflict-save-denied", 3, 0}, {"conflict-reloaded", 4, 4},
                             {"conflict-resumed-edit", 5, 5}, {"conflict-resumed-save-failed", 5, 0},
                             {retryConflict ? "conflict-resumed-retry-denied" : "conflict-resumed-save", 5, 0},
+                            {"retry-conflict-reloaded", 6, 6}, {"retry-conflict-edited", 7, 7}, {"retry-conflict-saved", 7, 0},
                         };
                         for (const auto& next : reopenedStages) {
+                            if (!retryConflict && next.revision > 5) break;
                             const auto phase = std::string("reopened-") + next.name;
                             assert(readRevision(directory / (phase + "-revision.txt")) == next.revision);
                             for (int index = 0; index < 2; ++index) {

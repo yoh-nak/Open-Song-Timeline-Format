@@ -340,6 +340,7 @@ def reopen_velocity(database, key, witness):
             conflict_reload = None
             resumed_save = None
             resumed_conflict = None
+            save_after_retry_conflict = None
             if competing := witness.get("competingSave"):
                 assert saving and witness["testRetiredEdit"]
                 assert session.apply(subscriptions["title"]["id"], 2, "edit-before-wal-conflict",
@@ -421,6 +422,30 @@ def reopen_velocity(database, key, witness):
                         resumed_conflict = {
                             "revision": replacement.revision, "packageIdentity": replacement.bytes.identify().as_dict(),
                         }
+                        if followup := intervening.get("followup"):
+                            stale(lambda: session.reload_saved(5, replacement.bytes))
+                            assert session.discard_and_reload_saved(5, replacement.bytes) == 6
+                            persisted = replacement
+                            assert session.saved_revision == 6 and session.export_snapshot()[1] == replacement.bytes
+                            expect_sdk_error("SDK.INVALID_ARGUMENT", session.undo)
+                            capture_wal_stage("retry-conflict-reloaded", 5)
+                            assert session.apply(subscriptions["title"]["id"], 6, "edit-after-retry-conflict",
+                                                 "edit-title", encode(followup["title"])) == 7
+                            edited = read_wal_stage("retry-conflict-edited", 6, subscriptions)
+                            assert edited["scopes"]["title"]["value"] == {"title": followup["title"]}
+                            assert edited["scopes"]["note-pitch"]["value"] == subscriptions["note-pitch"]["value"]
+                            wal_trace.append(edited)
+                            active_operation_id = followup["operationId"]
+                            assert session.save() == 7
+                            written = storage.read(key)
+                            assert written.bytes.identify().as_dict() == followup["expectedIdentity"]
+                            assert storage.read_save_receipt(key, winner.revision, working, after_reload["operationId"]) is None
+                            receipt = storage.read_save_receipt(key, replacement.revision, written.bytes, active_operation_id)
+                            assert receipt is not None and receipt.state == "saved" and receipt.revision == written.revision
+                            capture_wal_stage("retry-conflict-saved", 7)
+                            save_after_retry_conflict = {
+                                "revision": written.revision, "packageIdentity": followup["expectedIdentity"],
+                            }
                     else:
                         assert session.save() == 5
                         resumed = storage.read(key)
@@ -454,6 +479,7 @@ def reopen_velocity(database, key, witness):
                 **({"conflictReload": conflict_reload} if conflict_reload is not None else {}),
                 **({"resumedSave": resumed_save} if resumed_save is not None else {}),
                 **({"resumedConflict": resumed_conflict} if resumed_conflict is not None else {}),
+                **({"saveAfterRetryConflict": save_after_retry_conflict} if save_after_retry_conflict is not None else {}),
             }
         finally:
             session.close()

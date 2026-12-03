@@ -802,6 +802,8 @@ The probe injects a receipt-insertion failure on the first resumed Save. The who
 
 On a separate checkpoint, another writer commits after the rollback and before the retry. The original operation still has no receipt. The retry uses its original storage revision and conflicts. The live edit stays at project revision 5, the other writer's OSTFP and receipt remain intact, and neither Tool captures another view.
 
+Explicit discard and reload then adopts the intervening Save at project revision 6 and clears the superseded Undo history. A fresh title edit is published at revision 7 and saved against the newly adopted storage revision. The title and pitch-only views refresh once on reload and once on edit. The intervening and fresh receipts are independent, and the refused retry still has no receipt.
+
 ```mermaid
 sequenceDiagram
     participant Host as VST3 reference host
@@ -850,6 +852,10 @@ sequenceDiagram
     else Another writer commits first
         Title->>Host: Retry the same Save against the original storage revision
         Host-->>Title: Refuse the stale Save and keep the local edit
+        Title->>Host: Confirm discard and reload of revision 5
+        Host-->>Title: Publish the intervening title at revision 6
+        Title->>Host: Apply a new title and save against the adopted storage revision
+        Host-->>Title: Publish revision 7 and record the new Save
     end
 ```
 

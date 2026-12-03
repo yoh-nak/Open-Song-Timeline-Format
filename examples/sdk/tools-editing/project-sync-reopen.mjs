@@ -182,6 +182,7 @@ try {
   let conflictReload;
   let resumedSave;
   let resumedConflict;
+  let saveAfterRetryConflict;
   if (witness.undoOperationId) {
     assert.ok(saving && !witness.interruptSave);
     const editedViews = views;
@@ -366,7 +367,7 @@ try {
         captureWalStage("conflict-resumed-save-failed", 5);
       }
       if (witness.afterReload.intervening) {
-        const { path, operationId } = witness.afterReload.intervening;
+        const { path, operationId, followup } = witness.afterReload.intervening;
         const intervening = await saveFromIndependentWriter(winner.revision, path, operationId);
         const working = session.exportSnapshot().artifact;
         await assert.rejects(session.save(), stale);
@@ -381,6 +382,31 @@ try {
         assert.deepEqual(rejected.scopes, walTrace.at(-1).scopes);
         walTrace.push(rejected);
         resumedConflict = { revision: intervening.revision, packageIdentity: await intervening.bytes.identify() };
+        if (followup) {
+          assert.throws(() => session.reloadSaved(5, intervening.bytes), stale);
+          views = project(await inspectNativeOstfpCandidate(intervening.bytes.copyBytes(), limits));
+          assert.equal(session.discardAndReloadSaved(5, intervening.bytes), 6);
+          persisted = intervening;
+          assert.equal(session.savedRevision, 6);
+          assert.deepEqual(session.exportSnapshot().artifact.copyBytes(), intervening.bytes.copyBytes());
+          assert.throws(() => session.undo(), /No edit to undo/);
+          captureWalStage("retry-conflict-reloaded", 5);
+          assert.equal(await session.apply(subscriptions.title.id, 6, "edit-after-retry-conflict", "edit-title",
+            encode(followup.title)), 7);
+          const edited = readWalStage("retry-conflict-edited", 6, subscriptions);
+          assert.deepEqual(edited.scopes.title.value, { title: followup.title });
+          assert.deepEqual(edited.scopes["note-pitch"].value, subscriptions["note-pitch"].value);
+          walTrace.push(edited);
+          activeOperationId = followup.operationId;
+          assert.equal(await session.save(), 7);
+          const saved = await store.read(key);
+          assert.deepEqual(await saved.bytes.identify(), followup.expectedIdentity);
+          assert.equal(await store.readSaveReceipt(key, winner.revision, working, newOperation), undefined);
+          assert.deepEqual(await store.readSaveReceipt(key, intervening.revision, saved.bytes, followup.operationId),
+            { state: "saved", revision: saved.revision });
+          captureWalStage("retry-conflict-saved", 7);
+          saveAfterRetryConflict = { revision: saved.revision, packageIdentity: followup.expectedIdentity };
+        }
       } else {
         assert.equal(await session.save(), 5);
         const resumed = await store.read(key);
@@ -412,6 +438,7 @@ try {
       conflictReload,
       resumedSave,
       resumedConflict,
+      saveAfterRetryConflict,
       saved: witness.mode === "save" ? { revision: after.revision, packageIdentity: await after.bytes.identify() } : undefined,
       restored,
       redone,
