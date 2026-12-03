@@ -222,6 +222,8 @@ The fresh pitch-only Tool captures while the note snapshot is unavailable. The n
 
 The reopened host then saves a title edit using its fresh grant. The two SDKs produce identical OSTFP bytes and retain the velocity and audio. The reopened VST3 Tools each capture revision 2 once despite a duplicate notice, and both the new Save receipt and the previous velocity receipt are readable.
 
+The same hosts save Undo of that edit and restore the velocity OSTFP byte for byte. The original velocity and Undo receipts point to identical bytes at different storage revisions. Each VST3 Tool captures once at project revision 3 and stays cached on Save.
+
 Two independent writers also submit the same operation ID, expected storage revision and OSTFP bytes after both announce readiness. The revision advances once and the writers receive the same saved revision. Reusing that ID for different valid OSTFP bytes returns `SDK.IDEMPOTENCY_CONFLICT` in both SDKs and preserves the checkpoint and its receipt.
 
 When the prepared writers instead submit different OSTFP bytes under a new shared operation ID, exactly one save advances the revision. The other fails with the same diagnostic. A receipt lookup with the rejected bytes also fails, and the stored ZIP matches the winning request byte for byte.

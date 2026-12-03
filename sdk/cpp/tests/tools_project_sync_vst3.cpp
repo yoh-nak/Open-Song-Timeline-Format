@@ -1050,6 +1050,22 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                             for (int index = 0; index < 2; ++index) {
                                 assert(fresh[index].captures == 2 && fresh[index].requestedRevision == 2);
                                 assert(previous[index]->requests == previousRequests[index]);
+                                const auto prefix = std::string("velocity-reopen-") + scopes[index];
+                                fresh[index].revision = readRevision(directory / (prefix + "-undo-notice.txt"));
+                                assert(fresh[index].revision == 3);
+                                assert(readFixture(directory / (prefix + "-undo.json")) == fresh[index].json);
+                                assert(routers[index].deliver(routers[index].stamp(fresh[index].revision)) == kResultOk);
+                                assert(routers[index].deliver(delayed[index]) == kResultFalse);
+                            }
+                            check(fresh[0], fresh[1]);
+                            for (int index = 0; index < 2; ++index) {
+                                const auto prefix = std::string("velocity-reopen-") + scopes[index];
+                                assert(readRevision(directory / (prefix + "-undo-save-notice.txt"), true) == 0);
+                            }
+                            check(fresh[0], fresh[1]);
+                            for (int index = 0; index < 2; ++index) {
+                                assert(fresh[index].captures == 3 && fresh[index].requestedRevision == 3);
+                                assert(previous[index]->requests == previousRequests[index]);
                                 assert(routers[index].attach(nullptr) == kResultOk && fresh[index].refs == 1);
                             }
                             return;

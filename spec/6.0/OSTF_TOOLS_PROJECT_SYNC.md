@@ -820,6 +820,8 @@ If the fresh note source has yet to make revision 1 available, the pitch-only To
 
 The reopened host then edits the title through its fresh title grant and saves against the velocity checkpoint. Both VST3 Tools read revision 2 once with their existing note and pitch values. A duplicate revision-2 notice causes no additional read. The saved OSTFP retains the WAV and the earlier velocity Save receipt.
 
+Undo of the title edit restores the velocity checkpoint byte for byte. Both VST3 Tools read revision 3 once. Saving Undo creates a separate receipt and sends no new project notice. The earlier velocity Save and this Undo Save have the same bytes and distinct storage revisions.
+
 ```mermaid
 sequenceDiagram
     participant Editor as Note editor
@@ -843,6 +845,10 @@ sequenceDiagram
     Host-->>Editor: Read the same note at revision 2
     Host-->>Pitch: Read the same pitch at revision 2
     Host->>Store: Save the title edit against the velocity checkpoint
+    Note over Host: Undo restores the original title and the saved velocity
+    Host-->>Editor: Read revision 3 once
+    Host-->>Pitch: Read revision 3 once
+    Host->>Store: Save the restored OSTFP under a separate receipt
 ```
 
 ```mermaid

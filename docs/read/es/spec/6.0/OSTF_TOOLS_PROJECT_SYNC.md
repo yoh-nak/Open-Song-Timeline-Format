@@ -264,4 +264,6 @@ Si la vista de notas se retrasa, la herramienta de solo altura puede leer primer
 
 Al editar el título tras volver a abrir el proyecto, ambas herramientas leen una vez la revisión 2 y conservan sus valores de nota o altura. El guardado conserva el WAV y el recibo anterior de la edición de velocidad.
 
+Deshacer restaura byte por byte el OSTFP guardado con la edición de velocidad. Ambas herramientas leen una vez la revisión 3. Guardar la restauración crea un recibo nuevo sin otra lectura.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

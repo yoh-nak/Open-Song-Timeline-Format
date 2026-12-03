@@ -257,4 +257,6 @@ When the note view is delayed, the pitch-only Tool reads first. The note Tool pi
 
 After reopening, a title edit advances both Tools to revision 2. Each reads once and keeps its note or pitch values. The Save keeps the bound WAV and the previous velocity receipt.
 
+Undo restores the complete velocity checkpoint byte for byte. Both Tools read revision 3 once. Saving the restoration creates a new receipt without another Tool refresh.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

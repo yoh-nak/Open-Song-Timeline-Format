@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 再接続後の曲名編集をUndoし、保存内容を照合
+
+developの20e16d95から、再接続後の曲名編集をNodeとPythonでUndoして保存した。ベロシティ保存時点のOSTFPがWAVを含めてバイト単位で復元され、ベロシティ編集・曲名編集・Undoの保存記録をそれぞれ照合できた。ノート用と音程用のVST3は改訂3を一度ずつ取得し、保存時の再取得はなかった。Windowsで音声付きOSTFPとCore単体の参照試験が通過した。第三者DAWは未検証。正式リリースは保留。次は `examples/sdk/tools-editing/project-sync-saved.mjs` でRedoを保存し、改訂4への追従と過去の改訂からの書き込み拒否を検証する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## 再接続後の初回編集を両VST3インスタンスに反映
 
 developのf0a862d4から、別プロセスで開き直したOSTFPの曲名を新しい権限で編集し、保存した。ノート用と音程用のVST3は改訂2を一度ずつ取得し、重複通知での再取得はなかった。ノート用はベロシティ75を維持し、音程用には同じ音程だけが届いた。NodeとPythonの保存結果が一致し、WAVとベロシティ編集時の保存記録を保持した。Windowsで音声付きOSTFPとCore単体の参照試験が通過した。第三者DAWは未検証。正式リリースは保留。次は `examples/sdk/tools-editing/project-sync-saved.mjs` で今回の曲名編集をUndoし、ベロシティ保存時のOSTFPを復元して別の保存記録で照合する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
