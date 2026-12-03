@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## DAW検証のフレーム位置を両SDKで照合
+
+developの39d39e9cから、5時点・2チャンネルの検証用フレーム位置をPythonとJavaScriptのネイティブVisitで照合した。出音がずれた場合は、最初の不一致のフレーム番号、実際値と期待値、最大誤差を表示する。合成入力では再生開始の1フレーム遅れを10800フレーム、無音区間に残った音を15000フレームで検出した。MusicXML関連52テストが通過。次は12 kHzで書き出せないDAW向けに48 kHzの入力を追加する。実DAWは未検証で、正式リリースは保留。 [DAWの出音を照合する](../examples/sdk/musicxml-playback/README.md#daw-tempo-capture)
+
 ## DAWの保存ファイルとチャンネル別WAVを照合する手順を追加
 
 developの966bb830から、2チャンネルのテンポ変更・Undo・Redoを追うオフライン検証を追加した。5時点のOSTFPと10本のモノラルWAVを検査し、元のWAV、再生開始位置、ソースフレーム位置、無音区間を照合する。MusicXML関連52テストとCLIが通過し、1フレームの遅れ、無音区間に残る音、Undoで相手の配置まで戻してしまうケースを検出した。実DAWの出力は未取得で、正式リリースは保留。次は手計算の期待値を両SDKのネイティブVisitと照合する。 [DAWの保存と出音の検証](../examples/sdk/musicxml-playback/README.md#daw-tempo-capture)

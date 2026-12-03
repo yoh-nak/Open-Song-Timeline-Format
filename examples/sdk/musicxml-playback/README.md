@@ -479,10 +479,10 @@ The other editor moves the overdub from tick 1440 to 720, so it now crosses the 
 ```sh
 python examples/sdk/musicxml-playback/check_daw_tempo_capture.py prepare tempo-input
 python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify daw-capture
-python examples/sdk/musicxml-playback/check_daw_tempo_capture.py self-check
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py self-check --compare-javascript
 ```
 
-`prepare` writes the input OSTFP, the MusicXML for a 100 BPM opening tempo and a capture request. `verify` reads a separate folder of DAW outputs. The self-check builds synthetic audio to test the verifier.
+`prepare` writes the input OSTFP, the MusicXML for a 100 BPM opening tempo and a capture request. `verify` reads a separate folder of DAW outputs. The self-check builds synthetic audio and compares the expected frame windows with Python's native Visit inspection. Add `--compare-javascript` after building the TypeScript SDK to check both bindings.
 
 ```mermaid
 flowchart LR
@@ -496,6 +496,6 @@ flowchart LR
 
 For each stage shown, save `<stage>.ostfp` and export `<stage>-recording.wav` and `<stage>-overdub.wav`. Export each channel before the fader from tick 0, at the source rate of 12,000 Hz, mono PCM16, for exactly 28,800 frames (2.4 seconds). Preserve leading and trailing silence, use unity gain, and disable normalization and dither. When testing the tempo edit, re-review the MusicXML against the peer's OSTFP and accept the new timing. Transport, mix playback and application UI are outside this capture.
 
-In the output folder, add `capture.json` with `"profile": "OSTF-Native-Tempo-DAW-Capture-1"`, `"source": "daw-export"` and a `"producer"` string with the DAW name and version. The verifier checks the stored musical state, both original WAVs, source-frame offset, placement and silence. The result reports digests and peak PCM error. The source and producer fields describe the submitted files. An independent DAW capture is pending.
+In the output folder, add `capture.json` with `"profile": "OSTF-Native-Tempo-DAW-Capture-1"`, `"source": "daw-export"` and a `"producer"` string with the DAW name and version. The verifier checks the stored musical state, both original WAVs, source-frame offset, placement and silence. The result reports digests and peak PCM error. If a sample exceeds the tolerance, the error identifies the first mismatched frame, playback segment and both sample values. Frame numbering begins at zero. The source and producer fields describe the submitted files. An independent DAW capture is pending.
 
 各時点のOSTFPと、フェーダー前の2チャンネルを別々に書き出したWAVをそろえます。WAVは12,000 Hz、モノラルPCM16、曲頭から28,800フレームです。テンポ変更のUndoでは120 BPMに戻り、相手が選んだtick 720と元の音声素材は維持されます。自動試験は合成音声を使っており、実DAWでの出音は未確認です。

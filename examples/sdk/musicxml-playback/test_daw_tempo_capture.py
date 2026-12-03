@@ -7,7 +7,7 @@ import unittest
 from ostf_sdk import open_project
 
 from check_daw_tempo_capture import (
-    CAPTURE_FRAMES, SOURCE_XML, pcm_wave, read_pcm, verify_capture, write_reference_capture,
+    CAPTURE_FRAMES, SOURCE_XML, compare_native_timing, pcm_wave, read_pcm, verify_capture, write_reference_capture,
 )
 from review_native_region_tempo import accept_native_region_tempo, review_native_region_tempo
 from stage_ostfp_initial_tempo import LIMITS
@@ -31,6 +31,7 @@ class DawTempoCaptureTest(unittest.TestCase):
         self.assertEqual(observed["source"], "reference")
         self.assertEqual(len(observed["stages"]), 5)
         self.assertEqual(observed["stages"]["saved"]["channels"]["overdub"]["peakPcmError"], 0)
+        compare_native_timing(self.folder, compare_javascript=False)
 
     def test_rejects_restoring_older_placement_on_undo(self):
         (self.folder / "undo.ostfp").write_bytes((self.folder / "seed.ostfp").read_bytes())
@@ -42,8 +43,12 @@ class DawTempoCaptureTest(unittest.TestCase):
         samples = read_pcm(path.read_bytes(), path.name, CAPTURE_FRAMES)
         self.assertEqual(samples[10799:10802], (0, -6860, -6920))
         self.assertEqual(samples[14800], 0)
-        for faulty in ((0,) + samples[:-1], samples[:15000] + (500,) + samples[15001:]):
-            with self.subTest(), self.assertRaisesRegex(ValueError, "saved-overdub.wav: peak PCM error"):
+        defects = (
+            ((0,) + samples[:-1], r"first mismatch at frame 10800 \(source audio\), observed 0, expected -6860"),
+            (samples[:15000] + (500,) + samples[15001:], r"first mismatch at frame 15000 \(silent tail\)"),
+        )
+        for faulty, diagnostic in defects:
+            with self.subTest(), self.assertRaisesRegex(ValueError, diagnostic):
                 path.write_bytes(pcm_wave(faulty))
                 verify_capture(self.folder)
 

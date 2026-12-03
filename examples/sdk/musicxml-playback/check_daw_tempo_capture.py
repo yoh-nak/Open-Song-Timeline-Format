@@ -6,13 +6,15 @@ from io import BytesIO
 import json
 from pathlib import Path
 import struct
+import subprocess
 from tempfile import TemporaryDirectory
 from wave import Error as WaveError, open as open_wave
 
-from ostf_sdk import SdkError, open_project
+from ostf_sdk import OstfpNativePhase, SdkError, open_project
 
-from check_native_region_tempo import OVERDUB_PATH, WAVE_FRAMES, XML, make_recording_project
+from check_native_region_tempo import OVERDUB_PATH, PLAN_ID, VISIT_ID, WAVE_FRAMES, XML, make_recording_project
 from read_initial_tempo import TempoError
+from review_native_region_tempo import review_native_region_tempo
 from stage_ostfp_initial_tempo import LIMITS
 from test_ostfp_tempo_stage import ASSET_PATH, PRODUCTION_PATH, digest
 
@@ -129,6 +131,59 @@ def expected_stems(project, stage):
         yield channel, (0,) * start + audible + (0,) * (CAPTURE_FRAMES - start - length)
 
 
+def compare_native_timing(folder, *, compare_javascript):
+    for stage, windows in WINDOWS.items():
+        archive = read_limited(folder / f"{stage}.ostfp", LIMITS.max_archive_bytes)
+        project = open_project(archive, LIMITS)
+        review = review_native_region_tempo(SOURCE_XML, archive, multiple=True)
+        slices = {slice_.region_id: slice_ for slice_ in project.inspect_audio_visit(PLAN_ID, VISIT_ID, 1000).slices}
+        require(len(slices) == len(windows), f"{stage}: unexpected native region count")
+        for recording in review["recordings"]:
+            region, timing = recording["region"], recording["before"]
+            start, end = windows[region["channelId"]]
+            source_start, source_limit = region["sourceWindow"]
+            require((Fraction(timing["startSeconds"]) * RATE, Fraction(timing["endSeconds"]) * RATE) == (start, end),
+                    f"{stage}/{region['id']}: tempo review differs from the reference capture window")
+            phase = slices[region["id"]].phase
+            require(isinstance(phase, OstfpNativePhase) and phase.status == "integrated",
+                    f"{stage}/{region['id']}: native sample position is unresolved")
+            phase_start = Fraction(int(phase.start.numerator), int(phase.start.denominator))
+            phase_end = Fraction(int(phase.end.numerator), int(phase.end.denominator))
+            require((phase_start, phase_end) == (source_start, source_start + end - start)
+                    and phase.exhaustion == "reaches-window-end"
+                    and min(phase_end, source_limit) == Fraction(timing["sourceEndFrame"]),
+                    f"{stage}/{region['id']}: native source phase differs from the capture window")
+    if compare_javascript:
+        command = ["node", str(Path(__file__).with_suffix(".mjs")), str(folder)]
+        result = subprocess.run(command, capture_output=True, encoding="utf-8")
+        require(result.returncode == 0, f"JavaScript native timing comparison failed: {result.stderr.strip()}")
+        require(json.loads(result.stdout) == {stage: {channel: list(window) for channel, window in windows.items()}
+                                              for stage, windows in WINDOWS.items()},
+                "JavaScript native Visit windows differ from the capture request")
+
+
+def compare_pcm(samples, expected, name, channel, stage):
+    first_bad = None
+    peak = 0
+    for frame, (actual, target) in enumerate(zip(samples, expected, strict=True)):
+        error = abs(actual - target)
+        peak = max(peak, error)
+        if error > TOLERANCE and first_bad is None:
+            first_bad = frame, actual, target
+    if first_bad is not None:
+        frame, actual, target = first_bad
+        start, end = WINDOWS[stage][channel]
+        if frame < start:
+            segment = "leading silence"
+        elif frame >= end:
+            segment = "after region end"
+        else:
+            segment = "source audio" if target else "silent tail"
+        raise ValueError(f"{name}: peak PCM error {peak} exceeds {TOLERANCE}; first mismatch at frame {frame} "
+                         f"({segment}), observed {actual}, expected {target}")
+    return peak
+
+
 def verify_capture(folder):
     info = json.loads(read_limited(folder / "capture.json", 4096))
     require(isinstance(info, dict) and info.get("profile") == PROFILE and info.get("source") in ("reference", "daw-export")
@@ -144,8 +199,7 @@ def verify_capture(folder):
             name = f"{stage}-{channel}.wav"
             data = read_limited(folder / name, 2 * CAPTURE_FRAMES + 4096)
             samples = read_pcm(data, name, CAPTURE_FRAMES)
-            error = max(abs(actual - target) for actual, target in zip(samples, expected_samples, strict=True))
-            require(error <= TOLERANCE, f"{name}: peak PCM error {error} exceeds {TOLERANCE}")
+            error = compare_pcm(samples, expected_samples, name, channel, stage)
             channels[channel] = {"sha256": digest(data), "peakPcmError": error}
         observed[stage] = {"ostfpSha256": digest(archive), "channels": channels}
     return {"profile": PROFILE, "source": info["source"], "reportedProducer": info["producer"], "stages": observed}
@@ -166,7 +220,8 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     for command in ("prepare", "verify"):
         commands.add_parser(command).add_argument("folder", type=Path)
-    commands.add_parser("self-check")
+    self_check = commands.add_parser("self-check")
+    self_check.add_argument("--compare-javascript", action="store_true")
     args = parser.parse_args()
     try:
         if args.command == "prepare":
@@ -182,6 +237,8 @@ def main():
                 folder = Path(directory)
                 write_reference_capture(folder)
                 result = verify_capture(folder)
+                compare_native_timing(folder, compare_javascript=args.compare_javascript)
+                result["nativeTimingCheckedWith"] = ["Python", "JavaScript"] if args.compare_javascript else ["Python"]
     except (OSError, ValueError, WaveError, EOFError, SdkError, TempoError) as error:
         parser.exit(2, f"{error}\n")
     print(json.dumps(result, indent=2))
