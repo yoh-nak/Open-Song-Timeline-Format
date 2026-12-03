@@ -11,10 +11,10 @@ from ostf_sdk import open_project
 
 from check_native_region_tempo import OVERDUB_PATH, make_recording_project
 from check_daw_tempo_capture import (
-    CAPTURE_FRAMES, PROFILE, PROFILES, SAVE_TRACE_KIND, pcm_wave, read_pcm, stage_reference_capture, verify_capture,
-    verify_save_trace,
-    write_reference_capture,
+    CAPTURE_FRAMES, PROFILE, PROFILES, REVIEW_PROOF_KIND, SAVE_TRACE_KIND, SOURCE_XML, pcm_wave, read_pcm,
+    stage_reference_capture, verify_capture, verify_review_proof, verify_save_trace, write_reference_capture,
 )
+from review_native_region_tempo import accept_native_region_tempo, review_native_region_tempo
 from stage_ostfp_initial_tempo import LIMITS
 from test_ostfp_tempo_stage import ASSET_PATH, digest
 
@@ -71,6 +71,37 @@ class DawTempoCaptureTest(unittest.TestCase):
         observed = verify_capture(self.folder, save_trace=path)
         self.assertEqual(observed["reportedSaveTrace"], trace)
         self.assertEqual(observed["source"], "reference")
+
+    def submitted_proof(self):
+        archives = {label: (self.folder / f"{label}.ostfp").read_bytes()
+                    for label in ("seed", "peer", "saved", "redo")}
+        proof = {"kind": REVIEW_PROOF_KIND, "version": 1}
+        for label, stage in (("beforeConflict", "seed"), ("afterConflict", "peer")):
+            review = review_native_region_tempo(SOURCE_XML, archives[stage], multiple=True)
+            proof[label] = accept_native_region_tempo(SOURCE_XML, archives[stage], review["reviewSha256"], multiple=True)
+        return proof, archives
+
+    def test_verifies_the_two_review_receipts_against_submitted_ostfps(self):
+        stage_reference_capture(self.folder)
+        proof, _ = self.submitted_proof()
+        proof_path = self.folder / "review-proof.json"
+        proof_path.write_text(json.dumps(proof), encoding="utf-8")
+        (self.folder / "tempo.musicxml").write_bytes(SOURCE_XML)
+        result = verify_capture(self.folder, review_proof=proof_path)
+        checked = result["reviewProof"]
+        self.assertEqual(checked["sourceSha256"], digest(SOURCE_XML))
+        self.assertEqual(checked["afterConflict"]["ostfpSha256"], result["stages"]["peer"]["ostfpSha256"])
+        self.assertNotEqual(checked["beforeConflict"]["reviewSha256"], checked["afterConflict"]["reviewSha256"])
+
+    def test_rejects_reusing_the_earlier_receipt_or_reviewing_different_xml_bytes(self):
+        proof, archives = self.submitted_proof()
+        reused = proof | {"afterConflict": proof["beforeConflict"]}
+        with self.assertRaisesRegex(ValueError, "afterConflict: review-changed"):
+            verify_review_proof(reused, SOURCE_XML, archives)
+        with self.assertRaisesRegex(ValueError, "beforeConflict: review-changed"):
+            verify_review_proof(proof, SOURCE_XML + b"\n", archives)
+        with self.assertRaisesRegex(ValueError, "saved: saved recording timing differs"):
+            verify_review_proof(proof, SOURCE_XML, archives | {"saved": archives["peer"]})
 
     def test_rejects_conflict_that_advances_storage_or_claims_success(self):
         for override, diagnostic in [

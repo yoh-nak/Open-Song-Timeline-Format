@@ -537,3 +537,16 @@ Use a JSON object with `kind: "OSTF-Tempo-Capture-Save-Trace"`, `version: 1` and
 The submitted trace appears as `reportedSaveTrace`; the synthetic harness reports `referenceStorageTrace` separately. The capture can start at any nonnegative integer revision. In this controlled sequence each successful write advances it once. The rejected write leaves the peer's revision and ZIP current. If a checkpoint was recompressed, use the SHA-256 of the actual output file.
 
 保存履歴を提出する場合は、表の順に各操作を記録します。競合を拒否した直後は、相手の改訂番号とOSTFPが残ります。Undoは保存後の改訂とZIPを指定します。再圧縮した時点には、実際に提出するファイルのSHA-256を記録してください。
+
+<a id="submitted-review-proof"></a>
+
+### Verify the review receipts from before and after the conflict
+
+Put the MusicXML used for both reviews in the capture directory as `tempo.musicxml`. In `review-proof.json`, set `kind` to `OSTF-Tempo-Capture-Review-Proof`, `version` to 1, and include the complete all-recordings acceptance objects as `beforeConflict` and `afterConflict`. The first receipt must belong to the submitted `seed.ostfp`, and the second to `peer.ostfp`. The verifier recomputes both reviews and compares the accepted placement and source ranges with Save and Redo.
+
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify daw-capture \
+  --save-trace daw-capture/save-trace.json --review-proof daw-capture/review-proof.json --compare-javascript
+```
+
+競合前と再確認後の受け入れ記録を、対応するOSTFPと取り込みに使ったMusicXMLに照合します。確認後にどちらかの原本が変わった場合は、その原本から新しい確認記録が必要です。受け入れ記録と保存履歴はそれぞれ任意で、同じ検証コマンドで指定できます。

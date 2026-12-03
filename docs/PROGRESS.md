@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 競合前後のテンポ受け入れ記録を照合
+
+developのc7bcef5cから、競合前後に確認したテンポの記録を、提出されたOSTFPとMusicXMLの原本に照合できるようにした。相手が録音を移動したあとに古い記録を使った場合、MusicXMLを整形し直した場合、確認済みの再生位置が保存・Redoに反映されていない場合を検出する。48 kHzの合成例で保存履歴と受け入れ記録を同時に検証し、MusicXML関連60テストが通過。次は参照ホストが実際に保存したファイルと両方の記録を一式で出力する。実DAWは未検証で、正式リリースは保留。 [再確認に使った記録の照合](../examples/sdk/musicxml-playback/README.md#submitted-review-proof)
+
 ## 提出された保存履歴を5時点のOSTFPと照合
 
 developの9244e69dから、DAWが提出する保存履歴を任意で検証できるようにした。競合で拒否した保存がストレージ改訂を進めていないこと、再保存・Undo・Redoが正しい改訂とZIPを参照していることを照合する。再圧縮したUndoは、そのZIP自身のSHA-256を履歴に記録すれば検証できる。48 kHzの合成例を両SDKで確認し、MusicXML関連58テストが通過。次は競合前後のテンポ受け入れ記録も確認できるようにする。独立DAWは未検証で、正式リリースは保留。 [提出する保存履歴の形式](../examples/sdk/musicxml-playback/README.md#submitted-save-trace)

@@ -36,7 +36,7 @@ WindowsのWALモード参照試験では、ベロシティ保存後の再読込�
 
 MIDI 2.0、表現制御、DAWproject、MusicXML、楽譜記号、プラグイン状態を6枚で図示した。楽譜記号を保持し、再生値の生成過程を記録する変換設計を追加した。
 
-MusicXML 4.0のサンプルで3種類の記号を照合し、単体Coreと静的ルーティングのOSTFPの条件付き保存を両SDKで検証した。単一・複数録音の保存競合、再適用とUndo・RedoをPythonとJavaScriptで照合した。DAW検証では12 kHzと48 kHzの出音、保存ZIP、提出されたストレージ改訂の履歴を照合できる。次は再確認に使ったテンポ受け入れ記録を同時に検証する。 [提出する保存履歴の形式](../examples/sdk/musicxml-playback/README.md#submitted-save-trace)
+MusicXML 4.0のサンプルで3種類の記号を照合し、単体Coreと静的ルーティングのOSTFPの条件付き保存を両SDKで検証した。単一・複数録音の保存競合、再適用とUndo・RedoをPythonとJavaScriptで照合した。DAW検証では12 kHzと48 kHzの出音、保存ZIP、提出されたストレージ改訂履歴とテンポ受け入れ記録を照合できる。次は両方の記録を含む再現用データ一式を参照ホストから出力できるようにする。 [再確認に使った記録の照合](../examples/sdk/musicxml-playback/README.md#submitted-review-proof)
 
 [変換と再生の設計](guides/ja/score.md#format-exchange)
 

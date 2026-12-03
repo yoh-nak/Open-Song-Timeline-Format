@@ -14,8 +14,10 @@ from ostf_sdk import OstfpNativePhase, SdkError, open_project
 
 from check_native_region_tempo import OVERDUB_PATH, PLAN_ID, VISIT_ID, WAVE_FRAMES, XML, make_recording_project
 from check_tempo_save import capture, exercise_save, tempo_projection, tempo_view
-from read_initial_tempo import TempoError
-from review_native_region_tempo import accept_native_region_tempo, review_native_region_tempo
+from read_initial_tempo import MAX_BYTES, TempoError
+from review_native_region_tempo import (
+    accept_native_region_tempo, review_native_region_tempo, verify_native_region_acceptance,
+)
 from stage_ostfp_initial_tempo import LIMITS
 from stage_reviewed_native_region_tempo import stage_reviewed_native_region_tempo
 from test_ostfp_tempo_stage import ASSET_PATH, PRODUCTION_PATH, digest
@@ -27,6 +29,7 @@ TOLERANCE = 2
 PROFILE = "OSTF-Native-Tempo-DAW-Capture-1"
 PROFILES = {RATE: PROFILE, 48000: "OSTF-Native-Tempo-DAW-Capture-2"}
 SAVE_TRACE_KIND = "OSTF-Tempo-Capture-Save-Trace"
+REVIEW_PROOF_KIND = "OSTF-Tempo-Capture-Review-Proof"
 SOURCE_XML = XML.replace(b'tempo="108.125"', b'tempo="100"', 1)
 ASSETS = {"recording": ASSET_PATH, "overdub": OVERDUB_PATH}
 # Output start and region end calculated at 480 PPQ, 12 kHz and the authored
@@ -80,6 +83,7 @@ def capture_request(rate):
         "edits": {"peerOverdubStartTick": 720, "initialTempoAfterSaveBpm": 100},
         "optionalSaveTrace": {"kind": SAVE_TRACE_KIND, "version": 1,
                               "steps": ["seed", "peer", "conflict", "saved", "undo", "redo"]},
+        "optionalReviewProof": {"kind": REVIEW_PROOF_KIND, "version": 1, "source": "tempo.musicxml"},
     }
 
 
@@ -242,7 +246,31 @@ def verify_save_trace(trace, observed):
     return trace
 
 
-def verify_capture(folder, *, compare_javascript=False, save_trace=None):
+def verify_review_proof(proof, xml, archives):
+    require(isinstance(proof, dict) and proof.keys() == {"kind", "version", "beforeConflict", "afterConflict"}
+            and proof["kind"] == REVIEW_PROOF_KIND and type(proof["version"]) is int and proof["version"] == 1,
+            "Review proof: invalid kind, version or acceptance records")
+    accepted = {}
+    for key, stage in (("beforeConflict", "seed"), ("afterConflict", "peer")):
+        try:
+            accepted[key] = verify_native_region_acceptance(xml, archives[stage], proof[key], multiple=True)
+        except TempoError as error:
+            raise ValueError(f"Review proof {key}: {error.code}: {error}") from error
+    peer_review = accepted["afterConflict"]
+    for stage in ("saved", "redo"):
+        result = review_native_region_tempo(xml, archives[stage], multiple=True)
+        require(result["tempo"]["beforeQuarterBpm"] == peer_review["tempo"]["afterQuarterBpm"]
+                and [(item["region"], item["before"]) for item in result["recordings"]]
+                == [(item["region"], item["after"]) for item in peer_review["recordings"]],
+                f"Review proof {stage}: saved recording timing differs from the accepted review")
+    return {
+        "sourceSha256": peer_review["sourceSha256"],
+        **{key: {"reviewSha256": review["reviewSha256"], "ostfpSha256": review["packageSha256"]}
+           for key, review in accepted.items()},
+    }
+
+
+def verify_capture(folder, *, compare_javascript=False, save_trace=None, review_proof=None):
     info = json.loads(read_limited(folder / "capture.json", 4096))
     require(isinstance(info, dict) and info.get("profile") in tuple(PROFILES.values())
             and info.get("source") in ("reference", "daw-export")
@@ -258,7 +286,7 @@ def verify_capture(folder, *, compare_javascript=False, save_trace=None):
         expected = open_project(expected_bytes, LIMITS)
         check_archive(project, expected, stage)
         check_native_timing(archive, project, stage, windows[stage], rate)
-        if compare_javascript:
+        if compare_javascript or review_proof is not None:
             archives[stage] = archive
         channels = {}
         for channel, expected_samples in expected_stems(expected, windows[stage], rate):
@@ -282,6 +310,10 @@ def verify_capture(folder, *, compare_javascript=False, save_trace=None):
     if save_trace is not None:
         trace = json.loads(read_limited(save_trace, 16384))
         report["reportedSaveTrace"] = verify_save_trace(trace, observed)
+    if review_proof is not None:
+        proof = json.loads(read_limited(review_proof, 16384))
+        xml = read_limited(folder / "tempo.musicxml", MAX_BYTES)
+        report["reviewProof"] = verify_review_proof(proof, xml, archives)
     return report
 
 
@@ -345,6 +377,7 @@ def main():
     verify.add_argument("folder", type=Path)
     verify.add_argument("--compare-javascript", action="store_true")
     verify.add_argument("--save-trace", type=Path, help="Also verify a submitted revision trace against these archives.")
+    verify.add_argument("--review-proof", type=Path, help="Verify both timing receipts against the archives and MusicXML.")
     self_check = commands.add_parser("self-check")
     self_check.add_argument("--compare-javascript", action="store_true")
     self_check.add_argument("--sample-rate", type=int, choices=PROFILES, default=RATE)
@@ -358,7 +391,8 @@ def main():
             (args.folder / "request.json").write_text(json.dumps(request, indent=2) + "\n", encoding="utf-8")
             return
         if args.command == "verify":
-            result = verify_capture(args.folder, compare_javascript=args.compare_javascript, save_trace=args.save_trace)
+            result = verify_capture(args.folder, compare_javascript=args.compare_javascript, save_trace=args.save_trace,
+                                    review_proof=args.review_proof)
         else:
             with TemporaryDirectory(prefix="ostf-daw-tempo-") as directory:
                 folder = Path(directory)
