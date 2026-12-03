@@ -32,15 +32,16 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "6f20122f",
-    "status": "ostfp-identical-competing-save-receipt-verified",
+    "baseCommit": "f0bef2ea",
+    "status": "ostfp-explicit-discard-and-reload-cross-binding-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
     "verification": "JavaScript and Python SQLite examples verified explicit reload from the same storage, refusal of unsaved and stale revisions, no-op reload, projection failure preservation, notification of changed views, clearing Undo history, rejection of previously applied proposals and the next conditional save using the reloaded baseline. The native OSTFP conflict and cross-process examples also passed. Native DAW and plain-file save recovery remain open.",
     "ostfpReloadVerification": "JavaScript and Python independently reloaded an audio-bearing OSTFP, saved using the observed SQLite revision, adopted a newer storage revision for identical bytes without a project notice, and retained the local edit and winning package after a competing write. All ZIP member names and contents matched across both bindings for the saved, unsaved and winning artifacts.",
     "ostfpSaveReceiptVerification": "Both references discarded the first Save response after reload. After a separate connection saved a different title, the lookup returned the original operation revision while SQLite retained the newer package. An explicit reload exposed the newer title. All ZIP members in the four saved and unsaved snapshots matched across bindings.",
     "ostfpReloadRetryVerification": "Both bindings retained the original project revision, subscribed view and storage token when view projection failed, and preserved the external SQLite package. A successful reload retry rebased the next conditional Save.",
     "ostfpMissingReceiptVerification": "Both bindings kept the missing operation unconfirmed after a competing operation saved the exact proposed OSTFP bytes. Replay using the same operation ID returned a storage conflict with no new receipt, write or sync notice. Undo restored the prior bytes as a new project revision and still required resolution before reload.",
-    "next": "Specify and implement an explicit manager-authorized reload that discards local edits after a confirmed conflict. Keep the default guard in sdk/typescript/src/external-session.ts and sdk/python/src/ostf_sdk/_external_session.py and exercise it with the audio-bearing OSTFP reference."
+    "ostfpDiscardReloadVerification": "Both bindings verified the explicit discard API, rejection of stale confirmation, atomic projection failure, fresh notices and cleared history even with matching working bytes, and a subsequent Save using the accepted OSTFP storage token. The five compared archives had identical member names and contents across bindings.",
+    "next": "Extend the independent-process example in examples/sdk/daw-extensions/shared-session-processes.mjs to exercise confirmed discard and reload after a conflicting audio-bearing OSTFP Save."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",

@@ -73,6 +73,12 @@ Uso `reloadSaved` / `reload_saved` cuando otro gestor haya guardado un nuevo art
 
 El artefacto cambiado pasa a ser la revisión de trabajo y la guardada. Publica vistas autorizadas actualizadas y borra el historial anterior de deshacer y rehacer. Con bytes idénticos, la revisión y el historial se conservan. La recarga no escribe en el almacenamiento ni cambia los identificadores de suscripción. [Diagrama y ejemplo ejecutable](../../../../examples/sdk/daw-extensions/README.md#reload-an-externally-saved-score)
 
+<a id="discard-local-edits-and-reload"></a>
+
+### Descartar los cambios locales y recargar
+
+Tras confirmar la revisión actual y los cambios locales, el gestor llama a `discardAndReloadSaved` o `discard_and_reload_saved` con la revisión revisada y los bytes verificados del almacenamiento vinculado. Si reemplaza el estado de trabajo, se publica una revisión guardada y se borra el historial anterior de deshacer y rehacer. Una revisión obsoleta devuelve `SDK.STALE_ARTIFACT`. Un fallo de proyección conserva el estado de trabajo. [OSTFP](../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
 <a id="replace-a-project-sync-subscription"></a>
 ### Cambiar una suscripción de Project Sync
 

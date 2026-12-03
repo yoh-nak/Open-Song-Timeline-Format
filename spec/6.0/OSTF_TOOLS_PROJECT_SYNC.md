@@ -160,6 +160,25 @@ sequenceDiagram
     Note over Manager: Keep the working version pending
 ```
 
+### Discard local edits and reload the stored OSTFP
+
+The manager first reviews the working project revision and explicitly confirms discarding its local history. It passes that revision and the verified OSTFP from the bound storage to `discardAndReloadSaved` or `discard_and_reload_saved`. Successful replacement publishes to the existing subscriptions, clears the previous Undo and Redo history, and takes the storage token from the same read. An older project revision or a projection failure leaves the session intact. The next Save uses the adopted storage token.
+
+```mermaid
+sequenceDiagram
+    participant Admin as Session manager
+    participant Store as SQLite
+    participant Session as OSTF SDK session
+    participant Clients as Subscribed tools
+    Admin->>Store: Read and verify the externally saved OSTFP
+    Admin->>Admin: Confirm discarding the reviewed local revision
+    Admin->>Session: Discard and reload with that project revision and the stored bytes
+    Session-->>Clients: New saved revision after successful replacement
+    Admin->>Store: Save a later edit against the token from the accepted read
+```
+
+The `--ostfp` example verifies stale confirmation, failed view generation, replacement when working bytes already match the saved package, cleared history and the next conditional Save in both bindings.
+
 ### Verify a queued notice across a subscription change
 
 The Windows reference host tags a queued notice with the attachment that produced it. The test holds an immutable view at revision 4, revokes its source, and attaches a new project whose section view starts at revision 1. The host discards the queued revision-4 notice. The Tool reads the section view from the new project and refreshes it after the new project's revision 2 notice. [Build and run the native reference test](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)

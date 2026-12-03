@@ -50,6 +50,7 @@ def run(source, output):
             competing_operation = "competing-after-reload"
             intervening = None
             unavailable_view = None
+            resumed = False
 
             def project_view(artifact):
                 if artifact is unavailable_view:
@@ -61,6 +62,12 @@ def run(source, output):
                 expected = baseline_revision
                 assert before.copy_bytes() == baseline_bytes.copy_bytes()
                 attempts.append(expected)
+                if resumed:
+                    result = storage.replace(NAMESPACE, expected, after, "save-after-discard")
+                    if result.state != "saved":
+                        return False
+                    baseline_revision, baseline_bytes = result.revision, after
+                    return True
                 if len(attempts) > 1:
                     # The second request is lost before SQLite receives it.
                     if len(attempts) > 2:
@@ -156,11 +163,45 @@ def run(source, output):
                 assert session.export_snapshot()[1].copy_bytes() == same_bytes.bytes.copy_bytes()
                 stale(lambda: reload(6, winner))
                 assert session.saved_revision == 4
+                stale(lambda: session.discard_and_reload_saved(5, winner.bytes))
+                unavailable_view = winner.bytes
+                try:
+                    session.discard_and_reload_saved(6, winner.bytes)
+                except RuntimeError as error:
+                    assert str(error) == "View projection unavailable"
+                else:
+                    raise AssertionError("Expected a projection failure during discard and reload")
+                assert session.revision == 6 and session.saved_revision == 4
+                assert session.notice(editor, 6) is None
+                assert baseline_revision == same_bytes.revision
+                assert session.redo() == 7
+                assert session.export_snapshot()[1].copy_bytes() == winner.bytes.copy_bytes()
+                unavailable_view = None
+                assert session.discard_and_reload_saved(7, winner.bytes) == session.saved_revision == 8
+                baseline_revision, baseline_bytes = winner.revision, winner.bytes
+                assert session.notice(editor, 7)["projectRevision"] == 8
+                for action in (session.undo, session.redo):
+                    try:
+                        action()
+                    except sdk.SdkError as error:
+                        assert error.diagnostic.code == "SDK.INVALID_ARGUMENT"
+                    else:
+                        raise AssertionError("Expected the old history to be cleared")
+                assert session.reload_saved(8, winner.bytes) == 8
+                assert session.notice(editor, 8) is None
                 assert storage.read(NAMESPACE).revision == winner.revision
+                assert attempts == [external.revision, same_bytes.revision, same_bytes.revision]
+                resumed = True
+                assert session.apply(editor, 8, "edit-after-discard", "title", encode("Saved after explicit reload")) == 9
+                assert session.save() == 9
+                assert attempts[-1] == winner.revision
+                resumed_save = storage.read(NAMESPACE).bytes
+                assert resumed_save.copy_bytes() == session.export_snapshot()[1].copy_bytes()
                 for name, artifact in (("python-reload-saved.ostfp", saved),
                                        ("python-reload-intervening.ostfp", intervening.bytes),
                                        ("python-reload-local.ostfp", local),
-                                       ("python-reload-winner.ostfp", winner.bytes)):
+                                       ("python-reload-winner.ostfp", winner.bytes),
+                                       ("python-reload-resumed.ostfp", resumed_save)):
                     with (output / name).open("xb") as stream:
                         stream.write(artifact.copy_bytes())
             finally:

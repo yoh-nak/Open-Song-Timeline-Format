@@ -73,6 +73,12 @@ Submitを試みたもののローカルに受理の記録がない場合、任�
 
 変更された内容は作業中と保存済みの両方の改訂になります。許可された範囲のビューを更新し、以前のUndoとRedoをクリアします。バイト列が同じ場合は改訂と履歴を維持します。再読込は保存先への書き込みや購読IDの変更を行いません。 [図と実行例](../../../../examples/sdk/daw-extensions/README.md#reload-an-externally-saved-score)
 
+<a id="discard-local-edits-and-reload"></a>
+
+### 手元の編集を破棄して再読込する
+
+管理役は手元の編集と現在の改訂を確認し、`discardAndReloadSaved` または `discard_and_reload_saved` に、確認済みの改訂と同じ保存先から検証したバイト列を渡します。作業状態を置き換えると、保存済み改訂が発行され、以前のUndoとRedoの履歴が終了します。古い改訂では `SDK.STALE_ARTIFACT` を返します。ビュー生成に失敗した場合は手元の編集を保持します。 [OSTFP](../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
 <a id="replace-a-project-sync-subscription"></a>
 ### Project Syncの購読を差し替える
 

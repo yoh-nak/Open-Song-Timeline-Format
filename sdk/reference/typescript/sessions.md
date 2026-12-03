@@ -207,6 +207,7 @@ ExternalOstfSession
 | `exportSnapshot(): Readonly<{ revision: number; artifact: ByteSequence }>` | Return the complete current revision for explicit export. Manager only. |
 | `save(): Promise<number>` | Save only through the bound, atomic compare-and-replace storage adapter. Manager only. |
 | `reloadSaved(expectedRevision: number, artifact: ByteSequence): number` | Load a verified saved artifact into a clean session at the expected revision. Manager only. |
+| `discardAndReloadSaved(expectedRevision: number, artifact: ByteSequence): number` | After explicit confirmation, replace the reviewed working revision with a verified saved artifact. Manager only. |
 | `close(): void` | 管理役を停止し、すべての購読を失効させる。 |
 
 [宣言 / Source](../../../sdk/typescript/src/external-session.ts#L10) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#share-an-external-ostf-session)

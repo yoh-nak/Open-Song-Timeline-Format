@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 競合後に手元の編集を明示的に破棄して再読込する
+
+TypeScriptビルド、JavaScript 83件とPython 72件のテスト、API索引の再生成と照合が通過した。
+
+developのf0bef2eaからTypeScript/JavaScriptとPythonの外部セッションに明示的な破棄・再読込APIを追加した。古い確認やビュー生成の失敗では手元の編集と履歴を保護した。破棄と再読込の成功後は既存の購読に通知し、次の保存に読み取ったSQLiteの改訂を使用した。Windows VST3のCore単体と音声付きOSTFPの比較が通過し、5つのOSTFPで同梱ファイルが両言語で一致した。第三者DAWと通常ファイルでの復旧は未検証。SDKの正式リリースは保留。次は `examples/sdk/daw-extensions/shared-session-processes.mjs` で独立プロセスのクライアントを使って同じ操作を検証する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
 ## 同じOSTFPを保存した別の操作と元の保存を区別する
 
 developの6f20122fから、JavaScriptとPythonで、元の保存がSQLiteに届かず別の操作が同じZIPバイト列を保存するケースを追加した。別の操作の記録は見つかり、元の操作は照会でも同じ操作IDでの再試行でも未確定だった。再試行は保存済みデータと手元の編集を保ち、同期通知を出さなかった。Undoは元のバイト列を復元したが新しい改訂を発行するため、現行SDKは明示的な再読込を引き続き拒否した。Windows VST3のCore単体と音声付きOSTFPの両SDK比較が通過した。第三者DAWと通常ファイルの復旧は未検証。SDKの正式リリースは保留。次は両SDKの外部セッションで、管理役が明示的に手元の編集を破棄して再読込する操作を定義・実装する。 [保存結果の照会図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)

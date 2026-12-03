@@ -61,7 +61,11 @@ The core state lives in one process. Python callers serialize calls. TypeScript/
 
 Use `reloadSaved` / `reload_saved` when another writer has saved a new artifact and the session has no unsaved revision. The manager reads and validates the artifact from the same bound storage and passes it with the session revision it reviewed. The SDK rejects a stale or unsaved revision with `SDK.STALE_ARTIFACT`. Storage reads and any storage-side version tokens remain the adapter's responsibility.
 
-A changed artifact becomes both the working and saved revision. It publishes fresh authorized views and clears Undo and Redo for the old working history. Identical bytes leave the revision and history unchanged. Reload does not write to storage or change the subscription IDs. [Diagram and runnable example](../examples/sdk/daw-extensions/README.md#reload-an-externally-saved-score)
+A changed artifact becomes both the working and saved revision. It publishes fresh authorized views and clears Undo and Redo for the old working history. In a clean session, identical bytes leave the revision and history unchanged. Reload does not write to storage or change the subscription IDs. [Diagram and runnable example](../examples/sdk/daw-extensions/README.md#reload-an-externally-saved-score)
+
+### Discard local edits and reload
+
+Use `discardAndReloadSaved(expectedRevision, artifact)` in TypeScript/JavaScript or `discard_and_reload_saved(expected_revision, artifact)` in Python after the manager explicitly confirms discarding the reviewed local revision. Pass the exact current project revision and the verified artifact from the bound storage. The operation returns the resulting saved project revision and clears Undo and Redo when replacing the working history. An unsaved revision is replaced even when its bytes match the externally saved copy. The manager adopts the storage token only after success. A stale project revision reports `SDK.STALE_ARTIFACT`. An argument that is not an owned byte sequence reports `SDK.INVALID_ARGUMENT`. An error while creating the views leaves the local edits and the saved revision intact. [Diagram and OSTFP example](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
 
 ### Replace a Project Sync subscription
 

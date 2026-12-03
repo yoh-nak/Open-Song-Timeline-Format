@@ -73,6 +73,12 @@
 
 内容发生变化时，新数据同时成为工作修订和已保存修订。SDK 发布新的授权视图，并清除原有的撤销与重做历史。字节相同时，修订和历史保持原样。重新加载不会写入存储或改变订阅 ID。 [流程图和可运行示例](../../../../examples/sdk/daw-extensions/README.md#reload-an-externally-saved-score)
 
+<a id="discard-local-edits-and-reload"></a>
+
+### 放弃本地编辑并重新加载
+
+确认当前项目修订和本地编辑后，管理器调用 `discardAndReloadSaved` 或 `discard_and_reload_saved`，传入已核对的修订和从绑定存储读取并验证的字节。替换工作状态成功后会发布已保存的修订，并清除之前的撤销和重做历史。过期的修订会返回 `SDK.STALE_ARTIFACT`。视图生成失败时保留本地工作状态。 [OSTFP](../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
 <a id="replace-a-project-sync-subscription"></a>
 ### 替换 Project Sync 订阅
 

@@ -209,6 +209,8 @@ sequenceDiagram
 
 An accepted reload with changed bytes starts a new Undo history for the now-current score. A rejected reload or identical bytes leaves the existing state untouched. The sample uses a byte-comparing SQLite writer. A revision-token adapter must also adopt the matching token for its next conditional save. [API reference](../../../sdk/API_REFERENCE.md#reload-a-saved-artifact)
 
+After a conflict, a manager can explicitly discard the reviewed local revision with `discardAndReloadSaved(revision, stored.bytes)` or `discard_and_reload_saved(revision, stored.bytes)`. The OSTFP example passes the verified package bytes, resumes the session at the externally saved state and saves the next edit against the storage revision from that read. [OSTFP sequence and runnable example](../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
 ### Connect independent participants
 
 Run `node examples/sdk/daw-extensions/shared-session-processes.mjs` after building the TypeScript SDK. The manager launches an editor and an effect in separate Node.js processes and assigns each process a scope on its own IPC channel. The editor can change the title. The effect receives section timing and can refresh after the same edit, even though its timing view still contains the same data.

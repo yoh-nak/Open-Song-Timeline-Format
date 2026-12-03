@@ -8,7 +8,7 @@ SDKの正式リリースは、OSTF Toolsの共通編集・同期・適合試験�
 
 WindowsのVST3参照試験では、購読を切り替えたときにホストが旧通知を破棄し、新しい読み取り範囲の改訂に追従することを確認した。次は独立DAWの制御経路で、同じ購読切り替えを編集、保存、Undoと組み合わせて照合する。 [ネイティブ試験の図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
 
-JavaScriptとPythonのホストSDKに購読の差し替えを追加した。WindowsのVST3参照試験では、スケール編集の保存とUndoを読み取り範囲の異なるToolで照合した。両SDKの音声付きOSTFP例では、別の操作が同じバイト列を保存しても元の保存の成否は確認できず、再試行は競合となった。次は、競合後に管理役が明示的に手元の編集を破棄し、保存先の内容を再読込できる操作を追加する。 [保存結果の照会図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
+JavaScriptとPythonのホストSDKに購読の差し替えを追加した。WindowsのVST3参照試験では、スケール編集の保存とUndoを読み取り範囲の異なるToolで照合した。両SDKの音声付きOSTFP例では、競合後に手元の改訂を確認して破棄し、保存先の内容を再読込した。次は独立したクライアントプロセスから購読と保存先の改訂の引き継ぎを検証する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
 
 ## AIへの接続・切断
 

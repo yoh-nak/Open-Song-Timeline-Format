@@ -68,6 +68,10 @@ Use `reloadSaved` / `reload_saved` when another writer has saved a new artifact 
 
 A changed artifact becomes both the working and saved revision. It publishes fresh authorized views and clears Undo and Redo for the old working history. Identical bytes leave the revision and history unchanged. Reload does not write to storage or change the subscription IDs. [Diagram and runnable example](../../../../examples/sdk/daw-extensions/README.md#reload-an-externally-saved-score)
 
+### Discard local edits and reload
+
+After confirming the current project revision and its local edits, the manager calls `discardAndReloadSaved` or `discard_and_reload_saved` with the reviewed revision and verified bytes from the bound storage. Success publishes a saved revision and clears the previous Undo and Redo history when it replaces the working state. A stale revision returns `SDK.STALE_ARTIFACT`. If view projection fails, the working state remains available. [OSTFP](../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
 ### Replace a Project Sync subscription
 
 Use `replaceSubscription` / `replace_subscription` when a participant's authorized read scope changes. Both `ProjectSyncHost` and `ExternalOstfSession` take the active subscription ID and the new scope, then return a new subscription and its current snapshot. The session manager also accepts the newly authorized edit handlers. Omit handlers to give the replacement read access only.
