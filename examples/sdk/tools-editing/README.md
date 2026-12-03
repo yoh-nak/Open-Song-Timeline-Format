@@ -103,6 +103,8 @@ The same sample omits the sections view on the first Undo and Redo attempts. Onc
 
 The Windows probe checks that neither the failed transitions nor the Saves trigger reads. Successful retries at revisions 16 and 17, and the next Undo at revision 18, trigger one read for each active Tool.
 
+The branch check attempts a new VST3 velocity edit after undoing the scale. An incomplete projection keeps the old scale Redo available. A fresh velocity edit from the same restored ZIP changes the note from 100 to 90, clears the previous Redo entry and saves with the WAV intact.
+
 ## Run a third-party host adapter
 
 Use the Windows build above. Implement a command that receives exactly three trailing arguments after any adapter options: the working project file, the case JSON, and an output directory. The directory is new for each case. Operate on the supplied projects only.

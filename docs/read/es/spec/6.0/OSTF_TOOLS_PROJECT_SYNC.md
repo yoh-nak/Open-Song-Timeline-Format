@@ -175,4 +175,6 @@ Si al deshacer o rehacer falta alguna vista, el anfitrión conserva el historial
 
 Las herramientas VST3 en Windows leen una vez tras deshacer o rehacer con éxito. Los fallos y los guardados no provocan lecturas.
 
+Una edición de velocidad fallida tras deshacer mantiene disponible la opción de rehacer la escala. Al confirmar la edición nueva, se elimina el historial anterior de rehacer.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

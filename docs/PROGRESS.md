@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Undo後の新しい編集でRedo履歴が切り替わる条件を検証
+
+developの5f65c3dbから、Undoでスケールを外した改訂18で、新しいVST3のベロシティ編集を試行した。表示生成の失敗後も両SDKで元のスケールをRedoできた。同じOSTFPに再び戻し、新たに取り直したベロシティ提案を適用すると、ノートの強さが100から90に変わり、以前のスケールをRedoできなくなった。両SDKの保存済みOSTFPはWAVを含む全同梱ファイルが一致し、新しい編集のUndoで元のZIPを復元した。Windows VST3のPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は選択ノートと曲名のビューをWindows VST3で再生し、失敗や拒否で追加取得が起きないことを確認する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## Undo・Redoの失敗と再試行をWindows VST3で再生
 
 developのa3fcdc70から、両SDKの通知とビューの記録を26段階に拡張した。Windows VST3の各ToolはUndo・Redoの失敗と保存で追加取得せず、再試行が確定した改訂16・17とその後のUndoの改訂18で、それぞれの購読範囲を1回ずつ取得した。両SDKで改訂、通知の有無、JSONの値が一致した。プローブ再ビルド、Core単体、音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次はUndo後に新しい編集を試み、確定の成否に応じてRedo履歴が正しく維持・破棄されることを確認する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

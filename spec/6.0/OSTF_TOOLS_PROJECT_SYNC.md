@@ -411,6 +411,8 @@ Undo and Redo must publish all authorized views before moving a history entry. T
 
 In the replay, each active VST3 Tool keeps its last view through the failed Undo and failed Redo. It captures once for each successful restoration at revisions 16, 17 and 18. Saving each restored package causes no additional capture.
 
+The hosts also verify a new edit after Undo. At revision 18, a VST3 velocity proposal fails because the host cannot project all views. The previous scale still Redoes at revision 19. Undo returns to the same checkpoint at revision 20. A new velocity proposal then lowers the selected note from 100 to 90 at revision 21. The old scale can no longer be redone, and Undo of the velocity edit restores the exact checkpoint at revision 22.
+
 ```mermaid
 sequenceDiagram
     participant Host as OSTF host
@@ -539,6 +541,21 @@ sequenceDiagram
     Host-->>Tools: Notify revision 17 and refresh each view once
     Host->>Store: Save the edited ZIP at revision 17
     Host-->>Tools: Notify the next Undo at revision 18
+```
+
+```mermaid
+sequenceDiagram
+    participant Host as Reference host
+    participant Tool as VST3 Tool
+    participant History as Edit history
+    Tool->>Host: Propose velocity edit after scale Undo
+    Host-->>Tool: Reject edit because a view is missing
+    Host->>History: Redo the scale, then Undo to the same checkpoint
+    Tool->>Host: Propose the velocity edit again
+    Host->>History: Commit new edit and clear previous Redo
+    Host-->>Tool: Publish velocity 90
+    Host->>History: Undo the velocity edit
+    Host-->>Tool: Publish restored velocity 100
 ```
 
 ### Verify a queued notice across a subscription change

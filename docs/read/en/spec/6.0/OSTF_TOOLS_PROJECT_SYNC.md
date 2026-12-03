@@ -168,4 +168,6 @@ If an Undo or Redo attempt cannot produce every view, the host retains its histo
 
 Windows VST3 Tools read one view per successful Undo or Redo. Failed attempts and Saves trigger no reads.
 
+A failed velocity edit after Undo leaves the scale available to Redo. Committing the new velocity edit clears the previous Redo history.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

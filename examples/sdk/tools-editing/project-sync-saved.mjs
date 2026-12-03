@@ -6,8 +6,8 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   ByteSequence, ExternalOstfSession, ProjectSyncClient, SdkError, encodeDraftScaleContext, encodeDraftToolProposalRequest,
-  inspectNativeOstfpCandidate, negotiateDraftTool, parseDraftToolDescription, readDraftScaleContext,
-  replaceCandidateScoreTitle, writeDraftCoreScaleAdditions, writeOstfpScaleAdditions,
+  inspectNativeOstfpCandidate, negotiateDraftTool, parseDraftToolDescription, parseDraftVelocityChanges, readDraftScaleContext,
+  replaceCandidateScoreTitle, writeDraftCoreScaleAdditions, writeOstfpNoteVelocities, writeOstfpScaleAdditions,
 } from "../../../sdk/typescript/dist/index.js";
 import { SqliteEfficientCheckpointStorage } from "../../../sdk/typescript/storage/sqlite.mjs";
 
@@ -849,7 +849,55 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     await captureAfterSwitch("restoration-undo", 17, true);
     assert.equal(await replacement.save(), 18);
     await captureAfterSwitch("restoration-undo-save", 18, false);
-    assert.deepEqual((await storage.read(storageKey)).bytes.copyBytes(), afterUndo.bytes.copyBytes());
+    const branchPoint = await storage.read(storageKey);
+    assert.deepEqual(branchPoint.bytes.copyBytes(), afterUndo.bytes.copyBytes());
+    const velocityOperation = "edit-note-velocity";
+    const velocityTarget = "note-selection";
+    const notesOffer = { revisions: [1], operations: [{ operation: velocityOperation, target: velocityTarget, requiredHostFeatures: [] }] };
+    const score = decode(await scoreOf(branchPoint.bytes));
+    const track = score.tracks[0];
+    const clip = track.clips[1];
+    const noteIds = clip.notes.slice(0, 2).map(note => note.id);
+    const velocitySelection = clip.notes.slice(0, 2).map(note => ({ noteId: note.id, before: note.velocity ?? null }));
+    const velocityRequest = join(workspace, "branch-velocity-request.json");
+    await writeFile(velocityRequest, encodeDraftToolProposalRequest(notesOffer, descriptor, velocityTarget, features,
+      velocityOperation, encode(velocitySelection).copyBytes()), { flag: "wx" });
+    const notesGrant = replacement.join("notes", new Map([[velocityOperation, async (item, payload) => {
+      const changes = parseDraftVelocityChanges(payload.copyBytes());
+      const candidate = await writeOstfpNoteVelocities(item.copyBytes(), await item.identify(), limits,
+        { trackId: track.id, clipId: clip.id }, noteIds, changes, { candidate: true });
+      return prepare(candidate);
+    }]]));
+    const failedBranch = ByteSequence.capture(callTool(velocityRequest), limit);
+    omitSectionsFromProjection = true;
+    try {
+      await assert.rejects(replacement.apply(notesGrant.subscriptionId, 18, "failed-velocity-branch", velocityOperation, failedBranch),
+        error => error instanceof SdkError && error.diagnostic.code === "SDK.INVALID_ARGUMENT");
+    } finally {
+      omitSectionsFromProjection = false;
+    }
+    assert.equal(replacement.notice(notesGrant.subscriptionId, 18), undefined);
+    assert.equal(replacement.revision, 18);
+    assert.equal((await storage.read(storageKey)).revision, branchPoint.revision);
+    assert.equal(replacement.redo(), 19);
+    assert.deepEqual(replacement.exportSnapshot().artifact.copyBytes(), postUndoSave.bytes.copyBytes());
+    assert.equal(replacement.undo(), 20);
+    assert.deepEqual(replacement.exportSnapshot().artifact.copyBytes(), branchPoint.bytes.copyBytes());
+    const newBranch = ByteSequence.capture(callTool(velocityRequest), limit);
+    assert.deepEqual(newBranch.copyBytes(), failedBranch.copyBytes());
+    assert.equal(await replacement.apply(notesGrant.subscriptionId, 20, "committed-velocity-branch", velocityOperation, newBranch), 21);
+    assert.throws(() => replacement.redo(),
+      error => error instanceof SdkError && error.diagnostic.code === "SDK.INVALID_ARGUMENT");
+    assert.equal(replacement.notice(notesGrant.subscriptionId, 21), undefined);
+    assert.equal(await replacement.save(), 21);
+    const branchSaved = await storage.read(storageKey);
+    const branchScore = decode(await scoreOf(branchSaved.bytes));
+    assert.equal(branchScore.tracks[0].clips[1].notes[0].velocity, 90);
+    assert.deepEqual(branchScore.harmony.scales, score.harmony.scales);
+    await verifyPackageEdit(branchPoint.bytes, branchSaved.bytes);
+    assert.equal(replacement.undo(), 22);
+    assert.equal(await replacement.save(), 22);
+    assert.deepEqual((await storage.read(storageKey)).bytes.copyBytes(), branchPoint.bytes.copyBytes());
     execFileSync(resolve(probe), [resolve(fixture), nativeTrace, "--redo-sync"], { stdio: "inherit", timeout: 20_000 });
     assert.deepEqual((await reopen()).bytes.copyBytes(), artifact.copyBytes());
     console.log("PASS: the intervening host edit invalidated the pending proposal; two saved Undos restored each exact checkpoint");
@@ -867,6 +915,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: while an edit awaited publication, reads stayed committed and competing control operations were rejected");
     console.log("PASS: rejected Undo and Redo projections preserved storage and history; both retries restored the exact checkpoints");
     console.log("PASS: Windows VST3 captured only after successful Undo and Redo, once per committed revision");
+    console.log("PASS: a failed VST3 velocity edit preserved the old scale Redo; the committed edit replaced the Redo branch");
     console.log("PASS: the projection failure and Saves caused no VST3 reads; retry and Undo refreshed both connected Tools once");
     console.log("PASS: both VST3 Tools captured once per committed Redo, reload, edit and Undo, and never during Save or conflict");
     console.log("PASS: delayed and duplicate reload/edit notices caused one capture at the latest revision in both VST3 Tools");
@@ -881,6 +930,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
       await writeFile(join(workspace, "redo-retained-proposal.json"), retainedProposal.copyBytes(), { flag: "wx" });
       await writeFile(join(workspace, "redo-held-across-undo.json"), preUndoProposal.copyBytes(), { flag: "wx" });
       await writeFile(join(workspace, "redo-requested-after-undo.json"), postUndoProposal.copyBytes(), { flag: "wx" });
+      await writeFile(join(workspace, "branch-velocity-proposal.json"), newBranch.copyBytes(), { flag: "wx" });
       const runner = fileURLToPath(new URL("./project_sync_reload.py", import.meta.url));
       execFileSync(python, [runner, "--native-proposal", source, workspace, process.execPath], { stdio: "inherit", timeout: 35_000 });
       const pythonSaved = ByteSequence.capture(await readFile(join(workspace, "python-reconnected-saved.ostfp")), limit);
@@ -895,6 +945,8 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
       await compareOstfpMembers(pythonRetained, retainedSave.bytes, "successful edit after a failed scope switch");
       const pythonPostUndo = ByteSequence.capture(await readFile(join(workspace, "python-redo-post-undo.ostfp")), limit);
       await compareOstfpMembers(pythonPostUndo, postUndoSave.bytes, "fresh proposal after byte-exact Undo");
+      const pythonBranch = ByteSequence.capture(await readFile(join(workspace, "python-redo-velocity-branch.ostfp")), limit);
+      await compareOstfpMembers(pythonBranch, branchSaved.bytes, "new velocity edit after Undo");
       const pythonTrace = join(workspace, "redo-sync-python");
       const files = (await readdir(nativeTrace)).sort();
       assert.deepEqual((await readdir(pythonTrace)).sort(), files);

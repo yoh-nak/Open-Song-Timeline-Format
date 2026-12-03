@@ -227,13 +227,16 @@ def verify_reconnected_proposal(source, output, node):
     retained_proposal = (output / "redo-retained-proposal.json").read_bytes()
     pre_undo_proposal = (output / "redo-held-across-undo.json").read_bytes()
     post_undo_proposal = (output / "redo-requested-after-undo.json").read_bytes()
+    velocity_proposal = (output / "branch-velocity-proposal.json").read_bytes()
     assert pending_proposal == recovery_bytes
     scale_range = json.loads((output / "reconnected-scale-request.json").read_bytes())["input"]
 
     def harmony(artifact):
         score = sdk.inspect_native_ostfp_candidate(artifact.copy_bytes(), LIMITS).score.original
         decoded = json.loads(score.copy_bytes())
+        note = decoded["tracks"][0]["clips"][1]["notes"][0]
         return {"harmony": encode({"scales": decoded["harmony"]["scales"]}),
+                "notes": encode({"notes": [note]}),
                 "title": encode({"title": decoded["song"]["title"]}),
                 "sections": encode({"sections": decoded["timeline"]["sections"]})}
 
@@ -614,12 +617,55 @@ def verify_reconnected_proposal(source, output, node):
             capture_after_switch("restoration-undo", 17, True)
             assert replacement.save() == 18
             capture_after_switch("restoration-undo-save", 18, False)
-            assert storage.read(NAMESPACE).bytes == after_undo.bytes
+            branch_point = storage.read(NAMESPACE)
+            assert branch_point.bytes == after_undo.bytes
+            score = json.loads(sdk.inspect_native_ostfp_candidate(branch_point.bytes.copy_bytes(), LIMITS).score.original.copy_bytes())
+            track = score["tracks"][0]
+            clip = track["clips"][1]
+            note_ids = [note["id"] for note in clip["notes"][:2]]
+
+            def change_velocity(item, payload):
+                return sdk.write_ostfp_note_velocities(
+                    item.copy_bytes(), item.identify(), LIMITS, track_id=track["id"], clip_id=clip["id"],
+                    selected_note_ids=note_ids, changes=sdk.parse_draft_velocity_changes(payload.copy_bytes()),
+                    candidate=True,
+                )
+
+            notes_grant = replacement.join("notes", {"edit-note-velocity": change_velocity})
+
+            def apply_velocity(project_revision, proposal_id):
+                return replacement.apply(notes_grant.subscription_id, project_revision, proposal_id,
+                                         "edit-note-velocity", sdk.ByteSequence.capture(velocity_proposal, LIMIT))
+
+            omit_sections_from_projection = True
+            try:
+                expect_sdk_error("SDK.INVALID_ARGUMENT", lambda: apply_velocity(18, "failed-velocity-branch"))
+            finally:
+                omit_sections_from_projection = False
+            assert replacement.notice(notes_grant.subscription_id, 18) is None
+            assert replacement.export_snapshot() == (18, branch_point.bytes)
+            assert storage.read(NAMESPACE) == branch_point
+            assert replacement.redo() == 19
+            assert replacement.export_snapshot() == (19, post_undo_save.bytes)
+            assert replacement.undo() == 20
+            assert replacement.export_snapshot() == (20, branch_point.bytes)
+            assert apply_velocity(20, "committed-velocity-branch") == 21
+            expect_sdk_error("SDK.INVALID_ARGUMENT", replacement.redo)
+            assert replacement.notice(notes_grant.subscription_id, 21) is None
+            assert replacement.save() == 21
+            branch_saved = storage.read(NAMESPACE)
+            branch_score = json.loads(sdk.inspect_native_ostfp_candidate(branch_saved.bytes.copy_bytes(), LIMITS).score.original.copy_bytes())
+            assert branch_score["tracks"][0]["clips"][1]["notes"][0]["velocity"] == 90
+            assert branch_score["harmony"]["scales"] == score["harmony"]["scales"]
+            assert replacement.undo() == 22
+            assert replacement.save() == 22
+            assert storage.read(NAMESPACE).bytes == branch_point.bytes
             for name, package in (("python-reconnected-saved.ostfp", saved.bytes),
                                   ("python-reconnected-undo.ostfp", restored.bytes),
                                   ("python-redo-recovered.ostfp", recovered.bytes),
                                   ("python-redo-retained.ostfp", retained_save.bytes),
-                                  ("python-redo-post-undo.ostfp", post_undo_save.bytes)):
+                                  ("python-redo-post-undo.ostfp", post_undo_save.bytes),
+                                  ("python-redo-velocity-branch.ostfp", branch_saved.bytes)):
                 with (output / name).open("xb") as stream:
                     stream.write(package.copy_bytes())
         finally:
