@@ -632,8 +632,14 @@ With this option, `verify` and `run-adapter` return exit status 2 and one JSON o
 | `source-wav-mismatch` | `stage`, `channelId`, `memberPath` and the expected and observed SHA-256s |
 | `region-source-mismatch` | `stage`, `regionId`, `channelId` and both asset IDs |
 | `stem-pcm-mismatch` | `stage`, `channelId`, `stemPath`, first mismatched `frame`, sample values and error limits |
+| `wav-format-mismatch` | `wavPath`, `expected`, `observed` and `mismatchedFields` for rate, channel count, bit depth and frame count |
+| `wav-invalid` / `wav-truncated` | `wavPath`; truncated PCM reports expected and observed byte counts |
+| `capture-files-missing` | `missingFiles` |
+| `adapter-exit` / `adapter-timeout` | `exitStatus` or `timeoutSeconds` |
 | `capture-verification-failed` | Other verification errors |
 
 `referenceMatches` is present when the mismatched output matches another reference. It contains filenames for OSTFP and PCM mismatches and channel IDs for source WAV mismatches.
 
 JSONでは、エラーコードから書き出しの問題を判別できます。出音がずれた場合は最初にずれたフレーム番号を取得でき、他の出力と一致した場合は `referenceMatches` に候補が入ります。
+
+WAVの設定が違う場合は、`expected` と `observed` に4項目の設定が入り、`mismatchedFields` に違った項目だけが入ります。ヘッダーが読めない場合とPCMの途中で終わる場合は別のコードです。

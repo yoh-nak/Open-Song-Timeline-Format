@@ -95,14 +95,14 @@ def require(condition, message):
         raise ValueError(message)
 
 
-class CaptureMismatch(ValueError):
+class CaptureDiagnostic(ValueError):
     def __init__(self, code, message, **details):
         super().__init__(message)
         self.code = code
         self.details = details
 
     def with_matches(self, description, matches):
-        return CaptureMismatch(self.code, f"{self}; {description} {', '.join(matches)}",
+        return CaptureDiagnostic(self.code, f"{self}; {description} {', '.join(matches)}",
                                **self.details, referenceMatches=matches)
 
 
@@ -146,12 +146,23 @@ def read_limited(path, limit):
     return data
 
 
-def read_pcm(data, name, count, rate=RATE):
-    with open_wave(BytesIO(data), "rb") as wav:
-        require((wav.getnchannels(), wav.getsampwidth(), wav.getframerate(), wav.getnframes()) == (1, 2, rate, count),
-                f"{name}: expected {count} mono PCM16 frames at {rate} Hz")
-        samples = wav.readframes(count)
-    require(len(samples) == count * 2, f"{name}: truncated PCM")
+def read_pcm(data, name, count, rate=RATE, **context):
+    expected = {"sampleRateHz": rate, "channels": 1, "bitsPerSample": 16, "frameCount": count}
+    try:
+        with open_wave(BytesIO(data), "rb") as wav:
+            observed = {"sampleRateHz": wav.getframerate(), "channels": wav.getnchannels(),
+                        "bitsPerSample": wav.getsampwidth() * 8, "frameCount": wav.getnframes()}
+            if observed != expected:
+                fields = [key for key in expected if expected[key] != observed[key]]
+                differences = ", ".join(f"{key} {observed[key]} (expected {expected[key]})" for key in fields)
+                raise CaptureDiagnostic("wav-format-mismatch", f"{name}: {differences}", wavPath=name,
+                                        expected=expected, observed=observed, mismatchedFields=fields, **context)
+            samples = wav.readframes(count)
+    except (WaveError, EOFError) as error:
+        raise CaptureDiagnostic("wav-invalid", f"{name}: invalid PCM WAVE: {error}", wavPath=name, **context) from error
+    if len(samples) != count * 2:
+        raise CaptureDiagnostic("wav-truncated", f"{name}: truncated PCM", wavPath=name,
+                                expectedPcmBytes=count * 2, observedPcmBytes=len(samples), **context)
     return struct.unpack(f"<{count}h", samples)
 
 
@@ -170,7 +181,7 @@ def manifest_view(project):
 def check_archive(project, expected, stage):
     def check(condition, part, message):
         if not condition:
-            raise CaptureMismatch("archive-state-mismatch", f"{stage}: {message}", stage=stage, part=part)
+            raise CaptureDiagnostic("archive-state-mismatch", f"{stage}: {message}", stage=stage, part=part)
 
     check(set(project.member_paths) == set(expected.member_paths), "members", "unexpected ZIP members")
     for channel, path in ASSETS.items():
@@ -181,7 +192,7 @@ def check_archive(project, expected, stage):
                                  if other != channel and actual == expected.read_member(source)]
             expected_sha256 = original.identify().sha256
             actual_sha256 = actual.identify().sha256
-            error = CaptureMismatch("source-wav-mismatch", f"{stage}: source WAV {path} for {channel} changed "
+            error = CaptureDiagnostic("source-wav-mismatch", f"{stage}: source WAV {path} for {channel} changed "
                                     f"(expected SHA-256 {expected_sha256}, observed {actual_sha256})",
                                     stage=stage, channelId=channel, memberPath=path,
                                     expectedSha256=expected_sha256, observedSha256=actual_sha256)
@@ -209,7 +220,7 @@ def check_region_sources(production, target, stage):
             continue
         original = original_regions.get(region["id"])
         if original is not None and region.get("sourceAssetId") != original["sourceAssetId"]:
-            raise CaptureMismatch(
+            raise CaptureDiagnostic(
                 "region-source-mismatch", f"{stage}: region {original['id']} on {original['channelId']} references source asset "
                 f"{region.get('sourceAssetId')}, expected {original['sourceAssetId']}", stage=stage,
                 regionId=original["id"], channelId=original["channelId"],
@@ -220,14 +231,14 @@ def check_region_sources(production, target, stage):
 def check_capture_archive(project, expected_projects, stage):
     try:
         check_archive(project, expected_projects[stage], stage)
-    except CaptureMismatch as error:
+    except CaptureDiagnostic as error:
         matching = []
         for other_stage, expected in expected_projects.items():
             if other_stage == stage:
                 continue
             try:
                 check_archive(project, expected, other_stage)
-            except CaptureMismatch:
+            except CaptureDiagnostic:
                 continue
             matching.append(ARCHIVES[other_stage])
         if matching:
@@ -312,7 +323,7 @@ def compare_pcm(samples, expected, stage, channel, window):
         else:
             segment = "source audio" if target else "silent tail"
         name = STEMS[stage][channel]
-        raise CaptureMismatch(
+        raise CaptureDiagnostic(
             "stem-pcm-mismatch", f"{name}: peak PCM error {peak} exceeds {TOLERANCE}; first mismatch at frame {frame} "
             f"({segment}), observed {actual}, expected {target}", stage=stage, channelId=channel, stemPath=name,
             frame=frame, segment=segment, observedSample=actual, expectedSample=target, peakPcmError=peak,
@@ -391,7 +402,9 @@ def require_capture_files(folder, save_trace, review_proof):
     if review_proof is not None:
         required.extend((review_proof, folder / "tempo.musicxml"))
     missing = [path.name for path in required if not path.is_file()]
-    require(not missing, "Missing capture files: " + ", ".join(missing))
+    if missing:
+        raise CaptureDiagnostic("capture-files-missing", "Missing capture files: " + ", ".join(missing),
+                                missingFiles=missing)
 
 
 def verify_capture(folder, *, compare_javascript=False, save_trace=None, review_proof=None):
@@ -416,11 +429,16 @@ def verify_capture(folder, *, compare_javascript=False, save_trace=None, review_
         channels = {}
         for channel, expected_samples in expected_stems(expected, windows[stage], rate):
             name = STEMS[stage][channel]
-            data = read_limited(folder / name, 2 * frames + 4096)
-            samples = read_pcm(data, name, frames, rate)
+            limit = 2 * frames + 4096
+            # A valid header can describe the wrong rate or channel count even
+            # when the file is too large for the requested mono capture.
+            with (folder / name).open("rb") as stream:
+                data = stream.read(limit + 1)
+            samples = read_pcm(data, name, frames, rate, stage=stage, channelId=channel)
+            require(len(data) <= limit, f"{name}: file exceeds {limit} bytes")
             try:
                 error = compare_pcm(samples, expected_samples, stage, channel, windows[stage][channel])
-            except CaptureMismatch as error:
+            except CaptureDiagnostic as error:
                 matches = matching_stems(samples, name, expected_projects, windows, rate)
                 if matches:
                     raise error.with_matches("PCM matches reference output for", matches) from error
@@ -548,9 +566,11 @@ def run_capture_adapter(input_folder, output_folder, adapter, *, timeout, compar
                            timeout=timeout, stdout=subprocess.DEVNULL,
                            stderr=subprocess.DEVNULL if diagnostics_json else None)
         except subprocess.CalledProcessError as error:
-            raise ValueError(f"DAW adapter returned exit status {error.returncode}.") from error
+            raise CaptureDiagnostic("adapter-exit", f"DAW adapter returned exit status {error.returncode}.",
+                                    exitStatus=error.returncode) from error
         except subprocess.TimeoutExpired as error:
-            raise ValueError(f"DAW adapter exceeded the {timeout}-second timeout.") from error
+            raise CaptureDiagnostic("adapter-timeout", f"DAW adapter exceeded the {timeout}-second timeout.",
+                                    timeoutSeconds=timeout) from error
     save_trace = output_folder / "save-trace.json"
     review_proof = output_folder / "review-proof.json"
     verified = verify_capture(output_folder, compare_javascript=compare_javascript,
@@ -615,7 +635,7 @@ def main():
                     copytree(folder, args.output)
     except (OSError, ValueError, WaveError, EOFError, SdkError, TempoError) as error:
         if getattr(args, "diagnostics_json", False):
-            if isinstance(error, CaptureMismatch):
+            if isinstance(error, CaptureDiagnostic):
                 diagnostic = {"code": error.code, "message": str(error), **error.details}
             else:
                 diagnostic = {"code": "capture-verification-failed", "message": str(error)}

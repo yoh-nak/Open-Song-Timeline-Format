@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAV書き出しの設定違いとアダプターの失敗を区別
+
+developのfffd70dfから、WAVのサンプルレート、チャンネル数、ビット深度、フレーム数が異なる場合に期待値と実際値を返すようにした。不正なWAVヘッダー、途切れたPCM、欠損ファイル、異常終了、時間切れにも個別のコードを付けた。12 kHzと48 kHzの合成自己検証は両SDKで通過。次は保存履歴と受け入れ記録についても、失敗した段階と期待値・実際値をJSONで区別する。独立DAWは未検証で、正式リリースは保留。 [JSON診断の使い方](../examples/sdk/musicxml-playback/README.md#capture-json-diagnostics)
+
 ## 取り違え診断をアダプター向けのJSONでも返す
 
 developのaf3fda7fから、検証コマンドに `--diagnostics-json` を追加した。OSTFPの状態、元WAV、録音の素材参照、出音の不一致をコードで識別し、最初にずれたフレームや一致候補を取り出せる。ローカルアダプターが標準エラーへ出力しても、検証器はJSONを1件だけ返す。MusicXML関連72テストと48 kHzの両SDKによる合成自己検証が通過。次はサンプルレート、チャンネル数、フレーム数、欠損ファイル、時間切れのエラーを構造化する。独立DAWは未検証で、正式リリースは保留。 [JSON診断の使い方](../examples/sdk/musicxml-playback/README.md#capture-json-diagnostics)

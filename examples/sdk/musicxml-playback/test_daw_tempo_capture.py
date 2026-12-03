@@ -7,14 +7,16 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from wave import open as open_wave
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 from ostf_sdk import open_project
 
 from check_native_region_tempo import OVERDUB_PATH, make_recording_project
 from check_daw_tempo_capture import (
-    CAPTURE_FRAMES, PROFILE, PROFILES, REVIEW_PROOF_KIND, SAVE_TRACE_KIND, SOURCE_XML, capture_request, pcm_wave, read_pcm,
-    run_capture_adapter, stage_reference_capture, verify_capture, verify_review_proof, verify_save_trace,
+    CAPTURE_FRAMES, PROFILE, PROFILES, REVIEW_PROOF_KIND, SAVE_TRACE_KIND, SOURCE_XML, CaptureDiagnostic,
+    capture_request, pcm_wave, read_pcm, run_capture_adapter, stage_reference_capture, verify_capture,
+    verify_review_proof, verify_save_trace,
     write_reference_capture,
 )
 from review_native_region_tempo import accept_native_region_tempo, review_native_region_tempo
@@ -150,14 +152,18 @@ class DawTempoCaptureTest(unittest.TestCase):
     def test_reports_adapter_timeout_and_nonzero_exit(self):
         source = self.prepare_adapter_input()
         adapter = self.folder / "incomplete_adapter.py"
-        for label, command, timeout, diagnostic in [
-            ("timeout", "import time\ntime.sleep(30)\n", 1, "exceeded the 1-second timeout"),
-            ("exit-status", "raise SystemExit(7)\n", 30, "returned exit status 7"),
+        for label, command, timeout, message, code, details in [
+            ("timeout", "import time\ntime.sleep(30)\n", 1, "exceeded the 1-second timeout",
+             "adapter-timeout", {"timeoutSeconds": 1}),
+            ("exit-status", "raise SystemExit(7)\n", 30, "returned exit status 7",
+             "adapter-exit", {"exitStatus": 7}),
         ]:
             adapter.write_text(command, encoding="utf-8")
             output = self.folder / label
-            with self.subTest(label=label), self.assertRaisesRegex(ValueError, diagnostic):
+            with self.subTest(label=label), self.assertRaisesRegex(CaptureDiagnostic, message) as caught:
                 run_capture_adapter(source, output, adapter, timeout=timeout)
+            self.assertEqual(caught.exception.code, code)
+            self.assertEqual(caught.exception.details, details)
             self.assertTrue(output.is_dir())
             self.assertFalse(any(output.iterdir()))
 
@@ -338,6 +344,45 @@ class DawTempoCaptureTest(unittest.TestCase):
         self.assertEqual(diagnostic["frame"], 9000)
         self.assertEqual(diagnostic["segment"], "leading silence")
         self.assertEqual(diagnostic["referenceMatches"], ["peer-overdub.wav", "undo-overdub.wav"])
+
+    def test_machine_diagnostic_for_incorrect_wav_format(self):
+        path = self.folder / "seed-recording.wav"
+        expected = {"sampleRateHz": 12000, "channels": 1, "bitsPerSample": 16, "frameCount": CAPTURE_FRAMES}
+        for field, value in (("sampleRateHz", 48000), ("channels", 2), ("bitsPerSample", 24),
+                             ("frameCount", CAPTURE_FRAMES - 1), ("frameCount", CAPTURE_FRAMES * 2)):
+            settings = expected | {field: value}
+            output = BytesIO()
+            with open_wave(output, "wb") as wav:
+                channels, width, frames = settings["channels"], settings["bitsPerSample"] // 8, settings["frameCount"]
+                wav.setparams((channels, width, settings["sampleRateHz"], frames, "NONE", "not compressed"))
+                wav.writeframes(bytes(frames * width * channels))
+            path.write_bytes(output.getvalue())
+            with self.subTest(field=field, value=value):
+                diagnostic = self.verify_diagnostic()
+                self.assertEqual(diagnostic["code"], "wav-format-mismatch")
+                self.assertEqual(diagnostic["wavPath"], path.name)
+                self.assertEqual(diagnostic["channelId"], "recording")
+                self.assertEqual(diagnostic["mismatchedFields"], [field])
+                self.assertEqual(diagnostic["expected"], expected)
+                self.assertEqual(diagnostic["observed"], settings)
+
+    def test_machine_diagnostic_distinguishes_malformed_and_truncated_wav(self):
+        path = self.folder / "seed-recording.wav"
+        original = path.read_bytes()
+        path.write_bytes(original[:8])
+        self.assertEqual(self.verify_diagnostic()["code"], "wav-invalid")
+        path.write_bytes(original[:-2])
+        diagnostic = self.verify_diagnostic()
+        self.assertEqual(diagnostic["code"], "wav-truncated")
+        self.assertEqual(diagnostic["expectedPcmBytes"], CAPTURE_FRAMES * 2)
+        self.assertEqual(diagnostic["observedPcmBytes"], CAPTURE_FRAMES * 2 - 2)
+
+    def test_machine_diagnostic_lists_missing_files(self):
+        (self.folder / "saved-recording.wav").unlink()
+        (self.folder / "undo.ostfp").unlink()
+        diagnostic = self.verify_diagnostic()
+        self.assertEqual(diagnostic["code"], "capture-files-missing")
+        self.assertEqual(diagnostic["missingFiles"], ["saved-recording.wav", "undo.ostfp"])
 
     def test_identifies_changed_region_asset_binding_with_the_same_wav_bytes(self):
         path = self.folder / "saved.ostfp"
