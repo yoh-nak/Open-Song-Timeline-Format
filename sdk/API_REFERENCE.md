@@ -158,7 +158,13 @@ The result includes the selected ID, kind and URI. A non-null declared digest ma
 
 Use `inspectDraftTrackFreezes(source, maxByteLength, activeScoreSha256)` or `inspect_draft_track_freezes(source, max_byte_length, active_score_sha256)` to list the channels with a saved freeze record. Pass Production JSON bytes, the capture bound in bytes, and the lowercase SHA-256 of the active Score obtained independently. The result retains the original Production bytes and each record's `[0, endTick)` interval, asset ID, Score and input ZIP digests, and declaration issues. Channel IDs and asset IDs must resolve uniquely. An empty record list means there are no saved freezes.
 
-Invalid input digests use `SDK.INVALID_ARGUMENT`, capture bounds use `SDK.RESOURCE_LIMIT`, an unexpected profile uses `SDK.UNSUPPORTED_FORMAT`, and malformed or duplicate records use `SDK.INVALID_STRUCTURE` with a JSON Pointer. Resource resolution, PCM inspection and timing validation remain separate work. An empty issue list indicates that the checked declarations agree. [Runnable examples and issue list](../examples/sdk/track-freeze/README.md)
+Invalid input digests use `SDK.INVALID_ARGUMENT`, capture bounds use `SDK.RESOURCE_LIMIT`, an unexpected profile uses `SDK.UNSUPPORTED_FORMAT`, and malformed or duplicate records use `SDK.INVALID_STRUCTURE` with a JSON Pointer. An empty issue list indicates that the checked declarations agree. To check the embedded media and timing, use the draft OSTFP inspector below. [Runnable examples and issue list](../examples/sdk/track-freeze/README.md)
+
+## Check the embedded render in a draft freeze project
+
+`inspectDraftOstfpTrackFreezes(source, limits)` and `inspect_draft_ostfp_track_freezes(source, limits)` opt into reading the draft field in an OSTFP 2.0.0 project with Core 6.0.0. Pass the original ZIP bytes and the usual `OstfpLimits`. The result retains the exact archive, finds the Production member through the Manifest and reports each declaration and its render inspection separately.
+
+The current subset checks embedded RIFF integer PCM WAVE, mono or stereo, at 8, 16, 24 or 32 bits. It compares declaration metadata with the WAVE header and compares actual frames with the ceiling of the exact saved step-tempo duration at the native rate. The interval starts at source tick zero and must fit within the saved Timeline duration. A missing binding, undecodable PCM or timing disagreement is recorded per freeze. An invalid archive or inconsistent Manifest/member hash still fails package inspection. Playback, rendering, reactivation and the continued validity of upstream inputs remain separate. [Run the bound render cases](../examples/sdk/track-freeze/README.md#check-an-embedded-render)
 
 ## Check a WAV delivered with a Core file
 

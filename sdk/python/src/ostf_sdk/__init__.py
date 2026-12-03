@@ -399,3 +399,7 @@ __all__ += ["create_generation_exchange_ai_adapter", "read_generation_provider_s
 from ._track_freeze import DraftTrackFreezeInspection, DraftTrackFreezeRecordInspection, inspect_draft_track_freezes
 
 __all__ += ["DraftTrackFreezeInspection", "DraftTrackFreezeRecordInspection", "inspect_draft_track_freezes"]
+
+from ._track_freeze import DraftBoundTrackFreeze, DraftOstfpTrackFreezeInspection, inspect_draft_ostfp_track_freezes
+
+__all__ += ["DraftBoundTrackFreeze", "DraftOstfpTrackFreezeInspection", "inspect_draft_ostfp_track_freezes"]

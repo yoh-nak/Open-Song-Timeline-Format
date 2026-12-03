@@ -5,6 +5,9 @@ import re
 
 from . import ByteSequence, MAX_SAFE_INTEGER, SdkError
 from ._json import parse_json
+from ._package import _open_draft_track_freeze_archive
+from ._zip import OstfpLimits
+from ._generation_exchange import _draft_freeze_frame_counter, _pcm_wave_frames
 
 _FIELDS = {"channelId", "renderAssetId", "endTick", "scoreSha256", "inputProjectSha256"}
 _WHITESPACE = re.compile(r"[\x09-\x0d\x20\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]")
@@ -25,6 +28,21 @@ class DraftTrackFreezeRecordInspection:
 class DraftTrackFreezeInspection:
     original: ByteSequence
     records: tuple[DraftTrackFreezeRecordInspection, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class DraftBoundTrackFreeze:
+    declaration: DraftTrackFreezeRecordInspection
+    issues: tuple[str, ...]
+    observed_frame_count: int | None
+    expected_frame_count: int | None
+
+
+@dataclass(frozen=True, slots=True)
+class DraftOstfpTrackFreezeInspection:
+    original: ByteSequence
+    production_path: str
+    records: tuple[DraftBoundTrackFreeze, ...]
 
 
 def _id(value):
@@ -114,3 +132,54 @@ def inspect_draft_track_freezes(
             channel_id, render_id, int(end_tick), score_sha256, input_sha256, tuple(issues),
         ))
     return DraftTrackFreezeInspection(original, tuple(records))
+
+
+def inspect_draft_ostfp_track_freezes(source: bytes, limits: OstfpLimits) -> DraftOstfpTrackFreezeInspection:
+    """Check a freeze draft's embedded render and expected frame count without playing or rewriting the project."""
+    project = _open_draft_track_freeze_archive(source, limits)
+    manifest = parse_json(project.read_member("manifest.json").copy_bytes())
+    descriptor = next((document for document in manifest["documents"] if document["role"] == "productionSession"), None)
+    if descriptor is None:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Expected a Production Session member.")
+    path = descriptor["path"]
+    production_bytes = project.read_member(path).copy_bytes()
+    score = project.score.original
+    declarations = inspect_draft_track_freezes(production_bytes, limits.max_expanded_bytes, score.identify().sha256)
+    production = parse_json(production_bytes)
+    assets = _index_declarations(production["assets"], "assets") if declarations.records else {}
+    records = []
+    count_frames = None
+    for declaration in declarations.records:
+        issues = []
+        observed_frames = expected_frames = None
+        if not declaration.issues:
+            try:
+                data = project.resolve_resource(path, "productionAsset", declaration.render_asset_id)
+            except SdkError as error:
+                if error.diagnostic.code != "SDK.UNRESOLVED_RESOURCE":
+                    raise
+                issues.append("unbound-render")
+            else:
+                pcm = _pcm_wave_frames(data)
+                asset = assets[declaration.render_asset_id][0]
+                if pcm is None:
+                    issues.append("unsupported-pcm")
+                else:
+                    observed_frames, channels, sample_rate = pcm
+                    if (asset["audioChannels"], asset["sampleRateHz"], asset["frameCount"]) != (
+                        channels, sample_rate, observed_frames,
+                    ):
+                        issues.append("pcm-declaration-mismatch")
+                    try:
+                        if count_frames is None:
+                            count_frames = _draft_freeze_frame_counter(score)
+                        expected_frames = count_frames(declaration.end_tick, sample_rate)
+                    except SdkError as error:
+                        if error.diagnostic.code not in ("SDK.UNRESOLVED_RESOURCE", "SDK.INVALID_STRUCTURE", "SDK.NUMBER_RANGE"):
+                            raise
+                        issues.append("timing-unavailable")
+                    else:
+                        if observed_frames != expected_frames:
+                            issues.append("render-length-mismatch")
+        records.append(DraftBoundTrackFreeze(declaration, tuple(issues), observed_frames, expected_frames))
+    return DraftOstfpTrackFreezeInspection(project.original, path, tuple(records))

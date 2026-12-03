@@ -1759,6 +1759,13 @@ def _compare_draft_decimal_intervals(
 
 
 def _compare_selected_decimal_intervals(read_ratio, intervals, offer, limit_path):
+    maximum = Fraction(*_scoped_decimal_ratio(offer, limit_path))
+    if maximum <= 0:
+        raise SdkError("SDK.INVALID_STRUCTURE", "Expected a positive duration limit.")
+    return _compare_duration_fractions(_duration_from_decimal_intervals(read_ratio, intervals), maximum)
+
+
+def _duration_from_decimal_intervals(read_ratio, intervals):
     if len(intervals) > 128:
         raise SdkError("SDK.RESOURCE_LIMIT", "Exact duration supports up to 128 intervals.")
     if not intervals or any(type(tick_count) is not int or not 0 < tick_count <= MAX_SAFE_INTEGER or
@@ -1766,9 +1773,8 @@ def _compare_selected_decimal_intervals(read_ratio, intervals, offer, limit_path
                             for tempo_index, tick_count in intervals):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected intervals with positive Tick counts and nonnegative tempo indices.")
     ppq = Fraction(*read_ratio(("ppq",)))
-    maximum = Fraction(*_scoped_decimal_ratio(offer, limit_path))
-    if ppq <= 0 or ppq.denominator != 1 or maximum <= 0:
-        raise SdkError("SDK.INVALID_STRUCTURE", "Expected valid PPQ and a positive duration limit.")
+    if ppq <= 0 or ppq.denominator != 1:
+        raise SdkError("SDK.INVALID_STRUCTURE", "Expected valid PPQ.")
     duration = Fraction()
     for tempo_index, tick_count in intervals:
         bpm = Fraction(*read_ratio(("timeline", "tempoChanges", tempo_index, "bpm")))
@@ -1777,7 +1783,7 @@ def _compare_selected_decimal_intervals(read_ratio, intervals, offer, limit_path
         duration += Fraction(60 * tick_count, ppq.numerator) / bpm
         if max(duration.numerator.bit_length(), duration.denominator.bit_length()) > 2048:
             raise SdkError("SDK.NUMBER_RANGE", "Exact duration accumulation exceeds 2048 bits.")
-    return _compare_duration_fractions(duration, maximum)
+    return duration
 
 
 def _compare_duration_fractions(duration: Fraction, maximum: Fraction) -> str:
@@ -1866,7 +1872,10 @@ def _selected_visit_source_ranges(window, start, end):
 
 
 def _compare_decimal_source_ranges(read_ratio, score, ranges, offer, limit_path):
-    tempos = _source_tempos(score)
+    return _compare_selected_decimal_intervals(read_ratio, _decimal_source_intervals(_source_tempos(score), ranges), offer, limit_path)
+
+
+def _decimal_source_intervals(tempos, ranges):
     if not tempos:
         raise SdkError("SDK.UNRESOLVED_RESOURCE", "Selected source range has no effective tempo.")
     intervals = []
@@ -1884,7 +1893,25 @@ def _compare_decimal_source_ranges(read_ratio, score, ranges, offer, limit_path)
             if len(intervals) == 128:
                 raise SdkError("SDK.RESOURCE_LIMIT", "Exact duration supports up to 128 intervals.")
             intervals.append((index, int(tick_count)))
-    return _compare_selected_decimal_intervals(read_ratio, intervals, offer, limit_path)
+    return intervals
+
+
+def _draft_freeze_frame_counter(score: ByteSequence):
+    value, read_ratio = _scoped_decimal_reader(score.copy_bytes())
+    root = _object(value)
+    timeline_end = _object(root.get("timeline")).get("duration")
+    tempos = _source_tempos(root)
+
+    def count_frames(end_tick: int, sample_rate: int) -> int:
+        if not _count(timeline_end) or end_tick > timeline_end:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Freeze endpoint requires a covering Timeline duration.")
+        duration = _duration_from_decimal_intervals(read_ratio, _decimal_source_intervals(tempos, [(0, end_tick)]))
+        frames = (duration.numerator * sample_rate + duration.denominator - 1) // duration.denominator
+        if frames > MAX_SAFE_INTEGER:
+            raise SdkError("SDK.NUMBER_RANGE", "Freeze frame count exceeds the safe range.")
+        return frames
+
+    return count_frames
 
 
 def _compare_offer_duration(

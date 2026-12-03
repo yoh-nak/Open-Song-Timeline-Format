@@ -38,3 +38,27 @@ The fixture illustrates a freeze declaration. Its asset metadata is borrowed fro
 | `channel-count-mismatch` | The declared channel count differs between the mixer channel and render asset. |
 
 Run `python examples/sdk/track-freeze/check.py` with the TypeScript build and Python SDK available to check the shared cases. [Draft specification](../../../spec/6.0/TRACK_FREEZE_DRAFT.md)
+
+## Check an embedded render
+
+```mermaid
+flowchart LR
+    Project["Draft OSTFP"] --> Binding["Manifest productionAsset binding"]
+    Binding --> Wav["Embedded WAVE frame count"]
+    Project --> Tempo["Saved tempo and exclusive endTick"]
+    Tempo --> Frames["Exact duration × native rate, rounded up"]
+    Wav --> Compare["Compare actual and expected frames"]
+    Frames --> Compare
+```
+
+Call `inspectDraftOstfpTrackFreezes(archive, limits)` (JavaScript) or `inspect_draft_ostfp_track_freezes(archive, limits)` (Python) with the ZIP itself. The result carries `productionPath` / `production_path`, the original ZIP, and both declaration and render issues for each freeze. Run `python examples/sdk/track-freeze/check-bound.py` to build draft ZIP fixtures with the real embedded WAV and compare both SDKs. In the declared test interval at 128 BPM, 3,840 ticks at 960 PPQ correspond to 22,500 frames at 12 kHz. At 128.001 BPM the fractional result also rounds up to 22,500.
+
+| Render issue | Meaning |
+|---|---|
+| `unbound-render` | The inspected Production render ID has no explicit Manifest binding. |
+| `unsupported-pcm` | The bytes do not match the supported integer PCM WAVE subset. |
+| `pcm-declaration-mismatch` | The actual channel count, sample rate or frame count disagrees with Production. |
+| `timing-unavailable` | The saved timing cannot describe the interval under this check's bounds. |
+| `render-length-mismatch` | The actual frame count differs from the rounded-up duration at the render rate. |
+
+The draft API reports render checks only after the corresponding declaration passes. A malformed ZIP or mismatched member hash fails at package inspection. The ordinary package reader continues to use the published shape.

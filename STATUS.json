@@ -198,13 +198,13 @@
   },
   "trackFreeze": {
     "branch": "develop",
-    "baseCommit": "4b6910a3",
-    "status": "draft-saved-declarations-inspected",
+    "baseCommit": "8c571e2b",
+    "status": "draft-bound-pcm-and-frame-count-inspected",
     "contract": "spec/6.0/TRACK_FREEZE_DRAFT.md",
     "schemaFragment": "spec/6.0/track-freezes.draft-1.schema.json",
     "scope": "Production Session state, verified embedded pre-mixer PCM, reversible atomic freeze/unfreeze and compatibility handling.",
-    "verification": "Earlier Ajv 2020 checks accepted 2 shape cases and rejected 10 malformed cases. The TypeScript build and 18 shared JavaScript/Python cases now verify retained Production bytes, live documents, MIDI and audio freezes, missing/ambiguous declarations, stale Score digests and malformed and duplicate records. The example independently checked the Score digest from two-sends.ostfp. Manifest resolution, PCM/timeline verification, freeze/unfreeze and host interoperability remain unverified.",
-    "next": "Extend track freeze inspection with an explicit draft OSTFP context that resolves the render through the existing Manifest productionAsset binding. Reuse the PCM inspector and exact tempo-to-frame helpers to check media identity, channel count and render endpoint before attempting freeze/unfreeze transitions."
+    "verification": "The TypeScript build and 18 shared declaration cases passed. Eleven bound JavaScript/Python cases exercised the Manifest binding, tampered WAV digest, unsupported PCM, frame-count mismatch, decimal ceiling, mid-interval tempo change, stale Score and the published reader's refusal to accept the draft. The existing Source/Performance Tick and bound-frame duration tests passed in JavaScript and Python, as did the API reference index check. The draft reader verifies media and timing within the saved Timeline for supported PCM WAVE; live playback, freeze/unfreeze transactions and independent host interoperability remain unverified.",
+    "next": "Add a draft freeze staging transaction that accepts externally rendered PCM, compares the current ZIP identity with inputProjectSha256, preserves original sources and mixer settings and writes the validated asset, Manifest binding and record atomically. Use the existing reader in examples/sdk/track-freeze/check-bound.py to verify the result. Keep the published readers and package versions unchanged."
   },
   "staticSchemaImages": {
     "branch": "develop",

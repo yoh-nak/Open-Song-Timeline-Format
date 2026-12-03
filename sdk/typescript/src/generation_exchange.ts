@@ -1350,14 +1350,22 @@ function compareSelectedDecimalIntervals(
   intervals: readonly { tempoIndex: number; tickCount: number }[],
   offer: Uint8Array, limitPath: readonly (string | number)[],
 ) {
+  const limit = scopedDecimalRatio(offer, limitPath);
+  if (limit[0] <= 0n) throw new SdkError("SDK.INVALID_STRUCTURE", "Expected a positive duration limit.");
+  return compareDurationFractions(durationFromDecimalIntervals(readRatio, intervals), limit);
+}
+
+function durationFromDecimalIntervals(
+  readRatio: ReturnType<typeof scopedDecimalReader>["ratio"],
+  intervals: readonly { tempoIndex: number; tickCount: number }[],
+) {
   if (intervals.length > 128) throw new SdkError("SDK.RESOURCE_LIMIT", "Exact duration supports up to 128 intervals.");
   if (!intervals.length || intervals.some(({ tickCount, tempoIndex }) => !count(tickCount) || !tickCount || !count(tempoIndex))) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected intervals with positive Tick counts and nonnegative tempo indices.");
   }
   const [ppq, ppqScale] = readRatio(["ppq"]);
-  const [limit, limitScale] = scopedDecimalRatio(offer, limitPath);
-  if (ppq <= 0n || ppq % ppqScale !== 0n || limit <= 0n) {
-    throw new SdkError("SDK.INVALID_STRUCTURE", "Expected valid PPQ and a positive duration limit.");
+  if (ppq <= 0n || ppq % ppqScale !== 0n) {
+    throw new SdkError("SDK.INVALID_STRUCTURE", "Expected valid PPQ.");
   }
   const bound = 1n << 2048n;
   let duration: readonly [bigint, bigint] = [0n, 1n];
@@ -1372,7 +1380,7 @@ function compareSelectedDecimalIntervals(
     }
     duration = sum;
   }
-  return compareDurationFractions(duration, [limit, limitScale]);
+  return duration;
 }
 
 function compareDurationFractions(duration: readonly [bigint, bigint], limit: readonly [bigint, bigint]) {
@@ -1476,7 +1484,10 @@ function compareDecimalSourceRanges(
   reader: ReturnType<typeof scopedDecimalReader>, ranges: Iterable<readonly [number, number]>,
   offer: Uint8Array, limitPath: readonly (string | number)[],
 ) {
-  const tempos = sourceTempos(object(reader.value));
+  return compareSelectedDecimalIntervals(reader.ratio, decimalSourceIntervals(sourceTempos(object(reader.value)), ranges), offer, limitPath);
+}
+
+function decimalSourceIntervals(tempos: ReturnType<typeof sourceTempos>, ranges: Iterable<readonly [number, number]>) {
   if (!tempos?.length) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Selected source range has no effective tempo.");
   const intervals = [];
   for (const [first, last] of ranges) {
@@ -1495,7 +1506,24 @@ function compareDecimalSourceRanges(
       intervals.push({ tempoIndex, tickCount });
     }
   }
-  return compareSelectedDecimalIntervals(reader.ratio, intervals, offer, limitPath);
+  return intervals;
+}
+
+/** Internal exact Source Tick duration for a freeze starting at frame zero. */
+export function draftFreezeFrameCounter(score: ByteSequence): (endTick: number, sampleRate: number) => number {
+  const reader = scopedDecimalReader(score.copyBytes());
+  const root = object(reader.value);
+  const timelineEnd = object(root.timeline).duration;
+  const tempos = sourceTempos(root);
+  return (endTick, sampleRate) => {
+    if (!count(timelineEnd) || endTick > timelineEnd) {
+      throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Freeze endpoint requires a covering Timeline duration.");
+    }
+    const [numerator, denominator] = durationFromDecimalIntervals(reader.ratio, decimalSourceIntervals(tempos, [[0, endTick]]));
+    const frames = (numerator * BigInt(sampleRate) + denominator - 1n) / denominator;
+    if (frames > BigInt(Number.MAX_SAFE_INTEGER)) throw new SdkError("SDK.NUMBER_RANGE", "Freeze frame count exceeds the safe range.");
+    return Number(frames);
+  };
 }
 
 function compareOfferDuration(request: Record<string, unknown>, score: unknown, limit: unknown, snapshot?: OstfpInspection) {

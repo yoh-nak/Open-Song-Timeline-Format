@@ -662,10 +662,13 @@ def _closed(value: object, context: str, required: str, optional: str = "") -> d
     return result
 
 
-def _validate_draft_companion_shape(role: str, document: dict[str, object], score: dict[str, object]) -> None:
+def _validate_draft_companion_shape(
+    role: str, document: dict[str, object], score: dict[str, object], *, draft_track_freezes: bool = False,
+) -> None:
     if role == "productionSession":
         _closed(document, "Draft Production", "profile profileVersion score channels",
-                "devices assets automation notes hostExtensions audioRegions sidechainConnections audioTakeGroups audioModel")
+                "devices assets automation notes hostExtensions audioRegions sidechainConnections audioTakeGroups audioModel"
+                + (" trackFreezes" if draft_track_freezes else ""))
         for extension in _records(document.get("hostExtensions", [])):
             _closed(extension, "Production host extension", "namespace data", "version")
             if re.fullmatch(r"[A-Za-z0-9]+(?:\.[A-Za-z0-9-]+)+", _string(extension["namespace"])) is None:
@@ -3687,6 +3690,11 @@ def inspect_edition_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> Ost
     return _inspect_ostfp_members(original, read_zip(original, limits), "6.0.0", general_edition_reader=True)
 
 
+def _open_draft_track_freeze_archive(source: bytes, limits: OstfpLimits) -> OstfpInspection:
+    original = ByteSequence.capture(source, limits.max_archive_bytes)
+    return _inspect_ostfp_members(original, read_zip(original, limits), "6.0.0", draft_track_freezes=True)
+
+
 def _check_edition_companion(role: str, doc: dict, score_sha: str) -> None:
     if role == "distributedSession":
         common = "profile recordType sessionId documentId revisionId performancePlanId scoreSha256"
@@ -3727,7 +3735,7 @@ def _inspect_ostfp_members(
     original: ByteSequence, members: dict[str, ByteSequence], score_version: str | None = "5.4.0",
     *, report_audio_diagnostic: Callable[[_DraftAudioModelError], None] | None = None,
     report_audio_deferred: Callable[[str, str, str, _DraftAudioModelError], None] | None = None,
-    defer_reproducibility_graph: bool = False, general_edition_reader: bool = False,
+    defer_reproducibility_graph: bool = False, general_edition_reader: bool = False, draft_track_freezes: bool = False,
 ) -> OstfpInspection:
     manifest_bytes = members["manifest.json"].copy_bytes()
     manifest = _record(parse_json(manifest_bytes))
@@ -3879,7 +3887,7 @@ def _inspect_ostfp_members(
         if full:
             _check_edition_companion(role, doc, score_sha)
         if native and not full:
-            _validate_draft_companion_shape(role, doc, score_root)
+            _validate_draft_companion_shape(role, doc, score_root, draft_track_freezes=candidate and draft_track_freezes)
             if _companion_needs_score_review(role, doc, draft_migration=True, allow_audio_model=True,
                                              allow_opaque_host_extensions=candidate):
                 raise SdkError("SDK.UNSUPPORTED_FORMAT", "Draft-1 companion requires separate review.")

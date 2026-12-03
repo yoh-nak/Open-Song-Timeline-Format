@@ -466,10 +466,11 @@ function closed(value: unknown, context: string, required: string, optional = ""
   return result;
 }
 
-function validateDraftCompanionShape(role: string, document: RecordValue, score: RecordValue): void {
+function validateDraftCompanionShape(role: string, document: RecordValue, score: RecordValue, draftTrackFreezes = false): void {
   if (role === "productionSession") {
     closed(document, "Draft Production", "profile profileVersion score channels",
-      "devices assets automation notes hostExtensions audioRegions sidechainConnections audioTakeGroups audioModel");
+      "devices assets automation notes hostExtensions audioRegions sidechainConnections audioTakeGroups audioModel" +
+        (draftTrackFreezes ? " trackFreezes" : ""));
     if (document.hostExtensions !== undefined) {
       for (const extension of records(document.hostExtensions)) {
         closed(extension, "Production host extension", "namespace data", "version");
@@ -3018,6 +3019,12 @@ export async function inspectEditionOstfp(source: Uint8Array, limits: OstfpLimit
   return inspectOstfpMembers(original, await readZip(original, limits), "6.0.0", { generalEditionReader: true });
 }
 
+/** Internal opt-in reader for the freeze draft. Other readers keep their published shape checks. */
+export async function openDraftTrackFreezeArchive(source: Uint8Array, limits: OstfpLimits) {
+  const original = ByteSequence.capture(source, limits.maxArchiveBytes);
+  return inspectOstfpMembers(original, await readZip(original, limits), "6.0.0", { draftTrackFreezes: true });
+}
+
 export interface DraftAudioModelDiagnostic extends Diagnostic {
   readonly documentPath: string;
   readonly pointer: string;
@@ -3379,8 +3386,9 @@ function checkEditionCompanion(role: string, doc: RecordValue, scoreHash: string
 
 async function inspectOstfpMembers<Version extends CoreReadVersion>(
   original: ByteSequence, members: Map<string, ByteSequence>, expectedVersion: Version | ((manifest: RecordValue) => Version),
-  { reportAudioAudit, deferReproducibilityGraph = false, generalEditionReader = false }:
-    { reportAudioAudit?: DraftAudioModelAudit; deferReproducibilityGraph?: boolean; generalEditionReader?: boolean } = {},
+  { reportAudioAudit, deferReproducibilityGraph = false, generalEditionReader = false, draftTrackFreezes = false }:
+    { reportAudioAudit?: DraftAudioModelAudit; deferReproducibilityGraph?: boolean; generalEditionReader?: boolean;
+      draftTrackFreezes?: boolean } = {},
 ): Promise<OstfpInspection<Version>> {
   const manifestBytes = members.get("manifest.json")!.copyBytes();
   const manifest = record(parseJson(manifestBytes));
@@ -3515,7 +3523,7 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
     if (doc.profile !== family) invalid("Companion profile disagrees with Manifest.");
     if (full) checkEditionCompanion(role, doc, scoreMember.sha256);
     if (native && !full) {
-      validateDraftCompanionShape(role, doc, scoreRoot);
+      validateDraftCompanionShape(role, doc, scoreRoot, candidate && draftTrackFreezes);
       if (companionNeedsScoreReview(role, doc, true, true, candidate)) throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Draft-1 companion requires separate review.");
     }
     if (role === "distributedSession") {

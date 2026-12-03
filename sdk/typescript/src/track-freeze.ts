@@ -1,5 +1,8 @@
 import { ByteSequence, SdkError } from "./index.js";
 import { parseJson } from "./json.js";
+import { openDraftTrackFreezeArchive } from "./package.js";
+import type { OstfpLimits } from "./zip.js";
+import { draftFreezeFrameCounter, inspectPcmWave } from "./generation_exchange.js";
 
 type Fields = Record<string, unknown>;
 const freezeFields = ["channelId", "renderAssetId", "endTick", "scoreSha256", "inputProjectSha256"];
@@ -24,6 +27,20 @@ export interface DraftTrackFreezeRecordInspection {
 export interface DraftTrackFreezeInspection {
   readonly original: ByteSequence;
   readonly records: readonly DraftTrackFreezeRecordInspection[];
+}
+
+export interface DraftBoundTrackFreeze {
+  readonly declaration: DraftTrackFreezeRecordInspection;
+  readonly issues: readonly ("unbound-render" | "unsupported-pcm" | "pcm-declaration-mismatch" |
+    "timing-unavailable" | "render-length-mismatch")[];
+  readonly observedFrameCount: number | null;
+  readonly expectedFrameCount: number | null;
+}
+
+export interface DraftOstfpTrackFreezeInspection {
+  readonly original: ByteSequence;
+  readonly productionPath: string;
+  readonly records: readonly DraftBoundTrackFreeze[];
 }
 
 function object(value: unknown): Fields | undefined {
@@ -97,4 +114,56 @@ export function inspectDraftTrackFreezes(
     return Object.freeze({ channelId, renderAssetId, endTick, scoreSha256, inputProjectSha256, issues: Object.freeze(issues) });
   });
   return Object.freeze({ original, records: Object.freeze(records) });
+}
+
+/** Check a freeze draft's embedded render and expected frame count without playing or rewriting the project. */
+export async function inspectDraftOstfpTrackFreezes(
+  source: Uint8Array, limits: OstfpLimits,
+): Promise<DraftOstfpTrackFreezeInspection> {
+  const project = await openDraftTrackFreezeArchive(source, limits);
+  const manifest = parseJson(project.readMember("manifest.json").copyBytes()) as { documents: Fields[] };
+  const descriptor = manifest.documents.find(document => document.role === "productionSession");
+  if (!descriptor) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Expected a Production Session member.");
+  const productionPath = descriptor.path as string;
+  const original = project.readMember(productionPath);
+  const activeScoreSha256 = (await project.score.original.identify()).sha256;
+  const declarations = inspectDraftTrackFreezes(original.copyBytes(), limits.maxExpandedBytes, activeScoreSha256);
+  const production = parseJson(original.copyBytes()) as Fields;
+  const assets = declarations.records.length ? indexDeclarations(production.assets, "assets") : new Map<string, Fields[]>();
+  let countFrames: ReturnType<typeof draftFreezeFrameCounter> | undefined;
+  const records = declarations.records.map(declaration => {
+    const issues: DraftBoundTrackFreeze["issues"][number][] = [];
+    let observedFrameCount: number | null = null;
+    let expectedFrameCount: number | null = null;
+    if (declaration.issues.length === 0) {
+      let bytes: ByteSequence | undefined;
+      try {
+        bytes = project.resolveResource(productionPath, "productionAsset", declaration.renderAssetId);
+      } catch (error) {
+        if (!(error instanceof SdkError) || error.diagnostic.code !== "SDK.UNRESOLVED_RESOURCE") throw error;
+        issues.push("unbound-render");
+      }
+      if (bytes) {
+        const pcm = inspectPcmWave(bytes);
+        const asset = assets.get(declaration.renderAssetId)![0]!;
+        if (!pcm) issues.push("unsupported-pcm");
+        else {
+          observedFrameCount = pcm.frameCount;
+          if (asset.audioChannels !== pcm.channels || asset.sampleRateHz !== pcm.sampleRate ||
+              asset.frameCount !== pcm.frameCount) issues.push("pcm-declaration-mismatch");
+          try {
+            countFrames ??= draftFreezeFrameCounter(project.score.original);
+            expectedFrameCount = countFrames(declaration.endTick, pcm.sampleRate);
+            if (observedFrameCount !== expectedFrameCount) issues.push("render-length-mismatch");
+          } catch (error) {
+            if (!(error instanceof SdkError) || !["SDK.UNRESOLVED_RESOURCE", "SDK.INVALID_STRUCTURE",
+              "SDK.NUMBER_RANGE"].includes(error.diagnostic.code)) throw error;
+            issues.push("timing-unavailable");
+          }
+        }
+      }
+    }
+    return Object.freeze({ declaration, issues: Object.freeze(issues), observedFrameCount, expectedFrameCount });
+  });
+  return Object.freeze({ original: project.original, productionPath, records: Object.freeze(records) });
 }
