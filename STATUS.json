@@ -32,8 +32,8 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "caf87a51",
-    "status": "ostfp-discard-reload-cross-runtime-contention-verified",
+    "baseCommit": "dd428a29",
+    "status": "ostfp-interrupted-save-journal-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
     "verification": "JavaScript and Python SQLite examples verified explicit reload from the same storage, refusal of unsaved and stale revisions, no-op reload, projection failure preservation, notification of changed views, clearing Undo history, rejection of previously applied proposals and the next conditional save using the reloaded baseline. The native OSTFP conflict and cross-process examples also passed. Native DAW and plain-file save recovery remain open.",
     "ostfpReloadVerification": "JavaScript and Python independently reloaded an audio-bearing OSTFP, saved using the observed SQLite revision, adopted a newer storage revision for identical bytes without a project notice, and retained the local edit and winning package after a competing write. All ZIP member names and contents matched across both bindings for the saved, unsaved and winning artifacts.",
@@ -45,7 +45,8 @@
     "ostfpPythonHandoffVerification": "An independent Python manager reopened the JavaScript-produced SQLite checkpoint without saving. It matched the archive identity, resolved WAV identity and original committed receipt, issued fresh scoped subscriptions and rejected the previous session's IDs.",
     "ostfpPythonRoundTripVerification": "The Python manager edited the title and saved against the revision produced by JavaScript. An independent JavaScript manager verified the new archive and unchanged bound WAV identities, the title and timing scopes, and both committed Save receipts. The reopened session rejected prior subscriptions.",
     "ostfpPythonContentionVerification": "A second JavaScript manager committed while Python held the inherited OSTFP revision. Python retained its pending edit and rejected the stale Save without a receipt. After manager-authorized discard and reload, Python saved against the newer revision. A fresh JavaScript manager verified all three committed receipts, the missing receipt and the final ZIP, WAV and views.",
-    "next": "Extend the existing interrupted-save reference in examples/sdk/daw-extensions/shared-session-processes.mjs with a durable pre-save journal and a restart after a committed audio-bearing OSTFP Save. Verify the original receipt and retained WAV after reopening."
+    "ostfpInterruptedSaveVerification": "Independent JavaScript managers restarted after deliberate exit before or after committing an audio-bearing OSTFP. Identity-only journal recovery distinguished the original saved receipt from an unconfirmed attempt even after a later manager wrote identical or different content. The current archive reopened with the original WAV bytes and the lookup did not change the checkpoint.",
+    "next": "Add a Python restart reader for the OSTFP pre-Save journal written by JavaScript, and compare the original receipt and the reopened package and WAV with the independent JavaScript recovery result."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",

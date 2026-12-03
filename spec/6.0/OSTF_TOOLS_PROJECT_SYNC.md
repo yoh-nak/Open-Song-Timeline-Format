@@ -160,6 +160,27 @@ sequenceDiagram
     Note over Manager: Keep the working version pending
 ```
 
+### Recover after the OSTFP manager stops
+
+In the independent process example, the manager records the operation ID, expected storage revision, SHA-256 and byte length in SQLite, then exits either before the conditional Save or after SQLite commits but before the session receives the result. A new manager reads the original receipt separately from the current package. A later writer may change the current ZIP even when the original receipt is present. If another writer saves the exact same ZIP but the original receipt is absent, the original operation stays unconfirmed. The reopened package retains the bound WAV in both cases.
+
+```mermaid
+sequenceDiagram
+    participant First as First manager
+    participant Store as SQLite
+    participant New as Restarted manager
+    First->>Store: Record operation ID, expected revision and ZIP identity
+    opt Save reaches SQLite before the process exits
+        First->>Store: Commit OSTFP and receipt together
+    end
+    New->>Store: Look up the original operation in the journal and receipts
+    Store-->>New: Original save revision or unconfirmed
+    New->>Store: Read the current OSTFP
+    Note over New: Open the current title and check the bound WAV
+```
+
+[Run the recovery example](../../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)
+
 ### Discard local edits and reload the stored OSTFP
 
 The manager first reviews the working project revision and explicitly confirms discarding its local history. It passes that revision and the verified OSTFP from the bound storage to `discardAndReloadSaved` or `discard_and_reload_saved`. Successful replacement publishes to the existing subscriptions, clears the previous Undo and Redo history, and takes the storage token from the same read. An older project revision or a projection failure leaves the session intact. The next Save uses the adopted storage token.

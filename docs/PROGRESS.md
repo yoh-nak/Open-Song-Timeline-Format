@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 管理プロセスが停止した後に音声付きOSTFPを復旧する
+
+developのdd428a29から、`examples/sdk/daw-extensions/shared-session-processes.mjs` で音声付きOSTFPの保存確定前と確定後に管理プロセスを終了させた。別のプロセスがSQLiteの事前記録を読み、元の操作が確定したかを判別した。さらに別の管理役が同じ内容を保存しても元の操作が未確認のままであることと、新しい内容を保存しても確定済みの元の記録が残ることを確認した。再読込と照会で保存先は変わらず、WAVは原本とバイト単位で一致した。CoreとOSTFPのプロセス間参照試験を実行し、Pythonを組み合わせた既存のOSTFP競合復旧も通過した。第三者DAWと通常ファイルでの復旧は未検証。SDKの正式リリースは保留。次は同じ事前記録をPythonで読み直して結果を照合する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-after-the-ostfp-manager-stops)
+
 ## 別言語の管理役が先に保存した場合の競合復旧
 
 developのcaf87a51から、Pythonが音声付きOSTFPを編集中に、別のJavaScript管理役が曲名を保存するケースを追加した。Pythonの古い改訂での保存は拒否され、手元の編集と先に保存したOSTFPが両方残った。明示的な破棄と再読込のあと、Pythonは新しい改訂を使って保存した。別のJavaScript管理プロセスで、3件の確定済みの保存記録と、拒否された操作の記録がないこと、曲名、セクション位置、ZIPとWAVの識別情報を照合した。両方のプロセス間参照手順が通過した。第三者DAWと通常ファイルでの復旧は未検証。SDKの正式リリースは保留。次は音声付きOSTFPの保存応答を受け取る前に管理プロセスが停止した場合、再起動後に保存記録とWAVを照合する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)

@@ -315,7 +315,7 @@ sequenceDiagram
     end
 ```
 
-The example stops the first manager both before and after committing the score. A later operation saving the same bytes leaves the first operation unconfirmed if its receipt is missing. An existing receipt still confirms the original save after a later operation changes the current score. Each lookup leaves storage unchanged. [SQLite save receipt API](../../../sdk/API_REFERENCE.md#sqlite-save-receipts)
+The example stops the first manager both before and after committing a standalone Core score or an OSTFP containing audio. A later operation saving the same bytes leaves the first operation unconfirmed if its receipt is missing. An existing receipt still confirms the original Save after a later edit becomes current. Each lookup leaves storage unchanged. The restarted manager checks the bound WAV against the original fixture and opens the current title in a fresh session. [SQLite save receipt API](../../../sdk/API_REFERENCE.md#sqlite-save-receipts)
 
 ### Read receipts across JavaScript and Python
 

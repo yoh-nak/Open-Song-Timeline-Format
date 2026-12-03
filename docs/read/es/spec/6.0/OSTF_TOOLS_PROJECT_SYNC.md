@@ -93,6 +93,8 @@ Si falla la creación de una vista, las revisiones del proyecto y del almacenami
 
 Ambos ejemplos simulan una respuesta de guardado perdida seguida de una escritura más reciente desde otra conexión SQLite. El gestor confirma su propia escritura con el comprobante y muestra el título más reciente tras una recarga explícita. [Diagrama de consulta del comprobante](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
 
+El ejemplo detiene el gestor antes y después de confirmar en SQLite un OSTFP con audio. El siguiente proceso comprueba el comprobante original y el WAV actual. Guardar los mismos bytes con otra operación deja el resultado original sin confirmar si falta su comprobante. [Recuperación tras la interrupción](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-after-the-ostfp-manager-stops)
+
 Una escritura idéntica de otra operación deja el guardado original sin confirmar. Deshacer publica una revisión nueva y sigue sujeto a la condición de recarga.
 
 Tras revisar la revisión actual, el gestor puede descartar explícitamente los cambios locales y recargar el OSTFP guardado. El siguiente guardado usa la revisión de almacenamiento leída con el paquete. [Descartar y recargar](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
