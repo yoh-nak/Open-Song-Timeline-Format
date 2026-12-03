@@ -19,6 +19,10 @@ inline Steinberg::tresult propose(std::string_view body, char* buffer, Steinberg
             R"([{"noteId":"lite.note.2.1","before":100,"after":90}])",
         },
         {
+            json::parse(R"({"revision":1,"operation":"edit-note-velocity","target":"note-selection","input":[{"noteId":"lite.note.2.1","before":75}]})"),
+            R"([{"noteId":"lite.note.2.1","before":75,"after":65}])",
+        },
+        {
             json::parse(R"({"revision":1,"operation":"split-notes","target":"note-selection","input":[{"noteId":"lite.note.2.1","startTick":30720,"endTick":32640},{"noteId":"lite.note.2.2","startTick":32640,"endTick":34560}]})"),
             R"([{"noteId":"lite.note.2.1","strokes":[{"startTick":30720,"endTick":31200,"velocity":72},{"startTick":31680,"endTick":32640,"velocity":88}]}])",
         },

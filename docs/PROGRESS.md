@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Redo後のVST3提案を両SDKで検証
+
+developの0ce7661aから、WindowsのVST3参照プラグインをビルドし、Redo後にベロシティ75を65へ変更する提案を取得した。NodeとPythonは、音程のみの閲覧権限では編集処理前に拒否し、ノート編集権限で同じ提案を一度だけ適用・保存した。両Toolは改訂5を一度取得し、音程側には元の音程だけが届いた。保存したOSTFPは両SDKで一致し、元のWAVと既存の保存記録を保持した。Windowsの音声付きOSTFP・Core単体、API索引の照合が通過した。
+
+既存のEditing Profile比較も、JSON経路の40ケースとWindows VST3経路の30ケースが、それぞれ両参照ホストで通過した。同期の参照検証はここまで完了。現時点で残るのは第三者DAWの実際の通知・保存・Undo/Redo経路を使う相互運用試験1セット。作業環境に対応アダプターがなく、未実施。実行時は `examples/sdk/tools-editing/check.py --vst3 … --host-adapter … --host-build … --evidence …` に加え、DAW側で二つの購読の通知と読み取りを記録する。正式リリースは保留。 [外部DAWでの検証手順](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
 ## 再接続後のRedo保存と古い保存改訂の拒否を検証
 
 developの73958a21から、再接続後の曲名編集をUndoしたあと、NodeとPythonでRedoを保存した。曲名編集後のOSTFPがバイト単位で復元され、両VST3 Toolは改訂4を一度だけ取得した。保存時の再取得はなかった。曲名編集とRedoの保存記録は別々に照合でき、内容が一致する過去の保存改訂からの書き込みは拒否された。Windowsで音声付きOSTFPとCore単体の参照試験が通過した。第三者DAWは未検証。正式リリースは保留。次は `examples/sdk/tools-editing/project-sync-saved.mjs` のRedo後の経路に、新しいVST3ベロシティ提案と権限の検証を接続する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

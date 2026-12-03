@@ -48,6 +48,16 @@ try {
   session = new ExternalOstfSession(randomUUID(), checkpoint.bytes, () => views, compareAndReplace);
   const clients = new Map();
   let titleEditCalls = 0;
+  let reopenedVelocityCalls = 0;
+  const velocityOperation = "edit-note-velocity";
+  const reopenedVelocityEdits = new Map([[velocityOperation, async (item, payload) => {
+    reopenedVelocityCalls++;
+    const edited = await writeOstfpNoteVelocities(item.copyBytes(), await item.identify(), limits,
+      { trackId: witness.trackId, clipId: witness.clipId }, [witness.noteId],
+      parseDraftVelocityChanges(payload.copyBytes()), { candidate: true });
+    views = project(await inspectNativeOstfpCandidate(edited.copyBytes(), limits));
+    return edited;
+  }]]);
   const titleEdits = new Map([["edit-title", async (artifact, payload) => {
     ++titleEditCalls;
     const { output } = await replaceCandidateScoreTitle(
@@ -60,7 +70,8 @@ try {
   }]]);
   const subscriptions = {};
   for (const [scope, former] of Object.entries(witness.notices)) {
-    const snapshot = session.join(scope, scope === "title" ? titleEdits : undefined);
+    const operations = scope === "title" ? titleEdits : scope === "notes" && witness.afterRedoVelocity ? reopenedVelocityEdits : undefined;
+    const snapshot = session.join(scope, operations);
     assert.equal(snapshot.projectRevision, 1);
     assert.notEqual(snapshot.subscriptionId, former.subscriptionId);
     const client = new ProjectSyncClient(snapshot);
@@ -187,6 +198,7 @@ try {
   let undoAfterRetryConflict;
   let redoAfterRetryConflict;
   let velocityAfterRetryConflict;
+  let savedNativeVelocity;
   if (witness.undoOperationId) {
     assert.ok(saving && !witness.interruptSave);
     const editedViews = views;
@@ -202,6 +214,33 @@ try {
       views = editedViews;
       assert.equal(session.redo(), 4);
       redone = await saveRestoredSnapshot("redo", after);
+      if (witness.afterRedoVelocity) {
+        const staleRedoId = "stale-title-write-after-velocity-reopen-redo";
+        assert.deepEqual(await store.replace(key, after.revision, checkpoint.bytes, staleRedoId), { state: "conflict" });
+        assert.equal(await store.readSaveReceipt(key, after.revision, checkpoint.bytes, staleRedoId), undefined);
+        const { operationId, proposal, expectedIdentity } = witness.afterRedoVelocity;
+        const payload = ByteSequence.capture(Buffer.from(proposal, "utf8"), limit);
+        const apply = scope => session.apply(subscriptions[scope].id, 4, operationId, velocityOperation, payload);
+        await assert.rejects(apply("note-pitch"),
+          error => error instanceof SdkError && error.diagnostic.code === "SDK.INVALID_ARGUMENT");
+        assert.equal(reopenedVelocityCalls, 0);
+        assert.equal(session.revision, 4);
+        assert.deepEqual(session.exportSnapshot().artifact.copyBytes(), after.bytes.copyBytes());
+        const retained = await store.read(key);
+        assert.equal(retained.revision, redone.revision);
+        assert.deepEqual(retained.bytes.copyBytes(), after.bytes.copyBytes());
+        assert.equal(await store.readSaveReceipt(key, redone.revision, expectedIdentity, operationId), undefined);
+        captureWalStage("native-velocity-denied", 4);
+        assert.equal(await apply("notes"), 5);
+        assert.equal(reopenedVelocityCalls, 1);
+        captureWalStage("native-velocity", 4);
+        activeOperationId = operationId;
+        assert.equal(await session.save(), 5);
+        captureWalStage("native-velocity-save", 5);
+        const written = await store.read(key);
+        assert.deepEqual(await written.bytes.identify(), expectedIdentity);
+        savedNativeVelocity = { revision: written.revision, packageIdentity: expectedIdentity };
+      }
     }
     if (witness.redoOperationId && !subscriptions["note-pitch"]) {
       const retired = subscriptions.notes.id;
@@ -538,6 +577,7 @@ try {
       undoAfterRetryConflict,
       redoAfterRetryConflict,
       velocityAfterRetryConflict,
+      savedNativeVelocity,
       saved: witness.mode === "save" ? { revision: after.revision, packageIdentity: await after.bytes.identify() } : undefined,
       restored,
       redone,

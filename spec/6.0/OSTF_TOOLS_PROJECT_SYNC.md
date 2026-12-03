@@ -824,6 +824,8 @@ Undo of the title edit restores the velocity checkpoint byte for byte. Both VST3
 
 Redo restores the exact title-edited OSTFP. Both Tools read revision 4 once and keep their cached views on Save. A conditional write based on the earlier title Save conflicts despite the matching checkpoint bytes. The title Save and Redo have distinct receipts.
 
+After Redo, the reference asks the attached Windows VST3 for a proposal to change the selected note's velocity from 75 to 65. Both SDK hosts refuse the identical proposal through the pitch-only grant before running an editor. The note grant accepts it once, and the resulting OSTFP retains the WAV. On revision 5 the note Tool reads velocity 65 and the pitch-only Tool reads the same pitch as before. Refusal and Save emit no refresh.
+
 ```mermaid
 sequenceDiagram
     participant Editor as Note editor
@@ -855,6 +857,9 @@ sequenceDiagram
     Host-->>Editor: Read revision 4 once
     Host-->>Pitch: Read revision 4 once
     Host->>Store: Save Redo under a separate receipt
+    Editor-->>Host: Propose the new note velocity
+    Host-->>Pitch: Refuse the same edit through the pitch-only grant
+    Host-->>Editor: Accept through the note grant and publish revision 5
 ```
 
 ```mermaid

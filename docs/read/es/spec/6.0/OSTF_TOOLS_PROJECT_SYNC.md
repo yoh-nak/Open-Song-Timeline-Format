@@ -268,4 +268,6 @@ Deshacer restaura byte por byte el OSTFP guardado con la edición de velocidad. 
 
 Rehacer restaura byte por byte el OSTFP con el título editado. Ambas herramientas leen una vez la revisión 4. Rehacer tiene su propio recibo y una escritura condicionada a la revisión anterior con los mismos bytes devuelve un conflicto.
 
+Tras Rehacer, el VST3 de Windows propone cambiar la velocidad de 75 a 65. Ambos anfitriones rechazan esa propuesta con el permiso de solo altura y la aplican una vez con el permiso de edición de notas. Se conservan el WAV y la altura original en la vista de solo altura.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

@@ -81,6 +81,17 @@ def reopen_velocity(database, key, witness):
             }
 
         title_edit_calls = 0
+        reopened_velocity_calls = 0
+        velocity_operation = "edit-note-velocity"
+
+        def edit_reopened_velocity(item, payload):
+            nonlocal reopened_velocity_calls
+            reopened_velocity_calls += 1
+            return sdk.write_ostfp_note_velocities(
+                item.copy_bytes(), item.identify(), LIMITS, track_id=witness["trackId"], clip_id=witness["clipId"],
+                selected_note_ids=[witness["noteId"]], changes=sdk.parse_draft_velocity_changes(payload.copy_bytes()),
+                candidate=True,
+            )
 
         def edit_title_locally(item, payload):
             nonlocal title_edit_calls
@@ -108,7 +119,10 @@ def reopen_velocity(database, key, witness):
             subscriptions = {}
             clients = {}
             for scope, former in witness["notices"].items():
-                snapshot = session.join(scope, {"edit-title": edit_title_locally} if scope == "title" else None)
+                operations = {"edit-title": edit_title_locally} if scope == "title" else None
+                if scope == "notes" and witness.get("afterRedoVelocity"):
+                    operations = {velocity_operation: edit_reopened_velocity}
+                snapshot = session.join(scope, operations)
                 assert snapshot.project_revision == 1 and snapshot.subscription_id != former["subscriptionId"]
                 client = sdk.ProjectSyncClient(snapshot)
                 clients[scope] = client
@@ -227,6 +241,7 @@ def reopen_velocity(database, key, witness):
 
             restored = None
             redone = None
+            saved_native_velocity = None
             wal_narrowed = None
             if undo_operation_id := witness.get("undoOperationId"):
                 assert saving and not witness.get("interruptSave")
@@ -240,6 +255,32 @@ def reopen_velocity(database, key, witness):
                     active_operation_id = redo_operation_id
                     assert session.redo() == 4
                     redone = save_restored_snapshot("redo", after)
+                    if native := witness.get("afterRedoVelocity"):
+                        stale_id = "stale-title-write-after-velocity-reopen-redo"
+                        assert storage.replace(key, after.revision, checkpoint.bytes, stale_id).state == "conflict"
+                        assert storage.read_save_receipt(key, after.revision, checkpoint.bytes, stale_id) is None
+                        active_operation_id = native["operationId"]
+                        payload = sdk.ByteSequence.capture(native["proposal"].encode(), LIMIT)
+                        identity = native["expectedIdentity"]
+                        expected = sdk.ArtifactIdentity(identity["sha256"], identity["byteLength"])
+
+                        def apply(scope):
+                            return session.apply(subscriptions[scope]["id"], 4, active_operation_id, velocity_operation, payload)
+
+                        expect_sdk_error("SDK.INVALID_ARGUMENT", lambda: apply("note-pitch"))
+                        assert reopened_velocity_calls == 0 and session.revision == 4
+                        assert session.export_snapshot()[1] == after.bytes
+                        retained = storage.read(key)
+                        assert retained.revision == redone["revision"] and retained.bytes == after.bytes
+                        assert storage.read_save_receipt(key, redone["revision"], expected, active_operation_id) is None
+                        capture_wal_stage("native-velocity-denied", 4)
+                        assert apply("notes") == 5 and reopened_velocity_calls == 1
+                        capture_wal_stage("native-velocity", 4)
+                        assert session.save() == 5
+                        capture_wal_stage("native-velocity-save", 5)
+                        written = storage.read(key)
+                        assert written.bytes.identify() == expected
+                        saved_native_velocity = {"revision": written.revision, "packageIdentity": identity}
                 if redo_operation_id and "note-pitch" not in subscriptions:
                     retired = subscriptions["notes"]["id"]
                     queued_notice = session.notice(retired, 3)
@@ -583,6 +624,7 @@ def reopen_velocity(database, key, witness):
                 "saved": saved,
                 **({"restored": restored} if restored is not None else {}),
                 **({"redone": redone} if redone is not None else {}),
+                **({"savedNativeVelocity": saved_native_velocity} if saved_native_velocity is not None else {}),
                 **({"walTrace": wal_trace} if wal_trace else {}),
                 **({"walNarrowed": wal_narrowed} if wal_narrowed is not None else {}),
                 "earlierSave": earlier_save,

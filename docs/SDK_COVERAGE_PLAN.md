@@ -226,6 +226,8 @@ The same hosts save Undo of that edit and restore the velocity OSTFP byte for by
 
 Saving Redo restores the title-edited ZIP under a distinct receipt. A conditional write using the earlier matching title revision conflicts and creates no receipt. Both Windows VST3 Tools read revision 4 once and stay cached on Save.
 
+The Windows VST3 returns a new velocity proposal after Redo, both when loaded directly and in the connected replay. Node and Python refuse it through the pitch-only grant and save the identical edited OSTFP through the note grant. Only the note view exposes velocity 65. The original WAV and earlier receipts are retained.
+
 Two independent writers also submit the same operation ID, expected storage revision and OSTFP bytes after both announce readiness. The revision advances once and the writers receive the same saved revision. Reusing that ID for different valid OSTFP bytes returns `SDK.IDEMPOTENCY_CONFLICT` in both SDKs and preserves the checkpoint and its receipt.
 
 When the prepared writers instead submit different OSTFP bytes under a new shared operation ID, exactly one save advances the revision. The other fails with the same diagnostic. A receipt lookup with the rejected bytes also fails, and the stored ZIP matches the winning request byte for byte.

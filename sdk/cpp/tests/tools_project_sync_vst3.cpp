@@ -1053,13 +1053,20 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                             }
                             const Stage history[] = {
                                 {"undo", 3, 3}, {"undo-save", 3, 0}, {"redo", 4, 4}, {"redo-save", 4, 0},
+                                {"native-velocity-denied", 4, 0}, {"native-velocity", 5, 5}, {"native-velocity-save", 5, 0},
                             };
                             for (const auto& next : history) {
                                 for (int index = 0; index < 2; ++index) {
                                     const auto prefix = std::string("velocity-reopen-") + scopes[index] + "-" + next.name;
                                     const auto notice = readRevision(directory / (prefix + "-notice.txt"), true);
                                     assert(notice == next.notice);
-                                    assert(readFixture(directory / (prefix + ".json")) == fresh[index].json);
+                                    const auto view = readFixture(directory / (prefix + ".json"));
+                                    if (index == 0 && next.revision == 5 && notice) {
+                                        assert(view != fresh[index].json);
+                                        fresh[index].json = view;
+                                    } else {
+                                        assert(view == fresh[index].json);
+                                    }
                                     fresh[index].revision = next.revision;
                                     if (notice) assert(routers[index].deliver(routers[index].stamp(notice)) == kResultOk);
                                     assert(routers[index].deliver(delayed[index]) == kResultFalse);
@@ -1069,6 +1076,11 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                                     assert(fresh[index].captures == static_cast<int>(next.revision));
                                     assert(fresh[index].requestedRevision == next.revision);
                                     assert(previous[index]->requests == previousRequests[index]);
+                                }
+                                if (std::string_view(next.name) == "redo-save") {
+                                    requestProposal(*components[0], readFixture(directory / "velocity-after-reopen-redo-request.json"),
+                                                    directory / "velocity-after-reopen-redo-proposal.json");
+                                    assert(fresh[0].captures == 4 && fresh[1].captures == 4);
                                 }
                             }
                             for (int index = 0; index < 2; ++index) {

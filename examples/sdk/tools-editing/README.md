@@ -189,6 +189,8 @@ The same process saves Undo and restores the exact velocity checkpoint. Both VST
 
 The same process saves Redo. Both instances read revision 4 once, while Save produces no further capture. The example compares the exact title ZIP, checks the Redo receipt and confirms that a write based on the earlier matching title revision conflicts.
 
+The actual VST3 component then proposes velocity 65 for the note at velocity 75. Both SDK hosts reject that native proposal through pitch-only access, accept it once through the note grant and save identical OSTFP bytes with the original WAV. The attached component returns the same proposal during native replay, and both views advance once to revision 5.
+
 The same command starts two prepared save processes from one gate. With an identical operation ID, base revision and proposed OSTFP, both get the same saved revision from a single write. The example then sends different valid OSTFP bytes under that ID from each runtime and verifies `SDK.IDEMPOTENCY_CONFLICT`, exact saved bytes and the original receipt.
 
 With a fresh checkpoint and shared operation ID, the command starts both processes with different OSTFPs. It checks that exactly one save succeeds. The stored ZIP and receipt correspond to the successful request, and the losing bytes are refused during receipt lookup.
@@ -220,5 +222,18 @@ Print one JSON object to standard output with the observed result and the number
 ```
 
 The checker writes the evidence report only after every case passes. The report identifies the checker, adapter executable and VST3 binary by SHA-256 and records the supplied host build, inputs and observed results. This is an integration smoke test. Preserve the DAW-side records for an independent claim.
+
+### Verify Project Sync in the same DAW
+
+Run the scoped scenario with two instances of the same VST3. The comparison above covers editing and persistence. Use the DAW's control path to record the Project Sync exchanges in the same run.
+
+| Action | Record in the DAW |
+|---|---|
+| Open the project with a note grant and a pitch-only grant | Initial authorized snapshots and the two attachment identifiers. The pitch-only Tool can remain in the background. |
+| Apply the velocity proposal, including an attempt under the pitch-only grant | Refusal leaves the project unchanged. A commit under the note grant advances both subscriptions, and only the editor receives the changed velocity. |
+| Delay an old reply, switch a grant or reopen | Confirm that the obsolete attachment cannot update the current view and that the other Tool can refresh independently. |
+| Save, reopen, Undo and Redo | Observe the DAW's actual project at each step, including velocity, title and bound audio. Record the revision and snapshot at each committed change and the absence of a separate update for Save. |
+
+Keep the DAW build, Tool build and actual observed trace with the Editing Profile report. The reference replay in this repository provides fixtures to compare against.
 
 [OSTF Tools Editing Profile](../../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
