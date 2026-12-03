@@ -338,3 +338,19 @@ flowchart LR
 ```
 
 JavaScript checks that each acceptance identifies the exact input archive, Core, MusicXML and WAV. It also recomputes the recording timing from the SDK's native Visit phase. The hosts independently perform the competing Save and compare the saved ZIP hashes and timing. Each language reopens the other's database and verifies the successful Save receipts and the absence of a receipt for the refused Save.
+
+Use the same check with a later tempo change inside the recording.
+
+```sh
+python examples/sdk/musicxml-playback/check_reviewed_native_region_tempo_save.py --inside-region --compare-javascript
+```
+
+```mermaid
+flowchart LR
+    A["Tick 480 · recording starts"] -->|"108.125 BPM · 96/173 s"| B["Tick 960 · later tempo change"]
+    B -->|"144 BPM · 5/12 s"| C["Tick 1440 · recording ends"]
+```
+
+After Save, the region starts at `96/173` s and ends at `3169/2076` s. Both spans fit within the saved WAV source window, leaving zero silent tail. Undo restores the original 120 BPM at the start of the song and moves the recording end back to `17/12` s. Save, Undo and Redo preserve the 144 BPM event, source anchors and WAV bytes. This check measures the saved project and SDK frame positions. Audio output in a DAW remains unverified.
+
+録音リージョンはtick 480から1440です。保存後は途中のtick 960まで108.125 BPM、その後は144 BPMで時間を計算します。録音の終端は保存後が `3169/2076` 秒、Undo後が `17/12` 秒です。後続のテンポ変更、ソースフレームの指定、WAVの内容を維持したまま、両参照ホストで保存と復元を照合できます。

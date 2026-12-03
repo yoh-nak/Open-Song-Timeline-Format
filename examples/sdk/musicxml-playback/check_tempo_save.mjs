@@ -6,6 +6,7 @@ import {
   ByteSequence, ExternalOstfSession, SdkError, inspectNativeCoreCandidate,
   openProject, readCoreNoteWindow, replaceCandidateCoreTitle, replaceCandidatePackageTitleAndReissueEvidence,
 } from "../../../sdk/typescript/dist/index.js";
+import { scopedDecimalReader } from "../../../sdk/typescript/dist/json.js";
 import { SqliteEfficientCheckpointStorage } from "../../../sdk/typescript/storage/sqlite.mjs";
 
 const limit = 8 * 1024 * 1024;
@@ -42,7 +43,23 @@ function fraction(numerator, denominator) {
   return d === 1n ? String(n) : n + "/" + d;
 }
 
-function recordingTiming(project, score, production) {
+function secondsAt(tick, score, readRatio) {
+  const changes = score.timeline.tempoChanges;
+  let numerator = 0n, denominator = 1n;
+  assert.equal(changes[0].at, 0);
+  for (const [index, change] of changes.entries()) {
+    if (change.at >= tick) break;
+    const end = Math.min(changes[index + 1]?.at ?? tick, tick);
+    const [bpmNumerator, bpmDenominator] = readRatio(["timeline", "tempoChanges", index, "bpm"]);
+    const spanNumerator = 60n * BigInt(end - change.at) * bpmDenominator;
+    const spanDenominator = BigInt(score.ppq) * bpmNumerator;
+    numerator = numerator * spanDenominator + spanNumerator * denominator;
+    denominator *= spanDenominator;
+  }
+  return [numerator, denominator];
+}
+
+function recordingTiming(project, production) {
   const [region] = production.audioRegions;
   const [asset] = production.assets;
   const endTick = region.startTick + region.durationTicks;
@@ -55,20 +72,19 @@ function recordingTiming(project, score, production) {
   assert.equal(phase.sourceStartFrame, region.sourceStartFrame);
   assert.equal(phase.sourceFrameCount, region.sourceFrameCount);
   assert.deepEqual(phase.start, { numerator: String(region.sourceStartFrame), denominator: "1" });
-  // This fixture has one effective tempo from the origin through the region.
-  const [initial, later] = score.timeline.tempoChanges;
-  assert.equal(initial.at, 0);
-  assert.ok(later.at >= endTick);
+  const { value: score, ratio } = scopedDecimalReader(project.score.original.copyBytes());
+  const [startN, startD] = secondsAt(region.startTick, score, ratio);
+  const [endN, endD] = secondsAt(endTick, score, ratio);
   const frameDen = BigInt(phase.end.denominator);
   const firstFrame = BigInt(phase.start.numerator) * frameDen;
   const idealFrames = BigInt(phase.end.numerator) - firstFrame;
   const window = BigInt(region.sourceFrameCount) * frameDen;
   const available = idealFrames < window ? idealFrames : window;
   const secondsDen = frameDen * BigInt(asset.sampleRateHz);
-  const ticksDen = secondsDen * BigInt(region.durationTicks);
+  assert.equal(fraction(idealFrames, secondsDen), fraction(endN * startD - startN * endD, endD * startD));
   return {
-    startSeconds: fraction(idealFrames * BigInt(region.startTick), ticksDen),
-    endSeconds: fraction(idealFrames * BigInt(endTick), ticksDen),
+    startSeconds: fraction(startN, startD),
+    endSeconds: fraction(endN, endD),
     sourceEndFrame: fraction(firstFrame + available, frameDen),
     sourceDurationSeconds: fraction(available, secondsDen),
     silentTailSeconds: fraction(idealFrames - available, secondsDen),
@@ -104,7 +120,7 @@ async function packageViewer(seed) {
     assert.deepEqual(routes, expectedRoutes);
     const score = checkedCore(reopened.score.original);
     const view = tempoView(score, manifest.title);
-    if (reviewed) return { ...view, recording: recordingTiming(reopened, score, decode(production)), wavSha256: wavSha.sha256 };
+    if (reviewed) return { ...view, recording: recordingTiming(reopened, decode(production)), wavSha256: wavSha.sha256 };
     return { ...view,
       scoreSha256: scoreSha.sha256, productionSha256: productionSha.sha256, wavSha256: wavSha.sha256, routes };
   };

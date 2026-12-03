@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 録音区間の途中でテンポが切り替わる場合の保存と復元
+
+developの22f89c41から、録音の途中のtick 960に144 BPMのテンポ変更を置く検証例を追加した。JavaScriptではCoreのBPMの原文を有理数として読み、テンポ区間をまたぐ再生時間とSDKが求めるソースフレームを照合した。PythonとJavaScriptで、保存競合、再適用、Undo・Redo、録音の秒位置、WAVとZIPの識別子、SQLiteの保存記録が一致した。従来の録音例も再検証した。実DAWでの音声出力は未検証で、正式リリースは保留。次は一つのテンポ変更の影響を複数の録音リージョンについて確認できるよう、読み取り専用のレビューを拡張する。 [録音テンポの再現手順](../examples/sdk/musicxml-playback/README.md#native-region-tempo-save)
+
 ## 確認済み録音テンポの保存と復元を両SDKで照合
 
 developの4ac3af4cから、JavaScript参照ホストで確認記録と元のZIP・Core・MusicXML・WAVを照合し、保存の競合、再適用、Undo・Redoを再現した。各段階のZIP識別子、録音位置、無音区間がPythonと一致した。両言語で相手側のSQLiteを開き、成功した保存記録4件と拒否時の記録なしを確認した。次は録音リージョンの途中に後続テンポ変更があるケースを比較する。実DAWは未検証で、正式リリースは保留。 [両ホストの再現手順](../examples/sdk/musicxml-playback/README.md#native-region-tempo-save)

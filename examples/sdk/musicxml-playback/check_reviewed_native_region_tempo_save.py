@@ -1,6 +1,7 @@
 """Verify a reviewed native tempo candidate across a competing Save and Undo."""
 
 import argparse
+from fractions import Fraction
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -16,9 +17,9 @@ from stage_reviewed_native_region_tempo import stage_reviewed_native_region_temp
 from test_ostfp_tempo_stage import ASSET_PATH, PRODUCTION_PATH, digest
 
 
-def check_reviewed_save(database, *, compare_directory=None):
+def check_reviewed_save(database, *, compare_directory=None, inside_region=False):
     wav = recorded_wav()
-    later = {"at": 1680, "bpm": 144}
+    later = {"at": 960 if inside_region else 1680, "bpm": 144}
     package, core = make_recording_project(120, wav, later_tempos=[later], keep_mark=True)
     seed = capture(package)
     original = open_project(package, LIMITS)
@@ -69,6 +70,14 @@ def check_reviewed_save(database, *, compare_directory=None):
     assert imported["recording"] == redone["recording"] == seed_review["after"]
     assert undone["recording"] == seed_review["before"]
     assert imported["markIds"] == undone["markIds"] == redone["markIds"] == ["opening-tempo"]
+    if inside_region:
+        end = Fraction(192, 173) + Fraction(5, 12)
+        duration = Fraction(96, 173) + Fraction(5, 12)
+        assert imported["recording"] == {
+            "startSeconds": "96/173", "endSeconds": str(end), "sourceEndFrame": str(2000 + 8000 * duration),
+            "sourceDurationSeconds": str(duration), "silentTailSeconds": "0",
+        }
+        assert undone["recording"]["endSeconds"] == "17/12"
     if compare_directory is not None:
         (compare_directory / "tempo-source.musicxml").write_bytes(XML)
         (compare_directory / "reviewed-decisions.json").write_text(json.dumps(decisions), encoding="utf-8")
@@ -79,10 +88,14 @@ def check_reviewed_save(database, *, compare_directory=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--compare-javascript", action="store_true")
+    parser.add_argument("--inside-region", action="store_true", help="Place the later tempo point inside the recording.")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="ostf-reviewed-tempo-save-") as directory:
         directory = Path(directory)
-        trace = check_reviewed_save(directory / "reviewed.sqlite", compare_directory=directory if args.compare_javascript else None)
+        trace = check_reviewed_save(
+            directory / "reviewed.sqlite", compare_directory=directory if args.compare_javascript else None,
+            inside_region=args.inside_region,
+        )
         print(json.dumps(trace, indent=2))
         if args.compare_javascript:
             print("Reviewed OSTFP timing, host traces and SQLite receipts match in Python and JavaScript.")
