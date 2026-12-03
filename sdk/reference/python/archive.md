@@ -426,7 +426,7 @@ inspect_native_ostfp_candidate(source: bytes | bytearray, limits: OstfpLimits) -
 
 **戻り値 / Returns** `OstfpInspection`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L3678) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/reopen_shared_ostfp.py#L27)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L3678) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/reopen_shared_ostfp.py#L30)
 
 ## inspect_native_ostfp_draft
 
@@ -2363,7 +2363,7 @@ replace_candidate_score_title(source: bytes | bytearray, limits: OstfpLimits, ti
 
 **呼び出し方 / Call** `replace_candidate_score_title(source, limits, title)`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L3531) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/reopen_shared_ostfp.py#L43)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L3531) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/reopen_shared_ostfp.py#L46)
 
 ## replace_draft_package_title_and_reissue_evidence
 

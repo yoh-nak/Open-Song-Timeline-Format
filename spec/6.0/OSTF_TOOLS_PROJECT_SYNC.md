@@ -179,7 +179,7 @@ sequenceDiagram
     Note over New: Open the current title and check the bound WAV
 ```
 
-With `--python`, the same SQLite journal is read by an independent Python process. The two reports agree on the original receipt, current storage revision and title, current ZIP identity and bound WAV identity across all four cases.
+With `--python`, JavaScript and Python each take a turn as the interrupted writer. Independent readers in both languages agree on the original receipt, current storage revision and title, current ZIP identity and bound WAV identity across all eight cases.
 
 [Run the recovery example](../../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)
 

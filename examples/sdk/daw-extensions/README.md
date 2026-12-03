@@ -317,7 +317,7 @@ sequenceDiagram
 
 The example stops the first manager both before and after committing a standalone Core score or an OSTFP containing audio. A later operation saving the same bytes leaves the first operation unconfirmed if its receipt is missing. An existing receipt still confirms the original Save after a later edit becomes current. Each lookup leaves storage unchanged. The restarted manager checks the bound WAV against the original fixture and opens the current title in a fresh session. [SQLite save receipt API](../../../sdk/API_REFERENCE.md#sqlite-save-receipts)
 
-Run the same command with `--python python` to read the OSTFP journal and reopen the resulting project in Python too. The reference compares both reports for the original operation and the current package before and after another manager saves.
+Run the same command with `--python python` to exercise both languages as the interrupted OSTFP writer. Independent JavaScript and Python processes read each journal and compare reports for the original operation and the current package before and after a later manager saves.
 
 ### Read receipts across JavaScript and Python
 

@@ -88,7 +88,7 @@ Both examples simulate a lost Save response followed by a newer write from anoth
 
 The reference stops the manager before and after SQLite commits an audio-bearing OSTFP. The next process verifies the original operation receipt and the current WAV. Identical bytes from a different operation leave a missing receipt unconfirmed. [Recovery after stopping](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-after-the-ostfp-manager-stops)
 
-With `--python`, an independent Python process reads the same journal. Its recovery reports match JavaScript before and after another writer saves.
+With `--python`, both JavaScript and Python act as the writer that stops. Separate processes in both languages compare their reports before and after another manager saves.
 
 Identical OSTFP bytes written by another operation leave the original save unconfirmed. Undo publishes a new project revision, so the current reload guard still applies.
 

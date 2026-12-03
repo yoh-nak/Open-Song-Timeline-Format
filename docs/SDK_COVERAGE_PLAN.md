@@ -42,7 +42,7 @@ The cross-language sample reads receipts created by each binding from the same S
 
 Both SQLite bindings accept a retained exact byte identity for receipt lookup. The JavaScript experiment terminates the manager before and after a standalone Core or an audio-bearing OSTFP Save commits. An independent process reads the original receipt, distinguishes its absence from another writer saving identical bytes, and reopens the current package with the original WAV. [Interrupted save diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-after-the-ostfp-manager-stops)
 
-With `--python`, a separate Python process reads the same audio-bearing OSTFP journal. All four recovery reports match the JavaScript reports, including current archive and WAV identities. [Recovery exercise](../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)
+With `--python`, each SDK writes the audio-bearing OSTFP journal and stops in a separate run. Independent JavaScript and Python readers agree on all eight recovery reports, including the original receipt and current archive and WAV identities. [Recovery exercise](../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)
 
 The [DAW extension draft](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md) specifies optional file import, project read, committed revision sync and edit proposals for instruments, effects and other extensions. The [read and sync reference example](../examples/sdk/daw-extensions/README.md) uses existing TypeScript Project Sync and lyric-window APIs to verify separate authorized views, commit/Undo, stale replies and revocation in one process. Dedicated bindings for VST3 and M4L and host edit transactions remain open.
 

@@ -97,12 +97,19 @@ if (role === "participant") {
     const prior = startManager("save", path);
     assert.ok(prior, "The first manager should provide the restart witness");
     console.log(startManager("reopen", path, prior));
-    for (const prefix of ["", "ostfp-"]) {
+    const writers = [
+      { prefix: "", origin: "node" },
+      { prefix: "ostfp-", origin: "node" },
+    ];
+    if (role === "--python") writers.push({ prefix: "ostfp-", origin: "python" });
+    for (const { prefix, origin } of writers) {
       for (const stop of ["before", "after"]) {
-        const name = `${prefix}${stop}-save.sqlite`;
+        const name = `${prefix}${origin}-${stop}-save.sqlite`;
         databases.push(name);
         const interruptedPath = join(workspace, name);
-        const stopped = runChild("interrupted-save", prefix + stop, interruptedPath);
+        const stopped = origin === "python"
+          ? pythonChild(phase, ["--interrupted-save", interruptedPath, stop])
+          : runChild("interrupted-save", prefix + stop, interruptedPath);
         assert.equal(stopped.status, interruptedExit, stopped.stderr);
         assert.equal(stopped.stdout, "");
         const recover = () => {
@@ -119,7 +126,11 @@ if (role === "participant") {
         assert.equal(recovered.state, stop === "before" ? "unconfirmed" : "saved");
         assert.equal(recovered.proposalMatchesCurrent, stop === "after");
         // A later manager may save the exact proposal independently or replace the committed edit.
-        startManager(prefix + (stop === "before" ? "restore-saved-title" : "competing-save"), interruptedPath);
+        if (origin === "python" && stop === "before") {
+          runPython(phase, ["--interrupted-save", interruptedPath, "matching-save"]);
+        } else {
+          startManager(prefix + (stop === "before" ? "restore-saved-title" : "competing-save"), interruptedPath);
+        }
         const later = recover();
         assert.equal(later.state, recovered.state);
         assert.equal(later.committedRevision, recovered.committedRevision);
@@ -129,7 +140,7 @@ if (role === "participant") {
     }
     console.log("PASS: Core and audio-bearing OSTFP recovered exact receipts before and after later writes; the WAV was retained");
     if (role === "--python") {
-      console.log("PASS: Python independently agreed on all four OSTFP restart outcomes, original receipts and current ZIP/WAV identities");
+      console.log("PASS: JavaScript and Python agreed on all eight OSTFP restart outcomes for both writers, including original receipts and current ZIP/WAV identities");
     }
     const projectPath = join(workspace, "project.sqlite");
     const resumed = startManager("ostfp-discard", projectPath);
@@ -148,10 +159,15 @@ if (role === "participant") {
   }
 }
 
-function runPython(executable, args, input) {
+function pythonChild(executable, args, input) {
   const verifier = fileURLToPath(new URL("./reopen_shared_ostfp.py", import.meta.url));
   const child = spawnSync(executable, [verifier, ...args], { encoding: "utf8", input, timeout: 30_000 });
   if (child.error) throw child.error;
+  return child;
+}
+
+function runPython(executable, args, input) {
+  const child = pythonChild(executable, args, input);
   assert.equal(child.status, 0, child.stderr);
   return child.stdout;
 }

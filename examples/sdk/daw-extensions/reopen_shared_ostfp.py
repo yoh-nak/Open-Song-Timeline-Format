@@ -15,6 +15,9 @@ import ostf_sdk as sdk
 LIMIT = 65536
 LIMITS = sdk.OstfpLimits(LIMIT, 32, 1_000_000)
 NAMESPACE = "shared-score"
+JOURNAL_NAMESPACE = "pending-score-save"
+INTERRUPTED_EXIT = 73
+JOURNALED_TITLE = "Written by the editor"
 PYTHON_TITLE = "Written by the Python manager"
 
 
@@ -45,7 +48,7 @@ def edit_title(artifact, payload):
 
 def recover_journal(database):
     with closing(sdk.SqliteEfficientCheckpointStorage(database, LIMIT)) as storage:
-        record = storage.read("pending-score-save")
+        record = storage.read(JOURNAL_NAMESPACE)
         journal = json.loads(record.bytes.copy_bytes())
         proposed = journal["identity"]
         expected = sdk.ArtifactIdentity(proposed["sha256"], proposed["byteLength"])
@@ -72,8 +75,44 @@ def recover_journal(database):
         finally:
             session.close()
         assert storage.read(NAMESPACE) == checkpoint
-        assert storage.read("pending-score-save") == record
+        assert storage.read(JOURNAL_NAMESPACE) == record
         return report
+
+
+def interrupted_save(database, step):
+    assert step in ("before", "after", "matching-save")
+    with closing(sdk.SqliteEfficientCheckpointStorage(database, LIMIT)) as storage:
+        if step != "matching-save":
+            fixture = Path(__file__).resolve().parent.parent / "mixer-sends/two-sends.ostfp"
+            original = sdk.ByteSequence.capture(fixture.read_bytes(), LIMIT)
+            assert storage.replace(NAMESPACE, None, original).state == "saved"
+        checkpoint = storage.read(NAMESPACE)
+
+        def save(before, after):
+            assert before == checkpoint.bytes
+            operation = str(uuid4())
+            if step != "matching-save":
+                record = encode({
+                    "operationId": operation,
+                    "expectedRevision": checkpoint.revision,
+                    "identity": identity(after),
+                })
+                assert storage.replace(JOURNAL_NAMESPACE, None, record).state == "saved"
+            if step != "before":
+                assert storage.replace(NAMESPACE, checkpoint.revision, after, operation).state == "saved"
+            if step != "matching-save":
+                # Exit inside the callback so the session cannot consume the result.
+                os._exit(INTERRUPTED_EXIT)
+            return True
+
+        session = sdk.ExternalOstfSession(str(uuid4()), checkpoint.bytes, project, save)
+        try:
+            editor = session.join("song", {"title": edit_title})
+            assert session.apply(editor.subscription_id, 1, str(uuid4()), "title", encode(JOURNALED_TITLE)) == 2
+            assert session.save() == 2
+            assert step == "matching-save"
+        finally:
+            session.close()
 
 
 def run(database, witness, node, manager_script):
@@ -182,6 +221,9 @@ def run(database, witness, node, manager_script):
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run the example without Python optimization.")
+    if sys.argv[1] == "--interrupted-save":
+        interrupted_save(Path(sys.argv[2]), sys.argv[3])
+        sys.exit(0)
     if sys.argv[1] == "--recover-journal":
         result = recover_journal(Path(sys.argv[2]))
     else:

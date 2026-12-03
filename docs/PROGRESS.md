@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Pythonが停止した音声付きOSTFPの保存をJavaScriptで判定する
+
+developの904e84c6から、`examples/sdk/daw-extensions/reopen_shared_ostfp.py` でPythonが保存の事前記録を作成し、SQLiteで確定する直前または直後に終了する経路を追加した。元の管理役がJavaScriptとPythonの各場合に、別の保存の前後も含めた8ケースで、両SDKの復旧判定、元の保存改訂、現在のZIPとWAVが一致した。Node.js単独とPython併用のプロセス間試験が通過した。第三者DAWと通常ファイルの復旧は未検証。SDKの正式リリースは保留。次は停止前と同じ保存候補を別に保持していた場合、明示的な保存再試行が重複や上書きを起こさないことを確認する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-after-the-ostfp-manager-stops)
+
 ## 停止後のOSTFP復旧結果をJavaScriptとPythonで照合
 
 developの2575951eから、`examples/sdk/daw-extensions/reopen_shared_ostfp.py` にJavaScriptが書いた事前記録の照会を追加した。保存確定の前後で停止させ、別の管理役が保存する前後も含めた4ケースで、元の操作の確定・未確認と保存改訂、現在の曲名とSQLite改訂、ZIPとWAVのSHA-256・バイト長が両SDKで一致した。照会後も事前記録と現在の保存は同じだった。Node.js単独とPython併用のプロセス間試験が通過した。第三者DAWと通常ファイルの復旧は未検証。SDKの正式リリースは保留。次はPythonが事前記録を書いて停止し、JavaScriptが復旧する逆方向の試験を追加する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-after-the-ostfp-manager-stops)
