@@ -8,7 +8,7 @@ SDKの正式リリースは、OSTF Toolsの共通編集・同期・適合試験�
 
 WindowsのVST3参照試験では、購読を切り替えたときにホストが旧通知を破棄し、新しい読み取り範囲の改訂に追従することを確認した。次は独立DAWの制御経路で、同じ購読切り替えを編集、保存、Undoと組み合わせて照合する。 [ネイティブ試験の図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
 
-両SDKでVST3編集の確定前に別の処理を要求し、既存の表示を読み取れることと、別の編集や保存は拒否されることを確認した。次はUndoとRedoで表示生成に失敗しても履歴と保存内容が保たれ、再試行できるかを検証する。 [図と参照コード](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+両SDKで、UndoとRedoの表示生成に失敗しても履歴と保存内容が保たれ、再試行で以前の保存時点を復元できることを確認した。次は失敗と再試行をWindows VST3で再生し、データの取得回数を照合する。 [図と参照コード](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
 
 ## AIへの接続・切断
 

@@ -577,10 +577,38 @@ def verify_reconnected_proposal(source, output, node):
             expect_sdk_error("SDK.IDEMPOTENCY_CONFLICT", lambda: apply(current_grant, 15, post_undo_proposal, "requested-after-undo"))
             assert tracked_edit_calls == 3 and replacement.notice(current_grant.subscription_id, 15) is None
             capture_after_switch("projection-save", 15, False)
-            assert replacement.undo() == 16
+
+            def restore_with_projection_retry(restore, current):
+                nonlocal omit_sections_from_projection
+                snapshot = replacement.export_snapshot()
+                stored_before = storage.read(NAMESPACE)
+                scopes = (title, retained, sections)
+                before = [replacement.read(grant.subscription_id, current) for grant in scopes]
+                omit_sections_from_projection = True
+                try:
+                    expect_sdk_error("SDK.INVALID_ARGUMENT", restore)
+                finally:
+                    omit_sections_from_projection = False
+                assert replacement.revision == replacement.saved_revision == current
+                assert replacement.export_snapshot() == snapshot
+                assert storage.read(NAMESPACE) == stored_before
+                for grant, view in zip(scopes, before):
+                    assert replacement.notice(grant.subscription_id, current) is None
+                    assert replacement.read(grant.subscription_id, current) == view
+                assert restore() == current + 1
+                for grant in scopes:
+                    assert replacement.notice(grant.subscription_id, current)["projectRevision"] == current + 1
+
+            restore_with_projection_retry(replacement.undo, 15)
             capture_after_switch("projection-undo", 15, True)
             assert replacement.save() == 16
             capture_after_switch("projection-undo-save", 16, False)
+            assert storage.read(NAMESPACE).bytes == after_undo.bytes
+            restore_with_projection_retry(replacement.redo, 16)
+            assert replacement.save() == 17
+            assert storage.read(NAMESPACE).bytes == post_undo_save.bytes
+            assert replacement.undo() == 18
+            assert replacement.save() == 18
             assert storage.read(NAMESPACE).bytes == after_undo.bytes
             for name, package in (("python-reconnected-saved.ostfp", saved.bytes),
                                   ("python-reconnected-undo.ostfp", restored.bytes),

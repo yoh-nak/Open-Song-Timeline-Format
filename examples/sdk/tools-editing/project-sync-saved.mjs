@@ -807,10 +807,43 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     assert.equal(trackedEditCalls, 3);
     assert.equal(replacement.notice(currentGrant.subscriptionId, 15), undefined);
     await captureAfterSwitch("projection-save", 15, false);
-    assert.equal(replacement.undo(), 16);
+    const restoreWithProjectionRetry = async (restore, revision) => {
+      const snapshot = replacement.exportSnapshot();
+      const storedBefore = await storage.read(storageKey);
+      const scopes = [title, retained, sections];
+      const before = scopes.map(grant => replacement.read(grant.subscriptionId, revision));
+      omitSectionsFromProjection = true;
+      try {
+        assert.throws(restore,
+          error => error instanceof SdkError && error.diagnostic.code === "SDK.INVALID_ARGUMENT");
+      } finally {
+        omitSectionsFromProjection = false;
+      }
+      assert.equal(replacement.revision, revision);
+      assert.equal(replacement.savedRevision, revision);
+      assert.deepEqual(replacement.exportSnapshot().artifact.copyBytes(), snapshot.artifact.copyBytes());
+      const storedAfter = await storage.read(storageKey);
+      assert.equal(storedAfter.revision, storedBefore.revision);
+      assert.deepEqual(storedAfter.bytes.copyBytes(), storedBefore.bytes.copyBytes());
+      for (const [index, grant] of scopes.entries()) {
+        assert.equal(replacement.notice(grant.subscriptionId, revision), undefined);
+        assert.deepEqual(replacement.read(grant.subscriptionId, revision).view.copyBytes(), before[index].view.copyBytes());
+      }
+      assert.equal(restore(), revision + 1);
+      for (const grant of scopes) {
+        assert.equal(replacement.notice(grant.subscriptionId, revision).projectRevision, revision + 1);
+      }
+    };
+    await restoreWithProjectionRetry(() => replacement.undo(), 15);
     await captureAfterSwitch("projection-undo", 15, true);
     assert.equal(await replacement.save(), 16);
     await captureAfterSwitch("projection-undo-save", 16, false);
+    assert.deepEqual((await storage.read(storageKey)).bytes.copyBytes(), afterUndo.bytes.copyBytes());
+    await restoreWithProjectionRetry(() => replacement.redo(), 16);
+    assert.equal(await replacement.save(), 17);
+    assert.deepEqual((await storage.read(storageKey)).bytes.copyBytes(), postUndoSave.bytes.copyBytes());
+    assert.equal(replacement.undo(), 18);
+    assert.equal(await replacement.save(), 18);
     assert.deepEqual((await storage.read(storageKey)).bytes.copyBytes(), afterUndo.bytes.copyBytes());
     execFileSync(resolve(probe), [resolve(fixture), nativeTrace, "--redo-sync"], { stdio: "inherit", timeout: 20_000 });
     assert.deepEqual((await reopen()).bytes.copyBytes(), artifact.copyBytes());
@@ -827,6 +860,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: byte-exact Undo did not revive a pending edit; a fresh VST3 proposal under the same grant saved once");
     console.log("PASS: incomplete projection left all scopes and storage intact; the same proposal then committed once on retry");
     console.log("PASS: while an edit awaited publication, reads stayed committed and competing control operations were rejected");
+    console.log("PASS: rejected Undo and Redo projections preserved storage and history; both retries restored the exact checkpoints");
     console.log("PASS: the projection failure and Saves caused no VST3 reads; retry and Undo refreshed both connected Tools once");
     console.log("PASS: both VST3 Tools captured once per committed Redo, reload, edit and Undo, and never during Save or conflict");
     console.log("PASS: delayed and duplicate reload/edit notices caused one capture at the latest revision in both VST3 Tools");

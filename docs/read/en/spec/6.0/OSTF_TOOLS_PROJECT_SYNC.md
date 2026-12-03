@@ -164,4 +164,6 @@ In the Windows replay, only the successful retry and the next Undo trigger reads
 
 While an edit is in progress, the host still serves the committed views. Another edit, Save, grant replacement and Undo must wait for the running edit to finish.
 
+If an Undo or Redo attempt cannot produce every view, the host retains its history entry and saved package. Once all views are available, retrying restores the earlier package.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

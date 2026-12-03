@@ -99,6 +99,8 @@ The probe verifies no captures on the failed projection and one capture per Tool
 
 The reference host also reads the subscribed views while the retry candidate is prepared. A second edit, Save, grant replacement and Undo are refused during the in-flight JavaScript handler or the reentrant Python handler. The first edit then commits normally.
 
+The same sample omits the sections view on the first Undo and Redo attempts. Once the projector returns all views, each action can be retried, and saving restores the exact corresponding OSTFP.
+
 ## Run a third-party host adapter
 
 Use the Windows build above. Implement a command that receives exactly three trailing arguments after any adapter options: the working project file, the case JSON, and an output directory. The directory is new for each case. Operate on the supplied projects only.

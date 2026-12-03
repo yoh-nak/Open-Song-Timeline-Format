@@ -407,6 +407,8 @@ The two Windows VST3 instances retain their revision-14 views through the projec
 
 The reference examples inspect the candidate just before the edit handler returns. A JavaScript asynchronous handler and a Python synchronous reentry check confirm that reads still return the committed revision 14. A second edit, Save, grant replacement and Undo cannot run while the first edit is in progress. Once the first handler returns and all views are available, the host publishes revision 15 and may save it.
 
+Undo and Redo must publish all authorized views before moving a history entry. The references omit the sections view during each action's first attempt. Both hosts preserve the working revision and saved OSTFP without a notice. The successful retries restore and save the previous ZIPs at revisions 16 and 17, and another Undo confirms that the inverse history entry remains available.
+
 ```mermaid
 sequenceDiagram
     participant Host as OSTF host
@@ -515,6 +517,22 @@ sequenceDiagram
     Host-->>Tool: Publish edit revision 15 once
     Host->>Store: Undo and save revision 16
     Host-->>Tool: Publish Undo revision 16 once
+```
+
+```mermaid
+sequenceDiagram
+    participant Host as Reference host
+    participant Views as Scope projector
+    participant Store as SQLite
+    Host->>Views: Attempt Undo at revision 15
+    Views-->>Host: Sections view is missing
+    Note over Host: Keep revision 15 and the Undo entry
+    Host->>Views: Retry Undo with every view available
+    Host->>Store: Save the original ZIP at revision 16
+    Host->>Views: Attempt Redo with a missing sections view
+    Note over Host: Keep revision 16 and the Redo entry
+    Host->>Views: Retry Redo with every view available
+    Host->>Store: Save the edited ZIP at revision 17
 ```
 
 ### Verify a queued notice across a subscription change

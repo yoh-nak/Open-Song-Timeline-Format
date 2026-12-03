@@ -171,4 +171,6 @@ En Windows, cada herramienta lee una vez tras el reintento exitoso y otra tras d
 
 Mientras se prepara una edición, el anfitrión sirve las vistas de la última revisión confirmada. Otra edición, guardar, sustituir permisos y deshacer esperan a que termine la primera.
 
+Si al deshacer o rehacer falta alguna vista, el anfitrión conserva el historial y el paquete guardado. Cuando todas las vistas están disponibles, el reintento restaura el paquete anterior.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.
