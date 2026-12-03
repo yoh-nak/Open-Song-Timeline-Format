@@ -154,4 +154,6 @@ When Undo arrives first, each Tool captures revision 14 once, even when it match
 
 Replies from revision 13 are rejected even if they carry the restored view. The Tool continues to request revision 14.
 
+The JavaScript and Python clients also ignore a revision-14 reply sent for another subscription. The pending read completes when its own revision-14 reply arrives.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

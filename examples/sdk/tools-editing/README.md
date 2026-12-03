@@ -89,6 +89,8 @@ The probe also queues the edit notification until after Undo. The Tools request 
 
 If the source responds with revision 13, the Tools keep the request pending at revision 14. This holds for both the previous edit data and the restored bytes returned with the older revision.
 
+The JavaScript and Python runs also deliver those replies directly to their SDK synchronization clients. Each client ignores a current reply from a different subscription and accepts its own current view once.
+
 ## Run a third-party host adapter
 
 Use the Windows build above. Implement a command that receives exactly three trailing arguments after any adapter options: the working project file, the case JSON, and an output directory. The directory is new for each case. Operate on the supplied projects only.

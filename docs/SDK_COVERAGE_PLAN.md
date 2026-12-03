@@ -124,6 +124,8 @@ When Undo at revision 14 is delivered before the revision-13 edit notice, the To
 
 The Windows Tools also refuse a delayed revision-13 snapshot and a revision-13 response containing the restored payload. The minimum stays at 14 until a correctly labeled authorized snapshot arrives.
 
+The JavaScript and Python SDK clients run the same stale-reply checks directly for title, harmony and sections. A revision-14 reply from another subscription is also refused. The pending refresh clears when the client accepts its own revision-14 view.
+
 The local Node.js IPC example verifies that independent editor and effect clients reject old views while retaining their read scopes. After a conditional Save, a new manager reopens the exact audio-bearing OSTFP and issues fresh subscriptions. [Independent participant example](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
 
 The optional cross-language exercise opens the JavaScript checkpoint in Python. A competing JavaScript save blocks Python's stale attempt. Python discards and reloads with manager approval, then saves against the newer storage revision. A new JavaScript manager verifies the three committed Save receipts, the absent receipt for the rejected Save, title and timing views, and the archive and resolved WAV identities. [Cross-language handoff](../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)

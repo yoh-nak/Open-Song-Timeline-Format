@@ -161,4 +161,6 @@ Cuando llega primero el aviso de deshacer, cada herramienta lee la revisión 14 
 
 Las respuestas de la revisión 13 se rechazan aunque incluyan la vista restaurada. La herramienta sigue pidiendo la revisión 14.
 
+Los clientes JavaScript y Python también descartan una respuesta de la revisión 14 destinada a otra suscripción. La lectura termina al recibir la respuesta de su propia suscripción.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

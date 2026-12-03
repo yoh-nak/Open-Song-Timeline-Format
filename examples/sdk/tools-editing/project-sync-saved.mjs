@@ -664,11 +664,22 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     assert.equal(replacement.savedRevision, 12);
     assert.equal((await storage.read(storageKey)).revision, restoredAfterRecovery.revision);
     await captureAfterSwitch("rejected-switch", 12, false);
+    const clientsAfterSwitch = [title, retained, sections].map(grant => {
+      const initial = replacement.read(grant.subscriptionId, 12);
+      return { initial, client: new ProjectSyncClient(initial) };
+    });
     const applyRetained = revision => replacement.apply(
       retained.subscriptionId, revision, "proposal-after-failed-switch", operation, retainedProposal);
     assert.equal(await applyRetained(retained.projectRevision), 13);
     assert.equal(trackedEditCalls, 1);
     await captureAfterSwitch("retained-edit", 12, true);
+    const outstanding = clientsAfterSwitch.map(({ initial, client }) => {
+      const { subscriptionId } = initial;
+      const notice = replacement.notice(subscriptionId, 12);
+      assert.equal(client.notify(notice), true);
+      assert.deepEqual(client.readRequest(), { subscriptionId, projectRevision: 13 });
+      return { notice, reply: replacement.read(subscriptionId, 13) };
+    });
     assert.equal(await replacement.save(), 13);
     const retainedSave = await storage.read(storageKey);
     assert.notEqual(retainedSave.revision, restoredAfterRecovery.revision);
@@ -680,6 +691,29 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     await captureAfterSwitch("retained-save", 13, false);
     assert.equal(replacement.undo(), 14);
     await captureAfterSwitch("retained-undo", 13, true);
+    assert.notDeepEqual(outstanding[1].reply.view.copyBytes(), clientsAfterSwitch[1].initial.view.copyBytes());
+    for (const [index, { initial, client }] of clientsAfterSwitch.entries()) {
+      const { subscriptionId } = initial;
+      assert.equal(client.notify(replacement.notice(subscriptionId, 13)), true);
+      const request = { subscriptionId, projectRevision: 14 };
+      const restoredReply = replacement.read(subscriptionId, 14);
+      assert.deepEqual(restoredReply.view.copyBytes(), initial.view.copyBytes());
+      const otherGrant = clientsAfterSwitch[(index + 1) % clientsAfterSwitch.length].initial;
+      for (const reply of [
+        outstanding[index].reply,
+        { ...restoredReply, projectRevision: 13 },
+        replacement.read(otherGrant.subscriptionId, 14),
+      ]) {
+        assert.equal(client.accept(reply), false);
+        assert.equal(client.snapshot, undefined);
+        assert.deepEqual(client.readRequest(), request);
+      }
+      assert.equal(client.notify(outstanding[index].notice), false);
+      assert.equal(client.accept(restoredReply), true);
+      assert.equal(client.snapshot.projectRevision, 14);
+      assert.deepEqual(client.snapshot.view.copyBytes(), initial.view.copyBytes());
+      assert.equal(client.readRequest(), undefined);
+    }
     assert.equal(await replacement.save(), 14);
     await captureAfterSwitch("retained-undo-save", 14, false);
     assert.deepEqual((await storage.read(storageKey)).bytes.copyBytes(), restoredAfterRecovery.bytes.copyBytes());
@@ -694,6 +728,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: the rejected switch required no VST3 capture; the subsequent edit and Undo each refreshed the open Tools once");
     console.log("PASS: a late edit notice after Undo caused no extra capture even though the restored view matched the earlier bytes");
     console.log("PASS: both Tools rejected revision-13 replies while waiting for Undo revision 14, even with the restored payload");
+    console.log("PASS: the SDK clients rejected delayed and cross-subscription replies before accepting Undo at revision 14");
     console.log("PASS: both VST3 Tools captured once per committed Redo, reload, edit and Undo, and never during Save or conflict");
     console.log("PASS: delayed and duplicate reload/edit notices caused one capture at the latest revision in both VST3 Tools");
     console.log("PASS: a lagging harmony view stayed pending while the title refreshed, then caught up without another notice");

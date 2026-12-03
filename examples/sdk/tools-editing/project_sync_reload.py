@@ -1,6 +1,7 @@
 """Exercise SQLite revision rebinding after an external OSTFP reload."""
 
 from contextlib import closing
+from dataclasses import replace
 import json
 from pathlib import Path
 from subprocess import run as run_process
@@ -461,9 +462,18 @@ def verify_reconnected_proposal(source, output, node):
             assert replacement.notice(retained.subscription_id, 12) is None
             assert replacement.saved_revision == 12 and storage.read(NAMESPACE) == restored_after_recovery
             capture_after_switch("rejected-switch", 12, False)
+            initial_views = [replacement.read(grant.subscription_id, 12) for grant in (title, retained, sections)]
+            clients_after_switch = [sdk.ProjectSyncClient(view) for view in initial_views]
             assert apply(retained, retained.project_revision, retained_proposal, "proposal-after-failed-switch") == 13
             assert tracked_edit_calls == 1
             capture_after_switch("retained-edit", 12, True)
+            outstanding = []
+            for initial, client in zip(initial_views, clients_after_switch):
+                subscription = initial.subscription_id
+                notice = replacement.notice(subscription, 12)
+                assert client.notify(notice)
+                assert client.read_request() == {"subscriptionId": subscription, "projectRevision": 13}
+                outstanding.append((notice, replacement.read(subscription, 13)))
             assert replacement.save() == 13
             retained_save = storage.read(NAMESPACE)
             assert retained_save.revision != restored_after_recovery.revision and retained_save.bytes == recovered.bytes
@@ -473,6 +483,22 @@ def verify_reconnected_proposal(source, output, node):
             capture_after_switch("retained-save", 13, False)
             assert replacement.undo() == 14
             capture_after_switch("retained-undo", 13, True)
+            assert outstanding[1][1].view != initial_views[1].view
+            for index, (initial, client) in enumerate(zip(initial_views, clients_after_switch)):
+                subscription = initial.subscription_id
+                assert client.notify(replacement.notice(subscription, 13))
+                request = {"subscriptionId": subscription, "projectRevision": 14}
+                restored_reply = replacement.read(subscription, 14)
+                assert restored_reply.view == initial.view
+                other_grant = initial_views[(index + 1) % len(initial_views)]
+                notice, delayed_reply = outstanding[index]
+                for reply in (delayed_reply, replace(restored_reply, project_revision=13),
+                              replacement.read(other_grant.subscription_id, 14)):
+                    assert not client.accept(reply)
+                    assert client.snapshot is None and client.read_request() == request
+                assert not client.notify(notice)
+                assert client.accept(restored_reply)
+                assert client.snapshot == restored_reply and client.read_request() is None
             assert replacement.save() == 14
             capture_after_switch("retained-undo-save", 14, False)
             assert storage.read(NAMESPACE).bytes == restored_after_recovery.bytes

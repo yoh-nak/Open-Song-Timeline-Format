@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 両SDKの同期クライアントでUndo後の応答を検証
+
+developの8ac2c393から、JavaScript・PythonのProjectSyncClientで曲名、和声、セクションを別々に購読し、改訂13の取得待ちをUndoの改訂14で更新した。各クライアントは旧改訂のビュー、復元後と同じ内容を持つ旧改訂の応答、他の購読から返った改訂14の応答を拒否した。待機中は取得済みとして表示に使えるビューを返さず、正しい購読の改訂14を受け取った時点で取得待ちを終了した。Windows VST3のCore単体と音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次はUndoで同じ内容に戻った後も旧改訂の未確定提案を適用できないことを、この復旧経路で確認する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## Undo後に届く旧改訂の読み取り応答を拒否
 
 developの9da4bc18から、Undoの改訂14を待つWindows VST3 Toolへ、まず実際の改訂13のビューを返し、次に復元済みの内容を改訂13として返した。曲名・和声またはセクションの各Toolは両方の応答を拒否して改訂14を要求し続け、正しい応答を受け取った時点で更新した。Windowsプローブの再ビルドと、JavaScript・Python併用の音声付きOSTFP試験が通過した。第三者DAWは未検証。正式リリースは保留。次は同じケースを両SDKのProjectSyncClientでも直接検証する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

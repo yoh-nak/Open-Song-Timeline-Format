@@ -397,6 +397,8 @@ The alternate replay delivers Undo revision 14 before the queued edit notice for
 
 The Windows replay supplies a delayed revision-13 view first, then a reply carrying revision 13 with the restored payload. The Tools reject both and keep revision 14 as the minimum. They accept the correctly labeled revision-14 view when it arrives.
 
+In the JavaScript and Python client exercises, the title, harmony and sections clients also refuse a revision-14 reply from another subscription. The current snapshot stays unavailable while the read is pending. Only the reply for the current subscription at revision 14 completes the read.
+
 ```mermaid
 sequenceDiagram
     participant Host as OSTF host
