@@ -5,6 +5,7 @@ from fractions import Fraction
 from hashlib import file_digest
 from io import BytesIO
 import json
+from math import isfinite
 from pathlib import Path
 from shutil import copytree
 import struct
@@ -142,8 +143,36 @@ def capture_request(rate, seed):
 def read_limited(path, limit):
     with path.open("rb") as source:
         data = source.read(limit + 1)
-    require(len(data) <= limit, f"{path.name}: file exceeds {limit} bytes")
+    if len(data) > limit:
+        raise CaptureDiagnostic("capture-file-too-large", f"{path.name}: file exceeds {limit} bytes",
+                                file=path.name, limitBytes=limit, observedAtLeastBytes=len(data))
     return data
+
+
+def finite_json_number(token):
+    number = float(token)
+    if not isfinite(number):
+        raise ValueError("non-finite number in capture JSON")
+    return number
+
+
+def parse_capture_json(data, path):
+    try:
+        return json.loads(data, parse_float=finite_json_number, parse_constant=finite_json_number)
+    except UnicodeDecodeError as error:
+        offset = len(data) - len(error.object) + error.start
+        raise CaptureDiagnostic("capture-json-encoding", f"{path.name}: invalid {error.encoding} at byte {offset}",
+                                file=path.name, encoding=error.encoding, byteOffset=offset) from error
+    except json.JSONDecodeError as error:
+        raise CaptureDiagnostic("capture-json-invalid", f"{path.name}: invalid JSON at line {error.lineno}, "
+                                f"column {error.colno}: {error.msg}", file=path.name, line=error.lineno,
+                                column=error.colno, characterOffset=error.pos) from error
+    except (ValueError, RecursionError) as error:
+        raise CaptureDiagnostic("capture-json-invalid", f"{path.name}: invalid JSON: {error}", file=path.name) from error
+
+
+def read_capture_json(path, limit):
+    return parse_capture_json(read_limited(path, limit), path)
 
 
 def read_pcm(data, name, count, rate=RATE, **context):
@@ -425,10 +454,13 @@ def require_capture_files(folder, save_trace, review_proof):
 
 def verify_capture(folder, *, compare_javascript=False, save_trace=None, review_proof=None):
     require_capture_files(folder, save_trace, review_proof)
-    info = json.loads(read_limited(folder / "capture.json", 4096))
+    info = read_capture_json(folder / "capture.json", 4096)
     require(isinstance(info, dict) and info.get("profile") in tuple(PROFILES.values())
             and info.get("source") in ("reference", "daw-export")
             and isinstance(info.get("producer"), str) and info["producer"].strip(), "capture.json: invalid capture identity")
+    trace = read_capture_json(save_trace, 16384) if save_trace is not None else None
+    proof = read_capture_json(review_proof, 16384) if review_proof is not None else None
+    xml = read_limited(folder / "tempo.musicxml", MAX_BYTES) if review_proof is not None else None
     rate = next(rate for rate, profile in PROFILES.items() if profile == info["profile"])
     frames = CAPTURE_FRAMES * (rate // RATE)
     windows = capture_windows(rate)
@@ -473,11 +505,8 @@ def verify_capture(folder, *, compare_javascript=False, save_trace=None, review_
         "stages": observed,
     }
     if save_trace is not None:
-        trace = json.loads(read_limited(save_trace, 16384))
         report["reportedSaveTrace"] = verify_save_trace(trace, observed)
     if review_proof is not None:
-        proof = json.loads(read_limited(review_proof, 16384))
-        xml = read_limited(folder / "tempo.musicxml", MAX_BYTES)
         report["reviewProof"] = verify_review_proof(proof, xml, archives)
     return report
 
@@ -554,8 +583,9 @@ def stage_reference_capture(folder):
 
 
 def run_capture_adapter(input_folder, output_folder, adapter, *, timeout, compare_javascript=False, diagnostics_json=False):
-    request_bytes = read_limited(input_folder / "request.json", 32768)
-    request = json.loads(request_bytes)
+    input_request = input_folder / "request.json"
+    request_bytes = read_limited(input_request, 32768)
+    request = parse_capture_json(request_bytes, input_request)
     require(isinstance(request, dict) and request.get("profile") in tuple(PROFILES.values()),
             "request.json: invalid capture profile")
     rate = next(rate for rate, profile in PROFILES.items() if profile == request["profile"])

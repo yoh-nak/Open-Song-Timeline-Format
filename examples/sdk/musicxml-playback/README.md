@@ -640,6 +640,9 @@ With this option, `verify` and `run-adapter` return exit status 2 and one JSON o
 | `save-trace-mismatch` | `step`, `field`, `expected` and `observed` revision, hash or outcome |
 | `review-acceptance-failed` | Receipt `step`, capture `stage`, `reason`, and expected and observed OSTFP and MusicXML hashes |
 | `review-timing-mismatch` | `stage` and the accepted and observed tempo and recording timing |
+| `capture-json-invalid` | `file` and, for syntax errors, `line`, `column` and `characterOffset` |
+| `capture-json-encoding` | `file`, `encoding` and `byteOffset` |
+| `capture-file-too-large` | `file`, `limitBytes` and `observedAtLeastBytes` |
 | `capture-verification-failed` | Other verification errors |
 
 `referenceMatches` is present when the mismatched output matches another reference. It contains filenames for OSTFP and PCM mismatches and channel IDs for source WAV mismatches.
@@ -649,3 +652,5 @@ JSONでは、エラーコードから書き出しの問題を判別できます�
 WAVの設定が違う場合は、`expected` と `observed` に4項目の設定が入り、`mismatchedFields` に違った項目だけが入ります。ヘッダーが読めない場合とPCMの途中で終わる場合は別のコードです。
 
 保存履歴の不一致では失敗した操作と項目を返します。たとえばUndoが古い改訂を参照した場合は、`step` が `undo`、`field` が `expectedStorageRevision` になり、必要だった改訂番号と提出された番号が入ります。
+
+JSONの行・列は1から、文字位置とバイト位置は0から数えます。サイズ超過では上限を超えることが分かったところで読み取りを止めるため、`observedAtLeastBytes` はファイル全体のサイズの下限です。

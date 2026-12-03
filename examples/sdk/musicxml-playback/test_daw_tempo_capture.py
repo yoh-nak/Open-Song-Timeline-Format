@@ -411,6 +411,42 @@ class DawTempoCaptureTest(unittest.TestCase):
         self.assertEqual(diagnostic["code"], "capture-files-missing")
         self.assertEqual(diagnostic["missingFiles"], ["saved-recording.wav", "undo.ostfp"])
 
+    def test_machine_diagnostic_locates_malformed_capture_json(self):
+        path = self.folder / "capture.json"
+        path.write_bytes(b"{\n  ]}")
+        diagnostic = self.verify_diagnostic()
+        self.assertEqual(diagnostic["code"], "capture-json-invalid")
+        self.assertEqual(diagnostic["file"], path.name)
+        self.assertEqual((diagnostic["line"], diagnostic["column"], diagnostic["characterOffset"]), (2, 3, 4))
+
+    def test_machine_diagnostic_locates_bad_encoding_in_optional_save_trace(self):
+        path = self.folder / "trace.json"
+        payload = b'{"producer":"\xff"}'
+        path.write_bytes(b"\xef\xbb\xbf" + payload)
+        diagnostic = self.verify_diagnostic("--save-trace", str(path))
+        self.assertEqual(diagnostic["code"], "capture-json-encoding")
+        self.assertEqual(diagnostic["file"], path.name)
+        self.assertEqual(diagnostic["byteOffset"], 3 + payload.index(b"\xff"))
+
+    def test_machine_diagnostic_keeps_oversized_evidence_bounded(self):
+        path = self.folder / "review-proof.json"
+        (self.folder / "tempo.musicxml").write_bytes(SOURCE_XML)
+        path.write_bytes(b" " * 20000)
+        diagnostic = self.verify_diagnostic("--review-proof", str(path))
+        self.assertEqual(diagnostic["code"], "capture-file-too-large")
+        self.assertEqual(diagnostic["file"], path.name)
+        self.assertEqual(diagnostic["limitBytes"], 16384)
+        self.assertEqual(diagnostic["observedAtLeastBytes"], 16385)
+
+    def test_machine_diagnostic_remains_valid_json_for_nonfinite_input(self):
+        path = self.folder / "trace.json"
+        for token in ("NaN", "1e1000"):
+            path.write_text('{"storageRevision": ' + token + '}', encoding="utf-8")
+            with self.subTest(token=token):
+                diagnostic = self.verify_diagnostic("--save-trace", str(path))
+                self.assertEqual(diagnostic["code"], "capture-json-invalid")
+                self.assertEqual(diagnostic["file"], path.name)
+
     def test_identifies_changed_region_asset_binding_with_the_same_wav_bytes(self):
         path = self.folder / "saved.ostfp"
         archive = path.read_bytes()
