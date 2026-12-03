@@ -196,6 +196,8 @@ An independent process using the other SDK reopens the WAL checkpoint, checks th
 
 The reopened host refuses the previous title grant even when a proposal names the current project revision. The same proposal through the new grant is applied once at revision 2 and saved against the reopened storage revision. The two fresh native views capture once on the edit. Refusal and Save cause no additional capture.
 
+An independent process then wins a competing WAL Save while the reopened host holds an unsaved title edit. Both SDK hosts preserve the local edit and the pitch-only grant on conflict. The native Tools capture the local edit and the explicit discard-and-reload, with no extra capture on the refused Save.
+
 Two independent writers also submit the same operation ID, expected storage revision and OSTFP bytes after both announce readiness. The revision advances once and the writers receive the same saved revision. Reusing that ID for different valid OSTFP bytes returns `SDK.IDEMPOTENCY_CONFLICT` in both SDKs and preserves the checkpoint and its receipt.
 
 When the prepared writers instead submit different OSTFP bytes under a new shared operation ID, exactly one save advances the revision. The other fails with the same diagnostic. A receipt lookup with the rejected bytes also fails, and the stored ZIP matches the winning request byte for byte.

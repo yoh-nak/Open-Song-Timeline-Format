@@ -238,4 +238,6 @@ Otro proceso vuelve a abrir el OSTFP guardado y verifica los dos recibos recient
 
 El anfitrión rechaza las ediciones con la suscripción anterior aunque indiquen la revisión actual. La misma edición se aplica una sola vez con la nueva suscripción de título y se guarda con la revisión de almacenamiento reabierta como condición.
 
+Si otro proceso guarda primero, el conflicto conserva el título local y el alcance de solo altura. Al descartar y recargar explícitamente, las herramientas conectadas reciben el título del OSTFP guardado primero.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

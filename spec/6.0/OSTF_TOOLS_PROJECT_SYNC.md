@@ -794,6 +794,8 @@ An independent process using the other SDK reopens the exact OSTFP, checks its b
 
 The reopened host also receives a title proposal under the previous session's grant with the reopened session's current project revision. It refuses that request before dispatching a handler. The same proposal under the new title grant applies at project revision 2 and saves against the reopened storage revision. The title and pitch-only Tools each refresh once on the valid edit. Refusal and Save leave the capture counts unchanged.
 
+A separate writer later saves a different OSTFP while the reopened host holds a local title edit. The reopened host's conditional Save conflicts and an ordinary reload refuses to discard that edit. On explicit discard and reload, the host adopts the winning OSTFP and its storage revision, keeps the pitch-only grant and clears earlier Undo history. The native Tools each capture the local edit and reload once. The refused Save adds no capture.
+
 ```mermaid
 sequenceDiagram
     participant Host as VST3 reference host
@@ -826,6 +828,13 @@ sequenceDiagram
     Title->>Host: Submit the same edit through the fresh title grant
     Host-->>Title: Publish project revision 2 and save against the reopened storage revision
     Host-->>Notes: Notify revision 2 for the pitch-only scope
+    Title->>Host: Edit the title again at project revision 3
+    Note over Host: An independent writer saves a different title
+    Title->>Host: Try saving with the previously bound storage revision
+    Host-->>Title: Conflict, keep the local edit
+    Title->>Host: Confirm discard and reload of revision 3
+    Host-->>Title: Publish the winning title at revision 4
+    Host-->>Notes: Publish the same pitch-only scope at revision 4
 ```
 
 ### Verify a queued notice across a subscription change

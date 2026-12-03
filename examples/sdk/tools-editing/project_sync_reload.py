@@ -336,6 +336,38 @@ def reopen_velocity(database, key, witness):
                                 scope: session.notice(grant["id"], 5) for scope, grant in grants.items()
                             }
                         stale(lambda: session.read(retired, session.revision))
+            conflict_reload = None
+            if competing := witness.get("competingSave"):
+                assert saving and witness["testRetiredEdit"]
+                assert session.apply(subscriptions["title"]["id"], 2, "edit-before-wal-conflict",
+                                     "edit-title", encode(competing["title"])) == 3
+                capture_wal_stage("conflict-local-edit", 2)
+                local = session.export_snapshot()[1]
+                identity = competing["localIdentity"]
+                assert local.identify().as_dict() == identity
+                result = run_process(
+                    [competing["node"], competing["writer"], str(database), key, after.revision,
+                     competing["winnerPath"], competing["winnerOperationId"]],
+                    input="", encoding="utf-8", capture_output=True, timeout=20, check=True,
+                )
+                _, receipt_json = result.stdout.strip().splitlines()
+                winner = storage.read(key)
+                assert json.loads(receipt_json) == {"state": "saved", "revision": winner.revision}
+                active_operation_id = competing["operationId"]
+                stale(session.save)
+                assert session.saved_revision == 2 and session.export_snapshot()[1] == local
+                assert storage.read(key) == winner
+                expected = sdk.ArtifactIdentity(identity["sha256"], identity["byteLength"])
+                assert storage.read_save_receipt(key, after.revision, expected, active_operation_id) is None
+                stale(lambda: session.reload_saved(3, winner.bytes))
+                capture_wal_stage("conflict-save-denied", 3)
+
+                assert session.discard_and_reload_saved(3, winner.bytes) == 4
+                persisted = winner
+                assert session.saved_revision == 4 and session.export_snapshot()[1] == winner.bytes
+                expect_sdk_error("SDK.INVALID_ARGUMENT", session.undo)
+                capture_wal_stage("conflict-reloaded", 3)
+                conflict_reload = {"revision": winner.revision, "packageIdentity": winner.bytes.identify().as_dict()}
             if saving and witness.get("interruptSave"):
                 return None
             return {
@@ -352,6 +384,7 @@ def reopen_velocity(database, key, witness):
                 **({"walNarrowed": wal_narrowed} if wal_narrowed is not None else {}),
                 "earlierSave": earlier_save,
                 **({"currentSave": current_save} if current_save is not None else {}),
+                **({"conflictReload": conflict_reload} if conflict_reload is not None else {}),
             }
         finally:
             session.close()

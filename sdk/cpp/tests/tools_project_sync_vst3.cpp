@@ -942,7 +942,14 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                         }
                         const auto reopenedTitle = readFixture(directory / "reopened-edit-title.json");
                         assert(reopenedTitle != freshTitle);
-                        const Stage reopenedStages[] = {{"retired-edit-denied", 1, 0}, {"edit", 2, 2}, {"edit-save", 2, 0}};
+                        const auto unsavedTitle = readFixture(directory / "reopened-conflict-local-edit-title.json");
+                        const auto winningTitle = readFixture(directory / "reopened-conflict-reloaded-title.json");
+                        assert(unsavedTitle != winningTitle && unsavedTitle != reopenedTitle && winningTitle != reopenedTitle);
+                        const std::string* reopenedTitles[] = {&freshTitle, &reopenedTitle, &unsavedTitle, &winningTitle};
+                        const Stage reopenedStages[] = {
+                            {"retired-edit-denied", 1, 0}, {"edit", 2, 2}, {"edit-save", 2, 0},
+                            {"conflict-local-edit", 3, 3}, {"conflict-save-denied", 3, 0}, {"conflict-reloaded", 4, 4},
+                        };
                         for (const auto& next : reopenedStages) {
                             const auto phase = std::string("reopened-") + next.name;
                             assert(readRevision(directory / (phase + "-revision.txt")) == next.revision);
@@ -953,7 +960,7 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                                 assert(notice == next.notice);
                                 source.revision = next.revision;
                                 source.json = readFixture(directory / (prefix + ".json"));
-                                const auto& expectedTitle = next.revision == 1 ? freshTitle : reopenedTitle;
+                                const auto& expectedTitle = *reopenedTitles[next.revision - 1];
                                 assert(source.json == (index == 0 ? expectedTitle : pitchView));
                                 if (notice) assert(routers[index].deliver(routers[index].stamp(notice)) == kResultOk);
                                 assert(routers[index].deliver(retiredReconnect[index]) == kResultFalse);

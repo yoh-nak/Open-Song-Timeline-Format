@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 再読込後の保存競合と明示的な復旧を検証
+
+developの30047d62から、開き直したホストが新しい曲名を編集中に、独立プロセスで別のOSTFPを先に保存した。Node・Pythonの両方で、古い保存改訂を指定した保存と通常の再読込を拒否し、編集中の曲名、音程だけの購読、先に保存されたOSTFPと記録を維持した。明示的に編集を破棄して再読込すると、先に保存された曲名が表示され、以前のUndo履歴は消去された。Windows VST3はローカル編集と明示的な再読込で各1回取得し、競合で追加取得しなかった。C++プローブを再ビルドし、音声付きOSTFPとCore単体が通過した。第三者DAWは未検証で、正式リリースは保留。次は再読込後の新しい曲名編集を保存し、取り込んだ保存改訂が次の書き込み条件になることを確認する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## 開き直したホストで旧購読からの編集を拒否し、新しい購読で保存
 
 developの3069b05fから、Node・Pythonで相手のSDKが保存したOSTFPを開き直し、新しいプロジェクト改訂1を指定した同じ曲名編集を旧購読と新しい購読から送った。旧購読の編集は処理の呼び出し前に拒否され、保存版と記録は変わらなかった。新しい曲名購読からの編集は改訂2で確定し、読み込んだ保存改訂を条件に保存できた。Windows VST3では曲名と音程の各Toolが編集後に一度だけ取得し、編集拒否や保存では追加取得しなかった。C++プローブを再ビルドし、音声付きOSTFPとCore単体が通過した。第三者DAWは未検証で、正式リリースは保留。次は再読込後に別プロセスの保存と競合した場合の編集・読み取りの保持と明示的な再読込を検証する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

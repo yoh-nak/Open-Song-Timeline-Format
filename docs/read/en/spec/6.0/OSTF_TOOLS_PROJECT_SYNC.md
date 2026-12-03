@@ -231,4 +231,6 @@ A separate process reopens the saved OSTFP and verifies both recent receipts. Th
 
 The reopened host refuses edits under the old subscription even if the request uses its current project revision. The same edit under a fresh title subscription applies once and saves against the reopened storage revision.
 
+If another process saves first, a conflicting Save leaves the local title and pitch scope intact. Explicit discard and reload reads the winning OSTFP and publishes its title to the already connected Tools.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

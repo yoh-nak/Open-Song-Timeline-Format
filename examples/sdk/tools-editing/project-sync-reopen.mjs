@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import {
@@ -177,6 +178,7 @@ try {
   let restored;
   let redone;
   let walNarrowed;
+  let conflictReload;
   if (witness.undoOperationId) {
     assert.ok(saving && !witness.interruptSave);
     const editedViews = views;
@@ -289,6 +291,40 @@ try {
       }
     }
   }
+  if (witness.competingSave) {
+    assert.ok(saving && witness.testRetiredEdit);
+    const { title, winnerPath, writer, winnerOperationId, operationId, localIdentity } = witness.competingSave;
+    assert.equal(await session.apply(subscriptions.title.id, 2, "edit-before-wal-conflict", "edit-title", encode(title)), 3);
+    captureWalStage("conflict-local-edit", 2);
+    const local = session.exportSnapshot().artifact;
+    assert.deepEqual(await local.identify(), localIdentity);
+    const [, receiptJson] = execFileSync(process.execPath,
+      [writer, database, key, after.revision, winnerPath, winnerOperationId],
+      { encoding: "utf8", input: "", timeout: 20_000 }).trim().split(/\r?\n/u);
+    const winnerReceipt = JSON.parse(receiptJson);
+    const winner = await store.read(key);
+    assert.deepEqual(winnerReceipt, { state: "saved", revision: winner.revision });
+    activeOperationId = operationId;
+    const stale = error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT";
+    await assert.rejects(session.save(), stale);
+    assert.equal(session.savedRevision, 2);
+    assert.deepEqual(session.exportSnapshot().artifact.copyBytes(), local.copyBytes());
+    const retained = await store.read(key);
+    assert.equal(retained.revision, winner.revision);
+    assert.deepEqual(retained.bytes.copyBytes(), winner.bytes.copyBytes());
+    assert.equal(await store.readSaveReceipt(key, after.revision, localIdentity, operationId), undefined);
+    assert.throws(() => session.reloadSaved(3, winner.bytes), stale);
+    captureWalStage("conflict-save-denied", 3);
+
+    views = project(await inspectNativeOstfpCandidate(winner.bytes.copyBytes(), limits));
+    assert.equal(session.discardAndReloadSaved(3, winner.bytes), 4);
+    persisted = winner;
+    assert.equal(session.savedRevision, 4);
+    assert.deepEqual(session.exportSnapshot().artifact.copyBytes(), winner.bytes.copyBytes());
+    assert.throws(() => session.undo(), /No edit to undo/);
+    captureWalStage("conflict-reloaded", 3);
+    conflictReload = { revision: winner.revision, packageIdentity: await winner.bytes.identify() };
+  }
   if (saving && witness.interruptSave) {
     process.exitCode = 73;
   } else {
@@ -301,6 +337,7 @@ try {
       proposedIdentity,
       earlierSave,
       currentSave,
+      conflictReload,
       saved: witness.mode === "save" ? { revision: after.revision, packageIdentity: await after.bytes.identify() } : undefined,
       restored,
       redone,
