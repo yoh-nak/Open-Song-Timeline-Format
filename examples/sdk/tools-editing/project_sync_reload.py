@@ -184,6 +184,13 @@ def reopen_velocity(database, key, witness):
                     key, query["expectedRevision"], checkpoint.bytes, query["operationId"]))
                 assert storage.read(key) == checkpoint
                 earlier_save = {"state": receipt.state, "revision": receipt.revision}
+            current_save = None
+            if current_query := witness.get("currentReceiptQuery"):
+                receipt = storage.read_save_receipt(
+                    key, current_query["expectedRevision"], checkpoint.bytes, current_query["operationId"])
+                assert receipt is not None and receipt.state == "saved" and receipt.revision == checkpoint.revision
+                current_save = {"state": receipt.state, "revision": receipt.revision}
+
             def save_restored_snapshot(action, expected):
                 revision, artifact = session.export_snapshot()
                 assert artifact == expected.bytes
@@ -306,6 +313,9 @@ def reopen_velocity(database, key, witness):
                             followup["nextSaved"] = {
                                 "revision": next_saved.revision, "packageIdentity": after_replay["expectedIdentity"],
                             }
+                            followup["notices"] = {
+                                scope: session.notice(grant["id"], 5) for scope, grant in grants.items()
+                            }
                         stale(lambda: session.read(retired, session.revision))
             if saving and witness.get("interruptSave"):
                 return None
@@ -322,6 +332,7 @@ def reopen_velocity(database, key, witness):
                 **({"walTrace": wal_trace} if wal_trace else {}),
                 **({"walNarrowed": wal_narrowed} if wal_narrowed is not None else {}),
                 "earlierSave": earlier_save,
+                **({"currentSave": current_save} if current_save is not None else {}),
             }
         finally:
             session.close()

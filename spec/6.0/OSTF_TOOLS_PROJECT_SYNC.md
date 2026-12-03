@@ -790,6 +790,8 @@ After the authorized Save, both SDK hosts resubmit the applied proposal using th
 
 The same title grant then applies a different title with a fresh proposal ID and saves revision 6. Both active Tools capture their authorized views once. The pitch-only view stays within its scope, and the fresh Save records its own receipt while the earlier receipt remains available.
 
+An independent process using the other SDK reopens the exact OSTFP, checks its bound WAV and verifies both recent receipts. The new title and pitch-only grants start at project revision 1. The former read IDs and revision-6 notices do not belong to these attachments. The native Tools each capture once from the new source, even when the reference host delivers the retired notices before and after that read.
+
 ```mermaid
 sequenceDiagram
     participant Host as VST3 reference host
@@ -813,6 +815,10 @@ sequenceDiagram
     Title->>Host: Submit a different title with a fresh proposal ID
     Host-->>Title: Publish revision 6 and save under a new operation ID
     Host-->>Notes: Notify revision 6 for the pitch-only scope
+    Note over Host: Reopen the saved OSTFP in an independent session
+    Host->>Title: Attach a fresh title source at revision 1
+    Host->>Notes: Attach a fresh pitch-only source at revision 1
+    Host-->>Host: Discard revision-6 notices for the former attachments
 ```
 
 ### Verify a queued notice across a subscription change

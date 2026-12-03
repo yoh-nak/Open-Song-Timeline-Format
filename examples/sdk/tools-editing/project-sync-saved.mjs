@@ -590,12 +590,13 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
           afterReplay: { ...afterReplay, expectedIdentity: freshIdentity } }),
       }));
       assert.equal(undoReport.walTrace.length, 7);
-      const recorded = { stages: undoReport.walTrace, narrowed: undoReport.walNarrowed };
+      const { revision, retiredNotice, value, followup } = undoReport.walNarrowed;
+      const { notices, ...followupTrace } = followup;
+      const recorded = { stages: undoReport.walTrace, narrowed: { revision, retiredNotice, value, followupTrace } };
       if (earlierTrace) assert.deepEqual(recorded, earlierTrace);
       earlierTrace = recorded;
       const walTrace = join(workspace, `wal-sync-${name}`);
       await mkdir(walTrace);
-      const { revision, retiredNotice, value, followup } = undoReport.walNarrowed;
       assert.equal(followup.stages.length, 7);
       for (const stage of [...undoReport.walTrace, ...followup.stages]) {
         await writeFile(join(walTrace, stage.name + "-revision.txt"), String(stage.revision), { flag: "wx" });
@@ -607,7 +608,6 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
       await writeFile(join(walTrace, "narrowed-revision.txt"), String(revision), { flag: "wx" });
       await writeFile(join(walTrace, "narrowed-retired-notice.txt"), String(retiredNotice), { flag: "wx" });
       await writeFile(join(walTrace, "narrowed-pitch.json"), JSON.stringify(value), { flag: "wx" });
-      execFileSync(resolve(probe), [resolve(fixture), walTrace, "--wal-sync"], { stdio: "inherit", timeout: 20_000 });
       const secondRevision = String(BigInt(first.revision) + 1n);
       const undoRevision = String(BigInt(secondRevision) + 1n);
       const redoRevision = String(BigInt(undoRevision) + 1n);
@@ -636,6 +636,34 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
       const freshCheckpoint = await storage.read(undoKey);
       assert.equal(freshCheckpoint.revision, freshRevision);
       assert.deepEqual(freshCheckpoint.bytes.copyBytes(), freshEdit.copyBytes());
+
+      const readerRuntime = runtimes.find(runtime => runtime.name !== name) ?? runtimes[0];
+      const reopened = JSON.parse(execFileSync(readerRuntime.command, [...readerRuntime.args, database, undoKey], {
+        encoding: "utf8", timeout: 20_000,
+        input: JSON.stringify({ ...witness, mode: "inspect", storageRevision: freshRevision, notices,
+          receiptQuery: { expectedRevision: redoRevision, packageIdentity: narrowedIdentity, operationId: afterNarrow.operationId },
+          currentReceiptQuery: { expectedRevision: narrowedRevision, operationId: afterReplay.operationId } }),
+      }));
+      assert.equal(reopened.storageRevision, freshRevision);
+      assert.deepEqual(reopened.packageIdentity, freshIdentity);
+      assert.deepEqual(reopened.audioIdentity, undoReport.audioIdentity);
+      assert.deepEqual(reopened.earlierSave, { state: "saved", revision: narrowedRevision });
+      assert.deepEqual(reopened.currentSave, { state: "saved", revision: freshRevision });
+      for (const [scope, notice] of Object.entries(notices)) {
+        const opened = reopened.subscriptions[scope];
+        assert.equal(notice.projectRevision, 6);
+        assert.equal(opened.revision, 1);
+        assert.notEqual(opened.id, notice.subscriptionId);
+        assert.deepEqual(opened.value, followup.stages.at(-1).scopes[scope].value);
+        const prefix = join(walTrace, "reopened-" + scope);
+        await writeFile(prefix + "-revision.txt", String(opened.revision), { flag: "wx" });
+        await writeFile(prefix + "-retired-notice.txt", String(notice.projectRevision), { flag: "wx" });
+        await writeFile(prefix + ".json", JSON.stringify(opened.value), { flag: "wx" });
+      }
+      const afterReopen = await storage.read(undoKey);
+      assert.equal(afterReopen.revision, freshRevision);
+      assert.deepEqual(afterReopen.bytes.copyBytes(), freshCheckpoint.bytes.copyBytes());
+      execFileSync(resolve(probe), [resolve(fixture), walTrace, "--wal-sync"], { stdio: "inherit", timeout: 20_000 });
     }
   } finally {
     storage.close();
@@ -1464,6 +1492,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: retired and pitch-only proposals caused no edits, notices or receipts before the same proposal saved under the title grant");
     console.log("PASS: resubmitting that proposal under the writable title grant at revision 5 preserved the saved OSTFP and VST3 views");
     console.log("PASS: a fresh title proposal after replay refusal saved revision 6 and refreshed title and pitch once");
+    console.log("PASS: independent WAL readers reopened the latest title and pitch with fresh grants, verified two receipts and ignored retired notices");
     console.log("PASS: independent writers replayed the same Save once and rejected different OSTFP bytes under its operation ID");
     console.log("PASS: competing OSTFPs under a fresh shared operation ID produced one saved package and one conflict");
     console.log("PASS: explicit conflict reload restored the saved velocity and let the original host save a later title");

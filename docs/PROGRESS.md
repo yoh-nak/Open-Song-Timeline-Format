@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 別プロセスで開き直したときの曲名・音程の購読を検証
+
+developのa6933068から、NodeとPythonの別プロセスが相手のSDKで保存したWAL内のOSTFPを開き、完全なバイト列、WAV、直近2件の保存記録を照合した。曲名と音程だけの購読は新しいIDとプロジェクト改訂1から始まり、前の接続に宛てた改訂6の通知と読み取りIDは拒否された。Windows VST3でも、以前の通知を読み取りの前後に渡しても無視し、新しい取得元から各Toolが一度だけ読み取った。C++プローブを再ビルドし、音声付きOSTFPとCore単体が通過した。第三者DAWは未検証で、正式リリースは保留。次は `project-sync-reopen.mjs` と `project_sync_reload.py` で前の購読からの編集を拒否したあと、開き直したホストの権限で新しい編集を保存できることを確かめる。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## 再送拒否のあとに新しい曲名編集を保存
 
 developの29926050から、同じ曲名権限で別の提案IDと曲名を送信し、Node・Pythonの参照ホストでプロジェクト改訂6を保存した。前回の保存記録と新しい保存記録を取得でき、新しいOSTFPは期待したバイト列と一致した。Windows VST3では曲名と音程のToolが改訂6を一度ずつ読み取り、保存だけでは追加取得しなかった。C++プローブの再ビルドと音声付きOSTFP・Core単体の試験が通過した。第三者DAWは未検証で、正式リリースは保留。次は `examples/sdk/tools-editing/project-sync-saved.mjs` のWAL試験で保存済みOSTFPを別プロセスから開き、曲名と音程の購読を発行し直して、以前の接続に宛てた通知が無視されることを確認する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

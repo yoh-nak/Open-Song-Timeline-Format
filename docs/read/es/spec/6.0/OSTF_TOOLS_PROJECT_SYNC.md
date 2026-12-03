@@ -234,4 +234,6 @@ Reenviar esa propuesta ya aplicada en la revisión actual devuelve `SDK.IDEMPOTE
 
 El mismo permiso de título puede guardar otro título con un ID de propuesta nuevo. Las herramientas de título y altura leen una sola vez la revisión 6. Los dos guardados tienen recibos separados.
 
+Otro proceso vuelve a abrir el OSTFP guardado y verifica los dos recibos recientes. Las herramientas de título y altura leen una vez desde sus nuevas conexiones en la revisión 1 del proyecto. Se descartan los avisos de las conexiones anteriores.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

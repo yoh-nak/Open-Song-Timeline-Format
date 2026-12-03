@@ -124,6 +124,12 @@ try {
     await assert.rejects(store.readSaveReceipt(key, expectedRevision, checkpoint.bytes, operationId),
       error => error instanceof SdkError && error.diagnostic.code === "SDK.IDEMPOTENCY_CONFLICT");
   }
+  let currentSave;
+  if (witness.currentReceiptQuery) {
+    const { expectedRevision, operationId } = witness.currentReceiptQuery;
+    currentSave = await store.readSaveReceipt(key, expectedRevision, checkpoint.bytes, operationId);
+    assert.deepEqual(currentSave, { state: "saved", revision: checkpoint.revision });
+  }
   const after = await store.read(key);
   if (saving && !interruptedBeforeWrite) {
     assert.notEqual(after.revision, checkpoint.revision);
@@ -254,6 +260,8 @@ try {
             { state: "saved", revision: saved.revision });
           walNarrowed.followup.stages.push(next, readWalStage("narrowed-fresh-edit-save", 6, grants));
           walNarrowed.followup.nextSaved = { revision: nextSaved.revision, packageIdentity: nextIdentity };
+          walNarrowed.followup.notices = Object.fromEntries(Object.entries(grants).map(([scope, { id }]) =>
+            [scope, session.notice(id, 5)]));
         }
         assert.throws(() => session.read(retired, session.revision),
           error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT");
@@ -271,6 +279,7 @@ try {
       updated,
       proposedIdentity,
       earlierSave,
+      currentSave,
       saved: witness.mode === "save" ? { revision: after.revision, packageIdentity: await after.bytes.identify() } : undefined,
       restored,
       redone,

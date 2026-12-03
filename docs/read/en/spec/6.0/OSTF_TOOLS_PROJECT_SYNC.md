@@ -227,4 +227,6 @@ Resending that applied proposal at the current revision returns `SDK.IDEMPOTENCY
 
 The same title grant can then save a different title under a fresh proposal ID. The title and pitch Tools each read revision 6 once, and the two saves have distinct receipts.
 
+A separate process reopens the saved OSTFP and verifies both recent receipts. The title and pitch Tools each read once from a fresh attachment at project revision 1. Notices for their old attachments are discarded.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

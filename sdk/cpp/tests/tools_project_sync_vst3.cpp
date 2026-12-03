@@ -914,8 +914,33 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
                                    pitchOnly.requestedRevision == (extraCaptures ? next.revision : 1));
                             assert(noteSource.requests == retiredRequests);
                         }
-                        assert(routers[0].attach(nullptr) == kResultOk && walSources[0].refs == 1);
-                        assert(routers[1].attach(nullptr) == kResultOk && pitchOnly.refs == 1);
+                        Source reopened[2];
+                        Source* former[] = {&walSources[0], &pitchOnly};
+                        ProjectNoticeRouter::Notice retiredReconnect[2]{};
+                        int formerRequests[2]{};
+                        for (int index = 0; index < 2; ++index) {
+                            const std::string prefix = index == 0 ? "reopened-title" : "reopened-note-pitch";
+                            retiredReconnect[index] = routers[index].stamp(
+                                readRevision(directory / (prefix + "-retired-notice.txt")));
+                            assert(retiredReconnect[index].revision == former[index]->revision);
+                            reopened[index].revision = readRevision(directory / (prefix + "-revision.txt"));
+                            reopened[index].json = readFixture(directory / (prefix + ".json"));
+                            assert(reopened[index].revision == 1 && reopened[index].json == former[index]->json);
+                            formerRequests[index] = former[index]->requests;
+                            former[index]->active = false;
+                            assert(routers[index].attach(&reopened[index]) == kResultOk && former[index]->refs == 1);
+                            assert(routers[index].deliver(retiredReconnect[index]) == kResultFalse);
+                        }
+                        check(reopened[0], reopened[1]);
+                        for (int index = 0; index < 2; ++index) {
+                            assert(routers[index].deliver(retiredReconnect[index]) == kResultFalse);
+                        }
+                        check(reopened[0], reopened[1]);
+                        for (int index = 0; index < 2; ++index) {
+                            assert(reopened[index].captures == 1 && reopened[index].requestedRevision == 1);
+                            assert(former[index]->requests == formerRequests[index]);
+                            assert(routers[index].attach(nullptr) == kResultOk && reopened[index].refs == 1);
+                        }
                         return;
                     }
                     // Retry the pending read once the note source publishes Redo, with no new notice.
