@@ -479,6 +479,7 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
   const latestOperationId = "second-save-while-reader-holds-snapshot";
   const undoOperationId = "save-undo-to-first-ostfp";
   const redoOperationId = "save-redo-to-second-ostfp";
+  let earlierTrace;
   try {
     for (const { name, command, args } of runtimes) {
       const key = `${name}-wal-save`;
@@ -579,6 +580,19 @@ async function verifyWalSaveSnapshot(workspace, baseline, proposed, witness, run
           operationId: latestOperationId, expectedPackageIdentity: latestIdentity, titleAfterReopen: latestTitle,
           undoOperationId, redoOperationId }),
       }));
+      assert.equal(undoReport.walTrace.length, 7);
+      if (earlierTrace) assert.deepEqual(undoReport.walTrace, earlierTrace);
+      earlierTrace = undoReport.walTrace;
+      const walTrace = join(workspace, `wal-sync-${name}`);
+      await mkdir(walTrace);
+      for (const stage of undoReport.walTrace) {
+        await writeFile(join(walTrace, stage.name + "-revision.txt"), String(stage.revision), { flag: "wx" });
+        for (const [scope, { notice, value }] of Object.entries(stage.scopes)) {
+          await writeFile(join(walTrace, `${stage.name}-${scope}-notice.txt`), String(notice), { flag: "wx" });
+          await writeFile(join(walTrace, `${stage.name}-${scope}.json`), JSON.stringify(value), { flag: "wx" });
+        }
+      }
+      execFileSync(resolve(probe), [resolve(fixture), walTrace, "--wal-sync"], { stdio: "inherit", timeout: 20_000 });
       const secondRevision = String(BigInt(first.revision) + 1n);
       const undoRevision = String(BigInt(secondRevision) + 1n);
       const redoRevision = String(BigInt(undoRevision) + 1n);
@@ -1421,6 +1435,7 @@ async function verifyReconnectedProposal(storage, artifact, descriptor, invokePr
     console.log("PASS: a WAL reader held the original snapshot through two Saves while fresh reads verified both exact receipts and the latest OSTFP");
     console.log("PASS: a saved WAL Undo restored the first ZIP under a new receipt and rejected a Save using the first revision");
     console.log("PASS: a saved WAL Redo restored the second ZIP and scoped views under a fourth receipt and rejected the older matching revision");
+    console.log("PASS: the native VST3 title and note Tools captured each WAL edit, Undo and Redo once and did not capture on Save");
     console.log("PASS: independent writers replayed the same Save once and rejected different OSTFP bytes under its operation ID");
     console.log("PASS: competing OSTFPs under a fresh shared operation ID produced one saved package and one conflict");
     console.log("PASS: explicit conflict reload restored the saved velocity and let the original host save a later title");
@@ -1717,7 +1732,7 @@ try {
   storage?.close();
   for (const entry of await readdir(workspace, { withFileTypes: true })) {
     const path = join(workspace, entry.name);
-    if (entry.isDirectory() && ["redo-sync-js", "redo-sync-python"].includes(entry.name)) {
+    if (entry.isDirectory() && ["redo-sync-js", "redo-sync-python", "wal-sync-javascript", "wal-sync-python"].includes(entry.name)) {
       for (const file of await readdir(path)) await rm(join(path, file), { force: true });
       await rmdir(path);
     } else {

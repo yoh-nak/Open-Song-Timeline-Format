@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAL経路のUndo・Redo通知をWindows VST3で再生
+
+developのf3e77f33から、Node・Pythonの参照ホストがWAL経路で出した曲名とノートの通知・取得データを7段階で記録し、Windows VST3の2インスタンスで各記録を再生した。記録は両SDKで一致し、曲名とノートの各Toolは接続時と編集・Undo・Redoで1回ずつ取得し、保存だけでは追加取得しなかった。曲名は編集とUndo・Redoに追従し、選択ノートは同じ状態を保った。C++の参照プローブを再ビルドし、音声付きOSTFPとCore単体の試験が通過した。第三者DAWは未検証で、正式リリースは保留。次は `sdk/cpp/tests/tools_project_sync_vst3.cpp` の `--wal-sync` でUndoの通知を保留してRedoを先に届け、遅れたUndoと重複したRedoで取得回数や表示が変わらないことを検証する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## WALモードでRedoまで保存し、4件の保存記録を照合
 
 developの9d841e9eから、Node・Pythonの参照ホストでUndo後にRedoし、2回目の保存とバイト単位で同じOSTFPを4つ目の操作IDで保存した。曲名とノートの購読はプロジェクト改訂4に進み、4件の保存記録を別々に照合できた。2回目とRedoのOSTFPが同じでも、2回目の保存改訂での書き込みは拒否され、記録は作られなかった。WindowsのCore単体と音声付きOSTFPの参照試験が通過した。WAL経路の購読はSDKで確認済みで、専用のVST3再生と第三者DAWは未検証。正式リリースは保留。次は `examples/sdk/tools-editing/project-sync-saved.mjs` と `project_sync_reload.py` のWAL経路でUndo・Redoの通知と取得データを記録し、Windows VST3が操作ごとに1回取得し保存だけでは取得しないことを再生して確認する。 [仕様図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

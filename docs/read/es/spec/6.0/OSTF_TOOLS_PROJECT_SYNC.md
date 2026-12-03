@@ -216,4 +216,6 @@ Otra prueba en modo WAL guarda un Deshacer que restaura, byte por byte, el OSTFP
 
 Al guardar Rehacer, se restaura byte por byte el segundo OSTFP con un cuarto ID de operación. La prueba verifica los cuatro recibos y confirma que una escritura con la segunda revisión también devuelve un conflicto.
 
+La referencia VST3 para Windows reproduce los avisos WAL registrados por ambos SDK. Las herramientas de título y notas leen una vez al conectarse y una vez por cada edición, Deshacer y Rehacer. Guardar no genera lecturas adicionales.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

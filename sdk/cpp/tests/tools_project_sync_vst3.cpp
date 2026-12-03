@@ -201,7 +201,7 @@ void requestProposal(Vst::IComponent& tool, const std::string& request, const st
 }
 
 void runNative(const char* path, const SavedViews& views, const char* reloadDirectory = nullptr,
-               const char* redoDirectory = nullptr) {
+               const char* redoDirectory = nullptr, const char* walDirectory = nullptr) {
     assert(views.initialHarmony != views.savedHarmony && views.initialHarmony == views.undoneHarmony);
     HMODULE module = LoadLibraryA(path);
     assert(module);
@@ -795,6 +795,47 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
             assert(routers[index].attach(nullptr) == kResultOk && reopenedBranch[index].refs == 1);
         }
     }
+    if (walDirectory) {
+        const std::filesystem::path directory(walDirectory);
+        struct Stage { const char* name; uint64 revision; uint64 notice; };
+        const Stage stages[] = {
+            {"open", 1, 0}, {"edit", 2, 2}, {"edit-save", 2, 0},
+            {"undo", 3, 3}, {"undo-save", 3, 0}, {"redo", 4, 4}, {"redo-save", 4, 0},
+        };
+        Source walSources[2];
+        const auto originalTitle = readFixture(directory / "open-title.json");
+        const auto editedTitle = readFixture(directory / "edit-title.json");
+        const auto notes = readFixture(directory / "open-notes.json");
+        assert(originalTitle != editedTitle && originalTitle != notes && editedTitle != notes);
+        for (const auto& stage : stages) {
+            const std::string name(stage.name);
+            assert(readRevision(directory / (name + "-revision.txt")) == stage.revision);
+            for (int index = 0; index < 2; ++index) {
+                auto& source = walSources[index];
+                const auto prefix = name + (index == 0 ? "-title" : "-notes");
+                const auto notice = readRevision(directory / (prefix + "-notice.txt"), true);
+                assert(notice == stage.notice);
+                source.json = readFixture(directory / (prefix + ".json"));
+                const auto& title = stage.revision == 1 || stage.revision == 3 ? originalTitle : editedTitle;
+                assert(source.json == (index == 0 ? title : notes));
+                source.revision = stage.revision;
+                if (stage.revision == 1) {
+                    assert(routers[index].attach(&source) == kResultOk);
+                } else if (notice) {
+                    assert(routers[index].deliver(routers[index].stamp(notice)) == kResultOk);
+                }
+            }
+            check(walSources[0], walSources[1]);
+            check(walSources[0], walSources[1]);
+            for (const auto& source : walSources) {
+                assert(source.captures == static_cast<int>(stage.revision));
+                assert(source.requestedRevision == stage.revision);
+            }
+        }
+        for (int index = 0; index < 2; ++index) {
+            assert(routers[index].attach(nullptr) == kResultOk && walSources[index].refs == 1);
+        }
+    }
     for (int index = 0; index < 2; ++index) {
         assert(routers[index].attach(nullptr) == kResultOk);
         std::string unused;
@@ -822,6 +863,8 @@ int main(int argc, char** argv) {
     assert(argc <= 4);
     if (argc == 4 && std::string_view(argv[3]) == "--redo-sync") {
         runNative(argv[1], {}, nullptr, argv[2]);
+    } else if (argc == 4 && std::string_view(argv[3]) == "--wal-sync") {
+        runNative(argv[1], {}, nullptr, nullptr, argv[2]);
     } else if (argc >= 2) {
         assert(argc != 4 || std::string_view(argv[3]) == "--discard-reload");
         runNative(argv[1], argc >= 3 ? readSavedViews(argv[2]) : SavedViews{}, argc == 4 ? argv[2] : nullptr);

@@ -139,6 +139,8 @@ With the original read still open, the example saves a second title under a new 
 
 On a separate WAL checkpoint, each reopened host saves a title edit, saves its Undo as a third operation and saves Redo as a fourth. The first Save and Undo share exact OSTFP bytes, as do the second Save and Redo. The example checks all four receipts and confirms that writes against the corresponding older revisions conflict after Undo and after Redo.
 
+The command uses the rebuilt probe's `--wal-sync` mode to replay the seven WAL stages recorded from each SDK. It checks the title and note views in two VST3 instances and expects one capture at attach, edit, Undo and Redo. Each intervening Save keeps the capture count unchanged.
+
 The same command starts two prepared save processes from one gate. With an identical operation ID, base revision and proposed OSTFP, both get the same saved revision from a single write. The example then sends different valid OSTFP bytes under that ID from each runtime and verifies `SDK.IDEMPOTENCY_CONFLICT`, exact saved bytes and the original receipt.
 
 With a fresh checkpoint and shared operation ID, the command starts both processes with different OSTFPs. It checks that exactly one save succeeds. The stored ZIP and receipt correspond to the successful request, and the losing bytes are refused during receipt lookup.

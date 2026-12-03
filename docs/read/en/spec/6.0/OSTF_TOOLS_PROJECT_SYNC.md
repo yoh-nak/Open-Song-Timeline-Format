@@ -209,4 +209,6 @@ A separate WAL case saves an Undo that restores the earlier OSTFP byte for byte.
 
 Saving Redo restores the second OSTFP byte for byte under a fourth operation ID. The reference checks all four receipts and confirms that a write using the second revision also conflicts.
 
+The Windows VST3 reference replays the recorded WAL notifications from both SDKs. The title and note Tools each read once when attached and once for each edit, Undo and Redo. Saving does not cause another read.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.

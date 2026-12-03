@@ -70,6 +70,20 @@ try {
   }
   assert.throws(() => session.undo(), /No edit to undo/);
   assert.throws(() => session.redo(), /No edit to redo/);
+  const walTrace = [];
+  function captureWalStage(name, previousRevision) {
+    if (!witness.undoOperationId) return;
+    const revision = session.revision;
+    const scopes = Object.fromEntries(Object.entries(subscriptions).map(([scope, { id }]) => {
+      const notice = session.notice(id, previousRevision);
+      const view = session.read(id, revision);
+      assert.equal(view.projectRevision, revision);
+      return [scope, { notice: notice?.projectRevision ?? 0,
+        value: JSON.parse(Buffer.from(view.view.copyBytes())) }];
+    }));
+    walTrace.push({ name, revision, scopes });
+  }
+  captureWalStage("open", 1);
   const updated = {};
   let proposedIdentity;
   if (witness.mode !== "inspect") {
@@ -86,12 +100,14 @@ try {
     assert.equal(updated.title.value.title, witness.titleAfterReopen);
     assert.deepEqual(updated.notes.value, subscriptions.notes.value);
     proposedIdentity = await session.exportSnapshot().artifact.identify();
+    captureWalStage("edit", 1);
   }
   const saving = witness.mode === "save";
   const interruptedBeforeWrite = saving && witness.interruptSave === "before-write";
   if (saving && witness.expectedPackageIdentity) assert.deepEqual(proposedIdentity, witness.expectedPackageIdentity);
   if (saving && !interruptedBeforeWrite) {
     assert.equal(await session.save(), 2);
+    captureWalStage("edit-save", 2);
     for (const { id } of Object.values(subscriptions)) assert.equal(session.notice(id, 2), undefined);
   }
   let earlierSave;
@@ -112,14 +128,16 @@ try {
     assert.equal(after.revision, checkpoint.revision);
     assert.deepEqual(after.bytes.copyBytes(), checkpoint.bytes.copyBytes());
   }
-  async function saveRestoredSnapshot(expected) {
+  async function saveRestoredSnapshot(action, expected) {
     const { revision, artifact } = session.exportSnapshot();
     assert.deepEqual(artifact.copyBytes(), expected.bytes.copyBytes());
     for (const [scope, { id }] of Object.entries(subscriptions)) {
       assert.equal(session.notice(id, revision - 1).projectRevision, revision);
       assert.deepEqual(session.read(id, revision).view.copyBytes(), views.get(scope).copyBytes());
     }
+    captureWalStage(action, revision - 1);
     assert.equal(await session.save(), revision);
+    captureWalStage(action + "-save", revision);
     const saved = await store.read(key);
     assert.deepEqual(saved.bytes.copyBytes(), expected.bytes.copyBytes());
     return { revision: saved.revision, packageIdentity: await saved.bytes.identify() };
@@ -132,7 +150,7 @@ try {
     activeOperationId = witness.undoOperationId;
     views = originalViews;
     assert.equal(session.undo(), 3);
-    restored = await saveRestoredSnapshot(checkpoint);
+    restored = await saveRestoredSnapshot("undo", checkpoint);
     if (witness.redoOperationId) {
       const staleId = "stale-save-after-wal-undo";
       assert.deepEqual(await store.replace(key, checkpoint.revision, after.bytes, staleId), { state: "conflict" });
@@ -140,7 +158,7 @@ try {
       activeOperationId = witness.redoOperationId;
       views = editedViews;
       assert.equal(session.redo(), 4);
-      redone = await saveRestoredSnapshot(after);
+      redone = await saveRestoredSnapshot("redo", after);
     }
   }
   if (saving && witness.interruptSave) {
@@ -157,6 +175,7 @@ try {
       saved: witness.mode === "save" ? { revision: after.revision, packageIdentity: await after.bytes.identify() } : undefined,
       restored,
       redone,
+      walTrace: witness.undoOperationId ? walTrace : undefined,
     }));
   }
 } finally {
