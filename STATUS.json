@@ -32,8 +32,8 @@
   },
   "ostfDawExtensionExternalSession": {
     "branch": "develop",
-    "baseCommit": "e936e23b",
-    "status": "ostfp-native-lagging-source-retry-verified",
+    "baseCommit": "f3b86388",
+    "status": "ostfp-native-pending-read-reconnect-verified",
     "contract": "spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session",
     "verification": "JavaScript and Python SQLite examples verified explicit reload from the same storage, refusal of unsaved and stale revisions, no-op reload, projection failure preservation, notification of changed views, clearing Undo history, rejection of previously applied proposals and the next conditional save using the reloaded baseline. The native OSTFP conflict and cross-process examples also passed. Native DAW and plain-file save recovery remain open.",
     "ostfpReloadVerification": "JavaScript and Python independently reloaded an audio-bearing OSTFP, saved using the observed SQLite revision, adopted a newer storage revision for identical bytes without a project notice, and retained the local edit and winning package after a competing write. All ZIP member names and contents matched across both bindings for the saved, unsaved and winning artifacts.",
@@ -59,7 +59,8 @@
     "ostfpNativeSeparateProjectVerification": "A third Windows VST3 fixture Tool read a different OSTFP through a separate session. Both projects' routers rejected the other's notices, the JavaScript client rejected the unrelated reply, and the third Tool refreshed only for its own edit. The two main-project Tools retained their cached scoped views.",
     "ostfpNativeMixedNoticeVerification": "Two independent OSTFP sessions generated revision-2 and revision-3 views. The live Windows VST3 fixtures processed a mixed queue with reversed order, duplicates, foreign notices and a retired attachment. Each active Tool requested revision 3 once and neither captured again for delayed lower revisions. The JavaScript client also rejected an intermediate snapshot and a foreign snapshot at the same revision.",
     "ostfpNativeLaggingSourceVerification": "The section source stopped at revision 2 while its VST3 Tool requested revision 3. The incomplete read returned no view. The other project's Tool refreshed normally. After a delayed revision-2 notice, the section Tool captured revision 3 once as soon as the source caught up, without another revision-3 notice.",
-    "next": "Extend the native reference to revoke a lagging source while a read is pending. Verify reconnect at revision 1 drops the retired minimum and that a late response cannot revive the revoked attachment."
+    "ostfpNativePendingReconnectVerification": "The native probe disconnected a Tool while revision 4 was pending, then reattached to a title-scoped session at revision 1. The old attachment notification was dropped before and after reconnect, the revoked source rejected capture even after reaching revision 4, and neither other Tool captured again. The SDK client rejected the retired view even when it was newer than the replacement subscription's pending request.",
+    "next": "Pass the replacement session's first own edit through the native probe as well, proving its revision-2 capture succeeds after revocation and that retired notices never raise its minimum."
   },
   "ostfDawExtensionInterop": {
     "branch": "develop",

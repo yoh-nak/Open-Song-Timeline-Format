@@ -319,6 +319,19 @@ sequenceDiagram
 
 The test also holds the section source at revision 2 when its Tool requests revision 3. The early read returns no view and the other project continues to refresh. A delayed revision-2 notice leaves the pending minimum at 3. Once the section source reaches revision 3, the next read succeeds without another revision-3 notice.
 
+The next read waits for revision 4 on the same source. This time the host detaches the Tool while the read is pending and opens a new title subscription at revision 1. The native host discards the old notice and the revoked source refuses new captures even after reaching revision 4. The JavaScript reference client rejects the delayed snapshot from the retired subscription while waiting for an edit in the new one.
+
+```mermaid
+sequenceDiagram
+    participant Tool
+    participant Host as Reference host
+    Tool->>Host: Request section view at revision 4
+    Host-->>Tool: Current source is behind
+    Host-->>Tool: Detach and open a new title subscription
+    Note over Host,Tool: Drop retired notices and replies
+    Tool->>Host: Read new title at revision 1
+```
+
 [C++ reference host helper](../../sdk/cpp/tests/tools_project_sync_reference_host.hpp)
 
 ### Verify a queued notice across a subscription change

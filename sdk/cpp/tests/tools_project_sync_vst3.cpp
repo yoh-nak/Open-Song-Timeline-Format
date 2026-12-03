@@ -295,6 +295,7 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
     Source reloadSources[2];
     Source reboundSections;
     Source freshSections;
+    Source reconnectedTitle;
     if (reloadDirectory) {
         const std::filesystem::path directory(reloadDirectory);
         const auto previousRevision = readRevision(directory / "discard-before-revision.txt");
@@ -449,6 +450,33 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
         assert(observed == unrelatedSource.json && unrelatedSource.captures == 2);
         check(reloadSources[0], freshSections);
         assert(reloadSources[0].captures == 4 && freshSections.captures == 2);
+
+        // Revoke a lagging attachment before its pending read can finish.
+        const auto waitingRevision = readRevision(directory / "discard-reopened-pending-revision.txt");
+        assert(waitingRevision == freshSections.revision + 1);
+        const auto retiredNotice = routers[1].stamp(waitingRevision);
+        assert(routers[1].deliver(retiredNotice) == kResultOk);
+        waiting = "untouched";
+        assert(draft::readToolProposal(*components[1], request, waiting) == kInternalError);
+        assert(waiting == "untouched" && freshSections.requestedRevision == waitingRevision);
+        assert(freshSections.captures == 2);
+        freshSections.active = false;
+        assert(routers[1].attach(nullptr) == kResultOk && freshSections.refs == 1);
+        assert(routers[1].deliver(retiredNotice) == kResultFalse);
+
+        reconnectedTitle.revision = readRevision(directory / "discard-reconnected-revision.txt");
+        reconnectedTitle.json = readFixture(directory / "discard-reconnected-title.json");
+        assert(reconnectedTitle.revision == 1 && reconnectedTitle.json != freshSections.json);
+        assert(routers[1].attach(&reconnectedTitle) == kResultOk);
+        freshSections.revision = waitingRevision;
+        assert(routers[1].deliver(retiredNotice) == kResultFalse);
+        draft::IProjectSyncView* retiredView = nullptr;
+        assert(freshSections.capture(waitingRevision, &retiredView) == kResultFalse && !retiredView);
+        check(reloadSources[0], reconnectedTitle);
+        assert(reconnectedTitle.requestedRevision == 1 && reconnectedTitle.captures == 1);
+        assert(reloadSources[0].captures == 4 && freshSections.captures == 2);
+        assert(unrelatedSource.captures == 2);
+
         assert(unrelated.attach(nullptr) == kResultOk && unrelatedSource.refs == 1);
         unrelatedTool->release();
         assert(unrelatedComponent->terminate() == kResultOk);
@@ -468,6 +496,7 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
     for (const auto& source : reloadSources) assert(source.refs == 1);
     assert(reboundSections.refs == 1);
     assert(freshSections.refs == 1);
+    assert(reconnectedTitle.refs == 1);
     factory->release();
     assert(exit());
     FreeLibrary(module);

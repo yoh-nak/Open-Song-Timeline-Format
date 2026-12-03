@@ -394,7 +394,35 @@ async function readReopenedSections(artifact, views, oldNotice, oldClient) {
     assert.equal(oldClient.notify(oldNotice), false);
     const editor = reopened.join("title", new Map([["title", (item, payload) => titleEdit(item, decode(payload))]]));
     const latest = await readEditBurst(reopened, fresh, editor, client, "Reopened project");
-    return { fresh, latest };
+    const pending = await reopened.apply(editor.subscriptionId, latest.projectRevision,
+      "pending-before-revoke", "title", encode("Edit after latest displayed sections"));
+    const pendingNotice = reopened.notice(fresh.subscriptionId, latest.projectRevision);
+    assert.equal(client.notify(pendingNotice), true);
+    const pendingRequest = client.readRequest();
+    assert.equal(pendingRequest.projectRevision, pending);
+    const lateReply = reopened.read(pendingRequest.subscriptionId, pendingRequest.projectRevision);
+    reopened.leave(fresh.subscriptionId);
+    client.disconnect();
+    assert.equal(client.accept(lateReply), false);
+    assert.throws(() => reopened.read(fresh.subscriptionId, pending),
+      error => error instanceof SdkError && error.diagnostic.code === "SDK.STALE_ARTIFACT");
+
+    const reconnected = new ExternalOstfSession("reconnect-while-pending", artifact, item => preparedViews.get(item));
+    try {
+      const title = reconnected.join("title", new Map([["title", (item, payload) => titleEdit(item, decode(payload))]]));
+      assert.equal(title.projectRevision, 1);
+      const titleClient = new ProjectSyncClient(title);
+      assert.equal(titleClient.notify(pendingNotice), false);
+      assert.deepEqual(titleClient.snapshot.view.copyBytes(), views.get("title").copyBytes());
+      const changed = await reconnected.apply(title.subscriptionId, 1, "reconnected-title", "title", encode("New attachment edit"));
+      assert.equal(titleClient.notify(reconnected.notice(title.subscriptionId, 1)), true);
+      assert.equal(titleClient.accept(lateReply), false);
+      assert.equal(titleClient.readRequest().projectRevision, changed);
+      assert.equal(titleClient.accept(reconnected.read(title.subscriptionId, changed)), true);
+      return { fresh, latest, pending, title };
+    } finally {
+      reconnected.close();
+    }
   } finally {
     reopened.close();
   }
@@ -457,6 +485,9 @@ async function verifyNativeDiscard(before, replacement, sections, edited, reopen
     writeFile(join(workspace, "discard-reopened-sections.json"), reopenedSections.fresh.view.copyBytes(), { flag: "wx" }),
     writeFile(join(workspace, "discard-reopened-latest-revision.txt"), String(reopenedSections.latest.projectRevision), { flag: "wx" }),
     writeFile(join(workspace, "discard-reopened-latest-sections.json"), reopenedSections.latest.view.copyBytes(), { flag: "wx" }),
+    writeFile(join(workspace, "discard-reopened-pending-revision.txt"), String(reopenedSections.pending), { flag: "wx" }),
+    writeFile(join(workspace, "discard-reconnected-revision.txt"), String(reopenedSections.title.projectRevision), { flag: "wx" }),
+    writeFile(join(workspace, "discard-reconnected-title.json"), reopenedSections.title.view.copyBytes(), { flag: "wx" }),
     writeFile(join(workspace, "unrelated-before-revision.txt"), String(unrelated.title.projectRevision), { flag: "wx" }),
     writeFile(join(workspace, "unrelated-before-title.json"), unrelated.title.view.copyBytes(), { flag: "wx" }),
     writeFile(join(workspace, "unrelated-edited-revision.txt"), String(unrelated.edited.projectRevision), { flag: "wx" }),
@@ -468,6 +499,7 @@ async function verifyNativeDiscard(before, replacement, sections, edited, reopen
   console.log("PASS: Windows VST3 Tools kept distinct views across reload, reconnect and updates in an unrelated project");
   console.log("PASS: mixed older, duplicate and foreign notices did not prevent one capture at the latest revision in each OSTFP session");
   console.log("PASS: a lagging VST3 source kept its pending minimum while the unrelated Tool refreshed");
+  console.log("PASS: reconnect while a VST3 read was pending started at revision 1 and ignored the retired attachment");
 }
 
 async function verifyPythonReload(initial, snapshots) {

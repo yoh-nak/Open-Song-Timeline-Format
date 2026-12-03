@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## VST3の読み取り待機中に接続を失効させる
+
+developのf3b86388から、`examples/sdk/tools-editing/project-sync-saved.mjs` と `sdk/cpp/tests/tools_project_sync_vst3.cpp` で、改訂4を待つToolを切断し、保存済みOSTFPの新しいセッションへ接続した。旧通知を再接続の前後で破棄し、読み取り元が改訂4に追いついた後も旧接続は取得を拒否した。新しい購読は曲名を改訂1から取得し、JavaScriptの購読側は遅れて届いた旧表示データを拒否した。ほかのToolの取得回数は変わらなかった。LLVM-MinGWでプローブを再ビルドし、C++単体、Core単体、音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は再接続先の編集による改訂2の取得も実VST3で検証する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
 ## VST3の読み取り元が遅れても要求改訂を保持する
 
 developのe936e23bから、Windows VST3のセクション表示用の読み取り元を改訂2に留めた状態で、Toolに改訂3の通知を届けた。最初の読み取りでは表示を返さず、別プロジェクトのToolは通常どおり取得できた。その後に改訂2の通知が届いても要求が下がらず、読み取り元が追いつくと改訂3の追加通知なしで一度だけ取得した。LLVM-MinGWで試験を再ビルドし、C++単体、Core単体、音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は読み取りの待機中に接続を切り替え、以前の要求改訂が新しい接続に残らないことを確認する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
