@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 開き直したホストの最初の編集をWindows VST3で取得
+
+developの23eac50cから、別プロセスで開き直したJavaScript・Pythonホストが曲名をローカルで編集し、各ホストの改訂2を通知する参照試験を追加した。VST3の曲名・選択ノートの各Toolは同じ新しい接続から改訂2を1回取得し、改訂21の旧通知を拒否した。新しい曲名を取得しつつノートのベロシティ90とWAVを保持し、SQLiteの保存済みOSTFPはバイト単位で変化しなかった。プローブ再ビルド、Core単体、音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は開き直したホストから条件付きで保存し、最初のホストとの保存競合を確認する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## 独立ホストへの再接続をWindows VST3で照合
 
 developの61c8e320から、JavaScriptとPythonの独立ホストが開き直したOSTFPの曲名・ノートのビューをWindows VST3で個別に再生した。旧接続の改訂21の通知を新しい接続での取得前後に渡しても拒否され、各Toolは改訂1を1回取得した。新しい接続のノートは保存時のベロシティ90を返し、旧接続の取得回数は増えなかった。プローブ再ビルドと音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は開き直したホストで行った最初の編集もVST3で取得する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

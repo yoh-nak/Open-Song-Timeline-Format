@@ -421,6 +421,8 @@ The reciprocal cross-SDK run uses an independent Python reader for the JavaScrip
 
 The Windows replay attaches the title and note Tools to these independently recorded views at revision 1. It delivers the former attachment's queued revision-21 notice before and after the first capture, and the router drops it each time. Both Tools capture their new view once, and the old sources receive no new reads.
 
+The reopened hosts also change the title in their working projects and report revision 2. The native Tools refresh on their new attachments once each. The title changes, the note stays at velocity 90 and the bound WAV remains identical. The hosts leave the saved SQLite checkpoint intact.
+
 ```mermaid
 sequenceDiagram
     participant Host as OSTF host
@@ -578,6 +580,8 @@ sequenceDiagram
     Editor-->>Reader: Deliver a notice from the original subscription
     Note over Reader: Reject the old subscription
     Note over Reader: The VST3 replay drops the old attachment notice and captures each new view once
+    Note over Reader: Edit the title locally and publish revision 2 on the new grants
+    Note over Store: The saved OSTFP remains unchanged
 ```
 
 ### Verify a queued notice across a subscription change

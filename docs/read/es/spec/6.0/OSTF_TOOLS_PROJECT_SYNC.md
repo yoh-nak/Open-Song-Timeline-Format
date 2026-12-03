@@ -185,4 +185,6 @@ JavaScript y Python abren el paquete guardado por el otro SDK. Ambos leen el mis
 
 La prueba de Windows VST3 descarta los avisos de la revisión 21 de la conexión anterior. Cada herramienta lee su nueva vista de la revisión 1 una sola vez.
 
+Tras una edición local del título, cada herramienta lee la revisión 2 una vez en la nueva conexión. La velocidad de la nota y el OSTFP guardado se conservan.
+
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.

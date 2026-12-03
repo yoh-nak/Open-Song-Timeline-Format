@@ -52,18 +52,28 @@ def reopen_velocity(database, key, witness):
         assert checkpoint.revision == witness["storageRevision"]
         archive = sdk.inspect_native_ostfp_candidate(checkpoint.bytes.copy_bytes(), LIMITS)
         audio = archive.resolve_resource("production.json", "productionAsset", "source-audio")
-        score = json.loads(archive.score.original.copy_bytes())
-        track = next(item for item in score["tracks"] if item["id"] == witness["trackId"])
-        clip = next(item for item in track["clips"] if item["id"] == witness["clipId"])
-        note = next(item for item in clip["notes"] if item["id"] == witness["noteId"])
-        views = {"title": encode({"title": score["song"]["title"]}), "notes": encode({"notes": [note]})}
-        session = sdk.ExternalOstfSession(str(uuid4()), checkpoint.bytes, lambda _: views)
+        def project(item):
+            score = json.loads(sdk.inspect_native_ostfp_candidate(item.copy_bytes(), LIMITS).score.original.copy_bytes())
+            track = next(item for item in score["tracks"] if item["id"] == witness["trackId"])
+            clip = next(item for item in track["clips"] if item["id"] == witness["clipId"])
+            note = next(item for item in clip["notes"] if item["id"] == witness["noteId"])
+            return {"title": encode({"title": score["song"]["title"]}), "notes": encode({"notes": [note]})}
+
+        def edit_title_locally(item, payload):
+            output = title_edit(item, json.loads(payload.copy_bytes()))
+            edited = sdk.inspect_native_ostfp_candidate(output.copy_bytes(), LIMITS)
+            assert edited.resolve_resource("production.json", "productionAsset", "source-audio") == audio
+            return output
+
+        session = sdk.ExternalOstfSession(str(uuid4()), checkpoint.bytes, project)
         try:
             subscriptions = {}
+            clients = {}
             for scope, former in witness["notices"].items():
-                snapshot = session.join(scope)
+                snapshot = session.join(scope, {"edit-title": edit_title_locally} if scope == "title" else None)
                 assert snapshot.project_revision == 1 and snapshot.subscription_id != former["subscriptionId"]
                 client = sdk.ProjectSyncClient(snapshot)
+                clients[scope] = client
                 assert not client.notify(former) and client.read_request() is None
                 stale(lambda: session.read(former["subscriptionId"], 1))
                 subscriptions[scope] = {
@@ -73,12 +83,29 @@ def reopen_velocity(database, key, witness):
                 }
             expect_sdk_error("SDK.INVALID_ARGUMENT", session.undo)
             expect_sdk_error("SDK.INVALID_ARGUMENT", session.redo)
+            assert session.apply(subscriptions["title"]["id"], 1, "reopened-title", "edit-title",
+                                 encode(witness["titleAfterReopen"])) == 2
+            updated = {}
+            for scope, client in clients.items():
+                assert client.notify(session.notice(subscriptions[scope]["id"], 1))
+                assert not client.notify(witness["notices"][scope])
+                request = client.read_request()
+                assert request["projectRevision"] == 2
+                assert client.accept(session.read(request["subscriptionId"], request["projectRevision"]))
+                updated[scope] = {
+                    "revision": client.snapshot.project_revision,
+                    "value": json.loads(client.snapshot.view.copy_bytes()),
+                }
+            assert updated["title"]["value"]["title"] == witness["titleAfterReopen"]
+            assert updated["notes"]["value"] == subscriptions["notes"]["value"]
+            assert session.saved_revision == 1
             assert storage.read(key) == checkpoint
             return {
                 "storageRevision": checkpoint.revision,
                 "packageIdentity": checkpoint.bytes.identify().as_dict(),
                 "audioIdentity": audio.identify().as_dict(),
                 "subscriptions": subscriptions,
+                "updated": updated,
             }
         finally:
             session.close()
@@ -722,6 +749,7 @@ def verify_reconnected_proposal(source, output, node):
             witness = {
                 "previousPid": getpid(), "storageRevision": branch_saved.revision,
                 "trackId": track["id"], "clipId": clip["id"], "noteId": note_ids[0], "notices": notices,
+                "titleAfterReopen": "Title edited in the reopened host",
             }
             reopener = Path(__file__).with_name("project-sync-reopen.mjs")
             opened = json.loads(run_process(
@@ -738,6 +766,12 @@ def verify_reconnected_proposal(source, output, node):
                 (trace / f"branch-reopen-{scope}.json").write_text(json.dumps(observed["value"]), encoding="utf-8")
                 (trace / f"branch-reopen-{scope}-revision.txt").write_text(str(observed["revision"]), encoding="ascii")
                 (trace / f"branch-reopen-{scope}-old-notice.txt").write_text(str(notice["projectRevision"]), encoding="ascii")
+                updated = opened["updated"][scope]
+                assert updated["revision"] == 2
+                expected = {"title": witness["titleAfterReopen"]} if scope == "title" else observed["value"]
+                assert updated["value"] == expected
+                (trace / f"branch-reopen-{scope}-updated.json").write_text(json.dumps(updated["value"]), encoding="utf-8")
+                (trace / f"branch-reopen-{scope}-updated-revision.txt").write_text(str(updated["revision"]), encoding="ascii")
             assert storage.read(NAMESPACE) == branch_saved
             assert replacement.undo() == 22
             capture_branch("branch-velocity-undo", 21, True)

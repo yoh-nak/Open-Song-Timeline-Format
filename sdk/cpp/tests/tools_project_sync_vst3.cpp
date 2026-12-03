@@ -767,6 +767,20 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
         check(reopenedBranch[0], reopenedBranch[1]);
         for (int index = 0; index < 2; ++index) {
             assert(reopenedBranch[index].captures == 1 && reopenedBranch[index].requestedRevision == 1);
+            const std::string scope = index == 0 ? "title" : "notes";
+            const auto prefix = "branch-reopen-" + scope + "-updated";
+            auto& source = reopenedBranch[index];
+            source.revision = readRevision(directory / (prefix + "-revision.txt"));
+            const auto next = readFixture(directory / (prefix + ".json"));
+            assert(source.revision == 2 && (next != source.json) == (index == 0));
+            source.json = next;
+            assert(routers[index].deliver(routers[index].stamp(source.revision)) == kResultOk);
+            assert(routers[index].deliver(retiredBranchNotices[index]) == kResultFalse);
+        }
+        check(reopenedBranch[0], reopenedBranch[1]);
+        check(reopenedBranch[0], reopenedBranch[1]);
+        for (int index = 0; index < 2; ++index) {
+            assert(reopenedBranch[index].captures == 2 && reopenedBranch[index].requestedRevision == 2);
             assert(branchSources[index].captures == branchCaptures);
             assert(routers[index].attach(nullptr) == kResultOk && reopenedBranch[index].refs == 1);
         }

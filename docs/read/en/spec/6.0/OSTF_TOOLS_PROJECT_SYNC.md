@@ -178,4 +178,6 @@ JavaScript and Python each reopen the package saved by the other SDK. Both read 
 
 The Windows VST3 replay drops queued revision-21 notices from the original attachment. The title and note Tools each read their new revision-1 view once.
 
+After a local title edit, each Tool reads revision 2 once using the new attachment. Note velocity and the saved OSTFP remain unchanged.
+
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.
