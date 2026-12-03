@@ -408,6 +408,8 @@ from ._track_freeze import DraftTrackFreezeStaging, stage_draft_track_freeze, st
 
 __all__ += ["DraftTrackFreezeStaging", "stage_draft_track_freeze", "stage_draft_track_rerender"]
 
-from ._track_freeze import DraftTrackUnfreezeStaging, stage_draft_track_unfreeze
+from ._track_freeze import (DraftTrackUnfreezeAllStaging, DraftTrackUnfreezeStaging, stage_draft_track_unfreeze,
+                           stage_draft_track_unfreeze_all)
 
-__all__ += ["DraftTrackUnfreezeStaging", "stage_draft_track_unfreeze"]
+__all__ += ["DraftTrackUnfreezeStaging", "stage_draft_track_unfreeze",
+            "DraftTrackUnfreezeAllStaging", "stage_draft_track_unfreeze_all"]

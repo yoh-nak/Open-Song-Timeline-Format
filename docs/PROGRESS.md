@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 全トラックのフリーズを一括解除するSDK APIを追加
+
+developのa271b9feから、`stageDraftTrackUnfreezeAll` と `stage_draft_track_unfreeze_all` を追加した。フリーズ中の全トラックが再び元の入力を使えるか確認し、フリーズ記録をまとめて外したOSTFPの保存候補を返す。WAVとミキサー設定は保持する。入力不足では候補を返さない。MIDIとオーディオの一括解除、個別解除との比較、入力ZIPの競合やDSP文書の参照更新を含む9ケースが両SDKで通過した。次は一括解除を参照ホストの条件付き保存とUndoにつなぐ。実DAW検証は未実施。正式リリースは保留。 [全トラック解除の図解と例](../examples/sdk/track-freeze/README.md#unfreeze-all-tracks-in-one-save)
+
 ## 再レンダーを実DAW向けの採取検証に追加
 
 developの69c1f849から、`--rerender` でOSTFP 12段階、WAV 48本、改訂記録を検証できるようにした。先に確定したフェーダー値、古い入力の拒否、両WAVの紐付けと選択ID、Undo・Redo後のZIPを照合する。既存の採取形式も使える。模擬テスト24件が通過し、MIDIとオーディオの正常系と、入力ハッシュ・マスター信号・選択ID・復元ZIPの誤りを検出した。実DAWの採取は未実施で、次は対応するDAWアダプターから出力を取得する。正式リリースは保留。 [再レンダーの採取手順と図解](../examples/sdk/track-freeze/README.md#capture-a-replacement-freeze-render)

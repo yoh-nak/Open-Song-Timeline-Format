@@ -4278,11 +4278,15 @@ def _inspect_ostfp_members(
                             _string(comp.get("id"))))
         return tuple(diagnostics)
 
+    states_by_device = None
+
     def inspect_production_device_chain(channel_id: str) -> tuple[OstfpProductionDeviceSlot, ...]:
+        nonlocal states_by_device
         channel = routing_index.channels.get(channel_id) if routing_index is not None else None
         if channel is None or routing_index is None or production_path is None:
             raise SdkError("SDK.UNRESOLVED_RESOURCE", "Production channel was not supplied.")
-        states = {state.device_id: state for state in stored_renderers.native_states} if stored_renderers else {}
+        if states_by_device is None:
+            states_by_device = {state.device_id: state for state in stored_renderers.native_states} if stored_renderers else {}
         result = []
         for device_id in channel["deviceIds"]:
             device = routing_index.devices.get(device_id)
@@ -4290,7 +4294,7 @@ def _inspect_ostfp_members(
                 raise _invalid("Unresolved or ambiguous Production device slot.")
             if not isinstance(device.get("enabled"), bool) or not isinstance(device.get("bypass"), bool):
                 raise _invalid("Invalid Production device flags.")
-            state = states.get(device_id)
+            state = states_by_device.get(device_id)
             state_bytes = (bindings.get((production_path, "productionAsset", state.asset_id))
                            if state is not None and state.status == "bound" else None)
             plugin = MappingProxyType(dict(_record(device["plugin"]))) if "plugin" in device else None

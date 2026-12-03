@@ -64,6 +64,13 @@ class DraftTrackUnfreezeStaging:
     removed: DraftTrackFreezeRecordInspection | None
 
 
+@dataclass(frozen=True, slots=True)
+class DraftTrackUnfreezeAllStaging:
+    original: ByteSequence
+    output: ByteSequence
+    removed: tuple[DraftTrackFreezeRecordInspection, ...]
+
+
 def _id(value):
     return isinstance(value, str) and bool(value) and _WHITESPACE.search(value) is None
 
@@ -266,7 +273,7 @@ def _stage_freeze_render(source, limits, render, channel_id, render_asset_id, en
     if any((start != 0 and not _positive_integer(start)) or not _positive_integer(duration)
            or start + duration > end_tick for start, duration in spans):
         raise SdkError("SDK.INVALID_ARGUMENT", "Freeze endpoint must cover the selected channel's clips or audio regions.")
-    _require_channel_inputs(project, path, channel_id, production, regions, end_tick)
+    _require_channel_inputs(project, path, (channel_id,), production, regions, end_tick)
     if _draft_freeze_frame_counter(project.score.original)(end_tick, rate) != frame_count:
         raise SdkError("SDK.INVALID_STRUCTURE", "Render frame count differs from the saved tempo interval.")
     render_path = f"assets/track-freeze/{render_asset_id}.wav"
@@ -312,6 +319,20 @@ def stage_draft_track_unfreeze(
     """Stage removal of one freeze record while retaining the render and all mixer settings."""
     if not _id(channel_id) or not _sha256(expected_project_sha256):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a channel and current ZIP SHA-256.")
+    staged = _stage_unfreeze(source, limits, expected_project_sha256, channel_id)
+    return DraftTrackUnfreezeStaging(staged.original, staged.output, staged.removed[0] if staged.removed else None)
+
+
+def stage_draft_track_unfreeze_all(
+    source: bytes, limits: OstfpLimits, *, expected_project_sha256: str,
+) -> DraftTrackUnfreezeAllStaging:
+    """Validate all saved frozen tracks and clear their records in one candidate while retaining all render assets."""
+    if not _sha256(expected_project_sha256):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected the current ZIP SHA-256.")
+    return _stage_unfreeze(source, limits, expected_project_sha256)
+
+
+def _stage_unfreeze(source, limits, expected_project_sha256, channel_id=None):
     project = _open_draft_track_freeze_archive(source, limits)
     if project.original.identify().sha256 != expected_project_sha256:
         raise SdkError("SDK.STALE_ARTIFACT", "The current ZIP differs from the reviewed unfreeze input.")
@@ -320,28 +341,42 @@ def stage_draft_track_unfreeze(
     production_index = next((index for index, document in enumerate(manifest["documents"])
                              if document["role"] == "productionSession"), None)
     if production_index is None:
+        if channel_id is None:
+            return DraftTrackUnfreezeAllStaging(project.original, project.original, ())
         raise SdkError("SDK.UNRESOLVED_RESOURCE", "Expected a Production Session member.")
     path = manifest["documents"][production_index]["path"]
     production_bytes = project.read_member(path).copy_bytes()
     production = parse_json(production_bytes)
-    owners = [row for row in production["channels"] if row["id"] == channel_id]
-    if not owners:
-        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Unfreeze channel was not declared.")
-    if len(owners) != 1 or owners[0]["kind"] not in ("track", "audioTrack"):
-        raise SdkError("SDK.INVALID_STRUCTURE", "Unfreeze requires a unique track or audioTrack channel.")
+    owners = _index_declarations(production["channels"], "channels")
+
+    def verify_owner(identifier):
+        channels = owners.get(identifier)
+        if not channels:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Unfreeze channel was not declared.")
+        if len(channels) != 1 or channels[0]["kind"] not in ("track", "audioTrack"):
+            raise SdkError("SDK.INVALID_STRUCTURE", "Unfreeze requires a unique track or audioTrack channel.")
+
+    if channel_id is not None:
+        verify_owner(channel_id)
     limit = limits.max_expanded_bytes
     before = inspect_draft_track_freezes(production_bytes, limit, project.score.original.identify().sha256)
     index = next((index for index, record in enumerate(before.records) if record.channel_id == channel_id), None)
-    if index is None:
-        return DraftTrackUnfreezeStaging(project.original, project.original, None)
+    removed = before.records if channel_id is None else (() if index is None else (before.records[index],))
+    if not removed:
+        return DraftTrackUnfreezeAllStaging(project.original, project.original, ())
+    channels = [record.channel_id for record in removed]
+    if channel_id is None:
+        for channel in channels:
+            verify_owner(channel)
 
     score = parse_json(project.score.original.copy_bytes())
     _require_linear_project(score, production)
-    regions = [region for region in production.get("audioRegions", []) if region["channelId"] == channel_id]
+    selected = set(channels)
+    regions = [region for region in production.get("audioRegions", []) if region["channelId"] in selected]
     duration = score["timeline"].get("duration")
-    _require_channel_inputs(project, path, channel_id, production, regions,
+    _require_channel_inputs(project, path, channels, production, regions,
                             int(duration) if _positive_integer(duration) else inf)
-    if len(before.records) == 1:
+    if len(removed) == len(before.records):
         updated = _remove_validated_object_field(production_bytes, None, "trackFreezes", limit)
     else:
         updated = _omit_validated_root_array_items(production_bytes, "trackFreezes", {index}, limit)
@@ -349,10 +384,10 @@ def stage_draft_track_unfreeze(
                                                      updated.identify().sha256, limit, index=production_index)
     staged = _write_production_archive(project, path, updated, next_manifest, limits)
     verified = _open_draft_track_freeze_archive(staged.copy_bytes(), limits)
-    return DraftTrackUnfreezeStaging(project.original, verified.original, before.records[index])
+    return DraftTrackUnfreezeAllStaging(project.original, verified.original, removed)
 
 
-def _require_channel_inputs(project, path, channel_id, production, regions, end_tick):
+def _require_channel_inputs(project, path, channel_ids, production, regions, end_tick):
     assets = {asset["id"]: asset for asset in production.get("assets", [])}
     checked = set()
     for region in regions:
@@ -371,7 +406,7 @@ def _require_channel_inputs(project, path, channel_id, production, regions, end_
         pcm = _pcm_wave_frames(source)
         if pcm is not None and pcm != (asset.get("frameCount"), asset.get("audioChannels"), asset.get("sampleRateHz")):
             raise SdkError("SDK.INVALID_STRUCTURE", f"Original audio asset {asset_id} metadata differs from its PCM WAVE.")
-    chain = project.inspect_production_device_chain(channel_id)
+    chain = [slot for channel_id in channel_ids for slot in project.inspect_production_device_chain(channel_id)]
     controls = {slot.device_id: {} for slot in chain}
     if "automation" in production:
         project.inspect_production_automation(0)  # Validate targets, types and ordered points once.

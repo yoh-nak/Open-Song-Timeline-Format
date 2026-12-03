@@ -95,3 +95,5 @@ MIDIの検証ツールでは、6段階のOSTFPと24本のWAVを照合し、保�
 参照ホストでは、保存が競合した後に古いレンダー元を拒否し、差し替え後の再読込で新しいWAVを選ぶことを確認しました。UndoとRedoでは、それぞれ対応するZIPを完全に復元します。 [差し替え保存とUndo](../../../../../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)
 
 再レンダーの採取手順では、保存競合と古いレンダーの拒否、新しいWAVの選択、Undo・RedoでのZIPの完全復元を照合します。 [再レンダーの採取手順](../../../../../examples/sdk/track-freeze/README.md#capture-a-replacement-freeze-render)
+
+一括解除では、全フリーズの元の入力を検査してから、フリーズ記録を取り除いた一つの保存候補を作ります。元のレンダーとミキサー設定は保持します。 [全トラックのフリーズ解除](../../../../../examples/sdk/track-freeze/README.md#unfreeze-all-tracks-in-one-save)

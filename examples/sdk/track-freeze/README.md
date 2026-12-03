@@ -174,6 +174,31 @@ The check uses the digest of the current reviewed ZIP, so mixer edits made after
 
 `check-stage.py` also checks that removing one record leaves the other intact, that missing original audio blocks unfreeze, and that an undecodable saved render can still be retained through unfreeze.
 
+## Unfreeze all tracks in one save
+
+```mermaid
+flowchart LR
+    Input["Current frozen OSTFP"] --> Check["Check the original inputs of every frozen track"]
+    Check --> Candidate["One candidate ZIP with all freeze records removed"]
+    Check --> Failure["A required input is missing: keep the current ZIP"]
+    Candidate --> Save["Host's conditional Save and one Undo step"]
+```
+
+Use `stageDraftTrackUnfreezeAll(source, limits, expectedProjectSha256)` or the equivalent Python API to reactivate every saved frozen track together. The candidate preserves the old render WAVs and the current mixer settings. It removes the `trackFreezes` field when it clears the records. If the project has no records, the candidate is the exact original ZIP and the list of removed records is empty.
+
+```python
+from ostf_sdk import stage_draft_track_unfreeze_all
+
+current = staged.output.copy_bytes()
+all_live = stage_draft_track_unfreeze_all(
+    current, OstfpLimits(max_archive_bytes=200_000, max_members=16, max_expanded_bytes=200_000),
+    expected_project_sha256=sha256(current).hexdigest(),
+)
+print([row.channel_id for row in all_live.removed])  # ['source'] in the fixture
+```
+
+The test in `check-stage.py` freezes MIDI and audio in the same project. It verifies that both SDKs return the same ZIP and preserve the old WAVs and later mixer edits. If one track's original input is unavailable, there is no all-track candidate. The host verifies live playback availability and saves the successful candidate as one transaction.
+
 ## Save and Undo in a reference host
 
 ```mermaid

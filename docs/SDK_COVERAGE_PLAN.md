@@ -266,6 +266,8 @@ The Node.js and Python reference hosts compare competing rerender Saves and reje
 
 The optional rerender capture profile verifies the same sequence from 12 OSTFP checkpoints, 48 WAVs and reported revisions. Existing capture profiles remain available. [Rerender capture procedure](../examples/sdk/track-freeze/README.md#capture-a-replacement-freeze-render)
 
+Both SDKs can validate and clear every saved freeze record in one candidate. The operation preserves render assets, bindings and mixer settings and fails as a unit if live inputs are unavailable. [All-track unfreeze](../examples/sdk/track-freeze/README.md#unfreeze-all-tracks-in-one-save)
+
 ## Match an audio boundary to the tempo saved in the score
 
 When aligning a waveform with the saved score, pass the original Core bytes to ostfElapsedSourceSampleFrames. At 480 ticks per quarter note, 120.1 BPM and 44,100 Hz, the first tick lasts exactly 55125/1201 sample frames. Rust returns the same fraction from elapsed_sample_frames. If your C++ editor has already changed the tempo in memory, use ostfElapsedSampleFrames on that overview to measure the edited value.

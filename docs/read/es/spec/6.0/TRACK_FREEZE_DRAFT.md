@@ -95,3 +95,5 @@ El nuevo renderizado sustituye un registro de congelación y añade un WAV enlaz
 Los hosts de referencia rechazan un render desactualizado tras un guardado concurrente y verifican el nuevo WAV al reabrir. Deshacer y rehacer restauran los ZIP exactos. [Guardado y deshacer del reemplazo](../../../../../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)
 
 La captura de un nuevo renderizado comprueba el guardado concurrente, el rechazo del render desactualizado, la selección del WAV nuevo y la restauración exacta al deshacer y rehacer. [Captura de nuevo renderizado](../../../../../examples/sdk/track-freeze/README.md#capture-a-replacement-freeze-render)
+
+La descongelación conjunta verifica las entradas de todas las pistas congeladas y elimina sus registros en un solo proyecto provisional. Conserva los WAV anteriores y los ajustes del mezclador. [Descongelar todas las pistas](../../../../../examples/sdk/track-freeze/README.md#unfreeze-all-tracks-in-one-save)

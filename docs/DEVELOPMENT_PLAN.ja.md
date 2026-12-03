@@ -30,6 +30,8 @@ WindowsのWALモード参照試験では、ベロシティ保存後の再読込�
 
 [再レンダーによるフリーズ音声の差し替え](../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)では、選択トラックの記録を置き換え、旧WAVを保持する。[参照ホスト](../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)で条件付き保存の競合を再現し、再読込で新WAVを選び、Undo・RedoでそれぞれのZIPを完全に復元できることを確認した。[再レンダーの採取手順](../examples/sdk/track-freeze/README.md#capture-a-replacement-freeze-render)でもこれらの観測を照合できる。次は対応するDAWアダプターから出力を取得する。
 
+[全トラックのフリーズ解除](../examples/sdk/track-freeze/README.md#unfreeze-all-tracks-in-one-save)では全対象を検査し、記録を一つの候補で解除する。次は参照ホストで一括解除を1回の条件付き保存とUndoで扱い、保存競合時に中間状態が公開されないことを確認する。
+
 ## MIDI・楽譜の変換とプラグイン状態を図解
 
 MIDI 2.0、表現制御、DAWproject、MusicXML、楽譜記号、プラグイン状態を6枚で図示した。楽譜記号を保持し、再生値の生成過程を記録する変換設計を追加した。

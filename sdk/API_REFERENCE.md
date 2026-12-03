@@ -192,6 +192,12 @@ A device slot on the target channel requires its selected renderer's stored depe
 
 A host can combine unfreeze and an edit to the original source in one authorized `ExternalOstfSession.apply` operation. The handler uses the current ZIP to stage the unfreeze, applies and validates the source edit against that candidate, and returns the complete result. One Undo then restores the exact pre-edit frozen ZIP. [Reference host operation and failure cases](../examples/sdk/track-freeze/README.md#edit-a-frozen-track)
 
+## Unfreeze all tracks in one candidate
+
+Use `stageDraftTrackUnfreezeAll(source, limits, expectedProjectSha256)` or `stage_draft_track_unfreeze_all(source, limits, *, expected_project_sha256)` on a Core 6.0.0 OSTFP. The same original-input checks as single-track unfreeze apply to every saved freeze before the SDK returns a candidate. The result contains `original`, `output` and all `removed` records in their saved order. An OSTFP with no saved freeze records returns the exact input ZIP and an empty list or tuple.
+
+An unavailable live input or a stale input digest fails the entire call. The previous renders and mixer edits remain available in a successful output. Use the output through one conditional Save. [All-track unfreeze example](../examples/sdk/track-freeze/README.md#unfreeze-all-tracks-in-one-save)
+
 ## Check a WAV delivered with a Core file
 
 Use the byte identity operation on the WAV selected by the host. Compare its SHA-256 with the selected audio resource in the score. The caller chooses the file and interprets an absent digest as unpinned. The Daybreak example also shows two recordings of equal size with different audio.

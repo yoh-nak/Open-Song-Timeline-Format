@@ -16,6 +16,7 @@ inspectDraftOstfpTrackFreezes DraftBoundTrackFreeze DraftOstfpTrackFreezeInspect
 stageDraftTrackFreeze DraftTrackFreezeRequest DraftTrackFreezeStaging | project production | 検証済みのレンダーをフリーズ音声として保存したい | 元の素材を保持し、音声・Manifest参照・Productionレコードを含む保存候補のOSTFPを得る。
 stageDraftTrackRerender | project production | フリーズ中のトラックを新しいレンダー音声に切り替えたい | 古いWAVと他トラックを保持し、選択トラックのフリーズ音声を差し替えたOSTFPの保存候補を得る。
 stageDraftTrackUnfreeze DraftTrackUnfreezeStaging | project production | 現在のミキサー設定を保ってトラックのフリーズを解除したい | 対象の記録だけを外し、レンダー素材と他のフリーズを保持したOSTFPの保存候補を得る。
+stageDraftTrackUnfreezeAll DraftTrackUnfreezeAllStaging | project production | プロジェクト内の全フリーズを一度で解除したい | 全対象の元の入力を検査し、レンダー素材とミキサー設定を保持した解除候補と解除対象一覧を得る。
 addCandidateProductionHostExtension | project production | 既存の制作セッションにホストの拡張設定を新規保存したい | 対応するProduction文書に拡張を追加したパッケージを得られる。
 removeCandidateProductionHostExtension | project production | プロジェクトから指定したホスト拡張だけを外したい | 一意に特定した拡張を取り除いたパッケージを得られる。
 replaceCandidateProductionHostExtension transferReviewedProductionHostExtension | project production | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。

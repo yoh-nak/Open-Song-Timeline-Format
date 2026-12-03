@@ -10,7 +10,7 @@ from wave import open as open_wave
 from zipfile import ZipFile
 
 from ostf_sdk import (OstfpLimits, SdkError, open_project, stage_draft_track_freeze, stage_draft_track_rerender,
-                      stage_draft_track_unfreeze)
+                      stage_draft_track_unfreeze, stage_draft_track_unfreeze_all)
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -180,17 +180,23 @@ def check_unfrozen(source, channel, staged):
     assert staged.original.copy_bytes() == source
     output = staged.output.copy_bytes()
     with ZipFile(BytesIO(source)) as before, ZipFile(BytesIO(output)) as after:
+        if "production.json" not in before.namelist():
+            assert channel is None and not staged.removed and output == source
+            return
         initial = json.loads(before.read("production.json"))
         freezes = initial.pop("trackFreezes", [])
-        removed = next((freeze for freeze in freezes if freeze["channelId"] == channel), None)
-        if removed is None:
-            assert staged.removed is None and output == source
+        removed = [freeze for freeze in freezes if channel is None or freeze["channelId"] == channel]
+        if channel is None:
+            assert [row.channel_id for row in staged.removed] == [row["channelId"] for row in removed]
+        else:
+            assert (staged.removed.channel_id if staged.removed else None) == (channel if removed else None)
+        if not removed:
+            assert output == source
             return
-        assert staged.removed.channel_id == channel
         assert set(before.namelist()) == set(after.namelist())
         for name in set(before.namelist()) - {"production.json", "manifest.json", "dsp.json"}:
             assert before.read(name) == after.read(name), name
-        expected = [freeze for freeze in freezes if freeze["channelId"] != channel]
+        expected = [] if channel is None else [freeze for freeze in freezes if freeze["channelId"] != channel]
         latest = json.loads(after.read("production.json"))
         assert latest.pop("trackFreezes", None) == (expected or None)
         assert latest == initial
@@ -284,15 +290,18 @@ def check_rerender_cases(audio, midi_render, portable):
 NODE_UNFREEZE = """
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { stageDraftTrackUnfreeze } from "./sdk/typescript/dist/index.js";
+import { stageDraftTrackUnfreeze, stageDraftTrackUnfreezeAll } from "./sdk/typescript/dist/index.js";
 const output = [];
 for (const [name, source, channel, expected] of JSON.parse(readFileSync(0, "utf8"))) {
   const input = Buffer.from(source, "base64");
   const limits = { maxArchiveBytes: 2_000_000, maxMembers: 16, maxExpandedBytes: 2_000_000 };
   try {
-    const staged = await stageDraftTrackUnfreeze(input, limits, channel, expected);
+    const staged = channel === null
+      ? await stageDraftTrackUnfreezeAll(input, limits, expected)
+      : await stageDraftTrackUnfreeze(input, limits, channel, expected);
     assert.deepEqual(Buffer.from(staged.original.copyBytes()), input, name);
-    output.push([staged.removed?.channelId ?? null, Buffer.from(staged.output.copyBytes()).toString("base64")]);
+    const removed = channel === null ? staged.removed.map(record => record.channelId) : staged.removed?.channelId ?? null;
+    output.push([removed, Buffer.from(staged.output.copyBytes()).toString("base64")]);
   } catch (error) {
     if (!error.diagnostic) throw error;
     output.push(error.diagnostic.code);
@@ -331,22 +340,54 @@ def check_unfreeze_cases(audio, midi_render, portable, boundary, midway):
         ("missing DSP input while active only by automation", variant(frozen_midway, missing_dsp_input=True),
          "source", None, "SDK.UNRESOLVED_RESOURCE"),
     ]
+    return check_unfreeze_requests(cases)
+
+
+def check_unfreeze_requests(cases):
     payload = [(name, b64encode(source).decode(), channel, expected or sha256(source).hexdigest())
                for name, source, channel, expected, _ in cases]
     result = subprocess.run(["node", "--input-type=module", "-e", NODE_UNFREEZE], cwd=ROOT,
                             input=json.dumps(payload), text=True, capture_output=True, check=True)
     for (name, source, channel, expected, error), javascript in zip(cases, json.loads(result.stdout), strict=True):
         try:
-            staged = stage_draft_track_unfreeze(source, LIMITS, channel_id=channel,
-                                                expected_project_sha256=expected or sha256(source).hexdigest())
+            digest = expected or sha256(source).hexdigest()
+            if channel is None:
+                staged = stage_draft_track_unfreeze_all(source, LIMITS, expected_project_sha256=digest)
+            else:
+                staged = stage_draft_track_unfreeze(source, LIMITS, channel_id=channel, expected_project_sha256=digest)
         except SdkError as failure:
             assert failure.diagnostic.code == javascript == error, (name, failure.diagnostic, javascript, error)
         else:
             assert error is None, name
             check_unfrozen(source, channel, staged)
-            assert javascript == [staged.removed.channel_id if staged.removed else None,
-                                  b64encode(staged.output.copy_bytes()).decode()], name
+            removed = [row.channel_id for row in staged.removed] if channel is None else (
+                staged.removed.channel_id if staged.removed else None
+            )
+            assert javascript == [removed, b64encode(staged.output.copy_bytes()).decode()], name
     return len(cases)
+
+
+def check_unfreeze_all_cases(midi_render, portable):
+    midi = stage_python(ORIGINAL, midi_render, selection(
+        channelId="melody", renderAssetId="melody-freeze", endTick=61440,
+    )).output.copy_bytes()
+    both = stage_python(midi, AUDIO, selection(midi)).output.copy_bytes()
+    mixed = variant(both, mixer=True)
+    missing = variant(both, missing_input=True)
+    frozen_dsp = stage_python(portable, AUDIO, selection(portable)).output.copy_bytes()
+    score_only = (ROOT / "examples/6.0/a-path-into-the-chorus.ostfp").read_bytes()
+    return check_unfreeze_requests([
+        ("remove both records and keep later mixer changes", mixed, None, None, None),
+        ("remove both with an undecodable old WAV", variant(both, unsupported_render=True), None, None, None),
+        ("second target has no original input", missing, None, None, "SDK.UNRESOLVED_RESOURCE"),
+        ("first target alone can still be staged", missing, "melody", None, None),
+        ("stale all-track request after a competing mixer edit", mixed, None, sha256(both).hexdigest(), "SDK.STALE_ARTIFACT"),
+        ("all live with Production", ORIGINAL, None, None, None),
+        ("score-only project has no freeze", score_only, None, None, None),
+        ("all-track removal refreshes the Portable DSP pin", frozen_dsp, None, None, None),
+        ("all-track removal checks the selected DSP resource", variant(frozen_dsp, missing_dsp_input=True),
+         None, None, "SDK.UNRESOLVED_RESOURCE"),
+    ])
 
 
 if __name__ == "__main__":
@@ -421,3 +462,5 @@ if __name__ == "__main__":
     check_rerender_cases(audio, midi_render, portable)
     unfreeze_count = check_unfreeze_cases(audio, midi_render, portable, frozen_end_enable, midway_dsp)
     print(f"PASS: {unfreeze_count} draft unfreeze staging cases across JavaScript and Python")
+    all_count = check_unfreeze_all_cases(midi_render, portable)
+    print(f"PASS: {all_count} all-track unfreeze and comparison cases across JavaScript and Python")

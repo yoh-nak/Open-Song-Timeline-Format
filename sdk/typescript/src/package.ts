@@ -3688,6 +3688,7 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
   if (native && dspDocument && !hasSupportedDraftRenders(dspDocument, storedRenderers)) {
     throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Draft retained-render association requires separate review.");
   }
+  let statesByDevice: Map<string, OstfpNativeStateInspection> | undefined;
   return Object.freeze({
     scope: "manifest-member-bindings",
     original, score, scorePath: scoreMember.path,
@@ -3928,7 +3929,7 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
       if (!channel || !routingIndex || path === null) {
         throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Production channel was not supplied.");
       }
-      const states = new Map(storedRenderers?.nativeStates.map(state => [state.deviceId, state]));
+      const states = statesByDevice ??= new Map(storedRenderers?.nativeStates.map(state => [state.deviceId, state]));
       return Object.freeze((channel.deviceIds as string[]).map(deviceId => {
         const device = routingIndex.devices.get(deviceId);
         if (!device || routingIndex.slots.get(deviceId)?.length !== 1) invalid("Unresolved or ambiguous Production device slot.");
