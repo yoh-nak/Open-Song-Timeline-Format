@@ -95,6 +95,10 @@ def describe_comparison(inspection):
         properties["includeWindowRms"] = {
             "type": "boolean", "default": False, "description": "Include RMS changes in each aligned window.",
         }
+    if "includeWindowDcOffset" in schema["properties"]:
+        properties["includeWindowDcOffset"] = {
+            "type": "boolean", "default": False, "description": "Include DC offset changes in each aligned window.",
+        }
     for name, label in (("before", "original"), ("after", "processed")):
         properties[name] = {"type": "string", "description": f"Name of the {label} WAV in the audio directory."}
     return inspection | {
@@ -370,15 +374,19 @@ def execute(executable, directory, request):
             return invoke_operation(executable, descriptor, "--inspect", source, *selected)
         include_rms = arguments.get("includeRms", False)
         include_window_rms = arguments.get("includeWindowRms", False)
-        if type(include_rms) is not bool or type(include_window_rms) is not bool:
+        include_window_dc_offset = arguments.get("includeWindowDcOffset", False)
+        if any(type(flag) is not bool for flag in (include_rms, include_window_rms, include_window_dc_offset)):
             raise ToolError("invalid_request")
         if include_window_rms:
             selected.append("--include-window-rms")
+        if include_window_dc_offset:
+            selected.append("--include-window-dc-offset")
         before, after = (source_path(directory, arguments[name]) for name in ("before", "after"))
         original = invoke_operation(executable, descriptor, "--inspect", before, *selected)
         processed = invoke_operation(executable, descriptor, "--inspect", after, *selected)
         try:
-            return compare_peaks(original, processed, include_rms=include_rms, include_window_rms=include_window_rms)
+            return compare_peaks(original, processed, include_rms=include_rms, include_window_rms=include_window_rms,
+                                 include_window_dc_offset=include_window_dc_offset)
         except ValueError as error:
             raise ToolError("incompatible_inspections") from error
 

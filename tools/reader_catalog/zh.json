@@ -1,4 +1,8 @@
 {
+  "Compare DC offset across aligned windows": "比较对齐窗口的直流偏移",
+  "Compare the signed mean amplitude of each channel before and after processing over the same source frames. Both WAVs must have the same sample rate and channel count. The values in each window follow file channel order.": "在相同源帧内比较各声道处理前后的带符号平均振幅。两个 WAV 的采样率和声道数必须一致。每个窗口的数值按文件内的声道顺序排列。",
+  "The difference is the processed offset minus the original offset. A change from −32768 to 32767 gives a linear difference of 65535/32768. A short final window uses its actual frame count.": "差值为处理后的偏移减去原始偏移。由 −32768 变为 32767 时，线性差值为 65535/32768。较短的最后一个窗口按实际帧数计算。",
+  "To compare saved inspection reports, enable window DC offset on both and use the preview script in JSON mode. For local JSON or MCP, enable includeWindowDcOffset on the comparison request.": "比较已保存的检查结果时，请对两边都启用窗口直流偏移，并以 JSON 模式运行预览脚本。使用本地 JSON 或 MCP 时，请在比较请求中启用 includeWindowDcOffset。",
   "Compare a selected range after applying gain": "比较应用增益后的选定区间",
   "Create a stereo WAV in the local MCP audio directory. The example compares its last five frames after halving the gain. The first five frames are outside the comparison.": "在本地 MCP 音频目录中创建一个立体声 WAV。示例将增益减半后比较最后五帧。最初五帧位于比较区间之外。",
   "Apply gain through MCP, then use the returned WAV name for the comparison. Select the same source frames in the original and processed WAVs.": "通过 MCP 应用增益，再将返回的 WAV 文件名用于比较。在原文件和处理后的 WAV 中选择相同的源帧范围。",

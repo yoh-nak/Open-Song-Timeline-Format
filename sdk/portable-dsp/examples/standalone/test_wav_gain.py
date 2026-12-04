@@ -281,7 +281,7 @@ def check_local_tool(tool, root, descriptor):
     assert "includeMidSideWindowPeaks" not in compare_tool["inputSchema"]["properties"]
     assert "includeMidSideWindowRms" not in compare_tool["inputSchema"]["properties"]
     assert "includeStereoWindowSimilarity" not in compare_tool["inputSchema"]["properties"]
-    assert "includeWindowDcOffset" not in compare_tool["inputSchema"]["properties"]
+    assert compare_tool["inputSchema"]["properties"]["includeWindowDcOffset"]["default"] is False
     assert compare_tool["inputSchema"]["properties"]["includeWindowRms"]["default"] is False
     assert "includeWindowPcm16Limits" not in compare_tool["inputSchema"]["properties"]
     assert "includeWindowPeakFrames" not in compare_tool["inputSchema"]["properties"]
@@ -301,6 +301,11 @@ def check_local_tool(tool, root, descriptor):
     }]
     assert window_rms["rmsDeltaLinear"] == rms["rmsDeltaLinear"]
     request({"method": "compare", "arguments": inputs | {"includeWindowRms": 1}}, "invalid_request")
+    dc = request({"method": "compare", "arguments": inputs | {"includeWindowDcOffset": True}})
+    assert dc["windows"] == [compared["windows"][0] | {
+        "beforeDcOffsetLinear": [1 / 32768], "afterDcOffsetLinear": [2 / 32768], "dcOffsetDeltaLinear": [1 / 32768],
+    }]
+    request({"method": "compare", "arguments": inputs | {"includeWindowDcOffset": 1}}, "invalid_request")
     request({"method": "compare", "arguments": inputs | {"includeRms": 1}}, "invalid_request")
     request({"method": "compare", "arguments": inputs | {"includeDcOffset": True}}, "invalid_request")
     request({"method": "compare", "arguments": inputs | {"after": "../limits.wav"}}, "invalid_audio_name")
@@ -784,6 +789,7 @@ def check_preview_comparison(tool, root, source, original):
     for path, wav in ((before, source), (after, processed)):
         path.write_bytes(subprocess.check_output([
             tool, "--inspect", wav, "4095", "5", "--frames-per-window", "2", "--include-window-rms",
+            "--include-window-dc-offset",
         ]))
     subprocess.run([*command, window_json, *options, "--include-window-rms"], check=True)
     result = json.loads(window_json.read_bytes())
@@ -795,6 +801,14 @@ def check_preview_comparison(tool, root, source, original):
         assert window.pop("beforeRmsLinear") == expected
         assert window.pop("afterRmsLinear") == [value / 2 for value in expected]
         assert window.pop("rmsDeltaLinear") == [-value / 2 for value in expected]
+        assert window == baseline
+    window_dc_json = root / "window-dc-comparison.json"
+    subprocess.run([*command, window_dc_json, *options, "--include-window-dc-offset"], check=True)
+    dc = json.loads(window_dc_json.read_bytes())
+    for window, baseline, expected in zip(dc["windows"], report["windows"], ([0.25, -0.5], [-0.25, 0], [0, 0]), strict=True):
+        assert window.pop("beforeDcOffsetLinear") == expected
+        assert window.pop("afterDcOffsetLinear") == [value / 2 for value in expected]
+        assert window.pop("dcOffsetDeltaLinear") == [-value / 2 for value in expected]
         assert window == baseline
     before.write_bytes(before_bytes)
     after.write_bytes(after_bytes)

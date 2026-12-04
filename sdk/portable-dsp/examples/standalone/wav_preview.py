@@ -93,11 +93,12 @@ def read_rms(report, channels):
     return rms
 
 
-def window_rms(window, channels):
-    values = window.get("rmsLinear")
+def window_levels(window, channels, field, minimum, maximum):
+    values = window.get(field)
     if (not isinstance(values, list) or len(values) != channels
-            or any(type(level) not in (int, float) or not 0 <= level <= 1 for level in values)):
-        raise ValueError("Expected one linear RMS level from 0 to 1 per channel in each comparison window.")
+            or any(type(level) not in (int, float) or not minimum <= level <= maximum for level in values)):
+        label = "RMS" if field == "rmsLinear" else "DC offset"
+        raise ValueError(f"Expected one linear {label} value from {minimum} to {maximum} per channel in each comparison window.")
     return values
 
 
@@ -109,7 +110,7 @@ def rms_difference(before, after):
     }
 
 
-def compare_peaks(report, comparison, *, include_rms=False, include_window_rms=False):
+def compare_peaks(report, comparison, *, include_rms=False, include_window_rms=False, include_window_dc_offset=False):
     timeline, original, processed = read_aligned_previews(report, comparison)
     windows = []
     for before_window, after_window in zip(original, processed):
@@ -123,8 +124,16 @@ def compare_peaks(report, comparison, *, include_rms=False, include_window_rms=F
             "peakDeltaLinear": [current - prior for prior, current in zip(before, after)],
         }
         if include_window_rms:
-            window.update(rms_difference(window_rms(before_window, timeline.channels),
-                                         window_rms(after_window, timeline.channels)))
+            window.update(rms_difference(window_levels(before_window, timeline.channels, "rmsLinear", 0, 1),
+                                         window_levels(after_window, timeline.channels, "rmsLinear", 0, 1)))
+        if include_window_dc_offset:
+            before_dc = window_levels(before_window, timeline.channels, "dcOffsetLinear", -1, 32767 / 32768)
+            after_dc = window_levels(after_window, timeline.channels, "dcOffsetLinear", -1, 32767 / 32768)
+            window.update({
+                "beforeDcOffsetLinear": before_dc,
+                "afterDcOffsetLinear": after_dc,
+                "dcOffsetDeltaLinear": [current - prior for prior, current in zip(before_dc, after_dc)],
+            })
         windows.append(window)
     result = {
         "operation": "comparePeaks",
@@ -219,6 +228,7 @@ def main():
                         help="Output format. JSON requires the comparison input.")
     parser.add_argument("--include-rms", action="store_true", help="Include range RMS differences in the JSON output")
     parser.add_argument("--include-window-rms", action="store_true", help="Include per-window RMS differences in JSON")
+    parser.add_argument("--include-window-dc-offset", action="store_true", help="Include per-window DC offset differences in JSON")
     args = parser.parse_args()
     if args.format == "json" and not args.compare:
         parser.error("--format json requires --compare")
@@ -226,6 +236,8 @@ def main():
         parser.error("--include-rms requires --format json")
     if args.include_window_rms and args.format != "json":
         parser.error("--include-window-rms requires --format json")
+    if args.include_window_dc_offset and args.format != "json":
+        parser.error("--include-window-dc-offset requires --format json")
     try:
         original = json.loads(args.inspection.read_text(encoding="utf-8-sig"))
         comparison = json.loads(args.compare.read_text(encoding="utf-8-sig")) if args.compare else None
@@ -233,7 +245,8 @@ def main():
             raise ValueError("Expected a version 1 Portable DSP WAV inspection result for the comparison.")
         if args.format == "json":
             compared = compare_peaks(original, comparison, include_rms=args.include_rms,
-                                     include_window_rms=args.include_window_rms)
+                                     include_window_rms=args.include_window_rms,
+                                     include_window_dc_offset=args.include_window_dc_offset)
             result = json.dumps(compared, indent=2, allow_nan=False) + "\n"
         else:
             result = draw_preview(original, comparison=comparison)

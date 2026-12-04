@@ -64,10 +64,21 @@ def output_schema(method, version, channels, max_windows=None, *, input_properti
         rms_dependencies = {name: [key for key in rms_properties if key != name] for name in rms_properties}
         schema["properties"].update(rms_properties)
         schema["dependentRequired"] = rms_dependencies
+        window = result["windows"]["items"]
         if "includeWindowRms" in input_properties:
-            window = result["windows"]["items"]
             window["properties"].update(rms_properties)
-            window["dependentRequired"] = rms_dependencies
+            window["dependentRequired"] = rms_dependencies.copy()
+        if "includeWindowDcOffset" in input_properties:
+            limit = 65535 / 32768
+            dc_properties = {
+                "beforeDcOffsetLinear": peaks | {"items": dc_offset},
+                "afterDcOffsetLinear": peaks | {"items": dc_offset},
+                "dcOffsetDeltaLinear": peaks | {"items": {"type": "number", "minimum": -limit, "maximum": limit}},
+            }
+            window["properties"].update(dc_properties)
+            window.setdefault("dependentRequired", {}).update({
+                name: [key for key in dc_properties if key != name] for name in dc_properties
+            })
         return schema
     if method == "inspect":
         amplitude = {"type": "number", "minimum": 0, "maximum": 1}

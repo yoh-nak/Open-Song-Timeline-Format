@@ -353,7 +353,7 @@ async def check_protocol(executable, directory):
         assert "includeMidSideWindowPeaks" not in compare_tool["inputSchema"]["properties"]
         assert "includeMidSideWindowRms" not in compare_tool["inputSchema"]["properties"]
         assert "includeStereoWindowSimilarity" not in compare_tool["inputSchema"]["properties"]
-        assert "includeWindowDcOffset" not in compare_tool["inputSchema"]["properties"]
+        assert compare_tool["inputSchema"]["properties"]["includeWindowDcOffset"]["default"] is False
         assert compare_tool["inputSchema"]["properties"]["includeWindowRms"]["default"] is False
         assert "includeWindowPcm16Limits" not in compare_tool["inputSchema"]["properties"]
         assert "includeWindowPeakFrames" not in compare_tool["inputSchema"]["properties"]
@@ -505,6 +505,7 @@ async def check_protocol(executable, directory):
         await check_gain_limits(process, directory, inspection, gain_tool)
         await check_gain_window_limits(process, directory, inspection, gain_tool)
         await check_gain_window_rms(process, directory, gain_tool, compare_tool)
+        await check_window_dc_comparison(process, directory, compare_tool)
         await check_trim(process, directory, tools["portable_dsp_wav_trim"], inspection)
         await check_trim_and_fade(process, directory, tools["portable_dsp_wav_trim"], fade)
         mono_names = await check_channel_selection(process, directory, tools["portable_dsp_wav_select_channel"], source)
@@ -1497,6 +1498,43 @@ async def check_gain_window_rms(process, directory, gain_tool, compare_tool):
         assert window["afterRmsLinear"] == [value / 2 for value in expected]
         assert window["rmsDeltaLinear"] == [-value / 2 for value in expected]
     assert source.read_bytes() == original and output.read_bytes() == written
+
+
+async def check_window_dc_comparison(process, directory, comparison):
+    before = [(-32768, 32767), (-32768, 32767), (9216, -3072), (7168, -5120), (1, -1)]
+    after = [(32767, -32768), (32767, -32768), (1024, 1024), (-1024, -1024), (0, 0)]
+    inputs = {}
+    for name, frames in (("before", before), ("after", after)):
+        path = directory / f"dc-compare-{name}.wav"
+        with wave.open(str(path), "wb") as audio:
+            audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+            audio.writeframes(bytes(3 * 4) + b"".join(struct.pack("<hh", *frame) for frame in frames))
+        inputs[name] = path.name
+    originals = {name: (directory / path).read_bytes() for name, path in inputs.items()}
+    compared = await exchange(process, "tools/call", {
+        "name": comparison["name"],
+        "arguments": inputs | {"startFrame": 3, "frameCount": 5, "framesPerWindow": 2,
+                               "includeWindowDcOffset": True, "includeWindowRms": True},
+    }, 121)
+    assert not compared.get("isError")
+    report = compared["structuredContent"]
+    validator = Draft202012Validator(comparison["outputSchema"])
+    validator.validate(report)
+    assert [(w["startFrame"], w["frames"]) for w in report["windows"]] == [(3, 2), (5, 2), (7, 1)]
+    limit = 65535 / 32768
+    assert [w["dcOffsetDeltaLinear"] for w in report["windows"]] == [
+        [limit, -limit], [-0.25, 0.125], [-1 / 32768, 1 / 32768],
+    ]
+    assert report["windows"][0]["beforeDcOffsetLinear"] == [-1, 32767 / 32768]
+    assert report["windows"][0]["afterDcOffsetLinear"] == [32767 / 32768, -1]
+    assert all("rmsDeltaLinear" in w for w in report["windows"])
+    assert "dcOffsetDeltaLinear" not in report
+    first = report["windows"][0]
+    del first["afterDcOffsetLinear"]
+    assert not validator.is_valid(report)
+    first.update({"afterDcOffsetLinear": [32767 / 32768, -1], "dcOffsetDeltaLinear": [2, -2]})
+    assert not validator.is_valid(report)
+    assert all((directory / path).read_bytes() == originals[name] for name, path in inputs.items())
 
 
 if __name__ == "__main__":

@@ -1,4 +1,8 @@
 {
+  "Compare DC offset across aligned windows": "対応する区間ごとのDCオフセットを比較する",
+  "Compare the signed mean amplitude of each channel before and after processing over the same source frames. Both WAVs must have the same sample rate and channel count. The values in each window follow file channel order.": "同じフレーム範囲で、加工前後の各チャンネルの符号付き平均振幅を比較します。両WAVのサンプルレートとチャンネル数をそろえます。各区間の値はファイルのチャンネル順です。",
+  "The difference is the processed offset minus the original offset. A change from −32768 to 32767 gives a linear difference of 65535/32768. A short final window uses its actual frame count.": "差分は加工後のオフセットから加工前のオフセットを引いた値です。−32768から32767への変化は、線形振幅の差分で65535/32768になります。最後の区間が短ければ、実際のフレーム数で計算します。",
+  "To compare saved inspection reports, enable window DC offset on both and use the preview script in JSON mode. For local JSON or MCP, enable includeWindowDcOffset on the comparison request.": "保存済みの検査結果を比較する場合、両方で区間別DCオフセットを有効にし、プレビュースクリプトのJSONモードを使います。ローカルJSONまたはMCPでは比較のリクエストで includeWindowDcOffset を有効にします。",
   "Compare a selected range after applying gain": "ゲイン処理後に指定範囲を比較する",
   "Create a stereo WAV in the local MCP audio directory. The example compares its last five frames after halving the gain. The first five frames are outside the comparison.": "ローカルMCPの音声フォルダーにステレオWAVを作ります。この例ではゲインを半分にし、末尾の5フレームを比較します。先頭の5フレームは比較範囲の外です。",
   "Apply gain through MCP, then use the returned WAV name for the comparison. Select the same source frames in the original and processed WAVs.": "MCPでゲインを適用し、返されたWAVのファイル名を比較に渡します。元のWAVと加工後のWAVで同じフレーム範囲を指定します。",

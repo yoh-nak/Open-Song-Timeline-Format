@@ -339,6 +339,36 @@ Source frames    Before RMS (Left, Right)   After RMS (Left, Right)
 
 最後の区間は1フレームです。その区間で両チャンネルのRMS差分は−0.015625です。
 
+<a id="compare-dc-offset-across-aligned-windows"></a>
+### 対応する区間ごとのDCオフセットを比較する
+
+同じフレーム範囲で、加工前後の各チャンネルの符号付き平均振幅を比較します。両WAVのサンプルレートとチャンネル数をそろえます。各区間の値はファイルのチャンネル順です。
+
+```text
+File frames   Before stereo means   After stereo means   DC offset change
+3–4           -1, 32767/32768       32767/32768, -1       65535/32768, -65535/32768
+5–6            0.25, -0.125         0, 0                 -0.25, 0.125
+7              1/32768, -1/32768    0, 0                 -1/32768, 1/32768
+```
+
+差分は加工後のオフセットから加工前のオフセットを引いた値です。−32768から32767への変化は、線形振幅の差分で65535/32768になります。最後の区間が短ければ、実際のフレーム数で計算します。
+
+保存済みの検査結果を比較する場合、両方で区間別DCオフセットを有効にし、プレビュースクリプトのJSONモードを使います。ローカルJSONまたはMCPでは比較のリクエストで includeWindowDcOffset を有効にします。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 3 5 --frames-per-window 2 --include-window-dc-offset > before.json
+./example-build/portable_dsp_wav_gain --inspect output.wav 3 5 --frames-per-window 2 --include-window-dc-offset > after.json
+python examples/standalone/wav_preview.py before.json dc-delta.json --compare after.json --format json --include-window-dc-offset
+```
+
+```json
+{"method":"compare","arguments":{"before":"input.wav","after":"output.wav","startFrame":3,"frameCount":5,"framesPerWindow":2,"includeWindowDcOffset":true}}
+```
+
+```json
+{"beforeDcOffsetLinear":[0.25,-0.125],"afterDcOffsetLinear":[0,0],"dcOffsetDeltaLinear":[-0.25,0.125]}
+```
+
 <a id="extract-a-pcm-frame-range-to-a-new-wav"></a>
 ### PCMの指定範囲を新しいWAVに切り出す
 

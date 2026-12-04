@@ -339,6 +339,36 @@ Source frames    Before RMS (Left, Right)   After RMS (Left, Right)
 
 La última ventana contiene una sola trama. El cambio de RMS de ambos canales en esa ventana es −0,015625.
 
+<a id="compare-dc-offset-across-aligned-windows"></a>
+### Comparar la componente continua en ventanas alineadas
+
+Compara la amplitud media con signo de cada canal antes y después del procesamiento en las mismas tramas. Los WAV deben tener la misma frecuencia de muestreo y el mismo número de canales. Los valores siguen el orden de los canales del archivo.
+
+```text
+File frames   Before stereo means   After stereo means   DC offset change
+3–4           -1, 32767/32768       32767/32768, -1       65535/32768, -65535/32768
+5–6            0.25, -0.125         0, 0                 -0.25, 0.125
+7              1/32768, -1/32768    0, 0                 -1/32768, 1/32768
+```
+
+La diferencia es el desplazamiento procesado menos el original. Un cambio de −32768 a 32767 da una diferencia lineal de 65535/32768. Si la última ventana es corta, se usa su número real de tramas.
+
+Para comparar informes guardados, activa el desplazamiento por ventana en ambas inspecciones y usa el script de vista previa en modo JSON. En JSON local o MCP, activa includeWindowDcOffset en la solicitud de comparación.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 3 5 --frames-per-window 2 --include-window-dc-offset > before.json
+./example-build/portable_dsp_wav_gain --inspect output.wav 3 5 --frames-per-window 2 --include-window-dc-offset > after.json
+python examples/standalone/wav_preview.py before.json dc-delta.json --compare after.json --format json --include-window-dc-offset
+```
+
+```json
+{"method":"compare","arguments":{"before":"input.wav","after":"output.wav","startFrame":3,"frameCount":5,"framesPerWindow":2,"includeWindowDcOffset":true}}
+```
+
+```json
+{"beforeDcOffsetLinear":[0.25,-0.125],"afterDcOffsetLinear":[0,0],"dcOffsetDeltaLinear":[-0.25,0.125]}
+```
+
 <a id="extract-a-pcm-frame-range-to-a-new-wav"></a>
 ### Extraer un intervalo PCM a un WAV nuevo
 

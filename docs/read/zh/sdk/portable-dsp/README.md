@@ -339,6 +339,36 @@ Source frames    Before RMS (Left, Right)   After RMS (Left, Right)
 
 最后一个窗口仅有一帧。两个声道在该窗口中的 RMS 变化均为 −0.015625。
 
+<a id="compare-dc-offset-across-aligned-windows"></a>
+### 比较对齐窗口的直流偏移
+
+在相同源帧内比较各声道处理前后的带符号平均振幅。两个 WAV 的采样率和声道数必须一致。每个窗口的数值按文件内的声道顺序排列。
+
+```text
+File frames   Before stereo means   After stereo means   DC offset change
+3–4           -1, 32767/32768       32767/32768, -1       65535/32768, -65535/32768
+5–6            0.25, -0.125         0, 0                 -0.25, 0.125
+7              1/32768, -1/32768    0, 0                 -1/32768, 1/32768
+```
+
+差值为处理后的偏移减去原始偏移。由 −32768 变为 32767 时，线性差值为 65535/32768。较短的最后一个窗口按实际帧数计算。
+
+比较已保存的检查结果时，请对两边都启用窗口直流偏移，并以 JSON 模式运行预览脚本。使用本地 JSON 或 MCP 时，请在比较请求中启用 includeWindowDcOffset。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 3 5 --frames-per-window 2 --include-window-dc-offset > before.json
+./example-build/portable_dsp_wav_gain --inspect output.wav 3 5 --frames-per-window 2 --include-window-dc-offset > after.json
+python examples/standalone/wav_preview.py before.json dc-delta.json --compare after.json --format json --include-window-dc-offset
+```
+
+```json
+{"method":"compare","arguments":{"before":"input.wav","after":"output.wav","startFrame":3,"frameCount":5,"framesPerWindow":2,"includeWindowDcOffset":true}}
+```
+
+```json
+{"beforeDcOffsetLinear":[0.25,-0.125],"afterDcOffsetLinear":[0,0],"dcOffsetDeltaLinear":[-0.25,0.125]}
+```
+
 <a id="extract-a-pcm-frame-range-to-a-new-wav"></a>
 ### 将 PCM 帧范围提取到新 WAV
 

@@ -320,6 +320,35 @@ Source frames    Before RMS (Left, Right)   After RMS (Left, Right)
 
 The last window contains just one frame. Both channels have an RMS change of −0.015625 in that window.
 
+### Compare DC offset across aligned windows
+
+Compare the signed mean amplitude of each channel before and after processing over the same source frames. Both WAVs must have the same sample rate and channel count. The values in each window follow file channel order.
+
+```text
+File frames   Before stereo means   After stereo means   DC offset change
+3–4           -1, 32767/32768       32767/32768, -1       65535/32768, -65535/32768
+5–6            0.25, -0.125         0, 0                 -0.25, 0.125
+7              1/32768, -1/32768    0, 0                 -1/32768, 1/32768
+```
+
+The difference is the processed offset minus the original offset. A change from −32768 to 32767 gives a linear difference of 65535/32768. A short final window uses its actual frame count.
+
+To compare saved inspection reports, enable window DC offset on both and use the preview script in JSON mode. For local JSON or MCP, enable includeWindowDcOffset on the comparison request.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 3 5 --frames-per-window 2 --include-window-dc-offset > before.json
+./example-build/portable_dsp_wav_gain --inspect output.wav 3 5 --frames-per-window 2 --include-window-dc-offset > after.json
+python examples/standalone/wav_preview.py before.json dc-delta.json --compare after.json --format json --include-window-dc-offset
+```
+
+```json
+{"method":"compare","arguments":{"before":"input.wav","after":"output.wav","startFrame":3,"frameCount":5,"framesPerWindow":2,"includeWindowDcOffset":true}}
+```
+
+```json
+{"beforeDcOffsetLinear":[0.25,-0.125],"afterDcOffsetLinear":[0,0],"dcOffsetDeltaLinear":[-0.25,0.125]}
+```
+
 ### Extract a PCM frame range to a new WAV
 
 The standalone command copies the selected PCM16 frames to a new mono or stereo WAV with the same sample rate and channel order. It copies sample bytes directly and writes a standard PCM header. Ancillary chunks are omitted.

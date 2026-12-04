@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 対応する区間ごとのDCオフセットを比較する
+
+developの5ea180edから、加工前後の比較に区間・チャンネル別のDCオフセットと符号付き差分を追加した。スタンドアロンの比較JSON、ローカルJSONとstdio MCPで取得できる。Windowsで途中開始、短い最終区間、PCM16端点間の差分 `±65535/32768` が独立参照に一致した。独立CTest 2件、MCP試験、4言語の掲載例も通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-dc-offset-across-aligned-windows)
+
+ゲイン処理と区間比較をつなぐ70de8890のUbuntu CIは通過した。次はDC比較のUbuntu CIを確認し、全体のDCを除去した後に残る局所的な偏りを検証する。正式リリースは保留。 [ゲイン比較のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47407052827/job/145300306813)
+
 ## ゲイン処理後に指定範囲を比較する
 
 developの41489e59から、MCPでゲインを半分にし、同じ元フレーム範囲の加工前後を比較する例を追加した。Windowsの独立MCP試験と4言語の掲載例で、フレーム5・7・9から始まる長さ2・2・1の区間のRMSを参照値と照合した。最後の区間では左右とも差分が−0.015625だった。独立試験ではクリップがゼロで、出力PCMが参照と一致し、比較後も両WAVのバイト列が保持された。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-a-selected-range-after-applying-gain)
