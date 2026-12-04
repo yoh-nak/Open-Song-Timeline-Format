@@ -582,7 +582,8 @@ def stage_reference_capture(folder):
     return trace
 
 
-def run_capture_adapter(input_folder, output_folder, adapter, *, timeout, compare_javascript=False, diagnostics_json=False):
+def run_capture_adapter(input_folder, output_folder, adapter, *, timeout, compare_javascript=False,
+                        diagnostics_json=False, require_evidence=False):
     input_request = input_folder / "request.json"
     request_bytes = read_limited(input_request, 32768)
     request = parse_capture_json(request_bytes, input_request)
@@ -620,8 +621,8 @@ def run_capture_adapter(input_folder, output_folder, adapter, *, timeout, compar
     save_trace = output_folder / "save-trace.json"
     review_proof = output_folder / "review-proof.json"
     verified = verify_capture(output_folder, compare_javascript=compare_javascript,
-                              save_trace=save_trace if save_trace.exists() else None,
-                              review_proof=review_proof if review_proof.exists() else None)
+                              save_trace=save_trace if require_evidence or save_trace.exists() else None,
+                              review_proof=review_proof if require_evidence or review_proof.exists() else None)
     require(verified["profile"] == request["profile"], "Adapter capture profile differs from the request.")
     require(verified["stages"]["seed"]["ostfpSha256"] == digest(seed), "Adapter seed OSTFP differs from the prepared input.")
     if "reviewProof" in verified:
@@ -652,6 +653,8 @@ def main():
     adapter_run.add_argument("--adapter", type=Path, required=True)
     adapter_run.add_argument("--timeout", type=int, default=900, metavar="SECONDS")
     adapter_run.add_argument("--compare-javascript", action="store_true")
+    adapter_run.add_argument("--require-evidence", action="store_true",
+                             help="Require the save trace, timing review proof and its MusicXML source.")
     adapter_run.add_argument("--diagnostics-json", action="store_true", help="Write errors as JSON to stderr.")
     args = parser.parse_args()
     try:
@@ -668,7 +671,8 @@ def main():
                                     review_proof=args.review_proof)
         elif args.command == "run-adapter":
             result = run_capture_adapter(args.input_folder, args.output_folder, args.adapter, timeout=args.timeout,
-                                         compare_javascript=args.compare_javascript, diagnostics_json=args.diagnostics_json)
+                                         compare_javascript=args.compare_javascript, diagnostics_json=args.diagnostics_json,
+                                         require_evidence=args.require_evidence)
         else:
             with TemporaryDirectory(prefix="ostf-daw-tempo-") as directory:
                 folder = Path(directory)

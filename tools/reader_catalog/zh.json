@@ -11458,5 +11458,13 @@
   "gives the first frame outside tolerance. If the entire stem matches another reference output,": "给出第一个超出容差的帧。如果整个通道 WAV 与另一份参考输出匹配，",
   "names the matching outputs. Several names can appear when a peer save and Undo produce identical audio.": "会列出匹配的输出名称。如果另一位编辑者的保存结果和撤销结果音频相同，则可能出现多个名称。",
   "Capture defect": "采集问题",
-  "Run the commands from the repository root with the checkout's Python SDK available. In an activated virtual environment, use the editable install below.": "请在仓库根目录运行命令，并使用此代码中的 Python SDK。激活虚拟环境后，按下文以可编辑模式安装 SDK。"
+  "Run the commands from the repository root with the checkout's Python SDK available. In an activated virtual environment, use the editable install below.": "请在仓库根目录运行命令，并使用此代码中的 Python SDK。激活虚拟环境后，按下文以可编辑模式安装 SDK。",
+  "Evidence it contains": "记录内容",
+  "Exact MusicXML input used in the approval": "审批时使用的原始 MusicXML",
+  "Missing files are reported together. The output directory is retained for inspection. The default mode verifies the evidence files if supplied and also accepts a capture containing only the required OSTFP and WAV files and its capture metadata.": "缺少的文件会一并报告，输出目录会保留以供检查。默认模式会验证已提交的证据文件，也接受仅含必需的 OSTFP、WAV 文件和采集元数据的结果。",
+  "Require evidence from a DAW adapter": "要求 DAW 适配器提供验证记录",
+  "Required file": "必需文件",
+  "Save, conflict, Undo and Redo revisions": "保存、冲突、撤销和重做的修订记录",
+  "Timing approval before and after the conflict": "冲突前后的时序确认记录",
+  "Use this option when your test must verify the save conflict, Undo and the two timing approvals as well as the audio.": "如果测试除了音频之外，还必须验证保存冲突、撤销以及冲突前后的两份时序确认，请使用此选项。"
 }

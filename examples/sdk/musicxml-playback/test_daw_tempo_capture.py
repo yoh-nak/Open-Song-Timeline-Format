@@ -114,7 +114,7 @@ class DawTempoCaptureTest(unittest.TestCase):
         source = self.prepare_adapter_input()
         adapter = self.write_test_adapter()
         output = self.folder / "adapter-capture"
-        result = run_capture_adapter(source, output, adapter, timeout=30)
+        result = run_capture_adapter(source, output, adapter, timeout=30, require_evidence=True)
         self.assertEqual(result["source"], "reference")
         self.assertEqual(result["adapterRun"]["adapterSha256"], digest(adapter.read_bytes()))
         self.assertEqual(result["adapterRun"]["requestSha256"], digest((source / "request.json").read_bytes()))
@@ -147,6 +147,31 @@ class DawTempoCaptureTest(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, r"Missing capture files: undo\.ostfp, redo-overdub\.wav, tempo\.musicxml"):
             run_capture_adapter(source, output, adapter, timeout=30)
+        self.assertTrue((output / "capture.json").is_file())
+
+    def test_require_evidence_reports_all_omitted_files_in_cli_json(self):
+        source = self.prepare_adapter_input()
+        adapter = self.write_test_adapter(
+            "for name in ('save-trace.json', 'review-proof.json', 'tempo.musicxml'):",
+            "    (output / name).unlink()",
+        )
+        basic_output = self.folder / "basic-capture"
+        basic = run_capture_adapter(source, basic_output, adapter, timeout=30)
+        self.assertNotIn("reportedSaveTrace", basic)
+        self.assertNotIn("reviewProof", basic)
+
+        output = self.folder / "evidence-capture"
+        script = Path(__file__).with_name("check_daw_tempo_capture.py")
+        result = subprocess.run(
+            [sys.executable, str(script), "run-adapter", str(source), str(output), "--adapter", str(adapter),
+             "--require-evidence", "--diagnostics-json", "--timeout", "30"],
+            capture_output=True,
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stdout, b"")
+        diagnostic = json.loads(result.stderr)
+        self.assertEqual(diagnostic["code"], "capture-files-missing")
+        self.assertEqual(diagnostic["missingFiles"], ["save-trace.json", "review-proof.json", "tempo.musicxml"])
         self.assertTrue((output / "capture.json").is_file())
 
     def test_reports_adapter_timeout_and_nonzero_exit(self):

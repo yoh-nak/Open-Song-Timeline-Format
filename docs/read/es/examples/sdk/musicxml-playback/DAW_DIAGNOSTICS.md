@@ -50,3 +50,24 @@ python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify tempo-di
 Este caso finaliza con el código 2 y escribe un solo objeto JSON en la salida de errores. Sus campos identifican la revisión de deshacer rechazada. Compare `expected` y `observed` antes de volver a ejecutar el adaptador.
 
 Para otro error, como `stem-pcm-mismatch` , el campo `frame` indica el primer fotograma que supera la tolerancia. Si toda la pista exportada coincide con otra salida de referencia, `referenceMatches` contiene los nombres de las salidas coincidentes. Pueden aparecer varios nombres si el guardado de otro editor y la operación de deshacer producen el mismo audio.
+
+<a id="require-adapter-evidence"></a>
+
+<a id="require-evidence-from-a-daw-adapter"></a>
+## Exigir evidencias al adaptador de DAW
+
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py prepare tempo-input-48k --sample-rate 48000
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py run-adapter tempo-input-48k daw-capture \
+  --adapter ./my-daw-adapter.py --require-evidence --diagnostics-json
+```
+
+Use esta opción cuando la prueba deba verificar el conflicto de guardado, la operación de deshacer y las dos aprobaciones de temporización, además del audio.
+
+| Archivo obligatorio | Evidencia que contiene |
+| --- | --- |
+| `save-trace.json` | Revisiones de guardado, conflicto, deshacer y rehacer |
+| `review-proof.json` | Aprobación de la temporización antes y después del conflicto |
+| `tempo.musicxml` | MusicXML original utilizado para la aprobación |
+
+Los archivos que faltan se indican juntos. El directorio de salida se conserva para su revisión. El modo predeterminado verifica la evidencia si se proporciona. También acepta una captura que incluya solo los archivos OSTFP y WAV requeridos y los metadatos de captura.

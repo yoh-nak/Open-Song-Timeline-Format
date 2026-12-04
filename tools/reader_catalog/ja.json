@@ -2772,5 +2772,13 @@
   "gives the first frame outside tolerance. If the entire stem matches another reference output,": "に許容範囲を初めて外れたフレームが入ります。チャンネル別WAVの全区間が別の参照出力と一致すると、",
   "names the matching outputs. Several names can appear when a peer save and Undo produce identical audio.": "に、一致した出力名が入ります。他の編集者の保存とUndoの出音が同じなら、複数の名前が入ることがあります。",
   "Capture defect": "取得データの問題",
-  "Run the commands from the repository root with the checkout's Python SDK available. In an activated virtual environment, use the editable install below.": "このリポジトリのPython SDKを使い、リポジトリのルートで実行します。仮想環境を有効にしてから、下のコマンドで開発用SDKをインストールします。"
+  "Run the commands from the repository root with the checkout's Python SDK available. In an activated virtual environment, use the editable install below.": "このリポジトリのPython SDKを使い、リポジトリのルートで実行します。仮想環境を有効にしてから、下のコマンドで開発用SDKをインストールします。",
+  "Evidence it contains": "記録内容",
+  "Exact MusicXML input used in the approval": "承認に使った元のMusicXML",
+  "Missing files are reported together. The output directory is retained for inspection. The default mode verifies the evidence files if supplied and also accepts a capture containing only the required OSTFP and WAV files and its capture metadata.": "不足しているファイルはまとめて表示されます。確認に使えるよう、出力フォルダは残ります。既定では提出された証跡を照合します。必須のOSTFP、WAV、取得メタデータがそろっていれば、証跡ファイルを省略できます。",
+  "Require evidence from a DAW adapter": "DAWアダプターの証跡を必須にする",
+  "Required file": "必須ファイル",
+  "Save, conflict, Undo and Redo revisions": "保存、保存競合、Undo、Redoの改訂履歴",
+  "Timing approval before and after the conflict": "競合前と競合後のタイミング承認記録",
+  "Use this option when your test must verify the save conflict, Undo and the two timing approvals as well as the audio.": "出音に加えて、保存競合、Undo、競合前後のタイミング承認を確認する試験で、このオプションを使います。"
 }

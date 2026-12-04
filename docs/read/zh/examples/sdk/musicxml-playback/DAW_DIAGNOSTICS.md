@@ -50,3 +50,24 @@ python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify tempo-di
 此用例以状态码 2 退出，并向标准错误输出写入一个 JSON 对象。字段会指明被拒绝的撤销修订。请先比较 `expected` 和 `observed` ，再重新运行适配器。
 
 遇到另一类错误 `stem-pcm-mismatch` 时， `frame` 给出第一个超出容差的帧。如果整个通道 WAV 与另一份参考输出匹配， `referenceMatches` 会列出匹配的输出名称。如果另一位编辑者的保存结果和撤销结果音频相同，则可能出现多个名称。
+
+<a id="require-adapter-evidence"></a>
+
+<a id="require-evidence-from-a-daw-adapter"></a>
+## 要求 DAW 适配器提供验证记录
+
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py prepare tempo-input-48k --sample-rate 48000
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py run-adapter tempo-input-48k daw-capture \
+  --adapter ./my-daw-adapter.py --require-evidence --diagnostics-json
+```
+
+如果测试除了音频之外，还必须验证保存冲突、撤销以及冲突前后的两份时序确认，请使用此选项。
+
+| 必需文件 | 记录内容 |
+| --- | --- |
+| `save-trace.json` | 保存、冲突、撤销和重做的修订记录 |
+| `review-proof.json` | 冲突前后的时序确认记录 |
+| `tempo.musicxml` | 审批时使用的原始 MusicXML |
+
+缺少的文件会一并报告，输出目录会保留以供检查。默认模式会验证已提交的证据文件，也接受仅含必需的 OSTFP、WAV 文件和采集元数据的结果。

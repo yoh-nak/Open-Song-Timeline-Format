@@ -602,6 +602,8 @@ The default timeout is 900 seconds. Use `--timeout SECONDS` to change it. The re
 
 If an adapter exits successfully with an incomplete set, the error lists all missing files. For a timeout or a nonzero exit status, the runner reports the failure and keeps any files written to the output directory.
 
+[Require save and timing evidence from the adapter](DAW_DIAGNOSTICS.md#require-adapter-evidence)
+
 書き出しが途中までの場合は、不足しているファイル名をまとめて表示します。時間切れや異常終了でも、書き出されたファイルは出力先に残ります。
 
 <a id="capture-mismatch-diagnostics"></a>

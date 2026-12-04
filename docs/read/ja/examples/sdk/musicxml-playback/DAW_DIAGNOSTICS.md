@@ -50,3 +50,24 @@ python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify tempo-di
 この例は終了コード2を返し、標準エラーにJSONオブジェクトを1つ出力します。拒否されたUndoが使った改訂番号を確認できます。まず `expected` そして、 `observed` を比較してから、アダプターを再実行します。
 
 別の診断コード `stem-pcm-mismatch` の場合は、 `frame` に許容範囲を初めて外れたフレームが入ります。チャンネル別WAVの全区間が別の参照出力と一致すると、 `referenceMatches` に、一致した出力名が入ります。他の編集者の保存とUndoの出音が同じなら、複数の名前が入ることがあります。
+
+<a id="require-adapter-evidence"></a>
+
+<a id="require-evidence-from-a-daw-adapter"></a>
+## DAWアダプターの証跡を必須にする
+
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py prepare tempo-input-48k --sample-rate 48000
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py run-adapter tempo-input-48k daw-capture \
+  --adapter ./my-daw-adapter.py --require-evidence --diagnostics-json
+```
+
+出音に加えて、保存競合、Undo、競合前後のタイミング承認を確認する試験で、このオプションを使います。
+
+| 必須ファイル | 記録内容 |
+| --- | --- |
+| `save-trace.json` | 保存、保存競合、Undo、Redoの改訂履歴 |
+| `review-proof.json` | 競合前と競合後のタイミング承認記録 |
+| `tempo.musicxml` | 承認に使った元のMusicXML |
+
+不足しているファイルはまとめて表示されます。確認に使えるよう、出力フォルダは残ります。既定では提出された証跡を照合します。必須のOSTFP、WAV、取得メタデータがそろっていれば、証跡ファイルを省略できます。

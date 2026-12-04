@@ -11458,5 +11458,13 @@
   "gives the first frame outside tolerance. If the entire stem matches another reference output,": "indica el primer fotograma que supera la tolerancia. Si toda la pista exportada coincide con otra salida de referencia,",
   "names the matching outputs. Several names can appear when a peer save and Undo produce identical audio.": "contiene los nombres de las salidas coincidentes. Pueden aparecer varios nombres si el guardado de otro editor y la operación de deshacer producen el mismo audio.",
   "Capture defect": "Defecto de captura",
-  "Run the commands from the repository root with the checkout's Python SDK available. In an activated virtual environment, use the editable install below.": "Ejecute los comandos desde la raíz del repositorio con el SDK de Python de esta copia. Active un entorno virtual y use la instalación editable que aparece abajo."
+  "Run the commands from the repository root with the checkout's Python SDK available. In an activated virtual environment, use the editable install below.": "Ejecute los comandos desde la raíz del repositorio con el SDK de Python de esta copia. Active un entorno virtual y use la instalación editable que aparece abajo.",
+  "Evidence it contains": "Evidencia que contiene",
+  "Exact MusicXML input used in the approval": "MusicXML original utilizado para la aprobación",
+  "Missing files are reported together. The output directory is retained for inspection. The default mode verifies the evidence files if supplied and also accepts a capture containing only the required OSTFP and WAV files and its capture metadata.": "Los archivos que faltan se indican juntos. El directorio de salida se conserva para su revisión. El modo predeterminado verifica la evidencia si se proporciona. También acepta una captura que incluya solo los archivos OSTFP y WAV requeridos y los metadatos de captura.",
+  "Require evidence from a DAW adapter": "Exigir evidencias al adaptador de DAW",
+  "Required file": "Archivo obligatorio",
+  "Save, conflict, Undo and Redo revisions": "Revisiones de guardado, conflicto, deshacer y rehacer",
+  "Timing approval before and after the conflict": "Aprobación de la temporización antes y después del conflicto",
+  "Use this option when your test must verify the save conflict, Undo and the two timing approvals as well as the audio.": "Use esta opción cuando la prueba deba verificar el conflicto de guardado, la operación de deshacer y las dos aprobaciones de temporización, además del audio."
 }

@@ -43,3 +43,23 @@ python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify tempo-di
 This case exits with status 2 and writes a single JSON object to standard error. The fields identify the rejected Undo revision. Compare `expected` and `observed` before rerunning the adapter.
 
 For a different `stem-pcm-mismatch` error, `frame` gives the first frame outside tolerance. If the entire stem matches another reference output, `referenceMatches` names the matching outputs. Several names can appear when a peer save and Undo produce identical audio.
+
+<a id="require-adapter-evidence"></a>
+
+## Require evidence from a DAW adapter
+
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py prepare tempo-input-48k --sample-rate 48000
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py run-adapter tempo-input-48k daw-capture \
+  --adapter ./my-daw-adapter.py --require-evidence --diagnostics-json
+```
+
+Use this option when your test must verify the save conflict, Undo and the two timing approvals as well as the audio.
+
+| Required file | Evidence it contains |
+| --- | --- |
+| `save-trace.json` | Save, conflict, Undo and Redo revisions |
+| `review-proof.json` | Timing approval before and after the conflict |
+| `tempo.musicxml` | Exact MusicXML input used in the approval |
+
+Missing files are reported together. The output directory is retained for inspection. The default mode verifies the evidence files if supplied and also accepts a capture containing only the required OSTFP and WAV files and its capture metadata.

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## DAWアダプターの保存・タイミング証跡を必須にできるようにした
+
+developの3e33d1b3から、`run-adapter --require-evidence` で保存履歴、競合前後のタイミング承認記録、元のMusicXMLを要求できるようにした。提出された記録は保存したOSTFPと照合され、不足ファイルの名前はJSONにまとめて返る。出音のみを確認する従来の呼び出しでは、証跡は引き続き任意。両方の経路を含むMusicXML関連82テストがローカルで通過し、4言語ガイドのコマンドと参照先を確認した。前回のGitHub Actions実行47235036012では6つのDAW診断が通過し、Ubuntu配布は未翻訳の資料チェックで停止した。独立DAWの出力は未検証で、正式リリースは保留。 [証跡を必須にする手順](../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md#require-adapter-evidence)
+
 ## DAWの書き出し診断を4言語で案内
 
 developの28e45e31を対象にした実行47233073116では、DAW診断、WindowsとmacOSの配布検証、UbuntuとmacOSのネイティブ検証が成功した。Ubuntuの配布検証は多言語資料のチェックで停止した。DAW診断を独立した4言語のガイドにし、6例の操作手順とエラーコードの対応を追加した。ローカルでも6例が通過し、古いUndoの例が終了コード2と改訂番号3・2を返すことを確認した。次は `tools/render_reader_editions.py collect` のファイル別レポートでMusicXML全体の翻訳を区分し、数値、サンプル位置、用語を原文と照合する。独立DAWの出力は未検証で、正式リリースは保留。 [4言語の診断ガイド](../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md) · [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47233073116)
