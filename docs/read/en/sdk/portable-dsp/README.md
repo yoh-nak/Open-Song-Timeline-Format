@@ -169,6 +169,32 @@ Process interleaved Float32 frames in place. The delay carries history across ca
 
 Reset clears history and preserves the configuration. Call reset outside the audio callback and serialize all access to an instance. The host supplies zero input to read the tail and decides where to route the delayed signal.
 
+## Process separate channel buffers
+
+```cpp
+#include <portable_dsp/gain.hpp>
+
+portable_dsp::GainSmoother smoother;
+float left[] = {1.0f, 1.0f};
+float right[] = {-1.0f, -1.0f};
+float* channels[] = {left, right};
+const portable_dsp::GainRampEvent fade{0, 0.0f, 2};
+if (!smoother.process_planar(channels, 2, 2, &fade, 1)) {
+    return 1;
+}
+// left: {0.5, 0.0}; right: {-0.5, 0.0}
+```
+
+```mermaid
+flowchart LR
+    L["L · 1 | 1"] --> G["process_planar"] --> LO["L · 0.5 | 0"]
+    R["R · −1 | −1"] --> G --> RO["R · −0.5 | 0"]
+```
+
+Pass one writable Float32 array per channel. Each array holds the same number of frames and the arrays must not overlap. A null channel pointer in a nonempty block fails before audio or processing state changes. A zero-length block can use a null channel array.
+
+Both the gain smoother and the delay share state across buffer layouts. Use the same channel order if you switch layouts between blocks. The delay also requires the channel count from prepare. The calls work in place without allocating or repacking the audio.
+
 ## Compatibility and distribution
 
 The API is a source preview. Build the library with the consumer's compiler and runtime. The C++ ABI and floating-point results across toolchains are outside the preview guarantee. Rebuild consumers when the API changes and keep a commit identifier with any distributed build.

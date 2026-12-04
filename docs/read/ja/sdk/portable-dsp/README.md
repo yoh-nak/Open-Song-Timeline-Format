@@ -177,6 +177,33 @@ flowchart LR
 
 リセットは履歴を無音にし、設定は維持します。音声コールバックの外でリセットし、同じインスタンスへのアクセスは直列化します。遅延の末尾を取り出すにはホストがゼロを入力し、遅延後の信号をどこに送るかもホストが決めます。
 
+<a id="process-separate-channel-buffers"></a>
+## チャンネルごとに分かれたバッファーを処理する
+
+```cpp
+#include <portable_dsp/gain.hpp>
+
+portable_dsp::GainSmoother smoother;
+float left[] = {1.0f, 1.0f};
+float right[] = {-1.0f, -1.0f};
+float* channels[] = {left, right};
+const portable_dsp::GainRampEvent fade{0, 0.0f, 2};
+if (!smoother.process_planar(channels, 2, 2, &fade, 1)) {
+    return 1;
+}
+// left: {0.5, 0.0}; right: {-0.5, 0.0}
+```
+
+```mermaid
+flowchart LR
+    L["L · 1 | 1"] --> G["process_planar"] --> LO["L · 0.5 | 0"]
+    R["R · −1 | −1"] --> G --> RO["R · −0.5 | 0"]
+```
+
+チャンネルごとに書き込み可能なFloat32配列を1つ渡します。各配列のフレーム数は同じにし、メモリ領域は重ねないでください。空でないブロックにnullのチャンネルポインタがある場合は、音声や処理状態を変更する前に失敗します。長さが0のブロックではチャンネル配列をnullにできます。
+
+スムーサーとディレイは、バッファーの並べ方を切り替えても処理状態を引き継ぎます。ブロック間で並べ方を切り替える場合は、チャンネルの順番をそろえてください。ディレイのチャンネル数は準備時の設定と一致させます。音声の並べ替えやメモリの確保を行わず、渡された配列の上で処理します。
+
 <a id="compatibility-and-distribution"></a>
 ## 互換性と配布
 

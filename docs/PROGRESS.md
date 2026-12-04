@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPでチャンネル別の音声バッファーを処理
+
+developの2b5abe32から、`GainSmoother` と `Delay` は `process_planar` でチャンネルごとのFloat32配列を直接処理する。ゲイン変化と遅延の出力は、従来のインターリーブ処理とサンプル単位で一致した。途中でバッファー形式を切り替えても処理状態は維持される。nullチャンネル、範囲外のイベント、ディレイのチャンネル数不一致を拒否した後も音声と処理状態は維持された。Windowsでライブラリの4テストとインストール済みライブラリを使う独立C++アプリが通過した。前回のGitHub Actions実行47243500937ではUbuntu上の単体Portable DSPジョブが成功した。実プラグインホストと実時間性能は未検証で、正式リリースは保留。 [チャンネル別バッファーの使い方](../sdk/portable-dsp/README.md#process-separate-channel-buffers)
+
 ## Portable DSPでシーク直後のゲインを復元
 
 developの8bef4aa9から、`GainTimeline::restore_before` で、再生を再開するフレームの直前のスムーサー状態を復元できる。音声の再処理は不要で、それ以前の予定点だけを処理する。シーク先と同じ位置のイベントは通常のブロック処理に残る。Windowsで、14フレームの各位置から再開した出力が連続再生と一致した。ランプの途中、再指定の境界、64ビット上限、初期ゲインの不正値も検査した。ライブラリの3テスト、インストール済みライブラリを使う独立アプリ、4言語ガイドの生成チェックが通過。実プラグインホストでの動作と実時間性能は未検証で、正式リリースは保留。 [シーク後のゲイン](../sdk/portable-dsp/README.md#restore-gain-after-a-seek)

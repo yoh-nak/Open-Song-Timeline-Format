@@ -177,6 +177,33 @@ Procese tramas Float32 entrelazadas en el mismo búfer. El retardo conserva el h
 
 El reinicio borra el historial y mantiene la configuración. Reinicie fuera de la función de audio y serialice el acceso a la instancia. El anfitrión suministra ceros para leer la cola y decide adónde enviar la señal retardada.
 
+<a id="process-separate-channel-buffers"></a>
+## Procesar búferes separados por canal
+
+```cpp
+#include <portable_dsp/gain.hpp>
+
+portable_dsp::GainSmoother smoother;
+float left[] = {1.0f, 1.0f};
+float right[] = {-1.0f, -1.0f};
+float* channels[] = {left, right};
+const portable_dsp::GainRampEvent fade{0, 0.0f, 2};
+if (!smoother.process_planar(channels, 2, 2, &fade, 1)) {
+    return 1;
+}
+// left: {0.5, 0.0}; right: {-0.5, 0.0}
+```
+
+```mermaid
+flowchart LR
+    L["L · 1 | 1"] --> G["process_planar"] --> LO["L · 0.5 | 0"]
+    R["R · −1 | −1"] --> G --> RO["R · −0.5 | 0"]
+```
+
+Pase un búfer Float32 de escritura por canal. Todos deben contener la misma cantidad de tramas y sus regiones de memoria deben ser disjuntas. Un puntero de canal nulo con un bloque no vacío se rechaza antes de modificar el audio o el estado. Un bloque vacío admite un puntero nulo para el arreglo de canales.
+
+El suavizador de ganancia y el retardo conservan su estado al cambiar la disposición de los búferes. Mantenga el orden de canales si cambia entre bloques. El retardo también requiere el número de canales usado al prepararlo. Las llamadas actúan sobre los búferes originales sin asignar memoria ni reorganizar el audio.
+
 <a id="compatibility-and-distribution"></a>
 ## Compatibilidad y distribución
 

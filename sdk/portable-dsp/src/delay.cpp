@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: MIT
 #include <portable_dsp/delay.hpp>
 
+#include "audio_block.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <utility>
 
 namespace portable_dsp {
 
@@ -32,16 +35,31 @@ bool Delay::process(float* interleaved, std::size_t frames) noexcept {
     if (history_.empty() || frames > max_block_frames_ || (interleaved == nullptr && frames != 0)) {
         return false;
     }
-    const auto samples = frames * channels_;
-    for (std::size_t index = 0; index < samples; ++index) {
-        const float input = interleaved[index];
-        interleaved[index] = history_[cursor_];
-        history_[cursor_] = input;
-        if (++cursor_ == history_.size()) {
+    process_block(detail::InterleavedBlock{interleaved, channels_}, frames);
+    return true;
+}
+
+bool Delay::process_planar(float* const* channel_buffers, std::size_t frames, std::size_t channels) noexcept {
+    const detail::PlanarBlock block{channel_buffers, channels};
+    if (history_.empty() || frames > max_block_frames_ || channels != channels_ || !block.has_buffers(frames)) {
+        return false;
+    }
+    process_block(block, frames);
+    return true;
+}
+
+template <typename Block>
+void Delay::process_block(Block block, std::size_t frames) noexcept {
+    for (std::size_t frame = 0; frame < frames; ++frame) {
+        for (std::size_t channel = 0; channel < channels_; ++channel) {
+            auto& sample = block.sample(frame, channel);
+            std::swap(sample, history_[cursor_ + channel]);
+        }
+        cursor_ += channels_;
+        if (cursor_ == history_.size()) {
             cursor_ = 0;
         }
     }
-    return true;
 }
 
 }  // namespace portable_dsp

@@ -12,7 +12,7 @@ struct ProcessSpec {
     std::size_t channels;
 };
 
-// A fixed causal delay for interleaved Float32 samples. One instance owns one
+// A fixed causal delay for Float32 samples. One instance owns one
 // stream. Serialize all calls to an instance on the host side.
 class Delay final {
 public:
@@ -33,7 +33,14 @@ public:
     // advancing history. A prepared stream accepts an empty null block.
     bool process(float* interleaved, std::size_t frames) noexcept;
 
+    // Same delay state with one writable, nonoverlapping buffer per channel.
+    // The channel count must match prepare. Empty blocks permit null buffers.
+    bool process_planar(float* const* channel_buffers, std::size_t frames, std::size_t channels) noexcept;
+
 private:
+    template <typename Block>
+    void process_block(Block block, std::size_t frames) noexcept;
+
     std::vector<float> history_;
     std::size_t max_block_frames_{};
     std::size_t channels_{};

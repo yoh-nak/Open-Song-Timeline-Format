@@ -51,5 +51,13 @@ int main() {
         after_seek != std::array<float, 4>{0.5f, -0.5f, 0.25f, -0.25f}) {
         return 8;
     }
+    std::array<float, 2> left{1, 1};
+    std::array<float, 2> right{-1, -1};
+    std::array<float*, 2> channels{left.data(), right.data()};
+    if (!timeline.restore_before(48001, 1.0f, smoother) ||
+        !smoother.process_planar(channels.data(), 2, 2, nullptr, 0) ||
+        left != std::array<float, 2>{0.5f, 0.25f} || right != std::array<float, 2>{-0.5f, -0.25f}) {
+        return 9;
+    }
     return 0;
 }

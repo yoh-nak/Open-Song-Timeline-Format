@@ -177,6 +177,33 @@ flowchart LR
 
 重置操作清空历史并保留配置。请在音频回调之外重置，并按顺序访问同一个实例。宿主可输入零值以读出尾部信号，并自行决定延迟信号的路由。
 
+<a id="process-separate-channel-buffers"></a>
+## 处理分声道缓冲区
+
+```cpp
+#include <portable_dsp/gain.hpp>
+
+portable_dsp::GainSmoother smoother;
+float left[] = {1.0f, 1.0f};
+float right[] = {-1.0f, -1.0f};
+float* channels[] = {left, right};
+const portable_dsp::GainRampEvent fade{0, 0.0f, 2};
+if (!smoother.process_planar(channels, 2, 2, &fade, 1)) {
+    return 1;
+}
+// left: {0.5, 0.0}; right: {-0.5, 0.0}
+```
+
+```mermaid
+flowchart LR
+    L["L · 1 | 1"] --> G["process_planar"] --> LO["L · 0.5 | 0"]
+    R["R · −1 | −1"] --> G --> RO["R · −0.5 | 0"]
+```
+
+每个声道传入一个可写 Float32 数组。各数组包含相同的帧数，且内存区域不得重叠。非空块中存在空声道指针时，会在修改音频或处理状态前返回失败。空块可以使用空的声道数组指针。
+
+增益平滑器和延迟在不同缓冲区布局之间共享处理状态。如果在块之间切换布局，请保持声道顺序一致。延迟的声道数还必须与准备时的设置相同。处理会在原缓冲区中完成，无需分配内存或重新排列音频。
+
 <a id="compatibility-and-distribution"></a>
 ## 兼容性与分发
 

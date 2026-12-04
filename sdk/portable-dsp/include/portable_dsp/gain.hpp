@@ -35,7 +35,7 @@ struct GainRampEvent {
     std::size_t ramp_frames;
 };
 
-// Linear-amplitude gain automation for one interleaved stream. Serialize all
+// Linear-amplitude gain automation for one stream. Serialize all
 // calls to an instance. A new instance starts at unity gain.
 class GainSmoother final {
 public:
@@ -54,12 +54,21 @@ public:
     bool process(float* interleaved, std::size_t frames, std::size_t channels,
                  const GainRampEvent* events, std::size_t event_count) noexcept;
 
+    // Same event and state rules with one writable, nonoverlapping buffer per
+    // channel. Each buffer has frames samples. Empty blocks permit null buffers.
+    bool process_planar(float* const* channel_buffers, std::size_t frames, std::size_t channels,
+                        const GainRampEvent* events, std::size_t event_count) noexcept;
+
 private:
     friend class GainTimeline;
 
     void start_ramp(float target, std::size_t frames) noexcept;
     void advance(std::uint64_t frames) noexcept;
-    void apply(float* interleaved, std::size_t frames, std::size_t channels) noexcept;
+    template <typename Block>
+    void apply(Block block, std::size_t first_frame, std::size_t frames) noexcept;
+    template <typename Block>
+    void process_block(Block block, std::size_t frames, const GainRampEvent* events,
+                       std::size_t event_count) noexcept;
 
     float current_{1.0f};
     float origin_{1.0f};
