@@ -333,6 +333,34 @@ portable_dsp_wav_extract
 
 ローカルMCPサーバーは `portable_dsp_wav_normalize` を、実行ファイルが対応している場合に公開します。どちらのアダプターも、設定した音声フォルダー内のWAVファイル名を受け取り、新しいファイル名を `artifact` に、実測したレベルを `audioResult`に入れて返します。目標値が無効な場合は `invalid_target_peak`を返します。出力先がすでに存在する場合は `output_open` を返し、既存ファイルの内容を保持します。
 
+<a id="compare-levels-after-normalization"></a>
+### 正規化の前後でレベルを比較
+
+MCPの例を再現するには、設定した音声フォルダーに次の4フレームのステレオWAVを作ります。出力先には未使用のファイル名を指定します。
+
+```python
+import struct
+import wave
+
+with wave.open("normalize-source.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<8h", 16384, -32768, -16384, 0, 0, 0, 0, 0))
+```
+
+ローカルMCP接続を初期化したら、最初のツール呼び出しに次のパラメーターを渡します。
+
+```json
+{"name":"portable_dsp_wav_normalize","arguments":{"source":"normalize-source.wav","destination":"normalized.wav","targetPeakLinear":0.5}}
+```
+
+処理に成功したら、構造化された結果から出力ファイル名を読み取り、比較の2番目の入力に指定します。この例では2フレームごとにピークを比較し、ファイル全体のRMSレベルも取得します。
+
+```json
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"normalize-source.wav","after":"normalized.wav","framesPerWindow":2,"includeRms":true}}
+```
+
+最初の区間では、左チャンネルのピークが0.5から0.25に、右チャンネルが1から0.5に下がります。2番目の区間は無音です。ファイル全体のRMSレベルは左右とも半分になります。
+
 <a id="apply-gain-to-a-block"></a>
 ## ブロックにゲインを適用
 

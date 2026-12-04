@@ -205,12 +205,33 @@ async def check_protocol(executable, directory):
             "targetPeakLinear": 0.5, "sourcePeakLinear": 1, "outputPeakLinear": 0.5,
             "linearGain": 0.5, "clippedSamples": 0,
         }
-        output_path = directory / arguments["destination"]
+        artifact_name = payload["artifact"]["name"]
+        output_path = directory / artifact_name
         with wave.open(str(output_path), "rb") as stream:
             assert stream.getparams()[:4] == (2, 2, 48000, 4)
             assert stream.readframes(4) == struct.pack("<8h", 8192, -16384, -8192, 0, 0, 0, 0, 0)
         output_bytes = output_path.read_bytes()
-        refused = await exchange(process, "tools/call", call, 19)
+        comparison = await exchange(process, "tools/call", {
+            "name": compare_tool["name"],
+            "arguments": {
+                "before": source.name, "after": artifact_name, "framesPerWindow": 2, "includeRms": True,
+            },
+        }, 19)
+        assert not comparison.get("isError")
+        levels = comparison["structuredContent"]
+        compare_schema.validate(levels)
+        assert levels["windows"] == [
+            {"startFrame": 0, "frames": 2, "beforePeakLinear": [0.5, 1], "afterPeakLinear": [0.25, 0.5],
+             "peakDeltaLinear": [-0.25, -0.5]},
+            {"startFrame": 2, "frames": 2, "beforePeakLinear": [0, 0], "afterPeakLinear": [0, 0],
+             "peakDeltaLinear": [0, 0]},
+        ]
+        for channel, expected_rms in enumerate((math.sqrt(0.125), 0.5)):
+            assert math.isclose(levels["beforeRmsLinear"][channel], expected_rms, rel_tol=1e-15)
+            assert math.isclose(levels["afterRmsLinear"][channel], expected_rms / 2, rel_tol=1e-15)
+            assert math.isclose(levels["rmsDeltaLinear"][channel], -expected_rms / 2, rel_tol=1e-15)
+        assert output_path.read_bytes() == output_bytes
+        refused = await exchange(process, "tools/call", call, 20)
         assert refused["isError"] and refused["structuredContent"] == {"errorVersion": 1, "code": "output_open"}
         assert output_path.read_bytes() == output_bytes
         assert source.read_bytes() == original_source

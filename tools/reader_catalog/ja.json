@@ -1,4 +1,9 @@
 {
+  "After initializing the local MCP connection, send these parameters for the first tool call.": "ローカルMCP接続を初期化したら、最初のツール呼び出しに次のパラメーターを渡します。",
+  "Compare levels after normalization": "正規化の前後でレベルを比較",
+  "In the first window, the left peak drops from 0.5 to 0.25 and the right peak from 1 to 0.5. The second window stays silent. The whole-file RMS levels are halved on both channels.": "最初の区間では、左チャンネルのピークが0.5から0.25に、右チャンネルが1から0.5に下がります。2番目の区間は無音です。ファイル全体のRMSレベルは左右とも半分になります。",
+  "On success, read the returned file name from the structured result and use it as the comparison's second input. In this example the second call uses two frames per window and requests RMS levels over the full file.": "処理に成功したら、構造化された結果から出力ファイル名を読み取り、比較の2番目の入力に指定します。この例では2フレームごとにピークを比較し、ファイル全体のRMSレベルも取得します。",
+  "To reproduce the MCP example, create this four-frame stereo WAV in the configured audio directory. Keep the destination name unused.": "MCPの例を再現するには、設定した音声フォルダーに次の4フレームのステレオWAVを作ります。出力先には未使用のファイル名を指定します。",
   ". An existing destination returns": "を返します。出力先がすでに存在する場合は",
   ". An invalid target returns": "に入れて返します。目標値が無効な場合は",
   "For the local JSON adapter, send": "ローカルJSONアダプターには",

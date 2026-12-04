@@ -319,6 +319,33 @@ For the local JSON adapter, send `describe_normalization` to read the input sche
 
 The local MCP server advertises `portable_dsp_wav_normalize` when the executable supports it. Both adapters take WAV names within the configured audio directory and return the new file name in `artifact` and measured levels in `audioResult`. An invalid target returns `invalid_target_peak`. An existing destination returns `output_open` and keeps its original contents.
 
+### Compare levels after normalization
+
+To reproduce the MCP example, create this four-frame stereo WAV in the configured audio directory. Keep the destination name unused.
+
+```python
+import struct
+import wave
+
+with wave.open("normalize-source.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<8h", 16384, -32768, -16384, 0, 0, 0, 0, 0))
+```
+
+After initializing the local MCP connection, send these parameters for the first tool call.
+
+```json
+{"name":"portable_dsp_wav_normalize","arguments":{"source":"normalize-source.wav","destination":"normalized.wav","targetPeakLinear":0.5}}
+```
+
+On success, read the returned file name from the structured result and use it as the comparison's second input. In this example the second call uses two frames per window and requests RMS levels over the full file.
+
+```json
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"normalize-source.wav","after":"normalized.wav","framesPerWindow":2,"includeRms":true}}
+```
+
+In the first window, the left peak drops from 0.5 to 0.25 and the right peak from 1 to 0.5. The second window stays silent. The whole-file RMS levels are halved on both channels.
+
 ## Apply gain to a block
 
 ```cpp

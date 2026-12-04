@@ -333,6 +333,34 @@ En el adaptador JSON local, envía `describe_normalization` para consultar el es
 
 El servidor MCP local publica `portable_dsp_wav_normalize` si el ejecutable admite esta operación. Ambos adaptadores aceptan nombres de archivos WAV del directorio de audio configurado y devuelven el nombre del archivo nuevo en `artifact` y los niveles medidos en `audioResult`. Si el objetivo no es válido, se devuelve `invalid_target_peak`. Si el destino ya existe, se devuelve `output_open` y se conserva el contenido original.
 
+<a id="compare-levels-after-normalization"></a>
+### Comparar los niveles tras la normalización
+
+Para reproducir el ejemplo de MCP, crea este WAV estéreo de cuatro fotogramas en el directorio de audio configurado. Usa un nombre de destino que todavía no exista.
+
+```python
+import struct
+import wave
+
+with wave.open("normalize-source.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<8h", 16384, -32768, -16384, 0, 0, 0, 0, 0))
+```
+
+Después de inicializar la conexión MCP local, envía estos parámetros en la primera llamada a la herramienta.
+
+```json
+{"name":"portable_dsp_wav_normalize","arguments":{"source":"normalize-source.wav","destination":"normalized.wav","targetPeakLinear":0.5}}
+```
+
+Si la llamada tiene éxito, toma el nombre del archivo del resultado estructurado y úsalo como segunda entrada de la comparación. En este ejemplo, la segunda llamada usa dos fotogramas por ventana y solicita los niveles RMS del archivo completo.
+
+```json
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"normalize-source.wav","after":"normalized.wav","framesPerWindow":2,"includeRms":true}}
+```
+
+En la primera ventana, el pico izquierdo baja de 0.5 a 0.25 y el derecho de 1 a 0.5. La segunda ventana sigue en silencio. Los niveles RMS del archivo completo se reducen a la mitad en ambos canales.
+
 <a id="apply-gain-to-a-block"></a>
 ## Aplicar ganancia a un bloque
 

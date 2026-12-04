@@ -1,4 +1,9 @@
 {
+  "After initializing the local MCP connection, send these parameters for the first tool call.": "初始化本地 MCP 连接后，请在第一次工具调用中传入以下参数。",
+  "Compare levels after normalization": "比较归一化前后的电平",
+  "In the first window, the left peak drops from 0.5 to 0.25 and the right peak from 1 to 0.5. The second window stays silent. The whole-file RMS levels are halved on both channels.": "在第一个窗口中，左声道峰值从 0.5 降至 0.25，右声道峰值从 1 降至 0.5。第二个窗口保持静音。两个声道在整个文件中的 RMS 电平都减半。",
+  "On success, read the returned file name from the structured result and use it as the comparison's second input. In this example the second call uses two frames per window and requests RMS levels over the full file.": "调用成功后，从结构化结果中读取返回的文件名，将其用作比较的第二个输入。本例的第二次调用每两个采样帧比较一次峰值，并请求整个文件的 RMS 电平。",
+  "To reproduce the MCP example, create this four-frame stereo WAV in the configured audio directory. Keep the destination name unused.": "要复现此 MCP 示例，请在所配置的音频目录中创建下面这个包含四个采样帧的立体声 WAV 文件。请使用尚未占用的输出文件名。",
   ". An existing destination returns": "。如果目标文件已存在，则返回",
   ". An invalid target returns": "中。如果目标峰值无效，则返回",
   "For the local JSON adapter, send": "对于本地 JSON 适配器，发送",

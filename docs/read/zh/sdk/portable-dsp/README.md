@@ -333,6 +333,34 @@ portable_dsp_wav_extract
 
 本地 MCP 服务器会发布 `portable_dsp_wav_normalize` （需要可执行文件支持此操作）。两个适配器都接收所配置音频目录中的 WAV 文件名，并将新文件名放入 `artifact` 中，并将实测电平放入 `audioResult`中。如果目标峰值无效，则返回 `invalid_target_peak`。如果目标文件已存在，则返回 `output_open` ，并保留现有文件的内容。
 
+<a id="compare-levels-after-normalization"></a>
+### 比较归一化前后的电平
+
+要复现此 MCP 示例，请在所配置的音频目录中创建下面这个包含四个采样帧的立体声 WAV 文件。请使用尚未占用的输出文件名。
+
+```python
+import struct
+import wave
+
+with wave.open("normalize-source.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<8h", 16384, -32768, -16384, 0, 0, 0, 0, 0))
+```
+
+初始化本地 MCP 连接后，请在第一次工具调用中传入以下参数。
+
+```json
+{"name":"portable_dsp_wav_normalize","arguments":{"source":"normalize-source.wav","destination":"normalized.wav","targetPeakLinear":0.5}}
+```
+
+调用成功后，从结构化结果中读取返回的文件名，将其用作比较的第二个输入。本例的第二次调用每两个采样帧比较一次峰值，并请求整个文件的 RMS 电平。
+
+```json
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"normalize-source.wav","after":"normalized.wav","framesPerWindow":2,"includeRms":true}}
+```
+
+在第一个窗口中，左声道峰值从 0.5 降至 0.25，右声道峰值从 1 降至 0.5。第二个窗口保持静音。两个声道在整个文件中的 RMS 电平都减半。
+
 <a id="apply-gain-to-a-block"></a>
 ## 对音频块应用增益
 
