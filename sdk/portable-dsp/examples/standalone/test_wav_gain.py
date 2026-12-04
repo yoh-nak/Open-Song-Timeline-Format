@@ -283,7 +283,7 @@ def check_local_tool(tool, root, descriptor):
     assert "includeStereoWindowSimilarity" not in compare_tool["inputSchema"]["properties"]
     assert compare_tool["inputSchema"]["properties"]["includeWindowDcOffset"]["default"] is False
     assert compare_tool["inputSchema"]["properties"]["includeWindowRms"]["default"] is False
-    assert "includeWindowPcm16Limits" not in compare_tool["inputSchema"]["properties"]
+    assert compare_tool["inputSchema"]["properties"]["includeWindowPcm16Limits"]["default"] is False
     assert "includeWindowPeakFrames" not in compare_tool["inputSchema"]["properties"]
     inputs = {"before": "limits.wav", "after": destination, "framesPerWindow": 1}
     compared = request({"method": "compare", "arguments": inputs})
@@ -306,6 +306,12 @@ def check_local_tool(tool, root, descriptor):
         "beforeDcOffsetLinear": [1 / 32768], "afterDcOffsetLinear": [2 / 32768], "dcOffsetDeltaLinear": [1 / 32768],
     }]
     request({"method": "compare", "arguments": inputs | {"includeWindowDcOffset": 1}}, "invalid_request")
+    zero = [{"negativeSamples": 0, "positiveSamples": 0}]
+    limits = request({"method": "compare", "arguments": inputs | {"includeWindowPcm16Limits": True}})
+    assert limits["windows"] == [compared["windows"][0] | {
+        "beforePcm16Limits": zero, "afterPcm16Limits": zero, "pcm16LimitsDelta": zero,
+    }]
+    request({"method": "compare", "arguments": inputs | {"includeWindowPcm16Limits": 1}}, "invalid_request")
     request({"method": "compare", "arguments": inputs | {"includeRms": 1}}, "invalid_request")
     request({"method": "compare", "arguments": inputs | {"includeDcOffset": True}}, "invalid_request")
     request({"method": "compare", "arguments": inputs | {"after": "../limits.wav"}}, "invalid_audio_name")
@@ -789,7 +795,7 @@ def check_preview_comparison(tool, root, source, original):
     for path, wav in ((before, source), (after, processed)):
         path.write_bytes(subprocess.check_output([
             tool, "--inspect", wav, "4095", "5", "--frames-per-window", "2", "--include-window-rms",
-            "--include-window-dc-offset",
+            "--include-window-dc-offset", "--include-window-pcm16-limits",
         ]))
     subprocess.run([*command, window_json, *options, "--include-window-rms"], check=True)
     result = json.loads(window_json.read_bytes())
@@ -810,6 +816,20 @@ def check_preview_comparison(tool, root, source, original):
         assert window.pop("afterDcOffsetLinear") == [value / 2 for value in expected]
         assert window.pop("dcOffsetDeltaLinear") == [-value / 2 for value in expected]
         assert window == baseline
+    endpoint_json = root / "window-endpoint-comparison.json"
+    subprocess.run([*command, endpoint_json, *options, "--include-window-pcm16-limits"], check=True)
+    endpoint = json.loads(endpoint_json.read_bytes())
+    zeros = [{"negativeSamples": 0, "positiveSamples": 0}] * 2
+    assert endpoint["windows"][0]["pcm16LimitsDelta"] == [
+        zeros[0], {"negativeSamples": -1, "positiveSamples": 0},
+    ]
+    assert endpoint["windows"][1]["pcm16LimitsDelta"] == endpoint["windows"][2]["pcm16LimitsDelta"] == zeros
+    malformed = json.loads(after.read_bytes())
+    malformed["windows"][-1]["pcm16Limits"][0] = {"negativeSamples": 1, "positiveSamples": 1}
+    after.write_text(json.dumps(malformed), encoding="utf-8")
+    invalid = root / "invalid-endpoint-counts.json"
+    failed = subprocess.run([*command, invalid, *options, "--include-window-pcm16-limits"], capture_output=True)
+    assert failed.returncode == 1 and b"PCM16" in failed.stderr and not invalid.exists()
     before.write_bytes(before_bytes)
     after.write_bytes(after_bytes)
     reverse = root / "reverse.json"

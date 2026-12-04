@@ -339,6 +339,49 @@ Source frames    Before RMS (Left, Right)   After RMS (Left, Right)
 
 最后一个窗口仅有一帧。两个声道在该窗口中的 RMS 变化均为 −0.015625。
 
+<a id="compare-pcm16-limit-counts-across-aligned-windows"></a>
+### 比较对齐窗口中的 PCM16 边界计数
+
+用此比较找出增益改变后哪些窗口到达 PCM16 边界的采样有所增减。−32768 和 32767 分开计数，结果按文件的声道顺序排列。带符号差值为处理后计数减去处理前计数。
+
+使用相同的帧范围和窗口大小检查两个 WAV，再用 JSON 模式比较保存的报告。本地 JSON 和 MCP 可在一次请求中测量并比较两个 WAV。
+
+```python
+import struct
+import wave
+
+before = [(-32768, 32767), (0, -32768), (32767, 0), (32766, -32767), (0, 32767)]
+after = [(0, 32767), (32767, -32768), (32767, 32767), (32767, -32768), (0, 32766)]
+for name, frames in (("input.wav", before), ("output.wav", after)):
+    with open(name, "xb") as file, wave.open(file, "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(bytes(3 * 4) + b"".join(struct.pack("<hh", *frame) for frame in frames))
+```
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 3 5 --frames-per-window 2 --include-window-pcm16-limits > before.json
+./example-build/portable_dsp_wav_gain --inspect output.wav 3 5 --frames-per-window 2 --include-window-pcm16-limits > after.json
+python examples/standalone/wav_preview.py before.json limits-delta.json --compare after.json --format json --include-window-pcm16-limits
+```
+
+```json
+{"method":"compare","arguments":{"before":"input.wav","after":"output.wav","startFrame":3,"frameCount":5,"framesPerWindow":2,"includeWindowPcm16Limits":true}}
+```
+
+```json
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"input.wav","after":"output.wav","startFrame":3,"frameCount":5,"framesPerWindow":2,"includeWindowPcm16Limits":true}}
+```
+
+在此立体声实测示例中，最后一个窗口只有一帧。每组依次显示下限与上限的计数变化。
+
+| 文件帧 | 左声道 | 右声道 |
+| --- | --- | --- |
+| 3–4 | −1, +1 | 0, 0 |
+| 5–6 | 0, +1 | +1, +1 |
+| 7 | 0, 0 | 0, −1 |
+
+每个窗口会增加 beforePcm16Limits、afterPcm16Limits 和 pcm16LimitsDelta。这些边界计数描述已保存文件中的采样。增益处理时有多少采样被削波，可查看处理报告中的削波计数。
+
 <a id="compare-dc-offset-across-aligned-windows"></a>
 ### 比较对齐窗口的直流偏移
 

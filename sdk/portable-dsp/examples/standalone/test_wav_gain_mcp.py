@@ -355,7 +355,7 @@ async def check_protocol(executable, directory):
         assert "includeStereoWindowSimilarity" not in compare_tool["inputSchema"]["properties"]
         assert compare_tool["inputSchema"]["properties"]["includeWindowDcOffset"]["default"] is False
         assert compare_tool["inputSchema"]["properties"]["includeWindowRms"]["default"] is False
-        assert "includeWindowPcm16Limits" not in compare_tool["inputSchema"]["properties"]
+        assert compare_tool["inputSchema"]["properties"]["includeWindowPcm16Limits"]["default"] is False
         assert "includeWindowPeakFrames" not in compare_tool["inputSchema"]["properties"]
         compare_schema = Draft202012Validator(compare_tool["outputSchema"])
         compare_schema.check_schema(compare_schema.schema)
@@ -506,6 +506,7 @@ async def check_protocol(executable, directory):
         await check_gain_window_limits(process, directory, inspection, gain_tool)
         await check_gain_window_rms(process, directory, gain_tool, compare_tool)
         await check_window_dc_comparison(process, directory, compare_tool)
+        await check_window_endpoint_comparison(process, directory, compare_tool)
         await check_dc_removal_residual_windows(
             process, directory, tools["portable_dsp_wav_remove_dc_offset"], compare_tool,
         )
@@ -1537,6 +1538,43 @@ async def check_window_dc_comparison(process, directory, comparison):
     assert not validator.is_valid(report)
     first.update({"afterDcOffsetLinear": [32767 / 32768, -1], "dcOffsetDeltaLinear": [2, -2]})
     assert not validator.is_valid(report)
+    assert all((directory / path).read_bytes() == originals[name] for name, path in inputs.items())
+
+
+async def check_window_endpoint_comparison(process, directory, comparison):
+    before = [(-32768, 32767), (0, -32768), (32767, 0), (32766, -32767), (0, 32767)]
+    after = [(0, 32767), (32767, -32768), (32767, 32767), (32767, -32768), (0, 32766)]
+    inputs = {}
+    for name, frames in (("before", before), ("after", after)):
+        path = directory / f"endpoint-compare-{name}.wav"
+        with wave.open(str(path), "wb") as audio:
+            audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+            audio.writeframes(bytes(3 * 4) + b"".join(struct.pack("<hh", *frame) for frame in frames))
+        inputs[name] = path.name
+    originals = {name: (directory / path).read_bytes() for name, path in inputs.items()}
+    args = inputs | {"startFrame": 3, "frameCount": 5, "framesPerWindow": 2, "includeWindowPcm16Limits": True}
+    compared = await exchange(process, "tools/call", {"name": comparison["name"], "arguments": args}, 124)
+    assert not compared.get("isError")
+    report = compared["structuredContent"]
+    validator = Draft202012Validator(comparison["outputSchema"])
+    validator.validate(report)
+    windows = report["windows"]
+    assert [(w["startFrame"], w["frames"]) for w in windows] == [(3, 2), (5, 2), (7, 1)]
+    for field, counts in {
+        "beforePcm16Limits": [[(1, 0), (1, 1)], [(0, 1), (0, 0)], [(0, 0), (0, 1)]],
+        "afterPcm16Limits": [[(0, 1), (1, 1)], [(0, 2), (1, 1)], [(0, 0), (0, 0)]],
+        "pcm16LimitsDelta": [[(-1, 1), (0, 0)], [(0, 1), (1, 1)], [(0, 0), (0, -1)]],
+    }.items():
+        assert [w[field] for w in windows] == [
+            [{"negativeSamples": negative, "positiveSamples": positive} for negative, positive in row]
+            for row in counts
+        ]
+    del windows[0]["afterPcm16Limits"]
+    assert not validator.is_valid(report)
+    empty = await exchange(process, "tools/call", {
+        "name": comparison["name"], "arguments": args | {"frameCount": 0},
+    }, 125)
+    assert not empty.get("isError") and empty["structuredContent"]["windows"] == []
     assert all((directory / path).read_bytes() == originals[name] for name, path in inputs.items())
 
 

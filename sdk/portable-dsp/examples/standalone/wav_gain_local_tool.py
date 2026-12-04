@@ -99,6 +99,10 @@ def describe_comparison(inspection):
         properties["includeWindowDcOffset"] = {
             "type": "boolean", "default": False, "description": "Include DC offset changes in each aligned window.",
         }
+    if "includeWindowPcm16Limits" in schema["properties"]:
+        properties["includeWindowPcm16Limits"] = {
+            "type": "boolean", "default": False, "description": "Include PCM16 limit count changes in each aligned window.",
+        }
     for name, label in (("before", "original"), ("after", "processed")):
         properties[name] = {"type": "string", "description": f"Name of the {label} WAV in the audio directory."}
     return inspection | {
@@ -375,18 +379,24 @@ def execute(executable, directory, request):
         include_rms = arguments.get("includeRms", False)
         include_window_rms = arguments.get("includeWindowRms", False)
         include_window_dc_offset = arguments.get("includeWindowDcOffset", False)
-        if any(type(flag) is not bool for flag in (include_rms, include_window_rms, include_window_dc_offset)):
+        include_window_pcm16_limits = arguments.get("includeWindowPcm16Limits", False)
+        if any(type(flag) is not bool for flag in (
+            include_rms, include_window_rms, include_window_dc_offset, include_window_pcm16_limits,
+        )):
             raise ToolError("invalid_request")
         if include_window_rms:
             selected.append("--include-window-rms")
         if include_window_dc_offset:
             selected.append("--include-window-dc-offset")
+        if include_window_pcm16_limits:
+            selected.append("--include-window-pcm16-limits")
         before, after = (source_path(directory, arguments[name]) for name in ("before", "after"))
         original = invoke_operation(executable, descriptor, "--inspect", before, *selected)
         processed = invoke_operation(executable, descriptor, "--inspect", after, *selected)
         try:
             return compare_peaks(original, processed, include_rms=include_rms, include_window_rms=include_window_rms,
-                                 include_window_dc_offset=include_window_dc_offset)
+                                 include_window_dc_offset=include_window_dc_offset,
+                                 include_window_pcm16_limits=include_window_pcm16_limits)
         except ValueError as error:
             raise ToolError("incompatible_inspections") from error
 

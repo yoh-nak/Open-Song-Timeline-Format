@@ -110,7 +110,23 @@ def rms_difference(before, after):
     }
 
 
-def compare_peaks(report, comparison, *, include_rms=False, include_window_rms=False, include_window_dc_offset=False):
+PCM16_LIMIT_FIELDS = ("negativeSamples", "positiveSamples")
+
+
+def window_pcm16_limits(window, channels):
+    counts = window.get("pcm16Limits")
+    if not isinstance(counts, list) or len(counts) != channels:
+        raise ValueError("Expected one PCM16 limit count object per channel in each comparison window.")
+    for channel in counts:
+        if (not isinstance(channel, dict) or channel.keys() != set(PCM16_LIMIT_FIELDS)
+                or any(type(count) is not int or count < 0 for count in channel.values())
+                or sum(channel.values()) > window["frames"]):
+            raise ValueError("Expected nonnegative PCM16 limit counts totaling at most the number of frames.")
+    return counts
+
+
+def compare_peaks(report, comparison, *, include_rms=False, include_window_rms=False,
+                  include_window_dc_offset=False, include_window_pcm16_limits=False):
     timeline, original, processed = read_aligned_previews(report, comparison)
     windows = []
     for before_window, after_window in zip(original, processed):
@@ -133,6 +149,17 @@ def compare_peaks(report, comparison, *, include_rms=False, include_window_rms=F
                 "beforeDcOffsetLinear": before_dc,
                 "afterDcOffsetLinear": after_dc,
                 "dcOffsetDeltaLinear": [current - prior for prior, current in zip(before_dc, after_dc)],
+            })
+        if include_window_pcm16_limits:
+            before_limits = window_pcm16_limits(before_window, timeline.channels)
+            after_limits = window_pcm16_limits(after_window, timeline.channels)
+            window.update({
+                "beforePcm16Limits": before_limits,
+                "afterPcm16Limits": after_limits,
+                "pcm16LimitsDelta": [
+                    {key: current[key] - prior[key] for key in PCM16_LIMIT_FIELDS}
+                    for prior, current in zip(before_limits, after_limits)
+                ],
             })
         windows.append(window)
     result = {
@@ -229,6 +256,7 @@ def main():
     parser.add_argument("--include-rms", action="store_true", help="Include range RMS differences in the JSON output")
     parser.add_argument("--include-window-rms", action="store_true", help="Include per-window RMS differences in JSON")
     parser.add_argument("--include-window-dc-offset", action="store_true", help="Include per-window DC offset differences in JSON")
+    parser.add_argument("--include-window-pcm16-limits", action="store_true", help="Include per-window PCM16 limit count differences in JSON")
     args = parser.parse_args()
     if args.format == "json" and not args.compare:
         parser.error("--format json requires --compare")
@@ -238,6 +266,8 @@ def main():
         parser.error("--include-window-rms requires --format json")
     if args.include_window_dc_offset and args.format != "json":
         parser.error("--include-window-dc-offset requires --format json")
+    if args.include_window_pcm16_limits and args.format != "json":
+        parser.error("--include-window-pcm16-limits requires --format json")
     try:
         original = json.loads(args.inspection.read_text(encoding="utf-8-sig"))
         comparison = json.loads(args.compare.read_text(encoding="utf-8-sig")) if args.compare else None
@@ -246,7 +276,8 @@ def main():
         if args.format == "json":
             compared = compare_peaks(original, comparison, include_rms=args.include_rms,
                                      include_window_rms=args.include_window_rms,
-                                     include_window_dc_offset=args.include_window_dc_offset)
+                                     include_window_dc_offset=args.include_window_dc_offset,
+                                     include_window_pcm16_limits=args.include_window_pcm16_limits)
             result = json.dumps(compared, indent=2, allow_nan=False) + "\n"
         else:
             result = draw_preview(original, comparison=comparison)

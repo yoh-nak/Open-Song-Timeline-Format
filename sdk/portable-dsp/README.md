@@ -320,6 +320,48 @@ Source frames    Before RMS (Left, Right)   After RMS (Left, Right)
 
 The last window contains just one frame. Both channels have an RMS change of −0.015625 in that window.
 
+### Compare PCM16 limit counts across aligned windows
+
+Use this comparison to find where a gain change adds or removes samples at the PCM16 endpoints. Counts are separate for −32768 and 32767 and follow file channel order. The signed difference is the processed count minus the original count.
+
+Inspect both WAVs with the same frame range and window size, then compare the saved reports in JSON mode. Local JSON and MCP can measure and compare both WAVs in one request.
+
+```python
+import struct
+import wave
+
+before = [(-32768, 32767), (0, -32768), (32767, 0), (32766, -32767), (0, 32767)]
+after = [(0, 32767), (32767, -32768), (32767, 32767), (32767, -32768), (0, 32766)]
+for name, frames in (("input.wav", before), ("output.wav", after)):
+    with open(name, "xb") as file, wave.open(file, "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(bytes(3 * 4) + b"".join(struct.pack("<hh", *frame) for frame in frames))
+```
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 3 5 --frames-per-window 2 --include-window-pcm16-limits > before.json
+./example-build/portable_dsp_wav_gain --inspect output.wav 3 5 --frames-per-window 2 --include-window-pcm16-limits > after.json
+python examples/standalone/wav_preview.py before.json limits-delta.json --compare after.json --format json --include-window-pcm16-limits
+```
+
+```json
+{"method":"compare","arguments":{"before":"input.wav","after":"output.wav","startFrame":3,"frameCount":5,"framesPerWindow":2,"includeWindowPcm16Limits":true}}
+```
+
+```json
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"input.wav","after":"output.wav","startFrame":3,"frameCount":5,"framesPerWindow":2,"includeWindowPcm16Limits":true}}
+```
+
+In this measured stereo example, the final window is one frame long. Each pair shows the change in the negative and positive counts, in that order.
+
+| File frames | Left channel | Right channel |
+| --- | --- | --- |
+| 3–4 | −1, +1 | 0, 0 |
+| 5–6 | 0, +1 | +1, +1 |
+| 7 | 0, 0 | 0, −1 |
+
+Each window adds beforePcm16Limits, afterPcm16Limits and pcm16LimitsDelta. These endpoint counts describe the samples in the saved files. Use the processing report's clip counts to see how many samples were clipped during a gain operation.
+
 ### Compare DC offset across aligned windows
 
 Compare the signed mean amplitude of each channel before and after processing over the same source frames. Both WAVs must have the same sample rate and channel count. The values in each window follow file channel order.

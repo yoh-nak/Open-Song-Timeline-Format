@@ -1,4 +1,12 @@
 {
+  "Compare PCM16 limit counts across aligned windows": "比较对齐窗口中的 PCM16 边界计数",
+  "Each window adds beforePcm16Limits, afterPcm16Limits and pcm16LimitsDelta. These endpoint counts describe the samples in the saved files. Use the processing report's clip counts to see how many samples were clipped during a gain operation.": "每个窗口会增加 beforePcm16Limits、afterPcm16Limits 和 pcm16LimitsDelta。这些边界计数描述已保存文件中的采样。增益处理时有多少采样被削波，可查看处理报告中的削波计数。",
+  "File frames": "文件帧",
+  "In this measured stereo example, the final window is one frame long. Each pair shows the change in the negative and positive counts, in that order.": "在此立体声实测示例中，最后一个窗口只有一帧。每组依次显示下限与上限的计数变化。",
+  "Inspect both WAVs with the same frame range and window size, then compare the saved reports in JSON mode. Local JSON and MCP can measure and compare both WAVs in one request.": "使用相同的帧范围和窗口大小检查两个 WAV，再用 JSON 模式比较保存的报告。本地 JSON 和 MCP 可在一次请求中测量并比较两个 WAV。",
+  "Left channel": "左声道",
+  "Right channel": "右声道",
+  "Use this comparison to find where a gain change adds or removes samples at the PCM16 endpoints. Counts are separate for −32768 and 32767 and follow file channel order. The signed difference is the processed count minus the original count.": "用此比较找出增益改变后哪些窗口到达 PCM16 边界的采样有所增减。−32768 和 32767 分开计数，结果按文件的声道顺序排列。带符号差值为处理后计数减去处理前计数。",
   "Check local bias after removing the whole-file offset": "检查去除全文件直流偏移后的局部偏移",
   "Create this five-frame stereo WAV in the local MCP audio directory. Its first and second windows have different DC offsets. Apply DC removal to the entire WAV, then compare the original and the returned WAV in aligned windows.": "在本地 MCP 音频目录中创建这个五帧立体声 WAV。前两个窗口的直流偏移不同。先去除整个 WAV 的直流偏移，再按对齐的窗口比较原始 WAV 和返回的 WAV。",
   "The whole-file mean reaches zero in both channels. In the first two windows, the remaining offsets have opposite signs. The last window contains one frame and is centered exactly.": "整个文件的左右声道均值都变为零。前两个窗口仍有方向相反的偏移。最后一个窗口只有一帧，数值恰好为零。",

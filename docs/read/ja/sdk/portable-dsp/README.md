@@ -339,6 +339,49 @@ Source frames    Before RMS (Left, Right)   After RMS (Left, Right)
 
 最後の区間は1フレームです。その区間で両チャンネルのRMS差分は−0.015625です。
 
+<a id="compare-pcm16-limit-counts-across-aligned-windows"></a>
+### 対応する区間ごとにPCM16の上下限の件数を比較する
+
+ゲインを変えた後、どの区間でPCM16の上下限に達するサンプルが増減したかを調べます。−32768と32767を個別に数え、ファイルのチャンネル順に返します。符号付きの差分は加工後の件数から加工前の件数を引いた値です。
+
+同じフレーム範囲と区間サイズで両方のWAVを検査し、保存した結果をJSONモードで比較します。ローカルJSONとMCPでは1回のリクエストで両方の測定と比較ができます。
+
+```python
+import struct
+import wave
+
+before = [(-32768, 32767), (0, -32768), (32767, 0), (32766, -32767), (0, 32767)]
+after = [(0, 32767), (32767, -32768), (32767, 32767), (32767, -32768), (0, 32766)]
+for name, frames in (("input.wav", before), ("output.wav", after)):
+    with open(name, "xb") as file, wave.open(file, "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(bytes(3 * 4) + b"".join(struct.pack("<hh", *frame) for frame in frames))
+```
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 3 5 --frames-per-window 2 --include-window-pcm16-limits > before.json
+./example-build/portable_dsp_wav_gain --inspect output.wav 3 5 --frames-per-window 2 --include-window-pcm16-limits > after.json
+python examples/standalone/wav_preview.py before.json limits-delta.json --compare after.json --format json --include-window-pcm16-limits
+```
+
+```json
+{"method":"compare","arguments":{"before":"input.wav","after":"output.wav","startFrame":3,"frameCount":5,"framesPerWindow":2,"includeWindowPcm16Limits":true}}
+```
+
+```json
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"input.wav","after":"output.wav","startFrame":3,"frameCount":5,"framesPerWindow":2,"includeWindowPcm16Limits":true}}
+```
+
+このステレオの実測例では、最終区間は1フレームです。各組は下限、上限の順に件数の変化を示します。
+
+| ファイル内のフレーム | 左チャンネル | 右チャンネル |
+| --- | --- | --- |
+| 3–4 | −1, +1 | 0, 0 |
+| 5–6 | 0, +1 | +1, +1 |
+| 7 | 0, 0 | 0, −1 |
+
+各区間に beforePcm16Limits、afterPcm16Limits、pcm16LimitsDelta が加わります。上下限の件数は保存済みファイル内のサンプルを数えた値です。ゲイン処理中にクリップしたサンプル数は処理結果のクリップ数で確認できます。
+
 <a id="compare-dc-offset-across-aligned-windows"></a>
 ### 対応する区間ごとのDCオフセットを比較する
 

@@ -339,6 +339,49 @@ Source frames    Before RMS (Left, Right)   After RMS (Left, Right)
 
 La última ventana contiene una sola trama. El cambio de RMS de ambos canales en esa ventana es −0,015625.
 
+<a id="compare-pcm16-limit-counts-across-aligned-windows"></a>
+### Comparar los recuentos de los límites de PCM16 en ventanas alineadas
+
+Usa esta comparación para encontrar en qué ventanas un cambio de ganancia aumenta o reduce las muestras en los límites de PCM16. Los recuentos de −32768 y 32767 se presentan por separado y siguen el orden de canales del archivo. La diferencia con signo es el recuento procesado menos el original.
+
+Inspecciona ambos WAV con el mismo intervalo de tramas y tamaño de ventana y compara los informes guardados en modo JSON. JSON local y MCP pueden medir y comparar ambos WAV en una sola solicitud.
+
+```python
+import struct
+import wave
+
+before = [(-32768, 32767), (0, -32768), (32767, 0), (32766, -32767), (0, 32767)]
+after = [(0, 32767), (32767, -32768), (32767, 32767), (32767, -32768), (0, 32766)]
+for name, frames in (("input.wav", before), ("output.wav", after)):
+    with open(name, "xb") as file, wave.open(file, "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(bytes(3 * 4) + b"".join(struct.pack("<hh", *frame) for frame in frames))
+```
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 3 5 --frames-per-window 2 --include-window-pcm16-limits > before.json
+./example-build/portable_dsp_wav_gain --inspect output.wav 3 5 --frames-per-window 2 --include-window-pcm16-limits > after.json
+python examples/standalone/wav_preview.py before.json limits-delta.json --compare after.json --format json --include-window-pcm16-limits
+```
+
+```json
+{"method":"compare","arguments":{"before":"input.wav","after":"output.wav","startFrame":3,"frameCount":5,"framesPerWindow":2,"includeWindowPcm16Limits":true}}
+```
+
+```json
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"input.wav","after":"output.wav","startFrame":3,"frameCount":5,"framesPerWindow":2,"includeWindowPcm16Limits":true}}
+```
+
+En este ejemplo estéreo medido, la última ventana tiene una sola trama. Cada par muestra el cambio en los recuentos negativo y positivo, en ese orden.
+
+| Tramas del archivo | Canal izquierdo | Canal derecho |
+| --- | --- | --- |
+| 3–4 | −1, +1 | 0, 0 |
+| 5–6 | 0, +1 | +1, +1 |
+| 7 | 0, 0 | 0, −1 |
+
+Cada ventana añade beforePcm16Limits, afterPcm16Limits y pcm16LimitsDelta. Estos recuentos describen las muestras de los archivos guardados. Consulta los recuentos de saturación del informe de procesamiento para saber cuántas muestras se saturaron al aplicar la ganancia.
+
 <a id="compare-dc-offset-across-aligned-windows"></a>
 ### Comparar la componente continua en ventanas alineadas
 

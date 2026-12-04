@@ -1,4 +1,12 @@
 {
+  "Compare PCM16 limit counts across aligned windows": "対応する区間ごとにPCM16の上下限の件数を比較する",
+  "Each window adds beforePcm16Limits, afterPcm16Limits and pcm16LimitsDelta. These endpoint counts describe the samples in the saved files. Use the processing report's clip counts to see how many samples were clipped during a gain operation.": "各区間に beforePcm16Limits、afterPcm16Limits、pcm16LimitsDelta が加わります。上下限の件数は保存済みファイル内のサンプルを数えた値です。ゲイン処理中にクリップしたサンプル数は処理結果のクリップ数で確認できます。",
+  "File frames": "ファイル内のフレーム",
+  "In this measured stereo example, the final window is one frame long. Each pair shows the change in the negative and positive counts, in that order.": "このステレオの実測例では、最終区間は1フレームです。各組は下限、上限の順に件数の変化を示します。",
+  "Inspect both WAVs with the same frame range and window size, then compare the saved reports in JSON mode. Local JSON and MCP can measure and compare both WAVs in one request.": "同じフレーム範囲と区間サイズで両方のWAVを検査し、保存した結果をJSONモードで比較します。ローカルJSONとMCPでは1回のリクエストで両方の測定と比較ができます。",
+  "Left channel": "左チャンネル",
+  "Right channel": "右チャンネル",
+  "Use this comparison to find where a gain change adds or removes samples at the PCM16 endpoints. Counts are separate for −32768 and 32767 and follow file channel order. The signed difference is the processed count minus the original count.": "ゲインを変えた後、どの区間でPCM16の上下限に達するサンプルが増減したかを調べます。−32768と32767を個別に数え、ファイルのチャンネル順に返します。符号付きの差分は加工後の件数から加工前の件数を引いた値です。",
   "Check local bias after removing the whole-file offset": "全体のDCを除去した後に残る区間の偏りを確認する",
   "Create this five-frame stereo WAV in the local MCP audio directory. Its first and second windows have different DC offsets. Apply DC removal to the entire WAV, then compare the original and the returned WAV in aligned windows.": "ローカルMCPの音声フォルダーに、この5フレームのステレオWAVを作ります。最初と次の区間には異なるDCオフセットがあります。WAV全体のDCを除去し、元のWAVと処理後のWAVを対応する区間ごとに比較します。",
   "The whole-file mean reaches zero in both channels. In the first two windows, the remaining offsets have opposite signs. The last window contains one frame and is centered exactly.": "ファイル全体の平均は左右ともゼロになります。最初の2区間には符号が反対の偏りが残ります。最後の1フレームの区間では、値がちょうどゼロになります。",

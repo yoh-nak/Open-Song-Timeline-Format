@@ -79,6 +79,19 @@ def output_schema(method, version, channels, max_windows=None, *, input_properti
             window.setdefault("dependentRequired", {}).update({
                 name: [key for key in dc_properties if key != name] for name in dc_properties
             })
+        if "includeWindowPcm16Limits" in input_properties:
+            keys = ("negativeSamples", "positiveSamples")
+            count = {"type": "integer", "minimum": 0}
+            signed_count = {"type": "integer"}
+            limit_properties = {
+                "beforePcm16Limits": peaks | {"items": object_schema(dict.fromkeys(keys, count))},
+                "afterPcm16Limits": peaks | {"items": object_schema(dict.fromkeys(keys, count))},
+                "pcm16LimitsDelta": peaks | {"items": object_schema(dict.fromkeys(keys, signed_count))},
+            }
+            window["properties"].update(limit_properties)
+            window.setdefault("dependentRequired", {}).update({
+                name: [key for key in limit_properties if key != name] for name in limit_properties
+            })
         return schema
     if method == "inspect":
         amplitude = {"type": "number", "minimum": 0, "maximum": 1}
