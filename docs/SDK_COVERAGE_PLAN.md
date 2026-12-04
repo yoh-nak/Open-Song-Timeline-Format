@@ -399,6 +399,8 @@ CLI・ローカルJSON・stdio MCPのWAV検査では、指定範囲の左右PCM1
 
 標準ライブラリだけを使用する独立Python例で、インストール済みのC ABIから固定ゲインを呼び出せる。WindowsでABI版の照合、バッファーのレイアウト検査、インプレース処理を確認した。 [Pythonでの固定ゲイン](../sdk/portable-dsp/README.md#call-the-installed-c-library-from-python)
 
+同じPython例から、固定ディレイのハンドルを所有してブロック処理、リセット、解放ができる。Windowsで不正ブロックの拒否、ブロック間の履歴、例外時の解放を確認した。 [Pythonでの固定ディレイ](../sdk/portable-dsp/README.md#keep-delay-state-across-python-blocks)
+
 Mid/Sideの最大絶対振幅も区間別に比較できる。Windowsの独立MCP試験と4言語の掲載例で、RMSとピークを同じリクエストで取得し、無音を含む区間で値が異なることを照合した。 [Mid/SideのピークとRMSの比較](../sdk/portable-dsp/README.md#compare-midside-peaks-and-rms-together)
 
 CLI・ローカルJSON・stdio MCPのWAV検査では、左右の和と差を半分にしたMid/SideのRMSも取得できる。Windowsで、丸め前の半刻み、フルスケール近傍、無音、空範囲、モノラルと範囲指定を検証した。 [Mid/Side RMS](../sdk/portable-dsp/README.md#measure-mid-and-side-rms-in-a-wav)

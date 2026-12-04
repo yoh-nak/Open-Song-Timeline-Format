@@ -115,6 +115,30 @@ gain.apply(samples, 0.5)
 
 FixedGain.apply 原地修改可写、连续且已对齐的原生 Float32 缓冲区，并返回 None。采样数由缓冲区确定。布局不符会引发 TypeError，C 函数拒绝增益时会引发 ValueError，ABI 版本不匹配则在加载库时引发 RuntimeError。
 
+<a id="keep-delay-state-across-python-blocks"></a>
+#### 在 Python 音频块之间保留延迟状态
+
+连续的块属于同一流时，使用 FixedDelay。它调用已安装的 C 延迟接口，并使用与 FixedGain 相同的可写原生 Float32 缓冲区布局。退出 Python 代码块时，上下文管理器会释放延迟句柄，即使发生异常也是如此。
+
+```python
+from array import array
+from portable_dsp_delay import FixedDelay
+
+with FixedDelay("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000,
+                max_block_frames=3, channels=2, delay_frames=2) as delay:
+    first = array("f", [1, -1])
+    next_block = array("f", [2, -2, 3, -3, 4, -4])
+    delay.process(first)
+    delay.process(next_block)
+    print(list(first), list(next_block))
+```
+
+```text
+[0.0, 0.0] [0.0, 0.0, 1.0, -1.0, 2.0, -2.0]
+```
+
+FixedDelay.process 原地更新音频块并返回 None。帧数由采样数和配置的声道数计算。帧不完整或块过长时引发 ValueError，并保留采样和延迟历史。使用 reset 清除历史，使用 close 释放未通过上下文管理器创建的句柄。
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## 为 WAV 文件应用增益
 

@@ -2,11 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## インストール済みの固定ディレイをPythonから使う
+
+developの032a7108から、PythonでCの固定ディレイを所有し、ブロック処理、履歴リセット、コンテキストを抜けるときの解放ができる独立例を追加した。Windowsでインストール済みDLLを使うディレイ試験5件、ゲイン試験4件と、4言語の掲載例が通過した。複数ブロックの履歴、無効なサイズでの入力・履歴の保持、例外時の解放、解放済みハンドルの拒否を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#keep-delay-state-across-python-blocks)
+
+次はUbuntuでPythonのディレイ試験を確認し、`sdk/portable-dsp/examples/c-api/` にPCM16 WAVをブロック単位で処理する例を追加する。元の長さで切るか、ディレイの末尾を含めるかを明示できるようにする。Windowsで上下限を含む入力 `[(-32768,32767),(16384,-1200),(1,-1)]` に2フレームのディレイをかけ、無音2フレームに続いて元の3フレームがPCM16で正確に出ることをバッファー単位で確認した。正式リリースは保留。
+
 ## C ABIで音声ブロックをまたいで固定ディレイをかける
 
 developの2c13bc39から、準備済みの固定ディレイを不透明なCハンドルで保持し、Float32ブロックのインプレース処理、履歴リセット、解放をできるようにした。WindowsでコアとCの試験5件、インストール先を別フォルダーから使うC試験1件、既存Pythonゲイン試験4件が通過した。4言語の掲載Cコードもコンパイルして実行した。Windowsではディレイ追加後に必要になったコンパイラーの別DLLを静的リンクで解消した。 [4言語ガイド](../sdk/portable-dsp/README.md#process-a-fixed-delay-across-c-audio-blocks)
 
-次はUbuntuでCのディレイ利用例を確認し、`sdk/portable-dsp/examples/c-api/` にPythonの固定ディレイ例を追加する。Windowsのインストール済みDLLにctypesで直接接続して、作成、2フレームのディレイをブロック境界をまたいで処理、リセット、破棄まで確認した。メモリー確保失敗の強制注入とmacOSのビルドは未実施。正式リリースは保留。
+developの032a7108で、Ubuntuのインストール済みライブラリを使うCと既存Pythonゲインの試験が通過した。Windowsのインストール済みDLLにctypesで直接接続して、作成、2フレームのディレイをブロック境界をまたいで処理、リセット、破棄まで確認した。メモリー確保失敗の強制注入とmacOSのビルドは未実施。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47421618087/job/145351335790)
 
 ## インストール済みのC ABIをPythonから使う
 

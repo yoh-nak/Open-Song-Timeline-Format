@@ -115,6 +115,30 @@ gain.apply(samples, 0.5)
 
 FixedGain.apply modifica in situ un búfer Float32 nativo, escribible, contiguo y alineado, y devuelve None. El recuento de muestras se obtiene del búfer. Un diseño incompatible produce TypeError. Una ganancia rechazada por la función C produce ValueError y una versión ABI incompatible produce RuntimeError al cargar la biblioteca.
 
+<a id="keep-delay-state-across-python-blocks"></a>
+#### Conservar el estado del retardo entre bloques de Python
+
+Usa FixedDelay cuando los bloques consecutivos pertenecen al mismo flujo. Utiliza la interfaz de retardo C instalada y el mismo formato de búfer Float32 nativo y escribible que FixedGain. El gestor de contexto libera el identificador cuando termina el bloque de código Python, incluso si se produce una excepción.
+
+```python
+from array import array
+from portable_dsp_delay import FixedDelay
+
+with FixedDelay("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000,
+                max_block_frames=3, channels=2, delay_frames=2) as delay:
+    first = array("f", [1, -1])
+    next_block = array("f", [2, -2, 3, -3, 4, -4])
+    delay.process(first)
+    delay.process(next_block)
+    print(list(first), list(next_block))
+```
+
+```text
+[0.0, 0.0] [0.0, 0.0, 1.0, -1.0, 2.0, -2.0]
+```
+
+FixedDelay.process actualiza el bloque in situ y devuelve None. Calcula las tramas a partir del número de muestras y los canales configurados. Una trama incompleta o un bloque demasiado grande produce ValueError y conserva las muestras y el historial. Usa reset para borrar el historial y close para liberar un identificador creado sin el gestor de contexto.
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## Aplicar ganancia a un archivo WAV
 

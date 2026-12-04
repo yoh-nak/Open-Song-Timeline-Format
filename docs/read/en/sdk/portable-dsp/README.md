@@ -110,6 +110,29 @@ gain.apply(samples, 0.5)
 
 FixedGain.apply changes the writable, contiguous, aligned native Float32 buffer in place and returns None. The sample count comes from the buffer. A layout mismatch raises TypeError, a gain rejected by the C function raises ValueError, and an incompatible ABI version raises RuntimeError when the library loads.
 
+#### Keep delay state across Python blocks
+
+Use FixedDelay when consecutive blocks belong to the same stream. It uses the installed C delay interface and the same writable native Float32 buffer layout as FixedGain. The context manager releases the delay handle when the block of Python code ends, including on an exception.
+
+```python
+from array import array
+from portable_dsp_delay import FixedDelay
+
+with FixedDelay("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000,
+                max_block_frames=3, channels=2, delay_frames=2) as delay:
+    first = array("f", [1, -1])
+    next_block = array("f", [2, -2, 3, -3, 4, -4])
+    delay.process(first)
+    delay.process(next_block)
+    print(list(first), list(next_block))
+```
+
+```text
+[0.0, 0.0] [0.0, 0.0, 1.0, -1.0, 2.0, -2.0]
+```
+
+FixedDelay.process updates the block in place and returns None. It counts frames from the number of samples and the configured channel count. A partial frame or oversized block raises ValueError and preserves the samples and delay history. Use reset to clear the history, and close to release a handle that was created without a context manager.
+
 ## Apply gain to a WAV file
 
 The standalone example build also produces `portable_dsp_wav_gain`. Pass a source WAV, an unused output path and a linear gain. A gain of `0.5` halves the sample amplitude.

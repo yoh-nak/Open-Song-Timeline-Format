@@ -115,6 +115,30 @@ gain.apply(samples, 0.5)
 
 FixedGain.apply は、書き込み可能で連続し、適切に整列したネイティブFloat32バッファーをその場で更新し、None を返します。サンプル数はバッファーから取得します。レイアウトが不適合なら TypeError、C関数がゲインを拒否した場合は ValueError、ABI版が合わない場合はライブラリ読み込み時に RuntimeError になります。
 
+<a id="keep-delay-state-across-python-blocks"></a>
+#### Pythonでブロック間のディレイ履歴を保つ
+
+連続したブロックが同じストリームに属する場合は FixedDelay を使います。インストール済みのCディレイインターフェースを使い、FixedGain と同じ書き込み可能なネイティブFloat32バッファーを受け取ります。コンテキストマネージャーは、例外が発生した場合も含め、Pythonのコードブロックを抜けるとハンドルを解放します。
+
+```python
+from array import array
+from portable_dsp_delay import FixedDelay
+
+with FixedDelay("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000,
+                max_block_frames=3, channels=2, delay_frames=2) as delay:
+    first = array("f", [1, -1])
+    next_block = array("f", [2, -2, 3, -3, 4, -4])
+    delay.process(first)
+    delay.process(next_block)
+    print(list(first), list(next_block))
+```
+
+```text
+[0.0, 0.0] [0.0, 0.0, 1.0, -1.0, 2.0, -2.0]
+```
+
+FixedDelay.process はブロックをその場で書き換え、None を返します。フレーム数はサンプル数と設定したチャンネル数から求めます。端数のフレームや最大値を超えるブロックでは ValueError が発生し、サンプルとディレイ履歴は保たれます。履歴を消すには reset、コンテキストマネージャーを使わずに作ったハンドルを解放するには close を使います。
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## WAVファイルにゲインを適用する
 
