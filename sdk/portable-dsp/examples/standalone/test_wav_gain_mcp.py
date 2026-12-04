@@ -62,6 +62,7 @@ async def check_protocol(executable, directory):
         assert inspection["inputSchema"]["properties"]["includeMidSideWindowPeaks"]["default"] is False
         assert inspection["inputSchema"]["properties"]["includeMidSideWindowRms"]["default"] is False
         assert inspection["inputSchema"]["properties"]["includeStereoWindowSimilarity"]["default"] is False
+        assert inspection["inputSchema"]["properties"]["includeWindowDcOffset"]["default"] is False
         inspect_schema = Draft202012Validator(inspection["outputSchema"])
         gain_schema = Draft202012Validator(gain_tool["outputSchema"])
         inspect_schema.check_schema(inspect_schema.schema)
@@ -212,6 +213,19 @@ async def check_protocol(executable, directory):
         assert "stereoSimilarity" not in stereo_windows
         stereo_windows["windows"][0]["stereoSimilarity"] = 2
         assert not inspect_schema.is_valid(stereo_windows)
+        offset_args = {"source": source.name, "includeWindowDcOffset": True}
+        assert not input_schema.is_valid(offset_args)
+        assert input_schema.is_valid(offset_args | {"includeWindowDcOffset": False})
+        offsets = await exchange(process, "tools/call", {
+            "name": inspection["name"], "arguments": offset_args | {"framesPerWindow": 3, "includeDcOffset": True},
+        }, 102)
+        assert not offsets.get("isError")
+        measured_offsets = offsets["structuredContent"]
+        inspect_schema.validate(measured_offsets)
+        assert [window["dcOffsetLinear"] for window in measured_offsets["windows"]] == [[0, -1 / 3], [0, 0]]
+        assert [level["dcOffsetLinear"] for level in measured_offsets["levels"]] == [0, -0.25]
+        measured_offsets["windows"][0]["dcOffsetLinear"] = [0, 1]
+        assert not inspect_schema.is_valid(measured_offsets)
         ranged = await exchange(process, "tools/call", {
             "name": inspection["name"], "arguments": {"source": source.name, "startFrame": 1, "frameCount": 2},
         }, 9)
@@ -295,6 +309,7 @@ async def check_protocol(executable, directory):
         assert "includeMidSideWindowPeaks" not in compare_tool["inputSchema"]["properties"]
         assert "includeMidSideWindowRms" not in compare_tool["inputSchema"]["properties"]
         assert "includeStereoWindowSimilarity" not in compare_tool["inputSchema"]["properties"]
+        assert "includeWindowDcOffset" not in compare_tool["inputSchema"]["properties"]
         compare_schema = Draft202012Validator(compare_tool["outputSchema"])
         compare_schema.check_schema(compare_schema.schema)
         captured_files = set(directory.iterdir())

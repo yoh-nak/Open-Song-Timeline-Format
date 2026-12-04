@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 区間ごとのDCオフセットを測る
+
+developの84693ebaから、CLIの `--include-window-dc-offset` とローカルJSON・stdio MCPの `includeWindowDcOffset` を追加した。各区間にチャンネル順の平均線形振幅を返す。短い最終区間は実際のフレーム数で計算し、空範囲は区間なし。Windowsで独立参照、独立CTest 2件、MCP試験、4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-dc-offset-across-successive-windows)
+
+逆極性の連携試験を含む84693ebaのUbuntu CIは通過した。次は区間別DCオフセットのUbuntu CIを確認し、偏りのある区間だけを切り出して補正する例を `test_wav_gain_mcp.py` で検証する。独立参照を `artifacts/wav-window-dc-correction-reference-6d3lxtya/reference.json` に用意した。正式リリースは保留。 [逆極性の連携試験のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47305185194/job/144946259948)
+
 ## 逆極性の区間をモノラル試聴用に切り出す
 
 developの428738cdから、MCPで相似度が負の区間を見つけ、切り出しとモノラル化をつなぐ例を追加した。全体の相似度がゼロで、区間ごとには `1, -1, null` となる参照WAVで検証した。Windowsの独立MCP試験では、ステレオの切り出しから作ったモノラルの2フレームがゼロになり、入力2ファイルのバイト列が保持された。4言語の掲載例も実行した。 [4言語ガイド](../sdk/portable-dsp/README.md#preview-an-opposite-polarity-window-in-mono)

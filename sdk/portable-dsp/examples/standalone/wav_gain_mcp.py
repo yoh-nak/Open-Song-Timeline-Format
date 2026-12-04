@@ -111,6 +111,10 @@ def output_schema(method, version, channels, max_windows=None, *, input_properti
             })
             schema["dependentRequired"].update({"framesPerWindow": ["windows"], "windows": ["framesPerWindow"]})
             window_fields = schema["properties"]["windows"]["items"]["properties"]
+            if "includeWindowDcOffset" in input_properties:
+                window_fields["dcOffsetLinear"] = {
+                    "type": "array", "minItems": min(channels), "maxItems": max(channels), "items": dc_offset,
+                }
             if "includeStereoWindowSimilarity" in input_properties:
                 window_fields["stereoSimilarity"] = similarity
             for option, field in (("includeMidSideWindowPeaks", "midSidePeak"), ("includeMidSideWindowRms", "midSideRms")):

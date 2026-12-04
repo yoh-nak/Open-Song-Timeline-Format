@@ -1,4 +1,8 @@
 {
+  "Measure DC offset across successive windows": "区間ごとのDCオフセットを測る",
+  "A positive bias in one part of a recording can cancel a negative bias elsewhere in the whole-range mean. Measure each window to see where the bias changes.": "録音のある部分の正の偏りと、別の部分の負の偏りは、範囲全体の平均では打ち消し合うことがあります。区間ごとに測ると、偏りがどこで変わるかを確認できます。",
+  "Each window reports signed mean linear amplitudes in file channel order. A short final window uses its actual frame count. An empty range returns no windows.": "各区間には、符号付きの平均線形振幅がファイルのチャンネル順に入ります。短い最終区間は実際のフレーム数で計算します。空範囲では区間を返しません。",
+  "Request a positive framesPerWindow and enable includeWindowDcOffset for local JSON or MCP. The optional includeDcOffset also reports the mean over the entire selected range.": "ローカルJSONまたはMCPでは、framesPerWindow に正の整数を指定し、includeWindowDcOffset を有効にします。includeDcOffset も有効にすると、指定範囲全体の平均も得られます。",
   "Preview an opposite-polarity window in mono": "逆極性の区間をモノラルで試聴する",
   "Create the five-frame stereo WAV below in the local MCP server's audio directory. The first two frames match, the next two have opposite polarity, and the final frame has only a left sample.": "ローカルMCPサーバーの音声フォルダーに、次の5フレームのステレオWAVを作ります。最初の2フレームは左右が同じ波形、次の2フレームは逆極性、最後の1フレームは左だけにサンプル値があります。",
   "Scan the whole file and find the window with a negative similarity. Use that window's start and length for extraction. Then pass the returned stereo excerpt name to downmix.": "ファイル全体を検査し、相似度が負の区間を見つけます。その区間の開始フレームと長さを指定して切り出し、返されたステレオWAVの名前をモノラル化に渡します。",

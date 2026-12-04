@@ -1,4 +1,8 @@
 {
+  "Measure DC offset across successive windows": "测量连续窗口内的直流偏移",
+  "A positive bias in one part of a recording can cancel a negative bias elsewhere in the whole-range mean. Measure each window to see where the bias changes.": "录音中一段的正偏移可能与另一段的负偏移在整个区间的均值中抵消。逐窗口测量可以发现偏移在哪些位置发生变化。",
+  "Each window reports signed mean linear amplitudes in file channel order. A short final window uses its actual frame count. An empty range returns no windows.": "每个窗口按文件中的声道顺序报告带符号的平均线性振幅。较短的最后一个窗口使用实际帧数。空区间不返回窗口。",
+  "Request a positive framesPerWindow and enable includeWindowDcOffset for local JSON or MCP. The optional includeDcOffset also reports the mean over the entire selected range.": "通过本地 JSON 或 MCP，将 framesPerWindow 设为正整数并启用 includeWindowDcOffset。启用 includeDcOffset 还可获得整个选定区间的均值。",
   "Preview an opposite-polarity window in mono": "以单声道试听反极性窗口",
   "Create the five-frame stereo WAV below in the local MCP server's audio directory. The first two frames match, the next two have opposite polarity, and the final frame has only a left sample.": "在本地 MCP 服务器的音频目录中创建下面的五帧立体声 WAV。前两帧左右一致，接下来的两帧极性相反，最后一帧只有左声道有信号。",
   "Scan the whole file and find the window with a negative similarity. Use that window's start and length for extraction. Then pass the returned stereo excerpt name to downmix.": "检查整个文件并找出相似度为负的窗口。使用窗口的起始帧和长度提取片段，然后将返回的立体声片段文件名传给单声道混音工具。",

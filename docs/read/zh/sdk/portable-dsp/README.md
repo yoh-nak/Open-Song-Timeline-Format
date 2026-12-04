@@ -704,6 +704,31 @@ mean         0.15625
 
 通过 MCP 将相同的参数传给 `portable_dsp_wav_inspect` 。如果可执行文件支持直流偏移测量，输入架构会列出此选项。将其设为 true 即可取得各声道的带符号平均值。
 
+<a id="measure-dc-offset-across-successive-windows"></a>
+#### 测量连续窗口内的直流偏移
+
+录音中一段的正偏移可能与另一段的负偏移在整个区间的均值中抵消。逐窗口测量可以发现偏移在哪些位置发生变化。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 4 5 --frames-per-window 2 --include-dc-offset --include-window-dc-offset
+```
+
+```text
+File frames   Left samples     Right samples     dcOffsetLinear (Left, Right)
+4–5            8192, 8192      -4096, -4096                [0.25, -0.125]
+6–7           -8192, -8192      4096, 4096                [-0.25, 0.125]
+8                 0                0                      [0, 0]
+4–8 (whole range)                                         [0, 0]
+```
+
+每个窗口按文件中的声道顺序报告带符号的平均线性振幅。较短的最后一个窗口使用实际帧数。空区间不返回窗口。
+
+通过本地 JSON 或 MCP，将 framesPerWindow 设为正整数并启用 includeWindowDcOffset。启用 includeDcOffset 还可获得整个选定区间的均值。
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":4,"frameCount":5,"framesPerWindow":2,"includeDcOffset":true,"includeWindowDcOffset":true}}
+```
+
 <a id="count-pcm16-limit-samples-in-a-wav"></a>
 ### 统计 WAV 中达到 PCM16 边界的采样
 

@@ -242,6 +242,11 @@ def check_local_tool(tool, root, descriptor):
     request({"method": "inspect", "arguments": similarity_args}, "invalid_window_size")
     mono = request({"method": "inspect", "arguments": similarity_args | {"framesPerWindow": 1}})
     assert mono["windows"] == [envelope["windows"][0] | {"stereoSimilarity": None}]
+    dc_args = {"source": "limits.wav", "includeWindowDcOffset": True}
+    request({"method": "inspect", "arguments": dc_args}, "invalid_window_size")
+    assert request({"method": "inspect", "arguments": dc_args | {"includeWindowDcOffset": False}}) == measured
+    mono_dc = request({"method": "inspect", "arguments": dc_args | {"framesPerWindow": 1}})
+    assert mono_dc["windows"] == [envelope["windows"][0] | {"dcOffsetLinear": [1 / 32768]}]
     request({"method": "inspect", "arguments": {"source": "limits.wav", "framesPerWindow": True}},
             "invalid_window_size")
     empty = request({"method": "inspect", "arguments": {"source": "limits.wav", "startFrame": 1, "frameCount": 0}})
@@ -262,6 +267,7 @@ def check_local_tool(tool, root, descriptor):
     assert "includeMidSideWindowPeaks" not in compare_tool["inputSchema"]["properties"]
     assert "includeMidSideWindowRms" not in compare_tool["inputSchema"]["properties"]
     assert "includeStereoWindowSimilarity" not in compare_tool["inputSchema"]["properties"]
+    assert "includeWindowDcOffset" not in compare_tool["inputSchema"]["properties"]
     inputs = {"before": "limits.wav", "after": destination, "framesPerWindow": 1}
     compared = request({"method": "compare", "arguments": inputs})
     assert compared["windows"] == [{
@@ -1094,6 +1100,29 @@ def check_window_similarity(tool, root):
     assert source.read_bytes() == original
 
 
+def check_window_dc_offset(tool, root):
+    source = root / "window-dc-offset.wav"
+    frames = [(32767, 32767)] * 5 + [(8192, -4096)] * 2048 + [(-8192, 4096)] * 2048
+    frames += [(0, 0), (1, -1), (0, 0)]
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(b"".join(struct.pack("<hh", *frame) for frame in frames))
+    original = source.read_bytes()
+    for start, count, width, expected in (
+        (5, 4099, 2048, [(5, 2048, [0.25, -0.125]), (2053, 2048, [-0.25, 0.125]),
+                         (4101, 3, [1 / 98304, -1 / 98304])]),
+        (2052, 4, 3, [(2052, 3, [-1 / 12, 1 / 24]), (2055, 1, [-0.25, 0.125])]),
+        (len(frames), 0, 16, []),
+    ):
+        command = [tool, "--inspect", source, str(start), str(count), "--frames-per-window", str(width),
+                   "--include-dc-offset", "--include-stereo-window-similarity"]
+        baseline = json.loads(subprocess.check_output(command))
+        measured = json.loads(subprocess.check_output([*command, "--include-window-dc-offset"]))
+        assert [(w["startFrame"], w["frames"], w.pop("dcOffsetLinear")) for w in measured["windows"]] == expected
+        assert measured == baseline
+    assert source.read_bytes() == original
+
+
 def check_dc_removal(tool, root):
     descriptor = json.loads(subprocess.check_output([tool, "--describe-dc-removal"]))
     assert descriptor["operation"] == "removeDcOffset" and descriptor["resultVersion"] == 1
@@ -1475,6 +1504,7 @@ if __name__ == "__main__":
         check_mid_side_peak(sys.argv[1], root)
         check_mid_side_window_peaks(sys.argv[1], root)
         check_window_similarity(sys.argv[1], root)
+        check_window_dc_offset(sys.argv[1], root)
         check_dc_removal(sys.argv[1], root)
         check_trim(sys.argv[1], root)
         check_channel_selection(sys.argv[1], root)

@@ -676,6 +676,30 @@ For local JSON, set `includeDcOffset` in the inspection arguments.
 
 Pass the same arguments to `portable_dsp_wav_inspect` over MCP. The option appears in the input schema when the executable supports DC offset measurement. Set it to true to receive the signed mean for each channel.
 
+#### Measure DC offset across successive windows
+
+A positive bias in one part of a recording can cancel a negative bias elsewhere in the whole-range mean. Measure each window to see where the bias changes.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 4 5 --frames-per-window 2 --include-dc-offset --include-window-dc-offset
+```
+
+```text
+File frames   Left samples     Right samples     dcOffsetLinear (Left, Right)
+4–5            8192, 8192      -4096, -4096                [0.25, -0.125]
+6–7           -8192, -8192      4096, 4096                [-0.25, 0.125]
+8                 0                0                      [0, 0]
+4–8 (whole range)                                         [0, 0]
+```
+
+Each window reports signed mean linear amplitudes in file channel order. A short final window uses its actual frame count. An empty range returns no windows.
+
+Request a positive framesPerWindow and enable includeWindowDcOffset for local JSON or MCP. The optional includeDcOffset also reports the mean over the entire selected range.
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":4,"frameCount":5,"framesPerWindow":2,"includeDcOffset":true,"includeWindowDcOffset":true}}
+```
+
 ### Count PCM16 limit samples in a WAV
 
 Use this inspection to see how often a recording reaches each PCM16 limit. A sample at either limit can be valid audio. This count alone cannot establish whether earlier processing clipped the recording.

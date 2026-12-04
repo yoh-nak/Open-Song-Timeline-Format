@@ -704,6 +704,31 @@ En JSON local, configura `includeDcOffset` en los argumentos de inspección.
 
 Pasa los mismos argumentos a `portable_dsp_wav_inspect` por MCP. La opción aparece en el esquema de entrada cuando el ejecutable admite la medición del desplazamiento de CC. Usa true para obtener la media con signo de cada canal.
 
+<a id="measure-dc-offset-across-successive-windows"></a>
+#### Medir la componente continua en ventanas sucesivas
+
+Un desplazamiento positivo en una parte de una grabación puede cancelar otro negativo en la media de todo el intervalo. Mide cada ventana para ver dónde cambia el desplazamiento.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 4 5 --frames-per-window 2 --include-dc-offset --include-window-dc-offset
+```
+
+```text
+File frames   Left samples     Right samples     dcOffsetLinear (Left, Right)
+4–5            8192, 8192      -4096, -4096                [0.25, -0.125]
+6–7           -8192, -8192      4096, 4096                [-0.25, 0.125]
+8                 0                0                      [0, 0]
+4–8 (whole range)                                         [0, 0]
+```
+
+Cada ventana devuelve amplitudes lineales medias con signo en el orden de los canales del archivo. La última ventana corta usa su número real de tramas. Un intervalo vacío no devuelve ventanas.
+
+En JSON local o MCP, indica un framesPerWindow positivo y activa includeWindowDcOffset. La opción includeDcOffset también devuelve la media de todo el intervalo seleccionado.
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":4,"frameCount":5,"framesPerWindow":2,"includeDcOffset":true,"includeWindowDcOffset":true}}
+```
+
 <a id="count-pcm16-limit-samples-in-a-wav"></a>
 ### Contar las muestras en los límites de PCM16 en un WAV
 

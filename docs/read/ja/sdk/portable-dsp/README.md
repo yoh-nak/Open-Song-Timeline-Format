@@ -704,6 +704,31 @@ mean         0.15625
 
 MCPでも同じ引数を `portable_dsp_wav_inspect` に渡します。実行ファイルがDCオフセット測定に対応している場合、このオプションが入力スキーマに表示されます。trueを指定すると、各チャンネルの符号付き平均を取得できます。
 
+<a id="measure-dc-offset-across-successive-windows"></a>
+#### 区間ごとのDCオフセットを測る
+
+録音のある部分の正の偏りと、別の部分の負の偏りは、範囲全体の平均では打ち消し合うことがあります。区間ごとに測ると、偏りがどこで変わるかを確認できます。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 4 5 --frames-per-window 2 --include-dc-offset --include-window-dc-offset
+```
+
+```text
+File frames   Left samples     Right samples     dcOffsetLinear (Left, Right)
+4–5            8192, 8192      -4096, -4096                [0.25, -0.125]
+6–7           -8192, -8192      4096, 4096                [-0.25, 0.125]
+8                 0                0                      [0, 0]
+4–8 (whole range)                                         [0, 0]
+```
+
+各区間には、符号付きの平均線形振幅がファイルのチャンネル順に入ります。短い最終区間は実際のフレーム数で計算します。空範囲では区間を返しません。
+
+ローカルJSONまたはMCPでは、framesPerWindow に正の整数を指定し、includeWindowDcOffset を有効にします。includeDcOffset も有効にすると、指定範囲全体の平均も得られます。
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":4,"frameCount":5,"framesPerWindow":2,"includeDcOffset":true,"includeWindowDcOffset":true}}
+```
+
 <a id="count-pcm16-limit-samples-in-a-wav"></a>
 ### WAVでPCM16の端点に達したサンプルを数える
 
