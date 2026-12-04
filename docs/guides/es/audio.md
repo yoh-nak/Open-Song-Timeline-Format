@@ -194,6 +194,17 @@ python examples/sdk/render-limiter.py
 
 [OSTFP](../../../examples/sdk/serial-limiter.ostfp) · [JSON](../../../examples/sdk/serial-limiter.dsp.json)
 
+### Seguir la salida retardada del limitador
+
+Con dos fotogramas de anticipación, el fotograma de salida bruto 2 emite el fotograma de entrada 0. El pico de 4 en el canal derecho de la entrada 1 ya reduce ambos canales de la entrada 0 por un factor de 0,25. Los dos primeros fotogramas brutos son silencio. Con includeTail, los dos fotogramas finales declarados reciben ceros y emiten las dos parejas pendientes. Resta compensationFrames al número de fotograma bruto para colocar la salida en la línea de tiempo.
+
+![El pico del fotograma 1 atenúa el par del fotograma 0, emitido en la salida bruta 2. Los dos últimos pares se emiten en la cola.](../../images/workshop/limiter-lookahead.svg)
+
+```sh
+node examples/sdk/render-limiter.mjs --lookahead
+python examples/sdk/render-limiter.py --lookahead
+```
+
 <a name="pitch"></a>
 
 ## Afinar una sola nota de un acorde grabado

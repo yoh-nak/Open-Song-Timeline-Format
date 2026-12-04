@@ -30,7 +30,7 @@ type Saturator = {id: string; algorithm: "hard-clip" | "tanh"; drive: number; ce
 type Biquad = {id: string; coefficients: {b0: number; b1: number; b2: number; a1: number; a2: number}};
 type Fir = {id: string; kernels: number[][]; historySamples: number};
 type AudioKernel = {assetId: string; startFrame: number; channels: number};
-type Limiter = {id: string; limiter: {ceiling: number; release: number}};
+type Limiter = {id: string; limiter: {ceiling: number; release: number; lookahead: number}};
 type ScalarStage = {id: string; gain: number} | {id: string; delaySamples: number} | Saturator | Biquad | Fir;
 type Stage = ScalarStage | Limiter;
 
@@ -89,12 +89,53 @@ function convolve(value: number, index: number, channels: number, kernel: number
   return output;
 }
 
-function limitFrame(frame: Float64Array, stage: Limiter["limiter"] & {gain: number}): number | null {
+// The deque retains only candidates for the maximum in the inclusive lookahead window.
+class LimiterWindow {
+  private readonly delay: Float64Array;
+  private readonly peaks: Float64Array;
+  private readonly positions: Uint32Array;
+  private head = 0;
+  private size = 0;
+
+  constructor(private readonly lookahead: number, channels: number) {
+    this.delay = new Float64Array(lookahead * channels);
+    this.peaks = new Float64Array(lookahead + 1);
+    this.positions = new Uint32Array(lookahead + 1);
+  }
+
+  read(frame: Float64Array, frameIndex: number, peak: number, channel: number): [number, number] {
+    const channels = frame.length;
+    const oldest = (frameIndex - this.lookahead) * channels;
+    const capacity = this.peaks.length;
+    if (this.size > 0 && this.positions[this.head]! < oldest) {
+      this.head = (this.head + 1) % capacity;
+      this.size--;
+    }
+    while (this.size > 0 && this.peaks[(this.head + this.size - 1) % capacity]! <= peak) this.size--;
+    const tail = (this.head + this.size) % capacity;
+    this.peaks[tail] = peak;
+    this.positions[tail] = frameIndex * channels + channel;
+    this.size++;
+
+    const offset = (frameIndex % this.lookahead) * channels;
+    for (let c = 0; c < channels; c++) {
+      const delayed = this.delay[offset + c]!;
+      this.delay[offset + c] = frame[c]!;
+      frame[c] = delayed;
+    }
+    return [this.peaks[this.head]!, this.positions[this.head]! % channels];
+  }
+}
+
+type PreparedLimiter = Limiter["limiter"] & {id: string; gain: number; window?: LimiterWindow};
+
+function limitFrame(frame: Float64Array, frameIndex: number, stage: PreparedLimiter): number | null {
   let peakChannel = 0;
   for (let channel = 1; channel < frame.length; channel++) {
     if (Math.abs(frame[channel]!) > Math.abs(frame[peakChannel]!)) peakChannel = channel;
   }
-  const peak = Math.abs(frame[peakChannel]!);
+  let peak = Math.abs(frame[peakChannel]!);
+  if (stage.window) [peak, peakChannel] = stage.window.read(frame, frameIndex, peak, peakChannel);
   const ratio = peak === 0 ? 1 : normalized(stage.ceiling / peak);
   if (!Number.isFinite(ratio)) return peakChannel;
   const target = Math.min(1, ratio);
@@ -182,10 +223,13 @@ function orderStages(graph: Row, channels: number, mainId: string, maxDelaySampl
           !count(node.lookaheadFrames) || node.lookaheadFrames > 16777216) {
         invalid("Invalid sample-peak limiter parameters.");
       }
-      if (node.lookaheadFrames !== 0) unsupported("The serial limiter supports zero lookahead.");
+      const lookahead = node.lookaheadFrames;
+      const length = lookahead === 0 ? 0 : lookahead * channels + 2 * (lookahead + 1);
+      if (length > maxDelaySamples - delaySamples) throw new SdkError("SDK.RESOURCE_LIMIT", "Limiter lookahead exceeds the sample budget.");
+      delaySamples += length;
       const ceiling = normalized(Math.exp(normalized(normalized(node.ceilingDb / 20) * Math.log(10))));
       const release = node.releaseFrames === 0 ? 0 : normalized(Math.exp(normalized(-1 / node.releaseFrames)));
-      stages.set(key, {id: key, limiter: {ceiling, release}});
+      stages.set(key, {id: key, limiter: {ceiling, release, lookahead}});
     } else unsupported("Expected a static gain, delay, saturator, biquad, FIR or limiter node.");
   }
   if (!stages.size) invalid("A graph requires at least one node.");
@@ -327,12 +371,13 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
     if ("kernels" in s) return {...s, ring: new Float64Array(s.historySamples)};
     return s;
   };
-  type PreparedLimiter = Limiter["limiter"] & {id: string; gain: number};
   const phases: {scalar: ReturnType<typeof prepareScalar>[]; limiter?: PreparedLimiter}[] = [];
   let scalar: ReturnType<typeof prepareScalar>[] = [];
   for (const stage of stages) {
     if ("limiter" in stage) {
-      phases.push({scalar, limiter: {id: stage.id, gain: 1, ...stage.limiter}});
+      const {lookahead} = stage.limiter;
+      phases.push({scalar, limiter: {id: stage.id, gain: 1, ...stage.limiter,
+        ...(lookahead > 0 && {window: new LimiterWindow(lookahead, channels)})}});
       scalar = [];
     } else {
       scalar.push(prepareScalar(stage));
@@ -370,7 +415,7 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
         frame[channel] = value;
       }
       if (phase.limiter) {
-        const channel = limitFrame(frame, phase.limiter);
+        const channel = limitFrame(frame, completedFrames, phase.limiter);
         if (channel !== null) {
           failure = {frame: completedFrames, channel, nodeId: phase.limiter.id};
           break render;

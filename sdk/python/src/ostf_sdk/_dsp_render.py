@@ -112,18 +112,52 @@ class _Fir:
         return output
 
 
+class _LimiterWindow:
+    """Keep only candidates for the maximum in the inclusive lookahead window."""
+
+    def __init__(self, lookahead, channels):
+        self.lookahead = lookahead
+        self.delay = array("d", [0.0]) * (lookahead * channels)
+        self.peaks = array("d", [0.0]) * (lookahead + 1)
+        self.positions = array("q", [0]) * (lookahead + 1)
+        self.head = self.size = 0
+
+    def read(self, samples, frame, peak, channel):
+        channels, capacity = len(samples), len(self.peaks)
+        oldest = (frame - self.lookahead) * channels
+        if self.size and self.positions[self.head] < oldest:
+            self.head = (self.head + 1) % capacity
+            self.size -= 1
+        while self.size and self.peaks[(self.head + self.size - 1) % capacity] <= peak:
+            self.size -= 1
+        tail = (self.head + self.size) % capacity
+        self.peaks[tail] = peak
+        self.positions[tail] = frame * channels + channel
+        self.size += 1
+
+        offset = (frame % self.lookahead) * channels
+        for channel, value in enumerate(samples):
+            samples[channel] = self.delay[offset + channel]
+            self.delay[offset + channel] = value
+        return self.peaks[self.head], self.positions[self.head] % channels
+
+
 @dataclass
 class _Limiter:
     ceiling: float
     release: float
+    lookahead: int
     gain: float = 1.0
+    window: _LimiterWindow | None = None
 
-    def process_frame(self, samples):
+    def process_frame(self, samples, frame):
         peak_channel, peak = 0, abs(samples[0])
         for channel in range(1, len(samples)):
             magnitude = abs(samples[channel])
             if magnitude > peak:
                 peak_channel, peak = channel, magnitude
+        if self.window is not None:
+            peak, peak_channel = self.window.read(samples, frame, peak, peak_channel)
         ratio = 1.0 if peak == 0 else _normalized(self.ceiling / peak)
         if not math.isfinite(ratio):
             return peak_channel
@@ -229,11 +263,14 @@ def _order_stages(graph, channels, main_id, max_delay_samples, read_coefficients
                     or not _count(release_frames) or release_frames > 16777216 or not _count(lookahead)
                     or lookahead > 16777216):
                 _invalid("Invalid sample-peak limiter parameters.")
-            if lookahead != 0:
-                _unsupported("The serial limiter supports zero lookahead.")
+            lookahead = int(lookahead)
+            length = lookahead * channels + 2 * (lookahead + 1) if lookahead else 0
+            if length > max_delay_samples - delay_samples:
+                raise SdkError("SDK.RESOURCE_LIMIT", "Limiter lookahead exceeds the sample budget.")
+            delay_samples += length
             ceiling = _normalized(math.exp(_normalized(_normalized(ceiling_db / 20) * math.log(10))))
             release = 0.0 if release_frames == 0 else _normalized(math.exp(_normalized(-1 / release_frames)))
-            stages[key] = (key, _Limiter(ceiling, release), 0)
+            stages[key] = (key, _Limiter(ceiling, release, lookahead), 0)
         else:
             _unsupported("Expected a static gain, delay, saturator, biquad, FIR or limiter node.")
     if not stages:
@@ -379,6 +416,8 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
     scalar = []
     for key, operation, length in stages:
         if isinstance(operation, _Limiter):
+            if operation.lookahead:
+                operation.window = _LimiterWindow(operation.lookahead, channels)
             phases.append((scalar, (key, operation)))
             scalar = []
         else:
@@ -420,7 +459,7 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
                 break
             if limiter is not None:
                 key, operation = limiter
-                failed_channel = operation.process_frame(frame_values)
+                failed_channel = operation.process_frame(frame_values, frame)
                 if failed_channel is not None:
                     failure = dict(frame=frame, channel=failed_channel, nodeId=key)
                     break

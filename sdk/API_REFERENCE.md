@@ -356,7 +356,9 @@ The serial renderer can use unsigned PCM8, signed PCM16, packed PCM24, PCM32 or 
 
 `maxFrames` bounds the raw result including the selected tail. `maxNodeSamples` bounds frames × channels × the sum of per-node work units. `maxDelaySamples` bounds combined delay rings and FIR history. Input, output and that combined history storage are each limited to 8,388,608 scalar samples. An unsupported graph or exceeded budget fails before rendering. The result includes input and archive identities, DSP digest, raw frame counts, compensation and the immutable float64le `output`. Place raw frame n at presentation frame n−compensationFrames. Numerical failure returns `status: "partial"`, the failing frame/channel and node (null for input), and only the completed frames. This operation renders the selected graph independently of Production mixing or device automation. [Bound project](../examples/sdk/serial-delay.ostfp) and [readable graph](../examples/sdk/serial-delay.dsp.json)
 
-The serial sample-peak limiter applies one gain to both channels. The maximum absolute sample sets the attenuation, and release approaches unity over time. Supply ceilingDb, lookaheadFrames: 0 and releaseFrames. The ceiling concerns sample values. Positive lookahead is outside this SDK operation. [Apply one limiter gain to both stereo channels](../docs/guides/en/audio.md#sample-peak-limiter)
+The serial sample-peak limiter applies one gain to both channels. The maximum absolute sample sets the attenuation, and release approaches unity over time. For immediate response, set lookaheadFrames to 0 and supply ceilingDb and releaseFrames. The ceiling concerns sample values. [Apply one limiter gain to both stereo channels](../docs/guides/en/audio.md#sample-peak-limiter)
+
+With positive lookahead L the limiter emits the sample from n−L and detects the maximum over n−L through n across channels. The combined maxDelaySamples budget charges L × channels + 2 × (L + 1) per positive-lookahead limiter. Zero lookahead requires zero history. Set tailFrames and compensationFrames in the graph explicitly. includeTail processes the declared tail with zero input.
 
 ### Record a packaged equality observation
 
@@ -416,6 +418,7 @@ The following offers each carry one self-declared bounded claim. The feature IDs
 | `serial-dsp-pcm32-fir` | `serial-pcm32-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Render FIR from a bound signed integer PCM32 WAV, including full-width extensible PCM. |
 | `serial-dsp-float32-fir` | `serial-float32-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Read finite IEEE Float32 FIR coefficients from a bound WAV window, including the extensible float subtype. |
 | `serial-dsp-zero-lookahead-limiter` | `serial-zero-lookahead-limiter.v1` | Portable DSP 1.0.0, 1.1.0 | Render stereo sample-peak limiting with zero lookahead. |
+| `serial-dsp-lookahead-limiter` | `serial-lookahead-limiter.v1` | Portable DSP 1.0.0, 1.1.0 | Render linked sample-peak limiting with bounded positive lookahead. |
 | `serial-dsp-pcm8-fir` | `serial-pcm8-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Read unsigned PCM8 FIR coefficients from a bound WAV window. |
 | `observed-equality` | `equality-observation.v1` | Reproducibility 1.0.0 | Write an independent observation of stored bytes or JSON value equality on a fixed OSTFP. |
 

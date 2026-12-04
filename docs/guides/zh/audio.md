@@ -194,6 +194,17 @@ python examples/sdk/render-limiter.py
 
 [OSTFP](../../../examples/sdk/serial-limiter.ostfp) · [JSON](../../../examples/sdk/serial-limiter.dsp.json)
 
+### 查看限幅器延迟后的输出位置
+
+使用两帧前瞻时，原始输出第 2 帧对应输入第 0 帧。输入第 1 帧右声道的峰值为 4，因此输入第 0 帧的两个声道已按 0.25 倍衰减。原始输出的前两帧为静音。启用 includeTail 后，声明的两帧尾音以零作为输入，输出因延迟尚未处理的最后两对采样。从原始帧号减去 compensationFrames 即可在时间轴上放置结果。
+
+![第 1 帧的峰值衰减第 0 帧的立体声采样，结果在原始输出第 2 帧出现。最后两对采样在尾音中输出。](../../images/workshop/limiter-lookahead.svg)
+
+```sh
+node examples/sdk/render-limiter.mjs --lookahead
+python examples/sdk/render-limiter.py --lookahead
+```
+
 <a name="pitch"></a>
 
 ## 只校正录音和弦中的一个音

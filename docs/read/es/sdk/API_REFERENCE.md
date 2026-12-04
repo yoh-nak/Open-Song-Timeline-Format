@@ -344,7 +344,9 @@ El renderizador lee intervalos WAV PCM8 sin signo, PCM16 con signo, PCM24 compac
 `maxFrames` limita las tramas de salida con la cola. `maxNodeSamples` limita tramas × canales × suma del trabajo de cada nodo. `maxDelaySamples` limita el historial total de retardo y FIR. La entrada, la salida y ese historial están limitados a 8.388.608 muestras cada uno. Se rechazan antes de procesar los grafos incompatibles y los excesos de presupuesto. El resultado incluye las identidades de entrada y archivo, el hash DSP, los recuentos de tramas, la compensación y `output` float64le inmutable. La trama de salida n se presenta en n−compensationFrames. Un error numérico devuelve `status: "partial"`, el lugar del fallo y solo las tramas completas. El nodo es null si falla la entrada. El grafo se procesa independientemente de la mezcla de Production y la automatización. [Proyecto vinculado](../../../../examples/sdk/serial-delay.ostfp) y [gráfico leído](../../../../examples/sdk/serial-delay.dsp.json)
 
 <a id="record-a-packaged-equality-observation"></a>
-El limitador de picos de muestra en serie aplica una ganancia común a ambos canales. La mayor amplitud absoluta fija la atenuación y la ganancia vuelve gradualmente a 1. Indica ceilingDb, lookaheadFrames: 0 y releaseFrames. El techo se aplica a las muestras. [Aplicar la misma ganancia de limitación a ambos canales](../../../guides/es/audio.md#sample-peak-limiter)
+El limitador de picos de muestra en serie aplica una ganancia común a ambos canales. La mayor amplitud absoluta fija la atenuación y la ganancia vuelve gradualmente a 1. Para una respuesta inmediata, fija lookaheadFrames en 0 e indica ceilingDb y releaseFrames. El techo se aplica a las muestras. [Aplicar la misma ganancia de limitación a ambos canales](../../../guides/es/audio.md#sample-peak-limiter)
+
+Con anticipación positiva L, se emite la muestra n−L y se detecta el pico de n−L a n en todos los canales. maxDelaySamples contabiliza L × channels + 2 × (L + 1) por limitador con anticipación positiva. La anticipación cero no requiere historial. Declara tailFrames y compensationFrames en el grafo. includeTail procesa la cola declarada con entrada cero.
 
 ### Recuerda un paquete de observación de igualdad
 
@@ -410,6 +412,7 @@ Las siguientes ofertas cada uno lleva una reivindicación limitada autodeclarada
 | `serial-dsp-pcm32-fir` | `serial-pcm32-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Aplica FIR a WAV PCM32 entero con signo vinculado, incluido PCM extensible de ancho completo. |
 | `serial-dsp-float32-fir` | `serial-float32-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Lee coeficientes FIR IEEE Float32 finitos de un intervalo WAV vinculado, incluido el subtipo flotante extensible. |
 | `serial-dsp-zero-lookahead-limiter` | `serial-zero-lookahead-limiter.v1` | Portable DSP 1.0.0, 1.1.0 | Limita los picos de muestra estéreo sin anticipación. |
+| `serial-dsp-lookahead-limiter` | `serial-lookahead-limiter.v1` | Portable DSP 1.0.0, 1.1.0 | Limita picos de muestra en todos los canales con anticipación positiva acotada. |
 | `serial-dsp-pcm8-fir` | `serial-pcm8-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Lee coeficientes FIR PCM8 sin signo desde un intervalo WAV vinculado. |
 | `observed-equality` | `equality-observation.v1` | Reproducibilidad 1.0.0 | Escribe una observación independiente de los bajos almacenados o la igualdad de valor JSON en un OSTFP fijo. |
 

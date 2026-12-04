@@ -194,6 +194,17 @@ python examples/sdk/render-limiter.py
 
 [OSTFP](../../../examples/sdk/serial-limiter.ostfp) · [JSON](../../../examples/sdk/serial-limiter.dsp.json)
 
+### 先読みリミッターの出力位置をたどる
+
+先読みを2フレームにすると、入力フレーム0は生の出力フレーム2に出ます。入力フレーム1の右に振幅4のピークがあるため、フレーム0の左右にも0.25倍のゲインがかかります。最初の出力2フレームは無音です。includeTailを有効にすると、指定された末尾2フレームをゼロ入力で処理して、遅延した最後の2組も出力します。曲中の配置は生の出力フレーム番号からcompensationFramesを引いて求めます。
+
+![入力フレーム1のピークがフレーム0の左右を減衰させ、生の出力フレーム2に現れる。最後の2組は末尾で出力する。](../../images/workshop/limiter-lookahead.svg)
+
+```sh
+node examples/sdk/render-limiter.mjs --lookahead
+python examples/sdk/render-limiter.py --lookahead
+```
+
 <a name="pitch"></a>
 
 ## 和音の中の1音だけを移調する

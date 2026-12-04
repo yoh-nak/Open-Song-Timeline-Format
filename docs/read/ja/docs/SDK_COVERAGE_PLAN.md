@@ -43,6 +43,8 @@ TypeScript／JavaScriptとPythonの開発版SDKはPortable DSP 1.0.0・1.1.0の�
 
 直列レンダラーはフレームごとに全チャンネルへ同じリミッターゲインを適用します。先読みゼロ、リリース、ゲイン・ディレイとの直列処理、数値異常時に完了フレームだけを返す処理を共通ベクトルで検証しました。 [Portable DSP](../../../guides/ja/audio.md#sample-peak-limiter)
 
+上限を設けた先読み範囲で左右共通のサンプルピークを抑えます。
+
 <a id="ostf-tools-project-sync"></a>
 ## OSTF Toolsのプロジェクト同期
 

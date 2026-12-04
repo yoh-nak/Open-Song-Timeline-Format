@@ -344,7 +344,9 @@ FIR 按延迟升序应用 1 至 262,144 个有限系数，各声道分别从全�
 `maxFrames` 限制含尾部的输出帧数。`maxNodeSamples` 限制帧数 × 声道数 × 各节点工作量之和。`maxDelaySamples` 限制延迟和 FIR 的合计历史采样。输入、输出及合计历史各自最多 8,388,608 个标量采样。超出上限或不受支持的图在渲染前报错。结果含输入和包标识、DSP 摘要、帧数、补偿及不可变的 float64le `output`。输出帧 n 对应呈现帧 n−compensationFrames。数值错误返回 `status: "partial"`、失败位置及此前完整帧。输入错误的节点为 null。渲染独立于 Production 混音和设备自动化。 [约束项目](../../../../examples/sdk/serial-delay.ostfp) 和 [可读的图形](../../../../examples/sdk/serial-delay.dsp.json)
 
 <a id="record-a-packaged-equality-observation"></a>
-串行采样峰值限幅器为两个声道应用相同的增益。绝对值最大的采样决定衰减量，增益在释放期间逐渐恢复到 1。请指定 ceilingDb、lookaheadFrames: 0 和 releaseFrames。上限作用于实际采样值。 [对立体声左右声道使用相同的限幅增益](../../../guides/zh/audio.md#sample-peak-limiter)
+串行采样峰值限幅器为两个声道应用相同的增益。绝对值最大的采样决定衰减量，增益在释放期间逐渐恢复到 1。如需立即响应，请将 lookaheadFrames 设为 0，并指定 ceilingDb 和 releaseFrames。上限作用于实际采样值。 [对立体声左右声道使用相同的限幅增益](../../../guides/zh/audio.md#sample-peak-limiter)
+
+当前瞻为正整数 L 时，限幅器输出 n−L 的采样，并检测 n−L 到 n 期间所有声道的峰值。每个正前瞻限幅器占用 maxDelaySamples 中的 L × channels + 2 × (L + 1) 个单位。零前瞻无需历史缓冲。在图中明确声明 tailFrames 和 compensationFrames。includeTail 对声明的尾音使用零输入。
 
 ### 记录包装平等观察
 
@@ -410,6 +412,7 @@ FIR 按延迟升序应用 1 至 262,144 个有限系数，各声道分别从全�
 | `serial-dsp-pcm32-fir` | `serial-pcm32-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 使用绑定的有符号整数 PCM32 WAV 渲染 FIR，包括全有效位宽的扩展 PCM。 |
 | `serial-dsp-float32-fir` | `serial-float32-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 从绑定的 WAV 区间读取有限的 IEEE Float32 FIR 系数，包括扩展浮点子类型。 |
 | `serial-dsp-zero-lookahead-limiter` | `serial-zero-lookahead-limiter.v1` | Portable DSP 1.0.0, 1.1.0 | 以前瞻为零的设置处理立体声采样峰值。 |
+| `serial-dsp-lookahead-limiter` | `serial-lookahead-limiter.v1` | Portable DSP 1.0.0, 1.1.0 | 使用有界正前瞻进行多声道联动采样峰值限幅。 |
 | `serial-dsp-pcm8-fir` | `serial-pcm8-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 从绑定的 WAV 区间读取无符号 PCM8 FIR 系数。 |
 | `observed-equality` | `equality-observation.v1` | 可再生性 1.0.0 | 在固定 OSTFP 上写一个独立的存储比特或 JSON 值平等观察。 |
 

@@ -43,6 +43,8 @@ The FIR audio-asset path also reads unsigned PCM8 WAV. The sample verifies unsig
 
 The serial renderer applies one sample-peak limiter gain per frame across all channels. The shared vectors exercise zero lookahead, release, mixed gain and delay, and complete-frame output after a numerical failure. [Portable DSP](../../../guides/en/audio.md#sample-peak-limiter)
 
+Render linked sample-peak limiting with bounded positive lookahead.
+
 ## OSTF Tools Project Sync
 
 The [Project Sync specification](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md) defines automatic snapshot refresh outside a Tool window. TypeScript and Python provide in-process scoped subscriptions, revision checks and a Tool client that rejects delayed replies and hides an invalidated view. Two native Windows fixture instances verified notification, snapshot capture and Undo over the draft ABI. Independent DAW integration remains open.

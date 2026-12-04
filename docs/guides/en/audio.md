@@ -194,6 +194,17 @@ python examples/sdk/render-limiter.py
 
 [OSTFP](../../../examples/sdk/serial-limiter.ostfp) · [JSON](../../../examples/sdk/serial-limiter.dsp.json)
 
+### Follow the delayed output of the limiter
+
+With two frames of lookahead, raw frame 2 emits input frame 0. The right-channel peak of 4 at input frame 1 already reduces both channels of frame 0 by 0.25. The first two raw frames are silent. With includeTail enabled, the two declared tail frames use zero input and emit the last two delayed frames. Subtract compensationFrames from the raw frame number to place the result on the timeline.
+
+![The peak at frame 1 attenuates the stereo pair from frame 0, emitted at raw frame 2. The last two pairs are emitted in the tail.](../../images/workshop/limiter-lookahead.svg)
+
+```sh
+node examples/sdk/render-limiter.mjs --lookahead
+python examples/sdk/render-limiter.py --lookahead
+```
+
 <a name="pitch"></a>
 
 ## Retune one note inside a recorded chord

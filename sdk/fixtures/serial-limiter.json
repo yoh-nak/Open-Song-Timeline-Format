@@ -43,11 +43,52 @@
       "failure": {"frame": 1, "channel": 1, "nodeId": "shape"}
     },
     {
-      "name": "positive-lookahead-outside-this-subset",
+      "name": "lookahead-storage-is-bounded",
       "channels": 1,
       "set": {"ceilingDb": 0, "lookaheadFrames": 1, "releaseFrames": 0},
       "input": [1],
-      "error": "SDK.UNSUPPORTED_FORMAT"
+      "maxDelaySamples": 4,
+      "error": "SDK.RESOURCE_LIMIT"
+    },
+    {
+      "name": "lookahead-links-future-samples-and-flushes-the-final-frames",
+      "exampleGraph": "lookahead",
+      "channels": 2,
+      "set": {"ceilingDb": 0, "lookaheadFrames": 2, "releaseFrames": 0},
+      "tailFrames": 2,
+      "compensationFrames": 2,
+      "maxDelaySamples": 10,
+      "input": [0.5, 0.25, 0, -4, 2, 0.5, 0, 0.25],
+      "output": [0, 0, 0, 0, 0.125, 0.0625, 0, -1, 1, 0.25, 0, 0.25]
+    },
+    {
+      "name": "lookahead-window-wraps-with-a-decreasing-peak-sequence",
+      "channels": 1,
+      "set": {"ceilingDb": 0, "lookaheadFrames": 2, "releaseFrames": 0},
+      "tailFrames": 2,
+      "compensationFrames": 2,
+      "maxDelaySamples": 8,
+      "input": [8, 4, 2, 1, 0.5, 0.25],
+      "output": [0, 0, 1, 1, 1, 1, 0.5, 0.25]
+    },
+    {
+      "name": "lookahead-without-tail-omits-unemitted-input",
+      "channels": 1,
+      "set": {"ceilingDb": 0, "lookaheadFrames": 3, "releaseFrames": 0},
+      "compensationFrames": 3,
+      "maxDelaySamples": 11,
+      "input": [1, 2],
+      "output": [0, 0]
+    },
+    {
+      "name": "lookahead-releases-after-the-peak-leaves-the-window",
+      "channels": 1,
+      "set": {"ceilingDb": 0, "lookaheadFrames": 1, "releaseFrames": 1},
+      "tailFrames": 1,
+      "maxDelaySamples": 5,
+      "input": [2, 0.5, 0.25],
+      "output": [0, 1, 0.4080301397071394, 0.2330830895954234],
+      "tolerance": 3.552713678800501e-15
     },
     {
       "name": "negative-release-invalid",

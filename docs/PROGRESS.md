@@ -2,6 +2,14 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ステレオリミッターの先読みと出力位置
+
+developの27fa8401から、両SDKで先読みリミッターの遅延と左右共通のピーク検出を実装した。2フレーム先読みの例では、後続の右ピークで入力フレーム0を両側とも1/4にし、生の出力フレーム2に出す。先頭の無音、末尾のゼロ入力と残りの遅延出力、宣言した補償値、ピーク範囲の更新とメモリ上限をテストした。WindowsでTypeScriptビルド、JavaScript全71件、Python全64件、両方の実行例が通過した。追加したリリースの照合も両言語の対象テストで通過した。 [図解と実行例](guides/ja/audio.md#sample-peak-limiter)
+
+次は内部検出器のコンプレッサーを両SDKに実装し、ハードニーとソフトニー、アタックとリリース、左右共通ゲイン、メイクアップゲインを照合する。正式リリースは保留。
+
+直前の27fa8401ではWindows・macOS配布とUbuntu単体が通過し、Ubuntu配布は既存の翻訳検証で停止した。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47446461668)
+
 ## 先読みゼロのステレオリミッター
 
 developのf4001d60から、両SDKの直列グラフで左右共通のサンプルピークリミッターを実装した。左が先に上限を超え、共通ゲインが回復し、右のピークで再び減衰する結果が両方の実行例で一致した。Portable DSP 1.0.0と1.1.0で、ゲインとディレイとの組み合わせ、数値異常時に完了フレームだけを返す処理、正の先読みの拒否を確認した。WindowsのTypeScriptビルドとJavaScript全71件、Python全64件が通過した。API索引も確認した。直前のf4001d60はWindows・macOS配布とUbuntu単体が通過し、Ubuntu配布は既存の翻訳検証で停止した。 [4言語ガイド](guides/ja/audio.md#sample-peak-limiter)

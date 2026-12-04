@@ -43,6 +43,8 @@ FIR con recursos de audio también lee WAV PCM8 sin signo. El ejemplo comprueba 
 
 El procesador en serie usa la misma ganancia del limitador para todos los canales de cada fotograma. Los vectores comunes comprueban la anticipación cero, la recuperación, la combinación con ganancia y retardo y la salida de fotogramas completos tras un error numérico. [Portable DSP](../../../guides/es/audio.md#sample-peak-limiter)
 
+Limita picos de muestra en todos los canales con anticipación positiva acotada.
+
 <a id="ostf-tools-project-sync"></a>
 ## OSTF Tools Proyecto Sync
 

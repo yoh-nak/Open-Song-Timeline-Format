@@ -185,7 +185,7 @@ ImplementationOfferRequest
 
 **この型を使う操作** [checkImplementationOffer](evidence.md#checkimplementationoffer) · [selectOffer](evidence.md#selectoffer)
 
-[宣言](../../../../../../sdk/typescript/src/implementation-profile.ts#L1289)
+[宣言](../../../../../../sdk/typescript/src/implementation-profile.ts#L1291)
 
 ## ImplementationOfferRequirement
 
@@ -373,7 +373,7 @@ PcmComparisonUnavailableError
 | `constructor(message: string, readonly verifiedEvidence: Awaited<ReturnType<typeof verifyImplementationObservationBindings>>, readonly mismatch: Readonly<{ field: "sampleRateHz" \| "audioChannels" \| "comparedFrames"; subject: number; reference: number }>, readonly externallySuppliedResourceIds: readonly string[] = Object.freeze([]), readonly packageIdentity?: ArtifactIdentity): PcmComparisonUnavailableError` | — |
 | `toAuditRecord({ includePackageIdentity = true } = {}): Readonly<{ observationId: string; claimId: string; reportedStatus: string; reportedBasis: string; evidenceScope: Readonly<{ includeDependencies: boolean; includeProcessResources: boolean; includeObservationEnvironmentResources: boolean; }>; ... 8 more ...; reportIdentity: Readonly<...>; }>` | 音声比較を実行できなかった条件を監査記録に残す。 オリジナルのレポートやリソースバイトを入力せずに、この地元チェックを説明します。 |
 
-[宣言](../../../../../../sdk/typescript/src/implementation-profile.ts#L948) · [操作の契約](../../API_REFERENCE.md#implementation-profile-10-declarations)
+[宣言](../../../../../../sdk/typescript/src/implementation-profile.ts#L950) · [操作の契約](../../API_REFERENCE.md#implementation-profile-10-declarations)
 
 ## pcmWaveS16leDecoder
 
@@ -521,7 +521,7 @@ selectOffer(source: Uint8Array, maxByteLength: number, request: ImplementationOf
 
 **戻り値** `Readonly<{ scope: "implementation-offer-selection"; original: ByteSequence; selectedOfferId: string | null; assessments: readonly Readonly<{ offerId: string; status: "unavailable" | "unknown" | "unsupported" | "declared-match"; findings: readonly Readonly<...>[]; }>[]; }>`
 
-[宣言](../../../../../../sdk/typescript/src/implementation-profile.ts#L1322) · [操作の契約](../../API_REFERENCE.md#selecting-a-declared-offer) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1190)
+[宣言](../../../../../../sdk/typescript/src/implementation-profile.ts#L1324) · [操作の契約](../../API_REFERENCE.md#selecting-a-declared-offer) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1190)
 
 ## validateReproducibilityGraph
 
@@ -675,4 +675,4 @@ verifyPcmAuditScope(audit: unknown, source: Uint8Array, maxProfileBytes: number,
 
 **戻り値** `Promise<Readonly<{ scope: "pcm-audit-selected-identities"; evidenceScope: Readonly<{ includeDependencies: boolean; includeProcessResources: boolean; includeObservationEnvironmentResources: boolean; }>; reportIdentity: Readonly<...>; observationId: string; claimId: string; verifiedResources: readonly Readonly<...>[];...`
 
-[宣言](../../../../../../sdk/typescript/src/implementation-profile.ts#L1112) · [操作の契約](../../API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1746)
+[宣言](../../../../../../sdk/typescript/src/implementation-profile.ts#L1114) · [操作の契約](../../API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1746)

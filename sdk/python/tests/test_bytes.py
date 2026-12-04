@@ -1590,6 +1590,7 @@ class ByteContractTests(unittest.TestCase):
             ("serial-dsp-float32-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
             ("serial-dsp-pcm8-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
             ("serial-dsp-zero-lookahead-limiter", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
+            ("serial-dsp-lookahead-limiter", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
             ("wave-pcm-comparison", "reproducibility", "read", "OSTF-Reproducibility", ("1.0.0",)),
             ("observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ("1.0.0",)),
         )
@@ -3565,6 +3566,7 @@ class ByteContractTests(unittest.TestCase):
                 graph["channels"] = graph["inputs"][0]["channels"] = channels
                 graph["nodes"][0] = dict(id="shape", kind="limiter", channels=channels, **variant["set"])
                 tail = graph["tailFrames"] = variant.get("tailFrames", 0)
+                graph["compensationFrames"] = variant.get("compensationFrames", 0)
                 if variant.get("withGainAndDelay"):
                     graph["nodes"].extend((dict(id="level", kind="gain", channels=channels, gain=2),
                                            dict(id="late", kind="delay", channels=channels, delayFrames=1)))
@@ -3573,25 +3575,32 @@ class ByteContractTests(unittest.TestCase):
                     for source, target in (("level", "shape"), ("shape", "late")):
                         graph["connections"].append({"from": dict(kind="node", id=source),
                                                      "to": dict(kind="node", id=target, port="in")})
-                project = fixed if variant is fixture["cases"][0] else self._rebind_test_companion(fixed, doc, limits, "dsp")
+                graph_id = variant.get("exampleGraph", fixture["graph"])
+                if "exampleGraph" in variant:
+                    bundled = next(candidate for candidate in doc["graphs"] if candidate["id"] == graph_id)
+                    for field in ("nodes", "compensationFrames", "tailFrames"):
+                        self.assertEqual(bundled[field], graph[field])
+                project = (fixed if variant is fixture["cases"][0] or "exampleGraph" in variant
+                           else self._rebind_test_companion(fixed, doc, limits, "dsp"))
                 values = variant["input"]
                 samples = struct.pack(f"<{len(values)}d", *values)
                 frames = len(values) // channels + tail
                 options = dict(channels=channels, sampleRateHz=48000, includeTail=bool(tail), maxFrames=frames,
                                maxNodeSamples=frames * channels * len(graph["nodes"]),
-                               maxDelaySamples=channels if variant.get("withGainAndDelay") else 0)
+                               maxDelaySamples=variant.get("maxDelaySamples", channels if variant.get("withGainAndDelay") else 0))
                 if "error" in variant:
                     with self.assertRaises(SdkError) as failure:
-                        ostf_sdk.render_portable_dsp_serial(project, fixture["graph"], samples, options)
+                        ostf_sdk.render_portable_dsp_serial(project, graph_id, samples, options)
                     self.assertEqual(failure.exception.diagnostic.code, variant["error"])
                     continue
                 draft = migrate_ostfp_to_native_draft(project.original.copy_bytes(), limits)
                 candidate = ostf_sdk.migrate_draft_ostfp_to_candidate(draft.output.copy_bytes(), limits)
                 current = ostf_sdk.inspect_native_ostfp_candidate(candidate.output.copy_bytes(), limits)
                 for edition in (project, current, current):
-                    result = ostf_sdk.render_portable_dsp_serial(edition, fixture["graph"], samples, options)
+                    result = ostf_sdk.render_portable_dsp_serial(edition, graph_id, samples, options)
                     self.assertEqual(result["status"], "partial" if "failure" in variant else "complete")
                     self.assertEqual(result["completedFrames"], len(variant["output"]) // channels)
+                    self.assertEqual(result["compensationFrames"], graph["compensationFrames"])
                     self.assertEqual(result["failure"], variant.get("failure"))
                     pcm = struct.unpack(f"<{len(variant['output'])}d", result["output"].copy_bytes())
                     for actual, expected in zip(pcm, variant["output"]):

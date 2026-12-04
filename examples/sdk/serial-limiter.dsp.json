@@ -59,6 +59,58 @@
         }
       ],
       "parameters": []
+    },
+    {
+      "id": "lookahead",
+      "name": "Linked peaks with two frames of lookahead",
+      "role": "effect",
+      "sampleRateHz": 48000,
+      "channels": 2,
+      "arithmetic": "float64-ordered",
+      "initialization": "node-defined-reset",
+      "compensationFrames": 2,
+      "tailFrames": 2,
+      "inputs": [
+        {
+          "id": "main",
+          "binding": "main",
+          "channels": 2,
+          "required": true
+        }
+      ],
+      "nodes": [
+        {
+          "id": "shape",
+          "kind": "limiter",
+          "channels": 2,
+          "ceilingDb": 0,
+          "lookaheadFrames": 2,
+          "releaseFrames": 0
+        }
+      ],
+      "connections": [
+        {
+          "from": {
+            "kind": "input",
+            "id": "main"
+          },
+          "to": {
+            "kind": "node",
+            "id": "shape",
+            "port": "in"
+          }
+        },
+        {
+          "from": {
+            "kind": "node",
+            "id": "shape"
+          },
+          "to": {
+            "kind": "output"
+          }
+        }
+      ],
+      "parameters": []
     }
   ]
 }

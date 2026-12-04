@@ -38,6 +38,8 @@ The FIR audio-asset path also reads unsigned PCM8 WAV. The sample verifies unsig
 
 The serial renderer applies one sample-peak limiter gain per frame across all channels. The shared vectors exercise zero lookahead, release, mixed gain and delay, and complete-frame output after a numerical failure. [Portable DSP](guides/en/audio.md#sample-peak-limiter)
 
+Render linked sample-peak limiting with bounded positive lookahead.
+
 ## AI connection for OSTF clients
 
 The [AI connection draft](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) defines authorization, scoped submission, disconnection, cancellation and reconnection for DAWs and extensions. TypeScript/JavaScript and Python provide the manager and a Generation Exchange 1.1 adapter for an inspected Submit. A write-ahead journal and a read-only provider lookup support recovery after restarting the client. Both bindings check authorization before reading and again before returning the receipt. The JavaScript SQLite example verifies a fresh grant, revocation, and provider, score scope and requester isolation over loopback HTTP. Live provider authentication and native DAW integration remain open. [API and example](../sdk/API_REFERENCE.md#resume-an-ai-job-after-restarting-the-client)

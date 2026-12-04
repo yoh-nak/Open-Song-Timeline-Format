@@ -1179,6 +1179,7 @@ test("SDK declares its bounded standalone Lite offer in a fresh profile", () => 
     ["serial-dsp-float32-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["serial-dsp-pcm8-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["serial-dsp-zero-lookahead-limiter", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
+    ["serial-dsp-lookahead-limiter", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["wave-pcm-comparison", "reproducibility", "read", "OSTF-Reproducibility", ["1.0.0"]],
     ["observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ["1.0.0"]],
   ];
@@ -6281,6 +6282,7 @@ test("serial sample-peak limiter links channels and preserves complete frames", 
     graph.channels = graph.inputs[0].channels = channels;
     graph.nodes[0] = {id: "shape", kind: "limiter", channels, ...variant.set};
     graph.tailFrames = variant.tailFrames ?? 0;
+    graph.compensationFrames = variant.compensationFrames ?? 0;
     if (variant.withGainAndDelay) {
       graph.nodes.push({id: "level", kind: "gain", channels, gain: 2}, {id: "late", kind: "delay", channels, delayFrames: 1});
       graph.connections[0].to.id = "level";
@@ -6289,13 +6291,20 @@ test("serial sample-peak limiter links channels and preserves complete frames", 
         graph.connections.push({from: {kind: "node", id: from}, to: {kind: "node", id: to, port: "in"}});
       }
     }
-    const project = variant === fixture.cases[0] ? fixed : await rebindTestCompanion(fixed, doc, limits, "dsp");
+    if (variant.exampleGraph) {
+      const bundled = doc.graphs.find(candidate => candidate.id === variant.exampleGraph);
+      assert.deepEqual(bundled.nodes, graph.nodes);
+      assert.equal(bundled.compensationFrames, graph.compensationFrames);
+      assert.equal(bundled.tailFrames, graph.tailFrames);
+    }
+    const project = variant === fixture.cases[0] || variant.exampleGraph ? fixed : await rebindTestCompanion(fixed, doc, limits, "dsp");
     const samples = Buffer.alloc(variant.input.length * 8);
     variant.input.forEach((value, i) => samples.writeDoubleLE(value, i * 8));
     const maxFrames = variant.input.length / channels + graph.tailFrames;
     const options = {channels, sampleRateHz: 48000, includeTail: graph.tailFrames > 0,
-      maxFrames, maxNodeSamples: maxFrames * channels * graph.nodes.length, maxDelaySamples: variant.withGainAndDelay ? channels : 0};
-    const render = source => sdk.renderPortableDspSerial(source, fixture.graph, samples, options);
+      maxFrames, maxNodeSamples: maxFrames * channels * graph.nodes.length,
+      maxDelaySamples: variant.maxDelaySamples ?? (variant.withGainAndDelay ? channels : 0)};
+    const render = source => sdk.renderPortableDspSerial(source, variant.exampleGraph ?? fixture.graph, samples, options);
     if (variant.error) {
       await assert.rejects(render(project), errorCode(variant.error), variant.name);
       continue;
@@ -6307,6 +6316,7 @@ test("serial sample-peak limiter links channels and preserves complete frames", 
       const result = await render(source);
       assert.equal(result.status, variant.failure ? "partial" : "complete", variant.name);
       assert.equal(result.completedFrames, variant.output.length / channels, variant.name);
+      assert.equal(result.compensationFrames, graph.compensationFrames, variant.name);
       assert.deepEqual(result.failure, variant.failure ?? null, variant.name);
       const pcm = Buffer.from(result.output.copyBytes());
       for (const [i, expected] of variant.output.entries()) {
