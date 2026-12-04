@@ -502,6 +502,35 @@ stereo.wav    (8192, -4096)   (-8192, 1024)
 
 通过 MCP 将相同的参数传给 `portable_dsp_wav_join_stereo` 。两个输入和输出都必须使用所配置音频目录内的文件名。
 
+<a id="split-and-rejoin-a-stereo-wav-with-mcp"></a>
+### 使用 MCP 拆分并重新合并立体声 WAV
+
+请创建 [归一化示例](#compare-levels-after-normalization)中的四帧立体声 WAV。初始化本地 MCP 连接，并为三个输出文件分别选用尚未使用的文件名。
+
+```json
+{"name":"portable_dsp_wav_select_channel","arguments":{"source":"normalize-source.wav","destination":"split-left.wav","sourceChannel":"left"}}
+```
+
+```json
+{"name":"portable_dsp_wav_select_channel","arguments":{"source":"normalize-source.wav","destination":"split-right.wav","sourceChannel":"right"}}
+```
+
+每次调用成功后，从 `structuredContent.audioResult.sourceChannel` 中读取左右标识，再从 `structuredContent.artifact.name`中读取文件名。按左右声道将文件名填入合并调用的对应参数。
+
+```json
+{"name":"portable_dsp_wav_join_stereo","arguments":{"left":"split-left.wav","right":"split-right.wav","destination":"rejoined.wav"}}
+```
+
+合并成功后，核对声道数、采样位宽、采样率、帧数和 PCM 采样值。
+
+```python
+import wave
+
+with wave.open("normalize-source.wav", "rb") as source, wave.open("rejoined.wav", "rb") as rejoined:
+    assert source.getparams()[:4] == rejoined.getparams()[:4] == (2, 2, 48000, 4)
+    assert source.readframes(source.getnframes()) == rejoined.readframes(rejoined.getnframes())
+```
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### 测量 WAV 的直流偏移
 

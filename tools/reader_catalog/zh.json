@@ -1,4 +1,11 @@
 {
+  ". Initialize the local MCP connection and choose new names for the three output files.": "中的四帧立体声 WAV。初始化本地 MCP 连接，并为三个输出文件分别选用尚未使用的文件名。",
+  ". Use these to populate the matching left and right arguments of the join.": "中读取文件名。按左右声道将文件名填入合并调用的对应参数。",
+  "After a successful join, check the channel count, sample width, sample rate, frame count and PCM samples.": "合并成功后，核对声道数、采样位宽、采样率、帧数和 PCM 采样值。",
+  "After each call succeeds, read the side from": "每次调用成功后，从",
+  "Create the four-frame stereo WAV from the": "请创建",
+  "Split and rejoin a stereo WAV with MCP": "使用 MCP 拆分并重新合并立体声 WAV",
+  "and the file name from": "中读取左右标识，再从",
   "over MCP. Both input names and the output name must be in the configured audio directory.": "。两个输入和输出都必须使用所配置音频目录内的文件名。",
   "to read the input schema or send the following request to process two files.": "可查看输入架构，也可以发送以下请求来处理两个文件。",
   ". A stereo input returns": "。若输入为立体声，则返回",

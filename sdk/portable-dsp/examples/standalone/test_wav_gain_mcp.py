@@ -576,11 +576,11 @@ async def check_channel_selection(process, directory, tool, source):
         payload = reply["structuredContent"]
         output_schema.validate(payload)
         assert payload["artifact"] == {"name": name, "mediaType": "audio/wav"}
-        artifacts[channel] = payload["artifact"]["name"]
         assert payload["audioResult"] == {
             "operation": "selectChannel", "resultVersion": 1, "sampleRateHz": 48000, "sourceChannels": 2,
             "channels": 1, "frames": 4, "sourceChannel": channel, "outputPeakLinear": peak,
         }
+        artifacts[payload["audioResult"]["sourceChannel"]] = payload["artifact"]["name"]
         with wave.open(str(directory / payload["artifact"]["name"]), "rb") as audio:
             assert audio.getparams()[:4] == (1, 2, 48000, 4)
             assert audio.readframes(4) == struct.pack("<4h", *samples)
@@ -623,6 +623,17 @@ async def check_stereo_join(process, directory, tool, source, mono_names):
     denied = await exchange(process, "tools/call", call, 50)
     assert denied["isError"] and denied["structuredContent"] == {"errorVersion": 1, "code": "output_open"}
     assert output.read_bytes() == output_bytes
+    swapped = await exchange(process, "tools/call", {
+        "name": tool["name"],
+        "arguments": {"left": mono_names["right"], "right": mono_names["left"], "destination": "swapped.wav"},
+    }, 51)
+    assert not swapped.get("isError")
+    swapped_payload = swapped["structuredContent"]
+    output_schema.validate(swapped_payload)
+    assert swapped_payload["audioResult"] == payload["audioResult"]
+    with wave.open(str(directory / swapped_payload["artifact"]["name"]), "rb") as audio:
+        assert audio.getparams()[:4] == (2, 2, 48000, 4)
+        assert audio.readframes(4) == struct.pack("<8h", -32768, 16384, 0, -16384, 0, 0, 0, 0)
     assert all((directory / name).read_bytes() == data for name, data in originals.items())
 
 

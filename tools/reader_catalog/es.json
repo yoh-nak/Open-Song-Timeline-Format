@@ -1,4 +1,11 @@
 {
+  ". Initialize the local MCP connection and choose new names for the three output files.": ". Inicializa la conexión MCP local y elige nombres nuevos para los tres archivos de salida.",
+  ". Use these to populate the matching left and right arguments of the join.": ". Usa esos datos para completar los argumentos izquierdo y derecho de la unión.",
+  "After a successful join, check the channel count, sample width, sample rate, frame count and PCM samples.": "Una vez terminada la unión, comprueba el número de canales, el ancho de muestra, la frecuencia de muestreo, el número de fotogramas y las muestras PCM.",
+  "After each call succeeds, read the side from": "Si cada llamada tiene éxito, lee el lado en",
+  "Create the four-frame stereo WAV from the": "Crea el WAV estéreo de cuatro fotogramas del",
+  "Split and rejoin a stereo WAV with MCP": "Separar y volver a unir un WAV estéreo con MCP",
+  "and the file name from": "y el nombre del archivo en",
   "over MCP. Both input names and the output name must be in the configured audio directory.": "por MCP. Los nombres de ambas entradas y de la salida deben corresponder a archivos del directorio de audio configurado.",
   "to read the input schema or send the following request to process two files.": "para consultar el esquema de entrada, o envía la siguiente solicitud para procesar dos archivos.",
   ". A stereo input returns": ". Una entrada estéreo devuelve",

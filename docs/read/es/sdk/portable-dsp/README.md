@@ -502,6 +502,35 @@ En el adaptador JSON local, envía `describe_stereo_join` para consultar el esqu
 
 Pasa los mismos argumentos a `portable_dsp_wav_join_stereo` por MCP. Los nombres de ambas entradas y de la salida deben corresponder a archivos del directorio de audio configurado.
 
+<a id="split-and-rejoin-a-stereo-wav-with-mcp"></a>
+### Separar y volver a unir un WAV estéreo con MCP
+
+Crea el WAV estéreo de cuatro fotogramas del [ejemplo de normalización](#compare-levels-after-normalization). Inicializa la conexión MCP local y elige nombres nuevos para los tres archivos de salida.
+
+```json
+{"name":"portable_dsp_wav_select_channel","arguments":{"source":"normalize-source.wav","destination":"split-left.wav","sourceChannel":"left"}}
+```
+
+```json
+{"name":"portable_dsp_wav_select_channel","arguments":{"source":"normalize-source.wav","destination":"split-right.wav","sourceChannel":"right"}}
+```
+
+Si cada llamada tiene éxito, lee el lado en `structuredContent.audioResult.sourceChannel` y el nombre del archivo en `structuredContent.artifact.name`. Usa esos datos para completar los argumentos izquierdo y derecho de la unión.
+
+```json
+{"name":"portable_dsp_wav_join_stereo","arguments":{"left":"split-left.wav","right":"split-right.wav","destination":"rejoined.wav"}}
+```
+
+Una vez terminada la unión, comprueba el número de canales, el ancho de muestra, la frecuencia de muestreo, el número de fotogramas y las muestras PCM.
+
+```python
+import wave
+
+with wave.open("normalize-source.wav", "rb") as source, wave.open("rejoined.wav", "rb") as rejoined:
+    assert source.getparams()[:4] == rejoined.getparams()[:4] == (2, 2, 48000, 4)
+    assert source.readframes(source.getnframes()) == rejoined.readframes(rejoined.getnframes())
+```
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### Medir el desplazamiento de CC de un WAV
 

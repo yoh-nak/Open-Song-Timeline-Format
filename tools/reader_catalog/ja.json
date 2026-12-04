@@ -1,4 +1,11 @@
 {
+  ". Initialize the local MCP connection and choose new names for the three output files.": "の4フレームのステレオWAVを作ります。ローカルMCP接続を初期化し、3つの出力にはそれぞれ未使用のファイル名を指定します。",
+  ". Use these to populate the matching left and right arguments of the join.": "から取得します。取得した左右に応じて、再結合の引数に対応するファイル名を指定します。",
+  "After a successful join, check the channel count, sample width, sample rate, frame count and PCM samples.": "再結合に成功したら、チャンネル数、サンプル幅、サンプルレート、フレーム数とPCMサンプルを照合します。",
+  "After each call succeeds, read the side from": "各呼び出しに成功したら、左右の区別は",
+  "Create the four-frame stereo WAV from the": "入力には",
+  "Split and rejoin a stereo WAV with MCP": "MCPでステレオWAVを左右に分けて再結合する",
+  "and the file name from": "から、ファイル名は",
   "over MCP. Both input names and the output name must be in the configured audio directory.": "に渡します。2つの入力と出力は、設定した音声フォルダー内のファイル名で指定します。",
   "to read the input schema or send the following request to process two files.": "を送ると入力スキーマを取得できます。2本を結合するには、以下のリクエストを送ります。",
   ". A stereo input returns": "を返します。ステレオのWAVを入力した場合は",

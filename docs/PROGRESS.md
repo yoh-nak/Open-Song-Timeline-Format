@@ -2,13 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## MCPでステレオWAVを左右に分けて再結合する
+
+developの7e06c87bから、ステレオを左右に分け、結果のチャンネル名とファイル名から結合の入力を組み立てる手順を4言語のガイドに追加した。Windowsで各ガイドを実行し、PCMと音声の形式が一致することを確認した。独立MCP試験では、入力順を交換すると左右が入れ替わることも確認した。 [再現手順](../sdk/portable-dsp/README.md#split-and-rejoin-a-stereo-wav-with-mcp)
+
+次はUbuntuで連続処理を確認し、同じサンプルレートとチャンネル数のWAVを時間順に連結する処理を実装する。4,103フレームを4,097と6に分けた参照はローカルの `artifacts/wav-concat-reference-j8w_94tu/reference.json` に記録した。実際のAIクライアントとの接続は未検証。正式リリースは保留。
+
 ## ローカルJSONとMCPでモノラルWAV 2本をステレオに組み立てる
 
 developのd33374d0から、ローカルJSONの `describe_stereo_join` と `joinStereo`、MCPの `portable_dsp_wav_join_stereo` を追加した。Windowsの独立CTestとMCPのstdio試験では、どちらの入力も指定した音声フォルダー内に収まること、不一致と上書きを拒否することを確認した。左右を取り出して再結合すると元のステレオPCMと一致した。4言語のガイドに呼び出し例を追加し、左右配置の図を引き継いだ。 [ステレオの組み立て](../sdk/portable-dsp/README.md#join-two-mono-wav-files-as-stereo)
 
 f946352bのUbuntu CIで独立CTestとMCPのstdio試験が通過した。Windowsでは4言語のJSON例を直接実行した。別途ローカルJSONでも4,103フレームを左右に分けて再結合し、参照PCMと一致した。結果は `artifacts/wav-stereo-join-reference-oc47vdrm/round-trip-qbbqdmqx/report.json` に記録した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47279567967/job/144861562380)
-
-次は `sdk/portable-dsp/README.md` に左右の取り出しから再結合、PCMの照合までを再現できるMCP手順を追加する。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントとの接続は未検証。正式リリースは保留。
 
 ## 独立CLIでモノラルWAV 2本をステレオに組み立てる
 

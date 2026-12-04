@@ -477,6 +477,34 @@ For the local JSON adapter, send `describe_stereo_join` to read the input schema
 
 Pass the same arguments to `portable_dsp_wav_join_stereo` over MCP. Both input names and the output name must be in the configured audio directory.
 
+### Split and rejoin a stereo WAV with MCP
+
+Create the four-frame stereo WAV from the [normalization example](#compare-levels-after-normalization). Initialize the local MCP connection and choose new names for the three output files.
+
+```json
+{"name":"portable_dsp_wav_select_channel","arguments":{"source":"normalize-source.wav","destination":"split-left.wav","sourceChannel":"left"}}
+```
+
+```json
+{"name":"portable_dsp_wav_select_channel","arguments":{"source":"normalize-source.wav","destination":"split-right.wav","sourceChannel":"right"}}
+```
+
+After each call succeeds, read the side from `structuredContent.audioResult.sourceChannel` and the file name from `structuredContent.artifact.name`. Use these to populate the matching left and right arguments of the join.
+
+```json
+{"name":"portable_dsp_wav_join_stereo","arguments":{"left":"split-left.wav","right":"split-right.wav","destination":"rejoined.wav"}}
+```
+
+After a successful join, check the channel count, sample width, sample rate, frame count and PCM samples.
+
+```python
+import wave
+
+with wave.open("normalize-source.wav", "rb") as source, wave.open("rejoined.wav", "rb") as rejoined:
+    assert source.getparams()[:4] == rejoined.getparams()[:4] == (2, 2, 48000, 4)
+    assert source.readframes(source.getnframes()) == rejoined.readframes(rejoined.getnframes())
+```
+
 ### Measure DC offset in a WAV
 
 DC offset is the signed mean amplitude for each channel. Use it to check how far a signal is shifted away from zero. For PCM16, the inspection divides the sum of the samples by the frame count and by 32768.

@@ -502,6 +502,35 @@ stereo.wav    (8192, -4096)   (-8192, 1024)
 
 MCPでも同じ引数を `portable_dsp_wav_join_stereo` に渡します。2つの入力と出力は、設定した音声フォルダー内のファイル名で指定します。
 
+<a id="split-and-rejoin-a-stereo-wav-with-mcp"></a>
+### MCPでステレオWAVを左右に分けて再結合する
+
+入力には [正規化の実行例](#compare-levels-after-normalization)の4フレームのステレオWAVを作ります。ローカルMCP接続を初期化し、3つの出力にはそれぞれ未使用のファイル名を指定します。
+
+```json
+{"name":"portable_dsp_wav_select_channel","arguments":{"source":"normalize-source.wav","destination":"split-left.wav","sourceChannel":"left"}}
+```
+
+```json
+{"name":"portable_dsp_wav_select_channel","arguments":{"source":"normalize-source.wav","destination":"split-right.wav","sourceChannel":"right"}}
+```
+
+各呼び出しに成功したら、左右の区別は `structuredContent.audioResult.sourceChannel` から、ファイル名は `structuredContent.artifact.name`から取得します。取得した左右に応じて、再結合の引数に対応するファイル名を指定します。
+
+```json
+{"name":"portable_dsp_wav_join_stereo","arguments":{"left":"split-left.wav","right":"split-right.wav","destination":"rejoined.wav"}}
+```
+
+再結合に成功したら、チャンネル数、サンプル幅、サンプルレート、フレーム数とPCMサンプルを照合します。
+
+```python
+import wave
+
+with wave.open("normalize-source.wav", "rb") as source, wave.open("rejoined.wav", "rb") as rejoined:
+    assert source.getparams()[:4] == rejoined.getparams()[:4] == (2, 2, 48000, 4)
+    assert source.readframes(source.getnframes()) == rejoined.readframes(rejoined.getnframes())
+```
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### WAVのDCオフセットを測る
 
