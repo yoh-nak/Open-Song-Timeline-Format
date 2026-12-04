@@ -231,11 +231,28 @@ flowchart LR
 
 ポインタ配列やイベント列は音声データと別の領域に置きます。書き込みや処理状態の更新の前に入力を検査します。出力と分かれた入力サンプルは変更せず、処理中にメモリを割り当てません。空のブロックではポインタ配列をnullにできます。
 
+<a id="build-the-optional-clap-gain-effect"></a>
+## 任意のCLAPゲインエフェクトをビルドする
+
+上の手順で先にコアをビルドしてインストールします。CLAPサンプルは別のCMakeプロジェクトで、公式CLAPヘッダーとインストール済みPortable DSPを使います。検証したヘッダーのタグは [CLAP 1.2.7](https://github.com/free-audio/clap/tree/1.2.7).
+
+```sh
+git clone --depth 1 --branch 1.2.7 https://github.com/free-audio/clap.git clap-sdk
+cmake -S examples/clap -B clap-build -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_PREFIX_PATH="$PWD/install" -DCLAP_INCLUDE_DIR="$PWD/clap-sdk/include"
+cmake --build clap-build --config Release
+ctest --test-dir clap-build -C Release --output-on-failure
+```
+
+テストホストはビルド済みモジュールを読み込み、ステレオFloat32の処理、別々の入出力、インプレース処理を確認します。Gainパラメーターは線形振幅です。オートメーションは指定フレームに適用され、同じフレームに複数の変更があると最後の値を使います。
+
+プレビューにはゲインパラメーター1つとステレオの音声ポートがあります。DAWでの検証、専用画面、プラグイン状態の保存は後続工程です。モジュールを配布する場合は、Portable DSPとCLAP SDKのMITライセンス通知を含めてください。
+
 <a id="compatibility-and-distribution"></a>
 ## 互換性と配布
 
 APIはソースプレビューです。利用側と同じコンパイラとランタイムでライブラリをビルドしてください。ツールチェーンをまたぐC++ ABIや浮動小数点結果の一致は保証の対象外です。APIを変更したときは利用側も再ビルドし、配布物にコミット識別子を記録してください。
 
-このディレクトリ全体をコピーすれば、別のプロジェクトでソースからビルドできます。ビルドとインストール済みライブラリはOSTFファイルやプラグインSDKに依存しません。VST3、CLAP、AUは別のアダプターとして開発する計画です。このプレビューにはゲイン、状態を持つ固定長ディレイ、独立したC++サンプルが含まれます。
+このディレクトリを丸ごとコピーすれば、別のプロジェクトでソースからビルドできます。コアのビルドとインストール済みコアはOSTFファイルやプラグインSDKに依存しません。プレビューにはゲイン、状態を持つ固定長ディレイ、独立したC++サンプルが含まれます。CLAPサンプルは必要に応じて別途ビルドします。VST3とAUのアダプターは今後の対象です。
 
 コードとサンプルはMITライセンスです。ライブラリやソースを配布するときは、ライセンス通知を含めてください。 [License](../../../../../sdk/portable-dsp/LICENSE)

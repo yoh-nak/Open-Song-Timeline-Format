@@ -231,11 +231,28 @@ El suavizador de ganancia y el retardo aceptan un arreglo de punteros de entrada
 
 Mantenga los arreglos de punteros y la lista de eventos separados de la memoria de audio. La validación se realiza antes de escribir o actualizar el estado. Las muestras de entradas separadas se conservan y la llamada no reserva memoria. Un bloque vacío admite arreglos de punteros nulos.
 
+<a id="build-the-optional-clap-gain-effect"></a>
+## Compilar el efecto de ganancia CLAP opcional
+
+Compile e instale primero el núcleo con los comandos anteriores. El ejemplo CLAP es un proyecto CMake separado. Usa las cabeceras oficiales de CLAP y el objetivo instalado de Portable DSP. La etiqueta de cabeceras probada es [CLAP 1.2.7](https://github.com/free-audio/clap/tree/1.2.7).
+
+```sh
+git clone --depth 1 --branch 1.2.7 https://github.com/free-audio/clap.git clap-sdk
+cmake -S examples/clap -B clap-build -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_PREFIX_PATH="$PWD/install" -DCLAP_INCLUDE_DIR="$PWD/clap-sdk/include"
+cmake --build clap-build --config Release
+ctest --test-dir clap-build -C Release --output-on-failure
+```
+
+El anfitrión de prueba carga el módulo y comprueba el procesamiento estéreo Float32 con búferes de entrada y salida separados y compartidos. El parámetro Gain usa amplitud lineal. La automatización se aplica en su trama. Si coinciden varios cambios en la misma trama, se aplica el último.
+
+Esta versión preliminar incluye un parámetro de ganancia y puertos de audio estéreo. Las pruebas en una DAW, la interfaz propia y el guardado del estado siguen pendientes. Si distribuye el módulo, conserve los avisos MIT de Portable DSP y del SDK de CLAP.
+
 <a id="compatibility-and-distribution"></a>
 ## Compatibilidad y distribución
 
 La API se ofrece como versión preliminar del código fuente. Compile la biblioteca con el compilador y el entorno de ejecución del consumidor. La versión preliminar no garantiza la ABI de C++ ni resultados de coma flotante idénticos entre herramientas. Recompile los consumidores cuando cambie la API y conserve el identificador del commit con cada compilación distribuida.
 
-Copie este directorio completo para compilar desde el código fuente en otro proyecto. La compilación y el paquete instalado funcionan sin archivos OSTF ni SDK de plugins. La hoja de ruta de adaptadores abarca VST3, CLAP y AU. Esta versión preliminar incluye ganancia, un retardo fijo con estado y un ejemplo independiente en C++.
+Copie este directorio completo para compilar desde el código fuente en otro proyecto. La compilación y el paquete instalado del núcleo funcionan sin archivos OSTF ni SDK de plugins. La versión preliminar incluye ganancia, un retardo fijo con estado y un ejemplo independiente en C++. Compile por separado el ejemplo opcional de CLAP. Los adaptadores VST3 y AU siguen en la hoja de ruta.
 
 El código y el ejemplo usan la licencia MIT. Incluya el aviso de licencia al distribuir la biblioteca o su código fuente. [License](../../../../../sdk/portable-dsp/LICENSE)

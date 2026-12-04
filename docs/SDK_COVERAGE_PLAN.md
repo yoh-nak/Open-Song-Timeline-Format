@@ -373,6 +373,8 @@ A DAW can check a replacement recording before attaching it to a song. Select on
 
 ## Portable DSPの単体C++実行
 
+CLAPの任意サンプルはインストール済みPortable DSPと公式CLAP 1.2.7ヘッダーを使い、ステレオFloat32のゲインをフレーム単位で変更する。Windowsでテストホストが `.clap` をロードし、別出力とインプレースの結果を確認した。実DAWでの検証、状態保存、VST3とAUへの接続は後続工程。 [CLAPサンプル](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
+
 `GainSmoother` と `Delay` の `process_planar` は、入力配列を保持して別の出力へ書き込める。完全に一致する同一チャンネルの入出力はインプレースとして扱い、部分重複や別チャンネル間の重複は処理前に拒否する。Windowsでインプレースと別出力のサンプル一致を確認した。 [入出力バッファー](../sdk/portable-dsp/README.md#write-to-separate-output-buffers)
 
 `GainSmoother::process_planar` と `Delay::process_planar` はチャンネル別のFloat32配列を直接処理する。Windowsでブロックを分割した入力、途中でのバッファー形式の切り替え、nullチャンネルや形式違反を拒否した後の状態をインターリーブ処理と照合した。 [チャンネル別バッファー](../sdk/portable-dsp/README.md#process-separate-channel-buffers)

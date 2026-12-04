@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPの任意CLAPゲインエフェクトを試作
+
+developの8b9a40aeから、インストール済みPortable DSPと公式CLAP 1.2.7だけを使う別CMakeプロジェクトを追加した。ステレオFloat32のGainパラメーターをフレーム単位で適用し、同じフレームでは最後の値を採用する。Windowsで実際の `.clap` モジュールをテストホストがロードし、別出力、インプレース、無効イベントの拒否、パラメーターの反映を確認した。CLAPヘッダーの固定コミットは29ffcc273be7c7c651f6c9953b99e69700e2387a。Ubuntu向けの独立CIと4言語ガイドを追加した。実DAWでの検証、状態保存、専用画面は後続工程で、正式リリースは保留。 [CLAPサンプル](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
+
 ## Portable DSPで別々の入力・出力バッファーを扱う
 
 developのceb25228から、`GainSmoother` と `Delay` のチャンネル別処理に別出力のオーバーロードを追加した。独立した入力サンプルを維持し、同じチャンネルでの完全一致だけをインプレースとして許容する。部分重複、別チャンネルの入出力重複、出力同士の重複は処理前に拒否する。Windowsで、インプレースと別出力のサンプル一致、別出力とインプレースを混ぜたブロック、拒否後の再試行と遅延履歴を確認した。ライブラリの4テストとインストール済みライブラリを使う独立アプリが通過。ガイドを4言語で更新した。実プラグインホストと実時間性能は未検証で、正式リリースは保留。 [別出力の契約](../sdk/portable-dsp/README.md#write-to-separate-output-buffers)

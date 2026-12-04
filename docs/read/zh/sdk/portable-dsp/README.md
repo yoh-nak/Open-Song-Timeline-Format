@@ -231,11 +231,28 @@ flowchart LR
 
 请将指针数组和事件列表与音频采样内存分开。写入或改变处理状态之前会执行验证。独立输入的采样值保持不变，处理时不分配内存。空块可以使用空的指针数组。
 
+<a id="build-the-optional-clap-gain-effect"></a>
+## 构建可选的 CLAP 增益效果器
+
+先按上述命令构建和安装核心库。CLAP 示例是独立的 CMake 项目，使用官方 CLAP 头文件与已安装的 Portable DSP 目标。已验证的头文件标签是 [CLAP 1.2.7](https://github.com/free-audio/clap/tree/1.2.7).
+
+```sh
+git clone --depth 1 --branch 1.2.7 https://github.com/free-audio/clap.git clap-sdk
+cmake -S examples/clap -B clap-build -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_PREFIX_PATH="$PWD/install" -DCLAP_INCLUDE_DIR="$PWD/clap-sdk/include"
+cmake --build clap-build --config Release
+ctest --test-dir clap-build -C Release --output-on-failure
+```
+
+测试宿主加载已构建的模块，并检查立体声 Float32 处理，包括独立输入输出和原地处理。Gain 参数使用线性振幅。自动化在指定帧生效，同一帧有多个变更时采用最后一个值。
+
+此预览包含一个增益参数和立体声音频端口。真实 DAW 验证、自定义界面和保存插件状态有待后续实现。分发模块时，请保留 Portable DSP 与 CLAP SDK 的 MIT 许可证声明。
+
 <a id="compatibility-and-distribution"></a>
 ## 兼容性与分发
 
 API 目前以源码预览形式提供。请使用消费端的编译器和运行时构建库。预览版不保证跨工具链的 C++ ABI 或浮点结果一致。API 变更时请重新构建消费端，并随分发版本记录提交标识。
 
-复制整个目录即可在其他项目中从源码构建。构建过程和已安装的软件包不依赖 OSTF 文件或插件 SDK。VST3、CLAP 和 AU 适配器另有开发计划。此预览版包含增益、有状态的固定延迟和独立的 C++ 示例。
+复制整个目录即可在其他项目中从源码构建。核心库的构建与安装包不依赖 OSTF 文件或插件 SDK。预览版包含增益、有状态的固定延迟和独立的 C++ 示例。可选的 CLAP 示例需单独构建。VST3 和 AU 适配器仍在开发计划中。
 
 代码和示例使用 MIT 许可证。分发库或源码时，请保留许可证声明。 [License](../../../../../sdk/portable-dsp/LICENSE)

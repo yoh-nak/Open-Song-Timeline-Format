@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: MIT
+cmake_minimum_required(VERSION 3.20)
+project(PortableDSPCLAP LANGUAGES CXX)
+
+find_package(PortableDSP CONFIG REQUIRED)
+find_path(CLAP_INCLUDE_DIR NAMES clap/clap.h REQUIRED)
+
+add_library(portable_dsp_gain_clap MODULE gain_plugin.cpp)
+target_include_directories(portable_dsp_gain_clap SYSTEM PRIVATE "${CLAP_INCLUDE_DIR}")
+target_link_libraries(portable_dsp_gain_clap PRIVATE PortableDSP::portable_dsp)
+set_target_properties(portable_dsp_gain_clap PROPERTIES
+    PREFIX "" SUFFIX ".clap" CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
+
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(portable_dsp_clap_test host_test.cpp)
+    target_compile_features(portable_dsp_clap_test PRIVATE cxx_std_17)
+    target_include_directories(portable_dsp_clap_test SYSTEM PRIVATE "${CLAP_INCLUDE_DIR}")
+    target_link_libraries(portable_dsp_clap_test PRIVATE ${CMAKE_DL_LIBS})
+    add_test(NAME portable_dsp_clap_host COMMAND portable_dsp_clap_test $<TARGET_FILE:portable_dsp_gain_clap>)
+endif()

@@ -12,6 +12,32 @@ permissions:
   contents: read
 
 jobs:
+  portable-dsp-clap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: free-audio/clap
+          ref: 29ffcc273be7c7c651f6c9953b99e69700e2387a
+          path: clap-sdk
+          persist-credentials: false
+      - name: Build and load the optional CLAP gain adapter
+        run: |
+          work="$RUNNER_TEMP/portable-dsp-clap"
+          mkdir -p "$work"
+          cp -R sdk/portable-dsp "$work/source"
+          cmake -S "$work/source" -B "$work/core" -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$work/core"
+          cmake --install "$work/core" --prefix "$work/install"
+          cmake -S "$work/source/examples/clap" -B "$work/adapter" -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH="$work/install" -DCLAP_INCLUDE_DIR="$GITHUB_WORKSPACE/clap-sdk/include"
+          cmake --build "$work/adapter"
+          ctest --test-dir "$work/adapter" --output-on-failure
+
   portable-dsp-standalone:
     runs-on: ubuntu-24.04
     timeout-minutes: 8

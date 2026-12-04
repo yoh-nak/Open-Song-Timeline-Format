@@ -216,10 +216,26 @@ Both the gain smoother and the delay accept one input array and one output array
 
 Keep pointer arrays and the event list separate from sample storage. Validation runs before any write or state change. Separate input samples remain intact, and the call allocates no memory. An empty block may use null pointer arrays.
 
+## Build the optional CLAP gain effect
+
+Build and install the core first with the commands above. The CLAP example is a separate CMake project. It uses the official CLAP headers and the installed Portable DSP target. The tested header tag is [CLAP 1.2.7](https://github.com/free-audio/clap/tree/1.2.7).
+
+```sh
+git clone --depth 1 --branch 1.2.7 https://github.com/free-audio/clap.git clap-sdk
+cmake -S examples/clap -B clap-build -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_PREFIX_PATH="$PWD/install" -DCLAP_INCLUDE_DIR="$PWD/clap-sdk/include"
+cmake --build clap-build --config Release
+ctest --test-dir clap-build -C Release --output-on-failure
+```
+
+The test host loads the built module and checks stereo Float32 processing, separate input and output buffers, and in-place processing. The Gain parameter uses linear amplitude. Automation applies at its frame offset. For multiple gain changes at the same offset, the last one applies.
+
+This preview has a single gain parameter and stereo audio ports. DAW validation, a custom interface and saved plugin state are pending. If you distribute the module, retain the MIT notices for Portable DSP and the CLAP SDK.
+
 ## Compatibility and distribution
 
 The API is a source preview. Build the library with the consumer's compiler and runtime. The C++ ABI and floating-point results across toolchains are outside the preview guarantee. Rebuild consumers when the API changes and keep a commit identifier with any distributed build.
 
-Copy this complete directory to build from source in another project. The build and installed package require no OSTF files or plugin SDK. VST3, CLAP and AU have a separate adapter roadmap. This preview includes gain, a stateful fixed delay and an independent C++ example.
+Copy this complete directory to build from source in another project. The core build and installed core package require no OSTF files or plugin SDK. This preview includes gain, a stateful fixed delay and an independent C++ example. Build the optional CLAP example separately. VST3 and AU adapters remain on the roadmap.
 
 The code and example use the MIT license. Keep the license notice when distributing the library or its source. [License](LICENSE)
