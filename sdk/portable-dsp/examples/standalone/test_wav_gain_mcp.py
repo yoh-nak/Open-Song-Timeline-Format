@@ -42,7 +42,7 @@ async def check_protocol(executable, directory):
         assert set(tools) == {
             "portable_dsp_wav_gain", "portable_dsp_wav_inspect", "portable_dsp_wav_compare_peaks",
             "portable_dsp_wav_extract", "portable_dsp_wav_normalize", "portable_dsp_wav_fade",
-            "portable_dsp_wav_downmix", "portable_dsp_wav_remove_dc_offset",
+            "portable_dsp_wav_downmix", "portable_dsp_wav_remove_dc_offset", "portable_dsp_wav_trim",
         }
         gain_tool = tools["portable_dsp_wav_gain"]
         inspection = tools["portable_dsp_wav_inspect"]
@@ -300,6 +300,7 @@ async def check_protocol(executable, directory):
         await check_excerpt_fade(process, directory, extraction, fade)
         await check_downmix(process, directory, tools["portable_dsp_wav_downmix"], inspection, source)
         await check_dc_removal(process, directory, tools["portable_dsp_wav_remove_dc_offset"], inspection)
+        await check_trim(process, directory, tools["portable_dsp_wav_trim"], inspection)
     finally:
         process.stdin.close()
         try:
@@ -452,6 +453,61 @@ async def check_dc_removal(process, directory, tool, inspection):
     denied = await exchange(process, "tools/call", call, 36)
     assert denied["isError"] and denied["structuredContent"] == {"errorVersion": 1, "code": "output_open"}
     assert output.read_bytes() == output_bytes and source.read_bytes() == original
+
+
+async def check_trim(process, directory, tool, inspection):
+    assert not tool["annotations"]["readOnlyHint"] and not tool["annotations"]["destructiveHint"]
+    source = directory / "quiet-edges.wav"
+    kept = (0, -16384, 0, 0, 8192, 0)
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((2, 2, 44100, 0, "NONE", "not compressed"))
+        audio.writeframes(struct.pack("<10h", 4096, 0, *kept, 0, -4096))
+    original = source.read_bytes()
+    arguments = {"source": source.name, "destination": "トリム.wav", "thresholdLinear": 0.125}
+    input_schema = Draft202012Validator(tool["inputSchema"])
+    output_schema = Draft202012Validator(tool["outputSchema"])
+    input_schema.check_schema(input_schema.schema)
+    output_schema.check_schema(output_schema.schema)
+    input_schema.validate(arguments)
+    call = {"name": tool["name"], "arguments": arguments}
+    invalid = await exchange(process, "tools/call", call | {"arguments": arguments | {"thresholdLinear": True}}, 37)
+    assert invalid["isError"] and invalid["structuredContent"] == {"errorVersion": 1, "code": "invalid_threshold"}
+    assert not (directory / arguments["destination"]).exists()
+
+    result = await exchange(process, "tools/call", call, 38)
+    assert not result.get("isError")
+    payload = result["structuredContent"]
+    output_schema.validate(payload)
+    assert payload["artifact"] == {"name": arguments["destination"], "mediaType": "audio/wav"}
+    assert payload["audioResult"] == {
+        "operation": "trim", "resultVersion": 1, "sampleRateHz": 44100, "channels": 2, "frames": 3,
+        "startFrame": 1, "sourceFrames": 5, "thresholdLinear": 0.125,
+    }
+    output = directory / payload["artifact"]["name"]
+    with wave.open(str(output), "rb") as audio:
+        assert audio.getparams()[:4] == (2, 2, 44100, 3)
+        assert audio.readframes(3) == struct.pack("<6h", *kept)
+    first_output = output.read_bytes()
+    denied = await exchange(process, "tools/call", call, 39)
+    assert denied["isError"] and denied["structuredContent"] == {"errorVersion": 1, "code": "output_open"}
+
+    empty_args = arguments | {"destination": "無音.wav", "thresholdLinear": 0.5}
+    result = await exchange(process, "tools/call", {"name": tool["name"], "arguments": empty_args}, 40)
+    assert not result.get("isError")
+    empty = result["structuredContent"]
+    output_schema.validate(empty)
+    assert empty["audioResult"] == payload["audioResult"] | {"frames": 0, "startFrame": 5, "thresholdLinear": 0.5}
+    empty_name = empty["artifact"]["name"]
+    with wave.open(str(directory / empty_name), "rb") as audio:
+        assert audio.getparams()[:4] == (2, 2, 44100, 0)
+    measured = await exchange(process, "tools/call", {
+        "name": inspection["name"], "arguments": {"source": empty_name},
+    }, 41)
+    assert not measured.get("isError")
+    levels = measured["structuredContent"]
+    Draft202012Validator(inspection["outputSchema"]).validate(levels)
+    assert levels["frames"] == 0 and levels["levels"] == [{"peakLinear": 0, "rmsLinear": 0}] * 2
+    assert source.read_bytes() == original and output.read_bytes() == first_output
 
 
 if __name__ == "__main__":

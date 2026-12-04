@@ -495,6 +495,14 @@ linear peak  .125   .250   .125   .500   .125
 
 For this example the result reports a start frame of 4095 and a length of three frames. The source sample rate and channel count carry over. If every frame is at or below the threshold, the output has zero frames and the reported start frame equals the source frame count.
 
+For the local JSON adapter, send `describe_trim` to read the input schema or send the following request to process a file.
+
+```json
+{"method":"trim","arguments":{"source":"input.wav","destination":"trimmed.wav","thresholdLinear":0.125}}
+```
+
+Pass the same arguments to `portable_dsp_wav_trim` over MCP. The result includes the output WAV file name, the zero-based start frame in the source and both frame counts. A zero-frame result is a valid WAV that can be passed to the inspection tool.
+
 ### Measure the mono WAV after conversion
 
 Use the four-frame stereo WAV from the [normalization example](#compare-levels-after-normalization). After initializing the local MCP connection, convert it to a new mono file with this tool call.

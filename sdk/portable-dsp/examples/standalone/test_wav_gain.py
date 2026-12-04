@@ -326,6 +326,29 @@ def check_local_tool(tool, root, descriptor):
     assert path.read_bytes() == output_bytes and mono.read_bytes() == mono_bytes
     assert not (root / "outside.wav").exists()
 
+    trim = request({"method": "describe_trim"})
+    assert trim["inputSchema"]["required"] == ["source", "destination", "thresholdLinear"]
+    threshold = trim["inputSchema"]["properties"]["thresholdLinear"]
+    assert threshold["type"] == "number" and threshold["minimum"] == 0 and threshold["maximum"] == 1
+    arguments = {"source": stereo.name, "destination": "トリム.wav", "thresholdLinear": 0.125}
+    for value in (True, -0.01, 1.01, "0.125"):
+        request({"method": "trim", "arguments": arguments | {"thresholdLinear": value}}, "invalid_threshold")
+    assert not (audio / arguments["destination"]).exists()
+    request({"method": "trim", "arguments": arguments | {"destination": "../outside.wav"}}, "invalid_audio_name")
+    result = request({"method": "trim", "arguments": arguments})
+    assert result["artifact"] == {"name": arguments["destination"], "mediaType": "audio/wav"}
+    assert result["audioResult"] == {
+        "operation": "trim", "resultVersion": 1, "sampleRateHz": 48000, "channels": 2, "frames": 1,
+        "startFrame": 1, "sourceFrames": 2, "thresholdLinear": 0.125,
+    }
+    path = audio / arguments["destination"]
+    with wave.open(str(path), "rb") as stream:
+        assert stream.getparams()[:4] == (2, 2, 48000, 1)
+        assert stream.readframes(1) == struct.pack("<2h", -10000, 10000)
+    output_bytes = path.read_bytes()
+    request({"method": "trim", "arguments": arguments}, "output_open")
+    assert path.read_bytes() == output_bytes and stereo.read_bytes() == stereo_bytes
+
 
 def check_inspection(tool, root):
     path = root / "measure.wav"

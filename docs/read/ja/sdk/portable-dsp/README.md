@@ -521,6 +521,14 @@ linear peak  .125   .250   .125   .500   .125
 
 この例では開始フレーム番号が4095、長さが3フレームと報告されます。元のサンプルレートとチャンネル数を引き継ぎます。すべてのフレームがしきい値以下の場合、出力は0フレームで、開始フレーム番号は元のフレーム数と同じになります。
 
+ローカルJSONアダプターには `describe_trim` を送ると入力スキーマを取得できます。ファイルを処理するには、以下のリクエストを送ります。
+
+```json
+{"method":"trim","arguments":{"source":"input.wav","destination":"trimmed.wav","thresholdLinear":0.125}}
+```
+
+MCPでも同じ引数を `portable_dsp_wav_trim` に渡します。結果には出力WAVのファイル名、元のWAV内の開始フレーム番号（0始まり）、変換前後のフレーム数が含まれます。0フレームの結果もWAVとして解析ツールに渡せます。
+
 <a id="measure-the-mono-wav-after-conversion"></a>
 ### 変換後のモノラルWAVのレベルを測る
 

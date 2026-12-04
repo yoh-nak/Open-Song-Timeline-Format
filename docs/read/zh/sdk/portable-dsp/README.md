@@ -521,6 +521,14 @@ linear peak  .125   .250   .125   .500   .125
 
 在此示例中，结果报告起始帧为 4095、长度为 3 帧。输出沿用源文件的采样率和声道数。如果所有帧都等于或低于阈值，输出将有 0 帧，报告的起始帧等于源文件的总帧数。
 
+对于本地 JSON 适配器，发送 `describe_trim` 可查看输入架构，也可以发送以下请求来处理文件。
+
+```json
+{"method":"trim","arguments":{"source":"input.wav","destination":"trimmed.wav","thresholdLinear":0.125}}
+```
+
+通过 MCP 将相同的参数传给 `portable_dsp_wav_trim` 。结果包含输出 WAV 文件名、源文件中从 0 开始的起始帧，以及输入和输出各自的帧数。零帧输出也是有效的 WAV，可传给检查工具。
+
 <a id="measure-the-mono-wav-after-conversion"></a>
 ### 测量转换后的单声道 WAV
 

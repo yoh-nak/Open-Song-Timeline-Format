@@ -1,4 +1,5 @@
 {
+  "over MCP. The result includes the output WAV file name, the zero-based start frame in the source and both frame counts. A zero-frame result is a valid WAV that can be passed to the inspection tool.": "。结果包含输出 WAV 文件名、源文件中从 0 开始的起始帧，以及输入和输出各自的帧数。零帧输出也是有效的 WAV，可传给检查工具。",
   "For this example the result reports a start frame of 4095 and a length of three frames. The source sample rate and channel count carry over. If every frame is at or below the threshold, the output has zero frames and the reported start frame equals the source frame count.": "在此示例中，结果报告起始帧为 4095、长度为 3 帧。输出沿用源文件的采样率和声道数。如果所有帧都等于或低于阈值，输出将有 0 帧，报告的起始帧等于源文件的总帧数。",
   "Trim quiet audio from the ends of a WAV": "修剪 WAV 两端的低电平音频",
   "Use an explicit linear amplitude threshold from 0 to 1. The command keeps the range from the first to the last frame where any channel exceeds that threshold in absolute amplitude. It copies the PCM samples in that range into a new WAV and preserves quiet frames between those endpoints.": "明确指定 0 到 1 之间的线性振幅阈值。命令找出任一声道的绝对振幅超过阈值的首帧和末帧，并将包含这两个端点的 PCM 数据复制到新的 WAV 文件。区间内部的低电平帧会保留。",

@@ -95,9 +95,11 @@ def output_schema(method, version, channels, max_windows=None, *, dc_offset_supp
             })
             schema["dependentRequired"].update({"framesPerWindow": ["windows"], "windows": ["framesPerWindow"]})
         return schema
-    if method == "extract":
+    if method in ("extract", "trim"):
         result["startFrame"] = {"type": "integer", "minimum": 0}
         result["sourceFrames"] = {"type": "integer", "minimum": 0}
+        if method == "trim":
+            result["thresholdLinear"] = {"type": "number", "minimum": 0, "maximum": 1}
     elif method == "fade":
         for name in ("fadeInFrames", "fadeOutFrames"):
             result[name] = {"type": "integer", "minimum": 0, "not": {"const": 1}}
@@ -138,7 +140,7 @@ async def serve(executable, directory):
         descriptions.append(("compare", describe_comparison(inspection)))
     for method, query in (("extract", "describe_extraction"), ("normalize", "describe_normalization"),
                           ("fade", "describe_fade"), ("downmix", "describe_downmix"),
-                          ("removeDcOffset", "describe_dc_removal")):
+                          ("removeDcOffset", "describe_dc_removal"), ("trim", "describe_trim")):
         try:
             descriptions.append((method, execute(executable, directory, {"method": query})))
         except ToolError as error:

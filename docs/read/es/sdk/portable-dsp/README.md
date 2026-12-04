@@ -521,6 +521,14 @@ linear peak  .125   .250   .125   .500   .125
 
 En este ejemplo, el resultado indica un fotograma inicial de 4095 y una longitud de tres fotogramas. Se conservan la frecuencia de muestreo y el número de canales. Si todos los fotogramas están en el umbral o por debajo, la salida tiene cero fotogramas y su inicio coincide con el total de fotogramas del archivo original.
 
+En el adaptador JSON local, envía `describe_trim` para consultar el esquema de entrada, o envía la siguiente solicitud para procesar un archivo.
+
+```json
+{"method":"trim","arguments":{"source":"input.wav","destination":"trimmed.wav","thresholdLinear":0.125}}
+```
+
+Pasa los mismos argumentos a `portable_dsp_wav_trim` por MCP. El resultado incluye el nombre del WAV de salida, el fotograma de inicio en el archivo original con índice desde cero y ambos números de fotogramas. Un resultado de cero fotogramas es un WAV válido que se puede enviar a la herramienta de inspección.
+
 <a id="measure-the-mono-wav-after-conversion"></a>
 ### Medir el WAV mono tras la conversión
 
