@@ -475,6 +475,26 @@ mean         0.15625
 
 通过 MCP 将相同的参数传给 `portable_dsp_wav_inspect` 。如果可执行文件支持直流偏移测量，输入架构会列出此选项。将其设为 true 即可取得各声道的带符号平均值。
 
+<a id="center-a-wav-around-zero"></a>
+### 校正 WAV 的直流偏移
+
+从单声道或立体声 PCM16 WAV 的各声道采样值中减去该声道的均值，以校正恒定的直流偏移。命令会创建一个新文件，并保留原始采样率和帧数。
+
+```sh
+./example-build/portable_dsp_wav_gain --remove-dc-offset input.wav centered.wav
+./example-build/portable_dsp_wav_gain --describe-dc-removal
+```
+
+校正后的采样值会舍入为 PCM16 整数。正好位于两个整数中间时，向远离零的方向舍入。下面的示例在校正前的均值为 2.5。
+
+```text
+PCM16          1     2     3     4
+− mean      -1.5  -0.5   0.5   1.5
+output        -2    -1     1     2
+```
+
+若舍入后的采样值超出 PCM16 范围，输出会限制到最近的端点，并将该采样计为削波。结果报告各声道校正前后的实测偏移。舍入和削波可能留下残余偏移。
+
 <a id="measure-the-mono-wav-after-conversion"></a>
 ### 测量转换后的单声道 WAV
 

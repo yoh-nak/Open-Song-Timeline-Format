@@ -475,6 +475,26 @@ En JSON local, configura `includeDcOffset` en los argumentos de inspección.
 
 Pasa los mismos argumentos a `portable_dsp_wav_inspect` por MCP. La opción aparece en el esquema de entrada cuando el ejecutable admite la medición del desplazamiento de CC. Usa true para obtener la media con signo de cada canal.
 
+<a id="center-a-wav-around-zero"></a>
+### Centrar un WAV en cero
+
+Resta la media de cada canal para corregir un desplazamiento de CC constante en un WAV PCM16 mono o estéreo. El comando crea un archivo nuevo con la frecuencia de muestreo y el número de fotogramas originales.
+
+```sh
+./example-build/portable_dsp_wav_gain --remove-dc-offset input.wav centered.wav
+./example-build/portable_dsp_wav_gain --describe-dc-removal
+```
+
+Las muestras corregidas se redondean a PCM16. Los valores a medio camino se redondean alejándose de cero. Por ejemplo, las muestras de abajo tienen una media de 2.5 antes de corregirlas.
+
+```text
+PCM16          1     2     3     4
+− mean      -1.5  -0.5   0.5   1.5
+output        -2    -1     1     2
+```
+
+Si una muestra redondeada supera el intervalo de PCM16, la salida usa el extremo más cercano y cuenta la muestra como recortada. El resultado incluye el desplazamiento medido de cada canal antes y después de corregirlo. El redondeo y el recorte pueden dejar un desplazamiento residual.
+
 <a id="measure-the-mono-wav-after-conversion"></a>
 ### Medir el WAV mono tras la conversión
 

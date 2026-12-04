@@ -74,6 +74,7 @@ constexpr auto extraction_operation = "extract";
 constexpr auto normalization_operation = "normalize";
 constexpr auto fade_operation = "fade";
 constexpr auto downmix_operation = "downmix";
+constexpr auto dc_removal_operation = "removeDcOffset";
 constexpr auto frame_range_parameters =
     R"("startFrame":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295},)"
     R"("frameCount":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295})";
@@ -134,6 +135,12 @@ void describe_downmix() {
               << R"(,"audio":{"container":"riff-wave","encoding":"pcm-s16le","channels":[2]})"
               << R"(,"outputAudio":{"container":"riff-wave","encoding":"pcm-s16le","channels":[1]},"parameters":{}})"
               << '\n';
+}
+
+void describe_dc_removal() {
+    std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << dc_removal_operation
+              << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
+              << ',' << audio_format << ",\"parameters\":{}}\n";
 }
 
 Wave inspect_wave(std::ifstream& input) {
@@ -216,6 +223,10 @@ std::uint32_t parse_frame(std::basic_string_view<Char> text, const char* error_c
     return value;
 }
 
+double mean_linear(std::int64_t sum, std::uint32_t frames) {
+    return frames ? static_cast<double>(sum) / (32768.0 * frames) : 0;
+}
+
 void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRange> requested,
                   std::optional<std::uint32_t> frames_per_window, bool include_dc_offset) {
     struct Level {
@@ -273,8 +284,7 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
         if (channel) std::cout << ',';
         std::cout << "{\"peakLinear\":" << level.peak / 32768.0 << ",\"rmsLinear\":" << rms;
         if (include_dc_offset) {
-            const auto mean = range.count ? static_cast<double>(level.sum) / (32768.0 * range.count) : 0;
-            std::cout << ",\"dcOffsetLinear\":" << mean;
+            std::cout << ",\"dcOffsetLinear\":" << mean_linear(level.sum, range.count);
         }
         std::cout << '}';
     }
@@ -488,6 +498,66 @@ void downmix_wave(std::ifstream& input, const Wave& wave, const std::filesystem:
               << ",\"outputPeakLinear\":" << peak / 32768.0 << "}\n";
 }
 
+void remove_dc_offset(std::ifstream& input, const Wave& wave, const std::filesystem::path& destination) {
+    const auto frames = wave.data_size / (2 * wave.channels);
+    std::array<std::int64_t, 2> source_sums{};
+    std::array<Byte, 4096 * 4> block{};
+    const std::size_t frame_size = 2 * wave.channels;
+    for (std::size_t remaining = wave.data_size; remaining > 0;) {
+        const auto size = std::min(remaining, block.size());
+        read_exact(input, block.data(), size);
+        for (std::size_t frame = 0; frame < size; frame += frame_size) {
+            for (std::size_t channel = 0; channel < wave.channels; ++channel) {
+                source_sums[channel] += read_pcm16(block.data() + frame + 2 * channel);
+            }
+        }
+        remaining -= size;
+    }
+    seek_frame_range(input, wave, {0, frames});
+    std::array<std::int64_t, 2> output_sums{};
+    const auto clipped_samples = write_new_wave(destination, [&](std::FILE* output) {
+        write_wave_header(output, wave);
+        std::uint64_t clipped = 0;
+        for (std::size_t remaining = wave.data_size; remaining > 0;) {
+            const auto size = std::min(remaining, block.size());
+            read_exact(input, block.data(), size);
+            for (std::size_t frame = 0; frame < size; frame += frame_size) {
+                for (std::size_t channel = 0; channel < wave.channels; ++channel) {
+                    auto* sample = block.data() + frame + 2 * channel;
+                    // Subtract the exact rational mean and round half ties away from zero.
+                    const auto centered = std::int64_t{read_pcm16(sample)} * frames - source_sums[channel];
+                    const auto magnitude = (std::abs(centered) + frames / 2) / frames;
+                    const auto rounded = static_cast<std::int32_t>(centered < 0 ? -magnitude : magnitude);
+                    const auto limited = std::clamp(rounded, -32768, 32767);
+                    clipped += limited != rounded;
+                    output_sums[channel] += limited;
+                    write_le(sample, 2, static_cast<std::uint32_t>(limited));
+                }
+            }
+            write_exact(output, block.data(), size);
+            remaining -= size;
+        }
+        return clipped;
+    });
+    const auto write_offsets = [&](const auto& sums) {
+        std::cout << '[';
+        for (std::size_t channel = 0; channel < wave.channels; ++channel) {
+            if (channel) std::cout << ',';
+            std::cout << mean_linear(sums[channel], frames);
+        }
+        std::cout << ']';
+    };
+    std::cout.imbue(std::locale::classic());
+    std::cout << std::setprecision(std::numeric_limits<double>::max_digits10)
+              << "{\"operation\":\"" << dc_removal_operation << "\",\"resultVersion\":" << result_version
+              << ",\"sampleRateHz\":" << wave.rate << ",\"channels\":" << wave.channels << ",\"frames\":" << frames
+              << ",\"clippedSamples\":" << clipped_samples << ",\"sourceDcOffsetLinear\":";
+    write_offsets(source_sums);
+    std::cout << ",\"outputDcOffsetLinear\":";
+    write_offsets(output_sums);
+    std::cout << "}\n";
+}
+
 }  // namespace
 
 #ifdef _WIN32
@@ -505,6 +575,8 @@ int wmain(int argc, wchar_t** argv) {
     constexpr auto describe_fade_option = L"--describe-fade";
     constexpr auto downmix_option = L"--downmix";
     constexpr auto describe_downmix_option = L"--describe-downmix";
+    constexpr auto dc_removal_option = L"--remove-dc-offset";
+    constexpr auto describe_dc_removal_option = L"--describe-dc-removal";
     constexpr auto window_option = L"--frames-per-window";
     constexpr auto dc_offset_option = L"--include-dc-offset";
 #else
@@ -522,6 +594,8 @@ int main(int argc, char** argv) {
     constexpr auto describe_fade_option = "--describe-fade";
     constexpr auto downmix_option = "--downmix";
     constexpr auto describe_downmix_option = "--describe-downmix";
+    constexpr auto dc_removal_option = "--remove-dc-offset";
+    constexpr auto describe_dc_removal_option = "--describe-dc-removal";
     constexpr auto window_option = "--frames-per-window";
     constexpr auto dc_offset_option = "--include-dc-offset";
 #endif
@@ -554,11 +628,16 @@ int main(int argc, char** argv) {
         describe_downmix();
         return 0;
     }
+    if (argc == 2 && std::basic_string_view<Char>(argv[1]) == describe_dc_removal_option) {
+        describe_dc_removal();
+        return 0;
+    }
     const bool inspect = argc > 1 && std::basic_string_view<Char>(argv[1]) == inspect_option;
     const bool extract = argc > 1 && std::basic_string_view<Char>(argv[1]) == extract_option;
     const bool normalize = argc > 1 && std::basic_string_view<Char>(argv[1]) == normalize_option;
     const bool fade = argc > 1 && std::basic_string_view<Char>(argv[1]) == fade_option;
     const bool downmix = argc > 1 && std::basic_string_view<Char>(argv[1]) == downmix_option;
+    const bool dc_removal = argc > 1 && std::basic_string_view<Char>(argv[1]) == dc_removal_option;
     const bool include_dc_offset = inspect && argc >= 4 && std::basic_string_view<Char>(argv[argc - 1]) == dc_offset_option;
     const auto end = argc - (include_dc_offset ? 1 : 0);
     const bool windowed = inspect && end >= 5 && std::basic_string_view<Char>(argv[end - 2]) == window_option;
@@ -572,10 +651,16 @@ int main(int argc, char** argv) {
                                              "       portable_dsp_wav_gain [--json-errors] --normalize INPUT.wav OUTPUT.wav TARGET_PEAK\n"
                                              "       portable_dsp_wav_gain [--json-errors] --fade INPUT.wav OUTPUT.wav IN_FRAMES OUT_FRAMES\n"
                                              "       portable_dsp_wav_gain [--json-errors] --downmix INPUT.wav OUTPUT.wav\n"
-                                             "       portable_dsp_wav_gain --describe | --describe-inspection | --describe-extraction | --describe-normalization | --describe-fade | --describe-downmix"});
+                                             "       portable_dsp_wav_gain [--json-errors] --remove-dc-offset INPUT.wav OUTPUT.wav\n"
+                                             "       portable_dsp_wav_gain --describe | --describe-inspection | --describe-extraction | --describe-normalization | --describe-fade | --describe-downmix | --describe-dc-removal"});
         return 2;
     }
     try {
+        if (dc_removal) {
+            auto input = open_wave(argv[2]);
+            remove_dc_offset(input, inspect_wave(input), argv[3]);
+            return 0;
+        }
         if (downmix) {
             auto input = open_wave(argv[2]);
             downmix_wave(input, inspect_wave(input), argv[3]);

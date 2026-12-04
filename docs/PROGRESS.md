@@ -2,11 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立CLIでWAVのDCオフセットを補正する
+
+developの469ef105から、`--remove-dc-offset` と `--describe-dc-removal` を追加した。PCM16の各チャンネルから平均値を引き、整数に丸めて新しいWAVに書き出す。補正前後の実測オフセットとクリップ数を返す。 [4言語ガイド](../sdk/portable-dsp/README.md#center-a-wav-around-zero)
+
+Windowsで参照PCMとバイト単位で照合した。モノラル4フレームでは補正後の平均が0になり、ステレオ4,100フレームでは2,050サンプルがクリップし、補正後のオフセットが左約−0.125008、右0.125になった。参照データはローカルの `artifacts/dc-removal-reference-ia21389v/reference.json` に記録した。独立CTest 2件、既存MCP試験、4言語ガイド生成も通過した。次はUbuntuの `portable-dsp-standalone` を確認し、`--describe-dc-removal` をローカルJSONとMCPに接続する。正式リリースは保留。
+
 ## ローカルJSONとMCPでWAVのDCオフセットを測る
 
 developの0c081462から、実行ファイルが対応する場合にローカルJSONとMCPのWAV解析で `includeDcOffset` を選べるようにした。trueを渡すと各チャンネルに `dcOffsetLinear` が加わる。Windowsの独立CTestとMCPのstdio試験で、正負の測定値、空範囲の0、無効な型の拒否、通常の解析結果とピーク比較の互換性を確認した。4言語のガイドにあるJSONも実行し、フレーム番号4,094から5フレームの左右が0.175と−0.175になった。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-dc-offset-in-a-wav)
 
-次はUbuntuの `portable-dsp-standalone` を確認し、各チャンネルの平均を差し引いて別のWAVへ書き出すための参照PCMを用意する。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントとの接続は未検証。正式リリースは保留。
+469ef105のUbuntu CIでも独立CTestとMCPのstdio試験が通過した。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントとの接続は未検証。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47274473088/job/144844762140)
 
 ## 独立CLIでWAVのDCオフセットを測る
 

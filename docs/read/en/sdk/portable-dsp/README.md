@@ -456,6 +456,25 @@ For local JSON, set `includeDcOffset` in the inspection arguments.
 
 Pass the same arguments to `portable_dsp_wav_inspect` over MCP. The option appears in the input schema when the executable supports DC offset measurement. Set it to true to receive the signed mean for each channel.
 
+### Center a WAV around zero
+
+Subtract each channel's mean to correct a constant DC offset in a mono or stereo PCM16 WAV. The command writes a new file with the original sample rate and frame count.
+
+```sh
+./example-build/portable_dsp_wav_gain --remove-dc-offset input.wav centered.wav
+./example-build/portable_dsp_wav_gain --describe-dc-removal
+```
+
+The corrected samples are rounded to PCM16 with halfway values rounded away from zero. For example, the samples below have a mean of 2.5 before correction.
+
+```text
+PCM16          1     2     3     4
+− mean      -1.5  -0.5   0.5   1.5
+output        -2    -1     1     2
+```
+
+If a rounded sample exceeds the PCM16 range, the output uses the nearest endpoint and counts the sample as clipped. The result reports each channel's measured offset before and after correction. Rounding and clipping can leave a residual offset.
+
 ### Measure the mono WAV after conversion
 
 Use the four-frame stereo WAV from the [normalization example](#compare-levels-after-normalization). After initializing the local MCP connection, convert it to a new mono file with this tool call.

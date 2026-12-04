@@ -699,6 +699,42 @@ def check_dc_offset(tool, root):
         assert measured["levels"][0]["dcOffsetLinear"] == expected
 
 
+def check_dc_removal(tool, root):
+    descriptor = json.loads(subprocess.check_output([tool, "--describe-dc-removal"]))
+    assert descriptor["operation"] == "removeDcOffset" and descriptor["resultVersion"] == 1
+    assert descriptor["audio"]["channels"] == [1, 2] and descriptor["parameters"] == {}
+    for channels, count, input_pattern, output_pattern, source_offset, output_offset, clipped in (
+        (2, 1025, (32767, -32768) + (-32768, 32767) * 3,
+         (32767, -32768) + (-16384, 16384) * 3, [-65537 / 131072, 65533 / 131072], [-16385 / 131072, 1 / 8], 2050),
+        (1, 1, (1, 2, 3, 4), (-2, -1, 1, 2), [5 / 65536], [0], 0),
+        (2, 0, (), (), [0, 0], [0, 0], 0),
+    ):
+        source = root / f"biased-{channels}-{count}.wav"
+        output = root / f"centered-{channels}-{count}.wav"
+        with wave.open(str(source), "wb") as stream:
+            stream.setparams((channels, 2, 48000, 0, "NONE", "not compressed"))
+            stream.writeframes(struct.pack(f"<{len(input_pattern)}h", *input_pattern) * count)
+        original = source.read_bytes()
+        frames = len(input_pattern) * count // channels
+        report = json.loads(subprocess.check_output([tool, "--remove-dc-offset", source, output]))
+        assert report == {
+            "operation": "removeDcOffset", "resultVersion": 1, "sampleRateHz": 48000, "channels": channels,
+            "frames": frames, "sourceDcOffsetLinear": source_offset, "outputDcOffsetLinear": output_offset,
+            "clippedSamples": clipped,
+        }
+        with wave.open(str(output), "rb") as stream:
+            assert stream.getparams()[:4] == (channels, 2, 48000, frames)
+            assert stream.readframes(frames) == struct.pack(f"<{len(output_pattern)}h", *output_pattern) * count
+        measured = json.loads(subprocess.check_output([tool, "--inspect", output, "--include-dc-offset"]))
+        assert [level["dcOffsetLinear"] for level in measured["levels"]] == output_offset
+        output_bytes = output.read_bytes()
+        for destination in (source, output):
+            denied = subprocess.run([tool, "--json-errors", "--remove-dc-offset", source, destination],
+                                    capture_output=True)
+            assert denied.returncode == 1 and json.loads(denied.stderr)["code"] == "output_open"
+        assert source.read_bytes() == original and output.read_bytes() == output_bytes
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
@@ -712,3 +748,4 @@ if __name__ == "__main__":
         check_fade(sys.argv[1], root)
         check_downmix(sys.argv[1], root)
         check_dc_offset(sys.argv[1], root)
+        check_dc_removal(sys.argv[1], root)

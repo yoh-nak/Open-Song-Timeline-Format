@@ -475,6 +475,26 @@ mean         0.15625
 
 MCPでも同じ引数を `portable_dsp_wav_inspect` に渡します。実行ファイルがDCオフセット測定に対応している場合、このオプションが入力スキーマに表示されます。trueを指定すると、各チャンネルの符号付き平均を取得できます。
 
+<a id="center-a-wav-around-zero"></a>
+### WAVのDCオフセットを補正する
+
+モノラルまたはステレオのPCM16 WAVで、各チャンネルからその平均値を差し引いて一定のDCオフセットを補正します。元と同じサンプルレート・フレーム数で新しいWAVに書き出します。
+
+```sh
+./example-build/portable_dsp_wav_gain --remove-dc-offset input.wav centered.wav
+./example-build/portable_dsp_wav_gain --describe-dc-removal
+```
+
+補正後の値をPCM16の整数に丸めます。ちょうど中間の値は0から遠い方に丸めます。下の例では、補正前のサンプルの平均は2.5です。
+
+```text
+PCM16          1     2     3     4
+− mean      -1.5  -0.5   0.5   1.5
+output        -2    -1     1     2
+```
+
+丸めたサンプルがPCM16の範囲を超える場合、近い方の上限または下限に収め、クリップしたサンプルとして数えます。結果にはチャンネルごとの補正前後の実測値が入ります。丸めやクリッピングによってオフセットが残る場合があります。
+
 <a id="measure-the-mono-wav-after-conversion"></a>
 ### 変換後のモノラルWAVのレベルを測る
 
