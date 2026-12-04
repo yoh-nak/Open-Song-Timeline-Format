@@ -17,7 +17,8 @@
     "separateBufferPreview": "Develop milestone based on ceb25228. GainSmoother and Delay accept independent planar input and output arrays, including exact same-channel aliases and mixed routing. They reject partial, cross-channel and output overlaps before writing or advancing state. Windows passed all four library CTests and the installed consumer CTest, including input preservation, equivalence to in-place output and retry after invalid overlap. Four guide editions pass generation checks. Plugin hosts and realtime performance remain unverified.",
     "separateBufferCi": "Ubuntu standalone job passed for commit 12eb78da in GitHub Actions run 47245174093.",
     "clapGainPreview": "Develop milestone based on 8b9a40ae. The optional examples/clap project builds a stereo Float32 gain effect using installed Portable DSP and CLAP 1.2.7 headers pinned at 29ffcc273be7c7c651f6c9953b99e69700e2387a. The Windows test host loaded the built .clap and verified automation including equal-offset updates, input preservation, independent and in-place output, rejected out-of-range events, and parameter flush. The core has no CLAP build dependency. Four reader editions passed their generation check. An Ubuntu CI job was added. Commercial DAWs, plugin state persistence and UI remain unverified or pending.",
-    "next": "Confirm the optional CLAP job on develop. Implement a versioned single-parameter state round trip through the CLAP state extension or verify the preview in an independent DAW when available. Formal release remains on hold."
+    "clapGainCi": "GitHub Actions run 47246172335 at d46dd54d passed both the optional CLAP and standalone Portable DSP jobs on Ubuntu.",
+    "next": "Implement a versioned single-parameter state round trip through the CLAP state extension or verify the preview in an independent DAW when available. Formal release remains on hold."
   },
   "apiReferenceTables": {
     "branch": "develop",
