@@ -96,6 +96,15 @@ jobs:
           cmake -S "$work/consumer" -B "$work/consumer-build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$work/install"
           cmake --build "$work/consumer-build" --config Release
           ctest --test-dir "$work/consumer-build" -C Release --output-on-failure
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify optional WAV gain MCP over stdio
+        run: |
+          work="$RUNNER_TEMP/portable-dsp"
+          python -m venv "$work/mcp"
+          "$work/mcp/bin/python" -m pip install --only-binary=:all: -r "$work/consumer/requirements-mcp.txt"
+          "$work/mcp/bin/python" -B "$work/consumer/test_wav_gain_mcp.py" "$work/consumer-build/portable_dsp_wav_gain"
 
   distribution:
     strategy:

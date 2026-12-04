@@ -11537,5 +11537,10 @@
   "Start the adapter with the WAV executable and an existing audio directory. The adapter reads one UTF-8 JSON request from standard input and writes one JSON reply to standard output. The audio directory is selected at launch. Requests use WAV file names within that directory.": "启动适配器时传入 WAV 可执行文件及现有音频目录。适配器从标准输入读取一条 UTF-8 JSON 请求，并向标准输出写入一条 JSON 响应。启动时选定音频目录，请求使用此目录内的 WAV 文件名。",
   "Use the local JSON tool": "使用本地 JSON 工具",
   "Use this request to discover the tool name, input schema, supported audio format, and result and error versions.": "使用此请求查询工具名称、输入架构、受支持的音频格式以及结果和错误格式的版本。",
-  "Use this request to read an existing WAV and create a new one in the same directory.": "使用此请求读取现有 WAV，并在同一目录创建一个新的 WAV。"
+  "Use this request to read an existing WAV and create a new one in the same directory.": "使用此请求读取现有 WAV，并在同一目录创建一个新的 WAV。",
+  "Connect a local MCP client": "连接本地 MCP 客户端",
+  "Run this probe against the built executable to check initialization, discovery, rendering and errors through an independent stdio client.": "对已构建的可执行文件运行此测试，通过独立的 stdio 客户端验证初始化、工具发现、音频处理和错误。",
+  "The client discovers the WAV gain tool and its input schema through the MCP tools list. A call returns the output WAV file name, media type and processing result. Failures return the same versioned error codes with the MCP error flag set. Audio files stay in the selected local directory.": "客户端通过 MCP 的工具列表发现 WAV 增益工具及其输入架构。调用后会返回输出 WAV 的文件名、媒体类型和处理结果。失败时返回相同的版本化错误代码，并设置 MCP 错误标志。音频文件保存在所选的本地目录。",
+  "The optional adapter exposes the same WAV gain tool over Model Context Protocol (MCP) stdio. Install the pinned MCP Python SDK and its dependencies in a separate Python 3.12 environment.": "可选适配器通过 Model Context Protocol（MCP）的 stdio 提供同一个 WAV 增益工具。请在独立的 Python 3.12 环境中安装固定版本的 MCP Python SDK 及其依赖。",
+  "Use this command and its arguments to start the server from an MCP client. Provide the WAV executable and the existing audio directory. Paths are relative to the client's launch directory unless supplied as absolute paths.": "在 MCP 客户端中使用以下命令及参数启动服务器。请提供 WAV 可执行文件和现有的音频目录。相对路径以客户端的启动目录为基准。"
 }

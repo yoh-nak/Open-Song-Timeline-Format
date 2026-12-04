@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: MIT
+"""Exercise the MCP adapter with an independent JSON-RPC stdio client."""
+
+import asyncio
+import json
+from pathlib import Path
+import struct
+import sys
+import tempfile
+import wave
+
+
+async def exchange(process, method, params, request_id=None):
+    message = {"jsonrpc": "2.0", "method": method, "params": params}
+    if request_id is not None:
+        message["id"] = request_id
+    process.stdin.write((json.dumps(message, ensure_ascii=False) + "\n").encode("utf-8"))
+    await process.stdin.drain()
+    if request_id is not None:
+        reply = json.loads(await asyncio.wait_for(process.stdout.readline(), timeout=10))
+        assert reply["jsonrpc"] == "2.0" and reply["id"] == request_id, reply
+        return reply["result"]
+
+
+async def check_protocol(executable, directory):
+    adapter = Path(__file__).with_name("wav_gain_mcp.py")
+    process = await asyncio.create_subprocess_exec(
+        sys.executable, adapter, executable, directory,
+        stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
+    )
+    try:
+        initialized = await exchange(process, "initialize", {
+            "protocolVersion": "2025-11-25", "capabilities": {},
+            "clientInfo": {"name": "portable-dsp-independent-probe", "version": "1"},
+        }, 1)
+        assert initialized["protocolVersion"] == "2025-11-25" and "tools" in initialized["capabilities"]
+        await exchange(process, "notifications/initialized", {})
+        tools = (await exchange(process, "tools/list", {}, 2))["tools"]
+        assert len(tools) == 1 and tools[0]["name"] == "portable_dsp_wav_gain"
+        definition = tools[0]["inputSchema"]
+        assert set(definition["required"]) == {"source", "destination", "linearGain"}
+        assert definition["properties"]["linearGain"]["minimum"] == 0
+
+        arguments = {"source": "入力.wav", "destination": "出力.wav", "linearGain": 0.5}
+        result = await exchange(process, "tools/call", {"name": tools[0]["name"], "arguments": arguments}, 3)
+        payload = result["structuredContent"]
+        assert not result.get("isError") and json.loads(result["content"][0]["text"]) == payload
+        assert payload["artifact"] == {"name": "出力.wav", "mediaType": "audio/wav"}
+        assert payload["audioResult"]["frames"] == 1
+        output = directory / arguments["destination"]
+        with wave.open(str(output), "rb") as stream:
+            assert stream.readframes(1) == struct.pack("<hh", 4096, -2048)
+        original = output.read_bytes()
+
+        for request_id, changes, code in (
+            (4, {}, "output_open"),
+            (5, {"source": "../入力.wav"}, "invalid_audio_name"),
+            (6, {"linearGain": -1}, "invalid_gain"),
+        ):
+            result = await exchange(
+                process, "tools/call", {"name": tools[0]["name"], "arguments": arguments | changes}, request_id,
+            )
+            assert result["isError"]
+            assert result["structuredContent"] == {"errorVersion": 1, "code": code}
+            assert json.loads(result["content"][0]["text"]) == result["structuredContent"]
+        assert output.read_bytes() == original
+    finally:
+        process.stdin.close()
+        try:
+            assert await asyncio.wait_for(process.wait(), timeout=10) == 0
+        except TimeoutError:
+            process.kill()
+            await process.wait()
+            raise
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory() as temporary:
+        directory = Path(temporary)
+        with wave.open(str(directory / "入力.wav"), "wb") as stream:
+            stream.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+            stream.writeframes(struct.pack("<hh", 8192, -4096))
+        asyncio.run(check_protocol(Path(sys.argv[1]).resolve(), directory))

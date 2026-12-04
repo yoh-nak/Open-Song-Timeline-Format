@@ -2851,5 +2851,10 @@
   "Start the adapter with the WAV executable and an existing audio directory. The adapter reads one UTF-8 JSON request from standard input and writes one JSON reply to standard output. The audio directory is selected at launch. Requests use WAV file names within that directory.": "WAVツールの実行ファイルと、既存の音声フォルダーを指定してアダプターを起動します。標準入力からUTF-8のJSONを1件受け取り、標準出力にJSONを1件返します。音声フォルダーは起動時に選び、リクエストにはその中のWAVのファイル名を指定します。",
   "Use the local JSON tool": "ローカルJSONツールを使う",
   "Use this request to discover the tool name, input schema, supported audio format, and result and error versions.": "次のリクエストでツール名、入力スキーマ、対応音声形式、結果とエラーの形式の版を確認できます。",
-  "Use this request to read an existing WAV and create a new one in the same directory.": "次のリクエストで既存のWAVを読み、同じフォルダーに新しいWAVを作ります。"
+  "Use this request to read an existing WAV and create a new one in the same directory.": "次のリクエストで既存のWAVを読み、同じフォルダーに新しいWAVを作ります。",
+  "Connect a local MCP client": "ローカルMCPクライアントを接続する",
+  "Run this probe against the built executable to check initialization, discovery, rendering and errors through an independent stdio client.": "次の試験をビルド済み実行ファイルに対して実行すると、独立した標準入出力クライアントで初期化、機能の発見、音声処理、エラーを確認できます。",
+  "The client discovers the WAV gain tool and its input schema through the MCP tools list. A call returns the output WAV file name, media type and processing result. Failures return the same versioned error codes with the MCP error flag set. Audio files stay in the selected local directory.": "クライアントはMCPのツール一覧でWAVのゲイン処理と入力スキーマを確認できます。呼び出すと出力WAVのファイル名、メディアタイプ、処理結果が返ります。失敗時は既存の版付きエラーコードとMCPのエラーフラグが返ります。音声ファイルは指定したローカルフォルダーに保存されます。",
+  "The optional adapter exposes the same WAV gain tool over Model Context Protocol (MCP) stdio. Install the pinned MCP Python SDK and its dependencies in a separate Python 3.12 environment.": "任意のアダプターを使うと、同じWAVゲイン処理をModel Context Protocol（MCP）の標準入出力から呼び出せます。バージョンを固定したMCP Python SDKと依存ライブラリを、独立したPython 3.12環境にインストールします。",
+  "Use this command and its arguments to start the server from an MCP client. Provide the WAV executable and the existing audio directory. Paths are relative to the client's launch directory unless supplied as absolute paths.": "MCPクライアントからサーバーを起動するときに、次のコマンドと引数を指定します。WAVツールの実行ファイルと既存の音声フォルダーが必要です。相対パスはクライアントの起動フォルダーを基準に解決します。"
 }

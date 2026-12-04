@@ -104,6 +104,29 @@ Usa esta solicitud para leer un WAV existente y crear uno nuevo en el mismo dire
 
 Si la operación se completa, la respuesta contiene el nombre del archivo, su tipo de medio y el resultado. Si falla, incluye la versión y el código de error, y el proceso termina con estado 1. Se rechazan las rutas absolutas, las rutas al directorio superior, los nombres de dispositivo y los enlaces simbólicos. Usa un directorio de audio bajo el control de la aplicación que realiza la llamada.
 
+<a id="connect-a-local-mcp-client"></a>
+### Conectar un cliente MCP local
+
+El adaptador opcional expone la misma herramienta de ganancia WAV mediante Model Context Protocol (MCP) sobre stdio. Instala la versión fijada del SDK de Python de MCP y sus dependencias en un entorno Python 3.12 separado.
+
+```sh
+python -m pip install --only-binary=:all: -r examples/standalone/requirements-mcp.txt
+```
+
+Usa este comando y sus argumentos para iniciar el servidor desde un cliente MCP. Proporciona el ejecutable WAV y un directorio de audio existente. Las rutas relativas se resuelven desde el directorio de lanzamiento del cliente.
+
+```sh
+python examples/standalone/wav_gain_mcp.py ./example-build/portable_dsp_wav_gain ./audio
+```
+
+El cliente descubre la herramienta de ganancia WAV y su esquema de entrada en la lista de herramientas de MCP. Una llamada devuelve el nombre del WAV de salida, su tipo de medio y el resultado del procesamiento. Los fallos devuelven los mismos códigos de error versionados y activan el indicador de error de MCP. Los archivos de audio permanecen en el directorio local seleccionado.
+
+Ejecuta esta prueba con el ejecutable compilado para verificar la inicialización, el descubrimiento, el procesamiento y los errores desde un cliente stdio independiente.
+
+```sh
+python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_wav_gain
+```
+
 <a id="apply-gain-to-a-block"></a>
 ## Aplicar ganancia a un bloque
 

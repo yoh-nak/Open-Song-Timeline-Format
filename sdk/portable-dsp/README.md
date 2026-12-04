@@ -94,6 +94,28 @@ Use this request to read an existing WAV and create a new one in the same direct
 
 On success the reply contains the output file name, media type and processing result. On failure the reply contains an error version and code, and the process exits with status 1. Absolute paths, parent paths, device names and symbolic links are rejected. Use an audio directory controlled by the caller.
 
+### Connect a local MCP client
+
+The optional adapter exposes the same WAV gain tool over Model Context Protocol (MCP) stdio. Install the pinned MCP Python SDK and its dependencies in a separate Python 3.12 environment.
+
+```sh
+python -m pip install --only-binary=:all: -r examples/standalone/requirements-mcp.txt
+```
+
+Use this command and its arguments to start the server from an MCP client. Provide the WAV executable and the existing audio directory. Paths are relative to the client's launch directory unless supplied as absolute paths.
+
+```sh
+python examples/standalone/wav_gain_mcp.py ./example-build/portable_dsp_wav_gain ./audio
+```
+
+The client discovers the WAV gain tool and its input schema through the MCP tools list. A call returns the output WAV file name, media type and processing result. Failures return the same versioned error codes with the MCP error flag set. Audio files stay in the selected local directory.
+
+Run this probe against the built executable to check initialization, discovery, rendering and errors through an independent stdio client.
+
+```sh
+python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_wav_gain
+```
+
 ## Apply gain to a block
 
 ```cpp

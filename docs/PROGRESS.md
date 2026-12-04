@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローカルMCPからPortable DSPのWAV処理を呼ぶ
+
+developの6cae72d7から、独立したMCPアダプターでWAVゲインを公開した。MCP Python SDK 1.30.0（MIT）を別環境に固定し、既存のローカルツールの入力スキーマ、処理、エラーを再利用した。Windows Python 3.12の独立JSON-RPCクライアントで2025-11-25の初期化、ツール発見、日本語ファイル名、出力PCM、構造化結果、上書き・フォルダー外参照・無効ゲインの拒否を確認した。通常の独立サンプル2件と4言語のガイドも確認した。 [接続手順](../sdk/portable-dsp/README.md#connect-a-local-mcp-client) · [公式MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk/tree/v1.30.0)
+
+次は読み取り専用のPCM16 WAV解析を追加し、チャンネル別ピークとRMSを独立した入力例で照合する。MCPの再試験は `python -B examples/standalone/test_wav_gain_mcp.py <WAV executable>`。外部AIアプリへの接続、リモート通信、実DAWでのCLAP再読込は検証待ち。正式リリースは保留。
+
 ## ローカルの外部ツールにWAV処理を公開
 
 developの25a9169cから、UTF-8のJSONで機能照会とWAV処理を呼べるローカルアダプターを追加した。機能照会ではネイティブ実行ファイルの対応形式とゲイン範囲から入力スキーマを返す。実行時は起動時に指定した音声フォルダーのファイル名を受け取り、生成したWAVの名前と処理結果、またはエラーコードを返す。WindowsのPython 3.12で独立サンプルのCTest 2件が通過し、日本語ファイル名、PCM、絶対・親パス、デバイス名、入力の欠落、上書き拒否を照合した。4言語の生成も確認した。 [ローカルJSONツール](../sdk/portable-dsp/README.md#use-the-local-json-tool)

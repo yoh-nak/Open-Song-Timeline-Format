@@ -104,6 +104,29 @@ Get-Content -Raw request.json | python examples/standalone/wav_gain_local_tool.p
 
 成功時の応答には出力ファイル名、メディアタイプ、処理結果が入ります。失敗時はエラー形式の版とコードを返し、終了コードは1です。絶対パス、親フォルダーへのパス、デバイス名、シンボリックリンクは拒否されます。呼び出し側が管理する音声フォルダーを使ってください。
 
+<a id="connect-a-local-mcp-client"></a>
+### ローカルMCPクライアントを接続する
+
+任意のアダプターを使うと、同じWAVゲイン処理をModel Context Protocol（MCP）の標準入出力から呼び出せます。バージョンを固定したMCP Python SDKと依存ライブラリを、独立したPython 3.12環境にインストールします。
+
+```sh
+python -m pip install --only-binary=:all: -r examples/standalone/requirements-mcp.txt
+```
+
+MCPクライアントからサーバーを起動するときに、次のコマンドと引数を指定します。WAVツールの実行ファイルと既存の音声フォルダーが必要です。相対パスはクライアントの起動フォルダーを基準に解決します。
+
+```sh
+python examples/standalone/wav_gain_mcp.py ./example-build/portable_dsp_wav_gain ./audio
+```
+
+クライアントはMCPのツール一覧でWAVのゲイン処理と入力スキーマを確認できます。呼び出すと出力WAVのファイル名、メディアタイプ、処理結果が返ります。失敗時は既存の版付きエラーコードとMCPのエラーフラグが返ります。音声ファイルは指定したローカルフォルダーに保存されます。
+
+次の試験をビルド済み実行ファイルに対して実行すると、独立した標準入出力クライアントで初期化、機能の発見、音声処理、エラーを確認できます。
+
+```sh
+python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_wav_gain
+```
+
 <a id="apply-gain-to-a-block"></a>
 ## ブロックにゲインを適用
 

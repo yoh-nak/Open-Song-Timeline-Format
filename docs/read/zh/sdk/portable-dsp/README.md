@@ -104,6 +104,29 @@ Get-Content -Raw request.json | python examples/standalone/wav_gain_local_tool.p
 
 成功时，响应包含输出文件名、媒体类型和处理结果。失败时，响应包含错误格式版本和代码，进程以状态码 1 退出。绝对路径、父目录路径、设备名称和符号链接会被拒绝。请使用由调用方控制的音频目录。
 
+<a id="connect-a-local-mcp-client"></a>
+### 连接本地 MCP 客户端
+
+可选适配器通过 Model Context Protocol（MCP）的 stdio 提供同一个 WAV 增益工具。请在独立的 Python 3.12 环境中安装固定版本的 MCP Python SDK 及其依赖。
+
+```sh
+python -m pip install --only-binary=:all: -r examples/standalone/requirements-mcp.txt
+```
+
+在 MCP 客户端中使用以下命令及参数启动服务器。请提供 WAV 可执行文件和现有的音频目录。相对路径以客户端的启动目录为基准。
+
+```sh
+python examples/standalone/wav_gain_mcp.py ./example-build/portable_dsp_wav_gain ./audio
+```
+
+客户端通过 MCP 的工具列表发现 WAV 增益工具及其输入架构。调用后会返回输出 WAV 的文件名、媒体类型和处理结果。失败时返回相同的版本化错误代码，并设置 MCP 错误标志。音频文件保存在所选的本地目录。
+
+对已构建的可执行文件运行此测试，通过独立的 stdio 客户端验证初始化、工具发现、音频处理和错误。
+
+```sh
+python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_wav_gain
+```
+
 <a id="apply-gain-to-a-block"></a>
 ## 对音频块应用增益
 
