@@ -6,6 +6,8 @@
 
 developの5cc6de7fから、任意CLAPゲインエフェクトは `clap.state` で現在のゲインを保存・復元する。識別子と版を含む12バイトのレコードを使い、短い読み書きを繰り返すストリームに対応した。Windowsのテストホストでゲイン0.5の保存バイト、別インスタンスの読込と出音、ホストへの値更新通知を照合した。途中の読込エラー、書き込みエラー、版違い、非有限値、余分な末尾バイトも検査した。無効な読込でゲインは変わらない。4言語ガイドを更新した。実DAWでのプロジェクト再読込は未検証で、正式リリースは保留。 [CLAPゲインの保存と復元](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)
 
+GitHub Actions実行47246977958のUbuntuジョブで、状態の保存・復元を含むCLAPテストと、CLAPを使わない単体テストが通過した。対象はdevelopのb5ae1246。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47246977958)
+
 ## Portable DSPの任意CLAPゲインエフェクトを試作
 
 developの8b9a40aeから、インストール済みPortable DSPと公式CLAP 1.2.7だけを使う別CMakeプロジェクトを追加した。ステレオFloat32のGainパラメーターをフレーム単位で適用し、同じフレームでは最後の値を採用する。Windowsで実際の `.clap` モジュールをテストホストがロードし、別出力、インプレース、無効イベントの拒否、パラメーターの反映を確認した。CLAPヘッダーの固定コミットは29ffcc273be7c7c651f6c9953b99e69700e2387a。Ubuntu向けの独立CIと4言語ガイドを追加した。実DAWでの検証、状態保存、専用画面は後続工程で、正式リリースは保留。 [CLAPサンプル](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
