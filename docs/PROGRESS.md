@@ -6,7 +6,7 @@
 
 developの5b7c688eから、MCPでMid/Sideのピーク位置を取得し、その前後1フレームを既存の切り出しツールに渡す例を追加した。6フレームの参照WAVでは、先頭のMidと末尾のSideに対し、ファイル範囲内の `[0, 2)` と `[4, 6)` を切り出した。Windowsで独立MCP試験と4言語の掲載例を実行し、両出力のPCMと原本の保持を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#extract-audio-around-a-mid-or-side-peak)
 
-次はUbuntuの独立ジョブを確認し、`sdk/portable-dsp/examples/standalone/wav_gain.cpp` で区間ごとのMid/Sideピークを取得するオプションを設計する。途中開始、短い最終区間、空範囲の独立参照を `artifacts/wav-mid-side-windows-reference-_qs0vnax/reference.json` に用意した。実際の外部AIクライアントとの接続は未検証。正式リリースは保留。
+連携試験を含むdevelopの3dd5f321でUbuntu CIが通過した。次は `sdk/portable-dsp/examples/standalone/wav_gain.cpp` で区間ごとのMid/Sideピークを一度に取得するオプションを追加する。途中開始、短い最終区間、空範囲の独立参照を `artifacts/wav-mid-side-windows-reference-_qs0vnax/reference.json` に用意し、Windowsで既存APIを区間ごとに呼ぶと同じピークが得られることを確認した。実際の外部AIクライアントとの接続は未検証。正式リリースは保留。 [連携試験のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47300753147/job/144931388228)
 
 ## MidとSideのピーク位置を調べる
 
