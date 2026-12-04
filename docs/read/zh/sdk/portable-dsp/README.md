@@ -764,6 +764,33 @@ Input sample     After gain and PCM16 conversion    Clipped by gain
 
 输入中有一个边界采样，输出中有三个。增益操作报告两个削波采样，因为 16384 在这一增益下恰好等于 32767。
 
+<a id="compare-the-left-and-right-channels-of-a-wav"></a>
+### 比较 WAV 的左右声道
+
+将混音转为单声道之前，可以检查对齐的立体声 PCM16 采样。测量覆盖选定的整个区间，默认覆盖整个文件。各窗口仍提供各自的峰值。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 0 2 --include-stereo-similarity
+```
+
+```text
+Left samples       Right samples      stereoSimilarity
+ 8192, -8192         8192, -8192             1
+ 8192, -8192        -8192,  8192            -1
+ 8192, -8192         8192,  8192             0
+ 8192, -8192            0,     0          null
+```
+
+计算方法是将每帧左右采样的乘积求和，再除以两个声道能量乘积的平方根。每个声道的能量是其采样值的平方和。测量保留直流偏移，并比较同一帧的采样。
+
+接近 −1 表示相似的波形极性相反，混为单声道时可能抵消。零表示此区间内的乘积之和为零。输入为单声道、区间为空或任一声道静音时返回 null。
+
+向本地 JSON 适配器发送以下请求。MCP 检查工具使用相同参数。可执行文件支持该功能时，两个适配器都会公开此选项。
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":2,"includeStereoSimilarity":true}}
+```
+
 <a id="center-a-wav-around-zero"></a>
 ### 校正 WAV 的直流偏移
 

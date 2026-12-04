@@ -734,6 +734,32 @@ Input sample     After gain and PCM16 conversion    Clipped by gain
 
 The source has one sample at a limit. The output has three. The gain operation reports two clipped samples because 16384 reaches 32767 exactly with this gain.
 
+### Compare the left and right channels of a WAV
+
+Inspect aligned stereo PCM16 samples before converting a mix to mono. The measurement compares the two channels over the entire selected range, or the whole file by default. Peak windows report their individual peak levels.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 0 2 --include-stereo-similarity
+```
+
+```text
+Left samples       Right samples      stereoSimilarity
+ 8192, -8192         8192, -8192             1
+ 8192, -8192        -8192,  8192            -1
+ 8192, -8192         8192,  8192             0
+ 8192, -8192            0,     0          null
+```
+
+The value is the sum of the paired sample products divided by the square root of the product of the two channel energies. Each energy is the sum of squared samples. The calculation keeps any DC offset and compares samples at the same frame.
+
+A value near −1 indicates opposite polarity between matching waveforms and can warn of cancellation in a mono mix. Zero means the products sum to zero over this range. Mono input, an empty range, or silence in either channel returns null.
+
+Send the following request to the local JSON adapter. Use the same arguments with the MCP inspection tool. Both publish the optional input when the executable supports it.
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":2,"includeStereoSimilarity":true}}
+```
+
 ### Center a WAV around zero
 
 Subtract each channel's mean to correct a constant DC offset in a mono or stereo PCM16 WAV. The command writes a new file with the original sample rate and frame count.

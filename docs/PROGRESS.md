@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAVの左右チャンネルを比較する
+
+developの6803721bから、WAV検査に `--include-stereo-similarity` を追加した。ローカルJSONとstdio MCPでは `includeStereoSimilarity` を指定する。同じフレームの左右サンプルから正規化内積を求め、測定範囲に対して1つの `stereoSimilarity` を返す。モノラル、片側無音、空範囲は `null`。DCオフセットを含むサンプル値で計算する。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-the-left-and-right-channels-of-a-wav)
+
+Windowsで独立参照WAVの結果 `1, -1, 0, null, null` と原本保持を照合した。独立CTest 2件、MCP試験、4言語の掲載例の実行と生成チェックも通過した。次はUbuntuの独立ジョブを確認し、`test_wav_gain_mcp.py` で左右の比較から明示的な極性反転、再測定、モノラル化につなぐ。外部AIクライアントは未検証。正式リリースは保留。
+
 ## ゲイン処理でクリップした件数を出力WAVの端点件数と比較する
 
 developのd373ee51から、MCPで検査・ゲイン処理・再検査とつなぐ例を4言語ガイドに追加した。入力WAVには端点のサンプルが1個、出力には3個あり、処理時にクリップしたのは2個だった。16,384のサンプルはこのゲインで正側の端点32,767にちょうど達する。Windowsの独立MCP試験と各言語の掲載例を実行し、出力PCM、件数と原本の保持を照合した。 [ゲイン処理前後の検査](../sdk/portable-dsp/README.md#inspect-before-and-after-applying-gain)

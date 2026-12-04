@@ -764,6 +764,33 @@ Input sample     After gain and PCM16 conversion    Clipped by gain
 
 La entrada tiene una muestra en un límite y la salida tiene tres. La operación indica dos muestras recortadas, porque con esta ganancia 16384 llega exactamente a 32767.
 
+<a id="compare-the-left-and-right-channels-of-a-wav"></a>
+### Comparar los canales izquierdo y derecho de un WAV
+
+Comprueba las muestras PCM16 estéreo alineadas antes de convertir una mezcla a mono. La medición abarca todo el intervalo seleccionado o el archivo entero por defecto. Cada ventana informa de su propio pico.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 0 2 --include-stereo-similarity
+```
+
+```text
+Left samples       Right samples      stereoSimilarity
+ 8192, -8192         8192, -8192             1
+ 8192, -8192        -8192,  8192            -1
+ 8192, -8192         8192,  8192             0
+ 8192, -8192            0,     0          null
+```
+
+El valor es la suma de los productos de cada par de muestras dividida por la raíz cuadrada del producto de las energías de ambos canales. La energía de cada canal es la suma de los cuadrados de sus muestras. El cálculo conserva cualquier componente continua y compara muestras de la misma trama.
+
+Un valor cercano a −1 indica polaridad opuesta entre formas de onda similares y advierte de una posible cancelación al mezclar en mono. Cero indica que los productos suman cero en el intervalo. Una entrada mono, un intervalo vacío o un canal en silencio devuelven null.
+
+Envía la siguiente solicitud al adaptador JSON local. Usa los mismos argumentos con la herramienta de inspección MCP. Ambos publican esta opción si el ejecutable la admite.
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":2,"includeStereoSimilarity":true}}
+```
+
 <a id="center-a-wav-around-zero"></a>
 ### Centrar un WAV en cero
 

@@ -764,6 +764,33 @@ Input sample     After gain and PCM16 conversion    Clipped by gain
 
 入力には端点のサンプルが1個、出力には3個あります。ゲイン処理で実際にクリップしたのは2個です。16384はこの倍率でちょうど32767になるため、クリップされません。
 
+<a id="compare-the-left-and-right-channels-of-a-wav"></a>
+### WAVの左右チャンネルを比較する
+
+モノラル化する前に、ステレオPCM16の左右を同じフレーム位置で比較します。測定の対象は指定した範囲全体です。範囲を省略するとファイル全体を対象にします。ウィンドウごとの結果には各区間のピークが入ります。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 0 2 --include-stereo-similarity
+```
+
+```text
+Left samples       Right samples      stereoSimilarity
+ 8192, -8192         8192, -8192             1
+ 8192, -8192        -8192,  8192            -1
+ 8192, -8192         8192,  8192             0
+ 8192, -8192            0,     0          null
+```
+
+左右のサンプルをフレームごとに掛け合わせて合計し、左右それぞれのエネルギーの積の平方根で割ります。各チャンネルのエネルギーはサンプル値の二乗和です。DCオフセットを含むサンプル値を使います。
+
+−1に近い値は、似た波形が逆極性になっていて、モノラル化で打ち消し合う可能性を示します。0は測定範囲内の積の合計がゼロであることを示します。モノラル入力、空の範囲、片側が無音のいずれかでは null を返します。
+
+ローカルJSONアダプターに次のリクエストを送ります。MCPの検査ツールにも同じ引数を使います。実行ファイルが対応している場合は、どちらの入力スキーマにもオプションが載ります。
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":2,"includeStereoSimilarity":true}}
+```
+
 <a id="center-a-wav-around-zero"></a>
 ### WAVのDCオフセットを補正する
 

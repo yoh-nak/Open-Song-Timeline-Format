@@ -28,7 +28,7 @@ def object_schema(properties):
     return {"type": "object", "properties": properties, "required": list(properties), "additionalProperties": False}
 
 
-def output_schema(method, version, channels, max_windows=None, *, dc_offset_supported=False, pcm16_limits_supported=False):
+def output_schema(method, version, channels, max_windows=None, *, input_properties=()):
     operation = {"render": "gain", "compare": "comparePeaks"}.get(method, method)
     dc_offset = {"type": "number", "minimum": -1, "maximum": 32767 / 32768}
     result = {
@@ -67,9 +67,9 @@ def output_schema(method, version, channels, max_windows=None, *, dc_offset_supp
     if method == "inspect":
         amplitude = {"type": "number", "minimum": 0, "maximum": 1}
         level = object_schema({"peakLinear": amplitude, "rmsLinear": amplitude})
-        if dc_offset_supported:
+        if "includeDcOffset" in input_properties:
             level["properties"]["dcOffsetLinear"] = dc_offset
-        if pcm16_limits_supported:
+        if "includePcm16Limits" in input_properties:
             count = {"type": "integer", "minimum": 0}
             level["properties"]["pcm16Limits"] = object_schema({"negativeSamples": count, "positiveSamples": count})
         result["levels"] = {
@@ -77,6 +77,8 @@ def output_schema(method, version, channels, max_windows=None, *, dc_offset_supp
             "items": level,
         }
         schema = object_schema(result)
+        if "includeStereoSimilarity" in input_properties:
+            schema["properties"]["stereoSimilarity"] = {"type": ["number", "null"], "minimum": -1, "maximum": 1}
         schema["properties"].update({
             "startFrame": {"type": "integer", "minimum": 0},
             "sourceFrames": {"type": "integer", "minimum": 0},
@@ -177,8 +179,7 @@ async def serve(executable, directory):
             inputSchema=input_schema,
             outputSchema=output_schema(
                 method, description["resultVersion"], output_audio["channels"], description.get("maxWindows"),
-                dc_offset_supported="includeDcOffset" in input_schema["properties"],
-                pcm16_limits_supported="includePcm16Limits" in input_schema["properties"],
+                input_properties=input_schema["properties"],
             ),
             annotations=types.ToolAnnotations(
                 readOnlyHint=read_only, destructiveHint=False, idempotentHint=read_only, openWorldHint=False,

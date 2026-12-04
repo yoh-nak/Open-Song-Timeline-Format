@@ -203,6 +203,12 @@ def check_local_tool(tool, root, descriptor):
     at_limits = request({"method": "inspect", "arguments": params})
     assert at_limits["levels"] == [measured["levels"][0] | {"pcm16Limits": {"negativeSamples": 0, "positiveSamples": 0}}]
     request({"method": "inspect", "arguments": params | {"includePcm16Limits": 1}}, "invalid_request")
+    stereo_option = inspection["inputSchema"]["properties"]["includeStereoSimilarity"]
+    assert stereo_option["type"] == "boolean" and stereo_option["default"] is False
+    assert request({"method": "inspect", "arguments": request_args | {"includeStereoSimilarity": True}}) == (
+        measured | {"stereoSimilarity": None}
+    )
+    request({"method": "inspect", "arguments": request_args | {"includeStereoSimilarity": 1}}, "invalid_request")
     envelope = request({"method": "inspect", "arguments": {"source": "limits.wav", "framesPerWindow": 1}})
     assert envelope["windows"] == [{"startFrame": 0, "frames": 1, "peakLinear": [1 / 32768]}]
     request({"method": "inspect", "arguments": {"source": "limits.wav", "framesPerWindow": True}},
@@ -218,6 +224,7 @@ def check_local_tool(tool, root, descriptor):
     assert compare_tool["inputSchema"]["required"] == ["before", "after", "framesPerWindow"]
     assert "includeDcOffset" not in compare_tool["inputSchema"]["properties"]
     assert "includePcm16Limits" not in compare_tool["inputSchema"]["properties"]
+    assert "includeStereoSimilarity" not in compare_tool["inputSchema"]["properties"]
     inputs = {"before": "limits.wav", "after": destination, "framesPerWindow": 1}
     compared = request({"method": "compare", "arguments": inputs})
     assert compared["windows"] == [{
@@ -895,6 +902,39 @@ def check_pcm16_limits(tool, root):
     assert path.read_bytes() == source
 
 
+def check_stereo_similarity(tool, root):
+    descriptor = json.loads(subprocess.check_output([tool, "--describe-inspection"]))
+    assert descriptor["parameters"]["includeStereoSimilarity"] == {"type": "boolean", "default": False}
+    source = root / "stereo-similarity.wav"
+    cases = (
+        ([(8192, 8192), (-8192, -8192)], 1),
+        ([(8192, -8192), (-8192, 8192)], -1),
+        ([(8192, 8192), (8192, -8192), (-8192, 8192), (-8192, -8192)], 0),
+        ([(8192, 0), (-8192, 0)], None),
+        ([(8192, 16384), (16384, 24576)], 8 / math.sqrt(65)),
+        ([(-32768, 32767)] * 4103, -1),
+        ([], None),
+    )
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(b"".join(struct.pack("<hh", *frame) for frames, _ in cases for frame in frames))
+    original = source.read_bytes()
+    start = 0
+    for frames, expected in cases:
+        command = [tool, "--inspect", source, str(start), str(len(frames)), "--frames-per-window", "1024",
+                   "--include-pcm16-limits", "--include-dc-offset"]
+        default = json.loads(subprocess.check_output(command))
+        measured = json.loads(subprocess.check_output([*command, "--include-stereo-similarity"]))
+        similarity = measured.pop("stereoSimilarity")
+        if expected is None:
+            assert similarity is None
+        else:
+            assert math.isclose(similarity, expected, abs_tol=1e-15)
+        assert measured == default
+        start += len(frames)
+    assert source.read_bytes() == original
+
+
 def check_dc_removal(tool, root):
     descriptor = json.loads(subprocess.check_output([tool, "--describe-dc-removal"]))
     assert descriptor["operation"] == "removeDcOffset" and descriptor["resultVersion"] == 1
@@ -1271,6 +1311,7 @@ if __name__ == "__main__":
         check_downmix(sys.argv[1], root)
         check_dc_offset(sys.argv[1], root)
         check_pcm16_limits(sys.argv[1], root)
+        check_stereo_similarity(sys.argv[1], root)
         check_dc_removal(sys.argv[1], root)
         check_trim(sys.argv[1], root)
         check_channel_selection(sys.argv[1], root)

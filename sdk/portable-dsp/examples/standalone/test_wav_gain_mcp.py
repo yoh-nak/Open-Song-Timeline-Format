@@ -55,6 +55,7 @@ async def check_protocol(executable, directory):
         assert inspection["inputSchema"]["properties"]["framesPerWindow"]["minimum"] == 1
         assert inspection["inputSchema"]["properties"]["includeDcOffset"]["default"] is False
         assert inspection["inputSchema"]["properties"]["includePcm16Limits"]["default"] is False
+        assert inspection["inputSchema"]["properties"]["includeStereoSimilarity"]["default"] is False
         inspect_schema = Draft202012Validator(inspection["outputSchema"])
         gain_schema = Draft202012Validator(gain_tool["outputSchema"])
         inspect_schema.check_schema(inspect_schema.schema)
@@ -119,6 +120,20 @@ async def check_protocol(executable, directory):
         }, 72)
         assert invalid_limits["isError"]
         assert invalid_limits["structuredContent"] == {"errorVersion": 1, "code": "invalid_request"}
+        similarity_args = dc_args | {"includeStereoSimilarity": True}
+        opposite = await exchange(process, "tools/call", {
+            "name": inspection["name"], "arguments": similarity_args,
+        }, 76)
+        assert not opposite.get("isError")
+        inspect_schema.validate(opposite["structuredContent"])
+        assert opposite["structuredContent"] == dc_levels | {"stereoSimilarity": -1}
+        silent = await exchange(process, "tools/call", {
+            "name": inspection["name"], "arguments": similarity_args | {"startFrame": 2, "frameCount": 2},
+        }, 77)
+        assert not silent.get("isError")
+        inspect_schema.validate(silent["structuredContent"])
+        assert silent["structuredContent"]["stereoSimilarity"] is None
+        assert not inspect_schema.is_valid(dc_levels | {"stereoSimilarity": 1.01})
         ranged = await exchange(process, "tools/call", {
             "name": inspection["name"], "arguments": {"source": source.name, "startFrame": 1, "frameCount": 2},
         }, 9)
@@ -195,6 +210,7 @@ async def check_protocol(executable, directory):
         assert compare_tool["annotations"]["readOnlyHint"]
         assert "includeDcOffset" not in compare_tool["inputSchema"]["properties"]
         assert "includePcm16Limits" not in compare_tool["inputSchema"]["properties"]
+        assert "includeStereoSimilarity" not in compare_tool["inputSchema"]["properties"]
         compare_schema = Draft202012Validator(compare_tool["outputSchema"])
         compare_schema.check_schema(compare_schema.schema)
         captured_files = set(directory.iterdir())
