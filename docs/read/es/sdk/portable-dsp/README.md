@@ -170,6 +170,38 @@ int main(void) {
 
 Un tamaño inválido devuelve INVALID_ARGUMENT. Una entrada no finita o un resultado fuera del rango finito Float32 devuelve NUMERIC_ERROR. Ambos fallos conservan el búfer y el historial. Reinicia para volver al historial en cero. Los símbolos FIR son una extensión aditiva de la versión 1 de la ABI.
 
+<a name="c-abi-compressor"></a>
+
+<a id="compress-a-stereo-block-through-the-c-abi"></a>
+### Comprimir un bloque estéreo con la ABI de C
+
+Prepara un compresor opaco con la frecuencia de muestreo, el tamaño máximo de bloque, el número de canales y los ajustes fijos. La biblioteca copia los ajustes. Cada fotograma Float32 usa la misma ganancia en ambos canales. El detector sigue la entrada de audio y conserva la envolvente entre llamadas.
+
+```c
+#include <portable_dsp/c_api.h>
+#include <stdio.h>
+
+int main(void) {
+    const portable_dsp_c_compressor_settings settings = {0, 2, 0, 0, 0, 0};
+    portable_dsp_c_compressor* compressor = 0;
+    if (portable_dsp_c_compressor_create(48000, 1, 2, &settings, &compressor) != PORTABLE_DSP_C_OK) {
+        return 1;
+    }
+    float stereo[] = {4, -2};
+    int32_t status = portable_dsp_c_compressor_process(compressor, stereo, 1, 2);
+    portable_dsp_c_compressor_destroy(compressor);
+    if (status != PORTABLE_DSP_C_OK) {
+        return 1;
+    }
+    printf("%g %g\n", stereo[0], stereo[1]);
+    return 0;
+}
+```
+
+El ejemplo imprime 2 y −1. Indica el número de fotogramas y el total exacto de muestras intercaladas. Las dimensiones inválidas devuelven INVALID_ARGUMENT. Las entradas no finitas o salidas fuera del rango Float32 finito devuelven NUMERIC_ERROR. Ambos errores conservan el búfer y la envolvente. reset borra la envolvente. Serializa las llamadas al mismo identificador y libéralo al terminar.
+
+Las funciones del compresor amplían la versión 1 de la ABI. Comprueba los cuatro símbolos si cargas dinámicamente una biblioteca anterior. [Ajustes y diagrama](#stereo-compression) · [Ejemplo de C con la biblioteca instalada](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 <a id="call-the-installed-c-library-from-python"></a>
 ### Llamar a la biblioteca C instalada desde Python
 

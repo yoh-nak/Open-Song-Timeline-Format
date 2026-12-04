@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## C ABIから使う独立コンプレッサー
+
+developのfd77dc54から、外部アプリがFloat32を処理できるコンプレッサー用の4関数を既存ABIバージョン1に追加した。Windows Clangで独立ソースのネイティブ・C計9件と、インストール済みDLLを使う独立Cプロジェクトの1件が通過。設定のコピー、失敗時の出力先ポインターとバッファ・内部状態の保持、リセット、空ブロックを照合した。4言語ガイドのCコードをビルドして出力が2と−1であること、DLLの既存18シンボルと追加4シンボルを確認した。 [C ABIガイド](read/ja/sdk/portable-dsp/README.md#c-abi-compressor)
+
+独立C++版の59016cf1はWindows・macOS配布とUbuntu単体が通過し、Ubuntu配布は既存の翻訳検証で停止した。次はPythonの標準ライブラリでC ABIを呼び、設定、バッファ、ハンドルの解放を検証する。Music Generation Engineは設計案を反映済みで、実装は承認待ち。正式リリースは保留。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47449460316)
+
 ## オフライン生成と外部AIを共通化する設計提案
 
 developの59016cf1を基準に、Coreの和声、Generative Music 1.2、Generation Exchange 1.1、AI接続、Analysis、ValidatorとConverterの実装範囲を調査した。4言語の設計資料とOverviewへの導線を追加した。手作業のCore 6.0コード案は両Validatorで診断0件を確認した。生成エンジン、和声差分、OSTFPへの採用、6.0用の外部交換は未実装。承認後は和声候補の範囲検証と最小オフライン生成を開始する。Portable DSPの次は独立コンプレッサーのC ABI。正式リリースは保留。 [Music Generation Engine設計案](MUSIC_GENERATION_ENGINE.ja.md)

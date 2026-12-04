@@ -350,7 +350,7 @@ FIRはチャンネル別のゼロ履歴から始め、1〜262,144個の有限な
 
 直列コンプレッサーは全チャンネルの入力から最大の絶対振幅を取り、attackFramesとreleaseFramesで検出レベルを平滑化します。thresholdDb、ratio、kneeDb、makeupDbから共通ゲインを求めます。時間の単位はグラフのサンプルレートでのフレームです。明示的なdetectorポート接続には、この直列処理の外でルーティングが必要です。 [コンプレッサーで左右の音量バランスを保つ](../../../guides/ja/audio.md#linked-compressor)
 
-[単体のFloat32バッファを処理するC++コンプレッサー](portable-dsp/README.md#stereo-compression)
+[単体のFloat32バッファを処理するC++コンプレッサー](portable-dsp/README.md#stereo-compression) · [ステレオコンプレッサーのC ABI](portable-dsp/README.md#c-abi-compressor)
 
 ### 平等観測のパッケージを記録
 

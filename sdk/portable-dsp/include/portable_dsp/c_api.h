@@ -126,6 +126,31 @@ PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_fir_process(
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_fir_reset(portable_dsp_c_fir* filter);
 PORTABLE_DSP_C_API void PORTABLE_DSP_C_CALL portable_dsp_c_fir_destroy(portable_dsp_c_fir* filter);
 
+typedef struct portable_dsp_c_compressor portable_dsp_c_compressor;
+
+typedef struct portable_dsp_c_compressor_settings {
+    double threshold_db;
+    double ratio;
+    double knee_db;
+    size_t attack_frames;
+    size_t release_frames;
+    double makeup_db;
+} portable_dsp_c_compressor_settings;
+
+/* Prepare an internal-detector compressor and copy its static settings.
+   Prepare off the audio callback. On failure, leave result untouched. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_create(
+    double sample_rate_hz, size_t max_block_frames, size_t channels,
+    const portable_dsp_c_compressor_settings* settings, portable_dsp_c_compressor** result);
+
+/* Serialize calls per handle. Process interleaved Float32 in place with one
+   shared gain per frame. A null buffer is valid for an empty block.
+   Layout and numerical failures preserve both samples and the envelope. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_process(
+    portable_dsp_c_compressor* compressor, float* interleaved, size_t frames, size_t sample_count);
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_reset(portable_dsp_c_compressor* compressor);
+PORTABLE_DSP_C_API void PORTABLE_DSP_C_CALL portable_dsp_c_compressor_destroy(portable_dsp_c_compressor* compressor);
+
 #ifdef __cplusplus
 }
 #endif

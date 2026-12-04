@@ -170,6 +170,38 @@ int main(void) {
 
 尺寸无效时返回 INVALID_ARGUMENT。输入为非有限值或结果超出 Float32 有限范围时返回 NUMERIC_ERROR。两种失败都保留缓冲区和滤波历史。使用重置从零历史重新处理。FIR 符号是 ABI 版本 1 的新增功能。
 
+<a name="c-abi-compressor"></a>
+
+<a id="compress-a-stereo-block-through-the-c-abi"></a>
+### 通过 C ABI 压缩立体声音频块
+
+用采样率、最大块长度、声道数和固定设置创建不透明的压缩器句柄。库会复制设置。Float32 每帧的左右声道使用相同增益。检测器跟随音频输入，其包络会保留到下一次调用。
+
+```c
+#include <portable_dsp/c_api.h>
+#include <stdio.h>
+
+int main(void) {
+    const portable_dsp_c_compressor_settings settings = {0, 2, 0, 0, 0, 0};
+    portable_dsp_c_compressor* compressor = 0;
+    if (portable_dsp_c_compressor_create(48000, 1, 2, &settings, &compressor) != PORTABLE_DSP_C_OK) {
+        return 1;
+    }
+    float stereo[] = {4, -2};
+    int32_t status = portable_dsp_c_compressor_process(compressor, stereo, 1, 2);
+    portable_dsp_c_compressor_destroy(compressor);
+    if (status != PORTABLE_DSP_C_OK) {
+        return 1;
+    }
+    printf("%g %g\n", stereo[0], stereo[1]);
+    return 0;
+}
+```
+
+示例输出 2 和 −1。请传入帧数及交错后的精确采样数。尺寸无效时返回 INVALID_ARGUMENT，输入不是有限值或输出超出有限 Float32 范围时返回 NUMERIC_ERROR。两类错误都会保留缓冲区和包络。reset 清除包络。对同一句柄的调用应串行进行，使用完毕后销毁。
+
+压缩器函数扩展 ABI 版本 1。动态加载较早版本的库时，请检查四个符号是否存在。 [设置与示意图](#stereo-compression) · [使用已安装库的 C 示例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 <a id="call-the-installed-c-library-from-python"></a>
 ### 从 Python 调用已安装的 C 库
 

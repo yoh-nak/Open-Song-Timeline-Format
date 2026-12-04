@@ -1,4 +1,11 @@
 {
+  "C ABI for stereo compression": "ステレオコンプレッサーのC ABI",
+  "Compress a stereo block through the C ABI": "C ABIからステレオをコンプレッサーに通す",
+  "Installed C example": "インストール済みライブラリを使うCの例",
+  "Prepare an opaque compressor with the sample rate, maximum block size, channel count and static settings. The library copies the settings. Each Float32 frame uses the same gain for its left and right samples. The detector follows the audio input and retains its envelope across calls.": "サンプルレート、ブロックの最大長、チャンネル数、固定設定を渡してコンプレッサーのハンドルを作ります。設定はライブラリ内にコピーされます。Float32の各フレームで左右に同じゲインを掛けます。入力から求めた検出レベルは呼び出し間で引き継ぎます。",
+  "Settings and diagram": "設定と図解",
+  "The compressor functions extend ABI version 1. Check that the four symbols exist when dynamically loading an older library.": "コンプレッサーの関数はABIバージョン1に追加されています。以前のライブラリを動的に読み込む場合は4つのシンボルがあることを確認します。",
+  "The example prints 2 and −1. Pass the frame count and the exact interleaved sample count. Invalid dimensions return INVALID_ARGUMENT. Non-finite input or output outside finite Float32 range returns NUMERIC_ERROR. Both errors preserve the buffer and envelope. Reset clears the envelope. Serialize calls on a handle and destroy it when finished.": "例では2と−1を出力します。フレーム数とインターリーブされた正確なサンプル数を渡します。サイズ不正はINVALID_ARGUMENT、有限でない入力やFloat32の範囲外の出力はNUMERIC_ERRORです。どちらの場合もバッファと内部の検出レベルを維持します。resetで検出レベルをクリアします。同じハンドルへの呼び出しは直列化し、使用後は破棄します。",
   "C++ compressor for standalone Float32 audio buffers": "単体のFloat32バッファを処理するC++コンプレッサー",
   "The independently installable C++ Portable DSP library also provides a linked compressor for Float32 buffers. It keeps the detector envelope across blocks and publishes the output only after a complete block succeeds.": "独立してインストールできるC++のPortable DSPライブラリには、Float32バッファ用の左右共通コンプレッサーもあります。検出レベルはブロックをまたいで引き継ぎ、ブロック全体が成功してから出力に反映します。",
   "Compress stereo audio in a standalone C++ application": "C++の単体アプリでステレオをコンプレッサーに通す",

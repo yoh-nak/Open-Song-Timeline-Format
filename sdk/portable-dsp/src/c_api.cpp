@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include <portable_dsp/c_api.h>
 #include <portable_dsp/biquad.hpp>
+#include <portable_dsp/compressor.hpp>
 #include <portable_dsp/delay.hpp>
 #include <portable_dsp/fir.hpp>
 #include <portable_dsp/gain.hpp>
@@ -28,6 +29,7 @@ struct portable_dsp_c_delay : StreamHandle<portable_dsp::Delay> {};
 struct portable_dsp_c_low_pass : StreamHandle<portable_dsp::OnePoleLowPass> {};
 struct portable_dsp_c_biquad : StreamHandle<portable_dsp::Biquad> {};
 struct portable_dsp_c_fir : StreamHandle<portable_dsp::Fir> {};
+struct portable_dsp_c_compressor : StreamHandle<portable_dsp::Compressor> {};
 
 uint32_t PORTABLE_DSP_C_CALL portable_dsp_c_abi_version(void) {
     return PORTABLE_DSP_C_ABI_VERSION;
@@ -165,4 +167,30 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_fir_reset(portable_dsp_c_fir* filter)
 
 void PORTABLE_DSP_C_CALL portable_dsp_c_fir_destroy(portable_dsp_c_fir* filter) {
     delete filter;
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_create(
+    double sample_rate_hz, size_t max_block_frames, size_t channels,
+    const portable_dsp_c_compressor_settings* settings, portable_dsp_c_compressor** result) {
+    if (settings == nullptr) {
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    }
+    const portable_dsp::CompressorSettings values{
+        settings->threshold_db, settings->ratio, settings->knee_db,
+        settings->attack_frames, settings->release_frames, settings->makeup_db,
+    };
+    return prepare_stream({sample_rate_hz, max_block_frames, channels}, result, values);
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_process(portable_dsp_c_compressor* compressor,
+                                                             float* interleaved, size_t frames, size_t sample_count) {
+    return process_stream(compressor, interleaved, frames, sample_count, PORTABLE_DSP_C_NUMERIC_ERROR);
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_reset(portable_dsp_c_compressor* compressor) {
+    return reset_stream(compressor);
+}
+
+void PORTABLE_DSP_C_CALL portable_dsp_c_compressor_destroy(portable_dsp_c_compressor* compressor) {
+    delete compressor;
 }

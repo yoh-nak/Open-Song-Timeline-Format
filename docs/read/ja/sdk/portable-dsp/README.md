@@ -170,6 +170,38 @@ int main(void) {
 
 サイズが無効なら INVALID_ARGUMENT、有限でない入力やFloat32の有限範囲を超える出力には NUMERIC_ERROR が返ります。どちらの場合もバッファーとフィルター履歴は保たれます。リセットするとゼロ履歴から再生できます。FIRの関数はABIバージョン1への追加です。
 
+<a name="c-abi-compressor"></a>
+
+<a id="compress-a-stereo-block-through-the-c-abi"></a>
+### C ABIからステレオをコンプレッサーに通す
+
+サンプルレート、ブロックの最大長、チャンネル数、固定設定を渡してコンプレッサーのハンドルを作ります。設定はライブラリ内にコピーされます。Float32の各フレームで左右に同じゲインを掛けます。入力から求めた検出レベルは呼び出し間で引き継ぎます。
+
+```c
+#include <portable_dsp/c_api.h>
+#include <stdio.h>
+
+int main(void) {
+    const portable_dsp_c_compressor_settings settings = {0, 2, 0, 0, 0, 0};
+    portable_dsp_c_compressor* compressor = 0;
+    if (portable_dsp_c_compressor_create(48000, 1, 2, &settings, &compressor) != PORTABLE_DSP_C_OK) {
+        return 1;
+    }
+    float stereo[] = {4, -2};
+    int32_t status = portable_dsp_c_compressor_process(compressor, stereo, 1, 2);
+    portable_dsp_c_compressor_destroy(compressor);
+    if (status != PORTABLE_DSP_C_OK) {
+        return 1;
+    }
+    printf("%g %g\n", stereo[0], stereo[1]);
+    return 0;
+}
+```
+
+例では2と−1を出力します。フレーム数とインターリーブされた正確なサンプル数を渡します。サイズ不正はINVALID_ARGUMENT、有限でない入力やFloat32の範囲外の出力はNUMERIC_ERRORです。どちらの場合もバッファと内部の検出レベルを維持します。resetで検出レベルをクリアします。同じハンドルへの呼び出しは直列化し、使用後は破棄します。
+
+コンプレッサーの関数はABIバージョン1に追加されています。以前のライブラリを動的に読み込む場合は4つのシンボルがあることを確認します。 [設定と図解](#stereo-compression) · [インストール済みライブラリを使うCの例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 <a id="call-the-installed-c-library-from-python"></a>
 ### Pythonからインストール済みのCライブラリを呼び出す
 

@@ -51,6 +51,10 @@ if(PORTABLE_DSP_BUILD_C_API)
             "LINKER:-exported_symbol,_portable_dsp_c_fir_process"
             "LINKER:-exported_symbol,_portable_dsp_c_fir_reset"
             "LINKER:-exported_symbol,_portable_dsp_c_fir_destroy"
+            "LINKER:-exported_symbol,_portable_dsp_c_compressor_create"
+            "LINKER:-exported_symbol,_portable_dsp_c_compressor_process"
+            "LINKER:-exported_symbol,_portable_dsp_c_compressor_reset"
+            "LINKER:-exported_symbol,_portable_dsp_c_compressor_destroy"
         )
     elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         target_link_options(portable_dsp_c PRIVATE "LINKER:--exclude-libs,ALL")

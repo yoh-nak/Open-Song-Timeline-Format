@@ -158,6 +158,37 @@ int main(void) {
 
 An invalid size returns INVALID_ARGUMENT. A non-finite input or output outside finite Float32 range returns NUMERIC_ERROR. Either failure preserves the buffer and the filter's history. Use reset to replay from zero history. The FIR symbols are an additive extension to ABI version 1.
 
+<a name="c-abi-compressor"></a>
+
+### Compress a stereo block through the C ABI
+
+Prepare an opaque compressor with the sample rate, maximum block size, channel count and static settings. The library copies the settings. Each Float32 frame uses the same gain for its left and right samples. The detector follows the audio input and retains its envelope across calls.
+
+```c
+#include <portable_dsp/c_api.h>
+#include <stdio.h>
+
+int main(void) {
+    const portable_dsp_c_compressor_settings settings = {0, 2, 0, 0, 0, 0};
+    portable_dsp_c_compressor* compressor = 0;
+    if (portable_dsp_c_compressor_create(48000, 1, 2, &settings, &compressor) != PORTABLE_DSP_C_OK) {
+        return 1;
+    }
+    float stereo[] = {4, -2};
+    int32_t status = portable_dsp_c_compressor_process(compressor, stereo, 1, 2);
+    portable_dsp_c_compressor_destroy(compressor);
+    if (status != PORTABLE_DSP_C_OK) {
+        return 1;
+    }
+    printf("%g %g\n", stereo[0], stereo[1]);
+    return 0;
+}
+```
+
+The example prints 2 and −1. Pass the frame count and the exact interleaved sample count. Invalid dimensions return INVALID_ARGUMENT. Non-finite input or output outside finite Float32 range returns NUMERIC_ERROR. Both errors preserve the buffer and envelope. Reset clears the envelope. Serialize calls on a handle and destroy it when finished.
+
+The compressor functions extend ABI version 1. Check that the four symbols exist when dynamically loading an older library. [Settings and diagram](#stereo-compression) · [Installed C example](examples/c-api/main.c)
+
 ### Call the installed C library from Python
 
 The Python example loads a library path you supply using ctypes and checks the ABI version before processing. It uses the standard library. Pass the shared library from your installation's lib directory on Linux or macOS, or the DLL from its bin directory on Windows.

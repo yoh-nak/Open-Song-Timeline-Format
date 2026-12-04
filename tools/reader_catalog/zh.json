@@ -1,4 +1,11 @@
 {
+  "C ABI for stereo compression": "立体声压缩的 C ABI",
+  "Compress a stereo block through the C ABI": "通过 C ABI 压缩立体声音频块",
+  "Installed C example": "使用已安装库的 C 示例",
+  "Prepare an opaque compressor with the sample rate, maximum block size, channel count and static settings. The library copies the settings. Each Float32 frame uses the same gain for its left and right samples. The detector follows the audio input and retains its envelope across calls.": "用采样率、最大块长度、声道数和固定设置创建不透明的压缩器句柄。库会复制设置。Float32 每帧的左右声道使用相同增益。检测器跟随音频输入，其包络会保留到下一次调用。",
+  "Settings and diagram": "设置与示意图",
+  "The compressor functions extend ABI version 1. Check that the four symbols exist when dynamically loading an older library.": "压缩器函数扩展 ABI 版本 1。动态加载较早版本的库时，请检查四个符号是否存在。",
+  "The example prints 2 and −1. Pass the frame count and the exact interleaved sample count. Invalid dimensions return INVALID_ARGUMENT. Non-finite input or output outside finite Float32 range returns NUMERIC_ERROR. Both errors preserve the buffer and envelope. Reset clears the envelope. Serialize calls on a handle and destroy it when finished.": "示例输出 2 和 −1。请传入帧数及交错后的精确采样数。尺寸无效时返回 INVALID_ARGUMENT，输入不是有限值或输出超出有限 Float32 范围时返回 NUMERIC_ERROR。两类错误都会保留缓冲区和包络。reset 清除包络。对同一句柄的调用应串行进行，使用完毕后销毁。",
   "C++ compressor for standalone Float32 audio buffers": "用于独立 Float32 音频缓冲区的 C++ 压缩器",
   "The independently installable C++ Portable DSP library also provides a linked compressor for Float32 buffers. It keeps the detector envelope across blocks and publishes the output only after a complete block succeeds.": "可独立安装的 C++ Portable DSP 库还提供 Float32 缓冲区的联动压缩。检测包络在块之间保留，整个块成功后才写入输出。",
   "Compress stereo audio in a standalone C++ application": "在独立 C++ 应用中压缩立体声音频",

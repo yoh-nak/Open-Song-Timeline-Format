@@ -166,6 +166,39 @@ static int check_fir(void) {
     return valid;
 }
 
+static int check_compressor(void) {
+    portable_dsp_c_compressor_settings settings = {0, 2, 0, 0, 3, 0};
+    portable_dsp_c_compressor* compressor = NULL;
+    if (portable_dsp_c_compressor_create(48000, 2, 2, &settings, &compressor) != PORTABLE_DSP_C_OK) {
+        return 0;
+    }
+    portable_dsp_c_compressor* original_handle = compressor;
+    settings.ratio = 0;
+    float loud[] = {4, -2};
+    float invalid[] = {16, 0, 1, NAN};
+    float quiet[] = {0.25f, 0.125f};
+    float after_reset[] = {0.25f, 0.125f};
+    int valid = portable_dsp_c_compressor_create(48000, 2, 2, &settings, &compressor) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        compressor == original_handle &&
+        portable_dsp_c_compressor_create(48000, 2, 2, NULL, &compressor) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        compressor == original_handle &&
+        portable_dsp_c_compressor_process(compressor, loud, 1, 1) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        loud[0] == 4 && loud[1] == -2 &&
+        portable_dsp_c_compressor_process(compressor, loud, 1, 2) == PORTABLE_DSP_C_OK &&
+        fabsf(loud[0] - 2) < 5e-7f && fabsf(loud[1] + 1) < 5e-7f &&
+        portable_dsp_c_compressor_process(compressor, NULL, 0, 0) == PORTABLE_DSP_C_OK &&
+        portable_dsp_c_compressor_process(compressor, invalid, 2, 4) == PORTABLE_DSP_C_NUMERIC_ERROR &&
+        invalid[0] == 16 && invalid[1] == 0 && invalid[2] == 1 && isnan(invalid[3]) &&
+        portable_dsp_c_compressor_process(compressor, quiet, 1, 2) == PORTABLE_DSP_C_OK &&
+        fabsf(quiet[0] - 0.1458776f) < 5e-7f && quiet[0] == 2 * quiet[1] &&
+        portable_dsp_c_compressor_reset(compressor) == PORTABLE_DSP_C_OK &&
+        portable_dsp_c_compressor_process(compressor, after_reset, 1, 2) == PORTABLE_DSP_C_OK &&
+        after_reset[0] == 0.25f && after_reset[1] == 0.125f;
+    portable_dsp_c_compressor_destroy(compressor);
+    portable_dsp_c_compressor_destroy(NULL);
+    return valid && portable_dsp_c_compressor_reset(NULL) == PORTABLE_DSP_C_INVALID_ARGUMENT;
+}
+
 int main(void) {
     float stereo[] = {0.5f, -0.5f, 1.0f, -0.25f};
     const size_t count = sizeof stereo / sizeof stereo[0];
@@ -212,6 +245,10 @@ int main(void) {
     }
     if (!check_fir()) {
         fputs("Unexpected FIR output, status or history.\n", stderr);
+        return 1;
+    }
+    if (!check_compressor()) {
+        fputs("Unexpected compressor output, status or history.\n", stderr);
         return 1;
     }
     for (size_t index = 0; index < count; ++index) {
