@@ -380,6 +380,24 @@ python examples/standalone/wav_preview.py before.json peak-frame-delta.json --co
 
 各組の値は左、右の順です。差分は加工後の位置から加工前の位置を引いた値です。無音チャンネルの位置は null になり、前後のどちらかが null のときは差分も null になります。
 
+<a id="extract-excerpts-centered-on-both-peaks"></a>
+#### 加工前後のピークを中心に切り出す
+
+上の2つのWAVとMCPの比較結果を使います。最初の区間では、左チャンネルのピークが加工前はフレーム3、加工後はフレーム4にあります。それぞれピークの1フレーム前から3フレームを切り出します。どちらのWAVも2番目のフレームがピークになり、位置をそろえて比較できます。
+
+```json
+{"name":"portable_dsp_wav_extract","arguments":{"source":"peak-before.wav","destination":"peak-excerpt-before.wav","startFrame":2,"frameCount":3}}
+{"name":"portable_dsp_wav_extract","arguments":{"source":"peak-after.wav","destination":"peak-excerpt-after.wav","startFrame":3,"frameCount":3}}
+```
+
+```text
+Excerpt         First stereo frame    Peak frame (L, R)    Last stereo frame
+Before          (0, 0)                (500, -500)         (-500, 100)
+After           (0, 500)              (500, -500)         (0, 700)
+```
+
+この例では左チャンネルのピーク位置を使い、切り出したWAVには左右両方を残します。比較区間の外側にあるフレームも切り出せます。別のWAVで同じ操作を行う場合は、両方にピークがあり、前後1フレームを含む3フレーム全体が元のファイルの範囲内に収まることを確認してください。
+
 <a id="compare-pcm16-limit-counts-across-aligned-windows"></a>
 ### 対応する区間ごとにPCM16の上下限の件数を比較する
 

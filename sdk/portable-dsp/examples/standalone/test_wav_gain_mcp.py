@@ -507,7 +507,7 @@ async def check_protocol(executable, directory):
         await check_gain_window_rms(process, directory, gain_tool, compare_tool)
         await check_window_dc_comparison(process, directory, compare_tool)
         await check_window_endpoint_comparison(process, directory, compare_tool)
-        await check_window_peak_frame_comparison(process, directory, compare_tool)
+        await check_window_peak_frame_comparison(process, directory, compare_tool, extraction)
         await check_dc_removal_residual_windows(
             process, directory, tools["portable_dsp_wav_remove_dc_offset"], compare_tool,
         )
@@ -1580,7 +1580,7 @@ async def check_window_endpoint_comparison(process, directory, comparison):
     assert all((directory / path).read_bytes() == originals[name] for name, path in inputs.items())
 
 
-async def check_window_peak_frame_comparison(process, directory, comparison):
+async def check_window_peak_frame_comparison(process, directory, comparison, extraction):
     before = [(500, -500), (-500, 100), (0, 0), (0, 0), (100, 100)]
     after = [(0, 500), (500, -500), (0, 700), (0, 0), (100, 0)]
     inputs = {}
@@ -1609,9 +1609,34 @@ async def check_window_peak_frame_comparison(process, directory, comparison):
         assert [w["beforePeakFrames"] for w in windows] == expected_before
         assert [w["afterPeakFrames"] for w in windows] == expected_after
         assert [w["peakFrameDelta"] for w in windows] == [[change, 0], [None, None], [0, None]]
+        if names["before"] == inputs["before"]:
+            await check_paired_peak_excerpts(process, directory, extraction, inputs, windows[0])
         del windows[0]["afterPeakFrames"]
         assert not validator.is_valid(report)
     assert all((directory / name).read_bytes() == data for name, data in originals.items())
+
+
+async def check_paired_peak_excerpts(process, directory, extraction, inputs, window):
+    validator = Draft202012Validator(extraction["outputSchema"])
+    for side, field, request_id, expected_start, pcm in (
+        ("before", "beforePeakFrames", 128, 2, (0, 0, 500, -500, -500, 100)),
+        ("after", "afterPeakFrames", 129, 3, (0, 500, 500, -500, 0, 700)),
+    ):
+        peak = window[field][0]
+        reply = await exchange(process, "tools/call", {
+            "name": extraction["name"],
+            "arguments": {
+                "source": inputs[side], "destination": f"peak-excerpt-{side}.wav",
+                "startFrame": peak - 1, "frameCount": 3,
+            },
+        }, request_id)
+        assert not reply.get("isError")
+        result = reply["structuredContent"]
+        validator.validate(result)
+        assert (result["audioResult"]["startFrame"], result["audioResult"]["frames"]) == (expected_start, 3)
+        with wave.open(str(directory / result["artifact"]["name"]), "rb") as audio:
+            assert audio.getparams()[:4] == (2, 2, 48000, 3)
+            assert audio.readframes(3) == struct.pack("<6h", *pcm)
 
 
 async def check_dc_removal_residual_windows(process, directory, removal, comparison):

@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 加工前後のピークを中心に音声を切り出す
+
+developの628e22a2から、MCPで加工前後のピークを比較し、それぞれの左ピークを中心にステレオ3フレームを切り出す手順を追加した。Windowsの独立MCP試験と4言語の掲載例で、加工前はファイルのフレーム2、加工後はフレーム3から切り出し、どちらも出力の2番目のフレームがピークになることを確認した。PCM12サンプルが参照値に一致し、独立試験で両入力の保持を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#extract-excerpts-centered-on-both-peaks)
+
+次はUbuntuで連携試験を確認し、`sdk/portable-dsp/examples/standalone/wav_preview.py` で区間別の左右チャンネルの類似度を加工前後で比較する。Windowsの既存WAV検査で、先頭2フレームを無音にし、その後に加工前 `[(4096,4096),(4096,4096),(4096,0),(0,4096),(4096,0)]`、加工後 `[(4096,-4096),(4096,-4096),(4096,4096),(4096,4096),(4096,4096)]` を配置した。フレーム2から5フレームを幅2で検査すると、類似度は加工前 `[1,0,null]`、加工後 `[-1,1,1]` に一致した。外部AIクライアントとの接続は未検証。正式リリースは保留。
+
 ## 対応する区間ごとに加工前後のピーク位置を比較する
 
 developのa22d0623から、スタンドアロンの比較JSON、ローカルJSON、stdio MCPにチャンネル別ピーク位置の比較を追加した。加工前後のファイル先頭基準のフレーム番号と符号付き差分を返す。無音側の位置と、その位置を使う差分はnullになる。WindowsでWAV試験と独立MCP試験が通過し、同じ振幅の先着、正負の差分、1フレームの最終区間、両WAVの保持を照合した。4言語の掲載例も実行した。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-peak-frame-positions-across-aligned-windows)

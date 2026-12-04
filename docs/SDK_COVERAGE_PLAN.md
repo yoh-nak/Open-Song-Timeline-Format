@@ -419,6 +419,8 @@ CLI・ローカルJSON・stdio MCPで区間内のチャンネル別ピーク位�
 
 スタンドアロンの比較JSON・ローカルJSON・stdio MCPで、対応区間ごとに加工前後のピーク位置と符号付き差分を取得できる。Windowsで途中開始、同値の先着、片側が無音の場合のnull、短い最終区間を確認した。 [加工前後のピーク位置の比較](../sdk/portable-dsp/README.md#compare-peak-frame-positions-across-aligned-windows)
 
+MCPの切り出し例では、比較で得た加工前後の左ピークそれぞれを中心に、左右両チャンネルの3フレームを取得する。Windowsの独立MCP試験と4言語の掲載例で出力PCMを照合した。 [加工前後のピークを中心に切り出す](../sdk/portable-dsp/README.md#extract-excerpts-centered-on-both-peaks)
+
 MCP例では、片チャンネルのピーク前後をステレオで切り出し、そのチャンネルだけをモノラルに書き出す。Windowsで出力PCMと原本の保持を確認した。 [片チャンネルのピーク前後の書き出し](../sdk/portable-dsp/README.md#export-the-audio-around-one-channels-peak)
 
 区間ピークを使ってSideが最も強い区間を選び、位置検査から切り出しまでつなぐMCP例もある。Windowsで短い最終区間と出力PCMを照合し、4言語の掲載例を実行した。 [最も強いSideピークの切り出し](../sdk/portable-dsp/README.md#open-an-excerpt-around-the-strongest-side-peak)

@@ -360,6 +360,23 @@ python examples/standalone/wav_preview.py before.json peak-frame-delta.json --co
 
 Each pair is in left, right order. The difference is the after position minus the before position. A silent channel has a null position, and the difference is null whenever either position is null.
 
+#### Extract excerpts centered on both peaks
+
+Use the two WAVs and the MCP comparison above. The first window's left-channel peaks are at frames 3 and 4. Start each excerpt one frame before its own peak and extract three frames. The second frame of each new WAV now contains the detected peak, so the two excerpts can be compared with the peaks aligned.
+
+```json
+{"name":"portable_dsp_wav_extract","arguments":{"source":"peak-before.wav","destination":"peak-excerpt-before.wav","startFrame":2,"frameCount":3}}
+{"name":"portable_dsp_wav_extract","arguments":{"source":"peak-after.wav","destination":"peak-excerpt-after.wav","startFrame":3,"frameCount":3}}
+```
+
+```text
+Excerpt         First stereo frame    Peak frame (L, R)    Last stereo frame
+Before          (0, 0)                (500, -500)         (-500, 100)
+After           (0, 500)              (500, -500)         (0, 700)
+```
+
+The comparison chooses the position using the left channel. Extraction keeps both channels and can include frames outside the comparison window. For other WAVs, check that both peaks exist and that the entire three-frame excerpt fits inside each source before requesting the same centered excerpts.
+
 ### Compare PCM16 limit counts across aligned windows
 
 Use this comparison to find where a gain change adds or removes samples at the PCM16 endpoints. Counts are separate for −32768 and 32767 and follow file channel order. The signed difference is the processed count minus the original count.

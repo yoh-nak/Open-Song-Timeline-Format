@@ -380,6 +380,24 @@ python examples/standalone/wav_preview.py before.json peak-frame-delta.json --co
 
 Cada par sigue el orden izquierda, derecha. La diferencia es la posición posterior menos la anterior. Un canal silencioso tiene una posición null y la diferencia es null cuando alguna de las dos posiciones es null.
 
+<a id="extract-excerpts-centered-on-both-peaks"></a>
+#### Extraer fragmentos centrados en ambos picos
+
+Usa los dos WAV y la comparación MCP anteriores. Los picos del canal izquierdo de la primera ventana están en las tramas 3 y 4. Empieza cada fragmento una trama antes de su pico y extrae tres tramas. La segunda trama de cada WAV nuevo contiene el pico detectado, de modo que puedes comparar los fragmentos con los picos alineados.
+
+```json
+{"name":"portable_dsp_wav_extract","arguments":{"source":"peak-before.wav","destination":"peak-excerpt-before.wav","startFrame":2,"frameCount":3}}
+{"name":"portable_dsp_wav_extract","arguments":{"source":"peak-after.wav","destination":"peak-excerpt-after.wav","startFrame":3,"frameCount":3}}
+```
+
+```text
+Excerpt         First stereo frame    Peak frame (L, R)    Last stereo frame
+Before          (0, 0)                (500, -500)         (-500, 100)
+After           (0, 500)              (500, -500)         (0, 700)
+```
+
+La comparación usa el canal izquierdo para elegir la posición. La extracción conserva ambos canales y puede incluir tramas fuera de la ventana comparada. Para otros WAV, comprueba que existan ambos picos y que cada fragmento completo de tres tramas quepa en su archivo de origen antes de solicitar los mismos fragmentos centrados.
+
 <a id="compare-pcm16-limit-counts-across-aligned-windows"></a>
 ### Comparar los recuentos de los límites de PCM16 en ventanas alineadas
 

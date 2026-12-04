@@ -380,6 +380,24 @@ python examples/standalone/wav_preview.py before.json peak-frame-delta.json --co
 
 每组按左声道、右声道排列。差值等于处理后的位置减去处理前的位置。静音声道的位置为 null，任一位置为 null 时差值也为 null。
 
+<a id="extract-excerpts-centered-on-both-peaks"></a>
+#### 以处理前后的峰值为中心截取片段
+
+使用上面的两个 WAV 和 MCP 比较结果。第一个窗口的左声道峰值分别位于第 3 帧和第 4 帧。从各自峰值的前一帧开始截取三帧。这样两个新 WAV 的第二帧都是检测到的峰值，可以对齐峰值比较片段。
+
+```json
+{"name":"portable_dsp_wav_extract","arguments":{"source":"peak-before.wav","destination":"peak-excerpt-before.wav","startFrame":2,"frameCount":3}}
+{"name":"portable_dsp_wav_extract","arguments":{"source":"peak-after.wav","destination":"peak-excerpt-after.wav","startFrame":3,"frameCount":3}}
+```
+
+```text
+Excerpt         First stereo frame    Peak frame (L, R)    Last stereo frame
+Before          (0, 0)                (500, -500)         (-500, 100)
+After           (0, 500)              (500, -500)         (0, 700)
+```
+
+本例使用左声道确定峰值位置，截取的 WAV 保留两个声道，也可包含比较窗口之外的帧。使用其他 WAV 时，请先确认两个峰值都存在，且每个源文件都能容纳完整的三帧截取范围。
+
 <a id="compare-pcm16-limit-counts-across-aligned-windows"></a>
 ### 比较对齐窗口中的 PCM16 边界计数
 
