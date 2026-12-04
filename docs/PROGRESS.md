@@ -6,7 +6,9 @@
 
 developの390e8896から、WAV全体のDC除去と対応区間の比較をMCPでつなぐ例を追加した。Windowsでは左右の全体平均がゼロになり、最初の2区間に反対符号の偏りが残った。最後の1フレームは両チャンネルともゼロになった。独立MCP試験で補正後のPCMと両ファイルの保持を照合し、4言語の掲載例を実行した。 [4言語ガイド](../sdk/portable-dsp/README.md#check-local-bias-after-removing-the-whole-file-offset)
 
-次はDC除去の連携試験をUbuntuで確認し、`sdk/portable-dsp/examples/standalone/wav_preview.py` でPCM16端点の件数を加工前後で区間・チャンネル別に比較する。正負の差分と短い最終区間の参照を `artifacts/wav-pcm16-window-comparison-reference-6ovw2dqn/reference.json` に用意した。正式リリースは保留。
+連携試験を含むdevelopのc20382e8で、Ubuntuのスタンドアロンビルドとstdio MCP試験が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47408974929/job/145307066251)
+
+次は `sdk/portable-dsp/examples/standalone/wav_preview.py` でPCM16端点の件数を加工前後で区間・チャンネル別に比較する。Windowsで既存の `--inspect --include-window-pcm16-limits` を2つのWAVに実行し、開始フレーム3、5、7の各区間について、正負の件数と加工前後の手計算との差分を参照値に照合した。最後の区間は1フレーム。参照は `artifacts/wav-gain-1796352668/window-endpoint-compare-reference.json`。比較機能への組み込みが次の実装。外部AIクライアントとの接続は未検証。正式リリースは保留。
 
 ## 対応する区間ごとのDCオフセットを比較する
 
