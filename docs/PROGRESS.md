@@ -2,13 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローカルJSONとMCPでWAVに無音を追加する
+
+developの5f9eb8eaから、ローカルJSONの `describe_padding` と `padSilence`、MCPの `portable_dsp_wav_pad_silence` を追加した。Windowsの独立CTestとMCP試験では、前後の無音の長さ、空入力、RIFF上限、上書き拒否を確認した。追加結果の開始位置と元のフレーム数を使って元のPCMを取り出し、バイト単位で一致した。4言語のガイドに呼び出し例を追加し、配置図は引き継いだ。 [WAVへの無音追加](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)
+
+次はUbuntuの `portable-dsp-standalone` で確認し、無音追加から元の範囲を取り出すまでのMCP手順をガイドに載せる。実際のAIクライアントとの接続は未検証。正式リリースは保留。
+
 ## 独立CLIでWAVの先頭と末尾に無音を追加する
 
 developの0f612f51から、`--pad-silence` と `--describe-padding` を追加した。モノラル・ステレオのPCM16 WAVの前後に指定数の無音フレームを加え、元のPCMをそのままコピーする。出力のヘッダー上限を確認してから新しいWAVを作り、前後の追加数と元のフレーム数を返す。 [4言語ガイド](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)
 
 Windowsで8,201フレームを先頭7フレーム、末尾4,100フレームの無音で挟み、出力12,308フレームが参照PCM `903a4761000afbf72b544e8047d7416ca49d2c53b189e4119a7ccec823c167ec` と一致した。参照はローカルの `artifacts/wav-padding-reference-swmsc4pf/reference.json` に記録した。独立CTest 2件、既存MCP試験、4言語ガイドのコマンドが通過し、3c64d514のUbuntu CIでも `portable-dsp-standalone` が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47283029222/job/144872977689)
-
-次は `--describe-padding` をローカルJSONとMCPに接続し、前後の追加フレーム数、元の開始位置、上限と空入力を照合する。正式リリースは保留。
 
 ## ローカルJSONとMCPでPCM16 WAVを逆再生用に書き出す
 

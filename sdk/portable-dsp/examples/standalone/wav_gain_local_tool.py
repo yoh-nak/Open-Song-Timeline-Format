@@ -195,6 +195,19 @@ def describe_reverse(descriptor):
     )
 
 
+def describe_padding(descriptor):
+    parameters = {}
+    for name, side in (("prefixFrames", "before"), ("suffixFrames", "after")):
+        field = descriptor["parameters"][name]
+        parameters[name] = {key: field[key] for key in ("type", "minimum", "maximum")}
+        parameters[name]["description"] = f"Silent frames to add {side} the input."
+    return describe_wav_writer(
+        descriptor, "portable_dsp_wav_pad_silence",
+        "Add silent PCM16 frames before and after a WAV and write a new WAV in the audio directory.",
+        parameters,
+    )
+
+
 def describe_dc_removal(descriptor):
     return describe_wav_writer(
         descriptor, "portable_dsp_wav_remove_dc_offset",
@@ -272,6 +285,8 @@ def execute(executable, directory, request):
         return describe_concatenation(discover(executable, "concatenate"))
     if request == {"method": "describe_reverse"}:
         return describe_reverse(discover(executable, "reverse"))
+    if request == {"method": "describe_padding"}:
+        return describe_padding(discover(executable, "padSilence"))
     if request == {"method": "describe_dc_removal"}:
         return describe_dc_removal(discover(executable, "removeDcOffset"))
     if request == {"method": "describe_trim"}:
@@ -282,7 +297,7 @@ def execute(executable, directory, request):
     if (not isinstance(request, dict) or request.keys() != {"method", "arguments"}
             or request["method"] not in (
                 "render", "inspect", "compare", "extract", "normalize", "fade", "downmix",
-                "selectChannel", "joinStereo", "concatenate", "reverse", "removeDcOffset", "trim",
+                "selectChannel", "joinStereo", "concatenate", "reverse", "padSilence", "removeDcOffset", "trim",
             )
             or not isinstance(request["arguments"], dict)):
         raise ToolError("invalid_request")
@@ -319,7 +334,7 @@ def execute(executable, directory, request):
     writers = {
         "extract": describe_extraction, "fade": describe_fade, "downmix": describe_downmix,
         "selectChannel": describe_channel_selection, "joinStereo": describe_stereo_join,
-        "concatenate": describe_concatenation, "reverse": describe_reverse,
+        "concatenate": describe_concatenation, "reverse": describe_reverse, "padSilence": describe_padding,
         "removeDcOffset": describe_dc_removal, "trim": describe_trim,
     }
     if method in writers:
@@ -329,12 +344,15 @@ def execute(executable, directory, request):
             raise ToolError("invalid_request")
         properties = schema["properties"]
         selected = []
-        if method == "fade":
-            for name in ("fadeInFrames", "fadeOutFrames"):
+        if method in ("fade", "padSilence"):
+            names, error = (("fadeInFrames", "fadeOutFrames"), "invalid_fade_frames") if method == "fade" else (
+                ("prefixFrames", "suffixFrames"), "invalid_padding_frames",
+            )
+            for name in names:
                 value, field = arguments[name], properties[name]
                 if (type(value) is not int or not field["minimum"] <= value <= field["maximum"]
-                        or value == field["not"]["const"]):
-                    raise ToolError("invalid_fade_frames")
+                        or value == field.get("not", {}).get("const")):
+                    raise ToolError(error)
                 selected.append(str(value))
         elif method == "extract":
             selected = inspection_options(arguments, properties)
@@ -353,7 +371,8 @@ def execute(executable, directory, request):
         sources = [source_path(directory, arguments[name]) for name in source_names]
         destination = audio_path(directory, arguments["destination"])
         command = {
-            "selectChannel": "--select-channel", "joinStereo": "--join-stereo", "removeDcOffset": "--remove-dc-offset",
+            "selectChannel": "--select-channel", "joinStereo": "--join-stereo",
+            "padSilence": "--pad-silence", "removeDcOffset": "--remove-dc-offset",
         }.get(method, f"--{method}")
         result = invoke_operation(executable, descriptor, command, *sources, destination, *selected)
         return wav_artifact(arguments["destination"], result)

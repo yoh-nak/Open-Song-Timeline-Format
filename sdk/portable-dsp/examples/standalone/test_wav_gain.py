@@ -375,6 +375,28 @@ def check_local_tool(tool, root, descriptor):
     request({"method": "reverse", "arguments": arguments}, "output_open")
     assert stereo.read_bytes() == stereo_bytes and not (root / "outside.wav").exists()
 
+    padding = request({"method": "describe_padding"})
+    assert padding["inputSchema"]["required"] == ["source", "destination", "prefixFrames", "suffixFrames"]
+    arguments = {"source": stereo.name, "destination": "無音付き.wav", "prefixFrames": 1, "suffixFrames": 2}
+    for invalid in (True, 1.5, -1, 4294967296):
+        request({"method": "padSilence", "arguments": arguments | {"prefixFrames": invalid}}, "invalid_padding_frames")
+    request({"method": "padSilence", "arguments": arguments | {"suffixFrames": 4294967295}}, "output_limit")
+    assert not (audio / arguments["destination"]).exists()
+    request({"method": "padSilence", "arguments": arguments | {"destination": "../outside.wav"}}, "invalid_audio_name")
+    padded = request({"method": "padSilence", "arguments": arguments})
+    assert padded["artifact"] == {"name": arguments["destination"], "mediaType": "audio/wav"}
+    assert padded["audioResult"] == {
+        "operation": "padSilence", "resultVersion": 1, "sampleRateHz": 48000, "channels": 2,
+        "frames": 5, "sourceFrames": 2, "prefixFrames": 1, "suffixFrames": 2,
+    }
+    output = audio / padded["artifact"]["name"]
+    with wave.open(str(output), "rb") as stream:
+        assert stream.getparams()[:4] == (2, 2, 48000, 5)
+        assert stream.readframes(5) == bytes(4) + struct.pack("<4h", 2000, 2001, -10000, 10000) + bytes(8)
+    padded_bytes = output.read_bytes()
+    request({"method": "padSilence", "arguments": arguments}, "output_open")
+    assert output.read_bytes() == padded_bytes and stereo.read_bytes() == stereo_bytes
+
     correction = request({"method": "describe_dc_removal"})
     assert correction["inputSchema"]["required"] == ["source", "destination"]
     assert correction["audio"]["channels"] == [1, 2]

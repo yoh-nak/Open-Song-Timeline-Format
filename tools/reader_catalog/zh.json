@@ -1,4 +1,5 @@
 {
+  "over MCP. The result gives the new file name, the start frame of the original audio in that file and the original frame count.": "。结果给出新文件名、原始音频在其中的起始帧以及原始帧数。",
   "Add a specified number of silent frames before and after a mono or stereo PCM16 WAV. A count of zero skips that side. The output keeps the source PCM, sample rate and channel order.": "在单声道或立体声 PCM16 WAV 的开头和结尾添加指定数量的静音帧。某侧设为 0 时跳过该侧。输出保留原有 PCM、采样率和声道顺序。",
   "Add silence to the ends of a WAV": "在 WAV 的两端添加静音",
   "The result reports the source frame count, both padding lengths and the total. The prefix count gives the zero-based output position of the first source frame. An empty input can produce a WAV containing only silence.": "结果报告源帧数、两端补齐的帧数以及总帧数。开头添加的帧数就是源音频首帧在输出中的位置，索引从 0 开始。空输入可以生成只含静音的 WAV。",

@@ -1,4 +1,5 @@
 {
+  "over MCP. The result gives the new file name, the start frame of the original audio in that file and the original frame count.": "に渡します。結果には新しいファイル名、その中で元の音声が始まるフレーム番号、元のフレーム数が入ります。",
   "Add a specified number of silent frames before and after a mono or stereo PCM16 WAV. A count of zero skips that side. The output keeps the source PCM, sample rate and channel order.": "モノラルまたはステレオのPCM16 WAVの先頭と末尾に、指定したフレーム数の無音を付けます。0を指定した側には追加しません。元のPCM、サンプルレート、チャンネル順を保ちます。",
   "Add silence to the ends of a WAV": "WAVの先頭と末尾に無音を追加する",
   "The result reports the source frame count, both padding lengths and the total. The prefix count gives the zero-based output position of the first source frame. An empty input can produce a WAV containing only silence.": "結果には元のフレーム数、追加した前後のフレーム数、合計が含まれます。先頭に追加したフレーム数から、元の先頭フレームの出力位置（0始まり）が分かります。空の入力を使うと、無音だけのWAVを作れます。",

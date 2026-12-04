@@ -117,6 +117,9 @@ def output_schema(method, version, channels, max_windows=None, *, dc_offset_supp
     elif method == "concatenate":
         for name in ("firstFrames", "secondFrames"):
             result[name] = {"type": "integer", "minimum": 0}
+    elif method == "padSilence":
+        for name in ("sourceFrames", "prefixFrames", "suffixFrames"):
+            result[name] = {"type": "integer", "minimum": 0}
     elif method in ("render", "normalize"):
         result["linearGain"] = {"type": "number", "minimum": 0}
         result["clippedSamples"] = {"type": "integer", "minimum": 0}
@@ -149,6 +152,7 @@ async def serve(executable, directory):
                           ("joinStereo", "describe_stereo_join"),
                           ("concatenate", "describe_concatenation"),
                           ("reverse", "describe_reverse"),
+                          ("padSilence", "describe_padding"),
                           ("removeDcOffset", "describe_dc_removal"), ("trim", "describe_trim")):
         try:
             descriptions.append((method, execute(executable, directory, {"method": query})))

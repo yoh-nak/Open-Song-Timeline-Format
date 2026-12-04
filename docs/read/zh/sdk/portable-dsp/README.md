@@ -599,6 +599,14 @@ padded.wav   [7 silent][source PCM][4100 silent]
 
 结果报告源帧数、两端补齐的帧数以及总帧数。开头添加的帧数就是源音频首帧在输出中的位置，索引从 0 开始。空输入可以生成只含静音的 WAV。
 
+对于本地 JSON 适配器，发送 `describe_padding` 可查看输入架构，也可以发送以下请求来处理文件。
+
+```json
+{"method":"padSilence","arguments":{"source":"input.wav","destination":"padded.wav","prefixFrames":7,"suffixFrames":4100}}
+```
+
+通过 MCP 将相同的参数传给 `portable_dsp_wav_pad_silence` 。结果给出新文件名、原始音频在其中的起始帧以及原始帧数。
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### 测量 WAV 的直流偏移
 

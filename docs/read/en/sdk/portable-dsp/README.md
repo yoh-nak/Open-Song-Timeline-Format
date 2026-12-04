@@ -575,6 +575,14 @@ padded.wav   [7 silent][source PCM][4100 silent]
 
 The result reports the source frame count, both padding lengths and the total. The prefix count gives the zero-based output position of the first source frame. An empty input can produce a WAV containing only silence.
 
+For the local JSON adapter, send `describe_padding` to read the input schema or send the following request to process a file.
+
+```json
+{"method":"padSilence","arguments":{"source":"input.wav","destination":"padded.wav","prefixFrames":7,"suffixFrames":4100}}
+```
+
+Pass the same arguments to `portable_dsp_wav_pad_silence` over MCP. The result gives the new file name, the start frame of the original audio in that file and the original frame count.
+
 ### Measure DC offset in a WAV
 
 DC offset is the signed mean amplitude for each channel. Use it to check how far a signal is shifted away from zero. For PCM16, the inspection divides the sum of the samples by the frame count and by 32768.

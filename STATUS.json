@@ -70,7 +70,8 @@
     "wavReverse": "Develop milestone 8c8047e3. Windows and Ubuntu CI 47281968339 verified standalone PCM16 frame reversal, channel order, empty inputs and a bit-exact double reversal. On Windows the commands in all four guides matched the independent 8201-frame fixture.",
     "wavReverseLocalTools": "Develop milestone 0f612f51. Windows and Ubuntu CI 47282603822 verified local JSON and MCP PCM16 reversal, exact mono, stereo and empty outputs, a double reversal, file scope and overwrite refusal. All four guide JSON examples matched the independent 8201-frame reference on Windows.",
     "wavSilencePadding": "Develop milestone 3c64d514. Windows and Ubuntu CI 47283029222 verified the standalone command for specified prefix and suffix silence, original frame positioning, empty input and RIFF-limit refusal. All four guide commands matched the independent 12308-frame PCM on Windows.",
-    "next": "Expose --describe-padding through local JSON and MCP and verify exact prefix/suffix lengths, source-frame offset, output limits and empty input. Third-party AI client integration, remote transport and the independent CLAP DAW round-trip remain open. Formal release remains on hold."
+    "wavSilencePaddingLocalTools": "Develop milestone based on 5f9eb8ea. Windows CTest and independent MCP verified prefix and suffix frame counts, exact source-position extraction, empty inputs, output limits and overwrite refusal. The four reader guides include local JSON and MCP usage.",
+    "next": "Verify scoped silence padding on Ubuntu and document the MCP round trip from padding to extracting the unchanged original PCM using the returned frame counts. Third-party AI client integration, remote transport and the independent CLAP DAW round-trip remain open. Formal release remains on hold."
   },
   "apiReferenceTables": {
     "branch": "develop",

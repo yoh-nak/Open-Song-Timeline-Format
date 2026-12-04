@@ -599,6 +599,14 @@ padded.wav   [7 silent][source PCM][4100 silent]
 
 El resultado indica el número de fotogramas de origen, ambas longitudes de relleno y el total. El relleno inicial indica la posición de salida, contada desde cero, del primer fotograma de origen. Una entrada vacía permite crear un WAV que contiene solo silencio.
 
+En el adaptador JSON local, envía `describe_padding` para consultar el esquema de entrada, o envía la siguiente solicitud para procesar un archivo.
+
+```json
+{"method":"padSilence","arguments":{"source":"input.wav","destination":"padded.wav","prefixFrames":7,"suffixFrames":4100}}
+```
+
+Pasa los mismos argumentos a `portable_dsp_wav_pad_silence` por MCP. El resultado indica el nombre del archivo nuevo, el fotograma en el que empieza el audio original dentro de él y el número original de fotogramas.
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### Medir el desplazamiento de CC de un WAV
 

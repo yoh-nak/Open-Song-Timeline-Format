@@ -50,6 +50,7 @@ def discover(tool, operation="gain"):
         "joinStereo": ("--json-errors", "--describe-stereo-join"),
         "concatenate": ("--json-errors", "--describe-concatenation"),
         "reverse": ("--json-errors", "--describe-reverse"),
+        "padSilence": ("--json-errors", "--describe-padding"),
         "removeDcOffset": ("--json-errors", "--describe-dc-removal"),
         "trim": ("--json-errors", "--describe-trim"),
     }

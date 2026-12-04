@@ -44,7 +44,7 @@ async def check_protocol(executable, directory):
             "portable_dsp_wav_extract", "portable_dsp_wav_normalize", "portable_dsp_wav_fade",
             "portable_dsp_wav_downmix", "portable_dsp_wav_remove_dc_offset", "portable_dsp_wav_trim",
             "portable_dsp_wav_select_channel", "portable_dsp_wav_join_stereo", "portable_dsp_wav_concatenate",
-            "portable_dsp_wav_reverse",
+            "portable_dsp_wav_reverse", "portable_dsp_wav_pad_silence",
         }
         gain_tool = tools["portable_dsp_wav_gain"]
         inspection = tools["portable_dsp_wav_inspect"]
@@ -308,6 +308,7 @@ async def check_protocol(executable, directory):
         await check_stereo_join(process, directory, tools["portable_dsp_wav_join_stereo"], source, mono_names)
         await check_concatenation(process, directory, extraction, tools["portable_dsp_wav_concatenate"], source)
         await check_reverse(process, directory, tools["portable_dsp_wav_reverse"], source, mono_names)
+        await check_padding(process, directory, tools["portable_dsp_wav_pad_silence"], extraction, source)
     finally:
         process.stdin.close()
         try:
@@ -721,6 +722,58 @@ async def check_reverse(process, directory, tool, source, mono_names):
         assert output["audioResult"] == payload["audioResult"]
         assert (directory / output["artifact"]["name"]).read_bytes() == original_bytes
         assert original.read_bytes() == original_bytes
+
+
+async def check_padding(process, directory, tool, extraction, source):
+    assert not tool["annotations"]["readOnlyHint"] and not tool["annotations"]["destructiveHint"]
+    input_schema = Draft202012Validator(tool["inputSchema"])
+    output_schema = Draft202012Validator(tool["outputSchema"])
+    input_schema.check_schema(input_schema.schema)
+    output_schema.check_schema(output_schema.schema)
+    original = source.read_bytes()
+    arguments = {"source": source.name, "destination": "無音付き.wav", "prefixFrames": 2, "suffixFrames": 1}
+    input_schema.validate(arguments)
+    too_large = await exchange(process, "tools/call", {
+        "name": tool["name"], "arguments": arguments | {"prefixFrames": 4294967295},
+    }, 64)
+    assert too_large["isError"] and too_large["structuredContent"] == {"errorVersion": 1, "code": "output_limit"}
+    assert not (directory / arguments["destination"]).exists()
+    padded = await exchange(process, "tools/call", {"name": tool["name"], "arguments": arguments}, 65)
+    assert not padded.get("isError")
+    payload = padded["structuredContent"]
+    output_schema.validate(payload)
+    assert payload["artifact"] == {"name": arguments["destination"], "mediaType": "audio/wav"}
+    report = payload["audioResult"]
+    assert report == {
+        "operation": "padSilence", "resultVersion": 1, "sampleRateHz": 48000, "channels": 2,
+        "frames": 7, "sourceFrames": 4, "prefixFrames": 2, "suffixFrames": 1,
+    }
+    padded_name = payload["artifact"]["name"]
+    with wave.open(str(directory / padded_name), "rb") as audio:
+        assert audio.getparams()[:4] == (2, 2, 48000, 7)
+        assert audio.readframes(7) == bytes(8) + struct.pack("<8h", 16384, -32768, -16384, 0, 0, 0, 0, 0) + bytes(4)
+    recovered = await exchange(process, "tools/call", {
+        "name": extraction["name"],
+        "arguments": {"source": padded_name, "destination": "無音を除去.wav",
+                      "startFrame": report["prefixFrames"], "frameCount": report["sourceFrames"]},
+    }, 66)
+    assert not recovered.get("isError")
+    assert (directory / recovered["structuredContent"]["artifact"]["name"]).read_bytes() == original
+
+    empty = directory / "無音追加前-空.wav"
+    with wave.open(str(empty), "wb") as audio:
+        audio.setparams((1, 2, 44100, 0, "NONE", "not compressed"))
+    silent = await exchange(process, "tools/call", {
+        "name": tool["name"], "arguments": arguments | {"source": empty.name, "destination": "無音のみ.wav"},
+    }, 67)
+    assert not silent.get("isError")
+    payload = silent["structuredContent"]
+    output_schema.validate(payload)
+    assert payload["audioResult"] == report | {"sampleRateHz": 44100, "channels": 1, "frames": 3, "sourceFrames": 0}
+    with wave.open(str(directory / payload["artifact"]["name"]), "rb") as audio:
+        assert audio.getparams()[:4] == (1, 2, 44100, 3)
+        assert audio.readframes(3) == bytes(6)
+    assert source.read_bytes() == original
 
 
 if __name__ == "__main__":

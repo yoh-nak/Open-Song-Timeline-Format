@@ -599,6 +599,14 @@ padded.wav   [7 silent][source PCM][4100 silent]
 
 結果には元のフレーム数、追加した前後のフレーム数、合計が含まれます。先頭に追加したフレーム数から、元の先頭フレームの出力位置（0始まり）が分かります。空の入力を使うと、無音だけのWAVを作れます。
 
+ローカルJSONアダプターには `describe_padding` を送ると入力スキーマを取得できます。ファイルを処理するには、以下のリクエストを送ります。
+
+```json
+{"method":"padSilence","arguments":{"source":"input.wav","destination":"padded.wav","prefixFrames":7,"suffixFrames":4100}}
+```
+
+MCPでも同じ引数を `portable_dsp_wav_pad_silence` に渡します。結果には新しいファイル名、その中で元の音声が始まるフレーム番号、元のフレーム数が入ります。
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### WAVのDCオフセットを測る
 
