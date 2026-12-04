@@ -45,7 +45,7 @@ def process_fir_wav(library_path, source, destination, *, coefficients,
     return result | {"coefficientCount": len(kernel)}
 
 
-def _parse_array(value):
+def parse_coefficient_array(value):
     try:
         items = json.loads(value)
     except ValueError as error:
@@ -62,7 +62,7 @@ def main(argv=None):
     parser.add_argument("library")
     parser.add_argument("source")
     parser.add_argument("destination")
-    parser.add_argument("--coefficients-json", type=_parse_array, required=True)
+    parser.add_argument("--coefficients-json", type=parse_coefficient_array, required=True)
     parser.add_argument("--block-frames", type=int, default=DEFAULT_BLOCK_FRAMES)
     parser.add_argument("--include-tail", action="store_true")
     if argv == ["--describe"]:

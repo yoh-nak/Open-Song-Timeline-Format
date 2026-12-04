@@ -11,6 +11,8 @@ import sys
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
+from portable_dsp_fir_wav import parse_coefficient_array
+
 
 async def connect(stack, script, *arguments):
     parameters = StdioServerParameters(command=sys.executable, args=[str(script), *map(str, arguments)])
@@ -74,12 +76,34 @@ async def low_pass_and_compare(library, inspect_adapter, wav_tool, directory, *,
         rendered = await call(processor, "portable_dsp_wav_low_pass", {
             "source": source, "destination": destination, "cutoffHz": cutoff_hz,
         })
-        comparison = await call(inspection, "portable_dsp_wav_compare_peaks", {
-            "before": source, "after": rendered["artifact"]["name"], "startFrame": 0,
-            "frameCount": rendered["audioResult"]["outputFrames"],
-            "framesPerWindow": frames_per_window, "includeWindowRms": True,
-        })
+        comparison = await compare_prefix(inspection, source, rendered["artifact"]["name"],
+                                          rendered["audioResult"]["outputFrames"], frames_per_window)
     return rendered | {"comparison": comparison}
+
+
+async def compare_prefix(inspection, before, after, frame_count, frames_per_window):
+    return await call(inspection, "portable_dsp_wav_compare_peaks", {
+        "before": before, "after": after, "startFrame": 0, "frameCount": frame_count,
+        "framesPerWindow": frames_per_window, "includeWindowRms": True,
+    })
+
+
+async def fir_and_compare(library, inspect_adapter, wav_tool, directory, *, source, destination,
+                          coefficients, frames_per_window):
+    async with open_tools(library, inspect_adapter, wav_tool, directory) as (processor, inspection):
+        rendered = await call(processor, "portable_dsp_wav_fir", {
+            "source": source, "destination": destination, "coefficients": coefficients, "includeTail": True,
+        })
+        audio = rendered["audioResult"]
+        output_name = rendered["artifact"]["name"]
+        comparison = await compare_prefix(inspection, source, output_name, audio["sourceFrames"], frames_per_window)
+        tail = None
+        if audio["tailFrames"]:
+            tail = await call(inspection, "portable_dsp_wav_inspect", {
+                "source": output_name, "startFrame": audio["sourceFrames"], "frameCount": audio["tailFrames"],
+                "framesPerWindow": frames_per_window, "includeWindowRms": True,
+            })
+    return rendered | {"comparison": comparison, "tailInspection": tail}
 
 
 def main():
@@ -93,7 +117,8 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--delay-frames", type=int)
     mode.add_argument("--cutoff-hz", type=float)
-    parser.add_argument("--frames-per-window", type=int, default=4096, help="Window size for low-pass comparison")
+    mode.add_argument("--coefficients-json", type=parse_coefficient_array)
+    parser.add_argument("--frames-per-window", type=int, default=4096, help="Window size for peak and RMS comparison")
     options = parser.parse_args()
     backend = (options.library, options.inspect_adapter, options.wav_tool, options.audio_directory)
     files = {"source": options.source, "destination": options.destination}
@@ -102,8 +127,12 @@ def main():
     else:
         if options.frames_per_window <= 0:
             parser.error("--frames-per-window must be positive")
-        operation = low_pass_and_compare(*backend, **files, cutoff_hz=options.cutoff_hz,
-                                         frames_per_window=options.frames_per_window)
+        if options.coefficients_json is not None:
+            operation = fir_and_compare(*backend, **files, coefficients=options.coefficients_json,
+                                        frames_per_window=options.frames_per_window)
+        else:
+            operation = low_pass_and_compare(*backend, **files, cutoff_hz=options.cutoff_hz,
+                                             frames_per_window=options.frames_per_window)
     print(json.dumps(asyncio.run(operation)))
 
 

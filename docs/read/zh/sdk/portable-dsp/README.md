@@ -329,6 +329,29 @@ python -B examples/c-api/portable_dsp_fir_wav.py c-abi-install/lib/libportable_d
 
 响应包含新文件名、帧数和系数数量。发生数值错误时返回 processing_failed，并且不留下输出文件。库缺少 FIR 时，发现列表中不会出现此操作。
 
+<a name="fir-mcp-analysis"></a>
+
+<a id="measure-the-original-range-and-the-fir-tail"></a>
+#### 测量原始区间和 FIR 尾部
+
+客户端使用两个 MCP 会话。处理器返回新 WAV 文件名。分析会话比较原始帧范围的峰值和 RMS，再单独测量附加尾部。没有尾部时，tailInspection 为 null。
+
+```sh
+python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
+  c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py \
+  example-build/portable_dsp_wav_gain ./audio input.wav filtered.wav \
+  --coefficients-json '[0.5, 0.25, -0.125]' --frames-per-window 2
+```
+
+单声道 PCM16 输入为 16384 后接零时，文件包含 8192、4096、−2048 和零。表中的线性值四舍五入到六位小数。
+
+```text
+                 Frames    Peak       RMS
+Input prefix       0–1     0.500000   0.353553
+Output prefix      0–1     0.250000   0.197642
+Output tail        2–3     0.062500   0.044194
+```
+
 <a id="delay-a-pcm16-wav-from-python"></a>
 #### 从 Python 为 PCM16 WAV 添加延迟
 

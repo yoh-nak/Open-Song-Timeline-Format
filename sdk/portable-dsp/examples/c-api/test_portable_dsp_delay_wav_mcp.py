@@ -136,7 +136,7 @@ async def check(library, directory, *, delay_only, without_fir):
         assert server.returncode == 0, errors.decode(errors="replace")
 
 
-def check_chain(library, inspect_adapter, wav_tool, directory, *, delay_only):
+def check_chain(library, inspect_adapter, wav_tool, directory, *, delay_only, without_fir):
     script = Path(__file__).with_name("portable_dsp_delay_inspect_mcp.py")
     command = [sys.executable, script, library, inspect_adapter, wav_tool, directory]
     report = json.loads(subprocess.check_output([*command, "source.wav", "連携.wav", "--delay-frames", "2"], timeout=30))
@@ -176,6 +176,31 @@ def check_chain(library, inspect_adapter, wav_tool, directory, *, delay_only):
         assert tail["rmsDeltaLinear"] == [22266 / 32768 - 1, 0]
         assert source.read_bytes() == original
 
+    if not without_fir:
+        source = directory / "fir-input.wav"
+        with wave.open(str(source), "wb") as audio:
+            audio.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+            audio.writeframes(struct.pack("<2h", 16384, 0))
+        original = source.read_bytes()
+        arguments = ["--coefficients-json", "[0.5, 0.25, -0.125]", "--frames-per-window", "2"]
+        filtered = json.loads(subprocess.check_output([*command, source.name, "畳み込み.wav", *arguments], timeout=30))
+        assert filtered["artifact"] == {"name": "畳み込み.wav", "mediaType": "audio/wav"}
+        assert filtered["audioResult"] == {"sampleRateHz": 48000, "channels": 1, "sourceFrames": 2,
+                                            "outputFrames": 4, "tailFrames": 2, "coefficientCount": 3}
+        prefix, = filtered["comparison"]["windows"]
+        assert (prefix["startFrame"], prefix["frames"]) == (0, 2)
+        assert prefix["beforePeakLinear"] == [0.5] and prefix["afterPeakLinear"] == [0.25]
+        assert math.isclose(prefix["beforeRmsLinear"][0], math.sqrt(0.125), rel_tol=1e-15)
+        assert math.isclose(prefix["afterRmsLinear"][0], math.sqrt(0.0390625), rel_tol=1e-15)
+        tail, = filtered["tailInspection"]["windows"]
+        assert (tail["startFrame"], tail["frames"], tail["peakLinear"]) == (2, 2, [0.0625])
+        assert math.isclose(tail["rmsLinear"][0], math.sqrt(0.001953125), rel_tol=1e-15)
+        with wave.open(str(directory / filtered["artifact"]["name"]), "rb") as audio:
+            assert struct.unpack("<4h", audio.readframes(4)) == (8192, 4096, -2048, 0)
+        assert source.read_bytes() == original
+        empty = json.loads(subprocess.check_output([*command, "empty.wav", "empty-fir.wav", *arguments], timeout=30))
+        assert empty["comparison"]["windows"] == [] and empty["tailInspection"] is None
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
@@ -194,4 +219,5 @@ if __name__ == "__main__":
                           without_fir=options.without_fir or options.delay_only))
         if options.inspect_adapter is not None:
             check_chain(library, options.inspect_adapter.resolve(strict=True),
-                        options.wav_tool.resolve(strict=True), directory, delay_only=options.delay_only)
+                        options.wav_tool.resolve(strict=True), directory, delay_only=options.delay_only,
+                        without_fir=options.without_fir or options.delay_only)

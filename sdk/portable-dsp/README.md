@@ -310,6 +310,28 @@ The PCM16 stdio adapter offers portable_dsp_wav_fir when the installed library e
 
 The reply contains the new artifact name and the frame and coefficient counts. A numerical failure returns processing_failed and leaves no output artifact. A library that lacks FIR leaves this operation out of discovery.
 
+<a name="fir-mcp-analysis"></a>
+
+#### Measure the original range and the FIR tail
+
+The workflow client uses two MCP sessions. The processor returns the new WAV name. The inspection session compares peak and RMS over the original frame range, then measures the appended tail separately. With no tail, tailInspection is null.
+
+```sh
+python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
+  c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py \
+  example-build/portable_dsp_wav_gain ./audio input.wav filtered.wav \
+  --coefficients-json '[0.5, 0.25, -0.125]' --frames-per-window 2
+```
+
+For a mono PCM16 input of 16384 followed by zero, the file contains 8192, 4096, −2048 and zero. Here are the linear measurements rounded to six decimal places.
+
+```text
+                 Frames    Peak       RMS
+Input prefix       0–1     0.500000   0.353553
+Output prefix      0–1     0.250000   0.197642
+Output tail        2–3     0.062500   0.044194
+```
+
 #### Delay a PCM16 WAV from Python
 
 The offline example reads a mono or stereo PCM16 WAV in blocks, applies the installed C delay and writes a new WAV with the same sample rate and channel count. By default it keeps the original number of frames. Set --include-tail to append the delay tail for a nonempty source.

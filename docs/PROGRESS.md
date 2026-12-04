@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## MCPでFIRの出力を受け取り、ピーク・RMSとテールを測る
+
+developのd9fbfa43から、FIRが返したWAVの名前を、別のMCPセッションで動く解析に渡す例を追加した。WindowsのMCP 1.30.0で、入力と同じ区間のピークとRMS、追加テール単独の測定、正確なPCM、空のWAVを確認した。既存のディレイとローパスの連携も通過した。 [4言語の測定例](../sdk/portable-dsp/README.md#fir-mcp-analysis)
+
+次は `sdk/typescript/src/dsp-render.ts` と `sdk/python/src/ostf_sdk/_dsp_render.py` で、Manifestに束縛されたbinary64係数素材をFIRに読み込む。係数数とバイト長、非有限値、素材の欠落、処理上限を両言語の共通データで検証する。正式リリースは保留。
+
 ## MCPクライアントからWAV用FIRを発見して実行する
 
 developの7de4bfc6から、PCM16のローカルMCPアダプターにFIRを追加した。WindowsのMCP 1.30.0で、操作の発見、ステレオ出力とテール、日本語ファイル名、無効な係数やパス、数値エラー後に出力が残らないことを確認した。FIRを持たない2つの旧ライブラリでは一覧から省かれた。既存のディレイ・ローパスと解析の連携、4言語のガイド生成も通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#fir-wav)

@@ -329,6 +329,29 @@ PCM16の標準入出力アダプターは、共有ライブラリがFIRの関数
 
 応答には新しいファイル名、フレーム数、係数数が入ります。数値エラーでは processing_failed が返り、出力ファイルは残りません。FIRに対応していないライブラリでは一覧に表示されません。
 
+<a name="fir-mcp-analysis"></a>
+
+<a id="measure-the-original-range-and-the-fir-tail"></a>
+#### 入力と同じ区間とFIRのテールを測る
+
+クライアントは2つのMCPセッションを使います。処理側は新しいWAVの名前を返します。解析側は入力と長さが同じ区間のピークとRMSを比較し、追加されたテールを別に測ります。テールがなければ tailInspection は null です。
+
+```sh
+python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
+  c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py \
+  example-build/portable_dsp_wav_gain ./audio input.wav filtered.wav \
+  --coefficients-json '[0.5, 0.25, -0.125]' --frames-per-window 2
+```
+
+モノラルPCM16で16384の次にゼロを入れると、出力は8192、4096、−2048、ゼロになります。表は線形振幅を小数点以下6桁に丸めた値です。
+
+```text
+                 Frames    Peak       RMS
+Input prefix       0–1     0.500000   0.353553
+Output prefix      0–1     0.250000   0.197642
+Output tail        2–3     0.062500   0.044194
+```
+
 <a id="delay-a-pcm16-wav-from-python"></a>
 #### PythonでPCM16 WAVにディレイをかける
 

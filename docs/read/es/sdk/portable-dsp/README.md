@@ -329,6 +329,29 @@ El adaptador PCM16 por stdio ofrece portable_dsp_wav_fir si la biblioteca instal
 
 La respuesta contiene el nombre del artefacto y los recuentos de tramas y coeficientes. Un error numérico devuelve processing_failed y no deja archivo de salida. Si falta FIR, la operación se omite de la lista.
 
+<a name="fir-mcp-analysis"></a>
+
+<a id="measure-the-original-range-and-the-fir-tail"></a>
+#### Mide el intervalo original y la cola FIR
+
+El cliente usa dos sesiones MCP. El procesador devuelve el nombre del nuevo WAV. La sesión de inspección compara pico y RMS en el intervalo original y mide aparte la cola añadida. Si no hay cola, tailInspection es null.
+
+```sh
+python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
+  c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py \
+  example-build/portable_dsp_wav_gain ./audio input.wav filtered.wav \
+  --coefficients-json '[0.5, 0.25, -0.125]' --frames-per-window 2
+```
+
+Para una entrada mono PCM16 de 16384 seguido de cero, el WAV contiene 8192, 4096, −2048 y cero. Las medidas lineales están redondeadas a seis decimales.
+
+```text
+                 Frames    Peak       RMS
+Input prefix       0–1     0.500000   0.353553
+Output prefix      0–1     0.250000   0.197642
+Output tail        2–3     0.062500   0.044194
+```
+
 <a id="delay-a-pcm16-wav-from-python"></a>
 #### Aplicar un retardo a un WAV PCM16 desde Python
 

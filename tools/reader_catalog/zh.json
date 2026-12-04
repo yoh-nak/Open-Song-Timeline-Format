@@ -1,4 +1,7 @@
 {
+  "Measure the original range and the FIR tail": "测量原始区间和 FIR 尾部",
+  "The workflow client uses two MCP sessions. The processor returns the new WAV name. The inspection session compares peak and RMS over the original frame range, then measures the appended tail separately. With no tail, tailInspection is null.": "客户端使用两个 MCP 会话。处理器返回新 WAV 文件名。分析会话比较原始帧范围的峰值和 RMS，再单独测量附加尾部。没有尾部时，tailInspection 为 null。",
+  "For a mono PCM16 input of 16384 followed by zero, the file contains 8192, 4096, −2048 and zero. Here are the linear measurements rounded to six decimal places.": "单声道 PCM16 输入为 16384 后接零时，文件包含 8192、4096、−2048 和零。表中的线性值四舍五入到六位小数。",
   "Discover and apply WAV FIR over MCP": "通过 MCP 发现并应用 WAV FIR",
   "The PCM16 stdio adapter offers portable_dsp_wav_fir when the installed library exports the FIR functions. A client calls tools/list to get the coefficient and tail schema, then passes WAV file names in the configured audio directory.": "当本机库导出 FIR 函数时，PCM16 标准输入输出适配器会提供 portable_dsp_wav_fir。客户端通过 tools/list 查看系数和尾部的模式，并传入配置的音频目录中的 WAV 文件名。",
   "The reply contains the new artifact name and the frame and coefficient counts. A numerical failure returns processing_failed and leaves no output artifact. A library that lacks FIR leaves this operation out of discovery.": "响应包含新文件名、帧数和系数数量。发生数值错误时返回 processing_failed，并且不留下输出文件。库缺少 FIR 时，发现列表中不会出现此操作。",
