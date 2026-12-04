@@ -1176,6 +1176,7 @@ test("SDK declares its bounded standalone Lite offer in a fresh profile", () => 
     ["serial-dsp-pcm16-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["serial-dsp-pcm24-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["serial-dsp-pcm32-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
+    ["serial-dsp-float32-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["wave-pcm-comparison", "reproducibility", "read", "OSTF-Reproducibility", ["1.0.0"]],
     ["observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ["1.0.0"]],
   ];
@@ -6197,6 +6198,40 @@ async function checkSerialWidePcmFir(bits) {
 
 test("serial PCM24 FIR preserves signed width and matches equivalent PCM16", () => checkSerialWidePcmFir(24));
 test("serial PCM32 FIR preserves signed width and matches equivalent PCM", () => checkSerialWidePcmFir(32));
+
+test("serial Float32 FIR reads only finite samples in the selected WAV window", async () => {
+  const root = new URL("../../../", import.meta.url);
+  const fixture = JSON.parse(await readFile(new URL("sdk/fixtures/serial-wav-float-fir.json", root)));
+  const limits = {maxArchiveBytes: 65536, maxExpandedBytes: 65536, maxMembers: 26};
+  const fixed = await sdk.inspectOstfp(await readFile(new URL(fixture.project, root)), limits);
+  const template = Buffer.from(fixed.readMember("dsp.json").copyBytes());
+  assert.deepEqual(template, await readFile(new URL("examples/sdk/serial-wav-float-fir.dsp.json", root)));
+  const {inspectPcmWave} = await importSdk("generation_exchange.js");
+  assert.equal(inspectPcmWave(fixed.resolveResource("production.json", "productionAsset", "classic-f32")), undefined);
+  assert.equal(inspectPcmWave(fixed.resolveResource("production.json", "productionAsset", "extensible-f32")), undefined);
+  const options = {channels: 2, sampleRateHz: 48000, includeTail: true, maxFrames: 2, maxNodeSamples: 8, maxDelaySamples: 4};
+  const input = Buffer.alloc(16);
+  fixture.input.forEach((value, i) => input.writeDoubleLE(value, i * 8));
+  const render = (project, graph) => sdk.renderPortableDspSerial(project, graph, input, options);
+  const draft = await sdk.migrateOstfpToNativeDraft(fixed.original.copyBytes(), limits);
+  const candidate = await sdk.migrateDraftOstfpToCandidate(draft.output.copyBytes(), limits);
+  const current = await sdk.inspectNativeOstfpCandidate(candidate.output.copyBytes(), limits);
+  for (const project of [fixed, current]) {
+    for (const [graph, values] of Object.entries(fixture.outputs)) {
+      const result = await render(project, graph);
+      assert.equal(result.status, "complete", graph);
+      const pcm = Buffer.from(result.output.copyBytes());
+      assert.deepEqual(values, values.map((_, i) => pcm.readDoubleLE(i * 8)), graph);
+    }
+  }
+  for (const startFrame of fixture.nonFiniteStartFrames) {
+    const doc = JSON.parse(template);
+    const graph = doc.graphs.find(g => g.id === "parallel-f32");
+    graph.nodes[0].kernel.startFrame = startFrame;
+    const modified = await rebindTestCompanion(fixed, doc, limits, "dsp");
+    await assert.rejects(render(modified, graph.id), errorCode("SDK.INVALID_STRUCTURE"));
+  }
+});
 
 test("serial resource FIR uses only the explicit binary64 package binding", async () => {
   const root = new URL("../../../", import.meta.url);

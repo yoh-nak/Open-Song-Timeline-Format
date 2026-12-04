@@ -147,13 +147,25 @@ python examples/sdk/render-wav-fir.py examples/sdk/serial-wav24-fir.ostfp parall
 
 ## 读取有符号 PCM32 作为 FIR 系数
 
-`parallel`、`parallel-pcm24` 和 `parallel-pcm32` 用三种整数位宽表示相同幅度。`extrema-pcm32` 区间包含正负端点和距零一步的采样。解码器将 PCM32 整数除以 `2147483648`。IEEE Float32 及以 32 位存储、24 位有效的 WAV 均报告不支持。
+`parallel`、`parallel-pcm24` 和 `parallel-pcm32` 用三种整数位宽表示相同幅度。`extrema-pcm32` 区间包含正负端点和距零一步的采样。解码器将 PCM32 整数除以 `2147483648`。以 32 位存储、24 位有效的 WAV 报告不支持。
 
 ```sh
 python examples/sdk/render-wav-fir.py examples/sdk/serial-wav32-fir.ostfp parallel parallel-pcm24 parallel-pcm32 extrema-pcm32
 ```
 
 [OSTFP](../../../examples/sdk/serial-wav32-fir.ostfp) · [JSON](../../../examples/sdk/serial-wav32-fir.dsp.json)
+
+<a name="float32-fir"></a>
+
+## 使用 Float32 WAV 脉冲响应
+
+Float32 图直接读取所选采样的值。支持标准 IEEE Float32 与扩展浮点子类型。标准示例的左声道首个抽头为 `1.5`，输入为 `1` 时首个输出也是 `1.5`。选定区间内任何声道出现非有限采样都会在卷积前报错。
+
+```sh
+python examples/sdk/render-wav-fir.py examples/sdk/serial-wav-float-fir.ostfp parallel-f32 extensible-f32
+```
+
+[OSTFP](../../../examples/sdk/serial-wav-float-fir.ostfp) · [JSON](../../../examples/sdk/serial-wav-float-fir.dsp.json)
 
 <a name="pitch"></a>
 

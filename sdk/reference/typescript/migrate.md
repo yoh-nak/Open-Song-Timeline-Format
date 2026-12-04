@@ -108,7 +108,7 @@ authorBaselineProjectionProvenance(baselineSource: Uint8Array, baselineLimits: O
 
 **戻り値 / Returns** `Promise<Readonly<{ report: ByteSequence; reportIdentity: Readonly<ArtifactIdentity>; draftIdentity: Readonly<ArtifactIdentity>; baselineIdentity: Readonly<...>; scoreIdentity: Readonly<...>; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/conversion.ts#L1191) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L4189)
+[宣言 / Source](../../../sdk/typescript/src/conversion.ts#L1191) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L4190)
 
 ## authorMigratedGenerationContext
 
@@ -253,7 +253,7 @@ convertCoreToLite(source: Uint8Array, maxInputBytes: number, maxOutputBytes: num
 
 **戻り値 / Returns** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
-[宣言 / Source](../../../sdk/typescript/src/lite.ts#L38) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L5170)
+[宣言 / Source](../../../sdk/typescript/src/lite.ts#L38) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L5171)
 
 ## convertLiteToCore
 
@@ -273,7 +273,7 @@ convertLiteToCore(source: Uint8Array, maxInputBytes: number, maxOutputBytes: num
 
 **戻り値 / Returns** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
-[宣言 / Source](../../../sdk/typescript/src/lite.ts#L27) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L5136)
+[宣言 / Source](../../../sdk/typescript/src/lite.ts#L27) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L5137)
 
 ## convertOstfpToLite
 
@@ -293,7 +293,7 @@ convertOstfpToLite(source: Uint8Array, limits: OstfpLimits, wrapperProjectId: st
 
 **戻り値 / Returns** `Promise<IdentifiedConversion & { readonly report?: ReturnType<typeof completedReport>; }>`
 
-[宣言 / Source](../../../sdk/typescript/src/lite.ts#L125) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L5271)
+[宣言 / Source](../../../sdk/typescript/src/lite.ts#L125) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L5272)
 
 ## DraftAudioRenderMigrationDiagnostic
 
@@ -471,7 +471,7 @@ extractDraftOstfpBaselineBlockedCompanions(source: Uint8Array, limits: OstfpLimi
 
 **戻り値 / Returns** `Promise<Readonly<{ scope: "draft-ostfp-baseline-blocked-companion-extraction"; original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; entries: readonly Readonly<...>[]; extractedBytes: number; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/conversion.ts#L820) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L4247)
+[宣言 / Source](../../../sdk/typescript/src/conversion.ts#L820) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L4248)
 
 ## extractOstfpMigrationEvidence
 
@@ -511,7 +511,7 @@ extractOstfpMigrationReviewCompanions(source: Uint8Array, limits: OstfpLimits, m
 
 **戻り値 / Returns** `Promise<Readonly<{ scope: "ostfp-migration-review-companion-extraction"; original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; entries: readonly Readonly<...>[]; extractedBytes: number; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/conversion.ts#L833) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L2192)
+[宣言 / Source](../../../sdk/typescript/src/conversion.ts#L833) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L2193)
 
 ## inspectDraftAudioRenderProvenance
 
@@ -531,7 +531,7 @@ inspectDraftAudioRenderProvenance(draft: OstfpInspection<"6.0.0-draft.1">, rende
 
 **戻り値 / Returns** `Promise<Readonly<{ status: "baseline" | "unlinked" | "incomplete"; hops: readonly DraftAudioRenderProvenanceHop[]; renderId: string; historyArchiveBytes: number; historyExpandedBytes: number; diagnostic: DraftAudioRenderProvenanceDiagnostic | null; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/conversion.ts#L1473) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3849)
+[宣言 / Source](../../../sdk/typescript/src/conversion.ts#L1473) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3850)
 
 ## inspectDraftHistoryProject
 
@@ -551,7 +551,7 @@ inspectDraftHistoryProject(draft: OstfpInspection<"6.0.0-draft.1">, historyId: s
 
 **戻り値 / Returns** `Promise<Readonly<{ entry: Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>; project: Readonly<{ original: ByteSequence; archiveIdentity: Readonly<...>; ... 9 more ...; blockers: readonly Readonly<...>[]; }>; evidenceProfiles: readonly Readonly<...>[]; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/conversion.ts#L316) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3497)
+[宣言 / Source](../../../sdk/typescript/src/conversion.ts#L316) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3498)
 
 ## inspectDraftHistorySnapshot
 
@@ -571,7 +571,7 @@ inspectDraftHistorySnapshot(draft: OstfpInspection<"6.0.0-draft.1">, historyId: 
 
 **戻り値 / Returns** `Promise<Readonly<{ entry: Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>; project: OstfpInspection<"6.0.0-draft.1">; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/conversion.ts#L353) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3664)
+[宣言 / Source](../../../sdk/typescript/src/conversion.ts#L353) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3665)
 
 ## inspectDraftOstfpBaselineCompanions
 
@@ -591,7 +591,7 @@ inspectDraftOstfpBaselineCompanions(source: Uint8Array, limits: OstfpLimits): Pr
 
 **戻り値 / Returns** ``Promise<Readonly<{ scope: "draft-ostfp-baseline-companions"; original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; blockers: readonly Readonly<{ code: "generation-subject-reissue-required" | ... 2 more ... | "unsupported-companion"; ... 4 more ...; pointer: `/documents/${number}`; }>[]; }>>``
 
-[宣言 / Source](../../../sdk/typescript/src/conversion.ts#L815) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L4211)
+[宣言 / Source](../../../sdk/typescript/src/conversion.ts#L815) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L4212)
 
 ## inspectMigratedGenerationLineage
 
@@ -755,7 +755,7 @@ matchesMigrationHistoryMember(member: ByteSequence, expected: ArtifactIdentity):
 
 **戻り値 / Returns** `Promise<boolean>`
 
-[宣言 / Source](../../../sdk/typescript/src/conversion.ts#L417) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L4805)
+[宣言 / Source](../../../sdk/typescript/src/conversion.ts#L417) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L4806)
 
 ## migrateCoreToNativeDraft
 
@@ -1187,7 +1187,7 @@ validateBaselineAudioRenderProjections(baselineSource: Uint8Array, baselineLimit
 
 **戻り値 / Returns** `Promise<Readonly<{ scope: "baseline-audio-render-projections"; verified: readonly Readonly<{ draftIdentity: Readonly<ArtifactIdentity>; baselineIdentity: Readonly<ArtifactIdentity>; productionPath: string; renderId: string; sourceRenderId: string; }>[]; diagnostics: readonly Readonly<...>[]; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/conversion.ts#L1110) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3467)
+[宣言 / Source](../../../sdk/typescript/src/conversion.ts#L1110) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3468)
 
 ## validateDraftAudioRenderMigrations
 
@@ -1207,7 +1207,7 @@ validateDraftAudioRenderMigrations(source: Uint8Array, limits: OstfpLimits, hist
 
 **戻り値 / Returns** `Promise<Readonly<{ scope: "draft-audio-render-migrations"; verified: readonly Readonly<{ renderId: string; originalRenderId: string; sourceHistoryId: string; productionPath: string; historyIdentity: Readonly<{ sha256: string; byteLength: number; }>; outputIdentity: Readonly<...>; }>[]; diagnostics: readonly DraftAud...`
 
-[宣言 / Source](../../../sdk/typescript/src/conversion.ts#L1407) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3795)
+[宣言 / Source](../../../sdk/typescript/src/conversion.ts#L1407) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3796)
 
 ## validateDraftAudioRenderScoreEdits
 
@@ -1227,7 +1227,7 @@ validateDraftAudioRenderScoreEdits(source: Uint8Array, limits: OstfpLimits, hist
 
 **戻り値 / Returns** `Promise<Readonly<{ scope: "draft-audio-render-score-edits"; verified: readonly Readonly<{ renderId: string; originalRenderId: string; sourceHistoryId: string; productionPath: string; historyIdentity: Readonly<{ sha256: string; byteLength: number; }>; outputIdentity: Readonly<...>; }>[]; diagnostics: readonly DraftAu...`
 
-[宣言 / Source](../../../sdk/typescript/src/conversion.ts#L1412) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3780)
+[宣言 / Source](../../../sdk/typescript/src/conversion.ts#L1412) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3781)
 
 ## verifyBaselineAudioRenderProjection
 
@@ -1267,7 +1267,7 @@ verifyBaselinePreparedSessionProjection(baselineSource: Uint8Array, baselineLimi
 
 **戻り値 / Returns** `Promise<Readonly<{ baselineIdentity: Readonly<ArtifactIdentity>; draftIdentity: Readonly<ArtifactIdentity>; sessionIdentity: Readonly<ArtifactIdentity>; sourceSessionIdentity: Readonly<...>; scoreIdentity: Readonly<...>; anchor: Readonly<...>; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/conversion.ts#L1176) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3756)
+[宣言 / Source](../../../sdk/typescript/src/conversion.ts#L1176) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3757)
 
 ## verifyCandidateAudioRenderMigration
 
@@ -1287,7 +1287,7 @@ verifyCandidateAudioRenderMigration(source: Uint8Array, limits: OstfpLimits, his
 
 **戻り値 / Returns** `Promise<Readonly<{ sourceHistoryId: string; sourceIdentity: Readonly<ArtifactIdentity>; outputIdentity: Readonly<ArtifactIdentity>; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/conversion.ts#L745) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3425)
+[宣言 / Source](../../../sdk/typescript/src/conversion.ts#L745) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3426)
 
 ## verifyDraftAudioRenderMigration
 
@@ -1307,7 +1307,7 @@ verifyDraftAudioRenderMigration(draft: OstfpInspection<"6.0.0-draft.1">, renderI
 
 **戻り値 / Returns** `Promise<Readonly<{ renderId: string; originalRenderId: string; sourceHistoryId: string; productionPath: string; historyIdentity: Readonly<{ sha256: string; byteLength: number; }>; outputIdentity: Readonly<...>; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/conversion.ts#L1375) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3508)
+[宣言 / Source](../../../sdk/typescript/src/conversion.ts#L1375) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3509)
 
 ## verifyDraftAudioRenderScoreEdit
 
@@ -1327,4 +1327,4 @@ verifyDraftAudioRenderScoreEdit(draft: OstfpInspection<"6.0.0-draft.1">, renderI
 
 **戻り値 / Returns** `Promise<Readonly<{ renderId: string; originalRenderId: string; sourceHistoryId: string; productionPath: string; historyIdentity: Readonly<{ sha256: string; byteLength: number; }>; outputIdentity: Readonly<...>; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/conversion.ts#L1380) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3678)
+[宣言 / Source](../../../sdk/typescript/src/conversion.ts#L1380) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3679)

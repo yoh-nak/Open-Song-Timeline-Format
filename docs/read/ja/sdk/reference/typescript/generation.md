@@ -424,7 +424,7 @@ correlateGenerationCandidate(candidate: Awaited<ReturnType<typeof inspectGenerat
 
 **戻り値** `Readonly<{ status: "awaiting-job-state"; candidate: Readonly<{ outputSelections: readonly Readonly<{ coverageStatus: "corroborated" | "unverified"; audioDependencies: readonly (Readonly<{ sourceType: string; sourceId: string; ... 7 more ...; status: string; }> | Readonly<...>)[]; ... 8 more ...; completeRequired: bo...`
 
-[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L1888) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L42)
+[宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L1899) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L42)
 
 ## correlateGenerationOffer
 

@@ -1587,6 +1587,7 @@ class ByteContractTests(unittest.TestCase):
             ("serial-dsp-pcm16-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
             ("serial-dsp-pcm24-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
             ("serial-dsp-pcm32-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
+            ("serial-dsp-float32-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
             ("wave-pcm-comparison", "reproducibility", "read", "OSTF-Reproducibility", ("1.0.0",)),
             ("observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ("1.0.0",)),
         )
@@ -3489,6 +3490,37 @@ class ByteContractTests(unittest.TestCase):
                 with self.assertRaises(SdkError) as failure:
                     ostf_sdk.render_portable_dsp_serial(project, graph["id"], samples, options)
                 self.assertEqual(failure.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+
+    def test_serial_float32_fir(self):
+        from ostf_sdk._generation_exchange import _inspect_pcm_wave
+
+        root = Path(__file__).resolve().parents[3]
+        fixture = json.loads((root / "sdk/fixtures/serial-wav-float-fir.json").read_bytes())
+        limits = OstfpLimits(max_archive_bytes=65536, max_expanded_bytes=65536, max_members=26)
+        fixed = inspect_ostfp((root / fixture["project"]).read_bytes(), limits)
+        template = fixed.read_member("dsp.json").copy_bytes()
+        self.assertEqual(template, (root / "examples/sdk/serial-wav-float-fir.dsp.json").read_bytes())
+        for asset in ("classic-f32", "extensible-f32"):
+            self.assertIsNone(_inspect_pcm_wave(fixed.resolve_resource("production.json", "productionAsset", asset)))
+        options = dict(channels=2, sampleRateHz=48000, includeTail=True, maxFrames=2, maxNodeSamples=8, maxDelaySamples=4)
+        samples = struct.pack("<2d", *fixture["input"])
+        draft = migrate_ostfp_to_native_draft(fixed.original.copy_bytes(), limits)
+        candidate = ostf_sdk.migrate_draft_ostfp_to_candidate(draft.output.copy_bytes(), limits)
+        current = ostf_sdk.inspect_native_ostfp_candidate(candidate.output.copy_bytes(), limits)
+        for project in (fixed, current):
+            for graph, values in fixture["outputs"].items():
+                result = ostf_sdk.render_portable_dsp_serial(project, graph, samples, options)
+                self.assertEqual(result["status"], "complete", graph)
+                self.assertEqual(result["output"].copy_bytes(), struct.pack("<4d", *values), graph)
+        for start_frame in fixture["nonFiniteStartFrames"]:
+            with self.subTest(start_frame=start_frame):
+                doc = json.loads(template)
+                graph = next(row for row in doc["graphs"] if row["id"] == "parallel-f32")
+                graph["nodes"][0]["kernel"]["startFrame"] = start_frame
+                modified = self._rebind_test_companion(fixed, doc, limits, "dsp")
+                with self.assertRaises(SdkError) as failure:
+                    ostf_sdk.render_portable_dsp_serial(modified, graph["id"], samples, options)
+                self.assertEqual(failure.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
 
     def test_serial_resource_fir(self):
         root = Path(__file__).resolve().parents[3]

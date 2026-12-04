@@ -315,7 +315,7 @@ selectOffer(source, maxByteLength, request)
 
 **Returns** `Readonly<{ scope: "implementation-offer-selection"; original: ByteSequence; selectedOfferId: string | null; assessments: readonly Readonly<{ offerId: string; status: "unavailable" | "unknown" | "unsupported" | "declared-match"; findings: readonly Readonly<...>[]; }>[]; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1316) · [Operation contract](../../API_REFERENCE.md#selecting-a-declared-offer) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1190)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1318) · [Operation contract](../../API_REFERENCE.md#selecting-a-declared-offer) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1190)
 
 ## validateReproducibilityGraph
 

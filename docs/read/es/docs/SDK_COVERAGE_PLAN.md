@@ -37,6 +37,8 @@ Ambos perfiles leen intervalos WAV PCM24 compacto, incluido PCM extensible de an
 
 Ambos perfiles leen intervalos WAV PCM32 entero con signo. El ejemplo compara intervalos equivalentes PCM16, PCM24 y PCM32 y muestra los extremos de PCM32. [Ejemplo PCM32 entero](../../../guides/es/audio.md#wav32-fir) · [JSON](../../../../sdk/fixtures/serial-wav32-fir.json)
 
+Ambos renderizadores leen intervalos WAV IEEE Float32 finitos con metadatos clásicos o extensibles. Las pruebas comprueban amplitudes mayores que uno y valores no finitos en el intervalo seleccionado. [Ejemplo IEEE Float32](../../../guides/es/audio.md#float32-fir) · [JSON](../../../../sdk/fixtures/serial-wav-float-fir.json)
+
 <a id="ostf-tools-project-sync"></a>
 ## OSTF Tools Proyecto Sync
 

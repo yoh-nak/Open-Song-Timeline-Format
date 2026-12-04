@@ -389,7 +389,7 @@ correlateGenerationCandidate(candidate, job, prior)
 
 **返回值** `Readonly<{ status: "awaiting-job-state"; candidate: Readonly<{ outputSelections: readonly Readonly<{ coverageStatus: "corroborated" | "unverified"; audioDependencies: readonly (Readonly<{ sourceType: string; sourceId: string; ... 7 more ...; status: string; }> | Readonly<...>)[]; ... 8 more ...; completeRequired: bo...`
 
-[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1888) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L42)
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1899) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L42)
 
 ## correlateGenerationOffer
 

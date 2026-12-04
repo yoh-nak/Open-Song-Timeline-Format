@@ -221,6 +221,7 @@
       {"id":"serial-dsp-pcm16-fir","feature":"org.ostf.sdk.serial-pcm16-fir.v1","action":"render","family":"OSTF-Portable-DSP","versions":["1.0.0","1.1.0"]},
       {"id":"serial-dsp-pcm24-fir","feature":"org.ostf.sdk.serial-pcm24-fir.v1","action":"render","family":"OSTF-Portable-DSP","versions":["1.0.0","1.1.0"]},
       {"id":"serial-dsp-pcm32-fir","feature":"org.ostf.sdk.serial-pcm32-fir.v1","action":"render","family":"OSTF-Portable-DSP","versions":["1.0.0","1.1.0"]},
+      {"id":"serial-dsp-float32-fir","feature":"org.ostf.sdk.serial-float32-fir.v1","action":"render","family":"OSTF-Portable-DSP","versions":["1.0.0","1.1.0"]},
       {"id":"observed-equality","feature":"org.ostf.sdk.equality-observation.v1","action":"write","family":"OSTF-Reproducibility","versions":["1.0.0"]}
     ],
     "basis": "self-declared"

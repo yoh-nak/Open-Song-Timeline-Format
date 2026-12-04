@@ -37,6 +37,8 @@ Both profiles read packed PCM24 WAV windows, including full-width extensible PCM
 
 Both profiles read signed integer PCM32 WAV windows. The new example compares equivalent PCM16, PCM24 and PCM32 windows and shows the signed PCM32 endpoints. [PCM32 integer example](../../../guides/en/audio.md#wav32-fir) · [JSON](../../../../sdk/fixtures/serial-wav32-fir.json)
 
+Both FIR renderers also read finite IEEE Float32 WAV windows with classic or extensible metadata. Checks cover amplitudes above one and non-finite values at the chosen offsets. [IEEE Float32 example](../../../guides/en/audio.md#float32-fir) · [JSON](../../../../sdk/fixtures/serial-wav-float-fir.json)
+
 ## OSTF Tools Project Sync
 
 The [Project Sync specification](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md) defines automatic snapshot refresh outside a Tool window. TypeScript and Python provide in-process scoped subscriptions, revision checks and a Tool client that rejects delayed replies and hides an invalidated view. Two native Windows fixture instances verified notification, snapshot capture and Undo over the draft ABI. Independent DAW integration remains open.

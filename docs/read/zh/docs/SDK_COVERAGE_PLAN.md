@@ -37,6 +37,8 @@ TypeScript/JavaScript 和 Python 开发版可在 Portable DSP 1.0.0、1.1.0 串�
 
 两个版本均读取有符号整数 PCM32 WAV 区间。新示例比较等效的 PCM16、PCM24 和 PCM32，并展示有符号 PCM32 端点。 [整数 PCM32 示例](../../../guides/zh/audio.md#wav32-fir) · [JSON](../../../../sdk/fixtures/serial-wav32-fir.json)
 
+两个 FIR 渲染器均读取常规或扩展的有限 IEEE Float32 WAV 区间。测试覆盖大于一的振幅及所选位置内的非有限值。 [IEEE Float32 示例](../../../guides/zh/audio.md#float32-fir) · [JSON](../../../../sdk/fixtures/serial-wav-float-fir.json)
+
 <a id="ostf-tools-project-sync"></a>
 ## OSTF 工具项目同步
 

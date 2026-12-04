@@ -147,13 +147,25 @@ python examples/sdk/render-wav-fir.py examples/sdk/serial-wav24-fir.ostfp parall
 
 ## 符号付きPCM32をFIR係数として読む
 
-`parallel`、`parallel-pcm24`、`parallel-pcm32` は異なる整数ビット幅で同じ振幅を持ちます。`extrema-pcm32` の区間には符号付きの両端値とゼロから1ステップのサンプルが入っています。デコーダーはPCM32の整数値を `2147483648` で割ります。IEEE Float32と、32ビットのうち24ビットが有効なWAVは未対応です。
+`parallel`、`parallel-pcm24`、`parallel-pcm32` は異なる整数ビット幅で同じ振幅を持ちます。`extrema-pcm32` の区間には符号付きの両端値とゼロから1ステップのサンプルが入っています。デコーダーはPCM32の整数値を `2147483648` で割ります。32ビットのうち24ビットが有効なWAVは未対応です。
 
 ```sh
 python examples/sdk/render-wav-fir.py examples/sdk/serial-wav32-fir.ostfp parallel parallel-pcm24 parallel-pcm32 extrema-pcm32
 ```
 
 [OSTFP](../../../examples/sdk/serial-wav32-fir.ostfp) · [JSON](../../../examples/sdk/serial-wav32-fir.dsp.json)
+
+<a name="float32-fir"></a>
+
+## Float32 WAVのインパルス応答を使う
+
+Float32のグラフは選んだサンプル値をそのまま係数として読みます。通常のIEEE Float32と拡張WAVの浮動小数点サブタイプに対応します。通常形式の例では左の最初の係数が `1.5` なので、入力 `1` に対する左の最初の出力も `1.5` です。選択範囲内に非有限値があれば、畳み込みの前にエラーを返します。
+
+```sh
+python examples/sdk/render-wav-fir.py examples/sdk/serial-wav-float-fir.ostfp parallel-f32 extensible-f32
+```
+
+[OSTFP](../../../examples/sdk/serial-wav-float-fir.ostfp) · [JSON](../../../examples/sdk/serial-wav-float-fir.dsp.json)
 
 <a name="pitch"></a>
 

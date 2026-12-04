@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## IEEE Float32のWAV区間をFIR係数として読む
+
+developの575cf0e1から、通常のIEEE Float32と拡張WAVの浮動小数点サブタイプを両SDKのFIRで使えるようにした。WindowsでTypeScriptのビルド、JavaScriptの全69件、Pythonの全62件、両方の実行例、API索引の生成確認が通過した。1を超える振幅と、選択区間内だけのNaN・無限大拒否を照合した。既存の整数PCM検証で浮動小数点WAVを引き続き受け付けないことも確認した。 [4言語ガイド](guides/ja/audio.md#float32-fir)
+
+9448d3d4のWindows・macOS配布とUbuntu単体が通過した。Ubuntu配布は既存の翻訳検証で停止した。次は符号なしPCM8のWAVからFIR係数を読み、0・128・255の振幅とモノラル応答のステレオ共有をテストする。正式リリースは保留。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47442411649)
+
 ## 整数PCM32のWAV区間をFIR係数として読む
 
 developの9448d3d4から、全ビットが有効な符号付きPCM32 WAVの指定範囲を、両SDKでFIR係数として読めるようにした。WindowsでTypeScriptのビルド、関連JavaScriptテスト10件、Pythonの全61件、両方の実行例、API索引の生成確認が通過した。同じ振幅を持つPCM16・24・32は同じFIR応答になり、符号付きの端値と1ステップの係数も照合した。 [4言語の比較例](guides/ja/audio.md#wav32-fir) · [検証用OSTFP](../examples/sdk/serial-wav32-fir.ostfp)

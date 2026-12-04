@@ -1498,7 +1498,7 @@ GenerationSubmissionLedger
 
 **この型を使う操作** [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint)
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1466) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1475) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
 
 ## GenerationSubmitBinding
 
@@ -1811,7 +1811,7 @@ inspect_generation_status_reply(status_request: bytes | bytearray, reply: bytes 
 
 **戻り値** `GenerationStatusReply`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2203) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/python/tests/test_generation_exchange.py#L116)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2212) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/python/tests/test_generation_exchange.py#L116)
 
 ## inspect_generation_submission
 

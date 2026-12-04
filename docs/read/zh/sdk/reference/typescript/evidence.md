@@ -185,7 +185,7 @@ ImplementationOfferRequest
 
 **使用的** [checkImplementationOffer](evidence.md#checkimplementationoffer) · [selectOffer](evidence.md#selectoffer)
 
-[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L1283)
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L1285)
 
 ## ImplementationOfferRequirement
 
@@ -521,7 +521,7 @@ selectOffer(source: Uint8Array, maxByteLength: number, request: ImplementationOf
 
 **返回值** `Readonly<{ scope: "implementation-offer-selection"; original: ByteSequence; selectedOfferId: string | null; assessments: readonly Readonly<{ offerId: string; status: "unavailable" | "unknown" | "unsupported" | "declared-match"; findings: readonly Readonly<...>[]; }>[]; }>`
 
-[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L1316) · [操作约定](../../API_REFERENCE.md#selecting-a-declared-offer) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1190)
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L1318) · [操作约定](../../API_REFERENCE.md#selecting-a-declared-offer) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1190)
 
 ## validateReproducibilityGraph
 

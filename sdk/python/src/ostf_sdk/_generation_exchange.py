@@ -598,7 +598,7 @@ def _count(value: object) -> bool:
     return type(value) in (int, float) and 0 <= value <= MAX_SAFE_INTEGER and value == int(value)
 
 
-def _inspect_pcm_wave(data: ByteSequence) -> tuple[int, int, int, int, int] | None:
+def _inspect_wave_samples(data: ByteSequence, *, allow_float: bool) -> tuple[int, int, int, int, int, bool] | None:
     if data.byte_length < 12:
         return None
     riff, size, wave = unpack("<4sI4s", data.copy_range(0, 12, 16))
@@ -627,20 +627,24 @@ def _inspect_pcm_wave(data: ByteSequence) -> tuple[int, int, int, int, int] | No
                 or alignment != channels * bits // 8 or byte_rate != rate * alignment
             ):
                 return None
+            floating_point = encoding == 3
             if encoding == 0xFFFE:
                 if size < 40:
                     return None
                 extension_size, valid_bits, mask, subtype = unpack(
                     "<HHI16s", data.copy_range(start + 16, 24, 24)
                 )
-                # KSDATAFORMAT_SUBTYPE_PCM in RIFF's GUID byte order.
+                # The PCM and IEEE float subtypes differ in the first GUID field.
+                floating_point = subtype == bytes.fromhex("0300000000001000800000aa00389b71")
                 if (not 22 <= extension_size <= size - 18 or valid_bits != bits
-                        or subtype != bytes.fromhex("0100000000001000800000aa00389b71")
+                        or (subtype != bytes.fromhex("0100000000001000800000aa00389b71") and not floating_point)
                         or (mask and mask.bit_count() != channels)):
                     return None
-            elif encoding != 1:
+            elif encoding != 1 and not floating_point:
                 return None
-            format_ = channels, rate, alignment, bits
+            if floating_point and (not allow_float or bits != 32):
+                return None
+            format_ = channels, rate, alignment, bits, floating_point
         elif kind == b"data":
             if format_ is None or data_size is not None:
                 return None
@@ -648,8 +652,13 @@ def _inspect_pcm_wave(data: ByteSequence) -> tuple[int, int, int, int, int] | No
             data_offset = start
     if offset != data.byte_length or format_ is None or data_size is None or data_offset is None:
         return None
-    channels, rate, alignment, bits = format_
-    return None if data_size % alignment else (data_size // alignment, channels, rate, bits, data_offset)
+    channels, rate, alignment, bits, floating_point = format_
+    return None if data_size % alignment else (data_size // alignment, channels, rate, bits, data_offset, floating_point)
+
+
+def _inspect_pcm_wave(data: ByteSequence) -> tuple[int, int, int, int, int] | None:
+    wave = _inspect_wave_samples(data, allow_float=False)
+    return wave[:5] if wave else None
 
 
 def _signed_wave_pcm_samples(data: bytes, bits: int):

@@ -184,7 +184,7 @@ ImplementationOfferRequest
 
 **Used by** [checkImplementationOffer](evidence.md#checkimplementationoffer) · [selectOffer](evidence.md#selectoffer)
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1283)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1285)
 
 ## ImplementationOfferRequirement
 
@@ -520,7 +520,7 @@ selectOffer(source: Uint8Array, maxByteLength: number, request: ImplementationOf
 
 **Returns** `Readonly<{ scope: "implementation-offer-selection"; original: ByteSequence; selectedOfferId: string | null; assessments: readonly Readonly<{ offerId: string; status: "unavailable" | "unknown" | "unsupported" | "declared-match"; findings: readonly Readonly<...>[]; }>[]; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1316) · [Operation contract](../../API_REFERENCE.md#selecting-a-declared-offer) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1190)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1318) · [Operation contract](../../API_REFERENCE.md#selecting-a-declared-offer) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1190)
 
 ## validateReproducibilityGraph
 

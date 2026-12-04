@@ -1498,7 +1498,7 @@ GenerationSubmissionLedger
 
 **使用的** [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1466) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1475) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
 
 ## GenerationSubmitBinding
 
@@ -1811,7 +1811,7 @@ inspect_generation_status_reply(status_request: bytes | bytearray, reply: bytes 
 
 **返回值** `GenerationStatusReply`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2203) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L116)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2212) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L116)
 
 ## inspect_generation_submission
 

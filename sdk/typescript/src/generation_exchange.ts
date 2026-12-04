@@ -440,7 +440,7 @@ function count(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
-export function inspectPcmWave(bytes: ByteSequence) {
+export function inspectWaveSamples(bytes: ByteSequence, allowFloat: boolean) {
   const read = (offset: number, size: number) => {
     const data = bytes.copyRange(offset, size, 24);
     return new DataView(data.buffer, data.byteOffset, data.byteLength);
@@ -449,7 +449,7 @@ export function inspectPcmWave(bytes: ByteSequence) {
   const header = read(0, 12);
   if (header.getUint32(0) !== 0x52494646 || header.getUint32(8) !== 0x57415645 ||
       header.getUint32(4, true) !== bytes.byteLength - 8) return undefined;
-  let format: { channels: number; sampleRate: number; alignment: number; bits: number } | undefined;
+  let format: { channels: number; sampleRate: number; alignment: number; bits: number; floatingPoint: boolean } | undefined;
   let data: { size: number; offset: number } | undefined;
   let offset = 12;
   for (let chunks = 0; offset < bytes.byteLength; chunks++) {
@@ -468,13 +468,16 @@ export function inspectPcmWave(bytes: ByteSequence) {
           alignment !== channels * bits / 8 ||
           fmt.getUint32(8, true) !== sampleRate * alignment) return undefined;
       const tag = fmt.getUint16(0, true);
+      let floatingPoint = tag === 3;
       if (tag === 0xfffe) {
         if (size < 40) return undefined;
         const extension = read(start + 16, 24);
         const extensionSize = extension.getUint16(0, true);
+        // The PCM and IEEE float subtypes differ in the first GUID field.
+        const subtype = extension.getBigUint64(8);
+        floatingPoint = subtype === 0x0300000000001000n;
         if (extensionSize < 22 || extensionSize > size - 18 || extension.getUint16(2, true) !== bits ||
-            // KSDATAFORMAT_SUBTYPE_PCM in RIFF's GUID byte order.
-            extension.getBigUint64(8) !== 0x0100000000001000n ||
+            (subtype !== 0x0100000000001000n && !floatingPoint) ||
             extension.getBigUint64(16) !== 0x800000aa00389b71n) return undefined;
         let channelMask = extension.getUint32(4, true);
         if (channelMask !== 0) {
@@ -482,8 +485,9 @@ export function inspectPcmWave(bytes: ByteSequence) {
           for (; channelMask !== 0; channelMask &= channelMask - 1) positions++;
           if (positions !== channels) return undefined;
         }
-      } else if (tag !== 1) return undefined;
-      format = { channels, sampleRate, alignment, bits };
+      } else if (tag !== 1 && !floatingPoint) return undefined;
+      if (floatingPoint && (!allowFloat || bits !== 32)) return undefined;
+      format = { channels, sampleRate, alignment, bits, floatingPoint };
     } else if (id === 0x64617461) {
       if (!format || data !== undefined) return undefined;
       data = { size, offset: start };
@@ -491,6 +495,13 @@ export function inspectPcmWave(bytes: ByteSequence) {
   }
   if (!format || data === undefined || data.size % format.alignment !== 0) return undefined;
   return { ...format, frameCount: data.size / format.alignment, dataOffset: data.offset };
+}
+
+export function inspectPcmWave(bytes: ByteSequence) {
+  const wave = inspectWaveSamples(bytes, false);
+  if (!wave) return undefined;
+  const { floatingPoint: _, ...pcm } = wave;
+  return pcm;
 }
 
 export function signedWavePcmReader(bytes: DataView, bits: 16 | 24 | 32): (index: number) => number {

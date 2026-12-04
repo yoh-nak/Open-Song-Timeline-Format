@@ -68,6 +68,8 @@ def describe_capabilities() -> bytes:
               "org.ostf.sdk.serial-pcm24-fir.v1", "Direct convolution with signed packed PCM24 WAV at the graph rate, including full-width extensible PCM, using mono-shared or parallel channels."),
         claim("serial-dsp-pcm32-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"],
               "org.ostf.sdk.serial-pcm32-fir.v1", "Direct convolution with signed PCM32 WAV at the graph rate, including full-width extensible PCM, using mono-shared or parallel channels."),
+        claim("serial-dsp-float32-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"],
+              "org.ostf.sdk.serial-float32-fir.v1", "Direct convolution with finite IEEE Float32 WAV coefficients in a bound audio window at the graph rate, including the extensible float subtype."),
         claim("wave-pcm-comparison", "reproducibility", "read", "OSTF-Reproducibility", ["1.0.0"],
               "org.ostf.sdk.wave-pcm-comparison.v1", "Compare signed 16- and 24-bit PCM RIFF/WAVE at the same sampling rate and channel count. Maximum absolute error or RMS over equal-length frame windows."),
         claim("observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ["1.0.0"],

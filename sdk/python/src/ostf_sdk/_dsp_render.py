@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from sys import float_info
 
 from . import ByteSequence, MAX_SAFE_INTEGER, SdkError
-from ._generation_exchange import _inspect_pcm_wave, _signed_wave_pcm_samples
+from ._generation_exchange import _inspect_wave_samples, _signed_wave_pcm_samples
 from ._json import parse_json
 from ._ostfp_host_inventory import inspect_ostfp_host_inventory
 
@@ -305,10 +305,10 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
             audio_sources = {row.get("id"): row for row in _list(session.get("assets"))}
         asset = audio_sources.get(asset_id, {})
         data = project.resolve_resource(path, "productionAsset", asset_id)
-        wave = _inspect_pcm_wave(data)
+        wave = _inspect_wave_samples(data, allow_float=True)
         if not wave or wave[3] not in (16, 24, 32):
-            _unsupported("Audio-asset FIR requires a signed PCM16, PCM24 or PCM32 WAV.")
-        source_frames, wave_channels, wave_rate, bits, offset = wave
+            _unsupported("Audio-asset FIR requires signed PCM16, PCM24, PCM32 or IEEE Float32 WAV.")
+        source_frames, wave_channels, wave_rate, bits, offset, floating_point = wave
         if (asset.get("purpose") != "audioSource" or asset.get("sampleRateHz") != rate or wave_rate != rate
                 or asset.get("audioChannels") != source_channels or wave_channels != source_channels
                 or asset.get("frameCount") != source_frames or tap_count > source_frames - start):
@@ -316,8 +316,13 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
         alignment = wave_channels * (bits // 8)
         size = tap_count * alignment
         payload = data.copy_range(offset + start * alignment, size, size)
-        scale = 1 << (bits - 1)
-        pcm = tuple(sample / scale for sample in _signed_wave_pcm_samples(payload, bits))
+        if floating_point:
+            pcm = tuple(value for value, in struct.iter_unpack("<f", payload))
+            if not all(map(math.isfinite, pcm)):
+                _invalid("Audio-asset FIR coefficients must be finite.")
+        else:
+            scale = 1 << (bits - 1)
+            pcm = tuple(sample / scale for sample in _signed_wave_pcm_samples(payload, bits))
         return tuple(pcm[channel::wave_channels] for channel in range(wave_channels))
 
     stages = _order_stages(graph, channels, _id(ports[0].get("id")), min(max_delay, _BUFFER_SAMPLES),

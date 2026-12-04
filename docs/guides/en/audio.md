@@ -147,13 +147,25 @@ python examples/sdk/render-wav-fir.py examples/sdk/serial-wav24-fir.ostfp parall
 
 ## Read signed PCM32 as FIR coefficients
 
-The `parallel`, `parallel-pcm24` and `parallel-pcm32` graphs use the same amplitudes at three integer widths. The `extrema-pcm32` window contains the signed endpoints and one-step samples. The decoder divides PCM32 integers by `2147483648`. WAVs encoded as IEEE Float32 or 24 valid bits stored in 32 bits report an unsupported format.
+The `parallel`, `parallel-pcm24` and `parallel-pcm32` graphs use the same amplitudes at three integer widths. The `extrema-pcm32` window contains the signed endpoints and one-step samples. The decoder divides PCM32 integers by `2147483648`. WAVs with 24 valid bits stored in 32 bits report an unsupported format.
 
 ```sh
 python examples/sdk/render-wav-fir.py examples/sdk/serial-wav32-fir.ostfp parallel parallel-pcm24 parallel-pcm32 extrema-pcm32
 ```
 
 [OSTFP](../../../examples/sdk/serial-wav32-fir.ostfp) · [JSON](../../../examples/sdk/serial-wav32-fir.dsp.json)
+
+<a name="float32-fir"></a>
+
+## Use a Float32 WAV impulse response
+
+The Float32 graphs read the value of each selected sample directly. The classic tag and the extensible float subtype are supported. In the classic example, the first left-channel tap is `1.5`, so the first left output is also `1.5` for an input of `1`. A non-finite sample in either channel of the selected window stops the request before convolution.
+
+```sh
+python examples/sdk/render-wav-fir.py examples/sdk/serial-wav-float-fir.ostfp parallel-f32 extensible-f32
+```
+
+[OSTFP](../../../examples/sdk/serial-wav-float-fir.ostfp) · [JSON](../../../examples/sdk/serial-wav-float-fir.dsp.json)
 
 <a name="pitch"></a>
 

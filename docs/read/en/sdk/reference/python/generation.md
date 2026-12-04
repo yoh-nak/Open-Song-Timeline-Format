@@ -1497,7 +1497,7 @@ GenerationSubmissionLedger
 
 **Used by** [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1466) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1475) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
 
 ## GenerationSubmitBinding
 
@@ -1810,7 +1810,7 @@ inspect_generation_status_reply(status_request: bytes | bytearray, reply: bytes 
 
 **Returns** `GenerationStatusReply`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2203) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/python/tests/test_generation_exchange.py#L116)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2212) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/python/tests/test_generation_exchange.py#L116)
 
 ## inspect_generation_submission
 

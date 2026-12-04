@@ -147,13 +147,25 @@ python examples/sdk/render-wav-fir.py examples/sdk/serial-wav24-fir.ostfp parall
 
 ## Lee PCM32 con signo como coeficientes FIR
 
-Los grafos `parallel`, `parallel-pcm24` y `parallel-pcm32` usan las mismas amplitudes con tres anchos enteros. El intervalo `extrema-pcm32` incluye los extremos con signo y muestras a un paso de cero. El decodificador divide PCM32 entre `2147483648`. IEEE Float32 y los WAV con 24 bits válidos en 32 almacenados se rechazan.
+Los grafos `parallel`, `parallel-pcm24` y `parallel-pcm32` usan las mismas amplitudes con tres anchos enteros. El intervalo `extrema-pcm32` incluye los extremos con signo y muestras a un paso de cero. El decodificador divide PCM32 entre `2147483648`. Los WAV con 24 bits válidos en 32 almacenados se rechazan.
 
 ```sh
 python examples/sdk/render-wav-fir.py examples/sdk/serial-wav32-fir.ostfp parallel parallel-pcm24 parallel-pcm32 extrema-pcm32
 ```
 
 [OSTFP](../../../examples/sdk/serial-wav32-fir.ostfp) · [JSON](../../../examples/sdk/serial-wav32-fir.dsp.json)
+
+<a name="float32-fir"></a>
+
+## Usa una respuesta al impulso WAV Float32
+
+Los grafos Float32 leen directamente cada muestra seleccionada. Se admiten el formato IEEE clásico y el subtipo extensible. En el ejemplo clásico, el primer coeficiente izquierdo es `1.5` y la primera salida izquierda también es `1.5` al recibir `1`. Una muestra no finita en el intervalo detiene la operación antes de la convolución.
+
+```sh
+python examples/sdk/render-wav-fir.py examples/sdk/serial-wav-float-fir.ostfp parallel-f32 extensible-f32
+```
+
+[OSTFP](../../../examples/sdk/serial-wav-float-fir.ostfp) · [JSON](../../../examples/sdk/serial-wav-float-fir.dsp.json)
 
 <a name="pitch"></a>
 
