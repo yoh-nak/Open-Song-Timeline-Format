@@ -57,6 +57,38 @@ PORTABLE_DSP_C_OK 为 0。PORTABLE_DSP_C_INVALID_ARGUMENT 为 1，且保持输�
 
 该库为预览版。请针对目标架构使用配套的头文件和库进行构建和测试。使用 C 调用约定和原生 size_t 调用共享库的 C 入口。默认构建仍可使用核心 C++ 目标。
 
+分发共享库时，请随附 Portable DSP 的 MIT 许可声明，以及二进制文件所含工具链运行库要求的声明。
+
+<a id="process-a-fixed-delay-across-c-audio-blocks"></a>
+### 在 C 中跨音频块处理固定延迟
+
+为每条流创建一个延迟句柄。准备参数包括以赫兹为单位的采样率、最大块帧数、声道数和以帧为单位的延迟长度。准备时分配历史缓冲区并清零。在音频回调之外创建、重置和销毁，同一句柄上的调用应串行进行。
+
+```c
+#include <portable_dsp/c_api.h>
+
+int main(void) {
+    portable_dsp_c_delay* delay = NULL;
+    int32_t status = portable_dsp_c_delay_create(48000, 3, 2, 2, &delay);
+    if (status != PORTABLE_DSP_C_OK) {
+        return 1;
+    }
+
+    float first[] = {1, -1};
+    float next[] = {2, -2, 3, -3, 4, -4};
+    status = portable_dsp_c_delay_process(delay, first, 1, 2);
+    if (status == PORTABLE_DSP_C_OK) {
+        status = portable_dsp_c_delay_process(delay, next, 3, 6);
+    }
+    portable_dsp_c_delay_destroy(delay);
+    return status == PORTABLE_DSP_C_OK ? 0 : 1;
+}
+```
+
+第一个块输出 [0, 0]。下一个块沿用同一历史，输出 [0, 0, 1, −1, 2, −2]。处理函数接收按声道交错排列的可写 Float32 缓冲区、帧数和采样数。采样数必须等于帧数乘以声道数。
+
+处理调用不分配内存。参数无效时，在更改采样或延迟历史前返回 PORTABLE_DSP_C_INVALID_ARGUMENT。重置清除历史并保留设置，销毁则释放句柄。创建时内存分配失败返回 PORTABLE_DSP_C_OUT_OF_MEMORY (2)，其他异常返回 PORTABLE_DSP_C_INTERNAL_ERROR (3)。创建失败时，结果指针的值保持不变。
+
 <a id="call-the-installed-c-library-from-python"></a>
 ### 从 Python 调用已安装的 C 库
 

@@ -2,11 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## C ABIで音声ブロックをまたいで固定ディレイをかける
+
+developの2c13bc39から、準備済みの固定ディレイを不透明なCハンドルで保持し、Float32ブロックのインプレース処理、履歴リセット、解放をできるようにした。WindowsでコアとCの試験5件、インストール先を別フォルダーから使うC試験1件、既存Pythonゲイン試験4件が通過した。4言語の掲載Cコードもコンパイルして実行した。Windowsではディレイ追加後に必要になったコンパイラーの別DLLを静的リンクで解消した。 [4言語ガイド](../sdk/portable-dsp/README.md#process-a-fixed-delay-across-c-audio-blocks)
+
+次はUbuntuでCのディレイ利用例を確認し、`sdk/portable-dsp/examples/c-api/` にPythonの固定ディレイ例を追加する。Windowsのインストール済みDLLにctypesで直接接続して、作成、2フレームのディレイをブロック境界をまたいで処理、リセット、破棄まで確認した。メモリー確保失敗の強制注入とmacOSのビルドは未実施。正式リリースは保留。
+
 ## インストール済みのC ABIをPythonから使う
 
 developの8b1a1dc4から、標準ライブラリのctypesでPortable DSPの共有ライブラリを使う独立例を追加した。ABI版を照合し、整列した書き込み可能な連続Float32バッファーをその場で処理する。Windowsの別フォルダーからインストール済みDLLを読み込む試験4件と、4言語の掲載例が通過した。不一致のABI、読み取り専用・不連続・非整列のバッファー、不正ゲイン、空入力を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#call-the-installed-c-library-from-python)
 
-次はUbuntuでPython例を確認し、`sdk/portable-dsp/include/portable_dsp/c_api.h` と `sdk/portable-dsp/src/c_api.cpp` に、状態を持つ固定ディレイを追加する。Cからは設定済みインスタンスを不透明なハンドルで保持し、リセットと破棄を明示する。C++のDelayを再利用し、2フレームのディレイがブロック境界をまたぐことを同じ独立C利用例で検証する。正式リリースは保留。
+developの2c13bc39で、Ubuntuのインストール済みライブラリを使うPythonの試験が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47420651102/job/145347969289)
 
 ## 独立アプリ向けのC ABIで固定ゲインを処理する
 

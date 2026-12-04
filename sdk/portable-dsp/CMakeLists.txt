@@ -24,10 +24,16 @@ if(PORTABLE_DSP_BUILD_C_API)
         "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
     )
     set_target_properties(portable_dsp_c PROPERTIES CXX_VISIBILITY_PRESET hidden)
-    if(APPLE)
+    if(MINGW)
+        target_link_options(portable_dsp_c PRIVATE -static)
+    elseif(APPLE)
         target_link_options(portable_dsp_c PRIVATE
             "LINKER:-exported_symbol,_portable_dsp_c_abi_version"
             "LINKER:-exported_symbol,_portable_dsp_c_process_gain"
+            "LINKER:-exported_symbol,_portable_dsp_c_delay_create"
+            "LINKER:-exported_symbol,_portable_dsp_c_delay_process"
+            "LINKER:-exported_symbol,_portable_dsp_c_delay_reset"
+            "LINKER:-exported_symbol,_portable_dsp_c_delay_destroy"
         )
     elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         target_link_options(portable_dsp_c PRIVATE "LINKER:--exclude-libs,ALL")

@@ -395,6 +395,8 @@ CLI・ローカルJSON・stdio MCPのWAV検査では、指定範囲の左右PCM1
 
 任意ビルドのC ABIプレビューは、ABI版の照会と、呼び出し元が用意するFloat32バッファーへの固定ゲインを提供する。Windowsでインストール後の独立C利用例、無効な引数でバッファーが変わらないこと、公開シンボルを確認した。 [固定ゲインのC ABI](../sdk/portable-dsp/README.md#call-fixed-gain-through-the-c-abi-preview)
 
+同じC ABIプレビューで、オブジェクトのレイアウトを公開せずに固定ディレイを準備、処理、リセット、解放できる。Windowsの独立C利用例で、ブロック間の履歴、無効なサイズの拒否とリセット後の無音を確認した。 [固定ディレイのC ABI](../sdk/portable-dsp/README.md#process-a-fixed-delay-across-c-audio-blocks)
+
 標準ライブラリだけを使用する独立Python例で、インストール済みのC ABIから固定ゲインを呼び出せる。WindowsでABI版の照合、バッファーのレイアウト検査、インプレース処理を確認した。 [Pythonでの固定ゲイン](../sdk/portable-dsp/README.md#call-the-installed-c-library-from-python)
 
 Mid/Sideの最大絶対振幅も区間別に比較できる。Windowsの独立MCP試験と4言語の掲載例で、RMSとピークを同じリクエストで取得し、無音を含む区間で値が異なることを照合した。 [Mid/SideのピークとRMSの比較](../sdk/portable-dsp/README.md#compare-midside-peaks-and-rms-together)

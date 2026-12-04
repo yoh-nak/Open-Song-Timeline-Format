@@ -57,6 +57,38 @@ PORTABLE_DSP_C_OK は0です。PORTABLE_DSP_C_INVALID_ARGUMENT は1で、入力�
 
 このライブラリはプレビューです。対象のアーキテクチャー向けにヘッダーとライブラリを同じ版でビルドし、検証してください。共有ライブラリの関数はCの呼び出し規約と環境の size_t を使って呼び出します。既定のビルドでもC++ターゲットを利用できます。
 
+共有ライブラリを配布する場合は、Portable DSPのMITライセンス通知と、バイナリに組み込まれるコンパイラーのランタイムが求める通知を同梱してください。
+
+<a id="process-a-fixed-delay-across-c-audio-blocks"></a>
+### Cで音声ブロックをまたいで固定ディレイをかける
+
+ストリームごとにディレイハンドルを1つ作ります。準備時にサンプルレート（Hz）、ブロックの最大フレーム数、チャンネル数、ディレイのフレーム数を渡します。準備時に履歴を確保してゼロで初期化します。作成、リセット、破棄は音声コールバックの外で行い、同じハンドルへの呼び出しは直列化します。
+
+```c
+#include <portable_dsp/c_api.h>
+
+int main(void) {
+    portable_dsp_c_delay* delay = NULL;
+    int32_t status = portable_dsp_c_delay_create(48000, 3, 2, 2, &delay);
+    if (status != PORTABLE_DSP_C_OK) {
+        return 1;
+    }
+
+    float first[] = {1, -1};
+    float next[] = {2, -2, 3, -3, 4, -4};
+    status = portable_dsp_c_delay_process(delay, first, 1, 2);
+    if (status == PORTABLE_DSP_C_OK) {
+        status = portable_dsp_c_delay_process(delay, next, 3, 6);
+    }
+    portable_dsp_c_delay_destroy(delay);
+    return status == PORTABLE_DSP_C_OK ? 0 : 1;
+}
+```
+
+最初のブロックの出力は [0, 0] です。次のブロックは同じ履歴を使い、出力は [0, 0, 1, −1, 2, −2] になります。処理関数にはチャンネルを交互に並べた書き込み可能なFloat32バッファー、フレーム数、サンプル数を渡します。サンプル数はフレーム数とチャンネル数の積です。
+
+処理呼び出しではメモリーを確保しません。無効な引数はサンプルや履歴を変更する前に PORTABLE_DSP_C_INVALID_ARGUMENT を返します。リセットは設定を保ったまま履歴を消去し、破棄はハンドルを解放します。作成時のメモリー確保失敗は PORTABLE_DSP_C_OUT_OF_MEMORY (2)、それ以外の例外は PORTABLE_DSP_C_INTERNAL_ERROR (3) です。作成に失敗した場合、結果を受け取るポインターの値は変わりません。
+
 <a id="call-the-installed-c-library-from-python"></a>
 ### Pythonからインストール済みのCライブラリを呼び出す
 

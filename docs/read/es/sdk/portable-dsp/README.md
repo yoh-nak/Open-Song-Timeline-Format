@@ -57,6 +57,38 @@ PORTABLE_DSP_C_OK vale 0. PORTABLE_DSP_C_INVALID_ARGUMENT vale 1 y deja el búfe
 
 La biblioteca es una vista previa. Compila y prueba juntos la cabecera y la biblioteca para tu arquitectura de destino. Carga los puntos de entrada C de la biblioteca compartida con la convención de llamada C y el size_t nativo. El objetivo C++ sigue disponible en la compilación predeterminada.
 
+Si distribuyes la biblioteca compartida, incluye el aviso MIT de Portable DSP y los avisos que requieran las bibliotecas de ejecución del compilador incorporadas en tu binario.
+
+<a id="process-a-fixed-delay-across-c-audio-blocks"></a>
+### Procesar un retardo fijo entre bloques de audio en C
+
+Crea un identificador de retardo por flujo. Los argumentos de preparación son la frecuencia de muestreo en hercios, el máximo de tramas por bloque, el número de canales y la longitud del retardo en tramas. La preparación reserva el historial inicializado a cero. Crea, reinicia y destruye fuera de la devolución de llamada de audio, y serializa las llamadas al mismo identificador.
+
+```c
+#include <portable_dsp/c_api.h>
+
+int main(void) {
+    portable_dsp_c_delay* delay = NULL;
+    int32_t status = portable_dsp_c_delay_create(48000, 3, 2, 2, &delay);
+    if (status != PORTABLE_DSP_C_OK) {
+        return 1;
+    }
+
+    float first[] = {1, -1};
+    float next[] = {2, -2, 3, -3, 4, -4};
+    status = portable_dsp_c_delay_process(delay, first, 1, 2);
+    if (status == PORTABLE_DSP_C_OK) {
+        status = portable_dsp_c_delay_process(delay, next, 3, 6);
+    }
+    portable_dsp_c_delay_destroy(delay);
+    return status == PORTABLE_DSP_C_OK ? 0 : 1;
+}
+```
+
+El primer bloque devuelve [0, 0]. El siguiente devuelve [0, 0, 1, −1, 2, −2] porque usa el mismo historial. El procesamiento recibe un búfer Float32 escribible con canales intercalados, el número de tramas y el número de muestras, que debe ser el producto de tramas y canales.
+
+La llamada de procesamiento no asigna memoria. Los argumentos no válidos devuelven PORTABLE_DSP_C_INVALID_ARGUMENT antes de modificar las muestras o el historial. Reiniciar borra el historial y mantiene la configuración, y destruir libera el identificador. La creación también devuelve PORTABLE_DSP_C_OUT_OF_MEMORY (2) por un error de asignación o PORTABLE_DSP_C_INTERNAL_ERROR (3) por otra excepción. Si falla la creación, el puntero de resultado queda intacto.
+
 <a id="call-the-installed-c-library-from-python"></a>
 ### Llamar a la biblioteca C instalada desde Python
 

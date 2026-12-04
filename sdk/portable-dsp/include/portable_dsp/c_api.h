@@ -29,6 +29,8 @@ extern "C" {
 #define PORTABLE_DSP_C_ABI_VERSION UINT32_C(1)
 #define PORTABLE_DSP_C_OK INT32_C(0)
 #define PORTABLE_DSP_C_INVALID_ARGUMENT INT32_C(1)
+#define PORTABLE_DSP_C_OUT_OF_MEMORY INT32_C(2)
+#define PORTABLE_DSP_C_INTERNAL_ERROR INT32_C(3)
 
 PORTABLE_DSP_C_API uint32_t PORTABLE_DSP_C_CALL portable_dsp_c_abi_version(void);
 
@@ -38,6 +40,28 @@ PORTABLE_DSP_C_API uint32_t PORTABLE_DSP_C_CALL portable_dsp_c_abi_version(void)
    keeps the output finite. The function does not allocate or clip. */
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_process_gain(
     float* samples, size_t sample_count, float linear_gain);
+
+/* One handle owns one interleaved stream. Serialize all calls for a handle. */
+typedef struct portable_dsp_c_delay portable_dsp_c_delay;
+
+/* Allocate a prepared delay off the audio callback. The sample rate must be
+   finite and positive, and all three counts must be positive. On success,
+   write a new handle to result. On failure, leave result untouched. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_delay_create(
+    double sample_rate_hz, size_t max_block_frames, size_t channels,
+    size_t delay_frames, portable_dsp_c_delay** result);
+
+/* Process frames in place without allocating. sample_count must equal
+   frames * channels. Empty blocks allow a null buffer. Invalid calls
+   leave audio and history untouched. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_delay_process(
+    portable_dsp_c_delay* delay, float* interleaved, size_t frames, size_t sample_count);
+
+/* Clear history while keeping the configuration. Call off the callback. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_delay_reset(portable_dsp_c_delay* delay);
+
+/* Free the handle off the audio callback. A null handle is valid here. */
+PORTABLE_DSP_C_API void PORTABLE_DSP_C_CALL portable_dsp_c_delay_destroy(portable_dsp_c_delay* delay);
 
 #ifdef __cplusplus
 }

@@ -54,6 +54,37 @@ PORTABLE_DSP_C_OK is 0. PORTABLE_DSP_C_INVALID_ARGUMENT is 1 and leaves the inpu
 
 The library is a preview. Build and test the header and library together for your target architecture. Load the shared library's C entry points using the C calling convention and native size_t. The core C++ target remains available with the default build.
 
+If you distribute the shared library, include the Portable DSP MIT notice and the notices required by the toolchain runtimes in your binary.
+
+### Process a fixed delay across C audio blocks
+
+Create one delay handle for each stream. The preparation arguments are sample rate in hertz, maximum block frames, channel count and delay length in frames. Preparation allocates cleared history. Run creation, reset and destruction outside the audio callback, and serialize calls on the same handle.
+
+```c
+#include <portable_dsp/c_api.h>
+
+int main(void) {
+    portable_dsp_c_delay* delay = NULL;
+    int32_t status = portable_dsp_c_delay_create(48000, 3, 2, 2, &delay);
+    if (status != PORTABLE_DSP_C_OK) {
+        return 1;
+    }
+
+    float first[] = {1, -1};
+    float next[] = {2, -2, 3, -3, 4, -4};
+    status = portable_dsp_c_delay_process(delay, first, 1, 2);
+    if (status == PORTABLE_DSP_C_OK) {
+        status = portable_dsp_c_delay_process(delay, next, 3, 6);
+    }
+    portable_dsp_c_delay_destroy(delay);
+    return status == PORTABLE_DSP_C_OK ? 0 : 1;
+}
+```
+
+The first block returns [0, 0]. The next returns [0, 0, 1, −1, 2, −2] because its output uses the same history. Processing takes a writable Float32 buffer in interleaved channel order, the number of frames and the number of samples, which must equal frames multiplied by channels.
+
+The process call allocates no memory. Invalid arguments return PORTABLE_DSP_C_INVALID_ARGUMENT before changing the samples or the delay history. Reset clears the history and keeps the settings, and destroy releases the handle. Creation also reports PORTABLE_DSP_C_OUT_OF_MEMORY (2) or PORTABLE_DSP_C_INTERNAL_ERROR (3) if preparation fails with an allocation error or another exception. A failed create leaves the result pointer unchanged.
+
 ### Call the installed C library from Python
 
 The Python example loads a library path you supply using ctypes and checks the ABI version before processing. It uses the standard library. Pass the shared library from your installation's lib directory on Linux or macOS, or the DLL from its bin directory on Windows.
