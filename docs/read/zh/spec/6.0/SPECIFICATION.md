@@ -24,11 +24,6 @@ OSTF 5.4.0 的发行样例名为 `01-song.ostfl.json`。Lite 阅读器必须继�
 
 要采用新扩展名，只需重命名独立 Lite 文件，无需重新序列化。字节、SHA-256 和展开规则均相同。如有路径引用，请相应更新。打开已有文件时应保留原名，除非用户要求重命名或另存副本。
 
-<a id="トラックのフリーズと解除developの追加仕様"></a>
-## track 的冷却和解除(开发的额外规格)
-
-在 Production Session 中保存 track 的冷冻状态,保持原始播放和录音,将播放输入转换为排序的音频。解除后,将返回原始 track 处理。保存形式、操作和兼容性[特拉克的冷冻特征](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/spec/6.0/TRACK_FREEZE_DRAFT.md)请参见。
-
 <a id="適用する規則"></a>
 ## 适用规则
 

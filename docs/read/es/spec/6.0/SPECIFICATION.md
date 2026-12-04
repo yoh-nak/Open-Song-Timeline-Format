@@ -24,11 +24,6 @@ La edición OSTF 5.4.0 incluye `01-song.ostfl.json`. Los lectores Lite deben ace
 
 Para adoptar la nueva extensión basta con renombrar el archivo Lite independiente. Se conservan los bytes, el SHA-256 y las reglas de expansión. Actualiza las referencias a su ruta. Al abrir un archivo existente se conserva su nombre hasta que el usuario pida renombrarlo o guardar una copia.
 
-<a id="トラックのフリーズと解除developの追加仕様"></a>
-## Frío y desactivación de track (specificaciones adicionales para el desarrollo)
-
-En la Sesión de Producción, guardar el estado de congelación de track y mantener el juego original y la grabación, y cambiar la entrada de reproducción a un sonido renderizado. Desactivando, vuelve a la pista original. Forma de conservación, operación y compatibilidad.[Los fríos de la pista.](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/spec/6.0/TRACK_FREEZE_DRAFT.md)Por favor vea.
-
 <a id="適用する規則"></a>
 ## Reglas aplicables
 

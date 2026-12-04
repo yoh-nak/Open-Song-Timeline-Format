@@ -402,13 +402,20 @@ def main():
     parser.add_argument(
         "--pending", type=Path, help="Save missing segments to this JSON file"
     )
+    parser.add_argument(
+        "--pending-by-source", type=Path, help="In collect mode, record missing segment counts by file and target language"
+    )
     args = parser.parse_args()
+    if args.pending_by_source and args.action != "collect":
+        parser.error("--pending-by-source requires collect")
     catalog = {}
     for lang in LANGUAGES:
         path = args.catalog / f"{lang}.json"
         catalog[lang] = json.loads(read(path)) if path.exists() else {}
     reader = Reader(sources(), catalog)
     pages = {}
+    all_needed = set()
+    by_source = {}
     for source in sorted(reader.sources - HANDWRITTEN):
         if args.only and not source.as_posix().startswith(tuple(args.only)):
             continue
@@ -417,6 +424,15 @@ def main():
                 pages.update(render_history(reader, lang))
             else:
                 pages[edition(source, lang)] = reader.render(source, lang)
+        if args.pending_by_source:
+            counts = Counter(lang for _, lang, key in reader.needed if key not in catalog[lang])
+            if counts:
+                by_source[source.as_posix()] = dict(sorted(counts.items()))
+            all_needed.update(reader.needed)
+            reader.needed.clear()
+    if args.pending_by_source:
+        reader.needed.update(all_needed)
+        put(args.pending_by_source, (json.dumps(by_source, ensure_ascii=False, indent=2) + "\n").encode())
     pending = sorted(row for row in reader.needed if row[2] not in catalog[row[1]])
     print(f"{len(reader.needed)} translation segments; {len(pending)} missing.")
     if args.action == "collect":
