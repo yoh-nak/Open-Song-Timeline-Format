@@ -79,10 +79,11 @@ def output_schema(method, version, channels, max_windows=None, *, input_properti
         schema = object_schema(result)
         if "includeStereoSimilarity" in input_properties:
             schema["properties"]["stereoSimilarity"] = {"type": ["number", "null"], "minimum": -1, "maximum": 1}
-        if "includeMidSideRms" in input_properties:
-            schema["properties"]["midSideRms"] = {
-                "anyOf": [object_schema({"midLinear": amplitude, "sideLinear": amplitude}), {"type": "null"}],
-            }
+        for option, field in (("includeMidSideRms", "midSideRms"), ("includeMidSidePeak", "midSidePeak")):
+            if option in input_properties:
+                schema["properties"][field] = {
+                    "anyOf": [object_schema({"midLinear": amplitude, "sideLinear": amplitude}), {"type": "null"}],
+                }
         schema["properties"].update({
             "startFrame": {"type": "integer", "minimum": 0},
             "sourceFrames": {"type": "integer", "minimum": 0},

@@ -878,6 +878,31 @@ Left       Right      Exact average     Written mono sample
 
 El RMS de Mid es 1/65536 en amplitud lineal. El RMS del WAV mono es 1/32768 porque la mezcla redondea los empates alejándose de cero. Usa el RMS del canal mono para medir el archivo escrito.
 
+<a id="measure-mid-and-side-peaks-in-a-wav"></a>
+### Medir los picos de Mid y Side en un WAV
+
+Usa los picos para detectar amplitudes breves y altas en el promedio de los canales o en su diferencia. Un impulso breve puede tener un pico alto y un RMS bajo en el mismo intervalo.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 0 3 --include-mid-side-peak --include-mid-side-rms
+```
+
+```text
+Frame    Left     Right       Mid amplitude    Side amplitude
+  0      8192      8192           0.25               0
+  1      4096     -4096           0                  0.125
+  2         0         0           0                  0
+Peak                              0.25               0.125
+```
+
+El resultado opcional midSidePeak devuelve la mayor amplitud lineal absoluta de cada componente en el intervalo solicitado, antes del redondeo a PCM16. Los dos picos pueden ocurrir en tramas distintas. Un intervalo estéreo silencioso o vacío devuelve dos ceros. Una entrada mono devuelve null.
+
+La siguiente solicitud JSON local pide los picos y el RMS. Usa los mismos argumentos con la herramienta de inspección MCP si su esquema de entrada incluye la opción.
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":3,"includeMidSidePeak":true,"includeMidSideRms":true}}
+```
+
 <a id="center-a-wav-around-zero"></a>
 ### Centrar un WAV en cero
 

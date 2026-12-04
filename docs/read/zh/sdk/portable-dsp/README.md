@@ -878,6 +878,31 @@ Left       Right      Exact average     Written mono sample
 
 Mid RMS 的线性振幅为 1/65536。混成单声道时，中点值向远离零的方向舍入，因此写出的 WAV 的 RMS 为 1/32768。用单声道的 RMS 测量写出的文件。
 
+<a id="measure-mid-and-side-peaks-in-a-wav"></a>
+### 测量 WAV 的 Mid 和 Side 峰值
+
+峰值可用于检测左右声道的平均信号或差值信号中短暂出现的高振幅。同一区间内，短脉冲的峰值可能很高，而 RMS 较低。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 0 3 --include-mid-side-peak --include-mid-side-rms
+```
+
+```text
+Frame    Left     Right       Mid amplitude    Side amplitude
+  0      8192      8192           0.25               0
+  1      4096     -4096           0                  0.125
+  2         0         0           0                  0
+Peak                              0.25               0.125
+```
+
+可选结果 midSidePeak 返回所选区间内各分量在舍入为 PCM16 之前的最大绝对线性振幅。两个峰值可能出现在不同帧。静音或空的立体声区间返回两个零。单声道输入返回 null。
+
+以下本地 JSON 请求同时获取峰值和 RMS。如果 MCP 检查工具的输入架构中列出了该选项，可使用相同的参数。
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":3,"includeMidSidePeak":true,"includeMidSideRms":true}}
+```
+
 <a id="center-a-wav-around-zero"></a>
 ### 校正 WAV 的直流偏移
 

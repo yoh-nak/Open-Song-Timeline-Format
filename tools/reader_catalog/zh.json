@@ -1,4 +1,8 @@
 {
+  "Measure mid and side peaks in a WAV": "测量 WAV 的 Mid 和 Side 峰值",
+  "Use peak levels to find brief high amplitudes in the average of the channels or in the difference between them. A short impulse can have a high peak and a low RMS over the same range.": "峰值可用于检测左右声道的平均信号或差值信号中短暂出现的高振幅。同一区间内，短脉冲的峰值可能很高，而 RMS 较低。",
+  "The optional midSidePeak result gives the largest absolute linear amplitude for each component across the requested range, before PCM16 rounding. The two peaks can occur in different frames. Silent and empty stereo ranges return two zeros. Mono input returns null.": "可选结果 midSidePeak 返回所选区间内各分量在舍入为 PCM16 之前的最大绝对线性振幅。两个峰值可能出现在不同帧。静音或空的立体声区间返回两个零。单声道输入返回 null。",
+  "The following local JSON request asks for both peaks and RMS. Use the same arguments with the MCP inspection tool when its input schema lists the option.": "以下本地 JSON 请求同时获取峰值和 RMS。如果 MCP 检查工具的输入架构中列出了该选项，可使用相同的参数。",
   "Compare Mid with the written mono WAV": "比较 Mid 与写出的单声道 WAV",
   "Inspect the original with the local MCP connection, downmix it, then use the returned file name to inspect the written mono WAV.": "通过本地 MCP 连接检查原文件，再将其混成单声道，并用返回的文件名检查写出的单声道 WAV。",
   "The Mid RMS is 1/65536 in linear amplitude. The mono WAV has RMS 1/32768 because downmix rounds half ties away from zero. Use the mono channel's RMS to measure the written file.": "Mid RMS 的线性振幅为 1/65536。混成单声道时，中点值向远离零的方向舍入，因此写出的 WAV 的 RMS 为 1/32768。用单声道的 RMS 测量写出的文件。",

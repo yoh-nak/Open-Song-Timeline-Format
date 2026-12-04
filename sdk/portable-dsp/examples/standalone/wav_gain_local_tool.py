@@ -16,6 +16,7 @@ INSPECTION_FLAGS = {
     "includePcm16Limits": ("--include-pcm16-limits", "Count samples at each PCM16 limit for each channel."),
     "includeStereoSimilarity": ("--include-stereo-similarity", "Compare aligned stereo samples over the measured range."),
     "includeMidSideRms": ("--include-mid-side-rms", "Measure stereo half-sum and half-difference RMS before rounding."),
+    "includeMidSidePeak": ("--include-mid-side-peak", "Measure stereo half-sum and half-difference peaks before rounding."),
 }
 
 

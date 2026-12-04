@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAVのMid/Sideピークを測る
+
+developの92d522fbから、CLIの `--include-mid-side-peak` とローカルJSON・stdio MCPの `includeMidSidePeak` を追加した。指定範囲内で、PCM16への丸め前のMidとSideそれぞれの最大絶対振幅を返す。無音・空のステレオ範囲は両方ゼロ、モノラルでは `null`。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-mid-and-side-peaks-in-a-wav)
+
+Windowsで単発のピーク、半刻み、PCM16の端点を含む独立参照の6条件に一致した。独立CTest 2件、MCP試験と4言語ガイド例の実行が通過した。次はUbuntuで確認し、`wav_gain.cpp` でMidとSideのピークが最初に現れるファイル先頭基準のフレーム番号を返すオプションを追加する。正式リリースは保留。
+
 ## 丸め前のMidと書き出したモノラルWAVを比較する
 
 developの82bf154fから、左右の平均がPCM16の半刻みに来る3フレームをMCPで検査・モノラル化・再検査する例を追加した。Windowsで丸め前のMid RMSが `1/65536`、書き出したPCMが `[1, -1, -1]`、そのRMSが `1/32768` になった。独立MCP試験と4言語の掲載例が通過した。 [処理前後の例](../sdk/portable-dsp/README.md#compare-mid-with-the-written-mono-wav)

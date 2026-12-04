@@ -839,6 +839,30 @@ Left       Right      Exact average     Written mono sample
 
 The Mid RMS is 1/65536 in linear amplitude. The mono WAV has RMS 1/32768 because downmix rounds half ties away from zero. Use the mono channel's RMS to measure the written file.
 
+### Measure mid and side peaks in a WAV
+
+Use peak levels to find brief high amplitudes in the average of the channels or in the difference between them. A short impulse can have a high peak and a low RMS over the same range.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 0 3 --include-mid-side-peak --include-mid-side-rms
+```
+
+```text
+Frame    Left     Right       Mid amplitude    Side amplitude
+  0      8192      8192           0.25               0
+  1      4096     -4096           0                  0.125
+  2         0         0           0                  0
+Peak                              0.25               0.125
+```
+
+The optional midSidePeak result gives the largest absolute linear amplitude for each component across the requested range, before PCM16 rounding. The two peaks can occur in different frames. Silent and empty stereo ranges return two zeros. Mono input returns null.
+
+The following local JSON request asks for both peaks and RMS. Use the same arguments with the MCP inspection tool when its input schema lists the option.
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":3,"includeMidSidePeak":true,"includeMidSideRms":true}}
+```
+
 ### Center a WAV around zero
 
 Subtract each channel's mean to correct a constant DC offset in a mono or stereo PCM16 WAV. The command writes a new file with the original sample rate and frame count.

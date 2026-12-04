@@ -391,6 +391,8 @@ CLI・ローカルJSON・stdio MCPのWAV検査では、指定範囲の左右PCM1
 
 CLI・ローカルJSON・stdio MCPのWAV検査では、左右の和と差を半分にしたMid/SideのRMSも取得できる。Windowsで、丸め前の半刻み、フルスケール近傍、無音、空範囲、モノラルと範囲指定を検証した。 [Mid/Side RMS](../sdk/portable-dsp/README.md#measure-mid-and-side-rms-in-a-wav)
 
+Mid/Sideの最大絶対振幅もCLI・ローカルJSON・stdio MCPで取得できる。Windowsで独立参照の単発ピーク、フルスケール、半刻み、無音、空範囲を照合した。 [Mid/Sideピーク](../sdk/portable-dsp/README.md#measure-mid-and-side-peaks-in-a-wav)
+
 MCPの連携例では、半刻みのMid RMSとモノラル書き出し後のRMSを比較できる。WindowsでPCMの丸めとRMSを照合し、4言語の例を実行した。 [書き出し前後の比較](../sdk/portable-dsp/README.md#compare-mid-with-the-written-mono-wav)
 
 MCPで左右を測定し、指定したチャンネルを反転してモノラル化すると、補正前後の測定値と出力PCMを比較できる。Windowsで独立試験と4言語の掲載例を実行した。 [極性補正の例](../sdk/portable-dsp/README.md#verify-a-polarity-correction-before-mixing-to-mono)

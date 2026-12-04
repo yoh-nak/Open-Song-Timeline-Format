@@ -1,4 +1,8 @@
 {
+  "Measure mid and side peaks in a WAV": "WAVのMid/Sideピークを測る",
+  "Use peak levels to find brief high amplitudes in the average of the channels or in the difference between them. A short impulse can have a high peak and a low RMS over the same range.": "左右の平均であるMidと、左右の差に由来するSideに、一瞬だけ大きな振幅があるかを調べます。短い音では、同じ区間でピークが高くてもRMSが低いことがあります。",
+  "The optional midSidePeak result gives the largest absolute linear amplitude for each component across the requested range, before PCM16 rounding. The two peaks can occur in different frames. Silent and empty stereo ranges return two zeros. Mono input returns null.": "オプション結果の midSidePeak は、PCM16へ丸める前の指定範囲から、MidとSideそれぞれの線形振幅の絶対値の最大を返します。2つのピークが出るフレームは別々の場合があります。ステレオの無音または空範囲では両方ゼロ、モノラル入力では null を返します。",
+  "The following local JSON request asks for both peaks and RMS. Use the same arguments with the MCP inspection tool when its input schema lists the option.": "次のローカルJSONリクエストでは、ピークとRMSを同時に取得します。MCPの検査ツールにこのオプションが表示されていれば、同じ引数を使えます。",
   "Compare Mid with the written mono WAV": "Midと書き出したモノラルWAVを比較する",
   "Inspect the original with the local MCP connection, downmix it, then use the returned file name to inspect the written mono WAV.": "ローカルMCPで原本を検査してモノラル化し、返されたファイル名を使って、書き出されたモノラルWAVを検査します。",
   "The Mid RMS is 1/65536 in linear amplitude. The mono WAV has RMS 1/32768 because downmix rounds half ties away from zero. Use the mono channel's RMS to measure the written file.": "MidのRMSは線形振幅で1/65536です。モノラル化では中間値をゼロから遠い整数に丸めるため、書き出したWAVのRMSは1/32768になります。書き出した音声は、モノラルチャンネルのRMSで確認します。",

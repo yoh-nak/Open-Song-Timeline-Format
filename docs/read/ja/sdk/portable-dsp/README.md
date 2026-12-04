@@ -878,6 +878,31 @@ Left       Right      Exact average     Written mono sample
 
 MidのRMSは線形振幅で1/65536です。モノラル化では中間値をゼロから遠い整数に丸めるため、書き出したWAVのRMSは1/32768になります。書き出した音声は、モノラルチャンネルのRMSで確認します。
 
+<a id="measure-mid-and-side-peaks-in-a-wav"></a>
+### WAVのMid/Sideピークを測る
+
+左右の平均であるMidと、左右の差に由来するSideに、一瞬だけ大きな振幅があるかを調べます。短い音では、同じ区間でピークが高くてもRMSが低いことがあります。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 0 3 --include-mid-side-peak --include-mid-side-rms
+```
+
+```text
+Frame    Left     Right       Mid amplitude    Side amplitude
+  0      8192      8192           0.25               0
+  1      4096     -4096           0                  0.125
+  2         0         0           0                  0
+Peak                              0.25               0.125
+```
+
+オプション結果の midSidePeak は、PCM16へ丸める前の指定範囲から、MidとSideそれぞれの線形振幅の絶対値の最大を返します。2つのピークが出るフレームは別々の場合があります。ステレオの無音または空範囲では両方ゼロ、モノラル入力では null を返します。
+
+次のローカルJSONリクエストでは、ピークとRMSを同時に取得します。MCPの検査ツールにこのオプションが表示されていれば、同じ引数を使えます。
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":3,"includeMidSidePeak":true,"includeMidSideRms":true}}
+```
+
 <a id="center-a-wav-around-zero"></a>
 ### WAVのDCオフセットを補正する
 
