@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: MIT
 import math
+import json
 from pathlib import Path
 import struct
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -63,6 +65,15 @@ class LowPassWavTests(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             process_low_pass_wav(library_path, self.source, self.destination, cutoff_hz=12000)
         self.assertEqual(self.destination.read_bytes(), saved)
+
+    def test_cli_descriptor_without_a_wav_or_library(self):
+        command = [sys.executable, Path(__file__).with_name("portable_dsp_low_pass_wav.py"), "--describe"]
+        descriptor = json.loads(subprocess.check_output(command, cwd=self.root))
+        self.assertEqual(list(self.root.iterdir()), [])
+        self.assertEqual(descriptor["name"], "portable_dsp_wav_low_pass")
+        self.assertEqual(descriptor["backend"], {"abiVersion": 1, "requires": "one-pole-low-pass"})
+        self.assertEqual(descriptor["inputSchema"]["properties"]["cutoffHz"]["exclusiveMinimum"], 0)
+        self.assertEqual(descriptor["outputSchema"]["properties"]["tailFrames"]["const"], 0)
 
 
 if __name__ == "__main__":

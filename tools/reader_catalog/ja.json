@@ -1,4 +1,8 @@
 {
+  "Discover and apply the WAV low-pass over MCP": "MCPでWAVローパスを発見して使う",
+  "Use --describe to read the PCM16 low-pass request and output schemas without opening a WAV. cutoffHz is required and must be below half the source sample rate when processing.": "--describe を使うと、WAVを開かずにPCM16ローパスのリクエストと出力のスキーマを取得できます。cutoffHz は必須で、処理時には入力のサンプルレートの半分未満にします。",
+  "Use the same local MCP server as the delay example. It lists portable_dsp_wav_low_pass when the configured library has the C low-pass functions. A library that supports the delay still lists portable_dsp_wav_delay.": "ディレイの例と同じローカルMCPサーバーを使います。指定したライブラリにCのローパス関数がある場合は portable_dsp_wav_low_pass が一覧に出ます。ディレイ対応のライブラリでは portable_dsp_wav_delay を使えます。",
+  "Put the example input in the server's audio directory. The result gives the output file name and its frame counts.": "例の入力WAVをサーバーの音声フォルダーに置きます。結果には出力ファイル名とフレーム数が含まれます。",
   "Apply a low-pass to a PCM16 WAV": "PCM16 WAVにローパスフィルターをかける",
   "The offline low-pass example reads mono or stereo PCM16 in blocks, keeps a single filter instance for the file and writes a new WAV. The cutoff is in hertz, and the block length is in frames. The output keeps the input's sample rate, channel count and number of frames.": "このオフライン例はモノラルまたはステレオのPCM16をブロックに分けて読み、ファイル全体を1つのフィルターで処理して新しいWAVを書き出します。カットオフの単位はHz、ブロック長の単位はフレームです。サンプルレート、チャンネル数、フレーム数を保ちます。",
   "The WAV writer rounds to the nearest PCM16 integer with ties away from zero, using the same output handling as the delay example. The JSON report includes the cutoff and frame counts. Choose an unused destination.": "WAVは最も近いPCM16整数に丸め、端数がちょうど半分ならゼロから離れる方向に丸めます。出力の扱いはディレイの例と共通です。JSONの結果にはカットオフとフレーム数が含まれます。未使用の出力先を指定してください。",

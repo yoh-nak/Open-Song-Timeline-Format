@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Expose the independent Portable DSP WAV delay through local MCP stdio."""
+"""Expose independent Portable DSP PCM16 processors through local MCP stdio."""
 
 import argparse
 import asyncio
@@ -15,7 +15,9 @@ from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
 from portable_dsp_delay import FixedDelay
-from portable_dsp_delay_wav import DEFAULT_BLOCK_FRAMES, describe_delay_wav, process_delay_wav
+from portable_dsp_delay_wav import describe_delay_wav, process_delay_wav
+from portable_dsp_low_pass_wav import describe_low_pass_wav, process_low_pass_wav
+from portable_dsp_native import load_library
 
 
 def audio_name(name):
@@ -35,17 +37,29 @@ def error_result(code):
                                 structuredContent=payload, isError=True)
 
 
-async def serve(library, directory):
-    descriptor = describe_delay_wav()
+def available_operations(library):
+    with FixedDelay(library, sample_rate_hz=48000, max_block_frames=1, channels=1, delay_frames=1):
+        pass
+    operations = [(describe_delay_wav(), process_delay_wav, {
+        "delay_frames": "delayFrames", "block_frames": "blockFrames", "include_tail": "includeTail",
+    })]
+    backend = load_library(library)
+    if all(hasattr(backend, f"portable_dsp_c_low_pass_{name}") for name in ("create", "process", "reset", "destroy")):
+        operations.append((describe_low_pass_wav(), process_low_pass_wav, {
+            "cutoff_hz": "cutoffHz", "block_frames": "blockFrames",
+        }))
+    return operations
+
+
+def describe_tool(descriptor):
     schema = descriptor["inputSchema"]
     for key in ("source", "destination"):
         schema["properties"][key]["description"] = "WAV file name in the configured audio directory."
-    validation = Draft202012Validator(schema)
     artifact = {
         "type": "object", "required": ["name", "mediaType"], "additionalProperties": False,
         "properties": {"name": {"type": "string", "minLength": 1}, "mediaType": {"const": "audio/wav"}},
     }
-    tool = types.Tool(
+    return types.Tool(
         name=descriptor["name"],
         description=descriptor["description"],
         inputSchema=schema,
@@ -58,16 +72,23 @@ async def serve(library, directory):
         ),
     )
 
+
+async def serve(library, directory):
+    tools = {}
+    for descriptor, processor, parameters in available_operations(library):
+        tool = describe_tool(descriptor)
+        tools[tool.name] = (tool, processor, parameters, Draft202012Validator(tool.inputSchema))
     server = Server("portable-dsp-wav-delay")
 
     @server.list_tools()
     async def list_tools():
-        return [tool]
+        return [entry[0] for entry in tools.values()]
 
     @server.call_tool(validate_input=False)
     async def call_tool(name, arguments):
-        if name != tool.name:
+        if name not in tools:
             return error_result("unknown_tool")
+        tool, processor, parameters, validation = tools[name]
         if not validation.is_valid(arguments):
             return error_result("invalid_request")
         if not all(audio_name(arguments[key]) for key in ("source", "destination")):
@@ -81,11 +102,11 @@ async def serve(library, directory):
                 return error_result("input_open")
             if os.path.lexists(destination):
                 return error_result("output_open")
-            result = await asyncio.to_thread(
-                process_delay_wav, library, source, destination,
-                delay_frames=arguments["delayFrames"], block_frames=arguments.get("blockFrames", DEFAULT_BLOCK_FRAMES),
-                include_tail=arguments.get("includeTail", False),
-            )
+            options = {
+                key: arguments[field] if field in arguments else tool.inputSchema["properties"][field]["default"]
+                for key, field in parameters.items()
+            }
+            result = await asyncio.to_thread(processor, library, source, destination, **options)
         except FileExistsError:
             return error_result("output_open")
         except (EOFError, wave.Error):
@@ -112,8 +133,6 @@ def main():
         directory = options.audio_directory.resolve(strict=True)
         if not directory.is_dir():
             raise NotADirectoryError("Expected an existing audio directory.")
-        with FixedDelay(library, sample_rate_hz=48000, max_block_frames=1, channels=1, delay_frames=1):
-            pass
         asyncio.run(serve(library, directory))
     except (OSError, RuntimeError, ValueError, MemoryError) as error:
         print(error, file=sys.stderr)

@@ -323,6 +323,23 @@ Right output           0           0          0
 
 Al escribir el WAV, cada muestra se redondea al entero PCM16 más cercano, alejándose de cero en caso de empate, con el mismo manejo de salida que el ejemplo de retardo. El informe JSON incluye el corte y el recuento de tramas. Elige un destino nuevo.
 
+<a id="discover-and-apply-the-wav-low-pass-over-mcp"></a>
+#### Descubrir y aplicar el filtro paso bajo por MCP
+
+Usa --describe para leer los esquemas de solicitud y salida del filtro PCM16 sin abrir un WAV. cutoffHz es obligatorio y debe ser menor que la mitad de la frecuencia de muestreo de origen al procesar.
+
+```sh
+python examples/c-api/portable_dsp_low_pass_wav.py --describe
+```
+
+Usa el mismo servidor MCP local que en el ejemplo de retardo. Enumera portable_dsp_wav_low_pass cuando la biblioteca configurada incluye las funciones C del filtro. Una biblioteca con retardo sigue ofreciendo portable_dsp_wav_delay.
+
+```json
+{"name":"portable_dsp_wav_low_pass","arguments":{"source":"filter-input.wav","destination":"filtered.wav","cutoffHz":12000,"blockFrames":2}}
+```
+
+Coloca el WAV del ejemplo en el directorio de audio del servidor. El resultado indica el nombre del archivo de salida y sus recuentos de tramas.
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## Aplicar ganancia a un archivo WAV
 

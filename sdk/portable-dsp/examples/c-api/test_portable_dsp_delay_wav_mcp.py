@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Probe the WAV delay adapter through its JSON-RPC stdio interface."""
 
+import argparse
 import asyncio
 import json
 from pathlib import Path
@@ -13,7 +14,7 @@ import wave
 from jsonschema import Draft202012Validator
 
 
-async def check(library, directory):
+async def check(library, directory, *, delay_only):
     source = directory / "source.wav"
     samples = (-32768, 32767, 16384, -1200, 1, -1)
     with wave.open(str(source), "wb") as audio:
@@ -44,8 +45,12 @@ async def check(library, directory):
                                          "clientInfo": {"name": "independent-probe", "version": "1"}})
         assert "tools" in init["capabilities"]
         await call("notifications/initialized", {}, notification=True)
-        tool, = (await call("tools/list", {}))["tools"]
-        assert tool["name"] == "portable_dsp_wav_delay"
+        tools = {item["name"]: item for item in (await call("tools/list", {}))["tools"]}
+        expected_tools = {"portable_dsp_wav_delay"}
+        if not delay_only:
+            expected_tools.add("portable_dsp_wav_low_pass")
+        assert tools.keys() == expected_tools
+        tool = tools["portable_dsp_wav_delay"]
         assert tool["inputSchema"]["properties"]["blockFrames"]["default"] == 4096
         params = {"source": source.name, "destination": "出力.wav", "delayFrames": 2,
                   "blockFrames": 2, "includeTail": True}
@@ -72,8 +77,27 @@ async def check(library, directory):
         ):
             rejected = await call("tools/call", {"name": tool["name"], "arguments": params | overrides})
             assert rejected.get("isError") and rejected["structuredContent"] == {"errorVersion": 1, "code": code}
+        expected_files = {source.name, destination.name}
+        if not delay_only:
+            filtered = directory / "filtered.wav"
+            cut = tools["portable_dsp_wav_low_pass"]
+            ingress = {"source": source.name, "destination": filtered.name, "cutoffHz": 12000, "blockFrames": 2}
+            Draft202012Validator(cut["inputSchema"]).validate(ingress)
+            response = await call("tools/call", {"name": cut["name"], "arguments": ingress})
+            assert not response.get("isError"), response
+            payload = response["structuredContent"]
+            Draft202012Validator(cut["outputSchema"]).validate(payload)
+            assert payload["audioResult"] == {"sampleRateHz": 48000, "channels": 2, "sourceFrames": 3,
+                                              "outputFrames": 3, "cutoffHz": 12000, "tailFrames": 0}
+            with wave.open(str(filtered), "rb") as audio:
+                assert struct.unpack("=6h", audio.readframes(3)) == (-23988, 23987, 5566, 5549, 1492, 1486)
+            bad = await call("tools/call", {
+                "name": cut["name"], "arguments": ingress | {"destination": "bad.wav", "cutoffHz": 24000},
+            })
+            assert bad.get("isError") and bad["structuredContent"]["code"] == "invalid_input"
+            expected_files.add(filtered.name)
         assert source.read_bytes() == original and destination.read_bytes() == written
-        assert {entry.name for entry in directory.iterdir()} == {source.name, destination.name}
+        assert {entry.name for entry in directory.iterdir()} == expected_files
     finally:
         server.stdin.close()
         _, errors = await asyncio.wait_for(server.communicate(), timeout=10)
@@ -101,11 +125,18 @@ def check_chain(library, inspect_adapter, wav_tool, directory):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (2, 4):
-        raise SystemExit(f"Usage: {sys.argv[0]} SHARED_LIBRARY [INSPECT_ADAPTER WAV_TOOL]")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("library", type=Path)
+    parser.add_argument("inspect_adapter", type=Path, nargs="?")
+    parser.add_argument("wav_tool", type=Path, nargs="?")
+    parser.add_argument("--delay-only", action="store_true")
+    options = parser.parse_args()
+    if (options.inspect_adapter is None) != (options.wav_tool is None):
+        parser.error("Supply the inspector adapter and executable together.")
     with tempfile.TemporaryDirectory() as folder:
-        library = Path(sys.argv[1]).resolve(strict=True)
+        library = options.library.resolve(strict=True)
         directory = Path(folder)
-        asyncio.run(check(library, directory))
-        if len(sys.argv) == 4:
-            check_chain(library, Path(sys.argv[2]).resolve(strict=True), Path(sys.argv[3]).resolve(strict=True), directory)
+        asyncio.run(check(library, directory, delay_only=options.delay_only))
+        if options.inspect_adapter is not None:
+            check_chain(library, options.inspect_adapter.resolve(strict=True),
+                        options.wav_tool.resolve(strict=True), directory)

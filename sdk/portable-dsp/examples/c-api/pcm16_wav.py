@@ -14,6 +14,33 @@ import wave
 DEFAULT_BLOCK_FRAMES = 4096
 
 
+def describe_pcm16_wav(name, description, backend, *, required, optional, output):
+    positive = {"type": "integer", "minimum": 1}
+    frame_count = {"type": "integer", "minimum": 0}
+    result = {
+        "sampleRateHz": positive, "channels": {"enum": [1, 2]},
+        "sourceFrames": frame_count, "outputFrames": frame_count,
+        "tailFrames": frame_count,
+    } | output
+    return {
+        "descriptorVersion": 1, "name": name, "description": description, "backend": backend,
+        "audio": {"mediaType": "audio/wav", "sampleFormat": "pcm16", "channels": [1, 2]},
+        "inputSchema": {
+            "type": "object", "required": ["source", "destination", *required], "additionalProperties": False,
+            "properties": {
+                "source": {"type": "string", "minLength": 1, "description": "Input PCM16 WAV path."},
+                "destination": {"type": "string", "minLength": 1, "description": "Unused output WAV path."},
+                "blockFrames": positive | {
+                    "default": DEFAULT_BLOCK_FRAMES, "description": "Maximum processing block in whole audio frames.",
+                },
+            } | required | optional,
+        },
+        "outputSchema": {
+            "type": "object", "required": list(result), "additionalProperties": False, "properties": result,
+        },
+    }
+
+
 def process_pcm16_wav(source, destination, *, prepare, block_frames, requested_tail_frames=0):
     block_frames = operator.index(block_frames)
     if block_frames <= 0:

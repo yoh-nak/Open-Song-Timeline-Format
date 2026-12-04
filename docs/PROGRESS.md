@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAVのローパス処理をローカルMCPで公開する
+
+developの4c2222d8から、PCM16ローパスの機能記述を追加し、対応するC関数のあるライブラリを指定すると既存のローカルMCPから使えるようにした。WindowsでWAV試験10件、独立MCP試験、4言語の掲載例を実行した。ローパスの発見、出力PCM、ナイキスト周波数での拒否、ディレイのみを提供する従来のDLLでの起動と処理を確認した。 [4言語ガイド](../sdk/portable-dsp/README.md#discover-and-apply-the-wav-low-pass-over-mcp)
+
+次はUbuntuで確認し、`sdk/portable-dsp/examples/c-api/portable_dsp_delay_inspect_mcp.py` にローパスの連携例を追加する。出力ファイルを既存のWAV区間比較に渡し、処理前後のピークとRMSを取得する。Windowsの既存CLIでは、掲載例の左ピークが区間順に `[32767,32768]/32768` から `[23987,22266]/32768` になることを確認した。正式リリースは保留。
+
 ## PCM16 WAVを小さなブロックでローパス処理する
 
 developのd9ca1ebdから、インストール済みのCライブラリを使い、PCM16 WAVをローパス処理して新しいWAVに書き出すPython例を追加した。ディレイとWAV入出力を共有する。WindowsでローパスWAV試験4件、ディレイWAV試験5件、MCP連携、4言語の掲載例が通過した。1・2・3フレームのどの区切り方でも出力PCMが一致し、端数が半分の場合の丸めも照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-wav)

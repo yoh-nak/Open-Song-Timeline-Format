@@ -323,6 +323,23 @@ Right output           0           0          0
 
 WAVは最も近いPCM16整数に丸め、端数がちょうど半分ならゼロから離れる方向に丸めます。出力の扱いはディレイの例と共通です。JSONの結果にはカットオフとフレーム数が含まれます。未使用の出力先を指定してください。
 
+<a id="discover-and-apply-the-wav-low-pass-over-mcp"></a>
+#### MCPでWAVローパスを発見して使う
+
+--describe を使うと、WAVを開かずにPCM16ローパスのリクエストと出力のスキーマを取得できます。cutoffHz は必須で、処理時には入力のサンプルレートの半分未満にします。
+
+```sh
+python examples/c-api/portable_dsp_low_pass_wav.py --describe
+```
+
+ディレイの例と同じローカルMCPサーバーを使います。指定したライブラリにCのローパス関数がある場合は portable_dsp_wav_low_pass が一覧に出ます。ディレイ対応のライブラリでは portable_dsp_wav_delay を使えます。
+
+```json
+{"name":"portable_dsp_wav_low_pass","arguments":{"source":"filter-input.wav","destination":"filtered.wav","cutoffHz":12000,"blockFrames":2}}
+```
+
+例の入力WAVをサーバーの音声フォルダーに置きます。結果には出力ファイル名とフレーム数が含まれます。
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## WAVファイルにゲインを適用する
 

@@ -323,6 +323,23 @@ Right output           0           0          0
 
 写入 WAV 时舍入到最接近的 PCM16 整数，中间值向远离零的方向舍入，输出处理与延迟示例相同。JSON 报告包含截止频率和帧数。请选择尚未使用的输出路径。
 
+<a id="discover-and-apply-the-wav-low-pass-over-mcp"></a>
+#### 通过 MCP 发现并应用 WAV 低通滤波
+
+使用 --describe 可在不打开 WAV 的情况下获取 PCM16 低通的请求和输出模式。cutoffHz 为必填项，处理时必须小于源文件采样率的一半。
+
+```sh
+python examples/c-api/portable_dsp_low_pass_wav.py --describe
+```
+
+沿用延迟示例中的本地 MCP 服务器。如果配置的库具备 C 低通函数，则会列出 portable_dsp_wav_low_pass。支持延迟的库仍会列出 portable_dsp_wav_delay。
+
+```json
+{"name":"portable_dsp_wav_low_pass","arguments":{"source":"filter-input.wav","destination":"filtered.wav","cutoffHz":12000,"blockFrames":2}}
+```
+
+将示例输入放入服务器的音频目录。结果包含输出文件名及其帧数。
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## 为 WAV 文件应用增益
 

@@ -304,6 +304,22 @@ Right output           0           0          0
 
 The WAV writer rounds to the nearest PCM16 integer with ties away from zero, using the same output handling as the delay example. The JSON report includes the cutoff and frame counts. Choose an unused destination.
 
+#### Discover and apply the WAV low-pass over MCP
+
+Use --describe to read the PCM16 low-pass request and output schemas without opening a WAV. cutoffHz is required and must be below half the source sample rate when processing.
+
+```sh
+python examples/c-api/portable_dsp_low_pass_wav.py --describe
+```
+
+Use the same local MCP server as the delay example. It lists portable_dsp_wav_low_pass when the configured library has the C low-pass functions. A library that supports the delay still lists portable_dsp_wav_delay.
+
+```json
+{"name":"portable_dsp_wav_low_pass","arguments":{"source":"filter-input.wav","destination":"filtered.wav","cutoffHz":12000,"blockFrames":2}}
+```
+
+Put the example input in the server's audio directory. The result gives the output file name and its frame counts.
+
 ## Apply gain to a WAV file
 
 The standalone example build also produces `portable_dsp_wav_gain`. Pass a source WAV, an unused output path and a linear gain. A gain of `0.5` halves the sample amplitude.

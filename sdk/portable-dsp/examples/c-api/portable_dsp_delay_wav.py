@@ -8,7 +8,7 @@ import operator
 import sys
 import wave
 
-from pcm16_wav import DEFAULT_BLOCK_FRAMES, process_pcm16_wav
+from pcm16_wav import DEFAULT_BLOCK_FRAMES, describe_pcm16_wav, process_pcm16_wav
 from portable_dsp_delay import FixedDelay
 from portable_dsp_native import ABI_VERSION
 
@@ -16,39 +16,14 @@ from portable_dsp_native import ABI_VERSION
 def describe_delay_wav():
     """Return the file operation's descriptor without loading a native library."""
     positive = {"type": "integer", "minimum": 1}
-    frame_count = {"type": "integer", "minimum": 0}
-    output = {
-        "sampleRateHz": positive,
-        "channels": {"enum": [1, 2]},
-        "sourceFrames": frame_count,
-        "outputFrames": frame_count,
-        "delayFrames": positive,
-        "tailFrames": frame_count,
-    }
-    return {
-        "descriptorVersion": 1,
-        "name": "portable_dsp_wav_delay",
-        "description": "Delay PCM16 samples and write a new WAV. Optionally keep the tail.",
-        "backend": {"abiVersion": ABI_VERSION, "requires": "fixed-delay"},
-        "audio": {"mediaType": "audio/wav", "sampleFormat": "pcm16", "channels": [1, 2]},
-        "inputSchema": {
-            "type": "object",
-            "required": ["source", "destination", "delayFrames"],
-            "additionalProperties": False,
-            "properties": {
-                "source": {"type": "string", "minLength": 1, "description": "Input PCM16 WAV path."},
-                "destination": {"type": "string", "minLength": 1, "description": "Unused output WAV path."},
-                "delayFrames": positive | {"description": "Fixed delay in whole audio frames."},
-                "blockFrames": positive | {
-                    "default": DEFAULT_BLOCK_FRAMES, "description": "Maximum processing block in whole audio frames.",
-                },
-                "includeTail": {"type": "boolean", "default": False, "description": "Append the delay tail for nonempty input."},
-            },
-        },
-        "outputSchema": {
-            "type": "object", "required": list(output), "additionalProperties": False, "properties": output,
-        },
-    }
+    return describe_pcm16_wav(
+        "portable_dsp_wav_delay", "Delay PCM16 samples and write a new WAV. Optionally keep the tail.",
+        {"abiVersion": ABI_VERSION, "requires": "fixed-delay"},
+        required={"delayFrames": positive | {"description": "Fixed delay in whole audio frames."}},
+        optional={"includeTail": {"type": "boolean", "default": False,
+                                   "description": "Append the delay tail for nonempty input."}},
+        output={"delayFrames": positive},
+    )
 
 
 def process_delay_wav(library_path, source, destination, *, delay_frames,

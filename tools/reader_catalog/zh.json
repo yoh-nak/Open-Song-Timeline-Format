@@ -1,4 +1,8 @@
 {
+  "Discover and apply the WAV low-pass over MCP": "通过 MCP 发现并应用 WAV 低通滤波",
+  "Use --describe to read the PCM16 low-pass request and output schemas without opening a WAV. cutoffHz is required and must be below half the source sample rate when processing.": "使用 --describe 可在不打开 WAV 的情况下获取 PCM16 低通的请求和输出模式。cutoffHz 为必填项，处理时必须小于源文件采样率的一半。",
+  "Use the same local MCP server as the delay example. It lists portable_dsp_wav_low_pass when the configured library has the C low-pass functions. A library that supports the delay still lists portable_dsp_wav_delay.": "沿用延迟示例中的本地 MCP 服务器。如果配置的库具备 C 低通函数，则会列出 portable_dsp_wav_low_pass。支持延迟的库仍会列出 portable_dsp_wav_delay。",
+  "Put the example input in the server's audio directory. The result gives the output file name and its frame counts.": "将示例输入放入服务器的音频目录。结果包含输出文件名及其帧数。",
   "Apply a low-pass to a PCM16 WAV": "对 PCM16 WAV 应用低通滤波",
   "The offline low-pass example reads mono or stereo PCM16 in blocks, keeps a single filter instance for the file and writes a new WAV. The cutoff is in hertz, and the block length is in frames. The output keeps the input's sample rate, channel count and number of frames.": "离线低通示例按块读取单声道或立体声 PCM16，使用同一个滤波器处理整个文件，并写入新的 WAV。截止频率单位为赫兹，块长度单位为帧。输出保留输入的采样率、声道数和帧数。",
   "The WAV writer rounds to the nearest PCM16 integer with ties away from zero, using the same output handling as the delay example. The JSON report includes the cutoff and frame counts. Choose an unused destination.": "写入 WAV 时舍入到最接近的 PCM16 整数，中间值向远离零的方向舍入，输出处理与延迟示例相同。JSON 报告包含截止频率和帧数。请选择尚未使用的输出路径。",
