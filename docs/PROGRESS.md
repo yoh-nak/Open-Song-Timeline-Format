@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 極性を補正してモノラル化の結果を比較する
+
+developのf74d509eから、MCPで左右を検査し、右の極性を明示的に反転し、再検査とモノラル化で確認する例を追加した。Windowsの独立クライアントで測定値が−1から1へ、モノラルPCMが `[0, 0, 0]` から `[8192, -4096, 0]` へ変わったことを確認した。4言語ガイドの掲載例も実行し、同じ結果を得た。 [極性補正の例](../sdk/portable-dsp/README.md#verify-a-polarity-correction-before-mixing-to-mono)
+
+左右の検査を含むf74d509eのUbuntu CIは通過した。次は極性補正の連携試験をUbuntuで確認し、`wav_gain.cpp` で左右の和と差を各々半分にした信号のRMSを返す検査を設計する。丸める前の線形振幅を対象とする。正式リリースは保留。 [左右の検査のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47294841063/job/144911741363)
+
 ## WAVの左右チャンネルを比較する
 
 developの6803721bから、WAV検査に `--include-stereo-similarity` を追加した。ローカルJSONとstdio MCPでは `includeStereoSimilarity` を指定する。同じフレームの左右サンプルから正規化内積を求め、測定範囲に対して1つの `stereoSimilarity` を返す。モノラル、片側無音、空範囲は `null`。DCオフセットを含むサンプル値で計算する。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-the-left-and-right-channels-of-a-wav)

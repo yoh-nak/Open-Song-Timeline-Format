@@ -791,6 +791,36 @@ Left samples       Right samples      stereoSimilarity
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":2,"includeStereoSimilarity":true}}
 ```
 
+<a id="verify-a-polarity-correction-before-mixing-to-mono"></a>
+#### モノラル化する前に極性の補正を確認する
+
+同じ信号を左右にコピーし、右だけを意図的に反転した例です。別の素材では録音時の設定や試聴をもとに、どちらの極性を反転するか判断します。
+
+```python
+import struct
+import wave
+
+with wave.open("opposed-pair.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<6h", 8192, -8192, -4096, 4096, 0, 0))
+```
+
+ローカルMCPで原本を検査し、右チャンネルを指定して反転してから、生成されたWAVを検査します。補正後のモノラル化にも、反転処理が返したファイル名を使います。
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"opposed-pair.wav","includeStereoSimilarity":true}}
+{"name":"portable_dsp_wav_invert_polarity","arguments":{"source":"opposed-pair.wav","destination":"aligned-pair.wav","sourceChannel":"right"}}
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"aligned-pair.wav","includeStereoSimilarity":true}}
+{"name":"portable_dsp_wav_downmix","arguments":{"source":"opposed-pair.wav","destination":"opposed-mono.wav"}}
+{"name":"portable_dsp_wav_downmix","arguments":{"source":"aligned-pair.wav","destination":"aligned-mono.wav"}}
+```
+
+```text
+Source WAV          stereoSimilarity   Mono WAV            PCM16 samples
+opposed-pair.wav           -1          opposed-mono.wav    [0, 0, 0]
+aligned-pair.wav            1          aligned-mono.wav    [8192, -4096, 0]
+```
+
 <a id="center-a-wav-around-zero"></a>
 ### WAVのDCオフセットを補正する
 

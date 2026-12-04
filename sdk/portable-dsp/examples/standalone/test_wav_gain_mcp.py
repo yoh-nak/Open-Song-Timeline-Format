@@ -348,6 +348,9 @@ async def check_protocol(executable, directory):
         await check_polarity_cancellation(
             process, directory, tools["portable_dsp_wav_invert_polarity"], tools["portable_dsp_wav_downmix"],
         )
+        await check_stereo_correction(
+            process, directory, inspection, tools["portable_dsp_wav_invert_polarity"], tools["portable_dsp_wav_downmix"],
+        )
         await check_stereo_join(process, directory, tools["portable_dsp_wav_join_stereo"], source, mono_names)
         await check_concatenation(process, directory, extraction, tools["portable_dsp_wav_concatenate"], source)
         await check_reverse(process, directory, tools["portable_dsp_wav_reverse"], source, mono_names)
@@ -907,6 +910,39 @@ async def check_polarity_cancellation(process, directory, invert_tool, downmix_t
     with wave.open(str(directory / payload["artifact"]["name"]), "rb") as audio:
         assert audio.getparams()[:4] == (1, 2, 48000, 3)
         assert audio.readframes(3) == struct.pack("<3h", 0, -1, 0)
+    assert source.read_bytes() == original
+
+
+async def check_stereo_correction(process, directory, inspect_tool, invert_tool, downmix_tool):
+    source = directory / "opposed-pair.wav"
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(struct.pack("<6h", 8192, -8192, -4096, 4096, 0, 0))
+    original = source.read_bytes()
+
+    async def call(tool, request_id, **arguments):
+        reply = await exchange(process, "tools/call", {"name": tool["name"], "arguments": arguments}, request_id)
+        assert not reply.get("isError")
+        result = reply["structuredContent"]
+        Draft202012Validator(tool["outputSchema"]).validate(result)
+        return result
+
+    before = await call(inspect_tool, 78, source=source.name, includeStereoSimilarity=True)
+    assert before["stereoSimilarity"] == -1
+    correction = await call(invert_tool, 79, source=source.name, destination="aligned-pair.wav", sourceChannel="right")
+    assert correction["audioResult"]["saturatedSamples"] == 0
+    aligned = correction["artifact"]["name"]
+    after = await call(inspect_tool, 80, source=aligned, includeStereoSimilarity=True)
+    assert after == before | {"stereoSimilarity": 1}
+    for request_id, name, destination, samples in (
+        (81, source.name, "opposed-mono.wav", (0, 0, 0)),
+        (82, aligned, "aligned-mono.wav", (8192, -4096, 0)),
+    ):
+        mixed = await call(downmix_tool, request_id, source=name, destination=destination)
+        assert mixed["audioResult"]["outputPeakLinear"] == max(map(abs, samples)) / 32768
+        with wave.open(str(directory / mixed["artifact"]["name"]), "rb") as audio:
+            assert audio.getparams()[:4] == (1, 2, 48000, len(samples))
+            assert audio.readframes(len(samples)) == struct.pack("<3h", *samples)
     assert source.read_bytes() == original
 
 

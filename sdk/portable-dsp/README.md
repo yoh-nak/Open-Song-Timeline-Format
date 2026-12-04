@@ -755,6 +755,35 @@ Send the following request to the local JSON adapter. Use the same arguments wit
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":2,"includeStereoSimilarity":true}}
 ```
 
+#### Verify a polarity correction before mixing to mono
+
+The example copies one signal to both channels and deliberately inverts the right one. Use the recording setup and an audition to decide which channel to invert on other material.
+
+```python
+import struct
+import wave
+
+with wave.open("opposed-pair.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<6h", 8192, -8192, -4096, 4096, 0, 0))
+```
+
+Using the local MCP connection, inspect the original, explicitly invert the right channel, then inspect the resulting file. The returned file name is also the source for the corrected mono mix.
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"opposed-pair.wav","includeStereoSimilarity":true}}
+{"name":"portable_dsp_wav_invert_polarity","arguments":{"source":"opposed-pair.wav","destination":"aligned-pair.wav","sourceChannel":"right"}}
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"aligned-pair.wav","includeStereoSimilarity":true}}
+{"name":"portable_dsp_wav_downmix","arguments":{"source":"opposed-pair.wav","destination":"opposed-mono.wav"}}
+{"name":"portable_dsp_wav_downmix","arguments":{"source":"aligned-pair.wav","destination":"aligned-mono.wav"}}
+```
+
+```text
+Source WAV          stereoSimilarity   Mono WAV            PCM16 samples
+opposed-pair.wav           -1          opposed-mono.wav    [0, 0, 0]
+aligned-pair.wav            1          aligned-mono.wav    [8192, -4096, 0]
+```
+
 ### Center a WAV around zero
 
 Subtract each channel's mean to correct a constant DC offset in a mono or stereo PCM16 WAV. The command writes a new file with the original sample rate and frame count.

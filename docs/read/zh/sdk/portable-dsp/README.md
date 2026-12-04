@@ -791,6 +791,36 @@ Left samples       Right samples      stereoSimilarity
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":2,"includeStereoSimilarity":true}}
 ```
 
+<a id="verify-a-polarity-correction-before-mixing-to-mono"></a>
+#### 混成单声道前验证极性修正
+
+此示例将同一信号复制到两个声道，并特意反转右声道。对其他素材，应根据录音设置和试听来决定反转哪个声道。
+
+```python
+import struct
+import wave
+
+with wave.open("opposed-pair.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<6h", 8192, -8192, -4096, 4096, 0, 0))
+```
+
+通过本地 MCP 连接检查原始文件，明确选择反转右声道，再检查生成的文件。将反转操作返回的文件名也用作修正后单声道混音的输入。
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"opposed-pair.wav","includeStereoSimilarity":true}}
+{"name":"portable_dsp_wav_invert_polarity","arguments":{"source":"opposed-pair.wav","destination":"aligned-pair.wav","sourceChannel":"right"}}
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"aligned-pair.wav","includeStereoSimilarity":true}}
+{"name":"portable_dsp_wav_downmix","arguments":{"source":"opposed-pair.wav","destination":"opposed-mono.wav"}}
+{"name":"portable_dsp_wav_downmix","arguments":{"source":"aligned-pair.wav","destination":"aligned-mono.wav"}}
+```
+
+```text
+Source WAV          stereoSimilarity   Mono WAV            PCM16 samples
+opposed-pair.wav           -1          opposed-mono.wav    [0, 0, 0]
+aligned-pair.wav            1          aligned-mono.wav    [8192, -4096, 0]
+```
+
 <a id="center-a-wav-around-zero"></a>
 ### 校正 WAV 的直流偏移
 

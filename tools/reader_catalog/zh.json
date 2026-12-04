@@ -1,4 +1,7 @@
 {
+  "Verify a polarity correction before mixing to mono": "混成单声道前验证极性修正",
+  "The example copies one signal to both channels and deliberately inverts the right one. Use the recording setup and an audition to decide which channel to invert on other material.": "此示例将同一信号复制到两个声道，并特意反转右声道。对其他素材，应根据录音设置和试听来决定反转哪个声道。",
+  "Using the local MCP connection, inspect the original, explicitly invert the right channel, then inspect the resulting file. The returned file name is also the source for the corrected mono mix.": "通过本地 MCP 连接检查原始文件，明确选择反转右声道，再检查生成的文件。将反转操作返回的文件名也用作修正后单声道混音的输入。",
   "Compare the left and right channels of a WAV": "比较 WAV 的左右声道",
   "Inspect aligned stereo PCM16 samples before converting a mix to mono. The measurement compares the two channels over the entire selected range, or the whole file by default. Peak windows report their individual peak levels.": "将混音转为单声道之前，可以检查对齐的立体声 PCM16 采样。测量覆盖选定的整个区间，默认覆盖整个文件。各窗口仍提供各自的峰值。",
   "The value is the sum of the paired sample products divided by the square root of the product of the two channel energies. Each energy is the sum of squared samples. The calculation keeps any DC offset and compares samples at the same frame.": "计算方法是将每帧左右采样的乘积求和，再除以两个声道能量乘积的平方根。每个声道的能量是其采样值的平方和。测量保留直流偏移，并比较同一帧的采样。",
