@@ -393,6 +393,8 @@ CLI・ローカルJSON・stdio MCPのWAV検査では、指定範囲の左右PCM1
 
 同じ比較経路で、対応区間ごとに加工前後のMid/Side RMSと符号付き差分を取得できる。Windowsで極性、無音、モノラル、PCM16を整数に丸める前の値を照合した。 [区間ごとのMid/Side RMS比較](../sdk/portable-dsp/README.md#compare-midside-rms-across-aligned-windows)
 
+任意ビルドのC ABIプレビューは、ABI版の照会と、呼び出し元が用意するFloat32バッファーへの固定ゲインを提供する。Windowsでインストール後の独立C利用例、無効な引数でバッファーが変わらないこと、公開シンボルを確認した。 [固定ゲインのC ABI](../sdk/portable-dsp/README.md#call-fixed-gain-through-the-c-abi-preview)
+
 Mid/Sideの最大絶対振幅も区間別に比較できる。Windowsの独立MCP試験と4言語の掲載例で、RMSとピークを同じリクエストで取得し、無音を含む区間で値が異なることを照合した。 [Mid/SideのピークとRMSの比較](../sdk/portable-dsp/README.md#compare-midside-peaks-and-rms-together)
 
 CLI・ローカルJSON・stdio MCPのWAV検査では、左右の和と差を半分にしたMid/SideのRMSも取得できる。Windowsで、丸め前の半刻み、フルスケール近傍、無音、空範囲、モノラルと範囲指定を検証した。 [Mid/Side RMS](../sdk/portable-dsp/README.md#measure-mid-and-side-rms-in-a-wav)

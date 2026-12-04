@@ -96,6 +96,16 @@ jobs:
           cmake -S "$work/consumer" -B "$work/consumer-build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$work/install"
           cmake --build "$work/consumer-build" --config Release
           ctest --test-dir "$work/consumer-build" -C Release --output-on-failure
+      - name: Build and consume the optional C ABI
+        run: |
+          work="$RUNNER_TEMP/portable-dsp"
+          cmake -S "$work/source" -B "$work/c-abi-build" -DCMAKE_BUILD_TYPE=Release -DPORTABLE_DSP_BUILD_C_API=ON
+          cmake --build "$work/c-abi-build" --config Release
+          cmake --install "$work/c-abi-build" --config Release --prefix "$work/c-abi-install"
+          cp -R "$work/source/examples/c-api" "$work/c-consumer"
+          cmake -S "$work/c-consumer" -B "$work/c-consumer-build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$work/c-abi-install"
+          cmake --build "$work/c-consumer-build" --config Release
+          ctest --test-dir "$work/c-consumer-build" -C Release --output-on-failure
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

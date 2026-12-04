@@ -28,6 +28,35 @@ cmake --build example-build --config Release
 ctest --test-dir example-build -C Release --output-on-failure
 ```
 
+<a id="call-fixed-gain-through-the-c-abi-preview"></a>
+## Llamar a la ganancia fija mediante la vista previa de la ABI C
+
+Compila la biblioteca compartida opcional para llamar a Portable DSP desde C o un lenguaje que pueda cargar bibliotecas C. El ejemplo usa un compilador C99 y enlaza el objetivo instalado PortableDSP::portable_dsp_c. Ejecuta estos comandos desde este directorio.
+
+```sh
+cmake -S . -B c-abi-build -DPORTABLE_DSP_BUILD_C_API=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build c-abi-build --config Release
+cmake --install c-abi-build --config Release --prefix ./c-abi-install
+cmake -S examples/c-api -B c-example-build -DCMAKE_PREFIX_PATH="$PWD/c-abi-install" -DCMAKE_BUILD_TYPE=Release
+cmake --build c-example-build --config Release
+ctest --test-dir c-example-build -C Release --output-on-failure
+```
+
+La cabecera C declara dos funciones. Antes de llamar al procesador, compara la versión de ABI cargada con PORTABLE_DSP_C_ABI_VERSION. La versión de ABI describe esta interfaz nativa y es independiente de la edición del SDK.
+
+```c
+#include <portable_dsp/c_api.h>
+
+uint32_t portable_dsp_c_abi_version(void);
+int32_t portable_dsp_c_process_gain(float* samples, size_t sample_count, float linear_gain);
+```
+
+Pasa un búfer escribible de muestras IEEE 754 Float32 nativas. sample_count cuenta muestras individuales, así que dos tramas estéreo intercaladas tienen cuatro muestras. Por ejemplo, una ganancia de 0.5 transforma [0.5, −0.5, 1, −0.25] en [0.25, −0.25, 0.5, −0.125] en el mismo búfer.
+
+PORTABLE_DSP_C_OK vale 0. PORTABLE_DSP_C_INVALID_ARGUMENT vale 1 y deja el búfer de entrada intacto. Este último caso cubre un puntero nulo con recuento distinto de cero o una ganancia no finita. Un puntero nulo con recuento cero es válido si la ganancia es finita. Proporciona muestras finitas y una ganancia que mantenga finito el resultado. La llamada no asigna memoria, no recorta muestras ni realiza E/S de archivos.
+
+La biblioteca es una vista previa. Compila y prueba juntos la cabecera y la biblioteca para tu arquitectura de destino. Carga los puntos de entrada C de la biblioteca compartida con la convención de llamada C y el size_t nativo. El objetivo C++ sigue disponible en la compilación predeterminada.
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## Aplicar ganancia a un archivo WAV
 

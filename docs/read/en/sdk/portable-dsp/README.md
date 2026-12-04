@@ -26,6 +26,34 @@ cmake --build example-build --config Release
 ctest --test-dir example-build -C Release --output-on-failure
 ```
 
+## Call fixed gain through the C ABI preview
+
+Build the optional shared library to call Portable DSP from C or a language that can load C libraries. The example uses a C99 compiler and links the installed PortableDSP::portable_dsp_c target. Run the following commands from this directory.
+
+```sh
+cmake -S . -B c-abi-build -DPORTABLE_DSP_BUILD_C_API=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build c-abi-build --config Release
+cmake --install c-abi-build --config Release --prefix ./c-abi-install
+cmake -S examples/c-api -B c-example-build -DCMAKE_PREFIX_PATH="$PWD/c-abi-install" -DCMAKE_BUILD_TYPE=Release
+cmake --build c-example-build --config Release
+ctest --test-dir c-example-build -C Release --output-on-failure
+```
+
+The C header declares two functions. Compare the loaded ABI version with PORTABLE_DSP_C_ABI_VERSION before calling the processor. The ABI version describes this native interface and is separate from the SDK edition.
+
+```c
+#include <portable_dsp/c_api.h>
+
+uint32_t portable_dsp_c_abi_version(void);
+int32_t portable_dsp_c_process_gain(float* samples, size_t sample_count, float linear_gain);
+```
+
+Pass a writable buffer of native IEEE 754 Float32 samples. sample_count counts individual samples, so two interleaved stereo frames have a count of four. For example, gain 0.5 transforms [0.5, −0.5, 1, −0.25] into [0.25, −0.25, 0.5, −0.125] in the same buffer.
+
+PORTABLE_DSP_C_OK is 0. PORTABLE_DSP_C_INVALID_ARGUMENT is 1 and leaves the input buffer untouched. The latter covers a null pointer with nonzero count or a non-finite gain. A null pointer with zero count is valid when gain is finite. Supply finite samples and a gain that keeps the result finite. The call performs no allocation, clipping or file I/O.
+
+The library is a preview. Build and test the header and library together for your target architecture. Load the shared library's C entry points using the C calling convention and native size_t. The core C++ target remains available with the default build.
+
 ## Apply gain to a WAV file
 
 The standalone example build also produces `portable_dsp_wav_gain`. Pass a source WAV, an unused output path and a linear gain. A gain of `0.5` halves the sample amplitude.

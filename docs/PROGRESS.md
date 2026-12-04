@@ -2,11 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立アプリ向けのC ABIで固定ゲインを処理する
+
+developの744588efから、Portable DSPのオプションの共有ライブラリにABI版の照会とFloat32固定ゲインを追加した。公開ヘッダーは `sdk/portable-dsp/include/portable_dsp/c_api.h`。WindowsのLLVM-MinGWでコアとC利用例の試験5件、インストール先を別フォルダーから使うCの試験1件、既定のC++のみのビルドとインストールが通過した。DLLの公開シンボルは宣言どおり2件で、Cの出力は `[0.25,-0.25,0.5,-0.125]` に一致した。 [4言語ガイド](../sdk/portable-dsp/README.md#call-fixed-gain-through-the-c-abi-preview)
+
+次はUbuntuでインストール済みライブラリを使うCの試験を確認し、Python標準ライブラリのctypesで同じABIを使う独立例を追加する。Windowsでは `artifacts/portable-c-abi-1796416351/install/bin/libportable_dsp_c.dll` をPythonから読み込み、ABI版1、同じ出力、無限大ゲイン時のバッファー保持を実測した。macOSのビルド、外部AIクライアントとの接続、長期のバイナリ互換性は未検証。正式リリースは保留。
+
 ## 対応する区間でMid/SideのピークとRMSを同時に比較する
 
 developの1d322488から、スタンドアロンの比較JSON、ローカルJSON、stdio MCPでMid/Sideの最大絶対振幅と差分も取得できるようにした。RMSと同じリクエストで指定できる。WindowsのWAV試験、独立MCP試験、4言語の掲載例で、加工後の2区間目は両成分のピークが0.25、RMSが約0.176777になることを照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-midside-peaks-and-rms-together)
 
-次はピーク比較をUbuntuで確認し、独立アプリや言語バインディング向けに、固定ゲインを扱うオプションのC ABIプレビューを実装する。対象はABI版の照会、Float32バッファーの処理、明示的な結果コード、Cコンパイラーでビルドする利用例と試験。公開バイナリの互換性保証はプレビュー検証後に決める。正式リリースは保留。
+ピーク比較を含むdevelopの744588efで、Ubuntuのスタンドアロンビルドとstdio MCP試験が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47419357902/job/145343491618)
 
 ## 対応する区間ごとにMid/Side RMSを比較する
 

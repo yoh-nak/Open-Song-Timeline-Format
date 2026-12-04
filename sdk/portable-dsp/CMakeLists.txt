@@ -13,6 +13,33 @@ target_include_directories(portable_dsp PUBLIC
 )
 set_target_properties(portable_dsp PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
+option(PORTABLE_DSP_BUILD_C_API "Build the optional shared Portable DSP C ABI preview" OFF)
+if(PORTABLE_DSP_BUILD_C_API)
+    add_library(portable_dsp_c SHARED src/c_api.cpp)
+    add_library(PortableDSP::portable_dsp_c ALIAS portable_dsp_c)
+    target_link_libraries(portable_dsp_c PRIVATE portable_dsp)
+    target_compile_definitions(portable_dsp_c PRIVATE PORTABLE_DSP_C_BUILDING_LIBRARY)
+    target_include_directories(portable_dsp_c PUBLIC
+        "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
+        "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
+    )
+    set_target_properties(portable_dsp_c PROPERTIES CXX_VISIBILITY_PRESET hidden)
+    if(APPLE)
+        target_link_options(portable_dsp_c PRIVATE
+            "LINKER:-exported_symbol,_portable_dsp_c_abi_version"
+            "LINKER:-exported_symbol,_portable_dsp_c_process_gain"
+        )
+    elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        target_link_options(portable_dsp_c PRIVATE "LINKER:--exclude-libs,ALL")
+    endif()
+    install(TARGETS portable_dsp_c EXPORT PortableDSPTargets
+        RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
+        LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+        ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+    )
+    install(FILES include/portable_dsp/c_api.h DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/portable_dsp")
+endif()
+
 option(PORTABLE_DSP_BUILD_TESTS "Build Portable DSP tests" OFF)
 if(PORTABLE_DSP_BUILD_TESTS)
     enable_testing()
@@ -28,10 +55,13 @@ if(PORTABLE_DSP_BUILD_TESTS)
     add_executable(portable_dsp_planar_tests tests/planar.cpp)
     target_link_libraries(portable_dsp_planar_tests PRIVATE PortableDSP::portable_dsp)
     add_test(NAME portable_dsp_planar COMMAND portable_dsp_planar_tests)
+    if(PORTABLE_DSP_BUILD_C_API)
+        add_subdirectory(examples/c-api)
+    endif()
 endif()
 
 install(TARGETS portable_dsp EXPORT PortableDSPTargets ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}")
-install(DIRECTORY include/ DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
+install(DIRECTORY include/ DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}" PATTERN "c_api.h" EXCLUDE)
 install(EXPORT PortableDSPTargets NAMESPACE PortableDSP:: FILE PortableDSPConfig.cmake
     DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/PortableDSP")
 install(FILES LICENSE DESTINATION "${CMAKE_INSTALL_DATADIR}/portable-dsp")

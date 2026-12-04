@@ -28,6 +28,35 @@ cmake --build example-build --config Release
 ctest --test-dir example-build -C Release --output-on-failure
 ```
 
+<a id="call-fixed-gain-through-the-c-abi-preview"></a>
+## 通过 C ABI 预览调用固定增益
+
+构建可选的共享库，即可从 C 或能加载 C 库的语言调用 Portable DSP。示例使用 C99 编译器并链接已安装的目标 PortableDSP::portable_dsp_c。请在当前目录执行以下命令。
+
+```sh
+cmake -S . -B c-abi-build -DPORTABLE_DSP_BUILD_C_API=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build c-abi-build --config Release
+cmake --install c-abi-build --config Release --prefix ./c-abi-install
+cmake -S examples/c-api -B c-example-build -DCMAKE_PREFIX_PATH="$PWD/c-abi-install" -DCMAKE_BUILD_TYPE=Release
+cmake --build c-example-build --config Release
+ctest --test-dir c-example-build -C Release --output-on-failure
+```
+
+C 头文件声明两个函数。调用处理函数前，比较已加载库的 ABI 版本与 PORTABLE_DSP_C_ABI_VERSION。ABI 版本描述此原生接口，与 SDK 版本独立。
+
+```c
+#include <portable_dsp/c_api.h>
+
+uint32_t portable_dsp_c_abi_version(void);
+int32_t portable_dsp_c_process_gain(float* samples, size_t sample_count, float linear_gain);
+```
+
+传入可写的原生 IEEE 754 Float32 采样缓冲区。sample_count 计算的是单个采样，两帧交错排列的立体声包含四个采样。例如增益 0.5 会在同一缓冲区内将 [0.5, −0.5, 1, −0.25] 变为 [0.25, −0.25, 0.5, −0.125]。
+
+PORTABLE_DSP_C_OK 为 0。PORTABLE_DSP_C_INVALID_ARGUMENT 为 1，且保持输入缓冲区不变。后者包括计数非零但指针为空，以及增益不是有限数的情况。若增益有限，计数为零时允许空指针。请提供有限的采样和能使结果保持有限的增益。调用不会分配内存、执行削波或进行文件读写。
+
+该库为预览版。请针对目标架构使用配套的头文件和库进行构建和测试。使用 C 调用约定和原生 size_t 调用共享库的 C 入口。默认构建仍可使用核心 C++ 目标。
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## 为 WAV 文件应用增益
 

@@ -28,6 +28,35 @@ cmake --build example-build --config Release
 ctest --test-dir example-build -C Release --output-on-failure
 ```
 
+<a id="call-fixed-gain-through-the-c-abi-preview"></a>
+## C ABIプレビューで固定ゲインを呼び出す
+
+CやCの共有ライブラリを読み込める言語からPortable DSPを使うには、オプションの共有ライブラリをビルドします。例はC99コンパイラーでビルドし、インストール先の PortableDSP::portable_dsp_c ターゲットをリンクします。このディレクトリから以下を実行します。
+
+```sh
+cmake -S . -B c-abi-build -DPORTABLE_DSP_BUILD_C_API=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build c-abi-build --config Release
+cmake --install c-abi-build --config Release --prefix ./c-abi-install
+cmake -S examples/c-api -B c-example-build -DCMAKE_PREFIX_PATH="$PWD/c-abi-install" -DCMAKE_BUILD_TYPE=Release
+cmake --build c-example-build --config Release
+ctest --test-dir c-example-build -C Release --output-on-failure
+```
+
+Cヘッダーは2つの関数を宣言します。処理を始める前に、読み込んだライブラリのABI版を PORTABLE_DSP_C_ABI_VERSION と照合します。ABI版はこのネイティブインターフェースを表す番号で、SDKの版とは別です。
+
+```c
+#include <portable_dsp/c_api.h>
+
+uint32_t portable_dsp_c_abi_version(void);
+int32_t portable_dsp_c_process_gain(float* samples, size_t sample_count, float linear_gain);
+```
+
+書き込み可能なネイティブIEEE 754 Float32のサンプルバッファーを渡します。sample_count はサンプルの総数なので、左右を交互に並べたステレオ2フレームは4です。ゲイン0.5なら [0.5, −0.5, 1, −0.25] は同じバッファー内で [0.25, −0.25, 0.5, −0.125] になります。
+
+PORTABLE_DSP_C_OK は0です。PORTABLE_DSP_C_INVALID_ARGUMENT は1で、入力バッファーを変更しません。件数が0以外でポインターがnullの場合や、ゲインが有限値でない場合が該当します。ゲインが有限で件数が0なら、nullポインターを渡せます。サンプルは有限値を使い、結果も有限になるゲインを指定してください。呼び出し中のメモリー確保、クリッピング、ファイル入出力はありません。
+
+このライブラリはプレビューです。対象のアーキテクチャー向けにヘッダーとライブラリを同じ版でビルドし、検証してください。共有ライブラリの関数はCの呼び出し規約と環境の size_t を使って呼び出します。既定のビルドでもC++ターゲットを利用できます。
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## WAVファイルにゲインを適用する
 
