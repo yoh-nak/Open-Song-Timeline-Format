@@ -6,7 +6,7 @@
 
 developの41489e59から、MCPでゲインを半分にし、同じ元フレーム範囲の加工前後を比較する例を追加した。Windowsの独立MCP試験と4言語の掲載例で、フレーム5・7・9から始まる長さ2・2・1の区間のRMSを参照値と照合した。最後の区間では左右とも差分が−0.015625だった。独立試験ではクリップがゼロで、出力PCMが参照と一致し、比較後も両WAVのバイト列が保持された。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-a-selected-range-after-applying-gain)
 
-次はゲイン連携のUbuntu CIを確認し、`sdk/portable-dsp/examples/standalone/wav_preview.py` の加工前後比較で区間ごとのDCオフセットと符号付き差分を扱う。PCM16の端点同士を比較する独立参照を `artifacts/wav-dc-window-comparison-reference-4w226qpi/reference.json` に用意した。外部AIクライアントとの接続は未検証。正式リリースは保留。
+連携試験を含むdevelopの70de8890でUbuntu CIが通過した。次は `sdk/portable-dsp/examples/standalone/wav_preview.py` の加工前後比較で区間ごとのDCオフセットと符号付き差分を扱う。 `artifacts/wav-dc-window-comparison-reference-4w226qpi/reference.json` に独立参照を用意し、Windowsで両WAVを検査して手元で差分を求めると、範囲途中からの3区間が参照に一致した。最初の区間はPCM16の両端点間の差分で、左右がそれぞれ `65535/32768` と `-65535/32768` だった。外部AIクライアントとの接続は未検証。正式リリースは保留。 [連携試験のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47407052827/job/145300306813)
 
 ## 加工前後のRMSを区間ごとに比較する
 
