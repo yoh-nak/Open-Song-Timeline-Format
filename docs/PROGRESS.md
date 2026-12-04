@@ -6,7 +6,7 @@
 
 developの8c5f0d2cから、左右が同じ3フレームをMCPで右だけ反転してモノラル化する試験を追加した。WindowsでPCMが `[0, -1, 0]`、ピークが `1/32768` になり、入力WAVが保持された。上限に達したフレームでは左右の平均−0.5が−1に丸められる。4言語ガイドに処理順と数値例を追加し、生成チェックが通過した。  [処理例](../sdk/portable-dsp/README.md#check-cancellation-after-a-polarity-inversion)
 
-アダプター変更8c5f0d2cのUbuntu CIは通過した。次は連携試験のUbuntu CIを確認し、`wav_gain.cpp` のWAV検査で、選択範囲内の正負のPCM16端点をチャンネル別に数える方法を設計する。過去にクリッピングされたかどうかは端点の数から判定できないため、処理時のクリッピング報告と区別する。正式リリースは保留。 [アダプター変更のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47286405010/job/144884018207)
+連携試験を含む33c14294のUbuntu CIが通過した。次は `sdk/portable-dsp/examples/standalone/wav_gain.cpp` のWAV検査で、選択範囲内の正負のPCM16端点をチャンネル別に数える。過去にクリッピングされたかどうかは端点の数から判定できないため、処理時のクリッピング報告と区別する。全4,103フレーム、4,094からの9フレーム、空の範囲について期待値を `artifacts/wav-pcm16-limits-reference-m39z52eb/reference.json` に準備した。外部AIクライアントとの検証は未実施。正式リリースは保留。 [連携試験のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47286721622/job/144885049691)
 
 ## ローカルJSONとMCPでWAVの極性を反転する
 
