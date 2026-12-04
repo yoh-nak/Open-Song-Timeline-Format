@@ -166,6 +166,17 @@ Tail included      (0, 0)           (0, 0)            (-32768, 32767)  (16384, -
 
 出力を作成した後にフレーム数をJSONで返します。入力は元のバイト列を保持し、WAVを最後まで書き終えてから出力先に置きます。既存の出力先は上書きできません。出力は標準PCMヘッダーを持ち、付随メタデータを省略します。
 
+<a id="discover-the-wav-delay-parameters"></a>
+#### WAVディレイのパラメーターを取得する
+
+ライブラリを選んだりWAVを開いたりする前に、--describe で機能記述をJSONとして取得できます。操作名、必要なABI、扱える音声形式に加え、入力パラメーターを表す inputSchema と、成功時のフレーム数を表す outputSchema を含みます。
+
+```sh
+python examples/c-api/portable_dsp_delay_wav.py --describe
+```
+
+delayFrames は正の整数フレーム数です。blockFrames の既定値は4096、includeTail の既定値は false です。共有ライブラリのパスは処理を起動する際に指定し、リクエストのスキーマには含まれません。処理開始時にABI版とディレイ関数を確認します。
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## WAVファイルにゲインを適用する
 

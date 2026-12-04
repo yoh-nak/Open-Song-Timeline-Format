@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: MIT
+import json
 from pathlib import Path
 import struct
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -86,6 +88,32 @@ class DelayWavTests(unittest.TestCase):
                 self.run_delay()
         self.assertEqual(self.destination.read_bytes(), b"other writer")
         self.assertEqual(set(self.root.iterdir()), {self.source, self.root / "out.wav", self.destination})
+
+    def test_cli_discovers_contract_without_opening_files(self):
+        command = [sys.executable, Path(__file__).with_name("portable_dsp_delay_wav.py")]
+        descriptor = json.loads(subprocess.check_output([*command, "--describe"], cwd=self.root))
+        self.assertEqual(list(self.root.iterdir()), [])
+        self.assertEqual(descriptor["descriptorVersion"], 1)
+        self.assertEqual(descriptor["name"], "portable_dsp_wav_delay")
+        self.assertEqual(descriptor["backend"], {"abiVersion": 1, "requires": "fixed-delay"})
+        self.assertEqual(descriptor["audio"]["channels"], [1, 2])
+        schema = descriptor["inputSchema"]
+        self.assertEqual(set(schema["required"]), {"source", "destination", "delayFrames"})
+        self.assertEqual(schema["properties"]["delayFrames"]["minimum"], 1)
+        self.assertEqual(schema["properties"]["blockFrames"]["default"], 4096)
+        self.assertIs(schema["properties"]["includeTail"]["default"], False)
+
+        self.write_source((8192,), channels=1)
+        call = [*command, library_path, self.source, self.destination, "--delay-frames", "1"]
+        mixed = subprocess.run([*call, "--describe"], capture_output=True)
+        self.assertNotEqual(mixed.returncode, 0)
+        self.assertFalse(mixed.stdout)
+        self.assertFalse(self.destination.exists())
+        result = json.loads(subprocess.check_output(call))
+        self.assertEqual(set(result), set(descriptor["outputSchema"]["required"]))
+        self.assertEqual(result, {"sampleRateHz": 48000, "channels": 1, "sourceFrames": 1,
+                                  "outputFrames": 1, "delayFrames": 1, "tailFrames": 0})
+        self.assertEqual(self.read_output(channels=1, frames=1), (0,))
 
 
 if __name__ == "__main__":

@@ -166,6 +166,17 @@ Tail included      (0, 0)           (0, 0)            (-32768, 32767)  (16384, -
 
 输出创建成功后，命令以 JSON 返回帧数报告。它保留输入字节，在完整写入 WAV 后才发布到目标路径。已有的目标会被拒绝。输出使用标准 PCM 头并省略附加元数据。
 
+<a id="discover-the-wav-delay-parameters"></a>
+#### 查询 WAV 延迟参数
+
+在选择库或打开 WAV 之前，可运行 --describe 获取 JSON 描述。描述包含操作名称、所需后端 ABI 及支持的音频格式，并用 inputSchema 表示请求参数、用 outputSchema 表示成功时的帧数报告。
+
+```sh
+python examples/c-api/portable_dsp_delay_wav.py --describe
+```
+
+delayFrames 为正整数帧数。blockFrames 默认为 4096，includeTail 默认为 false。共享库路径在启动处理时指定，不属于请求模式。加载处理库时会检查 ABI 版本和延迟函数。
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## 为 WAV 文件应用增益
 

@@ -2,11 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAVディレイの引数と結果を機械可読にする
+
+developの823dbbfbから、独立PythonのWAVディレイに `--describe` を追加した。外部プログラムがCライブラリやWAVを開く前に、必要なABI、音声形式、引数とフレーム集計のJSONスキーマを取得できる。Windowsで独立WAV試験5件と4言語の掲載コマンドが通過し、機能記述の既定値と実際の出力の項目が一致した。 [4言語ガイド](../sdk/portable-dsp/README.md#discover-the-wav-delay-parameters)
+
+次はUbuntuで機能記述を確認し、`sdk/portable-dsp/examples/c-api/` にオプションのローカルstdio MCPアダプターを作る。同じ機能記述とレンダーを再利用し、独立クライアントでツールの発見、余韻を含む出力PCM、既存出力の保持、音声フォルダー内のファイル名の制約を照合する。正式リリースは保留。
+
 ## PythonからPCM16 WAVに固定ディレイをかける
 
 developの1c005aedから、インストール済みのCディレイでPCM16 WAVを小さなブロックに分けて処理する独立Python例を追加した。元の長さにそろえる出力と、余韻を含める出力を選べる。Windowsで4件の試験と4言語の掲載例を実行し、PCM16の上下限、短いモノラル・空入力、入力の保持、処理途中で別の利用者が作った出力先の保持を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#delay-a-pcm16-wav-from-python)
 
-次はUbuntuでWAV処理を確認し、`sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav.py` に、外部プログラムが引数の単位・制約とフレーム集計の項目を取得する機能記述を追加する。正式リリースは保留。
+developの823dbbfbで、Ubuntuのインストール済みライブラリを使うPython WAV試験が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47422891036/job/145355770289)
 
 ## インストール済みの固定ディレイをPythonから使う
 

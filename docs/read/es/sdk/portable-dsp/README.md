@@ -166,6 +166,17 @@ Tail included      (0, 0)           (0, 0)            (-32768, 32767)  (16384, -
 
 El comando devuelve un informe JSON con recuentos de tramas después de crear la salida. Conserva los bytes de entrada y publica la salida una vez escrito el WAV completo. Rechaza un destino existente. La salida tiene una cabecera PCM estándar y omite los metadatos auxiliares.
 
+<a id="discover-the-wav-delay-parameters"></a>
+#### Consultar los parámetros del retardo WAV
+
+Ejecuta --describe para consultar el descriptor JSON antes de seleccionar una biblioteca o abrir un WAV. El descriptor identifica la operación, la ABI requerida y el formato de audio aceptado. Incluye inputSchema para los parámetros y outputSchema para el informe de tramas tras una ejecución correcta.
+
+```sh
+python examples/c-api/portable_dsp_delay_wav.py --describe
+```
+
+delayFrames es un número entero positivo de tramas. Los valores predeterminados son 4096 para blockFrames y false para includeTail. La ruta de la biblioteca compartida se indica al iniciar el procesamiento y queda fuera del esquema de solicitud. Al cargar la biblioteca se comprueban la versión de ABI y las funciones de retardo.
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## Aplicar ganancia a un archivo WAV
 

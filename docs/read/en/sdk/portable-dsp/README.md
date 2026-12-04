@@ -159,6 +159,16 @@ Tail included      (0, 0)           (0, 0)            (-32768, 32767)  (16384, -
 
 The command returns a JSON frame count report after creating the output. It leaves the input bytes intact and publishes the output only after writing the complete WAV. An existing destination is refused. The output has a standard PCM header and omits ancillary metadata.
 
+#### Discover the WAV delay parameters
+
+Run --describe to get the JSON descriptor before selecting a library or opening a WAV. The descriptor names the operation, its required backend ABI and the accepted audio format. It includes inputSchema for the request parameters and outputSchema for the successful frame count report.
+
+```sh
+python examples/c-api/portable_dsp_delay_wav.py --describe
+```
+
+delayFrames is a positive whole-frame count. blockFrames defaults to 4096 and includeTail defaults to false. The shared library path is supplied when launching a render and is outside the request schema. Loading the library for processing checks the ABI version and the delay functions.
+
 ## Apply gain to a WAV file
 
 The standalone example build also produces `portable_dsp_wav_gain`. Pass a source WAV, an unused output path and a linear gain. A gain of `0.5` halves the sample amplitude.
