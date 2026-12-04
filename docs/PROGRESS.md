@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 極性反転からモノラル化へつなぐ
+
+developの8c5f0d2cから、左右が同じ3フレームをMCPで右だけ反転してモノラル化する試験を追加した。WindowsでPCMが `[0, -1, 0]`、ピークが `1/32768` になり、入力WAVが保持された。上限に達したフレームでは左右の平均−0.5が−1に丸められる。4言語ガイドに処理順と数値例を追加し、生成チェックが通過した。  [処理例](../sdk/portable-dsp/README.md#check-cancellation-after-a-polarity-inversion)
+
+アダプター変更8c5f0d2cのUbuntu CIは通過した。次は連携試験のUbuntu CIを確認し、`wav_gain.cpp` のWAV検査で、選択範囲内の正負のPCM16端点をチャンネル別に数える方法を設計する。過去にクリッピングされたかどうかは端点の数から判定できないため、処理時のクリッピング報告と区別する。正式リリースは保留。 [アダプター変更のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47286405010/job/144884018207)
+
 ## ローカルJSONとMCPでWAVの極性を反転する
 
 developのd8692fe2から、ローカルJSONの `describe_polarity` / `invertPolarity` とstdio MCPの `portable_dsp_wav_invert_polarity` を追加した。チャンネル指定を公開し、別名WAVと飽和数を返す。Windowsの独立CTest 2件とMCP試験が通過した。4言語ガイドからJSON例を抽出して実行し、右チャンネルだけが反転し、飽和数が1になることを照合した。ネイティブ変更のUbuntu CIは通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav) · [ネイティブ変更のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47285682626/job/144881692759)

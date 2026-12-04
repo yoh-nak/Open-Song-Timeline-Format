@@ -631,6 +631,26 @@ In the local JSON adapter, `describe_polarity` returns the input schema. The fol
 
 Over MCP, `portable_dsp_wav_invert_polarity` accepts the same arguments and returns the new WAV name. `audioResult.saturatedSamples` counts the saturated samples.
 
+#### Check cancellation after a polarity inversion
+
+Create a 48 kHz stereo PCM16 WAV named equal-channels.wav with the three frames below. Invert the right channel, then use the file name returned by the first tool as the source of the second tool.
+
+```text
+equal-channels.wav   (8192, 8192)   (-32768, -32768)   (-1024, -1024)
+opposite.wav         (8192,-8192)   (-32768,  32767)   (-1024,  1024)
+residual.wav          0             -1                 0
+```
+
+```json
+{"name":"portable_dsp_wav_invert_polarity","arguments":{"source":"equal-channels.wav","destination":"opposite.wav","sourceChannel":"right"}}
+```
+
+```json
+{"name":"portable_dsp_wav_downmix","arguments":{"source":"opposite.wav","destination":"residual.wav"}}
+```
+
+The two ordinary frames cancel. At the PCM16 limit, the remaining stereo sum is −1. The mono average is −0.5 and rounds to −1.
+
 ### Measure DC offset in a WAV
 
 DC offset is the signed mean amplitude for each channel. Use it to check how far a signal is shifted away from zero. For PCM16, the inspection divides the sum of the samples by the frame count and by 32768.

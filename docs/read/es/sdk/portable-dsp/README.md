@@ -657,6 +657,27 @@ En el adaptador JSON local, `describe_polarity` devuelve el esquema de entrada. 
 
 En MCP, `portable_dsp_wav_invert_polarity` acepta los mismos argumentos y devuelve el nombre del nuevo WAV. `audioResult.saturatedSamples` indica el número de muestras saturadas.
 
+<a id="check-cancellation-after-a-polarity-inversion"></a>
+#### Comprobar la cancelación tras invertir la polaridad
+
+Crea un WAV PCM16 estéreo de 48 kHz llamado equal-channels.wav con las tres tramas de abajo. Invierte el canal derecho y usa el nombre devuelto por la primera herramienta como entrada de la segunda.
+
+```text
+equal-channels.wav   (8192, 8192)   (-32768, -32768)   (-1024, -1024)
+opposite.wav         (8192,-8192)   (-32768,  32767)   (-1024,  1024)
+residual.wav          0             -1                 0
+```
+
+```json
+{"name":"portable_dsp_wav_invert_polarity","arguments":{"source":"equal-channels.wav","destination":"opposite.wav","sourceChannel":"right"}}
+```
+
+```json
+{"name":"portable_dsp_wav_downmix","arguments":{"source":"opposite.wav","destination":"residual.wav"}}
+```
+
+La primera y la tercera trama se cancelan. En la trama que alcanza el límite de PCM16, la suma de ambos canales es −1. El promedio mono es −0,5 y se redondea a −1.
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### Medir el desplazamiento de CC de un WAV
 

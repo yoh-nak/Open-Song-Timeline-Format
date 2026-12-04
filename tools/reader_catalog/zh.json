@@ -1,4 +1,7 @@
 {
+  "Check cancellation after a polarity inversion": "验证极性反转后的抵消",
+  "Create a 48 kHz stereo PCM16 WAV named equal-channels.wav with the three frames below. Invert the right channel, then use the file name returned by the first tool as the source of the second tool.": "用下面的三帧创建名为 equal-channels.wav 的 48 kHz 立体声 PCM16 WAV。先反转右声道，再将第一个工具返回的文件名作为第二个工具的输入。",
+  "The two ordinary frames cancel. At the PCM16 limit, the remaining stereo sum is −1. The mono average is −0.5 and rounds to −1.": "第一帧和第三帧完全抵消。达到 PCM16 上限的第二帧左右声道之和为 −1，混成单声道后平均值为 −0.5，舍入结果为 −1。",
   "In the local JSON adapter,": "在本地 JSON 适配器中，",
   "returns the input schema. The following request inverts the right channel.": "会返回输入架构。以下请求会反转右声道。",
   "Over MCP,": "通过 MCP，",

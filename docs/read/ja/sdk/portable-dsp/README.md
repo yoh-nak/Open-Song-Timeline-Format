@@ -657,6 +657,27 @@ PCM16の範囲は正負で非対称です。−32768を反転した結果は上�
 
 MCPでは `portable_dsp_wav_invert_polarity` に同じ引数を渡すと、新しいWAVの名前が返ります。 `audioResult.saturatedSamples` には飽和したサンプル数が入ります。
 
+<a id="check-cancellation-after-a-polarity-inversion"></a>
+#### 極性を反転して打ち消しを確認する
+
+下の3フレームを含む48 kHzのステレオPCM16 WAVを equal-channels.wav という名前で作ります。右チャンネルを反転して、最初のツールが返したファイル名を次のツールの入力に使います。
+
+```text
+equal-channels.wav   (8192, 8192)   (-32768, -32768)   (-1024, -1024)
+opposite.wav         (8192,-8192)   (-32768,  32767)   (-1024,  1024)
+residual.wav          0             -1                 0
+```
+
+```json
+{"name":"portable_dsp_wav_invert_polarity","arguments":{"source":"equal-channels.wav","destination":"opposite.wav","sourceChannel":"right"}}
+```
+
+```json
+{"name":"portable_dsp_wav_downmix","arguments":{"source":"opposite.wav","destination":"residual.wav"}}
+```
+
+第1・第3フレームでは左右が打ち消し合います。PCM16の上限に達した第2フレームは左右の和が−1になり、モノラル化で平均値−0.5を丸めると−1が残ります。
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### WAVのDCオフセットを測る
 

@@ -307,6 +307,9 @@ async def check_protocol(executable, directory):
         await check_trim_and_fade(process, directory, tools["portable_dsp_wav_trim"], fade)
         mono_names = await check_channel_selection(process, directory, tools["portable_dsp_wav_select_channel"], source)
         await check_polarity(process, directory, tools["portable_dsp_wav_invert_polarity"], source)
+        await check_polarity_cancellation(
+            process, directory, tools["portable_dsp_wav_invert_polarity"], tools["portable_dsp_wav_downmix"],
+        )
         await check_stereo_join(process, directory, tools["portable_dsp_wav_join_stereo"], source, mono_names)
         await check_concatenation(process, directory, extraction, tools["portable_dsp_wav_concatenate"], source)
         await check_reverse(process, directory, tools["portable_dsp_wav_reverse"], source, mono_names)
@@ -805,6 +808,34 @@ async def check_polarity(process, directory, tool, source):
     with wave.open(str(directory / arguments["destination"]), "rb") as audio:
         assert audio.getparams()[:4] == (2, 2, 48000, 4)
         assert audio.readframes(4) == struct.pack("<8h", 16384, 32767, -16384, 0, 0, 0, 0, 0)
+    assert source.read_bytes() == original
+
+
+async def check_polarity_cancellation(process, directory, invert_tool, downmix_tool):
+    source = directory / "equal-channels.wav"
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(struct.pack("<6h", 8192, 8192, -32768, -32768, -1024, -1024))
+    original = source.read_bytes()
+    inverted = await exchange(process, "tools/call", {
+        "name": invert_tool["name"],
+        "arguments": {"source": source.name, "destination": "opposite.wav", "sourceChannel": "right"},
+    }, 69)
+    assert not inverted.get("isError")
+    inverted_payload = inverted["structuredContent"]
+    Draft202012Validator(invert_tool["outputSchema"]).validate(inverted_payload)
+    assert inverted_payload["audioResult"]["saturatedSamples"] == 1
+    mixed = await exchange(process, "tools/call", {
+        "name": downmix_tool["name"],
+        "arguments": {"source": inverted_payload["artifact"]["name"], "destination": "residual.wav"},
+    }, 70)
+    assert not mixed.get("isError")
+    payload = mixed["structuredContent"]
+    Draft202012Validator(downmix_tool["outputSchema"]).validate(payload)
+    assert payload["audioResult"]["outputPeakLinear"] == 1 / 32768
+    with wave.open(str(directory / payload["artifact"]["name"]), "rb") as audio:
+        assert audio.getparams()[:4] == (1, 2, 48000, 3)
+        assert audio.readframes(3) == struct.pack("<3h", 0, -1, 0)
     assert source.read_bytes() == original
 
 

@@ -1,4 +1,7 @@
 {
+  "Check cancellation after a polarity inversion": "極性を反転して打ち消しを確認する",
+  "Create a 48 kHz stereo PCM16 WAV named equal-channels.wav with the three frames below. Invert the right channel, then use the file name returned by the first tool as the source of the second tool.": "下の3フレームを含む48 kHzのステレオPCM16 WAVを equal-channels.wav という名前で作ります。右チャンネルを反転して、最初のツールが返したファイル名を次のツールの入力に使います。",
+  "The two ordinary frames cancel. At the PCM16 limit, the remaining stereo sum is −1. The mono average is −0.5 and rounds to −1.": "第1・第3フレームでは左右が打ち消し合います。PCM16の上限に達した第2フレームは左右の和が−1になり、モノラル化で平均値−0.5を丸めると−1が残ります。",
   "In the local JSON adapter,": "ローカルJSONアダプターでは",
   "returns the input schema. The following request inverts the right channel.": "で入力スキーマを確認できます。次のリクエストは右チャンネルを反転します。",
   "Over MCP,": "MCPでは",

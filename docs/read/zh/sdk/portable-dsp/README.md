@@ -657,6 +657,27 @@ PCM16 的取值范围不对称。反转 −32768 时，结果会限幅为 32767�
 
 通过 MCP， `portable_dsp_wav_invert_polarity` 接受相同参数并返回新 WAV 的文件名。 `audioResult.saturatedSamples` 记录饱和采样数。
 
+<a id="check-cancellation-after-a-polarity-inversion"></a>
+#### 验证极性反转后的抵消
+
+用下面的三帧创建名为 equal-channels.wav 的 48 kHz 立体声 PCM16 WAV。先反转右声道，再将第一个工具返回的文件名作为第二个工具的输入。
+
+```text
+equal-channels.wav   (8192, 8192)   (-32768, -32768)   (-1024, -1024)
+opposite.wav         (8192,-8192)   (-32768,  32767)   (-1024,  1024)
+residual.wav          0             -1                 0
+```
+
+```json
+{"name":"portable_dsp_wav_invert_polarity","arguments":{"source":"equal-channels.wav","destination":"opposite.wav","sourceChannel":"right"}}
+```
+
+```json
+{"name":"portable_dsp_wav_downmix","arguments":{"source":"opposite.wav","destination":"residual.wav"}}
+```
+
+第一帧和第三帧完全抵消。达到 PCM16 上限的第二帧左右声道之和为 −1，混成单声道后平均值为 −0.5，舍入结果为 −1。
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### 测量 WAV 的直流偏移
 

@@ -441,6 +441,8 @@ A DAW can check a replacement recording before attaching it to a song. Select on
 
 ローカルJSONとstdio MCPでも同じ極性反転を呼び出せる。Windowsの独立MCP試験で入出力スキーマ、生成PCM、飽和数、入力WAVの保持を確認した。 [WAVの極性反転](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav)
 
+MCPで片側の極性反転をモノラル化につなぎ、Windowsで同じ波形の打ち消しとPCM16上限での残差を照合した。 [打ち消しの例](../sdk/portable-dsp/README.md#check-cancellation-after-a-polarity-inversion)
+
 MCPではWAVの解析とゲインの成功結果に出力スキーマが付く。Windowsの独立クライアントで処理結果との一致を確認した。
 
 CLAPの任意サンプルはインストール済みPortable DSPと公式CLAP 1.2.7ヘッダーを使い、ステレオFloat32のゲインをフレーム単位で変更する。Windowsでテストホストが `.clap` をロードし、別出力とインプレースの結果、CLAP状態拡張で保存したゲインの別インスタンスへの復元を確認した。実DAWでの検証、VST3とAUへの接続は後続工程。 [CLAPサンプル](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect) · [状態の保存](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)

@@ -1,4 +1,7 @@
 {
+  "Check cancellation after a polarity inversion": "Comprobar la cancelación tras invertir la polaridad",
+  "Create a 48 kHz stereo PCM16 WAV named equal-channels.wav with the three frames below. Invert the right channel, then use the file name returned by the first tool as the source of the second tool.": "Crea un WAV PCM16 estéreo de 48 kHz llamado equal-channels.wav con las tres tramas de abajo. Invierte el canal derecho y usa el nombre devuelto por la primera herramienta como entrada de la segunda.",
+  "The two ordinary frames cancel. At the PCM16 limit, the remaining stereo sum is −1. The mono average is −0.5 and rounds to −1.": "La primera y la tercera trama se cancelan. En la trama que alcanza el límite de PCM16, la suma de ambos canales es −1. El promedio mono es −0,5 y se redondea a −1.",
   "In the local JSON adapter,": "En el adaptador JSON local,",
   "returns the input schema. The following request inverts the right channel.": "devuelve el esquema de entrada. La siguiente solicitud invierte el canal derecho.",
   "Over MCP,": "En MCP,",
