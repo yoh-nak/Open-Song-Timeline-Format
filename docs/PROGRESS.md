@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## PCM24のWAV区間をFIR係数として読む
+
+developのc7ce7bb2から、PCM比較とFIRでPCM16・PCM24の符号付き読み込みを共有し、全ビットが有効な拡張PCM24にも対応した。WindowsでTypeScriptのビルド、JavaScriptの67件、Pythonの60件、両方の実行例、API索引の生成確認が通過した。同じ振幅を持つPCM16とPCM24の応答、正負の端値と1ステップの係数を照合した。 [4言語の比較例](guides/ja/audio.md#wav24-fir) · [検証用OSTFP](../examples/sdk/serial-wav24-fir.ostfp)
+
+次は両SDKのFIRで符号付きPCM32のWAV区間を扱い、正負の端値と16・24ビットとの振幅の一致を検証する。正式リリースは保留。
+
 ## WAVの指定区間をFIR係数として使う
 
 developのf107ffbaから、両SDKがProduction Sessionで宣言したPCM16 WAVの指定区間をFIRの係数として読めるようにした。WindowsでTypeScriptのビルド、両言語の関連テスト各7件、両方の実行例、API索引の生成確認が通過した。モノラルの応答を全チャンネルで共有する場合と、左右に別の応答を使う場合を照合した。レート、範囲、チャンネルの不一致や束縛・ダイジェスト参照の欠落を拒否し、PCM24は未対応と診断した。 [4言語の図解](guides/ja/audio.md#wav-fir) · [検証用OSTFP](../examples/sdk/serial-wav-fir.ostfp)

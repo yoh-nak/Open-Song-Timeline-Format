@@ -33,6 +33,8 @@ TypeScript／JavaScriptとPythonの開発版SDKはPortable DSP 1.0.0・1.1.0の�
 
 両版で、参照先のProduction Sessionに束縛されたPCM16 WAVの指定範囲を使えます。処理前にレート、チャンネルの対応、範囲を確認します。 [WAVの範囲の図解](../../../guides/ja/audio.md#wav-fir) · [JSON](../../../../sdk/fixtures/serial-wav-fir.json)
 
+両版で、全ビットが有効な拡張PCMを含む3バイトPCM24 WAVの範囲を読めます。PCM16と同じ振幅から得る応答、正負の端値、対応外の有効ビット数を照合しました。 [PCM24の例](../../../guides/ja/audio.md#wav24-fir) · [JSON](../../../../sdk/fixtures/serial-wav24-fir.json)
+
 <a id="ostf-tools-project-sync"></a>
 ## OSTF Toolsのプロジェクト同期
 

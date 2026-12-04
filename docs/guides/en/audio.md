@@ -129,6 +129,20 @@ Both graphs select two frames starting at frame `1`. `mono-shared` uses the same
 
 [OSTFP](../../../examples/sdk/serial-wav-fir.ostfp) · [Graph JSON](../../../examples/sdk/serial-wav-fir.dsp.json) · [JavaScript](../../../examples/sdk/render-wav-fir.mjs) · [Python](../../../examples/sdk/render-wav-fir.py)
 
+<a name="wav24-fir"></a>
+
+## Compare FIR responses from PCM16 and PCM24
+
+The PCM16 value `16384` and the PCM24 value `4194304` both decode to amplitude `0.5`. The new OSTFP contains `parallel` in PCM16 and `parallel-pcm24` with the equivalent packed PCM24 window. Run both graphs on the same impulse to compare their output.
+
+The `extrema-pcm24` graph uses a full-width extensible WAV. Its largest positive sample is `8388607 / 8388608`, its smallest negative sample is `-1`, and the last tap in each channel is one signed step from zero. The sample exercises sign extension across all three bytes.
+
+```sh
+python examples/sdk/render-wav-fir.py examples/sdk/serial-wav24-fir.ostfp parallel parallel-pcm24 extrema-pcm24
+```
+
+[OSTFP](../../../examples/sdk/serial-wav24-fir.ostfp) · [JSON](../../../examples/sdk/serial-wav24-fir.dsp.json)
+
 <a name="pitch"></a>
 
 ## Retune one note inside a recorded chord

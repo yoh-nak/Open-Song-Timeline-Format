@@ -33,6 +33,8 @@ TypeScript/JavaScript 和 Python 开发版可在 Portable DSP 1.0.0、1.1.0 串�
 
 两个版本均支持固定 Production Session 中 audioSource 绑定的 PCM16 WAV 区间。卷积前校验采样率、声道映射及可用帧。 [WAV 区间图](../../../guides/zh/audio.md#wav-fir) · [JSON](../../../../sdk/fixtures/serial-wav-fir.json)
 
+两个版本均读取紧凑 PCM24 WAV 区间，包括全有效位宽的扩展 PCM。测试核对等效 PCM16 和 PCM24 响应、有符号边界和不支持的有效位宽。 [PCM24 示例](../../../guides/zh/audio.md#wav24-fir) · [JSON](../../../../sdk/fixtures/serial-wav24-fir.json)
+
 <a id="ostf-tools-project-sync"></a>
 ## OSTF 工具项目同步
 

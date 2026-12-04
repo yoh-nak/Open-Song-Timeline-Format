@@ -329,9 +329,11 @@ FIRはチャンネル別のゼロ履歴から始め、1〜262,144個の有限な
 
 `kernel.kind: "audioAsset"` · `assetId` · `startFrame` · `frameCount` · `channelMapping`
 
-直列レンダラーは、参照先のProduction Sessionで宣言された音声素材をOSTFPの束縛から読み、PCM16 WAVの指定範囲を使えます。サンプルレート、チャンネル数、範囲が素材の宣言と一致する必要があります。mono-shared は1つのモノラル応答を全チャンネルで共有し、parallel はチャンネルごとに対応する応答を使います。PCM16の整数値は32768で割って振幅に変換します。他のエンコーディングでは `SDK.UNSUPPORTED_FORMAT` を返します。
+参照先のProduction Sessionに束縛された音声素材から、PCM16または3バイトのPCM24 WAVの指定範囲を読みます。実際のレート、チャンネル数、範囲は素材の宣言と一致する必要があります。mono-shared は1つのモノラル応答を共有し、parallel は各チャンネルの応答を対応させます。符号付きPCM16は32768、PCM24は8388608で割って振幅にします。拡張PCMの有効ビット数は保存ビット数と一致する必要があります。対応外のエンコーディングでは `SDK.UNSUPPORTED_FORMAT` を返します。
 
 [WAVの範囲の図解](../../../guides/ja/audio.md#wav-fir) · [OSTFP](../../../../examples/sdk/serial-wav-fir.ostfp) · [JSON](../../../../examples/sdk/serial-wav-fir.dsp.json) · [JavaScript](../../../../examples/sdk/render-wav-fir.mjs) · [Python](../../../../examples/sdk/render-wav-fir.py)
+
+[PCM24の例](../../../guides/ja/audio.md#wav24-fir) · [OSTFP](../../../../examples/sdk/serial-wav24-fir.ostfp)
 
 `maxFrames` はテール込みの出力フレーム数を制限します。`maxNodeSamples` はフレーム数×チャンネル数×各ノードの処理単位の合計を制限します。`maxDelaySamples` はディレイとFIRの履歴を合わせた上限です。入力、出力、履歴はそれぞれ8,388,608サンプルが上限です。上限超過や未対応のグラフは処理前にエラーを返します。結果には入力とOSTFPの識別情報、DSP文書のダイジェスト、フレーム数、補償フレーム数、不変のfloat64le `output` が入ります。出力フレーム n の表示位置は n−compensationFrames です。数値エラーでは `status: "partial"`、失敗箇所と完了済みフレームを返します。入力で失敗した場合のノードIDはnullです。Productionのミックスやデバイスオートメーションから独立してグラフを処理します。 [結合プロジェクト](../../../../examples/sdk/serial-delay.ostfp) そして、 [読みやすいグラフ](../../../../examples/sdk/serial-delay.dsp.json)
 
@@ -396,6 +398,7 @@ FIRはチャンネル別のゼロ履歴から始め、1〜262,144個の有限な
 | `serial-dsp-inline-fir` | `serial-inline-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 共有インライン係数とチャンネル別の履歴でFIRの直接畳み込みを行います。 |
 | `serial-dsp-resource-fir` | `serial-resource-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Manifestに束縛した有限のリトルエンディアンbinary64係数でFIRを処理します。 |
 | `serial-dsp-pcm16-fir` | `serial-pcm16-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 束縛したPCM16 WAVの指定範囲を共有またはチャンネル別のFIRに使います。 |
+| `serial-dsp-pcm24-fir` | `serial-pcm24-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 束縛した3バイトPCM24 WAVをFIRに使います。全ビットが有効な拡張PCMにも対応します。 |
 | `observed-equality` | `equality-observation.v1` | 再生可能 1.0.0 | 固定 OSTFP に保存されたバイトまたは JSON 値等式の独立した観察を書く。 |
 
 <a id="selecting-a-declared-offer"></a>

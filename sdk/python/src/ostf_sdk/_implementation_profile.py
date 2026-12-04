@@ -4,10 +4,9 @@ import json
 import re
 from datetime import datetime, timezone
 from math import isfinite, sqrt
-from struct import iter_unpack
 
 from . import ByteSequence, MAX_SAFE_INTEGER, SDK_VERSION, SdkError
-from ._generation_exchange import _inspect_pcm_wave
+from ._generation_exchange import _inspect_pcm_wave, _signed_wave_pcm_samples
 from ._json import _equal_json, _resolve_pointer, parse_json
 from ._package import OstfpInspection, _inspect_resource_dependencies
 from ._ostfp_host_inventory import inspect_ostfp_host_inventory
@@ -65,6 +64,8 @@ def describe_capabilities() -> bytes:
               "org.ostf.sdk.serial-resource-fir.v1", "Direct mono/stereo convolution with a finite binary64 little-endian kernel bound through the OSTFP Manifest."),
         claim("serial-dsp-pcm16-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"],
               "org.ostf.sdk.serial-pcm16-fir.v1", "Direct convolution with a PCM16 WAV window in the pinned Production Session, using mono-shared or parallel channels at the graph rate."),
+        claim("serial-dsp-pcm24-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"],
+              "org.ostf.sdk.serial-pcm24-fir.v1", "Direct convolution with signed packed PCM24 WAV at the graph rate, including full-width extensible PCM, using mono-shared or parallel channels."),
         claim("wave-pcm-comparison", "reproducibility", "read", "OSTF-Reproducibility", ["1.0.0"],
               "org.ostf.sdk.wave-pcm-comparison.v1", "Compare signed 16- and 24-bit PCM RIFF/WAVE at the same sampling rate and channel count. Maximum absolute error or RMS over equal-length frame windows."),
         claim("observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ["1.0.0"],
@@ -1290,9 +1291,10 @@ def recompute_implementation_observation_pcm(
 
     def samples(source, offset, width):
         data = source.copy_range(offset, frames * channels * width, max_resource_bytes)
+        values = _signed_wave_pcm_samples(data, width * 8)
         if width == 2:
-            return (value * 256 for (value,) in iter_unpack("<h", data))
-        return (high * 65536 + low for low, high in iter_unpack("<Hb", data))
+            return (value * 256 for value in values)
+        return values
 
     first_samples = samples(first, first_offset, first_width)
     second_samples = samples(second, second_offset, second_width)

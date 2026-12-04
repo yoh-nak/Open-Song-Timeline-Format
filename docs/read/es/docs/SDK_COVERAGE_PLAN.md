@@ -33,6 +33,8 @@ Los dos perfiles admiten coeficientes FIR binary64 finitos vinculados mediante O
 
 Ambos perfiles admiten intervalos WAV PCM16 vinculados a audioSource de una Production Session fijada. Se comprueban frecuencia, canales y tramas antes de la convolución. [Diagrama del intervalo WAV](../../../guides/es/audio.md#wav-fir) · [JSON](../../../../sdk/fixtures/serial-wav-fir.json)
 
+Ambos perfiles leen intervalos WAV PCM24 compacto, incluido PCM extensible de ancho completo. Las pruebas cubren la equivalencia con PCM16, los extremos con signo y los anchos válidos incompatibles. [Ejemplo PCM24](../../../guides/es/audio.md#wav24-fir) · [JSON](../../../../sdk/fixtures/serial-wav24-fir.json)
+
 <a id="ostf-tools-project-sync"></a>
 ## OSTF Tools Proyecto Sync
 

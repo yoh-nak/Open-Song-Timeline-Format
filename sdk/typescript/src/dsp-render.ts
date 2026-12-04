@@ -1,6 +1,6 @@
 import { ByteSequence } from "./index.js";
 import { SdkError } from "./errors.js";
-import { inspectPcmWave } from "./generation_exchange.js";
+import { inspectPcmWave, signedWavePcmReader } from "./generation_exchange.js";
 import { parseJson } from "./json.js";
 import { inspectOstfpHostInventory } from "./ostfp-host-inventory.js";
 import type { CoreReadVersion } from "./core.js";
@@ -260,7 +260,7 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
     const asset = audioSources.get(kernel.assetId);
     const bytes = project.resolveResource(production.path, "productionAsset", kernel.assetId);
     const wave = inspectPcmWave(bytes);
-    if (!wave || wave.bits !== 16) unsupported("Audio-asset FIR requires a PCM16 WAV.");
+    if (!wave || (wave.bits !== 16 && wave.bits !== 24)) unsupported("Audio-asset FIR requires a PCM16 or PCM24 WAV.");
     if (asset?.purpose !== "audioSource" || asset.sampleRateHz !== sampleRateHz || wave.sampleRate !== sampleRateHz ||
         asset.audioChannels !== kernel.channels || wave.channels !== kernel.channels ||
         asset.frameCount !== wave.frameCount || tapCount > wave.frameCount - kernel.startFrame) {
@@ -269,8 +269,10 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
     const size = tapCount * wave.alignment;
     const payload = bytes.copyRange(wave.dataOffset + kernel.startFrame * wave.alignment, size, size);
     const pcm = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
+    const sample = signedWavePcmReader(pcm, wave.bits);
+    const scale = 2 ** (wave.bits - 1);
     return Array.from({length: wave.channels}, (_, channel) => Array.from({length: tapCount},
-      (_, frame) => pcm.getInt16(frame * wave.alignment + 2 * channel, true) / 32768));
+      (_, frame) => sample(frame * wave.channels + channel) / scale));
   };
   const stages = orderStages(graph, channels, id(main.id), Math.min(maxDelaySamples, bufferSamples),
     readCoefficients, readAudioKernel);

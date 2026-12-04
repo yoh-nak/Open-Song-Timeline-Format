@@ -6,7 +6,6 @@
     "parallel": [0.5, -0.25, -0.25, -0.375]
   },
   "errors": [
-    {"name": "pcm24-is-outside-this-renderer", "kernel": {"assetId": "pcm24-ir"}, "code": "SDK.UNSUPPORTED_FORMAT"},
     {"name": "invalid-frame-range", "kernel": {"startFrame": 3}, "code": "SDK.INVALID_STRUCTURE"},
     {"name": "stereo-source-is-not-mono", "kernel": {"channelMapping": "mono-shared"}, "code": "SDK.INVALID_STRUCTURE"},
     {"name": "graph-rate-differs-from-wav", "rate": 44100, "code": "SDK.INVALID_STRUCTURE"},

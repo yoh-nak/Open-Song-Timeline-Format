@@ -129,6 +129,20 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 [OSTFP](../../../examples/sdk/serial-wav-fir.ostfp) · [グラフJSON](../../../examples/sdk/serial-wav-fir.dsp.json) · [JavaScript](../../../examples/sdk/render-wav-fir.mjs) · [Python](../../../examples/sdk/render-wav-fir.py)
 
+<a name="wav24-fir"></a>
+
+## PCM16とPCM24のFIR応答を比べる
+
+PCM16の `16384` とPCM24の `4194304` は、どちらも振幅 `0.5` です。このOSTFPにはPCM16の `parallel` と、同じ振幅のPCM24を使う `parallel-pcm24` が入っています。同じインパルスを両方に渡すと出力を比較できます。
+
+`extrema-pcm24` では全ビットが有効な拡張WAVを使います。最大の正の値は `8388607 / 8388608`、最小の負の値は `-1` です。各チャンネルの最後のタップはゼロから正負に1ステップ離れています。この例で3バイトの符号付き読み込みを確認できます。
+
+```sh
+python examples/sdk/render-wav-fir.py examples/sdk/serial-wav24-fir.ostfp parallel parallel-pcm24 extrema-pcm24
+```
+
+[OSTFP](../../../examples/sdk/serial-wav24-fir.ostfp) · [JSON](../../../examples/sdk/serial-wav24-fir.dsp.json)
+
 <a name="pitch"></a>
 
 ## 和音の中の1音だけを移調する

@@ -129,6 +129,20 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 [OSTFP](../../../examples/sdk/serial-wav-fir.ostfp) · [图 JSON](../../../examples/sdk/serial-wav-fir.dsp.json) · [JavaScript](../../../examples/sdk/render-wav-fir.mjs) · [Python](../../../examples/sdk/render-wav-fir.py)
 
+<a name="wav24-fir"></a>
+
+## 比较 PCM16 和 PCM24 的 FIR 响应
+
+PCM16 的 `16384` 和 PCM24 的 `4194304` 都解码为幅度 `0.5`。此 OSTFP 包含 PCM16 的 `parallel` 及幅度等效的紧凑 PCM24 `parallel-pcm24`。给两个图输入同一个脉冲即可比较输出。
+
+`extrema-pcm24` 使用所有位有效的扩展 WAV。最大正值为 `8388607 / 8388608`，最小负值为 `-1`。各声道最后一个抽头离零恰好一步，方向不同。该示例检验三个字节的有符号解码。
+
+```sh
+python examples/sdk/render-wav-fir.py examples/sdk/serial-wav24-fir.ostfp parallel parallel-pcm24 extrema-pcm24
+```
+
+[OSTFP](../../../examples/sdk/serial-wav24-fir.ostfp) · [JSON](../../../examples/sdk/serial-wav24-fir.dsp.json)
+
 <a name="pitch"></a>
 
 ## 只校正录音和弦中的一个音

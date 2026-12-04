@@ -1,7 +1,7 @@
 import { ByteSequence, SDK_VERSION, type ArtifactIdentity } from "./index.js";
 import { SdkError, type Diagnostic } from "./errors.js";
 import { equalJson, parseJson, resolvePointer } from "./json.js";
-import { inspectPcmWave } from "./generation_exchange.js";
+import { inspectPcmWave, signedWavePcmReader } from "./generation_exchange.js";
 import { inspectResourceDependencies, type OstfpInspection } from "./package.js";
 import { inspectOstfpHostInventory } from "./ostfp-host-inventory.js";
 
@@ -59,6 +59,8 @@ export function describeCapabilities(): Uint8Array {
       "org.ostf.sdk.serial-resource-fir.v1", "Direct mono/stereo convolution with a finite binary64 little-endian kernel bound through the OSTFP Manifest."),
     claim("serial-dsp-pcm16-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"],
       "org.ostf.sdk.serial-pcm16-fir.v1", "Direct convolution with a PCM16 WAV window in the pinned Production Session, using mono-shared or parallel channels at the graph rate."),
+    claim("serial-dsp-pcm24-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"],
+      "org.ostf.sdk.serial-pcm24-fir.v1", "Direct convolution with signed packed PCM24 WAV at the graph rate, including full-width extensible PCM, using mono-shared or parallel channels."),
     claim("wave-pcm-comparison", "reproducibility", "read", "OSTF-Reproducibility", ["1.0.0"],
       "org.ostf.sdk.wave-pcm-comparison.v1", "Compare signed 16- and 24-bit PCM RIFF/WAVE at the same sampling rate and channel count. Maximum absolute error or RMS over equal-length frame windows."),
     claim("observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ["1.0.0"],
@@ -1238,12 +1240,9 @@ export async function recomputeImplementationObservationPcm(source: Uint8Array, 
     const length = operand.frameCount * alignment;
     const bytes = operand.bytes.copyRange(dataOffset + operand.startFrame * alignment, length, maxResourceBytes);
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-    if (operand.wave.bits === 16) return (index: number) => view.getInt16(index * 2, true) * 256;
-    return (index: number) => {
-      const offset = index * 3;
-      const signed = view.getInt8(offset + 2) * 65536 + view.getUint16(offset, true);
-      return signed;
-    };
+    if (operand.wave.bits === 24) return signedWavePcmReader(view, 24);
+    const read = signedWavePcmReader(view, 16);
+    return (index: number) => read(index) * 256;
   };
   const readLeft = sampleReader(left), readRight = sampleReader(right);
   const samples = left.frameCount * left.wave.channels;

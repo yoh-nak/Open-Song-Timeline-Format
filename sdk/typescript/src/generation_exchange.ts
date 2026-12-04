@@ -493,6 +493,14 @@ export function inspectPcmWave(bytes: ByteSequence) {
   return { ...format, frameCount: data.size / format.alignment, dataOffset: data.offset };
 }
 
+export function signedWavePcmReader(bytes: DataView, bits: 16 | 24): (index: number) => number {
+  if (bits === 16) return index => bytes.getInt16(index * 2, true);
+  return index => {
+    const offset = index * 3;
+    return bytes.getInt8(offset + 2) * 65536 + bytes.getUint16(offset, true);
+  };
+}
+
 function pcmWaveFrames(bytes: ByteSequence) {
   const decoded = inspectPcmWave(bytes);
   if (decoded === undefined) return undefined;

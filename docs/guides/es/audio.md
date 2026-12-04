@@ -129,6 +129,20 @@ Ambos grafos eligen dos tramas desde la trama `1`. `mono-shared` usa la misma re
 
 [OSTFP](../../../examples/sdk/serial-wav-fir.ostfp) · [JSON del grafo](../../../examples/sdk/serial-wav-fir.dsp.json) · [JavaScript](../../../examples/sdk/render-wav-fir.mjs) · [Python](../../../examples/sdk/render-wav-fir.py)
 
+<a name="wav24-fir"></a>
+
+## Compara respuestas FIR de PCM16 y PCM24
+
+El valor PCM16 `16384` y el PCM24 `4194304` se decodifican como amplitud `0.5`. El OSTFP contiene `parallel` en PCM16 y `parallel-pcm24` con el intervalo PCM24 equivalente. Pasa el mismo impulso a ambos para comparar sus salidas.
+
+El grafo `extrema-pcm24` usa WAV extensible con todos los bits válidos. El máximo positivo es `8388607 / 8388608`, el mínimo negativo es `-1` y el último coeficiente por canal es un paso con signo sobre o bajo cero. El ejemplo comprueba la extensión de signo de tres bytes.
+
+```sh
+python examples/sdk/render-wav-fir.py examples/sdk/serial-wav24-fir.ostfp parallel parallel-pcm24 extrema-pcm24
+```
+
+[OSTFP](../../../examples/sdk/serial-wav24-fir.ostfp) · [JSON](../../../examples/sdk/serial-wav24-fir.dsp.json)
+
 <a name="pitch"></a>
 
 ## Afinar una sola nota de un acorde grabado

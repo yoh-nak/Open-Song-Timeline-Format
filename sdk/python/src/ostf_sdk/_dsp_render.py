@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from sys import float_info
 
 from . import ByteSequence, MAX_SAFE_INTEGER, SdkError
-from ._generation_exchange import _inspect_pcm_wave
+from ._generation_exchange import _inspect_pcm_wave, _signed_wave_pcm_samples
 from ._json import parse_json
 from ._ostfp_host_inventory import inspect_ostfp_host_inventory
 
@@ -306,17 +306,18 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
         asset = audio_sources.get(asset_id, {})
         data = project.resolve_resource(path, "productionAsset", asset_id)
         wave = _inspect_pcm_wave(data)
-        if not wave or wave[3] != 16:
-            _unsupported("Audio-asset FIR requires a PCM16 WAV.")
-        source_frames, wave_channels, wave_rate, _, offset = wave
+        if not wave or wave[3] not in (16, 24):
+            _unsupported("Audio-asset FIR requires a PCM16 or PCM24 WAV.")
+        source_frames, wave_channels, wave_rate, bits, offset = wave
         if (asset.get("purpose") != "audioSource" or asset.get("sampleRateHz") != rate or wave_rate != rate
                 or asset.get("audioChannels") != source_channels or wave_channels != source_channels
                 or asset.get("frameCount") != source_frames or tap_count > source_frames - start):
             _invalid("Audio-asset FIR range, sample rate or channel mapping differs from the bound source.")
-        alignment = wave_channels * 2
+        alignment = wave_channels * (bits // 8)
         size = tap_count * alignment
         payload = data.copy_range(offset + start * alignment, size, size)
-        pcm = tuple(sample / 32768 for sample, in struct.iter_unpack("<h", payload))
+        scale = 1 << (bits - 1)
+        pcm = tuple(sample / scale for sample in _signed_wave_pcm_samples(payload, bits))
         return tuple(pcm[channel::wave_channels] for channel in range(wave_channels))
 
     stages = _order_stages(graph, channels, _id(ports[0].get("id")), min(max_delay, _BUFFER_SAMPLES),

@@ -329,9 +329,11 @@ FIR 按延迟升序应用 1 至 262,144 个有限系数，各声道分别从全�
 
 `kernel.kind: "audioAsset"` · `assetId` · `startFrame` · `frameCount` · `channelMapping`
 
-串联渲染器可从本地 OSTFP 绑定读取已固定 Production Session 中的 PCM16 WAV 素材区间。实际采样率、声道数和帧范围必须匹配素材声明。mono-shared 共用一个单声道区间。parallel 分别使用对应声道的卷积核。PCM16 整数除以 32768 得到振幅。其他编码返回 `SDK.UNSUPPORTED_FORMAT`。
+串联渲染器从固定的 Production Session 中读取本地 OSTFP 绑定的 PCM16 或紧凑 PCM24 WAV 区间。实际采样率、声道数和范围必须符合素材声明。mono-shared 共用一个单声道区间，parallel 则分别使用对应声道的核。有符号 PCM16 除以 32768，PCM24 除以 8388608。扩展 PCM 的有效位数必须等于存储位数。其他编码返回 `SDK.UNSUPPORTED_FORMAT`。
 
 [WAV 区间图](../../../guides/zh/audio.md#wav-fir) · [OSTFP](../../../../examples/sdk/serial-wav-fir.ostfp) · [JSON](../../../../examples/sdk/serial-wav-fir.dsp.json) · [JavaScript](../../../../examples/sdk/render-wav-fir.mjs) · [Python](../../../../examples/sdk/render-wav-fir.py)
+
+[PCM24 示例](../../../guides/zh/audio.md#wav24-fir) · [OSTFP](../../../../examples/sdk/serial-wav24-fir.ostfp)
 
 `maxFrames` 限制含尾部的输出帧数。`maxNodeSamples` 限制帧数 × 声道数 × 各节点工作量之和。`maxDelaySamples` 限制延迟和 FIR 的合计历史采样。输入、输出及合计历史各自最多 8,388,608 个标量采样。超出上限或不受支持的图在渲染前报错。结果含输入和包标识、DSP 摘要、帧数、补偿及不可变的 float64le `output`。输出帧 n 对应呈现帧 n−compensationFrames。数值错误返回 `status: "partial"`、失败位置及此前完整帧。输入错误的节点为 null。渲染独立于 Production 混音和设备自动化。 [约束项目](../../../../examples/sdk/serial-delay.ostfp) 和 [可读的图形](../../../../examples/sdk/serial-delay.dsp.json)
 
@@ -396,6 +398,7 @@ FIR 按延迟升序应用 1 至 262,144 个有限系数，各声道分别从全�
 | `serial-dsp-inline-fir` | `serial-inline-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 使用共享的内联卷积核和各声道独立的历史执行 FIR 直接卷积。 |
 | `serial-dsp-resource-fir` | `serial-resource-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 使用清单绑定的有限小端 binary64 系数渲染 FIR。 |
 | `serial-dsp-pcm16-fir` | `serial-pcm16-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 使用已绑定的 PCM16 WAV 区间进行 mono-shared 或 parallel FIR。 |
+| `serial-dsp-pcm24-fir` | `serial-pcm24-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 使用绑定的紧凑 PCM24 WAV 渲染 FIR，包括全有效位宽的扩展 PCM。 |
 | `observed-equality` | `equality-observation.v1` | 可再生性 1.0.0 | 在固定 OSTFP 上写一个独立的存储比特或 JSON 值平等观察。 |
 
 <a id="selecting-a-declared-offer"></a>

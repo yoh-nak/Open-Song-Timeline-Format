@@ -8,7 +8,7 @@ from fractions import Fraction
 import json
 from math import isfinite
 import re
-from struct import unpack
+from struct import iter_unpack, unpack
 from threading import Lock
 from typing import Callable
 
@@ -650,6 +650,14 @@ def _inspect_pcm_wave(data: ByteSequence) -> tuple[int, int, int, int, int] | No
         return None
     channels, rate, alignment, bits = format_
     return None if data_size % alignment else (data_size // alignment, channels, rate, bits, data_offset)
+
+
+def _signed_wave_pcm_samples(data: bytes, bits: int):
+    if bits == 16:
+        return (value for value, in iter_unpack("<h", data))
+    if bits == 24:
+        return (high * 65536 + low for low, high in iter_unpack("<Hb", data))
+    raise ValueError("Expected signed PCM16 or PCM24 samples.")
 
 
 def _pcm_wave_frames(data: ByteSequence) -> tuple[int, int, int] | None:
