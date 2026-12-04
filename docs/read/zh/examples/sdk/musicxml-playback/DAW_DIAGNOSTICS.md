@@ -56,6 +56,12 @@ python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify tempo-di
 
 此用例以状态码 2 退出，并向标准错误输出写入一个 JSON 对象。字段会指明被拒绝的撤销修订。请先比较 `expected` 和 `observed` ，再重新运行适配器。
 
+验证工具要求格式标记为 1 的 PCM RIFF/WAVE，并同时检查 WAV 结构和采样值。即使采样值完全一致，字节率错误、数据块重复或 RIFF 容器外有多余字节都会返回以下诊断。
+
+```text
+wav-invalid
+```
+
 遇到另一类错误 `stem-pcm-mismatch` 时， `frame` 给出第一个超出容差的帧。如果整个通道 WAV 与另一份参考输出匹配， `referenceMatches` 会列出匹配的输出名称。如果另一位编辑者的保存结果和撤销结果音频相同，则可能出现多个名称。
 
 <a id="require-adapter-evidence"></a>

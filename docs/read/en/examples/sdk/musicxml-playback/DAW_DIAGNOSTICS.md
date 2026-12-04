@@ -53,6 +53,12 @@ python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify tempo-di
 
 This case exits with status 2 and writes a single JSON object to standard error. The fields identify the rejected Undo revision. Compare `expected` and `observed` before rerunning the adapter.
 
+The capture verifier expects format-1 PCM RIFF/WAVE. It checks the WAV structure as well as the samples. An incorrect byte rate, a duplicate data chunk or bytes outside the RIFF container each produce the following diagnostic, even when the samples are identical.
+
+```text
+wav-invalid
+```
+
 For a different `stem-pcm-mismatch` error, `frame` gives the first frame outside tolerance. If the entire stem matches another reference output, `referenceMatches` names the matching outputs. Several names can appear when a peer save and Undo produce identical audio.
 
 <a id="require-adapter-evidence"></a>

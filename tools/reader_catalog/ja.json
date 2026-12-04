@@ -2781,5 +2781,6 @@
   "Save, conflict, Undo and Redo revisions": "保存、保存競合、Undo、Redoの改訂履歴",
   "Timing approval before and after the conflict": "競合前と競合後のタイミング承認記録",
   "Use this option when your test must verify the save conflict, Undo and the two timing approvals as well as the audio.": "出音に加えて、保存競合、Undo、競合前後のタイミング承認を確認する試験で、このオプションを使います。",
-  "The 48 kHz fixture exercises the same six diagnostics. In its wrong-rate case, the verifier expects 48 kHz and observes 12 kHz. The JSON report identifies the tested sample rate.": "48 kHzのサンプルでも同じ6種類の診断を試せます。サンプルレートの不一致例では、検証ツールの期待値が48 kHzで、実際のWAVは12 kHzです。JSONレポートで、検証対象のサンプルレートを確認できます。"
+  "The 48 kHz fixture exercises the same six diagnostics. In its wrong-rate case, the verifier expects 48 kHz and observes 12 kHz. The JSON report identifies the tested sample rate.": "48 kHzのサンプルでも同じ6種類の診断を試せます。サンプルレートの不一致例では、検証ツールの期待値が48 kHzで、実際のWAVは12 kHzです。JSONレポートで、検証対象のサンプルレートを確認できます。",
+  "The capture verifier expects format-1 PCM RIFF/WAVE. It checks the WAV structure as well as the samples. An incorrect byte rate, a duplicate data chunk or bytes outside the RIFF container each produce the following diagnostic, even when the samples are identical.": "検証ツールはフォーマットタグ1のPCM RIFF/WAVEを扱い、サンプル値とWAVの構造を照合します。サンプル値が一致していても、バイトレートが不正、データチャンクが重複、またはRIFFコンテナの外に余分なバイトがある場合は、次のエラーを返します。"
 }

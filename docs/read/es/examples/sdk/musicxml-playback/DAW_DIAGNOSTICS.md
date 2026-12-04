@@ -56,6 +56,12 @@ python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify tempo-di
 
 Este caso finaliza con el código 2 y escribe un solo objeto JSON en la salida de errores. Sus campos identifican la revisión de deshacer rechazada. Compare `expected` y `observed` antes de volver a ejecutar el adaptador.
 
+El verificador espera PCM RIFF/WAVE con etiqueta de formato 1. Comprueba tanto la estructura WAV como las muestras. Una tasa de bytes incorrecta, un bloque de datos duplicado o bytes fuera del contenedor RIFF generan el siguiente diagnóstico, aunque las muestras coincidan.
+
+```text
+wav-invalid
+```
+
 Para otro error, como `stem-pcm-mismatch` , el campo `frame` indica el primer fotograma que supera la tolerancia. Si toda la pista exportada coincide con otra salida de referencia, `referenceMatches` contiene los nombres de las salidas coincidentes. Pueden aparecer varios nombres si el guardado de otro editor y la operación de deshacer producen el mismo audio.
 
 <a id="require-adapter-evidence"></a>

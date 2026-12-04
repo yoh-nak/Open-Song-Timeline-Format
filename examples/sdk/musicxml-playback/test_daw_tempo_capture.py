@@ -3,6 +3,7 @@
 import json
 from io import BytesIO
 from pathlib import Path
+import struct
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -428,6 +429,30 @@ class DawTempoCaptureTest(unittest.TestCase):
         self.assertEqual(diagnostic["code"], "wav-truncated")
         self.assertEqual(diagnostic["expectedPcmBytes"], CAPTURE_FRAMES * 2)
         self.assertEqual(diagnostic["observedPcmBytes"], CAPTURE_FRAMES * 2 - 2)
+
+    def test_machine_diagnostic_rejects_inconsistent_riff_with_unchanged_pcm(self):
+        path = self.folder / "seed-recording.wav"
+        original = path.read_bytes()
+
+        def with_chunk(chunk):
+            return original[:4] + struct.pack("<I", len(original) + len(chunk) - 8) + original[8:] + chunk
+
+        for label, damaged in (
+            ("incorrect byte rate", original[:28] + struct.pack("<I", 12000) + original[32:]),
+            ("duplicate data chunk", with_chunk(b"data" + struct.pack("<I", 0))),
+            ("bytes outside RIFF", original + b"extra"),
+        ):
+            with self.subTest(label=label):
+                path.write_bytes(damaged)
+                diagnostic = self.verify_diagnostic()
+                self.assertEqual(diagnostic["code"], "wav-invalid")
+                self.assertEqual(diagnostic["wavPath"], path.name)
+                self.assertEqual(diagnostic["stage"], "seed")
+                self.assertEqual(diagnostic["channelId"], "recording")
+
+        path.write_bytes(with_chunk(b"JUNK" + struct.pack("<I", 1) + b"x\0"))
+        checked = verify_capture(self.folder)
+        self.assertEqual(checked["stages"]["seed"]["channels"]["recording"]["peakPcmError"], 0)
 
     def test_machine_diagnostic_lists_missing_files(self):
         (self.folder / "saved-recording.wav").unlink()

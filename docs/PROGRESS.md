@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## DAWの出音検証でRIFF/WAVEの構造も確認
+
+developの17748e3fから、出音の検証にもSDKのPCM RIFF/WAVE構造チェックを適用した。サンプル値が同じでも、バイトレートの不整合、データチャンクの重複、RIFF外の余分なバイトは `wav-invalid` になる。正しくパディングされた補助チャンクを含むWAVは検証できる。MusicXML関連83テストと、12 kHz・48 kHzの診断計12例がローカルで通過した。4言語ガイドにフォーマットタグ1の条件を記載した。独立DAWの出力は未検証で、正式リリースは保留。 [出音の診断](../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md#capture-json-diagnostics)
+
 ## DAW診断を48 kHzでも照合
 
 developの844a58c6から、診断再現ツールは12 kHzと48 kHzの両方で6例を生成し、`--check` のJSONに検証したサンプルレートを含める。48 kHzのレート不一致例は、フレーム数を維持したままヘッダーに12 kHzを設定する。ローカルで両レートの全12例が通過し、12 kHzの `expectations.json` は既存ファイルとバイト一致した。developのUbuntuジョブで両レートを個別に実行し、レポートをそれぞれ保存する。4言語ガイドに48 kHzのコマンドを追加した。正式リリースは保留。 [診断再現手順](../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md#diagnostic-fixture)

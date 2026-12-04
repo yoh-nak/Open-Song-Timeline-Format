@@ -56,6 +56,12 @@ python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify tempo-di
 
 この例は終了コード2を返し、標準エラーにJSONオブジェクトを1つ出力します。拒否されたUndoが使った改訂番号を確認できます。まず `expected` そして、 `observed` を比較してから、アダプターを再実行します。
 
+検証ツールはフォーマットタグ1のPCM RIFF/WAVEを扱い、サンプル値とWAVの構造を照合します。サンプル値が一致していても、バイトレートが不正、データチャンクが重複、またはRIFFコンテナの外に余分なバイトがある場合は、次のエラーを返します。
+
+```text
+wav-invalid
+```
+
 別の診断コード `stem-pcm-mismatch` の場合は、 `frame` に許容範囲を初めて外れたフレームが入ります。チャンネル別WAVの全区間が別の参照出力と一致すると、 `referenceMatches` に、一致した出力名が入ります。他の編集者の保存とUndoの出音が同じなら、複数の名前が入ることがあります。
 
 <a id="require-adapter-evidence"></a>

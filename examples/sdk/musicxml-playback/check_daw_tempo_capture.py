@@ -14,7 +14,8 @@ import sys
 from tempfile import TemporaryDirectory
 from wave import Error as WaveError, open as open_wave
 
-from ostf_sdk import OstfpNativePhase, SdkError, open_project
+from ostf_sdk import ByteSequence, OstfpNativePhase, SdkError, open_project
+from ostf_sdk._generation_exchange import _inspect_pcm_wave
 
 from check_native_region_tempo import OVERDUB_PATH, PLAN_ID, VISIT_ID, WAVE_FRAMES, XML, make_recording_project
 from check_tempo_save import capture, exercise_save, tempo_projection, tempo_view
@@ -192,6 +193,9 @@ def read_pcm(data, name, count, rate=RATE, **context):
     if len(samples) != count * 2:
         raise CaptureDiagnostic("wav-truncated", f"{name}: truncated PCM", wavPath=name,
                                 expectedPcmBytes=count * 2, observedPcmBytes=len(samples), **context)
+    if _inspect_pcm_wave(ByteSequence.capture(data, len(data))) is None:
+        raise CaptureDiagnostic("wav-invalid", f"{name}: invalid integer PCM RIFF/WAVE structure", wavPath=name,
+                                **context)
     return struct.unpack(f"<{count}h", samples)
 
 
