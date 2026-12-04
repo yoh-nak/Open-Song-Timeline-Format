@@ -8,6 +8,8 @@ developのbc90e027から、WAV解析に区間のフレーム数を指定する�
 
 次は返された区間の位置とピークから波形を描く独立サンプルを作る。MCPの再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。外部AIアプリやリモート接続は未検証。正式リリースは保留。
 
+acdfd449のUbuntu CIで、独立サンプルとMCPの区間ピーク試験が通過した。次の描画用に、幅500で2・2・1フレームを200・200・100に割り当てた参照データをローカルの `artifacts/portable-dsp-wav-inspection-reference/preview-layout-reference.json` に用意した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47261930615)
+
 ## WAVの指定フレームだけを解析
 
 developのa2e67643から、開始フレームとフレーム数の指定をCLI・ローカルJSON・MCPで受け付けるようにした。Windowsで4,100フレームのうちフレーム4095から3フレームを測定し、ピークは左0.5・右1.0、RMSは左約0.408248290463863・右約0.577350269189626という独立した参照値と一致した。終端の0フレーム指定、範囲外の拒否、従来の全体測定、既存のゲイン処理も検証した。単体試験2件、独立MCP試験、4言語ガイド生成が通過した。 [範囲指定の使い方](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)
