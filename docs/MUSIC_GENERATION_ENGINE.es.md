@@ -1,0 +1,66 @@
+# Propuesta de Music Generation Engine
+
+[![English](images/nav/lang-en.svg)](MUSIC_GENERATION_ENGINE.md) [![日本語](images/nav/lang-ja.svg)](MUSIC_GENERATION_ENGINE.ja.md) [![Español](images/nav/lang-es.svg)](MUSIC_GENERATION_ENGINE.es.md) [![简体中文](images/nav/lang-zh.svg)](MUSIC_GENERATION_ENGINE.zh.md)
+
+**Propuesta pendiente de aprobación.** El primer objetivo es generar acordes en cuatro compases vacíos sin conexión y usar el mismo proceso de revisión y adopción para candidatos de una IA externa.
+
+## Diseño actual y alcance
+
+| Área | Funciones actuales | Trabajo propuesto |
+| --- | --- | --- |
+| Core | `ppq` y `timeline` contienen el reloj musical, las secciones, el tempo, el compás y los cambios de armadura. `harmony.chords[]` y `harmony.scales[]` contienen eventos temporales. Las notas viven en `tracks[].clips[].notes[]` y usan posiciones locales al clip. | Usar los acordes existentes. Coste bajo para el mapeo. |
+| Generative Music | La versión 1.2.0 de OSTF 6.0 vincula contexto, peticiones, motores, ofertas, candidatos, evaluaciones y adopciones. TypeScript y Python inspeccionan vinculaciones y contextos activos. La validación de diferencias del borrador cubre notas en clips de una pista. | Añadir generación local y validar diferencias de armonía. Coste medio. |
+| Exchange e IA | Generation Exchange 1.1 vincula las peticiones y los resultados a sus bytes exactos. Los adaptadores gestionan autorización de ámbito, envío, consulta y reconexión. | Reutilizar un adaptador con sus vinculaciones de versión. Validar por separado un posible intercambio para 6.0. Coste medio o alto. |
+| Analysis | Se inspeccionan registros, hipótesis y referencias de Audio Model. Se miden propiedades de muestras con las herramientas WAV y la comparación PCM. | Las futuras estimaciones son contexto opcional. El primer generador usa compás y tonalidad explícitos. |
+| Portable DSP | La biblioteca C++ independiente procesa búferes. Los SDK ejecutan subconjuntos declarados de grafos de OSTFP. | El anfitrión conecta la preescucha o el renderizado. El módulo de generación no depende de DSP para compilar ni ejecutarse. |
+| Validator y Converter | Validator informa qué estructura, referencias y semántica verificó. Converter informa resultados y pérdidas de conversión. | Reutilizar los controles y verificar la diferencia del candidato. Exportar el resultado adoptado por las rutas existentes compatibles. Coste medio. |
+
+[Vista general](OVERVIEW.es.md#generation) · [Especificación 6.0](../spec/6.0/SPECIFICATION.md) · [Vinculaciones de ediciones](../spec/6.0/COMPATIBILITY_AND_MIGRATION.md) · [Cobertura del SDK](read/es/docs/SDK_COVERAGE_PLAN.md)
+
+## Arquitectura y dependencias
+
+```mermaid
+flowchart LR
+    App["Aplicación"] --> Req["Petición + contexto inmutable"]
+    A["Analysis opcional"] -. observaciones .-> Req
+    Req --> P{"Generation Provider"}
+    P --> Local["Motor local: armonía, melodía, bajo, ritmo y frase"]
+    P --> AI["Adaptador de IA externa"]
+    P --> Other["Proveedor de terceros"]
+    Local --> C["Candidato y referencia a los bytes"]
+    AI --> C
+    Other --> C
+    C --> V["Validación de alcance, requisitos y vigencia"]
+    V --> H["Adopción y deshacer en el anfitrión"]
+    H --> Core["Core / OSTFP"]
+    Core --> R["Preescucha y renderizado"]
+    DSP["Portable DSP independiente"] --> R
+```
+
+El módulo puro depende de los tipos, relojes y validación de Core. El programa anfitrión adjunta los adaptadores de transporte, credenciales, análisis y audio. El anfitrión comprueba la revisión al aplicar el candidato en una edición que se puede deshacer.
+
+## Integración con el formato y la API
+
+- **Petición y contexto.** Usar `requests[]`, `contexts[]` y `baseContextId` de Generative Music. Distinguir alcance de escritura, contexto de lectura y material protegido. Especificar Source Tick y PPQ.
+- **Resultado e historial.** Usar `candidates[]` y `adoptions[]`. El historial del trabajo de Exchange sigue siendo el del transporte. La propiedad Core `generation` conserva sus propias dependencias.
+- **Tonalidad y condiciones.** Usar el Core vinculado, `conditioning` y `constraints[]`. Rechazar condiciones obligatorias desconocidas. Proponer un recurso tipado y versionado si las condiciones compartidas de tonalidad o cadencia requieren una ampliación.
+- **Motor, metadatos y semilla.** Usar `engines[].engine.id`, `version`, el origen, las evaluaciones y el campo de reproducción opcional. La receta fija funciona sin semilla. Una semilla futura identifica una secuencia del motor concreto.
+
+El primer candidato es simbólico y de tipo `score-data`. Cada acorde requiere `id`, `start`, `duration`, `label` y usa `root: {step, alter}` con `intervals`. Se conservan acordes existentes, notas, audio y rangos protegidos. Verificar la combinación de puntero de armonía y tiempo, la selección resultante y los hashes de compañeros en archivos reales. El verificador actual de diferencias de notas no acepta cambios en la raíz de Core. La fase inicial conserva los esquemas y formatos. Exchange 1.1 sigue usando las versiones y los bytes originales que admite.
+
+Propuesta de API. `GenerationProvider.describeCapabilities()` y `describe_capabilities()` exponen ofertas acotadas. `generateHarmony(request, provider, limits)` y `generate_harmony(...)` devuelven un candidato o diagnóstico. `verifyHarmonyCandidate` y `verify_harmony_candidate` aplican la misma validación a un proveedor local o externo. El anfitrión adopta el candidato y conserva Undo. El transporte controla autorización, reconexión y estados. La desconexión no confirma una cancelación.
+
+## Implementación mínima, fases y pruebas
+
+1. **A–D.** Revisar los contratos, dependencias, selectores y API. Validar el alcance de armonía con un paquete real antes de declarar soporte. Coste bajo o medio.
+2. **E, tras aprobación.** Un candidato para cuatro compases de 4/4 sin acordes previos, en una tonalidad mayor explícita. Usar I–IV–V–I. En do mayor, PPQ 960 y origen 0, C–F–G–C tendrá posiciones 0, 3840, 7680 y 11520, cada acorde de 3840 Tick. Son valores esperados. Ejecutar JavaScript y Python sin red. Guardar, validar y reabrir Core. Coste medio.
+3. Comparar proveedores con el mismo verificador. Probar revisión obsoleta, salidas alteradas o fuera de alcance, cancelación y resultados tardíos. Evaluar la vinculación Exchange 6.0 aparte. Coste medio o alto.
+4. Incorporar melodía, bajo, ritmo y frases de varios instrumentos de forma gradual. Cada parte mantiene sus propios rangos y referencias. Adoptar las partes juntas en una transacción. Las probabilidades, gramáticas o patrones pertenecen a los motores. Coste medio o alto.
+
+Las pruebas cubren otras resoluciones PPQ, posiciones de compás, grafías enarmónicas, solapamientos, rangos protegidos, IDs repetidos, límites enteros, condiciones obligatorias y conservación del original. Mantener las pruebas de Validator y Converter y los ejemplos de los SDK.
+
+Los dos Validator existentes aceptaron una copia del Core 6.0 vacío con los cuatro acordes escritos a mano. Devolvieron cero diagnósticos y el mismo SHA-256 (09360225a9acaa24809b59e77fa3af65c1ad1a03293c1f3edf7bc09fb352d7a3). La prueba verifica la representación en Core. Quedan por verificar la ejecución del motor, el selector de armonía y la adopción en paquetes.
+
+## Propuesta para la vista general
+
+Bajo Generation, mostrar el motor local y el proveedor externo como entradas al mismo flujo de candidatos. Los acordes adoptados se guardan en Core. Analysis añade observaciones opcionales y Portable DSP actúa durante la preescucha o el renderizado. Etiquetar el motor local como propuesta hasta verificar su ejecución.

@@ -345,6 +345,8 @@ Solicita intervalos ausentes de un recurso e intercambia propuestas de edición 
 
 Vincula los materiales de entrada, el intervalo editable y las propuestas recibidas. El registro de adopción identifica cuál se incorporó al proyecto. [Ver guía](read/es/sdk/reference/python/generation.md)
 
+La propuesta Music Generation Engine empezaría con progresiones de acordes sin conexión y usaría el mismo flujo de candidatos que la IA externa. [Diseño y plan de implementación](MUSIC_GENERATION_ENGINE.es.md)
+
 <a id="tools"></a>
 
 ### OSTF Tools

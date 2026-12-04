@@ -345,6 +345,8 @@ ZIPを開き、ManifestでScore、付随文書、素材を特定します。Scor
 
 入力素材、編集可能範囲、返された候補を関連付けます。採用記録から、どの候補が曲に組み込まれたかをたどれます。 [詳しく読む](read/ja/sdk/reference/python/generation.md)
 
+Music Generation Engineの設計案では、まずオフラインでコード進行を生成し、外部AIと同じ候補の確認・採用の流れにつなぎます。 [構成図と実装計画](MUSIC_GENERATION_ENGINE.ja.md)
+
 <a id="tools"></a>
 
 ### OSTF Tools

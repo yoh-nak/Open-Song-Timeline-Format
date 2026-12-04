@@ -1,4 +1,5 @@
 {
+  "musicGenerationEngineProposal": {"status":"proposal-awaiting-approval","design":"docs/MUSIC_GENERATION_ENGINE.ja.md","baseCommit":"59016cf1","verified":"Both SDK Validators accepted a hand-authored Core 6.0 chord-only witness with zero diagnostics and the same SHA-256. Four Overview links and language editions were checked.","next":"After approval, validate the scoped Harmony candidate against a real package and implement the bounded offline Harmony Generator. Portable DSP milestones continue independently."},
   "portableDspStandalone": {
     "branch": "develop",
     "base": "90b1b967",

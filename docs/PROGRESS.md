@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## オフライン生成と外部AIを共通化する設計提案
+
+developの59016cf1を基準に、Coreの和声、Generative Music 1.2、Generation Exchange 1.1、AI接続、Analysis、ValidatorとConverterの実装範囲を調査した。4言語の設計資料とOverviewへの導線を追加した。手作業のCore 6.0コード案は両Validatorで診断0件を確認した。生成エンジン、和声差分、OSTFPへの採用、6.0用の外部交換は未実装。承認後は和声候補の範囲検証と最小オフライン生成を開始する。Portable DSPの次は独立コンプレッサーのC ABI。正式リリースは保留。 [Music Generation Engine設計案](MUSIC_GENERATION_ENGINE.ja.md)
+
 ## 独立C++版のステレオコンプレッサー
 
 developのd7de317fから、C++17のPortable DSP単体ライブラリでFloat32を処理するコンプレッサーを実装した。Windows Clangで単体コピーをビルドし、ネイティブと既存C ABIの計9件、インストール済みライブラリを使う別プロジェクトの3件が通過した。ブロック分割、インターリーブとチャンネル別処理、ソフトニー、再初期化、失敗時のバッファ・エンベロープ保持を照合した。実行例の出力は (2, −1) と約 (0.3535534, −1.414214)。4言語の単体ガイドを生成し、図と実行例へのリンクを確認した。 [単体ガイド](read/ja/sdk/portable-dsp/README.md#stereo-compression)

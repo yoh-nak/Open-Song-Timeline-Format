@@ -1,0 +1,66 @@
+# Music Generation Engine 设计提案
+
+[![English](images/nav/lang-en.svg)](MUSIC_GENERATION_ENGINE.md) [![日本語](images/nav/lang-ja.svg)](MUSIC_GENERATION_ENGINE.ja.md) [![Español](images/nav/lang-es.svg)](MUSIC_GENERATION_ENGINE.es.md) [![简体中文](images/nav/lang-zh.svg)](MUSIC_GENERATION_ENGINE.zh.md)
+
+**提案，待批准。** 首个用例是在没有网络连接时为四个空小节生成和弦，并使用同一套候选审查与采纳流程处理外部 AI 的结果。
+
+## 现有行为和新增范围
+
+| 领域 | 现有行为 | 所需工作与成本 |
+| --- | --- | --- |
+| Core | `ppq` 和 `timeline` 定义时钟、段落、速度、拍号和调号变化。`harmony.chords[]` 与 `harmony.scales[]` 有各自的时段。音符位于 `tracks[].clips[].notes[]`，使用片段内的位置。 | 直接使用现有和弦结构。映射成本低。 |
+| Generative Music | OSTF 6.0 的 1.2.0 连接上下文、请求、引擎和能力、候选、评估与采纳。TypeScript 和 Python 可检查绑定和活动上下文。草案差异验证覆盖单轨道现有片段内的音符。 | 增加实际离线生成和声差异验证。成本中等。 |
+| Exchange 和 AI | Generation Exchange 1.1 针对精确字节绑定请求、任务与候选。AI 接入适配器处理范围授权、提交、查询和重连。 | 通过适配器维持已有版本绑定。单独验证可能新增的 6.0 交换。成本中等到高。 |
+| Analysis | SDK 检查 Audio Model 分析记录、假设与素材绑定。WAV 工具和 PCM 比较可以测量采样。 | 将未来估计作为可选上下文。首版使用明确提供的拍号与调性。 |
+| Portable DSP | 独立 C++ 库处理音频缓冲区。SDK 可执行已声明的 OSTFP 图节点子集。 | 由宿主接入预览与渲染。生成模块独立构建与运行。 |
+| Validator 和 Converter | Validator 报告已检查的结构、引用和语义。Converter 报告转换结果和损失。 | 重用验证并增加候选差异检查。通过现有支持的路线导出已采纳结果。成本中等。 |
+
+[全局概览](OVERVIEW.zh.md#generation) · [6.0 规范](../spec/6.0/SPECIFICATION.md) · [版本绑定](../spec/6.0/COMPATIBILITY_AND_MIGRATION.md) · [SDK 支持范围](read/zh/docs/SDK_COVERAGE_PLAN.md)
+
+## 架构与依赖
+
+```mermaid
+flowchart LR
+    App["应用"] --> Req["生成请求与不可变上下文"]
+    A["可选 Analysis"] -. 观察结果 .-> Req
+    Req --> P{"Generation Provider"}
+    P --> Local["离线和声、旋律、贝斯、节奏与乐句"]
+    P --> AI["外部 AI 适配器"]
+    P --> Other["第三方实现"]
+    Local --> C["候选与字节标识"]
+    AI --> C
+    Other --> C
+    C --> V["验证范围、约束与版本新鲜度"]
+    V --> H["宿主采纳和撤销"]
+    H --> Core["Core / OSTFP"]
+    Core --> R["预览和渲染"]
+    DSP["独立 Portable DSP"] --> R
+```
+
+纯生成模块依赖 Core 数据类型、时钟和验证工具。应用注入交换、AI 认证、分析与 DSP 适配器。宿主提交已批准的候选时重新核对当前版本，并把修改写入可撤销的事务。
+
+## 格式和 API 集成
+
+- **请求与上下文。** 使用 Generative Music 的 `requests[]`、`contexts[]` 与 `baseContextId`。区分写入范围、只读上下文及保护范围，明确 Source Tick 与 PPQ。
+- **结果与历史。** 使用 `candidates[]` 和 `adoptions[]`。Exchange 任务历史属于传输。Core 可选的 `generation` 记录自身依赖与过程，避免重复保存候选历史。
+- **和声上下文与约束。** 使用已绑定的 Core、`conditioning` 和 `constraints[]`。首版明确选调，遇到矛盾、歧义或未知必需条件时返回诊断。需要跨引擎共享的调性或终止条件若有实际缺口，再提议带版本的条件资源。
+- **生成器、元数据和随机种子。** 使用 `engines[].engine.id`、`version`、候选来源、评估和可选复现种子。固定配方无需种子。以后引入随机数时，种子与具体实现及设置绑定。
+
+首个候选是 `symbolic` 模式的 `score-data`。和弦使用 `id`、`start`、`duration`、`label`，并把 `root: {step, alter}` 与 `intervals` 配对。保留已有和弦、音符、音频和受保护范围。现有草案的音符差异验证会拒绝 Core 根级修改。声明交换支持前，需要用真实包验证和声 JSON Pointer、时间选择、候选结果及从属摘要更新。首版沿用现有文件与模式，Exchange 1.1 继续使用既有绑定版本和原始字节。
+
+API 提案。用 `GenerationProvider.describeCapabilities()` 或 `describe_capabilities()` 查询单个适用的 Offer。用 `generateHarmony(request, provider, limits)` 或 `generate_harmony(...)` 生成候选。用 `verifyHarmonyCandidate` 或 `verify_harmony_candidate` 验证离线和外部候选。宿主拥有采纳与撤销。传输层管理认证、重连和任务状态，断线不能充当取消的确认。
+
+## 最小实现、路线图和测试
+
+1. **A–D 调查与设计。** 审查契约、依赖、选择器与 API，声明支持前用真实 OSTFP 验证和声范围。成本从低到中等。
+2. **E 批准后开发。** 用户明确指定大调，固定 4/4，四个连续空小节，只生成一个候选。使用 I–IV–V–I。C 大调、PPQ 960、起点 0 的预期是 C–F–G–C，起始 Tick 为 0、3840、7680、11520，每个和弦长 3840 Tick。在 JavaScript 和 Python 离线运行，保存、验证并重新打开 Core。成本中等。
+3. 通过同一验证器比较独立的 Provider。测试陈旧版本、篡改、越界、取消及迟到结果。单独验证是否需要 6.0 Exchange。成本中等到高。
+4. 分别扩展旋律、贝斯、节奏和多声部乐句。验证每个声部，并在一个事务中采纳整组变更。概率、文法、和弦替代和模式库由引擎选择。成本中等到高。
+
+测试其他 PPQ、小节边界、等音拼写、重叠、保护范围、ID 冲突、安全整数上限、未知必需条件和失败时保留原始数据。保留现有 SDK、Validator 和 Converter 的回归测试。
+
+将上述四个和弦手工填入 6.0 空乐曲的副本后，两个 SDK 的现有 Validator 均返回零诊断和相同 SHA-256（09360225a9acaa24809b59e77fa3af65c1ad1a03293c1f3edf7bc09fb352d7a3）。该试验验证了 Core 中的表示。生成器运行、和声选择和包采纳仍待验证。
+
+## 概览展示建议
+
+在 Generation 中把离线引擎和外部 AI 指向同一候选流程。采纳的和弦写入 Core，Analysis 提供可选观察，Portable DSP 在预览与渲染中处理音频。SDK 的能力通过实际验证后再标为可用。

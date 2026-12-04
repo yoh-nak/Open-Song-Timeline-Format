@@ -345,6 +345,8 @@ A path into the chorus
 
 关联输入素材、可编辑范围和返回的候选结果。采用记录说明哪个候选结果已并入工程。 [查看指南](read/zh/sdk/reference/python/generation.md)
 
+Music Generation Engine 提案从离线和弦进行入手，并与外部 AI 共用候选审查与采纳流程。 [架构图和实现计划](MUSIC_GENERATION_ENGINE.zh.md)
+
 <a id="tools"></a>
 
 ### OSTF Tools

@@ -345,6 +345,8 @@ Request missing asset ranges or exchange edit proposals and commit results witho
 
 Bind input material, the editable range and returned candidates. Adoption records which candidate became part of the project. [Guide](read/en/sdk/reference/python/generation.md)
 
+The proposed Music Generation Engine would generate chord progressions offline and use the same candidate review flow as external AI. [Music Generation Engine proposal](MUSIC_GENERATION_ENGINE.md)
+
 <a id="tools"></a>
 
 ### OSTF Tools

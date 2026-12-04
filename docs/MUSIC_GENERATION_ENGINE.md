@@ -1,0 +1,83 @@
+# Music Generation Engine proposal
+
+[![English](images/nav/lang-en.svg)](MUSIC_GENERATION_ENGINE.md) [![日本語](images/nav/lang-ja.svg)](MUSIC_GENERATION_ENGINE.ja.md) [![Español](images/nav/lang-es.svg)](MUSIC_GENERATION_ENGINE.es.md) [![简体中文](images/nav/lang-zh.svg)](MUSIC_GENERATION_ENGINE.zh.md)
+
+**Proposal pending approval.** The first use case is to propose chords for four empty bars without a network connection and use the same candidate review and adoption workflow for external AI.
+
+## Current contracts and proposed work
+
+| Area | Existing behavior | Why change and estimated effort |
+| --- | --- | --- |
+| Core | `ppq` and `timeline` carry the clock, sections, tempo, meter and key changes. The shared score stores timed `harmony.chords[]` and `harmony.scales[]`. Arrangement notes live at `tracks[].clips[].notes[]`, with clip-local starts. | Chords already fit. Mapping and basic validation are small. |
+| Generative Music | 6.0's 1.2.0 binds the base, requests, engines and offers, candidates, assessments and adoptions. TypeScript and Python check bindings and active contexts. The draft verification route covers a bounded Note diff within existing clips of one Track. | Add actual local generation and a verifier for Harmony differences. Medium. |
+| Exchange and AI | Generation Exchange 1.1 binds the request, job and candidate to exact artifacts. The AI connection draft and adapters provide scoped submission, status, cancellation and reconnect. | Connect through an adapter. Preserve existing 1.1 artifact/version rules. A 6.0 wire path needs separately verified version bindings. Medium to large. |
+| Analysis | The SDK inspects Audio Model analysis records, hypotheses and source bindings. PCM comparison and independent WAV inspection measure sample properties. | Treat future tempo/key estimates as optional bound analysis. Initial Harmony uses explicit context, with zero Analysis work required. |
+| Portable DSP | The independent C++ runtime processes audio buffers. OSTFP graph processing in TypeScript and Python covers declared node subsets. | Connect it only through host rendering or preview. Keep source libraries independently buildable. |
+| Validator and Converter | Validator reports checked structure, references and semantics. Converter reports outputs and losses. | Reuse validation and add a scoped candidate diff. Existing conversion can export an adopted Score where supported. Medium. |
+
+[Overview](OVERVIEW.md#generation) · [6.0 specification](../spec/6.0/SPECIFICATION.md) · [Edition bindings](../spec/6.0/COMPATIBILITY_AND_MIGRATION.md) · [SDK coverage](SDK_COVERAGE_PLAN.md)
+
+## Architecture
+
+```mermaid
+flowchart LR
+    App["Host application"] --> Request["Generation Request + immutable context"]
+    Analysis["Optional Analysis Engine"] -. observations .-> Request
+    Request --> Provider{"Generation Provider"}
+    Provider --> Local["Offline Harmony / Melody / Bass / Rhythm / Phrase"]
+    Provider --> AI["External AI adapter"]
+    Provider --> Custom["Third-party implementation"]
+    Local --> Candidate["Candidate + exact artifact identity"]
+    AI --> Candidate
+    Custom --> Candidate
+    Candidate --> Verify["Validator + scope, constraints and freshness"]
+    Verify --> Adopt["Host adoption and Undo"]
+    Adopt --> Core["Core / OSTFP"]
+    Core --> Preview["Host preview and rendering"]
+    DSP["Independent Portable DSP"] --> Preview
+```
+
+The pure SDK module depends on Core types, clocks and validation. Applications attach Exchange, authentication, optional analysis and DSP separately. The serializer creates reviewable results. The host adopts them in its own transaction and rechecks the expected revision at the write boundary.
+
+## Specification integration
+
+| Concept | Existing representation and proposed mapping |
+| --- | --- |
+| Request and Context | Use Generative Music `requests[]`, `contexts[]` and `baseContextId`. Distinguish writable `scope.target`, read-only `readContext` and `protected` scope. Use explicit Source Tick and PPQ. |
+| Result and History | Use `candidates[]` and `adoptions[]`. Keep Exchange job history for transport. Core's optional `generation` tracks its own declared dependencies and processes. Avoid duplicating the same history. |
+| Harmony Context and Constraints | Use the pinned Core and existing `conditioning` and `constraints[]`. Initially require explicit key and reject conflicting or ambiguous context. A versioned shared constraint resource is an option once an interoperability gap has a concrete witness. |
+| Generator and Metadata | Use `engines[].engine.id` and `version`, candidate origin and assessments, and the optional reproducibility seed. Identify the actual engine and settings. A fixed recipe needs no seed. A later probabilistic engine specifies its own random sequence and reproducibility conditions. |
+
+Return a symbolic `score-data` candidate. Core Chords have `id`, `start`, `duration` and `label`, with `root: {step, alter}` paired with `intervals`. Leave existing chords, notes, audio and protected material intact. Verify a Harmony-scoped diff and refuse stale base identities or colliding IDs. The existing Note-delta verifier rejects root changes. Verify the actual Harmony pointer and time selection, result selection and dependent package pins before claiming a supported wire route.
+
+The initial SDK work needs no change to Core, OSTFP or frozen schemas. Evaluate a compatible versioned addition only if shared typed rules for key or cadence cannot be expressed with existing feature and parameter resources. Record migration and loss with a concrete example. Use exact 5.4 artifacts on the existing Exchange 1.1 route and explicitly convert supported editions.
+
+## API and minimum implementation
+
+Suggested SDK names follow current TypeScript/JavaScript and Python conventions.
+
+| Operation | Suggested API | Outcome |
+| --- | --- | --- |
+| Discover | `GenerationProvider.describeCapabilities()` / `describe_capabilities()` | Select one applicable Offer with actual bounds. |
+| Generate | `generateHarmony(request, provider, limits)` / `generate_harmony(...)` | Return a candidate or bounded diagnostic without editing the active project. |
+| Verify | `verifyHarmonyCandidate(base, request, candidate, limits)` / `verify_harmony_candidate(...)` | Verify artifacts, clock, constraints, protected material and changed data. |
+| Adopt | Existing host edit transaction, extended for Harmony | Recheck freshness and save the approved candidate as an undoable change. |
+
+The app injects the Provider. Offline engines and external adapters share the result and verifier, while transport owns authentication, reconnect and asynchronous job status. A disconnect does not confirm a request was cancelled.
+
+Start with one candidate for four contiguous empty bars in an explicit major key and fixed 4/4. Use the degree recipe I–IV–V–I, derive spelled roots and triad intervals and preserve tempo. For C major at PPQ 960 starting at tick 0, propose C–F–G–C with starts 0, 3840, 7680 and 11520 and four durations of 3840. These are expected test values. Return a diagnostic for unsupported meters, ambiguous context or unknown required conditions. Rule weights, probabilities, grammar libraries, substitutions and transformations can grow inside a Provider.
+
+## Roadmap and tests
+
+1. **A–D.** Inventory and propose module, wire and API boundaries. Verify Harmony selectors and preservation against actual package fixtures before advertising support. Small to medium.
+2. **E.** After approval, build the shared offline Harmony fixture in JavaScript and Python. Save, validate and reopen an adopted Core. Prove offline execution and update the API index and examples. Medium.
+3. Connect independent Providers through the same verifier. Check stale, changed and out-of-scope outputs, cancellation and late results. Validate any 6.0 Exchange binding separately. Medium to large.
+4. Extend to Melody, Bass, Rhythm and multi-part Phrase. Use note ownership, explicit drum and beat mappings and one coherent adoption transaction. Split substitutions and meter changes into separate work. Medium to large.
+
+Test non-default PPQ, starts on bar boundaries, enharmonic spelling, existing overlaps, protected ranges, ID collisions, safe-integer limits, unknown requirements and failure preservation. Keep current SDK compatibility tests and Validator/Converter smoke checks running. Include independent reference values and actual package bytes.
+
+For this investigation, both existing SDK Validators accepted a hand-authored copy of the 6.0 empty Score with the four Chord rows above. They returned zero diagnostics and the same SHA-256 (09360225a9acaa24809b59e77fa3af65c1ad1a03293c1f3edf7bc09fb352d7a3). This checks the Core representation. Provider execution, the Harmony selector and package adoption remain to be validated.
+
+## Overview addition
+
+Place the proposed offline engine next to external AI under Generation. Both yield candidates. Show adopted chords moving to Core, optional measurements entering from Analysis, and DSP processing audio on the preview or render path. Keep the proposal label until SDK evidence supports a declared operation.

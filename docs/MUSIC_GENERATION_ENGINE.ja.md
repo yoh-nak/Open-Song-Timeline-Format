@@ -1,0 +1,94 @@
+# Music Generation Engine 設計案
+
+[![English](images/nav/lang-en.svg)](MUSIC_GENERATION_ENGINE.md) [![日本語](images/nav/lang-ja.svg)](MUSIC_GENERATION_ENGINE.ja.md) [![Español](images/nav/lang-es.svg)](MUSIC_GENERATION_ENGINE.es.md) [![简体中文](images/nav/lang-zh.svg)](MUSIC_GENERATION_ENGINE.zh.md)
+
+**提案・承認待ち**。Portable DSPの開発と並行する設計資料です。最初の利用場面は、ネット接続なしで空いた4小節にコード進行を提案し、開発者が同じ候補表示と適用処理を外部AIにも使うことです。
+
+## 現在の設計と追加範囲
+
+| 領域 | 実装・規格の現状 | 追加の必要性とコスト |
+| --- | --- | --- |
+| Coreの楽曲データ | `ppq` が時間単位を定め、`timeline` がセクション・テンポ・拍子・調号を持つ。`harmony.chords[]` と `harmony.scales[]` は時刻付き。演奏ノートは `tracks[].clips[].notes[]` にあり、ノートの開始位置はクリップ内のTick。 | コード案は既存Coreに収まる。初期の変換・検証は小規模。譜面対訳や伴奏ノートは別の領域。 |
+| Generative Music | 6.0の1.2.0は入力コンテキスト、要求、エンジンとOffer、候補・評価・採用を結ぶ。TypeScriptとPythonには結合やアクティブコンテキストの検査があり、草案Note候補には差分検証がある。 | 候補を計算するオフライン実装と、和声だけを対象にした差分検証を追加する。中規模。 |
+| Generation Exchange・AI接続 | 既存のExchange 1.1は要求・ジョブ・候補・キャンセルを実バイトで照合する。AI接続草案とSDKアダプターはスコープ付きの依頼や再接続・照会を扱う。 | 外部プロバイダー用アダプターで候補を共通の検証に渡す。現行1.1と6.0のアーティファクトを混同しない。6.0用の外部交換を要する場合は別の版結合と相互運用検証が必要。中〜大規模。 |
+| Analysis | Audio Modelの解析レコード・仮説・素材結合をSDKが検査する。PCM比較や独立WAVツールのピーク・RMS測定もある。 | 生成が任意で使うテンポ・キーなどの推定は別の解析機能。初期の生成はCoreで明示された拍子と指定された調を使う。初期コストなし。 |
+| Portable DSP | 独立C++ランタイムは音声バッファを処理する。OSTFPのグラフを実行するTypeScript/Python SDKは対応ノードを操作別に宣言する。 | コード生成とのビルド依存は不要。将来プレビューする際はホスト側で発音・処理を接続する。 |
+| Validator・Converter | Validatorは構造・参照・意味の検証範囲を報告する。Converterは変換したバイトと損失を扱う。 | Validatorの既存チェックを再利用し、和声の変更境界だけは生成候補の検証で確かめる。採用後のMIDIやMusicXML出力は既存Converterの対応操作に委ねる。中規模。 |
+
+[OverviewのGeneration](OVERVIEW.ja.md#generation) · [OSTF 6.0規格](../spec/6.0/SPECIFICATION.md) · [版の対応表](../spec/6.0/COMPATIBILITY_AND_MIGRATION.md) · [SDK対応範囲](SDK_COVERAGE_PLAN.md) · [C++ Portable DSP](../sdk/portable-dsp/README.md)
+
+## アーキテクチャと依存関係
+
+```mermaid
+flowchart LR
+    UI["DAW / アプリ / SDK利用者"] --> Req["Generation Request + 固定した入力"]
+    Req --> P{"Generation Provider"}
+    P --> Local["オフライン Music Generation Engine"]
+    P --> AI["外部AIアダプター"]
+    P --> Other["第三者プロバイダー"]
+    Offline["Harmony → Melody / Bass / Rhythm → Phrase"] --> Local
+    An["Analysis Engine・任意の観測"] -. 参照データ .-> Req
+    Local --> Candidate["Generation Candidate / 結果のバイト識別"]
+    AI --> Candidate
+    Other --> Candidate
+    Candidate --> Check["Validator + 要求・範囲・鮮度の照合"]
+    Check --> Host["ホストの明示的な採用処理とUndo"]
+    Host --> Data["Core / OSTFP"]
+    Data --> Preview["ホストのプレビュー・レンダリング"]
+    DSP["独立 Portable DSP"] --> Preview
+```
+
+Coreが楽曲データを所有し、プロバイダーは候補を返します。SDKの保存処理はホストの権限で実行し、候補の検証と採用を別操作にします。Pureな生成モジュールの依存はCoreのデータ型、クロック、検証ユーティリティです。Exchange、AI認証、外部解析、DSP、プラグイン形式の依存はアプリ側のアダプターに置きます。
+
+## 既存のOSTF 6.0に統合する方法
+
+| 欲しい情報 | 既存形式での対応 | 追加案 |
+| --- | --- | --- |
+| Generation Request・Context | Generative Music `requests[]` と `contexts[]`。要求は `baseContextId` に結び、`scope.target`、`readContext`、`protected` を区別する。 | SDKの入力型でリクエストを実行しやすくする。範囲はSource TickとPPQを明示する。 |
+| Generation Result・History | `candidates[]` が入出力Contextと実成果を参照し、`adoptions[]` が採否を記録する。Exchangeのジョブ履歴は通信状態。Coreにも依存・処理を記録する任意の `generation` がある。 | SDKの結果型から保存境界で既存候補に写像する。Coreの `generation` に同じ履歴を重複保存する必要はない。 |
+| Harmony Context・Constraints | `conditioning` が固定したCoreを参照し、`constraints[]` が必須と希望を区別する。調号、タイムラインのスケール、コードは別のデータ。 | 初期APIでは調を明示。既存スケールや調号と矛盾する場合は診断を返す。エンジン間で共有する型付き条件が必要と確認できた時点で、バージョン付きの特徴・パラメーター資源を提案する。 |
+| Generator Identifier・Engine Version、Seed・Metadata | `engines[].engine` の `id` と `version`、`requests[].reproducibility.seed`、候補の出所・評価。 | エンジンの実装・ルール・設定の識別を保持する。固定レシピはseedを要求しない。乱数を導入する段階でそのエンジンのPRNGと再現条件を記録する。 |
+
+最初の候補は `symbolic` の `score-data`。確定スコアに入るのは既存仕様の `harmony.chords[]` の行です。`root: {step, alter}` と `intervals` を組にし、`id`、`start`、`duration`、`label` を持たせます。コードの追加だけでMIDIノートもオーディオも自動生成しません。既存の和声を残し、保護範囲や選択外の変更、同一ID、古い編集元は拒否します。
+
+初期のNote向け草案APIは、1トラックの既存クリップ内でノート差分だけを許可し、Coreルートの変更を拒否します。和声の差分は専用の検証が必要です。和声を対象にしたGenerative Musicのポインターと時間範囲の組み合わせ、結果の選択の解決、パッケージの従属pin更新は、実パッケージを使って検証してから対応を宣言します。
+
+初期提案はCore・OSTFP・固定スキーマを変更しません。外部へ保存する共通の調・終止条件が既存の条件資源で表現しきれない場合は、実例と損失表を付けて拡張を提案します。既存文書はそのまま読め、対応しない実装は未知の必須条件を合格にできません。5.4のExchange 1.1互換経路は正規の対応文書・固定バイトを使います。6.0のプロジェクトをバージョン文字列だけで変換しません。
+
+## SDKモジュールとAPIの案
+
+最初はTypeScript/JavaScriptとPythonで同じ振る舞いを揃えます。現行の公開命名に合わせた候補名です。既存の `createGenerationExchangeAiAdapter` は外部接続の側に置きます。
+
+| 操作 | 提案API | 振る舞い |
+| --- | --- | --- |
+| 対応条件を知る | `GenerationProvider.describeCapabilities()` / `describe_capabilities()` | ローカルにも同じOffer判定を使う。名前だけで対応判定をしない。 |
+| 和声を生成する | `generateHarmony(request, provider, limits)` / `generate_harmony(...)` | 固定したベース、Typed Harmony Request、上限から候補または診断を返す。プレビューがファイルや現在の曲を変更しない。 |
+| 候補を検証する | `verifyHarmonyCandidate(base, request, candidate, limits)` / `verify_harmony_candidate(...)` | 入力・結果識別、選択、拍境界、コード、変更範囲、保護条件を同じ検証器で照合する。 |
+| 曲へ適用する | 既存ホストの編集トランザクションを拡張 | 検証結果に加え現行リビジョンを再確認し、確定の単位をUndoに記録する。SDK内の候補が直接DAWを更新しない。 |
+
+プロバイダーは、要求と読み取り専用コンテキストを受け取り、候補・非対応・取消・失敗を結果として返します。ホストが選択・注入するため、第三者が独自実装を利用できます。オフラインと外部でエンジン、経路、遅延、キャンセル受付のタイミングは異なります。候補の型、検証、保護範囲、採用時の鮮度判定は共有します。通信の切断と候補の取消確定も別状態のまま扱います。
+
+## オフラインHarmony Generatorの最小実装
+
+1. 明示的なメジャーキー、固定の4/4、連続4小節、1候補、既存コードのない区間から始める。拍子変更、曖昧なコンテキスト、未知の必須条件には診断を返す。テンポを変更しない。
+2. 音階の度数で固定進行 `I–IV–V–I` を指定し、音名と三和音の半音間隔に変換する。後にルール、確率重み、パターンライブラリ、音楽文法、既存パターンの組み替えをProvider内で追加できるようにする。規格は内部選択アルゴリズムを固定しない。
+3. Cメジャー、PPQ 960、開始0なら、`C–F–G–C` を開始 `0 / 3840 / 7680 / 11520`、各 `3840` Tickで提案する。結果を表示し、採用時に実ファイルを検証してリロードする。ここに示した数値は計画上の試験値。
+4. パターン選択に乱数を追加する場合だけ、seedの既定値・表現、選択順とバージョン、上限を候補のメタデータに結ぶ。異なるProviderの結果が同じになることは前提にしない。
+
+## ロードマップとテスト
+
+| 段階 | 到達条件 | コスト |
+| --- | --- | --- |
+| A 現状調査 | 規格・台帳・SDKの既存能力を対応表に記録する。 | 小。実施済み。 |
+| B・C・D 設計と整合 | Provider境界、生成・検証・採用の分離、和声選択のワイヤ適合、JSON損失と互換性をレビューする。 | 中。この文書が提案。ワイヤ適合の実証は後続。 |
+| E 最小実装 | NodeとPythonでネット接続なしの同一Fixtureを実行する。既存Coreへ保存、再読込、検証する。本文・API索引・4言語例を更新する。 | 中。承認後。 |
+| 外部プロバイダー | 同じ要求・結果で偽ProviderとローカルProviderを比較。古い基準、改変候補、未承認の範囲、取消後の遅着を検証する。6.0用Exchangeの必要性を実証する。 | 中〜大。 |
+| Melody・Bass・Rhythm・Phrase | Melodyはノート選択、Bassは和声と低音域、Rhythmはドラムキットと拍グリッド。Phraseは各パートを別々に検証し、複数パートを一つの採用で整合させる。代理コード、ボイシング、変拍子は段階的に追加する。 | 中〜大。操作ごとに分割。 |
+
+共有試験は別PPQ、異名同音の綴り、開始位置、端点、既存コードとの重なり、保護範囲、ID衝突、整数上限、必須条件の非対応、失敗時の入力保持を含めます。正しいコードでも選択外や他トラックを変更した候補は失敗にします。単体ビルド・既存SDKの互換性、Converter/Validator既存試験、APIとサンプルのリンクを回帰確認します。
+
+今回の調査では、6.0の空スコアのコピーに上記4コードを手作業で追加した。両SDKの既存Validatorが診断0件、同一SHA-256（09360225a9acaa24809b59e77fa3af65c1ad1a03293c1f3edf7bc09fb352d7a3）を返した。これはCoreの表現を確認した結果。Providerの実行、和声選択、パッケージ採用は後続の検証対象。
+
+## Overviewへの掲載案
+
+Generation欄に「同じ依頼から、PC内の生成器または外部AIが候補を返す。初期開発対象は4小節のコード進行。採用したコードはCoreの和声に保存する」と載せます。図のPortable DSP欄は音声信号処理、Generation欄は素材候補、Analysis欄は任意の観測として接続します。実装前は設計案と明記し、エンジンの実行範囲が実証できた時点でSDKの対応表を加えます。
