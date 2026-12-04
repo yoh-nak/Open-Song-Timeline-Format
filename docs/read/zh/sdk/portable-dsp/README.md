@@ -116,6 +116,34 @@ int main(void) {
 
 创建过程沿用 C 延迟的状态码与所有权规则。处理时传入帧数和采样数。重置会清除滤波历史，销毁会释放句柄。此例中左声道跨两个块的输出约为 [0.732051, 0.196152, 0.052559]。右声道输出为零。
 
+<a id="process-a-normalized-biquad-through-the-c-abi"></a>
+### 通过 C ABI 使用归一化双二阶滤波器
+
+将归一化系数结构传给 portable_dsp_c_biquad_create，函数会复制系数并创建已准备好的句柄。连续的交错 Float32 块复用同一句柄，流结束时释放。
+
+```c
+#include <portable_dsp/c_api.h>
+
+int main(void) {
+    const portable_dsp_c_biquad_coefficients coefficients = {0.25, 0.5, 0.25, -0.5, 0.25};
+    portable_dsp_c_biquad* filter = NULL;
+    int32_t status = portable_dsp_c_biquad_create(48000, 4, 1, &coefficients, &filter);
+    if (status != PORTABLE_DSP_C_OK) {
+        return 1;
+    }
+    float first[] = {1, 0};
+    float next[] = {0, 0, 0, 0};
+    status = portable_dsp_c_biquad_process(filter, first, 2, 2);
+    if (status == PORTABLE_DSP_C_OK) {
+        status = portable_dsp_c_biquad_process(filter, next, 4, 4);
+    }
+    portable_dsp_c_biquad_destroy(filter);
+    return status == PORTABLE_DSP_C_OK ? 0 : 1;
+}
+```
+
+示例的两个输出块为 [0.25, 0.625] 和 [0.5, 0.09375, −0.078125, −0.0625]。输入非有限值或结果超出 Float32 有限范围时返回 PORTABLE_DSP_C_NUMERIC_ERROR (4)。块的维度无效时返回 PORTABLE_DSP_C_INVALID_ARGUMENT (1)。这两种错误都会保留音频块和滤波历史。重置可清除历史。
+
 <a id="call-the-installed-c-library-from-python"></a>
 ### 从 Python 调用已安装的 C 库
 

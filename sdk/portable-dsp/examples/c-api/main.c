@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 #include <portable_dsp/c_api.h>
 
+#include <float.h>
 #include <math.h>
 #include <stdio.h>
 
@@ -73,6 +74,46 @@ static int check_low_pass(void) {
     return valid;
 }
 
+static int check_biquad(void) {
+    const portable_dsp_c_biquad_coefficients values = {0.25, 0.5, 0.25, -0.5, 0.25};
+    portable_dsp_c_biquad* filter = NULL;
+    if (portable_dsp_c_biquad_create(48000, 4, 1, NULL, &filter) != PORTABLE_DSP_C_INVALID_ARGUMENT ||
+        filter != NULL || portable_dsp_c_biquad_create(48000, 4, 1, &values, &filter) != PORTABLE_DSP_C_OK) {
+        portable_dsp_c_biquad_destroy(filter);
+        return 0;
+    }
+    float first[] = {1, 0};
+    float next[] = {0, 0, 0, 0};
+    float invalid[] = {0, NAN};
+    const int valid = portable_dsp_c_biquad_process(filter, first, 2, 2) == PORTABLE_DSP_C_OK &&
+                      portable_dsp_c_biquad_process(filter, next, 4, 3) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+                      portable_dsp_c_biquad_process(filter, invalid, 2, 2) == PORTABLE_DSP_C_NUMERIC_ERROR &&
+                      invalid[0] == 0 && isnan(invalid[1]) &&
+                      portable_dsp_c_biquad_process(filter, next, 4, 4) == PORTABLE_DSP_C_OK &&
+                      first[0] == 0.25f && first[1] == 0.625f && next[0] == 0.5f && next[1] == 0.09375f &&
+                      next[2] == -0.078125f && next[3] == -0.0625f;
+    portable_dsp_c_biquad_destroy(filter);
+    if (!valid) {
+        return 0;
+    }
+
+    const portable_dsp_c_biquad_coefficients extreme = {1, 2, 0, 0, 0};
+    filter = NULL;
+    if (portable_dsp_c_biquad_create(48000, 2, 1, &extreme, &filter) != PORTABLE_DSP_C_OK) {
+        return 0;
+    }
+    float seed = 1;
+    float overflow[] = {FLT_MAX, 0};
+    float after = 0;
+    const int protected_history = portable_dsp_c_biquad_process(filter, &seed, 1, 1) == PORTABLE_DSP_C_OK &&
+                                  portable_dsp_c_biquad_process(filter, overflow, 2, 2) == PORTABLE_DSP_C_NUMERIC_ERROR &&
+                                  overflow[0] == FLT_MAX && overflow[1] == 0 &&
+                                  portable_dsp_c_biquad_process(filter, &after, 1, 1) == PORTABLE_DSP_C_OK &&
+                                  after == 2 && portable_dsp_c_biquad_reset(filter) == PORTABLE_DSP_C_OK;
+    portable_dsp_c_biquad_destroy(filter);
+    return protected_history;
+}
+
 int main(void) {
     float stereo[] = {0.5f, -0.5f, 1.0f, -0.25f};
     const size_t count = sizeof stereo / sizeof stereo[0];
@@ -111,6 +152,10 @@ int main(void) {
     }
     if (!check_low_pass()) {
         fputs("Unexpected low-pass output or argument handling.\n", stderr);
+        return 1;
+    }
+    if (!check_biquad()) {
+        fputs("Unexpected biquad output, status or history.\n", stderr);
         return 1;
     }
     for (size_t index = 0; index < count; ++index) {

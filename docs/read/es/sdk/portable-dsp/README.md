@@ -116,6 +116,34 @@ int main(void) {
 
 La creación sigue las mismas reglas de estado y propiedad del retardo C. Pasa los recuentos de tramas y muestras al procesar. Reiniciar borra el historial y destruir libera el identificador. En el ejemplo, la salida izquierda a lo largo de los dos bloques es aproximadamente [0.732051, 0.196152, 0.052559]. La salida derecha es cero.
 
+<a id="process-a-normalized-biquad-through-the-c-abi"></a>
+### Procesar un biquad normalizado mediante la ABI C
+
+Pasa un registro de coeficientes normalizados a portable_dsp_c_biquad_create. La función lo copia a un identificador preparado. Usa el mismo identificador para bloques Float32 intercalados sucesivos y libéralo al terminar el flujo.
+
+```c
+#include <portable_dsp/c_api.h>
+
+int main(void) {
+    const portable_dsp_c_biquad_coefficients coefficients = {0.25, 0.5, 0.25, -0.5, 0.25};
+    portable_dsp_c_biquad* filter = NULL;
+    int32_t status = portable_dsp_c_biquad_create(48000, 4, 1, &coefficients, &filter);
+    if (status != PORTABLE_DSP_C_OK) {
+        return 1;
+    }
+    float first[] = {1, 0};
+    float next[] = {0, 0, 0, 0};
+    status = portable_dsp_c_biquad_process(filter, first, 2, 2);
+    if (status == PORTABLE_DSP_C_OK) {
+        status = portable_dsp_c_biquad_process(filter, next, 4, 4);
+    }
+    portable_dsp_c_biquad_destroy(filter);
+    return status == PORTABLE_DSP_C_OK ? 0 : 1;
+}
+```
+
+En el ejemplo los bloques de salida son [0.25, 0.625] y [0.5, 0.09375, −0.078125, −0.0625]. Una entrada no finita o un resultado fuera del rango finito de Float32 devuelve PORTABLE_DSP_C_NUMERIC_ERROR (4). Una dimensión de bloque inválida devuelve PORTABLE_DSP_C_INVALID_ARGUMENT (1). Ambos errores conservan el bloque y el historial del filtro. El reinicio limpia el historial.
+
 <a id="call-the-installed-c-library-from-python"></a>
 ### Llamar a la biblioteca C instalada desde Python
 

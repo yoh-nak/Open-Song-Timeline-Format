@@ -116,6 +116,34 @@ int main(void) {
 
 ハンドルの作成、状態コード、所有権はCの固定ディレイと同じ扱いです。処理関数にはフレーム数とサンプル数を渡します。リセットで履歴を消去し、破棄でハンドルを解放します。この例の左チャンネルの出力は2ブロックを通して約 [0.732051, 0.196152, 0.052559] です。右チャンネルはゼロです。
 
+<a id="process-a-normalized-biquad-through-the-c-abi"></a>
+### C ABIで正規化係数の2次フィルターをかける
+
+portable_dsp_c_biquad_create に正規化した係数の構造体を渡します。関数は係数をコピーして処理用ハンドルを作ります。同じハンドルでインターリーブFloat32の連続ブロックを処理し、ストリーム終了時に解放します。
+
+```c
+#include <portable_dsp/c_api.h>
+
+int main(void) {
+    const portable_dsp_c_biquad_coefficients coefficients = {0.25, 0.5, 0.25, -0.5, 0.25};
+    portable_dsp_c_biquad* filter = NULL;
+    int32_t status = portable_dsp_c_biquad_create(48000, 4, 1, &coefficients, &filter);
+    if (status != PORTABLE_DSP_C_OK) {
+        return 1;
+    }
+    float first[] = {1, 0};
+    float next[] = {0, 0, 0, 0};
+    status = portable_dsp_c_biquad_process(filter, first, 2, 2);
+    if (status == PORTABLE_DSP_C_OK) {
+        status = portable_dsp_c_biquad_process(filter, next, 4, 4);
+    }
+    portable_dsp_c_biquad_destroy(filter);
+    return status == PORTABLE_DSP_C_OK ? 0 : 1;
+}
+```
+
+例の出力は1ブロック目が [0.25, 0.625]、2ブロック目が [0.5, 0.09375, −0.078125, −0.0625] です。有限でない入力やFloat32の有限範囲を超える出力は PORTABLE_DSP_C_NUMERIC_ERROR (4) を返します。無効なブロックサイズは PORTABLE_DSP_C_INVALID_ARGUMENT (1) です。いずれもブロックとフィルターの履歴を保ちます。リセットで履歴を消去できます。
+
 <a id="call-the-installed-c-library-from-python"></a>
 ### Pythonからインストール済みのCライブラリを呼び出す
 

@@ -2,11 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## C ABIで2次フィルターの数値エラーを区別する
+
+developの754edf60から、オプションのC ABIに正規化2次フィルターの準備、処理、リセット、解放を追加した。無効なブロックサイズは状態コード1、非有限入力やFloat32の範囲外では4を返す。Windowsのコア・C試験7件、インストール先を使う独立C試験1件、4言語の掲載Cコードが通過した。失敗したブロックのサンプルと履歴が保たれることを照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#process-a-normalized-biquad-through-the-c-abi)
+
+次はUbuntuでCの試験を確認し、`sdk/portable-dsp/examples/c-api/` にPython利用例を追加する。Windowsのctypesで `artifacts/portable-low-pass-1796418227/install-c-biquad/bin/libportable_dsp_c.dll` を読み込み、状態コード1と4、およびエラー後のインパルス応答を参照値に照合した。正式リリースは保留。
+
 ## 独立C++ランタイムに正規化係数の2次フィルターを追加する
 
 developのb8eb1757から、Portable DSP単体に `Biquad` を追加した。5.4のPortable DSP §9.1と同じ係数順でbinary64の履歴を更新し、検査済みのブロックをFloat32で返す。WindowsでコアとCの試験7件が通過した。独立計算したインパルス、分割ブロック、チャンネル別バッファー、不安定な係数の拒否、非有限入力やオーバーフロー時のサンプルと履歴の保持を照合した。4言語の掲載コードもインストール済みライブラリでビルドして実行した。 [4言語ガイド](../sdk/portable-dsp/README.md#apply-a-normalized-biquad-to-a-float32-stream)
 
-次はUbuntuでC++の試験を確認し、`sdk/portable-dsp/include/portable_dsp/c_api.h` と `sdk/portable-dsp/src/c_api.cpp` にC ABIプレビューを追加する。Cから無効なブロック形状と数値上の失敗を区別し、失敗後の履歴が前回に確定した地点から続くことを検証する。正式リリースは保留。
+developの754edf60で、2次フィルターを含むUbuntuのスタンドアロン試験が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47429143476/job/145377538546)
 
 ## ローパスの出力をMCPの区間比較に渡す
 

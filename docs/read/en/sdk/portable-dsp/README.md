@@ -111,6 +111,33 @@ int main(void) {
 
 Creation follows the C delay status and ownership rules. Pass the frame and sample counts to process. Reset clears the filter's history, and destroy releases the handle. In this example the left-channel output across the two blocks is approximately [0.732051, 0.196152, 0.052559]. The right-channel output is zero.
 
+### Process a normalized biquad through the C ABI
+
+Pass a normalized coefficient record to portable_dsp_c_biquad_create. The function copies it into a prepared handle. Process successive interleaved Float32 blocks with that handle and release it when the stream ends.
+
+```c
+#include <portable_dsp/c_api.h>
+
+int main(void) {
+    const portable_dsp_c_biquad_coefficients coefficients = {0.25, 0.5, 0.25, -0.5, 0.25};
+    portable_dsp_c_biquad* filter = NULL;
+    int32_t status = portable_dsp_c_biquad_create(48000, 4, 1, &coefficients, &filter);
+    if (status != PORTABLE_DSP_C_OK) {
+        return 1;
+    }
+    float first[] = {1, 0};
+    float next[] = {0, 0, 0, 0};
+    status = portable_dsp_c_biquad_process(filter, first, 2, 2);
+    if (status == PORTABLE_DSP_C_OK) {
+        status = portable_dsp_c_biquad_process(filter, next, 4, 4);
+    }
+    portable_dsp_c_biquad_destroy(filter);
+    return status == PORTABLE_DSP_C_OK ? 0 : 1;
+}
+```
+
+In the example the two output blocks are [0.25, 0.625] and [0.5, 0.09375, −0.078125, −0.0625]. A non-finite input or a result outside the finite Float32 range returns PORTABLE_DSP_C_NUMERIC_ERROR (4). Invalid block dimensions return PORTABLE_DSP_C_INVALID_ARGUMENT (1). Both errors preserve the block and filter history. Reset clears the history.
+
 ### Call the installed C library from Python
 
 The Python example loads a library path you supply using ctypes and checks the ABI version before processing. It uses the standard library. Pass the shared library from your installation's lib directory on Linux or macOS, or the DLL from its bin directory on Windows.

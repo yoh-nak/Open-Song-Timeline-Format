@@ -31,6 +31,7 @@ extern "C" {
 #define PORTABLE_DSP_C_INVALID_ARGUMENT INT32_C(1)
 #define PORTABLE_DSP_C_OUT_OF_MEMORY INT32_C(2)
 #define PORTABLE_DSP_C_INTERNAL_ERROR INT32_C(3)
+#define PORTABLE_DSP_C_NUMERIC_ERROR INT32_C(4)
 
 PORTABLE_DSP_C_API uint32_t PORTABLE_DSP_C_CALL portable_dsp_c_abi_version(void);
 
@@ -81,6 +82,31 @@ PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_low_pass_process(
 /* Clear or release the history outside the audio callback. */
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_low_pass_reset(portable_dsp_c_low_pass* filter);
 PORTABLE_DSP_C_API void PORTABLE_DSP_C_CALL portable_dsp_c_low_pass_destroy(portable_dsp_c_low_pass* filter);
+
+/* Fixed real coefficients for a normalized denominator with a0 = 1. */
+typedef struct portable_dsp_c_biquad_coefficients {
+    double b0;
+    double b1;
+    double b2;
+    double a1;
+    double a2;
+} portable_dsp_c_biquad_coefficients;
+
+typedef struct portable_dsp_c_biquad portable_dsp_c_biquad;
+
+/* Copy the coefficients and prepare a stream off the audio callback.
+   The creation status and result-pointer rules match delay creation. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_biquad_create(
+    double sample_rate_hz, size_t max_block_frames, size_t channels,
+    const portable_dsp_c_biquad_coefficients* coefficients, portable_dsp_c_biquad** result);
+
+/* Serialize calls per handle. Invalid layout returns INVALID_ARGUMENT.
+   Non-finite input or an out-of-range result returns NUMERIC_ERROR without
+   changing the samples or the history. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_biquad_process(
+    portable_dsp_c_biquad* filter, float* interleaved, size_t frames, size_t sample_count);
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_biquad_reset(portable_dsp_c_biquad* filter);
+PORTABLE_DSP_C_API void PORTABLE_DSP_C_CALL portable_dsp_c_biquad_destroy(portable_dsp_c_biquad* filter);
 
 #ifdef __cplusplus
 }
