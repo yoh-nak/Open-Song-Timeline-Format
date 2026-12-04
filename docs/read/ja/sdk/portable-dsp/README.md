@@ -199,6 +199,21 @@ python examples/c-api/portable_dsp_delay_wav_mcp.py ./c-abi-install/lib/libporta
 
 artifact.name を使って、設定した音声フォルダー内の新しいWAVを見つけます。出力先が既に存在する場合、名前が不正な場合、入力を読めない場合は構造化エラーを返します。
 
+<a id="measure-the-peak-shift-after-a-delay"></a>
+#### ディレイによるピーク位置の移動を測る
+
+クライアントの例ではローカルMCPセッションを2つ開きます。余韻を含むWAVを生成し、返された artifact.name と audioResult.outputFrames をWAV検査ツールに渡します。スタンドアロンのWAV実行ファイルをビルドし、先ほどの delay-input.wav を共有の音声フォルダーに置きます。
+
+```sh
+python examples/c-api/portable_dsp_delay_inspect_mcp.py ./c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py ./example-build/portable_dsp_wav_gain ./audio delay-input.wav inspected-delay.wav --delay-frames 2
+```
+
+フレームの集計と、両ファイルの各チャンネルで最初に最大振幅となるフレームを返します。この例では元のピークはフレーム0、ディレイ後はフレーム2です。空のファイルや無音チャンネルのピーク位置と差分は null です。
+
+```json
+{"sourcePeakFrames":[0,0],"outputPeakFrames":[2,2],"peakFrameDelta":[2,2]}
+```
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## WAVファイルにゲインを適用する
 

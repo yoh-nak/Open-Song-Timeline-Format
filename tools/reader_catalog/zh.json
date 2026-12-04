@@ -1,4 +1,7 @@
 {
+  "Measure the peak shift after a delay": "测量延迟后的峰值帧移动",
+  "The client example opens two local MCP sessions. It renders the delay with its tail, then passes the returned artifact.name and audioResult.outputFrames to the WAV inspection tool. Build the standalone WAV executable and place the earlier delay-input.wav in the shared audio directory.": "客户端示例打开两个本地 MCP 会话。它生成包含尾部的延迟 WAV，再把返回的 artifact.name 和 audioResult.outputFrames 传给 WAV 检查工具。请构建独立的 WAV 可执行文件，并将前面的 delay-input.wav 放入共享音频目录。",
+  "The report includes the frame accounting and the first peak frame in each channel for both files. In the example the original peaks occur at frame 0 and the delayed peaks at frame 2. An empty file or a silent channel has a null peak and a null difference.": "报告包含帧数统计，以及两个文件各声道首次达到峰值的帧。示例中原始峰值在第 0 帧，延迟后在第 2 帧。空文件或静音声道的峰值和差值均为 null。",
   "Run the WAV delay as a local MCP tool": "将 WAV 延迟作为本地 MCP 工具运行",
   "The optional stdio adapter exposes the same WAV delay descriptor and renderer. Install the pinned MCP dependencies in a Python 3.12 environment, then configure the client to launch the adapter with the installed shared library and an existing directory you control for audio files.": "可选的 stdio 适配器公开相同的 WAV 延迟描述与处理功能。在 Python 3.12 环境中安装固定版本的 MCP 依赖，然后配置客户端，使用已安装的共享库及你控制的现有音频目录启动适配器。",
   "Place the example delay-input.wav in that directory. Request the tool with file names relative to the configured directory. Use plain WAV names and choose a new destination.": "将示例 delay-input.wav 放入该目录。请求工具时使用相对于配置目录的文件名。只传入普通 WAV 文件名，并选择新的输出名称。",

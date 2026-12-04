@@ -185,6 +185,20 @@ Place the example delay-input.wav in that directory. Request the tool with file 
 
 Use artifact.name to locate the new WAV in the configured directory. The adapter returns a structured error for an existing destination, an invalid name or unreadable input.
 
+#### Measure the peak shift after a delay
+
+The client example opens two local MCP sessions. It renders the delay with its tail, then passes the returned artifact.name and audioResult.outputFrames to the WAV inspection tool. Build the standalone WAV executable and place the earlier delay-input.wav in the shared audio directory.
+
+```sh
+python examples/c-api/portable_dsp_delay_inspect_mcp.py ./c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py ./example-build/portable_dsp_wav_gain ./audio delay-input.wav inspected-delay.wav --delay-frames 2
+```
+
+The report includes the frame accounting and the first peak frame in each channel for both files. In the example the original peaks occur at frame 0 and the delayed peaks at frame 2. An empty file or a silent channel has a null peak and a null difference.
+
+```json
+{"sourcePeakFrames":[0,0],"outputPeakFrames":[2,2],"peakFrameDelta":[2,2]}
+```
+
 ## Apply gain to a WAV file
 
 The standalone example build also produces `portable_dsp_wav_gain`. Pass a source WAV, an unused output path and a linear gain. A gain of `0.5` halves the sample amplitude.

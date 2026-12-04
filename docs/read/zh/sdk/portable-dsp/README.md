@@ -199,6 +199,21 @@ python examples/c-api/portable_dsp_delay_wav_mcp.py ./c-abi-install/lib/libporta
 
 使用 artifact.name 在配置的目录中找到新 WAV。若输出已存在、名称无效或输入无法读取，适配器会返回结构化错误。
 
+<a id="measure-the-peak-shift-after-a-delay"></a>
+#### 测量延迟后的峰值帧移动
+
+客户端示例打开两个本地 MCP 会话。它生成包含尾部的延迟 WAV，再把返回的 artifact.name 和 audioResult.outputFrames 传给 WAV 检查工具。请构建独立的 WAV 可执行文件，并将前面的 delay-input.wav 放入共享音频目录。
+
+```sh
+python examples/c-api/portable_dsp_delay_inspect_mcp.py ./c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py ./example-build/portable_dsp_wav_gain ./audio delay-input.wav inspected-delay.wav --delay-frames 2
+```
+
+报告包含帧数统计，以及两个文件各声道首次达到峰值的帧。示例中原始峰值在第 0 帧，延迟后在第 2 帧。空文件或静音声道的峰值和差值均为 null。
+
+```json
+{"sourcePeakFrames":[0,0],"outputPeakFrames":[2,2],"peakFrameDelta":[2,2]}
+```
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## 为 WAV 文件应用增益
 

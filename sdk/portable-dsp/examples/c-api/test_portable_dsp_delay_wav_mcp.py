@@ -5,6 +5,7 @@ import asyncio
 import json
 from pathlib import Path
 import struct
+import subprocess
 import sys
 import tempfile
 import wave
@@ -79,8 +80,32 @@ async def check(library, directory):
         assert server.returncode == 0, errors.decode(errors="replace")
 
 
+def check_chain(library, inspect_adapter, wav_tool, directory):
+    script = Path(__file__).with_name("portable_dsp_delay_inspect_mcp.py")
+    command = [sys.executable, script, library, inspect_adapter, wav_tool, directory]
+    report = json.loads(subprocess.check_output([*command, "source.wav", "連携.wav", "--delay-frames", "2"], timeout=30))
+    assert report["artifact"] == {"name": "連携.wav", "mediaType": "audio/wav"}
+    assert report["audioResult"] == {"sampleRateHz": 48000, "channels": 2, "sourceFrames": 3,
+                                     "outputFrames": 5, "delayFrames": 2, "tailFrames": 2}
+    assert report["sourcePeakFrames"] == [0, 0]
+    assert report["outputPeakFrames"] == [2, 2]
+    assert report["peakFrameDelta"] == [2, 2]
+    with wave.open(str(directory / "連携.wav"), "rb") as audio:
+        assert struct.unpack("=10h", audio.readframes(5)) == (0, 0, 0, 0, -32768, 32767, 16384, -1200, 1, -1)
+
+    with wave.open(str(directory / "empty.wav"), "wb") as audio:
+        audio.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+    empty = json.loads(subprocess.check_output([*command, "empty.wav", "empty-out.wav", "--delay-frames", "2"], timeout=30))
+    assert empty["audioResult"]["outputFrames"] == 0
+    assert empty["sourcePeakFrames"] == empty["outputPeakFrames"] == empty["peakFrameDelta"] == [None]
+
+
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit(f"Usage: {sys.argv[0]} SHARED_LIBRARY")
+    if len(sys.argv) not in (2, 4):
+        raise SystemExit(f"Usage: {sys.argv[0]} SHARED_LIBRARY [INSPECT_ADAPTER WAV_TOOL]")
     with tempfile.TemporaryDirectory() as folder:
-        asyncio.run(check(Path(sys.argv[1]).resolve(strict=True), Path(folder)))
+        library = Path(sys.argv[1]).resolve(strict=True)
+        directory = Path(folder)
+        asyncio.run(check(library, directory))
+        if len(sys.argv) == 4:
+            check_chain(library, Path(sys.argv[2]).resolve(strict=True), Path(sys.argv[3]).resolve(strict=True), directory)

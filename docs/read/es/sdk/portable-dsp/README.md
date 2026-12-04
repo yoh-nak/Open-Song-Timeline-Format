@@ -199,6 +199,21 @@ Coloca delay-input.wav en ese directorio. Solicita la herramienta con nombres de
 
 Usa artifact.name para encontrar el WAV nuevo en el directorio configurado. El adaptador devuelve un error estructurado si el destino existe, el nombre es inválido o la entrada no se puede leer.
 
+<a id="measure-the-peak-shift-after-a-delay"></a>
+#### Medir el desplazamiento del pico tras un retardo
+
+El ejemplo de cliente abre dos sesiones MCP locales. Renderiza el retardo con su cola y pasa artifact.name y audioResult.outputFrames a la herramienta de inspección WAV. Compila el ejecutable WAV independiente y coloca el anterior delay-input.wav en el directorio de audio compartido.
+
+```sh
+python examples/c-api/portable_dsp_delay_inspect_mcp.py ./c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py ./example-build/portable_dsp_wav_gain ./audio delay-input.wav inspected-delay.wav --delay-frames 2
+```
+
+El informe incluye el recuento de tramas y la primera trama del pico en cada canal de ambos archivos. En el ejemplo, los picos originales están en la trama 0 y los retardados en la trama 2. Un archivo vacío o un canal silencioso tiene pico y diferencia null.
+
+```json
+{"sourcePeakFrames":[0,0],"outputPeakFrames":[2,2],"peakFrameDelta":[2,2]}
+```
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## Aplicar ganancia a un archivo WAV
 

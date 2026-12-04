@@ -2,17 +2,23 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAVディレイの生成物を別のMCPツールで検査する
+
+developの680f9228から、2つのMCPセッションでWAVディレイとピーク検査をつなぐクライアント例を追加した。ディレイのファイル名と出力フレーム数を次のツールに渡す。Windowsの独立試験と4言語の掲載コマンドで、左右ともピークがフレーム0から2へ移ること、出力のPCM一致、空入力では両方のピークと差分がnullになることを照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-the-peak-shift-after-a-delay)
+
+次はUbuntuで連携例を確認し、`sdk/portable-dsp/` にホストから独立した1次ローパスフィルターを追加する。設定はサンプルレート、最大ブロック長、チャンネル数、カットオフ周波数とし、インパルス応答とカットオフでの振幅を別計算で検証する。正式リリースは保留。
+
 ## WAVディレイをローカルMCPツールとして公開する
 
 developのb5c1ac84から、インストール済みのCディレイを使うオプションのstdio MCPアダプターを追加した。既存の機能記述とWAVレンダーを再利用する。Windowsの独立クライアントと4言語の掲載例で、ツールの発見、余韻を含むPCM、Unicodeを含む出力名、フォルダー外の名前の拒否、既存出力の保持を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#run-the-wav-delay-as-a-local-mcp-tool)
 
-次はUbuntuでMCPを確認し、ディレイが返す `artifact.name` と `audioResult.outputFrames` を、既存のWAV検査のMCPツールへ渡す独立例を追加する。Windowsでは既存のWAV検査CLIに同じ値を渡し、左右のピークがフレーム0から2へ移ることを確認した。外部AIクライアントとネットワーク経由の接続は未検証。正式リリースは保留。
+developの680f9228で、Ubuntuの独立MCP試験が通過した。外部AIクライアントとネットワーク経由の接続は未検証。 [UbuntuのMCP検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47423916530/job/145359339304)
 
 ## WAVディレイの引数と結果を機械可読にする
 
 developの823dbbfbから、独立PythonのWAVディレイに `--describe` を追加した。外部プログラムがCライブラリやWAVを開く前に、必要なABI、音声形式、引数とフレーム集計のJSONスキーマを取得できる。Windowsで独立WAV試験5件と4言語の掲載コマンドが通過し、機能記述の既定値と実際の出力の項目が一致した。 [4言語ガイド](../sdk/portable-dsp/README.md#discover-the-wav-delay-parameters)
 
-次はUbuntuで機能記述を確認し、`sdk/portable-dsp/examples/c-api/` にオプションのローカルstdio MCPアダプターを作る。同じ機能記述とレンダーを再利用し、独立クライアントでツールの発見、余韻を含む出力PCM、既存出力の保持、音声フォルダー内のファイル名の制約を照合する。正式リリースは保留。
+developのb5c1ac84で、Ubuntuの機能記述を含む独立WAV試験が通過した。 [Ubuntuの機能記述検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47423354228/job/145357368766)
 
 ## PythonからPCM16 WAVに固定ディレイをかける
 
