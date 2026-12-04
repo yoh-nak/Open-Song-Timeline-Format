@@ -6,6 +6,8 @@
 
 developの4e58a6eeから、別プロセスでWAVツールを起動するPython標準ライブラリのサンプルと、`--json-errors` によるエラー形式の版・コードを追加した。Windowsでインストール済みライブラリを使うCTest 2件が通過し、機能照会、PCM・結果JSON、無効ゲイン、入力がない場合、破損WAV、未対応形式、出力先の上書き拒否、実行ファイルがない場合を照合した。4言語の生成確認も実施した。 [外部Pythonクライアント](../sdk/portable-dsp/README.md#call-the-wav-tool-from-python)
 
+e6c30acdのUbuntu CIで、コア4件と外部Pythonクライアントを含む独立サンプル2件が通過した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47255804945/job/144782678416)
+
 次は `sdk/portable-dsp/examples/standalone/wav_gain_client.py` を境界に、ローカルの外部ツールから機能の照会と実行を試す。既存経路の再試験は `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain` で実行する。実DAWのCLAPプロジェクト再読込は引き続き独立環境待ち。正式リリースは保留。
 
 ## Portable DSPのWAV処理とパラメーターを取得
