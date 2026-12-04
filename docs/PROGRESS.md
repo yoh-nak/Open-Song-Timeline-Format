@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPの単体C++に固定長ディレイを追加
+
+developのcf4b999aから、`ProcessSpec` でサンプルレート、最大ブロック長、チャンネル数を渡し、`Delay` で整数フレームの遅延を処理できる。準備時に履歴のメモリを確保し、処理中は割り当てない。入力を一括で処理した場合と3ブロックに分けた場合で、ステレオ出力と遅延の末尾が一致した。不正な準備や処理で履歴が維持され、リセット後に無音から始まることも照合した。Windowsで単体ライブラリの2テストと、インストール済みライブラリを使う独立C++アプリのテストが通過した。4言語ガイドに処理図とAPIの使い方を追加した。プラグインホストでの動作と実時間性能は未検証で、正式リリースは保留。 [ブロックをまたぐ遅延の使い方](../sdk/portable-dsp/README.md#delay-a-stream-across-blocks)
+
 ## Portable DSPの単体C++実行を開始
 
 developの90b1b967から、Portable DSPをOSTF SDKの独立コンポーネントとする方針を開発計画に追加した。`sdk/portable-dsp` だけをコピーし、WindowsのClang 23.1.6とCMakeでビルド、単体試験、インストールを実行した。別ディレクトリのC++アプリがインストール済みターゲットを読み、ステレオ2フレームの出力が `0.25, -0.25, 0.5, -0.5` と一致した。4言語ガイドとMIT通知を追加した。Ubuntuの独立ジョブはdevelopへ反映後に確認する。プラグインアダプター、実時間性能、Studioの移行は未検証。次はサンプルレート、最大ブロック長、準備・リセットを持つ処理の契約を設計する。正式リリースは保留。 [単体C++プレビュー](../sdk/portable-dsp/README.md)

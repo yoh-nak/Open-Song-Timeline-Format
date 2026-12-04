@@ -373,7 +373,7 @@ A DAW can check a replacement recording before attaching it to a song. Select on
 
 ## Portable DSPの単体C++実行
 
-`sdk/portable-dsp` は、OSTFを読まずに固定線形ゲインをFloat32バッファーへインプレースで適用するC++17ソースプレビュー。Windowsでこのディレクトリだけをコピーしてビルド・インストールし、別のCMakeプロジェクトから `PortableDSP::portable_dsp` をリンクして、ステレオ2フレームを確認した。対応する公開入口は `portable_dsp::process_gain`。グラフの実行、状態を持つ処理、楽器、ホスト形式へのアダプターは後続工程。 [単体ビルドとAPI](../sdk/portable-dsp/README.md)
+`sdk/portable-dsp` は、OSTFを読まずに固定線形ゲインと固定長ディレイをFloat32バッファーへインプレースで適用するC++17ソースプレビュー。公開入口は `portable_dsp::process_gain` と `portable_dsp::Delay`。Windowsでこのディレクトリだけをコピーしてビルド・インストールし、別のCMakeプロジェクトから `PortableDSP::portable_dsp` をリンクした。ステレオのブロック分割で出力と遅延の末尾が一致し、リセットで無音に戻ることを確認した。グラフ実行、楽器、ホスト形式へのアダプターは後続工程。 [単体ビルドとAPI](../sdk/portable-dsp/README.md)
 
 ## Portable DSPの音声出力
 

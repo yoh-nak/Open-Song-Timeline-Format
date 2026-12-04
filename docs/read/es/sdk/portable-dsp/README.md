@@ -40,11 +40,40 @@ const bool applied = portable_dsp::process_gain(samples, 4, 0.5f);
 
 La función multiplica cada muestra por el mismo factor lineal de amplitud en el mismo búfer. La longitud se expresa en muestras. Para búferes por canal, llame a la función una vez por canal. Una ganancia no finita o un búfer nulo con longitud positiva devuelve false antes de escribir. Proporcione muestras finitas y una ganancia que mantenga finito el resultado. La llamada no mantiene estado, reserva memoria, recorta muestras ni suaviza cambios de ganancia.
 
+<a id="delay-a-stream-across-blocks"></a>
+## Retardar un flujo a través de varios bloques
+
+```cpp
+#include <portable_dsp/delay.hpp>
+
+portable_dsp::Delay delay;
+if (!delay.prepare({48000.0, 256, 2}, 1)) {
+    return 1;
+}
+float block[] = {0.5f, -0.5f, 1.0f, -1.0f};
+if (!delay.process(block, 2)) {
+    return 2;
+}
+// The two output frames are (0, 0) and (0.5, -0.5).
+delay.reset();
+```
+
+```mermaid
+flowchart LR
+    A["(0.5, −0.5) | (1, −1)"] --> B["Delay · 1 frame"] --> C["(0, 0) | (0.5, −0.5)"]
+```
+
+Prepare una instancia por flujo fuera de la función de audio. Indique la frecuencia de muestreo en Hz, la longitud máxima del bloque en tramas y el número de canales. El último argumento es el retardo en tramas enteras. La preparación reserva memoria e inicializa el historial con silencio. Una configuración inválida devuelve false. Si falla la reserva se propaga la excepción. Ambas situaciones preservan la configuración y el historial anteriores.
+
+Procese tramas Float32 entrelazadas en el mismo búfer. El retardo conserva el historial entre llamadas y produce la misma salida con distintas divisiones del mismo flujo. Las primeras tramas son silenciosas. El procesamiento no reserva memoria. Una instancia sin preparar, un bloque demasiado grande o un búfer nulo no vacío devuelve false sin alterar el búfer ni el historial. Una instancia preparada acepta un bloque vacío con puntero nulo.
+
+El reinicio borra el historial y mantiene la configuración. Reinicie fuera de la función de audio y serialice el acceso a la instancia. El anfitrión suministra ceros para leer la cola y decide adónde enviar la señal retardada.
+
 <a id="compatibility-and-distribution"></a>
 ## Compatibilidad y distribución
 
 La API se ofrece como versión preliminar del código fuente. Compile la biblioteca con el compilador y el entorno de ejecución del consumidor. La versión preliminar no garantiza la ABI de C++ ni resultados de coma flotante idénticos entre herramientas. Recompile los consumidores cuando cambie la API y conserve el identificador del commit con cada compilación distribuida.
 
-Copie este directorio completo para compilar desde el código fuente en otro proyecto. La compilación y el paquete instalado funcionan sin archivos OSTF ni SDK de plugins. La hoja de ruta de adaptadores abarca VST3, CLAP y AU. Esta versión preliminar incluye el algoritmo de ganancia, una función para procesar bloques y un ejemplo independiente en C++.
+Copie este directorio completo para compilar desde el código fuente en otro proyecto. La compilación y el paquete instalado funcionan sin archivos OSTF ni SDK de plugins. La hoja de ruta de adaptadores abarca VST3, CLAP y AU. Esta versión preliminar incluye ganancia, un retardo fijo con estado y un ejemplo independiente en C++.
 
 El código y el ejemplo usan la licencia MIT. Incluya el aviso de licencia al distribuir la biblioteca o su código fuente. [License](../../../../../sdk/portable-dsp/LICENSE)

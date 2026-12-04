@@ -32,10 +32,38 @@ const bool applied = portable_dsp::process_gain(samples, 4, 0.5f);
 
 The function multiplies each sample by the same linear amplitude factor in place. The count is in samples. Planar hosts call it once per channel. A non-finite gain or null nonempty buffer returns false before writing. Supply finite samples and a gain that keeps the result finite. The call is stateless and does not allocate, clip or smooth gain changes.
 
+## Delay a stream across blocks
+
+```cpp
+#include <portable_dsp/delay.hpp>
+
+portable_dsp::Delay delay;
+if (!delay.prepare({48000.0, 256, 2}, 1)) {
+    return 1;
+}
+float block[] = {0.5f, -0.5f, 1.0f, -1.0f};
+if (!delay.process(block, 2)) {
+    return 2;
+}
+// The two output frames are (0, 0) and (0.5, -0.5).
+delay.reset();
+```
+
+```mermaid
+flowchart LR
+    A["(0.5, −0.5) | (1, −1)"] --> B["Delay · 1 frame"] --> C["(0, 0) | (0.5, −0.5)"]
+```
+
+Prepare one instance per stream outside the audio callback. Supply the sample rate in Hz, the maximum block length in frames and the channel count. The final argument is a delay of whole frames. Preparing allocates and clears history. Invalid settings return false. If allocation fails, the exception propagates. A failed prepare preserves any previous configuration and history.
+
+Process interleaved Float32 frames in place. The delay carries history across calls, so splitting the same stream into different block sizes gives the same output. Leading frames are silent. Processing allocates no memory. An unprepared instance, an oversized block or a null nonempty buffer returns false without changing the buffer or history. A prepared instance accepts a null empty block.
+
+Reset clears history and preserves the configuration. Call reset outside the audio callback and serialize all access to an instance. The host supplies zero input to read the tail and decides where to route the delayed signal.
+
 ## Compatibility and distribution
 
 The API is a source preview. Build the library with the consumer's compiler and runtime. The C++ ABI and floating-point results across toolchains are outside the preview guarantee. Rebuild consumers when the API changes and keep a commit identifier with any distributed build.
 
-Copy this complete directory to build from source in another project. The build and installed package require no OSTF files or plugin SDK. VST3, CLAP and AU have a separate adapter roadmap. This preview includes the gain algorithm, a block entry point and an independent C++ example.
+Copy this complete directory to build from source in another project. The build and installed package require no OSTF files or plugin SDK. VST3, CLAP and AU have a separate adapter roadmap. This preview includes gain, a stateful fixed delay and an independent C++ example.
 
 The code and example use the MIT license. Keep the license notice when distributing the library or its source. [License](LICENSE)
