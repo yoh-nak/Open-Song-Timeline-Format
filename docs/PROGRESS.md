@@ -6,7 +6,11 @@
 
 developの6cae72d7から、独立したMCPアダプターでWAVゲインを公開した。MCP Python SDK 1.30.0（MIT）を別環境に固定し、既存のローカルツールの入力スキーマ、処理、エラーを再利用した。Windows Python 3.12の独立JSON-RPCクライアントで2025-11-25の初期化、ツール発見、日本語ファイル名、出力PCM、構造化結果、上書き・フォルダー外参照・無効ゲインの拒否を確認した。通常の独立サンプル2件と4言語のガイドも確認した。 [接続手順](../sdk/portable-dsp/README.md#connect-a-local-mcp-client) · [公式MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk/tree/v1.30.0)
 
+12f82099のUbuntu CIでMCPの独立試験と単体C++・WAV試験が通過した。CLAPのUbuntu試験とWindowsの独立バリデーターも通過した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47257646696)
+
 次は読み取り専用のPCM16 WAV解析を追加し、チャンネル別ピークとRMSを独立した入力例で照合する。MCPの再試験は `python -B examples/standalone/test_wav_gain_mcp.py <WAV executable>`。外部AIアプリへの接続、リモート通信、実DAWでのCLAP再読込は検証待ち。正式リリースは保留。
+
+解析用に、48 kHzのステレオ4フレームをローカルの `artifacts/portable-dsp-wav-inspection-reference` に作成した。PCM16を32768で割った線形振幅で、ピークの期待値は左0.5・右1.0、RMSは左0.3535533905932738・右0.5。
 
 ## ローカルの外部ツールにWAV処理を公開
 
