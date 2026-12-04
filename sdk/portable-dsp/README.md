@@ -546,6 +546,14 @@ reversed.wav   (0, 0)         (-8192, 1024)  (8192, -4096)
 
 Reversing the result again restores the original PCM samples. This also works with a zero-frame WAV.
 
+For the local JSON adapter, send `describe_reverse` to read the input schema or send the following request to process a file.
+
+```json
+{"method":"reverse","arguments":{"source":"input.wav","destination":"reversed.wav"}}
+```
+
+Pass the same arguments to `portable_dsp_wav_reverse` over MCP. Use the generated WAV file name as the source of a second reversal to restore the sample order.
+
 ### Measure DC offset in a WAV
 
 DC offset is the signed mean amplitude for each channel. Use it to check how far a signal is shifted away from zero. For PCM16, the inspection divides the sum of the samples by the frame count and by 32768.

@@ -49,6 +49,7 @@ def discover(tool, operation="gain"):
         "selectChannel": ("--json-errors", "--describe-channel-selection"),
         "joinStereo": ("--json-errors", "--describe-stereo-join"),
         "concatenate": ("--json-errors", "--describe-concatenation"),
+        "reverse": ("--json-errors", "--describe-reverse"),
         "removeDcOffset": ("--json-errors", "--describe-dc-removal"),
         "trim": ("--json-errors", "--describe-trim"),
     }

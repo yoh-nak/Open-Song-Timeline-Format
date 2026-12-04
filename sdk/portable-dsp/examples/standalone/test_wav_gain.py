@@ -357,6 +357,24 @@ def check_local_tool(tool, root, descriptor):
         assert stream.readframes(2) == struct.pack("<4h", 2000, 2001, -10000, 10000)
     request({"method": "concatenate", "arguments": arguments}, "output_open")
 
+    reverse = request({"method": "describe_reverse"})
+    assert reverse["inputSchema"]["required"] == ["source", "destination"]
+    assert reverse["audio"]["channels"] == [1, 2]
+    arguments = {"source": stereo.name, "destination": "逆順.wav"}
+    request({"method": "reverse", "arguments": arguments | {"source": "../outside.wav"}}, "invalid_audio_name")
+    request({"method": "reverse", "arguments": arguments | {"destination": "../outside.wav"}}, "invalid_audio_name")
+    reversed_audio = request({"method": "reverse", "arguments": arguments})
+    assert reversed_audio["audioResult"] == {
+        "operation": "reverse", "resultVersion": 1, "sampleRateHz": 48000, "channels": 2, "frames": 2,
+    }
+    assert reversed_audio["artifact"] == {"name": "逆順.wav", "mediaType": "audio/wav"}
+    retry = {"source": reversed_audio["artifact"]["name"], "destination": "復元.wav"}
+    restored = request({"method": "reverse", "arguments": retry})
+    assert restored["audioResult"] == reversed_audio["audioResult"]
+    assert (audio / restored["artifact"]["name"]).read_bytes() == stereo_bytes
+    request({"method": "reverse", "arguments": arguments}, "output_open")
+    assert stereo.read_bytes() == stereo_bytes and not (root / "outside.wav").exists()
+
     correction = request({"method": "describe_dc_removal"})
     assert correction["inputSchema"]["required"] == ["source", "destination"]
     assert correction["audio"]["channels"] == [1, 2]

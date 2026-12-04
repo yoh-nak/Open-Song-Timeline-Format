@@ -187,6 +187,14 @@ def describe_concatenation(descriptor):
     )
 
 
+def describe_reverse(descriptor):
+    return describe_wav_writer(
+        descriptor, "portable_dsp_wav_reverse",
+        "Reverse the frame order of a PCM16 WAV and write a new WAV in the audio directory.",
+        {},
+    )
+
+
 def describe_dc_removal(descriptor):
     return describe_wav_writer(
         descriptor, "portable_dsp_wav_remove_dc_offset",
@@ -262,6 +270,8 @@ def execute(executable, directory, request):
         return describe_stereo_join(discover(executable, "joinStereo"))
     if request == {"method": "describe_concatenation"}:
         return describe_concatenation(discover(executable, "concatenate"))
+    if request == {"method": "describe_reverse"}:
+        return describe_reverse(discover(executable, "reverse"))
     if request == {"method": "describe_dc_removal"}:
         return describe_dc_removal(discover(executable, "removeDcOffset"))
     if request == {"method": "describe_trim"}:
@@ -272,7 +282,7 @@ def execute(executable, directory, request):
     if (not isinstance(request, dict) or request.keys() != {"method", "arguments"}
             or request["method"] not in (
                 "render", "inspect", "compare", "extract", "normalize", "fade", "downmix",
-                "selectChannel", "joinStereo", "concatenate", "removeDcOffset", "trim",
+                "selectChannel", "joinStereo", "concatenate", "reverse", "removeDcOffset", "trim",
             )
             or not isinstance(request["arguments"], dict)):
         raise ToolError("invalid_request")
@@ -309,7 +319,7 @@ def execute(executable, directory, request):
     writers = {
         "extract": describe_extraction, "fade": describe_fade, "downmix": describe_downmix,
         "selectChannel": describe_channel_selection, "joinStereo": describe_stereo_join,
-        "concatenate": describe_concatenation,
+        "concatenate": describe_concatenation, "reverse": describe_reverse,
         "removeDcOffset": describe_dc_removal, "trim": describe_trim,
     }
     if method in writers:

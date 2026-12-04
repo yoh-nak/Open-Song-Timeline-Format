@@ -574,6 +574,14 @@ reversed.wav   (0, 0)         (-8192, 1024)  (8192, -4096)
 
 Invertir de nuevo el resultado recupera las muestras PCM originales. También se admite un WAV de cero fotogramas.
 
+En el adaptador JSON local, envía `describe_reverse` para consultar el esquema de entrada, o envía la siguiente solicitud para procesar un archivo.
+
+```json
+{"method":"reverse","arguments":{"source":"input.wav","destination":"reversed.wav"}}
+```
+
+Pasa los mismos argumentos a `portable_dsp_wav_reverse` por MCP. Usa el nombre del WAV generado como entrada de una segunda inversión para recuperar el orden original de las muestras.
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### Medir el desplazamiento de CC de un WAV
 

@@ -1,4 +1,5 @@
 {
+  "over MCP. Use the generated WAV file name as the source of a second reversal to restore the sample order.": "por MCP. Usa el nombre del WAV generado como entrada de una segunda inversión para recuperar el orden original de las muestras.",
   "Reverse a WAV in time": "Invertir un WAV en el tiempo",
   "Reverse the frame order of a mono or stereo PCM16 WAV. Each frame keeps its samples and channel order. The command writes a new WAV with the same sample rate and number of frames.": "Invierte el orden de los fotogramas de un WAV PCM16 mono o estéreo. Cada fotograma conserva sus muestras y el orden de los canales. El comando crea un WAV con la misma frecuencia de muestreo y el mismo número de fotogramas.",
   "Reversing the result again restores the original PCM samples. This also works with a zero-frame WAV.": "Invertir de nuevo el resultado recupera las muestras PCM originales. También se admite un WAV de cero fotogramas.",

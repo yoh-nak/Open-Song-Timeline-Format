@@ -44,6 +44,7 @@ async def check_protocol(executable, directory):
             "portable_dsp_wav_extract", "portable_dsp_wav_normalize", "portable_dsp_wav_fade",
             "portable_dsp_wav_downmix", "portable_dsp_wav_remove_dc_offset", "portable_dsp_wav_trim",
             "portable_dsp_wav_select_channel", "portable_dsp_wav_join_stereo", "portable_dsp_wav_concatenate",
+            "portable_dsp_wav_reverse",
         }
         gain_tool = tools["portable_dsp_wav_gain"]
         inspection = tools["portable_dsp_wav_inspect"]
@@ -306,6 +307,7 @@ async def check_protocol(executable, directory):
         mono_names = await check_channel_selection(process, directory, tools["portable_dsp_wav_select_channel"], source)
         await check_stereo_join(process, directory, tools["portable_dsp_wav_join_stereo"], source, mono_names)
         await check_concatenation(process, directory, extraction, tools["portable_dsp_wav_concatenate"], source)
+        await check_reverse(process, directory, tools["portable_dsp_wav_reverse"], source, mono_names)
     finally:
         process.stdin.close()
         try:
@@ -679,6 +681,46 @@ async def check_concatenation(process, directory, extraction, tool, source):
             assert audio.readframes(frames) == struct.pack(f"<{len(expected)}h", *expected)
     assert source.read_bytes() == original
     assert all((directory / name).read_bytes() == data for name, data in originals.items())
+
+
+async def check_reverse(process, directory, tool, source, mono_names):
+    assert not tool["annotations"]["readOnlyHint"] and not tool["annotations"]["destructiveHint"]
+    input_schema = Draft202012Validator(tool["inputSchema"])
+    output_schema = Draft202012Validator(tool["outputSchema"])
+    input_schema.check_schema(input_schema.schema)
+    output_schema.check_schema(output_schema.schema)
+    empty = directory / "空の逆再生元.wav"
+    with wave.open(str(empty), "wb") as stream:
+        stream.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+    for request_id, original, channels, frames, expected in (
+        (58, source, 2, 4, (0, 0, 0, 0, -16384, 0, 16384, -32768)),
+        (60, directory / mono_names["left"], 1, 4, (0, 0, -16384, 16384)),
+        (62, empty, 1, 0, ()),
+    ):
+        original_bytes = original.read_bytes()
+        arguments = {"source": original.name, "destination": f"逆順-{request_id}.wav"}
+        input_schema.validate(arguments)
+        reversed_wave = await exchange(process, "tools/call", {"name": tool["name"], "arguments": arguments}, request_id)
+        assert not reversed_wave.get("isError")
+        payload = reversed_wave["structuredContent"]
+        output_schema.validate(payload)
+        assert payload["artifact"] == {"name": arguments["destination"], "mediaType": "audio/wav"}
+        assert payload["audioResult"] == {
+            "operation": "reverse", "resultVersion": 1, "sampleRateHz": 48000, "channels": channels, "frames": frames,
+        }
+        name = payload["artifact"]["name"]
+        with wave.open(str(directory / name), "rb") as audio:
+            assert audio.getparams()[:4] == (channels, 2, 48000, frames)
+            assert audio.readframes(frames) == struct.pack(f"<{len(expected)}h", *expected)
+        restored = await exchange(process, "tools/call", {
+            "name": tool["name"], "arguments": {"source": name, "destination": f"復元-{request_id}.wav"},
+        }, request_id + 1)
+        assert not restored.get("isError")
+        output = restored["structuredContent"]
+        output_schema.validate(output)
+        assert output["audioResult"] == payload["audioResult"]
+        assert (directory / output["artifact"]["name"]).read_bytes() == original_bytes
+        assert original.read_bytes() == original_bytes
 
 
 if __name__ == "__main__":

@@ -574,6 +574,14 @@ reversed.wav   (0, 0)         (-8192, 1024)  (8192, -4096)
 
 将结果再次反转即可恢复原始 PCM 采样序列。也可处理零帧 WAV。
 
+对于本地 JSON 适配器，发送 `describe_reverse` 可查看输入架构，也可以发送以下请求来处理文件。
+
+```json
+{"method":"reverse","arguments":{"source":"input.wav","destination":"reversed.wav"}}
+```
+
+通过 MCP 将相同的参数传给 `portable_dsp_wav_reverse` 。将所生成的 WAV 文件名作为下一次反转的输入，即可还原原有采样顺序。
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### 测量 WAV 的直流偏移
 

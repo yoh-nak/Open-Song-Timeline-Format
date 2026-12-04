@@ -574,6 +574,14 @@ reversed.wav   (0, 0)         (-8192, 1024)  (8192, -4096)
 
 書き出したWAVをもう一度反転すると、元のPCMサンプルの並びに戻ります。0フレームのWAVも処理できます。
 
+ローカルJSONアダプターには `describe_reverse` を送ると入力スキーマを取得できます。ファイルを処理するには、以下のリクエストを送ります。
+
+```json
+{"method":"reverse","arguments":{"source":"input.wav","destination":"reversed.wav"}}
+```
+
+MCPでも同じ引数を `portable_dsp_wav_reverse` に渡します。元のサンプルの並びに戻すには、生成されたWAVのファイル名を入力にして、もう一度反転を実行します。
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### WAVのDCオフセットを測る
 

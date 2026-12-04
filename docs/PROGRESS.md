@@ -2,13 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローカルJSONとMCPでPCM16 WAVを逆再生用に書き出す
+
+developのb51f034aから、ローカルJSONの `describe_reverse` と `reverse`、MCPの `portable_dsp_wav_reverse` を追加した。Windowsでモノラル、ステレオ、0フレームのWAVを2回反転し、元のバイト列と一致することを確認した。音声フォルダー外への入出力と上書きの拒否も照合した。4言語のガイドにJSON例を追加し、フレーム反転の図を引き継いだ。 [WAVの逆再生](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)
+
+次はUbuntuでアダプターを確認し、WAVの両端に指定フレーム数の無音を付ける処理を実装する。実際のAIクライアントとの接続は未検証。正式リリースは保留。
+
 ## 独立CLIでPCM16 WAVを逆再生用に書き出す
 
 developの30a598d9から、`--reverse` と `--describe-reverse` を追加した。WAVの末尾からブロック単位で読み込み、各ブロック内でもフレームを逆順にする。サンプル値、チャンネル順、サンプルレート、フレーム数を保った新しいWAVを書き出す。 [4言語ガイド](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)
 
 Windowsで8,201フレームのステレオを処理し、独立した参照PCMのSHA-256 `effc17f239e4e95c8a17753480303e0a59566de21f1bc2b6fffae01044ac49b8` と一致した。参照はローカルの `artifacts/wav-reverse-reference-k8hwg55f/reference.json` に記録した。独立CTest 2件、既存MCP試験、4言語ガイドのコマンドが通過し、8c8047e3のUbuntu CIでも `portable-dsp-standalone` が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47281968339/job/144869478126)
-
-次は `--describe-reverse` をローカルJSONとMCPに接続し、2回の反転と空入力を照合する。正式リリースは保留。
 
 ## ローカルJSONとMCPでPCM16 WAVを再生順につなぐ
 
