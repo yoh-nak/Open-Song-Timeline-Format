@@ -6,7 +6,9 @@
 
 developのa60b281fから、切り出しで取得したファイル名をフェードの入力に使用するMCP実行例を4言語のガイドに追加した。Windowsで4言語すべてのコードを直接実行し、8フレームの素材から切り出した6フレームの出力が期待PCMと一致した。独立MCP試験では日本語のファイル名、元のWAVと切り出し結果の保持、切り出しの長さを超えるフェードの拒否も照合した。 [再現手順](../sdk/portable-dsp/README.md#extract-a-clip-and-fade-its-edges)
 
-次はUbuntuで同じ検証を確認し、ステレオからモノラルへの変換に向け、左右の打ち消し、振幅の上限、丸め境界を含む期待PCMを用意する。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントとの接続は未検証。正式リリースは保留。
+516b92c9のUbuntu CIでも独立MCP試験が通過した。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントとの接続は未検証。正式リリースは保留。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47271694297/job/144835574115)
+
+次のステレオからモノラルへの変換に向け、左右の平均を0から遠い側に丸める中間値、左右の打ち消し、正負の上限を含む4,101フレームの参照PCMを作成した。ローカルの `artifacts/downmix-reference-xs1if33m/reference.json` にPCMのSHA-256 `e67eba3f7e22981ad2bef2686eec7bf2f0e02ce211a475699fa97325942434f7` を記録した。次は `sdk/portable-dsp/examples/standalone/wav_gain.cpp` に独立CLIの変換を追加し、期待値と照合する。
 
 ## ローカルJSONとMCPからWAVにフェードをかける
 
