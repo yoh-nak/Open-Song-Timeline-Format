@@ -440,6 +440,35 @@ Output           0.25    0.625   0.5     0.09375  -0.078125  -0.0625
 
 同一实例支持交错和逐声道缓冲区。连续的音频块复用同一实例，要清零历史时在音频回调之外调用 reset。
 
+<a name="standalone-fir"></a>
+
+<a id="apply-a-fixed-impulse-response-in-a-c-application"></a>
+## 在 C++ 应用中应用固定脉冲响应
+
+使用 Fir 对 Float32 音频应用测量或设计的脉冲响应。按采样延迟递增顺序提供有限卷积核。准备阶段复制卷积核，并分配每声道的历史和临时缓冲区。各声道共用卷积核，历史相互独立。
+
+![单位脉冲在连续帧中输出 0.5、0.25 和 −0.125。](../../../../images/workshop/zh/inline-fir-impulse.svg)
+
+```cpp
+#include <portable_dsp/fir.hpp>
+#include <array>
+
+int main() {
+    const std::array<double, 3> kernel{0.5, 0.25, -0.125};
+    std::array<float, 3> impulse{1, 0, 0};
+    portable_dsp::Fir fir;
+    if (!fir.prepare({48000, impulse.size(), 1}, kernel.data(), kernel.size()) ||
+        !fir.process(impulse.data(), impulse.size())) {
+        return 1;
+    }
+    return impulse == std::array<float, 3>{0.5f, 0.25f, -0.125f} ? 0 : 1;
+}
+```
+
+应用补充尾部静音以取得最后一个输入采样后的响应。可以向同一处理流传入交错或平面块。失败的块保留采样及历史。累加采用 binary64 并按抽头升序进行。处理时间随系数和声道数量增长。
+
+[使用已安装库的示例](../../../../../sdk/portable-dsp/examples/standalone/main.cpp)
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## 为 WAV 文件应用增益
 

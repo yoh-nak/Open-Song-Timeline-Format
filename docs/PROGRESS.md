@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTFファイルなしで固定係数FIRを使う
+
+developのaa0a930cから、独立C++ライブラリに `portable_dsp::Fir` を追加した。準備時に係数をコピーし、Float32のインターリーブとプレーナーを処理する。Windowsでコア・C ABIの8試験、インストール済みライブラリを使う別プロジェクトの2試験、4言語に共通の掲載コードが通過した。タップ順、ステレオ履歴、レイアウト切り替え、数値エラー後のサンプルと履歴を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#standalone-fir)
+
+次は `sdk/portable-dsp/include/portable_dsp/c_api.h` と `sdk/portable-dsp/src/c_api.cpp` から独立FIRを呼び出せるようにし、係数コピー、バッファーサイズと数値エラーの区別、リセットを独立Cビルドで確認する。正式リリースは保留。
+
 ## 直列グラフでインラインFIRを処理する
 
 developの7168ea47から、Portable DSP 1.0.0と1.1.0の直列グラフで、インライン係数のFIRを適用できるようにした。WindowsでTypeScriptのビルド、JavaScriptの64件、Pythonの57件、両方の実行例、API索引の検証が通過した。インパルス、ステレオの履歴、タップ順、非正規化数、テール、数値エラー、処理量と履歴の上限を確認した。既存の素材付きOSTFPで外部リソースとオーディオ素材のカーネルを指定すると、未対応の診断が返ることも確認した。インストール済み配布物の試験はCIで確認する。 [4言語の図解](guides/ja/audio.md#inline-fir) · [共通検証データ](../sdk/fixtures/serial-inline-fir.json)

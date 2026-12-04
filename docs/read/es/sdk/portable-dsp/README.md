@@ -440,6 +440,35 @@ La preparación comprueba que todos los coeficientes sean finitos y que el denom
 
 La misma instancia admite búferes de audio intercalados y planares. Consérvala para los bloques consecutivos y llama a reset fuera de la devolución de llamada de audio para reiniciar el historial a cero.
 
+<a name="standalone-fir"></a>
+
+<a id="apply-a-fixed-impulse-response-in-a-c-application"></a>
+## Aplica una respuesta fija al impulso desde C++
+
+Usa Fir para aplicar una respuesta al impulso medida o diseñada a audio Float32. Pasa un kernel finito en orden ascendente de retardo. La preparación copia el kernel y reserva el historial y los búferes temporales de cada canal. El kernel es común y los historiales son independientes.
+
+![Un impulso unitario produce 0.5, 0.25 y −0.125 en tramas consecutivas.](../../../../images/workshop/es/inline-fir-impulse.svg)
+
+```cpp
+#include <portable_dsp/fir.hpp>
+#include <array>
+
+int main() {
+    const std::array<double, 3> kernel{0.5, 0.25, -0.125};
+    std::array<float, 3> impulse{1, 0, 0};
+    portable_dsp::Fir fir;
+    if (!fir.prepare({48000, impulse.size(), 1}, kernel.data(), kernel.size()) ||
+        !fir.process(impulse.data(), impulse.size())) {
+        return 1;
+    }
+    return impulse == std::array<float, 3>{0.5f, 0.25f, -0.125f} ? 0 : 1;
+}
+```
+
+La aplicación añade silencio para reproducir la respuesta después de la última muestra. Puede pasar bloques entrelazados o planares al mismo flujo. Un bloque rechazado conserva sus muestras y el historial. La acumulación se realiza en binary64 en orden ascendente. El tiempo de cálculo crece con el número de coeficientes y canales.
+
+[Ejemplo con la biblioteca instalada](../../../../../sdk/portable-dsp/examples/standalone/main.cpp)
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## Aplicar ganancia a un archivo WAV
 

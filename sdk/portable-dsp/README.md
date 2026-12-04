@@ -416,6 +416,34 @@ Preparation checks that all coefficients are finite and the denominator is stabl
 
 The same instance supports interleaved and planar audio buffers. Keep it across consecutive blocks and call reset outside the audio callback to start from zero history.
 
+<a name="standalone-fir"></a>
+
+## Apply a fixed impulse response in a C++ application
+
+Use Fir to apply a measured or designed impulse response to Float32 audio. Supply one finite kernel in increasing sample delay. Preparation copies it and allocates each channel's history and the scratch buffers. Processing uses the shared kernel and keeps the channel histories independent.
+
+![A unit impulse produces 0.5, 0.25 and −0.125 in consecutive frames.](../../docs/images/workshop/inline-fir-impulse.svg)
+
+```cpp
+#include <portable_dsp/fir.hpp>
+#include <array>
+
+int main() {
+    const std::array<double, 3> kernel{0.5, 0.25, -0.125};
+    std::array<float, 3> impulse{1, 0, 0};
+    portable_dsp::Fir fir;
+    if (!fir.prepare({48000, impulse.size(), 1}, kernel.data(), kernel.size()) ||
+        !fir.process(impulse.data(), impulse.size())) {
+        return 1;
+    }
+    return impulse == std::array<float, 3>{0.5f, 0.25f, -0.125f} ? 0 : 1;
+}
+```
+
+The application supplies trailing silence to play the response after the last input sample. It may pass interleaved or planar blocks to the same prepared stream. A failed block keeps the samples and stream history. Accumulation takes place in binary64 in increasing tap order. Processing time scales with the number of coefficients and channels.
+
+[Installed-library example](examples/standalone/main.cpp)
+
 ## Apply gain to a WAV file
 
 The standalone example build also produces `portable_dsp_wav_gain`. Pass a source WAV, an unused output path and a linear gain. A gain of `0.5` halves the sample amplitude.

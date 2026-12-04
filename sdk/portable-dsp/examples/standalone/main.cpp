@@ -2,6 +2,7 @@
 #include <portable_dsp/gain.hpp>
 #include <portable_dsp/delay.hpp>
 #include <portable_dsp/gain_timeline.hpp>
+#include <portable_dsp/fir.hpp>
 
 #include <array>
 #include <iostream>
@@ -67,6 +68,14 @@ int main() {
         out_left != std::array<float, 2>{.25f, .125f} || out_right != std::array<float, 2>{-.25f, -.125f} ||
         left != std::array<float, 2>{.5f, .25f} || right != std::array<float, 2>{-.5f, -.25f}) {
         return 10;
+    }
+    const std::array<double, 3> kernel{0.5, 0.25, -0.125};
+    std::array<float, 3> impulse{1, 0, 0};
+    portable_dsp::Fir fir;
+    if (!fir.prepare({48000, impulse.size(), 1}, kernel.data(), kernel.size()) ||
+        !fir.process(impulse.data(), impulse.size()) ||
+        impulse != std::array<float, 3>{0.5f, 0.25f, -0.125f}) {
+        return 11;
     }
     return 0;
 }

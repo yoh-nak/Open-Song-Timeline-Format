@@ -1,4 +1,9 @@
 {
+  "Apply a fixed impulse response in a C++ application": "在 C++ 应用中应用固定脉冲响应",
+  "Use Fir to apply a measured or designed impulse response to Float32 audio. Supply one finite kernel in increasing sample delay. Preparation copies it and allocates each channel's history and the scratch buffers. Processing uses the shared kernel and keeps the channel histories independent.": "使用 Fir 对 Float32 音频应用测量或设计的脉冲响应。按采样延迟递增顺序提供有限卷积核。准备阶段复制卷积核，并分配每声道的历史和临时缓冲区。各声道共用卷积核，历史相互独立。",
+  "A unit impulse produces 0.5, 0.25 and −0.125 in consecutive frames.": "单位脉冲在连续帧中输出 0.5、0.25 和 −0.125。",
+  "The application supplies trailing silence to play the response after the last input sample. It may pass interleaved or planar blocks to the same prepared stream. A failed block keeps the samples and stream history. Accumulation takes place in binary64 in increasing tap order. Processing time scales with the number of coefficients and channels.": "应用补充尾部静音以取得最后一个输入采样后的响应。可以向同一处理流传入交错或平面块。失败的块保留采样及历史。累加采用 binary64 并按抽头升序进行。处理时间随系数和声道数量增长。",
+  "Installed-library example": "使用已安装库的示例",
   ". The graph has one main input. Connect static gain, integer delay, hard-clip and tanh saturators, biquad and inline FIR nodes in series. The caller supplies decoded frames at the graph rate.": "。图使用一个主输入，可串联固定增益、整数延迟、硬削波、tanh、二阶滤波和内联 FIR。调用方提供与图采样率一致的解码采样。",
   "bounds frames × channels × the sum of per-node work units.": "限制帧数 × 声道数 × 各节点工作量之和。",
   "bounds combined delay rings and FIR history. Input, output and that combined history storage are each limited to 8,388,608 scalar samples. An unsupported graph or exceeded budget fails before rendering. The result includes input and archive identities, DSP digest, raw frame counts, compensation and the immutable float64le": "限制延迟和 FIR 的合计历史采样。输入、输出及历史各自最多 8,388,608 个标量采样。超出上限或不受支持的图在渲染前报错。结果含输入和包标识、DSP 摘要、帧数、补偿及不可变的 float64le",

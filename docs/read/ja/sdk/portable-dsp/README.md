@@ -440,6 +440,35 @@ Output           0.25    0.625   0.5     0.09375  -0.078125  -0.0625
 
 同じインスタンスがインターリーブとチャンネル別の音声バッファーに対応します。連続ブロックに同じインスタンスを使い、履歴をゼロに戻す場合は音声コールバックの外で reset を呼び出します。
 
+<a name="standalone-fir"></a>
+
+<a id="apply-a-fixed-impulse-response-in-a-c-application"></a>
+## C++アプリで固定のインパルス応答を適用する
+
+Firを使うと、測定または設計したインパルス応答をFloat32音声に適用できます。有限な係数を遅れの小さい順に渡します。準備時に係数をコピーし、チャンネル別の履歴と処理用バッファーを確保します。処理では係数を共用し、履歴はチャンネル別に保持します。
+
+![単位インパルスに対し、連続したフレームに0.5、0.25、−0.125が出力されます。](../../../../images/workshop/ja/inline-fir-impulse.svg)
+
+```cpp
+#include <portable_dsp/fir.hpp>
+#include <array>
+
+int main() {
+    const std::array<double, 3> kernel{0.5, 0.25, -0.125};
+    std::array<float, 3> impulse{1, 0, 0};
+    portable_dsp::Fir fir;
+    if (!fir.prepare({48000, impulse.size(), 1}, kernel.data(), kernel.size()) ||
+        !fir.process(impulse.data(), impulse.size())) {
+        return 1;
+    }
+    return impulse == std::array<float, 3>{0.5f, 0.25f, -0.125f} ? 0 : 1;
+}
+```
+
+最後の入力の後も応答を得るには、アプリが無音のフレームを続けて渡します。同じストリームにインターリーブ形式とプレーナー形式の両方を渡せます。処理に失敗したブロックはサンプルと履歴を保ちます。積和はタップの昇順でbinary64演算を行います。処理時間は係数数とチャンネル数に応じて増えます。
+
+[インストール済みライブラリを使う例](../../../../../sdk/portable-dsp/examples/standalone/main.cpp)
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## WAVファイルにゲインを適用する
 
