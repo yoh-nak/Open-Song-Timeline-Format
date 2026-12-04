@@ -495,6 +495,14 @@ output        -2    -1     1     2
 
 丸めたサンプルがPCM16の範囲を超える場合、近い方の上限または下限に収め、クリップしたサンプルとして数えます。結果にはチャンネルごとの補正前後の実測値が入ります。丸めやクリッピングによってオフセットが残る場合があります。
 
+ローカルJSONアダプターには `describe_dc_removal` を送ると入力スキーマを取得できます。ファイルを処理するには、以下のリクエストを送ります。
+
+```json
+{"method":"removeDcOffset","arguments":{"source":"input.wav","destination":"centered.wav"}}
+```
+
+ローカルMCPサーバーは `portable_dsp_wav_remove_dc_offset` を、実行ファイルが対応している場合に公開します。生成したファイル名は `artifact.name`に入ります。 `audioResult` には `sourceDcOffsetLinear` そして、 `outputDcOffsetLinear` がチャンネル順で記録され、さらに `clippedSamples` に全チャンネルのクリップ数が入ります。補正後の値を再測定するには、生成したファイル名をWAV解析ツールに渡します。
+
 <a id="measure-the-mono-wav-after-conversion"></a>
 ### 変換後のモノラルWAVのレベルを測る
 

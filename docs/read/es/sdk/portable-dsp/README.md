@@ -495,6 +495,14 @@ output        -2    -1     1     2
 
 Si una muestra redondeada supera el intervalo de PCM16, la salida usa el extremo más cercano y cuenta la muestra como recortada. El resultado incluye el desplazamiento medido de cada canal antes y después de corregirlo. El redondeo y el recorte pueden dejar un desplazamiento residual.
 
+En el adaptador JSON local, envía `describe_dc_removal` para consultar el esquema de entrada, o envía la siguiente solicitud para procesar un archivo.
+
+```json
+{"method":"removeDcOffset","arguments":{"source":"input.wav","destination":"centered.wav"}}
+```
+
+El servidor MCP local ofrece `portable_dsp_wav_remove_dc_offset` si el ejecutable lo admite. La respuesta devuelve el nombre del archivo generado en `artifact.name`. El `audioResult` registra `sourceDcOffsetLinear` y `outputDcOffsetLinear` en orden de canal, además de `clippedSamples` de todos los canales. Pasa el nombre del archivo a la herramienta de inspección WAV para volver a medir la salida.
+
 <a id="measure-the-mono-wav-after-conversion"></a>
 ### Medir el WAV mono tras la conversión
 

@@ -30,6 +30,7 @@ def object_schema(properties):
 
 def output_schema(method, version, channels, max_windows=None, *, dc_offset_supported=False):
     operation = {"render": "gain", "compare": "comparePeaks"}.get(method, method)
+    dc_offset = {"type": "number", "minimum": -1, "maximum": 32767 / 32768}
     result = {
         "operation": {"const": operation},
         "resultVersion": {"const": version},
@@ -67,7 +68,7 @@ def output_schema(method, version, channels, max_windows=None, *, dc_offset_supp
         amplitude = {"type": "number", "minimum": 0, "maximum": 1}
         level = object_schema({"peakLinear": amplitude, "rmsLinear": amplitude})
         if dc_offset_supported:
-            level["properties"]["dcOffsetLinear"] = {"type": "number", "minimum": -1, "maximum": 32767 / 32768}
+            level["properties"]["dcOffsetLinear"] = dc_offset
         result["levels"] = {
             "type": "array", "minItems": min(channels), "maxItems": max(channels),
             "items": level,
@@ -104,15 +105,29 @@ def output_schema(method, version, channels, max_windows=None, *, dc_offset_supp
     elif method == "downmix":
         result["sourceChannels"] = {"const": 2}
         result["outputPeakLinear"] = {"type": "number", "minimum": 0, "maximum": 1}
+    elif method == "removeDcOffset":
+        offsets = ("sourceDcOffsetLinear", "outputDcOffsetLinear")
+        for name in offsets:
+            result[name] = {"type": "array", "items": dc_offset}
+        result["clippedSamples"] = {"type": "integer", "minimum": 0}
     else:
         result["linearGain"] = {"type": "number", "minimum": 0}
         result["clippedSamples"] = {"type": "integer", "minimum": 0}
     if method == "normalize":
         for name in ("targetPeakLinear", "sourcePeakLinear", "outputPeakLinear"):
             result[name] = {"type": "number", "minimum": 0, "maximum": 1}
+    audio_result = object_schema(result)
+    if method == "removeDcOffset":
+        audio_result["allOf"] = [
+            {
+                "if": {"properties": {"channels": {"const": count}}},
+                "then": {"properties": {name: {"minItems": count, "maxItems": count} for name in offsets}},
+            }
+            for count in channels
+        ]
     return object_schema({
         "artifact": object_schema({"name": {"type": "string", "minLength": 1}, "mediaType": {"const": "audio/wav"}}),
-        "audioResult": object_schema(result),
+        "audioResult": audio_result,
     })
 
 
@@ -122,7 +137,8 @@ async def serve(executable, directory):
     if "maxWindows" in inspection:
         descriptions.append(("compare", describe_comparison(inspection)))
     for method, query in (("extract", "describe_extraction"), ("normalize", "describe_normalization"),
-                          ("fade", "describe_fade"), ("downmix", "describe_downmix")):
+                          ("fade", "describe_fade"), ("downmix", "describe_downmix"),
+                          ("removeDcOffset", "describe_dc_removal")):
         try:
             descriptions.append((method, execute(executable, directory, {"method": query})))
         except ToolError as error:

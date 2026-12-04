@@ -1,4 +1,8 @@
 {
+  ". The": ". El",
+  "across all channels. Pass the file name to the WAV inspection tool to measure the output again.": "de todos los canales. Pasa el nombre del archivo a la herramienta de inspección WAV para volver a medir la salida.",
+  "in channel order, plus": "en orden de canal, además de",
+  "records": "registra",
   "Center a WAV around zero": "Centrar un WAV en cero",
   "If a rounded sample exceeds the PCM16 range, the output uses the nearest endpoint and counts the sample as clipped. The result reports each channel's measured offset before and after correction. Rounding and clipping can leave a residual offset.": "Si una muestra redondeada supera el intervalo de PCM16, la salida usa el extremo más cercano y cuenta la muestra como recortada. El resultado incluye el desplazamiento medido de cada canal antes y después de corregirlo. El redondeo y el recorte pueden dejar un desplazamiento residual.",
   "Subtract each channel's mean to correct a constant DC offset in a mono or stereo PCM16 WAV. The command writes a new file with the original sample rate and frame count.": "Resta la media de cada canal para corregir un desplazamiento de CC constante en un WAV PCM16 mono o estéreo. El comando crea un archivo nuevo con la frecuencia de muestreo y el número de fotogramas originales.",

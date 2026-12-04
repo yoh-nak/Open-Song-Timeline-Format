@@ -42,7 +42,7 @@ async def check_protocol(executable, directory):
         assert set(tools) == {
             "portable_dsp_wav_gain", "portable_dsp_wav_inspect", "portable_dsp_wav_compare_peaks",
             "portable_dsp_wav_extract", "portable_dsp_wav_normalize", "portable_dsp_wav_fade",
-            "portable_dsp_wav_downmix",
+            "portable_dsp_wav_downmix", "portable_dsp_wav_remove_dc_offset",
         }
         gain_tool = tools["portable_dsp_wav_gain"]
         inspection = tools["portable_dsp_wav_inspect"]
@@ -299,6 +299,7 @@ async def check_protocol(executable, directory):
         assert output_path.read_bytes() == output_bytes and source.read_bytes() == original_source
         await check_excerpt_fade(process, directory, extraction, fade)
         await check_downmix(process, directory, tools["portable_dsp_wav_downmix"], inspection, source)
+        await check_dc_removal(process, directory, tools["portable_dsp_wav_remove_dc_offset"], inspection)
     finally:
         process.stdin.close()
         try:
@@ -408,6 +409,49 @@ async def check_downmix(process, directory, tool, inspection, source):
     ]
     assert set(directory.iterdir()) == files_before_inspection
     assert output.read_bytes() == output_bytes and source.read_bytes() == source_bytes
+
+
+async def check_dc_removal(process, directory, tool, inspection):
+    assert not tool["annotations"]["readOnlyHint"] and not tool["annotations"]["destructiveHint"]
+    source = directory / "biased.wav"
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(struct.pack("<8h", 32767, -32768, *([-32768, 32767] * 3)))
+    original = source.read_bytes()
+    arguments = {"source": source.name, "destination": "補正済み.wav"}
+    input_schema = Draft202012Validator(tool["inputSchema"])
+    output_schema = Draft202012Validator(tool["outputSchema"])
+    input_schema.check_schema(input_schema.schema)
+    output_schema.check_schema(output_schema.schema)
+    input_schema.validate(arguments)
+    call = {"name": tool["name"], "arguments": arguments}
+    result = await exchange(process, "tools/call", call, 34)
+    assert not result.get("isError")
+    payload = result["structuredContent"]
+    output_schema.validate(payload)
+    assert payload["artifact"] == {"name": arguments["destination"], "mediaType": "audio/wav"}
+    report = payload["audioResult"]
+    assert report == {
+        "operation": "removeDcOffset", "resultVersion": 1, "sampleRateHz": 48000, "channels": 2, "frames": 4,
+        "sourceDcOffsetLinear": [-65537 / 131072, 65533 / 131072],
+        "outputDcOffsetLinear": [-16385 / 131072, 1 / 8], "clippedSamples": 2,
+    }
+    for bad_offsets in ([0], [0, 0, 0], [0, 1]):
+        assert not output_schema.is_valid(payload | {"audioResult": report | {"outputDcOffsetLinear": bad_offsets}})
+    output = directory / payload["artifact"]["name"]
+    with wave.open(str(output), "rb") as audio:
+        assert audio.getparams()[:4] == (2, 2, 48000, 4)
+        assert audio.readframes(4) == struct.pack("<8h", 32767, -32768, *([-16384, 16384] * 3))
+    output_bytes = output.read_bytes()
+    remeasured = await exchange(process, "tools/call", {
+        "name": inspection["name"], "arguments": {"source": output.name, "includeDcOffset": True},
+    }, 35)
+    assert not remeasured.get("isError")
+    levels = remeasured["structuredContent"]["levels"]
+    assert [level["dcOffsetLinear"] for level in levels] == report["outputDcOffsetLinear"]
+    denied = await exchange(process, "tools/call", call, 36)
+    assert denied["isError"] and denied["structuredContent"] == {"errorVersion": 1, "code": "output_open"}
+    assert output.read_bytes() == output_bytes and source.read_bytes() == original
 
 
 if __name__ == "__main__":

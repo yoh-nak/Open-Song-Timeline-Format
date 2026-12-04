@@ -1,4 +1,8 @@
 {
+  ". The": "に入ります。",
+  "across all channels. Pass the file name to the WAV inspection tool to measure the output again.": "に全チャンネルのクリップ数が入ります。補正後の値を再測定するには、生成したファイル名をWAV解析ツールに渡します。",
+  "in channel order, plus": "がチャンネル順で記録され、さらに",
+  "records": "には",
   "Center a WAV around zero": "WAVのDCオフセットを補正する",
   "If a rounded sample exceeds the PCM16 range, the output uses the nearest endpoint and counts the sample as clipped. The result reports each channel's measured offset before and after correction. Rounding and clipping can leave a residual offset.": "丸めたサンプルがPCM16の範囲を超える場合、近い方の上限または下限に収め、クリップしたサンプルとして数えます。結果にはチャンネルごとの補正前後の実測値が入ります。丸めやクリッピングによってオフセットが残る場合があります。",
   "Subtract each channel's mean to correct a constant DC offset in a mono or stereo PCM16 WAV. The command writes a new file with the original sample rate and frame count.": "モノラルまたはステレオのPCM16 WAVで、各チャンネルからその平均値を差し引いて一定のDCオフセットを補正します。元と同じサンプルレート・フレーム数で新しいWAVに書き出します。",

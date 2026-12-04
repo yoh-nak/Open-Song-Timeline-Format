@@ -470,6 +470,14 @@ output        -2    -1     1     2
 
 If a rounded sample exceeds the PCM16 range, the output uses the nearest endpoint and counts the sample as clipped. The result reports each channel's measured offset before and after correction. Rounding and clipping can leave a residual offset.
 
+For the local JSON adapter, send `describe_dc_removal` to read the input schema or send the following request to process a file.
+
+```json
+{"method":"removeDcOffset","arguments":{"source":"input.wav","destination":"centered.wav"}}
+```
+
+The local MCP server offers `portable_dsp_wav_remove_dc_offset` when the executable supports it. The response gives the generated file name in `artifact.name`. The `audioResult` records `sourceDcOffsetLinear` and `outputDcOffsetLinear` in channel order, plus `clippedSamples` across all channels. Pass the file name to the WAV inspection tool to measure the output again.
+
 ### Measure the mono WAV after conversion
 
 Use the four-frame stereo WAV from the [normalization example](#compare-levels-after-normalization). After initializing the local MCP connection, convert it to a new mono file with this tool call.

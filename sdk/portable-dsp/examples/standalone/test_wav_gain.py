@@ -300,6 +300,32 @@ def check_local_tool(tool, root, descriptor):
     assert mixed_path.read_bytes() == mixed_bytes and stereo.read_bytes() == stereo_bytes
     assert not (root / "outside.wav").exists()
 
+    correction = request({"method": "describe_dc_removal"})
+    assert correction["inputSchema"]["required"] == ["source", "destination"]
+    assert correction["audio"]["channels"] == [1, 2]
+    mono = audio / "biased.wav"
+    with wave.open(str(mono), "wb") as stream:
+        stream.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+        stream.writeframes(struct.pack("<4h", 1, 2, 3, 4))
+    mono_bytes = mono.read_bytes()
+    arguments = {"source": mono.name, "destination": "補正済み.wav"}
+    request({"method": "removeDcOffset", "arguments": arguments | {"destination": "../outside.wav"}},
+            "invalid_audio_name")
+    result = request({"method": "removeDcOffset", "arguments": arguments})
+    assert result["artifact"] == {"name": arguments["destination"], "mediaType": "audio/wav"}
+    assert result["audioResult"] == {
+        "operation": "removeDcOffset", "resultVersion": 1, "sampleRateHz": 48000, "channels": 1, "frames": 4,
+        "sourceDcOffsetLinear": [5 / 65536], "outputDcOffsetLinear": [0], "clippedSamples": 0,
+    }
+    path = audio / arguments["destination"]
+    with wave.open(str(path), "rb") as stream:
+        assert stream.getparams()[:4] == (1, 2, 48000, 4)
+        assert stream.readframes(4) == struct.pack("<4h", -2, -1, 1, 2)
+    output_bytes = path.read_bytes()
+    request({"method": "removeDcOffset", "arguments": arguments}, "output_open")
+    assert path.read_bytes() == output_bytes and mono.read_bytes() == mono_bytes
+    assert not (root / "outside.wav").exists()
+
 
 def check_inspection(tool, root):
     path = root / "measure.wav"

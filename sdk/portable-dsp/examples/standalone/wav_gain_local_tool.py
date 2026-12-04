@@ -153,6 +153,14 @@ def describe_downmix(descriptor):
     ) | {"outputAudio": descriptor["outputAudio"]}
 
 
+def describe_dc_removal(descriptor):
+    return describe_wav_writer(
+        descriptor, "portable_dsp_wav_remove_dc_offset",
+        "Subtract each channel's mean from a PCM16 WAV and write a new WAV in the audio directory.",
+        {},
+    )
+
+
 def audio_path(directory, name):
     if (not isinstance(name, str) or any(character in name for character in "/\\:")
             or any(ord(character) < 32 for character in name) or Path(name).suffix.lower() != ".wav"):
@@ -202,11 +210,15 @@ def execute(executable, directory, request):
         return describe_fade(discover(executable, "fade"))
     if request == {"method": "describe_downmix"}:
         return describe_downmix(discover(executable, "downmix"))
+    if request == {"method": "describe_dc_removal"}:
+        return describe_dc_removal(discover(executable, "removeDcOffset"))
     if request == {"method": "describe_inspection"} or request == {"method": "describe_comparison"}:
         inspection = describe_inspection(discover(executable, "inspect"))
         return describe_comparison(inspection) if request["method"] == "describe_comparison" else inspection
     if (not isinstance(request, dict) or request.keys() != {"method", "arguments"}
-            or request["method"] not in ("render", "inspect", "compare", "extract", "normalize", "fade", "downmix")
+            or request["method"] not in (
+                "render", "inspect", "compare", "extract", "normalize", "fade", "downmix", "removeDcOffset",
+            )
             or not isinstance(request["arguments"], dict)):
         raise ToolError("invalid_request")
     arguments = request["arguments"]
@@ -239,7 +251,10 @@ def execute(executable, directory, request):
             raise ToolError("incompatible_inspections") from error
 
     method = request["method"]
-    writers = {"extract": describe_extraction, "fade": describe_fade, "downmix": describe_downmix}
+    writers = {
+        "extract": describe_extraction, "fade": describe_fade, "downmix": describe_downmix,
+        "removeDcOffset": describe_dc_removal,
+    }
     if method in writers:
         descriptor = discover(executable, method)
         schema = writers[method](descriptor)["inputSchema"]
@@ -258,7 +273,8 @@ def execute(executable, directory, request):
             selected = inspection_options(arguments, properties)
         source = source_path(directory, arguments["source"])
         destination = audio_path(directory, arguments["destination"])
-        result = invoke_operation(executable, descriptor, f"--{method}", source, destination, *selected)
+        command = "--remove-dc-offset" if method == "removeDcOffset" else f"--{method}"
+        result = invoke_operation(executable, descriptor, command, source, destination, *selected)
         return wav_artifact(arguments["destination"], result)
 
     normalize = request["method"] == "normalize"

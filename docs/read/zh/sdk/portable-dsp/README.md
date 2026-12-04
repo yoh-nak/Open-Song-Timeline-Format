@@ -495,6 +495,14 @@ output        -2    -1     1     2
 
 若舍入后的采样值超出 PCM16 范围，输出会限制到最近的端点，并将该采样计为削波。结果报告各声道校正前后的实测偏移。舍入和削波可能留下残余偏移。
 
+对于本地 JSON 适配器，发送 `describe_dc_removal` 可查看输入架构，也可以发送以下请求来处理文件。
+
+```json
+{"method":"removeDcOffset","arguments":{"source":"input.wav","destination":"centered.wav"}}
+```
+
+本地 MCP 服务器会提供 `portable_dsp_wav_remove_dc_offset` （需要可执行文件支持此操作）。响应会将生成的文件名放在 `artifact.name`中。 `audioResult` 记录 `sourceDcOffsetLinear` 和 `outputDcOffsetLinear` ，并按声道顺序列出这两组数据。 `clippedSamples` 则统计所有声道的削波样本数。若需重新测量输出，请将生成的文件名传给 WAV 检查工具。
+
 <a id="measure-the-mono-wav-after-conversion"></a>
 ### 测量转换后的单声道 WAV
 
