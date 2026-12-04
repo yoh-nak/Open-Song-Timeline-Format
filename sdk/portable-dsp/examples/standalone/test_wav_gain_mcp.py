@@ -503,7 +503,7 @@ async def check_protocol(executable, directory):
             process, directory, inspection, extraction, tools["portable_dsp_wav_remove_dc_offset"],
         )
         await check_gain_limits(process, directory, inspection, gain_tool)
-        await check_gain_window_limits(process, directory, inspection, gain_tool)
+        await check_gain_window_limits(process, directory, gain_tool, compare_tool)
         await check_gain_window_rms(process, directory, gain_tool, compare_tool)
         await check_window_dc_comparison(process, directory, compare_tool)
         await check_window_endpoint_comparison(process, directory, compare_tool)
@@ -1381,27 +1381,13 @@ async def check_channel_rms_excerpt(process, directory, inspection, extraction):
     assert source.read_bytes() == original
 
 
-async def check_gain_window_limits(process, directory, inspection, gain_tool):
+async def check_gain_window_limits(process, directory, gain_tool, comparison):
     source = directory / "gain-windows.wav"
     with wave.open(str(source), "wb") as audio:
         audio.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
         audio.writeframes(struct.pack("<6h", 16384, 0, 0, 20000, -32768, 0))
     original = source.read_bytes()
 
-    async def inspect(name, request_id):
-        reply = await exchange(process, "tools/call", {
-            "name": inspection["name"],
-            "arguments": {"source": name, "framesPerWindow": 3, "includeWindowPcm16Limits": True},
-        }, request_id)
-        assert not reply.get("isError")
-        measured = reply["structuredContent"]
-        Draft202012Validator(inspection["outputSchema"]).validate(measured)
-        assert [(w["startFrame"], w["frames"]) for w in measured["windows"]] == [(0, 3), (3, 3)]
-        return [w["pcm16Limits"][0] for w in measured["windows"]]
-
-    assert await inspect(source.name, 111) == [
-        {"negativeSamples": 0, "positiveSamples": 0}, {"negativeSamples": 1, "positiveSamples": 0},
-    ]
     rendered = await exchange(process, "tools/call", {
         "name": gain_tool["name"],
         "arguments": {
@@ -1413,13 +1399,28 @@ async def check_gain_window_limits(process, directory, inspection, gain_tool):
     Draft202012Validator(gain_tool["outputSchema"]).validate(result)
     assert result["audioResult"]["clippedSamples"] == 2
     name = result["artifact"]["name"]
-    assert await inspect(name, 113) == [
-        {"negativeSamples": 0, "positiveSamples": 1}, {"negativeSamples": 1, "positiveSamples": 1},
+    destination = directory / name
+    written = destination.read_bytes()
+    compared = await exchange(process, "tools/call", {
+        "name": comparison["name"],
+        "arguments": {"before": source.name, "after": name, "framesPerWindow": 3, "includeWindowPcm16Limits": True},
+    }, 113)
+    assert not compared.get("isError")
+    report = compared["structuredContent"]
+    Draft202012Validator(comparison["outputSchema"]).validate(report)
+    windows = report["windows"]
+    assert [(w["startFrame"], w["frames"]) for w in windows] == [(0, 3), (3, 3)]
+    assert [w["beforePcm16Limits"] for w in windows] == [
+        [{"negativeSamples": 0, "positiveSamples": 0}], [{"negativeSamples": 1, "positiveSamples": 0}],
     ]
-    with wave.open(str(directory / name), "rb") as audio:
+    assert [w["afterPcm16Limits"] for w in windows] == [
+        [{"negativeSamples": 0, "positiveSamples": 1}], [{"negativeSamples": 1, "positiveSamples": 1}],
+    ]
+    assert all(w["pcm16LimitsDelta"] == [{"negativeSamples": 0, "positiveSamples": 1}] for w in windows)
+    with wave.open(str(destination), "rb") as audio:
         assert audio.getparams()[:4] == (1, 2, 48000, 6)
         assert audio.readframes(6) == struct.pack("<6h", 32767, 0, 0, 32767, -32768, 0)
-    assert source.read_bytes() == original
+    assert source.read_bytes() == original and destination.read_bytes() == written
 
 
 async def check_channel_peak_excerpt(process, directory, inspection, extraction, selection):

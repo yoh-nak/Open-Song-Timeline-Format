@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ゲイン処理のクリップ数と保存WAVの上下限サンプルを照合する
+
+developの43a263d5から、ゲイン処理が返すファイル名をMCPの区間比較に直接渡す例を追加した。Windowsの独立MCP試験と4言語の掲載例で、処理中のクリップ2件、出力の上下限サンプル3件、各区間で上限の件数が1件増えることを照合した。独立試験では出力PCM6値と比較前後の両WAVの保持も確認した。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-pcm16-endpoints-by-window-after-applying-gain)
+
+次は `sdk/portable-dsp/examples/standalone/wav_preview.py` で、同じ区間にある加工前後のチャンネル別ピーク位置を比較できるようにする。Windowsの既存WAV検査で、開始フレーム3、幅2、長さ5の範囲を確認した。入力PCMの2チャンネルの組は加工前 `[(500,-500),(-500,100),(0,0),(0,0),(100,100)]`、加工後 `[(0,500),(500,-500),(0,700),(0,0),(100,0)]`。先頭3フレームは無音とした。区間別のピーク位置は加工前 `[[3,3],[null,null],[7,7]]`、加工後 `[[4,3],[null,5],[7,null]]` に一致した。外部AIクライアントとの接続は未検証。正式リリースは保留。
+
 ## 対応する区間ごとにPCM16の上下限の件数を比較する
 
 developのfb4c97e3から、WAV加工前後の区間別比較に、−32768と32767に達したチャンネル別の件数と符号付き差分を追加した。スタンドアロンの比較JSON、ローカルJSON、stdio MCPで取得できる。WindowsでWAV試験、独立MCP試験、4言語の掲載例を実行した。途中開始、1フレームの最終区間、上下限の直前の値の除外、両WAVの保持を確認した。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-pcm16-limit-counts-across-aligned-windows)

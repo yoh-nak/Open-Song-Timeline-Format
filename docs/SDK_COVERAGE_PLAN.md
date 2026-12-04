@@ -413,7 +413,7 @@ CLI・ローカルJSON・stdio MCPは、各区間でPCM16の上下限に達す�
 
 スタンドアロンの比較JSON・ローカルJSON・stdio MCPは、対応区間ごとに加工前後のチャンネル別端点件数と符号付き差分を返す。Windowsで途中開始、1フレームの最終区間、空範囲、上下限の直前の値の除外を照合した。 [区間ごとの件数を比較する](../sdk/portable-dsp/README.md#compare-pcm16-limit-counts-across-aligned-windows)
 
-ゲイン処理前後の端点件数を区間ごとに比較するMCP例では、処理報告のクリッピング数と出力PCMを照合した。Windowsの独立MCP試験と4言語の掲載例が通過した。 [ゲイン処理前後の区間別端点](../sdk/portable-dsp/README.md#compare-pcm16-endpoints-by-window-after-applying-gain)
+ゲイン処理前後の端点件数を区間ごとに比較するMCP例では、処理結果のファイル名を比較リクエストへ渡す。Windowsの独立MCP試験と4言語の掲載例で、処理時のクリップ2件と出力で上下限に達した3サンプルを照合した。 [ゲイン処理前後の区間別端点](../sdk/portable-dsp/README.md#compare-pcm16-endpoints-by-window-after-applying-gain)
 
 CLI・ローカルJSON・stdio MCPで区間内のチャンネル別ピーク位置を取得できる。Windowsで正負同値の先着、途中開始、無音、空範囲、PCM16フルスケールの測定を照合した。 [区間ごとのチャンネル別ピーク位置](../sdk/portable-dsp/README.md#find-each-channels-peak-frame-within-a-window)
 
