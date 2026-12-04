@@ -6,6 +6,8 @@
 
 developのa3a4695fから、MCPのツール一覧に解析とゲインの成功結果のスキーマを追加した。Windowsの独立クライアントで実際の応答を照合し、範囲外の解析値と構造が不正なゲイン結果をスキーマが拒否することも確認した。次は既存の全フレーム測定に加え、指定フレーム範囲を測定できるようにする。
 
+3d72429dのUbuntu CIで、単体実行とMCPの出力スキーマ試験が通過した。次の範囲指定の照合用データは、ローカルの `artifacts/portable-dsp-wav-inspection-reference` に用意した。フレーム4095から3フレームのRMSは、左約0.408248290463863、右約0.577350269189626。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47258844690)
+
 ## PCM16 WAVのピークとRMSをCLI・MCPで取得
 
 developのd40854ddから、既存のPCM16 RIFF読込を使う読み取り専用の解析を追加した。CLIの `--inspect`、ローカルJSONの `inspect`、MCPの `portable_dsp_wav_inspect` が同じ結果形式を返す。Windowsで48 kHz・ステレオ4フレームの参照値と照合し、ピークは左0.5・右1.0、RMSは左約0.3535533905932738・右0.5と一致した。単体試験2件と独立MCP試験では、4,100フレームのブロック境界、モノラル、0フレーム、破損入力、入力のバイト保持、既存ゲイン処理も確認した。4言語のガイドを更新した。 [WAVの解析手順](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)
