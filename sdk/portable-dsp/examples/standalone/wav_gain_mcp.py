@@ -42,7 +42,13 @@ def output_schema(read_only, version, channels):
             "type": "array", "minItems": min(channels), "maxItems": max(channels),
             "items": object_schema({"peakLinear": amplitude, "rmsLinear": amplitude}),
         }
-        return object_schema(result)
+        schema = object_schema(result)
+        schema["properties"].update({
+            "startFrame": {"type": "integer", "minimum": 0},
+            "sourceFrames": {"type": "integer", "minimum": 0},
+        })
+        schema["dependentRequired"] = {"startFrame": ["sourceFrames"], "sourceFrames": ["startFrame"]}
+        return schema
     result["linearGain"] = {"type": "number", "minimum": 0}
     result["clippedSamples"] = {"type": "integer", "minimum": 0}
     return object_schema({

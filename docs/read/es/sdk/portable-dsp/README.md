@@ -150,6 +150,22 @@ Desde la herramienta JSON local, envía una solicitud de análisis dentro del di
 {"method":"inspect","arguments":{"source":"input.wav"}}
 ```
 
+Para medir una parte del WAV, indica el fotograma inicial con índice desde cero y la cantidad de fotogramas. El ejemplo mide del fotograma 4095 al 4097. Si omites ambos valores, se mide todo el archivo con el formato de respuesta existente.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 4095 3
+```
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":4095,"frameCount":3}}
+```
+
+En MCP, pasa los mismos tres argumentos a la herramienta de análisis. Para un intervalo explícito, la respuesta incluye el fotograma inicial, el número total de fotogramas del archivo y el número medido. Se permite un intervalo de longitud cero hasta el final del archivo inclusive. Si el intervalo excede el archivo, se devuelve el siguiente código de error.
+
+```json
+{"errorVersion":1,"code":"invalid_frame_range"}
+```
+
 <a id="apply-gain-to-a-block"></a>
 ## Aplicar ganancia a un bloque
 

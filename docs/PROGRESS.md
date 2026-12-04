@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAVの指定フレームだけを解析
+
+developのa2e67643から、開始フレームとフレーム数の指定をCLI・ローカルJSON・MCPで受け付けるようにした。Windowsで4,100フレームのうちフレーム4095から3フレームを測定し、ピークは左0.5・右1.0、RMSは左約0.408248290463863・右約0.577350269189626という独立した参照値と一致した。終端の0フレーム指定、範囲外の拒否、従来の全体測定、既存のゲイン処理も検証した。単体試験2件、独立MCP試験、4言語ガイド生成が通過した。 [範囲指定の使い方](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)
+
+次はこの範囲読込を使い、波形プレビュー用に区間ごとのピークを取得する。再試験は `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain` と `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。外部AIアプリやリモート接続は未検証。正式リリースは保留。
+
 ## WAVの解析・ゲイン結果にMCPの出力スキーマを追加
 
 developのa3a4695fから、MCPのツール一覧に解析とゲインの成功結果のスキーマを追加した。Windowsの独立クライアントで実際の応答を照合し、範囲外の解析値と構造が不正なゲイン結果をスキーマが拒否することも確認した。次は既存の全フレーム測定に加え、指定フレーム範囲を測定できるようにする。

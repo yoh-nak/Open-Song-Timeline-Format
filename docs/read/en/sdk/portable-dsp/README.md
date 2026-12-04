@@ -143,6 +143,22 @@ From the local JSON tool, send an inspection request within the configured audio
 {"method":"inspect","arguments":{"source":"input.wav"}}
 ```
 
+To measure part of a WAV, supply the zero-based start frame and the number of frames. The example measures frames 4095 through 4097. Omitting both values measures the whole file and keeps the existing result format.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 4095 3
+```
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":4095,"frameCount":3}}
+```
+
+For MCP, pass the same three arguments to the inspection tool. For an explicit range, the response reports the start frame and the total source frames along with the measured frame count. A zero-length range is allowed up to and including the end of the file. A range beyond the source returns the error code below.
+
+```json
+{"errorVersion":1,"code":"invalid_frame_range"}
+```
+
 ## Apply gain to a block
 
 ```cpp

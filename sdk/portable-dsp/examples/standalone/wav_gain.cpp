@@ -15,6 +15,7 @@
 #include <limits>
 #include <locale>
 #include <memory>
+#include <optional>
 #include <sstream>
 #include <string_view>
 
@@ -86,7 +87,10 @@ void describe() {
 void describe_inspection() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << inspection_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << ',' << audio_format << ",\"parameters\":{}}\n";
+              << ',' << audio_format
+              << R"(,"parameters":{"startFrame":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295},)"
+              << R"("frameCount":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295}}})"
+              << '\n';
 }
 
 Wave inspect_wave(std::ifstream& input) {
@@ -141,7 +145,25 @@ std::ifstream open_wave(const std::filesystem::path& path) {
     return input;
 }
 
-void print_levels(std::ifstream& input, const Wave& wave) {
+struct FrameRange {
+    std::uint32_t start, count;
+};
+
+template <typename Char>
+std::uint32_t parse_frame(std::basic_string_view<Char> text) {
+    std::uint32_t value = 0;
+    if (text.empty()) throw WaveError{"invalid_frame_range", "Expected an unsigned frame value."};
+    for (const auto character : text) {
+        if (character < '0' || character > '9' ||
+            value > (std::numeric_limits<std::uint32_t>::max() - static_cast<unsigned>(character - '0')) / 10) {
+            throw WaveError{"invalid_frame_range", "Expected an unsigned 32-bit frame value."};
+        }
+        value = value * 10 + static_cast<unsigned>(character - '0');
+    }
+    return value;
+}
+
+void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRange> requested) {
     struct Level {
         std::int32_t peak{};
         std::uint64_t squares{};
@@ -149,8 +171,16 @@ void print_levels(std::ifstream& input, const Wave& wave) {
     std::array<Level, 2> levels{};
     std::array<Byte, 4096 * 4> bytes{};
     const auto frame_size = 2 * wave.channels;
-    const auto frames = wave.data_size / frame_size;
-    for (std::size_t remaining = wave.data_size; remaining > 0;) {
+    const auto source_frames = wave.data_size / frame_size;
+    const auto range = requested.value_or(FrameRange{0, source_frames});
+    if (range.start > source_frames || range.count > source_frames - range.start) {
+        throw WaveError{"invalid_frame_range", "Frame range exceeds the WAVE data."};
+    }
+    if (requested) {
+        input.seekg(static_cast<std::streamoff>(wave.data_offset + std::uint64_t{range.start} * frame_size));
+        if (!input) throw WaveError{"invalid_wave", "Cannot seek to the WAVE frame range."};
+    }
+    for (std::size_t remaining = std::size_t{range.count} * frame_size; remaining > 0;) {
         const auto size = std::min(remaining, bytes.size());
         read_exact(input, bytes.data(), size);
         for (std::size_t offset = 0; offset < size; offset += frame_size) {
@@ -168,10 +198,12 @@ void print_levels(std::ifstream& input, const Wave& wave) {
     std::cout << std::setprecision(std::numeric_limits<double>::max_digits10)
               << "{\"operation\":\"" << inspection_operation << "\",\"resultVersion\":" << result_version
               << ",\"sampleRateHz\":" << wave.rate << ",\"channels\":" << wave.channels
-              << ",\"frames\":" << frames << ",\"levels\":[";
+              << ",\"frames\":" << range.count;
+    if (requested) std::cout << ",\"startFrame\":" << range.start << ",\"sourceFrames\":" << source_frames;
+    std::cout << ",\"levels\":[";
     for (std::size_t channel = 0; channel < wave.channels; ++channel) {
         const auto& level = levels[channel];
-        const double rms = frames ? std::sqrt(static_cast<double>(level.squares) / frames) / 32768.0 : 0;
+        const double rms = range.count ? std::sqrt(static_cast<double>(level.squares) / range.count) / 32768.0 : 0;
         if (channel) std::cout << ',';
         std::cout << "{\"peakLinear\":" << level.peak / 32768.0 << ",\"rmsLinear\":" << rms << '}';
     }
@@ -274,17 +306,22 @@ int main(int argc, char** argv) {
         describe_inspection();
         return 0;
     }
-    const bool inspect = argc == 3 && std::basic_string_view<Char>(argv[1]) == inspect_option;
-    if (!inspect && argc != 4) {
+    const bool inspect = argc > 1 && std::basic_string_view<Char>(argv[1]) == inspect_option;
+    if (inspect ? argc != 3 && argc != 5 : argc != 4) {
         report_error(json_errors, {"usage", "Usage: portable_dsp_wav_gain [--json-errors] INPUT.wav OUTPUT.wav LINEAR_GAIN\n"
-                                             "       portable_dsp_wav_gain [--json-errors] --inspect INPUT.wav\n"
+                                             "       portable_dsp_wav_gain [--json-errors] --inspect INPUT.wav [START_FRAME FRAME_COUNT]\n"
                                              "       portable_dsp_wav_gain --describe | --describe-inspection"});
         return 2;
     }
     try {
         if (inspect) {
+            std::optional<FrameRange> requested;
+            if (argc == 5) {
+                requested = FrameRange{parse_frame(std::basic_string_view<Char>(argv[3])),
+                                       parse_frame(std::basic_string_view<Char>(argv[4]))};
+            }
             auto input = open_wave(argv[2]);
-            print_levels(input, inspect_wave(input));
+            print_levels(input, inspect_wave(input), requested);
             return 0;
         }
         std::basic_istringstream<Char> parameter(argv[3]);

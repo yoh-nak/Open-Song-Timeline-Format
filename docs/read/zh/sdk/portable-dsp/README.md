@@ -150,6 +150,22 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 {"method":"inspect","arguments":{"source":"input.wav"}}
 ```
 
+要测量 WAV 的一部分，请指定从零开始编号的起始帧和帧数。示例测量第 4095 至 4097 帧。省略这两个值时，将按原有结果格式测量整个文件。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 4095 3
+```
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":4095,"frameCount":3}}
+```
+
+通过 MCP 调用分析工具时，传入相同的三个参数。显式指定范围时，结果会同时给出起始帧、源文件的总帧数和实际测量的帧数。允许在文件末尾及之前指定零长度范围。超出源文件的范围将返回以下错误代码。
+
+```json
+{"errorVersion":1,"code":"invalid_frame_range"}
+```
+
 <a id="apply-gain-to-a-block"></a>
 ## 对音频块应用增益
 

@@ -184,8 +184,13 @@ def check_local_tool(tool, root, descriptor):
     assert not (root / "outside.wav").exists()
     inspection = request({"method": "describe_inspection"})
     assert inspection["inputSchema"]["required"] == ["source"]
+    assert inspection["inputSchema"]["dependentRequired"]["startFrame"] == ["frameCount"]
     measured = request({"method": "inspect", "arguments": {"source": "limits.wav"}})
     assert measured["levels"] == [{"peakLinear": 1 / 32768, "rmsLinear": 1 / 32768}]
+    empty = request({"method": "inspect", "arguments": {"source": "limits.wav", "startFrame": 1, "frameCount": 0}})
+    assert empty["frames"] == 0 and empty["startFrame"] == 1 and empty["sourceFrames"] == 1
+    for invalid in ({"startFrame": 0}, {"startFrame": True, "frameCount": 0}, {"startFrame": 0, "frameCount": 1.0}):
+        request({"method": "inspect", "arguments": {"source": "limits.wav", **invalid}}, "invalid_frame_range")
     request({"method": "inspect", "arguments": {"source": "limits.wav", "destination": "unused.wav"}},
             "invalid_request")
     assert not (audio / "unused.wav").exists()
@@ -205,6 +210,18 @@ def check_inspection(tool, root):
     left, right = measured["levels"]
     assert left["peakLinear"] == 0.5 and math.isclose(left["rmsLinear"], math.sqrt(0.125), rel_tol=1e-15)
     assert right == {"peakLinear": 1, "rmsLinear": 0.5}
+    selected = json.loads(subprocess.check_output([tool, "--inspect", path, "4095", "3"]))
+    assert selected["startFrame"] == 4095 and selected["sourceFrames"] == 4100 and selected["frames"] == 3
+    left, right = selected["levels"]
+    assert left["peakLinear"] == 0.5 and math.isclose(left["rmsLinear"], math.sqrt(1 / 6), rel_tol=1e-15)
+    assert right["peakLinear"] == 1 and math.isclose(right["rmsLinear"], math.sqrt(1 / 3), rel_tol=1e-15)
+    empty_tail = json.loads(subprocess.check_output([tool, "--inspect", path, "4100", "0"]))
+    assert empty_tail["frames"] == 0 and empty_tail["startFrame"] == empty_tail["sourceFrames"] == 4100
+    assert empty_tail["levels"] == [{"peakLinear": 0, "rmsLinear": 0}] * 2
+    for start, length in (("4100", "1"), ("4101", "0"), ("4095", "6"), ("-1", "1"), ("0", "4294967296")):
+        rejected = subprocess.run([tool, "--json-errors", "--inspect", path, start, length], capture_output=True)
+        assert rejected.returncode == 1 and not rejected.stdout
+        assert json.loads(rejected.stderr) == {"errorVersion": 1, "code": "invalid_frame_range"}
     assert path.read_bytes() == original
     with wave.open(str(path), "wb") as stream:
         stream.setparams((1, 2, 44100, 0, "NONE", "not compressed"))

@@ -11,17 +11,30 @@ from wav_gain_client import ToolError, discover, invoke_operation, render
 
 
 def describe_inspection(descriptor):
+    schema = {
+        "type": "object",
+        "properties": {"source": {"type": "string", "description": "Name of an input WAV in the audio directory."}},
+        "required": ["source"],
+        "additionalProperties": False,
+    }
+    parameters = descriptor["parameters"]
+    if {"startFrame", "frameCount"} <= parameters.keys():
+        for name, description in (
+            ("startFrame", "Zero-based first frame of the requested range."),
+            ("frameCount", "Number of frames to measure from startFrame."),
+        ):
+            parameter = parameters[name]
+            schema["properties"][name] = {
+                "type": "integer", "minimum": parameter["minimum"], "maximum": parameter["maximum"],
+                "description": description,
+            }
+        schema["dependentRequired"] = {"startFrame": ["frameCount"], "frameCount": ["startFrame"]}
     return {
         "toolVersion": 1,
         "name": "portable_dsp_wav_inspect",
         "description": "Measure per-channel linear peak and RMS over a PCM16 WAV in the audio directory.",
         "audio": descriptor["audio"],
-        "inputSchema": {
-            "type": "object",
-            "properties": {"source": {"type": "string", "description": "Name of an input WAV in the audio directory."}},
-            "required": ["source"],
-            "additionalProperties": False,
-        },
+        "inputSchema": schema,
         "resultVersion": descriptor["resultVersion"],
         "errorVersion": descriptor["errorVersion"],
     }
@@ -88,10 +101,20 @@ def execute(executable, directory, request):
         raise ToolError("invalid_request")
     arguments = request["arguments"]
     if request["method"] == "inspect":
-        if arguments.keys() != {"source"}:
+        descriptor = discover(executable, "inspect")
+        properties = describe_inspection(descriptor)["inputSchema"]["properties"]
+        if "source" not in arguments or not arguments.keys() <= properties.keys():
             raise ToolError("invalid_request")
+        selected = []
+        if arguments.keys() != {"source"}:
+            for name in ("startFrame", "frameCount"):
+                value = arguments.get(name)
+                limits = properties[name]
+                if type(value) is not int or not limits["minimum"] <= value <= limits["maximum"]:
+                    raise ToolError("invalid_frame_range")
+                selected.append(str(value))
         source = source_path(directory, arguments["source"])
-        return invoke_operation(executable, discover(executable, "inspect"), "--inspect", source)
+        return invoke_operation(executable, descriptor, "--inspect", source, *selected)
 
     descriptor = discover(executable)
     tool = describe_tool(descriptor)

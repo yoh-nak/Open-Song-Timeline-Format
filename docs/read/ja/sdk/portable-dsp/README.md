@@ -150,6 +150,22 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 {"method":"inspect","arguments":{"source":"input.wav"}}
 ```
 
+WAVの一部を測るには、0から数えた開始フレームとフレーム数を指定します。下の例では4095〜4097の3フレームを測ります。両方を省略すると、従来と同じ形式でファイル全体の測定値が返ります。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 4095 3
+```
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":4095,"frameCount":3}}
+```
+
+MCPの解析ツールにも同じ3つの引数を渡します。範囲を指定した場合は、解析したフレーム数に加え、開始フレームと入力WAVの総フレーム数を返します。0フレームの範囲はファイル終端を含めて指定できます。入力の範囲を超えると、次のエラーコードが返ります。
+
+```json
+{"errorVersion":1,"code":"invalid_frame_range"}
+```
+
 <a id="apply-gain-to-a-block"></a>
 ## ブロックにゲインを適用
 

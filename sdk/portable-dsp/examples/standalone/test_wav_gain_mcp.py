@@ -44,6 +44,7 @@ async def check_protocol(executable, directory):
         inspection = tools["portable_dsp_wav_inspect"]
         assert inspection["annotations"]["readOnlyHint"] and not gain_tool["annotations"]["readOnlyHint"]
         assert inspection["inputSchema"]["required"] == ["source"]
+        assert inspection["inputSchema"]["dependentRequired"]["frameCount"] == ["startFrame"]
         inspect_schema = Draft202012Validator(inspection["outputSchema"])
         gain_schema = Draft202012Validator(gain_tool["outputSchema"])
         inspect_schema.check_schema(inspect_schema.schema)
@@ -62,6 +63,20 @@ async def check_protocol(executable, directory):
         assert details["levels"][0]["peakLinear"] == 0.5
         assert math.isclose(details["levels"][0]["rmsLinear"], math.sqrt(0.125), rel_tol=1e-15)
         assert details["levels"][1] == {"peakLinear": 1, "rmsLinear": 0.5}
+        ranged = await exchange(process, "tools/call", {
+            "name": inspection["name"], "arguments": {"source": source.name, "startFrame": 1, "frameCount": 2},
+        }, 9)
+        subset = ranged["structuredContent"]
+        assert not ranged.get("isError")
+        inspect_schema.validate(subset)
+        assert subset["startFrame"] == 1 and subset["sourceFrames"] == 4 and subset["frames"] == 2
+        assert math.isclose(subset["levels"][0]["rmsLinear"], math.sqrt(0.125), rel_tol=1e-15)
+        assert subset["levels"][1] == {"peakLinear": 0, "rmsLinear": 0}
+        assert not inspect_schema.is_valid(details | {"startFrame": 1})
+        invalid = await exchange(process, "tools/call", {
+            "name": inspection["name"], "arguments": {"source": source.name, "startFrame": 4, "frameCount": 1},
+        }, 10)
+        assert invalid["isError"] and invalid["structuredContent"] == {"errorVersion": 1, "code": "invalid_frame_range"}
         assert source.read_bytes() == original_source and list(directory.iterdir()) == [source]
         excluded = await exchange(process, "tools/call", {
             "name": inspection["name"], "arguments": {"source": "../入力.wav"},
