@@ -1,4 +1,8 @@
 {
+  "Call the inspection tool, apply gain, then inspect the generated WAV. Use the file name returned by the gain tool as the source of the final call.": "Inspecciona el WAV, aplica la ganancia y después inspecciona el WAV generado. Usa el nombre de archivo devuelto por la herramienta de ganancia como entrada de la última llamada.",
+  "Inspect before and after applying gain": "Inspeccionar antes y después de aplicar ganancia",
+  "The source has one sample at a limit. The output has three. The gain operation reports two clipped samples because 16384 reaches 32767 exactly with this gain.": "La entrada tiene una muestra en un límite y la salida tiene tres. La operación indica dos muestras recortadas, porque con esta ganancia 16384 llega exactamente a 32767.",
+  "To compare the two counts, create a three-frame mono PCM16 WAV and initialize the local MCP connection.": "Para comparar los dos recuentos, crea un WAV PCM16 mono de tres tramas e inicializa la conexión MCP local.",
   "Count PCM16 limit samples in a WAV": "Contar las muestras en los límites de PCM16 en un WAV",
   "Each entry above is the value of the corresponding channel's": "Cada entrada anterior corresponde al campo",
   "The count covers the selected range, or the whole file when no range is supplied. The result lists channels in file order. An empty range gives zero counts. Window data still reports peaks.": "Se mide el intervalo seleccionado o todo el archivo si no se especifica un intervalo. Los canales se devuelven en el orden del archivo. Un intervalo vacío da recuentos de cero. Los datos por ventana siguen indicando los picos.",

@@ -1,4 +1,8 @@
 {
+  "Call the inspection tool, apply gain, then inspect the generated WAV. Use the file name returned by the gain tool as the source of the final call.": "WAVを検査し、ゲインを適用してから、生成されたWAVをもう一度検査します。ゲイン処理が返したファイル名を最後の検査の入力に指定します。",
+  "Inspect before and after applying gain": "ゲイン処理の前後を検査する",
+  "The source has one sample at a limit. The output has three. The gain operation reports two clipped samples because 16384 reaches 32767 exactly with this gain.": "入力には端点のサンプルが1個、出力には3個あります。ゲイン処理で実際にクリップしたのは2個です。16384はこの倍率でちょうど32767になるため、クリップされません。",
+  "To compare the two counts, create a three-frame mono PCM16 WAV and initialize the local MCP connection.": "両方の件数を比較するため、3フレームのモノラルPCM16 WAVを作り、ローカルのMCP接続を初期化します。",
   "Count PCM16 limit samples in a WAV": "WAVでPCM16の端点に達したサンプルを数える",
   "Each entry above is the value of the corresponding channel's": "上の各項目は、対応するチャンネルの",
   "The count covers the selected range, or the whole file when no range is supplied. The result lists channels in file order. An empty range gives zero counts. Window data still reports peaks.": "指定範囲を集計し、範囲を省略するとファイル全体を集計します。結果はファイル内のチャンネル順で並びます。空の範囲では件数はゼロです。各ウィンドウには従来どおりピークが入ります。",

@@ -1,4 +1,8 @@
 {
+  "Call the inspection tool, apply gain, then inspect the generated WAV. Use the file name returned by the gain tool as the source of the final call.": "先检查 WAV，再应用增益，最后检查生成的 WAV。将增益工具返回的文件名用作最后一次检查的输入。",
+  "Inspect before and after applying gain": "检查应用增益前后的 WAV",
+  "The source has one sample at a limit. The output has three. The gain operation reports two clipped samples because 16384 reaches 32767 exactly with this gain.": "输入中有一个边界采样，输出中有三个。增益操作报告两个削波采样，因为 16384 在这一增益下恰好等于 32767。",
+  "To compare the two counts, create a three-frame mono PCM16 WAV and initialize the local MCP connection.": "要比较这两种计数，请创建一个三帧的单声道 PCM16 WAV，并初始化本地 MCP 连接。",
   "Count PCM16 limit samples in a WAV": "统计 WAV 中达到 PCM16 边界的采样",
   "Each entry above is the value of the corresponding channel's": "上面的每一项都是对应声道的",
   "The count covers the selected range, or the whole file when no range is supplied. The result lists channels in file order. An empty range gives zero counts. Window data still reports peaks.": "统计范围为选定区间，省略区间时统计整个文件。结果按文件内的声道顺序排列，空区间的计数均为零。窗口数据仍报告峰值。",

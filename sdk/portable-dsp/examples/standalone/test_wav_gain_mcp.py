@@ -324,6 +324,7 @@ async def check_protocol(executable, directory):
         await check_excerpt_fade(process, directory, extraction, fade)
         await check_downmix(process, directory, tools["portable_dsp_wav_downmix"], inspection, source)
         await check_dc_removal(process, directory, tools["portable_dsp_wav_remove_dc_offset"], inspection)
+        await check_gain_limits(process, directory, inspection, gain_tool)
         await check_trim(process, directory, tools["portable_dsp_wav_trim"], inspection)
         await check_trim_and_fade(process, directory, tools["portable_dsp_wav_trim"], fade)
         mono_names = await check_channel_selection(process, directory, tools["portable_dsp_wav_select_channel"], source)
@@ -487,6 +488,39 @@ async def check_dc_removal(process, directory, tool, inspection):
     denied = await exchange(process, "tools/call", call, 36)
     assert denied["isError"] and denied["structuredContent"] == {"errorVersion": 1, "code": "output_open"}
     assert output.read_bytes() == output_bytes and source.read_bytes() == original
+
+
+async def check_gain_limits(process, directory, inspection, gain_tool):
+    source = directory / "gain-limits.wav"
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(struct.pack("<3h", -32768, 16384, 20000))
+    original = source.read_bytes()
+    inspect = {"name": inspection["name"], "arguments": {"source": source.name, "includePcm16Limits": True}}
+    inspect_schema = Draft202012Validator(inspection["outputSchema"])
+    before = await exchange(process, "tools/call", inspect, 73)
+    assert not before.get("isError")
+    inspect_schema.validate(before["structuredContent"])
+    assert before["structuredContent"]["levels"][0]["pcm16Limits"] == {"negativeSamples": 1, "positiveSamples": 0}
+
+    result = await exchange(process, "tools/call", {
+        "name": gain_tool["name"],
+        "arguments": {"source": source.name, "destination": "gain-limits-output.wav", "linearGain": 32767 / 16384},
+    }, 74)
+    assert not result.get("isError")
+    output = result["structuredContent"]
+    Draft202012Validator(gain_tool["outputSchema"]).validate(output)
+    assert output["audioResult"]["clippedSamples"] == 2
+
+    name = output["artifact"]["name"]
+    after = await exchange(process, "tools/call", inspect | {"arguments": inspect["arguments"] | {"source": name}}, 75)
+    assert not after.get("isError")
+    inspect_schema.validate(after["structuredContent"])
+    assert after["structuredContent"]["levels"][0]["pcm16Limits"] == {"negativeSamples": 1, "positiveSamples": 2}
+    with wave.open(str(directory / name), "rb") as audio:
+        assert audio.getparams()[:4] == (1, 2, 48000, 3)
+        assert audio.readframes(3) == struct.pack("<3h", -32768, 32767, 32767)
+    assert source.read_bytes() == original
 
 
 async def check_trim(process, directory, tool, inspection):

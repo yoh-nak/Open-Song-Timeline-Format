@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ゲイン処理でクリップした件数を出力WAVの端点件数と比較する
+
+developのd373ee51から、MCPで検査・ゲイン処理・再検査とつなぐ例を4言語ガイドに追加した。入力WAVには端点のサンプルが1個、出力には3個あり、処理時にクリップしたのは2個だった。16,384のサンプルはこのゲインで正側の端点32,767にちょうど達する。Windowsの独立MCP試験と各言語の掲載例を実行し、出力PCM、件数と原本の保持を照合した。 [ゲイン処理前後の検査](../sdk/portable-dsp/README.md#inspect-before-and-after-applying-gain)
+
+端点検査を含むd373ee51のUbuntu CIは通過した。次は連携試験のUbuntu CIを確認し、`wav_gain.cpp` でステレオの左右が同じ・逆極性・無相関の場合を調べる検査項目を設計する。片側が無音の場合と空範囲の結果も定義する。外部AIクライアントは未検証。正式リリースは保留。 [端点検査のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47290651368/job/144897969675)
+
 ## WAVでPCM16の端点に達したサンプルを数える
 
 developの61f24589から、WAV検査に `--include-pcm16-limits` を追加した。ローカルJSONとstdio MCPでは `includePcm16Limits` を指定すると、各チャンネルの `pcm16Limits` に−32,768と32,767の件数が入る。件数は選択範囲単位で、ピークのウィンドウとは別に集計する。 [4言語ガイド](../sdk/portable-dsp/README.md#count-pcm16-limit-samples-in-a-wav)

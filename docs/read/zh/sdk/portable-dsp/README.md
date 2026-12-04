@@ -733,6 +733,37 @@ Right        0   -32768   -32767              1              0
 
 MCP 检查工具使用相同参数。通过任一适配器调用旧版可执行文件之前，请先查看输入架构中是否有此选项。
 
+<a id="inspect-before-and-after-applying-gain"></a>
+#### 检查应用增益前后的 WAV
+
+要比较这两种计数，请创建一个三帧的单声道 PCM16 WAV，并初始化本地 MCP 连接。
+
+```python
+import struct
+import wave
+
+with wave.open("gain-limits.wav", "wb") as output:
+    output.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<3h", -32768, 16384, 20000))
+```
+
+先检查 WAV，再应用增益，最后检查生成的 WAV。将增益工具返回的文件名用作最后一次检查的输入。
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"gain-limits.wav","includePcm16Limits":true}}
+{"name":"portable_dsp_wav_gain","arguments":{"source":"gain-limits.wav","destination":"gain-limits-output.wav","linearGain":1.99993896484375}}
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"gain-limits-output.wav","includePcm16Limits":true}}
+```
+
+```text
+Input sample     After gain and PCM16 conversion    Clipped by gain
+     -32768                  -32768                       yes
+      16384                   32767                       no
+      20000                   32767                       yes
+```
+
+输入中有一个边界采样，输出中有三个。增益操作报告两个削波采样，因为 16384 在这一增益下恰好等于 32767。
+
 <a id="center-a-wav-around-zero"></a>
 ### 校正 WAV 的直流偏移
 

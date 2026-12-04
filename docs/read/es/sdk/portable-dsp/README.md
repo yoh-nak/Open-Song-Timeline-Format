@@ -733,6 +733,37 @@ Cada entrada anterior corresponde al campo `levels[].pcm16Limits` del canal en c
 
 Usa los mismos argumentos con la herramienta de inspección MCP. Consulta el esquema de entrada para comprobar si la opción está disponible al usar un ejecutable anterior con cualquiera de los adaptadores.
 
+<a id="inspect-before-and-after-applying-gain"></a>
+#### Inspeccionar antes y después de aplicar ganancia
+
+Para comparar los dos recuentos, crea un WAV PCM16 mono de tres tramas e inicializa la conexión MCP local.
+
+```python
+import struct
+import wave
+
+with wave.open("gain-limits.wav", "wb") as output:
+    output.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<3h", -32768, 16384, 20000))
+```
+
+Inspecciona el WAV, aplica la ganancia y después inspecciona el WAV generado. Usa el nombre de archivo devuelto por la herramienta de ganancia como entrada de la última llamada.
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"gain-limits.wav","includePcm16Limits":true}}
+{"name":"portable_dsp_wav_gain","arguments":{"source":"gain-limits.wav","destination":"gain-limits-output.wav","linearGain":1.99993896484375}}
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"gain-limits-output.wav","includePcm16Limits":true}}
+```
+
+```text
+Input sample     After gain and PCM16 conversion    Clipped by gain
+     -32768                  -32768                       yes
+      16384                   32767                       no
+      20000                   32767                       yes
+```
+
+La entrada tiene una muestra en un límite y la salida tiene tres. La operación indica dos muestras recortadas, porque con esta ganancia 16384 llega exactamente a 32767.
+
 <a id="center-a-wav-around-zero"></a>
 ### Centrar un WAV en cero
 

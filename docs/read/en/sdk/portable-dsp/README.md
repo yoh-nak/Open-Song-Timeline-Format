@@ -704,6 +704,36 @@ Each entry above is the value of the corresponding channel's `levels[].pcm16Limi
 
 Use the same arguments with the MCP inspection tool. Check the input schema for the option before calling an older executable through either adapter.
 
+#### Inspect before and after applying gain
+
+To compare the two counts, create a three-frame mono PCM16 WAV and initialize the local MCP connection.
+
+```python
+import struct
+import wave
+
+with wave.open("gain-limits.wav", "wb") as output:
+    output.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<3h", -32768, 16384, 20000))
+```
+
+Call the inspection tool, apply gain, then inspect the generated WAV. Use the file name returned by the gain tool as the source of the final call.
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"gain-limits.wav","includePcm16Limits":true}}
+{"name":"portable_dsp_wav_gain","arguments":{"source":"gain-limits.wav","destination":"gain-limits-output.wav","linearGain":1.99993896484375}}
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"gain-limits-output.wav","includePcm16Limits":true}}
+```
+
+```text
+Input sample     After gain and PCM16 conversion    Clipped by gain
+     -32768                  -32768                       yes
+      16384                   32767                       no
+      20000                   32767                       yes
+```
+
+The source has one sample at a limit. The output has three. The gain operation reports two clipped samples because 16384 reaches 32767 exactly with this gain.
+
 ### Center a WAV around zero
 
 Subtract each channel's mean to correct a constant DC offset in a mono or stereo PCM16 WAV. The command writes a new file with the original sample rate and frame count.

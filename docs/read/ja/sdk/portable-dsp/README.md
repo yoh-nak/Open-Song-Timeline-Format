@@ -733,6 +733,37 @@ Right        0   -32768   -32767              1              0
 
 MCPのWAV検査にも同じ引数を使います。どちらのアダプターでも旧版の実行ファイルを使うときは、入力スキーマでこのオプションに対応しているか確認してください。
 
+<a id="inspect-before-and-after-applying-gain"></a>
+#### ゲイン処理の前後を検査する
+
+両方の件数を比較するため、3フレームのモノラルPCM16 WAVを作り、ローカルのMCP接続を初期化します。
+
+```python
+import struct
+import wave
+
+with wave.open("gain-limits.wav", "wb") as output:
+    output.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<3h", -32768, 16384, 20000))
+```
+
+WAVを検査し、ゲインを適用してから、生成されたWAVをもう一度検査します。ゲイン処理が返したファイル名を最後の検査の入力に指定します。
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"gain-limits.wav","includePcm16Limits":true}}
+{"name":"portable_dsp_wav_gain","arguments":{"source":"gain-limits.wav","destination":"gain-limits-output.wav","linearGain":1.99993896484375}}
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"gain-limits-output.wav","includePcm16Limits":true}}
+```
+
+```text
+Input sample     After gain and PCM16 conversion    Clipped by gain
+     -32768                  -32768                       yes
+      16384                   32767                       no
+      20000                   32767                       yes
+```
+
+入力には端点のサンプルが1個、出力には3個あります。ゲイン処理で実際にクリップしたのは2個です。16384はこの倍率でちょうど32767になるため、クリップされません。
+
 <a id="center-a-wav-around-zero"></a>
 ### WAVのDCオフセットを補正する
 
