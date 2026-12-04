@@ -2,11 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立CLIでPCM16 WAVを逆再生用に書き出す
+
+developの30a598d9から、`--reverse` と `--describe-reverse` を追加した。WAVの末尾からブロック単位で読み込み、各ブロック内でもフレームを逆順にする。サンプル値、チャンネル順、サンプルレート、フレーム数を保った新しいWAVを書き出す。 [4言語ガイド](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)
+
+Windowsで8,201フレームのステレオを処理し、独立した参照PCMのSHA-256 `effc17f239e4e95c8a17753480303e0a59566de21f1bc2b6fffae01044ac49b8` と一致した。参照はローカルの `artifacts/wav-reverse-reference-k8hwg55f/reference.json` に記録した。独立CTest 2件、既存MCP試験、4言語ガイドのコマンドが通過した。次はUbuntuで確認し、ローカルJSONとMCPに接続する。正式リリースは保留。
+
 ## ローカルJSONとMCPでPCM16 WAVを再生順につなぐ
 
 developの9a6ed3f7から、ローカルJSONの `describe_concatenation` と `concatenate`、MCPの `portable_dsp_wav_concatenate` を追加した。Windowsの独立CTestとMCPのstdio試験で、切り出し結果の受け渡し、両方の入力順、境界のフレーム数と空入力を照合した。4言語のガイドにJSON例を追加し、コマンドライン版のフレーム図を引き継いだ。 [WAVの連結](../sdk/portable-dsp/README.md#append-one-wav-after-another)
 
-次はUbuntuで連結のMCP試験を確認する。次の音声処理として、チャンネル順を保ったままフレームを逆順にする参照PCMを用意する。実際のAIクライアントとの接続は未検証。正式リリースは保留。
+30a598d9のUbuntu CIでも独立CTestとMCPのstdio試験が通過した。Windowsでは4言語のJSON例をそのまま実行し、4,103フレームの参照PCMと一致した。実際のAIクライアントとの接続は未検証。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47281558455/job/144868152828)
 
 ## 独立CLIでPCM16 WAVを再生順につなぐ
 

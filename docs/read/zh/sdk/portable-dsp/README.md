@@ -557,6 +557,23 @@ combined.wav   [0  …  4096][4097 … 4102]
 
 通过 MCP 将相同的参数传给 `portable_dsp_wav_concatenate` 。输出文件名位于 `artifact.name`中。 `audioResult.firstFrames` 是第二个文件在输出中的起始帧，索引从 0 开始。零帧输入不会添加采样值。
 
+<a id="reverse-a-wav-in-time"></a>
+### 将 WAV 按时间倒序播放
+
+反转单声道或立体声 PCM16 WAV 的帧顺序。每一帧内部的采样值和声道顺序都保持原样。命令会写出新的 WAV，并保留原采样率和帧数。
+
+```sh
+./example-build/portable_dsp_wav_gain --reverse input.wav reversed.wav
+./example-build/portable_dsp_wav_gain --describe-reverse
+```
+
+```text
+input.wav      (8192, -4096)  (-8192, 1024)  (0, 0)
+reversed.wav   (0, 0)         (-8192, 1024)  (8192, -4096)
+```
+
+将结果再次反转即可恢复原始 PCM 采样序列。也可处理零帧 WAV。
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### 测量 WAV 的直流偏移
 

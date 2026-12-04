@@ -77,6 +77,7 @@ constexpr auto downmix_operation = "downmix";
 constexpr auto select_channel_operation = "selectChannel";
 constexpr auto join_stereo_operation = "joinStereo";
 constexpr auto concatenate_operation = "concatenate";
+constexpr auto reverse_operation = "reverse";
 constexpr auto dc_removal_operation = "removeDcOffset";
 constexpr auto trim_operation = "trim";
 constexpr auto frame_range_parameters =
@@ -159,6 +160,12 @@ void describe_stereo_join() {
 
 void describe_concatenation() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << concatenate_operation
+              << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
+              << ',' << audio_format << ",\"parameters\":{}}\n";
+}
+
+void describe_reverse() {
+    std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << reverse_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
               << ',' << audio_format << ",\"parameters\":{}}\n";
 }
@@ -627,6 +634,34 @@ void concatenate_waves(std::ifstream& first, std::ifstream& second, const std::f
               << ",\"secondFrames\":" << second_wave.data_size / frame_size << "}\n";
 }
 
+void reverse_wave(std::ifstream& input, const Wave& wave, const std::filesystem::path& destination) {
+    constexpr std::uint32_t block_frames = 4096;
+    const auto frame_size = 2 * wave.channels;
+    const auto frames = wave.data_size / frame_size;
+    const auto written = write_new_wave(destination, [&](std::FILE* output) {
+        write_wave_header(output, wave);
+        std::array<Byte, block_frames * 4> block{};
+        for (auto end = frames; end > 0;) {
+            const auto count = std::min(end, block_frames);
+            seek_frame_range(input, wave, {end - count, count});
+            const auto bytes = count * frame_size;
+            read_exact(input, block.data(), bytes);
+            for (std::uint32_t index = 0; index < count / 2; ++index) {
+                auto* first = block.data() + index * frame_size;
+                auto* last = block.data() + (count - index - 1) * frame_size;
+                std::swap_ranges(first, first + frame_size, last);
+            }
+            write_exact(output, block.data(), bytes);
+            end -= count;
+        }
+        return frames;
+    });
+    std::cout.imbue(std::locale::classic());
+    std::cout << "{\"operation\":\"" << reverse_operation << "\",\"resultVersion\":" << result_version
+              << ",\"sampleRateHz\":" << wave.rate << ",\"channels\":" << wave.channels
+              << ",\"frames\":" << written << "}\n";
+}
+
 void remove_dc_offset(std::ifstream& input, const Wave& wave, const std::filesystem::path& destination) {
     const auto frames = wave.data_size / (2 * wave.channels);
     std::array<std::int64_t, 2> source_sums{};
@@ -744,6 +779,8 @@ int wmain(int argc, wchar_t** argv) {
     constexpr auto describe_stereo_join_option = L"--describe-stereo-join";
     constexpr auto concatenate_option = L"--concatenate";
     constexpr auto describe_concatenation_option = L"--describe-concatenation";
+    constexpr auto reverse_option = L"--reverse";
+    constexpr auto describe_reverse_option = L"--describe-reverse";
     constexpr auto left_channel = L"left";
     constexpr auto right_channel = L"right";
     constexpr auto dc_removal_option = L"--remove-dc-offset";
@@ -773,6 +810,8 @@ int main(int argc, char** argv) {
     constexpr auto describe_stereo_join_option = "--describe-stereo-join";
     constexpr auto concatenate_option = "--concatenate";
     constexpr auto describe_concatenation_option = "--describe-concatenation";
+    constexpr auto reverse_option = "--reverse";
+    constexpr auto describe_reverse_option = "--describe-reverse";
     constexpr auto left_channel = "left";
     constexpr auto right_channel = "right";
     constexpr auto dc_removal_option = "--remove-dc-offset";
@@ -823,6 +862,10 @@ int main(int argc, char** argv) {
         describe_concatenation();
         return 0;
     }
+    if (argc == 2 && std::basic_string_view<Char>(argv[1]) == describe_reverse_option) {
+        describe_reverse();
+        return 0;
+    }
     if (argc == 2 && std::basic_string_view<Char>(argv[1]) == describe_dc_removal_option) {
         describe_dc_removal();
         return 0;
@@ -839,6 +882,7 @@ int main(int argc, char** argv) {
     const bool select_channel = argc > 1 && std::basic_string_view<Char>(argv[1]) == select_channel_option;
     const bool join = argc > 1 && std::basic_string_view<Char>(argv[1]) == join_stereo_option;
     const bool concatenate = argc > 1 && std::basic_string_view<Char>(argv[1]) == concatenate_option;
+    const bool reverse = argc > 1 && std::basic_string_view<Char>(argv[1]) == reverse_option;
     const bool dc_removal = argc > 1 && std::basic_string_view<Char>(argv[1]) == dc_removal_option;
     const bool trim = argc > 1 && std::basic_string_view<Char>(argv[1]) == trim_option;
     const bool include_dc_offset = inspect && argc >= 4 && std::basic_string_view<Char>(argv[argc - 1]) == dc_offset_option;
@@ -858,12 +902,18 @@ int main(int argc, char** argv) {
                                              "       portable_dsp_wav_gain [--json-errors] --select-channel INPUT.wav OUTPUT.wav left|right\n"
                                              "       portable_dsp_wav_gain [--json-errors] --join-stereo LEFT.wav RIGHT.wav OUTPUT.wav\n"
                                              "       portable_dsp_wav_gain [--json-errors] --concatenate FIRST.wav SECOND.wav OUTPUT.wav\n"
+                                             "       portable_dsp_wav_gain [--json-errors] --reverse INPUT.wav OUTPUT.wav\n"
                                              "       portable_dsp_wav_gain [--json-errors] --remove-dc-offset INPUT.wav OUTPUT.wav\n"
                                              "       portable_dsp_wav_gain [--json-errors] --trim INPUT.wav OUTPUT.wav THRESHOLD\n"
-                                             "       portable_dsp_wav_gain --describe | --describe-inspection | --describe-extraction | --describe-normalization | --describe-fade | --describe-downmix | --describe-channel-selection | --describe-stereo-join | --describe-concatenation | --describe-dc-removal | --describe-trim"});
+                                             "       portable_dsp_wav_gain --describe | --describe-inspection | --describe-extraction | --describe-normalization | --describe-fade | --describe-downmix | --describe-channel-selection | --describe-stereo-join | --describe-concatenation | --describe-reverse | --describe-dc-removal | --describe-trim"});
         return 2;
     }
     try {
+        if (reverse) {
+            auto input = open_wave(argv[2]);
+            reverse_wave(input, inspect_wave(input), argv[3]);
+            return 0;
+        }
         if (concatenate) {
             auto first = open_wave(argv[2]);
             auto second = open_wave(argv[3]);

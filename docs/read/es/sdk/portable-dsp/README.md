@@ -557,6 +557,23 @@ En el adaptador JSON local, envía `describe_concatenation` para consultar el es
 
 Pasa los mismos argumentos a `portable_dsp_wav_concatenate` por MCP. El nombre del archivo de salida está en `artifact.name`. El valor de `audioResult.firstFrames` indica el fotograma de salida, contado desde cero, en el que empieza el segundo archivo. Una entrada de cero fotogramas no añade muestras.
 
+<a id="reverse-a-wav-in-time"></a>
+### Invertir un WAV en el tiempo
+
+Invierte el orden de los fotogramas de un WAV PCM16 mono o estéreo. Cada fotograma conserva sus muestras y el orden de los canales. El comando crea un WAV con la misma frecuencia de muestreo y el mismo número de fotogramas.
+
+```sh
+./example-build/portable_dsp_wav_gain --reverse input.wav reversed.wav
+./example-build/portable_dsp_wav_gain --describe-reverse
+```
+
+```text
+input.wav      (8192, -4096)  (-8192, 1024)  (0, 0)
+reversed.wav   (0, 0)         (-8192, 1024)  (8192, -4096)
+```
+
+Invertir de nuevo el resultado recupera las muestras PCM originales. También se admite un WAV de cero fotogramas.
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### Medir el desplazamiento de CC de un WAV
 

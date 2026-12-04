@@ -557,6 +557,23 @@ combined.wav   [0  …  4096][4097 … 4102]
 
 MCPでも同じ引数を `portable_dsp_wav_concatenate` に渡します。出力ファイル名は `artifact.name`に入ります。 `audioResult.firstFrames` は2本目が始まる出力フレーム番号（0始まり）です。0フレームの入力を指定した側からは、サンプルは追加されません。
 
+<a id="reverse-a-wav-in-time"></a>
+### WAVを逆再生用に書き出す
+
+モノラルまたはステレオのPCM16 WAVで、再生フレームの順番を反転します。各フレームのサンプル値とチャンネルの並びを保ちます。元と同じサンプルレートとフレーム数で、新しいWAVを書き出します。
+
+```sh
+./example-build/portable_dsp_wav_gain --reverse input.wav reversed.wav
+./example-build/portable_dsp_wav_gain --describe-reverse
+```
+
+```text
+input.wav      (8192, -4096)  (-8192, 1024)  (0, 0)
+reversed.wav   (0, 0)         (-8192, 1024)  (8192, -4096)
+```
+
+書き出したWAVをもう一度反転すると、元のPCMサンプルの並びに戻ります。0フレームのWAVも処理できます。
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### WAVのDCオフセットを測る
 

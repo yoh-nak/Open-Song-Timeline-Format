@@ -530,6 +530,22 @@ For the local JSON adapter, send `describe_concatenation` to read the input sche
 
 Pass the same arguments to `portable_dsp_wav_concatenate` over MCP. The output file name is in `artifact.name`. The value of `audioResult.firstFrames` gives the zero-based output frame where the second file begins. A zero-frame input contributes no samples.
 
+### Reverse a WAV in time
+
+Reverse the frame order of a mono or stereo PCM16 WAV. Each frame keeps its samples and channel order. The command writes a new WAV with the same sample rate and number of frames.
+
+```sh
+./example-build/portable_dsp_wav_gain --reverse input.wav reversed.wav
+./example-build/portable_dsp_wav_gain --describe-reverse
+```
+
+```text
+input.wav      (8192, -4096)  (-8192, 1024)  (0, 0)
+reversed.wav   (0, 0)         (-8192, 1024)  (8192, -4096)
+```
+
+Reversing the result again restores the original PCM samples. This also works with a zero-frame WAV.
+
 ### Measure DC offset in a WAV
 
 DC offset is the signed mean amplitude for each channel. Use it to check how far a signal is shifted away from zero. For PCM16, the inspection divides the sum of the samples by the frame count and by 32768.

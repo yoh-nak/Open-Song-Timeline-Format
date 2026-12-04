@@ -1041,6 +1041,41 @@ def check_concatenation(tool, root):
         assert audio.readframes(4103) == first_pcm + second_pcm
 
 
+def check_reverse(tool, root):
+    descriptor = json.loads(subprocess.check_output([tool, "--describe-reverse"]))
+    assert descriptor["operation"] == "reverse" and descriptor["resultVersion"] == 1
+    assert descriptor["audio"]["channels"] == [1, 2] and descriptor["parameters"] == {}
+    for label, channels, frames in (
+        ("stereo", 2, [(index - 4000, 1000 - 2 * index) for index in range(8201)]),
+        ("odd-mono", 1, [(-32768,), (17,), (32767,)]),
+        ("empty", 2, []),
+    ):
+        source = root / f"逆再生-{label}.wav"
+        output = root / f"reversed-{label}.wav"
+        frame_format = "<" + "h" * channels
+        with wave.open(str(source), "wb") as audio:
+            audio.setparams((channels, 2, 44100, 0, "NONE", "not compressed"))
+            audio.writeframes(b"".join(struct.pack(frame_format, *frame) for frame in frames))
+        original = source.read_bytes()
+        result = json.loads(subprocess.check_output([tool, "--reverse", source, output]))
+        assert result == {
+            "operation": "reverse", "resultVersion": 1, "sampleRateHz": 44100, "channels": channels,
+            "frames": len(frames),
+        }
+        with wave.open(str(output), "rb") as audio:
+            assert audio.getparams()[:4] == (channels, 2, 44100, len(frames))
+            pcm = audio.readframes(len(frames))
+            assert list(struct.iter_unpack(frame_format, pcm)) == frames[::-1]
+        round_trip = root / f"restored-{label}.wav"
+        subprocess.check_output([tool, "--reverse", output, round_trip])
+        assert round_trip.read_bytes() == original
+        output_bytes = output.read_bytes()
+        for destination in (output, source):
+            denied = subprocess.run([tool, "--json-errors", "--reverse", source, destination], capture_output=True)
+            assert denied.returncode == 1 and json.loads(denied.stderr)["code"] == "output_open"
+        assert source.read_bytes() == original and output.read_bytes() == output_bytes
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
@@ -1059,3 +1094,4 @@ if __name__ == "__main__":
         check_channel_selection(sys.argv[1], root)
         check_stereo_join(sys.argv[1], root)
         check_concatenation(sys.argv[1], root)
+        check_reverse(sys.argv[1], root)

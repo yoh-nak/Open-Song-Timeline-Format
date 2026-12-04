@@ -429,7 +429,9 @@ A DAW can check a replacement recording before attaching it to a song. Select on
 
 独立MCPクライアントで、取り出した左右のファイルを名前とチャンネル情報で対応付け、再結合で元のPCMに戻ることと、入力を交換すると左右が入れ替わることを確認した。 [左右の分離と再結合](../sdk/portable-dsp/README.md#split-and-rejoin-a-stereo-wav-with-mcp)
 
-独立CLIはサンプルレートとチャンネル数が同じPCM16 WAVを再生順につなげられる。WindowsとUbuntuでPCM、つなぎ目、空入力、不一致の拒否を照合した。ローカルJSONとMCPでも利用でき、Windowsで切り出し結果からの連結、入力順と空入力を照合した。 [WAVの連結](../sdk/portable-dsp/README.md#append-one-wav-after-another)
+独立CLIはサンプルレートとチャンネル数が同じPCM16 WAVを再生順につなげられる。WindowsとUbuntuでPCM、つなぎ目、空入力、不一致の拒否を照合した。ローカルJSONとMCPでも利用でき、両OSで切り出し結果からの連結、入力順と空入力を照合した。 [WAVの連結](../sdk/portable-dsp/README.md#append-one-wav-after-another)
+
+独立CLIはPCM16 WAVのフレーム順を反転できる。Windowsで2回の反転で元に戻ること、処理境界、チャンネル順と空入力を照合した。 [WAVの逆再生](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)
 
 MCPではWAVの解析とゲインの成功結果に出力スキーマが付く。Windowsの独立クライアントで処理結果との一致を確認した。
 
