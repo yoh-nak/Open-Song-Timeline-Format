@@ -117,7 +117,8 @@ void describe_inspection() {
               << R"(,"includeMidSideWindowPeaks":{"type":"boolean","default":false})"
               << R"(,"includeMidSideWindowRms":{"type":"boolean","default":false})"
               << R"(,"includeStereoWindowSimilarity":{"type":"boolean","default":false})"
-              << R"(,"includeWindowDcOffset":{"type":"boolean","default":false}},)"
+              << R"(,"includeWindowDcOffset":{"type":"boolean","default":false})"
+              << R"(,"includeWindowRms":{"type":"boolean","default":false}},)"
               << "\"maxWindows\":" << max_inspection_windows << '}'
               << '\n';
 }
@@ -316,6 +317,7 @@ struct InspectionFlags {
     bool mid_side_window_rms{};
     bool stereo_window_similarity{};
     bool window_dc_offset{};
+    bool window_rms{};
 };
 
 void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRange> requested,
@@ -364,8 +366,9 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
     };
     std::vector<StereoEnergy> stereo_window_energy;
     std::vector<std::array<std::int64_t, 2>> window_sums;
+    std::vector<std::array<std::uint64_t, 2>> window_squares;
     if ((flags.mid_side_window_peaks || flags.mid_side_window_rms || flags.stereo_window_similarity
-         || flags.window_dc_offset)
+         || flags.window_dc_offset || flags.window_rms)
         && !frames_per_window) {
         throw WaveError{"invalid_window_size", "Optional window measurements require --frames-per-window."};
     }
@@ -381,6 +384,7 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
         if (measure_window_rms) mid_side_window_energy.resize(window_count);
         if (measure_window_similarity) stereo_window_energy.resize(window_count);
         if (flags.window_dc_offset) window_sums.resize(window_count);
+        if (flags.window_rms) window_squares.resize(window_count);
     }
     std::uint32_t position = 0;
     for (std::size_t remaining = std::size_t{range.count} * frame_size; remaining > 0;) {
@@ -420,6 +424,7 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
             for (std::size_t channel = 0; channel < wave.channels; ++channel) {
                 const auto sample = read_pcm16(bytes.data() + offset + channel * 2);
                 const auto magnitude = std::abs(sample);
+                const auto squared = static_cast<std::uint64_t>(magnitude) * magnitude;
                 auto& level = levels[channel];
                 level.peak = std::max(level.peak, magnitude);
                 if (frames_per_window) {
@@ -427,9 +432,10 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
                     auto& peak = peaks[index][channel];
                     peak = std::max(peak, magnitude);
                     if (flags.window_dc_offset) window_sums[index][channel] += sample;
+                    if (flags.window_rms) window_squares[index][channel] += squared;
                 }
                 // A RIFF PCM16 stream has fewer than 2^31 frames. The sum fits in 64 bits.
-                level.squares += static_cast<std::uint64_t>(magnitude) * magnitude;
+                level.squares += squared;
                 if (flags.dc_offset) level.sum += sample;
                 if (flags.pcm16_limits) {
                     level.negative_limit_samples += sample == -32768;
@@ -445,10 +451,13 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
               << ",\"sampleRateHz\":" << wave.rate << ",\"channels\":" << wave.channels
               << ",\"frames\":" << range.count;
     if (requested) std::cout << ",\"startFrame\":" << range.start << ",\"sourceFrames\":" << source_frames;
+    const auto rms_linear = [](std::uint64_t squares, std::uint32_t count) {
+        return count ? std::sqrt(static_cast<double>(squares) / count) / 32768.0 : 0.0;
+    };
     std::cout << ",\"levels\":[";
     for (std::size_t channel = 0; channel < wave.channels; ++channel) {
         const auto& level = levels[channel];
-        const double rms = range.count ? std::sqrt(static_cast<double>(level.squares) / range.count) / 32768.0 : 0;
+        const auto rms = rms_linear(level.squares, range.count);
         if (channel) std::cout << ',';
         std::cout << "{\"peakLinear\":" << level.peak / 32768.0 << ",\"rmsLinear\":" << rms;
         if (flags.dc_offset) {
@@ -556,6 +565,14 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
                 for (std::size_t channel = 0; channel < wave.channels; ++channel) {
                     if (channel) std::cout << ',';
                     std::cout << mean_linear(window_sums[index][channel], count);
+                }
+                std::cout << ']';
+            }
+            if (flags.window_rms) {
+                std::cout << ",\"rmsLinear\":[";
+                for (std::size_t channel = 0; channel < wave.channels; ++channel) {
+                    if (channel) std::cout << ',';
+                    std::cout << rms_linear(window_squares[index][channel], count);
                 }
                 std::cout << ']';
             }
@@ -1077,6 +1094,7 @@ int wmain(int argc, wchar_t** argv) {
     constexpr auto mid_side_window_rms_option = L"--include-mid-side-window-rms";
     constexpr auto stereo_window_similarity_option = L"--include-stereo-window-similarity";
     constexpr auto window_dc_offset_option = L"--include-window-dc-offset";
+    constexpr auto window_rms_option = L"--include-window-rms";
 #else
 int main(int argc, char** argv) {
     using Char = char;
@@ -1122,6 +1140,7 @@ int main(int argc, char** argv) {
     constexpr auto mid_side_window_rms_option = "--include-mid-side-window-rms";
     constexpr auto stereo_window_similarity_option = "--include-stereo-window-similarity";
     constexpr auto window_dc_offset_option = "--include-window-dc-offset";
+    constexpr auto window_rms_option = "--include-window-rms";
 #endif
     const bool json_errors = argc > 1 && std::basic_string_view<Char>(argv[1]) == json_errors_option;
     if (json_errors) {
@@ -1221,6 +1240,8 @@ int main(int argc, char** argv) {
             inspection_flags.stereo_window_similarity = true;
         } else if (option == window_dc_offset_option && !inspection_flags.window_dc_offset) {
             inspection_flags.window_dc_offset = true;
+        } else if (option == window_rms_option && !inspection_flags.window_rms) {
+            inspection_flags.window_rms = true;
         } else {
             break;
         }
@@ -1238,7 +1259,7 @@ int main(int argc, char** argv) {
                                              "            [--include-stereo-similarity] [--include-mid-side-rms] [--include-mid-side-peak]\n"
                                              "            [--include-mid-side-peak-frames] [--include-mid-side-window-peaks]\n"
                                              "            [--include-mid-side-window-rms] [--include-stereo-window-similarity]\n"
-                                             "            [--include-window-dc-offset]\n"
+                                             "            [--include-window-dc-offset] [--include-window-rms]\n"
                                              "       portable_dsp_wav_gain [--json-errors] --extract INPUT.wav OUTPUT.wav START_FRAME FRAME_COUNT\n"
                                              "       portable_dsp_wav_gain [--json-errors] --normalize INPUT.wav OUTPUT.wav TARGET_PEAK\n"
                                              "       portable_dsp_wav_gain [--json-errors] --fade INPUT.wav OUTPUT.wav IN_FRAMES OUT_FRAMES\n"

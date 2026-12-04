@@ -26,6 +26,7 @@ INSPECTION_FLAGS = {
     "includeWindowDcOffset": (
         "--include-window-dc-offset", "Include per-channel DC offset in each window. Requires framesPerWindow.",
     ),
+    "includeWindowRms": ("--include-window-rms", "Include per-channel linear RMS in each window. Requires framesPerWindow."),
 }
 
 
@@ -53,7 +54,10 @@ def describe_inspection(descriptor):
     for name, (_, description) in INSPECTION_FLAGS.items():
         if name in parameters:
             schema["properties"][name] = parameters[name] | {"description": description}
-    for name in ("includeMidSideWindowPeaks", "includeMidSideWindowRms", "includeStereoWindowSimilarity", "includeWindowDcOffset"):
+    for name in (
+        "includeMidSideWindowPeaks", "includeMidSideWindowRms", "includeStereoWindowSimilarity",
+        "includeWindowDcOffset", "includeWindowRms",
+    ):
         if name in parameters:
             schema.setdefault("dependentSchemas", {})[name] = {
                 "if": {"properties": {name: {"const": True}}},

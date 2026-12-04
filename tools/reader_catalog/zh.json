@@ -1,4 +1,8 @@
 {
+  "Measure per-channel RMS across successive windows": "测量连续窗口中各声道的 RMS",
+  "Use per-channel RMS to measure how the signal level changes across the recording. The values are linear amplitudes in file channel order. Each window uses its actual frame count, including a shorter last window.": "使用各声道的 RMS 测量录音中的电平变化。数值为线性振幅，并按文件中的声道顺序排列。每个窗口都使用其实际帧数，包括较短的最后一个窗口。",
+  "This option works on mono and stereo PCM16 WAVs. The file-wide or selected-range levels are also available in the same result. An empty range returns no windows.": "此选项支持单声道和立体声 PCM16 WAV。同一结果还包含整个文件或选定区间的电平。空区间不返回窗口。",
+  "Use a positive framesPerWindow and enable includeWindowRms with local JSON or MCP.": "通过本地 JSON 或 MCP，将 framesPerWindow 设为正整数并启用 includeWindowRms。",
   "Center an excerpt with a local DC offset": "校正局部存在直流偏移的片段",
   "Create this stereo WAV in the local MCP server's audio directory. The first and second windows have opposite DC offsets, and their means cancel in the whole-file measurement.": "在本地 MCP 服务器的音频目录中创建这个立体声 WAV。前两个窗口的直流偏移方向相反，因此在整个文件的测量中均值互相抵消。",
   "Inspect the windows and choose the one with a positive left offset. Use its start and length to extract it. Pass the returned file name to DC removal, then inspect the corrected file.": "检查各窗口并选择左声道偏移为正的窗口。使用其起始帧和长度提取片段。将返回的文件名传给去除直流偏移的工具，再检查校正后的文件。",

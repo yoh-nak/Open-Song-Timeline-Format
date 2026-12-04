@@ -991,6 +991,30 @@ Left       Right      Exact average     Written mono sample
 
 MidのRMSは線形振幅で1/65536です。モノラル化では中間値をゼロから遠い整数に丸めるため、書き出したWAVのRMSは1/32768になります。書き出した音声は、モノラルチャンネルのRMSで確認します。
 
+<a id="measure-per-channel-rms-across-successive-windows"></a>
+### 区間ごとのチャンネル別RMSを測る
+
+チャンネル別のRMSで、録音中の信号レベルの変化を確認できます。値は線形振幅で、ファイル内のチャンネル順です。短い最終区間も含め、各区間に実際に入っているフレーム数で計算します。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 2 5 --frames-per-window 2 --include-window-rms
+```
+
+```text
+File frames   Left samples      Right samples       rmsLinear (Left, Right)
+2–3           8192, -8192            0, 0                 [0.25, 0]
+4–5              0, 0            16384, 0                 [0, 0.5 / sqrt(2)]
+6               -1                  1                     [1/32768, 1/32768]
+```
+
+モノラルとステレオのPCM16 WAVに対応します。同じ結果から、ファイル全体または指定範囲全体のレベルも取得できます。空範囲では区間を返しません。
+
+ローカルJSONまたはMCPでは、framesPerWindow に正の整数を指定し、includeWindowRms を有効にします。
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":2,"frameCount":5,"framesPerWindow":2,"includeWindowRms":true}}
+```
+
 <a id="measure-mid-and-side-peaks-in-a-wav"></a>
 ### WAVのMid/Sideピークを測る
 

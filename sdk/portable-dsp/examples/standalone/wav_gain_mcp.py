@@ -111,6 +111,10 @@ def output_schema(method, version, channels, max_windows=None, *, input_properti
             })
             schema["dependentRequired"].update({"framesPerWindow": ["windows"], "windows": ["framesPerWindow"]})
             window_fields = schema["properties"]["windows"]["items"]["properties"]
+            if "includeWindowRms" in input_properties:
+                window_fields["rmsLinear"] = {
+                    "type": "array", "minItems": min(channels), "maxItems": max(channels), "items": amplitude,
+                }
             if "includeWindowDcOffset" in input_properties:
                 window_fields["dcOffsetLinear"] = {
                     "type": "array", "minItems": min(channels), "maxItems": max(channels), "items": dc_offset,

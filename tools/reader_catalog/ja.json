@@ -1,4 +1,8 @@
 {
+  "Measure per-channel RMS across successive windows": "区間ごとのチャンネル別RMSを測る",
+  "Use per-channel RMS to measure how the signal level changes across the recording. The values are linear amplitudes in file channel order. Each window uses its actual frame count, including a shorter last window.": "チャンネル別のRMSで、録音中の信号レベルの変化を確認できます。値は線形振幅で、ファイル内のチャンネル順です。短い最終区間も含め、各区間に実際に入っているフレーム数で計算します。",
+  "This option works on mono and stereo PCM16 WAVs. The file-wide or selected-range levels are also available in the same result. An empty range returns no windows.": "モノラルとステレオのPCM16 WAVに対応します。同じ結果から、ファイル全体または指定範囲全体のレベルも取得できます。空範囲では区間を返しません。",
+  "Use a positive framesPerWindow and enable includeWindowRms with local JSON or MCP.": "ローカルJSONまたはMCPでは、framesPerWindow に正の整数を指定し、includeWindowRms を有効にします。",
   "Center an excerpt with a local DC offset": "DCオフセットのある区間だけを補正する",
   "Create this stereo WAV in the local MCP server's audio directory. The first and second windows have opposite DC offsets, and their means cancel in the whole-file measurement.": "ローカルMCPサーバーの音声フォルダーに、このステレオWAVを作ります。最初と次の区間ではDCオフセットの符号が逆で、ファイル全体を測ると平均が打ち消し合います。",
   "Inspect the windows and choose the one with a positive left offset. Use its start and length to extract it. Pass the returned file name to DC removal, then inspect the corrected file.": "区間を検査し、左チャンネルのオフセットが正の区間を選びます。開始位置と長さを指定して切り出し、返されたファイル名をDCオフセット除去に渡します。最後に補正後のWAVを検査します。",

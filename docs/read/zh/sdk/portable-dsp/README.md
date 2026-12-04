@@ -991,6 +991,30 @@ Left       Right      Exact average     Written mono sample
 
 Mid RMS 的线性振幅为 1/65536。混成单声道时，中点值向远离零的方向舍入，因此写出的 WAV 的 RMS 为 1/32768。用单声道的 RMS 测量写出的文件。
 
+<a id="measure-per-channel-rms-across-successive-windows"></a>
+### 测量连续窗口中各声道的 RMS
+
+使用各声道的 RMS 测量录音中的电平变化。数值为线性振幅，并按文件中的声道顺序排列。每个窗口都使用其实际帧数，包括较短的最后一个窗口。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 2 5 --frames-per-window 2 --include-window-rms
+```
+
+```text
+File frames   Left samples      Right samples       rmsLinear (Left, Right)
+2–3           8192, -8192            0, 0                 [0.25, 0]
+4–5              0, 0            16384, 0                 [0, 0.5 / sqrt(2)]
+6               -1                  1                     [1/32768, 1/32768]
+```
+
+此选项支持单声道和立体声 PCM16 WAV。同一结果还包含整个文件或选定区间的电平。空区间不返回窗口。
+
+通过本地 JSON 或 MCP，将 framesPerWindow 设为正整数并启用 includeWindowRms。
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":2,"frameCount":5,"framesPerWindow":2,"includeWindowRms":true}}
+```
+
 <a id="measure-mid-and-side-peaks-in-a-wav"></a>
 ### 测量 WAV 的 Mid 和 Side 峰值
 

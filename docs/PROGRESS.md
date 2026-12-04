@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 区間ごとのチャンネル別RMSを測る
+
+developの9842588cから、CLIの `--include-window-rms` とローカルJSON・stdio MCPの `includeWindowRms` を追加した。モノラル・ステレオとも、各区間でファイルのチャンネル順にRMSを返す。Windowsで途中開始、短い最終区間、空範囲の独立参照に一致し、独立CTest 2件、MCP試験、4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-per-channel-rms-across-successive-windows)
+
+偏りのある区間の補正を含む9842588cのUbuntu CIは通過した。次は区間別RMSのUbuntu CIを確認し、ピークの高い短音とRMSの高い持続音を区別して切り出すMCP例を検証する。正式リリースは保留。 [DC補正のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47307773870/job/144955063409)
+
 ## 偏りのある区間だけを補正する
 
 developの3f130be5から、全体のDC平均がゼロでも偏りのある区間をMCPで見つけ、切り出し・補正・再検査を行う例を追加した。Windowsで補正後のDCが両チャンネルともゼロ、PCMが `(1024, 1024), (-1024, -1024)` となることを確認した。クリップはゼロで、原本と未補正の切り出しを保持した。独立MCP試験と4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#center-an-excerpt-with-a-local-dc-offset)

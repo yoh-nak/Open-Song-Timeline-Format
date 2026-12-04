@@ -991,6 +991,30 @@ Left       Right      Exact average     Written mono sample
 
 El RMS de Mid es 1/65536 en amplitud lineal. El RMS del WAV mono es 1/32768 porque la mezcla redondea los empates alejándose de cero. Usa el RMS del canal mono para medir el archivo escrito.
 
+<a id="measure-per-channel-rms-across-successive-windows"></a>
+### Medir el RMS por canal en ventanas sucesivas
+
+Usa el RMS de cada canal para medir los cambios de nivel a lo largo de la grabación. Los valores son amplitudes lineales en el orden de los canales del archivo. Cada ventana usa su número real de tramas, incluso la última si es más corta.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 2 5 --frames-per-window 2 --include-window-rms
+```
+
+```text
+File frames   Left samples      Right samples       rmsLinear (Left, Right)
+2–3           8192, -8192            0, 0                 [0.25, 0]
+4–5              0, 0            16384, 0                 [0, 0.5 / sqrt(2)]
+6               -1                  1                     [1/32768, 1/32768]
+```
+
+Esta opción funciona con WAV PCM16 mono y estéreo. El resultado también incluye los niveles de todo el archivo o del intervalo seleccionado. Un intervalo vacío no devuelve ventanas.
+
+Indica un framesPerWindow positivo y activa includeWindowRms en JSON local o MCP.
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":2,"frameCount":5,"framesPerWindow":2,"includeWindowRms":true}}
+```
+
 <a id="measure-mid-and-side-peaks-in-a-wav"></a>
 ### Medir los picos de Mid y Side en un WAV
 
