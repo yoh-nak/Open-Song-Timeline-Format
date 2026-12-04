@@ -1,4 +1,11 @@
 {
+  ". After initializing the local MCP connection, convert it to a new mono file with this tool call.": "の4フレームのステレオWAVを使います。ローカルMCP接続を初期化したら、次の呼び出しで新しいモノラルWAVに変換します。",
+  "Measure the mono WAV after conversion": "変換後のモノラルWAVのレベルを測る",
+  "Read the generated file name from": "生成したファイル名は",
+  "The result has one channel. Its first two frames have a peak of 0.25 and the last two are silent. The whole-file RMS is about 0.1768. The inspection creates no new file.": "出力は1チャンネルです。最初の2フレームのピークは0.25で、残りの2フレームは無音です。ファイル全体のRMSは約0.1768です。解析では新しいファイルは作成されません。",
+  "Use the four-frame stereo WAV from the": "入力には",
+  "and use it as the source for inspection. This call requests peaks in two-frame windows and returns the RMS over the whole file.": "から取得し、解析の入力に指定します。次の呼び出しでは2フレームごとのピークと、ファイル全体のRMSを取得します。",
+  "normalization example": "正規化の実行例",
   "when the executable supports it. The result reports two source channels and one output channel, along with the generated file name and the measured output peak.": "を、実行ファイルが対応している場合に公開します。結果には入力2チャンネルと出力1チャンネルの情報、生成したファイル名、出力の実測ピークが含まれます。",
   "Convert a stereo WAV to mono": "ステレオWAVをモノラルに変換する",
   "Each output sample is the arithmetic mean of the left and right samples. Halfway values round away from zero. Equal signals keep their level, and signals with equal magnitude and opposite sign cancel.": "各出力サンプルは左右のサンプルの平均です。平均が整数のちょうど中間なら、0から遠い方の整数に丸めます。左右が同じ値なら音量を保ち、絶対値が同じで符号が逆なら打ち消し合います。",

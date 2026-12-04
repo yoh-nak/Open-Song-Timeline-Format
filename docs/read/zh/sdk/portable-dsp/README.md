@@ -449,6 +449,23 @@ with wave.open("excerpt-source.wav", "wb") as output:
 
 本地 MCP 服务器会提供 `portable_dsp_wav_downmix` （需要可执行文件支持此操作）。返回结果包含输入的两个声道、输出的一个声道、生成的文件名以及实测输出峰值。
 
+<a id="measure-the-mono-wav-after-conversion"></a>
+### 测量转换后的单声道 WAV
+
+请使用 [归一化示例](#compare-levels-after-normalization)中的四帧立体声 WAV。初始化本地 MCP 连接后，使用以下调用将其转换为新的单声道文件。
+
+```json
+{"name":"portable_dsp_wav_downmix","arguments":{"source":"normalize-source.wav","destination":"mono.wav"}}
+```
+
+从 `structuredContent.artifact.name` 中读取生成的文件名，并将其用作检查操作的输入。此调用会返回每两个采样帧的峰值以及整个文件的 RMS。
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"mono.wav","framesPerWindow":2}}
+```
+
+结果只有一个声道。前两帧的峰值为 0.25，后两帧为静音。整个文件的 RMS 约为 0.1768。检查过程不生成新文件。
+
 <a id="apply-gain-to-a-block"></a>
 ## 对音频块应用增益
 

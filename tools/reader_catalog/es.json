@@ -1,4 +1,11 @@
 {
+  ". After initializing the local MCP connection, convert it to a new mono file with this tool call.": ". Tras inicializar la conexión MCP local, conviértelo en un archivo mono nuevo con esta llamada.",
+  "Measure the mono WAV after conversion": "Medir el WAV mono tras la conversión",
+  "Read the generated file name from": "Lee el nombre del archivo generado en",
+  "The result has one channel. Its first two frames have a peak of 0.25 and the last two are silent. The whole-file RMS is about 0.1768. The inspection creates no new file.": "El resultado tiene un solo canal. Sus dos primeros fotogramas tienen un pico de 0.25 y los dos últimos están en silencio. El RMS del archivo completo es de aproximadamente 0.1768. La inspección no crea otro archivo.",
+  "Use the four-frame stereo WAV from the": "Usa el WAV estéreo de cuatro fotogramas del",
+  "and use it as the source for inspection. This call requests peaks in two-frame windows and returns the RMS over the whole file.": "y úsalo como entrada de la inspección. Esta llamada solicita picos en ventanas de dos fotogramas y devuelve el RMS del archivo completo.",
+  "normalization example": "ejemplo de normalización",
   "when the executable supports it. The result reports two source channels and one output channel, along with the generated file name and the measured output peak.": "si el ejecutable lo admite. El resultado indica dos canales de entrada y uno de salida, además del nombre del archivo generado y el pico medido de salida.",
   "Convert a stereo WAV to mono": "Convertir un WAV estéreo a mono",
   "Each output sample is the arithmetic mean of the left and right samples. Halfway values round away from zero. Equal signals keep their level, and signals with equal magnitude and opposite sign cancel.": "Cada muestra de salida es la media aritmética de las muestras izquierda y derecha. Los valores a medio camino se redondean alejándose de cero. Las señales iguales conservan su nivel y las señales de igual magnitud y signo opuesto se cancelan.",

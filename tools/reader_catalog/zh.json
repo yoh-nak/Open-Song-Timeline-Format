@@ -1,4 +1,11 @@
 {
+  ". After initializing the local MCP connection, convert it to a new mono file with this tool call.": "中的四帧立体声 WAV。初始化本地 MCP 连接后，使用以下调用将其转换为新的单声道文件。",
+  "Measure the mono WAV after conversion": "测量转换后的单声道 WAV",
+  "Read the generated file name from": "从",
+  "The result has one channel. Its first two frames have a peak of 0.25 and the last two are silent. The whole-file RMS is about 0.1768. The inspection creates no new file.": "结果只有一个声道。前两帧的峰值为 0.25，后两帧为静音。整个文件的 RMS 约为 0.1768。检查过程不生成新文件。",
+  "Use the four-frame stereo WAV from the": "请使用",
+  "and use it as the source for inspection. This call requests peaks in two-frame windows and returns the RMS over the whole file.": "中读取生成的文件名，并将其用作检查操作的输入。此调用会返回每两个采样帧的峰值以及整个文件的 RMS。",
+  "normalization example": "归一化示例",
   "when the executable supports it. The result reports two source channels and one output channel, along with the generated file name and the measured output peak.": "（需要可执行文件支持此操作）。返回结果包含输入的两个声道、输出的一个声道、生成的文件名以及实测输出峰值。",
   "Convert a stereo WAV to mono": "将立体声 WAV 转换为单声道",
   "Each output sample is the arithmetic mean of the left and right samples. Halfway values round away from zero. Equal signals keep their level, and signals with equal magnitude and opposite sign cancel.": "每个输出采样值是左右声道采样值的算术平均值。正好处于两个整数中间时，向远离零的方向舍入。左右信号相同则保持电平，大小相等且符号相反则相互抵消。",

@@ -449,6 +449,23 @@ with wave.open("excerpt-source.wav", "wb") as output:
 
 ローカルMCPサーバーは `portable_dsp_wav_downmix` を、実行ファイルが対応している場合に公開します。結果には入力2チャンネルと出力1チャンネルの情報、生成したファイル名、出力の実測ピークが含まれます。
 
+<a id="measure-the-mono-wav-after-conversion"></a>
+### 変換後のモノラルWAVのレベルを測る
+
+入力には [正規化の実行例](#compare-levels-after-normalization)の4フレームのステレオWAVを使います。ローカルMCP接続を初期化したら、次の呼び出しで新しいモノラルWAVに変換します。
+
+```json
+{"name":"portable_dsp_wav_downmix","arguments":{"source":"normalize-source.wav","destination":"mono.wav"}}
+```
+
+生成したファイル名は `structuredContent.artifact.name` から取得し、解析の入力に指定します。次の呼び出しでは2フレームごとのピークと、ファイル全体のRMSを取得します。
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"mono.wav","framesPerWindow":2}}
+```
+
+出力は1チャンネルです。最初の2フレームのピークは0.25で、残りの2フレームは無音です。ファイル全体のRMSは約0.1768です。解析では新しいファイルは作成されません。
+
 <a id="apply-gain-to-a-block"></a>
 ## ブロックにゲインを適用
 

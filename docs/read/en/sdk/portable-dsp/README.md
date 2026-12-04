@@ -431,6 +431,22 @@ For the local JSON adapter, send `describe_downmix` to read the input schema or 
 
 The local MCP server offers `portable_dsp_wav_downmix` when the executable supports it. The result reports two source channels and one output channel, along with the generated file name and the measured output peak.
 
+### Measure the mono WAV after conversion
+
+Use the four-frame stereo WAV from the [normalization example](#compare-levels-after-normalization). After initializing the local MCP connection, convert it to a new mono file with this tool call.
+
+```json
+{"name":"portable_dsp_wav_downmix","arguments":{"source":"normalize-source.wav","destination":"mono.wav"}}
+```
+
+Read the generated file name from `structuredContent.artifact.name` and use it as the source for inspection. This call requests peaks in two-frame windows and returns the RMS over the whole file.
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"mono.wav","framesPerWindow":2}}
+```
+
+The result has one channel. Its first two frames have a peak of 0.25 and the last two are silent. The whole-file RMS is about 0.1768. The inspection creates no new file.
+
 ## Apply gain to a block
 
 ```cpp

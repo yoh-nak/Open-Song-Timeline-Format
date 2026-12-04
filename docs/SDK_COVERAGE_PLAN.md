@@ -413,6 +413,8 @@ A DAW can check a replacement recording before attaching it to a song. Select on
 
 独立CLIでステレオPCM16 WAVを左右の平均によるモノラルPCM16 WAVへ変換できる。WindowsとUbuntuでサンプルの打ち消し、丸め、処理境界を含む出力PCMと、サンプルレート・フレーム数を照合した。ローカルJSONとMCPでも変換でき、Windowsでチャンネル数、出力PCMと上書き拒否を確認した。 [ステレオからモノラルへの変換](../sdk/portable-dsp/README.md#convert-a-stereo-wav-to-mono)
 
+独立MCPクライアントから変換結果を解析に渡し、モノラルの区間ピークとファイル全体のRMSを照合した。 [変換後の測定例](../sdk/portable-dsp/README.md#measure-the-mono-wav-after-conversion)
+
 MCPではWAVの解析とゲインの成功結果に出力スキーマが付く。Windowsの独立クライアントで処理結果との一致を確認した。
 
 CLAPの任意サンプルはインストール済みPortable DSPと公式CLAP 1.2.7ヘッダーを使い、ステレオFloat32のゲインをフレーム単位で変更する。Windowsでテストホストが `.clap` をロードし、別出力とインプレースの結果、CLAP状態拡張で保存したゲインの別インスタンスへの復元を確認した。実DAWでの検証、VST3とAUへの接続は後続工程。 [CLAPサンプル](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect) · [状態の保存](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)

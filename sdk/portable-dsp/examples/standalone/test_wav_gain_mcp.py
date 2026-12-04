@@ -269,7 +269,7 @@ async def check_protocol(executable, directory):
         assert refused["isError"] and refused["structuredContent"] == {"errorVersion": 1, "code": "output_open"}
         assert output_path.read_bytes() == output_bytes and source.read_bytes() == original_source
         await check_excerpt_fade(process, directory, extraction, fade)
-        await check_downmix(process, directory, tools["portable_dsp_wav_downmix"], source)
+        await check_downmix(process, directory, tools["portable_dsp_wav_downmix"], inspection, source)
     finally:
         process.stdin.close()
         try:
@@ -330,7 +330,7 @@ async def check_excerpt_fade(process, directory, extraction, fade):
     assert excerpt_path.read_bytes() == excerpt_bytes and source_path.read_bytes() == source_bytes
 
 
-async def check_downmix(process, directory, tool, source):
+async def check_downmix(process, directory, tool, inspection, source):
     assert not tool["annotations"]["readOnlyHint"] and not tool["annotations"]["destructiveHint"]
     source_bytes = source.read_bytes()
     arguments = {"source": source.name, "destination": "モノラル.wav"}
@@ -361,6 +361,23 @@ async def check_downmix(process, directory, tool, source):
     }, 29)
     assert rejected["isError"] and rejected["structuredContent"] == {"errorVersion": 1, "code": "unsupported_wave"}
     assert not (directory / "rejected.wav").exists()
+    files_before_inspection = set(directory.iterdir())
+    measurement = await exchange(process, "tools/call", {
+        "name": inspection["name"],
+        "arguments": {"source": payload["artifact"]["name"], "framesPerWindow": 2},
+    }, 30)
+    assert not measurement.get("isError")
+    levels = measurement["structuredContent"]
+    Draft202012Validator(inspection["outputSchema"]).validate(levels)
+    assert levels["channels"] == 1 and levels["frames"] == 4 and levels["sampleRateHz"] == 48000
+    assert len(levels["levels"]) == 1
+    assert levels["levels"][0]["peakLinear"] == payload["audioResult"]["outputPeakLinear"]
+    assert math.isclose(levels["levels"][0]["rmsLinear"], math.sqrt(1 / 32), rel_tol=1e-15)
+    assert levels["windows"] == [
+        {"startFrame": 0, "frames": 2, "peakLinear": [0.25]},
+        {"startFrame": 2, "frames": 2, "peakLinear": [0]},
+    ]
+    assert set(directory.iterdir()) == files_before_inspection
     assert output.read_bytes() == output_bytes and source.read_bytes() == source_bytes
 
 

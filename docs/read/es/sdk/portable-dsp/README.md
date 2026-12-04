@@ -449,6 +449,23 @@ En el adaptador JSON local, envía `describe_downmix` para consultar el esquema 
 
 El servidor MCP local ofrece `portable_dsp_wav_downmix` si el ejecutable lo admite. El resultado indica dos canales de entrada y uno de salida, además del nombre del archivo generado y el pico medido de salida.
 
+<a id="measure-the-mono-wav-after-conversion"></a>
+### Medir el WAV mono tras la conversión
+
+Usa el WAV estéreo de cuatro fotogramas del [ejemplo de normalización](#compare-levels-after-normalization). Tras inicializar la conexión MCP local, conviértelo en un archivo mono nuevo con esta llamada.
+
+```json
+{"name":"portable_dsp_wav_downmix","arguments":{"source":"normalize-source.wav","destination":"mono.wav"}}
+```
+
+Lee el nombre del archivo generado en `structuredContent.artifact.name` y úsalo como entrada de la inspección. Esta llamada solicita picos en ventanas de dos fotogramas y devuelve el RMS del archivo completo.
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"mono.wav","framesPerWindow":2}}
+```
+
+El resultado tiene un solo canal. Sus dos primeros fotogramas tienen un pico de 0.25 y los dos últimos están en silencio. El RMS del archivo completo es de aproximadamente 0.1768. La inspección no crea otro archivo.
+
 <a id="apply-gain-to-a-block"></a>
 ## Aplicar ganancia a un bloque
 
