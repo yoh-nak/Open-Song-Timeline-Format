@@ -339,6 +339,47 @@ Source frames    Before RMS (Left, Right)   After RMS (Left, Right)
 
 La última ventana contiene una sola trama. El cambio de RMS de ambos canales en esa ventana es −0,015625.
 
+<a id="compare-midside-rms-across-aligned-windows"></a>
+### Comparar el RMS de Mid y Side en ventanas alineadas
+
+Compara cuánto de cada ventana estéreo queda en la suma mono y cuánto está en la diferencia entre canales. Mid es (L + R) / 2 y Side es (L − R) / 2. La medición usa la amplitud lineal antes de redondear los componentes de nuevo a PCM16.
+
+```python
+import struct
+import wave
+
+before = [(8192, 8192), (-8192, -8192), (8192, 0), (0, 8192), (0, 0)]
+after = [(8192, -8192), (-8192, 8192), (16384, 0), (0, 0), (32767, -32768)]
+for name, frames in (("mid-side-before.wav", before), ("mid-side-after.wav", after)):
+    with open(name, "xb") as file, wave.open(file, "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(bytes(8) + b"".join(struct.pack("<hh", *frame) for frame in frames))
+```
+
+Activa includeMidSideWindowRms en la solicitud de comparación mediante JSON local o MCP. Para informes guardados, activa la opción Mid/Side por ventana tanto al inspeccionar los WAV como al comparar los informes JSON.
+
+```json
+{"method":"compare","arguments":{"before":"mid-side-before.wav","after":"mid-side-after.wav","startFrame":2,"frameCount":5,"framesPerWindow":2,"includeMidSideWindowRms":true}}
+```
+
+```json
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"mid-side-before.wav","after":"mid-side-after.wav","startFrame":2,"frameCount":5,"framesPerWindow":2,"includeMidSideWindowRms":true}}
+```
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect mid-side-before.wav 2 5 --frames-per-window 2 --include-mid-side-window-rms > before.json
+./example-build/portable_dsp_wav_gain --inspect mid-side-after.wav 2 5 --frames-per-window 2 --include-mid-side-window-rms > after.json
+python examples/standalone/wav_preview.py before.json mid-side-rms-delta.json --compare after.json --format json --include-mid-side-window-rms
+```
+
+| Tramas del archivo | beforeMidSideRms | afterMidSideRms | midSideRmsDelta |
+| --- | --- | --- | --- |
+| 2–3 | `(0.25, 0)` | `(0, 0.25)` | `(-0.25, 0.25)` |
+| 4–5 | `(0.125, 0.125)` | `(0.176777, 0.176777)` | `(0.051777, 0.051777)` |
+| 6 | `(0, 0)` | `(1/65536, 65535/65536)` | `(1/65536, 65535/65536)` |
+
+La tabla muestra pares Mid y Side, con la segunda fila redondeada a seis decimales. JSON identifica los valores como midLinear y sideLinear. Cada diferencia con signo resta el RMS anterior del posterior. Una ventana estéreo en silencio tiene RMS cero en ambos componentes, y los tres campos son null para una ventana mono.
+
 <a id="compare-stereo-similarity-across-aligned-windows"></a>
 ### Comparar la similitud estéreo en ventanas alineadas
 

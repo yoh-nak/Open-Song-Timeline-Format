@@ -339,6 +339,47 @@ Source frames    Before RMS (Left, Right)   After RMS (Left, Right)
 
 最後の区間は1フレームです。その区間で両チャンネルのRMS差分は−0.015625です。
 
+<a id="compare-midside-rms-across-aligned-windows"></a>
+### 対応する区間ごとにMid/Side RMSを比較する
+
+各ステレオ区間で、モノラル化したときに残る成分と、左右の差の成分を比較します。Midは (L + R) / 2、Sideは (L − R) / 2 です。どちらもPCM16の整数に丸める前の線形振幅で測ります。
+
+```python
+import struct
+import wave
+
+before = [(8192, 8192), (-8192, -8192), (8192, 0), (0, 8192), (0, 0)]
+after = [(8192, -8192), (-8192, 8192), (16384, 0), (0, 0), (32767, -32768)]
+for name, frames in (("mid-side-before.wav", before), ("mid-side-after.wav", after)):
+    with open(name, "xb") as file, wave.open(file, "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(bytes(8) + b"".join(struct.pack("<hh", *frame) for frame in frames))
+```
+
+ローカルJSONまたはMCPの比較リクエストで includeMidSideWindowRms を有効にします。検査結果をファイルに保存して比較する場合は、両方のWAVの検査時とJSONの比較時に区間別のMid/Side RMSを有効にします。
+
+```json
+{"method":"compare","arguments":{"before":"mid-side-before.wav","after":"mid-side-after.wav","startFrame":2,"frameCount":5,"framesPerWindow":2,"includeMidSideWindowRms":true}}
+```
+
+```json
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"mid-side-before.wav","after":"mid-side-after.wav","startFrame":2,"frameCount":5,"framesPerWindow":2,"includeMidSideWindowRms":true}}
+```
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect mid-side-before.wav 2 5 --frames-per-window 2 --include-mid-side-window-rms > before.json
+./example-build/portable_dsp_wav_gain --inspect mid-side-after.wav 2 5 --frames-per-window 2 --include-mid-side-window-rms > after.json
+python examples/standalone/wav_preview.py before.json mid-side-rms-delta.json --compare after.json --format json --include-mid-side-window-rms
+```
+
+| ファイル内のフレーム | beforeMidSideRms | afterMidSideRms | midSideRmsDelta |
+| --- | --- | --- | --- |
+| 2–3 | `(0.25, 0)` | `(0, 0.25)` | `(-0.25, 0.25)` |
+| 4–5 | `(0.125, 0.125)` | `(0.176777, 0.176777)` | `(0.051777, 0.051777)` |
+| 6 | `(0, 0)` | `(1/65536, 65535/65536)` | `(1/65536, 65535/65536)` |
+
+表はMid、Sideの順で、2行目は小数点以下6桁に丸めています。JSONではそれぞれ midLinear と sideLinear です。符号付き差分は加工後のRMSから加工前のRMSを引いた値です。無音のステレオ区間では両成分が0、モノラル区間では前後と差分の3項目がすべて null になります。
+
 <a id="compare-stereo-similarity-across-aligned-windows"></a>
 ### 対応する区間ごとに左右チャンネルの類似度を比較する
 

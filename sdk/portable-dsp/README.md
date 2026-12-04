@@ -320,6 +320,46 @@ Source frames    Before RMS (Left, Right)   After RMS (Left, Right)
 
 The last window contains just one frame. Both channels have an RMS change of −0.015625 in that window.
 
+### Compare Mid/Side RMS across aligned windows
+
+Compare how much of each stereo window remains in the mono sum and how much is in the channel difference. Mid is (L + R) / 2 and Side is (L − R) / 2. The measurement uses linear PCM16 amplitude before rounding either component back to PCM16.
+
+```python
+import struct
+import wave
+
+before = [(8192, 8192), (-8192, -8192), (8192, 0), (0, 8192), (0, 0)]
+after = [(8192, -8192), (-8192, 8192), (16384, 0), (0, 0), (32767, -32768)]
+for name, frames in (("mid-side-before.wav", before), ("mid-side-after.wav", after)):
+    with open(name, "xb") as file, wave.open(file, "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(bytes(8) + b"".join(struct.pack("<hh", *frame) for frame in frames))
+```
+
+Enable includeMidSideWindowRms in the local JSON or MCP comparison request. For saved inspection reports, enable the Mid/Side window option both when inspecting the WAVs and when comparing the JSON reports.
+
+```json
+{"method":"compare","arguments":{"before":"mid-side-before.wav","after":"mid-side-after.wav","startFrame":2,"frameCount":5,"framesPerWindow":2,"includeMidSideWindowRms":true}}
+```
+
+```json
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"mid-side-before.wav","after":"mid-side-after.wav","startFrame":2,"frameCount":5,"framesPerWindow":2,"includeMidSideWindowRms":true}}
+```
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect mid-side-before.wav 2 5 --frames-per-window 2 --include-mid-side-window-rms > before.json
+./example-build/portable_dsp_wav_gain --inspect mid-side-after.wav 2 5 --frames-per-window 2 --include-mid-side-window-rms > after.json
+python examples/standalone/wav_preview.py before.json mid-side-rms-delta.json --compare after.json --format json --include-mid-side-window-rms
+```
+
+| File frames | beforeMidSideRms | afterMidSideRms | midSideRmsDelta |
+| --- | --- | --- | --- |
+| 2–3 | `(0.25, 0)` | `(0, 0.25)` | `(-0.25, 0.25)` |
+| 4–5 | `(0.125, 0.125)` | `(0.176777, 0.176777)` | `(0.051777, 0.051777)` |
+| 6 | `(0, 0)` | `(1/65536, 65535/65536)` | `(1/65536, 65535/65536)` |
+
+The table shows Mid and Side pairs and rounds the second row to six decimal places. JSON labels the two values midLinear and sideLinear. Each signed difference subtracts the before RMS from the after RMS. A silent stereo window has zero RMS in both components, while all three fields are null for a mono window.
+
 ### Compare stereo similarity across aligned windows
 
 Compare the normalized dot product of the left and right channels over the same source frames in two WAVs. A value of 1 means the waveforms are proportional with the same polarity. A value of −1 means opposite polarity, and 0 means their dot product is zero.

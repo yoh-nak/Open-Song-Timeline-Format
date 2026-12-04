@@ -2,11 +2,19 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 対応する区間ごとにMid/Side RMSを比較する
+
+developのd0c4ad99から、スタンドアロンの比較JSON、ローカルJSON、stdio MCPに区間別の加工前後のMid/Side RMSと符号付き差分を追加した。WindowsでWAV・独立MCP試験と4言語の掲載例を実行し、左右の極性、無音のステレオ、モノラルでのnull、1フレームの末尾と半サンプル相当の値を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-midside-rms-across-aligned-windows)
+
+次はUbuntuで比較を確認し、`sdk/portable-dsp/examples/standalone/wav_preview.py` にMid/Sideの最大絶対振幅の比較を追加する。Windowsの既存検査で、下記と同じWAVの最大振幅は加工前 `[(0.25,0),(0.125,0.125),(0,0)]`、加工後 `[(0,0.25),(0.25,0.25),(1/65536,65535/65536)]` に一致した。2区間目は加工後のRMSとピークが異なる。外部AIクライアントとの接続は未検証。正式リリースは保留。
+
 ## 極性補正から区間別の比較とモノラル化をつなぐ
 
 developのd8c72584から、MCPの極性反転で返るファイル名を区間別比較とモノラル化に直接渡す例を更新した。Windowsの独立MCP試験と4言語の掲載例で、先頭2フレームは類似度が−1から1に変わり、無音の末尾は前後ともnullになった。補正前のモノラル出力 `[0,0,0]`、補正後の `[8192,-4096,0]` と、両ステレオWAVの保持を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#verify-a-polarity-correction-before-mixing-to-mono)
 
-次はUbuntuで連携試験を確認し、`sdk/portable-dsp/examples/standalone/wav_preview.py` の対応区間に加工前後のMid/Side RMSと符号付き差分を追加する。既存のWindows WAV検査で、冒頭2フレームは無音、以後のサンプルは加工前 `[(8192,8192),(-8192,-8192),(8192,0),(0,8192),(0,0)]`、加工後 `[(8192,-8192),(-8192,8192),(16384,0),(0,0),(32767,-32768)]` を使った。開始2、長さ5、区間幅2で各区間のMid/Sideが加工前 `[(0.25,0),(0.125,0.125),(0,0)]`、加工後 `[(0,0.25),(0.25/√2,0.25/√2),(1/65536,65535/65536)]` に一致した。外部AIクライアントとの接続は未検証。正式リリースは保留。
+極性補正を含むdevelopのd0c4ad99で、Ubuntuのスタンドアロンビルドとstdio MCP試験が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47418100275/job/145339088265)
+
+Mid/Side比較用のWAVは冒頭2フレームを無音にし、以後のサンプルを加工前 `[(8192,8192),(-8192,-8192),(8192,0),(0,8192),(0,0)]`、加工後 `[(8192,-8192),(-8192,8192),(16384,0),(0,0),(32767,-32768)]` とした。開始2、長さ5、区間幅2でのRMSは加工前 `[(0.25,0),(0.125,0.125),(0,0)]`、加工後 `[(0,0.25),(0.25/√2,0.25/√2),(1/65536,65535/65536)]` だった。
 
 ## 対応する区間ごとに左右チャンネルの類似度を比較する
 

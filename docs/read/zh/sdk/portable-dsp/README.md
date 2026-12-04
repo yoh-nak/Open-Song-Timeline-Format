@@ -339,6 +339,47 @@ Source frames    Before RMS (Left, Right)   After RMS (Left, Right)
 
 最后一个窗口仅有一帧。两个声道在该窗口中的 RMS 变化均为 −0.015625。
 
+<a id="compare-midside-rms-across-aligned-windows"></a>
+### 比较对齐窗口中的 Mid/Side RMS
+
+比较各立体声窗口中混为单声道后保留的成分，以及左右声道的差值成分。Mid 为 (L + R) / 2，Side 为 (L − R) / 2。测量使用四舍五入为 PCM16 整数之前的线性振幅。
+
+```python
+import struct
+import wave
+
+before = [(8192, 8192), (-8192, -8192), (8192, 0), (0, 8192), (0, 0)]
+after = [(8192, -8192), (-8192, 8192), (16384, 0), (0, 0), (32767, -32768)]
+for name, frames in (("mid-side-before.wav", before), ("mid-side-after.wav", after)):
+    with open(name, "xb") as file, wave.open(file, "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(bytes(8) + b"".join(struct.pack("<hh", *frame) for frame in frames))
+```
+
+在本地 JSON 或 MCP 比较请求中启用 includeMidSideWindowRms。若先保存检查报告，请在检查两个 WAV 及比较 JSON 报告时都启用窗口 Mid/Side RMS 选项。
+
+```json
+{"method":"compare","arguments":{"before":"mid-side-before.wav","after":"mid-side-after.wav","startFrame":2,"frameCount":5,"framesPerWindow":2,"includeMidSideWindowRms":true}}
+```
+
+```json
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"mid-side-before.wav","after":"mid-side-after.wav","startFrame":2,"frameCount":5,"framesPerWindow":2,"includeMidSideWindowRms":true}}
+```
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect mid-side-before.wav 2 5 --frames-per-window 2 --include-mid-side-window-rms > before.json
+./example-build/portable_dsp_wav_gain --inspect mid-side-after.wav 2 5 --frames-per-window 2 --include-mid-side-window-rms > after.json
+python examples/standalone/wav_preview.py before.json mid-side-rms-delta.json --compare after.json --format json --include-mid-side-window-rms
+```
+
+| 文件帧 | beforeMidSideRms | afterMidSideRms | midSideRmsDelta |
+| --- | --- | --- | --- |
+| 2–3 | `(0.25, 0)` | `(0, 0.25)` | `(-0.25, 0.25)` |
+| 4–5 | `(0.125, 0.125)` | `(0.176777, 0.176777)` | `(0.051777, 0.051777)` |
+| 6 | `(0, 0)` | `(1/65536, 65535/65536)` | `(1/65536, 65535/65536)` |
+
+表中按 Mid、Side 顺序给出数值，第二行保留六位小数。JSON 用 midLinear 和 sideLinear 标记这两个值。带符号差值为处理后 RMS 减去处理前 RMS。静音立体声窗口的两项 RMS 都为零，单声道窗口的处理前、处理后和差值三项均为 null。
+
 <a id="compare-stereo-similarity-across-aligned-windows"></a>
 ### 比较对齐窗口中的立体声相似度
 

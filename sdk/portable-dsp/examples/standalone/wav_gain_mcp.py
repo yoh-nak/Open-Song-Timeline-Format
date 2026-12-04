@@ -114,6 +114,20 @@ def output_schema(method, version, channels, max_windows=None, *, input_properti
             window.setdefault("dependentRequired", {}).update({
                 name: [key for key in similarity_properties if key != name] for name in similarity_properties
             })
+        if "includeMidSideWindowRms" in input_properties:
+            keys = ("midLinear", "sideLinear")
+            amplitude = {"type": "number", "minimum": 0, "maximum": 1}
+            difference = amplitude | {"minimum": -1}
+            levels = {"anyOf": [object_schema(dict.fromkeys(keys, amplitude)), {"type": "null"}]}
+            mid_side_properties = {
+                "beforeMidSideRms": levels,
+                "afterMidSideRms": levels,
+                "midSideRmsDelta": {"anyOf": [object_schema(dict.fromkeys(keys, difference)), {"type": "null"}]},
+            }
+            window["properties"].update(mid_side_properties)
+            window.setdefault("dependentRequired", {}).update({
+                name: [key for key in mid_side_properties if key != name] for name in mid_side_properties
+            })
         return schema
     if method == "inspect":
         amplitude = {"type": "number", "minimum": 0, "maximum": 1}

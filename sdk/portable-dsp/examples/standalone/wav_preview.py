@@ -150,9 +150,24 @@ def window_stereo_similarity(window):
     raise ValueError("Expected stereo similarity from -1 to 1, or null when a channel is missing or silent.")
 
 
+MID_SIDE_FIELDS = ("midLinear", "sideLinear")
+
+
+def window_mid_side_rms(window, channels):
+    value = window.get("midSideRms")
+    if channels == 1:
+        if "midSideRms" in window and value is None:
+            return None
+    elif (isinstance(value, dict) and value.keys() == set(MID_SIDE_FIELDS)
+          and all(type(level) in (int, float) and 0 <= level <= 1 for level in value.values())):
+        return value
+    raise ValueError("Expected linear Mid/Side RMS from 0 to 1 for stereo, or null for mono.")
+
+
 def compare_peaks(report, comparison, *, include_rms=False, include_window_rms=False,
                   include_window_dc_offset=False, include_window_pcm16_limits=False,
-                  include_window_peak_frames=False, include_stereo_window_similarity=False):
+                  include_window_peak_frames=False, include_stereo_window_similarity=False,
+                  include_mid_side_window_rms=False):
     timeline, original, processed = read_aligned_previews(report, comparison)
     windows = []
     for before_window, after_window in zip(original, processed):
@@ -207,6 +222,17 @@ def compare_peaks(report, comparison, *, include_rms=False, include_window_rms=F
                 "stereoSimilarityDelta": (
                     after_similarity - before_similarity
                     if before_similarity is not None and after_similarity is not None else None
+                ),
+            })
+        if include_mid_side_window_rms:
+            before_mid_side = window_mid_side_rms(before_window, timeline.channels)
+            after_mid_side = window_mid_side_rms(after_window, timeline.channels)
+            window.update({
+                "beforeMidSideRms": before_mid_side,
+                "afterMidSideRms": after_mid_side,
+                "midSideRmsDelta": (
+                    {key: after_mid_side[key] - before_mid_side[key] for key in MID_SIDE_FIELDS}
+                    if timeline.channels == 2 else None
                 ),
             })
         windows.append(window)
@@ -307,6 +333,7 @@ def main():
     parser.add_argument("--include-window-pcm16-limits", action="store_true", help="Include per-window PCM16 limit count differences in JSON")
     parser.add_argument("--include-window-peak-frames", action="store_true", help="Include per-window peak positions and differences in JSON")
     parser.add_argument("--include-stereo-window-similarity", action="store_true", help="Include per-window stereo similarity differences in JSON")
+    parser.add_argument("--include-mid-side-window-rms", action="store_true", help="Include per-window Mid/Side RMS differences in JSON")
     args = parser.parse_args()
     if args.format == "json" and not args.compare:
         parser.error("--format json requires --compare")
@@ -322,6 +349,8 @@ def main():
         parser.error("--include-window-peak-frames requires --format json")
     if args.include_stereo_window_similarity and args.format != "json":
         parser.error("--include-stereo-window-similarity requires --format json")
+    if args.include_mid_side_window_rms and args.format != "json":
+        parser.error("--include-mid-side-window-rms requires --format json")
     try:
         original = json.loads(args.inspection.read_text(encoding="utf-8-sig"))
         comparison = json.loads(args.compare.read_text(encoding="utf-8-sig")) if args.compare else None
@@ -333,7 +362,8 @@ def main():
                                      include_window_dc_offset=args.include_window_dc_offset,
                                      include_window_pcm16_limits=args.include_window_pcm16_limits,
                                      include_window_peak_frames=args.include_window_peak_frames,
-                                     include_stereo_window_similarity=args.include_stereo_window_similarity)
+                                     include_stereo_window_similarity=args.include_stereo_window_similarity,
+                                     include_mid_side_window_rms=args.include_mid_side_window_rms)
             result = json.dumps(compared, indent=2, allow_nan=False) + "\n"
         else:
             result = draw_preview(original, comparison=comparison)
