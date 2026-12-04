@@ -328,6 +328,57 @@ def check_extraction(tool, root, source):
     assert source.read_bytes() == source_bytes and not rejected.exists()
 
 
+def check_normalization(tool, root):
+    descriptor = json.loads(subprocess.check_output([tool, "--describe-normalization"]))
+    assert descriptor["operation"] == "normalize"
+    assert descriptor["parameters"]["targetPeakLinear"] == {
+        "type": "number", "unit": "linear-amplitude", "minimum": 0, "maximum": 1,
+    }
+    source = root / "normalize.wav"
+    output = root / "正規化.wav"
+    with wave.open(str(source), "wb") as stream:
+        stream.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        stream.writeframes(struct.pack("<4h", 8192, -16384, -8192, 0) * 2050)
+    before = source.read_bytes()
+    result = json.loads(subprocess.check_output([tool, "--normalize", source, output, "0.75"]))
+    assert result == {
+        "operation": "normalize", "resultVersion": 1, "sampleRateHz": 48000, "channels": 2, "frames": 4100,
+        "targetPeakLinear": 0.75, "sourcePeakLinear": 0.5, "outputPeakLinear": 0.75,
+        "linearGain": 1.5, "clippedSamples": 0,
+    }
+    with wave.open(str(output), "rb") as stream:
+        assert stream.getparams()[:4] == (2, 2, 48000, 4100)
+        assert stream.readframes(4100) == struct.pack("<4h", 12288, -24576, -12288, 0) * 2050
+    saved = output.read_bytes()
+    failed = subprocess.run([tool, "--json-errors", "--normalize", source, output, "1"], capture_output=True)
+    assert failed.returncode == 1 and json.loads(failed.stderr)["code"] == "output_open"
+    assert output.read_bytes() == saved and source.read_bytes() == before
+
+    for name, samples, setting, expected, peak, gain, clipped in (
+        ("positive", (8192, 0), "1", (32767, 0), 32767 / 32768, 4, 1),
+        ("negative", (-8192,), "1", (-32768,), 1, 4, 0),
+        ("silent", (0, 0), "0.75", (0, 0), 0, 1, 0),
+        ("empty", (), "0.75", (), 0, 1, 0),
+        ("mute", (8192, -8192), "0", (0, 0), 0, 0, 0),
+    ):
+        with wave.open(str(source), "wb") as stream:
+            stream.setparams((1, 2, 44100, 0, "NONE", "not compressed"))
+            stream.writeframes(struct.pack(f"<{len(samples)}h", *samples))
+        output = root / f"{name}.wav"
+        report = json.loads(subprocess.check_output([tool, "--normalize", source, output, setting]))
+        assert (report["outputPeakLinear"], report["linearGain"], report["clippedSamples"]) == (peak, gain, clipped)
+        with wave.open(str(output), "rb") as stream:
+            assert stream.getparams()[:4] == (1, 2, 44100, len(samples))
+            assert stream.readframes(len(samples)) == struct.pack(f"<{len(expected)}h", *expected)
+
+    rejected = root / "no-normalization.wav"
+    for target in ("-0.01", "1.01", "nan", "inf"):
+        failed = subprocess.run([tool, "--json-errors", "--normalize", source, rejected, target], capture_output=True)
+        assert failed.returncode == 1 and not failed.stdout
+        assert json.loads(failed.stderr) == {"errorVersion": 1, "code": "invalid_target_peak"}
+    assert not rejected.exists()
+
+
 def check_preview(root, envelope):
     command = [sys.executable, Path(__file__).with_name("wav_preview.py")]
     inspection = root / "inspection.json"
@@ -453,3 +504,4 @@ if __name__ == "__main__":
         check_external_client(sys.argv[1], root, descriptor)
         check_local_tool(sys.argv[1], root, descriptor)
         check_inspection(sys.argv[1], root)
+        check_normalization(sys.argv[1], root)

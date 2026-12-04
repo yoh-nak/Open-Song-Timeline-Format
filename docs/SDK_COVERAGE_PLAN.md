@@ -403,6 +403,8 @@ A DAW can check a replacement recording before attaching it to a song. Select on
 
 ローカルJSONとMCPからも指定フォルダー内で切り出せる。Windowsで出力PCM、MCP出力スキーマ、範囲外と上書きの拒否を確認した。
 
+独立CLIはモノラル・ステレオのPCM16 WAVを指定ピークに正規化し、入力・出力の実測ピークとクリップ数を返す。Windowsで参照PCMとの一致、無音、PCM16の正負の上限を確認した。 [ピーク正規化](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)
+
 MCPではWAVの解析とゲインの成功結果に出力スキーマが付く。Windowsの独立クライアントで処理結果との一致を確認した。
 
 CLAPの任意サンプルはインストール済みPortable DSPと公式CLAP 1.2.7ヘッダーを使い、ステレオFloat32のゲインをフレーム単位で変更する。Windowsでテストホストが `.clap` をロードし、別出力とインプレースの結果、CLAP状態拡張で保存したゲインの別インスタンスへの復元を確認した。実DAWでの検証、VST3とAUへの接続は後続工程。 [CLAPサンプル](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect) · [状態の保存](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)

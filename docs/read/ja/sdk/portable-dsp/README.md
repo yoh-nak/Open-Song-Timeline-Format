@@ -309,6 +309,22 @@ python examples/standalone/wav_preview.py before.json comparison-rms.json --comp
 portable_dsp_wav_extract
 ```
 
+<a id="normalize-a-wav-to-a-target-peak"></a>
+### WAVのピークを指定値にそろえる
+
+独立コマンドは全チャンネルのPCMサンプルの絶対値の最大を測り、同じ線形ゲインをファイル全体に適用します。目標は0〜1で指定します。PCMへの丸めやクリッピングによる変化を除き、チャンネル間の相対レベルを維持します。
+
+```sh
+./example-build/portable_dsp_wav_gain --normalize input.wav normalized.wav 0.75
+./example-build/portable_dsp_wav_gain --describe-normalization
+```
+
+結果には目標ピーク、実測した入力と出力のピーク、ゲイン、クリップしたサンプル数が入ります。無音や空の入力ではゲインを1とし、出力ピークは0です。目標を1にした場合、PCM16の正側は32767、負側は−32768まで表現できます。
+
+```json
+{"operation":"normalize","resultVersion":1,"sampleRateHz":48000,"channels":2,"frames":4100,"targetPeakLinear":0.75,"sourcePeakLinear":0.5,"outputPeakLinear":0.75,"linearGain":1.5,"clippedSamples":0}
+```
+
 <a id="apply-gain-to-a-block"></a>
 ## ブロックにゲインを適用
 

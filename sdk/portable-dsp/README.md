@@ -291,6 +291,21 @@ To extract through the local JSON adapter, pass the source and destination names
 portable_dsp_wav_extract
 ```
 
+### Normalize a WAV to a target peak
+
+The standalone command measures the highest absolute PCM sample across all channels, then applies one linear gain to the entire file. Enter a target from 0 to 1. Using the same gain on every channel preserves their relative levels apart from PCM rounding and clipping.
+
+```sh
+./example-build/portable_dsp_wav_gain --normalize input.wav normalized.wav 0.75
+./example-build/portable_dsp_wav_gain --describe-normalization
+```
+
+The result reports the requested peak, the measured input and output peaks, the gain and the number of clipped samples. Silent or empty inputs use unity gain and have an output peak of zero. At a target of 1, positive PCM16 samples can reach 32767 while negative samples can reach −32768.
+
+```json
+{"operation":"normalize","resultVersion":1,"sampleRateHz":48000,"channels":2,"frames":4100,"targetPeakLinear":0.75,"sourcePeakLinear":0.5,"outputPeakLinear":0.75,"linearGain":1.5,"clippedSamples":0}
+```
+
 ## Apply gain to a block
 
 ```cpp

@@ -70,6 +70,7 @@ struct Wave {
 constexpr auto operation = "gain";
 constexpr auto inspection_operation = "inspect";
 constexpr auto extraction_operation = "extract";
+constexpr auto normalization_operation = "normalize";
 constexpr auto frame_range_parameters =
     R"("startFrame":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295},)"
     R"("frameCount":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295})";
@@ -104,6 +105,14 @@ void describe_extraction() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << extraction_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
               << ',' << audio_format << ",\"parameters\":{" << frame_range_parameters << "}}\n";
+}
+
+void describe_normalization() {
+    std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << normalization_operation
+              << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
+              << ',' << audio_format
+              << R"(,"parameters":{"targetPeakLinear":{"type":"number","unit":"linear-amplitude","minimum":0,"maximum":1}}})"
+              << '\n';
 }
 
 Wave inspect_wave(std::ifstream& input) {
@@ -281,39 +290,43 @@ void write_wave_header(std::FILE* output, const Wave& wave) {
     write_exact(output, header.data(), header.size());
 }
 
-std::uint64_t apply_gain(Byte* bytes, std::size_t count, float gain, float* samples) {
+struct WriteResult {
+    std::uint64_t clipped_samples{};
+    std::int32_t peak{};
+};
+
+void apply_gain(Byte* bytes, std::size_t count, float gain, float* samples, WriteResult& result) {
     for (std::size_t i = 0; i < count; ++i) {
         samples[i] = read_pcm16(bytes + 2 * i) / 32768.0f;
     }
     if (!portable_dsp::process_gain(samples, count, gain)) {
         throw WaveError{"processing_failed", "Portable DSP rejected gain processing."};
     }
-    std::uint64_t clipped = 0;
     for (std::size_t i = 0; i < count; ++i) {
         const double rounded = std::round(static_cast<double>(samples[i]) * 32768.0);
-        clipped += rounded < -32768 || rounded > 32767;
+        result.clipped_samples += rounded < -32768 || rounded > 32767;
         const auto pcm = static_cast<std::int32_t>(std::clamp(rounded, -32768.0, 32767.0));
+        result.peak = std::max(result.peak, std::abs(pcm));
         write_le(bytes + 2 * i, 2, static_cast<std::uint32_t>(pcm));
     }
-    return clipped;
 }
 
-std::uint64_t render(std::ifstream& input, std::FILE* output, const Wave& wave, std::optional<float> gain) {
+WriteResult render(std::ifstream& input, std::FILE* output, const Wave& wave, std::optional<float> gain) {
     write_wave_header(output, wave);
     std::array<Byte, 4096 * 4> bytes{};
     std::array<float, 4096 * 2> samples{};
-    std::uint64_t clipped = 0;
+    WriteResult result;
     for (std::size_t remaining = wave.data_size; remaining > 0;) {
         const auto size = std::min(remaining, bytes.size());
         read_exact(input, bytes.data(), size);
-        if (gain) clipped += apply_gain(bytes.data(), size / 2, *gain, samples.data());
+        if (gain) apply_gain(bytes.data(), size / 2, *gain, samples.data(), result);
         write_exact(output, bytes.data(), size);
         remaining -= size;
     }
-    return clipped;
+    return result;
 }
 
-std::uint64_t write_wave(std::ifstream& input, const std::filesystem::path& path, const Wave& wave,
+WriteResult write_wave(std::ifstream& input, const std::filesystem::path& path, const Wave& wave,
                          std::optional<float> gain) {
 #ifdef _WIN32
     auto* file = _wfopen(path.c_str(), L"wbx");
@@ -324,15 +337,40 @@ std::uint64_t write_wave(std::ifstream& input, const std::filesystem::path& path
     const auto close_file = [](std::FILE* handle) { std::fclose(handle); };
     std::unique_ptr<std::FILE, decltype(close_file)> output(file, close_file);
     try {
-        const auto clipped = render(input, output.get(), wave, gain);
+        const auto result = render(input, output.get(), wave, gain);
         if (std::fclose(output.release()) != 0) throw WaveError{"output_write", "Cannot finish writing the output WAVE."};
-        return clipped;
+        return result;
     } catch (...) {
         output.reset();
         std::error_code ignored;
         std::filesystem::remove(path, ignored);
         throw;
     }
+}
+
+void normalize_wave(std::ifstream& input, const Wave& wave, const std::filesystem::path& destination, double target) {
+    std::int32_t peak = 0;
+    std::array<Byte, 4096 * 4> bytes{};
+    for (std::size_t remaining = wave.data_size; remaining > 0;) {
+        const auto size = std::min(remaining, bytes.size());
+        read_exact(input, bytes.data(), size);
+        for (std::size_t offset = 0; offset < size; offset += 2) {
+            peak = std::max(peak, std::abs(read_pcm16(bytes.data() + offset)));
+        }
+        remaining -= size;
+    }
+    const auto source_peak = peak / 32768.0;
+    const auto gain = peak ? static_cast<float>(target / source_peak) : 1.0f;
+    const auto frames = wave.data_size / (2 * wave.channels);
+    seek_frame_range(input, wave, {0, frames});
+    const auto result = write_wave(input, destination, wave, gain);
+    std::cout.imbue(std::locale::classic());
+    std::cout << std::setprecision(std::numeric_limits<double>::max_digits10)
+              << "{\"operation\":\"" << normalization_operation << "\",\"resultVersion\":" << result_version
+              << ",\"sampleRateHz\":" << wave.rate << ",\"channels\":" << wave.channels << ",\"frames\":" << frames
+              << ",\"targetPeakLinear\":" << target << ",\"sourcePeakLinear\":" << source_peak
+              << ",\"outputPeakLinear\":" << result.peak / 32768.0 << ",\"linearGain\":" << gain
+              << ",\"clippedSamples\":" << result.clipped_samples << "}\n";
 }
 
 }  // namespace
@@ -346,6 +384,8 @@ int wmain(int argc, wchar_t** argv) {
     constexpr auto inspect_option = L"--inspect";
     constexpr auto extract_option = L"--extract";
     constexpr auto describe_extraction_option = L"--describe-extraction";
+    constexpr auto normalize_option = L"--normalize";
+    constexpr auto describe_normalization_option = L"--describe-normalization";
     constexpr auto window_option = L"--frames-per-window";
 #else
 int main(int argc, char** argv) {
@@ -356,6 +396,8 @@ int main(int argc, char** argv) {
     constexpr auto inspect_option = "--inspect";
     constexpr auto extract_option = "--extract";
     constexpr auto describe_extraction_option = "--describe-extraction";
+    constexpr auto normalize_option = "--normalize";
+    constexpr auto describe_normalization_option = "--describe-normalization";
     constexpr auto window_option = "--frames-per-window";
 #endif
     const bool json_errors = argc > 1 && std::basic_string_view<Char>(argv[1]) == json_errors_option;
@@ -375,20 +417,38 @@ int main(int argc, char** argv) {
         describe_extraction();
         return 0;
     }
+    if (argc == 2 && std::basic_string_view<Char>(argv[1]) == describe_normalization_option) {
+        describe_normalization();
+        return 0;
+    }
     const bool inspect = argc > 1 && std::basic_string_view<Char>(argv[1]) == inspect_option;
     const bool extract = argc > 1 && std::basic_string_view<Char>(argv[1]) == extract_option;
+    const bool normalize = argc > 1 && std::basic_string_view<Char>(argv[1]) == normalize_option;
     const bool windowed = inspect && argc >= 5 && std::basic_string_view<Char>(argv[argc - 2]) == window_option;
     const auto positional = argc - (windowed ? 2 : 0);
-    if ((inspect && positional != 3 && positional != 5) || (extract && argc != 6) ||
-        (!inspect && !extract && argc != 4)) {
+    if ((inspect && positional != 3 && positional != 5) || (extract && argc != 6) || (normalize && argc != 5) ||
+        (!inspect && !extract && !normalize && argc != 4)) {
         report_error(json_errors, {"usage", "Usage: portable_dsp_wav_gain [--json-errors] INPUT.wav OUTPUT.wav LINEAR_GAIN\n"
                                              "       portable_dsp_wav_gain [--json-errors] --inspect INPUT.wav [START_FRAME FRAME_COUNT]\n"
                                              "            [--frames-per-window COUNT]\n"
                                              "       portable_dsp_wav_gain [--json-errors] --extract INPUT.wav OUTPUT.wav START_FRAME FRAME_COUNT\n"
-                                             "       portable_dsp_wav_gain --describe | --describe-inspection | --describe-extraction"});
+                                             "       portable_dsp_wav_gain [--json-errors] --normalize INPUT.wav OUTPUT.wav TARGET_PEAK\n"
+                                             "       portable_dsp_wav_gain --describe | --describe-inspection | --describe-extraction | --describe-normalization"});
         return 2;
     }
     try {
+        if (normalize) {
+            std::basic_istringstream<Char> parameter(argv[4]);
+            parameter.imbue(std::locale::classic());
+            double target;
+            if (!(parameter >> target) || !(parameter >> std::ws).eof() ||
+                !std::isfinite(target) || target < 0 || target > 1) {
+                throw WaveError{"invalid_target_peak", "Expected a finite linear target peak from 0 to 1."};
+            }
+            auto input = open_wave(argv[2]);
+            normalize_wave(input, inspect_wave(input), argv[3], target);
+            return 0;
+        }
         if (extract) {
             const FrameRange range{parse_frame(std::basic_string_view<Char>(argv[4])),
                                    parse_frame(std::basic_string_view<Char>(argv[5]))};
@@ -427,13 +487,13 @@ int main(int argc, char** argv) {
         }
         auto input = open_wave(argv[1]);
         const auto wave = inspect_wave(input);
-        const auto clipped = write_wave(input, std::filesystem::path(argv[2]), wave, gain);
+        const auto written = write_wave(input, std::filesystem::path(argv[2]), wave, gain);
         std::cout.imbue(std::locale::classic());
         std::cout << "{\"operation\":\"" << operation << "\",\"resultVersion\":" << result_version << ",\"linearGain\":"
                   << std::setprecision(std::numeric_limits<float>::max_digits10) << gain
                   << ",\"sampleRateHz\":" << wave.rate << ",\"channels\":" << wave.channels
                   << ",\"frames\":" << wave.data_size / (2 * wave.channels)
-                  << ",\"clippedSamples\":" << clipped << "}\n";
+                  << ",\"clippedSamples\":" << written.clipped_samples << "}\n";
     } catch (const WaveError& error) {
         report_error(json_errors, error);
         return 1;

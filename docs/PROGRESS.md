@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAVのピークを指定値に正規化
+
+developのf50ab092から、独立CLIの `--normalize` を追加した。全チャンネルの最大絶対値から共通ゲインを求め、変換後に実測したピークとクリップ数を結果JSONに含める。Windowsでピーク0.5を目標0.75にそろえた出力を独立PCMのSHA-256と照合した。正側と負側の上限、目標0、無音・空入力、不正な目標値、上書き拒否も確認した。独立CTest 2件、MCPの回帰試験、4言語ガイド生成が通過した。 [正規化の使い方](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)
+
+次は `--describe-normalization` を使ってローカルJSONとMCPに接続する。再試験は `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`。正式リリースは保留。
+
 ## ローカルJSONとMCPからWAVを切り出す
 
 developの724b506dから、起動時に指定した音声フォルダー内でPCM16の切り出しを実行できるようにした。Windowsの独立MCPクライアントで出力スキーマ、PCMのバイト一致、日本語ファイル名、入力保持と上書き拒否を確認した。ローカルJSONでは範囲外・フォルダー外の拒否も照合した。独立CTest 2件、MCP試験と4言語ガイド生成が通過した。 [切り出しの使い方](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)

@@ -309,6 +309,22 @@ Para extraer con el adaptador JSON local, indica los nombres de origen y destino
 portable_dsp_wav_extract
 ```
 
+<a id="normalize-a-wav-to-a-target-peak"></a>
+### Normalizar un WAV a un pico objetivo
+
+El comando independiente mide el valor absoluto máximo de las muestras PCM de todos los canales y aplica una sola ganancia lineal al archivo completo. Indica un objetivo de 0 a 1. La misma ganancia en cada canal conserva sus niveles relativos, salvo por el redondeo y el recorte de PCM.
+
+```sh
+./example-build/portable_dsp_wav_gain --normalize input.wav normalized.wav 0.75
+./example-build/portable_dsp_wav_gain --describe-normalization
+```
+
+El resultado indica el pico solicitado, los picos medidos de entrada y salida, la ganancia y el número de muestras recortadas. Las entradas vacías o silenciosas usan ganancia unitaria y tienen un pico de salida de cero. Con un objetivo de 1, las muestras PCM16 positivas pueden llegar a 32767 y las negativas a −32768.
+
+```json
+{"operation":"normalize","resultVersion":1,"sampleRateHz":48000,"channels":2,"frames":4100,"targetPeakLinear":0.75,"sourcePeakLinear":0.5,"outputPeakLinear":0.75,"linearGain":1.5,"clippedSamples":0}
+```
+
 <a id="apply-gain-to-a-block"></a>
 ## Aplicar ganancia a un bloque
 

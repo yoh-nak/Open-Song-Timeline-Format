@@ -309,6 +309,22 @@ python examples/standalone/wav_preview.py before.json comparison-rms.json --comp
 portable_dsp_wav_extract
 ```
 
+<a id="normalize-a-wav-to-a-target-peak"></a>
+### 将 WAV 的峰值归一化到目标值
+
+独立命令测量所有声道中 PCM 样本的最大绝对幅值，并对整个文件应用统一的线性增益。目标可设为 0 至 1。各声道使用相同增益，除 PCM 舍入和削波之外，其相对电平得以保留。
+
+```sh
+./example-build/portable_dsp_wav_gain --normalize input.wav normalized.wav 0.75
+./example-build/portable_dsp_wav_gain --describe-normalization
+```
+
+结果包括所请求的目标峰值、实测的输入和输出峰值、增益以及削波的样本数。静音或空输入使用 1 倍增益，输出峰值为零。目标为 1 时，PCM16 的正样本最大为 32767，负样本最小为 −32768。
+
+```json
+{"operation":"normalize","resultVersion":1,"sampleRateHz":48000,"channels":2,"frames":4100,"targetPeakLinear":0.75,"sourcePeakLinear":0.5,"outputPeakLinear":0.75,"linearGain":1.5,"clippedSamples":0}
+```
+
 <a id="apply-gain-to-a-block"></a>
 ## 对音频块应用增益
 
