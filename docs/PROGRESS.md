@@ -8,6 +8,8 @@ developのcba34c23から、区間ピークの解析JSONを読み、時間軸に�
 
 次は加工前後を同じ時間軸で比較する独立例を追加する。再試験は `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`。外部AIアプリやリモート接続は未検証。正式リリースは保留。
 
+014be7beのUbuntu CIで、図を再生成する試験を含む独立サンプルとMCP試験が通過した。次の比較例に向け、ローカルの `artifacts/portable-dsp-wav-inspection-reference/gain-comparison-1796356967783688200` に加工前後の解析JSONとSVGを用意した。独立したPCM読込で、ゲイン0.5適用後の5フレームがすべて元の振幅の半分になることを確認した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47263603136)
+
 ## WAVの波形プレビュー向けに区間ピークを取得
 
 developのbc90e027から、WAV解析に区間のフレーム数を指定すると、区間の開始位置・実フレーム数・チャンネル別ピークを返すようにした。Windowsでフレーム4095〜4099の独立した参照結果を照合し、2・2・1フレームの出力、読込ブロックをまたぐ区間、空範囲、無効な区間長、4096区間の上限を確認した。独立サンプルのCTest 2件、MCP経由の数値と上限エラー、4言語ガイドの生成が通過した。 [区間ピークの使い方](../sdk/portable-dsp/README.md#get-peaks-for-a-waveform-preview)
