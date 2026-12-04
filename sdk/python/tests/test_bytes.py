@@ -151,9 +151,11 @@ class ByteContractTests(unittest.TestCase):
         manifest = json.loads(fixed.read_member("manifest.json").copy_bytes())
         descriptor = next(row for row in manifest["documents"] if row["role"] == role)
         descriptor["sha256"] = member.identify().sha256
+        companions = [(row["path"], member if row is descriptor else fixed.read_member(row["path"]))
+                      for row in (*manifest["documents"], *manifest["assets"])]
         output = _write_stored_ostfp(fixed.score_path, fixed.read_member("mimetype"),
                                      ByteSequence.capture(json.dumps(manifest).encode(), 100000), fixed.score.original,
-                                     [(descriptor["path"], member)], limits)
+                                     companions, limits)
         return inspect_ostfp(output.copy_bytes(), limits)
 
     def test_interpret_expression_velocity(self):
@@ -1578,6 +1580,7 @@ class ByteContractTests(unittest.TestCase):
             ("serial-dsp-hard-clip", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
             ("serial-dsp-tanh", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
             ("serial-dsp-biquad", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
+            ("serial-dsp-inline-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
             ("wave-pcm-comparison", "reproducibility", "read", "OSTF-Reproducibility", ("1.0.0",)),
             ("observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ("1.0.0",)),
         )
@@ -3363,6 +3366,69 @@ class ByteContractTests(unittest.TestCase):
                     self.assertEqual(result["completedFrames"], len(case["output"]) // channels)
                     self.assertEqual(result["failure"], case.get("failure"))
                     self.assertEqual(result["output"].copy_bytes(), expected)
+
+
+    def test_serial_inline_fir(self):
+        root = Path(__file__).resolve().parents[3]
+        fixture = json.loads((root / "sdk/fixtures/serial-inline-fir.json").read_bytes())
+        limits = OstfpLimits(max_archive_bytes=65536, max_expanded_bytes=65536, max_members=8)
+        published = inspect_ostfp((root / fixture["project"]).read_bytes(), limits)
+        template = published.read_member("dsp.json").copy_bytes()
+        self.assertEqual(template, (root / "examples/sdk/serial-inline-fir.dsp.json").read_bytes())
+        for case in fixture["cases"]:
+            with self.subTest(name=case["name"]):
+                doc = json.loads(template)
+                graph = doc["graphs"][0]
+                channels, coefficients = case["channels"], case["kernel"]
+                graph["channels"] = graph["inputs"][0]["channels"] = graph["nodes"][0]["channels"] = channels
+                graph["nodes"][0]["kernel"]["coefficients"] = coefficients
+                tail = graph["tailFrames"] = case.get("tailFrames", 0)
+                fixed = published if case is fixture["cases"][0] else self._rebind_test_companion(published, doc, limits, "dsp")
+                values = case["input"]
+                frames = len(values) // channels + tail
+                samples = struct.pack(f"<{len(values)}d", *(sys.float_info.max if v == "max-finite" else v for v in values))
+                options = dict(channels=channels, sampleRateHz=48000, includeTail=bool(tail),
+                               maxFrames=frames, maxNodeSamples=frames * channels * len(coefficients),
+                               maxDelaySamples=channels * len(coefficients))
+                if "error" in case:
+                    with self.assertRaises(SdkError) as failure:
+                        ostf_sdk.render_portable_dsp_serial(fixed, fixture["graph"], samples, options)
+                    self.assertEqual(failure.exception.diagnostic.code, case["error"])
+                    continue
+                draft = migrate_ostfp_to_native_draft(fixed.original.copy_bytes(), limits)
+                candidate = ostf_sdk.migrate_draft_ostfp_to_candidate(draft.output.copy_bytes(), limits)
+                current = ostf_sdk.inspect_native_ostfp_candidate(candidate.output.copy_bytes(), limits)
+                for key in ("maxFrames", "maxNodeSamples", "maxDelaySamples"):
+                    with self.assertRaises(SdkError) as failure:
+                        ostf_sdk.render_portable_dsp_serial(current, fixture["graph"], samples,
+                                                           {**options, key: options[key] - 1})
+                    self.assertEqual(failure.exception.diagnostic.code, "SDK.RESOURCE_LIMIT", key)
+                for edition in (fixed, current, current):
+                    result = ostf_sdk.render_portable_dsp_serial(edition, fixture["graph"], samples, options)
+                    self.assertEqual(result["status"], "partial" if "failure" in case else "complete")
+                    self.assertEqual(result["failure"], case.get("failure"))
+                    self.assertEqual(result["completedFrames"], len(case["output"]) // channels)
+                    self.assertEqual(result["output"].copy_bytes(), struct.pack(f"<{len(case['output'])}d", *case["output"]))
+
+
+        external_limits = OstfpLimits(max_archive_bytes=200000, max_expanded_bytes=200000, max_members=10)
+        basis = root / "reference/ostf-5.4.0/examples/04-portable-dsp.ostfp"
+        external = inspect_ostfp(basis.read_bytes(), external_limits)
+        doc = json.loads(external.read_member("dsp.json").copy_bytes())
+        graph = json.loads(template)["graphs"][0]
+        doc["graphs"].append(graph)
+        for kernel in (
+            dict(kind="resource", resourceId="two-tap-coefficients", coefficientCount=2),
+            dict(kind="audioAsset", assetId="source-audio", startFrame=0, frameCount=2, channelMapping="mono-shared"),
+        ):
+            graph["nodes"][0]["kernel"] = kernel
+            modified = self._rebind_test_companion(external, doc, external_limits, "dsp")
+            with self.assertRaises(SdkError) as failure:
+                ostf_sdk.render_portable_dsp_serial(modified, fixture["graph"], struct.pack("<d", 1), dict(
+                    channels=1, sampleRateHz=48000, includeTail=False, maxFrames=1, maxNodeSamples=3, maxDelaySamples=3,
+                ))
+            self.assertEqual(failure.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+            self.assertIn("inline FIR kernel", str(failure.exception))
 
 
 class LiteConversionTests(unittest.TestCase):

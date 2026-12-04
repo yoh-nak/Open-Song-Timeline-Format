@@ -27,6 +27,8 @@ Las versiones de desarrollo de los SDK de JavaScript y Python procesan saturaci�
 
 Los SDK de desarrollo de TypeScript/JavaScript y Python procesan biquads fijos normalizados en grafos en serie Portable DSP 1.0.0 y 1.1.0. Las pruebas comunes comparan los bytes float64 en ambas versiones para impulsos, estéreo, subnormales y fallos numéricos. [Respuesta al impulso](../../../guides/es/audio.md#biquad) · [API](../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)
 
+Los renderizadores en serie admiten convolución FIR con un kernel en línea compartido en ambos perfiles. Los casos comunes comprueban los bytes float64, el orden de los coeficientes, los historiales por canal y los límites exactos. [Respuesta al impulso FIR](../../../guides/es/audio.md#inline-fir) · [Vectores de prueba](../../../../sdk/fixtures/serial-inline-fir.json)
+
 <a id="ostf-tools-project-sync"></a>
 ## OSTF Tools Proyecto Sync
 

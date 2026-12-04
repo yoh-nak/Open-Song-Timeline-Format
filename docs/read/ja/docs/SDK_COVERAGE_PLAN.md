@@ -27,6 +27,8 @@ JavaScript・Python SDKの開発版ではPortable DSP 1.0.0と1.1.0の固定設�
 
 TypeScript／JavaScriptとPythonの開発版SDKはPortable DSP 1.0.0・1.1.0の直列グラフで固定係数の2次フィルターを処理します。両版でインパルス、ステレオ、非正規化数、数値エラー時のfloat64出力を照合しました。 [インパルス応答](../../../guides/ja/audio.md#biquad) · [API](../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)
 
+両版の直列レンダラーで、共有インライン係数を使うFIRを処理できます。共通データでfloat64の出力、タップ順、チャンネル別の履歴、処理と履歴の上限を照合しました。 [FIRのインパルス応答](../../../guides/ja/audio.md#inline-fir) · [共通検証データ](../../../../sdk/fixtures/serial-inline-fir.json)
+
 <a id="ostf-tools-project-sync"></a>
 ## OSTF Toolsのプロジェクト同期
 

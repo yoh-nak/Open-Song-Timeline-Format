@@ -99,6 +99,16 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 增益 `0.5` → 二阶滤波器 → 一帧延迟会让响应晚一帧开始。测试使用五帧尾部以包含延迟。处理七帧单声道音频需要 `7` 帧、`21` 个节点采样及 `1` 个延迟采样的上限。 [JSON](../../../sdk/fixtures/serial-biquad.json)
 
+<a name="inline-fir"></a>
+
+## 应用三抽头脉冲响应
+
+![一个输入脉冲和两帧零输入依次输出三个系数。](../../images/workshop/inline-fir-impulse.svg)
+
+向 `fir` 图发送一个幅度为 `1`、采样率为 48 kHz 的单声道采样。图在 `kernel.coefficients` 中保存 `[0.5, 0.25, -0.125]`。启用 `includeTail` 后，两帧零输入会让三个系数完整出现在输出中。示例的工作量上限为 `9`，历史采样上限为 `3`。
+
+[OSTFP](../../../examples/sdk/serial-inline-fir.ostfp) · [图 JSON](../../../examples/sdk/serial-inline-fir.dsp.json) · [JavaScript](../../../examples/sdk/render-inline-fir.mjs) · [Python](../../../examples/sdk/render-inline-fir.py)
+
 <a name="pitch"></a>
 
 ## 只校正录音和弦中的一个音

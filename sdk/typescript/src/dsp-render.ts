@@ -27,7 +27,8 @@ function fieldsOnly(value: Row, fields: string[]) {
 }
 type Saturator = {id: string; algorithm: "hard-clip" | "tanh"; drive: number; ceiling: number; mix: number};
 type Biquad = {id: string; coefficients: {b0: number; b1: number; b2: number; a1: number; a2: number}};
-type Stage = {id: string; gain: number} | {id: string; delaySamples: number} | Saturator | Biquad;
+type Fir = {id: string; kernel: number[]; historySamples: number};
+type Stage = {id: string; gain: number} | {id: string; delaySamples: number} | Saturator | Biquad | Fir;
 
 function normalized(value: number): number {
   return Math.abs(value) < 2 ** -1022 ? 0 : value;
@@ -72,6 +73,18 @@ function biquadCoefficient(value: unknown): number {
   return value;
 }
 
+function convolve(value: number, index: number, channels: number, kernel: number[], ring: Float64Array): number {
+  let cursor = index % ring.length;
+  ring[cursor] = value;
+  let output = 0;
+  for (const coefficient of kernel) {
+    output = normalized(output + normalized(coefficient * ring[cursor]!));
+    cursor -= channels;
+    if (cursor < 0) cursor += ring.length;
+  }
+  return output;
+}
+
 function inRange(value: unknown, max: number): value is number {
   return typeof value === "number" && value >= 0 && value <= max;
 }
@@ -110,7 +123,21 @@ function orderStages(graph: Row, channels: number, mainId: string, maxDelaySampl
       stages.set(key, {id: key, coefficients: {
         b0: biquadCoefficient(node.b0), b1: biquadCoefficient(node.b1), b2: biquadCoefficient(node.b2), a1, a2,
       }});
-    } else unsupported("Expected a static gain, delay, saturator or biquad node.");
+    } else if (node.kind === "fir") {
+      fieldsOnly(node, ["id", "kind", "channels", "kernel"]);
+      const kernel = object(node.kernel);
+      if (kernel.kind === "resource" || kernel.kind === "audioAsset") unsupported("Expected an inline FIR kernel.");
+      fieldsOnly(kernel, ["kind", "coefficients"]);
+      const coefficients = kernel.coefficients;
+      if (kernel.kind !== "inline" || !Array.isArray(coefficients) || coefficients.length < 1 ||
+          coefficients.length > 262144 || !coefficients.every(v => typeof v === "number" && Number.isFinite(v))) {
+        invalid("Invalid inline FIR coefficients.");
+      }
+      const historySamples = coefficients.length * channels;
+      if (historySamples > maxDelaySamples - delaySamples) throw new SdkError("SDK.RESOURCE_LIMIT", "FIR history exceeds the sample budget.");
+      delaySamples += historySamples;
+      stages.set(key, {id: key, kernel: coefficients, historySamples});
+    } else unsupported("Expected a static gain, delay, saturator, biquad or inline FIR node.");
   }
   if (!stages.size) invalid("A graph requires at least one node.");
   const incoming = new Map<string, Row>();
@@ -190,7 +217,8 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
   if (!count(graph.compensationFrames) || !count(graph.tailFrames)) invalid("Invalid raw output alignment or tail.");
   const frames = inputFrames + (includeTail ? graph.tailFrames : 0);
   const stages = orderStages(graph, channels, id(main.id), Math.min(maxDelaySamples, bufferSamples));
-  if (!count(frames) || frames > maxFrames || frames * channels > bufferSamples || frames * channels > Math.floor(maxNodeSamples / stages.length)) {
+  const workPerSample = stages.reduce((sum, stage) => sum + ("kernel" in stage ? stage.kernel.length : 1), 0);
+  if (!count(frames) || frames > maxFrames || frames * channels > bufferSamples || frames * channels > Math.floor(maxNodeSamples / workPerSample)) {
     throw new SdkError("SDK.RESOURCE_LIMIT", "DSP invocation exceeds its frame or node-sample budget.");
   }
   const samples = new DataView(input.copyBytes().buffer);
@@ -198,6 +226,7 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
   const chain = stages.map(s => {
     if ("delaySamples" in s) return {id: s.id, ring: new Float64Array(s.delaySamples), cursor: 0};
     if ("coefficients" in s) return {...s, history: new Float64Array(channels * 4)};
+    if ("kernel" in s) return {...s, ring: new Float64Array(s.historySamples)};
     return s;
   });
   let completedFrames = 0;
@@ -211,6 +240,7 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
         if ("gain" in stage) value *= stage.gain;
         else if ("drive" in stage) value = saturate(value, stage);
         else if ("history" in stage) value = biquad(value, channel, stage);
+        else if ("kernel" in stage) value = convolve(value, offset / 8, channels, stage.kernel, stage.ring);
         else {
           const old = stage.ring[stage.cursor]!;
           stage.ring[stage.cursor] = value;

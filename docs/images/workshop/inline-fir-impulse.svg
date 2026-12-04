@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 160" role="img" aria-labelledby="title">
+  <title id="title">x[n] = [1, 0, 0] → h[k] = [0.5, 0.25, −0.125] → y[n] = [0.5, 0.25, −0.125]</title>
+  <rect width="500" height="160" rx="12" fill="#f3f7f5"/>
+  <path d="M90 49H460M90 117H460" stroke="#9cb3b0" stroke-width="2"/>
+  <path d="M155 49V13" stroke="#93631b" stroke-width="6"/>
+  <path d="M155 117V99M275 117V108M395 117V121.5" stroke="#087363" stroke-width="6"/>
+  <g fill="#15323c" font-size="15" font-family="sans-serif">
+    <text x="23" y="45">x[n]</text><text x="175" y="31">1</text><text x="275" y="40">0</text><text x="395" y="40">0</text>
+    <text x="23" y="111">y[n]</text><text x="171" y="86">0.5</text><text x="292" y="103">0.25</text><text x="409" y="110">−0.125</text>
+    <text x="23" y="148">n</text><text x="151" y="148">0</text><text x="271" y="148">1</text><text x="391" y="148">2</text>
+  </g>
+</svg>

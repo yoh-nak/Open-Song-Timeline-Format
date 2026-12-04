@@ -53,6 +53,8 @@ export function describeCapabilities(): Uint8Array {
       "org.ostf.sdk.serial-tanh.v1", "Serial mono/stereo tanh saturation with static drive, ceiling and mix. Float64le PCM, reset state, no automation. Transcendental results use the specified tolerance."),
     claim("serial-dsp-biquad", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"],
       "org.ostf.sdk.serial-biquad.v1", "Static normalized mono/stereo biquad from zero history in a serial graph. Float64le input at graph rate, ordered arithmetic, no coefficient automation."),
+    claim("serial-dsp-inline-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"],
+      "org.ostf.sdk.serial-inline-fir.v1", "Direct mono/stereo convolution from zero history with a shared inline kernel and ascending lag accumulation. Float64le input at graph rate."),
     claim("wave-pcm-comparison", "reproducibility", "read", "OSTF-Reproducibility", ["1.0.0"],
       "org.ostf.sdk.wave-pcm-comparison.v1", "Compare signed 16- and 24-bit PCM RIFF/WAVE at the same sampling rate and channel count. Maximum absolute error or RMS over equal-length frame windows."),
     claim("observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ["1.0.0"],

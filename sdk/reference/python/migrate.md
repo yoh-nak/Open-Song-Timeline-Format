@@ -160,7 +160,7 @@ author_migrated_generation_context(source: bytes | bytearray, limits: OstfpLimit
 
 **戻り値 / Returns** `MigratedGenerationContext`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L263) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-interchange原本の抽出) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1173)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L263) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-interchange原本の抽出) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1175)
 
 ## author_migrated_generation_request
 
@@ -180,7 +180,7 @@ author_migrated_generation_request(source: bytes | bytearray, limits: OstfpLimit
 
 **戻り値 / Returns** `MigratedGenerationRequest`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L352) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-interchange原本の抽出) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1207)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L352) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-interchange原本の抽出) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1209)
 
 ## author_migrated_reproducibility_subject
 
@@ -200,7 +200,7 @@ author_migrated_reproducibility_subject(source: bytes | bytearray, limits: Ostfp
 
 **戻り値 / Returns** `MigratedReproducibilitySubject`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1327) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-interchange原本の抽出) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1059)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1327) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-interchange原本の抽出) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1061)
 
 ## BaselineAudioRenderProjectionValidation
 
@@ -416,7 +416,7 @@ convert_core_to_lite(source: bytes | bytearray, max_input_bytes: int, max_output
 
 **戻り値 / Returns** `LiteCoreConversion`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L53) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3457)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L53) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3523)
 
 ## convert_lite_to_core
 
@@ -456,7 +456,7 @@ convert_ostfp_to_lite(source: bytes | bytearray, limits: OstfpLimits, wrapper_pr
 
 **戻り値 / Returns** `LiteCoreConversion`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L123) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3554)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_lite.py#L123) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#lite-expansion) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3620)
 
 ## DraftAudioRenderMigrationDiagnostic
 
@@ -909,7 +909,7 @@ extract_ostfp_migration_evidence(source: bytes | bytearray, limits: OstfpLimits)
 
 **戻り値 / Returns** `OstfpMigrationEvidenceExtraction`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L107) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-interchange原本の抽出) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1037)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L107) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-interchange原本の抽出) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1039)
 
 ## extract_ostfp_migration_review_companions
 
@@ -929,7 +929,7 @@ extract_ostfp_migration_review_companions(source: bytes | bytearray, limits: Ost
 
 **戻り値 / Returns** `DraftOstfpBlockedCompanionExtraction[MigrationBlocker]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1457) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3034)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1457) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3037)
 
 ## HistoricalGenerationCandidate
 
@@ -1102,7 +1102,7 @@ inspect_migrated_generation_lineage(source: bytes | bytearray, limits: OstfpLimi
 
 **戻り値 / Returns** `dict[str, object]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L289) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-interchange原本の抽出) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1185)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L289) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-interchange原本の抽出) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1187)
 
 ## LiteCollapseError
 
@@ -1694,7 +1694,7 @@ plan_native_ostfp_migration(source: OstfpMigrationSource, *, reissue_audio_rende
 
 **戻り値 / Returns** `NativeOstfpMigrationPlan`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L52) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#candidate-midi-take-group-validation) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L481)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L52) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#candidate-midi-take-group-validation) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L483)
 
 ## plan_ostfp_generation_reissue
 
@@ -1714,7 +1714,7 @@ plan_ostfp_generation_reissue(source: bytes | bytearray, limits: OstfpLimits, sn
 
 **戻り値 / Returns** `OstfpGenerationReissuePlan`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L191) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-interchange原本の抽出) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1057)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L191) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-interchange原本の抽出) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1059)
 
 ## project_candidate_core_to_baseline
 
@@ -1734,7 +1734,7 @@ project_candidate_core_to_baseline(source: bytes | bytearray, max_byte_length: i
 
 **戻り値 / Returns** `DraftCoreBaselineProjection`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1030) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L461)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1030) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L463)
 
 ## project_candidate_ostfp_to_baseline
 
@@ -1794,7 +1794,7 @@ project_draft_core_to_baseline(source: bytes | bytearray, max_byte_length: int) 
 
 **戻り値 / Returns** `DraftCoreBaselineProjection`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1014) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#standalone-draft-core-to-54) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1032)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1014) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#standalone-draft-core-to-54) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1034)
 
 ## project_draft_ostfp_to_baseline
 
@@ -1814,7 +1814,7 @@ project_draft_ostfp_to_baseline(source: bytes | bytearray, limits: OstfpLimits, 
 
 **戻り値 / Returns** `DraftOstfpBaselineProjection`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1497) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1331)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1497) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1333)
 
 ## project_ostfp_to_lite
 
@@ -1918,7 +1918,7 @@ restore_candidate_migration_source(source: bytes | bytearray, limits: OstfpLimit
 
 **戻り値 / Returns** `RestoredDraftMigrationSource`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L443) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3063)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L443) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3066)
 
 ## restore_draft_history_snapshot
 
@@ -1958,7 +1958,7 @@ restore_draft_migration_source(source: bytes | bytearray, limits: OstfpLimits, h
 
 **戻り値 / Returns** `RestoredDraftMigrationSource`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L436) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-interchange原本の抽出) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1072)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L436) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-interchange原本の抽出) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1074)
 
 ## RestoredDraftMigrationSource
 
@@ -2089,7 +2089,7 @@ verify_baseline_audio_render_projection(baseline_source: bytes | bytearray, base
 
 **戻り値 / Returns** `BaselineAudioRenderProjectionVerification`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1648) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1348)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_conversion.py#L1648) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1350)
 
 ## verify_baseline_prepared_session_projection
 

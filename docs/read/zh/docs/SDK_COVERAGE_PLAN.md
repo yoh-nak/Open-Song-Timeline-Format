@@ -27,6 +27,8 @@ JavaScript 和 Python SDK 开发版可渲染 Portable DSP 1.0.0 与 1.1.0 的静
 
 TypeScript/JavaScript 和 Python 开发版可在 Portable DSP 1.0.0、1.1.0 串联图中渲染固定归一化二阶滤波器。两版均用共享样本核对了脉冲、立体声、次正规数和数值错误的 float64 输出。 [脉冲响应](../../../guides/zh/audio.md#biquad) · [API](../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)
 
+两个版本的串联渲染器均支持共享内联卷积核的 FIR 卷积。共享样本校验了精确的 float64 输出、抽头顺序、独立声道历史和精确上限。 [FIR 脉冲响应](../../../guides/zh/audio.md#inline-fir) · [测试数据](../../../../sdk/fixtures/serial-inline-fir.json)
+
 <a id="ostf-tools-project-sync"></a>
 ## OSTF 工具项目同步
 

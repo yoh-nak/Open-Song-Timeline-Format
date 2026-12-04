@@ -295,7 +295,9 @@ OSTFP 2.0.0 マニュアルを参照 `inspectEditionOstfp` / `inspect_edition_os
 <a id="render-a-serial-portable-dsp-graph"></a>
 ### シリアルポータブル DSP グラフをリリース
 
-`renderPortableDspSerial(project, graphId, inputF64le, options)` (アシンク)と `render_portable_dsp_serial(project, graph_id, input_f64le, options)` アクティブなポータブル DSP 1.0.0 または 1.1.0 の同伴から明示的に選択されたグラフを実行します。すべての呼び出しは、再設定、有効、無回転で始まります。供給中間フラット64小エディアンバイト、正確な `sampleRateHz`1か2か `channels`そしてボレアン `includeTail`. グラフの主入力は1つです。固定ゲイン、整数フレームのディレイ、ハードクリップ、tanhサチュレーター、2次フィルターを直列につなぎます。呼び出し側はグラフと同じレートでデコードしたフレームを渡します。
+`renderPortableDspSerial(project, graphId, inputF64le, options)` · `render_portable_dsp_serial(project, graph_id, input_f64le, options)`
+
+Portable DSP 1.0.0または1.1.0の有効な付随文書から、IDで選んだグラフを実行します。呼び出しごとにリセットし、有効かつバイパスなしの状態で始めます。グラフと同じレートのインターリーブfloat64リトルエンディアンPCM、`sampleRateHz`、1または2の `channels`、真偽値の `includeTail` を渡します。主入力は1つです。固定ゲイン、整数フレームのディレイ、ハードクリップ、tanh、2次フィルター、インラインFIRを直列につなげます。
 
 `algorithm: "hard-clip"` · `drive` · `ceiling` · `mix`
 
@@ -315,7 +317,15 @@ driveは入力振幅の倍率（0～64）、ceilingは処理音の振幅上限�
 
 [インパルス応答](../../../guides/ja/audio.md#biquad) · [OSTFP](../../../../examples/sdk/serial-biquad.ostfp) · [グラフJSON](../../../../examples/sdk/serial-biquad.dsp.json) · [JavaScript](../../../../examples/sdk/render-biquad.mjs) · [Python](../../../../examples/sdk/render-biquad.py)
 
-`maxFrames` 原料の結果を制限し、選ばれた尾も含む。 `maxNodeSamples` チャンネル × ノード × ノード `maxDelaySamples` 遅延指輪を組み合わせる。入力、出力、および合計遅延ストレージはそれぞれ8388,608スカラーサンプルに制限されています。サポートされていないグラフまたは過剰な予算は、引き出し前に失敗します。結果には、入力とアーカイブのアイデンティティ、DSPの消化、原料フレームの計算、補償および不変な float64leが含まれています。 `output`」原料フレーム n をプレゼンテーションフレーム n−補償フレームに置く。数値失敗の回復 `status: "partial"`失敗したフレーム/チャンネルとノード(入力のためのゼロ)、完成したフレームのみ。この操作は、生産混合またはデバイス自動化に関係なく選択されたグラフを提供します。 [結合プロジェクト](../../../../examples/sdk/serial-delay.ostfp) そして、 [読みやすいグラフ](../../../../examples/sdk/serial-delay.dsp.json)
+`kind: "fir"` · `kernel.kind: "inline"` · `kernel.coefficients`
+
+FIR（有限インパルス応答）フィルターは、チャンネルごとにゼロ履歴から始め、インライン係数を遅れの小さい順に適用します。有限な係数を1〜262,144個指定します。係数は各チャンネルで共通、入力履歴はチャンネル別です。外部リソースやオーディオ素材のカーネルは `SDK.UNSUPPORTED_FORMAT`、無効なインライン配列は `SDK.INVALID_STRUCTURE` を返します。
+
+処理量は、テールを含む出力1サンプルについてFIRの1タップを1単位とし、ほかのノードは1サンプルを1単位とします。履歴の上限には、現在の入力を含め、FIRのタップ数×チャンネル数を加算します。float64の丸めと非正規化数の規則に従って直接積和を行います。
+
+[FIRのインパルス応答](../../../guides/ja/audio.md#inline-fir) · [OSTFP](../../../../examples/sdk/serial-inline-fir.ostfp) · [グラフJSON](../../../../examples/sdk/serial-inline-fir.dsp.json) · [JavaScript](../../../../examples/sdk/render-inline-fir.mjs) · [Python](../../../../examples/sdk/render-inline-fir.py)
+
+`maxFrames` はテール込みの出力フレーム数を制限します。`maxNodeSamples` はフレーム数×チャンネル数×各ノードの処理単位の合計を制限します。`maxDelaySamples` はディレイとFIRの履歴を合わせた上限です。入力、出力、履歴はそれぞれ8,388,608サンプルが上限です。上限超過や未対応のグラフは処理前にエラーを返します。結果には入力とOSTFPの識別情報、DSP文書のダイジェスト、フレーム数、補償フレーム数、不変のfloat64le `output` が入ります。出力フレーム n の表示位置は n−compensationFrames です。数値エラーでは `status: "partial"`、失敗箇所と完了済みフレームを返します。入力で失敗した場合のノードIDはnullです。Productionのミックスやデバイスオートメーションから独立してグラフを処理します。 [結合プロジェクト](../../../../examples/sdk/serial-delay.ostfp) そして、 [読みやすいグラフ](../../../../examples/sdk/serial-delay.dsp.json)
 
 <a id="record-a-packaged-equality-observation"></a>
 ### 平等観測のパッケージを記録
@@ -375,6 +385,7 @@ driveは入力振幅の倍率（0～64）、ceilingは処理音の振幅上限�
 | `serial-dsp-hard-clip` | `serial-hard-clip.v1` | ポータブル DSP 1.0.0、1.1.0 | 固定ハードクリップを単独で、またはゲイン・ディレイと直列にレンダリングする。 |
 | `serial-dsp-tanh` | `serial-tanh.v1` | ポータブル DSP 1.0.0、1.1.0 | 固定設定のtanhサチュレーターで処理した信号と原音を混ぜます。 |
 | `serial-dsp-biquad` | `serial-biquad.v1` | Portable DSP 1.0.0, 1.1.0 | 正規化係数とチャンネル別の履歴で、固定の2次フィルターを処理します。 |
+| `serial-dsp-inline-fir` | `serial-inline-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 共有インライン係数とチャンネル別の履歴でFIRの直接畳み込みを行います。 |
 | `observed-equality` | `equality-observation.v1` | 再生可能 1.0.0 | 固定 OSTFP に保存されたバイトまたは JSON 値等式の独立した観察を書く。 |
 
 <a id="selecting-a-declared-offer"></a>
@@ -581,7 +592,7 @@ Pythonはサポートされていないバッファーエクスポートを拒�
 | `expandLite` | 選択した Lite/Core バージョンの正確なタイミング/デフォルト/ID 拡張。 |
 | `collapseToLite` | Lite サブセットを超えるデータに対する明確なプロジェクションおよび損失レポート。 |
 | `interpretExpression` | スコア時計に1つのノートスピードマッピングを評価します。評価されたプロジェクトに結びついた実施報告書を返し、関与線と未解決の紛争を含む。 |
-| `renderPortableDsp` | リセット状態から、グラフと同じレートのモノラルまたはステレオfloat64leフレームに、固定ゲイン、整数ディレイ、ハードクリップ、tanhサチュレーション、2次フィルターを直列で適用します。 |
+| `renderPortableDsp` | リセット状態から、グラフと同じレートのモノラルまたはステレオfloat64leフレームに、固定ゲイン、整数ディレイ、ハードクリップ、tanh、2次フィルター、インラインFIRを直列で適用します。 |
 | `submitGeneration` | Fixed Generation Exchange 1.1 インスペクションを提出し、プロバイダーチェックポイントのAPIsは、仕事を認め、再生し、キャンセルし、候補者を公開します。ホストは、認証された輸送と発電機を提供します。 |
 | `recordObservation` | 著者は、地元のリソースリンクを含む無条件の固定 1.0.0 請求のための本物の測定バイト保存および JSON 同等性の観察。 |
 

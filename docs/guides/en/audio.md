@@ -99,6 +99,16 @@ The development SDK offers `serial-dsp-biquad`. Its graph takes five finite norm
 
 A chain of gain `0.5` → biquad → one-frame delay starts the response one frame later. The fixture uses five tail frames to include that delay. For seven mono frames the render needs a frame budget of `7`, a node-sample budget of `21` and a delay budget of `1`. [JSON](../../../sdk/fixtures/serial-biquad.json)
 
+<a name="inline-fir"></a>
+
+## Apply a three-tap impulse response
+
+![One input impulse followed by two zero frames produces the three coefficient values in order.](../../images/workshop/inline-fir-impulse.svg)
+
+Send one 48 kHz mono sample of amplitude `1` to the `fir` graph. The graph stores the coefficients `[0.5, 0.25, -0.125]` in `kernel.coefficients`. With `includeTail`, the two zero-input frames reveal all three coefficients in the output. The example uses work budget `9` and history budget `3`.
+
+[OSTFP](../../../examples/sdk/serial-inline-fir.ostfp) · [Graph JSON](../../../examples/sdk/serial-inline-fir.dsp.json) · [JavaScript](../../../examples/sdk/render-inline-fir.mjs) · [Python](../../../examples/sdk/render-inline-fir.py)
+
 <a name="pitch"></a>
 
 ## Retune one note inside a recorded chord

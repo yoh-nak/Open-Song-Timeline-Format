@@ -295,7 +295,9 @@ SDK 0.6.0 为两种语言新增一个读取操作和两个结果类型。现有�
 <a id="render-a-serial-portable-dsp-graph"></a>
 ### 播放一系列可携带 DSP 图表
 
-`renderPortableDspSerial(project, graphId, inputF64le, options)` (ASINC) 和 `render_portable_dsp_serial(project, graph_id, input_f64le, options)` 执行从活跃的 Portable DSP 1.0.0 或 1.1.0 伴侣中明确选择的图表。每个呼叫都以重新设置、启用和未过渡开始。供應中間浮動64小<unk>比特,正確的 `sampleRateHz`一或两 `channels`和Bolean `includeTail`。处理图使用一个主输入，可串联固定增益、整数帧延迟、硬削波、tanh 饱和器和二阶滤波器。调用方提供与图采样率一致的解码采样。
+`renderPortableDspSerial(project, graphId, inputF64le, options)` · `render_portable_dsp_serial(project, graph_id, input_f64le, options)`
+
+执行活动 Portable DSP 1.0.0 或 1.1.0 附属文档中指定的图。每次调用均从复位、启用且未旁通的状态开始。提供小端交错 float64 PCM、与图一致的 `sampleRateHz`、1 或 2 个 `channels` 及布尔值 `includeTail`。图使用一个主输入，可串联固定增益、整数延迟、硬削波、tanh 饱和、二阶滤波和内联 FIR。
 
 `algorithm: "hard-clip"` · `drive` · `ceiling` · `mix`
 
@@ -315,7 +317,15 @@ drive 将输入振幅乘以 0 至 64 的系数。ceiling 限制处理后信号�
 
 [脉冲响应](../../../guides/zh/audio.md#biquad) · [OSTFP](../../../../examples/sdk/serial-biquad.ostfp) · [图 JSON](../../../../examples/sdk/serial-biquad.dsp.json) · [JavaScript](../../../../examples/sdk/render-biquad.mjs) · [Python](../../../../examples/sdk/render-biquad.py)
 
-`maxFrames` 限制原料结果,包括所选择的尾巴。 `maxNodeSamples` 边界框 × 频道 × 节点。 `maxDelaySamples` 将延迟环结合起来。输入、输出和总延迟存储均限于8388,608个尺寸样品。未支持的图表或超过的预算在提交之前失败。结果包括输入和档案身份,DSP消化,原始框架计算,补偿和不可变的flot64le。 `output`是的将原料框 n 在介绍框 n−补偿框中放置。数字失败回归 `status: "partial"`,失败的框架/频道和节点(输入零),只有完成的框架。此操作将所选择的图表独立于生产混合或设备自动化。 [约束项目](../../../../examples/sdk/serial-delay.ostfp) 和 [可读的图形](../../../../examples/sdk/serial-delay.dsp.json)
+`kind: "fir"` · `kernel.kind: "inline"` · `kernel.coefficients`
+
+有限脉冲响应（FIR）滤波器按延迟升序应用内联系数，每个声道从全零历史开始。提供 1 至 262,144 个有限系数。所有声道共用卷积核，各自保留输入历史。资源及音频素材卷积核会返回 `SDK.UNSUPPORTED_FORMAT`。无效的内联数组返回 `SDK.INVALID_STRUCTURE`。
+
+工作量按每个输出采样的每个 FIR 抽头计一次，包括尾部，其他节点每采样计一次。延迟存储按每个 FIR 抽头每声道计一个采样，包括当前输入。直接累加遵循 float64 舍入及次正规数规则。
+
+[FIR 脉冲响应](../../../guides/zh/audio.md#inline-fir) · [OSTFP](../../../../examples/sdk/serial-inline-fir.ostfp) · [图 JSON](../../../../examples/sdk/serial-inline-fir.dsp.json) · [JavaScript](../../../../examples/sdk/render-inline-fir.mjs) · [Python](../../../../examples/sdk/render-inline-fir.py)
+
+`maxFrames` 限制含尾部的输出帧数。`maxNodeSamples` 限制帧数 × 声道数 × 各节点工作量之和。`maxDelaySamples` 限制延迟和 FIR 的合计历史采样。输入、输出及合计历史各自最多 8,388,608 个标量采样。超出上限或不受支持的图在渲染前报错。结果含输入和包标识、DSP 摘要、帧数、补偿及不可变的 float64le `output`。输出帧 n 对应呈现帧 n−compensationFrames。数值错误返回 `status: "partial"`、失败位置及此前完整帧。输入错误的节点为 null。渲染独立于 Production 混音和设备自动化。 [约束项目](../../../../examples/sdk/serial-delay.ostfp) 和 [可读的图形](../../../../examples/sdk/serial-delay.dsp.json)
 
 <a id="record-a-packaged-equality-observation"></a>
 ### 记录包装平等观察
@@ -375,6 +385,7 @@ drive 将输入振幅乘以 0 至 64 的系数。ceiling 限制处理后信号�
 | `serial-dsp-hard-clip` | `serial-hard-clip.v1` | 移动 DSP 1.0.0, 1.1.0 | 单独渲染静态硬削波，或将其与增益和延迟串联。 |
 | `serial-dsp-tanh` | `serial-tanh.v1` | 移动 DSP 1.0.0, 1.1.0 | 使用静态 tanh 饱和器渲染，并将湿声与原始信号混合。 |
 | `serial-dsp-biquad` | `serial-biquad.v1` | Portable DSP 1.0.0, 1.1.0 | 按归一化系数和各声道独立的历史状态渲染固定二阶滤波器。 |
+| `serial-dsp-inline-fir` | `serial-inline-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 使用共享的内联卷积核和各声道独立的历史执行 FIR 直接卷积。 |
 | `observed-equality` | `equality-observation.v1` | 可再生性 1.0.0 | 在固定 OSTFP 上写一个独立的存储比特或 JSON 值平等观察。 |
 
 <a id="selecting-a-declared-offer"></a>
@@ -581,7 +592,7 @@ Python 拒绝未支持的 Buffer 出口商 `SDK.INVALID_ARGUMENT`它从来不接
 | `expandLite` | 对所选 Lite/Core 版本的准确时间/默认/ID 扩展。 |
 | `collapseToLite` | 明确的项目和损失报告,数据超越Lite子组。 |
 | `interpretExpression` | 评估一个笔记速度地图在得分时钟。返回与评估项目相关的实施报告,包括贡献线条和未解决的冲突。 |
-| `renderPortableDsp` | 从复位状态开始，以图的采样率对传入的单声道或立体声 float64le 帧串联应用固定增益、整数延迟、硬削波、tanh 饱和和二阶滤波。 |
+| `renderPortableDsp` | 从复位状态开始按图的采样率串联处理单声道或立体声 float64le 帧。支持固定增益、整数延迟、硬削波、tanh 饱和、二阶滤波和内联 FIR。 |
 | `submitGeneration` | Fixed Generation Exchange 1.1 提交检查和供应商检查点 APIs 承认,重新播放和取消工作,并发布候选人。主机提供验证的运输和发电机。 |
 | `recordObservation` | 作者为无条件固定 1.0.0 索赔与本地资源链接的原生测量比特保存和 JSON 等级观察。 |
 

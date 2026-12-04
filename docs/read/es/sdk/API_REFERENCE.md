@@ -295,7 +295,9 @@ El límite de byte se aplica antes de la selección de formato. Una entrada que 
 <a id="render-a-serial-portable-dsp-graph"></a>
 ### Render un gráfico portátil DSP
 
-`renderPortableDspSerial(project, graphId, inputF64le, options)` (Async) y `render_portable_dsp_serial(project, graph_id, input_f64le, options)` ejecutar un gráfico explicitamente elegido del compañero activo Portable DSP 1.0.0 o 1.1.0. Cada llamada comienza con reset, activado y inadecuado. suministro interleaved float64 pequeños bajos, la exacta `sampleRateHz`Una o dos `channels`y el boolean `includeTail`. El grafo tiene una entrada principal. Conecta en serie ganancia fija, retardo entero, recorte duro, saturación tanh y biquads. Suministra muestras decodificadas a la frecuencia del grafo.
+`renderPortableDspSerial(project, graphId, inputF64le, options)` · `render_portable_dsp_serial(project, graph_id, input_f64le, options)`
+
+Ejecutan el grafo seleccionado en el documento complementario Portable DSP 1.0.0 o 1.1.0 activo. Cada llamada comienza con el estado reiniciado, activo y sin bypass. Suministra PCM float64 entrelazado en orden little-endian, el `sampleRateHz` exacto, uno o dos `channels` y el booleano `includeTail`. El grafo usa una entrada principal y admite en serie ganancia fija, retardo entero, recorte duro, tanh, biquad y FIR en línea.
 
 `algorithm: "hard-clip"` · `drive` · `ceiling` · `mix`
 
@@ -315,7 +317,15 @@ Filtra el PCM decodificado con cinco coeficientes normalizados finitos. Los polo
 
 [Respuesta al impulso](../../../guides/es/audio.md#biquad) · [OSTFP](../../../../examples/sdk/serial-biquad.ostfp) · [JSON del grafo](../../../../examples/sdk/serial-biquad.dsp.json) · [JavaScript](../../../../examples/sdk/render-biquad.mjs) · [Python](../../../../examples/sdk/render-biquad.py)
 
-`maxFrames` Limita el resultado crudo, incluido el cuello seleccionado. `maxNodeSamples` Los límites de los cuadros × canales × nódulos. `maxDelaySamples` Los anillos de retraso combinados. La entrada, la salida y el almacenamiento total de retrasos se limitan cada uno a 8.388.608 muestras de escala. Un gráfico no soportado o el presupuesto excedido fallan antes de rendir. El resultado incluye las identidades de entrada y archivo, el digesto DSP, los cuentos de marco crudo, la compensación y el inmutable float64le `output`. Coloca el marco n en el marco de presentación n−compensaciónFrames. Los fallos numéricos regresan `status: "partial"`, el marco / canal y nodo fallido (nulo para la entrada), y sólo los cuadros completados. Esta operación hace que el gráfico seleccionado sea independiente de la mezcla de producción o de la automatización del dispositivo. [Proyecto vinculado](../../../../examples/sdk/serial-delay.ostfp) y [gráfico leído](../../../../examples/sdk/serial-delay.dsp.json)
+`kind: "fir"` · `kernel.kind: "inline"` · `kernel.coefficients`
+
+Un filtro de respuesta finita al impulso (FIR) aplica los coeficientes en orden ascendente de retardo y comienza con historial en cero por canal. Suministra entre 1 y 262.144 coeficientes finitos. El kernel es común y cada canal tiene su propio historial. Los kernels de recursos o archivos de audio devuelven `SDK.UNSUPPORTED_FORMAT`. Un array inválido devuelve `SDK.INVALID_STRUCTURE`.
+
+El límite de trabajo cuenta una unidad por coeficiente FIR y muestra de salida, incluida la cola, y una por muestra en los demás nodos. El almacenamiento de retardo incluye una muestra por coeficiente y canal del FIR, incluida la entrada actual. Se acumula directamente con las reglas float64 de redondeo y subnormales.
+
+[Respuesta al impulso FIR](../../../guides/es/audio.md#inline-fir) · [OSTFP](../../../../examples/sdk/serial-inline-fir.ostfp) · [JSON del grafo](../../../../examples/sdk/serial-inline-fir.dsp.json) · [JavaScript](../../../../examples/sdk/render-inline-fir.mjs) · [Python](../../../../examples/sdk/render-inline-fir.py)
+
+`maxFrames` limita las tramas de salida con la cola. `maxNodeSamples` limita tramas × canales × suma del trabajo de cada nodo. `maxDelaySamples` limita el historial total de retardo y FIR. La entrada, la salida y ese historial están limitados a 8.388.608 muestras cada uno. Se rechazan antes de procesar los grafos incompatibles y los excesos de presupuesto. El resultado incluye las identidades de entrada y archivo, el hash DSP, los recuentos de tramas, la compensación y `output` float64le inmutable. La trama de salida n se presenta en n−compensationFrames. Un error numérico devuelve `status: "partial"`, el lugar del fallo y solo las tramas completas. El nodo es null si falla la entrada. El grafo se procesa independientemente de la mezcla de Production y la automatización. [Proyecto vinculado](../../../../examples/sdk/serial-delay.ostfp) y [gráfico leído](../../../../examples/sdk/serial-delay.dsp.json)
 
 <a id="record-a-packaged-equality-observation"></a>
 ### Recuerda un paquete de observación de igualdad
@@ -375,6 +385,7 @@ Las siguientes ofertas cada uno lleva una reivindicación limitada autodeclarada
 | `serial-dsp-hard-clip` | `serial-hard-clip.v1` | DSP portátil 1.0.0, 1.1.0 | Renderiza un recorte duro fijo, solo o en serie con ganancia y retardo. |
 | `serial-dsp-tanh` | `serial-tanh.v1` | DSP portátil 1.0.0, 1.1.0 | Procesar con un saturador tanh estático y mezclar la salida con la señal original. |
 | `serial-dsp-biquad` | `serial-biquad.v1` | Portable DSP 1.0.0, 1.1.0 | Aplica un filtro fijo de segundo orden con coeficientes normalizados e historial independiente por canal. |
+| `serial-dsp-inline-fir` | `serial-inline-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Aplica convolución FIR directa con un kernel en línea compartido e historial independiente por canal. |
 | `observed-equality` | `equality-observation.v1` | Reproducibilidad 1.0.0 | Escribe una observación independiente de los bajos almacenados o la igualdad de valor JSON en un OSTFP fijo. |
 
 <a id="selecting-a-declared-offer"></a>
@@ -581,7 +592,7 @@ La tabla describe el trabajo observable disponible en TypeScript y Python. Los g
 | `expandLite` | Exacta extensión de tiempo/default/ID para las versiones Lite/Core seleccionadas. |
 | `collapseToLite` | Explicar los informes de proyección y pérdida para los datos más allá del subset Lite. |
 | `interpretExpression` | Evalua una nota-vélabilidad que se mapeó en el reloj de puntuación. Retorna un informe de ejecución vinculado al proyecto evaluado, incluyendo las líneas contribuyentes y los conflictos no resueltos. |
-| `renderPortableDsp` | Desde el estado inicial, aplica en serie ganancia fija, retardo entero, recorte duro, saturación tanh y filtrado biquad a tramas mono o estéreo float64le a la frecuencia del grafo. |
+| `renderPortableDsp` | Procesa tramas mono o estéreo float64le a la frecuencia del grafo desde el estado inicial. Admite ganancia fija, retardo entero, recorte duro, tanh, biquad y FIR en línea. |
 | `submitGeneration` | Fixed Generation Exchange 1.1 Submit inspección y proveedor punto de verificación APIs admitir, replay y cancelar empleos y publicar candidatos. El alojador proporciona transporte autenticado y el generador. |
 | `recordObservation` | Los autores tienen observaciones nativas de conservación de byte y equivalencia JSON para reclamaciones 1.0.0 fixas incondicionales con vinculaciones de recursos locales. |
 

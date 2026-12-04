@@ -310,7 +310,7 @@ The byte limit applies before format selection. An input beginning with the two 
 
 ### Render a serial Portable DSP graph
 
-`renderPortableDspSerial(project, graphId, inputF64le, options)` (async) and `render_portable_dsp_serial(project, graph_id, input_f64le, options)` execute an explicitly chosen graph from the active Portable DSP 1.0.0 or 1.1.0 companion. Each call starts at reset, enabled and unbypassed. Supply interleaved float64 little-endian bytes, the exact `sampleRateHz`, one or two `channels`, and boolean `includeTail`. The graph has one main input. Connect static gain, integer delay, hard-clip and tanh saturators, and biquad nodes in series. The caller supplies decoded frames at the graph rate.
+`renderPortableDspSerial(project, graphId, inputF64le, options)` (async) and `render_portable_dsp_serial(project, graph_id, input_f64le, options)` execute an explicitly chosen graph from the active Portable DSP 1.0.0 or 1.1.0 companion. Each call starts at reset, enabled and unbypassed. Supply interleaved float64 little-endian bytes, the exact `sampleRateHz`, one or two `channels`, and boolean `includeTail`. The graph has one main input. Connect static gain, integer delay, hard-clip and tanh saturators, biquad and inline FIR nodes in series. The caller supplies decoded frames at the graph rate.
 
 `algorithm: "hard-clip"` · `drive` · `ceiling` · `mix`
 
@@ -330,7 +330,15 @@ Use a biquad to filter decoded PCM with a fixed set of normalized coefficients. 
 
 [Impulse response](../docs/guides/en/audio.md#biquad) · [OSTFP](../examples/sdk/serial-biquad.ostfp) · [Graph JSON](../examples/sdk/serial-biquad.dsp.json) · [JavaScript](../examples/sdk/render-biquad.mjs) · [Python](../examples/sdk/render-biquad.py)
 
-`maxFrames` bounds the raw result including the selected tail. `maxNodeSamples` bounds frames × channels × nodes. `maxDelaySamples` bounds the combined delay rings. Input, output and total delay storage are each limited to 8,388,608 scalar samples. An unsupported graph or exceeded budget fails before rendering. The result includes input and archive identities, DSP digest, raw frame counts, compensation and the immutable float64le `output`. Place raw frame n at presentation frame n−compensationFrames. Numerical failure returns `status: "partial"`, the failing frame/channel and node (null for input), and only the completed frames. This operation renders the selected graph independently of Production mixing or device automation. [Bound project](../examples/sdk/serial-delay.ostfp) and [readable graph](../examples/sdk/serial-delay.dsp.json)
+`kind: "fir"` · `kernel.kind: "inline"` · `kernel.coefficients`
+
+A finite impulse response (FIR) filter applies the inline coefficient array in ascending lag order, starting each channel with zero input history. Supply 1 to 262,144 finite coefficients. The kernel is shared across channels and the histories remain separate. Resource and audio-asset kernels report `SDK.UNSUPPORTED_FORMAT` in the serial renderer. An invalid inline array reports `SDK.INVALID_STRUCTURE`.
+
+The work budget counts one unit per FIR tap per output sample, including the tail, and one unit per sample at every other node. The delay storage budget includes one sample per tap per channel of each FIR, including the current input slot. The renderer accumulates directly with the declared float64 rounding and subnormal rules.
+
+[FIR impulse response](../docs/guides/en/audio.md#inline-fir) · [OSTFP](../examples/sdk/serial-inline-fir.ostfp) · [Graph JSON](../examples/sdk/serial-inline-fir.dsp.json) · [JavaScript](../examples/sdk/render-inline-fir.mjs) · [Python](../examples/sdk/render-inline-fir.py)
+
+`maxFrames` bounds the raw result including the selected tail. `maxNodeSamples` bounds frames × channels × the sum of per-node work units. `maxDelaySamples` bounds combined delay rings and FIR history. Input, output and that combined history storage are each limited to 8,388,608 scalar samples. An unsupported graph or exceeded budget fails before rendering. The result includes input and archive identities, DSP digest, raw frame counts, compensation and the immutable float64le `output`. Place raw frame n at presentation frame n−compensationFrames. Numerical failure returns `status: "partial"`, the failing frame/channel and node (null for input), and only the completed frames. This operation renders the selected graph independently of Production mixing or device automation. [Bound project](../examples/sdk/serial-delay.ostfp) and [readable graph](../examples/sdk/serial-delay.dsp.json)
 
 ### Record a packaged equality observation
 
@@ -383,6 +391,7 @@ The following offers each carry one self-declared bounded claim. The feature IDs
 | `serial-dsp-hard-clip` | `serial-hard-clip.v1` | Portable DSP 1.0.0, 1.1.0 | Render a static hard clip, alone or in series with gain and delay. |
 | `serial-dsp-tanh` | `serial-tanh.v1` | Portable DSP 1.0.0, 1.1.0 | Render a static tanh saturator and mix its wet output with the original signal. |
 | `serial-dsp-biquad` | `serial-biquad.v1` | Portable DSP 1.0.0, 1.1.0 | Render a static second-order filter with normalized coefficients and separate channel history. |
+| `serial-dsp-inline-fir` | `serial-inline-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Render direct FIR convolution with a shared inline kernel and separate channel history. |
 | `observed-equality` | `equality-observation.v1` | Reproducibility 1.0.0 | Write an independent observation of stored bytes or JSON value equality on a fixed OSTFP. |
 
 ## Selecting a declared offer
@@ -579,7 +588,7 @@ The table describes the observable work available in TypeScript and Python. The 
 | `expandLite` | Exact timing/default/ID expansion for the selected Lite/Core versions. |
 | `collapseToLite` | Explicit projection and loss reports for data beyond the Lite subset. |
 | `interpretExpression` | Evaluates one note-velocity mapping on the Score clock. Returns an implementation report bound to the evaluated project, including contributing lanes and unresolved conflicts. |
-| `renderPortableDsp` | From reset, render static gain, integer delay, hard clipping, tanh saturation or biquad filtering in series on the supplied mono or stereo float64le frames at the graph rate. |
+| `renderPortableDsp` | From reset, render static gain, integer delay, hard clipping, tanh saturation, biquad filtering or inline FIR convolution in series on the supplied mono or stereo float64le frames at the graph rate. |
 | `submitGeneration` | Fixed Generation Exchange 1.1 Submit inspection and provider checkpoint APIs admit, replay and cancel jobs and publish candidates. The host supplies authenticated transport and the generator. |
 | `recordObservation` | Authors native measured byte-preservation and JSON-equivalence observations for unconditional fixed 1.0.0 claims with local resource bindings. |
 

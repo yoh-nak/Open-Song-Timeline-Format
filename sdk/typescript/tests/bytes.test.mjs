@@ -199,8 +199,10 @@ async function rebindTestCompanion(fixed, doc, limits, role = "expression") {
   const manifest = JSON.parse(Buffer.from(fixed.readMember("manifest.json").copyBytes()));
   const descriptor = manifest.documents.find(row => row.role === role);
   descriptor.sha256 = (await member.identify()).sha256;
+  const companions = [...manifest.documents, ...manifest.assets].map(({path}) =>
+    [path, path === descriptor.path ? member : fixed.readMember(path)]);
   const zip = writeStoredOstfp(fixed.scorePath, fixed.readMember("mimetype"), capture(manifest), fixed.score.original,
-    [[descriptor.path, member]], limits);
+    companions, limits);
   return sdk.inspectOstfp(zip.copyBytes(), limits);
 }
 
@@ -1168,6 +1170,7 @@ test("SDK declares its bounded standalone Lite offer in a fresh profile", () => 
     ["serial-dsp-hard-clip", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["serial-dsp-tanh", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["serial-dsp-biquad", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
+    ["serial-dsp-inline-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["wave-pcm-comparison", "reproducibility", "read", "OSTF-Reproducibility", ["1.0.0"]],
     ["observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ["1.0.0"]],
   ];
@@ -6068,6 +6071,68 @@ test("inspects full-width extensible integer PCM and rejects incompatible descri
   const unassigned = Buffer.from(stereoPcm24);
   unassigned.writeUInt32LE(0, 40);
   assert.deepEqual(inspect(unassigned), expected);
+});
+
+test("serial inline FIR preserves tap order, channel history and execution bounds", async () => {
+  const root = new URL("../../../", import.meta.url);
+  const fixture = JSON.parse(await readFile(new URL("sdk/fixtures/serial-inline-fir.json", root)));
+  const limits = {maxArchiveBytes: 65536, maxExpandedBytes: 65536, maxMembers: 8};
+  const project = await sdk.inspectOstfp(await readFile(new URL(fixture.project, root)), limits);
+  const embedded = Buffer.from(project.readMember("dsp.json").copyBytes());
+  assert.deepEqual(embedded, await readFile(new URL("examples/sdk/serial-inline-fir.dsp.json", root)));
+  const template = JSON.parse(embedded);
+  const f64 = values => {
+    const bytes = Buffer.alloc(values.length * 8);
+    values.forEach((value, i) => bytes.writeDoubleLE(value === "max-finite" ? Number.MAX_VALUE : value, i * 8));
+    return bytes;
+  };
+  for (const variant of fixture.cases) {
+    const doc = structuredClone(template);
+    const graph = doc.graphs[0];
+    const {channels, kernel} = variant;
+    graph.channels = graph.inputs[0].channels = graph.nodes[0].channels = channels;
+    graph.nodes[0].kernel.coefficients = kernel;
+    graph.tailFrames = variant.tailFrames ?? 0;
+    const fixed = variant === fixture.cases[0] ? project : await rebindTestCompanion(project, doc, limits, "dsp");
+    const maxFrames = variant.input.length / channels + graph.tailFrames;
+    const options = {channels, sampleRateHz: 48000, includeTail: graph.tailFrames > 0,
+      maxFrames, maxNodeSamples: maxFrames * channels * kernel.length, maxDelaySamples: channels * kernel.length};
+    const input = f64(variant.input);
+    const render = (source, bounds = options) => sdk.renderPortableDspSerial(source, fixture.graph, input, bounds);
+    if (variant.error) {
+      await assert.rejects(render(fixed), errorCode(variant.error), variant.name);
+      continue;
+    }
+    const draft = await sdk.migrateOstfpToNativeDraft(fixed.original.copyBytes(), limits);
+    const candidate = await sdk.migrateDraftOstfpToCandidate(draft.output.copyBytes(), limits);
+    const current = await sdk.inspectNativeOstfpCandidate(candidate.output.copyBytes(), limits);
+    for (const key of ["maxFrames", "maxNodeSamples", "maxDelaySamples"]) {
+      await assert.rejects(render(current, {...options, [key]: options[key] - 1}), errorCode("SDK.RESOURCE_LIMIT"), key);
+    }
+    for (const edition of [fixed, current, current]) {
+      const result = await render(edition);
+      assert.equal(result.status, variant.failure ? "partial" : "complete", variant.name);
+      assert.equal(result.completedFrames, variant.output.length / channels, variant.name);
+      assert.deepEqual(result.failure, variant.failure ?? null, variant.name);
+      assert.deepEqual(Buffer.from(result.output.copyBytes()), f64(variant.output), variant.name);
+    }
+  }
+  const externalLimits = {maxArchiveBytes: 200000, maxExpandedBytes: 200000, maxMembers: 10};
+  const basis = new URL("reference/ostf-5.4.0/examples/04-portable-dsp.ostfp", root);
+  const external = await sdk.inspectOstfp(await readFile(basis), externalLimits);
+  const doc = JSON.parse(Buffer.from(external.readMember("dsp.json").copyBytes()));
+  const graph = structuredClone(template.graphs[0]);
+  doc.graphs.push(graph);
+  for (const kernel of [
+    {kind: "resource", resourceId: "two-tap-coefficients", coefficientCount: 2},
+    {kind: "audioAsset", assetId: "source-audio", startFrame: 0, frameCount: 2, channelMapping: "mono-shared"},
+  ]) {
+    graph.nodes[0].kernel = kernel;
+    const modified = await rebindTestCompanion(external, doc, externalLimits, "dsp");
+    await assert.rejects(sdk.renderPortableDspSerial(modified, fixture.graph, f64([1]), {
+      channels: 1, sampleRateHz: 48000, includeTail: false, maxFrames: 1, maxNodeSamples: 3, maxDelaySamples: 3,
+    }), error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /inline FIR kernel/.test(error.message));
+  }
 });
 
 test("serial biquad follows ordered float64 arithmetic and preserves complete frames", async () => {

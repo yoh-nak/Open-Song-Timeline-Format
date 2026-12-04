@@ -99,6 +99,16 @@ El SDK de desarrollo ofrece `serial-dsp-biquad`. El grafo requiere cinco coefici
 
 Una cadena de ganancia `0.5` → biquad → retardo de una trama desplaza el inicio de la respuesta una trama. El caso de prueba usa cinco tramas de cola para incluir el retardo. Para siete tramas mono se necesitan límites de `7` tramas, `21` muestras de nodo y `1` muestra de retardo. [JSON](../../../sdk/fixtures/serial-biquad.json)
 
+<a name="inline-fir"></a>
+
+## Aplica una respuesta al impulso de tres coeficientes
+
+![Un impulso seguido de dos tramas en cero produce los tres coeficientes en orden.](../../images/workshop/inline-fir-impulse.svg)
+
+Envía al grafo `fir` una muestra mono de amplitud `1` a 48 kHz. El grafo guarda `[0.5, 0.25, -0.125]` en `kernel.coefficients`. Con `includeTail`, las dos tramas con entrada cero muestran los tres coeficientes en la salida. El ejemplo usa límites de trabajo de `9` e historial de `3`.
+
+[OSTFP](../../../examples/sdk/serial-inline-fir.ostfp) · [JSON del grafo](../../../examples/sdk/serial-inline-fir.dsp.json) · [JavaScript](../../../examples/sdk/render-inline-fir.mjs) · [Python](../../../examples/sdk/render-inline-fir.py)
+
 <a name="pitch"></a>
 
 ## Afinar una sola nota de un acorde grabado

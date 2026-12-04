@@ -99,6 +99,16 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 ゲイン `0.5` → 2次フィルター → 1フレームのディレイとつなぐと、応答の始まりが1フレーム後ろにずれます。検証データはディレイ分を含めてテールを5フレームにしています。モノラル7フレームの処理には、フレーム上限 `7`、ノードのサンプル数上限 `21`、ディレイのサンプル数上限 `1` が必要です。 [JSON](../../../sdk/fixtures/serial-biquad.json)
 
+<a name="inline-fir"></a>
+
+## 3タップのインパルス応答を確かめる
+
+![1フレームのインパルスと2フレームのゼロ入力に対し、3つの係数が順番に出力されます。](../../images/workshop/inline-fir-impulse.svg)
+
+`fir` グラフに48 kHzのモノラルで振幅 `1` のサンプルを1つ送ります。グラフの `kernel.coefficients` に `[0.5, 0.25, -0.125]` が入っています。`includeTail` でゼロ入力の2フレームを処理すると、3つの係数が出力に現れます。例では処理量の上限を `9`、履歴の上限を `3` にしています。
+
+[OSTFP](../../../examples/sdk/serial-inline-fir.ostfp) · [グラフJSON](../../../examples/sdk/serial-inline-fir.dsp.json) · [JavaScript](../../../examples/sdk/render-inline-fir.mjs) · [Python](../../../examples/sdk/render-inline-fir.py)
+
 <a name="pitch"></a>
 
 ## 和音の中の1音だけを移調する

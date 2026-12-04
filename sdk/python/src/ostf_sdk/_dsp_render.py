@@ -94,6 +94,22 @@ class _Biquad:
         return output
 
 
+@dataclass(frozen=True)
+class _Fir:
+    coefficients: list[float]
+
+    def process(self, value, sample_index, channels, ring):
+        cursor = sample_index % len(ring)
+        ring[cursor] = value
+        output = 0.0
+        for coefficient in self.coefficients:
+            output = _normalized(output + _normalized(coefficient * ring[cursor]))
+            cursor -= channels
+            if cursor < 0:
+                cursor += len(ring)
+        return output
+
+
 def _in_range(value, maximum):
     return type(value) in (int, float) and 0 <= value <= maximum
 
@@ -140,8 +156,24 @@ def _order_stages(graph, channels, main_id, max_delay_samples):
             if not (abs(a2) < 1 and inside):
                 _invalid("Unstable normalized biquad denominator.")
             stages[key] = (key, _Biquad(coefficients, [(0.0, 0.0, 0.0, 0.0)] * channels), 0)
+        elif node.get("kind") == "fir":
+            _fields_only(node, ("id", "kind", "channels", "kernel"))
+            kernel = _row(node.get("kernel"))
+            if kernel.get("kind") in ("resource", "audioAsset"):
+                _unsupported("Expected an inline FIR kernel.")
+            _fields_only(kernel, ("kind", "coefficients"))
+            coefficients = kernel.get("coefficients")
+            if (kernel.get("kind") != "inline" or not isinstance(coefficients, list) or
+                not 1 <= len(coefficients) <= 262144 or
+                any(type(value) not in (int, float) or not math.isfinite(value) for value in coefficients)):
+                _invalid("Invalid inline FIR coefficients.")
+            length = len(coefficients) * channels
+            if length > max_delay_samples - delay_samples:
+                raise SdkError("SDK.RESOURCE_LIMIT", "FIR history exceeds the sample budget.")
+            delay_samples += length
+            stages[key] = (key, _Fir(coefficients), length)
         else:
-            _unsupported("Expected a static gain, delay, saturator or biquad node.")
+            _unsupported("Expected a static gain, delay, saturator, biquad or inline FIR node.")
     if not stages:
         _invalid("A graph requires at least one node.")
     incoming = {}
@@ -224,7 +256,9 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
         _invalid("Invalid raw output alignment or tail.")
     frames = input_frames + (int(graph["tailFrames"]) if tail else 0)
     stages = _order_stages(graph, channels, _id(ports[0].get("id")), min(max_delay, _BUFFER_SAMPLES))
-    if frames > maximum or frames * channels > _BUFFER_SAMPLES or frames * channels * len(stages) > max_work:
+    work_per_sample = sum(len(operation.coefficients) if isinstance(operation, _Fir) else 1
+                          for _, operation, _ in stages)
+    if frames > maximum or frames * channels > _BUFFER_SAMPLES or frames * channels * work_per_sample > max_work:
         raise SdkError("SDK.RESOURCE_LIMIT", "DSP invocation exceeds its frame or node-sample budget.")
     samples = source.copy_bytes()
     output = bytearray(frames * channels * 8)
@@ -243,6 +277,8 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
                     value = operation.process(value)
                 elif isinstance(operation, _Biquad):
                     value = operation.process(value, channel)
+                elif isinstance(operation, _Fir):
+                    value = operation.process(value, sample_index, channels, ring)
                 elif operation is not None:
                     value *= operation
                 else:

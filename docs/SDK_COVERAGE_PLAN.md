@@ -22,6 +22,8 @@ The development builds of the JavaScript and Python SDKs render static tanh satu
 
 The TypeScript/JavaScript and Python development SDKs render static normalized biquads in serial Portable DSP 1.0.0 and 1.1.0 graphs. The shared impulse, stereo, subnormal and numerical-failure checks compare exact float64 output in both editions. [Impulse response](guides/en/audio.md#biquad) · [API](../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)
 
+The same serial renderers support FIR convolution with a shared inline kernel in both profiles. Shared fixtures check exact float64 output, ordered taps, interleaved channel histories and exact budget boundaries. [FIR impulse response](guides/en/audio.md#inline-fir) · [Test vectors](../sdk/fixtures/serial-inline-fir.json)
+
 ## AI connection for OSTF clients
 
 The [AI connection draft](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) defines authorization, scoped submission, disconnection, cancellation and reconnection for DAWs and extensions. TypeScript/JavaScript and Python provide the manager and a Generation Exchange 1.1 adapter for an inspected Submit. A write-ahead journal and a read-only provider lookup support recovery after restarting the client. Both bindings check authorization before reading and again before returning the receipt. The JavaScript SQLite example verifies a fresh grant, revocation, and provider, score scope and requester isolation over loopback HTTP. Live provider authentication and native DAW integration remain open. [API and example](../sdk/API_REFERENCE.md#resume-an-ai-job-after-restarting-the-client)

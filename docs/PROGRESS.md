@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 直列グラフでインラインFIRを処理する
+
+developの7168ea47から、Portable DSP 1.0.0と1.1.0の直列グラフで、インライン係数のFIRを適用できるようにした。WindowsでTypeScriptのビルド、JavaScriptの64件、Pythonの57件、両方の実行例、API索引の検証が通過した。インパルス、ステレオの履歴、タップ順、非正規化数、テール、数値エラー、処理量と履歴の上限を確認した。既存の素材付きOSTFPで外部リソースとオーディオ素材のカーネルを指定すると、未対応の診断が返ることも確認した。インストール済み配布物の試験はCIで確認する。 [4言語の図解](guides/ja/audio.md#inline-fir) · [共通検証データ](../sdk/fixtures/serial-inline-fir.json)
+
+2cbbca00のWindows・macOS配布では、インストールしたSDKの2次フィルター試験まで通過した。Ubuntu配布では既存の翻訳検証が残る。次は `sdk/portable-dsp` に、OSTFプロジェクトなしで使える固定係数FIRを追加し、同じインパルスとステレオの共通入力を使ってC++のFloat32出力を検証する。正式リリースは保留。 [配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47432957286)
+
 ## 独立版Portable DSPでも安定限界付近の係数を扱う
 
 developの2cbbca00から、C++単体とTypeScript／Pythonグラフ処理で、単位円付近の丸め誤差を避ける分母判定をそろえた。WindowsでC++とC ABIの試験7件、インストール済みライブラリを使う独立C試験1件、Pythonのctypes試験4件が通過した。境界の極を拒否し、すぐ内側の係数でインパルス応答を得ることを確認した。 [4言語ガイド](../sdk/portable-dsp/README.md#apply-a-normalized-biquad-to-a-float32-stream)
