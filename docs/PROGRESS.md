@@ -8,6 +8,8 @@ developのa2e67643から、開始フレームとフレーム数の指定をCLI�
 
 次はこの範囲読込を使い、波形プレビュー用に区間ごとのピークを取得する。再試験は `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain` と `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。外部AIアプリやリモート接続は未検証。正式リリースは保留。
 
+cb7749a6のUbuntu CIで独立サンプルとMCPの範囲指定試験が通過した。次の波形プレビュー用に、4095から5フレームを2フレームずつ区切ったピークの期待値をローカルの `artifacts/portable-dsp-wav-inspection-reference/envelope-reference.json` に用意した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47259809478)
+
 ## WAVの解析・ゲイン結果にMCPの出力スキーマを追加
 
 developのa3a4695fから、MCPのツール一覧に解析とゲインの成功結果のスキーマを追加した。Windowsの独立クライアントで実際の応答を照合し、範囲外の解析値と構造が不正なゲイン結果をスキーマが拒否することも確認した。次は既存の全フレーム測定に加え、指定フレーム範囲を測定できるようにする。
