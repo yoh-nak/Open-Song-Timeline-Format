@@ -6,7 +6,7 @@
 
 developのf197724cから、CLIの `--include-window-peak-frames` とローカルJSON・stdio MCPの `includeWindowPeakFrames` を追加した。区間ごとに、ファイル先頭基準でチャンネル別の最初のピーク位置を返す。無音チャンネルは `null`。Windowsで独立参照、独立CTest 2件、MCP試験と4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#find-each-channels-peak-frame-within-a-window)
 
-ゲイン処理前後の連携試験を含むf197724cのUbuntu CIが通過した。次はピーク位置検査のUbuntu CIを確認し、片チャンネルのピーク前後をステレオで切り出して、そのチャンネルだけをモノラルで書き出すMCP連携例を検証する。正式リリースは保留。 [ゲイン連携試験のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47310439659/job/144964107758)
+ピーク位置の検査を含むdevelopの6fff8d3cでUbuntu CIが通過した。次は `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` で、片チャンネルのピーク前後を切り出し、そのチャンネルだけをモノラルで書き出す。WindowsのローカルJSONで右のピークがフレーム7、出力PCMが `[0, -16384, 0]` と確認した。参照は `artifacts/wav-gain-1796352668/wav-right-peak-excerpt-8jbskv8s/reference.json`。外部AIクライアントとの接続は未検証。正式リリースは保留。 [ピーク位置のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47310971895/job/144965926534)
 
 ## ゲイン処理前後のPCM16端点を区間ごとに比較する
 
