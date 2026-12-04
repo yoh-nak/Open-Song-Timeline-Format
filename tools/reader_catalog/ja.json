@@ -1,4 +1,10 @@
 {
+  ". A stereo input returns": "を返します。ステレオのWAVを入力した場合は",
+  ". The command uses a new destination and returns": "を返します。出力先には未使用のファイル名を指定します。ステレオ出力がRIFFヘッダーの上限を超える場合は",
+  "Join two mono WAV files as stereo": "モノラルWAV 2本をステレオに組み立てる",
+  "The command returns the output sample rate, channel count and frame count. Different input rates or frame counts return": "出力のサンプルレート、チャンネル数、フレーム数を返します。入力のサンプルレートまたはフレーム数が異なる場合は",
+  "Use two mono PCM16 WAV files with the same sample rate and frame count. The first input becomes the left channel and the second becomes the right. The output copies each sample to its channel and keeps the original timing.": "同じサンプルレートとフレーム数のモノラルPCM16 WAVを2本使います。1本目を左、2本目を右に配置します。サンプル値と再生位置を保ったまま、対応するチャンネルにコピーします。",
+  "if the stereo result exceeds a RIFF header limit.": "を返します。",
   "over MCP. The result includes the generated WAV file name and the selected channel in": "に渡します。結果には出力ファイル名と選択したチャンネルが含まれます。チャンネル名のフィールドは",
   ". A mono input returns": "を返します。モノラルを入力した場合は",
   "Export one channel of a stereo WAV": "ステレオWAVの片側を取り出す",

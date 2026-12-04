@@ -476,6 +476,24 @@ En el adaptador JSON local, envía `describe_channel_selection` para consultar e
 
 Pasa los mismos argumentos a `portable_dsp_wav_select_channel` por MCP. La respuesta contiene el nombre del WAV generado y el canal seleccionado en `audioResult.sourceChannel`.
 
+<a id="join-two-mono-wav-files-as-stereo"></a>
+### Combinar dos WAV mono en un archivo estéreo
+
+Usa dos WAV PCM16 mono con la misma frecuencia de muestreo y el mismo número de fotogramas. La primera entrada pasa al canal izquierdo y la segunda al derecho. Cada muestra se copia a su canal y conserva su posición temporal.
+
+```sh
+./example-build/portable_dsp_wav_gain --join-stereo left.wav right.wav stereo.wav
+./example-build/portable_dsp_wav_gain --describe-stereo-join
+```
+
+```text
+left.wav       8192   -8192
+right.wav     -4096    1024
+stereo.wav    (8192, -4096)   (-8192, 1024)
+```
+
+El comando devuelve la frecuencia de muestreo, el número de canales y el número de fotogramas. Si las entradas tienen frecuencias de muestreo o longitudes distintas, devuelve `incompatible_waves`. Una entrada estéreo devuelve `unsupported_wave`. El comando usa un destino nuevo y devuelve `output_limit` si el resultado estéreo excede un límite del encabezado RIFF.
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### Medir el desplazamiento de CC de un WAV
 

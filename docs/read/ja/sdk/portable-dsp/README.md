@@ -476,6 +476,24 @@ right.wav      -4096            1024
 
 MCPでも同じ引数を `portable_dsp_wav_select_channel` に渡します。結果には出力ファイル名と選択したチャンネルが含まれます。チャンネル名のフィールドは `audioResult.sourceChannel`.
 
+<a id="join-two-mono-wav-files-as-stereo"></a>
+### モノラルWAV 2本をステレオに組み立てる
+
+同じサンプルレートとフレーム数のモノラルPCM16 WAVを2本使います。1本目を左、2本目を右に配置します。サンプル値と再生位置を保ったまま、対応するチャンネルにコピーします。
+
+```sh
+./example-build/portable_dsp_wav_gain --join-stereo left.wav right.wav stereo.wav
+./example-build/portable_dsp_wav_gain --describe-stereo-join
+```
+
+```text
+left.wav       8192   -8192
+right.wav     -4096    1024
+stereo.wav    (8192, -4096)   (-8192, 1024)
+```
+
+出力のサンプルレート、チャンネル数、フレーム数を返します。入力のサンプルレートまたはフレーム数が異なる場合は `incompatible_waves`を返します。ステレオのWAVを入力した場合は `unsupported_wave`を返します。出力先には未使用のファイル名を指定します。ステレオ出力がRIFFヘッダーの上限を超える場合は `output_limit` を返します。
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### WAVのDCオフセットを測る
 

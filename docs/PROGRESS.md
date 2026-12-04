@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立CLIでモノラルWAV 2本をステレオに組み立てる
+
+developの245a1b80から、`--join-stereo` と `--describe-stereo-join` を追加した。同じサンプルレートとフレーム数のモノラルPCM16 WAV 2本を受け取り、1本目を左、2本目を右に配置して新規ファイルに書き出す。 [4言語ガイド](../sdk/portable-dsp/README.md#join-two-mono-wav-files-as-stereo)
+
+Windowsで4,103フレームの参照PCM `b769647e02fa4116cda37034df15472fea11d3feb4769a7f80ccc82361672cbb` と一致した。サンプルレートと長さの不一致、RIFFヘッダー上限、上書きの拒否も照合した。独立CTest 2件、既存MCP試験、4言語ガイド生成が通過した。次はUbuntuで確認し、ローカルJSONとMCPに2本の入力を渡す対応を追加する。正式リリースは保留。
+
 ## ローカルJSONとMCPでステレオWAVの片側を取り出す
 
 developの9ce5bdb1から、ローカルJSONの `describe_channel_selection` と `selectChannel`、MCPの `portable_dsp_wav_select_channel` を追加した。Windowsの独立CTestとMCPのstdio試験で、左右の出力PCM、選択チャンネル、実測ピークと無効な選択の拒否を確認した。既存の左右のサンプル図を4言語のガイドに引き継ぎ、JSONの実行例を追加した。 [片側チャンネルの書き出し](../sdk/portable-dsp/README.md#export-one-channel-of-a-stereo-wav)

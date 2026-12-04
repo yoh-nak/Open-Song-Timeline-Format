@@ -898,6 +898,57 @@ def check_channel_selection(tool, root):
         assert not rejected.exists()
 
 
+def check_stereo_join(tool, root):
+    descriptor = json.loads(subprocess.check_output([tool, "--describe-stereo-join"]))
+    assert descriptor["operation"] == "joinStereo" and descriptor["resultVersion"] == 1
+    assert descriptor["audio"]["channels"] == [1] and descriptor["outputAudio"]["channels"] == [2]
+
+    def write_mono(name, rate, samples):
+        path = root / name
+        with wave.open(str(path), "wb") as audio:
+            audio.setparams((1, 2, rate, 0, "NONE", "not compressed"))
+            audio.writeframes(struct.pack(f"<{len(samples)}h", *samples))
+        return path
+
+    left_samples = (-32768, 1, 8192, 2000) * 1025 + (1500, -5, 17)
+    right_samples = (32767, -7, -2000, -4096) * 1025 + (-1600, 8, -23)
+    left = write_mono("結合-左.wav", 48000, left_samples)
+    right = write_mono("結合-右.wav", 48000, right_samples)
+    originals = (left.read_bytes(), right.read_bytes())
+    output = root / "結合.wav"
+    result = json.loads(subprocess.check_output([tool, "--join-stereo", left, right, output]))
+    assert result == {
+        "operation": "joinStereo", "resultVersion": 1, "sampleRateHz": 48000, "channels": 2, "frames": 4103,
+    }
+    with wave.open(str(output), "rb") as audio:
+        assert audio.getparams()[:4] == (2, 2, 48000, 4103)
+        pcm = audio.readframes(4103)
+        assert list(struct.iter_unpack("<hh", pcm)) == list(zip(left_samples, right_samples))
+    output_bytes = output.read_bytes()
+    for destination in (output, left, right):
+        denied = subprocess.run([tool, "--json-errors", "--join-stereo", left, right, destination], capture_output=True)
+        assert denied.returncode == 1 and json.loads(denied.stderr)["code"] == "output_open"
+    assert (left.read_bytes(), right.read_bytes()) == originals and output.read_bytes() == output_bytes
+
+    wrong_rate = write_mono("join-wrong-rate.wav", 44100, right_samples)
+    short = write_mono("join-short.wav", 48000, right_samples[:-1])
+    high_rate = write_mono("join-high-rate.wav", 1 << 30, (0,))
+    refused = root / "join-refused.wav"
+    for first, second, code in (
+        (left, wrong_rate, "incompatible_waves"), (left, short, "incompatible_waves"),
+        (left, output, "unsupported_wave"), (high_rate, high_rate, "output_limit"),
+    ):
+        denied = subprocess.run([tool, "--json-errors", "--join-stereo", first, second, refused], capture_output=True)
+        assert denied.returncode == 1 and json.loads(denied.stderr)["code"] == code
+        assert not refused.exists()
+    empty = write_mono("join-empty-mono.wav", 48000, ())
+    empty_output = root / "join-empty-stereo.wav"
+    result = json.loads(subprocess.check_output([tool, "--join-stereo", empty, empty, empty_output]))
+    assert result["frames"] == 0
+    with wave.open(str(empty_output), "rb") as audio:
+        assert audio.getparams()[:4] == (2, 2, 48000, 0)
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
@@ -914,3 +965,4 @@ if __name__ == "__main__":
         check_dc_removal(sys.argv[1], root)
         check_trim(sys.argv[1], root)
         check_channel_selection(sys.argv[1], root)
+        check_stereo_join(sys.argv[1], root)

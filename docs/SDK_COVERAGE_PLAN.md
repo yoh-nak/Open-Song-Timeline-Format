@@ -425,6 +425,8 @@ A DAW can check a replacement recording before attaching it to a song. Select on
 
 独立CLIはステレオPCM16 WAVの左または右を選んでモノラルWAVを生成できる。WindowsとUbuntuで参照PCM、空入力、上書き拒否を照合した。ローカルJSONとMCPでも利用でき、両OSで左右の出力を確認した。 [片側チャンネルの書き出し](../sdk/portable-dsp/README.md#export-one-channel-of-a-stereo-wav)
 
+独立CLIはサンプルレートと長さのそろったモノラルPCM16 WAVをステレオに組み立てられる。Windowsで左右の順序、参照PCM、不一致と上書きの拒否を照合した。 [ステレオの組み立て](../sdk/portable-dsp/README.md#join-two-mono-wav-files-as-stereo)
+
 MCPではWAVの解析とゲインの成功結果に出力スキーマが付く。Windowsの独立クライアントで処理結果との一致を確認した。
 
 CLAPの任意サンプルはインストール済みPortable DSPと公式CLAP 1.2.7ヘッダーを使い、ステレオFloat32のゲインをフレーム単位で変更する。Windowsでテストホストが `.clap` をロードし、別出力とインプレースの結果、CLAP状態拡張で保存したゲインの別インスタンスへの復元を確認した。実DAWでの検証、VST3とAUへの接続は後続工程。 [CLAPサンプル](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect) · [状態の保存](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)

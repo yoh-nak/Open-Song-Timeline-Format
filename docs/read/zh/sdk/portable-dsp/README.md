@@ -476,6 +476,24 @@ right.wav      -4096            1024
 
 通过 MCP 将相同的参数传给 `portable_dsp_wav_select_channel` 。结果包含生成的 WAV 文件名，所选声道记录在 `audioResult.sourceChannel`.
 
+<a id="join-two-mono-wav-files-as-stereo"></a>
+### 将两个单声道 WAV 合并为立体声
+
+使用两个采样率和帧数相同的单声道 PCM16 WAV。第一路输入成为左声道，第二路成为右声道。输出将每个采样值复制到其对应的声道并保留原来的时间位置。
+
+```sh
+./example-build/portable_dsp_wav_gain --join-stereo left.wav right.wav stereo.wav
+./example-build/portable_dsp_wav_gain --describe-stereo-join
+```
+
+```text
+left.wav       8192   -8192
+right.wav     -4096    1024
+stereo.wav    (8192, -4096)   (-8192, 1024)
+```
+
+命令返回输出的采样率、声道数和帧数。若输入采样率或帧数不同，则返回 `incompatible_waves`。若输入为立体声，则返回 `unsupported_wave`。该命令使用新的输出文件名，并在立体声输出超出 RIFF 文件头限制时返回 `output_limit` 。
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### 测量 WAV 的直流偏移
 

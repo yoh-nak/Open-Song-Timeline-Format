@@ -75,6 +75,7 @@ constexpr auto normalization_operation = "normalize";
 constexpr auto fade_operation = "fade";
 constexpr auto downmix_operation = "downmix";
 constexpr auto select_channel_operation = "selectChannel";
+constexpr auto join_stereo_operation = "joinStereo";
 constexpr auto dc_removal_operation = "removeDcOffset";
 constexpr auto trim_operation = "trim";
 constexpr auto frame_range_parameters =
@@ -145,6 +146,14 @@ void describe_channel_selection() {
               << R"(,"audio":{"container":"riff-wave","encoding":"pcm-s16le","channels":[2]})"
               << R"(,"outputAudio":{"container":"riff-wave","encoding":"pcm-s16le","channels":[1]})"
               << R"(,"parameters":{"sourceChannel":{"type":"string","enum":["left","right"]}}})" << '\n';
+}
+
+void describe_stereo_join() {
+    std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << join_stereo_operation
+              << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
+              << R"(,"audio":{"container":"riff-wave","encoding":"pcm-s16le","channels":[1]})"
+              << R"(,"outputAudio":{"container":"riff-wave","encoding":"pcm-s16le","channels":[2]},"parameters":{}})"
+              << '\n';
 }
 
 void describe_dc_removal() {
@@ -537,6 +546,43 @@ void write_stereo_as_mono(std::ifstream& input, const Wave& wave, const std::fil
     std::cout << "}\n";
 }
 
+void join_stereo(std::ifstream& left, std::ifstream& right, const std::filesystem::path& destination) {
+    const auto left_wave = inspect_wave(left);
+    const auto right_wave = inspect_wave(right);
+    if (left_wave.channels != 1 || right_wave.channels != 1) {
+        throw WaveError{"unsupported_wave", "Expected two mono 16-bit integer PCM inputs."};
+    }
+    if (left_wave.rate != right_wave.rate || left_wave.data_size != right_wave.data_size) {
+        throw WaveError{"incompatible_waves", "Both mono inputs need the same sample rate and frame count."};
+    }
+    constexpr auto riff_limit = std::numeric_limits<std::uint32_t>::max();
+    if (left_wave.rate > riff_limit / 4 || left_wave.data_size > (riff_limit - 36) / 2) {
+        throw WaveError{"output_limit", "The stereo output exceeds a RIFF WAVE header limit."};
+    }
+    const Wave stereo{2, left_wave.rate, left_wave.data_size * 2};
+    const auto frames = write_new_wave(destination, [&](std::FILE* output) {
+        write_wave_header(output, stereo);
+        std::array<Byte, 4096 * 2> left_block{}, right_block{};
+        std::array<Byte, 4096 * 4> stereo_block{};
+        for (std::size_t remaining = left_wave.data_size; remaining > 0;) {
+            const auto size = std::min(remaining, left_block.size());
+            read_exact(left, left_block.data(), size);
+            read_exact(right, right_block.data(), size);
+            for (std::size_t frame = 0; frame < size / 2; ++frame) {
+                std::memcpy(stereo_block.data() + 4 * frame, left_block.data() + 2 * frame, 2);
+                std::memcpy(stereo_block.data() + 4 * frame + 2, right_block.data() + 2 * frame, 2);
+            }
+            write_exact(output, stereo_block.data(), size * 2);
+            remaining -= size;
+        }
+        return stereo.data_size / 4;
+    });
+    std::cout.imbue(std::locale::classic());
+    std::cout << "{\"operation\":\"" << join_stereo_operation << "\",\"resultVersion\":" << result_version
+              << ",\"sampleRateHz\":" << stereo.rate << ",\"channels\":" << stereo.channels
+              << ",\"frames\":" << frames << "}\n";
+}
+
 void remove_dc_offset(std::ifstream& input, const Wave& wave, const std::filesystem::path& destination) {
     const auto frames = wave.data_size / (2 * wave.channels);
     std::array<std::int64_t, 2> source_sums{};
@@ -650,6 +696,8 @@ int wmain(int argc, wchar_t** argv) {
     constexpr auto describe_downmix_option = L"--describe-downmix";
     constexpr auto select_channel_option = L"--select-channel";
     constexpr auto describe_channel_selection_option = L"--describe-channel-selection";
+    constexpr auto join_stereo_option = L"--join-stereo";
+    constexpr auto describe_stereo_join_option = L"--describe-stereo-join";
     constexpr auto left_channel = L"left";
     constexpr auto right_channel = L"right";
     constexpr auto dc_removal_option = L"--remove-dc-offset";
@@ -675,6 +723,8 @@ int main(int argc, char** argv) {
     constexpr auto describe_downmix_option = "--describe-downmix";
     constexpr auto select_channel_option = "--select-channel";
     constexpr auto describe_channel_selection_option = "--describe-channel-selection";
+    constexpr auto join_stereo_option = "--join-stereo";
+    constexpr auto describe_stereo_join_option = "--describe-stereo-join";
     constexpr auto left_channel = "left";
     constexpr auto right_channel = "right";
     constexpr auto dc_removal_option = "--remove-dc-offset";
@@ -717,6 +767,10 @@ int main(int argc, char** argv) {
         describe_channel_selection();
         return 0;
     }
+    if (argc == 2 && std::basic_string_view<Char>(argv[1]) == describe_stereo_join_option) {
+        describe_stereo_join();
+        return 0;
+    }
     if (argc == 2 && std::basic_string_view<Char>(argv[1]) == describe_dc_removal_option) {
         describe_dc_removal();
         return 0;
@@ -731,6 +785,7 @@ int main(int argc, char** argv) {
     const bool fade = argc > 1 && std::basic_string_view<Char>(argv[1]) == fade_option;
     const bool downmix = argc > 1 && std::basic_string_view<Char>(argv[1]) == downmix_option;
     const bool select_channel = argc > 1 && std::basic_string_view<Char>(argv[1]) == select_channel_option;
+    const bool join = argc > 1 && std::basic_string_view<Char>(argv[1]) == join_stereo_option;
     const bool dc_removal = argc > 1 && std::basic_string_view<Char>(argv[1]) == dc_removal_option;
     const bool trim = argc > 1 && std::basic_string_view<Char>(argv[1]) == trim_option;
     const bool include_dc_offset = inspect && argc >= 4 && std::basic_string_view<Char>(argv[argc - 1]) == dc_offset_option;
@@ -738,8 +793,8 @@ int main(int argc, char** argv) {
     const bool windowed = inspect && end >= 5 && std::basic_string_view<Char>(argv[end - 2]) == window_option;
     const auto positional = end - (windowed ? 2 : 0);
     if ((inspect && positional != 3 && positional != 5) || ((extract || fade) && argc != 6) ||
-        ((normalize || trim || select_channel) && argc != 5) ||
-        (!inspect && !extract && !normalize && !fade && !trim && !select_channel && argc != 4)) {
+        ((normalize || trim || select_channel || join) && argc != 5) ||
+        (!inspect && !extract && !normalize && !fade && !trim && !select_channel && !join && argc != 4)) {
         report_error(json_errors, {"usage", "Usage: portable_dsp_wav_gain [--json-errors] INPUT.wav OUTPUT.wav LINEAR_GAIN\n"
                                              "       portable_dsp_wav_gain [--json-errors] --inspect INPUT.wav [START_FRAME FRAME_COUNT]\n"
                                              "            [--frames-per-window COUNT] [--include-dc-offset]\n"
@@ -748,12 +803,19 @@ int main(int argc, char** argv) {
                                              "       portable_dsp_wav_gain [--json-errors] --fade INPUT.wav OUTPUT.wav IN_FRAMES OUT_FRAMES\n"
                                              "       portable_dsp_wav_gain [--json-errors] --downmix INPUT.wav OUTPUT.wav\n"
                                              "       portable_dsp_wav_gain [--json-errors] --select-channel INPUT.wav OUTPUT.wav left|right\n"
+                                             "       portable_dsp_wav_gain [--json-errors] --join-stereo LEFT.wav RIGHT.wav OUTPUT.wav\n"
                                              "       portable_dsp_wav_gain [--json-errors] --remove-dc-offset INPUT.wav OUTPUT.wav\n"
                                              "       portable_dsp_wav_gain [--json-errors] --trim INPUT.wav OUTPUT.wav THRESHOLD\n"
-                                             "       portable_dsp_wav_gain --describe | --describe-inspection | --describe-extraction | --describe-normalization | --describe-fade | --describe-downmix | --describe-channel-selection | --describe-dc-removal | --describe-trim"});
+                                             "       portable_dsp_wav_gain --describe | --describe-inspection | --describe-extraction | --describe-normalization | --describe-fade | --describe-downmix | --describe-channel-selection | --describe-stereo-join | --describe-dc-removal | --describe-trim"});
         return 2;
     }
     try {
+        if (join) {
+            auto left = open_wave(argv[2]);
+            auto right = open_wave(argv[3]);
+            join_stereo(left, right, argv[4]);
+            return 0;
+        }
         if (trim) {
             const auto threshold = parse_unit_amplitude(
                 argv[4], "invalid_threshold", "Expected a finite linear threshold from 0 to 1.");

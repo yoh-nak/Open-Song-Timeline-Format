@@ -452,6 +452,23 @@ For the local JSON adapter, send `describe_channel_selection` to read the input 
 
 Pass the same arguments to `portable_dsp_wav_select_channel` over MCP. The result includes the generated WAV file name and the selected channel in `audioResult.sourceChannel`.
 
+### Join two mono WAV files as stereo
+
+Use two mono PCM16 WAV files with the same sample rate and frame count. The first input becomes the left channel and the second becomes the right. The output copies each sample to its channel and keeps the original timing.
+
+```sh
+./example-build/portable_dsp_wav_gain --join-stereo left.wav right.wav stereo.wav
+./example-build/portable_dsp_wav_gain --describe-stereo-join
+```
+
+```text
+left.wav       8192   -8192
+right.wav     -4096    1024
+stereo.wav    (8192, -4096)   (-8192, 1024)
+```
+
+The command returns the output sample rate, channel count and frame count. Different input rates or frame counts return `incompatible_waves`. A stereo input returns `unsupported_wave`. The command uses a new destination and returns `output_limit` if the stereo result exceeds a RIFF header limit.
+
 ### Measure DC offset in a WAV
 
 DC offset is the signed mean amplitude for each channel. Use it to check how far a signal is shifted away from zero. For PCM16, the inspection divides the sum of the samples by the frame count and by 32768.

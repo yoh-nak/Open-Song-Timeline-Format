@@ -1,4 +1,10 @@
 {
+  ". A stereo input returns": ". Una entrada estéreo devuelve",
+  ". The command uses a new destination and returns": ". El comando usa un destino nuevo y devuelve",
+  "Join two mono WAV files as stereo": "Combinar dos WAV mono en un archivo estéreo",
+  "The command returns the output sample rate, channel count and frame count. Different input rates or frame counts return": "El comando devuelve la frecuencia de muestreo, el número de canales y el número de fotogramas. Si las entradas tienen frecuencias de muestreo o longitudes distintas, devuelve",
+  "Use two mono PCM16 WAV files with the same sample rate and frame count. The first input becomes the left channel and the second becomes the right. The output copies each sample to its channel and keeps the original timing.": "Usa dos WAV PCM16 mono con la misma frecuencia de muestreo y el mismo número de fotogramas. La primera entrada pasa al canal izquierdo y la segunda al derecho. Cada muestra se copia a su canal y conserva su posición temporal.",
+  "if the stereo result exceeds a RIFF header limit.": "si el resultado estéreo excede un límite del encabezado RIFF.",
   "over MCP. The result includes the generated WAV file name and the selected channel in": "por MCP. La respuesta contiene el nombre del WAV generado y el canal seleccionado en",
   ". A mono input returns": ". Una entrada mono devuelve",
   "Export one channel of a stereo WAV": "Exportar un canal de un WAV estéreo",
