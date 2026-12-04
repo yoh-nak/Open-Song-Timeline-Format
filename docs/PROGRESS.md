@@ -6,7 +6,9 @@
 
 developの2c46aa2cから、無音追加で返ったファイル名とフレーム情報を切り出しへ渡す実行例を4言語のガイドに追加した。Windowsで全言語の例を実行し、元のPCMと音声形式が一致した。独立MCP試験では、無音追加後の7フレームのうち、開始フレーム2から元の4フレームが返ることを確認した。 [無音追加と切り出しの実行例](../sdk/portable-dsp/README.md#recover-the-original-frames-after-adding-silence)
 
-次はUbuntuで実行例の流れを検証する。次の極性反転に向けて、左右と両方を反転した独立参照PCMをローカルの `artifacts/wav-polarity-reference-f21fd9yh/reference.json` に用意した。実際のAIクライアントとの接続は未検証。正式リリースは保留。
+187165a1のUbuntu CIでも、無音追加から切り出しまでの独立MCP試験が通過した。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントとの接続は未検証。正式リリースは保留。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47284807292/job/144878797329)
+
+次は `sdk/portable-dsp/examples/standalone/wav_gain.cpp` にPCM16の極性反転を追加する。左・右・両方を反転した4,103フレームの参照PCMと、負の最大振幅−32,768を反転したときの飽和数をローカルの `artifacts/wav-polarity-reference-f21fd9yh/reference.json` に記録した。
 
 ## ローカルJSONとMCPでWAVに無音を追加する
 

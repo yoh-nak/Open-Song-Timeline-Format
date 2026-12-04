@@ -435,7 +435,7 @@ A DAW can check a replacement recording before attaching it to a song. Select on
 
 独立CLIはPCM16 WAVの先頭と末尾に指定フレーム数の無音を追加できる。WindowsとUbuntuでPCM、元のフレームの開始位置、空入力と上限の拒否を照合した。ローカルJSONとMCPでも利用でき、両OSで追加結果のフレーム情報から元のPCMを取り出せることを確認した。 [WAVへの無音追加](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)
 
-無音追加で返った開始位置と長さを使って、元の音声に含まれていた無音も保持して切り出せる。Windowsの独立MCP試験で切り出しのフレーム情報と元のPCMの一致を確認した。 [MCPの実行例](../sdk/portable-dsp/README.md#recover-the-original-frames-after-adding-silence)
+無音追加で返った開始位置と長さを使って、元の音声に含まれていた無音も保持して切り出せる。WindowsとUbuntuの独立MCP試験で切り出しのフレーム情報と元のPCMの一致を確認した。 [MCPの実行例](../sdk/portable-dsp/README.md#recover-the-original-frames-after-adding-silence)
 
 MCPではWAVの解析とゲインの成功結果に出力スキーマが付く。Windowsの独立クライアントで処理結果との一致を確認した。
 
