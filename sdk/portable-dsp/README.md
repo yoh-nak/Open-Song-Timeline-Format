@@ -863,6 +863,29 @@ The following local JSON request asks for both peaks and RMS. Use the same argum
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":3,"includeMidSidePeak":true,"includeMidSideRms":true}}
 ```
 
+#### Measure Mid and Side peaks across successive windows
+
+Request Mid and Side peaks for each window to see how stereo content changes over time. The windows start at the selected first frame. If fewer frames remain than the requested width, the last window reports its actual length.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 5 5 --frames-per-window 2 --include-mid-side-window-peaks
+```
+
+```text
+Frames in the file   Left samples   Right samples    Mid peak    Side peak
+5–6                  8192, 0         8192, 0           0.25        0
+7–8                  4096, 0        -4096, 0           0           0.125
+9                       1                0             1/65536     1/65536
+```
+
+The optional midSidePeak field inside each window gives its largest absolute Mid and Side amplitudes before PCM16 rounding. It is null for a mono window. An empty range returns an empty windows array.
+
+For local JSON or MCP inspection, enable includeMidSideWindowPeaks and set framesPerWindow to a positive integer.
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":5,"frameCount":5,"framesPerWindow":2,"includeMidSideWindowPeaks":true}}
+```
+
 #### Find the first frame of each Mid and Side peak
 
 Read the frame positions when you need to open a short excerpt around a peak. Frame zero is the first frame of the file, including when the inspection starts later. Equal nonzero peaks of either sign report the earliest frame.

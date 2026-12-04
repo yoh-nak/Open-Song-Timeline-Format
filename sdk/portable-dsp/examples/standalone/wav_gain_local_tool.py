@@ -18,6 +18,7 @@ INSPECTION_FLAGS = {
     "includeMidSideRms": ("--include-mid-side-rms", "Measure stereo half-sum and half-difference RMS before rounding."),
     "includeMidSidePeak": ("--include-mid-side-peak", "Measure stereo half-sum and half-difference peaks before rounding."),
     "includeMidSidePeakFrames": ("--include-mid-side-peak-frames", "Find the first file frame of each nonzero Mid/Side peak."),
+    "includeMidSideWindowPeaks": ("--include-mid-side-window-peaks", "Include Mid/Side peaks in each window. Requires framesPerWindow."),
 }
 
 
@@ -45,6 +46,13 @@ def describe_inspection(descriptor):
     for name, (_, description) in INSPECTION_FLAGS.items():
         if name in parameters:
             schema["properties"][name] = parameters[name] | {"description": description}
+    if "includeMidSideWindowPeaks" in parameters:
+        schema["dependentSchemas"] = {
+            "includeMidSideWindowPeaks": {
+                "if": {"properties": {"includeMidSideWindowPeaks": {"const": True}}},
+                "then": {"required": ["framesPerWindow"]},
+            },
+        }
     tool = {
         "toolVersion": 1,
         "name": "portable_dsp_wav_inspect",
@@ -60,7 +68,8 @@ def describe_inspection(descriptor):
 
 
 def describe_comparison(inspection):
-    schema = inspection["inputSchema"]
+    schema = inspection["inputSchema"].copy()
+    schema.pop("dependentSchemas", None)
     if "maxWindows" not in inspection:
         raise ToolError("incompatible_descriptor")
     properties = {name: field for name, field in schema["properties"].items()

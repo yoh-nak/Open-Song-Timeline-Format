@@ -59,6 +59,7 @@ async def check_protocol(executable, directory):
         assert inspection["inputSchema"]["properties"]["includeMidSideRms"]["default"] is False
         assert inspection["inputSchema"]["properties"]["includeMidSidePeak"]["default"] is False
         assert inspection["inputSchema"]["properties"]["includeMidSidePeakFrames"]["default"] is False
+        assert inspection["inputSchema"]["properties"]["includeMidSideWindowPeaks"]["default"] is False
         inspect_schema = Draft202012Validator(inspection["outputSchema"])
         gain_schema = Draft202012Validator(gain_tool["outputSchema"])
         inspect_schema.check_schema(inspect_schema.schema)
@@ -165,6 +166,24 @@ async def check_protocol(executable, directory):
         assert positions["midSidePeakFrames"] == {"midFrame": 1, "sideFrame": 1}
         assert "midSidePeak" not in positions
         assert not inspect_schema.is_valid(positions | {"midSidePeakFrames": {"midFrame": -1, "sideFrame": 1}})
+        args = {"source": source.name, "includeMidSideWindowPeaks": True}
+        input_schema = Draft202012Validator(inspection["inputSchema"])
+        assert not input_schema.is_valid(args)
+        assert input_schema.is_valid(args | {"includeMidSideWindowPeaks": False})
+        denied = await exchange(process, "tools/call", {"name": inspection["name"], "arguments": args}, 92)
+        assert denied["isError"] and denied["structuredContent"] == {"errorVersion": 1, "code": "invalid_window_size"}
+        args |= {"startFrame": 1, "frameCount": 3, "framesPerWindow": 2}
+        input_schema.validate(args)
+        windowed = await exchange(process, "tools/call", {"name": inspection["name"], "arguments": args}, 93)
+        assert not windowed.get("isError")
+        result = windowed["structuredContent"]
+        inspect_schema.validate(result)
+        assert result["windows"] == [
+            {"startFrame": 1, "frames": 2, "peakLinear": [0.5, 0],
+             "midSidePeak": {"midLinear": 0.25, "sideLinear": 0.25}},
+            {"startFrame": 3, "frames": 1, "peakLinear": [0, 0],
+             "midSidePeak": {"midLinear": 0, "sideLinear": 0}},
+        ]
         ranged = await exchange(process, "tools/call", {
             "name": inspection["name"], "arguments": {"source": source.name, "startFrame": 1, "frameCount": 2},
         }, 9)
@@ -245,6 +264,7 @@ async def check_protocol(executable, directory):
         assert "includeMidSideRms" not in compare_tool["inputSchema"]["properties"]
         assert "includeMidSidePeak" not in compare_tool["inputSchema"]["properties"]
         assert "includeMidSidePeakFrames" not in compare_tool["inputSchema"]["properties"]
+        assert "includeMidSideWindowPeaks" not in compare_tool["inputSchema"]["properties"]
         compare_schema = Draft202012Validator(compare_tool["outputSchema"])
         compare_schema.check_schema(compare_schema.schema)
         captured_files = set(directory.iterdir())

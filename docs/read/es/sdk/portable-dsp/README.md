@@ -903,6 +903,30 @@ La siguiente solicitud JSON local pide los picos y el RMS. Usa los mismos argume
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":3,"includeMidSidePeak":true,"includeMidSideRms":true}}
 ```
 
+<a id="measure-mid-and-side-peaks-across-successive-windows"></a>
+#### Medir los picos de Mid y Side en ventanas sucesivas
+
+Solicita los picos de Mid y Side de cada ventana para ver cómo cambia el contenido estéreo con el tiempo. Las ventanas comienzan en la primera trama seleccionada. Si quedan menos tramas que el ancho solicitado, la última ventana indica su longitud real.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 5 5 --frames-per-window 2 --include-mid-side-window-peaks
+```
+
+```text
+Frames in the file   Left samples   Right samples    Mid peak    Side peak
+5–6                  8192, 0         8192, 0           0.25        0
+7–8                  4096, 0        -4096, 0           0           0.125
+9                       1                0             1/65536     1/65536
+```
+
+El campo opcional midSidePeak de cada ventana indica las mayores amplitudes absolutas de Mid y Side antes del redondeo a PCM16. En una ventana mono devuelve null. Un intervalo vacío devuelve un array windows vacío.
+
+Para la inspección por JSON local o MCP, activa includeMidSideWindowPeaks y asigna un entero positivo a framesPerWindow.
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":5,"frameCount":5,"framesPerWindow":2,"includeMidSideWindowPeaks":true}}
+```
+
 <a id="find-the-first-frame-of-each-mid-and-side-peak"></a>
 #### Encontrar la primera trama de cada pico de Mid y Side
 

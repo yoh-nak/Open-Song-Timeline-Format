@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 区間ごとのMid/Sideピークを測る
+
+developの0e85cb1dから、CLIの `--include-mid-side-window-peaks` とローカルJSON・stdio MCPの `includeMidSideWindowPeaks` を追加した。正の区間幅を指定すると、区間ごとにPCM16へ丸める前のMid/Sideピークを返す。モノラル区間は `null`、空範囲は区間なし。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-mid-and-side-peaks-across-successive-windows)
+
+Windowsで独立参照の途中開始・短い最終区間・空範囲の値を照合した。独立CTest 2件、MCP試験、4言語ガイド例の実行と生成チェックが通過した。次はUbuntuの独立ジョブを確認し、MCPでSideピークが強い区間から正確な位置と切り出し範囲を求める手順を検証する。正式リリースは保留。
+
 ## ピーク位置の前後を切り出す
 
 developの5b7c688eから、MCPでMid/Sideのピーク位置を取得し、その前後1フレームを既存の切り出しツールに渡す例を追加した。6フレームの参照WAVでは、先頭のMidと末尾のSideに対し、ファイル範囲内の `[0, 2)` と `[4, 6)` を切り出した。Windowsで独立MCP試験と4言語の掲載例を実行し、両出力のPCMと原本の保持を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#extract-audio-around-a-mid-or-side-peak)

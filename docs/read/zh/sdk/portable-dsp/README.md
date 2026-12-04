@@ -903,6 +903,30 @@ Peak                              0.25               0.125
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":3,"includeMidSidePeak":true,"includeMidSideRms":true}}
 ```
 
+<a id="measure-mid-and-side-peaks-across-successive-windows"></a>
+#### 测量连续窗口内的 Mid 和 Side 峰值
+
+按窗口获取 Mid 和 Side 峰值，可以查看立体声内容随时间的变化。窗口从所选的首帧开始。若剩余帧数少于指定宽度，最后一个窗口会报告实际长度。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 5 5 --frames-per-window 2 --include-mid-side-window-peaks
+```
+
+```text
+Frames in the file   Left samples   Right samples    Mid peak    Side peak
+5–6                  8192, 0         8192, 0           0.25        0
+7–8                  4096, 0        -4096, 0           0           0.125
+9                       1                0             1/65536     1/65536
+```
+
+每个窗口的可选字段 midSidePeak 表示舍入为 PCM16 之前的 Mid 和 Side 最大绝对振幅。单声道窗口返回 null。空区间返回空的 windows 数组。
+
+使用本地 JSON 或 MCP 检查时，请启用 includeMidSideWindowPeaks，并将 framesPerWindow 设为正整数。
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":5,"frameCount":5,"framesPerWindow":2,"includeMidSideWindowPeaks":true}}
+```
+
 <a id="find-the-first-frame-of-each-mid-and-side-peak"></a>
 #### 查找 Mid 和 Side 峰值首次出现的帧
 

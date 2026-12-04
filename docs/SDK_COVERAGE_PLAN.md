@@ -393,6 +393,8 @@ CLI・ローカルJSON・stdio MCPのWAV検査では、左右の和と差を半�
 
 Mid/Sideの最大絶対振幅もCLI・ローカルJSON・stdio MCPで取得できる。Windowsで独立参照の単発ピーク、フルスケール、半刻み、無音、空範囲を照合した。 [Mid/Sideピーク](../sdk/portable-dsp/README.md#measure-mid-and-side-peaks-in-a-wav)
 
+区間幅を指定する場合は、区間ごとのMid/Sideピークも取得できる。Windowsで途中開始、短い最終区間、空範囲の結果とモノラル区間を検証した。 [区間ごとのMid/Sideピーク](../sdk/portable-dsp/README.md#measure-mid-and-side-peaks-across-successive-windows)
+
 同じ検査で、各ピークが最初に現れるファイル先頭基準のフレーム番号も取得できる。Windowsで選択範囲と絶対位置、同値の扱い、無音の `null` を検証した。 [ピークの位置](../sdk/portable-dsp/README.md#find-the-first-frame-of-each-mid-and-side-peak)
 
 MCPの例では、検査で得た位置の前後をファイル範囲内に収めて切り出す。Windowsで先頭・末尾にあるピークを用いた独立MCP試験と4言語の掲載例を実行した。 [ピークの前後を切り出す](../sdk/portable-dsp/README.md#extract-audio-around-a-mid-or-side-peak)

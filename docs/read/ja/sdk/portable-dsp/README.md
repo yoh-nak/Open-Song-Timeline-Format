@@ -903,6 +903,30 @@ Peak                              0.25               0.125
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":3,"includeMidSidePeak":true,"includeMidSideRms":true}}
 ```
 
+<a id="measure-mid-and-side-peaks-across-successive-windows"></a>
+#### 区間ごとのMid/Sideピークを測る
+
+区間ごとにMidとSideのピークを調べると、ステレオの成分が時間とともにどう変わるか分かります。最初の区間は指定した開始フレームから始まります。残りが指定した区間幅より短い場合、最後の区間には実際のフレーム数が入ります。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 5 5 --frames-per-window 2 --include-mid-side-window-peaks
+```
+
+```text
+Frames in the file   Left samples   Right samples    Mid peak    Side peak
+5–6                  8192, 0         8192, 0           0.25        0
+7–8                  4096, 0        -4096, 0           0           0.125
+9                       1                0             1/65536     1/65536
+```
+
+各区間のオプション項目 midSidePeak は、PCM16へ丸める前のMidとSideそれぞれの最大絶対振幅です。モノラルの区間では null、範囲が空なら windows は空配列です。
+
+ローカルJSONまたはMCPで検査するには、includeMidSideWindowPeaks を有効にして framesPerWindow に正の整数を指定します。
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":5,"frameCount":5,"framesPerWindow":2,"includeMidSideWindowPeaks":true}}
+```
+
 <a id="find-the-first-frame-of-each-mid-and-side-peak"></a>
 #### MidとSideのピークが最初に現れるフレームを調べる
 
