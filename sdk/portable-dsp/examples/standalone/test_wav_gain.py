@@ -284,7 +284,7 @@ def check_local_tool(tool, root, descriptor):
     assert compare_tool["inputSchema"]["properties"]["includeWindowDcOffset"]["default"] is False
     assert compare_tool["inputSchema"]["properties"]["includeWindowRms"]["default"] is False
     assert compare_tool["inputSchema"]["properties"]["includeWindowPcm16Limits"]["default"] is False
-    assert "includeWindowPeakFrames" not in compare_tool["inputSchema"]["properties"]
+    assert compare_tool["inputSchema"]["properties"]["includeWindowPeakFrames"]["default"] is False
     inputs = {"before": "limits.wav", "after": destination, "framesPerWindow": 1}
     compared = request({"method": "compare", "arguments": inputs})
     assert compared["windows"] == [{
@@ -312,6 +312,11 @@ def check_local_tool(tool, root, descriptor):
         "beforePcm16Limits": zero, "afterPcm16Limits": zero, "pcm16LimitsDelta": zero,
     }]
     request({"method": "compare", "arguments": inputs | {"includeWindowPcm16Limits": 1}}, "invalid_request")
+    frames = request({"method": "compare", "arguments": inputs | {"includeWindowPeakFrames": True}})
+    assert frames["windows"] == [compared["windows"][0] | {
+        "beforePeakFrames": [0], "afterPeakFrames": [0], "peakFrameDelta": [0],
+    }]
+    request({"method": "compare", "arguments": inputs | {"includeWindowPeakFrames": 1}}, "invalid_request")
     request({"method": "compare", "arguments": inputs | {"includeRms": 1}}, "invalid_request")
     request({"method": "compare", "arguments": inputs | {"includeDcOffset": True}}, "invalid_request")
     request({"method": "compare", "arguments": inputs | {"after": "../limits.wav"}}, "invalid_audio_name")
@@ -795,7 +800,7 @@ def check_preview_comparison(tool, root, source, original):
     for path, wav in ((before, source), (after, processed)):
         path.write_bytes(subprocess.check_output([
             tool, "--inspect", wav, "4095", "5", "--frames-per-window", "2", "--include-window-rms",
-            "--include-window-dc-offset", "--include-window-pcm16-limits",
+            "--include-window-dc-offset", "--include-window-pcm16-limits", "--include-window-peak-frames",
         ]))
     subprocess.run([*command, window_json, *options, "--include-window-rms"], check=True)
     result = json.loads(window_json.read_bytes())
@@ -830,6 +835,20 @@ def check_preview_comparison(tool, root, source, original):
     invalid = root / "invalid-endpoint-counts.json"
     failed = subprocess.run([*command, invalid, *options, "--include-window-pcm16-limits"], capture_output=True)
     assert failed.returncode == 1 and b"PCM16" in failed.stderr and not invalid.exists()
+    peak_json = root / "window-peak-comparison.json"
+    subprocess.run([*command, peak_json, *options, "--include-window-peak-frames"], check=True)
+    assert json.loads(peak_json.read_bytes())["windows"] == [
+        baseline | {"beforePeakFrames": peaks, "afterPeakFrames": peaks, "peakFrameDelta": change}
+        for baseline, peaks, change in zip(
+            report["windows"], ([4096, 4096], [4097, None], [None, None]),
+            ([0, 0], [0, None], [None, None]), strict=True,
+        )
+    ]
+    malformed["windows"][0]["peakFrames"][0] = 4097
+    after.write_text(json.dumps(malformed), encoding="utf-8")
+    invalid = root / "invalid-peak-frames.json"
+    failed = subprocess.run([*command, invalid, *options, "--include-window-peak-frames"], capture_output=True)
+    assert failed.returncode == 1 and b"in-window peak frame" in failed.stderr and not invalid.exists()
     before.write_bytes(before_bytes)
     after.write_bytes(after_bytes)
     reverse = root / "reverse.json"

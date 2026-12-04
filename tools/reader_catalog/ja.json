@@ -1,4 +1,8 @@
 {
+  "Compare peak frame positions across aligned windows": "対応する区間ごとにピーク位置を比較する",
+  "Each pair is in left, right order. The difference is the after position minus the before position. A silent channel has a null position, and the difference is null whenever either position is null.": "各組の値は左、右の順です。差分は加工後の位置から加工前の位置を引いた値です。無音チャンネルの位置は null になり、前後のどちらかが null のときは差分も null になります。",
+  "Enable includeWindowPeakFrames on a local JSON or MCP comparison request. For saved inspection reports, enable the peak frame option when inspecting both WAVs and when comparing the JSON reports.": "ローカルJSONまたはMCPの比較リクエストで includeWindowPeakFrames を有効にします。検査結果をファイルに保存して比較する場合は、両方のWAVの検査時とJSONの比較時にピーク位置のオプションを有効にします。",
+  "Use the same frame range and window size for both WAVs to see whether a channel's loudest sample moved. The first sample with the largest absolute amplitude wins a tie. Positions are zero-based frame numbers from the beginning of each WAV.": "同じフレーム範囲と区間サイズで2つのWAVを比較し、チャンネル内のピーク位置が変わったかを調べます。振幅の絶対値が最大のサンプルが複数ある場合は、最初のサンプルを採用します。位置は各WAVの先頭を0とするフレーム番号です。",
   "Compare PCM16 limit counts across aligned windows": "対応する区間ごとにPCM16の上下限の件数を比較する",
   "Each window adds beforePcm16Limits, afterPcm16Limits and pcm16LimitsDelta. These endpoint counts describe the samples in the saved files. Use the processing report's clip counts to see how many samples were clipped during a gain operation.": "各区間に beforePcm16Limits、afterPcm16Limits、pcm16LimitsDelta が加わります。上下限の件数は保存済みファイル内のサンプルを数えた値です。ゲイン処理中にクリップしたサンプル数は処理結果のクリップ数で確認できます。",
   "File frames": "ファイル内のフレーム",

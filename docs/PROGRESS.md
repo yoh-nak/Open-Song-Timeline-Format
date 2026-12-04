@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 対応する区間ごとに加工前後のピーク位置を比較する
+
+developのa22d0623から、スタンドアロンの比較JSON、ローカルJSON、stdio MCPにチャンネル別ピーク位置の比較を追加した。加工前後のファイル先頭基準のフレーム番号と符号付き差分を返す。無音側の位置と、その位置を使う差分はnullになる。WindowsでWAV試験と独立MCP試験が通過し、同じ振幅の先着、正負の差分、1フレームの最終区間、両WAVの保持を照合した。4言語の掲載例も実行した。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-peak-frame-positions-across-aligned-windows)
+
+次はUbuntuで比較を確認し、`sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` で、同じ例の左チャンネルの加工前ピーク3、加工後ピーク4を中心とした3フレームの切り出しを検証する。WindowsのローカルJSONではそれぞれ開始2と3のステレオ出力を得て、PCMが `[(0,0),(500,-500),(-500,100)]` と `[(0,500),(500,-500),(0,700)]` に一致した。外部AIクライアントとの接続は未検証。正式リリースは保留。
+
 ## ゲイン処理のクリップ数と保存WAVの上下限サンプルを照合する
 
 developの43a263d5から、ゲイン処理が返すファイル名をMCPの区間比較に直接渡す例を追加した。Windowsの独立MCP試験と4言語の掲載例で、処理中のクリップ2件、出力の上下限サンプル3件、各区間で上限の件数が1件増えることを照合した。独立試験では出力PCM6値と比較前後の両WAVの保持も確認した。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-pcm16-endpoints-by-window-after-applying-gain)

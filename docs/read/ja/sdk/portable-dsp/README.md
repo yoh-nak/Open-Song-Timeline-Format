@@ -339,6 +339,47 @@ Source frames    Before RMS (Left, Right)   After RMS (Left, Right)
 
 最後の区間は1フレームです。その区間で両チャンネルのRMS差分は−0.015625です。
 
+<a id="compare-peak-frame-positions-across-aligned-windows"></a>
+### 対応する区間ごとにピーク位置を比較する
+
+同じフレーム範囲と区間サイズで2つのWAVを比較し、チャンネル内のピーク位置が変わったかを調べます。振幅の絶対値が最大のサンプルが複数ある場合は、最初のサンプルを採用します。位置は各WAVの先頭を0とするフレーム番号です。
+
+```python
+import struct
+import wave
+
+before = [(500, -500), (-500, 100), (0, 0), (0, 0), (100, 100)]
+after = [(0, 500), (500, -500), (0, 700), (0, 0), (100, 0)]
+for name, frames in (("peak-before.wav", before), ("peak-after.wav", after)):
+    with open(name, "xb") as file, wave.open(file, "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(bytes(12) + b"".join(struct.pack("<hh", *frame) for frame in frames))
+```
+
+ローカルJSONまたはMCPの比較リクエストで includeWindowPeakFrames を有効にします。検査結果をファイルに保存して比較する場合は、両方のWAVの検査時とJSONの比較時にピーク位置のオプションを有効にします。
+
+```json
+{"method":"compare","arguments":{"before":"peak-before.wav","after":"peak-after.wav","startFrame":3,"frameCount":5,"framesPerWindow":2,"includeWindowPeakFrames":true}}
+```
+
+```json
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"peak-before.wav","after":"peak-after.wav","startFrame":3,"frameCount":5,"framesPerWindow":2,"includeWindowPeakFrames":true}}
+```
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect peak-before.wav 3 5 --frames-per-window 2 --include-window-peak-frames > before.json
+./example-build/portable_dsp_wav_gain --inspect peak-after.wav 3 5 --frames-per-window 2 --include-window-peak-frames > after.json
+python examples/standalone/wav_preview.py before.json peak-frame-delta.json --compare after.json --format json --include-window-peak-frames
+```
+
+| ファイル内のフレーム | beforePeakFrames | afterPeakFrames | peakFrameDelta |
+| --- | --- | --- | --- |
+| 3–4 | `[3, 3]` | `[4, 3]` | `[1, 0]` |
+| 5–6 | `[null, null]` | `[null, 5]` | `[null, null]` |
+| 7 | `[7, 7]` | `[7, null]` | `[0, null]` |
+
+各組の値は左、右の順です。差分は加工後の位置から加工前の位置を引いた値です。無音チャンネルの位置は null になり、前後のどちらかが null のときは差分も null になります。
+
 <a id="compare-pcm16-limit-counts-across-aligned-windows"></a>
 ### 対応する区間ごとにPCM16の上下限の件数を比較する
 

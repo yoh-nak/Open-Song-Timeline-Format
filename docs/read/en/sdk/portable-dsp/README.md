@@ -325,6 +325,46 @@ Source frames    Before RMS (Left, Right)   After RMS (Left, Right)
 
 The last window contains just one frame. Both channels have an RMS change of −0.015625 in that window.
 
+### Compare peak frame positions across aligned windows
+
+Use the same frame range and window size for both WAVs to see whether a channel's loudest sample moved. The first sample with the largest absolute amplitude wins a tie. Positions are zero-based frame numbers from the beginning of each WAV.
+
+```python
+import struct
+import wave
+
+before = [(500, -500), (-500, 100), (0, 0), (0, 0), (100, 100)]
+after = [(0, 500), (500, -500), (0, 700), (0, 0), (100, 0)]
+for name, frames in (("peak-before.wav", before), ("peak-after.wav", after)):
+    with open(name, "xb") as file, wave.open(file, "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(bytes(12) + b"".join(struct.pack("<hh", *frame) for frame in frames))
+```
+
+Enable includeWindowPeakFrames on a local JSON or MCP comparison request. For saved inspection reports, enable the peak frame option when inspecting both WAVs and when comparing the JSON reports.
+
+```json
+{"method":"compare","arguments":{"before":"peak-before.wav","after":"peak-after.wav","startFrame":3,"frameCount":5,"framesPerWindow":2,"includeWindowPeakFrames":true}}
+```
+
+```json
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"peak-before.wav","after":"peak-after.wav","startFrame":3,"frameCount":5,"framesPerWindow":2,"includeWindowPeakFrames":true}}
+```
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect peak-before.wav 3 5 --frames-per-window 2 --include-window-peak-frames > before.json
+./example-build/portable_dsp_wav_gain --inspect peak-after.wav 3 5 --frames-per-window 2 --include-window-peak-frames > after.json
+python examples/standalone/wav_preview.py before.json peak-frame-delta.json --compare after.json --format json --include-window-peak-frames
+```
+
+| File frames | beforePeakFrames | afterPeakFrames | peakFrameDelta |
+| --- | --- | --- | --- |
+| 3–4 | `[3, 3]` | `[4, 3]` | `[1, 0]` |
+| 5–6 | `[null, null]` | `[null, 5]` | `[null, null]` |
+| 7 | `[7, 7]` | `[7, null]` | `[0, null]` |
+
+Each pair is in left, right order. The difference is the after position minus the before position. A silent channel has a null position, and the difference is null whenever either position is null.
+
 ### Compare PCM16 limit counts across aligned windows
 
 Use this comparison to find where a gain change adds or removes samples at the PCM16 endpoints. Counts are separate for −32768 and 32767 and follow file channel order. The signed difference is the processed count minus the original count.

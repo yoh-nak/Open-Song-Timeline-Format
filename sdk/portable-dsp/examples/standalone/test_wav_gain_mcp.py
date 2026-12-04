@@ -356,7 +356,7 @@ async def check_protocol(executable, directory):
         assert compare_tool["inputSchema"]["properties"]["includeWindowDcOffset"]["default"] is False
         assert compare_tool["inputSchema"]["properties"]["includeWindowRms"]["default"] is False
         assert compare_tool["inputSchema"]["properties"]["includeWindowPcm16Limits"]["default"] is False
-        assert "includeWindowPeakFrames" not in compare_tool["inputSchema"]["properties"]
+        assert compare_tool["inputSchema"]["properties"]["includeWindowPeakFrames"]["default"] is False
         compare_schema = Draft202012Validator(compare_tool["outputSchema"])
         compare_schema.check_schema(compare_schema.schema)
         captured_files = set(directory.iterdir())
@@ -507,6 +507,7 @@ async def check_protocol(executable, directory):
         await check_gain_window_rms(process, directory, gain_tool, compare_tool)
         await check_window_dc_comparison(process, directory, compare_tool)
         await check_window_endpoint_comparison(process, directory, compare_tool)
+        await check_window_peak_frame_comparison(process, directory, compare_tool)
         await check_dc_removal_residual_windows(
             process, directory, tools["portable_dsp_wav_remove_dc_offset"], compare_tool,
         )
@@ -1577,6 +1578,40 @@ async def check_window_endpoint_comparison(process, directory, comparison):
     }, 125)
     assert not empty.get("isError") and empty["structuredContent"]["windows"] == []
     assert all((directory / path).read_bytes() == originals[name] for name, path in inputs.items())
+
+
+async def check_window_peak_frame_comparison(process, directory, comparison):
+    before = [(500, -500), (-500, 100), (0, 0), (0, 0), (100, 100)]
+    after = [(0, 500), (500, -500), (0, 700), (0, 0), (100, 0)]
+    inputs = {}
+    for side, frames in (("before", before), ("after", after)):
+        path = directory / f"peak-frame-{side}.wav"
+        with wave.open(str(path), "wb") as audio:
+            audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+            audio.writeframes(bytes(12) + b"".join(struct.pack("<hh", *frame) for frame in frames))
+        inputs[side] = path.name
+    originals = {name: (directory / name).read_bytes() for name in inputs.values()}
+    options = {"startFrame": 3, "frameCount": 5, "framesPerWindow": 2, "includeWindowPeakFrames": True}
+    validator = Draft202012Validator(comparison["outputSchema"])
+    for request_id, names, expected_before, expected_after, change in (
+        (126, inputs, [[3, 3], [None, None], [7, 7]], [[4, 3], [None, 5], [7, None]], 1),
+        (127, {"before": inputs["after"], "after": inputs["before"]},
+         [[4, 3], [None, 5], [7, None]], [[3, 3], [None, None], [7, 7]], -1),
+    ):
+        reply = await exchange(process, "tools/call", {
+            "name": comparison["name"], "arguments": names | options,
+        }, request_id)
+        assert not reply.get("isError")
+        report = reply["structuredContent"]
+        validator.validate(report)
+        windows = report["windows"]
+        assert [(w["startFrame"], w["frames"]) for w in windows] == [(3, 2), (5, 2), (7, 1)]
+        assert [w["beforePeakFrames"] for w in windows] == expected_before
+        assert [w["afterPeakFrames"] for w in windows] == expected_after
+        assert [w["peakFrameDelta"] for w in windows] == [[change, 0], [None, None], [0, None]]
+        del windows[0]["afterPeakFrames"]
+        assert not validator.is_valid(report)
+    assert all((directory / name).read_bytes() == data for name, data in originals.items())
 
 
 async def check_dc_removal_residual_windows(process, directory, removal, comparison):

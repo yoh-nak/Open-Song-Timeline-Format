@@ -1,4 +1,8 @@
 {
+  "Compare peak frame positions across aligned windows": "比较对齐窗口中的峰值帧位置",
+  "Each pair is in left, right order. The difference is the after position minus the before position. A silent channel has a null position, and the difference is null whenever either position is null.": "每组按左声道、右声道排列。差值等于处理后的位置减去处理前的位置。静音声道的位置为 null，任一位置为 null 时差值也为 null。",
+  "Enable includeWindowPeakFrames on a local JSON or MCP comparison request. For saved inspection reports, enable the peak frame option when inspecting both WAVs and when comparing the JSON reports.": "在本地 JSON 或 MCP 比较请求中启用 includeWindowPeakFrames。若先保存检查报告，请在检查两个 WAV 及比较 JSON 报告时都启用峰值帧选项。",
+  "Use the same frame range and window size for both WAVs to see whether a channel's loudest sample moved. The first sample with the largest absolute amplitude wins a tie. Positions are zero-based frame numbers from the beginning of each WAV.": "对两个 WAV 使用相同的帧范围和窗口大小，查看声道的最大振幅采样是否移动。绝对振幅相同且为最大值时，选择最早的采样。位置是从各 WAV 开头从零计数的帧编号。",
   "Compare PCM16 limit counts across aligned windows": "比较对齐窗口中的 PCM16 边界计数",
   "Each window adds beforePcm16Limits, afterPcm16Limits and pcm16LimitsDelta. These endpoint counts describe the samples in the saved files. Use the processing report's clip counts to see how many samples were clipped during a gain operation.": "每个窗口会增加 beforePcm16Limits、afterPcm16Limits 和 pcm16LimitsDelta。这些边界计数描述已保存文件中的采样。增益处理时有多少采样被削波，可查看处理报告中的削波计数。",
   "File frames": "文件帧",

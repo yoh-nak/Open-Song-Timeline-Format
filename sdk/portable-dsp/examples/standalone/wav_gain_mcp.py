@@ -92,6 +92,17 @@ def output_schema(method, version, channels, max_windows=None, *, input_properti
             window.setdefault("dependentRequired", {}).update({
                 name: [key for key in limit_properties if key != name] for name in limit_properties
             })
+        if "includeWindowPeakFrames" in input_properties:
+            position = {"type": ["integer", "null"], "minimum": 0}
+            frame_properties = {
+                "beforePeakFrames": peaks | {"items": position},
+                "afterPeakFrames": peaks | {"items": position},
+                "peakFrameDelta": peaks | {"items": {"type": ["integer", "null"]}},
+            }
+            window["properties"].update(frame_properties)
+            window.setdefault("dependentRequired", {}).update({
+                name: [key for key in frame_properties if key != name] for name in frame_properties
+            })
         return schema
     if method == "inspect":
         amplitude = {"type": "number", "minimum": 0, "maximum": 1}

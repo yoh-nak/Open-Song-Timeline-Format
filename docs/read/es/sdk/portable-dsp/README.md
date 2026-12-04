@@ -339,6 +339,47 @@ Source frames    Before RMS (Left, Right)   After RMS (Left, Right)
 
 La última ventana contiene una sola trama. El cambio de RMS de ambos canales en esa ventana es −0,015625.
 
+<a id="compare-peak-frame-positions-across-aligned-windows"></a>
+### Comparar las posiciones de los picos en ventanas alineadas
+
+Usa el mismo intervalo de tramas y tamaño de ventana en ambos WAV para ver si se movió la muestra de mayor amplitud de un canal. En caso de empate, se elige la primera muestra con la mayor amplitud absoluta. Las posiciones se cuentan desde la trama cero de cada WAV.
+
+```python
+import struct
+import wave
+
+before = [(500, -500), (-500, 100), (0, 0), (0, 0), (100, 100)]
+after = [(0, 500), (500, -500), (0, 700), (0, 0), (100, 0)]
+for name, frames in (("peak-before.wav", before), ("peak-after.wav", after)):
+    with open(name, "xb") as file, wave.open(file, "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(bytes(12) + b"".join(struct.pack("<hh", *frame) for frame in frames))
+```
+
+Activa includeWindowPeakFrames en una solicitud de comparación mediante JSON local o MCP. Si guardas los informes de inspección, activa la opción de posición del pico al inspeccionar ambos WAV y al comparar los informes JSON.
+
+```json
+{"method":"compare","arguments":{"before":"peak-before.wav","after":"peak-after.wav","startFrame":3,"frameCount":5,"framesPerWindow":2,"includeWindowPeakFrames":true}}
+```
+
+```json
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"peak-before.wav","after":"peak-after.wav","startFrame":3,"frameCount":5,"framesPerWindow":2,"includeWindowPeakFrames":true}}
+```
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect peak-before.wav 3 5 --frames-per-window 2 --include-window-peak-frames > before.json
+./example-build/portable_dsp_wav_gain --inspect peak-after.wav 3 5 --frames-per-window 2 --include-window-peak-frames > after.json
+python examples/standalone/wav_preview.py before.json peak-frame-delta.json --compare after.json --format json --include-window-peak-frames
+```
+
+| Tramas del archivo | beforePeakFrames | afterPeakFrames | peakFrameDelta |
+| --- | --- | --- | --- |
+| 3–4 | `[3, 3]` | `[4, 3]` | `[1, 0]` |
+| 5–6 | `[null, null]` | `[null, 5]` | `[null, null]` |
+| 7 | `[7, 7]` | `[7, null]` | `[0, null]` |
+
+Cada par sigue el orden izquierda, derecha. La diferencia es la posición posterior menos la anterior. Un canal silencioso tiene una posición null y la diferencia es null cuando alguna de las dos posiciones es null.
+
 <a id="compare-pcm16-limit-counts-across-aligned-windows"></a>
 ### Comparar los recuentos de los límites de PCM16 en ventanas alineadas
 

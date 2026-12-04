@@ -125,8 +125,23 @@ def window_pcm16_limits(window, channels):
     return counts
 
 
+def window_peak_frames(window, channels):
+    frames = window.get("peakFrames")
+    if not isinstance(frames, list) or len(frames) != channels:
+        raise ValueError("Expected one peak frame per channel in each comparison window.")
+    start = window["startFrame"]
+    end = start + window["frames"]
+    for frame, peak in zip(frames, window["peakLinear"]):
+        if peak == 0 and frame is None:
+            continue
+        if peak == 0 or type(frame) is not int or not start <= frame < end:
+            raise ValueError("Expected an in-window peak frame for a nonzero peak and null for silence.")
+    return frames
+
+
 def compare_peaks(report, comparison, *, include_rms=False, include_window_rms=False,
-                  include_window_dc_offset=False, include_window_pcm16_limits=False):
+                  include_window_dc_offset=False, include_window_pcm16_limits=False,
+                  include_window_peak_frames=False):
     timeline, original, processed = read_aligned_previews(report, comparison)
     windows = []
     for before_window, after_window in zip(original, processed):
@@ -159,6 +174,17 @@ def compare_peaks(report, comparison, *, include_rms=False, include_window_rms=F
                 "pcm16LimitsDelta": [
                     {key: current[key] - prior[key] for key in PCM16_LIMIT_FIELDS}
                     for prior, current in zip(before_limits, after_limits)
+                ],
+            })
+        if include_window_peak_frames:
+            before_frames = window_peak_frames(before_window, timeline.channels)
+            after_frames = window_peak_frames(after_window, timeline.channels)
+            window.update({
+                "beforePeakFrames": before_frames,
+                "afterPeakFrames": after_frames,
+                "peakFrameDelta": [
+                    current - prior if prior is not None and current is not None else None
+                    for prior, current in zip(before_frames, after_frames)
                 ],
             })
         windows.append(window)
@@ -257,6 +283,7 @@ def main():
     parser.add_argument("--include-window-rms", action="store_true", help="Include per-window RMS differences in JSON")
     parser.add_argument("--include-window-dc-offset", action="store_true", help="Include per-window DC offset differences in JSON")
     parser.add_argument("--include-window-pcm16-limits", action="store_true", help="Include per-window PCM16 limit count differences in JSON")
+    parser.add_argument("--include-window-peak-frames", action="store_true", help="Include per-window peak positions and differences in JSON")
     args = parser.parse_args()
     if args.format == "json" and not args.compare:
         parser.error("--format json requires --compare")
@@ -268,6 +295,8 @@ def main():
         parser.error("--include-window-dc-offset requires --format json")
     if args.include_window_pcm16_limits and args.format != "json":
         parser.error("--include-window-pcm16-limits requires --format json")
+    if args.include_window_peak_frames and args.format != "json":
+        parser.error("--include-window-peak-frames requires --format json")
     try:
         original = json.loads(args.inspection.read_text(encoding="utf-8-sig"))
         comparison = json.loads(args.compare.read_text(encoding="utf-8-sig")) if args.compare else None
@@ -277,7 +306,8 @@ def main():
             compared = compare_peaks(original, comparison, include_rms=args.include_rms,
                                      include_window_rms=args.include_window_rms,
                                      include_window_dc_offset=args.include_window_dc_offset,
-                                     include_window_pcm16_limits=args.include_window_pcm16_limits)
+                                     include_window_pcm16_limits=args.include_window_pcm16_limits,
+                                     include_window_peak_frames=args.include_window_peak_frames)
             result = json.dumps(compared, indent=2, allow_nan=False) + "\n"
         else:
             result = draw_preview(original, comparison=comparison)

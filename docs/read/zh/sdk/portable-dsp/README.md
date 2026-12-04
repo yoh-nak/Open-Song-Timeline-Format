@@ -339,6 +339,47 @@ Source frames    Before RMS (Left, Right)   After RMS (Left, Right)
 
 最后一个窗口仅有一帧。两个声道在该窗口中的 RMS 变化均为 −0.015625。
 
+<a id="compare-peak-frame-positions-across-aligned-windows"></a>
+### 比较对齐窗口中的峰值帧位置
+
+对两个 WAV 使用相同的帧范围和窗口大小，查看声道的最大振幅采样是否移动。绝对振幅相同且为最大值时，选择最早的采样。位置是从各 WAV 开头从零计数的帧编号。
+
+```python
+import struct
+import wave
+
+before = [(500, -500), (-500, 100), (0, 0), (0, 0), (100, 100)]
+after = [(0, 500), (500, -500), (0, 700), (0, 0), (100, 0)]
+for name, frames in (("peak-before.wav", before), ("peak-after.wav", after)):
+    with open(name, "xb") as file, wave.open(file, "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(bytes(12) + b"".join(struct.pack("<hh", *frame) for frame in frames))
+```
+
+在本地 JSON 或 MCP 比较请求中启用 includeWindowPeakFrames。若先保存检查报告，请在检查两个 WAV 及比较 JSON 报告时都启用峰值帧选项。
+
+```json
+{"method":"compare","arguments":{"before":"peak-before.wav","after":"peak-after.wav","startFrame":3,"frameCount":5,"framesPerWindow":2,"includeWindowPeakFrames":true}}
+```
+
+```json
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"peak-before.wav","after":"peak-after.wav","startFrame":3,"frameCount":5,"framesPerWindow":2,"includeWindowPeakFrames":true}}
+```
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect peak-before.wav 3 5 --frames-per-window 2 --include-window-peak-frames > before.json
+./example-build/portable_dsp_wav_gain --inspect peak-after.wav 3 5 --frames-per-window 2 --include-window-peak-frames > after.json
+python examples/standalone/wav_preview.py before.json peak-frame-delta.json --compare after.json --format json --include-window-peak-frames
+```
+
+| 文件帧 | beforePeakFrames | afterPeakFrames | peakFrameDelta |
+| --- | --- | --- | --- |
+| 3–4 | `[3, 3]` | `[4, 3]` | `[1, 0]` |
+| 5–6 | `[null, null]` | `[null, 5]` | `[null, null]` |
+| 7 | `[7, 7]` | `[7, null]` | `[0, null]` |
+
+每组按左声道、右声道排列。差值等于处理后的位置减去处理前的位置。静音声道的位置为 null，任一位置为 null 时差值也为 null。
+
 <a id="compare-pcm16-limit-counts-across-aligned-windows"></a>
 ### 比较对齐窗口中的 PCM16 边界计数
 
