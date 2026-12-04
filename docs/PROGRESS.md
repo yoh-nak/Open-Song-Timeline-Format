@@ -6,7 +6,9 @@
 
 developのfb4c97e3から、WAV加工前後の区間別比較に、−32768と32767に達したチャンネル別の件数と符号付き差分を追加した。スタンドアロンの比較JSON、ローカルJSON、stdio MCPで取得できる。WindowsでWAV試験、独立MCP試験、4言語の掲載例を実行した。途中開始、1フレームの最終区間、上下限の直前の値の除外、両WAVの保持を確認した。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-pcm16-limit-counts-across-aligned-windows)
 
-次はUbuntuで同じ試験を確認し、`sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` のゲイン処理試験で、実際のクリップ数と出力に現れる上下限サンプル数を直結した比較で検証する。外部AIクライアントとの接続は未検証。正式リリースは保留。
+区間別比較を含むdevelopの5e5455cbで、Ubuntuのスタンドアロンビルドとstdio MCP試験が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47410403617/job/145312063096)
+
+次のゲイン処理との連携に向け、WindowsのローカルJSONで6フレームのモノラルWAVを加工した。加工時のクリップは2件、出力で上下限にあるサンプルは3件で、比較では2区間とも上限の件数が1件増えた。出力PCMの6値と原本保持も照合した。次は `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` の `check_gain_window_limits` に直接比較を追加する。外部AIクライアントとの接続は未検証。正式リリースは保留。
 
 ## 全体のDCを除去した後に残る区間の偏りを確認する
 
