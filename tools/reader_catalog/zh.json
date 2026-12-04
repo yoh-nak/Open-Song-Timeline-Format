@@ -1,4 +1,10 @@
 {
+  "After initializing the local MCP connection, extract source frames 1 through 6 with this tool call. Frame indices start at zero.": "初始化本地 MCP 连接后，使用以下调用截取源文件的第 1 至第 6 帧。帧索引从 0 开始。",
+  "Create this eight-frame stereo PCM16 WAV in the configured audio directory. Use unused names for the excerpt and the faded output.": "请在所配置的音频目录中创建以下包含 8 帧的立体声 PCM16 WAV 文件。请为截取结果和淡入淡出输出分别使用尚未占用的文件名。",
+  "Extract a clip and fade its edges": "截取音频片段并在两端应用淡入淡出",
+  "On success, take the excerpt file name from": "截取成功后，从",
+  "The first and last excerpt frames become silent. Each channel follows the same 0, 0.5, 1, 1, 0.5, 0 gain sequence. The original source and the excerpt remain available as separate files.": "片段的第一帧和最后一帧变为静音。两个声道均使用 0、0.5、1、1、0.5、0 的增益序列。原始音频和截取结果分别保留为独立文件。",
+  "and pass it as the source of the fade. The fade lengths apply to the six-frame excerpt.": "中读取文件名，并将其作为淡入淡出操作的输入。淡入淡出的长度以截取后的 6 帧为准。",
   ". Use the returned file name to inspect the output or compare it with the original.": "中。可以使用返回的文件名检查输出，或将其与原始文件比较。",
   "The local MCP server offers": "本地 MCP 服务器会提供",
   "and the measured peak in": "中，将实测峰值放在",

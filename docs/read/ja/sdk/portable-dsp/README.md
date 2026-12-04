@@ -388,6 +388,36 @@ gain    0     0.25  0.50  0.75  1   …   1     0.875 …  0.50  0.375 …  0
 
 ローカルMCPサーバーは `portable_dsp_wav_fade` を、実行ファイルが対応している場合に公開します。生成したファイル名は `artifact.name` に、実測ピークは `audioResult.outputPeakLinear`に入ります。返されたファイル名を使って出力を解析したり、元のWAVと比較したりできます。
 
+<a id="extract-a-clip-and-fade-its-edges"></a>
+### WAVを切り出して両端にフェードをかける
+
+設定した音声フォルダーに、以下の8フレームのステレオPCM16 WAVを作ります。切り出し結果とフェード後の出力には、それぞれ未使用のファイル名を指定します。
+
+```python
+import struct
+import wave
+
+samples = (30000, -30000, 16000, -8000, 12000, -4000, 8000, -12000,
+           4000, -16000, -8000, 12000, -12000, 8000, -30000, 30000)
+with wave.open("excerpt-source.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<16h", *samples))
+```
+
+ローカルMCP接続を初期化したら、次の呼び出しで元のWAVのフレーム1から6までを切り出します。フレーム番号は0から始まります。
+
+```json
+{"name":"portable_dsp_wav_extract","arguments":{"source":"excerpt-source.wav","destination":"excerpt.wav","startFrame":1,"frameCount":6}}
+```
+
+切り出しに成功したら、 `structuredContent.artifact.name` から出力ファイル名を読み取り、フェードの入力に指定します。フェードの長さは切り出した6フレームに対して指定します。
+
+```json
+{"name":"portable_dsp_wav_fade","arguments":{"source":"excerpt.wav","destination":"faded-excerpt.wav","fadeInFrames":3,"fadeOutFrames":3}}
+```
+
+切り出した音声の最初と最後のフレームは無音になります。左右ともゲインは0、0.5、1、1、0.5、0の順に変化します。元のWAVと切り出し結果は、別々のファイルとして残ります。
+
 <a id="apply-gain-to-a-block"></a>
 ## ブロックにゲインを適用
 

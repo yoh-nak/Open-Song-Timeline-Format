@@ -367,6 +367,35 @@ For the local JSON adapter, send `describe_fade` to read the input schema or sen
 
 The local MCP server offers `portable_dsp_wav_fade` when the executable supports it. The response gives the generated file name in `artifact.name` and the measured peak in `audioResult.outputPeakLinear`. Use the returned file name to inspect the output or compare it with the original.
 
+### Extract a clip and fade its edges
+
+Create this eight-frame stereo PCM16 WAV in the configured audio directory. Use unused names for the excerpt and the faded output.
+
+```python
+import struct
+import wave
+
+samples = (30000, -30000, 16000, -8000, 12000, -4000, 8000, -12000,
+           4000, -16000, -8000, 12000, -12000, 8000, -30000, 30000)
+with wave.open("excerpt-source.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<16h", *samples))
+```
+
+After initializing the local MCP connection, extract source frames 1 through 6 with this tool call. Frame indices start at zero.
+
+```json
+{"name":"portable_dsp_wav_extract","arguments":{"source":"excerpt-source.wav","destination":"excerpt.wav","startFrame":1,"frameCount":6}}
+```
+
+On success, take the excerpt file name from `structuredContent.artifact.name` and pass it as the source of the fade. The fade lengths apply to the six-frame excerpt.
+
+```json
+{"name":"portable_dsp_wav_fade","arguments":{"source":"excerpt.wav","destination":"faded-excerpt.wav","fadeInFrames":3,"fadeOutFrames":3}}
+```
+
+The first and last excerpt frames become silent. Each channel follows the same 0, 0.5, 1, 1, 0.5, 0 gain sequence. The original source and the excerpt remain available as separate files.
+
 ## Apply gain to a block
 
 ```cpp

@@ -267,6 +267,7 @@ async def check_protocol(executable, directory):
         refused = await exchange(process, "tools/call", {"name": fade["name"], "arguments": arguments}, 23)
         assert refused["isError"] and refused["structuredContent"] == {"errorVersion": 1, "code": "output_open"}
         assert output_path.read_bytes() == output_bytes and source.read_bytes() == original_source
+        await check_excerpt_fade(process, directory, extraction, fade)
     finally:
         process.stdin.close()
         try:
@@ -275,6 +276,56 @@ async def check_protocol(executable, directory):
             process.kill()
             await process.wait()
             raise
+
+
+async def check_excerpt_fade(process, directory, extraction, fade):
+    source_name = "excerpt-source.wav"
+    source_path = directory / source_name
+    samples = (30000, -30000, 16000, -8000, 12000, -4000, 8000, -12000,
+               4000, -16000, -8000, 12000, -12000, 8000, -30000, 30000)
+    with wave.open(str(source_path), "wb") as stream:
+        stream.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        stream.writeframes(struct.pack("<16h", *samples))
+    source_bytes = source_path.read_bytes()
+
+    extracted = await exchange(process, "tools/call", {
+        "name": extraction["name"],
+        "arguments": {"source": source_name, "destination": "切り出し.wav", "startFrame": 1, "frameCount": 6},
+    }, 24)
+    assert not extracted.get("isError")
+    excerpt = extracted["structuredContent"]
+    Draft202012Validator(extraction["outputSchema"]).validate(excerpt)
+    assert excerpt["audioResult"]["startFrame"] == 1
+    assert excerpt["audioResult"]["frames"] == 6 and excerpt["audioResult"]["sourceFrames"] == 8
+    excerpt_name = excerpt["artifact"]["name"]
+    excerpt_path = directory / excerpt_name
+    excerpt_bytes = excerpt_path.read_bytes()
+    with wave.open(str(excerpt_path), "rb") as stream:
+        assert stream.getparams()[:4] == (2, 2, 48000, 6)
+        assert stream.readframes(6) == struct.pack("<12h", *samples[2:14])
+
+    arguments = {"source": excerpt_name, "destination": "仕上げ.wav", "fadeInFrames": 3, "fadeOutFrames": 3}
+    rejected = await exchange(process, "tools/call", {
+        "name": fade["name"], "arguments": arguments | {"fadeOutFrames": 4},
+    }, 25)
+    assert rejected["isError"]
+    assert rejected["structuredContent"] == {"errorVersion": 1, "code": "invalid_fade_frames"}
+    assert not (directory / arguments["destination"]).exists()
+
+    faded = await exchange(process, "tools/call", {"name": fade["name"], "arguments": arguments}, 26)
+    assert not faded.get("isError")
+    result = faded["structuredContent"]
+    Draft202012Validator(fade["outputSchema"]).validate(result)
+    assert result["artifact"] == {"name": arguments["destination"], "mediaType": "audio/wav"}
+    assert result["audioResult"] == {
+        "operation": "fade", "resultVersion": 1, "sampleRateHz": 48000, "channels": 2, "frames": 6,
+        "fadeInFrames": 3, "fadeOutFrames": 3, "outputPeakLinear": 16000 / 32768,
+    }
+    with wave.open(str(directory / result["artifact"]["name"]), "rb") as stream:
+        assert stream.getparams()[:4] == (2, 2, 48000, 6)
+        assert stream.readframes(6) == struct.pack("<12h", 0, 0, 6000, -2000, 8000, -12000,
+                                                  4000, -16000, -4000, 6000, 0, 0)
+    assert excerpt_path.read_bytes() == excerpt_bytes and source_path.read_bytes() == source_bytes
 
 
 if __name__ == "__main__":

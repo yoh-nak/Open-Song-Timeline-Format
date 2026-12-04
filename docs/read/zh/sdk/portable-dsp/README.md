@@ -388,6 +388,36 @@ gain    0     0.25  0.50  0.75  1   …   1     0.875 …  0.50  0.375 …  0
 
 本地 MCP 服务器会提供 `portable_dsp_wav_fade` （需要可执行文件支持此操作）。响应会将生成的文件名放在 `artifact.name` 中，将实测峰值放在 `audioResult.outputPeakLinear`中。可以使用返回的文件名检查输出，或将其与原始文件比较。
 
+<a id="extract-a-clip-and-fade-its-edges"></a>
+### 截取音频片段并在两端应用淡入淡出
+
+请在所配置的音频目录中创建以下包含 8 帧的立体声 PCM16 WAV 文件。请为截取结果和淡入淡出输出分别使用尚未占用的文件名。
+
+```python
+import struct
+import wave
+
+samples = (30000, -30000, 16000, -8000, 12000, -4000, 8000, -12000,
+           4000, -16000, -8000, 12000, -12000, 8000, -30000, 30000)
+with wave.open("excerpt-source.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<16h", *samples))
+```
+
+初始化本地 MCP 连接后，使用以下调用截取源文件的第 1 至第 6 帧。帧索引从 0 开始。
+
+```json
+{"name":"portable_dsp_wav_extract","arguments":{"source":"excerpt-source.wav","destination":"excerpt.wav","startFrame":1,"frameCount":6}}
+```
+
+截取成功后，从 `structuredContent.artifact.name` 中读取文件名，并将其作为淡入淡出操作的输入。淡入淡出的长度以截取后的 6 帧为准。
+
+```json
+{"name":"portable_dsp_wav_fade","arguments":{"source":"excerpt.wav","destination":"faded-excerpt.wav","fadeInFrames":3,"fadeOutFrames":3}}
+```
+
+片段的第一帧和最后一帧变为静音。两个声道均使用 0、0.5、1、1、0.5、0 的增益序列。原始音频和截取结果分别保留为独立文件。
+
 <a id="apply-gain-to-a-block"></a>
 ## 对音频块应用增益
 

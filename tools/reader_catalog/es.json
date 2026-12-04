@@ -1,4 +1,10 @@
 {
+  "After initializing the local MCP connection, extract source frames 1 through 6 with this tool call. Frame indices start at zero.": "Después de inicializar la conexión MCP local, extrae con esta llamada los fotogramas 1 a 6 del archivo de origen. Los índices empiezan en cero.",
+  "Create this eight-frame stereo PCM16 WAV in the configured audio directory. Use unused names for the excerpt and the faded output.": "Crea este WAV PCM16 estéreo de ocho fotogramas en el directorio de audio configurado. Usa nombres que todavía no existan para el fragmento y el resultado con fundidos.",
+  "Extract a clip and fade its edges": "Extraer un fragmento y aplicar fundidos a sus extremos",
+  "On success, take the excerpt file name from": "Si la llamada tiene éxito, toma el nombre del fragmento de",
+  "The first and last excerpt frames become silent. Each channel follows the same 0, 0.5, 1, 1, 0.5, 0 gain sequence. The original source and the excerpt remain available as separate files.": "El primer y el último fotograma del fragmento quedan en silencio. Ambos canales siguen la misma secuencia de ganancias: 0, 0.5, 1, 1, 0.5, 0. El original y el fragmento se conservan como archivos separados.",
+  "and pass it as the source of the fade. The fade lengths apply to the six-frame excerpt.": "y pásalo como entrada para los fundidos. Las longitudes se aplican al fragmento de seis fotogramas.",
   ". Use the returned file name to inspect the output or compare it with the original.": ". Usa el nombre devuelto para inspeccionar la salida o compararla con el original.",
   "The local MCP server offers": "El servidor MCP local ofrece",
   "and the measured peak in": "y el pico medido en",

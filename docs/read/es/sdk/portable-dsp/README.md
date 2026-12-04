@@ -388,6 +388,36 @@ En el adaptador JSON local, envía `describe_fade` para consultar el esquema de 
 
 El servidor MCP local ofrece `portable_dsp_wav_fade` si el ejecutable lo admite. La respuesta devuelve el nombre del archivo generado en `artifact.name` y el pico medido en `audioResult.outputPeakLinear`. Usa el nombre devuelto para inspeccionar la salida o compararla con el original.
 
+<a id="extract-a-clip-and-fade-its-edges"></a>
+### Extraer un fragmento y aplicar fundidos a sus extremos
+
+Crea este WAV PCM16 estéreo de ocho fotogramas en el directorio de audio configurado. Usa nombres que todavía no existan para el fragmento y el resultado con fundidos.
+
+```python
+import struct
+import wave
+
+samples = (30000, -30000, 16000, -8000, 12000, -4000, 8000, -12000,
+           4000, -16000, -8000, 12000, -12000, 8000, -30000, 30000)
+with wave.open("excerpt-source.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<16h", *samples))
+```
+
+Después de inicializar la conexión MCP local, extrae con esta llamada los fotogramas 1 a 6 del archivo de origen. Los índices empiezan en cero.
+
+```json
+{"name":"portable_dsp_wav_extract","arguments":{"source":"excerpt-source.wav","destination":"excerpt.wav","startFrame":1,"frameCount":6}}
+```
+
+Si la llamada tiene éxito, toma el nombre del fragmento de `structuredContent.artifact.name` y pásalo como entrada para los fundidos. Las longitudes se aplican al fragmento de seis fotogramas.
+
+```json
+{"name":"portable_dsp_wav_fade","arguments":{"source":"excerpt.wav","destination":"faded-excerpt.wav","fadeInFrames":3,"fadeOutFrames":3}}
+```
+
+El primer y el último fotograma del fragmento quedan en silencio. Ambos canales siguen la misma secuencia de ganancias: 0, 0.5, 1, 1, 0.5, 0. El original y el fragmento se conservan como archivos separados.
+
 <a id="apply-gain-to-a-block"></a>
 ## Aplicar ganancia a un bloque
 

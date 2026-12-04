@@ -1,4 +1,10 @@
 {
+  "After initializing the local MCP connection, extract source frames 1 through 6 with this tool call. Frame indices start at zero.": "ローカルMCP接続を初期化したら、次の呼び出しで元のWAVのフレーム1から6までを切り出します。フレーム番号は0から始まります。",
+  "Create this eight-frame stereo PCM16 WAV in the configured audio directory. Use unused names for the excerpt and the faded output.": "設定した音声フォルダーに、以下の8フレームのステレオPCM16 WAVを作ります。切り出し結果とフェード後の出力には、それぞれ未使用のファイル名を指定します。",
+  "Extract a clip and fade its edges": "WAVを切り出して両端にフェードをかける",
+  "On success, take the excerpt file name from": "切り出しに成功したら、",
+  "The first and last excerpt frames become silent. Each channel follows the same 0, 0.5, 1, 1, 0.5, 0 gain sequence. The original source and the excerpt remain available as separate files.": "切り出した音声の最初と最後のフレームは無音になります。左右ともゲインは0、0.5、1、1、0.5、0の順に変化します。元のWAVと切り出し結果は、別々のファイルとして残ります。",
+  "and pass it as the source of the fade. The fade lengths apply to the six-frame excerpt.": "から出力ファイル名を読み取り、フェードの入力に指定します。フェードの長さは切り出した6フレームに対して指定します。",
   ". Use the returned file name to inspect the output or compare it with the original.": "に入ります。返されたファイル名を使って出力を解析したり、元のWAVと比較したりできます。",
   "The local MCP server offers": "ローカルMCPサーバーは",
   "and the measured peak in": "に、実測ピークは",

@@ -409,6 +409,8 @@ A DAW can check a replacement recording before attaching it to a song. Select on
 
 独立CLIでモノラル・ステレオのPCM16 WAVの先頭・末尾に線形フェードを適用できる。WindowsとUbuntuで4,096フレームの処理境界をまたぐ出力PCM、端点とファイル保持を照合した。ローカルJSONとMCPでも、設定した音声フォルダー内でフェードを適用して新しいWAVを生成できる。Windowsで両アダプターの出力PCMと上書き拒否を確認した。 [WAVフェード](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)
 
+独立MCPクライアントから、切り出しで取得したファイル名をフェードに渡す組み合わせを確認した。期待PCMと一致し、元のWAVと切り出し結果も保持される。 [切り出しとフェードの実行例](../sdk/portable-dsp/README.md#extract-a-clip-and-fade-its-edges)
+
 MCPではWAVの解析とゲインの成功結果に出力スキーマが付く。Windowsの独立クライアントで処理結果との一致を確認した。
 
 CLAPの任意サンプルはインストール済みPortable DSPと公式CLAP 1.2.7ヘッダーを使い、ステレオFloat32のゲインをフレーム単位で変更する。Windowsでテストホストが `.clap` をロードし、別出力とインプレースの結果、CLAP状態拡張で保存したゲインの別インスタンスへの復元を確認した。実DAWでの検証、VST3とAUへの接続は後続工程。 [CLAPサンプル](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect) · [状態の保存](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)
