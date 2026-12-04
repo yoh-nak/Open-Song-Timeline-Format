@@ -108,6 +108,24 @@ PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_biquad_process(
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_biquad_reset(portable_dsp_c_biquad* filter);
 PORTABLE_DSP_C_API void PORTABLE_DSP_C_CALL portable_dsp_c_biquad_destroy(portable_dsp_c_biquad* filter);
 
+/* One FIR handle owns a kernel and independent channel histories.
+   Serialize calls per handle. */
+typedef struct portable_dsp_c_fir portable_dsp_c_fir;
+
+/* Copy tap_count finite coefficients in order of increasing sample delay.
+   Prepare off the audio callback. On failure, leave result untouched. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_fir_create(
+    double sample_rate_hz, size_t max_block_frames, size_t channels,
+    const double* coefficients, size_t tap_count, portable_dsp_c_fir** result);
+
+/* Apply the kernel to interleaved Float32 in place. Empty blocks may have
+   null buffers. Layout and numerical errors follow the biquad status rules
+   and preserve both the supplied samples and the prepared history. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_fir_process(
+    portable_dsp_c_fir* filter, float* interleaved, size_t frames, size_t sample_count);
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_fir_reset(portable_dsp_c_fir* filter);
+PORTABLE_DSP_C_API void PORTABLE_DSP_C_CALL portable_dsp_c_fir_destroy(portable_dsp_c_fir* filter);
+
 #ifdef __cplusplus
 }
 #endif

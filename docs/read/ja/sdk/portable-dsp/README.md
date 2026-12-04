@@ -144,6 +144,32 @@ int main(void) {
 
 例の出力は1ブロック目が [0.25, 0.625]、2ブロック目が [0.5, 0.09375, −0.078125, −0.0625] です。有限でない入力やFloat32の有限範囲を超える出力は PORTABLE_DSP_C_NUMERIC_ERROR (4) を返します。無効なブロックサイズは PORTABLE_DSP_C_INVALID_ARGUMENT (1) です。いずれもブロックとフィルターの履歴を保ちます。リセットで履歴を消去できます。
 
+<a name="c-abi-fir"></a>
+
+<a id="apply-a-fixed-impulse-response-through-the-c-abi"></a>
+### C ABIで固定のインパルス応答を適用する
+
+チャンネル数、最大ブロック長、遅れの小さい順に並べた有限な係数を渡してFIRのハンドルを作ります。ハンドルは係数をコピーします。末尾の無音を含むインターリーブ形式のFloat32音声は呼び出し側が渡します。
+
+```c
+#include <portable_dsp/c_api.h>
+
+int main(void) {
+    const double kernel[] = {0.5, 0.25, -0.125};
+    portable_dsp_c_fir* filter = 0;
+    if (portable_dsp_c_fir_create(48000, 3, 1, kernel, 3, &filter) != PORTABLE_DSP_C_OK) {
+        return 1;
+    }
+    float impulse[] = {1, 0, 0};
+    int32_t status = portable_dsp_c_fir_process(filter, impulse, 3, 3);
+    portable_dsp_c_fir_destroy(filter);
+    return status == PORTABLE_DSP_C_OK &&
+           impulse[0] == 0.5f && impulse[1] == 0.25f && impulse[2] == -0.125f ? 0 : 1;
+}
+```
+
+サイズが無効なら INVALID_ARGUMENT、有限でない入力やFloat32の有限範囲を超える出力には NUMERIC_ERROR が返ります。どちらの場合もバッファーとフィルター履歴は保たれます。リセットするとゼロ履歴から再生できます。FIRの関数はABIバージョン1への追加です。
+
 <a id="call-the-installed-c-library-from-python"></a>
 ### Pythonからインストール済みのCライブラリを呼び出す
 

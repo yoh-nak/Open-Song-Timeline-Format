@@ -138,6 +138,31 @@ int main(void) {
 
 In the example the two output blocks are [0.25, 0.625] and [0.5, 0.09375, −0.078125, −0.0625]. A non-finite input or a result outside the finite Float32 range returns PORTABLE_DSP_C_NUMERIC_ERROR (4). Invalid block dimensions return PORTABLE_DSP_C_INVALID_ARGUMENT (1). Both errors preserve the block and filter history. Reset clears the history.
 
+<a name="c-abi-fir"></a>
+
+### Apply a fixed impulse response through the C ABI
+
+Create a FIR handle with the number of channels, maximum block length and a finite array of coefficients in ascending lag order. The handle copies the coefficients. The caller supplies interleaved Float32, including any trailing silence.
+
+```c
+#include <portable_dsp/c_api.h>
+
+int main(void) {
+    const double kernel[] = {0.5, 0.25, -0.125};
+    portable_dsp_c_fir* filter = 0;
+    if (portable_dsp_c_fir_create(48000, 3, 1, kernel, 3, &filter) != PORTABLE_DSP_C_OK) {
+        return 1;
+    }
+    float impulse[] = {1, 0, 0};
+    int32_t status = portable_dsp_c_fir_process(filter, impulse, 3, 3);
+    portable_dsp_c_fir_destroy(filter);
+    return status == PORTABLE_DSP_C_OK &&
+           impulse[0] == 0.5f && impulse[1] == 0.25f && impulse[2] == -0.125f ? 0 : 1;
+}
+```
+
+An invalid size returns INVALID_ARGUMENT. A non-finite input or output outside finite Float32 range returns NUMERIC_ERROR. Either failure preserves the buffer and the filter's history. Use reset to replay from zero history. The FIR symbols are an additive extension to ABI version 1.
+
 ### Call the installed C library from Python
 
 The Python example loads a library path you supply using ctypes and checks the ABI version before processing. It uses the standard library. Pass the shared library from your installation's lib directory on Linux or macOS, or the DLL from its bin directory on Windows.

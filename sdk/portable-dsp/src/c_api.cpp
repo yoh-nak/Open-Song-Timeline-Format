@@ -2,6 +2,7 @@
 #include <portable_dsp/c_api.h>
 #include <portable_dsp/biquad.hpp>
 #include <portable_dsp/delay.hpp>
+#include <portable_dsp/fir.hpp>
 #include <portable_dsp/gain.hpp>
 #include <portable_dsp/one_pole_low_pass.hpp>
 
@@ -26,6 +27,7 @@ struct StreamHandle {
 struct portable_dsp_c_delay : StreamHandle<portable_dsp::Delay> {};
 struct portable_dsp_c_low_pass : StreamHandle<portable_dsp::OnePoleLowPass> {};
 struct portable_dsp_c_biquad : StreamHandle<portable_dsp::Biquad> {};
+struct portable_dsp_c_fir : StreamHandle<portable_dsp::Fir> {};
 
 uint32_t PORTABLE_DSP_C_CALL portable_dsp_c_abi_version(void) {
     return PORTABLE_DSP_C_ABI_VERSION;
@@ -39,14 +41,14 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_process_gain(float* samples, size_t s
 
 namespace {
 
-template <typename Handle, typename Setting>
-int32_t prepare_stream(portable_dsp::ProcessSpec spec, Setting setting, Handle** result) noexcept {
+template <typename Handle, typename... Settings>
+int32_t prepare_stream(portable_dsp::ProcessSpec spec, Handle** result, Settings... settings) noexcept {
     if (result == nullptr) {
         return PORTABLE_DSP_C_INVALID_ARGUMENT;
     }
     try {
         auto handle = std::make_unique<Handle>();
-        if (!handle->stream.prepare(spec, setting)) {
+        if (!handle->stream.prepare(spec, settings...)) {
             return PORTABLE_DSP_C_INVALID_ARGUMENT;
         }
         handle->channels = spec.channels;
@@ -86,7 +88,7 @@ int32_t reset_stream(Handle* handle) noexcept {
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_delay_create(double sample_rate_hz, size_t max_block_frames,
                                                        size_t channels, size_t delay_frames,
                                                        portable_dsp_c_delay** result) {
-    return prepare_stream({sample_rate_hz, max_block_frames, channels}, delay_frames, result);
+    return prepare_stream({sample_rate_hz, max_block_frames, channels}, result, delay_frames);
 }
 
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_delay_process(portable_dsp_c_delay* delay, float* interleaved,
@@ -105,7 +107,7 @@ void PORTABLE_DSP_C_CALL portable_dsp_c_delay_destroy(portable_dsp_c_delay* dela
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_low_pass_create(double sample_rate_hz, size_t max_block_frames,
                                                           size_t channels, double cutoff_hz,
                                                           portable_dsp_c_low_pass** result) {
-    return prepare_stream({sample_rate_hz, max_block_frames, channels}, cutoff_hz, result);
+    return prepare_stream({sample_rate_hz, max_block_frames, channels}, result, cutoff_hz);
 }
 
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_low_pass_process(portable_dsp_c_low_pass* filter, float* interleaved,
@@ -130,7 +132,7 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_biquad_create(
     const portable_dsp::BiquadCoefficients values{
         coefficients->b0, coefficients->b1, coefficients->b2, coefficients->a1, coefficients->a2,
     };
-    return prepare_stream({sample_rate_hz, max_block_frames, channels}, values, result);
+    return prepare_stream({sample_rate_hz, max_block_frames, channels}, result, values);
 }
 
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_biquad_process(portable_dsp_c_biquad* filter, float* interleaved,
@@ -143,5 +145,24 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_biquad_reset(portable_dsp_c_biquad* f
 }
 
 void PORTABLE_DSP_C_CALL portable_dsp_c_biquad_destroy(portable_dsp_c_biquad* filter) {
+    delete filter;
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_fir_create(
+    double sample_rate_hz, size_t max_block_frames, size_t channels,
+    const double* coefficients, size_t tap_count, portable_dsp_c_fir** result) {
+    return prepare_stream({sample_rate_hz, max_block_frames, channels}, result, coefficients, tap_count);
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_fir_process(portable_dsp_c_fir* filter, float* interleaved,
+                                                      size_t frames, size_t sample_count) {
+    return process_stream(filter, interleaved, frames, sample_count, PORTABLE_DSP_C_NUMERIC_ERROR);
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_fir_reset(portable_dsp_c_fir* filter) {
+    return reset_stream(filter);
+}
+
+void PORTABLE_DSP_C_CALL portable_dsp_c_fir_destroy(portable_dsp_c_fir* filter) {
     delete filter;
 }

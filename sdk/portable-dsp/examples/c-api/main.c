@@ -128,6 +128,44 @@ static int check_biquad_denominator(void) {
     return valid;
 }
 
+static int check_fir(void) {
+    double kernel[] = {0.5, 0.25, -0.125};
+    portable_dsp_c_fir* filter = NULL;
+    if (portable_dsp_c_fir_create(48000, 2, 1, kernel, 3, &filter) != PORTABLE_DSP_C_OK) {
+        return 0;
+    }
+    portable_dsp_c_fir* original = filter;
+    int valid = portable_dsp_c_fir_create(48000, 2, 1, NULL, 3, &filter) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+                filter == original &&
+                portable_dsp_c_fir_create(48000, 2, 1, kernel, 0, &filter) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+                filter == original;
+    kernel[0] = 1;
+    float impulse = 1;
+    float tail[] = {0, 0};
+    float invalid[] = {2, NAN};
+    valid = valid &&
+            portable_dsp_c_fir_process(filter, &impulse, 1, 1) == PORTABLE_DSP_C_OK && impulse == 0.5f &&
+            portable_dsp_c_fir_process(filter, NULL, 0, 0) == PORTABLE_DSP_C_OK &&
+            portable_dsp_c_fir_process(filter, invalid, 2, 1) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+            portable_dsp_c_fir_process(filter, invalid, 2, 2) == PORTABLE_DSP_C_NUMERIC_ERROR &&
+            invalid[0] == 2 && isnan(invalid[1]) &&
+            portable_dsp_c_fir_process(filter, tail, 2, 2) == PORTABLE_DSP_C_OK &&
+            tail[0] == 0.25f && tail[1] == -0.125f &&
+            portable_dsp_c_fir_reset(filter) == PORTABLE_DSP_C_OK;
+    float silence = 0;
+    valid = valid && portable_dsp_c_fir_process(filter, &silence, 1, 1) == PORTABLE_DSP_C_OK && silence == 0;
+    portable_dsp_c_fir_destroy(filter);
+    filter = NULL;
+    const double twice = 2;
+    float overflow = FLT_MAX;
+    valid = valid &&
+            portable_dsp_c_fir_create(48000, 1, 1, &twice, 1, &filter) == PORTABLE_DSP_C_OK &&
+            portable_dsp_c_fir_process(filter, &overflow, 1, 1) == PORTABLE_DSP_C_NUMERIC_ERROR &&
+            overflow == FLT_MAX;
+    portable_dsp_c_fir_destroy(filter);
+    return valid;
+}
+
 int main(void) {
     float stereo[] = {0.5f, -0.5f, 1.0f, -0.25f};
     const size_t count = sizeof stereo / sizeof stereo[0];
@@ -170,6 +208,10 @@ int main(void) {
     }
     if (!check_biquad() || !check_biquad_denominator()) {
         fputs("Unexpected biquad output, status or history.\n", stderr);
+        return 1;
+    }
+    if (!check_fir()) {
+        fputs("Unexpected FIR output, status or history.\n", stderr);
         return 1;
     }
     for (size_t index = 0; index < count; ++index) {

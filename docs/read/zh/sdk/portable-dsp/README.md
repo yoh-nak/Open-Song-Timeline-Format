@@ -144,6 +144,32 @@ int main(void) {
 
 示例的两个输出块为 [0.25, 0.625] 和 [0.5, 0.09375, −0.078125, −0.0625]。输入非有限值或结果超出 Float32 有限范围时返回 PORTABLE_DSP_C_NUMERIC_ERROR (4)。块的维度无效时返回 PORTABLE_DSP_C_INVALID_ARGUMENT (1)。这两种错误都会保留音频块和滤波历史。重置可清除历史。
 
+<a name="c-abi-fir"></a>
+
+<a id="apply-a-fixed-impulse-response-through-the-c-abi"></a>
+### 通过 C ABI 应用固定脉冲响应
+
+使用声道数、最大块长度和按延迟升序排列的有限系数创建 FIR 句柄。句柄复制系数。调用方提供交错 Float32 采样，包括末尾静音。
+
+```c
+#include <portable_dsp/c_api.h>
+
+int main(void) {
+    const double kernel[] = {0.5, 0.25, -0.125};
+    portable_dsp_c_fir* filter = 0;
+    if (portable_dsp_c_fir_create(48000, 3, 1, kernel, 3, &filter) != PORTABLE_DSP_C_OK) {
+        return 1;
+    }
+    float impulse[] = {1, 0, 0};
+    int32_t status = portable_dsp_c_fir_process(filter, impulse, 3, 3);
+    portable_dsp_c_fir_destroy(filter);
+    return status == PORTABLE_DSP_C_OK &&
+           impulse[0] == 0.5f && impulse[1] == 0.25f && impulse[2] == -0.125f ? 0 : 1;
+}
+```
+
+尺寸无效时返回 INVALID_ARGUMENT。输入为非有限值或结果超出 Float32 有限范围时返回 NUMERIC_ERROR。两种失败都保留缓冲区和滤波历史。使用重置从零历史重新处理。FIR 符号是 ABI 版本 1 的新增功能。
+
 <a id="call-the-installed-c-library-from-python"></a>
 ### 从 Python 调用已安装的 C 库
 

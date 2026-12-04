@@ -144,6 +144,32 @@ int main(void) {
 
 En el ejemplo los bloques de salida son [0.25, 0.625] y [0.5, 0.09375, −0.078125, −0.0625]. Una entrada no finita o un resultado fuera del rango finito de Float32 devuelve PORTABLE_DSP_C_NUMERIC_ERROR (4). Una dimensión de bloque inválida devuelve PORTABLE_DSP_C_INVALID_ARGUMENT (1). Ambos errores conservan el bloque y el historial del filtro. El reinicio limpia el historial.
 
+<a name="c-abi-fir"></a>
+
+<a id="apply-a-fixed-impulse-response-through-the-c-abi"></a>
+### Aplica una respuesta al impulso fija a través de la ABI C
+
+Crea un identificador FIR con el número de canales, la longitud máxima del bloque y un array finito de coeficientes en orden ascendente de retardo. El identificador copia los coeficientes. El llamador aporta muestras Float32 entrelazadas, incluido el silencio final.
+
+```c
+#include <portable_dsp/c_api.h>
+
+int main(void) {
+    const double kernel[] = {0.5, 0.25, -0.125};
+    portable_dsp_c_fir* filter = 0;
+    if (portable_dsp_c_fir_create(48000, 3, 1, kernel, 3, &filter) != PORTABLE_DSP_C_OK) {
+        return 1;
+    }
+    float impulse[] = {1, 0, 0};
+    int32_t status = portable_dsp_c_fir_process(filter, impulse, 3, 3);
+    portable_dsp_c_fir_destroy(filter);
+    return status == PORTABLE_DSP_C_OK &&
+           impulse[0] == 0.5f && impulse[1] == 0.25f && impulse[2] == -0.125f ? 0 : 1;
+}
+```
+
+Un tamaño inválido devuelve INVALID_ARGUMENT. Una entrada no finita o un resultado fuera del rango finito Float32 devuelve NUMERIC_ERROR. Ambos fallos conservan el búfer y el historial. Reinicia para volver al historial en cero. Los símbolos FIR son una extensión aditiva de la versión 1 de la ABI.
+
 <a id="call-the-installed-c-library-from-python"></a>
 ### Llamar a la biblioteca C instalada desde Python
 

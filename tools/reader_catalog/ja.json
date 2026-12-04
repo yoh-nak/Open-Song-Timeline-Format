@@ -1,4 +1,7 @@
 {
+  "Apply a fixed impulse response through the C ABI": "C ABIで固定のインパルス応答を適用する",
+  "Create a FIR handle with the number of channels, maximum block length and a finite array of coefficients in ascending lag order. The handle copies the coefficients. The caller supplies interleaved Float32, including any trailing silence.": "チャンネル数、最大ブロック長、遅れの小さい順に並べた有限な係数を渡してFIRのハンドルを作ります。ハンドルは係数をコピーします。末尾の無音を含むインターリーブ形式のFloat32音声は呼び出し側が渡します。",
+  "An invalid size returns INVALID_ARGUMENT. A non-finite input or output outside finite Float32 range returns NUMERIC_ERROR. Either failure preserves the buffer and the filter's history. Use reset to replay from zero history. The FIR symbols are an additive extension to ABI version 1.": "サイズが無効なら INVALID_ARGUMENT、有限でない入力やFloat32の有限範囲を超える出力には NUMERIC_ERROR が返ります。どちらの場合もバッファーとフィルター履歴は保たれます。リセットするとゼロ履歴から再生できます。FIRの関数はABIバージョン1への追加です。",
   "Apply a fixed impulse response in a C++ application": "C++アプリで固定のインパルス応答を適用する",
   "Use Fir to apply a measured or designed impulse response to Float32 audio. Supply one finite kernel in increasing sample delay. Preparation copies it and allocates each channel's history and the scratch buffers. Processing uses the shared kernel and keeps the channel histories independent.": "Firを使うと、測定または設計したインパルス応答をFloat32音声に適用できます。有限な係数を遅れの小さい順に渡します。準備時に係数をコピーし、チャンネル別の履歴と処理用バッファーを確保します。処理では係数を共用し、履歴はチャンネル別に保持します。",
   "A unit impulse produces 0.5, 0.25 and −0.125 in consecutive frames.": "単位インパルスに対し、連続したフレームに0.5、0.25、−0.125が出力されます。",

@@ -1,4 +1,7 @@
 {
+  "Apply a fixed impulse response through the C ABI": "通过 C ABI 应用固定脉冲响应",
+  "Create a FIR handle with the number of channels, maximum block length and a finite array of coefficients in ascending lag order. The handle copies the coefficients. The caller supplies interleaved Float32, including any trailing silence.": "使用声道数、最大块长度和按延迟升序排列的有限系数创建 FIR 句柄。句柄复制系数。调用方提供交错 Float32 采样，包括末尾静音。",
+  "An invalid size returns INVALID_ARGUMENT. A non-finite input or output outside finite Float32 range returns NUMERIC_ERROR. Either failure preserves the buffer and the filter's history. Use reset to replay from zero history. The FIR symbols are an additive extension to ABI version 1.": "尺寸无效时返回 INVALID_ARGUMENT。输入为非有限值或结果超出 Float32 有限范围时返回 NUMERIC_ERROR。两种失败都保留缓冲区和滤波历史。使用重置从零历史重新处理。FIR 符号是 ABI 版本 1 的新增功能。",
   "Apply a fixed impulse response in a C++ application": "在 C++ 应用中应用固定脉冲响应",
   "Use Fir to apply a measured or designed impulse response to Float32 audio. Supply one finite kernel in increasing sample delay. Preparation copies it and allocates each channel's history and the scratch buffers. Processing uses the shared kernel and keeps the channel histories independent.": "使用 Fir 对 Float32 音频应用测量或设计的脉冲响应。按采样延迟递增顺序提供有限卷积核。准备阶段复制卷积核，并分配每声道的历史和临时缓冲区。各声道共用卷积核，历史相互独立。",
   "A unit impulse produces 0.5, 0.25 and −0.125 in consecutive frames.": "单位脉冲在连续帧中输出 0.5、0.25 和 −0.125。",

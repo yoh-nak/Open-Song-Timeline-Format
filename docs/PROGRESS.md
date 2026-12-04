@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## オプションのC ABIから固定係数FIRを使う
+
+developの560643bcから、ABIバージョン1にFIRの準備・処理・リセット・解放を追加した。WindowsでコアとCの8試験、インストール済み共有ライブラリを使う独立C試験、4言語の掲載コードが通過した。係数のコピー、無効なサイズと数値エラーの区別、失敗後のサンプルと履歴、リセットを確認した。 [C ABIの4言語ガイド](../sdk/portable-dsp/README.md#c-abi-fir)
+
+次は `sdk/portable-dsp/examples/c-api` で、共有ライブラリを直接呼ぶPython例を追加する。既存のストリーム管理を再利用し、FIRの関数がない旧ライブラリを開いた場合の診断も検証する。正式リリースは保留。
+
 ## OSTFファイルなしで固定係数FIRを使う
 
 developのaa0a930cから、独立C++ライブラリに `portable_dsp::Fir` を追加した。準備時に係数をコピーし、Float32のインターリーブとプレーナーを処理する。Windowsでコア・C ABIの8試験、インストール済みライブラリを使う別プロジェクトの2試験、4言語に共通の掲載コードが通過した。タップ順、ステレオ履歴、レイアウト切り替え、数値エラー後のサンプルと履歴を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#standalone-fir)
