@@ -1,4 +1,9 @@
 {
+  "Flip the sign of the PCM16 samples in the selected channels. Use": "選択したチャンネルのPCM16サンプルの符号を反転します。",
+  "Invert the polarity of a WAV": "WAVの極性を反転する",
+  "PCM16 has an asymmetric range. Inverting −32768 clips the result to 32767. The response counts those saturated samples. A second inversion turns them into −32767.": "PCM16の範囲は正負で非対称です。−32768を反転した結果は上限の32767に収まり、結果にはこのように飽和したサンプル数が入ります。もう一度反転すると、その値は−32767になります。",
+  "for mono or stereo, or": "でモノラルまたはステレオの全チャンネルを選択できます。",
+  "for one stereo channel. The new WAV keeps the sample rate, frame count and channel order.": "を指定するとステレオの片側を反転します。新しいWAVは元のサンプルレート、フレーム数、チャンネル順を保ちます。",
   ". Initialize the local MCP connection and add two silent frames before the clip and one after it.": "の4フレームのステレオWAVを作ります。ローカルMCP接続を初期化し、先頭に2フレーム、末尾に1フレームの無音を追加します。",
   ". Set the extract start to": "から取得します。切り出しの開始フレームは",
   ". This keeps the quiet frames that were already part of the source.": "に設定します。これで元の音声に含まれていた無音フレームも取り出せます。",

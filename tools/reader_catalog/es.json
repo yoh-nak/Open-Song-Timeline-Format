@@ -1,4 +1,9 @@
 {
+  "Flip the sign of the PCM16 samples in the selected channels. Use": "Invierte el signo de las muestras PCM16 en los canales seleccionados. Usa",
+  "Invert the polarity of a WAV": "Invertir la polaridad de un WAV",
+  "PCM16 has an asymmetric range. Inverting −32768 clips the result to 32767. The response counts those saturated samples. A second inversion turns them into −32767.": "PCM16 tiene un intervalo asimétrico. Al invertir −32768, el resultado se limita a 32767 y se cuenta esa muestra saturada. Una segunda inversión la convierte en −32767.",
+  "for mono or stereo, or": "para mono o estéreo, o",
+  "for one stereo channel. The new WAV keeps the sample rate, frame count and channel order.": "para un solo canal estéreo. El WAV nuevo conserva la frecuencia de muestreo, el número de fotogramas y el orden de los canales.",
   ". Initialize the local MCP connection and add two silent frames before the clip and one after it.": ". Inicializa la conexión MCP local y añade dos fotogramas de silencio antes del fragmento y uno después.",
   ". Set the extract start to": ". Configura el inicio de la extracción con",
   ". This keeps the quiet frames that were already part of the source.": ". Así se conservan los fotogramas silenciosos que ya formaban parte del archivo de origen.",

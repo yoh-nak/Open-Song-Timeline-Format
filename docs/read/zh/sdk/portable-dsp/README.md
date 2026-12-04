@@ -632,6 +632,23 @@ with wave.open("normalize-source.wav", "rb") as source, wave.open("restored.wav"
     assert source.readframes(source.getnframes()) == restored.readframes(restored.getnframes())
 ```
 
+<a id="invert-the-polarity-of-a-wav"></a>
+### 反转 WAV 的极性
+
+反转所选声道中 PCM16 采样值的符号。使用 `all` 处理单声道或立体声的所有声道，或用 `left` 或 `right` 处理立体声的单个声道。新的 WAV 保留采样率、帧数和声道顺序。
+
+```sh
+./example-build/portable_dsp_wav_gain --invert-polarity input.wav inverted.wav right
+./example-build/portable_dsp_wav_gain --describe-polarity
+```
+
+```text
+input.wav      (8192, -32768)   (-8192, 1024)
+inverted.wav   (8192,  32767)   (-8192, -1024)
+```
+
+PCM16 的取值范围不对称。反转 −32768 时，结果会限幅为 32767，并计入饱和采样数。再次反转会得到 −32767。
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### 测量 WAV 的直流偏移
 

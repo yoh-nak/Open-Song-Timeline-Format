@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立CLIでWAVの極性を反転する
+
+developの7ced3a55から、`--invert-polarity` と `--describe-polarity` を追加した。モノラルまたはステレオの全チャンネル、またはステレオの片側を指定し、PCM16の符号を反転したWAVを新規作成する。−32,768を反転した値は正側の上限32,767に収め、飽和した件数を返す。 [4言語ガイド](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav)
+
+Windowsで左・右・両方を反転した4,103フレームが独立した参照PCMと一致し、飽和数は順に821・821・1,642だった。モノラル、空入力と上書き拒否を含む独立CTest 2件、既存MCP試験、4言語のガイド生成が通過した。次はUbuntuで確認し、`--describe-polarity` をローカルJSONとMCPに接続する。正式リリースは保留。
+
 ## MCPで無音追加後に元の音声を取り出す
 
 developの2c46aa2cから、無音追加で返ったファイル名とフレーム情報を切り出しへ渡す実行例を4言語のガイドに追加した。Windowsで全言語の例を実行し、元のPCMと音声形式が一致した。独立MCP試験では、無音追加後の7フレームのうち、開始フレーム2から元の4フレームが返ることを確認した。 [無音追加と切り出しの実行例](../sdk/portable-dsp/README.md#recover-the-original-frames-after-adding-silence)

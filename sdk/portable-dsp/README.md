@@ -602,6 +602,22 @@ with wave.open("normalize-source.wav", "rb") as source, wave.open("restored.wav"
     assert source.readframes(source.getnframes()) == restored.readframes(restored.getnframes())
 ```
 
+### Invert the polarity of a WAV
+
+Flip the sign of the PCM16 samples in the selected channels. Use `all` for mono or stereo, or `left` or `right` for one stereo channel. The new WAV keeps the sample rate, frame count and channel order.
+
+```sh
+./example-build/portable_dsp_wav_gain --invert-polarity input.wav inverted.wav right
+./example-build/portable_dsp_wav_gain --describe-polarity
+```
+
+```text
+input.wav      (8192, -32768)   (-8192, 1024)
+inverted.wav   (8192,  32767)   (-8192, -1024)
+```
+
+PCM16 has an asymmetric range. Inverting −32768 clips the result to 32767. The response counts those saturated samples. A second inversion turns them into −32767.
+
 ### Measure DC offset in a WAV
 
 DC offset is the signed mean amplitude for each channel. Use it to check how far a signal is shifted away from zero. For PCM16, the inspection divides the sum of the samples by the frame count and by 32768.

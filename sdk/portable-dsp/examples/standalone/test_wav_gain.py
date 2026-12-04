@@ -1159,6 +1159,54 @@ def check_padding(tool, root):
         assert not rejected.exists()
 
 
+def check_polarity(tool, root):
+    descriptor = json.loads(subprocess.check_output([tool, "--describe-polarity"]))
+    assert descriptor["operation"] == "invertPolarity" and descriptor["resultVersion"] == 1
+    assert descriptor["parameters"]["sourceChannel"]["enum"] == ["all", "left", "right"]
+    pattern = (-32768, 32767, 1, -1, 0, -32768, 123, -456, 32767, 12345)
+    source = root / "極性元.wav"
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(struct.pack("<10h", *pattern) * 820 + struct.pack("<6h", *pattern[:6]))
+    original = source.read_bytes()
+    for side, samples, saturated in (
+        ("left", (32767, 32767, -1, -1, 0, -32768, -123, -456, -32767, 12345), 821),
+        ("right", (-32768, -32767, 1, 1, 0, 32767, 123, 456, 32767, -12345), 821),
+        ("all", (32767, -32767, -1, 1, 0, 32767, -123, 456, -32767, -12345), 1642),
+    ):
+        output = root / f"polarity-{side}.wav"
+        report = json.loads(subprocess.check_output([tool, "--invert-polarity", source, output, side]))
+        assert report == {
+            "operation": "invertPolarity", "resultVersion": 1, "sampleRateHz": 48000, "channels": 2,
+            "frames": 4103, "sourceChannel": side, "saturatedSamples": saturated,
+        }
+        with wave.open(str(output), "rb") as audio:
+            assert audio.getparams()[:4] == (2, 2, 48000, 4103)
+            assert audio.readframes(4103) == struct.pack("<10h", *samples) * 820 + struct.pack("<6h", *samples[:6])
+        output_bytes = output.read_bytes()
+        denied = subprocess.run([tool, "--json-errors", "--invert-polarity", source, output, side], capture_output=True)
+        assert denied.returncode == 1 and json.loads(denied.stderr)["code"] == "output_open"
+        assert output.read_bytes() == output_bytes
+    assert source.read_bytes() == original
+    for name, samples, saturated in (("mono", (32767, -32768, 3), 1), ("empty", (), 0)):
+        mono = root / f"polarity-input-{name}.wav"
+        with wave.open(str(mono), "wb") as audio:
+            audio.setparams((1, 2, 44100, 0, "NONE", "not compressed"))
+            audio.writeframes(struct.pack(f"<{len(samples)}h", *samples))
+        output = root / f"polarity-output-{name}.wav"
+        report = json.loads(subprocess.check_output([tool, "--invert-polarity", mono, output, "all"]))
+        assert report["frames"] == len(samples) and report["saturatedSamples"] == saturated
+        expected = (-32767, 32767, -3) if samples else ()
+        with wave.open(str(output), "rb") as audio:
+            assert audio.getparams()[:4] == (1, 2, 44100, len(samples))
+            assert audio.readframes(len(samples)) == struct.pack(f"<{len(expected)}h", *expected)
+    rejected = root / "polarity-rejected.wav"
+    for path, side, code in ((source, "middle", "invalid_channel"), (mono, "right", "unsupported_wave")):
+        denied = subprocess.run([tool, "--json-errors", "--invert-polarity", path, rejected, side], capture_output=True)
+        assert denied.returncode == 1 and json.loads(denied.stderr)["code"] == code
+        assert not rejected.exists()
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
@@ -1179,3 +1227,4 @@ if __name__ == "__main__":
         check_concatenation(sys.argv[1], root)
         check_reverse(sys.argv[1], root)
         check_padding(sys.argv[1], root)
+        check_polarity(sys.argv[1], root)

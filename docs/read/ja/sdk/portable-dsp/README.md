@@ -632,6 +632,23 @@ with wave.open("normalize-source.wav", "rb") as source, wave.open("restored.wav"
     assert source.readframes(source.getnframes()) == restored.readframes(restored.getnframes())
 ```
 
+<a id="invert-the-polarity-of-a-wav"></a>
+### WAVの極性を反転する
+
+選択したチャンネルのPCM16サンプルの符号を反転します。 `all` でモノラルまたはステレオの全チャンネルを選択できます。 `left` あるいは `right` を指定するとステレオの片側を反転します。新しいWAVは元のサンプルレート、フレーム数、チャンネル順を保ちます。
+
+```sh
+./example-build/portable_dsp_wav_gain --invert-polarity input.wav inverted.wav right
+./example-build/portable_dsp_wav_gain --describe-polarity
+```
+
+```text
+input.wav      (8192, -32768)   (-8192, 1024)
+inverted.wav   (8192,  32767)   (-8192, -1024)
+```
+
+PCM16の範囲は正負で非対称です。−32768を反転した結果は上限の32767に収まり、結果にはこのように飽和したサンプル数が入ります。もう一度反転すると、その値は−32767になります。
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### WAVのDCオフセットを測る
 

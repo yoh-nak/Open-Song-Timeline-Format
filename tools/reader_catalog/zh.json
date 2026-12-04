@@ -1,4 +1,9 @@
 {
+  "Flip the sign of the PCM16 samples in the selected channels. Use": "反转所选声道中 PCM16 采样值的符号。使用",
+  "Invert the polarity of a WAV": "反转 WAV 的极性",
+  "PCM16 has an asymmetric range. Inverting −32768 clips the result to 32767. The response counts those saturated samples. A second inversion turns them into −32767.": "PCM16 的取值范围不对称。反转 −32768 时，结果会限幅为 32767，并计入饱和采样数。再次反转会得到 −32767。",
+  "for mono or stereo, or": "处理单声道或立体声的所有声道，或用",
+  "for one stereo channel. The new WAV keeps the sample rate, frame count and channel order.": "处理立体声的单个声道。新的 WAV 保留采样率、帧数和声道顺序。",
   ". Initialize the local MCP connection and add two silent frames before the clip and one after it.": "中的四帧立体声 WAV。初始化本地 MCP 连接，并在片段前添加两帧静音、末尾添加一帧静音。",
   ". Set the extract start to": "中读取文件名。将截取起始帧设为",
   ". This keeps the quiet frames that were already part of the source.": "。这样可以保留源音频本来就有的静音帧。",

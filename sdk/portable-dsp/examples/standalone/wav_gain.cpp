@@ -79,6 +79,7 @@ constexpr auto join_stereo_operation = "joinStereo";
 constexpr auto concatenate_operation = "concatenate";
 constexpr auto reverse_operation = "reverse";
 constexpr auto padding_operation = "padSilence";
+constexpr auto polarity_operation = "invertPolarity";
 constexpr auto dc_removal_operation = "removeDcOffset";
 constexpr auto trim_operation = "trim";
 constexpr auto frame_range_parameters =
@@ -177,6 +178,13 @@ void describe_padding() {
               << ',' << audio_format
               << R"(,"parameters":{"prefixFrames":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295},)"
               << R"("suffixFrames":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295}}})" << '\n';
+}
+
+void describe_polarity_inversion() {
+    std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << polarity_operation
+              << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
+              << ',' << audio_format
+              << R"(,"parameters":{"sourceChannel":{"type":"string","enum":["all","left","right"]}}})" << '\n';
 }
 
 void describe_dc_removal() {
@@ -702,6 +710,42 @@ void pad_silence(std::ifstream& input, Wave wave, const std::filesystem::path& d
               << ",\"prefixFrames\":" << prefix << ",\"suffixFrames\":" << suffix << "}\n";
 }
 
+void invert_polarity(std::ifstream& input, const Wave& wave, const std::filesystem::path& destination,
+                     std::optional<StereoChannel> channel) {
+    if (channel && wave.channels != 2) {
+        throw WaveError{"unsupported_wave", "Select all for a mono input."};
+    }
+    const auto frame_size = 2 * wave.channels;
+    const auto first_channel = channel == StereoChannel::right ? 1u : 0u;
+    const auto end_channel = first_channel + (channel ? 1u : wave.channels);
+    const auto saturated = write_new_wave(destination, [&](std::FILE* output) {
+        write_wave_header(output, wave);
+        std::array<Byte, 4096 * 4> block{};
+        std::uint64_t saturated_samples = 0;
+        for (std::size_t remaining = wave.data_size; remaining > 0;) {
+            const auto size = std::min(remaining, block.size());
+            read_exact(input, block.data(), size);
+            for (std::size_t frame = 0; frame < size; frame += frame_size) {
+                for (auto index = first_channel; index < end_channel; ++index) {
+                    auto* bytes = block.data() + frame + index * 2;
+                    const auto inverted = -read_pcm16(bytes);
+                    saturated_samples += inverted > 32767;
+                    write_le(bytes, 2, static_cast<std::uint32_t>(std::min<std::int32_t>(inverted, 32767)));
+                }
+            }
+            write_exact(output, block.data(), size);
+            remaining -= size;
+        }
+        return saturated_samples;
+    });
+    const auto side = !channel ? "all" : (*channel == StereoChannel::left ? "left" : "right");
+    std::cout.imbue(std::locale::classic());
+    std::cout << "{\"operation\":\"" << polarity_operation << "\",\"resultVersion\":" << result_version
+              << ",\"sampleRateHz\":" << wave.rate << ",\"channels\":" << wave.channels
+              << ",\"frames\":" << wave.data_size / frame_size << ",\"sourceChannel\":\"" << side
+              << "\",\"saturatedSamples\":" << saturated << "}\n";
+}
+
 void remove_dc_offset(std::ifstream& input, const Wave& wave, const std::filesystem::path& destination) {
     const auto frames = wave.data_size / (2 * wave.channels);
     std::array<std::int64_t, 2> source_sums{};
@@ -823,6 +867,9 @@ int wmain(int argc, wchar_t** argv) {
     constexpr auto describe_reverse_option = L"--describe-reverse";
     constexpr auto pad_option = L"--pad-silence";
     constexpr auto describe_padding_option = L"--describe-padding";
+    constexpr auto invert_polarity_option = L"--invert-polarity";
+    constexpr auto describe_polarity_option = L"--describe-polarity";
+    constexpr auto all_channels = L"all";
     constexpr auto left_channel = L"left";
     constexpr auto right_channel = L"right";
     constexpr auto dc_removal_option = L"--remove-dc-offset";
@@ -856,6 +903,9 @@ int main(int argc, char** argv) {
     constexpr auto describe_reverse_option = "--describe-reverse";
     constexpr auto pad_option = "--pad-silence";
     constexpr auto describe_padding_option = "--describe-padding";
+    constexpr auto invert_polarity_option = "--invert-polarity";
+    constexpr auto describe_polarity_option = "--describe-polarity";
+    constexpr auto all_channels = "all";
     constexpr auto left_channel = "left";
     constexpr auto right_channel = "right";
     constexpr auto dc_removal_option = "--remove-dc-offset";
@@ -914,6 +964,10 @@ int main(int argc, char** argv) {
         describe_padding();
         return 0;
     }
+    if (argc == 2 && std::basic_string_view<Char>(argv[1]) == describe_polarity_option) {
+        describe_polarity_inversion();
+        return 0;
+    }
     if (argc == 2 && std::basic_string_view<Char>(argv[1]) == describe_dc_removal_option) {
         describe_dc_removal();
         return 0;
@@ -931,6 +985,7 @@ int main(int argc, char** argv) {
     const bool join = argc > 1 && std::basic_string_view<Char>(argv[1]) == join_stereo_option;
     const bool concatenate = argc > 1 && std::basic_string_view<Char>(argv[1]) == concatenate_option;
     const bool reverse = argc > 1 && std::basic_string_view<Char>(argv[1]) == reverse_option;
+    const bool invert = argc > 1 && std::basic_string_view<Char>(argv[1]) == invert_polarity_option;
     const bool pad = argc > 1 && std::basic_string_view<Char>(argv[1]) == pad_option;
     const bool dc_removal = argc > 1 && std::basic_string_view<Char>(argv[1]) == dc_removal_option;
     const bool trim = argc > 1 && std::basic_string_view<Char>(argv[1]) == trim_option;
@@ -939,9 +994,9 @@ int main(int argc, char** argv) {
     const bool windowed = inspect && end >= 5 && std::basic_string_view<Char>(argv[end - 2]) == window_option;
     const auto positional = end - (windowed ? 2 : 0);
     if ((inspect && positional != 3 && positional != 5) || ((extract || fade || pad) && argc != 6) ||
-        ((normalize || trim || select_channel || join || concatenate) && argc != 5) ||
+        ((normalize || trim || select_channel || join || concatenate || invert) && argc != 5) ||
         (!inspect && !extract && !normalize && !fade && !trim && !select_channel && !join && !concatenate &&
-         !pad && argc != 4)) {
+         !pad && !invert && argc != 4)) {
         report_error(json_errors, {"usage", "Usage: portable_dsp_wav_gain [--json-errors] INPUT.wav OUTPUT.wav LINEAR_GAIN\n"
                                              "       portable_dsp_wav_gain [--json-errors] --inspect INPUT.wav [START_FRAME FRAME_COUNT]\n"
                                              "            [--frames-per-window COUNT] [--include-dc-offset]\n"
@@ -954,9 +1009,10 @@ int main(int argc, char** argv) {
                                              "       portable_dsp_wav_gain [--json-errors] --concatenate FIRST.wav SECOND.wav OUTPUT.wav\n"
                                              "       portable_dsp_wav_gain [--json-errors] --reverse INPUT.wav OUTPUT.wav\n"
                                              "       portable_dsp_wav_gain [--json-errors] --pad-silence INPUT.wav OUTPUT.wav PREFIX_FRAMES SUFFIX_FRAMES\n"
+                                             "       portable_dsp_wav_gain [--json-errors] --invert-polarity INPUT.wav OUTPUT.wav all|left|right\n"
                                              "       portable_dsp_wav_gain [--json-errors] --remove-dc-offset INPUT.wav OUTPUT.wav\n"
                                              "       portable_dsp_wav_gain [--json-errors] --trim INPUT.wav OUTPUT.wav THRESHOLD\n"
-                                             "       portable_dsp_wav_gain --describe | --describe-inspection | --describe-extraction | --describe-normalization | --describe-fade | --describe-downmix | --describe-channel-selection | --describe-stereo-join | --describe-concatenation | --describe-reverse | --describe-padding | --describe-dc-removal | --describe-trim"});
+                                             "       portable_dsp_wav_gain --describe | --describe-inspection | --describe-extraction | --describe-normalization | --describe-fade | --describe-downmix | --describe-channel-selection | --describe-stereo-join | --describe-concatenation | --describe-reverse | --describe-padding | --describe-polarity | --describe-dc-removal | --describe-trim"});
         return 2;
     }
     try {
@@ -996,17 +1052,26 @@ int main(int argc, char** argv) {
             remove_dc_offset(input, inspect_wave(input), argv[3]);
             return 0;
         }
-        if (downmix || select_channel) {
+        if (downmix || select_channel || invert) {
             std::optional<StereoChannel> channel;
-            if (select_channel) {
+            if (select_channel || invert) {
                 const std::basic_string_view<Char> name(argv[4]);
-                if (name != left_channel && name != right_channel) {
-                    throw WaveError{"invalid_channel", "Expected the stereo channel name left or right."};
+                if (name == left_channel) {
+                    channel = StereoChannel::left;
+                } else if (name == right_channel) {
+                    channel = StereoChannel::right;
+                } else if (!invert || name != all_channels) {
+                    throw WaveError{"invalid_channel", invert ? "Expected all, left or right."
+                                                              : "Expected the stereo channel name left or right."};
                 }
-                channel = name == left_channel ? StereoChannel::left : StereoChannel::right;
             }
             auto input = open_wave(argv[2]);
-            write_stereo_as_mono(input, inspect_wave(input), argv[3], channel);
+            const auto wave = inspect_wave(input);
+            if (invert) {
+                invert_polarity(input, wave, argv[3], channel);
+            } else {
+                write_stereo_as_mono(input, wave, argv[3], channel);
+            }
             return 0;
         }
         if (fade) {

@@ -437,6 +437,8 @@ A DAW can check a replacement recording before attaching it to a song. Select on
 
 無音追加で返った開始位置と長さを使って、元の音声に含まれていた無音も保持して切り出せる。WindowsとUbuntuの独立MCP試験で切り出しのフレーム情報と元のPCMの一致を確認した。 [MCPの実行例](../sdk/portable-dsp/README.md#recover-the-original-frames-after-adding-silence)
 
+独立CLIはPCM16 WAVの全チャンネル、またはステレオの片側の極性を反転できる。Windowsで左右別の出力PCM、処理境界、飽和数を照合した。 [WAVの極性反転](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav)
+
 MCPではWAVの解析とゲインの成功結果に出力スキーマが付く。Windowsの独立クライアントで処理結果との一致を確認した。
 
 CLAPの任意サンプルはインストール済みPortable DSPと公式CLAP 1.2.7ヘッダーを使い、ステレオFloat32のゲインをフレーム単位で変更する。Windowsでテストホストが `.clap` をロードし、別出力とインプレースの結果、CLAP状態拡張で保存したゲインの別インスタンスへの復元を確認した。実DAWでの検証、VST3とAUへの接続は後続工程。 [CLAPサンプル](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect) · [状態の保存](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)

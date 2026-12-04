@@ -632,6 +632,23 @@ with wave.open("normalize-source.wav", "rb") as source, wave.open("restored.wav"
     assert source.readframes(source.getnframes()) == restored.readframes(restored.getnframes())
 ```
 
+<a id="invert-the-polarity-of-a-wav"></a>
+### Invertir la polaridad de un WAV
+
+Invierte el signo de las muestras PCM16 en los canales seleccionados. Usa `all` para mono o estéreo, o `left` o `right` para un solo canal estéreo. El WAV nuevo conserva la frecuencia de muestreo, el número de fotogramas y el orden de los canales.
+
+```sh
+./example-build/portable_dsp_wav_gain --invert-polarity input.wav inverted.wav right
+./example-build/portable_dsp_wav_gain --describe-polarity
+```
+
+```text
+input.wav      (8192, -32768)   (-8192, 1024)
+inverted.wav   (8192,  32767)   (-8192, -1024)
+```
+
+PCM16 tiene un intervalo asimétrico. Al invertir −32768, el resultado se limita a 32767 y se cuenta esa muestra saturada. Una segunda inversión la convierte en −32767.
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### Medir el desplazamiento de CC de un WAV
 

@@ -72,7 +72,8 @@
     "wavSilencePadding": "Develop milestone 3c64d514. Windows and Ubuntu CI 47283029222 verified the standalone command for specified prefix and suffix silence, original frame positioning, empty input and RIFF-limit refusal. All four guide commands matched the independent 12308-frame PCM on Windows.",
     "wavSilencePaddingLocalTools": "Develop milestone 2c46aa2c. Windows and Ubuntu CI 47284416370 verified local JSON and MCP padding, exact source-position extraction, empty input, output limits and overwrite refusal. All four guide JSON examples reproduced the independent 12308-frame PCM on Windows.",
     "wavPaddingRecoveryWorkflow": "Develop milestone 187165a1. Windows and Ubuntu CI 47284807292 verified the MCP padding-to-extract workflow, including receipt metadata and original PCM. On Windows the four reader examples reproduced the exact format and PCM.",
-    "next": "Implement standalone PCM16 polarity inversion in sdk/portable-dsp/examples/standalone/wav_gain.cpp. Verify left, right and all-channel cases against the independent 4103-frame fixture, including positive saturation when negating -32768. Third-party AI client integration, remote transport and the independent CLAP DAW round-trip remain open. Formal release remains on hold."
+    "wavPolarity": "Develop milestone based on 7ced3a55. The standalone command inverts all or one stereo channel and reports PCM16 saturation. Windows matched the three independent 4103-frame PCM references and saturation counts and passed CTest and the existing MCP probe. Four reader editions include the commands and endpoint behavior.",
+    "next": "Verify polarity inversion on Ubuntu, then expose --describe-polarity through local JSON and MCP with channel selection and saturation reporting. Third-party AI client integration, remote transport and the independent CLAP DAW round-trip remain open. Formal release remains on hold."
   },
   "apiReferenceTables": {
     "branch": "develop",
