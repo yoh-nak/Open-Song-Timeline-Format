@@ -8,6 +8,8 @@ developの5e909c15から、波形表示の独立サンプルで2つの解析JSON
 
 次は同じ区間のピークの増減を、外部プログラムから使えるJSONで返す。再試験は `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`。外部AIアプリやリモート接続は未検証。正式リリースは保留。
 
+824885fcのUbuntu CIで、比較図を再生成する試験を含む独立サンプルとMCP試験が通過した。次の数値比較用に、WAVのPCMから「加工後−加工前」の区間ピーク差を計算し、ローカルの `artifacts/portable-dsp-wav-inspection-reference/gain-comparison-1796356967783688200/delta-reference.json` に保存した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47264606338)
+
 ## WAVの区間ピークをSVGで表示
 
 developのcba34c23から、区間ピークの解析JSONを読み、時間軸に沿ってチャンネル別の棒を描く独立Pythonサンプルを追加した。Windowsで5フレームの参照WAVを2・2・1フレームに分け、図の幅が200・200・100、棒の高さが左右のピークに対応することを確認した。Chromeで表示を確認し、同じ図を再生成できること、空・不正入力と上書き拒否も検査した。独立CTest 2件、MCPの回帰試験、4言語ガイドの生成が通過した。 [波形例と使い方](../sdk/portable-dsp/README.md#draw-the-waveform-preview)
