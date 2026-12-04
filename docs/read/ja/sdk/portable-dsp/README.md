@@ -89,6 +89,33 @@ int main(void) {
 
 処理呼び出しではメモリーを確保しません。無効な引数はサンプルや履歴を変更する前に PORTABLE_DSP_C_INVALID_ARGUMENT を返します。リセットは設定を保ったまま履歴を消去し、破棄はハンドルを解放します。作成時のメモリー確保失敗は PORTABLE_DSP_C_OUT_OF_MEMORY (2)、それ以外の例外は PORTABLE_DSP_C_INTERNAL_ERROR (3) です。作成に失敗した場合、結果を受け取るポインターの値は変わりません。
 
+<a id="process-a-one-pole-low-pass-through-the-c-abi"></a>
+### C ABIで1次ローパスフィルターをかける
+
+サンプルレート（Hz）、最大ブロックフレーム数、チャンネル数、カットオフ周波数（Hz）を指定してローパスのハンドルを作ります。チャンネルを交互に並べた連続するFloat32ブロックに同じハンドルを使うと、各チャンネルの履歴が保持されます。
+
+```c
+#include <portable_dsp/c_api.h>
+
+int main(void) {
+    portable_dsp_c_low_pass* filter = NULL;
+    int32_t status = portable_dsp_c_low_pass_create(48000, 2, 2, 12000, &filter);
+    if (status != PORTABLE_DSP_C_OK) {
+        return 1;
+    }
+    float first[] = {1, 0};
+    float next[] = {0, 0, 0, 0};
+    status = portable_dsp_c_low_pass_process(filter, first, 1, 2);
+    if (status == PORTABLE_DSP_C_OK) {
+        status = portable_dsp_c_low_pass_process(filter, next, 2, 4);
+    }
+    portable_dsp_c_low_pass_destroy(filter);
+    return status == PORTABLE_DSP_C_OK ? 0 : 1;
+}
+```
+
+ハンドルの作成、状態コード、所有権はCの固定ディレイと同じ扱いです。処理関数にはフレーム数とサンプル数を渡します。リセットで履歴を消去し、破棄でハンドルを解放します。この例の左チャンネルの出力は2ブロックを通して約 [0.732051, 0.196152, 0.052559] です。右チャンネルはゼロです。
+
 <a id="call-the-installed-c-library-from-python"></a>
 ### Pythonからインストール済みのCライブラリを呼び出す
 

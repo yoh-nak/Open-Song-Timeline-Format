@@ -44,6 +44,35 @@ static int check_delay(portable_dsp_c_delay* delay) {
            reset[0] == 0 && reset[1] == 0;
 }
 
+static int near(float sample, float expected) {
+    const float tolerance = 0.0000002f;
+    return sample >= expected - tolerance && sample <= expected + tolerance;
+}
+
+static int check_low_pass(void) {
+    portable_dsp_c_low_pass* filter = NULL;
+    if (portable_dsp_c_low_pass_create(48000, 2, 2, 24000, &filter) != PORTABLE_DSP_C_INVALID_ARGUMENT ||
+        filter != NULL || portable_dsp_c_low_pass_create(48000, 2, 2, 12000, &filter) != PORTABLE_DSP_C_OK) {
+        portable_dsp_c_low_pass_destroy(filter);
+        return 0;
+    }
+    float first[] = {1, 0};
+    float next[] = {0, 0, 0, 0};
+    float quiet[] = {0, 0};
+    const int valid = portable_dsp_c_low_pass_process(filter, first, 1, 2) == PORTABLE_DSP_C_OK &&
+                      portable_dsp_c_low_pass_process(filter, next, 2, 3) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+                      next[0] == 0 && next[1] == 0 && next[2] == 0 && next[3] == 0 &&
+                      portable_dsp_c_low_pass_process(filter, next, 2, 4) == PORTABLE_DSP_C_OK &&
+                      near(first[0], 0.7320508f) && first[1] == 0 &&
+                      near(next[0], 0.1961524f) && next[1] == 0 &&
+                      near(next[2], 0.0525589f) && next[3] == 0 &&
+                      portable_dsp_c_low_pass_reset(filter) == PORTABLE_DSP_C_OK &&
+                      portable_dsp_c_low_pass_process(filter, quiet, 1, 2) == PORTABLE_DSP_C_OK &&
+                      quiet[0] == 0 && quiet[1] == 0;
+    portable_dsp_c_low_pass_destroy(filter);
+    return valid;
+}
+
 int main(void) {
     float stereo[] = {0.5f, -0.5f, 1.0f, -0.25f};
     const size_t count = sizeof stereo / sizeof stereo[0];
@@ -78,6 +107,10 @@ int main(void) {
     portable_dsp_c_delay_destroy(NULL);
     if (!delayed) {
         fputs("Unexpected delay output or argument handling.\n", stderr);
+        return 1;
+    }
+    if (!check_low_pass()) {
+        fputs("Unexpected low-pass output or argument handling.\n", stderr);
         return 1;
     }
     for (size_t index = 0; index < count; ++index) {

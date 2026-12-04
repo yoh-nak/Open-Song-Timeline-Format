@@ -89,6 +89,33 @@ El primer bloque devuelve [0, 0]. El siguiente devuelve [0, 0, 1, −1, 2, −2]
 
 La llamada de procesamiento no asigna memoria. Los argumentos no válidos devuelven PORTABLE_DSP_C_INVALID_ARGUMENT antes de modificar las muestras o el historial. Reiniciar borra el historial y mantiene la configuración, y destruir libera el identificador. La creación también devuelve PORTABLE_DSP_C_OUT_OF_MEMORY (2) por un error de asignación o PORTABLE_DSP_C_INTERNAL_ERROR (3) por otra excepción. Si falla la creación, el puntero de resultado queda intacto.
 
+<a id="process-a-one-pole-low-pass-through-the-c-abi"></a>
+### Procesar un filtro paso bajo de un polo mediante la ABI C
+
+Crea un identificador de filtro paso bajo con la frecuencia de muestreo en hercios, el máximo de tramas por bloque, el número de canales y la frecuencia de corte en hercios. Úsalo en bloques Float32 intercalados sucesivos para conservar el historial de cada canal.
+
+```c
+#include <portable_dsp/c_api.h>
+
+int main(void) {
+    portable_dsp_c_low_pass* filter = NULL;
+    int32_t status = portable_dsp_c_low_pass_create(48000, 2, 2, 12000, &filter);
+    if (status != PORTABLE_DSP_C_OK) {
+        return 1;
+    }
+    float first[] = {1, 0};
+    float next[] = {0, 0, 0, 0};
+    status = portable_dsp_c_low_pass_process(filter, first, 1, 2);
+    if (status == PORTABLE_DSP_C_OK) {
+        status = portable_dsp_c_low_pass_process(filter, next, 2, 4);
+    }
+    portable_dsp_c_low_pass_destroy(filter);
+    return status == PORTABLE_DSP_C_OK ? 0 : 1;
+}
+```
+
+La creación sigue las mismas reglas de estado y propiedad del retardo C. Pasa los recuentos de tramas y muestras al procesar. Reiniciar borra el historial y destruir libera el identificador. En el ejemplo, la salida izquierda a lo largo de los dos bloques es aproximadamente [0.732051, 0.196152, 0.052559]. La salida derecha es cero.
+
 <a id="call-the-installed-c-library-from-python"></a>
 ### Llamar a la biblioteca C instalada desde Python
 

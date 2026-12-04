@@ -63,6 +63,25 @@ PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_delay_reset(portab
 /* Free the handle off the audio callback. A null handle is valid here. */
 PORTABLE_DSP_C_API void PORTABLE_DSP_C_CALL portable_dsp_c_delay_destroy(portable_dsp_c_delay* delay);
 
+/* One low-pass handle owns one interleaved stream. Serialize calls per handle. */
+typedef struct portable_dsp_c_low_pass portable_dsp_c_low_pass;
+
+/* Prepare a low-pass off the audio callback. The cutoff is in hertz and
+   must be positive and below half the sample rate. Creation uses the
+   same status and result-pointer rules as delay creation. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_low_pass_create(
+    double sample_rate_hz, size_t max_block_frames, size_t channels,
+    double cutoff_hz, portable_dsp_c_low_pass** result);
+
+/* Apply the filter in place. Block validation and empty blocks follow
+   the delay process contract. Supply finite Float32 samples. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_low_pass_process(
+    portable_dsp_c_low_pass* filter, float* interleaved, size_t frames, size_t sample_count);
+
+/* Clear or release the history outside the audio callback. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_low_pass_reset(portable_dsp_c_low_pass* filter);
+PORTABLE_DSP_C_API void PORTABLE_DSP_C_CALL portable_dsp_c_low_pass_destroy(portable_dsp_c_low_pass* filter);
+
 #ifdef __cplusplus
 }
 #endif

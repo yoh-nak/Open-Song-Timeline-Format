@@ -89,6 +89,33 @@ int main(void) {
 
 处理调用不分配内存。参数无效时，在更改采样或延迟历史前返回 PORTABLE_DSP_C_INVALID_ARGUMENT。重置清除历史并保留设置，销毁则释放句柄。创建时内存分配失败返回 PORTABLE_DSP_C_OUT_OF_MEMORY (2)，其他异常返回 PORTABLE_DSP_C_INTERNAL_ERROR (3)。创建失败时，结果指针的值保持不变。
 
+<a id="process-a-one-pole-low-pass-through-the-c-abi"></a>
+### 通过 C ABI 处理一阶低通滤波
+
+创建低通滤波句柄时指定以赫兹为单位的采样率、最大块帧数、声道数和以赫兹为单位的截止频率。连续的交错 Float32 块复用同一句柄，可保留各声道的历史。
+
+```c
+#include <portable_dsp/c_api.h>
+
+int main(void) {
+    portable_dsp_c_low_pass* filter = NULL;
+    int32_t status = portable_dsp_c_low_pass_create(48000, 2, 2, 12000, &filter);
+    if (status != PORTABLE_DSP_C_OK) {
+        return 1;
+    }
+    float first[] = {1, 0};
+    float next[] = {0, 0, 0, 0};
+    status = portable_dsp_c_low_pass_process(filter, first, 1, 2);
+    if (status == PORTABLE_DSP_C_OK) {
+        status = portable_dsp_c_low_pass_process(filter, next, 2, 4);
+    }
+    portable_dsp_c_low_pass_destroy(filter);
+    return status == PORTABLE_DSP_C_OK ? 0 : 1;
+}
+```
+
+创建过程沿用 C 延迟的状态码与所有权规则。处理时传入帧数和采样数。重置会清除滤波历史，销毁会释放句柄。此例中左声道跨两个块的输出约为 [0.732051, 0.196152, 0.052559]。右声道输出为零。
+
 <a id="call-the-installed-c-library-from-python"></a>
 ### 从 Python 调用已安装的 C 库
 

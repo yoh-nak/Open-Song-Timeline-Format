@@ -2,11 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## C ABIから1次ローパスを呼び出す
+
+developの9d9653c5から、オプションのC ABIに1次ローパスの作成、インターリーブ処理、リセット、解放を追加し、固定ディレイと共通の引数検査を使うようにした。WindowsでコアとCの試験6件、インストール済みの独立C試験1件、既存Pythonゲインとディレイの試験9件、4言語の掲載C例が通過した。公開シンボル10件と、2ブロックをまたぐインパルス応答を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#process-a-one-pole-low-pass-through-the-c-abi)
+
+次はUbuntuで独立Cアプリを確認し、`sdk/portable-dsp/examples/c-api/` にPythonのローパス利用例を追加する。Windowsでは `artifacts/portable-low-pass-1796418227/install-c-low-pass/bin/libportable_dsp_c.dll` をctypesから読み、分割したインパルス応答がC++の参照値に一致した。正式リリースは保留。
+
 ## 独立C++ランタイムに1次ローパスを追加する
 
 developの58d2e56bから、Portable DSP単体のC++ライブラリに `OnePoleLowPass` を追加した。インターリーブとチャンネル別のFloat32バッファーを処理し、各チャンネルの履歴をブロック間で保持する。WindowsでコアとCの試験6件が通過した。48 kHzと96 kHzでカットオフ6 kHzの振幅が約0.7071になること、インパルス応答、バッファーの重なりや無効な設定の拒否を照合した。4言語の掲載C++コードをインストール済みライブラリでビルドし、実行した。 [4言語ガイド](../sdk/portable-dsp/README.md#filter-a-float32-stream-with-a-one-pole-low-pass)
 
-次はUbuntuでランタイム試験を確認し、`sdk/portable-dsp/include/portable_dsp/c_api.h` と `sdk/portable-dsp/src/c_api.cpp` で、1次ローパスをオプションのC ABIへ追加する。既存の固定ディレイと同じハンドル管理と引数検査を使い、同じインパルスの結果をインストール済みCライブラリで照合する。正式リリースは保留。
+developの9d9653c5で、1次ローパスを含むUbuntuのスタンドアロン試験が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47425244984/job/145363911573)
 
 ## WAVディレイの生成物を別のMCPツールで検査する
 

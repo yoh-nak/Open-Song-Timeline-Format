@@ -1,4 +1,7 @@
 {
+  "Process a one-pole low-pass through the C ABI": "通过 C ABI 处理一阶低通滤波",
+  "Create a low-pass handle with a sample rate in hertz, a maximum block size in frames, a channel count and a cutoff in hertz. Use it for successive interleaved Float32 blocks to retain each channel's history.": "创建低通滤波句柄时指定以赫兹为单位的采样率、最大块帧数、声道数和以赫兹为单位的截止频率。连续的交错 Float32 块复用同一句柄，可保留各声道的历史。",
+  "Creation follows the C delay status and ownership rules. Pass the frame and sample counts to process. Reset clears the filter's history, and destroy releases the handle. In this example the left-channel output across the two blocks is approximately [0.732051, 0.196152, 0.052559]. The right-channel output is zero.": "创建过程沿用 C 延迟的状态码与所有权规则。处理时传入帧数和采样数。重置会清除滤波历史，销毁会释放句柄。此例中左声道跨两个块的输出约为 [0.732051, 0.196152, 0.052559]。右声道输出为零。",
   "Filter a Float32 stream with a one-pole low-pass": "用一阶低通滤波器处理 Float32 流",
   "Use OnePoleLowPass in an application that needs a simple low-pass filter on an audio stream. Prepare one instance with the sample rate, maximum block size in frames, channel count and cutoff frequency in hertz. A cutoff strictly between zero and half the sample rate sets the frequency where the gain is approximately −3 dB. The DC gain is one.": "需要简单音频流低通滤波时使用 OnePoleLowPass。准备实例时指定采样率、最大块帧数、声道数和以赫兹为单位的截止频率。截止频率必须大于零且小于采样率的一半，在该频率处增益约为 −3 dB。直流增益为一。",
   "The example sends an impulse to the left channel and silence to the right. The left channel decays across both blocks, and the independent right channel stays at zero.": "示例向左声道输入冲激，向右声道输入静音。左声道在两个块中持续衰减，独立的右声道保持为零。",

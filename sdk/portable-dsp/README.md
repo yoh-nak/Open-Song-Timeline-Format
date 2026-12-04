@@ -80,6 +80,32 @@ The first block returns [0, 0]. The next returns [0, 0, 1, −1, 2, −2] becaus
 
 The process call allocates no memory. Invalid arguments return PORTABLE_DSP_C_INVALID_ARGUMENT before changing the samples or the delay history. Reset clears the history and keeps the settings, and destroy releases the handle. Creation also reports PORTABLE_DSP_C_OUT_OF_MEMORY (2) or PORTABLE_DSP_C_INTERNAL_ERROR (3) if preparation fails with an allocation error or another exception. A failed create leaves the result pointer unchanged.
 
+### Process a one-pole low-pass through the C ABI
+
+Create a low-pass handle with a sample rate in hertz, a maximum block size in frames, a channel count and a cutoff in hertz. Use it for successive interleaved Float32 blocks to retain each channel's history.
+
+```c
+#include <portable_dsp/c_api.h>
+
+int main(void) {
+    portable_dsp_c_low_pass* filter = NULL;
+    int32_t status = portable_dsp_c_low_pass_create(48000, 2, 2, 12000, &filter);
+    if (status != PORTABLE_DSP_C_OK) {
+        return 1;
+    }
+    float first[] = {1, 0};
+    float next[] = {0, 0, 0, 0};
+    status = portable_dsp_c_low_pass_process(filter, first, 1, 2);
+    if (status == PORTABLE_DSP_C_OK) {
+        status = portable_dsp_c_low_pass_process(filter, next, 2, 4);
+    }
+    portable_dsp_c_low_pass_destroy(filter);
+    return status == PORTABLE_DSP_C_OK ? 0 : 1;
+}
+```
+
+Creation follows the C delay status and ownership rules. Pass the frame and sample counts to process. Reset clears the filter's history, and destroy releases the handle. In this example the left-channel output across the two blocks is approximately [0.732051, 0.196152, 0.052559]. The right-channel output is zero.
+
 ### Call the installed C library from Python
 
 The Python example loads a library path you supply using ctypes and checks the ABI version before processing. It uses the standard library. Pass the shared library from your installation's lib directory on Linux or macOS, or the DLL from its bin directory on Windows.
