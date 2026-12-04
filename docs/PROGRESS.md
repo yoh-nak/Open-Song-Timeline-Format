@@ -6,7 +6,9 @@
 
 developの66fec18dから、スタンドアロンの比較JSON、ローカルJSON、stdio MCPに、加工前後それぞれの左右チャンネルの類似度と符号付き差分を追加した。WindowsでWAV試験、独立MCP試験、4言語の掲載例を実行した。類似度1から−1への変化、内積ゼロ、片側無音、モノラル、末尾の1フレームを照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-stereo-similarity-across-aligned-windows)
 
-次はUbuntuで比較を確認し、`sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` と4言語ガイドの極性補正からモノラル化までの手順に、区間別比較を直接つなぐ。WindowsのローカルJSONでは、既存の `opposed-pair.wav` の右だけを反転すると先頭2フレームが−1から1、末尾の無音1フレームが前後ともnullになった。PCMを照合すると原本のモノラル化は `[0,0,0]`、補正後は `[8192,-4096,0]` だった。外部AIクライアントとの接続は未検証。正式リリースは保留。
+比較機能を含むdevelopの647cd368で、Ubuntuのスタンドアロンビルドとstdio MCP試験が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47416994981/job/145335243640)
+
+次は `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` と4言語ガイドの極性補正からモノラル化までの手順に、区間別比較を直接つなぐ。WindowsのローカルJSONでは、既存の `opposed-pair.wav` の右だけを反転すると先頭2フレームが−1から1、末尾の無音1フレームが前後ともnullになった。PCMを照合すると原本のモノラル化は `[0,0,0]`、補正後は `[8192,-4096,0]` だった。外部AIクライアントとの接続は未検証。正式リリースは保留。
 
 ## 加工前後のピークを中心に音声を切り出す
 
