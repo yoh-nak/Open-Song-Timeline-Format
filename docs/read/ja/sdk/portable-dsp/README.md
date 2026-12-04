@@ -299,6 +299,16 @@ python examples/standalone/wav_preview.py before.json comparison-rms.json --comp
 ./example-build/portable_dsp_wav_gain --describe-extraction
 ```
 
+ローカルJSONで切り出すには、指定済みの音声フォルダー内の入力と出力のファイル名を渡します。MCPではリクエストの下に示したツールに同じ引数を渡します。どちらも新規WAVのファイル名と切り出し結果を返します。
+
+```json
+{"method":"extract","arguments":{"source":"input.wav","destination":"excerpt.wav","startFrame":4095,"frameCount":3}}
+```
+
+```text
+portable_dsp_wav_extract
+```
+
 <a id="apply-gain-to-a-block"></a>
 ## ブロックにゲインを適用
 

@@ -62,6 +62,17 @@ def describe_comparison(inspection):
     }
 
 
+def describe_extraction(descriptor):
+    inspection = describe_inspection(descriptor)
+    properties = inspection["inputSchema"]["properties"]
+    properties["destination"] = {"type": "string", "description": "Unused name for the output WAV."}
+    return inspection | {
+        "name": "portable_dsp_wav_extract",
+        "description": "Copy an exact PCM16 frame range to a new WAV in the audio directory.",
+        "inputSchema": inspection["inputSchema"] | {"required": ["source", "destination", "startFrame", "frameCount"]},
+    }
+
+
 def describe_tool(descriptor):
     try:
         parameter = descriptor["parameters"]["linearGain"]
@@ -134,11 +145,14 @@ def inspection_options(arguments, properties):
 def execute(executable, directory, request):
     if request == {"method": "describe"}:
         return describe_tool(discover(executable))
+    if request == {"method": "describe_extraction"}:
+        return describe_extraction(discover(executable, "extract"))
     if request == {"method": "describe_inspection"} or request == {"method": "describe_comparison"}:
         inspection = describe_inspection(discover(executable, "inspect"))
         return describe_comparison(inspection) if request["method"] == "describe_comparison" else inspection
     if (not isinstance(request, dict) or request.keys() != {"method", "arguments"}
-            or request["method"] not in ("render", "inspect", "compare") or not isinstance(request["arguments"], dict)):
+            or request["method"] not in ("render", "inspect", "compare", "extract")
+            or not isinstance(request["arguments"], dict)):
         raise ToolError("invalid_request")
     arguments = request["arguments"]
     if request["method"] in ("inspect", "compare"):
@@ -164,6 +178,17 @@ def execute(executable, directory, request):
         except ValueError as error:
             raise ToolError("incompatible_inspections") from error
 
+    if request["method"] == "extract":
+        descriptor = discover(executable, "extract")
+        schema = describe_extraction(descriptor)["inputSchema"]
+        if arguments.keys() != set(schema["required"]):
+            raise ToolError("invalid_request")
+        selected = inspection_options(arguments, schema["properties"])
+        source = source_path(directory, arguments["source"])
+        destination = audio_path(directory, arguments["destination"])
+        result = invoke_operation(executable, descriptor, "--extract", source, destination, *selected)
+        return wav_artifact(arguments["destination"], result)
+
     descriptor = discover(executable)
     tool = describe_tool(descriptor)
     if arguments.keys() != set(tool["inputSchema"]["required"]):
@@ -175,7 +200,11 @@ def execute(executable, directory, request):
     source = source_path(directory, arguments["source"])
     destination = audio_path(directory, arguments["destination"])
     result = render(executable, descriptor, source, destination, str(gain))
-    return {"artifact": {"name": arguments["destination"], "mediaType": "audio/wav"}, "audioResult": result}
+    return wav_artifact(arguments["destination"], result)
+
+
+def wav_artifact(name, result):
+    return {"artifact": {"name": name, "mediaType": "audio/wav"}, "audioResult": result}
 
 
 def main():

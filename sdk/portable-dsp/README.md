@@ -281,6 +281,16 @@ Use the descriptor command to discover the supported audio format and frame para
 ./example-build/portable_dsp_wav_gain --describe-extraction
 ```
 
+To extract through the local JSON adapter, pass the source and destination names within the configured audio directory. For MCP, use the same arguments with the tool named below the request. Both adapters return the new WAV name and the extraction result.
+
+```json
+{"method":"extract","arguments":{"source":"input.wav","destination":"excerpt.wav","startFrame":4095,"frameCount":3}}
+```
+
+```text
+portable_dsp_wav_extract
+```
+
 ## Apply gain to a block
 
 ```cpp

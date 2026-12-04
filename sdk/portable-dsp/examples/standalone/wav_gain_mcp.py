@@ -29,8 +29,9 @@ def object_schema(properties):
 
 
 def output_schema(method, version, channels, max_windows=None):
+    operation = {"inspect": "inspect", "render": "gain", "compare": "comparePeaks", "extract": "extract"}[method]
     result = {
-        "operation": {"const": {"inspect": "inspect", "render": "gain", "compare": "comparePeaks"}[method]},
+        "operation": {"const": operation},
         "resultVersion": {"const": version},
         "sampleRateHz": {"type": "integer", "minimum": 1},
         "channels": {"enum": channels},
@@ -90,8 +91,12 @@ def output_schema(method, version, channels, max_windows=None):
             })
             schema["dependentRequired"].update({"framesPerWindow": ["windows"], "windows": ["framesPerWindow"]})
         return schema
-    result["linearGain"] = {"type": "number", "minimum": 0}
-    result["clippedSamples"] = {"type": "integer", "minimum": 0}
+    if method == "extract":
+        result["startFrame"] = {"type": "integer", "minimum": 0}
+        result["sourceFrames"] = {"type": "integer", "minimum": 0}
+    else:
+        result["linearGain"] = {"type": "number", "minimum": 0}
+        result["clippedSamples"] = {"type": "integer", "minimum": 0}
     return object_schema({
         "artifact": object_schema({"name": {"type": "string", "minLength": 1}, "mediaType": {"const": "audio/wav"}}),
         "audioResult": object_schema(result),
@@ -103,9 +108,14 @@ async def serve(executable, directory):
     descriptions = [("render", execute(executable, directory, {"method": "describe"})), ("inspect", inspection)]
     if "maxWindows" in inspection:
         descriptions.append(("compare", describe_comparison(inspection)))
+    try:
+        descriptions.append(("extract", execute(executable, directory, {"method": "describe_extraction"})))
+    except ToolError as error:
+        if error.code != "usage":
+            raise
     tools = {}
     for method, description in descriptions:
-        read_only = method != "render"
+        read_only = method in ("inspect", "compare")
         tool = types.Tool(
             name=description["name"],
             description=description["description"],

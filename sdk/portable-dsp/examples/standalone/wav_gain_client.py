@@ -39,8 +39,12 @@ def invoke(tool, *arguments):
 
 
 def discover(tool, operation="gain"):
-    option = "--describe-inspection" if operation == "inspect" else "--describe"
-    descriptor = invoke(tool, option)
+    options = {
+        "gain": ("--describe",),
+        "inspect": ("--describe-inspection",),
+        "extract": ("--json-errors", "--describe-extraction"),
+    }
+    descriptor = invoke(tool, *options[operation])
     if (descriptor.get("descriptorVersion") != 1 or descriptor.get("operation") != operation
             or descriptor.get("resultVersion") != 1 or descriptor.get("errorVersion") != 1):
         raise ToolError("incompatible_descriptor")

@@ -219,6 +219,18 @@ def check_local_tool(tool, root, descriptor):
         stream.setparams((1, 2, 44100, 0, "NONE", "not compressed"))
         stream.writeframes(struct.pack("<h", 2))
     request({"method": "compare", "arguments": inputs | {"after": "other-rate.wav"}}, "incompatible_inspections")
+    extraction = request({"method": "describe_extraction"})
+    assert extraction["inputSchema"]["required"] == ["source", "destination", "startFrame", "frameCount"]
+    selection = {"source": "limits.wav", "destination": "抜粋.wav", "startFrame": 0, "frameCount": 1}
+    excerpt = request({"method": "extract", "arguments": selection})
+    assert excerpt["artifact"] == {"name": "抜粋.wav", "mediaType": "audio/wav"}
+    with wave.open(str(audio / "抜粋.wav"), "rb") as stream:
+        assert stream.readframes(1) == struct.pack("<h", 1)
+    request({"method": "extract", "arguments": selection}, "output_open")
+    request({"method": "extract", "arguments": selection | {"destination": "../unscoped.wav"}}, "invalid_audio_name")
+    request({"method": "extract", "arguments": selection | {"destination": "invalid.wav", "frameCount": 2}},
+            "invalid_frame_range")
+    assert not (audio / "invalid.wav").exists() and not (root / "unscoped.wav").exists()
 
 
 def check_inspection(tool, root):

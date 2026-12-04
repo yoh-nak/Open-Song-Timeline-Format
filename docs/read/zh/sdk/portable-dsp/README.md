@@ -299,6 +299,16 @@ python examples/standalone/wav_preview.py before.json comparison-rms.json --comp
 ./example-build/portable_dsp_wav_gain --describe-extraction
 ```
 
+通过本地 JSON 适配器提取时，请传入所配置的音频目录内的源文件名和目标文件名。使用 MCP 时，将相同的参数传给请求下方所列的工具。两个适配器都会返回新 WAV 文件名和提取结果。
+
+```json
+{"method":"extract","arguments":{"source":"input.wav","destination":"excerpt.wav","startFrame":4095,"frameCount":3}}
+```
+
+```text
+portable_dsp_wav_extract
+```
+
 <a id="apply-gain-to-a-block"></a>
 ## 对音频块应用增益
 

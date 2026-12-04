@@ -299,6 +299,16 @@ Usa el comando de descripción para consultar el formato admitido y los parámet
 ./example-build/portable_dsp_wav_gain --describe-extraction
 ```
 
+Para extraer con el adaptador JSON local, indica los nombres de origen y destino dentro del directorio de audio configurado. En MCP, pasa los mismos argumentos a la herramienta indicada debajo de la solicitud. Ambos adaptadores devuelven el nombre del WAV nuevo y el resultado de la extracción.
+
+```json
+{"method":"extract","arguments":{"source":"input.wav","destination":"excerpt.wav","startFrame":4095,"frameCount":3}}
+```
+
+```text
+portable_dsp_wav_extract
+```
+
 <a id="apply-gain-to-a-block"></a>
 ## Aplicar ganancia a un bloque
 

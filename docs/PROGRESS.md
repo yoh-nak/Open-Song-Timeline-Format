@@ -2,11 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローカルJSONとMCPからWAVを切り出す
+
+developの724b506dから、起動時に指定した音声フォルダー内でPCM16の切り出しを実行できるようにした。Windowsの独立MCPクライアントで出力スキーマ、PCMのバイト一致、日本語ファイル名、入力保持と上書き拒否を確認した。ローカルJSONでは範囲外・フォルダー外の拒否も照合した。独立CTest 2件、MCP試験と4言語ガイド生成が通過した。 [切り出しの使い方](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)
+
+次は既存のピーク解析とゲイン処理を使うピーク正規化を検証する。MCPの再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。正式リリースは保留。
+
 ## PCM16 WAVの指定範囲を別のファイルに切り出す
 
 developの835ef34fから、独立CLIの `--extract` で指定フレームのPCMを新規WAVに書き出せるようにした。Windowsでフレーム4095〜4097を独立生成した参照WAVと完全バイトで照合し、サンプルのSHA-256も一致した。全範囲、終端の0フレーム、日本語ファイル名、範囲外と上書きの拒否を確認した。独立CTest 2件、既存MCPの回帰試験、4言語ガイド生成が通過した。 [切り出しの使い方](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)
 
-次は `--describe-extraction` を使って切り出しをローカルJSON・MCPに接続し、ファイルと結果JSONを照合する。再試験は `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`。正式リリースは保留。
+724b506dのUbuntu CIで、独立CLIの切り出しと既存MCPの回帰試験が通過した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47267725240)
 
 ## WAVの解析範囲全体でRMSの変化を比較
 

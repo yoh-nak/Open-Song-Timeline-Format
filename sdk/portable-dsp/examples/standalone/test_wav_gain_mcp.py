@@ -39,7 +39,10 @@ async def check_protocol(executable, directory):
         assert initialized["protocolVersion"] == "2025-11-25" and "tools" in initialized["capabilities"]
         await exchange(process, "notifications/initialized", {})
         tools = {tool["name"]: tool for tool in (await exchange(process, "tools/list", {}, 2))["tools"]}
-        assert set(tools) == {"portable_dsp_wav_gain", "portable_dsp_wav_inspect", "portable_dsp_wav_compare_peaks"}
+        assert set(tools) == {
+            "portable_dsp_wav_gain", "portable_dsp_wav_inspect", "portable_dsp_wav_compare_peaks",
+            "portable_dsp_wav_extract",
+        }
         gain_tool = tools["portable_dsp_wav_gain"]
         inspection = tools["portable_dsp_wav_inspect"]
         assert inspection["annotations"]["readOnlyHint"] and not gain_tool["annotations"]["readOnlyHint"]
@@ -168,6 +171,22 @@ async def check_protocol(executable, directory):
         assert empty["structuredContent"]["windows"] == []
         assert source.read_bytes() == original_source and output.read_bytes() == original
         assert set(directory.iterdir()) == captured_files
+        extraction = tools["portable_dsp_wav_extract"]
+        assert not extraction["annotations"]["readOnlyHint"] and not extraction["annotations"]["destructiveHint"]
+        extract_schema = Draft202012Validator(extraction["outputSchema"])
+        extract_schema.check_schema(extract_schema.schema)
+        request = {"source": source.name, "destination": "抜粋.wav", "startFrame": 1, "frameCount": 2}
+        extracted = await exchange(process, "tools/call", {"name": extraction["name"], "arguments": request}, 16)
+        assert not extracted.get("isError")
+        payload = extracted["structuredContent"]
+        extract_schema.validate(payload)
+        assert payload["artifact"] == {"name": request["destination"], "mediaType": "audio/wav"}
+        assert payload["audioResult"]["frames"] == 2 and payload["audioResult"]["sourceFrames"] == 4
+        with wave.open(str(directory / request["destination"]), "rb") as stream:
+            assert stream.readframes(2) == struct.pack("<4h", -16384, 0, 0, 0)
+        refused = await exchange(process, "tools/call", {"name": extraction["name"], "arguments": request}, 17)
+        assert refused["isError"] and refused["structuredContent"] == {"errorVersion": 1, "code": "output_open"}
+        assert source.read_bytes() == original_source
     finally:
         process.stdin.close()
         try:

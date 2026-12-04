@@ -11575,5 +11575,6 @@
   "Extract a PCM frame range to a new WAV": "将 PCM 帧范围提取到新 WAV",
   "The command takes a zero-based start frame and a frame count. This example includes frames 4095 through 4097. A zero-length range may start at the end of the file. Out-of-range requests and existing destination files are rejected.": "命令接收从零开始的起始帧与帧数。此例提取第 4095 至 4097 帧。可以从文件末尾提取零帧。超出范围的请求和已存在的输出文件会被拒绝。",
   "The standalone command copies the selected PCM16 frames to a new mono or stereo WAV with the same sample rate and channel order. It copies sample bytes directly and writes a standard PCM header. Ancillary chunks are omitted.": "独立命令将所选 PCM16 帧复制到新的单声道或立体声 WAV，并保留采样率和声道顺序。命令直接复制样本字节并写入标准 PCM 文件头。附加块会被省略。",
-  "Use the descriptor command to discover the supported audio format and frame parameters.": "使用描述命令查询支持的音频格式和帧参数。"
+  "Use the descriptor command to discover the supported audio format and frame parameters.": "使用描述命令查询支持的音频格式和帧参数。",
+  "To extract through the local JSON adapter, pass the source and destination names within the configured audio directory. For MCP, use the same arguments with the tool named below the request. Both adapters return the new WAV name and the extraction result.": "通过本地 JSON 适配器提取时，请传入所配置的音频目录内的源文件名和目标文件名。使用 MCP 时，将相同的参数传给请求下方所列的工具。两个适配器都会返回新 WAV 文件名和提取结果。"
 }
