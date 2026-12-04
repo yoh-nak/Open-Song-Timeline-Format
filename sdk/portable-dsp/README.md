@@ -396,6 +396,28 @@ On success, take the excerpt file name from `structuredContent.artifact.name` an
 
 The first and last excerpt frames become silent. Each channel follows the same 0, 0.5, 1, 1, 0.5, 0 gain sequence. The original source and the excerpt remain available as separate files.
 
+### Convert a stereo WAV to mono
+
+Use downmix to make a one-channel copy of a stereo PCM16 WAV for an application that expects mono audio. The output keeps the input sample rate and frame count.
+
+```sh
+./example-build/portable_dsp_wav_gain --downmix input.wav mono.wav
+./example-build/portable_dsp_wav_gain --describe-downmix
+```
+
+Each output sample is the arithmetic mean of the left and right samples. Halfway values round away from zero. Equal signals keep their level, and signals with equal magnitude and opposite sign cancel.
+
+```text
+ L      R       (L + R) / 2  →  PCM16
+ 8192    8192       8192        8192
+ 8192       0       4096        4096
+ 8192   -8192          0           0
+ 2000    2001       2000.5      2001
+-2000   -2001      -2000.5     -2001
+```
+
+The command creates a new WAV and reports the channel counts and the measured output peak. A mono input returns `unsupported_wave`. An existing destination returns `output_open` and keeps its original contents.
+
 ## Apply gain to a block
 
 ```cpp

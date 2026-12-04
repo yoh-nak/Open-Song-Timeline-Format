@@ -585,6 +585,53 @@ def check_fade(tool, root):
             assert stream.readframes(frames) == struct.pack(f"<{frames}h", *expected)
 
 
+def check_downmix(tool, root):
+    descriptor = json.loads(subprocess.check_output([tool, "--describe-downmix"]))
+    stereo = {"container": "riff-wave", "encoding": "pcm-s16le", "channels": [2]}
+    assert descriptor == {
+        "operation": "downmix", "descriptorVersion": 1, "resultVersion": 1, "errorVersion": 1,
+        "audio": stereo, "outputAudio": stereo | {"channels": [1]}, "parameters": {},
+    }
+
+    source = root / "stereo.wav"
+    output = root / "モノラル.wav"
+    pairs = (32767, 32767, -32768, -32768, 15000, -15000, 32767, -32768,
+             2000, 2001, -2000, -2001, 8192, 0, 0, -8192)
+    mono = (32767, -32768, 0, -1, 2001, -2001, 4096, -4096)
+    frames = 4101
+    with wave.open(str(source), "wb") as stream:
+        stream.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        stream.writeframes(struct.pack("<16h", *pairs) * 512 + struct.pack("<10h", *pairs[:10]))
+    original = source.read_bytes()
+    result = json.loads(subprocess.check_output([tool, "--downmix", source, output]))
+    assert result == {
+        "operation": "downmix", "resultVersion": 1, "sampleRateHz": 48000, "sourceChannels": 2, "channels": 1,
+        "frames": frames, "outputPeakLinear": 1,
+    }
+    with wave.open(str(output), "rb") as stream:
+        assert stream.getparams()[:4] == (1, 2, 48000, frames)
+        assert stream.readframes(frames) == struct.pack("<8h", *mono) * 512 + struct.pack("<5h", *mono[:5])
+    output_bytes = output.read_bytes()
+    for destination in (source, output):
+        denied = subprocess.run([tool, "--json-errors", "--downmix", source, destination], capture_output=True)
+        assert denied.returncode == 1 and json.loads(denied.stderr)["code"] == "output_open"
+    assert source.read_bytes() == original and output.read_bytes() == output_bytes
+
+    rejected = root / "rejected-downmix.wav"
+    denied = subprocess.run([tool, "--json-errors", "--downmix", output, rejected], capture_output=True)
+    assert denied.returncode == 1 and json.loads(denied.stderr)["code"] == "unsupported_wave"
+    assert not rejected.exists()
+
+    empty = root / "empty-stereo.wav"
+    with wave.open(str(empty), "wb") as stream:
+        stream.setparams((2, 2, 44100, 0, "NONE", "not compressed"))
+    silent = root / "empty-mono.wav"
+    result = json.loads(subprocess.check_output([tool, "--downmix", empty, silent]))
+    assert result["frames"] == 0 and result["outputPeakLinear"] == 0
+    with wave.open(str(silent), "rb") as stream:
+        assert stream.getparams()[:4] == (1, 2, 44100, 0)
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
@@ -596,3 +643,4 @@ if __name__ == "__main__":
         check_inspection(sys.argv[1], root)
         check_normalization(sys.argv[1], root)
         check_fade(sys.argv[1], root)
+        check_downmix(sys.argv[1], root)

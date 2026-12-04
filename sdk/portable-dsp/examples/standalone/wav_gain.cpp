@@ -73,6 +73,7 @@ constexpr auto inspection_operation = "inspect";
 constexpr auto extraction_operation = "extract";
 constexpr auto normalization_operation = "normalize";
 constexpr auto fade_operation = "fade";
+constexpr auto downmix_operation = "downmix";
 constexpr auto frame_range_parameters =
     R"("startFrame":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295},)"
     R"("frameCount":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295})";
@@ -123,6 +124,14 @@ void describe_fade() {
               << ',' << audio_format
               << R"(,"parameters":{"fadeInFrames":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295,"not":{"const":1}},)"
               << R"("fadeOutFrames":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295,"not":{"const":1}}}})"
+              << '\n';
+}
+
+void describe_downmix() {
+    std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << downmix_operation
+              << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
+              << R"(,"audio":{"container":"riff-wave","encoding":"pcm-s16le","channels":[2]})"
+              << R"(,"outputAudio":{"container":"riff-wave","encoding":"pcm-s16le","channels":[1]},"parameters":{}})"
               << '\n';
 }
 
@@ -362,8 +371,8 @@ WriteResult render(std::ifstream& input, std::FILE* output, const Wave& wave, st
     return result;
 }
 
-WriteResult write_wave(std::ifstream& input, const std::filesystem::path& path, const Wave& wave,
-                       std::optional<float> gain, FadeProcessor* fade = nullptr) {
+template <typename Write>
+auto write_new_wave(const std::filesystem::path& path, Write write) {
 #ifdef _WIN32
     auto* file = _wfopen(path.c_str(), L"wbx");
 #else
@@ -373,7 +382,7 @@ WriteResult write_wave(std::ifstream& input, const std::filesystem::path& path, 
     const auto close_file = [](std::FILE* handle) { std::fclose(handle); };
     std::unique_ptr<std::FILE, decltype(close_file)> output(file, close_file);
     try {
-        const auto result = render(input, output.get(), wave, gain, fade);
+        const auto result = write(output.get());
         if (std::fclose(output.release()) != 0) throw WaveError{"output_write", "Cannot finish writing the output WAVE."};
         return result;
     } catch (...) {
@@ -382,6 +391,11 @@ WriteResult write_wave(std::ifstream& input, const std::filesystem::path& path, 
         std::filesystem::remove(path, ignored);
         throw;
     }
+}
+
+WriteResult write_wave(std::ifstream& input, const std::filesystem::path& path, const Wave& wave,
+                       std::optional<float> gain, FadeProcessor* fade = nullptr) {
+    return write_new_wave(path, [&](std::FILE* output) { return render(input, output, wave, gain, fade); });
 }
 
 void normalize_wave(std::ifstream& input, const Wave& wave, const std::filesystem::path& destination, double target) {
@@ -432,6 +446,39 @@ void fade_wave(std::ifstream& input, const Wave& wave, const std::filesystem::pa
               << ",\"outputPeakLinear\":" << result.peak / 32768.0 << "}\n";
 }
 
+void downmix_wave(std::ifstream& input, const Wave& wave, const std::filesystem::path& destination) {
+    if (wave.channels != 2) throw WaveError{"unsupported_wave", "Expected stereo 16-bit integer PCM."};
+    const auto frames = wave.data_size / 4;
+    auto mono = wave;
+    mono.channels = 1;
+    mono.data_size = frames * 2;
+    const auto peak = write_new_wave(destination, [&](std::FILE* output) {
+        write_wave_header(output, mono);
+        std::array<Byte, 4096 * 4> block{};
+        std::int32_t output_peak = 0;
+        for (std::size_t remaining = wave.data_size; remaining > 0;) {
+            const auto size = std::min(remaining, block.size());
+            read_exact(input, block.data(), size);
+            for (std::size_t frame = 0; frame < size / 4; ++frame) {
+                const auto sum = read_pcm16(block.data() + 4 * frame) + read_pcm16(block.data() + 4 * frame + 2);
+                // Integer division truncates toward zero. Adjust half ties away from zero.
+                const auto sample = sum / 2 + sum % 2;
+                output_peak = std::max(output_peak, std::abs(sample));
+                write_le(block.data() + 2 * frame, 2, static_cast<std::uint32_t>(sample));
+            }
+            write_exact(output, block.data(), size / 2);
+            remaining -= size;
+        }
+        return output_peak;
+    });
+    std::cout.imbue(std::locale::classic());
+    std::cout << std::setprecision(std::numeric_limits<double>::max_digits10)
+              << "{\"operation\":\"" << downmix_operation << "\",\"resultVersion\":" << result_version
+              << ",\"sampleRateHz\":" << mono.rate << ",\"sourceChannels\":" << wave.channels
+              << ",\"channels\":" << mono.channels << ",\"frames\":" << frames
+              << ",\"outputPeakLinear\":" << peak / 32768.0 << "}\n";
+}
+
 }  // namespace
 
 #ifdef _WIN32
@@ -447,6 +494,8 @@ int wmain(int argc, wchar_t** argv) {
     constexpr auto describe_normalization_option = L"--describe-normalization";
     constexpr auto fade_option = L"--fade";
     constexpr auto describe_fade_option = L"--describe-fade";
+    constexpr auto downmix_option = L"--downmix";
+    constexpr auto describe_downmix_option = L"--describe-downmix";
     constexpr auto window_option = L"--frames-per-window";
 #else
 int main(int argc, char** argv) {
@@ -461,6 +510,8 @@ int main(int argc, char** argv) {
     constexpr auto describe_normalization_option = "--describe-normalization";
     constexpr auto fade_option = "--fade";
     constexpr auto describe_fade_option = "--describe-fade";
+    constexpr auto downmix_option = "--downmix";
+    constexpr auto describe_downmix_option = "--describe-downmix";
     constexpr auto window_option = "--frames-per-window";
 #endif
     const bool json_errors = argc > 1 && std::basic_string_view<Char>(argv[1]) == json_errors_option;
@@ -488,10 +539,15 @@ int main(int argc, char** argv) {
         describe_fade();
         return 0;
     }
+    if (argc == 2 && std::basic_string_view<Char>(argv[1]) == describe_downmix_option) {
+        describe_downmix();
+        return 0;
+    }
     const bool inspect = argc > 1 && std::basic_string_view<Char>(argv[1]) == inspect_option;
     const bool extract = argc > 1 && std::basic_string_view<Char>(argv[1]) == extract_option;
     const bool normalize = argc > 1 && std::basic_string_view<Char>(argv[1]) == normalize_option;
     const bool fade = argc > 1 && std::basic_string_view<Char>(argv[1]) == fade_option;
+    const bool downmix = argc > 1 && std::basic_string_view<Char>(argv[1]) == downmix_option;
     const bool windowed = inspect && argc >= 5 && std::basic_string_view<Char>(argv[argc - 2]) == window_option;
     const auto positional = argc - (windowed ? 2 : 0);
     if ((inspect && positional != 3 && positional != 5) || ((extract || fade) && argc != 6) ||
@@ -502,10 +558,16 @@ int main(int argc, char** argv) {
                                              "       portable_dsp_wav_gain [--json-errors] --extract INPUT.wav OUTPUT.wav START_FRAME FRAME_COUNT\n"
                                              "       portable_dsp_wav_gain [--json-errors] --normalize INPUT.wav OUTPUT.wav TARGET_PEAK\n"
                                              "       portable_dsp_wav_gain [--json-errors] --fade INPUT.wav OUTPUT.wav IN_FRAMES OUT_FRAMES\n"
-                                             "       portable_dsp_wav_gain --describe | --describe-inspection | --describe-extraction | --describe-normalization | --describe-fade"});
+                                             "       portable_dsp_wav_gain [--json-errors] --downmix INPUT.wav OUTPUT.wav\n"
+                                             "       portable_dsp_wav_gain --describe | --describe-inspection | --describe-extraction | --describe-normalization | --describe-fade | --describe-downmix"});
         return 2;
     }
     try {
+        if (downmix) {
+            auto input = open_wave(argv[2]);
+            downmix_wave(input, inspect_wave(input), argv[3]);
+            return 0;
+        }
         if (fade) {
             const auto fade_in = parse_frame(std::basic_string_view<Char>(argv[4]), "invalid_fade_frames");
             const auto fade_out = parse_frame(std::basic_string_view<Char>(argv[5]), "invalid_fade_frames");

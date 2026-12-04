@@ -418,6 +418,29 @@ Si la llamada tiene éxito, toma el nombre del fragmento de `structuredContent.a
 
 El primer y el último fotograma del fragmento quedan en silencio. Ambos canales siguen la misma secuencia de ganancias: 0, 0.5, 1, 1, 0.5, 0. El original y el fragmento se conservan como archivos separados.
 
+<a id="convert-a-stereo-wav-to-mono"></a>
+### Convertir un WAV estéreo a mono
+
+La mezcla a mono crea una copia de un canal de un WAV PCM16 estéreo para una aplicación que espera audio mono. La salida conserva la frecuencia de muestreo y el número de fotogramas de la entrada.
+
+```sh
+./example-build/portable_dsp_wav_gain --downmix input.wav mono.wav
+./example-build/portable_dsp_wav_gain --describe-downmix
+```
+
+Cada muestra de salida es la media aritmética de las muestras izquierda y derecha. Los valores a medio camino se redondean alejándose de cero. Las señales iguales conservan su nivel y las señales de igual magnitud y signo opuesto se cancelan.
+
+```text
+ L      R       (L + R) / 2  →  PCM16
+ 8192    8192       8192        8192
+ 8192       0       4096        4096
+ 8192   -8192          0           0
+ 2000    2001       2000.5      2001
+-2000   -2001      -2000.5     -2001
+```
+
+El comando crea un WAV nuevo y devuelve los números de canales y el pico medido de salida. Si la entrada es mono, se devuelve `unsupported_wave`. Si el destino ya existe, se devuelve `output_open` y se conserva el contenido original.
+
 <a id="apply-gain-to-a-block"></a>
 ## Aplicar ganancia a un bloque
 

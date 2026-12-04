@@ -418,6 +418,29 @@ with wave.open("excerpt-source.wav", "wb") as output:
 
 片段的第一帧和最后一帧变为静音。两个声道均使用 0、0.5、1、1、0.5、0 的增益序列。原始音频和截取结果分别保留为独立文件。
 
+<a id="convert-a-stereo-wav-to-mono"></a>
+### 将立体声 WAV 转换为单声道
+
+将立体声 PCM16 WAV 转换为单声道副本，供需要单声道音频的应用使用。输出保留输入的采样率与帧数。
+
+```sh
+./example-build/portable_dsp_wav_gain --downmix input.wav mono.wav
+./example-build/portable_dsp_wav_gain --describe-downmix
+```
+
+每个输出采样值是左右声道采样值的算术平均值。正好处于两个整数中间时，向远离零的方向舍入。左右信号相同则保持电平，大小相等且符号相反则相互抵消。
+
+```text
+ L      R       (L + R) / 2  →  PCM16
+ 8192    8192       8192        8192
+ 8192       0       4096        4096
+ 8192   -8192          0           0
+ 2000    2001       2000.5      2001
+-2000   -2001      -2000.5     -2001
+```
+
+该命令会创建一个新的 WAV 文件，并返回转换前后的声道数与实测输出峰值。如果输入是单声道，则返回 `unsupported_wave`。如果目标文件已存在，则返回 `output_open` ，并保留现有文件的内容。
+
 <a id="apply-gain-to-a-block"></a>
 ## 对音频块应用增益
 

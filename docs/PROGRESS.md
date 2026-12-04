@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立CLIでステレオWAVをモノラルへ変換
+
+developのadd0f74eから、`--downmix` と `--describe-downmix` を追加した。ステレオPCM16 WAVの左右をサンプルごとに平均し、中間値を0から遠い整数に丸める。新しい1チャンネルのWAVにサンプルレートとフレーム数を引き継ぎ、実測ピークを返す。 [4言語ガイド](../sdk/portable-dsp/README.md#convert-a-stereo-wav-to-mono)
+
+Windowsで4,101フレームの出力を独立した参照PCMのSHA-256 `e67eba3f7e22981ad2bef2686eec7bf2f0e02ce211a475699fa97325942434f7` と照合した。左右の打ち消し、正負の上限、丸め、4,096フレームの処理境界、空入力、上書き拒否を確認した。独立CTest 2件、既存MCP回帰試験と4言語ガイド生成が通過した。次はUbuntuの `portable-dsp-standalone` を確認し、`wav_gain_client.py` に `--describe-downmix` を接続する。正式リリースは保留。
+
 ## MCPでWAVを切り出して両端にフェードをかける
 
 developのa60b281fから、切り出しで取得したファイル名をフェードの入力に使用するMCP実行例を4言語のガイドに追加した。Windowsで4言語すべてのコードを直接実行し、8フレームの素材から切り出した6フレームの出力が期待PCMと一致した。独立MCP試験では日本語のファイル名、元のWAVと切り出し結果の保持、切り出しの長さを超えるフェードの拒否も照合した。 [再現手順](../sdk/portable-dsp/README.md#extract-a-clip-and-fade-its-edges)

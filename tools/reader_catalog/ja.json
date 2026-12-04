@@ -1,4 +1,8 @@
 {
+  "Convert a stereo WAV to mono": "ステレオWAVをモノラルに変換する",
+  "Each output sample is the arithmetic mean of the left and right samples. Halfway values round away from zero. Equal signals keep their level, and signals with equal magnitude and opposite sign cancel.": "各出力サンプルは左右のサンプルの平均です。平均が整数のちょうど中間なら、0から遠い方の整数に丸めます。左右が同じ値なら音量を保ち、絶対値が同じで符号が逆なら打ち消し合います。",
+  "The command creates a new WAV and reports the channel counts and the measured output peak. A mono input returns": "新しいWAVを作成し、変換前後のチャンネル数と出力の実測ピークを返します。入力がモノラルの場合は",
+  "Use downmix to make a one-channel copy of a stereo PCM16 WAV for an application that expects mono audio. The output keeps the input sample rate and frame count.": "モノラル音声を必要とするアプリ向けに、ステレオPCM16 WAVから1チャンネルのWAVを作ります。サンプルレートとフレーム数は元のWAVと同じです。",
   "After initializing the local MCP connection, extract source frames 1 through 6 with this tool call. Frame indices start at zero.": "ローカルMCP接続を初期化したら、次の呼び出しで元のWAVのフレーム1から6までを切り出します。フレーム番号は0から始まります。",
   "Create this eight-frame stereo PCM16 WAV in the configured audio directory. Use unused names for the excerpt and the faded output.": "設定した音声フォルダーに、以下の8フレームのステレオPCM16 WAVを作ります。切り出し結果とフェード後の出力には、それぞれ未使用のファイル名を指定します。",
   "Extract a clip and fade its edges": "WAVを切り出して両端にフェードをかける",

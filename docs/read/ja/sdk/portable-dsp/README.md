@@ -418,6 +418,29 @@ with wave.open("excerpt-source.wav", "wb") as output:
 
 切り出した音声の最初と最後のフレームは無音になります。左右ともゲインは0、0.5、1、1、0.5、0の順に変化します。元のWAVと切り出し結果は、別々のファイルとして残ります。
 
+<a id="convert-a-stereo-wav-to-mono"></a>
+### ステレオWAVをモノラルに変換する
+
+モノラル音声を必要とするアプリ向けに、ステレオPCM16 WAVから1チャンネルのWAVを作ります。サンプルレートとフレーム数は元のWAVと同じです。
+
+```sh
+./example-build/portable_dsp_wav_gain --downmix input.wav mono.wav
+./example-build/portable_dsp_wav_gain --describe-downmix
+```
+
+各出力サンプルは左右のサンプルの平均です。平均が整数のちょうど中間なら、0から遠い方の整数に丸めます。左右が同じ値なら音量を保ち、絶対値が同じで符号が逆なら打ち消し合います。
+
+```text
+ L      R       (L + R) / 2  →  PCM16
+ 8192    8192       8192        8192
+ 8192       0       4096        4096
+ 8192   -8192          0           0
+ 2000    2001       2000.5      2001
+-2000   -2001      -2000.5     -2001
+```
+
+新しいWAVを作成し、変換前後のチャンネル数と出力の実測ピークを返します。入力がモノラルの場合は `unsupported_wave`を返します。出力先がすでに存在する場合は `output_open` を返し、既存ファイルの内容を保持します。
+
 <a id="apply-gain-to-a-block"></a>
 ## ブロックにゲインを適用
 
