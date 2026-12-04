@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 丸め前のMidと書き出したモノラルWAVを比較する
+
+developの82bf154fから、左右の平均がPCM16の半刻みに来る3フレームをMCPで検査・モノラル化・再検査する例を追加した。Windowsで丸め前のMid RMSが `1/65536`、書き出したPCMが `[1, -1, -1]`、そのRMSが `1/32768` になった。独立MCP試験と4言語の掲載例が通過した。 [処理前後の例](../sdk/portable-dsp/README.md#compare-mid-with-the-written-mono-wav)
+
+Mid/Side RMS実装を含む82bf154fのUbuntu CIは通過した。次は半刻みの連携試験をUbuntuで確認し、`sdk/portable-dsp/examples/standalone/wav_gain.cpp` でMid/Sideのピークを選択範囲から調べる検査を設計する。処理のブロック境界に近い単発のピーク、正負端点と半刻みを含む参照を `artifacts/wav-mid-side-peak-reference-3z06wpqy/reference.json` に用意した。正式リリースは保留。 [Mid/Side RMSのUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47296129699/job/144916023279)
+
 ## WAVのMid/Side RMSを測る
 
 developのee2eecc3から、`--include-mid-side-rms` とローカルJSON・stdio MCPの `includeMidSideRms` を追加した。左右の和と差をそれぞれ半分にして、PCM16に丸める前の線形振幅のRMSを返す。ステレオの無音または空範囲では両方ゼロ、モノラル入力では `null` を返す。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-mid-and-side-rms-in-a-wav)

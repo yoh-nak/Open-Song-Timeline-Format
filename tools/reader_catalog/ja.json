@@ -1,4 +1,8 @@
 {
+  "Compare Mid with the written mono WAV": "Midと書き出したモノラルWAVを比較する",
+  "Inspect the original with the local MCP connection, downmix it, then use the returned file name to inspect the written mono WAV.": "ローカルMCPで原本を検査してモノラル化し、返されたファイル名を使って、書き出されたモノラルWAVを検査します。",
+  "The Mid RMS is 1/65536 in linear amplitude. The mono WAV has RMS 1/32768 because downmix rounds half ties away from zero. Use the mono channel's RMS to measure the written file.": "MidのRMSは線形振幅で1/65536です。モノラル化では中間値をゼロから遠い整数に丸めるため、書き出したWAVのRMSは1/32768になります。書き出した音声は、モノラルチャンネルのRMSで確認します。",
+  "This three-frame example shows what happens when the exact average of the two channels falls halfway between PCM16 sample values.": "左右の平均がPCM16で表せる2つの整数のちょうど中間に来る場合を、3フレームで示します。",
   "Measure mid and side RMS in a WAV": "WAVのMid/Side RMSを測る",
   "Use these levels to see how much of a stereo signal remains when averaged to mono and how much is in the difference between the channels.": "ステレオを左右の平均でモノラル化したときに残る成分と、左右の差に含まれる成分の大きさを確認できます。",
   "For each frame, mid is half the sum of left and right. Side is half the difference between left and right. The tool divides by 32768 and computes RMS before rounding to PCM16. The values cover the entire requested range.": "各フレームでMidは左右の和の半分、Sideは左から右を引いた値の半分です。32,768で割って線形振幅にし、PCM16に丸める前の値でRMSを計算します。指定範囲全体について2つの値を返します。",

@@ -847,6 +847,37 @@ Left samples       Right samples      midLinear    sideLinear
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":2,"includeMidSideRms":true}}
 ```
 
+<a id="compare-mid-with-the-written-mono-wav"></a>
+#### 比较 Mid 与写出的单声道 WAV
+
+这个三帧示例说明了左右声道的精确平均值恰好处于两个 PCM16 采样值中点时的情况。
+
+```python
+import struct
+import wave
+
+with wave.open("half-step-stereo.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<6h", 1, 0, -1, 0, -32768, 32767))
+```
+
+通过本地 MCP 连接检查原文件，再将其混成单声道，并用返回的文件名检查写出的单声道 WAV。
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"half-step-stereo.wav","includeMidSideRms":true}}
+{"name":"portable_dsp_wav_downmix","arguments":{"source":"half-step-stereo.wav","destination":"half-step-mono.wav"}}
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"half-step-mono.wav","includeMidSideRms":true}}
+```
+
+```text
+Left       Right      Exact average     Written mono sample
+    1          0            0.5                  1
+   -1          0           -0.5                 -1
+-32768      32767           -0.5                 -1
+```
+
+Mid RMS 的线性振幅为 1/65536。混成单声道时，中点值向远离零的方向舍入，因此写出的 WAV 的 RMS 为 1/32768。用单声道的 RMS 测量写出的文件。
+
 <a id="center-a-wav-around-zero"></a>
 ### 校正 WAV 的直流偏移
 

@@ -814,6 +814,36 @@ Send the following request to the local JSON adapter, or use the same arguments 
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":2,"includeMidSideRms":true}}
 ```
 
+#### Compare Mid with the written mono WAV
+
+This three-frame example shows what happens when the exact average of the two channels falls halfway between PCM16 sample values.
+
+```python
+import struct
+import wave
+
+with wave.open("half-step-stereo.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<6h", 1, 0, -1, 0, -32768, 32767))
+```
+
+Inspect the original with the local MCP connection, downmix it, then use the returned file name to inspect the written mono WAV.
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"half-step-stereo.wav","includeMidSideRms":true}}
+{"name":"portable_dsp_wav_downmix","arguments":{"source":"half-step-stereo.wav","destination":"half-step-mono.wav"}}
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"half-step-mono.wav","includeMidSideRms":true}}
+```
+
+```text
+Left       Right      Exact average     Written mono sample
+    1          0            0.5                  1
+   -1          0           -0.5                 -1
+-32768      32767           -0.5                 -1
+```
+
+The Mid RMS is 1/65536 in linear amplitude. The mono WAV has RMS 1/32768 because downmix rounds half ties away from zero. Use the mono channel's RMS to measure the written file.
+
 ### Center a WAV around zero
 
 Subtract each channel's mean to correct a constant DC offset in a mono or stereo PCM16 WAV. The command writes a new file with the original sample rate and frame count.

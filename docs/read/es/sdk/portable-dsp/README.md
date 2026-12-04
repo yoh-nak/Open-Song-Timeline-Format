@@ -847,6 +847,37 @@ Envía la siguiente solicitud al adaptador JSON local o usa los mismos argumento
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":2,"includeMidSideRms":true}}
 ```
 
+<a id="compare-mid-with-the-written-mono-wav"></a>
+#### Comparar Mid con el WAV mono exportado
+
+Este ejemplo de tres tramas muestra qué ocurre cuando el promedio exacto de ambos canales queda a medio camino entre dos valores de muestra PCM16.
+
+```python
+import struct
+import wave
+
+with wave.open("half-step-stereo.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<6h", 1, 0, -1, 0, -32768, 32767))
+```
+
+Inspecciona el original mediante la conexión MCP local, mézclalo a mono y usa el nombre devuelto para inspeccionar el WAV escrito.
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"half-step-stereo.wav","includeMidSideRms":true}}
+{"name":"portable_dsp_wav_downmix","arguments":{"source":"half-step-stereo.wav","destination":"half-step-mono.wav"}}
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"half-step-mono.wav","includeMidSideRms":true}}
+```
+
+```text
+Left       Right      Exact average     Written mono sample
+    1          0            0.5                  1
+   -1          0           -0.5                 -1
+-32768      32767           -0.5                 -1
+```
+
+El RMS de Mid es 1/65536 en amplitud lineal. El RMS del WAV mono es 1/32768 porque la mezcla redondea los empates alejándose de cero. Usa el RMS del canal mono para medir el archivo escrito.
+
 <a id="center-a-wav-around-zero"></a>
 ### Centrar un WAV en cero
 

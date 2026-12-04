@@ -847,6 +847,37 @@ Left samples       Right samples      midLinear    sideLinear
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":2,"includeMidSideRms":true}}
 ```
 
+<a id="compare-mid-with-the-written-mono-wav"></a>
+#### Midと書き出したモノラルWAVを比較する
+
+左右の平均がPCM16で表せる2つの整数のちょうど中間に来る場合を、3フレームで示します。
+
+```python
+import struct
+import wave
+
+with wave.open("half-step-stereo.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<6h", 1, 0, -1, 0, -32768, 32767))
+```
+
+ローカルMCPで原本を検査してモノラル化し、返されたファイル名を使って、書き出されたモノラルWAVを検査します。
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"half-step-stereo.wav","includeMidSideRms":true}}
+{"name":"portable_dsp_wav_downmix","arguments":{"source":"half-step-stereo.wav","destination":"half-step-mono.wav"}}
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"half-step-mono.wav","includeMidSideRms":true}}
+```
+
+```text
+Left       Right      Exact average     Written mono sample
+    1          0            0.5                  1
+   -1          0           -0.5                 -1
+-32768      32767           -0.5                 -1
+```
+
+MidのRMSは線形振幅で1/65536です。モノラル化では中間値をゼロから遠い整数に丸めるため、書き出したWAVのRMSは1/32768になります。書き出した音声は、モノラルチャンネルのRMSで確認します。
+
 <a id="center-a-wav-around-zero"></a>
 ### WAVのDCオフセットを補正する
 

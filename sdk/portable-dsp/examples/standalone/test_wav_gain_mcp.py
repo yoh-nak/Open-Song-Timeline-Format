@@ -362,6 +362,7 @@ async def check_protocol(executable, directory):
         await check_stereo_correction(
             process, directory, inspection, tools["portable_dsp_wav_invert_polarity"], tools["portable_dsp_wav_downmix"],
         )
+        await check_mid_rms_after_downmix(process, directory, inspection, tools["portable_dsp_wav_downmix"])
         await check_stereo_join(process, directory, tools["portable_dsp_wav_join_stereo"], source, mono_names)
         await check_concatenation(process, directory, extraction, tools["portable_dsp_wav_concatenate"], source)
         await check_reverse(process, directory, tools["portable_dsp_wav_reverse"], source, mono_names)
@@ -954,6 +955,42 @@ async def check_stereo_correction(process, directory, inspect_tool, invert_tool,
         with wave.open(str(directory / mixed["artifact"]["name"]), "rb") as audio:
             assert audio.getparams()[:4] == (1, 2, 48000, len(samples))
             assert audio.readframes(len(samples)) == struct.pack("<3h", *samples)
+    assert source.read_bytes() == original
+
+
+async def check_mid_rms_after_downmix(process, directory, inspection, downmix):
+    source = directory / "half-step-stereo.wav"
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(struct.pack("<6h", 1, 0, -1, 0, -32768, 32767))
+    original = source.read_bytes()
+    before = await exchange(process, "tools/call", {
+        "name": inspection["name"], "arguments": {"source": source.name, "includeMidSideRms": True},
+    }, 84)
+    assert not before.get("isError")
+    inspect_schema = Draft202012Validator(inspection["outputSchema"])
+    inspect_schema.validate(before["structuredContent"])
+    assert before["structuredContent"]["midSideRms"]["midLinear"] == 1 / 65536
+
+    mixed = await exchange(process, "tools/call", {
+        "name": downmix["name"], "arguments": {"source": source.name, "destination": "half-step-mono.wav"},
+    }, 85)
+    assert not mixed.get("isError")
+    artifact = mixed["structuredContent"]
+    Draft202012Validator(downmix["outputSchema"]).validate(artifact)
+    name = artifact["artifact"]["name"]
+    with wave.open(str(directory / name), "rb") as audio:
+        assert audio.getparams()[:4] == (1, 2, 48000, 3)
+        assert audio.readframes(3) == struct.pack("<3h", 1, -1, -1)
+
+    after = await exchange(process, "tools/call", {
+        "name": inspection["name"], "arguments": {"source": name, "includeMidSideRms": True},
+    }, 86)
+    assert not after.get("isError")
+    result = after["structuredContent"]
+    inspect_schema.validate(result)
+    assert result["midSideRms"] is None
+    assert result["levels"] == [{"peakLinear": 1 / 32768, "rmsLinear": 1 / 32768}]
     assert source.read_bytes() == original
 
 
