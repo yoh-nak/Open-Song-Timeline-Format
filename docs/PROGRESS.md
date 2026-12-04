@@ -6,7 +6,7 @@
 
 developのf74d509eから、MCPで左右を検査し、右の極性を明示的に反転し、再検査とモノラル化で確認する例を追加した。Windowsの独立クライアントで測定値が−1から1へ、モノラルPCMが `[0, 0, 0]` から `[8192, -4096, 0]` へ変わったことを確認した。4言語ガイドの掲載例も実行し、同じ結果を得た。 [極性補正の例](../sdk/portable-dsp/README.md#verify-a-polarity-correction-before-mixing-to-mono)
 
-左右の検査を含むf74d509eのUbuntu CIは通過した。次は極性補正の連携試験をUbuntuで確認し、`wav_gain.cpp` で左右の和と差を各々半分にした信号のRMSを返す検査を設計する。丸める前の線形振幅を対象とする。正式リリースは保留。 [左右の検査のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47294841063/job/144911741363)
+極性補正の連携試験を含むdevelopのd845b78aでUbuntu CIが通過した。次は `sdk/portable-dsp/examples/standalone/wav_gain.cpp` で、左右の和と差を各々半分にした信号のRMSを返す検査を追加する。1サンプル値未満の振幅、逆極性のフルスケール4,103フレーム、無音、空範囲を含む丸め前の参照値を `artifacts/wav-mid-side-rms-reference-tcfqiyg5/reference.json` に用意した。実際の外部AIクライアントとの接続は未検証。正式リリースは保留。 [極性補正のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47295196022/job/144912913192)
 
 ## WAVの左右チャンネルを比較する
 
