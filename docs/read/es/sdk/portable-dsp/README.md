@@ -217,6 +217,30 @@ with OnePoleLowPass("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=4
 
 El filtro usa las mismas reglas para búferes Float32 intercalados y escribibles y los mismos métodos process, reset y close que FixedDelay. Una frecuencia de corte o un tamaño de bloque inválido produce ValueError.
 
+<a id="process-normalized-biquad-coefficients-from-python"></a>
+#### Procesar coeficientes biquad normalizados desde Python
+
+El ejemplo Biquad acepta cinco coeficientes normalizados en orden b0, b1, b2, a1 y a2. Usa el biquad C instalado y las mismas reglas de propiedad del flujo que los ejemplos de retardo y paso bajo.
+
+```python
+from array import array
+from portable_dsp_biquad import Biquad
+
+with Biquad("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000,
+            max_block_frames=4, channels=1,
+            coefficients=(0.25, 0.5, 0.25, -0.5, 0.25)) as biquad:
+    for block in (array("f", [1, 0]), array("f", [0, 0, 0, 0])):
+        biquad.process(block)
+        print(list(block))
+```
+
+```text
+[0.25, 0.625]
+[0.5, 0.09375, -0.078125, -0.0625]
+```
+
+Un bloque con una muestra no finita o con un resultado fuera del rango finito de Float32 produce ArithmeticError. Un tamaño de bloque inválido produce ValueError. Ambos conservan el audio suministrado y el historial del filtro.
+
 <a id="delay-a-pcm16-wav-from-python"></a>
 #### Aplicar un retardo a un WAV PCM16 desde Python
 

@@ -208,6 +208,29 @@ with OnePoleLowPass("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=4
 
 The filter uses the same writable interleaved Float32 buffer rules and process, reset and close methods as FixedDelay. Invalid cutoff frequencies or block sizes produce ValueError.
 
+#### Process normalized biquad coefficients from Python
+
+The Biquad example accepts five normalized coefficients in the order b0, b1, b2, a1 and a2. It uses the installed C biquad and the same stream ownership rules as the delay and low-pass examples.
+
+```python
+from array import array
+from portable_dsp_biquad import Biquad
+
+with Biquad("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000,
+            max_block_frames=4, channels=1,
+            coefficients=(0.25, 0.5, 0.25, -0.5, 0.25)) as biquad:
+    for block in (array("f", [1, 0]), array("f", [0, 0, 0, 0])):
+        biquad.process(block)
+        print(list(block))
+```
+
+```text
+[0.25, 0.625]
+[0.5, 0.09375, -0.078125, -0.0625]
+```
+
+A block with a non-finite sample or a result outside the finite Float32 range raises ArithmeticError. An invalid block size raises ValueError. Both leave the supplied audio and filter history intact.
+
 #### Delay a PCM16 WAV from Python
 
 The offline example reads a mono or stereo PCM16 WAV in blocks, applies the installed C delay and writes a new WAV with the same sample rate and channel count. By default it keeps the original number of frames. Set --include-tail to append the delay tail for a nonempty source.

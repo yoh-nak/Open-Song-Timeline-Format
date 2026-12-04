@@ -95,6 +95,8 @@ class PreparedStream:
         status = self._process(handle, storage, frames, count)
         if status == 1:
             raise ValueError("The block exceeds the configured maximum frame count.")
+        if status == 4:
+            raise ArithmeticError(f"The Portable DSP {self._name} rejected a non-finite or out-of-range sample.")
         if status != 0:
             raise RuntimeError(f"Unexpected Portable DSP status {status}.")
 

@@ -403,6 +403,8 @@ CLI・ローカルJSON・stdio MCPのWAV検査では、指定範囲の左右PCM1
 
 オプションのC ABIは、同じ2次フィルターをインターリーブFloat32に適用する。Windowsの独立C試験で、無効なサイズと数値エラーが別の状態コードになり、失敗後のサンプルと履歴が保たれることを照合した。 [C ABIでの2次フィルター](../sdk/portable-dsp/README.md#process-a-normalized-biquad-through-the-c-abi)
 
+独立Python例で、同じC ABIの2次フィルターに正規化係数を渡して処理できる。Windowsでブロック間のインパルス、数値エラーの区別、入力と履歴の保持を確認した。 [Pythonでの正規化2次フィルター](../sdk/portable-dsp/README.md#process-normalized-biquad-coefficients-from-python)
+
 オプションのC ABIで同じ1次ローパスを準備し、インターリーブしたFloat32を処理、リセット、解放できる。Windowsでインストール済みライブラリを使うC例と、既存Pythonゲイン・ディレイへの影響を検証した。 [C ABIでの1次ローパス](../sdk/portable-dsp/README.md#process-a-one-pole-low-pass-through-the-c-abi)
 
 独立Python例は、C ABIの1次ローパスを使って連続ブロックを処理できる。Windowsでインパルス応答、無効なブロックの保持、カットオフの検証、解放を確認した。 [Pythonでの1次ローパス](../sdk/portable-dsp/README.md#filter-consecutive-float32-blocks-from-python)

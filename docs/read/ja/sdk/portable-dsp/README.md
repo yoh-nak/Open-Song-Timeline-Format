@@ -217,6 +217,30 @@ with OnePoleLowPass("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=4
 
 フィルターは FixedDelay と同じく、書き込み可能なインターリーブFloat32バッファーを使い、process、reset、close を備えます。カットオフ周波数やブロックサイズが無効なら ValueError が発生します。
 
+<a id="process-normalized-biquad-coefficients-from-python"></a>
+#### Pythonで正規化係数の2次フィルターを使う
+
+Biquad の例では正規化係数を b0、b1、b2、a1、a2 の順で渡します。インストール済みのCフィルターを使い、ストリームをディレイやローパスの例と同じ方法で管理します。
+
+```python
+from array import array
+from portable_dsp_biquad import Biquad
+
+with Biquad("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000,
+            max_block_frames=4, channels=1,
+            coefficients=(0.25, 0.5, 0.25, -0.5, 0.25)) as biquad:
+    for block in (array("f", [1, 0]), array("f", [0, 0, 0, 0])):
+        biquad.process(block)
+        print(list(block))
+```
+
+```text
+[0.25, 0.625]
+[0.5, 0.09375, -0.078125, -0.0625]
+```
+
+ブロックに有限でないサンプルがある場合や結果がFloat32の有限範囲を超える場合は ArithmeticError になります。ブロックサイズが無効なら ValueError です。いずれも渡した音声とフィルター履歴を保ちます。
+
 <a id="delay-a-pcm16-wav-from-python"></a>
 #### PythonでPCM16 WAVにディレイをかける
 

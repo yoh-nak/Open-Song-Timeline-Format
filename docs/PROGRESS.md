@@ -2,11 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Pythonから2次フィルターを使い数値エラーを区別する
+
+developのff99e058から、正規化係数5つを受け取る独立Python例を追加した。ハンドルの所有とバッファー検査をほかの例と共有し、無効なブロックサイズと数値上の失敗を別の例外で扱う。Windowsでインストール済みDLLを使う試験16件と、4言語の掲載例が通過した。非有限入力やオーバーフロー後のサンプルと履歴を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#process-normalized-biquad-coefficients-from-python)
+
+次はUbuntuで独立Python例を確認し、`sdk/typescript/src/dsp-render.ts` と `sdk/python/src/ostf_sdk/_dsp_render.py` に、既存OSTF規格の静的biquadを追加する。共通サンプルで `float64-ordered` の演算ごとの非正規化数の扱いと、途中失敗で完全なフレームだけを返すことを検証する。正式リリースは保留。
+
 ## C ABIで2次フィルターの数値エラーを区別する
 
 developの754edf60から、オプションのC ABIに正規化2次フィルターの準備、処理、リセット、解放を追加した。無効なブロックサイズは状態コード1、非有限入力やFloat32の範囲外では4を返す。Windowsのコア・C試験7件、インストール先を使う独立C試験1件、4言語の掲載Cコードが通過した。失敗したブロックのサンプルと履歴が保たれることを照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#process-a-normalized-biquad-through-the-c-abi)
 
-次はUbuntuでCの試験を確認し、`sdk/portable-dsp/examples/c-api/` にPython利用例を追加する。Windowsのctypesで `artifacts/portable-low-pass-1796418227/install-c-biquad/bin/libportable_dsp_c.dll` を読み込み、状態コード1と4、およびエラー後のインパルス応答を参照値に照合した。正式リリースは保留。
+developのff99e058で、Ubuntuのインストール済みライブラリを使う独立C試験が通過した。Windowsのctypesで `artifacts/portable-low-pass-1796418227/install-c-biquad/bin/libportable_dsp_c.dll` を読み込み、状態コード1と4、およびエラー後のインパルス応答を参照値に照合した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47429765603/job/145379655649)
 
 ## 独立C++ランタイムに正規化係数の2次フィルターを追加する
 

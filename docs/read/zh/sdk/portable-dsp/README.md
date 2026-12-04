@@ -217,6 +217,30 @@ with OnePoleLowPass("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=4
 
 滤波器与 FixedDelay 使用相同的可写交错 Float32 缓冲区规则，以及 process、reset 和 close 方法。截止频率或块大小无效时引发 ValueError。
 
+<a id="process-normalized-biquad-coefficients-from-python"></a>
+#### 从 Python 使用归一化双二阶系数
+
+Biquad 示例按 b0、b1、b2、a1、a2 的顺序接收五个归一化系数。它使用已安装的 C 双二阶滤波器，流所有权规则与延迟和低通示例相同。
+
+```python
+from array import array
+from portable_dsp_biquad import Biquad
+
+with Biquad("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000,
+            max_block_frames=4, channels=1,
+            coefficients=(0.25, 0.5, 0.25, -0.5, 0.25)) as biquad:
+    for block in (array("f", [1, 0]), array("f", [0, 0, 0, 0])):
+        biquad.process(block)
+        print(list(block))
+```
+
+```text
+[0.25, 0.625]
+[0.5, 0.09375, -0.078125, -0.0625]
+```
+
+块中存在非有限采样或结果超出 Float32 有限范围时，引发 ArithmeticError。块大小无效时引发 ValueError。两种情况都保留传入的音频与滤波历史。
+
 <a id="delay-a-pcm16-wav-from-python"></a>
 #### 从 Python 为 PCM16 WAV 添加延迟
 
