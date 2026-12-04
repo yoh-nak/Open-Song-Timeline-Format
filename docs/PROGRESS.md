@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## MCPクライアントからWAV用FIRを発見して実行する
+
+developの7de4bfc6から、PCM16のローカルMCPアダプターにFIRを追加した。WindowsのMCP 1.30.0で、操作の発見、ステレオ出力とテール、日本語ファイル名、無効な係数やパス、数値エラー後に出力が残らないことを確認した。FIRを持たない2つの旧ライブラリでは一覧から省かれた。既存のディレイ・ローパスと解析の連携、4言語のガイド生成も通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#fir-wav)
+
+0856d2c2のUbuntu単体とWindows・macOS配布が通過した。Ubuntu配布は既存の翻訳検証で停止した。次は `sdk/portable-dsp/examples/c-api/portable_dsp_delay_inspect_mcp.py` でFIRを実行し、返されたファイル名を解析側に渡して、元の区間のピーク・RMSと追加テールを測る例を作る。正式リリースは保留。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47437088149)
+
 ## PCM16 WAVにFIRを適用し、操作をJSONで発見できるようにする
 
 developの0856d2c2から、Pythonの独立CLIでPCM16 WAVに固定係数FIRを適用できるようにした。ファイルやライブラリを開かずに係数配列、テール、結果項目をJSONで確認できる。WindowsでFIRの5試験、既存のディレイとローパスの10試験、4言語の掲載資料の生成確認が通過した。テールとブロック分割、空のWAV、無効な係数、途中の処理失敗で作業中の出力が残らないことを照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#fir-wav)

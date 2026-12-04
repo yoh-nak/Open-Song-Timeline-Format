@@ -16,6 +16,7 @@ from mcp.server.stdio import stdio_server
 
 from portable_dsp_delay import FixedDelay
 from portable_dsp_delay_wav import describe_delay_wav, process_delay_wav
+from portable_dsp_fir_wav import describe_fir_wav, process_fir_wav
 from portable_dsp_low_pass_wav import describe_low_pass_wav, process_low_pass_wav
 from portable_dsp_native import load_library
 
@@ -47,6 +48,10 @@ def available_operations(library):
     if all(hasattr(backend, f"portable_dsp_c_low_pass_{name}") for name in ("create", "process", "reset", "destroy")):
         operations.append((describe_low_pass_wav(), process_low_pass_wav, {
             "cutoff_hz": "cutoffHz", "block_frames": "blockFrames",
+        }))
+    if all(hasattr(backend, f"portable_dsp_c_fir_{name}") for name in ("create", "process", "reset", "destroy")):
+        operations.append((describe_fir_wav(), process_fir_wav, {
+            "coefficients": "coefficients", "block_frames": "blockFrames", "include_tail": "includeTail",
         }))
     return operations
 
@@ -113,7 +118,7 @@ async def serve(library, directory):
             return error_result("invalid_wave")
         except ValueError:
             return error_result("invalid_input")
-        except (MemoryError, RuntimeError):
+        except (ArithmeticError, MemoryError, RuntimeError):
             return error_result("processing_failed")
         except OSError:
             return error_result("local_io_error")

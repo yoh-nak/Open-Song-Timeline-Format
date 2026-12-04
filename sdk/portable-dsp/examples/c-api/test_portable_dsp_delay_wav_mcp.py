@@ -15,7 +15,7 @@ import wave
 from jsonschema import Draft202012Validator
 
 
-async def check(library, directory, *, delay_only):
+async def check(library, directory, *, delay_only, without_fir):
     source = directory / "source.wav"
     samples = (-32768, 32767, 16384, -1200, 1, -1)
     with wave.open(str(source), "wb") as audio:
@@ -50,6 +50,8 @@ async def check(library, directory, *, delay_only):
         expected_tools = {"portable_dsp_wav_delay"}
         if not delay_only:
             expected_tools.add("portable_dsp_wav_low_pass")
+        if not without_fir:
+            expected_tools.add("portable_dsp_wav_fir")
         assert tools.keys() == expected_tools
         tool = tools["portable_dsp_wav_delay"]
         assert tool["inputSchema"]["properties"]["blockFrames"]["default"] == 4096
@@ -97,6 +99,35 @@ async def check(library, directory, *, delay_only):
             })
             assert bad.get("isError") and bad["structuredContent"]["code"] == "invalid_input"
             expected_files.add(filtered.name)
+        if without_fir:
+            reply = await call("tools/call", {"name": "portable_dsp_wav_fir", "arguments": {}})
+            assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
+        else:
+            fir = tools["portable_dsp_wav_fir"]
+            kernel = {"source": source.name, "destination": "インパルス応答.wav", "coefficients": [0.5, -0.25],
+                      "blockFrames": 1, "includeTail": True}
+            Draft202012Validator(fir["inputSchema"]).validate(kernel)
+            response = await call("tools/call", {"name": fir["name"], "arguments": kernel})
+            assert not response.get("isError"), response
+            payload = response["structuredContent"]
+            Draft202012Validator(fir["outputSchema"]).validate(payload)
+            assert payload["artifact"] == {"name": kernel["destination"], "mediaType": "audio/wav"}
+            assert payload["audioResult"] == {"sampleRateHz": 48000, "channels": 2, "sourceFrames": 3,
+                                              "outputFrames": 4, "coefficientCount": 2, "tailFrames": 1}
+            with wave.open(str(directory / kernel["destination"]), "rb") as audio:
+                assert audio.getparams()[:4] == (2, 2, 48000, 4)
+                assert struct.unpack("<8h", audio.readframes(4)) == (-16384, 16384, 16384, -8792, -4096, 300, 0, 0)
+            for overrides, code in (
+                ({"coefficients": []}, "invalid_request"),
+                ({"coefficients": [True]}, "invalid_request"),
+                ({"coefficients": [1, 1e39]}, "processing_failed"),
+                ({"destination": "../bad.wav"}, "invalid_audio_name"),
+            ):
+                rejected = await call("tools/call", {
+                    "name": fir["name"], "arguments": kernel | {"destination": "bad.wav"} | overrides,
+                })
+                assert rejected.get("isError") and rejected["structuredContent"] == {"errorVersion": 1, "code": code}
+            expected_files.add(kernel["destination"])
         assert source.read_bytes() == original and destination.read_bytes() == written
         assert {entry.name for entry in directory.iterdir()} == expected_files
     finally:
@@ -152,13 +183,15 @@ if __name__ == "__main__":
     parser.add_argument("inspect_adapter", type=Path, nargs="?")
     parser.add_argument("wav_tool", type=Path, nargs="?")
     parser.add_argument("--delay-only", action="store_true")
+    parser.add_argument("--without-fir", action="store_true")
     options = parser.parse_args()
     if (options.inspect_adapter is None) != (options.wav_tool is None):
         parser.error("Supply the inspector adapter and executable together.")
     with tempfile.TemporaryDirectory() as folder:
         library = options.library.resolve(strict=True)
         directory = Path(folder)
-        asyncio.run(check(library, directory, delay_only=options.delay_only))
+        asyncio.run(check(library, directory, delay_only=options.delay_only,
+                          without_fir=options.without_fir or options.delay_only))
         if options.inspect_adapter is not None:
             check_chain(library, options.inspect_adapter.resolve(strict=True),
                         options.wav_tool.resolve(strict=True), directory, delay_only=options.delay_only)

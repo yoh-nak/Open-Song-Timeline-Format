@@ -292,6 +292,24 @@ The descriptor exposes the coefficient array, tail option and result fields with
 
 The tool rejects an occupied destination. A failed input decode or numeric error removes the staged output and leaves the input intact.
 
+#### Discover and apply WAV FIR over MCP
+
+The PCM16 stdio adapter offers portable_dsp_wav_fir when the installed library exports the FIR functions. A client calls tools/list to get the coefficient and tail schema, then passes WAV file names in the configured audio directory.
+
+```json
+{
+  "name": "portable_dsp_wav_fir",
+  "arguments": {
+    "source": "input.wav",
+    "destination": "filtered.wav",
+    "coefficients": [0.5, 0.25, -0.125],
+    "includeTail": true
+  }
+}
+```
+
+The reply contains the new artifact name and the frame and coefficient counts. A numerical failure returns processing_failed and leaves no output artifact. A library that lacks FIR leaves this operation out of discovery.
+
 #### Delay a PCM16 WAV from Python
 
 The offline example reads a mono or stereo PCM16 WAV in blocks, applies the installed C delay and writes a new WAV with the same sample rate and channel count. By default it keeps the original number of frames. Set --include-tail to append the delay tail for a nonempty source.

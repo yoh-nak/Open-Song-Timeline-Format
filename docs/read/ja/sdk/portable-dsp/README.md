@@ -310,6 +310,25 @@ python -B examples/c-api/portable_dsp_fir_wav.py c-abi-install/lib/libportable_d
 
 保存先にファイルがある場合は処理を拒否します。デコードや数値処理の失敗時は作業中の出力を取り除き、入力を保ちます。
 
+<a id="discover-and-apply-wav-fir-over-mcp"></a>
+#### MCPでWAV用FIRを見つけて実行する
+
+PCM16の標準入出力アダプターは、共有ライブラリがFIRの関数を公開しているときに portable_dsp_wav_fir を提供します。クライアントは tools/list で係数とテールの項目を確認し、設定した音声ディレクトリ内のWAVファイル名を渡します。
+
+```json
+{
+  "name": "portable_dsp_wav_fir",
+  "arguments": {
+    "source": "input.wav",
+    "destination": "filtered.wav",
+    "coefficients": [0.5, 0.25, -0.125],
+    "includeTail": true
+  }
+}
+```
+
+応答には新しいファイル名、フレーム数、係数数が入ります。数値エラーでは processing_failed が返り、出力ファイルは残りません。FIRに対応していないライブラリでは一覧に表示されません。
+
 <a id="delay-a-pcm16-wav-from-python"></a>
 #### PythonでPCM16 WAVにディレイをかける
 

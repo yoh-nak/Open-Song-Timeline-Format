@@ -310,6 +310,25 @@ El descriptor expone los coeficientes, la opción de cola y los campos de result
 
 La herramienta rechaza destinos ocupados. Si falla la decodificación o hay un error numérico, elimina la salida temporal y conserva la entrada.
 
+<a id="discover-and-apply-wav-fir-over-mcp"></a>
+#### Descubre y aplica FIR a WAV mediante MCP
+
+El adaptador PCM16 por stdio ofrece portable_dsp_wav_fir si la biblioteca instalada exporta las funciones FIR. El cliente consulta tools/list para obtener el esquema de coeficientes y cola y pasa nombres de archivos WAV del directorio de audio configurado.
+
+```json
+{
+  "name": "portable_dsp_wav_fir",
+  "arguments": {
+    "source": "input.wav",
+    "destination": "filtered.wav",
+    "coefficients": [0.5, 0.25, -0.125],
+    "includeTail": true
+  }
+}
+```
+
+La respuesta contiene el nombre del artefacto y los recuentos de tramas y coeficientes. Un error numérico devuelve processing_failed y no deja archivo de salida. Si falta FIR, la operación se omite de la lista.
+
 <a id="delay-a-pcm16-wav-from-python"></a>
 #### Aplicar un retardo a un WAV PCM16 desde Python
 
