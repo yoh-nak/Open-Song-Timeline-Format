@@ -8,6 +8,7 @@ from pathlib import Path, PureWindowsPath
 import sys
 
 from wav_gain_client import ToolError, discover, invoke_operation, render
+from wav_preview import PEAK_COMPARISON_VERSION, compare_peaks
 
 
 def describe_inspection(descriptor):
@@ -43,6 +44,21 @@ def describe_inspection(descriptor):
     if "maxWindows" in descriptor:
         tool["maxWindows"] = descriptor["maxWindows"]
     return tool
+
+
+def describe_comparison(inspection):
+    schema = inspection["inputSchema"]
+    if "maxWindows" not in inspection:
+        raise ToolError("incompatible_descriptor")
+    properties = {name: field for name, field in schema["properties"].items() if name != "source"}
+    for name, label in (("before", "original"), ("after", "processed")):
+        properties[name] = {"type": "string", "description": f"Name of the {label} WAV in the audio directory."}
+    return inspection | {
+        "name": "portable_dsp_wav_compare_peaks",
+        "description": "Compare aligned window peaks from two PCM16 WAV files in the audio directory.",
+        "inputSchema": schema | {"properties": properties, "required": ["before", "after", "framesPerWindow"]},
+        "resultVersion": PEAK_COMPARISON_VERSION,
+    }
 
 
 def describe_tool(descriptor):
@@ -96,36 +112,53 @@ def source_path(directory, name):
     return source
 
 
+def inspection_options(arguments, properties):
+    selected = []
+    if {"startFrame", "frameCount"} & arguments.keys():
+        for name in ("startFrame", "frameCount"):
+            value = arguments.get(name)
+            limits = properties[name]
+            if type(value) is not int or not limits["minimum"] <= value <= limits["maximum"]:
+                raise ToolError("invalid_frame_range")
+            selected.append(str(value))
+    if "framesPerWindow" in arguments:
+        value = arguments["framesPerWindow"]
+        limits = properties["framesPerWindow"]
+        if type(value) is not int or not limits["minimum"] <= value <= limits["maximum"]:
+            raise ToolError("invalid_window_size")
+        selected.extend(("--frames-per-window", str(value)))
+    return selected
+
+
 def execute(executable, directory, request):
     if request == {"method": "describe"}:
         return describe_tool(discover(executable))
-    if request == {"method": "describe_inspection"}:
-        return describe_inspection(discover(executable, "inspect"))
+    if request == {"method": "describe_inspection"} or request == {"method": "describe_comparison"}:
+        inspection = describe_inspection(discover(executable, "inspect"))
+        return describe_comparison(inspection) if request["method"] == "describe_comparison" else inspection
     if (not isinstance(request, dict) or request.keys() != {"method", "arguments"}
-            or request["method"] not in ("render", "inspect") or not isinstance(request["arguments"], dict)):
+            or request["method"] not in ("render", "inspect", "compare") or not isinstance(request["arguments"], dict)):
         raise ToolError("invalid_request")
     arguments = request["arguments"]
-    if request["method"] == "inspect":
+    if request["method"] in ("inspect", "compare"):
         descriptor = discover(executable, "inspect")
-        properties = describe_inspection(descriptor)["inputSchema"]["properties"]
-        if "source" not in arguments or not arguments.keys() <= properties.keys():
+        inspection = describe_inspection(descriptor)
+        comparing = request["method"] == "compare"
+        schema = (describe_comparison(inspection) if comparing else inspection)["inputSchema"]
+        properties = schema["properties"]
+        if not set(schema["required"]) <= arguments.keys() or not arguments.keys() <= properties.keys():
             raise ToolError("invalid_request")
-        selected = []
-        if {"startFrame", "frameCount"} & arguments.keys():
-            for name in ("startFrame", "frameCount"):
-                value = arguments.get(name)
-                limits = properties[name]
-                if type(value) is not int or not limits["minimum"] <= value <= limits["maximum"]:
-                    raise ToolError("invalid_frame_range")
-                selected.append(str(value))
-        if "framesPerWindow" in arguments:
-            value = arguments["framesPerWindow"]
-            limits = properties["framesPerWindow"]
-            if type(value) is not int or not limits["minimum"] <= value <= limits["maximum"]:
-                raise ToolError("invalid_window_size")
-            selected.extend(("--frames-per-window", str(value)))
-        source = source_path(directory, arguments["source"])
-        return invoke_operation(executable, descriptor, "--inspect", source, *selected)
+        selected = inspection_options(arguments, properties)
+        if not comparing:
+            source = source_path(directory, arguments["source"])
+            return invoke_operation(executable, descriptor, "--inspect", source, *selected)
+        before, after = (source_path(directory, arguments[name]) for name in ("before", "after"))
+        original = invoke_operation(executable, descriptor, "--inspect", before, *selected)
+        processed = invoke_operation(executable, descriptor, "--inspect", after, *selected)
+        try:
+            return compare_peaks(original, processed)
+        except ValueError as error:
+            raise ToolError("incompatible_inspections") from error
 
     descriptor = discover(executable)
     tool = describe_tool(descriptor)

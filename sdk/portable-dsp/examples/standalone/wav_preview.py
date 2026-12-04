@@ -12,6 +12,7 @@ PLOT_X = 72
 PLOT_WIDTH = 500
 ROW_HEIGHT = 94
 PEAK_HEIGHT = 56
+PEAK_COMPARISON_VERSION = 1
 
 
 def integer_field(record, name, minimum):
@@ -94,7 +95,7 @@ def compare_peaks(report, comparison):
         })
     return {
         "operation": "comparePeaks",
-        "resultVersion": 1,
+        "resultVersion": PEAK_COMPARISON_VERSION,
         "sampleRateHz": timeline.rate,
         "channels": timeline.channels,
         "startFrame": timeline.start,

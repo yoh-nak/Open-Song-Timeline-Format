@@ -241,6 +241,18 @@ python examples/standalone/wav_preview.py before.json comparison.json --compare 
 {"startFrame":4095,"frames":2,"beforePeakLinear":[0.5,1],"afterPeakLinear":[0.25,0.5],"peakDeltaLinear":[-0.25,-0.5]}
 ```
 
+ローカルJSONとMCPのアダプターから、2つのWAVを直接比較することもできます。起動時に指定した音声フォルダー内のファイル名を渡します。区間幅を指定し、必要なら両ファイルに共通するフレーム範囲も指定します。音声を読み取り、比較結果をJSONで返します。
+
+```json
+{"method":"compare","arguments":{"before":"input.wav","after":"output.wav","startFrame":4095,"frameCount":5,"framesPerWindow":2}}
+```
+
+MCPでは、下記のツールに同じ引数を渡します。出力スキーマにはフレーム位置、チャンネル別ピーク、符号付きの差が定義されています。
+
+```text
+portable_dsp_wav_compare_peaks
+```
+
 <a id="apply-gain-to-a-block"></a>
 ## ブロックにゲインを適用
 

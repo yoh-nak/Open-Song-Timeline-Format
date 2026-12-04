@@ -201,6 +201,19 @@ def check_local_tool(tool, root, descriptor):
     request({"method": "inspect", "arguments": {"source": "limits.wav", "destination": "unused.wav"}},
             "invalid_request")
     assert not (audio / "unused.wav").exists()
+    compare_tool = request({"method": "describe_comparison"})
+    assert compare_tool["inputSchema"]["required"] == ["before", "after", "framesPerWindow"]
+    inputs = {"before": "limits.wav", "after": destination, "framesPerWindow": 1}
+    compared = request({"method": "compare", "arguments": inputs})
+    assert compared["windows"] == [{
+        "startFrame": 0, "frames": 1, "beforePeakLinear": [1 / 32768], "afterPeakLinear": [2 / 32768],
+        "peakDeltaLinear": [1 / 32768],
+    }]
+    request({"method": "compare", "arguments": inputs | {"after": "../limits.wav"}}, "invalid_audio_name")
+    with wave.open(str(audio / "other-rate.wav"), "wb") as stream:
+        stream.setparams((1, 2, 44100, 0, "NONE", "not compressed"))
+        stream.writeframes(struct.pack("<h", 2))
+    request({"method": "compare", "arguments": inputs | {"after": "other-rate.wav"}}, "incompatible_inspections")
 
 
 def check_inspection(tool, root):

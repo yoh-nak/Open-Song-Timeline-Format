@@ -230,6 +230,18 @@ This is the first window of the half-gain reference. A negative difference indic
 {"startFrame":4095,"frames":2,"beforePeakLinear":[0.5,1],"afterPeakLinear":[0.25,0.5],"peakDeltaLinear":[-0.25,-0.5]}
 ```
 
+The local JSON and MCP adapters can also compare two WAV files directly. Both names refer to files in the configured audio directory. Supply a window size and use the same optional frame range for both files. The comparison reads the audio and returns the JSON result.
+
+```json
+{"method":"compare","arguments":{"before":"input.wav","after":"output.wav","startFrame":4095,"frameCount":5,"framesPerWindow":2}}
+```
+
+For MCP, pass those arguments to the tool below. Its output schema describes the frame positions, channel peaks and signed differences.
+
+```text
+portable_dsp_wav_compare_peaks
+```
+
 ## Apply gain to a block
 
 ```cpp

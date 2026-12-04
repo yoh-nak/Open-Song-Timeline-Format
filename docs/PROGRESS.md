@@ -2,11 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローカルJSONとMCPから2つのWAVを直接比較
+
+developのb7394bcaから、指定フォルダー内のWAVを2つ渡すと区間ピークの差を返す、読み取り専用の操作を追加した。WindowsでローカルJSONと独立MCPクライアントを使い、正負の差分、MCP出力スキーマとの一致、ファイルが変更・追加されないこと、フォルダー外の参照と異なるサンプルレートの拒否を照合した。独立CTest 2件・MCP試験・4言語のガイド生成が通過した。 [直接比較の使い方](../sdk/portable-dsp/README.md#export-the-peak-differences-as-json)
+
+次は区間ピークに加え、解析範囲全体のチャンネル別RMSの変化を比較する。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。正式リリースは保留。
+
 ## WAV加工前後の区間ピーク差をJSONで取得
 
 developの6b85e77dから、同じ区間の加工前・加工後ピークと「加工後−加工前」の差を、独立サンプルからJSONで出力できるようにした。Windowsで参照PCMと照合し、最初の区間が左−0.25・右−0.5、無音が左右0、入力を逆にすると符号が反転することを確認した。入力の保持、既存結果の上書き拒否、不一致の拒否、従来のSVG出力も確認した。独立CTest 2件、MCP回帰、4言語のガイド生成が通過した。 [数値比較の使い方](../sdk/portable-dsp/README.md#export-the-peak-differences-as-json)
 
-次は比較を読み取り専用のローカルJSON・MCP操作にし、指定フォルダーの2つのWAVから直接実行できるようにする。再試験は `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`。正式リリースは保留。
+b7394bcaのUbuntu CIで独立サンプルとMCP試験が通過した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47265999624)
 
 ## WAV加工前後のピークを同じ時間軸で比較
 

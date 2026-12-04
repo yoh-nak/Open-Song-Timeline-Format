@@ -241,6 +241,18 @@ Esta es la primera ventana del ejemplo con ganancia de 0,5. Una diferencia negat
 {"startFrame":4095,"frames":2,"beforePeakLinear":[0.5,1],"afterPeakLinear":[0.25,0.5],"peakDeltaLinear":[-0.25,-0.5]}
 ```
 
+Los adaptadores JSON local y MCP también pueden comparar directamente dos archivos WAV. Ambos nombres se refieren a archivos del directorio de audio configurado. Indica el tamaño de ventana y usa el mismo intervalo opcional de fotogramas para ambos archivos. La comparación lee el audio y devuelve el resultado en JSON.
+
+```json
+{"method":"compare","arguments":{"before":"input.wav","after":"output.wav","startFrame":4095,"frameCount":5,"framesPerWindow":2}}
+```
+
+Para MCP, pasa esos argumentos a la herramienta indicada abajo. Su esquema de salida describe las posiciones de los fotogramas, los picos por canal y las diferencias con signo.
+
+```text
+portable_dsp_wav_compare_peaks
+```
+
 <a id="apply-gain-to-a-block"></a>
 ## Aplicar ganancia a un bloque
 

@@ -12,7 +12,7 @@ from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
 from wav_gain_client import ToolError
-from wav_gain_local_tool import execute
+from wav_gain_local_tool import describe_comparison, execute
 
 
 def error_result(code, version):
@@ -28,15 +28,33 @@ def object_schema(properties):
     return {"type": "object", "properties": properties, "required": list(properties), "additionalProperties": False}
 
 
-def output_schema(read_only, version, channels, max_windows=None):
+def output_schema(method, version, channels, max_windows=None):
     result = {
-        "operation": {"const": "inspect" if read_only else "gain"},
+        "operation": {"const": {"inspect": "inspect", "render": "gain", "compare": "comparePeaks"}[method]},
         "resultVersion": {"const": version},
         "sampleRateHz": {"type": "integer", "minimum": 1},
         "channels": {"enum": channels},
         "frames": {"type": "integer", "minimum": 0},
     }
-    if read_only:
+    if method == "compare":
+        amplitude = {"type": "number", "minimum": 0, "maximum": 1}
+        peaks = {"type": "array", "minItems": min(channels), "maxItems": max(channels), "items": amplitude}
+        result.update({
+            "startFrame": {"type": "integer", "minimum": 0},
+            "framesPerWindow": {"type": "integer", "minimum": 1},
+            "windows": {
+                "type": "array", "maxItems": max_windows,
+                "items": object_schema({
+                    "startFrame": {"type": "integer", "minimum": 0},
+                    "frames": {"type": "integer", "minimum": 1},
+                    "beforePeakLinear": peaks,
+                    "afterPeakLinear": peaks,
+                    "peakDeltaLinear": peaks | {"items": {"type": "number", "minimum": -1, "maximum": 1}},
+                }),
+            },
+        })
+        return object_schema(result)
+    if method == "inspect":
         amplitude = {"type": "number", "minimum": 0, "maximum": 1}
         result["levels"] = {
             "type": "array", "minItems": min(channels), "maxItems": max(channels),
@@ -73,15 +91,19 @@ def output_schema(read_only, version, channels, max_windows=None):
 
 
 async def serve(executable, directory):
+    inspection = execute(executable, directory, {"method": "describe_inspection"})
+    descriptions = [("render", execute(executable, directory, {"method": "describe"})), ("inspect", inspection)]
+    if "maxWindows" in inspection:
+        descriptions.append(("compare", describe_comparison(inspection)))
     tools = {}
-    for method, query, read_only in (("render", "describe", False), ("inspect", "describe_inspection", True)):
-        description = execute(executable, directory, {"method": query})
+    for method, description in descriptions:
+        read_only = method != "render"
         tool = types.Tool(
             name=description["name"],
             description=description["description"],
             inputSchema=description["inputSchema"],
             outputSchema=output_schema(
-                read_only, description["resultVersion"], description["audio"]["channels"], description.get("maxWindows"),
+                method, description["resultVersion"], description["audio"]["channels"], description.get("maxWindows"),
             ),
             annotations=types.ToolAnnotations(
                 readOnlyHint=read_only, destructiveHint=False, idempotentHint=read_only, openWorldHint=False,

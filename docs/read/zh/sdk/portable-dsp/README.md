@@ -241,6 +241,18 @@ python examples/standalone/wav_preview.py before.json comparison.json --compare 
 {"startFrame":4095,"frames":2,"beforePeakLinear":[0.5,1],"afterPeakLinear":[0.25,0.5],"peakDeltaLinear":[-0.25,-0.5]}
 ```
 
+本地 JSON 和 MCP 适配器也可以直接比较两个 WAV 文件。两个名称都指向所配置音频目录中的文件。请提供窗口大小，并可为两个文件指定相同的帧范围。比较会读取音频并返回 JSON 结果。
+
+```json
+{"method":"compare","arguments":{"before":"input.wav","after":"output.wav","startFrame":4095,"frameCount":5,"framesPerWindow":2}}
+```
+
+在 MCP 中，将这些参数传给下方的工具。其输出架构描述了帧位置、各声道峰值和有符号差值。
+
+```text
+portable_dsp_wav_compare_peaks
+```
+
 <a id="apply-gain-to-a-block"></a>
 ## 对音频块应用增益
 

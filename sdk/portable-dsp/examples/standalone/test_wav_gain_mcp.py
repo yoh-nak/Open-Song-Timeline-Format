@@ -39,7 +39,7 @@ async def check_protocol(executable, directory):
         assert initialized["protocolVersion"] == "2025-11-25" and "tools" in initialized["capabilities"]
         await exchange(process, "notifications/initialized", {})
         tools = {tool["name"]: tool for tool in (await exchange(process, "tools/list", {}, 2))["tools"]}
-        assert set(tools) == {"portable_dsp_wav_gain", "portable_dsp_wav_inspect"}
+        assert set(tools) == {"portable_dsp_wav_gain", "portable_dsp_wav_inspect", "portable_dsp_wav_compare_peaks"}
         gain_tool = tools["portable_dsp_wav_gain"]
         inspection = tools["portable_dsp_wav_inspect"]
         assert inspection["annotations"]["readOnlyHint"] and not gain_tool["annotations"]["readOnlyHint"]
@@ -136,6 +136,21 @@ async def check_protocol(executable, directory):
             assert result["structuredContent"] == {"errorVersion": 1, "code": code}
             assert json.loads(result["content"][0]["text"]) == result["structuredContent"]
         assert output.read_bytes() == original
+        compare_tool = tools["portable_dsp_wav_compare_peaks"]
+        assert compare_tool["annotations"]["readOnlyHint"]
+        compare_schema = Draft202012Validator(compare_tool["outputSchema"])
+        compare_schema.check_schema(compare_schema.schema)
+        captured_files = set(directory.iterdir())
+        compared = await exchange(process, "tools/call", {
+            "name": compare_tool["name"],
+            "arguments": {"before": source.name, "after": output.name, "framesPerWindow": 2},
+        }, 13)
+        assert not compared.get("isError")
+        payload = compared["structuredContent"]
+        compare_schema.validate(payload)
+        assert [window["peakDeltaLinear"] for window in payload["windows"]] == [[-0.25, -0.5], [0, 0]]
+        assert source.read_bytes() == original_source and output.read_bytes() == original
+        assert set(directory.iterdir()) == captured_files
     finally:
         process.stdin.close()
         try:
