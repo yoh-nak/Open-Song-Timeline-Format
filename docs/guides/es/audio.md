@@ -85,6 +85,18 @@ El ejemplo usa drive, ceiling y mix iguales a 1. Elige el grafo soft y pasa mues
 
 Para comprobar otra implementación, recorre la entrada izquierda de −8 a +8 en pasos de 1/128 e invierte el signo en la derecha. Compara cada muestra de salida con la tanh de su entrada. En Windows, el error máximo entre las 4098 muestras fue de aproximadamente 1,39 × 10⁻¹⁶ en JavaScript y 7,04 × 10⁻¹⁷ en Python. Ambos resultados reprodujeron la curva dentro de la tolerancia absoluta de 2⁻⁴⁸, con hashes PCM diferentes.
 
+<a name="biquad"></a>
+
+## Comprueba un biquad con un impulso
+
+![Respuesta de un biquad a dos tramas de entrada y cuatro tramas de cola.](../../images/workshop/biquad-impulse.svg)
+
+Pasa dos tramas, `1` y `0`, al grafo mono a 48 kHz. Con `includeTail`, el SDK procesa cuatro tramas adicionales con entrada cero. Ambos ejemplos imprimen `[0.25, 0.625, 0.5, 0.09375, -0.078125, -0.0625]`. Cada canal empieza con su propio historial en cero.
+
+El SDK de desarrollo ofrece `serial-dsp-biquad`. El grafo requiere cinco coeficientes normalizados finitos y un denominador estable. Consulta el contrato de coeficientes y errores antes de procesar grafos de usuario.
+
+[OSTFP](../../../examples/sdk/serial-biquad.ostfp) · [JSON del grafo](../../../examples/sdk/serial-biquad.dsp.json) · [JavaScript](../../../examples/sdk/render-biquad.mjs) · [Python](../../../examples/sdk/render-biquad.py)
+
 <a name="pitch"></a>
 
 ## Afinar una sola nota de un acorde grabado

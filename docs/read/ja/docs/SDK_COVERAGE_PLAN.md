@@ -25,6 +25,8 @@ C++とRustの開発プレビューでは単体Core 5.4.0と6.0.0の素材を照�
 
 JavaScript・Python SDKの開発版ではPortable DSP 1.0.0と1.1.0の固定設定tanhサチュレーションに対応した。両文書版で基準11ケースを検証し、入出力曲線、左右独立処理、ドライ・ウェット混合、途中終了時の完了フレームを確認した。オートメーションとオーバーサンプリングはこの操作の対象外。 [PCM](../../../guides/ja/audio.md#soft-saturation) · [JSON](../../../../sdk/fixtures/serial-tanh.json)
 
+TypeScript／JavaScriptとPythonの開発版SDKはPortable DSP 1.0.0・1.1.0の直列グラフで固定係数の2次フィルターを処理します。両版でインパルス、ステレオ、非正規化数、数値エラー時のfloat64出力を照合しました。 [インパルス応答](../../../guides/ja/audio.md#biquad) · [API](../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)
+
 <a id="ostf-tools-project-sync"></a>
 ## OSTF Toolsのプロジェクト同期
 

@@ -85,6 +85,18 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 ほかの環境で同じ効果を確認するには、左の入力を−8から+8まで1/128ずつ増やし、右にその逆符号を入れます。各出力を入力のtanhと比較します。Windowsで4,098サンプルを測ると、最大誤差はJavaScriptで約1.39 × 10⁻¹⁶、Pythonで約7.04 × 10⁻¹⁷でした。PCMのハッシュが異なっていても、どちらも許容誤差2⁻⁴⁸以内で同じ曲線を再現しました。
 
+<a name="biquad"></a>
+
+## インパルスで2次フィルターを確認する
+
+![入力2フレームとテール4フレームに対する2次フィルターの応答。](../../images/workshop/biquad-impulse.svg)
+
+48 kHzのモノラルグラフに `1` と `0` の2フレームを渡します。`includeTail` を有効にすると、入力ゼロの4フレームも処理します。両方の例は `[0.25, 0.625, 0.5, 0.09375, -0.078125, -0.0625]` を表示します。各チャンネルは独立したゼロ履歴から始まります。
+
+開発版SDKは `serial-dsp-biquad` を提供します。グラフには有限な正規化係数5つと、安定な分母が必要です。利用者が指定したグラフを処理する前に、係数と失敗時の扱いを確認してください。
+
+[OSTFP](../../../examples/sdk/serial-biquad.ostfp) · [グラフJSON](../../../examples/sdk/serial-biquad.dsp.json) · [JavaScript](../../../examples/sdk/render-biquad.mjs) · [Python](../../../examples/sdk/render-biquad.py)
+
 <a name="pitch"></a>
 
 ## 和音の中の1音だけを移調する

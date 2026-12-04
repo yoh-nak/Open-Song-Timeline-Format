@@ -1577,6 +1577,7 @@ class ByteContractTests(unittest.TestCase):
             ("serial-dsp", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
             ("serial-dsp-hard-clip", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
             ("serial-dsp-tanh", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
+            ("serial-dsp-biquad", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
             ("wave-pcm-comparison", "reproducibility", "read", "OSTF-Reproducibility", ("1.0.0",)),
             ("observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ("1.0.0",)),
         )
@@ -3310,6 +3311,43 @@ class ByteContractTests(unittest.TestCase):
                             self.assertEqual(struct.pack("<d", actual), struct.pack("<d", expected))
                         else:
                             self.assertLessEqual(abs(actual - expected), 2**-48 * node["ceiling"] * node["mix"])
+
+    def test_serial_biquad(self):
+        root = Path(__file__).resolve().parents[3]
+        fixture = json.loads((root / "sdk/fixtures/serial-biquad.json").read_bytes())
+        limits = OstfpLimits(max_archive_bytes=65536, max_expanded_bytes=65536, max_members=8)
+        project = inspect_ostfp((root / fixture["project"]).read_bytes(), limits)
+        template = project.read_member("dsp.json").copy_bytes()
+        self.assertEqual(template, (root / "examples/sdk/serial-biquad.dsp.json").read_bytes())
+        for case in fixture["cases"]:
+            with self.subTest(name=case["name"]):
+                doc = json.loads(template)
+                graph = doc["graphs"][0]
+                channels = case["channels"]
+                graph["channels"] = graph["inputs"][0]["channels"] = channels
+                graph["nodes"][0] = dict(id=graph["nodes"][0]["id"], kind="biquad", channels=channels, **case["set"])
+                graph["tailFrames"] = case.get("tailFrames", 0)
+                modified = project if case is fixture["cases"][0] else self._rebind_test_companion(project, doc, limits, "dsp")
+                values = case["input"]
+                samples = struct.pack(f"<{len(values)}d", *(sys.float_info.max if v == "max-finite" else v for v in values))
+                frames = len(values) // channels + graph["tailFrames"]
+                options = dict(channels=channels, sampleRateHz=48000, includeTail=graph["tailFrames"] > 0,
+                               maxFrames=frames, maxNodeSamples=frames * channels, maxDelaySamples=0)
+                if "error" in case:
+                    with self.assertRaises(SdkError) as failure:
+                        ostf_sdk.render_portable_dsp_serial(modified, fixture["graph"], samples, options)
+                    self.assertEqual(failure.exception.diagnostic.code, case["error"])
+                    continue
+                expected = struct.pack(f"<{len(case['output'])}d", *case["output"])
+                draft = migrate_ostfp_to_native_draft(modified.original.copy_bytes(), limits)
+                candidate = ostf_sdk.migrate_draft_ostfp_to_candidate(draft.output.copy_bytes(), limits)
+                current = ostf_sdk.inspect_native_ostfp_candidate(candidate.output.copy_bytes(), limits)
+                for source in (modified, modified, current):
+                    result = ostf_sdk.render_portable_dsp_serial(source, fixture["graph"], samples, options)
+                    self.assertEqual(result["status"], "partial" if "failure" in case else "complete")
+                    self.assertEqual(result["completedFrames"], len(case["output"]) // channels)
+                    self.assertEqual(result["failure"], case.get("failure"))
+                    self.assertEqual(result["output"].copy_bytes(), expected)
 
 
 class LiteConversionTests(unittest.TestCase):

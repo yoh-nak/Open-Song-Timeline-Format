@@ -1,0 +1,66 @@
+{
+  "profile": "OSTF-Portable-DSP",
+  "profileVersion": "1.0.0",
+  "id": "example.serial-dsp",
+  "score": {
+    "formatVersion": "5.4.0",
+    "sha256": "2822669e2f8a546f3a485e11f8a442660935612460a4f28784b97f992dd4d7b7"
+  },
+  "resources": [],
+  "graphs": [
+    {
+      "id": "filter",
+      "name": "Static mono biquad impulse response",
+      "role": "effect",
+      "sampleRateHz": 48000,
+      "channels": 1,
+      "arithmetic": "float64-ordered",
+      "initialization": "node-defined-reset",
+      "compensationFrames": 0,
+      "tailFrames": 4,
+      "inputs": [
+        {
+          "id": "main",
+          "binding": "main",
+          "channels": 1,
+          "required": true
+        }
+      ],
+      "nodes": [
+        {
+          "id": "shape",
+          "kind": "biquad",
+          "channels": 1,
+          "b0": 0.25,
+          "b1": 0.5,
+          "b2": 0.25,
+          "a1": -0.5,
+          "a2": 0.25
+        }
+      ],
+      "connections": [
+        {
+          "from": {
+            "kind": "input",
+            "id": "main"
+          },
+          "to": {
+            "kind": "node",
+            "id": "shape",
+            "port": "in"
+          }
+        },
+        {
+          "from": {
+            "kind": "node",
+            "id": "shape"
+          },
+          "to": {
+            "kind": "output"
+          }
+        }
+      ],
+      "parameters": []
+    }
+  ]
+}

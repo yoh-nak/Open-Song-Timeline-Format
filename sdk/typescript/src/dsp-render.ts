@@ -26,7 +26,8 @@ function fieldsOnly(value: Row, fields: string[]) {
   if (Object.keys(value).some(key => !fields.includes(key))) unsupported("Unrecognized fields on an executed DSP object.");
 }
 type Saturator = {id: string; algorithm: "hard-clip" | "tanh"; drive: number; ceiling: number; mix: number};
-type Stage = {id: string; gain: number} | {id: string; delaySamples: number} | Saturator;
+type Biquad = {id: string; coefficients: {b0: number; b1: number; b2: number; a1: number; a2: number}};
+type Stage = {id: string; gain: number} | {id: string; delaySamples: number} | Saturator | Biquad;
 
 function normalized(value: number): number {
   return Math.abs(value) < 2 ** -1022 ? 0 : value;
@@ -46,6 +47,29 @@ function saturate(value: number, stage: Saturator): number {
   const dryPart = normalized(normalized(1 - stage.mix) * value);
   const wetPart = normalized(stage.mix * wet);
   return normalized(dryPart + wetPart);
+}
+
+function biquad(value: number, channel: number, stage: Biquad & {history: Float64Array}): number {
+  const offset = channel * 4, state = stage.history;
+  const {b0, b1, b2, a1, a2} = stage.coefficients;
+  const x1 = state[offset]!, x2 = state[offset + 1]!, y1 = state[offset + 2]!, y2 = state[offset + 3]!;
+  let output = normalized(b0 * value);
+  output = normalized(output + normalized(b1 * x1));
+  output = normalized(output + normalized(b2 * x2));
+  output = normalized(output - normalized(a1 * y1));
+  output = normalized(output - normalized(a2 * y2));
+  if (Number.isFinite(output)) {
+    state[offset] = value;
+    state[offset + 1] = x1;
+    state[offset + 2] = output;
+    state[offset + 3] = y1;
+  }
+  return output;
+}
+
+function biquadCoefficient(value: unknown): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) invalid("Invalid normalized biquad coefficient.");
+  return value;
 }
 
 function inRange(value: unknown, max: number): value is number {
@@ -76,7 +100,14 @@ function orderStages(graph: Row, channels: number, mainId: string, maxDelaySampl
         invalid("Invalid saturator algorithm or parameters.");
       }
       stages.set(key, {id: key, algorithm: node.algorithm, drive: node.drive, ceiling: node.ceiling, mix: node.mix});
-    } else unsupported("Expected a static gain, delay or saturator node.");
+    } else if (node.kind === "biquad") {
+      fieldsOnly(node, ["id", "kind", "channels", "b0", "b1", "b2", "a1", "a2"]);
+      const a1 = biquadCoefficient(node.a1), a2 = biquadCoefficient(node.a2);
+      if (!(Math.abs(a2) < 1 && (1 - Math.abs(a1)) + a2 > 0)) invalid("Unstable normalized biquad denominator.");
+      stages.set(key, {id: key, coefficients: {
+        b0: biquadCoefficient(node.b0), b1: biquadCoefficient(node.b1), b2: biquadCoefficient(node.b2), a1, a2,
+      }});
+    } else unsupported("Expected a static gain, delay, saturator or biquad node.");
   }
   if (!stages.size) invalid("A graph requires at least one node.");
   const incoming = new Map<string, Row>();
@@ -161,7 +192,11 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
   }
   const samples = new DataView(input.copyBytes().buffer);
   const output = new Uint8Array(frames * channels * 8), view = new DataView(output.buffer);
-  const chain = stages.map(s => "delaySamples" in s ? {id: s.id, ring: new Float64Array(s.delaySamples), cursor: 0} : s);
+  const chain = stages.map(s => {
+    if ("delaySamples" in s) return {id: s.id, ring: new Float64Array(s.delaySamples), cursor: 0};
+    if ("coefficients" in s) return {...s, history: new Float64Array(channels * 4)};
+    return s;
+  });
   let completedFrames = 0;
   let failure: {frame: number; channel: number; nodeId: string | null} | null = null;
   render: for (; completedFrames < frames; completedFrames++) {
@@ -172,6 +207,7 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
       for (const stage of chain) {
         if ("gain" in stage) value *= stage.gain;
         else if ("drive" in stage) value = saturate(value, stage);
+        else if ("history" in stage) value = biquad(value, channel, stage);
         else {
           const old = stage.ring[stage.cursor]!;
           stage.ring[stage.cursor] = value;

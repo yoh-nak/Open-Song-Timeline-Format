@@ -57,6 +57,8 @@ def describe_capabilities() -> bytes:
               "org.ostf.sdk.serial-hard-clip.v1", "Serial mono/stereo hard-clip with static drive, ceiling and mix. May be combined with gain and integer delay. Float64le input at graph rate; no parameter streams or tanh."),
         claim("serial-dsp-tanh", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"],
               "org.ostf.sdk.serial-tanh.v1", "Serial mono/stereo tanh saturation with static drive, ceiling and mix. Float64le PCM, reset state, no automation. Transcendental results use the specified tolerance."),
+        claim("serial-dsp-biquad", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"],
+              "org.ostf.sdk.serial-biquad.v1", "Static normalized mono/stereo biquad from zero history in a serial graph. Float64le input at graph rate, ordered arithmetic, no coefficient automation."),
         claim("wave-pcm-comparison", "reproducibility", "read", "OSTF-Reproducibility", ["1.0.0"],
               "org.ostf.sdk.wave-pcm-comparison.v1", "Compare signed 16- and 24-bit PCM RIFF/WAVE at the same sampling rate and channel count. Maximum absolute error or RMS over equal-length frame windows."),
         claim("observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ["1.0.0"],

@@ -76,6 +76,24 @@ class _Saturator:
         return _normalized(dry_part + wet_part)
 
 
+@dataclass
+class _Biquad:
+    coefficients: tuple[float, float, float, float, float]
+    history: list[tuple[float, float, float, float]]
+
+    def process(self, value, channel):
+        b0, b1, b2, a1, a2 = self.coefficients
+        x1, x2, y1, y2 = self.history[channel]
+        output = _normalized(b0 * value)
+        output = _normalized(output + _normalized(b1 * x1))
+        output = _normalized(output + _normalized(b2 * x2))
+        output = _normalized(output - _normalized(a1 * y1))
+        output = _normalized(output - _normalized(a2 * y2))
+        if math.isfinite(output):
+            self.history[channel] = (value, x1, output, y1)
+        return output
+
+
 def _in_range(value, maximum):
     return type(value) in (int, float) and 0 <= value <= maximum
 
@@ -109,8 +127,18 @@ def _order_stages(graph, channels, main_id, max_delay_samples):
                     or not _in_range(ceiling, 16) or ceiling == 0 or not _in_range(mix, 1)):
                 _invalid("Invalid saturator algorithm or parameters.")
             stages[key] = (key, _Saturator(node["algorithm"], drive, ceiling, mix), 0)
+        elif node.get("kind") == "biquad":
+            fields = ("b0", "b1", "b2", "a1", "a2")
+            _fields_only(node, ("id", "kind", "channels", *fields))
+            coefficients = tuple(node.get(field) for field in fields)
+            if any(type(value) not in (int, float) or not math.isfinite(value) for value in coefficients):
+                _invalid("Invalid normalized biquad coefficient.")
+            _, _, _, a1, a2 = coefficients
+            if not (abs(a2) < 1 and (1 - abs(a1)) + a2 > 0):
+                _invalid("Unstable normalized biquad denominator.")
+            stages[key] = (key, _Biquad(coefficients, [(0.0, 0.0, 0.0, 0.0)] * channels), 0)
         else:
-            _unsupported("Expected a static gain, delay or saturator node.")
+            _unsupported("Expected a static gain, delay, saturator or biquad node.")
     if not stages:
         _invalid("A graph requires at least one node.")
     incoming = {}
@@ -210,6 +238,8 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
             for key, operation, ring in chain:
                 if isinstance(operation, _Saturator):
                     value = operation.process(value)
+                elif isinstance(operation, _Biquad):
+                    value = operation.process(value, channel)
                 elif operation is not None:
                     value *= operation
                 else:

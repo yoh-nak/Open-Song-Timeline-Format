@@ -295,7 +295,7 @@ SDK 0.6.0 为两种语言新增一个读取操作和两个结果类型。现有�
 <a id="render-a-serial-portable-dsp-graph"></a>
 ### 播放一系列可携带 DSP 图表
 
-`renderPortableDspSerial(project, graphId, inputF64le, options)` (ASINC) 和 `render_portable_dsp_serial(project, graph_id, input_f64le, options)` 执行从活跃的 Portable DSP 1.0.0 或 1.1.0 伴侣中明确选择的图表。每个呼叫都以重新设置、启用和未过渡开始。供應中間浮動64小<unk>比特,正確的 `sampleRateHz`一或两 `channels`和Bolean `includeTail`。处理图使用一个主输入，可串联固定增益、整数帧延迟、硬削波和 tanh 饱和节点。调用方提供与图采样率一致的解码采样。
+`renderPortableDspSerial(project, graphId, inputF64le, options)` (ASINC) 和 `render_portable_dsp_serial(project, graph_id, input_f64le, options)` 执行从活跃的 Portable DSP 1.0.0 或 1.1.0 伴侣中明确选择的图表。每个呼叫都以重新设置、启用和未过渡开始。供應中間浮動64小<unk>比特,正確的 `sampleRateHz`一或两 `channels`和Bolean `includeTail`。处理图使用一个主输入，可串联固定增益、整数帧延迟、硬削波、tanh 饱和器和二阶滤波器。调用方提供与图采样率一致的解码采样。
 
 `algorithm: "hard-clip"` · `drive` · `ceiling` · `mix`
 
@@ -308,6 +308,12 @@ drive 将输入振幅乘以 0 至 64 的系数。ceiling 限制处理后信号�
 静态 tanh 饱和的湿声为 ceiling 乘以 tanh，其自变量是经 drive 放大的输入除以 ceiling。drive 范围为 0 至 64，ceiling 大于 0 且不超过 16，mix 范围为 0 至 1。即使全干混合，非有限商也会导致对应帧及声道失败。tanh 函数的绝对误差上限为 2⁻⁴⁸，准确的 PCM 字节取决于数学运行库。
 
 [PCM](../../../guides/zh/audio.md#soft-saturation) · [OSTFP](../../../../examples/sdk/serial-tanh.ostfp) · [JavaScript](../../../../examples/sdk/render-tanh.mjs) · [Python](../../../../examples/sdk/render-tanh.py)
+
+`kind: "biquad"` · `b0` · `b1` · `b2` · `a1` · `a2`
+
+用五个有限的归一化系数过滤解码后的 PCM。分母极点必须位于单位圆内。每个声道从全零历史开始，按规定顺序执行 float64 递推，将次正规乘积和中间结果置为正零。系数无效时返回 `SDK.INVALID_STRUCTURE`。数值错误会报告首次失败的帧、声道和节点，并返回该帧之前的完整帧。`includeTail` 会对声明的 `tailFrames` 处理零输入。
+
+[脉冲响应](../../../guides/zh/audio.md#biquad) · [OSTFP](../../../../examples/sdk/serial-biquad.ostfp) · [图 JSON](../../../../examples/sdk/serial-biquad.dsp.json) · [JavaScript](../../../../examples/sdk/render-biquad.mjs) · [Python](../../../../examples/sdk/render-biquad.py)
 
 `maxFrames` 限制原料结果,包括所选择的尾巴。 `maxNodeSamples` 边界框 × 频道 × 节点。 `maxDelaySamples` 将延迟环结合起来。输入、输出和总延迟存储均限于8388,608个尺寸样品。未支持的图表或超过的预算在提交之前失败。结果包括输入和档案身份,DSP消化,原始框架计算,补偿和不可变的flot64le。 `output`是的将原料框 n 在介绍框 n−补偿框中放置。数字失败回归 `status: "partial"`,失败的框架/频道和节点(输入零),只有完成的框架。此操作将所选择的图表独立于生产混合或设备自动化。 [约束项目](../../../../examples/sdk/serial-delay.ostfp) 和 [可读的图形](../../../../examples/sdk/serial-delay.dsp.json)
 
@@ -368,6 +374,7 @@ drive 将输入振幅乘以 0 至 64 的系数。ceiling 限制处理后信号�
 | `serial-dsp` | `serial-gain-delay.v1` | 移动 DSP 1.0.0, 1.1.0 | 一个静态的利润链和完整的延迟的租赁样品。 |
 | `serial-dsp-hard-clip` | `serial-hard-clip.v1` | 移动 DSP 1.0.0, 1.1.0 | 单独渲染静态硬削波，或将其与增益和延迟串联。 |
 | `serial-dsp-tanh` | `serial-tanh.v1` | 移动 DSP 1.0.0, 1.1.0 | 使用静态 tanh 饱和器渲染，并将湿声与原始信号混合。 |
+| `serial-dsp-biquad` | `serial-biquad.v1` | Portable DSP 1.0.0, 1.1.0 | 按归一化系数和各声道独立的历史状态渲染固定二阶滤波器。 |
 | `observed-equality` | `equality-observation.v1` | 可再生性 1.0.0 | 在固定 OSTFP 上写一个独立的存储比特或 JSON 值平等观察。 |
 
 <a id="selecting-a-declared-offer"></a>
@@ -574,7 +581,7 @@ Python 拒绝未支持的 Buffer 出口商 `SDK.INVALID_ARGUMENT`它从来不接
 | `expandLite` | 对所选 Lite/Core 版本的准确时间/默认/ID 扩展。 |
 | `collapseToLite` | 明确的项目和损失报告,数据超越Lite子组。 |
 | `interpretExpression` | 评估一个笔记速度地图在得分时钟。返回与评估项目相关的实施报告,包括贡献线条和未解决的冲突。 |
-| `renderPortableDsp` | 从复位状态开始，以图的采样率对传入的单声道或立体声 float64le 帧串联应用固定增益、整数延迟、硬削波或 tanh 饱和。 |
+| `renderPortableDsp` | 从复位状态开始，以图的采样率对传入的单声道或立体声 float64le 帧串联应用固定增益、整数延迟、硬削波、tanh 饱和和二阶滤波。 |
 | `submitGeneration` | Fixed Generation Exchange 1.1 提交检查和供应商检查点 APIs 承认,重新播放和取消工作,并发布候选人。主机提供验证的运输和发电机。 |
 | `recordObservation` | 作者为无条件固定 1.0.0 索赔与本地资源链接的原生测量比特保存和 JSON 等级观察。 |
 

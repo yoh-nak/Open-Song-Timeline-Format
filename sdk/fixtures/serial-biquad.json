@@ -1,0 +1,51 @@
+{
+  "project": "examples/sdk/serial-biquad.ostfp",
+  "reference": "reference/ostf-5.4.0/docs/PORTABLE_DSP.md",
+  "graph": "filter",
+  "cases": [
+    {
+      "name": "mono-impulse-with-authored-tail",
+      "channels": 1,
+      "set": {"b0": 0.25, "b1": 0.5, "b2": 0.25, "a1": -0.5, "a2": 0.25},
+      "input": [1, 0],
+      "tailFrames": 4,
+      "output": [0.25, 0.625, 0.5, 0.09375, -0.078125, -0.0625]
+    },
+    {
+      "name": "independent-stereo-history",
+      "channels": 2,
+      "set": {"b0": 0.25, "b1": 0.5, "b2": 0.25, "a1": -0.5, "a2": 0.25},
+      "input": [1, 0, 0, -1, 0, 0, 0, 0],
+      "output": [0.25, 0, 0.625, -0.25, 0.5, -0.625, 0.09375, -0.5]
+    },
+    {
+      "name": "flush-subnormal-terms-before-summing",
+      "channels": 1,
+      "set": {"b0": 0.5, "b1": 0.5, "b2": 0, "a1": 0, "a2": 0},
+      "input": [2.2250738585072014e-308, 2.2250738585072014e-308],
+      "output": [0, 0]
+    },
+    {
+      "name": "overflow-on-second-channel-drops-the-entire-frame",
+      "channels": 2,
+      "set": {"b0": 2, "b1": 0, "b2": 0, "a1": 0, "a2": 0},
+      "input": [0.25, -0.25, 1, "max-finite"],
+      "failure": {"frame": 1, "channel": 1, "nodeId": "shape"},
+      "output": [0.5, -0.5]
+    },
+    {
+      "name": "reject-pole-on-unit-circle",
+      "channels": 1,
+      "set": {"b0": 1, "b1": 0, "b2": 0, "a1": -1.25, "a2": 0.25},
+      "input": [1],
+      "error": "SDK.INVALID_STRUCTURE"
+    },
+    {
+      "name": "reject-missing-coefficient",
+      "channels": 1,
+      "set": {"b0": 1, "b2": 0, "a1": 0, "a2": 0},
+      "input": [1],
+      "error": "SDK.INVALID_STRUCTURE"
+    }
+  ]
+}

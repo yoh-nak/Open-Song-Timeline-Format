@@ -85,6 +85,18 @@ The example sets drive, ceiling and mix to 1. Select the soft graph and pass dec
 
 To check a port of this effect, sweep the left input from −8 to +8 in steps of 1/128 and reverse the sign on the right. Compare each output sample with tanh of its input. In the Windows test the largest error across all 4,098 samples was about 1.39 × 10⁻¹⁶ in JavaScript and 7.04 × 10⁻¹⁷ in Python. Both satisfied the absolute tolerance of 2⁻⁴⁸. A different PCM hash can therefore be consistent with the same curve.
 
+<a name="biquad"></a>
+
+## Check a biquad with one impulse
+
+![Two input frames and a four-frame tail show the response of one biquad.](../../images/workshop/biquad-impulse.svg)
+
+Feed the mono graph two frames, `1` and `0`, at 48 kHz. With `includeTail`, the SDK processes four additional zero-input frames. Both examples print `[0.25, 0.625, 0.5, 0.09375, -0.078125, -0.0625]`. Each channel starts with its own zeroed history.
+
+The development SDK offers `serial-dsp-biquad`. Its graph takes five finite normalized coefficients, and the denominator must be stable. Check the coefficient and failure contracts before rendering user-supplied graphs.
+
+[OSTFP](../../../examples/sdk/serial-biquad.ostfp) · [Graph JSON](../../../examples/sdk/serial-biquad.dsp.json) · [JavaScript](../../../examples/sdk/render-biquad.mjs) · [Python](../../../examples/sdk/render-biquad.py)
+
 <a name="pitch"></a>
 
 ## Retune one note inside a recorded chord

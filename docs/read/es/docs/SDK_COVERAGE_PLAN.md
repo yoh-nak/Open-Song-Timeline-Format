@@ -25,6 +25,8 @@ Las vistas previas de C++ y Rust identifican recursos independientes de Core 5.4
 
 Las versiones de desarrollo de los SDK de JavaScript y Python procesan saturación tanh estática en Portable DSP 1.0.0 y 1.1.0. Once casos de referencia cubren ambas ediciones, incluida la curva de transferencia, estéreo independiente, mezcla y salida parcial. La automatización y el sobremuestreo quedan fuera de esta operación. [PCM](../../../guides/es/audio.md#soft-saturation) · [JSON](../../../../sdk/fixtures/serial-tanh.json)
 
+Los SDK de desarrollo de TypeScript/JavaScript y Python procesan biquads fijos normalizados en grafos en serie Portable DSP 1.0.0 y 1.1.0. Las pruebas comunes comparan los bytes float64 en ambas versiones para impulsos, estéreo, subnormales y fallos numéricos. [Respuesta al impulso](../../../guides/es/audio.md#biquad) · [API](../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)
+
 <a id="ostf-tools-project-sync"></a>
 ## OSTF Tools Proyecto Sync
 

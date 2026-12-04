@@ -2,6 +2,14 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTF SDKの直列グラフで2次フィルターを処理する
+
+developの03ad05c2から、TypeScript／JavaScriptとPythonで、Portable DSP文書の固定係数biquadを処理できるようにした。WindowsでTypeScriptのビルド、JavaScriptの63件、Pythonの56件が通過した。共通のOSTFPを開く両言語の例で同じインパルス応答を得た。1.0.0と1.1.0のグラフで、チャンネル別の履歴、非正規化数、テール、数値エラー時に失敗フレームの手前までを返すことを照合した。 [4言語の図解](guides/ja/audio.md#biquad) · [共通検証データ](../sdk/fixtures/serial-biquad.json)
+
+独立Python例の03ad05c2はUbuntuの単体ジョブで通過した。同じ実行のUbuntu配布ジョブは、既存資料に未登録の翻訳7,534件があり、全体の翻訳検証で停止した。macOSとWindowsの配布ジョブは通過した。 [単体ジョブ](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47430290536/job/145381467687) · [翻訳検証](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47430290536/job/145381467571)
+
+次は `sdk/fixtures/serial-biquad.json` と両言語のバイト契約試験を拡張し、ゲイン・2次フィルター・ディレイを1本の直列グラフで処理する場合の順序、テール、枠上限、再実行を照合する。正式リリースは保留。
+
 ## Pythonから2次フィルターを使い数値エラーを区別する
 
 developのff99e058から、正規化係数5つを受け取る独立Python例を追加した。ハンドルの所有とバッファー検査をほかの例と共有し、無効なブロックサイズと数値上の失敗を別の例外で扱う。Windowsでインストール済みDLLを使う試験16件と、4言語の掲載例が通過した。非有限入力やオーバーフロー後のサンプルと履歴を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#process-normalized-biquad-coefficients-from-python)

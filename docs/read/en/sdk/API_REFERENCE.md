@@ -269,7 +269,7 @@ The byte limit applies before format selection. An input beginning with the two 
 
 ### Render a serial Portable DSP graph
 
-`renderPortableDspSerial(project, graphId, inputF64le, options)` (async) and `render_portable_dsp_serial(project, graph_id, input_f64le, options)` execute an explicitly chosen graph from the active Portable DSP 1.0.0 or 1.1.0 companion. Each call starts at reset, enabled and unbypassed. Supply interleaved float64 little-endian bytes, the exact `sampleRateHz`, one or two `channels`, and boolean `includeTail`. The graph has one main input. Connect static gain, integer delay, hard-clip and tanh saturator nodes in series. The caller supplies decoded frames at the graph rate.
+`renderPortableDspSerial(project, graphId, inputF64le, options)` (async) and `render_portable_dsp_serial(project, graph_id, input_f64le, options)` execute an explicitly chosen graph from the active Portable DSP 1.0.0 or 1.1.0 companion. Each call starts at reset, enabled and unbypassed. Supply interleaved float64 little-endian bytes, the exact `sampleRateHz`, one or two `channels`, and boolean `includeTail`. The graph has one main input. Connect static gain, integer delay, hard-clip and tanh saturators, and biquad nodes in series. The caller supplies decoded frames at the graph rate.
 
 `algorithm: "hard-clip"` · `drive` · `ceiling` · `mix`
 
@@ -282,6 +282,12 @@ Drive multiplies the input amplitude (0 to 64). The ceiling bounds the processed
 With static tanh saturation the wet signal equals ceiling times tanh of the driven input divided by the ceiling. Drive ranges from 0 to 64, ceiling is positive and at most 16, and mix ranges from 0 to 1. A nonfinite quotient fails at its frame and channel, even for a fully dry mix. The bound on the tanh function is an absolute error of 2⁻⁴⁸. Exact PCM bytes depend on the math runtime.
 
 [PCM](../../../guides/en/audio.md#soft-saturation) · [OSTFP](../../../../examples/sdk/serial-tanh.ostfp) · [JavaScript](../../../../examples/sdk/render-tanh.mjs) · [Python](../../../../examples/sdk/render-tanh.py)
+
+`kind: "biquad"` · `b0` · `b1` · `b2` · `a1` · `a2`
+
+Use a biquad to filter decoded PCM with a fixed set of normalized coefficients. The five coefficients must be finite and the denominator poles must be inside the unit circle. Each channel starts with zero history and follows the ordered float64 recurrence, flushing subnormal products and intermediate results to positive zero. Invalid coefficients report `SDK.INVALID_STRUCTURE`. A numerical failure reports the first frame, channel and node while returning only the preceding complete frames. `includeTail` processes the declared `tailFrames` with zero input.
+
+[Impulse response](../../../guides/en/audio.md#biquad) · [OSTFP](../../../../examples/sdk/serial-biquad.ostfp) · [Graph JSON](../../../../examples/sdk/serial-biquad.dsp.json) · [JavaScript](../../../../examples/sdk/render-biquad.mjs) · [Python](../../../../examples/sdk/render-biquad.py)
 
 `maxFrames` bounds the raw result including the selected tail. `maxNodeSamples` bounds frames × channels × nodes. `maxDelaySamples` bounds the combined delay rings. Input, output and total delay storage are each limited to 8,388,608 scalar samples. An unsupported graph or exceeded budget fails before rendering. The result includes input and archive identities, DSP digest, raw frame counts, compensation and the immutable float64le `output`. Place raw frame n at presentation frame n−compensationFrames. Numerical failure returns `status: "partial"`, the failing frame/channel and node (null for input), and only the completed frames. This operation renders the selected graph independently of Production mixing or device automation. [Bound project](../../../../examples/sdk/serial-delay.ostfp) and [readable graph](../../../../examples/sdk/serial-delay.dsp.json)
 
@@ -335,6 +341,7 @@ The following offers each carry one self-declared bounded claim. The feature IDs
 | `serial-dsp` | `serial-gain-delay.v1` | Portable DSP 1.0.0, 1.1.0 | Render samples for a static chain of gain and integer delay. |
 | `serial-dsp-hard-clip` | `serial-hard-clip.v1` | Portable DSP 1.0.0, 1.1.0 | Render a static hard clip, alone or in series with gain and delay. |
 | `serial-dsp-tanh` | `serial-tanh.v1` | Portable DSP 1.0.0, 1.1.0 | Render a static tanh saturator and mix its wet output with the original signal. |
+| `serial-dsp-biquad` | `serial-biquad.v1` | Portable DSP 1.0.0, 1.1.0 | Render a static second-order filter with normalized coefficients and separate channel history. |
 | `observed-equality` | `equality-observation.v1` | Reproducibility 1.0.0 | Write an independent observation of stored bytes or JSON value equality on a fixed OSTFP. |
 
 ## Selecting a declared offer
@@ -531,7 +538,7 @@ The table describes the observable work available in TypeScript and Python. The 
 | `expandLite` | Exact timing/default/ID expansion for the selected Lite/Core versions. |
 | `collapseToLite` | Explicit projection and loss reports for data beyond the Lite subset. |
 | `interpretExpression` | Evaluates one note-velocity mapping on the Score clock. Returns an implementation report bound to the evaluated project, including contributing lanes and unresolved conflicts. |
-| `renderPortableDsp` | From reset, render static gain, integer delay, hard clipping or tanh saturation in series on the supplied mono or stereo float64le frames at the graph rate. |
+| `renderPortableDsp` | From reset, render static gain, integer delay, hard clipping, tanh saturation or biquad filtering in series on the supplied mono or stereo float64le frames at the graph rate. |
 | `submitGeneration` | Fixed Generation Exchange 1.1 Submit inspection and provider checkpoint APIs admit, replay and cancel jobs and publish candidates. The host supplies authenticated transport and the generator. |
 | `recordObservation` | Authors native measured byte-preservation and JSON-equivalence observations for unconditional fixed 1.0.0 claims with local resource bindings. |
 

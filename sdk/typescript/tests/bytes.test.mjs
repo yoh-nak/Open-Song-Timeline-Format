@@ -1167,6 +1167,7 @@ test("SDK declares its bounded standalone Lite offer in a fresh profile", () => 
     ["serial-dsp", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["serial-dsp-hard-clip", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["serial-dsp-tanh", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
+    ["serial-dsp-biquad", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["wave-pcm-comparison", "reproducibility", "read", "OSTF-Reproducibility", ["1.0.0"]],
     ["observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ["1.0.0"]],
   ];
@@ -6067,4 +6068,45 @@ test("inspects full-width extensible integer PCM and rejects incompatible descri
   const unassigned = Buffer.from(stereoPcm24);
   unassigned.writeUInt32LE(0, 40);
   assert.deepEqual(inspect(unassigned), expected);
+});
+
+test("serial biquad follows ordered float64 arithmetic and preserves complete frames", async () => {
+  const root = new URL("../../../", import.meta.url);
+  const fixture = JSON.parse(await readFile(new URL("sdk/fixtures/serial-biquad.json", root)));
+  const limits = {maxArchiveBytes: 65536, maxExpandedBytes: 65536, maxMembers: 8};
+  const project = await sdk.inspectOstfp(await readFile(new URL(fixture.project, root)), limits);
+  const embedded = Buffer.from(project.readMember("dsp.json").copyBytes());
+  assert.deepEqual(embedded, await readFile(new URL("examples/sdk/serial-biquad.dsp.json", root)));
+  const template = JSON.parse(embedded);
+  const f64 = values => {
+    const bytes = Buffer.alloc(values.length * 8);
+    values.forEach((value, i) => bytes.writeDoubleLE(value === "max-finite" ? Number.MAX_VALUE : value, i * 8));
+    return bytes;
+  };
+  for (const variant of fixture.cases) {
+    const doc = structuredClone(template);
+    const graph = doc.graphs[0];
+    const {channels} = variant;
+    graph.channels = graph.inputs[0].channels = channels;
+    graph.nodes[0] = {id: graph.nodes[0].id, kind: "biquad", channels, ...variant.set};
+    graph.tailFrames = variant.tailFrames ?? 0;
+    const modified = variant === fixture.cases[0] ? project : await rebindTestCompanion(project, doc, limits, "dsp");
+    const maxFrames = variant.input.length / channels + graph.tailFrames;
+    const options = {channels, sampleRateHz: 48000, includeTail: graph.tailFrames > 0,
+      maxFrames, maxNodeSamples: maxFrames * channels, maxDelaySamples: 0};
+    const render = source => sdk.renderPortableDspSerial(source, fixture.graph, f64(variant.input), options);
+    if (variant.error) await assert.rejects(render(modified), errorCode(variant.error), variant.name);
+    else {
+      const draft = await sdk.migrateOstfpToNativeDraft(modified.original.copyBytes(), limits);
+      const candidate = await sdk.migrateDraftOstfpToCandidate(draft.output.copyBytes(), limits);
+      const current = await sdk.inspectNativeOstfpCandidate(candidate.output.copyBytes(), limits);
+      for (const source of [modified, modified, current]) {
+        const result = await render(source);
+        assert.equal(result.status, variant.failure ? "partial" : "complete", variant.name);
+        assert.equal(result.completedFrames, variant.output.length / channels, variant.name);
+        assert.deepEqual(result.failure, variant.failure ?? null, variant.name);
+        assert.deepEqual(Buffer.from(result.output.copyBytes()), f64(variant.output), variant.name);
+      }
+    }
+  }
 });

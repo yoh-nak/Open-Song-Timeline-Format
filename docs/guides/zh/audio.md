@@ -85,6 +85,18 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 要验证另一种实现，可将左声道输入从 −8 到 +8 每次增加 1/128，并在右声道使用相反的符号。逐样本比较输出与输入的 tanh 值。在 Windows 上测量 4,098 个样本，JavaScript 的最大误差约为 1.39 × 10⁻¹⁶，Python 约为 7.04 × 10⁻¹⁷。两者的 PCM 哈希值不同，但都在 2⁻⁴⁸ 的绝对容差内复现了同一曲线。
 
+<a name="biquad"></a>
+
+## 用脉冲验证二阶滤波器
+
+![二阶滤波器对两帧输入及四帧尾部的响应。](../../images/workshop/biquad-impulse.svg)
+
+向 48 kHz 单声道图输入 `1` 和 `0` 两帧。启用 `includeTail` 后，SDK 额外处理四帧零输入。两个示例都输出 `[0.25, 0.625, 0.5, 0.09375, -0.078125, -0.0625]`。各声道分别从全零历史开始。
+
+开发版 SDK 提供 `serial-dsp-biquad`。图需要五个有限的归一化系数和稳定分母。渲染用户提供的图之前，请查看系数和错误约定。
+
+[OSTFP](../../../examples/sdk/serial-biquad.ostfp) · [图 JSON](../../../examples/sdk/serial-biquad.dsp.json) · [JavaScript](../../../examples/sdk/render-biquad.mjs) · [Python](../../../examples/sdk/render-biquad.py)
+
 <a name="pitch"></a>
 
 ## 只校正录音和弦中的一个音
