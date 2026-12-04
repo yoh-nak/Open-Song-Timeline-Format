@@ -12,6 +12,27 @@ permissions:
   contents: read
 
 jobs:
+  portable-dsp-standalone:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and consume Portable DSP outside the checkout
+        run: |
+          work="$RUNNER_TEMP/portable-dsp"
+          mkdir -p "$work"
+          cp -R sdk/portable-dsp "$work/source"
+          cmake -S "$work/source" -B "$work/build" -DCMAKE_BUILD_TYPE=Release -DPORTABLE_DSP_BUILD_TESTS=ON
+          cmake --build "$work/build" --config Release
+          ctest --test-dir "$work/build" -C Release --output-on-failure
+          cmake --install "$work/build" --config Release --prefix "$work/install"
+          cp -R "$work/source/examples/standalone" "$work/consumer"
+          cmake -S "$work/consumer" -B "$work/consumer-build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$work/install"
+          cmake --build "$work/consumer-build" --config Release
+          ctest --test-dir "$work/consumer-build" -C Release --output-on-failure
+
   distribution:
     strategy:
       fail-fast: false

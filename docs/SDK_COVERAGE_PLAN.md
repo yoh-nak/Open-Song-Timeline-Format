@@ -371,6 +371,10 @@ A DAW can check a replacement recording before attaching it to a song. Select on
 
 両SDKの共通入口で固定版と6.0のScore・OSTFPを開ける。利用側は入力サイズ、メンバー数、展開バイトの上限を指定する。元バイトの保持と呼出後の入力変更からの分離、未知の版と初期草案の診断を共通のケースで検査した。[SDKの使用例](../sdk/DEVELOPER_GUIDE.ja.md)
 
+## Portable DSPの単体C++実行
+
+`sdk/portable-dsp` は、OSTFを読まずに固定線形ゲインをFloat32バッファーへインプレースで適用するC++17ソースプレビュー。Windowsでこのディレクトリだけをコピーしてビルド・インストールし、別のCMakeプロジェクトから `PortableDSP::portable_dsp` をリンクして、ステレオ2フレームを確認した。対応する公開入口は `portable_dsp::process_gain`。グラフの実行、状態を持つ処理、楽器、ホスト形式へのアダプターは後続工程。 [単体ビルドとAPI](../sdk/portable-dsp/README.md)
+
 ## Portable DSPの音声出力
 
 両SDKで固定・候補の直列ゲイン・遅延グラフを初期状態から実行できる。既知のステレオ信号によるサンプル単位の比較、2フレームのテールと補正量、非有限入力・乗算オーバーフローで中断した際の出力範囲を検査する。固定例04の楽器・複合エフェクト、Production全体の発音・ミックス、パラメーターストリームの実現は残作業。[SDKの実行条件](../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)

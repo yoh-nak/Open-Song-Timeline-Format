@@ -1,0 +1,46 @@
+# Portable DSP for C++
+
+[![English](../../../../images/nav/lang-en.svg)](README.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../ja/sdk/portable-dsp/README.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/sdk/portable-dsp/README.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/sdk/portable-dsp/README.md)
+
+Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../../sdk/portable-dsp/README.md)
+
+
+This standalone preview applies a constant gain to an audio buffer supplied by your application. It builds with CMake 3.20 or later and a C++17 compiler. The source directory is self-contained and the installed library provides the CMake target `PortableDSP::portable_dsp`.
+
+## Build and run
+
+Use this directory as the working directory. Build, run the unit test, and install to a local prefix.
+
+```sh
+cmake -S . -B build -DPORTABLE_DSP_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
+cmake --install build --config Release --prefix ./install
+```
+
+The independent example finds the installed package and checks two interleaved stereo frames. The expected samples are `0.25`, `-0.25`, `0.5`, `-0.5`.
+
+```sh
+cmake -S examples/standalone -B example-build -DCMAKE_PREFIX_PATH="$PWD/install" -DCMAKE_BUILD_TYPE=Release
+cmake --build example-build --config Release
+ctest --test-dir example-build -C Release --output-on-failure
+```
+
+## Apply gain to a block
+
+```cpp
+#include <portable_dsp/gain.hpp>
+
+float samples[] = {0.5f, -0.5f, 1.0f, -1.0f};
+const bool applied = portable_dsp::process_gain(samples, 4, 0.5f);
+```
+
+The function multiplies each sample by the same linear amplitude factor in place. The count is in samples. Planar hosts call it once per channel. A non-finite gain or null nonempty buffer returns false before writing. Supply finite samples and a gain that keeps the result finite. The call is stateless and does not allocate, clip or smooth gain changes.
+
+## Compatibility and distribution
+
+The API is a source preview. Build the library with the consumer's compiler and runtime. The C++ ABI and floating-point results across toolchains are outside the preview guarantee. Rebuild consumers when the API changes and keep a commit identifier with any distributed build.
+
+Copy this complete directory to build from source in another project. The build and installed package require no OSTF files or plugin SDK. VST3, CLAP and AU have a separate adapter roadmap. This preview includes the gain algorithm, a block entry point and an independent C++ example.
+
+The code and example use the MIT license. Keep the license notice when distributing the library or its source. [License](../../../../../sdk/portable-dsp/LICENSE)

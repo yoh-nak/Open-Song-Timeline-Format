@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPの単体C++実行を開始
+
+developの90b1b967から、Portable DSPをOSTF SDKの独立コンポーネントとする方針を開発計画に追加した。`sdk/portable-dsp` だけをコピーし、WindowsのClang 23.1.6とCMakeでビルド、単体試験、インストールを実行した。別ディレクトリのC++アプリがインストール済みターゲットを読み、ステレオ2フレームの出力が `0.25, -0.25, 0.5, -0.5` と一致した。4言語ガイドとMIT通知を追加した。Ubuntuの独立ジョブはdevelopへ反映後に確認する。プラグインアダプター、実時間性能、Studioの移行は未検証。次はサンプルレート、最大ブロック長、準備・リセットを持つ処理の契約を設計する。正式リリースは保留。 [単体C++プレビュー](../sdk/portable-dsp/README.md)
+
 ## 拡張WAVヘッダーの整数PCMを照合できるようにした
 
 developの305510f1から、TypeScriptとPythonの共通PCM検査が `WAVE_FORMAT_EXTENSIBLE` の整数PCMを扱う。今回の対象は1または2チャンネルで、有効ビット数と格納ビット数が等しいデータ。拡張サイズ、サブタイプ、チャンネルマスクを検査する。DAWの照合では16ビットのモノラルWAVを読み、サンプル値と元ファイルのSHA-256を確認した。MusicXML関連84テスト、TypeScriptの24ビット・ステレオの回帰テスト、JS/Python間のフリーズ関連64例がローカルで通過した。4言語ガイドとAPIの利用条件を更新した。独立DAWは未検証で、正式リリースは保留。 [DAW診断ガイド](../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md#capture-json-diagnostics) · [WAV拡張ヘッダーの仕様](https://learn.microsoft.com/en-us/windows/win32/api/mmreg/ns-mmreg-waveformatextensible)

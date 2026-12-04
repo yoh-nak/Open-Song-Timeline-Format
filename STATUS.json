@@ -1,4 +1,14 @@
 {
+  "portableDspStandalone": {
+    "branch": "develop",
+    "base": "90b1b967",
+    "source": "sdk/portable-dsp",
+    "status": "independent C++17 source preview",
+    "api": "portable_dsp::process_gain",
+    "verification": "Windows Clang 23.1.6 built a copy of only the standalone source and passed its CTest. CMake installed the library, header, package config and MIT notice. A separate consumer found the installed target, passed CTest and printed four expected samples. The focused four-language guide passes the reader generation check.",
+    "pending": "Post-push Ubuntu standalone CI; lifecycle and stateful processing; plugin adapters, graph execution, realtime performance, external DAW integration and Studio migration.",
+    "next": "Design prepare and reset with an explicit sample rate and maximum block size; exercise a stateful delay and block partition invariance in sdk/portable-dsp/tests. Formal release remains on hold."
+  },
   "apiReferenceTables": {
     "branch": "develop",
     "baseCommit": "32f69639",
