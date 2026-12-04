@@ -6,7 +6,9 @@
 
 developの30a598d9から、`--reverse` と `--describe-reverse` を追加した。WAVの末尾からブロック単位で読み込み、各ブロック内でもフレームを逆順にする。サンプル値、チャンネル順、サンプルレート、フレーム数を保った新しいWAVを書き出す。 [4言語ガイド](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)
 
-Windowsで8,201フレームのステレオを処理し、独立した参照PCMのSHA-256 `effc17f239e4e95c8a17753480303e0a59566de21f1bc2b6fffae01044ac49b8` と一致した。参照はローカルの `artifacts/wav-reverse-reference-k8hwg55f/reference.json` に記録した。独立CTest 2件、既存MCP試験、4言語ガイドのコマンドが通過した。次はUbuntuで確認し、ローカルJSONとMCPに接続する。正式リリースは保留。
+Windowsで8,201フレームのステレオを処理し、独立した参照PCMのSHA-256 `effc17f239e4e95c8a17753480303e0a59566de21f1bc2b6fffae01044ac49b8` と一致した。参照はローカルの `artifacts/wav-reverse-reference-k8hwg55f/reference.json` に記録した。独立CTest 2件、既存MCP試験、4言語ガイドのコマンドが通過し、8c8047e3のUbuntu CIでも `portable-dsp-standalone` が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47281968339/job/144869478126)
+
+次は `--describe-reverse` をローカルJSONとMCPに接続し、2回の反転と空入力を照合する。正式リリースは保留。
 
 ## ローカルJSONとMCPでPCM16 WAVを再生順につなぐ
 
