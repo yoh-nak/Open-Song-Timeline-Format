@@ -11513,5 +11513,6 @@
   "Run independent CLAP validation": "运行独立 CLAP 验证",
   "The Windows test used the validator's full suite. It passed 32 checks with 12 skipped and no failures. The applicable tests include parameter automation, invalid state input and reproducibility after saving and reloading state. Validation in a production DAW remains a separate step.": "Windows 上运行了完整的验证套件。32 项通过，12 项跳过，无失败。通过的测试包括参数自动化、无效状态输入，以及保存和重新加载状态后的可复现性。实际 DAW 中的验证是独立的步骤。",
   "To add the independent validation to CTest, pass the path to the verified executable from the": "如需将独立验证添加到 CTest，请指定已核验的可执行文件路径。可执行文件来自",
-  "clap-validator 0.4.1 release": "clap-validator 0.4.1 发行版"
+  "clap-validator 0.4.1 release": "clap-validator 0.4.1 发行版",
+  "The test host also pauses an audio block, reloads the saved gain on the main thread, and resumes the block. Automation already in flight still affects that block. The reloaded gain takes effect at the next block boundary.": "测试宿主还会暂停正在处理的音频块，在主线程重新载入已保存的增益，然后继续处理该块。已经开始的自动化仍作用于当前块，恢复的增益从下一个音频块开始生效。"
 }

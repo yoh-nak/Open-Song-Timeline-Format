@@ -243,6 +243,8 @@ The CLAP state extension saves the current gain and restores it when the host re
 
 The preview uses a 12-byte record. It stores the identifier and version, then the linear amplitude as little-endian IEEE Float32. The test host exercises short stream reads and writes. An unsupported version, invalid gain, incomplete record or trailing bytes are rejected before the current gain changes.
 
+The test host also pauses an audio block, reloads the saved gain on the main thread, and resumes the block. Automation already in flight still affects that block. The reloaded gain takes effect at the next block boundary.
+
 ```text
 0..3   PDSG
 4      1

@@ -3,7 +3,9 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cstring>
+#include <future>
 #include <memory>
 
 #ifdef _WIN32
@@ -132,6 +134,64 @@ bool check_loaded_audio(const clap_plugin_t* plugin) {
     return passed;
 }
 
+struct PausedAutomation {
+    clap_event_param_value_t change{event(0, 0)};
+    std::promise<void> entered;
+    std::future<void> resume;
+};
+
+uint32_t CLAP_ABI pause_at_events(const clap_input_events_t* events) {
+    auto& context = *static_cast<PausedAutomation*>(events->ctx);
+    context.entered.set_value();
+    context.resume.wait();
+    return 1;
+}
+
+const clap_event_header_t* CLAP_ABI pending_event(const clap_input_events_t* events, uint32_t) {
+    return &static_cast<const PausedAutomation*>(events->ctx)->change.header;
+}
+
+bool check_recall_during_automation(const clap_plugin_t* plugin, const clap_plugin_state_t& state,
+                                    const clap_plugin_params_t& params, StateStream saved) {
+    if (!plugin->activate(plugin, 48000, 1, 4)) return false;
+    std::promise<void> resume;
+    PausedAutomation automation;
+    automation.resume = resume.get_future();
+    auto entered = automation.entered.get_future();
+    const clap_input_events_t changes{&automation, pause_at_events, pending_event};
+    float left = 1, right = -1;
+    float* channels[]{&left, &right};
+    clap_audio_buffer_t stereo{channels, nullptr, 2, 0, 0};
+    clap_process_t block{};
+    block.frames_count = 1;
+    block.audio_inputs = block.audio_outputs = &stereo;
+    block.audio_inputs_count = block.audio_outputs_count = 1;
+    block.in_events = &changes;
+    std::promise<bool> started;
+    auto processing_started = started.get_future();
+    auto audio = std::async(std::launch::async, [&] {
+        const bool active = plugin->start_processing(plugin);
+        started.set_value(active);
+        if (!active) return false;
+        const auto result = plugin->process(plugin, &block);
+        plugin->stop_processing(plugin);
+        return result == CLAP_PROCESS_CONTINUE;
+    });
+    bool loaded = false;
+    if (processing_started.get() && entered.wait_for(std::chrono::seconds(5)) == std::future_status::ready) {
+        // Recall the same value to exercise revision checking independently of the gain bits.
+        saved.offset = 0;
+        const clap_istream_t input{&saved, read_state};
+        loaded = state.load(plugin, &input);
+    }
+    resume.set_value();
+    const bool rendered = audio.get();
+    plugin->deactivate(plugin);
+    double current = -1;
+    return loaded && rendered && left == 0 && right == 0 &&
+        params.get_value(plugin, 0, &current) && current == .5 && check_loaded_audio(plugin);
+}
+
 bool check_state(const clap_plugin_factory_t& factory, const clap_host_t& host, const clap_plugin_t* original) {
     const auto* state = static_cast<const clap_plugin_state_t*>(original->get_extension(original, CLAP_EXT_STATE));
     if (!state) return false;
@@ -175,7 +235,9 @@ bool check_state(const clap_plugin_factory_t& factory, const clap_host_t& host, 
             return false;
         }
     }
-    return *static_cast<unsigned*>(host.host_data) == 1 && check_loaded_audio(restored.get());
+    return *static_cast<unsigned*>(host.host_data) == 1 && check_loaded_audio(restored.get()) &&
+        check_recall_during_automation(restored.get(), *restored_state, *params, saved) &&
+        *static_cast<unsigned*>(host.host_data) == 2;
 }
 
 bool test_plugin(const clap_plugin_entry_t& entry) {

@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAPの状態復元と処理中のオートメーションを検証
+
+developの643cc847から、CLAPのテストホストでオーディオスレッドをイベント取得時に止め、メインスレッドで現在値と同じゲイン0.5を復元した。再開したブロックではオートメーションのゲイン0が適用され、次のブロックは復元された0.5で処理された。Windowsでテストホストと独立 `clap-validator` 0.4.1のCTestが通過した。ガイド4言語の生成も確認した。 [CLAPゲインの保存と復元](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)
+
+実DAWでは、検証専用のREAPER 7.86が起動時の既存VST3走査でタイムアウトし、プロジェクト試験に到達しなかった。次は既存プラグインの影響がない独立環境で、CLAPゲインの保存、再読込、PCM一致を確認する。試験の準備ファイルはローカルの `artifacts/reaper-786-test` にある。正式リリースは保留。
+
 ## 独立CLAP検証をWindows CIに追加
 
 developの4b06c25bから、公式 `clap-validator` 0.4.1を使う任意のCTestを追加した。Windowsでは配布ZIPのSHA-256を照合し、ゲインエフェクトの全44項目を実行した。32件が通過、12件が対象外、失敗と警告は0件。状態のバイト一致、短いストリーム入出力、サンプル位置付きのオートメーションを含む。手順を4言語で記載し、Windows CIが同じ配布物を照合して再実行するようにした。実DAWでのプロジェクト再読込は未検証で、正式リリースは保留。 [独立CLAP検証手順](../sdk/portable-dsp/README.md#run-independent-clap-validation)

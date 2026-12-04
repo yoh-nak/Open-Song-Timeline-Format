@@ -377,6 +377,8 @@ CLAPの任意サンプルはインストール済みPortable DSPと公式CLAP 1.
 
 独立した `clap-validator` 0.4.1ではWindowsで32件が通過し、12件が対象外だった。状態のバイト一致と短い入出力、オートメーション、入出力バッファーを確認した。 [独立検証のコマンド](../sdk/portable-dsp/README.md#run-independent-clap-validation)
 
+Windowsのテストホストでは、処理中のブロックと並行してゲインを復元しても、そのブロックのオートメーションが次のブロックの復元値を上書きしないことを確認した。実DAWでのプロジェクト再読込は検証待ち。 [状態復元の検証](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)
+
 `GainSmoother` と `Delay` の `process_planar` は、入力配列を保持して別の出力へ書き込める。完全に一致する同一チャンネルの入出力はインプレースとして扱い、部分重複や別チャンネル間の重複は処理前に拒否する。Windowsでインプレースと別出力のサンプル一致を確認した。 [入出力バッファー](../sdk/portable-dsp/README.md#write-to-separate-output-buffers)
 
 `GainSmoother::process_planar` と `Delay::process_planar` はチャンネル別のFloat32配列を直接処理する。Windowsでブロックを分割した入力、途中でのバッファー形式の切り替え、nullチャンネルや形式違反を拒否した後の状態をインターリーブ処理と照合した。 [チャンネル別バッファー](../sdk/portable-dsp/README.md#process-separate-channel-buffers)

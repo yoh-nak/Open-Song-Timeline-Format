@@ -255,6 +255,8 @@ La extensión de estado de CLAP guarda la ganancia actual y la restaura cuando e
 
 La versión preliminar usa un registro de 12 bytes. Contiene el identificador y la versión, seguidos de la amplitud lineal en IEEE Float32 little-endian. El anfitrión de prueba utiliza lecturas y escrituras parciales. Se rechazan las versiones incompatibles, la ganancia no válida, los registros incompletos y los bytes sobrantes antes de cambiar la ganancia actual.
 
+El host de pruebas también pausa un bloque de audio, vuelve a cargar la ganancia guardada en el hilo principal y reanuda el bloque. La automatización que ya estaba en curso se aplica a ese bloque. La ganancia restaurada empieza a aplicarse en el bloque siguiente.
+
 ```text
 0..3   PDSG
 4      1
