@@ -346,6 +346,24 @@ On success, read the returned file name from the structured result and use it as
 
 In the first window, the left peak drops from 0.5 to 0.25 and the right peak from 1 to 0.5. The second window stays silent. The whole-file RMS levels are halved on both channels.
 
+### Fade the beginning and end of a WAV
+
+Use linear fades to bring a mono or stereo PCM16 WAV in from silence or take it out to silence. Both channels use the same gain at each frame.
+
+```sh
+./example-build/portable_dsp_wav_gain --fade input.wav faded.wav 5 9
+./example-build/portable_dsp_wav_gain --describe-fade
+```
+
+The two counts include both endpoints of each fade. Zero skips that fade. Each active fade needs at least two frames, and the sum of both counts must fit in the input. The example below shows the gains for the first and last frames of a 4,100-frame WAV.
+
+```text
+frame   0     1     2     3     4   …   4091  4092  …  4095  4096  …  4099
+gain    0     0.25  0.50  0.75  1   …   1     0.875 …  0.50  0.375 …  0
+```
+
+This command creates a new WAV and returns the frame counts and the measured output peak. An invalid count returns `invalid_fade_frames`. An existing destination returns `output_open` and keeps its original contents.
+
 ## Apply gain to a block
 
 ```cpp

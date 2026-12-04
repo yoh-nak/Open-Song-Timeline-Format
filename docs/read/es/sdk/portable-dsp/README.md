@@ -361,6 +361,25 @@ Si la llamada tiene éxito, toma el nombre del archivo del resultado estructurad
 
 En la primera ventana, el pico izquierdo baja de 0.5 a 0.25 y el derecho de 1 a 0.5. La segunda ventana sigue en silencio. Los niveles RMS del archivo completo se reducen a la mitad en ambos canales.
 
+<a id="fade-the-beginning-and-end-of-a-wav"></a>
+### Aplicar fundidos al inicio y al final de un WAV
+
+Los fundidos lineales permiten iniciar desde el silencio o terminar en silencio un WAV PCM16 mono o estéreo. Se aplica la misma ganancia a ambos canales en cada fotograma.
+
+```sh
+./example-build/portable_dsp_wav_gain --fade input.wav faded.wav 5 9
+./example-build/portable_dsp_wav_gain --describe-fade
+```
+
+Cada cantidad incluye ambos extremos del fundido. Cero omite ese fundido. Cada fundido activo necesita al menos dos fotogramas y la suma debe caber en la entrada. El esquema muestra las ganancias de los fotogramas iniciales y finales de un WAV de 4 100 fotogramas.
+
+```text
+frame   0     1     2     3     4   …   4091  4092  …  4095  4096  …  4099
+gain    0     0.25  0.50  0.75  1   …   1     0.875 …  0.50  0.375 …  0
+```
+
+El comando crea un WAV nuevo y devuelve los recuentos de fotogramas y el pico de salida medido. Si un recuento no es válido, se devuelve `invalid_fade_frames`. Si el destino ya existe, se devuelve `output_open` y se conserva el contenido original.
+
 <a id="apply-gain-to-a-block"></a>
 ## Aplicar ganancia a un bloque
 

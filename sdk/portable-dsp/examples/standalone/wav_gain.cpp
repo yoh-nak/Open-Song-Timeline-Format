@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 #include <portable_dsp/gain.hpp>
+#include <portable_dsp/gain_timeline.hpp>
 
 #include <algorithm>
 #include <array>
@@ -71,6 +72,7 @@ constexpr auto operation = "gain";
 constexpr auto inspection_operation = "inspect";
 constexpr auto extraction_operation = "extract";
 constexpr auto normalization_operation = "normalize";
+constexpr auto fade_operation = "fade";
 constexpr auto frame_range_parameters =
     R"("startFrame":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295},)"
     R"("frameCount":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295})";
@@ -112,6 +114,15 @@ void describe_normalization() {
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
               << ',' << audio_format
               << R"(,"parameters":{"targetPeakLinear":{"type":"number","unit":"linear-amplitude","minimum":0,"maximum":1}}})"
+              << '\n';
+}
+
+void describe_fade() {
+    std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << fade_operation
+              << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
+              << ',' << audio_format
+              << R"(,"parameters":{"fadeInFrames":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295,"not":{"const":1}},)"
+              << R"("fadeOutFrames":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295,"not":{"const":1}}}})"
               << '\n';
 }
 
@@ -295,11 +306,29 @@ struct WriteResult {
     std::int32_t peak{};
 };
 
-void apply_gain(Byte* bytes, std::size_t count, float gain, float* samples, WriteResult& result) {
+struct FadeProcessor {
+    portable_dsp::GainTimeline timeline;
+    portable_dsp::GainSmoother smoother;
+    std::uint64_t frame{};
+
+    bool process(float* samples, std::size_t frames, std::size_t channels) {
+        std::array<portable_dsp::GainRampEvent, 2> events{};
+        const auto block = timeline.events_for_block(frame, frames, events.data(), events.size());
+        if (block.status != portable_dsp::GainBlockStatus::ok ||
+            !smoother.process(samples, frames, channels, events.data(), block.event_count)) {
+            return false;
+        }
+        frame += frames;
+        return true;
+    }
+};
+
+template <typename Process>
+void process_pcm(Byte* bytes, std::size_t count, float* samples, WriteResult& result, Process process) {
     for (std::size_t i = 0; i < count; ++i) {
         samples[i] = read_pcm16(bytes + 2 * i) / 32768.0f;
     }
-    if (!portable_dsp::process_gain(samples, count, gain)) {
+    if (!process(samples)) {
         throw WaveError{"processing_failed", "Portable DSP rejected gain processing."};
     }
     for (std::size_t i = 0; i < count; ++i) {
@@ -311,15 +340,22 @@ void apply_gain(Byte* bytes, std::size_t count, float gain, float* samples, Writ
     }
 }
 
-WriteResult render(std::ifstream& input, std::FILE* output, const Wave& wave, std::optional<float> gain) {
+WriteResult render(std::ifstream& input, std::FILE* output, const Wave& wave, std::optional<float> gain,
+                   FadeProcessor* fade) {
     write_wave_header(output, wave);
     std::array<Byte, 4096 * 4> bytes{};
     std::array<float, 4096 * 2> samples{};
     WriteResult result;
+    const std::size_t frame_size = 2 * wave.channels;
     for (std::size_t remaining = wave.data_size; remaining > 0;) {
-        const auto size = std::min(remaining, bytes.size());
+        const auto size = std::min(remaining, 4096 * frame_size);
         read_exact(input, bytes.data(), size);
-        if (gain) apply_gain(bytes.data(), size / 2, *gain, samples.data(), result);
+        if (gain || fade) {
+            process_pcm(bytes.data(), size / 2, samples.data(), result, [&](float* block) {
+                if (fade) return fade->process(block, size / frame_size, wave.channels);
+                return portable_dsp::process_gain(block, size / 2, *gain);
+            });
+        }
         write_exact(output, bytes.data(), size);
         remaining -= size;
     }
@@ -327,7 +363,7 @@ WriteResult render(std::ifstream& input, std::FILE* output, const Wave& wave, st
 }
 
 WriteResult write_wave(std::ifstream& input, const std::filesystem::path& path, const Wave& wave,
-                         std::optional<float> gain) {
+                       std::optional<float> gain, FadeProcessor* fade = nullptr) {
 #ifdef _WIN32
     auto* file = _wfopen(path.c_str(), L"wbx");
 #else
@@ -337,7 +373,7 @@ WriteResult write_wave(std::ifstream& input, const std::filesystem::path& path, 
     const auto close_file = [](std::FILE* handle) { std::fclose(handle); };
     std::unique_ptr<std::FILE, decltype(close_file)> output(file, close_file);
     try {
-        const auto result = render(input, output.get(), wave, gain);
+        const auto result = render(input, output.get(), wave, gain, fade);
         if (std::fclose(output.release()) != 0) throw WaveError{"output_write", "Cannot finish writing the output WAVE."};
         return result;
     } catch (...) {
@@ -373,6 +409,29 @@ void normalize_wave(std::ifstream& input, const Wave& wave, const std::filesyste
               << ",\"clippedSamples\":" << result.clipped_samples << "}\n";
 }
 
+void fade_wave(std::ifstream& input, const Wave& wave, const std::filesystem::path& destination,
+               std::uint32_t fade_in, std::uint32_t fade_out) {
+    const auto frames = wave.data_size / (2 * wave.channels);
+    if (fade_in == 1 || fade_out == 1 || std::uint64_t{fade_in} + fade_out > frames) {
+        throw WaveError{"invalid_fade_frames", "Each fade needs zero or at least two frames, without overlap."};
+    }
+    std::array<portable_dsp::GainPoint, 2> points{};
+    std::size_t count = 0;
+    if (fade_in) points[count++] = {1, 1.0f, fade_in - 1};
+    if (fade_out) points[count++] = {frames - fade_out + 1, 0.0f, fade_out - 1};
+    FadeProcessor fade;
+    if (!fade.smoother.reset(fade_in ? 0.0f : 1.0f) || !fade.timeline.set_points(points.data(), count)) {
+        throw WaveError{"processing_failed", "Portable DSP rejected the fade schedule."};
+    }
+    const auto result = write_wave(input, destination, wave, std::nullopt, &fade);
+    std::cout.imbue(std::locale::classic());
+    std::cout << std::setprecision(std::numeric_limits<double>::max_digits10)
+              << "{\"operation\":\"" << fade_operation << "\",\"resultVersion\":" << result_version
+              << ",\"sampleRateHz\":" << wave.rate << ",\"channels\":" << wave.channels << ",\"frames\":" << frames
+              << ",\"fadeInFrames\":" << fade_in << ",\"fadeOutFrames\":" << fade_out
+              << ",\"outputPeakLinear\":" << result.peak / 32768.0 << "}\n";
+}
+
 }  // namespace
 
 #ifdef _WIN32
@@ -386,6 +445,8 @@ int wmain(int argc, wchar_t** argv) {
     constexpr auto describe_extraction_option = L"--describe-extraction";
     constexpr auto normalize_option = L"--normalize";
     constexpr auto describe_normalization_option = L"--describe-normalization";
+    constexpr auto fade_option = L"--fade";
+    constexpr auto describe_fade_option = L"--describe-fade";
     constexpr auto window_option = L"--frames-per-window";
 #else
 int main(int argc, char** argv) {
@@ -398,6 +459,8 @@ int main(int argc, char** argv) {
     constexpr auto describe_extraction_option = "--describe-extraction";
     constexpr auto normalize_option = "--normalize";
     constexpr auto describe_normalization_option = "--describe-normalization";
+    constexpr auto fade_option = "--fade";
+    constexpr auto describe_fade_option = "--describe-fade";
     constexpr auto window_option = "--frames-per-window";
 #endif
     const bool json_errors = argc > 1 && std::basic_string_view<Char>(argv[1]) == json_errors_option;
@@ -421,22 +484,35 @@ int main(int argc, char** argv) {
         describe_normalization();
         return 0;
     }
+    if (argc == 2 && std::basic_string_view<Char>(argv[1]) == describe_fade_option) {
+        describe_fade();
+        return 0;
+    }
     const bool inspect = argc > 1 && std::basic_string_view<Char>(argv[1]) == inspect_option;
     const bool extract = argc > 1 && std::basic_string_view<Char>(argv[1]) == extract_option;
     const bool normalize = argc > 1 && std::basic_string_view<Char>(argv[1]) == normalize_option;
+    const bool fade = argc > 1 && std::basic_string_view<Char>(argv[1]) == fade_option;
     const bool windowed = inspect && argc >= 5 && std::basic_string_view<Char>(argv[argc - 2]) == window_option;
     const auto positional = argc - (windowed ? 2 : 0);
-    if ((inspect && positional != 3 && positional != 5) || (extract && argc != 6) || (normalize && argc != 5) ||
-        (!inspect && !extract && !normalize && argc != 4)) {
+    if ((inspect && positional != 3 && positional != 5) || ((extract || fade) && argc != 6) ||
+        (normalize && argc != 5) || (!inspect && !extract && !normalize && !fade && argc != 4)) {
         report_error(json_errors, {"usage", "Usage: portable_dsp_wav_gain [--json-errors] INPUT.wav OUTPUT.wav LINEAR_GAIN\n"
                                              "       portable_dsp_wav_gain [--json-errors] --inspect INPUT.wav [START_FRAME FRAME_COUNT]\n"
                                              "            [--frames-per-window COUNT]\n"
                                              "       portable_dsp_wav_gain [--json-errors] --extract INPUT.wav OUTPUT.wav START_FRAME FRAME_COUNT\n"
                                              "       portable_dsp_wav_gain [--json-errors] --normalize INPUT.wav OUTPUT.wav TARGET_PEAK\n"
-                                             "       portable_dsp_wav_gain --describe | --describe-inspection | --describe-extraction | --describe-normalization"});
+                                             "       portable_dsp_wav_gain [--json-errors] --fade INPUT.wav OUTPUT.wav IN_FRAMES OUT_FRAMES\n"
+                                             "       portable_dsp_wav_gain --describe | --describe-inspection | --describe-extraction | --describe-normalization | --describe-fade"});
         return 2;
     }
     try {
+        if (fade) {
+            const auto fade_in = parse_frame(std::basic_string_view<Char>(argv[4]), "invalid_fade_frames");
+            const auto fade_out = parse_frame(std::basic_string_view<Char>(argv[5]), "invalid_fade_frames");
+            auto input = open_wave(argv[2]);
+            fade_wave(input, inspect_wave(input), argv[3], fade_in, fade_out);
+            return 0;
+        }
         if (normalize) {
             std::basic_istringstream<Char> parameter(argv[4]);
             parameter.imbue(std::locale::classic());

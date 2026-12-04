@@ -361,6 +361,25 @@ with wave.open("normalize-source.wav", "wb") as output:
 
 在第一个窗口中，左声道峰值从 0.5 降至 0.25，右声道峰值从 1 降至 0.5。第二个窗口保持静音。两个声道在整个文件中的 RMS 电平都减半。
 
+<a id="fade-the-beginning-and-end-of-a-wav"></a>
+### 对 WAV 的开头和结尾应用淡入淡出
+
+可对单声道或立体声 PCM16 WAV 进行线性淡入或淡出，使声音从静音渐强或渐弱至静音。每帧对两个声道应用相同的增益。
+
+```sh
+./example-build/portable_dsp_wav_gain --fade input.wav faded.wav 5 9
+./example-build/portable_dsp_wav_gain --describe-fade
+```
+
+两个帧数各自包含对应淡入或淡出的两个端点。设为 0 会跳过该侧的处理。启用时至少需要两帧，且两个帧数之和不得超过输入长度。下图展示了一个 4,100 帧 WAV 开头与结尾各帧的增益。
+
+```text
+frame   0     1     2     3     4   …   4091  4092  …  4095  4096  …  4099
+gain    0     0.25  0.50  0.75  1   …   1     0.875 …  0.50  0.375 …  0
+```
+
+此命令会创建一个新的 WAV 文件，并返回帧数与实测输出峰值。如果帧数无效，则返回 `invalid_fade_frames`。如果目标文件已存在，则返回 `output_open` ，并保留现有文件的内容。
+
 <a id="apply-gain-to-a-block"></a>
 ## 对音频块应用增益
 

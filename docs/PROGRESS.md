@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立CLIでWAVの先頭・末尾にフェードをかける
+
+developのb2d96bf4から、`--fade` と `--describe-fade` を追加した。先頭・末尾の線形フェードは同じゲインを全チャンネルに適用し、フレーム数にゲイン0と1の両端を含める。0は省略、1フレームや重なる範囲は出力前に拒否する。既存のGainTimelineとGainSmootherでブロックをまたぐ状態を保持する。 [4言語ガイド](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)
+
+Windowsでステレオ4,100フレーム、先頭5フレームと末尾9フレームの出力を参照PCMのSHA-256 `c0134d25f284a0cb9c2d8f2647fd574f1da55113fe3cdf69d8bd02f940c31fc6` と照合した。独立CTest 2件、既存MCPの回帰試験、4言語ガイド生成が通過した。次はUbuntuの `portable-dsp-standalone` を確認し、`--describe-fade` を `wav_gain_client.py` から呼び出してローカルJSONとMCPにつなぐ。再試験は `ctest --test-dir <standalone example build> --output-on-failure`。正式リリースは保留。
+
 ## MCPでWAVを正規化して前後を比較
 
 developのccd5cec9から、ステレオWAVを作るサンプルとMCPの2回の呼び出しを4言語のガイドに追加した。独立したWindowsのMCPクライアントで、正規化の結果に含まれるファイル名を使って比較した。最初の2フレームでは左のピークが0.5から0.25、右が1から0.5に下がり、後ろの2フレームは無音だった。全体のRMSが左右とも半分になり、比較後にファイルのバイト列が保持されることも確認した。 [再現手順](../sdk/portable-dsp/README.md#compare-levels-after-normalization)

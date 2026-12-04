@@ -1,4 +1,8 @@
 {
+  "Fade the beginning and end of a WAV": "WAVの先頭と末尾にフェードをかける",
+  "The two counts include both endpoints of each fade. Zero skips that fade. Each active fade needs at least two frames, and the sum of both counts must fit in the input. The example below shows the gains for the first and last frames of a 4,100-frame WAV.": "指定するフレーム数にはフェードの両端を含めます。0を指定すると、その側のフェードは省略されます。フェードには2フレーム以上が必要で、先頭と末尾に指定するフレーム数の合計は入力の長さ以内です。下図は4,100フレームのWAVの先頭と末尾のゲインです。",
+  "This command creates a new WAV and returns the frame counts and the measured output peak. An invalid count returns": "コマンドは新しいWAVを作り、フレーム数と出力の実測ピークを返します。フレーム数が無効な場合は",
+  "Use linear fades to bring a mono or stereo PCM16 WAV in from silence or take it out to silence. Both channels use the same gain at each frame.": "線形フェードで、モノラルまたはステレオのPCM16 WAVを無音から立ち上げたり、無音まで下げたりできます。ステレオでは各フレームで左右に同じゲインを適用します。",
   "After initializing the local MCP connection, send these parameters for the first tool call.": "ローカルMCP接続を初期化したら、最初のツール呼び出しに次のパラメーターを渡します。",
   "Compare levels after normalization": "正規化の前後でレベルを比較",
   "In the first window, the left peak drops from 0.5 to 0.25 and the right peak from 1 to 0.5. The second window stays silent. The whole-file RMS levels are halved on both channels.": "最初の区間では、左チャンネルのピークが0.5から0.25に、右チャンネルが1から0.5に下がります。2番目の区間は無音です。ファイル全体のRMSレベルは左右とも半分になります。",

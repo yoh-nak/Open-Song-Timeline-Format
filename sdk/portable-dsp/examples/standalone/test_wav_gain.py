@@ -512,6 +512,63 @@ def check_preview_comparison(tool, root, source, original):
     assert failed.returncode == 1 and b"matching sample rates" in failed.stderr and not rejected_json.exists()
 
 
+def check_fade(tool, root):
+    descriptor = json.loads(subprocess.check_output([tool, "--describe-fade"]))
+    assert descriptor["operation"] == "fade" and descriptor["resultVersion"] == 1
+    for name in ("fadeInFrames", "fadeOutFrames"):
+        assert descriptor["parameters"][name] == {
+            "type": "integer", "unit": "frames", "minimum": 0, "maximum": 4294967295, "not": {"const": 1},
+        }
+
+    source = root / "fade-source.wav"
+    output = root / "fade-result.wav"
+    frame = struct.pack("<hh", 16384, -8192)
+    with wave.open(str(source), "wb") as stream:
+        stream.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        stream.writeframes(frame * 4100)
+    source_bytes = source.read_bytes()
+    result = json.loads(subprocess.check_output([tool, "--fade", source, output, "5", "9"]))
+    assert result == {
+        "operation": "fade", "resultVersion": 1, "sampleRateHz": 48000, "channels": 2, "frames": 4100,
+        "fadeInFrames": 5, "fadeOutFrames": 9, "outputPeakLinear": 0.5,
+    }
+    begin = b"".join(struct.pack("<hh", 4096 * index, -2048 * index) for index in range(5))
+    end = b"".join(struct.pack("<hh", 2048 * index, -1024 * index) for index in range(8, -1, -1))
+    with wave.open(str(output), "rb") as stream:
+        assert stream.getparams()[:4] == (2, 2, 48000, 4100)
+        assert stream.readframes(4100) == begin + frame * (4100 - 5 - 9) + end
+
+    output_bytes = output.read_bytes()
+    for existing in (source, output):
+        failed = subprocess.run([tool, "--json-errors", "--fade", source, existing, "5", "9"], capture_output=True)
+        assert failed.returncode == 1 and json.loads(failed.stderr)["code"] == "output_open"
+    assert source.read_bytes() == source_bytes and output.read_bytes() == output_bytes
+    rejected = root / "fade-rejected.wav"
+    for fade_in, fade_out in (("1", "0"), ("0", "1"), ("4099", "2"), ("-1", "0"), ("4294967296", "0")):
+        failed = subprocess.run(
+            [tool, "--json-errors", "--fade", source, rejected, fade_in, fade_out], capture_output=True,
+        )
+        assert failed.returncode == 1 and json.loads(failed.stderr)["code"] == "invalid_fade_frames"
+        assert not rejected.exists()
+
+    for frames, fade_in, fade_out, expected in (
+        (0, 0, 0, ()),
+        (4, 0, 0, (-32768,) * 4),
+        (4, 0, 2, (-32768, -32768, -32768, 0)),
+        (4, 2, 0, (0, -32768, -32768, -32768)),
+        (4, 2, 2, (0, -32768, -32768, 0)),
+    ):
+        mono = root / "fade-mono.wav"
+        faded = root / f"fade-mono-{frames}-{fade_in}-{fade_out}.wav"
+        with wave.open(str(mono), "wb") as stream:
+            stream.setparams((1, 2, 44100, 0, "NONE", "not compressed"))
+            stream.writeframes(struct.pack("<h", -32768) * frames)
+        subprocess.check_output([tool, "--fade", mono, faded, str(fade_in), str(fade_out)])
+        with wave.open(str(faded), "rb") as stream:
+            assert stream.getparams()[:4] == (1, 2, 44100, frames)
+            assert stream.readframes(frames) == struct.pack(f"<{frames}h", *expected)
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
@@ -522,3 +579,4 @@ if __name__ == "__main__":
         check_local_tool(sys.argv[1], root, descriptor)
         check_inspection(sys.argv[1], root)
         check_normalization(sys.argv[1], root)
+        check_fade(sys.argv[1], root)
