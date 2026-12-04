@@ -278,6 +278,32 @@ Keep the instance for consecutive Float32 blocks. Use process for interleaved sa
 
 Prepare and reset outside the audio callback. Processing allocates no memory and returns false on invalid block arguments before updating samples or history. Pass finite samples and serialize calls on the same instance.
 
+#### Apply a low-pass to a PCM16 WAV
+
+The offline low-pass example reads mono or stereo PCM16 in blocks, keeps a single filter instance for the file and writes a new WAV. The cutoff is in hertz, and the block length is in frames. The output keeps the input's sample rate, channel count and number of frames.
+
+```python
+import struct
+import wave
+
+with open("filter-input.wav", "xb") as file, wave.open(file, "wb") as audio:
+    audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    audio.writeframes(struct.pack("=6h", 32767, 0, 0, 0, -32768, 0))
+```
+
+```sh
+python examples/c-api/portable_dsp_low_pass_wav.py ./c-abi-install/lib/libportable_dsp_c.so filter-input.wav filtered.wav --cutoff-hz 12000 --block-frames 2
+```
+
+```text
+Frame              0           1          2
+Left input         32767           0     -32768
+Left output        23987        6427     -22266
+Right output           0           0          0
+```
+
+The WAV writer rounds to the nearest PCM16 integer with ties away from zero, using the same output handling as the delay example. The JSON report includes the cutoff and frame counts. Choose an unused destination.
+
 ## Apply gain to a WAV file
 
 The standalone example build also produces `portable_dsp_wav_gain`. Pass a source WAV, an unused output path and a linear gain. A gain of `0.5` halves the sample amplitude.

@@ -296,6 +296,33 @@ Right output       0           0           0
 
 準備とリセットは音声コールバックの外で行います。処理中にメモリーを確保せず、無効なブロック引数を受けた場合はサンプルや履歴を更新する前に false を返します。有限のサンプル値を渡し、同じインスタンスへの呼び出しは直列化します。
 
+<a id="apply-a-low-pass-to-a-pcm16-wav"></a>
+#### PCM16 WAVにローパスフィルターをかける
+
+このオフライン例はモノラルまたはステレオのPCM16をブロックに分けて読み、ファイル全体を1つのフィルターで処理して新しいWAVを書き出します。カットオフの単位はHz、ブロック長の単位はフレームです。サンプルレート、チャンネル数、フレーム数を保ちます。
+
+```python
+import struct
+import wave
+
+with open("filter-input.wav", "xb") as file, wave.open(file, "wb") as audio:
+    audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    audio.writeframes(struct.pack("=6h", 32767, 0, 0, 0, -32768, 0))
+```
+
+```sh
+python examples/c-api/portable_dsp_low_pass_wav.py ./c-abi-install/lib/libportable_dsp_c.so filter-input.wav filtered.wav --cutoff-hz 12000 --block-frames 2
+```
+
+```text
+Frame              0           1          2
+Left input         32767           0     -32768
+Left output        23987        6427     -22266
+Right output           0           0          0
+```
+
+WAVは最も近いPCM16整数に丸め、端数がちょうど半分ならゼロから離れる方向に丸めます。出力の扱いはディレイの例と共通です。JSONの結果にはカットオフとフレーム数が含まれます。未使用の出力先を指定してください。
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## WAVファイルにゲインを適用する
 

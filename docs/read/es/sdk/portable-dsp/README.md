@@ -296,6 +296,33 @@ Conserva la instancia para bloques Float32 consecutivos. Usa process para muestr
 
 Prepara y reinicia fuera de la devolución de llamada de audio. El procesamiento no asigna memoria y devuelve false si los argumentos del bloque no son válidos, antes de actualizar las muestras o el historial. Pasa muestras finitas y serializa las llamadas a una misma instancia.
 
+<a id="apply-a-low-pass-to-a-pcm16-wav"></a>
+#### Aplicar un filtro paso bajo a un WAV PCM16
+
+El ejemplo fuera de línea lee PCM16 mono o estéreo en bloques, conserva una instancia del filtro durante todo el archivo y escribe un WAV nuevo. El corte se mide en hercios y la longitud del bloque en tramas. La salida conserva la frecuencia de muestreo, los canales y el número de tramas de la entrada.
+
+```python
+import struct
+import wave
+
+with open("filter-input.wav", "xb") as file, wave.open(file, "wb") as audio:
+    audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    audio.writeframes(struct.pack("=6h", 32767, 0, 0, 0, -32768, 0))
+```
+
+```sh
+python examples/c-api/portable_dsp_low_pass_wav.py ./c-abi-install/lib/libportable_dsp_c.so filter-input.wav filtered.wav --cutoff-hz 12000 --block-frames 2
+```
+
+```text
+Frame              0           1          2
+Left input         32767           0     -32768
+Left output        23987        6427     -22266
+Right output           0           0          0
+```
+
+Al escribir el WAV, cada muestra se redondea al entero PCM16 más cercano, alejándose de cero en caso de empate, con el mismo manejo de salida que el ejemplo de retardo. El informe JSON incluye el corte y el recuento de tramas. Elige un destino nuevo.
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## Aplicar ganancia a un archivo WAV
 

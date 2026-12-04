@@ -1,4 +1,7 @@
 {
+  "Apply a low-pass to a PCM16 WAV": "对 PCM16 WAV 应用低通滤波",
+  "The offline low-pass example reads mono or stereo PCM16 in blocks, keeps a single filter instance for the file and writes a new WAV. The cutoff is in hertz, and the block length is in frames. The output keeps the input's sample rate, channel count and number of frames.": "离线低通示例按块读取单声道或立体声 PCM16，使用同一个滤波器处理整个文件，并写入新的 WAV。截止频率单位为赫兹，块长度单位为帧。输出保留输入的采样率、声道数和帧数。",
+  "The WAV writer rounds to the nearest PCM16 integer with ties away from zero, using the same output handling as the delay example. The JSON report includes the cutoff and frame counts. Choose an unused destination.": "写入 WAV 时舍入到最接近的 PCM16 整数，中间值向远离零的方向舍入，输出处理与延迟示例相同。JSON 报告包含截止频率和帧数。请选择尚未使用的输出路径。",
   "Filter consecutive Float32 blocks from Python": "在 Python 中对连续 Float32 块进行滤波",
   "The OnePoleLowPass example loads the installed shared library and prepares the same filter as the C example. The cutoff is in hertz. Use one context manager per stream so the history carries through consecutive blocks and the handle is released at the end.": "OnePoleLowPass 示例加载已安装的共享库，并准备与 C 示例相同的滤波器。截止频率以赫兹为单位。每条流使用一个上下文管理器，以便在连续块之间保留历史，并在结束时释放句柄。",
   "The filter uses the same writable interleaved Float32 buffer rules and process, reset and close methods as FixedDelay. Invalid cutoff frequencies or block sizes produce ValueError.": "滤波器与 FixedDelay 使用相同的可写交错 Float32 缓冲区规则，以及 process、reset 和 close 方法。截止频率或块大小无效时引发 ValueError。",

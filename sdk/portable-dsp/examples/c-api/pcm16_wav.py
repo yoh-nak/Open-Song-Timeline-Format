@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: MIT
+"""Bounded PCM16 WAV I/O for the standalone native processor examples."""
+
+from array import array
+import math
+import operator
+import os
+from pathlib import Path
+import struct
+import tempfile
+import wave
+
+
+DEFAULT_BLOCK_FRAMES = 4096
+
+
+def process_pcm16_wav(source, destination, *, prepare, block_frames, requested_tail_frames=0):
+    block_frames = operator.index(block_frames)
+    if block_frames <= 0:
+        raise ValueError("Block length must be a positive frame count.")
+    destination = Path(destination)
+    if os.path.lexists(destination):
+        raise FileExistsError(f"Destination already exists: {destination}")
+
+    with wave.open(str(source), "rb") as original:
+        channels = original.getnchannels()
+        if channels not in (1, 2) or original.getsampwidth() != 2 or original.getcomptype() != "NONE":
+            raise ValueError("Expected an uncompressed mono or stereo PCM16 WAV.")
+        rate = original.getframerate()
+        source_frames = original.getnframes()
+        tail_frames = requested_tail_frames if source_frames else 0
+        output_frames = source_frames + tail_frames
+        bytes_per_frame = 2 * channels
+        if output_frames > (0xFFFFFFFF - 36) // bytes_per_frame:
+            raise ValueError("The output exceeds the PCM16 RIFF size limit.")
+
+        with tempfile.TemporaryDirectory(prefix=".portable-dsp-", dir=destination.parent) as stage:
+            candidate = Path(stage) / "output.wav"
+            with prepare(sample_rate_hz=rate, max_block_frames=block_frames, channels=channels) as processor:
+                with wave.open(str(candidate), "wb") as output:
+                    output.setparams((channels, 2, rate, output_frames, "NONE", "not compressed"))
+                    for start in range(0, source_frames, block_frames):
+                        frames = min(block_frames, source_frames - start)
+                        raw = original.readframes(frames)
+                        if len(raw) != frames * bytes_per_frame:
+                            raise ValueError("The input WAV ends before its declared frame count.")
+                        block = array("f", (value / 32768 for (value,) in struct.iter_unpack("=h", raw)))
+                        write_pcm16_block(processor, output, block)
+                    for start in range(0, tail_frames, block_frames):
+                        frames = min(block_frames, tail_frames - start)
+                        write_pcm16_block(processor, output, array("f", [0]) * (frames * channels))
+
+            # Publish a complete file in the same filesystem without replacing an existing path.
+            if os.name == "nt":
+                candidate.rename(destination)
+            else:
+                os.link(candidate, destination)
+
+    return {"sampleRateHz": rate, "channels": channels, "sourceFrames": source_frames,
+            "outputFrames": output_frames, "tailFrames": tail_frames}
+
+
+def write_pcm16_block(processor, output, block):
+    processor.process(block)
+    # Round to the nearest integer with ties away from zero and keep PCM16 bounds.
+    pcm = (max(-32768, min(32767, math.trunc(value * 32768 + math.copysign(0.5, value)))) for value in block)
+    output.writeframesraw(struct.pack(f"={len(block)}h", *pcm))

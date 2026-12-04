@@ -9,7 +9,8 @@ import unittest
 from unittest.mock import patch
 import wave
 
-from portable_dsp_delay_wav import process_delay_wav, write_delayed_block
+from pcm16_wav import write_pcm16_block
+from portable_dsp_delay_wav import process_delay_wav
 
 
 class DelayWavTests(unittest.TestCase):
@@ -80,10 +81,10 @@ class DelayWavTests(unittest.TestCase):
         self.destination = self.root / "late.wav"
 
         def write_with_writer(*args):
-            write_delayed_block(*args)
+            write_pcm16_block(*args)
             self.destination.write_bytes(b"other writer")
 
-        with patch("portable_dsp_delay_wav.write_delayed_block", side_effect=write_with_writer):
+        with patch("pcm16_wav.write_pcm16_block", side_effect=write_with_writer):
             with self.assertRaises(FileExistsError):
                 self.run_delay()
         self.assertEqual(self.destination.read_bytes(), b"other writer")

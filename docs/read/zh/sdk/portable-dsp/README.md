@@ -296,6 +296,33 @@ Right output       0           0           0
 
 在音频回调之外进行准备和重置。处理不会分配内存，块参数无效时会在更新采样和历史前返回 false。请传入有限值采样，并串行调用同一实例。
 
+<a id="apply-a-low-pass-to-a-pcm16-wav"></a>
+#### 对 PCM16 WAV 应用低通滤波
+
+离线低通示例按块读取单声道或立体声 PCM16，使用同一个滤波器处理整个文件，并写入新的 WAV。截止频率单位为赫兹，块长度单位为帧。输出保留输入的采样率、声道数和帧数。
+
+```python
+import struct
+import wave
+
+with open("filter-input.wav", "xb") as file, wave.open(file, "wb") as audio:
+    audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    audio.writeframes(struct.pack("=6h", 32767, 0, 0, 0, -32768, 0))
+```
+
+```sh
+python examples/c-api/portable_dsp_low_pass_wav.py ./c-abi-install/lib/libportable_dsp_c.so filter-input.wav filtered.wav --cutoff-hz 12000 --block-frames 2
+```
+
+```text
+Frame              0           1          2
+Left input         32767           0     -32768
+Left output        23987        6427     -22266
+Right output           0           0          0
+```
+
+写入 WAV 时舍入到最接近的 PCM16 整数，中间值向远离零的方向舍入，输出处理与延迟示例相同。JSON 报告包含截止频率和帧数。请选择尚未使用的输出路径。
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## 为 WAV 文件应用增益
 

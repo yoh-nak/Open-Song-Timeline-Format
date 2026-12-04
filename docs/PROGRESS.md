@@ -2,11 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## PCM16 WAVを小さなブロックでローパス処理する
+
+developのd9ca1ebdから、インストール済みのCライブラリを使い、PCM16 WAVをローパス処理して新しいWAVに書き出すPython例を追加した。ディレイとWAV入出力を共有する。WindowsでローパスWAV試験4件、ディレイWAV試験5件、MCP連携、4言語の掲載例が通過した。1・2・3フレームのどの区切り方でも出力PCMが一致し、端数が半分の場合の丸めも照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-wav)
+
+次はUbuntuでWAV処理を確認する。続けて `sdk/portable-dsp/examples/c-api/portable_dsp_low_pass_wav.py` の機能記述を追加し、対応するC関数がある場合にローカルMCPで見つけて呼び出せるようにする。既存のディレイのみを提供するライブラリでも起動できることを検証する。正式リリースは保留。
+
 ## Pythonから1次ローパスを呼び出す
 
 developの6ef6c181から、C ABIを通して1次ローパスを使う独立Python例を追加した。ディレイと共通のハンドル所有とFloat32バッファー検査を使い、ブロック処理、履歴のリセット、終了時の解放ができる。Windowsでインストール済みDLLを使う試験18件と、4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#filter-consecutive-float32-blocks-from-python)
 
-次はUbuntuでPython試験を確認し、`sdk/portable-dsp/examples/c-api/` にPCM16 WAVを小さなブロックでローパス処理する例を追加する。既存のWAVディレイとファイル入出力を共有する。Windowsでは48 kHz・12 kHzカットオフで入力 `[32767,0,0,0,-32768,0]` を1、2、3フレームのブロックに分け、期待するPCM16 `[23987,0,6427,0,-22266,0]` と照合した。正式リリースは保留。
+developのd9ca1ebdで、Ubuntuのインストール済みライブラリを使うPythonローパス試験が通過した。Windowsでは48 kHz・12 kHzカットオフで入力 `[32767,0,0,0,-32768,0]` を1、2、3フレームのブロックに分け、期待するPCM16 `[23987,0,6427,0,-22266,0]` と照合した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47426384973/job/145367884503)
 
 ## C ABIから1次ローパスを呼び出す
 
