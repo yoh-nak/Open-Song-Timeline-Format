@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPでゲインの予定を音声ブロックに割り当てる
+
+developのe58d0fffから、`GainTimeline` はホストの絶対フレームで登録した変更点を、ブロック相対の `GainRampEvent` に割り当てる。境界上の点は次のブロックでオフセット0になり、出力容量が不足すると必要な件数だけを返す。同じブロックを再試行してもイベントは消費されない。Windowsで、2の53乗を超えるフレーム位置、64ビット上限、同じ範囲の一括と分割の出力一致を検証した。ライブラリの3テスト、インストール済みライブラリを使う独立C++アプリ、4言語ガイドの生成チェックが通過。シーク後のスムーサー状態復元と実プラグインホストへの接続は後続工程。正式リリースは保留。 [予定したゲイン変更の使い方](../sdk/portable-dsp/README.md#map-scheduled-gain-to-audio-blocks)
+
 ## Portable DSPでブロックをまたぐゲインのランプを処理
 
 developのc87343edから、`GainSmoother` はイベントのフレームから指定フレーム数で線形振幅のゲインを目標値まで変化させる。ブロック境界をまたいで状態を保持し、途中で目標値が変わると直前に適用したゲインから再開する。固定値を指定できるリセットも追加した。Windowsで、一括処理と分割処理の一致、割り込み、空ブロック、リセット、不正なイベントを含む呼び出しの状態保持を照合した。ライブラリの2テストとインストール済みライブラリを使う独立C++アプリのテストが通過した。4言語ガイドに例と図を追加した。プラグインホストでの接続と実時間性能は未検証。正式リリースは保留。 [ゲインのランプ](../sdk/portable-dsp/README.md#ramp-gain-across-block-boundaries)

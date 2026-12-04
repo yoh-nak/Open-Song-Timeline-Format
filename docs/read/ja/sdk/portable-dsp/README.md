@@ -89,6 +89,37 @@ flowchart LR
 
 ストリームごとに1つのスムーサーを使い、ブロックをまたいで保持します。イベントはブロック先頭を0とするフレーム位置の昇順で、重複なく渡します。境界上のイベントは次のブロックのオフセット0に置きます。空のブロックでは進行しません。リセットすると変化を取り消し、次のフレームのゲインを設定します。処理はメモリを割り当てず、書き込む前に全イベントを検査します。
 
+<a id="map-scheduled-gain-to-audio-blocks"></a>
+## 予定したゲイン変更を音声ブロックに割り当てる
+
+```cpp
+#include <portable_dsp/gain_timeline.hpp>
+
+portable_dsp::GainTimeline timeline;
+const portable_dsp::GainPoint points[] = {{100, 0.5f, 0}, {102, 1.0f, 2}};
+if (!timeline.set_points(points, 2)) {
+    return 1;
+}
+portable_dsp::GainRampEvent events[2]{};
+const auto block = timeline.events_for_block(102, 2, events, 2);
+if (block.status != portable_dsp::GainBlockStatus::ok) {
+    return 2;
+}
+// One event at offset zero, with a target of 1.0 and a two-frame ramp.
+```
+
+```mermaid
+flowchart LR
+    A["100 → 0.5 | 102 → 1.0"] --> B["[100, 102) → offset 0 · gain 0.5"]
+    A --> C["[102, 104) → offset 0 · gain 1.0"]
+```
+
+音声コールバックの外で、フレーム位置が重複しない昇順の予定点を登録します。位置はホストの同じクロック上の絶対フレーム番号で、符号なし64ビット整数を使います。各呼び出しはブロックの先頭を含む範囲内の点を取り出します。ブロックの終端と同じ位置にある点は次のブロックに入ります。
+
+書き出したイベントをスムーサーに渡します。この処理ではメモリを確保しません。容量が不足すると必要なイベント数を返し、出力配列は変更しません。容量を増やして同じブロックを再試行できます。出力ポインタをnull、容量を0にすると、必要な数を調べられます。
+
+予定表の差し替えとブロックの取得は、重ならないようホスト側で同期します。同じブロックの再取得や順序を変えた取得も可能です。シークした場合、スムーサーの状態は別途復元するか、それ以前の入力を処理して進めます。ブロックの最終フレームが64ビットの範囲を超える場合は引数エラーを返します。
+
 <a id="delay-a-stream-across-blocks"></a>
 ## ブロックをまたいで音声を遅らせる
 

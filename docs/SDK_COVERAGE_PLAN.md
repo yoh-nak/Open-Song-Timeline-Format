@@ -373,6 +373,8 @@ A DAW can check a replacement recording before attaching it to a song. Select on
 
 ## Portable DSPの単体C++実行
 
+`portable_dsp::GainTimeline` はホストの絶対フレームの予定を、各ブロック用の `GainRampEvent` に割り当てる。呼び出し側が出力配列の容量を指定し、不足時は変更なしで必要件数を受け取る。Windowsではブロック境界と64ビット上限、分割を変えた場合の出力を確認した。シーク時の処理状態の復元とプラグイン形式への接続は後続工程。 [予定とブロックの対応](../sdk/portable-dsp/README.md#map-scheduled-gain-to-audio-blocks)
+
 `portable_dsp::process_gain_events` はブロック内フレームで固定ゲインを切り替え、最後の値を次のブロックへ引き継ぐ。`portable_dsp::GainSmoother` は同じオフセットの規則で、指定フレーム数の線形振幅ランプをブロックをまたいで処理する。独立したC++アプリから利用できる。ホスト形式ごとのイベント転送は後続工程。 [フレーム単位の変更](../sdk/portable-dsp/README.md#change-gain-at-a-frame-within-a-block) · [ゲインのランプ](../sdk/portable-dsp/README.md#ramp-gain-across-block-boundaries)
 
 `sdk/portable-dsp` は、OSTFを読まずに固定線形ゲインと固定長ディレイをFloat32バッファーへインプレースで適用するC++17ソースプレビュー。公開入口は `portable_dsp::process_gain` と `portable_dsp::Delay`。Windowsでこのディレクトリだけをコピーしてビルド・インストールし、別のCMakeプロジェクトから `PortableDSP::portable_dsp` をリンクした。ステレオのブロック分割で出力と遅延の末尾が一致し、リセットで無音に戻ることを確認した。グラフ実行、楽器、ホスト形式へのアダプターは後続工程。 [単体ビルドとAPI](../sdk/portable-dsp/README.md)

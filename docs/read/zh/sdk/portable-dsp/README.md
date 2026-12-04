@@ -89,6 +89,37 @@ flowchart LR
 
 每个音频流使用一个平滑器，并在块之间保留该实例。事件按严格递增的帧偏移量传入，块内偏移从零开始。位于块边界的事件应移至下一个块的零偏移处。空块不会推进渐变。重置会取消渐变并指定下一帧的增益。处理不分配内存，并会在写入前验证全部事件。
 
+<a id="map-scheduled-gain-to-audio-blocks"></a>
+## 将计划的增益变更映射到音频块
+
+```cpp
+#include <portable_dsp/gain_timeline.hpp>
+
+portable_dsp::GainTimeline timeline;
+const portable_dsp::GainPoint points[] = {{100, 0.5f, 0}, {102, 1.0f, 2}};
+if (!timeline.set_points(points, 2)) {
+    return 1;
+}
+portable_dsp::GainRampEvent events[2]{};
+const auto block = timeline.events_for_block(102, 2, events, 2);
+if (block.status != portable_dsp::GainBlockStatus::ok) {
+    return 2;
+}
+// One event at offset zero, with a target of 1.0 and a two-frame ramp.
+```
+
+```mermaid
+flowchart LR
+    A["100 → 0.5 | 102 → 1.0"] --> B["[100, 102) → offset 0 · gain 0.5"]
+    A --> C["[102, 104) → offset 0 · gain 1.0"]
+```
+
+请在音频回调之外注册按帧位置严格递增的计划点。位置使用同一宿主时钟中的无符号 64 位绝对帧编号。每次查询都会提取块内的计划点，包括首帧。位于块结束边界的点归入下一个块。
+
+将写出的事件传给平滑器。查询不分配内存。容量不足时会返回所需的事件数，并保持输出数组不变。增大容量后可重新查询同一块。使用空指针和零容量可查询所需事件数。
+
+替换计划表时，请与块查询操作同步。查询可以重复，也可以按不同的顺序执行。跳转播放位置后，请单独恢复平滑器状态或重放之前的输入。如果块的最后一帧超出 64 位范围，将返回参数无效状态。
+
 <a id="delay-a-stream-across-blocks"></a>
 ## 跨块延迟音频流
 

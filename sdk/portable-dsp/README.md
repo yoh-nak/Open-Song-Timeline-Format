@@ -79,6 +79,36 @@ A ramp moves from the previous frame's gain to its target in linear amplitude. T
 
 Use one smoother per stream and keep it across blocks. Pass events at zero-based frame offsets in strictly increasing order. A boundary event goes at offset zero in the next block. Empty blocks leave the ramp unchanged. Reset cancels any ramp and sets the gain for the next frame. Processing allocates no memory and validates all events before writing.
 
+## Map scheduled gain to audio blocks
+
+```cpp
+#include <portable_dsp/gain_timeline.hpp>
+
+portable_dsp::GainTimeline timeline;
+const portable_dsp::GainPoint points[] = {{100, 0.5f, 0}, {102, 1.0f, 2}};
+if (!timeline.set_points(points, 2)) {
+    return 1;
+}
+portable_dsp::GainRampEvent events[2]{};
+const auto block = timeline.events_for_block(102, 2, events, 2);
+if (block.status != portable_dsp::GainBlockStatus::ok) {
+    return 2;
+}
+// One event at offset zero, with a target of 1.0 and a two-frame ramp.
+```
+
+```mermaid
+flowchart LR
+    A["100 → 0.5 | 102 → 1.0"] --> B["[100, 102) → offset 0 · gain 0.5"]
+    A --> C["[102, 104) → offset 0 · gain 1.0"]
+```
+
+Install strictly increasing points outside the audio callback. Positions are absolute unsigned 64-bit frames in one host clock. Each query maps the points inside its block, including the first frame. A point on the end boundary belongs to the next block.
+
+Pass the written events to the smoother. The query allocates no memory. On insufficient capacity it returns the required event count and leaves the output array untouched. Retry the same block with more space. A null array with zero capacity can probe the count.
+
+Synchronize schedule replacement with block queries. The query can be repeated or made out of order. After a seek, restore or replay the smoother state separately. A block whose last frame would exceed the 64-bit range returns an invalid argument status.
+
 ## Delay a stream across blocks
 
 ```cpp

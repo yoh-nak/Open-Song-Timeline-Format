@@ -89,6 +89,37 @@ Una rampa cambia linealmente la amplitud desde la ganancia de la trama anterior 
 
 Use una instancia por flujo y consérvela entre bloques. Entregue los eventos en orden estrictamente creciente de desplazamiento de trama, empezando en cero. Un evento en el límite va al desplazamiento cero del siguiente bloque. Los bloques vacíos no avanzan la rampa. El reinicio cancela la rampa y fija la ganancia de la siguiente trama. El procesamiento no asigna memoria y valida todos los eventos antes de escribir.
 
+<a id="map-scheduled-gain-to-audio-blocks"></a>
+## Asignar la ganancia programada a bloques de audio
+
+```cpp
+#include <portable_dsp/gain_timeline.hpp>
+
+portable_dsp::GainTimeline timeline;
+const portable_dsp::GainPoint points[] = {{100, 0.5f, 0}, {102, 1.0f, 2}};
+if (!timeline.set_points(points, 2)) {
+    return 1;
+}
+portable_dsp::GainRampEvent events[2]{};
+const auto block = timeline.events_for_block(102, 2, events, 2);
+if (block.status != portable_dsp::GainBlockStatus::ok) {
+    return 2;
+}
+// One event at offset zero, with a target of 1.0 and a two-frame ramp.
+```
+
+```mermaid
+flowchart LR
+    A["100 → 0.5 | 102 → 1.0"] --> B["[100, 102) → offset 0 · gain 0.5"]
+    A --> C["[102, 104) → offset 0 · gain 1.0"]
+```
+
+Cargue puntos estrictamente crecientes fuera de la función de audio. Las posiciones son tramas absolutas de 64 bits sin signo en un único reloj del anfitrión. Cada consulta asigna los puntos dentro del bloque, incluida la primera trama. Un punto en el límite final pertenece al siguiente bloque.
+
+Pase los eventos escritos al suavizador. La consulta no asigna memoria. Si falta capacidad, devuelve el número necesario de eventos y deja intacto el búfer de salida. Vuelva a consultar el mismo bloque con más espacio. Un puntero nulo con capacidad cero permite consultar el número de eventos.
+
+Sincronice los cambios de programación con las consultas de bloques. Las consultas pueden repetirse o hacerse en otro orden. Tras cambiar la posición de reproducción, restaure o reconstruya por separado el estado del suavizador. Si la última trama del bloque excede el rango de 64 bits, se devuelve un estado de argumento inválido.
+
 <a id="delay-a-stream-across-blocks"></a>
 ## Retardar un flujo a través de varios bloques
 
