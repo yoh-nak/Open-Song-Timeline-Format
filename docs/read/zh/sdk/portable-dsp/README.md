@@ -449,6 +449,25 @@ with wave.open("excerpt-source.wav", "wb") as output:
 
 本地 MCP 服务器会提供 `portable_dsp_wav_downmix` （需要可执行文件支持此操作）。返回结果包含输入的两个声道、输出的一个声道、生成的文件名以及实测输出峰值。
 
+<a id="export-one-channel-of-a-stereo-wav"></a>
+### 导出立体声 WAV 的单个声道
+
+从立体声录音中选择左声道或右声道，生成单声道 PCM16 WAV。输出复制所选声道的 PCM 采样值，并保留采样率和帧数。
+
+```sh
+./example-build/portable_dsp_wav_gain --select-channel stereo.wav left.wav left
+./example-build/portable_dsp_wav_gain --select-channel stereo.wav right.wav right
+./example-build/portable_dsp_wav_gain --describe-channel-selection
+```
+
+```text
+stereo PCM16   (8192, -4096)    (-8192, 1024)
+left.wav        8192           -8192
+right.wav      -4096            1024
+```
+
+结果会报告所选声道及其实测峰值。声道名无效时返回 `invalid_channel`。若输入为单声道，则返回 `unsupported_wave`.
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### 测量 WAV 的直流偏移
 

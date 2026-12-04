@@ -431,6 +431,24 @@ For the local JSON adapter, send `describe_downmix` to read the input schema or 
 
 The local MCP server offers `portable_dsp_wav_downmix` when the executable supports it. The result reports two source channels and one output channel, along with the generated file name and the measured output peak.
 
+### Export one channel of a stereo WAV
+
+Select the left or right channel to make a mono PCM16 WAV from a stereo recording. The output copies the selected channel's PCM samples and keeps the sample rate and frame count.
+
+```sh
+./example-build/portable_dsp_wav_gain --select-channel stereo.wav left.wav left
+./example-build/portable_dsp_wav_gain --select-channel stereo.wav right.wav right
+./example-build/portable_dsp_wav_gain --describe-channel-selection
+```
+
+```text
+stereo PCM16   (8192, -4096)    (-8192, 1024)
+left.wav        8192           -8192
+right.wav      -4096            1024
+```
+
+The result reports the selected channel and its measured peak. An unknown channel name returns `invalid_channel`. A mono input returns `unsupported_wave`.
+
 ### Measure DC offset in a WAV
 
 DC offset is the signed mean amplitude for each channel. Use it to check how far a signal is shifted away from zero. For PCM16, the inspection divides the sum of the samples by the frame count and by 32768.

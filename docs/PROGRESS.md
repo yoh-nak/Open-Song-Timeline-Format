@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立CLIでステレオWAVの片側を取り出す
+
+developの39c26a52から、`--select-channel` と `--describe-channel-selection` を追加した。左右いずれかのPCM16を1チャンネルのWAVへコピーし、選択したチャンネルと出力の実測ピークを返す。 [4言語ガイド](../sdk/portable-dsp/README.md#export-one-channel-of-a-stereo-wav)
+
+Windowsで左右4,103フレームの出力PCMを独立した参照データとバイト単位で照合した。サンプルレート・フレーム数、空入力、モノラル入力と無効なチャンネルの拒否、上書き拒否を示す独立CTest 2件、既存MCP試験、4言語ガイド生成が通過した。次はUbuntuで確認し、`--describe-channel-selection` をローカルJSONとMCPに接続する。正式リリースは保留。
+
 ## MCPでトリム後にフェードをかけて元の位置を記録する
 
 developの20358b32から、トリムの出力をフェードに渡し、元の開始フレーム番号をクライアントに記録する例を4言語のガイドに追加した。Windowsで各ガイドのコードを実行し、元のフレーム2〜6に対応する5フレームの出力PCMを照合した。独立MCP試験ではトリム後の長さに収まらないフェードを拒否することも確認した。 [連続処理の再現手順](../sdk/portable-dsp/README.md#fade-a-trimmed-clip-and-keep-its-source-position)

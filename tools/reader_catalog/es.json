@@ -1,4 +1,8 @@
 {
+  ". A mono input returns": ". Una entrada mono devuelve",
+  "Export one channel of a stereo WAV": "Exportar un canal de un WAV estéreo",
+  "Select the left or right channel to make a mono PCM16 WAV from a stereo recording. The output copies the selected channel's PCM samples and keeps the sample rate and frame count.": "Selecciona el canal izquierdo o derecho de una grabación estéreo para crear un WAV PCM16 mono. La salida copia las muestras PCM del canal elegido y conserva la frecuencia de muestreo y el número de fotogramas.",
+  "The result reports the selected channel and its measured peak. An unknown channel name returns": "El resultado indica el canal seleccionado y su pico medido. Un nombre de canal desconocido devuelve",
   "After initializing the local MCP connection, trim the two quiet frames at each end.": "Tras inicializar la conexión MCP local, recorta los dos fotogramas de bajo volumen de cada extremo.",
   "Create this nine-frame stereo PCM16 WAV in the configured audio directory. Choose unused names for both output files.": "Crea este WAV PCM16 estéreo de nueve fotogramas en el directorio de audio configurado. Elige nombres que todavía no existan para ambos archivos de salida.",
   "Fade a trimmed clip and keep its source position": "Aplicar fundidos a un fragmento recortado y conservar su posición original",

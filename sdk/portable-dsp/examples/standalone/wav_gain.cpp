@@ -74,6 +74,7 @@ constexpr auto extraction_operation = "extract";
 constexpr auto normalization_operation = "normalize";
 constexpr auto fade_operation = "fade";
 constexpr auto downmix_operation = "downmix";
+constexpr auto select_channel_operation = "selectChannel";
 constexpr auto dc_removal_operation = "removeDcOffset";
 constexpr auto trim_operation = "trim";
 constexpr auto frame_range_parameters =
@@ -136,6 +137,14 @@ void describe_downmix() {
               << R"(,"audio":{"container":"riff-wave","encoding":"pcm-s16le","channels":[2]})"
               << R"(,"outputAudio":{"container":"riff-wave","encoding":"pcm-s16le","channels":[1]},"parameters":{}})"
               << '\n';
+}
+
+void describe_channel_selection() {
+    std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << select_channel_operation
+              << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
+              << R"(,"audio":{"container":"riff-wave","encoding":"pcm-s16le","channels":[2]})"
+              << R"(,"outputAudio":{"container":"riff-wave","encoding":"pcm-s16le","channels":[1]})"
+              << R"(,"parameters":{"sourceChannel":{"type":"string","enum":["left","right"]}}})" << '\n';
 }
 
 void describe_dc_removal() {
@@ -485,12 +494,21 @@ void fade_wave(std::ifstream& input, const Wave& wave, const std::filesystem::pa
               << ",\"outputPeakLinear\":" << result.peak / 32768.0 << "}\n";
 }
 
-void downmix_wave(std::ifstream& input, const Wave& wave, const std::filesystem::path& destination) {
+enum class StereoChannel { left, right };
+
+void write_stereo_as_mono(std::ifstream& input, const Wave& wave, const std::filesystem::path& destination,
+                          std::optional<StereoChannel> channel = std::nullopt) {
     if (wave.channels != 2) throw WaveError{"unsupported_wave", "Expected stereo 16-bit integer PCM."};
     const auto frames = wave.data_size / 4;
     auto mono = wave;
     mono.channels = 1;
     mono.data_size = frames * 2;
+    const auto mono_sample = [channel](const Byte* stereo_frame) {
+        if (channel) return read_pcm16(stereo_frame + (*channel == StereoChannel::right ? 2 : 0));
+        const auto sum = read_pcm16(stereo_frame) + read_pcm16(stereo_frame + 2);
+        // Integer division truncates toward zero. Adjust half ties away from zero.
+        return sum / 2 + sum % 2;
+    };
     const auto peak = write_new_wave(destination, [&](std::FILE* output) {
         write_wave_header(output, mono);
         std::array<Byte, 4096 * 4> block{};
@@ -499,9 +517,7 @@ void downmix_wave(std::ifstream& input, const Wave& wave, const std::filesystem:
             const auto size = std::min(remaining, block.size());
             read_exact(input, block.data(), size);
             for (std::size_t frame = 0; frame < size / 4; ++frame) {
-                const auto sum = read_pcm16(block.data() + 4 * frame) + read_pcm16(block.data() + 4 * frame + 2);
-                // Integer division truncates toward zero. Adjust half ties away from zero.
-                const auto sample = sum / 2 + sum % 2;
+                const auto sample = mono_sample(block.data() + 4 * frame);
                 output_peak = std::max(output_peak, std::abs(sample));
                 write_le(block.data() + 2 * frame, 2, static_cast<std::uint32_t>(sample));
             }
@@ -512,10 +528,13 @@ void downmix_wave(std::ifstream& input, const Wave& wave, const std::filesystem:
     });
     std::cout.imbue(std::locale::classic());
     std::cout << std::setprecision(std::numeric_limits<double>::max_digits10)
-              << "{\"operation\":\"" << downmix_operation << "\",\"resultVersion\":" << result_version
+              << "{\"operation\":\"" << (channel ? select_channel_operation : downmix_operation)
+              << "\",\"resultVersion\":" << result_version
               << ",\"sampleRateHz\":" << mono.rate << ",\"sourceChannels\":" << wave.channels
               << ",\"channels\":" << mono.channels << ",\"frames\":" << frames
-              << ",\"outputPeakLinear\":" << peak / 32768.0 << "}\n";
+              << ",\"outputPeakLinear\":" << peak / 32768.0;
+    if (channel) std::cout << ",\"sourceChannel\":\"" << (*channel == StereoChannel::right ? "right" : "left") << '"';
+    std::cout << "}\n";
 }
 
 void remove_dc_offset(std::ifstream& input, const Wave& wave, const std::filesystem::path& destination) {
@@ -629,6 +648,10 @@ int wmain(int argc, wchar_t** argv) {
     constexpr auto describe_fade_option = L"--describe-fade";
     constexpr auto downmix_option = L"--downmix";
     constexpr auto describe_downmix_option = L"--describe-downmix";
+    constexpr auto select_channel_option = L"--select-channel";
+    constexpr auto describe_channel_selection_option = L"--describe-channel-selection";
+    constexpr auto left_channel = L"left";
+    constexpr auto right_channel = L"right";
     constexpr auto dc_removal_option = L"--remove-dc-offset";
     constexpr auto describe_dc_removal_option = L"--describe-dc-removal";
     constexpr auto trim_option = L"--trim";
@@ -650,6 +673,10 @@ int main(int argc, char** argv) {
     constexpr auto describe_fade_option = "--describe-fade";
     constexpr auto downmix_option = "--downmix";
     constexpr auto describe_downmix_option = "--describe-downmix";
+    constexpr auto select_channel_option = "--select-channel";
+    constexpr auto describe_channel_selection_option = "--describe-channel-selection";
+    constexpr auto left_channel = "left";
+    constexpr auto right_channel = "right";
     constexpr auto dc_removal_option = "--remove-dc-offset";
     constexpr auto describe_dc_removal_option = "--describe-dc-removal";
     constexpr auto trim_option = "--trim";
@@ -686,6 +713,10 @@ int main(int argc, char** argv) {
         describe_downmix();
         return 0;
     }
+    if (argc == 2 && std::basic_string_view<Char>(argv[1]) == describe_channel_selection_option) {
+        describe_channel_selection();
+        return 0;
+    }
     if (argc == 2 && std::basic_string_view<Char>(argv[1]) == describe_dc_removal_option) {
         describe_dc_removal();
         return 0;
@@ -699,6 +730,7 @@ int main(int argc, char** argv) {
     const bool normalize = argc > 1 && std::basic_string_view<Char>(argv[1]) == normalize_option;
     const bool fade = argc > 1 && std::basic_string_view<Char>(argv[1]) == fade_option;
     const bool downmix = argc > 1 && std::basic_string_view<Char>(argv[1]) == downmix_option;
+    const bool select_channel = argc > 1 && std::basic_string_view<Char>(argv[1]) == select_channel_option;
     const bool dc_removal = argc > 1 && std::basic_string_view<Char>(argv[1]) == dc_removal_option;
     const bool trim = argc > 1 && std::basic_string_view<Char>(argv[1]) == trim_option;
     const bool include_dc_offset = inspect && argc >= 4 && std::basic_string_view<Char>(argv[argc - 1]) == dc_offset_option;
@@ -706,7 +738,8 @@ int main(int argc, char** argv) {
     const bool windowed = inspect && end >= 5 && std::basic_string_view<Char>(argv[end - 2]) == window_option;
     const auto positional = end - (windowed ? 2 : 0);
     if ((inspect && positional != 3 && positional != 5) || ((extract || fade) && argc != 6) ||
-        ((normalize || trim) && argc != 5) || (!inspect && !extract && !normalize && !fade && !trim && argc != 4)) {
+        ((normalize || trim || select_channel) && argc != 5) ||
+        (!inspect && !extract && !normalize && !fade && !trim && !select_channel && argc != 4)) {
         report_error(json_errors, {"usage", "Usage: portable_dsp_wav_gain [--json-errors] INPUT.wav OUTPUT.wav LINEAR_GAIN\n"
                                              "       portable_dsp_wav_gain [--json-errors] --inspect INPUT.wav [START_FRAME FRAME_COUNT]\n"
                                              "            [--frames-per-window COUNT] [--include-dc-offset]\n"
@@ -714,9 +747,10 @@ int main(int argc, char** argv) {
                                              "       portable_dsp_wav_gain [--json-errors] --normalize INPUT.wav OUTPUT.wav TARGET_PEAK\n"
                                              "       portable_dsp_wav_gain [--json-errors] --fade INPUT.wav OUTPUT.wav IN_FRAMES OUT_FRAMES\n"
                                              "       portable_dsp_wav_gain [--json-errors] --downmix INPUT.wav OUTPUT.wav\n"
+                                             "       portable_dsp_wav_gain [--json-errors] --select-channel INPUT.wav OUTPUT.wav left|right\n"
                                              "       portable_dsp_wav_gain [--json-errors] --remove-dc-offset INPUT.wav OUTPUT.wav\n"
                                              "       portable_dsp_wav_gain [--json-errors] --trim INPUT.wav OUTPUT.wav THRESHOLD\n"
-                                             "       portable_dsp_wav_gain --describe | --describe-inspection | --describe-extraction | --describe-normalization | --describe-fade | --describe-downmix | --describe-dc-removal | --describe-trim"});
+                                             "       portable_dsp_wav_gain --describe | --describe-inspection | --describe-extraction | --describe-normalization | --describe-fade | --describe-downmix | --describe-channel-selection | --describe-dc-removal | --describe-trim"});
         return 2;
     }
     try {
@@ -732,9 +766,17 @@ int main(int argc, char** argv) {
             remove_dc_offset(input, inspect_wave(input), argv[3]);
             return 0;
         }
-        if (downmix) {
+        if (downmix || select_channel) {
+            std::optional<StereoChannel> channel;
+            if (select_channel) {
+                const std::basic_string_view<Char> name(argv[4]);
+                if (name != left_channel && name != right_channel) {
+                    throw WaveError{"invalid_channel", "Expected the stereo channel name left or right."};
+                }
+                channel = name == left_channel ? StereoChannel::left : StereoChannel::right;
+            }
             auto input = open_wave(argv[2]);
-            downmix_wave(input, inspect_wave(input), argv[3]);
+            write_stereo_as_mono(input, inspect_wave(input), argv[3], channel);
             return 0;
         }
         if (fade) {

@@ -838,6 +838,47 @@ def check_trim(tool, root):
         assert not rejected.exists()
 
 
+def check_channel_selection(tool, root):
+    descriptor = json.loads(subprocess.check_output([tool, "--describe-channel-selection"]))
+    assert descriptor["operation"] == "selectChannel" and descriptor["resultVersion"] == 1
+    assert descriptor["audio"]["channels"] == [2] and descriptor["outputAudio"]["channels"] == [1]
+    assert descriptor["parameters"] == {"sourceChannel": {"type": "string", "enum": ["left", "right"]}}
+    source = root / "stereo-channels.wav"
+    left = (-32768, 1, 1000, 2000) * 1025 + (1500, -5, 17)
+    right = (32767, -7, -2000, -1000) * 1025 + (-1600, 8, -23)
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((2, 2, 44100, 0, "NONE", "not compressed"))
+        audio.writeframes(b"".join(struct.pack("<hh", l, r) for l, r in zip(left, right)))
+    original = source.read_bytes()
+    for name, expected in (("left", left), ("right", right)):
+        output = root / f"チャンネル-{name}.wav"
+        args = [tool, "--select-channel", source, output, name]
+        result = json.loads(subprocess.check_output(args))
+        assert result == {
+            "operation": "selectChannel", "resultVersion": 1, "sampleRateHz": 44100, "sourceChannels": 2, "channels": 1,
+            "frames": 4103, "sourceChannel": name, "outputPeakLinear": max(map(abs, expected)) / 32768,
+        }
+        with wave.open(str(output), "rb") as audio:
+            assert audio.getparams()[:4] == (1, 2, 44100, 4103)
+            assert audio.readframes(4103) == struct.pack("<4103h", *expected)
+        output_bytes = output.read_bytes()
+        denied = subprocess.run([tool, "--json-errors", *args[1:]], capture_output=True)
+        assert denied.returncode == 1 and json.loads(denied.stderr)["code"] == "output_open"
+        assert output.read_bytes() == output_bytes
+    assert source.read_bytes() == original
+    empty = root / "empty-channel-source.wav"
+    with wave.open(str(empty), "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    result = json.loads(subprocess.check_output([tool, "--select-channel", empty, root / "empty-channel.wav", "right"]))
+    assert result["frames"] == 0 and result["outputPeakLinear"] == 0
+    rejected = root / "channel-rejected.wav"
+    for path, name, code in ((source, "middle", "invalid_channel"),
+                             (root / "チャンネル-right.wav", "right", "unsupported_wave")):
+        denied = subprocess.run([tool, "--json-errors", "--select-channel", path, rejected, name], capture_output=True)
+        assert denied.returncode == 1 and json.loads(denied.stderr)["code"] == code
+        assert not rejected.exists()
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
@@ -853,3 +894,4 @@ if __name__ == "__main__":
         check_dc_offset(sys.argv[1], root)
         check_dc_removal(sys.argv[1], root)
         check_trim(sys.argv[1], root)
+        check_channel_selection(sys.argv[1], root)

@@ -449,6 +449,25 @@ with wave.open("excerpt-source.wav", "wb") as output:
 
 ローカルMCPサーバーは `portable_dsp_wav_downmix` を、実行ファイルが対応している場合に公開します。結果には入力2チャンネルと出力1チャンネルの情報、生成したファイル名、出力の実測ピークが含まれます。
 
+<a id="export-one-channel-of-a-stereo-wav"></a>
+### ステレオWAVの片側を取り出す
+
+ステレオ録音の左か右を指定し、モノラルPCM16 WAVを書き出します。選んだチャンネルのPCMサンプルをコピーし、元のサンプルレートとフレーム数を引き継ぎます。
+
+```sh
+./example-build/portable_dsp_wav_gain --select-channel stereo.wav left.wav left
+./example-build/portable_dsp_wav_gain --select-channel stereo.wav right.wav right
+./example-build/portable_dsp_wav_gain --describe-channel-selection
+```
+
+```text
+stereo PCM16   (8192, -4096)    (-8192, 1024)
+left.wav        8192           -8192
+right.wav      -4096            1024
+```
+
+結果には選択したチャンネルと実測ピークが含まれます。存在しないチャンネル名を指定した場合は `invalid_channel`を返します。モノラルを入力した場合は `unsupported_wave`.
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### WAVのDCオフセットを測る
 

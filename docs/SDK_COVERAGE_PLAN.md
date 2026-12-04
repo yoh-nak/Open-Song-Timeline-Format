@@ -423,6 +423,8 @@ A DAW can check a replacement recording before attaching it to a song. Select on
 
 トリムで取得したファイル名をフェードに渡し、元の開始フレーム番号と出力フレーム数をクライアント側で記録できる。WindowsとUbuntuの独立MCPクライアントで最終PCMとフェード範囲の拒否を照合した。 [トリムとフェードの実行例](../sdk/portable-dsp/README.md#fade-a-trimmed-clip-and-keep-its-source-position)
 
+独立CLIはステレオPCM16 WAVの左または右を選んでモノラルWAVを生成できる。Windowsで左右の参照PCM、処理境界、空入力と上書き拒否を照合した。 [片側チャンネルの書き出し](../sdk/portable-dsp/README.md#export-one-channel-of-a-stereo-wav)
+
 MCPではWAVの解析とゲインの成功結果に出力スキーマが付く。Windowsの独立クライアントで処理結果との一致を確認した。
 
 CLAPの任意サンプルはインストール済みPortable DSPと公式CLAP 1.2.7ヘッダーを使い、ステレオFloat32のゲインをフレーム単位で変更する。Windowsでテストホストが `.clap` をロードし、別出力とインプレースの結果、CLAP状態拡張で保存したゲインの別インスタンスへの復元を確認した。実DAWでの検証、VST3とAUへの接続は後続工程。 [CLAPサンプル](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect) · [状態の保存](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)

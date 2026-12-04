@@ -1,4 +1,8 @@
 {
+  ". A mono input returns": "。若输入为单声道，则返回",
+  "Export one channel of a stereo WAV": "导出立体声 WAV 的单个声道",
+  "Select the left or right channel to make a mono PCM16 WAV from a stereo recording. The output copies the selected channel's PCM samples and keeps the sample rate and frame count.": "从立体声录音中选择左声道或右声道，生成单声道 PCM16 WAV。输出复制所选声道的 PCM 采样值，并保留采样率和帧数。",
+  "The result reports the selected channel and its measured peak. An unknown channel name returns": "结果会报告所选声道及其实测峰值。声道名无效时返回",
   "After initializing the local MCP connection, trim the two quiet frames at each end.": "初始化本地 MCP 连接后，分别修剪两端的两个低电平帧。",
   "Create this nine-frame stereo PCM16 WAV in the configured audio directory. Choose unused names for both output files.": "请在所配置的音频目录中创建以下包含 9 帧的立体声 PCM16 WAV。请为两个输出文件分别使用尚未占用的文件名。",
   "Fade a trimmed clip and keep its source position": "为修剪后的片段添加淡入淡出并记录原始位置",

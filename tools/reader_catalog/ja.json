@@ -1,4 +1,8 @@
 {
+  ". A mono input returns": "を返します。モノラルを入力した場合は",
+  "Export one channel of a stereo WAV": "ステレオWAVの片側を取り出す",
+  "Select the left or right channel to make a mono PCM16 WAV from a stereo recording. The output copies the selected channel's PCM samples and keeps the sample rate and frame count.": "ステレオ録音の左か右を指定し、モノラルPCM16 WAVを書き出します。選んだチャンネルのPCMサンプルをコピーし、元のサンプルレートとフレーム数を引き継ぎます。",
+  "The result reports the selected channel and its measured peak. An unknown channel name returns": "結果には選択したチャンネルと実測ピークが含まれます。存在しないチャンネル名を指定した場合は",
   "After initializing the local MCP connection, trim the two quiet frames at each end.": "ローカルMCP接続を初期化したら、先頭と末尾からしきい値以下のフレームを2つずつ取り除きます。",
   "Create this nine-frame stereo PCM16 WAV in the configured audio directory. Choose unused names for both output files.": "設定した音声フォルダーに、以下の9フレームのステレオPCM16 WAVを作ります。2つの出力ファイルにはそれぞれ未使用の名前を指定します。",
   "Fade a trimmed clip and keep its source position": "トリム後にフェードをかけて元の位置を記録する",

@@ -449,6 +449,25 @@ En el adaptador JSON local, envía `describe_downmix` para consultar el esquema 
 
 El servidor MCP local ofrece `portable_dsp_wav_downmix` si el ejecutable lo admite. El resultado indica dos canales de entrada y uno de salida, además del nombre del archivo generado y el pico medido de salida.
 
+<a id="export-one-channel-of-a-stereo-wav"></a>
+### Exportar un canal de un WAV estéreo
+
+Selecciona el canal izquierdo o derecho de una grabación estéreo para crear un WAV PCM16 mono. La salida copia las muestras PCM del canal elegido y conserva la frecuencia de muestreo y el número de fotogramas.
+
+```sh
+./example-build/portable_dsp_wav_gain --select-channel stereo.wav left.wav left
+./example-build/portable_dsp_wav_gain --select-channel stereo.wav right.wav right
+./example-build/portable_dsp_wav_gain --describe-channel-selection
+```
+
+```text
+stereo PCM16   (8192, -4096)    (-8192, 1024)
+left.wav        8192           -8192
+right.wav      -4096            1024
+```
+
+El resultado indica el canal seleccionado y su pico medido. Un nombre de canal desconocido devuelve `invalid_channel`. Una entrada mono devuelve `unsupported_wave`.
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### Medir el desplazamiento de CC de un WAV
 
