@@ -6,6 +6,8 @@
 
 developの43a263d5から、ゲイン処理が返すファイル名をMCPの区間比較に直接渡す例を追加した。Windowsの独立MCP試験と4言語の掲載例で、処理中のクリップ2件、出力の上下限サンプル3件、各区間で上限の件数が1件増えることを照合した。独立試験では出力PCM6値と比較前後の両WAVの保持も確認した。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-pcm16-endpoints-by-window-after-applying-gain)
 
+連携試験を含むdevelopの12e953dbで、Ubuntuのスタンドアロンビルドとstdio MCP試験が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47412330146/job/145318866480)
+
 次は `sdk/portable-dsp/examples/standalone/wav_preview.py` で、同じ区間にある加工前後のチャンネル別ピーク位置を比較できるようにする。Windowsの既存WAV検査で、開始フレーム3、幅2、長さ5の範囲を確認した。入力PCMの2チャンネルの組は加工前 `[(500,-500),(-500,100),(0,0),(0,0),(100,100)]`、加工後 `[(0,500),(500,-500),(0,700),(0,0),(100,0)]`。先頭3フレームは無音とした。区間別のピーク位置は加工前 `[[3,3],[null,null],[7,7]]`、加工後 `[[4,3],[null,5],[7,null]]` に一致した。外部AIクライアントとの接続は未検証。正式リリースは保留。
 
 ## 対応する区間ごとにPCM16の上下限の件数を比較する
