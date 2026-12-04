@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 拡張WAVヘッダーの整数PCMを照合できるようにした
+
+developの305510f1から、TypeScriptとPythonの共通PCM検査が `WAVE_FORMAT_EXTENSIBLE` の整数PCMを扱う。今回の対象は1または2チャンネルで、有効ビット数と格納ビット数が等しいデータ。拡張サイズ、サブタイプ、チャンネルマスクを検査する。DAWの照合では16ビットのモノラルWAVを読み、サンプル値と元ファイルのSHA-256を確認した。MusicXML関連84テスト、TypeScriptの24ビット・ステレオの回帰テスト、JS/Python間のフリーズ関連64例がローカルで通過した。4言語ガイドとAPIの利用条件を更新した。独立DAWは未検証で、正式リリースは保留。 [DAW診断ガイド](../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md#capture-json-diagnostics) · [WAV拡張ヘッダーの仕様](https://learn.microsoft.com/en-us/windows/win32/api/mmreg/ns-mmreg-waveformatextensible)
+
 ## DAWの出音検証でRIFF/WAVEの構造も確認
 
 developの17748e3fから、出音の検証にもSDKのPCM RIFF/WAVE構造チェックを適用した。サンプル値が同じでも、バイトレートの不整合、データチャンクの重複、RIFF外の余分なバイトは `wav-invalid` になる。正しくパディングされた補助チャンクを含むWAVは検証できる。MusicXML関連83テストと、12 kHz・48 kHzの診断計12例がローカルで通過した。4言語ガイドにフォーマットタグ1の条件を記載した。独立DAWの出力は未検証で、正式リリースは保留。 [出音の診断](../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md#capture-json-diagnostics)

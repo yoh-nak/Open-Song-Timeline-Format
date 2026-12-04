@@ -442,7 +442,7 @@ function count(value: unknown): value is number {
 
 export function inspectPcmWave(bytes: ByteSequence) {
   const read = (offset: number, size: number) => {
-    const data = bytes.copyRange(offset, size, 16);
+    const data = bytes.copyRange(offset, size, 24);
     return new DataView(data.buffer, data.byteOffset, data.byteLength);
   };
   if (bytes.byteLength < 12) return undefined;
@@ -464,9 +464,25 @@ export function inspectPcmWave(bytes: ByteSequence) {
       const fmt = read(start, 16);
       const channels = fmt.getUint16(2, true), sampleRate = fmt.getUint32(4, true);
       const alignment = fmt.getUint16(12, true), bits = fmt.getUint16(14, true);
-      if (fmt.getUint16(0, true) !== 1 || ![1, 2].includes(channels) || !sampleRate ||
-          ![8, 16, 24, 32].includes(bits) || alignment !== channels * bits / 8 ||
+      if (![1, 2].includes(channels) || !sampleRate || ![8, 16, 24, 32].includes(bits) ||
+          alignment !== channels * bits / 8 ||
           fmt.getUint32(8, true) !== sampleRate * alignment) return undefined;
+      const tag = fmt.getUint16(0, true);
+      if (tag === 0xfffe) {
+        if (size < 40) return undefined;
+        const extension = read(start + 16, 24);
+        const extensionSize = extension.getUint16(0, true);
+        if (extensionSize < 22 || extensionSize > size - 18 || extension.getUint16(2, true) !== bits ||
+            // KSDATAFORMAT_SUBTYPE_PCM in RIFF's GUID byte order.
+            extension.getBigUint64(8) !== 0x0100000000001000n ||
+            extension.getBigUint64(16) !== 0x800000aa00389b71n) return undefined;
+        let channelMask = extension.getUint32(4, true);
+        if (channelMask !== 0) {
+          let positions = 0;
+          for (; channelMask !== 0; channelMask &= channelMask - 1) positions++;
+          if (positions !== channels) return undefined;
+        }
+      } else if (tag !== 1) return undefined;
       format = { channels, sampleRate, alignment, bits };
     } else if (id === 0x64617461) {
       if (!format || data !== undefined) return undefined;

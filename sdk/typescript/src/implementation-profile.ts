@@ -926,7 +926,7 @@ function compareEqualitySelection(subject: Row, reference: Row | undefined, crit
 }
 
 export const pcmWaveS16leDecoder = "ostf-sdk-riff-wave-s16le-v1";
-/** Identifies packed signed 24-bit linear PCM in a format-1 RIFF/WAVE stream. */
+/** Identifies packed signed 24-bit linear PCM in a supported RIFF/WAVE stream. */
 export const pcmWaveS24leDecoder = "ostf-sdk-riff-wave-s24le-v1";
 
 function pcmFrameWindow(value: unknown, total: number, path: string) {

@@ -197,7 +197,7 @@ PCM_WAVE_S16LE_DECODER = 'ostf-sdk-riff-wave-s16le-v1'
 
 **仕様分野 / Area**　[Profiles & Evidence](../../../docs/OVERVIEW.md#assurance)
 
-Identifies packed signed 24-bit linear PCM in a format-1 RIFF/WAVE stream.
+Identifies packed signed 24-bit linear PCM in a supported RIFF/WAVE stream.
 
 ~~~python
 PCM_WAVE_S24LE_DECODER = 'ostf-sdk-riff-wave-s24le-v1'

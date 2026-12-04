@@ -455,7 +455,7 @@ commit_generation_provider_candidate(storage: EfficientCheckpointStorage, storag
 
 **戻り値 / Returns** `GenerationProviderCandidateResult`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2625) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2638) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts)
 
 ## commit_generation_provider_job_state
 
@@ -475,7 +475,7 @@ commit_generation_provider_job_state(storage: EfficientCheckpointStorage, storag
 
 **戻り値 / Returns** `GenerationProviderJobStateResult`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2781) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/generation_ai.py#L142)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2794) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/generation_ai.py#L142)
 
 ## commit_generation_provider_submit
 
@@ -495,7 +495,7 @@ commit_generation_provider_submit(storage: EfficientCheckpointStorage, storage_k
 
 **戻り値 / Returns** `GenerationProviderSubmitResult`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2563) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/generation_ai.py#L58)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2576) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/generation_ai.py#L58)
 
 ## compare_candidate_frame_duration_limit
 
@@ -515,7 +515,7 @@ compare_candidate_frame_duration_limit(archive: bytes | bytearray, limits: Ostfp
 
 **戻り値 / Returns** `str`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1819) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L431)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1832) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L431)
 
 ## compare_candidate_source_duration_limit
 
@@ -535,7 +535,7 @@ compare_candidate_source_duration_limit(score: bytes | bytearray, offer: bytes |
 
 **戻り値 / Returns** `str`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1799) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L385)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1812) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L385)
 
 ## compare_draft_visit_duration_limit
 
@@ -555,7 +555,7 @@ compare_draft_visit_duration_limit(score: bytes | bytearray, offer: bytes | byte
 
 **戻り値 / Returns** `str`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1837) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L388)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1850) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L388)
 
 ## correlate_generation_candidate
 
@@ -575,7 +575,7 @@ correlate_generation_candidate(candidate: GenerationCandidateBinding, job: Gener
 
 **戻り値 / Returns** `GenerationCandidateCorrelation`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2266) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_generation_exchange.py#L51)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2279) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_generation_exchange.py#L51)
 
 ## correlate_generation_offer
 
@@ -595,7 +595,7 @@ correlate_generation_offer(discovery: GenerationCapabilities, submit: Generation
 
 **戻り値 / Returns** `GenerationOfferCorrelation`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1710) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_generation_exchange.py#L42)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1723) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_generation_exchange.py#L42)
 
 ## create_generation_exchange_ai_adapter
 
@@ -841,7 +841,7 @@ GenerationCancellationReply
 
 **この型を使う操作 / Used by** [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2180)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2193)
 
 ## GenerationCandidateBinding
 
@@ -902,7 +902,7 @@ GenerationCandidateCorrelation
 
 **この型を使う操作 / Used by** [correlate_generation_candidate](generation.md#correlate_generation_candidate)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2260)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2273)
 
 ## GenerationCandidateDiagnostic
 
@@ -930,7 +930,7 @@ GenerationCandidateDiagnostic
 
 **この型を使う操作 / Used by** [validate_generation_candidate](generation.md#validate_generation_candidate)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1362)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1375)
 
 ## GenerationCapabilities
 
@@ -955,7 +955,7 @@ GenerationCapabilities
 
 **この型を使う操作 / Used by** [correlate_generation_offer](generation.md#correlate_generation_offer) · [inspect_generation_capabilities](generation.md#inspect_generation_capabilities)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1618)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1631)
 
 ## GenerationClientJob
 
@@ -978,7 +978,7 @@ GenerationClientJob
 
 **この型を使う操作 / Used by** [inspect_generation_client_job](generation.md#inspect_generation_client_job)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2412)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2425)
 
 ## GenerationDiagnosticNotice
 
@@ -1005,7 +1005,7 @@ GenerationDiagnosticNotice
 
 **この型を使う操作 / Used by** [inspect_generation_diagnostic](generation.md#inspect_generation_diagnostic)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2360)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2373)
 
 ## GenerationJobHistory
 
@@ -1030,7 +1030,7 @@ GenerationJobHistory
 
 **この型を使う操作 / Used by** [inspect_generation_job_history](generation.md#inspect_generation_job_history)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2293)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2306)
 
 ## GenerationJobProgress
 
@@ -1053,7 +1053,7 @@ GenerationJobProgress
 | `total_units: int` | — |
 | `unit: str` | — |
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1415)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1428)
 
 ## GenerationJobSnapshot
 
@@ -1083,7 +1083,7 @@ GenerationJobSnapshot
 
 **この型を使う操作 / Used by** [correlate_generation_candidate](generation.md#correlate_generation_candidate) · [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply) · [inspect_generation_client_job](generation.md#inspect_generation_client_job) · [inspect_generation_job_history](generation.md#inspect_generation_job_history) · [inspect_generation_job_state](generation.md#inspect_generation_job_state)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1423)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1436)
 
 ## GenerationJobUpdate
 
@@ -1107,7 +1107,7 @@ GenerationJobUpdate
 
 **この型を使う操作 / Used by** [inspect_generation_job_state](generation.md#inspect_generation_job_state)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1443)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1456)
 
 ## GenerationOfferCorrelation
 
@@ -1133,7 +1133,7 @@ GenerationOfferCorrelation
 
 **この型を使う操作 / Used by** [correlate_generation_offer](generation.md#correlate_generation_offer)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1633)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1646)
 
 ## GenerationProjectArtifactInspection
 
@@ -1182,7 +1182,7 @@ GenerationProviderCandidateResult
 
 **この型を使う操作 / Used by** [commit_generation_provider_candidate](generation.md#commit_generation_provider_candidate)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2617)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2630)
 
 ## GenerationProviderCheckpoint
 
@@ -1205,7 +1205,7 @@ GenerationProviderCheckpoint
 
 **この型を使う操作 / Used by** [restore_generation_provider_checkpoint](generation.md#restore_generation_provider_checkpoint)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2440)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2453)
 
 ## GenerationProviderJob
 
@@ -1230,7 +1230,7 @@ GenerationProviderJob
 
 **この型を使う操作 / Used by** [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2432)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2445)
 
 ## GenerationProviderJobStateResult
 
@@ -1255,7 +1255,7 @@ GenerationProviderJobStateResult
 
 **この型を使う操作 / Used by** [commit_generation_provider_job_state](generation.md#commit_generation_provider_job_state)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2774)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2787)
 
 ## GenerationProviderSubmitResult
 
@@ -1280,7 +1280,7 @@ GenerationProviderSubmitResult
 
 **この型を使う操作 / Used by** [commit_generation_provider_submit](generation.md#commit_generation_provider_submit) · [respond_generation_provider_job](generation.md#respond_generation_provider_job)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2556)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2569)
 
 ## GenerationStatusReply
 
@@ -1306,7 +1306,7 @@ GenerationStatusReply
 
 **この型を使う操作 / Used by** [inspect_generation_status_reply](generation.md#inspect_generation_status_reply)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2222)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2235)
 
 ## GenerationSubmission
 
@@ -1330,7 +1330,7 @@ GenerationSubmission
 
 **この型を使う操作 / Used by** [inspect_generation_submission](generation.md#inspect_generation_submission)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1436)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1449)
 
 ## GenerationSubmissionDecision
 
@@ -1352,7 +1352,7 @@ GenerationSubmissionDecision
 | `job_id: str \| None` | — |
 | `code: str \| None` | — |
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1460)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1473)
 
 ## GenerationSubmissionLedger
 
@@ -1385,7 +1385,7 @@ GenerationSubmissionLedger
 
 **この型を使う操作 / Used by** [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1466) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1479) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts)
 
 ## GenerationSubmitBinding
 
@@ -1510,7 +1510,7 @@ inspect_generation_cancellation_reply(cancel_request: bytes | bytearray, reply: 
 
 **戻り値 / Returns** `GenerationCancellationReply`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2188) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_generation_exchange.py#L129)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2201) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_generation_exchange.py#L129)
 
 ## inspect_generation_candidate_binding
 
@@ -1530,7 +1530,7 @@ inspect_generation_candidate_binding(message: bytes | bytearray, max_message_byt
 
 **戻り値 / Returns** `GenerationCandidateBinding`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1306) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_generation_exchange.py#L46)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1319) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_generation_exchange.py#L46)
 
 ## inspect_generation_capabilities
 
@@ -1550,7 +1550,7 @@ inspect_generation_capabilities(request: bytes | bytearray, reply: bytes | bytea
 
 **戻り値 / Returns** `GenerationCapabilities`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1675) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_generation_exchange.py#L41)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1688) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_generation_exchange.py#L41)
 
 ## inspect_generation_client_job
 
@@ -1570,7 +1570,7 @@ inspect_generation_client_job(submit: GenerationSubmitBinding, snapshots: tuple[
 
 **戻り値 / Returns** `GenerationClientJob`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2417) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_generation_exchange.py#L54)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2430) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_generation_exchange.py#L54)
 
 ## inspect_generation_diagnostic
 
@@ -1590,7 +1590,7 @@ inspect_generation_diagnostic(message: bytes | bytearray, max_message_bytes: int
 
 **戻り値 / Returns** `GenerationDiagnosticNotice`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2369) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2382) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts)
 
 ## inspect_generation_job_history
 
@@ -1610,7 +1610,7 @@ inspect_generation_job_history(submit: GenerationSubmitBinding, snapshots: tuple
 
 **戻り値 / Returns** `GenerationJobHistory`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2300) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_generation_exchange.py#L140)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2313) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_generation_exchange.py#L140)
 
 ## inspect_generation_job_state
 
@@ -1630,7 +1630,7 @@ inspect_generation_job_state(message: bytes | bytearray, max_message_bytes: int,
 
 **戻り値 / Returns** `GenerationJobUpdate`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2129) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_generation_exchange.py#L52)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2142) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_generation_exchange.py#L52)
 
 ## inspect_generation_project_artifact
 
@@ -1670,7 +1670,7 @@ inspect_generation_status_reply(status_request: bytes | bytearray, reply: bytes 
 
 **戻り値 / Returns** `GenerationStatusReply`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2230) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_generation_exchange.py#L116)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2243) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_generation_exchange.py#L116)
 
 ## inspect_generation_submission
 
@@ -1690,7 +1690,7 @@ inspect_generation_submission(message: bytes | bytearray, max_message_bytes: int
 
 **戻り値 / Returns** `GenerationSubmission`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2096) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_generation_exchange.py#L35)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2109) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_generation_exchange.py#L35)
 
 ## inspect_generation_submit_binding
 
@@ -1792,7 +1792,7 @@ read_generation_provider_submission(storage: EfficientCheckpointStorage, storage
 
 **戻り値 / Returns** `ByteSequence | None`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2829) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/generation_ai.py#L79)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2842) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/generation_ai.py#L79)
 
 ## respond_generation_provider_job
 
@@ -1812,7 +1812,7 @@ respond_generation_provider_job(storage: EfficientCheckpointStorage, storage_key
 
 **戻り値 / Returns** `GenerationProviderSubmitResult`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2691) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/generation_ai.py#L63)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2704) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/generation_ai.py#L63)
 
 ## restore_generation_provider_checkpoint
 
@@ -1832,7 +1832,7 @@ restore_generation_provider_checkpoint(service_namespace: str, source: bytes | b
 
 **戻り値 / Returns** `GenerationProviderCheckpoint`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2451) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/generation_ai.py#L150)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2464) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/generation_ai.py#L150)
 
 ## save_generation_provider_checkpoint
 
@@ -1852,7 +1852,7 @@ save_generation_provider_checkpoint(storage: EfficientCheckpointStorage, storage
 
 **戻り値 / Returns** `EfficientCheckpointWrite`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2499) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/generation_ai.py#L154)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2512) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/generation_ai.py#L154)
 
 ## validate_baseline_active_generation_context
 
@@ -1892,7 +1892,7 @@ validate_generation_candidate(binding: GenerationCandidateBinding) -> tuple[Gene
 
 **戻り値 / Returns** `tuple[GenerationCandidateDiagnostic, ...]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1372) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_generation_exchange.py#L50)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1385) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_generation_exchange.py#L50)
 
 ## verify_draft_candidate_render_replacement
 

@@ -623,9 +623,22 @@ def _inspect_pcm_wave(data: ByteSequence) -> tuple[int, int, int, int, int] | No
                 return None
             encoding, channels, rate, byte_rate, alignment, bits = unpack("<HHIIHH", data.copy_range(start, 16, 16))
             if (
-                encoding != 1 or channels not in (1, 2) or not rate or bits not in (8, 16, 24, 32)
+                channels not in (1, 2) or not rate or bits not in (8, 16, 24, 32)
                 or alignment != channels * bits // 8 or byte_rate != rate * alignment
             ):
+                return None
+            if encoding == 0xFFFE:
+                if size < 40:
+                    return None
+                extension_size, valid_bits, mask, subtype = unpack(
+                    "<HHI16s", data.copy_range(start + 16, 24, 24)
+                )
+                # KSDATAFORMAT_SUBTYPE_PCM in RIFF's GUID byte order.
+                if (not 22 <= extension_size <= size - 18 or valid_bits != bits
+                        or subtype != bytes.fromhex("0100000000001000800000aa00389b71")
+                        or (mask and mask.bit_count() != channels)):
+                    return None
+            elif encoding != 1:
                 return None
             format_ = channels, rate, alignment, bits
         elif kind == b"data":

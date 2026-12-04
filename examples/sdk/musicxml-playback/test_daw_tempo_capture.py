@@ -461,6 +461,27 @@ class DawTempoCaptureTest(unittest.TestCase):
         self.assertEqual(diagnostic["code"], "capture-files-missing")
         self.assertEqual(diagnostic["missingFiles"], ["saved-recording.wav", "undo.ostfp"])
 
+    def test_extensible_pcm_is_verified_without_rewriting_the_capture(self):
+        path = self.folder / "seed-recording.wav"
+        original = path.read_bytes()
+        extension = struct.pack("<HHI", 22, 16, 4) + bytes.fromhex("0100000000001000800000aa00389b71")
+        extended = (original[:4] + struct.pack("<I", len(original) - 8 + len(extension))
+                    + original[8:16] + struct.pack("<IH", 40, 0xFFFE)
+                    + original[22:36] + extension + original[36:])
+        path.write_bytes(extended)
+        channel = verify_capture(self.folder)["stages"]["seed"]["channels"]["recording"]
+        self.assertEqual(channel["peakPcmError"], 0)
+        self.assertEqual(channel["sha256"], digest(extended))
+        self.assertEqual(path.read_bytes(), extended)
+
+        for offset, value in ((36, 23), (38, 12), (40, 3), (44, 3)):
+            with self.subTest(offset=offset):
+                damaged = bytearray(extended)
+                damaged[offset] = value
+                with self.assertRaises(CaptureDiagnostic) as rejection:
+                    read_pcm(bytes(damaged), path.name, CAPTURE_FRAMES)
+                self.assertEqual(rejection.exception.code, "wav-invalid")
+
     def test_machine_diagnostic_locates_malformed_capture_json(self):
         path = self.folder / "capture.json"
         path.write_bytes(b"{\n  ]}")

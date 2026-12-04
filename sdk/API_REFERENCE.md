@@ -1110,7 +1110,7 @@ The result's `measurementConsistency` checks the observation's matching metric s
 
 `recomputeImplementationObservationPcm` / `recompute_implementation_observation_pcm`
 
-Pass the binding verification arguments and a positive frame budget. Supply each complete format-1 RIFF/WAVE file and declare its signed 16- or packed 24-bit little-endian decoder. Both operands may use different bit depths. Compare equal numbers of frames at matching sample rates and channel counts. A shared criterion window or two explicit frame selectors can limit the comparison.
+Pass the binding verification arguments and a positive frame budget. Supply each complete RIFF/WAVE file and declare its signed 16- or packed 24-bit little-endian decoder. Standard PCM and WAVE_FORMAT_EXTENSIBLE with the integer PCM subtype and equal valid and container bit depths are supported. Both operands may use different bit depths. Compare equal numbers of frames at matching sample rates and channel counts. A shared criterion window or two explicit frame selectors can limit the comparison.
 
 `wave-pcm-comparison` · `decodedAudio.decoderDescription` · `pcmWaveS16leDecoder` / `PCM_WAVE_S16LE_DECODER` · `pcmWaveS24leDecoder` / `PCM_WAVE_S24LE_DECODER`
 

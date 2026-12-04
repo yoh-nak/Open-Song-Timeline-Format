@@ -56,7 +56,7 @@ python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify tempo-di
 
 Este caso finaliza con el código 2 y escribe un solo objeto JSON en la salida de errores. Sus campos identifican la revisión de deshacer rechazada. Compare `expected` y `observed` antes de volver a ejecutar el adaptador.
 
-El verificador espera PCM RIFF/WAVE con etiqueta de formato 1. Comprueba tanto la estructura WAV como las muestras. Una tasa de bytes incorrecta, un bloque de datos duplicado o bytes fuera del contenedor RIFF generan el siguiente diagnóstico, aunque las muestras coincidan.
+El verificador acepta PCM mono de 16 bits con una cabecera WAV estándar o una cabecera WAVE_FORMAT_EXTENSIBLE que declare PCM entero y 16 bits válidos. Comprueba tanto la estructura como las muestras. Una tasa de bytes incorrecta, un bloque de datos duplicado o bytes fuera del contenedor RIFF generan el siguiente diagnóstico, aunque las muestras coincidan.
 
 ```text
 wav-invalid

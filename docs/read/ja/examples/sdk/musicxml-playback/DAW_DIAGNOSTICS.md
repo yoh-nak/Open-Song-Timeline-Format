@@ -56,7 +56,7 @@ python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify tempo-di
 
 この例は終了コード2を返し、標準エラーにJSONオブジェクトを1つ出力します。拒否されたUndoが使った改訂番号を確認できます。まず `expected` そして、 `observed` を比較してから、アダプターを再実行します。
 
-検証ツールはフォーマットタグ1のPCM RIFF/WAVEを扱い、サンプル値とWAVの構造を照合します。サンプル値が一致していても、バイトレートが不正、データチャンクが重複、またはRIFFコンテナの外に余分なバイトがある場合は、次のエラーを返します。
+検証ツールはモノラル16ビットPCMを読みます。標準WAVヘッダーと、整数PCMのサブタイプで有効ビット数が16のWAVE_FORMAT_EXTENSIBLEヘッダーに対応します。サンプル値とWAVの構造を照合するため、サンプル値が一致していても、バイトレートの不整合、データチャンクの重複、RIFFコンテナ外の余分なバイトは次のエラーになります。
 
 ```text
 wav-invalid

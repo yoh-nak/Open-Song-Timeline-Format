@@ -56,7 +56,7 @@ python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify tempo-di
 
 此用例以状态码 2 退出，并向标准错误输出写入一个 JSON 对象。字段会指明被拒绝的撤销修订。请先比较 `expected` 和 `observed` ，再重新运行适配器。
 
-验证工具要求格式标记为 1 的 PCM RIFF/WAVE，并同时检查 WAV 结构和采样值。即使采样值完全一致，字节率错误、数据块重复或 RIFF 容器外有多余字节都会返回以下诊断。
+验证工具接受单声道 16 位 PCM，可使用标准 WAV 文件头，也可使用声明整数 PCM 子类型且有效位深为 16 的 WAVE_FORMAT_EXTENSIBLE 文件头。验证同时检查 WAV 结构和采样值。即使采样值相同，字节率错误、数据块重复或 RIFF 容器外有多余字节也会返回以下错误。
 
 ```text
 wav-invalid

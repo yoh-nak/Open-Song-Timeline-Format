@@ -6049,3 +6049,22 @@ test("external session compares large artifacts without copying entire buffers",
     session.close();
   }
 });
+
+test("inspects full-width extensible integer PCM and rejects incompatible descriptors", async () => {
+  const { inspectPcmWave } = await importSdk("generation_exchange.js");
+  const stereoPcm24 = Buffer.from(
+    "524946464200000057415645666d742028000000feff020080bb0000006504000600180016001800" +
+    "030000000100000000001000800000aa00389b716461746106000000010000ffff7f", "hex",
+  );
+  const inspect = (bytes) => inspectPcmWave(sdk.ByteSequence.capture(bytes, bytes.length));
+  const expected = { channels: 2, sampleRate: 48000, alignment: 6, bits: 24, frameCount: 1, dataOffset: 68 };
+  assert.deepEqual(inspect(stereoPcm24), expected);
+  for (const [offset, value] of [[36, 23], [38, 20], [40, 1], [44, 3]]) {
+    const rejected = Buffer.from(stereoPcm24);
+    rejected[offset] = value;
+    assert.equal(inspect(rejected), undefined, `changed byte at ${offset}`);
+  }
+  const unassigned = Buffer.from(stereoPcm24);
+  unassigned.writeUInt32LE(0, 40);
+  assert.deepEqual(inspect(unassigned), expected);
+});

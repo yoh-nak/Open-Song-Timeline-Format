@@ -178,25 +178,32 @@ def read_capture_json(path, limit):
 
 def read_pcm(data, name, count, rate=RATE, **context):
     expected = {"sampleRateHz": rate, "channels": 1, "bitsPerSample": 16, "frameCount": count}
+    def require_format(actual_rate, channels, bits, frames):
+        observed = {"sampleRateHz": actual_rate, "channels": channels, "bitsPerSample": bits, "frameCount": frames}
+        if observed != expected:
+            fields = [key for key in expected if expected[key] != observed[key]]
+            differences = ", ".join(f"{key} {observed[key]} (expected {expected[key]})" for key in fields)
+            raise CaptureDiagnostic("wav-format-mismatch", f"{name}: {differences}", wavPath=name,
+                                    expected=expected, observed=observed, mismatchedFields=fields, **context)
+
+    decoded = _inspect_pcm_wave(ByteSequence.capture(data, len(data)))
+    if decoded is not None:
+        frames, channels, actual_rate, bits, offset = decoded
+        require_format(actual_rate, channels, bits, frames)
+        return struct.unpack_from(f"<{count}h", data, offset)
+
+    # Preserve the more specific metadata and short-PCM diagnostics when the
+    # complete file does not pass the SDK's structural check.
     try:
         with open_wave(BytesIO(data), "rb") as wav:
-            observed = {"sampleRateHz": wav.getframerate(), "channels": wav.getnchannels(),
-                        "bitsPerSample": wav.getsampwidth() * 8, "frameCount": wav.getnframes()}
-            if observed != expected:
-                fields = [key for key in expected if expected[key] != observed[key]]
-                differences = ", ".join(f"{key} {observed[key]} (expected {expected[key]})" for key in fields)
-                raise CaptureDiagnostic("wav-format-mismatch", f"{name}: {differences}", wavPath=name,
-                                        expected=expected, observed=observed, mismatchedFields=fields, **context)
+            require_format(wav.getframerate(), wav.getnchannels(), wav.getsampwidth() * 8, wav.getnframes())
             samples = wav.readframes(count)
     except (WaveError, EOFError) as error:
         raise CaptureDiagnostic("wav-invalid", f"{name}: invalid PCM WAVE: {error}", wavPath=name, **context) from error
     if len(samples) != count * 2:
         raise CaptureDiagnostic("wav-truncated", f"{name}: truncated PCM", wavPath=name,
                                 expectedPcmBytes=count * 2, observedPcmBytes=len(samples), **context)
-    if _inspect_pcm_wave(ByteSequence.capture(data, len(data))) is None:
-        raise CaptureDiagnostic("wav-invalid", f"{name}: invalid integer PCM RIFF/WAVE structure", wavPath=name,
-                                **context)
-    return struct.unpack(f"<{count}h", samples)
+    raise CaptureDiagnostic("wav-invalid", f"{name}: invalid integer PCM RIFF/WAVE structure", wavPath=name, **context)
 
 
 def json_member(project, path):

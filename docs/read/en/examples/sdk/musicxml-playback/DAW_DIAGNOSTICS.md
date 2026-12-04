@@ -53,7 +53,7 @@ python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify tempo-di
 
 This case exits with status 2 and writes a single JSON object to standard error. The fields identify the rejected Undo revision. Compare `expected` and `observed` before rerunning the adapter.
 
-The capture verifier expects format-1 PCM RIFF/WAVE. It checks the WAV structure as well as the samples. An incorrect byte rate, a duplicate data chunk or bytes outside the RIFF container each produce the following diagnostic, even when the samples are identical.
+The capture verifier accepts mono 16-bit PCM in a standard WAV header or a WAVE_FORMAT_EXTENSIBLE header with the integer PCM subtype and 16 valid bits. It checks the WAV structure as well as the samples. An incorrect byte rate, a duplicate data chunk or bytes outside the RIFF container each produce the following diagnostic, even when the samples are identical.
 
 ```text
 wav-invalid
