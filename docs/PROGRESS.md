@@ -6,7 +6,9 @@
 
 developのd33374d0から、ローカルJSONの `describe_stereo_join` と `joinStereo`、MCPの `portable_dsp_wav_join_stereo` を追加した。Windowsの独立CTestとMCPのstdio試験では、どちらの入力も指定した音声フォルダー内に収まること、不一致と上書きを拒否することを確認した。左右を取り出して再結合すると元のステレオPCMと一致した。4言語のガイドに呼び出し例を追加し、左右配置の図を引き継いだ。 [ステレオの組み立て](../sdk/portable-dsp/README.md#join-two-mono-wav-files-as-stereo)
 
-次はUbuntuでアダプターを確認し、左右の取り出しから再結合までを再現できる手順をガイドに追加する。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントとの接続は未検証。正式リリースは保留。
+f946352bのUbuntu CIで独立CTestとMCPのstdio試験が通過した。Windowsでは4言語のJSON例を直接実行した。別途ローカルJSONでも4,103フレームを左右に分けて再結合し、参照PCMと一致した。結果は `artifacts/wav-stereo-join-reference-oc47vdrm/round-trip-qbbqdmqx/report.json` に記録した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47279567967/job/144861562380)
+
+次は `sdk/portable-dsp/README.md` に左右の取り出しから再結合、PCMの照合までを再現できるMCP手順を追加する。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントとの接続は未検証。正式リリースは保留。
 
 ## 独立CLIでモノラルWAV 2本をステレオに組み立てる
 
