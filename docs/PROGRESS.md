@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 極性補正から区間別の比較とモノラル化をつなぐ
+
+developのd8c72584から、MCPの極性反転で返るファイル名を区間別比較とモノラル化に直接渡す例を更新した。Windowsの独立MCP試験と4言語の掲載例で、先頭2フレームは類似度が−1から1に変わり、無音の末尾は前後ともnullになった。補正前のモノラル出力 `[0,0,0]`、補正後の `[8192,-4096,0]` と、両ステレオWAVの保持を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#verify-a-polarity-correction-before-mixing-to-mono)
+
+次はUbuntuで連携試験を確認し、`sdk/portable-dsp/examples/standalone/wav_preview.py` の対応区間に加工前後のMid/Side RMSと符号付き差分を追加する。既存のWindows WAV検査で、冒頭2フレームは無音、以後のサンプルは加工前 `[(8192,8192),(-8192,-8192),(8192,0),(0,8192),(0,0)]`、加工後 `[(8192,-8192),(-8192,8192),(16384,0),(0,0),(32767,-32768)]` を使った。開始2、長さ5、区間幅2で各区間のMid/Sideが加工前 `[(0.25,0),(0.125,0.125),(0,0)]`、加工後 `[(0,0.25),(0.25/√2,0.25/√2),(1/65536,65535/65536)]` に一致した。外部AIクライアントとの接続は未検証。正式リリースは保留。
+
 ## 対応する区間ごとに左右チャンネルの類似度を比較する
 
 developの66fec18dから、スタンドアロンの比較JSON、ローカルJSON、stdio MCPに、加工前後それぞれの左右チャンネルの類似度と符号付き差分を追加した。WindowsでWAV試験、独立MCP試験、4言語の掲載例を実行した。類似度1から−1への変化、内積ゼロ、片側無音、モノラル、末尾の1フレームを照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-stereo-similarity-across-aligned-windows)

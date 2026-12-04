@@ -1229,25 +1229,28 @@ El ejemplo copia la misma señal en ambos canales e invierte deliberadamente el 
 import struct
 import wave
 
-with wave.open("opposed-pair.wav", "wb") as output:
+with open("opposed-pair.wav", "xb") as file, wave.open(file, "wb") as output:
     output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
     output.writeframes(struct.pack("<6h", 8192, -8192, -4096, 4096, 0, 0))
 ```
 
-Mediante la conexión MCP local, inspecciona el original, invierte explícitamente el canal derecho e inspecciona el archivo resultante. Usa el nombre devuelto también como fuente de la mezcla mono corregida.
+Invierte explícitamente el canal derecho mediante MCP y compara los WAV original y corregido en ventanas de dos tramas. Usa artifact.name, devuelto por la inversión, como after de la comparación y como fuente de la mezcla mono corregida.
 
 ```json
-{"name":"portable_dsp_wav_inspect","arguments":{"source":"opposed-pair.wav","includeStereoSimilarity":true}}
 {"name":"portable_dsp_wav_invert_polarity","arguments":{"source":"opposed-pair.wav","destination":"aligned-pair.wav","sourceChannel":"right"}}
-{"name":"portable_dsp_wav_inspect","arguments":{"source":"aligned-pair.wav","includeStereoSimilarity":true}}
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"opposed-pair.wav","after":"aligned-pair.wav","framesPerWindow":2,"includeStereoWindowSimilarity":true}}
 {"name":"portable_dsp_wav_downmix","arguments":{"source":"opposed-pair.wav","destination":"opposed-mono.wav"}}
 {"name":"portable_dsp_wav_downmix","arguments":{"source":"aligned-pair.wav","destination":"aligned-mono.wav"}}
 ```
 
 ```text
-Source WAV          stereoSimilarity   Mono WAV            PCM16 samples
-opposed-pair.wav           -1          opposed-mono.wav    [0, 0, 0]
-aligned-pair.wav            1          aligned-mono.wav    [8192, -4096, 0]
+File frames    Similarity before    Similarity after    Delta
+0–1                    -1                    1             2
+2                     null                 null          null
+
+Source WAV          Mono WAV            PCM16 samples
+opposed-pair.wav    opposed-mono.wav    [0, 0, 0]
+aligned-pair.wav    aligned-mono.wav    [8192, -4096, 0]
 ```
 
 <a id="measure-mid-and-side-rms-in-a-wav"></a>

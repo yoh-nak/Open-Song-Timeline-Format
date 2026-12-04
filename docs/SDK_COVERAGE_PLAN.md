@@ -433,7 +433,7 @@ MCPの例では、検査で得た位置の前後をファイル範囲内に収�
 
 MCPの連携例では、半刻みのMid RMSとモノラル書き出し後のRMSを比較できる。WindowsでPCMの丸めとRMSを照合し、4言語の例を実行した。 [書き出し前後の比較](../sdk/portable-dsp/README.md#compare-mid-with-the-written-mono-wav)
 
-MCPで左右を測定し、指定したチャンネルを反転してモノラル化すると、補正前後の測定値と出力PCMを比較できる。Windowsで独立試験と4言語の掲載例を実行した。 [極性補正の例](../sdk/portable-dsp/README.md#verify-a-polarity-correction-before-mixing-to-mono)
+MCPで指定チャンネルを反転し、同じ区間の加工前後の類似度とモノラル出力を比較できる。Windowsの独立MCP試験と4言語の掲載例で、先頭区間の差分2、末尾の無音、両モノラル出力のPCMを照合した。 [極性補正の例](../sdk/portable-dsp/README.md#verify-a-polarity-correction-before-mixing-to-mono)
 
 ゲイン処理をWAV検査で挟むMCP例は、出力でPCM16端点にある3サンプルと、ゲイン処理で実際にクリップした2サンプルを照合する。Windowsで4言語の掲載例を実行した。 [ゲイン処理前後の検査](../sdk/portable-dsp/README.md#inspect-before-and-after-applying-gain)
 

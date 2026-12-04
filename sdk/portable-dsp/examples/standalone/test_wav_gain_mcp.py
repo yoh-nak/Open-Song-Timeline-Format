@@ -521,7 +521,7 @@ async def check_protocol(executable, directory):
             process, directory, tools["portable_dsp_wav_invert_polarity"], tools["portable_dsp_wav_downmix"],
         )
         await check_stereo_correction(
-            process, directory, inspection, tools["portable_dsp_wav_invert_polarity"], tools["portable_dsp_wav_downmix"],
+            process, directory, compare_tool, tools["portable_dsp_wav_invert_polarity"], tools["portable_dsp_wav_downmix"],
         )
         await check_mid_rms_after_downmix(process, directory, inspection, tools["portable_dsp_wav_downmix"])
         await check_peak_excerpt(process, directory, inspection, extraction)
@@ -1092,7 +1092,7 @@ async def check_polarity_cancellation(process, directory, invert_tool, downmix_t
     assert source.read_bytes() == original
 
 
-async def check_stereo_correction(process, directory, inspect_tool, invert_tool, downmix_tool):
+async def check_stereo_correction(process, directory, compare_tool, invert_tool, downmix_tool):
     source = directory / "opposed-pair.wav"
     with wave.open(str(source), "wb") as audio:
         audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
@@ -1106,13 +1106,17 @@ async def check_stereo_correction(process, directory, inspect_tool, invert_tool,
         Draft202012Validator(tool["outputSchema"]).validate(result)
         return result
 
-    before = await call(inspect_tool, 78, source=source.name, includeStereoSimilarity=True)
-    assert before["stereoSimilarity"] == -1
     correction = await call(invert_tool, 79, source=source.name, destination="aligned-pair.wav", sourceChannel="right")
     assert correction["audioResult"]["saturatedSamples"] == 0
     aligned = correction["artifact"]["name"]
-    after = await call(inspect_tool, 80, source=aligned, includeStereoSimilarity=True)
-    assert after == before | {"stereoSimilarity": 1}
+    aligned_path = directory / aligned
+    aligned_bytes = aligned_path.read_bytes()
+    compared = await call(compare_tool, 80, before=source.name, after=aligned,
+                          framesPerWindow=2, includeStereoWindowSimilarity=True)
+    windows = compared["windows"]
+    assert [(w["startFrame"], w["frames"]) for w in windows] == [(0, 2), (2, 1)]
+    assert [(w["beforeStereoSimilarity"], w["afterStereoSimilarity"], w["stereoSimilarityDelta"])
+            for w in windows] == [(-1, 1, 2), (None, None, None)]
     for request_id, name, destination, samples in (
         (81, source.name, "opposed-mono.wav", (0, 0, 0)),
         (82, aligned, "aligned-mono.wav", (8192, -4096, 0)),
@@ -1122,7 +1126,7 @@ async def check_stereo_correction(process, directory, inspect_tool, invert_tool,
         with wave.open(str(directory / mixed["artifact"]["name"]), "rb") as audio:
             assert audio.getparams()[:4] == (1, 2, 48000, len(samples))
             assert audio.readframes(len(samples)) == struct.pack("<3h", *samples)
-    assert source.read_bytes() == original
+    assert source.read_bytes() == original and aligned_path.read_bytes() == aligned_bytes
 
 
 async def check_mid_rms_after_downmix(process, directory, inspection, downmix):

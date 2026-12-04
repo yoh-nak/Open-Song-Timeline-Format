@@ -1229,25 +1229,28 @@ Mono preview, PCM16          [0, 0]
 import struct
 import wave
 
-with wave.open("opposed-pair.wav", "wb") as output:
+with open("opposed-pair.wav", "xb") as file, wave.open(file, "wb") as output:
     output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
     output.writeframes(struct.pack("<6h", 8192, -8192, -4096, 4096, 0, 0))
 ```
 
-ローカルMCPで原本を検査し、右チャンネルを指定して反転してから、生成されたWAVを検査します。補正後のモノラル化にも、反転処理が返したファイル名を使います。
+MCPで右チャンネルを指定して反転し、元のWAVと補正後のWAVを2フレームずつ比較します。反転処理で返る artifact.name を、比較の after と補正後のモノラル化の入力に使います。
 
 ```json
-{"name":"portable_dsp_wav_inspect","arguments":{"source":"opposed-pair.wav","includeStereoSimilarity":true}}
 {"name":"portable_dsp_wav_invert_polarity","arguments":{"source":"opposed-pair.wav","destination":"aligned-pair.wav","sourceChannel":"right"}}
-{"name":"portable_dsp_wav_inspect","arguments":{"source":"aligned-pair.wav","includeStereoSimilarity":true}}
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"opposed-pair.wav","after":"aligned-pair.wav","framesPerWindow":2,"includeStereoWindowSimilarity":true}}
 {"name":"portable_dsp_wav_downmix","arguments":{"source":"opposed-pair.wav","destination":"opposed-mono.wav"}}
 {"name":"portable_dsp_wav_downmix","arguments":{"source":"aligned-pair.wav","destination":"aligned-mono.wav"}}
 ```
 
 ```text
-Source WAV          stereoSimilarity   Mono WAV            PCM16 samples
-opposed-pair.wav           -1          opposed-mono.wav    [0, 0, 0]
-aligned-pair.wav            1          aligned-mono.wav    [8192, -4096, 0]
+File frames    Similarity before    Similarity after    Delta
+0–1                    -1                    1             2
+2                     null                 null          null
+
+Source WAV          Mono WAV            PCM16 samples
+opposed-pair.wav    opposed-mono.wav    [0, 0, 0]
+aligned-pair.wav    aligned-mono.wav    [8192, -4096, 0]
 ```
 
 <a id="measure-mid-and-side-rms-in-a-wav"></a>
