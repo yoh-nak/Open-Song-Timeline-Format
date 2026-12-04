@@ -30,5 +30,12 @@ int main() {
         block != std::array<float, 4>{0.0f, 0.0f, 0.5f, -0.5f} || gain != 2.0f) {
         return 5;
     }
+    portable_dsp::GainSmoother smoother;
+    std::array<float, 4> fade{1.0f, -1.0f, 1.0f, -1.0f};
+    const portable_dsp::GainRampEvent fade_out{0, 0.0f, 2};
+    if (!smoother.process(fade.data(), 2, 2, &fade_out, 1) ||
+        fade != std::array<float, 4>{0.5f, -0.5f, 0.0f, 0.0f}) {
+        return 6;
+    }
     return 0;
 }

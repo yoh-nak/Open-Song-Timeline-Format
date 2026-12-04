@@ -28,4 +28,39 @@ struct GainEvent {
 bool process_gain_events(float* interleaved, std::size_t frames, std::size_t channels,
                          const GainEvent* events, std::size_t event_count, float& linear_gain) noexcept;
 
+struct GainRampEvent {
+    std::size_t frame_offset;
+    float linear_gain;
+    std::size_t ramp_frames;
+};
+
+// Linear-amplitude gain automation for one interleaved stream. Serialize all
+// calls to an instance. A new instance starts at unity gain.
+class GainSmoother final {
+public:
+    // Cancels a ramp and sets the gain used by the next frame. A non-finite
+    // value returns false and preserves the current state.
+    bool reset(float linear_gain = 1.0f) noexcept;
+
+    // Events use the same strictly increasing, block-relative offsets as
+    // process_gain_events. A zero-length ramp changes the gain immediately.
+    // For N ramp frames, the event frame advances 1/N of the way and the
+    // Nth frame applies the target. An event during a ramp starts from the
+    // gain applied on the previous frame. Ramp state crosses block boundaries.
+    // Invalid calls leave audio and state untouched. An empty block accepts
+    // no events and does not advance the ramp. The event array must not overlap
+    // audio. Supply finite samples and gains that keep output finite.
+    bool process(float* interleaved, std::size_t frames, std::size_t channels,
+                 const GainRampEvent* events, std::size_t event_count) noexcept;
+
+private:
+    void apply(float* interleaved, std::size_t frames, std::size_t channels) noexcept;
+
+    float current_{1.0f};
+    float origin_{1.0f};
+    float target_{1.0f};
+    std::size_t length_{};
+    std::size_t elapsed_{};
+};
+
 }  // namespace portable_dsp

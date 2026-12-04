@@ -60,6 +60,30 @@ Offsets are zero-based frame positions within the block. A change applies to all
 
 The function validates the whole event list before writing. A duplicate or out-of-range offset or a non-finite gain leaves the buffer and the gain state untouched. Empty blocks accept no events. Keep the event array, gain state and audio buffer in separate storage. The operation applies immediate steps without smoothing or allocation. Supply finite samples and gains that keep the output finite.
 
+## Ramp gain across block boundaries
+
+```cpp
+#include <portable_dsp/gain.hpp>
+
+portable_dsp::GainSmoother smoother;
+float stereo[] = {1.0f, -1.0f, 1.0f, -1.0f};
+const portable_dsp::GainRampEvent fade{0, 0.0f, 4};
+if (!smoother.process(stereo, 2, 2, &fade, 1)) {
+    return 1;
+}
+// The gain applied to these two frames is 0.75, then 0.5.
+// The same instance applies 0.25 and 0 to the next two frames.
+```
+
+```mermaid
+flowchart LR
+    A["1.0"] --> B["0.75 | 0.5"] --> C["0.25 | 0.0"]
+```
+
+A ramp moves from the previous frame's gain to its target in linear amplitude. The event frame takes the first step and the last ramp frame applies the target. A new event during a ramp starts from the gain used on the previous frame. Zero ramp frames apply the target immediately.
+
+Use one smoother per stream and keep it across blocks. Pass events at zero-based frame offsets in strictly increasing order. A boundary event goes at offset zero in the next block. Empty blocks leave the ramp unchanged. Reset cancels any ramp and sets the gain for the next frame. Processing allocates no memory and validates all events before writing.
+
 ## Delay a stream across blocks
 
 ```cpp

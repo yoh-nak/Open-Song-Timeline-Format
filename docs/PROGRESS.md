@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPでブロックをまたぐゲインのランプを処理
+
+developのc87343edから、`GainSmoother` はイベントのフレームから指定フレーム数で線形振幅のゲインを目標値まで変化させる。ブロック境界をまたいで状態を保持し、途中で目標値が変わると直前に適用したゲインから再開する。固定値を指定できるリセットも追加した。Windowsで、一括処理と分割処理の一致、割り込み、空ブロック、リセット、不正なイベントを含む呼び出しの状態保持を照合した。ライブラリの2テストとインストール済みライブラリを使う独立C++アプリのテストが通過した。4言語ガイドに例と図を追加した。プラグインホストでの接続と実時間性能は未検証。正式リリースは保留。 [ゲインのランプ](../sdk/portable-dsp/README.md#ramp-gain-across-block-boundaries)
+
 ## Portable DSPでフレーム単位のゲイン変更を処理
 
 developの3bf6e7b2から、`process_gain_events` がブロック内の指定フレームから全チャンネルのゲインを切り替える。境界のイベントは次のブロックのオフセット0に置く。ステレオ入力を一括処理した結果が、分割処理と次ブロックに引き継ぐゲインの両方で一致した。範囲外・重複・順序違反・非有限値を含むイベントは、音声とゲインの状態を書き換える前に拒否した。Windowsでライブラリの2テストとインストール済みライブラリを使う独立アプリが通過し、使い方と図を4言語で更新した。次は、ホスト側からブロック境界にゲインの変化を渡す実装と、スムージングの契約をそれぞれ検証する。正式リリースは保留。 [イベントAPI](../sdk/portable-dsp/README.md#change-gain-at-a-frame-within-a-block)

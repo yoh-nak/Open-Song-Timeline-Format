@@ -64,6 +64,31 @@ Los desplazamientos son posiciones de trama dentro del bloque y empiezan en cero
 
 La función valida todos los eventos antes de escribir. Un desplazamiento duplicado o fuera de rango, o una ganancia no finita, deja intactos el búfer y el estado de ganancia. Los bloques vacíos no admiten eventos. Use memoria separada para los eventos, el estado de ganancia y el búfer de audio. La ganancia cambia de forma inmediata, sin suavizado ni asignaciones. Proporcione muestras finitas y ganancias que mantengan finita la salida.
 
+<a id="ramp-gain-across-block-boundaries"></a>
+## Hacer una rampa de ganancia entre bloques
+
+```cpp
+#include <portable_dsp/gain.hpp>
+
+portable_dsp::GainSmoother smoother;
+float stereo[] = {1.0f, -1.0f, 1.0f, -1.0f};
+const portable_dsp::GainRampEvent fade{0, 0.0f, 4};
+if (!smoother.process(stereo, 2, 2, &fade, 1)) {
+    return 1;
+}
+// The gain applied to these two frames is 0.75, then 0.5.
+// The same instance applies 0.25 and 0 to the next two frames.
+```
+
+```mermaid
+flowchart LR
+    A["1.0"] --> B["0.75 | 0.5"] --> C["0.25 | 0.0"]
+```
+
+Una rampa cambia linealmente la amplitud desde la ganancia de la trama anterior hasta el valor objetivo. La trama del evento da el primer paso y la última trama de la rampa aplica el objetivo. Si llega otro evento durante una rampa, la nueva parte de la ganancia aplicada en la trama anterior. Una duración de cero tramas aplica el objetivo de inmediato.
+
+Use una instancia por flujo y consérvela entre bloques. Entregue los eventos en orden estrictamente creciente de desplazamiento de trama, empezando en cero. Un evento en el límite va al desplazamiento cero del siguiente bloque. Los bloques vacíos no avanzan la rampa. El reinicio cancela la rampa y fija la ganancia de la siguiente trama. El procesamiento no asigna memoria y valida todos los eventos antes de escribir.
+
 <a id="delay-a-stream-across-blocks"></a>
 ## Retardar un flujo a través de varios bloques
 

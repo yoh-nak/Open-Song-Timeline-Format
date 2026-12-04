@@ -49,6 +49,57 @@ int test_gain_events() {
     return 0;
 }
 
+int test_gain_ramps() {
+    using portable_dsp::GainRampEvent;
+    using portable_dsp::GainSmoother;
+    constexpr std::array<float, 12> input{1, -1, 1, -1, 1, -1, 1, -1, 1, -1, 1, -1};
+    constexpr std::array<float, 12> expected{1, -1, .75f, -.75f, .5f, -.5f, 1, -1, 1.5f, -1.5f, -.5f, .5f};
+    const std::array<GainRampEvent, 3> events{{{1, 0, 4}, {3, 1.5f, 2}, {5, -.5f, 0}}};
+    auto full = input;
+    auto split = input;
+    GainSmoother single;
+    GainSmoother partitioned;
+    if (!single.process(full.data(), 6, 2, events.data(), events.size()) || full != expected ||
+        !partitioned.process(split.data(), 2, 2, events.data(), 1)) {
+        return 9;
+    }
+    const auto before_rejection = split;
+    const std::array<GainRampEvent, 2> invalid{{{0, 2, 1}, {1, std::numeric_limits<float>::infinity(), 2}}};
+    if (partitioned.process(split.data() + 4, 2, 2, invalid.data(), invalid.size()) ||
+        partitioned.reset(std::numeric_limits<float>::quiet_NaN()) || split != before_rejection ||
+        !partitioned.process(nullptr, 0, 2, nullptr, 0) ||
+        !partitioned.process(split.data() + 4, 1, 2, nullptr, 0)) {
+        return 10;
+    }
+    const std::array<GainRampEvent, 2> last_block{{{0, 1.5f, 2}, {2, -.5f, 0}}};
+    if (!partitioned.process(split.data() + 6, 3, 2, last_block.data(), last_block.size()) || split != full) {
+        return 11;
+    }
+
+    // Carry an uninterrupted ramp into a later block and land exactly on the target.
+    const GainRampEvent close{0, 0, 3};
+    float first = 1;
+    std::array<float, 3> tail{1, 1, 1};
+    if (!partitioned.reset() || !partitioned.process(&first, 1, 1, &close, 1) || first != 2.0f / 3.0f ||
+        !partitioned.process(tail.data(), tail.size(), 1, nullptr, 0) ||
+        tail != std::array<float, 3>{1.0f / 3.0f, 0, 0}) {
+        return 12;
+    }
+
+    const auto limit = std::numeric_limits<float>::max();
+    const GainRampEvent reverse{0, limit, 2};
+    float middle = 1;
+    if (!partitioned.reset(-limit) || !partitioned.process(&middle, 1, 1, &reverse, 1) || middle != 0 ||
+        !partitioned.reset(0.5f)) {
+        return 13;
+    }
+    float after_reset = 1;
+    if (!partitioned.process(&after_reset, 1, 1, nullptr, 0) || after_reset != 0.5f) {
+        return 14;
+    }
+    return 0;
+}
+
 }  // namespace
 
 int main() {
@@ -72,5 +123,8 @@ int main() {
         block != std::array<float, 4>{0.0f, 0.0f, 1.0f, -0.5f}) {
         return 4;
     }
-    return test_gain_events();
+    if (const auto result = test_gain_events(); result != 0) {
+        return result;
+    }
+    return test_gain_ramps();
 }

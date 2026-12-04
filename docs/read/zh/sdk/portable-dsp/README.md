@@ -64,6 +64,31 @@ flowchart LR
 
 函数在写入前验证整个事件列表。偏移量重复或越界，或增益为非有限值时，缓冲区和增益状态均保持不变。空块不能包含事件。事件数组、增益状态和音频缓冲区应存放在不同的内存中。增益立即切换，无平滑处理，也不分配内存。请提供有限的采样值，并选择使输出保持有限的增益。
 
+<a id="ramp-gain-across-block-boundaries"></a>
+## 跨音频块渐变增益
+
+```cpp
+#include <portable_dsp/gain.hpp>
+
+portable_dsp::GainSmoother smoother;
+float stereo[] = {1.0f, -1.0f, 1.0f, -1.0f};
+const portable_dsp::GainRampEvent fade{0, 0.0f, 4};
+if (!smoother.process(stereo, 2, 2, &fade, 1)) {
+    return 1;
+}
+// The gain applied to these two frames is 0.75, then 0.5.
+// The same instance applies 0.25 and 0 to the next two frames.
+```
+
+```mermaid
+flowchart LR
+    A["1.0"] --> B["0.75 | 0.5"] --> C["0.25 | 0.0"]
+```
+
+增益从上一帧的值按线性振幅变化到目标值。事件所在的帧完成第一步，渐变的最后一帧应用目标值。如果渐变期间收到新事件，则从上一帧实际应用的增益开始新的渐变。长度为零帧时立即应用目标值。
+
+每个音频流使用一个平滑器，并在块之间保留该实例。事件按严格递增的帧偏移量传入，块内偏移从零开始。位于块边界的事件应移至下一个块的零偏移处。空块不会推进渐变。重置会取消渐变并指定下一帧的增益。处理不分配内存，并会在写入前验证全部事件。
+
 <a id="delay-a-stream-across-blocks"></a>
 ## 跨块延迟音频流
 
