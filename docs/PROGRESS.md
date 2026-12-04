@@ -8,6 +8,8 @@ developのf4fe54dfから、比較のJSONにチャンネル別の範囲RMSを追�
 
 次は既存の範囲読込を使ってPCM16 WAVの指定区間を別ファイルに書き出し、元のサンプルとバイト単位で照合する。MCP比較の再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。正式リリースは保留。
 
+c5a40ee4のUbuntu CIで独立サンプルとMCPのRMS比較試験が通過した。次の切り出し用に、フレーム4095〜4097のPCMを独立に抽出した参照WAVとSHA-256をローカルの `artifacts/portable-dsp-wav-inspection-reference` に用意した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47267074269)
+
 ## ローカルJSONとMCPから2つのWAVを直接比較
 
 developのb7394bcaから、指定フォルダー内のWAVを2つ渡すと区間ピークの差を返す、読み取り専用の操作を追加した。WindowsでローカルJSONと独立MCPクライアントを使い、正負の差分、MCP出力スキーマとの一致、ファイルが変更・追加されないこと、フォルダー外の参照と異なるサンプルレートの拒否を照合した。独立CTest 2件・MCP試験・4言語のガイド生成が通過した。 [直接比較の使い方](../sdk/portable-dsp/README.md#export-the-peak-differences-as-json)
