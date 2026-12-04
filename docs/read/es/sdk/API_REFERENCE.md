@@ -344,6 +344,8 @@ El renderizador lee intervalos WAV PCM8 sin signo, PCM16 con signo, PCM24 compac
 `maxFrames` limita las tramas de salida con la cola. `maxNodeSamples` limita tramas × canales × suma del trabajo de cada nodo. `maxDelaySamples` limita el historial total de retardo y FIR. La entrada, la salida y ese historial están limitados a 8.388.608 muestras cada uno. Se rechazan antes de procesar los grafos incompatibles y los excesos de presupuesto. El resultado incluye las identidades de entrada y archivo, el hash DSP, los recuentos de tramas, la compensación y `output` float64le inmutable. La trama de salida n se presenta en n−compensationFrames. Un error numérico devuelve `status: "partial"`, el lugar del fallo y solo las tramas completas. El nodo es null si falla la entrada. El grafo se procesa independientemente de la mezcla de Production y la automatización. [Proyecto vinculado](../../../../examples/sdk/serial-delay.ostfp) y [gráfico leído](../../../../examples/sdk/serial-delay.dsp.json)
 
 <a id="record-a-packaged-equality-observation"></a>
+El limitador de picos de muestra en serie aplica una ganancia común a ambos canales. La mayor amplitud absoluta fija la atenuación y la ganancia vuelve gradualmente a 1. Indica ceilingDb, lookaheadFrames: 0 y releaseFrames. El techo se aplica a las muestras. [Aplicar la misma ganancia de limitación a ambos canales](../../../guides/es/audio.md#sample-peak-limiter)
+
 ### Recuerda un paquete de observación de igualdad
 
 `recordPackagedEqualityObservation(project, claimId, actor, maxTotalResourceBytes)` (Async) y `record_packaged_equality_observation(project, claim_id, actor, max_total_resource_bytes)` mide una reivindicación de reproductividad activa 1.0.0 en un OSTFP fijo. suministrar fresco `observationId` y `environmentId`El actual `observer`, `operatingSystem` y `architecture` En `actor`. El SDK registra el tiempo UTC actual, su propio nombre y versión, la medición booleana, y los ID de los recursos inspeccionados. El presupuesto de byte cubre las operaciones locales y los recursos necesarios antes de la solicitud del selector.
@@ -407,6 +409,7 @@ Las siguientes ofertas cada uno lleva una reivindicación limitada autodeclarada
 | `serial-dsp-pcm24-fir` | `serial-pcm24-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Aplica FIR a WAV PCM24 compacto vinculado, incluido PCM extensible de ancho completo. |
 | `serial-dsp-pcm32-fir` | `serial-pcm32-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Aplica FIR a WAV PCM32 entero con signo vinculado, incluido PCM extensible de ancho completo. |
 | `serial-dsp-float32-fir` | `serial-float32-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Lee coeficientes FIR IEEE Float32 finitos de un intervalo WAV vinculado, incluido el subtipo flotante extensible. |
+| `serial-dsp-zero-lookahead-limiter` | `serial-zero-lookahead-limiter.v1` | Portable DSP 1.0.0, 1.1.0 | Limita los picos de muestra estéreo sin anticipación. |
 | `serial-dsp-pcm8-fir` | `serial-pcm8-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Lee coeficientes FIR PCM8 sin signo desde un intervalo WAV vinculado. |
 | `observed-equality` | `equality-observation.v1` | Reproducibilidad 1.0.0 | Escribe una observación independiente de los bajos almacenados o la igualdad de valor JSON en un OSTFP fijo. |
 

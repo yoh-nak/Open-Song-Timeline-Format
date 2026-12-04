@@ -1178,6 +1178,7 @@ test("SDK declares its bounded standalone Lite offer in a fresh profile", () => 
     ["serial-dsp-pcm32-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["serial-dsp-float32-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["serial-dsp-pcm8-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
+    ["serial-dsp-zero-lookahead-limiter", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["wave-pcm-comparison", "reproducibility", "read", "OSTF-Reproducibility", ["1.0.0"]],
     ["observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ["1.0.0"]],
   ];
@@ -6263,6 +6264,57 @@ test("serial PCM8 FIR removes unsigned bias and honors RIFF padding", async () =
     const expected = Buffer.alloc(fixture.output.length * 8);
     fixture.output.forEach((value, i) => expected.writeDoubleLE(value, i * 8));
     assert.deepEqual(pcm, expected);
+  }
+});
+
+test("serial sample-peak limiter links channels and preserves complete frames", async () => {
+  const root = new URL("../../../", import.meta.url);
+  const fixture = JSON.parse(await readFile(new URL("sdk/fixtures/serial-limiter.json", root)));
+  const limits = {maxArchiveBytes: 65536, maxExpandedBytes: 65536, maxMembers: 8};
+  const fixed = await sdk.inspectOstfp(await readFile(new URL(fixture.project, root)), limits);
+  const template = Buffer.from(fixed.readMember("dsp.json").copyBytes());
+  assert.deepEqual(template, await readFile(new URL("examples/sdk/serial-limiter.dsp.json", root)));
+  for (const variant of fixture.cases) {
+    const doc = JSON.parse(template);
+    const graph = doc.graphs[0];
+    const channels = variant.channels;
+    graph.channels = graph.inputs[0].channels = channels;
+    graph.nodes[0] = {id: "shape", kind: "limiter", channels, ...variant.set};
+    graph.tailFrames = variant.tailFrames ?? 0;
+    if (variant.withGainAndDelay) {
+      graph.nodes.push({id: "level", kind: "gain", channels, gain: 2}, {id: "late", kind: "delay", channels, delayFrames: 1});
+      graph.connections[0].to.id = "level";
+      graph.connections[1].from.id = "late";
+      for (const [from, to] of [["level", "shape"], ["shape", "late"]]) {
+        graph.connections.push({from: {kind: "node", id: from}, to: {kind: "node", id: to, port: "in"}});
+      }
+    }
+    const project = variant === fixture.cases[0] ? fixed : await rebindTestCompanion(fixed, doc, limits, "dsp");
+    const samples = Buffer.alloc(variant.input.length * 8);
+    variant.input.forEach((value, i) => samples.writeDoubleLE(value, i * 8));
+    const maxFrames = variant.input.length / channels + graph.tailFrames;
+    const options = {channels, sampleRateHz: 48000, includeTail: graph.tailFrames > 0,
+      maxFrames, maxNodeSamples: maxFrames * channels * graph.nodes.length, maxDelaySamples: variant.withGainAndDelay ? channels : 0};
+    const render = source => sdk.renderPortableDspSerial(source, fixture.graph, samples, options);
+    if (variant.error) {
+      await assert.rejects(render(project), errorCode(variant.error), variant.name);
+      continue;
+    }
+    const draft = await sdk.migrateOstfpToNativeDraft(project.original.copyBytes(), limits);
+    const candidate = await sdk.migrateDraftOstfpToCandidate(draft.output.copyBytes(), limits);
+    const current = await sdk.inspectNativeOstfpCandidate(candidate.output.copyBytes(), limits);
+    for (const source of [project, current, current]) {
+      const result = await render(source);
+      assert.equal(result.status, variant.failure ? "partial" : "complete", variant.name);
+      assert.equal(result.completedFrames, variant.output.length / channels, variant.name);
+      assert.deepEqual(result.failure, variant.failure ?? null, variant.name);
+      const pcm = Buffer.from(result.output.copyBytes());
+      for (const [i, expected] of variant.output.entries()) {
+        const actual = pcm.readDoubleLE(i * 8);
+        if (variant.tolerance && expected !== 0) assert.ok(Math.abs(actual - expected) <= variant.tolerance, variant.name);
+        else assert.equal(actual, expected, variant.name);
+      }
+    }
   }
 });
 

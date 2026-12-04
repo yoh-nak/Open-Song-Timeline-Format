@@ -179,6 +179,21 @@ python examples/sdk/render-wav-fir.py examples/sdk/serial-wav8-fir.ostfp pcm8-sh
 
 [OSTFP](../../../examples/sdk/serial-wav8-fir.ostfp) · [JSON](../../../examples/sdk/serial-wav8-fir.dsp.json)
 
+<a name="sample-peak-limiter"></a>
+
+## 左右に同じゲインを適用してピークを抑える
+
+上限を0 dBFS、先読みを0、リリースを1フレームに設定します。最初は左のサンプルで減衰がかかり、次のフレームで共通ゲインが1に近づきます。最後は右のサンプルでさらに強く減衰します。図の数値は丸めています。
+
+![3フレームのステレオ入出力。各フレームで左右に同じゲインを適用する。](../../images/workshop/linked-sample-peak.svg)
+
+```sh
+node examples/sdk/render-limiter.mjs
+python examples/sdk/render-limiter.py
+```
+
+[OSTFP](../../../examples/sdk/serial-limiter.ostfp) · [JSON](../../../examples/sdk/serial-limiter.dsp.json)
+
 <a name="pitch"></a>
 
 ## 和音の中の1音だけを移調する

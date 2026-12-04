@@ -1589,6 +1589,7 @@ class ByteContractTests(unittest.TestCase):
             ("serial-dsp-pcm32-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
             ("serial-dsp-float32-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
             ("serial-dsp-pcm8-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
+            ("serial-dsp-zero-lookahead-limiter", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
             ("wave-pcm-comparison", "reproducibility", "read", "OSTF-Reproducibility", ("1.0.0",)),
             ("observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ("1.0.0",)),
         )
@@ -3548,6 +3549,56 @@ class ByteContractTests(unittest.TestCase):
             result = ostf_sdk.render_portable_dsp_serial(project, fixture["graph"], samples, options)
             self.assertEqual(result["status"], "complete")
             self.assertEqual(result["output"].copy_bytes(), struct.pack("<6d", *fixture["output"]))
+
+    def test_serial_limiter(self):
+        root = Path(__file__).resolve().parents[3]
+        fixture = json.loads((root / "sdk/fixtures/serial-limiter.json").read_bytes())
+        limits = OstfpLimits(max_archive_bytes=65536, max_expanded_bytes=65536, max_members=8)
+        fixed = inspect_ostfp((root / fixture["project"]).read_bytes(), limits)
+        template = fixed.read_member("dsp.json").copy_bytes()
+        self.assertEqual(template, (root / "examples/sdk/serial-limiter.dsp.json").read_bytes())
+        for variant in fixture["cases"]:
+            with self.subTest(name=variant["name"]):
+                doc = json.loads(template)
+                graph = doc["graphs"][0]
+                channels = variant["channels"]
+                graph["channels"] = graph["inputs"][0]["channels"] = channels
+                graph["nodes"][0] = dict(id="shape", kind="limiter", channels=channels, **variant["set"])
+                tail = graph["tailFrames"] = variant.get("tailFrames", 0)
+                if variant.get("withGainAndDelay"):
+                    graph["nodes"].extend((dict(id="level", kind="gain", channels=channels, gain=2),
+                                           dict(id="late", kind="delay", channels=channels, delayFrames=1)))
+                    graph["connections"][0]["to"]["id"] = "level"
+                    graph["connections"][1]["from"]["id"] = "late"
+                    for source, target in (("level", "shape"), ("shape", "late")):
+                        graph["connections"].append({"from": dict(kind="node", id=source),
+                                                     "to": dict(kind="node", id=target, port="in")})
+                project = fixed if variant is fixture["cases"][0] else self._rebind_test_companion(fixed, doc, limits, "dsp")
+                values = variant["input"]
+                samples = struct.pack(f"<{len(values)}d", *values)
+                frames = len(values) // channels + tail
+                options = dict(channels=channels, sampleRateHz=48000, includeTail=bool(tail), maxFrames=frames,
+                               maxNodeSamples=frames * channels * len(graph["nodes"]),
+                               maxDelaySamples=channels if variant.get("withGainAndDelay") else 0)
+                if "error" in variant:
+                    with self.assertRaises(SdkError) as failure:
+                        ostf_sdk.render_portable_dsp_serial(project, fixture["graph"], samples, options)
+                    self.assertEqual(failure.exception.diagnostic.code, variant["error"])
+                    continue
+                draft = migrate_ostfp_to_native_draft(project.original.copy_bytes(), limits)
+                candidate = ostf_sdk.migrate_draft_ostfp_to_candidate(draft.output.copy_bytes(), limits)
+                current = ostf_sdk.inspect_native_ostfp_candidate(candidate.output.copy_bytes(), limits)
+                for edition in (project, current, current):
+                    result = ostf_sdk.render_portable_dsp_serial(edition, fixture["graph"], samples, options)
+                    self.assertEqual(result["status"], "partial" if "failure" in variant else "complete")
+                    self.assertEqual(result["completedFrames"], len(variant["output"]) // channels)
+                    self.assertEqual(result["failure"], variant.get("failure"))
+                    pcm = struct.unpack(f"<{len(variant['output'])}d", result["output"].copy_bytes())
+                    for actual, expected in zip(pcm, variant["output"]):
+                        if variant.get("tolerance") and expected != 0:
+                            self.assertLessEqual(abs(actual - expected), variant["tolerance"])
+                        else:
+                            self.assertEqual(struct.pack("<d", actual), struct.pack("<d", expected))
 
     def test_serial_resource_fir(self):
         root = Path(__file__).resolve().parents[3]

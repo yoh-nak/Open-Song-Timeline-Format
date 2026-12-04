@@ -178,7 +178,7 @@ PcmComparisonUnavailableError
 | `new PcmComparisonUnavailableError(message, verifiedEvidence, mismatch, externallySuppliedResourceIds, packageIdentity)` | — |
 | `instance.toAuditRecord({ includePackageIdentity = true })` | 将无法进行音频比较的条件留在审计记录中。 描述本地检查,而不包含原始报告或资源字节。 |
 
-[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L946) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations)
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L948) · [操作约定](../../API_REFERENCE.md#implementation-profile-10-declarations)
 
 ## pcmWaveS16leDecoder
 
@@ -316,7 +316,7 @@ selectOffer(source, maxByteLength, request)
 
 **返回值** `Readonly<{ scope: "implementation-offer-selection"; original: ByteSequence; selectedOfferId: string | null; assessments: readonly Readonly<{ offerId: string; status: "unavailable" | "unknown" | "unsupported" | "declared-match"; findings: readonly Readonly<...>[]; }>[]; }>`
 
-[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L1320) · [操作约定](../../API_REFERENCE.md#selecting-a-declared-offer) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1190)
+[声明](../../../../../../sdk/typescript/src/implementation-profile.ts#L1322) · [操作约定](../../API_REFERENCE.md#selecting-a-declared-offer) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1190)
 
 ## validateReproducibilityGraph
 

@@ -179,6 +179,21 @@ python examples/sdk/render-wav-fir.py examples/sdk/serial-wav8-fir.ostfp pcm8-sh
 
 [OSTFP](../../../examples/sdk/serial-wav8-fir.ostfp) · [JSON](../../../examples/sdk/serial-wav8-fir.dsp.json)
 
+<a name="sample-peak-limiter"></a>
+
+## 对立体声左右声道使用相同的限幅增益
+
+将采样峰值上限设为 0 dBFS、前瞻设为 0、释放设为一帧。第一帧由左声道触发衰减。第二帧的共享增益向 1 恢复。第三帧由右声道触发更强的衰减。图中数值经过舍入。
+
+![三帧立体声的输入和输出。每帧的左右声道使用同一增益。](../../images/workshop/linked-sample-peak.svg)
+
+```sh
+node examples/sdk/render-limiter.mjs
+python examples/sdk/render-limiter.py
+```
+
+[OSTFP](../../../examples/sdk/serial-limiter.ostfp) · [JSON](../../../examples/sdk/serial-limiter.dsp.json)
+
 <a name="pitch"></a>
 
 ## 只校正录音和弦中的一个音

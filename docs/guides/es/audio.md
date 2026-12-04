@@ -179,6 +179,21 @@ python examples/sdk/render-wav-fir.py examples/sdk/serial-wav8-fir.ostfp pcm8-sh
 
 [OSTFP](../../../examples/sdk/serial-wav8-fir.ostfp) · [JSON](../../../examples/sdk/serial-wav8-fir.dsp.json)
 
+<a name="sample-peak-limiter"></a>
+
+## Aplicar la misma ganancia de limitación a ambos canales
+
+El techo de muestra es 0 dBFS, la anticipación es cero y la recuperación dura un fotograma. Primero el canal izquierdo activa la reducción. En el siguiente fotograma la ganancia común se acerca a 1. Después el canal derecho provoca una reducción mayor. La figura muestra valores redondeados.
+
+![Tres pares de entrada y salida estéreo con una ganancia común para ambos canales en cada fotograma.](../../images/workshop/linked-sample-peak.svg)
+
+```sh
+node examples/sdk/render-limiter.mjs
+python examples/sdk/render-limiter.py
+```
+
+[OSTFP](../../../examples/sdk/serial-limiter.ostfp) · [JSON](../../../examples/sdk/serial-limiter.dsp.json)
+
 <a name="pitch"></a>
 
 ## Afinar una sola nota de un acorde grabado

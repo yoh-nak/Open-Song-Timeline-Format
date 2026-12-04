@@ -41,6 +41,8 @@ TypeScript/JavaScript 和 Python 开发版可在 Portable DSP 1.0.0、1.1.0 串�
 
 音频素材 FIR 也读取无符号 PCM8 WAV。示例核对无符号偏置、单声道核共享，以及奇数数据长度与 RIFF 填充字节的区别。 [PCM8 示例](../../../guides/zh/audio.md#pcm8-fir) · [JSON](../../../../sdk/fixtures/serial-wav8-fir.json)
 
+串行渲染器在每一帧对全部声道应用同一限幅增益。共享向量验证了零前瞻、释放、与增益和延时串联，以及数值错误后只返回完整帧。 [Portable DSP](../../../guides/zh/audio.md#sample-peak-limiter)
+
 <a id="ostf-tools-project-sync"></a>
 ## OSTF 工具项目同步
 

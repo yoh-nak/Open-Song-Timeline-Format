@@ -179,6 +179,21 @@ python examples/sdk/render-wav-fir.py examples/sdk/serial-wav8-fir.ostfp pcm8-sh
 
 [OSTFP](../../../examples/sdk/serial-wav8-fir.ostfp) · [JSON](../../../examples/sdk/serial-wav8-fir.dsp.json)
 
+<a name="sample-peak-limiter"></a>
+
+## Apply one limiter gain to both stereo channels
+
+Set the sample ceiling to 0 dBFS, lookahead to zero and release to one frame. The left sample triggers the first reduction. On the next frame the shared gain recovers toward 1. The right sample then triggers a stronger reduction. Values in the figure are rounded.
+
+![Three stereo input and output pairs show the same gain on both channels in each frame.](../../images/workshop/linked-sample-peak.svg)
+
+```sh
+node examples/sdk/render-limiter.mjs
+python examples/sdk/render-limiter.py
+```
+
+[OSTFP](../../../examples/sdk/serial-limiter.ostfp) · [JSON](../../../examples/sdk/serial-limiter.dsp.json)
+
 <a name="pitch"></a>
 
 ## Retune one note inside a recorded chord

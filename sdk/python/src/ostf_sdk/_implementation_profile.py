@@ -72,6 +72,8 @@ def describe_capabilities() -> bytes:
               "org.ostf.sdk.serial-float32-fir.v1", "Direct convolution with finite IEEE Float32 WAV coefficients in a bound audio window at the graph rate, including the extensible float subtype."),
         claim("serial-dsp-pcm8-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"],
               "org.ostf.sdk.serial-pcm8-fir.v1", "Direct convolution with unsigned PCM8 WAV recorded at the graph rate, with 128 mapped to zero in a bound mono-shared or parallel window."),
+        claim("serial-dsp-zero-lookahead-limiter", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"],
+              "org.ostf.sdk.serial-zero-lookahead-limiter.v1", "Linked sample-peak limiting with zero lookahead and the declared release in frames."),
         claim("wave-pcm-comparison", "reproducibility", "read", "OSTF-Reproducibility", ["1.0.0"],
               "org.ostf.sdk.wave-pcm-comparison.v1", "Compare signed 16- and 24-bit PCM RIFF/WAVE at the same sampling rate and channel count. Maximum absolute error or RMS over equal-length frame windows."),
         claim("observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ["1.0.0"],

@@ -41,6 +41,8 @@ TypeScript／JavaScriptとPythonの開発版SDKはPortable DSP 1.0.0・1.1.0の�
 
 素材を使うFIRは符号なしPCM8 WAVにも対応します。符号なし値の補正、モノラル係数の左右共有、奇数長のデータとRIFFパディングの区別を照合しました。 [PCM8の例](../../../guides/ja/audio.md#pcm8-fir) · [JSON](../../../../sdk/fixtures/serial-wav8-fir.json)
 
+直列レンダラーはフレームごとに全チャンネルへ同じリミッターゲインを適用します。先読みゼロ、リリース、ゲイン・ディレイとの直列処理、数値異常時に完了フレームだけを返す処理を共通ベクトルで検証しました。 [Portable DSP](../../../guides/ja/audio.md#sample-peak-limiter)
+
 <a id="ostf-tools-project-sync"></a>
 ## OSTF Toolsのプロジェクト同期
 

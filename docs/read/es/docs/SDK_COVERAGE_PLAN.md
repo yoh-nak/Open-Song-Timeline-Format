@@ -41,6 +41,8 @@ Ambos renderizadores leen intervalos WAV IEEE Float32 finitos con metadatos clá
 
 FIR con recursos de audio también lee WAV PCM8 sin signo. El ejemplo comprueba el sesgo, la ventana mono compartida y la distinción entre datos de longitud impar y relleno RIFF. [Ejemplo PCM8](../../../guides/es/audio.md#pcm8-fir) · [JSON](../../../../sdk/fixtures/serial-wav8-fir.json)
 
+El procesador en serie usa la misma ganancia del limitador para todos los canales de cada fotograma. Los vectores comunes comprueban la anticipación cero, la recuperación, la combinación con ganancia y retardo y la salida de fotogramas completos tras un error numérico. [Portable DSP](../../../guides/es/audio.md#sample-peak-limiter)
+
 <a id="ostf-tools-project-sync"></a>
 ## OSTF Tools Proyecto Sync
 

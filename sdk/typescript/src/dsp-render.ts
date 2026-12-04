@@ -30,7 +30,9 @@ type Saturator = {id: string; algorithm: "hard-clip" | "tanh"; drive: number; ce
 type Biquad = {id: string; coefficients: {b0: number; b1: number; b2: number; a1: number; a2: number}};
 type Fir = {id: string; kernels: number[][]; historySamples: number};
 type AudioKernel = {assetId: string; startFrame: number; channels: number};
-type Stage = {id: string; gain: number} | {id: string; delaySamples: number} | Saturator | Biquad | Fir;
+type Limiter = {id: string; limiter: {ceiling: number; release: number}};
+type ScalarStage = {id: string; gain: number} | {id: string; delaySamples: number} | Saturator | Biquad | Fir;
+type Stage = ScalarStage | Limiter;
 
 function normalized(value: number): number {
   return Math.abs(value) < 2 ** -1022 ? 0 : value;
@@ -85,6 +87,23 @@ function convolve(value: number, index: number, channels: number, kernel: number
     if (cursor < 0) cursor += ring.length;
   }
   return output;
+}
+
+function limitFrame(frame: Float64Array, stage: Limiter["limiter"] & {gain: number}): number | null {
+  let peakChannel = 0;
+  for (let channel = 1; channel < frame.length; channel++) {
+    if (Math.abs(frame[channel]!) > Math.abs(frame[peakChannel]!)) peakChannel = channel;
+  }
+  const peak = Math.abs(frame[peakChannel]!);
+  const ratio = peak === 0 ? 1 : normalized(stage.ceiling / peak);
+  if (!Number.isFinite(ratio)) return peakChannel;
+  const target = Math.min(1, ratio);
+  if (target < stage.gain) stage.gain = target;
+  else stage.gain = Math.min(target, normalized(1 + normalized(normalized(stage.gain - 1) * stage.release)));
+  for (let channel = 0; channel < frame.length; channel++) {
+    frame[channel] = normalized(frame[channel]! * stage.gain);
+  }
+  return null;
 }
 
 function inRange(value: unknown, max: number): value is number {
@@ -156,7 +175,18 @@ function orderStages(graph: Row, channels: number, mainId: string, maxDelaySampl
         }
         stages.set(key, {id: key, kernels: [coefficients], historySamples});
       }
-    } else unsupported("Expected a static gain, delay, saturator, biquad or FIR node.");
+    } else if (node.kind === "limiter") {
+      fieldsOnly(node, ["id", "kind", "channels", "ceilingDb", "lookaheadFrames", "releaseFrames"]);
+      if (typeof node.ceilingDb !== "number" || !Number.isFinite(node.ceilingDb) ||
+          node.ceilingDb < -120 || node.ceilingDb > 0 || !count(node.releaseFrames) || node.releaseFrames > 16777216 ||
+          !count(node.lookaheadFrames) || node.lookaheadFrames > 16777216) {
+        invalid("Invalid sample-peak limiter parameters.");
+      }
+      if (node.lookaheadFrames !== 0) unsupported("The serial limiter supports zero lookahead.");
+      const ceiling = normalized(Math.exp(normalized(normalized(node.ceilingDb / 20) * Math.log(10))));
+      const release = node.releaseFrames === 0 ? 0 : normalized(Math.exp(normalized(-1 / node.releaseFrames)));
+      stages.set(key, {id: key, limiter: {ceiling, release}});
+    } else unsupported("Expected a static gain, delay, saturator, biquad, FIR or limiter node.");
   }
   if (!stages.size) invalid("A graph requires at least one node.");
   const incoming = new Map<string, Row>();
@@ -291,34 +321,64 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
   }
   const samples = new DataView(input.copyBytes().buffer);
   const output = new Uint8Array(frames * channels * 8), view = new DataView(output.buffer);
-  const chain = stages.map(s => {
+  const prepareScalar = (s: ScalarStage) => {
     if ("delaySamples" in s) return {id: s.id, ring: new Float64Array(s.delaySamples), cursor: 0};
     if ("coefficients" in s) return {...s, history: new Float64Array(channels * 4)};
     if ("kernels" in s) return {...s, ring: new Float64Array(s.historySamples)};
     return s;
-  });
+  };
+  type PreparedLimiter = Limiter["limiter"] & {id: string; gain: number};
+  const phases: {scalar: ReturnType<typeof prepareScalar>[]; limiter?: PreparedLimiter}[] = [];
+  let scalar: ReturnType<typeof prepareScalar>[] = [];
+  for (const stage of stages) {
+    if ("limiter" in stage) {
+      phases.push({scalar, limiter: {id: stage.id, gain: 1, ...stage.limiter}});
+      scalar = [];
+    } else {
+      scalar.push(prepareScalar(stage));
+    }
+  }
+  phases.push({scalar});
+  const frame = new Float64Array(channels);
   let completedFrames = 0;
   let failure: {frame: number; channel: number; nodeId: string | null} | null = null;
   render: for (; completedFrames < frames; completedFrames++) {
-    for (let channel = 0; channel < channels; channel++) {
-      const offset = (completedFrames * channels + channel) * 8;
-      let value = completedFrames < inputFrames ? samples.getFloat64(offset, true) : 0;
-      if (!Number.isFinite(value)) { failure = {frame: completedFrames, channel, nodeId: null}; break render; }
-      for (const stage of chain) {
-        if ("gain" in stage) value *= stage.gain;
-        else if ("drive" in stage) value = saturate(value, stage);
-        else if ("history" in stage) value = biquad(value, channel, stage);
-        else if ("kernels" in stage) value = convolve(value, offset / 8, channels, stage.kernels[channel] ?? stage.kernels[0]!, stage.ring);
-        else {
-          const old = stage.ring[stage.cursor]!;
-          stage.ring[stage.cursor] = value;
-          stage.cursor = (stage.cursor + 1) % stage.ring.length;
-          value = old;
+    const firstSample = completedFrames * channels;
+    for (let index = 0; index < phases.length; index++) {
+      const phase = phases[index]!;
+      for (let channel = 0; channel < channels; channel++) {
+        const sampleIndex = firstSample + channel;
+        let value = frame[channel]!;
+        if (index === 0) {
+          value = completedFrames < inputFrames ? samples.getFloat64(sampleIndex * 8, true) : 0;
+          if (!Number.isFinite(value)) { failure = {frame: completedFrames, channel, nodeId: null}; break render; }
         }
-        if (!Number.isFinite(value)) { failure = {frame: completedFrames, channel, nodeId: stage.id}; break render; }
-        value = normalized(value);
+        for (const stage of phase.scalar) {
+          if ("gain" in stage) value *= stage.gain;
+          else if ("drive" in stage) value = saturate(value, stage);
+          else if ("history" in stage) value = biquad(value, channel, stage);
+          else if ("kernels" in stage) value = convolve(value, sampleIndex, channels, stage.kernels[channel] ?? stage.kernels[0]!, stage.ring);
+          else {
+            const old = stage.ring[stage.cursor]!;
+            stage.ring[stage.cursor] = value;
+            stage.cursor = (stage.cursor + 1) % stage.ring.length;
+            value = old;
+          }
+          if (!Number.isFinite(value)) { failure = {frame: completedFrames, channel, nodeId: stage.id}; break render; }
+          value = normalized(value);
+        }
+        frame[channel] = value;
       }
-      view.setFloat64(offset, value, true);
+      if (phase.limiter) {
+        const channel = limitFrame(frame, phase.limiter);
+        if (channel !== null) {
+          failure = {frame: completedFrames, channel, nodeId: phase.limiter.id};
+          break render;
+        }
+      }
+    }
+    for (let channel = 0; channel < channels; channel++) {
+      view.setFloat64((firstSample + channel) * 8, frame[channel]!, true);
     }
   }
   return {status: failure ? "partial" as const : "complete" as const, failure, archiveIdentity: inventory.identity, dspSha256: member.sha256,

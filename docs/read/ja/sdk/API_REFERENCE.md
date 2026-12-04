@@ -344,6 +344,8 @@ FIRはチャンネル別のゼロ履歴から始め、1〜262,144個の有限な
 `maxFrames` はテール込みの出力フレーム数を制限します。`maxNodeSamples` はフレーム数×チャンネル数×各ノードの処理単位の合計を制限します。`maxDelaySamples` はディレイとFIRの履歴を合わせた上限です。入力、出力、履歴はそれぞれ8,388,608サンプルが上限です。上限超過や未対応のグラフは処理前にエラーを返します。結果には入力とOSTFPの識別情報、DSP文書のダイジェスト、フレーム数、補償フレーム数、不変のfloat64le `output` が入ります。出力フレーム n の表示位置は n−compensationFrames です。数値エラーでは `status: "partial"`、失敗箇所と完了済みフレームを返します。入力で失敗した場合のノードIDはnullです。Productionのミックスやデバイスオートメーションから独立してグラフを処理します。 [結合プロジェクト](../../../../examples/sdk/serial-delay.ostfp) そして、 [読みやすいグラフ](../../../../examples/sdk/serial-delay.dsp.json)
 
 <a id="record-a-packaged-equality-observation"></a>
+直列のサンプルピークリミッターは、左右の振幅の絶対値の最大値から減衰量を求め、左右に同じゲインを適用します。上限はサンプル値に対して働きます。ceilingDb、lookaheadFrames: 0、releaseFramesを指定します。リリース中は共通ゲインが1に近づきます。 [左右に同じゲインを適用してピークを抑える](../../../guides/ja/audio.md#sample-peak-limiter)
+
 ### 平等観測のパッケージを記録
 
 `recordPackagedEqualityObservation(project, claimId, actor, maxTotalResourceBytes)` (アシンク)と `record_packaged_equality_observation(project, claim_id, actor, max_total_resource_bytes)` 固定 OSTFP で有効な再生性 1.0.0 要求を測定します。新鮮な供給 `observationId` そして、 `environmentId`現実の `observer`, `operatingSystem` そして、 `architecture` 内 `actor`」SDK は現在の UTC 時間、その名前とバージョン、ボーレンの測定、および検査されたリソースのIDを記録します。バイト予算は、セレクターの申請前に必要な完全な分離地元事業者および資源をカバーします。
@@ -407,6 +409,7 @@ FIRはチャンネル別のゼロ履歴から始め、1〜262,144個の有限な
 | `serial-dsp-pcm24-fir` | `serial-pcm24-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 束縛した3バイトPCM24 WAVをFIRに使います。全ビットが有効な拡張PCMにも対応します。 |
 | `serial-dsp-pcm32-fir` | `serial-pcm32-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 束縛した符号付き整数PCM32 WAVをFIRに使います。全ビットが有効な拡張PCMに対応します。 |
 | `serial-dsp-float32-fir` | `serial-float32-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 束縛したWAV区間から、拡張浮動小数点形式も含む有限なIEEE Float32のFIR係数を読みます。 |
+| `serial-dsp-zero-lookahead-limiter` | `serial-zero-lookahead-limiter.v1` | Portable DSP 1.0.0, 1.1.0 | 先読みゼロでステレオのサンプルピークを抑えます。 |
 | `serial-dsp-pcm8-fir` | `serial-pcm8-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 束縛したWAVの指定範囲から符号なしPCM8のFIR係数を読みます。 |
 | `observed-equality` | `equality-observation.v1` | 再生可能 1.0.0 | 固定 OSTFP に保存されたバイトまたは JSON 値等式の独立した観察を書く。 |
 

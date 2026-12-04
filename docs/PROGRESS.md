@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 先読みゼロのステレオリミッター
+
+developのf4001d60から、両SDKの直列グラフで左右共通のサンプルピークリミッターを実装した。左が先に上限を超え、共通ゲインが回復し、右のピークで再び減衰する結果が両方の実行例で一致した。Portable DSP 1.0.0と1.1.0で、ゲインとディレイとの組み合わせ、数値異常時に完了フレームだけを返す処理、正の先読みの拒否を確認した。WindowsのTypeScriptビルドとJavaScript全71件、Python全64件が通過した。API索引も確認した。直前のf4001d60はWindows・macOS配布とUbuntu単体が通過し、Ubuntu配布は既存の翻訳検証で停止した。 [4言語ガイド](guides/ja/audio.md#sample-peak-limiter)
+
+次は両SDKのDSPレンダラーで正の先読みを実装する。遅延バッファ、左右共通の先読み範囲、終端のゼロ補充、グラフの遅延補償、メモリ上限を照合する。正式リリースは保留。
+
 ## 符号なしPCM8のWAV区間をFIR係数として読む
 
 developの55af494cから、両SDKのFIRで符号なしPCM8を読み、128を振幅ゼロに変換するようにした。WindowsでTypeScriptのビルド、JavaScriptの関連12件、Pythonの直列11件、両方の実行例、API索引の生成確認が通過した。0・128・255の変換とモノラル係数の左右共有を照合し、奇数長のRIFFデータを正しく読み、パディング欠落を拒否した。 [4言語ガイド](guides/ja/audio.md#pcm8-fir)

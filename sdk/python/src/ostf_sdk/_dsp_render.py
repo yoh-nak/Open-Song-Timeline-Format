@@ -112,6 +112,32 @@ class _Fir:
         return output
 
 
+@dataclass
+class _Limiter:
+    ceiling: float
+    release: float
+    gain: float = 1.0
+
+    def process_frame(self, samples):
+        peak_channel, peak = 0, abs(samples[0])
+        for channel in range(1, len(samples)):
+            magnitude = abs(samples[channel])
+            if magnitude > peak:
+                peak_channel, peak = channel, magnitude
+        ratio = 1.0 if peak == 0 else _normalized(self.ceiling / peak)
+        if not math.isfinite(ratio):
+            return peak_channel
+        target = min(1.0, ratio)
+        if target < self.gain:
+            self.gain = target
+        else:
+            released = _normalized(1 + _normalized(_normalized(self.gain - 1) * self.release))
+            self.gain = min(target, released)
+        for channel, value in enumerate(samples):
+            samples[channel] = _normalized(value * self.gain)
+        return None
+
+
 def _in_range(value, maximum):
     return type(value) in (int, float) and 0 <= value <= maximum
 
@@ -194,8 +220,22 @@ def _order_stages(graph, channels, main_id, max_delay_samples, read_coefficients
                     _invalid("Expected finite FIR coefficients.")
                 kernels = (coefficients,)
             stages[key] = (key, _Fir(kernels), length)
+        elif node.get("kind") == "limiter":
+            _fields_only(node, ("id", "kind", "channels", "ceilingDb", "lookaheadFrames", "releaseFrames"))
+            ceiling_db = node.get("ceilingDb")
+            release_frames = node.get("releaseFrames")
+            lookahead = node.get("lookaheadFrames")
+            if (type(ceiling_db) not in (int, float) or not math.isfinite(ceiling_db) or not -120 <= ceiling_db <= 0
+                    or not _count(release_frames) or release_frames > 16777216 or not _count(lookahead)
+                    or lookahead > 16777216):
+                _invalid("Invalid sample-peak limiter parameters.")
+            if lookahead != 0:
+                _unsupported("The serial limiter supports zero lookahead.")
+            ceiling = _normalized(math.exp(_normalized(_normalized(ceiling_db / 20) * math.log(10))))
+            release = 0.0 if release_frames == 0 else _normalized(math.exp(_normalized(-1 / release_frames)))
+            stages[key] = (key, _Limiter(ceiling, release), 0)
         else:
-            _unsupported("Expected a static gain, delay, saturator, biquad or FIR node.")
+            _unsupported("Expected a static gain, delay, saturator, biquad, FIR or limiter node.")
     if not stages:
         _invalid("A graph requires at least one node.")
     incoming = {}
@@ -335,37 +375,59 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
         raise SdkError("SDK.RESOURCE_LIMIT", "DSP invocation exceeds its frame or node-sample budget.")
     samples = source.copy_bytes()
     output = bytearray(frames * channels * 8)
-    chain = [(key, operation, array("d", [0.0]) * length) for key, operation, length in stages]
+    phases = []
+    scalar = []
+    for key, operation, length in stages:
+        if isinstance(operation, _Limiter):
+            phases.append((scalar, (key, operation)))
+            scalar = []
+        else:
+            scalar.append((key, operation, array("d", [0.0]) * length))
+    phases.append((scalar, None))
+    frame_values = [0.0] * channels
     completed, failure = 0, None
     for frame in range(frames):
-        for channel in range(channels):
-            sample_index = frame * channels + channel
-            offset = sample_index * 8
-            value = struct.unpack_from("<d", samples, offset)[0] if frame < input_frames else 0.0
-            if not math.isfinite(value):
-                failure = dict(frame=frame, channel=channel, nodeId=None)
-                break
-            for key, operation, ring in chain:
-                if isinstance(operation, _Saturator):
-                    value = operation.process(value)
-                elif isinstance(operation, _Biquad):
-                    value = operation.process(value, channel)
-                elif isinstance(operation, _Fir):
-                    value = operation.process(value, sample_index, channels, ring)
-                elif operation is not None:
-                    value *= operation
-                else:
-                    cursor = sample_index % len(ring)
-                    value, ring[cursor] = ring[cursor], value
-                if not math.isfinite(value):
-                    failure = dict(frame=frame, channel=channel, nodeId=key)
+        first_sample = frame * channels
+        for phase_index, (scalar, limiter) in enumerate(phases):
+            for channel in range(channels):
+                sample_index = first_sample + channel
+                value = frame_values[channel]
+                if phase_index == 0:
+                    value = struct.unpack_from("<d", samples, sample_index * 8)[0] if frame < input_frames else 0.0
+                    if not math.isfinite(value):
+                        failure = dict(frame=frame, channel=channel, nodeId=None)
+                        break
+                for key, operation, ring in scalar:
+                    if isinstance(operation, _Saturator):
+                        value = operation.process(value)
+                    elif isinstance(operation, _Biquad):
+                        value = operation.process(value, channel)
+                    elif isinstance(operation, _Fir):
+                        value = operation.process(value, sample_index, channels, ring)
+                    elif operation is not None:
+                        value *= operation
+                    else:
+                        cursor = sample_index % len(ring)
+                        value, ring[cursor] = ring[cursor], value
+                    if not math.isfinite(value):
+                        failure = dict(frame=frame, channel=channel, nodeId=key)
+                        break
+                    value = _normalized(value)
+                if failure is not None:
                     break
-                value = _normalized(value)
+                frame_values[channel] = value
             if failure is not None:
                 break
-            struct.pack_into("<d", output, offset, value)
+            if limiter is not None:
+                key, operation = limiter
+                failed_channel = operation.process_frame(frame_values)
+                if failed_channel is not None:
+                    failure = dict(frame=frame, channel=failed_channel, nodeId=key)
+                    break
         if failure is not None:
             break
+        for channel, value in enumerate(frame_values):
+            struct.pack_into("<d", output, (first_sample + channel) * 8, value)
         completed += 1
     return dict(status="partial" if failure else "complete", failure=failure, archiveIdentity=inventory["identity"],
                 dspSha256=member["sha256"], graphId=graph_id, inputIdentity=source.identify().as_dict(), sampleRateHz=rate,
