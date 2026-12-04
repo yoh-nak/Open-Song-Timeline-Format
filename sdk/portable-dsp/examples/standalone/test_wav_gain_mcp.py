@@ -45,6 +45,7 @@ async def check_protocol(executable, directory):
         assert inspection["annotations"]["readOnlyHint"] and not gain_tool["annotations"]["readOnlyHint"]
         assert inspection["inputSchema"]["required"] == ["source"]
         assert inspection["inputSchema"]["dependentRequired"]["frameCount"] == ["startFrame"]
+        assert inspection["inputSchema"]["properties"]["framesPerWindow"]["minimum"] == 1
         inspect_schema = Draft202012Validator(inspection["outputSchema"])
         gain_schema = Draft202012Validator(gain_tool["outputSchema"])
         inspect_schema.check_schema(inspect_schema.schema)
@@ -73,11 +74,33 @@ async def check_protocol(executable, directory):
         assert math.isclose(subset["levels"][0]["rmsLinear"], math.sqrt(0.125), rel_tol=1e-15)
         assert subset["levels"][1] == {"peakLinear": 0, "rmsLinear": 0}
         assert not inspect_schema.is_valid(details | {"startFrame": 1})
+        envelope = await exchange(process, "tools/call", {
+            "name": inspection["name"], "arguments": {
+                "source": source.name, "startFrame": 1, "frameCount": 3, "framesPerWindow": 2,
+            },
+        }, 11)
+        assert not envelope.get("isError")
+        peaks = envelope["structuredContent"]
+        inspect_schema.validate(peaks)
+        assert peaks["framesPerWindow"] == 2 and peaks["windows"] == [
+            {"startFrame": 1, "frames": 2, "peakLinear": [0.5, 0]},
+            {"startFrame": 3, "frames": 1, "peakLinear": [0, 0]},
+        ]
+        assert not inspect_schema.is_valid(details | {"framesPerWindow": 2})
+        assert inspection["outputSchema"]["properties"]["windows"]["maxItems"] == 4096
         invalid = await exchange(process, "tools/call", {
             "name": inspection["name"], "arguments": {"source": source.name, "startFrame": 4, "frameCount": 1},
         }, 10)
         assert invalid["isError"] and invalid["structuredContent"] == {"errorVersion": 1, "code": "invalid_frame_range"}
         assert source.read_bytes() == original_source and list(directory.iterdir()) == [source]
+        longer = directory / "long.wav"
+        with wave.open(str(longer), "wb") as stream:
+            stream.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+            stream.writeframes(bytes(4097 * 2))
+        limited = await exchange(process, "tools/call", {
+            "name": inspection["name"], "arguments": {"source": longer.name, "framesPerWindow": 1},
+        }, 12)
+        assert limited["isError"] and limited["structuredContent"] == {"errorVersion": 1, "code": "window_limit"}
         excluded = await exchange(process, "tools/call", {
             "name": inspection["name"], "arguments": {"source": "../入力.wav"},
         }, 8)

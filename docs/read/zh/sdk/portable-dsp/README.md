@@ -166,6 +166,34 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 {"errorVersion":1,"code":"invalid_frame_range"}
 ```
 
+<a id="get-peaks-for-a-waveform-preview"></a>
+### 获取波形预览的峰值
+
+指定窗口包含的帧数，即可获得每个窗口的峰值数组。峰值按文件中的声道顺序排列。此例将五帧分为两个两帧窗口和一个单帧窗口。末尾的短窗口返回其实际长度。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 4095 5 --frames-per-window 2
+```
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":4095,"frameCount":5,"framesPerWindow":2}}
+```
+
+MCP 分析工具接受相同的参数。以下是立体声参考 WAV 的窗口结果。
+
+```json
+{
+  "framesPerWindow": 2,
+  "windows": [
+    {"startFrame": 4095, "frames": 2, "peakLinear": [0.5, 1]},
+    {"startFrame": 4097, "frames": 2, "peakLinear": [0.5, 0]},
+    {"startFrame": 4099, "frames": 1, "peakLinear": [0, 0]}
+  ]
+}
+```
+
+空范围返回空数组。每次响应最多包含 4096 个窗口。如果请求超过此限制，请使用更宽的窗口或更短的帧范围。省略窗口大小时，结果仍使用原有格式。
+
 <a id="apply-gain-to-a-block"></a>
 ## 对音频块应用增益
 

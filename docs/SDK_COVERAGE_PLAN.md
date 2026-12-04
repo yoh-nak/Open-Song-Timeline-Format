@@ -387,6 +387,8 @@ A DAW can check a replacement recording before attaching it to a song. Select on
 
 解析範囲は開始フレームとフレーム数で指定できる。Windowsで処理ブロック境界をまたぐ選択範囲の参照値、終端の空範囲、範囲外指定の拒否を確認した。
 
+同じ解析で区間ごとのチャンネル別ピークを追加取得できる。WindowsのCLIと独立MCPクライアントで末尾の端数、区間とチャンネルの順序、上限を検証した。 [波形プレビュー用データ](../sdk/portable-dsp/README.md#get-peaks-for-a-waveform-preview)
+
 MCPではWAVの解析とゲインの成功結果に出力スキーマが付く。Windowsの独立クライアントで処理結果との一致を確認した。
 
 CLAPの任意サンプルはインストール済みPortable DSPと公式CLAP 1.2.7ヘッダーを使い、ステレオFloat32のゲインをフレーム単位で変更する。Windowsでテストホストが `.clap` をロードし、別出力とインプレースの結果、CLAP状態拡張で保存したゲインの別インスタンスへの復元を確認した。実DAWでの検証、VST3とAUへの接続は後続工程。 [CLAPサンプル](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect) · [状態の保存](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)

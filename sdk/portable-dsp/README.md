@@ -154,6 +154,33 @@ For MCP, pass the same three arguments to the inspection tool. For an explicit r
 {"errorVersion":1,"code":"invalid_frame_range"}
 ```
 
+### Get peaks for a waveform preview
+
+Specify a window size in frames to get an additional peak array for each window. The peaks follow the file's channel order. The example divides five frames into windows of two, two and one. A short final window reports its actual length.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 4095 5 --frames-per-window 2
+```
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":4095,"frameCount":5,"framesPerWindow":2}}
+```
+
+The MCP inspection tool accepts the same arguments. This is the window section of the result for the reference stereo WAV.
+
+```json
+{
+  "framesPerWindow": 2,
+  "windows": [
+    {"startFrame": 4095, "frames": 2, "peakLinear": [0.5, 1]},
+    {"startFrame": 4097, "frames": 2, "peakLinear": [0.5, 0]},
+    {"startFrame": 4099, "frames": 1, "peakLinear": [0, 0]}
+  ]
+}
+```
+
+An empty range returns an empty array. The response is limited to 4096 windows. If a request exceeds the limit, use a wider window or a shorter frame range. Omitting the window size keeps the previous result format.
+
 ## Apply gain to a block
 
 ```cpp

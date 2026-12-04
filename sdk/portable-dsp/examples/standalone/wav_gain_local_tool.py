@@ -18,18 +18,20 @@ def describe_inspection(descriptor):
         "additionalProperties": False,
     }
     parameters = descriptor["parameters"]
-    if {"startFrame", "frameCount"} <= parameters.keys():
-        for name, description in (
-            ("startFrame", "Zero-based first frame of the requested range."),
-            ("frameCount", "Number of frames to measure from startFrame."),
-        ):
+    for name, description in (
+        ("startFrame", "Zero-based first frame of the requested range."),
+        ("frameCount", "Number of frames to measure from startFrame."),
+        ("framesPerWindow", "Return peak levels for windows of this width, with a short final window if needed."),
+    ):
+        if name in parameters:
             parameter = parameters[name]
             schema["properties"][name] = {
                 "type": "integer", "minimum": parameter["minimum"], "maximum": parameter["maximum"],
                 "description": description,
             }
+    if {"startFrame", "frameCount"} <= parameters.keys():
         schema["dependentRequired"] = {"startFrame": ["frameCount"], "frameCount": ["startFrame"]}
-    return {
+    tool = {
         "toolVersion": 1,
         "name": "portable_dsp_wav_inspect",
         "description": "Measure per-channel linear peak and RMS over a PCM16 WAV in the audio directory.",
@@ -38,6 +40,9 @@ def describe_inspection(descriptor):
         "resultVersion": descriptor["resultVersion"],
         "errorVersion": descriptor["errorVersion"],
     }
+    if "maxWindows" in descriptor:
+        tool["maxWindows"] = descriptor["maxWindows"]
+    return tool
 
 
 def describe_tool(descriptor):
@@ -106,13 +111,19 @@ def execute(executable, directory, request):
         if "source" not in arguments or not arguments.keys() <= properties.keys():
             raise ToolError("invalid_request")
         selected = []
-        if arguments.keys() != {"source"}:
+        if {"startFrame", "frameCount"} & arguments.keys():
             for name in ("startFrame", "frameCount"):
                 value = arguments.get(name)
                 limits = properties[name]
                 if type(value) is not int or not limits["minimum"] <= value <= limits["maximum"]:
                     raise ToolError("invalid_frame_range")
                 selected.append(str(value))
+        if "framesPerWindow" in arguments:
+            value = arguments["framesPerWindow"]
+            limits = properties["framesPerWindow"]
+            if type(value) is not int or not limits["minimum"] <= value <= limits["maximum"]:
+                raise ToolError("invalid_window_size")
+            selected.extend(("--frames-per-window", str(value)))
         source = source_path(directory, arguments["source"])
         return invoke_operation(executable, descriptor, "--inspect", source, *selected)
 

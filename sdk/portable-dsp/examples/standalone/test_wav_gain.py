@@ -185,8 +185,14 @@ def check_local_tool(tool, root, descriptor):
     inspection = request({"method": "describe_inspection"})
     assert inspection["inputSchema"]["required"] == ["source"]
     assert inspection["inputSchema"]["dependentRequired"]["startFrame"] == ["frameCount"]
+    assert inspection["inputSchema"]["properties"]["framesPerWindow"]["minimum"] == 1
+    assert inspection["maxWindows"] == 4096
     measured = request({"method": "inspect", "arguments": {"source": "limits.wav"}})
     assert measured["levels"] == [{"peakLinear": 1 / 32768, "rmsLinear": 1 / 32768}]
+    envelope = request({"method": "inspect", "arguments": {"source": "limits.wav", "framesPerWindow": 1}})
+    assert envelope["windows"] == [{"startFrame": 0, "frames": 1, "peakLinear": [1 / 32768]}]
+    request({"method": "inspect", "arguments": {"source": "limits.wav", "framesPerWindow": True}},
+            "invalid_window_size")
     empty = request({"method": "inspect", "arguments": {"source": "limits.wav", "startFrame": 1, "frameCount": 0}})
     assert empty["frames"] == 0 and empty["startFrame"] == 1 and empty["sourceFrames"] == 1
     for invalid in ({"startFrame": 0}, {"startFrame": True, "frameCount": 0}, {"startFrame": 0, "frameCount": 1.0}):
@@ -215,6 +221,28 @@ def check_inspection(tool, root):
     left, right = selected["levels"]
     assert left["peakLinear"] == 0.5 and math.isclose(left["rmsLinear"], math.sqrt(1 / 6), rel_tol=1e-15)
     assert right["peakLinear"] == 1 and math.isclose(right["rmsLinear"], math.sqrt(1 / 3), rel_tol=1e-15)
+    envelope = json.loads(subprocess.check_output([tool, "--inspect", path, "4095", "5", "--frames-per-window", "2"]))
+    assert envelope["framesPerWindow"] == 2 and envelope["frames"] == 5
+    assert envelope["windows"] == [
+        {"startFrame": 4095, "frames": 2, "peakLinear": [0.5, 1]},
+        {"startFrame": 4097, "frames": 2, "peakLinear": [0.5, 0]},
+        {"startFrame": 4099, "frames": 1, "peakLinear": [0, 0]},
+    ]
+    # One window spans the file reader's internal 4096-stereo-frame block.
+    spans_block = json.loads(subprocess.check_output([tool, "--inspect", path, "--frames-per-window", "4097"]))
+    assert spans_block["windows"] == [
+        {"startFrame": 0, "frames": 4097, "peakLinear": [0.5, 1]},
+        {"startFrame": 4097, "frames": 3, "peakLinear": [0.5, 0]},
+    ]
+    empty_envelope = json.loads(
+        subprocess.check_output([tool, "--inspect", path, "4100", "0", "--frames-per-window", "1"])
+    )
+    assert empty_envelope["windows"] == []
+    for width, code in (("0", "invalid_window_size"), ("1", "window_limit")):
+        rejected = subprocess.run([tool, "--json-errors", "--inspect", path, "--frames-per-window", width],
+                                  capture_output=True)
+        assert rejected.returncode == 1 and not rejected.stdout
+        assert json.loads(rejected.stderr) == {"errorVersion": 1, "code": code}
     empty_tail = json.loads(subprocess.check_output([tool, "--inspect", path, "4100", "0"]))
     assert empty_tail["frames"] == 0 and empty_tail["startFrame"] == empty_tail["sourceFrames"] == 4100
     assert empty_tail["levels"] == [{"peakLinear": 0, "rmsLinear": 0}] * 2

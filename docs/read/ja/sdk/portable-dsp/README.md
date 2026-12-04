@@ -166,6 +166,34 @@ MCPの解析ツールにも同じ3つの引数を渡します。範囲を指定�
 {"errorVersion":1,"code":"invalid_frame_range"}
 ```
 
+<a id="get-peaks-for-a-waveform-preview"></a>
+### 波形プレビュー用のピークを取得する
+
+1区間あたりのフレーム数を指定すると、区間ごとのピーク配列も返ります。配列はファイル内のチャンネル順です。この例では5フレームを2・2・1フレームに分け、短い最後の区間には実際の長さが入ります。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 4095 5 --frames-per-window 2
+```
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":4095,"frameCount":5,"framesPerWindow":2}}
+```
+
+MCPの解析ツールでも同じ引数を指定できます。以下は参照用ステレオWAVの結果から、区間の部分を抜き出したものです。
+
+```json
+{
+  "framesPerWindow": 2,
+  "windows": [
+    {"startFrame": 4095, "frames": 2, "peakLinear": [0.5, 1]},
+    {"startFrame": 4097, "frames": 2, "peakLinear": [0.5, 0]},
+    {"startFrame": 4099, "frames": 1, "peakLinear": [0, 0]}
+  ]
+}
+```
+
+空の範囲では空配列が返ります。1回に返せるのは最大4096区間です。上限を超える場合は、区間を広げるか、解析範囲を短くしてください。区間の長さを省略すると、従来の結果形式で返ります。
+
 <a id="apply-gain-to-a-block"></a>
 ## ブロックにゲインを適用
 

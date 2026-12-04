@@ -166,6 +166,34 @@ En MCP, pasa los mismos tres argumentos a la herramienta de análisis. Para un i
 {"errorVersion":1,"code":"invalid_frame_range"}
 ```
 
+<a id="get-peaks-for-a-waveform-preview"></a>
+### Obtener picos para una vista previa de la forma de onda
+
+Indica el tamaño de ventana en fotogramas para obtener una lista adicional de picos por ventana. Los picos siguen el orden de los canales del archivo. El ejemplo divide cinco fotogramas en ventanas de dos, dos y uno. Si la última ventana es más corta, se devuelve su longitud real.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 4095 5 --frames-per-window 2
+```
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":4095,"frameCount":5,"framesPerWindow":2}}
+```
+
+La herramienta de análisis de MCP acepta los mismos argumentos. Esta es la sección de ventanas del resultado para el WAV estéreo de referencia.
+
+```json
+{
+  "framesPerWindow": 2,
+  "windows": [
+    {"startFrame": 4095, "frames": 2, "peakLinear": [0.5, 1]},
+    {"startFrame": 4097, "frames": 2, "peakLinear": [0.5, 0]},
+    {"startFrame": 4099, "frames": 1, "peakLinear": [0, 0]}
+  ]
+}
+```
+
+Un intervalo vacío devuelve una lista vacía. La respuesta admite un máximo de 4096 ventanas. Si la solicitud supera ese límite, usa una ventana más amplia o un intervalo más corto. Omitir el tamaño de ventana conserva el formato de resultado anterior.
+
 <a id="apply-gain-to-a-block"></a>
 ## Aplicar ganancia a un bloque
 

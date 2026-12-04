@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAVの波形プレビュー向けに区間ピークを取得
+
+developのbc90e027から、WAV解析に区間のフレーム数を指定すると、区間の開始位置・実フレーム数・チャンネル別ピークを返すようにした。Windowsでフレーム4095〜4099の独立した参照結果を照合し、2・2・1フレームの出力、読込ブロックをまたぐ区間、空範囲、無効な区間長、4096区間の上限を確認した。独立サンプルのCTest 2件、MCP経由の数値と上限エラー、4言語ガイドの生成が通過した。 [区間ピークの使い方](../sdk/portable-dsp/README.md#get-peaks-for-a-waveform-preview)
+
+次は返された区間の位置とピークから波形を描く独立サンプルを作る。MCPの再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。外部AIアプリやリモート接続は未検証。正式リリースは保留。
+
 ## WAVの指定フレームだけを解析
 
 developのa2e67643から、開始フレームとフレーム数の指定をCLI・ローカルJSON・MCPで受け付けるようにした。Windowsで4,100フレームのうちフレーム4095から3フレームを測定し、ピークは左0.5・右1.0、RMSは左約0.408248290463863・右約0.577350269189626という独立した参照値と一致した。終端の0フレーム指定、範囲外の拒否、従来の全体測定、既存のゲイン処理も検証した。単体試験2件、独立MCP試験、4言語ガイド生成が通過した。 [範囲指定の使い方](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)

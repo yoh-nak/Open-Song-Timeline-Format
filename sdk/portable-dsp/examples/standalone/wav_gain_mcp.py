@@ -28,7 +28,7 @@ def object_schema(properties):
     return {"type": "object", "properties": properties, "required": list(properties), "additionalProperties": False}
 
 
-def output_schema(read_only, version, channels):
+def output_schema(read_only, version, channels, max_windows=None):
     result = {
         "operation": {"const": "inspect" if read_only else "gain"},
         "resultVersion": {"const": version},
@@ -48,6 +48,21 @@ def output_schema(read_only, version, channels):
             "sourceFrames": {"type": "integer", "minimum": 0},
         })
         schema["dependentRequired"] = {"startFrame": ["sourceFrames"], "sourceFrames": ["startFrame"]}
+        if max_windows is not None:
+            schema["properties"].update({
+                "framesPerWindow": {"type": "integer", "minimum": 1},
+                "windows": {
+                    "type": "array", "maxItems": max_windows,
+                    "items": object_schema({
+                        "startFrame": {"type": "integer", "minimum": 0},
+                        "frames": {"type": "integer", "minimum": 1},
+                        "peakLinear": {
+                            "type": "array", "minItems": min(channels), "maxItems": max(channels), "items": amplitude,
+                        },
+                    }),
+                },
+            })
+            schema["dependentRequired"].update({"framesPerWindow": ["windows"], "windows": ["framesPerWindow"]})
         return schema
     result["linearGain"] = {"type": "number", "minimum": 0}
     result["clippedSamples"] = {"type": "integer", "minimum": 0}
@@ -65,7 +80,9 @@ async def serve(executable, directory):
             name=description["name"],
             description=description["description"],
             inputSchema=description["inputSchema"],
-            outputSchema=output_schema(read_only, description["resultVersion"], description["audio"]["channels"]),
+            outputSchema=output_schema(
+                read_only, description["resultVersion"], description["audio"]["channels"], description.get("maxWindows"),
+            ),
             annotations=types.ToolAnnotations(
                 readOnlyHint=read_only, destructiveHint=False, idempotentHint=read_only, openWorldHint=False,
             ),
