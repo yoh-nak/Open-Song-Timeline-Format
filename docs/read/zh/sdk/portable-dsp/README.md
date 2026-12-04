@@ -649,6 +649,14 @@ inverted.wav   (8192,  32767)   (-8192, -1024)
 
 PCM16 的取值范围不对称。反转 −32768 时，结果会限幅为 32767，并计入饱和采样数。再次反转会得到 −32767。
 
+在本地 JSON 适配器中， `describe_polarity` 会返回输入架构。以下请求会反转右声道。
+
+```json
+{"method":"invertPolarity","arguments":{"source":"input.wav","destination":"inverted.wav","sourceChannel":"right"}}
+```
+
+通过 MCP， `portable_dsp_wav_invert_polarity` 接受相同参数并返回新 WAV 的文件名。 `audioResult.saturatedSamples` 记录饱和采样数。
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### 测量 WAV 的直流偏移
 

@@ -649,6 +649,14 @@ inverted.wav   (8192,  32767)   (-8192, -1024)
 
 PCM16 tiene un intervalo asimétrico. Al invertir −32768, el resultado se limita a 32767 y se cuenta esa muestra saturada. Una segunda inversión la convierte en −32767.
 
+En el adaptador JSON local, `describe_polarity` devuelve el esquema de entrada. La siguiente solicitud invierte el canal derecho.
+
+```json
+{"method":"invertPolarity","arguments":{"source":"input.wav","destination":"inverted.wav","sourceChannel":"right"}}
+```
+
+En MCP, `portable_dsp_wav_invert_polarity` acepta los mismos argumentos y devuelve el nombre del nuevo WAV. `audioResult.saturatedSamples` indica el número de muestras saturadas.
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### Medir el desplazamiento de CC de un WAV
 

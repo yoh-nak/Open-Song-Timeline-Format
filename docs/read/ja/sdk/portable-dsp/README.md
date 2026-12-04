@@ -649,6 +649,14 @@ inverted.wav   (8192,  32767)   (-8192, -1024)
 
 PCM16の範囲は正負で非対称です。−32768を反転した結果は上限の32767に収まり、結果にはこのように飽和したサンプル数が入ります。もう一度反転すると、その値は−32767になります。
 
+ローカルJSONアダプターでは `describe_polarity` で入力スキーマを確認できます。次のリクエストは右チャンネルを反転します。
+
+```json
+{"method":"invertPolarity","arguments":{"source":"input.wav","destination":"inverted.wav","sourceChannel":"right"}}
+```
+
+MCPでは `portable_dsp_wav_invert_polarity` に同じ引数を渡すと、新しいWAVの名前が返ります。 `audioResult.saturatedSamples` には飽和したサンプル数が入ります。
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### WAVのDCオフセットを測る
 

@@ -319,6 +319,25 @@ def check_local_tool(tool, root, descriptor):
     request({"method": "selectChannel", "arguments": arguments}, "output_open")
     assert stereo.read_bytes() == stereo_bytes and not (root / "outside.wav").exists()
 
+    polarity = request({"method": "describe_polarity"})
+    assert polarity["inputSchema"]["required"] == ["source", "destination", "sourceChannel"]
+    assert polarity["inputSchema"]["properties"]["sourceChannel"]["enum"] == ["all", "left", "right"]
+    arguments = {"source": stereo.name, "destination": "極性反転.wav", "sourceChannel": "right"}
+    inversion = {"method": "invertPolarity", "arguments": arguments}
+    request(inversion | {"arguments": arguments | {"sourceChannel": "middle"}}, "invalid_channel")
+    request(inversion | {"arguments": arguments | {"destination": "../outside.wav"}}, "invalid_audio_name")
+    inverted = request(inversion)
+    assert inverted["artifact"] == {"name": arguments["destination"], "mediaType": "audio/wav"}
+    assert inverted["audioResult"] == {
+        "operation": "invertPolarity", "resultVersion": 1, "sampleRateHz": 48000, "channels": 2,
+        "frames": 2, "sourceChannel": "right", "saturatedSamples": 0,
+    }
+    with wave.open(str(audio / arguments["destination"]), "rb") as stream:
+        assert stream.getparams()[:4] == (2, 2, 48000, 2)
+        assert stream.readframes(2) == struct.pack("<4h", 2000, -2001, -10000, -10000)
+    request(inversion, "output_open")
+    assert stereo.read_bytes() == stereo_bytes and not (root / "outside.wav").exists()
+
     join = request({"method": "describe_stereo_join"})
     assert join["inputSchema"]["required"] == ["left", "right", "destination"]
     assert join["audio"]["channels"] == [1] and join["outputAudio"]["channels"] == [2]

@@ -623,6 +623,14 @@ inverted.wav   (8192,  32767)   (-8192, -1024)
 
 PCM16 has an asymmetric range. Inverting −32768 clips the result to 32767. The response counts those saturated samples. A second inversion turns them into −32767.
 
+In the local JSON adapter, `describe_polarity` returns the input schema. The following request inverts the right channel.
+
+```json
+{"method":"invertPolarity","arguments":{"source":"input.wav","destination":"inverted.wav","sourceChannel":"right"}}
+```
+
+Over MCP, `portable_dsp_wav_invert_polarity` accepts the same arguments and returns the new WAV name. `audioResult.saturatedSamples` counts the saturated samples.
+
 ### Measure DC offset in a WAV
 
 DC offset is the signed mean amplitude for each channel. Use it to check how far a signal is shifted away from zero. For PCM16, the inspection divides the sum of the samples by the frame count and by 32768.

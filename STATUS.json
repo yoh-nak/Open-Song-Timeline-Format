@@ -73,7 +73,8 @@
     "wavSilencePaddingLocalTools": "Develop milestone 2c46aa2c. Windows and Ubuntu CI 47284416370 verified local JSON and MCP padding, exact source-position extraction, empty input, output limits and overwrite refusal. All four guide JSON examples reproduced the independent 12308-frame PCM on Windows.",
     "wavPaddingRecoveryWorkflow": "Develop milestone 187165a1. Windows and Ubuntu CI 47284807292 verified the MCP padding-to-extract workflow, including receipt metadata and original PCM. On Windows the four reader examples reproduced the exact format and PCM.",
     "wavPolarity": "Develop milestone based on 7ced3a55. The standalone command inverts all or one stereo channel and reports PCM16 saturation. Windows matched the three independent 4103-frame PCM references and saturation counts and passed CTest and the existing MCP probe. Four reader editions include the commands and endpoint behavior.",
-    "next": "Verify polarity inversion on Ubuntu, then expose --describe-polarity through local JSON and MCP with channel selection and saturation reporting. Third-party AI client integration, remote transport and the independent CLAP DAW round-trip remain open. Formal release remains on hold."
+    "wavPolarityAdapters": "Develop milestone based on d8692fe2. Local JSON and stdio MCP discover and execute PCM16 polarity inversion. Windows CTest (2/2), the independent MCP probe, all four reader examples and the reader generator check passed. Ubuntu portable-dsp-standalone passed for the native milestone (job 144881692759).",
+    "next": "Verify the adapter milestone on Ubuntu. Add a polarity-to-downmix MCP example and fixture showing cancellation of equal channels and the PCM16 limit, using the existing two operations. Third-party AI client integration, remote transport and the independent CLAP DAW round-trip remain open. Formal release remains on hold."
   },
   "apiReferenceTables": {
     "branch": "develop",

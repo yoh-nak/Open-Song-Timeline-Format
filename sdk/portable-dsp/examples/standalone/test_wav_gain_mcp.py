@@ -45,6 +45,7 @@ async def check_protocol(executable, directory):
             "portable_dsp_wav_downmix", "portable_dsp_wav_remove_dc_offset", "portable_dsp_wav_trim",
             "portable_dsp_wav_select_channel", "portable_dsp_wav_join_stereo", "portable_dsp_wav_concatenate",
             "portable_dsp_wav_reverse", "portable_dsp_wav_pad_silence",
+            "portable_dsp_wav_invert_polarity",
         }
         gain_tool = tools["portable_dsp_wav_gain"]
         inspection = tools["portable_dsp_wav_inspect"]
@@ -305,6 +306,7 @@ async def check_protocol(executable, directory):
         await check_trim(process, directory, tools["portable_dsp_wav_trim"], inspection)
         await check_trim_and_fade(process, directory, tools["portable_dsp_wav_trim"], fade)
         mono_names = await check_channel_selection(process, directory, tools["portable_dsp_wav_select_channel"], source)
+        await check_polarity(process, directory, tools["portable_dsp_wav_invert_polarity"], source)
         await check_stereo_join(process, directory, tools["portable_dsp_wav_join_stereo"], source, mono_names)
         await check_concatenation(process, directory, extraction, tools["portable_dsp_wav_concatenate"], source)
         await check_reverse(process, directory, tools["portable_dsp_wav_reverse"], source, mono_names)
@@ -779,6 +781,30 @@ async def check_padding(process, directory, tool, extraction, source):
     with wave.open(str(directory / payload["artifact"]["name"]), "rb") as audio:
         assert audio.getparams()[:4] == (1, 2, 44100, 3)
         assert audio.readframes(3) == bytes(6)
+    assert source.read_bytes() == original
+
+
+async def check_polarity(process, directory, tool, source):
+    original = source.read_bytes()
+    arguments = {"source": source.name, "destination": "極性反転.wav", "sourceChannel": "right"}
+    input_schema = Draft202012Validator(tool["inputSchema"])
+    output_schema = Draft202012Validator(tool["outputSchema"])
+    input_schema.check_schema(input_schema.schema)
+    output_schema.check_schema(output_schema.schema)
+    input_schema.validate(arguments)
+    assert not input_schema.is_valid(arguments | {"sourceChannel": "middle"})
+    result = await exchange(process, "tools/call", {"name": tool["name"], "arguments": arguments}, 68)
+    assert not result.get("isError")
+    payload = result["structuredContent"]
+    output_schema.validate(payload)
+    assert payload["artifact"] == {"name": arguments["destination"], "mediaType": "audio/wav"}
+    assert payload["audioResult"] == {
+        "operation": "invertPolarity", "resultVersion": 1, "sampleRateHz": 48000, "channels": 2,
+        "frames": 4, "sourceChannel": "right", "saturatedSamples": 1,
+    }
+    with wave.open(str(directory / arguments["destination"]), "rb") as audio:
+        assert audio.getparams()[:4] == (2, 2, 48000, 4)
+        assert audio.readframes(4) == struct.pack("<8h", 16384, 32767, -16384, 0, 0, 0, 0, 0)
     assert source.read_bytes() == original
 
 

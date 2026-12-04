@@ -1,4 +1,9 @@
 {
+  "In the local JSON adapter,": "En el adaptador JSON local,",
+  "returns the input schema. The following request inverts the right channel.": "devuelve el esquema de entrada. La siguiente solicitud invierte el canal derecho.",
+  "Over MCP,": "En MCP,",
+  "accepts the same arguments and returns the new WAV name.": "acepta los mismos argumentos y devuelve el nombre del nuevo WAV.",
+  "counts the saturated samples.": "indica el número de muestras saturadas.",
   "Flip the sign of the PCM16 samples in the selected channels. Use": "Invierte el signo de las muestras PCM16 en los canales seleccionados. Usa",
   "Invert the polarity of a WAV": "Invertir la polaridad de un WAV",
   "PCM16 has an asymmetric range. Inverting −32768 clips the result to 32767. The response counts those saturated samples. A second inversion turns them into −32767.": "PCM16 tiene un intervalo asimétrico. Al invertir −32768, el resultado se limita a 32767 y se cuenta esa muestra saturada. Una segunda inversión la convierte en −32767.",

@@ -1,4 +1,9 @@
 {
+  "In the local JSON adapter,": "在本地 JSON 适配器中，",
+  "returns the input schema. The following request inverts the right channel.": "会返回输入架构。以下请求会反转右声道。",
+  "Over MCP,": "通过 MCP，",
+  "accepts the same arguments and returns the new WAV name.": "接受相同参数并返回新 WAV 的文件名。",
+  "counts the saturated samples.": "记录饱和采样数。",
   "Flip the sign of the PCM16 samples in the selected channels. Use": "反转所选声道中 PCM16 采样值的符号。使用",
   "Invert the polarity of a WAV": "反转 WAV 的极性",
   "PCM16 has an asymmetric range. Inverting −32768 clips the result to 32767. The response counts those saturated samples. A second inversion turns them into −32767.": "PCM16 的取值范围不对称。反转 −32768 时，结果会限幅为 32767，并计入饱和采样数。再次反转会得到 −32767。",

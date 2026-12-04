@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローカルJSONとMCPでWAVの極性を反転する
+
+developのd8692fe2から、ローカルJSONの `describe_polarity` / `invertPolarity` とstdio MCPの `portable_dsp_wav_invert_polarity` を追加した。チャンネル指定を公開し、別名WAVと飽和数を返す。Windowsの独立CTest 2件とMCP試験が通過した。4言語ガイドからJSON例を抽出して実行し、右チャンネルだけが反転し、飽和数が1になることを照合した。ネイティブ変更のUbuntu CIは通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav) · [ネイティブ変更のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47285682626/job/144881692759)
+
+次はアダプター変更のUbuntu CIを確認し、`test_wav_gain_mcp.py` で片側の極性反転からモノラル化につなぎ、同じ波形の打ち消しとPCM16の上限を検証する。外部AIクライアントとの接続は未検証。正式リリースは保留。
+
 ## 独立CLIでWAVの極性を反転する
 
 developの7ced3a55から、`--invert-polarity` と `--describe-polarity` を追加した。モノラルまたはステレオの全チャンネル、またはステレオの片側を指定し、PCM16の符号を反転したWAVを新規作成する。−32,768を反転した値は正側の上限32,767に収め、飽和した件数を返す。 [4言語ガイド](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav)

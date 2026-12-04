@@ -163,6 +163,14 @@ def describe_channel_selection(descriptor):
     ) | {"outputAudio": descriptor["outputAudio"]}
 
 
+def describe_polarity(descriptor):
+    return describe_wav_writer(
+        descriptor, "portable_dsp_wav_invert_polarity",
+        "Invert all or one stereo channel of a PCM16 WAV and count saturated samples.",
+        {"sourceChannel": descriptor["parameters"]["sourceChannel"]},
+    )
+
+
 def describe_stereo_join(descriptor):
     return describe_wav_writer(
         descriptor, "portable_dsp_wav_join_stereo",
@@ -279,6 +287,8 @@ def execute(executable, directory, request):
         return describe_downmix(discover(executable, "downmix"))
     if request == {"method": "describe_channel_selection"}:
         return describe_channel_selection(discover(executable, "selectChannel"))
+    if request == {"method": "describe_polarity"}:
+        return describe_polarity(discover(executable, "invertPolarity"))
     if request == {"method": "describe_stereo_join"}:
         return describe_stereo_join(discover(executable, "joinStereo"))
     if request == {"method": "describe_concatenation"}:
@@ -297,7 +307,8 @@ def execute(executable, directory, request):
     if (not isinstance(request, dict) or request.keys() != {"method", "arguments"}
             or request["method"] not in (
                 "render", "inspect", "compare", "extract", "normalize", "fade", "downmix",
-                "selectChannel", "joinStereo", "concatenate", "reverse", "padSilence", "removeDcOffset", "trim",
+                "selectChannel", "invertPolarity", "joinStereo", "concatenate", "reverse", "padSilence",
+                "removeDcOffset", "trim",
             )
             or not isinstance(request["arguments"], dict)):
         raise ToolError("invalid_request")
@@ -334,6 +345,7 @@ def execute(executable, directory, request):
     writers = {
         "extract": describe_extraction, "fade": describe_fade, "downmix": describe_downmix,
         "selectChannel": describe_channel_selection, "joinStereo": describe_stereo_join,
+        "invertPolarity": describe_polarity,
         "concatenate": describe_concatenation, "reverse": describe_reverse, "padSilence": describe_padding,
         "removeDcOffset": describe_dc_removal, "trim": describe_trim,
     }
@@ -356,7 +368,7 @@ def execute(executable, directory, request):
                 selected.append(str(value))
         elif method == "extract":
             selected = inspection_options(arguments, properties)
-        elif method == "selectChannel":
+        elif method in ("selectChannel", "invertPolarity"):
             channel = arguments["sourceChannel"]
             if channel not in properties["sourceChannel"]["enum"]:
                 raise ToolError("invalid_channel")
@@ -372,6 +384,7 @@ def execute(executable, directory, request):
         destination = audio_path(directory, arguments["destination"])
         command = {
             "selectChannel": "--select-channel", "joinStereo": "--join-stereo",
+            "invertPolarity": "--invert-polarity",
             "padSilence": "--pad-silence", "removeDcOffset": "--remove-dc-offset",
         }.get(method, f"--{method}")
         result = invoke_operation(executable, descriptor, command, *sources, destination, *selected)

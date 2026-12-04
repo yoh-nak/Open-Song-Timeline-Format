@@ -109,6 +109,9 @@ def output_schema(method, version, channels, max_windows=None, *, dc_offset_supp
         result["outputPeakLinear"] = {"type": "number", "minimum": 0, "maximum": 1}
         if method == "selectChannel":
             result["sourceChannel"] = {"enum": ["left", "right"]}
+    elif method == "invertPolarity":
+        result["sourceChannel"] = {"enum": ["all", "left", "right"]}
+        result["saturatedSamples"] = {"type": "integer", "minimum": 0}
     elif method == "removeDcOffset":
         offsets = ("sourceDcOffsetLinear", "outputDcOffsetLinear")
         for name in offsets:
@@ -149,6 +152,7 @@ async def serve(executable, directory):
     for method, query in (("extract", "describe_extraction"), ("normalize", "describe_normalization"),
                           ("fade", "describe_fade"), ("downmix", "describe_downmix"),
                           ("selectChannel", "describe_channel_selection"),
+                          ("invertPolarity", "describe_polarity"),
                           ("joinStereo", "describe_stereo_join"),
                           ("concatenate", "describe_concatenation"),
                           ("reverse", "describe_reverse"),
