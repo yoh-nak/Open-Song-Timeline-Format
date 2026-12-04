@@ -2,11 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立CLIでWAVの先頭と末尾を切り詰める
+
+developの9aaabb51から、`--trim` と `--describe-trim` を追加した。いずれかのチャンネルがしきい値を超える最初・最後のフレームを探し、その間のPCMを新しいWAVへそのままコピーする。全フレームがしきい値以下なら0フレームのWAVを作る。出力には元のフレーム数と、残した範囲の開始フレーム番号を返す。 [4言語ガイド](../sdk/portable-dsp/README.md#trim-quiet-audio-from-the-ends-of-a-wav)
+
+Windowsで8,195フレームのステレオ素材を処理し、フレーム番号4,095からの3フレームが参照PCMとバイト単位で一致した。参照データはローカルの `artifacts/wav-trim-reference-vithhg9i/reference.json` に記録した。独立CTest 2件、既存MCP試験と4言語ガイドのコマンドも通過した。次はUbuntuの `portable-dsp-standalone` を確認し、`--describe-trim` をローカルJSONとMCPに接続する。正式リリースは保留。
+
 ## ローカルJSONとMCPでWAVのDCオフセットを補正する
 
 developの08a3ba74から、ローカルJSONの `describe_dc_removal` と `removeDcOffset`、MCPの `portable_dsp_wav_remove_dc_offset` を追加した。補正前後の値をチャンネル順に返し、クリップ数を全チャンネルで集計する。Windowsでモノラルの補正結果、ステレオの出力PCMと残留値、クリップ数、上書き拒否を確認した。MCPの独立試験では補正後のWAVを再測定し、補正時の報告値と照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#center-a-wav-around-zero)
 
-次はUbuntuの `portable-dsp-standalone` で補正アダプターを確認し、明示したピークしきい値で先頭と末尾の無音を取り除くための参照PCMを用意する。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントとの接続は未検証。正式リリースは保留。
+9aaabb51のUbuntu CIでも独立CTestとMCPのstdio試験が通過した。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントとの接続は未検証。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47275765289/job/144849008712)
 
 ## 独立CLIでWAVのDCオフセットを補正する
 

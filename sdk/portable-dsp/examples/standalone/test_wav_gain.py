@@ -761,6 +761,60 @@ def check_dc_removal(tool, root):
         assert source.read_bytes() == original and output.read_bytes() == output_bytes
 
 
+def check_trim(tool, root):
+    descriptor = json.loads(subprocess.check_output([tool, "--describe-trim"]))
+    assert descriptor["operation"] == "trim" and descriptor["resultVersion"] == 1
+    assert descriptor["parameters"]["thresholdLinear"] == {
+        "type": "number", "unit": "linear-amplitude", "minimum": 0, "maximum": 1,
+    }
+    input_path = root / "trim-source.wav"
+    active = struct.pack("<6h", 0, -8192, 4096, 0, 16384, 0)
+    edge = struct.pack("<2h", -4096, 4096)
+    with wave.open(str(input_path), "wb") as stream:
+        stream.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        stream.writeframes(edge * 4095 + active + edge * 4102)
+    original = input_path.read_bytes()
+    for threshold, begin, count, expected in (
+        ("0.125", 4095, 3, active),
+        ("0", 0, 8200, edge * 4095 + active + edge * 4102),
+        ("0.5", 8200, 0, b""),
+    ):
+        output = root / f"trim-{threshold}.wav"
+        result = json.loads(subprocess.check_output([tool, "--trim", input_path, output, threshold]))
+        assert result == {
+            "operation": "trim", "resultVersion": 1, "sampleRateHz": 48000, "channels": 2, "frames": count,
+            "startFrame": begin, "sourceFrames": 8200, "thresholdLinear": float(threshold),
+        }
+        with wave.open(str(output), "rb") as stream:
+            assert stream.getparams()[:4] == (2, 2, 48000, count)
+            assert stream.readframes(count) == expected
+        before_retry = output.read_bytes()
+        refused = subprocess.run([tool, "--json-errors", "--trim", input_path, output, threshold], capture_output=True)
+        assert refused.returncode == 1 and json.loads(refused.stderr)["code"] == "output_open"
+        assert output.read_bytes() == before_retry
+    assert input_path.read_bytes() == original
+
+    mono = root / "trim-mono.wav"
+    with wave.open(str(mono), "wb") as stream:
+        stream.setparams((1, 2, 44100, 0, "NONE", "not compressed"))
+        stream.writeframes(struct.pack("<3h", 0, -32768, 0))
+    result = json.loads(subprocess.check_output([tool, "--trim", mono, root / "trim-one.wav", "0"]))
+    assert result["startFrame"] == 1 and result["frames"] == 1 and result["channels"] == 1
+    with wave.open(str(root / "trim-one.wav"), "rb") as stream:
+        assert stream.readframes(1) == struct.pack("<h", -32768)
+    empty = root / "trim-empty.wav"
+    with wave.open(str(empty), "wb") as stream:
+        stream.setparams((1, 2, 44100, 0, "NONE", "not compressed"))
+    result = json.loads(subprocess.check_output([tool, "--trim", empty, root / "trim-empty-out.wav", "1"]))
+    assert result["startFrame"] == result["frames"] == result["sourceFrames"] == 0
+    rejected = root / "trim-rejected.wav"
+    for threshold in ("-0.01", "1.01", "nan", "inf", "0.5 extra"):
+        refused = subprocess.run([tool, "--json-errors", "--trim", input_path, rejected, threshold],
+                                 capture_output=True)
+        assert refused.returncode == 1 and json.loads(refused.stderr)["code"] == "invalid_threshold"
+        assert not rejected.exists()
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
@@ -775,3 +829,4 @@ if __name__ == "__main__":
         check_downmix(sys.argv[1], root)
         check_dc_offset(sys.argv[1], root)
         check_dc_removal(sys.argv[1], root)
+        check_trim(sys.argv[1], root)

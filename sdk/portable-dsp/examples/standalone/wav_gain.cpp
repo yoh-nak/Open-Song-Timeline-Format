@@ -75,6 +75,7 @@ constexpr auto normalization_operation = "normalize";
 constexpr auto fade_operation = "fade";
 constexpr auto downmix_operation = "downmix";
 constexpr auto dc_removal_operation = "removeDcOffset";
+constexpr auto trim_operation = "trim";
 constexpr auto frame_range_parameters =
     R"("startFrame":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295},)"
     R"("frameCount":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295})";
@@ -141,6 +142,14 @@ void describe_dc_removal() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << dc_removal_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
               << ',' << audio_format << ",\"parameters\":{}}\n";
+}
+
+void describe_trim() {
+    std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << trim_operation
+              << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
+              << ',' << audio_format
+              << R"(,"parameters":{"thresholdLinear":{"type":"number","unit":"linear-amplitude","minimum":0,"maximum":1}}})"
+              << '\n';
 }
 
 Wave inspect_wave(std::ifstream& input) {
@@ -225,6 +234,17 @@ std::uint32_t parse_frame(std::basic_string_view<Char> text, const char* error_c
 
 double mean_linear(std::int64_t sum, std::uint32_t frames) {
     return frames ? static_cast<double>(sum) / (32768.0 * frames) : 0;
+}
+
+template <typename Char>
+double parse_unit_amplitude(const Char* text, const char* error_code, const char* message) {
+    std::basic_istringstream<Char> parameter(text);
+    parameter.imbue(std::locale::classic());
+    double value;
+    if (!(parameter >> value) || !(parameter >> std::ws).eof() || !std::isfinite(value) || value < 0 || value > 1) {
+        throw WaveError{error_code, message};
+    }
+    return value;
 }
 
 void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRange> requested,
@@ -558,6 +578,40 @@ void remove_dc_offset(std::ifstream& input, const Wave& wave, const std::filesys
     std::cout << "}\n";
 }
 
+void trim_wave(std::ifstream& input, Wave wave, const std::filesystem::path& destination, double threshold) {
+    const std::size_t frame_size = 2 * wave.channels;
+    const auto source_frames = static_cast<std::uint32_t>(wave.data_size / frame_size);
+    const auto pcm_threshold = threshold * 32768.0;
+    std::uint32_t first = source_frames;
+    std::uint32_t end = source_frames;
+    std::uint32_t frame = 0;
+    std::array<Byte, 4096 * 4> block{};
+    for (std::size_t remaining = wave.data_size; remaining > 0;) {
+        const auto size = std::min(remaining, block.size());
+        read_exact(input, block.data(), size);
+        for (std::size_t offset = 0; offset < size; offset += frame_size, ++frame) {
+            for (std::size_t channel = 0; channel < wave.channels; ++channel) {
+                if (std::abs(read_pcm16(block.data() + offset + 2 * channel)) > pcm_threshold) {
+                    first = std::min(first, frame);
+                    end = frame + 1;
+                    break;
+                }
+            }
+        }
+        remaining -= size;
+    }
+    const FrameRange range{first, end - first};
+    seek_frame_range(input, wave, range);
+    wave.data_size = range.count * frame_size;
+    write_wave(input, destination, wave, std::nullopt);
+    std::cout.imbue(std::locale::classic());
+    std::cout << std::setprecision(std::numeric_limits<double>::max_digits10)
+              << "{\"operation\":\"" << trim_operation << "\",\"resultVersion\":" << result_version
+              << ",\"sampleRateHz\":" << wave.rate << ",\"channels\":" << wave.channels << ",\"frames\":" << range.count
+              << ",\"startFrame\":" << range.start << ",\"sourceFrames\":" << source_frames
+              << ",\"thresholdLinear\":" << threshold << "}\n";
+}
+
 }  // namespace
 
 #ifdef _WIN32
@@ -577,6 +631,8 @@ int wmain(int argc, wchar_t** argv) {
     constexpr auto describe_downmix_option = L"--describe-downmix";
     constexpr auto dc_removal_option = L"--remove-dc-offset";
     constexpr auto describe_dc_removal_option = L"--describe-dc-removal";
+    constexpr auto trim_option = L"--trim";
+    constexpr auto describe_trim_option = L"--describe-trim";
     constexpr auto window_option = L"--frames-per-window";
     constexpr auto dc_offset_option = L"--include-dc-offset";
 #else
@@ -596,6 +652,8 @@ int main(int argc, char** argv) {
     constexpr auto describe_downmix_option = "--describe-downmix";
     constexpr auto dc_removal_option = "--remove-dc-offset";
     constexpr auto describe_dc_removal_option = "--describe-dc-removal";
+    constexpr auto trim_option = "--trim";
+    constexpr auto describe_trim_option = "--describe-trim";
     constexpr auto window_option = "--frames-per-window";
     constexpr auto dc_offset_option = "--include-dc-offset";
 #endif
@@ -632,18 +690,23 @@ int main(int argc, char** argv) {
         describe_dc_removal();
         return 0;
     }
+    if (argc == 2 && std::basic_string_view<Char>(argv[1]) == describe_trim_option) {
+        describe_trim();
+        return 0;
+    }
     const bool inspect = argc > 1 && std::basic_string_view<Char>(argv[1]) == inspect_option;
     const bool extract = argc > 1 && std::basic_string_view<Char>(argv[1]) == extract_option;
     const bool normalize = argc > 1 && std::basic_string_view<Char>(argv[1]) == normalize_option;
     const bool fade = argc > 1 && std::basic_string_view<Char>(argv[1]) == fade_option;
     const bool downmix = argc > 1 && std::basic_string_view<Char>(argv[1]) == downmix_option;
     const bool dc_removal = argc > 1 && std::basic_string_view<Char>(argv[1]) == dc_removal_option;
+    const bool trim = argc > 1 && std::basic_string_view<Char>(argv[1]) == trim_option;
     const bool include_dc_offset = inspect && argc >= 4 && std::basic_string_view<Char>(argv[argc - 1]) == dc_offset_option;
     const auto end = argc - (include_dc_offset ? 1 : 0);
     const bool windowed = inspect && end >= 5 && std::basic_string_view<Char>(argv[end - 2]) == window_option;
     const auto positional = end - (windowed ? 2 : 0);
     if ((inspect && positional != 3 && positional != 5) || ((extract || fade) && argc != 6) ||
-        (normalize && argc != 5) || (!inspect && !extract && !normalize && !fade && argc != 4)) {
+        ((normalize || trim) && argc != 5) || (!inspect && !extract && !normalize && !fade && !trim && argc != 4)) {
         report_error(json_errors, {"usage", "Usage: portable_dsp_wav_gain [--json-errors] INPUT.wav OUTPUT.wav LINEAR_GAIN\n"
                                              "       portable_dsp_wav_gain [--json-errors] --inspect INPUT.wav [START_FRAME FRAME_COUNT]\n"
                                              "            [--frames-per-window COUNT] [--include-dc-offset]\n"
@@ -652,10 +715,18 @@ int main(int argc, char** argv) {
                                              "       portable_dsp_wav_gain [--json-errors] --fade INPUT.wav OUTPUT.wav IN_FRAMES OUT_FRAMES\n"
                                              "       portable_dsp_wav_gain [--json-errors] --downmix INPUT.wav OUTPUT.wav\n"
                                              "       portable_dsp_wav_gain [--json-errors] --remove-dc-offset INPUT.wav OUTPUT.wav\n"
-                                             "       portable_dsp_wav_gain --describe | --describe-inspection | --describe-extraction | --describe-normalization | --describe-fade | --describe-downmix | --describe-dc-removal"});
+                                             "       portable_dsp_wav_gain [--json-errors] --trim INPUT.wav OUTPUT.wav THRESHOLD\n"
+                                             "       portable_dsp_wav_gain --describe | --describe-inspection | --describe-extraction | --describe-normalization | --describe-fade | --describe-downmix | --describe-dc-removal | --describe-trim"});
         return 2;
     }
     try {
+        if (trim) {
+            const auto threshold = parse_unit_amplitude(
+                argv[4], "invalid_threshold", "Expected a finite linear threshold from 0 to 1.");
+            auto input = open_wave(argv[2]);
+            trim_wave(input, inspect_wave(input), argv[3], threshold);
+            return 0;
+        }
         if (dc_removal) {
             auto input = open_wave(argv[2]);
             remove_dc_offset(input, inspect_wave(input), argv[3]);
@@ -674,13 +745,8 @@ int main(int argc, char** argv) {
             return 0;
         }
         if (normalize) {
-            std::basic_istringstream<Char> parameter(argv[4]);
-            parameter.imbue(std::locale::classic());
-            double target;
-            if (!(parameter >> target) || !(parameter >> std::ws).eof() ||
-                !std::isfinite(target) || target < 0 || target > 1) {
-                throw WaveError{"invalid_target_peak", "Expected a finite linear target peak from 0 to 1."};
-            }
+            const auto target = parse_unit_amplitude(
+                argv[4], "invalid_target_peak", "Expected a finite linear target peak from 0 to 1.");
             auto input = open_wave(argv[2]);
             normalize_wave(input, inspect_wave(input), argv[3], target);
             return 0;

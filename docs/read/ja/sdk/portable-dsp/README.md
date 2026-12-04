@@ -503,6 +503,24 @@ output        -2    -1     1     2
 
 ローカルMCPサーバーは `portable_dsp_wav_remove_dc_offset` を、実行ファイルが対応している場合に公開します。生成したファイル名は `artifact.name`に入ります。 `audioResult` には `sourceDcOffsetLinear` そして、 `outputDcOffsetLinear` がチャンネル順で記録され、さらに `clippedSamples` に全チャンネルのクリップ数が入ります。補正後の値を再測定するには、生成したファイル名をWAV解析ツールに渡します。
 
+<a id="trim-quiet-audio-from-the-ends-of-a-wav"></a>
+### WAVの先頭と末尾から小さな音を取り除く
+
+線形振幅のしきい値を0から1で指定します。いずれかのチャンネルの絶対振幅がしきい値を超える最初と最後のフレームを探し、その両端を含む範囲のPCMを新しいWAVにコピーします。範囲内の小さな音は保持されます。
+
+```sh
+./example-build/portable_dsp_wav_gain --trim input.wav trimmed.wav 0.125
+./example-build/portable_dsp_wav_gain --describe-trim
+```
+
+```text
+frame        4094   4095   4096   4097   4098
+linear peak  .125   .250   .125   .500   .125
+             trim   keep   keep   keep   trim
+```
+
+この例では開始フレーム番号が4095、長さが3フレームと報告されます。元のサンプルレートとチャンネル数を引き継ぎます。すべてのフレームがしきい値以下の場合、出力は0フレームで、開始フレーム番号は元のフレーム数と同じになります。
+
 <a id="measure-the-mono-wav-after-conversion"></a>
 ### 変換後のモノラルWAVのレベルを測る
 

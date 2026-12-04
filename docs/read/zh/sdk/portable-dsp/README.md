@@ -503,6 +503,24 @@ output        -2    -1     1     2
 
 本地 MCP 服务器会提供 `portable_dsp_wav_remove_dc_offset` （需要可执行文件支持此操作）。响应会将生成的文件名放在 `artifact.name`中。 `audioResult` 记录 `sourceDcOffsetLinear` 和 `outputDcOffsetLinear` ，并按声道顺序列出这两组数据。 `clippedSamples` 则统计所有声道的削波样本数。若需重新测量输出，请将生成的文件名传给 WAV 检查工具。
 
+<a id="trim-quiet-audio-from-the-ends-of-a-wav"></a>
+### 修剪 WAV 两端的低电平音频
+
+明确指定 0 到 1 之间的线性振幅阈值。命令找出任一声道的绝对振幅超过阈值的首帧和末帧，并将包含这两个端点的 PCM 数据复制到新的 WAV 文件。区间内部的低电平帧会保留。
+
+```sh
+./example-build/portable_dsp_wav_gain --trim input.wav trimmed.wav 0.125
+./example-build/portable_dsp_wav_gain --describe-trim
+```
+
+```text
+frame        4094   4095   4096   4097   4098
+linear peak  .125   .250   .125   .500   .125
+             trim   keep   keep   keep   trim
+```
+
+在此示例中，结果报告起始帧为 4095、长度为 3 帧。输出沿用源文件的采样率和声道数。如果所有帧都等于或低于阈值，输出将有 0 帧，报告的起始帧等于源文件的总帧数。
+
 <a id="measure-the-mono-wav-after-conversion"></a>
 ### 测量转换后的单声道 WAV
 

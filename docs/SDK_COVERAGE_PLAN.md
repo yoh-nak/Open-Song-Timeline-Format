@@ -417,7 +417,9 @@ A DAW can check a replacement recording before attaching it to a song. Select on
 
 独立CLIのWAV解析で、各チャンネルのDCオフセットを任意で測定できる。WindowsとUbuntuで全体と指定範囲の正負の値、空範囲、PCM16の上限を照合した。ローカルJSONとMCPでは `includeDcOffset` で測定値を要求でき、Windows・Ubuntuでスキーマと通常の解析・ピーク比較を検証した。 [DCオフセット測定](../sdk/portable-dsp/README.md#measure-dc-offset-in-a-wav)
 
-独立CLIでPCM16 WAVのDCオフセットを補正し、別のWAVを作成できる。WindowsとUbuntuでモノラルとステレオの参照PCM、補正前後の実測オフセット、クリップ数と入力保持を照合した。ローカルJSONとMCPでも補正でき、Windowsで出力PCM、再測定と上書き拒否を確認した。 [DCオフセット補正](../sdk/portable-dsp/README.md#center-a-wav-around-zero)
+独立CLIでPCM16 WAVのDCオフセットを補正し、別のWAVを作成できる。WindowsとUbuntuでモノラルとステレオの参照PCM、補正前後の実測オフセット、クリップ数と入力保持を照合した。ローカルJSONとMCPでも補正でき、WindowsとUbuntuで出力PCM、再測定と上書き拒否を確認した。 [DCオフセット補正](../sdk/portable-dsp/README.md#center-a-wav-around-zero)
+
+独立CLIで明示したピークしきい値以下の先頭・末尾を切り詰め、残した範囲のPCMと開始フレーム番号を取得できる。Windowsで処理境界、しきい値と等しいフレーム、0フレーム出力、上書き拒否を照合した。 [WAVのトリム](../sdk/portable-dsp/README.md#trim-quiet-audio-from-the-ends-of-a-wav)
 
 MCPではWAVの解析とゲインの成功結果に出力スキーマが付く。Windowsの独立クライアントで処理結果との一致を確認した。
 

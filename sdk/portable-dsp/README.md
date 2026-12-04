@@ -478,6 +478,23 @@ For the local JSON adapter, send `describe_dc_removal` to read the input schema 
 
 The local MCP server offers `portable_dsp_wav_remove_dc_offset` when the executable supports it. The response gives the generated file name in `artifact.name`. The `audioResult` records `sourceDcOffsetLinear` and `outputDcOffsetLinear` in channel order, plus `clippedSamples` across all channels. Pass the file name to the WAV inspection tool to measure the output again.
 
+### Trim quiet audio from the ends of a WAV
+
+Use an explicit linear amplitude threshold from 0 to 1. The command keeps the range from the first to the last frame where any channel exceeds that threshold in absolute amplitude. It copies the PCM samples in that range into a new WAV and preserves quiet frames between those endpoints.
+
+```sh
+./example-build/portable_dsp_wav_gain --trim input.wav trimmed.wav 0.125
+./example-build/portable_dsp_wav_gain --describe-trim
+```
+
+```text
+frame        4094   4095   4096   4097   4098
+linear peak  .125   .250   .125   .500   .125
+             trim   keep   keep   keep   trim
+```
+
+For this example the result reports a start frame of 4095 and a length of three frames. The source sample rate and channel count carry over. If every frame is at or below the threshold, the output has zero frames and the reported start frame equals the source frame count.
+
 ### Measure the mono WAV after conversion
 
 Use the four-frame stereo WAV from the [normalization example](#compare-levels-after-normalization). After initializing the local MCP connection, convert it to a new mono file with this tool call.

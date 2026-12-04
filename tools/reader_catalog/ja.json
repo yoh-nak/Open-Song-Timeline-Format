@@ -1,4 +1,7 @@
 {
+  "For this example the result reports a start frame of 4095 and a length of three frames. The source sample rate and channel count carry over. If every frame is at or below the threshold, the output has zero frames and the reported start frame equals the source frame count.": "この例では開始フレーム番号が4095、長さが3フレームと報告されます。元のサンプルレートとチャンネル数を引き継ぎます。すべてのフレームがしきい値以下の場合、出力は0フレームで、開始フレーム番号は元のフレーム数と同じになります。",
+  "Trim quiet audio from the ends of a WAV": "WAVの先頭と末尾から小さな音を取り除く",
+  "Use an explicit linear amplitude threshold from 0 to 1. The command keeps the range from the first to the last frame where any channel exceeds that threshold in absolute amplitude. It copies the PCM samples in that range into a new WAV and preserves quiet frames between those endpoints.": "線形振幅のしきい値を0から1で指定します。いずれかのチャンネルの絶対振幅がしきい値を超える最初と最後のフレームを探し、その両端を含む範囲のPCMを新しいWAVにコピーします。範囲内の小さな音は保持されます。",
   ". The": "に入ります。",
   "across all channels. Pass the file name to the WAV inspection tool to measure the output again.": "に全チャンネルのクリップ数が入ります。補正後の値を再測定するには、生成したファイル名をWAV解析ツールに渡します。",
   "in channel order, plus": "がチャンネル順で記録され、さらに",

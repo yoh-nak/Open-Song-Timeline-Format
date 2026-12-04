@@ -503,6 +503,24 @@ En el adaptador JSON local, envía `describe_dc_removal` para consultar el esque
 
 El servidor MCP local ofrece `portable_dsp_wav_remove_dc_offset` si el ejecutable lo admite. La respuesta devuelve el nombre del archivo generado en `artifact.name`. El `audioResult` registra `sourceDcOffsetLinear` y `outputDcOffsetLinear` en orden de canal, además de `clippedSamples` de todos los canales. Pasa el nombre del archivo a la herramienta de inspección WAV para volver a medir la salida.
 
+<a id="trim-quiet-audio-from-the-ends-of-a-wav"></a>
+### Recortar las partes de bajo volumen de los extremos de un WAV
+
+Especifica un umbral de amplitud lineal entre 0 y 1. El comando conserva el intervalo desde el primer fotograma hasta el último en que algún canal rebasa ese umbral en amplitud absoluta. Copia sus muestras PCM a un WAV nuevo y conserva los fotogramas de bajo volumen dentro del intervalo.
+
+```sh
+./example-build/portable_dsp_wav_gain --trim input.wav trimmed.wav 0.125
+./example-build/portable_dsp_wav_gain --describe-trim
+```
+
+```text
+frame        4094   4095   4096   4097   4098
+linear peak  .125   .250   .125   .500   .125
+             trim   keep   keep   keep   trim
+```
+
+En este ejemplo, el resultado indica un fotograma inicial de 4095 y una longitud de tres fotogramas. Se conservan la frecuencia de muestreo y el número de canales. Si todos los fotogramas están en el umbral o por debajo, la salida tiene cero fotogramas y su inicio coincide con el total de fotogramas del archivo original.
+
 <a id="measure-the-mono-wav-after-conversion"></a>
 ### Medir el WAV mono tras la conversión
 
