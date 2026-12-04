@@ -582,6 +582,23 @@ reversed.wav   (0, 0)         (-8192, 1024)  (8192, -4096)
 
 通过 MCP 将相同的参数传给 `portable_dsp_wav_reverse` 。将所生成的 WAV 文件名作为下一次反转的输入，即可还原原有采样顺序。
 
+<a id="add-silence-to-the-ends-of-a-wav"></a>
+### 在 WAV 的两端添加静音
+
+在单声道或立体声 PCM16 WAV 的开头和结尾添加指定数量的静音帧。某侧设为 0 时跳过该侧。输出保留原有 PCM、采样率和声道顺序。
+
+```sh
+./example-build/portable_dsp_wav_gain --pad-silence input.wav padded.wav 7 4100
+./example-build/portable_dsp_wav_gain --describe-padding
+```
+
+```text
+input.wav         [source PCM]
+padded.wav   [7 silent][source PCM][4100 silent]
+```
+
+结果报告源帧数、两端补齐的帧数以及总帧数。开头添加的帧数就是源音频首帧在输出中的位置，索引从 0 开始。空输入可以生成只含静音的 WAV。
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### 测量 WAV 的直流偏移
 

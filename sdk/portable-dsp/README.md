@@ -554,6 +554,22 @@ For the local JSON adapter, send `describe_reverse` to read the input schema or 
 
 Pass the same arguments to `portable_dsp_wav_reverse` over MCP. Use the generated WAV file name as the source of a second reversal to restore the sample order.
 
+### Add silence to the ends of a WAV
+
+Add a specified number of silent frames before and after a mono or stereo PCM16 WAV. A count of zero skips that side. The output keeps the source PCM, sample rate and channel order.
+
+```sh
+./example-build/portable_dsp_wav_gain --pad-silence input.wav padded.wav 7 4100
+./example-build/portable_dsp_wav_gain --describe-padding
+```
+
+```text
+input.wav         [source PCM]
+padded.wav   [7 silent][source PCM][4100 silent]
+```
+
+The result reports the source frame count, both padding lengths and the total. The prefix count gives the zero-based output position of the first source frame. An empty input can produce a WAV containing only silence.
+
 ### Measure DC offset in a WAV
 
 DC offset is the signed mean amplitude for each channel. Use it to check how far a signal is shifted away from zero. For PCM16, the inspection divides the sum of the samples by the frame count and by 32768.

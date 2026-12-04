@@ -582,6 +582,23 @@ En el adaptador JSON local, envía `describe_reverse` para consultar el esquema 
 
 Pasa los mismos argumentos a `portable_dsp_wav_reverse` por MCP. Usa el nombre del WAV generado como entrada de una segunda inversión para recuperar el orden original de las muestras.
 
+<a id="add-silence-to-the-ends-of-a-wav"></a>
+### Añadir silencio a los extremos de un WAV
+
+Añade el número indicado de fotogramas de silencio antes y después de un WAV PCM16 mono o estéreo. Un valor de cero deja ese lado sin relleno. La salida conserva el PCM original, la frecuencia de muestreo y el orden de los canales.
+
+```sh
+./example-build/portable_dsp_wav_gain --pad-silence input.wav padded.wav 7 4100
+./example-build/portable_dsp_wav_gain --describe-padding
+```
+
+```text
+input.wav         [source PCM]
+padded.wav   [7 silent][source PCM][4100 silent]
+```
+
+El resultado indica el número de fotogramas de origen, ambas longitudes de relleno y el total. El relleno inicial indica la posición de salida, contada desde cero, del primer fotograma de origen. Una entrada vacía permite crear un WAV que contiene solo silencio.
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### Medir el desplazamiento de CC de un WAV
 

@@ -582,6 +582,23 @@ reversed.wav   (0, 0)         (-8192, 1024)  (8192, -4096)
 
 MCPでも同じ引数を `portable_dsp_wav_reverse` に渡します。元のサンプルの並びに戻すには、生成されたWAVのファイル名を入力にして、もう一度反転を実行します。
 
+<a id="add-silence-to-the-ends-of-a-wav"></a>
+### WAVの先頭と末尾に無音を追加する
+
+モノラルまたはステレオのPCM16 WAVの先頭と末尾に、指定したフレーム数の無音を付けます。0を指定した側には追加しません。元のPCM、サンプルレート、チャンネル順を保ちます。
+
+```sh
+./example-build/portable_dsp_wav_gain --pad-silence input.wav padded.wav 7 4100
+./example-build/portable_dsp_wav_gain --describe-padding
+```
+
+```text
+input.wav         [source PCM]
+padded.wav   [7 silent][source PCM][4100 silent]
+```
+
+結果には元のフレーム数、追加した前後のフレーム数、合計が含まれます。先頭に追加したフレーム数から、元の先頭フレームの出力位置（0始まり）が分かります。空の入力を使うと、無音だけのWAVを作れます。
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### WAVのDCオフセットを測る
 

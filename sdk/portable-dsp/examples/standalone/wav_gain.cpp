@@ -78,6 +78,7 @@ constexpr auto select_channel_operation = "selectChannel";
 constexpr auto join_stereo_operation = "joinStereo";
 constexpr auto concatenate_operation = "concatenate";
 constexpr auto reverse_operation = "reverse";
+constexpr auto padding_operation = "padSilence";
 constexpr auto dc_removal_operation = "removeDcOffset";
 constexpr auto trim_operation = "trim";
 constexpr auto frame_range_parameters =
@@ -168,6 +169,14 @@ void describe_reverse() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << reverse_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
               << ',' << audio_format << ",\"parameters\":{}}\n";
+}
+
+void describe_padding() {
+    std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << padding_operation
+              << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
+              << ',' << audio_format
+              << R"(,"parameters":{"prefixFrames":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295},)"
+              << R"("suffixFrames":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295}}})" << '\n';
 }
 
 void describe_dc_removal() {
@@ -662,6 +671,37 @@ void reverse_wave(std::ifstream& input, const Wave& wave, const std::filesystem:
               << ",\"frames\":" << written << "}\n";
 }
 
+void pad_silence(std::ifstream& input, Wave wave, const std::filesystem::path& destination,
+                 std::uint32_t prefix, std::uint32_t suffix) {
+    const auto frame_size = 2 * wave.channels;
+    const auto source_size = wave.data_size;
+    const auto size = source_size + (std::uint64_t{prefix} + suffix) * frame_size;
+    if (size > std::numeric_limits<std::uint32_t>::max() - 36) {
+        throw WaveError{"output_limit", "The padded output exceeds a RIFF WAVE header limit."};
+    }
+    wave.data_size = static_cast<std::uint32_t>(size);
+    const auto frames = write_new_wave(destination, [&](std::FILE* output) {
+        write_wave_header(output, wave);
+        const std::array<Byte, 4096 * 4> zeros{};
+        const auto write_silence = [&](std::size_t remaining) {
+            while (remaining > 0) {
+                const auto count = std::min(remaining, zeros.size());
+                write_exact(output, zeros.data(), count);
+                remaining -= count;
+            }
+        };
+        write_silence(prefix * frame_size);
+        copy_pcm(input, output, source_size);
+        write_silence(suffix * frame_size);
+        return wave.data_size / frame_size;
+    });
+    std::cout.imbue(std::locale::classic());
+    std::cout << "{\"operation\":\"" << padding_operation << "\",\"resultVersion\":" << result_version
+              << ",\"sampleRateHz\":" << wave.rate << ",\"channels\":" << wave.channels
+              << ",\"frames\":" << frames << ",\"sourceFrames\":" << source_size / frame_size
+              << ",\"prefixFrames\":" << prefix << ",\"suffixFrames\":" << suffix << "}\n";
+}
+
 void remove_dc_offset(std::ifstream& input, const Wave& wave, const std::filesystem::path& destination) {
     const auto frames = wave.data_size / (2 * wave.channels);
     std::array<std::int64_t, 2> source_sums{};
@@ -781,6 +821,8 @@ int wmain(int argc, wchar_t** argv) {
     constexpr auto describe_concatenation_option = L"--describe-concatenation";
     constexpr auto reverse_option = L"--reverse";
     constexpr auto describe_reverse_option = L"--describe-reverse";
+    constexpr auto pad_option = L"--pad-silence";
+    constexpr auto describe_padding_option = L"--describe-padding";
     constexpr auto left_channel = L"left";
     constexpr auto right_channel = L"right";
     constexpr auto dc_removal_option = L"--remove-dc-offset";
@@ -812,6 +854,8 @@ int main(int argc, char** argv) {
     constexpr auto describe_concatenation_option = "--describe-concatenation";
     constexpr auto reverse_option = "--reverse";
     constexpr auto describe_reverse_option = "--describe-reverse";
+    constexpr auto pad_option = "--pad-silence";
+    constexpr auto describe_padding_option = "--describe-padding";
     constexpr auto left_channel = "left";
     constexpr auto right_channel = "right";
     constexpr auto dc_removal_option = "--remove-dc-offset";
@@ -866,6 +910,10 @@ int main(int argc, char** argv) {
         describe_reverse();
         return 0;
     }
+    if (argc == 2 && std::basic_string_view<Char>(argv[1]) == describe_padding_option) {
+        describe_padding();
+        return 0;
+    }
     if (argc == 2 && std::basic_string_view<Char>(argv[1]) == describe_dc_removal_option) {
         describe_dc_removal();
         return 0;
@@ -883,15 +931,17 @@ int main(int argc, char** argv) {
     const bool join = argc > 1 && std::basic_string_view<Char>(argv[1]) == join_stereo_option;
     const bool concatenate = argc > 1 && std::basic_string_view<Char>(argv[1]) == concatenate_option;
     const bool reverse = argc > 1 && std::basic_string_view<Char>(argv[1]) == reverse_option;
+    const bool pad = argc > 1 && std::basic_string_view<Char>(argv[1]) == pad_option;
     const bool dc_removal = argc > 1 && std::basic_string_view<Char>(argv[1]) == dc_removal_option;
     const bool trim = argc > 1 && std::basic_string_view<Char>(argv[1]) == trim_option;
     const bool include_dc_offset = inspect && argc >= 4 && std::basic_string_view<Char>(argv[argc - 1]) == dc_offset_option;
     const auto end = argc - (include_dc_offset ? 1 : 0);
     const bool windowed = inspect && end >= 5 && std::basic_string_view<Char>(argv[end - 2]) == window_option;
     const auto positional = end - (windowed ? 2 : 0);
-    if ((inspect && positional != 3 && positional != 5) || ((extract || fade) && argc != 6) ||
+    if ((inspect && positional != 3 && positional != 5) || ((extract || fade || pad) && argc != 6) ||
         ((normalize || trim || select_channel || join || concatenate) && argc != 5) ||
-        (!inspect && !extract && !normalize && !fade && !trim && !select_channel && !join && !concatenate && argc != 4)) {
+        (!inspect && !extract && !normalize && !fade && !trim && !select_channel && !join && !concatenate &&
+         !pad && argc != 4)) {
         report_error(json_errors, {"usage", "Usage: portable_dsp_wav_gain [--json-errors] INPUT.wav OUTPUT.wav LINEAR_GAIN\n"
                                              "       portable_dsp_wav_gain [--json-errors] --inspect INPUT.wav [START_FRAME FRAME_COUNT]\n"
                                              "            [--frames-per-window COUNT] [--include-dc-offset]\n"
@@ -903,12 +953,20 @@ int main(int argc, char** argv) {
                                              "       portable_dsp_wav_gain [--json-errors] --join-stereo LEFT.wav RIGHT.wav OUTPUT.wav\n"
                                              "       portable_dsp_wav_gain [--json-errors] --concatenate FIRST.wav SECOND.wav OUTPUT.wav\n"
                                              "       portable_dsp_wav_gain [--json-errors] --reverse INPUT.wav OUTPUT.wav\n"
+                                             "       portable_dsp_wav_gain [--json-errors] --pad-silence INPUT.wav OUTPUT.wav PREFIX_FRAMES SUFFIX_FRAMES\n"
                                              "       portable_dsp_wav_gain [--json-errors] --remove-dc-offset INPUT.wav OUTPUT.wav\n"
                                              "       portable_dsp_wav_gain [--json-errors] --trim INPUT.wav OUTPUT.wav THRESHOLD\n"
-                                             "       portable_dsp_wav_gain --describe | --describe-inspection | --describe-extraction | --describe-normalization | --describe-fade | --describe-downmix | --describe-channel-selection | --describe-stereo-join | --describe-concatenation | --describe-reverse | --describe-dc-removal | --describe-trim"});
+                                             "       portable_dsp_wav_gain --describe | --describe-inspection | --describe-extraction | --describe-normalization | --describe-fade | --describe-downmix | --describe-channel-selection | --describe-stereo-join | --describe-concatenation | --describe-reverse | --describe-padding | --describe-dc-removal | --describe-trim"});
         return 2;
     }
     try {
+        if (pad) {
+            const auto prefix = parse_frame(std::basic_string_view<Char>(argv[4]), "invalid_padding_frames");
+            const auto suffix = parse_frame(std::basic_string_view<Char>(argv[5]), "invalid_padding_frames");
+            auto input = open_wave(argv[2]);
+            pad_silence(input, inspect_wave(input), argv[3], prefix, suffix);
+            return 0;
+        }
         if (reverse) {
             auto input = open_wave(argv[2]);
             reverse_wave(input, inspect_wave(input), argv[3]);

@@ -1094,6 +1094,49 @@ def check_reverse(tool, root):
         assert source.read_bytes() == original and output.read_bytes() == output_bytes
 
 
+def check_padding(tool, root):
+    descriptor = json.loads(subprocess.check_output([tool, "--describe-padding"]))
+    assert descriptor["operation"] == "padSilence" and descriptor["resultVersion"] == 1
+    assert descriptor["audio"]["channels"] == [1, 2]
+    count_schema = {"type": "integer", "unit": "frames", "minimum": 0, "maximum": 4294967295}
+    assert descriptor["parameters"] == {"prefixFrames": count_schema, "suffixFrames": count_schema}
+    for label, channels, pcm, prefix, suffix in (
+        ("stereo", 2, struct.pack("<2h", -32768, 32767) * 4103, 7, 4100),
+        ("mono", 1, struct.pack("<2h", -1, 2), 0, 3),
+        ("empty", 1, b"", 2, 0),
+        ("unchanged", 2, struct.pack("<2h", 10, -20), 0, 0),
+    ):
+        source = root / f"無音前-{label}.wav"
+        output = root / f"padded-{label}.wav"
+        with wave.open(str(source), "wb") as audio:
+            audio.setparams((channels, 2, 44100, 0, "NONE", "not compressed"))
+            audio.writeframes(pcm)
+        original = source.read_bytes()
+        result = json.loads(subprocess.check_output([tool, "--pad-silence", source, output, str(prefix), str(suffix)]))
+        frame_size = channels * 2
+        frames = len(pcm) // frame_size
+        assert result == {
+            "operation": "padSilence", "resultVersion": 1, "sampleRateHz": 44100, "channels": channels,
+            "sourceFrames": frames, "frames": frames + prefix + suffix, "prefixFrames": prefix, "suffixFrames": suffix,
+        }
+        with wave.open(str(output), "rb") as audio:
+            assert audio.getparams()[:4] == (channels, 2, 44100, frames + prefix + suffix)
+            assert audio.readframes(audio.getnframes()) == bytes(prefix * frame_size) + pcm + bytes(suffix * frame_size)
+        output_bytes = output.read_bytes()
+        refused = subprocess.run([tool, "--json-errors", "--pad-silence", source, output, "0", "0"], capture_output=True)
+        assert refused.returncode == 1 and json.loads(refused.stderr)["code"] == "output_open"
+        assert output.read_bytes() == output_bytes and source.read_bytes() == original
+    rejected = root / "padding-rejected.wav"
+    for prefix, suffix, code in (
+        ("-1", "0", "invalid_padding_frames"), ("0", "4294967296", "invalid_padding_frames"),
+        ("4294967295", "0", "output_limit"), ("0", "4294967295", "output_limit"),
+    ):
+        refused = subprocess.run([tool, "--json-errors", "--pad-silence", source, rejected, prefix, suffix],
+                                 capture_output=True)
+        assert refused.returncode == 1 and json.loads(refused.stderr)["code"] == code
+        assert not rejected.exists()
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
@@ -1113,3 +1156,4 @@ if __name__ == "__main__":
         check_stereo_join(sys.argv[1], root)
         check_concatenation(sys.argv[1], root)
         check_reverse(sys.argv[1], root)
+        check_padding(sys.argv[1], root)

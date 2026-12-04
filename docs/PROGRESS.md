@@ -2,11 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立CLIでWAVの先頭と末尾に無音を追加する
+
+developの0f612f51から、`--pad-silence` と `--describe-padding` を追加した。モノラル・ステレオのPCM16 WAVの前後に指定数の無音フレームを加え、元のPCMをそのままコピーする。出力のヘッダー上限を確認してから新しいWAVを作り、前後の追加数と元のフレーム数を返す。 [4言語ガイド](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)
+
+Windowsで8,201フレームを先頭7フレーム、末尾4,100フレームの無音で挟み、出力12,308フレームが参照PCM `903a4761000afbf72b544e8047d7416ca49d2c53b189e4119a7ccec823c167ec` と一致した。参照はローカルの `artifacts/wav-padding-reference-swmsc4pf/reference.json` に記録した。独立CTest 2件、既存MCP試験、4言語ガイドのコマンドが通過した。次はUbuntuを確認し、ローカルJSONとMCPに接続する。正式リリースは保留。
+
 ## ローカルJSONとMCPでPCM16 WAVを逆再生用に書き出す
 
 developのb51f034aから、ローカルJSONの `describe_reverse` と `reverse`、MCPの `portable_dsp_wav_reverse` を追加した。Windowsでモノラル、ステレオ、0フレームのWAVを2回反転し、元のバイト列と一致することを確認した。音声フォルダー外への入出力と上書きの拒否も照合した。4言語のガイドにJSON例を追加し、フレーム反転の図を引き継いだ。 [WAVの逆再生](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)
 
-次はUbuntuでアダプターを確認し、WAVの両端に指定フレーム数の無音を付ける処理を実装する。実際のAIクライアントとの接続は未検証。正式リリースは保留。
+0f612f51のUbuntu CIでも独立CTestとMCPのstdio試験が通過した。Windowsでは4言語のJSON例を実行し、8,201フレームの参照PCMと一致した。実際のAIクライアントとの接続は未検証。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47282603822/job/144871574900)
 
 ## 独立CLIでPCM16 WAVを逆再生用に書き出す
 

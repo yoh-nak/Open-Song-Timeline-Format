@@ -1,4 +1,7 @@
 {
+  "Add a specified number of silent frames before and after a mono or stereo PCM16 WAV. A count of zero skips that side. The output keeps the source PCM, sample rate and channel order.": "在单声道或立体声 PCM16 WAV 的开头和结尾添加指定数量的静音帧。某侧设为 0 时跳过该侧。输出保留原有 PCM、采样率和声道顺序。",
+  "Add silence to the ends of a WAV": "在 WAV 的两端添加静音",
+  "The result reports the source frame count, both padding lengths and the total. The prefix count gives the zero-based output position of the first source frame. An empty input can produce a WAV containing only silence.": "结果报告源帧数、两端补齐的帧数以及总帧数。开头添加的帧数就是源音频首帧在输出中的位置，索引从 0 开始。空输入可以生成只含静音的 WAV。",
   "over MCP. Use the generated WAV file name as the source of a second reversal to restore the sample order.": "。将所生成的 WAV 文件名作为下一次反转的输入，即可还原原有采样顺序。",
   "Reverse a WAV in time": "将 WAV 按时间倒序播放",
   "Reverse the frame order of a mono or stereo PCM16 WAV. Each frame keeps its samples and channel order. The command writes a new WAV with the same sample rate and number of frames.": "反转单声道或立体声 PCM16 WAV 的帧顺序。每一帧内部的采样值和声道顺序都保持原样。命令会写出新的 WAV，并保留原采样率和帧数。",
