@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ピーク位置の前後を切り出す
+
+developの5b7c688eから、MCPでMid/Sideのピーク位置を取得し、その前後1フレームを既存の切り出しツールに渡す例を追加した。6フレームの参照WAVでは、先頭のMidと末尾のSideに対し、ファイル範囲内の `[0, 2)` と `[4, 6)` を切り出した。Windowsで独立MCP試験と4言語の掲載例を実行し、両出力のPCMと原本の保持を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#extract-audio-around-a-mid-or-side-peak)
+
+次はUbuntuの独立ジョブを確認し、`sdk/portable-dsp/examples/standalone/wav_gain.cpp` で区間ごとのMid/Sideピークを取得するオプションを設計する。途中開始、短い最終区間、空範囲の独立参照を `artifacts/wav-mid-side-windows-reference-_qs0vnax/reference.json` に用意した。実際の外部AIクライアントとの接続は未検証。正式リリースは保留。
+
 ## MidとSideのピーク位置を調べる
 
 developの85343676から、CLIの `--include-mid-side-peak-frames` と、ローカルJSON・stdio MCPの `includeMidSidePeakFrames` を追加した。MidとSideの最大絶対振幅が最初に現れる位置をファイル先頭基準で返す。ゼロの成分の位置は `null`、モノラルでは結果全体が `null`。 [4言語ガイド](../sdk/portable-dsp/README.md#find-the-first-frame-of-each-mid-and-side-peak)

@@ -1,4 +1,9 @@
 {
+  "Extract audio around a Mid or Side peak": "提取 Mid 或 Side 峰值附近的音频",
+  "Create a six-frame stereo WAV with a Mid peak at the first frame and a Side peak at the last frame. Use the audio directory configured for the local MCP server.": "创建一个六帧立体声 WAV，第一帧为 Mid 峰值，最后一帧为 Side 峰值。使用本地 MCP 服务器配置的音频目录。",
+  "Inspect the whole file. The result reports peak frames 0 and 5 and a total of 6 frames.": "检查整个文件。结果会返回峰值位置第 0 帧和第 5 帧，以及总帧数 6。",
+  "For one neighboring frame on each side, calculate the start and exclusive end as follows. Use the frame count of the whole file. When inspecting a selected range, use the reported source frame count. Skip extraction when the selected peak position is null.": "若要包含峰值前后各一帧，按下式计算起始位置和不包含的结束位置。使用整个文件的帧数。若检查的是选定区间，则使用结果中报告的源文件总帧数。如果所选的峰值位置为 null，跳过提取。",
+  "The two requests below produce separate stereo excerpts. Each contains two frames because the other neighbor lies outside the file.": "以下两个请求分别生成立体声片段。每个片段包含两帧，因为另一侧的相邻帧位于文件之外。",
   "Find the first frame of each Mid and Side peak": "查找 Mid 和 Side 峰值首次出现的帧",
   "Read the frame positions when you need to open a short excerpt around a peak. Frame zero is the first frame of the file, including when the inspection starts later. Equal nonzero peaks of either sign report the earliest frame.": "可根据帧位置打开峰值附近的一小段音频。即使从文件中间开始检查，第 0 帧仍指文件的第一帧。多个非零峰值的绝对值相同时，无论正负，都返回最早的帧。",
   "The position option can be requested on its own. A silent component has a null position. Empty stereo ranges return two null positions, and mono input returns null for the entire result.": "可单独请求峰值位置。静音分量的位置为 null。立体声空区间返回两个 null 位置，单声道输入的整个结果为 null。",

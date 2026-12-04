@@ -1,4 +1,9 @@
 {
+  "Extract audio around a Mid or Side peak": "MidまたはSideのピーク前後を切り出す",
+  "Create a six-frame stereo WAV with a Mid peak at the first frame and a Side peak at the last frame. Use the audio directory configured for the local MCP server.": "先頭フレームにMidのピーク、末尾フレームにSideのピークがある6フレームのステレオWAVを作ります。ローカルMCPサーバーに設定した音声フォルダーを使います。",
+  "Inspect the whole file. The result reports peak frames 0 and 5 and a total of 6 frames.": "ファイル全体を検査します。結果にはピーク位置の0と5、全体のフレーム数6が返ります。",
+  "For one neighboring frame on each side, calculate the start and exclusive end as follows. Use the frame count of the whole file. When inspecting a selected range, use the reported source frame count. Skip extraction when the selected peak position is null.": "ピークの前後1フレームを含めるには、開始位置と、範囲に含めない終了位置を次のように求めます。ファイル全体のフレーム数を使います。選択範囲を検査した場合は、結果にある元ファイルのフレーム数を使います。ピーク位置が null の場合は切り出しを省きます。",
+  "The two requests below produce separate stereo excerpts. Each contains two frames because the other neighbor lies outside the file.": "以下のリクエストは、それぞれ別のステレオWAVを作ります。どちらも前後の片方がファイル範囲外なので、出力は2フレームです。",
   "Find the first frame of each Mid and Side peak": "MidとSideのピークが最初に現れるフレームを調べる",
   "Read the frame positions when you need to open a short excerpt around a peak. Frame zero is the first frame of the file, including when the inspection starts later. Equal nonzero peaks of either sign report the earliest frame.": "ピーク付近の短い区間を開くときに、フレーム位置を使います。途中から検査するときも、ファイル先頭のフレームを0とします。正負にかかわらず、ゼロ以外の同じ大きさが複数あれば、最初のフレームを返します。",
   "The position option can be requested on its own. A silent component has a null position. Empty stereo ranges return two null positions, and mono input returns null for the entire result.": "位置だけを指定して取得できます。無音の成分の位置は null です。ステレオの空範囲は両方の位置が null、モノラル入力では結果全体が null になります。",

@@ -890,6 +890,48 @@ Send this request to the local JSON adapter or use its arguments with the MCP in
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":480,"frameCount":3,"includeMidSidePeakFrames":true}}
 ```
 
+#### Extract audio around a Mid or Side peak
+
+Create a six-frame stereo WAV with a Mid peak at the first frame and a Side peak at the last frame. Use the audio directory configured for the local MCP server.
+
+```python
+import struct
+import wave
+
+with wave.open("edge-peaks.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<12h", 8192, 8192, 0, 0, 1024, 1024, -256, 256, 0, 0, 16384, -16384))
+```
+
+Inspect the whole file. The result reports peak frames 0 and 5 and a total of 6 frames.
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"edge-peaks.wav","includeMidSidePeakFrames":true}}
+```
+
+For one neighboring frame on each side, calculate the start and exclusive end as follows. Use the frame count of the whole file. When inspecting a selected range, use the reported source frame count. Skip extraction when the selected peak position is null.
+
+```python
+start = max(0, peak_frame - 1)
+end = min(source_frames, peak_frame + 2)
+frame_count = end - start
+```
+
+The two requests below produce separate stereo excerpts. Each contains two frames because the other neighbor lies outside the file.
+
+```json
+{"name":"portable_dsp_wav_extract","arguments":{"source":"edge-peaks.wav","destination":"mid-peak.wav","startFrame":0,"frameCount":2}}
+{"name":"portable_dsp_wav_extract","arguments":{"source":"edge-peaks.wav","destination":"side-peak.wav","startFrame":4,"frameCount":2}}
+```
+
+```text
+File frame       0       1       2       3       4       5
+Mid peak         ^
+Side peak                                                ^
+mid-peak.wav     [-------]
+side-peak.wav                                    [-------]
+```
+
 ### Center a WAV around zero
 
 Subtract each channel's mean to correct a constant DC offset in a mono or stereo PCM16 WAV. The command writes a new file with the original sample rate and frame count.

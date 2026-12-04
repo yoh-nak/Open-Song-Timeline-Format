@@ -931,6 +931,49 @@ File frame      Left      Right      Mid amplitude    Side amplitude
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":480,"frameCount":3,"includeMidSidePeakFrames":true}}
 ```
 
+<a id="extract-audio-around-a-mid-or-side-peak"></a>
+#### MidまたはSideのピーク前後を切り出す
+
+先頭フレームにMidのピーク、末尾フレームにSideのピークがある6フレームのステレオWAVを作ります。ローカルMCPサーバーに設定した音声フォルダーを使います。
+
+```python
+import struct
+import wave
+
+with wave.open("edge-peaks.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<12h", 8192, 8192, 0, 0, 1024, 1024, -256, 256, 0, 0, 16384, -16384))
+```
+
+ファイル全体を検査します。結果にはピーク位置の0と5、全体のフレーム数6が返ります。
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"edge-peaks.wav","includeMidSidePeakFrames":true}}
+```
+
+ピークの前後1フレームを含めるには、開始位置と、範囲に含めない終了位置を次のように求めます。ファイル全体のフレーム数を使います。選択範囲を検査した場合は、結果にある元ファイルのフレーム数を使います。ピーク位置が null の場合は切り出しを省きます。
+
+```python
+start = max(0, peak_frame - 1)
+end = min(source_frames, peak_frame + 2)
+frame_count = end - start
+```
+
+以下のリクエストは、それぞれ別のステレオWAVを作ります。どちらも前後の片方がファイル範囲外なので、出力は2フレームです。
+
+```json
+{"name":"portable_dsp_wav_extract","arguments":{"source":"edge-peaks.wav","destination":"mid-peak.wav","startFrame":0,"frameCount":2}}
+{"name":"portable_dsp_wav_extract","arguments":{"source":"edge-peaks.wav","destination":"side-peak.wav","startFrame":4,"frameCount":2}}
+```
+
+```text
+File frame       0       1       2       3       4       5
+Mid peak         ^
+Side peak                                                ^
+mid-peak.wav     [-------]
+side-peak.wav                                    [-------]
+```
+
 <a id="center-a-wav-around-zero"></a>
 ### WAVのDCオフセットを補正する
 

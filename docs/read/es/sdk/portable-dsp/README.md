@@ -931,6 +931,49 @@ Envía esta solicitud al adaptador JSON local o usa sus argumentos con la herram
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":480,"frameCount":3,"includeMidSidePeakFrames":true}}
 ```
 
+<a id="extract-audio-around-a-mid-or-side-peak"></a>
+#### Extraer audio alrededor de un pico de Mid o Side
+
+Crea un WAV estéreo de seis tramas con un pico de Mid en la primera y uno de Side en la última. Usa la carpeta de audio configurada para el servidor MCP local.
+
+```python
+import struct
+import wave
+
+with wave.open("edge-peaks.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<12h", 8192, 8192, 0, 0, 1024, 1024, -256, 256, 0, 0, 16384, -16384))
+```
+
+Inspecciona el archivo entero. El resultado indica los picos en las tramas 0 y 5 y un total de 6 tramas.
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"edge-peaks.wav","includeMidSidePeakFrames":true}}
+```
+
+Para incluir una trama vecina a cada lado, calcula el inicio y el fin exclusivo como se indica abajo. Usa el número de tramas del archivo entero. Al inspeccionar un intervalo, usa el total de tramas de origen que devuelve el resultado. Omite la extracción si la posición solicitada es null.
+
+```python
+start = max(0, peak_frame - 1)
+end = min(source_frames, peak_frame + 2)
+frame_count = end - start
+```
+
+Las dos solicitudes siguientes crean extractos estéreo separados. Cada uno contiene dos tramas porque la otra trama vecina queda fuera del archivo.
+
+```json
+{"name":"portable_dsp_wav_extract","arguments":{"source":"edge-peaks.wav","destination":"mid-peak.wav","startFrame":0,"frameCount":2}}
+{"name":"portable_dsp_wav_extract","arguments":{"source":"edge-peaks.wav","destination":"side-peak.wav","startFrame":4,"frameCount":2}}
+```
+
+```text
+File frame       0       1       2       3       4       5
+Mid peak         ^
+Side peak                                                ^
+mid-peak.wav     [-------]
+side-peak.wav                                    [-------]
+```
+
 <a id="center-a-wav-around-zero"></a>
 ### Centrar un WAV en cero
 

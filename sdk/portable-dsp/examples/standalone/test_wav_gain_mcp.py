@@ -386,6 +386,7 @@ async def check_protocol(executable, directory):
             process, directory, inspection, tools["portable_dsp_wav_invert_polarity"], tools["portable_dsp_wav_downmix"],
         )
         await check_mid_rms_after_downmix(process, directory, inspection, tools["portable_dsp_wav_downmix"])
+        await check_peak_excerpt(process, directory, inspection, extraction)
         await check_stereo_join(process, directory, tools["portable_dsp_wav_join_stereo"], source, mono_names)
         await check_concatenation(process, directory, extraction, tools["portable_dsp_wav_concatenate"], source)
         await check_reverse(process, directory, tools["portable_dsp_wav_reverse"], source, mono_names)
@@ -1014,6 +1015,48 @@ async def check_mid_rms_after_downmix(process, directory, inspection, downmix):
     inspect_schema.validate(result)
     assert result["midSideRms"] is None
     assert result["levels"] == [{"peakLinear": 1 / 32768, "rmsLinear": 1 / 32768}]
+    assert source.read_bytes() == original
+
+
+async def check_peak_excerpt(process, directory, inspection, extraction):
+    source = directory / "edge-peaks.wav"
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(struct.pack("<12h", 8192, 8192, 0, 0, 1024, 1024, -256, 256, 0, 0, 16384, -16384))
+    original = source.read_bytes()
+    measured = await exchange(process, "tools/call", {
+        "name": inspection["name"], "arguments": {"source": source.name, "includeMidSidePeakFrames": True},
+    }, 89)
+    assert not measured.get("isError")
+    report = measured["structuredContent"]
+    Draft202012Validator(inspection["outputSchema"]).validate(report)
+    frames = report["frames"]
+    assert frames == 6
+    positions = report["midSidePeakFrames"]
+    assert positions == {"midFrame": 0, "sideFrame": 5}
+
+    output_schema = Draft202012Validator(extraction["outputSchema"])
+    for request_id, field, destination, expected_start, samples in (
+        (90, "midFrame", "mid-peak.wav", 0, (8192, 8192, 0, 0)),
+        (91, "sideFrame", "side-peak.wav", 4, (0, 0, 16384, -16384)),
+    ):
+        frame = positions[field]
+        start = max(0, frame - 1)
+        end = min(frames, frame + 2)
+        excerpt = await exchange(process, "tools/call", {
+            "name": extraction["name"],
+            "arguments": {"source": source.name, "destination": destination, "startFrame": start, "frameCount": end - start},
+        }, request_id)
+        assert not excerpt.get("isError")
+        payload = excerpt["structuredContent"]
+        output_schema.validate(payload)
+        assert payload["audioResult"] == {
+            "operation": "extract", "resultVersion": 1, "sampleRateHz": 48000, "channels": 2,
+            "startFrame": expected_start, "frames": 2, "sourceFrames": 6,
+        }
+        with wave.open(str(directory / payload["artifact"]["name"]), "rb") as audio:
+            assert audio.getparams()[:4] == (2, 2, 48000, 2)
+            assert audio.readframes(2) == struct.pack("<4h", *samples)
     assert source.read_bytes() == original
 
 

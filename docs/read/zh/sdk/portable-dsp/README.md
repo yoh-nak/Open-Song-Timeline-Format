@@ -931,6 +931,49 @@ File frame      Left      Right      Mid amplitude    Side amplitude
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":480,"frameCount":3,"includeMidSidePeakFrames":true}}
 ```
 
+<a id="extract-audio-around-a-mid-or-side-peak"></a>
+#### 提取 Mid 或 Side 峰值附近的音频
+
+创建一个六帧立体声 WAV，第一帧为 Mid 峰值，最后一帧为 Side 峰值。使用本地 MCP 服务器配置的音频目录。
+
+```python
+import struct
+import wave
+
+with wave.open("edge-peaks.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<12h", 8192, 8192, 0, 0, 1024, 1024, -256, 256, 0, 0, 16384, -16384))
+```
+
+检查整个文件。结果会返回峰值位置第 0 帧和第 5 帧，以及总帧数 6。
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"edge-peaks.wav","includeMidSidePeakFrames":true}}
+```
+
+若要包含峰值前后各一帧，按下式计算起始位置和不包含的结束位置。使用整个文件的帧数。若检查的是选定区间，则使用结果中报告的源文件总帧数。如果所选的峰值位置为 null，跳过提取。
+
+```python
+start = max(0, peak_frame - 1)
+end = min(source_frames, peak_frame + 2)
+frame_count = end - start
+```
+
+以下两个请求分别生成立体声片段。每个片段包含两帧，因为另一侧的相邻帧位于文件之外。
+
+```json
+{"name":"portable_dsp_wav_extract","arguments":{"source":"edge-peaks.wav","destination":"mid-peak.wav","startFrame":0,"frameCount":2}}
+{"name":"portable_dsp_wav_extract","arguments":{"source":"edge-peaks.wav","destination":"side-peak.wav","startFrame":4,"frameCount":2}}
+```
+
+```text
+File frame       0       1       2       3       4       5
+Mid peak         ^
+Side peak                                                ^
+mid-peak.wav     [-------]
+side-peak.wav                                    [-------]
+```
+
 <a id="center-a-wav-around-zero"></a>
 ### 校正 WAV 的直流偏移
 
