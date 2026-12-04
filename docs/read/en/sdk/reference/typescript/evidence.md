@@ -184,7 +184,7 @@ ImplementationOfferRequest
 
 **Used by** [checkImplementationOffer](evidence.md#checkimplementationoffer) · [selectOffer](evidence.md#selectoffer)
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1285)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1287)
 
 ## ImplementationOfferRequirement
 
@@ -372,7 +372,7 @@ PcmComparisonUnavailableError
 | `constructor(message: string, readonly verifiedEvidence: Awaited<ReturnType<typeof verifyImplementationObservationBindings>>, readonly mismatch: Readonly<{ field: "sampleRateHz" \| "audioChannels" \| "comparedFrames"; subject: number; reference: number }>, readonly externallySuppliedResourceIds: readonly string[] = Object.freeze([]), readonly packageIdentity?: ArtifactIdentity): PcmComparisonUnavailableError` | — |
 | `toAuditRecord({ includePackageIdentity = true } = {}): Readonly<{ observationId: string; claimId: string; reportedStatus: string; reportedBasis: string; evidenceScope: Readonly<{ includeDependencies: boolean; includeProcessResources: boolean; includeObservationEnvironmentResources: boolean; }>; ... 8 more ...; reportIdentity: Readonly<...>; }>` | Keep the conditions that are not able to perform the audio comparison in the audit record. Describe this local check without embedding original report or resource bytes. |
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L944) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L946) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations)
 
 ## pcmWaveS16leDecoder
 
@@ -520,7 +520,7 @@ selectOffer(source: Uint8Array, maxByteLength: number, request: ImplementationOf
 
 **Returns** `Readonly<{ scope: "implementation-offer-selection"; original: ByteSequence; selectedOfferId: string | null; assessments: readonly Readonly<{ offerId: string; status: "unavailable" | "unknown" | "unsupported" | "declared-match"; findings: readonly Readonly<...>[]; }>[]; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1318) · [Operation contract](../../API_REFERENCE.md#selecting-a-declared-offer) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1190)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1320) · [Operation contract](../../API_REFERENCE.md#selecting-a-declared-offer) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1190)
 
 ## validateReproducibilityGraph
 

@@ -1,4 +1,10 @@
 {
+  "The serial renderer can use unsigned PCM8, signed PCM16, packed PCM24, PCM32 or IEEE Float32 WAV windows from local OSTFP bindings for audioSource assets in the pinned Production Session. The actual sample rate, channel count and frame range must match the declared source. mono-shared applies one mono window to all channels. parallel selects a separate kernel for each corresponding channel. PCM8 is decoded as": "参照先のProduction Sessionから、符号なしPCM8、符号付きPCM16、3バイトのPCM24、整数PCM32、IEEE Float32 WAVの指定範囲を読みます。実際のレート、チャンネル数、範囲は素材の宣言と一致する必要があります。mono-shared は1つのモノラル応答を共有し、parallel は各チャンネルの応答を対応させます。PCM8は",
+  "Read unsigned PCM8 FIR coefficients from a bound WAV window.": "束縛したWAVの指定範囲から符号なしPCM8のFIR係数を読みます。",
+  "The FIR audio-asset path also reads unsigned PCM8 WAV. The sample verifies unsigned bias, a shared mono kernel on two channels and the distinction between an odd data chunk and its RIFF pad byte.": "素材を使うFIRは符号なしPCM8 WAVにも対応します。符号なし値の補正、モノラル係数の左右共有、奇数長のデータとRIFFパディングの区別を照合しました。",
+  "PCM8 example": "PCM8の例",
+  "OSTFP with PCM8 source": "PCM8素材付きOSTFP",
+  ". The signed integer amplitude divisor is": "で変換します。符号付き整数値は",
   "The serial renderer can use a signed PCM16, packed PCM24, PCM32 or IEEE Float32 WAV window from a local OSTFP binding for an audioSource in the pinned Production Session. The actual sample rate, channel count and frame range must match the declared source. mono-shared applies one mono window to all channels. parallel selects a separate kernel for each corresponding channel. The integer amplitude divisor is": "参照先のProduction Sessionから、符号付きPCM16・3バイトのPCM24・整数PCM32・IEEE Float32 WAVの指定範囲を読みます。実際のレート、チャンネル数、範囲は素材の宣言と一致する必要があります。mono-shared は1つのモノラル応答を共有し、parallel は各チャンネルの応答を対応させます。整数値は",
   "Read finite IEEE Float32 FIR coefficients from a bound WAV window, including the extensible float subtype.": "束縛したWAV区間から、拡張浮動小数点形式も含む有限なIEEE Float32のFIR係数を読みます。",
   "Both FIR renderers also read finite IEEE Float32 WAV windows with classic or extensible metadata. Checks cover amplitudes above one and non-finite values at the chosen offsets.": "両版で通常形式または拡張形式のIEEE Float32 WAV区間をFIRに使えます。1を超える振幅と、選択位置に応じた非有限値の拒否を確認しました。",

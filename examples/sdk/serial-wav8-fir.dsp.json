@@ -1,0 +1,69 @@
+{
+  "profile": "OSTF-Portable-DSP",
+  "profileVersion": "1.0.0",
+  "id": "example.serial-dsp",
+  "score": {
+    "formatVersion": "5.4.0",
+    "sha256": "2822669e2f8a546f3a485e11f8a442660935612460a4f28784b97f992dd4d7b7"
+  },
+  "resources": [],
+  "graphs": [
+    {
+      "id": "pcm8-shared",
+      "name": "Three-tap unsigned PCM8 response shared across stereo",
+      "role": "effect",
+      "sampleRateHz": 48000,
+      "channels": 2,
+      "arithmetic": "float64-ordered",
+      "initialization": "node-defined-reset",
+      "compensationFrames": 0,
+      "tailFrames": 2,
+      "inputs": [
+        {
+          "id": "main",
+          "binding": "main",
+          "channels": 2,
+          "required": true
+        }
+      ],
+      "nodes": [
+        {
+          "id": "shape",
+          "kind": "fir",
+          "channels": 2,
+          "kernel": {
+            "kind": "audioAsset",
+            "assetId": "legacy-ir",
+            "startFrame": 1,
+            "frameCount": 3,
+            "channelMapping": "mono-shared"
+          }
+        }
+      ],
+      "connections": [
+        {
+          "from": {
+            "kind": "input",
+            "id": "main"
+          },
+          "to": {
+            "kind": "node",
+            "id": "shape",
+            "port": "in"
+          }
+        },
+        {
+          "from": {
+            "kind": "node",
+            "id": "shape"
+          },
+          "to": {
+            "kind": "output"
+          }
+        }
+      ],
+      "parameters": []
+    }
+  ],
+  "productionSha256": "31e2df8751164cc5abf4e14e99db59ed24d46786caa654137b8343bb7cc2fdd4"
+}

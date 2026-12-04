@@ -260,8 +260,8 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
     const asset = audioSources.get(kernel.assetId);
     const bytes = project.resolveResource(production.path, "productionAsset", kernel.assetId);
     const wave = inspectWaveSamples(bytes, true);
-    if (!wave || (wave.bits !== 16 && wave.bits !== 24 && wave.bits !== 32)) {
-      unsupported("Audio-asset FIR requires signed PCM16, PCM24, PCM32 or IEEE Float32 WAV.");
+    if (!wave || (wave.bits !== 8 && wave.bits !== 16 && wave.bits !== 24 && wave.bits !== 32)) {
+      unsupported("Audio-asset FIR requires PCM8, PCM16, PCM24, PCM32 or IEEE Float32 WAV.");
     }
     if (asset?.purpose !== "audioSource" || asset.sampleRateHz !== sampleRateHz || wave.sampleRate !== sampleRateHz ||
         asset.audioChannels !== kernel.channels || wave.channels !== kernel.channels ||
@@ -278,7 +278,7 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
         return value;
       }));
     }
-    const sample = signedWavePcmReader(pcm, wave.bits);
+    const sample = wave.bits === 8 ? (index: number) => pcm.getUint8(index) - 128 : signedWavePcmReader(pcm, wave.bits);
     const scale = 2 ** (wave.bits - 1);
     return Array.from({length: wave.channels}, (_, channel) => Array.from({length: tapCount},
       (_, frame) => sample(frame * wave.channels + channel) / scale));

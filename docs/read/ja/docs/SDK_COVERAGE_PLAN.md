@@ -39,6 +39,8 @@ TypeScript／JavaScriptとPythonの開発版SDKはPortable DSP 1.0.0・1.1.0の�
 
 両版で通常形式または拡張形式のIEEE Float32 WAV区間をFIRに使えます。1を超える振幅と、選択位置に応じた非有限値の拒否を確認しました。 [IEEE Float32の例](../../../guides/ja/audio.md#float32-fir) · [JSON](../../../../sdk/fixtures/serial-wav-float-fir.json)
 
+素材を使うFIRは符号なしPCM8 WAVにも対応します。符号なし値の補正、モノラル係数の左右共有、奇数長のデータとRIFFパディングの区別を照合しました。 [PCM8の例](../../../guides/ja/audio.md#pcm8-fir) · [JSON](../../../../sdk/fixtures/serial-wav8-fir.json)
+
 <a id="ostf-tools-project-sync"></a>
 ## OSTF Toolsのプロジェクト同期
 

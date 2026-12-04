@@ -167,6 +167,18 @@ python examples/sdk/render-wav-fir.py examples/sdk/serial-wav-float-fir.ostfp pa
 
 [OSTFP](../../../examples/sdk/serial-wav-float-fir.ostfp) · [JSON](../../../examples/sdk/serial-wav-float-fir.dsp.json)
 
+<a name="pcm8-fir"></a>
+
+## Use an unsigned PCM8 WAV response
+
+The example selects bytes `0`, `128` and `255` from a mono WAV, then applies coefficients `-1`, `0` and `127 / 128` to both channels. The RIFF pad at the end of the five-byte data chunk does not enter the coefficient window.
+
+```sh
+python examples/sdk/render-wav-fir.py examples/sdk/serial-wav8-fir.ostfp pcm8-shared
+```
+
+[OSTFP](../../../examples/sdk/serial-wav8-fir.ostfp) · [JSON](../../../examples/sdk/serial-wav8-fir.dsp.json)
+
 <a name="pitch"></a>
 
 ## Retune one note inside a recorded chord

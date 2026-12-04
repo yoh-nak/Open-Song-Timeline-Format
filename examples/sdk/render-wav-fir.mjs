@@ -9,7 +9,7 @@ impulse.writeDoubleLE(1, 0);
 impulse.writeDoubleLE(-1, 8);
 for (const graph of graphs.length ? graphs : ["mono-shared", "parallel"]) {
   const result = await renderPortableDspSerial(project, graph, impulse, {
-    channels: 2, sampleRateHz: 48000, includeTail: true, maxFrames: 2, maxNodeSamples: 8, maxDelaySamples: 4,
+    channels: 2, sampleRateHz: 48000, includeTail: true, maxFrames: 3, maxNodeSamples: 18, maxDelaySamples: 6,
   });
   if (result.status !== "complete") throw new Error(JSON.stringify(result.failure));
   const output = Buffer.from(result.output.copyBytes());

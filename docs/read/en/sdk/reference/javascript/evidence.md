@@ -177,7 +177,7 @@ PcmComparisonUnavailableError
 | `new PcmComparisonUnavailableError(message, verifiedEvidence, mismatch, externallySuppliedResourceIds, packageIdentity)` | — |
 | `instance.toAuditRecord({ includePackageIdentity = true })` | Keep the conditions that are not able to perform the audio comparison in the audit record. Describe this local check without embedding original report or resource bytes. |
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L944) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L946) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations)
 
 ## pcmWaveS16leDecoder
 
@@ -315,7 +315,7 @@ selectOffer(source, maxByteLength, request)
 
 **Returns** `Readonly<{ scope: "implementation-offer-selection"; original: ByteSequence; selectedOfferId: string | null; assessments: readonly Readonly<{ offerId: string; status: "unavailable" | "unknown" | "unsupported" | "declared-match"; findings: readonly Readonly<...>[]; }>[]; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1318) · [Operation contract](../../API_REFERENCE.md#selecting-a-declared-offer) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1190)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1320) · [Operation contract](../../API_REFERENCE.md#selecting-a-declared-offer) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1190)
 
 ## validateReproducibilityGraph
 

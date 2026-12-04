@@ -39,6 +39,8 @@ Ambos perfiles leen intervalos WAV PCM32 entero con signo. El ejemplo compara in
 
 Ambos renderizadores leen intervalos WAV IEEE Float32 finitos con metadatos clásicos o extensibles. Las pruebas comprueban amplitudes mayores que uno y valores no finitos en el intervalo seleccionado. [Ejemplo IEEE Float32](../../../guides/es/audio.md#float32-fir) · [JSON](../../../../sdk/fixtures/serial-wav-float-fir.json)
 
+FIR con recursos de audio también lee WAV PCM8 sin signo. El ejemplo comprueba el sesgo, la ventana mono compartida y la distinción entre datos de longitud impar y relleno RIFF. [Ejemplo PCM8](../../../guides/es/audio.md#pcm8-fir) · [JSON](../../../../sdk/fixtures/serial-wav8-fir.json)
+
 <a id="ostf-tools-project-sync"></a>
 ## OSTF Tools Proyecto Sync
 

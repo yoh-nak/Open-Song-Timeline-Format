@@ -329,7 +329,7 @@ FIRはチャンネル別のゼロ履歴から始め、1〜262,144個の有限な
 
 `kernel.kind: "audioAsset"` · `assetId` · `startFrame` · `frameCount` · `channelMapping`
 
-参照先のProduction Sessionから、符号付きPCM16・3バイトのPCM24・整数PCM32・IEEE Float32 WAVの指定範囲を読みます。実際のレート、チャンネル数、範囲は素材の宣言と一致する必要があります。mono-shared は1つのモノラル応答を共有し、parallel は各チャンネルの応答を対応させます。整数値は `2 ** (bits - 1)` で割ります。IEEE Float32の有限な振幅は1を超えていてもそのまま読みます。選択範囲にNaNや無限大があれば `SDK.INVALID_STRUCTURE` を返します。拡張WAVの有効ビット数は保存幅と一致する必要があります。対応外のエンコーディングには `SDK.UNSUPPORTED_FORMAT` を返します。
+参照先のProduction Sessionから、符号なしPCM8、符号付きPCM16、3バイトのPCM24、整数PCM32、IEEE Float32 WAVの指定範囲を読みます。実際のレート、チャンネル数、範囲は素材の宣言と一致する必要があります。mono-shared は1つのモノラル応答を共有し、parallel は各チャンネルの応答を対応させます。PCM8は `(value - 128) / 128` で変換します。符号付き整数値は `2 ** (bits - 1)` で割ります。IEEE Float32の有限な振幅は1を超えていてもそのまま読みます。選択範囲にNaNや無限大があれば `SDK.INVALID_STRUCTURE` を返します。拡張WAVの有効ビット数は保存幅と一致する必要があります。対応外のエンコーディングには `SDK.UNSUPPORTED_FORMAT` を返します。
 
 [WAVの範囲の図解](../../../guides/ja/audio.md#wav-fir) · [OSTFP](../../../../examples/sdk/serial-wav-fir.ostfp) · [JSON](../../../../examples/sdk/serial-wav-fir.dsp.json) · [JavaScript](../../../../examples/sdk/render-wav-fir.mjs) · [Python](../../../../examples/sdk/render-wav-fir.py)
 
@@ -338,6 +338,8 @@ FIRはチャンネル別のゼロ履歴から始め、1〜262,144個の有限な
 [整数PCM32の例](../../../guides/ja/audio.md#wav32-fir) · [OSTFP](../../../../examples/sdk/serial-wav32-fir.ostfp)
 
 [IEEE Float32の例](../../../guides/ja/audio.md#float32-fir) · [OSTFP](../../../../examples/sdk/serial-wav-float-fir.ostfp)
+
+[PCM8の例](../../../guides/ja/audio.md#pcm8-fir) · [OSTFP](../../../../examples/sdk/serial-wav8-fir.ostfp)
 
 `maxFrames` はテール込みの出力フレーム数を制限します。`maxNodeSamples` はフレーム数×チャンネル数×各ノードの処理単位の合計を制限します。`maxDelaySamples` はディレイとFIRの履歴を合わせた上限です。入力、出力、履歴はそれぞれ8,388,608サンプルが上限です。上限超過や未対応のグラフは処理前にエラーを返します。結果には入力とOSTFPの識別情報、DSP文書のダイジェスト、フレーム数、補償フレーム数、不変のfloat64le `output` が入ります。出力フレーム n の表示位置は n−compensationFrames です。数値エラーでは `status: "partial"`、失敗箇所と完了済みフレームを返します。入力で失敗した場合のノードIDはnullです。Productionのミックスやデバイスオートメーションから独立してグラフを処理します。 [結合プロジェクト](../../../../examples/sdk/serial-delay.ostfp) そして、 [読みやすいグラフ](../../../../examples/sdk/serial-delay.dsp.json)
 
@@ -405,6 +407,7 @@ FIRはチャンネル別のゼロ履歴から始め、1〜262,144個の有限な
 | `serial-dsp-pcm24-fir` | `serial-pcm24-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 束縛した3バイトPCM24 WAVをFIRに使います。全ビットが有効な拡張PCMにも対応します。 |
 | `serial-dsp-pcm32-fir` | `serial-pcm32-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 束縛した符号付き整数PCM32 WAVをFIRに使います。全ビットが有効な拡張PCMに対応します。 |
 | `serial-dsp-float32-fir` | `serial-float32-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 束縛したWAV区間から、拡張浮動小数点形式も含む有限なIEEE Float32のFIR係数を読みます。 |
+| `serial-dsp-pcm8-fir` | `serial-pcm8-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 束縛したWAVの指定範囲から符号なしPCM8のFIR係数を読みます。 |
 | `observed-equality` | `equality-observation.v1` | 再生可能 1.0.0 | 固定 OSTFP に保存されたバイトまたは JSON 値等式の独立した観察を書く。 |
 
 <a id="selecting-a-declared-offer"></a>

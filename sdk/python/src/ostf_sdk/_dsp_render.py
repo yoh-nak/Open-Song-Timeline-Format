@@ -306,8 +306,8 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
         asset = audio_sources.get(asset_id, {})
         data = project.resolve_resource(path, "productionAsset", asset_id)
         wave = _inspect_wave_samples(data, allow_float=True)
-        if not wave or wave[3] not in (16, 24, 32):
-            _unsupported("Audio-asset FIR requires signed PCM16, PCM24, PCM32 or IEEE Float32 WAV.")
+        if not wave:
+            _unsupported("Audio-asset FIR requires PCM8, PCM16, PCM24, PCM32 or IEEE Float32 WAV.")
         source_frames, wave_channels, wave_rate, bits, offset, floating_point = wave
         if (asset.get("purpose") != "audioSource" or asset.get("sampleRateHz") != rate or wave_rate != rate
                 or asset.get("audioChannels") != source_channels or wave_channels != source_channels
@@ -320,6 +320,8 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
             pcm = tuple(value for value, in struct.iter_unpack("<f", payload))
             if not all(map(math.isfinite, pcm)):
                 _invalid("Audio-asset FIR coefficients must be finite.")
+        elif bits == 8:
+            pcm = tuple((value - 128) / 128 for value in payload)
         else:
             scale = 1 << (bits - 1)
             pcm = tuple(sample / scale for sample in _signed_wave_pcm_samples(payload, bits))

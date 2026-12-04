@@ -1,0 +1,8 @@
+{
+  "project": "examples/sdk/serial-wav8-fir.ostfp",
+  "graph": "pcm8-shared",
+  "wavMember": "assets/legacy-ir.wav",
+  "sampleBytes": [42, 0, 128, 255, 17],
+  "input": [1, -1],
+  "output": [-1, 1, 0, 0, 0.9921875, -0.9921875]
+}

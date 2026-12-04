@@ -9,7 +9,7 @@ project = inspect_ostfp(path.read_bytes(),
                         OstfpLimits(max_archive_bytes=65536, max_expanded_bytes=65536, max_members=24))
 for graph in sys.argv[2:] or ("mono-shared", "parallel"):
     result = render_portable_dsp_serial(project, graph, struct.pack("<2d", 1, -1), dict(
-        channels=2, sampleRateHz=48000, includeTail=True, maxFrames=2, maxNodeSamples=8, maxDelaySamples=4,
+        channels=2, sampleRateHz=48000, includeTail=True, maxFrames=3, maxNodeSamples=18, maxDelaySamples=6,
     ))
     if result["status"] != "complete":
         raise ValueError(result["failure"])

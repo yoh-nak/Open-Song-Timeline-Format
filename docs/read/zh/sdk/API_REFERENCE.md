@@ -329,7 +329,7 @@ FIR 按延迟升序应用 1 至 262,144 个有限系数，各声道分别从全�
 
 `kernel.kind: "audioAsset"` · `assetId` · `startFrame` · `frameCount` · `channelMapping`
 
-串联渲染器从固定的 Production Session 读取本地绑定的有符号 PCM16、紧凑 PCM24、整数 PCM32 或 IEEE Float32 WAV 区间。采样率、声道数和范围必须符合声明。mono-shared 共用一个单声道区间，parallel 分别使用对应声道的核。整数的振幅除数为 `2 ** (bits - 1)`。IEEE Float32 有限值直接提升，即使幅度大于一。选定区间包含 NaN 或无穷大时返回 `SDK.INVALID_STRUCTURE`。扩展 WAV 的有效位数必须等于存储位数。不支持的编码返回 `SDK.UNSUPPORTED_FORMAT`。
+串联渲染器从固定 Production Session 读取本地 OSTFP 绑定的无符号 PCM8、有符号 PCM16、紧凑 PCM24、PCM32 或 IEEE Float32 WAV 区间。采样率、声道数和范围必须符合声明。mono-shared 共用单声道区间，parallel 分别使用对应声道的核。PCM8 解码公式为 `(value - 128) / 128`。有符号整数的振幅除数为 `2 ** (bits - 1)`。IEEE Float32 有限值直接提升，即使幅度大于一。选定区间包含 NaN 或无穷大时返回 `SDK.INVALID_STRUCTURE`。扩展 WAV 的有效位数必须等于存储位数。不支持的编码返回 `SDK.UNSUPPORTED_FORMAT`。
 
 [WAV 区间图](../../../guides/zh/audio.md#wav-fir) · [OSTFP](../../../../examples/sdk/serial-wav-fir.ostfp) · [JSON](../../../../examples/sdk/serial-wav-fir.dsp.json) · [JavaScript](../../../../examples/sdk/render-wav-fir.mjs) · [Python](../../../../examples/sdk/render-wav-fir.py)
 
@@ -338,6 +338,8 @@ FIR 按延迟升序应用 1 至 262,144 个有限系数，各声道分别从全�
 [整数 PCM32 示例](../../../guides/zh/audio.md#wav32-fir) · [OSTFP](../../../../examples/sdk/serial-wav32-fir.ostfp)
 
 [IEEE Float32 示例](../../../guides/zh/audio.md#float32-fir) · [OSTFP](../../../../examples/sdk/serial-wav-float-fir.ostfp)
+
+[PCM8 示例](../../../guides/zh/audio.md#pcm8-fir) · [OSTFP](../../../../examples/sdk/serial-wav8-fir.ostfp)
 
 `maxFrames` 限制含尾部的输出帧数。`maxNodeSamples` 限制帧数 × 声道数 × 各节点工作量之和。`maxDelaySamples` 限制延迟和 FIR 的合计历史采样。输入、输出及合计历史各自最多 8,388,608 个标量采样。超出上限或不受支持的图在渲染前报错。结果含输入和包标识、DSP 摘要、帧数、补偿及不可变的 float64le `output`。输出帧 n 对应呈现帧 n−compensationFrames。数值错误返回 `status: "partial"`、失败位置及此前完整帧。输入错误的节点为 null。渲染独立于 Production 混音和设备自动化。 [约束项目](../../../../examples/sdk/serial-delay.ostfp) 和 [可读的图形](../../../../examples/sdk/serial-delay.dsp.json)
 
@@ -405,6 +407,7 @@ FIR 按延迟升序应用 1 至 262,144 个有限系数，各声道分别从全�
 | `serial-dsp-pcm24-fir` | `serial-pcm24-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 使用绑定的紧凑 PCM24 WAV 渲染 FIR，包括全有效位宽的扩展 PCM。 |
 | `serial-dsp-pcm32-fir` | `serial-pcm32-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 使用绑定的有符号整数 PCM32 WAV 渲染 FIR，包括全有效位宽的扩展 PCM。 |
 | `serial-dsp-float32-fir` | `serial-float32-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 从绑定的 WAV 区间读取有限的 IEEE Float32 FIR 系数，包括扩展浮点子类型。 |
+| `serial-dsp-pcm8-fir` | `serial-pcm8-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 从绑定的 WAV 区间读取无符号 PCM8 FIR 系数。 |
 | `observed-equality` | `equality-observation.v1` | 可再生性 1.0.0 | 在固定 OSTFP 上写一个独立的存储比特或 JSON 值平等观察。 |
 
 <a id="selecting-a-declared-offer"></a>

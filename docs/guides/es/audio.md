@@ -167,6 +167,18 @@ python examples/sdk/render-wav-fir.py examples/sdk/serial-wav-float-fir.ostfp pa
 
 [OSTFP](../../../examples/sdk/serial-wav-float-fir.ostfp) · [JSON](../../../examples/sdk/serial-wav-float-fir.dsp.json)
 
+<a name="pcm8-fir"></a>
+
+## Usa una respuesta WAV PCM8 sin signo
+
+El ejemplo selecciona los bytes `0`, `128` y `255` de un WAV mono y aplica `-1`, `0` y `127 / 128` a ambos canales. El byte de relleno RIFF tras el bloque de datos de cinco bytes queda fuera del intervalo de coeficientes.
+
+```sh
+python examples/sdk/render-wav-fir.py examples/sdk/serial-wav8-fir.ostfp pcm8-shared
+```
+
+[OSTFP](../../../examples/sdk/serial-wav8-fir.ostfp) · [JSON](../../../examples/sdk/serial-wav8-fir.dsp.json)
+
 <a name="pitch"></a>
 
 ## Afinar una sola nota de un acorde grabado

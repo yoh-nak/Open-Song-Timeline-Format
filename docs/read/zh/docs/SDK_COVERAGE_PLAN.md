@@ -39,6 +39,8 @@ TypeScript/JavaScript 和 Python 开发版可在 Portable DSP 1.0.0、1.1.0 串�
 
 两个 FIR 渲染器均读取常规或扩展的有限 IEEE Float32 WAV 区间。测试覆盖大于一的振幅及所选位置内的非有限值。 [IEEE Float32 示例](../../../guides/zh/audio.md#float32-fir) · [JSON](../../../../sdk/fixtures/serial-wav-float-fir.json)
 
+音频素材 FIR 也读取无符号 PCM8 WAV。示例核对无符号偏置、单声道核共享，以及奇数数据长度与 RIFF 填充字节的区别。 [PCM8 示例](../../../guides/zh/audio.md#pcm8-fir) · [JSON](../../../../sdk/fixtures/serial-wav8-fir.json)
+
 <a id="ostf-tools-project-sync"></a>
 ## OSTF 工具项目同步
 

@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 符号なしPCM8のWAV区間をFIR係数として読む
+
+developの55af494cから、両SDKのFIRで符号なしPCM8を読み、128を振幅ゼロに変換するようにした。WindowsでTypeScriptのビルド、JavaScriptの関連12件、Pythonの直列11件、両方の実行例、API索引の生成確認が通過した。0・128・255の変換とモノラル係数の左右共有を照合し、奇数長のRIFFデータを正しく読み、パディング欠落を拒否した。 [4言語ガイド](guides/ja/audio.md#pcm8-fir)
+
+575cf0e1のWindows・macOS配布とUbuntu単体が通過した。Ubuntu配布は既存の翻訳検証で停止した。次は両SDKの直列レンダラーで先読みゼロのサンプルピークリミッターを実装し、左右共通の減衰とリリース、既存処理の途中失敗を照合する。正式リリースは保留。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47443242481)
+
 ## IEEE Float32のWAV区間をFIR係数として読む
 
 developの575cf0e1から、通常のIEEE Float32と拡張WAVの浮動小数点サブタイプを両SDKのFIRで使えるようにした。WindowsでTypeScriptのビルド、JavaScriptの全69件、Pythonの全62件、両方の実行例、API索引の生成確認が通過した。1を超える振幅と、選択区間内だけのNaN・無限大拒否を照合した。既存の整数PCM検証で浮動小数点WAVを引き続き受け付けないことも確認した。 [4言語ガイド](guides/ja/audio.md#float32-fir)

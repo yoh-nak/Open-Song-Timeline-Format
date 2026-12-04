@@ -301,7 +301,7 @@ The work budget counts one unit per FIR tap per output sample, including the tai
 
 `kernel.kind: "audioAsset"` · `assetId` · `startFrame` · `frameCount` · `channelMapping`
 
-The serial renderer can use a signed PCM16, packed PCM24, PCM32 or IEEE Float32 WAV window from a local OSTFP binding for an audioSource in the pinned Production Session. The actual sample rate, channel count and frame range must match the declared source. mono-shared applies one mono window to all channels. parallel selects a separate kernel for each corresponding channel. The integer amplitude divisor is `2 ** (bits - 1)`. IEEE Float32 values are promoted directly, including finite amplitudes above one. NaN or Infinity within the selected window reports `SDK.INVALID_STRUCTURE`. Extensible WAV must declare a valid width equal to its stored width. Unsupported encodings report `SDK.UNSUPPORTED_FORMAT`.
+The serial renderer can use unsigned PCM8, signed PCM16, packed PCM24, PCM32 or IEEE Float32 WAV windows from local OSTFP bindings for audioSource assets in the pinned Production Session. The actual sample rate, channel count and frame range must match the declared source. mono-shared applies one mono window to all channels. parallel selects a separate kernel for each corresponding channel. PCM8 is decoded as `(value - 128) / 128`. The signed integer amplitude divisor is `2 ** (bits - 1)`. IEEE Float32 values are promoted directly, including finite amplitudes above one. NaN or Infinity within the selected window reports `SDK.INVALID_STRUCTURE`. Extensible WAV must declare a valid width equal to its stored width. Unsupported encodings report `SDK.UNSUPPORTED_FORMAT`.
 
 [WAV window diagram](../../../guides/en/audio.md#wav-fir) · [OSTFP](../../../../examples/sdk/serial-wav-fir.ostfp) · [JSON](../../../../examples/sdk/serial-wav-fir.dsp.json) · [JavaScript](../../../../examples/sdk/render-wav-fir.mjs) · [Python](../../../../examples/sdk/render-wav-fir.py)
 
@@ -310,6 +310,8 @@ The serial renderer can use a signed PCM16, packed PCM24, PCM32 or IEEE Float32 
 [PCM32 integer example](../../../guides/en/audio.md#wav32-fir) · [OSTFP](../../../../examples/sdk/serial-wav32-fir.ostfp)
 
 [IEEE Float32 example](../../../guides/en/audio.md#float32-fir) · [OSTFP](../../../../examples/sdk/serial-wav-float-fir.ostfp)
+
+[PCM8 example](../../../guides/en/audio.md#pcm8-fir) · [OSTFP](../../../../examples/sdk/serial-wav8-fir.ostfp)
 
 `maxFrames` bounds the raw result including the selected tail. `maxNodeSamples` bounds frames × channels × the sum of per-node work units. `maxDelaySamples` bounds the combined delay rings and FIR history. Input, output and that combined history storage are each limited to 8,388,608 scalar samples. An unsupported graph or exceeded budget fails before rendering. The result includes input and archive identities, DSP digest, raw frame counts, compensation and the immutable float64le `output`. Place raw frame n at presentation frame n−compensationFrames. Numerical failure returns `status: "partial"`, the failing frame/channel and node (null for input), and only the completed frames. This operation renders the selected graph independently of Production mixing or device automation. [Bound project](../../../../examples/sdk/serial-delay.ostfp) and [readable graph](../../../../examples/sdk/serial-delay.dsp.json)
 
@@ -370,6 +372,7 @@ The following offers each carry one self-declared bounded claim. The feature IDs
 | `serial-dsp-pcm24-fir` | `serial-pcm24-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Render FIR from a bound packed PCM24 WAV, including full-width extensible PCM. |
 | `serial-dsp-pcm32-fir` | `serial-pcm32-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Render FIR from a bound signed integer PCM32 WAV, including full-width extensible PCM. |
 | `serial-dsp-float32-fir` | `serial-float32-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Read finite IEEE Float32 FIR coefficients from a bound WAV window, including the extensible float subtype. |
+| `serial-dsp-pcm8-fir` | `serial-pcm8-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Read unsigned PCM8 FIR coefficients from a bound WAV window. |
 | `observed-equality` | `equality-observation.v1` | Reproducibility 1.0.0 | Write an independent observation of stored bytes or JSON value equality on a fixed OSTFP. |
 
 ## Selecting a declared offer

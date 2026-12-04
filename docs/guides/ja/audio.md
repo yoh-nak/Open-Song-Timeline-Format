@@ -167,6 +167,18 @@ python examples/sdk/render-wav-fir.py examples/sdk/serial-wav-float-fir.ostfp pa
 
 [OSTFP](../../../examples/sdk/serial-wav-float-fir.ostfp) · [JSON](../../../examples/sdk/serial-wav-float-fir.dsp.json)
 
+<a name="pcm8-fir"></a>
+
+## 符号なしPCM8 WAVをFIRに使う
+
+この例ではモノラルWAVから `0`、`128`、`255` のバイトを選び、係数 `-1`、`0`、`127 / 128` を左右に適用します。5バイトのデータチャンクに続くRIFFのパディングは係数に含まれません。
+
+```sh
+python examples/sdk/render-wav-fir.py examples/sdk/serial-wav8-fir.ostfp pcm8-shared
+```
+
+[OSTFP](../../../examples/sdk/serial-wav8-fir.ostfp) · [JSON](../../../examples/sdk/serial-wav8-fir.dsp.json)
+
 <a name="pitch"></a>
 
 ## 和音の中の1音だけを移調する

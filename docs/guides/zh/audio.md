@@ -167,6 +167,18 @@ python examples/sdk/render-wav-fir.py examples/sdk/serial-wav-float-fir.ostfp pa
 
 [OSTFP](../../../examples/sdk/serial-wav-float-fir.ostfp) · [JSON](../../../examples/sdk/serial-wav-float-fir.dsp.json)
 
+<a name="pcm8-fir"></a>
+
+## 使用无符号 PCM8 WAV 响应
+
+示例从单声道 WAV 选取 `0`、`128` 和 `255`，将系数 `-1`、`0` 和 `127 / 128` 应用于两个声道。五字节数据块之后的 RIFF 填充字节不进入系数区间。
+
+```sh
+python examples/sdk/render-wav-fir.py examples/sdk/serial-wav8-fir.ostfp pcm8-shared
+```
+
+[OSTFP](../../../examples/sdk/serial-wav8-fir.ostfp) · [JSON](../../../examples/sdk/serial-wav8-fir.dsp.json)
+
 <a name="pitch"></a>
 
 ## 只校正录音和弦中的一个音

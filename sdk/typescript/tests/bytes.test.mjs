@@ -1177,6 +1177,7 @@ test("SDK declares its bounded standalone Lite offer in a fresh profile", () => 
     ["serial-dsp-pcm24-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["serial-dsp-pcm32-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["serial-dsp-float32-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
+    ["serial-dsp-pcm8-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["wave-pcm-comparison", "reproducibility", "read", "OSTF-Reproducibility", ["1.0.0"]],
     ["observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ["1.0.0"]],
   ];
@@ -6230,6 +6231,38 @@ test("serial Float32 FIR reads only finite samples in the selected WAV window", 
     graph.nodes[0].kernel.startFrame = startFrame;
     const modified = await rebindTestCompanion(fixed, doc, limits, "dsp");
     await assert.rejects(render(modified, graph.id), errorCode("SDK.INVALID_STRUCTURE"));
+  }
+});
+
+test("serial PCM8 FIR removes unsigned bias and honors RIFF padding", async () => {
+  const root = new URL("../../../", import.meta.url);
+  const fixture = JSON.parse(await readFile(new URL("sdk/fixtures/serial-wav8-fir.json", root)));
+  const limits = {maxArchiveBytes: 65536, maxExpandedBytes: 65536, maxMembers: 16};
+  const fixed = await sdk.inspectOstfp(await readFile(new URL(fixture.project, root)), limits);
+  assert.deepEqual(Buffer.from(fixed.readMember("dsp.json").copyBytes()),
+    await readFile(new URL("examples/sdk/serial-wav8-fir.dsp.json", root)));
+  const asset = fixed.readMember(fixture.wavMember);
+  const {inspectWaveSamples} = await importSdk("generation_exchange.js");
+  const wave = inspectWaveSamples(asset, true);
+  assert.equal(wave.bits, 8);
+  assert.equal(wave.frameCount, fixture.sampleBytes.length);
+  assert.deepEqual([...asset.copyRange(wave.dataOffset, wave.frameCount, wave.frameCount)], fixture.sampleBytes);
+  const withoutPad = Buffer.from(asset.copyRange(0, asset.byteLength - 1, asset.byteLength));
+  withoutPad.writeUInt32LE(withoutPad.length - 8, 4);
+  assert.equal(inspectWaveSamples(ByteSequence.capture(withoutPad, withoutPad.length), true), undefined);
+  const draft = await sdk.migrateOstfpToNativeDraft(fixed.original.copyBytes(), limits);
+  const candidate = await sdk.migrateDraftOstfpToCandidate(draft.output.copyBytes(), limits);
+  const current = await sdk.inspectNativeOstfpCandidate(candidate.output.copyBytes(), limits);
+  const input = Buffer.alloc(16);
+  fixture.input.forEach((value, i) => input.writeDoubleLE(value, i * 8));
+  const options = {channels: 2, sampleRateHz: 48000, includeTail: true, maxFrames: 3, maxNodeSamples: 18, maxDelaySamples: 6};
+  for (const project of [fixed, current]) {
+    const result = await sdk.renderPortableDspSerial(project, fixture.graph, input, options);
+    assert.equal(result.status, "complete");
+    const pcm = Buffer.from(result.output.copyBytes());
+    const expected = Buffer.alloc(fixture.output.length * 8);
+    fixture.output.forEach((value, i) => expected.writeDoubleLE(value, i * 8));
+    assert.deepEqual(pcm, expected);
   }
 });
 
