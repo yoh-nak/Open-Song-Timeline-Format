@@ -65,11 +65,30 @@ bool check_failed_block() {
            filter.process(&after, 1) && after == 2;
 }
 
+bool check_denominator_boundaries() {
+    constexpr portable_dsp::ProcessSpec spec{48000, 2, 1};
+    portable_dsp::Biquad filter;
+    std::array<float, 2> signal{1, 0};
+    if (!filter.prepare(spec, {1, 0, 0, 1e-16, -0.9999999999999999}) ||
+        filter.prepare(spec, {1, 0, 0, 0x1p-53, -0.9999999999999999}) ||
+        !filter.process(signal.data(), 2) || signal != std::array<float, 2>{1, -1e-16f}) {
+        return false;
+    }
+    signal = {1, 0};
+    if (!filter.prepare(spec, {1, 0, 0, 1, 1e-16}) || !filter.process(signal.data(), 2) ||
+        signal != std::array<float, 2>{1, -1}) {
+        return false;
+    }
+    signal = {1, 0};
+    return filter.prepare(spec, {1, 0, 0, 0.9999999999999999, -1e-16}) &&
+           filter.process(signal.data(), 2) && signal == std::array<float, 2>{1, -1};
+}
+
 }  // namespace
 
 int main() {
-    if (!check_impulse() || !check_failed_block()) {
-        std::fputs("Biquad impulse or transactional block verification failed.\n", stderr);
+    if (!check_impulse() || !check_failed_block() || !check_denominator_boundaries()) {
+        std::fputs("Biquad impulse, transactional block or denominator verification failed.\n", stderr);
         return 1;
     }
     return 0;

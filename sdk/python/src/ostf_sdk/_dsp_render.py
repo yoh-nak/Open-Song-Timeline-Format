@@ -136,7 +136,7 @@ def _order_stages(graph, channels, main_id, max_delay_samples):
             _, _, _, a1, a2 = coefficients
             magnitude = abs(a1)
             # Compare the small difference directly near either end of the stability interval.
-            inside = magnitude < 1 + a2 if a2 < 0 else magnitude - 1 < a2
+            inside = magnitude < 1 + a2 if magnitude < 0.5 else magnitude - 1 < a2
             if not (abs(a2) < 1 and inside):
                 _invalid("Unstable normalized biquad denominator.")
             stages[key] = (key, _Biquad(coefficients, [(0.0, 0.0, 0.0, 0.0)] * channels), 0)

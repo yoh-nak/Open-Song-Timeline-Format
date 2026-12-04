@@ -390,6 +390,8 @@ File frames    Peak before    Peak after    RMS before    RMS after
 
 Use Biquad when your application has five normalized coefficients and needs a second-order filter. Pass b0, b1, b2, a1 and a2 in that order with a0 equal to one. The filter subtracts the two feedback terms and starts each channel with zero history.
 
+The denominator must have its poles strictly inside the unit circle. For example, a1 = 1 and a2 = 1e-16 are accepted. With a1 = 1 and a2 = 0, the pole at −1 causes preparation to fail.
+
 ```cpp
 #include <portable_dsp/biquad.hpp>
 

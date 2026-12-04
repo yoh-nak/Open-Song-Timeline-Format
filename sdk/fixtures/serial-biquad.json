@@ -62,6 +62,13 @@
       "output": [1, -1]
     },
     {
+      "name": "stable-with-near-unit-a1-and-negative-a2",
+      "channels": 1,
+      "set": {"b0": 1, "b1": 0, "b2": 0, "a1": 0.9999999999999999, "a2": -1e-16},
+      "input": [1, 0],
+      "output": [1, -0.9999999999999999]
+    },
+    {
       "name": "gain-and-biquad-before-one-frame-delay",
       "channels": 1,
       "withGainAndDelay": true,

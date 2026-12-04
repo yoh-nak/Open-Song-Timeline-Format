@@ -414,6 +414,8 @@ File frames    Peak before    Peak after    RMS before    RMS after
 
 正規化された5つの係数から2次フィルターを使う場合は Biquad を使います。a0 を1とし、b0、b1、b2、a1、a2 をこの順で渡します。2つのフィードバック項を引き、各チャンネルの履歴はゼロから始まります。
 
+分母の極は単位円の内側にある必要があります。たとえば a1 = 1、a2 = 1e-16 は有効です。a1 = 1、a2 = 0 の場合は −1 に極があるため、準備に失敗します。
+
 ```cpp
 #include <portable_dsp/biquad.hpp>
 

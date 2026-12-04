@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立版Portable DSPでも安定限界付近の係数を扱う
+
+developの2cbbca00から、C++単体とTypeScript／Pythonグラフ処理で、単位円付近の丸め誤差を避ける分母判定をそろえた。WindowsでC++とC ABIの試験7件、インストール済みライブラリを使う独立C試験1件、Pythonのctypes試験4件が通過した。境界の極を拒否し、すぐ内側の係数でインパルス応答を得ることを確認した。 [4言語ガイド](../sdk/portable-dsp/README.md#apply-a-normalized-biquad-to-a-float32-stream)
+
+74e7b600のWindows・macOS配布とUbuntu単体のジョブが通過した。Ubuntu配布は既存の翻訳カタログの検証で停止した。次は `sdk/typescript/src/dsp-render.ts` と `sdk/python/src/ostf_sdk/_dsp_render.py` に、インライン係数を持つFIRを追加し、昇順の積和、チャンネル別の履歴、処理量と履歴の上限を共通入力で照合する。正式リリースは保留。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47432354551)
+
 ## ゲイン・2次フィルター・ディレイを同じグラフで検証する
 
 developの74e7b600から、ノード配列と接続の順序が異なる例、ディレイ込みの末尾、各処理上限、数値エラーで中断する位置の共通ケースを追加した。単位円に近い安定な係数が丸めで拒否される例を追加し、両SDKの判定を修正した。WindowsでTypeScriptのビルドと両言語の関連テスト各4件が通過した。配布パッケージをインストールするCIにも同じ試験を追加した。 [4言語の図解](guides/ja/audio.md#biquad) · [共通検証データ](../sdk/fixtures/serial-biquad.json)

@@ -45,6 +45,14 @@ class BiquadTests(unittest.TestCase):
             with self.subTest(coefficients=coefficients), self.assertRaises(ValueError):
                 self.open_filter(coefficients=coefficients)
 
+    def test_stability_close_to_the_unit_circle(self):
+        with self.open_filter(coefficients=(1, 0, 0, 1, 1e-16)) as biquad:
+            impulse = array("f", [1, 0])
+            biquad.process(impulse)
+            self.assertEqual(list(impulse), [1, -1])
+        with self.assertRaises(ValueError):
+            self.open_filter(coefficients=(1, 0, 0, 1, 0))
+
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:

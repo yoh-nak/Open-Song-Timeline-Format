@@ -414,6 +414,8 @@ File frames    Peak before    Peak after    RMS before    RMS after
 
 已有五个归一化系数并需要二阶滤波时使用 Biquad。假设 a0 为 1，按 b0、b1、b2、a1、a2 的顺序传入。滤波器减去两个反馈项，各声道的历史初始为零。
 
+分母极点必须严格位于单位圆内。例如，a1 = 1、a2 = 1e-16 有效。若 a1 = 1、a2 = 0，位于 −1 的极点会使准备失败。
+
 ```cpp
 #include <portable_dsp/biquad.hpp>
 

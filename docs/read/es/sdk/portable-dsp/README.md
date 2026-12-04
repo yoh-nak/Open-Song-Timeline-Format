@@ -414,6 +414,8 @@ File frames    Peak before    Peak after    RMS before    RMS after
 
 Usa Biquad cuando tu aplicación tiene cinco coeficientes normalizados y necesita un filtro de segundo orden. Pasa b0, b1, b2, a1 y a2 en ese orden y considera a0 igual a uno. El filtro resta los dos términos de realimentación e inicia cada canal con el historial a cero.
 
+Los polos del denominador deben estar estrictamente dentro del círculo unitario. Por ejemplo, a1 = 1 y a2 = 1e-16 son válidos. Con a1 = 1 y a2 = 0, el polo en −1 hace fallar la preparación.
+
 ```cpp
 #include <portable_dsp/biquad.hpp>
 

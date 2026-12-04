@@ -10,11 +10,15 @@
 namespace portable_dsp {
 
 bool Biquad::prepare(ProcessSpec spec, BiquadCoefficients coefficients) {
+    const auto magnitude = std::abs(coefficients.a1);
+    const auto a2 = coefficients.a2;
+    // Compare the small difference directly near either end of the stability interval.
+    const bool inside = magnitude < 0.5 ? magnitude < 1 + a2 : magnitude - 1 < a2;
     if (!std::isfinite(spec.sample_rate_hz) || spec.sample_rate_hz <= 0 ||
         spec.channels == 0 || spec.channels > history_.max_size() || spec.max_block_frames == 0 ||
         spec.max_block_frames > output_.max_size() / spec.channels ||
         !std::isfinite(coefficients.b0) || !std::isfinite(coefficients.b1) || !std::isfinite(coefficients.b2) ||
-        !(std::abs(coefficients.a2) < 1 && std::abs(coefficients.a1) < 1 + coefficients.a2)) {
+        !(std::abs(a2) < 1 && inside)) {
         return false;
     }
 

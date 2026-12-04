@@ -1,4 +1,5 @@
 {
+  "The denominator must have its poles strictly inside the unit circle. For example, a1 = 1 and a2 = 1e-16 are accepted. With a1 = 1 and a2 = 0, the pole at −1 causes preparation to fail.": "分母の極は単位円の内側にある必要があります。たとえば a1 = 1、a2 = 1e-16 は有効です。a1 = 1、a2 = 0 の場合は −1 に極があるため、準備に失敗します。",
   ". The graph has one main input. Connect static gain, integer delay, hard-clip and tanh saturators, and biquad nodes in series. The caller supplies decoded frames at the graph rate.": ". グラフの主入力は1つです。固定ゲイン、整数フレームのディレイ、ハードクリップ、tanhサチュレーター、2次フィルターを直列につなぎます。呼び出し側はグラフと同じレートでデコードしたフレームを渡します。",
   "From reset, render static gain, integer delay, hard clipping, tanh saturation or biquad filtering in series on the supplied mono or stereo float64le frames at the graph rate.": "リセット状態から、グラフと同じレートのモノラルまたはステレオfloat64leフレームに、固定ゲイン、整数ディレイ、ハードクリップ、tanhサチュレーション、2次フィルターを直列で適用します。",
   "Render a static second-order filter with normalized coefficients and separate channel history.": "正規化係数とチャンネル別の履歴で、固定の2次フィルターを処理します。",

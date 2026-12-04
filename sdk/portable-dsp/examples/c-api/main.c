@@ -114,6 +114,20 @@ static int check_biquad(void) {
     return protected_history;
 }
 
+static int check_biquad_denominator(void) {
+    const portable_dsp_c_biquad_coefficients stable = {1, 0, 0, 1, 1e-16};
+    const portable_dsp_c_biquad_coefficients boundary = {1, 0, 0, 1, 0};
+    portable_dsp_c_biquad* filter = NULL;
+    int valid = portable_dsp_c_biquad_create(48000, 2, 1, &boundary, &filter) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+                filter == NULL &&
+                portable_dsp_c_biquad_create(48000, 2, 1, &stable, &filter) == PORTABLE_DSP_C_OK;
+    float signal[] = {1, 0};
+    valid = valid && portable_dsp_c_biquad_process(filter, signal, 2, 2) == PORTABLE_DSP_C_OK &&
+            signal[0] == 1 && signal[1] == -1;
+    portable_dsp_c_biquad_destroy(filter);
+    return valid;
+}
+
 int main(void) {
     float stereo[] = {0.5f, -0.5f, 1.0f, -0.25f};
     const size_t count = sizeof stereo / sizeof stereo[0];
@@ -154,7 +168,7 @@ int main(void) {
         fputs("Unexpected low-pass output or argument handling.\n", stderr);
         return 1;
     }
-    if (!check_biquad()) {
+    if (!check_biquad() || !check_biquad_denominator()) {
         fputs("Unexpected biquad output, status or history.\n", stderr);
         return 1;
     }
