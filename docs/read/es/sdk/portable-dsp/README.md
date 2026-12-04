@@ -308,6 +308,37 @@ Con JSON local o MCP, activa includeWindowRms. Puedes combinarlo con includeRms 
 {"beforeRmsLinear":[0.1767766952966369],"afterRmsLinear":[0.25],"rmsDeltaLinear":[0.0732233047033631]}
 ```
 
+<a id="compare-a-selected-range-after-applying-gain"></a>
+#### Comparar un intervalo seleccionado tras aplicar ganancia
+
+Crea un WAV estéreo en la carpeta de audio de MCP local. El ejemplo compara sus últimas cinco tramas tras reducir la ganancia a la mitad. Las primeras cinco quedan fuera de la comparación.
+
+```python
+import struct
+import wave
+
+with wave.open("gain-rms-stereo.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<2h", 1, -1) * 5
+                       + struct.pack("<10h", 8192, -16384, -8192, 0, 16384, 0, 0, 8192, 1024, -1024))
+```
+
+Aplica la ganancia por MCP y usa el nombre de WAV devuelto para la comparación. Selecciona las mismas tramas de origen en el WAV original y en el procesado.
+
+```json
+{"name":"portable_dsp_wav_gain","arguments":{"source":"gain-rms-stereo.wav","destination":"gain-rms-half.wav","linearGain":0.5}}
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"gain-rms-stereo.wav","after":"gain-rms-half.wav","startFrame":5,"frameCount":5,"framesPerWindow":2,"includeWindowRms":true}}
+```
+
+```text
+Source frames    Before RMS (Left, Right)   After RMS (Left, Right)
+5–6              0.25, 0.353553             0.125, 0.176777
+7–8              0.353553, 0.176777         0.176777, 0.088388
+9                0.03125, 0.03125           0.015625, 0.015625
+```
+
+La última ventana contiene una sola trama. El cambio de RMS de ambos canales en esa ventana es −0,015625.
+
 <a id="extract-a-pcm-frame-range-to-a-new-wav"></a>
 ### Extraer un intervalo PCM a un WAV nuevo
 

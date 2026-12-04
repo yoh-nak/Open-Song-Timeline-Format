@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ゲイン処理後に指定範囲を比較する
+
+developの41489e59から、MCPでゲインを半分にし、同じ元フレーム範囲の加工前後を比較する例を追加した。Windowsの独立MCP試験と4言語の掲載例で、フレーム5・7・9から始まる長さ2・2・1の区間のRMSを参照値と照合した。最後の区間では左右とも差分が−0.015625だった。独立試験ではクリップがゼロで、出力PCMが参照と一致し、比較後も両WAVのバイト列が保持された。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-a-selected-range-after-applying-gain)
+
+次はゲイン連携のUbuntu CIを確認し、`sdk/portable-dsp/examples/standalone/wav_preview.py` の加工前後比較で区間ごとのDCオフセットと符号付き差分を扱う。PCM16の端点同士を比較する独立参照を `artifacts/wav-dc-window-comparison-reference-4w226qpi/reference.json` に用意した。外部AIクライアントとの接続は未検証。正式リリースは保留。
+
 ## 加工前後のRMSを区間ごとに比較する
 
 developの099c6e24から、区間内のRMSを加工前・加工後・符号付き差分で返すオプションを追加した。スタンドアロンの比較JSON、ローカルJSON、stdio MCPで使える。Windowsで独立CTest 2件、MCP試験、CLIと4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-the-change-in-rms-across-successive-windows)

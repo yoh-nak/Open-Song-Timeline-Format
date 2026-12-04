@@ -290,6 +290,36 @@ For local JSON or MCP, set includeWindowRms. This option can be combined with in
 {"beforeRmsLinear":[0.1767766952966369],"afterRmsLinear":[0.25],"rmsDeltaLinear":[0.0732233047033631]}
 ```
 
+#### Compare a selected range after applying gain
+
+Create a stereo WAV in the local MCP audio directory. The example compares its last five frames after halving the gain. The first five frames are outside the comparison.
+
+```python
+import struct
+import wave
+
+with wave.open("gain-rms-stereo.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<2h", 1, -1) * 5
+                       + struct.pack("<10h", 8192, -16384, -8192, 0, 16384, 0, 0, 8192, 1024, -1024))
+```
+
+Apply gain through MCP, then use the returned WAV name for the comparison. Select the same source frames in the original and processed WAVs.
+
+```json
+{"name":"portable_dsp_wav_gain","arguments":{"source":"gain-rms-stereo.wav","destination":"gain-rms-half.wav","linearGain":0.5}}
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"gain-rms-stereo.wav","after":"gain-rms-half.wav","startFrame":5,"frameCount":5,"framesPerWindow":2,"includeWindowRms":true}}
+```
+
+```text
+Source frames    Before RMS (Left, Right)   After RMS (Left, Right)
+5–6              0.25, 0.353553             0.125, 0.176777
+7–8              0.353553, 0.176777         0.176777, 0.088388
+9                0.03125, 0.03125           0.015625, 0.015625
+```
+
+The last window contains just one frame. Both channels have an RMS change of −0.015625 in that window.
+
 ### Extract a PCM frame range to a new WAV
 
 The standalone command copies the selected PCM16 frames to a new mono or stereo WAV with the same sample rate and channel order. It copies sample bytes directly and writes a standard PCM header. Ancillary chunks are omitted.

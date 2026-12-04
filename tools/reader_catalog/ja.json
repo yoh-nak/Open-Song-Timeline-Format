@@ -1,4 +1,8 @@
 {
+  "Compare a selected range after applying gain": "ゲイン処理後に指定範囲を比較する",
+  "Create a stereo WAV in the local MCP audio directory. The example compares its last five frames after halving the gain. The first five frames are outside the comparison.": "ローカルMCPの音声フォルダーにステレオWAVを作ります。この例ではゲインを半分にし、末尾の5フレームを比較します。先頭の5フレームは比較範囲の外です。",
+  "Apply gain through MCP, then use the returned WAV name for the comparison. Select the same source frames in the original and processed WAVs.": "MCPでゲインを適用し、返されたWAVのファイル名を比較に渡します。元のWAVと加工後のWAVで同じフレーム範囲を指定します。",
+  "The last window contains just one frame. Both channels have an RMS change of −0.015625 in that window.": "最後の区間は1フレームです。その区間で両チャンネルのRMS差分は−0.015625です。",
   "Compare the change in RMS across successive windows": "区間ごとのRMSの変化を比較する",
   "Use window RMS to compare how the signal level changed at each point in a recording. The two WAVs must use matching sample rates, channel counts and inspected ranges. Each window reports before, after and signed after-minus-before RMS in file channel order.": "区間ごとのRMSを使うと、録音のどこで信号レベルが変わったかを確認できます。2つのWAVでは、サンプルレート、チャンネル数、検査範囲をそろえます。各区間に加工前、加工後、加工後から加工前を引いたRMSの値が、ファイルのチャンネル順で入ります。",
   "For the standalone preview script, inspect both files with the same range and window width and enable window RMS in both inspections. The script writes the comparison to JSON.": "スタンドアロンのプレビュースクリプトを使う場合、同じ範囲・区間幅で両方を検査し、それぞれで区間RMSを有効にします。比較結果はJSONに書き出されます。",

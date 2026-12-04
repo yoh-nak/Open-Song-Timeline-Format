@@ -308,6 +308,37 @@ python examples/standalone/wav_preview.py before.json delta.json --compare after
 {"beforeRmsLinear":[0.1767766952966369],"afterRmsLinear":[0.25],"rmsDeltaLinear":[0.0732233047033631]}
 ```
 
+<a id="compare-a-selected-range-after-applying-gain"></a>
+#### 比较应用增益后的选定区间
+
+在本地 MCP 音频目录中创建一个立体声 WAV。示例将增益减半后比较最后五帧。最初五帧位于比较区间之外。
+
+```python
+import struct
+import wave
+
+with wave.open("gain-rms-stereo.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<2h", 1, -1) * 5
+                       + struct.pack("<10h", 8192, -16384, -8192, 0, 16384, 0, 0, 8192, 1024, -1024))
+```
+
+通过 MCP 应用增益，再将返回的 WAV 文件名用于比较。在原文件和处理后的 WAV 中选择相同的源帧范围。
+
+```json
+{"name":"portable_dsp_wav_gain","arguments":{"source":"gain-rms-stereo.wav","destination":"gain-rms-half.wav","linearGain":0.5}}
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"gain-rms-stereo.wav","after":"gain-rms-half.wav","startFrame":5,"frameCount":5,"framesPerWindow":2,"includeWindowRms":true}}
+```
+
+```text
+Source frames    Before RMS (Left, Right)   After RMS (Left, Right)
+5–6              0.25, 0.353553             0.125, 0.176777
+7–8              0.353553, 0.176777         0.176777, 0.088388
+9                0.03125, 0.03125           0.015625, 0.015625
+```
+
+最后一个窗口仅有一帧。两个声道在该窗口中的 RMS 变化均为 −0.015625。
+
 <a id="extract-a-pcm-frame-range-to-a-new-wav"></a>
 ### 将 PCM 帧范围提取到新 WAV
 

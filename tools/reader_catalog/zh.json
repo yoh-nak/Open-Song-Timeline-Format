@@ -1,4 +1,8 @@
 {
+  "Compare a selected range after applying gain": "比较应用增益后的选定区间",
+  "Create a stereo WAV in the local MCP audio directory. The example compares its last five frames after halving the gain. The first five frames are outside the comparison.": "在本地 MCP 音频目录中创建一个立体声 WAV。示例将增益减半后比较最后五帧。最初五帧位于比较区间之外。",
+  "Apply gain through MCP, then use the returned WAV name for the comparison. Select the same source frames in the original and processed WAVs.": "通过 MCP 应用增益，再将返回的 WAV 文件名用于比较。在原文件和处理后的 WAV 中选择相同的源帧范围。",
+  "The last window contains just one frame. Both channels have an RMS change of −0.015625 in that window.": "最后一个窗口仅有一帧。两个声道在该窗口中的 RMS 变化均为 −0.015625。",
   "Compare the change in RMS across successive windows": "比较连续窗口内的 RMS 变化",
   "Use window RMS to compare how the signal level changed at each point in a recording. The two WAVs must use matching sample rates, channel counts and inspected ranges. Each window reports before, after and signed after-minus-before RMS in file channel order.": "按窗口比较 RMS，可以查看录音中各位置的信号电平变化。两个 WAV 的采样率、声道数和检查区间必须一致。每个窗口都按文件声道顺序报告处理前、处理后以及处理后减去处理前的 RMS。",
   "For the standalone preview script, inspect both files with the same range and window width and enable window RMS in both inspections. The script writes the comparison to JSON.": "使用独立预览脚本时，以相同区间和窗口宽度检查两个文件，并在两次检查中开启窗口 RMS。脚本将比较结果写入 JSON。",

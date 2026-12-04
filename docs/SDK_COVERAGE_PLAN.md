@@ -445,6 +445,8 @@ MCPで左右を測定し、指定したチャンネルを反転してモノラ�
 
 比較では、各区間の加工前・加工後・差分のRMSも取得できる。Windowsでスタンドアロンの比較JSON、ローカルJSON・MCP、および最後が短い区間の結果を照合した。 [区間別RMS比較](../sdk/portable-dsp/README.md#compare-the-change-in-rms-across-successive-windows)
 
+MCPのゲイン処理と区間別RMS比較をつなぐ例では、途中からの2・2・1フレームの区間を比較する。Windowsで4言語の掲載例と、出力PCMおよびファイル保持を照合する独立試験が通過した。 [ゲイン処理後の指定範囲の比較](../sdk/portable-dsp/README.md#compare-a-selected-range-after-applying-gain)
+
 独立CLIは指定範囲のPCM16を新規WAVに切り出せる。Windowsで独立した参照WAVとのバイト一致、空範囲、上書きの拒否を確認した。 [PCM16の切り出し](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)
 
 ローカルJSONとMCPからも指定フォルダー内で切り出せる。Windowsで出力PCM、MCP出力スキーマ、範囲外と上書きの拒否を確認した。

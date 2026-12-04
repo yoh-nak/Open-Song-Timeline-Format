@@ -504,6 +504,7 @@ async def check_protocol(executable, directory):
         )
         await check_gain_limits(process, directory, inspection, gain_tool)
         await check_gain_window_limits(process, directory, inspection, gain_tool)
+        await check_gain_window_rms(process, directory, gain_tool, compare_tool)
         await check_trim(process, directory, tools["portable_dsp_wav_trim"], inspection)
         await check_trim_and_fade(process, directory, tools["portable_dsp_wav_trim"], fade)
         mono_names = await check_channel_selection(process, directory, tools["portable_dsp_wav_select_channel"], source)
@@ -1454,6 +1455,48 @@ async def check_channel_peak_excerpt(process, directory, inspection, extraction,
         assert audio.getparams()[:4] == (1, 2, 48000, 3)
         assert audio.readframes(3) == struct.pack("<3h", 0, -16384, 0)
     assert source.read_bytes() == original and clip_path.read_bytes() == clip_bytes
+
+
+async def check_gain_window_rms(process, directory, gain_tool, compare_tool):
+    source = directory / "gain-rms-stereo.wav"
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(struct.pack("<2h", 1, -1) * 5
+                          + struct.pack("<10h", 8192, -16384, -8192, 0, 16384, 0, 0, 8192, 1024, -1024))
+    original = source.read_bytes()
+    rendered = await exchange(process, "tools/call", {
+        "name": gain_tool["name"],
+        "arguments": {"source": source.name, "destination": "gain-rms-half.wav", "linearGain": 0.5},
+    }, 119)
+    assert not rendered.get("isError")
+    gain = rendered["structuredContent"]
+    Draft202012Validator(gain_tool["outputSchema"]).validate(gain)
+    assert gain["audioResult"]["clippedSamples"] == 0
+    output = directory / gain["artifact"]["name"]
+    written = output.read_bytes()
+    with wave.open(str(output), "rb") as audio:
+        assert audio.getparams()[:4] == (2, 2, 48000, 10)
+        audio.setpos(5)
+        assert audio.readframes(5) == struct.pack("<10h", 4096, -8192, -4096, 0, 8192, 0, 0, 4096, 512, -512)
+
+    compared = await exchange(process, "tools/call", {
+        "name": compare_tool["name"],
+        "arguments": {
+            "before": source.name, "after": output.name, "startFrame": 5, "frameCount": 5,
+            "framesPerWindow": 2, "includeWindowRms": True,
+        },
+    }, 120)
+    assert not compared.get("isError")
+    report = compared["structuredContent"]
+    Draft202012Validator(compare_tool["outputSchema"]).validate(report)
+    assert (report["startFrame"], report["frames"], report["framesPerWindow"]) == (5, 5, 2)
+    assert [(w["startFrame"], w["frames"]) for w in report["windows"]] == [(5, 2), (7, 2), (9, 1)]
+    before = ([0.25, math.sqrt(0.125)], [math.sqrt(0.125), math.sqrt(0.03125)], [1 / 32, 1 / 32])
+    for window, expected in zip(report["windows"], before, strict=True):
+        assert window["beforeRmsLinear"] == expected
+        assert window["afterRmsLinear"] == [value / 2 for value in expected]
+        assert window["rmsDeltaLinear"] == [-value / 2 for value in expected]
+    assert source.read_bytes() == original and output.read_bytes() == written
 
 
 if __name__ == "__main__":
