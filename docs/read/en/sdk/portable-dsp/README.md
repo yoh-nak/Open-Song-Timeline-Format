@@ -204,6 +204,18 @@ python examples/standalone/wav_preview.py inspection.json preview.svg
 
 Use the inspection result itself as the input JSON. For an MCP response, save its structured content. Choose a new output path for each SVG.
 
+### Compare original and processed waveforms
+
+Inspect the original WAV and the processed WAV using the same frame range and window size. Pass the original inspection JSON first and the processed inspection JSON with the comparison option. The two panels share the frame axis and the linear amplitude scale. The sample rate and channel count must also match.
+
+```sh
+python examples/standalone/wav_preview.py before.json comparison.svg --compare after.json
+```
+
+The example shows the same five frames before and after applying a linear gain of 0.5. The processed peak bars are half as high at the same frame positions.
+
+![Before and after peak envelopes for two channels at half gain](../../../../../sdk/portable-dsp/examples/standalone/wav-preview-comparison.svg)
+
 ## Apply gain to a block
 
 ```cpp

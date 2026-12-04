@@ -213,6 +213,19 @@ python examples/standalone/wav_preview.py inspection.json preview.svg
 
 Usa el propio resultado del análisis como JSON de entrada. Si la respuesta viene de MCP, guarda su contenido estructurado. Elige una ruta de salida nueva para cada SVG.
 
+<a id="compare-original-and-processed-waveforms"></a>
+### Comparar las formas de onda original y procesada
+
+Analiza el WAV original y el procesado con el mismo intervalo de fotogramas y el mismo tamaño de ventana. Pasa primero el JSON del análisis original y usa la opción de comparación para el JSON procesado. Los dos paneles comparten el eje de fotogramas y la escala de amplitud lineal. La frecuencia de muestreo y el número de canales también deben coincidir.
+
+```sh
+python examples/standalone/wav_preview.py before.json comparison.svg --compare after.json
+```
+
+El ejemplo muestra los mismos cinco fotogramas antes y después de aplicar una ganancia lineal de 0,5. Las barras de pico del resultado tienen la mitad de altura en las mismas posiciones.
+
+![Envolventes de picos de dos canales antes y después de aplicar media ganancia](../../../../../sdk/portable-dsp/examples/standalone/wav-preview-comparison.svg)
+
 <a id="apply-gain-to-a-block"></a>
 ## Aplicar ganancia a un bloque
 

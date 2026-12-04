@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: MIT
-"""Draw the window peaks from a Portable DSP WAV inspection as a static SVG."""
+"""Draw or compare window peaks from Portable DSP WAV inspections as a static SVG."""
 
 import argparse
+from dataclasses import dataclass
 import json
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -20,8 +21,7 @@ def integer_field(record, name, minimum):
     return value
 
 
-def check_windows(report, channels, start, frames):
-    width = integer_field(report, "framesPerWindow", 1)
+def check_windows(report, channels, start, frames, width):
     windows = report.get("windows")
     if not isinstance(windows, list) or len(windows) != (frames + width - 1) // width or len(windows) > 4096:
         raise ValueError("The number of peak windows does not match the measured range.")
@@ -45,7 +45,16 @@ def frame_position(frame, start, frames):
     return PLOT_X + (frame - start) * PLOT_WIDTH / frames
 
 
-def draw_preview(report):
+@dataclass(frozen=True)
+class PreviewTimeline:
+    rate: int
+    channels: int
+    start: int
+    frames: int
+    frames_per_window: int
+
+
+def read_preview(report):
     if (not isinstance(report, dict) or report.get("operation") != "inspect"
             or integer_field(report, "resultVersion", 1) != 1):
         raise ValueError("Expected a version 1 Portable DSP WAV inspection result.")
@@ -58,44 +67,73 @@ def draw_preview(report):
     if ("startFrame" in report or "sourceFrames" in report) and (
             "startFrame" not in report or start + frames > integer_field(report, "sourceFrames", 0)):
         raise ValueError("The measured range exceeds the source frame count.")
-    windows = check_windows(report, channels, start, frames)
+    width = integer_field(report, "framesPerWindow", 1)
+    return PreviewTimeline(rate, channels, start, frames, width), check_windows(report, channels, start, frames, width)
 
-    height = 64 + channels * ROW_HEIGHT
-    svg = ET.Element("svg", {
-        "xmlns": "http://www.w3.org/2000/svg", "viewBox": f"0 0 594 {height}",
-        "width": "594", "height": str(height), "role": "img", "aria-labelledby": "title",
-    })
-    svg_element(svg, "title", id="title").text = "PCM16 WAV peak envelope"
-    svg_element(svg, "rect", width=594, height=height, rx=12, fill="#f8fafc")
-    labels = svg_element(svg, "g", fill="#183449", font_family="sans-serif", font_size=12)
-    svg_element(labels, "text", x=PLOT_X, y=25, font_size=14).text = f"{rate:,} Hz · {frames:,} frames"
+
+def draw_channels(svg, labels, timeline, windows, offset=0, series=None):
     colors = ("#176b68", "#355799")
-    for channel in range(channels):
-        baseline = 96 + channel * ROW_HEIGHT
+    for channel in range(timeline.channels):
+        baseline = 96 + channel * ROW_HEIGHT + offset
         svg_element(labels, "text", x=20, y=baseline - 26).text = f"CH {channel + 1}"
         svg_element(labels, "text", x=PLOT_X - 10, y=baseline + 4, text_anchor="end").text = "0"
         svg_element(labels, "text", x=PLOT_X - 10, y=baseline - PEAK_HEIGHT + 4, text_anchor="end").text = "1"
         for y in (baseline, baseline - PEAK_HEIGHT):
             svg_element(svg, "line", x1=PLOT_X, y1=y, x2=PLOT_X + PLOT_WIDTH, y2=y, stroke="#c5d4de")
         marks = svg_element(svg, "g", fill=colors[channel], data_channel=channel + 1)
+        if series:
+            marks.set("data-series", series)
         for window in windows:
             first = window["startFrame"]
             last = first + window["frames"]
-            x = frame_position(first, start, frames)
-            width = frame_position(last, start, frames) - x
+            x = frame_position(first, timeline.start, timeline.frames)
+            width = frame_position(last, timeline.start, timeline.frames) - x
             peak_height = window["peakLinear"][channel] * PEAK_HEIGHT
             svg_element(marks, "rect", x=x, y=baseline - peak_height, width=width, height=peak_height,
                         data_start_frame=first, data_frames=window["frames"])
         if len(windows) <= 12:
             for window in windows[1:]:
-                x = frame_position(window["startFrame"], start, frames)
+                x = frame_position(window["startFrame"], timeline.start, timeline.frames)
                 svg_element(svg, "line", x1=x, y1=baseline - PEAK_HEIGHT, x2=x, y2=baseline,
                             stroke="#647e8d", stroke_dasharray="3 3")
 
+
+def draw_preview(report, *, comparison=None):
+    timeline, original = read_preview(report)
+    panels = [(None, original)]
+    panel_height = timeline.channels * ROW_HEIGHT
+    if comparison is not None:
+        processed_timeline, processed = read_preview(comparison)
+        if timeline != processed_timeline:
+            raise ValueError("Comparison requires matching sample rates, channels, frame ranges and window sizes.")
+        panels = [("before", original), ("after", processed)]
+        panel_height += 30
+    height = 64 + len(panels) * panel_height
+    svg = ET.Element("svg", {
+        "xmlns": "http://www.w3.org/2000/svg", "viewBox": f"0 0 594 {height}",
+        "width": "594", "height": str(height), "role": "img", "aria-labelledby": "title",
+    })
+    svg_element(svg, "title", id="title").text = (
+        "PCM16 WAV peak envelope" if comparison is None else "PCM16 WAV peak comparison"
+    )
+    svg_element(svg, "rect", width=594, height=height, rx=12, fill="#f8fafc")
+    labels = svg_element(svg, "g", fill="#183449", font_family="sans-serif", font_size=12)
+    svg_element(labels, "text", x=PLOT_X, y=25, font_size=14).text = (
+        f"{timeline.rate:,} Hz · {timeline.frames:,} frames"
+    )
+    for index, (series, windows) in enumerate(panels):
+        offset = 0
+        if series:
+            offset = 30 + index * panel_height
+            svg_element(labels, "text", x=PLOT_X, y=25 + offset, font_weight="bold").text = series.capitalize()
+        draw_channels(svg, labels, timeline, windows, offset, series)
+
     axis_y = height - 22
-    svg_element(labels, "text", x=PLOT_X, y=axis_y).text = f"Frame {start:,}"
-    if frames:
-        svg_element(labels, "text", x=PLOT_X + PLOT_WIDTH, y=axis_y, text_anchor="end").text = f"{start + frames:,}"
+    svg_element(labels, "text", x=PLOT_X, y=axis_y).text = f"Frame {timeline.start:,}"
+    if timeline.frames:
+        svg_element(labels, "text", x=PLOT_X + PLOT_WIDTH, y=axis_y, text_anchor="end").text = (
+            f"{timeline.start + timeline.frames:,}"
+        )
     ET.indent(svg)
     return ET.tostring(svg, encoding="unicode") + "\n"
 
@@ -104,10 +142,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("inspection", type=Path, help="JSON result with window peaks")
     parser.add_argument("output", type=Path, help="New SVG file to create")
+    parser.add_argument("--compare", type=Path, help="JSON inspection result for the processed WAV")
     args = parser.parse_args()
     try:
-        with args.inspection.open(encoding="utf-8-sig") as source:
-            svg = draw_preview(json.load(source))
+        original = json.loads(args.inspection.read_text(encoding="utf-8-sig"))
+        comparison = json.loads(args.compare.read_text(encoding="utf-8-sig")) if args.compare else None
+        if args.compare and comparison is None:
+            raise ValueError("Expected a version 1 Portable DSP WAV inspection result for the comparison.")
+        svg = draw_preview(original, comparison=comparison)
         with args.output.open("x", encoding="utf-8", newline="\n") as output:
             output.write(svg)
     except (OSError, ValueError) as error:

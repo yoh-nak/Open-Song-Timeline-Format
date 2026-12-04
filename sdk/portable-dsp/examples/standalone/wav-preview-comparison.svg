@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 594 500" width="594" height="500" role="img" aria-labelledby="title">
+  <title id="title">PCM16 WAV peak comparison</title>
+  <rect width="594" height="500" rx="12" fill="#f8fafc" />
+  <g fill="#183449" font-family="sans-serif" font-size="12">
+    <text x="72" y="25" font-size="14">48,000 Hz · 5 frames</text>
+    <text x="72" y="55" font-weight="bold">Before</text>
+    <text x="20" y="100">CH 1</text>
+    <text x="62" y="130" text-anchor="end">0</text>
+    <text x="62" y="74" text-anchor="end">1</text>
+    <text x="20" y="194">CH 2</text>
+    <text x="62" y="224" text-anchor="end">0</text>
+    <text x="62" y="168" text-anchor="end">1</text>
+    <text x="72" y="273" font-weight="bold">After</text>
+    <text x="20" y="318">CH 1</text>
+    <text x="62" y="348" text-anchor="end">0</text>
+    <text x="62" y="292" text-anchor="end">1</text>
+    <text x="20" y="412">CH 2</text>
+    <text x="62" y="442" text-anchor="end">0</text>
+    <text x="62" y="386" text-anchor="end">1</text>
+    <text x="72" y="478">Frame 4,095</text>
+    <text x="572" y="478" text-anchor="end">4,100</text>
+  </g>
+  <line x1="72" y1="126" x2="572" y2="126" stroke="#c5d4de" />
+  <line x1="72" y1="70" x2="572" y2="70" stroke="#c5d4de" />
+  <g fill="#176b68" data-channel="1" data-series="before">
+    <rect x="72.0" y="98.0" width="200.0" height="28.0" data-start-frame="4095" data-frames="2" />
+    <rect x="272.0" y="98.0" width="200.0" height="28.0" data-start-frame="4097" data-frames="2" />
+    <rect x="472.0" y="126" width="100.0" height="0" data-start-frame="4099" data-frames="1" />
+  </g>
+  <line x1="272.0" y1="70" x2="272.0" y2="126" stroke="#647e8d" stroke-dasharray="3 3" />
+  <line x1="472.0" y1="70" x2="472.0" y2="126" stroke="#647e8d" stroke-dasharray="3 3" />
+  <line x1="72" y1="220" x2="572" y2="220" stroke="#c5d4de" />
+  <line x1="72" y1="164" x2="572" y2="164" stroke="#c5d4de" />
+  <g fill="#355799" data-channel="2" data-series="before">
+    <rect x="72.0" y="164" width="200.0" height="56" data-start-frame="4095" data-frames="2" />
+    <rect x="272.0" y="220" width="200.0" height="0" data-start-frame="4097" data-frames="2" />
+    <rect x="472.0" y="220" width="100.0" height="0" data-start-frame="4099" data-frames="1" />
+  </g>
+  <line x1="272.0" y1="164" x2="272.0" y2="220" stroke="#647e8d" stroke-dasharray="3 3" />
+  <line x1="472.0" y1="164" x2="472.0" y2="220" stroke="#647e8d" stroke-dasharray="3 3" />
+  <line x1="72" y1="344" x2="572" y2="344" stroke="#c5d4de" />
+  <line x1="72" y1="288" x2="572" y2="288" stroke="#c5d4de" />
+  <g fill="#176b68" data-channel="1" data-series="after">
+    <rect x="72.0" y="330.0" width="200.0" height="14.0" data-start-frame="4095" data-frames="2" />
+    <rect x="272.0" y="330.0" width="200.0" height="14.0" data-start-frame="4097" data-frames="2" />
+    <rect x="472.0" y="344" width="100.0" height="0" data-start-frame="4099" data-frames="1" />
+  </g>
+  <line x1="272.0" y1="288" x2="272.0" y2="344" stroke="#647e8d" stroke-dasharray="3 3" />
+  <line x1="472.0" y1="288" x2="472.0" y2="344" stroke="#647e8d" stroke-dasharray="3 3" />
+  <line x1="72" y1="438" x2="572" y2="438" stroke="#c5d4de" />
+  <line x1="72" y1="382" x2="572" y2="382" stroke="#c5d4de" />
+  <g fill="#355799" data-channel="2" data-series="after">
+    <rect x="72.0" y="410.0" width="200.0" height="28.0" data-start-frame="4095" data-frames="2" />
+    <rect x="272.0" y="438" width="200.0" height="0" data-start-frame="4097" data-frames="2" />
+    <rect x="472.0" y="438" width="100.0" height="0" data-start-frame="4099" data-frames="1" />
+  </g>
+  <line x1="272.0" y1="382" x2="272.0" y2="438" stroke="#647e8d" stroke-dasharray="3 3" />
+  <line x1="472.0" y1="382" x2="472.0" y2="438" stroke="#647e8d" stroke-dasharray="3 3" />
+</svg>

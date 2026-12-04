@@ -2872,5 +2872,9 @@
   "Draw the waveform preview": "波形プレビューを描く",
   "Peak envelope for two channels over frames 4095 through 4099": "フレーム4095〜4099の2チャンネルの区間ピーク",
   "The Python example reads the inspection result and creates an SVG. Each bar shows the absolute peak over its frame interval. The shorter final interval takes half the width of either preceding interval in this example. Open the SVG in a browser to see both channels.": "Pythonサンプルは解析結果を読み込み、SVGを作成します。棒の高さは各区間の絶対ピークです。この例では最後の区間が短いため、幅は前の各区間の半分になります。SVGをブラウザーで開くと、左右のチャンネルを確認できます。",
-  "Use the inspection result itself as the input JSON. For an MCP response, save its structured content. Choose a new output path for each SVG.": "入力JSONには解析結果そのものを使います。MCPの応答を使う場合は、構造化結果を保存してください。SVGごとに未使用の出力先を指定します。"
+  "Use the inspection result itself as the input JSON. For an MCP response, save its structured content. Choose a new output path for each SVG.": "入力JSONには解析結果そのものを使います。MCPの応答を使う場合は、構造化結果を保存してください。SVGごとに未使用の出力先を指定します。",
+  "Before and after peak envelopes for two channels at half gain": "ゲイン0.5を適用する前後の2チャンネルの区間ピーク",
+  "Compare original and processed waveforms": "加工前後の波形を比較する",
+  "Inspect the original WAV and the processed WAV using the same frame range and window size. Pass the original inspection JSON first and the processed inspection JSON with the comparison option. The two panels share the frame axis and the linear amplitude scale. The sample rate and channel count must also match.": "加工前と加工後のWAVを、同じフレーム範囲・同じ区間幅で解析します。最初に加工前の解析JSONを指定し、比較オプションに加工後の解析JSONを渡します。上下のパネルは同じフレーム軸と線形振幅スケールを使います。サンプルレートとチャンネル数も一致している必要があります。",
+  "The example shows the same five frames before and after applying a linear gain of 0.5. The processed peak bars are half as high at the same frame positions.": "この例は、線形ゲイン0.5を適用する前後で同じ5フレームを比較しています。加工後のピークは同じフレーム位置で、棒の高さが半分です。"
 }

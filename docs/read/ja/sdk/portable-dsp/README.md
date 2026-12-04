@@ -213,6 +213,19 @@ python examples/standalone/wav_preview.py inspection.json preview.svg
 
 入力JSONには解析結果そのものを使います。MCPの応答を使う場合は、構造化結果を保存してください。SVGごとに未使用の出力先を指定します。
 
+<a id="compare-original-and-processed-waveforms"></a>
+### 加工前後の波形を比較する
+
+加工前と加工後のWAVを、同じフレーム範囲・同じ区間幅で解析します。最初に加工前の解析JSONを指定し、比較オプションに加工後の解析JSONを渡します。上下のパネルは同じフレーム軸と線形振幅スケールを使います。サンプルレートとチャンネル数も一致している必要があります。
+
+```sh
+python examples/standalone/wav_preview.py before.json comparison.svg --compare after.json
+```
+
+この例は、線形ゲイン0.5を適用する前後で同じ5フレームを比較しています。加工後のピークは同じフレーム位置で、棒の高さが半分です。
+
+![ゲイン0.5を適用する前後の2チャンネルの区間ピーク](../../../../../sdk/portable-dsp/examples/standalone/wav-preview-comparison.svg)
+
 <a id="apply-gain-to-a-block"></a>
 ## ブロックにゲインを適用
 

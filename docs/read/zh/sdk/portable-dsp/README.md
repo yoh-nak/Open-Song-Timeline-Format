@@ -213,6 +213,19 @@ python examples/standalone/wav_preview.py inspection.json preview.svg
 
 以分析结果本身作为输入 JSON。如果使用 MCP 响应，请保存其结构化内容。为每个 SVG 指定一个尚未使用的输出路径。
 
+<a id="compare-original-and-processed-waveforms"></a>
+### 比较原始与处理后的波形
+
+使用相同的帧范围和窗口大小分析原始 WAV 和处理后的 WAV。先传入原始分析 JSON，再通过比较选项传入处理后的分析 JSON。两个面板共用帧轴和线性振幅刻度。采样率和声道数也必须一致。
+
+```sh
+python examples/standalone/wav_preview.py before.json comparison.svg --compare after.json
+```
+
+示例展示应用 0.5 线性增益前后的同一组五帧。处理后的峰值柱形在相同帧位置的高度减半。
+
+![应用一半线性增益前后的双声道峰值包络](../../../../../sdk/portable-dsp/examples/standalone/wav-preview-comparison.svg)
+
 <a id="apply-gain-to-a-block"></a>
 ## 对音频块应用增益
 

@@ -391,6 +391,8 @@ A DAW can check a replacement recording before attaching it to a song. Select on
 
 独立Pythonサンプルはその区間ピークをSVGに描く。Windowsでフレーム数に比例する棒の幅、チャンネル別の高さ、掲載図の再生成を確認した。 [描画サンプル](../sdk/portable-dsp/README.md#draw-the-waveform-preview)
 
+同じサンプルで2つの解析結果を共通のフレーム軸と振幅スケールに描ける。Windowsで0.5倍のゲインを適用したPCMと図の高さを照合し、条件が異なる比較入力の拒否を確認した。 [加工前後の比較](../sdk/portable-dsp/README.md#compare-original-and-processed-waveforms)
+
 MCPではWAVの解析とゲインの成功結果に出力スキーマが付く。Windowsの独立クライアントで処理結果との一致を確認した。
 
 CLAPの任意サンプルはインストール済みPortable DSPと公式CLAP 1.2.7ヘッダーを使い、ステレオFloat32のゲインをフレーム単位で変更する。Windowsでテストホストが `.clap` をロードし、別出力とインプレースの結果、CLAP状態拡張で保存したゲインの別インスタンスへの復元を確認した。実DAWでの検証、VST3とAUへの接続は後続工程。 [CLAPサンプル](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect) · [状態の保存](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)

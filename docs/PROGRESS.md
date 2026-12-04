@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAV加工前後のピークを同じ時間軸で比較
+
+developの5e909c15から、波形表示の独立サンプルで2つの解析JSONを比較できるようにした。Windowsで0.5倍のゲインを適用したPCMと、同じフレーム座標で高さが半分になるSVGを照合した。サンプルレート、チャンネル数、解析の開始フレーム・長さ、区間幅が違う場合の拒否、従来の単一表示も確認した。Chromeで比較図を表示し、単体CTest 2件、MCPの回帰試験、4言語のガイド生成が通過した。 [比較図と使い方](../sdk/portable-dsp/README.md#compare-original-and-processed-waveforms)
+
+次は同じ区間のピークの増減を、外部プログラムから使えるJSONで返す。再試験は `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`。外部AIアプリやリモート接続は未検証。正式リリースは保留。
+
 ## WAVの区間ピークをSVGで表示
 
 developのcba34c23から、区間ピークの解析JSONを読み、時間軸に沿ってチャンネル別の棒を描く独立Pythonサンプルを追加した。Windowsで5フレームの参照WAVを2・2・1フレームに分け、図の幅が200・200・100、棒の高さが左右のピークに対応することを確認した。Chromeで表示を確認し、同じ図を再生成できること、空・不正入力と上書き拒否も検査した。独立CTest 2件、MCPの回帰試験、4言語ガイドの生成が通過した。 [波形例と使い方](../sdk/portable-dsp/README.md#draw-the-waveform-preview)

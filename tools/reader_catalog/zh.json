@@ -11558,5 +11558,9 @@
   "Draw the waveform preview": "绘制波形预览",
   "Peak envelope for two channels over frames 4095 through 4099": "第 4095 至 4099 帧的双声道峰值包络",
   "The Python example reads the inspection result and creates an SVG. Each bar shows the absolute peak over its frame interval. The shorter final interval takes half the width of either preceding interval in this example. Open the SVG in a browser to see both channels.": "Python 示例读取分析结果并创建 SVG。每个柱形表示对应帧区间的绝对峰值。在此示例中，最后一个较短区间的宽度是前两个区间各自宽度的一半。在浏览器中打开 SVG 即可查看两个声道。",
-  "Use the inspection result itself as the input JSON. For an MCP response, save its structured content. Choose a new output path for each SVG.": "以分析结果本身作为输入 JSON。如果使用 MCP 响应，请保存其结构化内容。为每个 SVG 指定一个尚未使用的输出路径。"
+  "Use the inspection result itself as the input JSON. For an MCP response, save its structured content. Choose a new output path for each SVG.": "以分析结果本身作为输入 JSON。如果使用 MCP 响应，请保存其结构化内容。为每个 SVG 指定一个尚未使用的输出路径。",
+  "Before and after peak envelopes for two channels at half gain": "应用一半线性增益前后的双声道峰值包络",
+  "Compare original and processed waveforms": "比较原始与处理后的波形",
+  "Inspect the original WAV and the processed WAV using the same frame range and window size. Pass the original inspection JSON first and the processed inspection JSON with the comparison option. The two panels share the frame axis and the linear amplitude scale. The sample rate and channel count must also match.": "使用相同的帧范围和窗口大小分析原始 WAV 和处理后的 WAV。先传入原始分析 JSON，再通过比较选项传入处理后的分析 JSON。两个面板共用帧轴和线性振幅刻度。采样率和声道数也必须一致。",
+  "The example shows the same five frames before and after applying a linear gain of 0.5. The processed peak bars are half as high at the same frame positions.": "示例展示应用 0.5 线性增益前后的同一组五帧。处理后的峰值柱形在相同帧位置的高度减半。"
 }

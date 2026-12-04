@@ -230,6 +230,7 @@ def check_inspection(tool, root):
         {"startFrame": 4099, "frames": 1, "peakLinear": [0, 0]},
     ]
     check_preview(root, envelope)
+    check_preview_comparison(tool, root, path, envelope)
     # One window spans the file reader's internal 4096-stereo-frame block.
     spans_block = json.loads(subprocess.check_output([tool, "--inspect", path, "--frames-per-window", "4097"]))
     assert spans_block["windows"] == [
@@ -294,6 +295,45 @@ def check_preview(root, envelope):
     rejected = root / "broken.svg"
     assert subprocess.run([*command, inspection, rejected], capture_output=True).returncode == 1
     assert not rejected.exists()
+
+
+def check_preview_comparison(tool, root, source, original):
+    processed = root / "half-gain.wav"
+    subprocess.run([tool, source, processed, "0.5"], check=True, capture_output=True)
+    with wave.open(str(processed), "rb") as stream:
+        stream.setpos(4095)
+        assert stream.readframes(5) == struct.pack("<10h", 0, 0, 8192, -16384, -8192, 0, 0, 0, 0, 0)
+    before = root / "compare-before.json"
+    after = root / "compare-after.json"
+    before.write_text(json.dumps(original), encoding="utf-8")
+    after.write_bytes(subprocess.check_output([tool, "--inspect", processed, "4095", "5", "--frames-per-window", "2"]))
+    command = [sys.executable, Path(__file__).with_name("wav_preview.py"), before]
+    result = root / "comparison.svg"
+    subprocess.run([*command, result, "--compare", after], check=True)
+    namespace = {"s": "http://www.w3.org/2000/svg"}
+    image = ET.parse(result)
+    for channel, heights in ((1, [28, 28, 0]), (2, [56, 0, 0])):
+        before_marks = image.findall(f".//s:g[@data-series='before'][@data-channel='{channel}']/s:rect", namespace)
+        after_marks = image.findall(f".//s:g[@data-series='after'][@data-channel='{channel}']/s:rect", namespace)
+        assert [float(mark.attrib["height"]) for mark in before_marks] == heights
+        assert [float(mark.attrib["height"]) for mark in after_marks] == [height / 2 for height in heights]
+        for key in ("x", "width", "data-start-frame", "data-frames"):
+            assert [mark.attrib[key] for mark in before_marks] == [mark.attrib[key] for mark in after_marks]
+    reference = Path(__file__).with_name("wav-preview-comparison.svg")
+    assert result.read_text(encoding="utf-8") == reference.read_text(encoding="utf-8")
+    measured = json.loads(after.read_bytes())
+    mono = measured | {"channels": 1, "levels": measured["levels"][:1],
+                       "windows": [window | {"peakLinear": window["peakLinear"][:1]} for window in measured["windows"]]}
+    mismatches = [measured | {"sampleRateHz": 44100}, mono]
+    for start, frames, window in ((4094, 5, 2), (4095, 4, 2), (4095, 5, 1)):
+        mismatches.append(json.loads(subprocess.check_output(
+            [tool, "--inspect", processed, str(start), str(frames), "--frames-per-window", str(window)]
+        )))
+    for mismatched in mismatches:
+        after.write_text(json.dumps(mismatched), encoding="utf-8")
+        rejected = root / "mismatched.svg"
+        failed = subprocess.run([*command, rejected, "--compare", after], capture_output=True)
+        assert failed.returncode == 1 and b"matching sample rates" in failed.stderr and not rejected.exists()
 
 
 if __name__ == "__main__":
