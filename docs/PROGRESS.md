@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ゲイン処理前後のPCM16端点を区間ごとに比較する
+
+developのbde77908から、モノラルWAVをMCPで区間検査し、ゲインを適用して再検査する例を追加した。Windowsで、出力にはPCM16端点のサンプルが3個あり、ゲイン処理中に実際にクリップしたのは2個と確認した。最初の区間は32767にちょうど達し、残る2個は次の区間にある。独立MCP試験でPCMと原本の保持を照合し、4言語の掲載例を実行した。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-pcm16-endpoints-by-window-after-applying-gain)
+
+次は連携試験のUbuntu CIを確認し、`sdk/portable-dsp/examples/standalone/wav_gain.cpp` で区間内の左右チャンネル別ピーク位置をファイル先頭基準で取得する。独立参照を `artifacts/wav-channel-window-peak-frames-4gqfjf3i/reference.json` に用意した。正式リリースは保留。
+
 ## 区間ごとのPCM16端点のサンプルを数える
 
 developの07740bd8から、CLIの `--include-window-pcm16-limits` とローカルJSON・stdio MCPの `includeWindowPcm16Limits` を追加した。各区間で−32,768と32,767の件数をチャンネル順に返す。Windowsで途中開始、端点に隣接する値、短い最終区間と空範囲の参照に一致し、独立CTest 2件、MCP試験、4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#count-pcm16-endpoint-samples-across-successive-windows)

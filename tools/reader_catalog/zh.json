@@ -1,4 +1,8 @@
 {
+  "Compare PCM16 endpoints by window after applying gain": "按窗口比较应用增益前后的 PCM16 边界采样",
+  "Create this mono WAV in the local MCP audio directory. Inspect the two three-frame windows before and after applying the gain.": "在本地 MCP 音频目录中创建这个单声道 WAV。应用增益前后分别检查两个三帧窗口。",
+  "Send the three requests below. Pass the file name returned by the gain tool to the final inspection.": "发送下列三个请求。将增益工具返回的文件名传给最后一次检查。",
+  "The gain returns 2 clipped samples for the operation as a whole. In this fixture, the first window's sample reaches 32767 exactly. The second window contains two samples that the gain pushes past the PCM16 limits.": "整个增益操作报告两个采样发生削波。本例中，第一个窗口的采样恰好达到 32767。第二个窗口有两个采样在增益后超出 PCM16 的范围。",
   "Count PCM16 endpoint samples across successive windows": "统计连续窗口内达到 PCM16 边界的采样",
   "Inspect windows to find where samples at either numeric endpoint are concentrated. The counts describe the stored samples. A recording can contain valid endpoint samples, so use the processing report to determine whether a known operation clipped.": "检查各窗口，找出达到两个数值边界的采样主要集中在哪里。计数反映已保存的采样。位于边界的采样也可以有效。要确认某次处理是否发生削波，请查看该操作的结果。",
   "The optional pcm16Limits array inside each window follows file channel order. For each channel, negativeSamples counts −32768 and positiveSamples counts 32767. A short final window counts only the remaining frames.": "每个窗口的可选数组 pcm16Limits 按文件的声道顺序排列。对于每个声道，negativeSamples 统计 −32768，positiveSamples 统计 32767。末尾的短窗口只统计剩余帧。",

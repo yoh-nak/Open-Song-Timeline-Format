@@ -814,6 +814,36 @@ Frames   Left samples       Right samples       Left (−,+)   Right (−,+)
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":5,"framesPerWindow":2,"includeWindowPcm16Limits":true}}
 ```
 
+<a id="compare-pcm16-endpoints-by-window-after-applying-gain"></a>
+#### ゲイン処理前後のPCM16端点を区間ごとに比較する
+
+ローカルMCPの音声フォルダーにこのモノラルWAVを作り、ゲイン処理の前後で3フレームずつの2区間を検査します。
+
+```python
+import struct
+import wave
+
+with wave.open("gain-windows.wav", "wb") as output:
+    output.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<6h", 16384, 0, 0, 20000, -32768, 0))
+```
+
+以下の3件を送ります。最後の検査には、ゲイン処理で返されたファイル名を渡します。
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"gain-windows.wav","framesPerWindow":3,"includeWindowPcm16Limits":true}}
+{"name":"portable_dsp_wav_gain","arguments":{"source":"gain-windows.wav","destination":"gain-windows-output.wav","linearGain":1.99993896484375}}
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"gain-windows-output.wav","framesPerWindow":3,"includeWindowPcm16Limits":true}}
+```
+
+```text
+Frames   Input PCM16          Output PCM16          Endpoints (−,+) before → after
+0–2      16384,     0, 0      32767,     0, 0             (0,0) → (0,1)
+3–5      20000, -32768, 0     32767, -32768, 0            (1,0) → (1,1)
+```
+
+ゲイン処理全体でクリップしたサンプルは2個です。最初の区間では、サンプルが32767にちょうど達します。2番目の区間には、ゲインをかけるとPCM16の範囲を超えるサンプルが2個あります。
+
 <a id="inspect-before-and-after-applying-gain"></a>
 #### ゲイン処理の前後を検査する
 

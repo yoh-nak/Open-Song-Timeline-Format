@@ -777,6 +777,35 @@ Use a positive framesPerWindow and enable includeWindowPcm16Limits in local JSON
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":5,"framesPerWindow":2,"includeWindowPcm16Limits":true}}
 ```
 
+#### Compare PCM16 endpoints by window after applying gain
+
+Create this mono WAV in the local MCP audio directory. Inspect the two three-frame windows before and after applying the gain.
+
+```python
+import struct
+import wave
+
+with wave.open("gain-windows.wav", "wb") as output:
+    output.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<6h", 16384, 0, 0, 20000, -32768, 0))
+```
+
+Send the three requests below. Pass the file name returned by the gain tool to the final inspection.
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"gain-windows.wav","framesPerWindow":3,"includeWindowPcm16Limits":true}}
+{"name":"portable_dsp_wav_gain","arguments":{"source":"gain-windows.wav","destination":"gain-windows-output.wav","linearGain":1.99993896484375}}
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"gain-windows-output.wav","framesPerWindow":3,"includeWindowPcm16Limits":true}}
+```
+
+```text
+Frames   Input PCM16          Output PCM16          Endpoints (−,+) before → after
+0–2      16384,     0, 0      32767,     0, 0             (0,0) → (0,1)
+3–5      20000, -32768, 0     32767, -32768, 0            (1,0) → (1,1)
+```
+
+The gain returns 2 clipped samples for the operation as a whole. In this fixture, the first window's sample reaches 32767 exactly. The second window contains two samples that the gain pushes past the PCM16 limits.
+
 #### Inspect before and after applying gain
 
 To compare the two counts, create a three-frame mono PCM16 WAV and initialize the local MCP connection.

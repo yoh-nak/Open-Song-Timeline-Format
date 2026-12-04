@@ -814,6 +814,36 @@ Indica un framesPerWindow positivo y activa includeWindowPcm16Limits en JSON loc
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":5,"framesPerWindow":2,"includeWindowPcm16Limits":true}}
 ```
 
+<a id="compare-pcm16-endpoints-by-window-after-applying-gain"></a>
+#### Comparar los límites de PCM16 por ventana tras aplicar ganancia
+
+Crea este WAV mono en la carpeta de audio de MCP local. Inspecciona las dos ventanas de tres tramas antes y después de aplicar la ganancia.
+
+```python
+import struct
+import wave
+
+with wave.open("gain-windows.wav", "wb") as output:
+    output.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<6h", 16384, 0, 0, 20000, -32768, 0))
+```
+
+Envía las tres solicitudes siguientes. Pasa a la inspección final el nombre devuelto por la herramienta de ganancia.
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"gain-windows.wav","framesPerWindow":3,"includeWindowPcm16Limits":true}}
+{"name":"portable_dsp_wav_gain","arguments":{"source":"gain-windows.wav","destination":"gain-windows-output.wav","linearGain":1.99993896484375}}
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"gain-windows-output.wav","framesPerWindow":3,"includeWindowPcm16Limits":true}}
+```
+
+```text
+Frames   Input PCM16          Output PCM16          Endpoints (−,+) before → after
+0–2      16384,     0, 0      32767,     0, 0             (0,0) → (0,1)
+3–5      20000, -32768, 0     32767, -32768, 0            (1,0) → (1,1)
+```
+
+La ganancia devuelve 2 muestras recortadas en toda la operación. En este ejemplo, la muestra de la primera ventana llega exactamente a 32767. La segunda ventana contiene dos muestras que la ganancia lleva más allá de los límites de PCM16.
+
 <a id="inspect-before-and-after-applying-gain"></a>
 #### Inspeccionar antes y después de aplicar ganancia
 

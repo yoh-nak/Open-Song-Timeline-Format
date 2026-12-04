@@ -476,6 +476,7 @@ async def check_protocol(executable, directory):
             process, directory, inspection, extraction, tools["portable_dsp_wav_remove_dc_offset"],
         )
         await check_gain_limits(process, directory, inspection, gain_tool)
+        await check_gain_window_limits(process, directory, inspection, gain_tool)
         await check_trim(process, directory, tools["portable_dsp_wav_trim"], inspection)
         await check_trim_and_fade(process, directory, tools["portable_dsp_wav_trim"], fade)
         mono_names = await check_channel_selection(process, directory, tools["portable_dsp_wav_select_channel"], source)
@@ -1343,6 +1344,47 @@ async def check_channel_rms_excerpt(process, directory, inspection, extraction):
     with wave.open(str(directory / clip["artifact"]["name"]), "rb") as audio:
         assert audio.getparams()[:4] == (2, 2, 48000, 3)
         assert audio.readframes(3) == struct.pack("<6h", *sustained)
+    assert source.read_bytes() == original
+
+
+async def check_gain_window_limits(process, directory, inspection, gain_tool):
+    source = directory / "gain-windows.wav"
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(struct.pack("<6h", 16384, 0, 0, 20000, -32768, 0))
+    original = source.read_bytes()
+
+    async def inspect(name, request_id):
+        reply = await exchange(process, "tools/call", {
+            "name": inspection["name"],
+            "arguments": {"source": name, "framesPerWindow": 3, "includeWindowPcm16Limits": True},
+        }, request_id)
+        assert not reply.get("isError")
+        measured = reply["structuredContent"]
+        Draft202012Validator(inspection["outputSchema"]).validate(measured)
+        assert [(w["startFrame"], w["frames"]) for w in measured["windows"]] == [(0, 3), (3, 3)]
+        return [w["pcm16Limits"][0] for w in measured["windows"]]
+
+    assert await inspect(source.name, 111) == [
+        {"negativeSamples": 0, "positiveSamples": 0}, {"negativeSamples": 1, "positiveSamples": 0},
+    ]
+    rendered = await exchange(process, "tools/call", {
+        "name": gain_tool["name"],
+        "arguments": {
+            "source": source.name, "destination": "gain-windows-output.wav", "linearGain": 32767 / 16384,
+        },
+    }, 112)
+    assert not rendered.get("isError")
+    result = rendered["structuredContent"]
+    Draft202012Validator(gain_tool["outputSchema"]).validate(result)
+    assert result["audioResult"]["clippedSamples"] == 2
+    name = result["artifact"]["name"]
+    assert await inspect(name, 113) == [
+        {"negativeSamples": 0, "positiveSamples": 1}, {"negativeSamples": 1, "positiveSamples": 1},
+    ]
+    with wave.open(str(directory / name), "rb") as audio:
+        assert audio.getparams()[:4] == (1, 2, 48000, 6)
+        assert audio.readframes(6) == struct.pack("<6h", 32767, 0, 0, 32767, -32768, 0)
     assert source.read_bytes() == original
 
 

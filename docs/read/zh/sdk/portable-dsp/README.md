@@ -814,6 +814,36 @@ Frames   Left samples       Right samples       Left (−,+)   Right (−,+)
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":5,"framesPerWindow":2,"includeWindowPcm16Limits":true}}
 ```
 
+<a id="compare-pcm16-endpoints-by-window-after-applying-gain"></a>
+#### 按窗口比较应用增益前后的 PCM16 边界采样
+
+在本地 MCP 音频目录中创建这个单声道 WAV。应用增益前后分别检查两个三帧窗口。
+
+```python
+import struct
+import wave
+
+with wave.open("gain-windows.wav", "wb") as output:
+    output.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<6h", 16384, 0, 0, 20000, -32768, 0))
+```
+
+发送下列三个请求。将增益工具返回的文件名传给最后一次检查。
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"gain-windows.wav","framesPerWindow":3,"includeWindowPcm16Limits":true}}
+{"name":"portable_dsp_wav_gain","arguments":{"source":"gain-windows.wav","destination":"gain-windows-output.wav","linearGain":1.99993896484375}}
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"gain-windows-output.wav","framesPerWindow":3,"includeWindowPcm16Limits":true}}
+```
+
+```text
+Frames   Input PCM16          Output PCM16          Endpoints (−,+) before → after
+0–2      16384,     0, 0      32767,     0, 0             (0,0) → (0,1)
+3–5      20000, -32768, 0     32767, -32768, 0            (1,0) → (1,1)
+```
+
+整个增益操作报告两个采样发生削波。本例中，第一个窗口的采样恰好达到 32767。第二个窗口有两个采样在增益后超出 PCM16 的范围。
+
 <a id="inspect-before-and-after-applying-gain"></a>
 #### 检查应用增益前后的 WAV
 
