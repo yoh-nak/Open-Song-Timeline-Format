@@ -6,7 +6,9 @@
 
 developのa22d0623から、スタンドアロンの比較JSON、ローカルJSON、stdio MCPにチャンネル別ピーク位置の比較を追加した。加工前後のファイル先頭基準のフレーム番号と符号付き差分を返す。無音側の位置と、その位置を使う差分はnullになる。WindowsでWAV試験と独立MCP試験が通過し、同じ振幅の先着、正負の差分、1フレームの最終区間、両WAVの保持を照合した。4言語の掲載例も実行した。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-peak-frame-positions-across-aligned-windows)
 
-次はUbuntuで比較を確認し、`sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` で、同じ例の左チャンネルの加工前ピーク3、加工後ピーク4を中心とした3フレームの切り出しを検証する。WindowsのローカルJSONではそれぞれ開始2と3のステレオ出力を得て、PCMが `[(0,0),(500,-500),(-500,100)]` と `[(0,500),(500,-500),(0,700)]` に一致した。外部AIクライアントとの接続は未検証。正式リリースは保留。
+比較機能を含むdevelopのd2064829で、Ubuntuのスタンドアロンビルドとstdio MCP試験が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47413360443/job/145322493499)
+
+次は `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` で、同じ例の左チャンネルの加工前ピーク3、加工後ピーク4を中心とした3フレームの切り出しを検証する。WindowsのローカルJSONではそれぞれ開始2と3のステレオ出力を得て、PCMが `[(0,0),(500,-500),(-500,100)]` と `[(0,500),(500,-500),(0,700)]` に一致した。外部AIクライアントとの接続は未検証。正式リリースは保留。
 
 ## ゲイン処理のクリップ数と保存WAVの上下限サンプルを照合する
 
