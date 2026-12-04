@@ -337,6 +337,26 @@ def check_local_tool(tool, root, descriptor):
         assert stream.readframes(2) == struct.pack("<4h", 2001, 2001, 0, 10000)
     request({"method": "joinStereo", "arguments": arguments}, "output_open")
 
+    concatenate = request({"method": "describe_concatenation"})
+    assert concatenate["inputSchema"]["required"] == ["first", "second", "destination"]
+    empty = audio / "連結-空.wav"
+    with wave.open(str(empty), "wb") as stream:
+        stream.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    arguments = {"first": empty.name, "second": stereo.name, "destination": "連結.wav"}
+    request({"method": "concatenate", "arguments": arguments | {"second": "../outside.wav"}}, "invalid_audio_name")
+    request({"method": "concatenate", "arguments": arguments | {"second": mixed_path.name}}, "incompatible_waves")
+    assert not (audio / arguments["destination"]).exists()
+    appended = request({"method": "concatenate", "arguments": arguments})
+    assert appended["artifact"] == {"name": arguments["destination"], "mediaType": "audio/wav"}
+    assert appended["audioResult"] == {
+        "operation": "concatenate", "resultVersion": 1, "sampleRateHz": 48000, "channels": 2,
+        "frames": 2, "firstFrames": 0, "secondFrames": 2,
+    }
+    with wave.open(str(audio / arguments["destination"]), "rb") as stream:
+        assert stream.getparams()[:4] == (2, 2, 48000, 2)
+        assert stream.readframes(2) == struct.pack("<4h", 2000, 2001, -10000, 10000)
+    request({"method": "concatenate", "arguments": arguments}, "output_open")
+
     correction = request({"method": "describe_dc_removal"})
     assert correction["inputSchema"]["required"] == ["source", "destination"]
     assert correction["audio"]["channels"] == [1, 2]

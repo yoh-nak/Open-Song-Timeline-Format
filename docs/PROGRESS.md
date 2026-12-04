@@ -2,13 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローカルJSONとMCPでPCM16 WAVを再生順につなぐ
+
+developの9a6ed3f7から、ローカルJSONの `describe_concatenation` と `concatenate`、MCPの `portable_dsp_wav_concatenate` を追加した。Windowsの独立CTestとMCPのstdio試験で、切り出し結果の受け渡し、両方の入力順、境界のフレーム数と空入力を照合した。4言語のガイドにJSON例を追加し、コマンドライン版のフレーム図を引き継いだ。 [WAVの連結](../sdk/portable-dsp/README.md#append-one-wav-after-another)
+
+次はUbuntuで連結のMCP試験を確認する。次の音声処理として、チャンネル順を保ったままフレームを逆順にする参照PCMを用意する。実際のAIクライアントとの接続は未検証。正式リリースは保留。
+
 ## 独立CLIでPCM16 WAVを再生順につなぐ
 
 developのc039d600から、`--concatenate` と `--describe-concatenation` を追加した。同じサンプルレートとチャンネル数のWAVを指定順に連結し、新しいWAVに書き出す。両方の素材のPCMをそのままコピーし、つなぎ目の位置は結果に含まれる1本目のフレーム数で特定できる。 [4言語ガイド](../sdk/portable-dsp/README.md#append-one-wav-after-another)
 
 Windowsで4,097フレームと6フレームをつなぎ、出力4,103フレームを参照PCM `b769647e02fa4116cda37034df15472fea11d3feb4769a7f80ccc82361672cbb` と照合した。独立CTest 2件、既存MCP試験、4言語ガイドのコマンドが通過した。参照はローカルの `artifacts/wav-concat-reference-j8w_94tu/reference.json` に記録した。8e437fc3のUbuntu CIでも `portable-dsp-standalone` が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47280566756/job/144864865893)
-
-次はローカルJSONとMCPに `--describe-concatenation` を接続し、再生順、各入力のフレーム数、空入力を照合する。正式リリースは保留。
 
 ## MCPでステレオWAVを左右に分けて再結合する
 

@@ -549,6 +549,14 @@ combined.wav   [0  …  4096][4097 … 4102]
 
 結果には両方の入力と出力全体のフレーム数が含まれます。この例では、出力のフレーム番号4097から2本目が始まります。入力のサンプルレートやチャンネル数が異なる場合は `incompatible_waves`.
 
+ローカルJSONアダプターには `describe_concatenation` を送ると入力スキーマを取得できます。2本を結合するには、以下のリクエストを送ります。
+
+```json
+{"method":"concatenate","arguments":{"first":"first.wav","second":"second.wav","destination":"combined.wav"}}
+```
+
+MCPでも同じ引数を `portable_dsp_wav_concatenate` に渡します。出力ファイル名は `artifact.name`に入ります。 `audioResult.firstFrames` は2本目が始まる出力フレーム番号（0始まり）です。0フレームの入力を指定した側からは、サンプルは追加されません。
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### WAVのDCオフセットを測る
 

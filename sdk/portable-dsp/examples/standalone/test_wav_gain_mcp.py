@@ -43,7 +43,7 @@ async def check_protocol(executable, directory):
             "portable_dsp_wav_gain", "portable_dsp_wav_inspect", "portable_dsp_wav_compare_peaks",
             "portable_dsp_wav_extract", "portable_dsp_wav_normalize", "portable_dsp_wav_fade",
             "portable_dsp_wav_downmix", "portable_dsp_wav_remove_dc_offset", "portable_dsp_wav_trim",
-            "portable_dsp_wav_select_channel", "portable_dsp_wav_join_stereo",
+            "portable_dsp_wav_select_channel", "portable_dsp_wav_join_stereo", "portable_dsp_wav_concatenate",
         }
         gain_tool = tools["portable_dsp_wav_gain"]
         inspection = tools["portable_dsp_wav_inspect"]
@@ -305,6 +305,7 @@ async def check_protocol(executable, directory):
         await check_trim_and_fade(process, directory, tools["portable_dsp_wav_trim"], fade)
         mono_names = await check_channel_selection(process, directory, tools["portable_dsp_wav_select_channel"], source)
         await check_stereo_join(process, directory, tools["portable_dsp_wav_join_stereo"], source, mono_names)
+        await check_concatenation(process, directory, extraction, tools["portable_dsp_wav_concatenate"], source)
     finally:
         process.stdin.close()
         try:
@@ -634,6 +635,49 @@ async def check_stereo_join(process, directory, tool, source, mono_names):
     with wave.open(str(directory / swapped_payload["artifact"]["name"]), "rb") as audio:
         assert audio.getparams()[:4] == (2, 2, 48000, 4)
         assert audio.readframes(4) == struct.pack("<8h", -32768, 16384, 0, -16384, 0, 0, 0, 0)
+    assert all((directory / name).read_bytes() == data for name, data in originals.items())
+
+
+async def check_concatenation(process, directory, extraction, tool, source):
+    assert not tool["annotations"]["readOnlyHint"] and not tool["annotations"]["destructiveHint"]
+    original = source.read_bytes()
+    names = {}
+    for request_id, key, destination, start, count in (
+        (52, "first", "連結-前.wav", 0, 1), (53, "second", "連結-後.wav", 1, 3), (54, "empty", "連結-空.wav", 4, 0),
+    ):
+        reply = await exchange(process, "tools/call", {
+            "name": extraction["name"],
+            "arguments": {"source": source.name, "destination": destination, "startFrame": start, "frameCount": count},
+        }, request_id)
+        assert not reply.get("isError")
+        names[key] = reply["structuredContent"]["artifact"]["name"]
+    input_schema = Draft202012Validator(tool["inputSchema"])
+    output_schema = Draft202012Validator(tool["outputSchema"])
+    input_schema.check_schema(input_schema.schema)
+    output_schema.check_schema(output_schema.schema)
+    originals = {name: (directory / name).read_bytes() for name in names.values()}
+    for request_id, first, second, first_frames, second_frames, expected in (
+        (55, "first", "second", 1, 3, (16384, -32768, -16384, 0, 0, 0, 0, 0)),
+        (56, "second", "first", 3, 1, (-16384, 0, 0, 0, 0, 0, 16384, -32768)),
+        (57, "empty", "first", 0, 1, (16384, -32768)),
+    ):
+        destination = f"連結-{request_id}.wav"
+        arguments = {"first": names[first], "second": names[second], "destination": destination}
+        input_schema.validate(arguments)
+        reply = await exchange(process, "tools/call", {"name": tool["name"], "arguments": arguments}, request_id)
+        assert not reply.get("isError")
+        payload = reply["structuredContent"]
+        output_schema.validate(payload)
+        assert payload["artifact"] == {"name": destination, "mediaType": "audio/wav"}
+        frames = first_frames + second_frames
+        assert payload["audioResult"] == {
+            "operation": "concatenate", "resultVersion": 1, "sampleRateHz": 48000, "channels": 2, "frames": frames,
+            "firstFrames": first_frames, "secondFrames": second_frames,
+        }
+        with wave.open(str(directory / destination), "rb") as audio:
+            assert audio.getparams()[:4] == (2, 2, 48000, frames)
+            assert audio.readframes(frames) == struct.pack(f"<{len(expected)}h", *expected)
+    assert source.read_bytes() == original
     assert all((directory / name).read_bytes() == data for name, data in originals.items())
 
 

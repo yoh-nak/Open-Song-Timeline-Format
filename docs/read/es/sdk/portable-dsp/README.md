@@ -549,6 +549,14 @@ combined.wav   [0  …  4096][4097 … 4102]
 
 La respuesta indica el número de fotogramas de cada entrada y el total. En este ejemplo, el segundo archivo empieza en el fotograma 4097 de la salida. Si las frecuencias de muestreo o los números de canales son distintos, se devuelve `incompatible_waves`.
 
+En el adaptador JSON local, envía `describe_concatenation` para consultar el esquema de entrada, o envía la siguiente solicitud para procesar dos archivos.
+
+```json
+{"method":"concatenate","arguments":{"first":"first.wav","second":"second.wav","destination":"combined.wav"}}
+```
+
+Pasa los mismos argumentos a `portable_dsp_wav_concatenate` por MCP. El nombre del archivo de salida está en `artifact.name`. El valor de `audioResult.firstFrames` indica el fotograma de salida, contado desde cero, en el que empieza el segundo archivo. Una entrada de cero fotogramas no añade muestras.
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### Medir el desplazamiento de CC de un WAV
 

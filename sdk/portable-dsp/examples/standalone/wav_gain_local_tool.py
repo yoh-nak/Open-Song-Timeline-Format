@@ -175,6 +175,18 @@ def describe_stereo_join(descriptor):
     ) | {"outputAudio": descriptor["outputAudio"]}
 
 
+def describe_concatenation(descriptor):
+    return describe_wav_writer(
+        descriptor, "portable_dsp_wav_concatenate",
+        "Append two PCM16 WAV files with the same sample rate and channel count in playback order.",
+        {},
+        sources={
+            "first": "Name of the WAV that plays first.",
+            "second": "Name of the WAV that plays second.",
+        },
+    )
+
+
 def describe_dc_removal(descriptor):
     return describe_wav_writer(
         descriptor, "portable_dsp_wav_remove_dc_offset",
@@ -248,6 +260,8 @@ def execute(executable, directory, request):
         return describe_channel_selection(discover(executable, "selectChannel"))
     if request == {"method": "describe_stereo_join"}:
         return describe_stereo_join(discover(executable, "joinStereo"))
+    if request == {"method": "describe_concatenation"}:
+        return describe_concatenation(discover(executable, "concatenate"))
     if request == {"method": "describe_dc_removal"}:
         return describe_dc_removal(discover(executable, "removeDcOffset"))
     if request == {"method": "describe_trim"}:
@@ -258,7 +272,7 @@ def execute(executable, directory, request):
     if (not isinstance(request, dict) or request.keys() != {"method", "arguments"}
             or request["method"] not in (
                 "render", "inspect", "compare", "extract", "normalize", "fade", "downmix",
-                "selectChannel", "joinStereo", "removeDcOffset", "trim",
+                "selectChannel", "joinStereo", "concatenate", "removeDcOffset", "trim",
             )
             or not isinstance(request["arguments"], dict)):
         raise ToolError("invalid_request")
@@ -295,6 +309,7 @@ def execute(executable, directory, request):
     writers = {
         "extract": describe_extraction, "fade": describe_fade, "downmix": describe_downmix,
         "selectChannel": describe_channel_selection, "joinStereo": describe_stereo_join,
+        "concatenate": describe_concatenation,
         "removeDcOffset": describe_dc_removal, "trim": describe_trim,
     }
     if method in writers:
@@ -324,7 +339,7 @@ def execute(executable, directory, request):
             if type(value) not in (int, float) or not limits["minimum"] <= value <= limits["maximum"]:
                 raise ToolError("invalid_threshold")
             selected.append(str(value))
-        source_names = ("left", "right") if method == "joinStereo" else ("source",)
+        source_names = {"joinStereo": ("left", "right"), "concatenate": ("first", "second")}.get(method, ("source",))
         sources = [source_path(directory, arguments[name]) for name in source_names]
         destination = audio_path(directory, arguments["destination"])
         command = {

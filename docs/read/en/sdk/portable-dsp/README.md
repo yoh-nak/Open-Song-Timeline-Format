@@ -527,6 +527,14 @@ combined.wav   [0  …  4096][4097 … 4102]
 
 The response reports the two input frame counts and the total. The first frame of the second file begins at output frame 4097 in this example. Different sample rates or channel counts return `incompatible_waves`.
 
+For the local JSON adapter, send `describe_concatenation` to read the input schema or send the following request to process two files.
+
+```json
+{"method":"concatenate","arguments":{"first":"first.wav","second":"second.wav","destination":"combined.wav"}}
+```
+
+Pass the same arguments to `portable_dsp_wav_concatenate` over MCP. The output file name is in `artifact.name`. The value of `audioResult.firstFrames` gives the zero-based output frame where the second file begins. A zero-frame input contributes no samples.
+
 ### Measure DC offset in a WAV
 
 DC offset is the signed mean amplitude for each channel. Use it to check how far a signal is shifted away from zero. For PCM16, the inspection divides the sum of the samples by the frame count and by 32768.

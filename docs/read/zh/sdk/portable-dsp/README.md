@@ -549,6 +549,14 @@ combined.wav   [0  …  4096][4097 … 4102]
 
 结果报告两个输入各自的帧数和总帧数。本例中，第二个文件从输出第 4097 帧开始。若输入采样率或声道数不同，则返回 `incompatible_waves`.
 
+对于本地 JSON 适配器，发送 `describe_concatenation` 可查看输入架构，也可以发送以下请求来处理两个文件。
+
+```json
+{"method":"concatenate","arguments":{"first":"first.wav","second":"second.wav","destination":"combined.wav"}}
+```
+
+通过 MCP 将相同的参数传给 `portable_dsp_wav_concatenate` 。输出文件名位于 `artifact.name`中。 `audioResult.firstFrames` 是第二个文件在输出中的起始帧，索引从 0 开始。零帧输入不会添加采样值。
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### 测量 WAV 的直流偏移
 
