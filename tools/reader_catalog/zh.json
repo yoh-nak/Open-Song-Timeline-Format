@@ -11522,5 +11522,6 @@
   "The tool accepts mono and stereo 16-bit PCM RIFF WAVE and keeps the sample rate and channel count. It writes a new WAV containing the processed audio and a standard PCM header. Ancillary chunks such as markers and metadata are omitted. The tool refuses an existing output path.": "工具支持单声道和立体声的 16 位整数 PCM RIFF WAVE，并保留采样率和声道数。输出文件包含处理后的音频和标准 PCM 头。标记和元数据等附加块会被省略。输出路径必须未被占用。",
   "halves the sample amplitude.": "会将样本振幅减半。",
   "must be finite and nonnegative. Output samples round to the nearest integer, with ties away from zero. Values outside the PCM16 range after rounding are clamped and counted in": "必须为有限的非负数。输出样本舍入到最接近的整数，恰好在中间时向远离零的方向舍入。舍入后超出 PCM16 范围的值会被限制到边界，并计入",
-  "On success it prints one JSON object to standard output. In this example one stereo frame at 48 kHz changes from (8192, -4096) to (4096, -2048).": "成功时会向标准输出写入一个 JSON 对象。在此示例中，48 kHz 的一个立体声帧从 (8192, -4096) 变为 (4096, -2048)。"
+  "On success it prints one JSON object to standard output. In this example one stereo frame at 48 kHz changes from (8192, -4096) to (4096, -2048).": "成功时会向标准输出写入一个 JSON 对象。在此示例中，48 kHz 的一个立体声帧从 (8192, -4096) 变为 (4096, -2048)。",
+  "To discover the operation before supplying a file, run the command below. The JSON descriptor gives its own version, the result version, the accepted audio format and channel counts, and the gain parameter's unit, numeric representation and bounds.": "在提供文件之前，可运行以下命令查询处理操作。JSON 描述包含描述版本、结果版本、支持的音频格式和声道数，以及增益参数的单位、数值表示和范围。"
 }

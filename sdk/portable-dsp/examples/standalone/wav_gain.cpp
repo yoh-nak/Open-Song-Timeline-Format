@@ -44,6 +44,22 @@ struct Wave {
     std::uint64_t data_offset{};
 };
 
+constexpr auto operation = "gain";
+constexpr unsigned result_version = 1;
+constexpr float minimum_gain = 0;
+
+void describe() {
+    std::cout.imbue(std::locale::classic());
+    std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << operation
+              << "\",\"resultVersion\":" << result_version
+              << R"(,"audio":{"container":"riff-wave","encoding":"pcm-s16le","channels":[1,2]},)"
+              << R"("parameters":{"linearGain":{"type":"number","representation":"float32",)"
+              << R"("unit":"linear-amplitude","required":true,"minimum":)" << minimum_gain
+              << ",\"maximum\":" << std::setprecision(std::numeric_limits<double>::max_digits10)
+              << static_cast<double>(std::numeric_limits<float>::max())
+              << "}}}\n";
+}
+
 Wave inspect_wave(std::ifstream& input) {
     std::array<Byte, 16> bytes{};
     const auto file_size = input.tellg();
@@ -162,15 +178,20 @@ int wmain(int argc, wchar_t** argv) {
 int main(int argc, char** argv) {
     using Char = char;
 #endif
+    if (argc == 2 && std::filesystem::path(argv[1]) == "--describe") {
+        describe();
+        return 0;
+    }
     if (argc != 4) {
-        std::cerr << "Usage: portable_dsp_wav_gain INPUT.wav OUTPUT.wav LINEAR_GAIN\n";
+        std::cerr << "Usage: portable_dsp_wav_gain INPUT.wav OUTPUT.wav LINEAR_GAIN\n"
+                     "       portable_dsp_wav_gain --describe\n";
         return 2;
     }
     try {
         std::basic_istringstream<Char> parameter(argv[3]);
         parameter.imbue(std::locale::classic());
         float gain;
-        if (!(parameter >> gain) || !(parameter >> std::ws).eof() || !std::isfinite(gain) || gain < 0) {
+        if (!(parameter >> gain) || !(parameter >> std::ws).eof() || !std::isfinite(gain) || gain < minimum_gain) {
             throw std::runtime_error("Gain must be a finite nonnegative linear multiplier.");
         }
         std::ifstream input(std::filesystem::path(argv[1]), std::ios::binary | std::ios::ate);
@@ -178,7 +199,7 @@ int main(int argc, char** argv) {
         const auto wave = inspect_wave(input);
         const auto clipped = write_wave(input, std::filesystem::path(argv[2]), wave, gain);
         std::cout.imbue(std::locale::classic());
-        std::cout << "{\"operation\":\"gain\",\"resultVersion\":1,\"linearGain\":"
+        std::cout << "{\"operation\":\"" << operation << "\",\"resultVersion\":" << result_version << ",\"linearGain\":"
                   << std::setprecision(std::numeric_limits<float>::max_digits10) << gain
                   << ",\"sampleRateHz\":" << wave.rate << ",\"channels\":" << wave.channels
                   << ",\"frames\":" << wave.data_size / (2 * wave.channels)

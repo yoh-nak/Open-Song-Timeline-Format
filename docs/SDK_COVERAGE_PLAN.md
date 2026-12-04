@@ -375,6 +375,8 @@ A DAW can check a replacement recording before attaching it to a song. Select on
 
 独立サンプルの `portable_dsp_wav_gain` は、モノラル・ステレオの16ビット整数PCM WAVに線形ゲインを適用し、新しいWAVと機械可読の結果を出力する。Windowsでは出力PCM、結果JSON、クリッピングと入力の上書き拒否を照合した。 [独立WAVサンプル](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
 
+`--describe` は処理機能、音声形式、ゲインの単位と範囲、結果の版をJSONで返す。Windowsで、定義の上下限を渡したWAV出力と実行結果の版を確認した。
+
 CLAPの任意サンプルはインストール済みPortable DSPと公式CLAP 1.2.7ヘッダーを使い、ステレオFloat32のゲインをフレーム単位で変更する。Windowsでテストホストが `.clap` をロードし、別出力とインプレースの結果、CLAP状態拡張で保存したゲインの別インスタンスへの復元を確認した。実DAWでの検証、VST3とAUへの接続は後続工程。 [CLAPサンプル](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect) · [状態の保存](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)
 
 独立した `clap-validator` 0.4.1ではWindowsで32件が通過し、12件が対象外だった。状態のバイト一致と短い入出力、オートメーション、入出力バッファーを確認した。 [独立検証のコマンド](../sdk/portable-dsp/README.md#run-independent-clap-validation)

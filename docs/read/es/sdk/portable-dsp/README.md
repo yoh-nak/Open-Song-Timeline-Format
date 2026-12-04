@@ -47,6 +47,12 @@ Si la operación se completa, el programa escribe un objeto JSON en la salida es
 
 `linearGain` debe ser finito y no negativo. Cada muestra se redondea al entero más próximo y, en caso de empate, se aleja de cero. Los valores fuera del intervalo de PCM16 después del redondeo se limitan y se cuentan en `clippedSamples`. Los errores se escriben en la salida de error estándar y devuelven un código distinto de cero. Si hay Python 3, CTest comprueba los bytes y el JSON mediante una implementación WAV independiente.
 
+Ejecuta este comando para consultar la operación antes de proporcionar un archivo. El descriptor JSON indica su propia versión, la versión del resultado, el formato de audio y los números de canales admitidos, así como la unidad, la representación numérica y los límites de la ganancia.
+
+```sh
+./example-build/portable_dsp_wav_gain --describe
+```
+
 <a id="apply-gain-to-a-block"></a>
 ## Aplicar ganancia a un bloque
 

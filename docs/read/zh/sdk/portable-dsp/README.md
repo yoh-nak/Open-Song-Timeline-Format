@@ -47,6 +47,12 @@ ctest --test-dir example-build -C Release --output-on-failure
 
 `linearGain` 必须为有限的非负数。输出样本舍入到最接近的整数，恰好在中间时向远离零的方向舍入。舍入后超出 PCM16 范围的值会被限制到边界，并计入 `clippedSamples`。错误写入标准错误流，退出码为非零。如果安装了 Python 3，CTest 会使用独立的 WAV 读写实现验证输出字节和 JSON。
 
+在提供文件之前，可运行以下命令查询处理操作。JSON 描述包含描述版本、结果版本、支持的音频格式和声道数，以及增益参数的单位、数值表示和范围。
+
+```sh
+./example-build/portable_dsp_wav_gain --describe
+```
+
 <a id="apply-gain-to-a-block"></a>
 ## 对音频块应用增益
 

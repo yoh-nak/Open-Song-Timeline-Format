@@ -14,7 +14,7 @@ def chunk(tag, payload):
     return tag + struct.pack("<I", len(payload)) + payload + bytes(len(payload) % 2)
 
 
-def check_gain(tool, root):
+def check_gain(tool, root, descriptor):
     source = root / "入力.wav"
     output = root / "出力.wav"
     samples = (8192, -4096, 1, -1) * 2050
@@ -28,7 +28,7 @@ def check_gain(tool, root):
     source.write_bytes(original)
     result = subprocess.run([tool, source, output, "0.5"], check=True, capture_output=True)
     assert json.loads(result.stdout) == {
-        "operation": "gain", "resultVersion": 1, "linearGain": 0.5,
+        "operation": descriptor["operation"], "resultVersion": descriptor["resultVersion"], "linearGain": 0.5,
         "sampleRateHz": 48000, "channels": 2, "frames": 4100, "clippedSamples": 0,
     }
     with wave.open(str(output), "rb") as stream:
@@ -49,6 +49,32 @@ def check_gain(tool, root):
     assert not rejected.exists()
 
 
+def check_descriptor(tool, root):
+    result = subprocess.run([tool, "--describe"], check=True, capture_output=True)
+    assert not result.stderr
+    descriptor = json.loads(result.stdout)
+    max_float32 = struct.unpack("<f", bytes.fromhex("ffff7f7f"))[0]
+    parameter = {
+        "type": "number", "representation": "float32", "unit": "linear-amplitude",
+        "required": True, "minimum": 0, "maximum": max_float32,
+    }
+    assert descriptor == {
+        "descriptorVersion": 1, "operation": "gain", "resultVersion": 1,
+        "audio": {"container": "riff-wave", "encoding": "pcm-s16le", "channels": [1, 2]},
+        "parameters": {"linearGain": parameter},
+    }
+    source = root / "limits.wav"
+    with wave.open(str(source), "wb") as stream:
+        stream.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+        stream.writeframes(struct.pack("<h", 1))
+    for label, gain, expected in (("minimum", parameter["minimum"], 0), ("maximum", parameter["maximum"], 32767)):
+        output = root / f"{label}.wav"
+        subprocess.run([tool, source, output, str(gain)], check=True, capture_output=True)
+        with wave.open(str(output), "rb") as stream:
+            assert stream.readframes(1) == struct.pack("<h", expected)
+    return descriptor
+
+
 def check_clipping(tool, root):
     source = root / "mono.wav"
     output = root / "clipped.wav"
@@ -64,5 +90,7 @@ def check_clipping(tool, root):
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as directory:
-        check_gain(sys.argv[1], Path(directory))
-        check_clipping(sys.argv[1], Path(directory))
+        root = Path(directory)
+        descriptor = check_descriptor(sys.argv[1], root)
+        check_gain(sys.argv[1], root, descriptor)
+        check_clipping(sys.argv[1], root)

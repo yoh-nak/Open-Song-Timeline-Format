@@ -44,6 +44,12 @@ On success it prints one JSON object to standard output. In this example one ste
 
 `linearGain` must be finite and nonnegative. Output samples round to the nearest integer, with ties away from zero. Values outside the PCM16 range after rounding are clamped and counted in `clippedSamples`. Errors go to standard error and return a nonzero exit status. When Python 3 is available, CTest also checks the output bytes and JSON with independent WAV I/O.
 
+To discover the operation before supplying a file, run the command below. The JSON descriptor gives its own version, the result version, the accepted audio format and channel counts, and the gain parameter's unit, numeric representation and bounds.
+
+```sh
+./example-build/portable_dsp_wav_gain --describe
+```
+
 ## Apply gain to a block
 
 ```cpp
