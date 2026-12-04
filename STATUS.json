@@ -15,7 +15,8 @@
     "planarBufferPreview": "Develop milestone based on 2b5abe32. GainSmoother and Delay process channel-separated Float32 in place and preserve state across layout changes. Windows passed all four library CTests and the installed consumer CTest, including matching samples and unchanged state after invalid planar calls. All four reader editions pass generation checks. The previous seek milestone passed the standalone Ubuntu job in run 47243500937. Plugin hosts and realtime performance remain unverified.",
     "planarBufferCi": "Ubuntu standalone job passed for commit a63e504a in GitHub Actions run 47244326725.",
     "separateBufferPreview": "Develop milestone based on ceb25228. GainSmoother and Delay accept independent planar input and output arrays, including exact same-channel aliases and mixed routing. They reject partial, cross-channel and output overlaps before writing or advancing state. Windows passed all four library CTests and the installed consumer CTest, including input preservation, equivalence to in-place output and retry after invalid overlap. Four guide editions pass generation checks. Plugin hosts and realtime performance remain unverified.",
-    "next": "Check the standalone Ubuntu workflow for this milestone. Evaluate an optional CLAP gain-effect adapter using the independent Portable DSP API for separate buffers and scheduled gain changes. Keep third-party plugin dependencies out of the core target. Formal release remains on hold."
+    "separateBufferCi": "Ubuntu standalone job passed for commit 12eb78da in GitHub Actions run 47245174093.",
+    "next": "Evaluate an optional CLAP gain-effect adapter using the independent Portable DSP API for separate buffers and scheduled gain changes. Keep third-party plugin dependencies out of the core target. Formal release remains on hold."
   },
   "apiReferenceTables": {
     "branch": "develop",
