@@ -6,7 +6,9 @@
 
 developの2138361bから、ローカルJSONの `describe_normalization` と `normalize`、MCPの `portable_dsp_wav_normalize` を追加した。設定した音声フォルダー内で新しいWAVを作り、目標値、実測ピークとゲインを返す。Windowsの独立CTest 2件とMCPのstdio試験で、モノラル・ステレオそれぞれの期待PCMとのバイト一致、日本語ファイル名、無効な目標値、フォルダー外の出力拒否と既存ファイル保持を確認した。 [正規化の使い方](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)
 
-次はGitHub Actionsの `portable-dsp-standalone` でUbuntu結果を確認し、外部クライアントで正規化前後のレベルを比較する実行例を検証する。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントへの接続試験は未実施。正式リリースは保留。
+42c08a2dのUbuntu CIで `portable-dsp-standalone` が通過した。Windowsでは別途、4,100フレームのステレオ素材をローカルJSONで正規化し、前後33区間の比較で最大ピークが0.5から0.75になったことを確認した。比較結果はローカルの `artifacts/portable-dsp-wav-inspection-reference/normalization-comparison-ymtt5d79/comparison.json` に保存した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47269360855/job/144827882047)
+
+次は外部クライアントが正規化結果のファイル名を使って前後を比較する手順を `sdk/portable-dsp/README.md` に載せ、同じ流れを独立MCPクライアントで照合する。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントへの接続試験は未実施。正式リリースは保留。
 
 ## WAVのピークを指定値に正規化
 
