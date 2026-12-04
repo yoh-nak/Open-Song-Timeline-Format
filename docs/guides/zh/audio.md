@@ -119,6 +119,16 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 [OSTFP](../../../examples/sdk/serial-resource-fir.ostfp) · [资源图 JSON](../../../examples/sdk/serial-resource-fir.dsp.json)
 
+<a name="wav-fir"></a>
+
+## 用 WAV 片段作为 FIR 卷积核
+
+![绑定的 PCM16 WAV 第 1 帧和第 2 帧作为 FIR 系数。](../../images/workshop/wav-fir-window.svg)
+
+两个图都从第 `1` 帧起选取两帧。`mono-shared` 在左右声道使用相同响应。`parallel` 分别取素材的左右声道响应。解码器将有符号 PCM16 值除以 32768，保持所选采样的幅值关系。
+
+[OSTFP](../../../examples/sdk/serial-wav-fir.ostfp) · [图 JSON](../../../examples/sdk/serial-wav-fir.dsp.json) · [JavaScript](../../../examples/sdk/render-wav-fir.mjs) · [Python](../../../examples/sdk/render-wav-fir.py)
+
 <a name="pitch"></a>
 
 ## 只校正录音和弦中的一个音

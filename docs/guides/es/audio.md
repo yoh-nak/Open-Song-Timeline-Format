@@ -119,6 +119,16 @@ Los mismos tres coeficientes pueden guardarse en el paquete. En este ejemplo, `k
 
 [OSTFP](../../../examples/sdk/serial-resource-fir.ostfp) · [JSON del grafo con recurso](../../../examples/sdk/serial-resource-fir.dsp.json)
 
+<a name="wav-fir"></a>
+
+## Usa un intervalo WAV como kernel FIR
+
+![Las tramas 1 y 2 del WAV PCM16 vinculado se usan como coeficientes FIR.](../../images/workshop/wav-fir-window.svg)
+
+Ambos grafos eligen dos tramas desde la trama `1`. `mono-shared` usa la misma respuesta para ambos lados. `parallel` toma las respuestas izquierda y derecha de los canales correspondientes. El decodificador divide los valores PCM16 con signo entre 32768 y conserva los niveles de las muestras seleccionadas.
+
+[OSTFP](../../../examples/sdk/serial-wav-fir.ostfp) · [JSON del grafo](../../../examples/sdk/serial-wav-fir.dsp.json) · [JavaScript](../../../examples/sdk/render-wav-fir.mjs) · [Python](../../../examples/sdk/render-wav-fir.py)
+
 <a name="pitch"></a>
 
 ## Afinar una sola nota de un acorde grabado

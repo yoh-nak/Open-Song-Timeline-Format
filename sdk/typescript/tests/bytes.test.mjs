@@ -193,12 +193,13 @@ test("Expression velocity reports compute proposals and preserve unresolved conf
   }
 });
 
-async function rebindTestCompanion(fixed, doc, limits, role = "expression") {
+async function rebindTestCompanion(fixed, doc, limits, role = "expression", amendManifest = () => {}) {
   const capture = value => ByteSequence.capture(Buffer.from(JSON.stringify(value)), 100000);
   const member = capture(doc);
   const manifest = JSON.parse(Buffer.from(fixed.readMember("manifest.json").copyBytes()));
   const descriptor = manifest.documents.find(row => row.role === role);
   descriptor.sha256 = (await member.identify()).sha256;
+  amendManifest(manifest);
   const companions = [...manifest.documents, ...manifest.assets].map(({path}) =>
     [path, path === descriptor.path ? member : fixed.readMember(path)]);
   const zip = writeStoredOstfp(fixed.scorePath, fixed.readMember("mimetype"), capture(manifest), fixed.score.original,
@@ -1172,6 +1173,7 @@ test("SDK declares its bounded standalone Lite offer in a fresh profile", () => 
     ["serial-dsp-biquad", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["serial-dsp-inline-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["serial-dsp-resource-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
+    ["serial-dsp-pcm16-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["wave-pcm-comparison", "reproducibility", "read", "OSTF-Reproducibility", ["1.0.0"]],
     ["observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ["1.0.0"]],
   ];
@@ -6118,17 +6120,45 @@ test("serial inline FIR preserves tap order, channel history and execution bound
       assert.deepEqual(Buffer.from(result.output.copyBytes()), f64(variant.output), variant.name);
     }
   }
-  const externalLimits = {maxArchiveBytes: 200000, maxExpandedBytes: 200000, maxMembers: 10};
-  const basis = new URL("reference/ostf-5.4.0/examples/04-portable-dsp.ostfp", root);
-  const external = await sdk.inspectOstfp(await readFile(basis), externalLimits);
-  const doc = JSON.parse(Buffer.from(external.readMember("dsp.json").copyBytes()));
-  const graph = structuredClone(template.graphs[0]);
-  doc.graphs.push(graph);
-  graph.nodes[0].kernel = {kind: "audioAsset", assetId: "source-audio", startFrame: 0, frameCount: 2, channelMapping: "mono-shared"};
-  const modified = await rebindTestCompanion(external, doc, externalLimits, "dsp");
-  await assert.rejects(sdk.renderPortableDspSerial(modified, fixture.graph, f64([1]), {
-    channels: 1, sampleRateHz: 48000, includeTail: false, maxFrames: 1, maxNodeSamples: 3, maxDelaySamples: 3,
-  }), error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /Audio-asset FIR/.test(error.message));
+});
+
+test("serial WAV FIR decodes a pinned Production audio window per channel", async () => {
+  const root = new URL("../../../", import.meta.url);
+  const fixture = JSON.parse(await readFile(new URL("sdk/fixtures/serial-wav-fir.json", root)));
+  const limits = {maxArchiveBytes: 65536, maxExpandedBytes: 65536, maxMembers: 10};
+  const fixed = await sdk.inspectOstfp(await readFile(new URL(fixture.project, root)), limits);
+  const template = Buffer.from(fixed.readMember("dsp.json").copyBytes());
+  assert.deepEqual(template, await readFile(new URL("examples/sdk/serial-wav-fir.dsp.json", root)));
+  const options = {channels: 2, sampleRateHz: 48000, includeTail: true, maxFrames: 2, maxNodeSamples: 8, maxDelaySamples: 4};
+  const input = Buffer.alloc(16);
+  fixture.input.forEach((value, index) => input.writeDoubleLE(value, index * 8));
+  const draft = await sdk.migrateOstfpToNativeDraft(fixed.original.copyBytes(), limits);
+  const candidate = await sdk.migrateDraftOstfpToCandidate(draft.output.copyBytes(), limits);
+  const current = await sdk.inspectNativeOstfpCandidate(candidate.output.copyBytes(), limits);
+  for (const project of [fixed, current]) {
+    for (const [graphId, values] of Object.entries(fixture.outputs)) {
+      const result = await sdk.renderPortableDspSerial(project, graphId, input, options);
+      assert.equal(result.status, "complete", graphId);
+      const pcm = Buffer.from(result.output.copyBytes());
+      assert.deepEqual(values, values.map((_, i) => pcm.readDoubleLE(i * 8)), graphId);
+      for (const key of ["maxDelaySamples", "maxNodeSamples"]) {
+        await assert.rejects(sdk.renderPortableDspSerial(project, graphId, input, {...options, [key]: options[key] - 1}),
+          errorCode("SDK.RESOURCE_LIMIT"), key);
+      }
+    }
+  }
+  for (const variant of fixture.errors) {
+    const doc = JSON.parse(template);
+    const graph = doc.graphs.find(g => g.id === "parallel");
+    Object.assign(graph.nodes[0].kernel, variant.kernel);
+    const rate = graph.sampleRateHz = variant.rate ?? options.sampleRateHz;
+    if (variant.removePin) delete doc.productionSha256;
+    const project = await rebindTestCompanion(fixed, doc, limits, "dsp", manifest => {
+      if (variant.removeBinding) manifest.bindings = manifest.bindings.filter(row => row.resourceId !== "stereo-ir");
+    });
+    await assert.rejects(sdk.renderPortableDspSerial(project, graph.id, input, {...options, sampleRateHz: rate}),
+      errorCode(variant.code), variant.name);
+  }
 });
 
 test("serial resource FIR uses only the explicit binary64 package binding", async () => {

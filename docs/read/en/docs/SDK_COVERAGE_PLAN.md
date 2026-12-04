@@ -31,6 +31,8 @@ The same serial renderers support FIR convolution with a shared inline kernel in
 
 The serial renderers also support finite binary64 FIR resources bound through OSTFP in both profiles. They check the declared kind, coefficient count and actual bytes before rendering. [Resource binding](../../../guides/en/audio.md#resource-fir) · [JSON](../../../../sdk/fixtures/serial-resource-fir.json)
 
+Both profiles also support PCM16 WAV windows bound to audioSource assets in a pinned Production Session. The renderer checks the rate, channel mapping and available frames before convolution. [WAV window diagram](../../../guides/en/audio.md#wav-fir) · [JSON](../../../../sdk/fixtures/serial-wav-fir.json)
+
 ## OSTF Tools Project Sync
 
 The [Project Sync specification](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md) defines automatic snapshot refresh outside a Tool window. TypeScript and Python provide in-process scoped subscriptions, revision checks and a Tool client that rejects delayed replies and hides an invalidated view. Two native Windows fixture instances verified notification, snapshot capture and Undo over the draft ABI. Independent DAW integration remains open.

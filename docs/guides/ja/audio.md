@@ -119,6 +119,16 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 [OSTFP](../../../examples/sdk/serial-resource-fir.ostfp) · [係数リソースのグラフJSON](../../../examples/sdk/serial-resource-fir.dsp.json)
 
+<a name="wav-fir"></a>
+
+## WAVの一部分をFIR係数に使う
+
+![束縛されたPCM16 WAVのフレーム1と2をFIR係数として使います。](../../images/workshop/wav-fir-window.svg)
+
+どちらのグラフもフレーム `1` から2フレームを選びます。`mono-shared` は左右に同じ応答を使い、`parallel` は素材の左右それぞれから応答を取り出します。デコーダーは符号付きPCM16の値を32768で割り、選んだサンプルの振幅関係を保ちます。
+
+[OSTFP](../../../examples/sdk/serial-wav-fir.ostfp) · [グラフJSON](../../../examples/sdk/serial-wav-fir.dsp.json) · [JavaScript](../../../examples/sdk/render-wav-fir.mjs) · [Python](../../../examples/sdk/render-wav-fir.py)
+
 <a name="pitch"></a>
 
 ## 和音の中の1音だけを移調する

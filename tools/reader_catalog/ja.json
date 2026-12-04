@@ -1,4 +1,9 @@
 {
+  "A finite impulse response (FIR) filter applies coefficients in ascending lag order, starting each channel with zero input history. Supply 1 to 262,144 finite coefficients. Inline and coefficient-resource kernels are shared across channels and the histories remain separate. For": "FIRはチャンネル別のゼロ履歴から始め、1〜262,144個の有限な係数を遅れの小さい順に適用します。インライン係数と係数リソースは全チャンネルで共有します。",
+  "The serial renderer can use a PCM16 WAV window from a local OSTFP binding for an audioSource in the pinned Production Session. The actual sample rate, channel count and frame range must match the declared source. mono-shared applies one mono window to all channels. parallel selects a separate kernel for each corresponding channel. PCM16 integer samples are converted to amplitudes by dividing by 32768. Other encodings report": "直列レンダラーは、参照先のProduction Sessionで宣言された音声素材をOSTFPの束縛から読み、PCM16 WAVの指定範囲を使えます。サンプルレート、チャンネル数、範囲が素材の宣言と一致する必要があります。mono-shared は1つのモノラル応答を全チャンネルで共有し、parallel はチャンネルごとに対応する応答を使います。PCM16の整数値は32768で割って振幅に変換します。他のエンコーディングでは",
+  "Render FIR from a bound PCM16 WAV window with mono-shared or parallel channels.": "束縛したPCM16 WAVの指定範囲を共有またはチャンネル別のFIRに使います。",
+  "Both profiles also support PCM16 WAV windows bound to audioSource assets in a pinned Production Session. The renderer checks the rate, channel mapping and available frames before convolution.": "両版で、参照先のProduction Sessionに束縛されたPCM16 WAVの指定範囲を使えます。処理前にレート、チャンネルの対応、範囲を確認します。",
+  "WAV window diagram": "WAVの範囲の図解",
   ", the renderer follows the DSP document's explicit Manifest binding and reads exactly": " では、DSP文書のManifestで明示した束縛から指定数を読みます。",
   ". An incorrect resource kind, size or non-finite coefficient reports": "。リソースの種類や長さが違う場合や係数が非有限の場合は",
   ". Audio-asset kernels report": "。音声素材を直接カーネルにする形式には",

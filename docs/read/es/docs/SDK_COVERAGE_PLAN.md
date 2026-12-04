@@ -31,6 +31,8 @@ Los renderizadores en serie admiten convolución FIR con un kernel en línea com
 
 Los dos perfiles admiten coeficientes FIR binary64 finitos vinculados mediante OSTFP. Antes de procesar, se validan el tipo, el recuento y los bytes reales. [Vínculo del recurso](../../../guides/es/audio.md#resource-fir) · [JSON](../../../../sdk/fixtures/serial-resource-fir.json)
 
+Ambos perfiles admiten intervalos WAV PCM16 vinculados a audioSource de una Production Session fijada. Se comprueban frecuencia, canales y tramas antes de la convolución. [Diagrama del intervalo WAV](../../../guides/es/audio.md#wav-fir) · [JSON](../../../../sdk/fixtures/serial-wav-fir.json)
+
 <a id="ostf-tools-project-sync"></a>
 ## OSTF Tools Proyecto Sync
 

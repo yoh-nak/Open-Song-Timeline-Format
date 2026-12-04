@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAVの指定区間をFIR係数として使う
+
+developのf107ffbaから、両SDKがProduction Sessionで宣言したPCM16 WAVの指定区間をFIRの係数として読めるようにした。WindowsでTypeScriptのビルド、両言語の関連テスト各7件、両方の実行例、API索引の生成確認が通過した。モノラルの応答を全チャンネルで共有する場合と、左右に別の応答を使う場合を照合した。レート、範囲、チャンネルの不一致や束縛・ダイジェスト参照の欠落を拒否し、PCM24は未対応と診断した。 [4言語の図解](guides/ja/audio.md#wav-fir) · [検証用OSTFP](../examples/sdk/serial-wav-fir.ostfp)
+
+f107ffbaのUbuntu単体とWindows・macOS配布は通過した。Ubuntu配布は既存の翻訳検証で停止した。次は両SDKの `dsp-render` でPCM24の係数にも対応し、正負の端値とPCM16との振幅の一致を照合する。正式リリースは保留。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47440050698)
+
 ## OSTFPの係数リソースをFIRの入力にする
 
 developの9738631eから、両SDKのPortable DSP 1.0.0・1.1.0の直列グラフで、Manifestに束縛されたbinary64係数を読み込めるようにした。WindowsでTypeScriptのビルド、両言語の関連テスト各6件、両方のインパルス例、API索引の生成確認が通過した。リソースの種類、係数数とバイト長、非有限値、束縛の欠落、処理量と履歴の上限を照合した。 [4言語の図解](guides/ja/audio.md#resource-fir) · [検証用OSTFP](../examples/sdk/serial-resource-fir.ostfp)

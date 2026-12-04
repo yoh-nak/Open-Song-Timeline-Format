@@ -1,4 +1,9 @@
 {
+  "A finite impulse response (FIR) filter applies coefficients in ascending lag order, starting each channel with zero input history. Supply 1 to 262,144 finite coefficients. Inline and coefficient-resource kernels are shared across channels and the histories remain separate. For": "FIR 按延迟升序应用 1 至 262,144 个有限系数，各声道分别从全零历史开始。内联及系数资源卷积核为各声道共用。当",
+  "The serial renderer can use a PCM16 WAV window from a local OSTFP binding for an audioSource in the pinned Production Session. The actual sample rate, channel count and frame range must match the declared source. mono-shared applies one mono window to all channels. parallel selects a separate kernel for each corresponding channel. PCM16 integer samples are converted to amplitudes by dividing by 32768. Other encodings report": "串联渲染器可从本地 OSTFP 绑定读取已固定 Production Session 中的 PCM16 WAV 素材区间。实际采样率、声道数和帧范围必须匹配素材声明。mono-shared 共用一个单声道区间。parallel 分别使用对应声道的卷积核。PCM16 整数除以 32768 得到振幅。其他编码返回",
+  "Render FIR from a bound PCM16 WAV window with mono-shared or parallel channels.": "使用已绑定的 PCM16 WAV 区间进行 mono-shared 或 parallel FIR。",
+  "Both profiles also support PCM16 WAV windows bound to audioSource assets in a pinned Production Session. The renderer checks the rate, channel mapping and available frames before convolution.": "两个版本均支持固定 Production Session 中 audioSource 绑定的 PCM16 WAV 区间。卷积前校验采样率、声道映射及可用帧。",
+  "WAV window diagram": "WAV 区间图",
   ", the renderer follows the DSP document's explicit Manifest binding and reads exactly": " 时，渲染器沿 DSP 文档的显式清单绑定恰好读取",
   ". An incorrect resource kind, size or non-finite coefficient reports": "。资源类型或长度不符或系数非有限时返回",
   ". Audio-asset kernels report": "。音频素材卷积核返回",

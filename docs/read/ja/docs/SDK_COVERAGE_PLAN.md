@@ -31,6 +31,8 @@ TypeScript／JavaScriptとPythonの開発版SDKはPortable DSP 1.0.0・1.1.0の�
 
 両版で、OSTFPのManifestに束縛されたbinary64のFIR係数を処理できます。リソース種別、係数数、実際のバイト列を処理前に確認します。 [係数リソースの束縛](../../../guides/ja/audio.md#resource-fir) · [JSON](../../../../sdk/fixtures/serial-resource-fir.json)
 
+両版で、参照先のProduction Sessionに束縛されたPCM16 WAVの指定範囲を使えます。処理前にレート、チャンネルの対応、範囲を確認します。 [WAVの範囲の図解](../../../guides/ja/audio.md#wav-fir) · [JSON](../../../../sdk/fixtures/serial-wav-fir.json)
+
 <a id="ostf-tools-project-sync"></a>
 ## OSTF Toolsのプロジェクト同期
 

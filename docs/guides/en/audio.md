@@ -119,6 +119,16 @@ The same three coefficients can live in a package member. In this sample, `kerne
 
 [OSTFP](../../../examples/sdk/serial-resource-fir.ostfp) · [Resource graph JSON](../../../examples/sdk/serial-resource-fir.dsp.json)
 
+<a name="wav-fir"></a>
+
+## Use part of a WAV as the FIR kernel
+
+![Frames 1 and 2 in the bound PCM16 WAV become the FIR coefficients.](../../images/workshop/wav-fir-window.svg)
+
+Both graphs select two frames starting at frame `1`. `mono-shared` uses the same impulse response on both sides. `parallel` takes the left and right responses from the corresponding source channels. The decoder divides the signed PCM16 values by 32768 and preserves the selected samples' levels.
+
+[OSTFP](../../../examples/sdk/serial-wav-fir.ostfp) · [Graph JSON](../../../examples/sdk/serial-wav-fir.dsp.json) · [JavaScript](../../../examples/sdk/render-wav-fir.mjs) · [Python](../../../examples/sdk/render-wav-fir.py)
+
 <a name="pitch"></a>
 
 ## Retune one note inside a recorded chord

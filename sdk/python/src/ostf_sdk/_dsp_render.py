@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from sys import float_info
 
 from . import ByteSequence, MAX_SAFE_INTEGER, SdkError
+from ._generation_exchange import _inspect_pcm_wave
 from ._json import parse_json
 from ._ostfp_host_inventory import inspect_ostfp_host_inventory
 
@@ -96,13 +97,14 @@ class _Biquad:
 
 @dataclass(frozen=True)
 class _Fir:
-    coefficients: list[float] | tuple[float, ...]
+    kernels: tuple[list[float] | tuple[float, ...], ...]
 
     def process(self, value, sample_index, channels, ring):
         cursor = sample_index % len(ring)
         ring[cursor] = value
         output = 0.0
-        for coefficient in self.coefficients:
+        channel = sample_index % channels if len(self.kernels) > 1 else 0
+        for coefficient in self.kernels[channel]:
             output = _normalized(output + _normalized(coefficient * ring[cursor]))
             cursor -= channels
             if cursor < 0:
@@ -114,7 +116,7 @@ def _in_range(value, maximum):
     return type(value) in (int, float) and 0 <= value <= maximum
 
 
-def _order_stages(graph, channels, main_id, max_delay_samples, read_coefficients):
+def _order_stages(graph, channels, main_id, max_delay_samples, read_coefficients, read_audio_kernel):
     stages, delay_samples = {}, 0
     for node in _list(graph.get("nodes")):
         key = _id(node.get("id"))
@@ -160,22 +162,38 @@ def _order_stages(graph, channels, main_id, max_delay_samples, read_coefficients
             _fields_only(node, ("id", "kind", "channels", "kernel"))
             kernel = _row(node.get("kernel"))
             kind = kernel.get("kind")
-            if kind == "audioAsset":
-                _unsupported("Audio-asset FIR kernels are outside the serial renderer.")
-            resource = kind == "resource"
-            _fields_only(kernel, ("kind", "resourceId", "coefficientCount") if resource else ("kind", "coefficients"))
+            if kind not in ("inline", "resource", "audioAsset"):
+                _invalid("Invalid FIR kernel kind.")
             inline = kernel.get("coefficients")
-            tap_count = kernel.get("coefficientCount") if resource else len(inline) if isinstance(inline, list) else 0
-            if kind not in ("inline", "resource") or not _count(tap_count) or not 1 <= tap_count <= 262144:
+            if kind == "audioAsset":
+                _fields_only(kernel, ("kind", "assetId", "startFrame", "frameCount", "channelMapping"))
+                tap_count = kernel.get("frameCount")
+            elif kind == "resource":
+                _fields_only(kernel, ("kind", "resourceId", "coefficientCount"))
+                tap_count = kernel.get("coefficientCount")
+            else:
+                _fields_only(kernel, ("kind", "coefficients"))
+                tap_count = len(inline) if isinstance(inline, list) else 0
+            if not _count(tap_count) or not 1 <= tap_count <= 262144:
                 _invalid("Invalid FIR coefficient count or kernel kind.")
-            length = int(tap_count) * channels
+            tap_count = int(tap_count)
+            length = tap_count * channels
             if length > max_delay_samples - delay_samples:
                 raise SdkError("SDK.RESOURCE_LIMIT", "FIR history exceeds the sample budget.")
             delay_samples += length
-            coefficients = read_coefficients(_id(kernel.get("resourceId")), int(tap_count)) if resource else inline
-            if any(type(value) not in (int, float) or not math.isfinite(value) for value in coefficients):
-                _invalid("Expected finite FIR coefficients.")
-            stages[key] = (key, _Fir(coefficients), length)
+            if kind == "audioAsset":
+                start = kernel.get("startFrame")
+                mapping = kernel.get("channelMapping")
+                if not _count(start) or mapping not in ("mono-shared", "parallel"):
+                    _invalid("Invalid audio-asset FIR window or channel mapping.")
+                kernels = read_audio_kernel(_id(kernel.get("assetId")), int(start), tap_count,
+                                            1 if mapping == "mono-shared" else channels)
+            else:
+                coefficients = read_coefficients(_id(kernel.get("resourceId")), tap_count) if kind == "resource" else inline
+                if any(type(value) not in (int, float) or not math.isfinite(value) for value in coefficients):
+                    _invalid("Expected finite FIR coefficients.")
+                kernels = (coefficients,)
+            stages[key] = (key, _Fir(kernels), length)
         else:
             _unsupported("Expected a static gain, delay, saturator, biquad or FIR node.")
     if not stages:
@@ -272,8 +290,38 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
             _invalid("FIR coefficient resource kind or byte length does not match the kernel.")
         return struct.unpack(f"<{tap_count}d", data.copy_bytes())
 
-    stages = _order_stages(graph, channels, _id(ports[0].get("id")), min(max_delay, _BUFFER_SAMPLES), read_coefficients)
-    work_per_sample = sum(len(operation.coefficients) if isinstance(operation, _Fir) else 1
+    audio_sources = None
+
+    def read_audio_kernel(asset_id, start, tap_count, source_channels):
+        nonlocal audio_sources
+        production = next((row for row in inventory["documents"] if row["role"] == "productionSession"), None)
+        if production is None or "productionSha256" not in document:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Audio-asset FIR needs an explicitly pinned Production Session.")
+        if document["productionSha256"] != production["sha256"]:
+            raise SdkError("SDK.STALE_ARTIFACT", "Audio-asset FIR Production Session digest differs from the DSP pin.")
+        path = production["path"]
+        if audio_sources is None:
+            session = _row(parse_json(project.read_member(path).copy_bytes()))
+            audio_sources = {row.get("id"): row for row in _list(session.get("assets"))}
+        asset = audio_sources.get(asset_id, {})
+        data = project.resolve_resource(path, "productionAsset", asset_id)
+        wave = _inspect_pcm_wave(data)
+        if not wave or wave[3] != 16:
+            _unsupported("Audio-asset FIR requires a PCM16 WAV.")
+        source_frames, wave_channels, wave_rate, _, offset = wave
+        if (asset.get("purpose") != "audioSource" or asset.get("sampleRateHz") != rate or wave_rate != rate
+                or asset.get("audioChannels") != source_channels or wave_channels != source_channels
+                or asset.get("frameCount") != source_frames or tap_count > source_frames - start):
+            _invalid("Audio-asset FIR range, sample rate or channel mapping differs from the bound source.")
+        alignment = wave_channels * 2
+        size = tap_count * alignment
+        payload = data.copy_range(offset + start * alignment, size, size)
+        pcm = tuple(sample / 32768 for sample, in struct.iter_unpack("<h", payload))
+        return tuple(pcm[channel::wave_channels] for channel in range(wave_channels))
+
+    stages = _order_stages(graph, channels, _id(ports[0].get("id")), min(max_delay, _BUFFER_SAMPLES),
+                          read_coefficients, read_audio_kernel)
+    work_per_sample = sum(len(operation.kernels[0]) if isinstance(operation, _Fir) else 1
                           for _, operation, _ in stages)
     if frames > maximum or frames * channels > _BUFFER_SAMPLES or frames * channels * work_per_sample > max_work:
         raise SdkError("SDK.RESOURCE_LIMIT", "DSP invocation exceeds its frame or node-sample budget.")

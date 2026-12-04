@@ -26,6 +26,8 @@ The same serial renderers support FIR convolution with a shared inline kernel in
 
 The serial renderers also support finite binary64 FIR resources bound through OSTFP in both profiles. They check the declared kind, coefficient count and actual bytes before rendering. [Resource binding](guides/en/audio.md#resource-fir) · [Test vectors](../sdk/fixtures/serial-resource-fir.json)
 
+Both profiles also support PCM16 WAV windows bound to audioSource assets in a pinned Production Session. The renderer checks the rate, channel mapping and available frames before convolution. [WAV window diagram](guides/en/audio.md#wav-fir) · [Test vectors](../sdk/fixtures/serial-wav-fir.json)
+
 ## AI connection for OSTF clients
 
 The [AI connection draft](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) defines authorization, scoped submission, disconnection, cancellation and reconnection for DAWs and extensions. TypeScript/JavaScript and Python provide the manager and a Generation Exchange 1.1 adapter for an inspected Submit. A write-ahead journal and a read-only provider lookup support recovery after restarting the client. Both bindings check authorization before reading and again before returning the receipt. The JavaScript SQLite example verifies a fresh grant, revocation, and provider, score scope and requester isolation over loopback HTTP. Live provider authentication and native DAW integration remain open. [API and example](../sdk/API_REFERENCE.md#resume-an-ai-job-after-restarting-the-client)

@@ -1,5 +1,6 @@
 import { ByteSequence } from "./index.js";
 import { SdkError } from "./errors.js";
+import { inspectPcmWave } from "./generation_exchange.js";
 import { parseJson } from "./json.js";
 import { inspectOstfpHostInventory } from "./ostfp-host-inventory.js";
 import type { CoreReadVersion } from "./core.js";
@@ -27,7 +28,8 @@ function fieldsOnly(value: Row, fields: string[]) {
 }
 type Saturator = {id: string; algorithm: "hard-clip" | "tanh"; drive: number; ceiling: number; mix: number};
 type Biquad = {id: string; coefficients: {b0: number; b1: number; b2: number; a1: number; a2: number}};
-type Fir = {id: string; kernel: number[]; historySamples: number};
+type Fir = {id: string; kernels: number[][]; historySamples: number};
+type AudioKernel = {assetId: string; startFrame: number; channels: number};
 type Stage = {id: string; gain: number} | {id: string; delaySamples: number} | Saturator | Biquad | Fir;
 
 function normalized(value: number): number {
@@ -90,7 +92,8 @@ function inRange(value: unknown, max: number): value is number {
 }
 
 function orderStages(graph: Row, channels: number, mainId: string, maxDelaySamples: number,
-  readCoefficients: (resourceId: string, count: number) => number[]): Stage[] {
+  readCoefficients: (resourceId: string, count: number) => number[],
+  readAudioKernel: (kernel: AudioKernel, count: number) => number[][]): Stage[] {
   const stages = new Map<string, Stage>();
   let delaySamples = 0;
   for (const node of list(graph.nodes)) {
@@ -127,22 +130,32 @@ function orderStages(graph: Row, channels: number, mainId: string, maxDelaySampl
     } else if (node.kind === "fir") {
       fieldsOnly(node, ["id", "kind", "channels", "kernel"]);
       const kernel = object(node.kernel);
-      if (kernel.kind === "audioAsset") unsupported("Audio-asset FIR kernels are outside the serial renderer.");
       const resource = kernel.kind === "resource";
-      fieldsOnly(kernel, resource ? ["kind", "resourceId", "coefficientCount"] : ["kind", "coefficients"]);
+      const audioAsset = kernel.kind === "audioAsset";
+      fieldsOnly(kernel, resource ? ["kind", "resourceId", "coefficientCount"]
+        : audioAsset ? ["kind", "assetId", "startFrame", "frameCount", "channelMapping"] : ["kind", "coefficients"]);
       const inline = kernel.coefficients;
-      const tapCount = resource ? kernel.coefficientCount : Array.isArray(inline) ? inline.length : 0;
-      if ((kernel.kind !== "inline" && !resource) || !count(tapCount) || tapCount < 1 || tapCount > 262144) {
+      const tapCount = resource ? kernel.coefficientCount : audioAsset ? kernel.frameCount : Array.isArray(inline) ? inline.length : 0;
+      if ((kernel.kind !== "inline" && !resource && !audioAsset) || !count(tapCount) || tapCount < 1 || tapCount > 262144) {
         invalid("Invalid FIR coefficient count or kernel kind.");
       }
       const historySamples = tapCount * channels;
       if (historySamples > maxDelaySamples - delaySamples) throw new SdkError("SDK.RESOURCE_LIMIT", "FIR history exceeds the sample budget.");
       delaySamples += historySamples;
-      const coefficients = resource ? readCoefficients(id(kernel.resourceId), tapCount) : inline;
-      if (!Array.isArray(coefficients) || !coefficients.every(v => typeof v === "number" && Number.isFinite(v))) {
-        invalid("Expected finite FIR coefficients.");
+      if (audioAsset) {
+        if (!count(kernel.startFrame) || (kernel.channelMapping !== "mono-shared" && kernel.channelMapping !== "parallel")) {
+          invalid("Invalid audio-asset FIR window or channel mapping.");
+        }
+        const audio = {assetId: id(kernel.assetId), startFrame: kernel.startFrame,
+          channels: kernel.channelMapping === "mono-shared" ? 1 : channels};
+        stages.set(key, {id: key, kernels: readAudioKernel(audio, tapCount), historySamples});
+      } else {
+        const coefficients = resource ? readCoefficients(id(kernel.resourceId), tapCount) : inline;
+        if (!Array.isArray(coefficients) || !coefficients.every(v => typeof v === "number" && Number.isFinite(v))) {
+          invalid("Expected finite FIR coefficients.");
+        }
+        stages.set(key, {id: key, kernels: [coefficients], historySamples});
       }
-      stages.set(key, {id: key, kernel: coefficients, historySamples});
     } else unsupported("Expected a static gain, delay, saturator, biquad or FIR node.");
   }
   if (!stages.size) invalid("A graph requires at least one node.");
@@ -233,8 +246,35 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
     const data = new DataView(bytes.copyBytes().buffer);
     return Array.from({length: tapCount}, (_, index) => data.getFloat64(index * 8, true));
   };
-  const stages = orderStages(graph, channels, id(main.id), Math.min(maxDelaySamples, bufferSamples), readCoefficients);
-  const workPerSample = stages.reduce((sum, stage) => sum + ("kernel" in stage ? stage.kernel.length : 1), 0);
+  let audioSources: Map<unknown, Row> | undefined;
+  const readAudioKernel = (kernel: AudioKernel, tapCount: number) => {
+    const production = inventory.documents.find(entry => entry.role === "productionSession");
+    if (!production || document.productionSha256 === undefined) {
+      throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Audio-asset FIR needs an explicitly pinned Production Session.");
+    }
+    if (document.productionSha256 !== production.sha256) {
+      throw new SdkError("SDK.STALE_ARTIFACT", "Audio-asset FIR Production Session digest differs from the DSP pin.");
+    }
+    audioSources ??= new Map(list(object(parseJson(project.readMember(production.path).copyBytes())).assets)
+      .map(asset => [asset.id, asset]));
+    const asset = audioSources.get(kernel.assetId);
+    const bytes = project.resolveResource(production.path, "productionAsset", kernel.assetId);
+    const wave = inspectPcmWave(bytes);
+    if (!wave || wave.bits !== 16) unsupported("Audio-asset FIR requires a PCM16 WAV.");
+    if (asset?.purpose !== "audioSource" || asset.sampleRateHz !== sampleRateHz || wave.sampleRate !== sampleRateHz ||
+        asset.audioChannels !== kernel.channels || wave.channels !== kernel.channels ||
+        asset.frameCount !== wave.frameCount || tapCount > wave.frameCount - kernel.startFrame) {
+      invalid("Audio-asset FIR range, sample rate or channel mapping differs from the bound source.");
+    }
+    const size = tapCount * wave.alignment;
+    const payload = bytes.copyRange(wave.dataOffset + kernel.startFrame * wave.alignment, size, size);
+    const pcm = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
+    return Array.from({length: wave.channels}, (_, channel) => Array.from({length: tapCount},
+      (_, frame) => pcm.getInt16(frame * wave.alignment + 2 * channel, true) / 32768));
+  };
+  const stages = orderStages(graph, channels, id(main.id), Math.min(maxDelaySamples, bufferSamples),
+    readCoefficients, readAudioKernel);
+  const workPerSample = stages.reduce((sum, stage) => sum + ("kernels" in stage ? stage.kernels[0]!.length : 1), 0);
   if (!count(frames) || frames > maxFrames || frames * channels > bufferSamples || frames * channels > Math.floor(maxNodeSamples / workPerSample)) {
     throw new SdkError("SDK.RESOURCE_LIMIT", "DSP invocation exceeds its frame or node-sample budget.");
   }
@@ -243,7 +283,7 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
   const chain = stages.map(s => {
     if ("delaySamples" in s) return {id: s.id, ring: new Float64Array(s.delaySamples), cursor: 0};
     if ("coefficients" in s) return {...s, history: new Float64Array(channels * 4)};
-    if ("kernel" in s) return {...s, ring: new Float64Array(s.historySamples)};
+    if ("kernels" in s) return {...s, ring: new Float64Array(s.historySamples)};
     return s;
   });
   let completedFrames = 0;
@@ -257,7 +297,7 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
         if ("gain" in stage) value *= stage.gain;
         else if ("drive" in stage) value = saturate(value, stage);
         else if ("history" in stage) value = biquad(value, channel, stage);
-        else if ("kernel" in stage) value = convolve(value, offset / 8, channels, stage.kernel, stage.ring);
+        else if ("kernels" in stage) value = convolve(value, offset / 8, channels, stage.kernels[channel] ?? stage.kernels[0]!, stage.ring);
         else {
           const old = stage.ring[stage.cursor]!;
           stage.ring[stage.cursor] = value;

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 205" role="img" aria-labelledby="title" xml:lang="es">
+  <title id="title">PCM16 samples in frames 1 and 2 form the FIR kernel for each channel</title>
+  <rect width="680" height="205" rx="12" fill="#f3f7f5" />
+  <rect x="283" y="48" width="156" height="132" rx="8" fill="#d9ebe4" />
+  <g font-family="monospace" font-size="15" fill="#15323c">
+    <text x="20" y="32">48 kHz PCM16</text>
+    <text x="282" y="32">startFrame = 1 · frameCount = 2</text>
+    <text x="222" y="74">0</text><text x="304" y="74">1</text><text x="380" y="74">2</text><text x="464" y="74">3</text>
+    <text x="20" y="105">mono-shared</text><text x="203" y="105">8192</text><text x="298" y="105">16384</text><text x="373" y="105">−8192</text><text x="449" y="105">12288</text>
+    <text x="20" y="134">parallel · L</text><text x="203" y="134">100</text><text x="298" y="134">16384</text><text x="373" y="134">−8192</text><text x="449" y="134">200</text>
+    <text x="20" y="164">parallel · R</text><text x="203" y="164">200</text><text x="298" y="164">8192</text><text x="373" y="164">12288</text><text x="449" y="164">−100</text>
+    <text x="524" y="105">0.5, −0.25</text><text x="524" y="134">0.5, −0.25</text><text x="524" y="164">0.25, 0.375</text>
+  </g>
+  <path d="M503 89V175" stroke="#9cb3b0" stroke-width="2" />
+</svg>

@@ -57,6 +57,8 @@ export function describeCapabilities(): Uint8Array {
       "org.ostf.sdk.serial-inline-fir.v1", "Direct mono/stereo convolution from zero history with a shared inline kernel and ascending lag accumulation. Float64le input at graph rate."),
     claim("serial-dsp-resource-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"],
       "org.ostf.sdk.serial-resource-fir.v1", "Direct mono/stereo convolution with a finite binary64 little-endian kernel bound through the OSTFP Manifest."),
+    claim("serial-dsp-pcm16-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"],
+      "org.ostf.sdk.serial-pcm16-fir.v1", "Direct convolution with a PCM16 WAV window in the pinned Production Session, using mono-shared or parallel channels at the graph rate."),
     claim("wave-pcm-comparison", "reproducibility", "read", "OSTF-Reproducibility", ["1.0.0"],
       "org.ostf.sdk.wave-pcm-comparison.v1", "Compare signed 16- and 24-bit PCM RIFF/WAVE at the same sampling rate and channel count. Maximum absolute error or RMS over equal-length frame windows."),
     claim("observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ["1.0.0"],

@@ -31,6 +31,8 @@ TypeScript/JavaScript 和 Python 开发版可在 Portable DSP 1.0.0、1.1.0 串�
 
 两个版本均支持由 OSTFP 绑定的有限 binary64 FIR 系数。渲染前检查种类、系数数及实际字节。 [资源绑定](../../../guides/zh/audio.md#resource-fir) · [JSON](../../../../sdk/fixtures/serial-resource-fir.json)
 
+两个版本均支持固定 Production Session 中 audioSource 绑定的 PCM16 WAV 区间。卷积前校验采样率、声道映射及可用帧。 [WAV 区间图](../../../guides/zh/audio.md#wav-fir) · [JSON](../../../../sdk/fixtures/serial-wav-fir.json)
+
 <a id="ostf-tools-project-sync"></a>
 ## OSTF 工具项目同步
 
