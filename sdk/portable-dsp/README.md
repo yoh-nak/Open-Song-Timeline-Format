@@ -154,6 +154,28 @@ with FixedDelay("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000
 
 FixedDelay.process updates the block in place and returns None. It counts frames from the number of samples and the configured channel count. A partial frame or oversized block raises ValueError and preserves the samples and delay history. Use reset to clear the history, and close to release a handle that was created without a context manager.
 
+#### Filter consecutive Float32 blocks from Python
+
+The OnePoleLowPass example loads the installed shared library and prepares the same filter as the C example. The cutoff is in hertz. Use one context manager per stream so the history carries through consecutive blocks and the handle is released at the end.
+
+```python
+from array import array
+from portable_dsp_low_pass import OnePoleLowPass
+
+with OnePoleLowPass("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000,
+                    max_block_frames=2, channels=2, cutoff_hz=12000) as low_pass:
+    for block in (array("f", [1, 0]), array("f", [0, 0, 0, 0])):
+        low_pass.process(block)
+        print([round(value, 6) for value in block])
+```
+
+```text
+[0.732051, 0.0]
+[0.196152, 0.0, 0.052559, 0.0]
+```
+
+The filter uses the same writable interleaved Float32 buffer rules and process, reset and close methods as FixedDelay. Invalid cutoff frequencies or block sizes produce ValueError.
+
 #### Delay a PCM16 WAV from Python
 
 The offline example reads a mono or stereo PCM16 WAV in blocks, applies the installed C delay and writes a new WAV with the same sample rate and channel count. By default it keeps the original number of frames. Set --include-tail to append the delay tail for a nonempty source.

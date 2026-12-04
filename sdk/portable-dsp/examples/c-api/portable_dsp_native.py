@@ -2,6 +2,7 @@
 """Shared loader and buffer validation for the standalone ctypes examples."""
 
 import ctypes
+import operator
 from pathlib import Path
 import sys
 
@@ -9,6 +10,7 @@ import sys
 ABI_VERSION = 1
 _NATIVE_BYTE_ORDER = "<" if sys.byteorder == "little" else ">"
 _FLOAT_FORMATS = {"f", "@f", "=f", _NATIVE_BYTE_ORDER + "f"}
+_SIZE_MAX = ctypes.c_size_t(-1).value
 
 
 def load_library(library_path):
@@ -32,3 +34,90 @@ def float_storage(samples):
     if storage is not None and ctypes.addressof(storage) % ctypes.alignment(ctypes.c_float):
         raise TypeError("Expected a buffer aligned for native Float32 samples.")
     return count, storage
+
+
+def positive_size(value):
+    count = operator.index(value)
+    if not 1 <= count <= _SIZE_MAX:
+        raise ValueError("Frame and channel counts must be positive native sizes.")
+    return count
+
+
+class PreparedStream:
+    """Internal owner of a prepared interleaved C processor."""
+
+    def __init__(self, library_path, *, name, symbol, sample_rate_hz, max_block_frames,
+                 channels, setting_type, setting):
+        self._name = name
+        self._channels = positive_size(channels)
+        capacity = positive_size(max_block_frames)
+        self._library = load_library(library_path)
+        try:
+            create = getattr(self._library, f"portable_dsp_c_{symbol}_create")
+            self._process = getattr(self._library, f"portable_dsp_c_{symbol}_process")
+            self._reset = getattr(self._library, f"portable_dsp_c_{symbol}_reset")
+            self._destroy = getattr(self._library, f"portable_dsp_c_{symbol}_destroy")
+        except AttributeError as error:
+            raise RuntimeError(f"The loaded Portable DSP library does not expose the {name} API.") from error
+
+        create.argtypes = [ctypes.c_double, ctypes.c_size_t, ctypes.c_size_t, setting_type,
+                           ctypes.POINTER(ctypes.c_void_p)]
+        create.restype = ctypes.c_int32
+        self._process.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_float), ctypes.c_size_t, ctypes.c_size_t]
+        self._process.restype = ctypes.c_int32
+        self._reset.argtypes = [ctypes.c_void_p]
+        self._reset.restype = ctypes.c_int32
+        self._destroy.argtypes = [ctypes.c_void_p]
+        self._destroy.restype = None
+
+        handle = ctypes.c_void_p()
+        status = create(sample_rate_hz, capacity, self._channels, setting, ctypes.byref(handle))
+        if status == 1:
+            raise ValueError(f"Invalid Portable DSP {name} configuration.")
+        if status == 2:
+            raise MemoryError(f"Portable DSP could not allocate the {name}.")
+        if status != 0 or not handle:
+            raise RuntimeError(f"Portable DSP {name} creation failed with status {status}.")
+        self._handle = handle
+
+    def _open_handle(self):
+        if self._handle is None:
+            raise RuntimeError(f"The Portable DSP {self._name} is closed.")
+        return self._handle
+
+    def process(self, samples):
+        """Process a writable native interleaved Float32 block in place."""
+        handle = self._open_handle()
+        count, storage = float_storage(samples)
+        frames, remainder = divmod(count, self._channels)
+        if remainder:
+            raise ValueError("The sample count must be a multiple of the channel count.")
+        status = self._process(handle, storage, frames, count)
+        if status == 1:
+            raise ValueError("The block exceeds the configured maximum frame count.")
+        if status != 0:
+            raise RuntimeError(f"Unexpected Portable DSP status {status}.")
+
+    def reset(self):
+        """Clear history and keep the stream configuration."""
+        status = self._reset(self._open_handle())
+        if status != 0:
+            raise RuntimeError(f"Unexpected Portable DSP status {status}.")
+
+    def close(self):
+        if self._handle is not None:
+            self._destroy(self._handle)
+            self._handle = None
+
+    def __copy__(self):
+        raise TypeError(f"A Portable DSP {self._name} handle cannot be copied.")
+
+    def __deepcopy__(self, memo):
+        return self.__copy__()
+
+    def __enter__(self):
+        self._open_handle()
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        self.close()

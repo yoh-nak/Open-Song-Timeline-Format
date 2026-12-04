@@ -166,6 +166,29 @@ with FixedDelay("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000
 
 FixedDelay.process はブロックをその場で書き換え、None を返します。フレーム数はサンプル数と設定したチャンネル数から求めます。端数のフレームや最大値を超えるブロックでは ValueError が発生し、サンプルとディレイ履歴は保たれます。履歴を消すには reset、コンテキストマネージャーを使わずに作ったハンドルを解放するには close を使います。
 
+<a id="filter-consecutive-float32-blocks-from-python"></a>
+#### Pythonで連続するFloat32ブロックにフィルターをかける
+
+OnePoleLowPass の例では、インストール済みの共有ライブラリを読み込み、Cの例と同じフィルターを準備します。カットオフの単位はHzです。ストリームごとにコンテキストマネージャーを1つ使うと、連続ブロック間で履歴が保持され、終了時にハンドルが解放されます。
+
+```python
+from array import array
+from portable_dsp_low_pass import OnePoleLowPass
+
+with OnePoleLowPass("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000,
+                    max_block_frames=2, channels=2, cutoff_hz=12000) as low_pass:
+    for block in (array("f", [1, 0]), array("f", [0, 0, 0, 0])):
+        low_pass.process(block)
+        print([round(value, 6) for value in block])
+```
+
+```text
+[0.732051, 0.0]
+[0.196152, 0.0, 0.052559, 0.0]
+```
+
+フィルターは FixedDelay と同じく、書き込み可能なインターリーブFloat32バッファーを使い、process、reset、close を備えます。カットオフ周波数やブロックサイズが無効なら ValueError が発生します。
+
 <a id="delay-a-pcm16-wav-from-python"></a>
 #### PythonでPCM16 WAVにディレイをかける
 

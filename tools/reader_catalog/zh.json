@@ -1,4 +1,7 @@
 {
+  "Filter consecutive Float32 blocks from Python": "在 Python 中对连续 Float32 块进行滤波",
+  "The OnePoleLowPass example loads the installed shared library and prepares the same filter as the C example. The cutoff is in hertz. Use one context manager per stream so the history carries through consecutive blocks and the handle is released at the end.": "OnePoleLowPass 示例加载已安装的共享库，并准备与 C 示例相同的滤波器。截止频率以赫兹为单位。每条流使用一个上下文管理器，以便在连续块之间保留历史，并在结束时释放句柄。",
+  "The filter uses the same writable interleaved Float32 buffer rules and process, reset and close methods as FixedDelay. Invalid cutoff frequencies or block sizes produce ValueError.": "滤波器与 FixedDelay 使用相同的可写交错 Float32 缓冲区规则，以及 process、reset 和 close 方法。截止频率或块大小无效时引发 ValueError。",
   "Process a one-pole low-pass through the C ABI": "通过 C ABI 处理一阶低通滤波",
   "Create a low-pass handle with a sample rate in hertz, a maximum block size in frames, a channel count and a cutoff in hertz. Use it for successive interleaved Float32 blocks to retain each channel's history.": "创建低通滤波句柄时指定以赫兹为单位的采样率、最大块帧数、声道数和以赫兹为单位的截止频率。连续的交错 Float32 块复用同一句柄，可保留各声道的历史。",
   "Creation follows the C delay status and ownership rules. Pass the frame and sample counts to process. Reset clears the filter's history, and destroy releases the handle. In this example the left-channel output across the two blocks is approximately [0.732051, 0.196152, 0.052559]. The right-channel output is zero.": "创建过程沿用 C 延迟的状态码与所有权规则。处理时传入帧数和采样数。重置会清除滤波历史，销毁会释放句柄。此例中左声道跨两个块的输出约为 [0.732051, 0.196152, 0.052559]。右声道输出为零。",

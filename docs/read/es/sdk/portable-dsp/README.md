@@ -166,6 +166,29 @@ with FixedDelay("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000
 
 FixedDelay.process actualiza el bloque in situ y devuelve None. Calcula las tramas a partir del número de muestras y los canales configurados. Una trama incompleta o un bloque demasiado grande produce ValueError y conserva las muestras y el historial. Usa reset para borrar el historial y close para liberar un identificador creado sin el gestor de contexto.
 
+<a id="filter-consecutive-float32-blocks-from-python"></a>
+#### Filtrar bloques Float32 consecutivos desde Python
+
+El ejemplo OnePoleLowPass carga la biblioteca compartida instalada y prepara el mismo filtro que el ejemplo C. El corte se mide en hercios. Usa un gestor de contexto por flujo para conservar el historial entre bloques consecutivos y liberar el identificador al final.
+
+```python
+from array import array
+from portable_dsp_low_pass import OnePoleLowPass
+
+with OnePoleLowPass("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000,
+                    max_block_frames=2, channels=2, cutoff_hz=12000) as low_pass:
+    for block in (array("f", [1, 0]), array("f", [0, 0, 0, 0])):
+        low_pass.process(block)
+        print([round(value, 6) for value in block])
+```
+
+```text
+[0.732051, 0.0]
+[0.196152, 0.0, 0.052559, 0.0]
+```
+
+El filtro usa las mismas reglas para búferes Float32 intercalados y escribibles y los mismos métodos process, reset y close que FixedDelay. Una frecuencia de corte o un tamaño de bloque inválido produce ValueError.
+
 <a id="delay-a-pcm16-wav-from-python"></a>
 #### Aplicar un retardo a un WAV PCM16 desde Python
 

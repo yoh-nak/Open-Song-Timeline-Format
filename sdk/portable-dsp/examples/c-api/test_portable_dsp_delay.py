@@ -64,7 +64,7 @@ class FixedDelayTests(unittest.TestCase):
                 self.open_delay(**options)
 
     def test_missing_delay_symbols(self):
-        with patch("portable_dsp_delay.load_library", return_value=object()):
+        with patch("portable_dsp_native.load_library", return_value=object()):
             with self.assertRaisesRegex(RuntimeError, "does not expose the delay API"):
                 self.open_delay()
 

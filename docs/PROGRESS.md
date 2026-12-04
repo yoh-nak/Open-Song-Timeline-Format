@@ -2,11 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Pythonから1次ローパスを呼び出す
+
+developの6ef6c181から、C ABIを通して1次ローパスを使う独立Python例を追加した。ディレイと共通のハンドル所有とFloat32バッファー検査を使い、ブロック処理、履歴のリセット、終了時の解放ができる。Windowsでインストール済みDLLを使う試験18件と、4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#filter-consecutive-float32-blocks-from-python)
+
+次はUbuntuでPython試験を確認し、`sdk/portable-dsp/examples/c-api/` にPCM16 WAVを小さなブロックでローパス処理する例を追加する。既存のWAVディレイとファイル入出力を共有する。Windowsでは48 kHz・12 kHzカットオフで入力 `[32767,0,0,0,-32768,0]` を1、2、3フレームのブロックに分け、期待するPCM16 `[23987,0,6427,0,-22266,0]` と照合した。正式リリースは保留。
+
 ## C ABIから1次ローパスを呼び出す
 
 developの9d9653c5から、オプションのC ABIに1次ローパスの作成、インターリーブ処理、リセット、解放を追加し、固定ディレイと共通の引数検査を使うようにした。WindowsでコアとCの試験6件、インストール済みの独立C試験1件、既存Pythonゲインとディレイの試験9件、4言語の掲載C例が通過した。公開シンボル10件と、2ブロックをまたぐインパルス応答を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#process-a-one-pole-low-pass-through-the-c-abi)
 
-次はUbuntuで独立Cアプリを確認し、`sdk/portable-dsp/examples/c-api/` にPythonのローパス利用例を追加する。Windowsでは `artifacts/portable-low-pass-1796418227/install-c-low-pass/bin/libportable_dsp_c.dll` をctypesから読み、分割したインパルス応答がC++の参照値に一致した。正式リリースは保留。
+developの6ef6c181で、Ubuntuのインストール済みライブラリを使う独立C試験が通過した。Windowsでは `artifacts/portable-low-pass-1796418227/install-c-low-pass/bin/libportable_dsp_c.dll` をctypesから読み、分割したインパルス応答がC++の参照値に一致した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47425797456/job/145365843668)
 
 ## 独立C++ランタイムに1次ローパスを追加する
 

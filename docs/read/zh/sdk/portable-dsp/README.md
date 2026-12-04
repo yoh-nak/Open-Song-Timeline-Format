@@ -166,6 +166,29 @@ with FixedDelay("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000
 
 FixedDelay.process 原地更新音频块并返回 None。帧数由采样数和配置的声道数计算。帧不完整或块过长时引发 ValueError，并保留采样和延迟历史。使用 reset 清除历史，使用 close 释放未通过上下文管理器创建的句柄。
 
+<a id="filter-consecutive-float32-blocks-from-python"></a>
+#### 在 Python 中对连续 Float32 块进行滤波
+
+OnePoleLowPass 示例加载已安装的共享库，并准备与 C 示例相同的滤波器。截止频率以赫兹为单位。每条流使用一个上下文管理器，以便在连续块之间保留历史，并在结束时释放句柄。
+
+```python
+from array import array
+from portable_dsp_low_pass import OnePoleLowPass
+
+with OnePoleLowPass("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000,
+                    max_block_frames=2, channels=2, cutoff_hz=12000) as low_pass:
+    for block in (array("f", [1, 0]), array("f", [0, 0, 0, 0])):
+        low_pass.process(block)
+        print([round(value, 6) for value in block])
+```
+
+```text
+[0.732051, 0.0]
+[0.196152, 0.0, 0.052559, 0.0]
+```
+
+滤波器与 FixedDelay 使用相同的可写交错 Float32 缓冲区规则，以及 process、reset 和 close 方法。截止频率或块大小无效时引发 ValueError。
+
 <a id="delay-a-pcm16-wav-from-python"></a>
 #### 从 Python 为 PCM16 WAV 添加延迟
 
