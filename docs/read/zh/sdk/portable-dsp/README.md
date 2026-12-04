@@ -531,6 +531,24 @@ with wave.open("normalize-source.wav", "rb") as source, wave.open("rejoined.wav"
     assert source.readframes(source.getnframes()) == rejoined.readframes(rejoined.getnframes())
 ```
 
+<a id="append-one-wav-after-another"></a>
+### 按播放顺序拼接 WAV
+
+按播放顺序拼接两个 PCM16 WAV 文件。这两个输入必须具有相同的采样率和声道数。每个输出声道包含第一个文件的采样值，随后是第二个文件的采样值。
+
+```sh
+./example-build/portable_dsp_wav_gain --concatenate first.wav second.wav combined.wav
+./example-build/portable_dsp_wav_gain --describe-concatenation
+```
+
+```text
+first.wav      [0  …  4096]
+second.wav                  [0  …  5]
+combined.wav   [0  …  4096][4097 … 4102]
+```
+
+结果报告两个输入各自的帧数和总帧数。本例中，第二个文件从输出第 4097 帧开始。若输入采样率或声道数不同，则返回 `incompatible_waves`.
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### 测量 WAV 的直流偏移
 

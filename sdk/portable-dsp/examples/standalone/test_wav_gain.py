@@ -967,6 +967,60 @@ def check_stereo_join(tool, root):
         assert audio.getparams()[:4] == (2, 2, 48000, 0)
 
 
+def check_concatenation(tool, root):
+    descriptor = json.loads(subprocess.check_output([tool, "--describe-concatenation"]))
+    assert descriptor["operation"] == "concatenate" and descriptor["resultVersion"] == 1
+    assert descriptor["audio"]["channels"] == [1, 2] and descriptor["parameters"] == {}
+
+    def write_input(name, channels, rate, pcm):
+        path = root / name
+        with wave.open(str(path), "wb") as audio:
+            audio.setparams((channels, 2, rate, 0, "NONE", "not compressed"))
+            audio.writeframes(pcm)
+        return path
+
+    first_pcm = struct.pack("<2h", -32768, 32767) * 4096 + struct.pack("<2h", 10, 20)
+    second_pcm = struct.pack("<12h", *range(-6, 6))
+    first = write_input("前.wav", 2, 48000, first_pcm)
+    second = write_input("後.wav", 2, 48000, second_pcm)
+    originals = first.read_bytes(), second.read_bytes()
+    empty = write_input("concat-empty.wav", 2, 48000, b"")
+    for name, a, b, n, m, expected in (
+        ("concat.wav", first, second, 4097, 6, first_pcm + second_pcm),
+        ("concat-reverse.wav", second, first, 6, 4097, second_pcm + first_pcm),
+        ("concat-empty-first.wav", empty, second, 0, 6, second_pcm),
+        ("concat-empty-last.wav", first, empty, 4097, 0, first_pcm),
+    ):
+        output = root / name
+        result = json.loads(subprocess.check_output([tool, "--concatenate", a, b, output]))
+        assert result == {
+            "operation": "concatenate", "resultVersion": 1, "sampleRateHz": 48000, "channels": 2,
+            "frames": n + m, "firstFrames": n, "secondFrames": m,
+        }
+        with wave.open(str(output), "rb") as audio:
+            assert audio.getparams()[:4] == (2, 2, 48000, n + m)
+            assert audio.readframes(n + m) == expected
+    mono_pcm = struct.pack("<2h", -32768, 5)
+    mono = write_input("concat-mono.wav", 1, 48000, mono_pcm)
+    mono_output = root / "concat-mono-output.wav"
+    subprocess.check_output([tool, "--concatenate", mono, mono, mono_output])
+    with wave.open(str(mono_output), "rb") as audio:
+        assert audio.getparams()[:4] == (1, 2, 48000, 4)
+        assert audio.readframes(4) == mono_pcm * 2
+    wrong_rate = write_input("concat-wrong-rate.wav", 2, 44100, second_pcm)
+    rejected = root / "concat-refused.wav"
+    for other in (wrong_rate, mono):
+        denied = subprocess.run([tool, "--json-errors", "--concatenate", first, other, rejected], capture_output=True)
+        assert denied.returncode == 1 and json.loads(denied.stderr)["code"] == "incompatible_waves"
+        assert not rejected.exists()
+    for destination in (root / "concat.wav", first, second):
+        denied = subprocess.run([tool, "--json-errors", "--concatenate", first, second, destination], capture_output=True)
+        assert denied.returncode == 1 and json.loads(denied.stderr)["code"] == "output_open"
+    assert (first.read_bytes(), second.read_bytes()) == originals
+    with wave.open(str(root / "concat.wav"), "rb") as audio:
+        assert audio.readframes(4103) == first_pcm + second_pcm
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
@@ -984,3 +1038,4 @@ if __name__ == "__main__":
         check_trim(sys.argv[1], root)
         check_channel_selection(sys.argv[1], root)
         check_stereo_join(sys.argv[1], root)
+        check_concatenation(sys.argv[1], root)

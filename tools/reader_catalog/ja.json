@@ -1,4 +1,7 @@
 {
+  "Append one WAV after another": "WAVを再生順につなぐ",
+  "Concatenate two PCM16 WAV files in playback order. Both inputs must have the same sample rate and channel count. Each output channel contains the samples from the first file followed by the samples from the second.": "2つのPCM16 WAVを再生順に連結します。入力のサンプルレートとチャンネル数は同じにします。各チャンネルでは、1本目のサンプルに続けて2本目のサンプルを並べます。",
+  "The response reports the two input frame counts and the total. The first frame of the second file begins at output frame 4097 in this example. Different sample rates or channel counts return": "結果には両方の入力と出力全体のフレーム数が含まれます。この例では、出力のフレーム番号4097から2本目が始まります。入力のサンプルレートやチャンネル数が異なる場合は",
   ". Initialize the local MCP connection and choose new names for the three output files.": "の4フレームのステレオWAVを作ります。ローカルMCP接続を初期化し、3つの出力にはそれぞれ未使用のファイル名を指定します。",
   ". Use these to populate the matching left and right arguments of the join.": "から取得します。取得した左右に応じて、再結合の引数に対応するファイル名を指定します。",
   "After a successful join, check the channel count, sample width, sample rate, frame count and PCM samples.": "再結合に成功したら、チャンネル数、サンプル幅、サンプルレート、フレーム数とPCMサンプルを照合します。",

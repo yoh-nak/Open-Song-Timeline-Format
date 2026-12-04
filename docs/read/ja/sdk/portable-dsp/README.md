@@ -531,6 +531,24 @@ with wave.open("normalize-source.wav", "rb") as source, wave.open("rejoined.wav"
     assert source.readframes(source.getnframes()) == rejoined.readframes(rejoined.getnframes())
 ```
 
+<a id="append-one-wav-after-another"></a>
+### WAVを再生順につなぐ
+
+2つのPCM16 WAVを再生順に連結します。入力のサンプルレートとチャンネル数は同じにします。各チャンネルでは、1本目のサンプルに続けて2本目のサンプルを並べます。
+
+```sh
+./example-build/portable_dsp_wav_gain --concatenate first.wav second.wav combined.wav
+./example-build/portable_dsp_wav_gain --describe-concatenation
+```
+
+```text
+first.wav      [0  …  4096]
+second.wav                  [0  …  5]
+combined.wav   [0  …  4096][4097 … 4102]
+```
+
+結果には両方の入力と出力全体のフレーム数が含まれます。この例では、出力のフレーム番号4097から2本目が始まります。入力のサンプルレートやチャンネル数が異なる場合は `incompatible_waves`.
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### WAVのDCオフセットを測る
 

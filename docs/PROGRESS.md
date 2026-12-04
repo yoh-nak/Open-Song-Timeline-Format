@@ -2,11 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立CLIでPCM16 WAVを再生順につなぐ
+
+developのc039d600から、`--concatenate` と `--describe-concatenation` を追加した。同じサンプルレートとチャンネル数のWAVを指定順に連結する。新しいWAVと2本の入力それぞれのフレーム数を返す。両方の素材のPCMをそのままコピーし、つなぎ目の位置を1本目のフレーム数で特定できる。 [4言語ガイド](../sdk/portable-dsp/README.md#append-one-wav-after-another)
+
+Windowsで4,097フレームと6フレームをつなぎ、出力4,103フレームを参照PCM `b769647e02fa4116cda37034df15472fea11d3feb4769a7f80ccc82361672cbb` と照合した。独立CTest 2件、既存MCP試験、4言語ガイドのコマンドが通過した。参照はローカルの `artifacts/wav-concat-reference-j8w_94tu/reference.json` に記録した。次はUbuntuを確認し、ローカルJSONとMCPからも実行できるようにする。正式リリースは保留。
+
 ## MCPでステレオWAVを左右に分けて再結合する
 
 developの7e06c87bから、ステレオを左右に分け、結果のチャンネル名とファイル名から結合の入力を組み立てる手順を4言語のガイドに追加した。Windowsで各ガイドを実行し、PCMと音声の形式が一致することを確認した。独立MCP試験では、入力順を交換すると左右が入れ替わることも確認した。 [再現手順](../sdk/portable-dsp/README.md#split-and-rejoin-a-stereo-wav-with-mcp)
 
-次はUbuntuで連続処理を確認し、同じサンプルレートとチャンネル数のWAVを時間順に連結する処理を実装する。4,103フレームを4,097と6に分けた参照はローカルの `artifacts/wav-concat-reference-j8w_94tu/reference.json` に記録した。実際のAIクライアントとの接続は未検証。正式リリースは保留。
+c039d600のUbuntu CIでも独立MCP試験が通過した。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントとの接続は未検証。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47280167336/job/144863541310)
 
 ## ローカルJSONとMCPでモノラルWAV 2本をステレオに組み立てる
 

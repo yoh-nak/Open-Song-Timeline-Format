@@ -505,6 +505,23 @@ with wave.open("normalize-source.wav", "rb") as source, wave.open("rejoined.wav"
     assert source.readframes(source.getnframes()) == rejoined.readframes(rejoined.getnframes())
 ```
 
+### Append one WAV after another
+
+Concatenate two PCM16 WAV files in playback order. Both inputs must have the same sample rate and channel count. Each output channel contains the samples from the first file followed by the samples from the second.
+
+```sh
+./example-build/portable_dsp_wav_gain --concatenate first.wav second.wav combined.wav
+./example-build/portable_dsp_wav_gain --describe-concatenation
+```
+
+```text
+first.wav      [0  …  4096]
+second.wav                  [0  …  5]
+combined.wav   [0  …  4096][4097 … 4102]
+```
+
+The response reports the two input frame counts and the total. The first frame of the second file begins at output frame 4097 in this example. Different sample rates or channel counts return `incompatible_waves`.
+
 ### Measure DC offset in a WAV
 
 DC offset is the signed mean amplitude for each channel. Use it to check how far a signal is shifted away from zero. For PCM16, the inspection divides the sum of the samples by the frame count and by 32768.

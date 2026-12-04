@@ -531,6 +531,24 @@ with wave.open("normalize-source.wav", "rb") as source, wave.open("rejoined.wav"
     assert source.readframes(source.getnframes()) == rejoined.readframes(rejoined.getnframes())
 ```
 
+<a id="append-one-wav-after-another"></a>
+### Añadir un WAV detrás de otro
+
+Concatena dos WAV PCM16 en orden de reproducción. Ambas entradas deben tener la misma frecuencia de muestreo y el mismo número de canales. En cada canal de salida, las muestras del primer archivo van seguidas de las del segundo.
+
+```sh
+./example-build/portable_dsp_wav_gain --concatenate first.wav second.wav combined.wav
+./example-build/portable_dsp_wav_gain --describe-concatenation
+```
+
+```text
+first.wav      [0  …  4096]
+second.wav                  [0  …  5]
+combined.wav   [0  …  4096][4097 … 4102]
+```
+
+La respuesta indica el número de fotogramas de cada entrada y el total. En este ejemplo, el segundo archivo empieza en el fotograma 4097 de la salida. Si las frecuencias de muestreo o los números de canales son distintos, se devuelve `incompatible_waves`.
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### Medir el desplazamiento de CC de un WAV
 

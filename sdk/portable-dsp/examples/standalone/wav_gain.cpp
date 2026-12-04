@@ -76,6 +76,7 @@ constexpr auto fade_operation = "fade";
 constexpr auto downmix_operation = "downmix";
 constexpr auto select_channel_operation = "selectChannel";
 constexpr auto join_stereo_operation = "joinStereo";
+constexpr auto concatenate_operation = "concatenate";
 constexpr auto dc_removal_operation = "removeDcOffset";
 constexpr auto trim_operation = "trim";
 constexpr auto frame_range_parameters =
@@ -154,6 +155,12 @@ void describe_stereo_join() {
               << R"(,"audio":{"container":"riff-wave","encoding":"pcm-s16le","channels":[1]})"
               << R"(,"outputAudio":{"container":"riff-wave","encoding":"pcm-s16le","channels":[2]},"parameters":{}})"
               << '\n';
+}
+
+void describe_concatenation() {
+    std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << concatenate_operation
+              << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
+              << ',' << audio_format << ",\"parameters\":{}}\n";
 }
 
 void describe_dc_removal() {
@@ -350,6 +357,16 @@ void write_exact(std::FILE* output, const Byte* bytes, std::size_t size) {
     if (std::fwrite(bytes, 1, size, output) != size) throw WaveError{"output_write", "Cannot write output WAVE."};
 }
 
+void copy_pcm(std::ifstream& input, std::FILE* output, std::size_t remaining) {
+    std::array<Byte, 4096 * 4> bytes{};
+    while (remaining > 0) {
+        const auto size = std::min(remaining, bytes.size());
+        read_exact(input, bytes.data(), size);
+        write_exact(output, bytes.data(), size);
+        remaining -= size;
+    }
+}
+
 void write_wave_header(std::FILE* output, const Wave& wave) {
     std::array<Byte, 44> header{};
     std::memcpy(header.data(), "RIFF", 4);
@@ -409,6 +426,10 @@ void process_pcm(Byte* bytes, std::size_t count, float* samples, WriteResult& re
 WriteResult render(std::ifstream& input, std::FILE* output, const Wave& wave, std::optional<float> gain,
                    FadeProcessor* fade) {
     write_wave_header(output, wave);
+    if (!gain && !fade) {
+        copy_pcm(input, output, wave.data_size);
+        return {};
+    }
     std::array<Byte, 4096 * 4> bytes{};
     std::array<float, 4096 * 2> samples{};
     WriteResult result;
@@ -416,12 +437,10 @@ WriteResult render(std::ifstream& input, std::FILE* output, const Wave& wave, st
     for (std::size_t remaining = wave.data_size; remaining > 0;) {
         const auto size = std::min(remaining, 4096 * frame_size);
         read_exact(input, bytes.data(), size);
-        if (gain || fade) {
-            process_pcm(bytes.data(), size / 2, samples.data(), result, [&](float* block) {
-                if (fade) return fade->process(block, size / frame_size, wave.channels);
-                return portable_dsp::process_gain(block, size / 2, *gain);
-            });
-        }
+        process_pcm(bytes.data(), size / 2, samples.data(), result, [&](float* block) {
+            if (fade) return fade->process(block, size / frame_size, wave.channels);
+            return portable_dsp::process_gain(block, size / 2, *gain);
+        });
         write_exact(output, bytes.data(), size);
         remaining -= size;
     }
@@ -583,6 +602,31 @@ void join_stereo(std::ifstream& left, std::ifstream& right, const std::filesyste
               << ",\"frames\":" << frames << "}\n";
 }
 
+void concatenate_waves(std::ifstream& first, std::ifstream& second, const std::filesystem::path& destination) {
+    const auto first_wave = inspect_wave(first);
+    const auto second_wave = inspect_wave(second);
+    if (first_wave.rate != second_wave.rate || first_wave.channels != second_wave.channels) {
+        throw WaveError{"incompatible_waves", "Both inputs need the same sample rate and channel count."};
+    }
+    const auto size = std::uint64_t{first_wave.data_size} + second_wave.data_size;
+    if (size > std::numeric_limits<std::uint32_t>::max() - 36) {
+        throw WaveError{"output_limit", "The concatenated output exceeds a RIFF WAVE header limit."};
+    }
+    const Wave combined{first_wave.channels, first_wave.rate, static_cast<std::uint32_t>(size)};
+    const auto frame_size = 2 * combined.channels;
+    const auto frames = write_new_wave(destination, [&](std::FILE* output) {
+        write_wave_header(output, combined);
+        copy_pcm(first, output, first_wave.data_size);
+        copy_pcm(second, output, second_wave.data_size);
+        return combined.data_size / frame_size;
+    });
+    std::cout.imbue(std::locale::classic());
+    std::cout << "{\"operation\":\"" << concatenate_operation << "\",\"resultVersion\":" << result_version
+              << ",\"sampleRateHz\":" << combined.rate << ",\"channels\":" << combined.channels
+              << ",\"frames\":" << frames << ",\"firstFrames\":" << first_wave.data_size / frame_size
+              << ",\"secondFrames\":" << second_wave.data_size / frame_size << "}\n";
+}
+
 void remove_dc_offset(std::ifstream& input, const Wave& wave, const std::filesystem::path& destination) {
     const auto frames = wave.data_size / (2 * wave.channels);
     std::array<std::int64_t, 2> source_sums{};
@@ -698,6 +742,8 @@ int wmain(int argc, wchar_t** argv) {
     constexpr auto describe_channel_selection_option = L"--describe-channel-selection";
     constexpr auto join_stereo_option = L"--join-stereo";
     constexpr auto describe_stereo_join_option = L"--describe-stereo-join";
+    constexpr auto concatenate_option = L"--concatenate";
+    constexpr auto describe_concatenation_option = L"--describe-concatenation";
     constexpr auto left_channel = L"left";
     constexpr auto right_channel = L"right";
     constexpr auto dc_removal_option = L"--remove-dc-offset";
@@ -725,6 +771,8 @@ int main(int argc, char** argv) {
     constexpr auto describe_channel_selection_option = "--describe-channel-selection";
     constexpr auto join_stereo_option = "--join-stereo";
     constexpr auto describe_stereo_join_option = "--describe-stereo-join";
+    constexpr auto concatenate_option = "--concatenate";
+    constexpr auto describe_concatenation_option = "--describe-concatenation";
     constexpr auto left_channel = "left";
     constexpr auto right_channel = "right";
     constexpr auto dc_removal_option = "--remove-dc-offset";
@@ -771,6 +819,10 @@ int main(int argc, char** argv) {
         describe_stereo_join();
         return 0;
     }
+    if (argc == 2 && std::basic_string_view<Char>(argv[1]) == describe_concatenation_option) {
+        describe_concatenation();
+        return 0;
+    }
     if (argc == 2 && std::basic_string_view<Char>(argv[1]) == describe_dc_removal_option) {
         describe_dc_removal();
         return 0;
@@ -786,6 +838,7 @@ int main(int argc, char** argv) {
     const bool downmix = argc > 1 && std::basic_string_view<Char>(argv[1]) == downmix_option;
     const bool select_channel = argc > 1 && std::basic_string_view<Char>(argv[1]) == select_channel_option;
     const bool join = argc > 1 && std::basic_string_view<Char>(argv[1]) == join_stereo_option;
+    const bool concatenate = argc > 1 && std::basic_string_view<Char>(argv[1]) == concatenate_option;
     const bool dc_removal = argc > 1 && std::basic_string_view<Char>(argv[1]) == dc_removal_option;
     const bool trim = argc > 1 && std::basic_string_view<Char>(argv[1]) == trim_option;
     const bool include_dc_offset = inspect && argc >= 4 && std::basic_string_view<Char>(argv[argc - 1]) == dc_offset_option;
@@ -793,8 +846,8 @@ int main(int argc, char** argv) {
     const bool windowed = inspect && end >= 5 && std::basic_string_view<Char>(argv[end - 2]) == window_option;
     const auto positional = end - (windowed ? 2 : 0);
     if ((inspect && positional != 3 && positional != 5) || ((extract || fade) && argc != 6) ||
-        ((normalize || trim || select_channel || join) && argc != 5) ||
-        (!inspect && !extract && !normalize && !fade && !trim && !select_channel && !join && argc != 4)) {
+        ((normalize || trim || select_channel || join || concatenate) && argc != 5) ||
+        (!inspect && !extract && !normalize && !fade && !trim && !select_channel && !join && !concatenate && argc != 4)) {
         report_error(json_errors, {"usage", "Usage: portable_dsp_wav_gain [--json-errors] INPUT.wav OUTPUT.wav LINEAR_GAIN\n"
                                              "       portable_dsp_wav_gain [--json-errors] --inspect INPUT.wav [START_FRAME FRAME_COUNT]\n"
                                              "            [--frames-per-window COUNT] [--include-dc-offset]\n"
@@ -804,12 +857,19 @@ int main(int argc, char** argv) {
                                              "       portable_dsp_wav_gain [--json-errors] --downmix INPUT.wav OUTPUT.wav\n"
                                              "       portable_dsp_wav_gain [--json-errors] --select-channel INPUT.wav OUTPUT.wav left|right\n"
                                              "       portable_dsp_wav_gain [--json-errors] --join-stereo LEFT.wav RIGHT.wav OUTPUT.wav\n"
+                                             "       portable_dsp_wav_gain [--json-errors] --concatenate FIRST.wav SECOND.wav OUTPUT.wav\n"
                                              "       portable_dsp_wav_gain [--json-errors] --remove-dc-offset INPUT.wav OUTPUT.wav\n"
                                              "       portable_dsp_wav_gain [--json-errors] --trim INPUT.wav OUTPUT.wav THRESHOLD\n"
-                                             "       portable_dsp_wav_gain --describe | --describe-inspection | --describe-extraction | --describe-normalization | --describe-fade | --describe-downmix | --describe-channel-selection | --describe-stereo-join | --describe-dc-removal | --describe-trim"});
+                                             "       portable_dsp_wav_gain --describe | --describe-inspection | --describe-extraction | --describe-normalization | --describe-fade | --describe-downmix | --describe-channel-selection | --describe-stereo-join | --describe-concatenation | --describe-dc-removal | --describe-trim"});
         return 2;
     }
     try {
+        if (concatenate) {
+            auto first = open_wave(argv[2]);
+            auto second = open_wave(argv[3]);
+            concatenate_waves(first, second, argv[4]);
+            return 0;
+        }
         if (join) {
             auto left = open_wave(argv[2]);
             auto right = open_wave(argv[3]);

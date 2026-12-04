@@ -1,4 +1,7 @@
 {
+  "Append one WAV after another": "Añadir un WAV detrás de otro",
+  "Concatenate two PCM16 WAV files in playback order. Both inputs must have the same sample rate and channel count. Each output channel contains the samples from the first file followed by the samples from the second.": "Concatena dos WAV PCM16 en orden de reproducción. Ambas entradas deben tener la misma frecuencia de muestreo y el mismo número de canales. En cada canal de salida, las muestras del primer archivo van seguidas de las del segundo.",
+  "The response reports the two input frame counts and the total. The first frame of the second file begins at output frame 4097 in this example. Different sample rates or channel counts return": "La respuesta indica el número de fotogramas de cada entrada y el total. En este ejemplo, el segundo archivo empieza en el fotograma 4097 de la salida. Si las frecuencias de muestreo o los números de canales son distintos, se devuelve",
   ". Initialize the local MCP connection and choose new names for the three output files.": ". Inicializa la conexión MCP local y elige nombres nuevos para los tres archivos de salida.",
   ". Use these to populate the matching left and right arguments of the join.": ". Usa esos datos para completar los argumentos izquierdo y derecho de la unión.",
   "After a successful join, check the channel count, sample width, sample rate, frame count and PCM samples.": "Una vez terminada la unión, comprueba el número de canales, el ancho de muestra, la frecuencia de muestreo, el número de fotogramas y las muestras PCM.",
