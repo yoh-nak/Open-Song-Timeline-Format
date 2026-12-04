@@ -177,6 +177,28 @@ python examples/c-api/portable_dsp_delay_wav.py --describe
 
 delayFrames 为正整数帧数。blockFrames 默认为 4096，includeTail 默认为 false。共享库路径在启动处理时指定，不属于请求模式。加载处理库时会检查 ABI 版本和延迟函数。
 
+<a id="run-the-wav-delay-as-a-local-mcp-tool"></a>
+#### 将 WAV 延迟作为本地 MCP 工具运行
+
+可选的 stdio 适配器公开相同的 WAV 延迟描述与处理功能。在 Python 3.12 环境中安装固定版本的 MCP 依赖，然后配置客户端，使用已安装的共享库及你控制的现有音频目录启动适配器。
+
+```sh
+python -m pip install --only-binary=:all: -r examples/standalone/requirements-mcp.txt
+python examples/c-api/portable_dsp_delay_wav_mcp.py ./c-abi-install/lib/libportable_dsp_c.so ./audio
+```
+
+将示例 delay-input.wav 放入该目录。请求工具时使用相对于配置目录的文件名。只传入普通 WAV 文件名，并选择新的输出名称。
+
+```json
+{"name":"portable_dsp_wav_delay","arguments":{"source":"delay-input.wav","destination":"delayed-with-tail.wav","delayFrames":2,"blockFrames":2,"includeTail":true}}
+```
+
+```json
+{"artifact":{"name":"delayed-with-tail.wav","mediaType":"audio/wav"},"audioResult":{"sampleRateHz":48000,"channels":2,"sourceFrames":3,"outputFrames":5,"delayFrames":2,"tailFrames":2}}
+```
+
+使用 artifact.name 在配置的目录中找到新 WAV。若输出已存在、名称无效或输入无法读取，适配器会返回结构化错误。
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## 为 WAV 文件应用增益
 

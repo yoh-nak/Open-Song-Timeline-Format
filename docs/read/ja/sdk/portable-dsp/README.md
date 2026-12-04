@@ -177,6 +177,28 @@ python examples/c-api/portable_dsp_delay_wav.py --describe
 
 delayFrames は正の整数フレーム数です。blockFrames の既定値は4096、includeTail の既定値は false です。共有ライブラリのパスは処理を起動する際に指定し、リクエストのスキーマには含まれません。処理開始時にABI版とディレイ関数を確認します。
 
+<a id="run-the-wav-delay-as-a-local-mcp-tool"></a>
+#### WAVディレイをローカルMCPツールとして実行する
+
+オプションのstdioアダプターが同じWAVディレイの機能記述と処理を公開します。Python 3.12の環境に指定版のMCP依存関係を入れ、インストール済みの共有ライブラリと自分で管理する既存の音声フォルダーを渡して、クライアントからアダプターを起動します。
+
+```sh
+python -m pip install --only-binary=:all: -r examples/standalone/requirements-mcp.txt
+python examples/c-api/portable_dsp_delay_wav_mcp.py ./c-abi-install/lib/libportable_dsp_c.so ./audio
+```
+
+例の delay-input.wav を音声フォルダーに置きます。ツールには設定したフォルダーを基準にWAVのファイル名だけを渡し、出力には未使用の名前を指定します。
+
+```json
+{"name":"portable_dsp_wav_delay","arguments":{"source":"delay-input.wav","destination":"delayed-with-tail.wav","delayFrames":2,"blockFrames":2,"includeTail":true}}
+```
+
+```json
+{"artifact":{"name":"delayed-with-tail.wav","mediaType":"audio/wav"},"audioResult":{"sampleRateHz":48000,"channels":2,"sourceFrames":3,"outputFrames":5,"delayFrames":2,"tailFrames":2}}
+```
+
+artifact.name を使って、設定した音声フォルダー内の新しいWAVを見つけます。出力先が既に存在する場合、名前が不正な場合、入力を読めない場合は構造化エラーを返します。
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## WAVファイルにゲインを適用する
 

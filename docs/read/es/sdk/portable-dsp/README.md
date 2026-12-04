@@ -177,6 +177,28 @@ python examples/c-api/portable_dsp_delay_wav.py --describe
 
 delayFrames es un número entero positivo de tramas. Los valores predeterminados son 4096 para blockFrames y false para includeTail. La ruta de la biblioteca compartida se indica al iniciar el procesamiento y queda fuera del esquema de solicitud. Al cargar la biblioteca se comprueban la versión de ABI y las funciones de retardo.
 
+<a id="run-the-wav-delay-as-a-local-mcp-tool"></a>
+#### Ejecutar el retardo WAV como herramienta MCP local
+
+El adaptador stdio opcional expone el mismo descriptor y procesamiento del retardo WAV. Instala las dependencias MCP fijadas en un entorno Python 3.12 y configura el cliente para iniciar el adaptador con la biblioteca compartida instalada y un directorio de audio existente que controles.
+
+```sh
+python -m pip install --only-binary=:all: -r examples/standalone/requirements-mcp.txt
+python examples/c-api/portable_dsp_delay_wav_mcp.py ./c-abi-install/lib/libportable_dsp_c.so ./audio
+```
+
+Coloca delay-input.wav en ese directorio. Solicita la herramienta con nombres de archivo relativos al directorio configurado. Usa nombres WAV simples y elige un destino nuevo.
+
+```json
+{"name":"portable_dsp_wav_delay","arguments":{"source":"delay-input.wav","destination":"delayed-with-tail.wav","delayFrames":2,"blockFrames":2,"includeTail":true}}
+```
+
+```json
+{"artifact":{"name":"delayed-with-tail.wav","mediaType":"audio/wav"},"audioResult":{"sampleRateHz":48000,"channels":2,"sourceFrames":3,"outputFrames":5,"delayFrames":2,"tailFrames":2}}
+```
+
+Usa artifact.name para encontrar el WAV nuevo en el directorio configurado. El adaptador devuelve un error estructurado si el destino existe, el nombre es inválido o la entrada no se puede leer.
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## Aplicar ganancia a un archivo WAV
 

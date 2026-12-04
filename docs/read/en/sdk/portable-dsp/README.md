@@ -169,6 +169,27 @@ python examples/c-api/portable_dsp_delay_wav.py --describe
 
 delayFrames is a positive whole-frame count. blockFrames defaults to 4096 and includeTail defaults to false. The shared library path is supplied when launching a render and is outside the request schema. Loading the library for processing checks the ABI version and the delay functions.
 
+#### Run the WAV delay as a local MCP tool
+
+The optional stdio adapter exposes the same WAV delay descriptor and renderer. Install the pinned MCP dependencies in a Python 3.12 environment, then configure the client to launch the adapter with the installed shared library and an existing directory you control for audio files.
+
+```sh
+python -m pip install --only-binary=:all: -r examples/standalone/requirements-mcp.txt
+python examples/c-api/portable_dsp_delay_wav_mcp.py ./c-abi-install/lib/libportable_dsp_c.so ./audio
+```
+
+Place the example delay-input.wav in that directory. Request the tool with file names relative to the configured directory. Use plain WAV names and choose a new destination.
+
+```json
+{"name":"portable_dsp_wav_delay","arguments":{"source":"delay-input.wav","destination":"delayed-with-tail.wav","delayFrames":2,"blockFrames":2,"includeTail":true}}
+```
+
+```json
+{"artifact":{"name":"delayed-with-tail.wav","mediaType":"audio/wav"},"audioResult":{"sampleRateHz":48000,"channels":2,"sourceFrames":3,"outputFrames":5,"delayFrames":2,"tailFrames":2}}
+```
+
+Use artifact.name to locate the new WAV in the configured directory. The adapter returns a structured error for an existing destination, an invalid name or unreadable input.
+
 ## Apply gain to a WAV file
 
 The standalone example build also produces `portable_dsp_wav_gain`. Pass a source WAV, an unused output path and a linear gain. A gain of `0.5` halves the sample amplitude.

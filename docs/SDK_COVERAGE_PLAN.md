@@ -405,6 +405,8 @@ CLI・ローカルJSON・stdio MCPのWAV検査では、指定範囲の左右PCM1
 
 外部クライアントはWAVディレイの機能記述から、必要なABI、入力の単位と既定値、成功時のフレーム集計を取得できる。Windowsでライブラリなしでの機能取得と実際の出力を確認した。 [WAVディレイの機能記述](../sdk/portable-dsp/README.md#discover-the-wav-delay-parameters)
 
+オプションのstdio MCPアダプターで、インストール済みCライブラリのPCM16 WAVディレイを音声フォルダー内のファイルに適用できる。Windowsで独立クライアントを使い、ツール発見、構造化出力、余韻、既存出力の保護を確認した。 [WAVディレイのローカルMCP](../sdk/portable-dsp/README.md#run-the-wav-delay-as-a-local-mcp-tool)
+
 Mid/Sideの最大絶対振幅も区間別に比較できる。Windowsの独立MCP試験と4言語の掲載例で、RMSとピークを同じリクエストで取得し、無音を含む区間で値が異なることを照合した。 [Mid/SideのピークとRMSの比較](../sdk/portable-dsp/README.md#compare-midside-peaks-and-rms-together)
 
 CLI・ローカルJSON・stdio MCPのWAV検査では、左右の和と差を半分にしたMid/SideのRMSも取得できる。Windowsで、丸め前の半刻み、フルスケール近傍、無音、空範囲、モノラルと範囲指定を検証した。 [Mid/Side RMS](../sdk/portable-dsp/README.md#measure-mid-and-side-rms-in-a-wav)

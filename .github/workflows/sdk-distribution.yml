@@ -121,6 +121,7 @@ jobs:
           python -m venv "$work/mcp"
           "$work/mcp/bin/python" -m pip install --only-binary=:all: -r "$work/consumer/requirements-mcp.txt"
           "$work/mcp/bin/python" -B "$work/consumer/test_wav_gain_mcp.py" "$work/consumer-build/portable_dsp_wav_gain"
+          "$work/mcp/bin/python" -B "$work/c-consumer/test_portable_dsp_delay_wav_mcp.py" "$work/c-abi-install/lib/libportable_dsp_c.so"
 
   distribution:
     strategy:

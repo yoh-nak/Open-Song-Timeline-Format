@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAVディレイをローカルMCPツールとして公開する
+
+developのb5c1ac84から、インストール済みのCディレイを使うオプションのstdio MCPアダプターを追加した。既存の機能記述とWAVレンダーを再利用する。Windowsの独立クライアントと4言語の掲載例で、ツールの発見、余韻を含むPCM、Unicodeを含む出力名、フォルダー外の名前の拒否、既存出力の保持を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#run-the-wav-delay-as-a-local-mcp-tool)
+
+次はUbuntuでMCPを確認し、ディレイが返す `artifact.name` と `audioResult.outputFrames` を、既存のWAV検査のMCPツールへ渡す独立例を追加する。Windowsでは既存のWAV検査CLIに同じ値を渡し、左右のピークがフレーム0から2へ移ることを確認した。外部AIクライアントとネットワーク経由の接続は未検証。正式リリースは保留。
+
 ## WAVディレイの引数と結果を機械可読にする
 
 developの823dbbfbから、独立PythonのWAVディレイに `--describe` を追加した。外部プログラムがCライブラリやWAVを開く前に、必要なABI、音声形式、引数とフレーム集計のJSONスキーマを取得できる。Windowsで独立WAV試験5件と4言語の掲載コマンドが通過し、機能記述の既定値と実際の出力の項目が一致した。 [4言語ガイド](../sdk/portable-dsp/README.md#discover-the-wav-delay-parameters)
