@@ -1,4 +1,6 @@
 {
+  "over MCP. Both input names and the output name must be in the configured audio directory.": "por MCP. Los nombres de ambas entradas y de la salida deben corresponder a archivos del directorio de audio configurado.",
+  "to read the input schema or send the following request to process two files.": "para consultar el esquema de entrada, o envía la siguiente solicitud para procesar dos archivos.",
   ". A stereo input returns": ". Una entrada estéreo devuelve",
   ". The command uses a new destination and returns": ". El comando usa un destino nuevo y devuelve",
   "Join two mono WAV files as stereo": "Combinar dos WAV mono en un archivo estéreo",

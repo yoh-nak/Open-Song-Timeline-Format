@@ -114,7 +114,7 @@ def output_schema(method, version, channels, max_windows=None, *, dc_offset_supp
         for name in offsets:
             result[name] = {"type": "array", "items": dc_offset}
         result["clippedSamples"] = {"type": "integer", "minimum": 0}
-    else:
+    elif method != "joinStereo":
         result["linearGain"] = {"type": "number", "minimum": 0}
         result["clippedSamples"] = {"type": "integer", "minimum": 0}
     if method == "normalize":
@@ -143,6 +143,7 @@ async def serve(executable, directory):
     for method, query in (("extract", "describe_extraction"), ("normalize", "describe_normalization"),
                           ("fade", "describe_fade"), ("downmix", "describe_downmix"),
                           ("selectChannel", "describe_channel_selection"),
+                          ("joinStereo", "describe_stereo_join"),
                           ("removeDcOffset", "describe_dc_removal"), ("trim", "describe_trim")):
         try:
             descriptions.append((method, execute(executable, directory, {"method": query})))

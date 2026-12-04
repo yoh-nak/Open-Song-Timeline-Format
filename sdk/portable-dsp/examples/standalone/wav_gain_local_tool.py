@@ -114,11 +114,12 @@ def describe_tool(descriptor, *, normalize=False):
     }
 
 
-def describe_wav_writer(descriptor, name, description, parameters):
-    properties = {
-        "source": {"type": "string", "description": "Name of an input WAV in the audio directory."},
-        "destination": {"type": "string", "description": "Unused name for the output WAV."},
-    } | parameters
+def describe_wav_writer(descriptor, name, description, parameters, *, sources=None):
+    if sources is None:
+        sources = {"source": "Name of an input WAV in the audio directory."}
+    properties = {key: {"type": "string", "description": label} for key, label in sources.items()}
+    properties["destination"] = {"type": "string", "description": "Unused name for the output WAV."}
+    properties.update(parameters)
     return {
         "toolVersion": 1,
         "name": name,
@@ -159,6 +160,18 @@ def describe_channel_selection(descriptor):
         descriptor, "portable_dsp_wav_select_channel",
         "Copy one channel of a stereo PCM16 WAV into a new mono WAV in the audio directory.",
         {"sourceChannel": {"type": "string", "enum": channel["enum"]}},
+    ) | {"outputAudio": descriptor["outputAudio"]}
+
+
+def describe_stereo_join(descriptor):
+    return describe_wav_writer(
+        descriptor, "portable_dsp_wav_join_stereo",
+        "Join two mono PCM16 WAV files of the same rate and length into a new stereo WAV in the audio directory.",
+        {},
+        sources={
+            "left": "Name of the mono WAV for the left channel.",
+            "right": "Name of the mono WAV for the right channel.",
+        },
     ) | {"outputAudio": descriptor["outputAudio"]}
 
 
@@ -233,6 +246,8 @@ def execute(executable, directory, request):
         return describe_downmix(discover(executable, "downmix"))
     if request == {"method": "describe_channel_selection"}:
         return describe_channel_selection(discover(executable, "selectChannel"))
+    if request == {"method": "describe_stereo_join"}:
+        return describe_stereo_join(discover(executable, "joinStereo"))
     if request == {"method": "describe_dc_removal"}:
         return describe_dc_removal(discover(executable, "removeDcOffset"))
     if request == {"method": "describe_trim"}:
@@ -243,7 +258,7 @@ def execute(executable, directory, request):
     if (not isinstance(request, dict) or request.keys() != {"method", "arguments"}
             or request["method"] not in (
                 "render", "inspect", "compare", "extract", "normalize", "fade", "downmix",
-                "selectChannel", "removeDcOffset", "trim",
+                "selectChannel", "joinStereo", "removeDcOffset", "trim",
             )
             or not isinstance(request["arguments"], dict)):
         raise ToolError("invalid_request")
@@ -279,7 +294,8 @@ def execute(executable, directory, request):
     method = request["method"]
     writers = {
         "extract": describe_extraction, "fade": describe_fade, "downmix": describe_downmix,
-        "selectChannel": describe_channel_selection, "removeDcOffset": describe_dc_removal, "trim": describe_trim,
+        "selectChannel": describe_channel_selection, "joinStereo": describe_stereo_join,
+        "removeDcOffset": describe_dc_removal, "trim": describe_trim,
     }
     if method in writers:
         descriptor = discover(executable, method)
@@ -308,10 +324,13 @@ def execute(executable, directory, request):
             if type(value) not in (int, float) or not limits["minimum"] <= value <= limits["maximum"]:
                 raise ToolError("invalid_threshold")
             selected.append(str(value))
-        source = source_path(directory, arguments["source"])
+        source_names = ("left", "right") if method == "joinStereo" else ("source",)
+        sources = [source_path(directory, arguments[name]) for name in source_names]
         destination = audio_path(directory, arguments["destination"])
-        command = {"selectChannel": "--select-channel", "removeDcOffset": "--remove-dc-offset"}.get(method, f"--{method}")
-        result = invoke_operation(executable, descriptor, command, source, destination, *selected)
+        command = {
+            "selectChannel": "--select-channel", "joinStereo": "--join-stereo", "removeDcOffset": "--remove-dc-offset",
+        }.get(method, f"--{method}")
+        result = invoke_operation(executable, descriptor, command, *sources, destination, *selected)
         return wav_artifact(arguments["destination"], result)
 
     normalize = request["method"] == "normalize"

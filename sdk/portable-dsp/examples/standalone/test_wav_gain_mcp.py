@@ -43,7 +43,7 @@ async def check_protocol(executable, directory):
             "portable_dsp_wav_gain", "portable_dsp_wav_inspect", "portable_dsp_wav_compare_peaks",
             "portable_dsp_wav_extract", "portable_dsp_wav_normalize", "portable_dsp_wav_fade",
             "portable_dsp_wav_downmix", "portable_dsp_wav_remove_dc_offset", "portable_dsp_wav_trim",
-            "portable_dsp_wav_select_channel",
+            "portable_dsp_wav_select_channel", "portable_dsp_wav_join_stereo",
         }
         gain_tool = tools["portable_dsp_wav_gain"]
         inspection = tools["portable_dsp_wav_inspect"]
@@ -303,7 +303,8 @@ async def check_protocol(executable, directory):
         await check_dc_removal(process, directory, tools["portable_dsp_wav_remove_dc_offset"], inspection)
         await check_trim(process, directory, tools["portable_dsp_wav_trim"], inspection)
         await check_trim_and_fade(process, directory, tools["portable_dsp_wav_trim"], fade)
-        await check_channel_selection(process, directory, tools["portable_dsp_wav_select_channel"], source)
+        mono_names = await check_channel_selection(process, directory, tools["portable_dsp_wav_select_channel"], source)
+        await check_stereo_join(process, directory, tools["portable_dsp_wav_join_stereo"], source, mono_names)
     finally:
         process.stdin.close()
         try:
@@ -563,6 +564,7 @@ async def check_channel_selection(process, directory, tool, source):
     }, 45)
     assert invalid["isError"] and invalid["structuredContent"] == {"errorVersion": 1, "code": "invalid_channel"}
     assert not (directory / "invalid-channel.wav").exists()
+    artifacts = {}
     for request_id, channel, name, samples, peak in (
         (46, "left", "左.wav", (16384, -16384, 0, 0), 0.5),
         (47, "right", "右.wav", (-32768, 0, 0, 0), 1),
@@ -574,6 +576,7 @@ async def check_channel_selection(process, directory, tool, source):
         payload = reply["structuredContent"]
         output_schema.validate(payload)
         assert payload["artifact"] == {"name": name, "mediaType": "audio/wav"}
+        artifacts[channel] = payload["artifact"]["name"]
         assert payload["audioResult"] == {
             "operation": "selectChannel", "resultVersion": 1, "sampleRateHz": 48000, "sourceChannels": 2,
             "channels": 1, "frames": 4, "sourceChannel": channel, "outputPeakLinear": peak,
@@ -582,6 +585,45 @@ async def check_channel_selection(process, directory, tool, source):
             assert audio.getparams()[:4] == (1, 2, 48000, 4)
             assert audio.readframes(4) == struct.pack("<4h", *samples)
     assert source.read_bytes() == original
+    return artifacts
+
+
+async def check_stereo_join(process, directory, tool, source, mono_names):
+    assert not tool["annotations"]["readOnlyHint"] and not tool["annotations"]["destructiveHint"]
+    input_schema = Draft202012Validator(tool["inputSchema"])
+    output_schema = Draft202012Validator(tool["outputSchema"])
+    input_schema.check_schema(input_schema.schema)
+    output_schema.check_schema(output_schema.schema)
+    arguments = mono_names | {"destination": "再結合.wav"}
+    input_schema.validate(arguments)
+    originals = {name: (directory / name).read_bytes() for name in mono_names.values()}
+    short = directory / "短い.wav"
+    with wave.open(str(short), "wb") as audio:
+        audio.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(struct.pack("<h", 1))
+    denied = await exchange(process, "tools/call", {
+        "name": tool["name"], "arguments": arguments | {"right": short.name},
+    }, 48)
+    assert denied["isError"] and denied["structuredContent"] == {"errorVersion": 1, "code": "incompatible_waves"}
+    assert not (directory / arguments["destination"]).exists()
+    call = {"name": tool["name"], "arguments": arguments}
+    result = await exchange(process, "tools/call", call, 49)
+    assert not result.get("isError")
+    payload = result["structuredContent"]
+    output_schema.validate(payload)
+    assert payload["artifact"] == {"name": "再結合.wav", "mediaType": "audio/wav"}
+    assert payload["audioResult"] == {
+        "operation": "joinStereo", "resultVersion": 1, "sampleRateHz": 48000, "channels": 2, "frames": 4,
+    }
+    output = directory / payload["artifact"]["name"]
+    with wave.open(str(output), "rb") as actual, wave.open(str(source), "rb") as original:
+        assert actual.getparams()[:4] == original.getparams()[:4] == (2, 2, 48000, 4)
+        assert actual.readframes(4) == original.readframes(4)
+    output_bytes = output.read_bytes()
+    denied = await exchange(process, "tools/call", call, 50)
+    assert denied["isError"] and denied["structuredContent"] == {"errorVersion": 1, "code": "output_open"}
+    assert output.read_bytes() == output_bytes
+    assert all((directory / name).read_bytes() == data for name, data in originals.items())
 
 
 if __name__ == "__main__":

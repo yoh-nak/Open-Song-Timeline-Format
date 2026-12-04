@@ -47,6 +47,7 @@ def discover(tool, operation="gain"):
         "fade": ("--json-errors", "--describe-fade"),
         "downmix": ("--json-errors", "--describe-downmix"),
         "selectChannel": ("--json-errors", "--describe-channel-selection"),
+        "joinStereo": ("--json-errors", "--describe-stereo-join"),
         "removeDcOffset": ("--json-errors", "--describe-dc-removal"),
         "trim": ("--json-errors", "--describe-trim"),
     }

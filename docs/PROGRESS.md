@@ -2,11 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローカルJSONとMCPでモノラルWAV 2本をステレオに組み立てる
+
+developのd33374d0から、ローカルJSONの `describe_stereo_join` と `joinStereo`、MCPの `portable_dsp_wav_join_stereo` を追加した。Windowsの独立CTestとMCPのstdio試験では、どちらの入力も指定した音声フォルダー内に収まること、不一致と上書きを拒否することを確認した。左右を取り出して再結合すると元のステレオPCMと一致した。4言語のガイドに呼び出し例を追加し、左右配置の図を引き継いだ。 [ステレオの組み立て](../sdk/portable-dsp/README.md#join-two-mono-wav-files-as-stereo)
+
+次はUbuntuでアダプターを確認し、左右の取り出しから再結合までを再現できる手順をガイドに追加する。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントとの接続は未検証。正式リリースは保留。
+
 ## 独立CLIでモノラルWAV 2本をステレオに組み立てる
 
 developの245a1b80から、`--join-stereo` と `--describe-stereo-join` を追加した。同じサンプルレートとフレーム数のモノラルPCM16 WAV 2本を受け取り、1本目を左、2本目を右に配置して新規ファイルに書き出す。 [4言語ガイド](../sdk/portable-dsp/README.md#join-two-mono-wav-files-as-stereo)
 
-Windowsで4,103フレームの参照PCM `b769647e02fa4116cda37034df15472fea11d3feb4769a7f80ccc82361672cbb` と一致した。サンプルレートと長さの不一致、RIFFヘッダー上限、上書きの拒否も照合した。独立CTest 2件、既存MCP試験、4言語ガイド生成が通過した。次はUbuntuで確認し、ローカルJSONとMCPに2本の入力を渡す対応を追加する。正式リリースは保留。
+Windowsで4,103フレームの参照PCM `b769647e02fa4116cda37034df15472fea11d3feb4769a7f80ccc82361672cbb` と一致した。サンプルレートと長さの不一致、RIFFヘッダー上限、上書きの拒否も照合した。独立CTest 2件、既存MCP試験、4言語ガイド生成が通過し、d33374d0のUbuntu CIでも `portable-dsp-standalone` が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47279204269/job/144860367378)
 
 ## ローカルJSONとMCPでステレオWAVの片側を取り出す
 

@@ -319,6 +319,24 @@ def check_local_tool(tool, root, descriptor):
     request({"method": "selectChannel", "arguments": arguments}, "output_open")
     assert stereo.read_bytes() == stereo_bytes and not (root / "outside.wav").exists()
 
+    join = request({"method": "describe_stereo_join"})
+    assert join["inputSchema"]["required"] == ["left", "right", "destination"]
+    assert join["audio"]["channels"] == [1] and join["outputAudio"]["channels"] == [2]
+    arguments = {"left": mixed_path.name, "right": "右.wav", "destination": "結合.wav"}
+    for name in ("left", "right"):
+        request({"method": "joinStereo", "arguments": arguments | {name: "../outside.wav"}}, "invalid_audio_name")
+    request({"method": "joinStereo", "arguments": arguments | {"right": "limits.wav"}}, "incompatible_waves")
+    assert not (audio / "結合.wav").exists()
+    joined = request({"method": "joinStereo", "arguments": arguments})
+    assert joined["artifact"] == {"name": "結合.wav", "mediaType": "audio/wav"}
+    assert joined["audioResult"] == {
+        "operation": "joinStereo", "resultVersion": 1, "sampleRateHz": 48000, "channels": 2, "frames": 2,
+    }
+    with wave.open(str(audio / "結合.wav"), "rb") as stream:
+        assert stream.getparams()[:4] == (2, 2, 48000, 2)
+        assert stream.readframes(2) == struct.pack("<4h", 2001, 2001, 0, 10000)
+    request({"method": "joinStereo", "arguments": arguments}, "output_open")
+
     correction = request({"method": "describe_dc_removal"})
     assert correction["inputSchema"]["required"] == ["source", "destination"]
     assert correction["audio"]["channels"] == [1, 2]

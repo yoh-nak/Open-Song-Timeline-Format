@@ -474,6 +474,14 @@ stereo.wav    (8192, -4096)   (-8192, 1024)
 
 The command returns the output sample rate, channel count and frame count. Different input rates or frame counts return `incompatible_waves`. A stereo input returns `unsupported_wave`. The command uses a new destination and returns `output_limit` if the stereo result exceeds a RIFF header limit.
 
+For the local JSON adapter, send `describe_stereo_join` to read the input schema or send the following request to process two files.
+
+```json
+{"method":"joinStereo","arguments":{"left":"left.wav","right":"right.wav","destination":"stereo.wav"}}
+```
+
+Pass the same arguments to `portable_dsp_wav_join_stereo` over MCP. Both input names and the output name must be in the configured audio directory.
+
 ### Measure DC offset in a WAV
 
 DC offset is the signed mean amplitude for each channel. Use it to check how far a signal is shifted away from zero. For PCM16, the inspection divides the sum of the samples by the frame count and by 32768.

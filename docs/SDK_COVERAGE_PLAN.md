@@ -425,7 +425,7 @@ A DAW can check a replacement recording before attaching it to a song. Select on
 
 独立CLIはステレオPCM16 WAVの左または右を選んでモノラルWAVを生成できる。WindowsとUbuntuで参照PCM、空入力、上書き拒否を照合した。ローカルJSONとMCPでも利用でき、両OSで左右の出力を確認した。 [片側チャンネルの書き出し](../sdk/portable-dsp/README.md#export-one-channel-of-a-stereo-wav)
 
-独立CLIはサンプルレートと長さのそろったモノラルPCM16 WAVをステレオに組み立てられる。Windowsで左右の順序、参照PCM、不一致と上書きの拒否を照合した。 [ステレオの組み立て](../sdk/portable-dsp/README.md#join-two-mono-wav-files-as-stereo)
+独立CLIはサンプルレートと長さのそろったモノラルPCM16 WAVをステレオに組み立てられる。WindowsとUbuntuで左右の順序、参照PCM、不一致と上書きの拒否を照合した。ローカルJSONとMCPでも利用でき、Windowsで左右の取り出しと再結合のPCM一致を確認した。 [ステレオの組み立て](../sdk/portable-dsp/README.md#join-two-mono-wav-files-as-stereo)
 
 MCPではWAVの解析とゲインの成功結果に出力スキーマが付く。Windowsの独立クライアントで処理結果との一致を確認した。
 

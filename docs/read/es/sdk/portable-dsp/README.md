@@ -494,6 +494,14 @@ stereo.wav    (8192, -4096)   (-8192, 1024)
 
 El comando devuelve la frecuencia de muestreo, el número de canales y el número de fotogramas. Si las entradas tienen frecuencias de muestreo o longitudes distintas, devuelve `incompatible_waves`. Una entrada estéreo devuelve `unsupported_wave`. El comando usa un destino nuevo y devuelve `output_limit` si el resultado estéreo excede un límite del encabezado RIFF.
 
+En el adaptador JSON local, envía `describe_stereo_join` para consultar el esquema de entrada, o envía la siguiente solicitud para procesar dos archivos.
+
+```json
+{"method":"joinStereo","arguments":{"left":"left.wav","right":"right.wav","destination":"stereo.wav"}}
+```
+
+Pasa los mismos argumentos a `portable_dsp_wav_join_stereo` por MCP. Los nombres de ambas entradas y de la salida deben corresponder a archivos del directorio de audio configurado.
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### Medir el desplazamiento de CC de un WAV
 

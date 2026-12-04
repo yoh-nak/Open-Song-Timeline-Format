@@ -494,6 +494,14 @@ stereo.wav    (8192, -4096)   (-8192, 1024)
 
 出力のサンプルレート、チャンネル数、フレーム数を返します。入力のサンプルレートまたはフレーム数が異なる場合は `incompatible_waves`を返します。ステレオのWAVを入力した場合は `unsupported_wave`を返します。出力先には未使用のファイル名を指定します。ステレオ出力がRIFFヘッダーの上限を超える場合は `output_limit` を返します。
 
+ローカルJSONアダプターには `describe_stereo_join` を送ると入力スキーマを取得できます。2本を結合するには、以下のリクエストを送ります。
+
+```json
+{"method":"joinStereo","arguments":{"left":"left.wav","right":"right.wav","destination":"stereo.wav"}}
+```
+
+MCPでも同じ引数を `portable_dsp_wav_join_stereo` に渡します。2つの入力と出力は、設定した音声フォルダー内のファイル名で指定します。
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### WAVのDCオフセットを測る
 

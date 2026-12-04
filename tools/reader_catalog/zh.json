@@ -1,4 +1,6 @@
 {
+  "over MCP. Both input names and the output name must be in the configured audio directory.": "。两个输入和输出都必须使用所配置音频目录内的文件名。",
+  "to read the input schema or send the following request to process two files.": "可查看输入架构，也可以发送以下请求来处理两个文件。",
   ". A stereo input returns": "。若输入为立体声，则返回",
   ". The command uses a new destination and returns": "。该命令使用新的输出文件名，并在立体声输出超出 RIFF 文件头限制时返回",
   "Join two mono WAV files as stereo": "将两个单声道 WAV 合并为立体声",

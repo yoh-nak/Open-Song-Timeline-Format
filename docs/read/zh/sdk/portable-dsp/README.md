@@ -494,6 +494,14 @@ stereo.wav    (8192, -4096)   (-8192, 1024)
 
 命令返回输出的采样率、声道数和帧数。若输入采样率或帧数不同，则返回 `incompatible_waves`。若输入为立体声，则返回 `unsupported_wave`。该命令使用新的输出文件名，并在立体声输出超出 RIFF 文件头限制时返回 `output_limit` 。
 
+对于本地 JSON 适配器，发送 `describe_stereo_join` 可查看输入架构，也可以发送以下请求来处理两个文件。
+
+```json
+{"method":"joinStereo","arguments":{"left":"left.wav","right":"right.wav","destination":"stereo.wav"}}
+```
+
+通过 MCP 将相同的参数传给 `portable_dsp_wav_join_stereo` 。两个输入和输出都必须使用所配置音频目录内的文件名。
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### 测量 WAV 的直流偏移
 
