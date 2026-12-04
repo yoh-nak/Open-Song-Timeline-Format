@@ -6,7 +6,7 @@
 
 developの9842588cから、CLIの `--include-window-rms` とローカルJSON・stdio MCPの `includeWindowRms` を追加した。モノラル・ステレオとも、各区間でファイルのチャンネル順にRMSを返す。Windowsで途中開始、短い最終区間、空範囲の独立参照に一致し、独立CTest 2件、MCP試験、4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-per-channel-rms-across-successive-windows)
 
-偏りのある区間の補正を含む9842588cのUbuntu CIは通過した。次は区間別RMSのUbuntu CIを確認し、ピークの高い短音とRMSの高い持続音を区別して切り出すMCP例を検証する。正式リリースは保留。 [DC補正のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47307773870/job/144955063409)
+区間別RMSを含むdevelopの5b6f0fdfでUbuntu CIが通過した。次は `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` で、ピークの高い短音とRMSの高い持続音を区別して切り出す例を検証する。WindowsのローカルJSONで、ピーク最大の区間はフレーム0、RMS最大の区間はフレーム3から始まることを確認し、持続音側を切り出した。参照は `artifacts/wav-gain-1796352668/wav-channel-rms-excerpt-haky86vt/reference.json`。外部AIクライアントとの接続は未検証。正式リリースは保留。 [区間別RMSのUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47308340826/job/144956977599)
 
 ## 偏りのある区間だけを補正する
 
