@@ -340,6 +340,23 @@ python examples/c-api/portable_dsp_low_pass_wav.py --describe
 
 将示例输入放入服务器的音频目录。结果包含输出文件名及其帧数。
 
+<a id="measure-peak-and-rms-changes-after-a-low-pass"></a>
+#### 测量低通滤波后的峰值和 RMS 变化
+
+为双会话 MCP 客户端指定 --cutoff-hz，即可滤波并比较两个文件中相同的帧范围。客户端将输出 WAV 文件名传给现有的峰值和 RMS 工具，并使用指定的检查窗口大小。
+
+```sh
+python examples/c-api/portable_dsp_delay_inspect_mcp.py ./c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py ./example-build/portable_dsp_wav_gain ./audio filter-input.wav measured-filter.wav --cutoff-hz 12000 --frames-per-window 2
+```
+
+示例返回生成文件的信息和比较对象。下表为保留六位小数的左声道测量值，右声道全程静音。
+
+```text
+File frames    Peak before    Peak after    RMS before    RMS after
+0–1            0.999969       0.732025      0.707085      0.535878
+2              1.000000       0.679504      1.000000      0.679504
+```
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## 为 WAV 文件应用增益
 

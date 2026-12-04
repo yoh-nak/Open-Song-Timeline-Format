@@ -1,4 +1,7 @@
 {
+  "Measure peak and RMS changes after a low-pass": "ローパス前後のピークとRMSの変化を測る",
+  "Use the two-session MCP client with --cutoff-hz to filter and compare the same frame range in both files. It passes the output WAV name to the existing peak and RMS tool and uses the requested inspection window size.": "2つのセッションを使うMCPクライアントに --cutoff-hz を指定すると、ローパスを処理して両ファイルの同じ範囲を比較します。生成WAVの名前を既存のピーク・RMSツールに渡し、指定した幅で区間を検査します。",
+  "The example returns the rendered artifact and a comparison object. The following left-channel measurements are rounded to six decimal places. The right channel is silent throughout.": "この例は、出力ファイルの情報と比較結果を返します。下は左チャンネルの測定値を小数点以下6桁に丸めたものです。右チャンネルは全区間で無音です。",
   "Discover and apply the WAV low-pass over MCP": "MCPでWAVローパスを発見して使う",
   "Use --describe to read the PCM16 low-pass request and output schemas without opening a WAV. cutoffHz is required and must be below half the source sample rate when processing.": "--describe を使うと、WAVを開かずにPCM16ローパスのリクエストと出力のスキーマを取得できます。cutoffHz は必須で、処理時には入力のサンプルレートの半分未満にします。",
   "Use the same local MCP server as the delay example. It lists portable_dsp_wav_low_pass when the configured library has the C low-pass functions. A library that supports the delay still lists portable_dsp_wav_delay.": "ディレイの例と同じローカルMCPサーバーを使います。指定したライブラリにCのローパス関数がある場合は portable_dsp_wav_low_pass が一覧に出ます。ディレイ対応のライブラリでは portable_dsp_wav_delay を使えます。",

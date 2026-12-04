@@ -340,6 +340,23 @@ Usa el mismo servidor MCP local que en el ejemplo de retardo. Enumera portable_d
 
 Coloca el WAV del ejemplo en el directorio de audio del servidor. El resultado indica el nombre del archivo de salida y sus recuentos de tramas.
 
+<a id="measure-peak-and-rms-changes-after-a-low-pass"></a>
+#### Medir los cambios de pico y RMS tras el filtro paso bajo
+
+Usa el cliente MCP de dos sesiones con --cutoff-hz para filtrar y comparar el mismo intervalo de tramas en ambos archivos. Pasa el nombre del WAV generado a la herramienta existente de picos y RMS y aplica el tamaño de ventana solicitado.
+
+```sh
+python examples/c-api/portable_dsp_delay_inspect_mcp.py ./c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py ./example-build/portable_dsp_wav_gain ./audio filter-input.wav measured-filter.wav --cutoff-hz 12000 --frames-per-window 2
+```
+
+El ejemplo devuelve el artefacto renderizado y un objeto de comparación. Las siguientes mediciones del canal izquierdo están redondeadas a seis decimales. El canal derecho permanece en silencio.
+
+```text
+File frames    Peak before    Peak after    RMS before    RMS after
+0–1            0.999969       0.732025      0.707085      0.535878
+2              1.000000       0.679504      1.000000      0.679504
+```
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## Aplicar ganancia a un archivo WAV
 

@@ -1,4 +1,7 @@
 {
+  "Measure peak and RMS changes after a low-pass": "测量低通滤波后的峰值和 RMS 变化",
+  "Use the two-session MCP client with --cutoff-hz to filter and compare the same frame range in both files. It passes the output WAV name to the existing peak and RMS tool and uses the requested inspection window size.": "为双会话 MCP 客户端指定 --cutoff-hz，即可滤波并比较两个文件中相同的帧范围。客户端将输出 WAV 文件名传给现有的峰值和 RMS 工具，并使用指定的检查窗口大小。",
+  "The example returns the rendered artifact and a comparison object. The following left-channel measurements are rounded to six decimal places. The right channel is silent throughout.": "示例返回生成文件的信息和比较对象。下表为保留六位小数的左声道测量值，右声道全程静音。",
   "Discover and apply the WAV low-pass over MCP": "通过 MCP 发现并应用 WAV 低通滤波",
   "Use --describe to read the PCM16 low-pass request and output schemas without opening a WAV. cutoffHz is required and must be below half the source sample rate when processing.": "使用 --describe 可在不打开 WAV 的情况下获取 PCM16 低通的请求和输出模式。cutoffHz 为必填项，处理时必须小于源文件采样率的一半。",
   "Use the same local MCP server as the delay example. It lists portable_dsp_wav_low_pass when the configured library has the C low-pass functions. A library that supports the delay still lists portable_dsp_wav_delay.": "沿用延迟示例中的本地 MCP 服务器。如果配置的库具备 C 低通函数，则会列出 portable_dsp_wav_low_pass。支持延迟的库仍会列出 portable_dsp_wav_delay。",

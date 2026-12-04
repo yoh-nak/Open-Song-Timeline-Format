@@ -320,6 +320,22 @@ Use the same local MCP server as the delay example. It lists portable_dsp_wav_lo
 
 Put the example input in the server's audio directory. The result gives the output file name and its frame counts.
 
+#### Measure peak and RMS changes after a low-pass
+
+Use the two-session MCP client with --cutoff-hz to filter and compare the same frame range in both files. It passes the output WAV name to the existing peak and RMS tool and uses the requested inspection window size.
+
+```sh
+python examples/c-api/portable_dsp_delay_inspect_mcp.py ./c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py ./example-build/portable_dsp_wav_gain ./audio filter-input.wav measured-filter.wav --cutoff-hz 12000 --frames-per-window 2
+```
+
+The example returns the rendered artifact and a comparison object. The following left-channel measurements are rounded to six decimal places. The right channel is silent throughout.
+
+```text
+File frames    Peak before    Peak after    RMS before    RMS after
+0–1            0.999969       0.732025      0.707085      0.535878
+2              1.000000       0.679504      1.000000      0.679504
+```
+
 ## Apply gain to a WAV file
 
 The standalone example build also produces `portable_dsp_wav_gain`. Pass a source WAV, an unused output path and a linear gain. A gain of `0.5` halves the sample amplitude.

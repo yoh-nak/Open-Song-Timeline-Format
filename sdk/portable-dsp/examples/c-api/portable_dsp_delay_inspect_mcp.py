@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: MIT
-"""Render an offline delay over MCP and inspect both WAVs over a second connection."""
+"""Render a WAV over MCP and inspect both WAVs over a second connection."""
 
 import argparse
 import asyncio
-from contextlib import AsyncExitStack
+from contextlib import AsyncExitStack, asynccontextmanager
 import json
 from pathlib import Path
 import sys
@@ -41,12 +41,18 @@ async def peak_frames(session, name, frames):
     return window["peakFrames"]
 
 
-async def delay_and_inspect(library, inspect_adapter, wav_tool, directory, *, source, destination, delay_frames):
-    delay_adapter = Path(__file__).with_name("portable_dsp_delay_wav_mcp.py")
+@asynccontextmanager
+async def open_tools(library, inspect_adapter, wav_tool, directory):
+    processor_adapter = Path(__file__).with_name("portable_dsp_delay_wav_mcp.py")
     async with AsyncExitStack() as stack:
-        delay = await connect(stack, delay_adapter, library, directory)
+        processor = await connect(stack, processor_adapter, library, directory)
         inspection = await connect(stack, inspect_adapter, wav_tool, directory)
-        rendered = await call(delay, "portable_dsp_wav_delay", {
+        yield processor, inspection
+
+
+async def delay_and_inspect(library, inspect_adapter, wav_tool, directory, *, source, destination, delay_frames):
+    async with open_tools(library, inspect_adapter, wav_tool, directory) as (processor, inspection):
+        rendered = await call(processor, "portable_dsp_wav_delay", {
             "source": source, "destination": destination, "delayFrames": delay_frames, "includeTail": True,
         })
         audio = rendered["audioResult"]
@@ -62,6 +68,20 @@ async def delay_and_inspect(library, inspect_adapter, wav_tool, directory, *, so
     }
 
 
+async def low_pass_and_compare(library, inspect_adapter, wav_tool, directory, *, source, destination,
+                               cutoff_hz, frames_per_window):
+    async with open_tools(library, inspect_adapter, wav_tool, directory) as (processor, inspection):
+        rendered = await call(processor, "portable_dsp_wav_low_pass", {
+            "source": source, "destination": destination, "cutoffHz": cutoff_hz,
+        })
+        comparison = await call(inspection, "portable_dsp_wav_compare_peaks", {
+            "before": source, "after": rendered["artifact"]["name"], "startFrame": 0,
+            "frameCount": rendered["audioResult"]["outputFrames"],
+            "framesPerWindow": frames_per_window, "includeWindowRms": True,
+        })
+    return rendered | {"comparison": comparison}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("library", type=Path)
@@ -70,13 +90,21 @@ def main():
     parser.add_argument("audio_directory", type=Path)
     parser.add_argument("source")
     parser.add_argument("destination")
-    parser.add_argument("--delay-frames", type=int, required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--delay-frames", type=int)
+    mode.add_argument("--cutoff-hz", type=float)
+    parser.add_argument("--frames-per-window", type=int, default=4096, help="Window size for low-pass comparison")
     options = parser.parse_args()
-    result = asyncio.run(delay_and_inspect(
-        options.library, options.inspect_adapter, options.wav_tool, options.audio_directory,
-        source=options.source, destination=options.destination, delay_frames=options.delay_frames,
-    ))
-    print(json.dumps(result))
+    backend = (options.library, options.inspect_adapter, options.wav_tool, options.audio_directory)
+    files = {"source": options.source, "destination": options.destination}
+    if options.delay_frames is not None:
+        operation = delay_and_inspect(*backend, **files, delay_frames=options.delay_frames)
+    else:
+        if options.frames_per_window <= 0:
+            parser.error("--frames-per-window must be positive")
+        operation = low_pass_and_compare(*backend, **files, cutoff_hz=options.cutoff_hz,
+                                         frames_per_window=options.frames_per_window)
+    print(json.dumps(asyncio.run(operation)))
 
 
 if __name__ == "__main__":

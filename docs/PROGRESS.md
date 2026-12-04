@@ -2,17 +2,23 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローパスの出力をMCPの区間比較に渡す
+
+developのde4da719から、既存の2接続MCPクライアントにローパス処理とピーク・RMS比較をつなぐ例を追加した。Windowsの独立試験と4言語の掲載例で、全3フレームを幅2で比較し、左ピークが `[32767,32768]/32768` から `[23987,22266]/32768` に変わることと、各区間のRMSを照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-peak-and-rms-changes-after-a-low-pass)
+
+次はUbuntuで連携を確認し、`sdk/portable-dsp/` に正規化係数を受け取る2次フィルターを追加する。5.4の `docs/PORTABLE_DSP.md` §9.1で係数と演算順を確認した。独立計算では `b0=0.25, b1=0.5, b2=0.25, a1=-0.5, a2=0.25` のインパルス応答が `[0.25,0.625,0.5,0.09375,-0.078125,-0.0625]` になった。正式リリースは保留。
+
 ## WAVのローパス処理をローカルMCPで公開する
 
 developの4c2222d8から、PCM16ローパスの機能記述を追加し、対応するC関数のあるライブラリを指定すると既存のローカルMCPから使えるようにした。WindowsでWAV試験10件、独立MCP試験、4言語の掲載例を実行した。ローパスの発見、出力PCM、ナイキスト周波数での拒否、ディレイのみを提供する従来のDLLでの起動と処理を確認した。 [4言語ガイド](../sdk/portable-dsp/README.md#discover-and-apply-the-wav-low-pass-over-mcp)
 
-次はUbuntuで確認し、`sdk/portable-dsp/examples/c-api/portable_dsp_delay_inspect_mcp.py` にローパスの連携例を追加する。出力ファイルを既存のWAV区間比較に渡し、処理前後のピークとRMSを取得する。Windowsの既存CLIでは、掲載例の左ピークが区間順に `[32767,32768]/32768` から `[23987,22266]/32768` になることを確認した。正式リリースは保留。
+developのde4da719で、UbuntuのローカルMCP試験が通過した。 [UbuntuのMCP検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47427886918/job/145373086330)
 
 ## PCM16 WAVを小さなブロックでローパス処理する
 
 developのd9ca1ebdから、インストール済みのCライブラリを使い、PCM16 WAVをローパス処理して新しいWAVに書き出すPython例を追加した。ディレイとWAV入出力を共有する。WindowsでローパスWAV試験4件、ディレイWAV試験5件、MCP連携、4言語の掲載例が通過した。1・2・3フレームのどの区切り方でも出力PCMが一致し、端数が半分の場合の丸めも照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-wav)
 
-次はUbuntuでWAV処理を確認する。続けて `sdk/portable-dsp/examples/c-api/portable_dsp_low_pass_wav.py` の機能記述を追加し、対応するC関数がある場合にローカルMCPで見つけて呼び出せるようにする。既存のディレイのみを提供するライブラリでも起動できることを検証する。正式リリースは保留。
+developの4c2222d8で、Ubuntuのインストール済みライブラリを使うPCM16ローパス試験が通過した。 [UbuntuのWAV検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47427110476/job/145370403418)
 
 ## Pythonから1次ローパスを呼び出す
 

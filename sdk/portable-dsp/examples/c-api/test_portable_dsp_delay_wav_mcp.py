@@ -4,6 +4,7 @@
 import argparse
 import asyncio
 import json
+import math
 from pathlib import Path
 import struct
 import subprocess
@@ -104,7 +105,7 @@ async def check(library, directory, *, delay_only):
         assert server.returncode == 0, errors.decode(errors="replace")
 
 
-def check_chain(library, inspect_adapter, wav_tool, directory):
+def check_chain(library, inspect_adapter, wav_tool, directory, *, delay_only):
     script = Path(__file__).with_name("portable_dsp_delay_inspect_mcp.py")
     command = [sys.executable, script, library, inspect_adapter, wav_tool, directory]
     report = json.loads(subprocess.check_output([*command, "source.wav", "連携.wav", "--delay-frames", "2"], timeout=30))
@@ -123,6 +124,27 @@ def check_chain(library, inspect_adapter, wav_tool, directory):
     assert empty["audioResult"]["outputFrames"] == 0
     assert empty["sourcePeakFrames"] == empty["outputPeakFrames"] == empty["peakFrameDelta"] == [None]
 
+    if not delay_only:
+        source = directory / "filter-input.wav"
+        with wave.open(str(source), "wb") as audio:
+            audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+            audio.writeframes(struct.pack("=6h", 32767, 0, 0, 0, -32768, 0))
+        original = source.read_bytes()
+        filtered = json.loads(subprocess.check_output([
+            *command, source.name, "filter-out.wav", "--cutoff-hz", "12000", "--frames-per-window", "2",
+        ], timeout=30))
+        assert filtered["artifact"]["name"] == "filter-out.wav"
+        assert filtered["audioResult"]["outputFrames"] == 3
+        first, tail = filtered["comparison"]["windows"]
+        assert (first["startFrame"], first["frames"], tail["startFrame"], tail["frames"]) == (0, 2, 2, 1)
+        assert first["beforePeakLinear"] == [32767 / 32768, 0] and tail["beforePeakLinear"] == [1, 0]
+        assert first["afterPeakLinear"] == [23987 / 32768, 0] and tail["afterPeakLinear"] == [22266 / 32768, 0]
+        expected_rms = math.sqrt((23987 ** 2 + 6427 ** 2) / 2) / 32768
+        assert math.isclose(first["afterRmsLinear"][0], expected_rms, rel_tol=1e-15)
+        assert math.isclose(first["rmsDeltaLinear"][0], expected_rms - 32767 / (32768 * math.sqrt(2)), rel_tol=1e-15)
+        assert tail["rmsDeltaLinear"] == [22266 / 32768 - 1, 0]
+        assert source.read_bytes() == original
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
@@ -139,4 +161,4 @@ if __name__ == "__main__":
         asyncio.run(check(library, directory, delay_only=options.delay_only))
         if options.inspect_adapter is not None:
             check_chain(library, options.inspect_adapter.resolve(strict=True),
-                        options.wav_tool.resolve(strict=True), directory)
+                        options.wav_tool.resolve(strict=True), directory, delay_only=options.delay_only)

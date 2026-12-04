@@ -407,6 +407,8 @@ PCM16 WAVのローパス例は、インストール済みのフィルターを�
 
 対応するC関数を持つライブラリでは、ローカルMCPでWAVのローパスを発見して実行できる。Windowsで新旧DLLの検出を照合し、従来のディレイ専用DLLでもディレイを利用できることを確認した。 [MCPでのWAVローパス](../sdk/portable-dsp/README.md#discover-and-apply-the-wav-low-pass-over-mcp)
 
+ローパスの生成物を別のMCP接続で元のWAVと比較できる。Windowsで加工後の区間別ピークとRMSをPCM16から計算した値に照合した。 [ローパス前後のピークとRMS](../sdk/portable-dsp/README.md#measure-peak-and-rms-changes-after-a-low-pass)
+
 標準ライブラリだけを使用する独立Python例で、インストール済みのC ABIから固定ゲインを呼び出せる。WindowsでABI版の照合、バッファーのレイアウト検査、インプレース処理を確認した。 [Pythonでの固定ゲイン](../sdk/portable-dsp/README.md#call-the-installed-c-library-from-python)
 
 同じPython例から、固定ディレイのハンドルを所有してブロック処理、リセット、解放ができる。Windowsで不正ブロックの拒否、ブロック間の履歴、例外時の解放を確認した。 [Pythonでの固定ディレイ](../sdk/portable-dsp/README.md#keep-delay-state-across-python-blocks)

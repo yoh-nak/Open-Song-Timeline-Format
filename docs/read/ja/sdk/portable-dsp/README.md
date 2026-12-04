@@ -340,6 +340,23 @@ python examples/c-api/portable_dsp_low_pass_wav.py --describe
 
 例の入力WAVをサーバーの音声フォルダーに置きます。結果には出力ファイル名とフレーム数が含まれます。
 
+<a id="measure-peak-and-rms-changes-after-a-low-pass"></a>
+#### ローパス前後のピークとRMSの変化を測る
+
+2つのセッションを使うMCPクライアントに --cutoff-hz を指定すると、ローパスを処理して両ファイルの同じ範囲を比較します。生成WAVの名前を既存のピーク・RMSツールに渡し、指定した幅で区間を検査します。
+
+```sh
+python examples/c-api/portable_dsp_delay_inspect_mcp.py ./c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py ./example-build/portable_dsp_wav_gain ./audio filter-input.wav measured-filter.wav --cutoff-hz 12000 --frames-per-window 2
+```
+
+この例は、出力ファイルの情報と比較結果を返します。下は左チャンネルの測定値を小数点以下6桁に丸めたものです。右チャンネルは全区間で無音です。
+
+```text
+File frames    Peak before    Peak after    RMS before    RMS after
+0–1            0.999969       0.732025      0.707085      0.535878
+2              1.000000       0.679504      1.000000      0.679504
+```
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## WAVファイルにゲインを適用する
 
