@@ -15,7 +15,7 @@ class OnePoleLowPass(PreparedStream):
     def __init__(self, library_path, *, sample_rate_hz, max_block_frames, channels, cutoff_hz):
         super().__init__(library_path, name="low-pass", symbol="low_pass", sample_rate_hz=sample_rate_hz,
                          max_block_frames=max_block_frames, channels=channels,
-                         setting_type=ctypes.c_double, setting=cutoff_hz)
+                         settings=((ctypes.c_double, cutoff_hz),))
 
 
 if __name__ == "__main__":

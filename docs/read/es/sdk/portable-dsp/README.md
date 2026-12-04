@@ -267,6 +267,32 @@ with Biquad("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000,
 
 Un bloque con una muestra no finita o con un resultado fuera del rango finito de Float32 produce ArithmeticError. Un tamaño de bloque inválido produce ValueError. Ambos conservan el audio suministrado y el historial del filtro.
 
+<a name="python-fir"></a>
+
+<a id="apply-a-fixed-impulse-response-from-python"></a>
+#### Aplica una respuesta al impulso fija desde Python
+
+Fir carga la biblioteca compartida instalada, copia los coeficientes a un procesador preparado y aplica el kernel a búferes Float32 nativos y escribibles. El ejemplo usa el mismo procesador para ambos bloques.
+
+```python
+from array import array
+from portable_dsp_fir import Fir
+
+with Fir("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000,
+         max_block_frames=2, channels=1, coefficients=(0.5, 0.25, -0.125)) as fir:
+    impulse = array("f", [1])
+    tail = array("f", [0, 0])
+    fir.process(impulse)
+    fir.process(tail)
+    print([*impulse, *tail])
+```
+
+```text
+[0.5, 0.25, -0.125]
+```
+
+Una biblioteca anterior con ABI versión 1 puede carecer de los símbolos FIR. En ese caso la construcción lanza RuntimeError. Un tamaño de bloque inválido lanza ValueError. Las entradas no finitas y las salidas fuera del rango finito Float32 producen ArithmeticError. Ambos fallos del bloque conservan las muestras y el historial.
+
 <a id="delay-a-pcm16-wav-from-python"></a>
 #### Aplicar un retardo a un WAV PCM16 desde Python
 

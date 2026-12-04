@@ -47,7 +47,7 @@ class PreparedStream:
     """Internal owner of a prepared interleaved C processor."""
 
     def __init__(self, library_path, *, name, symbol, sample_rate_hz, max_block_frames,
-                 channels, setting_type, setting):
+                 channels, settings):
         self._name = name
         self._channels = positive_size(channels)
         capacity = positive_size(max_block_frames)
@@ -60,7 +60,8 @@ class PreparedStream:
         except AttributeError as error:
             raise RuntimeError(f"The loaded Portable DSP library does not expose the {name} API.") from error
 
-        create.argtypes = [ctypes.c_double, ctypes.c_size_t, ctypes.c_size_t, setting_type,
+        create.argtypes = [ctypes.c_double, ctypes.c_size_t, ctypes.c_size_t,
+                           *(setting_type for setting_type, _ in settings),
                            ctypes.POINTER(ctypes.c_void_p)]
         create.restype = ctypes.c_int32
         self._process.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_float), ctypes.c_size_t, ctypes.c_size_t]
@@ -71,7 +72,7 @@ class PreparedStream:
         self._destroy.restype = None
 
         handle = ctypes.c_void_p()
-        status = create(sample_rate_hz, capacity, self._channels, setting, ctypes.byref(handle))
+        status = create(sample_rate_hz, capacity, self._channels, *(value for _, value in settings), ctypes.byref(handle))
         if status == 1:
             raise ValueError(f"Invalid Portable DSP {name} configuration.")
         if status == 2:

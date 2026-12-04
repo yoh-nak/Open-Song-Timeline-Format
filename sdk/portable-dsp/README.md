@@ -251,6 +251,31 @@ with Biquad("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000,
 
 A block with a non-finite sample or a result outside the finite Float32 range raises ArithmeticError. An invalid block size raises ValueError. Both leave the supplied audio and filter history intact.
 
+<a name="python-fir"></a>
+
+#### Apply a fixed impulse response from Python
+
+Fir loads the installed shared library, copies the coefficient sequence into a prepared processor and applies the kernel to writable native Float32 buffers. The Python example keeps one processor across both blocks.
+
+```python
+from array import array
+from portable_dsp_fir import Fir
+
+with Fir("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000,
+         max_block_frames=2, channels=1, coefficients=(0.5, 0.25, -0.125)) as fir:
+    impulse = array("f", [1])
+    tail = array("f", [0, 0])
+    fir.process(impulse)
+    fir.process(tail)
+    print([*impulse, *tail])
+```
+
+```text
+[0.5, 0.25, -0.125]
+```
+
+An older ABI version 1 library may lack the FIR symbols. In that case construction raises RuntimeError. A block with an invalid size raises ValueError. Non-finite input or output outside the finite Float32 range raises ArithmeticError. Either block failure preserves the samples and the prepared history.
+
 #### Delay a PCM16 WAV from Python
 
 The offline example reads a mono or stereo PCM16 WAV in blocks, applies the installed C delay and writes a new WAV with the same sample rate and channel count. By default it keeps the original number of frames. Set --include-tail to append the delay tail for a nonempty source.

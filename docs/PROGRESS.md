@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 共有ライブラリのFIRを独立したPythonコードから使う
+
+developの9e2803e8から、インストール済みPortable DSPのFIRを呼び出すPython例を追加した。Windowsで新旧合わせた31件が通過した。FIRではステレオ履歴、リセット、無効なサイズと数値エラーの区別に加え、FIRの関数を持たないABIバージョン1のDLLを実際に読み込み、診断を確認した。掲載コードと実行例は同じ3タップの応答を表示した。 [Pythonの4言語ガイド](../sdk/portable-dsp/README.md#python-fir)
+
+560643bcのUbuntu単体とWindows・macOS配布は通過した。Ubuntu配布は既存の翻訳検証で停止した。次は `sdk/portable-dsp/examples/c-api/pcm16_wav.py` を使ってPCM16 WAVのFIR処理を作り、機械可読な操作定義、テール、ブロック分割、失敗時の出力を検証する。正式リリースは保留。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47436195960)
+
 ## オプションのC ABIから固定係数FIRを使う
 
 developの560643bcから、ABIバージョン1にFIRの準備・処理・リセット・解放を追加した。WindowsでコアとCの8試験、インストール済み共有ライブラリを使う独立C試験、4言語の掲載コードが通過した。係数のコピー、無効なサイズと数値エラーの区別、失敗後のサンプルと履歴、リセットを確認した。 [C ABIの4言語ガイド](../sdk/portable-dsp/README.md#c-abi-fir)

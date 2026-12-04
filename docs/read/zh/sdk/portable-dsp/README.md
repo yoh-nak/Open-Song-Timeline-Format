@@ -267,6 +267,32 @@ with Biquad("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000,
 
 块中存在非有限采样或结果超出 Float32 有限范围时，引发 ArithmeticError。块大小无效时引发 ValueError。两种情况都保留传入的音频与滤波历史。
 
+<a name="python-fir"></a>
+
+<a id="apply-a-fixed-impulse-response-from-python"></a>
+#### 从 Python 应用固定脉冲响应
+
+Fir 加载已安装的共享库，将系数复制到准备好的处理器，并对可写的原生 Float32 缓冲区应用卷积核。Python 示例复用同一个处理器处理两个块。
+
+```python
+from array import array
+from portable_dsp_fir import Fir
+
+with Fir("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000,
+         max_block_frames=2, channels=1, coefficients=(0.5, 0.25, -0.125)) as fir:
+    impulse = array("f", [1])
+    tail = array("f", [0, 0])
+    fir.process(impulse)
+    fir.process(tail)
+    print([*impulse, *tail])
+```
+
+```text
+[0.5, 0.25, -0.125]
+```
+
+较旧的 ABI 版本 1 库可能缺少 FIR 符号，此时构造会抛出 RuntimeError。块大小无效时抛出 ValueError。输入为非有限值或输出超出 Float32 有限范围时抛出 ArithmeticError。两类块错误都保留采样和历史。
+
 <a id="delay-a-pcm16-wav-from-python"></a>
 #### 从 Python 为 PCM16 WAV 添加延迟
 

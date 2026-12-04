@@ -23,7 +23,7 @@ class Biquad(PreparedStream):
         settings = _Coefficients(*values)
         super().__init__(library_path, name="biquad", symbol="biquad", sample_rate_hz=sample_rate_hz,
                          max_block_frames=max_block_frames, channels=channels,
-                         setting_type=ctypes.POINTER(_Coefficients), setting=ctypes.byref(settings))
+                         settings=((ctypes.POINTER(_Coefficients), ctypes.byref(settings)),))
 
 
 if __name__ == "__main__":

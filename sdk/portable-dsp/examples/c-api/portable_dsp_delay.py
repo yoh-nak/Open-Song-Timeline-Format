@@ -15,7 +15,7 @@ class FixedDelay(PreparedStream):
     def __init__(self, library_path, *, sample_rate_hz, max_block_frames, channels, delay_frames):
         super().__init__(library_path, name="delay", symbol="delay", sample_rate_hz=sample_rate_hz,
                          max_block_frames=max_block_frames, channels=channels,
-                         setting_type=ctypes.c_size_t, setting=positive_size(delay_frames))
+                         settings=((ctypes.c_size_t, positive_size(delay_frames)),))
 
 
 if __name__ == "__main__":

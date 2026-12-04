@@ -267,6 +267,32 @@ with Biquad("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000,
 
 ブロックに有限でないサンプルがある場合や結果がFloat32の有限範囲を超える場合は ArithmeticError になります。ブロックサイズが無効なら ValueError です。いずれも渡した音声とフィルター履歴を保ちます。
 
+<a name="python-fir"></a>
+
+<a id="apply-a-fixed-impulse-response-from-python"></a>
+#### Pythonから固定のインパルス応答を適用する
+
+Firはインストール済みの共有ライブラリを読み込み、準備済みのプロセッサーに係数をコピーし、書き込み可能なネイティブFloat32バッファーに適用します。Python例では同じプロセッサーで2ブロックを処理します。
+
+```python
+from array import array
+from portable_dsp_fir import Fir
+
+with Fir("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000,
+         max_block_frames=2, channels=1, coefficients=(0.5, 0.25, -0.125)) as fir:
+    impulse = array("f", [1])
+    tail = array("f", [0, 0])
+    fir.process(impulse)
+    fir.process(tail)
+    print([*impulse, *tail])
+```
+
+```text
+[0.5, 0.25, -0.125]
+```
+
+古いABIバージョン1のライブラリにFIRの関数が含まれない場合、作成時に RuntimeError が発生します。ブロックサイズが無効なら ValueError、有限でない入力やFloat32の有限範囲を超える出力では ArithmeticError が発生します。ブロックの処理に失敗した場合は、サンプルと履歴を保ちます。
+
 <a id="delay-a-pcm16-wav-from-python"></a>
 #### PythonでPCM16 WAVにディレイをかける
 
