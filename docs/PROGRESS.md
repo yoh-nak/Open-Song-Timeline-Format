@@ -6,7 +6,7 @@
 
 developの84693ebaから、CLIの `--include-window-dc-offset` とローカルJSON・stdio MCPの `includeWindowDcOffset` を追加した。各区間にチャンネル順の平均線形振幅を返す。短い最終区間は実際のフレーム数で計算し、空範囲は区間なし。Windowsで独立参照、独立CTest 2件、MCP試験、4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-dc-offset-across-successive-windows)
 
-逆極性の連携試験を含む84693ebaのUbuntu CIは通過した。次は区間別DCオフセットのUbuntu CIを確認し、偏りのある区間だけを切り出して補正する例を `test_wav_gain_mcp.py` で検証する。独立参照を `artifacts/wav-window-dc-correction-reference-6d3lxtya/reference.json` に用意した。正式リリースは保留。 [逆極性の連携試験のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47305185194/job/144946259948)
+区間別DCオフセットを含むdevelopのdcaa29cbでUbuntu CIが通過した。次は `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` で偏りのある区間だけを切り出して補正する例を検証する。参照を `artifacts/wav-window-dc-correction-reference-6d3lxtya/reference.json` に用意し、WindowsのローカルJSONで切り出したPCMが期待どおりに補正され、元のWAVが保持されることを確認した。外部AIクライアントとの接続は未検証。正式リリースは保留。 [区間別DCオフセットのUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47305753749/job/144948192374)
 
 ## 逆極性の区間をモノラル試聴用に切り出す
 
