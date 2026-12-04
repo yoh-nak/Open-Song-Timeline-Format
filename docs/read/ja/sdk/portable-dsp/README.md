@@ -790,6 +790,30 @@ Right        0   -32768   -32767              1              0
 
 MCPのWAV検査にも同じ引数を使います。どちらのアダプターでも旧版の実行ファイルを使うときは、入力スキーマでこのオプションに対応しているか確認してください。
 
+<a id="count-pcm16-endpoint-samples-across-successive-windows"></a>
+#### 区間ごとのPCM16端点のサンプルを数える
+
+区間ごとに検査すると、PCM16の端点に達したサンプルがどこに集中するか分かります。件数は保存済みサンプルを数えた値です。端点の値も有効な音声サンプルです。処理によるクリッピングを確認する場合は、その処理の結果を参照します。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 0 5 --frames-per-window 2 --include-window-pcm16-limits
+```
+
+```text
+Frames   Left samples       Right samples       Left (−,+)   Right (−,+)
+0–1      -32768, 32767      32766, -32768          (1, 1)       (1, 0)
+2–3           0, -32767         0, 32767           (0, 0)       (0, 1)
+4        -32768             32767                  (1, 0)       (0, 1)
+```
+
+各区間のオプション項目 pcm16Limits はファイルのチャンネル順です。各チャンネルで negativeSamples は−32768、positiveSamples は32767の件数です。最後の区間が短い場合は残りのフレームだけを数えます。
+
+ローカルJSONまたはMCPで framesPerWindow に正の整数を指定し、includeWindowPcm16Limits を有効にします。includePcm16Limits も指定すると、選択範囲全体の合計も取得できます。
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":5,"framesPerWindow":2,"includeWindowPcm16Limits":true}}
+```
+
 <a id="inspect-before-and-after-applying-gain"></a>
 #### ゲイン処理の前後を検査する
 

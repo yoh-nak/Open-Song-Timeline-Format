@@ -409,6 +409,8 @@ CLI・ローカルJSON・stdio MCPでは、各区間のチャンネル別RMSも�
 
 MCPの例では、ピーク最大の区間とRMS最大の区間を比較し、RMSを基準に波形を切り出せる。Windowsで独立MCP試験と4言語の例を実行し、出力PCMを照合した。 [RMSが最も高い区間の切り出し](../sdk/portable-dsp/README.md#extract-the-window-with-the-highest-channel-rms)
 
+CLI・ローカルJSON・stdio MCPは、各区間でPCM16の上下限に達するサンプル数も取得できる。Windowsで端点に隣接する値を除外し、短い区間・空範囲・モノラルの結果を照合した。 [区間ごとのPCM16端点](../sdk/portable-dsp/README.md#count-pcm16-endpoint-samples-across-successive-windows)
+
 区間ピークを使ってSideが最も強い区間を選び、位置検査から切り出しまでつなぐMCP例もある。Windowsで短い最終区間と出力PCMを照合し、4言語の掲載例を実行した。 [最も強いSideピークの切り出し](../sdk/portable-dsp/README.md#open-an-excerpt-around-the-strongest-side-peak)
 
 同じ検査で、各ピークが最初に現れるファイル先頭基準のフレーム番号も取得できる。Windowsで選択範囲と絶対位置、同値の扱い、無音の `null` を検証した。 [ピークの位置](../sdk/portable-dsp/README.md#find-the-first-frame-of-each-mid-and-side-peak)

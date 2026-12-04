@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 区間ごとのPCM16端点のサンプルを数える
+
+developの07740bd8から、CLIの `--include-window-pcm16-limits` とローカルJSON・stdio MCPの `includeWindowPcm16Limits` を追加した。各区間で−32,768と32,767の件数をチャンネル順に返す。Windowsで途中開始、端点に隣接する値、短い最終区間と空範囲の参照に一致し、独立CTest 2件、MCP試験、4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#count-pcm16-endpoint-samples-across-successive-windows)
+
+RMSで選んだ区間の切り出しを含む07740bd8のUbuntu CIは通過した。次は端点の区間検査をUbuntuで確認し、一定のゲインを適用する前後で端点の集中する区間を比較するMCP例を検証する。ゲインの処理結果にあるクリッピング数も照合する。正式リリースは保留。 [RMS選択のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47309092054/job/144959537242)
+
 ## RMSが最も高い区間を切り出す
 
 developの63074e0bから、MCPでチャンネル別RMSを比較し、最も高い区間を切り出す例を追加した。Windowsの独立MCP試験と4言語の掲載例では、左ピーク最大の区間はフレーム0、左RMS最大の区間はフレーム3から始まった。後者の左右3フレームをコピーし、PCMと原本保持を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#extract-the-window-with-the-highest-channel-rms)

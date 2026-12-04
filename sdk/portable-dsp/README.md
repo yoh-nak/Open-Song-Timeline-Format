@@ -754,6 +754,29 @@ Each entry above is the value of the corresponding channel's `levels[].pcm16Limi
 
 Use the same arguments with the MCP inspection tool. Check the input schema for the option before calling an older executable through either adapter.
 
+#### Count PCM16 endpoint samples across successive windows
+
+Inspect windows to find where samples at either numeric endpoint are concentrated. The counts describe the stored samples. A recording can contain valid endpoint samples, so use the processing report to determine whether a known operation clipped.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 0 5 --frames-per-window 2 --include-window-pcm16-limits
+```
+
+```text
+Frames   Left samples       Right samples       Left (−,+)   Right (−,+)
+0–1      -32768, 32767      32766, -32768          (1, 1)       (1, 0)
+2–3           0, -32767         0, 32767           (0, 0)       (0, 1)
+4        -32768             32767                  (1, 0)       (0, 1)
+```
+
+The optional pcm16Limits array inside each window follows file channel order. For each channel, negativeSamples counts −32768 and positiveSamples counts 32767. A short final window counts only the remaining frames.
+
+Use a positive framesPerWindow and enable includeWindowPcm16Limits in local JSON or MCP. Enable includePcm16Limits as well to get totals for the whole selected range.
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":5,"framesPerWindow":2,"includeWindowPcm16Limits":true}}
+```
+
 #### Inspect before and after applying gain
 
 To compare the two counts, create a three-frame mono PCM16 WAV and initialize the local MCP connection.

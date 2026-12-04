@@ -790,6 +790,30 @@ Cada entrada anterior corresponde al campo `levels[].pcm16Limits` del canal en c
 
 Usa los mismos argumentos con la herramienta de inspección MCP. Consulta el esquema de entrada para comprobar si la opción está disponible al usar un ejecutable anterior con cualquiera de los adaptadores.
 
+<a id="count-pcm16-endpoint-samples-across-successive-windows"></a>
+#### Contar muestras en los límites de PCM16 en ventanas sucesivas
+
+Inspecciona las ventanas para localizar concentraciones de muestras en cualquiera de los límites numéricos. Los recuentos describen las muestras almacenadas. Una grabación puede tener muestras válidas en los límites. Para saber si una operación produjo recorte, consulta su resultado.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 0 5 --frames-per-window 2 --include-window-pcm16-limits
+```
+
+```text
+Frames   Left samples       Right samples       Left (−,+)   Right (−,+)
+0–1      -32768, 32767      32766, -32768          (1, 1)       (1, 0)
+2–3           0, -32767         0, 32767           (0, 0)       (0, 1)
+4        -32768             32767                  (1, 0)       (0, 1)
+```
+
+El array opcional pcm16Limits de cada ventana sigue el orden de los canales del archivo. Para cada canal, negativeSamples cuenta −32768 y positiveSamples cuenta 32767. Si la última ventana es más corta, solo cuenta las tramas restantes.
+
+Indica un framesPerWindow positivo y activa includeWindowPcm16Limits en JSON local o MCP. Activa también includePcm16Limits para obtener los totales del intervalo seleccionado.
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":5,"framesPerWindow":2,"includeWindowPcm16Limits":true}}
+```
+
 <a id="inspect-before-and-after-applying-gain"></a>
 #### Inspeccionar antes y después de aplicar ganancia
 

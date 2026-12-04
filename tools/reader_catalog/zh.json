@@ -1,4 +1,8 @@
 {
+  "Count PCM16 endpoint samples across successive windows": "统计连续窗口内达到 PCM16 边界的采样",
+  "Inspect windows to find where samples at either numeric endpoint are concentrated. The counts describe the stored samples. A recording can contain valid endpoint samples, so use the processing report to determine whether a known operation clipped.": "检查各窗口，找出达到两个数值边界的采样主要集中在哪里。计数反映已保存的采样。位于边界的采样也可以有效。要确认某次处理是否发生削波，请查看该操作的结果。",
+  "The optional pcm16Limits array inside each window follows file channel order. For each channel, negativeSamples counts −32768 and positiveSamples counts 32767. A short final window counts only the remaining frames.": "每个窗口的可选数组 pcm16Limits 按文件的声道顺序排列。对于每个声道，negativeSamples 统计 −32768，positiveSamples 统计 32767。末尾的短窗口只统计剩余帧。",
+  "Use a positive framesPerWindow and enable includeWindowPcm16Limits in local JSON or MCP. Enable includePcm16Limits as well to get totals for the whole selected range.": "在本地 JSON 或 MCP 中，将 framesPerWindow 设为正整数并启用 includeWindowPcm16Limits。若还需整个选定区间的总数，可同时启用 includePcm16Limits。",
   "Extract the window with the highest channel RMS": "提取声道 RMS 最高的窗口",
   "Create this stereo WAV in the local MCP audio directory. Its first window has a brief impulse. The next window carries a lower peak across all three frames.": "在本地 MCP 音频目录中创建这个立体声 WAV。第一个窗口含有短脉冲。下一个窗口的峰值较低，但信号持续了全部三帧。",
   "Scan the file through MCP and compare the left RMS in each window. For a left-channel selection, use the first item in each channel array. Pass the winning window's start and actual frame count to extraction.": "通过 MCP 检查文件，并比较各窗口的左声道 RMS。按左声道选择时，使用每个声道数组的第一项。将选中窗口的起始帧和实际帧数传给提取工具。",

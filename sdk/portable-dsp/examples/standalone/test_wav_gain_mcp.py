@@ -64,6 +64,7 @@ async def check_protocol(executable, directory):
         assert inspection["inputSchema"]["properties"]["includeStereoWindowSimilarity"]["default"] is False
         assert inspection["inputSchema"]["properties"]["includeWindowDcOffset"]["default"] is False
         assert inspection["inputSchema"]["properties"]["includeWindowRms"]["default"] is False
+        assert inspection["inputSchema"]["properties"]["includeWindowPcm16Limits"]["default"] is False
         inspect_schema = Draft202012Validator(inspection["outputSchema"])
         gain_schema = Draft202012Validator(gain_tool["outputSchema"])
         inspect_schema.check_schema(inspect_schema.schema)
@@ -241,6 +242,21 @@ async def check_protocol(executable, directory):
         assert last == [0, 0]
         rms_report["windows"][0]["rmsLinear"] = [0, 0, 0]
         assert not inspect_schema.is_valid(rms_report)
+        endpoint_args = {"source": source.name, "includeWindowPcm16Limits": True}
+        assert not input_schema.is_valid(endpoint_args)
+        assert input_schema.is_valid(endpoint_args | {"includeWindowPcm16Limits": False})
+        endpoints = await exchange(process, "tools/call", {
+            "name": inspection["name"], "arguments": endpoint_args | {"framesPerWindow": 3},
+        }, 110)
+        assert not endpoints.get("isError")
+        endpoint_report = endpoints["structuredContent"]
+        inspect_schema.validate(endpoint_report)
+        assert [w["pcm16Limits"] for w in endpoint_report["windows"]] == [
+            [{"negativeSamples": 0, "positiveSamples": 0}, {"negativeSamples": 1, "positiveSamples": 0}],
+            [{"negativeSamples": 0, "positiveSamples": 0}] * 2,
+        ]
+        endpoint_report["windows"][0]["pcm16Limits"][0]["positiveSamples"] = -1
+        assert not inspect_schema.is_valid(endpoint_report)
         ranged = await exchange(process, "tools/call", {
             "name": inspection["name"], "arguments": {"source": source.name, "startFrame": 1, "frameCount": 2},
         }, 9)
@@ -326,6 +342,7 @@ async def check_protocol(executable, directory):
         assert "includeStereoWindowSimilarity" not in compare_tool["inputSchema"]["properties"]
         assert "includeWindowDcOffset" not in compare_tool["inputSchema"]["properties"]
         assert "includeWindowRms" not in compare_tool["inputSchema"]["properties"]
+        assert "includeWindowPcm16Limits" not in compare_tool["inputSchema"]["properties"]
         compare_schema = Draft202012Validator(compare_tool["outputSchema"])
         compare_schema.check_schema(compare_schema.schema)
         captured_files = set(directory.iterdir())

@@ -1,4 +1,8 @@
 {
+  "Count PCM16 endpoint samples across successive windows": "区間ごとのPCM16端点のサンプルを数える",
+  "Inspect windows to find where samples at either numeric endpoint are concentrated. The counts describe the stored samples. A recording can contain valid endpoint samples, so use the processing report to determine whether a known operation clipped.": "区間ごとに検査すると、PCM16の端点に達したサンプルがどこに集中するか分かります。件数は保存済みサンプルを数えた値です。端点の値も有効な音声サンプルです。処理によるクリッピングを確認する場合は、その処理の結果を参照します。",
+  "The optional pcm16Limits array inside each window follows file channel order. For each channel, negativeSamples counts −32768 and positiveSamples counts 32767. A short final window counts only the remaining frames.": "各区間のオプション項目 pcm16Limits はファイルのチャンネル順です。各チャンネルで negativeSamples は−32768、positiveSamples は32767の件数です。最後の区間が短い場合は残りのフレームだけを数えます。",
+  "Use a positive framesPerWindow and enable includeWindowPcm16Limits in local JSON or MCP. Enable includePcm16Limits as well to get totals for the whole selected range.": "ローカルJSONまたはMCPで framesPerWindow に正の整数を指定し、includeWindowPcm16Limits を有効にします。includePcm16Limits も指定すると、選択範囲全体の合計も取得できます。",
   "Extract the window with the highest channel RMS": "チャンネルのRMSが最も高い区間を切り出す",
   "Create this stereo WAV in the local MCP audio directory. Its first window has a brief impulse. The next window carries a lower peak across all three frames.": "ローカルMCPの音声フォルダーにこのステレオWAVを作ります。最初の区間には一瞬のピークがあり、次の区間にはそれより小さいピークの音が3フレーム続きます。",
   "Scan the file through MCP and compare the left RMS in each window. For a left-channel selection, use the first item in each channel array. Pass the winning window's start and actual frame count to extraction.": "MCPでファイルを検査して、各区間の左チャンネルのRMSを比較します。左チャンネルには各チャンネル配列の最初の値を使います。選んだ区間の開始位置と実際のフレーム数を切り出しに渡します。",

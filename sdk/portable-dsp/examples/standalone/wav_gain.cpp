@@ -118,7 +118,8 @@ void describe_inspection() {
               << R"(,"includeMidSideWindowRms":{"type":"boolean","default":false})"
               << R"(,"includeStereoWindowSimilarity":{"type":"boolean","default":false})"
               << R"(,"includeWindowDcOffset":{"type":"boolean","default":false})"
-              << R"(,"includeWindowRms":{"type":"boolean","default":false}},)"
+              << R"(,"includeWindowRms":{"type":"boolean","default":false})"
+              << R"(,"includeWindowPcm16Limits":{"type":"boolean","default":false}},)"
               << "\"maxWindows\":" << max_inspection_windows << '}'
               << '\n';
 }
@@ -318,16 +319,25 @@ struct InspectionFlags {
     bool stereo_window_similarity{};
     bool window_dc_offset{};
     bool window_rms{};
+    bool window_pcm16_limits{};
 };
 
 void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRange> requested,
                   std::optional<std::uint32_t> frames_per_window, InspectionFlags flags) {
+    struct Pcm16Limits {
+        std::uint32_t negative_samples{};
+        std::uint32_t positive_samples{};
+
+        void observe(std::int32_t sample) {
+            negative_samples += sample == -32768;
+            positive_samples += sample == 32767;
+        }
+    };
     struct Level {
         std::int32_t peak{};
         std::uint64_t squares{};
         std::int64_t sum{};
-        std::uint32_t negative_limit_samples{};
-        std::uint32_t positive_limit_samples{};
+        Pcm16Limits limits;
     };
     std::array<Level, 2> levels{};
     const bool stereo = wave.channels == 2;
@@ -367,8 +377,9 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
     std::vector<StereoEnergy> stereo_window_energy;
     std::vector<std::array<std::int64_t, 2>> window_sums;
     std::vector<std::array<std::uint64_t, 2>> window_squares;
+    std::vector<std::array<Pcm16Limits, 2>> window_limits;
     if ((flags.mid_side_window_peaks || flags.mid_side_window_rms || flags.stereo_window_similarity
-         || flags.window_dc_offset || flags.window_rms)
+         || flags.window_dc_offset || flags.window_rms || flags.window_pcm16_limits)
         && !frames_per_window) {
         throw WaveError{"invalid_window_size", "Optional window measurements require --frames-per-window."};
     }
@@ -385,6 +396,7 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
         if (measure_window_similarity) stereo_window_energy.resize(window_count);
         if (flags.window_dc_offset) window_sums.resize(window_count);
         if (flags.window_rms) window_squares.resize(window_count);
+        if (flags.window_pcm16_limits) window_limits.resize(window_count);
     }
     std::uint32_t position = 0;
     for (std::size_t remaining = std::size_t{range.count} * frame_size; remaining > 0;) {
@@ -433,14 +445,12 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
                     peak = std::max(peak, magnitude);
                     if (flags.window_dc_offset) window_sums[index][channel] += sample;
                     if (flags.window_rms) window_squares[index][channel] += squared;
+                    if (flags.window_pcm16_limits) window_limits[index][channel].observe(sample);
                 }
                 // A RIFF PCM16 stream has fewer than 2^31 frames. The sum fits in 64 bits.
                 level.squares += squared;
                 if (flags.dc_offset) level.sum += sample;
-                if (flags.pcm16_limits) {
-                    level.negative_limit_samples += sample == -32768;
-                    level.positive_limit_samples += sample == 32767;
-                }
+                if (flags.pcm16_limits) level.limits.observe(sample);
             }
         }
         remaining -= size;
@@ -454,6 +464,10 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
     const auto rms_linear = [](std::uint64_t squares, std::uint32_t count) {
         return count ? std::sqrt(static_cast<double>(squares) / count) / 32768.0 : 0.0;
     };
+    const auto print_limits = [](const Pcm16Limits& limits) {
+        std::cout << "{\"negativeSamples\":" << limits.negative_samples
+                  << ",\"positiveSamples\":" << limits.positive_samples << '}';
+    };
     std::cout << ",\"levels\":[";
     for (std::size_t channel = 0; channel < wave.channels; ++channel) {
         const auto& level = levels[channel];
@@ -464,8 +478,8 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
             std::cout << ",\"dcOffsetLinear\":" << mean_linear(level.sum, range.count);
         }
         if (flags.pcm16_limits) {
-            std::cout << ",\"pcm16Limits\":{\"negativeSamples\":" << level.negative_limit_samples
-                      << ",\"positiveSamples\":" << level.positive_limit_samples << '}';
+            std::cout << ",\"pcm16Limits\":";
+            print_limits(level.limits);
         }
         std::cout << '}';
     }
@@ -573,6 +587,14 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
                 for (std::size_t channel = 0; channel < wave.channels; ++channel) {
                     if (channel) std::cout << ',';
                     std::cout << rms_linear(window_squares[index][channel], count);
+                }
+                std::cout << ']';
+            }
+            if (flags.window_pcm16_limits) {
+                std::cout << ",\"pcm16Limits\":[";
+                for (std::size_t channel = 0; channel < wave.channels; ++channel) {
+                    if (channel) std::cout << ',';
+                    print_limits(window_limits[index][channel]);
                 }
                 std::cout << ']';
             }
@@ -1095,6 +1117,7 @@ int wmain(int argc, wchar_t** argv) {
     constexpr auto stereo_window_similarity_option = L"--include-stereo-window-similarity";
     constexpr auto window_dc_offset_option = L"--include-window-dc-offset";
     constexpr auto window_rms_option = L"--include-window-rms";
+    constexpr auto window_pcm16_limits_option = L"--include-window-pcm16-limits";
 #else
 int main(int argc, char** argv) {
     using Char = char;
@@ -1141,6 +1164,7 @@ int main(int argc, char** argv) {
     constexpr auto stereo_window_similarity_option = "--include-stereo-window-similarity";
     constexpr auto window_dc_offset_option = "--include-window-dc-offset";
     constexpr auto window_rms_option = "--include-window-rms";
+    constexpr auto window_pcm16_limits_option = "--include-window-pcm16-limits";
 #endif
     const bool json_errors = argc > 1 && std::basic_string_view<Char>(argv[1]) == json_errors_option;
     if (json_errors) {
@@ -1242,6 +1266,8 @@ int main(int argc, char** argv) {
             inspection_flags.window_dc_offset = true;
         } else if (option == window_rms_option && !inspection_flags.window_rms) {
             inspection_flags.window_rms = true;
+        } else if (option == window_pcm16_limits_option && !inspection_flags.window_pcm16_limits) {
+            inspection_flags.window_pcm16_limits = true;
         } else {
             break;
         }
@@ -1260,6 +1286,7 @@ int main(int argc, char** argv) {
                                              "            [--include-mid-side-peak-frames] [--include-mid-side-window-peaks]\n"
                                              "            [--include-mid-side-window-rms] [--include-stereo-window-similarity]\n"
                                              "            [--include-window-dc-offset] [--include-window-rms]\n"
+                                             "            [--include-window-pcm16-limits]\n"
                                              "       portable_dsp_wav_gain [--json-errors] --extract INPUT.wav OUTPUT.wav START_FRAME FRAME_COUNT\n"
                                              "       portable_dsp_wav_gain [--json-errors] --normalize INPUT.wav OUTPUT.wav TARGET_PEAK\n"
                                              "       portable_dsp_wav_gain [--json-errors] --fade INPUT.wav OUTPUT.wav IN_FRAMES OUT_FRAMES\n"

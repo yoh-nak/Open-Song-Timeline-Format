@@ -790,6 +790,30 @@ Right        0   -32768   -32767              1              0
 
 MCP 检查工具使用相同参数。通过任一适配器调用旧版可执行文件之前，请先查看输入架构中是否有此选项。
 
+<a id="count-pcm16-endpoint-samples-across-successive-windows"></a>
+#### 统计连续窗口内达到 PCM16 边界的采样
+
+检查各窗口，找出达到两个数值边界的采样主要集中在哪里。计数反映已保存的采样。位于边界的采样也可以有效。要确认某次处理是否发生削波，请查看该操作的结果。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 0 5 --frames-per-window 2 --include-window-pcm16-limits
+```
+
+```text
+Frames   Left samples       Right samples       Left (−,+)   Right (−,+)
+0–1      -32768, 32767      32766, -32768          (1, 1)       (1, 0)
+2–3           0, -32767         0, 32767           (0, 0)       (0, 1)
+4        -32768             32767                  (1, 0)       (0, 1)
+```
+
+每个窗口的可选数组 pcm16Limits 按文件的声道顺序排列。对于每个声道，negativeSamples 统计 −32768，positiveSamples 统计 32767。末尾的短窗口只统计剩余帧。
+
+在本地 JSON 或 MCP 中，将 framesPerWindow 设为正整数并启用 includeWindowPcm16Limits。若还需整个选定区间的总数，可同时启用 includePcm16Limits。
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":5,"framesPerWindow":2,"includeWindowPcm16Limits":true}}
+```
+
 <a id="inspect-before-and-after-applying-gain"></a>
 #### 检查应用增益前后的 WAV
 

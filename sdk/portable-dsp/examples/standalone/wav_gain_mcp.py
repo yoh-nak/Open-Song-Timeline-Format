@@ -69,9 +69,10 @@ def output_schema(method, version, channels, max_windows=None, *, input_properti
         level = object_schema({"peakLinear": amplitude, "rmsLinear": amplitude})
         if "includeDcOffset" in input_properties:
             level["properties"]["dcOffsetLinear"] = dc_offset
+        count = {"type": "integer", "minimum": 0}
+        limits = object_schema({"negativeSamples": count, "positiveSamples": count})
         if "includePcm16Limits" in input_properties:
-            count = {"type": "integer", "minimum": 0}
-            level["properties"]["pcm16Limits"] = object_schema({"negativeSamples": count, "positiveSamples": count})
+            level["properties"]["pcm16Limits"] = limits
         result["levels"] = {
             "type": "array", "minItems": min(channels), "maxItems": max(channels),
             "items": level,
@@ -111,6 +112,10 @@ def output_schema(method, version, channels, max_windows=None, *, input_properti
             })
             schema["dependentRequired"].update({"framesPerWindow": ["windows"], "windows": ["framesPerWindow"]})
             window_fields = schema["properties"]["windows"]["items"]["properties"]
+            if "includeWindowPcm16Limits" in input_properties:
+                window_fields["pcm16Limits"] = {
+                    "type": "array", "minItems": min(channels), "maxItems": max(channels), "items": limits,
+                }
             if "includeWindowRms" in input_properties:
                 window_fields["rmsLinear"] = {
                     "type": "array", "minItems": min(channels), "maxItems": max(channels), "items": amplitude,
