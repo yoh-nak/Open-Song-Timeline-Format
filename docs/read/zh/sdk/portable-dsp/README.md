@@ -139,6 +139,33 @@ with FixedDelay("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000
 
 FixedDelay.process 原地更新音频块并返回 None。帧数由采样数和配置的声道数计算。帧不完整或块过长时引发 ValueError，并保留采样和延迟历史。使用 reset 清除历史，使用 close 释放未通过上下文管理器创建的句柄。
 
+<a id="delay-a-pcm16-wav-from-python"></a>
+#### 从 Python 为 PCM16 WAV 添加延迟
+
+此离线示例按块读取单声道或立体声 PCM16 WAV，使用已安装的 C 延迟处理，并输出采样率和声道数相同的新 WAV。默认保留原始帧数。对于非空输入，使用 --include-tail 可追加延迟尾部。
+
+```python
+import struct
+import wave
+
+with open("delay-input.wav", "xb") as file, wave.open(file, "wb") as audio:
+    audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    audio.writeframes(struct.pack("=6h", -32768, 32767, 16384, -1200, 1, -1))
+```
+
+```sh
+python examples/c-api/portable_dsp_delay_wav.py ./c-abi-install/lib/libportable_dsp_c.so delay-input.wav delayed.wav --delay-frames 2 --block-frames 2
+python examples/c-api/portable_dsp_delay_wav.py ./c-abi-install/lib/libportable_dsp_c.so delay-input.wav delayed-with-tail.wav --delay-frames 2 --block-frames 2 --include-tail
+```
+
+```text
+Input              (-32768, 32767)  (16384, -1200)    (1, -1)
+Same length        (0, 0)           (0, 0)            (-32768, 32767)
+Tail included      (0, 0)           (0, 0)            (-32768, 32767)  (16384, -1200)  (1, -1)
+```
+
+输出创建成功后，命令以 JSON 返回帧数报告。它保留输入字节，在完整写入 WAV 后才发布到目标路径。已有的目标会被拒绝。输出使用标准 PCM 头并省略附加元数据。
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## 为 WAV 文件应用增益
 

@@ -139,6 +139,33 @@ with FixedDelay("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000
 
 FixedDelay.process actualiza el bloque in situ y devuelve None. Calcula las tramas a partir del número de muestras y los canales configurados. Una trama incompleta o un bloque demasiado grande produce ValueError y conserva las muestras y el historial. Usa reset para borrar el historial y close para liberar un identificador creado sin el gestor de contexto.
 
+<a id="delay-a-pcm16-wav-from-python"></a>
+#### Aplicar un retardo a un WAV PCM16 desde Python
+
+El ejemplo fuera de línea lee en bloques un WAV PCM16 mono o estéreo, aplica el retardo C instalado y escribe un nuevo WAV con la misma frecuencia de muestreo y el mismo número de canales. De forma predeterminada conserva el número de tramas. Usa --include-tail para añadir la cola de retardo a una fuente que contenga muestras.
+
+```python
+import struct
+import wave
+
+with open("delay-input.wav", "xb") as file, wave.open(file, "wb") as audio:
+    audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    audio.writeframes(struct.pack("=6h", -32768, 32767, 16384, -1200, 1, -1))
+```
+
+```sh
+python examples/c-api/portable_dsp_delay_wav.py ./c-abi-install/lib/libportable_dsp_c.so delay-input.wav delayed.wav --delay-frames 2 --block-frames 2
+python examples/c-api/portable_dsp_delay_wav.py ./c-abi-install/lib/libportable_dsp_c.so delay-input.wav delayed-with-tail.wav --delay-frames 2 --block-frames 2 --include-tail
+```
+
+```text
+Input              (-32768, 32767)  (16384, -1200)    (1, -1)
+Same length        (0, 0)           (0, 0)            (-32768, 32767)
+Tail included      (0, 0)           (0, 0)            (-32768, 32767)  (16384, -1200)  (1, -1)
+```
+
+El comando devuelve un informe JSON con recuentos de tramas después de crear la salida. Conserva los bytes de entrada y publica la salida una vez escrito el WAV completo. Rechaza un destino existente. La salida tiene una cabecera PCM estándar y omite los metadatos auxiliares.
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## Aplicar ganancia a un archivo WAV
 

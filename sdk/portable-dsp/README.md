@@ -128,6 +128,32 @@ with FixedDelay("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000
 
 FixedDelay.process updates the block in place and returns None. It counts frames from the number of samples and the configured channel count. A partial frame or oversized block raises ValueError and preserves the samples and delay history. Use reset to clear the history, and close to release a handle that was created without a context manager.
 
+#### Delay a PCM16 WAV from Python
+
+The offline example reads a mono or stereo PCM16 WAV in blocks, applies the installed C delay and writes a new WAV with the same sample rate and channel count. By default it keeps the original number of frames. Set --include-tail to append the delay tail for a nonempty source.
+
+```python
+import struct
+import wave
+
+with open("delay-input.wav", "xb") as file, wave.open(file, "wb") as audio:
+    audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    audio.writeframes(struct.pack("=6h", -32768, 32767, 16384, -1200, 1, -1))
+```
+
+```sh
+python examples/c-api/portable_dsp_delay_wav.py ./c-abi-install/lib/libportable_dsp_c.so delay-input.wav delayed.wav --delay-frames 2 --block-frames 2
+python examples/c-api/portable_dsp_delay_wav.py ./c-abi-install/lib/libportable_dsp_c.so delay-input.wav delayed-with-tail.wav --delay-frames 2 --block-frames 2 --include-tail
+```
+
+```text
+Input              (-32768, 32767)  (16384, -1200)    (1, -1)
+Same length        (0, 0)           (0, 0)            (-32768, 32767)
+Tail included      (0, 0)           (0, 0)            (-32768, 32767)  (16384, -1200)  (1, -1)
+```
+
+The command returns a JSON frame count report after creating the output. It leaves the input bytes intact and publishes the output only after writing the complete WAV. An existing destination is refused. The output has a standard PCM header and omits ancillary metadata.
+
 ## Apply gain to a WAV file
 
 The standalone example build also produces `portable_dsp_wav_gain`. Pass a source WAV, an unused output path and a linear gain. A gain of `0.5` halves the sample amplitude.

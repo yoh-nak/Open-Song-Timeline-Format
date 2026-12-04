@@ -139,6 +139,33 @@ with FixedDelay("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000
 
 FixedDelay.process はブロックをその場で書き換え、None を返します。フレーム数はサンプル数と設定したチャンネル数から求めます。端数のフレームや最大値を超えるブロックでは ValueError が発生し、サンプルとディレイ履歴は保たれます。履歴を消すには reset、コンテキストマネージャーを使わずに作ったハンドルを解放するには close を使います。
 
+<a id="delay-a-pcm16-wav-from-python"></a>
+#### PythonでPCM16 WAVにディレイをかける
+
+このオフライン例は、モノラルまたはステレオのPCM16 WAVを区切って読み、インストール済みのCディレイで処理して、サンプルレートとチャンネル数が同じ新しいWAVを書き出します。既定では入力と同じフレーム数です。空でない入力に --include-tail を指定すると、ディレイの末尾まで含めます。
+
+```python
+import struct
+import wave
+
+with open("delay-input.wav", "xb") as file, wave.open(file, "wb") as audio:
+    audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    audio.writeframes(struct.pack("=6h", -32768, 32767, 16384, -1200, 1, -1))
+```
+
+```sh
+python examples/c-api/portable_dsp_delay_wav.py ./c-abi-install/lib/libportable_dsp_c.so delay-input.wav delayed.wav --delay-frames 2 --block-frames 2
+python examples/c-api/portable_dsp_delay_wav.py ./c-abi-install/lib/libportable_dsp_c.so delay-input.wav delayed-with-tail.wav --delay-frames 2 --block-frames 2 --include-tail
+```
+
+```text
+Input              (-32768, 32767)  (16384, -1200)    (1, -1)
+Same length        (0, 0)           (0, 0)            (-32768, 32767)
+Tail included      (0, 0)           (0, 0)            (-32768, 32767)  (16384, -1200)  (1, -1)
+```
+
+出力を作成した後にフレーム数をJSONで返します。入力は元のバイト列を保持し、WAVを最後まで書き終えてから出力先に置きます。既存の出力先は上書きできません。出力は標準PCMヘッダーを持ち、付随メタデータを省略します。
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## WAVファイルにゲインを適用する
 

@@ -401,6 +401,8 @@ CLI・ローカルJSON・stdio MCPのWAV検査では、指定範囲の左右PCM1
 
 同じPython例から、固定ディレイのハンドルを所有してブロック処理、リセット、解放ができる。Windowsで不正ブロックの拒否、ブロック間の履歴、例外時の解放を確認した。 [Pythonでの固定ディレイ](../sdk/portable-dsp/README.md#keep-delay-state-across-python-blocks)
 
+固定ディレイを使う独立PythonのWAV例は、PCM16をブロック単位で処理し、元の長さと余韻を含む長さを選べる。WindowsでPCM16上下限の保持、短いモノラル入力、空入力、既存出力の保護を確認した。 [PythonでWAVに固定ディレイをかける](../sdk/portable-dsp/README.md#delay-a-pcm16-wav-from-python)
+
 Mid/Sideの最大絶対振幅も区間別に比較できる。Windowsの独立MCP試験と4言語の掲載例で、RMSとピークを同じリクエストで取得し、無音を含む区間で値が異なることを照合した。 [Mid/SideのピークとRMSの比較](../sdk/portable-dsp/README.md#compare-midside-peaks-and-rms-together)
 
 CLI・ローカルJSON・stdio MCPのWAV検査では、左右の和と差を半分にしたMid/SideのRMSも取得できる。Windowsで、丸め前の半刻み、フルスケール近傍、無音、空範囲、モノラルと範囲指定を検証した。 [Mid/Side RMS](../sdk/portable-dsp/README.md#measure-mid-and-side-rms-in-a-wav)

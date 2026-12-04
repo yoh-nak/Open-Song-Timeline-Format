@@ -114,6 +114,7 @@ jobs:
           work="$RUNNER_TEMP/portable-dsp"
           python -B "$work/c-consumer/test_portable_dsp_gain.py" "$work/c-abi-install/lib/libportable_dsp_c.so"
           python -B "$work/c-consumer/test_portable_dsp_delay.py" "$work/c-abi-install/lib/libportable_dsp_c.so"
+          python -B "$work/c-consumer/test_portable_dsp_delay_wav.py" "$work/c-abi-install/lib/libportable_dsp_c.so"
       - name: Verify optional WAV gain MCP over stdio
         run: |
           work="$RUNNER_TEMP/portable-dsp"
