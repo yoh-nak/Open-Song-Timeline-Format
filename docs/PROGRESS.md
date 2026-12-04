@@ -4,7 +4,9 @@
 
 ## DAW診断を48 kHzでも照合
 
-developの844a58c6から、診断再現ツールは12 kHzと48 kHzの両方で6例を生成し、`--check` のJSONに検証したサンプルレートを含める。48 kHzのレート不一致例は、フレーム数を維持したままヘッダーに12 kHzを設定する。ローカルで両レートの全12例が通過し、12 kHzの `expectations.json` は既存ファイルとバイト一致した。developのUbuntuジョブで両レートを個別に実行し、レポートをそれぞれ保存する。4言語ガイドに48 kHzのコマンドを追加した。次はpush後の2つのCIレポートを確認し、独立DAWのアダプターが使える段階で48 kHzの実測に進む。正式リリースは保留。 [診断再現手順](../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md#diagnostic-fixture)
+developの844a58c6から、診断再現ツールは12 kHzと48 kHzの両方で6例を生成し、`--check` のJSONに検証したサンプルレートを含める。48 kHzのレート不一致例は、フレーム数を維持したままヘッダーに12 kHzを設定する。ローカルで両レートの全12例が通過し、12 kHzの `expectations.json` は既存ファイルとバイト一致した。developのUbuntuジョブで両レートを個別に実行し、レポートをそれぞれ保存する。4言語ガイドに48 kHzのコマンドを追加した。正式リリースは保留。 [診断再現手順](../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md#diagnostic-fixture)
+
+developの576311bbを対象にしたGitHub Actions実行47236406998で、12 kHzと48 kHzの両ジョブが成功し、レポートが保存された。独立DAWでの採取は未実施。次はアダプターが利用可能になり次第、48 kHzの依頼を発行して出音と保存履歴を照合する。 [CIの実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47236406998)
 
 ## DAWアダプターの保存・タイミング証跡を必須にできるようにした
 
