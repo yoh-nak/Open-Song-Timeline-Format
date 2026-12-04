@@ -403,7 +403,7 @@ A DAW can check a replacement recording before attaching it to a song. Select on
 
 ローカルJSONとMCPからも指定フォルダー内で切り出せる。Windowsで出力PCM、MCP出力スキーマ、範囲外と上書きの拒否を確認した。
 
-独立CLIはモノラル・ステレオのPCM16 WAVを指定ピークに正規化し、入力・出力の実測ピークとクリップ数を返す。Windowsで参照PCMとの一致、無音、PCM16の正負の上限を確認した。 [ピーク正規化](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)
+独立CLIはモノラル・ステレオのPCM16 WAVを指定ピークに正規化し、入力・出力の実測ピークとクリップ数を返す。WindowsとUbuntuで参照PCMとの一致、無音、PCM16の正負の上限を確認した。ローカルJSONとMCPでも、設定した音声フォルダー内で正規化して新しいWAVを生成できる。Windowsで両方の入力と結果、出力PCMと上書き拒否を照合した。 [ピーク正規化](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)
 
 MCPではWAVの解析とゲインの成功結果に出力スキーマが付く。Windowsの独立クライアントで処理結果との一致を確認した。
 

@@ -43,6 +43,7 @@ def discover(tool, operation="gain"):
         "gain": ("--describe",),
         "inspect": ("--describe-inspection",),
         "extract": ("--json-errors", "--describe-extraction"),
+        "normalize": ("--json-errors", "--describe-normalization"),
     }
     descriptor = invoke(tool, *options[operation])
     if (descriptor.get("descriptorVersion") != 1 or descriptor.get("operation") != operation

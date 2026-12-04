@@ -1,4 +1,12 @@
 {
+  ". An existing destination returns": "。如果目标文件已存在，则返回",
+  ". An invalid target returns": "中。如果目标峰值无效，则返回",
+  "For the local JSON adapter, send": "对于本地 JSON 适配器，发送",
+  "The local MCP server advertises": "本地 MCP 服务器会发布",
+  "and keeps its original contents.": "，并保留现有文件的内容。",
+  "and measured levels in": "中，并将实测电平放入",
+  "to read the input schema or send the following request to process a file.": "可查看输入架构，也可以发送以下请求来处理文件。",
+  "when the executable supports it. Both adapters take WAV names within the configured audio directory and return the new file name in": "（需要可执行文件支持此操作）。两个适配器都接收所配置音频目录中的 WAV 文件名，并将新文件名放入",
   "(A) 5.4 を読み書きする SDK と新しい開発資料を先に完成させる。(B) 具体的な表現不足についてのみ 6.0 の新しい Core / Profile 組み合わせを定義する。": "(A) 5.4 阅读和写作的 SDK 和新开发文件先完成。(B) 定义 6.0 的新 Core / Profile 组合,仅适用于特定表达缺陷。",
   "(Python": "(Python)",
   "(Python snake_case) use an": "(Python snake_case) 使用一个",

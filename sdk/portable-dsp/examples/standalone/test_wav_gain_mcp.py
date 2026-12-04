@@ -41,7 +41,7 @@ async def check_protocol(executable, directory):
         tools = {tool["name"]: tool for tool in (await exchange(process, "tools/list", {}, 2))["tools"]}
         assert set(tools) == {
             "portable_dsp_wav_gain", "portable_dsp_wav_inspect", "portable_dsp_wav_compare_peaks",
-            "portable_dsp_wav_extract",
+            "portable_dsp_wav_extract", "portable_dsp_wav_normalize",
         }
         gain_tool = tools["portable_dsp_wav_gain"]
         inspection = tools["portable_dsp_wav_inspect"]
@@ -186,6 +186,33 @@ async def check_protocol(executable, directory):
             assert stream.readframes(2) == struct.pack("<4h", -16384, 0, 0, 0)
         refused = await exchange(process, "tools/call", {"name": extraction["name"], "arguments": request}, 17)
         assert refused["isError"] and refused["structuredContent"] == {"errorVersion": 1, "code": "output_open"}
+        normalization = tools["portable_dsp_wav_normalize"]
+        assert not normalization["annotations"]["readOnlyHint"] and not normalization["annotations"]["destructiveHint"]
+        input_schema = Draft202012Validator(normalization["inputSchema"])
+        result_schema = Draft202012Validator(normalization["outputSchema"])
+        input_schema.check_schema(input_schema.schema)
+        result_schema.check_schema(result_schema.schema)
+        arguments = {"source": source.name, "destination": "正規化.wav", "targetPeakLinear": 0.5}
+        input_schema.validate(arguments)
+        call = {"name": normalization["name"], "arguments": arguments}
+        normalized = await exchange(process, "tools/call", call, 18)
+        payload = normalized["structuredContent"]
+        assert not normalized.get("isError") and json.loads(normalized["content"][0]["text"]) == payload
+        result_schema.validate(payload)
+        assert payload["artifact"] == {"name": arguments["destination"], "mediaType": "audio/wav"}
+        assert payload["audioResult"] == {
+            "operation": "normalize", "resultVersion": 1, "sampleRateHz": 48000, "channels": 2, "frames": 4,
+            "targetPeakLinear": 0.5, "sourcePeakLinear": 1, "outputPeakLinear": 0.5,
+            "linearGain": 0.5, "clippedSamples": 0,
+        }
+        output_path = directory / arguments["destination"]
+        with wave.open(str(output_path), "rb") as stream:
+            assert stream.getparams()[:4] == (2, 2, 48000, 4)
+            assert stream.readframes(4) == struct.pack("<8h", 8192, -16384, -8192, 0, 0, 0, 0, 0)
+        output_bytes = output_path.read_bytes()
+        refused = await exchange(process, "tools/call", call, 19)
+        assert refused["isError"] and refused["structuredContent"] == {"errorVersion": 1, "code": "output_open"}
+        assert output_path.read_bytes() == output_bytes
         assert source.read_bytes() == original_source
     finally:
         process.stdin.close()

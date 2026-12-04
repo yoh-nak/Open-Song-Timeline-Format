@@ -73,9 +73,12 @@ def describe_extraction(descriptor):
     }
 
 
-def describe_tool(descriptor):
+def describe_tool(descriptor, *, normalize=False):
+    name = "targetPeakLinear" if normalize else "linearGain"
+    description = ("Target peak across all channels in linear amplitude."
+                   if normalize else "Linear amplitude multiplier. 0.5 halves the amplitude.")
     try:
-        parameter = descriptor["parameters"]["linearGain"]
+        parameter = descriptor["parameters"][name]
         audio = descriptor["audio"]
         minimum, maximum = parameter["minimum"], parameter["maximum"]
         if (not isinstance(audio, dict) or parameter["unit"] != "linear-amplitude" or type(minimum) not in (int, float)
@@ -85,18 +88,19 @@ def describe_tool(descriptor):
         raise ToolError("incompatible_descriptor") from error
     return {
         "toolVersion": 1,
-        "name": "portable_dsp_wav_gain",
-        "description": "Apply linear gain to a WAV file and create a new WAV in the configured audio directory.",
+        "name": "portable_dsp_wav_normalize" if normalize else "portable_dsp_wav_gain",
+        "description": ("Normalize a PCM16 WAV to a target peak and create a new WAV in the audio directory."
+                        if normalize else
+                        "Apply linear gain to a WAV file and create a new WAV in the configured audio directory."),
         "audio": audio,
         "inputSchema": {
             "type": "object",
             "properties": {
                 "source": {"type": "string", "description": "Name of an input WAV in the audio directory."},
                 "destination": {"type": "string", "description": "Unused name for an output WAV in that directory."},
-                "linearGain": {"type": "number", "minimum": minimum, "maximum": maximum,
-                               "description": "Linear amplitude multiplier. 0.5 halves the amplitude."},
+                name: {"type": "number", "minimum": minimum, "maximum": maximum, "description": description},
             },
-            "required": ["source", "destination", "linearGain"],
+            "required": ["source", "destination", name],
             "additionalProperties": False,
         },
         "resultVersion": descriptor["resultVersion"],
@@ -147,11 +151,13 @@ def execute(executable, directory, request):
         return describe_tool(discover(executable))
     if request == {"method": "describe_extraction"}:
         return describe_extraction(discover(executable, "extract"))
+    if request == {"method": "describe_normalization"}:
+        return describe_tool(discover(executable, "normalize"), normalize=True)
     if request == {"method": "describe_inspection"} or request == {"method": "describe_comparison"}:
         inspection = describe_inspection(discover(executable, "inspect"))
         return describe_comparison(inspection) if request["method"] == "describe_comparison" else inspection
     if (not isinstance(request, dict) or request.keys() != {"method", "arguments"}
-            or request["method"] not in ("render", "inspect", "compare", "extract")
+            or request["method"] not in ("render", "inspect", "compare", "extract", "normalize")
             or not isinstance(request["arguments"], dict)):
         raise ToolError("invalid_request")
     arguments = request["arguments"]
@@ -189,17 +195,22 @@ def execute(executable, directory, request):
         result = invoke_operation(executable, descriptor, "--extract", source, destination, *selected)
         return wav_artifact(arguments["destination"], result)
 
-    descriptor = discover(executable)
-    tool = describe_tool(descriptor)
+    normalize = request["method"] == "normalize"
+    descriptor = discover(executable, "normalize" if normalize else "gain")
+    tool = describe_tool(descriptor, normalize=normalize)
     if arguments.keys() != set(tool["inputSchema"]["required"]):
         raise ToolError("invalid_request")
-    gain = arguments["linearGain"]
-    gain_schema = tool["inputSchema"]["properties"]["linearGain"]
-    if type(gain) not in (int, float) or not gain_schema["minimum"] <= gain <= gain_schema["maximum"]:
-        raise ToolError("invalid_gain")
+    name = "targetPeakLinear" if normalize else "linearGain"
+    value = arguments[name]
+    limits = tool["inputSchema"]["properties"][name]
+    if type(value) not in (int, float) or not limits["minimum"] <= value <= limits["maximum"]:
+        raise ToolError("invalid_target_peak" if normalize else "invalid_gain")
     source = source_path(directory, arguments["source"])
     destination = audio_path(directory, arguments["destination"])
-    result = render(executable, descriptor, source, destination, str(gain))
+    if normalize:
+        result = invoke_operation(executable, descriptor, "--normalize", source, destination, str(value))
+    else:
+        result = render(executable, descriptor, source, destination, str(value))
     return wav_artifact(arguments["destination"], result)
 
 

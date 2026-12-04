@@ -231,6 +231,23 @@ def check_local_tool(tool, root, descriptor):
     request({"method": "extract", "arguments": selection | {"destination": "invalid.wav", "frameCount": 2}},
             "invalid_frame_range")
     assert not (audio / "invalid.wav").exists() and not (root / "unscoped.wav").exists()
+    normalization = request({"method": "describe_normalization"})
+    assert normalization["inputSchema"]["required"] == ["source", "destination", "targetPeakLinear"]
+    arguments = {"source": "limits.wav", "destination": "正規化.wav", "targetPeakLinear": 0.5}
+    normalized = request({"method": "normalize", "arguments": arguments})
+    assert normalized["artifact"] == {"name": arguments["destination"], "mediaType": "audio/wav"}
+    assert normalized["audioResult"] == {
+        "operation": "normalize", "resultVersion": 1, "sampleRateHz": 48000, "channels": 1, "frames": 1,
+        "targetPeakLinear": 0.5, "sourcePeakLinear": 1 / 32768, "outputPeakLinear": 0.5,
+        "linearGain": 16384, "clippedSamples": 0,
+    }
+    with wave.open(str(audio / arguments["destination"]), "rb") as stream:
+        assert stream.readframes(1) == struct.pack("<h", 16384)
+    request({"method": "normalize", "arguments": arguments}, "output_open")
+    request({"method": "normalize", "arguments": arguments | {"destination": "../outside.wav"}}, "invalid_audio_name")
+    for invalid in (True, "0.5", -0.1, 1.01):
+        request({"method": "normalize", "arguments": arguments | {"targetPeakLinear": invalid}}, "invalid_target_peak")
+    assert not (root / "outside.wav").exists()
 
 
 def check_inspection(tool, root):

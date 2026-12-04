@@ -325,6 +325,14 @@ El resultado indica el pico solicitado, los picos medidos de entrada y salida, l
 {"operation":"normalize","resultVersion":1,"sampleRateHz":48000,"channels":2,"frames":4100,"targetPeakLinear":0.75,"sourcePeakLinear":0.5,"outputPeakLinear":0.75,"linearGain":1.5,"clippedSamples":0}
 ```
 
+En el adaptador JSON local, envía `describe_normalization` para consultar el esquema de entrada, o envía la siguiente solicitud para procesar un archivo.
+
+```json
+{"method":"normalize","arguments":{"source":"input.wav","destination":"normalized.wav","targetPeakLinear":0.75}}
+```
+
+El servidor MCP local publica `portable_dsp_wav_normalize` si el ejecutable admite esta operación. Ambos adaptadores aceptan nombres de archivos WAV del directorio de audio configurado y devuelven el nombre del archivo nuevo en `artifact` y los niveles medidos en `audioResult`. Si el objetivo no es válido, se devuelve `invalid_target_peak`. Si el destino ya existe, se devuelve `output_open` y se conserva el contenido original.
+
 <a id="apply-gain-to-a-block"></a>
 ## Aplicar ganancia a un bloque
 

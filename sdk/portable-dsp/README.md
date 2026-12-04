@@ -306,6 +306,14 @@ The result reports the requested peak, the measured input and output peaks, the 
 {"operation":"normalize","resultVersion":1,"sampleRateHz":48000,"channels":2,"frames":4100,"targetPeakLinear":0.75,"sourcePeakLinear":0.5,"outputPeakLinear":0.75,"linearGain":1.5,"clippedSamples":0}
 ```
 
+For the local JSON adapter, send `describe_normalization` to read the input schema or send the following request to process a file.
+
+```json
+{"method":"normalize","arguments":{"source":"input.wav","destination":"normalized.wav","targetPeakLinear":0.75}}
+```
+
+The local MCP server advertises `portable_dsp_wav_normalize` when the executable supports it. Both adapters take WAV names within the configured audio directory and return the new file name in `artifact` and measured levels in `audioResult`. An invalid target returns `invalid_target_peak`. An existing destination returns `output_open` and keeps its original contents.
+
 ## Apply gain to a block
 
 ```cpp

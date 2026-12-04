@@ -2,11 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローカルJSONとMCPからWAVのピークを正規化
+
+developの2138361bから、ローカルJSONの `describe_normalization` と `normalize`、MCPの `portable_dsp_wav_normalize` を追加した。設定した音声フォルダー内で新しいWAVを作り、目標値、実測ピークとゲインを返す。Windowsの独立CTest 2件とMCPのstdio試験で、モノラル・ステレオそれぞれの期待PCMとのバイト一致、日本語ファイル名、無効な目標値、フォルダー外の出力拒否と既存ファイル保持を確認した。 [正規化の使い方](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)
+
+次はGitHub Actionsの `portable-dsp-standalone` でUbuntu結果を確認し、外部クライアントで正規化前後のレベルを比較する実行例を検証する。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントへの接続試験は未実施。正式リリースは保留。
+
 ## WAVのピークを指定値に正規化
 
 developのf50ab092から、独立CLIの `--normalize` を追加した。全チャンネルの最大絶対値から共通ゲインを求め、変換後に実測したピークとクリップ数を結果JSONに含める。Windowsでピーク0.5を目標0.75にそろえた出力を独立PCMのSHA-256と照合した。正側と負側の上限、目標0、無音・空入力、不正な目標値、上書き拒否も確認した。独立CTest 2件、MCPの回帰試験、4言語ガイド生成が通過した。 [正規化の使い方](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)
 
-次は `--describe-normalization` を使ってローカルJSONとMCPに接続する。再試験は `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`。正式リリースは保留。
+2138361bのUbuntu CIで、独立CLIの正規化を含む `portable-dsp-standalone` が通過した。再試験は `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47268750407)
 
 ## ローカルJSONとMCPからWAVを切り出す
 

@@ -325,6 +325,14 @@ portable_dsp_wav_extract
 {"operation":"normalize","resultVersion":1,"sampleRateHz":48000,"channels":2,"frames":4100,"targetPeakLinear":0.75,"sourcePeakLinear":0.5,"outputPeakLinear":0.75,"linearGain":1.5,"clippedSamples":0}
 ```
 
+ローカルJSONアダプターには `describe_normalization` を送ると入力スキーマを取得できます。ファイルを処理するには、以下のリクエストを送ります。
+
+```json
+{"method":"normalize","arguments":{"source":"input.wav","destination":"normalized.wav","targetPeakLinear":0.75}}
+```
+
+ローカルMCPサーバーは `portable_dsp_wav_normalize` を、実行ファイルが対応している場合に公開します。どちらのアダプターも、設定した音声フォルダー内のWAVファイル名を受け取り、新しいファイル名を `artifact` に、実測したレベルを `audioResult`に入れて返します。目標値が無効な場合は `invalid_target_peak`を返します。出力先がすでに存在する場合は `output_open` を返し、既存ファイルの内容を保持します。
+
 <a id="apply-gain-to-a-block"></a>
 ## ブロックにゲインを適用
 

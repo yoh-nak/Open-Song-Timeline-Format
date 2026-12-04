@@ -1,4 +1,12 @@
 {
+  ". An existing destination returns": "を返します。出力先がすでに存在する場合は",
+  ". An invalid target returns": "に入れて返します。目標値が無効な場合は",
+  "For the local JSON adapter, send": "ローカルJSONアダプターには",
+  "The local MCP server advertises": "ローカルMCPサーバーは",
+  "and keeps its original contents.": "を返し、既存ファイルの内容を保持します。",
+  "and measured levels in": "に、実測したレベルを",
+  "to read the input schema or send the following request to process a file.": "を送ると入力スキーマを取得できます。ファイルを処理するには、以下のリクエストを送ります。",
+  "when the executable supports it. Both adapters take WAV names within the configured audio directory and return the new file name in": "を、実行ファイルが対応している場合に公開します。どちらのアダプターも、設定した音声フォルダー内のWAVファイル名を受け取り、新しいファイル名を",
   "(Python": "(Python)",
   "(Python snake_case) use an": "(Python snake_case) 使用する",
   "(Python uses snake_case). The member count includes directories, mimetype and Manifest. The expanded limit sums the declared sizes of all members and each inflated member must produce exactly its declared length. These budgets apply after the caller has supplied the byte buffer. TypeScript needs Web Crypto and a host raw Deflate decoder for compressed members.": "(Python は Snake_case を使用しています。メンバー数には、ディレクトリ、ミメタイプ、マニフェストが含まれています。拡張制限は、すべてのメンバーの宣言されたサイズを合計し、それぞれのインフレされたメンバーは、その宣言された長さを正確に生成しなければなりません。これらの予算は、呼び出し者がバイトバッファーを供給した後に適用されます。TypeScript には Web Crypto と コンプレッシャーされたメンバーのための原料デフライト デコーダーをホストする必要があります。",

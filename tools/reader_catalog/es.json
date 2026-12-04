@@ -1,4 +1,12 @@
 {
+  ". An existing destination returns": ". Si el destino ya existe, se devuelve",
+  ". An invalid target returns": ". Si el objetivo no es válido, se devuelve",
+  "For the local JSON adapter, send": "En el adaptador JSON local, envía",
+  "The local MCP server advertises": "El servidor MCP local publica",
+  "and keeps its original contents.": "y se conserva el contenido original.",
+  "and measured levels in": "y los niveles medidos en",
+  "to read the input schema or send the following request to process a file.": "para consultar el esquema de entrada, o envía la siguiente solicitud para procesar un archivo.",
+  "when the executable supports it. Both adapters take WAV names within the configured audio directory and return the new file name in": "si el ejecutable admite esta operación. Ambos adaptadores aceptan nombres de archivos WAV del directorio de audio configurado y devuelven el nombre del archivo nuevo en",
   "(A) 5.4 を読み書きする SDK と新しい開発資料を先に完成させる。(B) 具体的な表現不足についてのみ 6.0 の新しい Core / Profile 組み合わせを定義する。": "(A) 5.4 para leer y escribir los SDK y los nuevos materiales de desarrollo. (B) Definir una nueva combinación de 6.0 Core / Profile solo para la falta de expresión específica.",
   "(Python": "• Python",
   "(Python snake_case) use an": "(Python snake_case) utiliza un",

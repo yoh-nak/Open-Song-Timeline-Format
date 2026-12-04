@@ -325,6 +325,14 @@ portable_dsp_wav_extract
 {"operation":"normalize","resultVersion":1,"sampleRateHz":48000,"channels":2,"frames":4100,"targetPeakLinear":0.75,"sourcePeakLinear":0.5,"outputPeakLinear":0.75,"linearGain":1.5,"clippedSamples":0}
 ```
 
+对于本地 JSON 适配器，发送 `describe_normalization` 可查看输入架构，也可以发送以下请求来处理文件。
+
+```json
+{"method":"normalize","arguments":{"source":"input.wav","destination":"normalized.wav","targetPeakLinear":0.75}}
+```
+
+本地 MCP 服务器会发布 `portable_dsp_wav_normalize` （需要可执行文件支持此操作）。两个适配器都接收所配置音频目录中的 WAV 文件名，并将新文件名放入 `artifact` 中，并将实测电平放入 `audioResult`中。如果目标峰值无效，则返回 `invalid_target_peak`。如果目标文件已存在，则返回 `output_open` ，并保留现有文件的内容。
+
 <a id="apply-gain-to-a-block"></a>
 ## 对音频块应用增益
 

@@ -29,7 +29,7 @@ def object_schema(properties):
 
 
 def output_schema(method, version, channels, max_windows=None):
-    operation = {"inspect": "inspect", "render": "gain", "compare": "comparePeaks", "extract": "extract"}[method]
+    operation = {"render": "gain", "compare": "comparePeaks"}.get(method, method)
     result = {
         "operation": {"const": operation},
         "resultVersion": {"const": version},
@@ -97,6 +97,9 @@ def output_schema(method, version, channels, max_windows=None):
     else:
         result["linearGain"] = {"type": "number", "minimum": 0}
         result["clippedSamples"] = {"type": "integer", "minimum": 0}
+    if method == "normalize":
+        for name in ("targetPeakLinear", "sourcePeakLinear", "outputPeakLinear"):
+            result[name] = {"type": "number", "minimum": 0, "maximum": 1}
     return object_schema({
         "artifact": object_schema({"name": {"type": "string", "minLength": 1}, "mediaType": {"const": "audio/wav"}}),
         "audioResult": object_schema(result),
@@ -108,11 +111,12 @@ async def serve(executable, directory):
     descriptions = [("render", execute(executable, directory, {"method": "describe"})), ("inspect", inspection)]
     if "maxWindows" in inspection:
         descriptions.append(("compare", describe_comparison(inspection)))
-    try:
-        descriptions.append(("extract", execute(executable, directory, {"method": "describe_extraction"})))
-    except ToolError as error:
-        if error.code != "usage":
-            raise
+    for method, query in (("extract", "describe_extraction"), ("normalize", "describe_normalization")):
+        try:
+            descriptions.append((method, execute(executable, directory, {"method": query})))
+        except ToolError as error:
+            if error.code != "usage":
+                raise
     tools = {}
     for method, description in descriptions:
         read_only = method in ("inspect", "compare")
