@@ -1,4 +1,9 @@
 {
+  ". It measures the selected range, or the whole file when no range is specified. A zero-frame selection reports zero. The windows in the example still report peaks.": ". Mide el intervalo seleccionado o todo el archivo si se omite el intervalo. Una selección de cero fotogramas devuelve cero. Las ventanas del ejemplo siguen indicando picos.",
+  "DC offset is the signed mean amplitude for each channel. Use it to check how far a signal is shifted away from zero. For PCM16, the inspection divides the sum of the samples by the frame count and by 32768.": "El desplazamiento de CC es la amplitud media con signo de cada canal. Sirve para comprobar cuánto se aleja del cero el centro de la señal. En PCM16, la inspección divide la suma de las muestras entre el número de fotogramas y entre 32768.",
+  "Measure DC offset in a WAV": "Medir el desplazamiento de CC de un WAV",
+  "The option adds": "La opción añade",
+  "to each channel in": "a cada canal en",
   ". After initializing the local MCP connection, convert it to a new mono file with this tool call.": ". Tras inicializar la conexión MCP local, conviértelo en un archivo mono nuevo con esta llamada.",
   "Measure the mono WAV after conversion": "Medir el WAV mono tras la conversión",
   "Read the generated file name from": "Lee el nombre del archivo generado en",

@@ -449,6 +449,24 @@ with wave.open("excerpt-source.wav", "wb") as output:
 
 ローカルMCPサーバーは `portable_dsp_wav_downmix` を、実行ファイルが対応している場合に公開します。結果には入力2チャンネルと出力1チャンネルの情報、生成したファイル名、出力の実測ピークが含まれます。
 
+<a id="measure-dc-offset-in-a-wav"></a>
+### WAVのDCオフセットを測る
+
+DCオフセットは、チャンネルごとの振幅の符号付き平均です。信号の中心が0からどの程度ずれているかを調べるのに使います。PCM16の解析では、サンプル値の合計をフレーム数と32768で割ります。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav --include-dc-offset
+./example-build/portable_dsp_wav_gain --inspect input.wav 4094 5 --frames-per-window 2 --include-dc-offset
+```
+
+このオプションは `dcOffsetLinear` を `levels`内の各チャンネルに追加します。範囲を指定するとその範囲を、指定を省くとファイル全体を測定します。0フレームの範囲では0を返します。例の区間ごとの値はピークです。
+
+```text
+PCM16       -4096      0     8192    16384
+linear     -0.125      0    0.250    0.500
+mean         0.15625
+```
+
 <a id="measure-the-mono-wav-after-conversion"></a>
 ### 変換後のモノラルWAVのレベルを測る
 

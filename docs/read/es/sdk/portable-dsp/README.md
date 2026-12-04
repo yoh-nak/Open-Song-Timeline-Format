@@ -449,6 +449,24 @@ En el adaptador JSON local, envía `describe_downmix` para consultar el esquema 
 
 El servidor MCP local ofrece `portable_dsp_wav_downmix` si el ejecutable lo admite. El resultado indica dos canales de entrada y uno de salida, además del nombre del archivo generado y el pico medido de salida.
 
+<a id="measure-dc-offset-in-a-wav"></a>
+### Medir el desplazamiento de CC de un WAV
+
+El desplazamiento de CC es la amplitud media con signo de cada canal. Sirve para comprobar cuánto se aleja del cero el centro de la señal. En PCM16, la inspección divide la suma de las muestras entre el número de fotogramas y entre 32768.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav --include-dc-offset
+./example-build/portable_dsp_wav_gain --inspect input.wav 4094 5 --frames-per-window 2 --include-dc-offset
+```
+
+La opción añade `dcOffsetLinear` a cada canal en `levels`. Mide el intervalo seleccionado o todo el archivo si se omite el intervalo. Una selección de cero fotogramas devuelve cero. Las ventanas del ejemplo siguen indicando picos.
+
+```text
+PCM16       -4096      0     8192    16384
+linear     -0.125      0    0.250    0.500
+mean         0.15625
+```
+
 <a id="measure-the-mono-wav-after-conversion"></a>
 ### Medir el WAV mono tras la conversión
 

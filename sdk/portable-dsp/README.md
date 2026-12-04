@@ -426,6 +426,23 @@ For the local JSON adapter, send `describe_downmix` to read the input schema or 
 
 The local MCP server offers `portable_dsp_wav_downmix` when the executable supports it. The result reports two source channels and one output channel, along with the generated file name and the measured output peak.
 
+### Measure DC offset in a WAV
+
+DC offset is the signed mean amplitude for each channel. Use it to check how far a signal is shifted away from zero. For PCM16, the inspection divides the sum of the samples by the frame count and by 32768.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav --include-dc-offset
+./example-build/portable_dsp_wav_gain --inspect input.wav 4094 5 --frames-per-window 2 --include-dc-offset
+```
+
+The option adds `dcOffsetLinear` to each channel in `levels`. It measures the selected range, or the whole file when no range is specified. A zero-frame selection reports zero. The windows in the example still report peaks.
+
+```text
+PCM16       -4096      0     8192    16384
+linear     -0.125      0    0.250    0.500
+mean         0.15625
+```
+
 ### Measure the mono WAV after conversion
 
 Use the four-frame stereo WAV from the [normalization example](#compare-levels-after-normalization). After initializing the local MCP connection, convert it to a new mono file with this tool call.

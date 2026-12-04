@@ -449,6 +449,24 @@ with wave.open("excerpt-source.wav", "wb") as output:
 
 本地 MCP 服务器会提供 `portable_dsp_wav_downmix` （需要可执行文件支持此操作）。返回结果包含输入的两个声道、输出的一个声道、生成的文件名以及实测输出峰值。
 
+<a id="measure-dc-offset-in-a-wav"></a>
+### 测量 WAV 的直流偏移
+
+直流偏移是每个声道振幅的带符号平均值，可用于检查信号中心偏离零点的程度。对于 PCM16，测量时将采样值的总和除以帧数，再除以 32768。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav --include-dc-offset
+./example-build/portable_dsp_wav_gain --inspect input.wav 4094 5 --frames-per-window 2 --include-dc-offset
+```
+
+该选项将 `dcOffsetLinear` 添加到各声道的 `levels`中。该选项测量指定的范围；省略范围时则测量整个文件。若选区为零帧，则返回零。示例中的每个窗口仍报告峰值。
+
+```text
+PCM16       -4096      0     8192    16384
+linear     -0.125      0    0.250    0.500
+mean         0.15625
+```
+
 <a id="measure-the-mono-wav-after-conversion"></a>
 ### 测量转换后的单声道 WAV
 

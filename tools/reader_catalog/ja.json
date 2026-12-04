@@ -1,4 +1,9 @@
 {
+  ". It measures the selected range, or the whole file when no range is specified. A zero-frame selection reports zero. The windows in the example still report peaks.": "内の各チャンネルに追加します。範囲を指定するとその範囲を、指定を省くとファイル全体を測定します。0フレームの範囲では0を返します。例の区間ごとの値はピークです。",
+  "DC offset is the signed mean amplitude for each channel. Use it to check how far a signal is shifted away from zero. For PCM16, the inspection divides the sum of the samples by the frame count and by 32768.": "DCオフセットは、チャンネルごとの振幅の符号付き平均です。信号の中心が0からどの程度ずれているかを調べるのに使います。PCM16の解析では、サンプル値の合計をフレーム数と32768で割ります。",
+  "Measure DC offset in a WAV": "WAVのDCオフセットを測る",
+  "The option adds": "このオプションは",
+  "to each channel in": "を",
   ". After initializing the local MCP connection, convert it to a new mono file with this tool call.": "の4フレームのステレオWAVを使います。ローカルMCP接続を初期化したら、次の呼び出しで新しいモノラルWAVに変換します。",
   "Measure the mono WAV after conversion": "変換後のモノラルWAVのレベルを測る",
   "Read the generated file name from": "生成したファイル名は",

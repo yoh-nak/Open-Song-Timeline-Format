@@ -99,7 +99,8 @@ void describe_inspection() {
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
               << ',' << audio_format
               << ",\"parameters\":{" << frame_range_parameters
-              << R"(,"framesPerWindow":{"type":"integer","unit":"frames","minimum":1,"maximum":4294967295}},)"
+              << R"(,"framesPerWindow":{"type":"integer","unit":"frames","minimum":1,"maximum":4294967295})"
+              << R"(,"includeDcOffset":{"type":"boolean","default":false}},)"
               << "\"maxWindows\":" << max_inspection_windows << '}'
               << '\n';
 }
@@ -216,10 +217,11 @@ std::uint32_t parse_frame(std::basic_string_view<Char> text, const char* error_c
 }
 
 void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRange> requested,
-                  std::optional<std::uint32_t> frames_per_window) {
+                  std::optional<std::uint32_t> frames_per_window, bool include_dc_offset) {
     struct Level {
         std::int32_t peak{};
         std::uint64_t squares{};
+        std::int64_t sum{};
     };
     std::array<Level, 2> levels{};
     std::array<Byte, 4096 * 4> bytes{};
@@ -243,7 +245,8 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
         read_exact(input, bytes.data(), size);
         for (std::size_t offset = 0; offset < size; offset += frame_size, ++position) {
             for (std::size_t channel = 0; channel < wave.channels; ++channel) {
-                const auto magnitude = std::abs(read_pcm16(bytes.data() + offset + channel * 2));
+                const auto sample = read_pcm16(bytes.data() + offset + channel * 2);
+                const auto magnitude = std::abs(sample);
                 auto& level = levels[channel];
                 level.peak = std::max(level.peak, magnitude);
                 if (frames_per_window) {
@@ -252,6 +255,7 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
                 }
                 // A RIFF PCM16 stream has fewer than 2^31 frames. The sum fits in 64 bits.
                 level.squares += static_cast<std::uint64_t>(magnitude) * magnitude;
+                if (include_dc_offset) level.sum += sample;
             }
         }
         remaining -= size;
@@ -267,7 +271,12 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
         const auto& level = levels[channel];
         const double rms = range.count ? std::sqrt(static_cast<double>(level.squares) / range.count) / 32768.0 : 0;
         if (channel) std::cout << ',';
-        std::cout << "{\"peakLinear\":" << level.peak / 32768.0 << ",\"rmsLinear\":" << rms << '}';
+        std::cout << "{\"peakLinear\":" << level.peak / 32768.0 << ",\"rmsLinear\":" << rms;
+        if (include_dc_offset) {
+            const auto mean = range.count ? static_cast<double>(level.sum) / (32768.0 * range.count) : 0;
+            std::cout << ",\"dcOffsetLinear\":" << mean;
+        }
+        std::cout << '}';
     }
     std::cout << ']';
     if (frames_per_window) {
@@ -497,6 +506,7 @@ int wmain(int argc, wchar_t** argv) {
     constexpr auto downmix_option = L"--downmix";
     constexpr auto describe_downmix_option = L"--describe-downmix";
     constexpr auto window_option = L"--frames-per-window";
+    constexpr auto dc_offset_option = L"--include-dc-offset";
 #else
 int main(int argc, char** argv) {
     using Char = char;
@@ -513,6 +523,7 @@ int main(int argc, char** argv) {
     constexpr auto downmix_option = "--downmix";
     constexpr auto describe_downmix_option = "--describe-downmix";
     constexpr auto window_option = "--frames-per-window";
+    constexpr auto dc_offset_option = "--include-dc-offset";
 #endif
     const bool json_errors = argc > 1 && std::basic_string_view<Char>(argv[1]) == json_errors_option;
     if (json_errors) {
@@ -548,13 +559,15 @@ int main(int argc, char** argv) {
     const bool normalize = argc > 1 && std::basic_string_view<Char>(argv[1]) == normalize_option;
     const bool fade = argc > 1 && std::basic_string_view<Char>(argv[1]) == fade_option;
     const bool downmix = argc > 1 && std::basic_string_view<Char>(argv[1]) == downmix_option;
-    const bool windowed = inspect && argc >= 5 && std::basic_string_view<Char>(argv[argc - 2]) == window_option;
-    const auto positional = argc - (windowed ? 2 : 0);
+    const bool include_dc_offset = inspect && argc >= 4 && std::basic_string_view<Char>(argv[argc - 1]) == dc_offset_option;
+    const auto end = argc - (include_dc_offset ? 1 : 0);
+    const bool windowed = inspect && end >= 5 && std::basic_string_view<Char>(argv[end - 2]) == window_option;
+    const auto positional = end - (windowed ? 2 : 0);
     if ((inspect && positional != 3 && positional != 5) || ((extract || fade) && argc != 6) ||
         (normalize && argc != 5) || (!inspect && !extract && !normalize && !fade && argc != 4)) {
         report_error(json_errors, {"usage", "Usage: portable_dsp_wav_gain [--json-errors] INPUT.wav OUTPUT.wav LINEAR_GAIN\n"
                                              "       portable_dsp_wav_gain [--json-errors] --inspect INPUT.wav [START_FRAME FRAME_COUNT]\n"
-                                             "            [--frames-per-window COUNT]\n"
+                                             "            [--frames-per-window COUNT] [--include-dc-offset]\n"
                                              "       portable_dsp_wav_gain [--json-errors] --extract INPUT.wav OUTPUT.wav START_FRAME FRAME_COUNT\n"
                                              "       portable_dsp_wav_gain [--json-errors] --normalize INPUT.wav OUTPUT.wav TARGET_PEAK\n"
                                              "       portable_dsp_wav_gain [--json-errors] --fade INPUT.wav OUTPUT.wav IN_FRAMES OUT_FRAMES\n"
@@ -611,10 +624,10 @@ int main(int argc, char** argv) {
             }
             std::optional<std::uint32_t> frames_per_window;
             if (windowed) {
-                frames_per_window = parse_frame(std::basic_string_view<Char>(argv[argc - 1]), "invalid_window_size");
+                frames_per_window = parse_frame(std::basic_string_view<Char>(argv[end - 1]), "invalid_window_size");
             }
             auto input = open_wave(argv[2]);
-            print_levels(input, inspect_wave(input), requested, frames_per_window);
+            print_levels(input, inspect_wave(input), requested, frames_per_window, include_dc_offset);
             return 0;
         }
         std::basic_istringstream<Char> parameter(argv[3]);

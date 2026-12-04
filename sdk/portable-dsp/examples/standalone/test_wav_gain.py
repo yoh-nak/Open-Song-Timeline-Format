@@ -658,6 +658,38 @@ def check_downmix(tool, root):
         assert stream.getparams()[:4] == (1, 2, 44100, 0)
 
 
+def check_dc_offset(tool, root):
+    descriptor = json.loads(subprocess.check_output([tool, "--describe-inspection"]))
+    assert descriptor["parameters"]["includeDcOffset"] == {"type": "boolean", "default": False}
+    path = root / "dc-offset.wav"
+    pattern = (16384, -8192, -4096, -16384, 8192, -4096, 0, 4096)
+    with wave.open(str(path), "wb") as stream:
+        stream.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        stream.writeframes(struct.pack("<8h", *pattern) * 1025 + struct.pack("<2h", *pattern[:2]))
+    source = path.read_bytes()
+    for options, expected in (
+        ([], [5129 / 32808, -769 / 4101]),
+        (["4094", "5", "--frames-per-window", "2"], [7 / 40, -7 / 40]),
+        (["4101", "0"], [0, 0]),
+    ):
+        command = [tool, "--inspect", path, *options]
+        default = json.loads(subprocess.check_output(command))
+        measured = json.loads(subprocess.check_output([*command, "--include-dc-offset"]))
+        assert [level.pop("dcOffsetLinear") for level in measured["levels"]] == expected
+        assert measured == default
+    assert path.read_bytes() == source
+
+    mono = root / "dc-offset-mono.wav"
+    with wave.open(str(mono), "wb") as stream:
+        stream.setparams((1, 2, 44100, 0, "NONE", "not compressed"))
+        stream.writeframes(struct.pack("<2h", -32768, 32767))
+    for index, expected in enumerate((-1, 32767 / 32768)):
+        measured = json.loads(subprocess.check_output(
+            [tool, "--inspect", mono, str(index), "1", "--include-dc-offset"],
+        ))
+        assert measured["levels"][0]["dcOffsetLinear"] == expected
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
@@ -670,3 +702,4 @@ if __name__ == "__main__":
         check_normalization(sys.argv[1], root)
         check_fade(sys.argv[1], root)
         check_downmix(sys.argv[1], root)
+        check_dc_offset(sys.argv[1], root)

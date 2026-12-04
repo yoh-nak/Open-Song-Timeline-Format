@@ -2,11 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立CLIでWAVのDCオフセットを測る
+
+developのd630b290から、`--inspect` に任意の `--include-dc-offset` を追加した。PCM16の各チャンネルについて、波形の中心のずれを符号付き平均振幅 `dcOffsetLinear` で返す。範囲指定やピークの区間表示と併用できる。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-dc-offset-in-a-wav)
+
+Windowsで4,101フレームの参照PCMを測定し、全体の左 `5129/32808`、右 `-769/4101`、4,094フレーム目から選んだ5フレームの左 `7/40`、右 `-7/40` と一致した。空範囲、PCM16の正負の上限と既定のJSONも照合した。参照PCMと期待値はローカルの `artifacts/dc-offset-reference-0c8z097e/reference.json` に記録した。独立CTest 2件、既存MCP試験と4言語ガイドの生成検査が通過した。次はUbuntuの `portable-dsp-standalone` を確認し、`wav_gain_local_tool.py` とMCPの解析ツールに同じオプションを追加する。正式リリースは保留。
+
 ## MCPでモノラル変換したWAVのレベルを測る
 
 developのefdbc178から、変換結果のファイル名をMCPのWAV解析に渡す例を4言語のガイドに追加した。Windowsで各言語のサンプルを実行した。最初の2フレームのピークが0.25、後ろの2フレームが無音で、ファイル全体のRMSは約0.1768だった。独立MCP試験では、解析前後でファイルのバイト列と音声フォルダー内のファイル一覧が一致した。 [再現手順](../sdk/portable-dsp/README.md#measure-the-mono-wav-after-conversion)
 
-次はUbuntuで連続処理を確認し、WAV解析にDCオフセットの測定を追加するための参照PCMを用意する。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントとの接続は未検証。正式リリースは保留。
+d630b290のUbuntu CIでも連続処理の独立MCP試験が通過した。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントとの接続は未検証。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47273340438/job/144841022205)
 
 ## ローカルJSONとMCPからステレオWAVをモノラルへ変換
 
