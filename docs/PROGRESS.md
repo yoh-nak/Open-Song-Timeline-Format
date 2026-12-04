@@ -6,7 +6,9 @@
 
 developの9ce5bdb1から、ローカルJSONの `describe_channel_selection` と `selectChannel`、MCPの `portable_dsp_wav_select_channel` を追加した。Windowsの独立CTestとMCPのstdio試験で、左右の出力PCM、選択チャンネル、実測ピークと無効な選択の拒否を確認した。既存の左右のサンプル図を4言語のガイドに引き継ぎ、JSONの実行例を追加した。 [片側チャンネルの書き出し](../sdk/portable-dsp/README.md#export-one-channel-of-a-stereo-wav)
 
-次はUbuntuでアダプターを検証し、同じサンプルレートとフレーム数のモノラル2本をステレオに組み直すための参照PCMを用意する。実際のAIクライアントとの接続は未検証。正式リリースは保留。
+e2940919のUbuntu CIで独立CTestとMCPのstdio試験が通過した。Windowsでは4言語のガイドに載せたJSONを直接実行し、参照PCMと一致した。実際のAIクライアントとの接続は未検証。正式リリースは保留。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47278283334/job/144857301509)
+
+次の作業に向けて、左右のモノラルをサンプルごとに交互に並べ、元のステレオPCMと一致する4,103フレームの参照を用意した。サンプルレートまたは長さが異なる入力も `artifacts/wav-stereo-join-reference-oc47vdrm/` に用意した。次は `sdk/portable-dsp/examples/standalone/wav_gain.cpp` にステレオの組み立てを追加し、`reference.json` のPCMのSHA-256と照合する。
 
 ## 独立CLIでステレオWAVの片側を取り出す
 
