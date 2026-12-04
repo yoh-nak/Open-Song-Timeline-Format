@@ -1069,6 +1069,36 @@ File frames   Left samples   Right samples    peakFrames (Left, Right)
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":5,"frameCount":5,"framesPerWindow":2,"includeWindowPeakFrames":true}}
 ```
 
+<a id="export-the-audio-around-one-channels-peak"></a>
+#### 导出一个声道的峰值附近音频
+
+创建一个立体声 WAV，前五帧静音，随后五帧的左右峰值位置不同。只检查第 5 至第 8 帧。
+
+```python
+import struct
+import wave
+
+with wave.open("right-peak-source.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(bytes(5 * 4) + struct.pack("<10h", 8192, 0, -8192, 0, 4096, -16384, 2048, 0, 0, 0))
+```
+
+右声道对应 peakFrames 的第二项。以该文件帧为中心，在源文件范围内提取峰值及相邻帧。然后将提取工具返回的立体声片段传给声道选择工具。
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"right-peak-source.wav","startFrame":5,"frameCount":4,"framesPerWindow":4,"includeWindowPeakFrames":true}}
+{"name":"portable_dsp_wav_extract","arguments":{"source":"right-peak-source.wav","destination":"right-peak-stereo.wav","startFrame":6,"frameCount":3}}
+{"name":"portable_dsp_wav_select_channel","arguments":{"source":"right-peak-stereo.wav","destination":"right-peak-mono.wav","sourceChannel":"right"}}
+```
+
+```text
+Peak positions     [5, 7]
+Stereo excerpt     (-8192, 0), (4096, -16384), (2048, 0)
+Right channel      [0, -16384, 0]
+```
+
+最终 WAV 按原顺序包含右声道采样。立体声片段仍保留为单独的文件。
+
 <a id="measure-per-channel-rms-across-successive-windows"></a>
 ### 测量连续窗口中各声道的 RMS
 

@@ -1023,6 +1023,35 @@ For local JSON or MCP inspection, set a positive framesPerWindow and enable incl
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":5,"frameCount":5,"framesPerWindow":2,"includeWindowPeakFrames":true}}
 ```
 
+#### Export the audio around one channel's peak
+
+Create a stereo WAV with five silent frames followed by five frames with different left and right peaks. Inspect only frames 5 through 8.
+
+```python
+import struct
+import wave
+
+with wave.open("right-peak-source.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(bytes(5 * 4) + struct.pack("<10h", 8192, 0, -8192, 0, 4096, -16384, 2048, 0, 0, 0))
+```
+
+The right channel is the second entry in peakFrames. Use that file frame to extract the peak and its neighbors within the source file. Then pass the stereo excerpt returned by extraction to the channel selection tool.
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"right-peak-source.wav","startFrame":5,"frameCount":4,"framesPerWindow":4,"includeWindowPeakFrames":true}}
+{"name":"portable_dsp_wav_extract","arguments":{"source":"right-peak-source.wav","destination":"right-peak-stereo.wav","startFrame":6,"frameCount":3}}
+{"name":"portable_dsp_wav_select_channel","arguments":{"source":"right-peak-stereo.wav","destination":"right-peak-mono.wav","sourceChannel":"right"}}
+```
+
+```text
+Peak positions     [5, 7]
+Stereo excerpt     (-8192, 0), (4096, -16384), (2048, 0)
+Right channel      [0, -16384, 0]
+```
+
+The final WAV contains the right-channel samples in their original order. The stereo excerpt remains available as a separate file.
+
 ### Measure per-channel RMS across successive windows
 
 Use per-channel RMS to measure how the signal level changes across the recording. The values are linear amplitudes in file channel order. Each window uses its actual frame count, including a shorter last window.

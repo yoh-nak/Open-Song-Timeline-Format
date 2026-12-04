@@ -1,4 +1,8 @@
 {
+  "Export the audio around one channel's peak": "片チャンネルのピーク前後を書き出す",
+  "Create a stereo WAV with five silent frames followed by five frames with different left and right peaks. Inspect only frames 5 through 8.": "冒頭5フレームが無音で、続く5フレームで左右のピーク位置が異なるステレオWAVを作ります。フレーム5から8までを検査します。",
+  "The right channel is the second entry in peakFrames. Use that file frame to extract the peak and its neighbors within the source file. Then pass the stereo excerpt returned by extraction to the channel selection tool.": "右チャンネルの位置は peakFrames の2番目です。そのフレームを基準に、元のWAV内でピークと前後のフレームを切り出します。返されたステレオWAVをチャンネル選択ツールに渡します。",
+  "The final WAV contains the right-channel samples in their original order. The stereo excerpt remains available as a separate file.": "最後のWAVには右チャンネルのサンプルが元の順序で入ります。ステレオの切り出しは別ファイルで残ります。",
   "Find each channel's peak frame within a window": "区間ごとに各チャンネルのピーク位置を調べる",
   "Use peakFrames to locate the peaks reported in peakLinear. The array follows file channel order. Frame zero is the start of the WAV, even when the selected range starts later.": "peakFrames には peakLinear のピークが現れた位置が、ファイル内のチャンネル順に入ります。途中から検査しても、WAVの先頭フレームが0です。",
   "When equal nonzero peaks occur in a channel, the result gives the earliest frame, regardless of sign. A silent channel has a null position. An empty selection has no windows.": "同じチャンネルに絶対振幅が同じゼロ以外のピークが複数ある場合、符号にかかわらず最初のフレームを返します。無音のチャンネルの位置は null です。空範囲では区間を返しません。",

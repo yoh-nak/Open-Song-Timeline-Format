@@ -494,6 +494,7 @@ async def check_protocol(executable, directory):
         await check_trim(process, directory, tools["portable_dsp_wav_trim"], inspection)
         await check_trim_and_fade(process, directory, tools["portable_dsp_wav_trim"], fade)
         mono_names = await check_channel_selection(process, directory, tools["portable_dsp_wav_select_channel"], source)
+        await check_channel_peak_excerpt(process, directory, inspection, extraction, tools["portable_dsp_wav_select_channel"])
         await check_polarity(process, directory, tools["portable_dsp_wav_invert_polarity"], source)
         await check_polarity_cancellation(
             process, directory, tools["portable_dsp_wav_invert_polarity"], tools["portable_dsp_wav_downmix"],
@@ -1400,6 +1401,46 @@ async def check_gain_window_limits(process, directory, inspection, gain_tool):
         assert audio.getparams()[:4] == (1, 2, 48000, 6)
         assert audio.readframes(6) == struct.pack("<6h", 32767, 0, 0, 32767, -32768, 0)
     assert source.read_bytes() == original
+
+
+async def check_channel_peak_excerpt(process, directory, inspection, extraction, selection):
+    source = directory / "right-peak-source.wav"
+    stereo_excerpt = (-8192, 0, 4096, -16384, 2048, 0)
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(bytes(5 * 4) + struct.pack("<10h", 8192, 0, *stereo_excerpt, 0, 0))
+    original = source.read_bytes()
+
+    async def call(tool, request_id, **arguments):
+        result = await exchange(process, "tools/call", {"name": tool["name"], "arguments": arguments}, request_id)
+        assert not result.get("isError")
+        payload = result["structuredContent"]
+        Draft202012Validator(tool["outputSchema"]).validate(payload)
+        return payload
+
+    inspection_result = await call(
+        inspection, 115, source=source.name, startFrame=5, frameCount=4, framesPerWindow=4, includeWindowPeakFrames=True,
+    )
+    window, = inspection_result["windows"]
+    assert window["peakFrames"] == [5, 7]
+    peak = window["peakFrames"][1]
+    start = max(0, peak - 1)
+    count = min(inspection_result["sourceFrames"], peak + 2) - start
+    clip = await call(extraction, 116, source=source.name, destination="right-peak-stereo.wav",
+                      startFrame=start, frameCount=count)
+    assert (clip["audioResult"]["startFrame"], clip["audioResult"]["frames"]) == (6, 3)
+    clip_path = directory / clip["artifact"]["name"]
+    clip_bytes = clip_path.read_bytes()
+    with wave.open(str(clip_path), "rb") as audio:
+        assert audio.getparams()[:4] == (2, 2, 48000, 3)
+        assert audio.readframes(3) == struct.pack("<6h", *stereo_excerpt)
+
+    mono = await call(selection, 117, source=clip_path.name, destination="right-peak-mono.wav", sourceChannel="right")
+    assert mono["audioResult"]["sourceChannel"] == "right"
+    with wave.open(str(directory / mono["artifact"]["name"]), "rb") as audio:
+        assert audio.getparams()[:4] == (1, 2, 48000, 3)
+        assert audio.readframes(3) == struct.pack("<3h", 0, -16384, 0)
+    assert source.read_bytes() == original and clip_path.read_bytes() == clip_bytes
 
 
 if __name__ == "__main__":

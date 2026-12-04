@@ -1069,6 +1069,36 @@ File frames   Left samples   Right samples    peakFrames (Left, Right)
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":5,"frameCount":5,"framesPerWindow":2,"includeWindowPeakFrames":true}}
 ```
 
+<a id="export-the-audio-around-one-channels-peak"></a>
+#### 片チャンネルのピーク前後を書き出す
+
+冒頭5フレームが無音で、続く5フレームで左右のピーク位置が異なるステレオWAVを作ります。フレーム5から8までを検査します。
+
+```python
+import struct
+import wave
+
+with wave.open("right-peak-source.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(bytes(5 * 4) + struct.pack("<10h", 8192, 0, -8192, 0, 4096, -16384, 2048, 0, 0, 0))
+```
+
+右チャンネルの位置は peakFrames の2番目です。そのフレームを基準に、元のWAV内でピークと前後のフレームを切り出します。返されたステレオWAVをチャンネル選択ツールに渡します。
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"right-peak-source.wav","startFrame":5,"frameCount":4,"framesPerWindow":4,"includeWindowPeakFrames":true}}
+{"name":"portable_dsp_wav_extract","arguments":{"source":"right-peak-source.wav","destination":"right-peak-stereo.wav","startFrame":6,"frameCount":3}}
+{"name":"portable_dsp_wav_select_channel","arguments":{"source":"right-peak-stereo.wav","destination":"right-peak-mono.wav","sourceChannel":"right"}}
+```
+
+```text
+Peak positions     [5, 7]
+Stereo excerpt     (-8192, 0), (4096, -16384), (2048, 0)
+Right channel      [0, -16384, 0]
+```
+
+最後のWAVには右チャンネルのサンプルが元の順序で入ります。ステレオの切り出しは別ファイルで残ります。
+
 <a id="measure-per-channel-rms-across-successive-windows"></a>
 ### 区間ごとのチャンネル別RMSを測る
 

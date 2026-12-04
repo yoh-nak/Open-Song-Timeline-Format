@@ -1,4 +1,8 @@
 {
+  "Export the audio around one channel's peak": "导出一个声道的峰值附近音频",
+  "Create a stereo WAV with five silent frames followed by five frames with different left and right peaks. Inspect only frames 5 through 8.": "创建一个立体声 WAV，前五帧静音，随后五帧的左右峰值位置不同。只检查第 5 至第 8 帧。",
+  "The right channel is the second entry in peakFrames. Use that file frame to extract the peak and its neighbors within the source file. Then pass the stereo excerpt returned by extraction to the channel selection tool.": "右声道对应 peakFrames 的第二项。以该文件帧为中心，在源文件范围内提取峰值及相邻帧。然后将提取工具返回的立体声片段传给声道选择工具。",
+  "The final WAV contains the right-channel samples in their original order. The stereo excerpt remains available as a separate file.": "最终 WAV 按原顺序包含右声道采样。立体声片段仍保留为单独的文件。",
   "Find each channel's peak frame within a window": "查找各窗口中每个声道的峰值帧",
   "Use peakFrames to locate the peaks reported in peakLinear. The array follows file channel order. Frame zero is the start of the WAV, even when the selected range starts later.": "使用 peakFrames 定位 peakLinear 报告的峰值。数组按文件中的声道顺序排列。即使从文件中间开始检查，第 0 帧仍为 WAV 的第一帧。",
   "When equal nonzero peaks occur in a channel, the result gives the earliest frame, regardless of sign. A silent channel has a null position. An empty selection has no windows.": "当同一声道的多个非零峰值绝对值相同时，无论正负，都返回最早的帧。静音声道的位置为 null。空区间没有窗口。",

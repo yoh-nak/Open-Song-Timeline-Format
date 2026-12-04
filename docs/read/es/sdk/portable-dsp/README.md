@@ -1069,6 +1069,36 @@ Para inspeccionar con JSON local o MCP, indica un framesPerWindow positivo y act
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":5,"frameCount":5,"framesPerWindow":2,"includeWindowPeakFrames":true}}
 ```
 
+<a id="export-the-audio-around-one-channels-peak"></a>
+#### Exportar el audio alrededor del pico de un canal
+
+Crea un WAV estéreo con cinco tramas silenciosas seguidas de otras cinco con picos diferentes a izquierda y derecha. Inspecciona solo las tramas 5 a 8.
+
+```python
+import struct
+import wave
+
+with wave.open("right-peak-source.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(bytes(5 * 4) + struct.pack("<10h", 8192, 0, -8192, 0, 4096, -16384, 2048, 0, 0, 0))
+```
+
+El canal derecho es el segundo elemento de peakFrames. Usa esa trama del archivo para extraer el pico y sus vecinas respetando los límites del original. Pasa luego el extracto estéreo a la herramienta de selección de canal.
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"right-peak-source.wav","startFrame":5,"frameCount":4,"framesPerWindow":4,"includeWindowPeakFrames":true}}
+{"name":"portable_dsp_wav_extract","arguments":{"source":"right-peak-source.wav","destination":"right-peak-stereo.wav","startFrame":6,"frameCount":3}}
+{"name":"portable_dsp_wav_select_channel","arguments":{"source":"right-peak-stereo.wav","destination":"right-peak-mono.wav","sourceChannel":"right"}}
+```
+
+```text
+Peak positions     [5, 7]
+Stereo excerpt     (-8192, 0), (4096, -16384), (2048, 0)
+Right channel      [0, -16384, 0]
+```
+
+El WAV final contiene las muestras del canal derecho en su orden original. El fragmento estéreo se conserva en otro archivo.
+
 <a id="measure-per-channel-rms-across-successive-windows"></a>
 ### Medir el RMS por canal en ventanas sucesivas
 

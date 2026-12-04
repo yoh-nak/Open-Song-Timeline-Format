@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 片チャンネルのピーク前後を書き出す
+
+developの65752670から、MCPで右チャンネルのピーク位置を取得し、その前後をステレオで切り出してから右だけをモノラルに書き出す例を追加した。Windowsでフレーム7を中心に原本の3フレームを取り出し、モノラルPCMが `[0, -16384, 0]` になることを確認した。独立MCP試験では入力2ファイルも保持され、4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#export-the-audio-around-one-channels-peak)
+
+次は連携試験のUbuntu CIを確認し、`sdk/portable-dsp/examples/standalone/wav_preview.py` の加工前後の比較で、区間別のRMSと差分を返す。正式リリースは保留。
+
 ## 区間ごとに各チャンネルのピーク位置を調べる
 
 developのf197724cから、CLIの `--include-window-peak-frames` とローカルJSON・stdio MCPの `includeWindowPeakFrames` を追加した。区間ごとに、ファイル先頭基準でチャンネル別の最初のピーク位置を返す。無音チャンネルは `null`。Windowsで独立参照、独立CTest 2件、MCP試験と4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#find-each-channels-peak-frame-within-a-window)
