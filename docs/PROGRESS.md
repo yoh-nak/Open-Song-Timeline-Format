@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## PCM16 WAVの指定範囲を別のファイルに切り出す
+
+developの835ef34fから、独立CLIの `--extract` で指定フレームのPCMを新規WAVに書き出せるようにした。Windowsでフレーム4095〜4097を独立生成した参照WAVと完全バイトで照合し、サンプルのSHA-256も一致した。全範囲、終端の0フレーム、日本語ファイル名、範囲外と上書きの拒否を確認した。独立CTest 2件、既存MCPの回帰試験、4言語ガイド生成が通過した。 [切り出しの使い方](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)
+
+次は `--describe-extraction` を使って切り出しをローカルJSON・MCPに接続し、ファイルと結果JSONを照合する。再試験は `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`。正式リリースは保留。
+
 ## WAVの解析範囲全体でRMSの変化を比較
 
 developのf4fe54dfから、比較のJSONにチャンネル別の範囲RMSを追加するオプションを、独立CLI・ローカルJSON・MCPに追加した。Windowsで5フレームのゲイン0.5の参照例を独立したPCM読込と照合し、RMS差は左約−0.158113883・右約−0.223606798だった。区間ピーク、オプション省略時の従来形式、空範囲の0、RMS情報がない解析の拒否、MCP出力スキーマも確認した。単体CTest 2件、独立MCP試験、4言語ガイド生成が通過した。 [RMS比較の使い方](../sdk/portable-dsp/README.md#include-the-change-in-rms-for-the-selected-range)

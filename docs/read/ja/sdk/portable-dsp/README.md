@@ -278,6 +278,27 @@ python examples/standalone/wav_preview.py before.json comparison-rms.json --comp
 }
 ```
 
+<a id="extract-a-pcm-frame-range-to-a-new-wav"></a>
+### PCMの指定範囲を新しいWAVに切り出す
+
+独立コマンドは、PCM16の指定フレームを新しいモノラルまたはステレオのWAVに切り出します。サンプルレートとチャンネル順を維持し、PCMのバイト列をそのままコピーして標準のPCMヘッダーを書き込みます。補助チャンクは省略します。
+
+```sh
+./example-build/portable_dsp_wav_gain --extract input.wav excerpt.wav 4095 3
+```
+
+0から数えた開始フレームとフレーム数を指定します。この例では4095〜4097を切り出します。終端から0フレームを指定することもできます。範囲外の指定や、既存ファイルへの書き込みは拒否されます。
+
+```json
+{"operation":"extract","resultVersion":1,"sampleRateHz":48000,"channels":2,"frames":3,"startFrame":4095,"sourceFrames":4100}
+```
+
+対応する音声形式とフレーム指定の情報は、次の照会コマンドで取得できます。
+
+```sh
+./example-build/portable_dsp_wav_gain --describe-extraction
+```
+
 <a id="apply-gain-to-a-block"></a>
 ## ブロックにゲインを適用
 

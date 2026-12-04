@@ -278,6 +278,27 @@ El ejemplo con ganancia de 0,5 devuelve estos valores de todo el intervalo para 
 }
 ```
 
+<a id="extract-a-pcm-frame-range-to-a-new-wav"></a>
+### Extraer un intervalo PCM a un WAV nuevo
+
+El comando independiente copia los fotogramas PCM16 seleccionados a un WAV nuevo mono o estéreo, con la misma frecuencia de muestreo y el mismo orden de canales. Copia directamente los bytes de las muestras y escribe una cabecera PCM estándar. Se omiten los bloques auxiliares.
+
+```sh
+./example-build/portable_dsp_wav_gain --extract input.wav excerpt.wav 4095 3
+```
+
+El comando recibe el fotograma inicial, numerado desde cero, y el número de fotogramas. Este ejemplo incluye del 4095 al 4097. Un intervalo de longitud cero puede empezar al final del archivo. Las solicitudes fuera de rango y los destinos existentes se rechazan.
+
+```json
+{"operation":"extract","resultVersion":1,"sampleRateHz":48000,"channels":2,"frames":3,"startFrame":4095,"sourceFrames":4100}
+```
+
+Usa el comando de descripción para consultar el formato admitido y los parámetros de fotogramas.
+
+```sh
+./example-build/portable_dsp_wav_gain --describe-extraction
+```
+
 <a id="apply-gain-to-a-block"></a>
 ## Aplicar ganancia a un bloque
 

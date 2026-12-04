@@ -11571,5 +11571,9 @@
   "For the local JSON and MCP adapters, set the RMS option in the same comparison request.": "使用本地 JSON 和 MCP 适配器时，在同一个比较请求中启用 RMS 选项。",
   "Include the change in RMS for the selected range": "比较所选范围内的均方根变化",
   "Request RMS to add channel-ordered arrays for the original RMS, the processed RMS and the signed difference. RMS is calculated over the entire selected range, and the difference uses the same linear amplitude unit as the peak values. The window entries and the default result remain unchanged.": "请求 RMS 后会增加按声道顺序排列的数组，分别表示处理前的 RMS、处理后的 RMS 和有符号差值。RMS 按整个所选范围计算，差值使用与峰值相同的线性振幅单位。窗口数据和默认结果保持原有格式。",
-  "The half-gain reference produces these range-level values for the left and right channels.": "在线性增益为 0.5 的参考示例中，整个范围的左右声道测量值如下。"
+  "The half-gain reference produces these range-level values for the left and right channels.": "在线性增益为 0.5 的参考示例中，整个范围的左右声道测量值如下。",
+  "Extract a PCM frame range to a new WAV": "将 PCM 帧范围提取到新 WAV",
+  "The command takes a zero-based start frame and a frame count. This example includes frames 4095 through 4097. A zero-length range may start at the end of the file. Out-of-range requests and existing destination files are rejected.": "命令接收从零开始的起始帧与帧数。此例提取第 4095 至 4097 帧。可以从文件末尾提取零帧。超出范围的请求和已存在的输出文件会被拒绝。",
+  "The standalone command copies the selected PCM16 frames to a new mono or stereo WAV with the same sample rate and channel order. It copies sample bytes directly and writes a standard PCM header. Ancillary chunks are omitted.": "独立命令将所选 PCM16 帧复制到新的单声道或立体声 WAV，并保留采样率和声道顺序。命令直接复制样本字节并写入标准 PCM 文件头。附加块会被省略。",
+  "Use the descriptor command to discover the supported audio format and frame parameters.": "使用描述命令查询支持的音频格式和帧参数。"
 }

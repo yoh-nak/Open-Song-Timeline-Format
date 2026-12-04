@@ -278,6 +278,27 @@ python examples/standalone/wav_preview.py before.json comparison-rms.json --comp
 }
 ```
 
+<a id="extract-a-pcm-frame-range-to-a-new-wav"></a>
+### 将 PCM 帧范围提取到新 WAV
+
+独立命令将所选 PCM16 帧复制到新的单声道或立体声 WAV，并保留采样率和声道顺序。命令直接复制样本字节并写入标准 PCM 文件头。附加块会被省略。
+
+```sh
+./example-build/portable_dsp_wav_gain --extract input.wav excerpt.wav 4095 3
+```
+
+命令接收从零开始的起始帧与帧数。此例提取第 4095 至 4097 帧。可以从文件末尾提取零帧。超出范围的请求和已存在的输出文件会被拒绝。
+
+```json
+{"operation":"extract","resultVersion":1,"sampleRateHz":48000,"channels":2,"frames":3,"startFrame":4095,"sourceFrames":4100}
+```
+
+使用描述命令查询支持的音频格式和帧参数。
+
+```sh
+./example-build/portable_dsp_wav_gain --describe-extraction
+```
+
 <a id="apply-gain-to-a-block"></a>
 ## 对音频块应用增益
 

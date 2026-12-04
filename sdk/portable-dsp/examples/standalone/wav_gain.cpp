@@ -69,6 +69,10 @@ struct Wave {
 
 constexpr auto operation = "gain";
 constexpr auto inspection_operation = "inspect";
+constexpr auto extraction_operation = "extract";
+constexpr auto frame_range_parameters =
+    R"("startFrame":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295},)"
+    R"("frameCount":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295})";
 constexpr std::uint32_t max_inspection_windows = 4096;
 constexpr auto audio_format = R"("audio":{"container":"riff-wave","encoding":"pcm-s16le","channels":[1,2]})";
 constexpr unsigned result_version = 1;
@@ -90,11 +94,16 @@ void describe_inspection() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << inspection_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
               << ',' << audio_format
-              << R"(,"parameters":{"startFrame":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295},)"
-              << R"("frameCount":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295},)"
-              << R"("framesPerWindow":{"type":"integer","unit":"frames","minimum":1,"maximum":4294967295}},)"
+              << ",\"parameters\":{" << frame_range_parameters
+              << R"(,"framesPerWindow":{"type":"integer","unit":"frames","minimum":1,"maximum":4294967295}},)"
               << "\"maxWindows\":" << max_inspection_windows << '}'
               << '\n';
+}
+
+void describe_extraction() {
+    std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << extraction_operation
+              << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
+              << ',' << audio_format << ",\"parameters\":{" << frame_range_parameters << "}}\n";
 }
 
 Wave inspect_wave(std::ifstream& input) {
@@ -153,6 +162,16 @@ struct FrameRange {
     std::uint32_t start, count;
 };
 
+void seek_frame_range(std::ifstream& input, const Wave& wave, FrameRange range) {
+    const auto frame_size = 2 * wave.channels;
+    const auto source_frames = wave.data_size / frame_size;
+    if (range.start > source_frames || range.count > source_frames - range.start) {
+        throw WaveError{"invalid_frame_range", "Frame range exceeds the WAVE data."};
+    }
+    input.seekg(static_cast<std::streamoff>(wave.data_offset + std::uint64_t{range.start} * frame_size));
+    if (!input) throw WaveError{"invalid_wave", "Cannot seek to the WAVE frame range."};
+}
+
 template <typename Char>
 std::uint32_t parse_frame(std::basic_string_view<Char> text, const char* error_code = "invalid_frame_range") {
     std::uint32_t value = 0;
@@ -178,9 +197,7 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
     const auto frame_size = 2 * wave.channels;
     const auto source_frames = wave.data_size / frame_size;
     const auto range = requested.value_or(FrameRange{0, source_frames});
-    if (range.start > source_frames || range.count > source_frames - range.start) {
-        throw WaveError{"invalid_frame_range", "Frame range exceeds the WAVE data."};
-    }
+    if (requested) seek_frame_range(input, wave, range);
     std::vector<std::array<std::int32_t, 2>> peaks;
     if (frames_per_window) {
         const auto width = *frames_per_window;
@@ -190,10 +207,6 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
             throw WaveError{"window_limit", "Choose more frames per window or a shorter frame range."};
         }
         peaks.resize(window_count);
-    }
-    if (requested) {
-        input.seekg(static_cast<std::streamoff>(wave.data_offset + std::uint64_t{range.start} * frame_size));
-        if (!input) throw WaveError{"invalid_wave", "Cannot seek to the WAVE frame range."};
     }
     std::uint32_t position = 0;
     for (std::size_t remaining = std::size_t{range.count} * frame_size; remaining > 0;) {
@@ -251,7 +264,7 @@ void write_exact(std::FILE* output, const Byte* bytes, std::size_t size) {
     if (std::fwrite(bytes, 1, size, output) != size) throw WaveError{"output_write", "Cannot write output WAVE."};
 }
 
-std::uint64_t render(std::ifstream& input, std::FILE* output, const Wave& wave, float gain) {
+void write_wave_header(std::FILE* output, const Wave& wave) {
     std::array<Byte, 44> header{};
     std::memcpy(header.data(), "RIFF", 4);
     write_le(header.data() + 4, 4, 36 + wave.data_size);
@@ -266,33 +279,42 @@ std::uint64_t render(std::ifstream& input, std::FILE* output, const Wave& wave, 
     std::memcpy(header.data() + 36, "data", 4);
     write_le(header.data() + 40, 4, wave.data_size);
     write_exact(output, header.data(), header.size());
+}
 
+std::uint64_t apply_gain(Byte* bytes, std::size_t count, float gain, float* samples) {
+    for (std::size_t i = 0; i < count; ++i) {
+        samples[i] = read_pcm16(bytes + 2 * i) / 32768.0f;
+    }
+    if (!portable_dsp::process_gain(samples, count, gain)) {
+        throw WaveError{"processing_failed", "Portable DSP rejected gain processing."};
+    }
+    std::uint64_t clipped = 0;
+    for (std::size_t i = 0; i < count; ++i) {
+        const double rounded = std::round(static_cast<double>(samples[i]) * 32768.0);
+        clipped += rounded < -32768 || rounded > 32767;
+        const auto pcm = static_cast<std::int32_t>(std::clamp(rounded, -32768.0, 32767.0));
+        write_le(bytes + 2 * i, 2, static_cast<std::uint32_t>(pcm));
+    }
+    return clipped;
+}
+
+std::uint64_t render(std::ifstream& input, std::FILE* output, const Wave& wave, std::optional<float> gain) {
+    write_wave_header(output, wave);
     std::array<Byte, 4096 * 4> bytes{};
     std::array<float, 4096 * 2> samples{};
     std::uint64_t clipped = 0;
     for (std::size_t remaining = wave.data_size; remaining > 0;) {
         const auto size = std::min(remaining, bytes.size());
         read_exact(input, bytes.data(), size);
-        const auto count = size / 2;
-        for (std::size_t i = 0; i < count; ++i) {
-            samples[i] = read_pcm16(bytes.data() + 2 * i) / 32768.0f;
-        }
-        if (!portable_dsp::process_gain(samples.data(), count, gain)) {
-            throw WaveError{"processing_failed", "Portable DSP rejected gain processing."};
-        }
-        for (std::size_t i = 0; i < count; ++i) {
-            const double rounded = std::round(static_cast<double>(samples[i]) * 32768.0);
-            clipped += rounded < -32768 || rounded > 32767;
-            const auto pcm = static_cast<std::int32_t>(std::clamp(rounded, -32768.0, 32767.0));
-            write_le(bytes.data() + 2 * i, 2, static_cast<std::uint32_t>(pcm));
-        }
+        if (gain) clipped += apply_gain(bytes.data(), size / 2, *gain, samples.data());
         write_exact(output, bytes.data(), size);
         remaining -= size;
     }
     return clipped;
 }
 
-std::uint64_t write_wave(std::ifstream& input, const std::filesystem::path& path, const Wave& wave, float gain) {
+std::uint64_t write_wave(std::ifstream& input, const std::filesystem::path& path, const Wave& wave,
+                         std::optional<float> gain) {
 #ifdef _WIN32
     auto* file = _wfopen(path.c_str(), L"wbx");
 #else
@@ -322,6 +344,8 @@ int wmain(int argc, wchar_t** argv) {
     constexpr auto describe_option = L"--describe";
     constexpr auto describe_inspection_option = L"--describe-inspection";
     constexpr auto inspect_option = L"--inspect";
+    constexpr auto extract_option = L"--extract";
+    constexpr auto describe_extraction_option = L"--describe-extraction";
     constexpr auto window_option = L"--frames-per-window";
 #else
 int main(int argc, char** argv) {
@@ -330,6 +354,8 @@ int main(int argc, char** argv) {
     constexpr auto describe_option = "--describe";
     constexpr auto describe_inspection_option = "--describe-inspection";
     constexpr auto inspect_option = "--inspect";
+    constexpr auto extract_option = "--extract";
+    constexpr auto describe_extraction_option = "--describe-extraction";
     constexpr auto window_option = "--frames-per-window";
 #endif
     const bool json_errors = argc > 1 && std::basic_string_view<Char>(argv[1]) == json_errors_option;
@@ -345,17 +371,40 @@ int main(int argc, char** argv) {
         describe_inspection();
         return 0;
     }
+    if (argc == 2 && std::basic_string_view<Char>(argv[1]) == describe_extraction_option) {
+        describe_extraction();
+        return 0;
+    }
     const bool inspect = argc > 1 && std::basic_string_view<Char>(argv[1]) == inspect_option;
+    const bool extract = argc > 1 && std::basic_string_view<Char>(argv[1]) == extract_option;
     const bool windowed = inspect && argc >= 5 && std::basic_string_view<Char>(argv[argc - 2]) == window_option;
     const auto positional = argc - (windowed ? 2 : 0);
-    if (inspect ? positional != 3 && positional != 5 : argc != 4) {
+    if ((inspect && positional != 3 && positional != 5) || (extract && argc != 6) ||
+        (!inspect && !extract && argc != 4)) {
         report_error(json_errors, {"usage", "Usage: portable_dsp_wav_gain [--json-errors] INPUT.wav OUTPUT.wav LINEAR_GAIN\n"
                                              "       portable_dsp_wav_gain [--json-errors] --inspect INPUT.wav [START_FRAME FRAME_COUNT]\n"
                                              "            [--frames-per-window COUNT]\n"
-                                             "       portable_dsp_wav_gain --describe | --describe-inspection"});
+                                             "       portable_dsp_wav_gain [--json-errors] --extract INPUT.wav OUTPUT.wav START_FRAME FRAME_COUNT\n"
+                                             "       portable_dsp_wav_gain --describe | --describe-inspection | --describe-extraction"});
         return 2;
     }
     try {
+        if (extract) {
+            const FrameRange range{parse_frame(std::basic_string_view<Char>(argv[4])),
+                                   parse_frame(std::basic_string_view<Char>(argv[5]))};
+            auto input = open_wave(argv[2]);
+            auto wave = inspect_wave(input);
+            const auto source_frames = wave.data_size / (2 * wave.channels);
+            seek_frame_range(input, wave, range);
+            wave.data_size = range.count * 2 * wave.channels;
+            write_wave(input, argv[3], wave, std::nullopt);
+            std::cout.imbue(std::locale::classic());
+            std::cout << "{\"operation\":\"" << extraction_operation << "\",\"resultVersion\":" << result_version
+                      << ",\"sampleRateHz\":" << wave.rate << ",\"channels\":" << wave.channels
+                      << ",\"frames\":" << range.count << ",\"startFrame\":" << range.start
+                      << ",\"sourceFrames\":" << source_frames << "}\n";
+            return 0;
+        }
         if (inspect) {
             std::optional<FrameRange> requested;
             if (positional == 5) {

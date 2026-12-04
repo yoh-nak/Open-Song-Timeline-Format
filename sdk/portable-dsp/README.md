@@ -261,6 +261,26 @@ The half-gain reference produces these range-level values for the left and right
 }
 ```
 
+### Extract a PCM frame range to a new WAV
+
+The standalone command copies the selected PCM16 frames to a new mono or stereo WAV with the same sample rate and channel order. It copies sample bytes directly and writes a standard PCM header. Ancillary chunks are omitted.
+
+```sh
+./example-build/portable_dsp_wav_gain --extract input.wav excerpt.wav 4095 3
+```
+
+The command takes a zero-based start frame and a frame count. This example includes frames 4095 through 4097. A zero-length range may start at the end of the file. Out-of-range requests and existing destination files are rejected.
+
+```json
+{"operation":"extract","resultVersion":1,"sampleRateHz":48000,"channels":2,"frames":3,"startFrame":4095,"sourceFrames":4100}
+```
+
+Use the descriptor command to discover the supported audio format and frame parameters.
+
+```sh
+./example-build/portable_dsp_wav_gain --describe-extraction
+```
+
 ## Apply gain to a block
 
 ```cpp

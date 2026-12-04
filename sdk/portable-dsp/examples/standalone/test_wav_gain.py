@@ -272,6 +272,7 @@ def check_inspection(tool, root):
         assert rejected.returncode == 1 and not rejected.stdout
         assert json.loads(rejected.stderr) == {"errorVersion": 1, "code": "invalid_frame_range"}
     assert path.read_bytes() == original
+    check_extraction(tool, root, path)
     with wave.open(str(path), "wb") as stream:
         stream.setparams((1, 2, 44100, 0, "NONE", "not compressed"))
     empty = json.loads(subprocess.check_output([tool, "--inspect", path]))
@@ -280,6 +281,39 @@ def check_inspection(tool, root):
     rejected = subprocess.run([tool, "--json-errors", "--inspect", path], capture_output=True)
     assert rejected.returncode == 1 and not rejected.stdout
     assert json.loads(rejected.stderr) == {"errorVersion": 1, "code": "invalid_wave"}
+
+
+def check_extraction(tool, root, source):
+    descriptor = json.loads(subprocess.check_output([tool, "--describe-extraction"]))
+    assert descriptor["operation"] == "extract" and descriptor["resultVersion"] == 1
+    assert set(descriptor["parameters"]) == {"startFrame", "frameCount"}
+    source_bytes = source.read_bytes()
+    for start, frames in ((4095, 3), (0, 4100), (4100, 0)):
+        output = root / f"切り出し-{start}-{frames}.wav"
+        result = subprocess.check_output([tool, "--extract", source, output, str(start), str(frames)])
+        assert json.loads(result) == {
+            "operation": "extract", "resultVersion": 1, "sampleRateHz": 48000, "channels": 2,
+            "frames": frames, "startFrame": start, "sourceFrames": 4100,
+        }
+        with wave.open(str(source), "rb") as original, wave.open(str(output), "rb") as extracted:
+            original.setpos(start)
+            assert extracted.getparams()[:4] == (2, 2, 48000, frames)
+            assert extracted.readframes(frames) == original.readframes(frames)
+        saved = output.read_bytes()
+        refused = subprocess.run([tool, "--json-errors", "--extract", source, output, "0", "1"], capture_output=True)
+        assert refused.returncode == 1 and json.loads(refused.stderr)["code"] == "output_open"
+        assert output.read_bytes() == saved
+    rejected = root / "no-extraction.wav"
+    for destination, first, frames, code in (
+        (source, "0", "1", "output_open"),
+        (rejected, "4099", "2", "invalid_frame_range"),
+        (rejected, "-1", "1", "invalid_frame_range"),
+    ):
+        failed = subprocess.run([tool, "--json-errors", "--extract", source, destination, first, frames],
+                                capture_output=True)
+        assert failed.returncode == 1 and not failed.stdout
+        assert json.loads(failed.stderr) == {"errorVersion": 1, "code": code}
+    assert source.read_bytes() == source_bytes and not rejected.exists()
 
 
 def check_preview(root, envelope):

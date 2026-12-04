@@ -2885,5 +2885,9 @@
   "For the local JSON and MCP adapters, set the RMS option in the same comparison request.": "ローカルJSONとMCPでは、同じ比較リクエストにRMSのオプションを指定します。",
   "Include the change in RMS for the selected range": "指定範囲のRMSの変化を比較する",
   "Request RMS to add channel-ordered arrays for the original RMS, the processed RMS and the signed difference. RMS is calculated over the entire selected range, and the difference uses the same linear amplitude unit as the peak values. The window entries and the default result remain unchanged.": "RMSを指定すると、加工前・加工後のRMSと符号付きの差が、チャンネル順の配列で加わります。RMSは指定範囲全体で計算し、差はピークと同じ線形振幅の単位で返します。区間ごとの結果と、オプション省略時の結果は従来どおりです。",
-  "The half-gain reference produces these range-level values for the left and right channels.": "ゲイン0.5の参照例では、範囲全体を測った左右の値は次のようになります。"
+  "The half-gain reference produces these range-level values for the left and right channels.": "ゲイン0.5の参照例では、範囲全体を測った左右の値は次のようになります。",
+  "Extract a PCM frame range to a new WAV": "PCMの指定範囲を新しいWAVに切り出す",
+  "The command takes a zero-based start frame and a frame count. This example includes frames 4095 through 4097. A zero-length range may start at the end of the file. Out-of-range requests and existing destination files are rejected.": "0から数えた開始フレームとフレーム数を指定します。この例では4095〜4097を切り出します。終端から0フレームを指定することもできます。範囲外の指定や、既存ファイルへの書き込みは拒否されます。",
+  "The standalone command copies the selected PCM16 frames to a new mono or stereo WAV with the same sample rate and channel order. It copies sample bytes directly and writes a standard PCM header. Ancillary chunks are omitted.": "独立コマンドは、PCM16の指定フレームを新しいモノラルまたはステレオのWAVに切り出します。サンプルレートとチャンネル順を維持し、PCMのバイト列をそのままコピーして標準のPCMヘッダーを書き込みます。補助チャンクは省略します。",
+  "Use the descriptor command to discover the supported audio format and frame parameters.": "対応する音声形式とフレーム指定の情報は、次の照会コマンドで取得できます。"
 }
