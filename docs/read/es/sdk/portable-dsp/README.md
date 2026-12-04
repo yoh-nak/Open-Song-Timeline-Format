@@ -194,6 +194,25 @@ La herramienta de análisis de MCP acepta los mismos argumentos. Esta es la secc
 
 Un intervalo vacío devuelve una lista vacía. La respuesta admite un máximo de 4096 ventanas. Si la solicitud supera ese límite, usa una ventana más amplia o un intervalo más corto. Omitir el tamaño de ventana conserva el formato de resultado anterior.
 
+<a id="draw-the-waveform-preview"></a>
+### Dibujar la vista previa de la forma de onda
+
+El ejemplo en Python lee el resultado del análisis y crea un SVG. Cada barra muestra el pico absoluto de su intervalo de fotogramas. En este ejemplo, el último intervalo ocupa la mitad del ancho de cada uno de los anteriores. Abre el SVG en un navegador para ver ambos canales.
+
+![Envolvente de picos de dos canales entre los fotogramas 4095 y 4099](../../../../../sdk/portable-dsp/examples/standalone/wav-preview-example.svg)
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 4095 5 --frames-per-window 2 > inspection.json
+python examples/standalone/wav_preview.py inspection.json preview.svg
+```
+
+```powershell
+./example-build/portable_dsp_wav_gain.exe --inspect input.wav 4095 5 --frames-per-window 2 | Set-Content -Encoding utf8 inspection.json
+python examples/standalone/wav_preview.py inspection.json preview.svg
+```
+
+Usa el propio resultado del análisis como JSON de entrada. Si la respuesta viene de MCP, guarda su contenido estructurado. Elige una ruta de salida nueva para cada SVG.
+
 <a id="apply-gain-to-a-block"></a>
 ## Aplicar ganancia a un bloque
 

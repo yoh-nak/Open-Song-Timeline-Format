@@ -186,6 +186,24 @@ The MCP inspection tool accepts the same arguments. This is the window section o
 
 An empty range returns an empty array. The response is limited to 4096 windows. If a request exceeds the limit, use a wider window or a shorter frame range. Omitting the window size keeps the previous result format.
 
+### Draw the waveform preview
+
+The Python example reads the inspection result and creates an SVG. Each bar shows the absolute peak over its frame interval. The shorter final interval takes half the width of either preceding interval in this example. Open the SVG in a browser to see both channels.
+
+![Peak envelope for two channels over frames 4095 through 4099](../../../../../sdk/portable-dsp/examples/standalone/wav-preview-example.svg)
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 4095 5 --frames-per-window 2 > inspection.json
+python examples/standalone/wav_preview.py inspection.json preview.svg
+```
+
+```powershell
+./example-build/portable_dsp_wav_gain.exe --inspect input.wav 4095 5 --frames-per-window 2 | Set-Content -Encoding utf8 inspection.json
+python examples/standalone/wav_preview.py inspection.json preview.svg
+```
+
+Use the inspection result itself as the input JSON. For an MCP response, save its structured content. Choose a new output path for each SVG.
+
 ## Apply gain to a block
 
 ```cpp

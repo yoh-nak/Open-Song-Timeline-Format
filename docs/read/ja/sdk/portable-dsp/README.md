@@ -194,6 +194,25 @@ MCPの解析ツールでも同じ引数を指定できます。以下は参照�
 
 空の範囲では空配列が返ります。1回に返せるのは最大4096区間です。上限を超える場合は、区間を広げるか、解析範囲を短くしてください。区間の長さを省略すると、従来の結果形式で返ります。
 
+<a id="draw-the-waveform-preview"></a>
+### 波形プレビューを描く
+
+Pythonサンプルは解析結果を読み込み、SVGを作成します。棒の高さは各区間の絶対ピークです。この例では最後の区間が短いため、幅は前の各区間の半分になります。SVGをブラウザーで開くと、左右のチャンネルを確認できます。
+
+![フレーム4095〜4099の2チャンネルの区間ピーク](../../../../../sdk/portable-dsp/examples/standalone/wav-preview-example.svg)
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 4095 5 --frames-per-window 2 > inspection.json
+python examples/standalone/wav_preview.py inspection.json preview.svg
+```
+
+```powershell
+./example-build/portable_dsp_wav_gain.exe --inspect input.wav 4095 5 --frames-per-window 2 | Set-Content -Encoding utf8 inspection.json
+python examples/standalone/wav_preview.py inspection.json preview.svg
+```
+
+入力JSONには解析結果そのものを使います。MCPの応答を使う場合は、構造化結果を保存してください。SVGごとに未使用の出力先を指定します。
+
 <a id="apply-gain-to-a-block"></a>
 ## ブロックにゲインを適用
 

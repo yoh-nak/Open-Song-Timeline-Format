@@ -2868,5 +2868,9 @@
   "An empty range returns an empty array. The response is limited to 4096 windows. If a request exceeds the limit, use a wider window or a shorter frame range. Omitting the window size keeps the previous result format.": "空の範囲では空配列が返ります。1回に返せるのは最大4096区間です。上限を超える場合は、区間を広げるか、解析範囲を短くしてください。区間の長さを省略すると、従来の結果形式で返ります。",
   "Get peaks for a waveform preview": "波形プレビュー用のピークを取得する",
   "Specify a window size in frames to get an additional peak array for each window. The peaks follow the file's channel order. The example divides five frames into windows of two, two and one. A short final window reports its actual length.": "1区間あたりのフレーム数を指定すると、区間ごとのピーク配列も返ります。配列はファイル内のチャンネル順です。この例では5フレームを2・2・1フレームに分け、短い最後の区間には実際の長さが入ります。",
-  "The MCP inspection tool accepts the same arguments. This is the window section of the result for the reference stereo WAV.": "MCPの解析ツールでも同じ引数を指定できます。以下は参照用ステレオWAVの結果から、区間の部分を抜き出したものです。"
+  "The MCP inspection tool accepts the same arguments. This is the window section of the result for the reference stereo WAV.": "MCPの解析ツールでも同じ引数を指定できます。以下は参照用ステレオWAVの結果から、区間の部分を抜き出したものです。",
+  "Draw the waveform preview": "波形プレビューを描く",
+  "Peak envelope for two channels over frames 4095 through 4099": "フレーム4095〜4099の2チャンネルの区間ピーク",
+  "The Python example reads the inspection result and creates an SVG. Each bar shows the absolute peak over its frame interval. The shorter final interval takes half the width of either preceding interval in this example. Open the SVG in a browser to see both channels.": "Pythonサンプルは解析結果を読み込み、SVGを作成します。棒の高さは各区間の絶対ピークです。この例では最後の区間が短いため、幅は前の各区間の半分になります。SVGをブラウザーで開くと、左右のチャンネルを確認できます。",
+  "Use the inspection result itself as the input JSON. For an MCP response, save its structured content. Choose a new output path for each SVG.": "入力JSONには解析結果そのものを使います。MCPの応答を使う場合は、構造化結果を保存してください。SVGごとに未使用の出力先を指定します。"
 }

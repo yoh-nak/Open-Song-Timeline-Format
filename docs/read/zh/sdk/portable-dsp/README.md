@@ -194,6 +194,25 @@ MCP 分析工具接受相同的参数。以下是立体声参考 WAV 的窗口�
 
 空范围返回空数组。每次响应最多包含 4096 个窗口。如果请求超过此限制，请使用更宽的窗口或更短的帧范围。省略窗口大小时，结果仍使用原有格式。
 
+<a id="draw-the-waveform-preview"></a>
+### 绘制波形预览
+
+Python 示例读取分析结果并创建 SVG。每个柱形表示对应帧区间的绝对峰值。在此示例中，最后一个较短区间的宽度是前两个区间各自宽度的一半。在浏览器中打开 SVG 即可查看两个声道。
+
+![第 4095 至 4099 帧的双声道峰值包络](../../../../../sdk/portable-dsp/examples/standalone/wav-preview-example.svg)
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 4095 5 --frames-per-window 2 > inspection.json
+python examples/standalone/wav_preview.py inspection.json preview.svg
+```
+
+```powershell
+./example-build/portable_dsp_wav_gain.exe --inspect input.wav 4095 5 --frames-per-window 2 | Set-Content -Encoding utf8 inspection.json
+python examples/standalone/wav_preview.py inspection.json preview.svg
+```
+
+以分析结果本身作为输入 JSON。如果使用 MCP 响应，请保存其结构化内容。为每个 SVG 指定一个尚未使用的输出路径。
+
 <a id="apply-gain-to-a-block"></a>
 ## 对音频块应用增益
 

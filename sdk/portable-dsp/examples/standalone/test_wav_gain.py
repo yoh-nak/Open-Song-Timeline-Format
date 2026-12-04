@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import wave
+from xml.etree import ElementTree as ET
 
 
 def chunk(tag, payload):
@@ -228,6 +229,7 @@ def check_inspection(tool, root):
         {"startFrame": 4097, "frames": 2, "peakLinear": [0.5, 0]},
         {"startFrame": 4099, "frames": 1, "peakLinear": [0, 0]},
     ]
+    check_preview(root, envelope)
     # One window spans the file reader's internal 4096-stereo-frame block.
     spans_block = json.loads(subprocess.check_output([tool, "--inspect", path, "--frames-per-window", "4097"]))
     assert spans_block["windows"] == [
@@ -259,6 +261,39 @@ def check_inspection(tool, root):
     rejected = subprocess.run([tool, "--json-errors", "--inspect", path], capture_output=True)
     assert rejected.returncode == 1 and not rejected.stdout
     assert json.loads(rejected.stderr) == {"errorVersion": 1, "code": "invalid_wave"}
+
+
+def check_preview(root, envelope):
+    command = [sys.executable, Path(__file__).with_name("wav_preview.py")]
+    inspection = root / "inspection.json"
+    preview = root / "preview.svg"
+    inspection.write_text(json.dumps(envelope), encoding="utf-8")
+    subprocess.run([*command, inspection, preview], check=True)
+    image = ET.parse(preview)
+    namespace = {"s": "http://www.w3.org/2000/svg"}
+    for channel, heights in ((1, [28, 28, 0]), (2, [56, 0, 0])):
+        marks = image.findall(f".//s:g[@data-channel='{channel}']/s:rect", namespace)
+        assert [int(mark.attrib["data-start-frame"]) for mark in marks] == [4095, 4097, 4099]
+        assert [float(mark.attrib["x"]) for mark in marks] == [72, 272, 472]
+        assert [float(mark.attrib["width"]) for mark in marks] == [200, 200, 100]
+        assert [float(mark.attrib["height"]) for mark in marks] == heights
+    saved = preview.read_bytes()
+    reference = Path(__file__).with_name("wav-preview-example.svg")
+    assert preview.read_text(encoding="utf-8") == reference.read_text(encoding="utf-8")
+    assert subprocess.run([*command, inspection, preview], capture_output=True).returncode == 1
+    assert preview.read_bytes() == saved
+
+    empty = envelope | {"frames": 0, "startFrame": 4100, "windows": []}
+    inspection.write_text(json.dumps(empty), encoding="utf-8")
+    blank = root / "empty.svg"
+    subprocess.run([*command, inspection, blank], check=True)
+    assert not ET.parse(blank).findall(".//s:g[@data-channel]/s:rect", namespace)
+
+    broken = envelope | {"windows": envelope["windows"][:-1]}
+    inspection.write_text(json.dumps(broken), encoding="utf-8")
+    rejected = root / "broken.svg"
+    assert subprocess.run([*command, inspection, rejected], capture_output=True).returncode == 1
+    assert not rejected.exists()
 
 
 if __name__ == "__main__":

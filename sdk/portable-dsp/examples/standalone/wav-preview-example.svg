@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 594 252" width="594" height="252" role="img" aria-labelledby="title">
+  <title id="title">PCM16 WAV peak envelope</title>
+  <rect width="594" height="252" rx="12" fill="#f8fafc" />
+  <g fill="#183449" font-family="sans-serif" font-size="12">
+    <text x="72" y="25" font-size="14">48,000 Hz · 5 frames</text>
+    <text x="20" y="70">CH 1</text>
+    <text x="62" y="100" text-anchor="end">0</text>
+    <text x="62" y="44" text-anchor="end">1</text>
+    <text x="20" y="164">CH 2</text>
+    <text x="62" y="194" text-anchor="end">0</text>
+    <text x="62" y="138" text-anchor="end">1</text>
+    <text x="72" y="230">Frame 4,095</text>
+    <text x="572" y="230" text-anchor="end">4,100</text>
+  </g>
+  <line x1="72" y1="96" x2="572" y2="96" stroke="#c5d4de" />
+  <line x1="72" y1="40" x2="572" y2="40" stroke="#c5d4de" />
+  <g fill="#176b68" data-channel="1">
+    <rect x="72.0" y="68.0" width="200.0" height="28.0" data-start-frame="4095" data-frames="2" />
+    <rect x="272.0" y="68.0" width="200.0" height="28.0" data-start-frame="4097" data-frames="2" />
+    <rect x="472.0" y="96" width="100.0" height="0" data-start-frame="4099" data-frames="1" />
+  </g>
+  <line x1="272.0" y1="40" x2="272.0" y2="96" stroke="#647e8d" stroke-dasharray="3 3" />
+  <line x1="472.0" y1="40" x2="472.0" y2="96" stroke="#647e8d" stroke-dasharray="3 3" />
+  <line x1="72" y1="190" x2="572" y2="190" stroke="#c5d4de" />
+  <line x1="72" y1="134" x2="572" y2="134" stroke="#c5d4de" />
+  <g fill="#355799" data-channel="2">
+    <rect x="72.0" y="134" width="200.0" height="56" data-start-frame="4095" data-frames="2" />
+    <rect x="272.0" y="190" width="200.0" height="0" data-start-frame="4097" data-frames="2" />
+    <rect x="472.0" y="190" width="100.0" height="0" data-start-frame="4099" data-frames="1" />
+  </g>
+  <line x1="272.0" y1="134" x2="272.0" y2="190" stroke="#647e8d" stroke-dasharray="3 3" />
+  <line x1="472.0" y1="134" x2="472.0" y2="190" stroke="#647e8d" stroke-dasharray="3 3" />
+</svg>
