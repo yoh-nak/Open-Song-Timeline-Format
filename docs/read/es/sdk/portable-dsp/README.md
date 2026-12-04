@@ -816,6 +816,37 @@ La solicitud siguiente devuelve tanto el valor de todo el intervalo como los val
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":5,"frameCount":5,"framesPerWindow":2,"includeStereoSimilarity":true,"includeStereoWindowSimilarity":true}}
 ```
 
+<a id="preview-an-opposite-polarity-window-in-mono"></a>
+#### Previsualizar en mono una ventana de polaridad opuesta
+
+Crea el siguiente WAV estéreo de cinco tramas en la carpeta de audio del servidor MCP local. Las primeras dos tramas coinciden, las siguientes dos tienen polaridad opuesta y la última solo tiene señal en el canal izquierdo.
+
+```python
+import struct
+import wave
+
+with wave.open("polarity-change.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<10h", 8192, 8192, -8192, -8192, 8192, -8192, -8192, 8192, 8192, 0))
+```
+
+Inspecciona el archivo entero y encuentra la ventana con similitud negativa. Usa su inicio y longitud para extraerla. Después, pasa el nombre del extracto estéreo devuelto a la mezcla mono.
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"polarity-change.wav","framesPerWindow":2,"includeStereoSimilarity":true,"includeStereoWindowSimilarity":true}}
+{"name":"portable_dsp_wav_extract","arguments":{"source":"polarity-change.wav","destination":"negative-window.wav","startFrame":2,"frameCount":2}}
+{"name":"portable_dsp_wav_downmix","arguments":{"source":"negative-window.wav","destination":"mono-preview.wav"}}
+```
+
+```text
+Similarity, whole file       0
+Similarity, by window        [1, -1, null]
+Stereo excerpt, PCM16        (8192, -8192), (-8192, 8192)
+Mono preview, PCM16          [0, 0]
+```
+
+El resultado de todo el archivo combina ambas polaridades. La previsualización aísla las dos tramas cuyas muestras se cancelan al promediarse. El extracto y la previsualización se guardan en archivos distintos.
+
 <a id="verify-a-polarity-correction-before-mixing-to-mono"></a>
 #### Verificar una corrección de polaridad antes de mezclar en mono
 

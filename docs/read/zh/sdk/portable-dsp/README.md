@@ -816,6 +816,37 @@ File frames    Left samples     Right samples    stereoSimilarity
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":5,"frameCount":5,"framesPerWindow":2,"includeStereoSimilarity":true,"includeStereoWindowSimilarity":true}}
 ```
 
+<a id="preview-an-opposite-polarity-window-in-mono"></a>
+#### 以单声道试听反极性窗口
+
+在本地 MCP 服务器的音频目录中创建下面的五帧立体声 WAV。前两帧左右一致，接下来的两帧极性相反，最后一帧只有左声道有信号。
+
+```python
+import struct
+import wave
+
+with wave.open("polarity-change.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<10h", 8192, 8192, -8192, -8192, 8192, -8192, -8192, 8192, 8192, 0))
+```
+
+检查整个文件并找出相似度为负的窗口。使用窗口的起始帧和长度提取片段，然后将返回的立体声片段文件名传给单声道混音工具。
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"polarity-change.wav","framesPerWindow":2,"includeStereoSimilarity":true,"includeStereoWindowSimilarity":true}}
+{"name":"portable_dsp_wav_extract","arguments":{"source":"polarity-change.wav","destination":"negative-window.wav","startFrame":2,"frameCount":2}}
+{"name":"portable_dsp_wav_downmix","arguments":{"source":"negative-window.wav","destination":"mono-preview.wav"}}
+```
+
+```text
+Similarity, whole file       0
+Similarity, by window        [1, -1, null]
+Stereo excerpt, PCM16        (8192, -8192), (-8192, 8192)
+Mono preview, PCM16          [0, 0]
+```
+
+整个文件的结果合并了两种极性。试听单独使用左右平均时相互抵消的两帧。立体声片段和单声道试听分别保存为文件。
+
 <a id="verify-a-polarity-correction-before-mixing-to-mono"></a>
 #### 混成单声道前验证极性修正
 

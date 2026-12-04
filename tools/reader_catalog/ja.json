@@ -1,4 +1,8 @@
 {
+  "Preview an opposite-polarity window in mono": "逆極性の区間をモノラルで試聴する",
+  "Create the five-frame stereo WAV below in the local MCP server's audio directory. The first two frames match, the next two have opposite polarity, and the final frame has only a left sample.": "ローカルMCPサーバーの音声フォルダーに、次の5フレームのステレオWAVを作ります。最初の2フレームは左右が同じ波形、次の2フレームは逆極性、最後の1フレームは左だけにサンプル値があります。",
+  "Scan the whole file and find the window with a negative similarity. Use that window's start and length for extraction. Then pass the returned stereo excerpt name to downmix.": "ファイル全体を検査し、相似度が負の区間を見つけます。その区間の開始フレームと長さを指定して切り出し、返されたステレオWAVの名前をモノラル化に渡します。",
+  "The whole-file result combines both polarities. The preview isolates the two frames whose samples cancel when averaged. The excerpt and the preview use separate output files.": "全体の結果には同じ極性と逆極性の両方が反映されます。試聴では、左右を平均すると打ち消し合う2フレームを取り出します。ステレオの切り出しとモノラルの試聴用音声は別ファイルに保存します。",
   "Compare stereo similarity across successive windows": "区間ごとにステレオの相似度を調べる",
   "Check whether stereo channels change from aligned to opposite polarity during a recording. Each window compares samples at the same file frame using the same normalized dot product as the whole-range measurement.": "録音の途中で、左右が同じ極性から逆極性に切り替わるかを調べます。各区間では、範囲全体の測定と同じ正規化内積を、ファイル内の同じフレーム位置のサンプルに使います。",
   "The optional stereoSimilarity field in each window ranges from −1 to 1. A silent channel or mono input gives null. An empty range returns no windows. The last window uses only its actual frames.": "各区間のオプション項目 stereoSimilarity は−1から1までです。片側が無音、または入力がモノラルなら null になります。空の範囲には区間がありません。最後の区間は実際に含まれるフレームだけで測定します。",

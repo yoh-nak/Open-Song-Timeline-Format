@@ -784,6 +784,36 @@ The following inspection asks for both the whole-range value and the values per 
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":5,"frameCount":5,"framesPerWindow":2,"includeStereoSimilarity":true,"includeStereoWindowSimilarity":true}}
 ```
 
+#### Preview an opposite-polarity window in mono
+
+Create the five-frame stereo WAV below in the local MCP server's audio directory. The first two frames match, the next two have opposite polarity, and the final frame has only a left sample.
+
+```python
+import struct
+import wave
+
+with wave.open("polarity-change.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<10h", 8192, 8192, -8192, -8192, 8192, -8192, -8192, 8192, 8192, 0))
+```
+
+Scan the whole file and find the window with a negative similarity. Use that window's start and length for extraction. Then pass the returned stereo excerpt name to downmix.
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"polarity-change.wav","framesPerWindow":2,"includeStereoSimilarity":true,"includeStereoWindowSimilarity":true}}
+{"name":"portable_dsp_wav_extract","arguments":{"source":"polarity-change.wav","destination":"negative-window.wav","startFrame":2,"frameCount":2}}
+{"name":"portable_dsp_wav_downmix","arguments":{"source":"negative-window.wav","destination":"mono-preview.wav"}}
+```
+
+```text
+Similarity, whole file       0
+Similarity, by window        [1, -1, null]
+Stereo excerpt, PCM16        (8192, -8192), (-8192, 8192)
+Mono preview, PCM16          [0, 0]
+```
+
+The whole-file result combines both polarities. The preview isolates the two frames whose samples cancel when averaged. The excerpt and the preview use separate output files.
+
 #### Verify a polarity correction before mixing to mono
 
 The example copies one signal to both channels and deliberately inverts the right one. Use the recording setup and an audition to decide which channel to invert on other material.

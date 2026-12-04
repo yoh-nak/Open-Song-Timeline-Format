@@ -438,6 +438,9 @@ async def check_protocol(executable, directory):
         await check_mid_rms_after_downmix(process, directory, inspection, tools["portable_dsp_wav_downmix"])
         await check_peak_excerpt(process, directory, inspection, extraction)
         await check_window_peak_excerpt(process, directory, inspection, extraction)
+        await check_opposite_window_preview(
+            process, directory, inspection, extraction, tools["portable_dsp_wav_downmix"],
+        )
         await check_stereo_join(process, directory, tools["portable_dsp_wav_join_stereo"], source, mono_names)
         await check_concatenation(process, directory, extraction, tools["portable_dsp_wav_concatenate"], source)
         await check_reverse(process, directory, tools["portable_dsp_wav_reverse"], source, mono_names)
@@ -1156,6 +1159,59 @@ async def check_window_peak_excerpt(process, directory, inspection, extraction):
         assert audio.getparams()[:4] == (2, 2, 48000, 2)
         assert audio.readframes(2) == struct.pack("<4h", 2048, 2048, 16384, -16384)
     assert source.read_bytes() == original
+
+
+async def check_opposite_window_preview(process, directory, inspection, extraction, downmix):
+    source = directory / "polarity-change.wav"
+    opposite = (8192, -8192, -8192, 8192)
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(struct.pack("<10h", 8192, 8192, -8192, -8192, *opposite, 8192, 0))
+    original = source.read_bytes()
+    scan = await exchange(process, "tools/call", {
+        "name": inspection["name"],
+        "arguments": {
+            "source": source.name, "framesPerWindow": 2,
+            "includeStereoSimilarity": True, "includeStereoWindowSimilarity": True,
+        },
+    }, 99)
+    assert not scan.get("isError")
+    report = scan["structuredContent"]
+    Draft202012Validator(inspection["outputSchema"]).validate(report)
+    assert report["stereoSimilarity"] == 0
+    assert [w["stereoSimilarity"] for w in report["windows"]] == [1, -1, None]
+    negative, = [w for w in report["windows"] if w["stereoSimilarity"] is not None and w["stereoSimilarity"] < 0]
+
+    excerpt = await exchange(process, "tools/call", {
+        "name": extraction["name"],
+        "arguments": {
+            "source": source.name, "destination": "negative-window.wav",
+            "startFrame": negative["startFrame"], "frameCount": negative["frames"],
+        },
+    }, 100)
+    assert not excerpt.get("isError")
+    clip = excerpt["structuredContent"]
+    Draft202012Validator(extraction["outputSchema"]).validate(clip)
+    assert (clip["audioResult"]["startFrame"], clip["audioResult"]["frames"]) == (2, 2)
+    excerpt_name = clip["artifact"]["name"]
+    excerpt_path = directory / excerpt_name
+    excerpt_bytes = excerpt_path.read_bytes()
+    with wave.open(str(excerpt_path), "rb") as audio:
+        assert audio.getparams()[:4] == (2, 2, 48000, 2)
+        assert audio.readframes(2) == struct.pack("<4h", *opposite)
+
+    mixed = await exchange(process, "tools/call", {
+        "name": downmix["name"],
+        "arguments": {"source": excerpt_name, "destination": "mono-preview.wav"},
+    }, 101)
+    assert not mixed.get("isError")
+    preview = mixed["structuredContent"]
+    Draft202012Validator(downmix["outputSchema"]).validate(preview)
+    assert preview["audioResult"]["outputPeakLinear"] == 0
+    with wave.open(str(directory / preview["artifact"]["name"]), "rb") as audio:
+        assert audio.getparams()[:4] == (1, 2, 48000, 2)
+        assert audio.readframes(2) == bytes(4)
+    assert source.read_bytes() == original and excerpt_path.read_bytes() == excerpt_bytes
 
 
 if __name__ == "__main__":

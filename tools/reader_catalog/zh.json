@@ -1,4 +1,8 @@
 {
+  "Preview an opposite-polarity window in mono": "以单声道试听反极性窗口",
+  "Create the five-frame stereo WAV below in the local MCP server's audio directory. The first two frames match, the next two have opposite polarity, and the final frame has only a left sample.": "在本地 MCP 服务器的音频目录中创建下面的五帧立体声 WAV。前两帧左右一致，接下来的两帧极性相反，最后一帧只有左声道有信号。",
+  "Scan the whole file and find the window with a negative similarity. Use that window's start and length for extraction. Then pass the returned stereo excerpt name to downmix.": "检查整个文件并找出相似度为负的窗口。使用窗口的起始帧和长度提取片段，然后将返回的立体声片段文件名传给单声道混音工具。",
+  "The whole-file result combines both polarities. The preview isolates the two frames whose samples cancel when averaged. The excerpt and the preview use separate output files.": "整个文件的结果合并了两种极性。试听单独使用左右平均时相互抵消的两帧。立体声片段和单声道试听分别保存为文件。",
   "Compare stereo similarity across successive windows": "比较连续窗口中的立体声相似度",
   "Check whether stereo channels change from aligned to opposite polarity during a recording. Each window compares samples at the same file frame using the same normalized dot product as the whole-range measurement.": "检查录音中左右声道是否从同极性变为反极性。各窗口使用与整个区间相同的归一化点积，比较文件中同一帧的采样。",
   "The optional stereoSimilarity field in each window ranges from −1 to 1. A silent channel or mono input gives null. An empty range returns no windows. The last window uses only its actual frames.": "每个窗口的可选字段 stereoSimilarity 取值为 −1 到 1。任一声道静音或输入为单声道时返回 null。空区间没有窗口。最后一个窗口仅使用实际包含的帧。",

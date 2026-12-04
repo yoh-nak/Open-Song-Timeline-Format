@@ -816,6 +816,37 @@ File frames    Left samples     Right samples    stereoSimilarity
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":5,"frameCount":5,"framesPerWindow":2,"includeStereoSimilarity":true,"includeStereoWindowSimilarity":true}}
 ```
 
+<a id="preview-an-opposite-polarity-window-in-mono"></a>
+#### 逆極性の区間をモノラルで試聴する
+
+ローカルMCPサーバーの音声フォルダーに、次の5フレームのステレオWAVを作ります。最初の2フレームは左右が同じ波形、次の2フレームは逆極性、最後の1フレームは左だけにサンプル値があります。
+
+```python
+import struct
+import wave
+
+with wave.open("polarity-change.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<10h", 8192, 8192, -8192, -8192, 8192, -8192, -8192, 8192, 8192, 0))
+```
+
+ファイル全体を検査し、相似度が負の区間を見つけます。その区間の開始フレームと長さを指定して切り出し、返されたステレオWAVの名前をモノラル化に渡します。
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"polarity-change.wav","framesPerWindow":2,"includeStereoSimilarity":true,"includeStereoWindowSimilarity":true}}
+{"name":"portable_dsp_wav_extract","arguments":{"source":"polarity-change.wav","destination":"negative-window.wav","startFrame":2,"frameCount":2}}
+{"name":"portable_dsp_wav_downmix","arguments":{"source":"negative-window.wav","destination":"mono-preview.wav"}}
+```
+
+```text
+Similarity, whole file       0
+Similarity, by window        [1, -1, null]
+Stereo excerpt, PCM16        (8192, -8192), (-8192, 8192)
+Mono preview, PCM16          [0, 0]
+```
+
+全体の結果には同じ極性と逆極性の両方が反映されます。試聴では、左右を平均すると打ち消し合う2フレームを取り出します。ステレオの切り出しとモノラルの試聴用音声は別ファイルに保存します。
+
 <a id="verify-a-polarity-correction-before-mixing-to-mono"></a>
 #### モノラル化する前に極性の補正を確認する
 

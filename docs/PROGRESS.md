@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 逆極性の区間をモノラル試聴用に切り出す
+
+developの428738cdから、MCPで相似度が負の区間を見つけ、切り出しとモノラル化をつなぐ例を追加した。全体の相似度がゼロで、区間ごとには `1, -1, null` となる参照WAVで検証した。Windowsの独立MCP試験では、ステレオの切り出しから作ったモノラルの2フレームがゼロになり、入力2ファイルのバイト列が保持された。4言語の掲載例も実行した。 [4言語ガイド](../sdk/portable-dsp/README.md#preview-an-opposite-polarity-window-in-mono)
+
+次は連携試験のUbuntu CIを確認し、`sdk/portable-dsp/examples/standalone/wav_gain.cpp` で区間ごとのDCオフセット検査を追加する。参照値を `artifacts/wav-window-dc-reference-h49va1zr/reference.json` に作成した。実際の外部AIクライアントとの接続は未検証。正式リリースは保留。
+
 ## 区間ごとにステレオの相似度を調べる
 
 developの1d787c8eから、CLIの `--include-stereo-window-similarity` とローカルJSON・stdio MCPの `includeStereoWindowSimilarity` を追加した。区間ごとの正規化内積を返し、片側が無音またはモノラル入力の場合は `null`。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-stereo-similarity-across-successive-windows)
