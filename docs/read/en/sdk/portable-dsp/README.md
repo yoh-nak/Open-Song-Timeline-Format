@@ -341,6 +341,34 @@ File frames    Peak before    Peak after    RMS before    RMS after
 2              1.000000       0.679504      1.000000      0.679504
 ```
 
+## Apply a normalized biquad to a Float32 stream
+
+Use Biquad when your application has five normalized coefficients and needs a second-order filter. Pass b0, b1, b2, a1 and a2 in that order with a0 equal to one. The filter subtracts the two feedback terms and starts each channel with zero history.
+
+```cpp
+#include <portable_dsp/biquad.hpp>
+
+int main() {
+    portable_dsp::Biquad filter;
+    if (!filter.prepare({48000, 4, 1}, {0.25, 0.5, 0.25, -0.5, 0.25})) {
+        return 1;
+    }
+    float first[]{1, 0};
+    float next[]{0, 0, 0, 0};
+    return filter.process(first, 2) && filter.process(next, 4) ? 0 : 1;
+}
+```
+
+```text
+Frame            0       1       2       3         4          5
+Input            1       0       0       0         0          0
+Output           0.25    0.625   0.5     0.09375  -0.078125  -0.0625
+```
+
+Preparation checks that all coefficients are finite and the denominator is stable. It allocates the history and scratch buffer outside the audio callback. The recurrence keeps binary64 history and writes Float32 samples after a complete block is validated. A non-finite input or a result outside finite Float32 range rejects the block without changing its samples or the saved history.
+
+The same instance supports interleaved and planar audio buffers. Keep it across consecutive blocks and call reset outside the audio callback to start from zero history.
+
 ## Apply gain to a WAV file
 
 The standalone example build also produces `portable_dsp_wav_gain`. Pass a source WAV, an unused output path and a linear gain. A gain of `0.5` halves the sample amplitude.

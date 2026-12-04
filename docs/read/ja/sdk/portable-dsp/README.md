@@ -357,6 +357,35 @@ File frames    Peak before    Peak after    RMS before    RMS after
 2              1.000000       0.679504      1.000000      0.679504
 ```
 
+<a id="apply-a-normalized-biquad-to-a-float32-stream"></a>
+## 正規化係数でFloat32ストリームに2次フィルターをかける
+
+正規化された5つの係数から2次フィルターを使う場合は Biquad を使います。a0 を1とし、b0、b1、b2、a1、a2 をこの順で渡します。2つのフィードバック項を引き、各チャンネルの履歴はゼロから始まります。
+
+```cpp
+#include <portable_dsp/biquad.hpp>
+
+int main() {
+    portable_dsp::Biquad filter;
+    if (!filter.prepare({48000, 4, 1}, {0.25, 0.5, 0.25, -0.5, 0.25})) {
+        return 1;
+    }
+    float first[]{1, 0};
+    float next[]{0, 0, 0, 0};
+    return filter.process(first, 2) && filter.process(next, 4) ? 0 : 1;
+}
+```
+
+```text
+Frame            0       1       2       3         4          5
+Input            1       0       0       0         0          0
+Output           0.25    0.625   0.5     0.09375  -0.078125  -0.0625
+```
+
+準備時にすべての係数が有限で、分母が安定であることを確認します。音声コールバックの外で履歴と作業用バッファーを確保します。漸化式はbinary64で履歴を保持し、1ブロック全体を検査してからFloat32のサンプルを書き込みます。入力が有限値でない場合や結果がFloat32の有限範囲を超える場合は、サンプルと保存した履歴を変えずにブロックを拒否します。
+
+同じインスタンスがインターリーブとチャンネル別の音声バッファーに対応します。連続ブロックに同じインスタンスを使い、履歴をゼロに戻す場合は音声コールバックの外で reset を呼び出します。
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## WAVファイルにゲインを適用する
 

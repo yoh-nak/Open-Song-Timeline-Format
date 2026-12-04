@@ -2,11 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立C++ランタイムに正規化係数の2次フィルターを追加する
+
+developのb8eb1757から、Portable DSP単体に `Biquad` を追加した。5.4のPortable DSP §9.1と同じ係数順でbinary64の履歴を更新し、検査済みのブロックをFloat32で返す。WindowsでコアとCの試験7件が通過した。独立計算したインパルス、分割ブロック、チャンネル別バッファー、不安定な係数の拒否、非有限入力やオーバーフロー時のサンプルと履歴の保持を照合した。4言語の掲載コードもインストール済みライブラリでビルドして実行した。 [4言語ガイド](../sdk/portable-dsp/README.md#apply-a-normalized-biquad-to-a-float32-stream)
+
+次はUbuntuでC++の試験を確認し、`sdk/portable-dsp/include/portable_dsp/c_api.h` と `sdk/portable-dsp/src/c_api.cpp` にC ABIプレビューを追加する。Cから無効なブロック形状と数値上の失敗を区別し、失敗後の履歴が前回に確定した地点から続くことを検証する。正式リリースは保留。
+
 ## ローパスの出力をMCPの区間比較に渡す
 
 developのde4da719から、既存の2接続MCPクライアントにローパス処理とピーク・RMS比較をつなぐ例を追加した。Windowsの独立試験と4言語の掲載例で、全3フレームを幅2で比較し、左ピークが `[32767,32768]/32768` から `[23987,22266]/32768` に変わることと、各区間のRMSを照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-peak-and-rms-changes-after-a-low-pass)
 
-次はUbuntuで連携を確認し、`sdk/portable-dsp/` に正規化係数を受け取る2次フィルターを追加する。5.4の `docs/PORTABLE_DSP.md` §9.1で係数と演算順を確認した。独立計算では `b0=0.25, b1=0.5, b2=0.25, a1=-0.5, a2=0.25` のインパルス応答が `[0.25,0.625,0.5,0.09375,-0.078125,-0.0625]` になった。正式リリースは保留。
+developのb8eb1757で、Ubuntuの2接続を使うローパスの比較試験が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47428590768/job/145375537461)
 
 ## WAVのローパス処理をローカルMCPで公開する
 

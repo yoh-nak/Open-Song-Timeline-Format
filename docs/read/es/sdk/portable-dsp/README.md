@@ -357,6 +357,35 @@ File frames    Peak before    Peak after    RMS before    RMS after
 2              1.000000       0.679504      1.000000      0.679504
 ```
 
+<a id="apply-a-normalized-biquad-to-a-float32-stream"></a>
+## Aplicar un biquad normalizado a un flujo Float32
+
+Usa Biquad cuando tu aplicación tiene cinco coeficientes normalizados y necesita un filtro de segundo orden. Pasa b0, b1, b2, a1 y a2 en ese orden y considera a0 igual a uno. El filtro resta los dos términos de realimentación e inicia cada canal con el historial a cero.
+
+```cpp
+#include <portable_dsp/biquad.hpp>
+
+int main() {
+    portable_dsp::Biquad filter;
+    if (!filter.prepare({48000, 4, 1}, {0.25, 0.5, 0.25, -0.5, 0.25})) {
+        return 1;
+    }
+    float first[]{1, 0};
+    float next[]{0, 0, 0, 0};
+    return filter.process(first, 2) && filter.process(next, 4) ? 0 : 1;
+}
+```
+
+```text
+Frame            0       1       2       3         4          5
+Input            1       0       0       0         0          0
+Output           0.25    0.625   0.5     0.09375  -0.078125  -0.0625
+```
+
+La preparación comprueba que todos los coeficientes sean finitos y que el denominador sea estable. Asigna el historial y el búfer de trabajo fuera de la devolución de llamada de audio. La recurrencia conserva el historial en binary64 y escribe las muestras Float32 tras validar un bloque completo. Una entrada no finita o un resultado fuera del rango finito de Float32 rechaza el bloque y conserva las muestras y el historial guardado.
+
+La misma instancia admite búferes de audio intercalados y planares. Consérvala para los bloques consecutivos y llama a reset fuera de la devolución de llamada de audio para reiniciar el historial a cero.
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## Aplicar ganancia a un archivo WAV
 

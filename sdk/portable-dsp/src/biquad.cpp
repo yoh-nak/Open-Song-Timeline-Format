@@ -1,0 +1,94 @@
+// SPDX-License-Identifier: MIT
+#include <portable_dsp/biquad.hpp>
+
+#include "audio_block.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <limits>
+
+namespace portable_dsp {
+
+bool Biquad::prepare(ProcessSpec spec, BiquadCoefficients coefficients) {
+    if (!std::isfinite(spec.sample_rate_hz) || spec.sample_rate_hz <= 0 ||
+        spec.channels == 0 || spec.channels > history_.max_size() || spec.max_block_frames == 0 ||
+        spec.max_block_frames > output_.max_size() / spec.channels ||
+        !std::isfinite(coefficients.b0) || !std::isfinite(coefficients.b1) || !std::isfinite(coefficients.b2) ||
+        !(std::abs(coefficients.a2) < 1 && std::abs(coefficients.a1) < 1 + coefficients.a2)) {
+        return false;
+    }
+
+    std::vector<History> history(spec.channels);
+    std::vector<History> next_history(spec.channels);
+    std::vector<float> output(spec.max_block_frames * spec.channels);
+    history_.swap(history);
+    next_history_.swap(next_history);
+    output_.swap(output);
+    coefficients_ = coefficients;
+    max_block_frames_ = spec.max_block_frames;
+    return true;
+}
+
+void Biquad::reset() noexcept {
+    std::fill(history_.begin(), history_.end(), History{});
+}
+
+bool Biquad::process(float* interleaved, std::size_t frames) noexcept {
+    if (history_.empty() || frames > max_block_frames_ || (interleaved == nullptr && frames != 0)) {
+        return false;
+    }
+    return process_block(detail::InterleavedBlock{interleaved, history_.size()}, frames);
+}
+
+bool Biquad::process_planar(float* const* buffers, std::size_t frames, std::size_t channels) noexcept {
+    return process_planar(buffers, buffers, frames, channels);
+}
+
+bool Biquad::process_planar(const float* const* inputs, float* const* outputs,
+                            std::size_t frames, std::size_t channels) noexcept {
+    const detail::PlanarBlock block{inputs, outputs, channels};
+    if (history_.empty() || frames > max_block_frames_ || channels != history_.size() ||
+        !block.valid_routes(frames)) {
+        return false;
+    }
+    return process_block(block, frames);
+}
+
+template <typename Block>
+bool Biquad::process_block(Block block, std::size_t frames) noexcept {
+    if (frames == 0) {
+        return true;
+    }
+    std::copy(history_.begin(), history_.end(), next_history_.begin());
+    const auto coefficients = coefficients_;
+    const auto channels = history_.size();
+    constexpr double max_sample = std::numeric_limits<float>::max();
+    for (std::size_t frame = 0; frame < frames; ++frame) {
+        for (std::size_t channel = 0; channel < channels; ++channel) {
+            const double input = block.input(frame, channel);
+            if (!std::isfinite(input)) {
+                return false;
+            }
+            History& state = next_history_[channel];
+            double sample = coefficients.b0 * input;
+            sample += coefficients.b1 * state.x1;
+            sample += coefficients.b2 * state.x2;
+            sample -= coefficients.a1 * state.y1;
+            sample -= coefficients.a2 * state.y2;
+            if (!(std::abs(sample) <= max_sample)) {
+                return false;
+            }
+            output_[frame * channels + channel] = static_cast<float>(sample);
+            state = {input, state.x1, sample, state.y1};
+        }
+    }
+    for (std::size_t frame = 0; frame < frames; ++frame) {
+        for (std::size_t channel = 0; channel < channels; ++channel) {
+            block.sample(frame, channel) = output_[frame * channels + channel];
+        }
+    }
+    history_.swap(next_history_);
+    return true;
+}
+
+}  // namespace portable_dsp

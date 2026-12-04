@@ -357,6 +357,35 @@ File frames    Peak before    Peak after    RMS before    RMS after
 2              1.000000       0.679504      1.000000      0.679504
 ```
 
+<a id="apply-a-normalized-biquad-to-a-float32-stream"></a>
+## 将归一化双二阶滤波器应用于 Float32 流
+
+已有五个归一化系数并需要二阶滤波时使用 Biquad。假设 a0 为 1，按 b0、b1、b2、a1、a2 的顺序传入。滤波器减去两个反馈项，各声道的历史初始为零。
+
+```cpp
+#include <portable_dsp/biquad.hpp>
+
+int main() {
+    portable_dsp::Biquad filter;
+    if (!filter.prepare({48000, 4, 1}, {0.25, 0.5, 0.25, -0.5, 0.25})) {
+        return 1;
+    }
+    float first[]{1, 0};
+    float next[]{0, 0, 0, 0};
+    return filter.process(first, 2) && filter.process(next, 4) ? 0 : 1;
+}
+```
+
+```text
+Frame            0       1       2       3         4          5
+Input            1       0       0       0         0          0
+Output           0.25    0.625   0.5     0.09375  -0.078125  -0.0625
+```
+
+准备时检查所有系数是否有限以及分母是否稳定，并在音频回调之外分配历史缓冲区与工作缓冲区。递推以 binary64 保存历史，在整个块验证完成后才写入 Float32 采样。输入非有限值或结果超出 Float32 有限范围时，拒绝此块并保留原始采样和历史。
+
+同一实例支持交错和逐声道缓冲区。连续的音频块复用同一实例，要清零历史时在音频回调之外调用 reset。
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## 为 WAV 文件应用增益
 

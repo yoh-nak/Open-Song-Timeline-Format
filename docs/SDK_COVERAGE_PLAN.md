@@ -399,6 +399,8 @@ CLI・ローカルJSON・stdio MCPのWAV検査では、指定範囲の左右PCM1
 
 独立C++ランタイムの1次ローパスは、インターリーブとチャンネル別のFloat32バッファーで各チャンネルの履歴を保持する。Windowsでブロック間のインパルス応答、48 kHzと96 kHzの周波数応答、重なったバッファーの拒否を確認した。 [Float32ストリームの1次ローパス](../sdk/portable-dsp/README.md#filter-a-float32-stream-with-a-one-pole-low-pass)
 
+独立C++ランタイムの2次フィルターは、正規化係数とbinary64の履歴でFloat32を処理する。Windowsでインパルス、分割ブロック、数値範囲外のブロックを拒否した際の状態保持を確認した。 [正規化2次フィルター](../sdk/portable-dsp/README.md#apply-a-normalized-biquad-to-a-float32-stream)
+
 オプションのC ABIで同じ1次ローパスを準備し、インターリーブしたFloat32を処理、リセット、解放できる。Windowsでインストール済みライブラリを使うC例と、既存Pythonゲイン・ディレイへの影響を検証した。 [C ABIでの1次ローパス](../sdk/portable-dsp/README.md#process-a-one-pole-low-pass-through-the-c-abi)
 
 独立Python例は、C ABIの1次ローパスを使って連続ブロックを処理できる。Windowsでインパルス応答、無効なブロックの保持、カットオフの検証、解放を確認した。 [Pythonでの1次ローパス](../sdk/portable-dsp/README.md#filter-consecutive-float32-blocks-from-python)
