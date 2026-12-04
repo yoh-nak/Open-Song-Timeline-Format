@@ -40,6 +40,30 @@ const bool applied = portable_dsp::process_gain(samples, 4, 0.5f);
 
 La función multiplica cada muestra por el mismo factor lineal de amplitud en el mismo búfer. La longitud se expresa en muestras. Para búferes por canal, llame a la función una vez por canal. Una ganancia no finita o un búfer nulo con longitud positiva devuelve false antes de escribir. Proporcione muestras finitas y una ganancia que mantenga finito el resultado. La llamada no mantiene estado, reserva memoria, recorta muestras ni suaviza cambios de ganancia.
 
+<a id="change-gain-at-a-frame-within-a-block"></a>
+## Cambiar la ganancia en una trama del bloque
+
+```cpp
+#include <portable_dsp/gain.hpp>
+
+float gain = 1.0f;
+float stereo[] = {1.0f, -1.0f, 0.5f, -0.5f};
+const portable_dsp::GainEvent change{1, 0.5f};
+if (!portable_dsp::process_gain_events(stereo, 2, 2, &change, 1, gain)) {
+    return 1;
+}
+// stereo: (1, -1) | (0.25, -0.25). Next block starts with gain 0.5.
+```
+
+```mermaid
+flowchart LR
+    A["(1, −1) | (0.5, −0.5)"] --> B["×1.0 | ×0.5"] --> C["(1, −1) | (0.25, −0.25)"]
+```
+
+Los desplazamientos son posiciones de trama dentro del bloque y empiezan en cero. El cambio se aplica a todos los canales a partir de esa trama. Ordene los eventos por desplazamiento estrictamente creciente. Coloque un cambio en el límite como desplazamiento cero del siguiente bloque y conserve el estado de ganancia actualizado por la llamada anterior.
+
+La función valida todos los eventos antes de escribir. Un desplazamiento duplicado o fuera de rango, o una ganancia no finita, deja intactos el búfer y el estado de ganancia. Los bloques vacíos no admiten eventos. Use memoria separada para los eventos, el estado de ganancia y el búfer de audio. La ganancia cambia de forma inmediata, sin suavizado ni asignaciones. Proporcione muestras finitas y ganancias que mantengan finita la salida.
+
 <a id="delay-a-stream-across-blocks"></a>
 ## Retardar un flujo a través de varios bloques
 

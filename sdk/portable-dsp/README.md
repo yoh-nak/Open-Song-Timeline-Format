@@ -32,6 +32,29 @@ const bool applied = portable_dsp::process_gain(samples, 4, 0.5f);
 
 The function multiplies each sample by the same linear amplitude factor in place. The count is in samples. Planar hosts call it once per channel. A non-finite gain or null nonempty buffer returns false before writing. Supply finite samples and a gain that keeps the result finite. The call is stateless and does not allocate, clip or smooth gain changes.
 
+## Change gain at a frame within a block
+
+```cpp
+#include <portable_dsp/gain.hpp>
+
+float gain = 1.0f;
+float stereo[] = {1.0f, -1.0f, 0.5f, -0.5f};
+const portable_dsp::GainEvent change{1, 0.5f};
+if (!portable_dsp::process_gain_events(stereo, 2, 2, &change, 1, gain)) {
+    return 1;
+}
+// stereo: (1, -1) | (0.25, -0.25). Next block starts with gain 0.5.
+```
+
+```mermaid
+flowchart LR
+    A["(1, −1) | (0.5, −0.5)"] --> B["×1.0 | ×0.5"] --> C["(1, −1) | (0.25, −0.25)"]
+```
+
+Offsets are zero-based frame positions within the block. A change applies to all channels starting at that frame. Order events by strictly increasing offset. Deliver a change on the boundary as offset zero in the next block, carrying the updated gain state from the previous call.
+
+The function validates the whole event list before writing. A duplicate or out-of-range offset or a non-finite gain leaves the buffer and the gain state untouched. Empty blocks accept no events. Keep the event array, gain state and audio buffer in separate storage. The operation applies immediate steps without smoothing or allocation. Supply finite samples and gains that keep the output finite.
+
 ## Delay a stream across blocks
 
 ```cpp

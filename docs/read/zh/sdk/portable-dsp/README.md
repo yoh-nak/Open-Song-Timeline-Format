@@ -40,6 +40,30 @@ const bool applied = portable_dsp::process_gain(samples, 4, 0.5f);
 
 函数在原缓冲区中对每个采样值乘以相同的线性振幅系数。长度以采样点计。使用分声道缓冲区时，每个声道调用一次。增益为非有限值，或缓冲区为空指针且长度大于零时，函数在写入前返回 false。请提供有限的采样值，并选择使结果保持有限的增益。函数无状态，不分配内存，不削波，也不平滑增益变化。
 
+<a id="change-gain-at-a-frame-within-a-block"></a>
+## 在音频块的指定帧更改增益
+
+```cpp
+#include <portable_dsp/gain.hpp>
+
+float gain = 1.0f;
+float stereo[] = {1.0f, -1.0f, 0.5f, -0.5f};
+const portable_dsp::GainEvent change{1, 0.5f};
+if (!portable_dsp::process_gain_events(stereo, 2, 2, &change, 1, gain)) {
+    return 1;
+}
+// stereo: (1, -1) | (0.25, -0.25). Next block starts with gain 0.5.
+```
+
+```mermaid
+flowchart LR
+    A["(1, −1) | (0.5, −0.5)"] --> B["×1.0 | ×0.5"] --> C["(1, −1) | (0.25, −0.25)"]
+```
+
+偏移量是从零开始计算的块内帧位置。从指定帧起，所有声道都使用新值。请按严格递增的偏移量排列事件。位于块边界上的更改应放在下一个块的偏移量零处，并沿用上一次调用更新的增益状态。
+
+函数在写入前验证整个事件列表。偏移量重复或越界，或增益为非有限值时，缓冲区和增益状态均保持不变。空块不能包含事件。事件数组、增益状态和音频缓冲区应存放在不同的内存中。增益立即切换，无平滑处理，也不分配内存。请提供有限的采样值，并选择使输出保持有限的增益。
+
 <a id="delay-a-stream-across-blocks"></a>
 ## 跨块延迟音频流
 
