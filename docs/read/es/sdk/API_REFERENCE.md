@@ -348,6 +348,8 @@ El limitador de picos de muestra en serie aplica una ganancia común a ambos can
 
 Con anticipación positiva L, se emite la muestra n−L y se detecta el pico de n−L a n en todos los canales. maxDelaySamples contabiliza L × channels + 2 × (L + 1) por limitador con anticipación positiva. La anticipación cero no requiere historial. Declara tailFrames y compensationFrames en el grafo. includeTail procesa la cola declarada con entrada cero.
 
+El compresor en serie detecta la mayor amplitud absoluta entre los canales de entrada. Aplica attackFrames y releaseFrames al detector, y usa thresholdDb, ratio, kneeDb y makeupDb para calcular una ganancia común. Los tiempos se indican en fotogramas a la frecuencia del grafo. La entrada detector explícita requiere un enrutamiento fuera de esta operación en serie. [Controlar la dinámica estéreo con un compresor enlazado](../../../guides/es/audio.md#linked-compressor)
+
 ### Recuerda un paquete de observación de igualdad
 
 `recordPackagedEqualityObservation(project, claimId, actor, maxTotalResourceBytes)` (Async) y `record_packaged_equality_observation(project, claim_id, actor, max_total_resource_bytes)` mide una reivindicación de reproductividad activa 1.0.0 en un OSTFP fijo. suministrar fresco `observationId` y `environmentId`El actual `observer`, `operatingSystem` y `architecture` En `actor`. El SDK registra el tiempo UTC actual, su propio nombre y versión, la medición booleana, y los ID de los recursos inspeccionados. El presupuesto de byte cubre las operaciones locales y los recursos necesarios antes de la solicitud del selector.
@@ -413,6 +415,7 @@ Las siguientes ofertas cada uno lleva una reivindicación limitada autodeclarada
 | `serial-dsp-float32-fir` | `serial-float32-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Lee coeficientes FIR IEEE Float32 finitos de un intervalo WAV vinculado, incluido el subtipo flotante extensible. |
 | `serial-dsp-zero-lookahead-limiter` | `serial-zero-lookahead-limiter.v1` | Portable DSP 1.0.0, 1.1.0 | Limita los picos de muestra estéreo sin anticipación. |
 | `serial-dsp-lookahead-limiter` | `serial-lookahead-limiter.v1` | Portable DSP 1.0.0, 1.1.0 | Limita picos de muestra en todos los canales con anticipación positiva acotada. |
+| `serial-dsp-internal-detector-compressor` | `serial-internal-detector-compressor.v1` | Portable DSP 1.0.0, 1.1.0 | Procesa un compresor enlazado con su propia entrada como detector. |
 | `serial-dsp-pcm8-fir` | `serial-pcm8-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Lee coeficientes FIR PCM8 sin signo desde un intervalo WAV vinculado. |
 | `observed-equality` | `equality-observation.v1` | Reproducibilidad 1.0.0 | Escribe una observación independiente de los bajos almacenados o la igualdad de valor JSON en un OSTFP fijo. |
 

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 810 220" role="img" aria-labelledby="title desc">
+  <title id="title">One compressor gain per stereo frame</title>
+  <desc id="desc">The largest input magnitude drives the envelope and gain calculation. For the stereo pair four and minus two the resulting common gain is one half. The next right-channel peak gives a gain of about 0.7071.</desc>
+  <rect width="810" height="220" rx="14" fill="#f3f7f6"/>
+  <g font-family="system-ui,sans-serif" font-size="17" fill="#153642">
+    <text x="26" y="32">In (L, R)</text>
+    <text x="187" y="32">Linked peak</text>
+    <text x="361" y="32">Gain</text>
+    <text x="535" y="32">Out (L, R)</text>
+    <rect x="18" y="49" width="774" height="45" rx="6" fill="#e0eeea"/>
+    <rect x="18" y="101" width="774" height="45" rx="6" fill="#eee6d5"/>
+    <rect x="18" y="153" width="774" height="45" rx="6" fill="#e0eeea"/>
+    <g font-family="monospace" font-size="18">
+      <text x="26" y="78">(0.25, 0.125)</text><text x="187" y="78">0.25</text>
+      <text x="361" y="78">× 1</text><text x="535" y="78">(0.25, 0.125)</text>
+      <text x="26" y="130">(4, −2)</text><text x="187" y="130">4 · L</text>
+      <text x="361" y="130">× 0.5</text><text x="535" y="130">(2, −1)</text>
+      <text x="26" y="182">(0.5, −2)</text><text x="187" y="182">2 · R</text>
+      <text x="361" y="182">× 0.7071</text><text x="535" y="182">(0.3536, −1.4142)</text>
+    </g>
+  </g>
+</svg>

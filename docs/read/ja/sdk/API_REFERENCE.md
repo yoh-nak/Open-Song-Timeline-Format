@@ -348,6 +348,8 @@ FIRはチャンネル別のゼロ履歴から始め、1〜262,144個の有限な
 
 先読みがLフレームの場合、n−Lのサンプルを出力し、n−Lからnまでの全チャンネルの最大振幅でゲインを決めます。正の先読みではリミッター1個あたりL × channels + 2 × (L + 1)をmaxDelaySamplesに計上します。先読みゼロの履歴は0です。tailFramesとcompensationFramesはグラフで明示します。includeTailを有効にすると指定の末尾区間をゼロ入力で処理します。
 
+直列コンプレッサーは全チャンネルの入力から最大の絶対振幅を取り、attackFramesとreleaseFramesで検出レベルを平滑化します。thresholdDb、ratio、kneeDb、makeupDbから共通ゲインを求めます。時間の単位はグラフのサンプルレートでのフレームです。明示的なdetectorポート接続には、この直列処理の外でルーティングが必要です。 [コンプレッサーで左右の音量バランスを保つ](../../../guides/ja/audio.md#linked-compressor)
+
 ### 平等観測のパッケージを記録
 
 `recordPackagedEqualityObservation(project, claimId, actor, maxTotalResourceBytes)` (アシンク)と `record_packaged_equality_observation(project, claim_id, actor, max_total_resource_bytes)` 固定 OSTFP で有効な再生性 1.0.0 要求を測定します。新鮮な供給 `observationId` そして、 `environmentId`現実の `observer`, `operatingSystem` そして、 `architecture` 内 `actor`」SDK は現在の UTC 時間、その名前とバージョン、ボーレンの測定、および検査されたリソースのIDを記録します。バイト予算は、セレクターの申請前に必要な完全な分離地元事業者および資源をカバーします。
@@ -413,6 +415,7 @@ FIRはチャンネル別のゼロ履歴から始め、1〜262,144個の有限な
 | `serial-dsp-float32-fir` | `serial-float32-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 束縛したWAV区間から、拡張浮動小数点形式も含む有限なIEEE Float32のFIR係数を読みます。 |
 | `serial-dsp-zero-lookahead-limiter` | `serial-zero-lookahead-limiter.v1` | Portable DSP 1.0.0, 1.1.0 | 先読みゼロでステレオのサンプルピークを抑えます。 |
 | `serial-dsp-lookahead-limiter` | `serial-lookahead-limiter.v1` | Portable DSP 1.0.0, 1.1.0 | 上限を設けた先読み範囲で左右共通のサンプルピークを抑えます。 |
+| `serial-dsp-internal-detector-compressor` | `serial-internal-detector-compressor.v1` | Portable DSP 1.0.0, 1.1.0 | 自身の入力を検出に使う固定設定の左右共通コンプレッサーをレンダリングします。 |
 | `serial-dsp-pcm8-fir` | `serial-pcm8-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 束縛したWAVの指定範囲から符号なしPCM8のFIR係数を読みます。 |
 | `observed-equality` | `equality-observation.v1` | 再生可能 1.0.0 | 固定 OSTFP に保存されたバイトまたは JSON 値等式の独立した観察を書く。 |
 

@@ -205,6 +205,21 @@ node examples/sdk/render-limiter.mjs --lookahead
 python examples/sdk/render-limiter.py --lookahead
 ```
 
+<a name="linked-compressor"></a>
+
+## Control stereo dynamics with a linked compressor
+
+At a 0 dBFS threshold and 2:1 ratio, the 4-unit left sample causes both channels to use half gain. On the next frame the right sample determines the common gain. Applying the same gain preserves the relative channel level within each frame. The example has zero attack, release, knee and makeup. A soft knee gives a gradual transition around the threshold. Longer attack and release settings smooth the detected amplitude over time.
+
+![The larger stereo sample determines one compressor gain per frame. An input of (4, −2) becomes (2, −1).](../../images/workshop/linked-compressor.svg)
+
+```sh
+node examples/sdk/render-compressor.mjs
+python examples/sdk/render-compressor.py
+```
+
+[OSTFP](../../../examples/sdk/serial-compressor.ostfp) · [JSON](../../../examples/sdk/serial-compressor.dsp.json)
+
 <a name="pitch"></a>
 
 ## Retune one note inside a recorded chord

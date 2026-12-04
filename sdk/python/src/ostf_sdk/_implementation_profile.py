@@ -76,6 +76,8 @@ def describe_capabilities() -> bytes:
               "org.ostf.sdk.serial-zero-lookahead-limiter.v1", "Linked sample-peak limiting with zero lookahead and the declared release in frames."),
         claim("serial-dsp-lookahead-limiter", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"],
               "org.ostf.sdk.serial-lookahead-limiter.v1", "Linked sample-peak limiting with a bounded positive lookahead window, declared release and raw output alignment."),
+        claim("serial-dsp-internal-detector-compressor", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"],
+              "org.ostf.sdk.serial-internal-detector-compressor.v1", "Static linked compressor with amplitude-domain smoothing, an internal input detector, adjustable knee and makeup gain."),
         claim("wave-pcm-comparison", "reproducibility", "read", "OSTF-Reproducibility", ["1.0.0"],
               "org.ostf.sdk.wave-pcm-comparison.v1", "Compare signed 16- and 24-bit PCM RIFF/WAVE at the same sampling rate and channel count. Maximum absolute error or RMS over equal-length frame windows."),
         claim("observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ["1.0.0"],

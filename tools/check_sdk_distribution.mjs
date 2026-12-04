@@ -317,6 +317,7 @@ const installedTests = ["Production send IDs identify a send across the entire m
   "serial Float32 FIR reads only finite samples in the selected WAV window",
   "serial PCM8 FIR removes unsigned bias and honors RIFF padding",
   "serial sample-peak limiter links channels and preserves complete frames",
+  "serial compressor handles linked detection, knees and independent times",
   "serial Portable DSP renders stereo gains, reset delays, tail and partial output"];
 const installedLog = run(process.execPath, ["--test", "--test-name-pattern", `^(${installedTests.join("|")})$`,
   join(typescript, "tests", "bytes.test.mjs")]);
@@ -344,6 +345,7 @@ run(python, ["-I", join(pythonSource, "tests", "test_bytes.py"),
   "ByteContractTests.test_serial_float32_fir",
   "ByteContractTests.test_serial_pcm8_fir",
   "ByteContractTests.test_serial_limiter",
+  "ByteContractTests.test_serial_compressor",
   "ByteContractTests.test_serial_tanh",
   "EfficientBlobTests.test_authorized_blob_range",
   "EfficientBlobTests.test_full_project_inventory",

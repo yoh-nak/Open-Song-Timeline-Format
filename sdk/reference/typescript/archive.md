@@ -203,7 +203,7 @@ attachDraftPackageEvidence(source: Uint8Array, limits: OstfpLimits, role: Packag
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3108) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3330)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3108) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3331)
 
 ## AudioModelPlaybackError
 
@@ -685,7 +685,7 @@ inspectOstfpHostInventory(project: OstfpInspection<CoreReadVersion>): Promise<{ 
 
 **戻り値 / Returns** `Promise<{ history?: Readonly<{ entries: readonly Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>[]; sourceHistoryId: string | null; }>; ... 9 more ...; requiredOpaqueDocumentPaths: readonly string[]; }>`
 
-[宣言 / Source](../../../sdk/typescript/src/ostfp-host-inventory.ts#L17) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-host-inventory) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L2434)
+[宣言 / Source](../../../sdk/typescript/src/ostfp-host-inventory.ts#L17) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-host-inventory) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L2435)
 
 ## inspectOstfpMigrationSource
 
@@ -2086,7 +2086,7 @@ replaceDraftPackageTitleAndReissueEvidence(source: Uint8Array, limits: OstfpLimi
 
 **戻り値 / Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3128) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3656)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3128) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3657)
 
 ## replaceDraftScoreTitleAndReissueEvidence
 
@@ -2106,7 +2106,7 @@ replaceDraftScoreTitleAndReissueEvidence(source: Uint8Array, limits: OstfpLimits
 
 **戻り値 / Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3135) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3332)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3135) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3333)
 
 ## replaceMinimalOstfpScoreTitle
 
@@ -2206,7 +2206,7 @@ setDraftScoreSubtitleAndReissueEvidence(source: Uint8Array, limits: OstfpLimits,
 
 **戻り値 / Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3175) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3337)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3175) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3338)
 
 ## stageDraftTrackFreeze
 
@@ -2348,7 +2348,7 @@ validateCandidateAudioModel(source: Uint8Array, limits: OstfpLimits): Promise<Re
 
 **戻り値 / Returns** `Promise<Readonly<{ scope: "candidate-audio-model"; diagnostics: readonly DraftAudioModelDiagnostic[]; deferredRenders: readonly DraftAudioModelDeferredRender[]; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3079) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L2807)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3079) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L2808)
 
 ## validateCandidateAudioTakeGroups
 
@@ -2388,7 +2388,7 @@ validateDraftAudioModel(source: Uint8Array, limits: OstfpLimits): Promise<Readon
 
 **戻り値 / Returns** `Promise<Readonly<{ scope: "draft-audio-model"; diagnostics: readonly DraftAudioModelDiagnostic[]; deferredRenders: readonly DraftAudioModelDeferredRender[]; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3074) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L2580)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3074) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L2581)
 
 ## validateOstfp
 
@@ -2428,7 +2428,7 @@ validateOstfpAudioModel(source: Uint8Array, limits: OstfpLimits): Promise<Readon
 
 **戻り値 / Returns** `Promise<Readonly<{ scope: "ostfp-5.4-audio-model"; diagnostics: readonly DraftAudioModelDiagnostic[]; deferredRenders: readonly DraftAudioModelDeferredRender[]; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3084) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3362)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3084) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3363)
 
 ## validateOstfpAudioTakeGroups
 

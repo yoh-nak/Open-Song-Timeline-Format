@@ -360,6 +360,8 @@ The serial sample-peak limiter applies one gain to both channels. The maximum ab
 
 With positive lookahead L the limiter emits the sample from n−L and detects the maximum over n−L through n across channels. The combined maxDelaySamples budget charges L × channels + 2 × (L + 1) per positive-lookahead limiter. Zero lookahead requires zero history. Set tailFrames and compensationFrames in the graph explicitly. includeTail processes the declared tail with zero input.
 
+The serial compressor uses the largest absolute input sample across channels as its internal detector. It smooths amplitude with attackFrames and releaseFrames, then applies one gain from thresholdDb, ratio, kneeDb and makeupDb. Times use graph-rate frames and gains use dB. The explicit detector port requires routing outside this serial operation. [Control stereo dynamics with a linked compressor](../docs/guides/en/audio.md#linked-compressor)
+
 ### Record a packaged equality observation
 
 `recordPackagedEqualityObservation(project, claimId, actor, maxTotalResourceBytes)` (async) and `record_packaged_equality_observation(project, claim_id, actor, max_total_resource_bytes)` measure an active Reproducibility 1.0.0 claim in a fixed OSTFP. Supply fresh `observationId` and `environmentId`, the actual `observer`, `operatingSystem` and `architecture` in `actor`. The SDK records the current UTC time, its own name and version, the boolean measurement, and the IDs of the inspected resources. The byte budget covers the complete distinct local operands and required resources before selector application.
@@ -419,6 +421,7 @@ The following offers each carry one self-declared bounded claim. The feature IDs
 | `serial-dsp-float32-fir` | `serial-float32-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Read finite IEEE Float32 FIR coefficients from a bound WAV window, including the extensible float subtype. |
 | `serial-dsp-zero-lookahead-limiter` | `serial-zero-lookahead-limiter.v1` | Portable DSP 1.0.0, 1.1.0 | Render stereo sample-peak limiting with zero lookahead. |
 | `serial-dsp-lookahead-limiter` | `serial-lookahead-limiter.v1` | Portable DSP 1.0.0, 1.1.0 | Render linked sample-peak limiting with bounded positive lookahead. |
+| `serial-dsp-internal-detector-compressor` | `serial-internal-detector-compressor.v1` | Portable DSP 1.0.0, 1.1.0 | Render a static linked compressor with its input as detector. |
 | `serial-dsp-pcm8-fir` | `serial-pcm8-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Read unsigned PCM8 FIR coefficients from a bound WAV window. |
 | `observed-equality` | `equality-observation.v1` | Reproducibility 1.0.0 | Write an independent observation of stored bytes or JSON value equality on a fixed OSTFP. |
 

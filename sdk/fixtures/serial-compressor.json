@@ -1,0 +1,170 @@
+{
+  "project": "examples/sdk/serial-compressor.ostfp",
+  "graph": "compress",
+  "cases": [
+    {
+      "name": "hard-knee-links-stereo",
+      "channels": 2,
+      "set": {
+        "thresholdDb": 0,
+        "ratio": 2,
+        "kneeDb": 0,
+        "attackFrames": 0,
+        "releaseFrames": 0,
+        "makeupDb": 0
+      },
+      "input": [
+        0.25,
+        0.125,
+        4,
+        -2,
+        0.5,
+        -2,
+        0.25,
+        -0.125
+      ],
+      "output": [
+        0.25,
+        0.125,
+        2.0,
+        -1.0,
+        0.3535533905932738,
+        -1.4142135623730951,
+        0.25,
+        -0.125
+      ],
+      "tolerance": 1.4210854715202004e-14
+    },
+    {
+      "name": "soft-knee-spans-all-three-regions",
+      "channels": 1,
+      "set": {
+        "thresholdDb": -6,
+        "ratio": 2,
+        "kneeDb": 12,
+        "attackFrames": 0,
+        "releaseFrames": 0,
+        "makeupDb": 3
+      },
+      "input": [
+        0.125,
+        0.5,
+        1,
+        2
+      ],
+      "output": [
+        0.1765671930778443,
+        0.6482269177198837,
+        1.0,
+        1.4142135623730951
+      ],
+      "tolerance": 1.4210854715202004e-14
+    },
+    {
+      "name": "attack-and-release-have-independent-times",
+      "channels": 2,
+      "set": {
+        "thresholdDb": 0,
+        "ratio": 2,
+        "kneeDb": 0,
+        "attackFrames": 1,
+        "releaseFrames": 3,
+        "makeupDb": 0
+      },
+      "input": [
+        0,
+        0,
+        4,
+        0.5,
+        0.25,
+        0.5,
+        0.125,
+        -0.25,
+        0.125,
+        -0.25,
+        0.5,
+        -8
+      ],
+      "output": [
+        0.0,
+        0.0,
+        2.5155331099942426,
+        0.31444163874928033,
+        0.17886959376674982,
+        0.35773918753349965,
+        0.10307756712673508,
+        -0.20615513425347015,
+        0.11787254875226162,
+        -0.23574509750452324,
+        0.21377130568276115,
+        -3.4203408909241784
+      ],
+      "tolerance": 1.4210854715202004e-14
+    },
+    {
+      "name": "external-detector-is-outside-serial-subset",
+      "channels": 2,
+      "set": {
+        "thresholdDb": 0,
+        "ratio": 2,
+        "kneeDb": 0,
+        "attackFrames": 0,
+        "releaseFrames": 0,
+        "makeupDb": 0
+      },
+      "input": [
+        1,
+        0.5
+      ],
+      "tolerance": 1.4210854715202004e-14,
+      "externalDetector": true,
+      "error": "SDK.UNSUPPORTED_FORMAT"
+    },
+    {
+      "name": "below-unity-ratio-is-invalid",
+      "channels": 2,
+      "set": {
+        "thresholdDb": 0,
+        "ratio": 0.5,
+        "kneeDb": 0,
+        "attackFrames": 0,
+        "releaseFrames": 0,
+        "makeupDb": 0
+      },
+      "input": [
+        1,
+        0.5
+      ],
+      "tolerance": 1.4210854715202004e-14,
+      "error": "SDK.INVALID_STRUCTURE"
+    },
+    {
+      "name": "makeup-overflow-discards-entire-frame",
+      "channels": 2,
+      "set": {
+        "thresholdDb": 0,
+        "ratio": 1,
+        "kneeDb": 0,
+        "attackFrames": 0,
+        "releaseFrames": 0,
+        "makeupDb": 24
+      },
+      "input": [
+        0.25,
+        0.125,
+        0.25,
+        1.7976931348623157e+308
+      ],
+      "output": [
+        3.9622329811527837,
+        1.9811164905763918
+      ],
+      "tolerance": 1.4210854715202004e-14,
+      "failure": {
+        "frame": 1,
+        "channel": 1,
+        "nodeId": "shape"
+      }
+    }
+  ]
+}

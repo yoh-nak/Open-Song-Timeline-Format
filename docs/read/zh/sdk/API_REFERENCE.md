@@ -348,6 +348,8 @@ FIR 按延迟升序应用 1 至 262,144 个有限系数，各声道分别从全�
 
 当前瞻为正整数 L 时，限幅器输出 n−L 的采样，并检测 n−L 到 n 期间所有声道的峰值。每个正前瞻限幅器占用 maxDelaySamples 中的 L × channels + 2 × (L + 1) 个单位。零前瞻无需历史缓冲。在图中明确声明 tailFrames 和 compensationFrames。includeTail 对声明的尾音使用零输入。
 
+串行压缩器用输入各声道的最大绝对振幅作为内部检测信号。用 attackFrames 和 releaseFrames 平滑振幅，再根据 thresholdDb、ratio、kneeDb 和 makeupDb 求出共享增益。时间以图采样率下的帧为单位。显式 detector 端口需要此串行处理之外的路由。 [用联动压缩器控制立体声动态](../../../guides/zh/audio.md#linked-compressor)
+
 ### 记录包装平等观察
 
 `recordPackagedEqualityObservation(project, claimId, actor, maxTotalResourceBytes)` (ASINC) 和 `record_packaged_equality_observation(project, claim_id, actor, max_total_resource_bytes)` 测量一个活跃的再生性 1.0.0 要求在固定 OSTFP。供应新鲜 `observationId` 和 `environmentId`事实上, `observer`, `operatingSystem` 和 `architecture` 在 `actor`是的SDK 记录了当前 UTC 时间、其自己的名称和版本、布莱恩测量和检查资源的 ID。比特预算覆盖了在选择者申请之前所需的完整区别的本地运营商和资源。
@@ -413,6 +415,7 @@ FIR 按延迟升序应用 1 至 262,144 个有限系数，各声道分别从全�
 | `serial-dsp-float32-fir` | `serial-float32-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 从绑定的 WAV 区间读取有限的 IEEE Float32 FIR 系数，包括扩展浮点子类型。 |
 | `serial-dsp-zero-lookahead-limiter` | `serial-zero-lookahead-limiter.v1` | Portable DSP 1.0.0, 1.1.0 | 以前瞻为零的设置处理立体声采样峰值。 |
 | `serial-dsp-lookahead-limiter` | `serial-lookahead-limiter.v1` | Portable DSP 1.0.0, 1.1.0 | 使用有界正前瞻进行多声道联动采样峰值限幅。 |
+| `serial-dsp-internal-detector-compressor` | `serial-internal-detector-compressor.v1` | Portable DSP 1.0.0, 1.1.0 | 用自身输入触发检测的固定参数联动压缩器进行渲染。 |
 | `serial-dsp-pcm8-fir` | `serial-pcm8-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 从绑定的 WAV 区间读取无符号 PCM8 FIR 系数。 |
 | `observed-equality` | `equality-observation.v1` | 可再生性 1.0.0 | 在固定 OSTFP 上写一个独立的存储比特或 JSON 值平等观察。 |
 

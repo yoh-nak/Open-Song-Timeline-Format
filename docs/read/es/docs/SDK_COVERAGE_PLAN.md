@@ -45,6 +45,8 @@ El procesador en serie usa la misma ganancia del limitador para todos los canale
 
 Limita picos de muestra en todos los canales con anticipación positiva acotada.
 
+Procesa un compresor enlazado con su propia entrada como detector. [Portable DSP](../../../guides/es/audio.md#linked-compressor)
+
 <a id="ostf-tools-project-sync"></a>
 ## OSTF Tools Proyecto Sync
 

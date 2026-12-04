@@ -225,6 +225,7 @@
       {"id":"serial-dsp-pcm8-fir","feature":"org.ostf.sdk.serial-pcm8-fir.v1","action":"render","family":"OSTF-Portable-DSP","versions":["1.0.0","1.1.0"]},
       {"id":"serial-dsp-zero-lookahead-limiter","feature":"org.ostf.sdk.serial-zero-lookahead-limiter.v1","action":"render","family":"OSTF-Portable-DSP","versions":["1.0.0","1.1.0"]},
       {"id":"serial-dsp-lookahead-limiter","feature":"org.ostf.sdk.serial-lookahead-limiter.v1","action":"render","family":"OSTF-Portable-DSP","versions":["1.0.0","1.1.0"]},
+      {"id":"serial-dsp-internal-detector-compressor","feature":"org.ostf.sdk.serial-internal-detector-compressor.v1","action":"render","family":"OSTF-Portable-DSP","versions":["1.0.0","1.1.0"]},
       {"id":"observed-equality","feature":"org.ostf.sdk.equality-observation.v1","action":"write","family":"OSTF-Reproducibility","versions":["1.0.0"]}
     ],
     "basis": "self-declared"

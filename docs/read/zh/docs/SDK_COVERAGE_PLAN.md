@@ -45,6 +45,8 @@ TypeScript/JavaScript 和 Python 开发版可在 Portable DSP 1.0.0、1.1.0 串�
 
 使用有界正前瞻进行多声道联动采样峰值限幅。
 
+用自身输入触发检测的固定参数联动压缩器进行渲染。 [Portable DSP](../../../guides/zh/audio.md#linked-compressor)
+
 <a id="ostf-tools-project-sync"></a>
 ## OSTF 工具项目同步
 

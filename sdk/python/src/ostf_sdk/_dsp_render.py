@@ -142,6 +142,18 @@ class _LimiterWindow:
         return self.peaks[self.head], self.positions[self.head] % channels
 
 
+def _linked_peak_channel(samples):
+    peak_channel = 0
+    for channel in range(1, len(samples)):
+        if abs(samples[channel]) > abs(samples[peak_channel]):
+            peak_channel = channel
+    return peak_channel
+
+
+def _frame_coefficient(frames):
+    return 0.0 if frames == 0 else _normalized(math.exp(_normalized(-1 / frames)))
+
+
 @dataclass
 class _Limiter:
     ceiling: float
@@ -151,11 +163,8 @@ class _Limiter:
     window: _LimiterWindow | None = None
 
     def process_frame(self, samples, frame):
-        peak_channel, peak = 0, abs(samples[0])
-        for channel in range(1, len(samples)):
-            magnitude = abs(samples[channel])
-            if magnitude > peak:
-                peak_channel, peak = channel, magnitude
+        peak_channel = _linked_peak_channel(samples)
+        peak = abs(samples[peak_channel])
         if self.window is not None:
             peak, peak_channel = self.window.read(samples, frame, peak, peak_channel)
         ratio = 1.0 if peak == 0 else _normalized(self.ceiling / peak)
@@ -169,6 +178,45 @@ class _Limiter:
             self.gain = min(target, released)
         for channel, value in enumerate(samples):
             samples[channel] = _normalized(value * self.gain)
+        return None
+
+
+@dataclass
+class _Compressor:
+    threshold: float
+    slope: float
+    knee: float
+    attack: float
+    release: float
+    makeup: float
+    envelope: float = 0.0
+
+    def process_frame(self, samples, _frame):
+        peak_channel = _linked_peak_channel(samples)
+        peak = abs(samples[peak_channel])
+        a = self.attack if peak > self.envelope else self.release
+        self.envelope = _normalized(_normalized(a * self.envelope) + _normalized(_normalized(1 - a) * peak))
+        if not math.isfinite(self.envelope):
+            return peak_channel
+
+        level = _normalized(_normalized(20 * math.log(max(self.envelope, 1e-20))) / math.log(10))
+        over = _normalized(level - self.threshold)
+        half_knee = _normalized(self.knee / 2)
+        reduction = 0.0
+        if over >= half_knee:
+            reduction = _normalized(self.slope * over)
+        elif over > -half_knee:
+            q = _normalized(over + half_knee)
+            reduction = _normalized(_normalized(_normalized(self.slope * q) * q) / _normalized(2 * self.knee))
+        exponent = _normalized(_normalized(_normalized(reduction + self.makeup) / 20) * math.log(10))
+        gain = _normalized(math.exp(exponent))
+        if not math.isfinite(gain):
+            return peak_channel
+        for channel, value in enumerate(samples):
+            sample = _normalized(value * gain)
+            if not math.isfinite(sample):
+                return channel
+            samples[channel] = sample
         return None
 
 
@@ -269,10 +317,23 @@ def _order_stages(graph, channels, main_id, max_delay_samples, read_coefficients
                 raise SdkError("SDK.RESOURCE_LIMIT", "Limiter lookahead exceeds the sample budget.")
             delay_samples += length
             ceiling = _normalized(math.exp(_normalized(_normalized(ceiling_db / 20) * math.log(10))))
-            release = 0.0 if release_frames == 0 else _normalized(math.exp(_normalized(-1 / release_frames)))
-            stages[key] = (key, _Limiter(ceiling, release, lookahead), 0)
+            stages[key] = (key, _Limiter(ceiling, _frame_coefficient(release_frames), lookahead), 0)
+        elif node.get("kind") == "compressor":
+            _fields_only(node, ("id", "kind", "channels", "thresholdDb", "ratio", "kneeDb",
+                                "attackFrames", "releaseFrames", "makeupDb"))
+            threshold, makeup = node.get("thresholdDb"), node.get("makeupDb")
+            ratio, knee = node.get("ratio"), node.get("kneeDb")
+            attack, release = node.get("attackFrames"), node.get("releaseFrames")
+            if (type(threshold) not in (int, float) or not -120 <= threshold <= 24
+                    or type(makeup) not in (int, float) or not -120 <= makeup <= 24
+                    or not _in_range(ratio, 1000) or ratio < 1 or not _in_range(knee, 48)
+                    or not _count(attack) or attack > 16777216 or not _count(release) or release > 16777216):
+                _invalid("Invalid compressor parameters.")
+            slope = _normalized(_normalized(1 / ratio) - 1)
+            stages[key] = (key, _Compressor(threshold, slope, knee,
+                                            _frame_coefficient(attack), _frame_coefficient(release), makeup), 0)
         else:
-            _unsupported("Expected a static gain, delay, saturator, biquad, FIR or limiter node.")
+            _unsupported("Expected a static gain, delay, saturator, biquad, FIR, limiter or compressor node.")
     if not stages:
         _invalid("A graph requires at least one node.")
     incoming = {}
@@ -415,8 +476,8 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
     phases = []
     scalar = []
     for key, operation, length in stages:
-        if isinstance(operation, _Limiter):
-            if operation.lookahead:
+        if isinstance(operation, (_Limiter, _Compressor)):
+            if isinstance(operation, _Limiter) and operation.lookahead:
                 operation.window = _LimiterWindow(operation.lookahead, channels)
             phases.append((scalar, (key, operation)))
             scalar = []
@@ -427,7 +488,7 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
     completed, failure = 0, None
     for frame in range(frames):
         first_sample = frame * channels
-        for phase_index, (scalar, limiter) in enumerate(phases):
+        for phase_index, (scalar, dynamics) in enumerate(phases):
             for channel in range(channels):
                 sample_index = first_sample + channel
                 value = frame_values[channel]
@@ -457,8 +518,8 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
                 frame_values[channel] = value
             if failure is not None:
                 break
-            if limiter is not None:
-                key, operation = limiter
+            if dynamics is not None:
+                key, operation = dynamics
                 failed_channel = operation.process_frame(frame_values, frame)
                 if failed_channel is not None:
                     failure = dict(frame=frame, channel=failed_channel, nodeId=key)

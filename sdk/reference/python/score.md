@@ -736,7 +736,7 @@ inspect_native_core_draft(source: bytes | bytearray, max_byte_length: int) -> Co
 
 **戻り値 / Returns** `CoreInspection`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L188) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3237)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L188) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3238)
 
 ## inspect_supplied_core_resource
 
@@ -1208,7 +1208,7 @@ validate_core_special_track_references(source: bytes | bytearray, max_byte_lengt
 
 **戻り値 / Returns** `CoreSpecialTrackReferenceInspection`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L97) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L2995)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L97) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L2996)
 
 ## validate_core_take_groups
 
@@ -1248,7 +1248,7 @@ validate_core_vocal_references(source: bytes | bytearray, max_byte_length: int) 
 
 **戻り値 / Returns** `CoreVocalReferenceInspection`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L79) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L2972)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L79) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L2973)
 
 ## validate_native_ostfp_history
 

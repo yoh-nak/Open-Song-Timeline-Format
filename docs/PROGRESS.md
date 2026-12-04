@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 左右共通のコンプレッサー
+
+developの921693aaから、両SDKの直列グラフに内部検出器を使うコンプレッサーを実装した。振幅の大きいチャンネルでゲインを決め、左右に共通適用する。両実行例では入力(4, −2)に0.5倍のゲインがかかった。ハードニー、ソフトニー、別々のアタックとリリース、メイクアップゲイン、数値異常時の完了フレームを独立した十進参照値と照合した。外部検出の接続は、直列処理で非対応として返す。新しい機能宣言に合わせ、テスト内の宣言サイズ上限を16KiBから32KiBに更新した。 [4言語の図解とOSTFP](guides/ja/audio.md#linked-compressor)
+
+WindowsではTypeScriptビルド、JavaScript全72件、Python全65件、両実行例とAPI索引の検証が通過した。直前の921693aaではWindows・macOS配布とUbuntu単体が通過し、Ubuntu配布は既存の翻訳検証で停止した。次は同じ内部検出器を独立C++17ランタイムに実装し、Float32のバッファ構成、ブロック境界、リセット、失敗時のバッファ・状態保持を確認する。正式リリースは保留。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47447309608)
+
 ## ステレオリミッターの先読みと出力位置
 
 developの27fa8401から、両SDKで先読みリミッターの遅延と左右共通のピーク検出を実装した。2フレーム先読みの例では、後続の右ピークで入力フレーム0を両側とも1/4にし、生の出力フレーム2に出す。先頭の無音、末尾のゼロ入力と残りの遅延出力、宣言した補償値、ピーク範囲の更新とメモリ上限をテストした。WindowsでTypeScriptビルド、JavaScript全71件、Python全64件、両方の実行例が通過した。追加したリリースの照合も両言語の対象テストで通過した。 [図解と実行例](guides/ja/audio.md#sample-peak-limiter)

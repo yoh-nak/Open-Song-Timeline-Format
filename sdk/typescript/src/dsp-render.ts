@@ -31,8 +31,10 @@ type Biquad = {id: string; coefficients: {b0: number; b1: number; b2: number; a1
 type Fir = {id: string; kernels: number[][]; historySamples: number};
 type AudioKernel = {assetId: string; startFrame: number; channels: number};
 type Limiter = {id: string; limiter: {ceiling: number; release: number; lookahead: number}};
+type Compressor = {id: string; compressor: {threshold: number; slope: number; knee: number;
+  attack: number; release: number; makeup: number}};
 type ScalarStage = {id: string; gain: number} | {id: string; delaySamples: number} | Saturator | Biquad | Fir;
-type Stage = ScalarStage | Limiter;
+type Stage = ScalarStage | Limiter | Compressor;
 
 function normalized(value: number): number {
   return Math.abs(value) < 2 ** -1022 ? 0 : value;
@@ -128,12 +130,22 @@ class LimiterWindow {
 }
 
 type PreparedLimiter = Limiter["limiter"] & {id: string; gain: number; window?: LimiterWindow};
+type PreparedCompressor = Compressor["compressor"] & {id: string; envelope: number};
 
-function limitFrame(frame: Float64Array, frameIndex: number, stage: PreparedLimiter): number | null {
+function linkedPeakChannel(frame: Float64Array): number {
   let peakChannel = 0;
   for (let channel = 1; channel < frame.length; channel++) {
     if (Math.abs(frame[channel]!) > Math.abs(frame[peakChannel]!)) peakChannel = channel;
   }
+  return peakChannel;
+}
+
+function frameCoefficient(frames: number): number {
+  return frames === 0 ? 0 : normalized(Math.exp(normalized(-1 / frames)));
+}
+
+function limitFrame(frame: Float64Array, frameIndex: number, stage: PreparedLimiter): number | null {
+  let peakChannel = linkedPeakChannel(frame);
   let peak = Math.abs(frame[peakChannel]!);
   if (stage.window) [peak, peakChannel] = stage.window.read(frame, frameIndex, peak, peakChannel);
   const ratio = peak === 0 ? 1 : normalized(stage.ceiling / peak);
@@ -143,6 +155,32 @@ function limitFrame(frame: Float64Array, frameIndex: number, stage: PreparedLimi
   else stage.gain = Math.min(target, normalized(1 + normalized(normalized(stage.gain - 1) * stage.release)));
   for (let channel = 0; channel < frame.length; channel++) {
     frame[channel] = normalized(frame[channel]! * stage.gain);
+  }
+  return null;
+}
+
+function compressFrame(frame: Float64Array, stage: PreparedCompressor): number | null {
+  const peakChannel = linkedPeakChannel(frame);
+  const peak = Math.abs(frame[peakChannel]!);
+  const a = peak > stage.envelope ? stage.attack : stage.release;
+  stage.envelope = normalized(normalized(a * stage.envelope) + normalized(normalized(1 - a) * peak));
+  if (!Number.isFinite(stage.envelope)) return peakChannel;
+
+  const level = normalized(normalized(20 * Math.log(Math.max(stage.envelope, 1e-20))) / Math.log(10));
+  const over = normalized(level - stage.threshold);
+  const halfKnee = normalized(stage.knee / 2);
+  let reduction = 0;
+  if (over >= halfKnee) reduction = normalized(stage.slope * over);
+  else if (over > -halfKnee) {
+    const q = normalized(over + halfKnee);
+    reduction = normalized(normalized(normalized(stage.slope * q) * q) / normalized(2 * stage.knee));
+  }
+  const gain = normalized(Math.exp(normalized(normalized(normalized(reduction + stage.makeup) / 20) * Math.log(10))));
+  if (!Number.isFinite(gain)) return peakChannel;
+  for (let channel = 0; channel < frame.length; channel++) {
+    const sample = normalized(frame[channel]! * gain);
+    if (!Number.isFinite(sample)) return channel;
+    frame[channel] = sample;
   }
   return null;
 }
@@ -228,9 +266,20 @@ function orderStages(graph: Row, channels: number, mainId: string, maxDelaySampl
       if (length > maxDelaySamples - delaySamples) throw new SdkError("SDK.RESOURCE_LIMIT", "Limiter lookahead exceeds the sample budget.");
       delaySamples += length;
       const ceiling = normalized(Math.exp(normalized(normalized(node.ceilingDb / 20) * Math.log(10))));
-      const release = node.releaseFrames === 0 ? 0 : normalized(Math.exp(normalized(-1 / node.releaseFrames)));
+      const release = frameCoefficient(node.releaseFrames);
       stages.set(key, {id: key, limiter: {ceiling, release, lookahead}});
-    } else unsupported("Expected a static gain, delay, saturator, biquad, FIR or limiter node.");
+    } else if (node.kind === "compressor") {
+      fieldsOnly(node, ["id", "kind", "channels", "thresholdDb", "ratio", "kneeDb", "attackFrames", "releaseFrames", "makeupDb"]);
+      const {thresholdDb, ratio, kneeDb, attackFrames, releaseFrames, makeupDb} = node;
+      if (typeof thresholdDb !== "number" || !(thresholdDb >= -120 && thresholdDb <= 24) ||
+          typeof makeupDb !== "number" || !(makeupDb >= -120 && makeupDb <= 24) ||
+          !inRange(ratio, 1000) || ratio < 1 || !inRange(kneeDb, 48) ||
+          !count(attackFrames) || attackFrames > 16777216 || !count(releaseFrames) || releaseFrames > 16777216) {
+        invalid("Invalid compressor parameters.");
+      }
+      stages.set(key, {id: key, compressor: {threshold: thresholdDb, slope: normalized(normalized(1 / ratio) - 1),
+        knee: kneeDb, attack: frameCoefficient(attackFrames), release: frameCoefficient(releaseFrames), makeup: makeupDb}});
+    } else unsupported("Expected a static gain, delay, saturator, biquad, FIR, limiter or compressor node.");
   }
   if (!stages.size) invalid("A graph requires at least one node.");
   const incoming = new Map<string, Row>();
@@ -371,13 +420,16 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
     if ("kernels" in s) return {...s, ring: new Float64Array(s.historySamples)};
     return s;
   };
-  const phases: {scalar: ReturnType<typeof prepareScalar>[]; limiter?: PreparedLimiter}[] = [];
+  const phases: {scalar: ReturnType<typeof prepareScalar>[]; dynamics?: PreparedLimiter | PreparedCompressor}[] = [];
   let scalar: ReturnType<typeof prepareScalar>[] = [];
   for (const stage of stages) {
     if ("limiter" in stage) {
       const {lookahead} = stage.limiter;
-      phases.push({scalar, limiter: {id: stage.id, gain: 1, ...stage.limiter,
+      phases.push({scalar, dynamics: {id: stage.id, gain: 1, ...stage.limiter,
         ...(lookahead > 0 && {window: new LimiterWindow(lookahead, channels)})}});
+      scalar = [];
+    } else if ("compressor" in stage) {
+      phases.push({scalar, dynamics: {id: stage.id, envelope: 0, ...stage.compressor}});
       scalar = [];
     } else {
       scalar.push(prepareScalar(stage));
@@ -414,10 +466,11 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
         }
         frame[channel] = value;
       }
-      if (phase.limiter) {
-        const channel = limitFrame(frame, completedFrames, phase.limiter);
+      if (phase.dynamics) {
+        const stage = phase.dynamics;
+        const channel = "gain" in stage ? limitFrame(frame, completedFrames, stage) : compressFrame(frame, stage);
         if (channel !== null) {
-          failure = {frame: completedFrames, channel, nodeId: phase.limiter.id};
+          failure = {frame: completedFrames, channel, nodeId: stage.id};
           break render;
         }
       }

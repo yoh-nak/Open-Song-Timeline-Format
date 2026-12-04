@@ -45,6 +45,8 @@ TypeScript／JavaScriptとPythonの開発版SDKはPortable DSP 1.0.0・1.1.0の�
 
 上限を設けた先読み範囲で左右共通のサンプルピークを抑えます。
 
+自身の入力を検出に使う固定設定の左右共通コンプレッサーをレンダリングします。 [Portable DSP](../../../guides/ja/audio.md#linked-compressor)
+
 <a id="ostf-tools-project-sync"></a>
 ## OSTF Toolsのプロジェクト同期
 

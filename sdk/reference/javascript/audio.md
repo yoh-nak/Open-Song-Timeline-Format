@@ -55,7 +55,7 @@ await renderPortableDspSerial(project, graphId, inputF64le, options)
 
 **戻り値 / Returns** `Promise<{ status: "partial" | "complete"; failure: { frame: number; channel: number; nodeId: string | null; } | null; archiveIdentity: Readonly<ArtifactIdentity>; ... 9 more ...; output: ByteSequence; }>`
 
-[宣言 / Source](../../../sdk/typescript/src/dsp-render.ts#L274) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [実際の呼び出し / Example](../../../examples/sdk/render-biquad.mjs#L8)
+[宣言 / Source](../../../sdk/typescript/src/dsp-render.ts#L323) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [実際の呼び出し / Example](../../../examples/sdk/render-biquad.mjs#L8)
 
 ## sampleExpressionSourceLane
 

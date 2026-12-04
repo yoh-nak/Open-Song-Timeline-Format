@@ -1562,7 +1562,7 @@ class ByteContractTests(unittest.TestCase):
         from ostf_sdk import SDK_VERSION, describe_capabilities
 
         original = describe_capabilities()
-        profile = inspect_implementation_profile(original, 16384)
+        profile = inspect_implementation_profile(original, 32768)
         self.assertEqual(profile["implementationVersion"], SDK_VERSION)
         claim = next(c for c in profile["claims"] if c["id"] == "standalone-lite-conversion")
         self.assertEqual(claim["featureIds"], ("lite.expand", "lite.collapse"))
@@ -1570,7 +1570,7 @@ class ByteContractTests(unittest.TestCase):
         self.assertEqual(claim["basis"], "self-declared")
         for version, expected in [("5.4.0", "unknown"), ("6.0.0", "unsupported")]:
             requirement = {"module": "lite", "action": "convert", "family": "OSTF", "version": version}
-            result = check_implementation_offer(original, 16384, "standalone-lite", {"requirements": [requirement]})
+            result = check_implementation_offer(original, 32768, "standalone-lite", {"requirements": [requirement]})
             self.assertEqual(result["status"], expected)
         self.assertEqual(original, describe_capabilities())
         expected = (
@@ -1591,6 +1591,7 @@ class ByteContractTests(unittest.TestCase):
             ("serial-dsp-pcm8-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
             ("serial-dsp-zero-lookahead-limiter", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
             ("serial-dsp-lookahead-limiter", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
+            ("serial-dsp-internal-detector-compressor", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
             ("wave-pcm-comparison", "reproducibility", "read", "OSTF-Reproducibility", ("1.0.0",)),
             ("observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ("1.0.0",)),
         )
@@ -1601,8 +1602,8 @@ class ByteContractTests(unittest.TestCase):
             self.assertEqual(claim["scope"], "bounded")
             self.assertTrue(claim["limitations"])
             requirement = dict(module=module, family=family, version=versions[-1], action=action)
-            self.assertEqual(check_implementation_offer(original, 16384, identifier, dict(requirements=[requirement]))["status"], "unknown")
-            self.assertEqual(check_implementation_offer(original, 16384, identifier, dict(requirements=[{**requirement, "action":"generate"}]))["status"], "unsupported")
+            self.assertEqual(check_implementation_offer(original, 32768, identifier, dict(requirements=[requirement]))["status"], "unknown")
+            self.assertEqual(check_implementation_offer(original, 32768, identifier, dict(requirements=[{**requirement, "action":"generate"}]))["status"], "unsupported")
 
     def test_selects_only_one_coherent_offer(self):
         from ostf_sdk import select_offer
@@ -3608,6 +3609,48 @@ class ByteContractTests(unittest.TestCase):
                             self.assertLessEqual(abs(actual - expected), variant["tolerance"])
                         else:
                             self.assertEqual(struct.pack("<d", actual), struct.pack("<d", expected))
+
+    def test_serial_compressor(self):
+        root = Path(__file__).resolve().parents[3]
+        fixture = json.loads((root / "sdk/fixtures/serial-compressor.json").read_bytes())
+        limits = OstfpLimits(max_archive_bytes=65536, max_expanded_bytes=65536, max_members=8)
+        fixed = inspect_ostfp((root / fixture["project"]).read_bytes(), limits)
+        template = fixed.read_member("dsp.json").copy_bytes()
+        self.assertEqual(template, (root / "examples/sdk/serial-compressor.dsp.json").read_bytes())
+        for variant in fixture["cases"]:
+            with self.subTest(name=variant["name"]):
+                doc = json.loads(template)
+                graph = doc["graphs"][0]
+                channels = variant["channels"]
+                graph["channels"] = graph["inputs"][0]["channels"] = channels
+                graph["nodes"][0] = dict(id="shape", kind="compressor", channels=channels, **variant["set"])
+                if variant.get("externalDetector"):
+                    graph["connections"].append({"from": dict(kind="input", id="main"),
+                                                 "to": dict(kind="node", id="shape", port="detector")})
+                project = fixed if variant is fixture["cases"][0] else self._rebind_test_companion(fixed, doc, limits, "dsp")
+                values = variant["input"]
+                samples = struct.pack(f"<{len(values)}d", *values)
+                options = dict(channels=channels, sampleRateHz=48000, includeTail=False,
+                               maxFrames=len(values) // channels, maxNodeSamples=len(values), maxDelaySamples=0)
+                if "error" in variant:
+                    with self.assertRaises(SdkError) as failure:
+                        ostf_sdk.render_portable_dsp_serial(project, fixture["graph"], samples, options)
+                    self.assertEqual(failure.exception.diagnostic.code, variant["error"])
+                    continue
+                draft = migrate_ostfp_to_native_draft(project.original.copy_bytes(), limits)
+                candidate = ostf_sdk.migrate_draft_ostfp_to_candidate(draft.output.copy_bytes(), limits)
+                current = ostf_sdk.inspect_native_ostfp_candidate(candidate.output.copy_bytes(), limits)
+                for edition in (project, current, current):
+                    result = ostf_sdk.render_portable_dsp_serial(edition, fixture["graph"], samples, options)
+                    self.assertEqual(result["status"], "partial" if "failure" in variant else "complete")
+                    self.assertEqual(result["failure"], variant.get("failure"))
+                    self.assertEqual(result["completedFrames"], len(variant["output"]) // channels)
+                    pcm = struct.unpack(f"<{len(variant['output'])}d", result["output"].copy_bytes())
+                    for actual, expected in zip(pcm, variant["output"]):
+                        if expected == 0:
+                            self.assertEqual(struct.pack("<d", actual), bytes(8))
+                        else:
+                            self.assertLessEqual(abs(actual - expected), variant["tolerance"] * max(1, abs(expected)))
 
     def test_serial_resource_fir(self):
         root = Path(__file__).resolve().parents[3]

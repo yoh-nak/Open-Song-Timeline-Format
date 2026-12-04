@@ -45,6 +45,8 @@ The serial renderer applies one sample-peak limiter gain per frame across all ch
 
 Render linked sample-peak limiting with bounded positive lookahead.
 
+Render a static linked compressor with its input as detector. [Portable DSP](../../../guides/en/audio.md#linked-compressor)
+
 ## OSTF Tools Project Sync
 
 The [Project Sync specification](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md) defines automatic snapshot refresh outside a Tool window. TypeScript and Python provide in-process scoped subscriptions, revision checks and a Tool client that rejects delayed replies and hides an invalidated view. Two native Windows fixture instances verified notification, snapshot capture and Undo over the draft ABI. Independent DAW integration remains open.

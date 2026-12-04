@@ -1153,12 +1153,12 @@ for (const [role, example] of [
 
 test("SDK declares its bounded standalone Lite offer in a fresh profile", () => {
   const original = sdk.describeCapabilities();
-  const profile = sdk.inspectImplementationProfile(original, 16384);
+  const profile = sdk.inspectImplementationProfile(original, 32768);
   assert.equal(profile.implementationVersion, sdk.SDK_VERSION);
   assert.deepEqual(profile.claims[0].featureIds, ["lite.expand", "lite.collapse"]);
   assert.equal(profile.claims[0].moduleVersion, "1.0.0");
   assert.equal(profile.claims[0].basis, "self-declared");
-  const check = version => sdk.checkImplementationOffer(original, 16384, "standalone-lite",
+  const check = version => sdk.checkImplementationOffer(original, 32768, "standalone-lite",
     { requirements: [{ module: "lite", action: "convert", family: "OSTF", version }] });
   assert.equal(check("5.4.0").status, "unknown");
   assert.equal(check("6.0.0").status, "unsupported");
@@ -1180,6 +1180,7 @@ test("SDK declares its bounded standalone Lite offer in a fresh profile", () => 
     ["serial-dsp-pcm8-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["serial-dsp-zero-lookahead-limiter", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["serial-dsp-lookahead-limiter", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
+    ["serial-dsp-internal-detector-compressor", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["wave-pcm-comparison", "reproducibility", "read", "OSTF-Reproducibility", ["1.0.0"]],
     ["observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ["1.0.0"]],
   ];
@@ -1190,8 +1191,8 @@ test("SDK declares its bounded standalone Lite offer in a fresh profile", () => 
     assert.equal(claim.scope, "bounded");
     assert.ok(claim.limitations.length);
     const requirement = {module, family, version: versions.at(-1), action};
-    assert.equal(sdk.checkImplementationOffer(original, 16384, id, {requirements:[requirement]}).status, "unknown");
-    assert.equal(sdk.checkImplementationOffer(original, 16384, id, {requirements:[{...requirement, action:"generate"}]}).status, "unsupported");
+    assert.equal(sdk.checkImplementationOffer(original, 32768, id, {requirements:[requirement]}).status, "unknown");
+    assert.equal(sdk.checkImplementationOffer(original, 32768, id, {requirements:[{...requirement, action:"generate"}]}).status, "unsupported");
   }
   original.fill(0);
   assert.deepEqual(sdk.describeCapabilities(), profile.original.copyBytes());
@@ -6323,6 +6324,50 @@ test("serial sample-peak limiter links channels and preserves complete frames", 
         const actual = pcm.readDoubleLE(i * 8);
         if (variant.tolerance && expected !== 0) assert.ok(Math.abs(actual - expected) <= variant.tolerance, variant.name);
         else assert.equal(actual, expected, variant.name);
+      }
+    }
+  }
+});
+
+test("serial compressor handles linked detection, knees and independent times", async () => {
+  const root = new URL("../../../", import.meta.url);
+  const fixture = JSON.parse(await readFile(new URL("sdk/fixtures/serial-compressor.json", root)));
+  const limits = {maxArchiveBytes: 65536, maxExpandedBytes: 65536, maxMembers: 8};
+  const fixed = await sdk.inspectOstfp(await readFile(new URL(fixture.project, root)), limits);
+  const template = Buffer.from(fixed.readMember("dsp.json").copyBytes());
+  assert.deepEqual(template, await readFile(new URL("examples/sdk/serial-compressor.dsp.json", root)));
+  for (const variant of fixture.cases) {
+    const doc = JSON.parse(template);
+    const graph = doc.graphs[0];
+    const channels = variant.channels;
+    graph.channels = graph.inputs[0].channels = channels;
+    graph.nodes[0] = {id: "shape", kind: "compressor", channels, ...variant.set};
+    if (variant.externalDetector) {
+      graph.connections.push({from: {kind: "input", id: "main"}, to: {kind: "node", id: "shape", port: "detector"}});
+    }
+    const project = variant === fixture.cases[0] ? fixed : await rebindTestCompanion(fixed, doc, limits, "dsp");
+    const samples = Buffer.alloc(variant.input.length * 8);
+    variant.input.forEach((value, index) => samples.writeDoubleLE(value, index * 8));
+    const options = {channels, sampleRateHz: 48000, includeTail: false,
+      maxFrames: variant.input.length / channels, maxNodeSamples: variant.input.length, maxDelaySamples: 0};
+    const render = source => sdk.renderPortableDspSerial(source, fixture.graph, samples, options);
+    if (variant.error) {
+      await assert.rejects(render(project), errorCode(variant.error), variant.name);
+      continue;
+    }
+    const draft = await sdk.migrateOstfpToNativeDraft(project.original.copyBytes(), limits);
+    const candidate = await sdk.migrateDraftOstfpToCandidate(draft.output.copyBytes(), limits);
+    const current = await sdk.inspectNativeOstfpCandidate(candidate.output.copyBytes(), limits);
+    for (const source of [project, current, current]) {
+      const result = await render(source);
+      assert.equal(result.status, variant.failure ? "partial" : "complete", variant.name);
+      assert.deepEqual(result.failure, variant.failure ?? null, variant.name);
+      assert.equal(result.completedFrames, variant.output.length / channels, variant.name);
+      const pcm = Buffer.from(result.output.copyBytes());
+      for (const [index, expected] of variant.output.entries()) {
+        const actual = pcm.readDoubleLE(index * 8);
+        if (expected === 0) assert.equal(actual, 0, variant.name);
+        else assert.ok(Math.abs(actual - expected) <= variant.tolerance * Math.max(1, Math.abs(expected)), variant.name);
       }
     }
   }
