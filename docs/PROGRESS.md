@@ -6,7 +6,7 @@
 
 developのf582b613から、MCPで区間ごとのSideピークを比較し、最も強い区間の正確なピーク位置と前後のPCMを取得する例を追加した。Windowsで短い最終区間を選び、ファイルのフレーム9にあるピークと直前のフレームを切り出した。独立MCP試験と4言語ガイド例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#open-an-excerpt-around-the-strongest-side-peak)
 
-区間ピークの実装を含むf582b613のUbuntu CIは通過した。次は連携試験をUbuntuで確認し、`sdk/portable-dsp/examples/standalone/wav_gain.cpp` で区間ごとのMid/Side RMSの検査を追加する。途中開始と短い最終区間での丸め前の参照値を `artifacts/wav-gain-1796352668/mid-side-window-rms-reference.json` に用意した。正式リリースは保留。 [区間ピークのUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47301566683/job/144934120915)
+連携試験を含むdevelopの22f9dd62でUbuntu CIが通過した。次は `sdk/portable-dsp/examples/standalone/wav_gain.cpp` で区間ごとのMid/Side RMSを一度に返す検査を追加する。途中開始と短い最終区間の参照値を `artifacts/wav-gain-1796352668/mid-side-window-rms-reference.json` に用意し、既存のRMS検査を区間ごとに呼ぶと同じ値が得られることをWindowsで確認した。外部AIクライアントとの接続は未検証。正式リリースは保留。 [連携試験のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47301951533/job/144935412460)
 
 ## 区間ごとのMid/Sideピークを測る
 
