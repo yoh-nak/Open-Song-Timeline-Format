@@ -6,7 +6,9 @@
 
 developの6d00c7d7から、CLIの `--include-mid-side-window-rms` とローカルJSON・stdio MCPの `includeMidSideWindowRms` を追加した。区間ごとにPCM16へ丸める前のMid/Side RMSを返す。短い最終区間は実際のフレーム数で計算し、モノラル区間は `null`、空範囲には区間がない。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-mid-and-side-rms-across-successive-windows)
 
-Windowsで独立参照WAVの途中開始・短い最終区間・空範囲を照合した。独立CTest 2件とMCP試験が通過した。4言語の掲載例ではSideピークが同じ2区間で、RMSが `0.25` と `0.25 / sqrt(2)` に分かれた。次はUbuntuで確認し、区間ごとの左右の相似度を設計する。正式リリースは保留。
+Windowsで独立参照WAVの途中開始・短い最終区間・空範囲を照合した。独立CTest 2件とMCP試験が通過した。4言語の掲載例ではSideピークが同じ2区間で、RMSが `0.25` と `0.25 / sqrt(2)` に分かれた。developのcd249abaでUbuntu CIも通過した。 [区間別RMSのUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47303538033/job/144940743851)
+
+次は `sdk/portable-dsp/examples/standalone/wav_gain.cpp` で区間ごとの左右の相似度を一度に返す。 `artifacts/wav-window-similarity-reference-b1hyj7lj/reference.json` に、同じ波形・逆極性・内積ゼロ・片側無音が連続する参照WAVの期待値を記録した。Windowsで既存のWAV検査を区間ごとに呼び、独立参照と一致した。外部AIクライアントとの接続は未検証。正式リリースは保留。
 
 ## Sideピークが最も強い区間を切り出す
 
