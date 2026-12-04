@@ -127,6 +127,27 @@ python examples/standalone/wav_gain_mcp.py ./example-build/portable_dsp_wav_gain
 python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_wav_gain
 ```
 
+<a id="measure-peak-and-rms-in-a-wav-file"></a>
+### 测量 WAV 的峰值和均方根
+
+对单声道或立体声 PCM16 WAV 运行分析命令。结果包含采样率、帧数和按文件声道顺序排列的测量值。峰值是采样绝对振幅的最大值，RMS 是所有帧的均方根。两者均以 PCM 采样值除以 32768 得到的线性振幅表示。文件包含零帧时，每个声道的两个值均为零。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav
+```
+
+这是 48 kHz、四帧立体声参考样本的结果。命令读取源文件并将测量值写入标准输出。
+
+```json
+{"operation":"inspect","resultVersion":1,"sampleRateHz":48000,"channels":2,"frames":4,"levels":[{"peakLinear":0.5,"rmsLinear":0.3535533905932738},{"peakLinear":1,"rmsLinear":0.5}]}
+```
+
+通过本地 JSON 工具发送分析请求，输入为配置的音频目录内的 WAV。MCP 工具 `portable_dsp_wav_inspect` 接受相同的参数。
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav"}}
+```
+
 <a id="apply-gain-to-a-block"></a>
 ## 对音频块应用增益
 

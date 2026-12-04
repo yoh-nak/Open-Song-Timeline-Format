@@ -3,6 +3,7 @@
 
 import asyncio
 import json
+import math
 from pathlib import Path
 import struct
 import sys
@@ -35,21 +36,44 @@ async def check_protocol(executable, directory):
         }, 1)
         assert initialized["protocolVersion"] == "2025-11-25" and "tools" in initialized["capabilities"]
         await exchange(process, "notifications/initialized", {})
-        tools = (await exchange(process, "tools/list", {}, 2))["tools"]
-        assert len(tools) == 1 and tools[0]["name"] == "portable_dsp_wav_gain"
-        definition = tools[0]["inputSchema"]
+        tools = {tool["name"]: tool for tool in (await exchange(process, "tools/list", {}, 2))["tools"]}
+        assert set(tools) == {"portable_dsp_wav_gain", "portable_dsp_wav_inspect"}
+        gain_tool = tools["portable_dsp_wav_gain"]
+        inspection = tools["portable_dsp_wav_inspect"]
+        assert inspection["annotations"]["readOnlyHint"] and not gain_tool["annotations"]["readOnlyHint"]
+        assert inspection["inputSchema"]["required"] == ["source"]
+        source = directory / "入力.wav"
+        original_source = source.read_bytes()
+        measured = await exchange(process, "tools/call", {
+            "name": inspection["name"], "arguments": {"source": source.name},
+        }, 7)
+        details = measured["structuredContent"]
+        assert not measured.get("isError") and json.loads(measured["content"][0]["text"]) == details
+        assert details["operation"] == "inspect" and details["frames"] == 4 and details["sampleRateHz"] == 48000
+        assert len(details["levels"]) == 2
+        assert details["levels"][0]["peakLinear"] == 0.5
+        assert math.isclose(details["levels"][0]["rmsLinear"], math.sqrt(0.125), rel_tol=1e-15)
+        assert details["levels"][1] == {"peakLinear": 1, "rmsLinear": 0.5}
+        assert source.read_bytes() == original_source and list(directory.iterdir()) == [source]
+        excluded = await exchange(process, "tools/call", {
+            "name": inspection["name"], "arguments": {"source": "../入力.wav"},
+        }, 8)
+        assert excluded["isError"]
+        assert excluded["structuredContent"] == {"errorVersion": 1, "code": "invalid_audio_name"}
+
+        definition = gain_tool["inputSchema"]
         assert set(definition["required"]) == {"source", "destination", "linearGain"}
         assert definition["properties"]["linearGain"]["minimum"] == 0
 
         arguments = {"source": "入力.wav", "destination": "出力.wav", "linearGain": 0.5}
-        result = await exchange(process, "tools/call", {"name": tools[0]["name"], "arguments": arguments}, 3)
+        result = await exchange(process, "tools/call", {"name": gain_tool["name"], "arguments": arguments}, 3)
         payload = result["structuredContent"]
         assert not result.get("isError") and json.loads(result["content"][0]["text"]) == payload
         assert payload["artifact"] == {"name": "出力.wav", "mediaType": "audio/wav"}
-        assert payload["audioResult"]["frames"] == 1
+        assert payload["audioResult"]["frames"] == 4
         output = directory / arguments["destination"]
         with wave.open(str(output), "rb") as stream:
-            assert stream.readframes(1) == struct.pack("<hh", 4096, -2048)
+            assert stream.readframes(4) == struct.pack("<8h", 8192, -16384, -8192, 0, 0, 0, 0, 0)
         original = output.read_bytes()
 
         for request_id, changes, code in (
@@ -58,7 +82,7 @@ async def check_protocol(executable, directory):
             (6, {"linearGain": -1}, "invalid_gain"),
         ):
             result = await exchange(
-                process, "tools/call", {"name": tools[0]["name"], "arguments": arguments | changes}, request_id,
+                process, "tools/call", {"name": gain_tool["name"], "arguments": arguments | changes}, request_id,
             )
             assert result["isError"]
             assert result["structuredContent"] == {"errorVersion": 1, "code": code}
@@ -79,5 +103,5 @@ if __name__ == "__main__":
         directory = Path(temporary)
         with wave.open(str(directory / "入力.wav"), "wb") as stream:
             stream.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
-            stream.writeframes(struct.pack("<hh", 8192, -4096))
+            stream.writeframes(struct.pack("<8h", 16384, -32768, -16384, 0, 0, 0, 0, 0))
         asyncio.run(check_protocol(Path(sys.argv[1]).resolve(), directory))

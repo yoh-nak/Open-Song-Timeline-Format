@@ -127,6 +127,27 @@ Ejecuta esta prueba con el ejecutable compilado para verificar la inicializació
 python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_wav_gain
 ```
 
+<a id="measure-peak-and-rms-in-a-wav-file"></a>
+### Medir el pico y el RMS de un WAV
+
+Ejecuta el análisis sobre un WAV PCM16 mono o estéreo. Devuelve la frecuencia de muestreo, el número de fotogramas y los niveles en el orden de los canales del archivo. El pico es la mayor amplitud absoluta de las muestras. El RMS es la raíz cuadrática media de todos los fotogramas. Ambos se expresan en amplitud lineal, dividiendo las muestras PCM por 32768. Si el archivo tiene cero fotogramas, ambos valores son cero para cada canal.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav
+```
+
+El archivo estéreo de referencia, con cuatro fotogramas a 48 kHz, devuelve este resultado. El comando lee el archivo de entrada y escribe las medidas en la salida estándar.
+
+```json
+{"operation":"inspect","resultVersion":1,"sampleRateHz":48000,"channels":2,"frames":4,"levels":[{"peakLinear":0.5,"rmsLinear":0.3535533905932738},{"peakLinear":1,"rmsLinear":0.5}]}
+```
+
+Desde la herramienta JSON local, envía una solicitud de análisis dentro del directorio de audio configurado. La herramienta MCP `portable_dsp_wav_inspect` acepta los mismos argumentos.
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav"}}
+```
+
 <a id="apply-gain-to-a-block"></a>
 ## Aplicar ganancia a un bloque
 

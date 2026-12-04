@@ -38,20 +38,25 @@ def invoke(tool, *arguments):
     return payload
 
 
-def discover(tool):
-    descriptor = invoke(tool, "--describe")
-    if (descriptor.get("descriptorVersion") != 1 or descriptor.get("operation") != "gain"
+def discover(tool, operation="gain"):
+    option = "--describe-inspection" if operation == "inspect" else "--describe"
+    descriptor = invoke(tool, option)
+    if (descriptor.get("descriptorVersion") != 1 or descriptor.get("operation") != operation
             or descriptor.get("resultVersion") != 1 or descriptor.get("errorVersion") != 1):
         raise ToolError("incompatible_descriptor")
     return descriptor
 
 
-def render(tool, descriptor, source, destination, linear_gain):
-    result = invoke(tool, "--json-errors", source, destination, linear_gain)
+def invoke_operation(tool, descriptor, *arguments):
+    result = invoke(tool, "--json-errors", *arguments)
     if (result.get("resultVersion") != descriptor["resultVersion"]
             or result.get("operation") != descriptor["operation"]):
         raise ToolError("invalid_backend_response")
     return result
+
+
+def render(tool, descriptor, source, destination, linear_gain):
+    return invoke_operation(tool, descriptor, source, destination, linear_gain)
 
 
 def main():

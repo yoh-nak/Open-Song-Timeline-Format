@@ -2,6 +2,7 @@
 """Check the installed-library consumer with independent WAV I/O."""
 
 import json
+import math
 import os
 from pathlib import Path
 import struct
@@ -181,6 +182,38 @@ def check_local_tool(tool, root, descriptor):
                 "invalid_audio_name")
     assert not (audio / "unused.wav").exists()
     assert not (root / "outside.wav").exists()
+    inspection = request({"method": "describe_inspection"})
+    assert inspection["inputSchema"]["required"] == ["source"]
+    measured = request({"method": "inspect", "arguments": {"source": "limits.wav"}})
+    assert measured["levels"] == [{"peakLinear": 1 / 32768, "rmsLinear": 1 / 32768}]
+    request({"method": "inspect", "arguments": {"source": "limits.wav", "destination": "unused.wav"}},
+            "invalid_request")
+    assert not (audio / "unused.wav").exists()
+
+
+def check_inspection(tool, root):
+    path = root / "measure.wav"
+    samples = (16384, -32768, -16384, 0, 0, 0, 0, 0)
+    with wave.open(str(path), "wb") as stream:
+        stream.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        stream.writeframes(struct.pack("<8h", *samples) * 1025)
+    original = path.read_bytes()
+    measured = json.loads(subprocess.check_output([tool, "--inspect", path]))
+    assert {k: v for k, v in measured.items() if k != "levels"} == {
+        "operation": "inspect", "resultVersion": 1, "sampleRateHz": 48000, "channels": 2, "frames": 4100,
+    }
+    left, right = measured["levels"]
+    assert left["peakLinear"] == 0.5 and math.isclose(left["rmsLinear"], math.sqrt(0.125), rel_tol=1e-15)
+    assert right == {"peakLinear": 1, "rmsLinear": 0.5}
+    assert path.read_bytes() == original
+    with wave.open(str(path), "wb") as stream:
+        stream.setparams((1, 2, 44100, 0, "NONE", "not compressed"))
+    empty = json.loads(subprocess.check_output([tool, "--inspect", path]))
+    assert empty["frames"] == 0 and empty["levels"] == [{"peakLinear": 0, "rmsLinear": 0}]
+    path.write_bytes(original[:-1])
+    rejected = subprocess.run([tool, "--json-errors", "--inspect", path], capture_output=True)
+    assert rejected.returncode == 1 and not rejected.stdout
+    assert json.loads(rejected.stderr) == {"errorVersion": 1, "code": "invalid_wave"}
 
 
 if __name__ == "__main__":
@@ -191,3 +224,4 @@ if __name__ == "__main__":
         check_clipping(sys.argv[1], root)
         check_external_client(sys.argv[1], root, descriptor)
         check_local_tool(sys.argv[1], root, descriptor)
+        check_inspection(sys.argv[1], root)

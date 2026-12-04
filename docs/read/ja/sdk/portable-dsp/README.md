@@ -127,6 +127,27 @@ python examples/standalone/wav_gain_mcp.py ./example-build/portable_dsp_wav_gain
 python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_wav_gain
 ```
 
+<a id="measure-peak-and-rms-in-a-wav-file"></a>
+### WAVのピークとRMSを測る
+
+モノラルまたはステレオのPCM16 WAVを指定します。サンプルレート、フレーム数、ファイル内のチャンネル順に並んだ測定値が返ります。ピークはサンプル振幅の絶対値の最大値で、RMSは全フレームの二乗平均平方根です。いずれもPCMサンプルを32768で割った線形振幅を使います。0フレームのファイルでは、両方とも全チャンネルで0を返します。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav
+```
+
+48 kHzのステレオ4フレームを使った照合結果です。コマンドは入力ファイルを読み取り、測定値を標準出力に返します。
+
+```json
+{"operation":"inspect","resultVersion":1,"sampleRateHz":48000,"channels":2,"frames":4,"levels":[{"peakLinear":0.5,"rmsLinear":0.3535533905932738},{"peakLinear":1,"rmsLinear":0.5}]}
+```
+
+ローカルJSONツールからは、指定した音声フォルダー内のWAVを対象に解析を依頼します。MCPでは `portable_dsp_wav_inspect` が同じ引数を受け付けます。
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav"}}
+```
+
 <a id="apply-gain-to-a-block"></a>
 ## ブロックにゲインを適用
 

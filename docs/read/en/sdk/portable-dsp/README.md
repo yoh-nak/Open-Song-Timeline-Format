@@ -121,6 +121,26 @@ Run this probe against the built executable to check initialization, discovery, 
 python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_wav_gain
 ```
 
+### Measure peak and RMS in a WAV file
+
+Run the inspection command on a mono or stereo PCM16 WAV. It reports the sample rate, frame count and levels in file channel order. Peak is the greatest absolute sample amplitude. RMS is the root mean square over all frames. Both are linear amplitudes with PCM samples divided by 32768. For a file with zero frames, both values are zero for each channel.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav
+```
+
+The four-frame stereo reference at 48 kHz gives this result. The command reads the source and writes the measurements to standard output.
+
+```json
+{"operation":"inspect","resultVersion":1,"sampleRateHz":48000,"channels":2,"frames":4,"levels":[{"peakLinear":0.5,"rmsLinear":0.3535533905932738},{"peakLinear":1,"rmsLinear":0.5}]}
+```
+
+From the local JSON tool, send an inspection request within the configured audio directory. The MCP tool named `portable_dsp_wav_inspect` accepts the same arguments.
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav"}}
+```
+
 ## Apply gain to a block
 
 ```cpp

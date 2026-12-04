@@ -43,6 +43,11 @@ std::uint32_t read_le(const Byte* bytes, unsigned count) {
     return value;
 }
 
+std::int32_t read_pcm16(const Byte* bytes) {
+    const auto encoded = static_cast<std::int32_t>(read_le(bytes, 2));
+    return encoded < 32768 ? encoded : encoded - 65536;
+}
+
 void write_le(Byte* bytes, unsigned count, std::uint32_t value) {
     for (unsigned i = 0; i < count; ++i) bytes[i] = static_cast<Byte>(value >> (8 * i));
 }
@@ -61,6 +66,8 @@ struct Wave {
 };
 
 constexpr auto operation = "gain";
+constexpr auto inspection_operation = "inspect";
+constexpr auto audio_format = R"("audio":{"container":"riff-wave","encoding":"pcm-s16le","channels":[1,2]})";
 constexpr unsigned result_version = 1;
 constexpr float minimum_gain = 0;
 
@@ -68,12 +75,18 @@ void describe() {
     std::cout.imbue(std::locale::classic());
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << R"(,"audio":{"container":"riff-wave","encoding":"pcm-s16le","channels":[1,2]},)"
+              << ',' << audio_format << ','
               << R"("parameters":{"linearGain":{"type":"number","representation":"float32",)"
               << R"("unit":"linear-amplitude","required":true,"minimum":)" << minimum_gain
               << ",\"maximum\":" << std::setprecision(std::numeric_limits<double>::max_digits10)
               << static_cast<double>(std::numeric_limits<float>::max())
               << "}}}\n";
+}
+
+void describe_inspection() {
+    std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << inspection_operation
+              << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
+              << ',' << audio_format << ",\"parameters\":{}}\n";
 }
 
 Wave inspect_wave(std::ifstream& input) {
@@ -122,6 +135,49 @@ Wave inspect_wave(std::ifstream& input) {
     return wave;
 }
 
+std::ifstream open_wave(const std::filesystem::path& path) {
+    std::ifstream input(path, std::ios::binary | std::ios::ate);
+    if (!input) throw WaveError{"input_open", "Cannot open input WAVE."};
+    return input;
+}
+
+void print_levels(std::ifstream& input, const Wave& wave) {
+    struct Level {
+        std::int32_t peak{};
+        std::uint64_t squares{};
+    };
+    std::array<Level, 2> levels{};
+    std::array<Byte, 4096 * 4> bytes{};
+    const auto frame_size = 2 * wave.channels;
+    const auto frames = wave.data_size / frame_size;
+    for (std::size_t remaining = wave.data_size; remaining > 0;) {
+        const auto size = std::min(remaining, bytes.size());
+        read_exact(input, bytes.data(), size);
+        for (std::size_t offset = 0; offset < size; offset += frame_size) {
+            for (std::size_t channel = 0; channel < wave.channels; ++channel) {
+                const auto magnitude = std::abs(read_pcm16(bytes.data() + offset + channel * 2));
+                auto& level = levels[channel];
+                level.peak = std::max(level.peak, magnitude);
+                // A RIFF PCM16 stream has fewer than 2^31 frames. The sum fits in 64 bits.
+                level.squares += static_cast<std::uint64_t>(magnitude) * magnitude;
+            }
+        }
+        remaining -= size;
+    }
+    std::cout.imbue(std::locale::classic());
+    std::cout << std::setprecision(std::numeric_limits<double>::max_digits10)
+              << "{\"operation\":\"" << inspection_operation << "\",\"resultVersion\":" << result_version
+              << ",\"sampleRateHz\":" << wave.rate << ",\"channels\":" << wave.channels
+              << ",\"frames\":" << frames << ",\"levels\":[";
+    for (std::size_t channel = 0; channel < wave.channels; ++channel) {
+        const auto& level = levels[channel];
+        const double rms = frames ? std::sqrt(static_cast<double>(level.squares) / frames) / 32768.0 : 0;
+        if (channel) std::cout << ',';
+        std::cout << "{\"peakLinear\":" << level.peak / 32768.0 << ",\"rmsLinear\":" << rms << '}';
+    }
+    std::cout << "]}\n";
+}
+
 void write_exact(std::FILE* output, const Byte* bytes, std::size_t size) {
     if (std::fwrite(bytes, 1, size, output) != size) throw WaveError{"output_write", "Cannot write output WAVE."};
 }
@@ -150,8 +206,7 @@ std::uint64_t render(std::ifstream& input, std::FILE* output, const Wave& wave, 
         read_exact(input, bytes.data(), size);
         const auto count = size / 2;
         for (std::size_t i = 0; i < count; ++i) {
-            const auto encoded = static_cast<int>(read_le(bytes.data() + 2 * i, 2));
-            samples[i] = (encoded < 32768 ? encoded : encoded - 65536) / 32768.0f;
+            samples[i] = read_pcm16(bytes.data() + 2 * i) / 32768.0f;
         }
         if (!portable_dsp::process_gain(samples.data(), count, gain)) {
             throw WaveError{"processing_failed", "Portable DSP rejected gain processing."};
@@ -196,11 +251,15 @@ int wmain(int argc, wchar_t** argv) {
     using Char = wchar_t;
     constexpr auto json_errors_option = L"--json-errors";
     constexpr auto describe_option = L"--describe";
+    constexpr auto describe_inspection_option = L"--describe-inspection";
+    constexpr auto inspect_option = L"--inspect";
 #else
 int main(int argc, char** argv) {
     using Char = char;
     constexpr auto json_errors_option = "--json-errors";
     constexpr auto describe_option = "--describe";
+    constexpr auto describe_inspection_option = "--describe-inspection";
+    constexpr auto inspect_option = "--inspect";
 #endif
     const bool json_errors = argc > 1 && std::basic_string_view<Char>(argv[1]) == json_errors_option;
     if (json_errors) {
@@ -211,20 +270,30 @@ int main(int argc, char** argv) {
         describe();
         return 0;
     }
-    if (argc != 4) {
+    if (argc == 2 && std::basic_string_view<Char>(argv[1]) == describe_inspection_option) {
+        describe_inspection();
+        return 0;
+    }
+    const bool inspect = argc == 3 && std::basic_string_view<Char>(argv[1]) == inspect_option;
+    if (!inspect && argc != 4) {
         report_error(json_errors, {"usage", "Usage: portable_dsp_wav_gain [--json-errors] INPUT.wav OUTPUT.wav LINEAR_GAIN\n"
-                                             "       portable_dsp_wav_gain --describe"});
+                                             "       portable_dsp_wav_gain [--json-errors] --inspect INPUT.wav\n"
+                                             "       portable_dsp_wav_gain --describe | --describe-inspection"});
         return 2;
     }
     try {
+        if (inspect) {
+            auto input = open_wave(argv[2]);
+            print_levels(input, inspect_wave(input));
+            return 0;
+        }
         std::basic_istringstream<Char> parameter(argv[3]);
         parameter.imbue(std::locale::classic());
         float gain;
         if (!(parameter >> gain) || !(parameter >> std::ws).eof() || !std::isfinite(gain) || gain < minimum_gain) {
             throw WaveError{"invalid_gain", "Gain must be a finite nonnegative linear multiplier."};
         }
-        std::ifstream input(std::filesystem::path(argv[1]), std::ios::binary | std::ios::ate);
-        if (!input) throw WaveError{"input_open", "Cannot open input WAVE."};
+        auto input = open_wave(argv[1]);
         const auto wave = inspect_wave(input);
         const auto clipped = write_wave(input, std::filesystem::path(argv[2]), wave, gain);
         std::cout.imbue(std::locale::classic());

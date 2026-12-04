@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Serve the standalone WAV gain tool over local MCP stdio."""
+"""Serve the standalone WAV tools over local MCP stdio."""
 
 import argparse
 import asyncio
@@ -24,34 +24,38 @@ def tool_result(payload, *, failed=False):
 
 
 async def serve(executable, directory):
-    description = execute(executable, directory, {"method": "describe"})
-    tool = types.Tool(
-        name=description["name"],
-        description=description["description"],
-        inputSchema=description["inputSchema"],
-        annotations=types.ToolAnnotations(
-            readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=False,
-        ),
-    )
+    tools = {}
+    for method, query, read_only in (("render", "describe", False), ("inspect", "describe_inspection", True)):
+        description = execute(executable, directory, {"method": query})
+        tool = types.Tool(
+            name=description["name"],
+            description=description["description"],
+            inputSchema=description["inputSchema"],
+            annotations=types.ToolAnnotations(
+                readOnlyHint=read_only, destructiveHint=False, idempotentHint=read_only, openWorldHint=False,
+            ),
+        )
+        tools[tool.name] = (tool, method, description["errorVersion"])
     server = Server("portable-dsp-wav-gain")
 
     @server.list_tools()
     async def list_tools():
-        return [tool]
+        return [entry[0] for entry in tools.values()]
 
     # The existing local adapter validates the arguments and preserves its error codes.
     @server.call_tool(validate_input=False)
     async def call_tool(name, arguments):
+        if name not in tools:
+            return tool_result({"errorVersion": 1, "code": "unknown_tool"}, failed=True)
+        _, method, error_version = tools[name]
         try:
-            if name != tool.name:
-                raise ToolError("unknown_tool")
             result = await asyncio.to_thread(
-                execute, executable, directory, {"method": "render", "arguments": arguments},
+                execute, executable, directory, {"method": method, "arguments": arguments},
             )
         except ToolError as error:
-            return tool_result({"errorVersion": description["errorVersion"], "code": error.code}, failed=True)
+            return tool_result({"errorVersion": error_version, "code": error.code}, failed=True)
         except (OSError, RuntimeError, UnicodeError):
-            return tool_result({"errorVersion": description["errorVersion"], "code": "local_io_error"}, failed=True)
+            return tool_result({"errorVersion": error_version, "code": "local_io_error"}, failed=True)
         return tool_result(result)
 
     async with stdio_server() as (read_stream, write_stream):

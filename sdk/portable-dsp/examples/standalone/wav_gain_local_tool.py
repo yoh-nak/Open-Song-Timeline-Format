@@ -7,7 +7,24 @@ import ntpath
 from pathlib import Path, PureWindowsPath
 import sys
 
-from wav_gain_client import ToolError, discover, render
+from wav_gain_client import ToolError, discover, invoke_operation, render
+
+
+def describe_inspection(descriptor):
+    return {
+        "toolVersion": 1,
+        "name": "portable_dsp_wav_inspect",
+        "description": "Measure per-channel linear peak and RMS over a PCM16 WAV in the audio directory.",
+        "audio": descriptor["audio"],
+        "inputSchema": {
+            "type": "object",
+            "properties": {"source": {"type": "string", "description": "Name of an input WAV in the audio directory."}},
+            "required": ["source"],
+            "additionalProperties": False,
+        },
+        "resultVersion": descriptor["resultVersion"],
+        "errorVersion": descriptor["errorVersion"],
+    }
 
 
 def describe_tool(descriptor):
@@ -54,25 +71,38 @@ def audio_path(directory, name):
     return path
 
 
+def source_path(directory, name):
+    source = audio_path(directory, name)
+    if source.exists() and not source.is_file():
+        raise ToolError("input_open")
+    return source
+
+
 def execute(executable, directory, request):
-    descriptor = discover(executable)
-    tool = describe_tool(descriptor)
     if request == {"method": "describe"}:
-        return tool
+        return describe_tool(discover(executable))
+    if request == {"method": "describe_inspection"}:
+        return describe_inspection(discover(executable, "inspect"))
     if (not isinstance(request, dict) or request.keys() != {"method", "arguments"}
-            or request["method"] != "render" or not isinstance(request["arguments"], dict)):
+            or request["method"] not in ("render", "inspect") or not isinstance(request["arguments"], dict)):
         raise ToolError("invalid_request")
     arguments = request["arguments"]
+    if request["method"] == "inspect":
+        if arguments.keys() != {"source"}:
+            raise ToolError("invalid_request")
+        source = source_path(directory, arguments["source"])
+        return invoke_operation(executable, discover(executable, "inspect"), "--inspect", source)
+
+    descriptor = discover(executable)
+    tool = describe_tool(descriptor)
     if arguments.keys() != set(tool["inputSchema"]["required"]):
         raise ToolError("invalid_request")
     gain = arguments["linearGain"]
     gain_schema = tool["inputSchema"]["properties"]["linearGain"]
     if type(gain) not in (int, float) or not gain_schema["minimum"] <= gain <= gain_schema["maximum"]:
         raise ToolError("invalid_gain")
-    source = audio_path(directory, arguments["source"])
+    source = source_path(directory, arguments["source"])
     destination = audio_path(directory, arguments["destination"])
-    if source.exists() and not source.is_file():
-        raise ToolError("input_open")
     result = render(executable, descriptor, source, destination, str(gain))
     return {"artifact": {"name": arguments["destination"], "mediaType": "audio/wav"}, "audioResult": result}
 

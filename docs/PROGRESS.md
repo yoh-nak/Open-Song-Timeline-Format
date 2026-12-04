@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## PCM16 WAVのピークとRMSをCLI・MCPで取得
+
+developのd40854ddから、既存のPCM16 RIFF読込を使う読み取り専用の解析を追加した。CLIの `--inspect`、ローカルJSONの `inspect`、MCPの `portable_dsp_wav_inspect` が同じ結果形式を返す。Windowsで48 kHz・ステレオ4フレームの参照値と照合し、ピークは左0.5・右1.0、RMSは左約0.3535533905932738・右0.5と一致した。単体試験2件と独立MCP試験では、4,100フレームのブロック境界、モノラル、0フレーム、破損入力、入力のバイト保持、既存ゲイン処理も確認した。4言語のガイドを更新した。 [WAVの解析手順](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)
+
+次は解析とゲインのMCP成功結果に出力スキーマを追加し、`python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>` で照合する。外部AIアプリとリモート通信は検証待ち。正式リリースは保留。
+
 ## ローカルMCPからPortable DSPのWAV処理を呼ぶ
 
 developの6cae72d7から、独立したMCPアダプターでWAVゲインを公開した。MCP Python SDK 1.30.0（MIT）を別環境に固定し、既存のローカルツールの入力スキーマ、処理、エラーを再利用した。Windows Python 3.12の独立JSON-RPCクライアントで2025-11-25の初期化、ツール発見、日本語ファイル名、出力PCM、構造化結果、上書き・フォルダー外参照・無効ゲインの拒否を確認した。通常の独立サンプル2件と4言語のガイドも確認した。 [接続手順](../sdk/portable-dsp/README.md#connect-a-local-mcp-client) · [公式MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk/tree/v1.30.0)
