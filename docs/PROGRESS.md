@@ -6,7 +6,9 @@
 
 developの1d787c8eから、CLIの `--include-stereo-window-similarity` とローカルJSON・stdio MCPの `includeStereoWindowSimilarity` を追加した。区間ごとの正規化内積を返し、片側が無音またはモノラル入力の場合は `null`。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-stereo-similarity-across-successive-windows)
 
-Windowsで独立参照の同一・逆極性・内積ゼロ・片側無音を含む測定と空範囲を照合した。独立CTest 2件、MCP試験、4言語の掲載例が通過した。次はUbuntuで確認し、範囲全体の相似度がゼロでも逆極性の区間を選べることを、切り出しとモノラル試聴用WAVで検証する。正式リリースは保留。
+Windowsで独立参照の同一・逆極性・内積ゼロ・片側無音を含む測定と空範囲を照合した。独立CTest 2件、MCP試験、4言語の掲載例と、developの18e0951fのUbuntu CIが通過した。 [区間ごとの相似度のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47304441094/job/144943759919)
+
+次のMCP連携例に向け、WindowsのローカルJSONで、範囲全体の相似度がゼロのWAVから逆極性の2フレームだけを切り出し、モノラル出力が2フレームともゼロであることを確認した。参照は `artifacts/wav-gain-1796352668/wav-negative-window-preview-euhg935t/reference.json`。次は `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` に同じ連携試験を追加する。外部AIクライアントは未検証。正式リリースは保留。
 
 ## 区間ごとのMid/Side RMSを測る
 
