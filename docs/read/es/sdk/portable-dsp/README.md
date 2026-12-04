@@ -607,6 +607,31 @@ En el adaptador JSON local, envía `describe_padding` para consultar el esquema 
 
 Pasa los mismos argumentos a `portable_dsp_wav_pad_silence` por MCP. El resultado indica el nombre del archivo nuevo, el fotograma en el que empieza el audio original dentro de él y el número original de fotogramas.
 
+<a id="recover-the-original-frames-after-adding-silence"></a>
+### Recuperar los fotogramas originales tras añadir silencio
+
+Crea el WAV estéreo de cuatro fotogramas del [ejemplo de normalización](#compare-levels-after-normalization). Inicializa la conexión MCP local y añade dos fotogramas de silencio antes del fragmento y uno después.
+
+```json
+{"name":"portable_dsp_wav_pad_silence","arguments":{"source":"normalize-source.wav","destination":"padded.wav","prefixFrames":2,"suffixFrames":1}}
+```
+
+Lee el nombre del archivo en `structuredContent.artifact.name`. Configura el inicio de la extracción con `audioResult.prefixFrames` y el número de fotogramas con `audioResult.sourceFrames`. Así se conservan los fotogramas silenciosos que ya formaban parte del archivo de origen.
+
+```json
+{"name":"portable_dsp_wav_extract","arguments":{"source":"padded.wav","destination":"restored.wav","startFrame":2,"frameCount":4}}
+```
+
+La extracción devuelve cuatro fotogramas a partir del fotograma 2 del WAV de siete fotogramas. Compara el PCM decodificado y el formato de audio con el original.
+
+```python
+import wave
+
+with wave.open("normalize-source.wav", "rb") as source, wave.open("restored.wav", "rb") as restored:
+    assert source.getparams()[:4] == restored.getparams()[:4] == (2, 2, 48000, 4)
+    assert source.readframes(source.getnframes()) == restored.readframes(restored.getnframes())
+```
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### Medir el desplazamiento de CC de un WAV
 

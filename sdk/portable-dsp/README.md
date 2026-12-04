@@ -578,6 +578,30 @@ For the local JSON adapter, send `describe_padding` to read the input schema or 
 
 Pass the same arguments to `portable_dsp_wav_pad_silence` over MCP. The result gives the new file name, the start frame of the original audio in that file and the original frame count.
 
+### Recover the original frames after adding silence
+
+Create the four-frame stereo WAV from the [normalization example](#compare-levels-after-normalization). Initialize the local MCP connection and add two silent frames before the clip and one after it.
+
+```json
+{"name":"portable_dsp_wav_pad_silence","arguments":{"source":"normalize-source.wav","destination":"padded.wav","prefixFrames":2,"suffixFrames":1}}
+```
+
+Read the file name from `structuredContent.artifact.name`. Set the extract start to `audioResult.prefixFrames` and its frame count to `audioResult.sourceFrames`. This keeps the quiet frames that were already part of the source.
+
+```json
+{"name":"portable_dsp_wav_extract","arguments":{"source":"padded.wav","destination":"restored.wav","startFrame":2,"frameCount":4}}
+```
+
+The extraction reports four output frames at start frame 2 of the seven-frame padded WAV. Compare the decoded PCM and audio format with the original.
+
+```python
+import wave
+
+with wave.open("normalize-source.wav", "rb") as source, wave.open("restored.wav", "rb") as restored:
+    assert source.getparams()[:4] == restored.getparams()[:4] == (2, 2, 48000, 4)
+    assert source.readframes(source.getnframes()) == restored.readframes(restored.getnframes())
+```
+
 ### Measure DC offset in a WAV
 
 DC offset is the signed mean amplitude for each channel. Use it to check how far a signal is shifted away from zero. For PCM16, the inspection divides the sum of the samples by the frame count and by 32768.

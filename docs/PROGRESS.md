@@ -2,11 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## MCPで無音追加後に元の音声を取り出す
+
+developの2c46aa2cから、無音追加で返ったファイル名とフレーム情報を切り出しへ渡す実行例を4言語のガイドに追加した。Windowsで全言語の例を実行し、元のPCMと音声形式が一致した。独立MCP試験では、無音追加後の7フレームのうち、開始フレーム2から元の4フレームが返ることを確認した。 [無音追加と切り出しの実行例](../sdk/portable-dsp/README.md#recover-the-original-frames-after-adding-silence)
+
+次はUbuntuで実行例の流れを検証する。次の極性反転に向けて、左右と両方を反転した独立参照PCMをローカルの `artifacts/wav-polarity-reference-f21fd9yh/reference.json` に用意した。実際のAIクライアントとの接続は未検証。正式リリースは保留。
+
 ## ローカルJSONとMCPでWAVに無音を追加する
 
 developの5f9eb8eaから、ローカルJSONの `describe_padding` と `padSilence`、MCPの `portable_dsp_wav_pad_silence` を追加した。Windowsの独立CTestとMCP試験では、前後の無音の長さ、空入力、RIFF上限、上書き拒否を確認した。追加結果の開始位置と元のフレーム数を使って元のPCMを取り出し、バイト単位で一致した。4言語のガイドに呼び出し例を追加し、配置図は引き継いだ。 [WAVへの無音追加](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)
 
-次はUbuntuの `portable-dsp-standalone` で確認し、無音追加から元の範囲を取り出すまでのMCP手順をガイドに載せる。実際のAIクライアントとの接続は未検証。正式リリースは保留。
+2c46aa2cのUbuntu CIでも独立CTestとMCPのstdio試験が通過した。Windowsでは4言語のJSON例を実行し、12,308フレームの参照PCMと一致した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47284416370/job/144877538426)
 
 ## 独立CLIでWAVの先頭と末尾に無音を追加する
 

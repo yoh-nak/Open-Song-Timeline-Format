@@ -1,4 +1,11 @@
 {
+  ". Initialize the local MCP connection and add two silent frames before the clip and one after it.": "の4フレームのステレオWAVを作ります。ローカルMCP接続を初期化し、先頭に2フレーム、末尾に1フレームの無音を追加します。",
+  ". Set the extract start to": "から取得します。切り出しの開始フレームは",
+  ". This keeps the quiet frames that were already part of the source.": "に設定します。これで元の音声に含まれていた無音フレームも取り出せます。",
+  "Read the file name from": "無音追加後のファイル名は",
+  "Recover the original frames after adding silence": "無音を追加したWAVから元のフレームを取り出す",
+  "The extraction reports four output frames at start frame 2 of the seven-frame padded WAV. Compare the decoded PCM and audio format with the original.": "切り出し結果は、無音追加後の7フレームのうちフレーム番号2から始まる4フレームです。取り出したPCMと音声形式を元のWAVと照合します。",
+  "and its frame count to": "、長さは",
   "over MCP. The result gives the new file name, the start frame of the original audio in that file and the original frame count.": "に渡します。結果には新しいファイル名、その中で元の音声が始まるフレーム番号、元のフレーム数が入ります。",
   "Add a specified number of silent frames before and after a mono or stereo PCM16 WAV. A count of zero skips that side. The output keeps the source PCM, sample rate and channel order.": "モノラルまたはステレオのPCM16 WAVの先頭と末尾に、指定したフレーム数の無音を付けます。0を指定した側には追加しません。元のPCM、サンプルレート、チャンネル順を保ちます。",
   "Add silence to the ends of a WAV": "WAVの先頭と末尾に無音を追加する",

@@ -1,4 +1,11 @@
 {
+  ". Initialize the local MCP connection and add two silent frames before the clip and one after it.": "中的四帧立体声 WAV。初始化本地 MCP 连接，并在片段前添加两帧静音、末尾添加一帧静音。",
+  ". Set the extract start to": "中读取文件名。将截取起始帧设为",
+  ". This keeps the quiet frames that were already part of the source.": "。这样可以保留源音频本来就有的静音帧。",
+  "Read the file name from": "从",
+  "Recover the original frames after adding silence": "从添加静音后的 WAV 中取回原始帧",
+  "The extraction reports four output frames at start frame 2 of the seven-frame padded WAV. Compare the decoded PCM and audio format with the original.": "截取结果报告从补齐后七帧 WAV 的第 2 帧起截取 4 帧。将解码得到的 PCM 和音频格式与源文件进行比较。",
+  "and its frame count to": "，帧数设为",
   "over MCP. The result gives the new file name, the start frame of the original audio in that file and the original frame count.": "。结果给出新文件名、原始音频在其中的起始帧以及原始帧数。",
   "Add a specified number of silent frames before and after a mono or stereo PCM16 WAV. A count of zero skips that side. The output keeps the source PCM, sample rate and channel order.": "在单声道或立体声 PCM16 WAV 的开头和结尾添加指定数量的静音帧。某侧设为 0 时跳过该侧。输出保留原有 PCM、采样率和声道顺序。",
   "Add silence to the ends of a WAV": "在 WAV 的两端添加静音",

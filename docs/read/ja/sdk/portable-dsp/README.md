@@ -607,6 +607,31 @@ padded.wav   [7 silent][source PCM][4100 silent]
 
 MCPでも同じ引数を `portable_dsp_wav_pad_silence` に渡します。結果には新しいファイル名、その中で元の音声が始まるフレーム番号、元のフレーム数が入ります。
 
+<a id="recover-the-original-frames-after-adding-silence"></a>
+### 無音を追加したWAVから元のフレームを取り出す
+
+入力には [正規化の実行例](#compare-levels-after-normalization)の4フレームのステレオWAVを作ります。ローカルMCP接続を初期化し、先頭に2フレーム、末尾に1フレームの無音を追加します。
+
+```json
+{"name":"portable_dsp_wav_pad_silence","arguments":{"source":"normalize-source.wav","destination":"padded.wav","prefixFrames":2,"suffixFrames":1}}
+```
+
+無音追加後のファイル名は `structuredContent.artifact.name`から取得します。切り出しの開始フレームは `audioResult.prefixFrames` 、長さは `audioResult.sourceFrames`に設定します。これで元の音声に含まれていた無音フレームも取り出せます。
+
+```json
+{"name":"portable_dsp_wav_extract","arguments":{"source":"padded.wav","destination":"restored.wav","startFrame":2,"frameCount":4}}
+```
+
+切り出し結果は、無音追加後の7フレームのうちフレーム番号2から始まる4フレームです。取り出したPCMと音声形式を元のWAVと照合します。
+
+```python
+import wave
+
+with wave.open("normalize-source.wav", "rb") as source, wave.open("restored.wav", "rb") as restored:
+    assert source.getparams()[:4] == restored.getparams()[:4] == (2, 2, 48000, 4)
+    assert source.readframes(source.getnframes()) == restored.readframes(restored.getnframes())
+```
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### WAVのDCオフセットを測る
 

@@ -607,6 +607,31 @@ padded.wav   [7 silent][source PCM][4100 silent]
 
 通过 MCP 将相同的参数传给 `portable_dsp_wav_pad_silence` 。结果给出新文件名、原始音频在其中的起始帧以及原始帧数。
 
+<a id="recover-the-original-frames-after-adding-silence"></a>
+### 从添加静音后的 WAV 中取回原始帧
+
+请创建 [归一化示例](#compare-levels-after-normalization)中的四帧立体声 WAV。初始化本地 MCP 连接，并在片段前添加两帧静音、末尾添加一帧静音。
+
+```json
+{"name":"portable_dsp_wav_pad_silence","arguments":{"source":"normalize-source.wav","destination":"padded.wav","prefixFrames":2,"suffixFrames":1}}
+```
+
+从 `structuredContent.artifact.name`中读取文件名。将截取起始帧设为 `audioResult.prefixFrames` ，帧数设为 `audioResult.sourceFrames`。这样可以保留源音频本来就有的静音帧。
+
+```json
+{"name":"portable_dsp_wav_extract","arguments":{"source":"padded.wav","destination":"restored.wav","startFrame":2,"frameCount":4}}
+```
+
+截取结果报告从补齐后七帧 WAV 的第 2 帧起截取 4 帧。将解码得到的 PCM 和音频格式与源文件进行比较。
+
+```python
+import wave
+
+with wave.open("normalize-source.wav", "rb") as source, wave.open("restored.wav", "rb") as restored:
+    assert source.getparams()[:4] == restored.getparams()[:4] == (2, 2, 48000, 4)
+    assert source.readframes(source.getnframes()) == restored.readframes(restored.getnframes())
+```
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### 测量 WAV 的直流偏移
 

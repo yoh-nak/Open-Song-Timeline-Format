@@ -1,4 +1,11 @@
 {
+  ". Initialize the local MCP connection and add two silent frames before the clip and one after it.": ". Inicializa la conexión MCP local y añade dos fotogramas de silencio antes del fragmento y uno después.",
+  ". Set the extract start to": ". Configura el inicio de la extracción con",
+  ". This keeps the quiet frames that were already part of the source.": ". Así se conservan los fotogramas silenciosos que ya formaban parte del archivo de origen.",
+  "Read the file name from": "Lee el nombre del archivo en",
+  "Recover the original frames after adding silence": "Recuperar los fotogramas originales tras añadir silencio",
+  "The extraction reports four output frames at start frame 2 of the seven-frame padded WAV. Compare the decoded PCM and audio format with the original.": "La extracción devuelve cuatro fotogramas a partir del fotograma 2 del WAV de siete fotogramas. Compara el PCM decodificado y el formato de audio con el original.",
+  "and its frame count to": "y el número de fotogramas con",
   "over MCP. The result gives the new file name, the start frame of the original audio in that file and the original frame count.": "por MCP. El resultado indica el nombre del archivo nuevo, el fotograma en el que empieza el audio original dentro de él y el número original de fotogramas.",
   "Add a specified number of silent frames before and after a mono or stereo PCM16 WAV. A count of zero skips that side. The output keeps the source PCM, sample rate and channel order.": "Añade el número indicado de fotogramas de silencio antes y después de un WAV PCM16 mono o estéreo. Un valor de cero deja ese lado sin relleno. La salida conserva el PCM original, la frecuencia de muestreo y el orden de los canales.",
   "Add silence to the ends of a WAV": "Añadir silencio a los extremos de un WAV",

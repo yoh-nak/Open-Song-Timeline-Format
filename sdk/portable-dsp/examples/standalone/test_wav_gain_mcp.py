@@ -758,7 +758,13 @@ async def check_padding(process, directory, tool, extraction, source):
                       "startFrame": report["prefixFrames"], "frameCount": report["sourceFrames"]},
     }, 66)
     assert not recovered.get("isError")
-    assert (directory / recovered["structuredContent"]["artifact"]["name"]).read_bytes() == original
+    recovered_payload = recovered["structuredContent"]
+    Draft202012Validator(extraction["outputSchema"]).validate(recovered_payload)
+    assert recovered_payload["audioResult"] == {
+        "operation": "extract", "resultVersion": 1, "sampleRateHz": 48000, "channels": 2,
+        "frames": 4, "startFrame": 2, "sourceFrames": 7,
+    }
+    assert (directory / recovered_payload["artifact"]["name"]).read_bytes() == original
 
     empty = directory / "無音追加前-空.wav"
     with wave.open(str(empty), "wb") as audio:
