@@ -110,7 +110,8 @@ void describe_inspection() {
               << R"(,"framesPerWindow":{"type":"integer","unit":"frames","minimum":1,"maximum":4294967295})"
               << R"(,"includeDcOffset":{"type":"boolean","default":false})"
               << R"(,"includePcm16Limits":{"type":"boolean","default":false})"
-              << R"(,"includeStereoSimilarity":{"type":"boolean","default":false}},)"
+              << R"(,"includeStereoSimilarity":{"type":"boolean","default":false})"
+              << R"(,"includeMidSideRms":{"type":"boolean","default":false}},)"
               << "\"maxWindows\":" << max_inspection_windows << '}'
               << '\n';
 }
@@ -302,6 +303,7 @@ struct InspectionFlags {
     bool dc_offset{};
     bool pcm16_limits{};
     bool stereo_similarity{};
+    bool mid_side_rms{};
 };
 
 void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRange> requested,
@@ -314,7 +316,7 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
         std::uint32_t positive_limit_samples{};
     };
     std::array<Level, 2> levels{};
-    const bool compare_stereo = flags.stereo_similarity && wave.channels == 2;
+    const bool measure_stereo = (flags.stereo_similarity || flags.mid_side_rms) && wave.channels == 2;
     std::int64_t stereo_dot{};
     std::array<Byte, 4096 * 4> bytes{};
     const auto frame_size = 2 * wave.channels;
@@ -336,7 +338,7 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
         const auto size = std::min(remaining, bytes.size());
         read_exact(input, bytes.data(), size);
         for (std::size_t offset = 0; offset < size; offset += frame_size, ++position) {
-            if (compare_stereo) {
+            if (measure_stereo) {
                 const auto left = read_pcm16(bytes.data() + offset);
                 const auto right = read_pcm16(bytes.data() + offset + 2);
                 // Like the energy sums, the signed dot product fits in 64 bits.
@@ -386,10 +388,25 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
     std::cout << ']';
     if (flags.stereo_similarity) {
         std::cout << ",\"stereoSimilarity\":";
-        if (compare_stereo && levels[0].squares != 0 && levels[1].squares != 0) {
+        if (measure_stereo && levels[0].squares != 0 && levels[1].squares != 0) {
             const auto energy = static_cast<double>(levels[0].squares) * static_cast<double>(levels[1].squares);
             const auto similarity = static_cast<double>(stereo_dot) / std::sqrt(energy);
             std::cout << std::clamp(similarity, -1.0, 1.0);
+        } else {
+            std::cout << "null";
+        }
+    }
+    if (flags.mid_side_rms) {
+        std::cout << ",\"midSideRms\":";
+        if (measure_stereo) {
+            // Expand (left ± right)^2 in integers so nearly cancelling samples retain their exact energy.
+            // A stereo RIFF PCM16 stream contains fewer than 2^30 frames; each squared sum fits within 2^32.
+            const auto energy = static_cast<std::int64_t>(levels[0].squares + levels[1].squares);
+            const auto rms = [count = range.count](std::int64_t squares) {
+                return count ? std::sqrt(static_cast<double>(squares) / count) / 65536.0 : 0.0;
+            };
+            std::cout << "{\"midLinear\":" << rms(energy + 2 * stereo_dot)
+                      << ",\"sideLinear\":" << rms(energy - 2 * stereo_dot) << '}';
         } else {
             std::cout << "null";
         }
@@ -916,6 +933,7 @@ int wmain(int argc, wchar_t** argv) {
     constexpr auto dc_offset_option = L"--include-dc-offset";
     constexpr auto pcm16_limits_option = L"--include-pcm16-limits";
     constexpr auto stereo_similarity_option = L"--include-stereo-similarity";
+    constexpr auto mid_side_rms_option = L"--include-mid-side-rms";
 #else
 int main(int argc, char** argv) {
     using Char = char;
@@ -954,6 +972,7 @@ int main(int argc, char** argv) {
     constexpr auto dc_offset_option = "--include-dc-offset";
     constexpr auto pcm16_limits_option = "--include-pcm16-limits";
     constexpr auto stereo_similarity_option = "--include-stereo-similarity";
+    constexpr auto mid_side_rms_option = "--include-mid-side-rms";
 #endif
     const bool json_errors = argc > 1 && std::basic_string_view<Char>(argv[1]) == json_errors_option;
     if (json_errors) {
@@ -1039,6 +1058,8 @@ int main(int argc, char** argv) {
             inspection_flags.pcm16_limits = true;
         } else if (option == stereo_similarity_option && !inspection_flags.stereo_similarity) {
             inspection_flags.stereo_similarity = true;
+        } else if (option == mid_side_rms_option && !inspection_flags.mid_side_rms) {
+            inspection_flags.mid_side_rms = true;
         } else {
             break;
         }
@@ -1053,7 +1074,7 @@ int main(int argc, char** argv) {
         report_error(json_errors, {"usage", "Usage: portable_dsp_wav_gain [--json-errors] INPUT.wav OUTPUT.wav LINEAR_GAIN\n"
                                              "       portable_dsp_wav_gain [--json-errors] --inspect INPUT.wav [START_FRAME FRAME_COUNT]\n"
                                              "            [--frames-per-window COUNT] [--include-dc-offset] [--include-pcm16-limits]\n"
-                                             "            [--include-stereo-similarity]\n"
+                                             "            [--include-stereo-similarity] [--include-mid-side-rms]\n"
                                              "       portable_dsp_wav_gain [--json-errors] --extract INPUT.wav OUTPUT.wav START_FRAME FRAME_COUNT\n"
                                              "       portable_dsp_wav_gain [--json-errors] --normalize INPUT.wav OUTPUT.wav TARGET_PEAK\n"
                                              "       portable_dsp_wav_gain [--json-errors] --fade INPUT.wav OUTPUT.wav IN_FRAMES OUT_FRAMES\n"

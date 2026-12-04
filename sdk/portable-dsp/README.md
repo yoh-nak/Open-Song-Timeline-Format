@@ -784,6 +784,31 @@ opposed-pair.wav           -1          opposed-mono.wav    [0, 0, 0]
 aligned-pair.wav            1          aligned-mono.wav    [8192, -4096, 0]
 ```
 
+### Measure mid and side RMS in a WAV
+
+Use these levels to see how much of a stereo signal remains when averaged to mono and how much is in the difference between the channels.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 0 2 --include-mid-side-rms
+```
+
+```text
+Left samples       Right samples      midLinear    sideLinear
+ 8192, -8192          8192, -8192          0.25          0
+ 8192, -8192         -8192,  8192          0             0.25
+    1                    0                 1/65536       1/65536
+```
+
+For each frame, mid is half the sum of left and right. Side is half the difference between left and right. The tool divides by 32768 and computes RMS before rounding to PCM16. The values cover the entire requested range.
+
+Silent and empty stereo ranges give two zeros. Mono input returns null. The optional result is named midSideRms.
+
+Send the following request to the local JSON adapter, or use the same arguments with the MCP inspection tool. The option appears when the executable supports it.
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":2,"includeMidSideRms":true}}
+```
+
 ### Center a WAV around zero
 
 Subtract each channel's mean to correct a constant DC offset in a mono or stereo PCM16 WAV. The command writes a new file with the original sample rate and frame count.

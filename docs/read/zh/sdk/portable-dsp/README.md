@@ -821,6 +821,32 @@ opposed-pair.wav           -1          opposed-mono.wav    [0, 0, 0]
 aligned-pair.wav            1          aligned-mono.wav    [8192, -4096, 0]
 ```
 
+<a id="measure-mid-and-side-rms-in-a-wav"></a>
+### 测量 WAV 的 Mid 和 Side RMS
+
+这些电平可用于了解立体声平均混成单声道后保留多少信号，以及左右声道之差中包含多少信号。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 0 2 --include-mid-side-rms
+```
+
+```text
+Left samples       Right samples      midLinear    sideLinear
+ 8192, -8192          8192, -8192          0.25          0
+ 8192, -8192         -8192,  8192          0             0.25
+    1                    0                 1/65536       1/65536
+```
+
+在每一帧中，Mid 是左右声道和的一半，Side 是左声道减右声道所得差值的一半。工具将其除以 32768，并在舍入为 PCM16 之前计算 RMS。结果覆盖所选的整个区间。
+
+静音或空的立体声区间返回两个零。单声道输入返回 null。可选结果名为 midSideRms。
+
+向本地 JSON 适配器发送以下请求，或将相同参数用于 MCP 检查工具。可执行文件支持此功能时会公开该选项。
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":2,"includeMidSideRms":true}}
+```
+
 <a id="center-a-wav-around-zero"></a>
 ### 校正 WAV 的直流偏移
 

@@ -821,6 +821,32 @@ opposed-pair.wav           -1          opposed-mono.wav    [0, 0, 0]
 aligned-pair.wav            1          aligned-mono.wav    [8192, -4096, 0]
 ```
 
+<a id="measure-mid-and-side-rms-in-a-wav"></a>
+### Medir el RMS de Mid y Side en un WAV
+
+Usa estos niveles para ver cuánto de una señal estéreo permanece al promediarla a mono y cuánto está en la diferencia entre canales.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 0 2 --include-mid-side-rms
+```
+
+```text
+Left samples       Right samples      midLinear    sideLinear
+ 8192, -8192          8192, -8192          0.25          0
+ 8192, -8192         -8192,  8192          0             0.25
+    1                    0                 1/65536       1/65536
+```
+
+En cada trama, Mid es la mitad de la suma de los canales izquierdo y derecho. Side es la mitad de la diferencia entre el izquierdo y el derecho. La herramienta divide entre 32768 y calcula el RMS antes de redondear a PCM16. Los valores abarcan todo el intervalo solicitado.
+
+Los intervalos estéreo silenciosos o vacíos dan dos ceros. Una entrada mono devuelve null. El resultado opcional se llama midSideRms.
+
+Envía la siguiente solicitud al adaptador JSON local o usa los mismos argumentos con la herramienta de inspección MCP. La opción aparece cuando el ejecutable la admite.
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":2,"includeMidSideRms":true}}
+```
+
 <a id="center-a-wav-around-zero"></a>
 ### Centrar un WAV en cero
 

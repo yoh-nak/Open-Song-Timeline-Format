@@ -15,6 +15,7 @@ INSPECTION_FLAGS = {
     "includeDcOffset": ("--include-dc-offset", "Include the signed mean linear amplitude for each channel."),
     "includePcm16Limits": ("--include-pcm16-limits", "Count samples at each PCM16 limit for each channel."),
     "includeStereoSimilarity": ("--include-stereo-similarity", "Compare aligned stereo samples over the measured range."),
+    "includeMidSideRms": ("--include-mid-side-rms", "Measure stereo half-sum and half-difference RMS before rounding."),
 }
 
 

@@ -821,6 +821,32 @@ opposed-pair.wav           -1          opposed-mono.wav    [0, 0, 0]
 aligned-pair.wav            1          aligned-mono.wav    [8192, -4096, 0]
 ```
 
+<a id="measure-mid-and-side-rms-in-a-wav"></a>
+### WAVのMid/Side RMSを測る
+
+ステレオを左右の平均でモノラル化したときに残る成分と、左右の差に含まれる成分の大きさを確認できます。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 0 2 --include-mid-side-rms
+```
+
+```text
+Left samples       Right samples      midLinear    sideLinear
+ 8192, -8192          8192, -8192          0.25          0
+ 8192, -8192         -8192,  8192          0             0.25
+    1                    0                 1/65536       1/65536
+```
+
+各フレームでMidは左右の和の半分、Sideは左から右を引いた値の半分です。32,768で割って線形振幅にし、PCM16に丸める前の値でRMSを計算します。指定範囲全体について2つの値を返します。
+
+ステレオの範囲が無音または空なら、どちらの値もゼロです。モノラル入力では null を返します。オプション結果の名前は midSideRms です。
+
+ローカルJSONアダプターには次のリクエストを送り、MCPの検査ツールには同じ引数を渡します。実行ファイルが対応している場合にオプションが表示されます。
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":2,"includeMidSideRms":true}}
+```
+
 <a id="center-a-wav-around-zero"></a>
 ### WAVのDCオフセットを補正する
 

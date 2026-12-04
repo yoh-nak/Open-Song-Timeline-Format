@@ -389,6 +389,8 @@ CLI・ローカルJSON・stdio MCPのWAV検査は、指定時に選択範囲の�
 
 CLI・ローカルJSON・stdio MCPのWAV検査では、指定範囲の左右PCM16サンプルの正規化内積も取得できる。Windowsで同じ波形・逆極性・内積ゼロ・片側無音・モノラル・空範囲を検証した。 [WAVの左右チャンネル比較](../sdk/portable-dsp/README.md#compare-the-left-and-right-channels-of-a-wav)
 
+CLI・ローカルJSON・stdio MCPのWAV検査では、左右の和と差を半分にしたMid/SideのRMSも取得できる。Windowsで、丸め前の半刻み、フルスケール近傍、無音、空範囲、モノラルと範囲指定を検証した。 [Mid/Side RMS](../sdk/portable-dsp/README.md#measure-mid-and-side-rms-in-a-wav)
+
 MCPで左右を測定し、指定したチャンネルを反転してモノラル化すると、補正前後の測定値と出力PCMを比較できる。Windowsで独立試験と4言語の掲載例を実行した。 [極性補正の例](../sdk/portable-dsp/README.md#verify-a-polarity-correction-before-mixing-to-mono)
 
 ゲイン処理をWAV検査で挟むMCP例は、出力でPCM16端点にある3サンプルと、ゲイン処理で実際にクリップした2サンプルを照合する。Windowsで4言語の掲載例を実行した。 [ゲイン処理前後の検査](../sdk/portable-dsp/README.md#inspect-before-and-after-applying-gain)

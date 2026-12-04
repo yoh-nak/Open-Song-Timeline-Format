@@ -56,6 +56,7 @@ async def check_protocol(executable, directory):
         assert inspection["inputSchema"]["properties"]["includeDcOffset"]["default"] is False
         assert inspection["inputSchema"]["properties"]["includePcm16Limits"]["default"] is False
         assert inspection["inputSchema"]["properties"]["includeStereoSimilarity"]["default"] is False
+        assert inspection["inputSchema"]["properties"]["includeMidSideRms"]["default"] is False
         inspect_schema = Draft202012Validator(inspection["outputSchema"])
         gain_schema = Draft202012Validator(gain_tool["outputSchema"])
         inspect_schema.check_schema(inspect_schema.schema)
@@ -134,6 +135,15 @@ async def check_protocol(executable, directory):
         inspect_schema.validate(silent["structuredContent"])
         assert silent["structuredContent"]["stereoSimilarity"] is None
         assert not inspect_schema.is_valid(dc_levels | {"stereoSimilarity": 1.01})
+        mid_side = await exchange(process, "tools/call", {
+            "name": inspection["name"], "arguments": similarity_args | {"includeMidSideRms": True},
+        }, 83)
+        assert not mid_side.get("isError")
+        report = mid_side["structuredContent"]
+        inspect_schema.validate(report)
+        assert report == opposite["structuredContent"] | {"midSideRms": {"midLinear": 0.25, "sideLinear": 0.75}}
+        assert not inspect_schema.is_valid(report | {"midSideRms": {"midLinear": 0.25}})
+        assert not inspect_schema.is_valid(report | {"midSideRms": {"midLinear": 0.25, "sideLinear": -0.75}})
         ranged = await exchange(process, "tools/call", {
             "name": inspection["name"], "arguments": {"source": source.name, "startFrame": 1, "frameCount": 2},
         }, 9)
@@ -211,6 +221,7 @@ async def check_protocol(executable, directory):
         assert "includeDcOffset" not in compare_tool["inputSchema"]["properties"]
         assert "includePcm16Limits" not in compare_tool["inputSchema"]["properties"]
         assert "includeStereoSimilarity" not in compare_tool["inputSchema"]["properties"]
+        assert "includeMidSideRms" not in compare_tool["inputSchema"]["properties"]
         compare_schema = Draft202012Validator(compare_tool["outputSchema"])
         compare_schema.check_schema(compare_schema.schema)
         captured_files = set(directory.iterdir())

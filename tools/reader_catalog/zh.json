@@ -1,4 +1,9 @@
 {
+  "Measure mid and side RMS in a WAV": "测量 WAV 的 Mid 和 Side RMS",
+  "Use these levels to see how much of a stereo signal remains when averaged to mono and how much is in the difference between the channels.": "这些电平可用于了解立体声平均混成单声道后保留多少信号，以及左右声道之差中包含多少信号。",
+  "For each frame, mid is half the sum of left and right. Side is half the difference between left and right. The tool divides by 32768 and computes RMS before rounding to PCM16. The values cover the entire requested range.": "在每一帧中，Mid 是左右声道和的一半，Side 是左声道减右声道所得差值的一半。工具将其除以 32768，并在舍入为 PCM16 之前计算 RMS。结果覆盖所选的整个区间。",
+  "Silent and empty stereo ranges give two zeros. Mono input returns null. The optional result is named midSideRms.": "静音或空的立体声区间返回两个零。单声道输入返回 null。可选结果名为 midSideRms。",
+  "Send the following request to the local JSON adapter, or use the same arguments with the MCP inspection tool. The option appears when the executable supports it.": "向本地 JSON 适配器发送以下请求，或将相同参数用于 MCP 检查工具。可执行文件支持此功能时会公开该选项。",
   "Verify a polarity correction before mixing to mono": "混成单声道前验证极性修正",
   "The example copies one signal to both channels and deliberately inverts the right one. Use the recording setup and an audition to decide which channel to invert on other material.": "此示例将同一信号复制到两个声道，并特意反转右声道。对其他素材，应根据录音设置和试听来决定反转哪个声道。",
   "Using the local MCP connection, inspect the original, explicitly invert the right channel, then inspect the resulting file. The returned file name is also the source for the corrected mono mix.": "通过本地 MCP 连接检查原始文件，明确选择反转右声道，再检查生成的文件。将反转操作返回的文件名也用作修正后单声道混音的输入。",

@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAVのMid/Side RMSを測る
+
+developのee2eecc3から、`--include-mid-side-rms` とローカルJSON・stdio MCPの `includeMidSideRms` を追加した。左右の和と差をそれぞれ半分にして、PCM16に丸める前の線形振幅のRMSを返す。ステレオの無音または空範囲では両方ゼロ、モノラル入力では `null` を返す。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-mid-and-side-rms-in-a-wav)
+
+Windowsで独立参照の6条件に一致した。半刻みと逆極性のフルスケール近傍4,103フレームでも、Midの `1/65536` が保持された。独立CTest 2件、MCP試験、4言語ガイド例の実行と生成チェックも通過した。次はUbuntuで確認し、`test_wav_gain_mcp.py` でモノラル化の前後のRMSを比較する。実際の外部AIクライアントとの接続は未検証。正式リリースは保留。
+
 ## 極性を補正してモノラル化の結果を比較する
 
 developのf74d509eから、MCPで左右を検査し、右の極性を明示的に反転し、再検査とモノラル化で確認する例を追加した。Windowsの独立クライアントで測定値が−1から1へ、モノラルPCMが `[0, 0, 0]` から `[8192, -4096, 0]` へ変わったことを確認した。4言語ガイドの掲載例も実行し、同じ結果を得た。 [極性補正の例](../sdk/portable-dsp/README.md#verify-a-polarity-correction-before-mixing-to-mono)
