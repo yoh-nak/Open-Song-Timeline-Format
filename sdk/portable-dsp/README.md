@@ -110,6 +110,8 @@ python examples/standalone/wav_gain_mcp.py ./example-build/portable_dsp_wav_gain
 
 The client discovers the WAV gain tool and its input schema through the MCP tools list. A call returns the output WAV file name, media type and processing result. Failures return the same versioned error codes with the MCP error flag set. Audio files stay in the selected local directory.
 
+Both WAV tools publish schemas for successful results in the MCP tools list. Clients can validate the result version, audio fields and inspection levels or output file information using those schemas.
+
 Run this probe against the built executable to check initialization, discovery, rendering and errors through an independent stdio client.
 
 ```sh

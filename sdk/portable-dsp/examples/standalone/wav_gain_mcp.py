@@ -15,12 +15,40 @@ from wav_gain_client import ToolError
 from wav_gain_local_tool import execute
 
 
-def tool_result(payload, *, failed=False):
+def error_result(code, version):
+    payload = {"errorVersion": version, "code": code}
     return types.CallToolResult(
         content=[types.TextContent(type="text", text=json.dumps(payload))],
         structuredContent=payload,
-        isError=failed,
+        isError=True,
     )
+
+
+def object_schema(properties):
+    return {"type": "object", "properties": properties, "required": list(properties), "additionalProperties": False}
+
+
+def output_schema(read_only, version, channels):
+    result = {
+        "operation": {"const": "inspect" if read_only else "gain"},
+        "resultVersion": {"const": version},
+        "sampleRateHz": {"type": "integer", "minimum": 1},
+        "channels": {"enum": channels},
+        "frames": {"type": "integer", "minimum": 0},
+    }
+    if read_only:
+        amplitude = {"type": "number", "minimum": 0, "maximum": 1}
+        result["levels"] = {
+            "type": "array", "minItems": min(channels), "maxItems": max(channels),
+            "items": object_schema({"peakLinear": amplitude, "rmsLinear": amplitude}),
+        }
+        return object_schema(result)
+    result["linearGain"] = {"type": "number", "minimum": 0}
+    result["clippedSamples"] = {"type": "integer", "minimum": 0}
+    return object_schema({
+        "artifact": object_schema({"name": {"type": "string", "minLength": 1}, "mediaType": {"const": "audio/wav"}}),
+        "audioResult": object_schema(result),
+    })
 
 
 async def serve(executable, directory):
@@ -31,6 +59,7 @@ async def serve(executable, directory):
             name=description["name"],
             description=description["description"],
             inputSchema=description["inputSchema"],
+            outputSchema=output_schema(read_only, description["resultVersion"], description["audio"]["channels"]),
             annotations=types.ToolAnnotations(
                 readOnlyHint=read_only, destructiveHint=False, idempotentHint=read_only, openWorldHint=False,
             ),
@@ -46,17 +75,16 @@ async def serve(executable, directory):
     @server.call_tool(validate_input=False)
     async def call_tool(name, arguments):
         if name not in tools:
-            return tool_result({"errorVersion": 1, "code": "unknown_tool"}, failed=True)
+            return error_result("unknown_tool", 1)
         _, method, error_version = tools[name]
         try:
-            result = await asyncio.to_thread(
+            return await asyncio.to_thread(
                 execute, executable, directory, {"method": method, "arguments": arguments},
             )
         except ToolError as error:
-            return tool_result({"errorVersion": error_version, "code": error.code}, failed=True)
+            return error_result(error.code, error_version)
         except (OSError, RuntimeError, UnicodeError):
-            return tool_result({"errorVersion": error_version, "code": "local_io_error"}, failed=True)
-        return tool_result(result)
+            return error_result("local_io_error", error_version)
 
     async with stdio_server() as (read_stream, write_stream):
         await server.run(read_stream, write_stream, server.create_initialization_options())

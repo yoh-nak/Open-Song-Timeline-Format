@@ -11547,5 +11547,6 @@
   "Measure peak and RMS in a WAV file": "测量 WAV 的峰值和均方根",
   "Run the inspection command on a mono or stereo PCM16 WAV. It reports the sample rate, frame count and levels in file channel order. Peak is the greatest absolute sample amplitude. RMS is the root mean square over all frames. Both are linear amplitudes with PCM samples divided by 32768. For a file with zero frames, both values are zero for each channel.": "对单声道或立体声 PCM16 WAV 运行分析命令。结果包含采样率、帧数和按文件声道顺序排列的测量值。峰值是采样绝对振幅的最大值，RMS 是所有帧的均方根。两者均以 PCM 采样值除以 32768 得到的线性振幅表示。文件包含零帧时，每个声道的两个值均为零。",
   "The four-frame stereo reference at 48 kHz gives this result. The command reads the source and writes the measurements to standard output.": "这是 48 kHz、四帧立体声参考样本的结果。命令读取源文件并将测量值写入标准输出。",
-  "accepts the same arguments.": "接受相同的参数。"
+  "accepts the same arguments.": "接受相同的参数。",
+  "Both WAV tools publish schemas for successful results in the MCP tools list. Clients can validate the result version, audio fields and inspection levels or output file information using those schemas.": "两个 WAV 工具都在 MCP 工具列表中发布成功结果的架构。客户端可以据此验证结果版本、音频字段，以及测量值或输出文件信息。"
 }

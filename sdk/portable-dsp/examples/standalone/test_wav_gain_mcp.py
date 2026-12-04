@@ -10,6 +10,8 @@ import sys
 import tempfile
 import wave
 
+from jsonschema import Draft202012Validator
+
 
 async def exchange(process, method, params, request_id=None):
     message = {"jsonrpc": "2.0", "method": method, "params": params}
@@ -42,12 +44,18 @@ async def check_protocol(executable, directory):
         inspection = tools["portable_dsp_wav_inspect"]
         assert inspection["annotations"]["readOnlyHint"] and not gain_tool["annotations"]["readOnlyHint"]
         assert inspection["inputSchema"]["required"] == ["source"]
+        inspect_schema = Draft202012Validator(inspection["outputSchema"])
+        gain_schema = Draft202012Validator(gain_tool["outputSchema"])
+        inspect_schema.check_schema(inspect_schema.schema)
+        gain_schema.check_schema(gain_schema.schema)
         source = directory / "入力.wav"
         original_source = source.read_bytes()
         measured = await exchange(process, "tools/call", {
             "name": inspection["name"], "arguments": {"source": source.name},
         }, 7)
         details = measured["structuredContent"]
+        inspect_schema.validate(details)
+        assert not inspect_schema.is_valid(details | {"levels": [{"peakLinear": 2, "rmsLinear": 0}]})
         assert not measured.get("isError") and json.loads(measured["content"][0]["text"]) == details
         assert details["operation"] == "inspect" and details["frames"] == 4 and details["sampleRateHz"] == 48000
         assert len(details["levels"]) == 2
@@ -68,6 +76,8 @@ async def check_protocol(executable, directory):
         arguments = {"source": "入力.wav", "destination": "出力.wav", "linearGain": 0.5}
         result = await exchange(process, "tools/call", {"name": gain_tool["name"], "arguments": arguments}, 3)
         payload = result["structuredContent"]
+        gain_schema.validate(payload)
+        assert not gain_schema.is_valid(payload | {"audioResult": {"resultVersion": 0}})
         assert not result.get("isError") and json.loads(result["content"][0]["text"]) == payload
         assert payload["artifact"] == {"name": "出力.wav", "mediaType": "audio/wav"}
         assert payload["audioResult"]["frames"] == 4

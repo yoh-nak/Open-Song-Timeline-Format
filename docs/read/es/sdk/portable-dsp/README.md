@@ -121,6 +121,8 @@ python examples/standalone/wav_gain_mcp.py ./example-build/portable_dsp_wav_gain
 
 El cliente descubre la herramienta de ganancia WAV y su esquema de entrada en la lista de herramientas de MCP. Una llamada devuelve el nombre del WAV de salida, su tipo de medio y el resultado del procesamiento. Los fallos devuelven los mismos códigos de error versionados y activan el indicador de error de MCP. Los archivos de audio permanecen en el directorio local seleccionado.
 
+Ambas herramientas WAV publican en la lista de MCP un esquema para las respuestas correctas. Los clientes pueden verificar con él la versión del resultado, los campos de audio y los niveles medidos o la información del archivo de salida.
+
 Ejecuta esta prueba con el ejecutable compilado para verificar la inicialización, el descubrimiento, el procesamiento y los errores desde un cliente stdio independiente.
 
 ```sh
