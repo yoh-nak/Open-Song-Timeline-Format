@@ -1,4 +1,8 @@
 {
+  "Find the first frame of each Mid and Side peak": "MidとSideのピークが最初に現れるフレームを調べる",
+  "Read the frame positions when you need to open a short excerpt around a peak. Frame zero is the first frame of the file, including when the inspection starts later. Equal nonzero peaks of either sign report the earliest frame.": "ピーク付近の短い区間を開くときに、フレーム位置を使います。途中から検査するときも、ファイル先頭のフレームを0とします。正負にかかわらず、ゼロ以外の同じ大きさが複数あれば、最初のフレームを返します。",
+  "The position option can be requested on its own. A silent component has a null position. Empty stereo ranges return two null positions, and mono input returns null for the entire result.": "位置だけを指定して取得できます。無音の成分の位置は null です。ステレオの空範囲は両方の位置が null、モノラル入力では結果全体が null になります。",
+  "Send this request to the local JSON adapter or use its arguments with the MCP inspection tool.": "このリクエストをローカルJSONアダプターに送るか、同じ引数をMCPの検査ツールに渡します。",
   "Measure mid and side peaks in a WAV": "WAVのMid/Sideピークを測る",
   "Use peak levels to find brief high amplitudes in the average of the channels or in the difference between them. A short impulse can have a high peak and a low RMS over the same range.": "左右の平均であるMidと、左右の差に由来するSideに、一瞬だけ大きな振幅があるかを調べます。短い音では、同じ区間でピークが高くてもRMSが低いことがあります。",
   "The optional midSidePeak result gives the largest absolute linear amplitude for each component across the requested range, before PCM16 rounding. The two peaks can occur in different frames. Silent and empty stereo ranges return two zeros. Mono input returns null.": "オプション結果の midSidePeak は、PCM16へ丸める前の指定範囲から、MidとSideそれぞれの線形振幅の絶対値の最大を返します。2つのピークが出るフレームは別々の場合があります。ステレオの無音または空範囲では両方ゼロ、モノラル入力では null を返します。",

@@ -84,6 +84,11 @@ def output_schema(method, version, channels, max_windows=None, *, input_properti
                 schema["properties"][field] = {
                     "anyOf": [object_schema({"midLinear": amplitude, "sideLinear": amplitude}), {"type": "null"}],
                 }
+        if "includeMidSidePeakFrames" in input_properties:
+            frame = {"type": ["integer", "null"], "minimum": 0}
+            schema["properties"]["midSidePeakFrames"] = {
+                "anyOf": [object_schema({"midFrame": frame, "sideFrame": frame}), {"type": "null"}],
+            }
         schema["properties"].update({
             "startFrame": {"type": "integer", "minimum": 0},
             "sourceFrames": {"type": "integer", "minimum": 0},

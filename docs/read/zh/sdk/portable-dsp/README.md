@@ -903,6 +903,34 @@ Peak                              0.25               0.125
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":3,"includeMidSidePeak":true,"includeMidSideRms":true}}
 ```
 
+<a id="find-the-first-frame-of-each-mid-and-side-peak"></a>
+#### 查找 Mid 和 Side 峰值首次出现的帧
+
+可根据帧位置打开峰值附近的一小段音频。即使从文件中间开始检查，第 0 帧仍指文件的第一帧。多个非零峰值的绝对值相同时，无论正负，都返回最早的帧。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 480 3 --include-mid-side-peak-frames
+```
+
+```text
+File frame      Left      Right      Mid amplitude    Side amplitude
+   480          8192       8192          0.25              0
+   481         -8192      -8192         -0.25              0
+   482          4096      -4096          0                 0.125
+```
+
+```json
+{"midSidePeakFrames":{"midFrame":480,"sideFrame":482}}
+```
+
+可单独请求峰值位置。静音分量的位置为 null。立体声空区间返回两个 null 位置，单声道输入的整个结果为 null。
+
+将此请求发送给本地 JSON 适配器，或将相同参数用于 MCP 检查工具。
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":480,"frameCount":3,"includeMidSidePeakFrames":true}}
+```
+
 <a id="center-a-wav-around-zero"></a>
 ### 校正 WAV 的直流偏移
 

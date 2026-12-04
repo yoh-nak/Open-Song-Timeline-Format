@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## MidとSideのピーク位置を調べる
+
+developの85343676から、CLIの `--include-mid-side-peak-frames` と、ローカルJSON・stdio MCPの `includeMidSidePeakFrames` を追加した。MidとSideの最大絶対振幅が最初に現れる位置をファイル先頭基準で返す。ゼロの成分の位置は `null`、モノラルでは結果全体が `null`。 [4言語ガイド](../sdk/portable-dsp/README.md#find-the-first-frame-of-each-mid-and-side-peak)
+
+Windowsの独立CTest 2件、MCP試験、4言語ガイド例の実行と生成チェックが通過した。範囲の開始を480から481に変えると、同値のMidピークの位置が480から481へ変わり、Sideは482のままだった。ピークの大きさを追加した85343676のUbuntu CIも通過した。次は位置の検査をUbuntuで確認し、`test_wav_gain_mcp.py` で返った位置の前後をファイル範囲内に収めて切り出す。参照PCMを `artifacts/wav-peak-excerpt-reference-b59y0xfd/reference.json` に用意した。正式リリースは保留。 [ピーク検査のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47299421944/job/144926932083)
+
 ## WAVのMid/Sideピークを測る
 
 developの92d522fbから、CLIの `--include-mid-side-peak` とローカルJSON・stdio MCPの `includeMidSidePeak` を追加した。指定範囲内で、PCM16への丸め前のMidとSideそれぞれの最大絶対振幅を返す。無音・空のステレオ範囲は両方ゼロ、モノラルでは `null`。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-mid-and-side-peaks-in-a-wav)

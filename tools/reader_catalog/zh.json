@@ -1,4 +1,8 @@
 {
+  "Find the first frame of each Mid and Side peak": "查找 Mid 和 Side 峰值首次出现的帧",
+  "Read the frame positions when you need to open a short excerpt around a peak. Frame zero is the first frame of the file, including when the inspection starts later. Equal nonzero peaks of either sign report the earliest frame.": "可根据帧位置打开峰值附近的一小段音频。即使从文件中间开始检查，第 0 帧仍指文件的第一帧。多个非零峰值的绝对值相同时，无论正负，都返回最早的帧。",
+  "The position option can be requested on its own. A silent component has a null position. Empty stereo ranges return two null positions, and mono input returns null for the entire result.": "可单独请求峰值位置。静音分量的位置为 null。立体声空区间返回两个 null 位置，单声道输入的整个结果为 null。",
+  "Send this request to the local JSON adapter or use its arguments with the MCP inspection tool.": "将此请求发送给本地 JSON 适配器，或将相同参数用于 MCP 检查工具。",
   "Measure mid and side peaks in a WAV": "测量 WAV 的 Mid 和 Side 峰值",
   "Use peak levels to find brief high amplitudes in the average of the channels or in the difference between them. A short impulse can have a high peak and a low RMS over the same range.": "峰值可用于检测左右声道的平均信号或差值信号中短暂出现的高振幅。同一区间内，短脉冲的峰值可能很高，而 RMS 较低。",
   "The optional midSidePeak result gives the largest absolute linear amplitude for each component across the requested range, before PCM16 rounding. The two peaks can occur in different frames. Silent and empty stereo ranges return two zeros. Mono input returns null.": "可选结果 midSidePeak 返回所选区间内各分量在舍入为 PCM16 之前的最大绝对线性振幅。两个峰值可能出现在不同帧。静音或空的立体声区间返回两个零。单声道输入返回 null。",

@@ -221,6 +221,12 @@ def check_local_tool(tool, root, descriptor):
         measured | {"midSidePeak": None}
     )
     request({"method": "inspect", "arguments": request_args | {"includeMidSidePeak": 1}}, "invalid_request")
+    peak_frames = inspection["inputSchema"]["properties"]["includeMidSidePeakFrames"]
+    assert peak_frames["type"] == "boolean" and peak_frames["default"] is False
+    assert request({"method": "inspect", "arguments": request_args | {"includeMidSidePeakFrames": True}}) == (
+        measured | {"midSidePeakFrames": None}
+    )
+    request({"method": "inspect", "arguments": request_args | {"includeMidSidePeakFrames": 1}}, "invalid_request")
     envelope = request({"method": "inspect", "arguments": {"source": "limits.wav", "framesPerWindow": 1}})
     assert envelope["windows"] == [{"startFrame": 0, "frames": 1, "peakLinear": [1 / 32768]}]
     request({"method": "inspect", "arguments": {"source": "limits.wav", "framesPerWindow": True}},
@@ -239,6 +245,7 @@ def check_local_tool(tool, root, descriptor):
     assert "includeStereoSimilarity" not in compare_tool["inputSchema"]["properties"]
     assert "includeMidSideRms" not in compare_tool["inputSchema"]["properties"]
     assert "includeMidSidePeak" not in compare_tool["inputSchema"]["properties"]
+    assert "includeMidSidePeakFrames" not in compare_tool["inputSchema"]["properties"]
     inputs = {"before": "limits.wav", "after": destination, "framesPerWindow": 1}
     compared = request({"method": "compare", "arguments": inputs})
     assert compared["windows"] == [{
@@ -981,27 +988,31 @@ def check_mid_side_rms(tool, root):
 def check_mid_side_peak(tool, root):
     descriptor = json.loads(subprocess.check_output([tool, "--describe-inspection"]))
     assert descriptor["parameters"]["includeMidSidePeak"] == {"type": "boolean", "default": False}
+    assert descriptor["parameters"]["includeMidSidePeakFrames"] == {"type": "boolean", "default": False}
     source = root / "mid-side-peak.wav"
     cases = (
-        ([(0, 0)] * 4096 + [(32767, 32767)] + [(0, 0)] * 6, 32767 / 32768, 0),
-        ([(0, 0), (-32768, 32767), (0, 0)], 1 / 65536, 65535 / 65536),
-        ([(-32768, -32768)], 1, 0),
-        ([(1, 0)], 1 / 65536, 1 / 65536),
-        ([(0, 0), (0, 0)], 0, 0),
-        ([], 0, 0),
+        ([(0, 0)] * 4096 + [(32767, 32767), (-32767, -32767)] + [(0, 0)] * 5, 32767 / 32768, 0, 4096, None),
+        ([(0, 0), (-32768, 32767), (32767, -32768)], 1 / 65536, 65535 / 65536, 4104, 4104),
+        ([(-32768, -32768)], 1, 0, 4106, None),
+        ([(1, 0)], 1 / 65536, 1 / 65536, 4107, 4107),
+        ([(0, 0), (0, 0)], 0, 0, None, None),
+        ([], 0, 0, None, None),
     )
     with wave.open(str(source), "wb") as audio:
         audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
-        audio.writeframes(b"".join(struct.pack("<hh", *frame) for frames, _, _ in cases for frame in frames))
+        audio.writeframes(b"".join(struct.pack("<hh", *frame) for frames, *_ in cases for frame in frames))
     original = source.read_bytes()
     start = 0
-    for frames, mid, side in cases:
+    for frames, mid, side, mid_frame, side_frame in cases:
         command = [tool, "--inspect", source, str(start), str(len(frames)), "--frames-per-window", "1024",
                    "--include-mid-side-rms", "--include-stereo-similarity"]
         default = json.loads(subprocess.check_output(command))
         measured = json.loads(subprocess.check_output([*command, "--include-mid-side-peak"]))
         assert measured.pop("midSidePeak") == {"midLinear": mid, "sideLinear": side}
         assert measured == default
+        report = json.loads(subprocess.check_output([*command, "--include-mid-side-peak-frames"]))
+        assert report.pop("midSidePeakFrames") == {"midFrame": mid_frame, "sideFrame": side_frame}
+        assert report == default
         start += len(frames)
     assert source.read_bytes() == original
 

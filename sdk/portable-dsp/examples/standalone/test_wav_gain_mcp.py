@@ -58,6 +58,7 @@ async def check_protocol(executable, directory):
         assert inspection["inputSchema"]["properties"]["includeStereoSimilarity"]["default"] is False
         assert inspection["inputSchema"]["properties"]["includeMidSideRms"]["default"] is False
         assert inspection["inputSchema"]["properties"]["includeMidSidePeak"]["default"] is False
+        assert inspection["inputSchema"]["properties"]["includeMidSidePeakFrames"]["default"] is False
         inspect_schema = Draft202012Validator(inspection["outputSchema"])
         gain_schema = Draft202012Validator(gain_tool["outputSchema"])
         inspect_schema.check_schema(inspect_schema.schema)
@@ -153,6 +154,17 @@ async def check_protocol(executable, directory):
         inspect_schema.validate(measured_peaks)
         assert measured_peaks == details | {"midSidePeak": {"midLinear": 0.25, "sideLinear": 0.75}}
         assert not inspect_schema.is_valid(measured_peaks | {"midSidePeak": {"midLinear": 0.25, "sideLinear": 1.01}})
+        peak_frames = await exchange(process, "tools/call", {
+            "name": inspection["name"], "arguments": {
+                "source": source.name, "startFrame": 1, "frameCount": 3, "includeMidSidePeakFrames": True,
+            },
+        }, 88)
+        assert not peak_frames.get("isError")
+        positions = peak_frames["structuredContent"]
+        inspect_schema.validate(positions)
+        assert positions["midSidePeakFrames"] == {"midFrame": 1, "sideFrame": 1}
+        assert "midSidePeak" not in positions
+        assert not inspect_schema.is_valid(positions | {"midSidePeakFrames": {"midFrame": -1, "sideFrame": 1}})
         ranged = await exchange(process, "tools/call", {
             "name": inspection["name"], "arguments": {"source": source.name, "startFrame": 1, "frameCount": 2},
         }, 9)
@@ -232,6 +244,7 @@ async def check_protocol(executable, directory):
         assert "includeStereoSimilarity" not in compare_tool["inputSchema"]["properties"]
         assert "includeMidSideRms" not in compare_tool["inputSchema"]["properties"]
         assert "includeMidSidePeak" not in compare_tool["inputSchema"]["properties"]
+        assert "includeMidSidePeakFrames" not in compare_tool["inputSchema"]["properties"]
         compare_schema = Draft202012Validator(compare_tool["outputSchema"])
         compare_schema.check_schema(compare_schema.schema)
         captured_files = set(directory.iterdir())

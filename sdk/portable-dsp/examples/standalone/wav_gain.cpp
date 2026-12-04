@@ -112,7 +112,8 @@ void describe_inspection() {
               << R"(,"includePcm16Limits":{"type":"boolean","default":false})"
               << R"(,"includeStereoSimilarity":{"type":"boolean","default":false})"
               << R"(,"includeMidSideRms":{"type":"boolean","default":false})"
-              << R"(,"includeMidSidePeak":{"type":"boolean","default":false}},)"
+              << R"(,"includeMidSidePeak":{"type":"boolean","default":false})"
+              << R"(,"includeMidSidePeakFrames":{"type":"boolean","default":false}},)"
               << "\"maxWindows\":" << max_inspection_windows << '}'
               << '\n';
 }
@@ -306,6 +307,7 @@ struct InspectionFlags {
     bool stereo_similarity{};
     bool mid_side_rms{};
     bool mid_side_peak{};
+    bool mid_side_peak_frames{};
 };
 
 void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRange> requested,
@@ -320,10 +322,22 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
     std::array<Level, 2> levels{};
     const bool stereo = wave.channels == 2;
     const bool accumulate_dot = stereo && (flags.stereo_similarity || flags.mid_side_rms);
-    const bool measure_mid_side_peak = stereo && flags.mid_side_peak;
+    const bool measure_mid_side_peak = stereo && (flags.mid_side_peak || flags.mid_side_peak_frames);
     std::int64_t stereo_dot{};
-    std::int32_t mid_peak{};
-    std::int32_t side_peak{};
+    struct Peak {
+        std::int32_t magnitude{};
+        std::uint32_t frame{};
+
+        void observe(std::int32_t sample, std::uint32_t source_frame) {
+            const auto absolute = std::abs(sample);
+            if (absolute > magnitude) {
+                magnitude = absolute;
+                frame = source_frame;
+            }
+        }
+    };
+    Peak mid_peak;
+    Peak side_peak;
     std::array<Byte, 4096 * 4> bytes{};
     const auto frame_size = 2 * wave.channels;
     const auto source_frames = wave.data_size / frame_size;
@@ -350,8 +364,8 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
                 // Like the energy sums, the signed dot product fits in 64 bits.
                 if (accumulate_dot) stereo_dot += std::int64_t{left} * right;
                 if (measure_mid_side_peak) {
-                    mid_peak = std::max(mid_peak, std::abs(left + right));
-                    side_peak = std::max(side_peak, std::abs(left - right));
+                    mid_peak.observe(left + right, range.start + position);
+                    side_peak.observe(left - right, range.start + position);
                 }
             }
             for (std::size_t channel = 0; channel < wave.channels; ++channel) {
@@ -424,8 +438,24 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
     if (flags.mid_side_peak) {
         std::cout << ",\"midSidePeak\":";
         if (stereo) {
-            std::cout << "{\"midLinear\":" << mid_peak / 65536.0
-                      << ",\"sideLinear\":" << side_peak / 65536.0 << '}';
+            std::cout << "{\"midLinear\":" << mid_peak.magnitude / 65536.0
+                      << ",\"sideLinear\":" << side_peak.magnitude / 65536.0 << '}';
+        } else {
+            std::cout << "null";
+        }
+    }
+    if (flags.mid_side_peak_frames) {
+        std::cout << ",\"midSidePeakFrames\":";
+        if (stereo) {
+            const auto print_frame = [](const Peak& peak) {
+                if (peak.magnitude != 0) std::cout << peak.frame;
+                else std::cout << "null";
+            };
+            std::cout << "{\"midFrame\":";
+            print_frame(mid_peak);
+            std::cout << ",\"sideFrame\":";
+            print_frame(side_peak);
+            std::cout << '}';
         } else {
             std::cout << "null";
         }
@@ -954,6 +984,7 @@ int wmain(int argc, wchar_t** argv) {
     constexpr auto stereo_similarity_option = L"--include-stereo-similarity";
     constexpr auto mid_side_rms_option = L"--include-mid-side-rms";
     constexpr auto mid_side_peak_option = L"--include-mid-side-peak";
+    constexpr auto mid_side_peak_frames_option = L"--include-mid-side-peak-frames";
 #else
 int main(int argc, char** argv) {
     using Char = char;
@@ -994,6 +1025,7 @@ int main(int argc, char** argv) {
     constexpr auto stereo_similarity_option = "--include-stereo-similarity";
     constexpr auto mid_side_rms_option = "--include-mid-side-rms";
     constexpr auto mid_side_peak_option = "--include-mid-side-peak";
+    constexpr auto mid_side_peak_frames_option = "--include-mid-side-peak-frames";
 #endif
     const bool json_errors = argc > 1 && std::basic_string_view<Char>(argv[1]) == json_errors_option;
     if (json_errors) {
@@ -1083,6 +1115,8 @@ int main(int argc, char** argv) {
             inspection_flags.mid_side_rms = true;
         } else if (option == mid_side_peak_option && !inspection_flags.mid_side_peak) {
             inspection_flags.mid_side_peak = true;
+        } else if (option == mid_side_peak_frames_option && !inspection_flags.mid_side_peak_frames) {
+            inspection_flags.mid_side_peak_frames = true;
         } else {
             break;
         }
@@ -1098,6 +1132,7 @@ int main(int argc, char** argv) {
                                              "       portable_dsp_wav_gain [--json-errors] --inspect INPUT.wav [START_FRAME FRAME_COUNT]\n"
                                              "            [--frames-per-window COUNT] [--include-dc-offset] [--include-pcm16-limits]\n"
                                              "            [--include-stereo-similarity] [--include-mid-side-rms] [--include-mid-side-peak]\n"
+                                             "            [--include-mid-side-peak-frames]\n"
                                              "       portable_dsp_wav_gain [--json-errors] --extract INPUT.wav OUTPUT.wav START_FRAME FRAME_COUNT\n"
                                              "       portable_dsp_wav_gain [--json-errors] --normalize INPUT.wav OUTPUT.wav TARGET_PEAK\n"
                                              "       portable_dsp_wav_gain [--json-errors] --fade INPUT.wav OUTPUT.wav IN_FRAMES OUT_FRAMES\n"

@@ -17,6 +17,7 @@ INSPECTION_FLAGS = {
     "includeStereoSimilarity": ("--include-stereo-similarity", "Compare aligned stereo samples over the measured range."),
     "includeMidSideRms": ("--include-mid-side-rms", "Measure stereo half-sum and half-difference RMS before rounding."),
     "includeMidSidePeak": ("--include-mid-side-peak", "Measure stereo half-sum and half-difference peaks before rounding."),
+    "includeMidSidePeakFrames": ("--include-mid-side-peak-frames", "Find the first file frame of each nonzero Mid/Side peak."),
 }
 
 

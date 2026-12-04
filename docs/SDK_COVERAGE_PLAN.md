@@ -393,6 +393,8 @@ CLI・ローカルJSON・stdio MCPのWAV検査では、左右の和と差を半�
 
 Mid/Sideの最大絶対振幅もCLI・ローカルJSON・stdio MCPで取得できる。Windowsで独立参照の単発ピーク、フルスケール、半刻み、無音、空範囲を照合した。 [Mid/Sideピーク](../sdk/portable-dsp/README.md#measure-mid-and-side-peaks-in-a-wav)
 
+同じ検査で、各ピークが最初に現れるファイル先頭基準のフレーム番号も取得できる。Windowsで選択範囲と絶対位置、同値の扱い、無音の `null` を検証した。 [ピークの位置](../sdk/portable-dsp/README.md#find-the-first-frame-of-each-mid-and-side-peak)
+
 MCPの連携例では、半刻みのMid RMSとモノラル書き出し後のRMSを比較できる。WindowsでPCMの丸めとRMSを照合し、4言語の例を実行した。 [書き出し前後の比較](../sdk/portable-dsp/README.md#compare-mid-with-the-written-mono-wav)
 
 MCPで左右を測定し、指定したチャンネルを反転してモノラル化すると、補正前後の測定値と出力PCMを比較できる。Windowsで独立試験と4言語の掲載例を実行した。 [極性補正の例](../sdk/portable-dsp/README.md#verify-a-polarity-correction-before-mixing-to-mono)

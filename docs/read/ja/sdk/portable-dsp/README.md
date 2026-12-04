@@ -903,6 +903,34 @@ Peak                              0.25               0.125
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":3,"includeMidSidePeak":true,"includeMidSideRms":true}}
 ```
 
+<a id="find-the-first-frame-of-each-mid-and-side-peak"></a>
+#### MidとSideのピークが最初に現れるフレームを調べる
+
+ピーク付近の短い区間を開くときに、フレーム位置を使います。途中から検査するときも、ファイル先頭のフレームを0とします。正負にかかわらず、ゼロ以外の同じ大きさが複数あれば、最初のフレームを返します。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 480 3 --include-mid-side-peak-frames
+```
+
+```text
+File frame      Left      Right      Mid amplitude    Side amplitude
+   480          8192       8192          0.25              0
+   481         -8192      -8192         -0.25              0
+   482          4096      -4096          0                 0.125
+```
+
+```json
+{"midSidePeakFrames":{"midFrame":480,"sideFrame":482}}
+```
+
+位置だけを指定して取得できます。無音の成分の位置は null です。ステレオの空範囲は両方の位置が null、モノラル入力では結果全体が null になります。
+
+このリクエストをローカルJSONアダプターに送るか、同じ引数をMCPの検査ツールに渡します。
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":480,"frameCount":3,"includeMidSidePeakFrames":true}}
+```
+
 <a id="center-a-wav-around-zero"></a>
 ### WAVのDCオフセットを補正する
 

@@ -863,6 +863,33 @@ The following local JSON request asks for both peaks and RMS. Use the same argum
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":3,"includeMidSidePeak":true,"includeMidSideRms":true}}
 ```
 
+#### Find the first frame of each Mid and Side peak
+
+Read the frame positions when you need to open a short excerpt around a peak. Frame zero is the first frame of the file, including when the inspection starts later. Equal nonzero peaks of either sign report the earliest frame.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 480 3 --include-mid-side-peak-frames
+```
+
+```text
+File frame      Left      Right      Mid amplitude    Side amplitude
+   480          8192       8192          0.25              0
+   481         -8192      -8192         -0.25              0
+   482          4096      -4096          0                 0.125
+```
+
+```json
+{"midSidePeakFrames":{"midFrame":480,"sideFrame":482}}
+```
+
+The position option can be requested on its own. A silent component has a null position. Empty stereo ranges return two null positions, and mono input returns null for the entire result.
+
+Send this request to the local JSON adapter or use its arguments with the MCP inspection tool.
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":480,"frameCount":3,"includeMidSidePeakFrames":true}}
+```
+
 ### Center a WAV around zero
 
 Subtract each channel's mean to correct a constant DC offset in a mono or stereo PCM16 WAV. The command writes a new file with the original sample rate and frame count.

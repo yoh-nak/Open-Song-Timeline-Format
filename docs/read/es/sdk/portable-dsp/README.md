@@ -903,6 +903,34 @@ La siguiente solicitud JSON local pide los picos y el RMS. Usa los mismos argume
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":3,"includeMidSidePeak":true,"includeMidSideRms":true}}
 ```
 
+<a id="find-the-first-frame-of-each-mid-and-side-peak"></a>
+#### Encontrar la primera trama de cada pico de Mid y Side
+
+Consulta las posiciones para abrir un fragmento breve alrededor de un pico. La trama cero es la primera del archivo, incluso si la inspección comienza más adelante. Si varios picos no nulos tienen la misma magnitud, se devuelve la primera trama, con independencia del signo.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 480 3 --include-mid-side-peak-frames
+```
+
+```text
+File frame      Left      Right      Mid amplitude    Side amplitude
+   480          8192       8192          0.25              0
+   481         -8192      -8192         -0.25              0
+   482          4096      -4096          0                 0.125
+```
+
+```json
+{"midSidePeakFrames":{"midFrame":480,"sideFrame":482}}
+```
+
+La opción que devuelve las posiciones se puede solicitar por sí sola. La posición de un componente silencioso es null. Un intervalo estéreo vacío devuelve dos posiciones null. Para una entrada mono, el resultado completo es null.
+
+Envía esta solicitud al adaptador JSON local o usa sus argumentos con la herramienta de inspección MCP.
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":480,"frameCount":3,"includeMidSidePeakFrames":true}}
+```
+
 <a id="center-a-wav-around-zero"></a>
 ### Centrar un WAV en cero
 
