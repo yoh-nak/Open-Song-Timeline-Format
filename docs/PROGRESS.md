@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPで別々の入力・出力バッファーを扱う
+
+developのceb25228から、`GainSmoother` と `Delay` のチャンネル別処理に別出力のオーバーロードを追加した。独立した入力サンプルを維持し、同じチャンネルでの完全一致だけをインプレースとして許容する。部分重複、別チャンネルの入出力重複、出力同士の重複は処理前に拒否する。Windowsで、インプレースと別出力のサンプル一致、別出力とインプレースを混ぜたブロック、拒否後の再試行と遅延履歴を確認した。ライブラリの4テストとインストール済みライブラリを使う独立アプリが通過。ガイドを4言語で更新した。実プラグインホストと実時間性能は未検証で、正式リリースは保留。 [別出力の契約](../sdk/portable-dsp/README.md#write-to-separate-output-buffers)
+
 ## Portable DSPでチャンネル別の音声バッファーを処理
 
 developの2b5abe32から、`GainSmoother` と `Delay` は `process_planar` でチャンネルごとのFloat32配列を直接処理する。ゲイン変化と遅延の出力は、従来のインターリーブ処理とサンプル単位で一致した。途中でバッファー形式を切り替えても処理状態は維持される。nullチャンネル、範囲外のイベント、ディレイのチャンネル数不一致を拒否した後も音声と処理状態は維持された。Windowsでライブラリの4テストとインストール済みライブラリを使う独立C++アプリが通過した。前回のGitHub Actions実行47243500937ではUbuntu上の単体Portable DSPジョブが成功した。実プラグインホストと実時間性能は未検証で、正式リリースは保留。 [チャンネル別バッファーの使い方](../sdk/portable-dsp/README.md#process-separate-channel-buffers)

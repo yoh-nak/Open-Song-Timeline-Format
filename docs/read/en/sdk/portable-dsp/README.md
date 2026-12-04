@@ -195,6 +195,32 @@ Pass one writable Float32 array per channel. Each array holds the same number of
 
 Both the gain smoother and the delay share state across buffer layouts. Use the same channel order if you switch layouts between blocks. The delay also requires the channel count from prepare. The calls work in place without allocating or repacking the audio.
 
+## Write to separate output buffers
+
+```cpp
+#include <portable_dsp/gain.hpp>
+
+portable_dsp::GainSmoother smoother;
+const float dry[] = {1.0f, -1.0f};
+float wet[2]{};
+const float* inputs[] = {dry};
+float* outputs[] = {wet};
+const portable_dsp::GainRampEvent fade{0, 0.0f, 2};
+if (!smoother.process_planar(inputs, outputs, 2, 1, &fade, 1)) {
+    return 1;
+}
+// dry: {1.0, -1.0}; wet: {0.5, 0.0}
+```
+
+```mermaid
+flowchart LR
+    A["dry · 1 | −1"] --> B["process_planar"] --> C["wet · 0.5 | 0"]
+```
+
+Both the gain smoother and the delay accept one input array and one output array of channel pointers. Each channel pointer refers to a buffer of the requested frame count. The output can exactly match its own input, so one block can mix in-place and separate outputs. Other overlaps, including partially shared regions and aliases across channels, are rejected. Output channels must be disjoint.
+
+Keep pointer arrays and the event list separate from sample storage. Validation runs before any write or state change. Separate input samples remain intact, and the call allocates no memory. An empty block may use null pointer arrays.
+
 ## Compatibility and distribution
 
 The API is a source preview. Build the library with the consumer's compiler and runtime. The C++ ABI and floating-point results across toolchains are outside the preview guarantee. Rebuild consumers when the API changes and keep a commit identifier with any distributed build.

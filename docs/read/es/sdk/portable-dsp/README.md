@@ -204,6 +204,33 @@ Pase un búfer Float32 de escritura por canal. Todos deben contener la misma can
 
 El suavizador de ganancia y el retardo conservan su estado al cambiar la disposición de los búferes. Mantenga el orden de canales si cambia entre bloques. El retardo también requiere el número de canales usado al prepararlo. Las llamadas actúan sobre los búferes originales sin asignar memoria ni reorganizar el audio.
 
+<a id="write-to-separate-output-buffers"></a>
+## Escribir en búferes de salida separados
+
+```cpp
+#include <portable_dsp/gain.hpp>
+
+portable_dsp::GainSmoother smoother;
+const float dry[] = {1.0f, -1.0f};
+float wet[2]{};
+const float* inputs[] = {dry};
+float* outputs[] = {wet};
+const portable_dsp::GainRampEvent fade{0, 0.0f, 2};
+if (!smoother.process_planar(inputs, outputs, 2, 1, &fade, 1)) {
+    return 1;
+}
+// dry: {1.0, -1.0}; wet: {0.5, 0.0}
+```
+
+```mermaid
+flowchart LR
+    A["dry · 1 | −1"] --> B["process_planar"] --> C["wet · 0.5 | 0"]
+```
+
+El suavizador de ganancia y el retardo aceptan un arreglo de punteros de entrada por canal y otro de salida. Cada puntero se refiere a un búfer con la cantidad de tramas indicada. Una salida puede coincidir exactamente con su entrada del mismo canal, de modo que un bloque puede combinar procesamiento en el mismo búfer y salidas separadas. Se rechazan otros solapamientos, incluidas las regiones parcialmente compartidas y las coincidencias entre canales. Las salidas deben ser disjuntas.
+
+Mantenga los arreglos de punteros y la lista de eventos separados de la memoria de audio. La validación se realiza antes de escribir o actualizar el estado. Las muestras de entradas separadas se conservan y la llamada no reserva memoria. Un bloque vacío admite arreglos de punteros nulos.
+
 <a id="compatibility-and-distribution"></a>
 ## Compatibilidad y distribución
 

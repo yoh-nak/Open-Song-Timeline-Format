@@ -37,7 +37,11 @@ void scale(detail::InterleavedBlock block, std::size_t first, std::size_t frames
 
 void scale(detail::PlanarBlock block, std::size_t first, std::size_t frames, float gain) noexcept {
     for (std::size_t channel = 0; channel < block.channels; ++channel) {
-        apply_gain(block.buffers[channel] + first, frames, gain);
+        const auto* input = block.inputs[channel] + first;
+        auto* output = block.outputs[channel] + first;
+        for (std::size_t frame = 0; frame < frames; ++frame) {
+            output[frame] = input[frame] * gain;
+        }
     }
 }
 
@@ -147,8 +151,18 @@ bool GainSmoother::process(float* interleaved, std::size_t frames, std::size_t c
 
 bool GainSmoother::process_planar(float* const* channel_buffers, std::size_t frames, std::size_t channels,
                                   const GainRampEvent* events, std::size_t event_count) noexcept {
-    const detail::PlanarBlock block{channel_buffers, channels};
+    const detail::PlanarBlock block{channel_buffers, channel_buffers, channels};
     if (!valid_events(frames, channels, events, event_count) || !block.has_buffers(frames)) {
+        return false;
+    }
+    process_block(block, frames, events, event_count);
+    return true;
+}
+
+bool GainSmoother::process_planar(const float* const* inputs, float* const* outputs, std::size_t frames,
+                                  std::size_t channels, const GainRampEvent* events, std::size_t event_count) noexcept {
+    const detail::PlanarBlock block{inputs, outputs, channels};
+    if (!valid_events(frames, channels, events, event_count) || !block.valid_routes(frames)) {
         return false;
     }
     process_block(block, frames, events, event_count);

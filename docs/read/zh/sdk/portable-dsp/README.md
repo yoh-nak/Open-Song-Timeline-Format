@@ -204,6 +204,33 @@ flowchart LR
 
 增益平滑器和延迟在不同缓冲区布局之间共享处理状态。如果在块之间切换布局，请保持声道顺序一致。延迟的声道数还必须与准备时的设置相同。处理会在原缓冲区中完成，无需分配内存或重新排列音频。
 
+<a id="write-to-separate-output-buffers"></a>
+## 写入独立输出缓冲区
+
+```cpp
+#include <portable_dsp/gain.hpp>
+
+portable_dsp::GainSmoother smoother;
+const float dry[] = {1.0f, -1.0f};
+float wet[2]{};
+const float* inputs[] = {dry};
+float* outputs[] = {wet};
+const portable_dsp::GainRampEvent fade{0, 0.0f, 2};
+if (!smoother.process_planar(inputs, outputs, 2, 1, &fade, 1)) {
+    return 1;
+}
+// dry: {1.0, -1.0}; wet: {0.5, 0.0}
+```
+
+```mermaid
+flowchart LR
+    A["dry · 1 | −1"] --> B["process_planar"] --> C["wet · 0.5 | 0"]
+```
+
+增益平滑器和延迟均接受一组输入声道指针和一组输出声道指针。每个指针指向包含指定帧数的缓冲区。同一声道的输出可以与其输入完全相同，因此一个块可以混合原地处理与独立输出。其他重叠会被拒绝，包括部分重叠和跨声道重叠。各输出声道必须互不重叠。
+
+请将指针数组和事件列表与音频采样内存分开。写入或改变处理状态之前会执行验证。独立输入的采样值保持不变，处理时不分配内存。空块可以使用空的指针数组。
+
 <a id="compatibility-and-distribution"></a>
 ## 兼容性与分发
 

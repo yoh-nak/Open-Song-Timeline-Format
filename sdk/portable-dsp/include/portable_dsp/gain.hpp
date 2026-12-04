@@ -59,6 +59,14 @@ public:
     bool process_planar(float* const* channel_buffers, std::size_t frames, std::size_t channels,
                         const GainRampEvent* events, std::size_t event_count) noexcept;
 
+    // Separate channel input and output arrays. Each buffer holds frames
+    // samples. Outputs must not overlap each other. An output may exactly
+    // match its own input. All other input/output overlaps are rejected before
+    // writing or advancing state. Pointer arrays must stay valid and separate
+    // from sample storage. Empty blocks permit null arrays.
+    bool process_planar(const float* const* inputs, float* const* outputs, std::size_t frames,
+                        std::size_t channels, const GainRampEvent* events, std::size_t event_count) noexcept;
+
 private:
     friend class GainTimeline;
 

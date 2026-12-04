@@ -6,7 +6,6 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
-#include <utility>
 
 namespace portable_dsp {
 
@@ -40,8 +39,18 @@ bool Delay::process(float* interleaved, std::size_t frames) noexcept {
 }
 
 bool Delay::process_planar(float* const* channel_buffers, std::size_t frames, std::size_t channels) noexcept {
-    const detail::PlanarBlock block{channel_buffers, channels};
+    const detail::PlanarBlock block{channel_buffers, channel_buffers, channels};
     if (history_.empty() || frames > max_block_frames_ || channels != channels_ || !block.has_buffers(frames)) {
+        return false;
+    }
+    process_block(block, frames);
+    return true;
+}
+
+bool Delay::process_planar(const float* const* inputs, float* const* outputs,
+                           std::size_t frames, std::size_t channels) noexcept {
+    const detail::PlanarBlock block{inputs, outputs, channels};
+    if (history_.empty() || frames > max_block_frames_ || channels != channels_ || !block.valid_routes(frames)) {
         return false;
     }
     process_block(block, frames);
@@ -52,8 +61,9 @@ template <typename Block>
 void Delay::process_block(Block block, std::size_t frames) noexcept {
     for (std::size_t frame = 0; frame < frames; ++frame) {
         for (std::size_t channel = 0; channel < channels_; ++channel) {
-            auto& sample = block.sample(frame, channel);
-            std::swap(sample, history_[cursor_ + channel]);
+            const auto input = block.input(frame, channel);
+            block.sample(frame, channel) = history_[cursor_ + channel];
+            history_[cursor_ + channel] = input;
         }
         cursor_ += channels_;
         if (cursor_ == history_.size()) {

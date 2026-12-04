@@ -59,5 +59,14 @@ int main() {
         left != std::array<float, 2>{0.5f, 0.25f} || right != std::array<float, 2>{-0.5f, -0.25f}) {
         return 9;
     }
+    const std::array<const float*, 2> input{left.data(), right.data()};
+    std::array<float, 2> out_left{};
+    std::array<float, 2> out_right{};
+    const std::array<float*, 2> output{out_left.data(), out_right.data()};
+    if (!smoother.reset(0.5f) || !smoother.process_planar(input.data(), output.data(), 2, 2, nullptr, 0) ||
+        out_left != std::array<float, 2>{.25f, .125f} || out_right != std::array<float, 2>{-.25f, -.125f} ||
+        left != std::array<float, 2>{.5f, .25f} || right != std::array<float, 2>{-.5f, -.25f}) {
+        return 10;
+    }
     return 0;
 }

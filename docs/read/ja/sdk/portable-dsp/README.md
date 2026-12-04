@@ -204,6 +204,33 @@ flowchart LR
 
 スムーサーとディレイは、バッファーの並べ方を切り替えても処理状態を引き継ぎます。ブロック間で並べ方を切り替える場合は、チャンネルの順番をそろえてください。ディレイのチャンネル数は準備時の設定と一致させます。音声の並べ替えやメモリの確保を行わず、渡された配列の上で処理します。
 
+<a id="write-to-separate-output-buffers"></a>
+## 別の出力バッファーに書き込む
+
+```cpp
+#include <portable_dsp/gain.hpp>
+
+portable_dsp::GainSmoother smoother;
+const float dry[] = {1.0f, -1.0f};
+float wet[2]{};
+const float* inputs[] = {dry};
+float* outputs[] = {wet};
+const portable_dsp::GainRampEvent fade{0, 0.0f, 2};
+if (!smoother.process_planar(inputs, outputs, 2, 1, &fade, 1)) {
+    return 1;
+}
+// dry: {1.0, -1.0}; wet: {0.5, 0.0}
+```
+
+```mermaid
+flowchart LR
+    A["dry · 1 | −1"] --> B["process_planar"] --> C["wet · 0.5 | 0"]
+```
+
+ゲインスムーサーとディレイの両方に、入力用と出力用のチャンネルポインタ配列を渡せます。各ポインタは指定したフレーム数のバッファーを参照します。同じチャンネルの入出力は同じバッファーでもよく、1ブロック内でインプレース処理と別出力を混在させられます。入出力の一部だけが重なる場合や、別チャンネルを参照する場合は拒否します。出力チャンネル同士は互いに重ならないようにしてください。
+
+ポインタ配列やイベント列は音声データと別の領域に置きます。書き込みや処理状態の更新の前に入力を検査します。出力と分かれた入力サンプルは変更せず、処理中にメモリを割り当てません。空のブロックではポインタ配列をnullにできます。
+
 <a id="compatibility-and-distribution"></a>
 ## 互換性と配布
 
