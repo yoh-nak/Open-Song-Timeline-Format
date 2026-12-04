@@ -6,7 +6,7 @@
 
 developのd373ee51から、MCPで検査・ゲイン処理・再検査とつなぐ例を4言語ガイドに追加した。入力WAVには端点のサンプルが1個、出力には3個あり、処理時にクリップしたのは2個だった。16,384のサンプルはこのゲインで正側の端点32,767にちょうど達する。Windowsの独立MCP試験と各言語の掲載例を実行し、出力PCM、件数と原本の保持を照合した。 [ゲイン処理前後の検査](../sdk/portable-dsp/README.md#inspect-before-and-after-applying-gain)
 
-端点検査を含むd373ee51のUbuntu CIは通過した。次は連携試験のUbuntu CIを確認し、`wav_gain.cpp` でステレオの左右が同じ・逆極性・無相関の場合を調べる検査項目を設計する。片側が無音の場合と空範囲の結果も定義する。外部AIクライアントは未検証。正式リリースは保留。 [端点検査のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47290651368/job/144897969675)
+連携試験を含むdevelopのff87d287でUbuntu CIが通過した。次は `sdk/portable-dsp/examples/standalone/wav_gain.cpp` に、左右の同時刻のサンプルを比較する検査を追加する。正規化内積の参照値として、同一波形・逆極性・内積がゼロの組み合わせ・片側無音・空範囲を `artifacts/wav-stereo-similarity-reference-03yu1ryl/reference.json` に用意した。片側無音と空範囲では比を計算できないため、参照値は `null` とした。外部AIクライアントは未検証。正式リリースは保留。 [連携試験のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47291002192/job/144899122343)
 
 ## WAVでPCM16の端点に達したサンプルを数える
 
