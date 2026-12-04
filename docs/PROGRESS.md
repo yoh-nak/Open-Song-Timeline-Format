@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 全体のDCを除去した後に残る区間の偏りを確認する
+
+developの390e8896から、WAV全体のDC除去と対応区間の比較をMCPでつなぐ例を追加した。Windowsでは左右の全体平均がゼロになり、最初の2区間に反対符号の偏りが残った。最後の1フレームは両チャンネルともゼロになった。独立MCP試験で補正後のPCMと両ファイルの保持を照合し、4言語の掲載例を実行した。 [4言語ガイド](../sdk/portable-dsp/README.md#check-local-bias-after-removing-the-whole-file-offset)
+
+次はDC除去の連携試験をUbuntuで確認し、`sdk/portable-dsp/examples/standalone/wav_preview.py` でPCM16端点の件数を加工前後で区間・チャンネル別に比較する。正負の差分と短い最終区間の参照を `artifacts/wav-pcm16-window-comparison-reference-6ovw2dqn/reference.json` に用意した。正式リリースは保留。
+
 ## 対応する区間ごとのDCオフセットを比較する
 
 developの5ea180edから、加工前後の比較に区間・チャンネル別のDCオフセットと符号付き差分を追加した。スタンドアロンの比較JSON、ローカルJSONとstdio MCPで取得できる。Windowsで途中開始、短い最終区間、PCM16端点間の差分 `±65535/32768` が独立参照に一致した。独立CTest 2件、MCP試験、4言語の掲載例も通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-dc-offset-across-aligned-windows)

@@ -369,6 +369,35 @@ python examples/standalone/wav_preview.py before.json dc-delta.json --compare af
 {"beforeDcOffsetLinear":[0.25,-0.125],"afterDcOffsetLinear":[0,0],"dcOffsetDeltaLinear":[-0.25,0.125]}
 ```
 
+<a id="check-local-bias-after-removing-the-whole-file-offset"></a>
+#### 全体のDCを除去した後に残る区間の偏りを確認する
+
+ローカルMCPの音声フォルダーに、この5フレームのステレオWAVを作ります。最初と次の区間には異なるDCオフセットがあります。WAV全体のDCを除去し、元のWAVと処理後のWAVを対応する区間ごとに比較します。
+
+```python
+import struct
+import wave
+
+with wave.open("changing-offset.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<10h", 9216, -3072, 7168, -5120, 17408, -7168, 15360, -9216, 12288, -6144))
+```
+
+```json
+{"name":"portable_dsp_wav_remove_dc_offset","arguments":{"source":"changing-offset.wav","destination":"centered.wav"}}
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"changing-offset.wav","after":"centered.wav","framesPerWindow":2,"includeWindowDcOffset":true}}
+```
+
+```text
+File frames    Before DC (Left, Right)    After DC (Left, Right)
+0–1              0.25,  -0.125             -0.125,  0.0625
+2–3              0.5,   -0.25               0.125, -0.0625
+4                0.375, -0.1875             0,      0
+Whole WAV        0.375, -0.1875             0,      0
+```
+
+ファイル全体の平均は左右ともゼロになります。最初の2区間には符号が反対の偏りが残ります。最後の1フレームの区間では、値がちょうどゼロになります。
+
 <a id="extract-a-pcm-frame-range-to-a-new-wav"></a>
 ### PCMの指定範囲を新しいWAVに切り出す
 

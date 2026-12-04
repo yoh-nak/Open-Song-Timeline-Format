@@ -354,6 +354,34 @@ python examples/standalone/wav_preview.py before.json dc-delta.json --compare af
 {"beforeDcOffsetLinear":[0.25,-0.125],"afterDcOffsetLinear":[0,0],"dcOffsetDeltaLinear":[-0.25,0.125]}
 ```
 
+#### Check local bias after removing the whole-file offset
+
+Create this five-frame stereo WAV in the local MCP audio directory. Its first and second windows have different DC offsets. Apply DC removal to the entire WAV, then compare the original and the returned WAV in aligned windows.
+
+```python
+import struct
+import wave
+
+with wave.open("changing-offset.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<10h", 9216, -3072, 7168, -5120, 17408, -7168, 15360, -9216, 12288, -6144))
+```
+
+```json
+{"name":"portable_dsp_wav_remove_dc_offset","arguments":{"source":"changing-offset.wav","destination":"centered.wav"}}
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"changing-offset.wav","after":"centered.wav","framesPerWindow":2,"includeWindowDcOffset":true}}
+```
+
+```text
+File frames    Before DC (Left, Right)    After DC (Left, Right)
+0–1              0.25,  -0.125             -0.125,  0.0625
+2–3              0.5,   -0.25               0.125, -0.0625
+4                0.375, -0.1875             0,      0
+Whole WAV        0.375, -0.1875             0,      0
+```
+
+The whole-file mean reaches zero in both channels. In the first two windows, the remaining offsets have opposite signs. The last window contains one frame and is centered exactly.
+
 ### Extract a PCM frame range to a new WAV
 
 The standalone command copies the selected PCM16 frames to a new mono or stereo WAV with the same sample rate and channel order. It copies sample bytes directly and writes a standard PCM header. Ancillary chunks are omitted.

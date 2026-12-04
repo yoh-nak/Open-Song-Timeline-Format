@@ -506,6 +506,9 @@ async def check_protocol(executable, directory):
         await check_gain_window_limits(process, directory, inspection, gain_tool)
         await check_gain_window_rms(process, directory, gain_tool, compare_tool)
         await check_window_dc_comparison(process, directory, compare_tool)
+        await check_dc_removal_residual_windows(
+            process, directory, tools["portable_dsp_wav_remove_dc_offset"], compare_tool,
+        )
         await check_trim(process, directory, tools["portable_dsp_wav_trim"], inspection)
         await check_trim_and_fade(process, directory, tools["portable_dsp_wav_trim"], fade)
         mono_names = await check_channel_selection(process, directory, tools["portable_dsp_wav_select_channel"], source)
@@ -1535,6 +1538,44 @@ async def check_window_dc_comparison(process, directory, comparison):
     first.update({"afterDcOffsetLinear": [32767 / 32768, -1], "dcOffsetDeltaLinear": [2, -2]})
     assert not validator.is_valid(report)
     assert all((directory / path).read_bytes() == originals[name] for name, path in inputs.items())
+
+
+async def check_dc_removal_residual_windows(process, directory, removal, comparison):
+    source = directory / "changing-offset.wav"
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(struct.pack("<10h", 9216, -3072, 7168, -5120, 17408, -7168, 15360, -9216, 12288, -6144))
+    original = source.read_bytes()
+    centered = await exchange(process, "tools/call", {
+        "name": removal["name"], "arguments": {"source": source.name, "destination": "centered.wav"},
+    }, 122)
+    assert not centered.get("isError")
+    output = centered["structuredContent"]
+    Draft202012Validator(removal["outputSchema"]).validate(output)
+    assert output["audioResult"]["sourceDcOffsetLinear"] == [0.375, -0.1875]
+    assert output["audioResult"]["outputDcOffsetLinear"] == [0, 0]
+    assert output["audioResult"]["clippedSamples"] == 0
+    output_path = directory / output["artifact"]["name"]
+    output_bytes = output_path.read_bytes()
+    with wave.open(str(output_path), "rb") as audio:
+        assert audio.getparams()[:4] == (2, 2, 48000, 5)
+        assert audio.readframes(5) == struct.pack("<10h", -3072, 3072, -5120, 1024, 5120, -1024, 3072, -3072, 0, 0)
+
+    compared = await exchange(process, "tools/call", {
+        "name": comparison["name"],
+        "arguments": {
+            "before": source.name, "after": output_path.name, "framesPerWindow": 2, "includeWindowDcOffset": True,
+        },
+    }, 123)
+    assert not compared.get("isError")
+    report = compared["structuredContent"]
+    Draft202012Validator(comparison["outputSchema"]).validate(report)
+    windows = report["windows"]
+    assert [(w["startFrame"], w["frames"]) for w in windows] == [(0, 2), (2, 2), (4, 1)]
+    assert [w["beforeDcOffsetLinear"] for w in windows] == [[0.25, -0.125], [0.5, -0.25], [0.375, -0.1875]]
+    assert [w["afterDcOffsetLinear"] for w in windows] == [[-0.125, 0.0625], [0.125, -0.0625], [0, 0]]
+    assert [w["dcOffsetDeltaLinear"] for w in windows] == [[-0.375, 0.1875]] * 3
+    assert source.read_bytes() == original and output_path.read_bytes() == output_bytes
 
 
 if __name__ == "__main__":

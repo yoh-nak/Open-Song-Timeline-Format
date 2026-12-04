@@ -369,6 +369,35 @@ python examples/standalone/wav_preview.py before.json dc-delta.json --compare af
 {"beforeDcOffsetLinear":[0.25,-0.125],"afterDcOffsetLinear":[0,0],"dcOffsetDeltaLinear":[-0.25,0.125]}
 ```
 
+<a id="check-local-bias-after-removing-the-whole-file-offset"></a>
+#### Comprobar el sesgo local tras eliminar el desplazamiento de todo el archivo
+
+Crea este WAV estéreo de cinco tramas en la carpeta de audio de MCP local. Las dos primeras ventanas tienen desplazamientos de continua diferentes. Elimina el desplazamiento de todo el WAV y compara el original y el WAV devuelto en ventanas alineadas.
+
+```python
+import struct
+import wave
+
+with wave.open("changing-offset.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<10h", 9216, -3072, 7168, -5120, 17408, -7168, 15360, -9216, 12288, -6144))
+```
+
+```json
+{"name":"portable_dsp_wav_remove_dc_offset","arguments":{"source":"changing-offset.wav","destination":"centered.wav"}}
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"changing-offset.wav","after":"centered.wav","framesPerWindow":2,"includeWindowDcOffset":true}}
+```
+
+```text
+File frames    Before DC (Left, Right)    After DC (Left, Right)
+0–1              0.25,  -0.125             -0.125,  0.0625
+2–3              0.5,   -0.25               0.125, -0.0625
+4                0.375, -0.1875             0,      0
+Whole WAV        0.375, -0.1875             0,      0
+```
+
+La media de todo el archivo llega a cero en ambos canales. En las dos primeras ventanas quedan desplazamientos de signo opuesto. La última ventana contiene una trama y queda centrada exactamente.
+
 <a id="extract-a-pcm-frame-range-to-a-new-wav"></a>
 ### Extraer un intervalo PCM a un WAV nuevo
 

@@ -447,6 +447,8 @@ MCPで左右を測定し、指定したチャンネルを反転してモノラ�
 
 加工前後の区間比較では、チャンネル別DCオフセットと符号付き差分も取得できる。Windowsで端点間の差分、短い区間、RMSとの併用を照合した。 [区間別DCオフセット比較](../sdk/portable-dsp/README.md#compare-dc-offset-across-aligned-windows)
 
+WAV全体のDC除去を区間別比較につなぐMCP例では、全体平均がゼロになっても局所的な偏りが残る場合を確認できる。Windowsで独立MCP試験と4言語の掲載例が通過した。 [全体のDCを除去した後の比較](../sdk/portable-dsp/README.md#check-local-bias-after-removing-the-whole-file-offset)
+
 MCPのゲイン処理と区間別RMS比較をつなぐ例では、途中からの2・2・1フレームの区間を比較する。Windowsで4言語の掲載例と、出力PCMおよびファイル保持を照合する独立試験が通過した。 [ゲイン処理後の指定範囲の比較](../sdk/portable-dsp/README.md#compare-a-selected-range-after-applying-gain)
 
 独立CLIは指定範囲のPCM16を新規WAVに切り出せる。Windowsで独立した参照WAVとのバイト一致、空範囲、上書きの拒否を確認した。 [PCM16の切り出し](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)

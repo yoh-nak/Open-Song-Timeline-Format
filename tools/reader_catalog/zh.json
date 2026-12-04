@@ -1,4 +1,7 @@
 {
+  "Check local bias after removing the whole-file offset": "检查去除全文件直流偏移后的局部偏移",
+  "Create this five-frame stereo WAV in the local MCP audio directory. Its first and second windows have different DC offsets. Apply DC removal to the entire WAV, then compare the original and the returned WAV in aligned windows.": "在本地 MCP 音频目录中创建这个五帧立体声 WAV。前两个窗口的直流偏移不同。先去除整个 WAV 的直流偏移，再按对齐的窗口比较原始 WAV 和返回的 WAV。",
+  "The whole-file mean reaches zero in both channels. In the first two windows, the remaining offsets have opposite signs. The last window contains one frame and is centered exactly.": "整个文件的左右声道均值都变为零。前两个窗口仍有方向相反的偏移。最后一个窗口只有一帧，数值恰好为零。",
   "Compare DC offset across aligned windows": "比较对齐窗口的直流偏移",
   "Compare the signed mean amplitude of each channel before and after processing over the same source frames. Both WAVs must have the same sample rate and channel count. The values in each window follow file channel order.": "在相同源帧内比较各声道处理前后的带符号平均振幅。两个 WAV 的采样率和声道数必须一致。每个窗口的数值按文件内的声道顺序排列。",
   "The difference is the processed offset minus the original offset. A change from −32768 to 32767 gives a linear difference of 65535/32768. A short final window uses its actual frame count.": "差值为处理后的偏移减去原始偏移。由 −32768 变为 32767 时，线性差值为 65535/32768。较短的最后一个窗口按实际帧数计算。",

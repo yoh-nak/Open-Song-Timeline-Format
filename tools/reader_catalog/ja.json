@@ -1,4 +1,7 @@
 {
+  "Check local bias after removing the whole-file offset": "全体のDCを除去した後に残る区間の偏りを確認する",
+  "Create this five-frame stereo WAV in the local MCP audio directory. Its first and second windows have different DC offsets. Apply DC removal to the entire WAV, then compare the original and the returned WAV in aligned windows.": "ローカルMCPの音声フォルダーに、この5フレームのステレオWAVを作ります。最初と次の区間には異なるDCオフセットがあります。WAV全体のDCを除去し、元のWAVと処理後のWAVを対応する区間ごとに比較します。",
+  "The whole-file mean reaches zero in both channels. In the first two windows, the remaining offsets have opposite signs. The last window contains one frame and is centered exactly.": "ファイル全体の平均は左右ともゼロになります。最初の2区間には符号が反対の偏りが残ります。最後の1フレームの区間では、値がちょうどゼロになります。",
   "Compare DC offset across aligned windows": "対応する区間ごとのDCオフセットを比較する",
   "Compare the signed mean amplitude of each channel before and after processing over the same source frames. Both WAVs must have the same sample rate and channel count. The values in each window follow file channel order.": "同じフレーム範囲で、加工前後の各チャンネルの符号付き平均振幅を比較します。両WAVのサンプルレートとチャンネル数をそろえます。各区間の値はファイルのチャンネル順です。",
   "The difference is the processed offset minus the original offset. A change from −32768 to 32767 gives a linear difference of 65535/32768. A short final window uses its actual frame count.": "差分は加工後のオフセットから加工前のオフセットを引いた値です。−32768から32767への変化は、線形振幅の差分で65535/32768になります。最後の区間が短ければ、実際のフレーム数で計算します。",
