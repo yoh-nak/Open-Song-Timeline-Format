@@ -352,7 +352,7 @@ async def check_protocol(executable, directory):
         assert "includeMidSidePeakFrames" not in compare_tool["inputSchema"]["properties"]
         assert "includeMidSideWindowPeaks" not in compare_tool["inputSchema"]["properties"]
         assert "includeMidSideWindowRms" not in compare_tool["inputSchema"]["properties"]
-        assert "includeStereoWindowSimilarity" not in compare_tool["inputSchema"]["properties"]
+        assert compare_tool["inputSchema"]["properties"]["includeStereoWindowSimilarity"]["default"] is False
         assert compare_tool["inputSchema"]["properties"]["includeWindowDcOffset"]["default"] is False
         assert compare_tool["inputSchema"]["properties"]["includeWindowRms"]["default"] is False
         assert compare_tool["inputSchema"]["properties"]["includeWindowPcm16Limits"]["default"] is False
@@ -508,6 +508,7 @@ async def check_protocol(executable, directory):
         await check_window_dc_comparison(process, directory, compare_tool)
         await check_window_endpoint_comparison(process, directory, compare_tool)
         await check_window_peak_frame_comparison(process, directory, compare_tool, extraction)
+        await check_stereo_window_similarity_comparison(process, directory, compare_tool)
         await check_dc_removal_residual_windows(
             process, directory, tools["portable_dsp_wav_remove_dc_offset"], compare_tool,
         )
@@ -1637,6 +1638,36 @@ async def check_paired_peak_excerpts(process, directory, extraction, inputs, win
         with wave.open(str(directory / result["artifact"]["name"]), "rb") as audio:
             assert audio.getparams()[:4] == (2, 2, 48000, 3)
             assert audio.readframes(3) == struct.pack("<6h", *pcm)
+
+
+async def check_stereo_window_similarity_comparison(process, directory, comparison):
+    before = [(4096, 4096), (4096, 4096), (4096, 0), (0, 4096), (4096, 0)]
+    after = [(4096, -4096), (4096, -4096), (4096, 4096), (4096, 4096), (4096, 4096)]
+    inputs = {}
+    for side, frames in (("before", before), ("after", after)):
+        path = directory / f"stereo-similarity-{side}.wav"
+        with wave.open(str(path), "wb") as audio:
+            audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+            audio.writeframes(bytes(8) + b"".join(struct.pack("<hh", *frame) for frame in frames))
+        inputs[side] = path.name
+    originals = {name: (directory / name).read_bytes() for name in inputs.values()}
+    args = inputs | {"startFrame": 2, "frameCount": 5, "framesPerWindow": 2, "includeStereoWindowSimilarity": True}
+    reply = await exchange(process, "tools/call", {"name": comparison["name"], "arguments": args}, 130)
+    assert not reply.get("isError")
+    report = reply["structuredContent"]
+    validator = Draft202012Validator(comparison["outputSchema"])
+    validator.validate(report)
+    windows = report["windows"]
+    assert [(w["startFrame"], w["frames"]) for w in windows] == [(2, 2), (4, 2), (6, 1)]
+    assert [w["beforeStereoSimilarity"] for w in windows] == [1, 0, None]
+    assert [w["afterStereoSimilarity"] for w in windows] == [-1, 1, 1]
+    assert [w["stereoSimilarityDelta"] for w in windows] == [-2, 1, None]
+    windows[0]["stereoSimilarityDelta"] = -2.01
+    assert not validator.is_valid(report)
+    windows[0]["stereoSimilarityDelta"] = -2
+    del windows[-1]["beforeStereoSimilarity"]
+    assert not validator.is_valid(report)
+    assert all((directory / name).read_bytes() == data for name, data in originals.items())
 
 
 async def check_dc_removal_residual_windows(process, directory, removal, comparison):

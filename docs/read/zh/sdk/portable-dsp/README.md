@@ -339,6 +339,47 @@ Source frames    Before RMS (Left, Right)   After RMS (Left, Right)
 
 最后一个窗口仅有一帧。两个声道在该窗口中的 RMS 变化均为 −0.015625。
 
+<a id="compare-stereo-similarity-across-aligned-windows"></a>
+### 比较对齐窗口中的立体声相似度
+
+比较两个 WAV 的同一帧范围内左右声道的归一化点积。1 表示波形等比例且极性相同，−1 表示极性相反，0 表示点积为零。
+
+```python
+import struct
+import wave
+
+before = [(4096, 4096), (4096, 4096), (4096, 0), (0, 4096), (4096, 0)]
+after = [(4096, -4096), (4096, -4096), (4096, 4096), (4096, 4096), (4096, 4096)]
+for name, frames in (("stereo-before.wav", before), ("stereo-after.wav", after)):
+    with open(name, "xb") as file, wave.open(file, "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(bytes(8) + b"".join(struct.pack("<hh", *frame) for frame in frames))
+```
+
+在本地 JSON 或 MCP 比较请求中启用 includeStereoWindowSimilarity。若先保存检查报告，请在检查两个 WAV 及比较 JSON 报告时都启用窗口立体声相似度选项。
+
+```json
+{"method":"compare","arguments":{"before":"stereo-before.wav","after":"stereo-after.wav","startFrame":2,"frameCount":5,"framesPerWindow":2,"includeStereoWindowSimilarity":true}}
+```
+
+```json
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"stereo-before.wav","after":"stereo-after.wav","startFrame":2,"frameCount":5,"framesPerWindow":2,"includeStereoWindowSimilarity":true}}
+```
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect stereo-before.wav 2 5 --frames-per-window 2 --include-stereo-window-similarity > before.json
+./example-build/portable_dsp_wav_gain --inspect stereo-after.wav 2 5 --frames-per-window 2 --include-stereo-window-similarity > after.json
+python examples/standalone/wav_preview.py before.json stereo-delta.json --compare after.json --format json --include-stereo-window-similarity
+```
+
+| 文件帧 | beforeStereoSimilarity | afterStereoSimilarity | stereoSimilarityDelta |
+| --- | --- | --- | --- |
+| 2–3 | 1 | −1 | −2 |
+| 4–5 | 0 | 1 | 1 |
+| 6 | `null` | 1 | `null` |
+
+差值为处理后数值减去处理前数值，范围为 −2 到 2。单声道窗口或任一声道静音的立体声窗口，其相似度为 null。任一数值为 null 时，差值也为 null。
+
 <a id="compare-peak-frame-positions-across-aligned-windows"></a>
 ### 比较对齐窗口中的峰值帧位置
 

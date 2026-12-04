@@ -325,6 +325,46 @@ Source frames    Before RMS (Left, Right)   After RMS (Left, Right)
 
 The last window contains just one frame. Both channels have an RMS change of −0.015625 in that window.
 
+### Compare stereo similarity across aligned windows
+
+Compare the normalized dot product of the left and right channels over the same source frames in two WAVs. A value of 1 means the waveforms are proportional with the same polarity. A value of −1 means opposite polarity, and 0 means their dot product is zero.
+
+```python
+import struct
+import wave
+
+before = [(4096, 4096), (4096, 4096), (4096, 0), (0, 4096), (4096, 0)]
+after = [(4096, -4096), (4096, -4096), (4096, 4096), (4096, 4096), (4096, 4096)]
+for name, frames in (("stereo-before.wav", before), ("stereo-after.wav", after)):
+    with open(name, "xb") as file, wave.open(file, "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(bytes(8) + b"".join(struct.pack("<hh", *frame) for frame in frames))
+```
+
+Enable includeStereoWindowSimilarity in the local JSON or MCP comparison request. For saved inspection reports, enable the stereo window option both when inspecting the WAVs and when comparing the JSON reports.
+
+```json
+{"method":"compare","arguments":{"before":"stereo-before.wav","after":"stereo-after.wav","startFrame":2,"frameCount":5,"framesPerWindow":2,"includeStereoWindowSimilarity":true}}
+```
+
+```json
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"stereo-before.wav","after":"stereo-after.wav","startFrame":2,"frameCount":5,"framesPerWindow":2,"includeStereoWindowSimilarity":true}}
+```
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect stereo-before.wav 2 5 --frames-per-window 2 --include-stereo-window-similarity > before.json
+./example-build/portable_dsp_wav_gain --inspect stereo-after.wav 2 5 --frames-per-window 2 --include-stereo-window-similarity > after.json
+python examples/standalone/wav_preview.py before.json stereo-delta.json --compare after.json --format json --include-stereo-window-similarity
+```
+
+| File frames | beforeStereoSimilarity | afterStereoSimilarity | stereoSimilarityDelta |
+| --- | --- | --- | --- |
+| 2–3 | 1 | −1 | −2 |
+| 4–5 | 0 | 1 | 1 |
+| 6 | `null` | 1 | `null` |
+
+The difference is the after value minus the before value and ranges from −2 to 2. A mono window or a stereo window with a silent channel has a null similarity. If either value is null, the difference is also null.
+
 ### Compare peak frame positions across aligned windows
 
 Use the same frame range and window size for both WAVs to see whether a channel's loudest sample moved. The first sample with the largest absolute amplitude wins a tie. Positions are zero-based frame numbers from the beginning of each WAV.

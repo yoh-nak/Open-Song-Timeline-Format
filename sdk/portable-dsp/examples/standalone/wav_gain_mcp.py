@@ -103,6 +103,17 @@ def output_schema(method, version, channels, max_windows=None, *, input_properti
             window.setdefault("dependentRequired", {}).update({
                 name: [key for key in frame_properties if key != name] for name in frame_properties
             })
+        if "includeStereoWindowSimilarity" in input_properties:
+            similarity = {"type": ["number", "null"], "minimum": -1, "maximum": 1}
+            similarity_properties = {
+                "beforeStereoSimilarity": similarity,
+                "afterStereoSimilarity": similarity,
+                "stereoSimilarityDelta": similarity | {"minimum": -2, "maximum": 2},
+            }
+            window["properties"].update(similarity_properties)
+            window.setdefault("dependentRequired", {}).update({
+                name: [key for key in similarity_properties if key != name] for name in similarity_properties
+            })
         return schema
     if method == "inspect":
         amplitude = {"type": "number", "minimum": 0, "maximum": 1}

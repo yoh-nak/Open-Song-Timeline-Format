@@ -339,6 +339,47 @@ Source frames    Before RMS (Left, Right)   After RMS (Left, Right)
 
 最後の区間は1フレームです。その区間で両チャンネルのRMS差分は−0.015625です。
 
+<a id="compare-stereo-similarity-across-aligned-windows"></a>
+### 対応する区間ごとに左右チャンネルの類似度を比較する
+
+2つのWAVの同じフレーム範囲で、左右チャンネルの正規化内積を比較します。1は波形が同じ極性で比例していること、−1は逆極性で比例していること、0は内積がゼロであることを表します。
+
+```python
+import struct
+import wave
+
+before = [(4096, 4096), (4096, 4096), (4096, 0), (0, 4096), (4096, 0)]
+after = [(4096, -4096), (4096, -4096), (4096, 4096), (4096, 4096), (4096, 4096)]
+for name, frames in (("stereo-before.wav", before), ("stereo-after.wav", after)):
+    with open(name, "xb") as file, wave.open(file, "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(bytes(8) + b"".join(struct.pack("<hh", *frame) for frame in frames))
+```
+
+ローカルJSONまたはMCPの比較リクエストで includeStereoWindowSimilarity を有効にします。検査結果をファイルに保存して比較する場合は、両方のWAVの検査時とJSONの比較時に区間別のステレオ類似度を有効にします。
+
+```json
+{"method":"compare","arguments":{"before":"stereo-before.wav","after":"stereo-after.wav","startFrame":2,"frameCount":5,"framesPerWindow":2,"includeStereoWindowSimilarity":true}}
+```
+
+```json
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"stereo-before.wav","after":"stereo-after.wav","startFrame":2,"frameCount":5,"framesPerWindow":2,"includeStereoWindowSimilarity":true}}
+```
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect stereo-before.wav 2 5 --frames-per-window 2 --include-stereo-window-similarity > before.json
+./example-build/portable_dsp_wav_gain --inspect stereo-after.wav 2 5 --frames-per-window 2 --include-stereo-window-similarity > after.json
+python examples/standalone/wav_preview.py before.json stereo-delta.json --compare after.json --format json --include-stereo-window-similarity
+```
+
+| ファイル内のフレーム | beforeStereoSimilarity | afterStereoSimilarity | stereoSimilarityDelta |
+| --- | --- | --- | --- |
+| 2–3 | 1 | −1 | −2 |
+| 4–5 | 0 | 1 | 1 |
+| 6 | `null` | 1 | `null` |
+
+差分は加工後の値から加工前の値を引いたもので、範囲は−2から2です。モノラルや、片側が無音のステレオ区間では類似度は null になります。前後のどちらかが null なら差分も null です。
+
 <a id="compare-peak-frame-positions-across-aligned-windows"></a>
 ### 対応する区間ごとにピーク位置を比較する
 

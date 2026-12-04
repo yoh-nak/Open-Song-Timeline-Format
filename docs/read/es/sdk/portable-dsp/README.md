@@ -339,6 +339,47 @@ Source frames    Before RMS (Left, Right)   After RMS (Left, Right)
 
 La última ventana contiene una sola trama. El cambio de RMS de ambos canales en esa ventana es −0,015625.
 
+<a id="compare-stereo-similarity-across-aligned-windows"></a>
+### Comparar la similitud estéreo en ventanas alineadas
+
+Compara el producto escalar normalizado de los canales izquierdo y derecho en las mismas tramas de dos WAV. Un valor de 1 indica formas de onda proporcionales con la misma polaridad. −1 indica polaridad opuesta y 0 indica un producto escalar nulo.
+
+```python
+import struct
+import wave
+
+before = [(4096, 4096), (4096, 4096), (4096, 0), (0, 4096), (4096, 0)]
+after = [(4096, -4096), (4096, -4096), (4096, 4096), (4096, 4096), (4096, 4096)]
+for name, frames in (("stereo-before.wav", before), ("stereo-after.wav", after)):
+    with open(name, "xb") as file, wave.open(file, "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(bytes(8) + b"".join(struct.pack("<hh", *frame) for frame in frames))
+```
+
+Activa includeStereoWindowSimilarity en la solicitud de comparación mediante JSON local o MCP. Para informes guardados, activa la opción de similitud estéreo por ventana tanto al inspeccionar los WAV como al comparar los informes JSON.
+
+```json
+{"method":"compare","arguments":{"before":"stereo-before.wav","after":"stereo-after.wav","startFrame":2,"frameCount":5,"framesPerWindow":2,"includeStereoWindowSimilarity":true}}
+```
+
+```json
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"stereo-before.wav","after":"stereo-after.wav","startFrame":2,"frameCount":5,"framesPerWindow":2,"includeStereoWindowSimilarity":true}}
+```
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect stereo-before.wav 2 5 --frames-per-window 2 --include-stereo-window-similarity > before.json
+./example-build/portable_dsp_wav_gain --inspect stereo-after.wav 2 5 --frames-per-window 2 --include-stereo-window-similarity > after.json
+python examples/standalone/wav_preview.py before.json stereo-delta.json --compare after.json --format json --include-stereo-window-similarity
+```
+
+| Tramas del archivo | beforeStereoSimilarity | afterStereoSimilarity | stereoSimilarityDelta |
+| --- | --- | --- | --- |
+| 2–3 | 1 | −1 | −2 |
+| 4–5 | 0 | 1 | 1 |
+| 6 | `null` | 1 | `null` |
+
+La diferencia es el valor posterior menos el anterior y va de −2 a 2. En una ventana mono o estéreo con un canal silencioso, la similitud es null. Si algún valor es null, la diferencia también es null.
+
 <a id="compare-peak-frame-positions-across-aligned-windows"></a>
 ### Comparar las posiciones de los picos en ventanas alineadas
 

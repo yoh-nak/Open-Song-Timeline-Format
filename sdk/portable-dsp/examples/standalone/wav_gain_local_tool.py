@@ -107,6 +107,10 @@ def describe_comparison(inspection):
         properties["includeWindowPeakFrames"] = {
             "type": "boolean", "default": False, "description": "Include peak frame positions and changes in each aligned window.",
         }
+    if "includeStereoWindowSimilarity" in schema["properties"]:
+        properties["includeStereoWindowSimilarity"] = {
+            "type": "boolean", "default": False, "description": "Include stereo similarity changes in each aligned window.",
+        }
     for name, label in (("before", "original"), ("after", "processed")):
         properties[name] = {"type": "string", "description": f"Name of the {label} WAV in the audio directory."}
     return inspection | {
@@ -385,9 +389,10 @@ def execute(executable, directory, request):
         include_window_dc_offset = arguments.get("includeWindowDcOffset", False)
         include_window_pcm16_limits = arguments.get("includeWindowPcm16Limits", False)
         include_window_peak_frames = arguments.get("includeWindowPeakFrames", False)
+        include_stereo_window_similarity = arguments.get("includeStereoWindowSimilarity", False)
         if any(type(flag) is not bool for flag in (
             include_rms, include_window_rms, include_window_dc_offset, include_window_pcm16_limits,
-            include_window_peak_frames,
+            include_window_peak_frames, include_stereo_window_similarity,
         )):
             raise ToolError("invalid_request")
         if include_window_rms:
@@ -398,6 +403,8 @@ def execute(executable, directory, request):
             selected.append("--include-window-pcm16-limits")
         if include_window_peak_frames:
             selected.append("--include-window-peak-frames")
+        if include_stereo_window_similarity:
+            selected.append("--include-stereo-window-similarity")
         before, after = (source_path(directory, arguments[name]) for name in ("before", "after"))
         original = invoke_operation(executable, descriptor, "--inspect", before, *selected)
         processed = invoke_operation(executable, descriptor, "--inspect", after, *selected)
@@ -405,7 +412,8 @@ def execute(executable, directory, request):
             return compare_peaks(original, processed, include_rms=include_rms, include_window_rms=include_window_rms,
                                  include_window_dc_offset=include_window_dc_offset,
                                  include_window_pcm16_limits=include_window_pcm16_limits,
-                                 include_window_peak_frames=include_window_peak_frames)
+                                 include_window_peak_frames=include_window_peak_frames,
+                                 include_stereo_window_similarity=include_stereo_window_similarity)
         except ValueError as error:
             raise ToolError("incompatible_inspections") from error
 

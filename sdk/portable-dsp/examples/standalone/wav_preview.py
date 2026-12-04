@@ -139,9 +139,20 @@ def window_peak_frames(window, channels):
     return frames
 
 
+def window_stereo_similarity(window):
+    value = window.get("stereoSimilarity")
+    peaks = window["peakLinear"]
+    if len(peaks) == 1 or 0 in peaks:
+        if "stereoSimilarity" in window and value is None:
+            return None
+    elif type(value) in (int, float) and -1 <= value <= 1:
+        return value
+    raise ValueError("Expected stereo similarity from -1 to 1, or null when a channel is missing or silent.")
+
+
 def compare_peaks(report, comparison, *, include_rms=False, include_window_rms=False,
                   include_window_dc_offset=False, include_window_pcm16_limits=False,
-                  include_window_peak_frames=False):
+                  include_window_peak_frames=False, include_stereo_window_similarity=False):
     timeline, original, processed = read_aligned_previews(report, comparison)
     windows = []
     for before_window, after_window in zip(original, processed):
@@ -186,6 +197,17 @@ def compare_peaks(report, comparison, *, include_rms=False, include_window_rms=F
                     current - prior if prior is not None and current is not None else None
                     for prior, current in zip(before_frames, after_frames)
                 ],
+            })
+        if include_stereo_window_similarity:
+            before_similarity = window_stereo_similarity(before_window)
+            after_similarity = window_stereo_similarity(after_window)
+            window.update({
+                "beforeStereoSimilarity": before_similarity,
+                "afterStereoSimilarity": after_similarity,
+                "stereoSimilarityDelta": (
+                    after_similarity - before_similarity
+                    if before_similarity is not None and after_similarity is not None else None
+                ),
             })
         windows.append(window)
     result = {
@@ -284,6 +306,7 @@ def main():
     parser.add_argument("--include-window-dc-offset", action="store_true", help="Include per-window DC offset differences in JSON")
     parser.add_argument("--include-window-pcm16-limits", action="store_true", help="Include per-window PCM16 limit count differences in JSON")
     parser.add_argument("--include-window-peak-frames", action="store_true", help="Include per-window peak positions and differences in JSON")
+    parser.add_argument("--include-stereo-window-similarity", action="store_true", help="Include per-window stereo similarity differences in JSON")
     args = parser.parse_args()
     if args.format == "json" and not args.compare:
         parser.error("--format json requires --compare")
@@ -297,6 +320,8 @@ def main():
         parser.error("--include-window-pcm16-limits requires --format json")
     if args.include_window_peak_frames and args.format != "json":
         parser.error("--include-window-peak-frames requires --format json")
+    if args.include_stereo_window_similarity and args.format != "json":
+        parser.error("--include-stereo-window-similarity requires --format json")
     try:
         original = json.loads(args.inspection.read_text(encoding="utf-8-sig"))
         comparison = json.loads(args.compare.read_text(encoding="utf-8-sig")) if args.compare else None
@@ -307,7 +332,8 @@ def main():
                                      include_window_rms=args.include_window_rms,
                                      include_window_dc_offset=args.include_window_dc_offset,
                                      include_window_pcm16_limits=args.include_window_pcm16_limits,
-                                     include_window_peak_frames=args.include_window_peak_frames)
+                                     include_window_peak_frames=args.include_window_peak_frames,
+                                     include_stereo_window_similarity=args.include_stereo_window_similarity)
             result = json.dumps(compared, indent=2, allow_nan=False) + "\n"
         else:
             result = draw_preview(original, comparison=comparison)

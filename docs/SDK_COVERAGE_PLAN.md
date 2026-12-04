@@ -389,6 +389,8 @@ CLI・ローカルJSON・stdio MCPのWAV検査は、指定時に選択範囲の�
 
 CLI・ローカルJSON・stdio MCPのWAV検査では、指定範囲の左右PCM16サンプルの正規化内積も取得できる。Windowsで同じ波形・逆極性・内積ゼロ・片側無音・モノラル・空範囲を検証した。 [WAVの左右チャンネル比較](../sdk/portable-dsp/README.md#compare-the-left-and-right-channels-of-a-wav)
 
+スタンドアロンの比較JSON・ローカルJSON・stdio MCPで、対応区間ごとに加工前後のステレオ類似度と符号付き差分を取得できる。Windowsで差分−2、内積ゼロ、片側無音やモノラルのnull、末尾の短い区間を確認した。 [区間ごとのステレオ類似度比較](../sdk/portable-dsp/README.md#compare-stereo-similarity-across-aligned-windows)
+
 CLI・ローカルJSON・stdio MCPのWAV検査では、左右の和と差を半分にしたMid/SideのRMSも取得できる。Windowsで、丸め前の半刻み、フルスケール近傍、無音、空範囲、モノラルと範囲指定を検証した。 [Mid/Side RMS](../sdk/portable-dsp/README.md#measure-mid-and-side-rms-in-a-wav)
 
 Mid/Sideの最大絶対振幅もCLI・ローカルJSON・stdio MCPで取得できる。Windowsで独立参照の単発ピーク、フルスケール、半刻み、無音、空範囲を照合した。 [Mid/Sideピーク](../sdk/portable-dsp/README.md#measure-mid-and-side-peaks-in-a-wav)
