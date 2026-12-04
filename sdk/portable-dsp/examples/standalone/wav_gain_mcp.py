@@ -94,6 +94,10 @@ def output_schema(method, version, channels, max_windows=None):
     if method == "extract":
         result["startFrame"] = {"type": "integer", "minimum": 0}
         result["sourceFrames"] = {"type": "integer", "minimum": 0}
+    elif method == "fade":
+        for name in ("fadeInFrames", "fadeOutFrames"):
+            result[name] = {"type": "integer", "minimum": 0, "not": {"const": 1}}
+        result["outputPeakLinear"] = {"type": "number", "minimum": 0, "maximum": 1}
     else:
         result["linearGain"] = {"type": "number", "minimum": 0}
         result["clippedSamples"] = {"type": "integer", "minimum": 0}
@@ -111,7 +115,8 @@ async def serve(executable, directory):
     descriptions = [("render", execute(executable, directory, {"method": "describe"})), ("inspect", inspection)]
     if "maxWindows" in inspection:
         descriptions.append(("compare", describe_comparison(inspection)))
-    for method, query in (("extract", "describe_extraction"), ("normalize", "describe_normalization")):
+    for method, query in (("extract", "describe_extraction"), ("normalize", "describe_normalization"),
+                          ("fade", "describe_fade")):
         try:
             descriptions.append((method, execute(executable, directory, {"method": query})))
         except ToolError as error:

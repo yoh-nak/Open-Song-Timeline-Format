@@ -407,7 +407,7 @@ A DAW can check a replacement recording before attaching it to a song. Select on
 
 独立MCPクライアントで、正規化時に返ったファイル名を使って元のWAVと出力を比較し、区間ごとのピークとファイル全体のRMSを照合した。 [前後比較の実行例](../sdk/portable-dsp/README.md#compare-levels-after-normalization)
 
-独立CLIでモノラル・ステレオのPCM16 WAVの先頭・末尾に線形フェードを適用できる。Windowsで4,096フレームの処理境界をまたぐ出力PCM、端点とファイル保持を照合した。 [WAVフェード](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)
+独立CLIでモノラル・ステレオのPCM16 WAVの先頭・末尾に線形フェードを適用できる。WindowsとUbuntuで4,096フレームの処理境界をまたぐ出力PCM、端点とファイル保持を照合した。ローカルJSONとMCPでも、設定した音声フォルダー内でフェードを適用して新しいWAVを生成できる。Windowsで両アダプターの出力PCMと上書き拒否を確認した。 [WAVフェード](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)
 
 MCPではWAVの解析とゲインの成功結果に出力スキーマが付く。Windowsの独立クライアントで処理結果との一致を確認した。
 

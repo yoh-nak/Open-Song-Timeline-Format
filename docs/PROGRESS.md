@@ -2,11 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローカルJSONとMCPからWAVにフェードをかける
+
+developのdf1e299bから、ローカルJSONの `describe_fade` と `fade`、MCPの `portable_dsp_wav_fade` を追加した。音声フォルダー内に新しいWAVを作り、ファイル名と実測ピークを返す。Windowsの独立CTestとMCPのstdio試験で、出力PCM、無効なフレーム数、重なるフェード、既存ファイルの保持を確認した。ガイド4言語に呼び出し例を追加した。 [WAVフェード](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)
+
+次はUbuntuの `portable-dsp-standalone` でアダプター対応を確認し、同じWAVに対する切り出しとフェードをつないで出力を照合する。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントとの接続は未検証。正式リリースは保留。
+
 ## 独立CLIでWAVの先頭・末尾にフェードをかける
 
 developのb2d96bf4から、`--fade` と `--describe-fade` を追加した。先頭・末尾の線形フェードは同じゲインを全チャンネルに適用し、フレーム数にゲイン0と1の両端を含める。0は省略、1フレームや重なる範囲は出力前に拒否する。既存のGainTimelineとGainSmootherでブロックをまたぐ状態を保持する。 [4言語ガイド](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)
 
-Windowsでステレオ4,100フレーム、先頭5フレームと末尾9フレームの出力を参照PCMのSHA-256 `c0134d25f284a0cb9c2d8f2647fd574f1da55113fe3cdf69d8bd02f940c31fc6` と照合した。独立CTest 2件、既存MCPの回帰試験、4言語ガイド生成が通過した。次はUbuntuの `portable-dsp-standalone` を確認し、`--describe-fade` を `wav_gain_client.py` から呼び出してローカルJSONとMCPにつなぐ。再試験は `ctest --test-dir <standalone example build> --output-on-failure`。正式リリースは保留。
+Windowsでステレオ4,100フレーム、先頭5フレームと末尾9フレームの出力を参照PCMのSHA-256 `c0134d25f284a0cb9c2d8f2647fd574f1da55113fe3cdf69d8bd02f940c31fc6` と照合した。独立CTest 2件、既存MCPの回帰試験、4言語ガイド生成が通過した。df1e299bのUbuntu CIでも `portable-dsp-standalone` が通過した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47270610271/job/144832032975)
 
 ## MCPでWAVを正規化して前後を比較
 

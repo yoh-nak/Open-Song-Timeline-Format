@@ -1,4 +1,8 @@
 {
+  ". Use the returned file name to inspect the output or compare it with the original.": "中。可以使用返回的文件名检查输出，或将其与原始文件比较。",
+  "The local MCP server offers": "本地 MCP 服务器会提供",
+  "and the measured peak in": "中，将实测峰值放在",
+  "when the executable supports it. The response gives the generated file name in": "（需要可执行文件支持此操作）。响应会将生成的文件名放在",
   "Fade the beginning and end of a WAV": "对 WAV 的开头和结尾应用淡入淡出",
   "The two counts include both endpoints of each fade. Zero skips that fade. Each active fade needs at least two frames, and the sum of both counts must fit in the input. The example below shows the gains for the first and last frames of a 4,100-frame WAV.": "两个帧数各自包含对应淡入或淡出的两个端点。设为 0 会跳过该侧的处理。启用时至少需要两帧，且两个帧数之和不得超过输入长度。下图展示了一个 4,100 帧 WAV 开头与结尾各帧的增益。",
   "This command creates a new WAV and returns the frame counts and the measured output peak. An invalid count returns": "此命令会创建一个新的 WAV 文件，并返回帧数与实测输出峰值。如果帧数无效，则返回",

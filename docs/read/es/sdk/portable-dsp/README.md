@@ -380,6 +380,14 @@ gain    0     0.25  0.50  0.75  1   …   1     0.875 …  0.50  0.375 …  0
 
 El comando crea un WAV nuevo y devuelve los recuentos de fotogramas y el pico de salida medido. Si un recuento no es válido, se devuelve `invalid_fade_frames`. Si el destino ya existe, se devuelve `output_open` y se conserva el contenido original.
 
+En el adaptador JSON local, envía `describe_fade` para consultar el esquema de entrada, o envía la siguiente solicitud para procesar un archivo.
+
+```json
+{"method":"fade","arguments":{"source":"input.wav","destination":"faded.wav","fadeInFrames":5,"fadeOutFrames":9}}
+```
+
+El servidor MCP local ofrece `portable_dsp_wav_fade` si el ejecutable lo admite. La respuesta devuelve el nombre del archivo generado en `artifact.name` y el pico medido en `audioResult.outputPeakLinear`. Usa el nombre devuelto para inspeccionar la salida o compararla con el original.
+
 <a id="apply-gain-to-a-block"></a>
 ## Aplicar ganancia a un bloque
 

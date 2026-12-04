@@ -249,6 +249,22 @@ def check_local_tool(tool, root, descriptor):
         request({"method": "normalize", "arguments": arguments | {"targetPeakLinear": invalid}}, "invalid_target_peak")
     assert not (root / "outside.wav").exists()
 
+    fade = request({"method": "describe_fade"})
+    assert fade["inputSchema"]["required"] == ["source", "destination", "fadeInFrames", "fadeOutFrames"]
+    assert fade["inputSchema"]["properties"]["fadeInFrames"]["not"] == {"const": 1}
+    arguments = {"source": "limits.wav", "destination": "フェード.wav", "fadeInFrames": 0, "fadeOutFrames": 0}
+    for bad_count in (1, 2, True, -1):
+        request({"method": "fade", "arguments": arguments | {"fadeInFrames": bad_count}}, "invalid_fade_frames")
+    assert not (audio / arguments["destination"]).exists()
+    request({"method": "fade", "arguments": arguments | {"destination": "../outside.wav"}}, "invalid_audio_name")
+    faded = request({"method": "fade", "arguments": arguments})
+    assert faded["artifact"] == {"name": arguments["destination"], "mediaType": "audio/wav"}
+    assert faded["audioResult"]["outputPeakLinear"] == 1 / 32768
+    with wave.open(str(audio / arguments["destination"]), "rb") as stream:
+        assert stream.readframes(1) == struct.pack("<h", 1)
+    request({"method": "fade", "arguments": arguments}, "output_open")
+    assert not (root / "outside.wav").exists()
+
 
 def check_inspection(tool, root):
     path = root / "measure.wav"

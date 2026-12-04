@@ -364,6 +364,14 @@ gain    0     0.25  0.50  0.75  1   …   1     0.875 …  0.50  0.375 …  0
 
 This command creates a new WAV and returns the frame counts and the measured output peak. An invalid count returns `invalid_fade_frames`. An existing destination returns `output_open` and keeps its original contents.
 
+For the local JSON adapter, send `describe_fade` to read the input schema or send the following request to process a file.
+
+```json
+{"method":"fade","arguments":{"source":"input.wav","destination":"faded.wav","fadeInFrames":5,"fadeOutFrames":9}}
+```
+
+The local MCP server offers `portable_dsp_wav_fade` when the executable supports it. The response gives the generated file name in `artifact.name` and the measured peak in `audioResult.outputPeakLinear`. Use the returned file name to inspect the output or compare it with the original.
+
 ## Apply gain to a block
 
 ```cpp

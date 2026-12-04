@@ -380,6 +380,14 @@ gain    0     0.25  0.50  0.75  1   …   1     0.875 …  0.50  0.375 …  0
 
 コマンドは新しいWAVを作り、フレーム数と出力の実測ピークを返します。フレーム数が無効な場合は `invalid_fade_frames`を返します。出力先がすでに存在する場合は `output_open` を返し、既存ファイルの内容を保持します。
 
+ローカルJSONアダプターには `describe_fade` を送ると入力スキーマを取得できます。ファイルを処理するには、以下のリクエストを送ります。
+
+```json
+{"method":"fade","arguments":{"source":"input.wav","destination":"faded.wav","fadeInFrames":5,"fadeOutFrames":9}}
+```
+
+ローカルMCPサーバーは `portable_dsp_wav_fade` を、実行ファイルが対応している場合に公開します。生成したファイル名は `artifact.name` に、実測ピークは `audioResult.outputPeakLinear`に入ります。返されたファイル名を使って出力を解析したり、元のWAVと比較したりできます。
+
 <a id="apply-gain-to-a-block"></a>
 ## ブロックにゲインを適用
 

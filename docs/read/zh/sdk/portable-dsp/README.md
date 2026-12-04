@@ -380,6 +380,14 @@ gain    0     0.25  0.50  0.75  1   …   1     0.875 …  0.50  0.375 …  0
 
 此命令会创建一个新的 WAV 文件，并返回帧数与实测输出峰值。如果帧数无效，则返回 `invalid_fade_frames`。如果目标文件已存在，则返回 `output_open` ，并保留现有文件的内容。
 
+对于本地 JSON 适配器，发送 `describe_fade` 可查看输入架构，也可以发送以下请求来处理文件。
+
+```json
+{"method":"fade","arguments":{"source":"input.wav","destination":"faded.wav","fadeInFrames":5,"fadeOutFrames":9}}
+```
+
+本地 MCP 服务器会提供 `portable_dsp_wav_fade` （需要可执行文件支持此操作）。响应会将生成的文件名放在 `artifact.name` 中，将实测峰值放在 `audioResult.outputPeakLinear`中。可以使用返回的文件名检查输出，或将其与原始文件比较。
+
 <a id="apply-gain-to-a-block"></a>
 ## 对音频块应用增益
 

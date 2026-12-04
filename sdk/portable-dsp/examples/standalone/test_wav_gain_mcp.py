@@ -41,7 +41,7 @@ async def check_protocol(executable, directory):
         tools = {tool["name"]: tool for tool in (await exchange(process, "tools/list", {}, 2))["tools"]}
         assert set(tools) == {
             "portable_dsp_wav_gain", "portable_dsp_wav_inspect", "portable_dsp_wav_compare_peaks",
-            "portable_dsp_wav_extract", "portable_dsp_wav_normalize",
+            "portable_dsp_wav_extract", "portable_dsp_wav_normalize", "portable_dsp_wav_fade",
         }
         gain_tool = tools["portable_dsp_wav_gain"]
         inspection = tools["portable_dsp_wav_inspect"]
@@ -235,6 +235,38 @@ async def check_protocol(executable, directory):
         assert refused["isError"] and refused["structuredContent"] == {"errorVersion": 1, "code": "output_open"}
         assert output_path.read_bytes() == output_bytes
         assert source.read_bytes() == original_source
+
+        fade = tools["portable_dsp_wav_fade"]
+        assert not fade["annotations"]["readOnlyHint"] and not fade["annotations"]["destructiveHint"]
+        arguments = {"source": source.name, "destination": "フェード.wav", "fadeInFrames": 2, "fadeOutFrames": 2}
+        fade_input = Draft202012Validator(fade["inputSchema"])
+        fade_output = Draft202012Validator(fade["outputSchema"])
+        fade_input.check_schema(fade_input.schema)
+        fade_output.check_schema(fade_output.schema)
+        fade_input.validate(arguments)
+        assert not fade_input.is_valid(arguments | {"fadeInFrames": 1})
+        invalid = await exchange(process, "tools/call", {
+            "name": fade["name"], "arguments": arguments | {"fadeOutFrames": 3},
+        }, 21)
+        assert invalid["isError"] and invalid["structuredContent"] == {"errorVersion": 1, "code": "invalid_fade_frames"}
+        output_path = directory / arguments["destination"]
+        assert not output_path.exists()
+        result = await exchange(process, "tools/call", {"name": fade["name"], "arguments": arguments}, 22)
+        assert not result.get("isError")
+        payload = result["structuredContent"]
+        fade_output.validate(payload)
+        assert payload["artifact"] == {"name": arguments["destination"], "mediaType": "audio/wav"}
+        assert payload["audioResult"] == {
+            "operation": "fade", "resultVersion": 1, "sampleRateHz": 48000, "channels": 2, "frames": 4,
+            "fadeInFrames": 2, "fadeOutFrames": 2, "outputPeakLinear": 0.5,
+        }
+        with wave.open(str(output_path), "rb") as stream:
+            assert stream.getparams()[:4] == (2, 2, 48000, 4)
+            assert stream.readframes(4) == struct.pack("<8h", 0, 0, -16384, 0, 0, 0, 0, 0)
+        output_bytes = output_path.read_bytes()
+        refused = await exchange(process, "tools/call", {"name": fade["name"], "arguments": arguments}, 23)
+        assert refused["isError"] and refused["structuredContent"] == {"errorVersion": 1, "code": "output_open"}
+        assert output_path.read_bytes() == output_bytes and source.read_bytes() == original_source
     finally:
         process.stdin.close()
         try:

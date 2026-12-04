@@ -1,4 +1,8 @@
 {
+  ". Use the returned file name to inspect the output or compare it with the original.": ". Usa el nombre devuelto para inspeccionar la salida o compararla con el original.",
+  "The local MCP server offers": "El servidor MCP local ofrece",
+  "and the measured peak in": "y el pico medido en",
+  "when the executable supports it. The response gives the generated file name in": "si el ejecutable lo admite. La respuesta devuelve el nombre del archivo generado en",
   "Fade the beginning and end of a WAV": "Aplicar fundidos al inicio y al final de un WAV",
   "The two counts include both endpoints of each fade. Zero skips that fade. Each active fade needs at least two frames, and the sum of both counts must fit in the input. The example below shows the gains for the first and last frames of a 4,100-frame WAV.": "Cada cantidad incluye ambos extremos del fundido. Cero omite ese fundido. Cada fundido activo necesita al menos dos fotogramas y la suma debe caber en la entrada. El esquema muestra las ganancias de los fotogramas iniciales y finales de un WAV de 4 100 fotogramas.",
   "This command creates a new WAV and returns the frame counts and the measured output peak. An invalid count returns": "El comando crea un WAV nuevo y devuelve los recuentos de fotogramas y el pico de salida medido. Si un recuento no es válido, se devuelve",

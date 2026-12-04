@@ -108,6 +108,28 @@ def describe_tool(descriptor, *, normalize=False):
     }
 
 
+def describe_fade(descriptor):
+    properties = {
+        "source": {"type": "string", "description": "Name of an input WAV in the audio directory."},
+        "destination": {"type": "string", "description": "Unused name for the output WAV."},
+    }
+    for name in ("fadeInFrames", "fadeOutFrames"):
+        field = descriptor["parameters"][name]
+        properties[name] = {key: field[key] for key in ("type", "minimum", "maximum", "not")}
+        properties[name]["description"] = "Frames including both endpoints. Zero skips the fade."
+    return {
+        "toolVersion": 1,
+        "name": "portable_dsp_wav_fade",
+        "description": ("Apply linear fades to a PCM16 WAV and create a new WAV in the audio directory. "
+                        "The two frame counts must fit in the input without overlap."),
+        "audio": descriptor["audio"],
+        "inputSchema": {"type": "object", "properties": properties, "required": list(properties),
+                        "additionalProperties": False},
+        "resultVersion": descriptor["resultVersion"],
+        "errorVersion": descriptor["errorVersion"],
+    }
+
+
 def audio_path(directory, name):
     if (not isinstance(name, str) or any(character in name for character in "/\\:")
             or any(ord(character) < 32 for character in name) or Path(name).suffix.lower() != ".wav"):
@@ -153,11 +175,13 @@ def execute(executable, directory, request):
         return describe_extraction(discover(executable, "extract"))
     if request == {"method": "describe_normalization"}:
         return describe_tool(discover(executable, "normalize"), normalize=True)
+    if request == {"method": "describe_fade"}:
+        return describe_fade(discover(executable, "fade"))
     if request == {"method": "describe_inspection"} or request == {"method": "describe_comparison"}:
         inspection = describe_inspection(discover(executable, "inspect"))
         return describe_comparison(inspection) if request["method"] == "describe_comparison" else inspection
     if (not isinstance(request, dict) or request.keys() != {"method", "arguments"}
-            or request["method"] not in ("render", "inspect", "compare", "extract", "normalize")
+            or request["method"] not in ("render", "inspect", "compare", "extract", "normalize", "fade")
             or not isinstance(request["arguments"], dict)):
         raise ToolError("invalid_request")
     arguments = request["arguments"]
@@ -184,15 +208,27 @@ def execute(executable, directory, request):
         except ValueError as error:
             raise ToolError("incompatible_inspections") from error
 
-    if request["method"] == "extract":
-        descriptor = discover(executable, "extract")
-        schema = describe_extraction(descriptor)["inputSchema"]
+    method = request["method"]
+    if method in ("extract", "fade"):
+        descriptor = discover(executable, method)
+        describe = describe_fade if method == "fade" else describe_extraction
+        schema = describe(descriptor)["inputSchema"]
         if arguments.keys() != set(schema["required"]):
             raise ToolError("invalid_request")
-        selected = inspection_options(arguments, schema["properties"])
+        properties = schema["properties"]
+        if method == "fade":
+            selected = []
+            for name in ("fadeInFrames", "fadeOutFrames"):
+                value, field = arguments[name], properties[name]
+                if (type(value) is not int or not field["minimum"] <= value <= field["maximum"]
+                        or value == field["not"]["const"]):
+                    raise ToolError("invalid_fade_frames")
+                selected.append(str(value))
+        else:
+            selected = inspection_options(arguments, properties)
         source = source_path(directory, arguments["source"])
         destination = audio_path(directory, arguments["destination"])
-        result = invoke_operation(executable, descriptor, "--extract", source, destination, *selected)
+        result = invoke_operation(executable, descriptor, f"--{method}", source, destination, *selected)
         return wav_artifact(arguments["destination"], result)
 
     normalize = request["method"] == "normalize"
