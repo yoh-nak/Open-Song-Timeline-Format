@@ -118,7 +118,35 @@ Cargue puntos estrictamente crecientes fuera de la función de audio. Las posici
 
 Pase los eventos escritos al suavizador. La consulta no asigna memoria. Si falta capacidad, devuelve el número necesario de eventos y deja intacto el búfer de salida. Vuelva a consultar el mismo bloque con más espacio. Un puntero nulo con capacidad cero permite consultar el número de eventos.
 
-Sincronice los cambios de programación con las consultas de bloques. Las consultas pueden repetirse o hacerse en otro orden. Tras cambiar la posición de reproducción, restaure o reconstruya por separado el estado del suavizador. Si la última trama del bloque excede el rango de 64 bits, se devuelve un estado de argumento inválido.
+Sincronice los cambios de programación con las consultas de bloques. Las consultas pueden repetirse o hacerse en otro orden. Si la última trama del bloque excede el rango de 64 bits, se devuelve un estado de argumento inválido.
+
+<a id="restore-gain-after-a-seek"></a>
+## Restaurar la ganancia tras un salto de reproducción
+
+```cpp
+portable_dsp::GainTimeline timeline;
+portable_dsp::GainSmoother smoother;
+const portable_dsp::GainPoint fade{100, 0.0f, 4};
+if (!timeline.set_points(&fade, 1) || !timeline.restore_before(102, 1.0f, smoother)) {
+    return 1;
+}
+float block[] = {1.0f, 1.0f};
+portable_dsp::GainRampEvent events[1]{};
+const auto query = timeline.events_for_block(102, 2, events, 1);
+if (query.status != portable_dsp::GainBlockStatus::ok ||
+    !smoother.process(block, 2, 1, events, query.event_count)) {
+    return 2;
+}
+// block: 0.25, 0.0, as in continuous playback.
+```
+
+```mermaid
+flowchart LR
+    A["100: 0.75"] --> B["101: 0.5"] --> C["102: 0.25"] --> D["103: 0.0"]
+    Seek["restore_before(102)"] --> C
+```
+
+Restaure el estado justo antes de la primera trama que vaya a reproducir, usando la ganancia vigente antes de la trama cero. Los eventos que coinciden con la posición de salto se entregan en la consulta normal del bloque. La restauración procesa los puntos de ganancia anteriores, salta los intervalos completos y evita volver a procesar el audio. Ejecútela fuera de la función de audio. Sincronice los cambios de la programación y los accesos al suavizador con la reproducción. Se restaura el estado del suavizador de ganancia.
 
 <a id="delay-a-stream-across-blocks"></a>
 ## Retardar un flujo a través de varios bloques

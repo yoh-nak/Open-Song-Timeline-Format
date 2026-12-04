@@ -2,6 +2,7 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
 
 namespace portable_dsp {
 
@@ -54,6 +55,10 @@ public:
                  const GainRampEvent* events, std::size_t event_count) noexcept;
 
 private:
+    friend class GainTimeline;
+
+    void start_ramp(float target, std::size_t frames) noexcept;
+    void advance(std::uint64_t frames) noexcept;
     void apply(float* interleaved, std::size_t frames, std::size_t channels) noexcept;
 
     float current_{1.0f};

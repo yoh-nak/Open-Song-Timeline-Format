@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPでシーク直後のゲインを復元
+
+developの8bef4aa9から、`GainTimeline::restore_before` で、再生を再開するフレームの直前のスムーサー状態を復元できる。音声の再処理は不要で、それ以前の予定点だけを処理する。シーク先と同じ位置のイベントは通常のブロック処理に残る。Windowsで、14フレームの各位置から再開した出力が連続再生と一致した。ランプの途中、再指定の境界、64ビット上限、初期ゲインの不正値も検査した。ライブラリの3テスト、インストール済みライブラリを使う独立アプリ、4言語ガイドの生成チェックが通過。実プラグインホストでの動作と実時間性能は未検証で、正式リリースは保留。 [シーク後のゲイン](../sdk/portable-dsp/README.md#restore-gain-after-a-seek)
+
 ## Portable DSPでゲインの予定を音声ブロックに割り当てる
 
 developのe58d0fffから、`GainTimeline` はホストの絶対フレームで登録した変更点を、ブロック相対の `GainRampEvent` に割り当てる。境界上の点は次のブロックでオフセット0になり、出力容量が不足すると必要な件数だけを返す。同じブロックを再試行してもイベントは消費されない。Windowsで、2の53乗を超えるフレーム位置、64ビット上限、同じ範囲の一括と分割の出力一致を検証した。ライブラリの3テスト、インストール済みライブラリを使う独立C++アプリ、4言語ガイドの生成チェックが通過。シーク後のスムーサー状態復元と実プラグインホストへの接続は後続工程。正式リリースは保留。 [予定したゲイン変更の使い方](../sdk/portable-dsp/README.md#map-scheduled-gain-to-audio-blocks)

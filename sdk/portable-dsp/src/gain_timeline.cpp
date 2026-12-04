@@ -54,4 +54,21 @@ GainBlockResult GainTimeline::events_for_block(std::uint64_t block_start, std::s
     return {GainBlockStatus::ok, count};
 }
 
+bool GainTimeline::restore_before(std::uint64_t frame, float initial_gain, GainSmoother& smoother) const noexcept {
+    if (!smoother.reset(initial_gain)) {
+        return false;
+    }
+    std::uint64_t cursor = 0;
+    for (const auto& point : points_) {
+        if (point.frame >= frame) {
+            break;
+        }
+        smoother.advance(point.frame - cursor);
+        smoother.start_ramp(point.linear_gain, point.ramp_frames);
+        cursor = point.frame;
+    }
+    smoother.advance(frame - cursor);
+    return true;
+}
+
 }  // namespace portable_dsp

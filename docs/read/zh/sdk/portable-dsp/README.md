@@ -118,7 +118,35 @@ flowchart LR
 
 将写出的事件传给平滑器。查询不分配内存。容量不足时会返回所需的事件数，并保持输出数组不变。增大容量后可重新查询同一块。使用空指针和零容量可查询所需事件数。
 
-替换计划表时，请与块查询操作同步。查询可以重复，也可以按不同的顺序执行。跳转播放位置后，请单独恢复平滑器状态或重放之前的输入。如果块的最后一帧超出 64 位范围，将返回参数无效状态。
+替换计划表时，请与块查询操作同步。查询可以重复，也可以按不同的顺序执行。如果块的最后一帧超出 64 位范围，将返回参数无效状态。
+
+<a id="restore-gain-after-a-seek"></a>
+## 跳转播放位置后恢复增益
+
+```cpp
+portable_dsp::GainTimeline timeline;
+portable_dsp::GainSmoother smoother;
+const portable_dsp::GainPoint fade{100, 0.0f, 4};
+if (!timeline.set_points(&fade, 1) || !timeline.restore_before(102, 1.0f, smoother)) {
+    return 1;
+}
+float block[] = {1.0f, 1.0f};
+portable_dsp::GainRampEvent events[1]{};
+const auto query = timeline.events_for_block(102, 2, events, 1);
+if (query.status != portable_dsp::GainBlockStatus::ok ||
+    !smoother.process(block, 2, 1, events, query.event_count)) {
+    return 2;
+}
+// block: 0.25, 0.0, as in continuous playback.
+```
+
+```mermaid
+flowchart LR
+    A["100: 0.75"] --> B["101: 0.5"] --> C["102: 0.25"] --> D["103: 0.0"]
+    Seek["restore_before(102)"] --> C
+```
+
+在即将播放的首帧之前恢复状态，初始值取帧零之前有效的增益。恰好位于跳转目标帧的事件由正常的块查询返回。恢复过程处理此前的增益点，直接跳过点与点之间的区间，无需重放音频。请在音频回调之外调用，并将计划表修改和平滑器访问与播放同步。恢复范围是增益平滑器。
 
 <a id="delay-a-stream-across-blocks"></a>
 ## 跨块延迟音频流

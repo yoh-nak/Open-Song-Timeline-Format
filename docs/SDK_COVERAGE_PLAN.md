@@ -373,7 +373,7 @@ A DAW can check a replacement recording before attaching it to a song. Select on
 
 ## Portable DSPの単体C++実行
 
-`portable_dsp::GainTimeline` はホストの絶対フレームの予定を、各ブロック用の `GainRampEvent` に割り当てる。呼び出し側が出力配列の容量を指定し、不足時は変更なしで必要件数を受け取る。Windowsではブロック境界と64ビット上限、分割を変えた場合の出力を確認した。シーク時の処理状態の復元とプラグイン形式への接続は後続工程。 [予定とブロックの対応](../sdk/portable-dsp/README.md#map-scheduled-gain-to-audio-blocks)
+`portable_dsp::GainTimeline` はホストの絶対フレームの予定を、各ブロック用の `GainRampEvent` に割り当てる。呼び出し側が出力配列の容量を指定し、不足時は変更なしで必要件数を受け取る。`restore_before` は音声を再処理せず、指定フレーム直前の `GainSmoother` の状態を復元する。Windowsでシーク後と連続再生の一致を確認した。ディレイなどの履歴の復元とプラグイン形式への接続は後続工程。 [予定とブロックの対応](../sdk/portable-dsp/README.md#map-scheduled-gain-to-audio-blocks) · [シーク後のゲイン](../sdk/portable-dsp/README.md#restore-gain-after-a-seek)
 
 `portable_dsp::process_gain_events` はブロック内フレームで固定ゲインを切り替え、最後の値を次のブロックへ引き継ぐ。`portable_dsp::GainSmoother` は同じオフセットの規則で、指定フレーム数の線形振幅ランプをブロックをまたいで処理する。独立したC++アプリから利用できる。ホスト形式ごとのイベント転送は後続工程。 [フレーム単位の変更](../sdk/portable-dsp/README.md#change-gain-at-a-frame-within-a-block) · [ゲインのランプ](../sdk/portable-dsp/README.md#ramp-gain-across-block-boundaries)
 

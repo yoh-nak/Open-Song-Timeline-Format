@@ -33,7 +33,7 @@ int main() {
     }
     portable_dsp::GainSmoother smoother;
     std::array<float, 4> fade{1.0f, -1.0f, 1.0f, -1.0f};
-    const portable_dsp::GainPoint fade_out{48000, 0.0f, 2};
+    const portable_dsp::GainPoint fade_out{48000, 0.0f, 4};
     portable_dsp::GainTimeline timeline;
     if (!timeline.set_points(&fade_out, 1)) {
         return 6;
@@ -42,8 +42,14 @@ int main() {
     const auto mapped = timeline.events_for_block(48000, 2, &event, 1);
     if (mapped.status != portable_dsp::GainBlockStatus::ok || mapped.event_count != 1 ||
         !smoother.process(fade.data(), 2, 2, &event, mapped.event_count) ||
-        fade != std::array<float, 4>{0.5f, -0.5f, 0.0f, 0.0f}) {
+        fade != std::array<float, 4>{0.75f, -0.75f, 0.5f, -0.5f}) {
         return 7;
+    }
+    std::array<float, 4> after_seek{1.0f, -1.0f, 1.0f, -1.0f};
+    if (!timeline.restore_before(48001, 1.0f, smoother) ||
+        !smoother.process(after_seek.data(), 2, 2, nullptr, 0) ||
+        after_seek != std::array<float, 4>{0.5f, -0.5f, 0.25f, -0.25f}) {
+        return 8;
     }
     return 0;
 }

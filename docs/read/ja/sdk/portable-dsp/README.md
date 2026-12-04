@@ -118,7 +118,35 @@ flowchart LR
 
 書き出したイベントをスムーサーに渡します。この処理ではメモリを確保しません。容量が不足すると必要なイベント数を返し、出力配列は変更しません。容量を増やして同じブロックを再試行できます。出力ポインタをnull、容量を0にすると、必要な数を調べられます。
 
-予定表の差し替えとブロックの取得は、重ならないようホスト側で同期します。同じブロックの再取得や順序を変えた取得も可能です。シークした場合、スムーサーの状態は別途復元するか、それ以前の入力を処理して進めます。ブロックの最終フレームが64ビットの範囲を超える場合は引数エラーを返します。
+予定表の差し替えとブロックの取得は、重ならないようホスト側で同期します。同じブロックの再取得や順序を変えた取得も可能です。ブロックの最終フレームが64ビットの範囲を超える場合は引数エラーを返します。
+
+<a id="restore-gain-after-a-seek"></a>
+## シーク後のゲインを復元する
+
+```cpp
+portable_dsp::GainTimeline timeline;
+portable_dsp::GainSmoother smoother;
+const portable_dsp::GainPoint fade{100, 0.0f, 4};
+if (!timeline.set_points(&fade, 1) || !timeline.restore_before(102, 1.0f, smoother)) {
+    return 1;
+}
+float block[] = {1.0f, 1.0f};
+portable_dsp::GainRampEvent events[1]{};
+const auto query = timeline.events_for_block(102, 2, events, 1);
+if (query.status != portable_dsp::GainBlockStatus::ok ||
+    !smoother.process(block, 2, 1, events, query.event_count)) {
+    return 2;
+}
+// block: 0.25, 0.0, as in continuous playback.
+```
+
+```mermaid
+flowchart LR
+    A["100: 0.75"] --> B["101: 0.5"] --> C["102: 0.25"] --> D["103: 0.0"]
+    Seek["restore_before(102)"] --> C
+```
+
+再生する最初のフレームの直前まで、フレーム0より前に有効だったゲインを初期値として復元します。シーク先と同じ位置のイベントは、通常どおりブロックの取得時に渡ります。復元ではそれより前のゲイン変更点を処理し、変更点の間は音声を再生せずに飛ばします。音声コールバックの外で実行し、予定表の変更とスムーサーへのアクセスは再生処理と同期させます。復元の対象はゲインのスムーサーです。
 
 <a id="delay-a-stream-across-blocks"></a>
 ## ブロックをまたいで音声を遅らせる

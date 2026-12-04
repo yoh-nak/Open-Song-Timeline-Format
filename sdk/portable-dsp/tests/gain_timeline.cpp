@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include <portable_dsp/gain_timeline.hpp>
 
+#include <algorithm>
 #include <array>
 #include <limits>
 
@@ -18,6 +19,42 @@ bool render(const GainTimeline& timeline, GainSmoother& smoother, std::uint64_t 
     const auto result = timeline.events_for_block(start, frames, events.data(), events.size());
     return result.status == GainBlockStatus::ok &&
         smoother.process(samples, frames, 2, events.data(), result.event_count);
+}
+
+int test_restore() {
+    constexpr std::size_t frames = 14;
+    constexpr float initial = .75f;
+    const std::array<GainPoint, 3> points{{{2, 0, 6}, {5, 1, 3}, {10, .5f, 0}}};
+    GainTimeline timeline;
+    GainSmoother continuous;
+    std::array<float, frames * 2> expected;
+    expected.fill(1);
+    if (!timeline.set_points(points.data(), points.size()) || !continuous.reset(initial) ||
+        !render(timeline, continuous, 0, expected.data(), frames)) {
+        return 8;
+    }
+    GainSmoother moved;
+    for (std::size_t start = frames; start != 0;) {
+        --start;
+        std::array<float, frames * 2> output;
+        output.fill(1);
+        if (!timeline.restore_before(start, initial, moved) ||
+            timeline.restore_before(start, std::numeric_limits<float>::infinity(), moved) ||
+            !render(timeline, moved, start, output.data(), frames - start) ||
+            !std::equal(expected.begin() + 2 * start, expected.end(), output.begin())) {
+            return 9;
+        }
+    }
+
+    constexpr auto limit = std::numeric_limits<std::uint64_t>::max();
+    const std::array<GainPoint, 2> late{{{limit - 4, 0, 8}, {limit, .25f, 0}}};
+    std::array<float, 4> output{1, -1, 1, -1};
+    if (!timeline.set_points(late.data(), late.size()) || !timeline.restore_before(limit - 1, 1, moved) ||
+        !render(timeline, moved, limit - 1, output.data(), 2) ||
+        output != std::array<float, 4>{.5f, -.5f, .25f, -.25f}) {
+        return 10;
+    }
+    return 0;
 }
 
 }  // namespace
@@ -81,5 +118,5 @@ int main() {
         whole != std::array<float, 8>{.5f, -.5f, .5f, -.5f, 1.f, -1.f, 0, 0} || split != whole) {
         return 7;
     }
-    return 0;
+    return test_restore();
 }

@@ -107,7 +107,34 @@ Install strictly increasing points outside the audio callback. Positions are abs
 
 Pass the written events to the smoother. The query allocates no memory. On insufficient capacity it returns the required event count and leaves the output array untouched. Retry the same block with more space. A null array with zero capacity can probe the count.
 
-Synchronize schedule replacement with block queries. The query can be repeated or made out of order. After a seek, restore or replay the smoother state separately. A block whose last frame would exceed the 64-bit range returns an invalid argument status.
+Synchronize schedule replacement with block queries. The query can be repeated or made out of order. A block whose last frame would exceed the 64-bit range returns an invalid argument status.
+
+## Restore gain after a seek
+
+```cpp
+portable_dsp::GainTimeline timeline;
+portable_dsp::GainSmoother smoother;
+const portable_dsp::GainPoint fade{100, 0.0f, 4};
+if (!timeline.set_points(&fade, 1) || !timeline.restore_before(102, 1.0f, smoother)) {
+    return 1;
+}
+float block[] = {1.0f, 1.0f};
+portable_dsp::GainRampEvent events[1]{};
+const auto query = timeline.events_for_block(102, 2, events, 1);
+if (query.status != portable_dsp::GainBlockStatus::ok ||
+    !smoother.process(block, 2, 1, events, query.event_count)) {
+    return 2;
+}
+// block: 0.25, 0.0, as in continuous playback.
+```
+
+```mermaid
+flowchart LR
+    A["100: 0.75"] --> B["101: 0.5"] --> C["102: 0.25"] --> D["103: 0.0"]
+    Seek["restore_before(102)"] --> C
+```
+
+Restore before the first frame you will play, using the gain that was active before frame zero. Events exactly at the seek position are delivered by the normal block query. The restore processes earlier gain points without replaying audio and skips whole gaps between points. Call it outside the audio callback. Synchronize schedule changes and access to the smoother with playback. This restores the gain smoother only.
 
 ## Delay a stream across blocks
 

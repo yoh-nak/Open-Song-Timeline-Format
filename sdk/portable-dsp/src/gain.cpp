@@ -71,17 +71,35 @@ bool GainSmoother::reset(float linear_gain) noexcept {
     return true;
 }
 
+void GainSmoother::start_ramp(float target, std::size_t frames) noexcept {
+    origin_ = current_;
+    target_ = target;
+    length_ = frames;
+    elapsed_ = 0;
+    if (frames == 0) {
+        current_ = target;
+    }
+}
+
+void GainSmoother::advance(std::uint64_t frames) noexcept {
+    if (frames == 0 || elapsed_ == length_) {
+        return;
+    }
+    if (frames >= length_ - elapsed_) {
+        elapsed_ = length_;
+        current_ = target_;
+        return;
+    }
+    elapsed_ += static_cast<std::size_t>(frames);
+    const auto ratio = static_cast<double>(elapsed_) / static_cast<double>(length_);
+    const auto difference = static_cast<double>(target_) - origin_;
+    current_ = static_cast<float>(origin_ + difference * ratio);
+}
+
 void GainSmoother::apply(float* interleaved, std::size_t frames, std::size_t channels) noexcept {
     std::size_t frame = 0;
     while (frame < frames && elapsed_ < length_) {
-        ++elapsed_;
-        if (elapsed_ == length_) {
-            current_ = target_;
-        } else {
-            const auto ratio = static_cast<double>(elapsed_) / static_cast<double>(length_);
-            const auto difference = static_cast<double>(target_) - origin_;
-            current_ = static_cast<float>(origin_ + difference * ratio);
-        }
+        advance(1);
         apply_gain(interleaved + frame * channels, channels, current_);
         ++frame;
     }
@@ -102,13 +120,7 @@ bool GainSmoother::process(float* interleaved, std::size_t frames, std::size_t c
         const auto& event = events[index];
         apply(interleaved + position * channels, event.frame_offset - position, channels);
         position = event.frame_offset;
-        origin_ = current_;
-        target_ = event.linear_gain;
-        length_ = event.ramp_frames;
-        elapsed_ = 0;
-        if (length_ == 0) {
-            current_ = target_;
-        }
+        start_ramp(event.linear_gain, event.ramp_frames);
     }
     apply(interleaved + position * channels, frames - position, channels);
     return true;
