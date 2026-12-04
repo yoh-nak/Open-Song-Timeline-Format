@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAVでPCM16の端点に達したサンプルを数える
+
+developの61f24589から、WAV検査に `--include-pcm16-limits` を追加した。ローカルJSONとstdio MCPでは `includePcm16Limits` を指定すると、各チャンネルの `pcm16Limits` に−32,768と32,767の件数が入る。件数は選択範囲単位で、ピークのウィンドウとは別に集計する。 [4言語ガイド](../sdk/portable-dsp/README.md#count-pcm16-limit-samples-in-a-wav)
+
+Windowsで参照WAVの全4,103フレーム、4,094からの9フレーム、空範囲の件数と入力保持を照合した。独立CTest 2件、MCP試験、4言語のJSON例の実行と生成チェックも通過した。次はUbuntu CIを確認し、`test_wav_gain_mcp.py` にゲイン処理前後の検査を追加して、端点にある件数と実際にクリップした件数の違いを示す。外部AIクライアントは未検証。正式リリースは保留。
+
 ## 極性反転からモノラル化へつなぐ
 
 developの8c5f0d2cから、左右が同じ3フレームをMCPで右だけ反転してモノラル化する試験を追加した。WindowsでPCMが `[0, -1, 0]`、ピークが `1/32768` になり、入力WAVが保持された。上限に達したフレームでは左右の平均−0.5が−1に丸められる。4言語ガイドに処理順と数値例を追加し、生成チェックが通過した。  [処理例](../sdk/portable-dsp/README.md#check-cancellation-after-a-polarity-inversion)

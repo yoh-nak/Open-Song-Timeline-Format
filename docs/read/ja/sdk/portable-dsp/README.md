@@ -704,6 +704,35 @@ mean         0.15625
 
 MCPでも同じ引数を `portable_dsp_wav_inspect` に渡します。実行ファイルがDCオフセット測定に対応している場合、このオプションが入力スキーマに表示されます。trueを指定すると、各チャンネルの符号付き平均を取得できます。
 
+<a id="count-pcm16-limit-samples-in-a-wav"></a>
+### WAVでPCM16の端点に達したサンプルを数える
+
+録音がPCM16の正負の端点に何回達したかを確認できます。端点の値も有効な音声サンプルです。この件数だけで、以前の処理でクリッピングが起きたかは判定できません。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 0 3 --include-pcm16-limits
+```
+
+```text
+Frame        0        1        2         -32768 count    32767 count
+Left    -32768    32767    32766              1              1
+Right        0   -32768   -32767              1              0
+```
+
+指定範囲を集計し、範囲を省略するとファイル全体を集計します。結果はファイル内のチャンネル順で並びます。空の範囲では件数はゼロです。各ウィンドウには従来どおりピークが入ります。
+
+```json
+[{"negativeSamples":1,"positiveSamples":1},{"negativeSamples":1,"positiveSamples":0}]
+```
+
+上の各項目は、対応するチャンネルの `levels[].pcm16Limits` の値です。ローカルJSONアダプターには次のリクエストを送ります。
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":3,"includePcm16Limits":true}}
+```
+
+MCPのWAV検査にも同じ引数を使います。どちらのアダプターでも旧版の実行ファイルを使うときは、入力スキーマでこのオプションに対応しているか確認してください。
+
 <a id="center-a-wav-around-zero"></a>
 ### WAVのDCオフセットを補正する
 

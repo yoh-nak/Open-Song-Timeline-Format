@@ -1,4 +1,10 @@
 {
+  "Count PCM16 limit samples in a WAV": "WAVでPCM16の端点に達したサンプルを数える",
+  "Each entry above is the value of the corresponding channel's": "上の各項目は、対応するチャンネルの",
+  "The count covers the selected range, or the whole file when no range is supplied. The result lists channels in file order. An empty range gives zero counts. Window data still reports peaks.": "指定範囲を集計し、範囲を省略するとファイル全体を集計します。結果はファイル内のチャンネル順で並びます。空の範囲では件数はゼロです。各ウィンドウには従来どおりピークが入ります。",
+  "Use the same arguments with the MCP inspection tool. Check the input schema for the option before calling an older executable through either adapter.": "MCPのWAV検査にも同じ引数を使います。どちらのアダプターでも旧版の実行ファイルを使うときは、入力スキーマでこのオプションに対応しているか確認してください。",
+  "Use this inspection to see how often a recording reaches each PCM16 limit. A sample at either limit can be valid audio. This count alone cannot establish whether earlier processing clipped the recording.": "録音がPCM16の正負の端点に何回達したかを確認できます。端点の値も有効な音声サンプルです。この件数だけで、以前の処理でクリッピングが起きたかは判定できません。",
+  "field. The local JSON adapter accepts the following request.": "の値です。ローカルJSONアダプターには次のリクエストを送ります。",
   "Check cancellation after a polarity inversion": "極性を反転して打ち消しを確認する",
   "Create a 48 kHz stereo PCM16 WAV named equal-channels.wav with the three frames below. Invert the right channel, then use the file name returned by the first tool as the source of the second tool.": "下の3フレームを含む48 kHzのステレオPCM16 WAVを equal-channels.wav という名前で作ります。右チャンネルを反転して、最初のツールが返したファイル名を次のツールの入力に使います。",
   "The two ordinary frames cancel. At the PCM16 limit, the remaining stereo sum is −1. The mono average is −0.5 and rounds to −1.": "第1・第3フレームでは左右が打ち消し合います。PCM16の上限に達した第2フレームは左右の和が−1になり、モノラル化で平均値−0.5を丸めると−1が残ります。",

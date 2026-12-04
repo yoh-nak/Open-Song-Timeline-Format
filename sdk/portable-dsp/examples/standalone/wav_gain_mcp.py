@@ -28,7 +28,7 @@ def object_schema(properties):
     return {"type": "object", "properties": properties, "required": list(properties), "additionalProperties": False}
 
 
-def output_schema(method, version, channels, max_windows=None, *, dc_offset_supported=False):
+def output_schema(method, version, channels, max_windows=None, *, dc_offset_supported=False, pcm16_limits_supported=False):
     operation = {"render": "gain", "compare": "comparePeaks"}.get(method, method)
     dc_offset = {"type": "number", "minimum": -1, "maximum": 32767 / 32768}
     result = {
@@ -69,6 +69,9 @@ def output_schema(method, version, channels, max_windows=None, *, dc_offset_supp
         level = object_schema({"peakLinear": amplitude, "rmsLinear": amplitude})
         if dc_offset_supported:
             level["properties"]["dcOffsetLinear"] = dc_offset
+        if pcm16_limits_supported:
+            count = {"type": "integer", "minimum": 0}
+            level["properties"]["pcm16Limits"] = object_schema({"negativeSamples": count, "positiveSamples": count})
         result["levels"] = {
             "type": "array", "minItems": min(channels), "maxItems": max(channels),
             "items": level,
@@ -175,6 +178,7 @@ async def serve(executable, directory):
             outputSchema=output_schema(
                 method, description["resultVersion"], output_audio["channels"], description.get("maxWindows"),
                 dc_offset_supported="includeDcOffset" in input_schema["properties"],
+                pcm16_limits_supported="includePcm16Limits" in input_schema["properties"],
             ),
             annotations=types.ToolAnnotations(
                 readOnlyHint=read_only, destructiveHint=False, idempotentHint=read_only, openWorldHint=False,

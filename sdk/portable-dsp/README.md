@@ -671,6 +671,34 @@ For local JSON, set `includeDcOffset` in the inspection arguments.
 
 Pass the same arguments to `portable_dsp_wav_inspect` over MCP. The option appears in the input schema when the executable supports DC offset measurement. Set it to true to receive the signed mean for each channel.
 
+### Count PCM16 limit samples in a WAV
+
+Use this inspection to see how often a recording reaches each PCM16 limit. A sample at either limit can be valid audio. This count alone cannot establish whether earlier processing clipped the recording.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 0 3 --include-pcm16-limits
+```
+
+```text
+Frame        0        1        2         -32768 count    32767 count
+Left    -32768    32767    32766              1              1
+Right        0   -32768   -32767              1              0
+```
+
+The count covers the selected range, or the whole file when no range is supplied. The result lists channels in file order. An empty range gives zero counts. Window data still reports peaks.
+
+```json
+[{"negativeSamples":1,"positiveSamples":1},{"negativeSamples":1,"positiveSamples":0}]
+```
+
+Each entry above is the value of the corresponding channel's `levels[].pcm16Limits` field. The local JSON adapter accepts the following request.
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":3,"includePcm16Limits":true}}
+```
+
+Use the same arguments with the MCP inspection tool. Check the input schema for the option before calling an older executable through either adapter.
+
 ### Center a WAV around zero
 
 Subtract each channel's mean to correct a constant DC offset in a mono or stereo PCM16 WAV. The command writes a new file with the original sample rate and frame count.

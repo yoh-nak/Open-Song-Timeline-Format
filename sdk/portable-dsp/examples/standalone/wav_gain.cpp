@@ -108,7 +108,8 @@ void describe_inspection() {
               << ',' << audio_format
               << ",\"parameters\":{" << frame_range_parameters
               << R"(,"framesPerWindow":{"type":"integer","unit":"frames","minimum":1,"maximum":4294967295})"
-              << R"(,"includeDcOffset":{"type":"boolean","default":false}},)"
+              << R"(,"includeDcOffset":{"type":"boolean","default":false})"
+              << R"(,"includePcm16Limits":{"type":"boolean","default":false}},)"
               << "\"maxWindows\":" << max_inspection_windows << '}'
               << '\n';
 }
@@ -297,11 +298,13 @@ double parse_unit_amplitude(const Char* text, const char* error_code, const char
 }
 
 void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRange> requested,
-                  std::optional<std::uint32_t> frames_per_window, bool include_dc_offset) {
+                  std::optional<std::uint32_t> frames_per_window, bool include_dc_offset, bool include_pcm16_limits) {
     struct Level {
         std::int32_t peak{};
         std::uint64_t squares{};
         std::int64_t sum{};
+        std::uint32_t negative_limit_samples{};
+        std::uint32_t positive_limit_samples{};
     };
     std::array<Level, 2> levels{};
     std::array<Byte, 4096 * 4> bytes{};
@@ -336,6 +339,10 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
                 // A RIFF PCM16 stream has fewer than 2^31 frames. The sum fits in 64 bits.
                 level.squares += static_cast<std::uint64_t>(magnitude) * magnitude;
                 if (include_dc_offset) level.sum += sample;
+                if (include_pcm16_limits) {
+                    level.negative_limit_samples += sample == -32768;
+                    level.positive_limit_samples += sample == 32767;
+                }
             }
         }
         remaining -= size;
@@ -354,6 +361,10 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
         std::cout << "{\"peakLinear\":" << level.peak / 32768.0 << ",\"rmsLinear\":" << rms;
         if (include_dc_offset) {
             std::cout << ",\"dcOffsetLinear\":" << mean_linear(level.sum, range.count);
+        }
+        if (include_pcm16_limits) {
+            std::cout << ",\"pcm16Limits\":{\"negativeSamples\":" << level.negative_limit_samples
+                      << ",\"positiveSamples\":" << level.positive_limit_samples << '}';
         }
         std::cout << '}';
     }
@@ -878,6 +889,7 @@ int wmain(int argc, wchar_t** argv) {
     constexpr auto describe_trim_option = L"--describe-trim";
     constexpr auto window_option = L"--frames-per-window";
     constexpr auto dc_offset_option = L"--include-dc-offset";
+    constexpr auto pcm16_limits_option = L"--include-pcm16-limits";
 #else
 int main(int argc, char** argv) {
     using Char = char;
@@ -914,6 +926,7 @@ int main(int argc, char** argv) {
     constexpr auto describe_trim_option = "--describe-trim";
     constexpr auto window_option = "--frames-per-window";
     constexpr auto dc_offset_option = "--include-dc-offset";
+    constexpr auto pcm16_limits_option = "--include-pcm16-limits";
 #endif
     const bool json_errors = argc > 1 && std::basic_string_view<Char>(argv[1]) == json_errors_option;
     if (json_errors) {
@@ -989,8 +1002,20 @@ int main(int argc, char** argv) {
     const bool pad = argc > 1 && std::basic_string_view<Char>(argv[1]) == pad_option;
     const bool dc_removal = argc > 1 && std::basic_string_view<Char>(argv[1]) == dc_removal_option;
     const bool trim = argc > 1 && std::basic_string_view<Char>(argv[1]) == trim_option;
-    const bool include_dc_offset = inspect && argc >= 4 && std::basic_string_view<Char>(argv[argc - 1]) == dc_offset_option;
-    const auto end = argc - (include_dc_offset ? 1 : 0);
+    bool include_dc_offset = false;
+    bool include_pcm16_limits = false;
+    auto end = argc;
+    while (inspect && end >= 4) {
+        const std::basic_string_view<Char> option(argv[end - 1]);
+        if (option == dc_offset_option && !include_dc_offset) {
+            include_dc_offset = true;
+        } else if (option == pcm16_limits_option && !include_pcm16_limits) {
+            include_pcm16_limits = true;
+        } else {
+            break;
+        }
+        --end;
+    }
     const bool windowed = inspect && end >= 5 && std::basic_string_view<Char>(argv[end - 2]) == window_option;
     const auto positional = end - (windowed ? 2 : 0);
     if ((inspect && positional != 3 && positional != 5) || ((extract || fade || pad) && argc != 6) ||
@@ -999,7 +1024,7 @@ int main(int argc, char** argv) {
          !pad && !invert && argc != 4)) {
         report_error(json_errors, {"usage", "Usage: portable_dsp_wav_gain [--json-errors] INPUT.wav OUTPUT.wav LINEAR_GAIN\n"
                                              "       portable_dsp_wav_gain [--json-errors] --inspect INPUT.wav [START_FRAME FRAME_COUNT]\n"
-                                             "            [--frames-per-window COUNT] [--include-dc-offset]\n"
+                                             "            [--frames-per-window COUNT] [--include-dc-offset] [--include-pcm16-limits]\n"
                                              "       portable_dsp_wav_gain [--json-errors] --extract INPUT.wav OUTPUT.wav START_FRAME FRAME_COUNT\n"
                                              "       portable_dsp_wav_gain [--json-errors] --normalize INPUT.wav OUTPUT.wav TARGET_PEAK\n"
                                              "       portable_dsp_wav_gain [--json-errors] --fade INPUT.wav OUTPUT.wav IN_FRAMES OUT_FRAMES\n"
@@ -1115,7 +1140,7 @@ int main(int argc, char** argv) {
                 frames_per_window = parse_frame(std::basic_string_view<Char>(argv[end - 1]), "invalid_window_size");
             }
             auto input = open_wave(argv[2]);
-            print_levels(input, inspect_wave(input), requested, frames_per_window, include_dc_offset);
+            print_levels(input, inspect_wave(input), requested, frames_per_window, include_dc_offset, include_pcm16_limits);
             return 0;
         }
         std::basic_istringstream<Char> parameter(argv[3]);

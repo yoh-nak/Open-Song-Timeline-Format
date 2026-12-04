@@ -704,6 +704,35 @@ mean         0.15625
 
 通过 MCP 将相同的参数传给 `portable_dsp_wav_inspect` 。如果可执行文件支持直流偏移测量，输入架构会列出此选项。将其设为 true 即可取得各声道的带符号平均值。
 
+<a id="count-pcm16-limit-samples-in-a-wav"></a>
+### 统计 WAV 中达到 PCM16 边界的采样
+
+此检查可统计录音采样达到 PCM16 两个边界的次数。处于边界的采样也可以是有效音频，单凭计数无法判断录音是否曾在处理时发生削波。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 0 3 --include-pcm16-limits
+```
+
+```text
+Frame        0        1        2         -32768 count    32767 count
+Left    -32768    32767    32766              1              1
+Right        0   -32768   -32767              1              0
+```
+
+统计范围为选定区间，省略区间时统计整个文件。结果按文件内的声道顺序排列，空区间的计数均为零。窗口数据仍报告峰值。
+
+```json
+[{"negativeSamples":1,"positiveSamples":1},{"negativeSamples":1,"positiveSamples":0}]
+```
+
+上面的每一项都是对应声道的 `levels[].pcm16Limits` 字段值。本地 JSON 适配器接受以下请求。
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":3,"includePcm16Limits":true}}
+```
+
+MCP 检查工具使用相同参数。通过任一适配器调用旧版可执行文件之前，请先查看输入架构中是否有此选项。
+
 <a id="center-a-wav-around-zero"></a>
 ### 校正 WAV 的直流偏移
 

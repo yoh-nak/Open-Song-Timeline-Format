@@ -11,6 +11,12 @@ from wav_gain_client import ToolError, discover, invoke_operation, render
 from wav_preview import PEAK_COMPARISON_VERSION, compare_peaks
 
 
+INSPECTION_FLAGS = {
+    "includeDcOffset": ("--include-dc-offset", "Include the signed mean linear amplitude for each channel."),
+    "includePcm16Limits": ("--include-pcm16-limits", "Count samples at each PCM16 limit for each channel."),
+}
+
+
 def describe_inspection(descriptor):
     schema = {
         "type": "object",
@@ -32,11 +38,9 @@ def describe_inspection(descriptor):
             }
     if {"startFrame", "frameCount"} <= parameters.keys():
         schema["dependentRequired"] = {"startFrame": ["frameCount"], "frameCount": ["startFrame"]}
-    if "includeDcOffset" in parameters:
-        schema["properties"]["includeDcOffset"] = {
-            "type": "boolean", "default": False,
-            "description": "Include the signed mean linear amplitude for each channel over the measured range.",
-        }
+    for name, (_, description) in INSPECTION_FLAGS.items():
+        if name in parameters:
+            schema["properties"][name] = parameters[name] | {"description": description}
     tool = {
         "toolVersion": 1,
         "name": "portable_dsp_wav_inspect",
@@ -56,7 +60,7 @@ def describe_comparison(inspection):
     if "maxWindows" not in inspection:
         raise ToolError("incompatible_descriptor")
     properties = {name: field for name, field in schema["properties"].items()
-                  if name not in ("source", "includeDcOffset")}
+                  if name != "source" and name not in INSPECTION_FLAGS}
     properties["includeRms"] = {"type": "boolean", "description": "Include RMS changes over the measured range."}
     for name, label in (("before", "original"), ("after", "processed")):
         properties[name] = {"type": "string", "description": f"Name of the {label} WAV in the audio directory."}
@@ -323,11 +327,12 @@ def execute(executable, directory, request):
             raise ToolError("invalid_request")
         selected = inspection_options(arguments, properties)
         if not comparing:
-            include_dc_offset = arguments.get("includeDcOffset", False)
-            if type(include_dc_offset) is not bool:
-                raise ToolError("invalid_request")
-            if include_dc_offset:
-                selected.append("--include-dc-offset")
+            for name, (flag, _) in INSPECTION_FLAGS.items():
+                enabled = arguments.get(name, False)
+                if type(enabled) is not bool:
+                    raise ToolError("invalid_request")
+                if enabled:
+                    selected.append(flag)
             source = source_path(directory, arguments["source"])
             return invoke_operation(executable, descriptor, "--inspect", source, *selected)
         include_rms = arguments.get("includeRms", False)

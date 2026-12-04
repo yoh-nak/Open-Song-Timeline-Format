@@ -704,6 +704,35 @@ En JSON local, configura `includeDcOffset` en los argumentos de inspección.
 
 Pasa los mismos argumentos a `portable_dsp_wav_inspect` por MCP. La opción aparece en el esquema de entrada cuando el ejecutable admite la medición del desplazamiento de CC. Usa true para obtener la media con signo de cada canal.
 
+<a id="count-pcm16-limit-samples-in-a-wav"></a>
+### Contar las muestras en los límites de PCM16 en un WAV
+
+Usa esta inspección para saber cuántas veces una grabación alcanza cada límite de PCM16. Las muestras en los límites pueden ser válidas. Estos recuentos por sí solos no permiten determinar si un proceso anterior recortó la grabación.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 0 3 --include-pcm16-limits
+```
+
+```text
+Frame        0        1        2         -32768 count    32767 count
+Left    -32768    32767    32766              1              1
+Right        0   -32768   -32767              1              0
+```
+
+Se mide el intervalo seleccionado o todo el archivo si no se especifica un intervalo. Los canales se devuelven en el orden del archivo. Un intervalo vacío da recuentos de cero. Los datos por ventana siguen indicando los picos.
+
+```json
+[{"negativeSamples":1,"positiveSamples":1},{"negativeSamples":1,"positiveSamples":0}]
+```
+
+Cada entrada anterior corresponde al campo `levels[].pcm16Limits` del canal en cuestión. El adaptador JSON local acepta la siguiente solicitud.
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":3,"includePcm16Limits":true}}
+```
+
+Usa los mismos argumentos con la herramienta de inspección MCP. Consulta el esquema de entrada para comprobar si la opción está disponible al usar un ejecutable anterior con cualquiera de los adaptadores.
+
 <a id="center-a-wav-around-zero"></a>
 ### Centrar un WAV en cero
 

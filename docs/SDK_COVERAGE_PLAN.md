@@ -385,6 +385,8 @@ A DAW can check a replacement recording before attaching it to a song. Select on
 
 読み取り専用のWAV解析は、モノラル・ステレオのPCM16からチャンネル別の線形ピークとRMSを返す。WindowsではCLIと独立MCPクライアントで数値と入力ファイルの保持を確認した。 [WAV解析の使い方](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)
 
+CLI・ローカルJSON・stdio MCPのWAV検査は、指定時に選択範囲の正負のPCM16端点をチャンネル別に数える。Windowsで全体・部分範囲・空範囲と他の検査項目との併用を検証した。 [PCM16端点の件数](../sdk/portable-dsp/README.md#count-pcm16-limit-samples-in-a-wav)
+
 解析範囲は開始フレームとフレーム数で指定できる。Windowsで処理ブロック境界をまたぐ選択範囲の参照値、終端の空範囲、範囲外指定の拒否を確認した。
 
 同じ解析で区間ごとのチャンネル別ピークを追加取得できる。WindowsのCLIと独立MCPクライアントで末尾の端数、区間とチャンネルの順序、上限を検証した。 [波形プレビュー用データ](../sdk/portable-dsp/README.md#get-peaks-for-a-waveform-preview)

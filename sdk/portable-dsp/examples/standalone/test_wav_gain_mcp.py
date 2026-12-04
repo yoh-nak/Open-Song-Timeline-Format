@@ -54,6 +54,7 @@ async def check_protocol(executable, directory):
         assert inspection["inputSchema"]["dependentRequired"]["frameCount"] == ["startFrame"]
         assert inspection["inputSchema"]["properties"]["framesPerWindow"]["minimum"] == 1
         assert inspection["inputSchema"]["properties"]["includeDcOffset"]["default"] is False
+        assert inspection["inputSchema"]["properties"]["includePcm16Limits"]["default"] is False
         inspect_schema = Draft202012Validator(inspection["outputSchema"])
         gain_schema = Draft202012Validator(gain_tool["outputSchema"])
         inspect_schema.check_schema(inspect_schema.schema)
@@ -99,6 +100,25 @@ async def check_protocol(executable, directory):
         }, 33)
         assert invalid_dc["isError"]
         assert invalid_dc["structuredContent"] == {"errorVersion": 1, "code": "invalid_request"}
+        limits = await exchange(process, "tools/call", {
+            "name": inspection["name"], "arguments": dc_args | {"includePcm16Limits": True},
+        }, 71)
+        assert not limits.get("isError")
+        counts = limits["structuredContent"]
+        inspect_schema.validate(counts)
+        assert counts["levels"] == [
+            dc_levels["levels"][0] | {"pcm16Limits": {"negativeSamples": 0, "positiveSamples": 0}},
+            dc_levels["levels"][1] | {"pcm16Limits": {"negativeSamples": 1, "positiveSamples": 0}},
+        ]
+        assert counts["windows"] == dc_levels["windows"]
+        assert not inspect_schema.is_valid(counts | {
+            "levels": [counts["levels"][0] | {"pcm16Limits": {"negativeSamples": -1}}, counts["levels"][1]],
+        })
+        invalid_limits = await exchange(process, "tools/call", {
+            "name": inspection["name"], "arguments": dc_args | {"includePcm16Limits": 1},
+        }, 72)
+        assert invalid_limits["isError"]
+        assert invalid_limits["structuredContent"] == {"errorVersion": 1, "code": "invalid_request"}
         ranged = await exchange(process, "tools/call", {
             "name": inspection["name"], "arguments": {"source": source.name, "startFrame": 1, "frameCount": 2},
         }, 9)
@@ -174,6 +194,7 @@ async def check_protocol(executable, directory):
         compare_tool = tools["portable_dsp_wav_compare_peaks"]
         assert compare_tool["annotations"]["readOnlyHint"]
         assert "includeDcOffset" not in compare_tool["inputSchema"]["properties"]
+        assert "includePcm16Limits" not in compare_tool["inputSchema"]["properties"]
         compare_schema = Draft202012Validator(compare_tool["outputSchema"])
         compare_schema.check_schema(compare_schema.schema)
         captured_files = set(directory.iterdir())

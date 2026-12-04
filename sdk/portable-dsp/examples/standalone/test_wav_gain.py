@@ -197,6 +197,12 @@ def check_local_tool(tool, root, descriptor):
     with_dc = request({"method": "inspect", "arguments": request_args | {"includeDcOffset": True}})
     assert with_dc["levels"] == [measured["levels"][0] | {"dcOffsetLinear": 1 / 32768}]
     request({"method": "inspect", "arguments": request_args | {"includeDcOffset": 1}}, "invalid_request")
+    assert inspection["inputSchema"]["properties"]["includePcm16Limits"]["type"] == "boolean"
+    assert inspection["inputSchema"]["properties"]["includePcm16Limits"]["default"] is False
+    params = request_args | {"includePcm16Limits": True}
+    at_limits = request({"method": "inspect", "arguments": params})
+    assert at_limits["levels"] == [measured["levels"][0] | {"pcm16Limits": {"negativeSamples": 0, "positiveSamples": 0}}]
+    request({"method": "inspect", "arguments": params | {"includePcm16Limits": 1}}, "invalid_request")
     envelope = request({"method": "inspect", "arguments": {"source": "limits.wav", "framesPerWindow": 1}})
     assert envelope["windows"] == [{"startFrame": 0, "frames": 1, "peakLinear": [1 / 32768]}]
     request({"method": "inspect", "arguments": {"source": "limits.wav", "framesPerWindow": True}},
@@ -211,6 +217,7 @@ def check_local_tool(tool, root, descriptor):
     compare_tool = request({"method": "describe_comparison"})
     assert compare_tool["inputSchema"]["required"] == ["before", "after", "framesPerWindow"]
     assert "includeDcOffset" not in compare_tool["inputSchema"]["properties"]
+    assert "includePcm16Limits" not in compare_tool["inputSchema"]["properties"]
     inputs = {"before": "limits.wav", "after": destination, "framesPerWindow": 1}
     compared = request({"method": "compare", "arguments": inputs})
     assert compared["windows"] == [{
@@ -864,6 +871,30 @@ def check_dc_offset(tool, root):
         assert measured["levels"][0]["dcOffsetLinear"] == expected
 
 
+def check_pcm16_limits(tool, root):
+    descriptor = json.loads(subprocess.check_output([tool, "--describe-inspection"]))
+    assert descriptor["parameters"]["includePcm16Limits"] == {"type": "boolean", "default": False}
+    path = root / "pcm16-limits.wav"
+    pattern = (-32768, 0, 32767, -32768, 0, 32767, -32767, -32768, 32766, 32767)
+    with wave.open(str(path), "wb") as stream:
+        stream.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        stream.writeframes(struct.pack("<10h", *pattern) * 820 + struct.pack("<6h", *pattern[:6]))
+    source = path.read_bytes()
+    for options, negative, positive in (
+        ([], [821, 1641], [821, 1641]),
+        (["4094", "9", "--frames-per-window", "2", "--include-dc-offset"], [2, 3], [2, 4]),
+        (["4103", "0"], [0, 0], [0, 0]),
+    ):
+        command = [tool, "--inspect", path, *options]
+        default = json.loads(subprocess.check_output(command))
+        measured = json.loads(subprocess.check_output([*command, "--include-pcm16-limits"]))
+        assert [level.pop("pcm16Limits") for level in measured["levels"]] == [
+            {"negativeSamples": low, "positiveSamples": high} for low, high in zip(negative, positive)
+        ]
+        assert measured == default
+    assert path.read_bytes() == source
+
+
 def check_dc_removal(tool, root):
     descriptor = json.loads(subprocess.check_output([tool, "--describe-dc-removal"]))
     assert descriptor["operation"] == "removeDcOffset" and descriptor["resultVersion"] == 1
@@ -1239,6 +1270,7 @@ if __name__ == "__main__":
         check_fade(sys.argv[1], root)
         check_downmix(sys.argv[1], root)
         check_dc_offset(sys.argv[1], root)
+        check_pcm16_limits(sys.argv[1], root)
         check_dc_removal(sys.argv[1], root)
         check_trim(sys.argv[1], root)
         check_channel_selection(sys.argv[1], root)

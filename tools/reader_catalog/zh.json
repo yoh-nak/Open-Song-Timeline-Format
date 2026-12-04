@@ -1,4 +1,10 @@
 {
+  "Count PCM16 limit samples in a WAV": "统计 WAV 中达到 PCM16 边界的采样",
+  "Each entry above is the value of the corresponding channel's": "上面的每一项都是对应声道的",
+  "The count covers the selected range, or the whole file when no range is supplied. The result lists channels in file order. An empty range gives zero counts. Window data still reports peaks.": "统计范围为选定区间，省略区间时统计整个文件。结果按文件内的声道顺序排列，空区间的计数均为零。窗口数据仍报告峰值。",
+  "Use the same arguments with the MCP inspection tool. Check the input schema for the option before calling an older executable through either adapter.": "MCP 检查工具使用相同参数。通过任一适配器调用旧版可执行文件之前，请先查看输入架构中是否有此选项。",
+  "Use this inspection to see how often a recording reaches each PCM16 limit. A sample at either limit can be valid audio. This count alone cannot establish whether earlier processing clipped the recording.": "此检查可统计录音采样达到 PCM16 两个边界的次数。处于边界的采样也可以是有效音频，单凭计数无法判断录音是否曾在处理时发生削波。",
+  "field. The local JSON adapter accepts the following request.": "字段值。本地 JSON 适配器接受以下请求。",
   "Check cancellation after a polarity inversion": "验证极性反转后的抵消",
   "Create a 48 kHz stereo PCM16 WAV named equal-channels.wav with the three frames below. Invert the right channel, then use the file name returned by the first tool as the source of the second tool.": "用下面的三帧创建名为 equal-channels.wav 的 48 kHz 立体声 PCM16 WAV。先反转右声道，再将第一个工具返回的文件名作为第二个工具的输入。",
   "The two ordinary frames cancel. At the PCM16 limit, the remaining stereo sum is −1. The mono average is −0.5 and rounds to −1.": "第一帧和第三帧完全抵消。达到 PCM16 上限的第二帧左右声道之和为 −1，混成单声道后平均值为 −0.5，舍入结果为 −1。",
