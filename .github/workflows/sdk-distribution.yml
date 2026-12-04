@@ -38,6 +38,44 @@ jobs:
           cmake --build "$work/adapter"
           ctest --test-dir "$work/adapter" --output-on-failure
 
+  portable-dsp-clap-validator:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: free-audio/clap
+          ref: 29ffcc273be7c7c651f6c9953b99e69700e2387a
+          path: clap-sdk
+          persist-credentials: false
+      - name: Verify the CLAP module with an independent validator
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $work = Join-Path $env:RUNNER_TEMP 'portable-dsp-validator'
+          New-Item -ItemType Directory -Path $work | Out-Null
+          $zip = Join-Path $work 'validator.zip'
+          Invoke-WebRequest -TimeoutSec 60 -OutFile $zip `
+            -Uri 'https://github.com/free-audio/clap-validator/releases/download/0.4.1/clap-validator-0.4.1-127-g152b982-windows.zip'
+          if ((Get-FileHash -Algorithm SHA256 $zip).Hash -ne 'd935c3af0a45c3911ea2e900f4aa5d6709dac82bb485f0c4ce28648ab2cd0c10') {
+            throw 'clap-validator release asset SHA-256 mismatch.'
+          }
+          Expand-Archive -LiteralPath $zip -DestinationPath "$work/validator"
+          $validator = Join-Path $work 'validator/clap-validator.exe'
+          Copy-Item -Recurse -LiteralPath sdk/portable-dsp -Destination "$work/source"
+          cmake -S "$work/source" -B "$work/core"
+          cmake --build "$work/core" --config Release
+          cmake --install "$work/core" --config Release --prefix "$work/install"
+          cmake -S "$work/source/examples/clap" -B "$work/adapter" `
+            "-DCMAKE_PREFIX_PATH=$work/install" "-DCLAP_INCLUDE_DIR=$env:GITHUB_WORKSPACE/clap-sdk/include" `
+            "-DCLAP_VALIDATOR_EXECUTABLE=$validator"
+          cmake --build "$work/adapter" --config Release
+          ctest --test-dir "$work/adapter" -C Release --verbose
+
   portable-dsp-standalone:
     runs-on: ubuntu-24.04
     timeout-minutes: 8

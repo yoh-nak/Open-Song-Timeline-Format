@@ -262,6 +262,18 @@ CLAP 状态扩展保存当前增益，并在宿主重新加载工程或复制实
 8..11  gain as Float32 LE
 ```
 
+<a id="run-independent-clap-validation"></a>
+## 运行独立 CLAP 验证
+
+如需将独立验证添加到 CTest，请指定已核验的可执行文件路径。可执行文件来自 [clap-validator 0.4.1 发行版](https://github.com/free-audio/clap-validator/releases/tag/0.4.1)。继续使用已配置的 CLAP 构建目录。
+
+```sh
+cmake -S examples/clap -B clap-build -DCLAP_VALIDATOR_EXECUTABLE="/path/to/clap-validator"
+ctest --test-dir clap-build -C Release -R portable_dsp_clap_validator --verbose
+```
+
+Windows 上运行了完整的验证套件。32 项通过，12 项跳过，无失败。通过的测试包括参数自动化、无效状态输入，以及保存和重新加载状态后的可复现性。实际 DAW 中的验证是独立的步骤。
+
 <a id="compatibility-and-distribution"></a>
 ## 兼容性与分发
 

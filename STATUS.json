@@ -20,7 +20,8 @@
     "clapGainCi": "GitHub Actions run 47246172335 at d46dd54d passed both the optional CLAP and standalone Portable DSP jobs on Ubuntu.",
     "clapGainStatePreview": "Develop milestone based on 5cc6de7f. The optional CLAP adapter saves a fixed version-1 gain record and restores it only after complete validation. Windows dynamic-module tests exercised short reads and writes, stream failures, unknown version, invalid gain and trailing data, host value rescan, and playback in a fresh instance. A state recall publishes a revision-protected gain for the next audio block. Four documentation editions pass scoped generation checks. No commercial DAW was used.",
     "clapGainStateCi": "Ubuntu CLAP and standalone jobs passed for commit b5ae1246 in GitHub Actions run 47246977958.",
-    "next": "Exercise save, reopen and automation with an independent CLAP host when available. Formal release remains on hold."
+    "clapIndependentValidator": "Develop milestone based on 4b06c25b. The official clap-validator 0.4.1 Windows release asset clap-validator-0.4.1-127-g152b982-windows.zip matched SHA-256 d935c3af0a45c3911ea2e900f4aa5d6709dac82bb485f0c4ce28648ab2cd0c10. The full suite on the CLAP gain module passed 32 cases with 12 skipped, zero failures and zero warnings, both directly and through the optional CTest. The Windows CI job uses the same pinned asset. No production DAW was exercised.",
+    "next": "Verify the Windows clap-validator CI job, then use an independent CLAP DAW to test project save and reopen when one is available. Formal release remains on hold."
   },
   "apiReferenceTables": {
     "branch": "develop",

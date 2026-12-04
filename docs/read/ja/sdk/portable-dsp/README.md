@@ -262,6 +262,18 @@ CLAPの状態拡張は現在のゲインを保存し、ホストがプロジェ�
 8..11  gain as Float32 LE
 ```
 
+<a id="run-independent-clap-validation"></a>
+## 独立したCLAP検証を実行する
+
+CTestで独立検証を有効にするには、 [clap-validator 0.4.1 配布版](https://github.com/free-audio/clap-validator/releases/tag/0.4.1)から取得してハッシュを確認した実行ファイルのパスを指定します。設定済みのCLAPビルドディレクトリを再利用します。
+
+```sh
+cmake -S examples/clap -B clap-build -DCLAP_VALIDATOR_EXECUTABLE="/path/to/clap-validator"
+ctest --test-dir clap-build -C Release -R portable_dsp_clap_validator --verbose
+```
+
+Windowsでは検証ツールの全テストを実行し、32件が通過、12件が対象外、失敗は0件でした。通過した項目にはパラメーターのオートメーション、不正な状態データの処理、状態の保存と再読込後の再現性が含まれます。実DAWでの検証は別途行います。
+
 <a id="compatibility-and-distribution"></a>
 ## 互換性と配布
 

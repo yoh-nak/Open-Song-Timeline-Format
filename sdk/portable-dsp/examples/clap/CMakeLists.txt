@@ -18,4 +18,11 @@ if(BUILD_TESTING)
     target_include_directories(portable_dsp_clap_test SYSTEM PRIVATE "${CLAP_INCLUDE_DIR}")
     target_link_libraries(portable_dsp_clap_test PRIVATE ${CMAKE_DL_LIBS})
     add_test(NAME portable_dsp_clap_host COMMAND portable_dsp_clap_test $<TARGET_FILE:portable_dsp_gain_clap>)
+
+    set(CLAP_VALIDATOR_EXECUTABLE "" CACHE FILEPATH "Optional path to an independent clap-validator executable")
+    if(CLAP_VALIDATOR_EXECUTABLE)
+        add_test(NAME portable_dsp_clap_validator
+            COMMAND "${CLAP_VALIDATOR_EXECUTABLE}" validate --only-failed $<TARGET_FILE:portable_dsp_gain_clap>)
+        set_tests_properties(portable_dsp_clap_validator PROPERTIES TIMEOUT 120)
+    endif()
 endif()

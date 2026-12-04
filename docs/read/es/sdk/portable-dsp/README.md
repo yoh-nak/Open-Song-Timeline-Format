@@ -262,6 +262,18 @@ La versión preliminar usa un registro de 12 bytes. Contiene el identificador y 
 8..11  gain as Float32 LE
 ```
 
+<a id="run-independent-clap-validation"></a>
+## Ejecutar la validación independiente de CLAP
+
+Para añadir la validación independiente a CTest, indique la ruta del ejecutable verificado de la [versión 0.4.1 de clap-validator](https://github.com/free-audio/clap-validator/releases/tag/0.4.1). Reutilice el directorio de compilación CLAP ya configurado.
+
+```sh
+cmake -S examples/clap -B clap-build -DCLAP_VALIDATOR_EXECUTABLE="/path/to/clap-validator"
+ctest --test-dir clap-build -C Release -R portable_dsp_clap_validator --verbose
+```
+
+En Windows se ejecutó la batería completa. Pasaron 32 pruebas, se omitieron 12 y no hubo fallos. Las pruebas aplicables incluyen la automatización de parámetros, la entrada de estado no válida y la reproducibilidad tras guardar y cargar el estado. La validación en una DAW de producción es un paso aparte.
+
 <a id="compatibility-and-distribution"></a>
 ## Compatibilidad y distribución
 

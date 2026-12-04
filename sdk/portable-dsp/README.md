@@ -245,6 +245,17 @@ The preview uses a 12-byte record. It stores the identifier and version, then th
 8..11  gain as Float32 LE
 ```
 
+## Run independent CLAP validation
+
+To add the independent validation to CTest, pass the path to the verified executable from the [clap-validator 0.4.1 release](https://github.com/free-audio/clap-validator/releases/tag/0.4.1). Reuse the configured CLAP build directory.
+
+```sh
+cmake -S examples/clap -B clap-build -DCLAP_VALIDATOR_EXECUTABLE="/path/to/clap-validator"
+ctest --test-dir clap-build -C Release -R portable_dsp_clap_validator --verbose
+```
+
+The Windows test used the validator's full suite. It passed 32 checks with 12 skipped and no failures. The applicable tests include parameter automation, invalid state input and reproducibility after saving and reloading state. Validation in a production DAW remains a separate step.
+
 ## Compatibility and distribution
 
 The API is a source preview. Build the library with the consumer's compiler and runtime. The C++ ABI and floating-point results across toolchains are outside the preview guarantee. Rebuild consumers when the API changes and keep a commit identifier with any distributed build.
