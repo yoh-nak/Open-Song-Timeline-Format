@@ -6,6 +6,8 @@
 
 developの643cc847から、CLAPのテストホストでオーディオスレッドをイベント取得時に止め、メインスレッドで現在値と同じゲイン0.5を復元した。再開したブロックではオートメーションのゲイン0が適用され、次のブロックは復元された0.5で処理された。Windowsでテストホストと独立 `clap-validator` 0.4.1のCTestが通過した。ガイド4言語の生成も確認した。 [CLAPゲインの保存と復元](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)
 
+developの244f418eを対象にしたCIでは、UbuntuのCLAPと単体実行、WindowsのCLAPホストと独立バリデーターが通過した。ローカルでは、復元時に改訂番号を更新しない対照版をテストが拒否することも確認した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47252970247)
+
 実DAWでは、検証専用のREAPER 7.86が起動時の既存VST3走査でタイムアウトし、プロジェクト試験に到達しなかった。次は既存プラグインの影響がない独立環境で、CLAPゲインの保存、再読込、PCM一致を確認する。試験の準備ファイルはローカルの `artifacts/reaper-786-test` にある。正式リリースは保留。
 
 ## 独立CLAP検証をWindows CIに追加
