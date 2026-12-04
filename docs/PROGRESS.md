@@ -6,7 +6,9 @@
 
 developの469ef105から、`--remove-dc-offset` と `--describe-dc-removal` を追加した。PCM16の各チャンネルから平均値を引き、整数に丸めて新しいWAVに書き出す。補正前後の実測オフセットとクリップ数を返す。 [4言語ガイド](../sdk/portable-dsp/README.md#center-a-wav-around-zero)
 
-Windowsで参照PCMとバイト単位で照合した。モノラル4フレームでは補正後の平均が0になり、ステレオ4,100フレームでは2,050サンプルがクリップし、補正後のオフセットが左約−0.125008、右0.125になった。参照データはローカルの `artifacts/dc-removal-reference-ia21389v/reference.json` に記録した。独立CTest 2件、既存MCP試験、4言語ガイド生成も通過した。次はUbuntuの `portable-dsp-standalone` を確認し、`--describe-dc-removal` をローカルJSONとMCPに接続する。正式リリースは保留。
+Windowsで参照PCMとバイト単位で照合した。モノラル4フレームでは補正後の平均が0になり、ステレオ4,100フレームでは2,050サンプルがクリップし、補正後のオフセットが左約−0.125008、右0.125になった。参照データはローカルの `artifacts/dc-removal-reference-ia21389v/reference.json` に記録した。独立CTest 2件、既存MCP試験と4言語ガイドのコマンドが通過した。31e8ecfaのUbuntu CIでも `portable-dsp-standalone` が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47274918951/job/144846234130)
+
+次は `--describe-dc-removal` をローカルJSONとMCPに接続し、補正前のオフセット、補正後の実測値、クリップ数を照合する。正式リリースは保留。
 
 ## ローカルJSONとMCPでWAVのDCオフセットを測る
 
