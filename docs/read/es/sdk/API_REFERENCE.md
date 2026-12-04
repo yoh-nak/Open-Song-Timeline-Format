@@ -350,6 +350,8 @@ Con anticipación positiva L, se emite la muestra n−L y se detecta el pico de 
 
 El compresor en serie detecta la mayor amplitud absoluta entre los canales de entrada. Aplica attackFrames y releaseFrames al detector, y usa thresholdDb, ratio, kneeDb y makeupDb para calcular una ganancia común. Los tiempos se indican en fotogramas a la frecuencia del grafo. La entrada detector explícita requiere un enrutamiento fuera de esta operación en serie. [Controlar la dinámica estéreo con un compresor enlazado](../../../guides/es/audio.md#linked-compressor)
 
+[Compresor C++ para búferes Float32 independientes](portable-dsp/README.md#stereo-compression)
+
 ### Recuerda un paquete de observación de igualdad
 
 `recordPackagedEqualityObservation(project, claimId, actor, maxTotalResourceBytes)` (Async) y `record_packaged_equality_observation(project, claim_id, actor, max_total_resource_bytes)` mide una reivindicación de reproductividad activa 1.0.0 en un OSTFP fijo. suministrar fresco `observationId` y `environmentId`El actual `observer`, `operatingSystem` y `architecture` En `actor`. El SDK registra el tiempo UTC actual, su propio nombre y versión, la medición booleana, y los ID de los recursos inspeccionados. El presupuesto de byte cubre las operaciones locales y los recursos necesarios antes de la solicitud del selector.

@@ -350,6 +350,8 @@ FIR 按延迟升序应用 1 至 262,144 个有限系数，各声道分别从全�
 
 串行压缩器用输入各声道的最大绝对振幅作为内部检测信号。用 attackFrames 和 releaseFrames 平滑振幅，再根据 thresholdDb、ratio、kneeDb 和 makeupDb 求出共享增益。时间以图采样率下的帧为单位。显式 detector 端口需要此串行处理之外的路由。 [用联动压缩器控制立体声动态](../../../guides/zh/audio.md#linked-compressor)
 
+[用于独立 Float32 音频缓冲区的 C++ 压缩器](portable-dsp/README.md#stereo-compression)
+
 ### 记录包装平等观察
 
 `recordPackagedEqualityObservation(project, claimId, actor, maxTotalResourceBytes)` (ASINC) 和 `record_packaged_equality_observation(project, claim_id, actor, max_total_resource_bytes)` 测量一个活跃的再生性 1.0.0 要求在固定 OSTFP。供应新鲜 `observationId` 和 `environmentId`事实上, `observer`, `operatingSystem` 和 `architecture` 在 `actor`是的SDK 记录了当前 UTC 时间、其自己的名称和版本、布莱恩测量和检查资源的 ID。比特预算覆盖了在选择者申请之前所需的完整区别的本地运营商和资源。

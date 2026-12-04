@@ -580,6 +580,21 @@ int main() {
 
 [使用已安装库的示例](../../../../../sdk/portable-dsp/examples/standalone/main.cpp)
 
+<a name="stereo-compression"></a>
+
+<a id="compress-stereo-audio-in-a-standalone-c-application"></a>
+## 在独立 C++ 应用中压缩立体声音频
+
+链接 PortableDSP::portable_dsp 并包含 portable_dsp/compressor.hpp。独立立体声示例传入两帧 Float32 采样，并以自身音频输入作为联动压缩器的检测信号。在 0 dBFS 阈值和 2:1 压缩比下，输入 (4, −2) 变为 (2, −1)。
+
+![立体声输入中较大的振幅决定两个声道的共享增益。](../../../../../sdk/portable-dsp/examples/standalone/linked-compressor.svg)
+
+CompressorSettings 中 threshold_db 和 makeup_db 的范围为 −120 至 24 dB、ratio 为 1 至 1000、knee_db 为 0 至 48 dB，attack_frames 和 release_frames 为 0 至 16777216。时间以传给 prepare 的采样率所对应的帧计数。时间为零时会立即更新包络。
+
+请在音频回调之外调用 prepare。处理支持交错或分声道的 Float32 缓冲区，且无需分配内存。联动检测包络会保留到下一次调用。reset 清除包络。处理失败时，整个块的输出和包络保持原样。C++ 示例采用固定设置与内部输入检测。
+
+在使用已安装库构建的示例中运行 portable_dsp_stereo_compressor 目标。 [示例源代码](../../../../../sdk/portable-dsp/examples/standalone/compress_stereo.cpp) · [公共头文件](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## 为 WAV 文件应用增益
 

@@ -211,7 +211,7 @@ python examples/sdk/render-limiter.py --lookahead
 
 阈值设为 0 dBFS、压缩比设为 2:1 时，左声道振幅为 4 的采样会使两个声道都使用一半的增益。下一帧则由右声道决定共享增益。每帧中的左右音量比例得以保持。示例的启动、释放、拐点和补偿增益均为零。软拐点可让阈值附近的压缩逐渐变化。增加启动或释放时间可平滑检测到的振幅。
 
-![较大的采样决定同一帧的共享增益。立体声输入 (4, −2) 变为 (2, −1)。](../../images/workshop/linked-compressor.svg)
+![较大的采样决定同一帧的共享增益。立体声输入 (4, −2) 变为 (2, −1)。](../../../sdk/portable-dsp/examples/standalone/linked-compressor.svg)
 
 ```sh
 node examples/sdk/render-compressor.mjs

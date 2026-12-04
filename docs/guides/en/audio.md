@@ -211,7 +211,7 @@ python examples/sdk/render-limiter.py --lookahead
 
 At a 0 dBFS threshold and 2:1 ratio, the 4-unit left sample causes both channels to use half gain. On the next frame the right sample determines the common gain. Applying the same gain preserves the relative channel level within each frame. The example has zero attack, release, knee and makeup. A soft knee gives a gradual transition around the threshold. Longer attack and release settings smooth the detected amplitude over time.
 
-![The larger stereo sample determines one compressor gain per frame. An input of (4, −2) becomes (2, −1).](../../images/workshop/linked-compressor.svg)
+![The larger stereo sample determines one compressor gain per frame. An input of (4, −2) becomes (2, −1).](../../../sdk/portable-dsp/examples/standalone/linked-compressor.svg)
 
 ```sh
 node examples/sdk/render-compressor.mjs

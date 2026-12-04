@@ -47,6 +47,8 @@ TypeScript/JavaScript 和 Python 开发版可在 Portable DSP 1.0.0、1.1.0 串�
 
 用自身输入触发检测的固定参数联动压缩器进行渲染。 [Portable DSP](../../../guides/zh/audio.md#linked-compressor)
 
+可独立安装的 C++ Portable DSP 库还提供 Float32 缓冲区的联动压缩。检测包络在块之间保留，整个块成功后才写入输出。 [C++ Portable DSP](../sdk/portable-dsp/README.md#stereo-compression)
+
 <a id="ostf-tools-project-sync"></a>
 ## OSTF 工具项目同步
 

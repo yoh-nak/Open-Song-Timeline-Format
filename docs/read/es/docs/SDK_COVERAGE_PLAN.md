@@ -47,6 +47,8 @@ Limita picos de muestra en todos los canales con anticipación positiva acotada.
 
 Procesa un compresor enlazado con su propia entrada como detector. [Portable DSP](../../../guides/es/audio.md#linked-compressor)
 
+La biblioteca C++ Portable DSP de instalación independiente ofrece un compresor enlazado para búferes Float32. Conserva la envolvente entre bloques y publica la salida tras completar el bloque. [C++ Portable DSP](../sdk/portable-dsp/README.md#stereo-compression)
+
 <a id="ostf-tools-project-sync"></a>
 ## OSTF Tools Proyecto Sync
 

@@ -580,6 +580,21 @@ int main() {
 
 [インストール済みライブラリを使う例](../../../../../sdk/portable-dsp/examples/standalone/main.cpp)
 
+<a name="stereo-compression"></a>
+
+<a id="compress-stereo-audio-in-a-standalone-c-application"></a>
+## C++の単体アプリでステレオをコンプレッサーに通す
+
+PortableDSP::portable_dspにリンクし、portable_dsp/compressor.hppをインクルードします。単体ステレオ例ではFloat32の2フレームを渡し、オーディオ入力そのものを検出に使って左右に同じゲインを適用します。しきい値0 dBFS、レシオ2:1では、入力(4, −2)が(2, −1)になります。
+
+![ステレオ入力の大きい方の振幅で左右共通のゲインを決めます。](../../../../../sdk/portable-dsp/examples/standalone/linked-compressor.svg)
+
+CompressorSettingsではthreshold_dbとmakeup_dbが−120〜24 dB、ratioが1〜1000、knee_dbが0〜48 dB、attack_framesとrelease_framesが0〜16777216です。時間の単位はprepareに渡したサンプルレートでのフレームです。0フレームでは検出値を即時更新します。
+
+prepareはオーディオコールバックの外で実行します。処理はインターリーブまたはチャンネル別のFloat32バッファに対応し、メモリを確保しません。検出レベルは呼び出し間で引き継ぎます。resetで検出レベルをクリアします。処理に失敗すると、そのブロックの出力と検出レベルが維持されます。C++の例では固定設定と入力検出を使います。
+
+インストール済みライブラリを使うサンプルのビルドでportable_dsp_stereo_compressorターゲットを実行します。 [実行例のソース](../../../../../sdk/portable-dsp/examples/standalone/compress_stereo.cpp) · [公開ヘッダー](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## WAVファイルにゲインを適用する
 

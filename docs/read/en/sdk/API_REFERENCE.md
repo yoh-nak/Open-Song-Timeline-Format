@@ -321,6 +321,8 @@ With positive lookahead L the limiter emits the sample from n−L and detects th
 
 The serial compressor uses the largest absolute input sample across channels as its internal detector. It smooths amplitude with attackFrames and releaseFrames, then applies one gain from thresholdDb, ratio, kneeDb and makeupDb. Times use graph-rate frames and gains use dB. The explicit detector port requires routing outside this serial operation. [Control stereo dynamics with a linked compressor](../../../guides/en/audio.md#linked-compressor)
 
+[C++ compressor for standalone Float32 audio buffers](portable-dsp/README.md#stereo-compression)
+
 ### Record a packaged equality observation
 
 `recordPackagedEqualityObservation(project, claimId, actor, maxTotalResourceBytes)` (async) and `record_packaged_equality_observation(project, claim_id, actor, max_total_resource_bytes)` measure an active Reproducibility 1.0.0 claim in a fixed OSTFP. Supply fresh `observationId` and `environmentId`, the actual `observer`, `operatingSystem` and `architecture` in `actor`. The SDK records the current UTC time, its own name and version, the boolean measurement, and the IDs of the inspected resources. The byte budget covers the complete distinct local operands and required resources before selector application.

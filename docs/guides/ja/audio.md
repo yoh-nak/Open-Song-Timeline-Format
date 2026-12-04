@@ -211,7 +211,7 @@ python examples/sdk/render-limiter.py --lookahead
 
 しきい値を0 dBFS、レシオを2:1に設定します。左のサンプルが振幅4のとき、左右に0.5倍のゲインがかかります。次のフレームでは右のサンプルでゲインが決まります。左右に同じゲインを掛けるので、それぞれのフレームで左右の音量比が保たれます。この例のアタック、リリース、ニー、メイクアップはすべて0です。ソフトニーを使うとしきい値の前後で徐々に圧縮がかかり、アタックやリリースを伸ばすと検出レベルの時間変化が滑らかになります。
 
-![左右のうち振幅が大きい方で共通ゲインを決める。入力が (4, −2) のフレームは (2, −1) になる。](../../images/workshop/linked-compressor.svg)
+![左右のうち振幅が大きい方で共通ゲインを決める。入力が (4, −2) のフレームは (2, −1) になる。](../../../sdk/portable-dsp/examples/standalone/linked-compressor.svg)
 
 ```sh
 node examples/sdk/render-compressor.mjs

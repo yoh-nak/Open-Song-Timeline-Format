@@ -555,6 +555,20 @@ The application supplies trailing silence to play the response after the last in
 
 [Installed-library example](../../../../../sdk/portable-dsp/examples/standalone/main.cpp)
 
+<a name="stereo-compression"></a>
+
+## Compress stereo audio in a standalone C++ application
+
+Link PortableDSP::portable_dsp and include portable_dsp/compressor.hpp. The standalone stereo example supplies two Float32 frames and runs the linked compressor with its own audio input as the detector. At a threshold of 0 dBFS and a 2:1 ratio, the input pair (4, −2) becomes (2, −1).
+
+![The larger stereo input drives one gain for both channels.](../../../../../sdk/portable-dsp/examples/standalone/linked-compressor.svg)
+
+CompressorSettings uses threshold_db and makeup_db in the range −120 to 24 dB, ratio from 1 to 1000, knee_db from 0 to 48 dB, and attack_frames and release_frames from 0 to 16777216. Time counts use the sample rate given to prepare. A zero time updates the envelope immediately.
+
+Prepare outside the audio callback. Processing supports interleaved or planar Float32 buffers without allocation. The linked detector envelope carries over between calls. Reset clears the envelope. A failed block leaves both output and envelope intact. The C++ example uses static settings and the input detector.
+
+Run the portable_dsp_stereo_compressor target from the installed-library example build. [Example source](../../../../../sdk/portable-dsp/examples/standalone/compress_stereo.cpp) · [Public header](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
+
 ## Apply gain to a WAV file
 
 The standalone example build also produces `portable_dsp_wav_gain`. Pass a source WAV, an unused output path and a linear gain. A gain of `0.5` halves the sample amplitude.

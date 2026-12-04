@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 250" role="img" aria-labelledby="title desc" xml:lang="zh">
+  <title id="title">Two-frame limiter lookahead</title>
+  <desc id="desc">The detector looks at frames zero to two when emitting frame zero at raw output frame two. The final two input frames are emitted during the zero-padded tail.</desc>
+  <rect width="920" height="250" rx="14" fill="#f3f7f6" />
+  <rect x="163" y="50" width="365" height="54" rx="7" fill="#eee6d5" />
+  <rect x="529" y="50" width="119" height="54" rx="7" fill="#e0eeea" />
+  <rect x="649" y="50" width="242" height="54" rx="7" fill="#e6e9f1" />
+  <rect x="163" y="148" width="243" height="54" rx="7" fill="#e6e9f1" />
+  <rect x="407" y="148" width="484" height="54" rx="7" fill="#e0eeea" />
+  <rect x="406" y="148" width="122" height="54" rx="7" fill="#d0e7de" stroke="#2c7165" stroke-width="2" />
+  <path d="M224 109 V122 H467 V140 M460 133 L467 140 L474 133" fill="none" stroke="#2c7165" stroke-width="2" />
+  <g fill="#153642" font-family="system-ui,sans-serif" font-size="16">
+    <text x="22" y="30">Raw frame</text>
+    <text x="22" y="82">In (L, R)</text>
+    <text x="22" y="179">Out (L, R)</text>
+    <text x="22" y="230">Presentation</text>
+    <g text-anchor="middle" font-family="monospace" font-size="15">
+      <text x="224" y="30">0</text><text x="346" y="30">1</text><text x="467" y="30">2</text>
+      <text x="588" y="30">3</text><text x="710" y="30">4</text><text x="832" y="30">5</text>
+      <text x="224" y="82">(0.5, 0.25)</text><text x="346" y="82">(0, −4)</text><text x="467" y="82">(2, 0.5)</text>
+      <text x="588" y="82">(0, 0.25)</text><text x="710" y="82">(0, 0)</text><text x="832" y="82">(0, 0)</text>
+      <text x="224" y="179">(0, 0)</text><text x="346" y="179">(0, 0)</text><text x="467" y="179">(0.125, 0.0625)</text>
+      <text x="588" y="179">(0, −1)</text><text x="710" y="179">(1, 0.25)</text><text x="832" y="179">(0, 0.25)</text>
+      <text x="224" y="230">−2</text><text x="346" y="230">−1</text><text x="467" y="230">0</text>
+      <text x="588" y="230">1</text><text x="710" y="230">2</text><text x="832" y="230">3</text>
+    </g>
+  </g>
+</svg>

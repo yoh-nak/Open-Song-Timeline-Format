@@ -350,6 +350,8 @@ FIRはチャンネル別のゼロ履歴から始め、1〜262,144個の有限な
 
 直列コンプレッサーは全チャンネルの入力から最大の絶対振幅を取り、attackFramesとreleaseFramesで検出レベルを平滑化します。thresholdDb、ratio、kneeDb、makeupDbから共通ゲインを求めます。時間の単位はグラフのサンプルレートでのフレームです。明示的なdetectorポート接続には、この直列処理の外でルーティングが必要です。 [コンプレッサーで左右の音量バランスを保つ](../../../guides/ja/audio.md#linked-compressor)
 
+[単体のFloat32バッファを処理するC++コンプレッサー](portable-dsp/README.md#stereo-compression)
+
 ### 平等観測のパッケージを記録
 
 `recordPackagedEqualityObservation(project, claimId, actor, maxTotalResourceBytes)` (アシンク)と `record_packaged_equality_observation(project, claim_id, actor, max_total_resource_bytes)` 固定 OSTFP で有効な再生性 1.0.0 要求を測定します。新鮮な供給 `observationId` そして、 `environmentId`現実の `observer`, `operatingSystem` そして、 `architecture` 内 `actor`」SDK は現在の UTC 時間、その名前とバージョン、ボーレンの測定、および検査されたリソースのIDを記録します。バイト予算は、セレクターの申請前に必要な完全な分離地元事業者および資源をカバーします。

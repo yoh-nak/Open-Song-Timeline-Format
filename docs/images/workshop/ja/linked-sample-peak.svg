@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 770 240" role="img" aria-labelledby="title desc" xml:lang="ja">
+  <title id="title">Linked sample-peak limiter</title>
+  <desc id="desc">Three stereo frames. Left peaks first, then right peaks. Both channels share the same gain in each frame.</desc>
+  <rect width="770" height="240" rx="14" fill="#f3f7f6" />
+  <g fill="#153642" font-family="system-ui,sans-serif" font-size="17">
+    <text x="220" y="35" text-anchor="middle">1</text>
+    <text x="426" y="35" text-anchor="middle">2</text>
+    <text x="632" y="35" text-anchor="middle">3</text>
+    <g fill="#e0eeea">
+      <rect x="17" y="51" width="736" height="50" rx="7" />
+      <rect x="17" y="166" width="736" height="53" rx="7" />
+    </g>
+    <rect x="17" y="109" width="736" height="49" rx="7" fill="#eee6d5" />
+    <text x="32" y="81">In (L, R)</text>
+    <text x="32" y="139">Gain</text>
+    <text x="32" y="198">Out (L, R)</text>
+    <g text-anchor="middle" font-family="monospace" font-size="18">
+      <text x="220" y="81">(2, 0.5)</text>
+      <text x="426" y="81">(0.5, −0.25)</text>
+      <text x="632" y="81">(0.25, −4)</text>
+      <text x="220" y="139">× 0.5</text>
+      <text x="426" y="139">× 0.81606</text>
+      <text x="632" y="139">× 0.25</text>
+      <text x="220" y="198">(1, 0.25)</text>
+      <text x="426" y="198">(0.40803, −0.20402)</text>
+      <text x="632" y="198">(0.0625, −1)</text>
+    </g>
+  </g>
+</svg>

@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立C++版のステレオコンプレッサー
+
+developのd7de317fから、C++17のPortable DSP単体ライブラリでFloat32を処理するコンプレッサーを実装した。Windows Clangで単体コピーをビルドし、ネイティブと既存C ABIの計9件、インストール済みライブラリを使う別プロジェクトの3件が通過した。ブロック分割、インターリーブとチャンネル別処理、ソフトニー、再初期化、失敗時のバッファ・エンベロープ保持を照合した。実行例の出力は (2, −1) と約 (0.3535534, −1.414214)。4言語の単体ガイドを生成し、図と実行例へのリンクを確認した。 [単体ガイド](read/ja/sdk/portable-dsp/README.md#stereo-compression)
+
+直前のd7de317fはWindows・macOS配布とUbuntu単体が通過し、Ubuntu配布は既存の翻訳検証で停止した。次は外部利用者向けのC ABIコンプレッサーを実装し、別作業でMusic Generation Engine設計案を既存のGenerative MusicとGeneration Exchangeに照らして作成する。正式リリースは保留。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47448285523)
+
 ## 左右共通のコンプレッサー
 
 developの921693aaから、両SDKの直列グラフに内部検出器を使うコンプレッサーを実装した。振幅の大きいチャンネルでゲインを決め、左右に共通適用する。両実行例では入力(4, −2)に0.5倍のゲインがかかった。ハードニー、ソフトニー、別々のアタックとリリース、メイクアップゲイン、数値異常時の完了フレームを独立した十進参照値と照合した。外部検出の接続は、直列処理で非対応として返す。新しい機能宣言に合わせ、テスト内の宣言サイズ上限を16KiBから32KiBに更新した。 [4言語の図解とOSTFP](guides/ja/audio.md#linked-compressor)

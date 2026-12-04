@@ -580,6 +580,21 @@ La aplicación añade silencio para reproducir la respuesta después de la últi
 
 [Ejemplo con la biblioteca instalada](../../../../../sdk/portable-dsp/examples/standalone/main.cpp)
 
+<a name="stereo-compression"></a>
+
+<a id="compress-stereo-audio-in-a-standalone-c-application"></a>
+## Comprimir audio estéreo en una aplicación C++ independiente
+
+Enlaza PortableDSP::portable_dsp e incluye portable_dsp/compressor.hpp. El ejemplo estéreo independiente usa dos fotogramas Float32 y detecta picos en la propia entrada de audio. Con un umbral de 0 dBFS y una relación 2:1, la entrada (4, −2) pasa a (2, −1).
+
+![La mayor amplitud de entrada determina una ganancia común para ambos canales.](../../../../../sdk/portable-dsp/examples/standalone/linked-compressor.svg)
+
+CompressorSettings usa threshold_db y makeup_db entre −120 y 24 dB, ratio entre 1 y 1000, knee_db entre 0 y 48 dB, y attack_frames y release_frames entre 0 y 16777216. Los tiempos se cuentan en fotogramas a la frecuencia indicada en prepare. Un tiempo de cero actualiza la envolvente de inmediato.
+
+Ejecuta prepare fuera de la función de audio. El procesamiento admite búferes Float32 intercalados o separados por canal sin asignar memoria. La envolvente se conserva entre llamadas. reset limpia la envolvente. Si falla un bloque, se conservan la salida y la envolvente. El ejemplo de C++ usa ajustes fijos y su propia entrada como detector.
+
+Ejecuta portable_dsp_stereo_compressor desde la compilación del ejemplo que usa la biblioteca instalada. [Código del ejemplo](../../../../../sdk/portable-dsp/examples/standalone/compress_stereo.cpp) · [Cabecera pública](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## Aplicar ganancia a un archivo WAV
 

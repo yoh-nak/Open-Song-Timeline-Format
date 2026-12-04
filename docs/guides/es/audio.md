@@ -211,7 +211,7 @@ python examples/sdk/render-limiter.py --lookahead
 
 Con un umbral de 0 dBFS y una relación de 2:1, una muestra izquierda de 4 aplica la mitad de la ganancia a ambos canales. En el fotograma siguiente manda la muestra derecha. Cada fotograma conserva el balance entre canales. El ejemplo usa ataque, recuperación, codo y compensación a cero. Un codo suave cambia gradualmente la reducción cerca del umbral. Un ataque o una recuperación más largos suavizan la amplitud detectada con el tiempo.
 
-![La muestra de mayor amplitud determina una ganancia común. El par (4, −2) se convierte en (2, −1).](../../images/workshop/linked-compressor.svg)
+![La muestra de mayor amplitud determina una ganancia común. El par (4, −2) se convierte en (2, −1).](../../../sdk/portable-dsp/examples/standalone/linked-compressor.svg)
 
 ```sh
 node examples/sdk/render-compressor.mjs

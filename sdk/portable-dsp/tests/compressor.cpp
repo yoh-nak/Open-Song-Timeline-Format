@@ -1,0 +1,101 @@
+// SPDX-License-Identifier: MIT
+#include <portable_dsp/compressor.hpp>
+
+#include <array>
+#include <cmath>
+#include <cstdio>
+#include <limits>
+
+namespace {
+
+bool check_layouts_and_release() {
+    constexpr portable_dsp::CompressorSettings settings{0, 2, 0, 1, 3, 0};
+    constexpr std::array<float, 10> input{4, 0.5f, 0.25f, 0.5f, 0.125f, -0.25f, 0.125f, -0.25f, 0.5f, -8};
+    constexpr std::array<float, 10> expected{2.5155332f, 0.31444165f, 0.17886959f, 0.35773918f,
+                                             0.10307757f, -0.20615514f, 0.11787255f, -0.2357451f,
+                                             0.21377131f, -3.4203408f};
+    portable_dsp::Compressor compressor;
+    if (compressor.process(nullptr, 0) || !compressor.prepare({48000, 5, 2}, settings)) {
+        return false;
+    }
+    auto all = input;
+    if (!compressor.process(all.data(), 5)) {
+        return false;
+    }
+    for (std::size_t index = 0; index < all.size(); ++index) {
+        if (std::abs(all[index] - expected[index]) > 5e-7f) {
+            return false;
+        }
+    }
+
+    compressor.reset();
+    std::array<float, 4> start{input[0], input[1], input[2], input[3]};
+    const float left[]{input[4], input[6], input[8]};
+    float right[]{input[5], input[7], input[9]};
+    const float* inputs[]{left, right};
+    float left_out[]{0, 0, 0};
+    float* outputs[]{left_out, right};
+    float* aliased[]{left_out, left_out};
+    return compressor.process(start.data(), 2) && compressor.process(nullptr, 0) &&
+           !compressor.process_planar(inputs, aliased, 3, 2) &&
+           compressor.process_planar(inputs, outputs, 3, 2) &&
+           start == std::array<float, 4>{all[0], all[1], all[2], all[3]} &&
+           left_out[0] == all[4] && right[0] == all[5] && left_out[1] == all[6] && right[1] == all[7] &&
+           left_out[2] == all[8] && right[2] == all[9];
+}
+
+bool check_soft_knee_and_makeup() {
+    portable_dsp::Compressor compressor;
+    std::array<float, 4> input{0.125f, 0.5f, 1.0f, 2.0f};
+    constexpr std::array<float, 4> expected{0.1765672f, 0.6482269f, 1.0f, 1.4142136f};
+    if (!compressor.prepare({48000, input.size(), 1}, {-6, 2, 12, 0, 0, 3}) ||
+        !compressor.process(input.data(), input.size())) {
+        return false;
+    }
+    for (std::size_t index = 0; index < input.size(); ++index) {
+        if (std::abs(input[index] - expected[index]) > 5e-7f) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool check_transactionality() {
+    constexpr portable_dsp::ProcessSpec spec{48000, 2, 2};
+    constexpr portable_dsp::CompressorSettings settings{-6, 2, 12, 0, 3, 24};
+    portable_dsp::Compressor compressor;
+    portable_dsp::Compressor reference;
+    if (!compressor.prepare(spec, settings) || !reference.prepare(spec, settings)) {
+        return false;
+    }
+    std::array<float, 2> seed{1, 0.5f};
+    auto control = seed;
+    if (!compressor.process(seed.data(), 1) || !reference.process(control.data(), 1) || seed != control) {
+        return false;
+    }
+    auto invalid = settings;
+    invalid.ratio = std::numeric_limits<double>::infinity();
+    std::array<float, 4> non_finite{2, 1, 1, std::numeric_limits<float>::quiet_NaN()};
+    std::array<float, 2> next{0.125f, 0.25f};
+    control = next;
+    if (compressor.prepare(spec, invalid) || compressor.prepare({48000, std::numeric_limits<std::size_t>::max(), 2}, settings) ||
+        compressor.process(non_finite.data(), 2) || non_finite[0] != 2 || non_finite[1] != 1 ||
+        non_finite[2] != 1 || !std::isnan(non_finite[3]) ||
+        !compressor.process(next.data(), 1) || !reference.process(control.data(), 1) || next != control) {
+        return false;
+    }
+
+    constexpr portable_dsp::CompressorSettings makeup{0, 1, 0, 0, 0, 24};
+    std::array<float, 4> overflow{1, 0.5f, 1, std::numeric_limits<float>::max()};
+    const auto original = overflow;
+    return compressor.prepare(spec, makeup) && !compressor.process(overflow.data(), 2) && overflow == original;
+}
+
+}  // namespace
+
+int main() {
+    if (!check_layouts_and_release() || !check_soft_knee_and_makeup() || !check_transactionality()) {
+        std::fputs("Compressor stereo, layout or transactional verification failed.\n", stderr);
+        return 1;
+    }
+}
