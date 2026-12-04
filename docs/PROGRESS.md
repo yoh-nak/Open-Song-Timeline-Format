@@ -8,6 +8,8 @@ developの724b506dから、起動時に指定した音声フォルダー内でPC
 
 次は既存のピーク解析とゲイン処理を使うピーク正規化を検証する。MCPの再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。正式リリースは保留。
 
+0235f76dのUbuntu CIでローカルJSONとMCPの切り出し試験が通過した。次の正規化用に、元のピーク0.5から目標0.75へ調整するゲイン1.5と、期待するPCMのSHA-256を独立計算し、ローカルの `artifacts/portable-dsp-wav-inspection-reference/peak-normalization-reference.json` に保存した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47268083147)
+
 ## PCM16 WAVの指定範囲を別のファイルに切り出す
 
 developの835ef34fから、独立CLIの `--extract` で指定フレームのPCMを新規WAVに書き出せるようにした。Windowsでフレーム4095〜4097を独立生成した参照WAVと完全バイトで照合し、サンプルのSHA-256も一致した。全範囲、終端の0フレーム、日本語ファイル名、範囲外と上書きの拒否を確認した。独立CTest 2件、既存MCPの回帰試験、4言語ガイド生成が通過した。 [切り出しの使い方](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)
