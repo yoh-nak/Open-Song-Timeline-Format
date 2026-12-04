@@ -6,6 +6,8 @@
 
 developの4b06c25bから、公式 `clap-validator` 0.4.1を使う任意のCTestを追加した。Windowsでは配布ZIPのSHA-256を照合し、ゲインエフェクトの全44項目を実行した。32件が通過、12件が対象外、失敗と警告は0件。状態のバイト一致、短いストリーム入出力、サンプル位置付きのオートメーションを含む。手順を4言語で記載し、Windows CIが同じ配布物を照合して再実行するようにした。実DAWでのプロジェクト再読込は未検証で、正式リリースは保留。 [独立CLAP検証手順](../sdk/portable-dsp/README.md#run-independent-clap-validation)
 
+developの3642f390を対象にしたGitHub Actions実行47247740907では、Windowsの独立CLAP検証、UbuntuのCLAPテスト、CLAPに依存しないUbuntuの単体テストが通過した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47247740907)
+
 ## CLAPゲインの状態を保存して別インスタンスで復元
 
 developの5cc6de7fから、任意CLAPゲインエフェクトは `clap.state` で現在のゲインを保存・復元する。識別子と版を含む12バイトのレコードを使い、短い読み書きを繰り返すストリームに対応した。Windowsのテストホストでゲイン0.5の保存バイト、別インスタンスの読込と出音、ホストへの値更新通知を照合した。途中の読込エラー、書き込みエラー、版違い、非有限値、余分な末尾バイトも検査した。無効な読込でゲインは変わらない。4言語ガイドを更新した。実DAWでのプロジェクト再読込は未検証で、正式リリースは保留。 [CLAPゲインの保存と復元](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)
