@@ -927,6 +927,36 @@ Frames in the file   Left samples   Right samples    Mid peak    Side peak
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":5,"frameCount":5,"framesPerWindow":2,"includeMidSideWindowPeaks":true}}
 ```
 
+<a id="open-an-excerpt-around-the-strongest-side-peak"></a>
+#### 截取最强 Side 峰值附近的音频
+
+创建一个十帧的立体声文件。前五帧为静音。示例将其余帧分为三帧和两帧的两个窗口进行扫描。
+
+```python
+import struct
+import wave
+
+with wave.open("window-to-clip.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(bytes(5 * 4) + struct.pack("<10h", 8192, 8192, 0, 0, 4096, -4096, 2048, 2048, 16384, -16384))
+```
+
+通过本地 MCP 扫描区间，并选择 Side 峰值最高的窗口。检查该窗口以获取确切帧，再提取文件内的峰值帧及其相邻帧。扫描为空或峰值位置为 null 时跳过。
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"window-to-clip.wav","startFrame":5,"frameCount":5,"framesPerWindow":3,"includeMidSideWindowPeaks":true}}
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"window-to-clip.wav","startFrame":8,"frameCount":2,"includeMidSidePeakFrames":true}}
+{"name":"portable_dsp_wav_extract","arguments":{"source":"window-to-clip.wav","destination":"loud-side.wav","startFrame":8,"frameCount":2}}
+```
+
+```text
+Scan             [5, 8) Side peak 0.125  |  [8, 10) Side peak 0.5
+Inspect [8, 10)                             sideFrame = 9
+Extract [8, 10)                             (2048, 2048), (16384, -16384)
+```
+
+第二个窗口从第 8 帧开始，峰值位于第 9 帧。输出包含峰值的前一帧。文件在峰值之后立即结束。
+
 <a id="find-the-first-frame-of-each-mid-and-side-peak"></a>
 #### 查找 Mid 和 Side 峰值首次出现的帧
 

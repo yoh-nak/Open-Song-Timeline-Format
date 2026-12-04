@@ -927,6 +927,36 @@ Para la inspección por JSON local o MCP, activa includeMidSideWindowPeaks y asi
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":5,"frameCount":5,"framesPerWindow":2,"includeMidSideWindowPeaks":true}}
 ```
 
+<a id="open-an-excerpt-around-the-strongest-side-peak"></a>
+#### Abrir un fragmento alrededor del pico Side más alto
+
+Crea un archivo estéreo de diez tramas. Las primeras cinco son silenciosas. El ejemplo analiza las tramas restantes en dos ventanas de tres y dos tramas.
+
+```python
+import struct
+import wave
+
+with wave.open("window-to-clip.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(bytes(5 * 4) + struct.pack("<10h", 8192, 8192, 0, 0, 4096, -4096, 2048, 2048, 16384, -16384))
+```
+
+Con MCP local, inspecciona el intervalo y elige la ventana con el pico Side más alto. Inspecciona esa ventana para obtener la trama exacta y extrae el pico y sus vecinas dentro del archivo. Omite un análisis vacío o una posición de pico null.
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"window-to-clip.wav","startFrame":5,"frameCount":5,"framesPerWindow":3,"includeMidSideWindowPeaks":true}}
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"window-to-clip.wav","startFrame":8,"frameCount":2,"includeMidSidePeakFrames":true}}
+{"name":"portable_dsp_wav_extract","arguments":{"source":"window-to-clip.wav","destination":"loud-side.wav","startFrame":8,"frameCount":2}}
+```
+
+```text
+Scan             [5, 8) Side peak 0.125  |  [8, 10) Side peak 0.5
+Inspect [8, 10)                             sideFrame = 9
+Extract [8, 10)                             (2048, 2048), (16384, -16384)
+```
+
+La segunda ventana comienza en la trama 8 y el pico está en la trama 9. La salida incluye la trama anterior. El archivo termina justo después del pico.
+
 <a id="find-the-first-frame-of-each-mid-and-side-peak"></a>
 #### Encontrar la primera trama de cada pico de Mid y Side
 

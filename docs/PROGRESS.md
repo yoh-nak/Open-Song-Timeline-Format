@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Sideピークが最も強い区間を切り出す
+
+developのf582b613から、MCPで区間ごとのSideピークを比較し、最も強い区間の正確なピーク位置と前後のPCMを取得する例を追加した。Windowsで短い最終区間を選び、ファイルのフレーム9にあるピークと直前のフレームを切り出した。独立MCP試験と4言語ガイド例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#open-an-excerpt-around-the-strongest-side-peak)
+
+区間ピークの実装を含むf582b613のUbuntu CIは通過した。次は連携試験をUbuntuで確認し、`sdk/portable-dsp/examples/standalone/wav_gain.cpp` で区間ごとのMid/Side RMSの検査を追加する。途中開始と短い最終区間での丸め前の参照値を `artifacts/wav-gain-1796352668/mid-side-window-rms-reference.json` に用意した。正式リリースは保留。 [区間ピークのUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47301566683/job/144934120915)
+
 ## 区間ごとのMid/Sideピークを測る
 
 developの0e85cb1dから、CLIの `--include-mid-side-window-peaks` とローカルJSON・stdio MCPの `includeMidSideWindowPeaks` を追加した。正の区間幅を指定すると、区間ごとにPCM16へ丸める前のMid/Sideピークを返す。モノラル区間は `null`、空範囲は区間なし。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-mid-and-side-peaks-across-successive-windows)

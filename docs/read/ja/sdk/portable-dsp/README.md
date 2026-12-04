@@ -927,6 +927,36 @@ Frames in the file   Left samples   Right samples    Mid peak    Side peak
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":5,"frameCount":5,"framesPerWindow":2,"includeMidSideWindowPeaks":true}}
 ```
 
+<a id="open-an-excerpt-around-the-strongest-side-peak"></a>
+#### Sideピークが最も強い箇所を切り出す
+
+10フレームのステレオWAVを作ります。最初の5フレームは無音です。この例では残りを3フレームと2フレームの2区間に分けて検査します。
+
+```python
+import struct
+import wave
+
+with wave.open("window-to-clip.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(bytes(5 * 4) + struct.pack("<10h", 8192, 8192, 0, 0, 4096, -4096, 2048, 2048, 16384, -16384))
+```
+
+ローカルMCPで範囲を検査し、Sideピークが最も大きい区間を選びます。その区間を再検査して正確なフレームを取得し、ファイル範囲内でピークと隣接フレームを切り出します。区間が空か、ピーク位置が null の場合は省きます。
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"window-to-clip.wav","startFrame":5,"frameCount":5,"framesPerWindow":3,"includeMidSideWindowPeaks":true}}
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"window-to-clip.wav","startFrame":8,"frameCount":2,"includeMidSidePeakFrames":true}}
+{"name":"portable_dsp_wav_extract","arguments":{"source":"window-to-clip.wav","destination":"loud-side.wav","startFrame":8,"frameCount":2}}
+```
+
+```text
+Scan             [5, 8) Side peak 0.125  |  [8, 10) Side peak 0.5
+Inspect [8, 10)                             sideFrame = 9
+Extract [8, 10)                             (2048, 2048), (16384, -16384)
+```
+
+第2区間はフレーム8から始まり、ピークはフレーム9にあります。出力にはピークの直前のフレームが含まれます。ファイルはピークの直後で終わります。
+
 <a id="find-the-first-frame-of-each-mid-and-side-peak"></a>
 #### MidとSideのピークが最初に現れるフレームを調べる
 

@@ -886,6 +886,35 @@ For local JSON or MCP inspection, enable includeMidSideWindowPeaks and set frame
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":5,"frameCount":5,"framesPerWindow":2,"includeMidSideWindowPeaks":true}}
 ```
 
+#### Open an excerpt around the strongest Side peak
+
+Create a stereo file with ten frames. The first five frames are silent. The example scans the remaining frames in two windows of three and two frames.
+
+```python
+import struct
+import wave
+
+with wave.open("window-to-clip.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(bytes(5 * 4) + struct.pack("<10h", 8192, 8192, 0, 0, 4096, -4096, 2048, 2048, 16384, -16384))
+```
+
+Over local MCP, scan the range and choose the window with the highest Side peak. Inspect that window for the exact frame, then extract the peak and its neighbors within the file. Skip an empty scan or a null peak position.
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"window-to-clip.wav","startFrame":5,"frameCount":5,"framesPerWindow":3,"includeMidSideWindowPeaks":true}}
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"window-to-clip.wav","startFrame":8,"frameCount":2,"includeMidSidePeakFrames":true}}
+{"name":"portable_dsp_wav_extract","arguments":{"source":"window-to-clip.wav","destination":"loud-side.wav","startFrame":8,"frameCount":2}}
+```
+
+```text
+Scan             [5, 8) Side peak 0.125  |  [8, 10) Side peak 0.5
+Inspect [8, 10)                             sideFrame = 9
+Extract [8, 10)                             (2048, 2048), (16384, -16384)
+```
+
+The second window starts at frame 8 and the peak is at frame 9. The output includes its left neighbor. The file ends immediately after the peak.
+
 #### Find the first frame of each Mid and Side peak
 
 Read the frame positions when you need to open a short excerpt around a peak. Frame zero is the first frame of the file, including when the inspection starts later. Equal nonzero peaks of either sign report the earliest frame.
