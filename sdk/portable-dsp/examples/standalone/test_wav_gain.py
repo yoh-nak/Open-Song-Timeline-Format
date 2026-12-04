@@ -59,7 +59,7 @@ def check_descriptor(tool, root):
         "required": True, "minimum": 0, "maximum": max_float32,
     }
     assert descriptor == {
-        "descriptorVersion": 1, "operation": "gain", "resultVersion": 1,
+        "descriptorVersion": 1, "operation": "gain", "resultVersion": 1, "errorVersion": 1,
         "audio": {"container": "riff-wave", "encoding": "pcm-s16le", "channels": [1, 2]},
         "parameters": {"linearGain": parameter},
     }
@@ -88,9 +88,51 @@ def check_clipping(tool, root):
         assert stream.readframes(3) == struct.pack("<hhh", 32767, -32768, 0)
 
 
+def check_external_client(tool, root, descriptor):
+    client = [sys.executable, Path(__file__).with_name("wav_gain_client.py"), tool]
+    discovery = subprocess.run([*client, "describe"], check=True, capture_output=True)
+    assert json.loads(discovery.stdout) == descriptor
+    source = root / "limits.wav"
+    output = root / "client output.wav"
+    render = subprocess.run([*client, "render", source, output, "2"], check=True, capture_output=True)
+    assert json.loads(render.stdout) == {
+        "operation": "gain", "resultVersion": 1, "linearGain": 2,
+        "sampleRateHz": 48000, "channels": 1, "frames": 1, "clippedSamples": 0,
+    }
+    with wave.open(str(output), "rb") as stream:
+        assert stream.readframes(1) == struct.pack("<h", 2)
+    original = output.read_bytes()
+    rejected = root / "no result.wav"
+    malformed = root / "truncated.wav"
+    malformed.write_bytes(source.read_bytes()[:-1])
+    unsupported = root / "8-bit.wav"
+    with wave.open(str(unsupported), "wb") as stream:
+        stream.setparams((1, 1, 48000, 0, "NONE", "not compressed"))
+        stream.writeframes(bytes([128, 128]))
+    for arguments, code in (
+        ((source, rejected, "-1"), "invalid_gain"),
+        ((root / "absent.wav", rejected, "1"), "input_open"),
+        ((malformed, rejected, "1"), "invalid_wave"),
+        ((unsupported, rejected, "1"), "unsupported_wave"),
+        ((source, output, "1"), "output_open"),
+    ):
+        result = subprocess.run([*client, "render", *arguments], capture_output=True)
+        assert result.returncode == 1 and not result.stdout
+        assert json.loads(result.stderr) == {"errorVersion": 1, "code": code}
+        assert not rejected.exists()
+    assert output.read_bytes() == original
+    missing = subprocess.run([*client[:2], root / "missing executable", "describe"], capture_output=True)
+    assert missing.returncode == 1 and not missing.stdout
+    assert json.loads(missing.stderr) == {"errorVersion": 1, "code": "backend_unavailable"}
+    usage = subprocess.run([tool, "--json-errors"], capture_output=True)
+    assert usage.returncode == 2 and not usage.stdout
+    assert json.loads(usage.stderr) == {"errorVersion": 1, "code": "usage"}
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
         descriptor = check_descriptor(sys.argv[1], root)
         check_gain(sys.argv[1], root, descriptor)
         check_clipping(sys.argv[1], root)
+        check_external_client(sys.argv[1], root, descriptor)

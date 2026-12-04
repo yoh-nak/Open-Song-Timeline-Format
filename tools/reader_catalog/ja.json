@@ -2837,5 +2837,14 @@
   "halves the sample amplitude.": "でサンプルの振幅は半分になります。",
   "must be finite and nonnegative. Output samples round to the nearest integer, with ties away from zero. Values outside the PCM16 range after rounding are clamped and counted in": "には有限の非負数を指定します。出力サンプルは最も近い整数へ丸め、中間値はゼロから遠い側へ丸めます。丸めた値がPCM16の範囲外の場合は端の値に制限します。対象のサンプル数は",
   "On success it prints one JSON object to standard output. In this example one stereo frame at 48 kHz changes from (8192, -4096) to (4096, -2048).": "成功すると標準出力にJSONオブジェクトを1個出力します。この例では48 kHzのステレオ1フレームが (8192, -4096) から (4096, -2048) に変わります。",
-  "To discover the operation before supplying a file, run the command below. The JSON descriptor gives its own version, the result version, the accepted audio format and channel counts, and the gain parameter's unit, numeric representation and bounds.": "ファイルを渡す前に、次のコマンドで処理内容を確認できます。JSONには定義自体の版、結果の版、対応音声形式とチャンネル数、ゲインの単位・数値表現・範囲が含まれます。"
+  "To discover the operation before supplying a file, run the command below. The JSON descriptor gives its own version, the result version, the accepted audio format and channel counts, and the gain parameter's unit, numeric representation and bounds.": "ファイルを渡す前に、次のコマンドで処理内容を確認できます。JSONには定義自体の版、結果の版、対応音声形式とチャンネル数、ゲインの単位・数値表現・範囲が含まれます。",
+  "A new file could not be created or writing failed.": "新しいファイルを作成できないか、書き込みに失敗しました。",
+  "A required argument is missing or the gain is invalid.": "必須の引数が不足しているか、ゲイン値が無効です。",
+  "Call the WAV tool from Python": "PythonからWAVツールを呼び出す",
+  "Error code": "エラーコード",
+  "The Python client could not start the executable, received an unstructured failure, or could not use its descriptor or result.": "Pythonクライアントが実行ファイルを起動できない、構造化されていない失敗を受け取った、または機能定義や実行結果を利用できない状態です。",
+  "The example client uses the Python standard library to discover the executable's capabilities and run it as a subprocess. Pass the same executable path when describing or rendering.": "サンプルクライアントはPythonの標準ライブラリを使い、実行ファイルを別プロセスとして起動して機能を確認します。機能の照会と音声処理には同じ実行ファイルのパスを指定します。",
+  "The input could not be opened, is malformed, or uses an unsupported encoding or channel count.": "入力を開けない、入力が壊れている、または音声の符号化方式やチャンネル数が未対応です。",
+  "The native command accepts an optional error mode before its positional arguments. With that mode, failures write one JSON object to standard error and leave standard output empty. The descriptor advertises the error format version. Direct calls without that mode still print human-readable errors. The Python client uses the JSON mode for rendering and forwards the version and code.": "ネイティブコマンドでは位置引数の前にエラー出力のオプションを指定できます。有効にすると、失敗時に標準エラー出力へJSONを1個書き、標準出力は空になります。機能定義でエラー形式のバージョンを確認できます。オプションを省略した直接呼び出しでは、人が読めるメッセージを表示します。Pythonクライアントは処理時にJSONを受け取り、バージョンとコードをそのまま返します。",
+  "The processing operation failed or the executable encountered an unexpected error.": "音声処理に失敗したか、実行ファイルで予期しないエラーが発生しました。"
 }

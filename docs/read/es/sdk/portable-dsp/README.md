@@ -53,6 +53,30 @@ Ejecuta este comando para consultar la operación antes de proporcionar un archi
 ./example-build/portable_dsp_wav_gain --describe
 ```
 
+<a id="call-the-wav-tool-from-python"></a>
+### Llamar a la herramienta WAV desde Python
+
+El cliente de ejemplo usa la biblioteca estándar de Python para consultar las capacidades del ejecutable y lanzarlo como subproceso. Usa la misma ruta del ejecutable al consultar las capacidades y al procesar audio.
+
+```sh
+python examples/standalone/wav_gain_client.py ./example-build/portable_dsp_wav_gain describe
+python examples/standalone/wav_gain_client.py ./example-build/portable_dsp_wav_gain render input.wav output.wav 0.5
+```
+
+El comando nativo admite un modo de error opcional antes de los argumentos posicionales. En ese modo, los fallos escriben un objeto JSON en la salida de error estándar y dejan vacía la salida estándar. El descriptor publica la versión del formato de error. Las llamadas directas sin este modo siguen mostrando errores legibles. El cliente Python usa el modo JSON al procesar el audio y transmite la versión y el código.
+
+```sh
+./example-build/portable_dsp_wav_gain --json-errors input.wav output.wav 0.5
+```
+
+| Código de error | Significado |
+| --- | --- |
+| `usage`, `invalid_gain` | Falta un argumento obligatorio o la ganancia no es válida. |
+| `input_open`, `invalid_wave`, `unsupported_wave` | No se pudo abrir la entrada, el archivo está mal formado o la codificación o el número de canales no se admiten. |
+| `output_open`, `output_write` | No se pudo crear el archivo nuevo o falló la escritura. |
+| `processing_failed`, `internal_error` | Falló el procesamiento o el ejecutable encontró un error inesperado. |
+| `backend_unavailable`, `backend_failed`, `incompatible_descriptor`, `invalid_backend_response` | El cliente Python no pudo iniciar el ejecutable, recibió un error sin estructura o no pudo usar su descriptor o resultado. |
+
 <a id="apply-gain-to-a-block"></a>
 ## Aplicar ganancia a un bloque
 

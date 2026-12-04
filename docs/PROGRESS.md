@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 外部PythonプロセスからPortable DSPのWAV処理を呼ぶ
+
+developの4e58a6eeから、別プロセスでWAVツールを起動するPython標準ライブラリのサンプルと、`--json-errors` によるエラー形式の版・コードを追加した。Windowsでインストール済みライブラリを使うCTest 2件が通過し、機能照会、PCM・結果JSON、無効ゲイン、入力がない場合、破損WAV、未対応形式、出力先の上書き拒否、実行ファイルがない場合を照合した。4言語の生成確認も実施した。 [外部Pythonクライアント](../sdk/portable-dsp/README.md#call-the-wav-tool-from-python)
+
+次は `sdk/portable-dsp/examples/standalone/wav_gain_client.py` を境界に、ローカルの外部ツールから機能の照会と実行を試す。既存経路の再試験は `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain` で実行する。実DAWのCLAPプロジェクト再読込は引き続き独立環境待ち。正式リリースは保留。
+
 ## Portable DSPのWAV処理とパラメーターを取得
 
 developのf9f2f4f2から、`portable_dsp_wav_gain --describe` で操作名、定義と結果の版、対応音声形式、チャンネル数、ゲインの単位・数値表現・範囲を取得できる。Windowsでコア4件と独立サンプル2件が通過し、定義に載せた上下限で実際の出力サンプルを照合した。次は外部の呼び出し側から、定義の取得、実行、構造化したエラーの受け渡しを通して検証する。 [使い方](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)

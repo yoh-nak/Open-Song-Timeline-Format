@@ -50,6 +50,29 @@ To discover the operation before supplying a file, run the command below. The JS
 ./example-build/portable_dsp_wav_gain --describe
 ```
 
+### Call the WAV tool from Python
+
+The example client uses the Python standard library to discover the executable's capabilities and run it as a subprocess. Pass the same executable path when describing or rendering.
+
+```sh
+python examples/standalone/wav_gain_client.py ./example-build/portable_dsp_wav_gain describe
+python examples/standalone/wav_gain_client.py ./example-build/portable_dsp_wav_gain render input.wav output.wav 0.5
+```
+
+The native command accepts an optional error mode before its positional arguments. With that mode, failures write one JSON object to standard error and leave standard output empty. The descriptor advertises the error format version. Direct calls without that mode still print human-readable errors. The Python client uses the JSON mode for rendering and forwards the version and code.
+
+```sh
+./example-build/portable_dsp_wav_gain --json-errors input.wav output.wav 0.5
+```
+
+| Error code | Meaning |
+| --- | --- |
+| `usage`, `invalid_gain` | A required argument is missing or the gain is invalid. |
+| `input_open`, `invalid_wave`, `unsupported_wave` | The input could not be opened, is malformed, or uses an unsupported encoding or channel count. |
+| `output_open`, `output_write` | A new file could not be created or writing failed. |
+| `processing_failed`, `internal_error` | The processing operation failed or the executable encountered an unexpected error. |
+| `backend_unavailable`, `backend_failed`, `incompatible_descriptor`, `invalid_backend_response` | The Python client could not start the executable, received an unstructured failure, or could not use its descriptor or result. |
+
 ## Apply gain to a block
 
 ```cpp

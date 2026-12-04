@@ -53,6 +53,30 @@ ctest --test-dir example-build -C Release --output-on-failure
 ./example-build/portable_dsp_wav_gain --describe
 ```
 
+<a id="call-the-wav-tool-from-python"></a>
+### 从 Python 调用 WAV 工具
+
+示例客户端使用 Python 标准库查询可执行文件的能力，并将其作为子进程运行。查询能力和处理音频时，请传入同一个可执行文件路径。
+
+```sh
+python examples/standalone/wav_gain_client.py ./example-build/portable_dsp_wav_gain describe
+python examples/standalone/wav_gain_client.py ./example-build/portable_dsp_wav_gain render input.wav output.wav 0.5
+```
+
+原生命令可在位置参数之前启用可选的错误模式。启用后，失败时会向标准错误流输出一个 JSON 对象，标准输出保持为空。能力描述中包含错误格式的版本。直接调用时若省略该选项，则仍显示供人阅读的错误消息。Python 客户端处理音频时会使用 JSON 模式并转发版本和代码。
+
+```sh
+./example-build/portable_dsp_wav_gain --json-errors input.wav output.wav 0.5
+```
+
+| 错误代码 | 含义 |
+| --- | --- |
+| `usage`, `invalid_gain` | 缺少必填参数，或增益值无效。 |
+| `input_open`, `invalid_wave`, `unsupported_wave` | 无法打开输入、输入格式有误，或其编码或声道数不受支持。 |
+| `output_open`, `output_write` | 无法创建新文件，或写入失败。 |
+| `processing_failed`, `internal_error` | 音频处理失败，或可执行文件遇到了意外错误。 |
+| `backend_unavailable`, `backend_failed`, `incompatible_descriptor`, `invalid_backend_response` | Python 客户端无法启动可执行文件、收到非结构化的错误，或无法使用其能力描述或结果。 |
+
 <a id="apply-gain-to-a-block"></a>
 ## 对音频块应用增益
 

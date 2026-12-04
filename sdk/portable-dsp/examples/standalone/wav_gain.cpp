@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <exception>
 #include <filesystem>
 #include <fstream>
 #include <iomanip>
@@ -15,11 +16,26 @@
 #include <locale>
 #include <memory>
 #include <sstream>
-#include <stdexcept>
+#include <string_view>
 
 namespace {
 
 using Byte = unsigned char;
+
+struct WaveError {
+    const char* code;
+    const char* message;
+};
+
+constexpr unsigned error_version = 1;
+
+void report_error(bool as_json, const WaveError& error) {
+    if (as_json) {
+        std::cerr << "{\"errorVersion\":" << error_version << ",\"code\":\"" << error.code << "\"}\n";
+    } else {
+        std::cerr << error.message << '\n';
+    }
+}
 
 std::uint32_t read_le(const Byte* bytes, unsigned count) {
     std::uint32_t value = 0;
@@ -32,7 +48,7 @@ void write_le(Byte* bytes, unsigned count, std::uint32_t value) {
 }
 
 void read_exact(std::ifstream& input, Byte* buffer, std::size_t size) {
-    if (!input.read(reinterpret_cast<char*>(buffer), size)) throw std::runtime_error("Incomplete WAVE input.");
+    if (!input.read(reinterpret_cast<char*>(buffer), size)) throw WaveError{"invalid_wave", "Incomplete WAVE input."};
 }
 
 bool is_tag(const Byte* bytes, const char* tag) {
@@ -51,7 +67,7 @@ constexpr float minimum_gain = 0;
 void describe() {
     std::cout.imbue(std::locale::classic());
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << operation
-              << "\",\"resultVersion\":" << result_version
+              << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
               << R"(,"audio":{"container":"riff-wave","encoding":"pcm-s16le","channels":[1,2]},)"
               << R"("parameters":{"linearGain":{"type":"number","representation":"float32",)"
               << R"("unit":"linear-amplitude","required":true,"minimum":)" << minimum_gain
@@ -68,43 +84,46 @@ Wave inspect_wave(std::ifstream& input) {
     const auto riff_end = std::uint64_t{read_le(bytes.data() + 4, 4)} + 8;
     if (!is_tag(bytes.data(), "RIFF") || !is_tag(bytes.data() + 8, "WAVE") ||
         file_size < 0 || riff_end != static_cast<std::uint64_t>(file_size)) {
-        throw std::runtime_error("Expected a complete RIFF WAVE file.");
+        throw WaveError{"invalid_wave", "Expected a complete RIFF WAVE file."};
     }
     Wave wave;
     for (std::uint64_t offset = 12; offset < riff_end;) {
-        if (riff_end - offset < 8) throw std::runtime_error("Incomplete WAVE chunk header.");
+        if (riff_end - offset < 8) throw WaveError{"invalid_wave", "Incomplete WAVE chunk header."};
         input.seekg(offset);
         read_exact(input, bytes.data(), 8);
         const auto size = read_le(bytes.data() + 4, 4);
         const auto payload = offset + 8;
         offset = payload + size + (size & 1u);
-        if (offset > riff_end) throw std::runtime_error("WAVE chunk exceeds the RIFF size.");
+        if (offset > riff_end) throw WaveError{"invalid_wave", "WAVE chunk exceeds the RIFF size."};
         if (is_tag(bytes.data(), "fmt ")) {
-            if (wave.rate || size < 16) throw std::runtime_error("Missing or duplicate PCM format fields.");
+            if (wave.rate || size < 16) throw WaveError{"invalid_wave", "Missing or duplicate PCM format fields."};
             read_exact(input, bytes.data(), 16);
             wave.channels = read_le(bytes.data() + 2, 2);
             wave.rate = read_le(bytes.data() + 4, 4);
             const auto align = 2 * wave.channels;
             if (read_le(bytes.data(), 2) != 1 || (wave.channels != 1 && wave.channels != 2) ||
-                read_le(bytes.data() + 14, 2) != 16 || read_le(bytes.data() + 12, 2) != align ||
-                wave.rate == 0 || std::uint64_t{wave.rate} * align != read_le(bytes.data() + 8, 4)) {
-                throw std::runtime_error("Expected mono or stereo 16-bit integer PCM with a valid sample rate.");
+                read_le(bytes.data() + 14, 2) != 16) {
+                throw WaveError{"unsupported_wave", "Expected mono or stereo 16-bit integer PCM."};
+            }
+            if (read_le(bytes.data() + 12, 2) != align || wave.rate == 0 ||
+                std::uint64_t{wave.rate} * align != read_le(bytes.data() + 8, 4)) {
+                throw WaveError{"invalid_wave", "Invalid WAVE frame alignment or sample rate."};
             }
         } else if (is_tag(bytes.data(), "data")) {
-            if (wave.data_offset) throw std::runtime_error("Duplicate WAVE data chunk.");
+            if (wave.data_offset) throw WaveError{"invalid_wave", "Duplicate WAVE data chunk."};
             wave.data_offset = payload;
             wave.data_size = size;
         }
     }
     if (!wave.rate || !wave.data_offset || wave.data_size % (2 * wave.channels)) {
-        throw std::runtime_error("Expected a format chunk and complete PCM frames.");
+        throw WaveError{"invalid_wave", "Expected a format chunk and complete PCM frames."};
     }
     input.seekg(wave.data_offset);
     return wave;
 }
 
 void write_exact(std::FILE* output, const Byte* bytes, std::size_t size) {
-    if (std::fwrite(bytes, 1, size, output) != size) throw std::runtime_error("Cannot write output WAVE.");
+    if (std::fwrite(bytes, 1, size, output) != size) throw WaveError{"output_write", "Cannot write output WAVE."};
 }
 
 std::uint64_t render(std::ifstream& input, std::FILE* output, const Wave& wave, float gain) {
@@ -135,7 +154,7 @@ std::uint64_t render(std::ifstream& input, std::FILE* output, const Wave& wave, 
             samples[i] = (encoded < 32768 ? encoded : encoded - 65536) / 32768.0f;
         }
         if (!portable_dsp::process_gain(samples.data(), count, gain)) {
-            throw std::runtime_error("Portable DSP rejected gain processing.");
+            throw WaveError{"processing_failed", "Portable DSP rejected gain processing."};
         }
         for (std::size_t i = 0; i < count; ++i) {
             const double rounded = std::round(static_cast<double>(samples[i]) * 32768.0);
@@ -155,12 +174,12 @@ std::uint64_t write_wave(std::ifstream& input, const std::filesystem::path& path
 #else
     auto* file = std::fopen(path.c_str(), "wbx");
 #endif
-    if (!file) throw std::runtime_error("Cannot create a new output WAVE. Check the path and use an unused name.");
+    if (!file) throw WaveError{"output_open", "Cannot create a new output WAVE. Check the path and use an unused name."};
     const auto close_file = [](std::FILE* handle) { std::fclose(handle); };
     std::unique_ptr<std::FILE, decltype(close_file)> output(file, close_file);
     try {
         const auto clipped = render(input, output.get(), wave, gain);
-        if (std::fclose(output.release()) != 0) throw std::runtime_error("Cannot finish writing the output WAVE.");
+        if (std::fclose(output.release()) != 0) throw WaveError{"output_write", "Cannot finish writing the output WAVE."};
         return clipped;
     } catch (...) {
         output.reset();
@@ -175,17 +194,26 @@ std::uint64_t write_wave(std::ifstream& input, const std::filesystem::path& path
 #ifdef _WIN32
 int wmain(int argc, wchar_t** argv) {
     using Char = wchar_t;
+    constexpr auto json_errors_option = L"--json-errors";
+    constexpr auto describe_option = L"--describe";
 #else
 int main(int argc, char** argv) {
     using Char = char;
+    constexpr auto json_errors_option = "--json-errors";
+    constexpr auto describe_option = "--describe";
 #endif
-    if (argc == 2 && std::filesystem::path(argv[1]) == "--describe") {
+    const bool json_errors = argc > 1 && std::basic_string_view<Char>(argv[1]) == json_errors_option;
+    if (json_errors) {
+        --argc;
+        ++argv;
+    }
+    if (argc == 2 && std::basic_string_view<Char>(argv[1]) == describe_option) {
         describe();
         return 0;
     }
     if (argc != 4) {
-        std::cerr << "Usage: portable_dsp_wav_gain INPUT.wav OUTPUT.wav LINEAR_GAIN\n"
-                     "       portable_dsp_wav_gain --describe\n";
+        report_error(json_errors, {"usage", "Usage: portable_dsp_wav_gain [--json-errors] INPUT.wav OUTPUT.wav LINEAR_GAIN\n"
+                                             "       portable_dsp_wav_gain --describe"});
         return 2;
     }
     try {
@@ -193,10 +221,10 @@ int main(int argc, char** argv) {
         parameter.imbue(std::locale::classic());
         float gain;
         if (!(parameter >> gain) || !(parameter >> std::ws).eof() || !std::isfinite(gain) || gain < minimum_gain) {
-            throw std::runtime_error("Gain must be a finite nonnegative linear multiplier.");
+            throw WaveError{"invalid_gain", "Gain must be a finite nonnegative linear multiplier."};
         }
         std::ifstream input(std::filesystem::path(argv[1]), std::ios::binary | std::ios::ate);
-        if (!input) throw std::runtime_error("Cannot open input WAVE.");
+        if (!input) throw WaveError{"input_open", "Cannot open input WAVE."};
         const auto wave = inspect_wave(input);
         const auto clipped = write_wave(input, std::filesystem::path(argv[2]), wave, gain);
         std::cout.imbue(std::locale::classic());
@@ -205,8 +233,11 @@ int main(int argc, char** argv) {
                   << ",\"sampleRateHz\":" << wave.rate << ",\"channels\":" << wave.channels
                   << ",\"frames\":" << wave.data_size / (2 * wave.channels)
                   << ",\"clippedSamples\":" << clipped << "}\n";
+    } catch (const WaveError& error) {
+        report_error(json_errors, error);
+        return 1;
     } catch (const std::exception& error) {
-        std::cerr << error.what() << '\n';
+        report_error(json_errors, {"internal_error", error.what()});
         return 1;
     }
 }

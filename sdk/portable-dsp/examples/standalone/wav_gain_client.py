@@ -1,0 +1,77 @@
+# SPDX-License-Identifier: MIT
+"""Call the standalone WAV gain tool from an external Python process."""
+
+import argparse
+import json
+import subprocess
+import sys
+
+
+class ToolError(Exception):
+    def __init__(self, code):
+        super().__init__(code)
+        self.code = code
+
+
+def invoke(tool, *arguments):
+    try:
+        completed = subprocess.run([tool, *arguments], capture_output=True, check=False)
+    except OSError as error:
+        raise ToolError("backend_unavailable") from error
+
+    if completed.returncode != 0:
+        try:
+            payload = json.loads(completed.stderr)
+        except ValueError:
+            payload = None
+        if (isinstance(payload, dict) and payload.get("errorVersion") == 1
+                and isinstance(payload.get("code"), str) and payload["code"]):
+            raise ToolError(payload["code"])
+        raise ToolError("backend_failed")
+
+    try:
+        payload = json.loads(completed.stdout)
+    except ValueError as error:
+        raise ToolError("invalid_backend_response") from error
+    if not isinstance(payload, dict):
+        raise ToolError("invalid_backend_response")
+    return payload
+
+
+def discover(tool):
+    descriptor = invoke(tool, "--describe")
+    if (descriptor.get("descriptorVersion") != 1 or descriptor.get("operation") != "gain"
+            or descriptor.get("resultVersion") != 1 or descriptor.get("errorVersion") != 1):
+        raise ToolError("incompatible_descriptor")
+    return descriptor
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("tool", help="Path to the built portable_dsp_wav_gain executable")
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("describe")
+    render = commands.add_parser("render")
+    render.add_argument("source")
+    render.add_argument("destination")
+    render.add_argument("linear_gain")
+    request = parser.parse_args()
+
+    try:
+        descriptor = discover(request.tool)
+        if request.command == "describe":
+            result = descriptor
+        else:
+            result = invoke(request.tool, "--json-errors", request.source, request.destination, request.linear_gain)
+            if (result.get("resultVersion") != descriptor["resultVersion"]
+                    or result.get("operation") != descriptor["operation"]):
+                raise ToolError("invalid_backend_response")
+    except ToolError as error:
+        print(json.dumps({"errorVersion": 1, "code": error.code}), file=sys.stderr)
+        return 1
+    print(json.dumps(result))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

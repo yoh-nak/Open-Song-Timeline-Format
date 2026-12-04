@@ -53,6 +53,30 @@ RIFF WAVEの16ビット整数PCMに対応し、モノラル・ステレオのチ
 ./example-build/portable_dsp_wav_gain --describe
 ```
 
+<a id="call-the-wav-tool-from-python"></a>
+### PythonからWAVツールを呼び出す
+
+サンプルクライアントはPythonの標準ライブラリを使い、実行ファイルを別プロセスとして起動して機能を確認します。機能の照会と音声処理には同じ実行ファイルのパスを指定します。
+
+```sh
+python examples/standalone/wav_gain_client.py ./example-build/portable_dsp_wav_gain describe
+python examples/standalone/wav_gain_client.py ./example-build/portable_dsp_wav_gain render input.wav output.wav 0.5
+```
+
+ネイティブコマンドでは位置引数の前にエラー出力のオプションを指定できます。有効にすると、失敗時に標準エラー出力へJSONを1個書き、標準出力は空になります。機能定義でエラー形式のバージョンを確認できます。オプションを省略した直接呼び出しでは、人が読めるメッセージを表示します。Pythonクライアントは処理時にJSONを受け取り、バージョンとコードをそのまま返します。
+
+```sh
+./example-build/portable_dsp_wav_gain --json-errors input.wav output.wav 0.5
+```
+
+| エラーコード | 意味 |
+| --- | --- |
+| `usage`, `invalid_gain` | 必須の引数が不足しているか、ゲイン値が無効です。 |
+| `input_open`, `invalid_wave`, `unsupported_wave` | 入力を開けない、入力が壊れている、または音声の符号化方式やチャンネル数が未対応です。 |
+| `output_open`, `output_write` | 新しいファイルを作成できないか、書き込みに失敗しました。 |
+| `processing_failed`, `internal_error` | 音声処理に失敗したか、実行ファイルで予期しないエラーが発生しました。 |
+| `backend_unavailable`, `backend_failed`, `incompatible_descriptor`, `invalid_backend_response` | Pythonクライアントが実行ファイルを起動できない、構造化されていない失敗を受け取った、または機能定義や実行結果を利用できない状態です。 |
+
 <a id="apply-gain-to-a-block"></a>
 ## ブロックにゲインを適用
 
