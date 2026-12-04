@@ -73,6 +73,32 @@ The native command accepts an optional error mode before its positional argument
 | `processing_failed`, `internal_error` | The processing operation failed or the executable encountered an unexpected error. |
 | `backend_unavailable`, `backend_failed`, `incompatible_descriptor`, `invalid_backend_response` | The Python client could not start the executable, received an unstructured failure, or could not use its descriptor or result. |
 
+### Use the local JSON tool
+
+Start the adapter with the WAV executable and an existing audio directory. The adapter reads one UTF-8 JSON request from standard input and writes one JSON reply to standard output. The audio directory is selected at launch. Requests use WAV file names within that directory.
+
+```sh
+python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_wav_gain ./audio < request.json
+```
+
+```powershell
+Get-Content -Raw request.json | python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_wav_gain.exe ./audio
+```
+
+Use this request to discover the tool name, input schema, supported audio format, and result and error versions.
+
+```json
+{"method":"describe"}
+```
+
+Use this request to read an existing WAV and create a new one in the same directory.
+
+```json
+{"method":"render","arguments":{"source":"input.wav","destination":"output.wav","linearGain":0.5}}
+```
+
+On success the reply contains the output file name, media type and processing result. On failure the reply contains an error version and code, and the process exits with status 1. Absolute paths, parent paths, device names and symbolic links are rejected. Use an audio directory controlled by the caller.
+
 ## Apply gain to a block
 
 ```cpp

@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローカルの外部ツールにWAV処理を公開
+
+developの25a9169cから、UTF-8のJSONで機能照会とWAV処理を呼べるローカルアダプターを追加した。機能照会ではネイティブ実行ファイルの対応形式とゲイン範囲から入力スキーマを返す。実行時は起動時に指定した音声フォルダーのファイル名を受け取り、生成したWAVの名前と処理結果、またはエラーコードを返す。WindowsのPython 3.12で独立サンプルのCTest 2件が通過し、日本語ファイル名、PCM、絶対・親パス、デバイス名、入力の欠落、上書き拒否を照合した。4言語の生成も確認した。 [ローカルJSONツール](../sdk/portable-dsp/README.md#use-the-local-json-tool)
+
+次はこの入出力を任意のMCP標準入出力アダプターにつなぎ、独立クライアントから機能の発見・実行・エラーを照合する。回帰検証は `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`。RESTと実DAWでのCLAP再読込は検証待ち。正式リリースは保留。
+
 ## 外部PythonプロセスからPortable DSPのWAV処理を呼ぶ
 
 developの4e58a6eeから、別プロセスでWAVツールを起動するPython標準ライブラリのサンプルと、`--json-errors` によるエラー形式の版・コードを追加した。Windowsでインストール済みライブラリを使うCTest 2件が通過し、機能照会、PCM・結果JSON、無効ゲイン、入力がない場合、破損WAV、未対応形式、出力先の上書き拒否、実行ファイルがない場合を照合した。4言語の生成確認も実施した。 [外部Pythonクライアント](../sdk/portable-dsp/README.md#call-the-wav-tool-from-python)

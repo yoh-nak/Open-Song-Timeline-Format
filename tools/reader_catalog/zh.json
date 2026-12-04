@@ -11532,5 +11532,10 @@
   "The example client uses the Python standard library to discover the executable's capabilities and run it as a subprocess. Pass the same executable path when describing or rendering.": "示例客户端使用 Python 标准库查询可执行文件的能力，并将其作为子进程运行。查询能力和处理音频时，请传入同一个可执行文件路径。",
   "The input could not be opened, is malformed, or uses an unsupported encoding or channel count.": "无法打开输入、输入格式有误，或其编码或声道数不受支持。",
   "The native command accepts an optional error mode before its positional arguments. With that mode, failures write one JSON object to standard error and leave standard output empty. The descriptor advertises the error format version. Direct calls without that mode still print human-readable errors. The Python client uses the JSON mode for rendering and forwards the version and code.": "原生命令可在位置参数之前启用可选的错误模式。启用后，失败时会向标准错误流输出一个 JSON 对象，标准输出保持为空。能力描述中包含错误格式的版本。直接调用时若省略该选项，则仍显示供人阅读的错误消息。Python 客户端处理音频时会使用 JSON 模式并转发版本和代码。",
-  "The processing operation failed or the executable encountered an unexpected error.": "音频处理失败，或可执行文件遇到了意外错误。"
+  "The processing operation failed or the executable encountered an unexpected error.": "音频处理失败，或可执行文件遇到了意外错误。",
+  "On success the reply contains the output file name, media type and processing result. On failure the reply contains an error version and code, and the process exits with status 1. Absolute paths, parent paths, device names and symbolic links are rejected. Use an audio directory controlled by the caller.": "成功时，响应包含输出文件名、媒体类型和处理结果。失败时，响应包含错误格式版本和代码，进程以状态码 1 退出。绝对路径、父目录路径、设备名称和符号链接会被拒绝。请使用由调用方控制的音频目录。",
+  "Start the adapter with the WAV executable and an existing audio directory. The adapter reads one UTF-8 JSON request from standard input and writes one JSON reply to standard output. The audio directory is selected at launch. Requests use WAV file names within that directory.": "启动适配器时传入 WAV 可执行文件及现有音频目录。适配器从标准输入读取一条 UTF-8 JSON 请求，并向标准输出写入一条 JSON 响应。启动时选定音频目录，请求使用此目录内的 WAV 文件名。",
+  "Use the local JSON tool": "使用本地 JSON 工具",
+  "Use this request to discover the tool name, input schema, supported audio format, and result and error versions.": "使用此请求查询工具名称、输入架构、受支持的音频格式以及结果和错误格式的版本。",
+  "Use this request to read an existing WAV and create a new one in the same directory.": "使用此请求读取现有 WAV，并在同一目录创建一个新的 WAV。"
 }

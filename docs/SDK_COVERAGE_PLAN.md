@@ -379,6 +379,8 @@ A DAW can check a replacement recording before attaching it to a song. Select on
 
 任意のPythonクライアントはWAV CLIの機能を照会し、別プロセスで処理して結果を受け取る。Windowsで、生成したPCMと結果JSONの一致、失敗時のエラーコード、既存ファイルの保持を確認した。 [Pythonクライアントの使い方](../sdk/portable-dsp/README.md#call-the-wav-tool-from-python)
 
+ローカルJSONアダプターは、対応形式とゲインの範囲から入力スキーマを返し、起動時に指定した音声フォルダー内のWAVを処理する。Windowsで日本語ファイル名、処理後のPCM、フォルダー外の参照と上書きの拒否を確認した。 [JSONアダプターの使い方](../sdk/portable-dsp/README.md#use-the-local-json-tool)
+
 CLAPの任意サンプルはインストール済みPortable DSPと公式CLAP 1.2.7ヘッダーを使い、ステレオFloat32のゲインをフレーム単位で変更する。Windowsでテストホストが `.clap` をロードし、別出力とインプレースの結果、CLAP状態拡張で保存したゲインの別インスタンスへの復元を確認した。実DAWでの検証、VST3とAUへの接続は後続工程。 [CLAPサンプル](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect) · [状態の保存](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)
 
 独立した `clap-validator` 0.4.1ではWindowsで32件が通過し、12件が対象外だった。状態のバイト一致と短い入出力、オートメーション、入出力バッファーを確認した。 [独立検証のコマンド](../sdk/portable-dsp/README.md#run-independent-clap-validation)

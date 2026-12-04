@@ -77,6 +77,33 @@ python examples/standalone/wav_gain_client.py ./example-build/portable_dsp_wav_g
 | `processing_failed`, `internal_error` | 音频处理失败，或可执行文件遇到了意外错误。 |
 | `backend_unavailable`, `backend_failed`, `incompatible_descriptor`, `invalid_backend_response` | Python 客户端无法启动可执行文件、收到非结构化的错误，或无法使用其能力描述或结果。 |
 
+<a id="use-the-local-json-tool"></a>
+### 使用本地 JSON 工具
+
+启动适配器时传入 WAV 可执行文件及现有音频目录。适配器从标准输入读取一条 UTF-8 JSON 请求，并向标准输出写入一条 JSON 响应。启动时选定音频目录，请求使用此目录内的 WAV 文件名。
+
+```sh
+python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_wav_gain ./audio < request.json
+```
+
+```powershell
+Get-Content -Raw request.json | python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_wav_gain.exe ./audio
+```
+
+使用此请求查询工具名称、输入架构、受支持的音频格式以及结果和错误格式的版本。
+
+```json
+{"method":"describe"}
+```
+
+使用此请求读取现有 WAV，并在同一目录创建一个新的 WAV。
+
+```json
+{"method":"render","arguments":{"source":"input.wav","destination":"output.wav","linearGain":0.5}}
+```
+
+成功时，响应包含输出文件名、媒体类型和处理结果。失败时，响应包含错误格式版本和代码，进程以状态码 1 退出。绝对路径、父目录路径、设备名称和符号链接会被拒绝。请使用由调用方控制的音频目录。
+
 <a id="apply-gain-to-a-block"></a>
 ## 对音频块应用增益
 

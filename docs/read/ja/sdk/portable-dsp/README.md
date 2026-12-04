@@ -77,6 +77,33 @@ python examples/standalone/wav_gain_client.py ./example-build/portable_dsp_wav_g
 | `processing_failed`, `internal_error` | 音声処理に失敗したか、実行ファイルで予期しないエラーが発生しました。 |
 | `backend_unavailable`, `backend_failed`, `incompatible_descriptor`, `invalid_backend_response` | Pythonクライアントが実行ファイルを起動できない、構造化されていない失敗を受け取った、または機能定義や実行結果を利用できない状態です。 |
 
+<a id="use-the-local-json-tool"></a>
+### ローカルJSONツールを使う
+
+WAVツールの実行ファイルと、既存の音声フォルダーを指定してアダプターを起動します。標準入力からUTF-8のJSONを1件受け取り、標準出力にJSONを1件返します。音声フォルダーは起動時に選び、リクエストにはその中のWAVのファイル名を指定します。
+
+```sh
+python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_wav_gain ./audio < request.json
+```
+
+```powershell
+Get-Content -Raw request.json | python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_wav_gain.exe ./audio
+```
+
+次のリクエストでツール名、入力スキーマ、対応音声形式、結果とエラーの形式の版を確認できます。
+
+```json
+{"method":"describe"}
+```
+
+次のリクエストで既存のWAVを読み、同じフォルダーに新しいWAVを作ります。
+
+```json
+{"method":"render","arguments":{"source":"input.wav","destination":"output.wav","linearGain":0.5}}
+```
+
+成功時の応答には出力ファイル名、メディアタイプ、処理結果が入ります。失敗時はエラー形式の版とコードを返し、終了コードは1です。絶対パス、親フォルダーへのパス、デバイス名、シンボリックリンクは拒否されます。呼び出し側が管理する音声フォルダーを使ってください。
+
 <a id="apply-gain-to-a-block"></a>
 ## ブロックにゲインを適用
 

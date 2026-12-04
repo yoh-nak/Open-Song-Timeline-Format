@@ -46,15 +46,23 @@ def discover(tool):
     return descriptor
 
 
+def render(tool, descriptor, source, destination, linear_gain):
+    result = invoke(tool, "--json-errors", source, destination, linear_gain)
+    if (result.get("resultVersion") != descriptor["resultVersion"]
+            or result.get("operation") != descriptor["operation"]):
+        raise ToolError("invalid_backend_response")
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("tool", help="Path to the built portable_dsp_wav_gain executable")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("describe")
-    render = commands.add_parser("render")
-    render.add_argument("source")
-    render.add_argument("destination")
-    render.add_argument("linear_gain")
+    render_parser = commands.add_parser("render")
+    render_parser.add_argument("source")
+    render_parser.add_argument("destination")
+    render_parser.add_argument("linear_gain")
     request = parser.parse_args()
 
     try:
@@ -62,10 +70,7 @@ def main():
         if request.command == "describe":
             result = descriptor
         else:
-            result = invoke(request.tool, "--json-errors", request.source, request.destination, request.linear_gain)
-            if (result.get("resultVersion") != descriptor["resultVersion"]
-                    or result.get("operation") != descriptor["operation"]):
-                raise ToolError("invalid_backend_response")
+            result = render(request.tool, descriptor, request.source, request.destination, request.linear_gain)
     except ToolError as error:
         print(json.dumps({"errorVersion": 1, "code": error.code}), file=sys.stderr)
         return 1

@@ -77,6 +77,33 @@ El comando nativo admite un modo de error opcional antes de los argumentos posic
 | `processing_failed`, `internal_error` | Falló el procesamiento o el ejecutable encontró un error inesperado. |
 | `backend_unavailable`, `backend_failed`, `incompatible_descriptor`, `invalid_backend_response` | El cliente Python no pudo iniciar el ejecutable, recibió un error sin estructura o no pudo usar su descriptor o resultado. |
 
+<a id="use-the-local-json-tool"></a>
+### Usar la herramienta JSON local
+
+Inicia el adaptador con el ejecutable WAV y un directorio de audio existente. El adaptador lee una solicitud JSON en UTF-8 de la entrada estándar y escribe una respuesta JSON en la salida estándar. El directorio se elige al iniciar el adaptador. Las solicitudes usan nombres de archivos WAV dentro de ese directorio.
+
+```sh
+python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_wav_gain ./audio < request.json
+```
+
+```powershell
+Get-Content -Raw request.json | python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_wav_gain.exe ./audio
+```
+
+Usa esta solicitud para consultar el nombre de la herramienta, el esquema de entrada, el formato de audio admitido y las versiones de los resultados y errores.
+
+```json
+{"method":"describe"}
+```
+
+Usa esta solicitud para leer un WAV existente y crear uno nuevo en el mismo directorio.
+
+```json
+{"method":"render","arguments":{"source":"input.wav","destination":"output.wav","linearGain":0.5}}
+```
+
+Si la operación se completa, la respuesta contiene el nombre del archivo, su tipo de medio y el resultado. Si falla, incluye la versión y el código de error, y el proceso termina con estado 1. Se rechazan las rutas absolutas, las rutas al directorio superior, los nombres de dispositivo y los enlaces simbólicos. Usa un directorio de audio bajo el control de la aplicación que realiza la llamada.
+
 <a id="apply-gain-to-a-block"></a>
 ## Aplicar ganancia a un bloque
 

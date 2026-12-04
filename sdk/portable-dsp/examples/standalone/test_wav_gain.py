@@ -2,6 +2,7 @@
 """Check the installed-library consumer with independent WAV I/O."""
 
 import json
+import os
 from pathlib import Path
 import struct
 import subprocess
@@ -129,6 +130,59 @@ def check_external_client(tool, root, descriptor):
     assert json.loads(usage.stderr) == {"errorVersion": 1, "code": "usage"}
 
 
+def check_local_tool(tool, root, descriptor):
+    audio = root / "tool-audio"
+    audio.mkdir()
+    (audio / "limits.wav").write_bytes((root / "limits.wav").read_bytes())
+    adapter = [sys.executable, Path(__file__).with_name("wav_gain_local_tool.py"), tool, audio]
+
+    def request(payload, error=None):
+        reply = subprocess.run(adapter, input=json.dumps(payload, ensure_ascii=False).encode("utf-8"), capture_output=True)
+        assert not reply.stderr
+        body = json.loads(reply.stdout)
+        if error:
+            assert reply.returncode == 1
+            assert body == {"error": {"errorVersion": 1, "code": error}}
+            return body
+        assert reply.returncode == 0
+        return body["result"]
+
+    discovered = request({"method": "describe"})
+    assert discovered["audio"] == descriptor["audio"]
+    gain = discovered["inputSchema"]["properties"]["linearGain"]
+    assert gain["minimum"] == descriptor["parameters"]["linearGain"]["minimum"]
+    assert gain["maximum"] == descriptor["parameters"]["linearGain"]["maximum"]
+    destination = "ローカル出力.wav"
+    arguments = {"source": "limits.wav", "destination": destination, "linearGain": 2}
+    rendered = request({"method": "render", "arguments": arguments})
+    assert rendered["artifact"] == {"name": destination, "mediaType": "audio/wav"}
+    assert rendered["audioResult"]["frames"] == 1
+    output = audio / destination
+    with wave.open(str(output), "rb") as stream:
+        assert stream.readframes(1) == struct.pack("<h", 2)
+    original = output.read_bytes()
+    request({"method": "render", "arguments": arguments}, "output_open")
+    assert output.read_bytes() == original
+
+    for changed, error in (
+        ({"source": "../limits.wav"}, "invalid_audio_name"),
+        ({"source": str(root / "limits.wav")}, "invalid_audio_name"),
+        ({"destination": "..\\outside.wav"}, "invalid_audio_name"),
+        ({"destination": "NUL.wav"}, "invalid_audio_name"),
+        ({"source": "missing.wav"}, "input_open"),
+        ({"linearGain": True}, "invalid_gain"),
+        ({"linearGain": -1}, "invalid_gain"),
+        ({"extra": True}, "invalid_request"),
+    ):
+        request({"method": "render", "arguments": arguments | {"destination": "unused.wav"} | changed}, error)
+    if os.name != "nt":
+        (audio / "link.wav").symlink_to(root / "limits.wav")
+        request({"method": "render", "arguments": arguments | {"source": "link.wav", "destination": "unused.wav"}},
+                "invalid_audio_name")
+    assert not (audio / "unused.wav").exists()
+    assert not (root / "outside.wav").exists()
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
@@ -136,3 +190,4 @@ if __name__ == "__main__":
         check_gain(sys.argv[1], root, descriptor)
         check_clipping(sys.argv[1], root)
         check_external_client(sys.argv[1], root, descriptor)
+        check_local_tool(sys.argv[1], root, descriptor)
