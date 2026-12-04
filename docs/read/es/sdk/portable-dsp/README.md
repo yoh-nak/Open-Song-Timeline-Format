@@ -214,6 +214,38 @@ El informe incluye el recuento de tramas y la primera trama del pico en cada can
 {"sourcePeakFrames":[0,0],"outputPeakFrames":[2,2],"peakFrameDelta":[2,2]}
 ```
 
+<a id="filter-a-float32-stream-with-a-one-pole-low-pass"></a>
+## Filtrar un flujo Float32 con un filtro paso bajo de un polo
+
+Usa OnePoleLowPass si la aplicación necesita un filtro paso bajo sencillo para un flujo de audio. Prepara una instancia con la frecuencia de muestreo, el máximo de tramas del bloque, el número de canales y la frecuencia de corte en hercios. Un corte mayor que cero y menor que la mitad de la frecuencia de muestreo fija la frecuencia cuyo nivel es aproximadamente −3 dB. La ganancia en continua es uno.
+
+```cpp
+#include <portable_dsp/one_pole_low_pass.hpp>
+
+int main() {
+    portable_dsp::OnePoleLowPass low_pass;
+    if (!low_pass.prepare({48000, 2, 2}, 12000)) {
+        return 1;
+    }
+
+    float block_a[]{1, 0};
+    float block_b[]{0, 0, 0, 0};
+    return low_pass.process(block_a, 1) && low_pass.process(block_b, 2) ? 0 : 1;
+}
+```
+
+El ejemplo envía un impulso al canal izquierdo y silencio al derecho. El izquierdo decae en ambos bloques y el derecho independiente permanece en cero.
+
+```text
+Frame              0           1           2
+Left output        0.732051    0.196152    0.052559
+Right output       0           0           0
+```
+
+Conserva la instancia para bloques Float32 consecutivos. Usa process para muestras intercaladas o process_planar para búferes por canal. Con entradas y salidas planares separadas, una salida puede reutilizar exactamente su búfer de entrada. Otros solapamientos entre entrada y salida, o entre salidas, no son válidos.
+
+Prepara y reinicia fuera de la devolución de llamada de audio. El procesamiento no asigna memoria y devuelve false si los argumentos del bloque no son válidos, antes de actualizar las muestras o el historial. Pasa muestras finitas y serializa las llamadas a una misma instancia.
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## Aplicar ganancia a un archivo WAV
 

@@ -214,6 +214,38 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py ./c-abi-install/lib/libp
 {"sourcePeakFrames":[0,0],"outputPeakFrames":[2,2],"peakFrameDelta":[2,2]}
 ```
 
+<a id="filter-a-float32-stream-with-a-one-pole-low-pass"></a>
+## 用一阶低通滤波器处理 Float32 流
+
+需要简单音频流低通滤波时使用 OnePoleLowPass。准备实例时指定采样率、最大块帧数、声道数和以赫兹为单位的截止频率。截止频率必须大于零且小于采样率的一半，在该频率处增益约为 −3 dB。直流增益为一。
+
+```cpp
+#include <portable_dsp/one_pole_low_pass.hpp>
+
+int main() {
+    portable_dsp::OnePoleLowPass low_pass;
+    if (!low_pass.prepare({48000, 2, 2}, 12000)) {
+        return 1;
+    }
+
+    float block_a[]{1, 0};
+    float block_b[]{0, 0, 0, 0};
+    return low_pass.process(block_a, 1) && low_pass.process(block_b, 2) ? 0 : 1;
+}
+```
+
+示例向左声道输入冲激，向右声道输入静音。左声道在两个块中持续衰减，独立的右声道保持为零。
+
+```text
+Frame              0           1           2
+Left output        0.732051    0.196152    0.052559
+Right output       0           0           0
+```
+
+连续 Float32 块应复用同一实例。交错采样调用 process，每声道独立缓冲区调用 process_planar。分离的平面输入和输出中，某个输出可以完全复用自己的输入缓冲区。其他输入输出重叠或输出之间的重叠均为无效。
+
+在音频回调之外进行准备和重置。处理不会分配内存，块参数无效时会在更新采样和历史前返回 false。请传入有限值采样，并串行调用同一实例。
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## 为 WAV 文件应用增益
 

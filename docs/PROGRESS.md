@@ -2,11 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立C++ランタイムに1次ローパスを追加する
+
+developの58d2e56bから、Portable DSP単体のC++ライブラリに `OnePoleLowPass` を追加した。インターリーブとチャンネル別のFloat32バッファーを処理し、各チャンネルの履歴をブロック間で保持する。WindowsでコアとCの試験6件が通過した。48 kHzと96 kHzでカットオフ6 kHzの振幅が約0.7071になること、インパルス応答、バッファーの重なりや無効な設定の拒否を照合した。4言語の掲載C++コードをインストール済みライブラリでビルドし、実行した。 [4言語ガイド](../sdk/portable-dsp/README.md#filter-a-float32-stream-with-a-one-pole-low-pass)
+
+次はUbuntuでランタイム試験を確認し、`sdk/portable-dsp/include/portable_dsp/c_api.h` と `sdk/portable-dsp/src/c_api.cpp` で、1次ローパスをオプションのC ABIへ追加する。既存の固定ディレイと同じハンドル管理と引数検査を使い、同じインパルスの結果をインストール済みCライブラリで照合する。正式リリースは保留。
+
 ## WAVディレイの生成物を別のMCPツールで検査する
 
 developの680f9228から、2つのMCPセッションでWAVディレイとピーク検査をつなぐクライアント例を追加した。ディレイのファイル名と出力フレーム数を次のツールに渡す。Windowsの独立試験と4言語の掲載コマンドで、左右ともピークがフレーム0から2へ移ること、出力のPCM一致、空入力では両方のピークと差分がnullになることを照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-the-peak-shift-after-a-delay)
 
-次はUbuntuで連携例を確認し、`sdk/portable-dsp/` にホストから独立した1次ローパスフィルターを追加する。設定はサンプルレート、最大ブロック長、チャンネル数、カットオフ周波数とし、インパルス応答とカットオフでの振幅を別計算で検証する。正式リリースは保留。
+developの58d2e56bで、Ubuntuの2接続を使うMCPクライアント試験が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47424575881/job/145361604223)
 
 ## WAVディレイをローカルMCPツールとして公開する
 

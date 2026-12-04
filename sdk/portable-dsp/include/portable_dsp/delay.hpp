@@ -1,16 +1,12 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
+#include <portable_dsp/process_spec.hpp>
+
 #include <cstddef>
 #include <vector>
 
 namespace portable_dsp {
-
-struct ProcessSpec {
-    double sample_rate_hz;
-    std::size_t max_block_frames;
-    std::size_t channels;
-};
 
 // A fixed causal delay for Float32 samples. One instance owns one
 // stream. Serialize all calls to an instance on the host side.

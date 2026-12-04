@@ -4,7 +4,7 @@ project(PortableDSP LANGUAGES CXX)
 
 include(GNUInstallDirs)
 
-add_library(portable_dsp STATIC src/gain.cpp src/delay.cpp src/gain_timeline.cpp)
+add_library(portable_dsp STATIC src/gain.cpp src/delay.cpp src/gain_timeline.cpp src/one_pole_low_pass.cpp)
 add_library(PortableDSP::portable_dsp ALIAS portable_dsp)
 target_compile_features(portable_dsp PUBLIC cxx_std_17)
 target_include_directories(portable_dsp PUBLIC
@@ -61,6 +61,9 @@ if(PORTABLE_DSP_BUILD_TESTS)
     add_executable(portable_dsp_planar_tests tests/planar.cpp)
     target_link_libraries(portable_dsp_planar_tests PRIVATE PortableDSP::portable_dsp)
     add_test(NAME portable_dsp_planar COMMAND portable_dsp_planar_tests)
+    add_executable(portable_dsp_low_pass_tests tests/one_pole_low_pass.cpp)
+    target_link_libraries(portable_dsp_low_pass_tests PRIVATE PortableDSP::portable_dsp)
+    add_test(NAME portable_dsp_low_pass COMMAND portable_dsp_low_pass_tests)
     if(PORTABLE_DSP_BUILD_C_API)
         add_subdirectory(examples/c-api)
     endif()

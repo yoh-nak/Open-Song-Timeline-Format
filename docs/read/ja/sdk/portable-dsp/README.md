@@ -214,6 +214,38 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py ./c-abi-install/lib/libp
 {"sourcePeakFrames":[0,0],"outputPeakFrames":[2,2],"peakFrameDelta":[2,2]}
 ```
 
+<a id="filter-a-float32-stream-with-a-one-pole-low-pass"></a>
+## Float32ストリームに1次ローパスフィルターをかける
+
+音声ストリームに単純なローパスフィルターをかけるには OnePoleLowPass を使います。サンプルレート、最大ブロックフレーム数、チャンネル数、カットオフ周波数（Hz）を指定して準備します。カットオフは0より大きくサンプルレートの半分未満を指定し、その周波数でゲインが約−3 dBになります。直流ゲインは1です。
+
+```cpp
+#include <portable_dsp/one_pole_low_pass.hpp>
+
+int main() {
+    portable_dsp::OnePoleLowPass low_pass;
+    if (!low_pass.prepare({48000, 2, 2}, 12000)) {
+        return 1;
+    }
+
+    float block_a[]{1, 0};
+    float block_b[]{0, 0, 0, 0};
+    return low_pass.process(block_a, 1) && low_pass.process(block_b, 2) ? 0 : 1;
+}
+```
+
+この例では左チャンネルにインパルスを、右チャンネルには無音を入力します。左は両ブロックにわたって減衰し、独立した右はゼロのままです。
+
+```text
+Frame              0           1           2
+Left output        0.732051    0.196152    0.052559
+Right output       0           0           0
+```
+
+連続するFloat32ブロックでは同じインスタンスを使います。チャンネルを交互に並べたサンプルには process、チャンネル別のバッファーには process_planar を使います。入力と出力を別々に指定する場合、出力に同じチャンネルの入力バッファーをそのまま使えます。それ以外の入出力の重なりや、出力同士の重なりは無効です。
+
+準備とリセットは音声コールバックの外で行います。処理中にメモリーを確保せず、無効なブロック引数を受けた場合はサンプルや履歴を更新する前に false を返します。有限のサンプル値を渡し、同じインスタンスへの呼び出しは直列化します。
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## WAVファイルにゲインを適用する
 

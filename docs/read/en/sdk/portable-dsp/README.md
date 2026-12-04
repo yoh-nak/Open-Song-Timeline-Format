@@ -204,6 +204,37 @@ The report includes the frame accounting and the first peak frame in each channe
 {"sourcePeakFrames":[0,0],"outputPeakFrames":[2,2],"peakFrameDelta":[2,2]}
 ```
 
+## Filter a Float32 stream with a one-pole low-pass
+
+Use OnePoleLowPass in an application that needs a simple low-pass filter on an audio stream. Prepare one instance with the sample rate, maximum block size in frames, channel count and cutoff frequency in hertz. A cutoff strictly between zero and half the sample rate sets the frequency where the gain is approximately −3 dB. The DC gain is one.
+
+```cpp
+#include <portable_dsp/one_pole_low_pass.hpp>
+
+int main() {
+    portable_dsp::OnePoleLowPass low_pass;
+    if (!low_pass.prepare({48000, 2, 2}, 12000)) {
+        return 1;
+    }
+
+    float block_a[]{1, 0};
+    float block_b[]{0, 0, 0, 0};
+    return low_pass.process(block_a, 1) && low_pass.process(block_b, 2) ? 0 : 1;
+}
+```
+
+The example sends an impulse to the left channel and silence to the right. The left channel decays across both blocks, and the independent right channel stays at zero.
+
+```text
+Frame              0           1           2
+Left output        0.732051    0.196152    0.052559
+Right output       0           0           0
+```
+
+Keep the instance for consecutive Float32 blocks. Use process for interleaved samples, or process_planar for per-channel buffers. For separate planar inputs and outputs, an output may exactly reuse its own input buffer. Other input/output overlaps and overlaps between outputs are invalid.
+
+Prepare and reset outside the audio callback. Processing allocates no memory and returns false on invalid block arguments before updating samples or history. Pass finite samples and serialize calls on the same instance.
+
 ## Apply gain to a WAV file
 
 The standalone example build also produces `portable_dsp_wav_gain`. Pass a source WAV, an unused output path and a linear gain. A gain of `0.5` halves the sample amplitude.
