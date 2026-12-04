@@ -276,6 +276,22 @@ with Fir("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000,
 
 An older ABI version 1 library may lack the FIR symbols. In that case construction raises RuntimeError. A block with an invalid size raises ValueError. Non-finite input or output outside the finite Float32 range raises ArithmeticError. Either block failure preserves the samples and the prepared history.
 
+<a name="fir-wav"></a>
+
+#### Apply a fixed impulse response to a PCM16 WAV
+
+Pass a JSON array of finite coefficients in increasing tap order. The CLI reads a mono or stereo PCM16 WAV and writes a new file at the same sample rate. Use the tail option to include the last kernel response. A nonempty input gains one fewer frame than the number of coefficients. An empty input stays empty.
+
+```sh
+python -B examples/c-api/portable_dsp_fir_wav.py --describe
+python -B examples/c-api/portable_dsp_fir_wav.py c-abi-install/lib/libportable_dsp_c.so \
+  input.wav filtered.wav --coefficients-json '[0.5, 0.25, -0.125]' --include-tail
+```
+
+The descriptor exposes the coefficient array, tail option and result fields without opening a file or loading the shared library. For one mono PCM16 input sample of 16384, the output is 8192, 4096 and −2048. The JSON result reports one input frame, three output frames, two tail frames and three coefficients.
+
+The tool rejects an occupied destination. A failed input decode or numeric error removes the staged output and leaves the input intact.
+
 #### Delay a PCM16 WAV from Python
 
 The offline example reads a mono or stereo PCM16 WAV in blocks, applies the installed C delay and writes a new WAV with the same sample rate and channel count. By default it keeps the original number of frames. Set --include-tail to append the delay tail for a nonempty source.

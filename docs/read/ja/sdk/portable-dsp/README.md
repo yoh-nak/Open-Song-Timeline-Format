@@ -293,6 +293,23 @@ with Fir("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000,
 
 古いABIバージョン1のライブラリにFIRの関数が含まれない場合、作成時に RuntimeError が発生します。ブロックサイズが無効なら ValueError、有限でない入力やFloat32の有限範囲を超える出力では ArithmeticError が発生します。ブロックの処理に失敗した場合は、サンプルと履歴を保ちます。
 
+<a name="fir-wav"></a>
+
+<a id="apply-a-fixed-impulse-response-to-a-pcm16-wav"></a>
+#### PCM16 WAVに固定のインパルス応答を適用する
+
+有限な係数をタップの昇順に並べたJSON配列を渡します。CLIはモノラルまたはステレオのPCM16 WAVを読み、同じサンプルレートで新しいファイルを書き出します。最後の応答まで含めるにはテールのオプションを指定します。入力がある場合は係数数より1つ少ないフレーム数が加わり、空の入力は空のままです。
+
+```sh
+python -B examples/c-api/portable_dsp_fir_wav.py --describe
+python -B examples/c-api/portable_dsp_fir_wav.py c-abi-install/lib/libportable_dsp_c.so \
+  input.wav filtered.wav --coefficients-json '[0.5, 0.25, -0.125]' --include-tail
+```
+
+操作定義ではファイルを開いたり共有ライブラリを読み込んだりせず、係数配列、テールのオプション、結果の項目を確認できます。入力がモノラルPCM16の16384の1サンプルなら、出力は8192、4096、−2048です。結果JSONは入力1フレーム、出力3フレーム、テール2フレーム、係数3つを報告します。
+
+保存先にファイルがある場合は処理を拒否します。デコードや数値処理の失敗時は作業中の出力を取り除き、入力を保ちます。
+
 <a id="delay-a-pcm16-wav-from-python"></a>
 #### PythonでPCM16 WAVにディレイをかける
 

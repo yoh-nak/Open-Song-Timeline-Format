@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## PCM16 WAVにFIRを適用し、操作をJSONで発見できるようにする
+
+developの0856d2c2から、Pythonの独立CLIでPCM16 WAVに固定係数FIRを適用できるようにした。ファイルやライブラリを開かずに係数配列、テール、結果項目をJSONで確認できる。WindowsでFIRの5試験、既存のディレイとローパスの10試験、4言語の掲載資料の生成確認が通過した。テールとブロック分割、空のWAV、無効な係数、途中の処理失敗で作業中の出力が残らないことを照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#fir-wav)
+
+9e2803e8のUbuntu単体とWindows・macOS配布が通過した。Ubuntu配布は既存の翻訳検証で停止した。次は `sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py` にFIRを追加し、対応ライブラリでの発見・処理・エラーと、旧ライブラリでの表示範囲を独立クライアントで確認する。正式リリースは保留。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47436686019)
+
 ## 共有ライブラリのFIRを独立したPythonコードから使う
 
 developの9e2803e8から、インストール済みPortable DSPのFIRを呼び出すPython例を追加した。Windowsで新旧合わせた31件が通過した。FIRではステレオ履歴、リセット、無効なサイズと数値エラーの区別に加え、FIRの関数を持たないABIバージョン1のDLLを実際に読み込み、診断を確認した。掲載コードと実行例は同じ3タップの応答を表示した。 [Pythonの4言語ガイド](../sdk/portable-dsp/README.md#python-fir)

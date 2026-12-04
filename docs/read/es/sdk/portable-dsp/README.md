@@ -293,6 +293,23 @@ with Fir("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000,
 
 Una biblioteca anterior con ABI versión 1 puede carecer de los símbolos FIR. En ese caso la construcción lanza RuntimeError. Un tamaño de bloque inválido lanza ValueError. Las entradas no finitas y las salidas fuera del rango finito Float32 producen ArithmeticError. Ambos fallos del bloque conservan las muestras y el historial.
 
+<a name="fir-wav"></a>
+
+<a id="apply-a-fixed-impulse-response-to-a-pcm16-wav"></a>
+#### Aplica una respuesta al impulso fija a un WAV PCM16
+
+Pasa un array JSON de coeficientes finitos en orden ascendente. La CLI lee WAV PCM16 mono o estéreo y escribe un archivo nuevo a la misma frecuencia. Usa la opción de cola para obtener la última respuesta. Una entrada no vacía gana una trama menos que el número de coeficientes. Una entrada vacía sigue vacía.
+
+```sh
+python -B examples/c-api/portable_dsp_fir_wav.py --describe
+python -B examples/c-api/portable_dsp_fir_wav.py c-abi-install/lib/libportable_dsp_c.so \
+  input.wav filtered.wav --coefficients-json '[0.5, 0.25, -0.125]' --include-tail
+```
+
+El descriptor expone los coeficientes, la opción de cola y los campos de resultado sin abrir un archivo ni cargar la biblioteca. Para una muestra mono PCM16 de 16384, la salida es 8192, 4096 y −2048. El JSON informa una trama de entrada, tres de salida, dos de cola y tres coeficientes.
+
+La herramienta rechaza destinos ocupados. Si falla la decodificación o hay un error numérico, elimina la salida temporal y conserva la entrada.
+
 <a id="delay-a-pcm16-wav-from-python"></a>
 #### Aplicar un retardo a un WAV PCM16 desde Python
 

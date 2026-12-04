@@ -293,6 +293,23 @@ with Fir("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000,
 
 较旧的 ABI 版本 1 库可能缺少 FIR 符号，此时构造会抛出 RuntimeError。块大小无效时抛出 ValueError。输入为非有限值或输出超出 Float32 有限范围时抛出 ArithmeticError。两类块错误都保留采样和历史。
 
+<a name="fir-wav"></a>
+
+<a id="apply-a-fixed-impulse-response-to-a-pcm16-wav"></a>
+#### 对 PCM16 WAV 应用固定脉冲响应
+
+传入按抽头升序排列的有限系数 JSON 数组。CLI 读取单声道或立体声 PCM16 WAV，并以相同采样率写入新文件。使用尾部选项包含最后的卷积响应。非空输入会增加比系数数量少一帧的尾部。空输入保持为空。
+
+```sh
+python -B examples/c-api/portable_dsp_fir_wav.py --describe
+python -B examples/c-api/portable_dsp_fir_wav.py c-abi-install/lib/libportable_dsp_c.so \
+  input.wav filtered.wav --coefficients-json '[0.5, 0.25, -0.125]' --include-tail
+```
+
+描述符无需打开文件或加载共享库即可列出系数数组、尾部选项和结果字段。输入一个值为 16384 的单声道 PCM16 采样时，输出为 8192、4096、−2048。JSON 结果报告一帧输入、三帧输出、两帧尾部及三个系数。
+
+工具拒绝已被占用的目标。解码失败或发生数值错误时，删除临时输出并保留输入。
+
 <a id="delay-a-pcm16-wav-from-python"></a>
 #### 从 Python 为 PCM16 WAV 添加延迟
 
