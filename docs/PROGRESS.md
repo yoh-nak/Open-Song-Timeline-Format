@@ -6,7 +6,9 @@
 
 developのdf1e299bから、ローカルJSONの `describe_fade` と `fade`、MCPの `portable_dsp_wav_fade` を追加した。音声フォルダー内に新しいWAVを作り、ファイル名と実測ピークを返す。Windowsの独立CTestとMCPのstdio試験で、出力PCM、無効なフレーム数、重なるフェード、既存ファイルの保持を確認した。ガイド4言語に呼び出し例を追加した。 [WAVフェード](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)
 
-次はUbuntuの `portable-dsp-standalone` でアダプター対応を確認し、同じWAVに対する切り出しとフェードをつないで出力を照合する。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントとの接続は未検証。正式リリースは保留。
+06053926のUbuntu CIで独立CTestとMCPのstdio試験が通過した。Windowsでは別途、4,100フレームの素材の4,090から10フレームをローカルJSONで切り出し、返ったファイル名を使って先頭2フレームと末尾3フレームにフェードをかけた。出力10フレームすべてが期待PCMと一致した。結果はローカルの `artifacts/fade-reference-n47jb99r/extract-fade-ji057ryn/report.json` に保存した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47270993698/job/144833266296)
+
+次は `sdk/portable-dsp/README.md` に切り出しとフェードをつなぐ手順を追加し、`test_wav_gain_mcp.py` で切り出し結果をフェードの入力に渡して照合する。実際のAIクライアントとの接続は未検証。正式リリースは保留。
 
 ## 独立CLIでWAVの先頭・末尾にフェードをかける
 
