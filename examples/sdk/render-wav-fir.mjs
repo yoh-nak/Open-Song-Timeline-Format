@@ -3,7 +3,7 @@ import { inspectOstfp, renderPortableDspSerial } from "ostf-sdk-development";
 
 const [path = new URL("./serial-wav-fir.ostfp", import.meta.url), ...graphs] = process.argv.slice(2);
 const project = await inspectOstfp(await readFile(path),
-  {maxArchiveBytes: 65536, maxExpandedBytes: 65536, maxMembers: 20});
+  {maxArchiveBytes: 65536, maxExpandedBytes: 65536, maxMembers: 24});
 const impulse = Buffer.alloc(16);
 impulse.writeDoubleLE(1, 0);
 impulse.writeDoubleLE(-1, 8);

@@ -35,6 +35,8 @@ Ambos perfiles admiten intervalos WAV PCM16 vinculados a audioSource de una Prod
 
 Ambos perfiles leen intervalos WAV PCM24 compacto, incluido PCM extensible de ancho completo. Las pruebas cubren la equivalencia con PCM16, los extremos con signo y los anchos válidos incompatibles. [Ejemplo PCM24](../../../guides/es/audio.md#wav24-fir) · [JSON](../../../../sdk/fixtures/serial-wav24-fir.json)
 
+Ambos perfiles leen intervalos WAV PCM32 entero con signo. El ejemplo compara intervalos equivalentes PCM16, PCM24 y PCM32 y muestra los extremos de PCM32. [Ejemplo PCM32 entero](../../../guides/es/audio.md#wav32-fir) · [JSON](../../../../sdk/fixtures/serial-wav32-fir.json)
+
 <a id="ostf-tools-project-sync"></a>
 ## OSTF Tools Proyecto Sync
 

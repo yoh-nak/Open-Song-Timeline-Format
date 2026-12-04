@@ -260,7 +260,9 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
     const asset = audioSources.get(kernel.assetId);
     const bytes = project.resolveResource(production.path, "productionAsset", kernel.assetId);
     const wave = inspectPcmWave(bytes);
-    if (!wave || (wave.bits !== 16 && wave.bits !== 24)) unsupported("Audio-asset FIR requires a PCM16 or PCM24 WAV.");
+    if (!wave || (wave.bits !== 16 && wave.bits !== 24 && wave.bits !== 32)) {
+      unsupported("Audio-asset FIR requires a signed PCM16, PCM24 or PCM32 WAV.");
+    }
     if (asset?.purpose !== "audioSource" || asset.sampleRateHz !== sampleRateHz || wave.sampleRate !== sampleRateHz ||
         asset.audioChannels !== kernel.channels || wave.channels !== kernel.channels ||
         asset.frameCount !== wave.frameCount || tapCount > wave.frameCount - kernel.startFrame) {

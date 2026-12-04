@@ -329,11 +329,13 @@ El límite de trabajo cuenta una unidad por coeficiente FIR y muestra de salida,
 
 `kernel.kind: "audioAsset"` · `assetId` · `startFrame` · `frameCount` · `channelMapping`
 
-El renderizador lee un intervalo WAV PCM16 o PCM24 compacto vinculado a un audioSource en la Production Session fijada. La frecuencia, los canales y el intervalo deben corresponder al recurso. mono-shared aplica una ventana mono a todos los canales y parallel usa un kernel por canal. Las muestras con signo se dividen entre 32768 para PCM16 y entre 8388608 para PCM24. En PCM extensible, el ancho válido debe coincidir con el almacenado. Otras codificaciones devuelven `SDK.UNSUPPORTED_FORMAT`.
+El renderizador lee un intervalo WAV PCM16 con signo, PCM24 compacto o PCM32 entero vinculado a un audioSource en la Production Session fijada. La frecuencia, los canales y el intervalo deben corresponder al recurso. mono-shared aplica una ventana mono a todos los canales y parallel usa un kernel por canal. El divisor es `2 ** (bits - 1)`. En PCM extensible, el ancho válido debe coincidir con el almacenado. IEEE Float32 y otras codificaciones incompatibles devuelven `SDK.UNSUPPORTED_FORMAT`.
 
 [Diagrama del intervalo WAV](../../../guides/es/audio.md#wav-fir) · [OSTFP](../../../../examples/sdk/serial-wav-fir.ostfp) · [JSON](../../../../examples/sdk/serial-wav-fir.dsp.json) · [JavaScript](../../../../examples/sdk/render-wav-fir.mjs) · [Python](../../../../examples/sdk/render-wav-fir.py)
 
 [Ejemplo PCM24](../../../guides/es/audio.md#wav24-fir) · [OSTFP](../../../../examples/sdk/serial-wav24-fir.ostfp)
+
+[Ejemplo PCM32 entero](../../../guides/es/audio.md#wav32-fir) · [OSTFP](../../../../examples/sdk/serial-wav32-fir.ostfp)
 
 `maxFrames` limita las tramas de salida con la cola. `maxNodeSamples` limita tramas × canales × suma del trabajo de cada nodo. `maxDelaySamples` limita el historial total de retardo y FIR. La entrada, la salida y ese historial están limitados a 8.388.608 muestras cada uno. Se rechazan antes de procesar los grafos incompatibles y los excesos de presupuesto. El resultado incluye las identidades de entrada y archivo, el hash DSP, los recuentos de tramas, la compensación y `output` float64le inmutable. La trama de salida n se presenta en n−compensationFrames. Un error numérico devuelve `status: "partial"`, el lugar del fallo y solo las tramas completas. El nodo es null si falla la entrada. El grafo se procesa independientemente de la mezcla de Production y la automatización. [Proyecto vinculado](../../../../examples/sdk/serial-delay.ostfp) y [gráfico leído](../../../../examples/sdk/serial-delay.dsp.json)
 
@@ -399,6 +401,7 @@ Las siguientes ofertas cada uno lleva una reivindicación limitada autodeclarada
 | `serial-dsp-resource-fir` | `serial-resource-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Procesa FIR con coeficientes binary64 little-endian finitos vinculados en el manifiesto. |
 | `serial-dsp-pcm16-fir` | `serial-pcm16-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Aplica FIR a un intervalo WAV PCM16 vinculado en modo mono-shared o parallel. |
 | `serial-dsp-pcm24-fir` | `serial-pcm24-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Aplica FIR a WAV PCM24 compacto vinculado, incluido PCM extensible de ancho completo. |
+| `serial-dsp-pcm32-fir` | `serial-pcm32-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Aplica FIR a WAV PCM32 entero con signo vinculado, incluido PCM extensible de ancho completo. |
 | `observed-equality` | `equality-observation.v1` | Reproducibilidad 1.0.0 | Escribe una observación independiente de los bajos almacenados o la igualdad de valor JSON en un OSTFP fijo. |
 
 <a id="selecting-a-declared-offer"></a>

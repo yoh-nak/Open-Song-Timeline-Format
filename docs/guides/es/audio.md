@@ -143,6 +143,18 @@ python examples/sdk/render-wav-fir.py examples/sdk/serial-wav24-fir.ostfp parall
 
 [OSTFP](../../../examples/sdk/serial-wav24-fir.ostfp) · [JSON](../../../examples/sdk/serial-wav24-fir.dsp.json)
 
+<a name="wav32-fir"></a>
+
+## Lee PCM32 con signo como coeficientes FIR
+
+Los grafos `parallel`, `parallel-pcm24` y `parallel-pcm32` usan las mismas amplitudes con tres anchos enteros. El intervalo `extrema-pcm32` incluye los extremos con signo y muestras a un paso de cero. El decodificador divide PCM32 entre `2147483648`. IEEE Float32 y los WAV con 24 bits válidos en 32 almacenados se rechazan.
+
+```sh
+python examples/sdk/render-wav-fir.py examples/sdk/serial-wav32-fir.ostfp parallel parallel-pcm24 parallel-pcm32 extrema-pcm32
+```
+
+[OSTFP](../../../examples/sdk/serial-wav32-fir.ostfp) · [JSON](../../../examples/sdk/serial-wav32-fir.dsp.json)
+
 <a name="pitch"></a>
 
 ## Afinar una sola nota de un acorde grabado

@@ -301,11 +301,13 @@ The work budget counts one unit per FIR tap per output sample, including the tai
 
 `kernel.kind: "audioAsset"` · `assetId` · `startFrame` · `frameCount` · `channelMapping`
 
-The serial renderer can use a PCM16 or packed PCM24 WAV window from a local OSTFP binding for an audioSource in the pinned Production Session. The actual sample rate, channel count and frame range must match the declared source. mono-shared applies one mono window to all channels. parallel selects a separate kernel for each corresponding channel. Signed samples are divided by 32768 for PCM16 and 8388608 for PCM24. Extensible PCM must declare a valid width equal to its stored width. Unsupported encodings report `SDK.UNSUPPORTED_FORMAT`.
+The serial renderer can use a signed PCM16, packed PCM24 or PCM32 WAV window from a local OSTFP binding for an audioSource in the pinned Production Session. The actual sample rate, channel count and frame range must match the declared source. mono-shared applies one mono window to all channels. parallel selects a separate kernel for each corresponding channel. The amplitude divisor is `2 ** (bits - 1)`. Extensible PCM must declare a valid width equal to its stored width. Unsupported encodings, including IEEE Float32, report `SDK.UNSUPPORTED_FORMAT`.
 
 [WAV window diagram](../../../guides/en/audio.md#wav-fir) · [OSTFP](../../../../examples/sdk/serial-wav-fir.ostfp) · [JSON](../../../../examples/sdk/serial-wav-fir.dsp.json) · [JavaScript](../../../../examples/sdk/render-wav-fir.mjs) · [Python](../../../../examples/sdk/render-wav-fir.py)
 
 [PCM24 example](../../../guides/en/audio.md#wav24-fir) · [OSTFP](../../../../examples/sdk/serial-wav24-fir.ostfp)
+
+[PCM32 integer example](../../../guides/en/audio.md#wav32-fir) · [OSTFP](../../../../examples/sdk/serial-wav32-fir.ostfp)
 
 `maxFrames` bounds the raw result including the selected tail. `maxNodeSamples` bounds frames × channels × the sum of per-node work units. `maxDelaySamples` bounds the combined delay rings and FIR history. Input, output and that combined history storage are each limited to 8,388,608 scalar samples. An unsupported graph or exceeded budget fails before rendering. The result includes input and archive identities, DSP digest, raw frame counts, compensation and the immutable float64le `output`. Place raw frame n at presentation frame n−compensationFrames. Numerical failure returns `status: "partial"`, the failing frame/channel and node (null for input), and only the completed frames. This operation renders the selected graph independently of Production mixing or device automation. [Bound project](../../../../examples/sdk/serial-delay.ostfp) and [readable graph](../../../../examples/sdk/serial-delay.dsp.json)
 
@@ -364,6 +366,7 @@ The following offers each carry one self-declared bounded claim. The feature IDs
 | `serial-dsp-resource-fir` | `serial-resource-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Render FIR from finite, Manifest-bound little-endian binary64 coefficients. |
 | `serial-dsp-pcm16-fir` | `serial-pcm16-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Render FIR from a bound PCM16 WAV window with mono-shared or parallel channels. |
 | `serial-dsp-pcm24-fir` | `serial-pcm24-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Render FIR from a bound packed PCM24 WAV, including full-width extensible PCM. |
+| `serial-dsp-pcm32-fir` | `serial-pcm32-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Render FIR from a bound signed integer PCM32 WAV, including full-width extensible PCM. |
 | `observed-equality` | `equality-observation.v1` | Reproducibility 1.0.0 | Write an independent observation of stored bytes or JSON value equality on a fixed OSTFP. |
 
 ## Selecting a declared offer

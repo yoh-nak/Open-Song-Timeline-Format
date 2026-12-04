@@ -1,0 +1,349 @@
+{
+  "profile": "OSTF-Portable-DSP",
+  "profileVersion": "1.0.0",
+  "id": "example.serial-dsp",
+  "score": {
+    "formatVersion": "5.4.0",
+    "sha256": "2822669e2f8a546f3a485e11f8a442660935612460a4f28784b97f992dd4d7b7"
+  },
+  "resources": [],
+  "graphs": [
+    {
+      "id": "mono-shared",
+      "name": "Two-tap PCM16 mono-shared response",
+      "role": "effect",
+      "sampleRateHz": 48000,
+      "channels": 2,
+      "arithmetic": "float64-ordered",
+      "initialization": "node-defined-reset",
+      "compensationFrames": 0,
+      "tailFrames": 1,
+      "inputs": [
+        {
+          "id": "main",
+          "binding": "main",
+          "channels": 2,
+          "required": true
+        }
+      ],
+      "nodes": [
+        {
+          "id": "shape",
+          "kind": "fir",
+          "channels": 2,
+          "kernel": {
+            "kind": "audioAsset",
+            "assetId": "mono-ir",
+            "startFrame": 1,
+            "frameCount": 2,
+            "channelMapping": "mono-shared"
+          }
+        }
+      ],
+      "connections": [
+        {
+          "from": {
+            "kind": "input",
+            "id": "main"
+          },
+          "to": {
+            "kind": "node",
+            "id": "shape",
+            "port": "in"
+          }
+        },
+        {
+          "from": {
+            "kind": "node",
+            "id": "shape"
+          },
+          "to": {
+            "kind": "output"
+          }
+        }
+      ],
+      "parameters": []
+    },
+    {
+      "id": "parallel",
+      "name": "Two-tap PCM16 parallel response",
+      "role": "effect",
+      "sampleRateHz": 48000,
+      "channels": 2,
+      "arithmetic": "float64-ordered",
+      "initialization": "node-defined-reset",
+      "compensationFrames": 0,
+      "tailFrames": 1,
+      "inputs": [
+        {
+          "id": "main",
+          "binding": "main",
+          "channels": 2,
+          "required": true
+        }
+      ],
+      "nodes": [
+        {
+          "id": "shape",
+          "kind": "fir",
+          "channels": 2,
+          "kernel": {
+            "kind": "audioAsset",
+            "assetId": "stereo-ir",
+            "startFrame": 1,
+            "frameCount": 2,
+            "channelMapping": "parallel"
+          }
+        }
+      ],
+      "connections": [
+        {
+          "from": {
+            "kind": "input",
+            "id": "main"
+          },
+          "to": {
+            "kind": "node",
+            "id": "shape",
+            "port": "in"
+          }
+        },
+        {
+          "from": {
+            "kind": "node",
+            "id": "shape"
+          },
+          "to": {
+            "kind": "output"
+          }
+        }
+      ],
+      "parameters": []
+    },
+    {
+      "id": "parallel-pcm24",
+      "name": "parallel-pcm24",
+      "role": "effect",
+      "sampleRateHz": 48000,
+      "channels": 2,
+      "arithmetic": "float64-ordered",
+      "initialization": "node-defined-reset",
+      "compensationFrames": 0,
+      "tailFrames": 1,
+      "inputs": [
+        {
+          "id": "main",
+          "binding": "main",
+          "channels": 2,
+          "required": true
+        }
+      ],
+      "nodes": [
+        {
+          "id": "shape",
+          "kind": "fir",
+          "channels": 2,
+          "kernel": {
+            "kind": "audioAsset",
+            "assetId": "scaled24",
+            "startFrame": 1,
+            "frameCount": 2,
+            "channelMapping": "parallel"
+          }
+        }
+      ],
+      "connections": [
+        {
+          "from": {
+            "kind": "input",
+            "id": "main"
+          },
+          "to": {
+            "kind": "node",
+            "id": "shape",
+            "port": "in"
+          }
+        },
+        {
+          "from": {
+            "kind": "node",
+            "id": "shape"
+          },
+          "to": {
+            "kind": "output"
+          }
+        }
+      ],
+      "parameters": []
+    },
+    {
+      "id": "extrema-pcm24",
+      "name": "extrema-pcm24",
+      "role": "effect",
+      "sampleRateHz": 48000,
+      "channels": 2,
+      "arithmetic": "float64-ordered",
+      "initialization": "node-defined-reset",
+      "compensationFrames": 0,
+      "tailFrames": 1,
+      "inputs": [
+        {
+          "id": "main",
+          "binding": "main",
+          "channels": 2,
+          "required": true
+        }
+      ],
+      "nodes": [
+        {
+          "id": "shape",
+          "kind": "fir",
+          "channels": 2,
+          "kernel": {
+            "kind": "audioAsset",
+            "assetId": "extrema24",
+            "startFrame": 1,
+            "frameCount": 2,
+            "channelMapping": "parallel"
+          }
+        }
+      ],
+      "connections": [
+        {
+          "from": {
+            "kind": "input",
+            "id": "main"
+          },
+          "to": {
+            "kind": "node",
+            "id": "shape",
+            "port": "in"
+          }
+        },
+        {
+          "from": {
+            "kind": "node",
+            "id": "shape"
+          },
+          "to": {
+            "kind": "output"
+          }
+        }
+      ],
+      "parameters": []
+    },
+    {
+      "id": "parallel-pcm32",
+      "name": "parallel-pcm32",
+      "role": "effect",
+      "sampleRateHz": 48000,
+      "channels": 2,
+      "arithmetic": "float64-ordered",
+      "initialization": "node-defined-reset",
+      "compensationFrames": 0,
+      "tailFrames": 1,
+      "inputs": [
+        {
+          "id": "main",
+          "binding": "main",
+          "channels": 2,
+          "required": true
+        }
+      ],
+      "nodes": [
+        {
+          "id": "shape",
+          "kind": "fir",
+          "channels": 2,
+          "kernel": {
+            "kind": "audioAsset",
+            "assetId": "scaled32",
+            "startFrame": 1,
+            "frameCount": 2,
+            "channelMapping": "parallel"
+          }
+        }
+      ],
+      "connections": [
+        {
+          "from": {
+            "kind": "input",
+            "id": "main"
+          },
+          "to": {
+            "kind": "node",
+            "id": "shape",
+            "port": "in"
+          }
+        },
+        {
+          "from": {
+            "kind": "node",
+            "id": "shape"
+          },
+          "to": {
+            "kind": "output"
+          }
+        }
+      ],
+      "parameters": []
+    },
+    {
+      "id": "extrema-pcm32",
+      "name": "extrema-pcm32",
+      "role": "effect",
+      "sampleRateHz": 48000,
+      "channels": 2,
+      "arithmetic": "float64-ordered",
+      "initialization": "node-defined-reset",
+      "compensationFrames": 0,
+      "tailFrames": 1,
+      "inputs": [
+        {
+          "id": "main",
+          "binding": "main",
+          "channels": 2,
+          "required": true
+        }
+      ],
+      "nodes": [
+        {
+          "id": "shape",
+          "kind": "fir",
+          "channels": 2,
+          "kernel": {
+            "kind": "audioAsset",
+            "assetId": "extrema32",
+            "startFrame": 1,
+            "frameCount": 2,
+            "channelMapping": "parallel"
+          }
+        }
+      ],
+      "connections": [
+        {
+          "from": {
+            "kind": "input",
+            "id": "main"
+          },
+          "to": {
+            "kind": "node",
+            "id": "shape",
+            "port": "in"
+          }
+        },
+        {
+          "from": {
+            "kind": "node",
+            "id": "shape"
+          },
+          "to": {
+            "kind": "output"
+          }
+        }
+      ],
+      "parameters": []
+    }
+  ],
+  "productionSha256": "6655b0eaa4db97b0a6449936250dcb86776132dc8f128c3f2d5e0b5998da0da6"
+}

@@ -1175,6 +1175,7 @@ test("SDK declares its bounded standalone Lite offer in a fresh profile", () => 
     ["serial-dsp-resource-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["serial-dsp-pcm16-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["serial-dsp-pcm24-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
+    ["serial-dsp-pcm32-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["wave-pcm-comparison", "reproducibility", "read", "OSTF-Reproducibility", ["1.0.0"]],
     ["observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ["1.0.0"]],
   ];
@@ -6162,13 +6163,13 @@ test("serial WAV FIR decodes a pinned Production audio window per channel", asyn
   }
 });
 
-test("serial PCM24 FIR preserves signed width and matches equivalent PCM16", async () => {
+async function checkSerialWidePcmFir(bits) {
   const root = new URL("../../../", import.meta.url);
-  const fixture = JSON.parse(await readFile(new URL("sdk/fixtures/serial-wav24-fir.json", root)));
-  const limits = {maxArchiveBytes: 65536, maxExpandedBytes: 65536, maxMembers: 20};
+  const fixture = JSON.parse(await readFile(new URL(`sdk/fixtures/serial-wav${bits}-fir.json`, root)));
+  const limits = {maxArchiveBytes: 65536, maxExpandedBytes: 65536, maxMembers: 24};
   const fixed = await sdk.inspectOstfp(await readFile(new URL(fixture.project, root)), limits);
   const template = Buffer.from(fixed.readMember("dsp.json").copyBytes());
-  assert.deepEqual(template, await readFile(new URL("examples/sdk/serial-wav24-fir.dsp.json", root)));
+  assert.deepEqual(template, await readFile(new URL(`examples/sdk/serial-wav${bits}-fir.dsp.json`, root)));
   const options = {channels: 2, sampleRateHz: 48000, includeTail: true, maxFrames: 2, maxNodeSamples: 8, maxDelaySamples: 4};
   const input = Buffer.alloc(16);
   fixture.input.forEach((value, index) => input.writeDoubleLE(value, index * 8));
@@ -6192,7 +6193,10 @@ test("serial PCM24 FIR preserves signed width and matches equivalent PCM16", asy
     const project = await rebindTestCompanion(fixed, doc, limits, "dsp");
     await assert.rejects(render(project, graph.id), errorCode("SDK.UNSUPPORTED_FORMAT"), asset);
   }
-});
+}
+
+test("serial PCM24 FIR preserves signed width and matches equivalent PCM16", () => checkSerialWidePcmFir(24));
+test("serial PCM32 FIR preserves signed width and matches equivalent PCM", () => checkSerialWidePcmFir(32));
 
 test("serial resource FIR uses only the explicit binary64 package binding", async () => {
   const root = new URL("../../../", import.meta.url);

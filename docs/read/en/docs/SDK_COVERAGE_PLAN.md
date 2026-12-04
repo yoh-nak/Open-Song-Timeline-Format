@@ -35,6 +35,8 @@ Both profiles also support PCM16 WAV windows bound to audioSource assets in a pi
 
 Both profiles read packed PCM24 WAV windows, including full-width extensible PCM. Tests compare equivalent PCM16 and PCM24 responses, signed extrema, and unsupported valid widths. [PCM24 example](../../../guides/en/audio.md#wav24-fir) · [JSON](../../../../sdk/fixtures/serial-wav24-fir.json)
 
+Both profiles read signed integer PCM32 WAV windows. The new example compares equivalent PCM16, PCM24 and PCM32 windows and shows the signed PCM32 endpoints. [PCM32 integer example](../../../guides/en/audio.md#wav32-fir) · [JSON](../../../../sdk/fixtures/serial-wav32-fir.json)
+
 ## OSTF Tools Project Sync
 
 The [Project Sync specification](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md) defines automatic snapshot refresh outside a Tool window. TypeScript and Python provide in-process scoped subscriptions, revision checks and a Tool client that rejects delayed replies and hides an invalidated view. Two native Windows fixture instances verified notification, snapshot capture and Undo over the draft ABI. Independent DAW integration remains open.

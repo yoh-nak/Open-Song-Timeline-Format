@@ -306,8 +306,8 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
         asset = audio_sources.get(asset_id, {})
         data = project.resolve_resource(path, "productionAsset", asset_id)
         wave = _inspect_pcm_wave(data)
-        if not wave or wave[3] not in (16, 24):
-            _unsupported("Audio-asset FIR requires a PCM16 or PCM24 WAV.")
+        if not wave or wave[3] not in (16, 24, 32):
+            _unsupported("Audio-asset FIR requires a signed PCM16, PCM24 or PCM32 WAV.")
         source_frames, wave_channels, wave_rate, bits, offset = wave
         if (asset.get("purpose") != "audioSource" or asset.get("sampleRateHz") != rate or wave_rate != rate
                 or asset.get("audioChannels") != source_channels or wave_channels != source_channels

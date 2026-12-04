@@ -30,6 +30,8 @@ Both profiles also support PCM16 WAV windows bound to audioSource assets in a pi
 
 Both profiles read packed PCM24 WAV windows, including full-width extensible PCM. Tests compare equivalent PCM16 and PCM24 responses, signed extrema, and unsupported valid widths. [PCM24 example](guides/en/audio.md#wav24-fir) · [Test vectors](../sdk/fixtures/serial-wav24-fir.json)
 
+Both profiles read signed integer PCM32 WAV windows. The new example compares equivalent PCM16, PCM24 and PCM32 windows and shows the signed PCM32 endpoints. [PCM32 example](guides/en/audio.md#wav32-fir) · [Test vectors](../sdk/fixtures/serial-wav32-fir.json)
+
 ## AI connection for OSTF clients
 
 The [AI connection draft](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) defines authorization, scoped submission, disconnection, cancellation and reconnection for DAWs and extensions. TypeScript/JavaScript and Python provide the manager and a Generation Exchange 1.1 adapter for an inspected Submit. A write-ahead journal and a read-only provider lookup support recovery after restarting the client. Both bindings check authorization before reading and again before returning the receipt. The JavaScript SQLite example verifies a fresh grant, revocation, and provider, score scope and requester isolation over loopback HTTP. Live provider authentication and native DAW integration remain open. [API and example](../sdk/API_REFERENCE.md#resume-an-ai-job-after-restarting-the-client)

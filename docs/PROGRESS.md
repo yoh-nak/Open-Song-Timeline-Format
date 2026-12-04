@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 整数PCM32のWAV区間をFIR係数として読む
+
+developの9448d3d4から、全ビットが有効な符号付きPCM32 WAVの指定範囲を、両SDKでFIR係数として読めるようにした。WindowsでTypeScriptのビルド、関連JavaScriptテスト10件、Pythonの全61件、両方の実行例、API索引の生成確認が通過した。同じ振幅を持つPCM16・24・32は同じFIR応答になり、符号付きの端値と1ステップの係数も照合した。 [4言語の比較例](guides/ja/audio.md#wav32-fir) · [検証用OSTFP](../examples/sdk/serial-wav32-fir.ostfp)
+
+c7ce7bb2のWindows・macOS配布とUbuntu単体が通過した。Ubuntu配布は既存の翻訳検証で停止した。次はIEEE Float32のWAVを別の対応範囲として読み、単位振幅を超える有限値と選択区間内の非有限値を検証する。整数PCMの比較処理は従来の対応範囲で試験する。正式リリースは保留。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47441451347)
+
 ## PCM24のWAV区間をFIR係数として読む
 
 developのc7ce7bb2から、PCM比較とFIRでPCM16・PCM24の符号付き読み込みを共有し、全ビットが有効な拡張PCM24にも対応した。WindowsでTypeScriptのビルド、JavaScriptの67件、Pythonの60件、両方の実行例、API索引の生成確認が通過した。同じ振幅を持つPCM16とPCM24の応答、正負の端値と1ステップの係数を照合した。 [4言語の比較例](guides/ja/audio.md#wav24-fir) · [検証用OSTFP](../examples/sdk/serial-wav24-fir.ostfp)

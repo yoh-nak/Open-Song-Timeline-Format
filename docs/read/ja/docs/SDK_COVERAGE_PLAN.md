@@ -35,6 +35,8 @@ TypeScript／JavaScriptとPythonの開発版SDKはPortable DSP 1.0.0・1.1.0の�
 
 両版で、全ビットが有効な拡張PCMを含む3バイトPCM24 WAVの範囲を読めます。PCM16と同じ振幅から得る応答、正負の端値、対応外の有効ビット数を照合しました。 [PCM24の例](../../../guides/ja/audio.md#wav24-fir) · [JSON](../../../../sdk/fixtures/serial-wav24-fir.json)
 
+両版で符号付き整数PCM32 WAVの範囲を読めます。新しい例では同じ振幅のPCM16・PCM24・PCM32を比較し、PCM32の正負の端値を確認できます。 [整数PCM32の例](../../../guides/ja/audio.md#wav32-fir) · [JSON](../../../../sdk/fixtures/serial-wav32-fir.json)
+
 <a id="ostf-tools-project-sync"></a>
 ## OSTF Toolsのプロジェクト同期
 

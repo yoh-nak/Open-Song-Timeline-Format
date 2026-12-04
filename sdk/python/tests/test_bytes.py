@@ -1586,6 +1586,7 @@ class ByteContractTests(unittest.TestCase):
             ("serial-dsp-resource-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
             ("serial-dsp-pcm16-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
             ("serial-dsp-pcm24-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
+            ("serial-dsp-pcm32-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
             ("wave-pcm-comparison", "reproducibility", "read", "OSTF-Reproducibility", ("1.0.0",)),
             ("observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ("1.0.0",)),
         )
@@ -3456,12 +3457,18 @@ class ByteContractTests(unittest.TestCase):
                 self.assertEqual(failure.exception.diagnostic.code, variant["code"])
 
     def test_serial_pcm24_fir(self):
+        self._check_serial_wide_pcm_fir(24)
+
+    def test_serial_pcm32_fir(self):
+        self._check_serial_wide_pcm_fir(32)
+
+    def _check_serial_wide_pcm_fir(self, bits):
         root = Path(__file__).resolve().parents[3]
-        fixture = json.loads((root / "sdk/fixtures/serial-wav24-fir.json").read_bytes())
-        limits = OstfpLimits(max_archive_bytes=65536, max_expanded_bytes=65536, max_members=20)
+        fixture = json.loads((root / f"sdk/fixtures/serial-wav{bits}-fir.json").read_bytes())
+        limits = OstfpLimits(max_archive_bytes=65536, max_expanded_bytes=65536, max_members=24)
         fixed = inspect_ostfp((root / fixture["project"]).read_bytes(), limits)
         template = fixed.read_member("dsp.json").copy_bytes()
-        self.assertEqual(template, (root / "examples/sdk/serial-wav24-fir.dsp.json").read_bytes())
+        self.assertEqual(template, (root / f"examples/sdk/serial-wav{bits}-fir.dsp.json").read_bytes())
         options = dict(channels=2, sampleRateHz=48000, includeTail=True, maxFrames=2, maxNodeSamples=8, maxDelaySamples=4)
         samples = struct.pack("<2d", *fixture["input"])
         draft = migrate_ostfp_to_native_draft(fixed.original.copy_bytes(), limits)

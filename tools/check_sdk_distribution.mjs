@@ -313,6 +313,7 @@ const installedTests = ["Production send IDs identify a send across the entire m
   "serial resource FIR uses only the explicit binary64 package binding",
   "serial WAV FIR decodes a pinned Production audio window per channel",
   "serial PCM24 FIR preserves signed width and matches equivalent PCM16",
+  "serial PCM32 FIR preserves signed width and matches equivalent PCM",
   "serial Portable DSP renders stereo gains, reset delays, tail and partial output"];
 const installedLog = run(process.execPath, ["--test", "--test-name-pattern", `^(${installedTests.join("|")})$`,
   join(typescript, "tests", "bytes.test.mjs")]);
@@ -336,6 +337,7 @@ run(python, ["-I", join(pythonSource, "tests", "test_bytes.py"),
   "ByteContractTests.test_serial_resource_fir",
   "ByteContractTests.test_serial_wav_fir",
   "ByteContractTests.test_serial_pcm24_fir",
+  "ByteContractTests.test_serial_pcm32_fir",
   "ByteContractTests.test_serial_tanh",
   "EfficientBlobTests.test_authorized_blob_range",
   "EfficientBlobTests.test_full_project_inventory",

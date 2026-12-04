@@ -657,7 +657,9 @@ def _signed_wave_pcm_samples(data: bytes, bits: int):
         return (value for value, in iter_unpack("<h", data))
     if bits == 24:
         return (high * 65536 + low for low, high in iter_unpack("<Hb", data))
-    raise ValueError("Expected signed PCM16 or PCM24 samples.")
+    if bits == 32:
+        return (value for value, in iter_unpack("<i", data))
+    raise ValueError("Expected signed PCM16, PCM24 or PCM32 samples.")
 
 
 def _pcm_wave_frames(data: ByteSequence) -> tuple[int, int, int] | None:

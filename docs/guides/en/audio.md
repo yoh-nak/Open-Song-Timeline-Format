@@ -143,6 +143,18 @@ python examples/sdk/render-wav-fir.py examples/sdk/serial-wav24-fir.ostfp parall
 
 [OSTFP](../../../examples/sdk/serial-wav24-fir.ostfp) · [JSON](../../../examples/sdk/serial-wav24-fir.dsp.json)
 
+<a name="wav32-fir"></a>
+
+## Read signed PCM32 as FIR coefficients
+
+The `parallel`, `parallel-pcm24` and `parallel-pcm32` graphs use the same amplitudes at three integer widths. The `extrema-pcm32` window contains the signed endpoints and one-step samples. The decoder divides PCM32 integers by `2147483648`. WAVs encoded as IEEE Float32 or 24 valid bits stored in 32 bits report an unsupported format.
+
+```sh
+python examples/sdk/render-wav-fir.py examples/sdk/serial-wav32-fir.ostfp parallel parallel-pcm24 parallel-pcm32 extrema-pcm32
+```
+
+[OSTFP](../../../examples/sdk/serial-wav32-fir.ostfp) · [JSON](../../../examples/sdk/serial-wav32-fir.dsp.json)
+
 <a name="pitch"></a>
 
 ## Retune one note inside a recorded chord

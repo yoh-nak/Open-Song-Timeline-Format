@@ -143,6 +143,18 @@ python examples/sdk/render-wav-fir.py examples/sdk/serial-wav24-fir.ostfp parall
 
 [OSTFP](../../../examples/sdk/serial-wav24-fir.ostfp) · [JSON](../../../examples/sdk/serial-wav24-fir.dsp.json)
 
+<a name="wav32-fir"></a>
+
+## 符号付きPCM32をFIR係数として読む
+
+`parallel`、`parallel-pcm24`、`parallel-pcm32` は異なる整数ビット幅で同じ振幅を持ちます。`extrema-pcm32` の区間には符号付きの両端値とゼロから1ステップのサンプルが入っています。デコーダーはPCM32の整数値を `2147483648` で割ります。IEEE Float32と、32ビットのうち24ビットが有効なWAVは未対応です。
+
+```sh
+python examples/sdk/render-wav-fir.py examples/sdk/serial-wav32-fir.ostfp parallel parallel-pcm24 parallel-pcm32 extrema-pcm32
+```
+
+[OSTFP](../../../examples/sdk/serial-wav32-fir.ostfp) · [JSON](../../../examples/sdk/serial-wav32-fir.dsp.json)
+
 <a name="pitch"></a>
 
 ## 和音の中の1音だけを移調する
