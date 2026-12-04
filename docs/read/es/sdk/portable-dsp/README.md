@@ -246,7 +246,21 @@ ctest --test-dir clap-build -C Release --output-on-failure
 
 El anfitrión de prueba carga el módulo y comprueba el procesamiento estéreo Float32 con búferes de entrada y salida separados y compartidos. El parámetro Gain usa amplitud lineal. La automatización se aplica en su trama. Si coinciden varios cambios en la misma trama, se aplica el último.
 
-Esta versión preliminar incluye un parámetro de ganancia y puertos de audio estéreo. Las pruebas en una DAW, la interfaz propia y el guardado del estado siguen pendientes. Si distribuye el módulo, conserve los avisos MIT de Portable DSP y del SDK de CLAP.
+Esta versión preliminar incluye un parámetro de ganancia y puertos de audio estéreo. Las pruebas en una DAW y la interfaz propia siguen pendientes. Si distribuye el módulo, conserve los avisos MIT de Portable DSP y del SDK de CLAP.
+
+<a id="save-and-restore-the-clap-gain"></a>
+## Guardar y restaurar la ganancia CLAP
+
+La extensión de estado de CLAP guarda la ganancia actual y la restaura cuando el anfitrión vuelve a abrir un proyecto o duplica una instancia. Una carga correcta actualiza la ganancia que muestra el anfitrión y se aplica al inicio del siguiente bloque de audio. La automatización puede establecer nuevos valores dentro de ese bloque.
+
+La versión preliminar usa un registro de 12 bytes. Contiene el identificador y la versión, seguidos de la amplitud lineal en IEEE Float32 little-endian. El anfitrión de prueba utiliza lecturas y escrituras parciales. Se rechazan las versiones incompatibles, la ganancia no válida, los registros incompletos y los bytes sobrantes antes de cambiar la ganancia actual.
+
+```text
+0..3   PDSG
+4      1
+5..7   00 00 00
+8..11  gain as Float32 LE
+```
 
 <a id="compatibility-and-distribution"></a>
 ## Compatibilidad y distribución

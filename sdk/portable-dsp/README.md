@@ -230,7 +230,20 @@ ctest --test-dir clap-build -C Release --output-on-failure
 
 The test host loads the built module and checks stereo Float32 processing, separate input and output buffers, and in-place processing. The Gain parameter uses linear amplitude. Automation applies at its frame offset. For multiple gain changes at the same offset, the last one applies.
 
-This preview has a single gain parameter and stereo audio ports. DAW validation, a custom interface and saved plugin state are pending. If you distribute the module, retain the MIT notices for Portable DSP and the CLAP SDK.
+This preview has a single gain parameter and stereo audio ports. DAW validation and a custom interface are pending. If you distribute the module, retain the MIT notices for Portable DSP and the CLAP SDK.
+
+## Save and restore the CLAP gain
+
+The CLAP state extension saves the current gain and restores it when the host reloads a project or duplicates an instance. A successful load updates the gain displayed by the host and is picked up at the start of the next audio block. Host automation can then set new values within that block.
+
+The preview uses a 12-byte record. It stores the identifier and version, then the linear amplitude as little-endian IEEE Float32. The test host exercises short stream reads and writes. An unsupported version, invalid gain, incomplete record or trailing bytes are rejected before the current gain changes.
+
+```text
+0..3   PDSG
+4      1
+5..7   00 00 00
+8..11  gain as Float32 LE
+```
 
 ## Compatibility and distribution
 

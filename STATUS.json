@@ -18,7 +18,8 @@
     "separateBufferCi": "Ubuntu standalone job passed for commit 12eb78da in GitHub Actions run 47245174093.",
     "clapGainPreview": "Develop milestone based on 8b9a40ae. The optional examples/clap project builds a stereo Float32 gain effect using installed Portable DSP and CLAP 1.2.7 headers pinned at 29ffcc273be7c7c651f6c9953b99e69700e2387a. The Windows test host loaded the built .clap and verified automation including equal-offset updates, input preservation, independent and in-place output, rejected out-of-range events, and parameter flush. The core has no CLAP build dependency. Four reader editions passed their generation check. An Ubuntu CI job was added. Commercial DAWs, plugin state persistence and UI remain unverified or pending.",
     "clapGainCi": "GitHub Actions run 47246172335 at d46dd54d passed both the optional CLAP and standalone Portable DSP jobs on Ubuntu.",
-    "next": "Implement a versioned single-parameter state round trip through the CLAP state extension or verify the preview in an independent DAW when available. Formal release remains on hold."
+    "clapGainStatePreview": "Develop milestone based on 5cc6de7f. The optional CLAP adapter saves a fixed version-1 gain record and restores it only after complete validation. Windows dynamic-module tests exercised short reads and writes, stream failures, unknown version, invalid gain and trailing data, host value rescan, and playback in a fresh instance. A state recall publishes a revision-protected gain for the next audio block. Four documentation editions pass scoped generation checks. No commercial DAW was used.",
+    "next": "Check the optional CLAP job on Ubuntu, then exercise save, reopen and automation with an independent CLAP host when available. Formal release remains on hold."
   },
   "apiReferenceTables": {
     "branch": "develop",
