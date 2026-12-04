@@ -6,7 +6,9 @@
 
 developの20358b32から、トリムの出力をフェードに渡し、元の開始フレーム番号をクライアントに記録する例を4言語のガイドに追加した。Windowsで各ガイドのコードを実行し、元のフレーム2〜6に対応する5フレームの出力PCMを照合した。独立MCP試験ではトリム後の長さに収まらないフェードを拒否することも確認した。 [連続処理の再現手順](../sdk/portable-dsp/README.md#fade-a-trimmed-clip-and-keep-its-source-position)
 
-次はUbuntuで連続処理を確認し、ステレオの左右を独立した素材として扱うために、選んだ片側をモノラルへ取り出す参照PCMを用意する。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントとの接続は未検証。正式リリースは保留。
+594079b4のUbuntu CIでも連続処理の独立MCP試験が通過した。ローカルJSONによる別の照合結果は `artifacts/trim-fade-reference-z_jw0ngg/report.json` に記録した。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントとの接続は未検証。正式リリースは保留。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47277316857/job/144854116456)
+
+次の作業に向けて、ステレオ4,103フレームから左右それぞれのサンプルを取り出した参照PCMを用意した。`artifacts/wav-channel-reference-2dk1_0mj/reference.json` に両方のSHA-256と処理境界の値を記録した。次は `sdk/portable-dsp/examples/standalone/wav_gain.cpp` に、指定チャンネルをモノラルWAVへコピーする処理を追加する。
 
 ## ローカルJSONとMCPでWAVの先頭と末尾を切り詰める
 

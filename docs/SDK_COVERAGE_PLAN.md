@@ -421,7 +421,7 @@ A DAW can check a replacement recording before attaching it to a song. Select on
 
 独立CLIで明示したピークしきい値以下の先頭・末尾を切り詰め、残した範囲のPCMと開始フレーム番号を取得できる。WindowsとUbuntuで処理境界、しきい値と等しいフレーム、0フレーム出力、上書き拒否を照合した。ローカルJSONとMCPでも実行でき、両OSでフレーム情報と0フレームWAVの解析を検証した。 [WAVのトリム](../sdk/portable-dsp/README.md#trim-quiet-audio-from-the-ends-of-a-wav)
 
-トリムで取得したファイル名をフェードに渡し、元の開始フレーム番号と出力フレーム数をクライアント側で記録できる。Windowsの独立MCPクライアントで最終PCMとフェード範囲の拒否を照合した。 [トリムとフェードの実行例](../sdk/portable-dsp/README.md#fade-a-trimmed-clip-and-keep-its-source-position)
+トリムで取得したファイル名をフェードに渡し、元の開始フレーム番号と出力フレーム数をクライアント側で記録できる。WindowsとUbuntuの独立MCPクライアントで最終PCMとフェード範囲の拒否を照合した。 [トリムとフェードの実行例](../sdk/portable-dsp/README.md#fade-a-trimmed-clip-and-keep-its-source-position)
 
 MCPではWAVの解析とゲインの成功結果に出力スキーマが付く。Windowsの独立クライアントで処理結果との一致を確認した。
 
