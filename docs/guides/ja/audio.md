@@ -97,6 +97,8 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 [OSTFP](../../../examples/sdk/serial-biquad.ostfp) · [グラフJSON](../../../examples/sdk/serial-biquad.dsp.json) · [JavaScript](../../../examples/sdk/render-biquad.mjs) · [Python](../../../examples/sdk/render-biquad.py)
 
+ゲイン `0.5` → 2次フィルター → 1フレームのディレイとつなぐと、応答の始まりが1フレーム後ろにずれます。検証データはディレイ分を含めてテールを5フレームにしています。モノラル7フレームの処理には、フレーム上限 `7`、ノードのサンプル数上限 `21`、ディレイのサンプル数上限 `1` が必要です。 [JSON](../../../sdk/fixtures/serial-biquad.json)
+
 <a name="pitch"></a>
 
 ## 和音の中の1音だけを移調する

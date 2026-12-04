@@ -3327,12 +3327,21 @@ class ByteContractTests(unittest.TestCase):
                 graph["channels"] = graph["inputs"][0]["channels"] = channels
                 graph["nodes"][0] = dict(id=graph["nodes"][0]["id"], kind="biquad", channels=channels, **case["set"])
                 graph["tailFrames"] = case.get("tailFrames", 0)
+                if case.get("withGainAndDelay"):
+                    graph["nodes"].insert(0, dict(id="late", kind="delay", channels=channels, delayFrames=1))
+                    graph["nodes"].append(dict(id="level", kind="gain", channels=channels, gain=0.5))
+                    graph["connections"][0]["to"]["id"] = "level"
+                    graph["connections"][1]["from"]["id"] = "late"
+                    for source, target in (("level", "shape"), ("shape", "late")):
+                        graph["connections"].append({"from": dict(kind="node", id=source),
+                                                     "to": dict(kind="node", id=target, port="in")})
                 modified = project if case is fixture["cases"][0] else self._rebind_test_companion(project, doc, limits, "dsp")
                 values = case["input"]
                 samples = struct.pack(f"<{len(values)}d", *(sys.float_info.max if v == "max-finite" else v for v in values))
                 frames = len(values) // channels + graph["tailFrames"]
                 options = dict(channels=channels, sampleRateHz=48000, includeTail=graph["tailFrames"] > 0,
-                               maxFrames=frames, maxNodeSamples=frames * channels, maxDelaySamples=0)
+                               maxFrames=frames, maxNodeSamples=frames * channels * len(graph["nodes"]),
+                               maxDelaySamples=channels if case.get("withGainAndDelay") else 0)
                 if "error" in case:
                     with self.assertRaises(SdkError) as failure:
                         ostf_sdk.render_portable_dsp_serial(modified, fixture["graph"], samples, options)
@@ -3342,6 +3351,12 @@ class ByteContractTests(unittest.TestCase):
                 draft = migrate_ostfp_to_native_draft(modified.original.copy_bytes(), limits)
                 candidate = ostf_sdk.migrate_draft_ostfp_to_candidate(draft.output.copy_bytes(), limits)
                 current = ostf_sdk.inspect_native_ostfp_candidate(candidate.output.copy_bytes(), limits)
+                if case.get("withGainAndDelay"):
+                    for key in ("maxFrames", "maxNodeSamples", "maxDelaySamples"):
+                        with self.assertRaises(SdkError) as failure:
+                            ostf_sdk.render_portable_dsp_serial(current, fixture["graph"], samples,
+                                                               {**options, key: options[key] - 1})
+                        self.assertEqual(failure.exception.diagnostic.code, "SDK.RESOURCE_LIMIT", key)
                 for source in (modified, modified, current):
                     result = ostf_sdk.render_portable_dsp_serial(source, fixture["graph"], samples, options)
                     self.assertEqual(result["status"], "partial" if "failure" in case else "complete")

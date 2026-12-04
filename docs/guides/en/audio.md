@@ -97,6 +97,8 @@ The development SDK offers `serial-dsp-biquad`. Its graph takes five finite norm
 
 [OSTFP](../../../examples/sdk/serial-biquad.ostfp) · [Graph JSON](../../../examples/sdk/serial-biquad.dsp.json) · [JavaScript](../../../examples/sdk/render-biquad.mjs) · [Python](../../../examples/sdk/render-biquad.py)
 
+A chain of gain `0.5` → biquad → one-frame delay starts the response one frame later. The fixture uses five tail frames to include that delay. For seven mono frames the render needs a frame budget of `7`, a node-sample budget of `21` and a delay budget of `1`. [JSON](../../../sdk/fixtures/serial-biquad.json)
+
 <a name="pitch"></a>
 
 ## Retune one note inside a recorded chord

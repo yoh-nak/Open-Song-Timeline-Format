@@ -97,6 +97,8 @@ El SDK de desarrollo ofrece `serial-dsp-biquad`. El grafo requiere cinco coefici
 
 [OSTFP](../../../examples/sdk/serial-biquad.ostfp) · [JSON del grafo](../../../examples/sdk/serial-biquad.dsp.json) · [JavaScript](../../../examples/sdk/render-biquad.mjs) · [Python](../../../examples/sdk/render-biquad.py)
 
+Una cadena de ganancia `0.5` → biquad → retardo de una trama desplaza el inicio de la respuesta una trama. El caso de prueba usa cinco tramas de cola para incluir el retardo. Para siete tramas mono se necesitan límites de `7` tramas, `21` muestras de nodo y `1` muestra de retardo. [JSON](../../../sdk/fixtures/serial-biquad.json)
+
 <a name="pitch"></a>
 
 ## Afinar una sola nota de un acorde grabado

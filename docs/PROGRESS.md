@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ゲイン・2次フィルター・ディレイを同じグラフで検証する
+
+developの74e7b600から、ノード配列と接続の順序が異なる例、ディレイ込みの末尾、各処理上限、数値エラーで中断する位置の共通ケースを追加した。単位円に近い安定な係数が丸めで拒否される例を追加し、両SDKの判定を修正した。WindowsでTypeScriptのビルドと両言語の関連テスト各4件が通過した。配布パッケージをインストールするCIにも同じ試験を追加した。 [4言語の図解](guides/ja/audio.md#biquad) · [共通検証データ](../sdk/fixtures/serial-biquad.json)
+
+次は `sdk/portable-dsp/src/biquad.cpp` の安定判定を同じ境界条件で確認し、C++とC ABIの試験に追加する。その後、直列グラフのインラインFIRを実装する。正式リリースは保留。
+
 ## OSTF SDKの直列グラフで2次フィルターを処理する
 
 developの03ad05c2から、TypeScript／JavaScriptとPythonで、Portable DSP文書の固定係数biquadを処理できるようにした。WindowsでTypeScriptのビルド、JavaScriptの63件、Pythonの56件が通過した。共通のOSTFPを開く両言語の例で同じインパルス応答を得た。1.0.0と1.1.0のグラフで、チャンネル別の履歴、非正規化数、テール、数値エラー時に失敗フレームの手前までを返すことを照合した。 [4言語の図解](guides/ja/audio.md#biquad) · [共通検証データ](../sdk/fixtures/serial-biquad.json)

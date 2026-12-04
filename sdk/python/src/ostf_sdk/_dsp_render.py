@@ -134,7 +134,10 @@ def _order_stages(graph, channels, main_id, max_delay_samples):
             if any(type(value) not in (int, float) or not math.isfinite(value) for value in coefficients):
                 _invalid("Invalid normalized biquad coefficient.")
             _, _, _, a1, a2 = coefficients
-            if not (abs(a2) < 1 and (1 - abs(a1)) + a2 > 0):
+            magnitude = abs(a1)
+            # Compare the small difference directly near either end of the stability interval.
+            inside = magnitude < 1 + a2 if a2 < 0 else magnitude - 1 < a2
+            if not (abs(a2) < 1 and inside):
                 _invalid("Unstable normalized biquad denominator.")
             stages[key] = (key, _Biquad(coefficients, [(0.0, 0.0, 0.0, 0.0)] * channels), 0)
         else:

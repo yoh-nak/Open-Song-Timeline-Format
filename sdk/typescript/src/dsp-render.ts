@@ -103,7 +103,10 @@ function orderStages(graph: Row, channels: number, mainId: string, maxDelaySampl
     } else if (node.kind === "biquad") {
       fieldsOnly(node, ["id", "kind", "channels", "b0", "b1", "b2", "a1", "a2"]);
       const a1 = biquadCoefficient(node.a1), a2 = biquadCoefficient(node.a2);
-      if (!(Math.abs(a2) < 1 && (1 - Math.abs(a1)) + a2 > 0)) invalid("Unstable normalized biquad denominator.");
+      const magnitude = Math.abs(a1);
+      // Compare the small difference directly near either end of the stability interval.
+      const inside = a2 < 0 ? magnitude < 1 + a2 : magnitude - 1 < a2;
+      if (!(Math.abs(a2) < 1 && inside)) invalid("Unstable normalized biquad denominator.");
       stages.set(key, {id: key, coefficients: {
         b0: biquadCoefficient(node.b0), b1: biquadCoefficient(node.b1), b2: biquadCoefficient(node.b2), a1, a2,
       }});

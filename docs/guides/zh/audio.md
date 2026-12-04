@@ -97,6 +97,8 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 [OSTFP](../../../examples/sdk/serial-biquad.ostfp) · [图 JSON](../../../examples/sdk/serial-biquad.dsp.json) · [JavaScript](../../../examples/sdk/render-biquad.mjs) · [Python](../../../examples/sdk/render-biquad.py)
 
+增益 `0.5` → 二阶滤波器 → 一帧延迟会让响应晚一帧开始。测试使用五帧尾部以包含延迟。处理七帧单声道音频需要 `7` 帧、`21` 个节点采样及 `1` 个延迟采样的上限。 [JSON](../../../sdk/fixtures/serial-biquad.json)
+
 <a name="pitch"></a>
 
 ## 只校正录音和弦中的一个音

@@ -6090,16 +6090,32 @@ test("serial biquad follows ordered float64 arithmetic and preserves complete fr
     graph.channels = graph.inputs[0].channels = channels;
     graph.nodes[0] = {id: graph.nodes[0].id, kind: "biquad", channels, ...variant.set};
     graph.tailFrames = variant.tailFrames ?? 0;
+    if (variant.withGainAndDelay) {
+      // The connections determine processing order even when nodes are declared out of order.
+      graph.nodes.unshift({id: "late", kind: "delay", channels, delayFrames: 1});
+      graph.nodes.push({id: "level", kind: "gain", channels, gain: 0.5});
+      graph.connections[0].to.id = "level";
+      graph.connections[1].from.id = "late";
+      for (const [from, to] of [["level", "shape"], ["shape", "late"]]) {
+        graph.connections.push({from: {kind: "node", id: from}, to: {kind: "node", id: to, port: "in"}});
+      }
+    }
     const modified = variant === fixture.cases[0] ? project : await rebindTestCompanion(project, doc, limits, "dsp");
     const maxFrames = variant.input.length / channels + graph.tailFrames;
     const options = {channels, sampleRateHz: 48000, includeTail: graph.tailFrames > 0,
-      maxFrames, maxNodeSamples: maxFrames * channels, maxDelaySamples: 0};
-    const render = source => sdk.renderPortableDspSerial(source, fixture.graph, f64(variant.input), options);
+      maxFrames, maxNodeSamples: maxFrames * channels * graph.nodes.length,
+      maxDelaySamples: variant.withGainAndDelay ? channels : 0};
+    const render = (source, bounds = options) => sdk.renderPortableDspSerial(source, fixture.graph, f64(variant.input), bounds);
     if (variant.error) await assert.rejects(render(modified), errorCode(variant.error), variant.name);
     else {
       const draft = await sdk.migrateOstfpToNativeDraft(modified.original.copyBytes(), limits);
       const candidate = await sdk.migrateDraftOstfpToCandidate(draft.output.copyBytes(), limits);
       const current = await sdk.inspectNativeOstfpCandidate(candidate.output.copyBytes(), limits);
+      if (variant.withGainAndDelay) {
+        for (const key of ["maxFrames", "maxNodeSamples", "maxDelaySamples"]) {
+          await assert.rejects(render(current, {...options, [key]: options[key] - 1}), errorCode("SDK.RESOURCE_LIMIT"), key);
+        }
+      }
       for (const source of [modified, modified, current]) {
         const result = await render(source);
         assert.equal(result.status, variant.failure ? "partial" : "complete", variant.name);
