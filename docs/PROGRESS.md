@@ -6,7 +6,9 @@
 
 developの85343676から、CLIの `--include-mid-side-peak-frames` と、ローカルJSON・stdio MCPの `includeMidSidePeakFrames` を追加した。MidとSideの最大絶対振幅が最初に現れる位置をファイル先頭基準で返す。ゼロの成分の位置は `null`、モノラルでは結果全体が `null`。 [4言語ガイド](../sdk/portable-dsp/README.md#find-the-first-frame-of-each-mid-and-side-peak)
 
-Windowsの独立CTest 2件、MCP試験、4言語ガイド例の実行と生成チェックが通過した。範囲の開始を480から481に変えると、同値のMidピークの位置が480から481へ変わり、Sideは482のままだった。ピークの大きさを追加した85343676のUbuntu CIも通過した。次は位置の検査をUbuntuで確認し、`test_wav_gain_mcp.py` で返った位置の前後をファイル範囲内に収めて切り出す。参照PCMを `artifacts/wav-peak-excerpt-reference-b59y0xfd/reference.json` に用意した。正式リリースは保留。 [ピーク検査のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47299421944/job/144926932083)
+Windowsの独立CTest 2件、MCP試験、4言語ガイド例の実行と生成チェックが通過した。範囲の開始を480から481に変えると、同値のMidピークの位置が480から481へ変わり、Sideは482のままだった。位置の検査を含むdevelopの8d39a3f7でUbuntu CIも通過した。 [ピーク位置のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47299902537/job/144928548549)
+
+次は `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` でピーク位置の前後をファイル内に収めて切り出し、ガイドに手順を載せる。WindowsのローカルJSONでは、ファイルの最初と最後にあるピークの周囲を既存APIで切り出し、参照PCM `artifacts/wav-peak-excerpt-reference-b59y0xfd/reference.json` と照合した。外部AIクライアントとの接続は未検証。正式リリースは保留。
 
 ## WAVのMid/Sideピークを測る
 
