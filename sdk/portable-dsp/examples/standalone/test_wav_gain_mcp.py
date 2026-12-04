@@ -50,6 +50,7 @@ async def check_protocol(executable, directory):
         assert inspection["inputSchema"]["required"] == ["source"]
         assert inspection["inputSchema"]["dependentRequired"]["frameCount"] == ["startFrame"]
         assert inspection["inputSchema"]["properties"]["framesPerWindow"]["minimum"] == 1
+        assert inspection["inputSchema"]["properties"]["includeDcOffset"]["default"] is False
         inspect_schema = Draft202012Validator(inspection["outputSchema"])
         gain_schema = Draft202012Validator(gain_tool["outputSchema"])
         inspect_schema.check_schema(inspect_schema.schema)
@@ -68,6 +69,33 @@ async def check_protocol(executable, directory):
         assert details["levels"][0]["peakLinear"] == 0.5
         assert math.isclose(details["levels"][0]["rmsLinear"], math.sqrt(0.125), rel_tol=1e-15)
         assert details["levels"][1] == {"peakLinear": 1, "rmsLinear": 0.5}
+        assert all("dcOffsetLinear" not in level for level in details["levels"])
+        dc_args = {"source": source.name, "startFrame": 0, "frameCount": 1, "framesPerWindow": 1,
+                   "includeDcOffset": True}
+        dc = await exchange(process, "tools/call", {"name": inspection["name"], "arguments": dc_args}, 31)
+        assert not dc.get("isError")
+        dc_levels = dc["structuredContent"]
+        inspect_schema.validate(dc_levels)
+        assert dc_levels["levels"] == [
+            {"peakLinear": 0.5, "rmsLinear": 0.5, "dcOffsetLinear": 0.5},
+            {"peakLinear": 1, "rmsLinear": 1, "dcOffsetLinear": -1},
+        ]
+        assert dc_levels["windows"] == [{"startFrame": 0, "frames": 1, "peakLinear": [0.5, 1]}]
+        assert not inspect_schema.is_valid(dc_levels | {
+            "levels": [dc_levels["levels"][0] | {"dcOffsetLinear": 1}, dc_levels["levels"][1]],
+        })
+        empty_dc = await exchange(process, "tools/call", {
+            "name": inspection["name"], "arguments": dc_args | {"startFrame": 4, "frameCount": 0},
+        }, 32)
+        assert not empty_dc.get("isError")
+        empty_details = empty_dc["structuredContent"]
+        inspect_schema.validate(empty_details)
+        assert empty_details["levels"] == [{"peakLinear": 0, "rmsLinear": 0, "dcOffsetLinear": 0}] * 2
+        invalid_dc = await exchange(process, "tools/call", {
+            "name": inspection["name"], "arguments": dc_args | {"includeDcOffset": 1},
+        }, 33)
+        assert invalid_dc["isError"]
+        assert invalid_dc["structuredContent"] == {"errorVersion": 1, "code": "invalid_request"}
         ranged = await exchange(process, "tools/call", {
             "name": inspection["name"], "arguments": {"source": source.name, "startFrame": 1, "frameCount": 2},
         }, 9)
@@ -142,6 +170,7 @@ async def check_protocol(executable, directory):
         assert output.read_bytes() == original
         compare_tool = tools["portable_dsp_wav_compare_peaks"]
         assert compare_tool["annotations"]["readOnlyHint"]
+        assert "includeDcOffset" not in compare_tool["inputSchema"]["properties"]
         compare_schema = Draft202012Validator(compare_tool["outputSchema"])
         compare_schema.check_schema(compare_schema.schema)
         captured_files = set(directory.iterdir())

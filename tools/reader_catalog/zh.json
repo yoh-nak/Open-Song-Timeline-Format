@@ -1,4 +1,8 @@
 {
+  "For local JSON, set": "在本地 JSON 的检查参数中设置",
+  "Pass the same arguments to": "通过 MCP 将相同的参数传给",
+  "in the inspection arguments.": "。",
+  "over MCP. The option appears in the input schema when the executable supports DC offset measurement. Set it to true to receive the signed mean for each channel.": "。如果可执行文件支持直流偏移测量，输入架构会列出此选项。将其设为 true 即可取得各声道的带符号平均值。",
   ". It measures the selected range, or the whole file when no range is specified. A zero-frame selection reports zero. The windows in the example still report peaks.": "中。该选项测量指定的范围；省略范围时则测量整个文件。若选区为零帧，则返回零。示例中的每个窗口仍报告峰值。",
   "DC offset is the signed mean amplitude for each channel. Use it to check how far a signal is shifted away from zero. For PCM16, the inspection divides the sum of the samples by the frame count and by 32768.": "直流偏移是每个声道振幅的带符号平均值，可用于检查信号中心偏离零点的程度。对于 PCM16，测量时将采样值的总和除以帧数，再除以 32768。",
   "Measure DC offset in a WAV": "测量 WAV 的直流偏移",

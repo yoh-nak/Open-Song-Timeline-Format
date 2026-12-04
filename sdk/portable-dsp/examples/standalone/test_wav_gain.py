@@ -187,9 +187,16 @@ def check_local_tool(tool, root, descriptor):
     assert inspection["inputSchema"]["required"] == ["source"]
     assert inspection["inputSchema"]["dependentRequired"]["startFrame"] == ["frameCount"]
     assert inspection["inputSchema"]["properties"]["framesPerWindow"]["minimum"] == 1
+    assert inspection["inputSchema"]["properties"]["includeDcOffset"]["type"] == "boolean"
+    assert inspection["inputSchema"]["properties"]["includeDcOffset"]["default"] is False
     assert inspection["maxWindows"] == 4096
     measured = request({"method": "inspect", "arguments": {"source": "limits.wav"}})
     assert measured["levels"] == [{"peakLinear": 1 / 32768, "rmsLinear": 1 / 32768}]
+    request_args = {"source": "limits.wav", "includeDcOffset": False}
+    assert request({"method": "inspect", "arguments": request_args}) == measured
+    with_dc = request({"method": "inspect", "arguments": request_args | {"includeDcOffset": True}})
+    assert with_dc["levels"] == [measured["levels"][0] | {"dcOffsetLinear": 1 / 32768}]
+    request({"method": "inspect", "arguments": request_args | {"includeDcOffset": 1}}, "invalid_request")
     envelope = request({"method": "inspect", "arguments": {"source": "limits.wav", "framesPerWindow": 1}})
     assert envelope["windows"] == [{"startFrame": 0, "frames": 1, "peakLinear": [1 / 32768]}]
     request({"method": "inspect", "arguments": {"source": "limits.wav", "framesPerWindow": True}},
@@ -203,6 +210,7 @@ def check_local_tool(tool, root, descriptor):
     assert not (audio / "unused.wav").exists()
     compare_tool = request({"method": "describe_comparison"})
     assert compare_tool["inputSchema"]["required"] == ["before", "after", "framesPerWindow"]
+    assert "includeDcOffset" not in compare_tool["inputSchema"]["properties"]
     inputs = {"before": "limits.wav", "after": destination, "framesPerWindow": 1}
     compared = request({"method": "compare", "arguments": inputs})
     assert compared["windows"] == [{
@@ -214,6 +222,7 @@ def check_local_tool(tool, root, descriptor):
     assert rms["beforeRmsLinear"] == [1 / 32768] and rms["afterRmsLinear"] == [2 / 32768]
     assert rms["rmsDeltaLinear"] == [1 / 32768]
     request({"method": "compare", "arguments": inputs | {"includeRms": 1}}, "invalid_request")
+    request({"method": "compare", "arguments": inputs | {"includeDcOffset": True}}, "invalid_request")
     request({"method": "compare", "arguments": inputs | {"after": "../limits.wav"}}, "invalid_audio_name")
     with wave.open(str(audio / "other-rate.wav"), "wb") as stream:
         stream.setparams((1, 2, 44100, 0, "NONE", "not compressed"))

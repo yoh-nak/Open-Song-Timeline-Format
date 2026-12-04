@@ -443,6 +443,14 @@ linear     -0.125      0    0.250    0.500
 mean         0.15625
 ```
 
+For local JSON, set `includeDcOffset` in the inspection arguments.
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":4094,"frameCount":5,"framesPerWindow":2,"includeDcOffset":true}}
+```
+
+Pass the same arguments to `portable_dsp_wav_inspect` over MCP. The option appears in the input schema when the executable supports DC offset measurement. Set it to true to receive the signed mean for each channel.
+
 ### Measure the mono WAV after conversion
 
 Use the four-frame stereo WAV from the [normalization example](#compare-levels-after-normalization). After initializing the local MCP connection, convert it to a new mono file with this tool call.

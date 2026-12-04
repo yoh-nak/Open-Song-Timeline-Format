@@ -467,6 +467,14 @@ linear     -0.125      0    0.250    0.500
 mean         0.15625
 ```
 
+在本地 JSON 的检查参数中设置 `includeDcOffset` 。
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":4094,"frameCount":5,"framesPerWindow":2,"includeDcOffset":true}}
+```
+
+通过 MCP 将相同的参数传给 `portable_dsp_wav_inspect` 。如果可执行文件支持直流偏移测量，输入架构会列出此选项。将其设为 true 即可取得各声道的带符号平均值。
+
 <a id="measure-the-mono-wav-after-conversion"></a>
 ### 测量转换后的单声道 WAV
 

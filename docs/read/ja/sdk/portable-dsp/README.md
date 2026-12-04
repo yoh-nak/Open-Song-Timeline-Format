@@ -467,6 +467,14 @@ linear     -0.125      0    0.250    0.500
 mean         0.15625
 ```
 
+ローカルJSONでは、解析の引数に `includeDcOffset` を指定します。
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":4094,"frameCount":5,"framesPerWindow":2,"includeDcOffset":true}}
+```
+
+MCPでも同じ引数を `portable_dsp_wav_inspect` に渡します。実行ファイルがDCオフセット測定に対応している場合、このオプションが入力スキーマに表示されます。trueを指定すると、各チャンネルの符号付き平均を取得できます。
+
 <a id="measure-the-mono-wav-after-conversion"></a>
 ### 変換後のモノラルWAVのレベルを測る
 

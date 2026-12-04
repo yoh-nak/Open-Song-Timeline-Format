@@ -415,7 +415,7 @@ A DAW can check a replacement recording before attaching it to a song. Select on
 
 独立MCPクライアントから変換結果を解析に渡し、モノラルの区間ピークとファイル全体のRMSを照合した。 [変換後の測定例](../sdk/portable-dsp/README.md#measure-the-mono-wav-after-conversion)
 
-独立CLIのWAV解析で、各チャンネルのDCオフセットを任意で測定できる。Windowsで全体と指定範囲の正負の値、空範囲、PCM16の上限を照合した。 [DCオフセット測定](../sdk/portable-dsp/README.md#measure-dc-offset-in-a-wav)
+独立CLIのWAV解析で、各チャンネルのDCオフセットを任意で測定できる。WindowsとUbuntuで全体と指定範囲の正負の値、空範囲、PCM16の上限を照合した。ローカルJSONとMCPでは `includeDcOffset` で測定値を要求でき、Windowsでスキーマと通常の解析・ピーク比較を検証した。 [DCオフセット測定](../sdk/portable-dsp/README.md#measure-dc-offset-in-a-wav)
 
 MCPではWAVの解析とゲインの成功結果に出力スキーマが付く。Windowsの独立クライアントで処理結果との一致を確認した。
 

@@ -467,6 +467,14 @@ linear     -0.125      0    0.250    0.500
 mean         0.15625
 ```
 
+En JSON local, configura `includeDcOffset` en los argumentos de inspección.
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":4094,"frameCount":5,"framesPerWindow":2,"includeDcOffset":true}}
+```
+
+Pasa los mismos argumentos a `portable_dsp_wav_inspect` por MCP. La opción aparece en el esquema de entrada cuando el ejecutable admite la medición del desplazamiento de CC. Usa true para obtener la media con signo de cada canal.
+
 <a id="measure-the-mono-wav-after-conversion"></a>
 ### Medir el WAV mono tras la conversión
 

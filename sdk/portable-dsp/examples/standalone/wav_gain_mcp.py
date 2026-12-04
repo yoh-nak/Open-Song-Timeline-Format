@@ -28,7 +28,7 @@ def object_schema(properties):
     return {"type": "object", "properties": properties, "required": list(properties), "additionalProperties": False}
 
 
-def output_schema(method, version, channels, max_windows=None):
+def output_schema(method, version, channels, max_windows=None, *, dc_offset_supported=False):
     operation = {"render": "gain", "compare": "comparePeaks"}.get(method, method)
     result = {
         "operation": {"const": operation},
@@ -65,9 +65,12 @@ def output_schema(method, version, channels, max_windows=None):
         return schema
     if method == "inspect":
         amplitude = {"type": "number", "minimum": 0, "maximum": 1}
+        level = object_schema({"peakLinear": amplitude, "rmsLinear": amplitude})
+        if dc_offset_supported:
+            level["properties"]["dcOffsetLinear"] = {"type": "number", "minimum": -1, "maximum": 32767 / 32768}
         result["levels"] = {
             "type": "array", "minItems": min(channels), "maxItems": max(channels),
-            "items": object_schema({"peakLinear": amplitude, "rmsLinear": amplitude}),
+            "items": level,
         }
         schema = object_schema(result)
         schema["properties"].update({
@@ -129,12 +132,14 @@ async def serve(executable, directory):
     for method, description in descriptions:
         read_only = method in ("inspect", "compare")
         output_audio = description.get("outputAudio", description["audio"])
+        input_schema = description["inputSchema"]
         tool = types.Tool(
             name=description["name"],
             description=description["description"],
-            inputSchema=description["inputSchema"],
+            inputSchema=input_schema,
             outputSchema=output_schema(
                 method, description["resultVersion"], output_audio["channels"], description.get("maxWindows"),
+                dc_offset_supported="includeDcOffset" in input_schema["properties"],
             ),
             annotations=types.ToolAnnotations(
                 readOnlyHint=read_only, destructiveHint=False, idempotentHint=read_only, openWorldHint=False,
