@@ -678,4 +678,4 @@ The version-1 fixture exports six synthetic 12 kHz captures. Each directory cont
 
 `--check` を付けると、全例の結果を1つのJSONで取得できます。期待したエラーが出ない例が1つでもある場合は終了コードが1になります。
 
-The independent Ubuntu diagnostic job in the develop SDK conformance workflow runs this check and retains the JSON as `ostf-tempo-diagnostic-report`. The cases use the synthetic reference capture.
+The independent Ubuntu diagnostic jobs in the develop SDK conformance workflow run both sample rates using synthetic reference captures. They retain `ostf-tempo-diagnostic-report` at 12 kHz and `ostf-tempo-diagnostic-report-48k` at 48 kHz.

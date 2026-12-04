@@ -9,7 +9,8 @@ import sys
 from tempfile import TemporaryDirectory
 
 from check_daw_tempo_capture import (
-    ARCHIVES, CAPTURE_FRAMES, STEMS, pcm_wave, read_capture_json, read_pcm, stage_reference_capture, write_reference_capture,
+    ARCHIVES, CAPTURE_FRAMES, PROFILES, RATE, STEMS, pcm_wave, read_capture_json, read_pcm,
+    stage_reference_capture, write_reference_capture,
 )
 
 
@@ -18,12 +19,6 @@ EXPECTATIONS = Path(__file__).with_name("daw-tempo-diagnostics-v1.json")
 
 def omit_stem(folder):
     (folder / STEMS["redo"]["overdub"]).unlink()
-
-
-def change_wav_rate(folder):
-    path = folder / STEMS["seed"]["recording"]
-    samples = read_pcm(path.read_bytes(), path.name, CAPTURE_FRAMES)
-    path.write_bytes(pcm_wave(samples, rate=48000))
 
 
 def swap_checkpoint(folder):
@@ -51,7 +46,6 @@ def break_json(folder):
 
 VARIANTS = {
     "missing-stem": omit_stem,
-    "wrong-wav-rate": change_wav_rate,
     "wrong-checkpoint": swap_checkpoint,
     "stale-undo": stale_undo,
     "stale-acceptance": reuse_acceptance,
@@ -59,20 +53,45 @@ VARIANTS = {
 }
 
 
-def export_fixture(output):
+def fixture_expectations(rate):
+    if type(rate) is not int or rate not in PROFILES:
+        raise ValueError("Unsupported sample rate in diagnostic fixture expectations.")
     expected = json.loads(EXPECTATIONS.read_bytes())
-    if expected["cases"].keys() != VARIANTS.keys():
+    if expected["cases"].keys() != VARIANTS.keys() | {"wrong-wav-rate"}:
         raise ValueError("Fixture expectations and mutations list different cases.")
+    if rate != expected["sampleRateHz"]:
+        wrong_rate = expected["sampleRateHz"]
+        expected["sampleRateHz"] = rate
+        diagnostic = expected["cases"]["wrong-wav-rate"]["diagnostic"]
+        diagnostic["expected"]["sampleRateHz"] = rate
+        diagnostic["observed"]["sampleRateHz"] = wrong_rate
+    return expected
+
+
+def export_fixture(output, rate=RATE):
+    expected = fixture_expectations(rate)
     with TemporaryDirectory(prefix="ostf-tempo-diagnostic-") as directory:
         reference = Path(directory)
-        write_reference_capture(reference, expected["sampleRateHz"])
+        write_reference_capture(reference, rate)
         stage_reference_capture(reference)
         output.mkdir()
-        copyfile(EXPECTATIONS, output / "expectations.json")
-        for case, mutate in VARIANTS.items():
+        destination = output / "expectations.json"
+        if rate == RATE:
+            copyfile(EXPECTATIONS, destination)
+        else:
+            destination.write_text(json.dumps(expected, indent=2) + "\n", encoding="utf-8")
+        for case, contract in expected["cases"].items():
             folder = output / case
             copytree(reference, folder)
-            mutate(folder)
+            if case == "wrong-wav-rate":
+                path = folder / STEMS["seed"]["recording"]
+                frames = CAPTURE_FRAMES * (rate // RATE)
+                samples = read_pcm(path.read_bytes(), path.name, frames, rate)
+                wrong_rate = contract["diagnostic"]["observed"]["sampleRateHz"]
+                path.write_bytes(pcm_wave(samples, rate=wrong_rate))
+            else:
+                VARIANTS[case](folder)
+    return len(expected["cases"])
 
 
 def matches_fields(observed, expected):
@@ -88,9 +107,9 @@ def matches_fields(observed, expected):
 
 
 def check_fixture(root):
-    expected = json.loads(EXPECTATIONS.read_bytes())
     exported = read_capture_json(root / "expectations.json", 16384)
-    if exported != expected or not matches_fields(exported, expected):
+    expected = fixture_expectations(exported.get("sampleRateHz") if isinstance(exported, dict) else None)
+    if not matches_fields(exported, expected) or exported != expected:
         raise ValueError("The exported expectations differ from the version-1 fixture.")
     results = {}
     verifier = Path(__file__).with_name("check_daw_tempo_capture.py")
@@ -122,25 +141,29 @@ def check_fixture(root):
             result.update(problems=problems, expected=contract["diagnostic"], observed=diagnostic)
         results[case] = result
     return {"fixtureKind": expected["kind"], "fixtureVersion": expected["version"],
-            "passed": all(result["passed"] for result in results.values()), "cases": results}
+            "sampleRateHz": expected["sampleRateHz"], "passed": all(result["passed"] for result in results.values()),
+            "cases": results}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="Directory for the six diagnostic cases.")
+    parser.add_argument("--sample-rate", type=int, choices=PROFILES, help="Sample rate when exporting a fixture (default: 12000).")
     parser.add_argument("--check", action="store_true", help="Check an exported fixture and print a JSON report.")
     args = parser.parse_args()
     try:
         if args.check:
+            if args.sample_rate is not None:
+                parser.error("--sample-rate is for export; --check reads the exported sample rate.")
             report = check_fixture(args.output)
             print(json.dumps(report, indent=2))
             if not report["passed"]:
                 parser.exit(1)
             return
-        export_fixture(args.output)
+        count = export_fixture(args.output, args.sample_rate or RATE)
     except (OSError, ValueError) as error:
         parser.exit(2, f"{error}\n")
-    print(f"Exported {len(VARIANTS)} diagnostic cases to {args.output}")
+    print(f"Exported {count} diagnostic cases to {args.output}")
 
 
 if __name__ == "__main__":

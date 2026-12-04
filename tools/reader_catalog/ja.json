@@ -2780,5 +2780,6 @@
   "Required file": "必須ファイル",
   "Save, conflict, Undo and Redo revisions": "保存、保存競合、Undo、Redoの改訂履歴",
   "Timing approval before and after the conflict": "競合前と競合後のタイミング承認記録",
-  "Use this option when your test must verify the save conflict, Undo and the two timing approvals as well as the audio.": "出音に加えて、保存競合、Undo、競合前後のタイミング承認を確認する試験で、このオプションを使います。"
+  "Use this option when your test must verify the save conflict, Undo and the two timing approvals as well as the audio.": "出音に加えて、保存競合、Undo、競合前後のタイミング承認を確認する試験で、このオプションを使います。",
+  "The 48 kHz fixture exercises the same six diagnostics. In its wrong-rate case, the verifier expects 48 kHz and observes 12 kHz. The JSON report identifies the tested sample rate.": "48 kHzのサンプルでも同じ6種類の診断を試せます。サンプルレートの不一致例では、検証ツールの期待値が48 kHzで、実際のWAVは12 kHzです。JSONレポートで、検証対象のサンプルレートを確認できます。"
 }

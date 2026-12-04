@@ -28,6 +28,13 @@ python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py tempo-diagn
 
 最初のコマンドは、1つずつ異常を含む12 kHzのデータを6例作ります。次のコマンドは、検証ツールの終了コードとJSONを `expectations.json` の期待値と照合し、全例の結果をまとめて表示します。サンプルの検証が成功すれば、仕込んだ異常をすべて検出できています。
 
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py tempo-diagnostics-48k --sample-rate 48000
+python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py tempo-diagnostics-48k --check
+```
+
+48 kHzのサンプルでも同じ6種類の診断を試せます。サンプルレートの不一致例では、検証ツールの期待値が48 kHzで、実際のWAVは12 kHzです。JSONレポートで、検証対象のサンプルレートを確認できます。
+
 | 取得データの問題 | 期待するコード | 確認する項目 |
 | --- | --- | --- |
 | チャンネル別WAVの欠落 | `capture-files-missing` | 不足しているファイルを示す `missingFiles` |

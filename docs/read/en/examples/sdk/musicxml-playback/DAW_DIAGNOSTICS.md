@@ -26,6 +26,13 @@ python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py tempo-diagn
 
 The first command creates six 12 kHz cases, each with a single deliberate defect. The second command compares the verifier's exit status and JSON against `expectations.json` and reports all cases together. A successful fixture check means the verifier detected every deliberate defect.
 
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py tempo-diagnostics-48k --sample-rate 48000
+python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py tempo-diagnostics-48k --check
+```
+
+The 48 kHz fixture exercises the same six diagnostics. In its wrong-rate case, the verifier expects 48 kHz and observes 12 kHz. The JSON report identifies the tested sample rate.
+
 | Capture defect | Expected code | What to inspect |
 | --- | --- | --- |
 | Missing stem | `capture-files-missing` | The paths in `missingFiles` |

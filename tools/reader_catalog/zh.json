@@ -11466,5 +11466,6 @@
   "Required file": "必需文件",
   "Save, conflict, Undo and Redo revisions": "保存、冲突、撤销和重做的修订记录",
   "Timing approval before and after the conflict": "冲突前后的时序确认记录",
-  "Use this option when your test must verify the save conflict, Undo and the two timing approvals as well as the audio.": "如果测试除了音频之外，还必须验证保存冲突、撤销以及冲突前后的两份时序确认，请使用此选项。"
+  "Use this option when your test must verify the save conflict, Undo and the two timing approvals as well as the audio.": "如果测试除了音频之外，还必须验证保存冲突、撤销以及冲突前后的两份时序确认，请使用此选项。",
+  "The 48 kHz fixture exercises the same six diagnostics. In its wrong-rate case, the verifier expects 48 kHz and observes 12 kHz. The JSON report identifies the tested sample rate.": "48 kHz 示例覆盖相同的六种诊断。在采样率错误的用例中，验证器预期 48 kHz，实际读到 12 kHz。JSON 报告标明本次验证的采样率。"
 }

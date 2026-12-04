@@ -116,6 +116,14 @@ jobs:
           retention-days: 14
 
   tempo-diagnostics:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - sample-rate: 12000
+            artifact: ostf-tempo-diagnostic-report
+          - sample-rate: 48000
+            artifact: ostf-tempo-diagnostic-report-48k
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
@@ -129,18 +137,19 @@ jobs:
         id: tempo-diagnostics
         env:
           PYTHONPATH: sdk/python/src
+          CAPTURE_SAMPLE_RATE: ${{ matrix.sample-rate }}
         run: |
           python tools/bootstrap_baseline.py
           fixture="$RUNNER_TEMP/ostf-tempo-diagnostics"
           report="$RUNNER_TEMP/ostf-tempo-diagnostic-report.json"
-          python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py "$fixture"
+          python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py "$fixture" --sample-rate "$CAPTURE_SAMPLE_RATE"
           python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py "$fixture" --check > "$report"
 
       - name: Retain DAW tempo diagnostic report
         if: ${{ !cancelled() && (steps.tempo-diagnostics.outcome == 'success' || steps.tempo-diagnostics.outcome == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
-          name: ostf-tempo-diagnostic-report
+          name: ${{ matrix.artifact }}
           path: ${{ runner.temp }}/ostf-tempo-diagnostic-report.json
           if-no-files-found: warn
           retention-days: 14

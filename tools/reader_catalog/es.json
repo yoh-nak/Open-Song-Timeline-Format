@@ -11466,5 +11466,6 @@
   "Required file": "Archivo obligatorio",
   "Save, conflict, Undo and Redo revisions": "Revisiones de guardado, conflicto, deshacer y rehacer",
   "Timing approval before and after the conflict": "Aprobación de la temporización antes y después del conflicto",
-  "Use this option when your test must verify the save conflict, Undo and the two timing approvals as well as the audio.": "Use esta opción cuando la prueba deba verificar el conflicto de guardado, la operación de deshacer y las dos aprobaciones de temporización, además del audio."
+  "Use this option when your test must verify the save conflict, Undo and the two timing approvals as well as the audio.": "Use esta opción cuando la prueba deba verificar el conflicto de guardado, la operación de deshacer y las dos aprobaciones de temporización, además del audio.",
+  "The 48 kHz fixture exercises the same six diagnostics. In its wrong-rate case, the verifier expects 48 kHz and observes 12 kHz. The JSON report identifies the tested sample rate.": "El juego de pruebas de 48 kHz ejecuta los mismos seis diagnósticos. En el caso de frecuencia incorrecta, el verificador espera 48 kHz y detecta 12 kHz. El informe JSON indica la frecuencia de muestreo que se probó."
 }

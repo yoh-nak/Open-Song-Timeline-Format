@@ -28,6 +28,13 @@ python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py tempo-diagn
 
 第一条命令创建六个 12 kHz 用例，每个用例都故意包含一个错误。第二条命令将验证器的退出码和 JSON 与 `expectations.json` 中的预期结果进行比较，并汇总所有用例的结果。示例检查通过，表示验证器检测到了所有故意设置的错误。
 
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py tempo-diagnostics-48k --sample-rate 48000
+python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py tempo-diagnostics-48k --check
+```
+
+48 kHz 示例覆盖相同的六种诊断。在采样率错误的用例中，验证器预期 48 kHz，实际读到 12 kHz。JSON 报告标明本次验证的采样率。
+
 | 采集问题 | 预期错误代码 | 检查项 |
 | --- | --- | --- |
 | 缺少通道 WAV 文件 | `capture-files-missing` | 缺失的路径见 `missingFiles` |

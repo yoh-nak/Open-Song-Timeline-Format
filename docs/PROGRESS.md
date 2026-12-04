@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## DAW診断を48 kHzでも照合
+
+developの844a58c6から、診断再現ツールは12 kHzと48 kHzの両方で6例を生成し、`--check` のJSONに検証したサンプルレートを含める。48 kHzのレート不一致例は、フレーム数を維持したままヘッダーに12 kHzを設定する。ローカルで両レートの全12例が通過し、12 kHzの `expectations.json` は既存ファイルとバイト一致した。developのUbuntuジョブで両レートを個別に実行し、レポートをそれぞれ保存する。4言語ガイドに48 kHzのコマンドを追加した。次はpush後の2つのCIレポートを確認し、独立DAWのアダプターが使える段階で48 kHzの実測に進む。正式リリースは保留。 [診断再現手順](../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md#diagnostic-fixture)
+
 ## DAWアダプターの保存・タイミング証跡を必須にできるようにした
 
 developの3e33d1b3から、`run-adapter --require-evidence` で保存履歴、競合前後のタイミング承認記録、元のMusicXMLを要求できるようにした。提出された記録は保存したOSTFPと照合され、不足ファイルの名前はJSONにまとめて返る。出音のみを確認する従来の呼び出しでは、証跡は引き続き任意。両方の経路を含むMusicXML関連82テストがローカルで通過し、4言語ガイドのコマンドと参照先を確認した。前回のGitHub Actions実行47235036012では6つのDAW診断が通過し、Ubuntu配布は未翻訳の資料チェックで停止した。独立DAWの出力は未検証で、正式リリースは保留。 [証跡を必須にする手順](../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md#require-adapter-evidence)

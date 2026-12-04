@@ -28,6 +28,13 @@ python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py tempo-diagn
 
 El primer comando crea seis casos a 12 kHz con un solo defecto deliberado por caso. El segundo compara el código de salida y el JSON del verificador con `expectations.json` y presenta los resultados de todos los casos. Si la comprobación termina correctamente, el verificador detectó todos los defectos deliberados.
 
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py tempo-diagnostics-48k --sample-rate 48000
+python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py tempo-diagnostics-48k --check
+```
+
+El juego de pruebas de 48 kHz ejecuta los mismos seis diagnósticos. En el caso de frecuencia incorrecta, el verificador espera 48 kHz y detecta 12 kHz. El informe JSON indica la frecuencia de muestreo que se probó.
+
 | Defecto de captura | Código esperado | Qué revisar |
 | --- | --- | --- |
 | Falta un WAV de canal | `capture-files-missing` | Las rutas de `missingFiles` |
