@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 区間ごとに各チャンネルのピーク位置を調べる
+
+developのf197724cから、CLIの `--include-window-peak-frames` とローカルJSON・stdio MCPの `includeWindowPeakFrames` を追加した。区間ごとに、ファイル先頭基準でチャンネル別の最初のピーク位置を返す。無音チャンネルは `null`。Windowsで独立参照、独立CTest 2件、MCP試験と4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#find-each-channels-peak-frame-within-a-window)
+
+ゲイン処理前後の連携試験を含むf197724cのUbuntu CIが通過した。次はピーク位置検査のUbuntu CIを確認し、片チャンネルのピーク前後をステレオで切り出して、そのチャンネルだけをモノラルで書き出すMCP連携例を検証する。正式リリースは保留。 [ゲイン連携試験のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47310439659/job/144964107758)
+
 ## ゲイン処理前後のPCM16端点を区間ごとに比較する
 
 developのbde77908から、モノラルWAVをMCPで区間検査し、ゲインを適用して再検査する例を追加した。Windowsで、出力にはPCM16端点のサンプルが3個あり、ゲイン処理中に実際にクリップしたのは2個と確認した。最初の区間は32767にちょうど達し、残る2個は次の区間にある。独立MCP試験でPCMと原本の保持を照合し、4言語の掲載例を実行した。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-pcm16-endpoints-by-window-after-applying-gain)

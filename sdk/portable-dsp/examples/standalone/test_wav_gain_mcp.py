@@ -65,6 +65,7 @@ async def check_protocol(executable, directory):
         assert inspection["inputSchema"]["properties"]["includeWindowDcOffset"]["default"] is False
         assert inspection["inputSchema"]["properties"]["includeWindowRms"]["default"] is False
         assert inspection["inputSchema"]["properties"]["includeWindowPcm16Limits"]["default"] is False
+        assert inspection["inputSchema"]["properties"]["includeWindowPeakFrames"]["default"] is False
         inspect_schema = Draft202012Validator(inspection["outputSchema"])
         gain_schema = Draft202012Validator(gain_tool["outputSchema"])
         inspect_schema.check_schema(inspect_schema.schema)
@@ -257,6 +258,18 @@ async def check_protocol(executable, directory):
         ]
         endpoint_report["windows"][0]["pcm16Limits"][0]["positiveSamples"] = -1
         assert not inspect_schema.is_valid(endpoint_report)
+        frame_args = {"source": source.name, "includeWindowPeakFrames": True}
+        assert not input_schema.is_valid(frame_args)
+        assert input_schema.is_valid(frame_args | {"includeWindowPeakFrames": False})
+        peak_positions = await exchange(process, "tools/call", {
+            "name": inspection["name"], "arguments": frame_args | {"framesPerWindow": 2},
+        }, 114)
+        assert not peak_positions.get("isError")
+        positions_report = peak_positions["structuredContent"]
+        inspect_schema.validate(positions_report)
+        assert [w["peakFrames"] for w in positions_report["windows"]] == [[0, 0], [None, None]]
+        positions_report["windows"][0]["peakFrames"] = [-1, 0]
+        assert not inspect_schema.is_valid(positions_report)
         ranged = await exchange(process, "tools/call", {
             "name": inspection["name"], "arguments": {"source": source.name, "startFrame": 1, "frameCount": 2},
         }, 9)
@@ -343,6 +356,7 @@ async def check_protocol(executable, directory):
         assert "includeWindowDcOffset" not in compare_tool["inputSchema"]["properties"]
         assert "includeWindowRms" not in compare_tool["inputSchema"]["properties"]
         assert "includeWindowPcm16Limits" not in compare_tool["inputSchema"]["properties"]
+        assert "includeWindowPeakFrames" not in compare_tool["inputSchema"]["properties"]
         compare_schema = Draft202012Validator(compare_tool["outputSchema"])
         compare_schema.check_schema(compare_schema.schema)
         captured_files = set(directory.iterdir())

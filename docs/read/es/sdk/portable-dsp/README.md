@@ -1045,6 +1045,30 @@ Left       Right      Exact average     Written mono sample
 
 El RMS de Mid es 1/65536 en amplitud lineal. El RMS del WAV mono es 1/32768 porque la mezcla redondea los empates alejándose de cero. Usa el RMS del canal mono para medir el archivo escrito.
 
+<a id="find-each-channels-peak-frame-within-a-window"></a>
+### Localizar la trama de pico de cada canal en una ventana
+
+Usa peakFrames para localizar los picos de peakLinear. El array sigue el orden de los canales del archivo. La trama cero es el inicio del WAV aunque el intervalo seleccionado comience más adelante.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 5 5 --frames-per-window 2 --include-window-peak-frames
+```
+
+```text
+File frames   Left samples   Right samples    peakFrames (Left, Right)
+5–6            8192,-8192       0, 8192               [5, 6]
+7–8               0,    0       0,-4096               [null, 8]
+9                 0             0                     [null, null]
+```
+
+Cuando hay picos no nulos de igual magnitud en un canal, el resultado indica la primera trama, con independencia del signo. Un canal silencioso tiene posición null. Una selección vacía no contiene ventanas.
+
+Para inspeccionar con JSON local o MCP, indica un framesPerWindow positivo y activa includeWindowPeakFrames.
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":5,"frameCount":5,"framesPerWindow":2,"includeWindowPeakFrames":true}}
+```
+
 <a id="measure-per-channel-rms-across-successive-windows"></a>
 ### Medir el RMS por canal en ventanas sucesivas
 

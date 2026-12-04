@@ -1045,6 +1045,30 @@ Left       Right      Exact average     Written mono sample
 
 MidのRMSは線形振幅で1/65536です。モノラル化では中間値をゼロから遠い整数に丸めるため、書き出したWAVのRMSは1/32768になります。書き出した音声は、モノラルチャンネルのRMSで確認します。
 
+<a id="find-each-channels-peak-frame-within-a-window"></a>
+### 区間ごとに各チャンネルのピーク位置を調べる
+
+peakFrames には peakLinear のピークが現れた位置が、ファイル内のチャンネル順に入ります。途中から検査しても、WAVの先頭フレームが0です。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 5 5 --frames-per-window 2 --include-window-peak-frames
+```
+
+```text
+File frames   Left samples   Right samples    peakFrames (Left, Right)
+5–6            8192,-8192       0, 8192               [5, 6]
+7–8               0,    0       0,-4096               [null, 8]
+9                 0             0                     [null, null]
+```
+
+同じチャンネルに絶対振幅が同じゼロ以外のピークが複数ある場合、符号にかかわらず最初のフレームを返します。無音のチャンネルの位置は null です。空範囲では区間を返しません。
+
+ローカルJSONまたはMCPで検査するには、framesPerWindow に正の整数を指定して includeWindowPeakFrames を有効にします。
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":5,"frameCount":5,"framesPerWindow":2,"includeWindowPeakFrames":true}}
+```
+
 <a id="measure-per-channel-rms-across-successive-windows"></a>
 ### 区間ごとのチャンネル別RMSを測る
 

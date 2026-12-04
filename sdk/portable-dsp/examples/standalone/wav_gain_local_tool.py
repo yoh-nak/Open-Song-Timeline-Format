@@ -30,6 +30,9 @@ INSPECTION_FLAGS = {
     "includeWindowPcm16Limits": (
         "--include-window-pcm16-limits", "Count per-channel PCM16 endpoints in each window. Requires framesPerWindow.",
     ),
+    "includeWindowPeakFrames": (
+        "--include-window-peak-frames", "Find the first file frame of each channel's nonzero peak in each window.",
+    ),
 }
 
 
@@ -59,7 +62,7 @@ def describe_inspection(descriptor):
             schema["properties"][name] = parameters[name] | {"description": description}
     for name in (
         "includeMidSideWindowPeaks", "includeMidSideWindowRms", "includeStereoWindowSimilarity",
-        "includeWindowDcOffset", "includeWindowRms", "includeWindowPcm16Limits",
+        "includeWindowDcOffset", "includeWindowRms", "includeWindowPcm16Limits", "includeWindowPeakFrames",
     ):
         if name in parameters:
             schema.setdefault("dependentSchemas", {})[name] = {

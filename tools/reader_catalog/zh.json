@@ -1,4 +1,8 @@
 {
+  "Find each channel's peak frame within a window": "查找各窗口中每个声道的峰值帧",
+  "Use peakFrames to locate the peaks reported in peakLinear. The array follows file channel order. Frame zero is the start of the WAV, even when the selected range starts later.": "使用 peakFrames 定位 peakLinear 报告的峰值。数组按文件中的声道顺序排列。即使从文件中间开始检查，第 0 帧仍为 WAV 的第一帧。",
+  "When equal nonzero peaks occur in a channel, the result gives the earliest frame, regardless of sign. A silent channel has a null position. An empty selection has no windows.": "当同一声道的多个非零峰值绝对值相同时，无论正负，都返回最早的帧。静音声道的位置为 null。空区间没有窗口。",
+  "For local JSON or MCP inspection, set a positive framesPerWindow and enable includeWindowPeakFrames.": "使用本地 JSON 或 MCP 检查时，将 framesPerWindow 设为正整数并启用 includeWindowPeakFrames。",
   "Compare PCM16 endpoints by window after applying gain": "按窗口比较应用增益前后的 PCM16 边界采样",
   "Create this mono WAV in the local MCP audio directory. Inspect the two three-frame windows before and after applying the gain.": "在本地 MCP 音频目录中创建这个单声道 WAV。应用增益前后分别检查两个三帧窗口。",
   "Send the three requests below. Pass the file name returned by the gain tool to the final inspection.": "发送下列三个请求。将增益工具返回的文件名传给最后一次检查。",

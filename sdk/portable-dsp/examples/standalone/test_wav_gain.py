@@ -257,6 +257,10 @@ def check_local_tool(tool, root, descriptor):
     assert mono_limits["windows"] == [envelope["windows"][0] | {
         "pcm16Limits": [{"negativeSamples": 0, "positiveSamples": 0}],
     }]
+    peak_frame_args = {"source": "limits.wav", "includeWindowPeakFrames": True}
+    request({"method": "inspect", "arguments": peak_frame_args}, "invalid_window_size")
+    mono_frames = request({"method": "inspect", "arguments": peak_frame_args | {"framesPerWindow": 1}})
+    assert mono_frames["windows"] == [envelope["windows"][0] | {"peakFrames": [0]}]
     request({"method": "inspect", "arguments": {"source": "limits.wav", "framesPerWindow": True}},
             "invalid_window_size")
     empty = request({"method": "inspect", "arguments": {"source": "limits.wav", "startFrame": 1, "frameCount": 0}})
@@ -280,6 +284,7 @@ def check_local_tool(tool, root, descriptor):
     assert "includeWindowDcOffset" not in compare_tool["inputSchema"]["properties"]
     assert "includeWindowRms" not in compare_tool["inputSchema"]["properties"]
     assert "includeWindowPcm16Limits" not in compare_tool["inputSchema"]["properties"]
+    assert "includeWindowPeakFrames" not in compare_tool["inputSchema"]["properties"]
     inputs = {"before": "limits.wav", "after": destination, "framesPerWindow": 1}
     compared = request({"method": "compare", "arguments": inputs})
     assert compared["windows"] == [{
@@ -1189,6 +1194,32 @@ def check_window_pcm16_limits(tool, root):
     assert source.read_bytes() == original
 
 
+def check_channel_window_peak_frames(tool, root):
+    source = root / "channel-window-peak-frames.wav"
+    frames = [(32767, 32767)] * 5 + [(0, 0)] * 4099
+    for frame, samples in {
+        5: (8192, 0), 6: (-8192, 0), 7: (0, -16384), 4096: (32767, -32768),
+        4097: (-32768, 32767), 4101: (0, 1), 4103: (0, -1),
+    }.items():
+        frames[frame] = samples
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(b"".join(struct.pack("<hh", *frame) for frame in frames))
+    original = source.read_bytes()
+    for start, count, width, expected in (
+        (5, 4099, 2048, [(5, 2048, [5, 7]), (2053, 2048, [4097, 4096]), (4101, 3, [None, 4101])]),
+        (4095, 8, 3, [(4095, 3, [4097, 4096]), (4098, 3, [None, None]), (4101, 2, [None, 4101])]),
+        (len(frames), 0, 64, []),
+    ):
+        command = [tool, "--inspect", source, str(start), str(count), "--frames-per-window", str(width),
+                   "--include-mid-side-peak-frames"]
+        baseline = json.loads(subprocess.check_output(command))
+        measured = json.loads(subprocess.check_output([*command, "--include-window-peak-frames"]))
+        assert [(w["startFrame"], w["frames"], w.pop("peakFrames")) for w in measured["windows"]] == expected
+        assert measured == baseline
+    assert source.read_bytes() == original
+
+
 def check_dc_removal(tool, root):
     descriptor = json.loads(subprocess.check_output([tool, "--describe-dc-removal"]))
     assert descriptor["operation"] == "removeDcOffset" and descriptor["resultVersion"] == 1
@@ -1573,6 +1604,7 @@ if __name__ == "__main__":
         check_window_dc_offset(sys.argv[1], root)
         check_channel_window_rms(sys.argv[1], root)
         check_window_pcm16_limits(sys.argv[1], root)
+        check_channel_window_peak_frames(sys.argv[1], root)
         check_dc_removal(sys.argv[1], root)
         check_trim(sys.argv[1], root)
         check_channel_selection(sys.argv[1], root)

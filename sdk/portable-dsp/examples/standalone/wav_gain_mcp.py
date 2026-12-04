@@ -112,6 +112,11 @@ def output_schema(method, version, channels, max_windows=None, *, input_properti
             })
             schema["dependentRequired"].update({"framesPerWindow": ["windows"], "windows": ["framesPerWindow"]})
             window_fields = schema["properties"]["windows"]["items"]["properties"]
+            if "includeWindowPeakFrames" in input_properties:
+                window_fields["peakFrames"] = {
+                    "type": "array", "minItems": min(channels), "maxItems": max(channels),
+                    "items": {"type": ["integer", "null"], "minimum": 0},
+                }
             if "includeWindowPcm16Limits" in input_properties:
                 window_fields["pcm16Limits"] = {
                     "type": "array", "minItems": min(channels), "maxItems": max(channels), "items": limits,

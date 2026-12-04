@@ -413,6 +413,8 @@ CLI・ローカルJSON・stdio MCPは、各区間でPCM16の上下限に達す�
 
 ゲイン処理前後の端点件数を区間ごとに比較するMCP例では、処理報告のクリッピング数と出力PCMを照合した。Windowsの独立MCP試験と4言語の掲載例が通過した。 [ゲイン処理前後の区間別端点](../sdk/portable-dsp/README.md#compare-pcm16-endpoints-by-window-after-applying-gain)
 
+CLI・ローカルJSON・stdio MCPで区間内のチャンネル別ピーク位置を取得できる。Windowsで正負同値の先着、途中開始、無音、空範囲、PCM16フルスケールの測定を照合した。 [区間ごとのチャンネル別ピーク位置](../sdk/portable-dsp/README.md#find-each-channels-peak-frame-within-a-window)
+
 区間ピークを使ってSideが最も強い区間を選び、位置検査から切り出しまでつなぐMCP例もある。Windowsで短い最終区間と出力PCMを照合し、4言語の掲載例を実行した。 [最も強いSideピークの切り出し](../sdk/portable-dsp/README.md#open-an-excerpt-around-the-strongest-side-peak)
 
 同じ検査で、各ピークが最初に現れるファイル先頭基準のフレーム番号も取得できる。Windowsで選択範囲と絶対位置、同値の扱い、無音の `null` を検証した。 [ピークの位置](../sdk/portable-dsp/README.md#find-the-first-frame-of-each-mid-and-side-peak)

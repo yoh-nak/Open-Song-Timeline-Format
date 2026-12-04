@@ -119,7 +119,8 @@ void describe_inspection() {
               << R"(,"includeStereoWindowSimilarity":{"type":"boolean","default":false})"
               << R"(,"includeWindowDcOffset":{"type":"boolean","default":false})"
               << R"(,"includeWindowRms":{"type":"boolean","default":false})"
-              << R"(,"includeWindowPcm16Limits":{"type":"boolean","default":false}},)"
+              << R"(,"includeWindowPcm16Limits":{"type":"boolean","default":false})"
+              << R"(,"includeWindowPeakFrames":{"type":"boolean","default":false}},)"
               << "\"maxWindows\":" << max_inspection_windows << '}'
               << '\n';
 }
@@ -320,6 +321,7 @@ struct InspectionFlags {
     bool window_dc_offset{};
     bool window_rms{};
     bool window_pcm16_limits{};
+    bool window_peak_frames{};
 };
 
 void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRange> requested,
@@ -378,8 +380,9 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
     std::vector<std::array<std::int64_t, 2>> window_sums;
     std::vector<std::array<std::uint64_t, 2>> window_squares;
     std::vector<std::array<Pcm16Limits, 2>> window_limits;
+    std::vector<std::array<std::uint32_t, 2>> window_peak_frames;
     if ((flags.mid_side_window_peaks || flags.mid_side_window_rms || flags.stereo_window_similarity
-         || flags.window_dc_offset || flags.window_rms || flags.window_pcm16_limits)
+         || flags.window_dc_offset || flags.window_rms || flags.window_pcm16_limits || flags.window_peak_frames)
         && !frames_per_window) {
         throw WaveError{"invalid_window_size", "Optional window measurements require --frames-per-window."};
     }
@@ -397,6 +400,7 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
         if (flags.window_dc_offset) window_sums.resize(window_count);
         if (flags.window_rms) window_squares.resize(window_count);
         if (flags.window_pcm16_limits) window_limits.resize(window_count);
+        if (flags.window_peak_frames) window_peak_frames.resize(window_count);
     }
     std::uint32_t position = 0;
     for (std::size_t remaining = std::size_t{range.count} * frame_size; remaining > 0;) {
@@ -442,7 +446,10 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
                 if (frames_per_window) {
                     const auto index = position / *frames_per_window;
                     auto& peak = peaks[index][channel];
-                    peak = std::max(peak, magnitude);
+                    if (magnitude > peak) {
+                        peak = magnitude;
+                        if (flags.window_peak_frames) window_peak_frames[index][channel] = range.start + position;
+                    }
                     if (flags.window_dc_offset) window_sums[index][channel] += sample;
                     if (flags.window_rms) window_squares[index][channel] += squared;
                     if (flags.window_pcm16_limits) window_limits[index][channel].observe(sample);
@@ -595,6 +602,15 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
                 for (std::size_t channel = 0; channel < wave.channels; ++channel) {
                     if (channel) std::cout << ',';
                     print_limits(window_limits[index][channel]);
+                }
+                std::cout << ']';
+            }
+            if (flags.window_peak_frames) {
+                std::cout << ",\"peakFrames\":[";
+                for (std::size_t channel = 0; channel < wave.channels; ++channel) {
+                    if (channel) std::cout << ',';
+                    if (window[channel] != 0) std::cout << window_peak_frames[index][channel];
+                    else std::cout << "null";
                 }
                 std::cout << ']';
             }
@@ -1118,6 +1134,7 @@ int wmain(int argc, wchar_t** argv) {
     constexpr auto window_dc_offset_option = L"--include-window-dc-offset";
     constexpr auto window_rms_option = L"--include-window-rms";
     constexpr auto window_pcm16_limits_option = L"--include-window-pcm16-limits";
+    constexpr auto window_peak_frames_option = L"--include-window-peak-frames";
 #else
 int main(int argc, char** argv) {
     using Char = char;
@@ -1165,6 +1182,7 @@ int main(int argc, char** argv) {
     constexpr auto window_dc_offset_option = "--include-window-dc-offset";
     constexpr auto window_rms_option = "--include-window-rms";
     constexpr auto window_pcm16_limits_option = "--include-window-pcm16-limits";
+    constexpr auto window_peak_frames_option = "--include-window-peak-frames";
 #endif
     const bool json_errors = argc > 1 && std::basic_string_view<Char>(argv[1]) == json_errors_option;
     if (json_errors) {
@@ -1268,6 +1286,8 @@ int main(int argc, char** argv) {
             inspection_flags.window_rms = true;
         } else if (option == window_pcm16_limits_option && !inspection_flags.window_pcm16_limits) {
             inspection_flags.window_pcm16_limits = true;
+        } else if (option == window_peak_frames_option && !inspection_flags.window_peak_frames) {
+            inspection_flags.window_peak_frames = true;
         } else {
             break;
         }
@@ -1286,7 +1306,7 @@ int main(int argc, char** argv) {
                                              "            [--include-mid-side-peak-frames] [--include-mid-side-window-peaks]\n"
                                              "            [--include-mid-side-window-rms] [--include-stereo-window-similarity]\n"
                                              "            [--include-window-dc-offset] [--include-window-rms]\n"
-                                             "            [--include-window-pcm16-limits]\n"
+                                             "            [--include-window-pcm16-limits] [--include-window-peak-frames]\n"
                                              "       portable_dsp_wav_gain [--json-errors] --extract INPUT.wav OUTPUT.wav START_FRAME FRAME_COUNT\n"
                                              "       portable_dsp_wav_gain [--json-errors] --normalize INPUT.wav OUTPUT.wav TARGET_PEAK\n"
                                              "       portable_dsp_wav_gain [--json-errors] --fade INPUT.wav OUTPUT.wav IN_FRAMES OUT_FRAMES\n"

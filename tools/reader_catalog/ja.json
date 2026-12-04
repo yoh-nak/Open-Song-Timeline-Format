@@ -1,4 +1,8 @@
 {
+  "Find each channel's peak frame within a window": "区間ごとに各チャンネルのピーク位置を調べる",
+  "Use peakFrames to locate the peaks reported in peakLinear. The array follows file channel order. Frame zero is the start of the WAV, even when the selected range starts later.": "peakFrames には peakLinear のピークが現れた位置が、ファイル内のチャンネル順に入ります。途中から検査しても、WAVの先頭フレームが0です。",
+  "When equal nonzero peaks occur in a channel, the result gives the earliest frame, regardless of sign. A silent channel has a null position. An empty selection has no windows.": "同じチャンネルに絶対振幅が同じゼロ以外のピークが複数ある場合、符号にかかわらず最初のフレームを返します。無音のチャンネルの位置は null です。空範囲では区間を返しません。",
+  "For local JSON or MCP inspection, set a positive framesPerWindow and enable includeWindowPeakFrames.": "ローカルJSONまたはMCPで検査するには、framesPerWindow に正の整数を指定して includeWindowPeakFrames を有効にします。",
   "Compare PCM16 endpoints by window after applying gain": "ゲイン処理前後のPCM16端点を区間ごとに比較する",
   "Create this mono WAV in the local MCP audio directory. Inspect the two three-frame windows before and after applying the gain.": "ローカルMCPの音声フォルダーにこのモノラルWAVを作り、ゲイン処理の前後で3フレームずつの2区間を検査します。",
   "Send the three requests below. Pass the file name returned by the gain tool to the final inspection.": "以下の3件を送ります。最後の検査には、ゲイン処理で返されたファイル名を渡します。",

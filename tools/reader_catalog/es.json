@@ -1,4 +1,8 @@
 {
+  "Find each channel's peak frame within a window": "Localizar la trama de pico de cada canal en una ventana",
+  "Use peakFrames to locate the peaks reported in peakLinear. The array follows file channel order. Frame zero is the start of the WAV, even when the selected range starts later.": "Usa peakFrames para localizar los picos de peakLinear. El array sigue el orden de los canales del archivo. La trama cero es el inicio del WAV aunque el intervalo seleccionado comience más adelante.",
+  "When equal nonzero peaks occur in a channel, the result gives the earliest frame, regardless of sign. A silent channel has a null position. An empty selection has no windows.": "Cuando hay picos no nulos de igual magnitud en un canal, el resultado indica la primera trama, con independencia del signo. Un canal silencioso tiene posición null. Una selección vacía no contiene ventanas.",
+  "For local JSON or MCP inspection, set a positive framesPerWindow and enable includeWindowPeakFrames.": "Para inspeccionar con JSON local o MCP, indica un framesPerWindow positivo y activa includeWindowPeakFrames.",
   "Compare PCM16 endpoints by window after applying gain": "Comparar los límites de PCM16 por ventana tras aplicar ganancia",
   "Create this mono WAV in the local MCP audio directory. Inspect the two three-frame windows before and after applying the gain.": "Crea este WAV mono en la carpeta de audio de MCP local. Inspecciona las dos ventanas de tres tramas antes y después de aplicar la ganancia.",
   "Send the three requests below. Pass the file name returned by the gain tool to the final inspection.": "Envía las tres solicitudes siguientes. Pasa a la inspección final el nombre devuelto por la herramienta de ganancia.",

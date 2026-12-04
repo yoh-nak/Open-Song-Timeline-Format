@@ -1045,6 +1045,30 @@ Left       Right      Exact average     Written mono sample
 
 Mid RMS 的线性振幅为 1/65536。混成单声道时，中点值向远离零的方向舍入，因此写出的 WAV 的 RMS 为 1/32768。用单声道的 RMS 测量写出的文件。
 
+<a id="find-each-channels-peak-frame-within-a-window"></a>
+### 查找各窗口中每个声道的峰值帧
+
+使用 peakFrames 定位 peakLinear 报告的峰值。数组按文件中的声道顺序排列。即使从文件中间开始检查，第 0 帧仍为 WAV 的第一帧。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 5 5 --frames-per-window 2 --include-window-peak-frames
+```
+
+```text
+File frames   Left samples   Right samples    peakFrames (Left, Right)
+5–6            8192,-8192       0, 8192               [5, 6]
+7–8               0,    0       0,-4096               [null, 8]
+9                 0             0                     [null, null]
+```
+
+当同一声道的多个非零峰值绝对值相同时，无论正负，都返回最早的帧。静音声道的位置为 null。空区间没有窗口。
+
+使用本地 JSON 或 MCP 检查时，将 framesPerWindow 设为正整数并启用 includeWindowPeakFrames。
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":5,"frameCount":5,"framesPerWindow":2,"includeWindowPeakFrames":true}}
+```
+
 <a id="measure-per-channel-rms-across-successive-windows"></a>
 ### 测量连续窗口中各声道的 RMS
 

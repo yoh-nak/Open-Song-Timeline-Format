@@ -1000,6 +1000,29 @@ Left       Right      Exact average     Written mono sample
 
 The Mid RMS is 1/65536 in linear amplitude. The mono WAV has RMS 1/32768 because downmix rounds half ties away from zero. Use the mono channel's RMS to measure the written file.
 
+### Find each channel's peak frame within a window
+
+Use peakFrames to locate the peaks reported in peakLinear. The array follows file channel order. Frame zero is the start of the WAV, even when the selected range starts later.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 5 5 --frames-per-window 2 --include-window-peak-frames
+```
+
+```text
+File frames   Left samples   Right samples    peakFrames (Left, Right)
+5–6            8192,-8192       0, 8192               [5, 6]
+7–8               0,    0       0,-4096               [null, 8]
+9                 0             0                     [null, null]
+```
+
+When equal nonzero peaks occur in a channel, the result gives the earliest frame, regardless of sign. A silent channel has a null position. An empty selection has no windows.
+
+For local JSON or MCP inspection, set a positive framesPerWindow and enable includeWindowPeakFrames.
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":5,"frameCount":5,"framesPerWindow":2,"includeWindowPeakFrames":true}}
+```
+
 ### Measure per-channel RMS across successive windows
 
 Use per-channel RMS to measure how the signal level changes across the recording. The values are linear amplitudes in file channel order. Each window uses its actual frame count, including a shorter last window.
