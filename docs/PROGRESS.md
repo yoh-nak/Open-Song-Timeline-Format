@@ -6,7 +6,9 @@
 
 developのd630b290から、`--inspect` に任意の `--include-dc-offset` を追加した。PCM16の各チャンネルについて、波形の中心のずれを符号付き平均振幅 `dcOffsetLinear` で返す。範囲指定やピークの区間表示と併用できる。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-dc-offset-in-a-wav)
 
-Windowsで4,101フレームの参照PCMを測定し、全体の左 `5129/32808`、右 `-769/4101`、4,094フレーム目から選んだ5フレームの左 `7/40`、右 `-7/40` と一致した。空範囲、PCM16の正負の上限と既定のJSONも照合した。参照PCMと期待値はローカルの `artifacts/dc-offset-reference-0c8z097e/reference.json` に記録した。独立CTest 2件、既存MCP試験と4言語ガイドの生成検査が通過した。次はUbuntuの `portable-dsp-standalone` を確認し、`wav_gain_local_tool.py` とMCPの解析ツールに同じオプションを追加する。正式リリースは保留。
+Windowsで4,101フレームの参照PCMを測定し、全体の左 `5129/32808`、右 `-769/4101`、フレーム番号4,094から選んだ5フレームの左 `7/40`、右 `-7/40` と一致した。空範囲、PCM16の正負の上限と既定のJSONも照合した。参照PCMと期待値はローカルの `artifacts/dc-offset-reference-0c8z097e/reference.json` に記録した。独立CTest 2件、既存MCP試験、4言語ガイドのコマンドが通過した。d64c1385のUbuntu CIでも `portable-dsp-standalone` が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47273815411/job/144842598420)
+
+次は `wav_gain_local_tool.py` とMCPの解析ツールに `includeDcOffset` を追加する。値を要求した場合だけ返し、ピーク比較ツールの入力は従来どおりにする。正式リリースは保留。
 
 ## MCPでモノラル変換したWAVのレベルを測る
 
