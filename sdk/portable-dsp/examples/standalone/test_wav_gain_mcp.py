@@ -61,6 +61,7 @@ async def check_protocol(executable, directory):
         assert inspection["inputSchema"]["properties"]["includeMidSidePeakFrames"]["default"] is False
         assert inspection["inputSchema"]["properties"]["includeMidSideWindowPeaks"]["default"] is False
         assert inspection["inputSchema"]["properties"]["includeMidSideWindowRms"]["default"] is False
+        assert inspection["inputSchema"]["properties"]["includeStereoWindowSimilarity"]["default"] is False
         inspect_schema = Draft202012Validator(inspection["outputSchema"])
         gain_schema = Draft202012Validator(gain_tool["outputSchema"])
         inspect_schema.check_schema(inspect_schema.schema)
@@ -198,6 +199,19 @@ async def check_protocol(executable, directory):
         assert all(math.isclose(value, 0.25 / math.sqrt(2)) for value in first.values())
         assert last == {"midLinear": 0, "sideLinear": 0}
         assert combined_result == result
+        stereo_args = {"source": source.name, "includeStereoWindowSimilarity": True}
+        assert not input_schema.is_valid(stereo_args)
+        assert input_schema.is_valid(stereo_args | {"includeStereoWindowSimilarity": False})
+        compared_windows = await exchange(process, "tools/call", {
+            "name": inspection["name"], "arguments": stereo_args | {"framesPerWindow": 1},
+        }, 98)
+        assert not compared_windows.get("isError")
+        stereo_windows = compared_windows["structuredContent"]
+        inspect_schema.validate(stereo_windows)
+        assert [window["stereoSimilarity"] for window in stereo_windows["windows"]] == [-1, None, None, None]
+        assert "stereoSimilarity" not in stereo_windows
+        stereo_windows["windows"][0]["stereoSimilarity"] = 2
+        assert not inspect_schema.is_valid(stereo_windows)
         ranged = await exchange(process, "tools/call", {
             "name": inspection["name"], "arguments": {"source": source.name, "startFrame": 1, "frameCount": 2},
         }, 9)
@@ -280,6 +294,7 @@ async def check_protocol(executable, directory):
         assert "includeMidSidePeakFrames" not in compare_tool["inputSchema"]["properties"]
         assert "includeMidSideWindowPeaks" not in compare_tool["inputSchema"]["properties"]
         assert "includeMidSideWindowRms" not in compare_tool["inputSchema"]["properties"]
+        assert "includeStereoWindowSimilarity" not in compare_tool["inputSchema"]["properties"]
         compare_schema = Draft202012Validator(compare_tool["outputSchema"])
         compare_schema.check_schema(compare_schema.schema)
         captured_files = set(directory.iterdir())

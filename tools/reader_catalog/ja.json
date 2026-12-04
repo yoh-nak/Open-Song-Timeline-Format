@@ -1,4 +1,8 @@
 {
+  "Compare stereo similarity across successive windows": "区間ごとにステレオの相似度を調べる",
+  "Check whether stereo channels change from aligned to opposite polarity during a recording. Each window compares samples at the same file frame using the same normalized dot product as the whole-range measurement.": "録音の途中で、左右が同じ極性から逆極性に切り替わるかを調べます。各区間では、範囲全体の測定と同じ正規化内積を、ファイル内の同じフレーム位置のサンプルに使います。",
+  "The optional stereoSimilarity field in each window ranges from −1 to 1. A silent channel or mono input gives null. An empty range returns no windows. The last window uses only its actual frames.": "各区間のオプション項目 stereoSimilarity は−1から1までです。片側が無音、または入力がモノラルなら null になります。空の範囲には区間がありません。最後の区間は実際に含まれるフレームだけで測定します。",
+  "The following inspection asks for both the whole-range value and the values per window. Use the same arguments with local JSON or MCP.": "次の検査では範囲全体と区間ごとの値を同時に取得します。ローカルJSONとMCPには同じ引数を指定できます。",
   "Measure Mid and Side RMS across successive windows": "区間ごとのMid/Side RMSを測る",
   "Compare a peak with the RMS in the same window to tell a brief spike from a sustained signal. RMS uses the actual number of frames in the window, including a shorter last window.": "同じ区間のピークとRMSを比較すると、瞬間的なピークと持続する音を区別できます。最後の区間が短い場合も、RMSはその区間に実際に含まれるフレーム数で計算します。",
   "The optional midSideRms field in each window reports linear amplitudes before PCM16 rounding. A mono window returns null. An empty range has no windows.": "区間ごとのオプション項目 midSideRms は、PCM16に丸める前の線形振幅を返します。モノラル区間では null、空の範囲では区間がありません。",

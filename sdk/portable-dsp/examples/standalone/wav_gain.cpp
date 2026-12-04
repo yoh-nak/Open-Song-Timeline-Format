@@ -115,7 +115,8 @@ void describe_inspection() {
               << R"(,"includeMidSidePeak":{"type":"boolean","default":false})"
               << R"(,"includeMidSidePeakFrames":{"type":"boolean","default":false})"
               << R"(,"includeMidSideWindowPeaks":{"type":"boolean","default":false})"
-              << R"(,"includeMidSideWindowRms":{"type":"boolean","default":false}},)"
+              << R"(,"includeMidSideWindowRms":{"type":"boolean","default":false})"
+              << R"(,"includeStereoWindowSimilarity":{"type":"boolean","default":false}},)"
               << "\"maxWindows\":" << max_inspection_windows << '}'
               << '\n';
 }
@@ -312,6 +313,7 @@ struct InspectionFlags {
     bool mid_side_peak_frames{};
     bool mid_side_window_peaks{};
     bool mid_side_window_rms{};
+    bool stereo_window_similarity{};
 };
 
 void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRange> requested,
@@ -329,6 +331,7 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
     const bool measure_mid_side_peak = stereo && (flags.mid_side_peak || flags.mid_side_peak_frames);
     const bool measure_window_peaks = stereo && flags.mid_side_window_peaks;
     const bool measure_window_rms = stereo && flags.mid_side_window_rms;
+    const bool measure_window_similarity = stereo && flags.stereo_window_similarity;
     std::int64_t stereo_dot{};
     struct Peak {
         std::int32_t magnitude{};
@@ -352,8 +355,15 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
     std::vector<std::array<std::int32_t, 2>> peaks;
     std::vector<std::array<std::int32_t, 2>> mid_side_window_peaks;
     std::vector<std::array<std::int64_t, 2>> mid_side_window_energy;
-    if ((flags.mid_side_window_peaks || flags.mid_side_window_rms) && !frames_per_window) {
-        throw WaveError{"invalid_window_size", "Mid/Side window measurements require --frames-per-window."};
+    struct StereoEnergy {
+        std::uint64_t left{};
+        std::uint64_t right{};
+        std::int64_t dot{};
+    };
+    std::vector<StereoEnergy> stereo_window_energy;
+    if ((flags.mid_side_window_peaks || flags.mid_side_window_rms || flags.stereo_window_similarity)
+        && !frames_per_window) {
+        throw WaveError{"invalid_window_size", "Optional window measurements require --frames-per-window."};
     }
     if (frames_per_window) {
         const auto width = *frames_per_window;
@@ -365,13 +375,15 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
         peaks.resize(window_count);
         if (measure_window_peaks) mid_side_window_peaks.resize(window_count);
         if (measure_window_rms) mid_side_window_energy.resize(window_count);
+        if (measure_window_similarity) stereo_window_energy.resize(window_count);
     }
     std::uint32_t position = 0;
     for (std::size_t remaining = std::size_t{range.count} * frame_size; remaining > 0;) {
         const auto size = std::min(remaining, bytes.size());
         read_exact(input, bytes.data(), size);
         for (std::size_t offset = 0; offset < size; offset += frame_size, ++position) {
-            if (accumulate_dot || measure_mid_side_peak || measure_window_peaks || measure_window_rms) {
+            if (accumulate_dot || measure_mid_side_peak || measure_window_peaks || measure_window_rms
+                || measure_window_similarity) {
                 const auto left = read_pcm16(bytes.data() + offset);
                 const auto right = read_pcm16(bytes.data() + offset + 2);
                 const auto mid = left + right;
@@ -392,6 +404,12 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
                     // Squaring a full-scale sum needs more than 32 bits.
                     energy[0] += std::int64_t{mid} * mid;
                     energy[1] += std::int64_t{side} * side;
+                }
+                if (measure_window_similarity) {
+                    auto& energy = stereo_window_energy[position / *frames_per_window];
+                    energy.left += std::int64_t{left} * left;
+                    energy.right += std::int64_t{right} * right;
+                    energy.dot += std::int64_t{left} * right;
                 }
             }
             for (std::size_t channel = 0; channel < wave.channels; ++channel) {
@@ -436,15 +454,18 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
         std::cout << '}';
     }
     std::cout << ']';
-    if (flags.stereo_similarity) {
-        std::cout << ",\"stereoSimilarity\":";
-        if (stereo && levels[0].squares != 0 && levels[1].squares != 0) {
-            const auto energy = static_cast<double>(levels[0].squares) * static_cast<double>(levels[1].squares);
-            const auto similarity = static_cast<double>(stereo_dot) / std::sqrt(energy);
+    const auto print_similarity = [](const StereoEnergy& sums) {
+        if (sums.left != 0 && sums.right != 0) {
+            const auto energy = static_cast<double>(sums.left) * static_cast<double>(sums.right);
+            const auto similarity = static_cast<double>(sums.dot) / std::sqrt(energy);
             std::cout << std::clamp(similarity, -1.0, 1.0);
         } else {
             std::cout << "null";
         }
+    };
+    if (flags.stereo_similarity) {
+        std::cout << ",\"stereoSimilarity\":";
+        print_similarity({levels[0].squares, levels[1].squares, stereo_dot});
     }
     const auto mid_side_rms = [](std::int64_t squares, std::uint32_t count) {
         return count ? std::sqrt(static_cast<double>(squares) / count) / 65536.0 : 0.0;
@@ -518,6 +539,10 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
                 } else {
                     std::cout << "null";
                 }
+            }
+            if (flags.stereo_window_similarity) {
+                std::cout << ",\"stereoSimilarity\":";
+                print_similarity(measure_window_similarity ? stereo_window_energy[index] : StereoEnergy{});
             }
             std::cout << '}';
             first += count;
@@ -1035,6 +1060,7 @@ int wmain(int argc, wchar_t** argv) {
     constexpr auto mid_side_peak_frames_option = L"--include-mid-side-peak-frames";
     constexpr auto mid_side_window_peaks_option = L"--include-mid-side-window-peaks";
     constexpr auto mid_side_window_rms_option = L"--include-mid-side-window-rms";
+    constexpr auto stereo_window_similarity_option = L"--include-stereo-window-similarity";
 #else
 int main(int argc, char** argv) {
     using Char = char;
@@ -1078,6 +1104,7 @@ int main(int argc, char** argv) {
     constexpr auto mid_side_peak_frames_option = "--include-mid-side-peak-frames";
     constexpr auto mid_side_window_peaks_option = "--include-mid-side-window-peaks";
     constexpr auto mid_side_window_rms_option = "--include-mid-side-window-rms";
+    constexpr auto stereo_window_similarity_option = "--include-stereo-window-similarity";
 #endif
     const bool json_errors = argc > 1 && std::basic_string_view<Char>(argv[1]) == json_errors_option;
     if (json_errors) {
@@ -1173,6 +1200,8 @@ int main(int argc, char** argv) {
             inspection_flags.mid_side_window_peaks = true;
         } else if (option == mid_side_window_rms_option && !inspection_flags.mid_side_window_rms) {
             inspection_flags.mid_side_window_rms = true;
+        } else if (option == stereo_window_similarity_option && !inspection_flags.stereo_window_similarity) {
+            inspection_flags.stereo_window_similarity = true;
         } else {
             break;
         }
@@ -1189,7 +1218,7 @@ int main(int argc, char** argv) {
                                              "            [--frames-per-window COUNT] [--include-dc-offset] [--include-pcm16-limits]\n"
                                              "            [--include-stereo-similarity] [--include-mid-side-rms] [--include-mid-side-peak]\n"
                                              "            [--include-mid-side-peak-frames] [--include-mid-side-window-peaks]\n"
-                                             "            [--include-mid-side-window-rms]\n"
+                                             "            [--include-mid-side-window-rms] [--include-stereo-window-similarity]\n"
                                              "       portable_dsp_wav_gain [--json-errors] --extract INPUT.wav OUTPUT.wav START_FRAME FRAME_COUNT\n"
                                              "       portable_dsp_wav_gain [--json-errors] --normalize INPUT.wav OUTPUT.wav TARGET_PEAK\n"
                                              "       portable_dsp_wav_gain [--json-errors] --fade INPUT.wav OUTPUT.wav IN_FRAMES OUT_FRAMES\n"

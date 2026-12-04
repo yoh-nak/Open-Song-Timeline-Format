@@ -1,4 +1,8 @@
 {
+  "Compare stereo similarity across successive windows": "比较连续窗口中的立体声相似度",
+  "Check whether stereo channels change from aligned to opposite polarity during a recording. Each window compares samples at the same file frame using the same normalized dot product as the whole-range measurement.": "检查录音中左右声道是否从同极性变为反极性。各窗口使用与整个区间相同的归一化点积，比较文件中同一帧的采样。",
+  "The optional stereoSimilarity field in each window ranges from −1 to 1. A silent channel or mono input gives null. An empty range returns no windows. The last window uses only its actual frames.": "每个窗口的可选字段 stereoSimilarity 取值为 −1 到 1。任一声道静音或输入为单声道时返回 null。空区间没有窗口。最后一个窗口仅使用实际包含的帧。",
+  "The following inspection asks for both the whole-range value and the values per window. Use the same arguments with local JSON or MCP.": "以下检查同时返回整个区间的值和各窗口的值。本地 JSON 与 MCP 使用相同参数。",
   "Measure Mid and Side RMS across successive windows": "测量连续窗口内的 Mid 和 Side RMS",
   "Compare a peak with the RMS in the same window to tell a brief spike from a sustained signal. RMS uses the actual number of frames in the window, including a shorter last window.": "比较同一窗口的峰值和 RMS，可以区分短促尖峰与持续信号。RMS 使用窗口中的实际帧数，包括较短的最后一个窗口。",
   "The optional midSideRms field in each window reports linear amplitudes before PCM16 rounding. A mono window returns null. An empty range has no windows.": "每个窗口的可选字段 midSideRms 返回舍入为 PCM16 前的线性振幅。单声道窗口返回 null。空区间没有窗口。",

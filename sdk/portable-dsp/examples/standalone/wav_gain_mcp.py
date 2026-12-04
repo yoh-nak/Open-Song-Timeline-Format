@@ -77,8 +77,9 @@ def output_schema(method, version, channels, max_windows=None, *, input_properti
             "items": level,
         }
         schema = object_schema(result)
+        similarity = {"type": ["number", "null"], "minimum": -1, "maximum": 1}
         if "includeStereoSimilarity" in input_properties:
-            schema["properties"]["stereoSimilarity"] = {"type": ["number", "null"], "minimum": -1, "maximum": 1}
+            schema["properties"]["stereoSimilarity"] = similarity
         for option, field in (("includeMidSideRms", "midSideRms"), ("includeMidSidePeak", "midSidePeak")):
             if option in input_properties:
                 schema["properties"][field] = {
@@ -110,6 +111,8 @@ def output_schema(method, version, channels, max_windows=None, *, input_properti
             })
             schema["dependentRequired"].update({"framesPerWindow": ["windows"], "windows": ["framesPerWindow"]})
             window_fields = schema["properties"]["windows"]["items"]["properties"]
+            if "includeStereoWindowSimilarity" in input_properties:
+                window_fields["stereoSimilarity"] = similarity
             for option, field in (("includeMidSideWindowPeaks", "midSidePeak"), ("includeMidSideWindowRms", "midSideRms")):
                 if option in input_properties:
                     window_fields[field] = {

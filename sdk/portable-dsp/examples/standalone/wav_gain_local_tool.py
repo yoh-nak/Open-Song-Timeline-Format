@@ -20,6 +20,9 @@ INSPECTION_FLAGS = {
     "includeMidSidePeakFrames": ("--include-mid-side-peak-frames", "Find the first file frame of each nonzero Mid/Side peak."),
     "includeMidSideWindowPeaks": ("--include-mid-side-window-peaks", "Include Mid/Side peaks in each window. Requires framesPerWindow."),
     "includeMidSideWindowRms": ("--include-mid-side-window-rms", "Include Mid/Side RMS in each window. Requires framesPerWindow."),
+    "includeStereoWindowSimilarity": (
+        "--include-stereo-window-similarity", "Include stereo similarity in each window. Requires framesPerWindow.",
+    ),
 }
 
 
@@ -47,7 +50,7 @@ def describe_inspection(descriptor):
     for name, (_, description) in INSPECTION_FLAGS.items():
         if name in parameters:
             schema["properties"][name] = parameters[name] | {"description": description}
-    for name in ("includeMidSideWindowPeaks", "includeMidSideWindowRms"):
+    for name in ("includeMidSideWindowPeaks", "includeMidSideWindowRms", "includeStereoWindowSimilarity"):
         if name in parameters:
             schema.setdefault("dependentSchemas", {})[name] = {
                 "if": {"properties": {name: {"const": True}}},

@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 区間ごとにステレオの相似度を調べる
+
+developの1d787c8eから、CLIの `--include-stereo-window-similarity` とローカルJSON・stdio MCPの `includeStereoWindowSimilarity` を追加した。区間ごとの正規化内積を返し、片側が無音またはモノラル入力の場合は `null`。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-stereo-similarity-across-successive-windows)
+
+Windowsで独立参照の同一・逆極性・内積ゼロ・片側無音を含む測定と空範囲を照合した。独立CTest 2件、MCP試験、4言語の掲載例が通過した。次はUbuntuで確認し、範囲全体の相似度がゼロでも逆極性の区間を選べることを、切り出しとモノラル試聴用WAVで検証する。正式リリースは保留。
+
 ## 区間ごとのMid/Side RMSを測る
 
 developの6d00c7d7から、CLIの `--include-mid-side-window-rms` とローカルJSON・stdio MCPの `includeMidSideWindowRms` を追加した。区間ごとにPCM16へ丸める前のMid/Side RMSを返す。短い最終区間は実際のフレーム数で計算し、モノラル区間は `null`、空範囲には区間がない。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-mid-and-side-rms-across-successive-windows)

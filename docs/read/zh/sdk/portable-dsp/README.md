@@ -791,6 +791,31 @@ Left samples       Right samples      stereoSimilarity
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":2,"includeStereoSimilarity":true}}
 ```
 
+<a id="compare-stereo-similarity-across-successive-windows"></a>
+#### 比较连续窗口中的立体声相似度
+
+检查录音中左右声道是否从同极性变为反极性。各窗口使用与整个区间相同的归一化点积，比较文件中同一帧的采样。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 5 5 --frames-per-window 2 --include-stereo-similarity --include-stereo-window-similarity
+```
+
+```text
+File frames    Left samples     Right samples    stereoSimilarity
+5–6            8192, -8192      8192, -8192               1
+7–8            8192, -8192     -8192,  8192              -1
+9              8192                 0                   null
+5–9 (whole range)                                         0
+```
+
+每个窗口的可选字段 stereoSimilarity 取值为 −1 到 1。任一声道静音或输入为单声道时返回 null。空区间没有窗口。最后一个窗口仅使用实际包含的帧。
+
+以下检查同时返回整个区间的值和各窗口的值。本地 JSON 与 MCP 使用相同参数。
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":5,"frameCount":5,"framesPerWindow":2,"includeStereoSimilarity":true,"includeStereoWindowSimilarity":true}}
+```
+
 <a id="verify-a-polarity-correction-before-mixing-to-mono"></a>
 #### 混成单声道前验证极性修正
 

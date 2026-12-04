@@ -397,6 +397,8 @@ Mid/Sideの最大絶対振幅もCLI・ローカルJSON・stdio MCPで取得で�
 
 同じ区間で丸め前のMid/Side RMSを取得し、ピークと比較できる。Windowsで短い最終区間のRMSと、同じピークでRMSが異なる例を照合した。 [区間ごとのMid/Side RMS](../sdk/portable-dsp/README.md#measure-mid-and-side-rms-across-successive-windows)
 
+CLI・ローカルJSON・stdio MCPは区間ごとのステレオ相似度も取得できる。Windowsで同一波形と逆極性が混在する例、内積ゼロ、片側無音、短い最終区間と空範囲を照合した。 [区間ごとのステレオ相似度](../sdk/portable-dsp/README.md#compare-stereo-similarity-across-successive-windows)
+
 区間ピークを使ってSideが最も強い区間を選び、位置検査から切り出しまでつなぐMCP例もある。Windowsで短い最終区間と出力PCMを照合し、4言語の掲載例を実行した。 [最も強いSideピークの切り出し](../sdk/portable-dsp/README.md#open-an-excerpt-around-the-strongest-side-peak)
 
 同じ検査で、各ピークが最初に現れるファイル先頭基準のフレーム番号も取得できる。Windowsで選択範囲と絶対位置、同値の扱い、無音の `null` を検証した。 [ピークの位置](../sdk/portable-dsp/README.md#find-the-first-frame-of-each-mid-and-side-peak)

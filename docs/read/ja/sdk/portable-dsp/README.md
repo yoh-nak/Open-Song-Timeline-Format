@@ -791,6 +791,31 @@ Left samples       Right samples      stereoSimilarity
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":2,"includeStereoSimilarity":true}}
 ```
 
+<a id="compare-stereo-similarity-across-successive-windows"></a>
+#### 区間ごとにステレオの相似度を調べる
+
+録音の途中で、左右が同じ極性から逆極性に切り替わるかを調べます。各区間では、範囲全体の測定と同じ正規化内積を、ファイル内の同じフレーム位置のサンプルに使います。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 5 5 --frames-per-window 2 --include-stereo-similarity --include-stereo-window-similarity
+```
+
+```text
+File frames    Left samples     Right samples    stereoSimilarity
+5–6            8192, -8192      8192, -8192               1
+7–8            8192, -8192     -8192,  8192              -1
+9              8192                 0                   null
+5–9 (whole range)                                         0
+```
+
+各区間のオプション項目 stereoSimilarity は−1から1までです。片側が無音、または入力がモノラルなら null になります。空の範囲には区間がありません。最後の区間は実際に含まれるフレームだけで測定します。
+
+次の検査では範囲全体と区間ごとの値を同時に取得します。ローカルJSONとMCPには同じ引数を指定できます。
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":5,"frameCount":5,"framesPerWindow":2,"includeStereoSimilarity":true,"includeStereoWindowSimilarity":true}}
+```
+
 <a id="verify-a-polarity-correction-before-mixing-to-mono"></a>
 #### モノラル化する前に極性の補正を確認する
 

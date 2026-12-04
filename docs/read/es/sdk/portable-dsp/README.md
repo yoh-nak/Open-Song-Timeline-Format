@@ -791,6 +791,31 @@ Envía la siguiente solicitud al adaptador JSON local. Usa los mismos argumentos
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":2,"includeStereoSimilarity":true}}
 ```
 
+<a id="compare-stereo-similarity-across-successive-windows"></a>
+#### Comparar la similitud estéreo en ventanas sucesivas
+
+Comprueba si la polaridad de los canales cambia de alineada a opuesta durante una grabación. Cada ventana compara muestras de la misma trama con el mismo producto escalar normalizado que la medición de todo el intervalo.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 5 5 --frames-per-window 2 --include-stereo-similarity --include-stereo-window-similarity
+```
+
+```text
+File frames    Left samples     Right samples    stereoSimilarity
+5–6            8192, -8192      8192, -8192               1
+7–8            8192, -8192     -8192,  8192              -1
+9              8192                 0                   null
+5–9 (whole range)                                         0
+```
+
+El campo opcional stereoSimilarity de cada ventana va de −1 a 1. Un canal silencioso o una entrada mono devuelve null. Un intervalo vacío no tiene ventanas. La última ventana usa solo sus tramas reales.
+
+La solicitud siguiente devuelve tanto el valor de todo el intervalo como los valores por ventana. Usa los mismos argumentos con JSON local o MCP.
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":5,"frameCount":5,"framesPerWindow":2,"includeStereoSimilarity":true,"includeStereoWindowSimilarity":true}}
+```
+
 <a id="verify-a-polarity-correction-before-mixing-to-mono"></a>
 #### Verificar una corrección de polaridad antes de mezclar en mono
 

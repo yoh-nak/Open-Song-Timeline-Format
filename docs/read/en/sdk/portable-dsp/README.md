@@ -760,6 +760,30 @@ Send the following request to the local JSON adapter. Use the same arguments wit
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":0,"frameCount":2,"includeStereoSimilarity":true}}
 ```
 
+#### Compare stereo similarity across successive windows
+
+Check whether stereo channels change from aligned to opposite polarity during a recording. Each window compares samples at the same file frame using the same normalized dot product as the whole-range measurement.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 5 5 --frames-per-window 2 --include-stereo-similarity --include-stereo-window-similarity
+```
+
+```text
+File frames    Left samples     Right samples    stereoSimilarity
+5–6            8192, -8192      8192, -8192               1
+7–8            8192, -8192     -8192,  8192              -1
+9              8192                 0                   null
+5–9 (whole range)                                         0
+```
+
+The optional stereoSimilarity field in each window ranges from −1 to 1. A silent channel or mono input gives null. An empty range returns no windows. The last window uses only its actual frames.
+
+The following inspection asks for both the whole-range value and the values per window. Use the same arguments with local JSON or MCP.
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":5,"frameCount":5,"framesPerWindow":2,"includeStereoSimilarity":true,"includeStereoWindowSimilarity":true}}
+```
+
 #### Verify a polarity correction before mixing to mono
 
 The example copies one signal to both channels and deliberately inverts the right one. Use the recording setup and an audition to decide which channel to invert on other material.
