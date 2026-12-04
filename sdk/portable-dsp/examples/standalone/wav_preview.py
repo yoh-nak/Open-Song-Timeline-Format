@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Draw or compare window peaks from Portable DSP WAV inspections as a static SVG."""
+"""Draw or compare window peaks from Portable DSP WAV inspections."""
 
 import argparse
 from dataclasses import dataclass
@@ -71,6 +71,39 @@ def read_preview(report):
     return PreviewTimeline(rate, channels, start, frames, width), check_windows(report, channels, start, frames, width)
 
 
+def read_aligned_previews(report, comparison):
+    timeline, original = read_preview(report)
+    processed_timeline, processed = read_preview(comparison)
+    if timeline != processed_timeline:
+        raise ValueError("Comparison requires matching sample rates, channels, frame ranges and window sizes.")
+    return timeline, original, processed
+
+
+def compare_peaks(report, comparison):
+    timeline, original, processed = read_aligned_previews(report, comparison)
+    windows = []
+    for before_window, after_window in zip(original, processed):
+        before = before_window["peakLinear"]
+        after = after_window["peakLinear"]
+        windows.append({
+            "startFrame": before_window["startFrame"],
+            "frames": before_window["frames"],
+            "beforePeakLinear": before,
+            "afterPeakLinear": after,
+            "peakDeltaLinear": [current - prior for prior, current in zip(before, after)],
+        })
+    return {
+        "operation": "comparePeaks",
+        "resultVersion": 1,
+        "sampleRateHz": timeline.rate,
+        "channels": timeline.channels,
+        "startFrame": timeline.start,
+        "frames": timeline.frames,
+        "framesPerWindow": timeline.frames_per_window,
+        "windows": windows,
+    }
+
+
 def draw_channels(svg, labels, timeline, windows, offset=0, series=None):
     colors = ("#176b68", "#355799")
     for channel in range(timeline.channels):
@@ -99,15 +132,15 @@ def draw_channels(svg, labels, timeline, windows, offset=0, series=None):
 
 
 def draw_preview(report, *, comparison=None):
-    timeline, original = read_preview(report)
-    panels = [(None, original)]
-    panel_height = timeline.channels * ROW_HEIGHT
-    if comparison is not None:
-        processed_timeline, processed = read_preview(comparison)
-        if timeline != processed_timeline:
-            raise ValueError("Comparison requires matching sample rates, channels, frame ranges and window sizes.")
+    if comparison is None:
+        timeline, original = read_preview(report)
+        panels = [(None, original)]
+        spacing = 0
+    else:
+        timeline, original, processed = read_aligned_previews(report, comparison)
         panels = [("before", original), ("after", processed)]
-        panel_height += 30
+        spacing = 30
+    panel_height = timeline.channels * ROW_HEIGHT + spacing
     height = 64 + len(panels) * panel_height
     svg = ET.Element("svg", {
         "xmlns": "http://www.w3.org/2000/svg", "viewBox": f"0 0 594 {height}",
@@ -141,17 +174,24 @@ def draw_preview(report, *, comparison=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("inspection", type=Path, help="JSON result with window peaks")
-    parser.add_argument("output", type=Path, help="New SVG file to create")
+    parser.add_argument("output", type=Path, help="New SVG or JSON file to create")
     parser.add_argument("--compare", type=Path, help="JSON inspection result for the processed WAV")
+    parser.add_argument("--format", choices=("svg", "json"), default="svg",
+                        help="Output format. JSON requires the comparison input.")
     args = parser.parse_args()
+    if args.format == "json" and not args.compare:
+        parser.error("--format json requires --compare")
     try:
         original = json.loads(args.inspection.read_text(encoding="utf-8-sig"))
         comparison = json.loads(args.compare.read_text(encoding="utf-8-sig")) if args.compare else None
         if args.compare and comparison is None:
             raise ValueError("Expected a version 1 Portable DSP WAV inspection result for the comparison.")
-        svg = draw_preview(original, comparison=comparison)
+        if args.format == "json":
+            result = json.dumps(compare_peaks(original, comparison), indent=2, allow_nan=False) + "\n"
+        else:
+            result = draw_preview(original, comparison=comparison)
         with args.output.open("x", encoding="utf-8", newline="\n") as output:
-            output.write(svg)
+            output.write(result)
     except (OSError, ValueError) as error:
         parser.exit(1, f"{error}\n")
 

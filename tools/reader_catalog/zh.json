@@ -11562,5 +11562,8 @@
   "Before and after peak envelopes for two channels at half gain": "应用一半线性增益前后的双声道峰值包络",
   "Compare original and processed waveforms": "比较原始与处理后的波形",
   "Inspect the original WAV and the processed WAV using the same frame range and window size. Pass the original inspection JSON first and the processed inspection JSON with the comparison option. The two panels share the frame axis and the linear amplitude scale. The sample rate and channel count must also match.": "使用相同的帧范围和窗口大小分析原始 WAV 和处理后的 WAV。先传入原始分析 JSON，再通过比较选项传入处理后的分析 JSON。两个面板共用帧轴和线性振幅刻度。采样率和声道数也必须一致。",
-  "The example shows the same five frames before and after applying a linear gain of 0.5. The processed peak bars are half as high at the same frame positions.": "示例展示应用 0.5 线性增益前后的同一组五帧。处理后的峰值柱形在相同帧位置的高度减半。"
+  "The example shows the same five frames before and after applying a linear gain of 0.5. The processed peak bars are half as high at the same frame positions.": "示例展示应用 0.5 线性增益前后的同一组五帧。处理后的峰值柱形在相同帧位置的高度减半。",
+  "Export the peak differences as JSON": "将峰值差导出为 JSON",
+  "This is the first window of the half-gain reference. A negative difference indicates a decrease, and a positive difference indicates an increase. Two silent peaks produce a difference of zero.": "这是 0.5 线性增益参考示例的第一个窗口。负值表示峰值降低，正值表示升高。处理前后均为静音时，差值为零。",
+  "Use the same two inspection results to write a machine-readable comparison. The output records the sample rate, channel count, frame range and window width. Each window carries the original and processed linear peaks in channel order, and the signed difference calculated as processed minus original.": "使用同一对分析结果生成供程序读取的比较。输出包含采样率、声道数、帧范围和窗口宽度。每个窗口按声道顺序列出原始与处理后的线性峰值，并给出处理后峰值减去原始峰值得到的有符号差值。"
 }

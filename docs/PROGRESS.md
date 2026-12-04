@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAV加工前後の区間ピーク差をJSONで取得
+
+developの6b85e77dから、同じ区間の加工前・加工後ピークと「加工後−加工前」の差を、独立サンプルからJSONで出力できるようにした。Windowsで参照PCMと照合し、最初の区間が左−0.25・右−0.5、無音が左右0、入力を逆にすると符号が反転することを確認した。入力の保持、既存結果の上書き拒否、不一致の拒否、従来のSVG出力も確認した。独立CTest 2件、MCP回帰、4言語のガイド生成が通過した。 [数値比較の使い方](../sdk/portable-dsp/README.md#export-the-peak-differences-as-json)
+
+次は比較を読み取り専用のローカルJSON・MCP操作にし、指定フォルダーの2つのWAVから直接実行できるようにする。再試験は `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`。正式リリースは保留。
+
 ## WAV加工前後のピークを同じ時間軸で比較
 
 developの5e909c15から、波形表示の独立サンプルで2つの解析JSONを比較できるようにした。Windowsで0.5倍のゲインを適用したPCMと、同じフレーム座標で高さが半分になるSVGを照合した。サンプルレート、チャンネル数、解析の開始フレーム・長さ、区間幅が違う場合の拒否、従来の単一表示も確認した。Chromeで比較図を表示し、単体CTest 2件、MCPの回帰試験、4言語のガイド生成が通過した。 [比較図と使い方](../sdk/portable-dsp/README.md#compare-original-and-processed-waveforms)

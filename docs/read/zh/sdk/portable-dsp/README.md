@@ -226,6 +226,21 @@ python examples/standalone/wav_preview.py before.json comparison.svg --compare a
 
 ![应用一半线性增益前后的双声道峰值包络](../../../../../sdk/portable-dsp/examples/standalone/wav-preview-comparison.svg)
 
+<a id="export-the-peak-differences-as-json"></a>
+### 将峰值差导出为 JSON
+
+使用同一对分析结果生成供程序读取的比较。输出包含采样率、声道数、帧范围和窗口宽度。每个窗口按声道顺序列出原始与处理后的线性峰值，并给出处理后峰值减去原始峰值得到的有符号差值。
+
+```sh
+python examples/standalone/wav_preview.py before.json comparison.json --compare after.json --format json
+```
+
+这是 0.5 线性增益参考示例的第一个窗口。负值表示峰值降低，正值表示升高。处理前后均为静音时，差值为零。
+
+```json
+{"startFrame":4095,"frames":2,"beforePeakLinear":[0.5,1],"afterPeakLinear":[0.25,0.5],"peakDeltaLinear":[-0.25,-0.5]}
+```
+
 <a id="apply-gain-to-a-block"></a>
 ## 对音频块应用增益
 

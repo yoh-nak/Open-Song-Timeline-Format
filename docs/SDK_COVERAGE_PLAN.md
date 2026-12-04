@@ -393,6 +393,8 @@ A DAW can check a replacement recording before attaching it to a song. Select on
 
 同じサンプルで2つの解析結果を共通のフレーム軸と振幅スケールに描ける。Windowsで0.5倍のゲインを適用したPCMと図の高さを照合し、条件が異なる比較入力の拒否を確認した。 [加工前後の比較](../sdk/portable-dsp/README.md#compare-original-and-processed-waveforms)
 
+2つの解析JSONの比較を、区間ごとの加工前・加工後の線形ピークと符号付き差分のJSONとして書き出せる。Windowsで独立したPCMの参照値、入力を逆にした場合、無音区間を照合した。 [ピーク差のJSON](../sdk/portable-dsp/README.md#export-the-peak-differences-as-json)
+
 MCPではWAVの解析とゲインの成功結果に出力スキーマが付く。Windowsの独立クライアントで処理結果との一致を確認した。
 
 CLAPの任意サンプルはインストール済みPortable DSPと公式CLAP 1.2.7ヘッダーを使い、ステレオFloat32のゲインをフレーム単位で変更する。Windowsでテストホストが `.clap` をロードし、別出力とインプレースの結果、CLAP状態拡張で保存したゲインの別インスタンスへの復元を確認した。実DAWでの検証、VST3とAUへの接続は後続工程。 [CLAPサンプル](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect) · [状態の保存](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)

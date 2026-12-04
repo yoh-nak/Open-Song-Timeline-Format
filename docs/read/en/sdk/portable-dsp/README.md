@@ -216,6 +216,20 @@ The example shows the same five frames before and after applying a linear gain o
 
 ![Before and after peak envelopes for two channels at half gain](../../../../../sdk/portable-dsp/examples/standalone/wav-preview-comparison.svg)
 
+### Export the peak differences as JSON
+
+Use the same two inspection results to write a machine-readable comparison. The output records the sample rate, channel count, frame range and window width. Each window carries the original and processed linear peaks in channel order, and the signed difference calculated as processed minus original.
+
+```sh
+python examples/standalone/wav_preview.py before.json comparison.json --compare after.json --format json
+```
+
+This is the first window of the half-gain reference. A negative difference indicates a decrease, and a positive difference indicates an increase. Two silent peaks produce a difference of zero.
+
+```json
+{"startFrame":4095,"frames":2,"beforePeakLinear":[0.5,1],"afterPeakLinear":[0.25,0.5],"peakDeltaLinear":[-0.25,-0.5]}
+```
+
 ## Apply gain to a block
 
 ```cpp

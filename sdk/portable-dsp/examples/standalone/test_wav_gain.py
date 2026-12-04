@@ -321,7 +321,33 @@ def check_preview_comparison(tool, root, source, original):
             assert [mark.attrib[key] for mark in before_marks] == [mark.attrib[key] for mark in after_marks]
     reference = Path(__file__).with_name("wav-preview-comparison.svg")
     assert result.read_text(encoding="utf-8") == reference.read_text(encoding="utf-8")
-    measured = json.loads(after.read_bytes())
+    before_bytes, after_bytes = before.read_bytes(), after.read_bytes()
+    delta = root / "comparison.json"
+    options = ["--compare", after, "--format", "json"]
+    subprocess.run([*command, delta, *options], check=True)
+    delta_bytes = delta.read_bytes()
+    report = json.loads(delta_bytes)
+    assert {key: value for key, value in report.items() if key != "windows"} == {
+        "operation": "comparePeaks", "resultVersion": 1, "sampleRateHz": 48000,
+        "channels": 2, "startFrame": 4095, "frames": 5, "framesPerWindow": 2,
+    }
+    assert report["windows"] == [
+        {"startFrame": 4095, "frames": 2, "beforePeakLinear": [0.5, 1], "afterPeakLinear": [0.25, 0.5],
+         "peakDeltaLinear": [-0.25, -0.5]},
+        {"startFrame": 4097, "frames": 2, "beforePeakLinear": [0.5, 0], "afterPeakLinear": [0.25, 0],
+         "peakDeltaLinear": [-0.25, 0]},
+        {"startFrame": 4099, "frames": 1, "beforePeakLinear": [0, 0], "afterPeakLinear": [0, 0],
+         "peakDeltaLinear": [0, 0]},
+    ]
+    assert subprocess.run([*command, delta, *options], capture_output=True).returncode == 1
+    assert delta.read_bytes() == delta_bytes and before.read_bytes() == before_bytes and after.read_bytes() == after_bytes
+    reverse = root / "reverse.json"
+    subprocess.run([*command[:2], after, reverse, "--compare", before, "--format", "json"], check=True)
+    assert [window["peakDeltaLinear"] for window in json.loads(reverse.read_bytes())["windows"]] == [
+        [0.25, 0.5], [0.25, 0], [0, 0],
+    ]
+
+    measured = json.loads(after_bytes)
     mono = measured | {"channels": 1, "levels": measured["levels"][:1],
                        "windows": [window | {"peakLinear": window["peakLinear"][:1]} for window in measured["windows"]]}
     mismatches = [measured | {"sampleRateHz": 44100}, mono]
@@ -334,6 +360,9 @@ def check_preview_comparison(tool, root, source, original):
         rejected = root / "mismatched.svg"
         failed = subprocess.run([*command, rejected, "--compare", after], capture_output=True)
         assert failed.returncode == 1 and b"matching sample rates" in failed.stderr and not rejected.exists()
+    rejected_json = root / "mismatched.json"
+    failed = subprocess.run([*command, rejected_json, *options], capture_output=True)
+    assert failed.returncode == 1 and b"matching sample rates" in failed.stderr and not rejected_json.exists()
 
 
 if __name__ == "__main__":

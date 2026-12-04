@@ -226,6 +226,21 @@ El ejemplo muestra los mismos cinco fotogramas antes y después de aplicar una g
 
 ![Envolventes de picos de dos canales antes y después de aplicar media ganancia](../../../../../sdk/portable-dsp/examples/standalone/wav-preview-comparison.svg)
 
+<a id="export-the-peak-differences-as-json"></a>
+### Exportar las diferencias de picos como JSON
+
+Usa los mismos dos resultados de análisis para generar una comparación legible por programas. El resultado indica la frecuencia de muestreo, el número de canales, el intervalo de fotogramas y el tamaño de ventana. Cada ventana contiene los picos lineales originales y procesados en orden de canales, y la diferencia con signo calculada como el pico procesado menos el original.
+
+```sh
+python examples/standalone/wav_preview.py before.json comparison.json --compare after.json --format json
+```
+
+Esta es la primera ventana del ejemplo con ganancia de 0,5. Una diferencia negativa indica una disminución, y una positiva indica un aumento. Cuando ambos picos corresponden al silencio, la diferencia es cero.
+
+```json
+{"startFrame":4095,"frames":2,"beforePeakLinear":[0.5,1],"afterPeakLinear":[0.25,0.5],"peakDeltaLinear":[-0.25,-0.5]}
+```
+
 <a id="apply-gain-to-a-block"></a>
 ## Aplicar ganancia a un bloque
 

@@ -226,6 +226,21 @@ python examples/standalone/wav_preview.py before.json comparison.svg --compare a
 
 ![ゲイン0.5を適用する前後の2チャンネルの区間ピーク](../../../../../sdk/portable-dsp/examples/standalone/wav-preview-comparison.svg)
 
+<a id="export-the-peak-differences-as-json"></a>
+### ピーク差をJSONで出力する
+
+同じ2つの解析結果から、外部プログラムで読める比較結果を出力します。結果にはサンプルレート、チャンネル数、フレーム範囲、区間幅が入ります。各区間では、加工前後の線形ピークをチャンネル順に並べ、加工後から加工前を引いた符号付きの差を返します。
+
+```sh
+python examples/standalone/wav_preview.py before.json comparison.json --compare after.json --format json
+```
+
+ゲイン0.5を適用した参照例の最初の区間です。差が負なら減少、正なら増加を示します。加工前後ともに無音なら差は0です。
+
+```json
+{"startFrame":4095,"frames":2,"beforePeakLinear":[0.5,1],"afterPeakLinear":[0.25,0.5],"peakDeltaLinear":[-0.25,-0.5]}
+```
+
 <a id="apply-gain-to-a-block"></a>
 ## ブロックにゲインを適用
 
