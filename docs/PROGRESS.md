@@ -2,11 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローカルJSONとMCPからステレオWAVをモノラルへ変換
+
+developのc97b2fc6から、ローカルJSONの `describe_downmix` と `downmix`、MCPの `portable_dsp_wav_downmix` を追加した。音声フォルダー内に新しいモノラルWAVを作り、入力と出力のチャンネル数、ファイル名と実測ピークを返す。Windowsの独立CTestとMCPのstdio試験で、PCM一致、スキーマ、モノラル入力の拒否と上書き拒否を確認した。 [4言語ガイド](../sdk/portable-dsp/README.md#convert-a-stereo-wav-to-mono)
+
+次はUbuntuの `portable-dsp-standalone` でアダプターを確認し、モノラル変換結果を解析に渡してピークとRMSを照合する。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントとの接続は未検証。正式リリースは保留。
+
 ## 独立CLIでステレオWAVをモノラルへ変換
 
 developのadd0f74eから、`--downmix` と `--describe-downmix` を追加した。ステレオPCM16 WAVの左右をサンプルごとに平均し、中間値を0から遠い整数に丸める。新しい1チャンネルのWAVにサンプルレートとフレーム数を引き継ぎ、実測ピークを返す。 [4言語ガイド](../sdk/portable-dsp/README.md#convert-a-stereo-wav-to-mono)
 
-Windowsで4,101フレームの出力を独立した参照PCMのSHA-256 `e67eba3f7e22981ad2bef2686eec7bf2f0e02ce211a475699fa97325942434f7` と照合した。左右の打ち消し、正負の上限、丸め、4,096フレームの処理境界、空入力、上書き拒否を確認した。独立CTest 2件、既存MCP回帰試験と4言語ガイド生成が通過した。次はUbuntuの `portable-dsp-standalone` を確認し、`wav_gain_client.py` に `--describe-downmix` を接続する。正式リリースは保留。
+Windowsで4,101フレームの出力を独立した参照PCMのSHA-256 `e67eba3f7e22981ad2bef2686eec7bf2f0e02ce211a475699fa97325942434f7` と照合した。左右の打ち消し、正負の上限、丸め、4,096フレームの処理境界、空入力、上書き拒否を確認した。独立CTest 2件、既存MCP回帰試験と4言語ガイド生成が通過した。c97b2fc6のUbuntu CIでも `portable-dsp-standalone` が通過した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47272414558/job/144837971231)
 
 ## MCPでWAVを切り出して両端にフェードをかける
 

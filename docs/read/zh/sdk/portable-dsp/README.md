@@ -441,6 +441,14 @@ with wave.open("excerpt-source.wav", "wb") as output:
 
 该命令会创建一个新的 WAV 文件，并返回转换前后的声道数与实测输出峰值。如果输入是单声道，则返回 `unsupported_wave`。如果目标文件已存在，则返回 `output_open` ，并保留现有文件的内容。
 
+对于本地 JSON 适配器，发送 `describe_downmix` 可查看输入架构，也可以发送以下请求来处理文件。
+
+```json
+{"method":"downmix","arguments":{"source":"input.wav","destination":"mono.wav"}}
+```
+
+本地 MCP 服务器会提供 `portable_dsp_wav_downmix` （需要可执行文件支持此操作）。返回结果包含输入的两个声道、输出的一个声道、生成的文件名以及实测输出峰值。
+
 <a id="apply-gain-to-a-block"></a>
 ## 对音频块应用增益
 

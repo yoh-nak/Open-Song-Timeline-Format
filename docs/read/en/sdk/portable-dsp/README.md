@@ -423,6 +423,14 @@ Each output sample is the arithmetic mean of the left and right samples. Halfway
 
 The command creates a new WAV and reports the channel counts and the measured output peak. A mono input returns `unsupported_wave`. An existing destination returns `output_open` and keeps its original contents.
 
+For the local JSON adapter, send `describe_downmix` to read the input schema or send the following request to process a file.
+
+```json
+{"method":"downmix","arguments":{"source":"input.wav","destination":"mono.wav"}}
+```
+
+The local MCP server offers `portable_dsp_wav_downmix` when the executable supports it. The result reports two source channels and one output channel, along with the generated file name and the measured output peak.
+
 ## Apply gain to a block
 
 ```cpp

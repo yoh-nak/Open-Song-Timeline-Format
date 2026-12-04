@@ -441,6 +441,14 @@ with wave.open("excerpt-source.wav", "wb") as output:
 
 新しいWAVを作成し、変換前後のチャンネル数と出力の実測ピークを返します。入力がモノラルの場合は `unsupported_wave`を返します。出力先がすでに存在する場合は `output_open` を返し、既存ファイルの内容を保持します。
 
+ローカルJSONアダプターには `describe_downmix` を送ると入力スキーマを取得できます。ファイルを処理するには、以下のリクエストを送ります。
+
+```json
+{"method":"downmix","arguments":{"source":"input.wav","destination":"mono.wav"}}
+```
+
+ローカルMCPサーバーは `portable_dsp_wav_downmix` を、実行ファイルが対応している場合に公開します。結果には入力2チャンネルと出力1チャンネルの情報、生成したファイル名、出力の実測ピークが含まれます。
+
 <a id="apply-gain-to-a-block"></a>
 ## ブロックにゲインを適用
 

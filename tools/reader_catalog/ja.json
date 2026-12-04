@@ -1,4 +1,5 @@
 {
+  "when the executable supports it. The result reports two source channels and one output channel, along with the generated file name and the measured output peak.": "を、実行ファイルが対応している場合に公開します。結果には入力2チャンネルと出力1チャンネルの情報、生成したファイル名、出力の実測ピークが含まれます。",
   "Convert a stereo WAV to mono": "ステレオWAVをモノラルに変換する",
   "Each output sample is the arithmetic mean of the left and right samples. Halfway values round away from zero. Equal signals keep their level, and signals with equal magnitude and opposite sign cancel.": "各出力サンプルは左右のサンプルの平均です。平均が整数のちょうど中間なら、0から遠い方の整数に丸めます。左右が同じ値なら音量を保ち、絶対値が同じで符号が逆なら打ち消し合います。",
   "The command creates a new WAV and reports the channel counts and the measured output peak. A mono input returns": "新しいWAVを作成し、変換前後のチャンネル数と出力の実測ピークを返します。入力がモノラルの場合は",

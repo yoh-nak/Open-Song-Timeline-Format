@@ -98,6 +98,9 @@ def output_schema(method, version, channels, max_windows=None):
         for name in ("fadeInFrames", "fadeOutFrames"):
             result[name] = {"type": "integer", "minimum": 0, "not": {"const": 1}}
         result["outputPeakLinear"] = {"type": "number", "minimum": 0, "maximum": 1}
+    elif method == "downmix":
+        result["sourceChannels"] = {"const": 2}
+        result["outputPeakLinear"] = {"type": "number", "minimum": 0, "maximum": 1}
     else:
         result["linearGain"] = {"type": "number", "minimum": 0}
         result["clippedSamples"] = {"type": "integer", "minimum": 0}
@@ -116,7 +119,7 @@ async def serve(executable, directory):
     if "maxWindows" in inspection:
         descriptions.append(("compare", describe_comparison(inspection)))
     for method, query in (("extract", "describe_extraction"), ("normalize", "describe_normalization"),
-                          ("fade", "describe_fade")):
+                          ("fade", "describe_fade"), ("downmix", "describe_downmix")):
         try:
             descriptions.append((method, execute(executable, directory, {"method": query})))
         except ToolError as error:
@@ -125,12 +128,13 @@ async def serve(executable, directory):
     tools = {}
     for method, description in descriptions:
         read_only = method in ("inspect", "compare")
+        output_audio = description.get("outputAudio", description["audio"])
         tool = types.Tool(
             name=description["name"],
             description=description["description"],
             inputSchema=description["inputSchema"],
             outputSchema=output_schema(
-                method, description["resultVersion"], description["audio"]["channels"], description.get("maxWindows"),
+                method, description["resultVersion"], output_audio["channels"], description.get("maxWindows"),
             ),
             annotations=types.ToolAnnotations(
                 readOnlyHint=read_only, destructiveHint=False, idempotentHint=read_only, openWorldHint=False,

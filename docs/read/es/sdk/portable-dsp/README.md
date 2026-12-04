@@ -441,6 +441,14 @@ Cada muestra de salida es la media aritmética de las muestras izquierda y derec
 
 El comando crea un WAV nuevo y devuelve los números de canales y el pico medido de salida. Si la entrada es mono, se devuelve `unsupported_wave`. Si el destino ya existe, se devuelve `output_open` y se conserva el contenido original.
 
+En el adaptador JSON local, envía `describe_downmix` para consultar el esquema de entrada, o envía la siguiente solicitud para procesar un archivo.
+
+```json
+{"method":"downmix","arguments":{"source":"input.wav","destination":"mono.wav"}}
+```
+
+El servidor MCP local ofrece `portable_dsp_wav_downmix` si el ejecutable lo admite. El resultado indica dos canales de entrada y uno de salida, además del nombre del archivo generado y el pico medido de salida.
+
 <a id="apply-gain-to-a-block"></a>
 ## Aplicar ganancia a un bloque
 

@@ -42,6 +42,7 @@ async def check_protocol(executable, directory):
         assert set(tools) == {
             "portable_dsp_wav_gain", "portable_dsp_wav_inspect", "portable_dsp_wav_compare_peaks",
             "portable_dsp_wav_extract", "portable_dsp_wav_normalize", "portable_dsp_wav_fade",
+            "portable_dsp_wav_downmix",
         }
         gain_tool = tools["portable_dsp_wav_gain"]
         inspection = tools["portable_dsp_wav_inspect"]
@@ -268,6 +269,7 @@ async def check_protocol(executable, directory):
         assert refused["isError"] and refused["structuredContent"] == {"errorVersion": 1, "code": "output_open"}
         assert output_path.read_bytes() == output_bytes and source.read_bytes() == original_source
         await check_excerpt_fade(process, directory, extraction, fade)
+        await check_downmix(process, directory, tools["portable_dsp_wav_downmix"], source)
     finally:
         process.stdin.close()
         try:
@@ -326,6 +328,40 @@ async def check_excerpt_fade(process, directory, extraction, fade):
         assert stream.readframes(6) == struct.pack("<12h", 0, 0, 6000, -2000, 8000, -12000,
                                                   4000, -16000, -4000, 6000, 0, 0)
     assert excerpt_path.read_bytes() == excerpt_bytes and source_path.read_bytes() == source_bytes
+
+
+async def check_downmix(process, directory, tool, source):
+    assert not tool["annotations"]["readOnlyHint"] and not tool["annotations"]["destructiveHint"]
+    source_bytes = source.read_bytes()
+    arguments = {"source": source.name, "destination": "モノラル.wav"}
+    input_schema = Draft202012Validator(tool["inputSchema"])
+    output_schema = Draft202012Validator(tool["outputSchema"])
+    input_schema.check_schema(input_schema.schema)
+    output_schema.check_schema(output_schema.schema)
+    input_schema.validate(arguments)
+    call = {"name": tool["name"], "arguments": arguments}
+    mixed = await exchange(process, "tools/call", call, 27)
+    assert not mixed.get("isError")
+    payload = mixed["structuredContent"]
+    output_schema.validate(payload)
+    assert payload["artifact"] == {"name": arguments["destination"], "mediaType": "audio/wav"}
+    assert payload["audioResult"] == {
+        "operation": "downmix", "resultVersion": 1, "sampleRateHz": 48000, "sourceChannels": 2, "channels": 1,
+        "frames": 4, "outputPeakLinear": 0.25,
+    }
+    output = directory / payload["artifact"]["name"]
+    with wave.open(str(output), "rb") as stream:
+        assert stream.getparams()[:4] == (1, 2, 48000, 4)
+        assert stream.readframes(4) == struct.pack("<4h", -8192, -8192, 0, 0)
+    output_bytes = output.read_bytes()
+    refused = await exchange(process, "tools/call", call, 28)
+    assert refused["isError"] and refused["structuredContent"] == {"errorVersion": 1, "code": "output_open"}
+    rejected = await exchange(process, "tools/call", {
+        "name": tool["name"], "arguments": {"source": output.name, "destination": "rejected.wav"},
+    }, 29)
+    assert rejected["isError"] and rejected["structuredContent"] == {"errorVersion": 1, "code": "unsupported_wave"}
+    assert not (directory / "rejected.wav").exists()
+    assert output.read_bytes() == output_bytes and source.read_bytes() == source_bytes
 
 
 if __name__ == "__main__":

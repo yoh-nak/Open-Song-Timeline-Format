@@ -1,4 +1,5 @@
 {
+  "when the executable supports it. The result reports two source channels and one output channel, along with the generated file name and the measured output peak.": "si el ejecutable lo admite. El resultado indica dos canales de entrada y uno de salida, además del nombre del archivo generado y el pico medido de salida.",
   "Convert a stereo WAV to mono": "Convertir un WAV estéreo a mono",
   "Each output sample is the arithmetic mean of the left and right samples. Halfway values round away from zero. Equal signals keep their level, and signals with equal magnitude and opposite sign cancel.": "Cada muestra de salida es la media aritmética de las muestras izquierda y derecha. Los valores a medio camino se redondean alejándose de cero. Las señales iguales conservan su nivel y las señales de igual magnitud y signo opuesto se cancelan.",
   "The command creates a new WAV and reports the channel counts and the measured output peak. A mono input returns": "El comando crea un WAV nuevo y devuelve los números de canales y el pico medido de salida. Si la entrada es mono, se devuelve",

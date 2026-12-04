@@ -265,6 +265,32 @@ def check_local_tool(tool, root, descriptor):
     request({"method": "fade", "arguments": arguments}, "output_open")
     assert not (root / "outside.wav").exists()
 
+    downmix = request({"method": "describe_downmix"})
+    assert downmix["inputSchema"]["required"] == ["source", "destination"]
+    assert downmix["audio"]["channels"] == [2] and downmix["outputAudio"]["channels"] == [1]
+    stereo = audio / "stereo.wav"
+    with wave.open(str(stereo), "wb") as stream:
+        stream.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        stream.writeframes(struct.pack("<4h", 2000, 2001, -10000, 10000))
+    stereo_bytes = stereo.read_bytes()
+    arguments = {"source": stereo.name, "destination": "モノラル.wav"}
+    request({"method": "downmix", "arguments": arguments | {"source": "limits.wav"}}, "unsupported_wave")
+    request({"method": "downmix", "arguments": arguments | {"destination": "../outside.wav"}}, "invalid_audio_name")
+    mixed = request({"method": "downmix", "arguments": arguments})
+    assert mixed["artifact"] == {"name": arguments["destination"], "mediaType": "audio/wav"}
+    assert mixed["audioResult"] == {
+        "operation": "downmix", "resultVersion": 1, "sampleRateHz": 48000, "sourceChannels": 2, "channels": 1,
+        "frames": 2, "outputPeakLinear": 2001 / 32768,
+    }
+    mixed_path = audio / arguments["destination"]
+    with wave.open(str(mixed_path), "rb") as stream:
+        assert stream.getparams()[:4] == (1, 2, 48000, 2)
+        assert stream.readframes(2) == struct.pack("<2h", 2001, 0)
+    mixed_bytes = mixed_path.read_bytes()
+    request({"method": "downmix", "arguments": arguments}, "output_open")
+    assert mixed_path.read_bytes() == mixed_bytes and stereo.read_bytes() == stereo_bytes
+    assert not (root / "outside.wav").exists()
+
 
 def check_inspection(tool, root):
     path = root / "measure.wav"

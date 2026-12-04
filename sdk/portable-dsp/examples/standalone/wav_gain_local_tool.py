@@ -108,26 +108,43 @@ def describe_tool(descriptor, *, normalize=False):
     }
 
 
-def describe_fade(descriptor):
+def describe_wav_writer(descriptor, name, description, parameters):
     properties = {
         "source": {"type": "string", "description": "Name of an input WAV in the audio directory."},
         "destination": {"type": "string", "description": "Unused name for the output WAV."},
-    }
-    for name in ("fadeInFrames", "fadeOutFrames"):
-        field = descriptor["parameters"][name]
-        properties[name] = {key: field[key] for key in ("type", "minimum", "maximum", "not")}
-        properties[name]["description"] = "Frames including both endpoints. Zero skips the fade."
+    } | parameters
     return {
         "toolVersion": 1,
-        "name": "portable_dsp_wav_fade",
-        "description": ("Apply linear fades to a PCM16 WAV and create a new WAV in the audio directory. "
-                        "The two frame counts must fit in the input without overlap."),
+        "name": name,
+        "description": description,
         "audio": descriptor["audio"],
         "inputSchema": {"type": "object", "properties": properties, "required": list(properties),
                         "additionalProperties": False},
         "resultVersion": descriptor["resultVersion"],
         "errorVersion": descriptor["errorVersion"],
     }
+
+
+def describe_fade(descriptor):
+    parameters = {}
+    for name in ("fadeInFrames", "fadeOutFrames"):
+        field = descriptor["parameters"][name]
+        parameters[name] = {key: field[key] for key in ("type", "minimum", "maximum", "not")}
+        parameters[name]["description"] = "Frames including both endpoints. Zero skips the fade."
+    return describe_wav_writer(
+        descriptor, "portable_dsp_wav_fade",
+        "Apply linear fades to a PCM16 WAV and create a new WAV in the audio directory. "
+        "The two frame counts must fit in the input without overlap.",
+        parameters,
+    )
+
+
+def describe_downmix(descriptor):
+    return describe_wav_writer(
+        descriptor, "portable_dsp_wav_downmix",
+        "Average the left and right channels of a stereo PCM16 WAV into a new mono WAV in the audio directory.",
+        {},
+    ) | {"outputAudio": descriptor["outputAudio"]}
 
 
 def audio_path(directory, name):
@@ -177,11 +194,13 @@ def execute(executable, directory, request):
         return describe_tool(discover(executable, "normalize"), normalize=True)
     if request == {"method": "describe_fade"}:
         return describe_fade(discover(executable, "fade"))
+    if request == {"method": "describe_downmix"}:
+        return describe_downmix(discover(executable, "downmix"))
     if request == {"method": "describe_inspection"} or request == {"method": "describe_comparison"}:
         inspection = describe_inspection(discover(executable, "inspect"))
         return describe_comparison(inspection) if request["method"] == "describe_comparison" else inspection
     if (not isinstance(request, dict) or request.keys() != {"method", "arguments"}
-            or request["method"] not in ("render", "inspect", "compare", "extract", "normalize", "fade")
+            or request["method"] not in ("render", "inspect", "compare", "extract", "normalize", "fade", "downmix")
             or not isinstance(request["arguments"], dict)):
         raise ToolError("invalid_request")
     arguments = request["arguments"]
@@ -209,22 +228,22 @@ def execute(executable, directory, request):
             raise ToolError("incompatible_inspections") from error
 
     method = request["method"]
-    if method in ("extract", "fade"):
+    writers = {"extract": describe_extraction, "fade": describe_fade, "downmix": describe_downmix}
+    if method in writers:
         descriptor = discover(executable, method)
-        describe = describe_fade if method == "fade" else describe_extraction
-        schema = describe(descriptor)["inputSchema"]
+        schema = writers[method](descriptor)["inputSchema"]
         if arguments.keys() != set(schema["required"]):
             raise ToolError("invalid_request")
         properties = schema["properties"]
+        selected = []
         if method == "fade":
-            selected = []
             for name in ("fadeInFrames", "fadeOutFrames"):
                 value, field = arguments[name], properties[name]
                 if (type(value) is not int or not field["minimum"] <= value <= field["maximum"]
                         or value == field["not"]["const"]):
                     raise ToolError("invalid_fade_frames")
                 selected.append(str(value))
-        else:
+        elif method == "extract":
             selected = inspection_options(arguments, properties)
         source = source_path(directory, arguments["source"])
         destination = audio_path(directory, arguments["destination"])

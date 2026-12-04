@@ -1,4 +1,5 @@
 {
+  "when the executable supports it. The result reports two source channels and one output channel, along with the generated file name and the measured output peak.": "（需要可执行文件支持此操作）。返回结果包含输入的两个声道、输出的一个声道、生成的文件名以及实测输出峰值。",
   "Convert a stereo WAV to mono": "将立体声 WAV 转换为单声道",
   "Each output sample is the arithmetic mean of the left and right samples. Halfway values round away from zero. Equal signals keep their level, and signals with equal magnitude and opposite sign cancel.": "每个输出采样值是左右声道采样值的算术平均值。正好处于两个整数中间时，向远离零的方向舍入。左右信号相同则保持电平，大小相等且符号相反则相互抵消。",
   "The command creates a new WAV and reports the channel counts and the measured output peak. A mono input returns": "该命令会创建一个新的 WAV 文件，并返回转换前后的声道数与实测输出峰值。如果输入是单声道，则返回",

@@ -411,7 +411,7 @@ A DAW can check a replacement recording before attaching it to a song. Select on
 
 独立MCPクライアントから、切り出しで取得したファイル名をフェードに渡す組み合わせを確認した。期待PCMと一致し、元のWAVと切り出し結果も保持される。 [切り出しとフェードの実行例](../sdk/portable-dsp/README.md#extract-a-clip-and-fade-its-edges)
 
-独立CLIでステレオPCM16 WAVを左右の平均によるモノラルPCM16 WAVへ変換できる。Windowsでサンプルの打ち消し、丸め、処理境界を含む出力PCMと、サンプルレート・フレーム数を照合した。 [ステレオからモノラルへの変換](../sdk/portable-dsp/README.md#convert-a-stereo-wav-to-mono)
+独立CLIでステレオPCM16 WAVを左右の平均によるモノラルPCM16 WAVへ変換できる。WindowsとUbuntuでサンプルの打ち消し、丸め、処理境界を含む出力PCMと、サンプルレート・フレーム数を照合した。ローカルJSONとMCPでも変換でき、Windowsでチャンネル数、出力PCMと上書き拒否を確認した。 [ステレオからモノラルへの変換](../sdk/portable-dsp/README.md#convert-a-stereo-wav-to-mono)
 
 MCPではWAVの解析とゲインの成功結果に出力スキーマが付く。Windowsの独立クライアントで処理結果との一致を確認した。
 
