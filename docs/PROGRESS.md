@@ -6,6 +6,8 @@
 
 developの25a9169cから、UTF-8のJSONで機能照会とWAV処理を呼べるローカルアダプターを追加した。機能照会ではネイティブ実行ファイルの対応形式とゲイン範囲から入力スキーマを返す。実行時は起動時に指定した音声フォルダーのファイル名を受け取り、生成したWAVの名前と処理結果、またはエラーコードを返す。WindowsのPython 3.12で独立サンプルのCTest 2件が通過し、日本語ファイル名、PCM、絶対・親パス、デバイス名、入力の欠落、上書き拒否を照合した。4言語の生成も確認した。 [ローカルJSONツール](../sdk/portable-dsp/README.md#use-the-local-json-tool)
 
+45bb6b4aのUbuntu CIで、Portable DSPのコア4件と独立サンプル2件が通過した。Ubuntuでは音声フォルダー外のWAVを指すシンボリックリンクの拒否も確認した。CLAPのUbuntuテストとWindowsの独立検証も通過した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47256689281)
+
 次はこの入出力を任意のMCP標準入出力アダプターにつなぎ、独立クライアントから機能の発見・実行・エラーを照合する。回帰検証は `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`。RESTと実DAWでのCLAP再読込は検証待ち。正式リリースは保留。
 
 ## 外部PythonプロセスからPortable DSPのWAV処理を呼ぶ
