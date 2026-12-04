@@ -54,6 +54,31 @@ PORTABLE_DSP_C_OK is 0. PORTABLE_DSP_C_INVALID_ARGUMENT is 1 and leaves the inpu
 
 The library is a preview. Build and test the header and library together for your target architecture. Load the shared library's C entry points using the C calling convention and native size_t. The core C++ target remains available with the default build.
 
+### Call the installed C library from Python
+
+The Python example loads a library path you supply using ctypes and checks the ABI version before processing. It uses the standard library. Pass the shared library from your installation's lib directory on Linux or macOS, or the DLL from its bin directory on Windows.
+
+```sh
+python examples/c-api/portable_dsp_gain.py ./c-abi-install/lib/libportable_dsp_c.so
+```
+
+```text
+[0.25, -0.25, 0.5, -0.125]
+```
+
+To reuse the example in your program, put examples/c-api on its module search path and import FixedGain. Keep the caller's buffer exclusively available during the call.
+
+```python
+from array import array
+from portable_dsp_gain import FixedGain
+
+gain = FixedGain("./c-abi-install/lib/libportable_dsp_c.so")
+samples = array("f", [0.5, -0.5, 1.0, -0.25])
+gain.apply(samples, 0.5)
+```
+
+FixedGain.apply changes the writable, contiguous, aligned native Float32 buffer in place and returns None. The sample count comes from the buffer. A layout mismatch raises TypeError, a gain rejected by the C function raises ValueError, and an incompatible ABI version raises RuntimeError when the library loads.
+
 ## Apply gain to a WAV file
 
 The standalone example build also produces `portable_dsp_wav_gain`. Pass a source WAV, an unused output path and a linear gain. A gain of `0.5` halves the sample amplitude.

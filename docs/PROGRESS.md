@@ -2,11 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## インストール済みのC ABIをPythonから使う
+
+developの8b1a1dc4から、標準ライブラリのctypesでPortable DSPの共有ライブラリを使う独立例を追加した。ABI版を照合し、整列した書き込み可能な連続Float32バッファーをその場で処理する。Windowsの別フォルダーからインストール済みDLLを読み込む試験4件と、4言語の掲載例が通過した。不一致のABI、読み取り専用・不連続・非整列のバッファー、不正ゲイン、空入力を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#call-the-installed-c-library-from-python)
+
+次はUbuntuでPython例を確認し、`sdk/portable-dsp/include/portable_dsp/c_api.h` と `sdk/portable-dsp/src/c_api.cpp` に、状態を持つ固定ディレイを追加する。Cからは設定済みインスタンスを不透明なハンドルで保持し、リセットと破棄を明示する。C++のDelayを再利用し、2フレームのディレイがブロック境界をまたぐことを同じ独立C利用例で検証する。正式リリースは保留。
+
 ## 独立アプリ向けのC ABIで固定ゲインを処理する
 
 developの744588efから、Portable DSPのオプションの共有ライブラリにABI版の照会とFloat32固定ゲインを追加した。公開ヘッダーは `sdk/portable-dsp/include/portable_dsp/c_api.h`。WindowsのLLVM-MinGWでコアとC利用例の試験5件、インストール先を別フォルダーから使うCの試験1件、既定のC++のみのビルドとインストールが通過した。DLLの公開シンボルは宣言どおり2件で、Cの出力は `[0.25,-0.25,0.5,-0.125]` に一致した。 [4言語ガイド](../sdk/portable-dsp/README.md#call-fixed-gain-through-the-c-abi-preview)
 
-次はUbuntuでインストール済みライブラリを使うCの試験を確認し、Python標準ライブラリのctypesで同じABIを使う独立例を追加する。Windowsでは `artifacts/portable-c-abi-1796416351/install/bin/libportable_dsp_c.dll` をPythonから読み込み、ABI版1、同じ出力、無限大ゲイン時のバッファー保持を実測した。macOSのビルド、外部AIクライアントとの接続、長期のバイナリ互換性は未検証。正式リリースは保留。
+developの8b1a1dc4で、Ubuntuのインストール済みライブラリを使う独立C試験が通過した。Windowsでは `artifacts/portable-c-abi-1796416351/install/bin/libportable_dsp_c.dll` をPythonから読み込み、ABI版1、同じ出力、無限大ゲイン時のバッファー保持を実測した。macOSのビルド、外部AIクライアントとの接続、長期のバイナリ互換性は未検証。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47420107985/job/145346084670)
 
 ## 対応する区間でMid/SideのピークとRMSを同時に比較する
 

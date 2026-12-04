@@ -57,6 +57,32 @@ PORTABLE_DSP_C_OK 为 0。PORTABLE_DSP_C_INVALID_ARGUMENT 为 1，且保持输�
 
 该库为预览版。请针对目标架构使用配套的头文件和库进行构建和测试。使用 C 调用约定和原生 size_t 调用共享库的 C 入口。默认构建仍可使用核心 C++ 目标。
 
+<a id="call-the-installed-c-library-from-python"></a>
+### 从 Python 调用已安装的 C 库
+
+Python 示例使用标准库的 ctypes 从指定路径加载库，并在处理之前检查 ABI 版本。Linux 或 macOS 使用安装目录 lib 中的共享库，Windows 使用 bin 中的 DLL。
+
+```sh
+python examples/c-api/portable_dsp_gain.py ./c-abi-install/lib/libportable_dsp_c.so
+```
+
+```text
+[0.25, -0.25, 0.5, -0.125]
+```
+
+要在程序中复用示例，请将 examples/c-api 加入模块搜索路径并导入 FixedGain。调用期间应独占访问调用方的缓冲区。
+
+```python
+from array import array
+from portable_dsp_gain import FixedGain
+
+gain = FixedGain("./c-abi-install/lib/libportable_dsp_c.so")
+samples = array("f", [0.5, -0.5, 1.0, -0.25])
+gain.apply(samples, 0.5)
+```
+
+FixedGain.apply 原地修改可写、连续且已对齐的原生 Float32 缓冲区，并返回 None。采样数由缓冲区确定。布局不符会引发 TypeError，C 函数拒绝增益时会引发 ValueError，ABI 版本不匹配则在加载库时引发 RuntimeError。
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## 为 WAV 文件应用增益
 

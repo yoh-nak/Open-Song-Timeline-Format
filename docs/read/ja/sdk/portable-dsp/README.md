@@ -57,6 +57,32 @@ PORTABLE_DSP_C_OK は0です。PORTABLE_DSP_C_INVALID_ARGUMENT は1で、入力�
 
 このライブラリはプレビューです。対象のアーキテクチャー向けにヘッダーとライブラリを同じ版でビルドし、検証してください。共有ライブラリの関数はCの呼び出し規約と環境の size_t を使って呼び出します。既定のビルドでもC++ターゲットを利用できます。
 
+<a id="call-the-installed-c-library-from-python"></a>
+### Pythonからインストール済みのCライブラリを呼び出す
+
+標準ライブラリの ctypes で、指定したパスのライブラリを読み込み、処理前にABI版を照合します。LinuxとmacOSではインストール先の lib にある共有ライブラリ、Windowsでは bin にあるDLLを指定します。
+
+```sh
+python examples/c-api/portable_dsp_gain.py ./c-abi-install/lib/libportable_dsp_c.so
+```
+
+```text
+[0.25, -0.25, 0.5, -0.125]
+```
+
+自分のプログラムで再利用するには、モジュールの検索パスに examples/c-api を加え、FixedGain をインポートします。呼び出し中はほかの処理が同じバッファーにアクセスしないようにします。
+
+```python
+from array import array
+from portable_dsp_gain import FixedGain
+
+gain = FixedGain("./c-abi-install/lib/libportable_dsp_c.so")
+samples = array("f", [0.5, -0.5, 1.0, -0.25])
+gain.apply(samples, 0.5)
+```
+
+FixedGain.apply は、書き込み可能で連続し、適切に整列したネイティブFloat32バッファーをその場で更新し、None を返します。サンプル数はバッファーから取得します。レイアウトが不適合なら TypeError、C関数がゲインを拒否した場合は ValueError、ABI版が合わない場合はライブラリ読み込み時に RuntimeError になります。
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## WAVファイルにゲインを適用する
 

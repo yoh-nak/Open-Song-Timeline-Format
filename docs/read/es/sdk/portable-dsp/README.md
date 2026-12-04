@@ -57,6 +57,32 @@ PORTABLE_DSP_C_OK vale 0. PORTABLE_DSP_C_INVALID_ARGUMENT vale 1 y deja el búfe
 
 La biblioteca es una vista previa. Compila y prueba juntos la cabecera y la biblioteca para tu arquitectura de destino. Carga los puntos de entrada C de la biblioteca compartida con la convención de llamada C y el size_t nativo. El objetivo C++ sigue disponible en la compilación predeterminada.
 
+<a id="call-the-installed-c-library-from-python"></a>
+### Llamar a la biblioteca C instalada desde Python
+
+El ejemplo de Python carga con ctypes la biblioteca de la ruta indicada y verifica la versión de ABI antes de procesar. Usa la biblioteca estándar. En Linux o macOS, pasa la biblioteca compartida del directorio lib de la instalación. En Windows, pasa la DLL de bin.
+
+```sh
+python examples/c-api/portable_dsp_gain.py ./c-abi-install/lib/libportable_dsp_c.so
+```
+
+```text
+[0.25, -0.25, 0.5, -0.125]
+```
+
+Para reutilizar el ejemplo, añade examples/c-api a la ruta de búsqueda de módulos de tu programa e importa FixedGain. Mantén el acceso exclusivo al búfer durante la llamada.
+
+```python
+from array import array
+from portable_dsp_gain import FixedGain
+
+gain = FixedGain("./c-abi-install/lib/libportable_dsp_c.so")
+samples = array("f", [0.5, -0.5, 1.0, -0.25])
+gain.apply(samples, 0.5)
+```
+
+FixedGain.apply modifica in situ un búfer Float32 nativo, escribible, contiguo y alineado, y devuelve None. El recuento de muestras se obtiene del búfer. Un diseño incompatible produce TypeError. Una ganancia rechazada por la función C produce ValueError y una versión ABI incompatible produce RuntimeError al cargar la biblioteca.
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## Aplicar ganancia a un archivo WAV
 
