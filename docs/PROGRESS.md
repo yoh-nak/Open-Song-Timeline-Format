@@ -6,15 +6,15 @@
 
 developのccd5cec9から、ステレオWAVを作るサンプルとMCPの2回の呼び出しを4言語のガイドに追加した。独立したWindowsのMCPクライアントで、正規化の結果に含まれるファイル名を使って比較した。最初の2フレームでは左のピークが0.5から0.25、右が1から0.5に下がり、後ろの2フレームは無音だった。全体のRMSが左右とも半分になり、比較後にファイルのバイト列が保持されることも確認した。 [再現手順](../sdk/portable-dsp/README.md#compare-levels-after-normalization)
 
-次はUbuntuの `portable-dsp-standalone` で同じ試験を確認し、次の独立WAV処理としてフレーム数で指定するフェードの期待PCMを用意する。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントとの接続は未検証。正式リリースは保留。
+bbe044feのUbuntu CIで独立MCP試験が通過した。Windowsでは4言語のガイドからサンプルとJSONを直接取り出し、すべて再現した。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントとの接続は未検証。正式リリースは保留。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47269892291/job/144829641221)
+
+次のWAVフェードに向け、ステレオ4,100フレームで先頭5フレームと末尾9フレームを線形に変える期待PCMを独立計算した。ローカルの `artifacts/fade-reference-n47jb99r/reference.json` にPCMのSHA-256を記録した。次は `sdk/portable-dsp/examples/standalone/wav_gain.cpp` に処理を追加し、先頭・末尾の無音と4,096フレームの処理境界をまたぐ結果を照合する。
 
 ## ローカルJSONとMCPからWAVのピークを正規化
 
 developの2138361bから、ローカルJSONの `describe_normalization` と `normalize`、MCPの `portable_dsp_wav_normalize` を追加した。設定した音声フォルダー内で新しいWAVを作り、目標値、実測ピークとゲインを返す。Windowsの独立CTest 2件とMCPのstdio試験で、モノラル・ステレオそれぞれの期待PCMとのバイト一致、日本語ファイル名、無効な目標値、フォルダー外の出力拒否と既存ファイル保持を確認した。 [正規化の使い方](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)
 
 42c08a2dのUbuntu CIで `portable-dsp-standalone` が通過した。Windowsでは別途、4,100フレームのステレオ素材をローカルJSONで正規化し、前後33区間の比較で最大ピークが0.5から0.75になったことを確認した。比較結果はローカルの `artifacts/portable-dsp-wav-inspection-reference/normalization-comparison-ymtt5d79/comparison.json` に保存した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47269360855/job/144827882047)
-
-
 ## WAVのピークを指定値に正規化
 
 developのf50ab092から、独立CLIの `--normalize` を追加した。全チャンネルの最大絶対値から共通ゲインを求め、変換後に実測したピークとクリップ数を結果JSONに含める。Windowsでピーク0.5を目標0.75にそろえた出力を独立PCMのSHA-256と照合した。正側と負側の上限、目標0、無音・空入力、不正な目標値、上書き拒否も確認した。独立CTest 2件、MCPの回帰試験、4言語ガイド生成が通過した。 [正規化の使い方](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)
