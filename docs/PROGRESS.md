@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTFPの係数リソースをFIRの入力にする
+
+developの9738631eから、両SDKのPortable DSP 1.0.0・1.1.0の直列グラフで、Manifestに束縛されたbinary64係数を読み込めるようにした。WindowsでTypeScriptのビルド、両言語の関連テスト各6件、両方のインパルス例、API索引の生成確認が通過した。リソースの種類、係数数とバイト長、非有限値、束縛の欠落、処理量と履歴の上限を照合した。 [4言語の図解](guides/ja/audio.md#resource-fir) · [検証用OSTFP](../examples/sdk/serial-resource-fir.ostfp)
+
+7de4bfc6のUbuntu単体とWindows・macOS配布が通過した。Ubuntu配布は既存の翻訳検証で停止した。次は両言語の `dsp-render` で既存PCMパーサーを再利用し、Production Sessionに束縛したWAVの指定範囲をFIRに使う。モノラル共有、チャンネル別、サンプルレートと範囲の一致を検証する。正式リリースは保留。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47437607015)
+
 ## MCPでFIRの出力を受け取り、ピーク・RMSとテールを測る
 
 developのd9fbfa43から、FIRが返したWAVの名前を、別のMCPセッションで動く解析に渡す例を追加した。WindowsのMCP 1.30.0で、入力と同じ区間のピークとRMS、追加テール単独の測定、正確なPCM、空のWAVを確認した。既存のディレイとローパスの連携も通過した。 [4言語の測定例](../sdk/portable-dsp/README.md#fir-mcp-analysis)

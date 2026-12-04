@@ -291,11 +291,13 @@ Use a biquad to filter decoded PCM with a fixed set of normalized coefficients. 
 
 `kind: "fir"` · `kernel.kind: "inline"` · `kernel.coefficients`
 
-A finite impulse response (FIR) filter applies the inline coefficient array in ascending lag order, starting each channel with zero input history. Supply 1 to 262,144 finite coefficients. The kernel is shared across channels and the histories remain separate. Resource and audio-asset kernels report `SDK.UNSUPPORTED_FORMAT` in the serial renderer. An invalid inline array reports `SDK.INVALID_STRUCTURE`.
+A finite impulse response (FIR) filter applies the coefficient array in ascending lag order, starting each channel with zero input history. Supply 1 to 262,144 finite coefficients. The kernel is shared across channels and the histories remain separate. For `kernel.kind: "resource"`, the renderer follows the DSP document's explicit Manifest binding and reads exactly `coefficientCount` little-endian binary64 values. Missing bindings report `SDK.UNRESOLVED_RESOURCE`. An incorrect resource kind, size or non-finite coefficient reports `SDK.INVALID_STRUCTURE`. Audio-asset kernels report `SDK.UNSUPPORTED_FORMAT`.
 
 The work budget counts one unit per FIR tap per output sample, including the tail, and one unit per sample at every other node. The delay storage budget includes one sample per tap per channel of each FIR, including the current input slot. The renderer accumulates directly with the declared float64 rounding and subnormal rules.
 
 [FIR impulse response](../../../guides/en/audio.md#inline-fir) · [OSTFP](../../../../examples/sdk/serial-inline-fir.ostfp) · [Graph JSON](../../../../examples/sdk/serial-inline-fir.dsp.json) · [JavaScript](../../../../examples/sdk/render-inline-fir.mjs) · [Python](../../../../examples/sdk/render-inline-fir.py)
+
+[Resource binding](../../../guides/en/audio.md#resource-fir) · [OSTFP](../../../../examples/sdk/serial-resource-fir.ostfp) · [JSON](../../../../examples/sdk/serial-resource-fir.dsp.json)
 
 `maxFrames` bounds the raw result including the selected tail. `maxNodeSamples` bounds frames × channels × the sum of per-node work units. `maxDelaySamples` bounds the combined delay rings and FIR history. Input, output and that combined history storage are each limited to 8,388,608 scalar samples. An unsupported graph or exceeded budget fails before rendering. The result includes input and archive identities, DSP digest, raw frame counts, compensation and the immutable float64le `output`. Place raw frame n at presentation frame n−compensationFrames. Numerical failure returns `status: "partial"`, the failing frame/channel and node (null for input), and only the completed frames. This operation renders the selected graph independently of Production mixing or device automation. [Bound project](../../../../examples/sdk/serial-delay.ostfp) and [readable graph](../../../../examples/sdk/serial-delay.dsp.json)
 
@@ -351,6 +353,7 @@ The following offers each carry one self-declared bounded claim. The feature IDs
 | `serial-dsp-tanh` | `serial-tanh.v1` | Portable DSP 1.0.0, 1.1.0 | Render a static tanh saturator and mix its wet output with the original signal. |
 | `serial-dsp-biquad` | `serial-biquad.v1` | Portable DSP 1.0.0, 1.1.0 | Render a static second-order filter with normalized coefficients and separate channel history. |
 | `serial-dsp-inline-fir` | `serial-inline-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Render direct FIR convolution with a shared inline kernel and separate channel history. |
+| `serial-dsp-resource-fir` | `serial-resource-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Render FIR from finite, Manifest-bound little-endian binary64 coefficients. |
 | `observed-equality` | `equality-observation.v1` | Reproducibility 1.0.0 | Write an independent observation of stored bytes or JSON value equality on a fixed OSTFP. |
 
 ## Selecting a declared offer

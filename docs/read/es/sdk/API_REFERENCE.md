@@ -319,11 +319,13 @@ Filtra el PCM decodificado con cinco coeficientes normalizados finitos. Los polo
 
 `kind: "fir"` · `kernel.kind: "inline"` · `kernel.coefficients`
 
-Un filtro de respuesta finita al impulso (FIR) aplica los coeficientes en orden ascendente de retardo y comienza con historial en cero por canal. Suministra entre 1 y 262.144 coeficientes finitos. El kernel es común y cada canal tiene su propio historial. Los kernels de recursos o archivos de audio devuelven `SDK.UNSUPPORTED_FORMAT`. Un array inválido devuelve `SDK.INVALID_STRUCTURE`.
+FIR usa de 1 a 262.144 coeficientes finitos en orden ascendente de retardo e inicia cada canal con historial en cero. Los coeficientes son comunes. Con `kernel.kind: "resource"`, el renderizador sigue el vínculo explícito del manifiesto y lee exactamente `coefficientCount` valores binary64 little-endian. Si falta el vínculo, devuelve `SDK.UNRESOLVED_RESOURCE`. Un tipo o tamaño incorrecto o un coeficiente no finito devuelve `SDK.INVALID_STRUCTURE`. Los kernels de audio devuelven `SDK.UNSUPPORTED_FORMAT`.
 
 El límite de trabajo cuenta una unidad por coeficiente FIR y muestra de salida, incluida la cola, y una por muestra en los demás nodos. El almacenamiento de retardo incluye una muestra por coeficiente y canal del FIR, incluida la entrada actual. Se acumula directamente con las reglas float64 de redondeo y subnormales.
 
 [Respuesta al impulso FIR](../../../guides/es/audio.md#inline-fir) · [OSTFP](../../../../examples/sdk/serial-inline-fir.ostfp) · [JSON del grafo](../../../../examples/sdk/serial-inline-fir.dsp.json) · [JavaScript](../../../../examples/sdk/render-inline-fir.mjs) · [Python](../../../../examples/sdk/render-inline-fir.py)
+
+[Vínculo del recurso](../../../guides/es/audio.md#resource-fir) · [OSTFP](../../../../examples/sdk/serial-resource-fir.ostfp) · [JSON](../../../../examples/sdk/serial-resource-fir.dsp.json)
 
 `maxFrames` limita las tramas de salida con la cola. `maxNodeSamples` limita tramas × canales × suma del trabajo de cada nodo. `maxDelaySamples` limita el historial total de retardo y FIR. La entrada, la salida y ese historial están limitados a 8.388.608 muestras cada uno. Se rechazan antes de procesar los grafos incompatibles y los excesos de presupuesto. El resultado incluye las identidades de entrada y archivo, el hash DSP, los recuentos de tramas, la compensación y `output` float64le inmutable. La trama de salida n se presenta en n−compensationFrames. Un error numérico devuelve `status: "partial"`, el lugar del fallo y solo las tramas completas. El nodo es null si falla la entrada. El grafo se procesa independientemente de la mezcla de Production y la automatización. [Proyecto vinculado](../../../../examples/sdk/serial-delay.ostfp) y [gráfico leído](../../../../examples/sdk/serial-delay.dsp.json)
 
@@ -386,6 +388,7 @@ Las siguientes ofertas cada uno lleva una reivindicación limitada autodeclarada
 | `serial-dsp-tanh` | `serial-tanh.v1` | DSP portátil 1.0.0, 1.1.0 | Procesar con un saturador tanh estático y mezclar la salida con la señal original. |
 | `serial-dsp-biquad` | `serial-biquad.v1` | Portable DSP 1.0.0, 1.1.0 | Aplica un filtro fijo de segundo orden con coeficientes normalizados e historial independiente por canal. |
 | `serial-dsp-inline-fir` | `serial-inline-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Aplica convolución FIR directa con un kernel en línea compartido e historial independiente por canal. |
+| `serial-dsp-resource-fir` | `serial-resource-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Procesa FIR con coeficientes binary64 little-endian finitos vinculados en el manifiesto. |
 | `observed-equality` | `equality-observation.v1` | Reproducibilidad 1.0.0 | Escribe una observación independiente de los bajos almacenados o la igualdad de valor JSON en un OSTFP fijo. |
 
 <a id="selecting-a-declared-offer"></a>

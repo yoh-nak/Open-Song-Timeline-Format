@@ -217,6 +217,7 @@
       {"id":"serial-dsp-tanh","feature":"org.ostf.sdk.serial-tanh.v1","action":"render","family":"OSTF-Portable-DSP","versions":["1.0.0","1.1.0"]},
       {"id":"serial-dsp-biquad","feature":"org.ostf.sdk.serial-biquad.v1","action":"render","family":"OSTF-Portable-DSP","versions":["1.0.0","1.1.0"]},
       {"id":"serial-dsp-inline-fir","feature":"org.ostf.sdk.serial-inline-fir.v1","action":"render","family":"OSTF-Portable-DSP","versions":["1.0.0","1.1.0"]},
+      {"id":"serial-dsp-resource-fir","feature":"org.ostf.sdk.serial-resource-fir.v1","action":"render","family":"OSTF-Portable-DSP","versions":["1.0.0","1.1.0"]},
       {"id":"observed-equality","feature":"org.ostf.sdk.equality-observation.v1","action":"write","family":"OSTF-Reproducibility","versions":["1.0.0"]}
     ],
     "basis": "self-declared"

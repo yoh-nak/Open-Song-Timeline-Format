@@ -319,11 +319,13 @@ driveは入力振幅の倍率（0～64）、ceilingは処理音の振幅上限�
 
 `kind: "fir"` · `kernel.kind: "inline"` · `kernel.coefficients`
 
-FIR（有限インパルス応答）フィルターは、チャンネルごとにゼロ履歴から始め、インライン係数を遅れの小さい順に適用します。有限な係数を1〜262,144個指定します。係数は各チャンネルで共通、入力履歴はチャンネル別です。外部リソースやオーディオ素材のカーネルは `SDK.UNSUPPORTED_FORMAT`、無効なインライン配列は `SDK.INVALID_STRUCTURE` を返します。
+FIRはチャンネル別のゼロ履歴から始め、1〜262,144個の有限な係数を遅れの小さい順に適用します。係数は各チャンネルで共通です。`kernel.kind: "resource"` の場合は、Manifestの明示的な束縛をたどり、`coefficientCount` 個のリトルエンディアンbinary64値を読みます。束縛がなければ `SDK.UNRESOLVED_RESOURCE`、リソースの種類や長さが違う場合や係数が非有限なら `SDK.INVALID_STRUCTURE` です。音声素材を直接カーネルにする形式には `SDK.UNSUPPORTED_FORMAT` を返します。
 
 処理量は、テールを含む出力1サンプルについてFIRの1タップを1単位とし、ほかのノードは1サンプルを1単位とします。履歴の上限には、現在の入力を含め、FIRのタップ数×チャンネル数を加算します。float64の丸めと非正規化数の規則に従って直接積和を行います。
 
 [FIRのインパルス応答](../../../guides/ja/audio.md#inline-fir) · [OSTFP](../../../../examples/sdk/serial-inline-fir.ostfp) · [グラフJSON](../../../../examples/sdk/serial-inline-fir.dsp.json) · [JavaScript](../../../../examples/sdk/render-inline-fir.mjs) · [Python](../../../../examples/sdk/render-inline-fir.py)
+
+[係数リソースの束縛](../../../guides/ja/audio.md#resource-fir) · [OSTFP](../../../../examples/sdk/serial-resource-fir.ostfp) · [JSON](../../../../examples/sdk/serial-resource-fir.dsp.json)
 
 `maxFrames` はテール込みの出力フレーム数を制限します。`maxNodeSamples` はフレーム数×チャンネル数×各ノードの処理単位の合計を制限します。`maxDelaySamples` はディレイとFIRの履歴を合わせた上限です。入力、出力、履歴はそれぞれ8,388,608サンプルが上限です。上限超過や未対応のグラフは処理前にエラーを返します。結果には入力とOSTFPの識別情報、DSP文書のダイジェスト、フレーム数、補償フレーム数、不変のfloat64le `output` が入ります。出力フレーム n の表示位置は n−compensationFrames です。数値エラーでは `status: "partial"`、失敗箇所と完了済みフレームを返します。入力で失敗した場合のノードIDはnullです。Productionのミックスやデバイスオートメーションから独立してグラフを処理します。 [結合プロジェクト](../../../../examples/sdk/serial-delay.ostfp) そして、 [読みやすいグラフ](../../../../examples/sdk/serial-delay.dsp.json)
 
@@ -386,6 +388,7 @@ FIR（有限インパルス応答）フィルターは、チャンネルごと�
 | `serial-dsp-tanh` | `serial-tanh.v1` | ポータブル DSP 1.0.0、1.1.0 | 固定設定のtanhサチュレーターで処理した信号と原音を混ぜます。 |
 | `serial-dsp-biquad` | `serial-biquad.v1` | Portable DSP 1.0.0, 1.1.0 | 正規化係数とチャンネル別の履歴で、固定の2次フィルターを処理します。 |
 | `serial-dsp-inline-fir` | `serial-inline-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 共有インライン係数とチャンネル別の履歴でFIRの直接畳み込みを行います。 |
+| `serial-dsp-resource-fir` | `serial-resource-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Manifestに束縛した有限のリトルエンディアンbinary64係数でFIRを処理します。 |
 | `observed-equality` | `equality-observation.v1` | 再生可能 1.0.0 | 固定 OSTFP に保存されたバイトまたは JSON 値等式の独立した観察を書く。 |
 
 <a id="selecting-a-declared-offer"></a>

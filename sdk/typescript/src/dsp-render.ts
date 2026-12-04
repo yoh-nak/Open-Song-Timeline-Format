@@ -89,7 +89,8 @@ function inRange(value: unknown, max: number): value is number {
   return typeof value === "number" && value >= 0 && value <= max;
 }
 
-function orderStages(graph: Row, channels: number, mainId: string, maxDelaySamples: number): Stage[] {
+function orderStages(graph: Row, channels: number, mainId: string, maxDelaySamples: number,
+  readCoefficients: (resourceId: string, count: number) => number[]): Stage[] {
   const stages = new Map<string, Stage>();
   let delaySamples = 0;
   for (const node of list(graph.nodes)) {
@@ -126,18 +127,23 @@ function orderStages(graph: Row, channels: number, mainId: string, maxDelaySampl
     } else if (node.kind === "fir") {
       fieldsOnly(node, ["id", "kind", "channels", "kernel"]);
       const kernel = object(node.kernel);
-      if (kernel.kind === "resource" || kernel.kind === "audioAsset") unsupported("Expected an inline FIR kernel.");
-      fieldsOnly(kernel, ["kind", "coefficients"]);
-      const coefficients = kernel.coefficients;
-      if (kernel.kind !== "inline" || !Array.isArray(coefficients) || coefficients.length < 1 ||
-          coefficients.length > 262144 || !coefficients.every(v => typeof v === "number" && Number.isFinite(v))) {
-        invalid("Invalid inline FIR coefficients.");
+      if (kernel.kind === "audioAsset") unsupported("Audio-asset FIR kernels are outside the serial renderer.");
+      const resource = kernel.kind === "resource";
+      fieldsOnly(kernel, resource ? ["kind", "resourceId", "coefficientCount"] : ["kind", "coefficients"]);
+      const inline = kernel.coefficients;
+      const tapCount = resource ? kernel.coefficientCount : Array.isArray(inline) ? inline.length : 0;
+      if ((kernel.kind !== "inline" && !resource) || !count(tapCount) || tapCount < 1 || tapCount > 262144) {
+        invalid("Invalid FIR coefficient count or kernel kind.");
       }
-      const historySamples = coefficients.length * channels;
+      const historySamples = tapCount * channels;
       if (historySamples > maxDelaySamples - delaySamples) throw new SdkError("SDK.RESOURCE_LIMIT", "FIR history exceeds the sample budget.");
       delaySamples += historySamples;
+      const coefficients = resource ? readCoefficients(id(kernel.resourceId), tapCount) : inline;
+      if (!Array.isArray(coefficients) || !coefficients.every(v => typeof v === "number" && Number.isFinite(v))) {
+        invalid("Expected finite FIR coefficients.");
+      }
       stages.set(key, {id: key, kernel: coefficients, historySamples});
-    } else unsupported("Expected a static gain, delay, saturator, biquad or inline FIR node.");
+    } else unsupported("Expected a static gain, delay, saturator, biquad or FIR node.");
   }
   if (!stages.size) invalid("A graph requires at least one node.");
   const incoming = new Map<string, Row>();
@@ -216,7 +222,18 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
   }
   if (!count(graph.compensationFrames) || !count(graph.tailFrames)) invalid("Invalid raw output alignment or tail.");
   const frames = inputFrames + (includeTail ? graph.tailFrames : 0);
-  const stages = orderStages(graph, channels, id(main.id), Math.min(maxDelaySamples, bufferSamples));
+  let declarations: Map<unknown, Row> | undefined;
+  const readCoefficients = (resourceId: string, tapCount: number) => {
+    const bytes = project.resolveResource(member.path, "dspResource", resourceId);
+    declarations ??= new Map(list(document.resources).map(resource => [resource.id, resource]));
+    const declaration = declarations.get(resourceId);
+    if (declaration?.kind !== "coefficients" || declaration.byteLength !== tapCount * 8 || bytes.byteLength !== tapCount * 8) {
+      invalid("FIR coefficient resource kind or byte length does not match the kernel.");
+    }
+    const data = new DataView(bytes.copyBytes().buffer);
+    return Array.from({length: tapCount}, (_, index) => data.getFloat64(index * 8, true));
+  };
+  const stages = orderStages(graph, channels, id(main.id), Math.min(maxDelaySamples, bufferSamples), readCoefficients);
   const workPerSample = stages.reduce((sum, stage) => sum + ("kernel" in stage ? stage.kernel.length : 1), 0);
   if (!count(frames) || frames > maxFrames || frames * channels > bufferSamples || frames * channels > Math.floor(maxNodeSamples / workPerSample)) {
     throw new SdkError("SDK.RESOURCE_LIMIT", "DSP invocation exceeds its frame or node-sample budget.");

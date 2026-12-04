@@ -29,6 +29,8 @@ The TypeScript/JavaScript and Python development SDKs render static normalized b
 
 The same serial renderers support FIR convolution with a shared inline kernel in both profiles. Shared fixtures check exact float64 output, ordered taps, interleaved channel histories and exact budget boundaries. [FIR impulse response](../../../guides/en/audio.md#inline-fir) · [Test vectors](../../../../sdk/fixtures/serial-inline-fir.json)
 
+The serial renderers also support finite binary64 FIR resources bound through OSTFP in both profiles. They check the declared kind, coefficient count and actual bytes before rendering. [Resource binding](../../../guides/en/audio.md#resource-fir) · [JSON](../../../../sdk/fixtures/serial-resource-fir.json)
+
 ## OSTF Tools Project Sync
 
 The [Project Sync specification](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md) defines automatic snapshot refresh outside a Tool window. TypeScript and Python provide in-process scoped subscriptions, revision checks and a Tool client that rejects delayed replies and hides an invalidated view. Two native Windows fixture instances verified notification, snapshot capture and Undo over the draft ABI. Independent DAW integration remains open.

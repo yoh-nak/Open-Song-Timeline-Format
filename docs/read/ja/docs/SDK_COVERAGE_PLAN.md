@@ -29,6 +29,8 @@ TypeScript／JavaScriptとPythonの開発版SDKはPortable DSP 1.0.0・1.1.0の�
 
 両版の直列レンダラーで、共有インライン係数を使うFIRを処理できます。共通データでfloat64の出力、タップ順、チャンネル別の履歴、処理と履歴の上限を照合しました。 [FIRのインパルス応答](../../../guides/ja/audio.md#inline-fir) · [共通検証データ](../../../../sdk/fixtures/serial-inline-fir.json)
 
+両版で、OSTFPのManifestに束縛されたbinary64のFIR係数を処理できます。リソース種別、係数数、実際のバイト列を処理前に確認します。 [係数リソースの束縛](../../../guides/ja/audio.md#resource-fir) · [JSON](../../../../sdk/fixtures/serial-resource-fir.json)
+
 <a id="ostf-tools-project-sync"></a>
 ## OSTF Toolsのプロジェクト同期
 

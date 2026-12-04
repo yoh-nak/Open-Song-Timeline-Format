@@ -109,6 +109,16 @@ Send one 48 kHz mono sample of amplitude `1` to the `fir` graph. The graph store
 
 [OSTFP](../../../examples/sdk/serial-inline-fir.ostfp) · [Graph JSON](../../../examples/sdk/serial-inline-fir.dsp.json) · [JavaScript](../../../examples/sdk/render-inline-fir.mjs) · [Python](../../../examples/sdk/render-inline-fir.py)
 
+<a name="resource-fir"></a>
+
+## Follow a binary64 coefficient resource
+
+![The kernel names a resource, the Manifest binds it to an asset and the asset points to the binary file.](../../images/workshop/resource-fir-binding.svg)
+
+The same three coefficients can live in a package member. In this sample, `kernel.resourceId` is `response`. The Manifest ties that ID to `response-binary64`, which identifies `dsp/response.f64le` and its digest. Three binary64 coefficients occupy exactly 24 bytes. Run either FIR example with `examples/sdk/serial-resource-fir.ostfp` as the argument to get the same impulse response.
+
+[OSTFP](../../../examples/sdk/serial-resource-fir.ostfp) · [Resource graph JSON](../../../examples/sdk/serial-resource-fir.dsp.json)
+
 <a name="pitch"></a>
 
 ## Retune one note inside a recorded chord

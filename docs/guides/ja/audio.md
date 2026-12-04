@@ -109,6 +109,16 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 [OSTFP](../../../examples/sdk/serial-inline-fir.ostfp) · [グラフJSON](../../../examples/sdk/serial-inline-fir.dsp.json) · [JavaScript](../../../examples/sdk/render-inline-fir.mjs) · [Python](../../../examples/sdk/render-inline-fir.py)
 
+<a name="resource-fir"></a>
+
+## バイナリ係数の参照先をたどる
+
+![カーネルが係数リソースを指定し、Manifestの束縛と素材宣言からバイナリファイルを解決します。](../../images/workshop/resource-fir-binding.svg)
+
+同じ3つの係数をパッケージ内のファイルに置けます。この例の `kernel.resourceId` は `response` です。Manifestは `response-binary64` に結び付け、`dsp/response.f64le` のパスとダイジェストを記録します。binary64の係数3つで24バイトです。FIRの実行例に `examples/sdk/serial-resource-fir.ostfp` を引数として渡すと同じインパルス応答が得られます。
+
+[OSTFP](../../../examples/sdk/serial-resource-fir.ostfp) · [係数リソースのグラフJSON](../../../examples/sdk/serial-resource-fir.dsp.json)
+
 <a name="pitch"></a>
 
 ## 和音の中の1音だけを移調する

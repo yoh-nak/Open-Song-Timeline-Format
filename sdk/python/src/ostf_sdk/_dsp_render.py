@@ -96,7 +96,7 @@ class _Biquad:
 
 @dataclass(frozen=True)
 class _Fir:
-    coefficients: list[float]
+    coefficients: list[float] | tuple[float, ...]
 
     def process(self, value, sample_index, channels, ring):
         cursor = sample_index % len(ring)
@@ -114,7 +114,7 @@ def _in_range(value, maximum):
     return type(value) in (int, float) and 0 <= value <= maximum
 
 
-def _order_stages(graph, channels, main_id, max_delay_samples):
+def _order_stages(graph, channels, main_id, max_delay_samples, read_coefficients):
     stages, delay_samples = {}, 0
     for node in _list(graph.get("nodes")):
         key = _id(node.get("id"))
@@ -159,21 +159,25 @@ def _order_stages(graph, channels, main_id, max_delay_samples):
         elif node.get("kind") == "fir":
             _fields_only(node, ("id", "kind", "channels", "kernel"))
             kernel = _row(node.get("kernel"))
-            if kernel.get("kind") in ("resource", "audioAsset"):
-                _unsupported("Expected an inline FIR kernel.")
-            _fields_only(kernel, ("kind", "coefficients"))
-            coefficients = kernel.get("coefficients")
-            if (kernel.get("kind") != "inline" or not isinstance(coefficients, list) or
-                not 1 <= len(coefficients) <= 262144 or
-                any(type(value) not in (int, float) or not math.isfinite(value) for value in coefficients)):
-                _invalid("Invalid inline FIR coefficients.")
-            length = len(coefficients) * channels
+            kind = kernel.get("kind")
+            if kind == "audioAsset":
+                _unsupported("Audio-asset FIR kernels are outside the serial renderer.")
+            resource = kind == "resource"
+            _fields_only(kernel, ("kind", "resourceId", "coefficientCount") if resource else ("kind", "coefficients"))
+            inline = kernel.get("coefficients")
+            tap_count = kernel.get("coefficientCount") if resource else len(inline) if isinstance(inline, list) else 0
+            if kind not in ("inline", "resource") or not _count(tap_count) or not 1 <= tap_count <= 262144:
+                _invalid("Invalid FIR coefficient count or kernel kind.")
+            length = int(tap_count) * channels
             if length > max_delay_samples - delay_samples:
                 raise SdkError("SDK.RESOURCE_LIMIT", "FIR history exceeds the sample budget.")
             delay_samples += length
+            coefficients = read_coefficients(_id(kernel.get("resourceId")), int(tap_count)) if resource else inline
+            if any(type(value) not in (int, float) or not math.isfinite(value) for value in coefficients):
+                _invalid("Expected finite FIR coefficients.")
             stages[key] = (key, _Fir(coefficients), length)
         else:
-            _unsupported("Expected a static gain, delay, saturator, biquad or inline FIR node.")
+            _unsupported("Expected a static gain, delay, saturator, biquad or FIR node.")
     if not stages:
         _invalid("A graph requires at least one node.")
     incoming = {}
@@ -255,7 +259,20 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
     if not _count(graph.get("compensationFrames")) or not _count(graph.get("tailFrames")):
         _invalid("Invalid raw output alignment or tail.")
     frames = input_frames + (int(graph["tailFrames"]) if tail else 0)
-    stages = _order_stages(graph, channels, _id(ports[0].get("id")), min(max_delay, _BUFFER_SAMPLES))
+    declarations = None
+
+    def read_coefficients(resource_id, tap_count):
+        nonlocal declarations
+        data = project.resolve_resource(member["path"], "dspResource", resource_id)
+        if declarations is None:
+            declarations = {row.get("id"): row for row in _list(document.get("resources"))}
+        declaration = declarations.get(resource_id, {})
+        if (declaration.get("kind") != "coefficients" or declaration.get("byteLength") != tap_count * 8
+                or data.byte_length != tap_count * 8):
+            _invalid("FIR coefficient resource kind or byte length does not match the kernel.")
+        return struct.unpack(f"<{tap_count}d", data.copy_bytes())
+
+    stages = _order_stages(graph, channels, _id(ports[0].get("id")), min(max_delay, _BUFFER_SAMPLES), read_coefficients)
     work_per_sample = sum(len(operation.coefficients) if isinstance(operation, _Fir) else 1
                           for _, operation, _ in stages)
     if frames > maximum or frames * channels > _BUFFER_SAMPLES or frames * channels * work_per_sample > max_work:

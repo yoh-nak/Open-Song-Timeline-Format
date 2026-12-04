@@ -38,7 +38,7 @@ await attachDraftSessionSnapshot(source, limits, snapshot, maxDocumentBytes, id,
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/native-session.ts#L266) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3745)
+[宣言 / Source](../../../sdk/typescript/src/native-session.ts#L266) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3746)
 
 ## authorBaselinePreparedSession
 
@@ -56,7 +56,7 @@ await authorBaselinePreparedSession(source, limits, snapshot, baselineScore, par
 
 **戻り値 / Returns** `Promise<Readonly<{ original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; scoreIdentity: Readonly<...>; sourceArchiveIdentity: Readonly<...>; anchor: Readonly<...>; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/native-session.ts#L678) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L4115)
+[宣言 / Source](../../../sdk/typescript/src/native-session.ts#L678) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L4116)
 
 ## authorDraftSessionSnapshot
 
@@ -72,7 +72,7 @@ await authorDraftSessionSnapshot(source, limits, input, maxDocumentBytes)
 
 **戻り値 / Returns** `Promise<Readonly<{ participants?: readonly Readonly<{ participantId: any; kind: any; assignedTrackIds: readonly any[]; }>[]; profile: "OSTF-Draft-Distributed-Session"; profileVersion: "0.1.0-draft.1"; recordType: "snapshot"; ... 8 more ...; stateRevision: 0; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/native-session.ts#L48) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3743)
+[宣言 / Source](../../../sdk/typescript/src/native-session.ts#L48) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L3744)
 
 ## commitBaselineSessionStateEvent
 
@@ -88,7 +88,7 @@ await commitBaselineSessionStateEvent(storage, namespace, maxBytes, event, limit
 
 **戻り値 / Returns** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "replayed"; revision: string; stateRevision: number; }> | Readonly<{ ...; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/baseline-session-storage.ts#L74) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L2102)
+[宣言 / Source](../../../sdk/typescript/src/baseline-session-storage.ts#L74) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L2103)
 
 ## ExternalOstfSession
 
@@ -141,7 +141,7 @@ await initializeBaselineSessionHistory(storage, namespace, maxBytes, score, snap
 
 **戻り値 / Returns** `Promise<EfficientCheckpointWrite>`
 
-[宣言 / Source](../../../sdk/typescript/src/baseline-session-storage.ts#L56) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L2100)
+[宣言 / Source](../../../sdk/typescript/src/baseline-session-storage.ts#L56) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L2101)
 
 ## inspectBaselineSessionStateEvent
 
@@ -159,7 +159,7 @@ await inspectBaselineSessionStateEvent(baselineScore, snapshot, event, maxScoreB
 
 **戻り値 / Returns** `Promise<Readonly<{ acceptedOriginal?: ByteSequence; scope: "baseline-session-state-event-envelope"; original: ByteSequence; originalSnapshot: ByteSequence; ... 4 more ...; replayed: boolean; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/native-session.ts#L390) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L4368)
+[宣言 / Source](../../../sdk/typescript/src/native-session.ts#L390) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L4369)
 
 ## inspectScorePerformancePlanRoute
 
@@ -195,7 +195,7 @@ await projectDraftSessionLifecycleToBaseline(source, limits, snapshot, events, b
 
 **戻り値 / Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; events: readonly Readonly<{ original: ByteSequence; output: ByteSequence; }>[]; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/native-session.ts#L605) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L4353)
+[宣言 / Source](../../../sdk/typescript/src/native-session.ts#L605) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L4354)
 
 ## readBaselineSessionHistory
 
@@ -211,7 +211,7 @@ await readBaselineSessionHistory(storage, namespace, maxBytes, limits, maxDocume
 
 **戻り値 / Returns** `Promise<Readonly<{ revision: string; history: Readonly<{ originalSnapshot: ByteSequence; score: ByteSequence; sessionId: unknown; sessionStatus: "prepared" | "playing" | "stopped"; stateRevision: number; position: Readonly<...> | undefined; participants: readonly Readonly<...>[]; events: readonly ByteSequence[]; }>;...`
 
-[宣言 / Source](../../../sdk/typescript/src/baseline-session-storage.ts#L63) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L2115)
+[宣言 / Source](../../../sdk/typescript/src/baseline-session-storage.ts#L63) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L2116)
 
 ## verifyBaselineSessionStateHistory
 
@@ -229,7 +229,7 @@ await verifyBaselineSessionStateHistory(baselineScore, snapshot, events, limits,
 
 **戻り値 / Returns** `Promise<Readonly<{ originalSnapshot: ByteSequence; score: ByteSequence; sessionId: unknown; sessionStatus: "prepared" | "playing" | "stopped"; stateRevision: number; position: Readonly<...> | undefined; participants: readonly Readonly<...>[]; events: readonly ByteSequence[]; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/native-session.ts#L476) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L4391)
+[宣言 / Source](../../../sdk/typescript/src/native-session.ts#L476) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#draft-ostfp-to-54) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L4392)
 
 ## verifyDraftSessionLifecycle
 
@@ -247,7 +247,7 @@ await verifyDraftSessionLifecycle(source, limits, snapshot, events, maxDocumentB
 
 **戻り値 / Returns** `Promise<Readonly<{ participants?: readonly BaselineSessionParticipant[]; sessionId: string; stateRevision: number; sessionStatus: "prepared" | "playing" | "stopped"; visitId: string; events: readonly ByteSequence[]; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/native-session.ts#L291) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L4313)
+[宣言 / Source](../../../sdk/typescript/src/native-session.ts#L291) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L4314)
 
 ## verifyDraftSessionSnapshot
 
@@ -263,4 +263,4 @@ await verifyDraftSessionSnapshot(source, limits, snapshot, maxDocumentBytes)
 
 **戻り値 / Returns** `Promise<Readonly<{ original: ByteSequence; binding: Readonly<{ participants?: readonly Readonly<{ participantId: any; kind: any; assignedTrackIds: readonly any[]; }>[]; profile: "OSTF-Draft-Distributed-Session"; ... 10 more ...; stateRevision: 0; }>; visits: readonly Readonly<...>[]; visitSegments: readonly Readonly...`
 
-[宣言 / Source](../../../sdk/typescript/src/native-session.ts#L258) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L4110)
+[宣言 / Source](../../../sdk/typescript/src/native-session.ts#L258) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L4111)

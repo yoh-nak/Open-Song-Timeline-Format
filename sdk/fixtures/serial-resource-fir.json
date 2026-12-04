@@ -1,0 +1,16 @@
+{
+  "project": "examples/sdk/serial-resource-fir.ostfp",
+  "graph": "fir",
+  "resourceId": "response",
+  "resourceMember": "dsp/response.f64le",
+  "coefficientCount": 3,
+  "coefficients": [0.5, 0.25, -0.125],
+  "input": [1],
+  "output": [0.5, 0.25, -0.125],
+  "errors": {
+    "unbound": "SDK.UNRESOLVED_RESOURCE",
+    "wrong-kind": "SDK.INVALID_STRUCTURE",
+    "wrong-count": "SDK.INVALID_STRUCTURE",
+    "non-finite": "SDK.INVALID_STRUCTURE"
+  }
+}

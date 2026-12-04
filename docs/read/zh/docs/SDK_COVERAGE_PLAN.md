@@ -29,6 +29,8 @@ TypeScript/JavaScript 和 Python 开发版可在 Portable DSP 1.0.0、1.1.0 串�
 
 两个版本的串联渲染器均支持共享内联卷积核的 FIR 卷积。共享样本校验了精确的 float64 输出、抽头顺序、独立声道历史和精确上限。 [FIR 脉冲响应](../../../guides/zh/audio.md#inline-fir) · [测试数据](../../../../sdk/fixtures/serial-inline-fir.json)
 
+两个版本均支持由 OSTFP 绑定的有限 binary64 FIR 系数。渲染前检查种类、系数数及实际字节。 [资源绑定](../../../guides/zh/audio.md#resource-fir) · [JSON](../../../../sdk/fixtures/serial-resource-fir.json)
+
 <a id="ostf-tools-project-sync"></a>
 ## OSTF 工具项目同步
 

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 184" role="img" aria-labelledby="title" xml:lang="zh">
+  <title id="title">dsp.json kernel → manifest.json binding → dsp/response.f64le</title>
+  <rect width="800" height="184" rx="12" fill="#f3f7f5" />
+  <g>
+    <rect x="16" y="17" width="222" height="150" rx="10" fill="#f4e9cb" />
+    <rect x="267" y="17" width="238" height="150" rx="10" fill="#d9ebe4" />
+    <rect x="535" y="17" width="249" height="150" rx="10" fill="#dce8f1" />
+  </g>
+  <g font-family="sans-serif" font-size="18" font-weight="bold" fill="#15323c">
+    <text x="32" y="48">dsp.json</text>
+    <text x="283" y="48">manifest.json</text>
+    <text x="552" y="48">dsp/response.f64le</text>
+  </g>
+  <g font-family="monospace" font-size="13" fill="#15323c">
+    <text x="32" y="78">kernel.kind = resource</text>
+    <text x="32" y="103">resourceId = response</text>
+    <text x="32" y="128">coefficientCount = 3</text>
+    <text x="283" y="78">bindings[]</text>
+    <text x="283" y="103">resourceId = response</text>
+    <text x="283" y="128">assetId = response-binary64</text>
+    <text x="552" y="78">assets[] / sha256</text>
+    <text x="552" y="103">3 × 8 = 24 B</text>
+    <text x="552" y="128">0.5 · 0.25 · −0.125</text>
+  </g>
+  <path d="M242 91H262m-6-5 6 5-6 5M509 91H530m-6-5 6 5-6 5" fill="none" stroke="#087363" stroke-width="2" />
+</svg>

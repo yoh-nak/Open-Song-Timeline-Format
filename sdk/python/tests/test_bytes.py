@@ -1581,6 +1581,7 @@ class ByteContractTests(unittest.TestCase):
             ("serial-dsp-tanh", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
             ("serial-dsp-biquad", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
             ("serial-dsp-inline-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
+            ("serial-dsp-resource-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ("1.0.0", "1.1.0")),
             ("wave-pcm-comparison", "reproducibility", "read", "OSTF-Reproducibility", ("1.0.0",)),
             ("observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ("1.0.0",)),
         )
@@ -3417,18 +3418,63 @@ class ByteContractTests(unittest.TestCase):
         doc = json.loads(external.read_member("dsp.json").copy_bytes())
         graph = json.loads(template)["graphs"][0]
         doc["graphs"].append(graph)
-        for kernel in (
-            dict(kind="resource", resourceId="two-tap-coefficients", coefficientCount=2),
-            dict(kind="audioAsset", assetId="source-audio", startFrame=0, frameCount=2, channelMapping="mono-shared"),
-        ):
-            graph["nodes"][0]["kernel"] = kernel
-            modified = self._rebind_test_companion(external, doc, external_limits, "dsp")
-            with self.assertRaises(SdkError) as failure:
-                ostf_sdk.render_portable_dsp_serial(modified, fixture["graph"], struct.pack("<d", 1), dict(
-                    channels=1, sampleRateHz=48000, includeTail=False, maxFrames=1, maxNodeSamples=3, maxDelaySamples=3,
-                ))
-            self.assertEqual(failure.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
-            self.assertIn("inline FIR kernel", str(failure.exception))
+        graph["nodes"][0]["kernel"] = dict(kind="audioAsset", assetId="source-audio", startFrame=0,
+                                            frameCount=2, channelMapping="mono-shared")
+        modified = self._rebind_test_companion(external, doc, external_limits, "dsp")
+        with self.assertRaises(SdkError) as failure:
+            ostf_sdk.render_portable_dsp_serial(modified, fixture["graph"], struct.pack("<d", 1), dict(
+                channels=1, sampleRateHz=48000, includeTail=False, maxFrames=1, maxNodeSamples=3, maxDelaySamples=3,
+            ))
+        self.assertEqual(failure.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+        self.assertIn("Audio-asset FIR", str(failure.exception))
+
+    def test_serial_resource_fir(self):
+        root = Path(__file__).resolve().parents[3]
+        fixture = json.loads((root / "sdk/fixtures/serial-resource-fir.json").read_bytes())
+        limits = OstfpLimits(max_archive_bytes=65536, max_expanded_bytes=65536, max_members=8)
+        fixed = inspect_ostfp((root / fixture["project"]).read_bytes(), limits)
+        template = fixed.read_member("dsp.json").copy_bytes()
+        self.assertEqual(template, (root / "examples/sdk/serial-resource-fir.dsp.json").read_bytes())
+        source = fixed.read_member(fixture["resourceMember"])
+        self.assertEqual(source.copy_bytes(), struct.pack("<3d", *fixture["coefficients"]))
+        options = dict(channels=1, sampleRateHz=48000, includeTail=True, maxFrames=3, maxNodeSamples=9, maxDelaySamples=3)
+        samples = struct.pack("<d", fixture["input"][0])
+        draft = migrate_ostfp_to_native_draft(fixed.original.copy_bytes(), limits)
+        candidate = ostf_sdk.migrate_draft_ostfp_to_candidate(draft.output.copy_bytes(), limits)
+        current = ostf_sdk.inspect_native_ostfp_candidate(candidate.output.copy_bytes(), limits)
+        for edition in (fixed, current):
+            result = ostf_sdk.render_portable_dsp_serial(edition, fixture["graph"], samples, options)
+            self.assertEqual(result["status"], "complete")
+            self.assertEqual(result["output"].copy_bytes(), struct.pack("<3d", *fixture["output"]))
+            for key in ("maxNodeSamples", "maxDelaySamples"):
+                with self.assertRaises(SdkError) as failure:
+                    ostf_sdk.render_portable_dsp_serial(edition, fixture["graph"], samples,
+                                                       {**options, key: options[key] - 1})
+                self.assertEqual(failure.exception.diagnostic.code, "SDK.RESOURCE_LIMIT")
+        for mode, code in fixture["errors"].items():
+            with self.subTest(mode=mode):
+                manifest = json.loads(fixed.read_member("manifest.json").copy_bytes())
+                doc = json.loads(template)
+                resource = source
+                if mode == "unbound":
+                    manifest["bindings"] = []
+                if mode == "wrong-kind":
+                    doc["resources"][0]["kind"] = "other"
+                if mode == "wrong-count":
+                    doc["graphs"][0]["nodes"][0]["kernel"]["coefficientCount"] = fixture["coefficientCount"] - 1
+                if mode == "non-finite":
+                    altered = struct.pack("<d", float("nan")) + source.copy_bytes()[8:]
+                    resource = ByteSequence.capture(altered, len(altered))
+                    doc["resources"][0]["sha256"] = manifest["assets"][0]["sha256"] = resource.identify().sha256
+                dsp = ByteSequence.capture(json.dumps(doc).encode(), 65536)
+                manifest["documents"][0]["sha256"] = dsp.identify().sha256
+                archive = _write_stored_ostfp(fixed.score_path, fixed.read_member("mimetype"),
+                                              ByteSequence.capture(json.dumps(manifest).encode(), 65536), fixed.score.original,
+                                              [("dsp.json", dsp), (fixture["resourceMember"], resource)], limits)
+                variant = inspect_ostfp(archive.copy_bytes(), limits)
+                with self.assertRaises(SdkError) as failure:
+                    ostf_sdk.render_portable_dsp_serial(variant, fixture["graph"], samples, options)
+                self.assertEqual(failure.exception.diagnostic.code, code)
 
 
 class LiteConversionTests(unittest.TestCase):

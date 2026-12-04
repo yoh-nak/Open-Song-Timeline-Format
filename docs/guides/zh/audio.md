@@ -109,6 +109,16 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 [OSTFP](../../../examples/sdk/serial-inline-fir.ostfp) · [图 JSON](../../../examples/sdk/serial-inline-fir.dsp.json) · [JavaScript](../../../examples/sdk/render-inline-fir.mjs) · [Python](../../../examples/sdk/render-inline-fir.py)
 
+<a name="resource-fir"></a>
+
+## 跟踪 binary64 系数资源
+
+![卷积核指定资源，清单将其绑定到素材，素材指向二进制文件。](../../images/workshop/resource-fir-binding.svg)
+
+相同的三个系数也可以放在包内文件中。本示例的 `kernel.resourceId` 为 `response`。清单将其绑定到 `response-binary64`，后者指定 `dsp/response.f64le` 及其摘要。三个 binary64 系数恰好占用 24 字节。将 `examples/sdk/serial-resource-fir.ostfp` 作为参数传给任一 FIR 示例即可得到相同脉冲响应。
+
+[OSTFP](../../../examples/sdk/serial-resource-fir.ostfp) · [资源图 JSON](../../../examples/sdk/serial-resource-fir.dsp.json)
+
 <a name="pitch"></a>
 
 ## 只校正录音和弦中的一个音

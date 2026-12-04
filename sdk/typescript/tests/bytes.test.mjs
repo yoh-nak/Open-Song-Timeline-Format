@@ -1171,6 +1171,7 @@ test("SDK declares its bounded standalone Lite offer in a fresh profile", () => 
     ["serial-dsp-tanh", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["serial-dsp-biquad", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["serial-dsp-inline-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
+    ["serial-dsp-resource-fir", "portable-dsp", "render", "OSTF-Portable-DSP", ["1.0.0","1.1.0"]],
     ["wave-pcm-comparison", "reproducibility", "read", "OSTF-Reproducibility", ["1.0.0"]],
     ["observed-equality", "reproducibility", "write", "OSTF-Reproducibility", ["1.0.0"]],
   ];
@@ -6123,15 +6124,58 @@ test("serial inline FIR preserves tap order, channel history and execution bound
   const doc = JSON.parse(Buffer.from(external.readMember("dsp.json").copyBytes()));
   const graph = structuredClone(template.graphs[0]);
   doc.graphs.push(graph);
-  for (const kernel of [
-    {kind: "resource", resourceId: "two-tap-coefficients", coefficientCount: 2},
-    {kind: "audioAsset", assetId: "source-audio", startFrame: 0, frameCount: 2, channelMapping: "mono-shared"},
-  ]) {
-    graph.nodes[0].kernel = kernel;
-    const modified = await rebindTestCompanion(external, doc, externalLimits, "dsp");
-    await assert.rejects(sdk.renderPortableDspSerial(modified, fixture.graph, f64([1]), {
-      channels: 1, sampleRateHz: 48000, includeTail: false, maxFrames: 1, maxNodeSamples: 3, maxDelaySamples: 3,
-    }), error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /inline FIR kernel/.test(error.message));
+  graph.nodes[0].kernel = {kind: "audioAsset", assetId: "source-audio", startFrame: 0, frameCount: 2, channelMapping: "mono-shared"};
+  const modified = await rebindTestCompanion(external, doc, externalLimits, "dsp");
+  await assert.rejects(sdk.renderPortableDspSerial(modified, fixture.graph, f64([1]), {
+    channels: 1, sampleRateHz: 48000, includeTail: false, maxFrames: 1, maxNodeSamples: 3, maxDelaySamples: 3,
+  }), error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /Audio-asset FIR/.test(error.message));
+});
+
+test("serial resource FIR uses only the explicit binary64 package binding", async () => {
+  const root = new URL("../../../", import.meta.url);
+  const fixture = JSON.parse(await readFile(new URL("sdk/fixtures/serial-resource-fir.json", root)));
+  const limits = {maxArchiveBytes: 65536, maxExpandedBytes: 65536, maxMembers: 8};
+  const fixed = await sdk.inspectOstfp(await readFile(new URL(fixture.project, root)), limits);
+  const template = Buffer.from(fixed.readMember("dsp.json").copyBytes());
+  assert.deepEqual(template, await readFile(new URL("examples/sdk/serial-resource-fir.dsp.json", root)));
+  const bytes = Buffer.from(fixed.readMember(fixture.resourceMember).copyBytes());
+  assert.deepEqual(fixture.coefficients, fixture.coefficients.map((_, i) => bytes.readDoubleLE(i * 8)));
+  const options = {channels: 1, sampleRateHz: 48000, includeTail: true, maxFrames: 3, maxNodeSamples: 9, maxDelaySamples: 3};
+  const input = Buffer.alloc(8);
+  input.writeDoubleLE(fixture.input[0]);
+  const render = (source, bounds = options) => sdk.renderPortableDspSerial(source, fixture.graph, input, bounds);
+  const draft = await sdk.migrateOstfpToNativeDraft(fixed.original.copyBytes(), limits);
+  const candidate = await sdk.migrateDraftOstfpToCandidate(draft.output.copyBytes(), limits);
+  const current = await sdk.inspectNativeOstfpCandidate(candidate.output.copyBytes(), limits);
+  for (const source of [fixed, current]) {
+    const result = await render(source);
+    assert.equal(result.status, "complete");
+    const output = Buffer.from(result.output.copyBytes());
+    assert.deepEqual(fixture.output, fixture.output.map((_, i) => output.readDoubleLE(i * 8)));
+    await assert.rejects(render(source, {...options, maxNodeSamples: 8}), errorCode("SDK.RESOURCE_LIMIT"));
+    await assert.rejects(render(source, {...options, maxDelaySamples: 2}), errorCode("SDK.RESOURCE_LIMIT"));
+  }
+  const capture = value => ByteSequence.capture(Buffer.from(JSON.stringify(value)), 65536);
+  for (const [mode, code] of Object.entries(fixture.errors)) {
+    const manifest = JSON.parse(Buffer.from(fixed.readMember("manifest.json").copyBytes()));
+    const doc = JSON.parse(template);
+    let resource = fixed.readMember(fixture.resourceMember);
+    if (mode === "unbound") manifest.bindings = [];
+    if (mode === "wrong-kind") doc.resources[0].kind = "other";
+    if (mode === "wrong-count") doc.graphs[0].nodes[0].kernel.coefficientCount = fixture.coefficientCount - 1;
+    if (mode === "non-finite") {
+      const altered = Buffer.from(bytes);
+      altered.writeDoubleLE(NaN);
+      resource = ByteSequence.capture(altered, altered.length);
+      const digest = (await resource.identify()).sha256;
+      doc.resources[0].sha256 = manifest.assets[0].sha256 = digest;
+    }
+    const dsp = capture(doc);
+    manifest.documents[0].sha256 = (await dsp.identify()).sha256;
+    const zip = writeStoredOstfp(fixed.scorePath, fixed.readMember("mimetype"), capture(manifest), fixed.score.original,
+      [["dsp.json", dsp], [fixture.resourceMember, resource]], limits);
+    const variant = await sdk.inspectOstfp(zip.copyBytes(), limits);
+    await assert.rejects(render(variant), errorCode(code), mode);
   }
 });
 

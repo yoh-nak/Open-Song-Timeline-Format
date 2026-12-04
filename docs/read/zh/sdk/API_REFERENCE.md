@@ -319,11 +319,13 @@ drive 将输入振幅乘以 0 至 64 的系数。ceiling 限制处理后信号�
 
 `kind: "fir"` · `kernel.kind: "inline"` · `kernel.coefficients`
 
-有限脉冲响应（FIR）滤波器按延迟升序应用内联系数，每个声道从全零历史开始。提供 1 至 262,144 个有限系数。所有声道共用卷积核，各自保留输入历史。资源及音频素材卷积核会返回 `SDK.UNSUPPORTED_FORMAT`。无效的内联数组返回 `SDK.INVALID_STRUCTURE`。
+FIR 按延迟升序应用 1 至 262,144 个有限系数，各声道分别从全零历史开始并共用系数。当 `kernel.kind: "resource"` 时，渲染器沿清单的显式绑定读取恰好 `coefficientCount` 个小端 binary64 值。缺少绑定时返回 `SDK.UNRESOLVED_RESOURCE`。资源类型或长度不符、系数非有限时返回 `SDK.INVALID_STRUCTURE`。音频素材卷积核返回 `SDK.UNSUPPORTED_FORMAT`。
 
 工作量按每个输出采样的每个 FIR 抽头计一次，包括尾部，其他节点每采样计一次。延迟存储按每个 FIR 抽头每声道计一个采样，包括当前输入。直接累加遵循 float64 舍入及次正规数规则。
 
 [FIR 脉冲响应](../../../guides/zh/audio.md#inline-fir) · [OSTFP](../../../../examples/sdk/serial-inline-fir.ostfp) · [图 JSON](../../../../examples/sdk/serial-inline-fir.dsp.json) · [JavaScript](../../../../examples/sdk/render-inline-fir.mjs) · [Python](../../../../examples/sdk/render-inline-fir.py)
+
+[资源绑定](../../../guides/zh/audio.md#resource-fir) · [OSTFP](../../../../examples/sdk/serial-resource-fir.ostfp) · [JSON](../../../../examples/sdk/serial-resource-fir.dsp.json)
 
 `maxFrames` 限制含尾部的输出帧数。`maxNodeSamples` 限制帧数 × 声道数 × 各节点工作量之和。`maxDelaySamples` 限制延迟和 FIR 的合计历史采样。输入、输出及合计历史各自最多 8,388,608 个标量采样。超出上限或不受支持的图在渲染前报错。结果含输入和包标识、DSP 摘要、帧数、补偿及不可变的 float64le `output`。输出帧 n 对应呈现帧 n−compensationFrames。数值错误返回 `status: "partial"`、失败位置及此前完整帧。输入错误的节点为 null。渲染独立于 Production 混音和设备自动化。 [约束项目](../../../../examples/sdk/serial-delay.ostfp) 和 [可读的图形](../../../../examples/sdk/serial-delay.dsp.json)
 
@@ -386,6 +388,7 @@ drive 将输入振幅乘以 0 至 64 的系数。ceiling 限制处理后信号�
 | `serial-dsp-tanh` | `serial-tanh.v1` | 移动 DSP 1.0.0, 1.1.0 | 使用静态 tanh 饱和器渲染，并将湿声与原始信号混合。 |
 | `serial-dsp-biquad` | `serial-biquad.v1` | Portable DSP 1.0.0, 1.1.0 | 按归一化系数和各声道独立的历史状态渲染固定二阶滤波器。 |
 | `serial-dsp-inline-fir` | `serial-inline-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 使用共享的内联卷积核和各声道独立的历史执行 FIR 直接卷积。 |
+| `serial-dsp-resource-fir` | `serial-resource-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 使用清单绑定的有限小端 binary64 系数渲染 FIR。 |
 | `observed-equality` | `equality-observation.v1` | 可再生性 1.0.0 | 在固定 OSTFP 上写一个独立的存储比特或 JSON 值平等观察。 |
 
 <a id="selecting-a-declared-offer"></a>

@@ -109,6 +109,16 @@ Envía al grafo `fir` una muestra mono de amplitud `1` a 48 kHz. El grafo guarda
 
 [OSTFP](../../../examples/sdk/serial-inline-fir.ostfp) · [JSON del grafo](../../../examples/sdk/serial-inline-fir.dsp.json) · [JavaScript](../../../examples/sdk/render-inline-fir.mjs) · [Python](../../../examples/sdk/render-inline-fir.py)
 
+<a name="resource-fir"></a>
+
+## Sigue la referencia a coeficientes binarios
+
+![El kernel nombra un recurso, el manifiesto lo vincula a un activo y el activo señala el archivo binario.](../../images/workshop/resource-fir-binding.svg)
+
+Los mismos tres coeficientes pueden guardarse en el paquete. En este ejemplo, `kernel.resourceId` es `response`. El manifiesto lo vincula a `response-binary64`, que identifica `dsp/response.f64le` y su hash. Tres coeficientes binary64 ocupan exactamente 24 bytes. Pasa `examples/sdk/serial-resource-fir.ostfp` a cualquiera de los ejemplos para obtener la misma respuesta.
+
+[OSTFP](../../../examples/sdk/serial-resource-fir.ostfp) · [JSON del grafo con recurso](../../../examples/sdk/serial-resource-fir.dsp.json)
+
 <a name="pitch"></a>
 
 ## Afinar una sola nota de un acorde grabado

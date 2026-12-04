@@ -310,6 +310,7 @@ const installedTests = ["Production send IDs identify a send across the entire m
   "serial hard clip checks parameter limits and retains the first numerical failure",
   "serial biquad follows ordered float64 arithmetic and preserves complete frames",
   "serial inline FIR preserves tap order, channel history and execution bounds",
+  "serial resource FIR uses only the explicit binary64 package binding",
   "serial Portable DSP renders stereo gains, reset delays, tail and partial output"];
 const installedLog = run(process.execPath, ["--test", "--test-name-pattern", `^(${installedTests.join("|")})$`,
   join(typescript, "tests", "bytes.test.mjs")]);
@@ -330,6 +331,7 @@ run(python, ["-I", join(pythonSource, "tests", "test_bytes.py"),
   "ByteContractTests.test_serial_hard_clip_parameters",
   "ByteContractTests.test_serial_biquad",
   "ByteContractTests.test_serial_inline_fir",
+  "ByteContractTests.test_serial_resource_fir",
   "ByteContractTests.test_serial_tanh",
   "EfficientBlobTests.test_authorized_blob_range",
   "EfficientBlobTests.test_full_project_inventory",

@@ -1,7 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { inspectOstfp, renderPortableDspSerial } from "ostf-sdk-development";
 
-const project = await inspectOstfp(await readFile(new URL("./serial-inline-fir.ostfp", import.meta.url)),
+const path = process.argv[2] ?? new URL("./serial-inline-fir.ostfp", import.meta.url);
+const project = await inspectOstfp(await readFile(path),
   {maxArchiveBytes: 65536, maxExpandedBytes: 65536, maxMembers: 8});
 const impulse = Buffer.alloc(8);
 impulse.writeDoubleLE(1);

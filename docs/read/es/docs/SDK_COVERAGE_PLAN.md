@@ -29,6 +29,8 @@ Los SDK de desarrollo de TypeScript/JavaScript y Python procesan biquads fijos n
 
 Los renderizadores en serie admiten convolución FIR con un kernel en línea compartido en ambos perfiles. Los casos comunes comprueban los bytes float64, el orden de los coeficientes, los historiales por canal y los límites exactos. [Respuesta al impulso FIR](../../../guides/es/audio.md#inline-fir) · [Vectores de prueba](../../../../sdk/fixtures/serial-inline-fir.json)
 
+Los dos perfiles admiten coeficientes FIR binary64 finitos vinculados mediante OSTFP. Antes de procesar, se validan el tipo, el recuento y los bytes reales. [Vínculo del recurso](../../../guides/es/audio.md#resource-fir) · [JSON](../../../../sdk/fixtures/serial-resource-fir.json)
+
 <a id="ostf-tools-project-sync"></a>
 ## OSTF Tools Proyecto Sync
 
