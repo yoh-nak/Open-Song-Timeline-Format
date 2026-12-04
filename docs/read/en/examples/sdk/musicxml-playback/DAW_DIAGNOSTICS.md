@@ -1,0 +1,49 @@
+# Diagnose an OSTF capture from a DAW
+
+[![English](../../../../../images/nav/lang-en.svg)](DAW_DIAGNOSTICS.md) [![日本語](../../../../../images/nav/lang-ja.svg)](../../../../ja/examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md) [![Español](../../../../../images/nav/lang-es.svg)](../../../../es/examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md) [![简体中文](../../../../../images/nav/lang-zh.svg)](../../../../zh/examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md)
+
+Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../../../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md)
+
+
+
+Use this guide to check whether a DAW adapter saved the correct OSTFP checkpoint, preserved the source recordings, and exported audio at the expected positions. The six sample captures use synthetic data and can run offline.
+
+<a id="diagnostic-fixture"></a>
+
+## Run the six sample captures
+
+Run the commands from the repository root with the checkout's Python SDK available. In an activated virtual environment, use the editable install below.
+
+```sh
+python -m pip install -e sdk/python
+python tools/bootstrap_baseline.py
+```
+
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py tempo-diagnostics
+python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py tempo-diagnostics --check
+```
+
+The first command creates six 12 kHz cases, each with a single deliberate defect. The second command compares the verifier's exit status and JSON against `expectations.json` and reports all cases together. A successful fixture check means the verifier detected every deliberate defect.
+
+| Capture defect | Expected code | What to inspect |
+| --- | --- | --- |
+| Missing stem | `capture-files-missing` | The paths in `missingFiles` |
+| Wrong sample rate | `wav-format-mismatch` | The audio format in `expected` and `observed` |
+| Incorrect OSTFP checkpoint | `archive-state-mismatch` | The failed `stage` and `part` |
+| Stale Undo revision | `save-trace-mismatch` | The failed `step` and `field` |
+| Reused timing acceptance | `review-acceptance-failed` | The `step`, `stage` and `reason` |
+| Malformed evidence JSON | `capture-json-invalid` | The `file`, `line` and `column` for syntax errors |
+
+<a id="capture-json-diagnostics"></a>
+
+## Read a capture error
+
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify tempo-diagnostics/stale-undo \
+  --save-trace tempo-diagnostics/stale-undo/save-trace.json --diagnostics-json
+```
+
+This case exits with status 2 and writes a single JSON object to standard error. The fields identify the rejected Undo revision. Compare `expected` and `observed` before rerunning the adapter.
+
+For a different `stem-pcm-mismatch` error, `frame` gives the first frame outside tolerance. If the entire stem matches another reference output, `referenceMatches` names the matching outputs. Several names can appear when a peer save and Undo produce identical audio.

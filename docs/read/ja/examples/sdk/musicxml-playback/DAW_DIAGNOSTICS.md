@@ -1,0 +1,52 @@
+<a id="diagnose-an-ostf-capture-from-a-daw"></a>
+# DAWから取得したOSTFデータの診断
+
+[![English](../../../../../images/nav/lang-en.svg)](../../../../en/examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md) [![日本語](../../../../../images/nav/lang-ja.svg)](DAW_DIAGNOSTICS.md) [![Español](../../../../../images/nav/lang-es.svg)](../../../../es/examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md) [![简体中文](../../../../../images/nav/lang-zh.svg)](../../../../zh/examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md)
+
+機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../../../../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md)
+
+
+
+DAWアダプターで、正しい段階のOSTFPが保存されたか、元の録音が保たれたか、音声が期待した位置に書き出されたかを調べます。6つのサンプルは合成データで、オフラインで実行できます。
+
+<a id="diagnostic-fixture"></a>
+
+<a id="run-the-six-sample-captures"></a>
+## 6つのサンプルを検証する
+
+このリポジトリのPython SDKを使い、リポジトリのルートで実行します。仮想環境を有効にしてから、下のコマンドで開発用SDKをインストールします。
+
+```sh
+python -m pip install -e sdk/python
+python tools/bootstrap_baseline.py
+```
+
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py tempo-diagnostics
+python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py tempo-diagnostics --check
+```
+
+最初のコマンドは、1つずつ異常を含む12 kHzのデータを6例作ります。次のコマンドは、検証ツールの終了コードとJSONを `expectations.json` の期待値と照合し、全例の結果をまとめて表示します。サンプルの検証が成功すれば、仕込んだ異常をすべて検出できています。
+
+| 取得データの問題 | 期待するコード | 確認する項目 |
+| --- | --- | --- |
+| チャンネル別WAVの欠落 | `capture-files-missing` | 不足しているファイルを示す `missingFiles` |
+| サンプルレートの不一致 | `wav-format-mismatch` | 音声形式を示す `expected` そして、 `observed` |
+| 段階の異なるOSTFP | `archive-state-mismatch` | 不一致を示す `stage` そして、 `part` |
+| Undoが古い改訂番号を参照 | `save-trace-mismatch` | 不一致を示す `step` そして、 `field` |
+| タイミング承認の使い回し | `review-acceptance-failed` | 対象の `step`, `stage` そして、 `reason` |
+| 証跡JSONの構文不正 | `capture-json-invalid` | 対象の `file`, `line` そして、 `column` （構文エラーの場合） |
+
+<a id="capture-json-diagnostics"></a>
+
+<a id="read-a-capture-error"></a>
+## 取得データのエラーを読む
+
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify tempo-diagnostics/stale-undo \
+  --save-trace tempo-diagnostics/stale-undo/save-trace.json --diagnostics-json
+```
+
+この例は終了コード2を返し、標準エラーにJSONオブジェクトを1つ出力します。拒否されたUndoが使った改訂番号を確認できます。まず `expected` そして、 `observed` を比較してから、アダプターを再実行します。
+
+別の診断コード `stem-pcm-mismatch` の場合は、 `frame` に許容範囲を初めて外れたフレームが入ります。チャンネル別WAVの全区間が別の参照出力と一致すると、 `referenceMatches` に、一致した出力名が入ります。他の編集者の保存とUndoの出音が同じなら、複数の名前が入ることがあります。

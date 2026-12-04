@@ -659,6 +659,8 @@ JSONの行・列は1から、文字位置とバイト位置は0から数えま�
 
 ### Try the diagnostics without a DAW
 
+[DAW capture diagnostics in four languages](DAW_DIAGNOSTICS.md)
+
 ```sh
 python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py tempo-diagnostics
 python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py tempo-diagnostics --check

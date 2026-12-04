@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## DAWの書き出し診断を4言語で案内
+
+developの28e45e31を対象にした実行47233073116では、DAW診断、WindowsとmacOSの配布検証、UbuntuとmacOSのネイティブ検証が成功した。Ubuntuの配布検証は多言語資料のチェックで停止した。DAW診断を独立した4言語のガイドにし、6例の操作手順とエラーコードの対応を追加した。ローカルでも6例が通過し、古いUndoの例が終了コード2と改訂番号3・2を返すことを確認した。次は `tools/render_reader_editions.py collect` のファイル別レポートでMusicXML全体の翻訳を区分し、数値、サンプル位置、用語を原文と照合する。独立DAWの出力は未検証で、正式リリースは保留。 [4言語の診断ガイド](../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md) · [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47233073116)
+
 ## DAW診断のCI成功を確認し、オフライン配布資料のリンクを修正
 
 developの276ab9cfを対象にした実行47232017411では、独立したDAW診断ジョブが成功し、6例のJSONレポートが保存された。Ubuntuの配布検証もAPI索引を通過したが、オフライン規格本文が開発中のフリーズ仕様へ外部リンクしていたため停止した。規格の入口からこの開発用の節を外し、4言語の閲覧版を再生成した。ローカルで候補スキーマと配布レイアウトの検証が通過した。フリーズ仕様への案内は全体像のページにある。翻訳カタログの収集にはファイル・言語別レポートを追加し、変更前と同じ4999件が21ファイルに残っていることを照合した。正式リリースは保留で、独立DAWの出音は未検証。 [診断結果と配布検証](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47232017411)

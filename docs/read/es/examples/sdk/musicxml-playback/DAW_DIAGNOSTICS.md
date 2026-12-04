@@ -1,0 +1,52 @@
+<a id="diagnose-an-ostf-capture-from-a-daw"></a>
+# Diagnosticar una captura OSTF de una DAW
+
+[![English](../../../../../images/nav/lang-en.svg)](../../../../en/examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md) [![日本語](../../../../../images/nav/lang-ja.svg)](../../../../ja/examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md) [![Español](../../../../../images/nav/lang-es.svg)](DAW_DIAGNOSTICS.md) [![简体中文](../../../../../images/nav/lang-zh.svg)](../../../../zh/examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md)
+
+Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../../../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md)
+
+
+
+Use esta guía para comprobar si un adaptador de DAW guardó el punto de control OSTFP correcto, conservó las grabaciones originales y exportó el audio en las posiciones esperadas. Las seis capturas de ejemplo usan datos sintéticos y se pueden ejecutar sin conexión.
+
+<a id="diagnostic-fixture"></a>
+
+<a id="run-the-six-sample-captures"></a>
+## Ejecutar las seis capturas de ejemplo
+
+Ejecute los comandos desde la raíz del repositorio con el SDK de Python de esta copia. Active un entorno virtual y use la instalación editable que aparece abajo.
+
+```sh
+python -m pip install -e sdk/python
+python tools/bootstrap_baseline.py
+```
+
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py tempo-diagnostics
+python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py tempo-diagnostics --check
+```
+
+El primer comando crea seis casos a 12 kHz con un solo defecto deliberado por caso. El segundo compara el código de salida y el JSON del verificador con `expectations.json` y presenta los resultados de todos los casos. Si la comprobación termina correctamente, el verificador detectó todos los defectos deliberados.
+
+| Defecto de captura | Código esperado | Qué revisar |
+| --- | --- | --- |
+| Falta un WAV de canal | `capture-files-missing` | Las rutas de `missingFiles` |
+| Frecuencia de muestreo incorrecta | `wav-format-mismatch` | El formato de audio en `expected` y `observed` |
+| Punto de control OSTFP incorrecto | `archive-state-mismatch` | Los valores que no coinciden de `stage` y `part` |
+| Revisión de deshacer obsoleta | `save-trace-mismatch` | Los valores que no coinciden de `step` y `field` |
+| Aceptación de tiempos reutilizada | `review-acceptance-failed` | El `step`, `stage` y `reason` |
+| JSON de evidencia mal formado | `capture-json-invalid` | El `file`, `line` y `column` en caso de errores de sintaxis |
+
+<a id="capture-json-diagnostics"></a>
+
+<a id="read-a-capture-error"></a>
+## Leer un error de captura
+
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify tempo-diagnostics/stale-undo \
+  --save-trace tempo-diagnostics/stale-undo/save-trace.json --diagnostics-json
+```
+
+Este caso finaliza con el código 2 y escribe un solo objeto JSON en la salida de errores. Sus campos identifican la revisión de deshacer rechazada. Compare `expected` y `observed` antes de volver a ejecutar el adaptador.
+
+Para otro error, como `stem-pcm-mismatch` , el campo `frame` indica el primer fotograma que supera la tolerancia. Si toda la pista exportada coincide con otra salida de referencia, `referenceMatches` contiene los nombres de las salidas coincidentes. Pueden aparecer varios nombres si el guardado de otro editor y la operación de deshacer producen el mismo audio.
