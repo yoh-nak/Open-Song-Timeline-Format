@@ -278,6 +278,36 @@ python examples/standalone/wav_preview.py before.json comparison-rms.json --comp
 }
 ```
 
+<a id="compare-the-change-in-rms-across-successive-windows"></a>
+### 区間ごとのRMSの変化を比較する
+
+区間ごとのRMSを使うと、録音のどこで信号レベルが変わったかを確認できます。2つのWAVでは、サンプルレート、チャンネル数、検査範囲をそろえます。各区間に加工前、加工後、加工後から加工前を引いたRMSの値が、ファイルのチャンネル順で入ります。
+
+```text
+Frames   Before PCM16     After PCM16     Before RMS      After RMS
+0–1      8192, 0           8192, 8192     0.25 / sqrt(2)   0.25
+2–3      16384, 0          8192, 8192     0.5 / sqrt(2)    0.25
+4        0                    0           0                0
+```
+
+スタンドアロンのプレビュースクリプトを使う場合、同じ範囲・区間幅で両方を検査し、それぞれで区間RMSを有効にします。比較結果はJSONに書き出されます。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav --frames-per-window 2 --include-window-rms > before.json
+./example-build/portable_dsp_wav_gain --inspect output.wav --frames-per-window 2 --include-window-rms > after.json
+python examples/standalone/wav_preview.py before.json delta.json --compare after.json --format json --include-window-rms
+```
+
+ローカルJSONまたはMCPでは includeWindowRms を指定します。includeRms も指定すると、選択範囲全体の結果も取得できます。
+
+```json
+{"method":"compare","arguments":{"before":"input.wav","after":"output.wav","framesPerWindow":2,"includeWindowRms":true}}
+```
+
+```json
+{"beforeRmsLinear":[0.1767766952966369],"afterRmsLinear":[0.25],"rmsDeltaLinear":[0.0732233047033631]}
+```
+
 <a id="extract-a-pcm-frame-range-to-a-new-wav"></a>
 ### PCMの指定範囲を新しいWAVに切り出す
 

@@ -278,6 +278,36 @@ python examples/standalone/wav_preview.py before.json comparison-rms.json --comp
 }
 ```
 
+<a id="compare-the-change-in-rms-across-successive-windows"></a>
+### 比较连续窗口内的 RMS 变化
+
+按窗口比较 RMS，可以查看录音中各位置的信号电平变化。两个 WAV 的采样率、声道数和检查区间必须一致。每个窗口都按文件声道顺序报告处理前、处理后以及处理后减去处理前的 RMS。
+
+```text
+Frames   Before PCM16     After PCM16     Before RMS      After RMS
+0–1      8192, 0           8192, 8192     0.25 / sqrt(2)   0.25
+2–3      16384, 0          8192, 8192     0.5 / sqrt(2)    0.25
+4        0                    0           0                0
+```
+
+使用独立预览脚本时，以相同区间和窗口宽度检查两个文件，并在两次检查中开启窗口 RMS。脚本将比较结果写入 JSON。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav --frames-per-window 2 --include-window-rms > before.json
+./example-build/portable_dsp_wav_gain --inspect output.wav --frames-per-window 2 --include-window-rms > after.json
+python examples/standalone/wav_preview.py before.json delta.json --compare after.json --format json --include-window-rms
+```
+
+使用本地 JSON 或 MCP 时启用 includeWindowRms。可以同时启用 includeRms 以获取整个选定区间的数值。
+
+```json
+{"method":"compare","arguments":{"before":"input.wav","after":"output.wav","framesPerWindow":2,"includeWindowRms":true}}
+```
+
+```json
+{"beforeRmsLinear":[0.1767766952966369],"afterRmsLinear":[0.25],"rmsDeltaLinear":[0.0732233047033631]}
+```
+
 <a id="extract-a-pcm-frame-range-to-a-new-wav"></a>
 ### 将 PCM 帧范围提取到新 WAV
 

@@ -282,7 +282,7 @@ def check_local_tool(tool, root, descriptor):
     assert "includeMidSideWindowRms" not in compare_tool["inputSchema"]["properties"]
     assert "includeStereoWindowSimilarity" not in compare_tool["inputSchema"]["properties"]
     assert "includeWindowDcOffset" not in compare_tool["inputSchema"]["properties"]
-    assert "includeWindowRms" not in compare_tool["inputSchema"]["properties"]
+    assert compare_tool["inputSchema"]["properties"]["includeWindowRms"]["default"] is False
     assert "includeWindowPcm16Limits" not in compare_tool["inputSchema"]["properties"]
     assert "includeWindowPeakFrames" not in compare_tool["inputSchema"]["properties"]
     inputs = {"before": "limits.wav", "after": destination, "framesPerWindow": 1}
@@ -295,6 +295,12 @@ def check_local_tool(tool, root, descriptor):
     assert rms["windows"] == compared["windows"]
     assert rms["beforeRmsLinear"] == [1 / 32768] and rms["afterRmsLinear"] == [2 / 32768]
     assert rms["rmsDeltaLinear"] == [1 / 32768]
+    window_rms = request({"method": "compare", "arguments": inputs | {"includeRms": True, "includeWindowRms": True}})
+    assert window_rms["windows"] == [compared["windows"][0] | {
+        "beforeRmsLinear": [1 / 32768], "afterRmsLinear": [2 / 32768], "rmsDeltaLinear": [1 / 32768],
+    }]
+    assert window_rms["rmsDeltaLinear"] == rms["rmsDeltaLinear"]
+    request({"method": "compare", "arguments": inputs | {"includeWindowRms": 1}}, "invalid_request")
     request({"method": "compare", "arguments": inputs | {"includeRms": 1}}, "invalid_request")
     request({"method": "compare", "arguments": inputs | {"includeDcOffset": True}}, "invalid_request")
     request({"method": "compare", "arguments": inputs | {"after": "../limits.wav"}}, "invalid_audio_name")
@@ -772,6 +778,26 @@ def check_preview_comparison(tool, root, source, original):
         assert len(measured_rms[field]) == 2
         assert all(math.isclose(value, reference * factor, rel_tol=1e-15)
                    for value, reference in zip(measured_rms[field], expected_before))
+    window_json = root / "window-rms-comparison.json"
+    failed = subprocess.run([*command, window_json, *options, "--include-window-rms"], capture_output=True)
+    assert failed.returncode == 1 and b"RMS" in failed.stderr and not window_json.exists()
+    for path, wav in ((before, source), (after, processed)):
+        path.write_bytes(subprocess.check_output([
+            tool, "--inspect", wav, "4095", "5", "--frames-per-window", "2", "--include-window-rms",
+        ]))
+    subprocess.run([*command, window_json, *options, "--include-window-rms"], check=True)
+    result = json.loads(window_json.read_bytes())
+    assert "rmsDeltaLinear" not in result
+    for window, baseline, expected in zip(
+        result["windows"], report["windows"],
+        ([math.sqrt(0.125), math.sqrt(0.5)], [math.sqrt(0.125), 0], [0, 0]), strict=True,
+    ):
+        assert window.pop("beforeRmsLinear") == expected
+        assert window.pop("afterRmsLinear") == [value / 2 for value in expected]
+        assert window.pop("rmsDeltaLinear") == [-value / 2 for value in expected]
+        assert window == baseline
+    before.write_bytes(before_bytes)
+    after.write_bytes(after_bytes)
     reverse = root / "reverse.json"
     subprocess.run([*command[:2], after, reverse, "--compare", before, "--format", "json"], check=True)
     assert [window["peakDeltaLinear"] for window in json.loads(reverse.read_bytes())["windows"]] == [

@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 加工前後のRMSを区間ごとに比較する
+
+developの099c6e24から、区間内のRMSを加工前・加工後・符号付き差分で返すオプションを追加した。スタンドアロンの比較JSON、ローカルJSON、stdio MCPで使える。Windowsで独立CTest 2件、MCP試験、CLIと4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-the-change-in-rms-across-successive-windows)
+
+片チャンネルの書き出し例を含む099c6e24のUbuntu CIが通過した。次は区間RMS比較のUbuntu CIを確認し、途中のフレームから開始して末尾に短い区間が残るゲイン連携例を検証する。参照は `artifacts/wav-gain-rms-window-reference-0dp2ub70/reference.json`。正式リリースは保留。 [片チャンネルの書き出し例のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47312776058/job/144972069624)
+
 ## 片チャンネルのピーク前後を書き出す
 
 developの65752670から、MCPで右チャンネルのピーク位置を取得し、その前後をステレオで切り出してから右だけをモノラルに書き出す例を追加した。Windowsでフレーム7を中心に原本の3フレームを取り出し、モノラルPCMが `[0, -16384, 0]` になることを確認した。独立MCP試験では入力2ファイルも保持され、4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#export-the-audio-around-one-channels-peak)

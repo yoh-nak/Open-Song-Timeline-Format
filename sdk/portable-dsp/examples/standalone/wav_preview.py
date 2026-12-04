@@ -93,19 +93,39 @@ def read_rms(report, channels):
     return rms
 
 
-def compare_peaks(report, comparison, *, include_rms=False):
+def window_rms(window, channels):
+    values = window.get("rmsLinear")
+    if (not isinstance(values, list) or len(values) != channels
+            or any(type(level) not in (int, float) or not 0 <= level <= 1 for level in values)):
+        raise ValueError("Expected one linear RMS level from 0 to 1 per channel in each comparison window.")
+    return values
+
+
+def rms_difference(before, after):
+    return {
+        "beforeRmsLinear": before,
+        "afterRmsLinear": after,
+        "rmsDeltaLinear": [current - prior for prior, current in zip(before, after)],
+    }
+
+
+def compare_peaks(report, comparison, *, include_rms=False, include_window_rms=False):
     timeline, original, processed = read_aligned_previews(report, comparison)
     windows = []
     for before_window, after_window in zip(original, processed):
         before = before_window["peakLinear"]
         after = after_window["peakLinear"]
-        windows.append({
+        window = {
             "startFrame": before_window["startFrame"],
             "frames": before_window["frames"],
             "beforePeakLinear": before,
             "afterPeakLinear": after,
             "peakDeltaLinear": [current - prior for prior, current in zip(before, after)],
-        })
+        }
+        if include_window_rms:
+            window.update(rms_difference(window_rms(before_window, timeline.channels),
+                                         window_rms(after_window, timeline.channels)))
+        windows.append(window)
     result = {
         "operation": "comparePeaks",
         "resultVersion": PEAK_COMPARISON_VERSION,
@@ -119,11 +139,7 @@ def compare_peaks(report, comparison, *, include_rms=False):
     if include_rms:
         before_rms = read_rms(report, timeline.channels)
         after_rms = read_rms(comparison, timeline.channels)
-        result.update({
-            "beforeRmsLinear": before_rms,
-            "afterRmsLinear": after_rms,
-            "rmsDeltaLinear": [current - prior for prior, current in zip(before_rms, after_rms)],
-        })
+        result.update(rms_difference(before_rms, after_rms))
     return result
 
 
@@ -202,18 +218,22 @@ def main():
     parser.add_argument("--format", choices=("svg", "json"), default="svg",
                         help="Output format. JSON requires the comparison input.")
     parser.add_argument("--include-rms", action="store_true", help="Include range RMS differences in the JSON output")
+    parser.add_argument("--include-window-rms", action="store_true", help="Include per-window RMS differences in JSON")
     args = parser.parse_args()
     if args.format == "json" and not args.compare:
         parser.error("--format json requires --compare")
     if args.include_rms and args.format != "json":
         parser.error("--include-rms requires --format json")
+    if args.include_window_rms and args.format != "json":
+        parser.error("--include-window-rms requires --format json")
     try:
         original = json.loads(args.inspection.read_text(encoding="utf-8-sig"))
         comparison = json.loads(args.compare.read_text(encoding="utf-8-sig")) if args.compare else None
         if args.compare and comparison is None:
             raise ValueError("Expected a version 1 Portable DSP WAV inspection result for the comparison.")
         if args.format == "json":
-            compared = compare_peaks(original, comparison, include_rms=args.include_rms)
+            compared = compare_peaks(original, comparison, include_rms=args.include_rms,
+                                     include_window_rms=args.include_window_rms)
             result = json.dumps(compared, indent=2, allow_nan=False) + "\n"
         else:
             result = draw_preview(original, comparison=comparison)

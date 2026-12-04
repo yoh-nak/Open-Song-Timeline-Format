@@ -1,4 +1,8 @@
 {
+  "Compare the change in RMS across successive windows": "比较连续窗口内的 RMS 变化",
+  "Use window RMS to compare how the signal level changed at each point in a recording. The two WAVs must use matching sample rates, channel counts and inspected ranges. Each window reports before, after and signed after-minus-before RMS in file channel order.": "按窗口比较 RMS，可以查看录音中各位置的信号电平变化。两个 WAV 的采样率、声道数和检查区间必须一致。每个窗口都按文件声道顺序报告处理前、处理后以及处理后减去处理前的 RMS。",
+  "For the standalone preview script, inspect both files with the same range and window width and enable window RMS in both inspections. The script writes the comparison to JSON.": "使用独立预览脚本时，以相同区间和窗口宽度检查两个文件，并在两次检查中开启窗口 RMS。脚本将比较结果写入 JSON。",
+  "For local JSON or MCP, set includeWindowRms. This option can be combined with includeRms to also request the selected-range totals.": "使用本地 JSON 或 MCP 时启用 includeWindowRms。可以同时启用 includeRms 以获取整个选定区间的数值。",
   "Export the audio around one channel's peak": "导出一个声道的峰值附近音频",
   "Create a stereo WAV with five silent frames followed by five frames with different left and right peaks. Inspect only frames 5 through 8.": "创建一个立体声 WAV，前五帧静音，随后五帧的左右峰值位置不同。只检查第 5 至第 8 帧。",
   "The right channel is the second entry in peakFrames. Use that file frame to extract the peak and its neighbors within the source file. Then pass the stereo excerpt returned by extraction to the channel selection tool.": "右声道对应 peakFrames 的第二项。以该文件帧为中心，在源文件范围内提取峰值及相邻帧。然后将提取工具返回的立体声片段传给声道选择工具。",

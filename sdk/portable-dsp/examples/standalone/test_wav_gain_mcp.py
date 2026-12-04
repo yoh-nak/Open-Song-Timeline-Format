@@ -354,7 +354,7 @@ async def check_protocol(executable, directory):
         assert "includeMidSideWindowRms" not in compare_tool["inputSchema"]["properties"]
         assert "includeStereoWindowSimilarity" not in compare_tool["inputSchema"]["properties"]
         assert "includeWindowDcOffset" not in compare_tool["inputSchema"]["properties"]
-        assert "includeWindowRms" not in compare_tool["inputSchema"]["properties"]
+        assert compare_tool["inputSchema"]["properties"]["includeWindowRms"]["default"] is False
         assert "includeWindowPcm16Limits" not in compare_tool["inputSchema"]["properties"]
         assert "includeWindowPeakFrames" not in compare_tool["inputSchema"]["properties"]
         compare_schema = Draft202012Validator(compare_tool["outputSchema"])
@@ -379,6 +379,19 @@ async def check_protocol(executable, directory):
             assert math.isclose(rms_payload[field][0], math.sqrt(0.125) * factor, rel_tol=1e-15)
             assert rms_payload[field][1] == 0.5 * factor
         assert not compare_schema.is_valid(payload | {"rmsDeltaLinear": [0, 0]})
+        compared_rms_windows = await exchange(process, "tools/call", {
+            "name": compare_tool["name"], "arguments": rms_args | {"includeWindowRms": True},
+        }, 118)
+        assert not compared_rms_windows.get("isError")
+        aligned = compared_rms_windows["structuredContent"]
+        compare_schema.validate(aligned)
+        assert aligned["rmsDeltaLinear"] == rms_payload["rmsDeltaLinear"]
+        for window, expected in zip(aligned["windows"], ([0.5, math.sqrt(0.5)], [0, 0]), strict=True):
+            assert window["beforeRmsLinear"] == expected
+            assert window["afterRmsLinear"] == [value / 2 for value in expected]
+            assert window["rmsDeltaLinear"] == [-value / 2 for value in expected]
+        del aligned["windows"][0]["afterRmsLinear"]
+        assert not compare_schema.is_valid(aligned)
         empty = await exchange(process, "tools/call", {
             "name": compare_tool["name"], "arguments": rms_args | {"startFrame": 4, "frameCount": 0},
         }, 15)

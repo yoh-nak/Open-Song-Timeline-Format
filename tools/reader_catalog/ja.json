@@ -1,4 +1,8 @@
 {
+  "Compare the change in RMS across successive windows": "区間ごとのRMSの変化を比較する",
+  "Use window RMS to compare how the signal level changed at each point in a recording. The two WAVs must use matching sample rates, channel counts and inspected ranges. Each window reports before, after and signed after-minus-before RMS in file channel order.": "区間ごとのRMSを使うと、録音のどこで信号レベルが変わったかを確認できます。2つのWAVでは、サンプルレート、チャンネル数、検査範囲をそろえます。各区間に加工前、加工後、加工後から加工前を引いたRMSの値が、ファイルのチャンネル順で入ります。",
+  "For the standalone preview script, inspect both files with the same range and window width and enable window RMS in both inspections. The script writes the comparison to JSON.": "スタンドアロンのプレビュースクリプトを使う場合、同じ範囲・区間幅で両方を検査し、それぞれで区間RMSを有効にします。比較結果はJSONに書き出されます。",
+  "For local JSON or MCP, set includeWindowRms. This option can be combined with includeRms to also request the selected-range totals.": "ローカルJSONまたはMCPでは includeWindowRms を指定します。includeRms も指定すると、選択範囲全体の結果も取得できます。",
   "Export the audio around one channel's peak": "片チャンネルのピーク前後を書き出す",
   "Create a stereo WAV with five silent frames followed by five frames with different left and right peaks. Inspect only frames 5 through 8.": "冒頭5フレームが無音で、続く5フレームで左右のピーク位置が異なるステレオWAVを作ります。フレーム5から8までを検査します。",
   "The right channel is the second entry in peakFrames. Use that file frame to extract the peak and its neighbors within the source file. Then pass the stereo excerpt returned by extraction to the channel selection tool.": "右チャンネルの位置は peakFrames の2番目です。そのフレームを基準に、元のWAV内でピークと前後のフレームを切り出します。返されたステレオWAVをチャンネル選択ツールに渡します。",

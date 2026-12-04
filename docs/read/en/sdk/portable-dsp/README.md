@@ -266,6 +266,35 @@ The half-gain reference produces these range-level values for the left and right
 }
 ```
 
+### Compare the change in RMS across successive windows
+
+Use window RMS to compare how the signal level changed at each point in a recording. The two WAVs must use matching sample rates, channel counts and inspected ranges. Each window reports before, after and signed after-minus-before RMS in file channel order.
+
+```text
+Frames   Before PCM16     After PCM16     Before RMS      After RMS
+0–1      8192, 0           8192, 8192     0.25 / sqrt(2)   0.25
+2–3      16384, 0          8192, 8192     0.5 / sqrt(2)    0.25
+4        0                    0           0                0
+```
+
+For the standalone preview script, inspect both files with the same range and window width and enable window RMS in both inspections. The script writes the comparison to JSON.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav --frames-per-window 2 --include-window-rms > before.json
+./example-build/portable_dsp_wav_gain --inspect output.wav --frames-per-window 2 --include-window-rms > after.json
+python examples/standalone/wav_preview.py before.json delta.json --compare after.json --format json --include-window-rms
+```
+
+For local JSON or MCP, set includeWindowRms. This option can be combined with includeRms to also request the selected-range totals.
+
+```json
+{"method":"compare","arguments":{"before":"input.wav","after":"output.wav","framesPerWindow":2,"includeWindowRms":true}}
+```
+
+```json
+{"beforeRmsLinear":[0.1767766952966369],"afterRmsLinear":[0.25],"rmsDeltaLinear":[0.0732233047033631]}
+```
+
 ### Extract a PCM frame range to a new WAV
 
 The standalone command copies the selected PCM16 frames to a new mono or stereo WAV with the same sample rate and channel order. It copies sample bytes directly and writes a standard PCM header. Ancillary chunks are omitted.

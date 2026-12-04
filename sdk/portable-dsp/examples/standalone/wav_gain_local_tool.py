@@ -91,6 +91,10 @@ def describe_comparison(inspection):
     properties = {name: field for name, field in schema["properties"].items()
                   if name != "source" and name not in INSPECTION_FLAGS}
     properties["includeRms"] = {"type": "boolean", "description": "Include RMS changes over the measured range."}
+    if "includeWindowRms" in schema["properties"]:
+        properties["includeWindowRms"] = {
+            "type": "boolean", "default": False, "description": "Include RMS changes in each aligned window.",
+        }
     for name, label in (("before", "original"), ("after", "processed")):
         properties[name] = {"type": "string", "description": f"Name of the {label} WAV in the audio directory."}
     return inspection | {
@@ -365,13 +369,16 @@ def execute(executable, directory, request):
             source = source_path(directory, arguments["source"])
             return invoke_operation(executable, descriptor, "--inspect", source, *selected)
         include_rms = arguments.get("includeRms", False)
-        if type(include_rms) is not bool:
+        include_window_rms = arguments.get("includeWindowRms", False)
+        if type(include_rms) is not bool or type(include_window_rms) is not bool:
             raise ToolError("invalid_request")
+        if include_window_rms:
+            selected.append("--include-window-rms")
         before, after = (source_path(directory, arguments[name]) for name in ("before", "after"))
         original = invoke_operation(executable, descriptor, "--inspect", before, *selected)
         processed = invoke_operation(executable, descriptor, "--inspect", after, *selected)
         try:
-            return compare_peaks(original, processed, include_rms=include_rms)
+            return compare_peaks(original, processed, include_rms=include_rms, include_window_rms=include_window_rms)
         except ValueError as error:
             raise ToolError("incompatible_inspections") from error
 

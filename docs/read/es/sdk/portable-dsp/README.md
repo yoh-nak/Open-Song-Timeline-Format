@@ -278,6 +278,36 @@ El ejemplo con ganancia de 0,5 devuelve estos valores de todo el intervalo para 
 }
 ```
 
+<a id="compare-the-change-in-rms-across-successive-windows"></a>
+### Comparar el cambio del RMS en ventanas sucesivas
+
+Usa el RMS por ventana para comparar cómo cambia el nivel de la señal a lo largo de la grabación. Los dos WAV deben tener la misma frecuencia de muestreo, el mismo número de canales y el mismo intervalo inspeccionado. Cada ventana devuelve el RMS original, el procesado y la diferencia con signo, en el orden de los canales del archivo.
+
+```text
+Frames   Before PCM16     After PCM16     Before RMS      After RMS
+0–1      8192, 0           8192, 8192     0.25 / sqrt(2)   0.25
+2–3      16384, 0          8192, 8192     0.5 / sqrt(2)    0.25
+4        0                    0           0                0
+```
+
+Para el script independiente de vista previa, inspecciona ambos archivos con el mismo intervalo y ancho de ventana y activa el RMS por ventana en ambas inspecciones. El script escribe la comparación en JSON.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav --frames-per-window 2 --include-window-rms > before.json
+./example-build/portable_dsp_wav_gain --inspect output.wav --frames-per-window 2 --include-window-rms > after.json
+python examples/standalone/wav_preview.py before.json delta.json --compare after.json --format json --include-window-rms
+```
+
+Con JSON local o MCP, activa includeWindowRms. Puedes combinarlo con includeRms para obtener también los valores de todo el intervalo seleccionado.
+
+```json
+{"method":"compare","arguments":{"before":"input.wav","after":"output.wav","framesPerWindow":2,"includeWindowRms":true}}
+```
+
+```json
+{"beforeRmsLinear":[0.1767766952966369],"afterRmsLinear":[0.25],"rmsDeltaLinear":[0.0732233047033631]}
+```
+
 <a id="extract-a-pcm-frame-range-to-a-new-wav"></a>
 ### Extraer un intervalo PCM a un WAV nuevo
 
