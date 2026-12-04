@@ -6,7 +6,9 @@
 
 developのc97b2fc6から、ローカルJSONの `describe_downmix` と `downmix`、MCPの `portable_dsp_wav_downmix` を追加した。音声フォルダー内に新しいモノラルWAVを作り、入力と出力のチャンネル数、ファイル名と実測ピークを返す。Windowsの独立CTestとMCPのstdio試験で、PCM一致、スキーマ、モノラル入力の拒否と上書き拒否を確認した。 [4言語ガイド](../sdk/portable-dsp/README.md#convert-a-stereo-wav-to-mono)
 
-次はUbuntuの `portable-dsp-standalone` でアダプターを確認し、モノラル変換結果を解析に渡してピークとRMSを照合する。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントとの接続は未検証。正式リリースは保留。
+2b68fdb8のUbuntu CIで独立CTestとMCPのstdio試験が通過した。Windowsでは4言語のガイドにあるJSONを直接実行して参照PCMとの一致を確認した。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47272753160/job/144839067683)
+
+ローカルJSONで4,101フレームのモノラル変換結果を解析に渡し、ピーク1.0とRMS約0.505が独立計算値と一致した。結果はローカルの `artifacts/downmix-reference-xs1if33m/downmix-inspect-iajnpboz/report.json` に保存した。次は `sdk/portable-dsp/README.md` と独立MCP試験にこの連続処理を追加する。実際のAIクライアントとの接続は未検証。正式リリースは保留。
 
 ## 独立CLIでステレオWAVをモノラルへ変換
 
