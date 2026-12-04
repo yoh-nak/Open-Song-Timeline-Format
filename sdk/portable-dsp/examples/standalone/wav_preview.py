@@ -80,7 +80,20 @@ def read_aligned_previews(report, comparison):
     return timeline, original, processed
 
 
-def compare_peaks(report, comparison):
+def read_rms(report, channels):
+    levels = report.get("levels")
+    if not isinstance(levels, list) or len(levels) != channels:
+        raise ValueError("RMS comparison requires one RMS level per channel in both inspections.")
+    rms = []
+    for level in levels:
+        value = level.get("rmsLinear") if isinstance(level, dict) else None
+        if type(value) not in (int, float) or not 0 <= value <= 1:
+            raise ValueError("Expected a linear RMS level from 0 to 1 per channel.")
+        rms.append(value)
+    return rms
+
+
+def compare_peaks(report, comparison, *, include_rms=False):
     timeline, original, processed = read_aligned_previews(report, comparison)
     windows = []
     for before_window, after_window in zip(original, processed):
@@ -93,7 +106,7 @@ def compare_peaks(report, comparison):
             "afterPeakLinear": after,
             "peakDeltaLinear": [current - prior for prior, current in zip(before, after)],
         })
-    return {
+    result = {
         "operation": "comparePeaks",
         "resultVersion": PEAK_COMPARISON_VERSION,
         "sampleRateHz": timeline.rate,
@@ -103,6 +116,15 @@ def compare_peaks(report, comparison):
         "framesPerWindow": timeline.frames_per_window,
         "windows": windows,
     }
+    if include_rms:
+        before_rms = read_rms(report, timeline.channels)
+        after_rms = read_rms(comparison, timeline.channels)
+        result.update({
+            "beforeRmsLinear": before_rms,
+            "afterRmsLinear": after_rms,
+            "rmsDeltaLinear": [current - prior for prior, current in zip(before_rms, after_rms)],
+        })
+    return result
 
 
 def draw_channels(svg, labels, timeline, windows, offset=0, series=None):
@@ -179,16 +201,20 @@ def main():
     parser.add_argument("--compare", type=Path, help="JSON inspection result for the processed WAV")
     parser.add_argument("--format", choices=("svg", "json"), default="svg",
                         help="Output format. JSON requires the comparison input.")
+    parser.add_argument("--include-rms", action="store_true", help="Include range RMS differences in the JSON output")
     args = parser.parse_args()
     if args.format == "json" and not args.compare:
         parser.error("--format json requires --compare")
+    if args.include_rms and args.format != "json":
+        parser.error("--include-rms requires --format json")
     try:
         original = json.loads(args.inspection.read_text(encoding="utf-8-sig"))
         comparison = json.loads(args.compare.read_text(encoding="utf-8-sig")) if args.compare else None
         if args.compare and comparison is None:
             raise ValueError("Expected a version 1 Portable DSP WAV inspection result for the comparison.")
         if args.format == "json":
-            result = json.dumps(compare_peaks(original, comparison), indent=2, allow_nan=False) + "\n"
+            compared = compare_peaks(original, comparison, include_rms=args.include_rms)
+            result = json.dumps(compared, indent=2, allow_nan=False) + "\n"
         else:
             result = draw_preview(original, comparison=comparison)
         with args.output.open("x", encoding="utf-8", newline="\n") as output:

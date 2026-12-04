@@ -253,6 +253,31 @@ Para MCP, pasa esos argumentos a la herramienta indicada abajo. Su esquema de sa
 portable_dsp_wav_compare_peaks
 ```
 
+<a id="include-the-change-in-rms-for-the-selected-range"></a>
+### Incluir el cambio de RMS del intervalo seleccionado
+
+Solicita RMS para añadir listas, en orden de canales, con los valores originales, los procesados y sus diferencias con signo. El RMS se calcula sobre todo el intervalo seleccionado y la diferencia usa la misma unidad de amplitud lineal que los picos. Las ventanas y el resultado predeterminado se conservan.
+
+```sh
+python examples/standalone/wav_preview.py before.json comparison-rms.json --compare after.json --format json --include-rms
+```
+
+En los adaptadores JSON local y MCP, activa la opción de RMS en la misma solicitud de comparación.
+
+```json
+{"method":"compare","arguments":{"before":"input.wav","after":"output.wav","startFrame":4095,"frameCount":5,"framesPerWindow":2,"includeRms":true}}
+```
+
+El ejemplo con ganancia de 0,5 devuelve estos valores de todo el intervalo para los canales izquierdo y derecho.
+
+```json
+{
+  "beforeRmsLinear": [0.31622776601683794, 0.4472135954999579],
+  "afterRmsLinear": [0.15811388300841897, 0.22360679774997896],
+  "rmsDeltaLinear": [-0.15811388300841897, -0.22360679774997896]
+}
+```
+
 <a id="apply-gain-to-a-block"></a>
 ## Aplicar ganancia a un bloque
 

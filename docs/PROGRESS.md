@@ -2,11 +2,15 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAVの解析範囲全体でRMSの変化を比較
+
+developのf4fe54dfから、比較のJSONにチャンネル別の範囲RMSを追加するオプションを、独立CLI・ローカルJSON・MCPに追加した。Windowsで5フレームのゲイン0.5の参照例を独立したPCM読込と照合し、RMS差は左約−0.158113883・右約−0.223606798だった。区間ピーク、オプション省略時の従来形式、空範囲の0、RMS情報がない解析の拒否、MCP出力スキーマも確認した。単体CTest 2件、独立MCP試験、4言語ガイド生成が通過した。 [RMS比較の使い方](../sdk/portable-dsp/README.md#include-the-change-in-rms-for-the-selected-range)
+
+次は既存の範囲読込を使ってPCM16 WAVの指定区間を別ファイルに書き出し、元のサンプルとバイト単位で照合する。MCP比較の再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。正式リリースは保留。
+
 ## ローカルJSONとMCPから2つのWAVを直接比較
 
 developのb7394bcaから、指定フォルダー内のWAVを2つ渡すと区間ピークの差を返す、読み取り専用の操作を追加した。WindowsでローカルJSONと独立MCPクライアントを使い、正負の差分、MCP出力スキーマとの一致、ファイルが変更・追加されないこと、フォルダー外の参照と異なるサンプルレートの拒否を照合した。独立CTest 2件・MCP試験・4言語のガイド生成が通過した。 [直接比較の使い方](../sdk/portable-dsp/README.md#export-the-peak-differences-as-json)
-
-次は区間ピークに加え、解析範囲全体のチャンネル別RMSの変化を比較する。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。正式リリースは保留。
 
 d8ea1c50のUbuntu CIで、ローカルJSONの直接比較と独立MCP試験を含むPortable DSPの試験が通過した。次のRMS比較用に、入力PCMの5フレームから計算した値をローカルの `artifacts/portable-dsp-wav-inspection-reference/gain-comparison-1796356967783688200/rms-reference.json` に保存した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47266421503)
 

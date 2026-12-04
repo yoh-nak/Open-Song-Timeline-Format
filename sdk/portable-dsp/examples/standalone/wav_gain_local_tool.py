@@ -51,6 +51,7 @@ def describe_comparison(inspection):
     if "maxWindows" not in inspection:
         raise ToolError("incompatible_descriptor")
     properties = {name: field for name, field in schema["properties"].items() if name != "source"}
+    properties["includeRms"] = {"type": "boolean", "description": "Include RMS changes over the measured range."}
     for name, label in (("before", "original"), ("after", "processed")):
         properties[name] = {"type": "string", "description": f"Name of the {label} WAV in the audio directory."}
     return inspection | {
@@ -152,11 +153,14 @@ def execute(executable, directory, request):
         if not comparing:
             source = source_path(directory, arguments["source"])
             return invoke_operation(executable, descriptor, "--inspect", source, *selected)
+        include_rms = arguments.get("includeRms", False)
+        if type(include_rms) is not bool:
+            raise ToolError("invalid_request")
         before, after = (source_path(directory, arguments[name]) for name in ("before", "after"))
         original = invoke_operation(executable, descriptor, "--inspect", before, *selected)
         processed = invoke_operation(executable, descriptor, "--inspect", after, *selected)
         try:
-            return compare_peaks(original, processed)
+            return compare_peaks(original, processed, include_rms=include_rms)
         except ValueError as error:
             raise ToolError("incompatible_inspections") from error
 

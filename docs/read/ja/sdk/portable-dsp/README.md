@@ -253,6 +253,31 @@ MCPでは、下記のツールに同じ引数を渡します。出力スキー�
 portable_dsp_wav_compare_peaks
 ```
 
+<a id="include-the-change-in-rms-for-the-selected-range"></a>
+### 指定範囲のRMSの変化を比較する
+
+RMSを指定すると、加工前・加工後のRMSと符号付きの差が、チャンネル順の配列で加わります。RMSは指定範囲全体で計算し、差はピークと同じ線形振幅の単位で返します。区間ごとの結果と、オプション省略時の結果は従来どおりです。
+
+```sh
+python examples/standalone/wav_preview.py before.json comparison-rms.json --compare after.json --format json --include-rms
+```
+
+ローカルJSONとMCPでは、同じ比較リクエストにRMSのオプションを指定します。
+
+```json
+{"method":"compare","arguments":{"before":"input.wav","after":"output.wav","startFrame":4095,"frameCount":5,"framesPerWindow":2,"includeRms":true}}
+```
+
+ゲイン0.5の参照例では、範囲全体を測った左右の値は次のようになります。
+
+```json
+{
+  "beforeRmsLinear": [0.31622776601683794, 0.4472135954999579],
+  "afterRmsLinear": [0.15811388300841897, 0.22360679774997896],
+  "rmsDeltaLinear": [-0.15811388300841897, -0.22360679774997896]
+}
+```
+
 <a id="apply-gain-to-a-block"></a>
 ## ブロックにゲインを適用
 

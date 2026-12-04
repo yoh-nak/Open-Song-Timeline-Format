@@ -253,6 +253,31 @@ python examples/standalone/wav_preview.py before.json comparison.json --compare 
 portable_dsp_wav_compare_peaks
 ```
 
+<a id="include-the-change-in-rms-for-the-selected-range"></a>
+### 比较所选范围内的均方根变化
+
+请求 RMS 后会增加按声道顺序排列的数组，分别表示处理前的 RMS、处理后的 RMS 和有符号差值。RMS 按整个所选范围计算，差值使用与峰值相同的线性振幅单位。窗口数据和默认结果保持原有格式。
+
+```sh
+python examples/standalone/wav_preview.py before.json comparison-rms.json --compare after.json --format json --include-rms
+```
+
+使用本地 JSON 和 MCP 适配器时，在同一个比较请求中启用 RMS 选项。
+
+```json
+{"method":"compare","arguments":{"before":"input.wav","after":"output.wav","startFrame":4095,"frameCount":5,"framesPerWindow":2,"includeRms":true}}
+```
+
+在线性增益为 0.5 的参考示例中，整个范围的左右声道测量值如下。
+
+```json
+{
+  "beforeRmsLinear": [0.31622776601683794, 0.4472135954999579],
+  "afterRmsLinear": [0.15811388300841897, 0.22360679774997896],
+  "rmsDeltaLinear": [-0.15811388300841897, -0.22360679774997896]
+}
+```
+
 <a id="apply-gain-to-a-block"></a>
 ## 对音频块应用增益
 

@@ -149,6 +149,23 @@ async def check_protocol(executable, directory):
         payload = compared["structuredContent"]
         compare_schema.validate(payload)
         assert [window["peakDeltaLinear"] for window in payload["windows"]] == [[-0.25, -0.5], [0, 0]]
+        assert "rmsDeltaLinear" not in payload
+        rms_args = {"before": source.name, "after": output.name, "framesPerWindow": 2, "includeRms": True}
+        rms = await exchange(process, "tools/call", {"name": compare_tool["name"], "arguments": rms_args}, 14)
+        assert not rms.get("isError")
+        rms_payload = rms["structuredContent"]
+        compare_schema.validate(rms_payload)
+        assert rms_payload["windows"] == payload["windows"]
+        for field, factor in (("beforeRmsLinear", 1), ("afterRmsLinear", 0.5), ("rmsDeltaLinear", -0.5)):
+            assert math.isclose(rms_payload[field][0], math.sqrt(0.125) * factor, rel_tol=1e-15)
+            assert rms_payload[field][1] == 0.5 * factor
+        assert not compare_schema.is_valid(payload | {"rmsDeltaLinear": [0, 0]})
+        empty = await exchange(process, "tools/call", {
+            "name": compare_tool["name"], "arguments": rms_args | {"startFrame": 4, "frameCount": 0},
+        }, 15)
+        assert not empty.get("isError")
+        assert empty["structuredContent"]["rmsDeltaLinear"] == [0, 0]
+        assert empty["structuredContent"]["windows"] == []
         assert source.read_bytes() == original_source and output.read_bytes() == original
         assert set(directory.iterdir()) == captured_files
     finally:

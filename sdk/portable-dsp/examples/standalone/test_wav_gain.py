@@ -209,6 +209,11 @@ def check_local_tool(tool, root, descriptor):
         "startFrame": 0, "frames": 1, "beforePeakLinear": [1 / 32768], "afterPeakLinear": [2 / 32768],
         "peakDeltaLinear": [1 / 32768],
     }]
+    rms = request({"method": "compare", "arguments": inputs | {"includeRms": True}})
+    assert rms["windows"] == compared["windows"]
+    assert rms["beforeRmsLinear"] == [1 / 32768] and rms["afterRmsLinear"] == [2 / 32768]
+    assert rms["rmsDeltaLinear"] == [1 / 32768]
+    request({"method": "compare", "arguments": inputs | {"includeRms": 1}}, "invalid_request")
     request({"method": "compare", "arguments": inputs | {"after": "../limits.wav"}}, "invalid_audio_name")
     with wave.open(str(audio / "other-rate.wav"), "wb") as stream:
         stream.setparams((1, 2, 44100, 0, "NONE", "not compressed"))
@@ -354,6 +359,15 @@ def check_preview_comparison(tool, root, source, original):
     ]
     assert subprocess.run([*command, delta, *options], capture_output=True).returncode == 1
     assert delta.read_bytes() == delta_bytes and before.read_bytes() == before_bytes and after.read_bytes() == after_bytes
+    rms = root / "rms-comparison.json"
+    subprocess.run([*command, rms, *options, "--include-rms"], check=True)
+    measured_rms = json.loads(rms.read_bytes())
+    expected_before = [math.sqrt(0.1), math.sqrt(0.2)]
+    assert measured_rms["windows"] == report["windows"]
+    for field, factor in (("beforeRmsLinear", 1), ("afterRmsLinear", 0.5), ("rmsDeltaLinear", -0.5)):
+        assert len(measured_rms[field]) == 2
+        assert all(math.isclose(value, reference * factor, rel_tol=1e-15)
+                   for value, reference in zip(measured_rms[field], expected_before))
     reverse = root / "reverse.json"
     subprocess.run([*command[:2], after, reverse, "--compare", before, "--format", "json"], check=True)
     assert [window["peakDeltaLinear"] for window in json.loads(reverse.read_bytes())["windows"]] == [
@@ -361,6 +375,12 @@ def check_preview_comparison(tool, root, source, original):
     ]
 
     measured = json.loads(after_bytes)
+    missing_levels = measured.copy()
+    del missing_levels["levels"]
+    after.write_text(json.dumps(missing_levels), encoding="utf-8")
+    no_rms = root / "missing-rms.json"
+    failed = subprocess.run([*command, no_rms, *options, "--include-rms"], capture_output=True)
+    assert failed.returncode == 1 and not no_rms.exists()
     mono = measured | {"channels": 1, "levels": measured["levels"][:1],
                        "windows": [window | {"peakLinear": window["peakLinear"][:1]} for window in measured["windows"]]}
     mismatches = [measured | {"sampleRateHz": 44100}, mono]

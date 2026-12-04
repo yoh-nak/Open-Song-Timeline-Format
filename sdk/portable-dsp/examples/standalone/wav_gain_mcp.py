@@ -53,7 +53,15 @@ def output_schema(method, version, channels, max_windows=None):
                 }),
             },
         })
-        return object_schema(result)
+        schema = object_schema(result)
+        rms_keys = ["beforeRmsLinear", "afterRmsLinear", "rmsDeltaLinear"]
+        schema["properties"].update({
+            "beforeRmsLinear": peaks,
+            "afterRmsLinear": peaks,
+            "rmsDeltaLinear": peaks | {"items": {"type": "number", "minimum": -1, "maximum": 1}},
+        })
+        schema["dependentRequired"] = {name: [key for key in rms_keys if key != name] for name in rms_keys}
+        return schema
     if method == "inspect":
         amplitude = {"type": "number", "minimum": 0, "maximum": 1}
         result["levels"] = {

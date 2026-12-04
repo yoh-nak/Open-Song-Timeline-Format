@@ -237,6 +237,30 @@ For MCP, pass those arguments to the tool below. Its output schema describes the
 portable_dsp_wav_compare_peaks
 ```
 
+### Include the change in RMS for the selected range
+
+Request RMS to add channel-ordered arrays for the original RMS, the processed RMS and the signed difference. RMS is calculated over the entire selected range, and the difference uses the same linear amplitude unit as the peak values. The window entries and the default result remain unchanged.
+
+```sh
+python examples/standalone/wav_preview.py before.json comparison-rms.json --compare after.json --format json --include-rms
+```
+
+For the local JSON and MCP adapters, set the RMS option in the same comparison request.
+
+```json
+{"method":"compare","arguments":{"before":"input.wav","after":"output.wav","startFrame":4095,"frameCount":5,"framesPerWindow":2,"includeRms":true}}
+```
+
+The half-gain reference produces these range-level values for the left and right channels.
+
+```json
+{
+  "beforeRmsLinear": [0.31622776601683794, 0.4472135954999579],
+  "afterRmsLinear": [0.15811388300841897, 0.22360679774997896],
+  "rmsDeltaLinear": [-0.15811388300841897, -0.22360679774997896]
+}
+```
+
 ## Apply gain to a block
 
 ```cpp
