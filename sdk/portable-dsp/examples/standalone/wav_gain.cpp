@@ -156,7 +156,8 @@ std::uint64_t write_wave(std::ifstream& input, const std::filesystem::path& path
     auto* file = std::fopen(path.c_str(), "wbx");
 #endif
     if (!file) throw std::runtime_error("Cannot create a new output WAVE. Check the path and use an unused name.");
-    std::unique_ptr<std::FILE, decltype(&std::fclose)> output(file, std::fclose);
+    const auto close_file = [](std::FILE* handle) { std::fclose(handle); };
+    std::unique_ptr<std::FILE, decltype(close_file)> output(file, close_file);
     try {
         const auto clipped = render(input, output.get(), wave, gain);
         if (std::fclose(output.release()) != 0) throw std::runtime_error("Cannot finish writing the output WAVE.");
