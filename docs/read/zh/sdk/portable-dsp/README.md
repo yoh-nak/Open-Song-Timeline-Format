@@ -927,6 +927,30 @@ Frames in the file   Left samples   Right samples    Mid peak    Side peak
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":5,"frameCount":5,"framesPerWindow":2,"includeMidSideWindowPeaks":true}}
 ```
 
+<a id="measure-mid-and-side-rms-across-successive-windows"></a>
+#### 测量连续窗口内的 Mid 和 Side RMS
+
+比较同一窗口的峰值和 RMS，可以区分短促尖峰与持续信号。RMS 使用窗口中的实际帧数，包括较短的最后一个窗口。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 4 5 --frames-per-window 2 --include-mid-side-window-peaks --include-mid-side-window-rms
+```
+
+```text
+Frames   Left samples   Right samples    Side samples      Side peak    Side RMS
+4–5      8192, 8192     -8192, -8192      0.25, 0.25        0.25         0.25
+6–7      8192, 0        -8192, 0          0.25, 0           0.25         0.25 / sqrt(2)
+8          -1               0           -1/65536           1/65536      1/65536
+```
+
+每个窗口的可选字段 midSideRms 返回舍入为 PCM16 前的线性振幅。单声道窗口返回 null。空区间没有窗口。
+
+可以在同一次本地 JSON 或 MCP 检查中请求这两种测量。请将 framesPerWindow 设为正整数。
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":4,"frameCount":5,"framesPerWindow":2,"includeMidSideWindowPeaks":true,"includeMidSideWindowRms":true}}
+```
+
 <a id="open-an-excerpt-around-the-strongest-side-peak"></a>
 #### 截取最强 Side 峰值附近的音频
 

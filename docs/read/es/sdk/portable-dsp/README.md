@@ -927,6 +927,30 @@ Para la inspección por JSON local o MCP, activa includeMidSideWindowPeaks y asi
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":5,"frameCount":5,"framesPerWindow":2,"includeMidSideWindowPeaks":true}}
 ```
 
+<a id="measure-mid-and-side-rms-across-successive-windows"></a>
+#### Medir el RMS de Mid y Side en ventanas sucesivas
+
+Compara un pico con el RMS de la misma ventana para distinguir un impulso breve de una señal sostenida. El RMS usa el número real de tramas de la ventana, incluso si la última es más corta.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 4 5 --frames-per-window 2 --include-mid-side-window-peaks --include-mid-side-window-rms
+```
+
+```text
+Frames   Left samples   Right samples    Side samples      Side peak    Side RMS
+4–5      8192, 8192     -8192, -8192      0.25, 0.25        0.25         0.25
+6–7      8192, 0        -8192, 0          0.25, 0           0.25         0.25 / sqrt(2)
+8          -1               0           -1/65536           1/65536      1/65536
+```
+
+El campo opcional midSideRms de cada ventana devuelve amplitudes lineales antes del redondeo a PCM16. Una ventana mono devuelve null. Un intervalo vacío no contiene ventanas.
+
+Puedes solicitar ambas mediciones en una sola inspección por JSON local o MCP. Asigna un entero positivo a framesPerWindow.
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":4,"frameCount":5,"framesPerWindow":2,"includeMidSideWindowPeaks":true,"includeMidSideWindowRms":true}}
+```
+
 <a id="open-an-excerpt-around-the-strongest-side-peak"></a>
 #### Abrir un fragmento alrededor del pico Side más alto
 

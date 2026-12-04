@@ -1,4 +1,8 @@
 {
+  "Measure Mid and Side RMS across successive windows": "测量连续窗口内的 Mid 和 Side RMS",
+  "Compare a peak with the RMS in the same window to tell a brief spike from a sustained signal. RMS uses the actual number of frames in the window, including a shorter last window.": "比较同一窗口的峰值和 RMS，可以区分短促尖峰与持续信号。RMS 使用窗口中的实际帧数，包括较短的最后一个窗口。",
+  "The optional midSideRms field in each window reports linear amplitudes before PCM16 rounding. A mono window returns null. An empty range has no windows.": "每个窗口的可选字段 midSideRms 返回舍入为 PCM16 前的线性振幅。单声道窗口返回 null。空区间没有窗口。",
+  "Both measurements can be requested in the same local JSON or MCP inspection. Set framesPerWindow to a positive integer.": "可以在同一次本地 JSON 或 MCP 检查中请求这两种测量。请将 framesPerWindow 设为正整数。",
   "Open an excerpt around the strongest Side peak": "截取最强 Side 峰值附近的音频",
   "Create a stereo file with ten frames. The first five frames are silent. The example scans the remaining frames in two windows of three and two frames.": "创建一个十帧的立体声文件。前五帧为静音。示例将其余帧分为三帧和两帧的两个窗口进行扫描。",
   "Over local MCP, scan the range and choose the window with the highest Side peak. Inspect that window for the exact frame, then extract the peak and its neighbors within the file. Skip an empty scan or a null peak position.": "通过本地 MCP 扫描区间，并选择 Side 峰值最高的窗口。检查该窗口以获取确切帧，再提取文件内的峰值帧及其相邻帧。扫描为空或峰值位置为 null 时跳过。",

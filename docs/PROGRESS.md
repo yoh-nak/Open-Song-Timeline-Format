@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 区間ごとのMid/Side RMSを測る
+
+developの6d00c7d7から、CLIの `--include-mid-side-window-rms` とローカルJSON・stdio MCPの `includeMidSideWindowRms` を追加した。区間ごとにPCM16へ丸める前のMid/Side RMSを返す。短い最終区間は実際のフレーム数で計算し、モノラル区間は `null`、空範囲には区間がない。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-mid-and-side-rms-across-successive-windows)
+
+Windowsで独立参照WAVの途中開始・短い最終区間・空範囲を照合した。独立CTest 2件とMCP試験が通過した。4言語の掲載例ではSideピークが同じ2区間で、RMSが `0.25` と `0.25 / sqrt(2)` に分かれた。次はUbuntuで確認し、区間ごとの左右の相似度を設計する。正式リリースは保留。
+
 ## Sideピークが最も強い区間を切り出す
 
 developのf582b613から、MCPで区間ごとのSideピークを比較し、最も強い区間の正確なピーク位置と前後のPCMを取得する例を追加した。Windowsで短い最終区間を選び、ファイルのフレーム9にあるピークと直前のフレームを切り出した。独立MCP試験と4言語ガイド例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#open-an-excerpt-around-the-strongest-side-peak)

@@ -114,7 +114,8 @@ void describe_inspection() {
               << R"(,"includeMidSideRms":{"type":"boolean","default":false})"
               << R"(,"includeMidSidePeak":{"type":"boolean","default":false})"
               << R"(,"includeMidSidePeakFrames":{"type":"boolean","default":false})"
-              << R"(,"includeMidSideWindowPeaks":{"type":"boolean","default":false}},)"
+              << R"(,"includeMidSideWindowPeaks":{"type":"boolean","default":false})"
+              << R"(,"includeMidSideWindowRms":{"type":"boolean","default":false}},)"
               << "\"maxWindows\":" << max_inspection_windows << '}'
               << '\n';
 }
@@ -310,6 +311,7 @@ struct InspectionFlags {
     bool mid_side_peak{};
     bool mid_side_peak_frames{};
     bool mid_side_window_peaks{};
+    bool mid_side_window_rms{};
 };
 
 void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRange> requested,
@@ -326,6 +328,7 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
     const bool accumulate_dot = stereo && (flags.stereo_similarity || flags.mid_side_rms);
     const bool measure_mid_side_peak = stereo && (flags.mid_side_peak || flags.mid_side_peak_frames);
     const bool measure_window_peaks = stereo && flags.mid_side_window_peaks;
+    const bool measure_window_rms = stereo && flags.mid_side_window_rms;
     std::int64_t stereo_dot{};
     struct Peak {
         std::int32_t magnitude{};
@@ -348,8 +351,9 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
     if (requested) seek_frame_range(input, wave, range);
     std::vector<std::array<std::int32_t, 2>> peaks;
     std::vector<std::array<std::int32_t, 2>> mid_side_window_peaks;
-    if (flags.mid_side_window_peaks && !frames_per_window) {
-        throw WaveError{"invalid_window_size", "Mid/Side window peaks require --frames-per-window."};
+    std::vector<std::array<std::int64_t, 2>> mid_side_window_energy;
+    if ((flags.mid_side_window_peaks || flags.mid_side_window_rms) && !frames_per_window) {
+        throw WaveError{"invalid_window_size", "Mid/Side window measurements require --frames-per-window."};
     }
     if (frames_per_window) {
         const auto width = *frames_per_window;
@@ -360,25 +364,34 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
         }
         peaks.resize(window_count);
         if (measure_window_peaks) mid_side_window_peaks.resize(window_count);
+        if (measure_window_rms) mid_side_window_energy.resize(window_count);
     }
     std::uint32_t position = 0;
     for (std::size_t remaining = std::size_t{range.count} * frame_size; remaining > 0;) {
         const auto size = std::min(remaining, bytes.size());
         read_exact(input, bytes.data(), size);
         for (std::size_t offset = 0; offset < size; offset += frame_size, ++position) {
-            if (accumulate_dot || measure_mid_side_peak || measure_window_peaks) {
+            if (accumulate_dot || measure_mid_side_peak || measure_window_peaks || measure_window_rms) {
                 const auto left = read_pcm16(bytes.data() + offset);
                 const auto right = read_pcm16(bytes.data() + offset + 2);
+                const auto mid = left + right;
+                const auto side = left - right;
                 // Like the energy sums, the signed dot product fits in 64 bits.
                 if (accumulate_dot) stereo_dot += std::int64_t{left} * right;
                 if (measure_mid_side_peak) {
-                    mid_peak.observe(left + right, range.start + position);
-                    side_peak.observe(left - right, range.start + position);
+                    mid_peak.observe(mid, range.start + position);
+                    side_peak.observe(side, range.start + position);
                 }
                 if (measure_window_peaks) {
                     auto& window = mid_side_window_peaks[position / *frames_per_window];
-                    window[0] = std::max(window[0], std::abs(left + right));
-                    window[1] = std::max(window[1], std::abs(left - right));
+                    window[0] = std::max(window[0], std::abs(mid));
+                    window[1] = std::max(window[1], std::abs(side));
+                }
+                if (measure_window_rms) {
+                    auto& energy = mid_side_window_energy[position / *frames_per_window];
+                    // Squaring a full-scale sum needs more than 32 bits.
+                    energy[0] += std::int64_t{mid} * mid;
+                    energy[1] += std::int64_t{side} * side;
                 }
             }
             for (std::size_t channel = 0; channel < wave.channels; ++channel) {
@@ -433,17 +446,17 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
             std::cout << "null";
         }
     }
+    const auto mid_side_rms = [](std::int64_t squares, std::uint32_t count) {
+        return count ? std::sqrt(static_cast<double>(squares) / count) / 65536.0 : 0.0;
+    };
     if (flags.mid_side_rms) {
         std::cout << ",\"midSideRms\":";
         if (stereo) {
             // Expand (left ± right)^2 in integers so nearly cancelling samples retain their exact energy.
             // A stereo RIFF PCM16 stream contains fewer than 2^30 frames; each squared sum fits within 2^32.
             const auto energy = static_cast<std::int64_t>(levels[0].squares + levels[1].squares);
-            const auto rms = [count = range.count](std::int64_t squares) {
-                return count ? std::sqrt(static_cast<double>(squares) / count) / 65536.0 : 0.0;
-            };
-            std::cout << "{\"midLinear\":" << rms(energy + 2 * stereo_dot)
-                      << ",\"sideLinear\":" << rms(energy - 2 * stereo_dot) << '}';
+            std::cout << "{\"midLinear\":" << mid_side_rms(energy + 2 * stereo_dot, range.count)
+                      << ",\"sideLinear\":" << mid_side_rms(energy - 2 * stereo_dot, range.count) << '}';
         } else {
             std::cout << "null";
         }
@@ -492,6 +505,16 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
                     const auto& mid_side = mid_side_window_peaks[index];
                     std::cout << "{\"midLinear\":" << mid_side[0] / 65536.0
                               << ",\"sideLinear\":" << mid_side[1] / 65536.0 << '}';
+                } else {
+                    std::cout << "null";
+                }
+            }
+            if (flags.mid_side_window_rms) {
+                std::cout << ",\"midSideRms\":";
+                if (measure_window_rms) {
+                    const auto& energy = mid_side_window_energy[index];
+                    std::cout << "{\"midLinear\":" << mid_side_rms(energy[0], count)
+                              << ",\"sideLinear\":" << mid_side_rms(energy[1], count) << '}';
                 } else {
                     std::cout << "null";
                 }
@@ -1011,6 +1034,7 @@ int wmain(int argc, wchar_t** argv) {
     constexpr auto mid_side_peak_option = L"--include-mid-side-peak";
     constexpr auto mid_side_peak_frames_option = L"--include-mid-side-peak-frames";
     constexpr auto mid_side_window_peaks_option = L"--include-mid-side-window-peaks";
+    constexpr auto mid_side_window_rms_option = L"--include-mid-side-window-rms";
 #else
 int main(int argc, char** argv) {
     using Char = char;
@@ -1053,6 +1077,7 @@ int main(int argc, char** argv) {
     constexpr auto mid_side_peak_option = "--include-mid-side-peak";
     constexpr auto mid_side_peak_frames_option = "--include-mid-side-peak-frames";
     constexpr auto mid_side_window_peaks_option = "--include-mid-side-window-peaks";
+    constexpr auto mid_side_window_rms_option = "--include-mid-side-window-rms";
 #endif
     const bool json_errors = argc > 1 && std::basic_string_view<Char>(argv[1]) == json_errors_option;
     if (json_errors) {
@@ -1146,6 +1171,8 @@ int main(int argc, char** argv) {
             inspection_flags.mid_side_peak_frames = true;
         } else if (option == mid_side_window_peaks_option && !inspection_flags.mid_side_window_peaks) {
             inspection_flags.mid_side_window_peaks = true;
+        } else if (option == mid_side_window_rms_option && !inspection_flags.mid_side_window_rms) {
+            inspection_flags.mid_side_window_rms = true;
         } else {
             break;
         }
@@ -1162,6 +1189,7 @@ int main(int argc, char** argv) {
                                              "            [--frames-per-window COUNT] [--include-dc-offset] [--include-pcm16-limits]\n"
                                              "            [--include-stereo-similarity] [--include-mid-side-rms] [--include-mid-side-peak]\n"
                                              "            [--include-mid-side-peak-frames] [--include-mid-side-window-peaks]\n"
+                                             "            [--include-mid-side-window-rms]\n"
                                              "       portable_dsp_wav_gain [--json-errors] --extract INPUT.wav OUTPUT.wav START_FRAME FRAME_COUNT\n"
                                              "       portable_dsp_wav_gain [--json-errors] --normalize INPUT.wav OUTPUT.wav TARGET_PEAK\n"
                                              "       portable_dsp_wav_gain [--json-errors] --fade INPUT.wav OUTPUT.wav IN_FRAMES OUT_FRAMES\n"

@@ -886,6 +886,29 @@ For local JSON or MCP inspection, enable includeMidSideWindowPeaks and set frame
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":5,"frameCount":5,"framesPerWindow":2,"includeMidSideWindowPeaks":true}}
 ```
 
+#### Measure Mid and Side RMS across successive windows
+
+Compare a peak with the RMS in the same window to tell a brief spike from a sustained signal. RMS uses the actual number of frames in the window, including a shorter last window.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 4 5 --frames-per-window 2 --include-mid-side-window-peaks --include-mid-side-window-rms
+```
+
+```text
+Frames   Left samples   Right samples    Side samples      Side peak    Side RMS
+4–5      8192, 8192     -8192, -8192      0.25, 0.25        0.25         0.25
+6–7      8192, 0        -8192, 0          0.25, 0           0.25         0.25 / sqrt(2)
+8          -1               0           -1/65536           1/65536      1/65536
+```
+
+The optional midSideRms field in each window reports linear amplitudes before PCM16 rounding. A mono window returns null. An empty range has no windows.
+
+Both measurements can be requested in the same local JSON or MCP inspection. Set framesPerWindow to a positive integer.
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":4,"frameCount":5,"framesPerWindow":2,"includeMidSideWindowPeaks":true,"includeMidSideWindowRms":true}}
+```
+
 #### Open an excerpt around the strongest Side peak
 
 Create a stereo file with ten frames. The first five frames are silent. The example scans the remaining frames in two windows of three and two frames.

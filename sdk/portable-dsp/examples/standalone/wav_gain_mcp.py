@@ -109,11 +109,12 @@ def output_schema(method, version, channels, max_windows=None, *, input_properti
                 },
             })
             schema["dependentRequired"].update({"framesPerWindow": ["windows"], "windows": ["framesPerWindow"]})
-            if "includeMidSideWindowPeaks" in input_properties:
-                window_fields = schema["properties"]["windows"]["items"]["properties"]
-                window_fields["midSidePeak"] = {
-                    "anyOf": [object_schema({"midLinear": amplitude, "sideLinear": amplitude}), {"type": "null"}],
-                }
+            window_fields = schema["properties"]["windows"]["items"]["properties"]
+            for option, field in (("includeMidSideWindowPeaks", "midSidePeak"), ("includeMidSideWindowRms", "midSideRms")):
+                if option in input_properties:
+                    window_fields[field] = {
+                        "anyOf": [object_schema({"midLinear": amplitude, "sideLinear": amplitude}), {"type": "null"}],
+                    }
         return schema
     if method in ("extract", "trim"):
         result["startFrame"] = {"type": "integer", "minimum": 0}

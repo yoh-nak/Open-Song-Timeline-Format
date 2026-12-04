@@ -234,6 +234,10 @@ def check_local_tool(tool, root, descriptor):
     assert request({"method": "inspect", "arguments": window_args | {"includeMidSideWindowPeaks": False}}) == measured
     mono = request({"method": "inspect", "arguments": window_args | {"framesPerWindow": 1}})
     assert mono["windows"] == [envelope["windows"][0] | {"midSidePeak": None}]
+    rms_args = {"source": "limits.wav", "includeMidSideWindowRms": True}
+    request({"method": "inspect", "arguments": rms_args}, "invalid_window_size")
+    mono = request({"method": "inspect", "arguments": rms_args | {"framesPerWindow": 1}})
+    assert mono["windows"] == [envelope["windows"][0] | {"midSideRms": None}]
     request({"method": "inspect", "arguments": {"source": "limits.wav", "framesPerWindow": True}},
             "invalid_window_size")
     empty = request({"method": "inspect", "arguments": {"source": "limits.wav", "startFrame": 1, "frameCount": 0}})
@@ -252,6 +256,7 @@ def check_local_tool(tool, root, descriptor):
     assert "includeMidSidePeak" not in compare_tool["inputSchema"]["properties"]
     assert "includeMidSidePeakFrames" not in compare_tool["inputSchema"]["properties"]
     assert "includeMidSideWindowPeaks" not in compare_tool["inputSchema"]["properties"]
+    assert "includeMidSideWindowRms" not in compare_tool["inputSchema"]["properties"]
     inputs = {"before": "limits.wav", "after": destination, "framesPerWindow": 1}
     compared = request({"method": "compare", "arguments": inputs})
     assert compared["windows"] == [{
@@ -1041,8 +1046,19 @@ def check_mid_side_window_peaks(tool, root):
         (4101, 3, {"midLinear": 1 / 65536, "sideLinear": 1 / 65536}),
     ]
     assert measured == baseline
+    rms = json.loads(subprocess.check_output([*command, "--include-mid-side-window-rms"]))
+    expected_rms = (
+        (0.25 / math.sqrt(2048), 0.125 / math.sqrt(2048)),
+        (math.sqrt((1 + (1 / 65536) ** 2) / 2048), (65535 / 65536) / math.sqrt(2048)),
+        (1 / (65536 * math.sqrt(3)), 1 / (65536 * math.sqrt(3))),
+    )
+    for window, (mid, side) in zip(rms["windows"], expected_rms, strict=True):
+        levels = window.pop("midSideRms")
+        assert math.isclose(levels["midLinear"], mid, rel_tol=1e-15)
+        assert math.isclose(levels["sideLinear"], side, rel_tol=1e-15)
+    assert rms == baseline
     empty = json.loads(subprocess.check_output([
-        tool, "--inspect", source, "4110", "0", "--frames-per-window", "3", "--include-mid-side-window-peaks",
+        tool, "--inspect", source, "4110", "0", "--frames-per-window", "3", "--include-mid-side-window-rms",
     ]))
     assert empty["windows"] == []
     assert source.read_bytes() == original

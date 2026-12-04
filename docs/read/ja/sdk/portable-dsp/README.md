@@ -927,6 +927,30 @@ Frames in the file   Left samples   Right samples    Mid peak    Side peak
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":5,"frameCount":5,"framesPerWindow":2,"includeMidSideWindowPeaks":true}}
 ```
 
+<a id="measure-mid-and-side-rms-across-successive-windows"></a>
+#### 区間ごとのMid/Side RMSを測る
+
+同じ区間のピークとRMSを比較すると、瞬間的なピークと持続する音を区別できます。最後の区間が短い場合も、RMSはその区間に実際に含まれるフレーム数で計算します。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav 4 5 --frames-per-window 2 --include-mid-side-window-peaks --include-mid-side-window-rms
+```
+
+```text
+Frames   Left samples   Right samples    Side samples      Side peak    Side RMS
+4–5      8192, 8192     -8192, -8192      0.25, 0.25        0.25         0.25
+6–7      8192, 0        -8192, 0          0.25, 0           0.25         0.25 / sqrt(2)
+8          -1               0           -1/65536           1/65536      1/65536
+```
+
+区間ごとのオプション項目 midSideRms は、PCM16に丸める前の線形振幅を返します。モノラル区間では null、空の範囲では区間がありません。
+
+ローカルJSONまたはMCPで、両方を一度に取得できます。framesPerWindow に正の整数を指定します。
+
+```json
+{"method":"inspect","arguments":{"source":"input.wav","startFrame":4,"frameCount":5,"framesPerWindow":2,"includeMidSideWindowPeaks":true,"includeMidSideWindowRms":true}}
+```
+
 <a id="open-an-excerpt-around-the-strongest-side-peak"></a>
 #### Sideピークが最も強い箇所を切り出す
 

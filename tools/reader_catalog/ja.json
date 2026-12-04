@@ -1,4 +1,8 @@
 {
+  "Measure Mid and Side RMS across successive windows": "区間ごとのMid/Side RMSを測る",
+  "Compare a peak with the RMS in the same window to tell a brief spike from a sustained signal. RMS uses the actual number of frames in the window, including a shorter last window.": "同じ区間のピークとRMSを比較すると、瞬間的なピークと持続する音を区別できます。最後の区間が短い場合も、RMSはその区間に実際に含まれるフレーム数で計算します。",
+  "The optional midSideRms field in each window reports linear amplitudes before PCM16 rounding. A mono window returns null. An empty range has no windows.": "区間ごとのオプション項目 midSideRms は、PCM16に丸める前の線形振幅を返します。モノラル区間では null、空の範囲では区間がありません。",
+  "Both measurements can be requested in the same local JSON or MCP inspection. Set framesPerWindow to a positive integer.": "ローカルJSONまたはMCPで、両方を一度に取得できます。framesPerWindow に正の整数を指定します。",
   "Open an excerpt around the strongest Side peak": "Sideピークが最も強い箇所を切り出す",
   "Create a stereo file with ten frames. The first five frames are silent. The example scans the remaining frames in two windows of three and two frames.": "10フレームのステレオWAVを作ります。最初の5フレームは無音です。この例では残りを3フレームと2フレームの2区間に分けて検査します。",
   "Over local MCP, scan the range and choose the window with the highest Side peak. Inspect that window for the exact frame, then extract the peak and its neighbors within the file. Skip an empty scan or a null peak position.": "ローカルMCPで範囲を検査し、Sideピークが最も大きい区間を選びます。その区間を再検査して正確なフレームを取得し、ファイル範囲内でピークと隣接フレームを切り出します。区間が空か、ピーク位置が null の場合は省きます。",
