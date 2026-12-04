@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## RMSが最も高い区間を切り出す
+
+developの63074e0bから、MCPでチャンネル別RMSを比較し、最も高い区間を切り出す例を追加した。Windowsの独立MCP試験と4言語の掲載例では、左ピーク最大の区間はフレーム0、左RMS最大の区間はフレーム3から始まった。後者の左右3フレームをコピーし、PCMと原本保持を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#extract-the-window-with-the-highest-channel-rms)
+
+次は連携試験のUbuntu CIを確認し、`sdk/portable-dsp/examples/standalone/wav_gain.cpp` でPCM16上限・下限のサンプル数を区間ごとに調べる機能を追加する。参照値を `artifacts/wav-window-pcm16-limits-reference-egm9l_nr/reference.json` に用意した。正式リリースは保留。
+
 ## 区間ごとのチャンネル別RMSを測る
 
 developの9842588cから、CLIの `--include-window-rms` とローカルJSON・stdio MCPの `includeWindowRms` を追加した。モノラル・ステレオとも、各区間でファイルのチャンネル順にRMSを返す。Windowsで途中開始、短い最終区間、空範囲の独立参照に一致し、独立CTest 2件、MCP試験、4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-per-channel-rms-across-successive-windows)

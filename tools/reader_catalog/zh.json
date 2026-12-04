@@ -1,4 +1,8 @@
 {
+  "Extract the window with the highest channel RMS": "提取声道 RMS 最高的窗口",
+  "Create this stereo WAV in the local MCP audio directory. Its first window has a brief impulse. The next window carries a lower peak across all three frames.": "在本地 MCP 音频目录中创建这个立体声 WAV。第一个窗口含有短脉冲。下一个窗口的峰值较低，但信号持续了全部三帧。",
+  "Scan the file through MCP and compare the left RMS in each window. For a left-channel selection, use the first item in each channel array. Pass the winning window's start and actual frame count to extraction.": "通过 MCP 检查文件，并比较各窗口的左声道 RMS。按左声道选择时，使用每个声道数组的第一项。将选中窗口的起始帧和实际帧数传给提取工具。",
+  "The second window has the higher RMS and is written to sustained.wav. Both stereo channels are copied for those three frames.": "第二个窗口的 RMS 较高，写入 sustained.wav。该窗口的三帧会保留两个立体声声道。",
   "Measure per-channel RMS across successive windows": "测量连续窗口中各声道的 RMS",
   "Use per-channel RMS to measure how the signal level changes across the recording. The values are linear amplitudes in file channel order. Each window uses its actual frame count, including a shorter last window.": "使用各声道的 RMS 测量录音中的电平变化。数值为线性振幅，并按文件中的声道顺序排列。每个窗口都使用其实际帧数，包括较短的最后一个窗口。",
   "This option works on mono and stereo PCM16 WAVs. The file-wide or selected-range levels are also available in the same result. An empty range returns no windows.": "此选项支持单声道和立体声 PCM16 WAV。同一结果还包含整个文件或选定区间的电平。空区间不返回窗口。",

@@ -1,4 +1,8 @@
 {
+  "Extract the window with the highest channel RMS": "チャンネルのRMSが最も高い区間を切り出す",
+  "Create this stereo WAV in the local MCP audio directory. Its first window has a brief impulse. The next window carries a lower peak across all three frames.": "ローカルMCPの音声フォルダーにこのステレオWAVを作ります。最初の区間には一瞬のピークがあり、次の区間にはそれより小さいピークの音が3フレーム続きます。",
+  "Scan the file through MCP and compare the left RMS in each window. For a left-channel selection, use the first item in each channel array. Pass the winning window's start and actual frame count to extraction.": "MCPでファイルを検査して、各区間の左チャンネルのRMSを比較します。左チャンネルには各チャンネル配列の最初の値を使います。選んだ区間の開始位置と実際のフレーム数を切り出しに渡します。",
+  "The second window has the higher RMS and is written to sustained.wav. Both stereo channels are copied for those three frames.": "2番目の区間のRMSが高く、sustained.wav に書き出されます。その3フレームの左右両チャンネルをコピーします。",
   "Measure per-channel RMS across successive windows": "区間ごとのチャンネル別RMSを測る",
   "Use per-channel RMS to measure how the signal level changes across the recording. The values are linear amplitudes in file channel order. Each window uses its actual frame count, including a shorter last window.": "チャンネル別のRMSで、録音中の信号レベルの変化を確認できます。値は線形振幅で、ファイル内のチャンネル順です。短い最終区間も含め、各区間に実際に入っているフレーム数で計算します。",
   "This option works on mono and stereo PCM16 WAVs. The file-wide or selected-range levels are also available in the same result. An empty range returns no windows.": "モノラルとステレオのPCM16 WAVに対応します。同じ結果から、ファイル全体または指定範囲全体のレベルも取得できます。空範囲では区間を返しません。",

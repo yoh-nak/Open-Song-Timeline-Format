@@ -1015,6 +1015,35 @@ File frames   Left samples      Right samples       rmsLinear (Left, Right)
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":2,"frameCount":5,"framesPerWindow":2,"includeWindowRms":true}}
 ```
 
+<a id="extract-the-window-with-the-highest-channel-rms"></a>
+#### 提取声道 RMS 最高的窗口
+
+在本地 MCP 音频目录中创建这个立体声 WAV。第一个窗口含有短脉冲。下一个窗口的峰值较低，但信号持续了全部三帧。
+
+```python
+import struct
+import wave
+
+with wave.open("impulse-and-sustain.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<12h", 16384, 0, 0, 0, 0, 0, 12288, 2048, -12288, -2048, 12288, 2048))
+```
+
+通过 MCP 检查文件，并比较各窗口的左声道 RMS。按左声道选择时，使用每个声道数组的第一项。将选中窗口的起始帧和实际帧数传给提取工具。
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"impulse-and-sustain.wav","framesPerWindow":3,"includeWindowRms":true}}
+{"name":"portable_dsp_wav_extract","arguments":{"source":"impulse-and-sustain.wav","destination":"sustained.wav","startFrame":3,"frameCount":3}}
+```
+
+```text
+Source frames    Left peak    Left RMS
+0–2                0.5         0.5 / sqrt(3)
+3–5                0.375       0.375
+```
+
+第二个窗口的 RMS 较高，写入 sustained.wav。该窗口的三帧会保留两个立体声声道。
+
 <a id="measure-mid-and-side-peaks-in-a-wav"></a>
 ### 测量 WAV 的 Mid 和 Side 峰值
 

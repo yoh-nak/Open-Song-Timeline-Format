@@ -472,6 +472,7 @@ async def check_protocol(executable, directory):
         await check_mid_rms_after_downmix(process, directory, inspection, tools["portable_dsp_wav_downmix"])
         await check_peak_excerpt(process, directory, inspection, extraction)
         await check_window_peak_excerpt(process, directory, inspection, extraction)
+        await check_channel_rms_excerpt(process, directory, inspection, extraction)
         await check_opposite_window_preview(
             process, directory, inspection, extraction, tools["portable_dsp_wav_downmix"],
         )
@@ -1289,6 +1290,43 @@ async def check_dc_window_correction(process, directory, inspection, extraction,
     checked = await call(inspection, 106, source=corrected_name, includeDcOffset=True)
     assert checked["levels"] == [{"peakLinear": 1 / 32, "rmsLinear": 1 / 32, "dcOffsetLinear": 0}] * 2
     assert source.read_bytes() == original and clip_path.read_bytes() == clip_bytes
+
+
+async def check_channel_rms_excerpt(process, directory, inspection, extraction):
+    source = directory / "impulse-and-sustain.wav"
+    sustained = (12288, 2048, -12288, -2048, 12288, 2048)
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(struct.pack("<12h", 16384, 0, 0, 0, 0, 0, *sustained))
+    original = source.read_bytes()
+    scan = await exchange(process, "tools/call", {
+        "name": inspection["name"],
+        "arguments": {"source": source.name, "framesPerWindow": 3, "includeWindowRms": True},
+    }, 108)
+    assert not scan.get("isError")
+    report = scan["structuredContent"]
+    Draft202012Validator(inspection["outputSchema"]).validate(report)
+    peak = max(report["windows"], key=lambda w: w["peakLinear"][0])
+    by_rms = max(report["windows"], key=lambda w: w["rmsLinear"][0])
+    assert (peak["startFrame"], peak["peakLinear"][0]) == (0, 0.5)
+    assert math.isclose(peak["rmsLinear"][0], 0.5 / math.sqrt(3))
+    assert (by_rms["startFrame"], by_rms["frames"], by_rms["rmsLinear"]) == (3, 3, [0.375, 0.0625])
+
+    extracted = await exchange(process, "tools/call", {
+        "name": extraction["name"],
+        "arguments": {
+            "source": source.name, "destination": "sustained.wav",
+            "startFrame": by_rms["startFrame"], "frameCount": by_rms["frames"],
+        },
+    }, 109)
+    assert not extracted.get("isError")
+    clip = extracted["structuredContent"]
+    Draft202012Validator(extraction["outputSchema"]).validate(clip)
+    assert (clip["audioResult"]["startFrame"], clip["audioResult"]["frames"]) == (3, 3)
+    with wave.open(str(directory / clip["artifact"]["name"]), "rb") as audio:
+        assert audio.getparams()[:4] == (2, 2, 48000, 3)
+        assert audio.readframes(3) == struct.pack("<6h", *sustained)
+    assert source.read_bytes() == original
 
 
 if __name__ == "__main__":

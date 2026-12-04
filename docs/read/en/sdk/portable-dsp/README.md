@@ -976,6 +976,34 @@ Use a positive framesPerWindow and enable includeWindowRms with local JSON or MC
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":2,"frameCount":5,"framesPerWindow":2,"includeWindowRms":true}}
 ```
 
+#### Extract the window with the highest channel RMS
+
+Create this stereo WAV in the local MCP audio directory. Its first window has a brief impulse. The next window carries a lower peak across all three frames.
+
+```python
+import struct
+import wave
+
+with wave.open("impulse-and-sustain.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<12h", 16384, 0, 0, 0, 0, 0, 12288, 2048, -12288, -2048, 12288, 2048))
+```
+
+Scan the file through MCP and compare the left RMS in each window. For a left-channel selection, use the first item in each channel array. Pass the winning window's start and actual frame count to extraction.
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"impulse-and-sustain.wav","framesPerWindow":3,"includeWindowRms":true}}
+{"name":"portable_dsp_wav_extract","arguments":{"source":"impulse-and-sustain.wav","destination":"sustained.wav","startFrame":3,"frameCount":3}}
+```
+
+```text
+Source frames    Left peak    Left RMS
+0–2                0.5         0.5 / sqrt(3)
+3–5                0.375       0.375
+```
+
+The second window has the higher RMS and is written to sustained.wav. Both stereo channels are copied for those three frames.
+
 ### Measure mid and side peaks in a WAV
 
 Use peak levels to find brief high amplitudes in the average of the channels or in the difference between them. A short impulse can have a high peak and a low RMS over the same range.

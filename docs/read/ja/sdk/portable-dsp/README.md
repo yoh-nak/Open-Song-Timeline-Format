@@ -1015,6 +1015,35 @@ File frames   Left samples      Right samples       rmsLinear (Left, Right)
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":2,"frameCount":5,"framesPerWindow":2,"includeWindowRms":true}}
 ```
 
+<a id="extract-the-window-with-the-highest-channel-rms"></a>
+#### チャンネルのRMSが最も高い区間を切り出す
+
+ローカルMCPの音声フォルダーにこのステレオWAVを作ります。最初の区間には一瞬のピークがあり、次の区間にはそれより小さいピークの音が3フレーム続きます。
+
+```python
+import struct
+import wave
+
+with wave.open("impulse-and-sustain.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<12h", 16384, 0, 0, 0, 0, 0, 12288, 2048, -12288, -2048, 12288, 2048))
+```
+
+MCPでファイルを検査して、各区間の左チャンネルのRMSを比較します。左チャンネルには各チャンネル配列の最初の値を使います。選んだ区間の開始位置と実際のフレーム数を切り出しに渡します。
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"impulse-and-sustain.wav","framesPerWindow":3,"includeWindowRms":true}}
+{"name":"portable_dsp_wav_extract","arguments":{"source":"impulse-and-sustain.wav","destination":"sustained.wav","startFrame":3,"frameCount":3}}
+```
+
+```text
+Source frames    Left peak    Left RMS
+0–2                0.5         0.5 / sqrt(3)
+3–5                0.375       0.375
+```
+
+2番目の区間のRMSが高く、sustained.wav に書き出されます。その3フレームの左右両チャンネルをコピーします。
+
 <a id="measure-mid-and-side-peaks-in-a-wav"></a>
 ### WAVのMid/Sideピークを測る
 

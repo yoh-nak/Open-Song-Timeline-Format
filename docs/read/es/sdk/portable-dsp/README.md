@@ -1015,6 +1015,35 @@ Indica un framesPerWindow positivo y activa includeWindowRms en JSON local o MCP
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":2,"frameCount":5,"framesPerWindow":2,"includeWindowRms":true}}
 ```
 
+<a id="extract-the-window-with-the-highest-channel-rms"></a>
+#### Extraer la ventana con el RMS de canal más alto
+
+Crea este WAV estéreo en la carpeta de audio de MCP local. La primera ventana contiene un impulso breve. La siguiente mantiene un pico más bajo durante las tres tramas.
+
+```python
+import struct
+import wave
+
+with wave.open("impulse-and-sustain.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<12h", 16384, 0, 0, 0, 0, 0, 12288, 2048, -12288, -2048, 12288, 2048))
+```
+
+Inspecciona el archivo por MCP y compara el RMS izquierdo de cada ventana. Para seleccionar por el canal izquierdo, usa el primer elemento de cada array de canales. Pasa a la extracción el inicio y el número real de tramas de la ventana elegida.
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"impulse-and-sustain.wav","framesPerWindow":3,"includeWindowRms":true}}
+{"name":"portable_dsp_wav_extract","arguments":{"source":"impulse-and-sustain.wav","destination":"sustained.wav","startFrame":3,"frameCount":3}}
+```
+
+```text
+Source frames    Left peak    Left RMS
+0–2                0.5         0.5 / sqrt(3)
+3–5                0.375       0.375
+```
+
+La segunda ventana tiene el RMS más alto y se escribe en sustained.wav. Se copian ambos canales estéreo para esas tres tramas.
+
 <a id="measure-mid-and-side-peaks-in-a-wav"></a>
 ### Medir los picos de Mid y Side en un WAV
 
