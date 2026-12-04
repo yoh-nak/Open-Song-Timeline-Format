@@ -468,6 +468,14 @@ right.wav      -4096            1024
 
 結果には選択したチャンネルと実測ピークが含まれます。存在しないチャンネル名を指定した場合は `invalid_channel`を返します。モノラルを入力した場合は `unsupported_wave`.
 
+ローカルJSONアダプターには `describe_channel_selection` を送ると入力スキーマを取得できます。ファイルを処理するには、以下のリクエストを送ります。
+
+```json
+{"method":"selectChannel","arguments":{"source":"stereo.wav","destination":"left.wav","sourceChannel":"left"}}
+```
+
+MCPでも同じ引数を `portable_dsp_wav_select_channel` に渡します。結果には出力ファイル名と選択したチャンネルが含まれます。チャンネル名のフィールドは `audioResult.sourceChannel`.
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### WAVのDCオフセットを測る
 

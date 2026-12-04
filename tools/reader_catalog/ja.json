@@ -1,4 +1,5 @@
 {
+  "over MCP. The result includes the generated WAV file name and the selected channel in": "に渡します。結果には出力ファイル名と選択したチャンネルが含まれます。チャンネル名のフィールドは",
   ". A mono input returns": "を返します。モノラルを入力した場合は",
   "Export one channel of a stereo WAV": "ステレオWAVの片側を取り出す",
   "Select the left or right channel to make a mono PCM16 WAV from a stereo recording. The output copies the selected channel's PCM samples and keeps the sample rate and frame count.": "ステレオ録音の左か右を指定し、モノラルPCM16 WAVを書き出します。選んだチャンネルのPCMサンプルをコピーし、元のサンプルレートとフレーム数を引き継ぎます。",

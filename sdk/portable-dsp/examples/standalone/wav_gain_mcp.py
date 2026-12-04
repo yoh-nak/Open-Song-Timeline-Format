@@ -104,9 +104,11 @@ def output_schema(method, version, channels, max_windows=None, *, dc_offset_supp
         for name in ("fadeInFrames", "fadeOutFrames"):
             result[name] = {"type": "integer", "minimum": 0, "not": {"const": 1}}
         result["outputPeakLinear"] = {"type": "number", "minimum": 0, "maximum": 1}
-    elif method == "downmix":
+    elif method in ("downmix", "selectChannel"):
         result["sourceChannels"] = {"const": 2}
         result["outputPeakLinear"] = {"type": "number", "minimum": 0, "maximum": 1}
+        if method == "selectChannel":
+            result["sourceChannel"] = {"enum": ["left", "right"]}
     elif method == "removeDcOffset":
         offsets = ("sourceDcOffsetLinear", "outputDcOffsetLinear")
         for name in offsets:
@@ -140,6 +142,7 @@ async def serve(executable, directory):
         descriptions.append(("compare", describe_comparison(inspection)))
     for method, query in (("extract", "describe_extraction"), ("normalize", "describe_normalization"),
                           ("fade", "describe_fade"), ("downmix", "describe_downmix"),
+                          ("selectChannel", "describe_channel_selection"),
                           ("removeDcOffset", "describe_dc_removal"), ("trim", "describe_trim")):
         try:
             descriptions.append((method, execute(executable, directory, {"method": query})))

@@ -449,6 +449,14 @@ right.wav      -4096            1024
 
 The result reports the selected channel and its measured peak. An unknown channel name returns `invalid_channel`. A mono input returns `unsupported_wave`.
 
+For the local JSON adapter, send `describe_channel_selection` to read the input schema or send the following request to process a file.
+
+```json
+{"method":"selectChannel","arguments":{"source":"stereo.wav","destination":"left.wav","sourceChannel":"left"}}
+```
+
+Pass the same arguments to `portable_dsp_wav_select_channel` over MCP. The result includes the generated WAV file name and the selected channel in `audioResult.sourceChannel`.
+
 ### Measure DC offset in a WAV
 
 DC offset is the signed mean amplitude for each channel. Use it to check how far a signal is shifted away from zero. For PCM16, the inspection divides the sum of the samples by the frame count and by 32768.

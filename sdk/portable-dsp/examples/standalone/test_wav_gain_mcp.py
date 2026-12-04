@@ -43,6 +43,7 @@ async def check_protocol(executable, directory):
             "portable_dsp_wav_gain", "portable_dsp_wav_inspect", "portable_dsp_wav_compare_peaks",
             "portable_dsp_wav_extract", "portable_dsp_wav_normalize", "portable_dsp_wav_fade",
             "portable_dsp_wav_downmix", "portable_dsp_wav_remove_dc_offset", "portable_dsp_wav_trim",
+            "portable_dsp_wav_select_channel",
         }
         gain_tool = tools["portable_dsp_wav_gain"]
         inspection = tools["portable_dsp_wav_inspect"]
@@ -302,6 +303,7 @@ async def check_protocol(executable, directory):
         await check_dc_removal(process, directory, tools["portable_dsp_wav_remove_dc_offset"], inspection)
         await check_trim(process, directory, tools["portable_dsp_wav_trim"], inspection)
         await check_trim_and_fade(process, directory, tools["portable_dsp_wav_trim"], fade)
+        await check_channel_selection(process, directory, tools["portable_dsp_wav_select_channel"], source)
     finally:
         process.stdin.close()
         try:
@@ -546,6 +548,40 @@ async def check_trim_and_fade(process, directory, trim, fade):
         assert audio.getparams()[:4] == (2, 2, 44100, 5)
         assert audio.readframes(5) == struct.pack("<10h", 0, 0, -4096, 2048, 0, 0, 16384, 4096, 0, 0)
     assert source.read_bytes() == original and excerpt.read_bytes() == excerpt_bytes
+
+
+async def check_channel_selection(process, directory, tool, source):
+    assert not tool["annotations"]["readOnlyHint"] and not tool["annotations"]["destructiveHint"]
+    original = source.read_bytes()
+    input_schema = Draft202012Validator(tool["inputSchema"])
+    output_schema = Draft202012Validator(tool["outputSchema"])
+    input_schema.check_schema(input_schema.schema)
+    output_schema.check_schema(output_schema.schema)
+    invalid = await exchange(process, "tools/call", {
+        "name": tool["name"],
+        "arguments": {"source": source.name, "destination": "invalid-channel.wav", "sourceChannel": "middle"},
+    }, 45)
+    assert invalid["isError"] and invalid["structuredContent"] == {"errorVersion": 1, "code": "invalid_channel"}
+    assert not (directory / "invalid-channel.wav").exists()
+    for request_id, channel, name, samples, peak in (
+        (46, "left", "左.wav", (16384, -16384, 0, 0), 0.5),
+        (47, "right", "右.wav", (-32768, 0, 0, 0), 1),
+    ):
+        arguments = {"source": source.name, "destination": name, "sourceChannel": channel}
+        input_schema.validate(arguments)
+        reply = await exchange(process, "tools/call", {"name": tool["name"], "arguments": arguments}, request_id)
+        assert not reply.get("isError")
+        payload = reply["structuredContent"]
+        output_schema.validate(payload)
+        assert payload["artifact"] == {"name": name, "mediaType": "audio/wav"}
+        assert payload["audioResult"] == {
+            "operation": "selectChannel", "resultVersion": 1, "sampleRateHz": 48000, "sourceChannels": 2,
+            "channels": 1, "frames": 4, "sourceChannel": channel, "outputPeakLinear": peak,
+        }
+        with wave.open(str(directory / payload["artifact"]["name"]), "rb") as audio:
+            assert audio.getparams()[:4] == (1, 2, 48000, 4)
+            assert audio.readframes(4) == struct.pack("<4h", *samples)
+    assert source.read_bytes() == original
 
 
 if __name__ == "__main__":

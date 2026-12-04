@@ -300,6 +300,25 @@ def check_local_tool(tool, root, descriptor):
     assert mixed_path.read_bytes() == mixed_bytes and stereo.read_bytes() == stereo_bytes
     assert not (root / "outside.wav").exists()
 
+    selection = request({"method": "describe_channel_selection"})
+    assert selection["inputSchema"]["required"] == ["source", "destination", "sourceChannel"]
+    assert selection["inputSchema"]["properties"]["sourceChannel"]["enum"] == ["left", "right"]
+    arguments = {"source": stereo.name, "destination": "右.wav", "sourceChannel": "right"}
+    request({"method": "selectChannel", "arguments": arguments | {"sourceChannel": 1}}, "invalid_channel")
+    request({"method": "selectChannel", "arguments": arguments | {"destination": "../outside.wav"}},
+            "invalid_audio_name")
+    selected = request({"method": "selectChannel", "arguments": arguments})
+    assert selected["artifact"] == {"name": "右.wav", "mediaType": "audio/wav"}
+    assert selected["audioResult"] == {
+        "operation": "selectChannel", "resultVersion": 1, "sampleRateHz": 48000, "sourceChannels": 2, "channels": 1,
+        "frames": 2, "sourceChannel": "right", "outputPeakLinear": 10000 / 32768,
+    }
+    with wave.open(str(audio / "右.wav"), "rb") as stream:
+        assert stream.getparams()[:4] == (1, 2, 48000, 2)
+        assert stream.readframes(2) == struct.pack("<2h", 2001, 10000)
+    request({"method": "selectChannel", "arguments": arguments}, "output_open")
+    assert stereo.read_bytes() == stereo_bytes and not (root / "outside.wav").exists()
+
     correction = request({"method": "describe_dc_removal"})
     assert correction["inputSchema"]["required"] == ["source", "destination"]
     assert correction["audio"]["channels"] == [1, 2]

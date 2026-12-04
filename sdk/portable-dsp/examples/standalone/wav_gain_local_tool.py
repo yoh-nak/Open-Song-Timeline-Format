@@ -153,6 +153,15 @@ def describe_downmix(descriptor):
     ) | {"outputAudio": descriptor["outputAudio"]}
 
 
+def describe_channel_selection(descriptor):
+    channel = descriptor["parameters"]["sourceChannel"]
+    return describe_wav_writer(
+        descriptor, "portable_dsp_wav_select_channel",
+        "Copy one channel of a stereo PCM16 WAV into a new mono WAV in the audio directory.",
+        {"sourceChannel": {"type": "string", "enum": channel["enum"]}},
+    ) | {"outputAudio": descriptor["outputAudio"]}
+
+
 def describe_dc_removal(descriptor):
     return describe_wav_writer(
         descriptor, "portable_dsp_wav_remove_dc_offset",
@@ -222,6 +231,8 @@ def execute(executable, directory, request):
         return describe_fade(discover(executable, "fade"))
     if request == {"method": "describe_downmix"}:
         return describe_downmix(discover(executable, "downmix"))
+    if request == {"method": "describe_channel_selection"}:
+        return describe_channel_selection(discover(executable, "selectChannel"))
     if request == {"method": "describe_dc_removal"}:
         return describe_dc_removal(discover(executable, "removeDcOffset"))
     if request == {"method": "describe_trim"}:
@@ -231,7 +242,8 @@ def execute(executable, directory, request):
         return describe_comparison(inspection) if request["method"] == "describe_comparison" else inspection
     if (not isinstance(request, dict) or request.keys() != {"method", "arguments"}
             or request["method"] not in (
-                "render", "inspect", "compare", "extract", "normalize", "fade", "downmix", "removeDcOffset", "trim",
+                "render", "inspect", "compare", "extract", "normalize", "fade", "downmix",
+                "selectChannel", "removeDcOffset", "trim",
             )
             or not isinstance(request["arguments"], dict)):
         raise ToolError("invalid_request")
@@ -267,7 +279,7 @@ def execute(executable, directory, request):
     method = request["method"]
     writers = {
         "extract": describe_extraction, "fade": describe_fade, "downmix": describe_downmix,
-        "removeDcOffset": describe_dc_removal, "trim": describe_trim,
+        "selectChannel": describe_channel_selection, "removeDcOffset": describe_dc_removal, "trim": describe_trim,
     }
     if method in writers:
         descriptor = discover(executable, method)
@@ -285,6 +297,11 @@ def execute(executable, directory, request):
                 selected.append(str(value))
         elif method == "extract":
             selected = inspection_options(arguments, properties)
+        elif method == "selectChannel":
+            channel = arguments["sourceChannel"]
+            if channel not in properties["sourceChannel"]["enum"]:
+                raise ToolError("invalid_channel")
+            selected.append(channel)
         elif method == "trim":
             value = arguments["thresholdLinear"]
             limits = properties["thresholdLinear"]
@@ -293,7 +310,7 @@ def execute(executable, directory, request):
             selected.append(str(value))
         source = source_path(directory, arguments["source"])
         destination = audio_path(directory, arguments["destination"])
-        command = "--remove-dc-offset" if method == "removeDcOffset" else f"--{method}"
+        command = {"selectChannel": "--select-channel", "removeDcOffset": "--remove-dc-offset"}.get(method, f"--{method}")
         result = invoke_operation(executable, descriptor, command, source, destination, *selected)
         return wav_artifact(arguments["destination"], result)
 

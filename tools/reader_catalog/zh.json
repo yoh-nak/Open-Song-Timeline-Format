@@ -1,4 +1,5 @@
 {
+  "over MCP. The result includes the generated WAV file name and the selected channel in": "。结果包含生成的 WAV 文件名，所选声道记录在",
   ". A mono input returns": "。若输入为单声道，则返回",
   "Export one channel of a stereo WAV": "导出立体声 WAV 的单个声道",
   "Select the left or right channel to make a mono PCM16 WAV from a stereo recording. The output copies the selected channel's PCM samples and keeps the sample rate and frame count.": "从立体声录音中选择左声道或右声道，生成单声道 PCM16 WAV。输出复制所选声道的 PCM 采样值，并保留采样率和帧数。",

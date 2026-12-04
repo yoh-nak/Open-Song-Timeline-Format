@@ -2,11 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローカルJSONとMCPでステレオWAVの片側を取り出す
+
+developの9ce5bdb1から、ローカルJSONの `describe_channel_selection` と `selectChannel`、MCPの `portable_dsp_wav_select_channel` を追加した。Windowsの独立CTestとMCPのstdio試験で、左右の出力PCM、選択チャンネル、実測ピークと無効な選択の拒否を確認した。既存の左右のサンプル図を4言語のガイドに引き継ぎ、JSONの実行例を追加した。 [片側チャンネルの書き出し](../sdk/portable-dsp/README.md#export-one-channel-of-a-stereo-wav)
+
+次はUbuntuでアダプターを検証し、同じサンプルレートとフレーム数のモノラル2本をステレオに組み直すための参照PCMを用意する。実際のAIクライアントとの接続は未検証。正式リリースは保留。
+
 ## 独立CLIでステレオWAVの片側を取り出す
 
 developの39c26a52から、`--select-channel` と `--describe-channel-selection` を追加した。左右いずれかのPCM16を1チャンネルのWAVへコピーし、選択したチャンネルと出力の実測ピークを返す。 [4言語ガイド](../sdk/portable-dsp/README.md#export-one-channel-of-a-stereo-wav)
 
-Windowsで左右4,103フレームの出力PCMを独立した参照データとバイト単位で照合した。サンプルレート・フレーム数、空入力、モノラル入力と無効なチャンネルの拒否、上書き拒否を示す独立CTest 2件、既存MCP試験、4言語ガイド生成が通過した。次はUbuntuで確認し、`--describe-channel-selection` をローカルJSONとMCPに接続する。正式リリースは保留。
+Windowsで左右4,103フレームの出力PCMを独立した参照データとバイト単位で照合した。独立CTest 2件、既存MCP試験、4言語ガイド生成が通過した。9ce5bdb1のUbuntu CIでも `portable-dsp-standalone` が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47277957826/job/144856239489)
 
 ## MCPでトリム後にフェードをかけて元の位置を記録する
 

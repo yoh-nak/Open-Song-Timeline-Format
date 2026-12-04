@@ -468,6 +468,14 @@ right.wav      -4096            1024
 
 结果会报告所选声道及其实测峰值。声道名无效时返回 `invalid_channel`。若输入为单声道，则返回 `unsupported_wave`.
 
+对于本地 JSON 适配器，发送 `describe_channel_selection` 可查看输入架构，也可以发送以下请求来处理文件。
+
+```json
+{"method":"selectChannel","arguments":{"source":"stereo.wav","destination":"left.wav","sourceChannel":"left"}}
+```
+
+通过 MCP 将相同的参数传给 `portable_dsp_wav_select_channel` 。结果包含生成的 WAV 文件名，所选声道记录在 `audioResult.sourceChannel`.
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### 测量 WAV 的直流偏移
 

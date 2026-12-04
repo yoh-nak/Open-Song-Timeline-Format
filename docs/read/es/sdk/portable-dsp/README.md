@@ -468,6 +468,14 @@ right.wav      -4096            1024
 
 El resultado indica el canal seleccionado y su pico medido. Un nombre de canal desconocido devuelve `invalid_channel`. Una entrada mono devuelve `unsupported_wave`.
 
+En el adaptador JSON local, envía `describe_channel_selection` para consultar el esquema de entrada, o envía la siguiente solicitud para procesar un archivo.
+
+```json
+{"method":"selectChannel","arguments":{"source":"stereo.wav","destination":"left.wav","sourceChannel":"left"}}
+```
+
+Pasa los mismos argumentos a `portable_dsp_wav_select_channel` por MCP. La respuesta contiene el nombre del WAV generado y el canal seleccionado en `audioResult.sourceChannel`.
+
 <a id="measure-dc-offset-in-a-wav"></a>
 ### Medir el desplazamiento de CC de un WAV
 

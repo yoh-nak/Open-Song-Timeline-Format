@@ -46,6 +46,7 @@ def discover(tool, operation="gain"):
         "normalize": ("--json-errors", "--describe-normalization"),
         "fade": ("--json-errors", "--describe-fade"),
         "downmix": ("--json-errors", "--describe-downmix"),
+        "selectChannel": ("--json-errors", "--describe-channel-selection"),
         "removeDcOffset": ("--json-errors", "--describe-dc-removal"),
         "trim": ("--json-errors", "--describe-trim"),
     }
