@@ -729,6 +729,38 @@ En JSON local o MCP, indica un framesPerWindow positivo y activa includeWindowDc
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":4,"frameCount":5,"framesPerWindow":2,"includeDcOffset":true,"includeWindowDcOffset":true}}
 ```
 
+<a id="center-an-excerpt-with-a-local-dc-offset"></a>
+#### Centrar un fragmento con un desplazamiento de continua local
+
+Crea este WAV estéreo en la carpeta de audio del servidor MCP local. Las dos primeras ventanas tienen desplazamientos de continua opuestos y sus medias se cancelan en la medición de todo el archivo.
+
+```python
+import struct
+import wave
+
+with wave.open("varying-bias.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<10h", 9216, -3072, 7168, -5120, -7168, 5120, -9216, 3072, 0, 0))
+```
+
+Inspecciona las ventanas y elige la que tiene desplazamiento positivo en el canal izquierdo. Usa su inicio y longitud para extraerla. Pasa el nombre devuelto a la herramienta de eliminación de continua y después inspecciona el archivo corregido.
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"varying-bias.wav","framesPerWindow":2,"includeDcOffset":true,"includeWindowDcOffset":true}}
+{"name":"portable_dsp_wav_extract","arguments":{"source":"varying-bias.wav","destination":"biased-clip.wav","startFrame":0,"frameCount":2}}
+{"name":"portable_dsp_wav_remove_dc_offset","arguments":{"source":"biased-clip.wav","destination":"centered-clip.wav"}}
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"centered-clip.wav","includeDcOffset":true}}
+```
+
+```text
+Whole-file DC    [0, 0]
+Selected DC      [0.25, -0.125]
+Corrected DC     [0, 0]
+Corrected PCM16  (1024, 1024), (-1024, -1024)
+```
+
+En el fragmento corregido, la señal sigue variando alrededor de cero y no se recorta ninguna muestra. El archivo original y el fragmento sin corregir quedan disponibles como WAV separados.
+
 <a id="count-pcm16-limit-samples-in-a-wav"></a>
 ### Contar las muestras en los límites de PCM16 en un WAV
 

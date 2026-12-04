@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 偏りのある区間だけを補正する
+
+developの3f130be5から、全体のDC平均がゼロでも偏りのある区間をMCPで見つけ、切り出し・補正・再検査を行う例を追加した。Windowsで補正後のDCが両チャンネルともゼロ、PCMが `(1024, 1024), (-1024, -1024)` となることを確認した。クリップはゼロで、原本と未補正の切り出しを保持した。独立MCP試験と4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#center-an-excerpt-with-a-local-dc-offset)
+
+次は連携試験のUbuntu CIを確認し、`sdk/portable-dsp/examples/standalone/wav_gain.cpp` の区間別検査にモノラル・ステレオのチャンネル別RMSを追加する。独立参照を `artifacts/wav-channel-window-rms-reference-_dwt15zp/reference.json` に用意した。正式リリースは保留。
+
 ## 区間ごとのDCオフセットを測る
 
 developの84693ebaから、CLIの `--include-window-dc-offset` とローカルJSON・stdio MCPの `includeWindowDcOffset` を追加した。各区間にチャンネル順の平均線形振幅を返す。短い最終区間は実際のフレーム数で計算し、空範囲は区間なし。Windowsで独立参照、独立CTest 2件、MCP試験、4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-dc-offset-across-successive-windows)

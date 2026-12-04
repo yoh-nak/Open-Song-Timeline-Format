@@ -403,6 +403,8 @@ CLI・ローカルJSON・stdio MCPは区間ごとのステレオ相似度も取�
 
 CLI・ローカルJSON・stdio MCPで区間別にDCオフセットを取得できる。Windowsで正負が相殺する範囲、途中開始、短い区間、モノラルと空範囲を照合した。 [区間ごとのDCオフセット](../sdk/portable-dsp/README.md#measure-dc-offset-across-successive-windows)
 
+偏りのある区間だけを切り出し、DCオフセットを除去して再検査するMCP例を、Windowsで補正PCMと原本の保持まで照合した。 [区間のDCオフセット補正](../sdk/portable-dsp/README.md#center-an-excerpt-with-a-local-dc-offset)
+
 区間ピークを使ってSideが最も強い区間を選び、位置検査から切り出しまでつなぐMCP例もある。Windowsで短い最終区間と出力PCMを照合し、4言語の掲載例を実行した。 [最も強いSideピークの切り出し](../sdk/portable-dsp/README.md#open-an-excerpt-around-the-strongest-side-peak)
 
 同じ検査で、各ピークが最初に現れるファイル先頭基準のフレーム番号も取得できる。Windowsで選択範囲と絶対位置、同値の扱い、無音の `null` を検証した。 [ピークの位置](../sdk/portable-dsp/README.md#find-the-first-frame-of-each-mid-and-side-peak)

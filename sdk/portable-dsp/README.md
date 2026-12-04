@@ -695,6 +695,37 @@ Request a positive framesPerWindow and enable includeWindowDcOffset for local JS
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":4,"frameCount":5,"framesPerWindow":2,"includeDcOffset":true,"includeWindowDcOffset":true}}
 ```
 
+#### Center an excerpt with a local DC offset
+
+Create this stereo WAV in the local MCP server's audio directory. The first and second windows have opposite DC offsets, and their means cancel in the whole-file measurement.
+
+```python
+import struct
+import wave
+
+with wave.open("varying-bias.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<10h", 9216, -3072, 7168, -5120, -7168, 5120, -9216, 3072, 0, 0))
+```
+
+Inspect the windows and choose the one with a positive left offset. Use its start and length to extract it. Pass the returned file name to DC removal, then inspect the corrected file.
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"varying-bias.wav","framesPerWindow":2,"includeDcOffset":true,"includeWindowDcOffset":true}}
+{"name":"portable_dsp_wav_extract","arguments":{"source":"varying-bias.wav","destination":"biased-clip.wav","startFrame":0,"frameCount":2}}
+{"name":"portable_dsp_wav_remove_dc_offset","arguments":{"source":"biased-clip.wav","destination":"centered-clip.wav"}}
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"centered-clip.wav","includeDcOffset":true}}
+```
+
+```text
+Whole-file DC    [0, 0]
+Selected DC      [0.25, -0.125]
+Corrected DC     [0, 0]
+Corrected PCM16  (1024, 1024), (-1024, -1024)
+```
+
+The corrected excerpt keeps the variation around zero and has no clipped samples. The original and the uncorrected excerpt remain available as separate WAV files.
+
 ### Count PCM16 limit samples in a WAV
 
 Use this inspection to see how often a recording reaches each PCM16 limit. A sample at either limit can be valid audio. This count alone cannot establish whether earlier processing clipped the recording.

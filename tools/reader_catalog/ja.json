@@ -1,4 +1,8 @@
 {
+  "Center an excerpt with a local DC offset": "DCオフセットのある区間だけを補正する",
+  "Create this stereo WAV in the local MCP server's audio directory. The first and second windows have opposite DC offsets, and their means cancel in the whole-file measurement.": "ローカルMCPサーバーの音声フォルダーに、このステレオWAVを作ります。最初と次の区間ではDCオフセットの符号が逆で、ファイル全体を測ると平均が打ち消し合います。",
+  "Inspect the windows and choose the one with a positive left offset. Use its start and length to extract it. Pass the returned file name to DC removal, then inspect the corrected file.": "区間を検査し、左チャンネルのオフセットが正の区間を選びます。開始位置と長さを指定して切り出し、返されたファイル名をDCオフセット除去に渡します。最後に補正後のWAVを検査します。",
+  "The corrected excerpt keeps the variation around zero and has no clipped samples. The original and the uncorrected excerpt remain available as separate WAV files.": "補正後の区間では、波形がゼロを中心に変化し、クリップしたサンプルはありません。元のWAVと補正前の切り出しはそれぞれ別ファイルで残ります。",
   "Measure DC offset across successive windows": "区間ごとのDCオフセットを測る",
   "A positive bias in one part of a recording can cancel a negative bias elsewhere in the whole-range mean. Measure each window to see where the bias changes.": "録音のある部分の正の偏りと、別の部分の負の偏りは、範囲全体の平均では打ち消し合うことがあります。区間ごとに測ると、偏りがどこで変わるかを確認できます。",
   "Each window reports signed mean linear amplitudes in file channel order. A short final window uses its actual frame count. An empty range returns no windows.": "各区間には、符号付きの平均線形振幅がファイルのチャンネル順に入ります。短い最終区間は実際のフレーム数で計算します。空範囲では区間を返しません。",

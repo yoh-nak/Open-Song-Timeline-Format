@@ -729,6 +729,38 @@ File frames   Left samples     Right samples     dcOffsetLinear (Left, Right)
 {"method":"inspect","arguments":{"source":"input.wav","startFrame":4,"frameCount":5,"framesPerWindow":2,"includeDcOffset":true,"includeWindowDcOffset":true}}
 ```
 
+<a id="center-an-excerpt-with-a-local-dc-offset"></a>
+#### 校正局部存在直流偏移的片段
+
+在本地 MCP 服务器的音频目录中创建这个立体声 WAV。前两个窗口的直流偏移方向相反，因此在整个文件的测量中均值互相抵消。
+
+```python
+import struct
+import wave
+
+with wave.open("varying-bias.wav", "wb") as output:
+    output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<10h", 9216, -3072, 7168, -5120, -7168, 5120, -9216, 3072, 0, 0))
+```
+
+检查各窗口并选择左声道偏移为正的窗口。使用其起始帧和长度提取片段。将返回的文件名传给去除直流偏移的工具，再检查校正后的文件。
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"varying-bias.wav","framesPerWindow":2,"includeDcOffset":true,"includeWindowDcOffset":true}}
+{"name":"portable_dsp_wav_extract","arguments":{"source":"varying-bias.wav","destination":"biased-clip.wav","startFrame":0,"frameCount":2}}
+{"name":"portable_dsp_wav_remove_dc_offset","arguments":{"source":"biased-clip.wav","destination":"centered-clip.wav"}}
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"centered-clip.wav","includeDcOffset":true}}
+```
+
+```text
+Whole-file DC    [0, 0]
+Selected DC      [0.25, -0.125]
+Corrected DC     [0, 0]
+Corrected PCM16  (1024, 1024), (-1024, -1024)
+```
+
+校正后的片段保留了围绕零点的波形变化，没有削波采样。原始文件与校正前的片段分别保留为 WAV 文件。
+
 <a id="count-pcm16-limit-samples-in-a-wav"></a>
 ### 统计 WAV 中达到 PCM16 边界的采样
 

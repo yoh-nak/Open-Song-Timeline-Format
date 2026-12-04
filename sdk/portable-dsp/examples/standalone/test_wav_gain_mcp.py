@@ -439,6 +439,9 @@ async def check_protocol(executable, directory):
         await check_excerpt_fade(process, directory, extraction, fade)
         await check_downmix(process, directory, tools["portable_dsp_wav_downmix"], inspection, source)
         await check_dc_removal(process, directory, tools["portable_dsp_wav_remove_dc_offset"], inspection)
+        await check_dc_window_correction(
+            process, directory, inspection, extraction, tools["portable_dsp_wav_remove_dc_offset"],
+        )
         await check_gain_limits(process, directory, inspection, gain_tool)
         await check_trim(process, directory, tools["portable_dsp_wav_trim"], inspection)
         await check_trim_and_fade(process, directory, tools["portable_dsp_wav_trim"], fade)
@@ -1227,6 +1230,49 @@ async def check_opposite_window_preview(process, directory, inspection, extracti
         assert audio.getparams()[:4] == (1, 2, 48000, 2)
         assert audio.readframes(2) == bytes(4)
     assert source.read_bytes() == original and excerpt_path.read_bytes() == excerpt_bytes
+
+
+async def check_dc_window_correction(process, directory, inspection, extraction, removal):
+    source = directory / "varying-bias.wav"
+    biased = (9216, -3072, 7168, -5120)
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(struct.pack("<10h", *biased, -7168, 5120, -9216, 3072, 0, 0))
+    original = source.read_bytes()
+
+    async def call(tool, request_id, **arguments):
+        reply = await exchange(process, "tools/call", {"name": tool["name"], "arguments": arguments}, request_id)
+        assert not reply.get("isError")
+        result = reply["structuredContent"]
+        Draft202012Validator(tool["outputSchema"]).validate(result)
+        return result
+
+    scan = await call(inspection, 103, source=source.name, framesPerWindow=2,
+                      includeDcOffset=True, includeWindowDcOffset=True)
+    assert [level["dcOffsetLinear"] for level in scan["levels"]] == [0, 0]
+    assert [window["dcOffsetLinear"] for window in scan["windows"]] == [[0.25, -0.125], [-0.25, 0.125], [0, 0]]
+    window, = [entry for entry in scan["windows"] if entry["dcOffsetLinear"][0] > 0]
+    clip = await call(extraction, 104, source=source.name, destination="biased-clip.wav",
+                      startFrame=window["startFrame"], frameCount=window["frames"])
+    assert (clip["audioResult"]["startFrame"], clip["audioResult"]["frames"]) == (0, 2)
+    clip_name = clip["artifact"]["name"]
+    clip_path = directory / clip_name
+    clip_bytes = clip_path.read_bytes()
+    with wave.open(str(clip_path), "rb") as audio:
+        assert audio.getparams()[:4] == (2, 2, 48000, 2)
+        assert audio.readframes(2) == struct.pack("<4h", *biased)
+
+    centered = await call(removal, 105, source=clip_name, destination="centered-clip.wav")
+    assert centered["audioResult"]["sourceDcOffsetLinear"] == [0.25, -0.125]
+    assert centered["audioResult"]["outputDcOffsetLinear"] == [0, 0]
+    assert centered["audioResult"]["clippedSamples"] == 0
+    corrected_name = centered["artifact"]["name"]
+    with wave.open(str(directory / corrected_name), "rb") as audio:
+        assert audio.getparams()[:4] == (2, 2, 48000, 2)
+        assert audio.readframes(2) == struct.pack("<4h", 1024, 1024, -1024, -1024)
+    checked = await call(inspection, 106, source=corrected_name, includeDcOffset=True)
+    assert checked["levels"] == [{"peakLinear": 1 / 32, "rmsLinear": 1 / 32, "dcOffsetLinear": 0}] * 2
+    assert source.read_bytes() == original and clip_path.read_bytes() == clip_bytes
 
 
 if __name__ == "__main__":
