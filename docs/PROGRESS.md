@@ -4,9 +4,11 @@
 
 ## 独立CLIでPCM16 WAVを再生順につなぐ
 
-developのc039d600から、`--concatenate` と `--describe-concatenation` を追加した。同じサンプルレートとチャンネル数のWAVを指定順に連結する。新しいWAVと2本の入力それぞれのフレーム数を返す。両方の素材のPCMをそのままコピーし、つなぎ目の位置を1本目のフレーム数で特定できる。 [4言語ガイド](../sdk/portable-dsp/README.md#append-one-wav-after-another)
+developのc039d600から、`--concatenate` と `--describe-concatenation` を追加した。同じサンプルレートとチャンネル数のWAVを指定順に連結し、新しいWAVに書き出す。両方の素材のPCMをそのままコピーし、つなぎ目の位置は結果に含まれる1本目のフレーム数で特定できる。 [4言語ガイド](../sdk/portable-dsp/README.md#append-one-wav-after-another)
 
-Windowsで4,097フレームと6フレームをつなぎ、出力4,103フレームを参照PCM `b769647e02fa4116cda37034df15472fea11d3feb4769a7f80ccc82361672cbb` と照合した。独立CTest 2件、既存MCP試験、4言語ガイドのコマンドが通過した。参照はローカルの `artifacts/wav-concat-reference-j8w_94tu/reference.json` に記録した。次はUbuntuを確認し、ローカルJSONとMCPからも実行できるようにする。正式リリースは保留。
+Windowsで4,097フレームと6フレームをつなぎ、出力4,103フレームを参照PCM `b769647e02fa4116cda37034df15472fea11d3feb4769a7f80ccc82361672cbb` と照合した。独立CTest 2件、既存MCP試験、4言語ガイドのコマンドが通過した。参照はローカルの `artifacts/wav-concat-reference-j8w_94tu/reference.json` に記録した。8e437fc3のUbuntu CIでも `portable-dsp-standalone` が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47280566756/job/144864865893)
+
+次はローカルJSONとMCPに `--describe-concatenation` を接続し、再生順、各入力のフレーム数、空入力を照合する。正式リリースは保留。
 
 ## MCPでステレオWAVを左右に分けて再結合する
 
