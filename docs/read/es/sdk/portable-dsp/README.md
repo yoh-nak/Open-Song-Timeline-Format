@@ -28,6 +28,25 @@ cmake --build example-build --config Release
 ctest --test-dir example-build -C Release --output-on-failure
 ```
 
+<a id="apply-gain-to-a-wav-file"></a>
+## Aplicar ganancia a un archivo WAV
+
+La compilación del ejemplo independiente también genera `portable_dsp_wav_gain`. Indica el WAV de origen, una ruta de salida nueva y una ganancia lineal. Una ganancia de `0.5` reduce a la mitad la amplitud de cada muestra.
+
+```sh
+./example-build/portable_dsp_wav_gain input.wav output.wav 0.5
+```
+
+El programa admite WAV RIFF PCM de 16 bits mono y estéreo, y conserva la frecuencia de muestreo y el número de canales. Crea otro WAV con el audio procesado y una cabecera PCM estándar. Se omiten los bloques auxiliares, como marcadores y metadatos. La ruta de salida debe estar libre.
+
+Si la operación se completa, el programa escribe un objeto JSON en la salida estándar. En este ejemplo, un fotograma estéreo a 48 kHz pasa de (8192, -4096) a (4096, -2048).
+
+```json
+{"operation":"gain","resultVersion":1,"linearGain":0.5,"sampleRateHz":48000,"channels":2,"frames":1,"clippedSamples":0}
+```
+
+`linearGain` debe ser finito y no negativo. Cada muestra se redondea al entero más próximo y, en caso de empate, se aleja de cero. Los valores fuera del intervalo de PCM16 después del redondeo se limitan y se cuentan en `clippedSamples`. Los errores se escriben en la salida de error estándar y devuelven un código distinto de cero. Si hay Python 3, CTest comprueba los bytes y el JSON mediante una implementación WAV independiente.
+
 <a id="apply-gain-to-a-block"></a>
 ## Aplicar ganancia a un bloque
 

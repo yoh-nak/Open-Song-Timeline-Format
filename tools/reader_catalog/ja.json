@@ -2828,5 +2828,13 @@
   "The Windows test used the validator's full suite. It passed 32 checks with 12 skipped and no failures. The applicable tests include parameter automation, invalid state input and reproducibility after saving and reloading state. Validation in a production DAW remains a separate step.": "Windowsでは検証ツールの全テストを実行し、32件が通過、12件が対象外、失敗は0件でした。通過した項目にはパラメーターのオートメーション、不正な状態データの処理、状態の保存と再読込後の再現性が含まれます。実DAWでの検証は別途行います。",
   "To add the independent validation to CTest, pass the path to the verified executable from the": "CTestで独立検証を有効にするには、",
   "clap-validator 0.4.1 release": "clap-validator 0.4.1 配布版",
-  "The test host also pauses an audio block, reloads the saved gain on the main thread, and resumes the block. Automation already in flight still affects that block. The reloaded gain takes effect at the next block boundary.": "テストホストは処理中のオーディオブロックを一時停止し、メインスレッドで保存済みのゲインを読み直してから、そのブロックを再開します。処理中だったオートメーションはそのブロックに適用され、復元したゲインは次のブロックの先頭から反映されます。"
+  "The test host also pauses an audio block, reloads the saved gain on the main thread, and resumes the block. Automation already in flight still affects that block. The reloaded gain takes effect at the next block boundary.": "テストホストは処理中のオーディオブロックを一時停止し、メインスレッドで保存済みのゲインを読み直してから、そのブロックを再開します。処理中だったオートメーションはそのブロックに適用され、復元したゲインは次のブロックの先頭から反映されます。",
+  ". Errors go to standard error and return a nonzero exit status. When Python 3 is available, CTest also checks the output bytes and JSON with independent WAV I/O.": "で確認できます。エラーは標準エラー出力に表示し、終了コードは非ゼロになります。Python 3がある環境では、CTestが別のWAV実装で出力バイトとJSONを照合します。",
+  ". Pass a source WAV, an unused output path and a linear gain. A gain of": "が生成されます。入力WAV、未使用の出力先、線形ゲインを指定します。ゲイン",
+  "Apply gain to a WAV file": "WAVファイルにゲインを適用する",
+  "The standalone example build also produces": "単体サンプルをビルドすると、",
+  "The tool accepts mono and stereo 16-bit PCM RIFF WAVE and keeps the sample rate and channel count. It writes a new WAV containing the processed audio and a standard PCM header. Ancillary chunks such as markers and metadata are omitted. The tool refuses an existing output path.": "RIFF WAVEの16ビット整数PCMに対応し、モノラル・ステレオのチャンネル数とサンプルレートを維持します。処理した音声と標準のPCMヘッダーを新しいWAVに書き出します。マーカーやメタデータなどの補助チャンクは省略します。既存の出力先は上書きできません。",
+  "halves the sample amplitude.": "でサンプルの振幅は半分になります。",
+  "must be finite and nonnegative. Output samples round to the nearest integer, with ties away from zero. Values outside the PCM16 range after rounding are clamped and counted in": "には有限の非負数を指定します。出力サンプルは最も近い整数へ丸め、中間値はゼロから遠い側へ丸めます。丸めた値がPCM16の範囲外の場合は端の値に制限します。対象のサンプル数は",
+  "On success it prints one JSON object to standard output. In this example one stereo frame at 48 kHz changes from (8192, -4096) to (4096, -2048).": "成功すると標準出力にJSONオブジェクトを1個出力します。この例では48 kHzのステレオ1フレームが (8192, -4096) から (4096, -2048) に変わります。"
 }

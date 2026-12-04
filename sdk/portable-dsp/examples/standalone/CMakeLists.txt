@@ -6,5 +6,17 @@ find_package(PortableDSP CONFIG REQUIRED)
 add_executable(portable_dsp_example main.cpp)
 target_link_libraries(portable_dsp_example PRIVATE PortableDSP::portable_dsp)
 
+add_executable(portable_dsp_wav_gain wav_gain.cpp)
+target_link_libraries(portable_dsp_wav_gain PRIVATE PortableDSP::portable_dsp)
+if(MINGW)
+    target_link_options(portable_dsp_wav_gain PRIVATE -municode)
+endif()
+
 enable_testing()
 add_test(NAME portable_dsp_standalone COMMAND portable_dsp_example)
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME portable_dsp_wav_gain
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test_wav_gain.py"
+                $<TARGET_FILE:portable_dsp_wav_gain>)
+endif()

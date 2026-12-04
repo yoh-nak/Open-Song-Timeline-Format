@@ -28,6 +28,25 @@ cmake --build example-build --config Release
 ctest --test-dir example-build -C Release --output-on-failure
 ```
 
+<a id="apply-gain-to-a-wav-file"></a>
+## 为 WAV 文件应用增益
+
+构建独立示例也会生成 `portable_dsp_wav_gain`。请指定源 WAV、尚未使用的输出路径和线性增益。增益 `0.5` 会将样本振幅减半。
+
+```sh
+./example-build/portable_dsp_wav_gain input.wav output.wav 0.5
+```
+
+工具支持单声道和立体声的 16 位整数 PCM RIFF WAVE，并保留采样率和声道数。输出文件包含处理后的音频和标准 PCM 头。标记和元数据等附加块会被省略。输出路径必须未被占用。
+
+成功时会向标准输出写入一个 JSON 对象。在此示例中，48 kHz 的一个立体声帧从 (8192, -4096) 变为 (4096, -2048)。
+
+```json
+{"operation":"gain","resultVersion":1,"linearGain":0.5,"sampleRateHz":48000,"channels":2,"frames":1,"clippedSamples":0}
+```
+
+`linearGain` 必须为有限的非负数。输出样本舍入到最接近的整数，恰好在中间时向远离零的方向舍入。舍入后超出 PCM16 范围的值会被限制到边界，并计入 `clippedSamples`。错误写入标准错误流，退出码为非零。如果安装了 Python 3，CTest 会使用独立的 WAV 读写实现验证输出字节和 JSON。
+
 <a id="apply-gain-to-a-block"></a>
 ## 对音频块应用增益
 

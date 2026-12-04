@@ -28,6 +28,25 @@ cmake --build example-build --config Release
 ctest --test-dir example-build -C Release --output-on-failure
 ```
 
+<a id="apply-gain-to-a-wav-file"></a>
+## WAVファイルにゲインを適用する
+
+単体サンプルをビルドすると、 `portable_dsp_wav_gain`が生成されます。入力WAV、未使用の出力先、線形ゲインを指定します。ゲイン `0.5` でサンプルの振幅は半分になります。
+
+```sh
+./example-build/portable_dsp_wav_gain input.wav output.wav 0.5
+```
+
+RIFF WAVEの16ビット整数PCMに対応し、モノラル・ステレオのチャンネル数とサンプルレートを維持します。処理した音声と標準のPCMヘッダーを新しいWAVに書き出します。マーカーやメタデータなどの補助チャンクは省略します。既存の出力先は上書きできません。
+
+成功すると標準出力にJSONオブジェクトを1個出力します。この例では48 kHzのステレオ1フレームが (8192, -4096) から (4096, -2048) に変わります。
+
+```json
+{"operation":"gain","resultVersion":1,"linearGain":0.5,"sampleRateHz":48000,"channels":2,"frames":1,"clippedSamples":0}
+```
+
+`linearGain` には有限の非負数を指定します。出力サンプルは最も近い整数へ丸め、中間値はゼロから遠い側へ丸めます。丸めた値がPCM16の範囲外の場合は端の値に制限します。対象のサンプル数は `clippedSamples`で確認できます。エラーは標準エラー出力に表示し、終了コードは非ゼロになります。Python 3がある環境では、CTestが別のWAV実装で出力バイトとJSONを照合します。
+
 <a id="apply-gain-to-a-block"></a>
 ## ブロックにゲインを適用
 

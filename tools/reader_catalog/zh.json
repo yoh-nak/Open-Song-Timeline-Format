@@ -11514,5 +11514,13 @@
   "The Windows test used the validator's full suite. It passed 32 checks with 12 skipped and no failures. The applicable tests include parameter automation, invalid state input and reproducibility after saving and reloading state. Validation in a production DAW remains a separate step.": "Windows 上运行了完整的验证套件。32 项通过，12 项跳过，无失败。通过的测试包括参数自动化、无效状态输入，以及保存和重新加载状态后的可复现性。实际 DAW 中的验证是独立的步骤。",
   "To add the independent validation to CTest, pass the path to the verified executable from the": "如需将独立验证添加到 CTest，请指定已核验的可执行文件路径。可执行文件来自",
   "clap-validator 0.4.1 release": "clap-validator 0.4.1 发行版",
-  "The test host also pauses an audio block, reloads the saved gain on the main thread, and resumes the block. Automation already in flight still affects that block. The reloaded gain takes effect at the next block boundary.": "测试宿主还会暂停正在处理的音频块，在主线程重新载入已保存的增益，然后继续处理该块。已经开始的自动化仍作用于当前块，恢复的增益从下一个音频块开始生效。"
+  "The test host also pauses an audio block, reloads the saved gain on the main thread, and resumes the block. Automation already in flight still affects that block. The reloaded gain takes effect at the next block boundary.": "测试宿主还会暂停正在处理的音频块，在主线程重新载入已保存的增益，然后继续处理该块。已经开始的自动化仍作用于当前块，恢复的增益从下一个音频块开始生效。",
+  ". Errors go to standard error and return a nonzero exit status. When Python 3 is available, CTest also checks the output bytes and JSON with independent WAV I/O.": "。错误写入标准错误流，退出码为非零。如果安装了 Python 3，CTest 会使用独立的 WAV 读写实现验证输出字节和 JSON。",
+  ". Pass a source WAV, an unused output path and a linear gain. A gain of": "。请指定源 WAV、尚未使用的输出路径和线性增益。增益",
+  "Apply gain to a WAV file": "为 WAV 文件应用增益",
+  "The standalone example build also produces": "构建独立示例也会生成",
+  "The tool accepts mono and stereo 16-bit PCM RIFF WAVE and keeps the sample rate and channel count. It writes a new WAV containing the processed audio and a standard PCM header. Ancillary chunks such as markers and metadata are omitted. The tool refuses an existing output path.": "工具支持单声道和立体声的 16 位整数 PCM RIFF WAVE，并保留采样率和声道数。输出文件包含处理后的音频和标准 PCM 头。标记和元数据等附加块会被省略。输出路径必须未被占用。",
+  "halves the sample amplitude.": "会将样本振幅减半。",
+  "must be finite and nonnegative. Output samples round to the nearest integer, with ties away from zero. Values outside the PCM16 range after rounding are clamped and counted in": "必须为有限的非负数。输出样本舍入到最接近的整数，恰好在中间时向远离零的方向舍入。舍入后超出 PCM16 范围的值会被限制到边界，并计入",
+  "On success it prints one JSON object to standard output. In this example one stereo frame at 48 kHz changes from (8192, -4096) to (4096, -2048).": "成功时会向标准输出写入一个 JSON 对象。在此示例中，48 kHz 的一个立体声帧从 (8192, -4096) 变为 (4096, -2048)。"
 }

@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPでWAVを加工する独立CLI
+
+developのe64b6392から、インストール済みPortable DSPを使う単体サンプルに `portable_dsp_wav_gain` を追加した。16ビット整数PCMのモノラル・ステレオWAVを読み、線形ゲインを適用して別のWAVと結果JSONを出力する。WindowsのClang 23.1.6でコア4件、インストール後の独立サンプル2件のCTestが通過した。Python標準ライブラリでステレオ4,100フレーム、JSON、モノラルのクリッピング、奇数長の補助チャンク、日本語ファイル名、切り詰められた入力と上書き拒否を照合した。ガイド4言語の生成も確認した。 [WAV加工の使い方](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
+
+次は処理機能とパラメーターを機械可読で取得する定義を追加し、`ctest --test-dir <standalone example build> -R portable_dsp_wav_gain` でCLIとの一致を確認する。MCP・REST、WAV以外の変換、実DAWでのCLAP再読込は検証待ち。正式リリースは保留。
+
 ## CLAPの状態復元と処理中のオートメーションを検証
 
 developの643cc847から、CLAPのテストホストでオーディオスレッドをイベント取得時に止め、メインスレッドで現在値と同じゲイン0.5を復元した。再開したブロックではオートメーションのゲイン0が適用され、次のブロックは復元された0.5で処理された。Windowsでテストホストと独立 `clap-validator` 0.4.1のCTestが通過した。ガイド4言語の生成も確認した。 [CLAPゲインの保存と復元](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)

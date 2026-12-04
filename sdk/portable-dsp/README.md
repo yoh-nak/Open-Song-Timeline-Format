@@ -21,6 +21,24 @@ cmake --build example-build --config Release
 ctest --test-dir example-build -C Release --output-on-failure
 ```
 
+## Apply gain to a WAV file
+
+The standalone example build also produces `portable_dsp_wav_gain`. Pass a source WAV, an unused output path and a linear gain. A gain of `0.5` halves the sample amplitude.
+
+```sh
+./example-build/portable_dsp_wav_gain input.wav output.wav 0.5
+```
+
+The tool accepts mono and stereo 16-bit PCM RIFF WAVE and keeps the sample rate and channel count. It writes a new WAV containing the processed audio and a standard PCM header. Ancillary chunks such as markers and metadata are omitted. The tool refuses an existing output path.
+
+On success it prints one JSON object to standard output. In this example one stereo frame at 48 kHz changes from (8192, -4096) to (4096, -2048).
+
+```json
+{"operation":"gain","resultVersion":1,"linearGain":0.5,"sampleRateHz":48000,"channels":2,"frames":1,"clippedSamples":0}
+```
+
+`linearGain` must be finite and nonnegative. Output samples round to the nearest integer, with ties away from zero. Values outside the PCM16 range after rounding are clamped and counted in `clippedSamples`. Errors go to standard error and return a nonzero exit status. When Python 3 is available, CTest also checks the output bytes and JSON with independent WAV I/O.
+
 ## Apply gain to a block
 
 ```cpp
