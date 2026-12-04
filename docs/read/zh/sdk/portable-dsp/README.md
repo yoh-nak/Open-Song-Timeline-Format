@@ -380,6 +380,33 @@ python examples/standalone/wav_preview.py before.json mid-side-rms-delta.json --
 
 表中按 Mid、Side 顺序给出数值，第二行保留六位小数。JSON 用 midLinear 和 sideLinear 标记这两个值。带符号差值为处理后 RMS 减去处理前 RMS。静音立体声窗口的两项 RMS 都为零，单声道窗口的处理前、处理后和差值三项均为 null。
 
+<a id="compare-midside-peaks-and-rms-together"></a>
+#### 同时比较 Mid/Side 峰值与 RMS
+
+使用相同的 WAV 比较每个窗口的最大绝对振幅及 RMS。第 4–5 帧中，处理后的信号仅在一帧的 Mid 和 Side 达到 0.25 的峰值。另一帧为静音，因此两个成分的 RMS 都约为 0.176777。
+
+```json
+{"method":"compare","arguments":{"before":"mid-side-before.wav","after":"mid-side-after.wav","startFrame":2,"frameCount":5,"framesPerWindow":2,"includeMidSideWindowPeaks":true,"includeMidSideWindowRms":true}}
+```
+
+```json
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"mid-side-before.wav","after":"mid-side-after.wav","startFrame":2,"frameCount":5,"framesPerWindow":2,"includeMidSideWindowPeaks":true,"includeMidSideWindowRms":true}}
+```
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect mid-side-before.wav 2 5 --frames-per-window 2 --include-mid-side-window-peaks --include-mid-side-window-rms > before.json
+./example-build/portable_dsp_wav_gain --inspect mid-side-after.wav 2 5 --frames-per-window 2 --include-mid-side-window-peaks --include-mid-side-window-rms > after.json
+python examples/standalone/wav_preview.py before.json mid-side-level-delta.json --compare after.json --format json --include-mid-side-window-peaks --include-mid-side-window-rms
+```
+
+| 文件帧 | beforeMidSidePeak | afterMidSidePeak | midSidePeakDelta |
+| --- | --- | --- | --- |
+| 2–3 | `(0.25, 0)` | `(0, 0.25)` | `(-0.25, 0.25)` |
+| 4–5 | `(0.125, 0.125)` | `(0.25, 0.25)` | `(0.125, 0.125)` |
+| 6 | `(0, 0)` | `(1/65536, 65535/65536)` | `(1/65536, 65535/65536)` |
+
+峰值和处理后减去处理前的差值都使用线性振幅，按 Mid、Side 顺序列出。单声道窗口的处理前峰值、处理后峰值和差值均为 null。
+
 <a id="compare-stereo-similarity-across-aligned-windows"></a>
 ### 比较对齐窗口中的立体声相似度
 

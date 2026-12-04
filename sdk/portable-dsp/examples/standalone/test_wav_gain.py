@@ -278,7 +278,7 @@ def check_local_tool(tool, root, descriptor):
     assert "includeMidSideRms" not in compare_tool["inputSchema"]["properties"]
     assert "includeMidSidePeak" not in compare_tool["inputSchema"]["properties"]
     assert "includeMidSidePeakFrames" not in compare_tool["inputSchema"]["properties"]
-    assert "includeMidSideWindowPeaks" not in compare_tool["inputSchema"]["properties"]
+    assert compare_tool["inputSchema"]["properties"]["includeMidSideWindowPeaks"]["default"] is False
     assert compare_tool["inputSchema"]["properties"]["includeMidSideWindowRms"]["default"] is False
     assert compare_tool["inputSchema"]["properties"]["includeStereoWindowSimilarity"]["default"] is False
     assert compare_tool["inputSchema"]["properties"]["includeWindowDcOffset"]["default"] is False
@@ -327,6 +327,11 @@ def check_local_tool(tool, root, descriptor):
         "beforeMidSideRms": None, "afterMidSideRms": None, "midSideRmsDelta": None,
     }]
     request({"method": "compare", "arguments": inputs | {"includeMidSideWindowRms": 1}}, "invalid_request")
+    mid_side = request({"method": "compare", "arguments": inputs | {"includeMidSideWindowPeaks": True}})
+    assert mid_side["windows"] == [compared["windows"][0] | {
+        "beforeMidSidePeak": None, "afterMidSidePeak": None, "midSidePeakDelta": None,
+    }]
+    request({"method": "compare", "arguments": inputs | {"includeMidSideWindowPeaks": 1}}, "invalid_request")
     request({"method": "compare", "arguments": inputs | {"includeRms": 1}}, "invalid_request")
     request({"method": "compare", "arguments": inputs | {"includeDcOffset": True}}, "invalid_request")
     request({"method": "compare", "arguments": inputs | {"after": "../limits.wav"}}, "invalid_audio_name")
@@ -811,7 +816,7 @@ def check_preview_comparison(tool, root, source, original):
         path.write_bytes(subprocess.check_output([
             tool, "--inspect", wav, "4095", "5", "--frames-per-window", "2", "--include-window-rms",
             "--include-window-dc-offset", "--include-window-pcm16-limits", "--include-window-peak-frames",
-            "--include-stereo-window-similarity", "--include-mid-side-window-rms",
+            "--include-stereo-window-similarity", "--include-mid-side-window-rms", "--include-mid-side-window-peaks",
         ]))
     subprocess.run([*command, window_json, *options, "--include-window-rms"], check=True)
     result = json.loads(window_json.read_bytes())
@@ -889,6 +894,22 @@ def check_preview_comparison(tool, root, source, original):
     invalid = root / "invalid-mid-side-rms.json"
     failed = subprocess.run([*command, invalid, *options, "--include-mid-side-window-rms"], capture_output=True)
     assert failed.returncode == 1 and b"Expected linear Mid/Side RMS" in failed.stderr and not invalid.exists()
+    mid_side_peaks_json = root / "window-mid-side-peak-comparison.json"
+    subprocess.run([*command, mid_side_peaks_json, *options, "--include-mid-side-window-peaks"], check=True)
+    for window, baseline, (mid, side) in zip(
+        json.loads(mid_side_peaks_json.read_bytes())["windows"], report["windows"],
+        ((0.25, 0.75), (0.25, 0.25), (0, 0)), strict=True,
+    ):
+        assert window == baseline | {
+            "beforeMidSidePeak": {"midLinear": mid, "sideLinear": side},
+            "afterMidSidePeak": {"midLinear": mid / 2, "sideLinear": side / 2},
+            "midSidePeakDelta": {"midLinear": -mid / 2, "sideLinear": -side / 2},
+        }
+    malformed["windows"][-1]["midSidePeak"] = {"midLinear": 1.01, "sideLinear": 0}
+    after.write_text(json.dumps(malformed), encoding="utf-8")
+    invalid = root / "invalid-mid-side-peak.json"
+    failed = subprocess.run([*command, invalid, *options, "--include-mid-side-window-peaks"], capture_output=True)
+    assert failed.returncode == 1 and b"Expected linear Mid/Side peak" in failed.stderr and not invalid.exists()
     before.write_bytes(before_bytes)
     after.write_bytes(after_bytes)
     reverse = root / "reverse.json"

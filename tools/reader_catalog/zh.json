@@ -1,4 +1,7 @@
 {
+  "Compare Mid/Side peaks and RMS together": "同时比较 Mid/Side 峰值与 RMS",
+  "Use the same WAVs to compare the largest absolute amplitudes as well as the RMS in each window. In frames 4–5 the processed signal has a Mid and Side peak of 0.25 in a single frame. Its RMS is about 0.176777 in both components because the other frame is silent.": "使用相同的 WAV 比较每个窗口的最大绝对振幅及 RMS。第 4–5 帧中，处理后的信号仅在一帧的 Mid 和 Side 达到 0.25 的峰值。另一帧为静音，因此两个成分的 RMS 都约为 0.176777。",
+  "Peak values and after-minus-before differences are in linear amplitude, in Mid and Side order. A mono window has null values for the before peak, after peak and difference.": "峰值和处理后减去处理前的差值都使用线性振幅，按 Mid、Side 顺序列出。单声道窗口的处理前峰值、处理后峰值和差值均为 null。",
   "Compare Mid/Side RMS across aligned windows": "比较对齐窗口中的 Mid/Side RMS",
   "Compare how much of each stereo window remains in the mono sum and how much is in the channel difference. Mid is (L + R) / 2 and Side is (L − R) / 2. The measurement uses linear PCM16 amplitude before rounding either component back to PCM16.": "比较各立体声窗口中混为单声道后保留的成分，以及左右声道的差值成分。Mid 为 (L + R) / 2，Side 为 (L − R) / 2。测量使用四舍五入为 PCM16 整数之前的线性振幅。",
   "Enable includeMidSideWindowRms in the local JSON or MCP comparison request. For saved inspection reports, enable the Mid/Side window option both when inspecting the WAVs and when comparing the JSON reports.": "在本地 JSON 或 MCP 比较请求中启用 includeMidSideWindowRms。若先保存检查报告，请在检查两个 WAV 及比较 JSON 报告时都启用窗口 Mid/Side RMS 选项。",

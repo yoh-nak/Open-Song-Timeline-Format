@@ -350,7 +350,7 @@ async def check_protocol(executable, directory):
         assert "includeMidSideRms" not in compare_tool["inputSchema"]["properties"]
         assert "includeMidSidePeak" not in compare_tool["inputSchema"]["properties"]
         assert "includeMidSidePeakFrames" not in compare_tool["inputSchema"]["properties"]
-        assert "includeMidSideWindowPeaks" not in compare_tool["inputSchema"]["properties"]
+        assert compare_tool["inputSchema"]["properties"]["includeMidSideWindowPeaks"]["default"] is False
         assert compare_tool["inputSchema"]["properties"]["includeMidSideWindowRms"]["default"] is False
         assert compare_tool["inputSchema"]["properties"]["includeStereoWindowSimilarity"]["default"] is False
         assert compare_tool["inputSchema"]["properties"]["includeWindowDcOffset"]["default"] is False
@@ -509,7 +509,7 @@ async def check_protocol(executable, directory):
         await check_window_endpoint_comparison(process, directory, compare_tool)
         await check_window_peak_frame_comparison(process, directory, compare_tool, extraction)
         await check_stereo_window_similarity_comparison(process, directory, compare_tool)
-        await check_mid_side_window_rms_comparison(process, directory, compare_tool)
+        await check_mid_side_window_level_comparison(process, directory, compare_tool)
         await check_dc_removal_residual_windows(
             process, directory, tools["portable_dsp_wav_remove_dc_offset"], compare_tool,
         )
@@ -1675,7 +1675,7 @@ async def check_stereo_window_similarity_comparison(process, directory, comparis
     assert all((directory / name).read_bytes() == data for name, data in originals.items())
 
 
-async def check_mid_side_window_rms_comparison(process, directory, comparison):
+async def check_mid_side_window_level_comparison(process, directory, comparison):
     before = [(8192, 8192), (-8192, -8192), (8192, 0), (0, 8192), (0, 0)]
     after = [(8192, -8192), (-8192, 8192), (16384, 0), (0, 0), (32767, -32768)]
     inputs = {}
@@ -1686,7 +1686,10 @@ async def check_mid_side_window_rms_comparison(process, directory, comparison):
             audio.writeframes(bytes(8) + b"".join(struct.pack("<hh", *frame) for frame in frames))
         inputs[side] = path.name
     originals = {name: (directory / name).read_bytes() for name in inputs.values()}
-    args = inputs | {"startFrame": 2, "frameCount": 5, "framesPerWindow": 2, "includeMidSideWindowRms": True}
+    args = inputs | {
+        "startFrame": 2, "frameCount": 5, "framesPerWindow": 2,
+        "includeMidSideWindowRms": True, "includeMidSideWindowPeaks": True,
+    }
     reply = await exchange(process, "tools/call", {"name": comparison["name"], "arguments": args}, 131)
     assert not reply.get("isError")
     report = reply["structuredContent"]
@@ -1701,6 +1704,15 @@ async def check_mid_side_window_rms_comparison(process, directory, comparison):
             assert math.isclose(window["beforeMidSideRms"][key], before_rms, rel_tol=1e-15)
             assert math.isclose(window["afterMidSideRms"][key], after_rms, rel_tol=1e-15)
             assert math.isclose(window["midSideRmsDelta"][key], after_rms - before_rms, rel_tol=1e-15)
+    after_peaks = [(0, 0.25), (0.25, 0.25), (1 / 65536, 65535 / 65536)]
+    for window, old, new in zip(windows, expected_before, after_peaks, strict=True):
+        for key, before_peak, after_peak in zip(("midLinear", "sideLinear"), old, new, strict=True):
+            assert window["beforeMidSidePeak"][key] == before_peak
+            assert window["afterMidSidePeak"][key] == after_peak
+            assert window["midSidePeakDelta"][key] == after_peak - before_peak
+    peak = windows[0].pop("afterMidSidePeak")
+    assert not validator.is_valid(report)
+    windows[0]["afterMidSidePeak"] = peak
     del windows[0]["afterMidSideRms"]
     assert not validator.is_valid(report)
     assert all((directory / name).read_bytes() == data for name, data in originals.items())

@@ -1,4 +1,7 @@
 {
+  "Compare Mid/Side peaks and RMS together": "Mid/SideのピークとRMSを同時に比較する",
+  "Use the same WAVs to compare the largest absolute amplitudes as well as the RMS in each window. In frames 4–5 the processed signal has a Mid and Side peak of 0.25 in a single frame. Its RMS is about 0.176777 in both components because the other frame is silent.": "同じWAVを使い、各区間のRMSに加えて振幅の最大絶対値も比較します。フレーム4〜5では、加工後のMidとSideのピークは1フレームだけで0.25になります。もう一方のフレームが無音なので、どちらのRMSも約0.176777です。",
+  "Peak values and after-minus-before differences are in linear amplitude, in Mid and Side order. A mono window has null values for the before peak, after peak and difference.": "表はMid、Sideの順で、ピークと加工後から加工前を引いた差分を線形振幅で示します。モノラル区間では加工前のピーク、加工後のピーク、差分ともに null です。",
   "Compare Mid/Side RMS across aligned windows": "対応する区間ごとにMid/Side RMSを比較する",
   "Compare how much of each stereo window remains in the mono sum and how much is in the channel difference. Mid is (L + R) / 2 and Side is (L − R) / 2. The measurement uses linear PCM16 amplitude before rounding either component back to PCM16.": "各ステレオ区間で、モノラル化したときに残る成分と、左右の差の成分を比較します。Midは (L + R) / 2、Sideは (L − R) / 2 です。どちらもPCM16の整数に丸める前の線形振幅で測ります。",
   "Enable includeMidSideWindowRms in the local JSON or MCP comparison request. For saved inspection reports, enable the Mid/Side window option both when inspecting the WAVs and when comparing the JSON reports.": "ローカルJSONまたはMCPの比較リクエストで includeMidSideWindowRms を有効にします。検査結果をファイルに保存して比較する場合は、両方のWAVの検査時とJSONの比較時に区間別のMid/Side RMSを有効にします。",

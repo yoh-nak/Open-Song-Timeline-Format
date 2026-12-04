@@ -365,6 +365,32 @@ python examples/standalone/wav_preview.py before.json mid-side-rms-delta.json --
 
 The table shows Mid and Side pairs and rounds the second row to six decimal places. JSON labels the two values midLinear and sideLinear. Each signed difference subtracts the before RMS from the after RMS. A silent stereo window has zero RMS in both components, while all three fields are null for a mono window.
 
+#### Compare Mid/Side peaks and RMS together
+
+Use the same WAVs to compare the largest absolute amplitudes as well as the RMS in each window. In frames 4–5 the processed signal has a Mid and Side peak of 0.25 in a single frame. Its RMS is about 0.176777 in both components because the other frame is silent.
+
+```json
+{"method":"compare","arguments":{"before":"mid-side-before.wav","after":"mid-side-after.wav","startFrame":2,"frameCount":5,"framesPerWindow":2,"includeMidSideWindowPeaks":true,"includeMidSideWindowRms":true}}
+```
+
+```json
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"mid-side-before.wav","after":"mid-side-after.wav","startFrame":2,"frameCount":5,"framesPerWindow":2,"includeMidSideWindowPeaks":true,"includeMidSideWindowRms":true}}
+```
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect mid-side-before.wav 2 5 --frames-per-window 2 --include-mid-side-window-peaks --include-mid-side-window-rms > before.json
+./example-build/portable_dsp_wav_gain --inspect mid-side-after.wav 2 5 --frames-per-window 2 --include-mid-side-window-peaks --include-mid-side-window-rms > after.json
+python examples/standalone/wav_preview.py before.json mid-side-level-delta.json --compare after.json --format json --include-mid-side-window-peaks --include-mid-side-window-rms
+```
+
+| File frames | beforeMidSidePeak | afterMidSidePeak | midSidePeakDelta |
+| --- | --- | --- | --- |
+| 2–3 | `(0.25, 0)` | `(0, 0.25)` | `(-0.25, 0.25)` |
+| 4–5 | `(0.125, 0.125)` | `(0.25, 0.25)` | `(0.125, 0.125)` |
+| 6 | `(0, 0)` | `(1/65536, 65535/65536)` | `(1/65536, 65535/65536)` |
+
+Peak values and after-minus-before differences are in linear amplitude, in Mid and Side order. A mono window has null values for the before peak, after peak and difference.
+
 ### Compare stereo similarity across aligned windows
 
 Compare the normalized dot product of the left and right channels over the same source frames in two WAVs. A value of 1 means the waveforms are proportional with the same polarity. A value of −1 means opposite polarity, and 0 means their dot product is zero.

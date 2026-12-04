@@ -2,11 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 対応する区間でMid/SideのピークとRMSを同時に比較する
+
+developの1d322488から、スタンドアロンの比較JSON、ローカルJSON、stdio MCPでMid/Sideの最大絶対振幅と差分も取得できるようにした。RMSと同じリクエストで指定できる。WindowsのWAV試験、独立MCP試験、4言語の掲載例で、加工後の2区間目は両成分のピークが0.25、RMSが約0.176777になることを照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-midside-peaks-and-rms-together)
+
+次はピーク比較をUbuntuで確認し、独立アプリや言語バインディング向けに、固定ゲインを扱うオプションのC ABIプレビューを実装する。対象はABI版の照会、Float32バッファーの処理、明示的な結果コード、Cコンパイラーでビルドする利用例と試験。公開バイナリの互換性保証はプレビュー検証後に決める。正式リリースは保留。
+
 ## 対応する区間ごとにMid/Side RMSを比較する
 
 developのd0c4ad99から、スタンドアロンの比較JSON、ローカルJSON、stdio MCPに区間別の加工前後のMid/Side RMSと符号付き差分を追加した。WindowsでWAV・独立MCP試験と4言語の掲載例を実行し、左右の極性、無音のステレオ、モノラルでのnull、1フレームの末尾と半サンプル相当の値を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-midside-rms-across-aligned-windows)
 
-次はUbuntuで比較を確認し、`sdk/portable-dsp/examples/standalone/wav_preview.py` にMid/Sideの最大絶対振幅の比較を追加する。Windowsの既存検査で、下記と同じWAVの最大振幅は加工前 `[(0.25,0),(0.125,0.125),(0,0)]`、加工後 `[(0,0.25),(0.25,0.25),(1/65536,65535/65536)]` に一致した。2区間目は加工後のRMSとピークが異なる。外部AIクライアントとの接続は未検証。正式リリースは保留。
+RMS比較を含むdevelopの1d322488で、Ubuntuのスタンドアロンビルドとstdio MCP試験が通過した。Windowsの既存検査で、下記と同じWAVの最大振幅は加工前 `[(0.25,0),(0.125,0.125),(0,0)]`、加工後 `[(0,0.25),(0.25,0.25),(1/65536,65535/65536)]` に一致した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47418787059/job/145341487639)
 
 ## 極性補正から区間別の比較とモノラル化をつなぐ
 

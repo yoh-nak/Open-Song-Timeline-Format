@@ -380,6 +380,33 @@ python examples/standalone/wav_preview.py before.json mid-side-rms-delta.json --
 
 La tabla muestra pares Mid y Side, con la segunda fila redondeada a seis decimales. JSON identifica los valores como midLinear y sideLinear. Cada diferencia con signo resta el RMS anterior del posterior. Una ventana estéreo en silencio tiene RMS cero en ambos componentes, y los tres campos son null para una ventana mono.
 
+<a id="compare-midside-peaks-and-rms-together"></a>
+#### Comparar juntos los picos y el RMS de Mid y Side
+
+Usa los mismos WAV para comparar las mayores amplitudes absolutas y el RMS de cada ventana. En las tramas 4–5, la señal procesada tiene picos Mid y Side de 0.25 en una sola trama. El RMS es aproximadamente 0.176777 en ambos componentes porque la otra trama está en silencio.
+
+```json
+{"method":"compare","arguments":{"before":"mid-side-before.wav","after":"mid-side-after.wav","startFrame":2,"frameCount":5,"framesPerWindow":2,"includeMidSideWindowPeaks":true,"includeMidSideWindowRms":true}}
+```
+
+```json
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"mid-side-before.wav","after":"mid-side-after.wav","startFrame":2,"frameCount":5,"framesPerWindow":2,"includeMidSideWindowPeaks":true,"includeMidSideWindowRms":true}}
+```
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect mid-side-before.wav 2 5 --frames-per-window 2 --include-mid-side-window-peaks --include-mid-side-window-rms > before.json
+./example-build/portable_dsp_wav_gain --inspect mid-side-after.wav 2 5 --frames-per-window 2 --include-mid-side-window-peaks --include-mid-side-window-rms > after.json
+python examples/standalone/wav_preview.py before.json mid-side-level-delta.json --compare after.json --format json --include-mid-side-window-peaks --include-mid-side-window-rms
+```
+
+| Tramas del archivo | beforeMidSidePeak | afterMidSidePeak | midSidePeakDelta |
+| --- | --- | --- | --- |
+| 2–3 | `(0.25, 0)` | `(0, 0.25)` | `(-0.25, 0.25)` |
+| 4–5 | `(0.125, 0.125)` | `(0.25, 0.25)` | `(0.125, 0.125)` |
+| 6 | `(0, 0)` | `(1/65536, 65535/65536)` | `(1/65536, 65535/65536)` |
+
+Los picos y las diferencias del valor posterior menos el anterior se expresan en amplitud lineal, en orden Mid y Side. Para una ventana mono, el pico anterior, el posterior y la diferencia son null.
+
 <a id="compare-stereo-similarity-across-aligned-windows"></a>
 ### Comparar la similitud estéreo en ventanas alineadas
 

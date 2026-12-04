@@ -380,6 +380,33 @@ python examples/standalone/wav_preview.py before.json mid-side-rms-delta.json --
 
 表はMid、Sideの順で、2行目は小数点以下6桁に丸めています。JSONではそれぞれ midLinear と sideLinear です。符号付き差分は加工後のRMSから加工前のRMSを引いた値です。無音のステレオ区間では両成分が0、モノラル区間では前後と差分の3項目がすべて null になります。
 
+<a id="compare-midside-peaks-and-rms-together"></a>
+#### Mid/SideのピークとRMSを同時に比較する
+
+同じWAVを使い、各区間のRMSに加えて振幅の最大絶対値も比較します。フレーム4〜5では、加工後のMidとSideのピークは1フレームだけで0.25になります。もう一方のフレームが無音なので、どちらのRMSも約0.176777です。
+
+```json
+{"method":"compare","arguments":{"before":"mid-side-before.wav","after":"mid-side-after.wav","startFrame":2,"frameCount":5,"framesPerWindow":2,"includeMidSideWindowPeaks":true,"includeMidSideWindowRms":true}}
+```
+
+```json
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"mid-side-before.wav","after":"mid-side-after.wav","startFrame":2,"frameCount":5,"framesPerWindow":2,"includeMidSideWindowPeaks":true,"includeMidSideWindowRms":true}}
+```
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect mid-side-before.wav 2 5 --frames-per-window 2 --include-mid-side-window-peaks --include-mid-side-window-rms > before.json
+./example-build/portable_dsp_wav_gain --inspect mid-side-after.wav 2 5 --frames-per-window 2 --include-mid-side-window-peaks --include-mid-side-window-rms > after.json
+python examples/standalone/wav_preview.py before.json mid-side-level-delta.json --compare after.json --format json --include-mid-side-window-peaks --include-mid-side-window-rms
+```
+
+| ファイル内のフレーム | beforeMidSidePeak | afterMidSidePeak | midSidePeakDelta |
+| --- | --- | --- | --- |
+| 2–3 | `(0.25, 0)` | `(0, 0.25)` | `(-0.25, 0.25)` |
+| 4–5 | `(0.125, 0.125)` | `(0.25, 0.25)` | `(0.125, 0.125)` |
+| 6 | `(0, 0)` | `(1/65536, 65535/65536)` | `(1/65536, 65535/65536)` |
+
+表はMid、Sideの順で、ピークと加工後から加工前を引いた差分を線形振幅で示します。モノラル区間では加工前のピーク、加工後のピーク、差分ともに null です。
+
 <a id="compare-stereo-similarity-across-aligned-windows"></a>
 ### 対応する区間ごとに左右チャンネルの類似度を比較する
 
