@@ -508,6 +508,37 @@ For the local JSON adapter, send `describe_trim` to read the input schema or sen
 
 Pass the same arguments to `portable_dsp_wav_trim` over MCP. The result includes the output WAV file name, the zero-based start frame in the source and both frame counts. A zero-frame result is a valid WAV that can be passed to the inspection tool.
 
+### Fade a trimmed clip and keep its source position
+
+Create this nine-frame stereo PCM16 WAV in the configured audio directory. Choose unused names for both output files.
+
+```python
+import struct
+import wave
+
+samples = (0, 0, -4096, 4096, 8192, -8192, -8192, 4096, 0, 0,
+           16384, 4096, 0, -8192, 4096, 0, 0, 0)
+with wave.open("trim-fade-source.wav", "wb") as output:
+    output.setparams((2, 2, 44100, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<18h", *samples))
+```
+
+After initializing the local MCP connection, trim the two quiet frames at each end.
+
+```json
+{"name":"portable_dsp_wav_trim","arguments":{"source":"trim-fade-source.wav","destination":"trimmed.wav","thresholdLinear":0.125}}
+```
+
+Keep the returned start frame and frame count in your application if you want to place the final clip back on the source timeline. For this clip, output frame 0 corresponds to source frame 2 and the clip ends before source frame 7.
+
+Use the returned WAV file name as the input to the fade. Check that the requested fade lengths fit in the five retained frames. Three frames at each end would overlap and produce an error.
+
+```json
+{"name":"portable_dsp_wav_fade","arguments":{"source":"trimmed.wav","destination":"faded-trim.wav","fadeInFrames":3,"fadeOutFrames":2}}
+```
+
+The fade writes five frames with gains 0, 0.5, 1, 1, 0. The source frame mapping still applies to every output frame.
+
 ### Measure the mono WAV after conversion
 
 Use the four-frame stereo WAV from the [normalization example](#compare-levels-after-normalization). After initializing the local MCP connection, convert it to a new mono file with this tool call.

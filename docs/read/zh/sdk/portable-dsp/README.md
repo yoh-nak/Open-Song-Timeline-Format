@@ -529,6 +529,38 @@ linear peak  .125   .250   .125   .500   .125
 
 通过 MCP 将相同的参数传给 `portable_dsp_wav_trim` 。结果包含输出 WAV 文件名、源文件中从 0 开始的起始帧，以及输入和输出各自的帧数。零帧输出也是有效的 WAV，可传给检查工具。
 
+<a id="fade-a-trimmed-clip-and-keep-its-source-position"></a>
+### 为修剪后的片段添加淡入淡出并记录原始位置
+
+请在所配置的音频目录中创建以下包含 9 帧的立体声 PCM16 WAV。请为两个输出文件分别使用尚未占用的文件名。
+
+```python
+import struct
+import wave
+
+samples = (0, 0, -4096, 4096, 8192, -8192, -8192, 4096, 0, 0,
+           16384, 4096, 0, -8192, 4096, 0, 0, 0)
+with wave.open("trim-fade-source.wav", "wb") as output:
+    output.setparams((2, 2, 44100, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<18h", *samples))
+```
+
+初始化本地 MCP 连接后，分别修剪两端的两个低电平帧。
+
+```json
+{"name":"portable_dsp_wav_trim","arguments":{"source":"trim-fade-source.wav","destination":"trimmed.wav","thresholdLinear":0.125}}
+```
+
+如果需要将最终片段放回源时间线，请在应用中记录返回的起始帧和帧数。此处输出第 0 帧对应源文件第 2 帧，片段结束于源文件第 7 帧之前。
+
+使用返回的 WAV 文件名作为淡入淡出操作的输入。确认指定的淡入淡出长度之和不超过保留的 5 帧。若两端都设置为 3 帧，将因重叠而报错。
+
+```json
+{"name":"portable_dsp_wav_fade","arguments":{"source":"trimmed.wav","destination":"faded-trim.wav","fadeInFrames":3,"fadeOutFrames":2}}
+```
+
+淡入淡出会写出 5 帧，增益依次为 0、0.5、1、1、0。与源文件的帧对应关系适用于最终输出中的每一帧。
+
 <a id="measure-the-mono-wav-after-conversion"></a>
 ### 测量转换后的单声道 WAV
 

@@ -529,6 +529,38 @@ linear peak  .125   .250   .125   .500   .125
 
 MCPでも同じ引数を `portable_dsp_wav_trim` に渡します。結果には出力WAVのファイル名、元のWAV内の開始フレーム番号（0始まり）、変換前後のフレーム数が含まれます。0フレームの結果もWAVとして解析ツールに渡せます。
 
+<a id="fade-a-trimmed-clip-and-keep-its-source-position"></a>
+### トリム後にフェードをかけて元の位置を記録する
+
+設定した音声フォルダーに、以下の9フレームのステレオPCM16 WAVを作ります。2つの出力ファイルにはそれぞれ未使用の名前を指定します。
+
+```python
+import struct
+import wave
+
+samples = (0, 0, -4096, 4096, 8192, -8192, -8192, 4096, 0, 0,
+           16384, 4096, 0, -8192, 4096, 0, 0, 0)
+with wave.open("trim-fade-source.wav", "wb") as output:
+    output.setparams((2, 2, 44100, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<18h", *samples))
+```
+
+ローカルMCP接続を初期化したら、先頭と末尾からしきい値以下のフレームを2つずつ取り除きます。
+
+```json
+{"name":"portable_dsp_wav_trim","arguments":{"source":"trim-fade-source.wav","destination":"trimmed.wav","thresholdLinear":0.125}}
+```
+
+処理後のクリップを元のタイムラインに配置するには、返された開始フレーム番号とフレーム数をアプリで記録します。この例では出力のフレーム0が元のフレーム2に対応し、元のフレーム7の直前までがクリップの範囲です。
+
+返されたWAVファイル名をフェードの入力にします。指定したフェードが残りの5フレームに収まることを確認します。両端を3フレームずつにすると重なってエラーになります。
+
+```json
+{"name":"portable_dsp_wav_fade","arguments":{"source":"trimmed.wav","destination":"faded-trim.wav","fadeInFrames":3,"fadeOutFrames":2}}
+```
+
+フェードは5フレームをゲイン0、0.5、1、1、0で書き出します。元のフレームとの対応は、最終出力の各フレームにも適用できます。
+
 <a id="measure-the-mono-wav-after-conversion"></a>
 ### 変換後のモノラルWAVのレベルを測る
 

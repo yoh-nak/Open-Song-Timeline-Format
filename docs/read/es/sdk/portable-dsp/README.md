@@ -529,6 +529,38 @@ En el adaptador JSON local, envía `describe_trim` para consultar el esquema de 
 
 Pasa los mismos argumentos a `portable_dsp_wav_trim` por MCP. El resultado incluye el nombre del WAV de salida, el fotograma de inicio en el archivo original con índice desde cero y ambos números de fotogramas. Un resultado de cero fotogramas es un WAV válido que se puede enviar a la herramienta de inspección.
 
+<a id="fade-a-trimmed-clip-and-keep-its-source-position"></a>
+### Aplicar fundidos a un fragmento recortado y conservar su posición original
+
+Crea este WAV PCM16 estéreo de nueve fotogramas en el directorio de audio configurado. Elige nombres que todavía no existan para ambos archivos de salida.
+
+```python
+import struct
+import wave
+
+samples = (0, 0, -4096, 4096, 8192, -8192, -8192, 4096, 0, 0,
+           16384, 4096, 0, -8192, 4096, 0, 0, 0)
+with wave.open("trim-fade-source.wav", "wb") as output:
+    output.setparams((2, 2, 44100, 0, "NONE", "not compressed"))
+    output.writeframes(struct.pack("<18h", *samples))
+```
+
+Tras inicializar la conexión MCP local, recorta los dos fotogramas de bajo volumen de cada extremo.
+
+```json
+{"name":"portable_dsp_wav_trim","arguments":{"source":"trim-fade-source.wav","destination":"trimmed.wav","thresholdLinear":0.125}}
+```
+
+Guarda en tu aplicación el fotograma inicial y el número de fotogramas devueltos si quieres colocar el fragmento final en la línea de tiempo original. En este caso, el fotograma 0 de salida corresponde al fotograma 2 de origen y el fragmento termina antes del fotograma 7 de origen.
+
+Usa el nombre del WAV devuelto como entrada para aplicar los fundidos. Comprueba que sus longitudes quepan en los cinco fotogramas conservados. Tres fotogramas en cada extremo se solaparían y producirían un error.
+
+```json
+{"name":"portable_dsp_wav_fade","arguments":{"source":"trimmed.wav","destination":"faded-trim.wav","fadeInFrames":3,"fadeOutFrames":2}}
+```
+
+El fundido escribe cinco fotogramas con ganancias de 0, 0.5, 1, 1 y 0. La correspondencia con el origen se aplica a todos los fotogramas de la salida.
+
 <a id="measure-the-mono-wav-after-conversion"></a>
 ### Medir el WAV mono tras la conversión
 

@@ -2,11 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## MCPでトリム後にフェードをかけて元の位置を記録する
+
+developの20358b32から、トリムの出力をフェードに渡し、元の開始フレーム番号をクライアントに記録する例を4言語のガイドに追加した。Windowsで各ガイドのコードを実行し、元のフレーム2〜6に対応する5フレームの出力PCMを照合した。独立MCP試験ではトリム後の長さに収まらないフェードを拒否することも確認した。 [連続処理の再現手順](../sdk/portable-dsp/README.md#fade-a-trimmed-clip-and-keep-its-source-position)
+
+次はUbuntuで連続処理を確認し、ステレオの左右を独立した素材として扱うために、選んだ片側をモノラルへ取り出す参照PCMを用意する。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントとの接続は未検証。正式リリースは保留。
+
 ## ローカルJSONとMCPでWAVの先頭と末尾を切り詰める
 
 developの89659873から、ローカルJSONの `describe_trim` と `trim`、MCPの `portable_dsp_wav_trim` を追加した。出力ファイル名、元のWAVでの開始フレーム番号、元と出力のフレーム数を返す。Windowsで参照PCMとの一致と上書き拒否を確認した。独立MCP試験では0フレームのWAVを解析に渡し、両チャンネルのピークとRMSが0になることを確認した。従来のトリム図は同じしきい値と範囲判定を示すため、4言語のガイドに引き続き掲載した。 [WAVのトリム](../sdk/portable-dsp/README.md#trim-quiet-audio-from-the-ends-of-a-wav)
 
-次はUbuntuでアダプターを確認し、トリムの開始位置を記録しながら出力をフェードに渡す流れを検証する。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントとの接続は未検証。正式リリースは保留。
+20358b32のUbuntu CIでも独立CTestとMCPのstdio試験が通過した。Windowsでは4言語のガイドに載せたJSONを直接実行し、参照PCMとの一致を確認した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47276885711/job/144852689992)
 
 ## 独立CLIでWAVの先頭と末尾を切り詰める
 

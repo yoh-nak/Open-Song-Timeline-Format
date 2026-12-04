@@ -301,6 +301,7 @@ async def check_protocol(executable, directory):
         await check_downmix(process, directory, tools["portable_dsp_wav_downmix"], inspection, source)
         await check_dc_removal(process, directory, tools["portable_dsp_wav_remove_dc_offset"], inspection)
         await check_trim(process, directory, tools["portable_dsp_wav_trim"], inspection)
+        await check_trim_and_fade(process, directory, tools["portable_dsp_wav_trim"], fade)
     finally:
         process.stdin.close()
         try:
@@ -508,6 +509,43 @@ async def check_trim(process, directory, tool, inspection):
     Draft202012Validator(inspection["outputSchema"]).validate(levels)
     assert levels["frames"] == 0 and levels["levels"] == [{"peakLinear": 0, "rmsLinear": 0}] * 2
     assert source.read_bytes() == original and output.read_bytes() == first_output
+
+
+async def check_trim_and_fade(process, directory, trim, fade):
+    source = directory / "trim-fade-source.wav"
+    samples = (0, 0, -4096, 4096, 8192, -8192, -8192, 4096, 0, 0,
+               16384, 4096, 0, -8192, 4096, 0, 0, 0)
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((2, 2, 44100, 0, "NONE", "not compressed"))
+        audio.writeframes(struct.pack("<18h", *samples))
+    original = source.read_bytes()
+    trimmed = await exchange(process, "tools/call", {
+        "name": trim["name"],
+        "arguments": {"source": source.name, "destination": "切り詰め.wav", "thresholdLinear": 0.125},
+    }, 42)
+    assert not trimmed.get("isError")
+    result = trimmed["structuredContent"]
+    Draft202012Validator(trim["outputSchema"]).validate(result)
+    metadata = result["audioResult"]
+    assert (metadata["startFrame"], metadata["frames"], metadata["sourceFrames"]) == (2, 5, 9)
+    excerpt = directory / result["artifact"]["name"]
+    excerpt_bytes = excerpt.read_bytes()
+    arguments = {"source": excerpt.name, "destination": "フェード済み.wav", "fadeInFrames": 3, "fadeOutFrames": 2}
+    refused = await exchange(process, "tools/call", {
+        "name": fade["name"], "arguments": arguments | {"fadeOutFrames": 3},
+    }, 43)
+    assert refused["isError"]
+    assert refused["structuredContent"] == {"errorVersion": 1, "code": "invalid_fade_frames"}
+    assert not (directory / arguments["destination"]).exists()
+    faded = await exchange(process, "tools/call", {"name": fade["name"], "arguments": arguments}, 44)
+    assert not faded.get("isError")
+    payload = faded["structuredContent"]
+    Draft202012Validator(fade["outputSchema"]).validate(payload)
+    assert payload["audioResult"]["frames"] == metadata["frames"]
+    with wave.open(str(directory / payload["artifact"]["name"]), "rb") as audio:
+        assert audio.getparams()[:4] == (2, 2, 44100, 5)
+        assert audio.readframes(5) == struct.pack("<10h", 0, 0, -4096, 2048, 0, 0, 16384, 4096, 0, 0)
+    assert source.read_bytes() == original and excerpt.read_bytes() == excerpt_bytes
 
 
 if __name__ == "__main__":
