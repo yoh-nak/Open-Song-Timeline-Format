@@ -299,9 +299,10 @@ def describe_padding(descriptor):
 
 
 def describe_dc_removal(descriptor):
+    widths = "PCM16 or packed PCM24" if "pcm-s24le" in descriptor["audio"].get("encodings", ()) else "PCM16"
     return describe_wav_writer(
         descriptor, "portable_dsp_wav_remove_dc_offset",
-        "Subtract each channel's mean from a PCM16 WAV and write a new WAV in the audio directory.",
+        f"Subtract each channel's mean from a {widths} WAV and write a new WAV in the audio directory.",
         {},
     )
 

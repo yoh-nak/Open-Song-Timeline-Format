@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 24ビットWAVのDCオフセットを除去する
+
+developの275e9e49から、独立WAVツールがPCM24のチャンネルごとの平均を分数として保持して差し引く。Windows CLIで正負の中間値、両端点のクリップ、奇数バイトのモノラル、複数ブロックのステレオ、空入力、既存出力の保護を確認。MCPで補正後の平均が0になる入力を実行し、出力と実測値がCLIと一致した。次はWAVE_FORMAT_EXTENSIBLEのPCM入力を調べ、コンテナ幅と有効ビット数を区別できる読み取り条件を定める。正式リリースは保留。 [DCオフセット補正](../sdk/portable-dsp/README.md#center-a-wav-around-zero)
+
 ## 24ビットWAVの極性を反転して飽和数を報告する
 
 developの3ccae5b1から、独立WAVツールがPCM24の全チャンネルまたは指定した片側の極性を反転する。Windows CLIで負側端点の飽和と件数、未選択チャンネルの保持、複数ブロック、飽和しない2回反転、空入力を照合した。MCPで右だけ反転し、モノラル変換後に飽和由来の1刻みの残差と通常サンプルの相殺を確認した。次はPCM24のDCオフセット除去で有理数の平均、丸め、飽和を検証する。正式リリースは保留。 [極性反転の手順](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav)

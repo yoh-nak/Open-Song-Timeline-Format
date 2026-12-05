@@ -213,7 +213,7 @@ void describe_polarity_inversion() {
 void describe_dc_removal() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << dc_removal_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << ',' << audio_format << ",\"parameters\":{}}\n";
+              << ',' << packed_pcm_audio_format << ",\"parameters\":{}}\n";
 }
 
 void describe_trim() {
@@ -1100,16 +1100,21 @@ void invert_polarity(std::ifstream& input, const Wave& wave, const std::filesyst
 }
 
 void remove_dc_offset(std::ifstream& input, const Wave& wave, const std::filesystem::path& destination) {
-    const auto frames = wave.data_size / (2 * wave.channels);
+    constexpr std::size_t block_frames = 4096;
+    const auto sample_bytes = wave.sample_bytes;
+    const bool pcm24 = sample_bytes == 3;
+    const auto read_sample = pcm24 ? read_pcm24 : read_pcm16;
+    const std::int32_t scale = pcm24 ? 8388608 : 32768;
+    const std::size_t frame_size = sample_bytes * wave.channels;
+    const auto frames = static_cast<std::uint32_t>(wave.data_size / frame_size);
     std::array<std::int64_t, 2> source_sums{};
-    std::array<Byte, 4096 * 4> block{};
-    const std::size_t frame_size = 2 * wave.channels;
+    std::array<Byte, block_frames * 6> block{};
     for (std::size_t remaining = wave.data_size; remaining > 0;) {
-        const auto size = std::min(remaining, block.size());
+        const auto size = std::min(remaining, block_frames * frame_size);
         read_exact(input, block.data(), size);
         for (std::size_t frame = 0; frame < size; frame += frame_size) {
             for (std::size_t channel = 0; channel < wave.channels; ++channel) {
-                source_sums[channel] += read_pcm16(block.data() + frame + 2 * channel);
+                source_sums[channel] += read_sample(block.data() + frame + sample_bytes * channel);
             }
         }
         remaining -= size;
@@ -1120,31 +1125,33 @@ void remove_dc_offset(std::ifstream& input, const Wave& wave, const std::filesys
         write_wave_header(output, wave);
         std::uint64_t clipped = 0;
         for (std::size_t remaining = wave.data_size; remaining > 0;) {
-            const auto size = std::min(remaining, block.size());
+            const auto size = std::min(remaining, block_frames * frame_size);
             read_exact(input, block.data(), size);
             for (std::size_t frame = 0; frame < size; frame += frame_size) {
                 for (std::size_t channel = 0; channel < wave.channels; ++channel) {
-                    auto* sample = block.data() + frame + 2 * channel;
+                    auto* sample = block.data() + frame + sample_bytes * channel;
                     // Subtract the exact rational mean and round half ties away from zero.
-                    const auto centered = std::int64_t{read_pcm16(sample)} * frames - source_sums[channel];
+                    // RIFF bounds keep this numerator within a signed 64-bit integer.
+                    const auto centered = std::int64_t{read_sample(sample)} * frames - source_sums[channel];
                     const auto magnitude = (std::abs(centered) + frames / 2) / frames;
                     const auto rounded = static_cast<std::int32_t>(centered < 0 ? -magnitude : magnitude);
-                    const auto limited = std::clamp(rounded, -32768, 32767);
+                    const auto limited = std::clamp(rounded, -scale, scale - 1);
                     clipped += limited != rounded;
                     output_sums[channel] += limited;
-                    write_le(sample, 2, static_cast<std::uint32_t>(limited));
+                    write_le(sample, sample_bytes, static_cast<std::uint32_t>(limited));
                 }
             }
             write_exact(output, block.data(), size);
             remaining -= size;
         }
+        write_data_padding(output, wave.data_size);
         return clipped;
     });
     const auto write_offsets = [&](const auto& sums) {
         std::cout << '[';
         for (std::size_t channel = 0; channel < wave.channels; ++channel) {
             if (channel) std::cout << ',';
-            std::cout << mean_linear(sums[channel], frames);
+            std::cout << mean_linear(sums[channel], frames, scale);
         }
         std::cout << ']';
     };
@@ -1156,6 +1163,7 @@ void remove_dc_offset(std::ifstream& input, const Wave& wave, const std::filesys
     write_offsets(source_sums);
     std::cout << ",\"outputDcOffsetLinear\":";
     write_offsets(output_sums);
+    if (pcm24) std::cout << ",\"sampleBits\":24";
     std::cout << "}\n";
 }
 
@@ -1479,7 +1487,7 @@ int main(int argc, char** argv) {
         }
         if (dc_removal) {
             auto input = open_wave(argv[2]);
-            remove_dc_offset(input, inspect_wave(input), argv[3]);
+            remove_dc_offset(input, inspect_wave(input, true), argv[3]);
             return 0;
         }
         if (downmix || select_channel || invert) {

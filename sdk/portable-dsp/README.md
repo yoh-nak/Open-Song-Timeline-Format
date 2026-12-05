@@ -1255,7 +1255,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 The inspector accepts mono or stereo integer PCM in RIFF WAVE format. It reports sample rate, frame count, peak and RMS in file channel order. Samples are scaled by 32,768 for PCM16 and 8,388,608 for packed PCM24. Empty files report zero peak and RMS.
 
-For packed PCM24, `--inspect` and `portable_dsp_wav_inspect` return `sampleBits: 24`. For example, the sample −8,388,608 has linear magnitude 1 and +8,388,607 has magnitude 1 − 2⁻²³. Range and window measurements use the same normalization. Aligned comparisons can mix PCM16 and PCM24. Gain, peak normalization, fades, trimming, extraction, reversal, silence padding, concatenation, channel selection, downmix, stereo joining and polarity inversion also accept PCM24. PCM16 endpoint counts still require PCM16.
+For packed PCM24, `--inspect` and `portable_dsp_wav_inspect` return `sampleBits: 24`. For example, the sample −8,388,608 has linear magnitude 1 and +8,388,607 has magnitude 1 − 2⁻²³. Range and window measurements use the same normalization. Aligned comparisons can mix PCM16 and PCM24. Gain, peak normalization, fades, trimming, extraction, reversal, silence padding, concatenation, channel selection, downmix, stereo joining, polarity inversion and DC offset removal also accept PCM24. PCM16 endpoint counts still require PCM16.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -2771,14 +2771,14 @@ side-peak.wav                                    [-------]
 
 ### Center a WAV around zero
 
-Subtract each channel's mean to correct a constant DC offset in a mono or stereo PCM16 WAV. The command writes a new file with the original sample rate and frame count.
+Subtract each channel's mean to correct a constant DC offset in mono or stereo PCM16 or packed PCM24. The new WAV keeps its original sample width, sample rate and frame count. PCM24 results include `sampleBits: 24`.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --remove-dc-offset input.wav centered.wav
 ./example-build/portable_dsp_wav_gain --describe-dc-removal
 ```
 
-The corrected samples are rounded to PCM16 with halfway values rounded away from zero. For example, the samples below have a mean of 2.5 before correction.
+The corrected samples are rounded to integers with halfway values rounded away from zero. For example, the samples below have a mean of 2.5 before correction.
 
 ```text
 PCM16          1     2     3     4
@@ -2786,7 +2786,7 @@ PCM16          1     2     3     4
 output        -2    -1     1     2
 ```
 
-If a rounded sample exceeds the PCM16 range, the output uses the nearest endpoint and counts the sample as clipped. The result reports each channel's measured offset before and after correction. Rounding and clipping can leave a residual offset.
+If a rounded sample exceeds the range of the source bit depth, the output uses the nearest endpoint and counts the sample as clipped. The result reports each channel's measured offset before and after correction. Rounding and clipping can leave a residual offset.
 
 For the local JSON adapter, send `describe_dc_removal` to read the input schema or send the following request to process a file.
 

@@ -44,6 +44,8 @@ async def check_pcm24(process, tools, executable, directory):
     faded_reference = directory / "pcm24-cli-faded.wav"
     trimmed = directory / "pcm24-trimmed.wav"
     trimmed_fade = directory / "pcm24-trimmed-fade.wav"
+    centered = directory / "pcm24-centered.wav"
+    centered_reference = directory / "pcm24-cli-centered.wav"
     positive = 2**23 - 1
     write_pcm24(source, 1, (positive,) * 3)
     with wave.open(str(source16), "wb") as audio:
@@ -189,9 +191,26 @@ async def check_pcm24(process, tools, executable, directory):
         assert not trim_fade.get("isError")
         assert trim_fade["structuredContent"]["audioResult"] == faded_output["audioResult"]
         assert trimmed_fade.read_bytes() == faded.read_bytes()
+        removal = tools["portable_dsp_wav_remove_dc_offset"]
+        centered_reply = await exchange(process, "tools/call", {
+            "name": removal["name"], "arguments": {"source": source.name, "destination": centered.name},
+        }, 521)
+        assert "PCM24" in removal["description"] and not centered_reply.get("isError"), centered_reply
+        centered_output = centered_reply["structuredContent"]
+        Draft202012Validator(removal["outputSchema"]).validate(centered_output)
+        expected_dc = json.loads(subprocess.check_output([executable, "--remove-dc-offset", source, centered_reference]))
+        assert centered_output["audioResult"] == expected_dc == {
+            "operation": "removeDcOffset", "resultVersion": 1, "sampleRateHz": 48000, "channels": 1,
+            "frames": 3, "sampleBits": 24, "clippedSamples": 0, "sourceDcOffsetLinear": [positive / 2**23],
+            "outputDcOffsetLinear": [0],
+        }
+        assert centered.read_bytes() == centered_reference.read_bytes()
+        with wave.open(str(centered), "rb") as audio:
+            assert audio.getparams()[:4] == (1, 3, 48000, 3) and audio.readframes(3) == bytes(9)
     finally:
         for path in (source, source16, extracted, expected_clip, padded, restored, joined, mixed_width, gained,
-                     cli_gain, normalized, normalized_reference, faded, faded_reference, trimmed, trimmed_fade):
+                     cli_gain, normalized, normalized_reference, faded, faded_reference, trimmed, trimmed_fade,
+                     centered, centered_reference):
             path.unlink(missing_ok=True)
 
 

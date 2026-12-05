@@ -16,6 +16,8 @@ Standalone downmix writes packed PCM24 mono for packed PCM24 stereo input. Windo
 
 Standalone polarity inversion supports packed PCM24 across all or one stereo channel. Windows CLI checks minimum-value saturation and reversible unsaturated samples. MCP verifies a right-channel inversion followed by downmix, including the one-step residual from the negative endpoint. [WAV polarity](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav)
 
+Standalone DC offset removal keeps packed PCM24 width and subtracts exact channel means before rounding and clipping. Windows CLI verifies both endpoints, half ties and multi-block stereo. MCP validates the measured offsets and matches the CLI WAV byte for byte. [DC offset removal](../sdk/portable-dsp/README.md#center-a-wav-around-zero)
+
 The standalone WAV extractor preserves packed PCM24 sample bytes and source format in the selected frame range. Windows CLI checks cover odd mono data padding, empty extracts, and a stereo range spanning multiple copy blocks. The MCP response validates and the written WAV matches the CLI byte for byte. [WAV extraction](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)
 
 Standalone reversal reorders packed PCM24 frames while retaining their sample bytes and format. Windows CLI verifies mono, empty and multi-block stereo files against independent expectations. Both CLI and MCP verify byte identity after two reversals of a canonical WAV. [WAV reversal](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)

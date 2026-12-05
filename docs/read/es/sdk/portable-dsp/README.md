@@ -1289,7 +1289,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 El análisis acepta RIFF WAVE mono o estéreo con PCM entero. Devuelve la frecuencia de muestreo, el número de tramas, el pico y el RMS en el orden de los canales. Las muestras se dividen entre 32 768 para PCM16 y entre 8 388 608 para PCM24 empaquetado. En un archivo vacío, el pico y el RMS son cero.
 
-Con PCM24 empaquetado, `--inspect` y `portable_dsp_wav_inspect` devuelven `sampleBits: 24`. La magnitud lineal de −8 388 608 es 1 y la de +8 388 607 es 1 − 2⁻²³. Los intervalos y ventanas usan la misma escala. Las comparaciones alineadas admiten PCM16 y PCM24 juntos. La ganancia, la normalización de picos, los fundidos, el recorte de extremos, la extracción, la inversión temporal, el silencio, la concatenación, la selección de canal, la mezcla a mono, la combinación estéreo y la inversión de polaridad también admiten PCM24. El recuento de extremos PCM16 requiere una entrada PCM16.
+Con PCM24 empaquetado, `--inspect` y `portable_dsp_wav_inspect` devuelven `sampleBits: 24`. La magnitud lineal de −8 388 608 es 1 y la de +8 388 607 es 1 − 2⁻²³. Los intervalos y ventanas usan la misma escala. Las comparaciones alineadas admiten PCM16 y PCM24 juntos. La ganancia, la normalización de picos, los fundidos, el recorte de extremos, la extracción, la inversión temporal, el silencio, la concatenación, la selección de canal, la mezcla a mono, la combinación estéreo la inversión de polaridad y la corrección de desplazamiento de CC también admiten PCM24. El recuento de extremos PCM16 requiere una entrada PCM16.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -2849,14 +2849,14 @@ side-peak.wav                                    [-------]
 <a id="center-a-wav-around-zero"></a>
 ### Centrar un WAV en cero
 
-Resta la media de cada canal para corregir un desplazamiento de CC constante en un WAV PCM16 mono o estéreo. El comando crea un archivo nuevo con la frecuencia de muestreo y el número de fotogramas originales.
+Resta la media de cada canal de un WAV mono o estéreo en PCM16 o PCM24 empaquetado. La salida conserva la profundidad, la frecuencia de muestreo y el número de tramas. El resultado de PCM24 incluye `sampleBits: 24`.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --remove-dc-offset input.wav centered.wav
 ./example-build/portable_dsp_wav_gain --describe-dc-removal
 ```
 
-Las muestras corregidas se redondean a PCM16. Los valores a medio camino se redondean alejándose de cero. Por ejemplo, las muestras de abajo tienen una media de 2.5 antes de corregirlas.
+Las muestras corregidas se redondean a enteros. Los valores a medio camino se redondean alejándose de cero. Por ejemplo, las muestras de abajo tienen una media de 2.5 antes de corregirlas.
 
 ```text
 PCM16          1     2     3     4
@@ -2864,7 +2864,7 @@ PCM16          1     2     3     4
 output        -2    -1     1     2
 ```
 
-Si una muestra redondeada supera el intervalo de PCM16, la salida usa el extremo más cercano y cuenta la muestra como recortada. El resultado incluye el desplazamiento medido de cada canal antes y después de corregirlo. El redondeo y el recorte pueden dejar un desplazamiento residual.
+Si una muestra redondeada supera el intervalo de la profundidad de origen, la salida usa el extremo más cercano y cuenta la muestra como recortada. El resultado incluye el desplazamiento medido de cada canal antes y después de corregirlo. El redondeo y el recorte pueden dejar un desplazamiento residual.
 
 En el adaptador JSON local, envía `describe_dc_removal` para consultar el esquema de entrada, o envía la siguiente solicitud para procesar un archivo.
 

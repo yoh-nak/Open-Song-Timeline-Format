@@ -1289,7 +1289,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 分析工具接受单声道或立体声 RIFF WAVE 整数 PCM。结果按文件中的声道顺序提供采样率、帧数、峰值和 RMS。PCM16 样本除以 32,768，三字节 PCM24 样本除以 8,388,608。空文件的峰值和 RMS 均为零。
 
-读取三字节 PCM24 时，`--inspect` 和 `portable_dsp_wav_inspect` 的结果包含 `sampleBits: 24`。−8,388,608 的线性绝对幅度为 1，+8,388,607 的幅度为 1 − 2⁻²³。区间和窗口采用相同的尺度。对齐比较可同时使用 PCM16 和 PCM24。增益、峰值归一化、淡入淡出、首尾裁剪、片段提取、时间倒序、首尾添加静音、拼接、声道选取、混合为单声道、立体声合并和极性反转也支持 PCM24。PCM16 端点计数要求 PCM16 输入。
+读取三字节 PCM24 时，`--inspect` 和 `portable_dsp_wav_inspect` 的结果包含 `sampleBits: 24`。−8,388,608 的线性绝对幅度为 1，+8,388,607 的幅度为 1 − 2⁻²³。区间和窗口采用相同的尺度。对齐比较可同时使用 PCM16 和 PCM24。增益、峰值归一化、淡入淡出、首尾裁剪、片段提取、时间倒序、首尾添加静音、拼接、声道选取、混合为单声道、立体声合并、极性反转和直流偏移校正也支持 PCM24。PCM16 端点计数要求 PCM16 输入。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -2849,14 +2849,14 @@ side-peak.wav                                    [-------]
 <a id="center-a-wav-around-zero"></a>
 ### 校正 WAV 的直流偏移
 
-从单声道或立体声 PCM16 WAV 的各声道采样值中减去该声道的均值，以校正恒定的直流偏移。命令会创建一个新文件，并保留原始采样率和帧数。
+对单声道或立体声 PCM16 或三字节 PCM24 WAV，从各声道样本中减去该声道均值。输出保留位深、采样率和帧数。PCM24 结果包含 `sampleBits: 24`。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --remove-dc-offset input.wav centered.wav
 ./example-build/portable_dsp_wav_gain --describe-dc-removal
 ```
 
-校正后的采样值会舍入为 PCM16 整数。正好位于两个整数中间时，向远离零的方向舍入。下面的示例在校正前的均值为 2.5。
+校正后的采样值会舍入为整数。正好位于两个整数中间时，向远离零的方向舍入。下面的示例在校正前的均值为 2.5。
 
 ```text
 PCM16          1     2     3     4
@@ -2864,7 +2864,7 @@ PCM16          1     2     3     4
 output        -2    -1     1     2
 ```
 
-若舍入后的采样值超出 PCM16 范围，输出会限制到最近的端点，并将该采样计为削波。结果报告各声道校正前后的实测偏移。舍入和削波可能留下残余偏移。
+若舍入后的采样值超出输入位深的范围，输出会限制到最近的端点，并将该采样计为削波。结果报告各声道校正前后的实测偏移。舍入和削波可能留下残余偏移。
 
 对于本地 JSON 适配器，发送 `describe_dc_removal` 可查看输入架构，也可以发送以下请求来处理文件。
 

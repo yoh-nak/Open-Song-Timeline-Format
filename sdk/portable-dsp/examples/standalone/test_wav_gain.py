@@ -41,13 +41,11 @@ def check_pcm24_inspection(tool, root):
                                       "rmsLinear": [1 / full], "peakFrames": [2]}
     descriptor = json.loads(subprocess.check_output([tool, "--describe-inspection"]))
     assert descriptor["audio"]["encodings"] == ["pcm-s16le", "pcm-s24le"]
-    out = root / "unsupported-render.wav"
-    for command in (("--remove-dc-offset", source, out),
-                    ("--inspect", source, "--include-pcm16-limits"),
+    for command in (("--inspect", source, "--include-pcm16-limits"),
                     ("--inspect", source, "--frames-per-window", "2", "--include-window-pcm16-limits")):
         denied = subprocess.run([tool, "--json-errors", *command], capture_output=True)
         assert denied.returncode == 1 and json.loads(denied.stderr)["code"] == "unsupported_wave"
-        assert not out.exists() and source.read_bytes() == original
+        assert source.read_bytes() == original
     partial = root / "partial-frame24.wav"
     body = b"WAVE" + original[12:36] + chunk(b"data", original[44:52])
     partial.write_bytes(chunk(b"RIFF", body))
@@ -1586,6 +1584,43 @@ def check_dc_removal(tool, root):
         assert source.read_bytes() == original and output.read_bytes() == output_bytes
 
 
+def check_pcm24_dc_removal(tool, root):
+    descriptor = json.loads(subprocess.check_output([tool, "--describe-dc-removal"]))
+    assert descriptor["audio"]["encodings"] == ["pcm-s16le", "pcm-s24le"]
+    full = 2**23
+    for label, channels, samples, expected_samples, clipped in (
+        ("odd-saturation", 2, (full - 1, -full, -full, full - 1, -full, full - 1),
+         (full - 1, -full, -5592405, 5592405, -5592405, 5592405), 2),
+        ("mono-saturation", 1, (-full, full - 1, full - 1), (-full, 5592405, 5592405), 1),
+        ("half-ties", 1, (0, 1), (-1, 1), 0),
+        ("cross-block", 2, (57, -7, 61, -5) * 2050, (-2, -1, 2, 1) * 2050, 0),
+        ("empty", 2, (), (), 0),
+    ):
+        source = root / f"dc24-{label}.wav"
+        output = source.with_suffix(".out.wav")
+        reference = source.with_suffix(".reference.wav")
+        write_pcm24(source, channels, samples)
+        write_pcm24(reference, channels, expected_samples)
+        original = source.read_bytes()
+        original_peak = json.loads(subprocess.check_output([tool, "--inspect", source, "--include-dc-offset"]))
+        frames = len(samples) // channels
+        measured = json.loads(subprocess.check_output([tool, "--remove-dc-offset", source, output]))
+        assert measured == {
+            "operation": "removeDcOffset", "resultVersion": 1, "sampleRateHz": 48000, "channels": channels,
+            "frames": frames, "sampleBits": 24, "clippedSamples": clipped,
+            "sourceDcOffsetLinear": [level["dcOffsetLinear"] for level in original_peak["levels"]],
+            "outputDcOffsetLinear": [
+                sum(expected_samples[channel::channels]) / (full * frames) if frames else 0
+                for channel in range(channels)
+            ],
+        }
+        assert output.read_bytes() == reference.read_bytes() and source.read_bytes() == original
+        output_bytes = output.read_bytes()
+        refused = subprocess.run([tool, "--json-errors", "--remove-dc-offset", source, output], capture_output=True)
+        assert refused.returncode == 1 and json.loads(refused.stderr)["code"] == "output_open"
+        assert output.read_bytes() == output_bytes
+
+
 def check_pcm24_trim(tool, root):
     descriptor = json.loads(subprocess.check_output([tool, "--describe-trim"]))
     assert descriptor["audio"]["encodings"] == ["pcm-s16le", "pcm-s24le"]
@@ -2245,6 +2280,7 @@ if __name__ == "__main__":
         check_window_pcm16_limits(sys.argv[1], root)
         check_channel_window_peak_frames(sys.argv[1], root)
         check_dc_removal(sys.argv[1], root)
+        check_pcm24_dc_removal(sys.argv[1], root)
         check_trim(sys.argv[1], root)
         check_pcm24_trim(sys.argv[1], root)
         check_channel_selection(sys.argv[1], root)
