@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WindowsとmacOSのCIで単体ZIPからWAV合成を検証する
+
+developの0b07f9d5から、WindowsとmacOSにも単体ソースZIPを展開し、インストールしたC ABIでWAV合成を検証するジョブを追加した。Windowsの手元環境ではClang 23.1.6とMinGW向けDLL名を使い、ワークフローと同じ工程で8件が通過した。GitHub Actionsの47479999418では既存Ubuntuの単体ZIP・WAV・MCPジョブの成功を確認した。追加したホスト側MSVC・macOSは結果待ち。別のWindows CLAP検証では `windows.h` を含む参照ホストの `std::min` 3箇所でコンパイルに失敗している。正式リリースは保留。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47479999418/job/145548411275)
+
+次は `sdk/portable-dsp/examples/clap/host_test.cpp` のWindowsビルドを修正し、GitHub ActionsのWAVとCLAPの結果を確認する。
+
 ## WAV合成のイベント領域をブロック単位で確保する
 
 developのdd5d55d7から、独立Portable DSPのWAVレンダラーが発音イベントの最も多いブロックに合わせてネイティブ領域を確保するようにした。Windowsで、分散した1,024イベントが4,096バイトでは旧実装で拒否されることを再現した。修正後は16と64フレームの処理単位で期待どおりのPCMが一致し、同じイベントを1ブロックに詰めると出力を作らず拒否した。WAVテスト8件とローカルMCPの回帰試験が通過した。2種類の試聴WAVも4,096バイトで以前と同じSHA-256になった。他のOSと実DAWは未検証。正式リリースは保留。 [独立DSPのWAV合成手順](read/ja/sdk/portable-dsp/README.md#render-sine-voice-pool-wav)

@@ -139,6 +139,45 @@ jobs:
           "$work/mcp/bin/python" -B "$work/c-consumer/test_portable_dsp_delay_wav_mcp.py" \
             "$work/c-abi-install/lib/libportable_dsp_c.so" "$work/consumer/wav_gain_mcp.py" "$work/consumer-build/portable_dsp_wav_gain"
 
+  portable-dsp-wav:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2022
+            library: bin/portable_dsp_c.dll
+          - os: macos-15
+            library: lib/libportable_dsp_c.dylib
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Render WAV through the installed standalone C ABI
+        shell: pwsh
+        env:
+          PORTABLE_DSP_LIBRARY: ${{ matrix.library }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $work = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'portable-dsp-wav')
+          $stage = python tools/package_source.py --portable-dsp
+          $archive = Get-ChildItem -LiteralPath $stage -Filter 'Portable-DSP-source-*.zip'
+          python -m zipfile -e $archive.FullName $work.FullName
+          $source = Join-Path $work $archive.BaseName
+          $build = Join-Path $work 'build'
+          $install = Join-Path $work 'install'
+          cmake -S $source -B $build -DCMAKE_BUILD_TYPE=Release -DPORTABLE_DSP_BUILD_C_API=ON
+          cmake --build $build --config Release
+          cmake --install $build --config Release --prefix $install
+          $library = Join-Path $install $env:PORTABLE_DSP_LIBRARY
+          $test = Join-Path $source 'examples/c-api/test_portable_dsp_sine_voice_wav.py'
+          python -B $test $library
+
   distribution:
     strategy:
       fail-fast: false
