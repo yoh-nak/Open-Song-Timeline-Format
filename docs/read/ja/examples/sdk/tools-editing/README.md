@@ -91,6 +91,8 @@ ApplyとUndoは通常の結果を返す前に確定したゲインを公開し�
 
 Project Syncの公開が保留されている間に、確定した要求と同じID・バイト列を再送すると、適用済みの結果と `sync: pending` が返ります。再書き込みは発生しません。新しい編集の確定とUndoの確定は公開を待ちます。公開後は同じ確定結果を保留表示なしで取得できます。
 
+Pythonの参照実装 `ReferenceParameterClient` は、クライアントをホストが許可した範囲に紐付けます。`list_instances()` と `read_catalog(instance_id)` で操作対象を調べます。`preview_change(instance_id, proposal)` が検査した提案バイト列を、`apply_change(instance_id, proposal)` はホスト側の確認処理に渡します。確認を断ると `confirmation-declined` が返ります。承認後もホストが権限と提案を再検査します。`undo_change(instance_id)` もホストに確認を求め、確認対象のプロジェクト改訂を前提にします。確認中に別の編集が確定すると、そのUndoは `stale` になります。`close()` でこのクライアントの権限を終了します。`--clap` の再現試験は、両形式の実プラグインでこのローカル操作を確認します。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する

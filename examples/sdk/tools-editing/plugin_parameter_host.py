@@ -431,11 +431,57 @@ class ReferencePluginSession:
                 source, confirmed, request_id=request_id, caller_scope=scope, before_apply=self._pending_edit,
             ))
 
-    def undo(self, instance_id, *, confirmed=False, caller_scope=None):
+    def undo(self, instance_id, *, confirmed=False, caller_scope=None, expected_revision=None):
         with self._state.lock:
             host, scope = self._route(instance_id, caller_scope)
             if host is None:
                 return {"status": "denied"}
+            if expected_revision is not None and expected_revision != self._state.revision:
+                return {"status": "stale"}
             if confirmed is True and (blocked := self._pending_edit()) is not None:
                 return blocked
             return self._dispatch(lambda: host.undo(confirmed, caller_scope=scope))
+
+
+class ReferenceParameterClient:
+    """Bind a local caller to one host grant and a host-owned confirmation prompt."""
+
+    def __init__(self, session, allows_instance, allows_parameter, confirm):
+        self._session = session
+        self._confirm = confirm
+        self._scope = session.open_client(allows_instance, allows_parameter)
+
+    def close(self):
+        self._session.close_client(self._scope)
+
+    def list_instances(self):
+        return self._session.list_instances(caller_scope=self._scope)
+
+    def read_catalog(self, instance_id):
+        return self._session.catalog(instance_id, caller_scope=self._scope)
+
+    def preview_change(self, instance_id, source):
+        return self._session.propose(instance_id, source, caller_scope=self._scope)
+
+    def apply_change(self, instance_id, source):
+        if not isinstance(source, (bytes, bytearray)):
+            return {"status": "invalid-proposal"}
+        source = bytes(source)
+        preview = self.preview_change(instance_id, source)
+        if preview["status"] != "checked":
+            return preview
+        if self._confirm("apply", instance_id, source) is not True:
+            return {"status": "confirmation-declined"}
+        return self._session.propose(instance_id, source, confirmed=True, caller_scope=self._scope)
+
+    def undo_change(self, instance_id):
+        catalog = self.read_catalog(instance_id)
+        if catalog is None:
+            return {"status": "denied"}
+        revision = catalog["projectRevision"]
+        preview = self._session.undo(instance_id, caller_scope=self._scope, expected_revision=revision)
+        if preview["status"] != "checked":
+            return preview
+        if self._confirm("undo", instance_id, preview) is not True:
+            return {"status": "confirmation-declined"}
+        return self._session.undo(instance_id, confirmed=True, caller_scope=self._scope, expected_revision=revision)

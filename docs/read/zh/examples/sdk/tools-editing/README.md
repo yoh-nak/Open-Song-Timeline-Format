@@ -91,6 +91,8 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 Project Sync 发布尚未完成时，用相同 ID 和字节重发已确认请求，会返回已提交结果及 `sync: pending`，不会再次写入。新的确认编辑和确认 Undo 要等待发布。发布后可获得同一回执，不再带等待标记。
 
+Python 参考实现 `ReferenceParameterClient` 将客户端绑定到宿主授权的范围。使用 `list_instances()` 和 `read_catalog(instance_id)` 发现控件。`preview_change(instance_id, proposal)` 检查的提案字节与 `apply_change(instance_id, proposal)` 提交给宿主确认回调的字节相同。拒绝确认时返回 `confirmation-declined`。批准后，宿主重新核对授权和提案。`undo_change(instance_id)` 也请求宿主确认，并要求项目修订仍与确认时一致。若确认窗口打开期间另一项编辑提交，撤销返回 `stale`。`close()` 撤销该客户端的访问权限。`--clap` 测试使用两种格式的原生模块检查这个本地接口。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知

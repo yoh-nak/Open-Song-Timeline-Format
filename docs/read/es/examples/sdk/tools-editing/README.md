@@ -91,6 +91,8 @@ Si el cliente se desconecta durante una lectura nativa, la referencia descarta l
 
 Con una publicación pendiente de Project Sync, repetir el mismo ID y los mismos bytes confirmados devuelve el resultado aplicado con `sync: pending`, sin una segunda escritura. Los cambios nuevos y Undo confirmado esperan la publicación. Tras publicar, el mismo recibo vuelve sin el indicador de espera.
 
+La referencia Python `ReferenceParameterClient` vincula al cliente con el ámbito concedido por el host. `list_instances()` y `read_catalog(instance_id)` descubren los controles. `preview_change(instance_id, proposal)` verifica los mismos bytes de la propuesta que `apply_change(instance_id, proposal)` presenta a la función de confirmación del host. Si se rechaza la confirmación, devuelve `confirmation-declined`. Tras la aprobación, el host vuelve a comprobar su permiso y la propuesta. `undo_change(instance_id)` también pide confirmación al host y exige la revisión de proyecto que se revisó. Si otro cliente confirma una edición mientras se muestra la confirmación, la operación de deshacer devuelve `stale`. `close()` revoca el acceso de ese cliente. La prueba `--clap` verifica esta interfaz local con los módulos nativos de ambos formatos.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

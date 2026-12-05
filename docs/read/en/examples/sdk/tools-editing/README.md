@@ -87,6 +87,8 @@ If a client disconnects during a native read, the reference drops the catalog re
 
 When Project Sync publication is pending, resending the same confirmed request ID and bytes returns the committed result with `sync: pending`. It performs no second write. A new edit or confirmed Undo waits for publication. After publication, the same receipt is returned without the pending marker.
 
+The Python reference `ReferenceParameterClient` binds a client to its host-granted scope. `list_instances()` and `read_catalog(instance_id)` discover controls. `preview_change(instance_id, proposal)` checks the same proposal bytes that `apply_change(instance_id, proposal)` presents to the host's confirmation callback. After a decline the caller gets `confirmation-declined`. The host rechecks its grant and the proposal after approval. `undo_change(instance_id)` also asks the host to confirm and keeps the reviewed project revision as a precondition. A peer commit while the prompt is open makes that Undo `stale`. `close()` revokes this handle. The `--clap` replay checks this local interface with both live fixtures.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ホストが確認する共通のパラメーター操作を試す
+
+developのe6f28d6fから、Python参照ホストに `ReferenceParameterClient` を追加した。VST3とCLAPを同じ列挙・カタログ照会・プレビュー・適用・Undoで操作する。確認はホスト側の処理で行い、承認後に権限と提案を再検査する。Windowsの実プラグイン試験では25%への変更、正確な状態復元、確認の拒否、確認中の切断、並行編集後の古いUndoの拒否を照合した。OSTFP・SQLite・両SDKのProject Syncと実VST3の同期試験も通過した。4言語の再現資料を更新した。独立DAW、外部接続、AU、AAXは未検証。正式リリースは保留。次はこのクライアントから操作結果を安全に再照会できるようにする。 [共通のクライアント操作](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## VST3・CLAPのオートメーションと保存レーンを照合する
 
 developのd360e7aaから、ブロック内の提案、実プラグインの出力、保存レーンの再生とシークの手順を4言語で再生成した。共通提案試験、Windowsの両形式の実プラグイン試験、保存済みOSTFPの試験が通過した。フレーム1と3の変化、隣接ブロックの保持ゲイン、サンプル2へシークしたときの50%の開始値を照合した。編集ガイドの未登録翻訳はゼロで、全31件のコードブロックは原文と一致する。全体の構造検査ではガイド外に230件の既存の指摘が残る。次は参照ホストからクライアントの通信方式に依存しない操作入口を切り出せる範囲を確認する。独立DAW、AU、AAXは未検証。正式リリースは保留。 [オートメーションの再現手順](read/ja/examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)

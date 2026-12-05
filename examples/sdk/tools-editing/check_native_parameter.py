@@ -11,7 +11,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from threading import Barrier, Event, Thread
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "sdk" / "python" / "src"))
@@ -26,7 +26,9 @@ from native_plugin_state_package import (
 from native_parameter_sync import check_parameter_sync
 from native_state_checkpoint import check_checkpoint
 from parameter_attachment import ParameterAttachment, PluginSessionAttachment
-from plugin_parameter_host import OPERATION, TARGET, TYPED_OPERATION, ReferenceParameterHost, ReferencePluginSession
+from plugin_parameter_host import (
+    OPERATION, TARGET, TYPED_OPERATION, ReferenceParameterClient, ReferenceParameterHost, ReferencePluginSession,
+)
 
 
 class NativeGain:
@@ -405,6 +407,69 @@ def run_reference(paths, initial, edited, *, clap=False, seed=False):
         check_caller_scopes(backend)
         return (backend.native_parameter_id, result, NativeState(backend.format, backend.plugin_id, state),
                 NativeState(backend.format, backend.plugin_id, follow_up))
+
+
+def check_confirmed_client(vst_paths, clap_paths):
+    with open_native(vst_paths, clap=False) as vst, open_native(clap_paths, clap=True) as clap:
+        backends = {"vocal": vst, "bass": clap}
+        session = ReferencePluginSession("mix", backends, lambda _: True, lambda *_: True)
+        original = {key: backend.capture_state() for key, backend in backends.items()}
+        confirm = Mock()
+        client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, confirm)
+        reader = ReferenceParameterClient(session, lambda key: key == "vocal",
+                                          lambda _key, access, _parameter: access == "read", confirm)
+        require([item["instanceId"] for item in client.list_instances()] == ["vocal", "bass"]
+                and reader.read_catalog("bass") is None, "the bound client escaped its discovery grant")
+        for key, backend in backends.items():
+            proposal = make_typed_request(client.read_catalog(key), 25)
+            require(client.preview_change(key, proposal) == {"status": "checked"}
+                    and backend.capture_state() == original[key], "client preview mutated the device")
+            confirm.return_value = False
+            require(client.apply_change(key, proposal) == {"status": "confirmation-declined"}
+                    and backend.capture_state() == original[key], "declined host prompt reached the processor")
+            confirm.return_value = True
+            require(client.apply_change(key, proposal)["status"] == "applied"
+                    and client.read_catalog(key)["parameters"][0]["value"] == 25,
+                    "confirmed client change did not reach the processor")
+            require(client.undo_change(key)["status"] == "applied" and backend.capture_state() == original[key],
+                    "confirmed client Undo did not restore native bytes")
+
+        proposal = make_typed_request(client.read_catalog("vocal"), 25)
+        confirm.reset_mock()
+        require(reader.apply_change("vocal", proposal) == {"status": "denied"}
+                and reader.apply_change("bass", proposal) == {"status": "denied"},
+                "a caller escaped its parameter or instance grant")
+        confirm.assert_not_called()
+        require(client.apply_change("vocal", proposal)["status"] == "applied", "Undo conflict setup failed")
+
+        def intervene(action, instance_id, details):
+            require((action, instance_id, details["before"]) == ("undo", "vocal", 25),
+                    "the host reviewed a different Undo")
+            other = make_typed_request(session.catalog("bass"), 25)
+            require(session.propose("bass", other, confirmed=True)["status"] == "applied", "peer write failed")
+            return True
+
+        confirm.side_effect = intervene
+        require(client.undo_change("vocal") == {"status": "stale"}
+                and client.read_catalog("vocal")["parameters"][0]["value"] == 25,
+                "the client applied an Undo after the reviewed revision changed")
+
+        mutable = bytearray(make_typed_request(client.read_catalog("vocal"), 50))
+        approved = bytes(mutable)
+
+        def disconnect(action, instance_id, reviewed):
+            require((action, instance_id, reviewed) == ("apply", "vocal", approved),
+                    "the confirmation did not receive the immutable proposal")
+            mutable.clear()
+            client.close()
+            return True
+
+        confirm.side_effect = disconnect
+        require(client.apply_change("vocal", mutable) == {"status": "denied"}
+                and client.list_instances() == [] and vst.applications[-1] == 25,
+                "a disconnected client still applied the confirmed edit")
+        reader.close()
+    print("One host-confirmed client applied and undid both formats; stale Undo and revoked clients were refused.")
 
 
 def check_multi_plugin_session(vst_paths, clap_paths):
@@ -1049,6 +1114,7 @@ def main():
     vst_id, vst, vst_state, replacement = run_reference(vst_paths, 37.5, 25, seed=True)
     clap_id, clap, clap_state, changed_clap = run_reference(clap_paths, 37.5, 25, clap=True, seed=True)
     require(vst == clap, "VST3 and CLAP requests or receipts differ")
+    check_confirmed_client(vst_paths, clap_paths)
     check_multi_plugin_session(vst_paths, clap_paths)
     print(f"VST3 (native ID {vst_id}) and CLAP (native ID {clap_id}) matched requests and receipts.")
     print("Audio gain: 37.5 -> 25 -> 37.5; stale Undo preserved 50 in both.")
