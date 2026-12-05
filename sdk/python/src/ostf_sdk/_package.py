@@ -40,6 +40,7 @@ from ._tool_velocity import (
 )
 from ._tool_scale import write_draft_core_scale_additions
 from ._tool_note_split import write_draft_core_note_splits
+from ._music_generation import HarmonyCandidate, HarmonyGenerationRequest, materialize_harmony_candidate
 
 _DRAFT_COMPANION_VERSIONS = {"productionSession": "0.8.0-draft.1", "expression": "1.1.0-draft.1", "dsp": "1.1.0-draft.1"}
 _DRAFT_AUTHORED_DSP_EXAMPLE = "OSTF-Authored-DSP-Example"
@@ -5757,6 +5758,20 @@ def write_ostfp_note_splits(
                                          replace_score=replace_score, edit_kind="split", candidate=candidate)
     inspect = inspect_native_ostfp_candidate if candidate else inspect_ostfp
     inspect(output.copy_bytes(), limits)
+    return output
+
+
+def materialize_ostfp_harmony_candidate(
+    source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits,
+    request: HarmonyGenerationRequest, candidate: HarmonyCandidate,
+) -> ByteSequence:
+    """Return a new OSTFP 2.0 after checking the Harmony candidate and archive identity."""
+    def replace_score(score, _identity, _value, max_bytes):
+        return materialize_harmony_candidate(score, request, candidate, max_bytes).output
+
+    output = _replace_ostfp_score_string(source, expected, "", limits, allow_assets=True,
+                                         replace_score=replace_score, edit_kind="harmony", candidate=True)
+    inspect_native_ostfp_candidate(output.copy_bytes(), limits)
     return output
 
 

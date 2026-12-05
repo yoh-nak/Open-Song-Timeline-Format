@@ -71,7 +71,7 @@ pub struct ByteSequence(Vec<u8>)
 
 **この型を使う操作 / Used by** [elapsed_sample_frames](score.md#elapsed_sample_frames) · [inspect_score_overview](score.md#inspect_score_overview) · [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route) · [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
 
-[宣言 / Source](../../../sdk/rust/src/lib.rs#L71) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#byte-and-identity-apis)
+[宣言 / Source](../../../sdk/rust/src/lib.rs#L71) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 ## sha256
 

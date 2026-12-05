@@ -36,6 +36,7 @@
 | [inspect_ostfp_production_host_extension](#inspect_ostfp_production_host_extension) | 将制作会话的宿主扩展交给兼容的适配器。 | 定位扩展数据及所属文档，由适配器解释其内部格式。 |
 | [inspect_ostfp_velocity_edit_scope](#inspect_ostfp_velocity_edit_scope) | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 |
 | [inspect_supplied_ostfp_external_asset](#inspect_supplied_ostfp_external_asset) | 检查另行取得的声音素材是否为项目要求的文件。 | 将宿主已取得的字节与声明比对，由调用方控制外部获取。 |
+| [materialize_ostfp_harmony_candidate](#materialize_ostfp_harmony_candidate) | 我想把和弦候选应用到现有 OSTFP 的副本 | 核对 OSTFP 和 Core 的身份，并返回更新了制作文档引用和清单哈希的字节。 |
 | [open_project](#open_project) | 打开乐谱或工程并保留其原始字节。 | 从字节判定版本和格式。独立文件可访问乐谱；包句柄可访问内嵌乐谱与素材。 |
 | [OstfpAudioCropCheck](#ostfpaudiocropcheck) | 检查已采纳 take 的裁切、增益和淡入淡出是否偏移。 | 借助候选区域与输出区域的比对状态、ID 和预期帧范围定位原因。 |
 | [OstfpAudioSelectionDiagnostic](#ostfpaudioselectiondiagnostic) | 检查已采纳 take 的裁切、增益和淡入淡出是否偏移。 | 借助候选区域与输出区域的比对状态、ID 和预期帧范围定位原因。 |
@@ -658,6 +659,28 @@ inspect_supplied_ostfp_external_asset(project: OstfpInspection, asset_id: str, s
 **返回值** `dict[str, object]`
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_ostfp_host_inventory.py#L46) · [操作约定](../../API_REFERENCE.md#ostfp-host-inventory)
+
+## materialize_ostfp_harmony_candidate
+
+[EN](../../../../en/sdk/reference/python/archive.md#materialize_ostfp_harmony_candidate) · [JA](../../../../ja/sdk/reference/python/archive.md#materialize_ostfp_harmony_candidate) · [ES](../../../../es/sdk/reference/python/archive.md#materialize_ostfp_harmony_candidate)
+
+**使用场景**　我想把和弦候选应用到现有 OSTFP 的副本。
+
+**可以获得什么**　核对 OSTFP 和 Core 的身份，并返回更新了制作文档引用和清单哈希的字节。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+核对和声候选与原 ZIP 的身份，并返回新的 OSTFP 2.0。
+
+~~~python
+materialize_ostfp_harmony_candidate(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, request: HarmonyGenerationRequest, candidate: HarmonyCandidate) -> ByteSequence
+~~~
+
+**调用方式** `materialize_ostfp_harmony_candidate(source, expected, limits, request, candidate)`
+
+**返回值** `ByteSequence`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5764) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.py#L18)
 
 ## open_project
 
@@ -2500,7 +2523,7 @@ remove_ostfp_score_subtitle(source: bytes | bytearray, expected: ArtifactIdentit
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5640) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5641) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## replace_candidate_package_title_and_reissue_evidence
 
@@ -2520,7 +2543,7 @@ replace_candidate_package_title_and_reissue_evidence(source: bytes | bytearray, 
 
 **调用方式** `replace_candidate_package_title_and_reissue_evidence(source, limits, title, new_ids, max_document_bytes)`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3460) · [操作约定](../../API_REFERENCE.md#candidate-ostfp-manifest-title-and-evidence)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3461) · [操作约定](../../API_REFERENCE.md#candidate-ostfp-manifest-title-and-evidence)
 
 ## replace_candidate_production_host_extension
 
@@ -2714,7 +2737,7 @@ set_draft_score_subtitle_and_reissue_evidence(source: bytes | bytearray, limits:
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3479) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3480) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
 
 ## transfer_reviewed_production_host_extension
 

@@ -31,6 +31,7 @@
 | [inspectOstfpProductionHostExtension](#inspectostfpproductionhostextension) | 将制作会话的宿主扩展交给兼容的适配器。 | 定位扩展数据及所属文档，由适配器解释其内部格式。 |
 | [inspectOstfpVelocityEditScope](#inspectostfpvelocityeditscope) | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 |
 | [inspectSuppliedOstfpExternalAsset](#inspectsuppliedostfpexternalasset) | 检查另行取得的声音素材是否为项目要求的文件。 | 将宿主已取得的字节与声明比对，由调用方控制外部获取。 |
+| [materializeOstfpHarmonyCandidate](#materializeostfpharmonycandidate) | 我想把和弦候选应用到现有 OSTFP 的副本 | 核对 OSTFP 和 Core 的身份，并返回更新了制作文档引用和清单哈希的字节。 |
 | [openProject](#openproject) | 打开乐谱或工程并保留其原始字节。 | 从字节判定版本和格式。独立文件可访问乐谱；包句柄可访问内嵌乐谱与素材。 |
 | [OstfpVelocityEditReviewError](#ostfpvelocityeditreviewerror) | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 |
 | [packageScore](#packagescore) | 把手头的独立乐谱以项目形式交付。 | 得到保留乐谱原件并已创建 Manifest、重新读取核对的 OSTFP。 |
@@ -432,6 +433,26 @@ await inspectSuppliedOstfpExternalAsset(project, assetId, source, maxByteLength)
 
 [声明](../../../../../../sdk/typescript/src/ostfp-host-inventory.ts#L41) · [操作约定](../../API_REFERENCE.md#ostfp-host-inventory) · [调用示例](../../../../../../examples/sdk/check_host_external_asset.mjs#L24)
 
+## materializeOstfpHarmonyCandidate
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#materializeostfpharmonycandidate) · [JA](../../../../ja/sdk/reference/javascript/archive.md#materializeostfpharmonycandidate) · [ES](../../../../es/sdk/reference/javascript/archive.md#materializeostfpharmonycandidate)
+
+**使用场景**　我想把和弦候选应用到现有 OSTFP 的副本。
+
+**可以获得什么**　核对 OSTFP 和 Core 的身份，并返回更新了制作文档引用和清单哈希的字节。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core) · [OSTFP](../../../../../OVERVIEW.zh.md#project)
+
+核对和声候选与原 ZIP 的身份，并返回新的 OSTFP 2.0。
+
+~~~js
+await materializeOstfpHarmonyCandidate(source, expected, limits, request, candidate)
+~~~
+
+**返回值** `Promise<ByteSequence>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L5209) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.mjs#L14)
+
 ## openProject
 
 [EN](../../../../en/sdk/reference/javascript/archive.md#openproject) · [JA](../../../../ja/sdk/reference/javascript/archive.md#openproject) · [ES](../../../../es/sdk/reference/javascript/archive.md#openproject)
@@ -712,7 +733,7 @@ await replaceDraftPackageTitleAndReissueEvidence(source, limits, title, newIds, 
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3108) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3643)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3109) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3643)
 
 ## replaceDraftScoreTitleAndReissueEvidence
 

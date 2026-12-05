@@ -47,7 +47,7 @@ ByteSequence
 
 **Used by** [addCandidateProductionHostExtension](archive.md#addcandidateproductionhostextension) · [addCoreSubtitle](score.md#addcoresubtitle) · [addOstfpScoreSubtitle](archive.md#addostfpscoresubtitle) · [appendCandidateHistorySnapshot](migrate.md#appendcandidatehistorysnapshot) · [appendCandidateHistorySnapshotAndReissueEvidence](archive.md#appendcandidatehistorysnapshotandreissueevidence)
 
-[Declaration](../../../../../../sdk/typescript/src/index.ts#L38) · [Operation contract](../../API_REFERENCE.md#byte-and-identity-apis)
+[Declaration](../../../../../../sdk/typescript/src/index.ts#L39) · [Operation contract](../../API_REFERENCE.md#byte-and-identity-apis)
 
 ## identifyBytes
 
@@ -67,7 +67,7 @@ await identifyBytes(source, maxByteLength)
 
 **Returns** `Promise<Readonly<ArtifactIdentity>>`
 
-[Declaration](../../../../../../sdk/typescript/src/index.ts#L116) · [Operation contract](../../API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [Usage example](../../../../../../examples/sdk/workshop/check-recording.mjs#L22)
+[Declaration](../../../../../../sdk/typescript/src/index.ts#L117) · [Operation contract](../../API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [Usage example](../../../../../../examples/sdk/workshop/check-recording.mjs#L22)
 
 ## SDK_VERSION
 

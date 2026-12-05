@@ -62,6 +62,18 @@ En la ruta de recuperación del proveedor, identifica al solicitante a partir de
 
 [JavaScript](../../../../examples/sdk/offline-harmony.mjs) · [Python](../../../../examples/sdk/offline-harmony.py)
 
+Para aplicar un candidato revisado a un OSTFP 2.0 existente con Core 6.0, pasa el ZIP original, su SHA-256 y tamaño, la solicitud, el candidato y los límites a `materializeOstfpHarmonyCandidate` o `materialize_ostfp_harmony_candidate`. El SDK comprueba la identidad del ZIP y del Core. Actualiza la referencia al Core en la sesión de producción compatible y los hashes del Core y del documento de producción en el manifiesto. Los adjuntos vinculados conservan sus bytes. Una entrada obsoleta devuelve `SDK.STALE_ARTIFACT`. Un Audio Model activo u otro documento que requiera revisión devuelve `SDK.UNSUPPORTED_FORMAT`. El anfitrión puede revisar el `ByteSequence` resultante antes de guardarlo.
+
+```mermaid
+flowchart LR
+    ZIP["SHA-256 y tamaño del OSTFP original"] --> Score["Actualizar harmony.chords"]
+    Candidate["Candidato con identidad del Core de origen"] --> Score
+    Score --> Pins["Actualizar hashes de producción y del manifiesto"]
+    Pins --> New["Bytes del OSTFP nuevo · mismos adjuntos"]
+```
+
+Ejecuta cualquiera de los ejemplos con `--existing-project` para usar el [proyecto con enrutamiento](../../../../examples/sdk/harmony-routing.ostfp).
+
 <a id="share-an-external-ostf-session"></a>
 ## Compartir una sesión OSTF externa
 

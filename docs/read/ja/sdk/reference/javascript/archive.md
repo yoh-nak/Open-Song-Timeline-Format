@@ -31,6 +31,7 @@
 | [inspectOstfpProductionHostExtension](#inspectostfpproductionhostextension) | 制作セッションのホスト拡張を扱えるアダプターへ渡したい。 | 対象拡張のデータと所属文書を特定し、汎用SDKで内部形式を解釈せずに引き渡せる。 |
 | [inspectOstfpVelocityEditScope](#inspectostfpvelocityeditscope) | パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい。 | 対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。 |
 | [inspectSuppliedOstfpExternalAsset](#inspectsuppliedostfpexternalasset) | 別途入手した音素材がプロジェクトの求めるファイルか確認したい。 | ホストが取得済みのバイト列を宣言と照合できる。取得元へのアクセスは呼び出し側で制御する。 |
+| [materializeOstfpHarmonyCandidate](#materializeostfpharmonycandidate) | 既存プロジェクトにコード候補を反映した別のOSTFPを作りたい | OSTFPとCore両方の同一性を照合し、対応する制作文書の参照とManifestのハッシュを更新したバイト列を受け取る。 |
 | [openProject](#openproject) | 利用者が選んだ.ostfまたは.ostfpを編集画面に開きたい | バイト列から版と形式を判別して、単体ならScore、パッケージなら内包Scoreと素材を参照できるハンドルを返す。 |
 | [OstfpVelocityEditReviewError](#ostfpvelocityeditreviewerror) | パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい。 | 対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。 |
 | [packageScore](#packagescore) | 手元の単体譜面をプロジェクト形式で渡したい。 | 譜面の原本をそのまま収め、Manifestを作って読み直したOSTFPが得られる。 |
@@ -432,6 +433,26 @@ await inspectSuppliedOstfpExternalAsset(project, assetId, source, maxByteLength)
 
 [宣言](../../../../../../sdk/typescript/src/ostfp-host-inventory.ts#L41) · [操作の契約](../../API_REFERENCE.md#ostfp-host-inventory) · [実際の呼び出し](../../../../../../examples/sdk/check_host_external_asset.mjs#L24)
 
+## materializeOstfpHarmonyCandidate
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#materializeostfpharmonycandidate) · [ES](../../../../es/sdk/reference/javascript/archive.md#materializeostfpharmonycandidate) · [ZH](../../../../zh/sdk/reference/javascript/archive.md#materializeostfpharmonycandidate)
+
+**使う場面**　既存プロジェクトにコード候補を反映した別のOSTFPを作りたい。
+
+**得られるもの**　OSTFPとCore両方の同一性を照合し、対応する制作文書の参照とManifestのハッシュを更新したバイト列を受け取る。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core) · [OSTFP](../../../../../OVERVIEW.ja.md#project)
+
+和声候補と元のZIPの同一性を照合し、新しいOSTFP 2.0を返します。
+
+~~~js
+await materializeOstfpHarmonyCandidate(source, expected, limits, request, candidate)
+~~~
+
+**戻り値** `Promise<ByteSequence>`
+
+[宣言](../../../../../../sdk/typescript/src/package.ts#L5209) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/offline-harmony.mjs#L14)
+
 ## openProject
 
 [EN](../../../../en/sdk/reference/javascript/archive.md#openproject) · [ES](../../../../es/sdk/reference/javascript/archive.md#openproject) · [ZH](../../../../zh/sdk/reference/javascript/archive.md#openproject)
@@ -712,7 +733,7 @@ await replaceDraftPackageTitleAndReissueEvidence(source, limits, title, newIds, 
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/package.ts#L3108) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3643)
+[宣言](../../../../../../sdk/typescript/src/package.ts#L3109) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3643)
 
 ## replaceDraftScoreTitleAndReissueEvidence
 

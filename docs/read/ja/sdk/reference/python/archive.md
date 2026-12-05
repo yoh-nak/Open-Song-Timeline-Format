@@ -36,6 +36,7 @@
 | [inspect_ostfp_production_host_extension](#inspect_ostfp_production_host_extension) | 制作セッションのホスト拡張を扱えるアダプターへ渡したい。 | 対象拡張のデータと所属文書を特定し、汎用SDKで内部形式を解釈せずに引き渡せる。 |
 | [inspect_ostfp_velocity_edit_scope](#inspect_ostfp_velocity_edit_scope) | パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい。 | 対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。 |
 | [inspect_supplied_ostfp_external_asset](#inspect_supplied_ostfp_external_asset) | 別途入手した音素材がプロジェクトの求めるファイルか確認したい。 | ホストが取得済みのバイト列を宣言と照合できる。取得元へのアクセスは呼び出し側で制御する。 |
+| [materialize_ostfp_harmony_candidate](#materialize_ostfp_harmony_candidate) | 既存プロジェクトにコード候補を反映した別のOSTFPを作りたい | OSTFPとCore両方の同一性を照合し、対応する制作文書の参照とManifestのハッシュを更新したバイト列を受け取る。 |
 | [open_project](#open_project) | 利用者が選んだ.ostfまたは.ostfpを編集画面に開きたい | バイト列から版と形式を判別して、単体ならScore、パッケージなら内包Scoreと素材を参照できるハンドルを返す。 |
 | [OstfpAudioCropCheck](#ostfpaudiocropcheck) | 採用したテイクの切り出し位置・ゲイン・フェードにずれがないか点検したい。 | 候補リージョンと出力リージョンの比較状態、対象IDや理想のフレーム範囲を手掛かりに原因を調べられる。 |
 | [OstfpAudioSelectionDiagnostic](#ostfpaudioselectiondiagnostic) | 採用したテイクの切り出し位置・ゲイン・フェードにずれがないか点検したい。 | 候補リージョンと出力リージョンの比較状態、対象IDや理想のフレーム範囲を手掛かりに原因を調べられる。 |
@@ -658,6 +659,28 @@ inspect_supplied_ostfp_external_asset(project: OstfpInspection, asset_id: str, s
 **戻り値** `dict[str, object]`
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_ostfp_host_inventory.py#L46) · [操作の契約](../../API_REFERENCE.md#ostfp-host-inventory)
+
+## materialize_ostfp_harmony_candidate
+
+[EN](../../../../en/sdk/reference/python/archive.md#materialize_ostfp_harmony_candidate) · [ES](../../../../es/sdk/reference/python/archive.md#materialize_ostfp_harmony_candidate) · [ZH](../../../../zh/sdk/reference/python/archive.md#materialize_ostfp_harmony_candidate)
+
+**使う場面**　既存プロジェクトにコード候補を反映した別のOSTFPを作りたい。
+
+**得られるもの**　OSTFPとCore両方の同一性を照合し、対応する制作文書の参照とManifestのハッシュを更新したバイト列を受け取る。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core) · [OSTFP](../../../../../OVERVIEW.ja.md#project)
+
+和声候補と元のZIPの同一性を照合し、新しいOSTFP 2.0を返します。
+
+~~~python
+materialize_ostfp_harmony_candidate(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, request: HarmonyGenerationRequest, candidate: HarmonyCandidate) -> ByteSequence
+~~~
+
+**呼び出し方** `materialize_ostfp_harmony_candidate(source, expected, limits, request, candidate)`
+
+**戻り値** `ByteSequence`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5764) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/offline-harmony.py#L18)
 
 ## open_project
 
@@ -2500,7 +2523,7 @@ remove_ostfp_score_subtitle(source: bytes | bytearray, expected: ArtifactIdentit
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5640) · [操作の契約](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5641) · [操作の契約](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## replace_candidate_package_title_and_reissue_evidence
 
@@ -2520,7 +2543,7 @@ replace_candidate_package_title_and_reissue_evidence(source: bytes | bytearray, 
 
 **呼び出し方** `replace_candidate_package_title_and_reissue_evidence(source, limits, title, new_ids, max_document_bytes)`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3460) · [操作の契約](../../API_REFERENCE.md#candidate-ostfp-manifest-title-and-evidence)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3461) · [操作の契約](../../API_REFERENCE.md#candidate-ostfp-manifest-title-and-evidence)
 
 ## replace_candidate_production_host_extension
 
@@ -2714,7 +2737,7 @@ set_draft_score_subtitle_and_reissue_evidence(source: bytes | bytearray, limits:
 
 **戻り値** `dict[str, object]`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3479) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3480) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
 
 ## transfer_reviewed_production_host_extension
 

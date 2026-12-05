@@ -1,5 +1,8 @@
 {
   "score": "examples/sdk/empty-score.ostf",
+  "project": "examples/sdk/harmony-routing.ostfp",
+  "companionReviewProject": "sdk/fixtures/harmony-companion-review.ostfp",
+  "materializedProject": {"byteLength": 3138, "sha256": "a54de399bc5eb1603ea936c4c527345e3a9dac0d5c73c28793e36d564f5dcf7f"},
   "offline": {
     "request": {"id": "cadence", "startTick": 0, "key": "C"},
     "labels": ["C", "F", "G", "C"],

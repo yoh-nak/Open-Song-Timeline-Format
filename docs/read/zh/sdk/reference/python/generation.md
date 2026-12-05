@@ -915,7 +915,7 @@ generate_harmony(source: bytes, request: HarmonyGenerationRequest, max_byte_leng
 
 **返回值** `HarmonyCandidate`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L197) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.py#L12)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L197) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.py#L17)
 
 ## GenerationCancellationReply
 
@@ -2085,7 +2085,7 @@ materialize_harmony_candidate(source: bytes, request: HarmonyGenerationRequest, 
 
 **返回值** `HarmonyCoreOutput`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L206) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.py#L13)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L206) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.py#L21)
 
 ## MusicalSnapshotProjection
 

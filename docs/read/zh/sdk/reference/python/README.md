@@ -155,6 +155,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [LiteExpansion](migrate.md#liteexpansion) | 在读取 Core 的应用中使用精简和弦谱或旋律。 | 得到将小节与和弦展开为 tick 区间的 Core 乐谱。字节输入接口还保留原始 Lite 数据。 |
 | [LiteOmittedSongField](migrate.md#liteomittedsongfield) | 以 Lite 交换时允许省略部分歌曲信息。 | 可显式允许投影时省略特定 Song 字段。需完整往返时选择严格转换。 |
 | [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) | 对照基础乐曲核验候选，创建供审核的 Core | 验证范围、候选和原始字节，得到仅扩展和弦数组的新 Core。 |
+| [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | 我想把和弦候选应用到现有 OSTFP 的副本 | 核对 OSTFP 和 Core 的身份，并返回更新了制作文档引用和清单哈希的字节。 |
 | [migrate_core_to_native_draft](migrate.md#migrate_core_to_native_draft) | 将独立 5.4 乐谱迁移到受支持的 6.0 草案格式。 | 识别并保留迁移后的 Core 和原始 5.4 资料。 |
 | [migrate_core_with_supplied_resources](migrate.md#migrate_core_with_supplied_resources) | 连同本地录音迁移旧歌曲文件 | 按 ID 核对所有素材，获得保留原相对 URI 的歌曲文件和已核对的素材。 |
 | [migrate_draft_core_to_candidate](migrate.md#migrate_draft_core_to_candidate) | 将草案格式的乐谱或项目包迁移到后续候选格式。 | 在支持范围内得到候选格式的输出。未修改的包成员保留原始字节。 |
@@ -316,6 +317,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [make_full_project_inventory](exchange.md#make_full_project_inventory) | 传输前列出交付整个项目所需的文件。 | 创建全包清单，与接收端已持有的内容比对。 |
 | [make_musical_snapshot_inventory](exchange.md#make_musical_snapshot_inventory) | 共享供生成或协作使用的音乐快照组成。 | 为目标范围准备传输清单，区分音乐快照与整个项目。 |
 | [matches_migration_history_member](migrate.md#matches_migration_history_member) | 核对提取的历史文件是否就是记录的原件。 | 比较声明标识与实际字节，判断是否一致。 |
+| [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | 我想把和弦候选应用到现有 OSTFP 的副本 | 核对 OSTFP 和 Core 的身份，并返回更新了制作文档引用和清单哈希的字节。 |
 | [migrate_draft_ostfp_to_candidate](migrate.md#migrate_draft_ostfp_to_candidate) | 将草案格式的乐谱或项目包迁移到后续候选格式。 | 在支持范围内得到候选格式的输出。未修改的包成员保留原始字节。 |
 | [migrate_ostfp_to_native_draft](migrate.md#migrate_ostfp_to_native_draft) | 从 5.4 项目创建草案格式的包。 | 取得迁移至受支持版本的 ZIP，且之后可追踪迁移来源。 |
 | [MigratedGenerationContext](migrate.md#migratedgenerationcontext) | 将迁移后的歌曲用作新生成请求的输入。 | 创建已同旧快照核对的新 Context。 |
@@ -699,6 +701,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [inspect_generation_submit_binding](generation.md#inspect_generation_submit_binding) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
 | [inspect_migrated_generation_lineage](migrate.md#inspect_migrated_generation_lineage) | 追溯当前生成 Context 源自哪个请求和候选。 | 将选中的历史候选与新 Context 的依据关联起来。 |
 | [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) | 对照基础乐曲核验候选，创建供审核的 Core | 验证范围、候选和原始字节，得到仅扩展和弦数组的新 Core。 |
+| [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | 我想把和弦候选应用到现有 OSTFP 的副本 | 核对 OSTFP 和 Core 的身份，并返回更新了制作文档引用和清单哈希的字节。 |
 | [MigratedGenerationContext](migrate.md#migratedgenerationcontext) | 将迁移后的歌曲用作新生成请求的输入。 | 创建已同旧快照核对的新 Context。 |
 | [MigratedGenerationRequest](migrate.md#migratedgenerationrequest) | 为迁移后的 Context 签发生成请求。 | 分别保留新 Request 及其与旧请求的谱系关联。 |
 | [MusicalSnapshotProjection](generation.md#musicalsnapshotprojection) | 把当前制作状态中的音乐数据交给 AI。 | 取得基于乐谱、有效演奏表情和 DSP 等的快照。若传输整个项目，请使用完整项目清单。 |
@@ -1090,6 +1093,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [make_musical_snapshot_inventory](exchange.md#make_musical_snapshot_inventory) | 共享供生成或协作使用的音乐快照组成。 | 为目标范围准备传输清单，区分音乐快照与整个项目。 |
 | [matches_migration_history_member](migrate.md#matches_migration_history_member) | 核对提取的历史文件是否就是记录的原件。 | 比较声明标识与实际字节，判断是否一致。 |
 | [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) | 对照基础乐曲核验候选，创建供审核的 Core | 验证范围、候选和原始字节，得到仅扩展和弦数组的新 Core。 |
+| [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | 我想把和弦候选应用到现有 OSTFP 的副本 | 核对 OSTFP 和 Core 的身份，并返回更新了制作文档引用和清单哈希的字节。 |
 | [migrate_core_to_native_draft](migrate.md#migrate_core_to_native_draft) | 将独立 5.4 乐谱迁移到受支持的 6.0 草案格式。 | 识别并保留迁移后的 Core 和原始 5.4 资料。 |
 | [migrate_core_with_supplied_resources](migrate.md#migrate_core_with_supplied_resources) | 连同本地录音迁移旧歌曲文件 | 按 ID 核对所有素材，获得保留原相对 URI 的歌曲文件和已核对的素材。 |
 | [migrate_draft_core_to_candidate](migrate.md#migrate_draft_core_to_candidate) | 将草案格式的乐谱或项目包迁移到后续候选格式。 | 在支持范围内得到候选格式的输出。未修改的包成员保留原始字节。 |

@@ -30,6 +30,7 @@ Open packages and resolve resources
 | [inspectOstfpProductionHostExtension](#inspectostfpproductionhostextension) | Pass production host-extension data to a compatible adapter. | Identify the extension payload and its document. The adapter interprets its internal format. |
 | [inspectOstfpVelocityEditScope](#inspectostfpvelocityeditscope) | Identify dependent package documents before changing note velocities. | Read the package identity and see which documents need review and why. |
 | [inspectSuppliedOstfpExternalAsset](#inspectsuppliedostfpexternalasset) | Check whether a separately obtained audio asset is the one a project requires. | Compare bytes already obtained by the host with the declaration. The caller controls retrieval. |
+| [materializeOstfpHarmonyCandidate](#materializeostfpharmonycandidate) | I want to apply a chord candidate to a copy of an existing OSTFP | Check both OSTFP and Core identities and return bytes with updated production references and Manifest hashes. |
 | [openProject](#openproject) | Open a score or project while retaining its original bytes. | Detect format and version from the bytes. Access the standalone score or use a package handle to reach its score and assets. |
 | [OstfpVelocityEditReviewError](#ostfpvelocityeditreviewerror) | Identify dependent package documents before changing note velocities. | Read the package identity and see which documents need review and why. |
 | [packageScore](#packagescore) | Give someone a standalone score as a project. | Get an OSTFP that preserves the original score, adds a Manifest and has been read back. |
@@ -431,6 +432,26 @@ await inspectSuppliedOstfpExternalAsset(project, assetId, source, maxByteLength)
 
 [Declaration](../../../../../../sdk/typescript/src/ostfp-host-inventory.ts#L41) · [Operation contract](../../API_REFERENCE.md#ostfp-host-inventory) · [Usage example](../../../../../../examples/sdk/check_host_external_asset.mjs#L24)
 
+## materializeOstfpHarmonyCandidate
+
+[JA](../../../../ja/sdk/reference/javascript/archive.md#materializeostfpharmonycandidate) · [ES](../../../../es/sdk/reference/javascript/archive.md#materializeostfpharmonycandidate) · [ZH](../../../../zh/sdk/reference/javascript/archive.md#materializeostfpharmonycandidate)
+
+**When to use**　I want to apply a chord candidate to a copy of an existing OSTFP.
+
+**What you get**　Check both OSTFP and Core identities and return bytes with updated production references and Manifest hashes.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Return a new OSTFP 2.0 archive after checking a Harmony candidate and its original archive identity.
+
+~~~js
+await materializeOstfpHarmonyCandidate(source, expected, limits, request, candidate)
+~~~
+
+**Returns** `Promise<ByteSequence>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5209) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/offline-harmony.mjs#L14)
+
 ## openProject
 
 [JA](../../../../ja/sdk/reference/javascript/archive.md#openproject) · [ES](../../../../es/sdk/reference/javascript/archive.md#openproject) · [ZH](../../../../zh/sdk/reference/javascript/archive.md#openproject)
@@ -711,7 +732,7 @@ await replaceDraftPackageTitleAndReissueEvidence(source, limits, title, newIds, 
 
 **Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L3108) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3643)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L3109) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3643)
 
 ## replaceDraftScoreTitleAndReissueEvidence
 

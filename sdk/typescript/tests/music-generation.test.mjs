@@ -5,7 +5,8 @@ import test from "node:test";
 import { pathToFileURL } from "node:url";
 
 const installed = process.env.OSTF_TEST_INSTALLED_NPM;
-const { describeCapabilities, generateHarmony, inspectImplementationProfile, materializeHarmonyCandidate, openProject, packageScore } =
+const { describeCapabilities, generateHarmony, inspectImplementationProfile, materializeHarmonyCandidate,
+  materializeOstfpHarmonyCandidate, openProject, packageScore } =
   await (installed ? import(pathToFileURL(resolve(installed, "dist", "index.js")).href) : import("../dist/index.js"));
 
 const root = new URL("../../../", import.meta.url);
@@ -62,6 +63,44 @@ test("the same harmony verifier accepts an injected provider at a different PPQ"
   assert.deepEqual(candidate.provider, config.provider);
   const applied = await materializeHarmonyCandidate(encode(core), config.request, candidate, cap);
   checkChords(JSON.parse(Buffer.from(applied.output.copyBytes())).harmony.chords, config);
+});
+
+test("apply harmony to an existing project with both input identities pinned", async () => {
+  const archive = await readFile(new URL(fixture.project, root));
+  const reviewed = await readFile(new URL(fixture.companionReviewProject, root));
+  const project = await openProject(archive, limits);
+  const reviewProject = await openProject(reviewed, limits);
+  const identity = await project.original.identify();
+  const {request} = fixture.offline;
+  const candidate = await generateHarmony(project.score.original.copyBytes(), request, cap);
+  const prepared = await materializeOstfpHarmonyCandidate(archive, identity, limits, request, candidate);
+  assert.deepEqual(await prepared.identify(), fixture.materializedProject);
+  const reopened = await openProject(prepared.copyBytes(), limits);
+  assert.deepEqual(reopened.score.original.copyBytes(),
+    (await materializeHarmonyCandidate(source, request, candidate, cap)).output.copyBytes());
+  assert.deepEqual(reopened.memberPaths, project.memberPaths);
+  for (const path of ["mimetype", "settings.txt"]) {
+    assert.deepEqual(reopened.readMember(path).copyBytes(), project.readMember(path).copyBytes());
+  }
+  const readJson = (package_, path) => JSON.parse(Buffer.from(package_.readMember(path).copyBytes()));
+  const scoreSha = (await reopened.score.original.identify()).sha256;
+  const mixPath = "production.json";
+  const expectedMix = readJson(project, mixPath);
+  expectedMix.score.sha256 = scoreSha;
+  assert.deepEqual(readJson(reopened, mixPath), expectedMix);
+  const expectedManifest = readJson(project, "manifest.json");
+  expectedManifest.score.sha256 = scoreSha;
+  expectedManifest.documents[0].sha256 = (await reopened.readMember(mixPath).identify()).sha256;
+  assert.deepEqual(readJson(reopened, "manifest.json"), expectedManifest);
+  await assert.rejects(materializeOstfpHarmonyCandidate(reviewed, identity, limits, request, candidate),
+    codeIs("SDK.STALE_ARTIFACT"));
+  const staleCandidate = await generateHarmony(Buffer.concat([source, Buffer.from(" ")]), request, cap);
+  await assert.rejects(materializeOstfpHarmonyCandidate(archive, identity, limits, request, staleCandidate),
+    codeIs("SDK.STALE_ARTIFACT"));
+  await assert.rejects(materializeOstfpHarmonyCandidate(reviewed, await reviewProject.original.identify(),
+    limits, request, candidate), codeIs("SDK.UNSUPPORTED_FORMAT"));
+  assert.deepEqual(archive, await readFile(new URL(fixture.project, root)));
+  assert.deepEqual(reviewed, await readFile(new URL(fixture.companionReviewProject, root)));
 });
 
 test("harmony rejects stale, conflicting, out-of-scope and malformed candidates", async () => {

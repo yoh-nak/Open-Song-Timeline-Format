@@ -33,6 +33,7 @@ Open packages and resolve resources
 | [inspectOstfpProductionHostExtension](#inspectostfpproductionhostextension) | Pass production host-extension data to a compatible adapter. | Identify the extension payload and its document. The adapter interprets its internal format. |
 | [inspectOstfpVelocityEditScope](#inspectostfpvelocityeditscope) | Identify dependent package documents before changing note velocities. | Read the package identity and see which documents need review and why. |
 | [inspectSuppliedOstfpExternalAsset](#inspectsuppliedostfpexternalasset) | Check whether a separately obtained audio asset is the one a project requires. | Compare bytes already obtained by the host with the declaration. The caller controls retrieval. |
+| [materializeOstfpHarmonyCandidate](#materializeostfpharmonycandidate) | I want to apply a chord candidate to a copy of an existing OSTFP | Check both OSTFP and Core identities and return bytes with updated production references and Manifest hashes. |
 | [openProject](#openproject) | Open a score or project while retaining its original bytes. | Detect format and version from the bytes. Access the standalone score or use a package handle to reach its score and assets. |
 | [OstfpAudioCropCheck](#ostfpaudiocropcheck) | Check the trim, gain and fades of a comped take. | Compare candidate and output regions using their IDs, status and expected frame ranges. |
 | [OstfpAudioSelectionDiagnostic](#ostfpaudioselectiondiagnostic) | Check the trim, gain and fades of a comped take. | Compare candidate and output regions using their IDs, status and expected frame ranges. |
@@ -299,7 +300,7 @@ DraftScoreMetadataEditOptions
 
 **Used by** [replaceDraftScoreTitleAndReissueEvidence](archive.md#replacedraftscoretitleandreissueevidence) · [setDraftScoreSubtitleAndReissueEvidence](archive.md#setdraftscoresubtitleandreissueevidence)
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L3163)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L3164)
 
 ## extractOstfpInterchangeOriginal
 
@@ -587,6 +588,28 @@ inspectSuppliedOstfpExternalAsset(project: OstfpInspection<CoreReadVersion>, ass
 
 [Declaration](../../../../../../sdk/typescript/src/ostfp-host-inventory.ts#L41) · [Operation contract](../../API_REFERENCE.md#ostfp-host-inventory) · [Usage example](../../../../../../examples/sdk/check_host_external_asset.mjs#L24)
 
+## materializeOstfpHarmonyCandidate
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#materializeostfpharmonycandidate) · [ES](../../../../es/sdk/reference/typescript/archive.md#materializeostfpharmonycandidate) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#materializeostfpharmonycandidate)
+
+**When to use**　I want to apply a chord candidate to a copy of an existing OSTFP.
+
+**What you get**　Check both OSTFP and Core identities and return bytes with updated production references and Manifest hashes.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Return a new OSTFP 2.0 archive after checking a Harmony candidate and its original archive identity.
+
+~~~typescript
+materializeOstfpHarmonyCandidate(source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, request: HarmonyGenerationRequest, candidate: HarmonyCandidate): Promise<ByteSequence>
+~~~
+
+**Call** `await materializeOstfpHarmonyCandidate(source, expected, limits, request, candidate)`
+
+**Returns** `Promise<ByteSequence>`
+
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5209) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/offline-harmony.mjs#L14)
+
 ## openProject
 
 [JA](../../../../ja/sdk/reference/typescript/archive.md#openproject) · [ES](../../../../es/sdk/reference/typescript/archive.md#openproject) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#openproject)
@@ -636,7 +659,7 @@ OstfpAudioCropCheck
 | `fadeStatus: "exact" \| "differs" \| "unrepresentable" \| "unresolved"` | — |
 | `idealFrameRange: Readonly<{ start: Readonly<{ numerator: string; denominator: string }>; end: Readonly<{ numerator: string; denominator: string }>; }> \| null` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L235)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L236)
 
 ## OstfpAudioSelectionDiagnostic
 
@@ -664,7 +687,7 @@ OstfpAudioSelectionDiagnostic
 
 **Used by** [validateCandidateAudioTakeGroups](archive.md#validatecandidateaudiotakegroups) · [validateOstfpAudioTakeGroups](archive.md#validateostfpaudiotakegroups)
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L154)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L155)
 
 ## OstfpAudioVisitInspection
 
@@ -689,7 +712,7 @@ OstfpAudioVisitInspection
 | `segments: readonly OstfpAudioVisitSegment[]` | — |
 | `slices: readonly OstfpAudioVisitSlice[]` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L249)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L250)
 
 ## OstfpAudioVisitSegment
 
@@ -715,7 +738,7 @@ OstfpAudioVisitSegment
 | `visitEndTick: number` | — |
 | `entry: "visit-entry" \| "continuous" \| "hard-cut"` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L201)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L202)
 
 ## OstfpAudioVisitSlice
 
@@ -747,7 +770,7 @@ OstfpAudioVisitSlice
 | `regionDurationTicks: number` | — |
 | `phase: Readonly< OstfpNativePhase \| { mode: "fit"; denominator: string; startNumerator: string; endNumerator: string } >` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L218)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L219)
 
 ## OstfpAutomationValue
 
@@ -774,7 +797,7 @@ OstfpAutomationValue
 | `source: "static" \| "point" \| "linear" \| "held" \| "unresolved-baseline" \| "outside-region"` | — |
 | `value: number \| boolean \| null` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L270)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L271)
 
 ## OstfpFixedVisitEvents
 
@@ -803,7 +826,7 @@ OstfpFixedVisitEvents
 | `unsupportedTrackIds: readonly string[]` | — |
 | `clipChoiceDependencyDiagnostics: readonly CoreTakeGroupDiagnostic[]` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L367)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L368)
 
 ## OstfpInspection
 
@@ -854,7 +877,7 @@ OstfpInspection
 
 **Used by** [attachBaselineGenerationContext](generation.md#attachbaselinegenerationcontext) · [inspectCandidateGenerationInput](generation.md#inspectcandidategenerationinput) · [inspectDraftAudioRenderProvenance](migrate.md#inspectdraftaudiorenderprovenance) · [inspectDraftHistoryProject](migrate.md#inspectdrafthistoryproject) · [inspectDraftHistorySnapshot](migrate.md#inspectdrafthistorysnapshot)
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L390) · [Operation contract](../../API_REFERENCE.md#open-a-score-or-project)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L391) · [Operation contract](../../API_REFERENCE.md#open-a-score-or-project)
 
 ## OstfpLimits
 
@@ -906,7 +929,7 @@ OstfpLiveAudioInspection
 | `fallbackReason: "unknown-manual-comp" \| "missing-launch-index" \| "missing-unit-draw" \| null` | — |
 | `regionIds: readonly string[]` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L262)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L263)
 
 ## OstfpLiveAudioOptions
 
@@ -930,7 +953,7 @@ OstfpLiveAudioOptions
 | `launchIndex?: number` | — |
 | `unitDraw?: number` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L256)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L257)
 
 ## OstfpMidiEntryOrder
 
@@ -956,7 +979,7 @@ OstfpMidiEntryOrder
 | `value: number` | — |
 | `orderStatus: "unique-key" \| "tied-key" \| "unresolved-route"` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L342)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L343)
 
 ## OstfpMidiEntryProgram
 
@@ -981,7 +1004,7 @@ OstfpMidiEntryProgram
 | `bankLsb: number \| null` | — |
 | `status: "explicit" \| "missing-bank" \| "ambiguous-order"` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L360)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L361)
 
 ## OstfpMidiEntryState
 
@@ -1009,7 +1032,7 @@ OstfpMidiEntryState
 | `value: number \| null` | — |
 | `status: "explicit" \| "tied-key"` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L350)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L351)
 
 ## OstfpMidiEntryWarning
 
@@ -1040,7 +1063,7 @@ OstfpMidiEntryWarning
 | `busStatus: "resolved" \| "undeclared" \| "missing" \| "ambiguous"` | — |
 | `effectiveChannel: number \| null` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L329)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L330)
 
 ## OstfpNativePhase
 
@@ -1056,7 +1079,7 @@ OstfpMidiEntryWarning
 type OstfpNativePhase = Readonly<{ mode: "native"; sourceStartFrame: number; sourceFrameCount: number; } & ( { status: "missing-sample-rate" | "invalid-tempo-map" | "missing-tempo" | "precision-limit" } | { status: "integrated"; start: { readonly numerator: string; readonly denominator: string }; end: { readonly numerator: string; readonly denominator: string }; exhaustion: "exhausted-at-entry" | "reaches-window-end" | "within-window" } )>
 ~~~
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L209)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L210)
 
 ## OstfpNativeStateInspection
 
@@ -1081,7 +1104,7 @@ OstfpNativeStateInspection
 | `requiredBySavedSelection: boolean` | — |
 | `status: OstfpStoredAssetStatus \| "missing-plugin"` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L176)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L177)
 
 ## OstfpPlaybackAtInspection
 
@@ -1108,7 +1131,7 @@ OstfpPlaybackAtInspection
 | `portableDevices: readonly OstfpPortableDeviceInspection[]` | — |
 | `nativeStateRequirements: readonly Pick<OstfpNativeStateInspection, "deviceId" \| "assetId" \| "status">[]` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L307)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L308)
 
 ## OstfpPlaybackAtRegion
 
@@ -1136,7 +1159,7 @@ OstfpPlaybackAtRegion
 | `channelMuted: boolean \| null` | — |
 | `status: OstfpPlaybackRegionInspection["status"]` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L279)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L280)
 
 ## OstfpPlaybackInspection
 
@@ -1160,7 +1183,7 @@ OstfpPlaybackInspection
 | `regions: readonly OstfpPlaybackRegionInspection[]` | — |
 | `selectionIssues: readonly string[]` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L168)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L169)
 
 ## OstfpPlaybackRegionInspection
 
@@ -1186,7 +1209,7 @@ OstfpPlaybackRegionInspection
 | `selection: AudioRegionSelection` | — |
 | `status: "not-required" \| "selection-conflict" \| "invalid-channel" \| "undeclared" \| "wrong-kind" \| "source-frame-range" \| "bound" \| "unbound"` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L146)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L147)
 
 ## OstfpPlaybackRouteAt
 
@@ -1209,7 +1232,7 @@ OstfpPlaybackRouteAt
 | `gate: "passes" \| "disabled" \| "muted" \| "unresolved"` | — |
 | `tapPoint: "preFader" \| "postFader" \| null` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L289)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L290)
 
 ## OstfpPlaybackRoutingAt
 
@@ -1233,7 +1256,7 @@ OstfpPlaybackRoutingAt
 | `edges: readonly OstfpPlaybackRouteAt[]` | — |
 | `masterPathChannelIds: readonly string[] \| null` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L301)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L302)
 
 ## OstfpPortableDeviceInspection
 
@@ -1262,7 +1285,7 @@ OstfpPortableDeviceInspection
 | `outputNodeIds: readonly string[]` | — |
 | `resourceUses: readonly OstfpResourceUseInspection[]` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L119)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L120)
 
 ## OstfpPortableRoutingInspection
 
@@ -1287,7 +1310,7 @@ OstfpPortableRoutingInspection
 | `sidechains: readonly OstfpSidechainInspection[]` | — |
 | `missingRequiredSidechainPortIds: readonly string[]` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L112)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L113)
 
 ## OstfpPrefixInspection
 
@@ -1341,7 +1364,7 @@ OstfpProductionDeviceSlot
 | `state: OstfpNativeStateInspection \| null` | — |
 | `stateBytes: ByteSequence \| null` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L422)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L423)
 
 ## OstfpProductionRoute
 
@@ -1367,7 +1390,7 @@ OstfpProductionRoute
 | `enabled: boolean` | — |
 | `id?: string` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L130)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L131)
 
 ## OstfpProductionRoutingInspection
 
@@ -1391,7 +1414,7 @@ OstfpProductionRoutingInspection
 | `issues: readonly { readonly path: string; readonly code: string }[]` | — |
 | `cycleStatus: "detected" \| "indeterminate" \| "not-detected"` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L138)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L139)
 
 ## OstfpRenderAlternativeInspection
 
@@ -1422,7 +1445,7 @@ OstfpRenderAlternativeInspection
 | `savedRegionIds: readonly string[]` | — |
 | `issues: readonly string[]` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L183)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L184)
 
 ## OstfpResourceMetadataIssue
 
@@ -1438,7 +1461,7 @@ OstfpRenderAlternativeInspection
 type OstfpResourceMetadataIssue = | "coefficient-byte-length" | "sample-rate" | "audio-channels" | "source-frame-range" | "sample-loop-range"
 ~~~
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L86)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L87)
 
 ## OstfpResourceUseInspection
 
@@ -1467,7 +1490,7 @@ OstfpResourceUseInspection
 | `resourceId: string` | — |
 | `status: "bound" \| "unbound" \| "undeclared" \| "wrong-kind" \| "missing-production" \| "missing-production-pin"` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L93)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L94)
 
 ## OstfpScoreSubtitleEditPreview
 
@@ -1580,7 +1603,7 @@ OstfpSidechainInspection
 | `enabled: boolean` | — |
 | `status: "unknown-port" \| "duplicate-target" \| "invalid-target" \| "missing-source" \| "invalid-source" \| "width-mismatch" \| "disabled" \| "mapped"` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L104)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L105)
 
 ## OstfpSoloInspection
 
@@ -1605,7 +1628,7 @@ OstfpSoloInspection
 | `sourceChannelIdsWithMasterPath: readonly string[]` | — |
 | `eligibleSidechainIds: readonly string[]` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L294)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L295)
 
 ## OstfpStoredRenderersInspection
 
@@ -1628,7 +1651,7 @@ OstfpStoredRenderersInspection
 | `nativeStates: readonly OstfpNativeStateInspection[]` | — |
 | `alternatives: readonly OstfpRenderAlternativeInspection[]` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L196)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L197)
 
 ## OstfpVelocityEditReview
 
@@ -1703,7 +1726,7 @@ OstfpVisitPlaybackInspection
 | `visit: OstfpAudioVisitInspection` | — |
 | `playback: OstfpPlaybackAtInspection` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L381)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L382)
 
 ## OstfpVisitScoreTrackInspection
 
@@ -1734,7 +1757,7 @@ OstfpVisitScoreTrackInspection
 | `soloSelected: boolean \| null` | — |
 | `masterPath: boolean \| null` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L316)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L317)
 
 ## packageScore
 
@@ -1998,7 +2021,7 @@ replaceDraftPackageTitleAndReissueEvidence(source: Uint8Array, limits: OstfpLimi
 
 **Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; reissued: readonly Readonly<{ role: PackageEvidenceRole; path: string; oldId: string; id: string; identity: Readonly<...>; original: ByteSequence; }>[]; rebound: readonly string[]; renderHistoryId: string | null; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L3108) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3643)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L3109) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3643)
 
 ## replaceDraftScoreTitleAndReissueEvidence
 
@@ -2176,7 +2199,7 @@ UnboundOstfpResource
 | `resourceKind: string` | — |
 | `resourceId: string` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L80)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L81)
 
 ## validateCandidateAudioModel
 

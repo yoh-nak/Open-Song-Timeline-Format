@@ -430,7 +430,7 @@ await generateHarmony(source, request, maxByteLength, provider)
 
 **戻り値 / Returns** `Promise<HarmonyCandidate>`
 
-[宣言 / Source](../../../sdk/typescript/src/music-generation.ts#L197) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し / Example](../../../examples/sdk/offline-harmony.mjs#L9)
+[宣言 / Source](../../../sdk/typescript/src/music-generation.ts#L197) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し / Example](../../../examples/sdk/offline-harmony.mjs#L13)
 
 ## GenerationSubmissionLedger
 
@@ -748,7 +748,7 @@ await materializeHarmonyCandidate(source, request, candidate, maxByteLength)
 
 **戻り値 / Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/music-generation.ts#L206) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し / Example](../../../examples/sdk/offline-harmony.mjs#L10)
+[宣言 / Source](../../../sdk/typescript/src/music-generation.ts#L206) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し / Example](../../../examples/sdk/offline-harmony.mjs#L18)
 
 ## projectOstfpMusicalSnapshot
 

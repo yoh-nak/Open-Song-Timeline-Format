@@ -96,6 +96,7 @@
 | `LiteOmittedSongField` | 以 Lite 交换时允许省略部分歌曲信息。 | 可显式允许投影时省略特定 Song 字段。需完整往返时选择严格转换。 | [lite.ts](../../../../sdk/typescript/src/lite.ts#L49) |
 | `LiteWindowNote` | 显示 Lite 旋律可见小节中的音符。 | 取得按 960 PPQ 展开的原始起止 tick、音高和明确指定的力度。 | [lite-note-window.ts](../../../../sdk/typescript/src/lite-note-window.ts#L4) |
 | `materializeHarmonyCandidate` | 对照基础乐曲核验候选，创建供审核的 Core | 验证范围、候选和原始字节，得到仅扩展和弦数组的新 Core。 | [music-generation.ts](../../../../sdk/typescript/src/music-generation.ts#L206) |
+| `materializeOstfpHarmonyCandidate` | 我想把和弦候选应用到现有 OSTFP 的副本 | 核对 OSTFP 和 Core 的身份，并返回更新了制作文档引用和清单哈希的字节。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5209) |
 | `MigratedGenerationSelection` | 追溯当前生成 Context 源自哪个请求和候选。 | 将选中的历史候选与新 Context 的依据关联起来。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L182) |
 | `ObservationEvidenceOptions` | 使用指定证据重新验证包内观测。 | 根据包内引用和明确传入的外部资料取得重算结果。 | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L743) |
 | `OstfpAudioCropCheck` | 检查已采纳 take 的裁切、增益和淡入淡出是否偏移。 | 借助候选区域与输出区域的比对状态、ID 和预期帧范围定位原因。 | [package.ts](../../../../sdk/typescript/src/package.ts#L235) |
@@ -581,6 +582,7 @@
 | `LiteOmittedSongField` | 以 Lite 交换时允许省略部分歌曲信息。 | 可显式允许投影时省略特定 Song 字段。需完整往返时选择严格转换。 | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L65) |
 | `LiteWindowNote` | 显示 Lite 旋律可见小节中的音符。 | 取得按 960 PPQ 展开的原始起止 tick、音高和明确指定的力度。 | [_lite_note_window.py](../../../../sdk/python/src/ostf_sdk/_lite_note_window.py#L8) |
 | `materialize_harmony_candidate` | 对照基础乐曲核验候选，创建供审核的 Core | 验证范围、候选和原始字节，得到仅扩展和弦数组的新 Core。 | [_music_generation.py](../../../../sdk/python/src/ostf_sdk/_music_generation.py#L206) |
+| `materialize_ostfp_harmony_candidate` | 我想把和弦候选应用到现有 OSTFP 的副本 | 核对 OSTFP 和 Core 的身份，并返回更新了制作文档引用和清单哈希的字节。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5764) |
 | `MigratedGenerationContext` | 将迁移后的歌曲用作新生成请求的输入。 | 创建已同旧快照核对的新 Context。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L256) |
 | `MigratedGenerationRequest` | 为迁移后的 Context 签发生成请求。 | 分别保留新 Request 及其与旧请求的谱系关联。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L345) |
 | `MigratedReproducibilitySubject` | 文件换版后继承其可复现性记录。 | 在历史中保留旧观测，对新对象签发标为尚未验证的声明。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1320) |

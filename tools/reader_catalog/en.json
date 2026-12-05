@@ -8695,5 +8695,8 @@
   "：6.0の設計ドラフトと互換性・変更判断。": "6.0 design draft and compatibility and change judgment.",
   "：変更したファイル、判断の根拠、実施した作業、次の具体的な一手。": "Changed files, the basis of judgment, the work carried out, the following specific one hand.",
   "：概念APIとモジュールの実装計画。実際の能力宣言を兼ねません。": "Concept API and module implementation plan. No real capacity declaration.",
-  "：現在の対象バージョン、段階、作業状態、未実施事項。": "Current target version, stage, work status, unrealized things."
+  "：現在の対象バージョン、段階、作業状態、未実施事項。": "Current target version, stage, work status, unrealized things.",
+  "OSTFPとCore両方の同一性を照合し、対応する制作文書の参照とManifestのハッシュを更新したバイト列を受け取る。": "Check both OSTFP and Core identities and return bytes with updated production references and Manifest hashes.",
+  "既存プロジェクトにコード候補を反映した別のOSTFPを作りたい": "I want to apply a chord candidate to a copy of an existing OSTFP",
+  "既存プロジェクトにコード候補を反映した別のOSTFPを作りたい。": "I want to apply a chord candidate to a copy of an existing OSTFP."
 }

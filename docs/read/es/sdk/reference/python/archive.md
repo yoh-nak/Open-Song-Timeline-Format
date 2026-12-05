@@ -36,6 +36,7 @@ Abrir proyectos y resolver recursos
 | [inspect_ostfp_production_host_extension](#inspect_ostfp_production_host_extension) | Entrega los datos de una extensión del anfitrión a un adaptador compatible. | Identifica los datos de la extensión y su documento. El adaptador interpreta el formato interno. |
 | [inspect_ostfp_velocity_edit_scope](#inspect_ostfp_velocity_edit_scope) | Identifica los documentos dependientes antes de editar la velocidad MIDI en un paquete. | Obtén la identidad del paquete y los documentos que requieren revisión, junto con el motivo. |
 | [inspect_supplied_ostfp_external_asset](#inspect_supplied_ostfp_external_asset) | Verifica si un recurso de audio obtenido por separado es el que pide el proyecto. | Compara los bytes ya obtenidos por el anfitrión con la declaración. La aplicación controla la descarga. |
+| [materialize_ostfp_harmony_candidate](#materialize_ostfp_harmony_candidate) | Quiero aplicar un candidato de acordes a una copia de un OSTFP existente | Comprueba las identidades del OSTFP y del Core y devuelve los bytes con las referencias de producción y los hashes del manifiesto actualizados. |
 | [open_project](#open_project) | Abrir una partitura o proyecto conservando sus bytes originales. | Detecta el formato y la versión en los bytes. Accede a la partitura suelta o usa el identificador del paquete para consultar la partitura y los recursos internos. |
 | [OstfpAudioCropCheck](#ostfpaudiocropcheck) | Verifica el recorte, la ganancia y los fundidos de una toma del montaje. | Compara las regiones candidatas y de salida con sus ID, el resultado del cotejo y los intervalos de frames esperados. |
 | [OstfpAudioSelectionDiagnostic](#ostfpaudioselectiondiagnostic) | Verifica el recorte, la ganancia y los fundidos de una toma del montaje. | Compara las regiones candidatas y de salida con sus ID, el resultado del cotejo y los intervalos de frames esperados. |
@@ -658,6 +659,28 @@ inspect_supplied_ostfp_external_asset(project: OstfpInspection, asset_id: str, s
 **Devuelve** `dict[str, object]`
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_ostfp_host_inventory.py#L46) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-host-inventory)
+
+## materialize_ostfp_harmony_candidate
+
+[EN](../../../../en/sdk/reference/python/archive.md#materialize_ostfp_harmony_candidate) · [JA](../../../../ja/sdk/reference/python/archive.md#materialize_ostfp_harmony_candidate) · [ZH](../../../../zh/sdk/reference/python/archive.md#materialize_ostfp_harmony_candidate)
+
+**Cuándo usarla**　Quiero aplicar un candidato de acordes a una copia de un OSTFP existente.
+
+**Qué se obtiene**　Comprueba las identidades del OSTFP y del Core y devuelve los bytes con las referencias de producción y los hashes del manifiesto actualizados.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core) · [OSTFP](../../../../../OVERVIEW.es.md#project)
+
+Devuelve un OSTFP 2.0 nuevo tras comprobar el candidato de armonía y la identidad del ZIP original.
+
+~~~python
+materialize_ostfp_harmony_candidate(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, request: HarmonyGenerationRequest, candidate: HarmonyCandidate) -> ByteSequence
+~~~
+
+**Llamada** `materialize_ostfp_harmony_candidate(source, expected, limits, request, candidate)`
+
+**Devuelve** `ByteSequence`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5764) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/offline-harmony.py#L18)
 
 ## open_project
 
@@ -2500,7 +2523,7 @@ remove_ostfp_score_subtitle(source: bytes | bytearray, expected: ArtifactIdentit
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5640) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5641) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## replace_candidate_package_title_and_reissue_evidence
 
@@ -2520,7 +2543,7 @@ replace_candidate_package_title_and_reissue_evidence(source: bytes | bytearray, 
 
 **Llamada** `replace_candidate_package_title_and_reissue_evidence(source, limits, title, new_ids, max_document_bytes)`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3460) · [Contrato de la operación](../../API_REFERENCE.md#candidate-ostfp-manifest-title-and-evidence)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3461) · [Contrato de la operación](../../API_REFERENCE.md#candidate-ostfp-manifest-title-and-evidence)
 
 ## replace_candidate_production_host_extension
 
@@ -2714,7 +2737,7 @@ set_draft_score_subtitle_and_reissue_evidence(source: bytes | bytearray, limits:
 
 **Devuelve** `dict[str, object]`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3479) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3480) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
 
 ## transfer_reviewed_production_host_extension
 

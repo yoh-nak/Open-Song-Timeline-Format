@@ -42,7 +42,7 @@ Render linked sample-peak limiting with bounded positive lookahead.
 
 Render a static linked compressor with its input as detector. [Portable DSP](guides/en/audio.md#linked-compressor)
 
-The approved first SDK slice implements offline four-bar Harmony on standalone Core 6.0.0 in TypeScript/JavaScript and Python. The same candidate check accepts a caller-supplied Provider and can produce a separate Score to review. Live AI transport and adoption inside an existing OSTFP are separate follow-up work. [Offline Harmony API and examples](../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+The approved first SDK slice implements offline four-bar Harmony on standalone Core 6.0.0 in TypeScript/JavaScript and Python. The same candidate check accepts a caller-supplied Provider and can produce a separate Score to review. A bounded existing OSTFP edit checks both input identities, updates compatible Production Session references and retains attachments. Live AI transport is a separate follow-up. [Offline Harmony API and examples](../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 The independently installable C++ Portable DSP library also provides a linked compressor for Float32 buffers. It keeps the detector envelope across blocks and publishes the output only after a complete block succeeds. [C++ Portable DSP](../sdk/portable-dsp/README.md#stereo-compression)
 

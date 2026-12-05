@@ -8,9 +8,9 @@ import unittest
 installed = os.environ.get("OSTF_TEST_INSTALLED_PYTHON")
 sys.path.insert(0, str(Path(installed).resolve() if installed else Path(__file__).resolve().parents[1] / "src"))
 
-from ostf_sdk import (HarmonyGenerationRequest, HarmonyProviderResult, OstfpLimits, SdkError,
+from ostf_sdk import (ArtifactIdentity, HarmonyGenerationRequest, HarmonyProviderResult, OstfpLimits, SdkError,
                       describe_capabilities, generate_harmony, inspect_implementation_profile,
-                      materialize_harmony_candidate, open_project, package_score)
+                      materialize_harmony_candidate, materialize_ostfp_harmony_candidate, open_project, package_score)
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -81,6 +81,49 @@ class HarmonyGenerationTests(unittest.TestCase):
         self.assertEqual(candidate.provider, provider_result)
         applied = materialize_harmony_candidate(snapshot, request, candidate, CAP)
         self.check_chords(json.loads(applied.output.copy_bytes())["harmony"]["chords"], config)
+
+    def test_adopt_in_an_existing_project_with_two_pinned_inputs(self):
+        project_path = ROOT / FIXTURE["project"]
+        review_path = ROOT / FIXTURE["companionReviewProject"]
+        source = bytearray(project_path.read_bytes())
+        reviewed = bytearray(review_path.read_bytes())
+        bounds = OstfpLimits(max_archive_bytes=CAP, max_expanded_bytes=CAP, max_members=8)
+        project = open_project(source, bounds)
+        review_project = open_project(reviewed, bounds)
+        identity = project.original.identify()
+        request = request_for(FIXTURE["offline"])
+        candidate = generate_harmony(project.score.original.copy_bytes(), request, CAP)
+        prepared = materialize_ostfp_harmony_candidate(source, identity, bounds, request, candidate)
+        expected = FIXTURE["materializedProject"]
+        self.assertEqual(prepared.identify(), ArtifactIdentity(expected["sha256"], expected["byteLength"]))
+        reopened = open_project(prepared.copy_bytes(), bounds)
+        self.assertEqual(reopened.score.original.copy_bytes(),
+                         materialize_harmony_candidate(SOURCE, request, candidate, CAP).output.copy_bytes())
+        self.assertEqual(reopened.member_paths, project.member_paths)
+        for path in ("mimetype", "settings.txt"):
+            self.assertEqual(reopened.read_member(path).copy_bytes(), project.read_member(path).copy_bytes())
+
+        def read_json(package, path):
+            return json.loads(package.read_member(path).copy_bytes())
+
+        score_sha = reopened.score.original.identify().sha256
+        mix_path = "production.json"
+        expected_mix = read_json(project, mix_path)
+        expected_mix["score"]["sha256"] = score_sha
+        self.assertEqual(read_json(reopened, mix_path), expected_mix)
+        expected_manifest = read_json(project, "manifest.json")
+        expected_manifest["score"]["sha256"] = score_sha
+        expected_manifest["documents"][0]["sha256"] = reopened.read_member(mix_path).identify().sha256
+        self.assertEqual(read_json(reopened, "manifest.json"), expected_manifest)
+        self.assert_code("SDK.STALE_ARTIFACT", materialize_ostfp_harmony_candidate, reviewed, identity,
+                         bounds, request, candidate)
+        stale_candidate = generate_harmony(SOURCE + b" ", request, CAP)
+        self.assert_code("SDK.STALE_ARTIFACT", materialize_ostfp_harmony_candidate, source, identity,
+                         bounds, request, stale_candidate)
+        self.assert_code("SDK.UNSUPPORTED_FORMAT", materialize_ostfp_harmony_candidate, reviewed,
+                         review_project.original.identify(), bounds, request, candidate)
+        self.assertEqual(source, project_path.read_bytes())
+        self.assertEqual(reviewed, review_path.read_bytes())
 
     def test_rejects_stale_conflicting_and_out_of_scope_edits(self):
         request = request_for(FIXTURE["offline"])

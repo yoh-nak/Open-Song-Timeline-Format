@@ -62,6 +62,18 @@
 
 [JavaScript](../../../../examples/sdk/offline-harmony.mjs) · [Python](../../../../examples/sdk/offline-harmony.py)
 
+要将已审核的候选应用于采用 Core 6.0 的现有 OSTFP 2.0，请向 `materializeOstfpHarmonyCandidate` 或 `materialize_ostfp_harmony_candidate` 传入原 ZIP 及其 SHA-256 和字节数，以及请求、候选和处理限制。SDK 同时核对 ZIP 和 Core 的身份，更新兼容制作会话中的 Core 引用，以及清单中 Core 和制作文档的哈希。已绑定的附件保留原始字节。过期输入返回 `SDK.STALE_ARTIFACT`。使用中的 Audio Model 或其他需要单独审核的文档会返回 `SDK.UNSUPPORTED_FORMAT`。宿主可以审核返回的 `ByteSequence` 后再保存。
+
+```mermaid
+flowchart LR
+    ZIP["原 OSTFP 的 SHA-256 和字节数"] --> Score["更新 harmony.chords"]
+    Candidate["包含源 Core 身份的候选"] --> Score
+    Score --> Pins["更新制作文档和清单哈希"]
+    Pins --> New["新 OSTFP 字节 · 保留原附件"]
+```
+
+运行任一示例时加入 `--existing-project` 即可使用[带路由的工程](../../../../examples/sdk/harmony-routing.ostfp)。
+
 <a id="share-an-external-ostf-session"></a>
 ## 共享外部 OSTF 会话
 

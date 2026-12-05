@@ -46,7 +46,7 @@ ArtifactIdentity
 
 **Usado por** [addCandidateProductionHostExtension](archive.md#addcandidateproductionhostextension) · [addCoreSubtitle](score.md#addcoresubtitle) · [addOstfpScoreSubtitle](archive.md#addostfpscoresubtitle) · [adoptDraftDspFallbackReplacement](generation.md#adoptdraftdspfallbackreplacement) · [appendCandidateHistorySnapshot](migrate.md#appendcandidatehistorysnapshot)
 
-[Declaración](../../../../../../sdk/typescript/src/index.ts#L19) · [Contrato de la operación](../../API_REFERENCE.md#identity-value)
+[Declaración](../../../../../../sdk/typescript/src/index.ts#L20) · [Contrato de la operación](../../API_REFERENCE.md#identity-value)
 
 ## ByteSequence
 
@@ -78,7 +78,7 @@ ByteSequence
 
 **Usado por** [addCandidateProductionHostExtension](archive.md#addcandidateproductionhostextension) · [addCoreSubtitle](score.md#addcoresubtitle) · [addOstfpScoreSubtitle](archive.md#addostfpscoresubtitle) · [appendCandidateHistorySnapshot](migrate.md#appendcandidatehistorysnapshot) · [appendCandidateHistorySnapshotAndReissueEvidence](archive.md#appendcandidatehistorysnapshotandreissueevidence)
 
-[Declaración](../../../../../../sdk/typescript/src/index.ts#L38) · [Contrato de la operación](../../API_REFERENCE.md#byte-and-identity-apis)
+[Declaración](../../../../../../sdk/typescript/src/index.ts#L39) · [Contrato de la operación](../../API_REFERENCE.md#byte-and-identity-apis)
 
 ## Diagnostic
 
@@ -145,7 +145,7 @@ identifyBytes(source: Uint8Array, maxByteLength: number): Promise<Readonly<Artif
 
 **Devuelve** `Promise<Readonly<ArtifactIdentity>>`
 
-[Declaración](../../../../../../sdk/typescript/src/index.ts#L116) · [Contrato de la operación](../../API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [Ejemplo de uso](../../../../../../examples/sdk/workshop/check-recording.mjs#L22)
+[Declaración](../../../../../../sdk/typescript/src/index.ts#L117) · [Contrato de la operación](../../API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [Ejemplo de uso](../../../../../../examples/sdk/workshop/check-recording.mjs#L22)
 
 ## SDK_VERSION
 

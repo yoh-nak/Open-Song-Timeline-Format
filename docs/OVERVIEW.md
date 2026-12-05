@@ -347,7 +347,7 @@ Bind input material, the editable range and returned candidates. Adoption record
 
 The proposed Music Generation Engine would generate chord progressions offline and use the same candidate review flow as external AI. [Music Generation Engine proposal](MUSIC_GENERATION_ENGINE.md)
 
-The approved first SDK slice implements offline four-bar Harmony on standalone Core 6.0.0 in TypeScript/JavaScript and Python. The same candidate check accepts a caller-supplied Provider and can produce a separate Score to review. Live AI transport and adoption inside an existing OSTFP are separate follow-up work. [Offline Harmony API and examples](read/en/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+The approved first SDK slice implements offline four-bar Harmony on standalone Core 6.0.0 in TypeScript/JavaScript and Python. The same candidate check accepts a caller-supplied Provider and can produce a separate Score to review. A bounded existing OSTFP edit checks both input identities, updates compatible Production Session references and retains attachments. Live AI transport is a separate follow-up. [Offline Harmony API and examples](read/en/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 <a id="tools"></a>
 

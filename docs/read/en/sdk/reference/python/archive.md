@@ -35,6 +35,7 @@ Open packages and resolve resources
 | [inspect_ostfp_production_host_extension](#inspect_ostfp_production_host_extension) | Pass production host-extension data to a compatible adapter. | Identify the extension payload and its document. The adapter interprets its internal format. |
 | [inspect_ostfp_velocity_edit_scope](#inspect_ostfp_velocity_edit_scope) | Identify dependent package documents before changing note velocities. | Read the package identity and see which documents need review and why. |
 | [inspect_supplied_ostfp_external_asset](#inspect_supplied_ostfp_external_asset) | Check whether a separately obtained audio asset is the one a project requires. | Compare bytes already obtained by the host with the declaration. The caller controls retrieval. |
+| [materialize_ostfp_harmony_candidate](#materialize_ostfp_harmony_candidate) | I want to apply a chord candidate to a copy of an existing OSTFP | Check both OSTFP and Core identities and return bytes with updated production references and Manifest hashes. |
 | [open_project](#open_project) | Open a score or project while retaining its original bytes. | Detect format and version from the bytes. Access the standalone score or use a package handle to reach its score and assets. |
 | [OstfpAudioCropCheck](#ostfpaudiocropcheck) | Check the trim, gain and fades of a comped take. | Compare candidate and output regions using their IDs, status and expected frame ranges. |
 | [OstfpAudioSelectionDiagnostic](#ostfpaudioselectiondiagnostic) | Check the trim, gain and fades of a comped take. | Compare candidate and output regions using their IDs, status and expected frame ranges. |
@@ -657,6 +658,28 @@ inspect_supplied_ostfp_external_asset(project: OstfpInspection, asset_id: str, s
 **Returns** `dict[str, object]`
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_ostfp_host_inventory.py#L46) · [Operation contract](../../API_REFERENCE.md#ostfp-host-inventory)
+
+## materialize_ostfp_harmony_candidate
+
+[JA](../../../../ja/sdk/reference/python/archive.md#materialize_ostfp_harmony_candidate) · [ES](../../../../es/sdk/reference/python/archive.md#materialize_ostfp_harmony_candidate) · [ZH](../../../../zh/sdk/reference/python/archive.md#materialize_ostfp_harmony_candidate)
+
+**When to use**　I want to apply a chord candidate to a copy of an existing OSTFP.
+
+**What you get**　Check both OSTFP and Core identities and return bytes with updated production references and Manifest hashes.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Return a new OSTFP 2.0 after checking the Harmony candidate and archive identity.
+
+~~~python
+materialize_ostfp_harmony_candidate(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, request: HarmonyGenerationRequest, candidate: HarmonyCandidate) -> ByteSequence
+~~~
+
+**Call** `materialize_ostfp_harmony_candidate(source, expected, limits, request, candidate)`
+
+**Returns** `ByteSequence`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5764) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/offline-harmony.py#L18)
 
 ## open_project
 
@@ -2499,7 +2522,7 @@ remove_ostfp_score_subtitle(source: bytes | bytearray, expected: ArtifactIdentit
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5640) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5641) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## replace_candidate_package_title_and_reissue_evidence
 
@@ -2519,7 +2542,7 @@ replace_candidate_package_title_and_reissue_evidence(source: bytes | bytearray, 
 
 **Call** `replace_candidate_package_title_and_reissue_evidence(source, limits, title, new_ids, max_document_bytes)`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3460) · [Operation contract](../../API_REFERENCE.md#candidate-ostfp-manifest-title-and-evidence)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3461) · [Operation contract](../../API_REFERENCE.md#candidate-ostfp-manifest-title-and-evidence)
 
 ## replace_candidate_production_host_extension
 
@@ -2713,7 +2736,7 @@ set_draft_score_subtitle_and_reissue_evidence(source: bytes | bytearray, limits:
 
 **Returns** `dict[str, object]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3479) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3480) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
 
 ## transfer_reviewed_production_host_extension
 

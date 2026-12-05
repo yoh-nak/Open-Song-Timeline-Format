@@ -62,6 +62,18 @@ Submitを試みたもののローカルに受理の記録がない場合、任�
 
 [JavaScript](../../../../examples/sdk/offline-harmony.mjs) · [Python](../../../../examples/sdk/offline-harmony.py)
 
+確認済みの候補を既存OSTFP 2.0（Core 6.0）に適用するには、`materializeOstfpHarmonyCandidate` または `materialize_ostfp_harmony_candidate` に元のZIPとそのSHA-256・バイト長、依頼、候補、処理上限を渡します。SDKはZIPとCoreそれぞれの同一性を照合します。対応するProduction SessionのCore参照と、ManifestのCore・制作文書のハッシュを更新します。紐付いた添付素材のバイト列は保持します。古い入力は `SDK.STALE_ARTIFACT`、使用中のAudio Modelなど別途レビューが必要な文書を含む場合は `SDK.UNSUPPORTED_FORMAT` を返します。ホストは戻り値の `ByteSequence` を確認してから保存できます。
+
+```mermaid
+flowchart LR
+    ZIP["元のOSTFPのSHA-256とバイト長"] --> Score["harmony.chordsを更新"]
+    Candidate["元のCoreを記録した候補"] --> Score
+    Score --> Pins["ProductionとManifestのハッシュを更新"]
+    Pins --> New["新しいOSTFP・添付素材は元のバイト"]
+```
+
+どちらの実行例でも `--existing-project` を指定すると、[ルーティング付きのサンプル](../../../../examples/sdk/harmony-routing.ostfp)を使います。
+
 <a id="share-an-external-ostf-session"></a>
 ## 外部OSTFセッションを共有する
 

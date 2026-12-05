@@ -72,7 +72,7 @@ ByteSequence
 
 **この型を使う操作 / Used by** [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension) · [add_core_subtitle](score.md#add_core_subtitle) · [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle) · [assemble_efficient_blob](exchange.md#assemble_efficient_blob) · [attach_draft_package_evidence](archive.md#attach_draft_package_evidence)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/__init__.py#L110) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#byte-and-identity-apis)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/__init__.py#L110) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 ## Diagnostic
 

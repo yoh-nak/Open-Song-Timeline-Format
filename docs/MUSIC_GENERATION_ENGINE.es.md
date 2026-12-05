@@ -4,7 +4,7 @@
 
 **Dirección aprobada.** La capacidad inicial está disponible en develop. El primer objetivo es generar acordes en cuatro compases vacíos sin conexión y usar el mismo proceso de revisión y adopción para candidatos de una IA externa.
 
-La primera fase aprobada del SDK genera cuatro compases de armonía fuera de línea en un Core 6.0.0 independiente mediante TypeScript/JavaScript y Python. La misma validación admite un proveedor del llamador y devuelve un Core para revisión. El transporte de IA real y la adopción dentro de un OSTFP existente se tratarán por separado. [API y ejemplos de armonía fuera de línea](read/es/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+La primera fase aprobada del SDK genera cuatro compases de armonía fuera de línea en un Core 6.0.0 independiente mediante TypeScript/JavaScript y Python. La misma validación admite un proveedor del llamador y devuelve un Core para revisión. La edición acotada de un OSTFP existente verifica ambas identidades, actualiza las referencias compatibles y conserva los adjuntos. El transporte de IA real se tratará por separado. [API y ejemplos de armonía fuera de línea](read/es/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 ## Diseño actual y alcance
 

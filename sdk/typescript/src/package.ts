@@ -21,6 +21,7 @@ import { writeDraftCoreCompOutputVelocities, writeDraftCoreNoteVelocities, write
   type DraftClipVelocityEdit, type DraftToolTake, type DraftVelocityChange } from "./tool-velocity-host.js";
 import { writeDraftCoreScaleAdditions } from "./tool-scale.js";
 import { writeDraftCoreNoteSplits } from "./tool-note-split.js";
+import { materializeHarmonyCandidate, type HarmonyCandidate, type HarmonyGenerationRequest } from "./music-generation.js";
 import { zipPathKey } from "./zip-path.js";
 import { inspectNotation, inspectCoreVocalReferences, createDraftEntityResolver, inspectDraftEntityRefs, inspectInterchange, inspectInterchangeTargets } from "./core-references.js";
 
@@ -5204,6 +5205,19 @@ export async function writeOstfpScaleAdditions(
   return output;
 }
 
+/** Return a new OSTFP 2.0 archive after checking a Harmony candidate and its original archive identity. */
+export async function materializeOstfpHarmonyCandidate(
+  source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits,
+  request: HarmonyGenerationRequest, candidate: HarmonyCandidate,
+): Promise<ByteSequence> {
+  const output = await replaceOstfpScoreString(source, expected, "", limits, true,
+    async (score, _identity, _value, maxBytes) =>
+      (await materializeHarmonyCandidate(score, request, candidate, maxBytes)).output,
+    "harmony", inspectNativeOstfpCandidate);
+  await inspectNativeOstfpCandidate(output.copyBytes(), limits);
+  return output;
+}
+
 /** Prepare a Note split in an OSTFP 1.4 package with optional routing-only Production. */
 export async function writeOstfpNoteSplits(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, trackId: string, clipId: string,
@@ -5221,7 +5235,7 @@ export async function writeOstfpNoteSplits(
 
 async function replaceOstfpScoreString(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, value: string, limits: OstfpLimits, allowAssets: boolean,
-  replaceScore = replaceCoreTitle, editKind?: "velocity" | "scale" | "split",
+  replaceScore = replaceCoreTitle, editKind?: "velocity" | "scale" | "split" | "harmony",
   inspect: (source: Uint8Array, limits: OstfpLimits) => Promise<OstfpInspection<CoreReadVersion>> = inspectOstfp,
 ): Promise<ByteSequence> {
   if (expected === null || typeof expected !== "object") {

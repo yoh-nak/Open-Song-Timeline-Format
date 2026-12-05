@@ -10,6 +10,7 @@ export { renderPortableDspSerial, type SerialDspInvocation } from "./dsp-render.
 export { projectOstfpMusicalSnapshot } from "./musical-snapshot.js";
 export { generateHarmony, materializeHarmonyCandidate, type HarmonyCandidate, type HarmonyGeneratedChord,
   type HarmonyGenerationContext, type HarmonyGenerationRequest, type HarmonyProvider, type HarmonyProviderResult } from "./music-generation.js";
+export { materializeOstfpHarmonyCandidate } from "./package.js";
 
 import { SdkError } from "./errors.js";
 export { SdkError } from "./errors.js";

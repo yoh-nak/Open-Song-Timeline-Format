@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 既存OSTFPに和声候補を適用する
+
+developのa6285558から、TypeScript／JavaScriptとPythonで既存OSTFP 2.0への和声候補の適用を追加した。ZIPと中のCoreを別々に照合し、対応するProduction Sessionの参照とManifestのハッシュを更新する。サンプルで紐付いた添付素材のバイト、制作設定と素材の紐付けを保持した。同じCoreを含む別のZIPと、別のCoreで生成した候補をそれぞれ古い入力として拒否した。Audio Modelを持ち、読込には成功するプロジェクトは、別途レビューが必要なため適用を拒否した。 [4言語の図解とサンプル](read/ja/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+
+WindowsでJavaScript全99件、Python全86件、両方の実行例を確認した。出力ZIPは両言語で3,138バイト、SHA-256は `a54de399bc5eb1603ea936c4c527345e3a9dac0d5c73c28793e36d564f5dcf7f`。Validatorの自動判別は入力2件と出力を診断0件で読んだ。ホストの保存・Undo、実AIとの通信は今回の検証範囲外。次は独立DSPのWAVコンプレッサーを任意のローカルツール経由で呼び、直接のCLIと同じPCMになるかを照合する。正式リリースは保留。
+
 ## 独立コンプレッサーでPCM16 WAVを書き出す
 
 developのf667f708から、独立Pythonクライアントでモノラル・ステレオPCM16 WAVを加工し、新しいWAVに保存できるようにした。元のサンプルレートとフレーム数を保持してテールは0フレーム。左右共通ゲインとリリースを、1・2・4・10フレームのブロックで同じPCMになることまで検証した。WindowsではWAVコンプレッサー5件、Pythonコンプレッサー5件、既存WAV FIR5件が通過。切れた入力からの途中出力や既存の出力先の上書きを防ぎ、4言語ガイドと機械可読の設定記述子を追加した。 [WAVの図解とコマンド](read/ja/sdk/portable-dsp/README.md#compress-pcm16-wav)

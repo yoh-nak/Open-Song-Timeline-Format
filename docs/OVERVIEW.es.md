@@ -347,7 +347,7 @@ Vincula los materiales de entrada, el intervalo editable y las propuestas recibi
 
 La propuesta Music Generation Engine empezaría con progresiones de acordes sin conexión y usaría el mismo flujo de candidatos que la IA externa. [Diseño y plan de implementación](MUSIC_GENERATION_ENGINE.es.md)
 
-La primera fase aprobada del SDK genera cuatro compases de armonía fuera de línea en un Core 6.0.0 independiente mediante TypeScript/JavaScript y Python. La misma validación admite un proveedor del llamador y devuelve un Core para revisión. El transporte de IA real y la adopción dentro de un OSTFP existente se tratarán por separado. [API y ejemplos de armonía fuera de línea](read/es/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+La primera fase aprobada del SDK genera cuatro compases de armonía fuera de línea en un Core 6.0.0 independiente mediante TypeScript/JavaScript y Python. La misma validación admite un proveedor del llamador y devuelve un Core para revisión. La edición acotada de un OSTFP existente verifica ambas identidades, actualiza las referencias compatibles y conserva los adjuntos. El transporte de IA real se tratará por separado. [API y ejemplos de armonía fuera de línea](read/es/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 <a id="tools"></a>
 

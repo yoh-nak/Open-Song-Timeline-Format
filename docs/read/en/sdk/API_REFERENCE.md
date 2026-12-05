@@ -57,6 +57,18 @@ On a provider recovery route, derive the requester from the authenticated grant.
 
 [JavaScript](../../../../examples/sdk/offline-harmony.mjs) · [Python](../../../../examples/sdk/offline-harmony.py)
 
+To apply an approved candidate to an existing OSTFP 2.0 with Core 6.0, pass the archive bytes and their SHA-256 and byte length to `materializeOstfpHarmonyCandidate` or `materialize_ostfp_harmony_candidate`, along with the request, candidate and limits. The SDK checks both the archive identity and the Score identity. It updates the Score and Manifest digests and the Score pin in a compatible Production Session. Bound attachments retain their original bytes. A stale input returns `SDK.STALE_ARTIFACT`. An active Audio Model or a companion that requires separate review returns `SDK.UNSUPPORTED_FORMAT`. The returned `ByteSequence` can be reviewed before the host saves it.
+
+```mermaid
+flowchart LR
+    ZIP["Original OSTFP SHA-256 + byte length"] --> Score["Update harmony.chords"]
+    Candidate["Candidate with source Core identity"] --> Score
+    Score --> Pins["Refresh Production and Manifest hashes"]
+    Pins --> New["New OSTFP bytes · same attachments"]
+```
+
+Run either example with `--existing-project` to use the [routing project](../../../../examples/sdk/harmony-routing.ostfp).
+
 ## Share an external OSTF session
 
 Use `ExternalOstfSession` in the trusted manager when multiple DAW extensions must review and update one external Core score without relying on a DAW's OSTF integration. Give each participant a separate subscription and a projection with only the data it may read. The caller validates the input format when opening a file and supplies scope-aware projectors and operation handlers that validate target and scope and return a complete preserved artifact. The manager assigns a unique session instance ID, authorizes participation and transmits invalidation or disconnect events to clients.
