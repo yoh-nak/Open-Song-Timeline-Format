@@ -199,6 +199,41 @@ class PhraseAuditionTests(unittest.TestCase):
             events = json.loads(program.read_bytes())["events"]
             self.assertEqual([event["frame"] for event in events if event.get("linearGain") == .25], [0, 42000])
 
+    def test_display_bar_resolves_against_the_saved_origin(self):
+        source = json.loads(subprocess.check_output([
+            sys.executable, self.directory / "compose-offline.py", self.directory / "composition-four-bars-six-eight.ostf",
+        ], timeout=12))
+        with tempfile.TemporaryDirectory() as directory:
+            score = Path(directory) / "numbered.ostf"
+            display = Path(directory) / "display.json"
+            ordinal = Path(directory) / "ordinal.json"
+            for origin, label, start in ((0, 0, 1), (10.0, 11, 2)):
+                with self.subTest(origin=origin):
+                    source["timeline"]["barOrigin"] = origin
+                    score.write_text(json.dumps(source), encoding="utf-8")
+                    result = subprocess.check_output([sys.executable, self.preview, score, display,
+                                                      "--display-bar", str(label), "--bars", "1"], timeout=12)
+                    summary = json.loads(result)
+                    self.assertEqual((summary["displayBar"], summary["startBar"]), (label, start))
+                    subprocess.run([sys.executable, self.preview, score, ordinal, "--start-bar", str(start), "--bars", "1"],
+                                   check=True, capture_output=True, timeout=12)
+                    self.assertEqual(display.read_bytes(), ordinal.read_bytes())
+                    display.unlink()
+                    ordinal.unlink()
+
+            result = subprocess.run([sys.executable, self.preview, score, display, "--display-bar", "9", "--bars", "1"],
+                                    capture_output=True, timeout=12)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn(b"at or after timeline.barOrigin", result.stderr)
+            self.assertFalse(display.exists())
+            del source["timeline"]["barOrigin"]
+            score.write_text(json.dumps(source), encoding="utf-8")
+            result = subprocess.run([sys.executable, self.preview, score, display, "--display-bar", "11", "--bars", "1"],
+                                    capture_output=True, timeout=12)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn(b"requires an explicit nonnegative timeline.barOrigin", result.stderr)
+            self.assertFalse(display.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

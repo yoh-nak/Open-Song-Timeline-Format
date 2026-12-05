@@ -355,3 +355,5 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 python -m pip install -r sdk/portable-dsp/examples/standalone/requirements-mcp.txt
 python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY composed-six-eight.ostf audio/second-bar.wav --start-bar 2 --bars 1 --drum-cues
 ```
+
+若要使用编曲备注中的显示小节号，请用 `--display-bar` 代替 `--start-bar`。Core 设置 `timeline.barOrigin: 12` 时，`--display-bar 13 --bars 1` 与 `--start-bar 2 --bars 1` 选择相同的音频。直接试听和 MCP 试听都支持此选项。按显示小节号选择时，Core 必须明确指定小节编号起点。

@@ -23,18 +23,19 @@ def check(library, directory):
         sys.executable, HERE / "compose-offline.py", HERE / "composition-four-bars-six-eight.ostf",
     ], timeout=30)
     core = json.loads(composition)
+    core["timeline"]["barOrigin"] = 12
     core["timeline"]["tempoChanges"].append({"at": 1800, "bpm": 90})
     original = json.dumps(core).encode()
     score.write_bytes(original)
 
-    options = ["--start-bar", "2", "--bars", "1", "--drum-cues"]
     command = [sys.executable, HERE / "render-phrase-excerpt-mcp.py", library, score, output,
-               *options, "--block-frames", "257"]
+               "--display-bar", "13", "--bars", "1", "--drum-cues", "--block-frames", "257"]
     observed = json.loads(subprocess.check_output(command, timeout=40))
-    assert observed["excerpt"] == {"startBar": 2, "barCount": 1, "frames": 90000, "eventCount": 24,
+    assert observed["excerpt"] == {"startBar": 2, "displayBar": 13, "barCount": 1, "frames": 90000, "eventCount": 24,
                                   "tracks": {"lead": 2, "bass": 2, "drums": 8}}
     assert observed["artifact"] == {"name": output.name, "mediaType": "audio/wav"}
-    subprocess.run([sys.executable, HERE / "preview-generated-phrase.py", score, program, *options],
+    subprocess.run([sys.executable, HERE / "preview-generated-phrase.py", score, program, "--start-bar", "2",
+                    "--bars", "1", "--drum-cues"],
                    check=True, capture_output=True, timeout=30)
     receipt = json.loads(subprocess.check_output([
         sys.executable, RENDERER, library, program, direct,

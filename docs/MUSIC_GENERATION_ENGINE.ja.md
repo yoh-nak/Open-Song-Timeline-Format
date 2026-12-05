@@ -388,3 +388,5 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 python -m pip install -r sdk/portable-dsp/examples/standalone/requirements-mcp.txt
 python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY composed-six-eight.ostf audio/second-bar.wav --start-bar 2 --bars 1 --drum-cues
 ```
+
+編曲メモなどの表示小節番号を使うときは、`--start-bar` の代わりに `--display-bar` を指定します。スコアが `timeline.barOrigin: 12` なら、`--display-bar 13 --bars 1` と `--start-bar 2 --bars 1` は同じ区間を再生します。通常の試聴とMCP経由の試聴で使えます。表示番号で指定するには、Coreに小節番号の起点が明記されている必要があります。

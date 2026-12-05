@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## スコアの表示小節番号で試聴区間を選ぶ
+
+developのf6551427から、直接試聴とMCP試聴に `--display-bar` を追加した。保存済みの `timeline.barOrigin` からSource Tick位置を決める。Windowsで表示小節0と、起点10の表示小節11が対応する順番指定と同じ発音プログラムになることを確認した。MCPでは起点12の表示小節13を選び、直接実行で選んだ第2小節と90000フレームのWAVが一致した。前回のUbuntu配布試験でMCP試聴が通過し、総合配布試験は翻訳カタログの未登録17839件で停止した。次は区間指定の結果を使って生成例の試聴手順を整え、配布結果を確認する。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars) · [UbuntuのMCP試聴](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47584219815/job/145875377731)
+
 ## 選んだ小節をローカルMCPでレンダーする
 
 developの9b695f21から、Coreの小節範囲を既存のPortable DSPローカルMCPへ渡すアプリ例を追加した。Windowsで、テンポ変更のある6/8の第2小節をMCPでは257、直接実行では4096フレームずつ処理し、90000フレームのステレオPCM16 WAVが全バイト一致した。再実行で既存WAVが保たれ、空の範囲からはファイルが作られないことも確認した。前回のLinux配布試験では小節範囲の8試験が通過した。総合配布試験を止めていたPython APIリファレンスのAUv3実行例リンク2件を再生成し、索引チェックを通した。ローカルの翻訳カタログ検査は未登録17821件を報告した。次はLinuxのMCP試聴と総合配布試験を確認する。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars) · [Linuxの区間試聴試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47583775152/job/145873974365)

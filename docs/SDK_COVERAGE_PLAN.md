@@ -366,6 +366,8 @@ Phrase auditions accept a one-based Source Bar from the beginning of the Core. T
 
 The application can submit the same selected-bar program to the local Portable DSP MCP sine voice pool. Windows verified exact WAV equality between MCP and the direct renderer, original Score and existing WAV preservation, and absence of output for an empty selection. [MCP audition example](../examples/sdk/render-phrase-excerpt-mcp.py)
 
+The direct audition and MCP client also resolve an explicit `--display-bar` against the saved `timeline.barOrigin`. Windows verified displayed bar zero and nonzero origins. The native MCP WAV selected by displayed bar matched the direct renderer's Source Bar output. [Phrase audition tests](../examples/sdk/test_preview_generated_phrase.py)
+
 Both SDKs also materialize all three parts in one existing OSTFP release-format project with optional routing-only Production. The archive and embedded Core pins are checked independently. The SDK updates the affected Score and Production bindings and preserves mixer settings and attachments. [Routed Phrase fixture](../examples/sdk/phrase-routing.ostfp)
 
 The two-bar example chains the one-bar API using separate destination Clips. Each new candidate is bound to the previous verified Core. The app emits one complete result after both bars pass. [Two-bar Core example](MUSIC_GENERATION_ENGINE.md#sequence-two-phrase-bars)

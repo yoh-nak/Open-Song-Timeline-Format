@@ -6,7 +6,7 @@ from decimal import Decimal
 import json
 from pathlib import Path
 
-from ostf_sdk import SdkError, read_core_note_window
+from ostf_sdk import MAX_SAFE_INTEGER, SdkError, read_core_note_window
 from portable_dsp_preview_clock import source_frame_clock
 
 
@@ -17,13 +17,25 @@ INPUT_LIMIT = 65536
 DRUM_CUES = {"bd": (55, .12), "sd": (180, .08), "hh": (1600, .04)}
 
 
-def make_program(core, *, start_bar=1, bar_count=2, drum_cues=False):
+def make_program(core, *, start_bar=None, display_bar=None, bar_count=2, drum_cues=False):
+    score = json.loads(core, parse_float=Decimal)
+    timeline = score["timeline"]
+    if display_bar is not None:
+        origin = timeline.get("barOrigin")
+        if (type(origin) is Decimal and origin.is_finite() and 0 <= origin <= MAX_SAFE_INTEGER
+                and origin == origin.to_integral_value()):
+            origin = int(origin)
+        if type(origin) is not int or not 0 <= origin <= MAX_SAFE_INTEGER:
+            raise ValueError("Displayed bar selection requires an explicit nonnegative timeline.barOrigin.")
+        if type(display_bar) is not int or display_bar < origin or start_bar is not None:
+            raise ValueError("Select one displayed bar at or after timeline.barOrigin.")
+        start_bar = display_bar - origin + 1
+    elif start_bar is None:
+        start_bar = 1
     if type(start_bar) is not int or start_bar <= 0:
         raise ValueError("The audition start bar must be positive.")
     if type(bar_count) is not int or bar_count <= 0:
         raise ValueError("The audition bar count must be positive.")
-    score = json.loads(core, parse_float=Decimal)
-    timeline = score["timeline"]
     meters = timeline["meterChanges"]
     if (len(meters) != 1 or meters[0].get("at") != 0
             or (meters[0].get("numerator"), meters[0].get("denominator")) not in ((3, 4), (4, 4), (6, 8))):
@@ -84,16 +96,19 @@ def make_program(core, *, start_bar=1, bar_count=2, drum_cues=False):
                 raise ValueError("Expected deterministic in-range drum notes using bd, sd or hh.")
             add_note(note, *cue)
     events.sort(key=lambda event: (event["frame"], event["kind"] == "note-on"))
-    return {"programVersion": 1, "sampleRateHz": SAMPLE_RATE, "channels": 2, "frames": local_frame(end_tick),
-            "attackFrames": ATTACK_FRAMES, "releaseFrames": RELEASE_FRAMES, "events": events}, counts
+    program = {"programVersion": 1, "sampleRateHz": SAMPLE_RATE, "channels": 2, "frames": local_frame(end_tick),
+               "attackFrames": ATTACK_FRAMES, "releaseFrames": RELEASE_FRAMES, "events": events}
+    return program, counts, start_bar
 
 
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("score", type=Path, help="Reviewed Core from offline-phrase-sequence or compose-offline")
     parser.add_argument("program", type=Path, help="Unused path for the independent DSP program")
-    parser.add_argument("--start-bar", type=int, default=1, help="One-based bar counted from Source Tick zero.")
-    parser.add_argument("--bars", type=int, default=2, help="Number of bars to render from --start-bar.")
+    start = parser.add_mutually_exclusive_group()
+    start.add_argument("--start-bar", type=int, help="One-based bar counted from Source Tick zero (default: 1).")
+    start.add_argument("--display-bar", type=int, help="Displayed number based on the score's timeline.barOrigin.")
+    parser.add_argument("--bars", type=int, default=2, help="Number of bars to render from the selected start.")
     parser.add_argument("--drum-cues", action="store_true", help="Add pitched cue sounds for bd, sd and hh.")
     options = parser.parse_args()
     try:
@@ -101,13 +116,17 @@ def main():
             core = file.read(INPUT_LIMIT + 1)
         if len(core) > INPUT_LIMIT:
             raise ValueError("The Core exceeds the audition input limit.")
-        program, counts = make_program(core, start_bar=options.start_bar, bar_count=options.bars, drum_cues=options.drum_cues)
+        program, counts, start_bar = make_program(core, start_bar=options.start_bar, display_bar=options.display_bar,
+                                                  bar_count=options.bars, drum_cues=options.drum_cues)
         with options.program.open("x", encoding="utf-8") as file:
             json.dump(program, file, indent=2)
             file.write("\n")
     except (OSError, ValueError, SdkError) as error:
         parser.exit(1, f"{error}\n")
-    print(json.dumps({"tracks": counts, "frames": program["frames"], "eventCount": len(program["events"])}))
+    summary = {"tracks": counts, "frames": program["frames"], "eventCount": len(program["events"])}
+    if options.display_bar is not None:
+        summary.update(startBar=start_bar, displayBar=options.display_bar)
+    print(json.dumps(summary))
 
 
 if __name__ == "__main__":

@@ -19,9 +19,12 @@ ADAPTER = HERE.parents[1] / "sdk" / "portable-dsp" / "examples" / "c-api" / "por
 POOL_TOOL = "portable_dsp_wav_sine_voice_pool"
 
 
-def prepare(score, program_path, *, start_bar, bars, drum_cues):
-    command = [sys.executable, str(HERE / "preview-generated-phrase.py"), str(score), str(program_path),
-               "--start-bar", str(start_bar), "--bars", str(bars)]
+def prepare(score, program_path, *, start_bar, display_bar, bars, drum_cues):
+    command = [sys.executable, str(HERE / "preview-generated-phrase.py"), str(score), str(program_path), "--bars", str(bars)]
+    if display_bar is not None:
+        command.extend(("--display-bar", str(display_bar)))
+    elif start_bar is not None:
+        command.extend(("--start-bar", str(start_bar)))
     if drum_cues:
         command.append("--drum-cues")
     result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", timeout=30)
@@ -55,7 +58,9 @@ def main():
     parser.add_argument("library", type=Path, help="Installed Portable DSP C shared library")
     parser.add_argument("score", type=Path, help="Reviewed Core from offline-phrase-sequence or compose-offline")
     parser.add_argument("destination", type=Path, help="New WAV in an existing audio directory")
-    parser.add_argument("--start-bar", type=int, default=1)
+    start = parser.add_mutually_exclusive_group()
+    start.add_argument("--start-bar", type=int, help="One-based bar counted from Source Tick zero (default: 1).")
+    start.add_argument("--display-bar", type=int, help="Displayed number based on the score's timeline.barOrigin.")
     parser.add_argument("--bars", type=int, default=2)
     parser.add_argument("--drum-cues", action="store_true")
     parser.add_argument("--block-frames", type=int, default=4096)
@@ -66,13 +71,14 @@ def main():
         destination = options.destination.parent.resolve(strict=True) / options.destination.name
         with TemporaryDirectory(prefix="ostf-phrase-excerpt-") as directory:
             program, excerpt = prepare(options.score, Path(directory) / "excerpt.json", start_bar=options.start_bar,
-                                       bars=options.bars, drum_cues=options.drum_cues)
+                                       display_bar=options.display_bar, bars=options.bars, drum_cues=options.drum_cues)
         voices, storage = options.voice_pool
         result = asyncio.run(render(library, destination, program, block_frames=options.block_frames,
                                     max_voices=voices, max_storage_bytes=storage))
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"{error}\n")
-    print(json.dumps(result | {"excerpt": {"startBar": options.start_bar, "barCount": options.bars, **excerpt}},
+    start_bar = 1 if options.start_bar is None else options.start_bar
+    print(json.dumps(result | {"excerpt": {"startBar": start_bar, "barCount": options.bars, **excerpt}},
                      ensure_ascii=True))
 
 
