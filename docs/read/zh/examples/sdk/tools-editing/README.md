@@ -208,6 +208,11 @@ Windows 实机回放将目标设备以 50% 保存后发布修订 2。撤销恢�
 
 使用 `--vst3-sync` 后，两个实 VST3 Tool 会读取两种语言生成的原始视图字节。17 个阶段覆盖重新订阅、拒绝旧通知和过期响应，以及重复投递。
 
+<a id="save-both-devices-in-one-ostfp"></a>
+### 将两个设备保存到同一个 OSTFP
+
+同一测试在一个项目中先保存 VST3，再保存 CLAP。撤销最近一次 CLAP 编辑会逐字节恢复上一个 ZIP，并保留 VST3 的编辑结果、乐曲数据和 WAV。两个 SDK 解析出相同的状态绑定，宿主可重新打开两个设备。
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## 应用和撤销 CLAP 布尔开关

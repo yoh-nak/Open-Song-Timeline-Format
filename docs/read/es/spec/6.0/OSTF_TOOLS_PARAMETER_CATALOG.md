@@ -45,6 +45,8 @@ El host vincula los permisos de los dispositivos con una suscripción autorizada
 
 Una nueva aplicación o acción de Deshacer publica su revisión una vez. Los reintentos y las solicitudes rechazadas no publican otra revisión. Si falla la captura, el host reintenta la publicación.
 
+La referencia guarda cada dispositivo en el mismo punto de control. Deshacer recupera exactamente el ZIP inmediatamente anterior. [OSTFP](../../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
+
 <a id="block-scoped-automation-proposal-reference"></a>
 
 ## Propuesta de automatización por bloque

@@ -5,6 +5,53 @@ from sqlite3 import Error as SqliteError
 from native_plugin_state_package import NativeState, read_states
 from native_state_checkpoint import PROJECT, _prepare, _stage, _undo, require
 from ostf_sdk import ProjectSyncHost, SdkError
+from plugin_parameter_host import ReferencePluginSession
+
+
+def open_saved_plugin_session(project_id, natives, store, capture_views, allows_instance, allows_parameter):
+    """Open the fixture's distinct native devices on one durable checkpoint."""
+    natives = dict(natives)
+    identities = {(native.format, native.plugin_id): key for key, native in natives.items()}
+    require(natives and len(identities) == len(natives), "the saved fixture needs distinct native identities")
+    checkpoint = store.read(PROJECT)
+    require(checkpoint is not None, "no saved multi-device checkpoint to open")
+    archive = checkpoint.bytes.copy_bytes()
+
+    def saved_states(data):
+        states = {identities[(state.format, state.plugin_id)]: state for state in read_states(data)
+                  if (state.format, state.plugin_id) in identities}
+        require(states.keys() == natives.keys(), "a native device has no unique saved state")
+        return states
+
+    def project_views(data, changed=None, value=None):
+        states = saved_states(data)
+        require(all(native.capture_state() == states[key].data for key, native in natives.items()),
+                "live native device state differs from the checkpoint being projected")
+        active = identities[(changed.format, changed.plugin_id)] if changed else None
+        gains = {key: value if key == active else SavedParameterBackend._native_value(native)
+                 for key, native in natives.items()}
+        return capture_views(data, gains)
+
+    states = saved_states(archive)
+    previous = []
+    try:
+        for key, native in natives.items():
+            previous.append((native, native.capture_state()))
+            SavedParameterBackend._restore_native(native, states[key].data)
+        sync = ProjectSyncHost(project_id, project_views(archive))
+        backends = {key: SavedParameterBackend(native, store, sync, project_views, storage_revision=int(checkpoint.revision))
+                    for key, native in natives.items()}
+        session = ReferencePluginSession(project_id, backends, allows_instance, allows_parameter)
+        current = store.read(PROJECT)
+        require(current is not None and current.revision == checkpoint.revision
+                and current.bytes.identify() == checkpoint.bytes.identify(),
+                "saved multi-device checkpoint changed during open")
+    except Exception:
+        for native, state in reversed(previous):
+            SavedParameterBackend._restore_native(native, state)
+        raise
+    # The saved backends publish from the durable transaction using the same sync clock.
+    return session, sync
 
 
 class SavedParameterBackend:

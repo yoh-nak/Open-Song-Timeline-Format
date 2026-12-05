@@ -45,6 +45,8 @@ CLAP 测试开关明确将已知的原生值 0 和 1 映射到 JSON 布尔值。
 
 每次新应用或撤销只发布一次修订。重放与拒绝不产生新修订。获取视图失败时，宿主先重试发布，再确认后续编辑。
 
+参考实现将目标设备保存到同一检查点。撤销最近的编辑会精确恢复上一个 ZIP。 [OSTFP](../../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
+
 <a id="block-scoped-automation-proposal-reference"></a>
 
 ## 块内自动化提案

@@ -57,6 +57,8 @@ The trusted host binds device grants to an authorized Project Sync subscription.
 
 A new Apply or Undo publishes its revision once. Replay and rejected requests add no revision. View capture failures leave publication pending until the host retries it.
 
+The shared-checkpoint reference saves each device independently in one project and restores the exact preceding ZIP on Undo. [OSTFP](../../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
+
 <a id="block-scoped-automation-proposal-reference"></a>
 
 ## Block-scoped automation proposal reference

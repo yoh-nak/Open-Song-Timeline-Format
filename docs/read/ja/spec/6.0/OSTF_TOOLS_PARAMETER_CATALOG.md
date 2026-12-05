@@ -45,6 +45,8 @@ CLAPの検証用スイッチでは、意味が分かっているネイティブ�
 
 新しい適用またはUndoごとに改訂を一度だけ発行します。再送や拒否では発行しません。ビューの取得失敗時は同期が保留になり、後続の編集を確定する前にホストが発行を再試行します。
 
+共通のチェックポイントに対象デバイスの状態を保存します。直近の編集をUndoすると、もう片方の保存結果を含む直前のZIPが復元されます。 [OSTFP](../../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
+
 <a id="block-scoped-automation-proposal-reference"></a>
 
 ## ブロック単位のオートメーション提案

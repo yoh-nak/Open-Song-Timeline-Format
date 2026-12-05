@@ -198,6 +198,19 @@ The same verifier exports the SQLite checkpoint archives and replays them throug
 
 Pass `--vst3-sync $SyncProbe $SyncFixture` to replay both languages' exact view bytes through two live VST3 Tools. The native probe checks all 17 stages. It replaces both subscriptions on reopen, rejects delayed notices from the previous attachment and rejects a reply below the requested revision. Rejected edits and repeated notices cause no extra snapshot read. [Probe build](#replay-the-parameter-views-through-vst3)
 
+<a id="save-both-devices-in-one-ostfp"></a>
+### Save both devices in one OSTFP checkpoint
+
+The command above also opens VST3 and CLAP in one saved project. Saving VST3 at 50% preserves CLAP at 25%. Saving CLAP at 37.5% preserves the preceding VST3 save. Undo on the latest CLAP edit restores the exact preceding ZIP. The Score and WAV stay byte-identical. Both SDKs reopen the same state bindings. After reopen, the sync revision starts again at 1 while the next save advances the existing SQLite revision.
+
+```mermaid
+flowchart LR
+    A["Open · VST3 25% / CLAP 25%"] --> B["Save VST3 · 50% / 25%"]
+    B --> C["Save CLAP · 50% / 37.5%"]
+    C --> D["Undo CLAP · restore preceding ZIP"]
+    D --> E["Reopen · VST3 50% / CLAP 25%"]
+```
+
 ## Apply and undo a Boolean CLAP switch
 
 Build the Portable DSP CLAP example with `BUILD_TESTING=ON`. Run `python examples/sdk/tools-editing/check_native_switch.py CLAP_HOST SWITCH_MODULE`, using the built `portable_dsp_clap_test` executable and `portable_dsp_switch_clap_fixture.clap` module. The switch fixture has a distinct CLAP ID and saved-state header. It signals a stepped parameter with native values 0 and 1. The catalog exposes a JSON Boolean to the Tool.

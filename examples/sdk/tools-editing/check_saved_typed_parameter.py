@@ -4,19 +4,21 @@ from argparse import ArgumentParser
 from contextlib import closing
 from dataclasses import replace
 import json
+from io import BytesIO
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
+from zipfile import ZipFile
 
 from check_native_parameter import open_native, require
 from native_parameter_sync import _views
-from native_plugin_state_package import LIMITS, NativeState, build_package, read_states
+from native_plugin_state_package import LIMITS, SOURCE_WAV, NativeState, build_package, read_states
 from native_state_checkpoint import PROJECT, _prepare, _restart_undo, _stage, _store, _write_from_node
 from ostf_sdk import ByteSequence, ProjectSyncClient, ProjectSyncHost, encode_draft_tool_proposal_request
-from parameter_attachment import ParameterAttachment
+from parameter_attachment import ParameterAttachment, PluginSessionAttachment
 from plugin_parameter_host import TARGET, TYPED_OPERATION, ReferenceParameterHost
-from saved_parameter_backend import SavedParameterBackend
+from saved_parameter_backend import SavedParameterBackend, open_saved_plugin_session
 
 
 def witness(state):
@@ -318,6 +320,133 @@ def check_saved_edit(native, database, initial, rival_state, winning_device, nat
             print(f"{native.format}: both language traces passed the live VST3 Project Sync ABI.")
 
 
+def check_shared_checkpoint(database, devices, initial):
+    project = "two-saved-devices"
+    natives = dict(zip(("channel-a", "channel-b"), devices, strict=True))
+    archive = build_package(initial)
+    original = ByteSequence.capture(archive, LIMITS.max_archive_bytes)
+    capabilities = {"revisions": [1], "operations": [
+        {"operation": TYPED_OPERATION, "target": TARGET, "requiredHostFeatures": []},
+    ]}
+
+    def views(data, gains):
+        states = {state.format: state.receipt() for state in read_states(data)}
+        rows = {key: {"gain": gain, "state": states[natives[key].format]} for key, gain in gains.items()}
+        return {scope: ByteSequence.capture(json.dumps({key: rows[key] for key in keys}).encode(), 4096)
+                for scope, keys in (("both", natives), ("channel-a", ("channel-a",)), ("channel-b", ("channel-b",)))}
+
+    def open_session(store, instance):
+        return open_saved_plugin_session(instance, natives, store, views, lambda _key: True,
+                                         lambda _key, _access, _parameter: True)
+
+    def encode(attachment, key, after):
+        catalog = attachment.catalog(key)
+        parameter, = catalog["parameters"]
+        fields = {name: catalog[name] for name in ("projectId", "instanceId", "projectRevision", "catalogRevision")}
+        fields.update(parameterId=parameter["id"], before=parameter["value"], after=after, unit=parameter["unit"])
+        return encode_draft_tool_proposal_request(capabilities, capabilities, TARGET, set(), TYPED_OPERATION,
+                                                  json.dumps(fields).encode())
+
+    def preserved_members(data):
+        with ZipFile(BytesIO(data)) as package:
+            score_path = json.loads(package.read("manifest.json"))["score"]["path"]
+            return package.read(score_path), package.read(SOURCE_WAV)
+
+    with closing(_store(database)) as store:
+        require(store.replace(PROJECT, None, original, "seed").revision == "1", "multi-device seed failed")
+        session, sync = open_session(store, project)
+        editors = {key: PluginSessionAttachment(sync, session, key, lambda selected, key=key: selected == key,
+                                               lambda _key, _access, _parameter: True) for key in natives}
+        watcher = ProjectSyncClient(sync.subscribe("both"))
+
+        def read_commit(revision, gains):
+            notice = sync.notice(watcher.snapshot.subscription_id, watcher.snapshot.project_revision)
+            require(notice is not None and notice["projectRevision"] == revision and watcher.notify(notice),
+                    "committed multi-device view did not advance once")
+            request = watcher.read_request()
+            require(watcher.accept(sync.read(request["subscriptionId"], request["projectRevision"])),
+                    "watcher refused the committed multi-device view")
+            checkpoint = store.read(PROJECT)
+            data = checkpoint.bytes.copy_bytes()
+            require(checkpoint.revision == str(revision), "the archive and view revisions differed")
+            require(json.loads(watcher.snapshot.view.copy_bytes()) == json.loads(views(data, gains)["both"].copy_bytes()),
+                    "the observer received different gains or device digests from the saved checkpoint")
+            require(preserved_members(data) == preserved_members(archive), "the Score or WAV changed")
+            fixture = database.with_name(f"two-devices-{revision}.ostfp")
+            fixture.write_bytes(data)
+            javascript = subprocess.run(
+                ["node", str(Path(__file__).with_name("read-native-state-package.mjs")), str(fixture)],
+                stdout=subprocess.PIPE, check=True, timeout=10,
+            )
+            require(json.loads(javascript.stdout) == [state.receipt() for state in read_states(data)],
+                    "the SDKs reopened different shared-checkpoint state bindings")
+            return data
+
+        vst, clap = editors.values()
+        require(devices[1].compare_and_set(1, devices[1].parameter_id, 25, 37.5)["status"] == "applied",
+                "could not precondition an unsaved change on the other device")
+        try:
+            vst.propose("channel-a", encode(vst, "channel-a", 50), confirmed=True, request_id="unsaved-peer")
+        except RuntimeError as error:
+            require(str(error) == "live native device state differs from the checkpoint being projected",
+                    "unexpected failure while checking the unsaved peer")
+        else:
+            raise RuntimeError("a saved view included an unsaved device value")
+        require(store.read(PROJECT).bytes.copy_bytes() == archive and sync.project_revision == 1
+                and devices[0].capture_state() == initial[0].data
+                and devices[1].snapshot()["parameters"][0]["value"] == 37.5,
+                "rejecting a mismatched view modified the checkpoint or the unsaved peer")
+        require(devices[1].restore_state(initial[1].data), "could not restore the peer baseline")
+        old_clap = encode(clap, "channel-b", 37.5)
+        vst_request = encode(vst, "channel-a", 50)
+        require(vst.propose("channel-a", vst_request, confirmed=True, request_id="gain") ==
+                {"status": "applied", "revision": 2, "value": 50}, "VST3 save did not advance the common checkpoint")
+        vst_saved = read_commit(2, {"channel-a": 50, "channel-b": 25})
+        vst_written, clap_untouched = read_states(vst_saved)
+        require(vst_written.data == devices[0].capture_state() and clap_untouched == initial[1],
+                "VST3 save changed the untouched CLAP")
+        require(clap.propose("channel-b", old_clap, confirmed=True) == {"status": "stale"},
+                "an earlier CLAP request survived the VST3 save")
+        clap_request = encode(clap, "channel-b", 37.5)
+        result = clap.propose("channel-b", clap_request, confirmed=True, request_id="gain")
+        require(result == {"status": "applied", "revision": 3, "value": 37.5}
+                and clap.propose("channel-b", clap_request, confirmed=True, request_id="gain") == result,
+                "CLAP save or receipt replay did not use the shared checkpoint")
+        mixed = read_commit(3, {"channel-a": 50, "channel-b": 37.5})
+        require(read_states(mixed) == (vst_written, NativeState("clap", devices[1].plugin_id, devices[1].capture_state())),
+                "CLAP save changed the previously saved VST3 state")
+        require(vst.undo("channel-a", confirmed=True) == {"status": "stale"}
+                and sync.notice(watcher.snapshot.subscription_id, 3) is None, "older VST3 Undo overwrote the CLAP save")
+        require(clap.undo("channel-b", confirmed=True) == {"status": "applied", "revision": 4, "value": 25},
+                "latest CLAP Undo failed")
+        require(read_commit(4, {"channel-a": 50, "channel-b": 25}) == vst_saved
+                and tuple(native.capture_state() for native in devices) == (vst_written.data, initial[1].data),
+                "CLAP Undo failed to restore the preceding ZIP and retain native VST3")
+        sync.close()
+
+    for native, state in zip(devices, initial, strict=True):
+        require(native.restore_state(state.data), "failed to precondition the devices for reopen")
+    with closing(_store(database)) as store:
+        reopened, new_sync = open_session(store, project + "-reopened")
+        require(new_sync.project_revision == 1 and store.read(PROJECT).revision == "4"
+                and reopened.catalog("channel-a")["parameters"][0]["value"] == 50
+                and reopened.catalog("channel-b")["parameters"][0]["value"] == 25,
+                "reopen did not restore saved device states and reset the open project revision")
+        editor = PluginSessionAttachment(new_sync, reopened, "channel-b", lambda key: key == "channel-b",
+                                         lambda _key, _access, _parameter: True)
+        request = encode(editor, "channel-b", 37.5)
+        require(editor.propose("channel-b", request, confirmed=True, request_id="gain") ==
+                {"status": "applied", "revision": 2, "value": 37.5}
+                and new_sync.project_revision == 2 and store.read(PROJECT).revision == "5",
+                "reopened session did not advance both revision domains")
+        require(editor.undo("channel-b", confirmed=True) == {"status": "applied", "revision": 3, "value": 25}
+                and new_sync.project_revision == 3 and store.read(PROJECT).revision == "6"
+                and store.read(PROJECT).bytes.copy_bytes() == vst_saved,
+                "Undo after reopen did not retain the earlier VST3 save")
+        new_sync.close()
+    print("One OSTFP checkpoint retained VST3, CLAP, Score and WAV across interleaved saves, exact Undo and reopen.")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("vst3_host")
@@ -356,6 +485,7 @@ def main():
             print(f"{device.format}: reload published revision 4 once; Apply and exact Undo published revisions 5 and 6.")
             print(f"{device.format}: newer revision 8 stayed intact while historical Apply revision 7 required reopen.")
             print(f"{device.format}: fresh native session reopened revision 8, then saved and undid at 9 and 10.")
+        check_shared_checkpoint(Path(directory) / "two-devices.sqlite", devices, initial)
 
 
 if __name__ == "__main__":

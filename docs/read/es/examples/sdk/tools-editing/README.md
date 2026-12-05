@@ -208,6 +208,11 @@ El verificador vuelve a leer los mismos archivos en JavaScript. Los registros de
 
 Con la opción `--vst3-sync`, dos Tools VST3 reales leen los bytes exactos de ambas implementaciones. Las 17 etapas comprueban el reemplazo de las dos suscripciones, los avisos retirados, las respuestas tardías y la entrega duplicada.
 
+<a id="save-both-devices-in-one-ostfp"></a>
+### Guardar ambos dispositivos en un solo OSTFP
+
+La misma prueba guarda VST3 y luego CLAP en un proyecto. Deshacer la última edición de CLAP recupera exactamente el ZIP anterior y conserva el cambio de VST3, la partitura y el WAV. Los dos SDK resuelven los mismos estados y el host reabre ambos dispositivos.
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## Aplicar y deshacer un interruptor CLAP booleano

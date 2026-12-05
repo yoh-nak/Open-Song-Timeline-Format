@@ -204,6 +204,11 @@ The verifier checks the same saved archives in JavaScript. The Python and JavaSc
 
 With the optional `--vst3-sync` probe, two live VST3 Tools read both languages' exact view bytes. The 17 stages cover replacement of both subscriptions, retired notices, late replies and duplicate delivery.
 
+<a id="save-both-devices-in-one-ostfp"></a>
+### Save both devices in one OSTFP checkpoint
+
+The same command saves VST3, then CLAP, in one project. The latest CLAP Undo restores the preceding ZIP byte for byte, retaining the VST3 change, Score and WAV. Both SDKs resolve the same saved states, and the host reopens both devices.
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## Apply and undo a Boolean CLAP switch

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## VST3とCLAPを同じOSTFPに保存する
+
+developの203a1f10から、実VST3とCLAPを同じSQLiteのOSTFPチェックポイントに接続した。VST3を50%、CLAPを37.5%に順に保存し、CLAPのUndoでVST3が50%の直前のZIPを完全に復元した。スコア・WAV・別デバイスの状態を保持し、保存状態の参照先は両SDKで一致した。未保存の別デバイスの値がある場合は同期ビューの発行を止め、確定済みZIPと未保存の値を保持した。再オープン後にも編集とUndoを確認。次は同じ製品を複数挿した場合に、保存先のデバイスIDで状態を識別する。正式リリースは保留。 [2デバイスの実機手順](../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
+
 ## 複数デバイスの編集確定と同期ビュー発行をまとめる
 
 developの7a329955から、実VST3・CLAPを扱う参照ホストで適用・Undoと同期ビューの発行を同じ処理経路にした。プレビュー、古い提案、切断後の操作、再送で新しい改訂が出ないことを照合した。ビュー取得を失敗させた試験では、実機の値と最終公開済みのビューを保持し、同期だけを再試行して新しい改訂を届けた。両形式の既存OSTFP試験も17段階ずつ通過。現在の共通経路はメモリ内の即時数値変更を扱う。次は両形式を1つのOSTFPチェックポイントに結び、別デバイスを保持したまま保存・Undoできることを検証する。正式リリースは保留。 [実機の再現手順](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
