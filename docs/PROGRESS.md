@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 型付き提案を実プラグインのゲインに適用する
+
+developのaf304fe3から、Python参照ホストの型付き照合をWindowsのVST3とCLAPのゲイン経路につないだ。単位の不一致と権限の取り消しを拒否し、ネイティブ書き込みなしで元の状態バイト列と音声出力を維持した。承認後の適用とUndoは両モジュールで37.5%→25%→37.5%。OSTFPの再読込、SQLiteの競合検証とVST3 Project Syncも通過した。正式リリースは保留。次は `sdk/portable-dsp/examples/clap/gain_plugin.cpp` と `sdk/cpp/tests/tools_vst3_parameter_fixture.hpp` を確認し、真偽値をネイティブの値と音声出力で検証する。 [実プラグインでの再現](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
 ## 型付きの編集提案を適用前に照合する
 
 developのbdec4d78から、JavaScriptとPythonの参照例に型付き提案の事前照合を追加した。対象ID、両改訂、現在の読み書き権限、変更前の値と変更後の型・範囲を検証し、共通20件で両実装の判定が一致した。既存の数値編集試験も両実装で通過した。今回の参照例は適用前の照合まで。正式リリースは保留。次は `examples/sdk/tools-editing/check_native_parameter.py` の実ゲイン経路を型付き照合につなぎ、拒否時に状態と音声が変化しないことを確認する。 [照合の再現手順](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)

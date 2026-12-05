@@ -16,7 +16,7 @@ sys.path.insert(0, str(HERE.parents[2] / "sdk" / "python" / "src"))
 
 from ostf_sdk import (
     SdkError, encode_draft_tool_proposal_request, inspect_edition_ostfp,
-    parse_draft_tool_parameter_catalog, replace_ostfp_plugin_state,
+    parse_draft_tool_parameter_catalog, parse_draft_tool_proposal_request, replace_ostfp_plugin_state,
 )
 from native_plugin_state_package import (
     LIMITS, SOURCE_WAV, NativeState, build_package, check_rejections, read_states, with_shared_vst3_state,
@@ -24,6 +24,7 @@ from native_plugin_state_package import (
 from native_parameter_sync import check_parameter_sync
 from native_state_checkpoint import check_checkpoint
 from plugin_parameter_host import OPERATION, TARGET, ReferenceParameterHost
+from typed_parameter_gate import check_typed_edit
 
 
 class NativeGain:
@@ -105,7 +106,7 @@ def audio_gain(percent):
     return struct.unpack("<f", struct.pack("<f", percent / 100))[0]
 
 
-def check_live_catalog(host, backend):
+def check_live_catalog(host, backend, *, can_write=True):
     snapshot = host.catalog()
     catalog = {
         "revision": 1,
@@ -115,7 +116,8 @@ def check_live_catalog(host, backend):
         "parameters": [{
             "id": item["id"], "name": item["name"], "type": "number", "unit": "percent",
             "minimum": item["minimum"], "maximum": item["maximum"], "value": item["value"],
-            "access": {"read": True, "write": item["writable"], "automate": False, "modulate": False},
+            "access": {"read": True, "write": can_write and item["writable"],
+                       "automate": False, "modulate": False},
             "conversion": {"kind": "linear", "nativeMinimum": 0, "nativeMaximum": 1,
                            "nativeUnit": "normalized" if backend.format == "vst3" else "ratio"},
         } for item in snapshot["parameters"]],
@@ -125,14 +127,15 @@ def check_live_catalog(host, backend):
     javascript = subprocess.run(["node", str(HERE / "plugin-parameter-request.mjs"), "--catalog"],
                                 input=wire, stdout=subprocess.PIPE, check=True, timeout=10)
     require(json.loads(javascript.stdout) == python == catalog, "catalog decoders disagree on the live native gain")
-    return python["parameters"][0]
+    return python
 
 
 def replay(backend, initial, edited):
     authorized = True
     host = ReferenceParameterHost("song-session", "vocal-gain", backend,
                                   lambda access, key: key == backend.parameter_id and (access == "read" or authorized))
-    parameter = check_live_catalog(host, backend)
+    catalog = check_live_catalog(host, backend)
+    parameter = catalog["parameters"][0]
     feature = "parameter-edit"
     capabilities = {"revisions": [1], "operations": [
         {"operation": OPERATION, "target": TARGET, "requiredHostFeatures": [feature]},
@@ -158,19 +161,47 @@ def replay(backend, initial, edited):
     wrong_instance = python_request({**edit, "instanceId": "guitar-gain"})
     require(host.proposal(wrong_instance, True)["status"] == "wrong-target" and not backend.applications,
             "another instance's proposal reached the plug-in")
+    typed_operation = "set-typed-plugin-parameter"
+    typed_capabilities = {"revisions": [1], "operations": [
+        {"operation": typed_operation, "target": TARGET, "requiredHostFeatures": [feature]},
+    ]}
+    typed_edit = {key: value for key, value in edit.items() if key != "baseRevision"}
+    typed_edit["projectRevision"] = edit["baseRevision"]
+
+    def typed_proposal(value, confirmed=False):
+        wire = encode_draft_tool_proposal_request(typed_capabilities, typed_capabilities, TARGET, {feature},
+                                                  typed_operation, input_bytes(value))
+        proposal = parse_draft_tool_proposal_request(wire)
+        current = check_live_catalog(host, backend, can_write=authorized)
+        status = check_typed_edit(current, proposal)
+        if status != "checked" or not confirmed:
+            return {"status": status}
+        # Use the established native compare-and-set and Undo path for numeric gain.
+        legacy = {key: item for key, item in value.items() if key != "projectRevision"}
+        return host.proposal(python_request({**legacy, "baseRevision": value["projectRevision"]}), True)
+
+    require(typed_proposal(typed_edit)["status"] == "checked", "typed preview was not accepted")
+    require(typed_proposal({**typed_edit, "unit": "ratio"}, True)["status"] == "invalid-value",
+            "wrong typed unit reached the native route")
     authorized = False
     require(host.proposal(request, True)["status"] == "denied" and not backend.applications,
             "revoked grant reached the plug-in")
+    require(typed_proposal(typed_edit, True)["status"] == "denied" and not backend.applications,
+            "revoked typed grant reached the plug-in")
+    require(backend.capture_state() == initial_state and backend.snapshot()["parameters"][0]["value"] == initial,
+            "a rejected typed proposal changed gain or native state")
     authorized = True
-    applied = host.proposal(request, True)
+    applied = typed_proposal(typed_edit, True)
     require(applied == {"status": "applied", "revision": 2, "value": edited}, "confirmed request was not applied")
-    require(check_live_catalog(host, backend)["value"] == edited, "catalog did not report the applied gain")
+    require(check_live_catalog(host, backend)["parameters"][0]["value"] == edited,
+            "catalog did not report the applied gain")
     edited_state = backend.capture_state()
     require(initial_state != edited_state, "native state did not record the confirmed edit")
     require(host.proposal(request, True)["status"] == "stale", "replayed request was not rejected")
     undone = host.undo(True)
     require(undone == {"status": "applied", "revision": 3, "value": initial}, "Undo failed")
-    require(check_live_catalog(host, backend)["value"] == initial, "catalog did not report restored gain")
+    require(check_live_catalog(host, backend)["parameters"][0]["value"] == initial,
+            "catalog did not report restored gain")
     require(backend.applications == [edited, initial], "native write count or ordering differs")
     require(backend.capture_state() == initial_state, "Undo changed the original native state bytes")
 

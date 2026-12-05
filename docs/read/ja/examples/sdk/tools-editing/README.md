@@ -164,6 +164,8 @@ flowchart LR
 
 [提案の草案](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)
 
+[Windowsの実プラグイン試験](#compare-the-live-vst3-and-clap-gain-controls)では、単位違いと権限取り消しを拒否し、保存状態と音声を維持しました。VST3とCLAPの適用・Undoはともに37.5% → 25% → 37.5%でした。
+
 <a id="compare-score-edits"></a>
 ## スコア編集を比較する
 

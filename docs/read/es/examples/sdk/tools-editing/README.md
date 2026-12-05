@@ -164,6 +164,8 @@ flowchart LR
 
 [Borrador de la propuesta](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)
 
+La [prueba de Windows](#compare-the-live-vst3-and-clap-gain-controls) conserva el estado nativo y el audio al rechazar una propuesta. Aplicar y deshacer da 37,5 % → 25 % → 37,5 % con VST3 y CLAP.
+
 <a id="compare-score-edits"></a>
 ## Comparar las ediciones de la partitura
 

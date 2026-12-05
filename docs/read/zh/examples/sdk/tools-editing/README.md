@@ -164,6 +164,8 @@ flowchart LR
 
 [提案草案](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)
 
+[Windows 原生测试](#compare-the-live-vst3-and-clap-gain-controls)确认拒绝请求时保留插件状态和音频。VST3 和 CLAP 的应用与撤销结果均为 37.5% → 25% → 37.5%。
+
 <a id="compare-score-edits"></a>
 ## 比较乐曲数据的编辑
 

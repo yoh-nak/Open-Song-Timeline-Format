@@ -146,7 +146,7 @@ flowchart LR
   Gate --> Rejected["Rejected · skip dispatch"]
 ```
 
-The gate performs no native dispatch. The existing immediate numeric bridge exercises native Apply and Undo. [Proposal draft](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)
+The 20-case test checks decisions before dispatch. The [Windows two-format replay](#compare-the-live-vst3-and-clap-gain-controls) also uses the Python gate in front of the existing numeric bridge. A wrong unit or a revoked write grant preserves the original plug-in state and audio. Confirming a current proposal changes both live gains from 37.5% to 25%. Undo restores both to 37.5%. [Proposal draft](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)
 
 ## Compare score edits
 
