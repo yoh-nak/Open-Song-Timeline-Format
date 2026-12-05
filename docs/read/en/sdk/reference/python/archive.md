@@ -941,7 +941,7 @@ materialize_ostfp_melody_candidate(source: bytes | bytearray, expected: Artifact
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5780) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.py#L18)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5780) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.py#L24)
 
 ## materialize_ostfp_phrase_candidate
 

@@ -148,6 +148,8 @@ Windows 测试采用 120 BPM、PPQ 960 和 48 kHz。C、F、G、C 分别从第 0
 
 SDK 可以在带混音路由和附件的现有 OSTFP 中应用候选。编辑前核对档案和内嵌 Score。示例向 `lead-clip` 添加四个音符，并保留 `lead-mixer` 到 `master` 的路由。 [OSTFP 示例](../examples/sdk/melody-routing.ostfp)
 
+当现有片段与一个结构化三和弦覆盖整个小节时，Melody 支持固定 3/4。运行 `offline-melody` 示例时加上 `--waltz`。在 960 PPQ 下，小节从 Source Tick 2880 开始，片段从 2400 开始。C4、E4、G4 分别从 2880、3840、4800 开始，在片段内对应 480、1440、2400。Provider 通过 `beatsPerBar: 3`（Python 为 `beats_per_bar`）读取拍数并返回三个音高索引。字段缺失时按四拍处理。
+
 <a name="first-bass-generator"></a>
 
 ## 首个贝斯生成器提案

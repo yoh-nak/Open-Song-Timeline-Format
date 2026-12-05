@@ -581,6 +581,39 @@ class HarmonyGenerationTests(unittest.TestCase):
 
 
 class MelodyGenerationTests(unittest.TestCase):
+    def test_three_four_melody_and_external_provider(self):
+        profile = inspect_implementation_profile(describe_capabilities(), CAP)
+        claim = next(value for value in profile["claims"] if value["id"] == "offline-melody-3-4")
+        self.assertEqual(claim["actions"], ("generate",))
+        core = json.loads(MELODY_SOURCE)
+        core["timeline"]["meterChanges"][0]["numerator"] = 3
+        core["harmony"]["chords"][0].update(start=2880, duration=2880)
+        core["tracks"][0]["clips"][0]["start"] = 2400
+        source = json.dumps(core).encode()
+        request = MelodyGenerationRequest("motif", "lead", "lead-clip", 2880, 60)
+        candidate = generate_melody(source, request, CAP)
+        self.assertEqual(candidate.context.beats_per_bar, 3)
+        self.assertEqual([(note.start, note.duration, note.pitch) for note in candidate.notes],
+                         [(480, 960, 60), (1440, 960, 64), (2400, 960, 67)])
+
+        def provider(context):
+            self.assertEqual(context.beats_per_bar, 3)
+            return MelodyProviderResult("probe", "1", (2, 1, 0))
+
+        changed = generate_melody(source, request, CAP, provider)
+        result = materialize_melody_candidate(source, request, changed, CAP)
+        output = result.output.copy_bytes()
+        self.assertEqual(json.loads(output)["tracks"][1], core["tracks"][1])
+        notes = read_core_note_window(output, 2880, 5760, CAP, 100, track_id="lead", clip_id="lead-clip")
+        self.assertEqual([(note.start_tick, note.end_tick, note.pitch) for note in notes],
+                         [(2880, 3840, 67), (3840, 4800, 64), (4800, 5760, 60)])
+        with self.assertRaises(SdkError) as invalid:
+            generate_melody(source, request, CAP, lambda _: MelodyProviderResult("probe", "1", (0, 1, 2, 1)))
+        self.assertEqual(invalid.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+        with self.assertRaises(SdkError) as off_grid:
+            generate_melody(source, replace(request, start_tick=3840), CAP)
+        self.assertEqual(off_grid.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+
     def setUp(self):
         values = MELODY["request"]
         self.request = MelodyGenerationRequest(values["id"], values["trackId"], values["clipId"], values["startTick"],

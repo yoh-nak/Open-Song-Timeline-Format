@@ -154,6 +154,8 @@ The hand-authored output passed the Core Validator and both SDK note readers. Th
 
 The SDK can apply a Melody candidate inside an existing OSTFP with mixer routing and an attachment. The archive and embedded Score are checked before editing. The example writes four notes to `lead-clip` and retains the `lead-mixer` route to `master`. [OSTFP example](../examples/sdk/melody-routing.ostfp)
 
+Melody also accepts fixed 3/4 when the existing Clip and one structured triad cover the requested bar. Pass `--waltz` to either `offline-melody` example. At 960 PPQ the bar begins at Source Tick 2880 and the Clip at 2400. C4, E4 and G4 start at 2880, 3840 and 4800, with Clip-local starts 480, 1440 and 2400. The Provider context supplies `beatsPerBar: 3` (`beats_per_bar` in Python) and requires three pitch indices. Four beats remain the default when the field is absent.
+
 <a name="first-bass-generator"></a>
 
 ## First Bass Generator proposal

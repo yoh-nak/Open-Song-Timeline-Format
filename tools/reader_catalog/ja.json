@@ -3386,6 +3386,9 @@
   "Tonic with explicit spelling, such as \"C\", \"F#\" or \"Db\".": "C、F#、Dbのように綴りを指定する主音です。",
   "Defaults to major. Minor uses the natural-minor scale.": "既定は長調です。minorは自然短音階を使います。",
   "Propose four Notes within one existing empty melodic Clip.": "既存の空のメロディークリップ内に4ノートを提案します。",
+  "Present for a three-beat bar. Omission means four beats.": "3拍の小節で返ります。項目がない場合は4拍です。",
+  "Propose one Note per beat within one empty melodic Clip in fixed 3/4 or 4/4.": "固定3/4または4/4の空のメロディークリップで1拍に1ノートを提案します。",
+  "Propose one Note per beat within one existing empty melodic Clip in fixed 3/4 or 4/4.": "固定3/4または4/4の既存の空のメロディークリップで1拍に1ノートを提案します。",
   "Recheck the candidate and return a separate Core with only the scoped Notes inserted.": "候補を再照合し、選択範囲のノートだけを追加した別のCoreを返します。",
   "One index into chordPitches per beat.": "各拍に対する chordPitches のインデックスです。",
   "Clip-local Tick.": "クリップ内のTickです。"

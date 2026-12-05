@@ -771,7 +771,7 @@ generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLe
 
 **Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
 
-Propose four Notes within one existing empty melodic Clip.
+Propose one Note per beat within one existing empty melodic Clip in fixed 3/4 or 4/4.
 
 ~~~typescript
 generateMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLength: number, provider?: MelodyProvider): Promise<MelodyCandidate>
@@ -781,7 +781,7 @@ generateMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLeng
 
 **Returns** `Promise<MelodyCandidate>`
 
-[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L231) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.mjs#L13)
+[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L237) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.mjs#L17)
 
 ## generatePhrase
 
@@ -1490,7 +1490,7 @@ materializeMelodyCandidate(source: Uint8Array, request: MelodyGenerationRequest,
 
 **Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L253) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.mjs#L21)
+[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L259) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.mjs#L32)
 
 ## materializePhraseCandidate
 
@@ -1561,7 +1561,7 @@ MelodyCandidate
 
 **Used by** [generateMelody](generation.md#generatemelody) · [materializeMelodyCandidate](generation.md#materializemelodycandidate) · [materializeOstfpMelodyCandidate](archive.md#materializeostfpmelodycandidate)
 
-[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L49)
+[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L51)
 
 ## MelodyGeneratedNote
 
@@ -1587,7 +1587,7 @@ MelodyGeneratedNote
 | `pitch: number` | — |
 | `velocity?: number` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L40)
+[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L42)
 
 ## MelodyGenerationContext
 
@@ -1614,6 +1614,7 @@ MelodyGenerationContext
 | `clipStartTick: number` | — |
 | `ppq: number` | — |
 | `chordPitches: readonly number[]` | — |
+| `beatsPerBar?: 3` | Present for a three-beat bar. Omission means four beats. |
 
 [Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L21)
 
@@ -1663,7 +1664,7 @@ type MelodyProvider = (context: MelodyGenerationContext) => MelodyProviderResult
 
 **Used by** [generateMelody](generation.md#generatemelody)
 
-[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L38)
+[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L40)
 
 ## MelodyProviderResult
 
@@ -1687,7 +1688,7 @@ MelodyProviderResult
 | `engineVersion: string` | — |
 | `pitchIndices: readonly number[]` | One index into chordPitches per beat. |
 
-[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L31)
+[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L33)
 
 ## PhraseCandidate
 

@@ -519,7 +519,7 @@ await materializeOstfpMelodyCandidate(source, expected, limits, request, candida
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L5224) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.mjs#L14)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5224) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.mjs#L18)
 
 ## materializeOstfpPhraseCandidate
 

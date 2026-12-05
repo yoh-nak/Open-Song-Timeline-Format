@@ -162,6 +162,8 @@ Windowsの試験では120 BPM、PPQ 960、48 kHzで、C・F・G・Cがフレー�
 
 ミキサー経路と添付ファイルがある既存OSTFPにも候補を反映できます。元OSTFPと内蔵スコアを照合し、添付ファイルとミキサー経路を保持した別のOSTFPを作ります。実行例では `lead-clip` に4音を追加し、`lead-mixer` から `master` までの既存の経路を保持します。 [OSTFPの実行例](../examples/sdk/melody-routing.ostfp)
 
+Melodyも、既存のクリップと構造化された1つの三和音で1小節を覆うとき、固定3/4に対応します。JavaScriptまたはPythonの `offline-melody` の例に `--waltz` を付けます。960 PPQで小節はSource Tick 2880、クリップは2400から始まります。ド・ミ・ソの開始位置は2880・3840・4800で、クリップ内では480・1440・2400です。Providerには `beatsPerBar: 3`（Pythonは `beats_per_bar`）が渡り、3つの音高の選択を返します。項目がない場合は4拍です。
+
 <a name="first-bass-generator"></a>
 
 ## Bass Generatorの最初の設計案

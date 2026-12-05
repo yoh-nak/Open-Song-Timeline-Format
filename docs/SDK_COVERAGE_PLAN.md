@@ -58,6 +58,8 @@ The `offline-harmony-minor` offer covers a spelled tonic in natural minor. The S
 
 The `offline-melody` offer covers one empty existing melodic Clip over a fixed 4/4 bar with a structured triad. The TypeScript and Python SDKs can use local or caller-supplied pitch choices. They verify the exact Core and keep all data outside the selected Note array byte-identical. [Melody API and runnable examples](../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)
 
+The `offline-melody-3-4` offer applies the same Clip and Chord checks over one fixed 3/4 bar and returns three quarter Notes. The optional Provider beat count is 3.
+
 Both SDKs can materialize the same candidate in an existing OSTFP 2.0 with routing-only Production. Windows verified both artifact checks, exact cross-SDK archive bytes, scoped routing and attachment preservation, and rejection when Audio Model requires review. [Existing project example](../examples/sdk/melody-routing.ostfp)
 
 The `offline-bass` offer generates and materializes three Notes in one empty melodic Clip of standalone Core 6.0. Both SDKs verify the written root and fifth and share the 480 PPQ output fixture. A caller-supplied provider can choose from those pitches across the same three slots. [Bass API and runnable examples](../sdk/API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip)

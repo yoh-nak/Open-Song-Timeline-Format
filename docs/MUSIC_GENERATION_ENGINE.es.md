@@ -148,6 +148,8 @@ El resultado escrito a mano pasó el Validator de Core y los lectores de notas d
 
 El SDK puede incorporar un candidato en un OSTFP existente con rutas de mezcla y un adjunto. Comprueba ambas identidades. El ejemplo añade cuatro notas a `lead-clip` y conserva la ruta entre `lead-mixer` y `master`. [Ejemplo OSTFP](../examples/sdk/melody-routing.ostfp)
 
+Melody admite 3/4 fijo cuando el clip y una tríada estructurada cubren el compás. Ejecuta cualquiera de los ejemplos `offline-melody` con `--waltz`. A 960 PPQ el compás empieza en el Source Tick 2880 y el clip en 2400. Do4, Mi4 y Sol4 empiezan en 2880, 3840 y 4800, posiciones 480, 1440 y 2400 dentro del clip. El proveedor obtiene `beatsPerBar: 3` (`beats_per_bar` en Python) y devuelve tres índices. Sin ese campo, se usan cuatro pulsos.
+
 <a name="first-bass-generator"></a>
 
 ## Primera propuesta del generador de bajo

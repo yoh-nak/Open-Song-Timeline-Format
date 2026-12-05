@@ -58,6 +58,8 @@ def describe_capabilities() -> bytes:
               "org.ostf.sdk.offline-harmony-3-4.v1", "Four one-bar Harmony Chords over a fixed 3/4 Source Tick grid."),
         claim("offline-melody", "generative", "generate", "OSTF", ["6.0.0"],
               "org.ostf.sdk.offline-melody.v1", "Four quarter Notes from one structured triad over a complete fixed 4/4 bar in an existing empty melodic Clip."),
+        claim("offline-melody-3-4", "generative", "generate", "OSTF", ["6.0.0"],
+              "org.ostf.sdk.offline-melody-3-4.v1", "Three quarter Notes from one structured triad over a complete fixed 3/4 bar in an existing empty melodic Clip."),
         claim("offline-bass", "generative", "generate", "OSTF", ["6.0.0"],
               "org.ostf.sdk.offline-bass.v1", "One half Note and two quarter Notes from the written root and fifth over a complete fixed 4/4 bar."),
         claim("offline-rhythm", "generative", "generate", "OSTF", ["6.0.0"],

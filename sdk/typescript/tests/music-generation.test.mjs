@@ -296,6 +296,34 @@ test("apply Melody in an OSTFP and keep the mixer and bound attachment", async (
   assert.deepEqual(reviewed, await readFile(new URL(melody.companionReviewProject, root)));
 });
 
+test("3/4 Melody gives the provider three beats and preserves the other Track", async () => {
+  const profile = inspectImplementationProfile(describeCapabilities(), cap);
+  assert.deepEqual(profile.claims.find(claim => claim.id === "offline-melody-3-4").actions, ["generate"]);
+  const core = JSON.parse(melodySource);
+  core.timeline.meterChanges[0].numerator = 3;
+  Object.assign(core.harmony.chords[0], {start: 2880, duration: 2880});
+  core.tracks[0].clips[0].start = 2400;
+  const input = encode(core);
+  const request = {...melody.request, startTick: 2880};
+  const candidate = await generateMelody(input, request, cap);
+  assert.equal(candidate.context.beatsPerBar, 3);
+  assert.deepEqual(candidate.notes.map(({start, duration, pitch}) => [start, duration, pitch]),
+    [[480, 960, 60], [1440, 960, 64], [2400, 960, 67]]);
+  const provider = context => {
+    assert.equal(context.beatsPerBar, 3);
+    return {...melody.provider, pitchIndices: [2, 1, 0]};
+  };
+  const changed = await generateMelody(input, request, cap, provider);
+  const result = await materializeMelodyCandidate(input, request, changed, cap);
+  const output = JSON.parse(Buffer.from(result.output.copyBytes()));
+  assert.deepEqual(output.tracks[1], core.tracks[1]);
+  const notes = readCoreNoteWindow(result.output.copyBytes(), 2880, 5760, cap, 100, request.trackId, request.clipId);
+  assert.deepEqual(notes.map(({startTick, endTick, pitch}) => [startTick, endTick, pitch]),
+    [[2880, 3840, 67], [3840, 4800, 64], [4800, 5760, 60]]);
+  await assert.rejects(generateMelody(input, request, cap, () => melody.provider), codeIs("SDK.INVALID_STRUCTURE"));
+  await assert.rejects(generateMelody(input, {...request, startTick: 3840}, cap), codeIs("SDK.INVALID_ARGUMENT"));
+});
+
 test("offline Melody writes only the authorized notes with clip-local starts", async () => {
   const {request} = melody;
   const profile = inspectImplementationProfile(describeCapabilities(), cap);

@@ -772,7 +772,7 @@ generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLe
 
 **所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
 
-在一个现有空旋律片段中提出四个音符。
+在固定 3/4 或 4/4 的现有空旋律片段内，每拍提出一个音符。
 
 ~~~typescript
 generateMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLength: number, provider?: MelodyProvider): Promise<MelodyCandidate>
@@ -782,7 +782,7 @@ generateMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLeng
 
 **返回值** `Promise<MelodyCandidate>`
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L231) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L13)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L237) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L17)
 
 ## generatePhrase
 
@@ -1491,7 +1491,7 @@ materializeMelodyCandidate(source: Uint8Array, request: MelodyGenerationRequest,
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>`
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L253) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L21)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L259) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L32)
 
 ## materializePhraseCandidate
 
@@ -1562,7 +1562,7 @@ MelodyCandidate
 
 **使用的** [generateMelody](generation.md#generatemelody) · [materializeMelodyCandidate](generation.md#materializemelodycandidate) · [materializeOstfpMelodyCandidate](archive.md#materializeostfpmelodycandidate)
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L49)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L51)
 
 ## MelodyGeneratedNote
 
@@ -1588,7 +1588,7 @@ MelodyGeneratedNote
 | `pitch: number` | — |
 | `velocity?: number` | — |
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L40)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L42)
 
 ## MelodyGenerationContext
 
@@ -1615,6 +1615,7 @@ MelodyGenerationContext
 | `clipStartTick: number` | — |
 | `ppq: number` | — |
 | `chordPitches: readonly number[]` | — |
+| `beatsPerBar?: 3` | 三拍小节时提供该字段。字段缺失时为四拍。 |
 
 [声明](../../../../../../sdk/typescript/src/melody-generation.ts#L21)
 
@@ -1664,7 +1665,7 @@ type MelodyProvider = (context: MelodyGenerationContext) => MelodyProviderResult
 
 **使用的** [generateMelody](generation.md#generatemelody)
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L38)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L40)
 
 ## MelodyProviderResult
 
@@ -1688,7 +1689,7 @@ MelodyProviderResult
 | `engineVersion: string` | — |
 | `pitchIndices: readonly number[]` | 每拍对应一个 chordPitches 索引。 |
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L31)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L33)
 
 ## PhraseCandidate
 

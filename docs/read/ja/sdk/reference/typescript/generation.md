@@ -772,7 +772,7 @@ generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLe
 
 **関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
 
-既存の空のメロディークリップ内に4ノートを提案します。
+固定3/4または4/4の既存の空のメロディークリップで1拍に1ノートを提案します。
 
 ~~~typescript
 generateMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLength: number, provider?: MelodyProvider): Promise<MelodyCandidate>
@@ -782,7 +782,7 @@ generateMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLeng
 
 **戻り値** `Promise<MelodyCandidate>`
 
-[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L231) · [操作の契約](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し](../../../../../../examples/sdk/offline-melody.mjs#L13)
+[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L237) · [操作の契約](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し](../../../../../../examples/sdk/offline-melody.mjs#L17)
 
 ## generatePhrase
 
@@ -1491,7 +1491,7 @@ materializeMelodyCandidate(source: Uint8Array, request: MelodyGenerationRequest,
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L253) · [操作の契約](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し](../../../../../../examples/sdk/offline-melody.mjs#L21)
+[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L259) · [操作の契約](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し](../../../../../../examples/sdk/offline-melody.mjs#L32)
 
 ## materializePhraseCandidate
 
@@ -1562,7 +1562,7 @@ MelodyCandidate
 
 **この型を使う操作** [generateMelody](generation.md#generatemelody) · [materializeMelodyCandidate](generation.md#materializemelodycandidate) · [materializeOstfpMelodyCandidate](archive.md#materializeostfpmelodycandidate)
 
-[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L49)
+[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L51)
 
 ## MelodyGeneratedNote
 
@@ -1588,7 +1588,7 @@ MelodyGeneratedNote
 | `pitch: number` | — |
 | `velocity?: number` | — |
 
-[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L40)
+[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L42)
 
 ## MelodyGenerationContext
 
@@ -1615,6 +1615,7 @@ MelodyGenerationContext
 | `clipStartTick: number` | — |
 | `ppq: number` | — |
 | `chordPitches: readonly number[]` | — |
+| `beatsPerBar?: 3` | 3拍の小節で返ります。項目がない場合は4拍です。 |
 
 [宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L21)
 
@@ -1664,7 +1665,7 @@ type MelodyProvider = (context: MelodyGenerationContext) => MelodyProviderResult
 
 **この型を使う操作** [generateMelody](generation.md#generatemelody)
 
-[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L38)
+[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L40)
 
 ## MelodyProviderResult
 
@@ -1688,7 +1689,7 @@ MelodyProviderResult
 | `engineVersion: string` | — |
 | `pitchIndices: readonly number[]` | 各拍に対する chordPitches のインデックスです。 |
 
-[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L31)
+[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L33)
 
 ## PhraseCandidate
 

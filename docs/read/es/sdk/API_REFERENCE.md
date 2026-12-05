@@ -91,7 +91,7 @@ Ejecuta cualquiera de los ejemplos con `--existing-project` para usar el [proyec
 
 ## Generar una melodía en un clip existente
 
-Pasa a `generateMelody` o `generate_melody` los bytes Core 6.0, los ID de la pista melódica y del clip vacío, el Source Tick de inicio, una altura MIDI fundamental y un límite de bytes. Una tríada estructurada debe cubrir todo el compás de 4/4. El proveedor interno elige fundamental, tercera, quinta y tercera en negras. Un proveedor propio escoge cuatro índices de `chordPitches`.
+Pasa a `generateMelody` o `generate_melody` los bytes Core 6.0, los ID de la pista melódica y del clip vacío, el Source Tick de inicio, una altura MIDI fundamental y un límite de bytes. Una tríada estructurada debe cubrir todo el compás de 3/4 o 4/4 fijo. El proveedor interno elige fundamental, tercera y quinta en negras y añade otra tercera en 4/4. Un proveedor propio escoge un índice de `chordPitches` por pulso. En 3/4 recibe `beatsPerBar: 3` (`beats_per_bar` en Python). El ejemplo admite `--waltz`.
 
 `materializeMelodyCandidate` o `materialize_melody_candidate` vuelve a comprobar la fuente exacta, clip, candidato y rangos protegidos. Solo agrega notas al arreglo `notes` seleccionado y devuelve un Core separado. Una fuente antigua devuelve `SDK.STALE_ARTIFACT`. Un clip ocupado o fuera del alcance devuelve `SDK.UNSUPPORTED_FORMAT`. Los ejemplos vuelven a leer las notas en Source Tick.
 

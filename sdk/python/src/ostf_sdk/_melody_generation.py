@@ -36,6 +36,7 @@ class MelodyGenerationContext:
     clip_start_tick: int
     ppq: int
     chord_pitches: tuple[int, ...]
+    beats_per_bar: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -166,6 +167,8 @@ class _ClipScope:
     note_ids: tuple[str, ...]
     authored_ids: set[str]
     root: dict
+    beats: int
+    end: int
 
 
 def _prepare_clip_scope(source, request, limit, *, request_class, part, note_count, expected=None):
@@ -185,13 +188,20 @@ def _prepare_clip_scope(source, request, limit, *, request_class, part, note_cou
     if inspection.version != "6.0.0":
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected Core 6.0.0.")
     ppq = inspection.ppq
-    start, end = request.start_tick, request.start_tick + 4 * ppq
+    start = request.start_tick
     root = parse_json(input_bytes)
     timeline = root["timeline"]
     meters = _rows(timeline["meterChanges"])
-    if len(meters) != 1 or tuple(meters[0].get(key) for key in ("at", "numerator", "denominator")) != (0, 4, 4):
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", f"{part} generation requires fixed 4/4.")
-    if (not _tick(end) or start % (4 * ppq)
+    meter = meters[0] if len(meters) == 1 else {}
+    beats = meter.get("numerator")
+    if (meter.get("at") != 0 or meter.get("denominator") != 4
+            or (beats != 4 and not (part == "Melody" and beats == 3))):
+        supported = "3/4 or 4/4" if part == "Melody" else "4/4"
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", f"{part} generation requires fixed {supported}.")
+    beats = int(beats)
+    ticks_per_bar = beats * ppq
+    end = start + ticks_per_bar
+    if (not _tick(end) or start % ticks_per_bar
             or ("duration" in timeline and (not _tick(timeline["duration"]) or end > timeline["duration"]))):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected one complete bar within the Score timeline.")
     protected = request.protected_ranges
@@ -206,9 +216,9 @@ def _prepare_clip_scope(source, request, limit, *, request_class, part, note_cou
     if any(field in root for field in ("clipChoices", "takeGroups", "generation", "extensions")):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", f"{part} generation requires separate review of Score dependencies.")
     track_index, clip_index, clip_start, note_ids, authored_ids = _validate_selection(
-        input_bytes, root, request, start, end, limit, part, note_count)
+        input_bytes, root, request, start, end, limit, part, beats if part == "Melody" else note_count)
     path = ("tracks", track_index, "clips", clip_index, "notes")
-    return _ClipScope(original, identity, ppq, clip_start, path, note_ids, authored_ids, root)
+    return _ClipScope(original, identity, ppq, clip_start, path, note_ids, authored_ids, root, beats, end)
 
 
 def _prepare_clip_note_generation(source, request, limit, *, request_class, part, note_count, expected=None):
@@ -217,9 +227,9 @@ def _prepare_clip_note_generation(source, request, limit, *, request_class, part
     scope = _prepare_clip_scope(source, request, limit, request_class=request_class, part=part,
                                  note_count=note_count, expected=expected)
     start = request.start_tick
-    pitches = _chord_pitches(scope.root["harmony"], start, start + 4 * scope.ppq, request.root_pitch, part)
+    pitches = _chord_pitches(scope.root["harmony"], start, scope.end, request.root_pitch, part)
     context = MelodyGenerationContext(scope.identity, request.track_id, request.clip_id, start,
-                                      scope.clip_start, scope.ppq, pitches)
+                                      scope.clip_start, scope.ppq, pitches, 3 if scope.beats == 3 else None)
     return scope.original, context, scope.path, scope.note_ids
 
 
@@ -232,7 +242,7 @@ def _candidate_from(request, context, note_ids, value):
     if (not isinstance(value, MelodyProviderResult) or not isinstance(value.engine_id, str)
             or not _ID.fullmatch(value.engine_id) or not isinstance(value.engine_version, str)
             or not _ID.fullmatch(value.engine_version) or not isinstance(value.pitch_indices, (tuple, list))
-            or len(value.pitch_indices) != 4
+            or len(value.pitch_indices) != len(note_ids)
             or any(type(index) is not int or not 0 <= index < 3 for index in value.pitch_indices)):
         raise SdkError("SDK.INVALID_STRUCTURE", "Invalid Melody provider result.")
     choices = tuple(value.pitch_indices)
@@ -246,9 +256,10 @@ def _candidate_from(request, context, note_ids, value):
 
 def generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length: int,
                     provider: MelodyProvider | None = None) -> MelodyCandidate:
-    """Propose four Notes within one existing empty melodic Clip."""
+    """Propose one Note per beat within one empty melodic Clip in fixed 3/4 or 4/4."""
     _, context, _, note_ids = _prepare(source, request, max_byte_length)
-    choices = provider(context) if provider is not None else MelodyProviderResult("org.ostf.melody.triad", "1", (0, 1, 2, 1))
+    choices = (provider(context) if provider is not None else
+               MelodyProviderResult("org.ostf.melody.triad", "1", (0, 1, 2, 1)[:len(note_ids)]))
     return _candidate_from(request, context, note_ids, choices)
 
 

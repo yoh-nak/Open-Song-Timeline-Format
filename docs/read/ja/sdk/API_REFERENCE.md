@@ -91,7 +91,7 @@ flowchart LR
 
 ## 既存クリップにメロディーを生成する
 
-`generateMelody` または `generate_melody` にCore 6.0のバイト列、メロディートラックと空のクリップのID、小節先頭のSource Tick、MIDIのルート音、バイト上限を渡します。4/4の小節全体を構成音付きの三和音1つが覆う必要があります。内蔵Providerはルート・第3音・第5音・第3音を四分音符で配置します。別のProviderは `chordPitches` から4つのインデックスを選びます。
+`generateMelody` または `generate_melody` にCore 6.0のバイト列、メロディートラックと空のクリップのID、小節先頭のSource Tick、MIDIのルート音、バイト上限を渡します。固定3/4または4/4の小節全体を、構成音を指定した1つの三和音が覆う必要があります。内蔵Providerはルート・第3音・第5音を四分音符で配置し、4/4では最後に第3音を加えます。別のProviderは `chordPitches` から1拍に1つ選びます。3/4では `beatsPerBar: 3`（Pythonは `beats_per_bar`）が渡ります。単体Coreの例は `--waltz` で実行できます。
 
 `materializeMelodyCandidate` または `materialize_melody_candidate` は、元バイト、対象クリップ、候補、保護範囲を再確認し、選択した `notes` だけに4ノートを追加したCoreを返します。元のCoreが変わっていれば `SDK.STALE_ARTIFACT`、クリップが空でない場合や別途確認の必要がある場合は `SDK.UNSUPPORTED_FORMAT` です。実行例は追加したノートをSource Tickで読み直します。
 

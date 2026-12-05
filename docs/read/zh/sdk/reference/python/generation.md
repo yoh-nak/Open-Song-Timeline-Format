@@ -1155,7 +1155,7 @@ generate_harmony(source: bytes, request: HarmonyGenerationRequest, max_byte_leng
 
 **所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
 
-在一个现有空旋律片段中提出四个音符。
+在固定 3/4 或 4/4 的空旋律片段内，每拍提出一个音符。
 
 ~~~python
 generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length: int, provider: MelodyProvider | None=None) -> MelodyCandidate
@@ -1165,7 +1165,7 @@ generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length
 
 **返回值** `MelodyCandidate`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L247) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L17)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L257) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L23)
 
 ## generate_phrase
 
@@ -2429,7 +2429,7 @@ materialize_melody_candidate(source: bytes, request: MelodyGenerationRequest, ca
 
 **返回值** `MelodyCoreOutput`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L266) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L24)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L277) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L36)
 
 ## materialize_phrase_candidate
 
@@ -2500,7 +2500,7 @@ MelodyCandidate
 
 **使用的** [generate_melody](generation.md#generate_melody) · [materialize_melody_candidate](generation.md#materialize_melody_candidate) · [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L67)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L68)
 
 ## MelodyCoreOutput
 
@@ -2527,7 +2527,7 @@ MelodyCoreOutput
 
 **使用的** [materialize_melody_candidate](generation.md#materialize_melody_candidate)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L75)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L76)
 
 ## MelodyGeneratedNote
 
@@ -2554,7 +2554,7 @@ MelodyGeneratedNote
 | `velocity: int \| None` | — |
 | `as_dict(self) -> dict[str, object]` | 将工作识别信息转换为与其他材料相匹配的词典。 |
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L52)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L53)
 
 ## MelodyGenerationContext
 
@@ -2581,6 +2581,7 @@ MelodyGenerationContext
 | `clip_start_tick: int` | — |
 | `ppq: int` | — |
 | `chord_pitches: tuple[int, ...]` | — |
+| `beats_per_bar: int \| None` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L31)
 
@@ -2630,7 +2631,7 @@ MelodyProvider = Callable[[MelodyGenerationContext], MelodyProviderResult]
 
 **使用的** [generate_melody](generation.md#generate_melody)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L48)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L49)
 
 ## MelodyProviderResult
 
@@ -2654,7 +2655,7 @@ MelodyProviderResult
 | `engine_version: str` | — |
 | `pitch_indices: tuple[int, ...]` | — |
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L42)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L43)
 
 ## MusicalSnapshotProjection
 
