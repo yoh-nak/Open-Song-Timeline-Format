@@ -3100,6 +3100,13 @@ The two sine modules accept MIDI 1.0 Pitch Bend on their existing MIDI port. Whe
 
 In the test, the bent channel moves through approximately 493.88, 440, and 392.00 Hz. The second channel of the polyphonic test holds 440 Hz. The test compares the complete CLAP output to independent DSP samples. [C++](../../../../../sdk/portable-dsp/examples/clap/host_test.cpp)
 
+<a id="clap-sine-note-volume"></a>
+### Change the volume of one held MIDI note
+
+Both modules apply CLAP note volume to a held note on port 0 with an explicit MIDI channel and key, `note_id: -1`, and a multiplier above 0 and up to 4. It scales the original velocity-derived gain. Wildcard channel, key or port targets and host note IDs are outside this MIDI preview. [CLAP event definition](https://github.com/free-audio/clap/blob/1.2.7/include/clap/events.h#L189)
+
+The 128-frame render matches two 64-frame blocks and the DSP reference. The other channel retains its gain.
+
 <a name="measure-polyphonic-clap"></a>
 
 ### Measure the eight-voice callback

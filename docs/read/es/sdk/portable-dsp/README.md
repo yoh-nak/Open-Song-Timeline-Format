@@ -3201,6 +3201,13 @@ Los dos módulos aceptan Pitch Bend de MIDI 1.0 por su puerto actual. Cada canal
 
 En la prueba, el canal modulado pasa por 493.88, 440 y 392.00 Hz aproximadamente. En la versión polifónica, el segundo canal conserva 440 Hz. La salida CLAP se coteja muestra por muestra con el motor independiente. [C++](../../../../../sdk/portable-dsp/examples/clap/host_test.cpp)
 
+<a id="clap-sine-note-volume"></a>
+### Cambiar el volumen de una nota MIDI sostenida
+
+Los dos módulos aplican el volumen CLAP a una nota MIDI activa del puerto 0 con canal y tecla explícitos y `note_id: -1`. El multiplicador es mayor que 0 y puede llegar a 4; se aplica a la ganancia original derivada de la velocidad. Los comodines de canal, tecla o puerto y los ID de nota del host quedan fuera de esta prueba MIDI.
+
+Un bloque de 128 cuadros coincide con dos de 64 y con el DSP de referencia. El otro canal conserva su ganancia.
+
 <a name="measure-polyphonic-clap"></a>
 
 ### Medir el procesamiento de ocho voces

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立CLAP音源で発音中のノートの音量を変える
+
+developのea4a1c59から、単音・8音のCLAP参照音源で、MIDIのチャンネルとキーを明示したノート音量イベントを既存の `note_gain` に接続した。ベロシティーから求めたゲインに0.5倍・2倍・0.5倍を順に適用し、別チャンネルの同じキーは音量を維持した。128フレーム一括と64フレームずつの出力が、独立DSPとサンプル単位で一致した。不正値を含むブロックでは出力と発音状態を保持した。Windowsの10件のCLAP試験が通過。次は多数のノート音量イベントを渡す場合の処理時間と出力を測る。正式リリースは保留。 [実機試験](../sdk/portable-dsp/README.md#clap-sine-note-volume)
+
 ## 実機を元に戻せないときは旧セッションを終了する
 
 developのe2985587から、2つ目の復元に失敗し、1つ目も元に戻せない状況をVST3・CLAPと同一VST3 2個で再現した。同期通知を発行せず、旧購読だけでなくローカルの参照・編集・確定結果の取得を失効させた。保存改訂14のZIPはそのまま保持し、開き直して両方の状態を復元した。新規セッションで改訂15に編集を保存し、16のUndoで元のZIPを復元した。次は独立Portable DSPのCLAP音源でノート単位の音量表現を検証する。正式リリースは保留。 [実機の再現手順](../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)

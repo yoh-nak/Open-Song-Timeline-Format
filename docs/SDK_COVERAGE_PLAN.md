@@ -4,6 +4,8 @@
 
 [Read the MIDI messages under a held note](guides/en/score.md#midi-messages) · [Read the consonant before a note](guides/en/score.md#phoneme-window) · [Read the lyrics for a selected vocal passage](guides/en/score.md#lyric-window)
 
+The optional standalone Portable DSP CLAP sine examples support volume expression for an explicitly addressed held MIDI note. Windows reference hosts verify per-note isolation, whole and split block equality, and unchanged output and receiver state after a rejected event. [CLAP note volume](../sdk/portable-dsp/README.md#clap-sine-note-volume)
+
 The Node.js OSTF Tools reference host checks one plug-in parameter edit and Undo on a simulated backend. This example reuses the SDK proposal envelope. Native adapters and saved project interoperability remain open. [Scope and example](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)
 
 The JavaScript and Python reference hosts replay the same 19 steps and match the request bytes and observed results for a simulated reverb edit. [Shared cases](../examples/sdk/tools-editing/plugin-parameter-vectors.json)

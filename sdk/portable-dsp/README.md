@@ -3100,6 +3100,13 @@ Both sine modules accept channel MIDI 1.0 Pitch Bend through the existing MIDI p
 
 The host test compares the CLAP render sample for sample with the independent runtime. It bends channel 1 from about 493.88 Hz through 440 Hz to 392.00 Hz while a second channel holds 440 Hz in the eight-voice build. The adapter prepares enough event space to expand any of its 256 accepted messages across the corresponding channel’s 128 keys. No memory is allocated in audio processing. [C++](examples/clap/host_test.cpp)
 
+<a id="clap-sine-note-volume"></a>
+### Change the volume of one held MIDI note
+
+Both standalone CLAP sine modules map `CLAP_NOTE_EXPRESSION_VOLUME` to the independent runtime's `note_gain` event. On the MIDI input, send port 0, an explicit channel and key, and `note_id: -1` to address a held note. Send the expression after note-on, including when both events share a frame. The expression value is a linear multiplier above 0 and up to 4. Each value scales the original velocity-derived gain. Processing applies the new gain immediately at the event frame. This preview covers addressed MIDI notes. Wildcard channel, key or port targets, host note IDs and released notes are ignored. [CLAP event definition](https://github.com/free-audio/clap/blob/1.2.7/include/clap/events.h#L189)
+
+The reference hosts apply multipliers of 0.5, 2 and 0.5 while another voice with the same MIDI key on a different channel keeps its original gain. Rendering 128 frames at once matches two 64-frame blocks and the independent DSP reference sample for sample. A malformed value rejects the block and leaves output and held-note state intact. [C++ host test](examples/clap/host_test.cpp)
+
 <a name="measure-polyphonic-clap"></a>
 
 ### Measure the eight-voice callback
