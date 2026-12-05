@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローカルMCPから一次ハイパスを呼び出す
+
+developのba903685から、必要なネイティブ関数を備える場合に `portable_dsp_wav_high_pass` を公開した。Windowsの新旧DLLでstdio試験が通過。新DLLのWAVは直接CLIと全バイトが一致し、ナイキスト周波数を指定した依頼や不正なファイル名は拒否した。旧DLLは従来のツールを列挙し、ハイパスの呼び出しには `unknown_tool` を返した。正式リリースは保留。 [ローカルMCPの呼び出し例](../sdk/portable-dsp/README.md#standalone-high-pass-over-mcp)
+
+次はWAV検査ツールにつなぎ、一定の入力に対するDC成分の減衰を実測する。
+
 ## 一次ハイパスをPCM16 WAVに適用する
 
 developの3f9dc69dから、独立WAVコマンドで一次ハイパスを指定できるようにした。Windowsで新しいWAV試験3件とローパスの回帰試験5件が通過。48 kHzの入力に12 kHzの設定を使い、出力は左右が±4096、0、∓4096の3フレーム。処理単位1・2・3で全バイトが一致し、不正なカットオフや係数設計を備える前のDLLでは新しいWAVが作られなかった。正式リリースは保留。 [WAVコマンド](../sdk/portable-dsp/README.md#standalone-high-pass-wav)

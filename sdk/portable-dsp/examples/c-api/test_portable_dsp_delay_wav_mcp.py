@@ -16,7 +16,8 @@ from jsonschema import Draft202012Validator
 
 
 async def check(library, directory, *, delay_only, without_fir, without_compressor, without_limiter,
-                without_lookahead, without_sine, without_voice_pool, without_note_choke, without_hard_clip, without_tanh):
+                without_lookahead, without_sine, without_voice_pool, without_note_choke, without_hard_clip, without_tanh,
+                without_high_pass):
     source = directory / "source.wav"
     samples = (-32768, 32767, 16384, -1200, 1, -1)
     with wave.open(str(source), "wb") as audio:
@@ -51,6 +52,9 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
         expected_tools = {"portable_dsp_wav_delay"}
         if not delay_only:
             expected_tools.add("portable_dsp_wav_low_pass")
+        high_pass = "portable_dsp_wav_high_pass"
+        if not without_high_pass:
+            expected_tools.add(high_pass)
         if not without_fir:
             expected_tools.add("portable_dsp_wav_fir")
         if not without_compressor:
@@ -126,6 +130,34 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
             })
             assert bad.get("isError") and bad["structuredContent"]["code"] == "invalid_input"
             expected_files.add(filtered.name)
+        if without_high_pass:
+            reply = await call("tools/call", {"name": high_pass, "arguments": {}})
+            assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
+        else:
+            filtered = directory / "high-pass.wav"
+            params = {"source": source.name, "destination": filtered.name, "cutoffHz": 12000, "blockFrames": 2}
+            Draft202012Validator(tools[high_pass]["inputSchema"]).validate(params)
+            reply = await call("tools/call", {"name": high_pass, "arguments": params})
+            assert not reply.get("isError"), reply
+            result = reply["structuredContent"]
+            Draft202012Validator(tools[high_pass]["outputSchema"]).validate(result)
+            assert result["artifact"] == {"name": filtered.name, "mediaType": "audio/wav"}
+            assert result["audioResult"] == {"sampleRateHz": 48000, "channels": 2, "sourceFrames": 3,
+                                             "outputFrames": 3, "cutoffHz": 12000, "tailFrames": 0}
+            with wave.open(str(filtered), "rb") as audio:
+                assert struct.unpack("<6h", audio.readframes(3)) == (-16384, 16384, 24576, -16984, -8192, 600)
+            direct = directory / "direct-high-pass.wav"
+            command = Path(__file__).with_name("portable_dsp_high_pass_wav.py")
+            subprocess.check_output([sys.executable, "-B", command, library, source, direct,
+                                     "--cutoff-hz", "12000", "--block-frames", "1"])
+            assert direct.read_bytes() == filtered.read_bytes()
+            expected_files.update((filtered.name, direct.name))
+            for fields, code in (({"cutoffHz": 24000}, "invalid_input"), ({"cutoffHz": False}, "invalid_request"),
+                                 ({"destination": "../bad.wav"}, "invalid_audio_name")):
+                reply = await call("tools/call", {
+                    "name": high_pass, "arguments": params | {"destination": "bad-high-pass.wav"} | fields,
+                })
+                assert reply.get("isError") and reply["structuredContent"]["code"] == code
         if without_fir:
             reply = await call("tools/call", {"name": "portable_dsp_wav_fir", "arguments": {}})
             assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
@@ -633,6 +665,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-note-choke", action="store_true")
     parser.add_argument("--without-hard-clip", action="store_true")
     parser.add_argument("--without-tanh", action="store_true")
+    parser.add_argument("--without-high-pass", action="store_true")
     options = parser.parse_args()
     if (options.inspect_adapter is None) != (options.wav_tool is None):
         parser.error("Supply the inspector adapter and executable together.")
@@ -650,7 +683,8 @@ if __name__ == "__main__":
                           without_sine=without_sine, without_voice_pool=options.without_voice_pool or without_sine,
                           without_note_choke=options.without_note_choke,
                           without_hard_clip=options.without_hard_clip or options.delay_only,
-                          without_tanh=options.without_tanh or options.delay_only))
+                          without_tanh=options.without_tanh or options.delay_only,
+                          without_high_pass=options.without_high_pass or options.delay_only))
         if options.inspect_adapter is not None:
             check_chain(library, options.inspect_adapter.resolve(strict=True),
                         options.wav_tool.resolve(strict=True), directory, delay_only=options.delay_only,

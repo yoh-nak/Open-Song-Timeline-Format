@@ -3135,3 +3135,15 @@ python examples/c-api/portable_dsp_high_pass_wav.py /path/to/libportable_dsp_c.s
 ```
 
 Use an unused output path and a mono or stereo PCM16 WAV. The command derives coefficients at the input sample rate, keeps filter history across processing blocks and writes the same number of frames. Its JSON result reports sample rate, channel and frame counts, cutoff in hertz and zero appended tail frames. The descriptor can be read without opening a library. [WAV CLI](examples/c-api/portable_dsp_high_pass_wav.py)
+
+<a name="standalone-high-pass-over-mcp"></a>
+
+### Apply high-pass over local MCP
+
+Launch `examples/c-api/portable_dsp_delay_wav_mcp.py` with the same library and an audio directory. When the library provides the high-pass design function and Biquad processing functions, tool discovery lists `portable_dsp_wav_high_pass`. Send file names relative to the configured audio directory.
+
+```json
+{"name":"portable_dsp_wav_high_pass","arguments":{"source":"input.wav","destination":"filtered.wav","cutoffHz":20}}
+```
+
+The tool returns the new WAV name and the processing report. A cutoff at or above half the input sample rate gives `invalid_input`. [Local MCP adapter](examples/c-api/portable_dsp_delay_wav_mcp.py)

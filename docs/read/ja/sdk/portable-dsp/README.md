@@ -3205,3 +3205,7 @@ CではABI 1の追加関数 `portable_dsp_c_design_first_order_high_pass` で係
 独立したPythonアプリでは、`design_first_order_high_pass(library_path, sample_rate_hz=48000, cutoff_hz=20)` の戻り値を、同じサンプルレートで準備する `Biquad` の `coefficients` に渡します。 [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_biquad.py)
 
 モノラルまたはステレオのPCM16 WAVは、`portable_dsp_high_pass_wav.py SHARED_LIBRARY input.wav filtered.wav --cutoff-hz 20` で処理できます。`--describe` だけを渡すとJSONで引数を確認できます。ブロック間でフィルターの状態を保持し、フレーム数は変わりません。 [WAV CLI](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_high_pass_wav.py)
+
+<a name="standalone-high-pass-over-mcp"></a>
+
+共有ライブラリがハイパスの係数設計とBiquadを備えていれば、ローカルMCPに `portable_dsp_wav_high_pass` が表示されます。`source`、`destination`、`cutoffHz` を渡すと、新しいWAVの名前と処理結果を取得できます。 [MCP](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py)

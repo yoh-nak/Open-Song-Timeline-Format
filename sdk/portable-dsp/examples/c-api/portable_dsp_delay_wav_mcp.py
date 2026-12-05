@@ -19,6 +19,7 @@ from portable_dsp_delay import FixedDelay
 from portable_dsp_delay_wav import describe_delay_wav, process_delay_wav
 from portable_dsp_fir_wav import describe_fir_wav, process_fir_wav
 from portable_dsp_hard_clip_wav import describe_hard_clip_wav, process_hard_clip_wav
+from portable_dsp_high_pass_wav import describe_high_pass_wav, process_high_pass_wav
 from portable_dsp_tanh_wav import describe_tanh_wav, process_tanh_wav
 from portable_dsp_low_pass_wav import describe_low_pass_wav, process_low_pass_wav
 from portable_dsp_sample_peak_limiter_wav import describe_sample_peak_limiter_wav, process_sample_peak_limiter_wav
@@ -61,10 +62,13 @@ def available_operations(library):
             operations.append((describe(), processor, {
                 "drive": "drive", "ceiling": "ceiling", "mix": "mix", "block_frames": "blockFrames",
             }))
-    if all(hasattr(backend, f"portable_dsp_c_low_pass_{name}") for name in ("create", "process", "reset", "destroy")):
-        operations.append((describe_low_pass_wav(), process_low_pass_wav, {
-            "cutoff_hz": "cutoffHz", "block_frames": "blockFrames",
-        }))
+    for processor, extra_symbols, describe, process in (
+        ("low_pass", (), describe_low_pass_wav, process_low_pass_wav),
+        ("biquad", ("portable_dsp_c_design_first_order_high_pass",), describe_high_pass_wav, process_high_pass_wav),
+    ):
+        symbols = tuple(f"portable_dsp_c_{processor}_{name}" for name in ("create", "process", "reset", "destroy"))
+        if all(hasattr(backend, symbol) for symbol in (*symbols, *extra_symbols)):
+            operations.append((describe(), process, {"cutoff_hz": "cutoffHz", "block_frames": "blockFrames"}))
     if all(hasattr(backend, f"portable_dsp_c_fir_{name}") for name in ("create", "process", "reset", "destroy")):
         operations.append((describe_fir_wav(), process_fir_wav, {
             "coefficients": "coefficients", "block_frames": "blockFrames", "include_tail": "includeTail",

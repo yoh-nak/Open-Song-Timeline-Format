@@ -3102,3 +3102,7 @@ The optional ABI 1 function `portable_dsp_c_design_first_order_high_pass` fills 
 In an independent Python app, call `design_first_order_high_pass(library_path, sample_rate_hz=48000, cutoff_hz=20)` and pass the return value to `Biquad(..., coefficients=...)` at the same sample rate. [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_biquad.py)
 
 Use `portable_dsp_high_pass_wav.py SHARED_LIBRARY input.wav filtered.wav --cutoff-hz 20` for mono or stereo PCM16 WAV. Use `--describe` alone to read the JSON descriptor. Processing carries filter state across blocks and retains the frame count. [WAV CLI](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_high_pass_wav.py)
+
+<a name="standalone-high-pass-over-mcp"></a>
+
+Local MCP lists `portable_dsp_wav_high_pass` when the shared library provides high-pass design and Biquad. Pass `source`, `destination` and `cutoffHz`. The result includes the new WAV name and processing report. [MCP](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py)
