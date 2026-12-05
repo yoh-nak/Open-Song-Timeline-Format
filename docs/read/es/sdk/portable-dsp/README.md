@@ -997,6 +997,15 @@ El adaptador MCP local anuncia `portable_dsp_wav_hard_clip` cuando la biblioteca
 {"name":"portable_dsp_wav_hard_clip","arguments":{"source":"input.wav","destination":"clipped.wav","drive":2,"ceiling":0.5,"mix":0.5}}
 ```
 
+<a name="compare-standalone-hard-clip"></a>
+
+La aplicación puede enviar el resultado al inspector WAV independiente para comparar pico y RMS en ventanas alineadas. En los dos primeros fotogramas de la prueba estéreo, el pico izquierdo bajó de 1,0 a 0,75 y el RMS de aproximadamente 0,79057 a 0,63738. Una entrada de tres fotogramas da una ventana completa y una final de un fotograma.
+
+```sh
+python examples/c-api/portable_dsp_delay_inspect_mcp.py LIBRARY examples/standalone/wav_gain_mcp.py \
+  WAV_TOOL audio-directory input.wav clipped.wav --hard-clip 2 0.5 0.5 --frames-per-window 2
+```
+
 <a name="sample-peak-limiter"></a>
 
 ## Limitar el pico de muestra en una aplicación C++ independiente

@@ -107,15 +107,23 @@ async def fir_and_compare(library, inspect_adapter, wav_tool, directory, *, sour
     return rendered | {"comparison": comparison, "tailInspection": tail}
 
 
-async def compress_and_compare(library, inspect_adapter, wav_tool, directory, *, source, destination,
-                               settings, frames_per_window):
+async def _process_and_compare(library, inspect_adapter, wav_tool, directory, *, source, destination,
+                               tool, settings, frames_per_window):
     async with open_tools(library, inspect_adapter, wav_tool, directory) as (processor, inspection):
-        rendered = await call(processor, "portable_dsp_wav_compressor", {
+        rendered = await call(processor, tool, {
             "source": source, "destination": destination, **settings,
         })
         frames = rendered["audioResult"]["sourceFrames"]
         comparison = await compare_prefix(inspection, source, rendered["artifact"]["name"], frames, frames_per_window)
     return rendered | {"comparison": comparison}
+
+
+async def compress_and_compare(library, inspect_adapter, wav_tool, directory, *, source, destination,
+                               settings, frames_per_window):
+    return await _process_and_compare(
+        library, inspect_adapter, wav_tool, directory, source=source, destination=destination,
+        tool="portable_dsp_wav_compressor", settings=settings, frames_per_window=frames_per_window,
+    )
 
 
 async def synthesize_and_inspect(library, inspect_adapter, wav_tool, directory, *, program, destination,
@@ -145,6 +153,8 @@ def main():
     mode.add_argument("--cutoff-hz", type=float)
     mode.add_argument("--coefficients-json", type=parse_coefficient_array)
     mode.add_argument("--threshold-db", type=float, help="Enable compression with this threshold in dBFS")
+    mode.add_argument("--hard-clip", type=float, nargs=3, metavar=("DRIVE", "CEILING", "MIX"),
+                      help="Apply hard clipping before measuring changes in peak and RMS.")
     mode.add_argument("--sine-program", action="store_true", help="Render a JSON note program before measuring")
     parser.add_argument("--ratio", type=float)
     parser.add_argument("--knee-db", type=float)
@@ -185,6 +195,13 @@ def main():
         elif options.coefficients_json is not None:
             operation = fir_and_compare(*backend, **files, coefficients=options.coefficients_json,
                                         frames_per_window=options.frames_per_window)
+        elif options.hard_clip is not None:
+            drive, ceiling, mix = options.hard_clip
+            operation = _process_and_compare(
+                *backend, **files, tool="portable_dsp_wav_hard_clip",
+                settings={"drive": drive, "ceiling": ceiling, "mix": mix},
+                frames_per_window=options.frames_per_window,
+            )
         else:
             operation = low_pass_and_compare(*backend, **files, cutoff_hz=options.cutoff_hz,
                                              frames_per_window=options.frames_per_window)

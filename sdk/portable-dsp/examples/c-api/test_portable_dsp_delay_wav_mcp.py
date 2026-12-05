@@ -464,7 +464,8 @@ async def check_sine_pool(call, tool, library, directory):
     return {output.name, cli_output.name}
 
 
-def check_chain(library, inspect_adapter, wav_tool, directory, *, delay_only, without_fir, without_compressor):
+def check_chain(library, inspect_adapter, wav_tool, directory, *, delay_only, without_fir, without_compressor,
+                without_hard_clip):
     script = Path(__file__).with_name("portable_dsp_delay_inspect_mcp.py")
     command = [sys.executable, script, library, inspect_adapter, wav_tool, directory]
     report = json.loads(subprocess.check_output([*command, "source.wav", "連携.wav", "--delay-frames", "2"], timeout=30))
@@ -531,6 +532,31 @@ def check_chain(library, inspect_adapter, wav_tool, directory, *, delay_only, wi
 
     if not without_compressor:
         check_compression_chain(command, directory)
+    if not without_hard_clip:
+        check_hard_clip_chain(command, directory)
+
+
+def check_hard_clip_chain(command, directory):
+    source = directory / "source.wav"
+    destination = directory / "clipped-and-measured.wav"
+    original = source.read_bytes()
+    result = json.loads(subprocess.check_output([
+        *command, source.name, destination.name, "--hard-clip", "2", ".5", ".5", "--frames-per-window", "2",
+    ], timeout=30))
+    assert result["artifact"] == {"name": destination.name, "mediaType": "audio/wav"}
+    assert result["audioResult"] == {"sampleRateHz": 48000, "channels": 2, "sourceFrames": 3, "outputFrames": 3,
+                                      "tailFrames": 0, "drive": 2, "ceiling": .5, "mix": .5}
+    first, tail = result["comparison"]["windows"]
+    assert (first["startFrame"], first["frames"], tail["startFrame"], tail["frames"]) == (0, 2, 2, 1)
+    assert first["beforePeakLinear"] == [1, 32767 / 32768]
+    assert first["afterPeakLinear"] == [.75, .75]
+    assert tail["afterPeakLinear"] == [2 / 32768, 2 / 32768]
+    expected_before = math.sqrt((1 + .5 ** 2) / 2)
+    expected_after = math.sqrt((.75 ** 2 + .5 ** 2) / 2)
+    assert math.isclose(first["beforeRmsLinear"][0], expected_before, rel_tol=1e-15)
+    assert math.isclose(first["afterRmsLinear"][0], expected_after, rel_tol=1e-15)
+    assert math.isclose(first["rmsDeltaLinear"][0], expected_after - expected_before, rel_tol=1e-15)
+    assert source.read_bytes() == original
 
 
 def check_compression_chain(command, directory):
@@ -618,7 +644,8 @@ if __name__ == "__main__":
             check_chain(library, options.inspect_adapter.resolve(strict=True),
                         options.wav_tool.resolve(strict=True), directory, delay_only=options.delay_only,
                         without_fir=options.without_fir or options.delay_only,
-                        without_compressor=options.without_compressor or options.delay_only)
+                        without_compressor=options.without_compressor or options.delay_only,
+                        without_hard_clip=options.without_hard_clip or options.delay_only)
             if not without_sine:
                 check_sine_chain(library, options.inspect_adapter.resolve(strict=True),
                                  options.wav_tool.resolve(strict=True), directory)

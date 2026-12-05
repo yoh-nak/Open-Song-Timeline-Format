@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ハードクリップ前後のピークとRMSを別のツールで比較する
+
+developの116936e7から、ハードクリップで作ったWAVを別プロセスの検査ツールに渡し、同じフレーム範囲のピークとRMSを返す作例を追加した。Windowsで新旧DLLのローカルMCP試験が通過。新DLLのステレオ試験では先頭2フレームの左ピークが1.0から0.75、RMSが0.790569から0.637377に変化し、最後の1フレームも別窓で比較した。元WAVは全バイト一致。GitHub Actions 47484790251では直前のPythonバインディングを含む3 OSの独立DSPジョブが通過した。正式リリースは保留。 [処理・計測の実行例](read/ja/sdk/portable-dsp/README.md#compare-standalone-hard-clip)
+
+次はFloat32の入出力検証と原音の混合処理を再利用し、独立C++のtanhサチュレーションを追加する。
+
 ## ローカルMCPからハードクリップを呼ぶ
 
 developのe75a9e06から、独立Cライブラリがハードクリップを提供する場合に、ローカルMCPの `portable_dsp_wav_hard_clip` が使えるようになった。Windowsで新旧3種類のDLLを試し、新DLLは処理単位を変えた直接CLIと同じWAVとメタデータを返した。不正な上限、既存ファイルの上書き拒否、旧DLLでツールを公開しないことも確認した。正式リリースは保留。 [ローカルMCPによる呼び出し](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip-over-mcp)

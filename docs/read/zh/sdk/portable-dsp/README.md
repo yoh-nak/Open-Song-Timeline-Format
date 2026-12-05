@@ -997,6 +997,15 @@ python examples/c-api/portable_dsp_hard_clip_wav.py /path/to/libportable_dsp_c.s
 {"name":"portable_dsp_wav_hard_clip","arguments":{"source":"input.wav","destination":"clipped.wav","drive":2,"ceiling":0.5,"mix":0.5}}
 ```
 
+<a name="compare-standalone-hard-clip"></a>
+
+应用可将结果交给独立 WAV 检查器，对齐窗口后比较峰值和 RMS。立体声测试的前两帧中，左声道峰值从 1.0 降至 0.75，RMS 从约 0.79057 降至 0.63738。输入包含三帧时，结果包括一个两帧窗口及最后一个单帧窗口。
+
+```sh
+python examples/c-api/portable_dsp_delay_inspect_mcp.py LIBRARY examples/standalone/wav_gain_mcp.py \
+  WAV_TOOL audio-directory input.wav clipped.wav --hard-clip 2 0.5 0.5 --frames-per-window 2
+```
+
 <a name="sample-peak-limiter"></a>
 
 ## 在独立 C++ 应用中限制采样峰值

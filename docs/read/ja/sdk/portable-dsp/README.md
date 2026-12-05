@@ -997,6 +997,15 @@ python examples/c-api/portable_dsp_hard_clip_wav.py /path/to/libportable_dsp_c.s
 {"name":"portable_dsp_wav_hard_clip","arguments":{"source":"input.wav","destination":"clipped.wav","drive":2,"ceiling":0.5,"mix":0.5}}
 ```
 
+<a name="compare-standalone-hard-clip"></a>
+
+アプリから別プロセスのWAV検査ツールに結果を渡し、同じ位置のピークとRMSを比較できます。ステレオ試験の最初の2フレームでは、左のピークが1.0から0.75、RMSが約0.79057から0.63738になりました。全3フレームの入力では、2フレームの比較窓と最後の1フレームの窓が返ります。
+
+```sh
+python examples/c-api/portable_dsp_delay_inspect_mcp.py LIBRARY examples/standalone/wav_gain_mcp.py \
+  WAV_TOOL audio-directory input.wav clipped.wav --hard-clip 2 0.5 0.5 --frames-per-window 2
+```
+
 <a name="sample-peak-limiter"></a>
 
 ## 独立C++アプリでサンプルピークを制限する
