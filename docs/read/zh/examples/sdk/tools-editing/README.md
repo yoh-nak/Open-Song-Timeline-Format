@@ -338,6 +338,11 @@ Project Sync 回放 13 个检查点。VST3 观察者依次收到 `null`、插入
 
 VST3 Tool 通过 `remove-saved-device-automation-point` 提出删除，使用已审阅的 `before` 值和 `after: null`。并发保存更新了同一点时，旧提案会被拒绝。重新审阅后可提交新提案，撤销可精确恢复获胜的 ZIP。
 
+<a id="sync-removal-of-a-saved-device-point"></a>
+### 同步删除与撤销
+
+运行保存编辑示例时指定 `--vst3-tool` 和 `--vst3-sync`。两个实际 VST3 Tool 实例分别重放两个 SDK 的 12 个阶段。删除后显示 `null`，撤销后恢复原值，并发编辑先提交时显示 `0.75`。CLAP 的选择保持原样。预览和被拒绝的提案不会触发额外读取。
+
 <a id="request-a-saved-point-edit-from-vst3"></a>
 
 ## 向 VST3 请求已保存点的编辑提案

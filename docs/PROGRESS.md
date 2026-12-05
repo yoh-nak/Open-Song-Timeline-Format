@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存済みの点の削除とUndoを別Toolに同期する
+
+developの7ab2392aから、同じ点の削除、Undo、競合した値への更新、再確認した削除を含む12段階を、Python・JavaScriptと実VST3 Tool 2個で照合した。プレビュー、権限の取消、競合で負けた提案、古い値、最後の点を削除する提案では追加の読み取りが発生しなかった。CLAPの選択を維持し、VST3とCLAPの音声および既存の挿入・置換の同期も検証した。独立DAW・AU・AAXは未検証で、正式リリースは保留。次はVST3・CLAPの参照ホストを調べ、同じ入口から対象の列挙・照会・編集・Undoを実行する。 [同期の再現手順](../examples/sdk/tools-editing/README.md#sync-removal-of-a-saved-device-point)
+
 ## 実VST3 Toolから保存済みの点を削除する
 
 developの71aead03から、確認した値を `before`、削除を `after: null` にした実VST3の提案を受け取り、両SDKと同じバイト列で保存できるようにした。別接続が同じ点を0.75に先に保存すると古い削除案は拒否され、最新値を確認した提案のUndoでは勝ったZIPを完全に復元した。権限解除、最後の1点の削除、音声と既存の挿入・置換同期の回帰も確認した。正式リリースは保留。次は削除・Undo・競合の確定結果を別Toolが受け取ることを検証する。 [実機の再現手順](../examples/sdk/tools-editing/README.md#request-removal-of-a-saved-device-point)

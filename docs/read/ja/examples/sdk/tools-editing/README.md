@@ -338,6 +338,11 @@ Project Syncで13段階を照合します。VST3を監視するToolは、空き�
 
 実VST3 Toolは `remove-saved-device-automation-point` で、確認した値を `before` に、削除を `after: null` に入れて返します。別クライアントが同じ点を0.5から0.75に先に変更した場合、古い削除案は拒否されます。0.75を確認し直した新しい提案は保存でき、そのUndoで競合に勝ったZIPを完全に復元します。
 
+<a id="sync-removal-of-a-saved-device-point"></a>
+### 削除とUndoを別のToolに同期する
+
+保存編集の例に `--vst3-tool` と `--vst3-sync` を指定すると、両SDKの12段階を実VST3 Tool 2個で照合できます。削除後は `null` になり、Undoで値が戻ります。別の保存が先に確定すると `0.75` が反映され、CLAPの選択は維持されます。プレビューや拒否された提案では追加の読み取りは発生しません。
+
 <a id="request-a-saved-point-edit-from-vst3"></a>
 
 ## VST3のToolから保存編集の提案を受け取る

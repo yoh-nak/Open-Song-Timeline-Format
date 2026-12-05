@@ -338,6 +338,11 @@ Project Sync reproduce 13 estados. El observador VST3 recibe `null`, luego `0.12
 
 El Tool VST3 propone `remove-saved-device-automation-point`, coloca el valor revisado en `before` y usa `after: null`. El guardado concurrente conserva el punto actualizado. Una propuesta revisada puede aplicarse y Deshacer restaura el ZIP ganador byte por byte.
 
+<a id="sync-removal-of-a-saved-device-point"></a>
+### Sincronizar la eliminación y Deshacer
+
+Ejecuta el ejemplo de edición guardada con `--vst3-tool` y `--vst3-sync`. Dos instancias VST3 reproducen 12 etapas de cada SDK. El punto eliminado aparece como `null`, Deshacer restaura el valor y un guardado concurrente ganador se refleja como `0.75`. Se mantiene la selección de CLAP. La vista previa y las propuestas rechazadas no generan nuevas lecturas.
+
 <a id="request-a-saved-point-edit-from-vst3"></a>
 
 ## Solicitar una edición guardada a VST3

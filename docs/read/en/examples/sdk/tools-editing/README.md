@@ -330,6 +330,11 @@ Project Sync replays 13 checkpoints. The VST3 watcher sees `null`, then `0.125`,
 
 The VST3 Tool proposes `remove-saved-device-automation-point` with the reviewed value in `before` and `after: null`. A competing save keeps its updated point. A fresh proposal and Undo restore the winning ZIP exactly.
 
+<a id="sync-removal-of-a-saved-device-point"></a>
+### Synchronize removal and Undo
+
+Run the saved-edit example with `--vst3-tool` and `--vst3-sync`. Two live VST3 Tools replay 12 checkpoints from each SDK. A saved removal appears as `null`, Undo restores the point, and a winning concurrent edit appears as `0.75`. The CLAP editor retains its selection. Rejected proposals and preview add no snapshot reads.
+
 <a id="request-a-saved-point-edit-from-vst3"></a>
 
 ## Request a saved point edit from VST3

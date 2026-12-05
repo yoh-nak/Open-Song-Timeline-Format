@@ -108,4 +108,6 @@ The reference compares both SDKs on an editor displaying CLAP and a separate VST
 
 For insertion, the reference scoped view uses `normalizedValue: null` when the requested tick is empty. That value describes point occupancy even if the lane holds a value from a previous tick. The insertion replay publishes the new point after save, `null` after Undo and the winning point after a same-tick conflict. Only committed checkpoint revisions trigger new snapshot reads. [Insertion synchronization replay](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
 
+Removal uses the same occupancy view. After a removal commits the row contains `null`, and Undo restores the point value. A rejected removal leaves the view at the last committed revision, including a concurrent winner's value. [Removal synchronization replay](../../examples/sdk/tools-editing/README.md#sync-removal-of-a-saved-device-point)
+
 On Windows the VST3 Project Sync ABI probe replays two seven-stage traces from each SDK with two real Tool instances. One covers save, scope narrowing and Undo. The other covers a competing save, refreshed edits and Undo. The probe compares exact view bytes and checks that stale or duplicate notices cause no extra snapshot reads. It checks the scope of the read view separately from the host's persisted-edit authorization.

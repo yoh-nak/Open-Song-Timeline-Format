@@ -76,6 +76,8 @@ Both SDKs remove an existing numeric device step point while preserving neighbor
 
 The Windows VST3 Tool fixture negotiates saved-point removal and returns the same scoped offer as both SDKs. A concurrent point modification wins over the previously reviewed removal. A fresh removal can commit, and Undo restores the winning ZIP exactly. [Removal proposal replay](../examples/sdk/tools-editing/README.md#request-removal-of-a-saved-device-point)
 
+Both SDKs and two Windows VST3 Tool fixtures reproduced the scoped point views over 12 durable removal checkpoints. Preview and rejected proposals caused no additional snapshot reads. [Removal synchronization replay](../examples/sdk/tools-editing/README.md#sync-removal-of-a-saved-device-point)
+
 The saved insertion reference negotiates a distinct host capability and requires an empty tick in the pinned ZIP. TypeScript and Python produce identical proposal bytes. A same-tick SQLite competitor wins without enabling Undo for the losing insertion, and a fresh request for the occupied tick is rejected. [Insertion proposal replay](../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
 
 The Windows VST3 Tool fixture advertises insertion and returns the same scoped proposal bytes as both SDKs. The reference host uses that native offer for SQLite commit, conflict and Undo. The Tool declines an unrelated lane or a replacement-shaped context. [Native insertion offer](../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)

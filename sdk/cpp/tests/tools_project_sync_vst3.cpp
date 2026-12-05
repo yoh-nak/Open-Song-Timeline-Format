@@ -204,7 +204,7 @@ void requestProposal(Vst::IComponent& tool, const std::string& request, const st
     assert(file);
 }
 
-enum class NativeViewTrace { parameter, savedAutomation, rebasedAutomation, savedInsertion, savedTypedParameter };
+enum class NativeViewTrace { parameter, savedAutomation, rebasedAutomation, savedInsertion, savedRemoval, savedTypedParameter };
 
 void replaySavedTypedParameterViews(
     const std::filesystem::path& directory, Vst::IComponent* const (&components)[2],
@@ -298,6 +298,7 @@ void replayNativeParameterViews(
     constexpr uint64 automationRevisions[]{1, 1, 1, 2, 2, 2, 3};
     constexpr uint64 rebasedRevisions[]{1, 2, 2, 3, 4, 4, 5};
     constexpr uint64 insertionRevisions[]{1, 1, 1, 2, 3, 4, 4, 5, 6, 7, 7, 7, 7};
+    constexpr uint64 removalRevisions[]{1, 1, 1, 2, 3, 4, 4, 4, 5, 6, 7, 7};
     struct Config {
         const uint64* revisions;
         std::size_t stageCount;
@@ -314,6 +315,8 @@ void replayNativeParameterViews(
          5, 0, 6, "Native rebased automation views"},
         {insertionRevisions, std::size(insertionRevisions), std::size(insertionRevisions),
          7, 0, 8, "Native saved insertion views"},
+        {removalRevisions, std::size(removalRevisions), std::size(removalRevisions),
+         7, 0, 8, "Native saved removal views"},
     };
     assert(trace != NativeViewTrace::savedTypedParameter);
     const auto& config = configs[static_cast<int>(trace)];
@@ -1370,6 +1373,8 @@ int main(int argc, char** argv) {
         runNative(argv[1], {}, nullptr, nullptr, nullptr, false, argv[2], NativeViewTrace::savedTypedParameter);
     } else if (argc == 4 && std::string_view(argv[3]) == "--saved-insertion-sync") {
         runNative(argv[1], {}, nullptr, nullptr, nullptr, false, argv[2], NativeViewTrace::savedInsertion);
+    } else if (argc == 4 && std::string_view(argv[3]) == "--saved-removal-sync") {
+        runNative(argv[1], {}, nullptr, nullptr, nullptr, false, argv[2], NativeViewTrace::savedRemoval);
     } else if (argc >= 2) {
         assert(argc != 4 || std::string_view(argv[3]) == "--discard-reload");
         runNative(argv[1], argc >= 3 ? readSavedViews(argv[2]) : SavedViews{}, argc == 4 ? argv[2] : nullptr);

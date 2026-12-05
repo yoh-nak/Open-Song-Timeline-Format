@@ -22,7 +22,7 @@ from saved_automation_proposal import (
     TARGET, encode_request,
     handle_request, matches_context,
 )
-from saved_automation_sync import check_saved_automation_sync, check_saved_insertion_sync
+from saved_automation_sync import check_saved_automation_sync, check_saved_insertion_sync, check_saved_removal_sync
 
 
 def render(pair, plan, *, vst3):
@@ -362,7 +362,7 @@ def verify_insert_proposal(directory, source, inserted, identity, parameters, pa
     check_saved_insertion_sync(directory / "saved-automation-insertion-sync", checkpoints, native=sync_probe)
 
 
-def verify_removal(directory, source, removed, parameters, pairs, native_tool):
+def verify_removal(directory, source, removed, parameters, pairs, native_tool, sync_probe):
     lane = "vst3-gain-lane"
     original = ByteSequence.capture(source, LIMITS.max_archive_bytes)
     opened = inspect_edition_ostfp(source, LIMITS)
@@ -407,15 +407,16 @@ def verify_removal(directory, source, removed, parameters, pairs, native_tool):
             render(pairs[1], clap_plan["clap"]["input"], vst3=False) == [[1, 1, 1, .25, -1, -1, -1, -.25, 25]],
             "CLAP did not hold the previous value or rewrote the VST3 lane")
 
-    verify_removal_proposal(directory, original, removed, single, parameters, pairs, native_tool)
+    verify_removal_proposal(directory, original, removed, single, parameters, pairs, native_tool, sync_probe)
 
 
-def verify_removal_proposal(directory, original, removed, single, parameters, pairs, native_tool):
+def verify_removal_proposal(directory, original, removed, single, parameters, pairs, native_tool, sync_probe):
     lane = "vst3-gain-lane"
     database = directory / "remove.sqlite"
     identity = original.identify()
     source = original.copy_bytes()
     command = ["node", str(HERE / "saved-automation-request.mjs"), "--remove"]
+    checkpoints = {}
 
     def fields(revision, archive, before):
         return {"projectId": PROJECT, "baseRevision": revision, "baseSha256": archive.sha256,
@@ -444,8 +445,10 @@ def verify_removal_proposal(directory, original, removed, single, parameters, pa
             "replace-only host features unexpectedly negotiated removal")
     with closing(_store(database)) as store:
         require(store.replace(PROJECT, None, original, "seed").revision == "1", "seed revision differs")
+        checkpoints["open"] = store.read(PROJECT)
         require(handle_request(store, request, allows, operation_id="preview-remove") == {"state": "checked"},
                 "removal preview did not check the reviewed point")
+        checkpoints["preview"] = store.read(PROJECT)
         for changes, expected in (({"before": .75}, "stale"), ({"after": 0}, "invalid-proposal")):
             different = encode_request({**reviewed, **changes}, operation=REMOVE_OPERATION)
             require(handle_request(store, different, allows, confirmed=True, operation_id="invalid-remove") ==
@@ -456,11 +459,14 @@ def verify_removal_proposal(directory, original, removed, single, parameters, pa
                 "revoked removal grant still saved")
         require(store.read(PROJECT).revision == "1" and store.read(PROJECT).bytes.identify() == identity,
                 "preview or refusal saved a removal")
+        checkpoints["denied"] = store.read(PROJECT)
         require(handle_request(store, request, allows, confirmed=True, operation_id="remove") ==
                 {"state": "saved", "revision": "2"}, "authorized removal did not save")
         require(store.read(PROJECT).bytes.copy_bytes() == removed.copy_bytes(), "removal differs from the SDK archive")
+        checkpoints["remove"] = store.read(PROJECT)
     require(_restart_undo(database, "remove") == {"state": "saved", "revision": "3"}, "removal Undo failed")
     with closing(_store(database)) as store:
+        checkpoints["undo"] = store.read(PROJECT)
         restored = store.read(PROJECT).bytes.copy_bytes()
         require(restored == source and render(pairs[0], read_plan(restored, parameters)["vst3"]["input"], vst3=True) ==
                 [[1, .5, .5, .25, 25]], "removal Undo did not recover the exact ZIP and audio")
@@ -475,26 +481,34 @@ def verify_removal_proposal(directory, original, removed, single, parameters, pa
                 with closing(_store(database)) as competing:
                     require(competing.replace(PROJECT, "3", winner, "changed-point").revision == "4",
                             "the competing point change did not commit")
+                    checkpoints["winner"] = competing.read(PROJECT)
             return allows(candidate, tick)
 
         require(handle_request(store, retry, competing_writer, confirmed=True, operation_id="lost-remove") ==
                 {"state": "conflict"} and count == 2 and store.read(PROJECT).bytes.copy_bytes() == winner.copy_bytes(),
                 "concurrent modification was overwritten by removal")
+        checkpoints["conflict"] = store.read(PROJECT)
         stale_value = encode_request(fields("4", winner.identify(), .5), operation=REMOVE_OPERATION)
         require(handle_request(store, stale_value, allows, confirmed=True, operation_id="stale-remove") ==
                 {"state": "stale"}, "the previous value still passed against the winning checkpoint")
+        checkpoints["stale"] = store.read(PROJECT)
         fresh = wire(fields("4", winner.identify(), .75))
         require(handle_request(store, fresh, allows, confirmed=True, operation_id="rebased-remove") ==
                 {"state": "saved", "revision": "5"}, "freshly reviewed removal did not save")
+        checkpoints["fresh"] = store.read(PROJECT)
     require(_restart_undo(database, "lost-remove") == {"state": "uncommitted"}, "the losing removal acquired an Undo")
     require(_restart_undo(database, "rebased-remove") == {"state": "saved", "revision": "6"},
             "rebased removal Undo failed")
     with closing(_store(database)) as store:
         require(store.read(PROJECT).bytes.copy_bytes() == winner.copy_bytes(), "Undo lost the winning point value")
+        checkpoints["fresh-undo"] = store.read(PROJECT)
         require(store.replace(PROJECT, "6", single, "single-point").revision == "7", "could not seed final-point case")
+        checkpoints["single-point"] = store.read(PROJECT)
         last = wire(fields("7", single.identify(), .5))
         require(handle_request(store, last, allows, confirmed=True, operation_id="last-remove") == {"state": "last-point"}
                 and store.read(PROJECT).revision == "7", "removing the final point was accepted")
+        checkpoints["last-point"] = store.read(PROJECT)
+    check_saved_removal_sync(directory / "saved-automation-removal-sync", checkpoints, native=sync_probe)
 
 
 def verify(paths, sync_probe=None, native_tool=None):
@@ -566,7 +580,7 @@ def verify(paths, sync_probe=None, native_tool=None):
         require(insert_path.read_bytes() == inserted.copy_bytes(), "the insertion writers disagree on fixture bytes")
         verify_insert(directory, source, inserted, identity, linear, parameters, pairs, native_tool, sync_probe)
         require(remove_path.read_bytes() == removed.copy_bytes(), "the removal writers disagree on fixture bytes")
-        verify_removal(directory, source, removed, parameters, pairs, native_tool)
+        verify_removal(directory, source, removed, parameters, pairs, native_tool, sync_probe)
         restored, merged, undo_merged = verify_proposal(directory, original, edited, sync_probe, native_tool)
         require(restored == source, "Undo failed to recover exact OSTFP bytes")
         require(render(pairs[0], read_plan(restored, parameters)["vst3"]["input"], vst3=True) == [[1, .5, .5, .25, 25]],

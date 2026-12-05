@@ -146,8 +146,9 @@ def check_replay_parity(directory, stages, trace, projection, native=None):
         py_dir = directory / "python-parameter-views"
         _export_native_trace(py_dir, trace)
         saved = "savedAutomation" in projection
-        if saved and projection["savedAutomation"].get("allowAbsent"):
-            flag, label = "--saved-insertion-sync", "Native saved insertion views"
+        if projection.get("savedPointOperation") in ("insertion", "removal"):
+            operation = projection["savedPointOperation"]
+            flag, label = f"--saved-{operation}-sync", f"Native saved {operation} views"
         elif saved and projection.get("narrowAt") is None:
             flag, label = "--rebased-automation-sync", "Native rebased automation views"
         elif saved:

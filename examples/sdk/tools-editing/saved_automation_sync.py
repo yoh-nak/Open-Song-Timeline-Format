@@ -61,9 +61,6 @@ def check_saved_automation_sync(directory, checkpoints, *, competing=False, nati
 
 
 def check_saved_insertion_sync(directory, checkpoints, *, native=None):
-    directory.mkdir()
-    ticks = (2, AT_TICK)
-    trace = replay_views(checkpoints, lambda archive: _project_views(archive, ticks, allow_absent=True), narrow_at=None)
     expected = {
         "open": (1, None, .125), "preview": (1, None, .125), "denied": (1, None, .125),
         "insert": (2, .125, .125), "undo": (3, None, .125), "other-lane": (4, None, .0625),
@@ -71,8 +68,26 @@ def check_saved_insertion_sync(directory, checkpoints, *, native=None):
         "rebased-undo": (6, None, .0625), "same-tick-winner": (7, .375, .0625),
         "conflict": (7, .375, .0625), "stale": (7, .375, .0625), "occupied": (7, .375, .0625),
     }
+    return _check_point_presence_sync(directory, checkpoints, (2, AT_TICK), expected, "insertion", native)
+
+
+def check_saved_removal_sync(directory, checkpoints, *, native=None):
+    expected_vst3 = {
+        "open": (1, .5), "preview": (1, .5), "denied": (1, .5),
+        "remove": (2, None), "undo": (3, .5), "winner": (4, .75),
+        "conflict": (4, .75), "stale": (4, .75), "fresh": (5, None),
+        "fresh-undo": (6, .75), "single-point": (7, .5), "last-point": (7, .5),
+    }
+    # The final fixture drops other points only from the VST3 lane.
+    expected = {stage: (revision, value, .125) for stage, (revision, value) in expected_vst3.items()}
+    return _check_point_presence_sync(directory, checkpoints, (1, AT_TICK), expected, "removal", native)
+
+
+def _check_point_presence_sync(directory, checkpoints, ticks, expected, operation, native):
+    directory.mkdir()
+    trace = replay_views(checkpoints, lambda archive: _project_views(archive, ticks, allow_absent=True), narrow_at=None)
     if [entry["stage"] for entry in trace] != list(expected):
-        raise RuntimeError("Unexpected insertion checkpoint sequence")
+        raise RuntimeError(f"Unexpected {operation} checkpoint sequence")
     previous = 1
     for entry in trace:
         revision, vst3, clap = expected[entry["stage"]]
@@ -82,9 +97,10 @@ def check_saved_insertion_sync(directory, checkpoints, *, native=None):
         if (entry["revision"], entry["refreshed"], entry["selection"], entry["editor"], entry["watcher"]) != (
             revision, refreshed, "clap", {"points": points}, {"points": points[:1]}
         ):
-            raise RuntimeError(f"Unexpected insertion view at {entry['stage']}")
+            raise RuntimeError(f"Unexpected {operation} view at {entry['stage']}")
         previous = revision
     return check_replay_parity(directory, checkpoints, trace, {
         "savedAutomation": {"laneIds": LANES, "sourceTicks": ticks, "allowAbsent": True},
+        "savedPointOperation": operation,
         "narrowAt": None,
     }, native)

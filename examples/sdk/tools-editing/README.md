@@ -315,6 +315,11 @@ The Project Sync replay checks 13 checkpoints. The VST3 watcher's row is `null` 
 
 The reference VST3 Tool advertises `remove-saved-device-automation-point` and returns the reviewed normalized `before` value with `after: null`. A competing save changes the same point from 0.5 to 0.75 before the removal commits. The host keeps 0.75 and refuses the old proposal. After a fresh review, removal can commit, and its Undo restores the competing ZIP bytes exactly.
 
+<a id="sync-removal-of-a-saved-device-point"></a>
+### Synchronize removal and Undo
+
+With the saved-edit command above and both `--vst3-tool` and `--vst3-sync`, two live VST3 Tools replay 12 checkpoints from each SDK. A saved removal appears as `null`, Undo restores the point, and a winning concurrent edit appears as `0.75`. The CLAP editor retains its selection. Preview, revoked access, stale or conflicting proposals, and refusal to remove the last point add no snapshot reads.
+
 ## Request a saved point edit from VST3
 
 On Windows append `--vst3-tool TOOL_LOADER TOOL_FIXTURE` to the saved edit command. Use the [VST3 loader and profile fixture build](#run-the-windows-vst3-comparison). The host discovers the operation and sends the project, revision, digest, lane, Tick and current value. The live VST3 fixture proposes half the current value. Its returned bytes match the TypeScript and Python proposal bytes.
