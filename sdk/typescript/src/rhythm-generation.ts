@@ -21,8 +21,10 @@ export interface RhythmGenerationContext {
   readonly kitId: string;
   /** Kick, snare, closed hat in this order. */
   readonly slotIds: readonly [string, string, string];
-  /** Present for a three-beat bar. Omission means four beats. */
+  /** Present for 3/4. When both meter fields are absent, the bar is 4/4. */
   readonly beatsPerBar?: 3;
+  /** A compound bar groups the six eighth-note steps as 3 + 3. */
+  readonly meter?: "6/8";
 }
 
 export interface RhythmHit {
@@ -59,6 +61,7 @@ const allowedFields = new Set(["id", "trackId", "clipId", "startTick", "velocity
   "kitId", "kickSlotId", "snareSlotId", "hatSlotId"]);
 const pattern = [[0, 0], [0, 2], [1, 2], [2, 1], [2, 2], [3, 2],
   [4, 0], [4, 2], [5, 2], [6, 1], [6, 2], [7, 2]] as const;
+const compoundPattern = [[0, 0], [0, 2], [1, 2], [2, 2], [3, 1], [3, 2], [4, 2], [5, 2]] as const;
 
 async function prepare(source: Uint8Array, request: RhythmGenerationRequest, maxByteLength: number,
   expected?: Readonly<ArtifactIdentity>) {
@@ -94,8 +97,8 @@ async function prepare(source: Uint8Array, request: RhythmGenerationRequest, max
       throw new SdkError("SDK.INVALID_STRUCTURE", "An authored Drum Track Note is outside its Drum Kit.");
     }
   }
-  const beatsPerBar = scope.beats === 3 ? {beatsPerBar: 3 as const} : {};
-  return {...scope, context: Object.freeze({...scope.context, kitId, slotIds, ...beatsPerBar})};
+  const meter = scope.compoundMeter ? {meter: "6/8" as const} : scope.beats === 3 ? {beatsPerBar: 3 as const} : {};
+  return {...scope, context: Object.freeze({...scope.context, kitId, slotIds, ...meter})};
 }
 
 function candidateFrom(scope: Awaited<ReturnType<typeof prepare>>, value: RhythmProviderResult): RhythmCandidate {
@@ -131,9 +134,10 @@ function candidateFrom(scope: Awaited<ReturnType<typeof prepare>>, value: Rhythm
 export async function generateRhythm(source: Uint8Array, request: RhythmGenerationRequest, maxByteLength: number,
   provider?: RhythmProvider): Promise<RhythmCandidate> {
   const scope = await prepare(source, request, maxByteLength);
+  const hits = scope.compoundMeter ? compoundPattern : pattern.filter(([step]) => step < scope.beats * 2);
   const choice = provider ? await provider(scope.context) : {
-    engineId: "org.ostf.rhythm.backbeat", engineVersion: "1",
-    hits: pattern.filter(([step]) => step < scope.beats * 2).map(([step, slotIndex]) => ({step, slotIndex})),
+    engineId: scope.compoundMeter ? "org.ostf.rhythm.compound" : "org.ostf.rhythm.backbeat", engineVersion: "1",
+    hits: hits.map(([step, slotIndex]) => ({step, slotIndex})),
   };
   return candidateFrom(scope, choice);
 }

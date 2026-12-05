@@ -1,4 +1,6 @@
 {
+  "A compound bar groups the six eighth-note steps as 3 + 3.": "6/8の小節では八分音符6つを3つずつの2組に分けます。",
+  "Present for 3/4. When both meter fields are absent, the bar is 4/4.": "3/4で指定されます。拍子に関する両方の項目が省略されると4/4です。",
   "Map ordered Source Ticks to exact frames and nearest-even sample indices at a chosen sample rate.": "指定したサンプルレートで昇順のSource Tickを正確なフレーム分数と最も近いサンプル位置に変換します。ちょうど半フレームなら偶数側を選びます。",
   "Map ordered Source Ticks to exact frames and nearest-even sample indices.": "昇順のSource Tickを正確なフレーム分数とサンプル位置に変換します。ちょうど半フレームなら偶数側を選びます。",
   "Nearest sample index, rounded to the even index at exact half frames.": "最も近いサンプル位置。ちょうど半フレームなら偶数側に丸めます。",

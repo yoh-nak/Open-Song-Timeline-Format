@@ -238,6 +238,38 @@ class RhythmGenerationTests(unittest.TestCase):
             value["kitId"], value["kickSlotId"], value["snareSlotId"], value["hatSlotId"],
         )
 
+    def test_six_eight_rhythm_uses_two_groups_and_pins_the_meter(self):
+        config = RHYTHM["compound"]
+        core = json.loads(RHYTHM_SOURCE)
+        core["timeline"]["meterChanges"] = [dict(at=0, numerator=6, denominator=8)]
+        core["tracks"][0]["clips"][0]["start"] = 1200
+        source = json.dumps(core).encode()
+        request = replace(self.request, start_tick=1440)
+        candidate = generate_rhythm(source, request, CAP)
+        profile = inspect_implementation_profile(describe_capabilities(), CAP)
+        claim = next(value for value in profile["claims"] if value["id"] == "offline-rhythm-6-8")
+        self.assertEqual(claim["actions"], ("generate",))
+        self.assertEqual(candidate.context.meter, "6/8")
+        self.assertIsNone(candidate.context.beats_per_bar)
+        self.assertEqual(candidate.provider.engine_id, "org.ostf.rhythm.compound")
+        output = materialize_rhythm_candidate(source, request, candidate, CAP).output.copy_bytes()
+        self.assertEqual(json.loads(output)["timeline"], core["timeline"])
+        rows = read_core_note_window(output, 1440, 2880, CAP, 100, track_id="drums", clip_id="beat-clip")
+        self.assertEqual([row.start_tick for row in rows], config["sourceStarts"])
+        self.assertEqual([row.sound_slot_id for row in rows], config["slotIds"])
+
+        def provider(context):
+            self.assertEqual(context.meter, "6/8")
+            recipe = config["provider"]
+            return RhythmProviderResult(recipe["engineId"], recipe["engineVersion"],
+                                        tuple(RhythmHit(hit["step"], hit["slotIndex"]) for hit in recipe["hits"]))
+
+        supplied = generate_rhythm(source, request, CAP, provider)
+        self.assertEqual([note.sound_slot_id for note in supplied.notes], ["bd", "sd"])
+        with self.assertRaisesRegex(SdkError, "selected bar grid"):
+            generate_rhythm(source, request, CAP,
+                            lambda context: RhythmProviderResult("example", "1", (RhythmHit(6, 0),)))
+
     def test_exact_core_with_simultaneous_sound_slots(self):
         profile = inspect_implementation_profile(describe_capabilities(), CAP)
         claim = next(value for value in profile["claims"] if value["id"] == "offline-rhythm")

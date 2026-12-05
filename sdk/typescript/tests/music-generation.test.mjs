@@ -135,6 +135,34 @@ test("3/4 Rhythm and Phrase share a six-step grid and one verified Core", async 
   }), codeIs("SDK.INVALID_STRUCTURE"));
 });
 
+test("6/8 Rhythm uses two groups of three eighth notes and pins the meter", async () => {
+  const config = rhythm.compound;
+  const core = JSON.parse(rhythmSource);
+  core.timeline.meterChanges = [{at:0, numerator:6, denominator:8}];
+  core.tracks[0].clips[0].start = 1200;
+  const request = {...rhythm.request, startTick:1440};
+  const input = encode(core);
+  const candidate = await generateRhythm(input, request, cap);
+  const profile = inspectImplementationProfile(describeCapabilities(), cap);
+  assert.deepEqual(profile.claims.find(claim => claim.id === "offline-rhythm-6-8").actions, ["generate"]);
+  assert.equal(candidate.context.meter, "6/8");
+  assert.equal(candidate.context.beatsPerBar, undefined);
+  assert.equal(candidate.provider.engineId, "org.ostf.rhythm.compound");
+  const {output} = await materializeRhythmCandidate(input, request, candidate, cap);
+  const reopened = JSON.parse(Buffer.from(output.copyBytes()));
+  assert.deepEqual(reopened.timeline, core.timeline);
+  const notes = readCoreNoteWindow(output.copyBytes(), 1440, 2880, cap, 100, request.trackId, request.clipId);
+  assert.deepEqual(notes.map(note => note.startTick), config.sourceStarts);
+  assert.deepEqual(notes.map(note => note.soundSlotId), config.slotIds);
+  const supplied = await generateRhythm(input, request, cap, context => {
+    assert.equal(context.meter, "6/8");
+    return config.provider;
+  });
+  assert.deepEqual(supplied.notes.map(note => note.soundSlotId), ["bd", "sd"]);
+  await assert.rejects(generateRhythm(input, request, cap, () =>
+    ({...config.provider, hits:[{step:6, slotIndex:0}]})), codeIs("SDK.INVALID_STRUCTURE"));
+});
+
 test("3/4 Phrase keeps mixer routes and the bound asset in an existing project", async () => {
   const input = await readFile(new URL(phrase.waltzProject, root));
   const original = await openProject(input, limits);

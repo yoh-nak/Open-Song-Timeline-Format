@@ -1,4 +1,6 @@
 {
+  "A compound bar groups the six eighth-note steps as 3 + 3.": "复拍子小节将六个八分音符按 3 + 3 分组。",
+  "Present for 3/4. When both meter fields are absent, the bar is 4/4.": "在 3/4 时提供。两个拍号字段均省略时使用 4/4。",
   "Map ordered Source Ticks to exact frames and nearest-even sample indices at a chosen sample rate.": "按指定采样率将有序 Source Tick 换算为精确帧和最近采样索引，半帧时取偶数。",
   "Map ordered Source Ticks to exact frames and nearest-even sample indices.": "将有序 Source Tick 换算为精确帧分数及采样索引，半帧时取偶数。",
   "Nearest sample index, rounded to the even index at exact half frames.": "最近的采样索引，恰好半帧时舍入到偶数。",

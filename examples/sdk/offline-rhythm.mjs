@@ -3,10 +3,14 @@ import { generateRhythm, materializeRhythmCandidate, readCoreNoteWindow } from "
 
 let source = await readFile(new URL("./rhythm-clip.ostf", import.meta.url));
 const waltz = process.argv.includes("--waltz");
-const bar = waltz ? 1440 : 1920;
-if (waltz) {
+const compound = process.argv.includes("--six-eight");
+if (waltz && compound) throw new Error("Choose one meter for the example.");
+const bar = waltz || compound ? 1440 : 1920;
+if (waltz || compound) {
   const score = JSON.parse(source);
-  score.timeline.meterChanges[0].numerator = 3;
+  const meter = score.timeline.meterChanges[0];
+  meter.numerator = compound ? 6 : 3;
+  meter.denominator = compound ? 8 : 4;
   score.tracks[0].clips[0].start = bar - 240;
   source = Buffer.from(JSON.stringify(score));
 }

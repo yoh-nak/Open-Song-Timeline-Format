@@ -1,4 +1,6 @@
 {
+  "A compound bar groups the six eighth-note steps as 3 + 3.": "Un compás compuesto agrupa las seis corcheas de tres en tres.",
+  "Present for 3/4. When both meter fields are absent, the bar is 4/4.": "Se indica en 3/4. Si se omiten ambos campos de compás, se usa 4/4.",
   "Map ordered Source Ticks to exact frames and nearest-even sample indices at a chosen sample rate.": "Convierte Source Ticks ordenados en fracciones exactas e índices de muestreo a la frecuencia elegida. Redondea los empates al par.",
   "Map ordered Source Ticks to exact frames and nearest-even sample indices.": "Convierte Source Ticks ordenados en fracciones exactas e índices de muestreo, con empates hacia el par.",
   "Nearest sample index, rounded to the even index at exact half frames.": "Índice de muestreo más cercano, redondeado al par cuando coincide con medio fotograma.",

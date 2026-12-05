@@ -113,7 +113,9 @@ flowchart LR
 
 ## 既存クリップにドラムパターンを生成する
 
-`generateRhythm` または `generate_rhythm` に、単体Core 6.0、ドラムトラックと空のクリップのID、トラックに割り当てたキットのID、異なる3つのSound Slot ID、固定3/4または4/4の小節先頭のSource Tickを渡します。PPQは4で割り切れる必要があります。内蔵Providerはキックとスネアに八分音符のハイハットを重ねます。独自Providerは、八分音符位置とスロット番号0〜2の重複しない組を返します。3/4では `beatsPerBar: 3`（Pythonは `beats_per_bar`）が渡り、位置は0〜5で最大18件です。4/4では位置は0〜7で最大24件です。ノートは `soundSlotId` を参照します。`materializeRhythmCandidate` または `materialize_rhythm_candidate` は元バイト、キット、対象範囲、候補を照合して別のCoreを返します。
+`generateRhythm` または `generate_rhythm` に、単体Core 6.0、ドラムトラックと空のクリップのID、トラックに割り当てたキットのID、異なる3つのSound Slot ID、固定3/4・4/4・6/8の小節先頭のSource Tickを渡します。PPQは4で割り切れる必要があります。内蔵Providerはキックとスネアに八分音符のハイハットを重ねます。独自Providerは、八分音符位置とスロット番号0〜2の重複しない組を返します。3/4では `beatsPerBar: 3`（Pythonは `beats_per_bar`）が渡り、位置は0〜5で最大18件です。4/4では位置は0〜7で最大24件です。ノートは `soundSlotId` を参照します。`materializeRhythmCandidate` または `materialize_rhythm_candidate` は元バイト、キット、対象範囲、候補を照合して別のCoreを返します。
+
+固定6/8では、八分音符の位置0にキック、3にスネア、6か所すべてにクローズドハイハットを置きます。Providerには `meter: "6/8"` が渡り、位置0〜5を使えます。両方のリズム例で `--six-eight` を指定できます。
 
 [JavaScript](../../../../examples/sdk/offline-rhythm.mjs) · [Python](../../../../examples/sdk/offline-rhythm.py) · [リズムの配置図と入力](../../../../docs/MUSIC_GENERATION_ENGINE.ja.md#first-rhythm-generator)
 

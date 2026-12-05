@@ -113,7 +113,9 @@ Usa `generateBass` o `generate_bass` con un Score Core 6.0, un clip melódico va
 
 ## Generar un patrón de batería en un clip existente
 
-Usa `generateRhythm` o `generate_rhythm` con Core 6.0, una pista de batería, un clip vacío, el ID del kit asignado, tres Sound Slot ID distintos y el Source Tick inicial de un compás fijo de 3/4 o 4/4. PPQ debe ser divisible por cuatro. El proveedor integrado coloca bombo, caja y charles. Un proveedor propio devuelve pares distintos de posición de corchea e índice de ranura (0–2). En 3/4 recibe `beatsPerBar: 3` (`beats_per_bar` en Python) con posiciones 0–5 y hasta 18 golpes. En 4/4, admite posiciones 0–7 y hasta 24 golpes. Las notas usan `soundSlotId`. `materializeRhythmCandidate` o `materialize_rhythm_candidate` verifica el original, el kit, el intervalo y el candidato antes de devolver un Core separado.
+Usa `generateRhythm` o `generate_rhythm` con Core 6.0, una pista de batería, un clip vacío, el ID del kit asignado, tres Sound Slot ID distintos y el Source Tick inicial de un compás fijo de 3/4, 4/4 o 6/8. PPQ debe ser divisible por cuatro. El proveedor integrado coloca bombo, caja y charles. Un proveedor propio devuelve pares distintos de posición de corchea e índice de ranura (0–2). En 3/4 recibe `beatsPerBar: 3` (`beats_per_bar` en Python) con posiciones 0–5 y hasta 18 golpes. En 4/4, admite posiciones 0–7 y hasta 24 golpes. Las notas usan `soundSlotId`. `materializeRhythmCandidate` o `materialize_rhythm_candidate` verifica el original, el kit, el intervalo y el candidato antes de devolver un Core separado.
+
+En 6/8 fijo, el patrón coloca el bombo en la corchea 0, la caja en la 3 y el charles cerrado en las seis. El Provider recibe `meter: "6/8"` y usa posiciones 0–5. Ejecuta los ejemplos Rhythm con `--six-eight`.
 
 [JavaScript](../../../../examples/sdk/offline-rhythm.mjs) · [Python](../../../../examples/sdk/offline-rhythm.py) · [Patrón y entrada de ritmo](../../../../docs/MUSIC_GENERATION_ENGINE.es.md#first-rhythm-generator)
 

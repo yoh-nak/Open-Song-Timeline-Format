@@ -113,7 +113,9 @@ flowchart LR
 
 ## 在已有片段中生成鼓点
 
-将独立 Core 6.0、鼓轨与空片段 ID、轨道已分配的鼓组 ID、三个不同的 Sound Slot ID，以及对齐固定 3/4 或 4/4 小节的 Source Tick 传给 `generateRhythm` 或 `generate_rhythm`。PPQ 必须能被 4 整除。内置 Provider 生成底鼓、军鼓和八分闭镲。自定义 Provider 返回不同的八分位置和槽位索引（0–2）的组合。3/4 时收到 `beatsPerBar: 3`（Python 为 `beats_per_bar`），可用位置 0–5，最多 18 个鼓点。4/4 时可用位置 0–7，最多 24 个。音符通过 `soundSlotId` 引用槽位。`materializeRhythmCandidate` 或 `materialize_rhythm_candidate` 核对原始字节、鼓组、范围及候选，再返回单独的 Core。
+将独立 Core 6.0、鼓轨与空片段 ID、轨道已分配的鼓组 ID、三个不同的 Sound Slot ID，以及对齐固定 3/4、4/4 或 6/8 小节的 Source Tick 传给 `generateRhythm` 或 `generate_rhythm`。PPQ 必须能被 4 整除。内置 Provider 生成底鼓、军鼓和八分闭镲。自定义 Provider 返回不同的八分位置和槽位索引（0–2）的组合。3/4 时收到 `beatsPerBar: 3`（Python 为 `beats_per_bar`），可用位置 0–5，最多 18 个鼓点。4/4 时可用位置 0–7，最多 24 个。音符通过 `soundSlotId` 引用槽位。`materializeRhythmCandidate` 或 `materialize_rhythm_candidate` 核对原始字节、鼓组、范围及候选，再返回单独的 Core。
+
+固定 6/8 将底鼓放在第 0 个八分音符位置，将军鼓放在第 3 个位置，六个位置都放八分闭镲。Provider 接收 `meter: "6/8"`，可使用位置 0–5。两个 Rhythm 示例都支持 `--six-eight`。
 
 [JavaScript](../../../../examples/sdk/offline-rhythm.mjs) · [Python](../../../../examples/sdk/offline-rhythm.py) · [节奏网格与输入](../../../../docs/MUSIC_GENERATION_ENGINE.zh.md#first-rhythm-generator)
 

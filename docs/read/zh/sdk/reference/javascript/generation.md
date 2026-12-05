@@ -523,7 +523,7 @@ await generateMelody(source, request, maxByteLength, provider)
 
 **返回值** `Promise<MelodyCandidate>`
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L237) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L17)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L240) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L17)
 
 ## generatePhrase
 
@@ -563,7 +563,7 @@ await generateRhythm(source, request, maxByteLength, provider)
 
 **返回值** `Promise<RhythmCandidate>`
 
-[声明](../../../../../../sdk/typescript/src/rhythm-generation.ts#L131) · [操作约定](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-rhythm.mjs#L18)
+[声明](../../../../../../sdk/typescript/src/rhythm-generation.ts#L134) · [操作约定](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-rhythm.mjs#L22)
 
 ## GenerationSubmissionLedger
 
@@ -955,7 +955,7 @@ await materializeMelodyCandidate(source, request, candidate, maxByteLength)
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>`
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L259) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L32)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L262) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L32)
 
 ## materializePhraseCandidate
 
@@ -995,7 +995,7 @@ await materializeRhythmCandidate(source, request, candidate, maxByteLength)
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: RhythmCandidate; }>>`
 
-[声明](../../../../../../sdk/typescript/src/rhythm-generation.ts#L153) · [操作约定](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-rhythm.mjs#L19)
+[声明](../../../../../../sdk/typescript/src/rhythm-generation.ts#L157) · [操作约定](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-rhythm.mjs#L23)
 
 ## projectOstfpMusicalSnapshot
 

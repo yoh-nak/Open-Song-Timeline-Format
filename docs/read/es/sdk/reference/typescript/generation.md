@@ -783,7 +783,7 @@ generateMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLeng
 
 **Devuelve** `Promise<MelodyCandidate>`
 
-[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L237) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.mjs#L17)
+[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L240) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.mjs#L17)
 
 ## generatePhrase
 
@@ -827,7 +827,7 @@ generateRhythm(source: Uint8Array, request: RhythmGenerationRequest, maxByteLeng
 
 **Devuelve** `Promise<RhythmCandidate>`
 
-[Declaración](../../../../../../sdk/typescript/src/rhythm-generation.ts#L131) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-rhythm.mjs#L18)
+[Declaración](../../../../../../sdk/typescript/src/rhythm-generation.ts#L134) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-rhythm.mjs#L22)
 
 ## GenerationCandidateDiagnostic
 
@@ -1492,7 +1492,7 @@ materializeMelodyCandidate(source: Uint8Array, request: MelodyGenerationRequest,
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L259) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.mjs#L32)
+[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L262) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.mjs#L32)
 
 ## materializePhraseCandidate
 
@@ -1536,7 +1536,7 @@ materializeRhythmCandidate(source: Uint8Array, request: RhythmGenerationRequest,
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: RhythmCandidate; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/rhythm-generation.ts#L153) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-rhythm.mjs#L19)
+[Declaración](../../../../../../sdk/typescript/src/rhythm-generation.ts#L157) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-rhythm.mjs#L23)
 
 ## MelodyCandidate
 
@@ -1906,7 +1906,7 @@ RhythmCandidate
 
 **Usado por** [generateRhythm](generation.md#generaterhythm) · [materializeRhythmCandidate](generation.md#materializerhythmcandidate)
 
-[Declaración](../../../../../../sdk/typescript/src/rhythm-generation.ts#L50)
+[Declaración](../../../../../../sdk/typescript/src/rhythm-generation.ts#L52)
 
 ## RhythmGeneratedNote
 
@@ -1932,7 +1932,7 @@ RhythmGeneratedNote
 | `soundSlotId: string` | — |
 | `velocity?: number` | — |
 
-[Declaración](../../../../../../sdk/typescript/src/rhythm-generation.ts#L42)
+[Declaración](../../../../../../sdk/typescript/src/rhythm-generation.ts#L44)
 
 ## RhythmGenerationContext
 
@@ -1960,7 +1960,8 @@ RhythmGenerationContext
 | `ppq: number` | — |
 | `kitId: string` | — |
 | `slotIds: readonly [string, string, string]` | Bombo, caja y charles cerrado, en ese orden. |
-| `beatsPerBar?: 3` | Se incluye para un compás de tres pulsos. Si se omite, son cuatro pulsos. |
+| `beatsPerBar?: 3` | Se indica en 3/4. Si se omiten ambos campos de compás, se usa 4/4. |
+| `meter?: "6/8"` | Un compás compuesto agrupa las seis corcheas de tres en tres. |
 
 [Declaración](../../../../../../sdk/typescript/src/rhythm-generation.ts#L14)
 
@@ -2014,7 +2015,7 @@ RhythmHit
 | `step: number` | Posición de corchea dentro del compás seleccionado, contada desde cero. |
 | `slotIndex: number` | — |
 
-[Declaración](../../../../../../sdk/typescript/src/rhythm-generation.ts#L28)
+[Declaración](../../../../../../sdk/typescript/src/rhythm-generation.ts#L30)
 
 ## RhythmProvider
 
@@ -2032,7 +2033,7 @@ type RhythmProvider = (context: RhythmGenerationContext) => RhythmProviderResult
 
 **Usado por** [generateRhythm](generation.md#generaterhythm)
 
-[Declaración](../../../../../../sdk/typescript/src/rhythm-generation.ts#L40)
+[Declaración](../../../../../../sdk/typescript/src/rhythm-generation.ts#L42)
 
 ## RhythmProviderResult
 
@@ -2056,7 +2057,7 @@ RhythmProviderResult
 | `engineVersion: string` | — |
 | `hits: readonly RhythmHit[]` | — |
 
-[Declaración](../../../../../../sdk/typescript/src/rhythm-generation.ts#L34)
+[Declaración](../../../../../../sdk/typescript/src/rhythm-generation.ts#L36)
 
 ## saveGenerationProviderCheckpoint
 

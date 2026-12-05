@@ -102,7 +102,9 @@ Use `generateBass` or `generate_bass` with a Core 6.0 Score, an empty melodic Cl
 
 ## Generate a drum pattern in an existing clip
 
-Use `generateRhythm` or `generate_rhythm` with standalone Core 6.0, the ID of a drum Track and empty Clip, the `kitId` assigned to the track, three distinct Sound Slot IDs and a Source Tick aligned to a fixed 3/4 or 4/4 bar. PPQ must be divisible by four. The built-in Provider produces a backbeat and eighth-note closed hats. A custom Provider chooses distinct pairs of eighth-note step and slot index (0–2). In 3/4 the context sets `beatsPerBar: 3` (`beats_per_bar` in Python), steps run 0–5 and the maximum is 18 hits. In 4/4, steps run 0–7 and the maximum is 24. The result uses `soundSlotId`. `materializeRhythmCandidate` or `materialize_rhythm_candidate` checks the original bytes, kit, scope and candidate before returning a separate Core.
+Use `generateRhythm` or `generate_rhythm` with standalone Core 6.0, the ID of a drum Track and empty Clip, the `kitId` assigned to the track, three distinct Sound Slot IDs and a Source Tick aligned to a fixed 3/4, 4/4 or 6/8 bar. PPQ must be divisible by four. The built-in Provider produces a backbeat and eighth-note closed hats. A custom Provider chooses distinct pairs of eighth-note step and slot index (0–2). In 3/4 the context sets `beatsPerBar: 3` (`beats_per_bar` in Python), steps run 0–5 and the maximum is 18 hits. In 4/4, steps run 0–7 and the maximum is 24. The result uses `soundSlotId`. `materializeRhythmCandidate` or `materialize_rhythm_candidate` checks the original bytes, kit, scope and candidate before returning a separate Core.
+
+With fixed 6/8, the built-in pattern places kick at eighth-note step 0, snare at step 3, and closed hat at all six steps. A Provider receives `meter: "6/8"` and uses steps 0–5. Run either Rhythm example with `--six-eight`.
 
 [JavaScript](../../../../examples/sdk/offline-rhythm.mjs) · [Python](../../../../examples/sdk/offline-rhythm.py) · [Rhythm grid and input](../../../../docs/MUSIC_GENERATION_ENGINE.md#first-rhythm-generator)
 

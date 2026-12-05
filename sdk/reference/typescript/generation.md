@@ -718,7 +718,7 @@ generateMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLeng
 
 **戻り値 / Returns** `Promise<MelodyCandidate>`
 
-[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L237) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.mjs#L17)
+[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L240) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.mjs#L17)
 
 ## generatePhrase
 
@@ -758,7 +758,7 @@ generateRhythm(source: Uint8Array, request: RhythmGenerationRequest, maxByteLeng
 
 **戻り値 / Returns** `Promise<RhythmCandidate>`
 
-[宣言 / Source](../../../sdk/typescript/src/rhythm-generation.ts#L131) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-rhythm.mjs#L18)
+[宣言 / Source](../../../sdk/typescript/src/rhythm-generation.ts#L134) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-rhythm.mjs#L22)
 
 ## GenerationCandidateDiagnostic
 
@@ -1367,7 +1367,7 @@ materializeMelodyCandidate(source: Uint8Array, request: MelodyGenerationRequest,
 
 **戻り値 / Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L259) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.mjs#L32)
+[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L262) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.mjs#L32)
 
 ## materializePhraseCandidate
 
@@ -1407,7 +1407,7 @@ materializeRhythmCandidate(source: Uint8Array, request: RhythmGenerationRequest,
 
 **戻り値 / Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: RhythmCandidate; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/rhythm-generation.ts#L153) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-rhythm.mjs#L19)
+[宣言 / Source](../../../sdk/typescript/src/rhythm-generation.ts#L157) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-rhythm.mjs#L23)
 
 ## MelodyCandidate
 
@@ -1747,7 +1747,7 @@ RhythmCandidate
 
 **この型を使う操作 / Used by** [generateRhythm](generation.md#generaterhythm) · [materializeRhythmCandidate](generation.md#materializerhythmcandidate)
 
-[宣言 / Source](../../../sdk/typescript/src/rhythm-generation.ts#L50)
+[宣言 / Source](../../../sdk/typescript/src/rhythm-generation.ts#L52)
 
 ## RhythmGeneratedNote
 
@@ -1771,7 +1771,7 @@ RhythmGeneratedNote
 | `soundSlotId: string` | — |
 | `velocity?: number` | — |
 
-[宣言 / Source](../../../sdk/typescript/src/rhythm-generation.ts#L42)
+[宣言 / Source](../../../sdk/typescript/src/rhythm-generation.ts#L44)
 
 ## RhythmGenerationContext
 
@@ -1797,7 +1797,8 @@ RhythmGenerationContext
 | `ppq: number` | — |
 | `kitId: string` | — |
 | `slotIds: readonly [string, string, string]` | Kick, snare, closed hat in this order. |
-| `beatsPerBar?: 3` | Present for a three-beat bar. Omission means four beats. |
+| `beatsPerBar?: 3` | Present for 3/4. When both meter fields are absent, the bar is 4/4. |
+| `meter?: "6/8"` | A compound bar groups the six eighth-note steps as 3 + 3. |
 
 [宣言 / Source](../../../sdk/typescript/src/rhythm-generation.ts#L14)
 
@@ -1847,7 +1848,7 @@ RhythmHit
 | `step: number` | Zero-based eighth-note position within the selected bar. |
 | `slotIndex: number` | — |
 
-[宣言 / Source](../../../sdk/typescript/src/rhythm-generation.ts#L28)
+[宣言 / Source](../../../sdk/typescript/src/rhythm-generation.ts#L30)
 
 ## RhythmProvider
 
@@ -1863,7 +1864,7 @@ type RhythmProvider = (context: RhythmGenerationContext) => RhythmProviderResult
 
 **この型を使う操作 / Used by** [generateRhythm](generation.md#generaterhythm)
 
-[宣言 / Source](../../../sdk/typescript/src/rhythm-generation.ts#L40)
+[宣言 / Source](../../../sdk/typescript/src/rhythm-generation.ts#L42)
 
 ## RhythmProviderResult
 
@@ -1885,7 +1886,7 @@ RhythmProviderResult
 | `engineVersion: string` | — |
 | `hits: readonly RhythmHit[]` | — |
 
-[宣言 / Source](../../../sdk/typescript/src/rhythm-generation.ts#L34)
+[宣言 / Source](../../../sdk/typescript/src/rhythm-generation.ts#L36)
 
 ## saveGenerationProviderCheckpoint
 

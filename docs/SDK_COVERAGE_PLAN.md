@@ -52,6 +52,8 @@ Both SDKs use the Source Tick grid from 0 for all five generators. A saved `time
 
 The `offline-harmony-3-4` offer uses one fixed 3/4 meter declaration at Source Tick 0 and places one chord per bar. Both example programs accept `--waltz` and reopen the generated project.
 
+The `offline-rhythm-6-8` offer covers one compound bar. The default pattern places kick and snare at eighth-note steps 0 and 3, with hats at steps 0 through 5. Custom Providers receive the explicit 6/8 meter and the same six-step grid.
+
 The `offline-harmony-6-8` offer covers four bar-length chords with fixed 6/8. Providers receive three quarter notes worth of Source Ticks for each bar. The saved meter remains 6/8.
 
 The `offline-harmony-ending` offer covers a tonic, fifth-degree or plagal ending in the four-bar scope. Both SDKs pass the requested ending to a custom Provider and verify the required chord degrees at generation and materialization.

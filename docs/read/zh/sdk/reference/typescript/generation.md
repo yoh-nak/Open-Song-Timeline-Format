@@ -783,7 +783,7 @@ generateMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLeng
 
 **返回值** `Promise<MelodyCandidate>`
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L237) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L17)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L240) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L17)
 
 ## generatePhrase
 
@@ -827,7 +827,7 @@ generateRhythm(source: Uint8Array, request: RhythmGenerationRequest, maxByteLeng
 
 **返回值** `Promise<RhythmCandidate>`
 
-[声明](../../../../../../sdk/typescript/src/rhythm-generation.ts#L131) · [操作约定](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-rhythm.mjs#L18)
+[声明](../../../../../../sdk/typescript/src/rhythm-generation.ts#L134) · [操作约定](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-rhythm.mjs#L22)
 
 ## GenerationCandidateDiagnostic
 
@@ -1492,7 +1492,7 @@ materializeMelodyCandidate(source: Uint8Array, request: MelodyGenerationRequest,
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>`
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L259) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L32)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L262) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L32)
 
 ## materializePhraseCandidate
 
@@ -1536,7 +1536,7 @@ materializeRhythmCandidate(source: Uint8Array, request: RhythmGenerationRequest,
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: RhythmCandidate; }>>`
 
-[声明](../../../../../../sdk/typescript/src/rhythm-generation.ts#L153) · [操作约定](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-rhythm.mjs#L19)
+[声明](../../../../../../sdk/typescript/src/rhythm-generation.ts#L157) · [操作约定](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-rhythm.mjs#L23)
 
 ## MelodyCandidate
 
@@ -1906,7 +1906,7 @@ RhythmCandidate
 
 **使用的** [generateRhythm](generation.md#generaterhythm) · [materializeRhythmCandidate](generation.md#materializerhythmcandidate)
 
-[声明](../../../../../../sdk/typescript/src/rhythm-generation.ts#L50)
+[声明](../../../../../../sdk/typescript/src/rhythm-generation.ts#L52)
 
 ## RhythmGeneratedNote
 
@@ -1932,7 +1932,7 @@ RhythmGeneratedNote
 | `soundSlotId: string` | — |
 | `velocity?: number` | — |
 
-[声明](../../../../../../sdk/typescript/src/rhythm-generation.ts#L42)
+[声明](../../../../../../sdk/typescript/src/rhythm-generation.ts#L44)
 
 ## RhythmGenerationContext
 
@@ -1960,7 +1960,8 @@ RhythmGenerationContext
 | `ppq: number` | — |
 | `kitId: string` | — |
 | `slotIds: readonly [string, string, string]` | 依次为底鼓、军鼓和闭镲。 |
-| `beatsPerBar?: 3` | 三拍小节时提供该字段。字段缺失时为四拍。 |
+| `beatsPerBar?: 3` | 在 3/4 时提供。两个拍号字段均省略时使用 4/4。 |
+| `meter?: "6/8"` | 复拍子小节将六个八分音符按 3 + 3 分组。 |
 
 [声明](../../../../../../sdk/typescript/src/rhythm-generation.ts#L14)
 
@@ -2014,7 +2015,7 @@ RhythmHit
 | `step: number` | 所选小节内的八分音符位置，从 0 开始计数。 |
 | `slotIndex: number` | — |
 
-[声明](../../../../../../sdk/typescript/src/rhythm-generation.ts#L28)
+[声明](../../../../../../sdk/typescript/src/rhythm-generation.ts#L30)
 
 ## RhythmProvider
 
@@ -2032,7 +2033,7 @@ type RhythmProvider = (context: RhythmGenerationContext) => RhythmProviderResult
 
 **使用的** [generateRhythm](generation.md#generaterhythm)
 
-[声明](../../../../../../sdk/typescript/src/rhythm-generation.ts#L40)
+[声明](../../../../../../sdk/typescript/src/rhythm-generation.ts#L42)
 
 ## RhythmProviderResult
 
@@ -2056,7 +2057,7 @@ RhythmProviderResult
 | `engineVersion: string` | — |
 | `hits: readonly RhythmHit[]` | — |
 
-[声明](../../../../../../sdk/typescript/src/rhythm-generation.ts#L34)
+[声明](../../../../../../sdk/typescript/src/rhythm-generation.ts#L36)
 
 ## saveGenerationProviderCheckpoint
 

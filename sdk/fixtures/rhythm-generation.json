@@ -6,5 +6,10 @@
   "duration": 120,
   "materializedCore": {"byteLength": 1919, "sha256": "a5e809d1d0ce33aea981b0567a10d740510372e89ea3a310a62b62e76f34a5db"},
   "provider": {"engineId": "org.example.rhythm", "engineVersion": "1", "hits": [{"step": 6, "slotIndex": 1}, {"step": 0, "slotIndex": 2}, {"step": 0, "slotIndex": 0}]},
-  "providerSlots": ["bd", "hh", "sd"]
+  "providerSlots": ["bd", "hh", "sd"],
+  "compound": {
+    "sourceStarts": [1440, 1440, 1680, 1920, 2160, 2160, 2400, 2640],
+    "slotIds": ["bd", "hh", "hh", "hh", "sd", "hh", "hh", "hh"],
+    "provider": {"engineId": "org.example.rhythm", "engineVersion": "1", "hits": [{"step": 3, "slotIndex": 1}, {"step": 0, "slotIndex": 0}]}
+  }
 }

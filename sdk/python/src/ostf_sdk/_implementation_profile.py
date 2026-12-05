@@ -74,6 +74,8 @@ def describe_capabilities() -> bytes:
               "org.ostf.sdk.offline-rhythm.v1", "Eighth-note hits for three explicit Sound Slot IDs in one assigned Drum Kit and empty drum Clip."),
         claim("offline-rhythm-3-4", "generative", "generate", "OSTF", ["6.0.0"],
               "org.ostf.sdk.offline-rhythm-3-4.v1", "Six eighth-note positions for three explicit Drum Kit slots in one fixed 3/4 bar."),
+        claim("offline-rhythm-6-8", "generative", "generate", "OSTF", ["6.0.0"],
+              "org.ostf.sdk.offline-rhythm-6-8.v1", "Compound six-eighth-note pattern for one bar and three explicit Drum Kit slots."),
         claim("offline-phrase", "generative", "generate", "OSTF", ["6.0.0"],
               "org.ostf.sdk.offline-phrase.v1", "Coordinated Melody, Bass and Rhythm candidates over one shared bar and original Core."),
         claim("offline-phrase-3-4", "generative", "generate", "OSTF", ["6.0.0"],

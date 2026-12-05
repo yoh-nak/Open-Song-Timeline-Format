@@ -152,9 +152,11 @@ export async function prepareClipGenerationScope(source: Uint8Array, request: Cl
   const timeline = row(root.timeline);
   const meters = rows(timeline.meterChanges);
   const meter = meters.length === 1 ? meters[0]! : {};
-  const beats = meter.numerator;
-  if (meter.at !== 0 || meter.denominator !== 4 || (beats !== 3 && beats !== 4)) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", `${part} generation requires fixed 3/4 or 4/4.`);
+  const compoundMeter = part === "Rhythm" && meter.denominator === 8 && meter.numerator === 6;
+  const beats = compoundMeter ? 3 : meter.numerator;
+  if (meter.at !== 0 || (!compoundMeter && meter.denominator !== 4) || (beats !== 3 && beats !== 4)) {
+    const supported = part === "Rhythm" ? "3/4, 4/4 or 6/8" : "3/4 or 4/4";
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", `${part} generation requires fixed ${supported}.`);
   }
   const ticksPerBar = beats * ppq;
   const end = startTick + ticksPerBar;
@@ -197,7 +199,8 @@ export async function prepareClipGenerationScope(source: Uint8Array, request: Cl
     }
   }
   const context = Object.freeze({baseIdentity: identity, trackId, clipId, startTick, clipStartTick, ppq});
-  return {id, velocity, context, original, input, trackIndex, clipIndex, noteIds, authoredIds, root, track, beats, end};
+  return {id, velocity, context, original, input, trackIndex, clipIndex, noteIds, authoredIds, root, track, beats, end,
+    compoundMeter};
 }
 
 export async function prepareClipNoteGeneration(source: Uint8Array, request: MelodyGenerationRequest, maxByteLength: number,

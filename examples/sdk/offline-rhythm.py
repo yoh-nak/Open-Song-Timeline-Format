@@ -6,10 +6,14 @@ from ostf_sdk import RhythmGenerationRequest, generate_rhythm, materialize_rhyth
 
 source = Path(__file__).with_name("rhythm-clip.ostf").read_bytes()
 waltz = "--waltz" in sys.argv
-bar = 1440 if waltz else 1920
-if waltz:
+compound = "--six-eight" in sys.argv
+if waltz and compound:
+    raise SystemExit("Choose one meter for the example.")
+bar = 1440 if waltz or compound else 1920
+if waltz or compound:
     score = json.loads(source)
-    score["timeline"]["meterChanges"][0]["numerator"] = 3
+    numerator, denominator = (6, 8) if compound else (3, 4)
+    score["timeline"]["meterChanges"][0].update(numerator=numerator, denominator=denominator)
     score["tracks"][0]["clips"][0]["start"] = bar - 240
     source = json.dumps(score, separators=(",", ":")).encode("utf-8")
 request = RhythmGenerationRequest("backbeat", "drums", "beat-clip", bar, "studio-kit", "bd", "sd", "hh")
