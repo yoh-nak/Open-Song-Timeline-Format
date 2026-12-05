@@ -63,6 +63,27 @@ Las pruebas cubren otras resoluciones PPQ, posiciones de compás, grafías enarm
 
 Los dos Validator existentes aceptaron una copia del Core 6.0 vacío con los cuatro acordes escritos a mano. Devolvieron cero diagnósticos y el mismo SHA-256 (09360225a9acaa24809b59e77fa3af65c1ad1a03293c1f3edf7bc09fb352d7a3). La prueba verifica la representación en Core. Quedan por verificar la ejecución del motor, el selector de armonía y la adopción en paquetes.
 
+<a name="first-melody-generator"></a>
+
+## Primera propuesta del generador de melodías
+
+La aplicación selecciona una pista melódica existente y un clip vacío, identifica el Core original y pide un compás completo de 4/4. La solicitud incluye el Source Tick del compás y una altura MIDI para la fundamental. El primer generador requiere una tríada definida que cubra el compás y coloca fundamental, tercera, quinta y tercera en negras.
+
+El ejemplo elige `lead` → `lead-clip`. El clip empieza en Source Tick 3360, y el compás empieza en 3840. Al escribir `notes[].start`, se resta el inicio del clip.
+
+| Source Tick | Tick local del clip | Altura MIDI |
+| ---: | ---: | ---: |
+| 3840 | 480 | 60 |
+| 4800 | 1440 | 64 |
+| 5760 | 2400 | 67 |
+| 6720 | 3360 | 64 |
+
+El escritor añadiría cuatro notas solo al arreglo `notes` del clip. Conserva la pista de acompañamiento, el acorde, la tonalidad y la posición del clip. Antes de aplicar, revisa la identidad del Core, los ID, las alturas y los límites. Rechaza notas melódicas solapadas, intervalos protegidos, tomas sin resolver y Clip Choices. Si se omite la velocidad, se conserva su ausencia.
+
+Reutiliza la lectura por intervalos y el editor JSON que conserva los bytes. El verificador de notas de Generation en borrador ya comprueba pista y límites temporales en paquetes. La versión local añade una selección de clip y limita la operación a agregar notas. El esquema publicado sigue intacto. Coste medio para las dos bibliotecas y sus pruebas compartidas.
+
+Un resultado escrito a mano pasó el Validator de Core y los lectores de notas de ambos SDK. Esto verifica los tiempos y la representación. La API de melodía sigue en diseño. [Core de ejemplo](../examples/sdk/melody-clip.ostf)
+
 ## Propuesta para la vista general
 
 Bajo Generation, mostrar el motor local y el proveedor externo como entradas al mismo flujo de candidatos. Los acordes adoptados se guardan en Core. Analysis añade observaciones opcionales y Portable DSP actúa durante la preescucha o el renderizado. Etiquetar el motor local como propuesta hasta verificar su ejecución.

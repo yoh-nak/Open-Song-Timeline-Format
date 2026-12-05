@@ -1,0 +1,38 @@
+{
+  "format": "OSTF",
+  "version": "6.0.0",
+  "ppq": 960,
+  "song": {
+    "title": "One empty melody bar",
+    "primaryMelodyTrackId": "lead",
+    "key": { "state": "tonal", "tonic": { "step": "C", "alter": 0 }, "mode": "major" }
+  },
+  "timeline": {
+    "sections": [],
+    "tempoChanges": [{ "at": 0, "bpm": 120 }],
+    "meterChanges": [{ "at": 0, "numerator": 4, "denominator": 4 }]
+  },
+  "harmony": {
+    "chords": [{ "id": "c-bar", "start": 3840, "duration": 3840, "label": "C",
+                 "root": { "step": "C", "alter": 0 }, "intervals": [0, 4, 7] }],
+    "scales": []
+  },
+  "tracks": [
+    {
+      "id": "lead",
+      "name": "Lead",
+      "trackType": "melodic",
+      "clips": [{ "id": "lead-clip", "start": 3360, "duration": 4800, "notes": [] }]
+    },
+    {
+      "id": "backing",
+      "name": "Backing",
+      "trackType": "melodic",
+      "clips": [{ "id": "backing-clip", "start": 3840, "duration": 3840,
+                  "notes": [{ "id": "backing-note", "start": 0, "duration": 3840, "pitch": 48 }] }]
+    }
+  ],
+  "soundSlots": [],
+  "lyrics": { "documents": [], "phrases": [], "units": [], "alignments": [] },
+  "resources": []
+}

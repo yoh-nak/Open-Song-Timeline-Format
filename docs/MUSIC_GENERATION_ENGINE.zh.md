@@ -63,6 +63,27 @@ API 提案。用 `GenerationProvider.describeCapabilities()` 或 `describe_capab
 
 将上述四个和弦手工填入 6.0 空乐曲的副本后，两个 SDK 的现有 Validator 均返回零诊断和相同 SHA-256（09360225a9acaa24809b59e77fa3af65c1ad1a03293c1f3edf7bc09fb352d7a3）。该试验验证了 Core 中的表示。生成器运行、和声选择和包采纳仍待验证。
 
+<a name="first-melody-generator"></a>
+
+## 首个旋律生成器提案
+
+应用选择已有旋律轨道和一个空片段，标识源 Core，再请求完整的 4/4 小节。请求含小节的 Source Tick 和根音的 MIDI 音高。首个生成器需要一个覆盖整小节的结构化三和弦，按指定音区生成根音、三音、五音、三音四个四分音符。
+
+示例选择 `lead` → `lead-clip`。片段从 Source Tick 3360 开始，小节从 3840 开始。写入 `notes[].start` 时减去片段起点。
+
+| Source Tick | 片段内 Tick | MIDI 音高 |
+| ---: | ---: | ---: |
+| 3840 | 480 | 60 |
+| 4800 | 1440 | 64 |
+| 5760 | 2400 | 67 |
+| 6720 | 3360 | 64 |
+
+写入器只向所选片段的空 `notes` 数组追加四个音符。保留伴奏轨道、和弦、调性及片段位置。应用前重新核对源数据身份、ID、音高与边界。拒绝重叠旋律音符、保护范围和未解析的 Take 或 Clip Choice。请求未提供力度时省略 `velocity`。
+
+复用 Core 的音符范围读取及保留字节的 JSON 编辑。Generation 草案的范围验证已可检查项目候选的轨道与时间边界。本地初版增加片段选择，将操作限定为追加音符。沿用已发布的模式，两个绑定及共享测试的成本为中等。
+
+手工编写的输出已通过 Core Validator 和两个 SDK 的音符读取。这验证了保存结构与时间映射。旋律 API 仍处于设计阶段。 [Core 示例](../examples/sdk/melody-clip.ostf)
+
 ## 概览展示建议
 
 在 Generation 中把离线引擎和外部 AI 指向同一候选流程。采纳的和弦写入 Core，Analysis 提供可选观察，Portable DSP 在预览与渲染中处理音频。SDK 的能力通过实际验证后再标为可用。

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 既存クリップにメロディーを生成する設計を検証する
+
+developの300f434aから、既存のメロディークリップへ一小節分のノートを追加する設計案を4言語で記録した。手作業のCore出力で、クリップ開始3360からの相対位置480・1440・2400・3360が、Source Tick 3840・4800・5760・6720として両SDKで読めることを確認した。Validatorは元と出力を診断0件で読み、伴奏トラックは保持された。SDKの生成APIは次の工程で実装する。正式リリースは保留。 [ファイルの配置と生成案](MUSIC_GENERATION_ENGINE.ja.md#first-melody-generator) · [入力Core](../examples/sdk/melody-clip.ostf)
+
 ## ローカルMCPでWAVの上限を指定する
 
 developのcae7ab00から、独立WAVリミッターを任意のMCPサーバーから呼べるようにした。Windowsで1フレームずつ処理したMCPと3フレームずつの直接CLIの出力WAVが全バイトで一致した。−1 dBFSの上限、無効な設定と上書きの拒否、旧ライブラリ2種でツールが表示されないことを確認した。既存の圧縮・測定連携も通過。次は既存Coreのメロディー用クリップとノートの契約を調べ、オフライン生成の最小範囲を実例で検証する。正式リリースは保留。 [MCPの引数と結果](read/ja/sdk/portable-dsp/README.md#limit-wav-over-mcp)

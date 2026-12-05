@@ -69,6 +69,27 @@ The app injects the Provider. Offline engines and external adapters share the re
 
 Start with one candidate for four contiguous empty bars in an explicit major key and fixed 4/4. Use the degree recipe I–IV–V–I, derive spelled roots and triad intervals and preserve tempo. For C major at PPQ 960 starting at tick 0, propose C–F–G–C with starts 0, 3840, 7680 and 11520 and four durations of 3840. These are expected test values. Return a diagnostic for unsupported meters, ambiguous context or unknown required conditions. Rule weights, probabilities, grammar libraries, substitutions and transformations can grow inside a Provider.
 
+<a name="first-melody-generator"></a>
+
+## First Melody Generator proposal
+
+An application selects one existing melodic Track and one empty Clip, identifies the source Score and requests a complete 4/4 bar. The request includes the bar’s Source Tick and a MIDI root pitch. The first generator requires one structured triad over the entire bar. It uses the four quarter-note steps root, third, fifth and third in the requested register.
+
+The fixture selects `lead` → `lead-clip`. Its Clip starts at Source Tick 3360 and the selected bar starts at 3840. The SDK would subtract the Clip’s start before writing `notes[].start`.
+
+| Source Tick | Clip-local Tick | MIDI pitch |
+| ---: | ---: | ---: |
+| 3840 | 480 | 60 |
+| 4800 | 1440 | 64 |
+| 5760 | 2400 | 67 |
+| 6720 | 3360 | 64 |
+
+The writer would insert only four Notes into the selected Clip’s empty `notes` array. It would preserve the backing Track, Chord, Key and Clip placement. Recheck the exact base identity, note IDs, legal pitches and bounds before applying. Reject overlapping melody Notes, protected ranges and unresolved Takes or Clip Choices. Leave `velocity` absent when the caller supplies none.
+
+This addition would reuse the Core note window and byte-preserving JSON editor. The draft Generation Note-scope verifier already checks Track and time boundaries for a package candidate. The first local implementation would make the Clip and add-only constraints explicit and would keep the published schema unchanged. Estimated cost is medium for both bindings and shared tests.
+
+A hand-authored output passed the Core Validator and both SDK note readers. This verifies the storage and timing example. The proposed Melody API has yet to be implemented. [Core fixture](../examples/sdk/melody-clip.ostf)
+
 ## Roadmap and tests
 
 1. **A–D.** Inventory and propose module, wire and API boundaries. Verify Harmony selectors and preservation against actual package fixtures before advertising support. Small to medium.
