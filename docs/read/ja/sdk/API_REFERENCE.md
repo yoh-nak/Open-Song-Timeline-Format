@@ -107,7 +107,9 @@ flowchart LR
 
 ## 既存クリップにベースを生成する
 
-`generateBass` または `generate_bass` にCore 6.0のスコア、対象の空クリップ、固定3/4または4/4の小節先頭のSource Tick、MIDIのルート音を渡します。内蔵Providerはルートを2拍、第5音を1拍に配置し、4/4では最後にルートを1拍加えます。独自Providerは各枠でルートか第5音を選びます。3/4では `beatsPerBar: 3`（Pythonは `beats_per_bar`）を受け取り、2つの音高インデックスを返します。`materializeBassCandidate` または `materialize_bass_candidate` は元バイトと候補を照合し、指定した `notes` に生成したノートを追加した別のCoreを返します。元スコアが古い場合、保護範囲と重なる場合、既に演奏がある場合はMelodyと同じ条件で拒否します。
+`generateBass` または `generate_bass` にCore 6.0のスコア、対象の空クリップ、固定3/4・4/4・6/8の小節先頭のSource Tick、MIDIのルート音を渡します。内蔵Providerはルートを2拍、第5音を1拍に配置し、4/4では最後にルートを1拍加えます。独自Providerは各枠でルートか第5音を選びます。3/4では `beatsPerBar: 3`（Pythonは `beats_per_bar`）を受け取り、2つの音高インデックスを返します。`materializeBassCandidate` または `materialize_bass_candidate` は元バイトと候補を照合し、指定した `notes` に生成したノートを追加した別のCoreを返します。元スコアが古い場合、保護範囲と重なる場合、既に演奏がある場合はMelodyと同じ条件で拒否します。
+
+`--six-eight` ではルートと第5音を付点四分音符で1音ずつ配置します。PPQは偶数が必要です。独自Providerは `meter`、`beatsPerBar: 2`、`beatTicks`（Pythonでは `beats_per_bar` と `beat_ticks`）を受け取ります。
 
 [JavaScript](../../../../examples/sdk/offline-bass.mjs) · [Python](../../../../examples/sdk/offline-bass.py) · [ベースのタイミングと入力](../../../../docs/MUSIC_GENERATION_ENGINE.ja.md#first-bass-generator)
 
@@ -125,7 +127,9 @@ flowchart LR
 
 ## 3パートのフレーズを一括で生成・適用する
 
-`generatePhrase` または `generate_phrase` に、固定3/4または4/4の同じ小節に対して、異なるトラックを指定したMelody、Bass、Rhythmの依頼を渡します。`--waltz` の例では、メロディー3音・ベース2音・ドラム9打を再読込します。パートの依頼IDもそれぞれ指定します。差し替えたいパートにだけ独自Providerを渡せます。候補は3パートとも同じ元Coreに結び付きます。`materializePhraseCandidate` または `materialize_phrase_candidate` は3候補を照合して、一つのCoreを返します。古い入力、不正な候補、出力の容量超過があれば適用全体を止めます。
+`generatePhrase` または `generate_phrase` に、固定3/4・4/4・6/8の同じ小節に対して、異なるトラックを指定したMelody、Bass、Rhythmの依頼を渡します。`--waltz` の例では、メロディー3音・ベース2音・ドラム9打を再読込します。パートの依頼IDもそれぞれ指定します。差し替えたいパートにだけ独自Providerを渡せます。候補は3パートとも同じ元Coreに結び付きます。`materializePhraseCandidate` または `materialize_phrase_candidate` は3候補を照合して、一つのCoreを返します。古い入力、不正な候補、出力の容量超過があれば適用全体を止めます。
+
+単体Coreの `--six-eight` の例では、メロディー2音・ベース2音・ドラム8打を再読込します。PPQは4で割り切れる必要があります。
 
 両言語の例に `--existing-project` を付けると、`phrase-routing.ostfp` のリード・ベース・ドラムをまとめて更新できます。`materializeOstfpPhraseCandidate` または `materialize_ostfp_phrase_candidate` に元のZIPの識別情報、処理上限、依頼と候補を渡します。SDKはZIPとCoreの原本を照合し、ProductionとManifestのハッシュを更新した別のOSTFPを返します。3本のミキサー経路と紐付け済みの添付ファイルを保持します。Audio Model、Expression、DSP、プラグイン状態があるプロジェクトは別途検討が必要です。 [OSTFPサンプル](../../../../examples/sdk/phrase-routing.ostfp)
 

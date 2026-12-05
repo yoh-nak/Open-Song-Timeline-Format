@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 固定6/8のBassとPhraseを生成する
+
+developの733912f9から、Bassがルート音と第5音を付点四分音符で1音ずつ生成するようにした。480 PPQの例で開始はSource Tick 1440・2160、長さは各720 tick。独自Providerへの6/8の拍情報、他トラックの保持、メロディー2音・ベース2音・ドラム8打を組み合わせたPhraseの再読込を確認した。両SDKのCoreはバイト単位で一致し、Validatorの診断は各0件。JavaScript 145件とPython 116件が通過。正式リリースは保留。次はマルチプラグイン設計に沿って、参照ホストの形式共通の操作境界を検証する。 [生成ガイド](MUSIC_GENERATION_ENGINE.ja.md) · [OSTF Toolsの設計](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
+
 ## 固定6/8のメロディーを付点四分音符2つで生成する
 
 developの6cb56992から、固定6/8の空クリップにルート音と第5音を1拍ずつ置けるようにした。960 PPQの例はSource Tick 2880・4320に始まり、各1440 tick続く。両SDKが独自Providerに6/8と2拍分の間隔を渡し、980バイトのCoreが一致した。スコアのみのOSTFPを開き直しても同じCoreが得られ、両Validatorの診断は0件。奇数PPQ、保護範囲、不正な音数や拍間隔を拒否した。次は固定6/8のBassを同じクロックで検証する。正式リリースは保留。 [Melody API](read/ja/sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)

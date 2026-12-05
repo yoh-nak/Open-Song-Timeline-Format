@@ -257,7 +257,7 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py \
 
 Harmony 也支持固定 3/4，使用 Source Tick 0 的拍号计算小节长度。安装 SDK 后可运行 `node examples/sdk/offline-harmony.mjs --waltz` 或 `python examples/sdk/offline-harmony.py --waltz`。在 960 PPQ 的示例中，重新打开项目后，C、F、G、C 位于 0、2880、5760 和 8640。
 
-使用 `--six-eight` 在 Core 中保留 6/8 复拍子。每个和弦覆盖六个八分音符。960 PPQ 时，和弦的位置与 3/4 示例一致。Melody 也支持固定 6/8。Bass 和 Phrase 支持固定 3/4 和 4/4。
+使用 `--six-eight` 在 Core 中保留 6/8 复拍子。每个和弦覆盖六个八分音符。960 PPQ 时，和弦的位置与 3/4 示例一致。独立 Core 的 Bass 和 Phrase 示例也接受 `--six-eight`。480 PPQ 时，贝斯的两个音符分别从 Source Tick 1440 和 2160 开始，各持续 720 tick。Phrase 包含两个旋律音符、两个贝斯音符和八个鼓点。
 
 使用 `offline-melody --six-eight`，在 960 PPQ 时将根音与五音放在 Source Tick 2880 和 4320。每个音符持续 1440 tick。
 

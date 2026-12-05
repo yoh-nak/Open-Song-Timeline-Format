@@ -157,14 +157,13 @@ export async function prepareClipGenerationScope(source: Uint8Array, request: Cl
   const timeline = row(root.timeline);
   const meters = rows(timeline.meterChanges);
   const meter = meters.length === 1 ? meters[0]! : {};
-  const compoundMeter = part !== "Bass" && meter.denominator === 8 && meter.numerator === 6;
+  const compoundMeter = meter.denominator === 8 && meter.numerator === 6;
   const beats = compoundMeter ? 3 : meter.numerator;
   if (meter.at !== 0 || (!compoundMeter && meter.denominator !== 4) || (beats !== 3 && beats !== 4)) {
-    const supported = part === "Bass" ? "3/4 or 4/4" : "3/4, 4/4 or 6/8";
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", `${part} generation requires fixed ${supported}.`);
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", `${part} generation requires fixed 3/4, 4/4 or 6/8.`);
   }
-  if (part === "Melody" && compoundMeter && ppq % 2 !== 0) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "6/8 Melody requires integer dotted-quarter ticks.");
+  if (part !== "Rhythm" && compoundMeter && ppq % 2 !== 0) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", `6/8 ${part} requires integer dotted-quarter ticks.`);
   }
   const ticksPerBar = beats * ppq;
   const end = startTick + ticksPerBar;
@@ -221,17 +220,15 @@ export async function prepareClipNoteGeneration(source: Uint8Array, request: Mel
   const scope = await prepareClipGenerationScope(source, request, maxByteLength, part, notesInBar, expected);
   const {context, root} = scope;
   const pitches = chordPitches(row(root.harmony), context.startTick, scope.end, rootPitch, part);
-  const beatsPerBar = scope.beats === 3 && !scope.compoundMeter ? {beatsPerBar: 3 as const} : {};
-  return {...scope, context: Object.freeze({...context, chordPitches: pitches, ...beatsPerBar})};
+  const meter = scope.compoundMeter ? {beatsPerBar: 2 as const, meter: "6/8" as const, beatTicks: context.ppq * 3 / 2} :
+    scope.beats === 3 ? {beatsPerBar: 3 as const} : {};
+  return {...scope, context: Object.freeze({...context, chordPitches: pitches, ...meter})};
 }
 
 async function prepareMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLength: number,
   expected?: Readonly<ArtifactIdentity>) {
-  const scope = await prepareClipNoteGeneration(source, request, maxByteLength, "Melody",
+  return prepareClipNoteGeneration(source, request, maxByteLength, "Melody",
     (quarterUnits, compoundMeter) => compoundMeter ? 2 : quarterUnits, expected);
-  const context: MelodyGenerationContext = scope.compoundMeter ? Object.freeze({...scope.context,
-    beatsPerBar: 2, meter: "6/8", beatTicks: scope.context.ppq * 3 / 2}) : scope.context;
-  return {...scope, context};
 }
 
 function candidateFrom(scope: Awaited<ReturnType<typeof prepareMelody>>, value: MelodyProviderResult): MelodyCandidate {

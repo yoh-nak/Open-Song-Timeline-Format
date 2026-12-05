@@ -107,7 +107,9 @@ Abre `melody-routing.ostfp` y genera un candidato a partir del Core. Pasa la ide
 
 ## Generar un bajo en un clip existente
 
-Usa `generateBass` o `generate_bass` con un Score Core 6.0, un clip melódico vacío, el Source Tick inicial de un compás fijo de 3/4 o 4/4 y una fundamental MIDI. El proveedor integrado coloca la fundamental durante dos pulsos y la quinta escrita durante uno. En 4/4 añade un pulso final con la fundamental. En 3/4 el contexto da `beatsPerBar: 3` (`beats_per_bar` en Python) y el proveedor devuelve dos índices. Un proveedor propio puede elegir fundamental o quinta para cada posición. `materializeBassCandidate` o `materialize_bass_candidate` verifica los bytes de entrada y el candidato. Devuelve un Core separado y solo modifica el arreglo `notes` seleccionado.
+Usa `generateBass` o `generate_bass` con un Score Core 6.0, un clip melódico vacío, el Source Tick inicial de un compás fijo de 3/4, 4/4 o 6/8 y una fundamental MIDI. El proveedor integrado coloca la fundamental durante dos pulsos y la quinta escrita durante uno. En 4/4 añade un pulso final con la fundamental. En 3/4 el contexto da `beatsPerBar: 3` (`beats_per_bar` en Python) y el proveedor devuelve dos índices. Un proveedor propio puede elegir fundamental o quinta para cada posición. `materializeBassCandidate` o `materialize_bass_candidate` verifica los bytes de entrada y el candidato. Devuelve un Core separado y solo modifica el arreglo `notes` seleccionado.
+
+Con `--six-eight`, el bajo toca la fundamental y la quinta escrita en dos negras con puntillo. El PPQ debe ser par. Un proveedor propio recibe `meter`, `beatsPerBar: 2` y `beatTicks` (`beats_per_bar` y `beat_ticks` en Python).
 
 [JavaScript](../../../../examples/sdk/offline-bass.mjs) · [Python](../../../../examples/sdk/offline-bass.py) · [Temporización y entrada del bajo](../../../../docs/MUSIC_GENERATION_ENGINE.es.md#first-bass-generator)
 
@@ -125,7 +127,9 @@ En 6/8 fijo, el patrón coloca el bombo en la corchea 0, la caja en la 3 y el ch
 
 ## Generar y aplicar una frase de tres partes
 
-Usa `generatePhrase` o `generate_phrase` con las tres solicitudes, en pistas distintas y en el mismo compás fijo de 3/4 o 4/4. El ejemplo `--waltz` vuelve a leer tres notas de melodía, dos de bajo y nueve golpes. Cada parte tiene su propio ID. Puedes cambiar solo el proveedor de melodía, bajo o ritmo. El candidato vincula las tres partes con el mismo Core original. `materializePhraseCandidate` o `materialize_phrase_candidate` verifica las tres y devuelve un Core separado. Una entrada obsoleta, una parte inválida o un resultado demasiado grande detienen toda la edición.
+Usa `generatePhrase` o `generate_phrase` con las tres solicitudes, en pistas distintas y en el mismo compás fijo de 3/4, 4/4 o 6/8. El ejemplo `--waltz` vuelve a leer tres notas de melodía, dos de bajo y nueve golpes. Cada parte tiene su propio ID. Puedes cambiar solo el proveedor de melodía, bajo o ritmo. El candidato vincula las tres partes con el mismo Core original. `materializePhraseCandidate` o `materialize_phrase_candidate` verifica las tres y devuelve un Core separado. Una entrada obsoleta, una parte inválida o un resultado demasiado grande detienen toda la edición.
+
+El ejemplo independiente `--six-eight` vuelve a leer dos notas de melodía, dos de bajo y ocho golpes. El PPQ debe ser divisible por cuatro.
 
 Ejecuta cualquiera de los ejemplos con `--existing-project` para aplicar la propuesta a `phrase-routing.ostfp`. Pasa la identidad del archivo original, los límites, la solicitud y la propuesta a `materializeOstfpPhraseCandidate` o `materialize_ostfp_phrase_candidate`. El SDK comprueba el Core y el ZIP originales, actualiza los hashes de Production y Manifest y devuelve un archivo independiente. Conserva las tres rutas del mezclador y el adjunto vinculado. Los proyectos con Audio Model, Expression, DSP o estado de plugins requieren una revisión por separado. [Ejemplo OSTFP](../../../../examples/sdk/phrase-routing.ostfp)
 

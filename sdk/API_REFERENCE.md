@@ -93,7 +93,9 @@ Open `melody-routing.ostfp` and generate a candidate from its embedded Core. Pas
 
 ## Generate a bass phrase in an existing clip
 
-Use `generateBass` or `generate_bass` with a Core 6.0 Score, an empty melodic Clip, a Source Tick aligned to a fixed 3/4 or 4/4 bar and the MIDI root. The internal provider plays the root for two beats and the written fifth for one beat. In 4/4 it closes with another beat on the root. In 3/4, the Provider context gives `beatsPerBar: 3` (`beats_per_bar` in Python) and expects two pitch indices. A caller-supplied provider chooses root or fifth for each slot. `materializeBassCandidate` or `materialize_bass_candidate` checks the original bytes and candidate before returning a separate Core. Only the chosen `notes` array changes. The same errors as Melody apply to stale input, protection and overlapping notes.
+Use `generateBass` or `generate_bass` with a Core 6.0 Score, an empty melodic Clip, a Source Tick aligned to a fixed 3/4, 4/4 or 6/8 bar and the MIDI root. The internal provider plays the root for two beats and the written fifth for one beat. In 4/4 it closes with another beat on the root. In 3/4, the Provider context gives `beatsPerBar: 3` (`beats_per_bar` in Python) and expects two pitch indices. A caller-supplied provider chooses root or fifth for each slot. `materializeBassCandidate` or `materialize_bass_candidate` checks the original bytes and candidate before returning a separate Core. Only the chosen `notes` array changes. The same errors as Melody apply to stale input, protection and overlapping notes.
+
+With `--six-eight`, Bass plays the root and written fifth in two dotted-quarter slots. PPQ must be even. A custom Provider receives `meter`, `beatsPerBar: 2` and `beatTicks` (Python `beats_per_bar` and `beat_ticks`).
 
 [JavaScript](../examples/sdk/offline-bass.mjs) · [Python](../examples/sdk/offline-bass.py) · [Bass timing and input](../docs/MUSIC_GENERATION_ENGINE.md#first-bass-generator)
 
@@ -107,7 +109,9 @@ With fixed 6/8, the built-in pattern places kick at eighth-note step 0, snare at
 
 ## Generate and apply one three-part phrase
 
-Use `generatePhrase` or `generate_phrase` with the three part requests on distinct Tracks in the same fixed 3/4 or 4/4 bar. The `--waltz` example rereads three melody notes, two bass notes and nine drum hits. Each part has its own request ID. Supply an optional Melody, Bass or Rhythm Provider to replace just that part. The candidate binds all three results to the same original Core. `materializePhraseCandidate` or `materialize_phrase_candidate` verifies all three before returning one detached Core. A stale input, rejected part or output over the byte limit halts the whole edit.
+Use `generatePhrase` or `generate_phrase` with the three part requests on distinct Tracks in the same fixed 3/4, 4/4 or 6/8 bar. The `--waltz` example rereads three melody notes, two bass notes and nine drum hits. Each part has its own request ID. Supply an optional Melody, Bass or Rhythm Provider to replace just that part. The candidate binds all three results to the same original Core. `materializePhraseCandidate` or `materialize_phrase_candidate` verifies all three before returning one detached Core. A stale input, rejected part or output over the byte limit halts the whole edit.
+
+The standalone `--six-eight` example rereads two melody notes, two bass notes and eight drum hits. PPQ must be divisible by four.
 
 Run either example with `--existing-project` to apply the candidate to `phrase-routing.ostfp`. Pass the original archive identity, limits, request and candidate to `materializeOstfpPhraseCandidate` or `materialize_ostfp_phrase_candidate`. The SDK checks the original Core as well as the ZIP, updates the Production and Manifest digests and returns one detached archive. The three mixer routes and bound attachment are preserved. Projects with Audio Model, Expression, DSP or plug-in state require separate review. [OSTFP example](../examples/sdk/phrase-routing.ostfp)
 

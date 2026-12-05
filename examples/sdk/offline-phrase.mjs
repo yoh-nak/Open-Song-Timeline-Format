@@ -3,8 +3,10 @@ import { generatePhrase, materializeOstfpPhraseCandidate, materializePhraseCandi
   openProject, readCoreNoteWindow } from "ostf-sdk-development";
 
 const waltz = process.argv.includes("--waltz");
+const sixEight = process.argv.includes("--six-eight");
 const existing = process.argv.includes("--existing-project");
-const bar = waltz ? 1440 : 1920;
+if (sixEight && (waltz || existing)) throw new Error("--six-eight selects the standalone Core example.");
+const bar = waltz || sixEight ? 1440 : 1920;
 const request = {
   id: "one-bar-band",
   melody: {id: "phrase-lead", trackId: "lead", clipId: "lead-clip", startTick: bar, rootPitch: 60},
@@ -28,9 +30,9 @@ async function prepareScore() {
     return reopened.score.original.copyBytes();
   }
   let source = await readFile(new URL("./phrase-clips.ostf", import.meta.url));
-  if (waltz) {
+  if (waltz || sixEight) {
     const score = JSON.parse(source);
-    score.timeline.meterChanges[0].numerator = 3;
+    Object.assign(score.timeline.meterChanges[0], {numerator: sixEight ? 6 : 3, denominator: sixEight ? 8 : 4});
     Object.assign(score.harmony.chords[0], {start: bar, duration: bar});
     score.tracks[0].clips[0].start = bar - 240;
     source = Buffer.from(JSON.stringify(score));

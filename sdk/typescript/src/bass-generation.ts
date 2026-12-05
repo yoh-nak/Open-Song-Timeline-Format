@@ -16,14 +16,17 @@ export interface BassGenerationContext {
   readonly ppq: number;
   /** Root and written fifth in the requested root's register. */
   readonly bassPitches: readonly [number, number];
-  /** Present for a three-beat bar. Omission means four beats. */
-  readonly beatsPerBar?: 3;
+  /** Two dotted-quarter beats in 6/8, or three quarter beats in 3/4. Omission means four quarter beats. */
+  readonly beatsPerBar?: 2 | 3;
+  readonly meter?: "6/8";
+  /** Dotted-quarter duration in Source Ticks for 6/8. Otherwise use ppq. */
+  readonly beatTicks?: number;
 }
 
 export interface BassProviderResult {
   readonly engineId: string;
   readonly engineVersion: string;
-  /** One index into bassPitches for each note slot. Three-beat bars use two slots. */
+  /** One index into bassPitches for each note slot. Fixed 3/4 and 6/8 bars use two slots. */
   readonly pitchIndices: readonly number[];
 }
 
@@ -38,10 +41,12 @@ export interface BassCandidate {
 
 const idPattern = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$(?![\s\S])/u;
 const gates = [[0, 2], [2, 1], [3, 1]] as const;
+const compoundGates = [[0, 1], [1, 1]] as const;
 
 async function prepare(source: Uint8Array, request: BassGenerationRequest, maxByteLength: number,
   expected?: Readonly<ArtifactIdentity>) {
-  const scope = await prepareClipNoteGeneration(source, request, maxByteLength, "Bass", beats => beats - 1, expected);
+  const scope = await prepareClipNoteGeneration(source, request, maxByteLength, "Bass",
+    (quarterUnits, compound) => compound ? 2 : quarterUnits - 1, expected);
   const {chordPitches, ...selection} = scope.context;
   const bassPitches = Object.freeze([chordPitches[0]!, chordPitches[2]!] as const);
   return {...scope, context: Object.freeze({...selection, bassPitches})};
@@ -59,8 +64,10 @@ function candidateFrom(scope: Awaited<ReturnType<typeof prepare>>, value: BassPr
   }
   const {context, velocity} = scope;
   const offset = context.startTick - context.clipStartTick;
-  const notes = gates.slice(0, scope.noteIds.length).map(([start, duration], index) => Object.freeze({
-    id: scope.noteIds[index]!, start: offset + start * context.ppq, duration: duration * context.ppq,
+  const beatTicks = context.beatTicks ?? context.ppq;
+  const slotGates = context.meter === "6/8" ? compoundGates : gates.slice(0, scope.noteIds.length);
+  const notes = slotGates.map(([start, duration], index) => Object.freeze({
+    id: scope.noteIds[index]!, start: offset + start * beatTicks, duration: duration * beatTicks,
     pitch: context.bassPitches[pitchIndices[index]!]!, ...(velocity === undefined ? {} : {velocity}),
   }));
   const provider = Object.freeze({engineId: value.engineId, engineVersion: value.engineVersion,
@@ -68,12 +75,13 @@ function candidateFrom(scope: Awaited<ReturnType<typeof prepare>>, value: BassPr
   return Object.freeze({requestId: scope.id, context, provider, notes: Object.freeze(notes)});
 }
 
-/** Propose a half-note root and one quarter Note per remaining beat in an empty Bass Clip. */
+/** Propose a root and fifth pattern in one empty Bass Clip in fixed 3/4, 4/4 or 6/8. */
 export async function generateBass(source: Uint8Array, request: BassGenerationRequest, maxByteLength: number,
   provider?: BassProvider): Promise<BassCandidate> {
   const scope = await prepare(source, request, maxByteLength);
   const choice = provider ? await provider(scope.context) :
-    {engineId: "org.ostf.bass.root-fifth", engineVersion: "1", pitchIndices: [0, 1, 0].slice(0, scope.noteIds.length)};
+    {engineId: scope.compoundMeter ? "org.ostf.bass.compound" : "org.ostf.bass.root-fifth",
+      engineVersion: "1", pitchIndices: [0, 1, 0].slice(0, scope.noteIds.length)};
   return candidateFrom(scope, choice);
 }
 

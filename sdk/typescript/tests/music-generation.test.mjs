@@ -135,6 +135,42 @@ test("3/4 Rhythm and Phrase share a six-step grid and one verified Core", async 
   }), codeIs("SDK.INVALID_STRUCTURE"));
 });
 
+test("6/8 Phrase saves two dotted-quarter slots per pitched part and eight drum hits", async () => {
+  const config = phrase.compound;
+  const bar = config.startTick;
+  const core = JSON.parse(phraseSource);
+  core.timeline.meterChanges = [{at: 0, numerator: 6, denominator: 8}];
+  Object.assign(core.harmony.chords[0], {start: bar, duration: bar});
+  core.tracks[0].clips[0].start = bar - 240;
+  const input = encode(core);
+  const request = {...phrase.request, melody: {...phrase.request.melody, startTick: bar},
+    bass: {...phrase.request.bass, startTick: bar}, rhythm: {...phrase.request.rhythm, startTick: bar}};
+  const profile = inspectImplementationProfile(describeCapabilities(), cap);
+  assert.deepEqual(profile.claims.find(claim => claim.id === "offline-phrase-6-8").actions, ["generate"]);
+  const candidate = await generatePhrase(input, request, cap);
+  assert.equal(candidate.melody.context.beatTicks, config.beatTicks);
+  assert.equal(candidate.bass.context.beatTicks, config.beatTicks);
+  assert.equal(candidate.rhythm.context.meter, "6/8");
+  const {output} = await materializePhraseCandidate(input, request, candidate, cap);
+  const edited = output.copyBytes();
+  assert.deepEqual(JSON.parse(Buffer.from(edited)).timeline, core.timeline);
+  for (const [index, part] of [request.melody, request.bass, request.rhythm].entries()) {
+    const notes = readCoreNoteWindow(edited, bar, bar * 2, cap, 100, part.trackId, part.clipId);
+    assert.equal(notes.length, config.counts[index]);
+    assert.equal(notes[0].startTick, bar);
+    if (index < 2) {
+      assert.deepEqual(notes.map(note => [note.startTick, note.endTick]),
+        [[bar, bar + config.beatTicks], [bar + config.beatTicks, bar * 2]]);
+    } else {
+      assert.deepEqual(notes.map(note => note.soundSlotId), rhythm.compound.slotIds);
+    }
+  }
+  const packed = await packageScore(input, limits, "phrase-6-8", "Phrase 6/8");
+  const project = await materializeOstfpPhraseCandidate(packed.original.copyBytes(), await packed.original.identify(),
+    limits, request, candidate);
+  assert.deepEqual((await openProject(project.copyBytes(), limits)).score.original.copyBytes(), edited);
+});
+
 test("6/8 Rhythm uses two groups of three eighth notes and pins the meter", async () => {
   const config = rhythm.compound;
   const core = JSON.parse(rhythmSource);
@@ -322,6 +358,37 @@ test("Rhythm validates distinct hits, kit membership, bar grid, scope and candid
   const duplicateKit = JSON.parse(rhythmSource);
   duplicateKit.drumKits.push({...duplicateKit.drumKits[0]});
   await assert.rejects(generateRhythm(encode(duplicateKit), request, cap), codeIs("SDK.INVALID_STRUCTURE"));
+});
+
+test("6/8 Bass uses exact dotted-quarter slots and retains the Lead", async () => {
+  const config = bass.compound;
+  const core = JSON.parse(bassSource);
+  core.timeline.meterChanges = [{at: 0, numerator: 6, denominator: 8}];
+  Object.assign(core.harmony.chords[0], {start: config.startTick, duration: config.startTick});
+  core.tracks[1].clips[0].start = config.startTick - 240;
+  const request = {...bass.request, startTick: config.startTick};
+  const input = encode(core);
+  const profile = inspectImplementationProfile(describeCapabilities(), cap);
+  assert.deepEqual(profile.claims.find(claim => claim.id === "offline-bass-6-8").actions, ["generate"]);
+  const candidate = await generateBass(input, request, cap);
+  assert.equal(candidate.provider.engineId, "org.ostf.bass.compound");
+  assert.deepEqual(candidate.notes.map(({start, duration, pitch}) => [start, duration, pitch]), config.clipGates);
+  const supplied = await generateBass(input, request, cap, context => {
+    assert.deepEqual([context.meter, context.beatsPerBar, context.beatTicks], ["6/8", 2, config.beatTicks]);
+    return {...bass.provider, pitchIndices: [1, 0]};
+  });
+  const {output} = await materializeBassCandidate(input, request, supplied, cap);
+  const edited = output.copyBytes();
+  const reread = JSON.parse(Buffer.from(edited));
+  assert.deepEqual(reread.timeline, core.timeline);
+  assert.deepEqual(reread.tracks[0], core.tracks[0]);
+  const notes = readCoreNoteWindow(edited, config.startTick, 2 * config.startTick, cap, 100, request.trackId, request.clipId);
+  assert.deepEqual(notes.map(({startTick, endTick, pitch}) => [startTick, endTick, pitch]), config.providerSourceGates);
+  await assert.rejects(generateBass(input, request, cap, () => bass.provider), codeIs("SDK.INVALID_STRUCTURE"));
+  await assert.rejects(materializeBassCandidate(input, request, {...supplied, context: {...supplied.context, beatTicks: 480}}, cap),
+    codeIs("SDK.INVALID_STRUCTURE"));
+  core.ppq = 481;
+  await assert.rejects(generateBass(encode(core), {...request, startTick: 1443}, cap), codeIs("SDK.UNSUPPORTED_FORMAT"));
 });
 
 test("3/4 Bass uses two note gates and retains the Lead", async () => {

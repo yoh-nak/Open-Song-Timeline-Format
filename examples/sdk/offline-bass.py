@@ -6,10 +6,13 @@ from ostf_sdk import BassGenerationRequest, generate_bass, materialize_bass_cand
 
 source = Path(__file__).with_name("bass-clip.ostf").read_bytes()
 waltz = "--waltz" in sys.argv
-bar = 1440 if waltz else 1920
-if waltz:
+six_eight = "--six-eight" in sys.argv
+if waltz and six_eight:
+    raise SystemExit("Choose one of --waltz or --six-eight.")
+bar = 1440 if waltz or six_eight else 1920
+if waltz or six_eight:
     score = json.loads(source)
-    score["timeline"]["meterChanges"][0]["numerator"] = 3
+    score["timeline"]["meterChanges"][0].update(numerator=6 if six_eight else 3, denominator=8 if six_eight else 4)
     score["harmony"]["chords"][0].update(start=bar, duration=bar)
     score["tracks"][1]["clips"][0]["start"] = bar - 240
     source = json.dumps(score, separators=(",", ":")).encode("utf-8")

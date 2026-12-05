@@ -7,8 +7,11 @@ from ostf_sdk import (BassGenerationRequest, MelodyGenerationRequest, OstfpLimit
                       materialize_phrase_candidate, open_project, read_core_note_window)
 
 waltz = "--waltz" in sys.argv
+six_eight = "--six-eight" in sys.argv
 existing = "--existing-project" in sys.argv
-bar = 1440 if waltz else 1920
+if six_eight and (waltz or existing):
+    raise SystemExit("--six-eight selects the standalone Core example.")
+bar = 1440 if waltz or six_eight else 1920
 request = PhraseGenerationRequest(
     "one-bar-band",
     MelodyGenerationRequest("phrase-lead", "lead", "lead-clip", bar, 60),
@@ -30,9 +33,9 @@ def prepare_score():
         print("OSTFP", output.identify())
         return reopened.score.original.copy_bytes()
     source = (directory / "phrase-clips.ostf").read_bytes()
-    if waltz:
+    if waltz or six_eight:
         score = json.loads(source)
-        score["timeline"]["meterChanges"][0]["numerator"] = 3
+        score["timeline"]["meterChanges"][0].update(numerator=6 if six_eight else 3, denominator=8 if six_eight else 4)
         score["harmony"]["chords"][0].update(start=bar, duration=bar)
         score["tracks"][0]["clips"][0]["start"] = bar - 240
         source = json.dumps(score, separators=(",", ":")).encode("utf-8")

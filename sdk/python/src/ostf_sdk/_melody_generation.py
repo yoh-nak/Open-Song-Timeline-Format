@@ -197,13 +197,12 @@ def _prepare_clip_scope(source, request, limit, *, request_class, part, notes_in
     timeline = root["timeline"]
     meters = _rows(timeline["meterChanges"])
     meter = meters[0] if len(meters) == 1 else {}
-    compound_meter = part != "Bass" and meter.get("denominator") == 8 and meter.get("numerator") == 6
+    compound_meter = meter.get("denominator") == 8 and meter.get("numerator") == 6
     beats = 3 if compound_meter else meter.get("numerator")
     if (meter.get("at") != 0 or (not compound_meter and meter.get("denominator") != 4) or beats not in (3, 4)):
-        supported = "3/4 or 4/4" if part == "Bass" else "3/4, 4/4 or 6/8"
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", f"{part} generation requires fixed {supported}.")
-    if part == "Melody" and compound_meter and ppq % 2:
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "6/8 Melody requires integer dotted-quarter ticks.")
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", f"{part} generation requires fixed 3/4, 4/4 or 6/8.")
+    if part != "Rhythm" and compound_meter and ppq % 2:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", f"6/8 {part} requires integer dotted-quarter ticks.")
     beats = int(beats)
     ticks_per_bar = beats * ppq
     end = start + ticks_per_bar

@@ -3,6 +3,7 @@
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 import json
+from typing import Literal
 
 from . import ArtifactIdentity, ByteSequence, SdkError
 from ._core import CoreInspection
@@ -32,6 +33,8 @@ class BassGenerationContext:
     ppq: int
     bass_pitches: tuple[int, int]
     beats_per_bar: int | None = None
+    meter: Literal["6/8"] | None = None
+    beat_ticks: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,15 +69,17 @@ class BassCoreOutput:
 
 
 _GATES = ((0, 2), (2, 1), (3, 1))
+_COMPOUND_GATES = ((0, 1), (1, 1))
 
 
 def _prepare(source, request, limit, expected=None):
     original, scope, path, note_ids = _prepare_clip_note_generation(
         source, request, limit, request_class=BassGenerationRequest,
-        part="Bass", notes_in_bar=lambda beats, _compound: beats - 1, expected=expected)
+        part="Bass", notes_in_bar=lambda beats, compound: 2 if compound else beats - 1, expected=expected)
     root, _, fifth = scope.chord_pitches
     context = BassGenerationContext(scope.base_identity, scope.track_id, scope.clip_id, scope.start_tick,
-                                    scope.clip_start_tick, scope.ppq, (root, fifth), scope.beats_per_bar)
+                                    scope.clip_start_tick, scope.ppq, (root, fifth), scope.beats_per_bar,
+                                    scope.meter, scope.beat_ticks)
     return original, context, path, note_ids
 
 
@@ -88,20 +93,22 @@ def _candidate_from(request, context, note_ids, value):
     indices = tuple(value.pitch_indices)
     provider = BassProviderResult(value.engine_id, value.engine_version, indices)
     offset = context.start_tick - context.clip_start_tick
+    beat_ticks = context.beat_ticks if context.beat_ticks is not None else context.ppq
+    gates = _COMPOUND_GATES if context.meter == "6/8" else _GATES[:len(note_ids)]
     notes = tuple(
-        BassGeneratedNote(note_id, offset + start * context.ppq, duration * context.ppq,
+        BassGeneratedNote(note_id, offset + start * beat_ticks, duration * beat_ticks,
                           context.bass_pitches[choice], request.velocity)
-        for note_id, (start, duration), choice in zip(note_ids, _GATES[:len(note_ids)], indices, strict=True)
+        for note_id, (start, duration), choice in zip(note_ids, gates, indices, strict=True)
     )
     return BassCandidate(request.id, context, provider, notes)
 
 
 def generate_bass(source: bytes, request: BassGenerationRequest, max_byte_length: int,
                   provider: BassProvider | None = None) -> BassCandidate:
-    """Propose a half-note root and one quarter Note per remaining beat in an empty Bass Clip."""
+    """Propose a root and fifth pattern in one empty Bass Clip in fixed 3/4, 4/4 or 6/8."""
     _, context, _, note_ids = _prepare(source, request, max_byte_length)
-    choices = (provider(context) if provider is not None else
-               BassProviderResult("org.ostf.bass.root-fifth", "1", (0, 1, 0)[:len(note_ids)]))
+    engine_id = "org.ostf.bass.compound" if context.meter == "6/8" else "org.ostf.bass.root-fifth"
+    choices = provider(context) if provider is not None else BassProviderResult(engine_id, "1", (0, 1, 0)[:len(note_ids)])
     return _candidate_from(request, context, note_ids, choices)
 
 

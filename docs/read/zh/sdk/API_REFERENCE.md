@@ -107,7 +107,9 @@ flowchart LR
 
 ## 在已有片段中生成贝斯
 
-将 Core 6.0、目标空旋律片段、对齐固定 3/4 或 4/4 小节的 Source Tick 和 MIDI 根音传给 `generateBass` 或 `generate_bass`。内置 Provider 将根音放在前两拍，和弦五度音放在第三拍。4/4 时用根音演奏最后一拍。3/4 时，Provider 上下文包含 `beatsPerBar: 3`（Python 为 `beats_per_bar`），Provider 返回两个音高索引。自定义 Provider 可在每个位置选择根音或五度音。`materializeBassCandidate` 或 `materialize_bass_candidate` 核对原始字节与候选，并返回单独的 Core，仅修改所选 `notes` 数组。
+将 Core 6.0、目标空旋律片段、对齐固定 3/4、4/4 或 6/8 小节的 Source Tick 和 MIDI 根音传给 `generateBass` 或 `generate_bass`。内置 Provider 将根音放在前两拍，和弦五度音放在第三拍。4/4 时用根音演奏最后一拍。3/4 时，Provider 上下文包含 `beatsPerBar: 3`（Python 为 `beats_per_bar`），Provider 返回两个音高索引。自定义 Provider 可在每个位置选择根音或五度音。`materializeBassCandidate` 或 `materialize_bass_candidate` 核对原始字节与候选，并返回单独的 Core，仅修改所选 `notes` 数组。
+
+使用 `--six-eight` 时，贝斯用两个附点四分音符演奏根音和五度音。PPQ 必须是偶数。自定义 Provider 接收 `meter`、`beatsPerBar: 2` 和 `beatTicks`（Python 为 `beats_per_bar` 和 `beat_ticks`）。
 
 [JavaScript](../../../../examples/sdk/offline-bass.mjs) · [Python](../../../../examples/sdk/offline-bass.py) · [贝斯时序与输入](../../../../docs/MUSIC_GENERATION_ENGINE.zh.md#first-bass-generator)
 
@@ -125,7 +127,9 @@ flowchart LR
 
 ## 生成并应用一个三声部乐句
 
-将固定 3/4 或 4/4 的同一小节、不同轨道的三个声部请求传给 `generatePhrase` 或 `generate_phrase`。`--waltz` 示例重新读取三个旋律音符、两个贝斯音符和九个鼓点。每个声部使用独立的请求 ID。可只替换旋律、贝斯或节奏的 Provider。候选将三个结果绑定至同一原始 Core。`materializePhraseCandidate` 或 `materialize_phrase_candidate` 验证三个声部后返回一个独立 Core。输入过期、声部无效或输出超出字节限制时，整个编辑停止。
+将固定 3/4、4/4 或 6/8 的同一小节、不同轨道的三个声部请求传给 `generatePhrase` 或 `generate_phrase`。`--waltz` 示例重新读取三个旋律音符、两个贝斯音符和九个鼓点。每个声部使用独立的请求 ID。可只替换旋律、贝斯或节奏的 Provider。候选将三个结果绑定至同一原始 Core。`materializePhraseCandidate` 或 `materialize_phrase_candidate` 验证三个声部后返回一个独立 Core。输入过期、声部无效或输出超出字节限制时，整个编辑停止。
+
+独立 Core 的 `--six-eight` 示例重新读取两个旋律音符、两个贝斯音符和八个鼓点。PPQ 必须能被四整除。
 
 为任一语言的示例传入 `--existing-project`，即可将候选应用到 `phrase-routing.ostfp`。调用 `materializeOstfpPhraseCandidate` 或 `materialize_ostfp_phrase_candidate` 时传入原归档的标识、限制、请求和候选。SDK 校验原 ZIP 和 Core，更新 Production 与 Manifest 的哈希值，再返回一个独立的归档。三条混音路由和已绑定的附件均会保留。带有 Audio Model、Expression、DSP 或插件状态的项目需要另行审核。 [OSTFP 示例](../../../../examples/sdk/phrase-routing.ostfp)
 

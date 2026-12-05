@@ -74,6 +74,42 @@ class PhraseGenerationTests(unittest.TestCase):
         with self.assertRaisesRegex(SdkError, "Expected one complete bar"):
             generate_phrase(phrase_input, shifted, CAP)
 
+    def test_six_eight_phrase_saves_two_pitched_slots_per_part_and_eight_hits(self):
+        config = PHRASE["compound"]
+        bar = config["startTick"]
+        core = json.loads(PHRASE_SOURCE)
+        core["timeline"]["meterChanges"] = [{"at": 0, "numerator": 6, "denominator": 8}]
+        core["harmony"]["chords"][0].update(start=bar, duration=bar)
+        core["tracks"][0]["clips"][0]["start"] = bar - 240
+        source = json.dumps(core, separators=(",", ":")).encode()
+        request = replace(self.request, melody=replace(self.request.melody, start_tick=bar),
+                          bass=replace(self.request.bass, start_tick=bar),
+                          rhythm=replace(self.request.rhythm, start_tick=bar))
+        profile = inspect_implementation_profile(describe_capabilities(), CAP)
+        claim = next(value for value in profile["claims"] if value["id"] == "offline-phrase-6-8")
+        self.assertEqual(claim["actions"], ("generate",))
+        candidate = generate_phrase(source, request, CAP)
+        self.assertEqual(candidate.melody.context.beat_ticks, config["beatTicks"])
+        self.assertEqual(candidate.bass.context.beat_ticks, config["beatTicks"])
+        self.assertEqual(candidate.rhythm.context.meter, "6/8")
+        output = materialize_phrase_candidate(source, request, candidate, CAP).output.copy_bytes()
+        self.assertEqual(json.loads(output)["timeline"], core["timeline"])
+        parts = (request.melody, request.bass, request.rhythm)
+        for index, (part, count) in enumerate(zip(parts, config["counts"], strict=True)):
+            notes = read_core_note_window(output, bar, 2 * bar, CAP, 100, track_id=part.track_id, clip_id=part.clip_id)
+            self.assertEqual(len(notes), count)
+            self.assertEqual(notes[0].start_tick, bar)
+            if index < 2:
+                midpoint = bar + config["beatTicks"]
+                self.assertEqual([(note.start_tick, note.end_tick) for note in notes], [(bar, midpoint), (midpoint, 2 * bar)])
+            else:
+                self.assertEqual([note.sound_slot_id for note in notes], RHYTHM["compound"]["slotIds"])
+        limits = OstfpLimits(max_archive_bytes=CAP, max_expanded_bytes=CAP, max_members=8)
+        packed = package_score(source, limits, "phrase-6-8", "Phrase 6/8")
+        project = materialize_ostfp_phrase_candidate(packed.original.copy_bytes(), packed.original.identify(),
+                                                    limits, request, candidate)
+        self.assertEqual(open_project(project.copy_bytes(), limits).score.original.copy_bytes(), output)
+
     def test_three_four_rhythm_and_phrase(self):
         profile = inspect_implementation_profile(describe_capabilities(), CAP)
         for name in ("offline-rhythm-3-4", "offline-phrase-3-4"):
@@ -322,6 +358,45 @@ class RhythmGenerationTests(unittest.TestCase):
 
 
 class BassGenerationTests(unittest.TestCase):
+    def test_six_eight_bass_retains_the_lead_and_pins_dotted_quarter_slots(self):
+        config = BASS["compound"]
+        core = json.loads(BASS_SOURCE)
+        core["timeline"]["meterChanges"] = [{"at": 0, "numerator": 6, "denominator": 8}]
+        core["harmony"]["chords"][0].update(start=config["startTick"], duration=config["startTick"])
+        core["tracks"][1]["clips"][0]["start"] = config["startTick"] - 240
+        source = json.dumps(core, separators=(",", ":")).encode()
+        request = replace(self.request, start_tick=config["startTick"])
+        profile = inspect_implementation_profile(describe_capabilities(), CAP)
+        claim = next(value for value in profile["claims"] if value["id"] == "offline-bass-6-8")
+        self.assertEqual(claim["actions"], ("generate",))
+        candidate = generate_bass(source, request, CAP)
+        self.assertEqual(candidate.provider.engine_id, "org.ostf.bass.compound")
+        self.assertEqual([[note.start, note.duration, note.pitch] for note in candidate.notes], config["clipGates"])
+
+        def provider(context):
+            self.assertEqual((context.meter, context.beats_per_bar, context.beat_ticks), ("6/8", 2, config["beatTicks"]))
+            return BassProviderResult("org.example.bass", "1", (1, 0))
+
+        supplied = generate_bass(source, request, CAP, provider)
+        output = materialize_bass_candidate(source, request, supplied, CAP).output.copy_bytes()
+        reread = json.loads(output)
+        self.assertEqual(reread["timeline"], core["timeline"])
+        self.assertEqual(reread["tracks"][0], core["tracks"][0])
+        notes = read_core_note_window(output, request.start_tick, 2 * request.start_tick, CAP, 100,
+                                      track_id=request.track_id, clip_id=request.clip_id)
+        self.assertEqual([[note.start_tick, note.end_tick, note.pitch] for note in notes], config["providerSourceGates"])
+        with self.assertRaises(SdkError) as too_many:
+            generate_bass(source, request, CAP, lambda _: BassProviderResult("probe", "1", (0, 1, 0)))
+        self.assertEqual(too_many.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+        tampered = replace(supplied, context=replace(supplied.context, beat_ticks=480))
+        with self.assertRaises(SdkError) as invalid:
+            materialize_bass_candidate(source, request, tampered, CAP)
+        self.assertEqual(invalid.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+        core["ppq"] = 481
+        with self.assertRaises(SdkError) as odd_ppq:
+            generate_bass(json.dumps(core).encode(), replace(request, start_tick=1443), CAP)
+        self.assertEqual(odd_ppq.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+
     def test_three_four_bass_and_external_provider(self):
         profile = inspect_implementation_profile(describe_capabilities(), CAP)
         claim = next(value for value in profile["claims"] if value["id"] == "offline-bass-3-4")

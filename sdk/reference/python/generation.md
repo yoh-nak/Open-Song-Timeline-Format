@@ -449,7 +449,7 @@ BassCandidate
 
 **この型を使う操作 / Used by** [generate_bass](generation.md#generate_bass) · [materialize_bass_candidate](generation.md#materialize_bass_candidate)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L53)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L56)
 
 ## BassCoreOutput
 
@@ -474,7 +474,7 @@ BassCoreOutput
 
 **この型を使う操作 / Used by** [materialize_bass_candidate](generation.md#materialize_bass_candidate)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L61)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L64)
 
 ## BassGeneratedNote
 
@@ -490,7 +490,7 @@ A Note with a Clip-local start and duration in ticks.
 BassGeneratedNote
 ~~~
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L48)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L51)
 
 ## BassGenerationContext
 
@@ -516,8 +516,10 @@ BassGenerationContext
 | `ppq: int` | — |
 | `bass_pitches: tuple[int, int]` | — |
 | `beats_per_bar: int \| None` | — |
+| `meter: Literal['6/8'] \| None` | — |
+| `beat_ticks: int \| None` | — |
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L26)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L27)
 
 ## BassGenerationRequest
 
@@ -545,7 +547,7 @@ BassGenerationRequest
 
 **この型を使う操作 / Used by** [generate_bass](generation.md#generate_bass) · [materialize_bass_candidate](generation.md#materialize_bass_candidate)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L15)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L16)
 
 ## BassProvider
 
@@ -561,7 +563,7 @@ BassProvider = Callable[[BassGenerationContext], BassProviderResult]
 
 **この型を使う操作 / Used by** [generate_bass](generation.md#generate_bass)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L44)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L47)
 
 ## BassProviderResult
 
@@ -583,7 +585,7 @@ BassProviderResult
 | `engine_version: str` | — |
 | `pitch_indices: tuple[int, ...]` | — |
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L38)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L41)
 
 ## CandidateGenerationInput
 
@@ -1027,7 +1029,7 @@ DraftGenerationRequestVerification
 
 **仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
 
-Propose a half-note root and one quarter Note per remaining beat in an empty Bass Clip.
+Propose a root and fifth pattern in one empty Bass Clip in fixed 3/4, 4/4 or 6/8.
 
 ~~~python
 generate_bass(source: bytes, request: BassGenerationRequest, max_byte_length: int, provider: BassProvider | None=None) -> BassCandidate
@@ -1037,7 +1039,7 @@ generate_bass(source: bytes, request: BassGenerationRequest, max_byte_length: in
 
 **戻り値 / Returns** `BassCandidate`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L99) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-bass.py#L18)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L106) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-bass.py#L21)
 
 ## generate_harmony
 
@@ -1077,7 +1079,7 @@ generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length
 
 **戻り値 / Returns** `MelodyCandidate`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L268) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.py#L24)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L267) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.py#L24)
 
 ## generate_phrase
 
@@ -2201,7 +2203,7 @@ materialize_bass_candidate(source: bytes, request: BassGenerationRequest, candid
 
 **戻り値 / Returns** `BassCoreOutput`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L119) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-bass.py#L19)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L126) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-bass.py#L22)
 
 ## materialize_harmony_candidate
 
@@ -2241,7 +2243,7 @@ materialize_melody_candidate(source: bytes, request: MelodyGenerationRequest, ca
 
 **戻り値 / Returns** `MelodyCoreOutput`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L292) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.py#L37)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L291) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.py#L37)
 
 ## materialize_phrase_candidate
 

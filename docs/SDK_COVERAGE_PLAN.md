@@ -196,6 +196,8 @@ The `offline-bass` offer generates and materializes three Notes in one empty mel
 
 The `offline-bass-3-4` offer generates two Notes over fixed 3/4. The built-in Provider uses two beats on the root and one on the fifth. A custom Provider can choose two pitches within those slots.
 
+The `offline-bass-6-8` offer places the root and written fifth in two dotted-quarter slots. Both SDKs accept an injected Provider for those slots. PPQ must be even.
+
 The `offline-rhythm` offer generates and materializes hits for three declared Sound Slot IDs in one existing Drum Track and empty Clip. Both SDKs verify kit membership, uniqueness and candidate freshness. The shared example has 12 events, including simultaneous hits on different slots. [Rhythm API and runnable examples](../sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip)
 
 The `offline-rhythm-3-4` offer uses six eighth-note steps and up to 18 distinct hits. The built-in provider places nine hits across the three slots.
@@ -207,6 +209,8 @@ The audition example maps approved Core chords to absolute-frame note events in 
 The `offline-phrase` offer generates and jointly materializes three Melody, Bass and Rhythm candidates across distinct Tracks in one authored bar. Both SDKs verify each candidate against the same original Core and return one combined result. A failed check or byte bound leaves the original intact. [Phrase API and runnable examples](../sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase)
 
 The `offline-phrase-3-4` offer coordinates the fixed 3/4 recipes in one bar. The standalone example rereads 14 notes across the three parts.
+
+The `offline-phrase-6-8` offer coordinates two melody notes, two bass notes and eight drum hits at PPQ divisible by four. Both SDKs produced identical standalone Core bytes and reopened the same Score from a score-only OSTFP.
 
 The four-bar application example feeds each generated Harmony Chord into the existing one-bar Phrase operation. Tests using both installed SDKs cover default and seeded composition, byte parity and failure on the last bar. [Offline composition](MUSIC_GENERATION_ENGINE.md#compose-four-bars-offline)
 

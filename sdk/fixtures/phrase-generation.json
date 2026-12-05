@@ -13,5 +13,6 @@
   },
   "clipStarts": [240, 480, 480],
   "counts": [4, 3, 12],
-  "materializedCore": {"byteLength": 2891, "sha256": "1930f1fe123c8a313c1d3736e0cede17888b5530036dc9894ef3edbe8226127a"}
+  "materializedCore": {"byteLength": 2891, "sha256": "1930f1fe123c8a313c1d3736e0cede17888b5530036dc9894ef3edbe8226127a"},
+  "compound": {"startTick": 1440, "beatTicks": 720, "counts": [2, 2, 8]}
 }
