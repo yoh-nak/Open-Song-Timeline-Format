@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## AUv3試験用ユニットでサンプル位置を指定する
+
+developの1256bdd3から、OSTFPのSource Tick 16に保存したゲイン点を48 kHzのサンプル375に対応付ける試験を追加した。AUv3の予約APIで1点を送り、最初の512サンプルが75%から25%へ指定した位置で変化するか、次のブロックともう片方のインスタンスも確認する。Windowsでパッケージの位置計算は通過。実測はmacOS CIで確認する。 [Appleのサンプル時刻API](https://developer.apple.com/documentation/audiotoolbox/aueventsampletime)
+
 ## AUv3のMCP確定結果を接続権限で制限する
 
 developの8efaecc0をmacOSのジョブ145811765690で検証した。アクセス権を取り消したAUの確定結果とカタログは取得できず、同じ要求の再送も拒否された。もう片方のAUは引き続き照会できた。別プロセスが新しいプロジェクトIDで同じSQLiteを開くと、過去の確定結果とUndoは引き継がれず、古い提案が拒否された。OSTFPとPCMは同一で、Windowsの模擬試験も通過した。次は試験用AUv3でフレーム位置を指定してレンダーし、Apple標準ミキサーで観測した平滑化と区別して対応範囲を記録する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47564082507/job/145811765690)

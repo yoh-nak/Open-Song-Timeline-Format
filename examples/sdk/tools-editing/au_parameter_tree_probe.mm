@@ -17,6 +17,7 @@ namespace {
 constexpr AUParameterAddress lead_address = 0x0020000000000001ULL;
 constexpr AUParameterAddress other_address = 1;
 constexpr std::array<float, 4> signal{0.5F, -0.25F, 0.125F, -0.5F};
+constexpr AUAudioFrameCount timed_frames = 512;
 constexpr NSUInteger max_state_bytes = 64 * 1024;
 const AudioComponentDescription component{
     kAudioUnitType_Effect, 0x6f736770, 0x4f535446, 0, 0, // osgp, OSTF
@@ -68,16 +69,29 @@ AUParameter* gain_parameter(NSString* identifier, NSString* name, AUParameterAdd
         _process = ^AUAudioUnitStatus(AudioUnitRenderActionFlags* flags, const AudioTimeStamp* time,
             AUAudioFrameCount frames, NSInteger bus, AudioBufferList* buffers,
             const AURenderEvent* events, AURenderPullInputBlock pull) {
-            if (bus != 0 || events || !pull || buffers->mNumberBuffers != 1) return kAudio_ParamError;
+            if (bus != 0 || !pull || buffers->mNumberBuffers != 1) return kAudio_ParamError;
             const auto status = pull(flags, time, frames, 0, buffers);
             if (status != noErr) return status;
             AudioBuffer& buffer = buffers->mBuffers[0];
             if (!buffer.mData || buffer.mNumberChannels != 1 || buffer.mDataByteSize < frames * sizeof(float)) {
                 return kAudio_ParamError;
             }
-            const float multiplier = gain->load(std::memory_order_relaxed);
+            float multiplier = gain->load(std::memory_order_relaxed);
             auto* samples = static_cast<float*>(buffer.mData);
-            for (AUAudioFrameCount index = 0; index < frames; ++index) samples[index] *= multiplier;
+            const auto start = static_cast<AUEventSampleTime>(time->mSampleTime);
+            for (AUAudioFrameCount index = 0; index < frames; ++index) {
+                while (events && events->head.eventSampleTime == start + index) {
+                    if (events->head.eventType != AURenderEventParameter ||
+                        events->parameter.parameterAddress != lead_address) return kAudio_ParamError;
+                    const auto value = events->parameter.value;
+                    if (!std::isfinite(value) || value < 0 || value > 100) return kAudio_ParamError;
+                    multiplier = value / 100.0F;
+                    events = events->head.next;
+                }
+                samples[index] *= multiplier;
+            }
+            if (events) return kAudio_ParamError;
+            gain->store(multiplier, std::memory_order_relaxed);
             return noErr;
         };
     }
@@ -181,28 +195,46 @@ struct OfflineRender {
     AURenderBlock render;
     Float64 sample_time = 0;
 
-    void publish_samples() {
-        std::array<float, signal.size()> output{};
-        AudioBufferList buffers{1, {{1, sizeof(output), output.data()}}};
+    void publish_samples(AUAudioFrameCount frames = signal.size()) {
+        std::array<float, timed_frames> output{};
+        const UInt32 bytes = frames * sizeof(float);
+        AudioBufferList buffers{1, {{1, bytes, output.data()}}};
         AudioTimeStamp time{};
         time.mSampleTime = sample_time;
         time.mFlags = kAudioTimeStampSampleTimeValid;
         AudioUnitRenderActionFlags flags = 0;
-        const auto status = render(&flags, &time, static_cast<AUAudioFrameCount>(output.size()), 0, &buffers,
+        const auto status = render(&flags, &time, frames, 0, &buffers,
             ^AUAudioUnitStatus(AudioUnitRenderActionFlags*, const AudioTimeStamp*, AUAudioFrameCount frames,
                                NSInteger bus, AudioBufferList* input) {
-                if (bus != 0 || frames != signal.size() || input->mNumberBuffers != 1) return kAudio_ParamError;
+                if (bus != 0 || frames > timed_frames || input->mNumberBuffers != 1) return kAudio_ParamError;
                 AudioBuffer& buffer = input->mBuffers[0];
-                if (!buffer.mData || buffer.mDataByteSize < sizeof(signal)) return kAudio_ParamError;
+                if (!buffer.mData || buffer.mDataByteSize < frames * sizeof(float)) return kAudio_ParamError;
                 auto* samples = static_cast<float*>(buffer.mData);
-                for (AUAudioFrameCount index = 0; index < frames; ++index) samples[index] = signal[index];
+                for (AUAudioFrameCount index = 0; index < frames; ++index) samples[index] = signal[index % signal.size()];
                 return noErr;
             });
         if (status != noErr) throw std::runtime_error("AUv3 offline render returned " + std::to_string(status));
-        sample_time += output.size();
-        publish(@{@"status": @"rendered", @"samples": @[@(output[0]), @(output[1]), @(output[2]), @(output[3])]});
+        sample_time += frames;
+        NSMutableArray* samples = [NSMutableArray arrayWithCapacity:frames];
+        for (AUAudioFrameCount index = 0; index < frames; ++index) [samples addObject:@(output[index])];
+        publish(@{@"status": @"rendered", @"samples": samples});
     }
 };
+
+void render_step(AUAudioUnit* unit, OfflineRender& renderer, std::istringstream& input) {
+    AUParameterAddress address = 0;
+    AUAudioFrameCount offset = 0;
+    AUValue value = 0;
+    std::string trailing;
+    if (!(input >> address >> offset >> value) || input >> trailing || address != lead_address ||
+        offset >= timed_frames || !std::isfinite(value) || value < 0 || value > 100) {
+        publish(@{@"status": @"invalid-step"});
+        return;
+    }
+    AUScheduleParameterBlock schedule = unit.scheduleParameterBlock;
+    schedule(AUEventSampleTimeImmediate + offset, 0, address, value);
+    renderer.publish_samples(timed_frames);
+}
 }
 
 int main() {
@@ -244,6 +276,7 @@ int main() {
                     if (operation == "list") list(tree);
                     else if (operation == "set") set(tree, input);
                     else if (operation == "render") renders.at(key).publish_samples();
+                    else if (operation == "render-step") render_step(unit, renders.at(key), input);
                     else if (operation == "capture-state") capture(unit);
                     else if (operation == "restore-state") restore(unit, input);
                     else throw std::runtime_error("unknown parameter tree probe operation");

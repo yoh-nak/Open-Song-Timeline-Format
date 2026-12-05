@@ -13,7 +13,7 @@ from check_native_parameter import make_typed_request
 from native_plugin_state_package import LIMITS, PRODUCTION, DeviceBinding, NativeState, build_package, read_bound_states
 from ostf_sdk import (
     inspect_edition_ostfp, parse_draft_tool_parameter_catalog, parse_draft_tool_proposal_request,
-    replace_ostfp_device_automation_point, replace_ostfp_plugin_state,
+    read_core_source_frame_positions, replace_ostfp_device_automation_point, replace_ostfp_plugin_state,
 )
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
 
@@ -108,12 +108,44 @@ def check(probe):
     assert reopened == states
     with running_instances(probe) as fresh:
         verify_native_restore(fresh, reopened)
+    with running_instances(probe) as fresh:
+        check_timed_render(fresh)
     print("AUv3 grouped parameters: Node.js proposal preserved the full 64-bit address and instance through Apply and Undo.")
     print(f"AUv3 offline 48 kHz mono PCM: {[sample * .75 for sample in SOURCE_PCM]} -> "
           f"{[sample * .25 for sample in SOURCE_PCM]}; Undo restored the baseline, and the second instance stayed at 75%.")
     print("AUv3 OSTFP: reopened both device opening points and replayed the saved 25% gain on mix only.")
     print("AUv3 native state: Python and TypeScript produced identical updated OSTFP bytes; "
           "fresh process recalled both mix parameters and PCM.")
+
+
+def read_timed_point(catalog):
+    binding = BINDINGS["mix"]
+    lane = "mix-timed-gain"
+    points = [{"atTick": 0, "value": 0.75}, {"atTick": 16, "value": 0.25}]
+    authored = build_au_project("auv3-timed-gain", "AUv3 timed gain", PLUGIN, (binding,),
+                                [gain_lane(lane, binding.device_id, LEAD, points)])
+    project = inspect_edition_ostfp(authored.original.copy_bytes(), LIMITS)
+    score = project.read_member(project.score_path).copy_bytes()
+    frame, = read_core_source_frame_positions(score, [16], 48_000, 1_000_000, 100)
+    assert (frame.numerator, frame.denominator, frame.sample_frame) == ("375", "1", 375)
+    return frame.sample_frame, read_au_gain_point(project, catalog, frame.source_tick, binding=binding,
+                                                   lane_id=lane, plugin=PLUGIN)
+
+
+def check_timed_render(instances):
+    target = instances["mix"]
+    native_parameters = [{**row, "access": {"write": row["writable"]}}
+                         for row in target.snapshot()["parameters"]]
+    offset, point = read_timed_point({"plugin": PLUGIN, "parameters": native_parameters})
+    assert target._send("render-step", f'{point["id"]} 512 {point["value"]}') == {"status": "invalid-step"}
+    baseline = [sample * 0.75 for sample in SOURCE_PCM]
+    reply = target._send("render-step", f'{point["id"]} {offset} {point["value"]}')
+    expected = [SOURCE_PCM[index % len(SOURCE_PCM)] * (0.75 if index < offset else 0.25)
+                for index in range(512)]
+    assert reply == {"status": "rendered", "samples": expected}, reply["samples"][offset - 2:offset + 3]
+    assert target.render() == [sample * 0.25 for sample in SOURCE_PCM]
+    assert instances["copy"].render() == baseline
+    print(f"AUv3 fixture timed step: Source Tick 16 -> frame {offset}; every sample matched the 75% to 25% step.")
 
 
 def reopen_native_states(states, replacement, *, verify_typescript=False):
@@ -269,6 +301,7 @@ if __name__ == "__main__":
         states = {key: NativeState(PLUGIN["format"], PLUGIN["pluginId"], key.encode()) for key in BINDINGS}
         reopen_native_states(states, NativeState(PLUGIN["format"], PLUGIN["pluginId"], b"updated-mix-state"),
                              verify_typescript=True)
+        assert read_timed_point(catalogs["mix"]) == (375, {"id": LEAD, "value": 25})
         print("AUv3 OSTFP: both device points survived reopen, and swapped live bindings were rejected.")
     else:
         check(Path(sys.argv[1]).resolve(strict=True))

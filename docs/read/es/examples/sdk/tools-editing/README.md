@@ -157,6 +157,8 @@ Con las dependencias opcionales de MCP, ejecute python examples/sdk/tools-editin
 
 La prueba MCP de AUv3 revoca el acceso a la instancia editada y comprueba que la otra sigue visible. Un servidor nuevo abre el mismo punto guardado de SQLite con un ID de proyecto activo nuevo. La conexión nueva carece de los recibos y del Deshacer anteriores, y la propuesta anterior apunta a un proyecto cerrado.
 
+Otra prueba AUv3 programa un escalón guardado en el tick de origen 16, que corresponde a la muestra 375 a 48 kHz. Comprueba las 512 muestras, el bloque siguiente y la segunda instancia. Usa el planificador nativo de la unidad de prueba; el catálogo de edición compartido publica ediciones inmediatas.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

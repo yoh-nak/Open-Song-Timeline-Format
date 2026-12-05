@@ -9580,5 +9580,11 @@
     "ja": "AUv3のMCP試験では、編集したインスタンスへのアクセスを取り消し、もう片方は引き続き照会できることを確認します。新しいサーバーは同じSQLiteの保存内容を新しいプロジェクトIDで開きます。新しい接続に以前の確定結果とUndoは引き継がれず、以前の提案は対象プロジェクトが異なるため拒否されます。",
     "es": "La prueba MCP de AUv3 revoca el acceso a la instancia editada y comprueba que la otra sigue visible. Un servidor nuevo abre el mismo punto guardado de SQLite con un ID de proyecto activo nuevo. La conexión nueva carece de los recibos y del Deshacer anteriores, y la propuesta anterior apunta a un proyecto cerrado.",
     "zh": "AUv3 的 MCP 测试撤销对已编辑实例的访问权限，并确认另一实例仍可见。新服务器使用新的活动项目 ID 打开相同的 SQLite 检查点。新连接无法读取旧回执或执行旧撤销，旧提案也会因指向已关闭的项目而被拒绝。"
+  },
+  "A separate AUv3 fixture render schedules a saved gain step at source tick 16, which maps to frame 375 at 48 kHz. The test checks all 512 samples, the following block and the second instance. This exercise uses the fixture's native scheduler; the shared editing catalog still advertises immediate edits.": {
+    "en": "A separate AUv3 fixture render schedules a saved gain step at source tick 16, which maps to frame 375 at 48 kHz. The test checks all 512 samples, the following block and the second instance. This exercise uses the fixture's native scheduler; the shared editing catalog still advertises immediate edits.",
+    "ja": "別のAUv3試験では、Source Tick 16に保存したゲイン点を48 kHzのサンプル375に予約します。512サンプルすべてと次のブロック、もう片方の出力を照合します。この試験にはユニット固有の予約APIを使い、共通編集カタログは即時編集を公開します。",
+    "es": "Otra prueba AUv3 programa un escalón guardado en el tick de origen 16, que corresponde a la muestra 375 a 48 kHz. Comprueba las 512 muestras, el bloque siguiente y la segunda instancia. Usa el planificador nativo de la unidad de prueba; el catálogo de edición compartido publica ediciones inmediatas.",
+    "zh": "另一项 AUv3 测试为源 Tick 16 保存的增益点安排了 48 kHz 下第 375 帧的阶跃。测试检查全部 512 个采样帧、后续块和第二个实例。此测试使用单元自身的原生调度器，共享编辑目录仍公布即时编辑能力。"
   }
 }

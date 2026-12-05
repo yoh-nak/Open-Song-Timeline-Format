@@ -150,6 +150,8 @@ Run python examples/sdk/tools-editing/check_saved_au_mcp.py AU_PARAMETER_TREE_PR
 
 The AUv3 MCP replay revokes access to the edited instance and checks that the other instance stays visible. A new server opens the same SQLite checkpoint under a new live project ID. Old receipts are absent from the fresh connection, the old proposal targets a closed project, and the prior Undo stays with the original connection.
 
+A separate AUv3 fixture render schedules a saved gain step at source tick 16, which maps to frame 375 at 48 kHz. The test checks all 512 samples, the following block and the second instance. This exercise uses the fixture's native scheduler; the shared editing catalog still advertises immediate edits.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 
