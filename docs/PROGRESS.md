@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## クライアントごとに適用結果を分ける
+
+developのe3d4b91aから、参照ホストがクライアントごとの範囲を発行し、ホストとクライアントの両方が許した操作だけを受け付けるようにした。Windowsの実VST3・CLAPで、2つのクライアントが同じ要求IDを独立に使い、互いの結果を取得できないことを確認した。読み取り専用、解除済み、再発行された範囲も照合し、Undoは元の状態バイト列を復元した。既存の同時再送、保存、SQLite、実VST3同期も通過。正式リリースは保留。次はホストとの切断時に、そのクライアントのパラメーター照会と結果取得の権限を失効させる。 [再現手順](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
 ## 適用中の同時再送を一つの変更にまとめる
 
 developの0c03ba9cから、参照ホストが照会・適用・Undoを直列に扱うようにした。Windowsの実VST3とCLAPを使い、最初の書き込み後に適用結果を記録する手前で停止し、同じIDの再送と異なる提案を同時に送った。どちらも最初の確定を待ち、同一要求は元の結果を受け取り、異なる提案は競合で拒否された。ネイティブ書き込みは一度で、Undo一回で音声と状態バイト列が元に戻った。SQLiteと実VST3同期8工程も通過。正式リリースは保留。次はホストが発行する呼び出し元の範囲に要求IDを結び付け、別クライアントの結果を回収できないことを照合する。 [再現手順](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)

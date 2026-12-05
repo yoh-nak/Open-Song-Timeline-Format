@@ -271,6 +271,55 @@ def replay(backend, initial, edited):
     return (typed_request, applied, undone, stale_undo), edited_state, follow_up_state
 
 
+def check_caller_scopes(backend):
+    parameter = backend.parameter_id
+    writes = len(backend.applications)
+    initial_state = backend.capture_state()
+    host = ReferenceParameterHost("song-session", "vocal-gain", backend, lambda access, key: key == parameter)
+    editor = host.open_typed_scope(lambda access, key: True)
+    second = host.open_typed_scope(lambda access, key: True)
+    reader = host.open_typed_scope(lambda access, key: access == "read")
+    capabilities = {"revisions": [1], "operations": [
+        {"operation": TYPED_OPERATION, "target": TARGET, "requiredHostFeatures": []},
+    ]}
+
+    def submit(scope, source):
+        return host.typed_proposal(source, True, caller_scope=scope, request_id="same-local-id")
+
+    def proposal(revision, after):
+        fields = {
+            "projectId": "song-session", "instanceId": "vocal-gain", "parameterId": parameter,
+            "projectRevision": revision, "catalogRevision": 1, "before": 50, "after": after, "unit": "percent",
+        }
+        return encode_draft_tool_proposal_request(capabilities, capabilities, TARGET, set(), TYPED_OPERATION,
+                                                  json.dumps(fields, separators=(",", ":")).encode())
+
+    initial = host.typed_catalog(caller_scope=editor)
+    require(initial["parameters"][0]["value"] == 50, "unexpected start of the scoped replay")
+    first_source = proposal(1, 25)
+    first = submit(editor, first_source)
+    require(first == {"status": "applied", "revision": 2, "value": 25}, "first scope could not apply")
+    for other in (second, None):
+        require(submit(other, first_source) == {"status": "stale"}, "another scope recovered the first receipt")
+    require(submit(reader, first_source) == {"status": "denied"}, "a read-only scope acquired an Apply receipt")
+    require(host.undo(True) == {"status": "applied", "revision": 3, "value": 50}, "first scoped edit could not be undone")
+    second_source = proposal(3, 37.5)
+    result = submit(second, second_source)
+    require(result == {"status": "applied", "revision": 4, "value": 37.5}, "second scope could not reuse the ID")
+    require(submit(editor, first_source) == first and submit(second, second_source) == result,
+            "the same request ID shared results across scopes")
+    host.revoke_typed_scope(editor)
+    require(host.typed_catalog(caller_scope=editor) is None and submit(editor, first_source) == {"status": "denied"},
+            "revoked scope could still read a catalog or receipt")
+    renewed = host.open_typed_scope(lambda access, key: True)
+    require(submit(renewed, first_source) == {"status": "stale"}, "new scope recovered a revoked scope's result")
+    require(submit(second, second_source) == result, "revoking one scope affected another scope")
+    require(host.undo(True) == {"status": "applied", "revision": 5, "value": 50}
+            and backend.capture_state() == initial_state
+            and backend.applications[writes:] == [25, 50, 37.5, 50],
+            "scoped reads or retries changed the plug-in outside the two edits and their Undos")
+
+
 @contextmanager
 def open_native(paths, *, clap, session="parameter"):
     executable, module = (str(Path(arg).resolve(strict=True)) for arg in paths)
@@ -299,6 +348,7 @@ def run_reference(paths, initial, edited, *, clap=False, seed=False):
                     "could not seed reference gain")
             backend.applications.clear()
         result, state, follow_up = replay(backend, initial, edited)
+        check_caller_scopes(backend)
         return (backend.native_parameter_id, result, NativeState(backend.format, backend.plugin_id, state),
                 NativeState(backend.format, backend.plugin_id, follow_up))
 
@@ -394,6 +444,7 @@ def main():
     print(f"VST3 (native ID {vst_id}) and CLAP (native ID {clap_id}) matched requests and receipts.")
     print("Audio gain: 37.5 -> 25 -> 37.5; stale Undo preserved 50 in both.")
     print("Both formats serialized simultaneous Apply retries and recovered the receipt, including after Undo.")
+    print("Two caller scopes applied the same local request ID independently. A revoked scope lost access.")
     print("CLAP rejected 25.5% without changing its 25% gain, revision, bytes, or pending Undo.")
     with TemporaryDirectory(prefix="ostf-native-gain-") as directory:
         package_path = Path(directory) / "native-gain-state.ostfp"

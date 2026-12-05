@@ -170,6 +170,8 @@ flowchart LR
 
 [Windowsの実プラグイン試験](#compare-the-live-vst3-and-clap-gain-controls)では、単位違いと権限取り消しを拒否し、保存状態と音声を維持しました。VST3とCLAPの適用・Undoはともに37.5% → 25% → 37.5%でした。
 
+ホストは接続したクライアントごとに呼び出し元の範囲を発行します。2つのクライアントが同じ要求IDを使っても、適用結果はそれぞれの範囲に属します。片方の範囲を解除すると、そのクライアントはカタログと適用結果にアクセスできなくなります。
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## CLAPの真偽値を適用してUndoする

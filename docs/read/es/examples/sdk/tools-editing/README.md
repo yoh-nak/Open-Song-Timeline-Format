@@ -170,6 +170,8 @@ Una edición confirmada puede llevar un ID de solicitud del host. Reenviar bytes
 
 La [prueba de Windows](#compare-the-live-vst3-and-clap-gain-controls) conserva el estado nativo y el audio al rechazar una propuesta. Aplicar y deshacer da 37,5 % → 25 % → 37,5 % con VST3 y CLAP.
 
+El host asigna un ámbito a cada cliente. Dos clientes pueden reutilizar el mismo ID sin compartir resultados. Revocar un ámbito corta el acceso a su catálogo y sus resultados, y conserva el acceso del otro cliente.
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## Aplicar y deshacer un interruptor CLAP booleano

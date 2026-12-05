@@ -36,6 +36,8 @@ The CLAP fixture rejects a confirmed 25.5% typed proposal when exact native read
 
 The typed reference host retains confirmed Apply receipts for one session. On Windows both plug-in formats return the original receipt for an authorized, byte-identical retry, including after Undo. Reusing an ID with different proposal bytes conflicts. Revoked access prevents recovery. The Windows replay holds the first native write open while two additional requests arrive. Both adapters commit one Apply and retain one Undo. [Receipt example](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
+The reference host isolates receipts by local caller scope. Windows VST3 and CLAP both verify independent use of the same request ID, denial for a read-only or revoked caller, and exact Undo after both scoped edits. Scope handles are process-local. [Caller scope example](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
 The Windows CLAP switch fixture checks both SDKs' decisions for a live Boolean parameter. Confirmed edits mute stereo output. Undo restores the original bytes and samples, and a fresh instance reopens the saved mute. [Boolean replay](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
 
 The Windows VST3 switch fixture uses the same Boolean proposal and checks mono audio. Its class identity and binary state are specific to VST3. [Two-format Boolean replay](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)

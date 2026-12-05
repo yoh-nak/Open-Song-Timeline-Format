@@ -166,6 +166,8 @@ The live sample passes the typed proposal bytes directly to the shared Python re
 
 A confirmed edit can carry a host request ID. Resending identical bytes returns the saved Apply result without writing again, even after Undo. Changing the bytes under the same ID gives a conflict. Revoked access blocks receipt recovery. The native check submits both kinds of retry while the first Apply is still running and confirms that one Undo restores the original sound. Receipts live in memory for the reference host session.
 
+Each client has a host-issued scope. Two clients can reuse the same request ID independently. Revoking a scope removes access to its catalog and receipts while the other client's access continues.
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## Apply and undo a Boolean CLAP switch

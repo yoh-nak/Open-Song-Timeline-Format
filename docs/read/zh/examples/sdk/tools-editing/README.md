@@ -170,6 +170,8 @@ flowchart LR
 
 [Windows 原生测试](#compare-the-live-vst3-and-clap-gain-controls)确认拒绝请求时保留插件状态和音频。VST3 和 CLAP 的应用与撤销结果均为 37.5% → 25% → 37.5%。
 
+宿主为每个客户端分配单独的作用域。两个客户端可以独立使用相同的请求 ID。撤销一个作用域会停止访问对应的参数目录和回执，另一个客户端的访问继续有效。
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## 应用和撤销 CLAP 布尔开关

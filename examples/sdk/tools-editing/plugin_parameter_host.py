@@ -33,27 +33,46 @@ class ReferenceParameterHost:
         self._allows = allows
         self._revision = 1
         self._undo = None
-        self._typed_receipts = {}
+        self._typed_scopes = {None: (allows, {})}
         self._lock = Lock()
+
+    def open_typed_scope(self, allows):
+        """Register a trusted host callback and return the local caller's handle."""
+        def effective(access, parameter_id):
+            return self._allows(access, parameter_id) and allows(access, parameter_id)
+
+        scope = object()
+        with self._lock:
+            self._typed_scopes[scope] = (effective, {})
+        return scope
+
+    def revoke_typed_scope(self, scope):
+        if type(scope) is object:
+            with self._lock:
+                self._typed_scopes.pop(scope, None)
+
+    def _typed_scope(self, scope):
+        return self._typed_scopes.get(scope) if scope is None or type(scope) is object else None
 
     def catalog(self):
         with self._lock:
-            return self._catalog()
+            return self._catalog(self._allows)
 
-    def _catalog(self):
+    def _catalog(self, allows):
         snapshot = self._backend.snapshot()
         return {
             "projectId": self._project_id, "instanceId": self._instance_id,
             "revision": self._revision, "catalogRevision": snapshot["catalogRevision"],
-            "parameters": [p for p in snapshot["parameters"] if self._allows("read", p["id"])],
+            "parameters": [p for p in snapshot["parameters"] if allows("read", p["id"])],
         }
 
-    def typed_catalog(self):
+    def typed_catalog(self, *, caller_scope=None):
         with self._lock:
-            return self._typed_catalog()
+            scope = self._typed_scope(caller_scope)
+            return self._typed_catalog(scope[0]) if scope is not None else None
 
-    def _typed_catalog(self):
-        snapshot = self._catalog()
+    def _typed_catalog(self, allows):
+        snapshot = self._catalog(allows)
         parameters = []
         for item in snapshot["parameters"]:
             if item["type"] != "number":
@@ -62,7 +81,7 @@ class ReferenceParameterHost:
             if "conversion" in item:
                 parameter["conversion"] = item["conversion"]
             parameter["access"] = {
-                "read": True, "write": item["writable"] and self._allows("write", item["id"]),
+                "read": True, "write": item["writable"] and allows("write", item["id"]),
                 "automate": False, "modulate": False,
             }
             parameters.append(parameter)
@@ -73,11 +92,11 @@ class ReferenceParameterHost:
             "parameters": parameters,
         }
 
-    def _write(self, edit, confirmed):
+    def _write(self, edit, confirmed, allows):
         if edit["projectId"] != self._project_id or edit["instanceId"] != self._instance_id:
             return {"status": "wrong-target"}
         parameter_id = edit["parameterId"]
-        if not self._allows("read", parameter_id) or not self._allows("write", parameter_id):
+        if not allows("read", parameter_id) or not allows("write", parameter_id):
             return {"status": "denied"}
         if edit["baseRevision"] != self._revision:
             return {"status": "stale"}
@@ -117,9 +136,9 @@ class ReferenceParameterHost:
                 or not all(_number(edit[k]) for k in VALUE_FIELDS)):
             return {"status": "invalid-proposal"}
         with self._lock:
-            return self._apply(edit, confirmed)
+            return self._apply(edit, confirmed, self._allows)
 
-    def typed_proposal(self, source, confirmed=False, *, request_id=None):
+    def typed_proposal(self, source, confirmed=False, *, request_id=None, caller_scope=None):
         """A confirmed request ID can recover its Apply result in this host session."""
         if not isinstance(source, (bytes, bytearray)):
             return {"status": "invalid-proposal"}
@@ -130,13 +149,17 @@ class ReferenceParameterHost:
         if request_id is not None and (not isinstance(request_id, str) or not request_id):
             return {"status": "invalid-request-id"}
         with self._lock:
-            return self._dispatch_typed(request, source, confirmed, request_id)
+            scope = self._typed_scope(caller_scope)
+            if scope is None:
+                return {"status": "denied"}
+            allows, receipts = scope
+            return self._dispatch_typed(request, source, confirmed, request_id, allows, receipts)
 
-    def _dispatch_typed(self, request, source, confirmed, request_id):
-        catalog = self._typed_catalog()
+    def _dispatch_typed(self, request, source, confirmed, request_id, allows, receipts):
+        catalog = self._typed_catalog(allows)
         status = check_typed_edit(catalog, request)
         if confirmed is True and request_id is not None and status not in {"invalid-proposal", "wrong-target", "denied"}:
-            receipt = self._typed_receipts.get(request_id)
+            receipt = receipts.get(request_id)
             if receipt is not None:
                 original_parameter, original_source, result = receipt
                 if not any(p["id"] == original_parameter and p["access"]["write"] for p in catalog["parameters"]):
@@ -147,13 +170,13 @@ class ReferenceParameterHost:
             return {"status": status}
         edit = dict(request["input"])
         edit["baseRevision"] = edit.pop("projectRevision")
-        result = self._apply(edit, confirmed)
+        result = self._apply(edit, confirmed, allows)
         if request_id is not None and result["status"] == "applied":
-            self._typed_receipts[request_id] = (edit["parameterId"], source, result.copy())
+            receipts[request_id] = (edit["parameterId"], source, result.copy())
         return result
 
-    def _apply(self, edit, confirmed):
-        result = self._write(edit, confirmed)
+    def _apply(self, edit, confirmed, allows):
+        result = self._write(edit, confirmed, allows)
         if result["status"] == "applied":
             self._undo = {
                 **edit, "baseRevision": result["revision"], "before": result["value"], "after": edit["before"],
@@ -164,7 +187,7 @@ class ReferenceParameterHost:
         with self._lock:
             if self._undo is None:
                 return {"status": "no-undo"}
-            result = self._write(self._undo, confirmed)
+            result = self._write(self._undo, confirmed, self._allows)
             if result["status"] == "applied":
                 self._undo = None
             return result
