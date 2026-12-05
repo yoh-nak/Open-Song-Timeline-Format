@@ -2,9 +2,13 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 3形式の即時ゲイン操作を共通の手順で照合する
+
+developの023f09a6から、VST3・CLAP・AUv3の参照ホスト試験で同じクライアント手順を使うようにした。対象を選んで25%への変更を確認し、読み戻しと再送の結果、別インスタンスへの誤適用の拒否、Undoでの復元を照合する。Windowsで実VST3・CLAPと既存の保存・同期試験が通過。macOSのAUv3は配布試験で確認する。次は公開済みの共通手順を別のホスト実装で再現するため、クライアントとホストの境界に必要な入力・結果を明文化する。 [共通試験](../examples/sdk/tools-editing/immediate_parameter_replay.py)
+
 ## ホストが用意したステレオ信号でランプを試聴する
 
-developのa24be929から、ホストが保持する入力をC ABIのランプ処理に渡す再現試験を追加した。左右の入力は周期が異なり、無音と正負の振幅を含む。Windowsで511フレームのインターリーブと512フレームのチャンネル別処理を実行し、どちらもMCP応答取消し後に768000バイトをサンプル単位で照合した。Linuxの配布試験に両方を追加した。次は配布結果を確認し、独立ホスト向けの即時パラメーター操作で、既存のVST3・CLAP・AUv3試験に共通の要求を使える範囲を確認する。 [再現試験](../examples/sdk/tools-editing/check_timed_audio_mcp.py)
+developのa24be929から、ホストが保持する入力をC ABIのランプ処理に渡す再現試験を追加した。左右の入力は周期が異なり、無音と正負の振幅を含む。WindowsとLinuxで511フレームのインターリーブと512フレームのチャンネル別処理を実行し、どちらもMCP応答取消し後に768000バイトをサンプル単位で照合した。 [再現試験](../examples/sdk/tools-editing/check_timed_audio_mcp.py) · [Linuxの配布試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47578128849/job/145856131692)
 
 ## Pythonでチャンネル別のバッファーを借用する
 

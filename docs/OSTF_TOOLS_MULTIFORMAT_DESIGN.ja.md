@@ -94,6 +94,8 @@ C ABIでも、既存のC++ `GainSmoother` を保持するストリーム単位�
 
 ## 6. 移行・実装順
 
+即時ゲインの共通試験では、クライアントが許可された二つのインスタンスを照会し、選んだゲインを25%に変更してUndoする。ネイティブIDへの対応づけは各アダプターが担い、クライアントは公開カタログのIDを要求に使う。別インスタンスに同じ提案を渡すと拒否され、同じ要求の再送は確定済みの結果を返す。この手順をWindowsのVST3・CLAPとmacOSのAUv3で共用する。 [再現手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [共通クライアント試験](../examples/sdk/tools-editing/immediate_parameter_replay.py)
+
 | 段階 | 変更範囲と検証 |
 | --- | --- |
 | 1. 共通の最小入口 | 既存のParameter Catalog revision 1と型付き提案を使い、照会・合意・即時数値変更・読み戻し・Undoをアダプター型に共通化する。TypeScript/Pythonの同じ要求をWindows実VST3・CLAPに通し、未公開ID、権限不足、古い改訂、値丸め、手動編集との競合、再送とUndoを照合する。低〜中コスト。次は既存のライブ参照例から共通コールバックを抽出できる境界を絞る。 |

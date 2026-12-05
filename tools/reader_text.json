@@ -9113,6 +9113,12 @@
     "es": "Compila el módulo CLAP de ganancia independiente de Portable DSP y el host de pruebas. Asigna las rutas del ejecutable y del módulo a `$ClapHost` y `$ClapGain`. Ejecuta el mismo puente con ambos formatos.",
     "zh": "构建独立 Portable DSP CLAP 增益模块与测试宿主。将宿主可执行文件和增益模块路径赋给 `$ClapHost` 与 `$ClapGain`，然后用同一桥接程序测试两种格式。"
   },
+  "The Windows VST3/CLAP and macOS AUv3 reference tests use the same client replay. It selects one device, previews a change to 25%, confirms it, reads the same receipt on retry, and restores the original value with Undo. A second device keeps its original settings and audio. Run the Windows command above or the AUv3 job in the SDK distribution workflow.": {
+    "en": "The Windows VST3/CLAP and macOS AUv3 reference tests use the same client replay. It selects one device, previews a change to 25%, confirms it, reads the same receipt on retry, and restores the original value with Undo. A second device keeps its original settings and audio. Run the Windows command above or the AUv3 job in the SDK distribution workflow.",
+    "ja": "WindowsのVST3・CLAPとmacOSのAUv3の参照試験は、同じクライアント手順を使います。1台を選んで25%への変更をプレビューし、確定と再送で同じ結果を読み取り、Undoで元の値に戻します。もう一方のデバイスは元の設定と音声を保ちます。上のWindowsコマンドか、SDK配布試験のAUv3ジョブで再現できます。",
+    "es": "Las pruebas de referencia de VST3 y CLAP en Windows y de AUv3 en macOS ejecutan la misma secuencia del cliente. El cliente selecciona un dispositivo, previsualiza el cambio al 25 %, lo confirma, recupera el mismo recibo al reintentar y restaura el valor original con Undo. El otro dispositivo conserva sus ajustes y su audio. Ejecuta el comando anterior en Windows o la tarea AUv3 del flujo de distribución del SDK.",
+    "zh": "Windows 上的 VST3、CLAP 和 macOS 上的 AUv3 参考测试使用相同的客户端操作流程。客户端选择一个设备，预览并确认将增益改为 25%，重试时获得相同的回执，再用 Undo 恢复原值。另一个设备保留原来的设置和音频。可运行上面的 Windows 命令，或运行 SDK 分发流程中的 AUv3 作业。"
+  },
   "Both native sessions check that Undo leaves a later 50% manual edit intact. This comparison writes immediate values to the test modules. See [saved typed parameter editing](#saved-typed-parameter) for the separate OSTFP save and Project Sync replay.": {
     "en": "Both native sessions check that Undo leaves a later 50% manual edit intact. This comparison writes immediate values to the test modules. See [saved typed parameter editing](#saved-typed-parameter) for the separate OSTFP save and Project Sync replay.",
     "ja": "両方のネイティブセッションで、後から手動で設定した50%が古いUndoで上書きされないことを確認します。この比較は、試験モジュールへの即時書き込みを扱います。OSTFPへの保存とProject Syncの再生は[型付きパラメーター編集の保存](#saved-typed-parameter)を参照してください。",

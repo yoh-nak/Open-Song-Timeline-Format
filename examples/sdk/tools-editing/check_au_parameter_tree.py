@@ -13,7 +13,7 @@ from zipfile import ZipFile
 
 from au_mixer_project import build_au_project, gain_lane, read_au_gain_point
 from block_automation_host import AUTOMATION, LINEAR_RAMP, TARGET, OfflineStepOffer
-from check_native_parameter import make_typed_request
+from immediate_parameter_replay import make_typed_request, replay_immediate_gain
 from native_plugin_state_package import LIMITS, PRODUCTION, TEMPLATE, DeviceBinding, NativeState, build_package, read_bound_states
 from ostf_sdk import (
     encode_draft_tool_proposal_request, inspect_edition_ostfp, parse_draft_tool_parameter_catalog, parse_draft_tool_proposal_request,
@@ -573,24 +573,11 @@ def exercise(client, render):
         input=json.dumps(catalog).encode(), stdout=subprocess.PIPE, check=True, timeout=15,
     ).stdout
     assert parse_draft_tool_proposal_request(request) == parse_draft_tool_proposal_request(python_request)
-    assert client.apply_change("copy", request, request_id="wrong-device") == {"status": "wrong-target"}
-    assert client.preview_change("mix", request) == {"status": "checked"}
-    assert read_catalog()[1] == values
-    check_audio(baseline_pcm)
-    receipt = {"status": "applied", "revision": 2, "value": 25}
-    assert client.apply_change("mix", request, request_id="lead-gain") == receipt
-    assert client.read_change_receipt("mix", "lead-gain") == receipt
-    assert client.read_change_receipt("copy", "lead-gain") == {"status": "not-found"}
-    assert read_catalog()[1] == {LEAD: 25, OTHER: 50}
-    assert read_catalog("copy")[1] == values
-    assert client.undo_change("copy", request_id="wrong-undo", expected_revision=2) == {"status": "no-undo"}
-    check_audio([sample * 0.25 for sample in SOURCE_PCM])
-    assert client.undo_change("mix", request_id="undo-lead-gain", expected_revision=2) == {
-        "status": "applied", "revision": 3, "value": 75,
-    }
-    assert read_catalog()[1] == values
-    assert read_catalog("copy")[1] == values
-    check_audio(baseline_pcm)
+    def observe(value):
+        check_audio([sample * (value / 100) for sample in SOURCE_PCM])
+
+    receipt = replay_immediate_gain(client, "mix", "copy", LEAD, observe, proposal=request)
+    print("Shared immediate gain replay passed on native AUv3.")
     catalogs = {key: read_catalog(key)[0] for key in BINDINGS}
     opening = roundtrip_opening_gains(catalogs, receipt["value"])
     parameter, = [row for row in catalogs["mix"]["parameters"] if row["id"] == opening["mix"]["id"]]

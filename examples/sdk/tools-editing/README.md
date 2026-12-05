@@ -59,6 +59,8 @@ The same logical Gain ID maps to each fixture's native parameter ID. Both hosts 
 
 Both native sessions check that Undo leaves a later 50% manual edit intact. This comparison writes immediate values to the test modules. See [saved typed parameter editing](#saved-typed-parameter) for the separate OSTFP save and Project Sync replay.
 
+The Windows VST3/CLAP and macOS AUv3 reference tests use the same client replay. It selects one device, previews a change to 25%, confirms it, reads the same receipt on retry, and restores the original value with Undo. A second device keeps its original settings and audio. Run the Windows command above or the AUv3 job in the SDK distribution workflow.
+
 [Build the Portable DSP CLAP example](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

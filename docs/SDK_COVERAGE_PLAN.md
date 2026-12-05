@@ -130,7 +130,7 @@ The optional Portable DSP ABI 1 exposes stateful interleaved gain ramps. Windows
 
 The optional planar C entry point accepts one input and output buffer per channel. Windows and Linux verified mixed in-place and separate writes and a ramp that continued from interleaved input. Invalid overlap and wrong channel counts preserved both samples and ramp history. The Windows Python wrapper borrowed writable Float32 planes, handled an unavailable planar symbol and rendered 768000 planar PCM bytes through the reference MCP route after cancellation. [C consumer](../sdk/portable-dsp/examples/c-api/main.c) · [Python consumer](../sdk/portable-dsp/examples/c-api/test_portable_dsp_gain_smoother.py)
 
-The timed MCP reference also accepts a host-supplied stereo signal in the C ABI renderer. The `--dsp-vary-input` fixture gives each channel a different repeating signal, including silence and signed amplitudes. Windows checked the full 768000-byte recovered result against sample-wise expected gain for both layouts. [Timed MCP reference](../examples/sdk/tools-editing/check_timed_audio_mcp.py)
+The timed MCP reference also accepts a host-supplied stereo signal in the C ABI renderer. The `--dsp-vary-input` fixture gives each channel a different repeating signal, including silence and signed amplitudes. Windows and Linux checked the full 768000-byte recovered result against sample-wise expected gain for both layouts. [Timed MCP reference](../examples/sdk/tools-editing/check_timed_audio_mcp.py)
 
 The four reader editions also describe the Windows VST3 and CLAP catalog replay before Apply, after Apply and after Undo, including caller-scoped receipts and the native Project Sync views. [Typed catalog replay](read/en/examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
 
@@ -165,6 +165,8 @@ The typed reference host retains confirmed Apply receipts for one session. On Wi
 The reference host isolates receipts by local caller scope. Windows VST3 and CLAP both verify independent use of the same request ID, denial for a read-only or revoked caller, and exact Undo after both scoped edits. Scope handles are process-local. [Caller scope example](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 The Python parameter attachment links caller access to a Project Sync subscription. Windows VST3 and CLAP tests verify that detach, subscription replacement and project closure revoke access through the old parameter route. When the first client detaches, the second client's subscription and receipt remain available. [Attachment example](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
+The VST3, CLAP and AUv3 reference clients share an immediate numeric replay for discovery, wrong-target rejection, preview, Apply, receipt recovery and Undo. Windows verified native readback, unchanged peer state and exactly two native writes per target. The AUv3 path compares the PCM of the target and its peer. [Shared client replay](../examples/sdk/tools-editing/immediate_parameter_replay.py)
 
 The saved typed parameter reference applies one live numeric device value, saves its native state to an OSTFP checkpoint, and only then publishes the Project Sync view. Windows VST3 and CLAP both verify the observer's saved gains, exact ZIP Undo, and no new notices for preview, rejection or receipt retries. [Saved edit example](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
 

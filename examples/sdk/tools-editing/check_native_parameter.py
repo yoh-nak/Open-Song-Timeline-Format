@@ -26,6 +26,7 @@ from native_plugin_state_package import (
 from native_parameter_sync import check_parameter_sync
 from native_state_checkpoint import check_checkpoint
 from parameter_attachment import ParameterAttachment, PluginSessionAttachment
+from immediate_parameter_replay import make_typed_request, replay_immediate_gain
 from plugin_parameter_host import (
     OPERATION, TARGET, TYPED_OPERATION, ReferenceParameterClient, ReferenceParameterHost, ReferencePluginSession,
 )
@@ -412,8 +413,23 @@ def run_reference(paths, initial, edited, *, clap=False, seed=False):
 def check_confirmed_client(vst_paths, clap_paths):
     with open_native(vst_paths, clap=False) as vst, open_native(clap_paths, clap=True) as clap:
         backends = {"vocal": vst, "bass": clap}
-        session = ReferencePluginSession("mix", backends, lambda _: True, lambda *_: True)
         original = {key: backend.capture_state() for key, backend in backends.items()}
+        replay_session = ReferencePluginSession("mix", backends, lambda _: True, lambda *_: True)
+        replay_client = ReferenceParameterClient(replay_session, lambda _: True, lambda *_: True, lambda *_: True)
+        for target, peer in (("vocal", "bass"), ("bass", "vocal")):
+            backend = backends[target]
+            write_count = len(backend.applications)
+
+            def observe(value):
+                assert backend.snapshot()["parameters"][0]["value"] == value
+                assert backends[peer].capture_state() == original[peer]
+
+            replay_immediate_gain(replay_client, target, peer, backend.parameter_id, observe)
+            assert backend.capture_state() == original[target]
+            assert len(backend.applications) == write_count + 2
+        replay_client.close()
+
+        session = ReferencePluginSession("mix", backends, lambda _: True, lambda *_: True)
         publish = Mock(return_value={"score": ByteSequence.capture(b'{"title":"Mix"}', 4096)})
         session.enable_project_sync(publish)
         confirm = Mock()
@@ -499,6 +515,7 @@ def check_confirmed_client(vst_paths, clap_paths):
         reader.close()
         peer.close()
     print("One host-confirmed client applied and undid both formats; stale Undo and revoked clients were refused.")
+    print("Shared immediate gain replay passed on native VST3 and CLAP.")
     print("Scope-bound receipt lookup recovered lost Apply responses without another prompt, write, or sync attempt.")
 
 
@@ -696,17 +713,6 @@ def check_multi_plugin_session(vst_paths, clap_paths):
                     "fresh Undo did not restore the exact state before the fresh edit")
     print("VST3 and CLAP rejected stale Undo after a catalog remap and restored the fresh edit's baseline.")
     print("VST3 and CLAP shared one project across scoped clients; discovery, receipts, Undo and disconnect stayed isolated.")
-
-
-def make_typed_request(catalog, after):
-    capabilities = {"revisions": [1], "operations": [
-        {"operation": TYPED_OPERATION, "target": TARGET, "requiredHostFeatures": []},
-    ]}
-    parameter, = catalog["parameters"]
-    edit = {field: catalog[field] for field in ("projectId", "instanceId", "projectRevision", "catalogRevision")}
-    edit.update(parameterId=parameter["id"], before=parameter["value"], after=after, unit=parameter["unit"])
-    return encode_draft_tool_proposal_request(capabilities, capabilities, TARGET, set(), TYPED_OPERATION,
-                                              json.dumps(edit).encode())
 
 
 def check_disconnect_during_parameter_capture(backend):

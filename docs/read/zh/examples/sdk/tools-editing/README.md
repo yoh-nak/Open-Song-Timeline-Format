@@ -65,6 +65,8 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 两个原生会话均验证 Undo 会保留后来手动设置的 50%。此比较覆盖对测试模块的即时写入。OSTFP 保存和 Project Sync 重放见[保存有类型的参数编辑](#saved-typed-parameter)。
 
+Windows 上的 VST3、CLAP 和 macOS 上的 AUv3 参考测试使用相同的客户端操作流程。客户端选择一个设备，预览并确认将增益改为 25%，重试时获得相同的回执，再用 Undo 恢复原值。另一个设备保留原来的设置和音频。可运行上面的 Windows 命令，或运行 SDK 分发流程中的 AUv3 作业。
+
 [构建 Portable DSP CLAP 示例](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

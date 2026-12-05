@@ -65,6 +65,8 @@ El mismo ID lógico de ganancia se asigna al ID nativo de cada módulo. Los dos 
 
 Las dos sesiones comprueban que Undo conserve un cambio manual posterior al 50 %. Esta comparación cubre escrituras inmediatas en los módulos de prueba. Consulta la [edición guardada de un parámetro tipado](#saved-typed-parameter) para el guardado OSTFP y la reproducción de Project Sync.
 
+Las pruebas de referencia de VST3 y CLAP en Windows y de AUv3 en macOS ejecutan la misma secuencia del cliente. El cliente selecciona un dispositivo, previsualiza el cambio al 25 %, lo confirma, recupera el mismo recibo al reintentar y restaura el valor original con Undo. El otro dispositivo conserva sus ajustes y su audio. Ejecuta el comando anterior en Windows o la tarea AUv3 del flujo de distribución del SDK.
+
 [Compilar el ejemplo CLAP de Portable DSP](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>
