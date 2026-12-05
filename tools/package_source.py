@@ -30,8 +30,8 @@ def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def committed_sources(commit: str) -> tuple[dict[str, bytes], dict[str, int]]:
-    listing = subprocess.check_output(["git", "ls-tree", "--full-tree", "-r", "-z", commit], cwd=ROOT)
+def committed_sources(commit: str, *pathspecs: str) -> tuple[dict[str, bytes], dict[str, int]]:
+    listing = subprocess.check_output(["git", "ls-tree", "--full-tree", "-r", "-z", commit, "--", *pathspecs], cwd=ROOT)
     entries = {}
     modes = {}
     for record in listing.split(b"\0"):
@@ -68,6 +68,21 @@ def committed_sources(commit: str) -> tuple[dict[str, bytes], dict[str, int]]:
     return {name: blobs[oid] for name, oid in entries.items()}, modes
 
 
+def write_verified_source_zip(archive: Path, stem: str, members: dict[str, bytes], modes: dict[str, int],
+                              names: list[str]) -> None:
+    with zipfile.ZipFile(archive, "x") as output:
+        for name in names:
+            entry = zipfile.ZipInfo(stem + "/" + name, ARCHIVE_TIME)
+            entry.create_system = 3
+            entry.external_attr = modes[name] << 16
+            output.writestr(entry, members[name], compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+    with zipfile.ZipFile(archive) as result:
+        if result.namelist() != [stem + "/" + name for name in names] or any(
+            result.read(stem + "/" + name) != members[name] for name in names
+        ):
+            raise ValueError("Source archive differs from the selected source")
+
+
 def package_edition() -> int:
     commit = subprocess.check_output(["git", "rev-parse", "--verify", "HEAD^{commit}"], cwd=ROOT, text=True).strip()
     members, modes = committed_sources(commit)
@@ -102,20 +117,42 @@ def package_edition() -> int:
     target = Path(tempfile.mkdtemp(prefix="edition-source-", dir=artifacts))
     stem = f"Open-Song-Timeline-Format-{edition}-source-{commit[:12]}"
     archive = target / (stem + ".zip")
-    with zipfile.ZipFile(archive, "x") as output:
-        for name in names:
-            entry = zipfile.ZipInfo(stem + "/" + name, ARCHIVE_TIME)
-            entry.create_system = 3
-            entry.external_attr = modes[name] << 16
-            output.writestr(entry, members[name], compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
-    with zipfile.ZipFile(archive) as result:
-        if result.namelist() != [stem + "/" + name for name in names] or any(
-            result.read(stem + "/" + name) != members[name] for name in names
-        ):
-            raise ValueError("Source archive differs from the committed edition")
+    write_verified_source_zip(archive, stem, members, modes, names)
     receipt = {"kind": "OSTF edition source", "sourceCommit": commit, "specificationEdition": edition,
                "typescriptVersion": npm_version, "pythonVersion": wheel_version, "filename": archive.name,
                "files": len(names), "byteLength": archive.stat().st_size, "sha256": sha(archive.read_bytes())}
+    (target / "source-package-receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    print(target)
+    return 0
+
+
+def package_portable_dsp() -> int:
+    commit = subprocess.check_output(["git", "rev-parse", "--verify", "HEAD^{commit}"], cwd=ROOT, text=True).strip()
+    prefix = "sdk/portable-dsp/"
+    tree, tracked_modes = committed_sources(commit, prefix)
+    members = {name.removeprefix(prefix): data for name, data in tree.items()}
+    modes = {name.removeprefix(prefix): mode for name, mode in tracked_modes.items()}
+    required = {"CMakeLists.txt", "README.md", "LICENSE", "examples/standalone/CMakeLists.txt",
+                "examples/c-api/CMakeLists.txt", "examples/clap/CMakeLists.txt"}
+    if not required <= members.keys():
+        raise ValueError("Missing standalone Portable DSP source files")
+    if {"SOURCE.json", "SHA256SUMS.txt"} & members.keys():
+        raise ValueError("A Portable DSP source file conflicts with generated archive metadata")
+    members["SOURCE.json"] = (json.dumps({"component": "Portable DSP", "sourceCommit": commit,
+                                          "sourceDirectory": prefix.rstrip("/")}, indent=2) + "\n").encode("utf-8")
+    members["SHA256SUMS.txt"] = "".join(
+        f"{sha(data)}  {name}\n" for name, data in sorted(members.items())
+    ).encode("utf-8")
+    modes.update({"SOURCE.json": 0o100644, "SHA256SUMS.txt": 0o100644})
+
+    artifacts = ROOT / "artifacts"
+    artifacts.mkdir(exist_ok=True)
+    target = Path(tempfile.mkdtemp(prefix="portable-dsp-source-", dir=artifacts))
+    stem = f"Portable-DSP-source-{commit[:12]}"
+    archive = target / (stem + ".zip")
+    write_verified_source_zip(archive, stem, members, modes, sorted(members))
+    receipt = {"kind": "Portable DSP source", "sourceCommit": commit, "filename": archive.name,
+               "files": len(members), "byteLength": archive.stat().st_size, "sha256": sha(archive.read_bytes())}
     (target / "source-package-receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
     print(target)
     return 0
@@ -201,8 +238,10 @@ if __name__ == "__main__":
     try:
         if sys.argv[1:] == ["--edition"]:
             raise SystemExit(package_edition())
+        if sys.argv[1:] == ["--portable-dsp"]:
+            raise SystemExit(package_portable_dsp())
         if sys.argv[1:]:
-            raise SystemExit("Usage: python tools/package_source.py [--edition]")
+            raise SystemExit("Usage: python tools/package_source.py [--edition | --portable-dsp]")
         raise SystemExit(main())
     except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as exc:
         print(f"Source packaging stopped: {exc}", file=sys.stderr)

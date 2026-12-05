@@ -1,6 +1,8 @@
 # Portable DSP for C++
 
-This standalone preview applies a constant gain to an audio buffer supplied by your application. It builds with CMake 3.20 or later and a C++17 compiler. The source directory is self-contained and the installed library provides the CMake target `PortableDSP::portable_dsp`.
+Use the standalone Portable DSP library for signal processing and sine instruments in a C++ application. It builds with CMake 3.20 or later and a C++17 compiler. The installed library provides `PortableDSP::portable_dsp`. The C ABI and CLAP examples are optional.
+
+From the OSTF checkout, `python tools/package_source.py --portable-dsp` stages the committed Portable DSP sources as a separate ZIP. Extract it, enter its enclosing directory, and use the build instructions below. `SOURCE.json` identifies the source commit. `SHA256SUMS.txt` records the member checksums.
 
 ## Build and run
 
@@ -888,7 +890,7 @@ The same instance supports interleaved and planar audio buffers. Keep it across 
 
 Use Fir to apply a measured or designed impulse response to Float32 audio. Supply one finite kernel in increasing sample delay. Preparation copies it and allocates each channel's history and the scratch buffers. Processing uses the shared kernel and keeps the channel histories independent.
 
-![A unit impulse produces 0.5, 0.25 and −0.125 in consecutive frames.](../../docs/images/workshop/inline-fir-impulse.svg)
+![A unit impulse produces 0.5, 0.25 and −0.125 in consecutive frames.](examples/standalone/fir-impulse.svg)
 
 ```cpp
 #include <portable_dsp/fir.hpp>

@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPの単体ソースZIPを作る
+
+developの9ee7d19fから、`python tools/package_source.py --portable-dsp` でコミット済みPortable DSPのソース、MITライセンス、実行例を単体ZIPにまとめられるようにした。同じコミットから2回作ったZIPのハッシュは一致。Windowsでチェックアウト外へ展開し、ライブラリCTest 12件、独立C++のCTest 8件、独立CのCTest 1件が通過した。同じコミットの既存 `--edition` ZIPも変更前のパッケージャーと全バイト一致。単体READMEのローカルリンク38件を照合した。今回の作成先はローカルのみ。正式リリースは保留。 [単体ビルドの手順](read/ja/sdk/portable-dsp/README.md)
+
+次はこの変更を含むコミットから単体ZIPを作り直し、READMEに含めたFIR図もアーカイブ内だけで読めることを確認する。
+
 ## テンポが途中で変わるコード進行を試聴する
 
 developの3eab2eb4から、テンポ区間ごとの長さを分数で積算するようにした。2小節目の途中に120から90 BPMへ変化を入れても、コードの開始位置0・96,000・208,000・336,000を正確に求められた。Windowsで時計の試験2件が通過し、境界がサンプルの間にある場合の拒否も確認した。464,000フレームのステレオWAVは257・4,096フレームの処理単位で全バイト一致。正式リリースは保留。 [試聴例とテンポ変更の手順](MUSIC_GENERATION_ENGINE.ja.md#audition-generated-harmony)

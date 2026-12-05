@@ -6,7 +6,9 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../../sdk/portable-dsp/README.md)
 
 
-Esta versión preliminar independiente aplica una ganancia constante a un búfer de audio de la aplicación. Se compila con CMake 3.20 o posterior y un compilador C++17. El directorio de código es autónomo y la biblioteca instalada proporciona el objetivo de CMake `PortableDSP::portable_dsp`.
+Usa Portable DSP como biblioteca independiente de procesamiento de sonido e instrumentos sinusoidales en una aplicación de C++. Compílala con CMake 3.20 o posterior y un compilador C++17. La instalación proporciona `PortableDSP::portable_dsp`. Los ejemplos de C ABI y CLAP son opcionales.
+
+Desde el repositorio OSTF, `python tools/package_source.py --portable-dsp` prepara un ZIP independiente con el código confirmado. Extrae el ZIP y sigue las instrucciones desde su carpeta raíz. `SOURCE.json` identifica el commit y `SHA256SUMS.txt` registra las sumas de los archivos.
 
 <a id="build-and-run"></a>
 ## Compilar y ejecutar

@@ -6,7 +6,9 @@
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../../../sdk/portable-dsp/README.md)
 
 
-この単体プレビューは、アプリケーションから渡された音声バッファーに一定のゲインを適用します。CMake 3.20以降とC++17対応コンパイラでビルドできます。ソースはこのディレクトリで完結し、インストール済みライブラリは次のCMakeターゲットを提供します。 `PortableDSP::portable_dsp`.
+Portable DSPのライブラリをC++アプリに組み込むと、音声処理とサイン波音源を利用できます。CMake 3.20以降とC++17対応コンパイラでビルドし、`PortableDSP::portable_dsp` をリンクします。C ABIとCLAPの実行例は任意です。
+
+OSTFリポジトリのルートで `python tools/package_source.py --portable-dsp` を実行すると、現在のコミットのPortable DSPソースを単独ZIPにまとめられます。展開先から下記の手順でビルドできます。`SOURCE.json` は元コミット、`SHA256SUMS.txt` は収録ファイルのチェックサムです。
 
 <a id="build-and-run"></a>
 ## ビルドと実行

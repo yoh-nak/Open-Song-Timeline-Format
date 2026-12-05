@@ -6,7 +6,9 @@
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../../sdk/portable-dsp/README.md)
 
 
-此独立预览版对应用程序提供的音频缓冲区应用固定增益。构建需要 CMake 3.20 或更高版本与支持 C++17 的编译器。源码目录可独立使用，安装后的库提供以下 CMake 目标： `PortableDSP::portable_dsp`.
+独立的 Portable DSP 库可为 C++ 应用提供信号处理与正弦音源。构建需要 CMake 3.20 或更高版本与 C++17 编译器，安装后提供 `PortableDSP::portable_dsp`。C ABI 和 CLAP 示例为可选组件。
+
+在 OSTF 仓库根目录执行 `python tools/package_source.py --portable-dsp`，可将已提交的 Portable DSP 源码打包为独立 ZIP。解压后从其根目录按下文构建。`SOURCE.json` 记录源提交，`SHA256SUMS.txt` 记录成员文件的校验值。
 
 <a id="build-and-run"></a>
 ## 构建与运行
