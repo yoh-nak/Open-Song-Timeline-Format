@@ -760,7 +760,7 @@ generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLe
 
 **Devuelve** `Promise<HarmonyCandidate>`
 
-[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L238) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/local-harmony-provider.mjs#L58)
+[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L238) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/local-harmony-provider.mjs#L65)
 
 ## generateMelody
 
@@ -1469,7 +1469,7 @@ materializeHarmonyCandidate(source: Uint8Array, request: HarmonyGenerationReques
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L251) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/local-harmony-provider.mjs#L59)
+[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L251) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/local-harmony-provider.mjs#L66)
 
 ## materializeMelodyCandidate
 

@@ -94,6 +94,8 @@ python examples/sdk/test_local_harmony_provider.py
 
 在任一宿主命令中加入 `--seed 9` 可将种子传给本地工作进程。该进程的种子配方返回 C–Dm–F–G。两个宿主都会显示种子、引擎版本、和弦位置和 Core 的哈希。JSON 请求在指定种子时才包含该字段。
 
+在任一宿主命令中添加 `--waltz --seed 9`，即可将固定 3/4 传给本地 Provider。960 PPQ 时，工作进程收到 `ticksPerBar: 2880`。两个宿主生成相同的 Core，C、Dm、F、G 分别位于 0、2880、5760 和 8640。
+
 <a name="audition-generated-harmony"></a>
 
 ## 用 Portable DSP 试听生成的和弦

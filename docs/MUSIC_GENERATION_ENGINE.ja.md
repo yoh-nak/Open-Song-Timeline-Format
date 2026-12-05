@@ -108,6 +108,8 @@ python examples/sdk/test_local_harmony_provider.py
 
 どちらのホストにも `--seed 9` を付けると、シードをワーカーに渡せます。このワーカーのシード付きレシピはC・Dm・F・Gを返します。両ホストがシード、エンジン版、コードの位置、Coreのハッシュを表示します。JSONにシードが入るのは指定した場合です。
 
+いずれのホストも `--waltz --seed 9` を付けると、固定3/4で実行できます。960 PPQでワーカーに `ticksPerBar: 2880` が渡り、両ホストが0・2880・5760・8640の位置にC・Dm・F・Gを持つ同一のCoreを生成します。
+
 <a name="audition-generated-harmony"></a>
 
 ## 生成したコード進行をPortable DSPで試聴する

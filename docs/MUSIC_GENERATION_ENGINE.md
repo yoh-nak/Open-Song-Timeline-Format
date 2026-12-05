@@ -100,6 +100,8 @@ This example reuses the existing Provider contract. No Core or Generation Exchan
 
 Add `--seed 9` to either host command to send a seed to the worker. The example worker's own seeded recipe returns C–Dm–F–G. Both hosts report the selected seed, engine version, chord positions and Core hash. The new field appears in the JSON request only when it was supplied.
 
+Add `--waltz --seed 9` to either host command to pass fixed 3/4 to the local Provider. At 960 PPQ, the worker receives `ticksPerBar: 2880` and returns C, Dm, F and G via its degrees. The two hosts write the same Core with chord starts at 0, 2880, 5760 and 8640.
+
 <a name="audition-generated-harmony"></a>
 
 ## Audition generated chords through Portable DSP

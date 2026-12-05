@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 固定3/4をローカルHarmony Providerに渡す
+
+developのd228c51cから、JavaScriptとPythonのホスト例に `--waltz` を追加した。Windowsで4件のProvider試験が通過。試験用ワーカーは960 PPQ、1小節2880 Tick、シード9を確認した。付属ワーカーでも両ホストが、0・2880・5760・8640にC・Dm・F・Gを保存し、CoreのSHA-256が一致した。正式リリースは保留。 [Providerの実行例](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)
+
+次はMelodyの小節境界と音符の組み立てを調べ、固定3/4の1小節生成を追加する。
+
 ## PCM16 WAVのフィルター処理前後を独立に測る
 
 developの9c835915から、一次ハイパスで生成したWAVを別の検査ツールで比較できるようにした。Windowsで新旧DLLのstdioと独立検査を合わせた試験が通過。48 kHzで一定の左入力0.25に20 Hzのフィルターを適用し、25 msと75 msからの窓で出力ピークはそれぞれ約0.010803と0.000031。4つの1200フレーム窓と最後の1フレームを実際のPCMと照合した。元のWAVは全バイトが一致した。正式リリースは保留。 [測定手順と結果](../sdk/portable-dsp/README.md#standalone-high-pass-measurement)

@@ -94,6 +94,8 @@ Este pequeño adaptador reutiliza el contrato de proveedores. Conserva los esque
 
 Añade `--seed 9` a cualquiera de los comandos para enviar una semilla al proceso local. La receta con semilla del proveedor devuelve C–Dm–F–G. Ambos anfitriones muestran la semilla, la versión del motor, las posiciones de los acordes y el hash de Core. La solicitud JSON incluye la semilla cuando se especifica.
 
+Añade `--waltz --seed 9` a cualquiera de los anfitriones para enviar 3/4 fijo al proveedor local. A 960 PPQ el proceso recibe `ticksPerBar: 2880`. Ambos anfitriones escriben el mismo Core con C, Dm, F y G en 0, 2880, 5760 y 8640.
+
 <a name="audition-generated-harmony"></a>
 
 ## Escuchar los acordes generados en Portable DSP

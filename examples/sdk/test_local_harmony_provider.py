@@ -71,6 +71,29 @@ class LocalHarmonyProviderTests(unittest.TestCase):
             {"label": "G", "start": 11520},
         ])
 
+    def test_three_beat_source_tick_grid_reaches_the_worker(self):
+        with tempfile.TemporaryDirectory() as directory:
+            worker = Path(directory) / "worker.py"
+            worker.write_text(
+                'import json, sys\n'
+                'request = json.load(sys.stdin)\n'
+                'assert request["context"] == {"key":"C","mode":"major","ending":"dominant",'
+                '"ppq":960,"startTick":0,"ticksPerBar":2880,"seed":9}\n'
+                'print(json.dumps({"version":1,"requestId":request["requestId"],"result":'
+                '{"engineId":"probe","engineVersion":"1","degrees":[1,2,4,5]}}))\n',
+                encoding="utf-8",
+            )
+            results = [json.loads(subprocess.run(
+                [*command, worker, "--seed", "9", "--waltz"], capture_output=True, check=True, timeout=12,
+            ).stdout) for command in self.commands]
+        self.assertEqual(*results)
+        self.assertEqual(results[0]["chords"], [
+            {"label": "C", "start": 0},
+            {"label": "Dm", "start": 2880},
+            {"label": "F", "start": 5760},
+            {"label": "G", "start": 8640},
+        ])
+
 
 if __name__ == "__main__":
     unittest.main()

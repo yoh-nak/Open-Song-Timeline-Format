@@ -48,7 +48,7 @@ def exchange(worker, request):
     return json.loads(output.decode("utf-8"))
 
 
-def prepare_example(worker, seed=None):
+def prepare_example(worker, seed=None, *, waltz=False):
     def provider(context):
         request_id = str(uuid4())
         request_context = {
@@ -70,6 +70,10 @@ def prepare_example(worker, seed=None):
         return HarmonyProviderResult(result["engineId"], result["engineVersion"], tuple(result["degrees"]))
 
     source = Path(__file__).with_name("empty-score.ostf").read_bytes()
+    if waltz:
+        score = json.loads(source)
+        score["timeline"]["meterChanges"][0]["numerator"] = 3
+        source = json.dumps(score, separators=(",", ":")).encode("utf-8")
     request = HarmonyGenerationRequest("review-local", 0, "C", ending="dominant", seed=seed)
     limit = 65536
     candidate = generate_harmony(source, request, limit, provider)
@@ -86,5 +90,6 @@ if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("worker", type=Path, nargs="?", default=Path(__file__).with_name("local-harmony-worker.py"))
     parser.add_argument("--seed", type=int)
+    parser.add_argument("--waltz", action="store_true")
     options = parser.parse_args()
-    print(json.dumps(prepare_example(options.worker, options.seed)))
+    print(json.dumps(prepare_example(options.worker, options.seed, waltz=options.waltz)))

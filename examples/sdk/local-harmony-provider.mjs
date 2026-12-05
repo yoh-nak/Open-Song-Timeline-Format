@@ -6,10 +6,12 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { generateHarmony, materializeHarmonyCandidate } from "ostf-sdk-development";
 
-const {positionals, values} = parseArgs({allowPositionals: true, options: {seed: {type: "string"}}});
+const {positionals, values} = parseArgs({
+  allowPositionals: true, options: {seed: {type: "string"}, waltz: {type: "boolean"}},
+});
 const [executable, script = fileURLToPath(new URL("./local-harmony-worker.py", import.meta.url))] = positionals;
 if (!executable || positionals.length > 2) {
-  console.error("Usage: node local-harmony-provider.mjs PYTHON_EXECUTABLE [WORKER_PATH] [--seed UINT32]");
+  console.error("Usage: node local-harmony-provider.mjs PYTHON_EXECUTABLE [WORKER_PATH] [--seed UINT32] [--waltz]");
   process.exit(2);
 }
 if (values.seed !== undefined && !/^\d+$/u.test(values.seed)) throw new Error("Seed must be an unsigned integer.");
@@ -51,7 +53,12 @@ async function provider({key, mode, ending, ppq, startTick, ticksPerBar, seed}) 
   return reply.result;
 }
 
-const source = await readFile(new URL("./empty-score.ostf", import.meta.url));
+let source = await readFile(new URL("./empty-score.ostf", import.meta.url));
+if (values.waltz) {
+  const score = JSON.parse(source);
+  score.timeline.meterChanges[0].numerator = 3;
+  source = Buffer.from(JSON.stringify(score));
+}
 const request = {id: "review-local", key: "C", startTick: 0, ending: "dominant",
   ...(values.seed === undefined ? {} : {seed: Number(values.seed)})};
 const limit = 65536;
