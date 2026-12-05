@@ -4,7 +4,7 @@
 
 ## 同一のAUv3を2個開いたときの編集先を検証する
 
-developのb69c36c5から、同じAUv3を2個読み込み、両方が同じ製品ID・パラメーターIDと初期値を持つ試験に拡張した。Windowsの模擬試験では誤った対象へのApplyを拒否し、片方の確定結果やUndoがもう片方に現れず、値も変わらないことを確認した。macOSでは同一プロセス内の2つの実ユニットで照合する。 [AUの再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+developの21b28f90をmacOSのジョブ145800942206で検証した。同じプロセスで開いた2つのAUv3は同じ製品ID・パラメーターIDと初期値を持つ。誤ったインスタンスへのApplyを拒否し、片方の確定結果やUndoがもう片方に現れず、値も変わらなかった。Windowsの模擬試験と従来のAudioToolboxミキサー試験も通過。次は参照AUv3にオフライン音声を通し、確定とUndoが実際の出力に反映されるか照合する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47560670324/job/145800942206)
 
 ## TypeScript SDKの編集提案をAUv3へ渡す
 
