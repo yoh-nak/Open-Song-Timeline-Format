@@ -134,6 +134,35 @@ test("an explicit Harmony ending is verified for offline and injected providers"
   await assert.rejects(generateHarmony(source, {...request, ending: "subdominant"}, cap), codeIs("SDK.INVALID_ARGUMENT"));
 });
 
+test("natural minor follows the authored key and timed Scale", async () => {
+  const config = fixture.minor;
+  const {request} = config;
+  const core = JSON.parse(source);
+  core.song.key = {state:"tonal", tonic:{step:"A", alter:0}, mode:"minor"};
+  core.harmony.scales.push({id:"minor-song", start:0, duration:15360,
+    tonic:core.song.key.tonic, intervals:config.scale});
+  const input = encode(core);
+  const generated = await generateHarmony(input, request, cap);
+  const profile = inspectImplementationProfile(describeCapabilities(), cap);
+  assert.deepEqual(profile.claims.find(value => value.id === "offline-harmony-minor").actions, ["generate"]);
+  checkChords(generated.chords, config);
+  const output = await materializeHarmonyCandidate(input, request, generated, cap);
+  const written = JSON.parse(Buffer.from(output.output.copyBytes()));
+  assert.deepEqual(written.song.key, core.song.key);
+  assert.deepEqual(written.harmony.scales, core.harmony.scales);
+  checkChords(written.harmony.chords, config);
+  const supplied = await generateHarmony(input, request, cap, context => {
+    assert.equal(context.mode, "minor");
+    return fixture.external.provider;
+  });
+  assert.deepEqual(supplied.chords.map(chord => chord.label), ["Am", "F", "G", "Em"]);
+  await assert.rejects(generateHarmony(input, {...request, mode:"major"}, cap), codeIs("SDK.UNSUPPORTED_FORMAT"));
+  const invalid = {...generated, context:{...generated.context, mode:"major"}};
+  await assert.rejects(materializeHarmonyCandidate(input, request, invalid, cap), codeIs("SDK.INVALID_STRUCTURE"));
+  core.harmony.scales[0].intervals = [0,2,3,5,7,8,11];
+  await assert.rejects(generateHarmony(encode(core), request, cap), codeIs("SDK.UNSUPPORTED_FORMAT"));
+});
+
 test("harmony rejects stale, conflicting, out-of-scope and malformed candidates", async () => {
   const request = fixture.offline.request;
   const candidate = await generateHarmony(source, request, cap);

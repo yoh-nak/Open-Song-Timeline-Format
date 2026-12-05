@@ -10,9 +10,12 @@ from ._core import CoreInspection
 from ._json import _append_validated_array_members, parse_json
 from ._validation import _inspect_edition_core
 
-_MAJOR_KEYS = frozenset("Cb Gb Db Ab Eb Bb F C G D A E B F# C#".split())
 _STEPS = "CDEFGAB"
-_MAJOR_SCALE = (0, 2, 4, 5, 7, 9, 11)
+_NATURAL_NOTES = (0, 2, 4, 5, 7, 9, 11)
+_MODES = {
+    "major": (frozenset("Cb Gb Db Ab Eb Bb F C G D A E B F# C#".split()), _NATURAL_NOTES),
+    "minor": (frozenset("Ab Eb Bb F C G D A E B F# C# G# D# A#".split()), (0, 2, 3, 5, 7, 8, 10)),
+}
 _ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", re.ASCII)
 
 
@@ -23,6 +26,7 @@ class HarmonyGenerationRequest:
     key: str
     protected_ranges: tuple[tuple[int, int], ...] = ()
     ending: Literal["tonic", "dominant"] | None = None
+    mode: Literal["major", "minor"] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -33,6 +37,7 @@ class HarmonyGenerationContext:
     start_tick: int
     ticks_per_bar: int
     ending: Literal["tonic", "dominant"] | None = None
+    mode: Literal["major", "minor"] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -90,12 +95,12 @@ def _identifier(value):
     return isinstance(value, str) and _ID.fullmatch(value) is not None
 
 
-def _scale_pitch(key, degree):
+def _scale_pitch(key, degree, scale):
     tonic = _STEPS.index(key[0])
     alter = {"b": -1, "#": 1}.get(key[-1], 0)
     octave, step = divmod(tonic + degree - 1, 7)
-    pitch = _MAJOR_SCALE[tonic] + alter + _MAJOR_SCALE[degree - 1]
-    return _STEPS[step], pitch - _MAJOR_SCALE[step] - 12 * octave
+    pitch = _NATURAL_NOTES[tonic] + alter + scale[degree - 1]
+    return _STEPS[step], pitch - _NATURAL_NOTES[step] - 12 * octave
 
 
 def _matches_pitch(value, tonic):
@@ -103,14 +108,15 @@ def _matches_pitch(value, tonic):
     return pitch.get("step") == tonic[0] and type(pitch.get("alter")) in (int, float) and pitch["alter"] == tonic[1]
 
 
-def _validate_key_context(root, timeline, tonic, start, end):
+def _validate_key_context(root, timeline, tonic, mode, start, end):
+    _, scale = _MODES[mode]
     key = _row(root["song"]).get("key")
     changes = timeline.get("keyChanges", [])
     if not isinstance(changes, list) or any(not _tick(_row(change).get("at")) or not change["at"] or change["at"] < end
                                              for change in changes):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "The generation range and preceding context need a fixed key.")
     if "key" in _row(root["song"]) and _row(key).get("state") != "unspecified":
-        if (key.get("state") != "tonal" or key.get("mode") != "major"
+        if (key.get("state") != "tonal" or key.get("mode") != mode
                 or not _matches_pitch(key.get("tonic"), tonic)):
             raise SdkError("SDK.UNSUPPORTED_FORMAT", "The requested key conflicts with the Score key.")
     for value in _row(root["harmony"])["scales"]:
@@ -122,18 +128,21 @@ def _validate_key_context(root, timeline, tonic, start, end):
             continue
         intervals = entry.get("intervals")
         if ("targets" in entry or not _matches_pitch(entry.get("tonic"), tonic)
-                or not isinstance(intervals, list) or len(intervals) != len(_MAJOR_SCALE)
+                or not isinstance(intervals, list) or len(intervals) != len(scale)
                 or any(type(offset) not in (int, float) for offset in intervals)
-                or any(offset not in intervals for offset in _MAJOR_SCALE)):
+                or any(offset not in intervals for offset in scale)):
             raise SdkError("SDK.UNSUPPORTED_FORMAT", "The requested key conflicts with an active Scale or its scope.")
 
 
 def _read_context(source, request, max_byte_length):
     if (not isinstance(request, HarmonyGenerationRequest) or not _identifier(request.id) or len(request.id) > 120
             or type(request.start_tick) is not int or not _tick(request.start_tick)
-            or not isinstance(request.key, str) or request.key not in _MAJOR_KEYS):
-        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a request ID, start Tick and a supported major key.")
+            or not isinstance(request.key, str)):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a request ID, start Tick and spelled tonic.")
     identifier, start, key = request.id, request.start_tick, request.key
+    mode = "major" if request.mode is None else request.mode
+    if mode not in ("major", "minor") or key not in _MODES[mode][0]:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a supported tonic in major or natural minor.")
     ending = request.ending
     if ending not in (None, "tonic", "dominant"):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a tonic or dominant Harmony ending.")
@@ -164,7 +173,7 @@ def _read_context(source, request, max_byte_length):
             raise SdkError("SDK.INVALID_ARGUMENT", "Invalid protected Source Tick range.")
         if value[0] < end and start < value[1]:
             raise SdkError("SDK.UNSUPPORTED_FORMAT", "The generation range intersects protected material.")
-    _validate_key_context(root, timeline, _scale_pitch(key, 1), start, end)
+    _validate_key_context(root, timeline, _scale_pitch(key, 1, _MODES[mode][1]), mode, start, end)
     ids = set()
     for value in _row(root["harmony"])["chords"]:
         chord = _row(value)
@@ -175,7 +184,7 @@ def _read_context(source, request, max_byte_length):
         ids.add(chord_id)
         if at < end and start < at + duration:
             raise SdkError("SDK.UNSUPPORTED_FORMAT", "The generation range already contains Harmony Chords.")
-    context = HarmonyGenerationContext(original.identify(), key, ppq, start, ticks_per_bar, ending)
+    context = HarmonyGenerationContext(original.identify(), key, ppq, start, ticks_per_bar, ending, request.mode)
     return identifier, original, data, root, context, ids
 
 
@@ -188,18 +197,20 @@ def _candidate_from(prepared, result):
     provider = HarmonyProviderResult(result.engine_id, result.engine_version, tuple(result.degrees))
     if context.ending is not None and provider.degrees[3] != (1 if context.ending == "tonic" else 5):
         raise SdkError("SDK.INVALID_STRUCTURE", "The Harmony candidate does not end on the requested degree.")
+    _, scale = _MODES[context.mode or "major"]
     chords = []
     for bar, degree in enumerate(provider.degrees):
         chord_id = f"{identifier}.chord.{bar + 1}"
         if chord_id in ids:
             raise SdkError("SDK.INVALID_ARGUMENT", "A generated Chord ID already exists.")
-        root = _scale_pitch(context.key, degree)
-        minor, diminished = degree in (2, 3, 6), degree == 7
+        root = _scale_pitch(context.key, degree, scale)
+        intervals = tuple(scale[index % 7] + 12 * (index // 7) - scale[degree - 1]
+                          for index in (degree - 1, degree + 1, degree + 3))
         accidental = ("b" if root[1] < 0 else "#") * abs(root[1])
-        label = root[0] + accidental + ("dim" if diminished else "m" if minor else "")
+        label = root[0] + accidental + ("dim" if intervals[2] == 6 else "m" if intervals[1] == 3 else "")
         chords.append(HarmonyGeneratedChord(chord_id, context.start_tick + bar * context.ticks_per_bar,
                                             context.ticks_per_bar, label, root,
-                                            (0, 3 if minor or diminished else 4, 6 if diminished else 7)))
+                                            intervals))
     return HarmonyCandidate(identifier, context, provider, tuple(chords))
 
 

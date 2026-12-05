@@ -475,7 +475,7 @@ await generateHarmony(source, request, maxByteLength, provider)
 
 **返回值** `Promise<HarmonyCandidate>`
 
-[声明](../../../../../../sdk/typescript/src/music-generation.ts#L207) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.mjs#L14)
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L223) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.mjs#L16)
 
 ## GenerationSubmissionLedger
 
@@ -827,7 +827,7 @@ await materializeHarmonyCandidate(source, request, candidate, maxByteLength)
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
 
-[声明](../../../../../../sdk/typescript/src/music-generation.ts#L217) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.mjs#L19)
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L233) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.mjs#L21)
 
 ## projectOstfpMusicalSnapshot
 

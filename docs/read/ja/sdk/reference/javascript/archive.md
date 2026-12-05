@@ -451,7 +451,7 @@ await materializeOstfpHarmonyCandidate(source, expected, limits, request, candid
 
 **戻り値** `Promise<ByteSequence>`
 
-[宣言](../../../../../../sdk/typescript/src/package.ts#L5209) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/offline-harmony.mjs#L15)
+[宣言](../../../../../../sdk/typescript/src/package.ts#L5209) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/offline-harmony.mjs#L17)
 
 ## openProject
 

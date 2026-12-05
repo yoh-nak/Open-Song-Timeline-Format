@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 自然短音階でオフライン和声を生成する
+
+developのc6e65aa1から、TypeScript／JavaScriptとPythonの4小節和声生成で自然短音階を選べるようにした。Aマイナーで第5度の終わりを指定すると、Am・F・Bdim・Emになる。既存のKeyと時間範囲付きHarmony Scaleを照合して保持し、和声短音階のScaleと競合する候補は拒否した。Providerにもモードが渡る。既定の長調は変わらず、既存OSTFPを開く両言語の例、JavaScript全101件、Python全88件、4言語のAPI索引をWindowsで確認した。 [モードの指定と実行例](read/ja/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+
+c6e65aa1のCIではUbuntuの独立DSPとWindows・macOSの配布が通過し、Ubuntu配布は以前からの翻訳検証で停止した。次はPortable DSPの独立C++ランタイムにサンプルピークリミッターのゼロ先読み処理を追加する。正式リリースは保留。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47458677510)
+
 ## 別のMCP接続で圧縮前後を測る
 
 developの00d69f13から、外部クライアントで一方のローカルMCP接続にWAVの圧縮を依頼し、もう一方で元と出力の同一区間を測る実行例を追加した。Windowsで、左右の区間ピークとRMSをPCMから再計算し、短い最終区間と空のWAVも照合した。先頭2フレームの左はピーク1から0.5、RMSは約0.790569から0.401764になった。前回の検査プログラムの起動問題は、Windows用テスト実行ファイルの横に既存のLLVM-MinGWランタイム2本を揃えて解消した。次はCoreの既存minorキーで4小節の案を生成できる範囲を検証する。正式リリースは保留。 [計測例とグラフ](read/ja/sdk/portable-dsp/README.md#measure-wav-compression)

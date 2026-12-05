@@ -12071,5 +12071,8 @@
   "Providerが依頼された調と小節位置、最後のコードの指定を確認したい。": "Quiero que el proveedor lea la tonalidad, la posición y la función del último acorde.",
   "読み取り専用の調・PPQ・範囲、元バイトの識別、指定された終止先が渡る。": "Recibe la tonalidad, PPQ, rango, identidad de origen y final solicitado, en solo lectura.",
   "最後の度数を指定できます。主和音はI、属和音はVです。": "Grado final opcional. La tónica es I y la dominante es V.",
-  "Optional final chord degree. Tonic is I and dominant is V.": "Grado final opcional. La tónica es I y la dominante es V."
+  "Optional final chord degree. Tonic is I and dominant is V.": "Grado final opcional. La tónica es I y la dominante es V.",
+  "長調または自然短音階で4小節の候補を依頼する。最後を主和音か第5度の和音に指定できる。": "Solicita cuatro compases en modo mayor o menor natural y permite terminar en la tónica o en el quinto grado.",
+  "Tonic with explicit spelling, such as \"C\", \"F#\" or \"Db\".": "Tónica con grafía explícita, como \"C\", \"F#\" o \"Db\".",
+  "Defaults to major. Minor uses the natural-minor scale.": "Por defecto usa el modo mayor. El modo menor usa la escala menor natural."
 }

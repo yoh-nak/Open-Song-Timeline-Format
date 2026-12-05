@@ -44,7 +44,7 @@ On a provider recovery route, derive the requester from the authenticated grant.
 
 ## Generate four bars of harmony offline
 
-`generateHarmony` and `generate_harmony` take standalone Core 6.0.0 bytes, a request ID of at most 120 characters, a bar-aligned Source Tick, a spelled major key and a byte limit. A request may name up to 128 protected ranges. The fixed 4/4 recipe proposes C, F, G and C in C major. An optional HarmonyProvider receives the key, PPQ, range and input identity and returns four diatonic degrees and its engine identity.
+`generateHarmony` and `generate_harmony` take standalone Core 6.0.0 bytes, a request ID of at most 120 characters, a bar-aligned Source Tick, a spelled tonic and a byte limit. A request may name up to 128 protected ranges. The fixed 4/4 recipe proposes C, F, G and C in C major. An optional HarmonyProvider receives the key, PPQ, range and input identity and returns four diatonic degrees and its engine identity.
 
 `materializeHarmonyCandidate` and `materialize_harmony_candidate` recheck the exact input and authorized request, then return a new Score, its original bytes, inspection and verified candidate. The only change is to `harmony.chords`. Protected ranges, existing chords in range, invalid key or meter, duplicate IDs, stale input and unreviewed `generation` or `extensions` prevent materialization. File publication belongs to the caller. The example wraps the new Core with `packageScore` or `package_score` and reopens it.
 
@@ -60,6 +60,8 @@ You can set the request’s optional `ending` to `tonic` (I) for a resolved endi
 | `ending: "dominant"` | C · Am · Dm · G | Lead into the next phrase |
 
 Add `--dominant-ending` to either example above to list a progression whose last chord leads back to C. The example prints the chords and their Source Tick positions.
+
+Set `mode: "minor"` to generate in natural minor. For A minor, a tonic ending gives Am–Dm–Em–Am. A dominant ending uses degree v and gives Am–F–Bdim–Em. The SDK checks the requested tonic and mode against an authored Core Key and checks any intersecting Harmony Scale. An intersecting harmonic-minor Scale requires a different generator. Run either sample with `--minor` and optionally `--dominant-ending`.
 
 To apply an approved candidate to an existing OSTFP 2.0 with Core 6.0, pass the archive bytes and their SHA-256 and byte length to `materializeOstfpHarmonyCandidate` or `materialize_ostfp_harmony_candidate`, along with the request, candidate and limits. The SDK checks both the archive identity and the Score identity. It updates the Score and Manifest digests and the Score pin in a compatible Production Session. Bound attachments retain their original bytes. A stale input returns `SDK.STALE_ARTIFACT`. An active Audio Model or a companion that requires separate review returns `SDK.UNSUPPORTED_FORMAT`. The returned `ByteSequence` can be reviewed before the host saves it.
 

@@ -10,8 +10,10 @@ type Pitch = Readonly<{ step: string; alter: number }>;
 export interface HarmonyGenerationRequest {
   readonly id: string;
   readonly startTick: number;
-  /** Major tonic with explicit spelling, such as "C", "F#" or "Db". */
+  /** Tonic with explicit spelling, such as "C", "F#" or "Db". */
   readonly key: string;
+  /** Defaults to major. Minor uses the natural-minor scale. */
+  readonly mode?: "major" | "minor";
   readonly protectedRanges?: readonly Range[];
   /** Optional final chord degree. Tonic is I and dominant is V. */
   readonly ending?: "tonic" | "dominant";
@@ -23,6 +25,7 @@ export interface HarmonyGenerationContext {
   readonly ppq: number;
   readonly startTick: number;
   readonly ticksPerBar: number;
+  readonly mode?: HarmonyGenerationRequest["mode"];
   readonly ending?: HarmonyGenerationRequest["ending"];
 }
 
@@ -51,10 +54,14 @@ export interface HarmonyCandidate {
   readonly chords: readonly HarmonyGeneratedChord[];
 }
 
-const majorKeys = new Set("Cb Gb Db Ab Eb Bb F C G D A E B F# C#".split(" "));
+const harmonyModes = {
+  major: { keys: new Set("Cb Gb Db Ab Eb Bb F C G D A E B F# C#".split(" ")),
+    scale: [0, 2, 4, 5, 7, 9, 11] },
+  minor: { keys: new Set("Ab Eb Bb F C G D A E B F# C# G# D# A#".split(" ")),
+    scale: [0, 2, 3, 5, 7, 8, 10] },
+} as const;
 const steps = "CDEFGAB";
 const natural = [0, 2, 4, 5, 7, 9, 11] as const;
-const scale = [0, 2, 4, 5, 7, 9, 11] as const;
 const idPattern = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$(?![\s\S])/u;
 
 function row(value: unknown): Row {
@@ -72,7 +79,7 @@ function spelling(pitch: Pitch): string {
   return pitch.step + (pitch.alter < 0 ? "b" : "#").repeat(Math.abs(pitch.alter));
 }
 
-function scalePitch(key: string, degree: number): Pitch {
+function scalePitch(key: string, degree: number, scale: readonly number[]): Pitch {
   const tonic = steps.indexOf(key[0]!);
   const alter = key.endsWith("b") ? -1 : key.endsWith("#") ? 1 : 0;
   const target = tonic + degree - 1;
@@ -81,7 +88,8 @@ function scalePitch(key: string, degree: number): Pitch {
     alter: natural[tonic]! + alter + scale[degree - 1]! - natural[step]! - (target >= steps.length ? 12 : 0) });
 }
 
-function validateKeyContext(root: Row, timeline: Row, tonic: Pitch, start: number, end: number): void {
+function validateKeyContext(root: Row, timeline: Row, tonic: Pitch, mode: "major" | "minor", start: number, end: number): void {
+  const scale: readonly number[] = harmonyModes[mode].scale;
   const initial = row(root.song).key;
   const changed = timeline.keyChanges === undefined ? [] : timeline.keyChanges;
   if (!Array.isArray(changed) || changed.some(value => {
@@ -90,7 +98,7 @@ function validateKeyContext(root: Row, timeline: Row, tonic: Pitch, start: numbe
   })) throw new SdkError("SDK.UNSUPPORTED_FORMAT", "The generation range and preceding context need a fixed key.");
   if (initial !== undefined && row(initial).state !== "unspecified") {
     const authored = row(initial);
-    if (authored.state !== "tonal" || authored.mode !== "major" ||
+    if (authored.state !== "tonal" || authored.mode !== mode ||
         row(authored.tonic).step !== tonic.step || row(authored.tonic).alter !== tonic.alter) {
       throw new SdkError("SDK.UNSUPPORTED_FORMAT", "The requested key conflicts with the Score key.");
     }
@@ -113,13 +121,17 @@ function validateKeyContext(root: Row, timeline: Row, tonic: Pitch, start: numbe
 
 async function readContext(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLength: number) {
   if (!request || typeof request.id !== "string" || request.id.length > 120 || !idPattern.test(request.id) ||
-      !tick(request.startTick) || !majorKeys.has(request.key)) {
-    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a request ID, start Tick and a supported major key.");
+      !tick(request.startTick) || typeof request.key !== "string") {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a request ID, start Tick and spelled tonic.");
   }
-  if (Object.keys(request).some(field => !["id", "startTick", "key", "protectedRanges", "ending"].includes(field))) {
+  if (Object.keys(request).some(field => !["id", "startTick", "key", "protectedRanges", "ending", "mode"].includes(field))) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Unexpected Harmony request field.");
   }
-  const { id, startTick, key, ending } = request;
+  const { id, startTick, key, ending, mode: suppliedMode } = request;
+  const mode = suppliedMode === undefined ? "major" : suppliedMode;
+  if ((mode !== "major" && mode !== "minor") || !harmonyModes[mode].keys.has(key)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a supported tonic in major or natural minor.");
+  }
   if (ending !== undefined && ending !== "tonic" && ending !== "dominant") {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a tonic or dominant Harmony ending.");
   }
@@ -155,7 +167,7 @@ async function readContext(source: Uint8Array, request: HarmonyGenerationRequest
       throw new SdkError("SDK.UNSUPPORTED_FORMAT", "The generation range intersects protected material.");
     }
   }
-  validateKeyContext(root, timeline, scalePitch(key, 1), startTick, endTick);
+  validateKeyContext(root, timeline, scalePitch(key, 1, harmonyModes[mode].scale), mode, startTick, endTick);
   const ids = new Set<string>();
   for (const value of row(root.harmony).chords as unknown[]) {
     const chord = row(value);
@@ -170,7 +182,7 @@ async function readContext(source: Uint8Array, request: HarmonyGenerationRequest
     }
   }
   const context = Object.freeze({ baseIdentity: await original.identify(), key, ppq, startTick, ticksPerBar,
-    ...(ending === undefined ? {} : { ending }) });
+    ...(ending === undefined ? {} : { ending }), ...(suppliedMode === undefined ? {} : { mode }) });
   return { id, original, bytes, root, context, ids };
 }
 
@@ -185,18 +197,22 @@ function candidateFrom(prepared: Awaited<ReturnType<typeof readContext>>, result
     throw new SdkError("SDK.INVALID_STRUCTURE", "Expected four numbered diatonic degrees.");
   }
   const { context } = prepared;
+  const scale = harmonyModes[context.mode ?? "major"].scale;
   if (context.ending !== undefined && degrees[3] !== (context.ending === "tonic" ? 1 : 5)) {
     throw new SdkError("SDK.INVALID_STRUCTURE", "The Harmony candidate does not end on the requested degree.");
   }
   const chords = degrees.map((degree, bar) => {
     const id = `${prepared.id}.chord.${bar + 1}`;
     if (prepared.ids.has(id)) throw new SdkError("SDK.INVALID_ARGUMENT", "A generated Chord ID already exists.");
-    const root = scalePitch(context.key, degree);
-    const minor = degree === 2 || degree === 3 || degree === 6;
-    const diminished = degree === 7;
+    const root = scalePitch(context.key, degree, scale);
+    const interval = (stepsAboveRoot: number) => {
+      const index = degree - 1 + stepsAboveRoot;
+      return scale[index % 7]! + 12 * Math.floor(index / 7) - scale[degree - 1]!;
+    };
+    const intervals = Object.freeze([0, interval(2), interval(4)]);
+    const suffix = intervals[2] === 6 ? "dim" : intervals[1] === 3 ? "m" : "";
     return Object.freeze({ id, start: context.startTick + bar * context.ticksPerBar, duration: context.ticksPerBar,
-      label: spelling(root) + (diminished ? "dim" : minor ? "m" : ""), root,
-      intervals: Object.freeze([0, minor || diminished ? 3 : 4, diminished ? 6 : 7]) });
+      label: spelling(root) + suffix, root, intervals });
   });
   return Object.freeze({ requestId: prepared.id, context,
     provider: Object.freeze({ engineId: result.engineId, engineVersion: result.engineVersion, degrees: Object.freeze(degrees) }),
@@ -227,6 +243,7 @@ export async function materializeHarmonyCandidate(source: Uint8Array, request: H
   if (candidate.requestId !== expected.requestId || context.key !== expected.context.key ||
       context.startTick !== expected.context.startTick || context.ppq !== expected.context.ppq ||
       context.ticksPerBar !== expected.context.ticksPerBar || context.ending !== expected.context.ending ||
+      context.mode !== expected.context.mode ||
       !Array.isArray(candidate.chords) || candidate.chords.length !== expected.chords.length ||
       expected.chords.some((chord, i) => {
         const actual = candidate.chords[i];

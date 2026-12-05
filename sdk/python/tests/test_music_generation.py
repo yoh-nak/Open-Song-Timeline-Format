@@ -21,7 +21,7 @@ CAP = 65536
 
 def request_for(config):
     value = config["request"]
-    options = {"ending": value["ending"]} if "ending" in value else {}
+    options = {field: value[field] for field in ("ending", "mode") if field in value}
     return HarmonyGenerationRequest(value["id"], value["startTick"], value["key"], **options)
 
 
@@ -156,6 +156,37 @@ class HarmonyGenerationTests(unittest.TestCase):
         self.assert_code("SDK.INVALID_STRUCTURE", materialize_harmony_candidate,
                          SOURCE, replace(request, ending=None), closed, CAP)
         self.assert_code("SDK.INVALID_ARGUMENT", generate_harmony, SOURCE, replace(request, ending="subdominant"), CAP)
+
+    def test_natural_minor_follows_the_authored_key_and_scale(self):
+        config = FIXTURE["minor"]
+        request = request_for(config)
+        core = json.loads(SOURCE)
+        tonic = {"step": "A", "alter": 0}
+        core["song"]["key"] = {"state": "tonal", "tonic": tonic, "mode": "minor"}
+        core["harmony"]["scales"].append({"id": "minor-song", "start": 0, "duration": 15360,
+                                          "tonic": tonic, "intervals": config["scale"]})
+        source = json.dumps(core).encode()
+        generated = generate_harmony(source, request, CAP)
+        profile = inspect_implementation_profile(describe_capabilities(), CAP)
+        claim = next(value for value in profile["claims"] if value["id"] == "offline-harmony-minor")
+        self.assertEqual(claim["actions"], ("generate",))
+        self.check_chords([chord.as_dict() for chord in generated.chords], config)
+        written = json.loads(materialize_harmony_candidate(source, request, generated, CAP).output.copy_bytes())
+        self.assertEqual(written["song"]["key"], core["song"]["key"])
+        self.assertEqual(written["harmony"]["scales"], core["harmony"]["scales"])
+        self.check_chords(written["harmony"]["chords"], config)
+
+        def provider(context):
+            self.assertEqual(context.mode, "minor")
+            return HarmonyProviderResult("org.example.harmony", "3", (1, 6, 7, 5))
+
+        supplied = generate_harmony(source, request, CAP, provider)
+        self.assertEqual([chord.label for chord in supplied.chords], ["Am", "F", "G", "Em"])
+        self.assert_code("SDK.UNSUPPORTED_FORMAT", generate_harmony, source, replace(request, mode="major"), CAP)
+        invalid = replace(generated, context=replace(generated.context, mode="major"))
+        self.assert_code("SDK.INVALID_STRUCTURE", materialize_harmony_candidate, source, request, invalid, CAP)
+        core["harmony"]["scales"][0]["intervals"] = [0, 2, 3, 5, 7, 8, 11]
+        self.assert_code("SDK.UNSUPPORTED_FORMAT", generate_harmony, json.dumps(core).encode(), request, CAP)
 
     def test_rejects_stale_conflicting_and_out_of_scope_edits(self):
         request = request_for(FIXTURE["offline"])

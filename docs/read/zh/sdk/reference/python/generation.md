@@ -73,7 +73,7 @@
 | [HarmonyCoreOutput](#harmonycoreoutput) | 检查生成前后的乐曲 | 获得原始字节、添加和声后的字节、检查结果及候选。 |
 | [HarmonyGeneratedChord](#harmonygeneratedchord) | 显示和弦名称与保存位置 | 读取 Core 格式的 ID、开始位置、时长、根音和音程。 |
 | [HarmonyGenerationContext](#harmonygenerationcontext) | 我想让生成器查看调性、小节起点和最后一个和弦的要求 | 收到只读的调性、PPQ、范围、原数据标识和指定的结尾。 |
-| [HarmonyGenerationRequest](#harmonygenerationrequest) | 我想指定调性、起点、保护范围和最后一个和弦的功能 | 请求大调的四小节和弦，并可指定以主和弦或属和弦结束。 |
+| [HarmonyGenerationRequest](#harmonygenerationrequest) | 我想指定调性、起点、保护范围和最后一个和弦的功能 | 请求大调或自然小调的四小节和弦，并可指定以主和弦或第五级和弦结束。 |
 | [HarmonyProvider](#harmonyprovider) | 在同一生成流程使用规则引擎或外部 Provider | 可替换从通用输入返回四个级数的函数。 |
 | [HarmonyProviderResult](#harmonyproviderresult) | 标识引擎和候选和弦级数 | 传入引擎 ID、版本和按小节排列的四个级数。 |
 | [initialize_draft_adoption](#initialize_draft_adoption) | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 |
@@ -915,7 +915,7 @@ generate_harmony(source: bytes, request: HarmonyGenerationRequest, max_byte_leng
 
 **返回值** `HarmonyCandidate`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L206) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.py#L18)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L217) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.py#L20)
 
 ## GenerationCancellationReply
 
@@ -1587,7 +1587,7 @@ HarmonyCandidate
 
 **使用的** [generate_harmony](generation.md#generate_harmony) · [materialize_harmony_candidate](generation.md#materialize_harmony_candidate)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L64)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L69)
 
 ## HarmonyCoreOutput
 
@@ -1614,7 +1614,7 @@ HarmonyCoreOutput
 
 **使用的** [materialize_harmony_candidate](generation.md#materialize_harmony_candidate)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L72)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L77)
 
 ## HarmonyGeneratedChord
 
@@ -1642,7 +1642,7 @@ HarmonyGeneratedChord
 | `intervals: tuple[int, ...]` | — |
 | `as_dict(self) -> dict[str, object]` | 将工作识别信息转换为与其他材料相匹配的词典。 使用既有 JSON 字段名返回 Core 和弦。 |
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L49)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L54)
 
 ## HarmonyGenerationContext
 
@@ -1668,8 +1668,9 @@ HarmonyGenerationContext
 | `start_tick: int` | — |
 | `ticks_per_bar: int` | — |
 | `ending: Literal['tonic', 'dominant'] \| None` | — |
+| `mode: Literal['major', 'minor'] \| None` | — |
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L29)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L33)
 
 ## HarmonyGenerationRequest
 
@@ -1677,7 +1678,7 @@ HarmonyGenerationContext
 
 **使用场景**　我想指定调性、起点、保护范围和最后一个和弦的功能。
 
-**可以获得什么**　请求大调的四小节和弦，并可指定以主和弦或属和弦结束。
+**可以获得什么**　请求大调或自然小调的四小节和弦，并可指定以主和弦或第五级和弦结束。
 
 **所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
 
@@ -1694,10 +1695,11 @@ HarmonyGenerationRequest
 | `key: str` | — |
 | `protected_ranges: tuple[tuple[int, int], ...]` | — |
 | `ending: Literal['tonic', 'dominant'] \| None` | — |
+| `mode: Literal['major', 'minor'] \| None` | — |
 
 **使用的** [generate_harmony](generation.md#generate_harmony) · [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) · [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L20)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L23)
 
 ## HarmonyProvider
 
@@ -1715,7 +1717,7 @@ HarmonyProvider = Callable[[HarmonyGenerationContext], HarmonyProviderResult]
 
 **使用的** [generate_harmony](generation.md#generate_harmony)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L45) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L50) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 ## HarmonyProviderResult
 
@@ -1739,7 +1741,7 @@ HarmonyProviderResult
 | `engine_version: str` | — |
 | `degrees: tuple[int, ...]` | — |
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L39)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L44)
 
 ## initialize_draft_adoption
 
@@ -2087,7 +2089,7 @@ materialize_harmony_candidate(source: bytes, request: HarmonyGenerationRequest, 
 
 **返回值** `HarmonyCoreOutput`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L216) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.py#L22)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L227) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.py#L24)
 
 ## MusicalSnapshotProjection
 

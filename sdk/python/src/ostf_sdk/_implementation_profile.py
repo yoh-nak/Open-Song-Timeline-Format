@@ -50,6 +50,8 @@ def describe_capabilities() -> bytes:
               "org.ostf.sdk.offline-harmony.v1", "Four one-bar diatonic Chords from an empty source range in fixed 4/4 and a specified major key. Returns a detached Core candidate."),
         claim("offline-harmony-ending", "generative", "generate", "OSTF", ["6.0.0"],
               "org.ostf.sdk.offline-harmony-ending.v1", "Four-bar fixed-major Harmony with an explicit tonic or dominant final degree. The same ending is checked for a caller's provider."),
+        claim("offline-harmony-minor", "generative", "generate", "OSTF", ["6.0.0"],
+              "org.ostf.sdk.offline-harmony-minor.v1", "Four-bar diatonic Harmony in a natural-minor key. A dominant ending uses minor degree v."),
         claim("expression-source", "expression", "read", "OSTF-Musical-Expression", ["1.0.0","1.1.0"],
               "org.ostf.sdk.source-lane.v1", "One inline basic 1.0.0 dimension on the Score clock. Step or linear curves, with a caller-supplied point budget."),
         claim("expression-velocity", "expression", "render", "OSTF-Musical-Expression", ["1.0.0","1.1.0"],

@@ -46,6 +46,8 @@ The approved first SDK slice implements offline four-bar Harmony on standalone C
 
 The `offline-harmony-ending` offer covers an explicit tonic or dominant final chord in the four-bar scope. Both SDKs pass the requested ending to a custom Provider and verify the final degree before accepting a candidate and before preparing output.
 
+The `offline-harmony-minor` offer covers a spelled tonic in natural minor. The SDK derives diatonic chord intervals and checks the requested mode against the authored Key and intersecting Harmony Scale. The fifth-degree chord is minor under this offer.
+
 The independently installable C++ Portable DSP library also provides a linked compressor for Float32 buffers. It keeps the detector envelope across blocks and publishes the output only after a complete block succeeds. [C++ Portable DSP](../sdk/portable-dsp/README.md#stereo-compression)
 
 The optional local PCM16 MCP server exposes the installed standalone compressor and returns the new WAV name and processing metadata. Windows stdio verification matched the complete output of the direct CLI across different block sizes and verified that older libraries omit the operation. [Local PCM16 compressor tool](../sdk/portable-dsp/README.md#compress-wav-over-mcp)

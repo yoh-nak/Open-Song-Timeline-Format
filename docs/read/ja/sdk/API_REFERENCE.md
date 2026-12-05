@@ -54,7 +54,7 @@ Submitを試みたもののローカルに受理の記録がない場合、任�
 
 ## オフラインで4小節のコード進行を作る
 
-`generateHarmony` または `generate_harmony` に単体Core 6.0.0のバイト列、120文字以内の依頼ID、小節先頭のSource Tick、音名を明示したメジャーキー、バイト上限を渡します。保護範囲は最大128件指定できます。固定4/4で、CメジャーならC、F、G、Cを提案します。HarmonyProviderを指定する場合は、元バイトの識別と調・PPQ・範囲を読み取り、生成器のID・版と4つの度数を返します。
+`generateHarmony` または `generate_harmony` に単体Core 6.0.0のバイト列、120文字以内の依頼ID、小節先頭のSource Tick、音名を明示した主音、バイト上限を渡します。保護範囲は最大128件指定できます。固定4/4で、CメジャーならC、F、G、Cを提案します。HarmonyProviderを指定する場合は、元バイトの識別と調・PPQ・範囲を読み取り、生成器のID・版と4つの度数を返します。
 
 `materializeHarmonyCandidate` または `materialize_harmony_candidate` は元バイトと権限のある依頼を照合し、`harmony.chords` を追加した確認用Core、原本、読込結果、照合済み候補を返します。保護範囲、既存コードとの重なり、非対応の調や拍子、重複ID、古い元バイト、依存関係のレビューが必要な `generation` や `extensions` は拒否します。保存は呼び出し側で行います。例では `packageScore` または `package_score` で新しいOSTFPを作り、開き直します。
 
@@ -70,6 +70,8 @@ Submitを試みたもののローカルに受理の記録がない場合、任�
 | `ending: "dominant"` | C · Am · Dm · G | 次のフレーズにつなぐ |
 
 いずれかの実行例に `--dominant-ending` を付けると、属和音で終わるコード名とSource Tickが表示されます。
+
+自然短音階で生成するには `mode: "minor"` を指定します。Aマイナーでは、主和音で終えるとAm・Dm・Em・Am、第5度の和音で終えるとAm・F・Bdim・Emです。第5度も自然短音階の音から組み立てます。CoreにKeyがあれば主音とモードを確認し、指定範囲と重なるHarmony Scaleも照合します。和声短音階のScaleと重なる場合は別の生成器が必要です。実行例は `--minor` を付けるとAマイナーになり、`--dominant-ending` も併用できます。
 
 確認済みの候補を既存OSTFP 2.0（Core 6.0）に適用するには、`materializeOstfpHarmonyCandidate` または `materialize_ostfp_harmony_candidate` に元のZIPとそのSHA-256・バイト長、依頼、候補、処理上限を渡します。SDKはZIPとCoreそれぞれの同一性を照合します。対応するProduction SessionのCore参照と、ManifestのCore・制作文書のハッシュを更新します。紐付いた添付素材のバイト列は保持します。古い入力は `SDK.STALE_ARTIFACT`、使用中のAudio Modelなど別途レビューが必要な文書を含む場合は `SDK.UNSUPPORTED_FORMAT` を返します。ホストは戻り値の `ByteSequence` を確認してから保存できます。
 

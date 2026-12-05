@@ -54,7 +54,7 @@
 
 ## 离线生成四小节和声
 
-`generateHarmony` 或 `generate_harmony` 接收独立 Core 6.0.0 字节、最长 120 字符的 ID、小节边界的 Source Tick、明确拼写的大调及字节上限。可指定最多 128 个保护范围。固定 4/4，C 大调示例生成 C、F、G、C。可选 HarmonyProvider 读取上下文，返回四个调内级数和引擎标识。
+`generateHarmony` 或 `generate_harmony` 接收独立 Core 6.0.0 字节、最长 120 字符的 ID、小节边界的 Source Tick、明确拼写的主音及字节上限。可指定最多 128 个保护范围。固定 4/4，C 大调示例生成 C、F、G、C。可选 HarmonyProvider 读取上下文，返回四个调内级数和引擎标识。
 
 `materializeHarmonyCandidate` 或 `materialize_harmony_candidate` 核对同一原始字节及授权请求，只扩展 `harmony.chords` 并返回供审核的新 Core。已有和弦或保护范围重叠、调或拍号不兼容、ID 冲突、过时基准及未经审查的依赖会被拒绝。由应用保存。示例将结果封装为新的 OSTFP 并重新打开。
 
@@ -70,6 +70,8 @@
 | `ending: "dominant"` | C · Am · Dm · G | 衔接下一乐句 |
 
 在任一示例中加入 `--dominant-ending`，即可显示属和弦结尾的和弦与 Source Tick 位置。
+
+指定 `mode: "minor"` 即可使用自然小调。A 小调以主和弦结尾时生成 Am–Dm–Em–Am，以第五级和弦结尾时生成 Am–F–Bdim–Em。SDK 会核对 Core 中已写入的主音和调式，并检查与生成范围相交的 Harmony Scale。与和声小调音阶相交时需使用其他生成器。运行示例时加入 `--minor`，也可同时加入 `--dominant-ending`。
 
 要将已审核的候选应用于采用 Core 6.0 的现有 OSTFP 2.0，请向 `materializeOstfpHarmonyCandidate` 或 `materialize_ostfp_harmony_candidate` 传入原 ZIP 及其 SHA-256 和字节数，以及请求、候选和处理限制。SDK 同时核对 ZIP 和 Core 的身份，更新兼容制作会话中的 Core 引用，以及清单中 Core 和制作文档的哈希。已绑定的附件保留原始字节。过期输入返回 `SDK.STALE_ARTIFACT`。使用中的 Audio Model 或其他需要单独审核的文档会返回 `SDK.UNSUPPORTED_FORMAT`。宿主可以审核返回的 `ByteSequence` 后再保存。
 

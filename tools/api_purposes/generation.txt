@@ -11,7 +11,7 @@ verifyDraftGenerationNoteScope verifyDraftGenerationPackageScope | generation | 
 generateHarmony | generation core | 空いている4小節にオフラインでコード進行を提案したい | 明示したメジャーキーで4つの和音候補を得る。指定したProviderの候補も同じCore表現になる。
 materializeHarmonyCandidate | generation core | コード候補を元のスコアと照合し、確認用のCoreを作りたい | 対象範囲・候補・元バイトを検証し、コード配列だけを拡張した別のCoreを受け取る。
 materializeOstfpHarmonyCandidate | generation core project | 既存プロジェクトにコード候補を反映した別のOSTFPを作りたい | OSTFPとCore両方の同一性を照合し、対応する制作文書の参照とManifestのハッシュを更新したバイト列を受け取る。
-HarmonyGenerationRequest | generation core | 生成する調、開始位置、保護区間と最後のコードの機能を指定したい | メジャーキーで4小節の候補を依頼する。最後は主和音か属和音に指定できる。
+HarmonyGenerationRequest | generation core | 生成する調、開始位置、保護区間と最後のコードの機能を指定したい | 長調または自然短音階で4小節の候補を依頼する。最後を主和音か第5度の和音に指定できる。
 HarmonyGenerationContext | generation core | Providerが依頼された調と小節位置、最後のコードの指定を確認したい | 読み取り専用の調・PPQ・範囲、元バイトの識別、指定された終止先が渡る。
 HarmonyProvider | generation | 音楽理論エンジンや外部プロバイダーを同じ生成処理で使いたい | 共通の入力から4小節の度数候補を返す関数を差し替えられる。
 HarmonyProviderResult | generation | 候補を作ったエンジンとコードの度数を示したい | エンジンID・版・小節順の4つの度数を渡す。

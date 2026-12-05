@@ -28,5 +28,14 @@
     "intervals": [[0,4,7],[0,3,7],[0,3,7],[0,4,7]],
     "starts": [0,3840,7680,11520],
     "duration": 3840
+  },
+  "minor": {
+    "request": {"id": "minor", "startTick": 0, "key": "A", "ending": "dominant", "mode": "minor"},
+    "labels": ["Am", "F", "Bdim", "Em"],
+    "roots": [{"step":"A","alter":0},{"step":"F","alter":0},{"step":"B","alter":0},{"step":"E","alter":0}],
+    "intervals": [[0,3,7],[0,4,7],[0,3,6],[0,3,7]],
+    "starts": [0,3840,7680,11520],
+    "duration": 3840,
+    "scale": [0,2,3,5,7,8,10]
   }
 }

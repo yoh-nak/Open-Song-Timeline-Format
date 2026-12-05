@@ -8705,5 +8705,6 @@
   "Providerが依頼された調と小節位置、最後のコードの指定を確認したい": "I want the provider to read the requested key, bar position and final chord",
   "Providerが依頼された調と小節位置、最後のコードの指定を確認したい。": "I want the provider to read the requested key, bar position and final chord.",
   "読み取り専用の調・PPQ・範囲、元バイトの識別、指定された終止先が渡る。": "Receive the read-only key, PPQ, range, source identity and requested ending.",
-  "最後の度数を指定できます。主和音はI、属和音はVです。": "Optional final chord degree. Tonic is I and dominant is V."
+  "最後の度数を指定できます。主和音はI、属和音はVです。": "Optional final chord degree. Tonic is I and dominant is V.",
+  "長調または自然短音階で4小節の候補を依頼する。最後を主和音か第5度の和音に指定できる。": "Request four bars in major or natural minor, with a tonic or fifth-degree ending if desired."
 }
