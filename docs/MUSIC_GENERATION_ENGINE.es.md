@@ -108,7 +108,7 @@ flowchart LR
 ```sh
 python examples/sdk/preview-generated-harmony.py cadence.json
 python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py \
-  /path/to/libportable_dsp_c.so cadence.json cadence.wav --voice-pool 3 65536 --block-frames 4096
+  /path/to/libportable_dsp_c.so cadence.json cadence.wav --voice-pool 3 4096 --block-frames 4096
 ```
 
 La prueba en Windows usó 120 BPM, PPQ 960 y 48 kHz. C, F, G y C empiezan en los cuadros 0, 96 000, 192 000 y 288 000. Cada acorde reserva 2 400 cuadros para la liberación. El WAV estéreo de ocho segundos coincidió byte a byte con bloques de 257 y 4 096 cuadros.

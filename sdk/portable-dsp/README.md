@@ -437,6 +437,8 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
   examples/c-api/sine_chord_program.json chord.wav --voice-pool 3 4096
 ```
 
+Native event storage is sized for the block with the most note events. The program still observes the total JSON event limit. A smaller `--block-frames` value can fit a sparse program into the same voice-pool memory budget. Events at the same frame stay together.
+
 <a name="render-sine-delay-send-wav"></a>
 
 #### Write the voice and its delayed send to WAV

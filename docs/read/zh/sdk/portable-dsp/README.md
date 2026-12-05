@@ -455,6 +455,8 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
   examples/c-api/sine_chord_program.json chord.wav --voice-pool 3 4096
 ```
 
+原生事件内存按音符事件最多的块分配，JSON 程序仍有事件总数上限。对于时间上分散的事件，减小 `--block-frames` 可能有助于在同一内存预算内完成处理。同一帧上的事件始终留在同一个块中。
+
 <a name="render-sine-delay-send-wav"></a>
 
 #### 将音源和延迟发送写入同一个 WAV

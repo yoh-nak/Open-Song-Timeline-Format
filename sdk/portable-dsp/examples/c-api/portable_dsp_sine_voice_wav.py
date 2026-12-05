@@ -5,6 +5,7 @@ import argparse
 from array import array
 from contextlib import ExitStack
 from functools import partial
+from itertools import groupby
 import json
 from pathlib import Path
 import sys
@@ -174,11 +175,15 @@ def _render_sine_wav(library_path, destination, program, block_frames, prepare_s
     attack = _integer(program["attackFrames"], 0, MAX_RAMP_FRAMES, "Attack")
     release = _integer(program["releaseFrames"], 0, MAX_RAMP_FRAMES, "Release")
     events = _read_events(program["events"], frames, rate)
+    event_capacity = max(
+        (sum(1 for _ in block) for _, block in groupby(events, key=lambda event: event.frame_offset // block_frames)),
+        default=0,
+    )
     stream = {"sample_rate_hz": rate, "max_block_frames": block_frames, "channels": channels}
     with ExitStack() as stack:
         output = stack.enter_context(new_pcm16_wav(destination, channels=channels, rate=rate, frames=frames))
         voice = stack.enter_context(prepare_voice(library_path, **stream, attack_frames=attack,
-                                                  release_frames=release, max_events=len(events)))
+                                                  release_frames=release, max_events=event_capacity))
         send = stack.enter_context(prepare_send(**stream)) if prepare_send is not None else None
         event_index = 0
         for start in range(0, frames, block_frames):

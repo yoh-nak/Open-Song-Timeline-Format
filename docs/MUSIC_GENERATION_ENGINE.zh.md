@@ -108,7 +108,7 @@ flowchart LR
 ```sh
 python examples/sdk/preview-generated-harmony.py cadence.json
 python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py \
-  /path/to/libportable_dsp_c.so cadence.json cadence.wav --voice-pool 3 65536 --block-frames 4096
+  /path/to/libportable_dsp_c.so cadence.json cadence.wav --voice-pool 3 4096 --block-frames 4096
 ```
 
 Windows 测试采用 120 BPM、PPQ 960 和 48 kHz。C、F、G、C 分别从第 0、96,000、192,000、288,000 帧开始，各留出 2,400 帧用于释放。使用 257 帧和 4,096 帧的处理块生成的八秒立体声 WAV 逐字节一致。

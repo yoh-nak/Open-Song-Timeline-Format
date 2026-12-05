@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAV合成のイベント領域をブロック単位で確保する
+
+developのdd5d55d7から、独立Portable DSPのWAVレンダラーが発音イベントの最も多いブロックに合わせてネイティブ領域を確保するようにした。Windowsで、分散した1,024イベントが4,096バイトでは旧実装で拒否されることを再現した。修正後は16と64フレームの処理単位で期待どおりのPCMが一致し、同じイベントを1ブロックに詰めると出力を作らず拒否した。WAVテスト8件とローカルMCPの回帰試験が通過した。2種類の試聴WAVも4,096バイトで以前と同じSHA-256になった。他のOSと実DAWは未検証。正式リリースは保留。 [独立DSPのWAV合成手順](read/ja/sdk/portable-dsp/README.md#render-sine-voice-pool-wav)
+
+次は各OSのCIでインストール済みPortable DSPから同じWAV試験が実行されているかを調べ、未設定の箇所を補う。
+
 ## 終止形と調を選んでPortable DSPで試聴する
 
 developの9438ecedから、試聴サンプルに `--ending` と `--mode` を追加した。Windowsの試聴テスト3件が通過し、独立Portable DSPのC ABIでC・Am・F・CとAm・F・Dm・Amをそれぞれ48 kHz、8秒のステレオPCM16 WAVにした。各WAVは257と4,096フレーム処理で全バイト一致し、全小節末で無音を確認した。既定のC・F・G・Cも以前と同じSHA-256だった。旧手順の4,096バイト制限ではこの環境のプール初期化が失敗したため、動作確認した65,536バイトに手順を更新した。他のOSと実DAWは未検証。正式リリースは保留。 [試聴の再現手順](MUSIC_GENERATION_ENGINE.ja.md#audition-generated-harmony)

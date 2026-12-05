@@ -143,6 +143,28 @@ class SineProgramTests(unittest.TestCase):
         self.assertFalse(failing.exists())
         self.assertEqual(len(list(self.directory.iterdir())), 3)
 
+    def test_pool_budgets_events_by_block_for_a_sparse_program(self):
+        events = []
+        for note_id in range(512):
+            start = 32 * note_id
+            events.extend((
+                {"frame": start, "kind": "note-on", "noteId": note_id, "frequencyHz": 12000, "linearGain": .25},
+                {"frame": start + 16, "kind": "note-off", "noteId": note_id},
+            ))
+        frames = 32 * 512
+        program = example() | {"channels": 1, "frames": frames, "attackFrames": 0, "releaseFrames": 0, "events": events}
+        settings = {"max_voices": 1, "max_storage_bytes": 4096}
+        expected_note = (0, 8192, 0, -8192) * 4 + (0,) * 16
+        for width in (16, 64):
+            output = self.directory / f"sparse-{width}.wav"
+            result = render_sine_voice_pool_wav(library, output, program=program, block_frames=width, **settings)
+            self.assertEqual(result["eventCount"], 1024)
+            self.assertEqual(self.samples(output, 1, frames), expected_note * 512)
+        too_dense = self.directory / "dense.wav"
+        with self.assertRaises(ValueError):
+            render_sine_voice_pool_wav(library, too_dense, program=program, block_frames=frames, **settings)
+        self.assertFalse(too_dense.exists())
+
     def test_cli_descriptor_duplicate_keys_and_output_report(self):
         tool = Path(__file__).with_name("portable_dsp_sine_voice_wav.py")
         invocation = [sys.executable, "-B", tool]

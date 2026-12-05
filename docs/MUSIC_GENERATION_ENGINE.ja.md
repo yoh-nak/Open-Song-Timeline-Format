@@ -122,7 +122,7 @@ flowchart LR
 ```sh
 python examples/sdk/preview-generated-harmony.py cadence.json
 python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py \
-  /path/to/libportable_dsp_c.so cadence.json cadence.wav --voice-pool 3 65536 --block-frames 4096
+  /path/to/libportable_dsp_c.so cadence.json cadence.wav --voice-pool 3 4096 --block-frames 4096
 ```
 
 Windowsの試験では120 BPM、PPQ 960、48 kHzで、C・F・G・Cがフレーム0・96,000・192,000・288,000に始まりました。各コードの終わりには2,400フレームのリリースを確保しています。8秒のステレオWAVは処理単位を257と4,096に変えても全バイトが一致しました。

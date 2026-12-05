@@ -455,6 +455,8 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
   examples/c-api/sine_chord_program.json chord.wav --voice-pool 3 4096
 ```
 
+ネイティブのイベント領域は、ノートイベントが最も多いブロックに合わせて確保します。JSON全体のイベント数にも上限があります。時間的に分散したイベントは `--block-frames` を小さくすると、同じメモリ上限で処理できる場合があります。同一フレームのイベントは同じブロックに入ります。
+
 <a name="render-sine-delay-send-wav"></a>
 
 #### 直接音とディレイの戻りを一つのWAVにする

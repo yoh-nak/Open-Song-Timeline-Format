@@ -114,7 +114,7 @@ flowchart LR
 ```sh
 python examples/sdk/preview-generated-harmony.py cadence.json
 python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py \
-  /path/to/libportable_dsp_c.so cadence.json cadence.wav --voice-pool 3 65536 --block-frames 4096
+  /path/to/libportable_dsp_c.so cadence.json cadence.wav --voice-pool 3 4096 --block-frames 4096
 ```
 
 The Windows run used 120 BPM, PPQ 960 and 48 kHz. C, F, G and C start at frames 0, 96000, 192000 and 288000. Each chord leaves 2400 frames for release. The eight-second stereo WAV matched byte for byte at processing blocks of 257 and 4096 frames.
