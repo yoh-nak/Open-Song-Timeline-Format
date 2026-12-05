@@ -355,6 +355,25 @@ with Compressor("./c-abi-install/lib/libportable_dsp_c.so",
 
 [Python 客户端](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_compressor.py) · [C API 与设置](#c-abi-compressor)
 
+<a name="python-sample-peak-limiter"></a>
+
+#### 从独立 Python 程序限制采样峰值
+
+加载已安装的 Portable DSP C 库，传入可写的交错 Float32 样本。各块使用同一实例可保留释放状态，退出上下文时关闭句柄。
+
+```python
+from array import array
+from portable_dsp_sample_peak_limiter import SamplePeakLimiter
+
+with SamplePeakLimiter("./c-abi-install/lib/libportable_dsp_c.so",
+                       sample_rate_hz=48000, max_block_frames=2, channels=2, release_frames=2) as limiter:
+    stereo = array("f", [2, -4, 0.25, -0.5])
+    limiter.process(stereo)
+    print(list(stereo))
+```
+
+第一对立体声样本变为 (0.5, −1)，第二对约为 (0.136276, −0.272551)。设置或布局错误引发 `ValueError`，缓冲区不兼容引发 `TypeError`，非有限输入引发 `ArithmeticError` 并保留缓冲区和增益。旧 ABI 1 库缺少限制器符号时，加载会引发 `RuntimeError`。 [Python 示例](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter.py) · [SamplePeakLimiter](#sample-peak-limiter)
+
 <a name="compress-pcm16-wav"></a>
 
 <a id="write-a-compressed-pcm16-wav"></a>

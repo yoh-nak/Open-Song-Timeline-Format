@@ -355,6 +355,25 @@ El primer par pasa a (2, −1). El segundo pasa a aproximadamente (0.3535534, �
 
 [Cliente en Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_compressor.py) · [API de C y ajustes](#c-abi-compressor)
 
+<a name="python-sample-peak-limiter"></a>
+
+#### Limitar picos de muestra desde Python independiente
+
+Carga la biblioteca C de Portable DSP instalada y pasa muestras Float32 intercaladas y editables. Mantén la misma instancia entre bloques para conservar la recuperación y ciérrala con el gestor de contexto.
+
+```python
+from array import array
+from portable_dsp_sample_peak_limiter import SamplePeakLimiter
+
+with SamplePeakLimiter("./c-abi-install/lib/libportable_dsp_c.so",
+                       sample_rate_hz=48000, max_block_frames=2, channels=2, release_frames=2) as limiter:
+    stereo = array("f", [2, -4, 0.25, -0.5])
+    limiter.process(stereo)
+    print(list(stereo))
+```
+
+El primer par estéreo pasa a (0.5, −1). El segundo pasa aproximadamente a (0.136276, −0.272551). Un ajuste o una disposición inválida produce `ValueError`, un búfer incompatible produce `TypeError` y una entrada no finita produce `ArithmeticError` y conserva el bloque y la ganancia. Una biblioteca ABI 1 sin los símbolos del limitador produce `RuntimeError`. [Ejemplo Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter.py) · [SamplePeakLimiter](#sample-peak-limiter)
+
 <a name="compress-pcm16-wav"></a>
 
 <a id="write-a-compressed-pcm16-wav"></a>

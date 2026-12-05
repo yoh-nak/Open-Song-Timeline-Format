@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Pythonから独立リミッターを呼び出す
+
+developの25f56fd8から、Pythonの標準ライブラリでインストール済みC ABIのリミッターを呼ぶ例を追加した。Windowsで4件が通過。ブロックを分けても出力が一致し、後半に無限大があるブロックはバッファーとゲインを保持した。リセット、閉じたハンドル、旧ABI 1の公開関数不足も照合した。既存コンプレッサー5件と4言語ガイドのPythonコードも通過。次はPCM16 WAVに適用し、整数化後も設定した上限を守ることを確認する。正式リリースは保留。 [Pythonコードとエラーの扱い](read/ja/sdk/portable-dsp/README.md#python-sample-peak-limiter)
+
 ## 独立リミッターをC ABIから使う
 
 developのec5a2286から、独立リミッターを呼ぶ4関数をオプションのC ABIバージョン1に追加した。Windowsでネイティブ・Cの10件とインストール済みDLLを使うCプロジェクトの1件が通過。既存の22公開関数に新しい4関数が加わったこと、無効な設定で出力ポインターが保持されること、数値異常時に音声と減衰の状態が保たれることを照合した。4言語ガイドのCコードは0.5と−1を出力した。 [C ABIの実行例](read/ja/sdk/portable-dsp/README.md#c-abi-sample-peak-limiter)

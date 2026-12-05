@@ -342,6 +342,25 @@ The first pair becomes (2, −1). The second becomes approximately (0.3535534, �
 
 [Python client](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_compressor.py) · [C API and settings](#c-abi-compressor)
 
+<a name="python-sample-peak-limiter"></a>
+
+#### Limit sample peaks from standalone Python
+
+Load the installed Portable DSP C library and pass writable interleaved Float32 samples. Keep the same limiter across blocks to preserve release and use the context manager to close it.
+
+```python
+from array import array
+from portable_dsp_sample_peak_limiter import SamplePeakLimiter
+
+with SamplePeakLimiter("./c-abi-install/lib/libportable_dsp_c.so",
+                       sample_rate_hz=48000, max_block_frames=2, channels=2, release_frames=2) as limiter:
+    stereo = array("f", [2, -4, 0.25, -0.5])
+    limiter.process(stereo)
+    print(list(stereo))
+```
+
+The first stereo pair becomes (0.5, −1). The second becomes approximately (0.136276, −0.272551). A layout or setting error raises `ValueError`, an incompatible buffer raises `TypeError`, and non-finite input raises `ArithmeticError` while preserving the block and gain. The loader raises `RuntimeError` if the ABI version 1 library lacks limiter symbols. [Python example](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter.py) · [SamplePeakLimiter](#sample-peak-limiter)
+
 <a name="compress-pcm16-wav"></a>
 
 #### Write a compressed PCM16 WAV

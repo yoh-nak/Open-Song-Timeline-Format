@@ -355,6 +355,25 @@ with Compressor("./c-abi-install/lib/libportable_dsp_c.so",
 
 [Pythonクライアント](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_compressor.py) · [C APIと設定](#c-abi-compressor)
 
+<a name="python-sample-peak-limiter"></a>
+
+#### 独立したPythonプログラムでサンプルピークを制限する
+
+インストール済みのPortable DSP Cライブラリを読み込み、書き込み可能なFloat32のインターリーブ配列を渡します。複数ブロックで同じリミッターを使うとリリースの状態が続きます。コンテキストを出るとハンドルが解放されます。
+
+```python
+from array import array
+from portable_dsp_sample_peak_limiter import SamplePeakLimiter
+
+with SamplePeakLimiter("./c-abi-install/lib/libportable_dsp_c.so",
+                       sample_rate_hz=48000, max_block_frames=2, channels=2, release_frames=2) as limiter:
+    stereo = array("f", [2, -4, 0.25, -0.5])
+    limiter.process(stereo)
+    print(list(stereo))
+```
+
+最初の左右サンプルは (0.5, −1)、次は約 (0.136276, −0.272551) になります。設定や配置の不正は `ValueError`、配列形式の不一致は `TypeError` です。有限でない入力は `ArithmeticError` となり、ブロックとゲインを保持します。以前のABIバージョン1のライブラリにリミッターが含まれていない場合、読み込み時に `RuntimeError` を返します。 [Pythonの実行例](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter.py) · [SamplePeakLimiter](#sample-peak-limiter)
+
 <a name="compress-pcm16-wav"></a>
 
 <a id="write-a-compressed-pcm16-wav"></a>
