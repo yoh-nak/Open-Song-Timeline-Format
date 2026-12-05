@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 from time import monotonic, sleep
 from unittest.mock import patch
 
+from block_automation_host import LINEAR_RAMP, OfflineStepOffer
 from check_au_parameter_tree import BINDINGS, LEAD, SOURCE_PCM, running_instances
 from check_native_parameter import make_typed_request
 from check_parameter_mcp import exchange, receive, send
@@ -44,9 +45,23 @@ async def serve(probe, directory, *, reopen=False):
         project_id = "auv3-mcp-reopened" if reopen else "auv3-mcp"
         session, sync = open_saved_plugin_session(project_id, natives, store, capture_views,
                                                  lambda _: True, lambda *_: True, bindings=BINDINGS)
+
+        def unexpected_render(*_):
+            raise AssertionError("MCP timing discovery invoked the renderer")
+
+        timed_offer = OfflineStepOffer(
+            {"id": "auv3-mcp-block", "frameCount": 512, "linearParameterIds": [LEAD]},
+            lambda: session.catalog("mix"), lambda key: key == LEAD, unexpected_render,
+            operation=LINEAR_RAMP, sample_rate=48000,
+        )
+
+        def find_offer(key):
+            return timed_offer if key == "mix" else None
+
         client = ReferenceParameterClient(
             session, lambda key: reopen or key != "mix" or not (directory / "revoke-mix").exists(),
             lambda *_: True, lambda *_: True,
+            find_timed_offer=None if reopen else find_offer,
         )
         replace = store.replace
         cancellation = None
@@ -65,6 +80,7 @@ async def serve(probe, directory, *, reopen=False):
             def pause_after_commit(key, expected, data, operation):
                 result = replace(key, expected, data, operation)
                 if key == PROJECT:
+                    timed_offer.expire()
                     assert result.state == "saved" and result.revision in {"2", "3"}
                     (directory / f"saved-{result.revision}").touch()
                     deadline = monotonic() + 12
@@ -118,12 +134,17 @@ async def exercise(process, directory):
     call, cancel_after_save = await open_client(process)
     database = directory / "project.sqlite"
 
+    offer = (await call("read_timed_offer", instanceId="mix"))["offer"]
+    assert offer["block"] == {"id": "auv3-mcp-block", "frameCount": 512, "sampleRate": 48000}
+    assert offer["operation"] == LINEAR_RAMP and offer["parameterIds"] == [LEAD]
+    assert await call("read_timed_offer", instanceId="copy") == {"offer": None}
     catalog = (await call("read_catalog", instanceId="mix"))["catalog"]
     lead, = [row for row in catalog["parameters"] if row["id"] == LEAD]
     proposal = make_typed_request({**catalog, "parameters": [lead]}, 25).decode()
     original = read_checkpoint(database, 1)
     apply = {"instanceId": "mix", "requestId": "apply-au", "proposal": proposal}
     committed = await cancel_after_save(directory, 2, "apply_change", **apply)
+    assert await call("read_timed_offer", instanceId="mix") == {"offer": None}
     states = read_bound_states(original, BINDINGS)
     changed = read_bound_states(committed, BINDINGS)
     assert changed["mix"] != states["mix"] and changed["copy"] == states["copy"]
@@ -177,6 +198,7 @@ async def check(probe):
             assert await call("apply_change", **apply) == {"status": "wrong-target"}
             assert await call("undo_change", **{**undo, "projectRevision": catalog["projectRevision"]}) == {"status": "no-undo"}
         assert read_checkpoint(Path(root) / "project.sqlite", 3) == original
+    print("AUv3 MCP stdio: discovered the scoped offline ramp and hid it after the host expired its block.")
     print("AUv3 MCP stdio: recovered committed Apply and Undo after cancelling both responses; exact OSTFP and PCM verified.")
     print("AUv3 MCP stdio: revoked device denied prior receipts; a fresh process exposed no prior receipts or Undo.")
 

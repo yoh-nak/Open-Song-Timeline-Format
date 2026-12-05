@@ -173,6 +173,8 @@ A second tempo-change fixture starts both ramps in the same block, at absolute f
 
 The AUv3 example offers linear gain separately from step changes. The host grants the parameter for one offline block, checks the requested start, duration and target, and renders only after confirmation. The example compares both continuous and tempo-split ramps with the saved OSTFP curve.
 
+A host-configured connection can call read-timed-offer over the local pipe or ostf_read_timed_offer over MCP. For example, an authorized client can discover that lead gain allows two linear ramp points in a 512-frame block at 48000 Hz. The host returns a null offer after expiration. Run the timing discovery checks in test_timed_offer.py. The AUv3 MCP replay checks the same discovery against a separately launched process.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

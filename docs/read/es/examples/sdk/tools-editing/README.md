@@ -177,6 +177,8 @@ Otra prueba con cambio de tempo inicia las dos rampas dentro del mismo bloque, e
 
 El ejemplo AUv3 ofrece rampas lineales de ganancia por separado de los saltos. El host autoriza el parámetro para un bloque fuera de línea, comprueba el inicio, la duración y el valor de llegada, y renderiza tras la confirmación. El ejemplo compara las rampas continuas y las divididas por un cambio de tempo con la curva guardada en el OSTFP.
 
+Una conexión habilitada por el host puede llamar a read-timed-offer por el canal local o a ostf_read_timed_offer por MCP. Por ejemplo, un cliente autorizado puede descubrir que la ganancia principal admite dos puntos de rampa lineal en un bloque de 512 cuadros a 48000 Hz. El host devuelve una oferta nula al caducar el bloque. Las comprobaciones están en test_timed_offer.py. La prueba MCP de AUv3 hace la misma consulta desde otro proceso.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

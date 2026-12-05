@@ -1,6 +1,6 @@
 """One-shot offline render offer on the reference host's serialized owner thread."""
 
-from ostf_sdk import SdkError, check_draft_tool_parameter_proposal, parse_draft_tool_proposal_request
+from ostf_sdk import MAX_SAFE_INTEGER, SdkError, check_draft_tool_parameter_proposal, parse_draft_tool_proposal_request
 
 
 AUTOMATION = "automate-typed-plugin-parameter"
@@ -11,13 +11,49 @@ TARGET = "plugin-parameter"
 class OfflineStepOffer:
     """Authorize one scoped offline step or ramp render without saving an edit."""
 
-    def __init__(self, block, read_catalog, allows_step, render_steps, *, max_points=1, operation=AUTOMATION):
+    def __init__(self, block, read_catalog, allows_step, render_steps, *, max_points=1, operation=AUTOMATION,
+                 sample_rate=None):
         self._block = block.copy()
+        if "linearParameterIds" in block:
+            self._block["linearParameterIds"] = list(block["linearParameterIds"])
         self._read_catalog = read_catalog
         self._allows_step = allows_step
         self._render_steps = render_steps
         self._max_points = max_points
         self._operation = operation
+        self._sample_rate = sample_rate
+
+    def expire(self):
+        """Withdraw the offer when the host advances or abandons the block."""
+        self._block = None
+
+    def describe(self, project_id, instance_id, allows_parameter):
+        """Describe only parameters eligible for this caller on the current block."""
+        block = self._block
+        if block is None or type(self._sample_rate) is not int or not 0 < self._sample_rate <= MAX_SAFE_INTEGER:
+            return None
+        catalog = self.catalog()
+        if (block is not self._block or catalog is None or catalog["projectId"] != project_id
+                or catalog["instanceId"] != instance_id):
+            return None
+        linear = self._operation == LINEAR_RAMP
+        parameter_ids = [
+            item["id"] for item in catalog["parameters"]
+            if item["access"]["read"] and item["access"]["automate"]
+            and allows_parameter("read", item["id"]) and allows_parameter("automate", item["id"])
+            and (not linear or (item["type"] == "number" and item["id"] in block.get("linearParameterIds", ())))
+        ]
+        if block is not self._block or not parameter_ids:
+            return None
+        return {
+            "operation": self._operation, "target": TARGET, "revision": 1,
+            "requiredHostFeatures": ["offline-linear-render" if linear else "offline-step-render"],
+            "projectId": project_id, "instanceId": instance_id,
+            "projectRevision": catalog["projectRevision"], "catalogRevision": catalog["catalogRevision"],
+            "block": {"id": block["id"], "frameCount": block["frameCount"],
+                      "sampleRate": self._sample_rate},
+            "parameterIds": parameter_ids, "maxPoints": self._max_points,
+        }
 
     def catalog(self):
         catalog = self._read_catalog()
@@ -63,5 +99,5 @@ class OfflineStepOffer:
             points = [(int(point["frameOffset"]), int(point["durationFrames"]), point["value"]) for point in fields["points"]]
         else:
             points = [(int(point["frameOffset"]), point["value"]) for point in fields["points"]]
-        self._block = None
+        self.expire()
         return self._render_steps(fields["parameterId"], points)

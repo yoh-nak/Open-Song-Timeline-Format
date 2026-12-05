@@ -433,6 +433,20 @@ class ReferencePluginSession:
             host, scope = self._route(instance_id, caller_scope)
             return host.typed_catalog(caller_scope=scope) if host else None
 
+    def describe_timed_offer(self, instance_id, find_offer, *, caller_scope):
+        with self._state.lock:
+            host, scope = self._route(instance_id, caller_scope)
+            if host is None or caller_scope is None:
+                return None
+            grant = host._typed_scope(scope)
+            if grant is None:
+                return None
+            offer = find_offer(instance_id)
+            if offer is None:
+                return None
+            description = offer.describe(self._project_id, instance_id, grant[0])
+            return description if host._typed_scope(scope) is grant else None
+
     def poll_catalog_changes(self, *, caller_scope):
         """Observe changes to this client's readable parameters on the host control path."""
         with self._state.lock:
@@ -505,10 +519,20 @@ class ReferencePluginSession:
 class ReferenceParameterClient:
     """Bind a local caller to one host grant and a host-owned confirmation prompt."""
 
-    def __init__(self, session, allows_instance, allows_parameter, confirm, *, active=None):
+    def __init__(self, session, allows_instance, allows_parameter, confirm, *, active=None, find_timed_offer=None):
         self._session = session
         self._confirm = confirm
         self._scope = session.open_client(allows_instance, allows_parameter, active=active)
+        self._find_timed_offer = find_timed_offer
+
+    @property
+    def supports_timed_discovery(self):
+        return self._find_timed_offer is not None
+
+    def read_timed_offer(self, instance_id):
+        if not self.supports_timed_discovery:
+            return None
+        return self._session.describe_timed_offer(instance_id, self._find_timed_offer, caller_scope=self._scope)
 
     def close(self):
         self._session.close_client(self._scope)

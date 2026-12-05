@@ -17,6 +17,7 @@ DESCRIPTIONS = {
     "describe": "Describe the local OSTF Tools protocol and proposal contract.",
     "list-instances": "List the plug-in instances visible to this connection.",
     "read-catalog": "Read the current authorized parameter catalog for an instance.",
+    "read-timed-offer": "Read the current host-issued offline automation offer for an instance.",
     "preview-change": "Check an OSTF parameter proposal without applying it.",
     "apply-change": "Request an edit. The host decides whether to confirm and apply it.",
     "read-change-receipt": "Read a committed Apply result from this connection without applying it again.",
@@ -33,8 +34,8 @@ def _call_result(result):
     )
 
 
-def _tools():
-    for entry in describe_parameter_pipe()["methods"]:
+def _tools(*, timed_discovery=False):
+    for entry in describe_parameter_pipe(timed_discovery=timed_discovery)["methods"]:
         method = entry["name"]
         schema = entry["inputSchema"]
         schema["properties"].pop("method")
@@ -79,7 +80,8 @@ async def _dispatch_on_host(run_on_host, client, frame):
 
 async def serve_parameter_mcp(client, *, run_on_host=None):
     """Serve one MCP session. A host runner accepts (operation, is_cancelled) and waits for completion."""
-    entries = {tool.name: (method, tool) for method, tool in _tools()}
+    entries = {tool.name: (method, tool)
+               for method, tool in _tools(timed_discovery=getattr(client, "supports_timed_discovery", False))}
     server = Server("ostf-tools-parameter-reference")
     gate = asyncio.Lock()
 

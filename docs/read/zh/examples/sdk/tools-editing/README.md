@@ -177,6 +177,8 @@ AUv3 斜坡测试从 OSTFP 读取 Production 的线性增益通道。速度恒�
 
 AUv3 示例将线性增益渐变与阶跃变化分别授权。宿主只在一个离线处理块中授权指定参数，检查起点、时长和目标值，并在确认后渲染。示例将连续渐变和在速度变化点拆分的渐变与 OSTFP 中保存的曲线进行比对。
 
+启用此功能的连接可以通过本地管道调用 read-timed-offer，或通过 MCP 调用 ostf_read_timed_offer。例如，获授权的客户端可以发现主增益在采样率为 48000 Hz 的 512 帧处理块内允许两个线性渐变点。处理块失效后，宿主返回空的操作许可。可运行 test_timed_offer.py 检查查询行为。AUv3 MCP 测试从单独启动的进程发出同样的查询。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知

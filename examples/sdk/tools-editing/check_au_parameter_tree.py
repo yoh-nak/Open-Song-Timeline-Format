@@ -19,6 +19,7 @@ from ostf_sdk import (
     encode_draft_tool_proposal_request, inspect_edition_ostfp, parse_draft_tool_parameter_catalog, parse_draft_tool_proposal_request,
     read_core_source_frame_positions, replace_ostfp_device_automation_point, replace_ostfp_plugin_state,
 )
+from parameter_pipe import dispatch_parameter_frame
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
 
 
@@ -417,7 +418,8 @@ def check_native_ramp_reservation(instances):
 
 def render_negotiated_ramps(instances, block_start, ramps):
     session = ReferencePluginSession("auv3-linear-offline", instances, lambda _: True, lambda *_: True)
-    client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: True)
+    client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: True,
+                                      find_timed_offer=lambda key: offer if key == "mix" else None)
     dispatched = []
     revoked = False
 
@@ -438,13 +440,18 @@ def render_negotiated_ramps(instances, block_start, ramps):
         return True
 
     block = {"id": f"auv3-linear-{block_start}", "frameCount": 512, "linearParameterIds": [LEAD]}
-    offer = OfflineStepOffer(block, read_catalog, allows_ramp, render, max_points=2, operation=LINEAR_RAMP)
+    offer = OfflineStepOffer(block, read_catalog, allows_ramp, render, max_points=2, operation=LINEAR_RAMP,
+                             sample_rate=48000)
     points = [{"frameOffset": ramp.offset - block_start, "durationFrames": ramp.duration, "value": ramp.after} for ramp in ramps]
     features = {"offline-linear-render"}
     capabilities = {"revisions": [1], "operations": [
         {"operation": LINEAR_RAMP, "target": TARGET, "requiredHostFeatures": sorted(features)},
     ]}
     try:
+        read_offer = b'{"method":"read-timed-offer","instanceId":"mix"}\n'
+        discovered = dispatch_parameter_frame(client, read_offer)["offer"]
+        assert discovered["block"] == {"id": block["id"], "frameCount": 512, "sampleRate": 48000}
+        assert discovered["parameterIds"] == [LEAD] and discovered["operation"] == LINEAR_RAMP
         catalog = offer.catalog()
         lead, = [row for row in catalog["parameters"] if row["id"] == LEAD]
         fields = {key: catalog[key] for key in ("projectId", "instanceId", "projectRevision", "catalogRevision")}
@@ -468,6 +475,7 @@ def render_negotiated_ramps(instances, block_start, ramps):
         revoked = False
         reply = offer.submit(request, confirm=lambda: True)
         assert offer.submit(request, confirm=lambda: True) == {"status": "stale-block"}
+        assert dispatch_parameter_frame(client, read_offer) == {"offer": None}
         assert len(dispatched) == 1
         return reply
     finally:

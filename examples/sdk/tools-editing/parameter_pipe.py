@@ -18,11 +18,13 @@ FIELDS = {
     "undo-change": {"instanceId"},
 }
 UNDO_RECEIPT_FIELDS = {"requestId", "projectRevision"}
+TIMED_OFFER_METHOD = "read-timed-offer"
 
 
-def describe_parameter_pipe():
+def describe_parameter_pipe(*, timed_discovery=False):
     methods = []
-    for method, fields in FIELDS.items():
+    fields_by_method = {**FIELDS, TIMED_OFFER_METHOD: {"instanceId"}} if timed_discovery else FIELDS
+    for method, fields in fields_by_method.items():
         properties = {"method": {"const": method}}
         for field in sorted(fields):
             properties[field] = {"type": "string", "minLength": 1}
@@ -59,11 +61,12 @@ def _reject_constant(_):
     raise ValueError("Non-JSON number")
 
 
-def _decode(frame):
+def _decode(frame, *, timed_discovery):
     request = json.loads(frame.decode("utf-8"), object_pairs_hook=_object, parse_constant=_reject_constant)
     if not isinstance(request, dict) or not isinstance(request.get("method"), str):
         raise ValueError("Invalid request")
-    fields = FIELDS.get(request["method"])
+    fields = ({"instanceId"} if timed_discovery and request["method"] == TIMED_OFFER_METHOD
+              else FIELDS.get(request["method"]))
     if request["method"] == "undo-change" and request.keys() & UNDO_RECEIPT_FIELDS:
         revision = request.get("projectRevision")
         if type(revision) is not int or not 0 < revision <= MAX_SAFE_INTEGER:
@@ -80,15 +83,17 @@ def _decode(frame):
     return request
 
 
-def _dispatch(client, request, before_write):
+def _dispatch(client, request, before_write, *, timed_discovery):
     method = request["method"]
     if method == "describe":
-        return describe_parameter_pipe()
+        return describe_parameter_pipe(timed_discovery=timed_discovery)
     if method == "list-instances":
         return {"instances": client.list_instances()}
     instance = request["instanceId"]
     if method == "read-catalog":
         return {"catalog": client.read_catalog(instance)}
+    if method == TIMED_OFFER_METHOD:
+        return {"offer": client.read_timed_offer(instance)}
     if method == "read-change-receipt":
         return client.read_change_receipt(instance, request["requestId"])
     if method == "undo-change":
@@ -103,12 +108,13 @@ def _dispatch(client, request, before_write):
 def dispatch_parameter_frame(client, frame, before_write=None):
     if len(frame) > MAX_FRAME_BYTES or not frame.endswith(b"\n"):
         return {"status": "invalid-frame"}
+    timed_discovery = getattr(client, "supports_timed_discovery", False)
     try:
-        request = _decode(frame)
+        request = _decode(frame, timed_discovery=timed_discovery)
     except (ValueError, RecursionError):
         return {"status": "invalid-request"}
     try:
-        return _dispatch(client, request, before_write)
+        return _dispatch(client, request, before_write, timed_discovery=timed_discovery)
     except SdkError as error:
         return {"status": "sdk-error", "code": error.diagnostic.code}
 

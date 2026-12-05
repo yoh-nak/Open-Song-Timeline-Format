@@ -88,6 +88,10 @@ For example, a 512-frame block can start a ramp at frame 508 to 25 percent with 
 
 The AUv3 reference adapter reserves the interval through the scheduled end when a ramp extends into a following block. It refuses new scheduled steps or ramps on that parameter before the end, including when they come from another request. A new event at the end is eligible. The adapter checks the whole batch before native scheduling. The SDK's single-request validation does not track the adapter's render position or pending events.
 
+### Reference timed offer discovery
+
+A local host may opt a connection into `read-timed-offer` (`ostf_read_timed_offer` in MCP) with an `instanceId` argument. The reply contains `offer` with the operation, target, proposal revision, required host features, project and instance IDs, current project and catalog revisions, permitted parameter IDs, and point limit. Its `block` includes the opaque ID, frame count and sample rate. The host issues the block and withdraws it when the render scope changes. For example, a client can discover that lead gain allows two linear ramp points in a 512-frame block at 48000 Hz. The reference returns `{"offer":null}` when no authorized block is available, including after expiration or dispatch. Discovery does not reserve a block or run the processor. The existing immediate change transport continues to advertise only its immediate proposal operation.
+
 ## Editing a persisted device step point
 
 The package staging API identifies one stored point by the exact archive identity, lane ID and existing Source Tick. Its value is normalized in the Production device domain [0, 1]. The stage updates the point's value and the Manifest's Production digest. The Score, native state, other lanes and remaining Production tokens are preserved. A confirmed host transaction can install the staged archive and retain the original ZIP for Undo. The block proposal remains scoped to a render block. [Save and Undo replay](../../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
