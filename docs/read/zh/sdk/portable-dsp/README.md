@@ -202,6 +202,34 @@ int main(void) {
 
 压缩器函数扩展 ABI 版本 1。动态加载较早版本的库时，请检查四个符号是否存在。 [设置与示意图](#stereo-compression) · [使用已安装库的 C 示例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
+<a name="c-abi-sample-peak-limiter"></a>
+
+### 通过 C ABI 限制采样峰值
+
+用 dBFS 上限和释放帧数创建句柄。连续处理时保留同一个句柄，让增益在块间继续恢复。这四个函数扩展 ABI 版本 1。动态加载旧库时可检查这些符号。
+
+```c
+#include <portable_dsp/c_api.h>
+#include <stdio.h>
+
+int main(void) {
+    portable_dsp_c_sample_peak_limiter* limiter = 0;
+    if (portable_dsp_c_sample_peak_limiter_create(48000, 1, 2, 0, 2, &limiter) != PORTABLE_DSP_C_OK) {
+        return 1;
+    }
+    float stereo[] = {2, -4};
+    int32_t status = portable_dsp_c_sample_peak_limiter_process(limiter, stereo, 1, 2);
+    portable_dsp_c_sample_peak_limiter_destroy(limiter);
+    if (status != PORTABLE_DSP_C_OK) {
+        return 1;
+    }
+    printf("%g %g\n", stereo[0], stereo[1]);
+    return 0;
+}
+```
+
+示例输出 0.5 和 −1。传入帧数以及交错 Float32 样本的总数。布局或长度错误返回 `PORTABLE_DSP_C_INVALID_ARGUMENT`，非有限输入返回 `PORTABLE_DSP_C_NUMERIC_ERROR`。两种错误都保留样本和增益。`reset` 将增益重置为 1。同一句柄的调用应串行执行。 [使用已安装库的 C 示例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 <a id="call-the-installed-c-library-from-python"></a>
 ### 从 Python 调用已安装的 C 库
 

@@ -151,6 +151,25 @@ PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_process
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_reset(portable_dsp_c_compressor* compressor);
 PORTABLE_DSP_C_API void PORTABLE_DSP_C_CALL portable_dsp_c_compressor_destroy(portable_dsp_c_compressor* compressor);
 
+typedef struct portable_dsp_c_sample_peak_limiter portable_dsp_c_sample_peak_limiter;
+
+/* Prepare a linked limiter with zero lookahead. ceiling_db ranges from
+   -120 to 0 dBFS and release_frames from 0 to 16777216. Create off the audio
+   callback. Creation uses the delay status and result-pointer rules. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_create(
+    double sample_rate_hz, size_t max_block_frames, size_t channels, double ceiling_db,
+    size_t release_frames, portable_dsp_c_sample_peak_limiter** result);
+
+/* Serialize calls per handle. Process interleaved Float32 in place without
+   allocation. Layout errors and non-finite input preserve samples and gain.
+   A null buffer is allowed for an empty block. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_process(
+    portable_dsp_c_sample_peak_limiter* limiter, float* interleaved, size_t frames, size_t sample_count);
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_reset(
+    portable_dsp_c_sample_peak_limiter* limiter);
+PORTABLE_DSP_C_API void PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_destroy(
+    portable_dsp_c_sample_peak_limiter* limiter);
+
 #ifdef __cplusplus
 }
 #endif

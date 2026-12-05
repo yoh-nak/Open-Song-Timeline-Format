@@ -202,6 +202,34 @@ int main(void) {
 
 コンプレッサーの関数はABIバージョン1に追加されています。以前のライブラリを動的に読み込む場合は4つのシンボルがあることを確認します。 [設定と図解](#stereo-compression) · [インストール済みライブラリを使うCの例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
+<a name="c-abi-sample-peak-limiter"></a>
+
+### C ABIでサンプルピークを制限する
+
+上限をdBFS、リリースをフレーム数で指定してハンドルを作ります。連続するブロックには同じハンドルを使うと、リリースの途中経過が引き継がれます。関数はABIバージョン1に追加されています。古いライブラリも動的に読み込む場合は、4つの関数があるか確認します。
+
+```c
+#include <portable_dsp/c_api.h>
+#include <stdio.h>
+
+int main(void) {
+    portable_dsp_c_sample_peak_limiter* limiter = 0;
+    if (portable_dsp_c_sample_peak_limiter_create(48000, 1, 2, 0, 2, &limiter) != PORTABLE_DSP_C_OK) {
+        return 1;
+    }
+    float stereo[] = {2, -4};
+    int32_t status = portable_dsp_c_sample_peak_limiter_process(limiter, stereo, 1, 2);
+    portable_dsp_c_sample_peak_limiter_destroy(limiter);
+    if (status != PORTABLE_DSP_C_OK) {
+        return 1;
+    }
+    printf("%g %g\n", stereo[0], stereo[1]);
+    return 0;
+}
+```
+
+例は0.5と−1を出力します。フレーム数と、左右を交互に並べたFloat32の総サンプル数を渡します。配置・サイズの不正は `PORTABLE_DSP_C_INVALID_ARGUMENT`、有限でない入力は `PORTABLE_DSP_C_NUMERIC_ERROR` です。どちらも音声とゲインを保持します。`reset` でゲインを1に戻します。同じハンドルへの呼び出しは直列化します。 [インストール済みライブラリを使うCの例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 <a id="call-the-installed-c-library-from-python"></a>
 ### Pythonからインストール済みのCライブラリを呼び出す
 

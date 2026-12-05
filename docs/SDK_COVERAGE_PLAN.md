@@ -56,6 +56,8 @@ The workflow client can pass the compressed artifact to the independent local in
 
 The standalone C++ library also applies zero-lookahead sample-peak limiting to interleaved or planar Float32 buffers. Its shared gain and release carry across valid blocks. Windows native and installed-consumer tests cover the sample ceiling, different block layouts, reset and rejected blocks. [Standalone limiter and settings](../sdk/portable-dsp/README.md#sample-peak-limiter)
 
+The optional C ABI exposes the independent limiter for interleaved buffers. An installed C consumer checks creation, block validation, release and reset. Windows DLL verification found the four new exports and preserved all prior ABI version 1 exports. [Limiter through C](../sdk/portable-dsp/README.md#c-abi-sample-peak-limiter)
+
 ## AI connection for OSTF clients
 
 The [AI connection draft](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) defines authorization, scoped submission, disconnection, cancellation and reconnection for DAWs and extensions. TypeScript/JavaScript and Python provide the manager and a Generation Exchange 1.1 adapter for an inspected Submit. A write-ahead journal and a read-only provider lookup support recovery after restarting the client. Both bindings check authorization before reading and again before returning the receipt. The JavaScript SQLite example verifies a fresh grant, revocation, and provider, score scope and requester isolation over loopback HTTP. Live provider authentication and native DAW integration remain open. [API and example](../sdk/API_REFERENCE.md#resume-an-ai-job-after-restarting-the-client)

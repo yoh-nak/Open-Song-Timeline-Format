@@ -189,6 +189,34 @@ The example prints 2 and −1. Pass the frame count and the exact interleaved sa
 
 The compressor functions extend ABI version 1. Check that the four symbols exist when dynamically loading an older library. [Settings and diagram](#stereo-compression) · [Installed C example](examples/c-api/main.c)
 
+<a name="c-abi-sample-peak-limiter"></a>
+
+### Limit sample peaks through the C ABI
+
+Create a limiter handle with a ceiling in dBFS and release in sample frames. Pass the same handle for successive blocks so the gain can recover across calls. The four functions extend ABI version 1. A dynamic loader can check these symbols when it opens an older library.
+
+```c
+#include <portable_dsp/c_api.h>
+#include <stdio.h>
+
+int main(void) {
+    portable_dsp_c_sample_peak_limiter* limiter = 0;
+    if (portable_dsp_c_sample_peak_limiter_create(48000, 1, 2, 0, 2, &limiter) != PORTABLE_DSP_C_OK) {
+        return 1;
+    }
+    float stereo[] = {2, -4};
+    int32_t status = portable_dsp_c_sample_peak_limiter_process(limiter, stereo, 1, 2);
+    portable_dsp_c_sample_peak_limiter_destroy(limiter);
+    if (status != PORTABLE_DSP_C_OK) {
+        return 1;
+    }
+    printf("%g %g\n", stereo[0], stereo[1]);
+    return 0;
+}
+```
+
+The example prints 0.5 and −1. Pass the frame count and the exact number of interleaved Float32 samples. A layout error returns `PORTABLE_DSP_C_INVALID_ARGUMENT`. Non-finite input returns `PORTABLE_DSP_C_NUMERIC_ERROR`. Both preserve the buffer and gain. `reset` restores unity gain. Serialize calls on each handle. [Settings and installed C example](examples/c-api/main.c)
+
 ### Call the installed C library from Python
 
 The Python example loads a library path you supply using ctypes and checks the ABI version before processing. It uses the standard library. Pass the shared library from your installation's lib directory on Linux or macOS, or the DLL from its bin directory on Windows.

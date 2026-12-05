@@ -6,6 +6,7 @@
 #include <portable_dsp/fir.hpp>
 #include <portable_dsp/gain.hpp>
 #include <portable_dsp/one_pole_low_pass.hpp>
+#include <portable_dsp/sample_peak_limiter.hpp>
 
 #include <limits>
 #include <memory>
@@ -30,6 +31,7 @@ struct portable_dsp_c_low_pass : StreamHandle<portable_dsp::OnePoleLowPass> {};
 struct portable_dsp_c_biquad : StreamHandle<portable_dsp::Biquad> {};
 struct portable_dsp_c_fir : StreamHandle<portable_dsp::Fir> {};
 struct portable_dsp_c_compressor : StreamHandle<portable_dsp::Compressor> {};
+struct portable_dsp_c_sample_peak_limiter : StreamHandle<portable_dsp::SamplePeakLimiter> {};
 
 uint32_t PORTABLE_DSP_C_CALL portable_dsp_c_abi_version(void) {
     return PORTABLE_DSP_C_ABI_VERSION;
@@ -193,4 +195,24 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_reset(portable_dsp_c_compr
 
 void PORTABLE_DSP_C_CALL portable_dsp_c_compressor_destroy(portable_dsp_c_compressor* compressor) {
     delete compressor;
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_create(
+    double sample_rate_hz, size_t max_block_frames, size_t channels, double ceiling_db,
+    size_t release_frames, portable_dsp_c_sample_peak_limiter** result) {
+    return prepare_stream({sample_rate_hz, max_block_frames, channels}, result,
+                          portable_dsp::SamplePeakLimiterSettings{ceiling_db, release_frames});
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_process(
+    portable_dsp_c_sample_peak_limiter* limiter, float* interleaved, size_t frames, size_t sample_count) {
+    return process_stream(limiter, interleaved, frames, sample_count, PORTABLE_DSP_C_NUMERIC_ERROR);
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_reset(portable_dsp_c_sample_peak_limiter* limiter) {
+    return reset_stream(limiter);
+}
+
+void PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_destroy(portable_dsp_c_sample_peak_limiter* limiter) {
+    delete limiter;
 }

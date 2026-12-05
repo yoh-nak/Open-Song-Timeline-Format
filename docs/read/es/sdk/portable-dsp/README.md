@@ -202,6 +202,34 @@ El ejemplo imprime 2 y −1. Indica el número de fotogramas y el total exacto d
 
 Las funciones del compresor amplían la versión 1 de la ABI. Comprueba los cuatro símbolos si cargas dinámicamente una biblioteca anterior. [Ajustes y diagrama](#stereo-compression) · [Ejemplo de C con la biblioteca instalada](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
+<a name="c-abi-sample-peak-limiter"></a>
+
+### Limitar el pico de muestra mediante la ABI de C
+
+Crea un identificador con el techo en dBFS y la recuperación en fotogramas. Usa el mismo identificador con los bloques sucesivos para mantener la recuperación de la ganancia. Las cuatro funciones amplían la ABI versión 1. Al cargar una biblioteca anterior, comprueba que exporta estos símbolos.
+
+```c
+#include <portable_dsp/c_api.h>
+#include <stdio.h>
+
+int main(void) {
+    portable_dsp_c_sample_peak_limiter* limiter = 0;
+    if (portable_dsp_c_sample_peak_limiter_create(48000, 1, 2, 0, 2, &limiter) != PORTABLE_DSP_C_OK) {
+        return 1;
+    }
+    float stereo[] = {2, -4};
+    int32_t status = portable_dsp_c_sample_peak_limiter_process(limiter, stereo, 1, 2);
+    portable_dsp_c_sample_peak_limiter_destroy(limiter);
+    if (status != PORTABLE_DSP_C_OK) {
+        return 1;
+    }
+    printf("%g %g\n", stereo[0], stereo[1]);
+    return 0;
+}
+```
+
+El ejemplo imprime 0.5 y −1. Indica el número de fotogramas y el total de muestras Float32 intercaladas. Un error de disposición devuelve `PORTABLE_DSP_C_INVALID_ARGUMENT` y una entrada no finita devuelve `PORTABLE_DSP_C_NUMERIC_ERROR`. Ambos preservan las muestras y la ganancia. `reset` restablece la ganancia a uno. Serializa las llamadas para cada identificador. [Ejemplo de C con la biblioteca instalada](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 <a id="call-the-installed-c-library-from-python"></a>
 ### Llamar a la biblioteca C instalada desde Python
 

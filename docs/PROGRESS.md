@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立リミッターをC ABIから使う
+
+developのec5a2286から、独立リミッターを呼ぶ4関数をオプションのC ABIバージョン1に追加した。Windowsでネイティブ・Cの10件とインストール済みDLLを使うCプロジェクトの1件が通過。既存の22公開関数に新しい4関数が加わったこと、無効な設定で出力ポインターが保持されること、数値異常時に音声と減衰の状態が保たれることを照合した。4言語ガイドのCコードは0.5と−1を出力した。 [C ABIの実行例](read/ja/sdk/portable-dsp/README.md#c-abi-sample-peak-limiter)
+
+02620d66のUbuntu独立DSPとWindows・macOS配布は通過した。Ubuntu配布は以前からの翻訳検証で停止。次はPythonのctypesでインストール済みC ABIを呼び、旧ライブラリの検出・ブロック分割・エラー時のバッファー保持を検証する。正式リリースは保留。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47459621676)
+
 ## 独立C++でサンプルピークを制限する
 
 developの02620d66から、単体C++ライブラリにゼロ先読みのサンプルピークリミッターを追加した。左右共通のゲインが次のフレームに引き継がれ、交互配置とチャンネル別配置で出力が一致する。処理中のメモリー確保を避け、数値不正や重複出力バッファーで失敗したブロックは音声とゲインを保持した。Windows Clangでネイティブ・Cの10件とインストール済みライブラリを使う独立C++の3件が通過。次はC ABIに追加して外部言語から呼べるようにする。正式リリースは保留。 [設定とステレオ実行例](read/ja/sdk/portable-dsp/README.md#sample-peak-limiter)

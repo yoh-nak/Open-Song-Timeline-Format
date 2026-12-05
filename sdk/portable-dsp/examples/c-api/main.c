@@ -199,6 +199,37 @@ static int check_compressor(void) {
     return valid && portable_dsp_c_compressor_reset(NULL) == PORTABLE_DSP_C_INVALID_ARGUMENT;
 }
 
+static int check_sample_peak_limiter(void) {
+    portable_dsp_c_sample_peak_limiter* limiter = NULL;
+    if (portable_dsp_c_sample_peak_limiter_create(48000, 2, 2, 0, 2, &limiter) != PORTABLE_DSP_C_OK) {
+        return 0;
+    }
+    portable_dsp_c_sample_peak_limiter* original = limiter;
+    float loud[] = {2, -4};
+    float invalid[] = {8, -16, 1, INFINITY};
+    float quiet[] = {0.25f, -0.5f};
+    float reset[] = {0.25f, -0.5f};
+    int valid =
+        portable_dsp_c_sample_peak_limiter_create(48000, 2, 2, 1, 2, &limiter) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        limiter == original &&
+        portable_dsp_c_sample_peak_limiter_create(48000, 2, 2, 0, 2, NULL) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        portable_dsp_c_sample_peak_limiter_process(limiter, loud, 1, 1) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        loud[0] == 2 && loud[1] == -4 &&
+        portable_dsp_c_sample_peak_limiter_process(limiter, loud, 1, 2) == PORTABLE_DSP_C_OK &&
+        loud[0] == 0.5f && loud[1] == -1 &&
+        portable_dsp_c_sample_peak_limiter_process(limiter, NULL, 0, 0) == PORTABLE_DSP_C_OK &&
+        portable_dsp_c_sample_peak_limiter_process(limiter, invalid, 2, 4) == PORTABLE_DSP_C_NUMERIC_ERROR &&
+        invalid[0] == 8 && invalid[1] == -16 && invalid[2] == 1 && isinf(invalid[3]) &&
+        portable_dsp_c_sample_peak_limiter_process(limiter, quiet, 1, 2) == PORTABLE_DSP_C_OK &&
+        fabsf(quiet[0] - 0.1362755f) < 1e-6f && fabsf(quiet[1] + 0.2725510f) < 1e-6f &&
+        portable_dsp_c_sample_peak_limiter_reset(limiter) == PORTABLE_DSP_C_OK &&
+        portable_dsp_c_sample_peak_limiter_process(limiter, reset, 1, 2) == PORTABLE_DSP_C_OK &&
+        reset[0] == 0.25f && reset[1] == -0.5f;
+    portable_dsp_c_sample_peak_limiter_destroy(limiter);
+    portable_dsp_c_sample_peak_limiter_destroy(NULL);
+    return valid && portable_dsp_c_sample_peak_limiter_reset(NULL) == PORTABLE_DSP_C_INVALID_ARGUMENT;
+}
+
 int main(void) {
     float stereo[] = {0.5f, -0.5f, 1.0f, -0.25f};
     const size_t count = sizeof stereo / sizeof stereo[0];
@@ -249,6 +280,10 @@ int main(void) {
     }
     if (!check_compressor()) {
         fputs("Unexpected compressor output, status or history.\n", stderr);
+        return 1;
+    }
+    if (!check_sample_peak_limiter()) {
+        fputs("Unexpected sample-peak limiter output, status or gain history.\n", stderr);
         return 1;
     }
     for (size_t index = 0; index < count; ++index) {
