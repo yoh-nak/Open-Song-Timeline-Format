@@ -3,6 +3,7 @@
 #include <CoreFoundation/CoreFoundation.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <iostream>
 #include <memory>
@@ -14,6 +15,8 @@
 
 namespace {
 constexpr auto volume = kMultiChannelMixerParam_Volume;
+constexpr UInt32 block_frames = 512;
+constexpr std::array<float, 4> signal{0.5F, -0.25F, 0.125F, -0.5F};
 
 void checked(OSStatus status, const char* operation) {
     if (status != noErr) {
@@ -36,11 +39,13 @@ public:
         if (!component) throw std::runtime_error("Apple Multichannel Mixer was not found");
         checked(AudioComponentInstanceNew(component, &unit_), "instantiate mixer");
         try {
+            configure_render();
             select_volume();
             // Establish a known fixture value before comparing the original and restored instances.
             set(1.0F);
             if (read() != 1.0F) throw std::runtime_error("mixer did not accept the fixture volume");
         } catch (...) {
+            if (initialized_) AudioUnitUninitialize(unit_);
             AudioComponentInstanceDispose(unit_);
             throw;
         }
@@ -48,7 +53,10 @@ public:
 
     Mixer(const Mixer&) = delete;
     Mixer& operator=(const Mixer&) = delete;
-    ~Mixer() { AudioComponentInstanceDispose(unit_); }
+    ~Mixer() {
+        AudioUnitUninitialize(unit_);
+        AudioComponentInstanceDispose(unit_);
+    }
 
     AudioUnitScope scope() const { return scope_; }
 
@@ -60,6 +68,23 @@ public:
 
     void set(float value) {
         checked(AudioUnitSetParameter(unit_, volume, scope_, 0, value, 0), "set mixer volume");
+    }
+
+    std::array<float, signal.size()> render() {
+        std::array<float, block_frames> output{};
+        AudioBufferList buffer{1, {{1, sizeof(output), output.data()}}};
+        // Measure the settled output after a short, fixed set of offline blocks.
+        for (int block = 0; block < 4; ++block) {
+            AudioUnitRenderActionFlags flags = 0;
+            AudioTimeStamp time{};
+            time.mSampleTime = sample_time_;
+            time.mFlags = kAudioTimeStampSampleTimeValid;
+            checked(AudioUnitRender(unit_, &flags, &time, 0, block_frames, &buffer), "render mixer output");
+            sample_time_ += block_frames;
+        }
+        std::array<float, signal.size()> samples{};
+        std::copy_n(output.end() - samples.size(), samples.size(), samples.begin());
+        return samples;
     }
 
     PropertyList capture() const {
@@ -84,6 +109,49 @@ public:
     }
 
 private:
+    static OSStatus provide_input(void* context, AudioUnitRenderActionFlags*, const AudioTimeStamp* time,
+                                  UInt32 bus, UInt32 frames, AudioBufferList* data) {
+        if (bus != 0 || !data || data->mNumberBuffers != 1 || frames > block_frames) return kAudio_ParamError;
+        auto& buffer = data->mBuffers[0];
+        const UInt32 bytes = frames * sizeof(float);
+        if (buffer.mData && buffer.mDataByteSize < bytes) return kAudio_ParamError;
+        if (!buffer.mData) buffer.mData = static_cast<Mixer*>(context)->input_.data();
+        buffer.mNumberChannels = 1;
+        buffer.mDataByteSize = bytes;
+        auto* samples = static_cast<float*>(buffer.mData);
+        const auto offset = time && (time->mFlags & kAudioTimeStampSampleTimeValid) && time->mSampleTime >= 0
+            ? static_cast<UInt64>(time->mSampleTime) % signal.size() : 0;
+        for (UInt32 frame = 0; frame < frames; ++frame) samples[frame] = signal[(offset + frame) % signal.size()];
+        return noErr;
+    }
+
+    void configure_render() {
+        const UInt32 inputs = 1;
+        checked(AudioUnitSetProperty(unit_, kAudioUnitProperty_ElementCount, kAudioUnitScope_Input,
+                                     0, &inputs, sizeof(inputs)), "configure mixer input count");
+
+        AudioStreamBasicDescription format{};
+        format.mSampleRate = 48000;
+        format.mFormatID = kAudioFormatLinearPCM;
+        format.mFormatFlags = kAudioFormatFlagsNativeFloatPacked | kAudioFormatFlagIsNonInterleaved;
+        format.mBytesPerPacket = sizeof(float);
+        format.mFramesPerPacket = 1;
+        format.mBytesPerFrame = sizeof(float);
+        format.mChannelsPerFrame = 1;
+        format.mBitsPerChannel = 8 * sizeof(float);
+        for (const auto scope : {kAudioUnitScope_Input, kAudioUnitScope_Output}) {
+            checked(AudioUnitSetProperty(unit_, kAudioUnitProperty_StreamFormat, scope, 0, &format, sizeof(format)),
+                    "configure mixer stream format");
+        }
+
+        const AURenderCallbackStruct callback{provide_input, this};
+        checked(AudioUnitSetProperty(unit_, kAudioUnitProperty_SetRenderCallback, kAudioUnitScope_Input,
+                                     0, &callback, sizeof(callback)), "connect mixer fixture input");
+        checked(AudioUnitInitialize(unit_), "initialize mixer renderer");
+        initialized_ = true;
+        checked(AudioUnitSetParameter(unit_, volume, kAudioUnitScope_Input, 0, 1.0F, 0), "set mixer input gain");
+    }
+
     void select_volume() {
         for (const auto scope : {kAudioUnitScope_Output, kAudioUnitScope_Global}) {
             UInt32 size = 0;
@@ -111,6 +179,9 @@ private:
 
     AudioUnit unit_ = nullptr;
     AudioUnitScope scope_ = kAudioUnitScope_Global;
+    bool initialized_ = false;
+    std::array<float, block_frames> input_{};
+    double sample_time_ = 0;
 };
 
 void publish(const char* status, float value) {
@@ -130,6 +201,10 @@ int main() {
             if (operation == "quit") break;
             if (operation == "read") {
                 publish("value", mixer->read());
+            } else if (operation == "render") {
+                const auto samples = mixer->render();
+                std::cout << "{\"status\":\"rendered\",\"samples\":[" << samples[0] << ',' << samples[1] << ','
+                          << samples[2] << ',' << samples[3] << "]}" << std::endl;
             } else if (operation == "set") {
                 float before = 0;
                 float after = 0;

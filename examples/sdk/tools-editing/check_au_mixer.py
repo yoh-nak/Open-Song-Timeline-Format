@@ -1,6 +1,7 @@
 """Check the common OSTF Tools operations on the macOS AudioToolbox mixer."""
 
 import json
+from math import isclose
 from pathlib import Path
 import subprocess
 import sys
@@ -53,6 +54,15 @@ class AudioUnitMixer:
     def reopen(self):
         return self._send("reopen")
 
+    def check_audio(self, gain):
+        reply = self._send("render")
+        expected = [sample * gain for sample in (0.5, -0.25, 0.125, -0.5)]
+        assert reply["status"] == "rendered" and all(
+            isclose(actual, target, rel_tol=0, abs_tol=1e-6)
+            for actual, target in zip(reply["samples"], expected, strict=True)
+        ), reply
+        return reply["samples"]
+
     def replay_volume(self, parameter):
         scope, _element, parameter_id = parameter["id"].split(":")
         return self._send(f'replay-volume {scope} {parameter_id} {parameter["value"] / 100:.17g}')
@@ -69,6 +79,7 @@ def check(probe):
             catalog = client.read_catalog("mixer")
             assert parse_draft_tool_parameter_catalog(json.dumps(catalog).encode()) == catalog
             assert catalog["parameters"][0]["value"] == 100
+            original_audio = mixer.check_audio(1)
             request = make_typed_request(catalog, 25)
             assert client.preview_change("mixer", request) == {"status": "checked"}
             assert client.read_catalog("mixer")["parameters"][0]["value"] == 100
@@ -77,6 +88,7 @@ def check(probe):
             assert client.read_change_receipt("mixer", "volume") == receipt
             edited = client.read_catalog("mixer")["parameters"][0]
             assert edited["value"] == 25
+            edited_audio = mixer.check_audio(0.25)
             reopened = mixer.reopen()
             assert reopened["status"] in {"restored", "state-mismatch"} and reopened["fresh"] == 1, reopened
             if reopened["status"] == "restored":
@@ -85,10 +97,12 @@ def check(probe):
                 assert reopened["value"] != 0.25, reopened
             assert mixer.replay_volume(edited) == {"status": "replayed", "value": 0.25}
             assert client.read_catalog("mixer")["parameters"][0]["value"] == 25
+            assert mixer.check_audio(0.25) == edited_audio
             undo = {"status": "applied", "revision": 3, "value": 100}
             assert client.undo_change("mixer", request_id="undo-volume", expected_revision=2) == undo
             assert client.read_change_receipt("mixer", "undo-volume") == undo
             assert client.read_catalog("mixer")["parameters"][0]["value"] == 100
+            assert mixer.check_audio(1) == original_audio
             client.close()
             process.stdin.write("quit\n")
             process.stdin.flush()
@@ -99,6 +113,7 @@ def check(probe):
                 process.wait()
     print(f"Apple Multichannel Mixer: catalog, 25% edit, fresh-instance parameter replay, and Undo passed; "
           f"native state recall: {reopened['status']} (gain {reopened['value']}).")
+    print(f"Offline mono Float32 at 48 kHz: {original_audio} -> {edited_audio}; replay and Undo matched.")
 
 
 if __name__ == "__main__":

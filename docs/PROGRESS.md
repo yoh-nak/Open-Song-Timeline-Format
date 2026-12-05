@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## macOSのAudio Unitでオフライン出力を照合する
+
+developのe7ed6fe5から、Apple標準ミキサーの試験に48 kHz・モノラルFloat32の固定入力を追加した。初期ゲイン、OSTF Toolsでの25%への変更、保存値を別インスタンスに再適用した後、Undo後の出力を比較する。WindowsでPython試験の構文を確認した。macOSの `tools-au-reference` の結果は確認待ち。正式リリースは保留。 [AUの試験手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## macOSのAudio Unitを共通操作で検証する
 
 developの4e6c63e2から、Apple標準のMultichannel MixerをAudioToolboxで開く試験ホストを追加した。macOSのジョブ145791075705では、出力音量の列挙、OSTF Toolsから25%に変更し読み戻す操作、対象を特定した値を新しいインスタンスに明示的に再適用する操作、Undoによる100%への復元が通過した。初回試験で見つけた初期値の前提は、基準値を明示設定して解消した。macOSで取得したネイティブプロパティリストのみで復元すると、同じ試験のゲインは100%のままだった。このミキサーでネイティブ状態だけによるゲイン復元は確認できなかった。次は同じミキサーでオフラインの音声出力を測り、保存済みのパラメーター値を再適用した後も出力が一致することを照合する。外部AU、音声レンダー、独立DAWは未検証。正式リリースは保留。 [AUの試験手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) · [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47557529637/job/145791075705)

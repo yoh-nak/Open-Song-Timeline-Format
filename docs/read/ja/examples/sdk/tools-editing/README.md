@@ -121,6 +121,8 @@ Undoの応答を回収したい場合は、`undo-change` に `instanceId` と `r
 
 macOSでは `xcrun clang++ -std=c++17 examples/sdk/tools-editing/au_mixer_probe.cpp -framework AudioToolbox -framework CoreFoundation -o /tmp/ostf-au-mixer` で試験ホストをビルドし、`PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_au_mixer.py /tmp/ostf-au-mixer` を実行します。Apple標準のMultichannel Mixerを開き、音量パラメーターを列挙し、OSTF Toolsで100%から25%に変更します。ネイティブ状態をプロパティリストに保存し、新しいインスタンスでそのゲインが復元されたかを報告します。対象を特定した保存済みパラメーター値を新しいインスタンスへ再適用する経路も照合します。Undoで100%に戻します。試験対象はOS標準Audio Unitの制御経路です。 [Apple Multichannel Mixer](https://developer.apple.com/documentation/audiotoolbox/kaudiounitsubtype_multichannelmixer)
 
+同じAU試験では48 kHzのモノラルFloat32の固定信号をオフラインで処理します。初期状態、25%に変更した後、新しいミキサーに保存値を再適用した後、Undoした後のサンプルを照合します。決まった数のブロックを処理してから、値が安定した出力を測ります。 [Apple AudioUnitRender](https://developer.apple.com/documentation/audiotoolbox/audiounitrender%28_%3A_%3A_%3A_%3A_%3A_%3A%29)
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する

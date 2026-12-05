@@ -121,6 +121,8 @@ DAW 集成可向 `serve_parameter_mcp` 提供 `run_on_host(operation, is_cancell
 
 在 macOS 上运行 `xcrun clang++ -std=c++17 examples/sdk/tools-editing/au_mixer_probe.cpp -framework AudioToolbox -framework CoreFoundation -o /tmp/ostf-au-mixer` 构建测试宿主，再运行 `PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_au_mixer.py /tmp/ostf-au-mixer`。参考实现打开 Apple 内置的 Multichannel Mixer，枚举原生音量参数，并通过 OSTF Tools 将其从 100% 改为 25%。测试会报告原生属性列表能否在新实例中恢复该增益，并核对将已保存的参数值显式应用到新实例的结果。撤销后增益回到 100%。测试范围是系统 Audio Unit 的控制路径。 [Apple Multichannel Mixer](https://developer.apple.com/documentation/audiotoolbox/kaudiounitsubtype_multichannelmixer)
 
+同一条 AU 测试命令也会完全离线处理 48 kHz 的单声道 Float32 固定信号，并比较初始增益、调整为 25% 后、将保存的参数值重新应用到新混音器后以及撤销后的样本。探针在处理固定数量的块后测量稳定输出。 [Apple AudioUnitRender](https://developer.apple.com/documentation/audiotoolbox/audiounitrender%28_%3A_%3A_%3A_%3A_%3A_%3A%29)
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知

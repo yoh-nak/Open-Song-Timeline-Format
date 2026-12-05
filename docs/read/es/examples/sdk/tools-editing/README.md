@@ -121,6 +121,8 @@ Para recuperar una respuesta de Undo, envía `instanceId`, `requestId` y `projec
 
 En macOS, compila el host de prueba con `xcrun clang++ -std=c++17 examples/sdk/tools-editing/au_mixer_probe.cpp -framework AudioToolbox -framework CoreFoundation -o /tmp/ostf-au-mixer` y ejecuta `PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_au_mixer.py /tmp/ostf-au-mixer`. La referencia abre el Multichannel Mixer integrado de Apple, enumera su parámetro de volumen y lo cambia del 100 % al 25 % a través de OSTF Tools. Comprueba si la lista de propiedades nativa restaura la ganancia en una instancia nueva. También verifica la reaplicación explícita del valor guardado en una instancia nueva. Deshacer devuelve la ganancia al 100 %. La prueba cubre la ruta de control de una Audio Unit del sistema. [Multichannel Mixer de Apple](https://developer.apple.com/documentation/audiotoolbox/kaudiounitsubtype_multichannelmixer)
 
+El mismo comando de AU también procesa por completo sin conexión una señal fija mono Float32 a 48 kHz. Compara las muestras con la ganancia inicial, tras cambiarla al 25 %, tras reaplicar el valor guardado en un nuevo mezclador y al deshacer. El módulo de prueba mide la salida estabilizada tras una serie fija de bloques. [AudioUnitRender de Apple](https://developer.apple.com/documentation/audiotoolbox/audiounitrender%28_%3A_%3A_%3A_%3A_%3A_%3A%29)
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP
