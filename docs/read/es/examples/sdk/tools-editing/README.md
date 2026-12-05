@@ -640,6 +640,32 @@ Después de revisar y descartar su Undo local, el host original adopta el punto 
 
 La sonda VST3 comprueba que un guardado o una recarga rechazados conserven las vistas vigentes del título y la nota. La recarga confirmada y el siguiente cambio de título producen una lectura por Tool en cada caso.
 
+<a id="recover-a-lost-save-response-by-operation-id"></a>
+### Recuperar una respuesta de Save perdida mediante el ID de operación
+
+El proceso reabierto registra el Save condicional con un ID de operación. Cuando se guarda otro título, un lector puede recuperar el recibo anterior sin escribir. Una consulta que combina el ID de la operación anterior con el paquete más reciente falla al verificar su identidad.
+
+La prueba identifica el paquete propuesto antes de guardar e interrumpe la respuesta después de la confirmación. El host recupera el resultado mediante una consulta de solo lectura del recibo y reanuda la sesión desde el OSTFP guardado.
+
+El ejemplo también interrumpe la operación antes de escribir en SQLite. La consulta no encuentra ningún recibo y la revisión y los bytes guardados permanecen iguales. Un reintento explícito confirma una sola vez el paquete preparado.
+
+En otro punto de guardado, un escritor diferente guarda el mismo OSTFP exacto con otro ID de operación. Solo existe su recibo. La operación interrumpida sigue sin recibo; reintentar con la revisión anterior conserva la revisión ganadora y su ZIP.
+
+<a id="verify-sqlite-save-and-read-isolation"></a>
+### Verificar el aislamiento de las lecturas durante el guardado en SQLite
+
+El comando de Windows para OSTFP con Python también comprueba el momento de confirmación para los escritores de Node y Python. Una transacción de lectura abierta impide que el escritor adquiera el bloqueo de SQLite que necesita para confirmar. Al cerrarla, una lectura nueva ve el OSTFP actualizado y su recibo. Si la transacción sigue abierta hasta que vence el tiempo de espera del escritor, se conserva el OSTFP anterior y no aparece un recibo nuevo. El ejemplo ejecuta ambos casos con el modo predeterminado de diario de reversión.
+
+En una base SQLite aparte configurada en modo WAL, cada escritor confirma aunque una transacción de lectura siga abierta. Una conexión nueva del SDK lee el OSTFP actualizado y su recibo justo después de Save. La transacción que ya estaba abierta sigue viendo el archivo anterior y ningún recibo nuevo. Al iniciar otra lectura, ve la revisión nueva.
+
+El ejemplo en modo WAL también instala un disparador de prueba aislado que aborta la inserción del recibo en el primer Save. Ambos lectores ven el OSTFP original sin un recibo nuevo. Al retirar el disparador y reintentar el mismo Save, se comprueba un solo avance de revisión y un recibo correspondiente.
+
+Con la lectura original aún abierta, el ejemplo guarda un segundo título con otro ID de operación. Una conexión nueva recupera por separado ambos recibos y lee el segundo paquete como OSTFP actual. Rechaza las consultas que intercambian las identidades de los paquetes entre los recibos.
+
+En otro punto WAL, cada host reabierto guarda un cambio de título, guarda su Undo como tercera operación y su Redo como cuarta. El primer Save y Undo comparten exactamente los bytes del OSTFP; el segundo Save y Redo también. El ejemplo comprueba los cuatro recibos y confirma que escribir con la revisión anterior correspondiente entra en conflicto tanto después de Undo como después de Redo.
+
+El comando usa el modo `--wal-sync` de la sonda recompilada para reproducir las siete etapas WAL registradas por cada SDK. Comprueba las vistas de título y nota en dos instancias VST3 y espera una lectura al conectar, editar, deshacer y rehacer. Los Save intermedios no aumentan las lecturas.
+
 <a id="run-a-third-party-host-adapter"></a>
 ## Descargar un adaptador de host de terceros
 

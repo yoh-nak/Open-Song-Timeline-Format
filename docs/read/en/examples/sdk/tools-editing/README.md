@@ -621,6 +621,30 @@ After reviewing and discarding that local Undo, the original host adopts the win
 
 The VST3 probe checks that a rejected Save and rejected reload leave the current title and note views intact. The confirmed reload and later title edit each cause one capture per Tool.
 
+### Recover a lost Save response by operation ID
+
+The reopened process also records its conditional Save with an operation ID. After a later title is saved, a reader recovers the earlier receipt without writing. A query pairing the earlier operation ID with the latest package fails the identity check.
+
+The test prepares the proposed identity before saving and interrupts the response after the commit. The host recovers the result with a read-only receipt lookup, then resumes from the saved OSTFP.
+
+The example also interrupts before the SQLite write. The lookup finds no receipt and the stored revision and bytes stay the same. An explicit retry commits the prepared package once.
+
+On a separate checkpoint, another writer saves the exact same OSTFP with a different operation ID. Check that only its receipt exists. The interrupted operation still has no receipt, and retrying it against the previous revision leaves the winning revision and ZIP intact.
+
+### Verify SQLite save and read isolation
+
+The Windows OSTFP command with a Python executable also checks the commit boundary for Node and Python writers. An open read transaction prevents the writer from acquiring the SQLite lock it needs to commit. Releasing the reader lets a fresh read see the updated OSTFP and receipt. Holding the transaction until the writer times out preserves the previous OSTFP and leaves no new receipt. The example runs both cases automatically with the default rollback journal.
+
+In a separate SQLite database configured for WAL mode, each writer commits while an existing read transaction stays open. A fresh SDK connection reads the exact updated OSTFP and its receipt immediately after Save. The existing transaction still sees the previous file and no new receipt, and sees the new revision after starting a fresh read.
+
+The WAL example also installs an isolated test trigger that aborts the receipt insertion on the first Save. Both readers observe the original OSTFP and no new receipt. The example drops the trigger and retries the same Save, verifying one revision advance and a matching receipt.
+
+With the original read still open, the example saves a second title under a new operation ID. A fresh connection recovers both receipts independently and reads the second package as the current OSTFP. It rejects checks that swap the package identities between receipts.
+
+On a separate WAL checkpoint, each reopened host saves a title edit, saves its Undo as a third operation and saves Redo as a fourth. The first Save and Undo share exact OSTFP bytes, as do the second Save and Redo. The example checks all four receipts and confirms that writes against the corresponding older revisions conflict after Undo and after Redo.
+
+The command uses the rebuilt probe's `--wal-sync` mode to replay the seven WAL stages recorded from each SDK. It checks the title and note views in two VST3 instances and expects one capture at attach, edit, Undo and Redo. Each intervening Save keeps the capture count unchanged.
+
 ## Run a third-party host adapter
 
 Use the Windows build above. Implement a command that receives exactly three trailing arguments after any adapter options: the working project file, the case JSON, and an output directory. The directory is new for each case. Operate on the supplied projects only.

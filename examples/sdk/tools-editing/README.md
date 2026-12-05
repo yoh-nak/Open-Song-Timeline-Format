@@ -591,6 +591,8 @@ After reviewing and discarding that local Undo, the original host adopts the win
 
 The VST3 probe checks that a rejected Save and rejected reload leave the current title and note views intact. The confirmed reload and later title edit each cause one capture per Tool.
 
+### Recover a lost Save response by operation ID
+
 The reopened process also records its conditional Save with an operation ID. After a later title is saved, a reader recovers the earlier receipt without writing. A query pairing the earlier operation ID with the latest package fails the identity check.
 
 The test prepares the proposed identity before saving and interrupts the response after the commit. The host recovers the result with a read-only receipt lookup, then resumes from the saved OSTFP.
@@ -598,6 +600,8 @@ The test prepares the proposed identity before saving and interrupts the respons
 The example also interrupts before the SQLite write. The lookup finds no receipt and the stored revision and bytes stay the same. An explicit retry commits the prepared package once.
 
 On a separate checkpoint, another writer saves the exact same OSTFP with a different operation ID. Check that only its receipt exists. The interrupted operation still has no receipt, and retrying it against the previous revision leaves the winning revision and ZIP intact.
+
+### Verify SQLite save and read isolation
 
 The Windows OSTFP command with a Python executable also checks the commit boundary for Node and Python writers. An open read transaction prevents the writer from acquiring the SQLite lock it needs to commit. Releasing the reader lets a fresh read see the updated OSTFP and receipt. Holding the transaction until the writer times out preserves the previous OSTFP and leaves no new receipt. The example runs both cases automatically with the default rollback journal.
 

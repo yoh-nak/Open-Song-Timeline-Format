@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存応答の回収とSQLiteの読み取りを照合する
+
+developの1cebf608から、操作IDでSaveの確定記録を回収する手順と、ロールバックジャーナルとWALそれぞれの読み取り試験を4言語で再生成した。WindowsのVST3参照試験で、応答の喪失後に読み取りだけで保存結果を回収できること、書き込み前に中断した操作に確定記録がないこと、同じZIPを別の操作IDで保存しても元の操作は確定しないことを確認した。WALでは既存の読み取りが旧版を保持し、新規接続は更新後のOSTFPと確定記録を読めた。確定記録の追加に失敗した場合のロールバック、再試行、Undo・Redoによるバイト単位の復元も通過した。編集ガイドの未登録翻訳は528件から495件に減った。独立DAWでの試験は未実施。正式リリースは保留。 [操作IDからの回収](read/ja/examples/sdk/tools-editing/README.md#recover-a-lost-save-response-by-operation-id) · [SQLiteの読み取り試験](read/ja/examples/sdk/tools-editing/README.md#verify-sqlite-save-and-read-isolation)
+
 ## VST3のUndo後の通知と別プロセスからの再読込を確認する
 
 developの758197d4から、遅延通知とUndoの再試行、ベロシティー編集の分岐、別プロセスで開き直す手順を4言語で再生成した。Windowsで音声付きOSTFPのVST3試験とPython・JavaScriptの相互読込を再実行した。改訂14を待つToolによる改訂13の拒否、ビュー不足時のUndo・Redoの再試行、開き直した後の購読とWAVの保持、別ホストが先に保存した場合の古い保存改訂の拒否を確認した。全30個のコード例は原文に一致し、編集ガイドの未登録翻訳は585件から528件に減った。独立DAWでの試験は未実施。正式リリースは保留。 [遅延通知とUndo](read/ja/examples/sdk/tools-editing/README.md#handle-delayed-notifications-and-retry-undo) · [別プロセスで再オープン](read/ja/examples/sdk/tools-editing/README.md#open-the-saved-velocity-edit-in-a-new-process)

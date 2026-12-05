@@ -8968,5 +8968,11 @@
     "ja": "編集側でベロシティー変更をUndoする前に、`project-sync-reopen.mjs` が別のNodeプロセスでチェックポイントを開きます。新しい購読でノートと曲名を報告し、関連付けられたWAVを確認します。旧セッションの通知と読み取り要求は拒否され、SQLiteの保存改訂はそのままです。",
     "es": "Antes de deshacer el cambio de velocidad, `project-sync-reopen.mjs` abre el punto guardado en otro proceso Node. Lee la nota y el título mediante suscripciones nuevas, comprueba el WAV vinculado y rechaza avisos y solicitudes de lectura de la sesión anterior. El lector conserva la revisión guardada en SQLite.",
     "zh": "编辑端 Undo 力度变更前，`project-sync-reopen.mjs` 在独立的 Node 进程里打开检查点。它通过新订阅报告音符和标题，检查已绑定的 WAV，并拒绝原会话的通知与读取请求。读取进程保留 SQLite 中的保存修订。"
+  },
+  "The command uses the rebuilt probe's `--wal-sync` mode to replay the seven WAL stages recorded from each SDK. It checks the title and note views in two VST3 instances and expects one capture at attach, edit, Undo and Redo. Each intervening Save keeps the capture count unchanged.": {
+    "en": "The command uses the rebuilt probe's `--wal-sync` mode to replay the seven WAL stages recorded from each SDK. It checks the title and note views in two VST3 instances and expects one capture at attach, edit, Undo and Redo. Each intervening Save keeps the capture count unchanged.",
+    "ja": "このコマンドは、再ビルドしたプローブの `--wal-sync` モードで、各SDKが記録したWALの7段階を再生します。2個のVST3インスタンスで曲名とノートのビューを照合し、接続、編集、Undo、Redoの各時点で1回ずつ読み取ることを確認します。その間に行うSaveで読み取り回数は増えません。",
+    "es": "El comando usa el modo `--wal-sync` de la sonda recompilada para reproducir las siete etapas WAL registradas por cada SDK. Comprueba las vistas de título y nota en dos instancias VST3 y espera una lectura al conectar, editar, deshacer y rehacer. Los Save intermedios no aumentan las lecturas.",
+    "zh": "命令用重新构建的探针的 `--wal-sync` 模式，重放每套 SDK 记录的七个 WAL 阶段。探针核对两个 VST3 实例中的标题和音符视图，并验证连接、编辑、Undo、Redo 各读取一次。中间的 Save 不增加读取次数。"
   }
 }
