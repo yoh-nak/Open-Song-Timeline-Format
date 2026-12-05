@@ -362,7 +362,7 @@ Con anticipación positiva L, se emite la muestra n−L y se detecta el pico de 
 
 El compresor en serie detecta la mayor amplitud absoluta entre los canales de entrada. Aplica attackFrames y releaseFrames al detector, y usa thresholdDb, ratio, kneeDb y makeupDb para calcular una ganancia común. Los tiempos se indican en fotogramas a la frecuencia del grafo. La entrada detector explícita requiere un enrutamiento fuera de esta operación en serie. [Controlar la dinámica estéreo con un compresor enlazado](../../../guides/es/audio.md#linked-compressor)
 
-[Compresor C++ para búferes Float32 independientes](portable-dsp/README.md#stereo-compression) · [ABI de C para compresión estéreo](portable-dsp/README.md#c-abi-compressor)
+[Compresor C++ para búferes Float32 independientes](portable-dsp/README.md#stereo-compression) · [ABI de C para compresión estéreo](portable-dsp/README.md#c-abi-compressor) · [Comprimir un WAV PCM16](portable-dsp/README.md#compress-pcm16-wav)
 
 ### Recuerda un paquete de observación de igualdad
 

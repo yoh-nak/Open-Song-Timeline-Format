@@ -372,7 +372,7 @@ With positive lookahead L the limiter emits the sample from n−L and detects th
 
 The serial compressor uses the largest absolute input sample across channels as its internal detector. It smooths amplitude with attackFrames and releaseFrames, then applies one gain from thresholdDb, ratio, kneeDb and makeupDb. Times use graph-rate frames and gains use dB. The explicit detector port requires routing outside this serial operation. [Control stereo dynamics with a linked compressor](../docs/guides/en/audio.md#linked-compressor)
 
-[C++ compressor for standalone Float32 audio buffers](portable-dsp/README.md#stereo-compression) · [C ABI for stereo compression](portable-dsp/README.md#c-abi-compressor)
+[C++ compressor for standalone Float32 audio buffers](portable-dsp/README.md#stereo-compression) · [C ABI for stereo compression](portable-dsp/README.md#c-abi-compressor) · [Compress a PCM16 WAV](portable-dsp/README.md#compress-pcm16-wav)
 
 ### Record a packaged equality observation
 

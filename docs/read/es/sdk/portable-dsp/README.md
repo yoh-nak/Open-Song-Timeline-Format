@@ -327,6 +327,25 @@ El primer par pasa a (2, −1). El segundo pasa a aproximadamente (0.3535534, �
 
 [Cliente en Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_compressor.py) · [API de C y ajustes](#c-abi-compressor)
 
+<a name="compress-pcm16-wav"></a>
+
+<a id="write-a-compressed-pcm16-wav"></a>
+#### Escribir un WAV PCM16 comprimido
+
+Indica la biblioteca instalada y un destino sin usar. La herramienta lee PCM16 mono o estéreo por bloques y mantiene la envolvente entre bloques. Conserva la frecuencia de muestreo y el número de fotogramas. La salida se redondea al entero más cercano y se limita a los extremos de PCM16. El archivo aparece cuando todo el procesamiento termina correctamente.
+
+```sh
+python examples/c-api/portable_dsp_compressor_wav.py --describe
+python examples/c-api/portable_dsp_compressor_wav.py ./c-abi-install/lib/libportable_dsp_c.so \
+  input.wav compressed.wav --threshold-db=-12.041199826559248 --ratio 2 --release-frames 3
+```
+
+El descriptor expone umbral, relación, codo, ataque, recuperación y ganancia de compensación en campos legibles por máquina. El resultado informa ajustes, canales, frecuencia y número de fotogramas. El ejemplo usa un detector de pico interno y no añade cola.
+
+![Tres fotogramas PCM16 estéreo muestran la reducción durante la recuperación.](../../../../../sdk/portable-dsp/examples/c-api/compressor-wav.svg)
+
+Con los ajustes del ejemplo, el primer par (16384, −8192) pasa a (11585, −5793). El siguiente par (4096, 2048) pasa a (3264, 1632) durante la recuperación de la envolvente. Los bloques de uno o varios fotogramas producen el mismo PCM. [Código del comando](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_compressor_wav.py)
+
 <a id="apply-a-fixed-impulse-response-from-python"></a>
 #### Aplica una respuesta al impulso fija desde Python
 

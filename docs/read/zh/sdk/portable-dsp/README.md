@@ -327,6 +327,25 @@ with Compressor("./c-abi-install/lib/libportable_dsp_c.so",
 
 [Python 客户端](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_compressor.py) · [C API 与设置](#c-abi-compressor)
 
+<a name="compress-pcm16-wav"></a>
+
+<a id="write-a-compressed-pcm16-wav"></a>
+#### 写出压缩后的 PCM16 WAV
+
+提供已安装的库和尚未使用的输出路径。工具分块读取单声道或立体声 PCM16，检测包络会跨块保留。保留输入的采样率和帧数。转换时取最近整数并限制在 PCM16 的取值范围内。全部帧处理成功后才发布输出。
+
+```sh
+python examples/c-api/portable_dsp_compressor_wav.py --describe
+python examples/c-api/portable_dsp_compressor_wav.py ./c-abi-install/lib/libportable_dsp_c.so \
+  input.wav compressed.wav --threshold-db=-12.041199826559248 --ratio 2 --release-frames 3
+```
+
+描述符以机器可读字段提供阈值、压缩比、拐点、启动、释放和补偿增益。结果包含已应用的设置、声道数、采样率和帧数。示例使用内部峰值检测器，尾音帧数为零。
+
+![三帧立体声 PCM16 展示释放期间的持续增益衰减。](../../../../../sdk/portable-dsp/examples/c-api/compressor-wav.svg)
+
+按示例设置，首对采样 (16384, −8192) 变为 (11585, −5793)。检测包络下降时，下一对 (4096, 2048) 变为 (3264, 1632)。每块处理一帧或多帧均输出相同 PCM。 [命令源代码](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_compressor_wav.py)
+
 <a id="apply-a-fixed-impulse-response-from-python"></a>
 #### 从 Python 应用固定脉冲响应
 

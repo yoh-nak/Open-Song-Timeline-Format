@@ -1,4 +1,11 @@
 {
+  "Compress a PCM16 WAV": "压缩 PCM16 WAV",
+  "Command source": "命令源代码",
+  "Pass the installed library and an unused output path. The tool reads mono or stereo PCM16 in blocks. It retains the detector envelope across blocks and preserves the input sample rate and frame count. PCM16 conversion rounds to the nearest integer and saturates at the PCM16 endpoints. The output becomes visible after all frames succeed.": "提供已安装的库和尚未使用的输出路径。工具分块读取单声道或立体声 PCM16，检测包络会跨块保留。保留输入的采样率和帧数。转换时取最近整数并限制在 PCM16 的取值范围内。全部帧处理成功后才发布输出。",
+  "The descriptor exposes threshold, ratio, knee, attack, release and makeup as machine-readable fields. The result reports the applied settings, channel count, sample rate and frame counts. The example uses an internal peak detector and writes zero tail frames.": "描述符以机器可读字段提供阈值、压缩比、拐点、启动、释放和补偿增益。结果包含已应用的设置、声道数、采样率和帧数。示例使用内部峰值检测器，尾音帧数为零。",
+  "Three stereo PCM16 frames show the gain reduction persisting during release.": "三帧立体声 PCM16 展示释放期间的持续增益衰减。",
+  "With the example settings, the first stereo pair (16384, −8192) becomes (11585, −5793). The next pair (4096, 2048) becomes (3264, 1632) while the detector envelope falls. Processing one or several frames per block yields identical PCM.": "按示例设置，首对采样 (16384, −8192) 变为 (11585, −5793)。检测包络下降时，下一对 (4096, 2048) 变为 (3264, 1632)。每块处理一帧或多帧均输出相同 PCM。",
+  "Write a compressed PCM16 WAV": "写出压缩后的 PCM16 WAV",
   ". Protected ranges, existing chords in range, invalid key or meter, duplicate IDs, stale input and unreviewed": "。如果存在保护范围冲突、已有和弦、无效的调或拍号、重复 ID、旧基准或未经审查的",
   "Four C-major chords occupy 0 to 15360 Source Tick at PPQ 960.": "PPQ 960 时四个 C 大调和弦位于 Source Tick 0 至 15360。",
   "Four diatonic triad degrees, in source-bar order.": "按小节排列的四个调内三和弦级数。",

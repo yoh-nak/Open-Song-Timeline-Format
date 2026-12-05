@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立コンプレッサーでPCM16 WAVを書き出す
+
+developのf667f708から、独立Pythonクライアントでモノラル・ステレオPCM16 WAVを加工し、新しいWAVに保存できるようにした。元のサンプルレートとフレーム数を保持してテールは0フレーム。左右共通ゲインとリリースを、1・2・4・10フレームのブロックで同じPCMになることまで検証した。WindowsではWAVコンプレッサー5件、Pythonコンプレッサー5件、既存WAV FIR5件が通過。切れた入力からの途中出力や既存の出力先の上書きを防ぎ、4言語ガイドと機械可読の設定記述子を追加した。 [WAVの図解とコマンド](read/ja/sdk/portable-dsp/README.md#compress-pcm16-wav)
+
+次は和声候補を既存OSTFPへ反映する限定トランザクションを検証する。ScoreとProductionのpin更新、対象外メンバーの完全バイト保持、要レビューの付随文書の拒否を照合する。独立DSPではWAVコンプレッサーを外部ツールから呼ぶ経路を続ける。正式リリースは保留。
+
 ## 4小節の和声をオフラインで生成する
 
 developのecc97555から、TypeScript／JavaScriptとPythonで、OSTF Core 6.0.0の指定範囲に4小節のコード候補を生成して照合するAPIを追加した。内蔵エンジンはCメジャーでC・F・G・Cを出し、差し替えたProviderは別のPPQでD♭・B♭m・Cdim・A♭の案を返す。両SDKで、元バイトを保持し、harmony.chordsだけを追加したCoreを生成して、新しいOSTFPから読み直した。保護区間、既存コードとの重なり、候補の改変、古い元バイト、ID衝突、未対応条件の拒否を照合した。WindowsでJavaScript全98件、Python全85件と両方の実行例が通過。4言語のAPI索引とOverviewを更新した。 [図解と実行例](read/ja/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)

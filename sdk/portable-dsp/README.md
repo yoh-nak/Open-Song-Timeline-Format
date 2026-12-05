@@ -309,6 +309,24 @@ The first pair becomes (2, −1). The second becomes approximately (0.3535534, �
 
 [Python client](examples/c-api/portable_dsp_compressor.py) · [C API and settings](#c-abi-compressor)
 
+<a name="compress-pcm16-wav"></a>
+
+#### Write a compressed PCM16 WAV
+
+Pass the installed library and an unused output path. The tool reads mono or stereo PCM16 in blocks. It retains the detector envelope across blocks and preserves the input sample rate and frame count. PCM16 conversion rounds to the nearest integer and saturates at the PCM16 endpoints. The output becomes visible after all frames succeed.
+
+```sh
+python examples/c-api/portable_dsp_compressor_wav.py --describe
+python examples/c-api/portable_dsp_compressor_wav.py ./c-abi-install/lib/libportable_dsp_c.so \
+  input.wav compressed.wav --threshold-db=-12.041199826559248 --ratio 2 --release-frames 3
+```
+
+The descriptor exposes threshold, ratio, knee, attack, release and makeup as machine-readable fields. The result reports the applied settings, channel count, sample rate and frame counts. The example uses an internal peak detector and writes zero tail frames.
+
+![Three stereo PCM16 frames show the gain reduction persisting during release.](examples/c-api/compressor-wav.svg)
+
+With the example settings, the first stereo pair (16384, −8192) becomes (11585, −5793). The next pair (4096, 2048) becomes (3264, 1632) while the detector envelope falls. Processing one or several frames per block yields identical PCM. [Command source](examples/c-api/portable_dsp_compressor_wav.py)
+
 #### Apply a fixed impulse response from Python
 
 Fir loads the installed shared library, copies the coefficient sequence into a prepared processor and applies the kernel to writable native Float32 buffers. The Python example keeps one processor across both blocks.

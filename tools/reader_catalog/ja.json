@@ -1,4 +1,11 @@
 {
+  "Compress a PCM16 WAV": "PCM16 WAVにコンプレッサーをかける",
+  "Command source": "コマンドのソース",
+  "Pass the installed library and an unused output path. The tool reads mono or stereo PCM16 in blocks. It retains the detector envelope across blocks and preserves the input sample rate and frame count. PCM16 conversion rounds to the nearest integer and saturates at the PCM16 endpoints. The output becomes visible after all frames succeed.": "インストール済みライブラリと未使用の出力先を指定します。モノラルまたはステレオのPCM16 WAVをブロック単位で読み、検出レベルをブロック間で引き継ぎます。サンプルレートとフレーム数は入力と同じです。出力時は最近接整数に丸め、PCM16の上下限に収めます。全フレームの処理が成功してから出力ファイルを配置します。",
+  "The descriptor exposes threshold, ratio, knee, attack, release and makeup as machine-readable fields. The result reports the applied settings, channel count, sample rate and frame counts. The example uses an internal peak detector and writes zero tail frames.": "記述子では、しきい値、レシオ、ニー、アタック、リリース、メイクアップを機械可読のフィールドで取得できます。結果は適用した設定、チャンネル数、サンプルレート、フレーム数を返します。内部ピークを検出し、テールフレームは0です。",
+  "Three stereo PCM16 frames show the gain reduction persisting during release.": "ステレオPCM16の3フレームで、リリース中も減衰が続くことを示す。",
+  "With the example settings, the first stereo pair (16384, −8192) becomes (11585, −5793). The next pair (4096, 2048) becomes (3264, 1632) while the detector envelope falls. Processing one or several frames per block yields identical PCM.": "例の設定では、最初のステレオサンプル(16384, −8192)は(11585, −5793)になります。検出レベルが下がる間に、次の(4096, 2048)は(3264, 1632)になります。1フレームずつ処理しても、まとめて処理しても同じPCMになります。",
+  "Write a compressed PCM16 WAV": "圧縮したPCM16 WAVを書き出す",
   ". Protected ranges, existing chords in range, invalid key or meter, duplicate IDs, stale input and unreviewed": "だけを追加します。保護範囲や既存コードとの重なり、非対応の調や拍子、重複ID、古い元バイト、未検証の",
   "Four C-major chords occupy 0 to 15360 Source Tick at PPQ 960.": "Cメジャーの4コードをPPQ 960のSource Tick 0から15360に配置する。",
   "Four diatonic triad degrees, in source-bar order.": "小節順の4つのダイアトニック三和音の度数。",

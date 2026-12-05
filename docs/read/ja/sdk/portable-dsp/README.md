@@ -327,6 +327,25 @@ with Compressor("./c-abi-install/lib/libportable_dsp_c.so",
 
 [Pythonクライアント](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_compressor.py) · [C APIと設定](#c-abi-compressor)
 
+<a name="compress-pcm16-wav"></a>
+
+<a id="write-a-compressed-pcm16-wav"></a>
+#### 圧縮したPCM16 WAVを書き出す
+
+インストール済みライブラリと未使用の出力先を指定します。モノラルまたはステレオのPCM16 WAVをブロック単位で読み、検出レベルをブロック間で引き継ぎます。サンプルレートとフレーム数は入力と同じです。出力時は最近接整数に丸め、PCM16の上下限に収めます。全フレームの処理が成功してから出力ファイルを配置します。
+
+```sh
+python examples/c-api/portable_dsp_compressor_wav.py --describe
+python examples/c-api/portable_dsp_compressor_wav.py ./c-abi-install/lib/libportable_dsp_c.so \
+  input.wav compressed.wav --threshold-db=-12.041199826559248 --ratio 2 --release-frames 3
+```
+
+記述子では、しきい値、レシオ、ニー、アタック、リリース、メイクアップを機械可読のフィールドで取得できます。結果は適用した設定、チャンネル数、サンプルレート、フレーム数を返します。内部ピークを検出し、テールフレームは0です。
+
+![ステレオPCM16の3フレームで、リリース中も減衰が続くことを示す。](../../../../../sdk/portable-dsp/examples/c-api/compressor-wav.svg)
+
+例の設定では、最初のステレオサンプル(16384, −8192)は(11585, −5793)になります。検出レベルが下がる間に、次の(4096, 2048)は(3264, 1632)になります。1フレームずつ処理しても、まとめて処理しても同じPCMになります。 [コマンドのソース](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_compressor_wav.py)
+
 <a id="apply-a-fixed-impulse-response-from-python"></a>
 #### Pythonから固定のインパルス応答を適用する
 

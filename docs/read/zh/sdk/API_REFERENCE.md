@@ -362,7 +362,7 @@ FIR 按延迟升序应用 1 至 262,144 个有限系数，各声道分别从全�
 
 串行压缩器用输入各声道的最大绝对振幅作为内部检测信号。用 attackFrames 和 releaseFrames 平滑振幅，再根据 thresholdDb、ratio、kneeDb 和 makeupDb 求出共享增益。时间以图采样率下的帧为单位。显式 detector 端口需要此串行处理之外的路由。 [用联动压缩器控制立体声动态](../../../guides/zh/audio.md#linked-compressor)
 
-[用于独立 Float32 音频缓冲区的 C++ 压缩器](portable-dsp/README.md#stereo-compression) · [立体声压缩的 C ABI](portable-dsp/README.md#c-abi-compressor)
+[用于独立 Float32 音频缓冲区的 C++ 压缩器](portable-dsp/README.md#stereo-compression) · [立体声压缩的 C ABI](portable-dsp/README.md#c-abi-compressor) · [压缩 PCM16 WAV](portable-dsp/README.md#compress-pcm16-wav)
 
 ### 记录包装平等观察
 
