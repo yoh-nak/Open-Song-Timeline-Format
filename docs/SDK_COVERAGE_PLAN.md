@@ -12,6 +12,8 @@ Standalone fades retain packed PCM24 width. Windows CLI checks both ramp endpoin
 
 Standalone edge trimming retains packed PCM24 samples and reports the source start and frame count. Windows CLI verifies strict threshold comparison and preserved quiet frames inside the range. MCP verifies a PCM24 trim-to-fade chain with the trim source coordinates. [WAV trimming](../sdk/portable-dsp/README.md#trim-quiet-audio-from-the-ends-of-a-wav)
 
+Standalone downmix writes packed PCM24 mono for packed PCM24 stereo input. Windows CLI checks cancellation, ties rounded away from zero, both endpoints, block boundaries and empty audio. MCP validates the resulting mono samples and peak. [WAV downmix](../sdk/portable-dsp/README.md#convert-a-stereo-wav-to-mono)
+
 The standalone WAV extractor preserves packed PCM24 sample bytes and source format in the selected frame range. Windows CLI checks cover odd mono data padding, empty extracts, and a stereo range spanning multiple copy blocks. The MCP response validates and the written WAV matches the CLI byte for byte. [WAV extraction](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)
 
 Standalone reversal reorders packed PCM24 frames while retaining their sample bytes and format. Windows CLI verifies mono, empty and multi-block stereo files against independent expectations. Both CLI and MCP verify byte identity after two reversals of a canonical WAV. [WAV reversal](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)

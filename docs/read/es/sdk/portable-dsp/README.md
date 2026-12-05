@@ -1289,7 +1289,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 El análisis acepta RIFF WAVE mono o estéreo con PCM entero. Devuelve la frecuencia de muestreo, el número de tramas, el pico y el RMS en el orden de los canales. Las muestras se dividen entre 32 768 para PCM16 y entre 8 388 608 para PCM24 empaquetado. En un archivo vacío, el pico y el RMS son cero.
 
-Con PCM24 empaquetado, `--inspect` y `portable_dsp_wav_inspect` devuelven `sampleBits: 24`. La magnitud lineal de −8 388 608 es 1 y la de +8 388 607 es 1 − 2⁻²³. Los intervalos y ventanas usan la misma escala. Las comparaciones alineadas admiten PCM16 y PCM24 juntos. La ganancia, la normalización de picos, los fundidos, el recorte de extremos, la extracción, la inversión temporal, el silencio, la concatenación, la selección de canal y la combinación estéreo también admiten PCM24. El recuento de extremos PCM16 requiere una entrada PCM16.
+Con PCM24 empaquetado, `--inspect` y `portable_dsp_wav_inspect` devuelven `sampleBits: 24`. La magnitud lineal de −8 388 608 es 1 y la de +8 388 607 es 1 − 2⁻²³. Los intervalos y ventanas usan la misma escala. Las comparaciones alineadas admiten PCM16 y PCM24 juntos. La ganancia, la normalización de picos, los fundidos, el recorte de extremos, la extracción, la inversión temporal, el silencio, la concatenación, la selección de canal, la mezcla a mono y la combinación estéreo también admiten PCM24. El recuento de extremos PCM16 requiere una entrada PCM16.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -1913,7 +1913,7 @@ El primer y el último fotograma del fragmento quedan en silencio. Ambos canales
 <a id="convert-a-stereo-wav-to-mono"></a>
 ### Convertir un WAV estéreo a mono
 
-La mezcla a mono crea una copia de un canal de un WAV PCM16 estéreo para una aplicación que espera audio mono. La salida conserva la frecuencia de muestreo y el número de fotogramas de la entrada.
+La mezcla a mono admite WAV estéreo PCM16 o PCM24 empaquetado. La salida conserva la profundidad de bits, la frecuencia de muestreo y el número de tramas. El resultado PCM24 incluye `sampleBits: 24`.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --downmix input.wav mono.wav

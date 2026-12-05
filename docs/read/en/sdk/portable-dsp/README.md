@@ -1255,7 +1255,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 The inspector accepts mono or stereo integer PCM in RIFF WAVE format. It reports sample rate, frame count, peak and RMS in file channel order. Samples are scaled by 32,768 for PCM16 and 8,388,608 for packed PCM24. Empty files report zero peak and RMS.
 
-For packed PCM24, `--inspect` and `portable_dsp_wav_inspect` return `sampleBits: 24`. For example, the sample −8,388,608 has linear magnitude 1 and +8,388,607 has magnitude 1 − 2⁻²³. Range and window measurements use the same normalization. Aligned comparisons can mix PCM16 and PCM24. Gain, peak normalization, fades, trimming, extraction, reversal, silence padding, concatenation, channel selection and stereo joining also accept PCM24. PCM16 endpoint counts still require PCM16.
+For packed PCM24, `--inspect` and `portable_dsp_wav_inspect` return `sampleBits: 24`. For example, the sample −8,388,608 has linear magnitude 1 and +8,388,607 has magnitude 1 − 2⁻²³. Range and window measurements use the same normalization. Aligned comparisons can mix PCM16 and PCM24. Gain, peak normalization, fades, trimming, extraction, reversal, silence padding, concatenation, channel selection, downmix and stereo joining also accept PCM24. PCM16 endpoint counts still require PCM16.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -1858,7 +1858,7 @@ The first and last excerpt frames become silent. Each channel follows the same 0
 
 ### Convert a stereo WAV to mono
 
-Use downmix to make a one-channel copy of a stereo PCM16 WAV for an application that expects mono audio. The output keeps the input sample rate and frame count.
+Use downmix to make a mono WAV from stereo PCM16 or packed PCM24. It preserves the sample width, sample rate and frame count. PCM24 results include `sampleBits: 24`.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --downmix input.wav mono.wav

@@ -1289,7 +1289,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 RIFF WAVのモノラルまたはステレオの整数PCMを解析し、サンプルレート、フレーム数、チャンネル順のピークとRMSを返します。線形振幅はPCM16なら32,768、3バイトで格納されたPCM24なら8,388,608でサンプルを割った値です。空のファイルではピークとRMSは0です。
 
-PCM24では `--inspect` と `portable_dsp_wav_inspect` の結果に `sampleBits: 24` が入ります。たとえば −8,388,608 の絶対振幅は1、+8,388,607 は 1 − 2⁻²³ です。範囲指定と区間ごとの測定でも同じ尺度を使います。サンプルレートや区間がそろっていれば、PCM16とPCM24を比較できます。PCM24はゲイン、ピーク正規化、フェード、トリム、区間の切り出し、逆再生用の書き出し、前後の無音追加、連結、左右チャンネルの分離・結合にも使えます。PCM16の端点カウントにはPCM16入力が必要です。
+PCM24では `--inspect` と `portable_dsp_wav_inspect` の結果に `sampleBits: 24` が入ります。たとえば −8,388,608 の絶対振幅は1、+8,388,607 は 1 − 2⁻²³ です。範囲指定と区間ごとの測定でも同じ尺度を使います。サンプルレートや区間がそろっていれば、PCM16とPCM24を比較できます。PCM24はゲイン、ピーク正規化、フェード、トリム、区間の切り出し、逆再生用の書き出し、前後の無音追加、連結、左右チャンネルの分離・結合、モノラル変換にも使えます。PCM16の端点カウントにはPCM16入力が必要です。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -1913,7 +1913,7 @@ with wave.open("excerpt-source.wav", "wb") as output:
 <a id="convert-a-stereo-wav-to-mono"></a>
 ### ステレオWAVをモノラルに変換する
 
-モノラル音声を必要とするアプリ向けに、ステレオPCM16 WAVから1チャンネルのWAVを作ります。サンプルレートとフレーム数は元のWAVと同じです。
+ステレオのPCM16または1サンプル3バイトのPCM24をモノラルに変換します。ビット深度、サンプルレート、フレーム数を保ちます。PCM24の結果には `sampleBits: 24` が入ります。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --downmix input.wav mono.wav

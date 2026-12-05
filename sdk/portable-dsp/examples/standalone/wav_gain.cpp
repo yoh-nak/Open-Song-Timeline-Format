@@ -162,8 +162,8 @@ void describe_fade() {
 void describe_downmix() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << downmix_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << R"(,"audio":{"container":"riff-wave","encoding":"pcm-s16le","channels":[2]})"
-              << R"(,"outputAudio":{"container":"riff-wave","encoding":"pcm-s16le","channels":[1]},"parameters":{}})"
+              << R"(,"audio":{"container":"riff-wave","encoding":"pcm-s16le","encodings":["pcm-s16le","pcm-s24le"],"channels":[2]})"
+              << R"(,"outputAudio":{"container":"riff-wave","encoding":"pcm-s16le","encodings":["pcm-s16le","pcm-s24le"],"channels":[1]},"parameters":{}})"
               << '\n';
 }
 
@@ -880,7 +880,7 @@ void write_stereo_as_mono(std::ifstream& input, const Wave& wave, const std::fil
     mono.data_size = frames * sample_bytes;
     const auto mono_sample = [channel, sample_bytes, read_sample = pcm24 ? read_pcm24 : read_pcm16](const Byte* stereo_frame) {
         if (channel) return read_sample(stereo_frame + (*channel == StereoChannel::right ? sample_bytes : 0));
-        const auto sum = read_pcm16(stereo_frame) + read_pcm16(stereo_frame + 2);
+        const auto sum = read_sample(stereo_frame) + read_sample(stereo_frame + sample_bytes);
         // Integer division truncates toward zero. Adjust half ties away from zero.
         return sum / 2 + sum % 2;
     };
@@ -1488,7 +1488,7 @@ int main(int argc, char** argv) {
                 }
             }
             auto input = open_wave(argv[2]);
-            const auto wave = inspect_wave(input, select_channel);
+            const auto wave = inspect_wave(input, !invert);
             if (invert) {
                 invert_polarity(input, wave, argv[3], channel);
             } else {

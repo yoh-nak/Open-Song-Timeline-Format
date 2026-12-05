@@ -265,7 +265,7 @@ def output_schema(method, version, channels, max_windows=None, *, input_properti
             result[name] = {"type": "number", "minimum": 0, "maximum": 1}
     audio_result = object_schema(result)
     if method in ("render", "normalize", "fade", "extract", "trim", "reverse", "padSilence",
-                  "concatenate", "selectChannel", "joinStereo") and pcm24:
+                  "concatenate", "downmix", "selectChannel", "joinStereo") and pcm24:
         audio_result["properties"]["sampleBits"] = {"const": 24}
     if method == "removeDcOffset":
         audio_result["allOf"] = [

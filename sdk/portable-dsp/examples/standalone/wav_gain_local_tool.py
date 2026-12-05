@@ -222,9 +222,10 @@ def describe_fade(descriptor):
 
 
 def describe_downmix(descriptor):
+    widths = "PCM16 or packed PCM24" if "pcm-s24le" in descriptor["audio"].get("encodings", ()) else "PCM16"
     return describe_wav_writer(
         descriptor, "portable_dsp_wav_downmix",
-        "Average the left and right channels of a stereo PCM16 WAV into a new mono WAV in the audio directory.",
+        f"Average the left and right channels of a stereo {widths} WAV into a new mono WAV in the audio directory.",
         {},
     ) | {"outputAudio": descriptor["outputAudio"]}
 

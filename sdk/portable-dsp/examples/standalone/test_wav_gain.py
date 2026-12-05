@@ -1191,7 +1191,7 @@ def check_pcm24_fade(tool, root):
 
 def check_downmix(tool, root):
     descriptor = json.loads(subprocess.check_output([tool, "--describe-downmix"]))
-    stereo = {"container": "riff-wave", "encoding": "pcm-s16le", "channels": [2]}
+    stereo = {"container": "riff-wave", "encoding": "pcm-s16le", "encodings": ["pcm-s16le", "pcm-s24le"], "channels": [2]}
     assert descriptor == {
         "operation": "downmix", "descriptorVersion": 1, "resultVersion": 1, "errorVersion": 1,
         "audio": stereo, "outputAudio": stereo | {"channels": [1]}, "parameters": {},
@@ -1757,6 +1757,34 @@ def check_stereo_join(tool, root):
         assert audio.getparams()[:4] == (2, 2, 48000, 0)
 
 
+def check_pcm24_downmix(tool, root):
+    full = 2**23
+    pairs = (-full, -full, full - 1, full - 1, full - 1, -full, 1, 0, -1, 0, 123, -123)
+    mono = (-full, full - 1, -1, 1, -1, 0)
+    for label, samples, expected_samples in (
+        ("boundary", pairs * 684 + (0, 3), mono * 684 + (2,)),
+        ("empty", (), ()),
+    ):
+        source = root / f"downmix24-{label}.wav"
+        output = source.with_suffix(".mono.wav")
+        reference = source.with_suffix(".expected.wav")
+        write_pcm24(source, 2, samples)
+        write_pcm24(reference, 1, expected_samples)
+        original = source.read_bytes()
+        result = json.loads(subprocess.check_output([tool, "--downmix", source, output]))
+        assert result == {
+            "operation": "downmix", "resultVersion": 1, "sampleRateHz": 48000, "sourceChannels": 2,
+            "channels": 1, "frames": len(expected_samples), "sampleBits": 24,
+            "outputPeakLinear": max(map(abs, expected_samples), default=0) / full,
+        }
+        assert output.read_bytes() == reference.read_bytes() and source.read_bytes() == original
+    missing = root / "downmix24-mono-refused.wav"
+    refused = subprocess.run([tool, "--json-errors", "--downmix", root / "downmix24-boundary.mono.wav", missing],
+                             capture_output=True)
+    assert refused.returncode == 1 and json.loads(refused.stderr)["code"] == "unsupported_wave"
+    assert not missing.exists()
+
+
 def check_pcm24_stereo_round_trip(tool, root):
     for flag in ("--describe-channel-selection", "--describe-stereo-join"):
         descriptor = json.loads(subprocess.check_output([tool, flag]))
@@ -2173,6 +2201,7 @@ if __name__ == "__main__":
         check_fade(sys.argv[1], root)
         check_pcm24_fade(sys.argv[1], root)
         check_downmix(sys.argv[1], root)
+        check_pcm24_downmix(sys.argv[1], root)
         check_dc_offset(sys.argv[1], root)
         check_pcm16_limits(sys.argv[1], root)
         check_stereo_similarity(sys.argv[1], root)

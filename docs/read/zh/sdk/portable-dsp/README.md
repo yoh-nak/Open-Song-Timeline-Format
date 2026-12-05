@@ -1289,7 +1289,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 分析工具接受单声道或立体声 RIFF WAVE 整数 PCM。结果按文件中的声道顺序提供采样率、帧数、峰值和 RMS。PCM16 样本除以 32,768，三字节 PCM24 样本除以 8,388,608。空文件的峰值和 RMS 均为零。
 
-读取三字节 PCM24 时，`--inspect` 和 `portable_dsp_wav_inspect` 的结果包含 `sampleBits: 24`。−8,388,608 的线性绝对幅度为 1，+8,388,607 的幅度为 1 − 2⁻²³。区间和窗口采用相同的尺度。对齐比较可同时使用 PCM16 和 PCM24。增益、峰值归一化、淡入淡出、首尾裁剪、片段提取、时间倒序、首尾添加静音、拼接、声道选取和立体声合并也支持 PCM24。PCM16 端点计数要求 PCM16 输入。
+读取三字节 PCM24 时，`--inspect` 和 `portable_dsp_wav_inspect` 的结果包含 `sampleBits: 24`。−8,388,608 的线性绝对幅度为 1，+8,388,607 的幅度为 1 − 2⁻²³。区间和窗口采用相同的尺度。对齐比较可同时使用 PCM16 和 PCM24。增益、峰值归一化、淡入淡出、首尾裁剪、片段提取、时间倒序、首尾添加静音、拼接、声道选取、混合为单声道和立体声合并也支持 PCM24。PCM16 端点计数要求 PCM16 输入。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -1913,7 +1913,7 @@ with wave.open("excerpt-source.wav", "wb") as output:
 <a id="convert-a-stereo-wav-to-mono"></a>
 ### 将立体声 WAV 转换为单声道
 
-将立体声 PCM16 WAV 转换为单声道副本，供需要单声道音频的应用使用。输出保留输入的采样率与帧数。
+将立体声 PCM16 或三字节 PCM24 WAV 混合为单声道。输出保留位深、采样率和帧数。PCM24 结果包含 `sampleBits: 24`。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --downmix input.wav mono.wav

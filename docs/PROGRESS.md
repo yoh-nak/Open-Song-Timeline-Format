@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 24ビットの左右を平均してモノラルにする
+
+developの4ddbb716から、独立WAVツールのモノラル変換がPCM24のビット深度を維持する。Windows CLIで左右の相殺、正負の中間値、フルスケール、空入力、処理ブロック境界とモノラル入力の拒否を確認した。MCPで3フレームの出力と実測ピークを照合し、既存試験も通過。次はPCM24の極性反転を実装し、片側だけの反転と負側端点の飽和を検証する。正式リリースは保留。 [モノラル変換の手順](../sdk/portable-dsp/README.md#convert-a-stereo-wav-to-mono)
+
 ## 24ビットWAVの前後をトリムして元の位置を記録する
 
 developのc161949aから、独立WAVツールでPCM24の前後をトリムし、元ファイルでの開始位置と総フレーム数を返せる。Windows CLIでしきい値と同じ±1のフレームの除外、モノラルの奇数長、ステレオのブロック境界、区間内の無音、無音・空入力を照合。MCPで切り出し前の開始フレーム1を記録し、ビット深度を保ったまま後続フェードに渡せることを確認した。次は左右を平均するモノラル変換をPCM24に対応させ、半端値の丸めと左右相殺を照合する。正式リリースは保留。 [トリムの手順](../sdk/portable-dsp/README.md#trim-quiet-audio-from-the-ends-of-a-wav)

@@ -1057,9 +1057,10 @@ async def check_channel_selection(process, directory, tool, source):
 async def check_pcm24_channels(process, tools, directory):
     stereo = directory / "24bit-stereo.wav"
     joined = directory / "24bit-rejoined.wav"
+    mixed = directory / "24bit-mid.wav"
     left, right = [-8388608, 1, -2], [8388607, -3, 4]
     write_pcm24(stereo, 2, (sample for pair in zip(left, right) for sample in pair))
-    originals = [stereo, joined]
+    originals = [stereo, joined, mixed]
     selector = tools["portable_dsp_wav_select_channel"]
     join = tools["portable_dsp_wav_join_stereo"]
     assert all("PCM24" in tool["description"] for tool in (selector, join))
@@ -1088,6 +1089,20 @@ async def check_pcm24_channels(process, tools, directory):
         data = reply["structuredContent"]
         Draft202012Validator(join["outputSchema"]).validate(data)
         assert data["audioResult"]["sampleBits"] == 24 and joined.read_bytes() == stereo.read_bytes()
+        downmix = tools["portable_dsp_wav_downmix"]
+        result = await exchange(process, "tools/call", {
+            "name": downmix["name"], "arguments": {"source": joined.name, "destination": mixed.name},
+        }, 518)
+        assert "PCM24" in downmix["description"] and not result.get("isError"), result
+        payload = result["structuredContent"]
+        Draft202012Validator(downmix["outputSchema"]).validate(payload)
+        assert payload["audioResult"] == {
+            "operation": "downmix", "resultVersion": 1, "sampleRateHz": 48000, "sourceChannels": 2,
+            "channels": 1, "frames": 3, "outputPeakLinear": 1 / 2**23, "sampleBits": 24,
+        }
+        with wave.open(str(mixed), "rb") as audio:
+            assert audio.getparams()[:4] == (1, 3, 48000, 3)
+            assert audio.readframes(3) == bytes.fromhex("ffffff ffffff 010000")
     finally:
         for file in originals:
             file.unlink(missing_ok=True)
