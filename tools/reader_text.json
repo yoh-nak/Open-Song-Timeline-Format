@@ -9688,5 +9688,11 @@
     "ja": "レンダー完了後に応答を受け取れなかったら、元のインスタンスIDとブロックIDで、同じ接続から read-timed-audio-result または ostf_read_timed_audio_result を呼び出します。MCP試験では元の応答を取り消し、音声IDを照会し直して、再レンダーせずに全バイトを照合します。",
     "es": "Si se pierde la respuesta de un render completado, llame a read-timed-audio-result u ostf_read_timed_audio_result por la misma conexión con los identificadores originales de instancia y bloque. La prueba MCP cancela la respuesta original, recupera el descriptor y comprueba todos los bytes sin renderizar de nuevo.",
     "zh": "如果渲染已完成但响应丢失，可在同一连接上使用原始实例 ID 和处理块 ID 调用 read-timed-audio-result 或 ostf_read_timed_audio_result。MCP 测试会取消原始响应，再找回音频描述并核对全部字节，无需再次渲染。"
+  },
+  "Pass the AUv3 parameter-tree probe to check_timed_audio_mcp.py to exercise a 49152-frame mono render. The long audition spans 96 native blocks, with gain changes near its beginning and end. The client compares every recovered PCM byte and the host checks that the second plug-in instance stays at its initial gain.": {
+    "en": "Pass the AUv3 parameter-tree probe to check_timed_audio_mcp.py to exercise a 49152-frame mono render. The long audition spans 96 native blocks, with gain changes near its beginning and end. The client compares every recovered PCM byte and the host checks that the second plug-in instance stays at its initial gain.",
+    "ja": "check_timed_audio_mcp.py にAUv3のパラメーターツリープローブを渡すと、49152フレームのモノ音声を検証できます。試聴には96個のネイティブブロックがあり、冒頭付近と末尾付近でゲインを変えます。クライアントが回復したPCMを全バイト照合し、ホストはもう一方のプラグインのゲインが初期値のままであることを確認します。",
+    "es": "Pase la sonda del árbol de parámetros AUv3 a check_timed_audio_mcp.py para probar un render mono de 49152 cuadros. La escucha abarca 96 bloques nativos y cambia la ganancia cerca del principio y del final. El cliente compara todos los bytes PCM recuperados y el host verifica que la otra instancia conserve su ganancia inicial.",
+    "zh": "向 check_timed_audio_mcp.py 传入 AUv3 参数树探针可验证 49152 帧的单声道渲染。试听跨越 96 个原生处理块，在开头和结尾附近改变增益。客户端核对恢复出的全部 PCM 字节，宿主确认另一插件实例的增益保持初始值。"
   }
 }

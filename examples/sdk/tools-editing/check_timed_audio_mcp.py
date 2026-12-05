@@ -1,7 +1,8 @@
-"""Read an oversized synthetic stereo audition through MCP stdio."""
+"""Read oversized stereo reference and native AUv3 auditions through MCP stdio."""
 
 import asyncio
 from base64 import b64decode
+from contextlib import nullcontext
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -13,6 +14,7 @@ from time import monotonic, sleep
 from jsonschema import Draft202012Validator
 
 from block_automation_host import OfflineStepOffer
+from check_au_parameter_tree import LEAD, SOURCE_PCM, running_instances
 from check_parameter_mcp import exchange, receive, send
 from parameter_mcp import serve_parameter_mcp
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
@@ -20,18 +22,49 @@ from test_timed_offer import GainFixture
 
 
 SAMPLES = [0.125] * 48000 + [-0.25] * 48000
+NATIVE_BLOCK_FRAMES = 512
+NATIVE_FRAMES = NATIVE_BLOCK_FRAMES * 96
 
 
-async def serve(acknowledged):
-    session = ReferencePluginSession("song", {"lead": GainFixture()}, lambda _: True, lambda *_: True)
+def fixture_settings(native):
+    if native:
+        return NATIVE_FRAMES, 1, LEAD, [(1, 25), (NATIVE_FRAMES - 3, 50)]
+    return 48000, 2, "gain", [(1, 25)]
+
+
+def render_native(native, key, points):
+    samples = []
+    for start in range(0, NATIVE_FRAMES, NATIVE_BLOCK_FRAMES):
+        block_points = [(frame - start, value) for frame, value in points if start <= frame < start + NATIVE_BLOCK_FRAMES]
+        if block_points:
+            fields = " ".join(f"{offset} {value}" for offset, value in block_points)
+            reply = native._send("render-steps", f"{key} {len(block_points)} {fields}")
+        else:
+            reply = native._send("render-block")
+        assert reply["status"] == "rendered" and len(reply["samples"]) == NATIVE_BLOCK_FRAMES
+        samples.extend(reply["samples"])
+    return samples
+
+
+async def serve(acknowledged, probe):
+    with running_instances(probe) if probe else nullcontext(None) as instances:
+        await serve_audition(acknowledged, instances)
+
+
+async def serve_audition(acknowledged, instances):
+    native = instances["mix"] if instances else None
+    session = ReferencePluginSession("song", {"lead": native or GainFixture()}, lambda _: True, lambda *_: True)
+    frames, channels, parameter, expected_points = fixture_settings(native is not None)
     runs = []
 
     def render(key, points):
         runs.append((key, points))
-        return {"status": "rendered", "samples": SAMPLES}
+        samples = render_native(native, key, points) if native else SAMPLES
+        return {"status": "rendered", "samples": samples}
 
-    offer = OfflineStepOffer({"id": "one-second", "frameCount": 48000}, lambda: session.catalog("lead"),
-                             lambda key: key == "gain", render, sample_rate=48000, pcm_channels=2)
+    offer = OfflineStepOffer({"id": "long-audition", "frameCount": frames}, lambda: session.catalog("lead"),
+                             lambda key: key == parameter, render, max_points=2, sample_rate=48000,
+                             pcm_channels=channels)
     client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: True,
                                       find_timed_offer=lambda _: offer)
 
@@ -46,12 +79,15 @@ async def serve(acknowledged):
         return result
 
     await serve_parameter_mcp(client, run_on_host=run_on_host)
-    assert runs == [("gain", [(1, 25)])]
+    assert runs == [(parameter, expected_points)]
+    if native:
+        assert next(row["value"] for row in native.snapshot()["parameters"] if row["id"] == LEAD) == 50
+        assert instances["copy"].render() == [sample * 0.75 for sample in SOURCE_PCM]
 
 
-async def check(acknowledged):
+async def check(acknowledged, probe):
     process = await asyncio.create_subprocess_exec(sys.executable, str(Path(__file__).resolve()), "--serve",
-                                                   str(acknowledged),
+                                                   str(acknowledged), *((str(probe),) if probe else ()),
                                                    stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE)
     try:
         await exchange(process, "initialize", {
@@ -74,9 +110,12 @@ async def check(acknowledged):
             return result
 
         offer = (await call("read_timed_offer", instanceId="lead"))["offer"]
+        frames, channels, parameter, points = fixture_settings(probe is not None)
+        assert offer["audioFormat"] == {"sampleRate": 48000, "frameCount": frames,
+                                        "channelCount": channels, "layout": "planar"}
         fields = {key: offer[key] for key in ("projectId", "instanceId", "projectRevision", "catalogRevision")}
-        fields.update(blockId=offer["block"]["id"], parameterId="gain", before=75, unit="percent",
-                      points=[{"frameOffset": 1, "value": 25}])
+        fields.update(blockId=offer["block"]["id"], parameterId=parameter, before=75, unit="percent",
+                      points=[{"frameOffset": frame, "value": value} for frame, value in points])
         proposal = json.dumps({**{key: offer[key] for key in ("revision", "target", "operation")}, "input": fields})
         lookup = {"instanceId": "lead", "blockId": offer["block"]["id"]}
         assert await call("read_timed_audio_result", error=True, **lookup) == {"status": "not-found"}
@@ -102,7 +141,11 @@ async def check(acknowledged):
                                byteOffset=offset, byteLength=length)
             assert reply["byteOffset"] == offset and reply["byteLength"] == length
             collected += b64decode(reply["dataBase64"], validate=True)
-        assert collected == struct.pack("<96000d", *SAMPLES)
+        expected = SAMPLES
+        if probe:
+            gains = [0.75] + [0.25] * (frames - 4) + [0.5] * 3
+            expected = [sample * gain for sample, gain in zip(SOURCE_PCM * (frames // 4), gains, strict=True)]
+        assert collected == struct.pack(f"<{len(expected)}d", *expected)
         assert sha256(collected).hexdigest() == artifact["sha256"]
         assert await call("render_timed", error=True, instanceId="lead", proposal=proposal) == {"status": "stale-block"}
         process.stdin.close()
@@ -111,14 +154,17 @@ async def check(acknowledged):
         if process.returncode is None:
             process.kill()
             await process.wait()
-    print("MCP timed audio: cancelled the render reply, recovered the descriptor, and verified all 768000 PCM bytes.")
+    label = "native AUv3" if probe else "synthetic stereo"
+    print(f"MCP timed audio ({label}): cancelled the render reply, recovered the descriptor, "
+          f"and verified all {len(collected)} PCM bytes.")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 3 and sys.argv[1] == "--serve":
-        asyncio.run(serve(Path(sys.argv[2])))
-    elif len(sys.argv) == 1:
+    if len(sys.argv) in {3, 4} and sys.argv[1] == "--serve":
+        asyncio.run(serve(Path(sys.argv[2]), Path(sys.argv[3]) if len(sys.argv) == 4 else None))
+    elif len(sys.argv) in {1, 2}:
+        probe = Path(sys.argv[1]).resolve(strict=True) if len(sys.argv) == 2 else None
         with TemporaryDirectory(prefix="ostf-timed-audio-") as directory:
-            asyncio.run(check(Path(directory) / "retained"))
+            asyncio.run(check(Path(directory) / "retained", probe))
     else:
-        raise SystemExit("usage: check_timed_audio_mcp.py")
+        raise SystemExit("usage: check_timed_audio_mcp.py [AU_PARAMETER_TREE_PROBE]")

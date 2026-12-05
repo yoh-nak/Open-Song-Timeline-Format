@@ -2,9 +2,13 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 長い試聴結果をAUv3の連続ブロックで生成する
+
+developのd093e39dから、49152フレームの試聴を96個のAUv3ブロックに分けて生成する試験を追加した。Windowsの模擬プローブで、冒頭と最終ブロックのゲイン変化、別インスタンスの出力が維持されること、元の応答を取り消した後に取得した393216バイトを照合した。次はmacOSで実AUv3を検証し、独立したPortable DSPでも長い結果の返却を再利用できるかを確認する。 [長い試聴の再現試験](../examples/sdk/tools-editing/check_timed_audio_mcp.py)
+
 ## レンダー完了後に失われた音声IDを照会し直す
 
-developのd8ff842bから、元のインスタンスIDとブロックIDで、同じ接続の保存済み音声IDを照会できるようにした。Windowsの別プロセスMCP試験で、レンダー完了後の応答を取り消し、音声IDを回復して768000バイトとSHA-256を照合した。再照会と分割取得を繰り返してもレンダーは1回だった。次はmacOSで同じ検証を行い、長い結果を生成する実DSPを試験へ接続する。 [音声IDの照会契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#pcm-that-exceeds-the-inline-limit)
+developのd8ff842bから、元のインスタンスIDとブロックIDで、同じ接続の保存済み音声IDを照会できるようにした。WindowsとmacOSの別プロセスMCP試験で、レンダー完了後の応答を取り消し、音声IDを回復して768000バイトとSHA-256を照合した。再照会と分割取得を繰り返してもレンダーは1回だった。 [音声IDの照会契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#pcm-that-exceeds-the-inline-limit) · [macOSの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47574012118/job/145843094818)
 
 ## 1件の応答に収まらない試聴PCMを分割取得する
 

@@ -193,6 +193,8 @@ PCMが1件の応答に収まらないときは、レンダー結果に audioArti
 
 レンダー完了後に応答を受け取れなかったら、元のインスタンスIDとブロックIDで、同じ接続から read-timed-audio-result または ostf_read_timed_audio_result を呼び出します。MCP試験では元の応答を取り消し、音声IDを照会し直して、再レンダーせずに全バイトを照合します。
 
+check_timed_audio_mcp.py にAUv3のパラメーターツリープローブを渡すと、49152フレームのモノ音声を検証できます。試聴には96個のネイティブブロックがあり、冒頭付近と末尾付近でゲインを変えます。クライアントが回復したPCMを全バイト照合し、ホストはもう一方のプラグインのゲインが初期値のままであることを確認します。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する

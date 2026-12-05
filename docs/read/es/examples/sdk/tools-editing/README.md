@@ -193,6 +193,8 @@ Cuando el PCM supera el límite de una respuesta, el render devuelve audioArtifa
 
 Si se pierde la respuesta de un render completado, llame a read-timed-audio-result u ostf_read_timed_audio_result por la misma conexión con los identificadores originales de instancia y bloque. La prueba MCP cancela la respuesta original, recupera el descriptor y comprueba todos los bytes sin renderizar de nuevo.
 
+Pase la sonda del árbol de parámetros AUv3 a check_timed_audio_mcp.py para probar un render mono de 49152 cuadros. La escucha abarca 96 bloques nativos y cambia la ganancia cerca del principio y del final. El cliente compara todos los bytes PCM recuperados y el host verifica que la otra instancia conserve su ganancia inicial.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

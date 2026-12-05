@@ -193,6 +193,8 @@ PCM 无法放入一条响应时，渲染结果返回 audioArtifact。客户端�
 
 如果渲染已完成但响应丢失，可在同一连接上使用原始实例 ID 和处理块 ID 调用 read-timed-audio-result 或 ostf_read_timed_audio_result。MCP 测试会取消原始响应，再找回音频描述并核对全部字节，无需再次渲染。
 
+向 check_timed_audio_mcp.py 传入 AUv3 参数树探针可验证 49152 帧的单声道渲染。试听跨越 96 个原生处理块，在开头和结尾附近改变增益。客户端核对恢复出的全部 PCM 字节，宿主确认另一插件实例的增益保持初始值。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知
