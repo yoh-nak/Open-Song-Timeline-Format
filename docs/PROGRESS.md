@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## インストール済みSDKで2小節の作例を検証する
+
+developのd2fd1badから、2小節の実行例をnpmパッケージとPython wheelの独立インストール先で動かす試験を配布検証に追加した。Windowsのローカル配布検証は最後まで通過し、出力バイトの一致と2小節目が失敗したときの出力停止を確認した。前工程のGitHub Actions 47481816902ではWindows CLAP検証と3 OSの独立SDKパッケージ試験が成功した。今回追加した作例のホストCIは結果待ちで、Ubuntuの全資料チェックには別途未翻訳項目が残る。正式リリースは保留。 [CIの結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47481816902)
+
+次は独立Portable DSPのPythonラッパーでノート即時停止を検証する。
+
 ## C ABIからもノートを即時停止する
 
 developのc5acbae0から、Cの単音・複音音源に `PORTABLE_DSP_C_SINE_NOTE_CHOKE` を追加した。WindowsでネイティブCTest 12件とPythonの既存WAV試験8件が通過した。Cの例で指定位置からの無音化、同じフレームでの空きボイス再利用、ゲインが0以外の入力の拒否を確認した。新旧DLLの公開関数37個は一致した。以前のDLLは新イベントを出力を書き換えずに拒否し、更新版では3フレーム目から停止した。PythonラッパーとCLAPアダプターへの接続、他OSの検証は後続。正式リリースは保留。 [Cで音源を使う手順](read/ja/sdk/portable-dsp/README.md#c-abi-sine-voice-pool)

@@ -2,6 +2,7 @@
 """Check the two-bar composition example with both SDKs."""
 
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -13,12 +14,27 @@ class PhraseSequenceTests(unittest.TestCase):
     directory = Path(__file__).resolve().parent
     source = directory / "phrase-two-bars.ostf"
     commands = (
-        ["node", directory / "offline-phrase-sequence.mjs"],
+        [os.environ.get("OSTF_TEST_NODE", "node"), directory / "offline-phrase-sequence.mjs"],
         [sys.executable, directory / "offline-phrase-sequence.py"],
     )
 
+    def setUp(self):
+        self.environment = os.environ.copy()
+        installed = self.environment.get("OSTF_TEST_INSTALLED_PYTHON")
+        if installed:
+            self.environment.pop("NODE_OPTIONS", None)
+            bootstrap = (
+                "import runpy, sys; script, target = sys.argv[1:3]; "
+                "sys.argv = [script, *sys.argv[3:]]; sys.path.insert(0, target); "
+                "runpy.run_path(script, run_name='__main__')"
+            )
+            self.commands = (
+                self.commands[0],
+                [sys.executable, "-I", "-c", bootstrap, self.commands[1][1], installed],
+            )
+
     def test_both_sdks_write_the_same_two_bars(self):
-        outputs = [subprocess.check_output(command, timeout=12) for command in self.commands]
+        outputs = [subprocess.check_output(command, env=self.environment, timeout=12) for command in self.commands]
         self.assertEqual(*outputs)
         source = json.loads(self.source.read_bytes())
         result = json.loads(outputs[0])
@@ -43,7 +59,7 @@ class PhraseSequenceTests(unittest.TestCase):
             path.write_bytes(original)
             for command in self.commands:
                 with self.subTest(executable=command[0]):
-                    result = subprocess.run([*command, path], capture_output=True, timeout=12)
+                    result = subprocess.run([*command, path], env=self.environment, capture_output=True, timeout=12)
                     self.assertNotEqual(result.returncode, 0)
                     self.assertEqual(result.stdout, b"")
                     self.assertIn(b"enabled empty Clip", result.stderr)
