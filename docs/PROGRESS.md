@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 接続ごとにデバイスの表示と編集結果を制限する
+
+developのb7e8ad77から、同じVST3・CLAPプロジェクトに編集者2人と読取専用クライアントを接続した。クライアントごとに表示対象を制限し、同じVST3に同じ要求IDで確定した2件の結果を別々に取得できた。他人のUndo、古い改訂、読取専用の編集を拒否し、切断した側からの列挙・読取・再送・Undoも拒否した。残ったクライアントはVST3の変更をUndoし、CLAPの編集と元の状態への復元を続けられた。従来の単体・OSTFP・SQLite・Project Syncの試験も通過。正式リリースは保留。次は複数デバイスのクライアントをProject Syncの購読に結び、購読範囲の変更と失効を照合する。 [実機の再現手順](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## 1つのプロジェクトからVST3とCLAPのゲインを操作する
 
 developの1974b343から、1つの参照ホストに実VST3とCLAPを同時に開き、JavaScriptクライアントが同じ手順で列挙・プレビュー・確定・読取・Undoを行った。両形式で25%の音声を確認し、Undoで元の状態バイト列に戻った。別デバイスの状態を保持し、非公開の対象、対象IDが異なる提案、古い改訂、書き込み権限の取消後のUndoを拒否した。既存のOSTFP・SQLite・Project Sync試験も通過。公開SDKのAPI・正式リリースの扱いは前工程と同じ。次は同一プロジェクトで利用者ごとの許可と編集結果を分ける。 [再現手順](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)

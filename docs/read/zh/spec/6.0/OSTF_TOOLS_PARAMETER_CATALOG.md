@@ -39,6 +39,8 @@ CLAP 测试开关明确将已知的原生值 0 和 1 映射到 JSON 布尔值。
 
 参考宿主列出可见实例，并核对提案与所选实例 ID。两种格式共享项目修订号。撤销时会重新核对读写权限。 [VST3 / CLAP](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
 
+实例发现和结果恢复受每个本地客户端自己的权限约束。客户端可撤销自己最近一次符合条件的编辑。关闭连接后，该客户端的访问权限失效，其他客户端继续使用同一项目和修订。
+
 <a id="block-scoped-automation-proposal-reference"></a>
 
 ## 块内自动化提案

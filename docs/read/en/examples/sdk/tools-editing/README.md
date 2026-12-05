@@ -71,6 +71,8 @@ Both native sessions check that Undo leaves a later 50% manual edit intact. The 
 
 The `--clap` command also opens both devices in one project session. The client lists visible devices, reads the catalog, previews and applies a typed edit, reads the result, and requests Undo. Both gains reach 25% and Undo restores the original bytes. The other device retains its state, and proposals made before a project edit become stale.
 
+The test also connects clients with different permissions to the same project revision. Two editors can use the same request ID and retrieve only their own results. A client can Undo its own latest eligible edit. Disconnecting one client leaves the other client's catalog, receipts and editing access intact.
+
 <a id="restore-state-in-fresh-instances"></a>
 ### Restore state in fresh instances
 

@@ -39,6 +39,8 @@ Los ID son independientes de los nombres y del orden de presentación. El adapta
 
 El host de referencia enumera instancias visibles y comprueba que la propuesta corresponde a la instancia seleccionada. Ambos formatos comparten la revisión del proyecto. Deshacer vuelve a comprobar los permisos de lectura y escritura. [VST3 / CLAP](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
 
+El listado y la recuperación de resultados se limitan a cada cliente local. El cliente puede deshacer su última edición elegible. Al cerrar la conexión, sus permisos caducan y los demás clientes conservan el proyecto y la revisión actual.
+
 <a id="block-scoped-automation-proposal-reference"></a>
 
 ## Propuesta de automatización por bloque

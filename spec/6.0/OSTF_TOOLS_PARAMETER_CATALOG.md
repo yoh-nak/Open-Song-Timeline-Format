@@ -44,7 +44,9 @@ For an enumerated parameter, the adapter maps each advertised choice ID to the n
 
 ### Routing edits to multiple instances
 
-The reference project session lists only instances visible to the client. A client routes a typed proposal by the opaque instance ID and the host verifies that the request names the same instance. Both native formats share one project revision. An edit or Undo advances that revision and invalidates old proposals for either device. Undo uses the host's recorded edit and rechecks the current read and write grant. The reference supports immediate numeric edits for one local client. [Two-instance example](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+The reference project session lists only instances visible to the client. A client routes a typed proposal by the opaque instance ID and the host verifies that the request names the same instance. Both native formats share one project revision. An edit or Undo advances that revision and invalidates old proposals for either device. Undo uses the host's recorded edit and rechecks the current read and write grant. The reference supports immediate numeric edits for local clients. [Two-instance example](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+A local client handle limits both discovery and parameter access. Receipt recovery is scoped to the client and target instance. A client Undo request may only refer to that client's own latest eligible edit, and it still requires the current grant. Closing a handle removes its receipts and access. Other clients keep the same project and revision. The trusted host can still manage its own Undo history.
 
 ## Block-scoped automation proposal reference
 

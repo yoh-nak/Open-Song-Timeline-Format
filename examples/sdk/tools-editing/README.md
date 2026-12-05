@@ -66,6 +66,8 @@ Both native sessions check that Undo leaves a later 50% manual edit intact. The 
 
 With the same `--clap` command, one project session opens both fixtures. The client lists its visible instances, reads the typed catalog, previews an edit, confirms it, reads back the gain, and requests Undo for the selected instance. It uses the same proposal envelope for every target. In this test, both gains reach 25%, and Undo restores each fixture’s original bytes. The untouched device retains its state. A shared project revision makes an older proposal stale even when another instance changed. The reference denies hidden instances, requests addressed to another instance, and Undo while the write grant is revoked.
 
+The same test opens an editor, a mixer and a read-only client. They share one project revision. The editor sees only one device, and the mixer sees both. Both editors can use the same request ID on the same VST3 instance and recover only their own confirmed result. A client can Undo its own latest eligible edit. Disconnecting the restricted editor revokes discovery, catalog, proposal, receipt and Undo access for that handle. The mixer can still read and edit both devices.
+
 ### Restore state in fresh instances
 
 With `--clap`, the command captures the two native states after Apply and writes one OSTFP. Each Production device points to a `pluginState` resource through `stateAssetId`. The Manifest binds the resource to its ZIP member and records its digest and size. The Core member is copied from the published example byte for byte.

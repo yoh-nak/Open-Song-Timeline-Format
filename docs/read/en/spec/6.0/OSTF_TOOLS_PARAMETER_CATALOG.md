@@ -51,6 +51,8 @@ The adapter maps stable choice IDs to native values. Display names and presentat
 
 The reference host lists visible instances and checks the proposal against the selected instance ID. Both formats share the project revision. Undo rechecks the current read and write grants. [VST3 / CLAP](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
 
+Discovery and receipt recovery are scoped to each local client. A client may request Undo of its own latest eligible edit. Closing a client revokes its access while other clients keep the project and current revision.
+
 <a id="block-scoped-automation-proposal-reference"></a>
 
 ## Block-scoped automation proposal reference

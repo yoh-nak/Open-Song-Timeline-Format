@@ -177,9 +177,9 @@ class ReferenceParameterHost:
             if scope is None:
                 return {"status": "denied"}
             allows, receipts, _ = scope
-            return self._dispatch_typed(request, source, confirmed, request_id, allows, receipts)
+            return self._dispatch_typed(request, source, confirmed, request_id, allows, receipts, caller_scope)
 
-    def _dispatch_typed(self, request, source, confirmed, request_id, allows, receipts):
+    def _dispatch_typed(self, request, source, confirmed, request_id, allows, receipts, caller_scope):
         catalog = self._typed_catalog(allows)
         status = check_draft_tool_parameter_proposal(catalog, request)
         if confirmed is True and request_id is not None and status not in {"invalid-proposal", "wrong-target", "denied"}:
@@ -196,17 +196,17 @@ class ReferenceParameterHost:
             return {"status": status}
         edit = dict(request["input"])
         edit["baseRevision"] = edit.pop("projectRevision")
-        result = self._apply(edit, confirmed, allows)
+        result = self._apply(edit, confirmed, allows, caller_scope=caller_scope)
         if request_id is not None and result["status"] == "applied":
             receipts[request_id] = (edit["parameterId"], source, result.copy())
         return result
 
-    def _apply(self, edit, confirmed, allows):
+    def _apply(self, edit, confirmed, allows, *, caller_scope=None):
         result = self._write(edit, confirmed, allows)
         if result["status"] == "applied":
-            self._undo = {
+            self._undo = (caller_scope, {
                 **edit, "baseRevision": result["revision"], "before": result["value"], "after": edit["before"],
-            }
+            })
         return result
 
     def reconcile_saved_checkpoint(self):
@@ -221,18 +221,24 @@ class ReferenceParameterHost:
                 self._undo = None
             return result
 
-    def undo(self, confirmed=False):
+    def undo(self, confirmed=False, *, caller_scope=None):
         with self._lock:
+            scope = self._typed_scope(caller_scope)
+            if scope is None:
+                return {"status": "denied"}
             if self._undo is None:
                 return {"status": "no-undo"}
-            result = self._write(self._undo, confirmed, self._allows, undo=True)
+            owner, edit = self._undo
+            if caller_scope is not None and caller_scope is not owner:
+                return {"status": "no-undo"}
+            result = self._write(edit, confirmed, scope[0], undo=True)
             if result["status"] == "applied":
                 self._undo = None
             return result
 
 
 class ReferencePluginSession:
-    """Route one client's requests across the loaded instances of an open project."""
+    """Route authorized clients across the loaded instances of an open project."""
 
     def __init__(self, project_id, backends, allows_instance, allows_parameter):
         self._state = _ProjectState()
@@ -247,30 +253,64 @@ class ReferencePluginSession:
         self._instances = {instance_id: (
             {"format": backend.format, "pluginId": backend.plugin_id}, route(instance_id, backend),
         ) for instance_id, backend in backends.items()}
+        self._clients = {None: (allows_instance, dict.fromkeys(self._instances))}
 
-    def _route(self, instance_id):
-        if isinstance(instance_id, str) and instance_id in self._instances and self._allows_instance(instance_id):
-            return self._instances[instance_id][1]
-        return None
+    def open_client(self, allows_instance, allows_parameter):
+        """Create a host-owned handle for a local client's discovery and edits."""
+        def visible(instance_id):
+            return self._allows_instance(instance_id) and allows_instance(instance_id)
 
-    def list_instances(self):
+        def bind(instance_id, host):
+            def allows(access, parameter_id):
+                return visible(instance_id) and allows_parameter(instance_id, access, parameter_id)
+
+            return host.open_typed_scope(allows)
+
+        client = object()
         with self._state.lock:
+            self._clients[client] = (visible, {
+                instance_id: bind(instance_id, host) for instance_id, (_, host) in self._instances.items()
+            })
+        return client
+
+    def close_client(self, client):
+        if type(client) is object:
+            with self._state.lock:
+                entry = self._clients.pop(client, None)
+                if entry is not None:
+                    for instance_id, scope in entry[1].items():
+                        self._instances[instance_id][1].revoke_typed_scope(scope)
+
+    def _client(self, caller_scope):
+        return self._clients.get(caller_scope) if caller_scope is None or type(caller_scope) is object else None
+
+    def _route(self, instance_id, caller_scope):
+        entry = self._client(caller_scope)
+        if entry and isinstance(instance_id, str) and instance_id in self._instances and entry[0](instance_id):
+            return self._instances[instance_id][1], entry[1][instance_id]
+        return None, None
+
+    def list_instances(self, *, caller_scope=None):
+        with self._state.lock:
+            entry = self._client(caller_scope)
+            if entry is None:
+                return []
             return [{"instanceId": instance_id, "plugin": plugin.copy()}
-                    for instance_id, (plugin, _) in self._instances.items() if self._allows_instance(instance_id)]
+                    for instance_id, (plugin, _) in self._instances.items() if entry[0](instance_id)]
 
-    def catalog(self, instance_id):
+    def catalog(self, instance_id, *, caller_scope=None):
         with self._state.lock:
-            host = self._route(instance_id)
-            return host.typed_catalog() if host else None
+            host, scope = self._route(instance_id, caller_scope)
+            return host.typed_catalog(caller_scope=scope) if host else None
 
-    def propose(self, instance_id, source, *, confirmed=False, request_id=None):
+    def propose(self, instance_id, source, *, confirmed=False, request_id=None, caller_scope=None):
         with self._state.lock:
-            host = self._route(instance_id)
+            host, scope = self._route(instance_id, caller_scope)
             if host is None:
                 return {"status": "denied"}
-            return host.typed_proposal(source, confirmed, request_id=request_id)
+            return host.typed_proposal(source, confirmed, request_id=request_id, caller_scope=scope)
 
-    def undo(self, instance_id, *, confirmed=False):
+    def undo(self, instance_id, *, confirmed=False, caller_scope=None):
         with self._state.lock:
-            host = self._route(instance_id)
-            return host.undo(confirmed) if host else {"status": "denied"}
+            host, scope = self._route(instance_id, caller_scope)
+            return host.undo(confirmed, caller_scope=scope) if host else {"status": "denied"}

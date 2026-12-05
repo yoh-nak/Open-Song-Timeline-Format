@@ -395,8 +395,8 @@ def check_multi_plugin_session(vst_paths, clap_paths):
                                for key, backend in instances.items()], "catalog discovery changed native identity")
         original_states = {key: backend.capture_state() for key, backend in instances.items()}
 
-        def make_proposal(instance_id, value):
-            catalog = session.catalog(instance_id)
+        def make_proposal(instance_id, value, *, caller_scope=None):
+            catalog = session.catalog(instance_id, caller_scope=caller_scope)
             parameter, = catalog["parameters"]
             edit = {key: catalog[key] for key in ("projectId", "instanceId", "projectRevision", "catalogRevision")}
             edit.update(parameterId=parameter["id"], before=parameter["value"], after=value, unit=parameter["unit"])
@@ -432,7 +432,58 @@ def check_multi_plugin_session(vst_paths, clap_paths):
                     "a shared-project edit failed to invalidate the earlier proposal")
         require(first.applications == [25, 35] and second.applications == [25, 100],
                 "native state changed outside confirmed Apply or Undo")
-    print("One project client discovered, previewed, applied, read and undid VST3 and CLAP; hidden, stale and revoked operations were refused.")
+
+        editor = session.open_client(lambda key: key == "device-a", lambda _key, _access, _parameter: True)
+        mixer = session.open_client(lambda _key: True, lambda _key, _access, _parameter: True)
+        reader = session.open_client(lambda _key: True, lambda _key, access, _parameter: access == "read")
+        require([row["instanceId"] for row in session.list_instances(caller_scope=editor)] == ["device-a"]
+                and session.list_instances(caller_scope=mixer) == discovered, "clients did not get distinct directories")
+        require(session.catalog("device-b", caller_scope=editor) is None
+                and session.propose("device-b", old_second, confirmed=True, caller_scope=editor) == {"status": "denied"},
+                "restricted client read or proposed to the hidden CLAP instance")
+
+        first_source = make_proposal("device-a", 25, caller_scope=editor)
+        stale_other = make_proposal("device-b", 25, caller_scope=mixer)
+
+        def send(instance, source, scope):
+            return session.propose(instance, source, confirmed=True, request_id="same-id", caller_scope=scope)
+
+        require(send("device-a", first_source, reader) == {"status": "denied"}, "read-only client dispatched an edit")
+        applied = send("device-a", first_source, editor)
+        require(applied == {"status": "applied", "revision": 6, "value": 25}
+                and send("device-a", first_source, editor) == applied
+                and send("device-a", first_source, mixer) == {"status": "stale"},
+                "another client recovered the originating client's receipt")
+        require(session.undo("device-a", confirmed=True, caller_scope=mixer) == {"status": "no-undo"},
+                "non-owner acquired Undo from another client")
+        require(session.catalog("device-b", caller_scope=mixer)["projectRevision"] == 6
+                and send("device-b", stale_other, mixer) == {"status": "stale"},
+                "clients on different devices did not share a revision")
+        mixer_source = make_proposal("device-a", 50, caller_scope=mixer)
+        mixed = send("device-a", mixer_source, mixer)
+        require(mixed == {"status": "applied", "revision": 7, "value": 50},
+                "second client could not reuse the request ID on the same device")
+        require(send("device-a", first_source, editor) == applied and send("device-a", mixer_source, mixer) == mixed,
+                "clients' replay receipts were not isolated")
+        session.close_client(editor)
+        require(session.list_instances(caller_scope=editor) == [] and session.catalog("device-a", caller_scope=editor) is None
+                and send("device-a", first_source, editor) == {"status": "denied"}
+                and session.undo("device-a", confirmed=True, caller_scope=editor) == {"status": "denied"},
+                "a disconnected client could still discover, read, recover or Undo")
+        require(send("device-a", mixer_source, mixer) == mixed
+                and session.catalog("device-a", caller_scope=reader)["parameters"][0]["value"] == 50,
+                "disconnecting a client changed another client's receipt or readback")
+        require(session.undo("device-a", confirmed=True, caller_scope=mixer) ==
+                {"status": "applied", "revision": 8, "value": 25}, "the second client could not Undo its own edit")
+        fresh_other = make_proposal("device-b", 25, caller_scope=mixer)
+        require(send("device-b", fresh_other, mixer) == {"status": "applied", "revision": 9, "value": 25}
+                and session.undo("device-b", confirmed=True, caller_scope=mixer) ==
+                {"status": "applied", "revision": 10, "value": 100}
+                and second.capture_state() == original_states["device-b"],
+                "the still-authorized client could not edit or restore the other format")
+        require(first.applications == [25, 35, 25, 50, 25] and second.applications == [25, 100, 25, 100],
+                "unexpected native mutation during the multi-client replay")
+    print("VST3 and CLAP shared one project across scoped clients; discovery, receipts, Undo and disconnect stayed isolated.")
 
 
 def check_reopen(paths, state, expected, wrong_format=None, *, clap=False):
