@@ -414,6 +414,8 @@ with SamplePeakLimiter("./c-abi-install/lib/libportable_dsp_c.so",
 
 将 `portable_dsp_c_sine_event.kind` 设为 `PORTABLE_DSP_C_SINE_NOTE_CHOKE`，可在指定帧立即停止 ID 匹配的音符。频率和增益设为零。C 示例也验证了在同一帧重用空出的声部。旧版 ABI 1 库对此事件返回 `PORTABLE_DSP_C_INVALID_ARGUMENT`，并保留原输出。
 
+使用 `PORTABLE_DSP_C_SINE_NOTE_GAIN` 时，将频率设为零，并将 `linear_gain` 设为 0 至 1，即可在指定帧改变持续发声的音符振幅。安装后的 C 示例验证第 1 帧为 0.250，释放阶段的第 5 帧为 0.125。较早的 ABI 1 库会拒绝该事件并保留输出。
+
 <a name="python-sine-voice-pool"></a>
 
 #### 在独立 Python 程序中同时发出多个音符

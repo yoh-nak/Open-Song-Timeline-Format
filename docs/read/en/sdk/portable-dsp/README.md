@@ -401,6 +401,8 @@ The optional C ABI 1 library adds `portable_dsp_c_sine_voice_pool_create`, `rend
 
 Set `portable_dsp_c_sine_event.kind` to `PORTABLE_DSP_C_SINE_NOTE_CHOKE` to stop the matching note at its frame. Use zero frequency and gain. The C example also checks same-frame reuse of the freed slot. Earlier ABI 1 libraries return `PORTABLE_DSP_C_INVALID_ARGUMENT` for this event and preserve the output.
 
+Use `PORTABLE_DSP_C_SINE_NOTE_GAIN` with zero frequency and `linear_gain` in [0, 1] to set a held note's amplitude at the event frame. The installed C example checks frame 1 at 0.250 and frame 5 at 0.125 during release. Earlier ABI 1 libraries reject this event and leave the output intact.
+
 <a name="python-sine-voice-pool"></a>
 
 #### Use multiple voices from standalone Python

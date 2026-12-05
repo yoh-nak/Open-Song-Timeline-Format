@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Cから発音中のノートのゲインを変える
+
+developの16c37610から、既存のCイベントの `kind` に `PORTABLE_DSP_C_SINE_NOTE_GAIN` を追加した。Windowsでランタイム14件とインストール済みライブラリを使う独立Cプロジェクト1件が通過。新旧のDLLで公開関数40件が一致した。旧ABI 1 DLLで新イベントを試すと拒否され、バッファーと音源状態を保持した。正式リリースは保留。 [Cのイベント宣言](../sdk/portable-dsp/include/portable_dsp/c_api.h)
+
+次はPythonの独立音源とボイスプールで同じ操作を使い、処理単位を変えた場合と旧DLLを照合する。
+
 ## 発音中のノートのゲインをサンプル位置で変える
 
 developの3950f536から、独立C++のSine VoiceとVoice Poolに `note_gain` を追加した。指定したノートの振幅を発音中に変更し、他の声部と発振器の位相を保持する。Windowsでランタイム14件とインストール済みC++サンプル3件が通過。実測はフレーム1・3・5で0.250・−0.250・0.125。従来の4小節の試聴WAVも全バイト一致した。正式リリースは保留。 [独立C++の実測例](read/ja/sdk/portable-dsp/README.md#standalone-sine-note-gain)

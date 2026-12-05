@@ -214,6 +214,7 @@ typedef struct portable_dsp_c_sine_voice portable_dsp_c_sine_voice;
 #define PORTABLE_DSP_C_SINE_NOTE_ON UINT32_C(0)
 #define PORTABLE_DSP_C_SINE_NOTE_OFF UINT32_C(1)
 #define PORTABLE_DSP_C_SINE_NOTE_CHOKE UINT32_C(2)
+#define PORTABLE_DSP_C_SINE_NOTE_GAIN UINT32_C(3)
 
 typedef struct portable_dsp_c_sine_event {
     size_t frame_offset;
@@ -234,7 +235,9 @@ PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_create(
    sorted by frame offset and break ties in supplied order. Note-on frequency
    is in (0, Nyquist) with gain in [0, 1]. Note-off and note-choke require zero
    frequency and gain. A matching note-choke cuts the sound immediately.
-   Older ABI 1 binaries reject the new event kind as invalid input.
+   Note-gain requires zero frequency and gain in [0, 1]. It replaces the
+   amplitude of the matching held note at that frame, preserving its phase.
+   ABI 1 binaries that predate an event kind reject it as invalid input.
    Keep events separate from samples. A rejected call leaves the complete
    audio block and voice state unchanged. Rendering performs no allocation. */
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_render(

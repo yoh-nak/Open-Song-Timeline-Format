@@ -414,6 +414,8 @@ C ABI 1に `portable_dsp_c_sine_voice_pool_create`、`render`、`reset`、`destr
 
 `portable_dsp_c_sine_event.kind` に `PORTABLE_DSP_C_SINE_NOTE_CHOKE` を指定すると、ノートIDに一致する音を指定フレームで即座に止められます。周波数とゲインは0です。Cの実行例では、同じフレームで空きボイスを再利用することも確認します。以前のABI 1ライブラリはこのイベントを `PORTABLE_DSP_C_INVALID_ARGUMENT` として拒否し、出力を保持します。
 
+`PORTABLE_DSP_C_SINE_NOTE_GAIN` の周波数を0にし、`linear_gain` を0〜1で渡すと、発音中のノートの振幅が指定フレームで変わります。Cの実行例ではフレーム1で0.250、リリース中のフレーム5で0.125になります。イベント追加前のABI 1ライブラリはこのイベントを拒否して、出力を保持します。
+
 <a name="python-sine-voice-pool"></a>
 
 #### Pythonから同時発音する

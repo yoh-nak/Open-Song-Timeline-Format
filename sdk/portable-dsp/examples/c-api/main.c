@@ -276,7 +276,7 @@ static int check_limiter_lookahead(void) {
 
 static int check_sine_voice(void) {
     portable_dsp_c_sine_voice* voice = NULL;
-    if (portable_dsp_c_sine_voice_create(48000, 8, 2, 4, 4, 2, &voice) != PORTABLE_DSP_C_OK) return 0;
+    if (portable_dsp_c_sine_voice_create(48000, 8, 2, 4, 4, 3, &voice) != PORTABLE_DSP_C_OK) return 0;
     portable_dsp_c_sine_voice* original = voice;
     const portable_dsp_c_sine_event notes[] = {
         {0, PORTABLE_DSP_C_SINE_NOTE_ON, 19, 12000, 1},
@@ -284,6 +284,7 @@ static int check_sine_voice(void) {
     };
     const portable_dsp_c_sine_event invalid_kind = {0, UINT32_MAX, 19, 0, 0};
     const portable_dsp_c_sine_event invalid_choke = {0, PORTABLE_DSP_C_SINE_NOTE_CHOKE, 19, 0, 1};
+    const portable_dsp_c_sine_event invalid_gain = {0, PORTABLE_DSP_C_SINE_NOTE_GAIN, 19, 1, .25f};
     const portable_dsp_c_sine_event invalid_pitch[] = {
         {0, PORTABLE_DSP_C_SINE_NOTE_ON, 19, 12000, 1},
         {4, PORTABLE_DSP_C_SINE_NOTE_ON, 19, 24000, 1},
@@ -294,10 +295,11 @@ static int check_sine_voice(void) {
     int valid =
         portable_dsp_c_sine_voice_create(48000, 8, 2, 4, 4, 65537, &voice) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
         voice == original &&
-        portable_dsp_c_sine_voice_render(voice, output, 8, 16, notes, 3) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        portable_dsp_c_sine_voice_render(voice, output, 8, 16, notes, 4) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
         portable_dsp_c_sine_voice_render(voice, output, 8, 15, notes, 2) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
         portable_dsp_c_sine_voice_render(voice, output, 8, 16, &invalid_kind, 1) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
         portable_dsp_c_sine_voice_render(voice, output, 8, 16, &invalid_choke, 1) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        portable_dsp_c_sine_voice_render(voice, output, 8, 16, &invalid_gain, 1) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
         portable_dsp_c_sine_voice_render(voice, output, 8, 16, invalid_pitch, 2) == PORTABLE_DSP_C_INVALID_ARGUMENT;
     for (size_t i = 0; i < 16; ++i) valid = valid && output[i] == 99;
     valid = valid &&
@@ -316,6 +318,12 @@ static int check_sine_voice(void) {
     valid = valid && portable_dsp_c_sine_voice_render(voice, output, 8, 16, choked, 2) == PORTABLE_DSP_C_OK &&
         output[2] == .5f;
     for (size_t i = 6; i < 16; ++i) valid = valid && output[i] == 0;
+    const portable_dsp_c_sine_event adjusted[] = {
+        notes[0], {1, PORTABLE_DSP_C_SINE_NOTE_GAIN, 19, 0, .25f}, notes[1],
+    };
+    valid = valid && portable_dsp_c_sine_voice_reset(voice) == PORTABLE_DSP_C_OK &&
+        portable_dsp_c_sine_voice_render(voice, output, 8, 16, adjusted, 3) == PORTABLE_DSP_C_OK &&
+        output[2] == .25f && output[6] == -.25f && output[10] == .125f;
     portable_dsp_c_sine_voice_destroy(original);
     return valid;
 }
@@ -357,6 +365,11 @@ static int check_sine_voice_pool(void) {
     notes[3].frame_offset = notes[2].frame_offset;
     valid = valid && portable_dsp_c_sine_voice_pool_render(pool, output, 8, 16, notes, 4) == PORTABLE_DSP_C_OK &&
         output[6] == -.25f && output[7] == -.25f;
+    notes[2] = (portable_dsp_c_sine_event){1, PORTABLE_DSP_C_SINE_NOTE_GAIN, 10, 0, .125f};
+    notes[3] = (portable_dsp_c_sine_event){3, PORTABLE_DSP_C_SINE_NOTE_OFF, 10, 0, 0};
+    valid = valid && portable_dsp_c_sine_voice_pool_reset(pool) == PORTABLE_DSP_C_OK &&
+        portable_dsp_c_sine_voice_pool_render(pool, output, 8, 16, notes, 4) == PORTABLE_DSP_C_OK &&
+        output[2] == .625f && output[3] == .625f && output[6] == -.5625f && output[7] == -.5625f;
     portable_dsp_c_sine_voice_pool_destroy(original);
     return valid;
 }

@@ -343,6 +343,9 @@ int32_t render_sine_stream(Handle* handle, float* output, size_t frames, size_t 
         case PORTABLE_DSP_C_SINE_NOTE_CHOKE:
             kind = portable_dsp::SineVoiceEventKind::note_choke;
             break;
+        case PORTABLE_DSP_C_SINE_NOTE_GAIN:
+            kind = portable_dsp::SineVoiceEventKind::note_gain;
+            break;
         default:
             return PORTABLE_DSP_C_INVALID_ARGUMENT;
         }

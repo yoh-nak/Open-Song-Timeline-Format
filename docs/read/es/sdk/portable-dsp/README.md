@@ -414,6 +414,8 @@ La biblioteca opcional C ABI 1 añade `portable_dsp_c_sine_voice_pool_create`, `
 
 Asigna `PORTABLE_DSP_C_SINE_NOTE_CHOKE` a `portable_dsp_c_sine_event.kind` para cortar en ese fotograma la nota que coincide con su ID. Usa frecuencia y ganancia cero. El ejemplo de C también comprueba que se pueda reutilizar la voz en el mismo fotograma. Las bibliotecas ABI 1 anteriores devuelven `PORTABLE_DSP_C_INVALID_ARGUMENT` y conservan la salida.
 
+Usa `PORTABLE_DSP_C_SINE_NOTE_GAIN` con frecuencia cero y `linear_gain` entre 0 y 1 para cambiar la amplitud de una nota sostenida en ese fotograma. El ejemplo C instalado comprueba 0.250 en el fotograma 1 y 0.125 en el 5 durante la fase de liberación. Las bibliotecas ABI 1 anteriores rechazan el evento y conservan la salida.
+
 <a name="python-sine-voice-pool"></a>
 
 #### Usar varias voces desde Python independiente
