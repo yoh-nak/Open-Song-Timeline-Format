@@ -42,7 +42,7 @@ def check_pcm24_inspection(tool, root):
     descriptor = json.loads(subprocess.check_output([tool, "--describe-inspection"]))
     assert descriptor["audio"]["encodings"] == ["pcm-s16le", "pcm-s24le"]
     out = root / "unsupported-render.wav"
-    for command in ((source, out, "1"), ("--extract", source, out, "0", "1"),
+    for command in ((source, out, "1"), ("--reverse", source, out),
                     ("--inspect", source, "--include-pcm16-limits"),
                     ("--inspect", source, "--frames-per-window", "2", "--include-window-pcm16-limits")):
         denied = subprocess.run([tool, "--json-errors", *command], capture_output=True)
@@ -74,6 +74,41 @@ def check_pcm24_inspection(tool, root):
     subset = json.loads(subprocess.check_output([tool, "--inspect", stereo, "4097", "1", *stereo_flags]))
     assert subset["startFrame"] == 4097 and subset["sourceFrames"] == 4098
     assert subset["levels"][0]["rmsLinear"] == 1 and subset["levels"][1]["peakLinear"] == 1 - 1 / full
+
+
+def check_pcm24_extraction(tool, root):
+    descriptor = json.loads(subprocess.check_output([tool, "--describe-extraction"]))
+    assert descriptor["audio"]["encodings"] == ["pcm-s16le", "pcm-s24le"]
+    full = 2**23
+    for channels, samples, ranges in (
+        (1, (0, -full, full - 1, -1, 1), ((1, 3), (2, 2), (5, 0))),
+        (2, (0, -1, full - 1, -full) * 2050, ((1, 4097),)),
+    ):
+        source = root / f"extract{channels}-source.wav"
+        write_pcm24(source, channels, samples)
+        original = chunk(b"RIFF", b"WAVE" + chunk(b"JUNK", b"test!") + source.read_bytes()[12:])
+        source.write_bytes(original)
+        for start, count in ranges:
+            extracted = root / f"extract{channels}-{start}-{count}.wav"
+            expected = extracted.with_suffix(".expected.wav")
+            write_pcm24(expected, channels, samples[start * channels:(start + count) * channels])
+            command = [tool, "--json-errors", "--extract", source, extracted, str(start), str(count)]
+            assert json.loads(subprocess.check_output(command)) == {
+                "operation": "extract", "resultVersion": 1, "sampleRateHz": 48000, "channels": channels,
+                "frames": count, "startFrame": start, "sourceFrames": len(samples) // channels, "sampleBits": 24,
+            }
+            assert extracted.read_bytes() == expected.read_bytes()
+            with wave.open(str(extracted), "rb") as audio:
+                assert audio.getparams()[:4] == (channels, 3, 48000, count)
+                assert audio.readframes(count) == expected.read_bytes()[44:44 + 3 * channels * count]
+            denied = subprocess.run(command, capture_output=True)
+            assert denied.returncode == 1 and json.loads(denied.stderr)["code"] == "output_open"
+            assert extracted.read_bytes() == expected.read_bytes()
+        missing = root / "out-of-range24.wav"
+        rejected = subprocess.run([tool, "--json-errors", "--extract", source, missing,
+                                   str(len(samples) // channels), "1"], capture_output=True)
+        assert rejected.returncode == 1 and json.loads(rejected.stderr)["code"] == "invalid_frame_range"
+        assert not missing.exists() and source.read_bytes() == original
 
 
 def check_gain(tool, root, descriptor):
@@ -1854,6 +1889,7 @@ if __name__ == "__main__":
         check_local_tool(sys.argv[1], root, descriptor)
         check_inspection(sys.argv[1], root)
         check_pcm24_inspection(sys.argv[1], root)
+        check_pcm24_extraction(sys.argv[1], root)
         check_normalization(sys.argv[1], root)
         check_fade(sys.argv[1], root)
         check_downmix(sys.argv[1], root)

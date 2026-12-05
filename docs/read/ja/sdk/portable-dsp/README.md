@@ -1289,7 +1289,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 RIFF WAVのモノラルまたはステレオの整数PCMを解析し、サンプルレート、フレーム数、チャンネル順のピークとRMSを返します。線形振幅はPCM16なら32,768、3バイトで格納されたPCM24なら8,388,608でサンプルを割った値です。空のファイルではピークとRMSは0です。
 
-PCM24では `--inspect` と `portable_dsp_wav_inspect` の結果に `sampleBits: 24` が入ります。たとえば −8,388,608 の絶対振幅は1、+8,388,607 は 1 − 2⁻²³ です。範囲指定と区間ごとの測定でも同じ尺度を使います。サンプルレートや区間がそろっていれば、PCM16とPCM24を比較できます。PCM16の端点カウントとWAVの書き出し操作はPCM16入力が必要です。
+PCM24では `--inspect` と `portable_dsp_wav_inspect` の結果に `sampleBits: 24` が入ります。たとえば −8,388,608 の絶対振幅は1、+8,388,607 は 1 − 2⁻²³ です。範囲指定と区間ごとの測定でも同じ尺度を使います。サンプルレートや区間がそろっていれば、PCM16とPCM24を比較できます。PCM24は区間の切り出しにも使えます。PCM16の端点カウントと、信号を加工してWAVを出力する操作にはPCM16入力が必要です。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -1773,7 +1773,7 @@ Whole WAV        0.375, -0.1875             0,      0
 <a id="extract-a-pcm-frame-range-to-a-new-wav"></a>
 ### PCMの指定範囲を新しいWAVに切り出す
 
-独立コマンドは、PCM16の指定フレームを新しいモノラルまたはステレオのWAVに切り出します。サンプルレートとチャンネル順を維持し、PCMのバイト列をそのままコピーして標準のPCMヘッダーを書き込みます。補助チャンクは省略します。
+モノラルまたはステレオのPCM16と、1サンプル3バイトのPCM24から指定区間を切り出せます。サンプルのバイト列、ビット深度、サンプルレート、チャンネル順を保ちます。標準のPCMヘッダーを付け、補助チャンクは省略します。音声データが奇数バイトの場合は、データの外に1バイトのパディングを付けます。PCM24の結果にはCLI・ローカルJSON・MCPともに `sampleBits: 24` が入ります。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --extract input.wav excerpt.wav 4095 3

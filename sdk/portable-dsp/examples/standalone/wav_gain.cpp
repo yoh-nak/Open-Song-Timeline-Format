@@ -94,6 +94,8 @@ constexpr auto frame_range_parameters =
     R"("frameCount":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295})";
 constexpr std::uint32_t max_inspection_windows = 4096;
 constexpr auto audio_format = R"("audio":{"container":"riff-wave","encoding":"pcm-s16le","channels":[1,2]})";
+constexpr auto packed_pcm_audio_format =
+    R"("audio":{"container":"riff-wave","encoding":"pcm-s16le","encodings":["pcm-s16le","pcm-s24le"],"channels":[1,2]})";
 constexpr unsigned result_version = 1;
 constexpr float minimum_gain = 0;
 
@@ -112,7 +114,7 @@ void describe() {
 void describe_inspection() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << inspection_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << R"(,"audio":{"container":"riff-wave","encoding":"pcm-s16le","encodings":["pcm-s16le","pcm-s24le"],"channels":[1,2]})"
+              << ',' << packed_pcm_audio_format
               << ",\"parameters\":{" << frame_range_parameters
               << R"(,"framesPerWindow":{"type":"integer","unit":"frames","minimum":1,"maximum":4294967295})"
               << R"(,"includeDcOffset":{"type":"boolean","default":false})"
@@ -137,7 +139,7 @@ void describe_inspection() {
 void describe_extraction() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << extraction_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << ',' << audio_format << ",\"parameters\":{" << frame_range_parameters << "}}\n";
+              << ',' << packed_pcm_audio_format << ",\"parameters\":{" << frame_range_parameters << "}}\n";
 }
 
 void describe_normalization() {
@@ -684,16 +686,17 @@ void copy_pcm(std::ifstream& input, std::FILE* output, std::size_t remaining) {
 
 void write_wave_header(std::FILE* output, const Wave& wave) {
     std::array<Byte, 44> header{};
+    const auto frame_size = wave.sample_bytes * wave.channels;
     std::memcpy(header.data(), "RIFF", 4);
-    write_le(header.data() + 4, 4, 36 + wave.data_size);
+    write_le(header.data() + 4, 4, 36 + wave.data_size + (wave.data_size & 1u));
     std::memcpy(header.data() + 8, "WAVEfmt ", 8);
     write_le(header.data() + 16, 4, 16);
     write_le(header.data() + 20, 2, 1);
     write_le(header.data() + 22, 2, wave.channels);
     write_le(header.data() + 24, 4, wave.rate);
-    write_le(header.data() + 28, 4, wave.rate * 2 * wave.channels);
-    write_le(header.data() + 32, 2, 2 * wave.channels);
-    write_le(header.data() + 34, 2, 16);
+    write_le(header.data() + 28, 4, wave.rate * frame_size);
+    write_le(header.data() + 32, 2, frame_size);
+    write_le(header.data() + 34, 2, wave.sample_bytes * 8);
     std::memcpy(header.data() + 36, "data", 4);
     write_le(header.data() + 40, 4, wave.data_size);
     write_exact(output, header.data(), header.size());
@@ -743,6 +746,10 @@ WriteResult render(std::ifstream& input, std::FILE* output, const Wave& wave, st
     write_wave_header(output, wave);
     if (!gain && !fade) {
         copy_pcm(input, output, wave.data_size);
+        if (wave.data_size & 1u) {
+            const Byte padding = 0;
+            write_exact(output, &padding, 1);
+        }
         return {};
     }
     std::array<Byte, 4096 * 4> bytes{};
@@ -1454,16 +1461,19 @@ int main(int argc, char** argv) {
             const FrameRange range{parse_frame(std::basic_string_view<Char>(argv[4])),
                                    parse_frame(std::basic_string_view<Char>(argv[5]))};
             auto input = open_wave(argv[2]);
-            auto wave = inspect_wave(input);
-            const auto source_frames = wave.data_size / (2 * wave.channels);
+            auto wave = inspect_wave(input, true);
+            const auto frame_size = wave.sample_bytes * wave.channels;
+            const auto source_frames = wave.data_size / frame_size;
             seek_frame_range(input, wave, range);
-            wave.data_size = range.count * 2 * wave.channels;
+            wave.data_size = range.count * frame_size;
             write_wave(input, argv[3], wave, std::nullopt);
             std::cout.imbue(std::locale::classic());
             std::cout << "{\"operation\":\"" << extraction_operation << "\",\"resultVersion\":" << result_version
                       << ",\"sampleRateHz\":" << wave.rate << ",\"channels\":" << wave.channels
                       << ",\"frames\":" << range.count << ",\"startFrame\":" << range.start
-                      << ",\"sourceFrames\":" << source_frames << "}\n";
+                      << ",\"sourceFrames\":" << source_frames;
+            if (wave.sample_bytes == 3) std::cout << ",\"sampleBits\":24";
+            std::cout << "}\n";
             return 0;
         }
         if (inspect) {

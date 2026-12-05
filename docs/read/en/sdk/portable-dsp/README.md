@@ -1255,7 +1255,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 The inspector accepts mono or stereo integer PCM in RIFF WAVE format. It reports sample rate, frame count, peak and RMS in file channel order. Samples are scaled by 32,768 for PCM16 and 8,388,608 for packed PCM24. Empty files report zero peak and RMS.
 
-For packed PCM24, `--inspect` and `portable_dsp_wav_inspect` return `sampleBits: 24`. For example, the sample −8,388,608 has linear magnitude 1 and +8,388,607 has magnitude 1 − 2⁻²³. Range and window measurements use the same normalization. Aligned comparisons can mix PCM16 and PCM24. PCM16 endpoint counts and operations that write WAV files require PCM16.
+For packed PCM24, `--inspect` and `portable_dsp_wav_inspect` return `sampleBits: 24`. For example, the sample −8,388,608 has linear magnitude 1 and +8,388,607 has magnitude 1 − 2⁻²³. Range and window measurements use the same normalization. Aligned comparisons can mix PCM16 and PCM24. Extraction also accepts PCM24. PCM16 endpoint counts and signal processing that writes WAV files require PCM16.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -1723,7 +1723,7 @@ The whole-file mean reaches zero in both channels. In the first two windows, the
 
 ### Extract a PCM frame range to a new WAV
 
-The standalone command copies the selected PCM16 frames to a new mono or stereo WAV with the same sample rate and channel order. It copies sample bytes directly and writes a standard PCM header. Ancillary chunks are omitted.
+The standalone command copies a selected frame range from mono or stereo PCM16 or packed PCM24 into a new WAV at the original sample width, sample rate and channel order. It writes a standard PCM header and omits ancillary chunks. An odd-length data chunk receives one padding byte outside the sample data. CLI, local JSON and MCP report `sampleBits: 24` when the excerpt is PCM24.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --extract input.wav excerpt.wav 4095 3

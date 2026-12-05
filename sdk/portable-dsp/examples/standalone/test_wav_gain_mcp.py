@@ -30,6 +30,8 @@ async def exchange(process, method, params, request_id=None):
 async def check_pcm24(process, tools, executable, directory):
     source = directory / "pcm24.wav"
     source16 = directory / "pcm16-reference.wav"
+    extracted = directory / "pcm24-excerpt.wav"
+    expected_clip = directory / "pcm24-cli-excerpt.wav"
     positive = 2**23 - 1
     write_pcm24(source, 1, (positive,) * 3)
     with wave.open(str(source16), "wb") as audio:
@@ -59,9 +61,19 @@ async def check_pcm24(process, tools, executable, directory):
         result = mixed["structuredContent"]
         Draft202012Validator(compare["outputSchema"]).validate(result)
         assert [window["dcOffsetDeltaLinear"] for window in result["windows"]] == [[1 / 32768 - 1 / 2**23]] * 2
+        extractor = tools["portable_dsp_wav_extract"]
+        clip_args = {"source": source.name, "destination": extracted.name, "startFrame": 1, "frameCount": 1}
+        clip = await exchange(process, "tools/call", {"name": extractor["name"], "arguments": clip_args}, 503)
+        assert "PCM24" in extractor["description"] and not clip.get("isError"), clip
+        output = clip["structuredContent"]
+        Draft202012Validator(extractor["outputSchema"]).validate(output)
+        expected = json.loads(subprocess.check_output([executable, "--extract", source, expected_clip, "1", "1"]))
+        assert output["artifact"] == {"name": extracted.name, "mediaType": "audio/wav"}
+        assert output["audioResult"] == expected and expected["sampleBits"] == 24
+        assert extracted.read_bytes() == expected_clip.read_bytes()
     finally:
-        source.unlink()
-        source16.unlink()
+        for path in (source, source16, extracted, expected_clip):
+            path.unlink(missing_ok=True)
 
 
 async def check_protocol(executable, directory):

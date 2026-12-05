@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 24ビットWAVの指定区間を切り出す
+
+developの547da118から、独立WAVツールの区間抽出が1サンプル3バイトのPCM24に対応。CLI・ローカルJSON・MCPでサンプル値、ビット深度、サンプルレート、チャンネル順を保持する。WindowsのCLI試験でモノラルの奇数バイト、空区間、複数ブロックにまたがるステレオ、範囲外、既存ファイルの保護を検証。MCPでは出力スキーマとCLIとのWAV全バイト一致を確認。既存のPCM16試験も通過。次は同じ出力ヘッダーを使い、フレーム順の反転でPCM24の境界とパディングを検証する。正式リリースは保留。 [区間抽出の手順](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)
+
 ## 独立WAVツールで24ビットPCMを解析する
 
 developの914d31dbから、モノラル・ステレオの3バイト整数PCMをCLI、ローカルJSON、MCPで解析できる。ピーク、RMS、DCオフセット、クレストファクター、ステレオとMid/Sideの各測定はフルスケールを8,388,608として報告する。Windowsで奇数バイトのモノラルデータ、4,096フレームをまたぐ読み取り、左右1刻みの差、PCM16とのDCオフセット比較、PCM24への出力操作の拒否を検証した。PCM16の既存試験も通過。次はWAV区間の抜き出しでPCM24のバイト列を保持するため、出力ヘッダーと奇数バイトのパディングをレビューする。正式リリースは保留。 [解析の手順](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)

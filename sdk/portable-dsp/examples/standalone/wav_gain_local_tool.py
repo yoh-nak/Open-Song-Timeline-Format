@@ -144,9 +144,10 @@ def describe_extraction(descriptor):
     inspection = describe_inspection(descriptor)
     properties = inspection["inputSchema"]["properties"]
     properties["destination"] = {"type": "string", "description": "Unused name for the output WAV."}
+    widths = "PCM16 or packed PCM24" if "pcm-s24le" in descriptor["audio"].get("encodings", ()) else "PCM16"
     return inspection | {
         "name": "portable_dsp_wav_extract",
-        "description": "Copy an exact PCM16 frame range to a new WAV in the audio directory.",
+        "description": f"Copy a {widths} frame range to a new WAV in the audio directory at the original sample width.",
         "inputSchema": inspection["inputSchema"] | {"required": ["source", "destination", "startFrame", "frameCount"]},
     }
 

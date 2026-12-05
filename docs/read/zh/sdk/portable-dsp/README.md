@@ -1289,7 +1289,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 分析工具接受单声道或立体声 RIFF WAVE 整数 PCM。结果按文件中的声道顺序提供采样率、帧数、峰值和 RMS。PCM16 样本除以 32,768，三字节 PCM24 样本除以 8,388,608。空文件的峰值和 RMS 均为零。
 
-读取三字节 PCM24 时，`--inspect` 和 `portable_dsp_wav_inspect` 的结果包含 `sampleBits: 24`。−8,388,608 的线性绝对幅度为 1，+8,388,607 的幅度为 1 − 2⁻²³。区间和窗口采用相同的尺度。对齐比较可同时使用 PCM16 和 PCM24。PCM16 端点计数和 WAV 写入操作要求 PCM16 输入。
+读取三字节 PCM24 时，`--inspect` 和 `portable_dsp_wav_inspect` 的结果包含 `sampleBits: 24`。−8,388,608 的线性绝对幅度为 1，+8,388,607 的幅度为 1 − 2⁻²³。区间和窗口采用相同的尺度。对齐比较可同时使用 PCM16 和 PCM24。片段提取也支持 PCM24。PCM16 端点计数和输出 WAV 的信号处理要求 PCM16 输入。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -1773,7 +1773,7 @@ Whole WAV        0.375, -0.1875             0,      0
 <a id="extract-a-pcm-frame-range-to-a-new-wav"></a>
 ### 将 PCM 帧范围提取到新 WAV
 
-独立命令将所选 PCM16 帧复制到新的单声道或立体声 WAV，并保留采样率和声道顺序。命令直接复制样本字节并写入标准 PCM 文件头。附加块会被省略。
+独立命令可以从单声道或立体声 PCM16 或三字节 PCM24 WAV 中提取指定区间。它保留样本字节、位深、采样率和声道顺序，写入标准 PCM 文件头并省略附加块。音频数据长度为奇数时，在数据之外补一个字节。CLI、本地 JSON 和 MCP 在提取 PCM24 时均返回 `sampleBits: 24`。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --extract input.wav excerpt.wav 4095 3
