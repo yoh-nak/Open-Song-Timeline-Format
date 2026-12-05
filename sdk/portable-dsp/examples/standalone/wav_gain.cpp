@@ -206,7 +206,7 @@ void describe_padding() {
 void describe_polarity_inversion() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << polarity_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << ',' << audio_format
+              << ',' << packed_pcm_audio_format
               << R"(,"parameters":{"sourceChannel":{"type":"string","enum":["all","left","right"]}}})" << '\n';
 }
 
@@ -1060,27 +1060,33 @@ void invert_polarity(std::ifstream& input, const Wave& wave, const std::filesyst
     if (channel && wave.channels != 2) {
         throw WaveError{"unsupported_wave", "Select all for a mono input."};
     }
-    const auto frame_size = 2 * wave.channels;
+    constexpr std::size_t block_frames = 4096;
+    const auto sample_bytes = wave.sample_bytes;
+    const auto frame_size = sample_bytes * wave.channels;
+    const bool pcm24 = sample_bytes == 3;
+    const auto read_sample = pcm24 ? read_pcm24 : read_pcm16;
+    const std::int32_t maximum = pcm24 ? 8388607 : 32767;
     const auto first_channel = channel == StereoChannel::right ? 1u : 0u;
     const auto end_channel = first_channel + (channel ? 1u : wave.channels);
     const auto saturated = write_new_wave(destination, [&](std::FILE* output) {
         write_wave_header(output, wave);
-        std::array<Byte, 4096 * 4> block{};
+        std::array<Byte, block_frames * 6> block{};
         std::uint64_t saturated_samples = 0;
         for (std::size_t remaining = wave.data_size; remaining > 0;) {
-            const auto size = std::min(remaining, block.size());
+            const auto size = std::min(remaining, block_frames * frame_size);
             read_exact(input, block.data(), size);
             for (std::size_t frame = 0; frame < size; frame += frame_size) {
                 for (auto index = first_channel; index < end_channel; ++index) {
-                    auto* bytes = block.data() + frame + index * 2;
-                    const auto inverted = -read_pcm16(bytes);
-                    saturated_samples += inverted > 32767;
-                    write_le(bytes, 2, static_cast<std::uint32_t>(std::min<std::int32_t>(inverted, 32767)));
+                    auto* bytes = block.data() + frame + index * sample_bytes;
+                    const auto inverted = -read_sample(bytes);
+                    saturated_samples += inverted > maximum;
+                    write_le(bytes, sample_bytes, static_cast<std::uint32_t>(std::min(inverted, maximum)));
                 }
             }
             write_exact(output, block.data(), size);
             remaining -= size;
         }
+        write_data_padding(output, wave.data_size);
         return saturated_samples;
     });
     const auto side = !channel ? "all" : (*channel == StereoChannel::left ? "left" : "right");
@@ -1088,7 +1094,9 @@ void invert_polarity(std::ifstream& input, const Wave& wave, const std::filesyst
     std::cout << "{\"operation\":\"" << polarity_operation << "\",\"resultVersion\":" << result_version
               << ",\"sampleRateHz\":" << wave.rate << ",\"channels\":" << wave.channels
               << ",\"frames\":" << wave.data_size / frame_size << ",\"sourceChannel\":\"" << side
-              << "\",\"saturatedSamples\":" << saturated << "}\n";
+              << "\",\"saturatedSamples\":" << saturated;
+    if (pcm24) std::cout << ",\"sampleBits\":24";
+    std::cout << "}\n";
 }
 
 void remove_dc_offset(std::ifstream& input, const Wave& wave, const std::filesystem::path& destination) {
@@ -1488,7 +1496,7 @@ int main(int argc, char** argv) {
                 }
             }
             auto input = open_wave(argv[2]);
-            const auto wave = inspect_wave(input, !invert);
+            const auto wave = inspect_wave(input, true);
             if (invert) {
                 invert_polarity(input, wave, argv[3], channel);
             } else {

@@ -2083,6 +2083,35 @@ def check_polarity(tool, root):
         assert not rejected.exists()
 
 
+def check_pcm24_polarity(tool, root):
+    descriptor = json.loads(subprocess.check_output([tool, "--describe-polarity"]))
+    assert descriptor["audio"]["encodings"] == ["pcm-s16le", "pcm-s24le"]
+    full = 2**23
+    for label, channels, samples, side, expected_samples, saturation in (
+        ("mono", 1, (-full, full - 1, 1), "all", (full - 1, -full + 1, -1), 1),
+        ("left", 2, (-full, 256, full - 1, -full) * 2050, "left", (full - 1, 256, -full + 1, -full) * 2050, 2050),
+        ("right", 2, (-full, 1, 0, full - 1), "right", (-full, -1, 0, -full + 1), 0),
+        ("empty", 2, (), "all", (), 0),
+    ):
+        source = root / f"polarity24-{label}.wav"
+        output = source.with_suffix(".out.wav")
+        expected = source.with_suffix(".expected.wav")
+        write_pcm24(source, channels, samples)
+        write_pcm24(expected, channels, expected_samples)
+        original = source.read_bytes()
+        result = json.loads(subprocess.check_output([tool, "--invert-polarity", source, output, side]))
+        assert result == {
+            "operation": "invertPolarity", "resultVersion": 1, "sampleRateHz": 48000,
+            "channels": channels, "frames": len(samples) // channels, "sourceChannel": side,
+            "saturatedSamples": saturation, "sampleBits": 24,
+        }
+        assert output.read_bytes() == expected.read_bytes() and source.read_bytes() == original
+        if side == "right":
+            restored = source.with_suffix(".restored.wav")
+            subprocess.check_output([tool, "--invert-polarity", output, restored, side])
+            assert restored.read_bytes() == original
+
+
 def check_pcm24_padding(tool, root):
     descriptor = json.loads(subprocess.check_output([tool, "--describe-padding"]))
     assert descriptor["audio"]["encodings"] == ["pcm-s16le", "pcm-s24le"]
@@ -2228,3 +2257,4 @@ if __name__ == "__main__":
         check_padding(sys.argv[1], root)
         check_pcm24_padding(sys.argv[1], root)
         check_polarity(sys.argv[1], root)
+        check_pcm24_polarity(sys.argv[1], root)

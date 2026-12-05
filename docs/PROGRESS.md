@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 24ビットWAVの極性を反転して飽和数を報告する
+
+developの3ccae5b1から、独立WAVツールがPCM24の全チャンネルまたは指定した片側の極性を反転する。Windows CLIで負側端点の飽和と件数、未選択チャンネルの保持、複数ブロック、飽和しない2回反転、空入力を照合した。MCPで右だけ反転し、モノラル変換後に飽和由来の1刻みの残差と通常サンプルの相殺を確認した。次はPCM24のDCオフセット除去で有理数の平均、丸め、飽和を検証する。正式リリースは保留。 [極性反転の手順](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav)
+
 ## 24ビットの左右を平均してモノラルにする
 
 developの4ddbb716から、独立WAVツールのモノラル変換がPCM24のビット深度を維持する。Windows CLIで左右の相殺、正負の中間値、フルスケール、空入力、処理ブロック境界とモノラル入力の拒否を確認した。MCPで3フレームの出力と実測ピークを照合し、既存試験も通過。次はPCM24の極性反転を実装し、片側だけの反転と負側端点の飽和を検証する。正式リリースは保留。 [モノラル変換の手順](../sdk/portable-dsp/README.md#convert-a-stereo-wav-to-mono)

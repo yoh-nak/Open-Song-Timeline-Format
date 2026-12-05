@@ -1058,9 +1058,12 @@ async def check_pcm24_channels(process, tools, directory):
     stereo = directory / "24bit-stereo.wav"
     joined = directory / "24bit-rejoined.wav"
     mixed = directory / "24bit-mid.wav"
+    equal = directory / "24bit-equal-sides.wav"
+    inverted = directory / "24bit-inverted.wav"
+    cancelled = directory / "24bit-cancelled.wav"
     left, right = [-8388608, 1, -2], [8388607, -3, 4]
     write_pcm24(stereo, 2, (sample for pair in zip(left, right) for sample in pair))
-    originals = [stereo, joined, mixed]
+    originals = [stereo, joined, mixed, equal, inverted, cancelled]
     selector = tools["portable_dsp_wav_select_channel"]
     join = tools["portable_dsp_wav_join_stereo"]
     assert all("PCM24" in tool["description"] for tool in (selector, join))
@@ -1103,6 +1106,29 @@ async def check_pcm24_channels(process, tools, directory):
         with wave.open(str(mixed), "rb") as audio:
             assert audio.getparams()[:4] == (1, 3, 48000, 3)
             assert audio.readframes(3) == bytes.fromhex("ffffff ffffff 010000")
+        write_pcm24(equal, 2, (-8388608, -8388608, 835, 835, -125, -125))
+        invert = tools["portable_dsp_wav_invert_polarity"]
+        inverted_reply = await exchange(process, "tools/call", {
+            "name": invert["name"], "arguments": {
+                "source": equal.name, "destination": inverted.name, "sourceChannel": "right",
+            },
+        }, 519)
+        assert "PCM24" in invert["description"] and not inverted_reply.get("isError"), inverted_reply
+        inverted_output = inverted_reply["structuredContent"]
+        Draft202012Validator(invert["outputSchema"]).validate(inverted_output)
+        assert inverted_output["audioResult"] == {
+            "operation": "invertPolarity", "resultVersion": 1, "sampleRateHz": 48000,
+            "channels": 2, "frames": 3, "sourceChannel": "right", "saturatedSamples": 1, "sampleBits": 24,
+        }
+        combined = await exchange(process, "tools/call", {
+            "name": downmix["name"], "arguments": {
+                "source": inverted_output["artifact"]["name"], "destination": cancelled.name,
+            },
+        }, 520)
+        assert not combined.get("isError") and combined["structuredContent"]["audioResult"]["sampleBits"] == 24
+        with wave.open(str(cancelled), "rb") as audio:
+            assert audio.getparams()[:4] == (1, 3, 48000, 3)
+            assert audio.readframes(3) == bytes.fromhex("ffffff 000000 000000")
     finally:
         for file in originals:
             file.unlink(missing_ok=True)

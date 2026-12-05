@@ -1289,7 +1289,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 El análisis acepta RIFF WAVE mono o estéreo con PCM entero. Devuelve la frecuencia de muestreo, el número de tramas, el pico y el RMS en el orden de los canales. Las muestras se dividen entre 32 768 para PCM16 y entre 8 388 608 para PCM24 empaquetado. En un archivo vacío, el pico y el RMS son cero.
 
-Con PCM24 empaquetado, `--inspect` y `portable_dsp_wav_inspect` devuelven `sampleBits: 24`. La magnitud lineal de −8 388 608 es 1 y la de +8 388 607 es 1 − 2⁻²³. Los intervalos y ventanas usan la misma escala. Las comparaciones alineadas admiten PCM16 y PCM24 juntos. La ganancia, la normalización de picos, los fundidos, el recorte de extremos, la extracción, la inversión temporal, el silencio, la concatenación, la selección de canal, la mezcla a mono y la combinación estéreo también admiten PCM24. El recuento de extremos PCM16 requiere una entrada PCM16.
+Con PCM24 empaquetado, `--inspect` y `portable_dsp_wav_inspect` devuelven `sampleBits: 24`. La magnitud lineal de −8 388 608 es 1 y la de +8 388 607 es 1 − 2⁻²³. Los intervalos y ventanas usan la misma escala. Las comparaciones alineadas admiten PCM16 y PCM24 juntos. La ganancia, la normalización de picos, los fundidos, el recorte de extremos, la extracción, la inversión temporal, el silencio, la concatenación, la selección de canal, la mezcla a mono, la combinación estéreo y la inversión de polaridad también admiten PCM24. El recuento de extremos PCM16 requiere una entrada PCM16.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -2127,7 +2127,7 @@ with wave.open("normalize-source.wav", "rb") as source, wave.open("restored.wav"
 <a id="invert-the-polarity-of-a-wav"></a>
 ### Invertir la polaridad de un WAV
 
-Invierte el signo de las muestras PCM16 en los canales seleccionados. Usa `all` para mono o estéreo, o `left` o `right` para un solo canal estéreo. El WAV nuevo conserva la frecuencia de muestreo, el número de fotogramas y el orden de los canales.
+Invierte el signo de las muestras PCM16 o PCM24 empaquetadas en los canales elegidos. Conserva la profundidad original e incluye `sampleBits: 24` en el resultado PCM24. Usa `all` para mono o estéreo, o `left` o `right` para un solo canal estéreo. El WAV nuevo conserva la frecuencia de muestreo, el número de fotogramas y el orden de los canales.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --invert-polarity input.wav inverted.wav right
@@ -2139,7 +2139,7 @@ input.wav      (8192, -32768)   (-8192, 1024)
 inverted.wav   (8192,  32767)   (-8192, -1024)
 ```
 
-PCM16 tiene un intervalo asimétrico. Al invertir −32768, el resultado se limita a 32767 y se cuenta esa muestra saturada. Una segunda inversión la convierte en −32767.
+PCM16 tiene un intervalo asimétrico. Al invertir −32768, el resultado se limita a 32767 y se cuenta esa muestra saturada. Una segunda inversión la convierte en −32767. Para PCM24, la secuencia correspondiente es −8 388 608 → +8 388 607 → −8 388 607.
 
 En el adaptador JSON local, `describe_polarity` devuelve el esquema de entrada. La siguiente solicitud invierte el canal derecho.
 

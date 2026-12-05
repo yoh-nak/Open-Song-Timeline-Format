@@ -1255,7 +1255,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 The inspector accepts mono or stereo integer PCM in RIFF WAVE format. It reports sample rate, frame count, peak and RMS in file channel order. Samples are scaled by 32,768 for PCM16 and 8,388,608 for packed PCM24. Empty files report zero peak and RMS.
 
-For packed PCM24, `--inspect` and `portable_dsp_wav_inspect` return `sampleBits: 24`. For example, the sample −8,388,608 has linear magnitude 1 and +8,388,607 has magnitude 1 − 2⁻²³. Range and window measurements use the same normalization. Aligned comparisons can mix PCM16 and PCM24. Gain, peak normalization, fades, trimming, extraction, reversal, silence padding, concatenation, channel selection, downmix and stereo joining also accept PCM24. PCM16 endpoint counts still require PCM16.
+For packed PCM24, `--inspect` and `portable_dsp_wav_inspect` return `sampleBits: 24`. For example, the sample −8,388,608 has linear magnitude 1 and +8,388,607 has magnitude 1 − 2⁻²³. Range and window measurements use the same normalization. Aligned comparisons can mix PCM16 and PCM24. Gain, peak normalization, fades, trimming, extraction, reversal, silence padding, concatenation, channel selection, downmix, stereo joining and polarity inversion also accept PCM24. PCM16 endpoint counts still require PCM16.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -2064,7 +2064,7 @@ with wave.open("normalize-source.wav", "rb") as source, wave.open("restored.wav"
 
 ### Invert the polarity of a WAV
 
-Flip the sign of the PCM16 samples in the selected channels. Use `all` for mono or stereo, or `left` or `right` for one stereo channel. The new WAV keeps the sample rate, frame count and channel order.
+Flip the sign of PCM16 or packed PCM24 samples in the selected channels. The output keeps the source sample width, and the PCM24 result includes `sampleBits: 24`. Use `all` for mono or stereo, or `left` or `right` for one stereo channel. The new WAV keeps the sample rate, frame count and channel order.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --invert-polarity input.wav inverted.wav right
@@ -2076,7 +2076,7 @@ input.wav      (8192, -32768)   (-8192, 1024)
 inverted.wav   (8192,  32767)   (-8192, -1024)
 ```
 
-PCM16 has an asymmetric range. Inverting −32768 clips the result to 32767. The response counts those saturated samples. A second inversion turns them into −32767.
+PCM16 has an asymmetric range. Inverting −32768 clips the result to 32767. The response counts those saturated samples. A second inversion turns them into −32767. For PCM24, the corresponding sequence is −8,388,608 → +8,388,607 → −8,388,607.
 
 In the local JSON adapter, `describe_polarity` returns the input schema. The following request inverts the right channel.
 

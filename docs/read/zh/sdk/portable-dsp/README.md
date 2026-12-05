@@ -1289,7 +1289,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 分析工具接受单声道或立体声 RIFF WAVE 整数 PCM。结果按文件中的声道顺序提供采样率、帧数、峰值和 RMS。PCM16 样本除以 32,768，三字节 PCM24 样本除以 8,388,608。空文件的峰值和 RMS 均为零。
 
-读取三字节 PCM24 时，`--inspect` 和 `portable_dsp_wav_inspect` 的结果包含 `sampleBits: 24`。−8,388,608 的线性绝对幅度为 1，+8,388,607 的幅度为 1 − 2⁻²³。区间和窗口采用相同的尺度。对齐比较可同时使用 PCM16 和 PCM24。增益、峰值归一化、淡入淡出、首尾裁剪、片段提取、时间倒序、首尾添加静音、拼接、声道选取、混合为单声道和立体声合并也支持 PCM24。PCM16 端点计数要求 PCM16 输入。
+读取三字节 PCM24 时，`--inspect` 和 `portable_dsp_wav_inspect` 的结果包含 `sampleBits: 24`。−8,388,608 的线性绝对幅度为 1，+8,388,607 的幅度为 1 − 2⁻²³。区间和窗口采用相同的尺度。对齐比较可同时使用 PCM16 和 PCM24。增益、峰值归一化、淡入淡出、首尾裁剪、片段提取、时间倒序、首尾添加静音、拼接、声道选取、混合为单声道、立体声合并和极性反转也支持 PCM24。PCM16 端点计数要求 PCM16 输入。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -2127,7 +2127,7 @@ with wave.open("normalize-source.wav", "rb") as source, wave.open("restored.wav"
 <a id="invert-the-polarity-of-a-wav"></a>
 ### 反转 WAV 的极性
 
-反转所选声道中 PCM16 采样值的符号。使用 `all` 处理单声道或立体声的所有声道，或用 `left` 或 `right` 处理立体声的单个声道。新的 WAV 保留采样率、帧数和声道顺序。
+反转所选声道中 PCM16 或三字节 PCM24 采样值的符号。输出保留原位深，PCM24 结果包含 `sampleBits: 24`。使用 `all` 处理单声道或立体声的所有声道，或用 `left` 或 `right` 处理立体声的单个声道。新的 WAV 保留采样率、帧数和声道顺序。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --invert-polarity input.wav inverted.wav right
@@ -2139,7 +2139,7 @@ input.wav      (8192, -32768)   (-8192, 1024)
 inverted.wav   (8192,  32767)   (-8192, -1024)
 ```
 
-PCM16 的取值范围不对称。反转 −32768 时，结果会限幅为 32767，并计入饱和采样数。再次反转会得到 −32767。
+PCM16 的取值范围不对称。反转 −32768 时，结果会限幅为 32767，并计入饱和采样数。再次反转会得到 −32767。PCM24 对应的变化为 −8,388,608 → +8,388,607 → −8,388,607。
 
 在本地 JSON 适配器中， `describe_polarity` 会返回输入架构。以下请求会反转右声道。
 
