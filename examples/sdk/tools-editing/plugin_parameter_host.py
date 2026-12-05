@@ -3,8 +3,10 @@
 from math import isfinite
 
 from ostf_sdk import MAX_SAFE_INTEGER, parse_draft_tool_proposal_request
+from typed_parameter_gate import check_typed_edit
 
 OPERATION = "set-plugin-parameter"
+TYPED_OPERATION = "set-typed-plugin-parameter"
 TARGET = "plugin-parameter"
 TEXT_FIELDS = ("projectId", "instanceId", "parameterId", "unit")
 REVISION_FIELDS = ("baseRevision", "catalogRevision")
@@ -21,7 +23,7 @@ def _revision(value):
 
 
 class ReferenceParameterHost:
-    """Bind one open project and plug-in to an atomic mock backend."""
+    """Bind one open project and plug-in to an atomic parameter backend."""
 
     def __init__(self, project_id, instance_id, backend, allows):
         self._project_id = project_id
@@ -37,6 +39,27 @@ class ReferenceParameterHost:
             "projectId": self._project_id, "instanceId": self._instance_id,
             "revision": self._revision, "catalogRevision": snapshot["catalogRevision"],
             "parameters": [p for p in snapshot["parameters"] if self._allows("read", p["id"])],
+        }
+
+    def typed_catalog(self):
+        snapshot = self.catalog()
+        parameters = []
+        for item in snapshot["parameters"]:
+            if item["type"] != "number":
+                continue
+            parameter = {key: item[key] for key in ("id", "name", "type", "unit", "minimum", "maximum", "value")}
+            if "conversion" in item:
+                parameter["conversion"] = item["conversion"]
+            parameter["access"] = {
+                "read": True, "write": item["writable"] and self._allows("write", item["id"]),
+                "automate": False, "modulate": False,
+            }
+            parameters.append(parameter)
+        return {
+            "revision": 1, "projectId": self._project_id, "instanceId": self._instance_id,
+            "projectRevision": snapshot["revision"], "catalogRevision": snapshot["catalogRevision"],
+            "plugin": {"format": self._backend.format, "pluginId": self._backend.plugin_id},
+            "parameters": parameters,
         }
 
     def _write(self, edit, confirmed):
@@ -82,6 +105,20 @@ class ReferenceParameterHost:
                 or not all(_revision(edit[k]) for k in REVISION_FIELDS)
                 or not all(_number(edit[k]) for k in VALUE_FIELDS)):
             return {"status": "invalid-proposal"}
+        return self._apply(edit, confirmed)
+
+    def typed_proposal(self, source, confirmed=False):
+        request = parse_draft_tool_proposal_request(source)
+        if request["operation"] != TYPED_OPERATION:
+            return {"status": "invalid-proposal"}
+        status = check_typed_edit(self.typed_catalog(), request)
+        if status != "checked" or confirmed is not True:
+            return {"status": status}
+        edit = dict(request["input"])
+        edit["baseRevision"] = edit.pop("projectRevision")
+        return self._apply(edit, confirmed)
+
+    def _apply(self, edit, confirmed):
         result = self._write(edit, confirmed)
         if result["status"] == "applied":
             self._undo = {

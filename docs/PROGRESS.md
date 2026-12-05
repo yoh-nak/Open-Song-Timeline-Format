@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 同じ型付き提案でVST3とCLAPのゲインを編集する
+
+developの6e8e4000から、Python参照ホストが型付き提案を直接受け取り、両形式に共通する許可済みカタログと照合して確定・Undoする入口を追加した。Windowsで両SDKの要求バイト列、実プラグインの音声37.5%→25%→37.5%、未公開ID・単位・権限・古い提案の拒否を確認した。状態の再読込、SQLiteと実VST3の同期8工程も通過した。対象は即時の数値変更。AU・AAXと独立DAWは未検証で、正式リリースは保留。次は `check_native_parameter.py` でCLAPの表現精度による拒否をホストの入口から再現し、改訂と既存Undoを照合する。 [実機の再現手順](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
 ## プラグイン形式を横断するOSTF Tools操作を設計する
 
 developの18614e30を基準に、既存のParameter Catalog、実VST3・CLAP試験と供給元の公開資料を確認した。提案は、ホストが公開パラメーターの照会、適用、読み戻し、Undoを管理する共通入口から始める。AUの実機照合と、AAXの独立ホストへの組み込み条件は未確認。この工程では資料を更新した。次は `examples/sdk/tools-editing/typed_parameter_gate.py` とライブ参照例で、即時数値書き込みの共通境界を確かめる。 [調査・設計報告](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)

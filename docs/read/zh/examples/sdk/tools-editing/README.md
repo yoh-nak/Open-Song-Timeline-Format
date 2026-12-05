@@ -162,6 +162,8 @@ flowchart LR
   Catalog --> Tool["Tool · 取值范围、权限和当前值"]
 ```
 
+实机示例将类型化提案的字节直接传给共用的 Python 参考宿主。VST3 和 CLAP 通过同一接口提供当前值，并在当前值相符时写入。宿主检查权限、修订和值，回读实际值后记录撤销。两个 SDK 编码出的请求字节一致。未公开 ID、错误单位、撤销授权和过期提案都会被拒绝。
+
 [提案草案](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)
 
 [Windows 原生测试](#compare-the-live-vst3-and-clap-gain-controls)确认拒绝请求时保留插件状态和音频。VST3 和 CLAP 的应用与撤销结果均为 37.5% → 25% → 37.5%。

@@ -30,7 +30,7 @@ TypeScript and Python decode the draft typed parameter catalog. Shared cases cov
 
 The two typed edit references check current grants, revisions and typed values across 20 shared requests via the existing SDK decoders. The reference gate covers validation before native dispatch. [Reference test](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
-The Python reference gate also routes one confirmed numeric proposal into the existing Windows VST3 and CLAP gain adapters. Wrong units and revoked grants preserve native bytes and audio. The typed reference covers immediate gain and Undo. [Native replay](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+The Python reference host receives identical typed proposal bytes from both SDKs and routes one confirmed numeric proposal to either Windows VST3 or CLAP gain. The adapters provide the same current snapshot and compare-and-set interface. An undisclosed ID, a wrong unit, a revoked grant, and a stale replay are rejected. The reference checks live audio and Undo. [Native replay](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 The Windows CLAP switch fixture checks both SDKs' decisions for a live Boolean parameter. Confirmed edits mute stereo output. Undo restores the original bytes and samples, and a fresh instance reopens the saved mute. [Boolean replay](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
 

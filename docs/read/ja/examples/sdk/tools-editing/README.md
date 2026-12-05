@@ -162,6 +162,8 @@ flowchart LR
   Catalog --> Tool["Tool · 範囲・権限・現在値"]
 ```
 
+実機例では、型付き提案のバイト列を共通のPython参照ホストに直接渡します。VST3とCLAPは同じ接続口を通じて現在値を返し、現在値が一致する場合に書き込みます。ホストは権限・改訂・提案値を照合し、実プラグインから適用値を読み戻してからUndoを記録します。両SDKの要求バイト列が一致し、未公開ID、誤った単位、取り消された権限、古い提案の再送は拒否されます。
+
 [提案の草案](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)
 
 [Windowsの実プラグイン試験](#compare-the-live-vst3-and-clap-gain-controls)では、単位違いと権限取り消しを拒否し、保存状態と音声を維持しました。VST3とCLAPの適用・Undoはともに37.5% → 25% → 37.5%でした。
