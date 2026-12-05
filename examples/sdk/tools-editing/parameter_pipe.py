@@ -19,7 +19,7 @@ FIELDS = {
 }
 
 
-def _describe():
+def describe_parameter_pipe():
     methods = []
     for method, fields in FIELDS.items():
         properties = {"method": {"const": method}}
@@ -73,7 +73,7 @@ def _decode(frame):
 def _dispatch(client, request):
     method = request["method"]
     if method == "describe":
-        return _describe()
+        return describe_parameter_pipe()
     if method == "list-instances":
         return {"instances": client.list_instances()}
     instance = request["instanceId"]
@@ -89,30 +89,32 @@ def _dispatch(client, request):
     return client.apply_change(instance, proposal, request_id=request["requestId"])
 
 
-def _reply(output, result):
-    encoded = json.dumps(result, separators=(",", ":"), allow_nan=False).encode("ascii") + b"\n"
-    if len(encoded) > MAX_FRAME_BYTES:
-        encoded = b'{"status":"response-too-large"}\n'
-    output.write(encoded)
-    output.flush()
+def dispatch_parameter_frame(client, frame):
+    if len(frame) > MAX_FRAME_BYTES or not frame.endswith(b"\n"):
+        return {"status": "invalid-frame"}
+    try:
+        request = _decode(frame)
+    except (ValueError, RecursionError):
+        return {"status": "invalid-request"}
+    try:
+        return _dispatch(client, request)
+    except SdkError as error:
+        return {"status": "sdk-error", "code": error.diagnostic.code}
+
+
+def encode_parameter_reply(result):
+    encoded = json.dumps(result, separators=(",", ":"), allow_nan=False)
+    return encoded if len(encoded) < MAX_FRAME_BYTES else '{"status":"response-too-large"}'
 
 
 def serve_parameter_pipe(client, requests, replies):
     """Serve a grant-bound client on blocking, buffered binary streams."""
     try:
         while frame := requests.readline(MAX_FRAME_BYTES + 1):
-            if len(frame) > MAX_FRAME_BYTES or not frame.endswith(b"\n"):
-                _reply(replies, {"status": "invalid-frame"})
+            result = dispatch_parameter_frame(client, frame)
+            replies.write(encode_parameter_reply(result).encode("ascii") + b"\n")
+            replies.flush()
+            if result.get("status") == "invalid-frame":
                 return
-            try:
-                request = _decode(frame)
-            except (ValueError, RecursionError):
-                _reply(replies, {"status": "invalid-request"})
-                continue
-            try:
-                result = _dispatch(client, request)
-            except SdkError as error:
-                result = {"status": "sdk-error", "code": error.diagnostic.code}
-            _reply(replies, result)
     finally:
         client.close()

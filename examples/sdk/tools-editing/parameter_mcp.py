@@ -1,0 +1,78 @@
+"""Optional MCP stdio adapter for a host-granted OSTF Tools reference client."""
+
+import asyncio
+import json
+
+from anyio import to_thread
+from mcp import types
+from mcp.server.lowlevel import Server
+from mcp.server.stdio import stdio_server
+
+from parameter_pipe import describe_parameter_pipe, dispatch_parameter_frame, encode_parameter_reply
+
+
+DESCRIPTIONS = {
+    "describe": "Describe the local OSTF Tools protocol and proposal contract.",
+    "list-instances": "List the plug-in instances visible to this connection.",
+    "read-catalog": "Read the current authorized parameter catalog for an instance.",
+    "preview-change": "Check an OSTF parameter proposal without applying it.",
+    "apply-change": "Request an edit. The host decides whether to confirm and apply it.",
+    "read-change-receipt": "Read a committed Apply result from this connection without applying it again.",
+    "undo-change": "Request Undo of this connection's latest eligible edit, subject to host confirmation.",
+}
+
+
+def _call_result(result):
+    text = encode_parameter_reply(result)
+    value = json.loads(text)
+    return types.CallToolResult(
+        content=[types.TextContent(type="text", text=text)], structuredContent=value,
+        isError=value.get("status") not in {None, "checked", "applied", "unchanged"},
+    )
+
+
+def _tools():
+    for entry in describe_parameter_pipe()["methods"]:
+        method = entry["name"]
+        schema = entry["inputSchema"]
+        schema["properties"].pop("method")
+        schema["required"].remove("method")
+        read_only = not entry["hostConfirmation"]
+        yield method, types.Tool(
+            name="ostf_" + method.replace("-", "_"), description=DESCRIPTIONS[method], inputSchema=schema,
+            annotations=types.ToolAnnotations(
+                readOnlyHint=read_only, destructiveHint=not read_only, idempotentHint=read_only, openWorldHint=False,
+            ),
+        )
+
+
+async def serve_parameter_mcp(client):
+    """Serve one local MCP session and revoke its host-granted client on exit."""
+    entries = {tool.name: (method, tool) for method, tool in _tools()}
+    server = Server("ostf-tools-parameter-reference")
+    gate = asyncio.Lock()
+
+    @server.list_tools()
+    async def list_tools():
+        return [tool for _, tool in entries.values()]
+
+    @server.call_tool(validate_input=False)
+    async def call_tool(name, arguments):
+        if name not in entries:
+            return _call_result({"status": "unknown-tool"})
+        if not isinstance(arguments, dict) or "method" in arguments:
+            return _call_result({"status": "invalid-request"})
+        method, _ = entries[name]
+        try:
+            frame = json.dumps({"method": method, **arguments}, ensure_ascii=False, allow_nan=False).encode("utf-8") + b"\n"
+        except (ValueError, RecursionError):
+            return _call_result({"status": "invalid-request"})
+        async with gate:
+            result = await to_thread.run_sync(dispatch_parameter_frame, client, frame)
+        return _call_result(result)
+
+    try:
+        async with stdio_server() as (requests, replies):
+            await server.run(requests, replies, server.create_initialization_options())
+    finally:
+        client.close()

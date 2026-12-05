@@ -101,6 +101,16 @@ Python 参考实现 `ReferenceParameterClient` 将客户端绑定到宿主授权
 
 新连接可先发送 `{"method":"describe"}`。响应标识 `ostf-tools-parameter-pipe`，提供 `revision` 和 `maxFrameBytes`，并在 `methods[].inputSchema` 中返回各方法请求的 JSON Schema。`hostConfirmation` 标明哪些方法在提交新编辑时需要宿主确认。`proposalCapabilities` 可传给 SDK 的 Tools 协商 API。描述针对管道协议。要了解各参数的当前授权，需要列出实例并读取相应目录。只读客户端也能发现 `apply-change`，但宿主会拒绝它提交的编辑。
 
+可选的 MCP 标准输入输出适配器将这些操作公开为 `ostf_*` 工具。工具的输入模式来自参考管道契约，并共用请求验证。在已具备 [可选 MCP 依赖](../../../../../../sdk/portable-dsp/examples/standalone/requirements-mcp.txt) 的环境中运行 `python examples/sdk/tools-editing/check_parameter_mcp.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE`。独立的 JSON-RPC 客户端发现并调用工具。参考宿主加载测试插件、授予权限，并决定是否确认应用和撤销。适配器将宿主结果作为 MCP 结构化内容返回。此测试使用附带的测试宿主和本地标准输入输出。 [MCP 工具协议](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)
+
+```mermaid
+flowchart LR
+    Agent["MCP client"] -->|"tools/list · tools/call"| Adapter["MCP stdio adapter"]
+    Adapter -->|"OSTF Tools"| Host["OSTF Tools host"]
+    Host --> VST3
+    Host --> CLAP
+```
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知

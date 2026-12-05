@@ -101,6 +101,16 @@ Pythonの参照実装 `ReferenceParameterClient` は、クライアントをホ�
 
 新しい接続では `{"method":"describe"}` から始められます。応答に `ostf-tools-parameter-pipe` の識別子、`revision`、`maxFrameBytes` と、`methods[].inputSchema` に各操作のリクエストを表すJSON Schemaが入ります。`hostConfirmation` は新しい編集にホストの確認が必要な操作を示します。`proposalCapabilities` はSDKのTools機能交渉に渡せます。ここで取得するのは接続方式の仕様です。各プラグインの現在の権限は、インスタンスを列挙してカタログから確認します。読み取り専用のクライアントには `apply-change` の入力も公開されますが、そのクライアントからの編集はホストが拒否します。
 
+任意のMCP標準入出力アダプターは、これらの操作を `ostf_*` ツールとして公開します。ツールの入力スキーマは参照パイプの契約から作り、リクエストの検証も共用します。[任意のMCP依存関係](../../../../../../sdk/portable-dsp/examples/standalone/requirements-mcp.txt) がある環境で `python examples/sdk/tools-editing/check_parameter_mcp.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` を実行すると、別プロセスのJSON-RPCクライアントがツールを発見して呼び出します。参照ホストが実プラグインを読み込み、権限を付与し、適用とUndoを承認するか判断します。アダプターはその結果を構造化データで返します。この検証は付属の試験ホストとローカルの標準入出力を使用します。 [MCPツール仕様](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)
+
+```mermaid
+flowchart LR
+    Agent["MCP client"] -->|"tools/list · tools/call"| Adapter["MCP stdio adapter"]
+    Adapter -->|"OSTF Tools"| Host["OSTF Tools host"]
+    Host --> VST3
+    Host --> CLAP
+```
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## MCPからVST3・CLAPの共通操作を試す
+
+developの4a80eb5aから、OSTF Toolsの操作をMCPの標準入出力で公開する任意の参照アダプターを追加した。別プロセスのJSON-RPCクライアントがMCP 2025-11-25で接続し、VST3・CLAPで操作発見、プレビュー、ホスト確認、適用と結果照会、Undoを確認した。ホストの拒否、読み取り専用権限、確認フラグの混入、操作IDと異なる提案の再送を拒否し、Undo後のネイティブ状態は元のバイト列と一致した。MCP終了後は接続の権限が失効し、既存のPython・Node.jsパイプ試験も通過した。4言語の資料に接続図を加えた。独立DAW、実エージェント製品、ネットワーク、AU、AAXは未検証。正式リリースは保留。次は確認中や確定直後の切断を含む、実ホスト連携に向けた境界を検証する。 [MCPの参照試験](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## 別プロセスのクライアントが操作と入力を発見する
 
 developの04671dc7から、ローカルの参照パイプに `describe` を追加した。ホストはプロトコル識別子と版、フレーム上限、各リクエストのJSON Schema、ホスト確認が必要な操作、SDKに渡せる提案能力を返す。WindowsのVST3・CLAP試験では、PythonとNode.jsが操作を発見し、Node.jsは返された能力を使って提案を作成した。読み取り専用クライアントは変更操作の入力を取得できるが、変更要求は確認も書き込みも行わず拒否された。TypeScriptの関連33件が通過し、4言語の再現資料を更新した。外部エージェント、ネットワーク、独立DAW、AU、AAXは未検証。正式リリースは保留。次はホストが権限と確認を担当する任意のローカルエージェント接続を検討する。 [ローカル接続の発見手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)

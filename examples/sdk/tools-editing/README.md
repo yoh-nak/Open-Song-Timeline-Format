@@ -94,6 +94,16 @@ The same command replays the edit from a Node.js process on the same host. Build
 
 Start a new connection with `{"method":"describe"}`. The response identifies `ostf-tools-parameter-pipe`, gives its `revision` and `maxFrameBytes`, and returns a JSON Schema for each method's request in `methods[].inputSchema`. `hostConfirmation` marks the methods that require host approval for a new edit. `proposalCapabilities` can be passed to the SDK's Tools negotiation API. The description applies to the pipe protocol. List instances and read each catalog to learn the current grants for its parameters. A read-only client can discover `apply-change`, and the host will still reject its edit.
 
+The optional MCP stdio adapter exposes these operations as `ostf_*` tools. It derives tool input schemas from the reference pipe contract and shares request validation. Run `python examples/sdk/tools-editing/check_parameter_mcp.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` in an environment with the [optional MCP dependencies](../../../sdk/portable-dsp/examples/standalone/requirements-mcp.txt). A separate JSON-RPC client discovers and calls the tools. The reference host loads the fixtures, grants access and decides whether to confirm Apply and Undo. The adapter returns the host's result as structured MCP content. This replay uses a provided test host and local stdio. [MCP tools protocol](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)
+
+```mermaid
+flowchart LR
+    Agent["MCP client"] -->|"tools/list · tools/call"| Adapter["MCP stdio adapter"]
+    Adapter -->|"OSTF Tools"| Host["OSTF Tools host"]
+    Host --> VST3
+    Host --> CLAP
+```
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 
