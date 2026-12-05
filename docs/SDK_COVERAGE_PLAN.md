@@ -58,7 +58,7 @@ The `offline-rhythm` offer generates and materializes hits for three declared So
 
 The JavaScript and Python Harmony examples call the same independent worker with a bounded local JSON exchange. Both keep the original Core inside the host and verify the worker’s degrees through the existing Provider path. Windows verified identical output Core hashes and the same four failure conditions. [Local Harmony Provider example](MUSIC_GENERATION_ENGINE.md#local-harmony-provider)
 
-The audition example maps approved Core chords to absolute-frame note events in an application script and uses the independent polyphonic renderer. Windows confirmed exact frame starts, release boundaries and WAV identity across processing blocks. [Harmony audition example](MUSIC_GENERATION_ENGINE.md#audition-generated-harmony)
+The audition example maps approved Core chords to absolute-frame note events in an application script and uses the independent polyphonic renderer. Windows confirmed exact frame starts, release boundaries and WAV identity across processing blocks, with both constant tempo and a mid-bar change. [Harmony audition example](MUSIC_GENERATION_ENGINE.md#audition-generated-harmony)
 
 The `offline-phrase` offer generates and jointly materializes three Melody, Bass and Rhythm candidates across distinct Tracks in one authored bar. Both SDKs verify each candidate against the same original Core and return one combined result. A failed check or byte bound leaves the original intact. [Phrase API and runnable examples](../sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase)
 

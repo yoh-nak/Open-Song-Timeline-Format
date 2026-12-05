@@ -92,7 +92,7 @@ python examples/sdk/test_local_harmony_provider.py
 
 ## 用 Portable DSP 试听生成的和弦
 
-应用从已审阅的 Core 读取和弦根音及半音间隔，选择用于试听的音高。示例使用恒定速度与 PPQ，把 Source Tick 换算为整数采样帧。Portable DSP 接收音符程序并渲染三个声部，输出 WAV。
+应用从已审阅的 Core 读取和弦根音及半音间隔，选择用于试听的音高。应用以精确分数累计每个速度区间的时长，将 Source Tick 换算为整数采样帧。Portable DSP 接收音符程序并渲染三个声部，输出 WAV。
 
 ```mermaid
 flowchart LR
@@ -110,6 +110,8 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py \
 ```
 
 Windows 测试采用 120 BPM、PPQ 960 和 48 kHz。C、F、G、C 分别从第 0、96,000、192,000、288,000 帧开始，各留出 2,400 帧用于释放。使用 257 帧和 4,096 帧的处理块生成的八秒立体声 WAV 逐字节一致。
+
+运行 `python examples/sdk/preview-generated-harmony.py slower.json --tempo-change 5760 90` 可在第二小节中途改为 90 BPM。和弦从第 0、96,000、208,000、336,000 帧开始，WAV 总长为 464,000 帧。若和弦边界落在采样之间则拒绝输出。
 
 <a name="first-melody-generator"></a>
 

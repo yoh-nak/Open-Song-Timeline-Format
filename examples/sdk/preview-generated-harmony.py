@@ -2,6 +2,7 @@
 """Make an independent Portable DSP note program from a reviewed Harmony candidate."""
 
 from argparse import ArgumentParser
+from bisect import bisect_right
 from decimal import Decimal
 from fractions import Fraction
 import json
@@ -16,19 +17,31 @@ RELEASE_FRAMES = 2400
 NATURAL_PITCHES = {"C": 60, "D": 62, "E": 64, "F": 65, "G": 67, "A": 69, "B": 71}
 
 
-def make_program(core):
-    score = json.loads(core, parse_float=Decimal)
-    tempos = score["timeline"]["tempoChanges"]
-    if len(tempos) != 1 or tempos[0]["at"] != 0:
-        raise ValueError("The audition example uses one constant tempo starting at Source Tick zero.")
-    frames_per_tick = Fraction(60 * SAMPLE_RATE, score["ppq"]) / Fraction(tempos[0]["bpm"])
+def frame_clock(tempos, ppq):
+    starts = [change["at"] for change in tempos]
+    if not starts or starts[0] != 0 or any(left >= right for left, right in zip(starts, starts[1:])):
+        raise ValueError("Expected increasing tempo changes starting at Source Tick zero.")
+    bpms = [Fraction(change["bpm"]) for change in tempos]
+    if ppq <= 0 or any(bpm <= 0 for bpm in bpms):
+        raise ValueError("PPQ and every tempo must be positive.")
+    rates = [Fraction(60 * SAMPLE_RATE, ppq) / bpm for bpm in bpms]
+    offsets = [Fraction(0)]
+    for index, (left, right) in enumerate(zip(starts, starts[1:])):
+        offsets.append(offsets[-1] + (right - left) * rates[index])
 
     def frame_at(tick):
-        frame = tick * frames_per_tick
+        index = bisect_right(starts, tick) - 1
+        frame = offsets[index] + (tick - starts[index]) * rates[index]
         if frame.denominator != 1:
             raise ValueError("The audition example requires chord boundaries on whole sample frames.")
         return frame.numerator
 
+    return frame_at
+
+
+def make_program(core):
+    score = json.loads(core, parse_float=Decimal)
+    frame_at = frame_clock(score["timeline"]["tempoChanges"], score["ppq"])
     events = []
     note_id = 0
     end = 0
@@ -56,13 +69,25 @@ def make_program(core):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("program", type=Path, help="Unused path for the generated note program")
+    parser.add_argument("--tempo-change", nargs=2, metavar=("SOURCE_TICK", "BPM"), type=int,
+                        help="Add a step tempo change to the four-bar audition fixture.")
     options = parser.parse_args()
     source = Path(__file__).with_name("empty-score.ostf").read_bytes()
+    if options.tempo_change is not None:
+        tick, bpm = options.tempo_change
+        score = json.loads(source)
+        if not 0 < tick < score["ppq"] * 16 or bpm <= 0:
+            parser.error("Expected a positive tempo change inside the four-bar fixture.")
+        score["timeline"]["tempoChanges"].append({"at": tick, "bpm": bpm})
+        source = json.dumps(score).encode("utf-8")
     request = HarmonyGenerationRequest("audition-cadence", 0, "C", ending="tonic")
     limit = 65536
     candidate = generate_harmony(source, request, limit)
     reviewed = materialize_harmony_candidate(source, request, candidate, limit)
-    program = make_program(reviewed.output.copy_bytes())
+    try:
+        program = make_program(reviewed.output.copy_bytes())
+    except ValueError as error:
+        parser.exit(1, f"{error}\n")
     with options.program.open("x", encoding="utf-8") as file:
         json.dump(program, file, indent=2)
         file.write("\n")

@@ -106,7 +106,7 @@ python examples/sdk/test_local_harmony_provider.py
 
 ## 生成したコード進行をPortable DSPで試聴する
 
-アプリが候補を採用したCoreからコードのルートと半音間隔を読み、試聴用の音高を割り当てます。サンプル曲の一定テンポとPPQを使って、Source Tickを整数のサンプル位置に変換します。Portable DSPは受け取った発音リストから3ボイスのWAVを作ります。
+アプリが候補を採用したCoreからコードのルートと半音間隔を読み、試聴用の音高を割り当てます。テンポごとの長さを分数のまま積算して、Source Tickを整数のサンプル位置に変換します。Portable DSPは受け取った発音リストから3ボイスのWAVを作ります。
 
 ```mermaid
 flowchart LR
@@ -124,6 +124,8 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py \
 ```
 
 Windowsの試験では120 BPM、PPQ 960、48 kHzで、C・F・G・Cがフレーム0・96,000・192,000・288,000に始まりました。各コードの終わりには2,400フレームのリリースを確保しています。8秒のステレオWAVは処理単位を257と4,096に変えても全バイトが一致しました。
+
+2小節目の途中で90 BPMへ変える例は `python examples/sdk/preview-generated-harmony.py slower.json --tempo-change 5760 90` です。コードの開始位置は0・96,000・208,000・336,000フレームで、WAVは464,000フレームになります。コード境界がサンプルの間に来る場合は書き出しを拒否します。
 
 <a name="first-melody-generator"></a>
 

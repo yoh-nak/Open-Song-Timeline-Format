@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: MIT
+"""Check exact tempo projection in the Harmony audition example."""
+
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+class AuditionClockTests(unittest.TestCase):
+    command = [sys.executable, Path(__file__).with_name("preview-generated-harmony.py")]
+
+    def test_constant_and_mid_bar_tempo(self):
+        with tempfile.TemporaryDirectory() as directory:
+            for name, arguments, starts, frames in (
+                ("constant", [], [0, 96000, 192000, 288000], 384000),
+                ("change", ["--tempo-change", "5760", "90"], [0, 96000, 208000, 336000], 464000),
+            ):
+                with self.subTest(name=name):
+                    output = Path(directory) / (name + ".json")
+                    result = subprocess.run([*self.command, output, *arguments], capture_output=True, check=True)
+                    self.assertEqual(json.loads(result.stdout),
+                                     {"chords": ["C", "F", "G", "C"], "frames": frames, "eventCount": 24})
+                    program = json.loads(output.read_bytes())
+                    self.assertEqual(program["frames"], frames)
+                    self.assertEqual([row["frame"] for row in program["events"] if row["kind"] == "note-on"],
+                                     [frame for frame in starts for _ in range(3)])
+                    self.assertEqual([row["frame"] for row in program["events"] if row["kind"] == "note-off"],
+                                     [frame - 2400 for frame in [*starts[1:], frames] for _ in range(3)])
+
+    def test_fractional_boundary_refuses_to_publish(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "no-preview.json"
+            result = subprocess.run([*self.command, output, "--tempo-change", "5761", "123"], capture_output=True)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn(b"requires chord boundaries on whole sample frames", result.stderr)
+            self.assertFalse(output.exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

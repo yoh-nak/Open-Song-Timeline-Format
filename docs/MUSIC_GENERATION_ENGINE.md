@@ -98,7 +98,7 @@ This example reuses the existing Provider contract. No Core or Generation Exchan
 
 ## Audition generated chords through Portable DSP
 
-The application reads the reviewed Core chords and chooses a simple audition voicing from each written root and semitone interval list. It maps Source Ticks to integer sample frames using the fixture’s constant tempo and PPQ. The note program holds only events for playback. Portable DSP receives that program and renders three voices to WAV.
+The application reads the reviewed Core chords and chooses a simple audition voicing from each written root and semitone interval list. It maps Source Ticks to integer sample frames by accumulating the duration of each tempo segment as an exact fraction. The note program holds only events for playback. Portable DSP receives that program and renders three voices to WAV.
 
 ```mermaid
 flowchart LR
@@ -116,6 +116,8 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py \
 ```
 
 The Windows run used 120 BPM, PPQ 960 and 48 kHz. C, F, G and C start at frames 0, 96000, 192000 and 288000. Each chord leaves 2400 frames for release. The eight-second stereo WAV matched byte for byte at processing blocks of 257 and 4096 frames.
+
+For a tempo change inside the second bar, run `python examples/sdk/preview-generated-harmony.py slower.json --tempo-change 5760 90`. The new chord starts are 0, 96000, 208000 and 336000, and the WAV has 464000 frames. The converter refuses a chord boundary that falls between samples.
 
 <a name="first-melody-generator"></a>
 
