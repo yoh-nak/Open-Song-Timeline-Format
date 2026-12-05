@@ -3267,7 +3267,10 @@ CoreはMIDIの `value14` を保存し、8192が中央です。試聴側は受信
 
 ```sh
 python examples/sdk/preview-pitch-bend.py examples/sdk/pitch-bend-audition.ostf bend.json --bend-range 2
+node examples/sdk/preview-pitch-bend.mjs examples/sdk/pitch-bend-audition.ostf bend-js.json --bend-range 2
 python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY bend.json bend.wav
 ```
 
 この例は発音中の1音に明示的に結び付いたベンドを試聴します。MIDI受信側の状態やプラグインの再生はホストが扱います。 [Coreの例](../../../../../examples/sdk/pitch-bend-audition.ostf) · [Pythonの処理](../../../../../examples/sdk/preview-pitch-bend.py)
+
+JavaScriptの例は整数BPMのテンポマップに対応します。サンプル位置がちょうど半端になるときは偶数フレームに丸めます。このサンプルでは両言語のイベント値とWAVが一致しました。 [JavaScript](../../../../../examples/sdk/preview-pitch-bend.mjs)

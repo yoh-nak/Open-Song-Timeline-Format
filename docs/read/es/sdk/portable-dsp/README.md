@@ -3267,7 +3267,10 @@ Core guarda un `value14` MIDI cuyo centro es 8192. La preescucha usa el rango ex
 
 ```sh
 python examples/sdk/preview-pitch-bend.py examples/sdk/pitch-bend-audition.ostf bend.json --bend-range 2
+node examples/sdk/preview-pitch-bend.mjs examples/sdk/pitch-bend-audition.ostf bend-js.json --bend-range 2
 python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY bend.json bend.wav
 ```
 
 El ejemplo cubre una sola nota sostenida y sus eventos asignados. El estado del receptor MIDI y la reproducción completa corresponden al host. [Ejemplo Core](../../../../../examples/sdk/pitch-bend-audition.ostf) · [Código Python](../../../../../examples/sdk/preview-pitch-bend.py)
+
+El ejemplo JavaScript utiliza BPM enteros y redondea los puntos a medio fotograma hacia el par. En la muestra, los valores de evento y el WAV coinciden con Python. [JavaScript](../../../../../examples/sdk/preview-pitch-bend.mjs)

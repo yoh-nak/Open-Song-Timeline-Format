@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 両SDKで同じPitch Bend試聴用データを作る
+
+developの60124564から、同じCoreをJavaScriptで読み、独立DSP用JSONを作る例を追加した。Windowsで5件が通過。120から90 BPMに変わる例と160 BPMで18112.5フレームを18112に丸める例は、Pythonとイベント値が一致した。JavaScriptの1024フレーム処理とPythonの257・4096フレーム処理でWAVは全バイト一致。JavaScriptの例は整数BPMに対応する。正式リリースは保留。 [両言語の試聴例](read/ja/sdk/portable-dsp/README.md#score-pitch-bend-audition)
+
+次は現在の音声位相計算が使う元BPMトークンの積分を再利用し、小数BPMでも両SDKが正確にサンプル位置を求められる入口を作る。
+
 ## CoreのPitch Bendを独立DSPで試聴する
 
 developのd476bf2cから、1音とそれを対象とするPitch Bendを読み、受信側の幅を上下2半音とした独立DSP用JSONを作る例を追加した。Windowsで3試験が通過し、Core Validatorの診断は0件。周波数変化はフレーム24000・36000・52000。48 kHzの測定は約440.024・493.870・392.012・440 Hzで、257・4096フレームの処理単位でWAVは全バイト一致した。正式リリースは保留。 [CoreからWAVまでの手順](read/ja/sdk/portable-dsp/README.md#score-pitch-bend-audition)

@@ -17,6 +17,7 @@ RELEASE_FRAMES = 2400
 INPUT_LIMIT = 65536
 CHECK_LIMIT = 5000
 SOURCE_END = (1 << 53) - 1
+MAX_WAV_FRAMES = (0xffffffff - 36) // 4
 
 
 def make_program(core, *, track_id, clip_id, bend_range):
@@ -32,6 +33,8 @@ def make_program(core, *, track_id, clip_id, bend_range):
     on_frame, off_frame = (round(frame_at(tick)) for tick in (note.start_tick, note.end_tick))
     if off_frame <= on_frame:
         raise ValueError("The selected note needs at least one sample frame.")
+    if off_frame > MAX_WAV_FRAMES - RELEASE_FRAMES:
+        raise ValueError("The audition exceeds the stereo PCM16 WAV size limit.")
     base_hz = 440 * 2 ** ((note.pitch - 69) / 12)
     velocity = 127 if note.velocity is None else note.velocity
     events = [{"frame": on_frame, "kind": "note-on", "noteId": 1, "frequencyHz": base_hz,

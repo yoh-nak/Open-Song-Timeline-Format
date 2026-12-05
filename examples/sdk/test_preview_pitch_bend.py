@@ -13,6 +13,7 @@ import unittest
 SCRIPT = Path(__file__).with_name("preview-pitch-bend.py")
 SCORE = Path(__file__).with_name("pitch-bend-audition.ostf")
 MAKE_PROGRAM = runpy.run_path(str(SCRIPT))["make_program"]
+JS_SCRIPT = SCRIPT.with_suffix(".mjs")
 
 
 class PitchBendAuditionTests(unittest.TestCase):
@@ -53,6 +54,37 @@ class PitchBendAuditionTests(unittest.TestCase):
                                             capture_output=True, timeout=12)
                     self.assertNotEqual(result.returncode, 0)
                     self.assertFalse(program.exists())
+
+    def test_javascript_and_python_use_the_same_events_and_ties_to_even(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            score = json.loads(SCORE.read_bytes())
+            score["timeline"]["tempoChanges"] = [{"at": 0, "bpm": 160}]
+            score["tracks"][0]["clips"][0]["midiEvents"][0]["start"] = 243
+            tied_source = root / "half-frame.ostf"
+            tied_source.write_text(json.dumps(score), encoding="utf-8")
+            for index, source in enumerate((SCORE, tied_source)):
+                output = root / f"js-{index}.json"
+                subprocess.run(["node", JS_SCRIPT, source, output, "--bend-range", "2"],
+                               check=True, capture_output=True, timeout=12)
+                js = json.loads(output.read_bytes())
+                self.assertEqual(js, self.make_program(source.read_bytes()))
+                if source == tied_source:
+                    self.assertEqual(js["events"][1]["frame"], 18112)
+
+    def test_javascript_reports_unsupported_fractional_tempo(self):
+        score = json.loads(SCORE.read_bytes())
+        score["timeline"]["tempoChanges"][0]["bpm"] = 120.5
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "fractional-tempo.ostf"
+            output = root / "not-created.json"
+            source.write_text(json.dumps(score), encoding="utf-8")
+            result = subprocess.run(["node", JS_SCRIPT, source, output, "--bend-range", "2"],
+                                    capture_output=True, timeout=12)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(b"whole BPM", result.stderr)
+            self.assertFalse(output.exists())
 
 
 if __name__ == "__main__":

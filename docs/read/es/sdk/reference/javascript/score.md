@@ -334,7 +334,7 @@ readCoreMidiEventWindow(source, trackId, clipId, startTick, endTick, maxInputByt
 
 **Devuelve** `CoreWindowMidiEvent[]`
 
-[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1940) · [Contrato de la operación](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [Ejemplo de uso](../../../../../../examples/sdk/score-expression/read-midi.mjs#L5)
+[Declaración](../../../../../../sdk/typescript/src/validation.ts#L1940) · [Contrato de la operación](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [Ejemplo de uso](../../../../../../examples/sdk/preview-pitch-bend.mjs#L63)
 
 ## readCoreNoteWindow
 

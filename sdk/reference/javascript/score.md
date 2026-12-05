@@ -301,7 +301,7 @@ readCoreMidiEventWindow(source, trackId, clipId, startTick, endTick, maxInputByt
 
 **戻り値 / Returns** `CoreWindowMidiEvent[]`
 
-[宣言 / Source](../../../sdk/typescript/src/validation.ts#L1940) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [実際の呼び出し / Example](../../../examples/sdk/score-expression/read-midi.mjs#L5)
+[宣言 / Source](../../../sdk/typescript/src/validation.ts#L1940) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [実際の呼び出し / Example](../../../examples/sdk/preview-pitch-bend.mjs#L63)
 
 ## readCoreNoteWindow
 

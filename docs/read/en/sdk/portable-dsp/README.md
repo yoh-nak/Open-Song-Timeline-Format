@@ -3164,7 +3164,10 @@ The Score stores a MIDI `value14` centered at 8192. The audition applies the exp
 
 ```sh
 python examples/sdk/preview-pitch-bend.py examples/sdk/pitch-bend-audition.ostf bend.json --bend-range 2
+node examples/sdk/preview-pitch-bend.mjs examples/sdk/pitch-bend-audition.ostf bend-js.json --bend-range 2
 python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY bend.json bend.wav
 ```
 
 The example covers one deterministic held note. The host handles MIDI receiver state and full playback. [Core example](../../../../../examples/sdk/pitch-bend-audition.ostf) · [Python source](../../../../../examples/sdk/preview-pitch-bend.py)
+
+The JavaScript example supports whole BPM tempos and rounds exact half-frames to the even frame. The resulting event values and rendered WAV match Python on the sample. [JavaScript](../../../../../examples/sdk/preview-pitch-bend.mjs)

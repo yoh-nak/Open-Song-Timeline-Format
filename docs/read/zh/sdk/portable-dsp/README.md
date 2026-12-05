@@ -3267,7 +3267,10 @@ Core 保存 MIDI 的 `value14`，中心值为 8192。试听程序使用显式指
 
 ```sh
 python examples/sdk/preview-pitch-bend.py examples/sdk/pitch-bend-audition.ostf bend.json --bend-range 2
+node examples/sdk/preview-pitch-bend.mjs examples/sdk/pitch-bend-audition.ostf bend-js.json --bend-range 2
 python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY bend.json bend.wav
 ```
 
 示例只试听一个确定发声的音符及其关联弯音。MIDI 接收端状态和完整插件播放由宿主处理。 [Core 示例](../../../../../examples/sdk/pitch-bend-audition.ostf) · [Python 源码](../../../../../examples/sdk/preview-pitch-bend.py)
+
+JavaScript 示例支持整数 BPM，并将恰好半帧的时间舍入到偶数帧。示例中的事件值及渲染的 WAV 均与 Python 一致。 [JavaScript](../../../../../examples/sdk/preview-pitch-bend.mjs)
