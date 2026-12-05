@@ -6,6 +6,8 @@ Standalone Portable DSP WAV inspection and aligned comparison also accept mono o
 
 The standalone WAV extractor preserves packed PCM24 sample bytes and source format in the selected frame range. Windows CLI checks cover odd mono data padding, empty extracts, and a stereo range spanning multiple copy blocks. The MCP response validates and the written WAV matches the CLI byte for byte. [WAV extraction](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)
 
+Standalone reversal reorders packed PCM24 frames while retaining their sample bytes and format. Windows CLI verifies mono, empty and multi-block stereo files against independent expectations. Both CLI and MCP verify byte identity after two reversals of a canonical WAV. [WAV reversal](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)
+
 Standalone Portable DSP WAV inspection reports optional per-channel crest factors for a selected range and successive windows. The Windows CLI and MCP reports match. Silent and empty channels use null. [Crest factor inspection](../sdk/portable-dsp/README.md#measure-per-channel-crest-factor)
 
 Aligned Portable DSP WAV comparisons can include before, after and difference crest factors for the full range and individual windows. Windows CLI and MCP checks covered gain scaling, clipping and undefined deltas for silence. [Crest factor comparison](../sdk/portable-dsp/README.md#compare-crest-factor-before-and-after-processing)

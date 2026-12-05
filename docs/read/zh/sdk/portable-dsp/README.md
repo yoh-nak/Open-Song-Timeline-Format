@@ -1289,7 +1289,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 分析工具接受单声道或立体声 RIFF WAVE 整数 PCM。结果按文件中的声道顺序提供采样率、帧数、峰值和 RMS。PCM16 样本除以 32,768，三字节 PCM24 样本除以 8,388,608。空文件的峰值和 RMS 均为零。
 
-读取三字节 PCM24 时，`--inspect` 和 `portable_dsp_wav_inspect` 的结果包含 `sampleBits: 24`。−8,388,608 的线性绝对幅度为 1，+8,388,607 的幅度为 1 − 2⁻²³。区间和窗口采用相同的尺度。对齐比较可同时使用 PCM16 和 PCM24。片段提取也支持 PCM24。PCM16 端点计数和输出 WAV 的信号处理要求 PCM16 输入。
+读取三字节 PCM24 时，`--inspect` 和 `portable_dsp_wav_inspect` 的结果包含 `sampleBits: 24`。−8,388,608 的线性绝对幅度为 1，+8,388,607 的幅度为 1 − 2⁻²³。区间和窗口采用相同的尺度。对齐比较可同时使用 PCM16 和 PCM24。片段提取和时间倒序也支持 PCM24。PCM16 端点计数和输出 WAV 的信号处理要求 PCM16 输入。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -2052,7 +2052,7 @@ combined.wav   [0  …  4096][4097 … 4102]
 <a id="reverse-a-wav-in-time"></a>
 ### 将 WAV 按时间倒序播放
 
-反转单声道或立体声 PCM16 WAV 的帧顺序。每一帧内部的采样值和声道顺序都保持原样。命令会写出新的 WAV，并保留原采样率和帧数。
+反转单声道或立体声 PCM16 或三字节 PCM24 WAV 的帧顺序。输出保留每帧的样本值、声道顺序、位深、采样率和帧数。PCM24 的结果包含 `sampleBits: 24`。音频数据长度为奇数时，在数据之外添加 RIFF 填充字节。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --reverse input.wav reversed.wav

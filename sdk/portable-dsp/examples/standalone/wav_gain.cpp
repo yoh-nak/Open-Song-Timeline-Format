@@ -192,7 +192,7 @@ void describe_concatenation() {
 void describe_reverse() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << reverse_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << ',' << audio_format << ",\"parameters\":{}}\n";
+              << ',' << packed_pcm_audio_format << ",\"parameters\":{}}\n";
 }
 
 void describe_padding() {
@@ -674,6 +674,13 @@ void write_exact(std::FILE* output, const Byte* bytes, std::size_t size) {
     if (std::fwrite(bytes, 1, size, output) != size) throw WaveError{"output_write", "Cannot write output WAVE."};
 }
 
+void write_data_padding(std::FILE* output, std::uint32_t data_size) {
+    if (data_size & 1u) {
+        const Byte padding = 0;
+        write_exact(output, &padding, 1);
+    }
+}
+
 void copy_pcm(std::ifstream& input, std::FILE* output, std::size_t remaining) {
     std::array<Byte, 4096 * 4> bytes{};
     while (remaining > 0) {
@@ -746,10 +753,7 @@ WriteResult render(std::ifstream& input, std::FILE* output, const Wave& wave, st
     write_wave_header(output, wave);
     if (!gain && !fade) {
         copy_pcm(input, output, wave.data_size);
-        if (wave.data_size & 1u) {
-            const Byte padding = 0;
-            write_exact(output, &padding, 1);
-        }
+        write_data_padding(output, wave.data_size);
         return {};
     }
     std::array<Byte, 4096 * 4> bytes{};
@@ -951,11 +955,11 @@ void concatenate_waves(std::ifstream& first, std::ifstream& second, const std::f
 
 void reverse_wave(std::ifstream& input, const Wave& wave, const std::filesystem::path& destination) {
     constexpr std::uint32_t block_frames = 4096;
-    const auto frame_size = 2 * wave.channels;
+    const auto frame_size = wave.sample_bytes * wave.channels;
     const auto frames = wave.data_size / frame_size;
     const auto written = write_new_wave(destination, [&](std::FILE* output) {
         write_wave_header(output, wave);
-        std::array<Byte, block_frames * 4> block{};
+        std::array<Byte, block_frames * 2 * 3> block{};
         for (auto end = frames; end > 0;) {
             const auto count = std::min(end, block_frames);
             seek_frame_range(input, wave, {end - count, count});
@@ -969,12 +973,15 @@ void reverse_wave(std::ifstream& input, const Wave& wave, const std::filesystem:
             write_exact(output, block.data(), bytes);
             end -= count;
         }
+        write_data_padding(output, wave.data_size);
         return frames;
     });
     std::cout.imbue(std::locale::classic());
     std::cout << "{\"operation\":\"" << reverse_operation << "\",\"resultVersion\":" << result_version
               << ",\"sampleRateHz\":" << wave.rate << ",\"channels\":" << wave.channels
-              << ",\"frames\":" << written << "}\n";
+              << ",\"frames\":" << written;
+    if (wave.sample_bytes == 3) std::cout << ",\"sampleBits\":24";
+    std::cout << "}\n";
 }
 
 void pad_silence(std::ifstream& input, Wave wave, const std::filesystem::path& destination,
@@ -1394,7 +1401,7 @@ int main(int argc, char** argv) {
         }
         if (reverse) {
             auto input = open_wave(argv[2]);
-            reverse_wave(input, inspect_wave(input), argv[3]);
+            reverse_wave(input, inspect_wave(input, true), argv[3]);
             return 0;
         }
         if (concatenate) {

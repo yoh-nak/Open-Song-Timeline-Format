@@ -1289,7 +1289,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 El análisis acepta RIFF WAVE mono o estéreo con PCM entero. Devuelve la frecuencia de muestreo, el número de tramas, el pico y el RMS en el orden de los canales. Las muestras se dividen entre 32 768 para PCM16 y entre 8 388 608 para PCM24 empaquetado. En un archivo vacío, el pico y el RMS son cero.
 
-Con PCM24 empaquetado, `--inspect` y `portable_dsp_wav_inspect` devuelven `sampleBits: 24`. La magnitud lineal de −8 388 608 es 1 y la de +8 388 607 es 1 − 2⁻²³. Los intervalos y ventanas usan la misma escala. Las comparaciones alineadas admiten PCM16 y PCM24 juntos. La extracción también admite PCM24. El recuento de extremos PCM16 y el procesamiento de señal con salida WAV requieren una entrada PCM16.
+Con PCM24 empaquetado, `--inspect` y `portable_dsp_wav_inspect` devuelven `sampleBits: 24`. La magnitud lineal de −8 388 608 es 1 y la de +8 388 607 es 1 − 2⁻²³. Los intervalos y ventanas usan la misma escala. Las comparaciones alineadas admiten PCM16 y PCM24 juntos. La extracción y la inversión temporal también admiten PCM24. El recuento de extremos PCM16 y el procesamiento de señal con salida WAV requieren una entrada PCM16.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -2052,7 +2052,7 @@ Pasa los mismos argumentos a `portable_dsp_wav_concatenate` por MCP. El nombre d
 <a id="reverse-a-wav-in-time"></a>
 ### Invertir un WAV en el tiempo
 
-Invierte el orden de los fotogramas de un WAV PCM16 mono o estéreo. Cada fotograma conserva sus muestras y el orden de los canales. El comando crea un WAV con la misma frecuencia de muestreo y el mismo número de fotogramas.
+Invierte el orden de las tramas de un WAV mono o estéreo en PCM16 o PCM24 empaquetado. Conserva las muestras de cada trama, el orden de canales, la profundidad de bits, la frecuencia de muestreo y el número de tramas. Para PCM24, el resultado incluye `sampleBits: 24`. Si los datos ocupan un número impar de bytes, añade el relleno RIFF fuera de los datos de audio.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --reverse input.wav reversed.wav

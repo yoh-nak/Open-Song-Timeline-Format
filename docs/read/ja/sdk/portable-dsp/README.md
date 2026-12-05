@@ -1289,7 +1289,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 RIFF WAVのモノラルまたはステレオの整数PCMを解析し、サンプルレート、フレーム数、チャンネル順のピークとRMSを返します。線形振幅はPCM16なら32,768、3バイトで格納されたPCM24なら8,388,608でサンプルを割った値です。空のファイルではピークとRMSは0です。
 
-PCM24では `--inspect` と `portable_dsp_wav_inspect` の結果に `sampleBits: 24` が入ります。たとえば −8,388,608 の絶対振幅は1、+8,388,607 は 1 − 2⁻²³ です。範囲指定と区間ごとの測定でも同じ尺度を使います。サンプルレートや区間がそろっていれば、PCM16とPCM24を比較できます。PCM24は区間の切り出しにも使えます。PCM16の端点カウントと、信号を加工してWAVを出力する操作にはPCM16入力が必要です。
+PCM24では `--inspect` と `portable_dsp_wav_inspect` の結果に `sampleBits: 24` が入ります。たとえば −8,388,608 の絶対振幅は1、+8,388,607 は 1 − 2⁻²³ です。範囲指定と区間ごとの測定でも同じ尺度を使います。サンプルレートや区間がそろっていれば、PCM16とPCM24を比較できます。PCM24は区間の切り出しと逆再生用の書き出しにも使えます。PCM16の端点カウントと、信号を加工してWAVを出力する操作にはPCM16入力が必要です。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -2052,7 +2052,7 @@ MCPでも同じ引数を `portable_dsp_wav_concatenate` に渡します。出力
 <a id="reverse-a-wav-in-time"></a>
 ### WAVを逆再生用に書き出す
 
-モノラルまたはステレオのPCM16 WAVで、再生フレームの順番を反転します。各フレームのサンプル値とチャンネルの並びを保ちます。元と同じサンプルレートとフレーム数で、新しいWAVを書き出します。
+モノラルまたはステレオのPCM16と、1サンプル3バイトのPCM24で、再生フレームの順序を反転します。各フレームのサンプル値、チャンネル順、ビット深度、サンプルレート、フレーム数を保ちます。PCM24の結果には `sampleBits: 24` が入ります。音声データが奇数バイトの場合は、データの外にRIFFのパディングを付けます。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --reverse input.wav reversed.wav

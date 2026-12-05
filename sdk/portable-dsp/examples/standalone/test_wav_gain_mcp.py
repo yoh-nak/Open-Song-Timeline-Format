@@ -1035,10 +1035,14 @@ async def check_reverse(process, directory, tool, source, mono_names):
     empty = directory / "空の逆再生元.wav"
     with wave.open(str(empty), "wb") as stream:
         stream.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
-    for request_id, original, channels, frames, expected in (
-        (58, source, 2, 4, (0, 0, 0, 0, -16384, 0, 16384, -32768)),
-        (60, directory / mono_names["left"], 1, 4, (0, 0, -16384, 16384)),
-        (62, empty, 1, 0, ()),
+    packed = directory / "24ビット逆再生元.wav"
+    write_pcm24(packed, 1, (-8388608, 1, 8388607))
+    assert "PCM24" in tool["description"]
+    for request_id, original, channels, frames, width, expected in (
+        (58, source, 2, 4, 2, (0, 0, 0, 0, -16384, 0, 16384, -32768)),
+        (60, directory / mono_names["left"], 1, 4, 2, (0, 0, -16384, 16384)),
+        (62, empty, 1, 0, 2, ()),
+        (504, packed, 1, 3, 3, (8388607, 1, -8388608)),
     ):
         original_bytes = original.read_bytes()
         arguments = {"source": original.name, "destination": f"逆順-{request_id}.wav"}
@@ -1048,13 +1052,17 @@ async def check_reverse(process, directory, tool, source, mono_names):
         payload = reversed_wave["structuredContent"]
         output_schema.validate(payload)
         assert payload["artifact"] == {"name": arguments["destination"], "mediaType": "audio/wav"}
-        assert payload["audioResult"] == {
+        expected_result = {
             "operation": "reverse", "resultVersion": 1, "sampleRateHz": 48000, "channels": channels, "frames": frames,
         }
+        if width == 3:
+            expected_result["sampleBits"] = 24
+        assert payload["audioResult"] == expected_result
         name = payload["artifact"]["name"]
         with wave.open(str(directory / name), "rb") as audio:
-            assert audio.getparams()[:4] == (channels, 2, 48000, frames)
-            assert audio.readframes(frames) == struct.pack(f"<{len(expected)}h", *expected)
+            assert audio.getparams()[:4] == (channels, width, 48000, frames)
+            assert audio.readframes(frames) == b"".join(sample.to_bytes(width, "little", signed=True)
+                                                        for sample in expected)
         restored = await exchange(process, "tools/call", {
             "name": tool["name"], "arguments": {"source": name, "destination": f"復元-{request_id}.wav"},
         }, request_id + 1)

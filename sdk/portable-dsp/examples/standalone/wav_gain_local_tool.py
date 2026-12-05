@@ -269,9 +269,10 @@ def describe_concatenation(descriptor):
 
 
 def describe_reverse(descriptor):
+    widths = "PCM16 or packed PCM24" if "pcm-s24le" in descriptor["audio"].get("encodings", ()) else "PCM16"
     return describe_wav_writer(
         descriptor, "portable_dsp_wav_reverse",
-        "Reverse the frame order of a PCM16 WAV and write a new WAV in the audio directory.",
+        f"Reverse the frame order of a {widths} WAV and write a new WAV in the audio directory.",
         {},
     )
 

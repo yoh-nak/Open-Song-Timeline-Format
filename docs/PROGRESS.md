@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 24ビットWAVを逆再生用に書き出す
+
+developのe866b1d8から、独立WAVツールでPCM24の再生フレームを逆順にできる。Windows CLIでモノラル3フレーム、ステレオ8,201フレーム、空入力の書き出しを独立したWAVと照合し、2回の反転で元のバイト列に戻ることを確認した。MCPでは3フレームの往復と出力スキーマを検証。CLIとMCPの既存試験も通過。次はPCM24の前後に無音を挿入できるよう、フレーム幅とRIFFサイズ上限にパディングを反映する。正式リリースは保留。 [逆再生用の書き出し手順](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)
+
 ## 24ビットWAVの指定区間を切り出す
 
 developの547da118から、独立WAVツールの区間抽出が1サンプル3バイトのPCM24に対応。CLI・ローカルJSON・MCPでサンプル値、ビット深度、サンプルレート、チャンネル順を保持する。WindowsのCLI試験でモノラルの奇数バイト、空区間、複数ブロックにまたがるステレオ、範囲外、既存ファイルの保護を検証。MCPでは出力スキーマとCLIとのWAV全バイト一致を確認。既存のPCM16試験も通過。次は同じ出力ヘッダーを使い、フレーム順の反転でPCM24の境界とパディングを検証する。正式リリースは保留。 [区間抽出の手順](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)

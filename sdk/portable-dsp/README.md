@@ -1255,7 +1255,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 The inspector accepts mono or stereo integer PCM in RIFF WAVE format. It reports sample rate, frame count, peak and RMS in file channel order. Samples are scaled by 32,768 for PCM16 and 8,388,608 for packed PCM24. Empty files report zero peak and RMS.
 
-For packed PCM24, `--inspect` and `portable_dsp_wav_inspect` return `sampleBits: 24`. For example, the sample −8,388,608 has linear magnitude 1 and +8,388,607 has magnitude 1 − 2⁻²³. Range and window measurements use the same normalization. Aligned comparisons can mix PCM16 and PCM24. Extraction also accepts PCM24. PCM16 endpoint counts and signal processing that writes WAV files require PCM16.
+For packed PCM24, `--inspect` and `portable_dsp_wav_inspect` return `sampleBits: 24`. For example, the sample −8,388,608 has linear magnitude 1 and +8,388,607 has magnitude 1 − 2⁻²³. Range and window measurements use the same normalization. Aligned comparisons can mix PCM16 and PCM24. Extraction and reversal also accept PCM24. PCM16 endpoint counts and signal processing that writes WAV files require PCM16.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -1992,7 +1992,7 @@ Pass the same arguments to `portable_dsp_wav_concatenate` over MCP. The output f
 
 ### Reverse a WAV in time
 
-Reverse the frame order of a mono or stereo PCM16 WAV. Each frame keeps its samples and channel order. The command writes a new WAV with the same sample rate and number of frames.
+Reverse the frame order of a mono or stereo PCM16 or packed PCM24 WAV. The new WAV keeps the original sample bytes within each frame, channel order, sample width, sample rate and frame count. Its result includes `sampleBits: 24` for PCM24. An odd data length gets RIFF padding outside the sample data.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --reverse input.wav reversed.wav

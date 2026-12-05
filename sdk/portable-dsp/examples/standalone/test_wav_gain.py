@@ -42,7 +42,7 @@ def check_pcm24_inspection(tool, root):
     descriptor = json.loads(subprocess.check_output([tool, "--describe-inspection"]))
     assert descriptor["audio"]["encodings"] == ["pcm-s16le", "pcm-s24le"]
     out = root / "unsupported-render.wav"
-    for command in ((source, out, "1"), ("--reverse", source, out),
+    for command in ((source, out, "1"), ("--fade", source, out, "1", "0"),
                     ("--inspect", source, "--include-pcm16-limits"),
                     ("--inspect", source, "--frames-per-window", "2", "--include-window-pcm16-limits")):
         denied = subprocess.run([tool, "--json-errors", *command], capture_output=True)
@@ -1694,6 +1694,7 @@ def check_reverse(tool, root):
     descriptor = json.loads(subprocess.check_output([tool, "--describe-reverse"]))
     assert descriptor["operation"] == "reverse" and descriptor["resultVersion"] == 1
     assert descriptor["audio"]["channels"] == [1, 2] and descriptor["parameters"] == {}
+    assert descriptor["audio"]["encodings"] == ["pcm-s16le", "pcm-s24le"]
     for label, channels, frames in (
         ("stereo", 2, [(index - 4000, 1000 - 2 * index) for index in range(8201)]),
         ("odd-mono", 1, [(-32768,), (17,), (32767,)]),
@@ -1723,6 +1724,32 @@ def check_reverse(tool, root):
             denied = subprocess.run([tool, "--json-errors", "--reverse", source, destination], capture_output=True)
             assert denied.returncode == 1 and json.loads(denied.stderr)["code"] == "output_open"
         assert source.read_bytes() == original and output.read_bytes() == output_bytes
+
+
+def check_pcm24_reverse(tool, root):
+    full = 2**23
+    for label, channels, frames in (
+        ("odd-mono", 1, [(-full,), (1,), (full - 1,)]),
+        ("stereo", 2, [(index - full, full - 1 - 2 * index) for index in range(8201)]),
+        ("empty", 1, []),
+    ):
+        source = root / f"source24-{label}.wav"
+        output = root / f"reverse24-{label}.wav"
+        expected = root / f"expected24-{label}.wav"
+        restored = root / f"restore24-{label}.wav"
+        write_pcm24(source, channels, (sample for frame in frames for sample in frame))
+        write_pcm24(expected, channels, (sample for frame in reversed(frames) for sample in frame))
+        original = source.read_bytes()
+        report = json.loads(subprocess.check_output([tool, "--reverse", source, output]))
+        assert report == {"operation": "reverse", "resultVersion": 1, "sampleRateHz": 48000, "channels": channels,
+                          "frames": len(frames), "sampleBits": 24}
+        expected_bytes = expected.read_bytes()
+        assert output.read_bytes() == expected_bytes
+        assert json.loads(subprocess.check_output([tool, "--reverse", output, restored])) == report
+        assert restored.read_bytes() == original
+        denied = subprocess.run([tool, "--json-errors", "--reverse", source, output], capture_output=True)
+        assert denied.returncode == 1 and json.loads(denied.stderr)["code"] == "output_open"
+        assert source.read_bytes() == original and output.read_bytes() == expected_bytes
 
 
 def check_padding(tool, root):
@@ -1912,5 +1939,6 @@ if __name__ == "__main__":
         check_stereo_join(sys.argv[1], root)
         check_concatenation(sys.argv[1], root)
         check_reverse(sys.argv[1], root)
+        check_pcm24_reverse(sys.argv[1], root)
         check_padding(sys.argv[1], root)
         check_polarity(sys.argv[1], root)
