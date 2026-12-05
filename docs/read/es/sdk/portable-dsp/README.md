@@ -873,6 +873,23 @@ drain    (0.125, -0.0625)  (1, 0.5)
 
 [Código del ejemplo](../../../../../sdk/portable-dsp/examples/standalone/limit_stereo.cpp)
 
+<a name="standalone-sine-voice"></a>
+
+### Renderizar una voz sinusoidal autónoma
+
+`SineVoice` escribe audio Float32 entrelazado a partir de eventos de nota. `prepare` establece la frecuencia de muestreo, el tamaño máximo de bloque, los canales, el ataque y la liberación en cuadros. Al activar una nota indica la posición, el ID, la frecuencia en Hz y la ganancia lineal. La liberación usa el mismo ID y frecuencia y ganancia a cero.
+
+Los eventos en el mismo cuadro se procesan en el orden dado. Una nota nueva durante un sonido cambia la frecuencia y conserva la fase y la ganancia. Tras llegar a cero, el siguiente ataque empieza con fase cero. El procesamiento no asigna memoria. Un evento inválido rechaza todo el bloque. `reset` detiene la nota y borra el estado.
+
+El ejemplo con la biblioteca instalada genera ocho cuadros a 48 kHz con una sinusoide de 12 kHz y un ataque y una liberación de cuatro cuadros. La frecuencia permite inspeccionar las muestras de ambos canales.
+
+```text
+portable_dsp_sine_voice
+[0, 0.5, 0, -1, 0, 0.5, 0, 0]
+```
+
+[Código del instrumento](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp)
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## Aplicar ganancia a un archivo WAV
 

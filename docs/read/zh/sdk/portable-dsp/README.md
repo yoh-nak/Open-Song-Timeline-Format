@@ -873,6 +873,23 @@ drain    (0.125, -0.0625)  (1, 0.5)
 
 [示例源码](../../../../../sdk/portable-dsp/examples/standalone/limit_stereo.cpp)
 
+<a name="standalone-sine-voice"></a>
+
+### 用独立正弦音源渲染音符
+
+`SineVoice` 根据音符事件写入交错 Float32 音频。`prepare` 设置采样率、最大块大小、声道数、起音和释放帧数。发音事件包含块内帧位置、音符 ID、频率（Hz）和线性增益。相同 ID 的释放事件开始释放，频率和增益填写为零。
+
+同一帧的事件按提供顺序执行。发音过程中有新音符时保持相位与当前包络并切换频率。振幅降为零后再发音时从零相位开始。处理期间不分配内存。无效事件会拒绝整个块。调用 `reset` 停止发音并清除状态。
+
+使用已安装库运行示例，在 48 kHz 下生成 12 kHz 正弦波的八个立体声帧。起音和释放均为四帧，两声道相同，可逐个检查样本。
+
+```text
+portable_dsp_sine_voice
+[0, 0.5, 0, -1, 0, 0.5, 0, 0]
+```
+
+[音源示例源码](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp)
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## 为 WAV 文件应用增益
 

@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立C++アプリでサイン波の単音音源を使う
+
+developのcf3010cbから、Portable DSPにノートイベントで発音する単音の `SineVoice` を加えた。Windows Clang 23.1.6でライブラリCTest 11件、インストール済みライブラリの独立アプリCTest 5件が通過。左右8サンプルは 0、0.5、0、−1、0、0.5、0、0 で一致した。分割処理、発音中の周波数変更、前のノートオフの無視、リセット、不正イベント時の状態保持を確認した。 [4言語の音源APIと実行例](read/ja/sdk/portable-dsp/README.md#standalone-sine-voice)
+
+この工程はC++のインターリーブ出力。次は同じ音源をチャンネル別バッファーに直接書き出せるようにし、CLAPインストラメントの入力になる発音イベントを検証する。正式リリースは保留。
+
 ## Melody・Bass・Rhythmを一つのフレーズに反映する
 
 developの37097efaから、同じCoreと同じ小節に結び付く3つの候補を一括で生成・照合するPhrase APIを加えた。実行例はリード4音、ベース3音、ドラム12打を別々のクリップに追加し、両SDKの出力2,891バイトは完全一致した。Core Validatorの診断は0件。外部Providerの実行中に呼び出し側が入力を変えた場合も、処理は取り込んだ元データで続く。古い入力、改変パート、重複トラックとID、異なる小節、容量超過は適用全体で拒否した。Windowsの全SDK試験はJavaScript 110件、Python 97件が通過。 [4言語のPhrase APIと実行例](read/ja/sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase)

@@ -1,0 +1,93 @@
+// SPDX-License-Identifier: MIT
+#include <portable_dsp/sine_voice.hpp>
+
+#include <algorithm>
+#include <cmath>
+#include <limits>
+
+namespace portable_dsp {
+
+namespace {
+constexpr double tau = 6.283185307179586476925286766559;
+constexpr std::size_t max_ramp_frames = 16777216;
+}
+
+bool SineVoice::prepare(ProcessSpec spec, SineVoiceSettings settings) noexcept {
+    constexpr auto max_samples = static_cast<std::size_t>(std::numeric_limits<std::ptrdiff_t>::max()) / sizeof(float);
+    if (!std::isfinite(spec.sample_rate_hz) || spec.sample_rate_hz <= 0 ||
+        spec.channels == 0 || spec.max_block_frames == 0 || spec.max_block_frames > max_samples / spec.channels ||
+        settings.attack_frames > max_ramp_frames || settings.release_frames > max_ramp_frames) {
+        return false;
+    }
+    spec_ = spec;
+    settings_ = settings;
+    reset();
+    return true;
+}
+
+void SineVoice::reset() noexcept {
+    envelope_.reset(0);
+    phase_ = 0;
+    increment_ = 0;
+    note_id_ = 0;
+    gate_ = false;
+}
+
+bool SineVoice::valid_event(const SineVoiceEvent& event) const noexcept {
+    switch (event.kind) {
+    case SineVoiceEventKind::note_on:
+        return event.frequency_hz > 0 && event.frequency_hz < spec_.sample_rate_hz * 0.5 &&
+            event.linear_gain >= 0 && event.linear_gain <= 1;
+    case SineVoiceEventKind::note_off:
+        return event.frequency_hz == 0 && event.linear_gain == 0;
+    }
+    return false;
+}
+
+void SineVoice::apply_event(const SineVoiceEvent& event) noexcept {
+    if (event.kind == SineVoiceEventKind::note_on) {
+        if (!gate_ && envelope_.current_ == 0) phase_ = 0;
+        increment_ = (event.frequency_hz / spec_.sample_rate_hz) * tau;
+        note_id_ = event.note_id;
+        gate_ = true;
+        envelope_.start_ramp(event.linear_gain, settings_.attack_frames);
+    } else if (gate_ && note_id_ == event.note_id) {
+        gate_ = false;
+        envelope_.start_ramp(0, settings_.release_frames);
+    }
+}
+
+float SineVoice::next_sample() noexcept {
+    envelope_.advance(1);
+    const float level = envelope_.current_;
+    if (!gate_ && level == 0) return 0;
+    const auto value = static_cast<float>(std::sin(phase_) * level);
+    phase_ += increment_;
+    if (phase_ >= tau) phase_ -= tau;
+    return value;
+}
+
+bool SineVoice::process(float* output, std::size_t frames, const SineVoiceEvent* events,
+                        std::size_t event_count) noexcept {
+    constexpr auto max_events = static_cast<std::size_t>(std::numeric_limits<std::ptrdiff_t>::max()) / sizeof(SineVoiceEvent);
+    if (spec_.channels == 0 || frames > spec_.max_block_frames || (!output && frames != 0) ||
+        (event_count != 0 && (!events || frames == 0)) || event_count > max_events) {
+        return false;
+    }
+    for (std::size_t i = 0; i < event_count; ++i) {
+        if (events[i].frame_offset >= frames || (i != 0 && events[i].frame_offset < events[i - 1].frame_offset) ||
+            !valid_event(events[i])) {
+            return false;
+        }
+    }
+    std::size_t event_index = 0;
+    for (std::size_t frame = 0; frame < frames; ++frame) {
+        while (event_index < event_count && events[event_index].frame_offset == frame) {
+            apply_event(events[event_index++]);
+        }
+        std::fill_n(output + frame * spec_.channels, spec_.channels, next_sample());
+    }
+    return true;
+}
+
+}  // namespace portable_dsp

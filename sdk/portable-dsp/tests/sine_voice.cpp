@@ -1,0 +1,79 @@
+// SPDX-License-Identifier: MIT
+#include <portable_dsp/sine_voice.hpp>
+
+#include <array>
+#include <cmath>
+#include <limits>
+
+namespace {
+
+using portable_dsp::SineVoice;
+using portable_dsp::SineVoiceEvent;
+using portable_dsp::SineVoiceEventKind;
+constexpr auto on = SineVoiceEventKind::note_on;
+constexpr auto off = SineVoiceEventKind::note_off;
+
+bool close(float actual, float expected) {
+    return std::abs(actual - expected) < 1e-6f;
+}
+
+bool envelope_and_layout() {
+    SineVoice continuous, split;
+    if (!continuous.prepare({48000, 12, 2}, {4, 4}) || !split.prepare({48000, 4, 2}, {4, 4})) return false;
+    constexpr std::array<SineVoiceEvent, 3> one_block{{
+        {0, on, 7, 12000, 1}, {2, off, 8}, {4, off, 7},
+    }};
+    constexpr SineVoiceEvent release{0, off, 7};
+    std::array<float, 24> whole{}, parts{};
+    if (!continuous.process(whole.data(), 12, one_block.data(), one_block.size()) ||
+        !split.process(parts.data(), 4, one_block.data(), 2) ||
+        !split.process(parts.data() + 8, 4, &release, 1) ||
+        !split.process(parts.data() + 16, 4) || parts != whole) return false;
+    constexpr std::array<float, 12> expected{0, .5f, 0, -1, 0, .5f, 0, 0, 0, 0, 0, 0};
+    for (std::size_t frame = 0; frame < expected.size(); ++frame) {
+        if (!close(whole[2 * frame], expected[frame]) || whole[2 * frame] != whole[2 * frame + 1]) return false;
+    }
+    return true;
+}
+
+bool retrigger_keeps_audible_phase() {
+    SineVoice voice;
+    if (!voice.prepare({48000, 8, 1})) return false;
+    constexpr std::array<SineVoiceEvent, 4> steps{{
+        {0, on, 7, 12000, 1}, {1, on, 9, 6000, .5f}, {1, off, 7}, {3, off, 9},
+    }};
+    std::array<float, 5> output{};
+    if (!voice.process(output.data(), output.size(), steps.data(), steps.size()) ||
+        !close(output[0], 0) || !close(output[1], .5f) ||
+        !close(output[2], .35355339f) || output[3] != 0 || output[4] != 0) return false;
+    constexpr SineVoiceEvent again{0, on, 7, 12000, .5f};
+    return voice.process(output.data(), 2, &again, 1) && close(output[0], 0) && close(output[1], .5f);
+}
+
+bool bad_call_keeps_audio_and_state() {
+    SineVoice voice, control;
+    std::array<float, 4> block{99, 99, 99, 99}, expected{};
+    const auto untouched = block;
+    if (voice.process(block.data(), 1) || block != untouched ||
+        !voice.prepare({48000, 4, 1}) || !control.prepare({48000, 4, 1})) return false;
+    constexpr SineVoiceEvent note{0, on, 3, 12000, .5f};
+    if (!voice.process(block.data(), 1, &note, 1) || !control.process(expected.data(), 1, &note, 1)) return false;
+    block = untouched;
+    constexpr std::array<SineVoiceEvent, 2> invalid{{{0, off, 3}, {3, on, 2, 24000, 1}}};
+    constexpr std::array<SineVoiceEvent, 2> reversed{{{2, off, 3}, {1, off, 3}}};
+    const SineVoiceEvent nonfinite{0, on, 3, 12000, std::numeric_limits<float>::infinity()};
+    if (voice.process(block.data(), 4, invalid.data(), invalid.size()) ||
+        voice.process(block.data(), 4, reversed.data(), reversed.size()) ||
+        voice.process(block.data(), 4, &nonfinite, 1) || voice.process(block.data(), 0, &note, 1) ||
+        voice.prepare({48000, 4, 1}, {16777217, 0}) || block != untouched ||
+        !voice.process(nullptr, 0) || !voice.process(block.data(), 4) ||
+        !control.process(expected.data(), 4) || block != expected) return false;
+    voice.reset();
+    return voice.process(block.data(), 4) && block == std::array<float, 4>{};
+}
+
+}  // namespace
+
+int main() {
+    return envelope_and_layout() && retrigger_keeps_audible_phase() && bad_call_keeps_audio_and_state() ? 0 : 1;
+}

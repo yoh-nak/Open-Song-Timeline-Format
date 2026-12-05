@@ -84,6 +84,8 @@ The local MCP server discovers the compensated WAV lookahead tool separately. Wi
 
 The optional independent CLAP limiter reports its configured lookahead through the CLAP latency extension. The Windows host test checked 48 and 45 frames at the two sample rates, audio alignment, and reactivation. The independent validator passed all applicable checks for this fixed-settings preview. Production DAW latency compensation remains unverified. [CLAP latency and source](../sdk/portable-dsp/README.md#clap-lookahead-limiter)
 
+The standalone C++ instrument primitive renders one sine voice from block-relative note events into interleaved Float32. Windows verified event ordering, attack and release across blocks, independent note IDs and exact output in an installed-library consumer. The plugin instrument adapter remains pending. [SineVoice API and runnable example](../sdk/portable-dsp/README.md#standalone-sine-voice)
+
 ## AI connection for OSTF clients
 
 The [AI connection draft](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) defines authorization, scoped submission, disconnection, cancellation and reconnection for DAWs and extensions. TypeScript/JavaScript and Python provide the manager and a Generation Exchange 1.1 adapter for an inspected Submit. A write-ahead journal and a read-only provider lookup support recovery after restarting the client. Both bindings check authorization before reading and again before returning the receipt. The JavaScript SQLite example verifies a fresh grant, revocation, and provider, score scope and requester isolation over loopback HTTP. Live provider authentication and native DAW integration remain open. [API and example](../sdk/API_REFERENCE.md#resume-an-ai-job-after-restarting-the-client)

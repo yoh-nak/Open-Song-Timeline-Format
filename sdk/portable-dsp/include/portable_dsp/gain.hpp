@@ -69,6 +69,7 @@ public:
 
 private:
     friend class GainTimeline;
+    friend class SineVoice;
 
     void start_ramp(float target, std::size_t frames) noexcept;
     void advance(std::uint64_t frames) noexcept;

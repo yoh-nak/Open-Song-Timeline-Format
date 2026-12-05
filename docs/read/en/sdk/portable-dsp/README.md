@@ -844,6 +844,23 @@ drain    (0.125, -0.0625)  (1, 0.5)
 
 [Example source](../../../../../sdk/portable-dsp/examples/standalone/limit_stereo.cpp)
 
+<a name="standalone-sine-voice"></a>
+
+### Render a standalone sine instrument voice
+
+`SineVoice` writes interleaved Float32 audio from explicit note events. `prepare` sets the sample rate, maximum block size, channel count, and attack and release lengths in frames. A note-on supplies a block-relative frame, note ID, frequency in Hz and linear gain. A matching note-off starts the release. Supply a zero frequency and gain on note-off.
+
+Events at the same frame run in the listed order. When a new note arrives while the previous one is audible, the new frequency takes effect while phase and envelope continue. After the envelope reaches zero, the next onset starts at phase zero. Calls allocate no memory while processing. An invalid event rejects the whole block. Use `reset` to cancel the note and clear the state.
+
+The installed-library example runs eight stereo frames at 48 kHz with a 12 kHz oscillator, a four-frame attack, and a four-frame release. It uses a short high frequency so individual samples can be inspected. The first channel prints the following values.
+
+```text
+portable_dsp_sine_voice
+[0, 0.5, 0, -1, 0, 0.5, 0, 0]
+```
+
+[Instrument source](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp)
+
 ## Apply gain to a WAV file
 
 The standalone example build also produces `portable_dsp_wav_gain`. Pass a source WAV, an unused output path and a linear gain. A gain of `0.5` halves the sample amplitude.
