@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立CLAP音源でMIDI Pitch Bendを再生する
+
+developの50e4d314から、単音と複音のCLAP音源にチャンネル別のPitch Bendを追加した。Windowsの参照ホスト4件、clap-validator 0.4.1の4件が通過。第1チャンネルの周波数を約493.88・440・392.00 Hzへ変え、第2チャンネルの440 Hzを保持した出力が独立DSPと一致した。最初の適合検査では複音のイベント展開で上限に達した。展開用の領域を事前に確保した後、全検査と複音の再検査3回が通過した。実DAWと密なベンドの処理時間は未検証。正式リリースは保留。 [独立CLAPの資料](read/ja/sdk/portable-dsp/README.md#clap-sine-pitch-bend)
+
+次は密なベンドを処理する検証用のCLAPホストで、出力が一致することと処理時間を測定する。
+
 ## Coreの小数BPMからサンプル位置を正確に求める
 
 developの8ceb273dから、CoreのSource Tickを分数のフレーム位置と整数のサンプル位置に変換する両SDKのAPIを追加した。既存のAudio Model用の積分を共用し、JSONに保存されたBPMを計算に使う。WindowsでJavaScript 121件、Python 108件、試聴例5件が通過。120.5 BPMの試聴例は両言語でフレーム11950・23900・35851・51851・67851になり、WAVは両言語と異なる処理単位で一致した。Core Validatorの診断は0件。正式リリースは保留。 [サンプル位置API](read/ja/sdk/API_REFERENCE.md#map-core-source-ticks-to-sample-frames)

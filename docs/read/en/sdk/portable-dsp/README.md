@@ -3092,6 +3092,14 @@ The preview supports 1 Hz–768 kHz and processes up to 256 MIDI 1.0 note messag
 
 The same optional build also produces `portable_dsp_sine_poly_clap.clap`, under the independent ID `org.ostf.portable-dsp.sine-poly-preview`. Each MIDI channel and key pair addresses its own note. The pool keeps voices reserved through release and skips an incoming note-on if all eight are occupied. Each voice peaks at 0.125 before the shared `Output Gain`. The gain state uses `PDSP` in the first four bytes and the same little-endian layout shown for the single-voice instrument. Windows load tests verified simultaneous notes, individual note-off, an extra note beyond capacity and saved gain recall.
 
+<a name="clap-sine-pitch-bend"></a>
+
+### Send MIDI Pitch Bend to the standalone CLAP instruments
+
+The two sine modules accept MIDI 1.0 Pitch Bend on their existing MIDI port. Wheel position is held separately for each channel, and the endpoints apply two semitones in either direction. A held note changes at the event frame and continues its phase and envelope. Reset returns the wheel positions to center.
+
+In the test, the bent channel moves through approximately 493.88, 440, and 392.00 Hz. The second channel of the polyphonic test holds 440 Hz. The test compares the complete CLAP output to independent DSP samples. [C++](../../../../../sdk/portable-dsp/examples/clap/host_test.cpp)
+
 <a name="measure-polyphonic-clap"></a>
 
 ### Measure the eight-voice callback

@@ -461,6 +461,81 @@ bool check_sine_low_rate(const clap_plugin_t* plugin) {
         left[0] == 0 && left[1] == 0 && left[2] == 0 && left[3] > 0;
 }
 
+bool check_sine_pitch_bend(const clap_plugin_t* plugin, bool polyphonic) {
+    using portable_dsp::SineVoiceEvent;
+    using portable_dsp::SineVoiceEventKind;
+    constexpr std::size_t frames = 128;
+    constexpr uint32_t split = 64;
+    const float level = polyphonic ? .125f : .25f;
+    const double raised = 440.0 * std::exp2(2.0 / 12);
+    const double lowered = 440.0 * std::exp2(-2.0 / 12);
+    std::array<float, frames> left{}, right{}, first{}, second{};
+    const auto render = [&](std::size_t start, const clap_event_midi_t* events, uint32_t count) {
+        MidiEvents values{events, count};
+        const clap_input_events_t input{&values, midi_event_count, midi_event_at};
+        float* outputs[]{left.data() + start, right.data() + start};
+        clap_audio_buffer_t stereo{outputs, nullptr, 2, 0, 0};
+        clap_process_t block{};
+        block.frames_count = split;
+        block.audio_outputs_count = 1;
+        block.audio_outputs = &stereo;
+        block.in_events = &input;
+        return plugin->process(plugin, &block);
+    };
+    plugin->reset(plugin);
+    const clap_event_midi_t onset[]{
+        midi_event(0, 0xe0, 127, 127), midi_event(0, 0x90, 69, 127),
+        polyphonic ? midi_event(0, 0x91, 69, 127) : midi_event(0, 0xe2, 0, 64),
+        midi_event(32, 0xe2, 0, 0),
+    };
+    if (render(0, onset, static_cast<uint32_t>(std::size(onset))) != CLAP_PROCESS_CONTINUE) return false;
+    left[split] = right[split] = 99;
+    const clap_event_midi_t malformed[]{midi_event(0, 0xe0, 0, 0), midi_event(1, 0xe0, 128, 0)};
+    if (render(split, malformed, 2) != CLAP_PROCESS_ERROR || left[split] != 99 || right[split] != 99) return false;
+    const clap_event_midi_t continuation[]{
+        midi_event(0, 0x90, 69, 127), midi_event(8, 0xe0, 0, 64), midi_event(24, 0xe0, 0, 0),
+        midi_event(32, 0x80, 69, 0),
+    };
+    if (render(split, continuation, static_cast<uint32_t>(std::size(continuation))) != CLAP_PROCESS_CONTINUE ||
+        left != right) return false;
+    portable_dsp::SineVoice bent, untouched;
+    const portable_dsp::ProcessSpec spec{48000, frames, 1};
+    const SineVoiceEvent expected[]{
+        {0, SineVoiceEventKind::note_on, 69, raised, level},
+        {split, SineVoiceEventKind::note_on, 69, raised, level},
+        {split + 8, SineVoiceEventKind::note_frequency, 69, 440},
+        {split + 24, SineVoiceEventKind::note_frequency, 69, lowered},
+        {split + 32, SineVoiceEventKind::note_off, 69},
+    };
+    const SineVoiceEvent steady{0, SineVoiceEventKind::note_on, 197, 440, level};
+    if (!bent.prepare(spec, {48, 480}) || !untouched.prepare(spec, {48, 480}) ||
+        !bent.process(first.data(), frames, expected, std::size(expected)) ||
+        (polyphonic && !untouched.process(second.data(), frames, &steady, 1))) return false;
+    for (std::size_t i = 0; i < frames; ++i) {
+        if (left[i] != first[i] + second[i]) return false;
+    }
+    plugin->reset(plugin);
+    untouched.reset();
+    const auto plain = midi_event(0, 0x90, 69, 127);
+    const bool reset_tuning = render(0, &plain, 1) == CLAP_PROCESS_CONTINUE &&
+        untouched.process(second.data(), split, &steady, 1) &&
+        std::equal(second.begin(), second.begin() + split, left.begin());
+    if (!reset_tuning || !polyphonic) return reset_tuning;
+
+    plugin->reset(plugin);
+    std::array<clap_event_midi_t, 256> dense{};
+    for (uint32_t key = 0; key < 128; ++key) {
+        dense[key] = midi_event(0, 0x90, static_cast<uint8_t>(key), 127);
+        dense[128 + key] = midi_event(1 + key % 63, 0xe0, 0, key % 2 ? 127 : 0);
+    }
+    std::stable_sort(dense.begin() + 128, dense.end(), [](const auto& a, const auto& b) {
+        return a.header.time < b.header.time;
+    });
+    return render(0, dense.data(), static_cast<uint32_t>(dense.size())) == CLAP_PROCESS_CONTINUE &&
+        std::equal(left.begin(), left.begin() + split, right.begin()) &&
+        std::all_of(left.begin(), left.begin() + split, [](float value) { return std::isfinite(value); });
+}
+
 bool check_sine_output_gain(const clap_plugin_t* plugin) {
     const auto* params = static_cast<const clap_plugin_params_t*>(plugin->get_extension(plugin, CLAP_EXT_PARAMS));
     clap_param_info_t info{};
@@ -617,6 +692,7 @@ bool test_sine_plugin(const clap_plugin_entry_t& entry, bool polyphonic) {
             } else {
                 passed = check_sine_audio(plugin.get()) && check_sine_output_gain(plugin.get());
             }
+            if (rate == 48000.0 && passed) passed = check_sine_pitch_bend(plugin.get(), polyphonic);
             plugin->stop_processing(plugin.get());
         }
         plugin->deactivate(plugin.get());

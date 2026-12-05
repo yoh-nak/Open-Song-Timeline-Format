@@ -3193,6 +3193,14 @@ La versión preliminar acepta de 1 Hz a 768 kHz y procesa hasta 256 mensajes de 
 
 La misma compilación opcional crea `portable_dsp_sine_poly_clap.clap` con el ID independiente `org.ostf.portable-dsp.sine-poly-preview`. Cada par de canal y tecla MIDI identifica una nota. Durante la liberación la voz sigue ocupada. Cuando las ocho están en uso se omite la siguiente nota. Cada voz alcanza como máximo 0,125 antes de `Output Gain`. El estado usa `PDSP` en los primeros cuatro bytes y conserva el resto de la disposición anterior. En Windows se comprobaron las notas simultáneas, la liberación individual, el límite y la recuperación de ganancia.
 
+<a name="clap-sine-pitch-bend"></a>
+
+### Enviar MIDI Pitch Bend a los instrumentos CLAP
+
+Los dos módulos aceptan Pitch Bend de MIDI 1.0 por su puerto actual. Cada canal conserva su propia posición de rueda y ambos extremos aplican dos semitonos. Las notas sostenidas cambian de frecuencia en el fotograma indicado con fase y envolvente continuas. Reset centra todas las ruedas.
+
+En la prueba, el canal modulado pasa por 493.88, 440 y 392.00 Hz aproximadamente. En la versión polifónica, el segundo canal conserva 440 Hz. La salida CLAP se coteja muestra por muestra con el motor independiente. [C++](../../../../../sdk/portable-dsp/examples/clap/host_test.cpp)
+
 <a name="measure-polyphonic-clap"></a>
 
 ### Medir el procesamiento de ocho voces

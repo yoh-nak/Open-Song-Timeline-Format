@@ -3193,6 +3193,14 @@ MIDI 键 69 对应 440 Hz，其他键按半音计算。力度将振幅缩放到�
 
 同一可选构建还生成 `portable_dsp_sine_poly_clap.clap`，其独立 ID 为 `org.ostf.portable-dsp.sine-poly-preview`。MIDI 通道与琴键的组合标识单个音符，声部在释放期间仍占用；八个声部均占用时会跳过额外的 note-on。每个声部的峰值最高为 0.125，再应用全局 `Output Gain`。状态流前四字节为 `PDSP`，其余布局与单声部相同。Windows 宿主验证了同时发声、独立释放、超限音符和增益恢复。
 
+<a name="clap-sine-pitch-bend"></a>
+
+### 向独立 CLAP 乐器发送 MIDI Pitch Bend
+
+两个音源通过现有 MIDI 端口接收 MIDI 1.0 Pitch Bend。弯音轮位置按通道保留，14 位值的两个端点分别对应上下两个半音。持续音在事件帧改变频率，并保持相位和振幅包络连续。重置会将所有通道恢复到中心。
+
+测试中，弯音通道依次约为 493.88、440、392.00 Hz。复音测试的另一个通道保持 440 Hz。CLAP 输出与独立 DSP 的采样逐个比较。 [C++](../../../../../sdk/portable-dsp/examples/clap/host_test.cpp)
+
 <a name="measure-polyphonic-clap"></a>
 
 ### 测量八声部音频回调
