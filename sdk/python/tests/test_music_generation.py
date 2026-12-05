@@ -394,12 +394,17 @@ class HarmonyGenerationTests(unittest.TestCase):
     def test_plagal_ending_requires_degree_four_followed_by_the_tonic(self):
         config = FIXTURE["plagal"]
         request = request_for(config)
-        major = generate_harmony(SOURCE, request, CAP)
-        self.assertEqual(list(major.provider.degrees), config["degrees"])
-        written = materialize_harmony_candidate(SOURCE, request, major, CAP)
-        self.assertEqual(written.output.identify(), ArtifactIdentity(config["sha256"], 879))
-        self.assertEqual([chord["label"] for chord in json.loads(written.output.copy_bytes())["harmony"]["chords"]],
-                         config["labels"])
+        lf_source = SOURCE.replace(b"\r\n", b"\n")
+        for score, key in ((lf_source, "materializedCore"),
+                           (lf_source.replace(b"\n", b"\r\n"), "materializedCoreCrlf")):
+            with self.subTest(vector=key):
+                major = generate_harmony(score, request, CAP)
+                self.assertEqual(list(major.provider.degrees), config["degrees"])
+                written = materialize_harmony_candidate(score, request, major, CAP)
+                expected = config[key]
+                self.assertEqual(written.output.identify(), ArtifactIdentity(expected["sha256"], expected["byteLength"]))
+                self.assertEqual([chord["label"] for chord in json.loads(written.output.copy_bytes())["harmony"]["chords"]],
+                                 config["labels"])
         minor = generate_harmony(SOURCE, replace(request, key="A", mode="minor"), CAP)
         self.assertEqual([chord.label for chord in minor.chords], config["minorLabels"])
 

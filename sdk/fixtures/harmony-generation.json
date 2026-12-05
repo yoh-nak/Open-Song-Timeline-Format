@@ -34,7 +34,8 @@
     "degrees": [1, 6, 4, 1],
     "labels": ["C", "Am", "F", "C"],
     "minorLabels": ["Am", "F", "Dm", "Am"],
-    "sha256": "c9788a94daf58d01da4c48004d9f89110cdb2dcae43977568de6fec10ad00786"
+    "materializedCore": {"sha256": "c9788a94daf58d01da4c48004d9f89110cdb2dcae43977568de6fec10ad00786", "byteLength": 879},
+    "materializedCoreCrlf": {"sha256": "f7876e36c98302e16f2627a721ecce6b5768161a040a68fde851e47b8328a26f", "byteLength": 895}
   },
   "minor": {
     "request": {"id": "minor", "startTick": 0, "key": "A", "ending": "dominant", "mode": "minor"},

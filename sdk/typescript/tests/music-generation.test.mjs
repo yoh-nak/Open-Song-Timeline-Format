@@ -415,12 +415,16 @@ test("an explicit Harmony ending is verified for offline and injected providers"
 });
 
 test("a plagal Harmony ending requires degree four followed by the tonic", async () => {
-  const {request, degrees, labels, minorLabels, sha256} = fixture.plagal;
-  const major = await generateHarmony(source, request, cap);
-  assert.deepEqual(major.provider.degrees, degrees);
-  const written = await materializeHarmonyCandidate(source, request, major, cap);
-  assert.deepEqual(await written.output.identify(), {sha256, byteLength: 879});
-  assert.deepEqual(JSON.parse(Buffer.from(written.output.copyBytes())).harmony.chords.map(chord => chord.label), labels);
+  const {request, degrees, labels, minorLabels, materializedCore, materializedCoreCrlf} = fixture.plagal;
+  const lfSource = source.toString("utf8").replaceAll("\r\n", "\n");
+  for (const [newlines, expected] of [[lfSource, materializedCore], [lfSource.replaceAll("\n", "\r\n"), materializedCoreCrlf]]) {
+    const input = Buffer.from(newlines);
+    const major = await generateHarmony(input, request, cap);
+    assert.deepEqual(major.provider.degrees, degrees);
+    const written = await materializeHarmonyCandidate(input, request, major, cap);
+    assert.deepEqual(await written.output.identify(), expected);
+    assert.deepEqual(JSON.parse(Buffer.from(written.output.copyBytes())).harmony.chords.map(chord => chord.label), labels);
+  }
   const minor = await generateHarmony(source, {...request, key: "A", mode: "minor"}, cap);
   assert.deepEqual(minor.chords.map(chord => chord.label), minorLabels);
   const external = await generateHarmony(source, request, cap, context => {
