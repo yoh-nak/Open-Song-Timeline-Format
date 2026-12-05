@@ -207,6 +207,20 @@ VST3ではWindows用フィクスチャーを `-DOSTF_VST3_CHOICE_FIXTURE` 付き
 
 `python examples/sdk/tools-editing/check_native_switch.py --vst3-choice VST3_HOST CHOICE_MODULE`
 
+<a id="check-a-block-automation-proposal"></a>
+
+## ブロック単位のオートメーション提案を照合する
+
+共通テストで24件の判定を照合します。ホストが指定した4フレームのうち、フレーム0で25.5%、フレーム3で50%を提案します。
+
+`python examples/sdk/tools-editing/test_typed_parameter_gate.py`
+
+| Sample frame | 0 | 1 | 2 | 3 |
+|---|---:|---:|---:|---:|
+| Gain (%) | 25.5 | 25.5 | 25.5 | 50 |
+
+[仕様草案](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#block-scoped-automation-proposal-reference)
+
 <a id="compare-score-edits"></a>
 ## スコア編集を比較する
 

@@ -199,6 +199,20 @@ To run this replay with VST3, compile the Windows fixture with `-DOSTF_VST3_CHOI
 
 `python examples/sdk/tools-editing/check_native_switch.py --vst3-choice VST3_HOST CHOICE_MODULE`
 
+<a id="check-a-block-automation-proposal"></a>
+
+## Check a block automation proposal
+
+The shared test compares 24 automation decisions. The host specifies a four-frame block. The proposal sets 25.5% at frame 0 and 50% at frame 3.
+
+`python examples/sdk/tools-editing/test_typed_parameter_gate.py`
+
+| Sample frame | 0 | 1 | 2 | 3 |
+|---|---:|---:|---:|---:|
+| Gain (%) | 25.5 | 25.5 | 25.5 | 50 |
+
+[Draft contract](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#block-scoped-automation-proposal-reference)
+
 <a id="compare-score-edits"></a>
 ## Compare score edits
 

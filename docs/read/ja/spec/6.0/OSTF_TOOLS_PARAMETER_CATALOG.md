@@ -31,3 +31,11 @@ Windowsの参照例では、VST3の正規化値とCLAPのゲイン比を公開�
 CLAPの検証用スイッチでは、意味が分かっているネイティブ値0と1をJSONの真偽値に対応付けます。値が2つあるだけでは、そのパラメーターの意味は決まりません。 [真偽値の再現手順](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
 
 提案IDは表示名や表示順から独立しています。アダプターはIDをネイティブ値に対応付けます。 [選択式の再現手順](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-clap-choice)
+
+<a id="block-scoped-automation-proposal-reference"></a>
+
+## ブロック単位のオートメーション提案
+
+`automate-typed-plugin-parameter` · `plugin-parameter` · `blockId` · `points[{frameOffset, value}]`
+
+ホストはブロックIDを特定のレンダーブロックと時刻基準・範囲に結び付けます。サンプルフレーム位置は0から始まる整数で重複なく昇順に並べ、ブロック長未満にします。値は次のポイントまたはブロック末尾まで有効です。ホストは読取・オートメーション権限、現在値、改訂とブロックIDを照合し、承認後の適用直前に再確認します。 [共通の再現手順](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)

@@ -31,3 +31,11 @@ Windows 参考示例把 VST3 归一化值和 CLAP 线性增益比表示为百分
 CLAP 测试开关明确将已知的原生值 0 和 1 映射到 JSON 布尔值。仅有两个取值的范围不足以判断其含义。 [布尔值重放](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
 
 选项 ID 与标签和显示顺序独立。适配器将每个 ID 映射到原生值。 [选项重放](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-clap-choice)
+
+<a id="block-scoped-automation-proposal-reference"></a>
+
+## 块内自动化提案
+
+`automate-typed-plugin-parameter` · `plugin-parameter` · `blockId` · `points[{frameOffset, value}]`
+
+宿主将 ID 绑定到处理块及其时钟和范围。采样帧偏移从零开始，必须是严格递增且小于块长度的整数。每个值持续到下一点或块末尾。宿主检查读取和自动化权限、当前值、修订号和块 ID，并在执行已确认操作前复核。 [共享验证](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)

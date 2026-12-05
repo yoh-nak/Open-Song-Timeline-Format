@@ -52,6 +52,58 @@ class TypedParameterGateTest(unittest.TestCase):
         case("invalid-proposal", "mix", 25.5, 10, trackId="unrelated")
         case("invalid-proposal", "mix", 25.5, 10, projectRevision=True)
 
+        self.compare(cases, expected)
+
+    def test_validate_automation(self):
+        cases = []
+        expected = []
+
+        def case(status, *, block_id="block-41", frame_count=4, grant=True, can_read=True,
+                 can_write=False, parameter_index=0, **changes):
+            catalog = deepcopy(CATALOG)
+            parameter = catalog["parameters"][parameter_index]
+            parameter["access"].update(read=can_read, automate=grant, write=can_write)
+            before = parameter["value"]
+            if not can_read:
+                parameter.pop("value")
+            fields = dict(INPUT, blockId="block-41", parameterId=parameter["id"], before=before,
+                          points=[{"frameOffset": 0, "value": 25.5}, {"frameOffset": 3, "value": 50}])
+            if parameter["type"] == "number":
+                fields["unit"] = parameter["unit"]
+            fields.update(changes)
+            cases.append({"catalog": catalog, "block": {"id": block_id, "frameCount": frame_count}, "request": {
+                "revision": 1, "operation": "automate-typed-plugin-parameter", "target": "plugin-parameter",
+                "input": fields,
+            }})
+            expected.append(status)
+
+        case("checked")
+        case("checked", parameter_index=1, points=[{"frameOffset": 1, "value": True}])
+        case("checked", parameter_index=2, points=[{"frameOffset": 1, "value": "plate"}])
+        case("denied", grant=False, can_write=True)
+        case("denied", can_read=False)
+        case("stale-block", block_id="block-42")
+        case("stale-block", frame_count=0)
+        case("stale-block", frame_count=2**32)
+        case("invalid-point", points=[{"frameOffset": 4, "value": 50}])
+        case("invalid-point", points=[{"frameOffset": -1, "value": 50}])
+        case("invalid-point", points=[{"frameOffset": 1.25, "value": 50}])
+        case("invalid-point", points=[{"frameOffset": True, "value": 50}])
+        case("invalid-point", points=[{"frameOffset": 0, "value": 50}, {"frameOffset": 0, "value": 60}])
+        case("invalid-point", points=[{"frameOffset": 2, "value": 50}, {"frameOffset": 1, "value": 60}])
+        case("invalid-point", points=[{"frameOffset": 0, "value": 50, "curve": "linear"}])
+        case("invalid-proposal", points=[])
+        case("invalid-proposal", after=25)
+        case("invalid-proposal", blockId="")
+        case("invalid-value", points=[{"frameOffset": 0, "value": 101}])
+        case("invalid-value", unit="ratio")
+        case("invalid-value", parameter_index=2, points=[{"frameOffset": 1, "value": "Plate"}])
+        case("stale", before=26)
+        case("stale", projectRevision=4)
+        case("catalog-changed", catalogRevision=1)
+        self.compare(cases, expected)
+
+    def compare(self, cases, expected):
         data = json.dumps({"cases": cases}).encode()
         for command in ((sys.executable, "typed_parameter_gate.py"), ("node", "typed-parameter-gate.mjs")):
             with self.subTest(runtime=command[0]):

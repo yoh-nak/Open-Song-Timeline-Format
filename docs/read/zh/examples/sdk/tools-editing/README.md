@@ -207,6 +207,20 @@ flowchart LR
 
 `python examples/sdk/tools-editing/check_native_switch.py --vst3-choice VST3_HOST CHOICE_MODULE`
 
+<a id="check-a-block-automation-proposal"></a>
+
+## 核对块内自动化提案
+
+共享测试核对 24 个自动化判定。宿主指定包含四帧的处理块，提案在第 0 帧设为 25.5%，在第 3 帧设为 50%。
+
+`python examples/sdk/tools-editing/test_typed_parameter_gate.py`
+
+| Sample frame | 0 | 1 | 2 | 3 |
+|---|---:|---:|---:|---:|
+| Gain (%) | 25.5 | 25.5 | 25.5 | 50 |
+
+[草案](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#block-scoped-automation-proposal-reference)
+
 <a id="compare-score-edits"></a>
 ## 比较乐曲数据的编辑
 

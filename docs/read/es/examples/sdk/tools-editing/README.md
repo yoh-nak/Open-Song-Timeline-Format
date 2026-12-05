@@ -207,6 +207,20 @@ Para repetir la prueba con VST3, compile el módulo de Windows con `-DOSTF_VST3_
 
 `python examples/sdk/tools-editing/check_native_switch.py --vst3-choice VST3_HOST CHOICE_MODULE`
 
+<a id="check-a-block-automation-proposal"></a>
+
+## Comprobar una propuesta de automatización por bloque
+
+La prueba compartida compara 24 decisiones. El host define un bloque de cuatro muestras. La propuesta fija 25,5 % en la posición 0 y 50 % en la posición 3.
+
+`python examples/sdk/tools-editing/test_typed_parameter_gate.py`
+
+| Sample frame | 0 | 1 | 2 | 3 |
+|---|---:|---:|---:|---:|
+| Gain (%) | 25.5 | 25.5 | 25.5 | 50 |
+
+[Borrador](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#block-scoped-automation-proposal-reference)
+
 <a id="compare-score-edits"></a>
 ## Comparar las ediciones de la partitura
 

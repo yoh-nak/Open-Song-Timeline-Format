@@ -177,6 +177,16 @@ The adapter uses the ID regardless of display order. Both SDKs reject the label 
 
 To run this replay with VST3, build the [Windows VST3 fixture](../../../sdk/cpp/README.md#windows-native-module-smoke-test) with `-DOSTF_VST3_CHOICE_FIXTURE` and a distinct output filename. Run `python examples/sdk/tools-editing/check_native_switch.py --vst3-choice VST3_HOST CHOICE_MODULE` with the rebuilt loader. VST3 uses normalized positions `0`, `0.5` and `1` with `stepCount: 2`. The same proposal IDs select mute, unity and double gain.
 
+## Check a block automation proposal
+
+The same reference test, `python examples/sdk/tools-editing/test_typed_parameter_gate.py`, also checks 24 automation proposals in both SDKs. The host's four-frame block accepts offsets 0 through 3. The example below sets 25.5% at frame 0 and 50% at frame 3. It checks the project and catalog revision, current value, block ID and the explicit automation grant before accepting points.
+
+| Frame offset | 0 | 1 | 2 | 3 |
+|---|---:|---:|---:|---:|
+| Proposed gain (%) | 25.5 | 25.5 | 25.5 | 50 |
+
+The references reject frame 4, duplicated or out-of-order offsets, values outside the parameter domain and an expired block ID. This test verifies the proposal gate. [Draft contract](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#block-scoped-automation-proposal-reference)
+
 ## Compare score edits
 
 The JavaScript and Python samples run the same test tool. Each host builds its own request from the same score and selection, validates the reply with its SDK, commits the edit, reopens the saved file and restores the original bytes with Undo. The selection arrives in reverse click order and each host rebuilds the saved Clip order.

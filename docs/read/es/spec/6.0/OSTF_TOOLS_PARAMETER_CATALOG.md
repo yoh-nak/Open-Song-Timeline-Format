@@ -31,3 +31,11 @@ Indique la unidad publicada para valores numéricos. Aplicar una propuesta compr
 El interruptor de prueba CLAP asigna explícitamente sus valores nativos 0 y 1 a valores booleanos JSON. Un intervalo de dos valores por sí solo carece de significado semántico. [Prueba booleana](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
 
 Los ID son independientes de los nombres y del orden de presentación. El adaptador asigna cada ID a su valor nativo. [Prueba de opciones](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-clap-choice)
+
+<a id="block-scoped-automation-proposal-reference"></a>
+
+## Propuesta de automatización por bloque
+
+`automate-typed-plugin-parameter` · `plugin-parameter` · `blockId` · `points[{frameOffset, value}]`
+
+El host vincula el ID a un bloque de procesamiento, su reloj y su alcance. Los desplazamientos son enteros en muestras, empiezan en cero, aumentan estrictamente y son menores que la longitud del bloque. Cada valor dura hasta el siguiente punto o hasta el fin del bloque. El host comprueba los permisos de lectura y automatización, el valor actual, las revisiones y el ID del bloque, y vuelve a comprobarlos antes de aplicar un cambio confirmado. [Prueba compartida](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)

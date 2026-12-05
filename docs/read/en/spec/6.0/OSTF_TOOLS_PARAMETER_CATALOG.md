@@ -43,3 +43,11 @@ The reference checks the envelope and input, the target IDs, current read and wr
 The CLAP signal switch fixture explicitly maps its known native values 0 and 1 to JSON Booleans. A two-value range alone carries no semantic claim. [Boolean replay](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
 
 The adapter maps stable choice IDs to native values. Display names and presentation order are independent. [Choice replay](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-clap-choice)
+
+<a id="block-scoped-automation-proposal-reference"></a>
+
+## Block-scoped automation proposal reference
+
+`automate-typed-plugin-parameter` · `plugin-parameter` · `blockId` · `points[{frameOffset, value}]`
+
+The host binds the ID to one render block and its clock and scope. Offsets are sample-frame integers starting at zero, strictly increasing and less than the block length. A point remains active until the next point or the end of the block. The host checks read and automate privileges, current value, revisions and block identity, and rechecks before confirmed dispatch. [Reference test](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
