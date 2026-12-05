@@ -155,6 +155,8 @@ La prueba AUv3 también simula la pérdida de la respuesta de SQLite después de
 
 Con las dependencias opcionales de MCP, ejecute python examples/sdk/tools-editing/check_saved_au_mcp.py AU_PARAMETER_TREE_PROBE para probar el host AUv3 con guardado desde otro proceso. El cliente cancela las respuestas de Aplicar y Deshacer tras confirmar la escritura, y recupera los recibos y reintenta en la misma conexión.
 
+La prueba MCP de AUv3 revoca el acceso a la instancia editada y comprueba que la otra sigue visible. Un servidor nuevo abre el mismo punto guardado de SQLite con un ID de proyecto activo nuevo. La conexión nueva carece de los recibos y del Deshacer anteriores, y la propuesta anterior apunta a un proyecto cerrado.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

@@ -155,6 +155,8 @@ AUv3 保存测试还模拟另一条连接已读到已提交修订和回执后 SQ
 
 安装可选的 MCP 依赖后，运行 python examples/sdk/tools-editing/check_saved_au_mcp.py AU_PARAMETER_TREE_PROBE，从另一个进程验证 AUv3 保存宿主。MCP 客户端在提交后取消应用与撤销的响应，并在同一连接中读取回执和重试。
 
+AUv3 的 MCP 测试撤销对已编辑实例的访问权限，并确认另一实例仍可见。新服务器使用新的活动项目 ID 打开相同的 SQLite 检查点。新连接无法读取旧回执或执行旧撤销，旧提案也会因指向已关闭的项目而被拒绝。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知

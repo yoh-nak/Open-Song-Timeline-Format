@@ -2,7 +2,7 @@
 
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import closing
+from contextlib import asynccontextmanager, closing, nullcontext
 import json
 from pathlib import Path
 import sys
@@ -22,13 +22,18 @@ from plugin_parameter_host import ReferenceParameterClient
 from saved_parameter_backend import open_saved_plugin_session
 
 
-async def serve(probe, directory):
+async def serve(probe, directory, *, reopen=False):
     with running_instances(probe) as natives, closing(_store(directory / "project.sqlite")) as store:
         states = tuple(NativeState(native.format, native.plugin_id, native.capture_state())
                        for native in natives.values())
-        source = build_package(states, bindings=tuple(BINDINGS.values()))
-        original = ByteSequence.capture(source, LIMITS.max_archive_bytes)
-        assert store.replace(PROJECT, None, original, "seed").revision == "1"
+        if reopen:
+            checkpoint = store.read(PROJECT)
+            assert checkpoint is not None and checkpoint.revision == "3"
+            source = checkpoint.bytes.copy_bytes()
+        else:
+            source = build_package(states, bindings=tuple(BINDINGS.values()))
+            original = ByteSequence.capture(source, LIMITS.max_archive_bytes)
+            assert store.replace(PROJECT, None, original, "seed").revision == "1"
 
         def capture_views(_data, gains):
             actual = {key: native.render() for key, native in natives.items()}
@@ -36,9 +41,13 @@ async def serve(probe, directory):
             assert actual == expected
             return {"audio": ByteSequence.capture(json.dumps(actual).encode(), 4096)}
 
-        session, sync = open_saved_plugin_session("auv3-mcp", natives, store, capture_views,
+        project_id = "auv3-mcp-reopened" if reopen else "auv3-mcp"
+        session, sync = open_saved_plugin_session(project_id, natives, store, capture_views,
                                                  lambda _: True, lambda *_: True, bindings=BINDINGS)
-        client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: True)
+        client = ReferenceParameterClient(
+            session, lambda key: reopen or key != "mix" or not (directory / "revoke-mix").exists(),
+            lambda *_: True, lambda *_: True,
+        )
         replace = store.replace
         cancellation = None
 
@@ -64,29 +73,34 @@ async def serve(probe, directory):
                         sleep(0.01)
                 return result
 
-            with patch.object(store, "replace", pause_after_commit):
+            with nullcontext() if reopen else patch.object(store, "replace", pause_after_commit):
                 await serve_parameter_mcp(client, run_on_host=run_on_host)
-        assert sync.project_revision == 3
-        assert all(native.capture_state() == state.data for native, state in zip(natives.values(), states, strict=True))
+        assert sync.project_revision == (1 if reopen else 3)
+        states_by_device = read_bound_states(source, BINDINGS)
+        assert all(native.capture_state() == states_by_device[key].data for key, native in natives.items())
         capture_views(source, {"mix": 75, "copy": 75})
 
 
-async def exercise(process, directory):
+async def open_client(process):
     reply = await exchange(process, "initialize", {
         "protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "ostf-auv3-test", "version": "1"},
     }, 1)
     assert reply["protocolVersion"] == "2025-11-25"
     await send(process, "notifications/initialized", {})
     request = 1
-    database = directory / "project.sqlite"
 
-    async def call(name, revision=None, **arguments):
+    async def call(name, **arguments):
         nonlocal request
         request += 1
         frame = {"name": f"ostf_{name}", "arguments": arguments}
-        if revision is None:
-            result = await exchange(process, "tools/call", frame, request)
-            return result["structuredContent"]
+        result = await exchange(process, "tools/call", frame, request)
+        return result["structuredContent"]
+
+    async def cancel_after_save(directory, revision, name, **arguments):
+        nonlocal request
+        request += 1
+        frame = {"name": f"ostf_{name}", "arguments": arguments}
+        database = directory / "project.sqlite"
         await send(process, "tools/call", frame, request)
         deadline = monotonic() + 8
         while not (directory / f"saved-{revision}").exists():
@@ -97,13 +111,19 @@ async def exercise(process, directory):
         response = await receive(process)
         assert response["id"] == request and "error" in response, response
         return archive
+    return call, cancel_after_save
+
+
+async def exercise(process, directory):
+    call, cancel_after_save = await open_client(process)
+    database = directory / "project.sqlite"
 
     catalog = (await call("read_catalog", instanceId="mix"))["catalog"]
     lead, = [row for row in catalog["parameters"] if row["id"] == LEAD]
     proposal = make_typed_request({**catalog, "parameters": [lead]}, 25).decode()
     original = read_checkpoint(database, 1)
     apply = {"instanceId": "mix", "requestId": "apply-au", "proposal": proposal}
-    committed = await call("apply_change", 2, **apply)
+    committed = await cancel_after_save(directory, 2, "apply_change", **apply)
     states = read_bound_states(original, BINDINGS)
     changed = read_bound_states(committed, BINDINGS)
     assert changed["mix"] != states["mix"] and changed["copy"] == states["copy"]
@@ -112,32 +132,58 @@ async def exercise(process, directory):
     assert await call("apply_change", **apply) == applied
     assert read_checkpoint(database, 2) == committed
     undo = {"instanceId": "mix", "requestId": "undo-au", "projectRevision": 2}
-    assert await call("undo_change", 3, **undo) == original
+    assert await cancel_after_save(directory, 3, "undo_change", **undo) == original
     undone = {"status": "applied", "revision": 3, "value": 75}
     assert await call("read_change_receipt", instanceId="mix", requestId="undo-au") == undone
     assert await call("undo_change", **undo) == undone
+
+    (directory / "revoke-mix").touch()
+    for request_id in ("apply-au", "undo-au"):
+        assert await call("read_change_receipt", instanceId="mix", requestId=request_id) == {"status": "denied"}
+    assert await call("apply_change", **apply) == {"status": "denied"}
+    assert await call("undo_change", **undo) == {"status": "denied"}
+    assert await call("read_catalog", instanceId="mix") == {"catalog": None}
+    other = (await call("read_catalog", instanceId="copy"))["catalog"]
+    assert other["projectRevision"] == 3 and any(row["id"] == LEAD and row["value"] == 75 for row in other["parameters"])
     assert read_checkpoint(database, 3) == original
+    return original, apply, undo
+
+
+@asynccontextmanager
+async def running_server(probe, root, mode):
+    process = await asyncio.create_subprocess_exec(sys.executable, str(Path(__file__).resolve()),
+                                                   mode, str(probe), root,
+                                                   stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE)
+    try:
+        yield process
+        process.stdin.close()
+        assert await asyncio.wait_for(process.wait(), timeout=10) == 0
+    finally:
+        if process.returncode is None:
+            process.kill()
+            await process.wait()
 
 
 async def check(probe):
     with TemporaryDirectory(prefix="ostf-auv3-mcp-") as root:
-        process = await asyncio.create_subprocess_exec(sys.executable, str(Path(__file__).resolve()),
-                                                       "--server", str(probe), root,
-                                                       stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE)
-        try:
-            await exercise(process, Path(root))
-            process.stdin.close()
-            assert await asyncio.wait_for(process.wait(), timeout=10) == 0
-        finally:
-            if process.returncode is None:
-                process.kill()
-                await process.wait()
+        async with running_server(probe, root, "--server") as process:
+            original, apply, undo = await exercise(process, Path(root))
+        async with running_server(probe, root, "--reopen") as process:
+            call, _ = await open_client(process)
+            catalog = (await call("read_catalog", instanceId="mix"))["catalog"]
+            assert catalog["projectId"] == "auv3-mcp-reopened"
+            for request_id in ("apply-au", "undo-au"):
+                assert await call("read_change_receipt", instanceId="mix", requestId=request_id) == {"status": "not-found"}
+            assert await call("apply_change", **apply) == {"status": "wrong-target"}
+            assert await call("undo_change", **{**undo, "projectRevision": catalog["projectRevision"]}) == {"status": "no-undo"}
+        assert read_checkpoint(Path(root) / "project.sqlite", 3) == original
     print("AUv3 MCP stdio: recovered committed Apply and Undo after cancelling both responses; exact OSTFP and PCM verified.")
+    print("AUv3 MCP stdio: revoked device denied prior receipts; a fresh process exposed no prior receipts or Undo.")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 4 and sys.argv[1] == "--server":
-        asyncio.run(serve(Path(sys.argv[2]), Path(sys.argv[3])))
+    if len(sys.argv) == 4 and sys.argv[1] in {"--server", "--reopen"}:
+        asyncio.run(serve(Path(sys.argv[2]), Path(sys.argv[3]), reopen=sys.argv[1] == "--reopen"))
     elif len(sys.argv) == 2:
         asyncio.run(check(Path(sys.argv[1]).resolve(strict=True)))
     else:

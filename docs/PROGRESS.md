@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## AUv3のMCP確定結果を接続権限で制限する
+
+developのdb4f38a1から、対象AUへのアクセス権を取り消した接続と、同じSQLiteから開き直したMCP接続を試験する。Windowsの模擬試験では、権限を取り消した対象の確定結果とカタログは取得できず、別のAUは引き続き照会できた。開き直したホストには新しいプロジェクトIDを割り当て、過去の確定結果、提案、Undoが引き継がれないことを確認した。保存済みOSTFPは同一。macOSでは実ユニットも検証する。 [AUの再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## 外部MCPクライアントからAUv3の確定結果を読み直す
 
 developのc490654cをmacOSのジョブ145810443670で検証した。別プロセスのMCPクライアントがSQLiteの改訂2と3を確認してからApplyとUndoの応答を中断し、同じ接続でそれぞれの確定結果を取得した。同じ要求IDを再送しても改訂は進まず、もう片方のAU状態は変わらなかった。Undoで元のOSTFPとPCMが戻り、Windowsの模擬試験も通過した。次はアクセス権を取り消した場合と、新しい接続から過去の確定結果を求めた場合を検証する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47563661073/job/145810443670)

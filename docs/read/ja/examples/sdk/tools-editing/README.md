@@ -155,6 +155,8 @@ AUv3の保存試験では、別の接続で確定した改訂と保存記録を�
 
 任意のMCP依存関係を入れた環境で python examples/sdk/tools-editing/check_saved_au_mcp.py AU_PARAMETER_TREE_PROBE を実行すると、別プロセスからAUv3の保存ホストを検証できます。MCPクライアントは確定後にApplyとUndoの応答を中断し、同じ接続で確定結果を読んで要求を再送します。
 
+AUv3のMCP試験では、編集したインスタンスへのアクセスを取り消し、もう片方は引き続き照会できることを確認します。新しいサーバーは同じSQLiteの保存内容を新しいプロジェクトIDで開きます。新しい接続に以前の確定結果とUndoは引き継がれず、以前の提案は対象プロジェクトが異なるため拒否されます。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する

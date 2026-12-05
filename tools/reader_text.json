@@ -9574,5 +9574,11 @@
     "ja": "任意のMCP依存関係を入れた環境で python examples/sdk/tools-editing/check_saved_au_mcp.py AU_PARAMETER_TREE_PROBE を実行すると、別プロセスからAUv3の保存ホストを検証できます。MCPクライアントは確定後にApplyとUndoの応答を中断し、同じ接続で確定結果を読んで要求を再送します。",
     "es": "Con las dependencias opcionales de MCP, ejecute python examples/sdk/tools-editing/check_saved_au_mcp.py AU_PARAMETER_TREE_PROBE para probar el host AUv3 con guardado desde otro proceso. El cliente cancela las respuestas de Aplicar y Deshacer tras confirmar la escritura, y recupera los recibos y reintenta en la misma conexión.",
     "zh": "安装可选的 MCP 依赖后，运行 python examples/sdk/tools-editing/check_saved_au_mcp.py AU_PARAMETER_TREE_PROBE，从另一个进程验证 AUv3 保存宿主。MCP 客户端在提交后取消应用与撤销的响应，并在同一连接中读取回执和重试。"
+  },
+  "The AUv3 MCP replay revokes access to the edited instance and checks that the other instance stays visible. A new server opens the same SQLite checkpoint under a new live project ID. Old receipts are absent from the fresh connection, the old proposal targets a closed project, and the prior Undo stays with the original connection.": {
+    "en": "The AUv3 MCP replay revokes access to the edited instance and checks that the other instance stays visible. A new server opens the same SQLite checkpoint under a new live project ID. Old receipts are absent from the fresh connection, the old proposal targets a closed project, and the prior Undo stays with the original connection.",
+    "ja": "AUv3のMCP試験では、編集したインスタンスへのアクセスを取り消し、もう片方は引き続き照会できることを確認します。新しいサーバーは同じSQLiteの保存内容を新しいプロジェクトIDで開きます。新しい接続に以前の確定結果とUndoは引き継がれず、以前の提案は対象プロジェクトが異なるため拒否されます。",
+    "es": "La prueba MCP de AUv3 revoca el acceso a la instancia editada y comprueba que la otra sigue visible. Un servidor nuevo abre el mismo punto guardado de SQLite con un ID de proyecto activo nuevo. La conexión nueva carece de los recibos y del Deshacer anteriores, y la propuesta anterior apunta a un proyecto cerrado.",
+    "zh": "AUv3 的 MCP 测试撤销对已编辑实例的访问权限，并确认另一实例仍可见。新服务器使用新的活动项目 ID 打开相同的 SQLite 检查点。新连接无法读取旧回执或执行旧撤销，旧提案也会因指向已关闭的项目而被拒绝。"
   }
 }

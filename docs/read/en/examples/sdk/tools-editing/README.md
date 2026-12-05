@@ -151,6 +151,8 @@ The AUv3 checkpoint test also simulates a lost return from SQLite after another 
 
 Run python examples/sdk/tools-editing/check_saved_au_mcp.py AU_PARAMETER_TREE_PROBE with the optional MCP dependencies to check the saved AUv3 host from another process. Its MCP client cancels Apply and Undo replies after commit, then reads and replays both receipts on the same connection.
 
+The AUv3 MCP replay revokes access to the edited instance and checks that the other instance stays visible. A new server opens the same SQLite checkpoint under a new live project ID. Old receipts are absent from the fresh connection, the old proposal targets a closed project, and the prior Undo stays with the original connection.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 
