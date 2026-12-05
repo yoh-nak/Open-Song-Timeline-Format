@@ -554,6 +554,8 @@ A consuming host can supply a control-thread runner for the MCP reference. Windo
 
 The Windows saved MCP replay exercises this runner with the OSTFP checkpoint backend. Cancellation observed before the conditional save restores staged native changes, and cancellation after commit preserves a recoverable Apply result. Both SQLite journal modes reopen the same native state and support exact-archive Undo. [Saved MCP replay](read/en/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
 
+The local and MCP clients can also attach an operation ID and expected project revision to Undo. After a cancelled response on a committed Undo, receipt lookup and an identical retry recover the prior result while leaving a later saved edit intact. This result is scoped to the originating live connection. [Undo receipt replay](read/en/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 The original reader stays open across a second committed title edit. A fresh SDK connection verifies both receipts with their exact identities and reads the latest OSTFP. It rejects each receipt lookup with the other package's identity.
 
 In the separate WAL Undo case, each reopened host restores its title and note views and saves an OSTFP byte-identical to the earlier checkpoint. The first Save and the saved Undo have separate operation IDs and storage revisions. A conditional write against the earlier storage revision conflicts even when its original OSTFP bytes match the current file.

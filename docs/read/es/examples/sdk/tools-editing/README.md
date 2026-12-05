@@ -117,6 +117,8 @@ Una integración con un DAW puede pasar `run_on_host(operation, is_cancelled)` a
 
 Ejecuta `python examples/sdk/tools-editing/check_parameter_mcp_saved.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` para probar también los puntos de guardado de OSTFP desde el mismo hilo de control. Se comprueban el diario de reversión y WAL de SQLite. Cancelar después de preparar un cambio y antes de guardarlo restaura el estado nativo provisional y conserva el archivo anterior. Si se cancela después del guardado confirmado, el archivo se conserva y el resultado se puede consultar en la misma conexión MCP. Ambos módulos vuelven a abrirse al 25 % y los bytes del Score y del WAV permanecen intactos. Cancelar una reversión preparada conserva la edición guardada. Una reversión confirmada restaura el archivo exacto anterior a esa edición.
 
+Para recuperar una respuesta de Undo, envía `instanceId`, `requestId` y `projectRevision` juntos en `undo-change`. Usa la revisión de la edición que quieres deshacer. Tras confirmar Undo, consulta `read-change-receipt` con su ID en la misma conexión. Reintentar con el mismo ID y revisión recupera el resultado original aunque ya se haya guardado otra edición. Reutilizar el ID con otra revisión o para Apply devuelve `request-id-conflict`. Si el Undo interrumpido no llegó a guardarse, no hay recibo. Las peticiones con solo `instanceId` conservan la reversión inmediata.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

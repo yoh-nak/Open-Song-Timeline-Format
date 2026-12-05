@@ -80,9 +80,11 @@ try {
     const changed = await catalogFor(instanceId);
     assert.equal(changed.projectRevision, receipt.revision);
     assert.equal(changed.parameters.find(({ id }) => id === parameter.id).value, 25);
-    assert.deepEqual(await exchange("undo-change", { instanceId }), {
-      status: "applied", revision: receipt.revision + 1, value: parameter.value,
-    });
+    const undo = { instanceId, requestId: "undo-gain", projectRevision: receipt.revision };
+    const undone = { status: "applied", revision: receipt.revision + 1, value: parameter.value };
+    assert.deepEqual(await exchange("undo-change", undo), undone);
+    assert.deepEqual(await exchange("read-change-receipt", { instanceId, requestId: undo.requestId }), undone);
+    assert.deepEqual(await exchange("undo-change", undo), undone);
     assert.deepEqual(await exchange("read-change-receipt", receiptRequest), receipt);
   }
 } finally {

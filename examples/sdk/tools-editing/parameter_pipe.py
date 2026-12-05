@@ -2,7 +2,7 @@
 
 import json
 
-from ostf_sdk import SdkError
+from ostf_sdk import MAX_SAFE_INTEGER, SdkError
 
 from plugin_parameter_host import TARGET, TYPED_OPERATION
 
@@ -17,6 +17,7 @@ FIELDS = {
     "read-change-receipt": {"instanceId", "requestId"},
     "undo-change": {"instanceId"},
 }
+UNDO_RECEIPT_FIELDS = {"requestId", "projectRevision"}
 
 
 def describe_parameter_pipe():
@@ -27,13 +28,15 @@ def describe_parameter_pipe():
             properties[field] = {"type": "string", "minLength": 1}
         if "proposal" in properties:
             properties["proposal"]["contentMediaType"] = "application/json"
+        schema = {"type": "object", "properties": properties, "required": list(properties), "additionalProperties": False}
+        if method == "undo-change":
+            properties["requestId"] = {"type": "string", "minLength": 1}
+            properties["projectRevision"] = {"type": "integer", "minimum": 1, "maximum": MAX_SAFE_INTEGER}
+            schema["dependentRequired"] = {"requestId": ["projectRevision"], "projectRevision": ["requestId"]}
         methods.append({
             "name": method,
             "hostConfirmation": method in {"apply-change", "undo-change"},
-            "inputSchema": {
-                "type": "object", "properties": properties,
-                "required": list(properties), "additionalProperties": False,
-            },
+            "inputSchema": schema,
         })
     return {
         "protocol": "ostf-tools-parameter-pipe", "revision": 1, "maxFrameBytes": MAX_FRAME_BYTES,
@@ -61,7 +64,14 @@ def _decode(frame):
     if not isinstance(request, dict) or not isinstance(request.get("method"), str):
         raise ValueError("Invalid request")
     fields = FIELDS.get(request["method"])
-    if fields is None or request.keys() != fields | {"method"}:
+    if request["method"] == "undo-change" and request.keys() & UNDO_RECEIPT_FIELDS:
+        revision = request.get("projectRevision")
+        if type(revision) is not int or not 0 < revision <= MAX_SAFE_INTEGER:
+            raise ValueError("Invalid Undo revision")
+        fields = fields | {"requestId"}
+        if request.keys() != fields | {"method", "projectRevision"}:
+            raise ValueError("Invalid Undo fields")
+    elif fields is None or request.keys() != fields | {"method"}:
         raise ValueError("Invalid request fields")
     if any(not isinstance(request[key], str) or not request[key] for key in fields):
         raise ValueError("All arguments must be nonempty strings")
@@ -82,7 +92,8 @@ def _dispatch(client, request, before_write):
     if method == "read-change-receipt":
         return client.read_change_receipt(instance, request["requestId"])
     if method == "undo-change":
-        return client.undo_change(instance, before_write=before_write)
+        return client.undo_change(instance, request_id=request.get("requestId"),
+                                  expected_revision=request.get("projectRevision"), before_write=before_write)
     proposal = request["proposal"].encode("utf-8")
     if method == "preview-change":
         return client.preview_change(instance, proposal)

@@ -75,17 +75,25 @@ async def serve_fixture(directory, journal, paths):
                 if key == PROJECT and expected == "2":
                     assert result.state == "saved" and result.revision == "3"
                     pause_for_cancel("after-save")
+                if key == PROJECT and expected == "3":
+                    assert operation.startswith("undo:") and result.state == "saved" and result.revision == "4"
+                    pause_for_cancel("after-undo")
                 return result
 
             store.replace = observe_save
             session, _sync = open_saved_plugin_session("mix", backends, store, capture_views,
                                                        lambda _: True, lambda *_: True)
-            client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: True)
+            def allows_parameter(key, access, _parameter):
+                return key != "bass" or access == "read" or not (directory / "revoke-bass").exists()
+
+            client = ReferenceParameterClient(session, lambda _: True, allows_parameter, lambda *_: True)
 
             def verify():
-                assert store.read(PROJECT).revision == "4"
-                assert vst.applications == [25, 25] and clap.applications == [25, 100, 100]
-                assert client.list_instances() == []
+                assert store.read(PROJECT).revision == "5"
+                assert vst.applications == [25, 25] and clap.applications == [25, 100, 100, 50]
+                assert client.list_instances() == [] and client.read_change_receipt("bass", "undo-bass") == {
+                    "status": "denied",
+                }
 
             return client, verify
 
@@ -163,13 +171,33 @@ async def check_client(process, directory, paths):
     check_reopen(paths[:2], vst, 25, clap.data)
     check_reopen(paths[2:], clap, 25, vst.data, clap=True)
 
-    await interrupt("before-undo", "undo_change", instanceId="bass")
+    undo_lookup = {"instanceId": "bass", "requestId": "undo-bass"}
+    undo = {**undo_lookup, "projectRevision": 3}
+    await interrupt("before-undo", "undo_change", **undo)
     assert await call("read_change_receipt", **bass) == receipt
+    assert await call("read_change_receipt", **undo_lookup) == {"status": "not-found"}
     assert (await call("read_catalog", instanceId="bass"))["catalog"]["parameters"][0]["value"] == 25
     assert saved_archive(directory, 3) == saved
-    assert await call("undo_change", instanceId="bass") == {"status": "applied", "revision": 4, "value": 100}
+    await interrupt("after-undo", "undo_change", **undo)
+    undone = {"status": "applied", "revision": 4, "value": 100}
+    assert await call("read_change_receipt", **undo_lookup) == undone
     assert await call("read_change_receipt", **bass) == receipt and saved_archive(directory, 4) == vocal_saved
-    return original, vocal_saved, saved
+
+    fresh_catalog = (await call("read_catalog", instanceId="bass"))["catalog"]
+    assert await call("apply_change", instanceId="bass", requestId="new-bass",
+                      proposal=make_typed_request(fresh_catalog, 50).decode()) == {
+        "status": "applied", "revision": 5, "value": 50,
+    }
+    later = saved_archive(directory, 5)
+    assert await call("undo_change", **undo) == undone
+    assert await call("undo_change", **{**undo, "projectRevision": 5}) == {"status": "request-id-conflict"}
+    assert await call("undo_change", instanceId="bass", requestId="fresh-undo", projectRevision=3) == {"status": "stale"}
+    assert await call("apply_change", **undo_lookup, proposal=proposal) == {"status": "request-id-conflict"}
+    assert saved_archive(directory, 5) == later
+    (directory / "revoke-bass").touch()
+    assert await call("read_change_receipt", **undo_lookup) == {"status": "denied"}
+    assert await call("undo_change", **undo) == {"status": "denied"}
+    return original, vocal_saved, saved, later
 
 
 async def check(paths):
@@ -194,7 +222,7 @@ async def check(paths):
                 rollback_archives = archives
             else:
                 assert archives == rollback_archives, "journal modes produced different OSTFP bytes"
-            print(f"{journal}: cancelled staging rolled back, committed Apply recovered, and Undo restored exact OSTFP bytes.")
+            print(f"{journal}: recovered committed Apply and Undo, restored exact OSTFP bytes, and preserved a later edit.")
 
 
 if __name__ == "__main__":

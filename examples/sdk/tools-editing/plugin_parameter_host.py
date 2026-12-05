@@ -25,6 +25,10 @@ def _revision(value):
     return _number(value) and 0 < value <= MAX_SAFE_INTEGER and int(value) == value
 
 
+def _undo_source(revision):
+    return ("undo", revision) if type(revision) is int and 0 < revision <= MAX_SAFE_INTEGER else None
+
+
 class _ProjectState:
     def __init__(self):
         self.revision = 1
@@ -270,7 +274,7 @@ class ReferenceParameterHost:
                 self._undo = None
             return result
 
-    def undo(self, confirmed=False, *, caller_scope=None, before_write=None):
+    def undo(self, confirmed=False, *, caller_scope=None, before_write=None, receipt_key=None):
         with self._lock:
             scope = self._typed_scope(caller_scope)
             if scope is None:
@@ -283,6 +287,9 @@ class ReferenceParameterHost:
             result = self._write(edit, confirmed, scope[0], undo=True, before_write=before_write)
             if result["status"] == "applied":
                 self._undo = None
+                if receipt_key is not None:
+                    request_id, source = receipt_key
+                    scope[1][request_id] = (edit["parameterId"], source, result.copy())
             return result
 
 
@@ -472,16 +479,27 @@ class ReferencePluginSession:
                 return {"status": "denied"}
             return self._with_sync_status(host.typed_receipt(request_id, caller_scope=scope, source=source))
 
-    def undo(self, instance_id, *, confirmed=False, caller_scope=None, expected_revision=None, before_write=None):
+    def undo(self, instance_id, *, confirmed=False, caller_scope=None, expected_revision=None, before_write=None,
+             request_id=None):
         with self._state.lock:
             host, scope = self._route(instance_id, caller_scope)
             if host is None:
                 return {"status": "denied"}
+            receipt_key = None
+            if request_id is not None and confirmed is True:
+                source = _undo_source(expected_revision)
+                if source is None:
+                    return {"status": "invalid-revision"}
+                prior = host.typed_receipt(request_id, caller_scope=scope, source=source)
+                if prior["status"] != "not-found":
+                    return self._with_sync_status(prior)
+                receipt_key = (request_id, source)
             if expected_revision is not None and expected_revision != self._state.revision:
                 return {"status": "stale"}
             if confirmed is True and (blocked := self._pending_edit()) is not None:
                 return blocked
-            return self._dispatch(lambda: host.undo(confirmed, caller_scope=scope, before_write=before_write))
+            return self._dispatch(lambda: host.undo(confirmed, caller_scope=scope, before_write=before_write,
+                                                    receipt_key=receipt_key))
 
 
 class ReferenceParameterClient:
@@ -523,15 +541,24 @@ class ReferenceParameterClient:
         return self._session.propose(instance_id, source, confirmed=True, request_id=request_id,
                                      caller_scope=self._scope, before_write=before_write)
 
-    def undo_change(self, instance_id, *, before_write=None):
+    def undo_change(self, instance_id, *, request_id=None, expected_revision=None, before_write=None):
+        if request_id is not None:
+            source = _undo_source(expected_revision)
+            if source is None:
+                return {"status": "invalid-revision"}
+            prior = self._session.read_receipt(instance_id, request_id, caller_scope=self._scope, source=source)
+            if prior["status"] != "not-found":
+                return prior
         catalog = self.read_catalog(instance_id)
         if catalog is None:
             return {"status": "denied"}
         revision = catalog["projectRevision"]
+        if expected_revision is not None and expected_revision != revision:
+            return {"status": "stale"}
         preview = self._session.undo(instance_id, caller_scope=self._scope, expected_revision=revision)
         if preview["status"] != "checked":
             return preview
         if self._confirm("undo", instance_id, preview) is not True:
             return {"status": "confirmation-declined"}
         return self._session.undo(instance_id, confirmed=True, caller_scope=self._scope, expected_revision=revision,
-                                  before_write=before_write)
+                                  before_write=before_write, request_id=request_id)

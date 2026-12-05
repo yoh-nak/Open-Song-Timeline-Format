@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 返信を失ったUndoの確定結果を照会する
+
+developのbded839dから、Undoへ任意の `requestId` と確認対象の `projectRevision` を渡し、確定結果を元の接続から照会できるようにした。WindowsのVST3・CLAPとSQLiteの両ジャーナル方式で、保存前に取り消したUndoには結果がなく、保存確定後の応答を取り消してもUndoの結果が取得できることを確認した。編集直前のOSTFPを完全に復元し、後続のCLAP編集後に古いUndoを再送しても、新しい保存と音は保持された。改訂の変更やApplyへのID再利用は競合となり、権限が失効した接続からの照会は拒否した。標準MCP、Python・Node.jsのパイプと制御スレッドの回帰試験が通過した。次はmacOSのAUで同じ共通操作を照合できる環境を確認する。正式リリースは保留。 [Undo結果の照会手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## MCPからOSTFPに保存し、取り消しとUndoを照合する
 
 developのa1f44a88から、MCPでの取り消しを保存アダプターにも伝え、ネイティブ側で変更を準備した後でもSQLiteの保存を開始する前なら元に戻せるようにした。WindowsのVST3・CLAPで、保存開始前のApplyとUndoの取り消し、確定後のApply結果の照会、両形式の25%への再読込とUndoでのアーカイブ完全復元を照合した。スコアとWAVは元と一致し、同じ入力からロールバックジャーナルとWALで同じOSTFPを生成した。既存の保存・同期とMCP制御スレッドの試験も通過した。次はUndoの確定後に応答を失った場合の照会を実装する。独立DAW、ネットワーク、AU、AAXは未検証。正式リリースは保留。 [MCPと保存の再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
