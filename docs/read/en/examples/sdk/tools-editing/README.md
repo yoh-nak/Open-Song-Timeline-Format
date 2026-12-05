@@ -540,6 +540,7 @@ python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/p
 
 The loader opens the built module and calls the common proposal interface. For every operation and file format, the comparison checks a successful edit, a stale revision before commit, a conflicting edit before Undo, a decline and an unavailable host feature. The Python host reopens the SQLite database after commit and Undo. The checker verifies the stored revision and confirms that an unrelated project is preserved. The JavaScript host uses file replacement.
 
+<a id="verify-the-native-project-sync-binding"></a>
 ## Verify the native Project Sync binding
 
 After building the Windows fixture above, compile and run the synchronization test. It loads two component instances of the same module and checks the views after attach, commit, Undo and detach.
@@ -548,6 +549,37 @@ After building the Windows fixture above, compile and run the synchronization te
 clang++ -std=c++17 -O2 -static -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_project_sync_vst3.cpp -o artifacts/tools-vst3-profile/project-sync-abi.exe
 & ./artifacts/tools-vst3-profile/project-sync-abi.exe artifacts/tools-vst3-profile/editing-profile.vst3
 ```
+
+After the build above, run the standalone OSTF case and then the audio-bearing OSTFP case with the Python comparison.
+
+```powershell
+node examples/sdk/tools-editing/project-sync-saved.mjs artifacts/tools-vst3-profile/project-sync-abi.exe artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3
+node examples/sdk/tools-editing/project-sync-saved.mjs artifacts/tools-vst3-profile/project-sync-abi.exe artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --ostfp python
+```
+
+Run `project-sync-saved.mjs` as shown in the specification to drive the VST3 comparison with saved OSTF or OSTFP data. In the audio-bearing case two Tool instances read the title and selected notes after reload. The second Tool then switches to sections and the host drops a queued notice from the old attachment. The title Tool keeps its subscription. [Commands and expected results](../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
+
+The native example uses one [reference notice router](../../../../../../sdk/cpp/tests/tools_project_sync_reference_host.hpp) per Tool. Stamp the notice when it is queued, then deliver it on the host's control path. The host owns source grants and explicitly detaches the Tool before releasing it. A third fixture Tool on a separate OSTFP helps verify that mixed notices cannot cross projects and that each Tool captures its latest revision once. [Lifecycle diagram](../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
+The audio-bearing run obtains identical scale proposals from one VST3 instance under retired, read-only and writable attachments at revision 1. The host rejects the first two by grant. A separate title edit advances the revision, so the pending writable proposal also fails. The host sends a fresh VST3 request from the current score and saves the new reply with the title intact. With a Python executable, both references process the same VST3 replies in separate SQLite files and compare all saved members and both byte-exact Undo checkpoints. [Proposal sequence](../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+
+The pending revision-1 proposal still fails after the exact original bytes are restored. Redo restores the title-only checkpoint and then the title and scale checkpoint. Each Save produces exactly the bytes previously saved for that checkpoint.
+
+The same command starts `project-sync-writer.mjs` in an independent process. It saves a new title while the session holds an unsaved Redo. Save and retry report a conflict and preserve both the new stored package and the local title and harmony views.
+
+The session then explicitly discards the reviewed local revision and adopts the stored package and its storage token. A fresh VST3 request restores the scale while keeping the external title. Save after Undo restores the exact external ZIP.
+
+The same run replays the JavaScript host's recorded views and notices through two native Tool instances. Supply Python to record its independent run, compare the notices and views at each recorded stage across SDKs and replay its views separately. The probe verifies each view and capture count.
+
+The probe also delivers the scale-edit notice before the queued reload notice. Duplicate and delayed notices do not cause a second capture after the Tools refresh to the scale edit.
+
+The probe pauses the harmony source at the reload revision while the title source advances. One replay lets harmony catch up without another notice. Another revokes the pending attachment and checks that retired notices are dropped before and after connecting the Tool to the sections view recorded from a new SDK subscription at the same revision. The newly attached Tool then reads the sections view at Undo.
+
+The recovery run also holds a native scale proposal while replacing its edit grant with a read-only sections grant. Submitting it through either grant fails before an edit handler runs. A separate authorized request can save the same change.
+
+After Undo restores the external checkpoint, the host attempts a change to an unknown read scope. The request fails and the original grant can still apply its pending native proposal. The sample checks one application, replay rejection and exact recovery after Undo.
+
+The probe keeps the native attachments during the rejected switch and checks that the next edit and Undo each trigger one read of the authorized view.
 
 ## Run a third-party host adapter
 

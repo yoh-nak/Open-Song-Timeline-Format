@@ -520,6 +520,13 @@ clang++ -std=c++17 -O2 -static -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests
 & ./artifacts/tools-vst3-profile/project-sync-abi.exe artifacts/tools-vst3-profile/editing-profile.vst3
 ```
 
+After the build above, run the standalone OSTF case and then the audio-bearing OSTFP case with the Python comparison.
+
+```powershell
+node examples/sdk/tools-editing/project-sync-saved.mjs artifacts/tools-vst3-profile/project-sync-abi.exe artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3
+node examples/sdk/tools-editing/project-sync-saved.mjs artifacts/tools-vst3-profile/project-sync-abi.exe artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --ostfp python
+```
+
 Run `project-sync-saved.mjs` as shown in the specification to drive the VST3 comparison with saved OSTF or OSTFP data. In the audio-bearing case two Tool instances read the title and selected notes after reload. The second Tool then switches to sections and the host drops a queued notice from the old attachment. The title Tool keeps its subscription. [Commands and expected results](../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
 
 The native example uses one [reference notice router](../../../sdk/cpp/tests/tools_project_sync_reference_host.hpp) per Tool. Stamp the notice when it is queued, then deliver it on the host's control path. The host owns source grants and explicitly detaches the Tool before releasing it. A third fixture Tool on a separate OSTFP helps verify that mixed notices cannot cross projects and that each Tool captures its latest revision once. [Lifecycle diagram](../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
@@ -532,7 +539,7 @@ The same command starts `project-sync-writer.mjs` in an independent process. It 
 
 The session then explicitly discards the reviewed local revision and adopts the stored package and its storage token. A fresh VST3 request restores the scale while keeping the external title. Save after Undo restores the exact external ZIP.
 
-The same run replays the JavaScript host's recorded views and notices through two native Tool instances. Supply Python to record its independent run, compare all forty-four stages across SDKs and replay its views separately. The probe verifies each view and capture count.
+The same run replays the JavaScript host's recorded views and notices through two native Tool instances. Supply Python to record its independent run, compare the notices and views at each recorded stage across SDKs and replay its views separately. The probe verifies each view and capture count.
 
 The probe also delivers the scale-edit notice before the queued reload notice. Duplicate and delayed notices do not cause a second capture after the Tools refresh to the scale edit.
 

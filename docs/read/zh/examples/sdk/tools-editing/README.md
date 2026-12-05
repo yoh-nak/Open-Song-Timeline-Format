@@ -558,14 +558,45 @@ python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/p
 加载器打开构建后的模块并调用通用提案接口。比较会针对每项操作和每种文件格式检查编辑成功、提交前修订过期、Undo 前发生竞争编辑、Tool 拒绝以及宿主功能不可用。Python 宿主在提交和 Undo 后重新打开 SQLite 数据库。检查程序核对已保存修订，并确认无关工程得到保留。JavaScript 宿主使用文件替换。
 
 <a id="verify-the-native-project-sync-binding"></a>
-## 检查本地项目同步强制性
+## 验证原生 VST3 的 Project Sync 绑定
 
-建造 Windows 固定器后,编写并运行同步测试。它充电了两个组件的同一模块,并检查了插入,承诺, Undo 和分开后的视图。
+构建上面的 Windows 测试模块后，编译并运行同步测试。测试加载同一个 VST3 模块的两个组件实例，检查连接、提交、Undo 和断开后的视图。
 
 ```powershell
 clang++ -std=c++17 -O2 -static -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_project_sync_vst3.cpp -o artifacts/tools-vst3-profile/project-sync-abi.exe
 & ./artifacts/tools-vst3-profile/project-sync-abi.exe artifacts/tools-vst3-profile/editing-profile.vst3
 ```
+
+完成上面的构建后，先运行独立 OSTF 用例，再运行带音频的 OSTFP 用例并与 Python 比较。
+
+```powershell
+node examples/sdk/tools-editing/project-sync-saved.mjs artifacts/tools-vst3-profile/project-sync-abi.exe artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3
+node examples/sdk/tools-editing/project-sync-saved.mjs artifacts/tools-vst3-profile/project-sync-abi.exe artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --ostfp python
+```
+
+按照规范运行 `project-sync-saved.mjs`，使用已保存的 OSTF 或 OSTFP 数据进行 VST3 对照测试。在带音频的用例中，重载后两个 Tool 分别读取标题和选中的音符。第二个 Tool 改为订阅段落时，宿主丢弃旧连接中等待投递的通知。读取标题的 Tool 保留原订阅。 [命令与预期结果](../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
+
+原生示例为每个 Tool 使用一个[参考通知路由器](../../../../../../sdk/cpp/tests/tools_project_sync_reference_host.hpp)。通知入队时标记所属连接，再经宿主的控制路径投递。宿主管理数据源授权，并在释放 Tool 前显式断开连接。用另一个 OSTFP 中的第三个测试 Tool 验证混合通知不会跨越工程，每个 Tool 只读取一次自己的最新修订。 [生命周期图](../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
+带音频的流程让同一个 VST3 实例在修订 1 下通过已停用、只读和可写三种连接生成相同的音阶提案。宿主因权限问题拒绝前两项。另一项标题编辑推进修订后，待处理的可写提案也会过期。宿主基于当前 Score 重新请求提案，并在保存中保留已修改的标题。提供 Python 可执行文件时，两个参考宿主用独立的 SQLite 文件处理相同的 VST3 响应，并比对所有已保存成员以及 Undo 恢复的两个检查点的精确字节。 [提案序列](../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+
+即使逐字节恢复原始文件，修订 1 的待处理提案也会被拒绝。Redo 先恢复仅修改标题的检查点，再恢复同时修改标题和音阶的检查点。每次保存都与该检查点此前保存的字节一致。
+
+同一命令在独立进程中启动 `project-sync-writer.mjs`。该进程保存新标题时，原会话仍有未保存的 Redo。保存和重试均报告冲突，并保留新的已存包以及本地的标题与和声视图。
+
+随后会话显式丢弃已审阅的本地修订，采用已存包及其存储令牌。新的 VST3 请求在保留外部标题的同时恢复音阶。Undo 后保存的 ZIP 与外部保存的 ZIP 逐字节一致。
+
+同一测试使用两个原生 VST3 Tool 重放 JavaScript 宿主记录的视图与通知。提供 Python 时，还会记录其独立运行，比较两套 SDK 在记录的每个阶段中的通知和视图，再单独重放其视图。探针核对每个视图与读取次数。
+
+探针还会先投递音阶编辑通知，再投递之前排队的重载通知。Tool 更新到音阶编辑后的视图后，重复或延迟的通知不会触发第二次读取。
+
+探针让和声数据源暂留在重载修订，同时推进标题数据源。一项重放中，和声无需额外通知即可追上新修订。另一项重放则撤销待处理的连接，并将 Tool 接入 SDK 在同一修订记录的全新段落订阅。重新连接前后的旧通知都会丢弃。Undo 时，Tool 通过新连接读取段落视图。
+
+恢复测试保留一条待处理的原生音阶提案，同时将其编辑授权替换成仅可读取段落的授权。使用任一授权提交，都会在编辑处理程序运行前失败。另一个已授权的请求可以保存同一项变更。
+
+Undo 恢复外部检查点后，宿主尝试切换到未知的读取范围。切换失败，原授权仍可应用待处理的原生提案。示例核对只应用一次、拒绝重放，以及 Undo 后精确恢复。
+
+探针在切换遭拒时保持原生连接，并验证接下来的编辑和 Undo 分别只读取一次已授权的视图。
 
 <a id="run-a-third-party-host-adapter"></a>
 ## 运行第三方主机适配器

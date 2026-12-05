@@ -77,6 +77,8 @@ Windows 参考测试在通知排队期间切换工具的订阅。宿主丢弃旧
 
 JavaScript 和 Python 宿主可在一次操作中替换有效的读取授权。旧订阅随即结束，工具用返回的授权视图初始化新客户端。 [权限切换示例](../../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
 
+<a id="read-views-from-a-saved-edit-and-undo"></a>
+
 Windows 参考测试从 VST3 获取添加音阶的提案，将编辑后的 Core 乐曲保存到 SQLite，并从已保存的数据生成同步视图。撤销后，一个工具仍读取所选音符，另一个读取恢复的和声。 [保存和撤销流程图](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
 
 在 Windows 参考测试中添加 `--ostfp`，即可测试包含 WAV 和 Production Session 的工程。保存会更新文档的 SHA-256 引用，并保留音频和路由。撤销后保存可完整恢复原始 ZIP。 [OSTFP 参考示例](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
@@ -111,6 +113,8 @@ Windows VST3 参考测试在重新加载后，将一个工具的权限从选中�
 
 重新打开已保存的 OSTFP 后，新订阅从修订 1 开始。宿主丢弃旧会话中排队的通知，读取曲名的工具保留自己的连接。
 
+<a id="route-native-notices-by-attachment"></a>
+
 原生参考宿主为每个工具单独管理通知。即使修订号相同，也会丢弃发给其他工具或旧连接的通知。 [原生通知路由](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
 
 Windows 参考测试还将第三个工具连接到另一份 OSTFP。两个项目的路由器都会拒绝对方的通知。
@@ -122,6 +126,8 @@ Windows 参考测试还将第三个工具连接到另一份 OSTFP。两个项目
 若工具在等待时断开，新连接从修订 1 读取。旧订阅延迟送达的通知和响应不会抬高新连接的最低修订。
 
 即使旧连接的修订 4 通知再次到达，工具也只读取一次新连接修订 2 的首次编辑。
+
+<a id="apply-an-edit-proposal-after-reconnecting"></a>
 
 两项原生音阶编辑提案可能具有完全相同的字节和修订号。宿主拒绝已撤销订阅的提案，并应用与新订阅绑定的提案。 [重连后的编辑提案](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
 

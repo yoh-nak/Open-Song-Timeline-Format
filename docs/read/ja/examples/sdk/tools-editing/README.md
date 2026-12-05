@@ -560,12 +560,43 @@ python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/p
 <a id="verify-the-native-project-sync-binding"></a>
 ## 実VST3のProject Syncを検証する
 
-上記のWindows用VST3をビルドしたら、同期試験をビルドして実行します。同じモジュールを2インスタンス開き、接続・編集確定・Undo・切断時のビューを確認します。
+上記のWindows用モジュールをビルドしたら、同期試験をビルドして実行します。同じVST3モジュールから2個のコンポーネントを開き、接続、編集確定、Undo、切断後のビューを確認します。
 
 ```powershell
 clang++ -std=c++17 -O2 -static -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_project_sync_vst3.cpp -o artifacts/tools-vst3-profile/project-sync-abi.exe
 & ./artifacts/tools-vst3-profile/project-sync-abi.exe artifacts/tools-vst3-profile/editing-profile.vst3
 ```
+
+上のビルド後に、まず単体OSTFの試験を実行します。次に音声付きOSTFPでPythonとの比較も実行します。
+
+```powershell
+node examples/sdk/tools-editing/project-sync-saved.mjs artifacts/tools-vst3-profile/project-sync-abi.exe artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3
+node examples/sdk/tools-editing/project-sync-saved.mjs artifacts/tools-vst3-profile/project-sync-abi.exe artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --ostfp python
+```
+
+仕様にある `project-sync-saved.mjs` を実行し、保存済みのOSTFまたはOSTFPでVST3の動作を比較します。音声付きのケースでは、再読込後に2個のToolが曲名と選択したノートを読みます。一方のToolをセクションの購読へ切り替えると、ホストは前の接続からキューに残っていた通知を破棄します。曲名を読むToolの購読は継続します。 [コマンドと確認結果](../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
+
+ネイティブの例はToolごとに1個の[参照通知ルーター](../../../../../../sdk/cpp/tests/tools_project_sync_reference_host.hpp)を使います。通知をキューに入れる時点で接続を識別できる情報を付け、ホストの制御経路で配信します。データソースへの権限はホストが管理し、Toolを解放する前に明示的に切断します。別のOSTFPに3個目のToolを接続し、通知が混ざってもプロジェクトをまたがず、各Toolが自分の最新改訂を1回だけ読み取ることを確認します。 [接続と通知の図](../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
+音声付きのケースでは、改訂1の同じVST3インスタンスから、解除済み・読み取り専用・書き込み可能の3つの接続で同一のスケール提案を取得します。最初の2つは権限の検査で拒否されます。別の曲名編集で改訂が進むと、保留中の書き込み提案も古くなります。ホストは現在のスコアで再提案を求め、曲名の変更を保ったまま保存します。Python実行ファイルも指定すると、両参照ホストが同じVST3応答を別々のSQLiteファイルに適用し、保存ZIPの全メンバーと、Undoで復元した両方のチェックポイントのバイト列を照合します。 [提案の流れ](../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+
+元のバイト列を完全に復元しても、改訂1の保留提案は拒否されます。Redoは曲名だけを編集したチェックポイントと、曲名とスケールを編集したチェックポイントを順に復元します。それぞれを保存すると、前回保存したバイト列と一致します。
+
+同じコマンドから `project-sync-writer.mjs` を別プロセスで起動します。このプロセスが新しい曲名を保存する間、元のセッションには未保存のRedoが残っています。保存と再試行は競合を報告し、新しい保存済みパッケージと編集中の曲名・和声のビューを両方保持します。
+
+次にセッションは確認済みのローカル改訂を明示的に破棄し、保存済みパッケージとそのストレージトークンを採用します。新しいVST3要求で外部の曲名を保ったままスケールを復元し、Undo後に保存すると外部が保存したZIPと全バイト一致します。
+
+同じ試験でJavaScriptホストのビューと通知を、実VST3 Tool 2個で再生します。Python実行ファイルを指定すると、独立したPython試験の記録を取り、記録された各段階の通知とビューを両SDKで比較してから、そのビューも別に再生します。プローブは各ビューと読み取り回数を検証します。
+
+プローブは、キューに残っている再読込の通知より先に、スケール編集の通知を配信します。Toolがスケール編集後のビューを取得すると、重複や遅延した通知による2回目の読み取りは発生しません。
+
+プローブは曲名データソースの改訂を進める一方、和声を再読込時の改訂に留めます。一方の試験では、和声が追加通知なしで新しい改訂に追いつきます。もう一方では応答待ちの接続を解除し、同じ改訂でSDKが記録した新しいセクション購読へToolを接続します。接続前後とも古い通知が破棄され、Undo時は新しい接続でセクションのビューを読みます。
+
+復旧試験では、ネイティブのスケール提案を保留したまま、編集権限をセクションの読み取り専用権限に置き換えます。どちらの権限で送っても、編集処理が始まる前に拒否されます。別の有効な権限で要求すると、同じ編集を保存できます。
+
+Undoで外部のチェックポイントを復元した後、ホストは未定義の読み取り範囲への変更を試みます。変更は失敗し、元の権限は保留中のネイティブ提案を適用できます。適用が1回だけ行われること、再送が拒否されること、Undoで元に戻ることを確かめます。
+
+プローブは失敗した切り替えの間もネイティブ接続を保持し、続く編集とUndoで、許可されたビューを各1回だけ読み取ることを検証します。
 
 <a id="run-a-third-party-host-adapter"></a>
 ## 第三者DAWのアダプターで試験する

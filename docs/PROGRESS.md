@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 実VST3で保存・再読込・購読権限を照合する
+
+developのe54a18f9から、WindowsのVST3同期プローブと試験モジュールを現行ソースからビルドした。単体OSTFと音声付きOSTFPを実行し、JavaScriptとPythonの両方で保存データ、UndoによるZIPの復元、WAVと参照の保持、別プロセスでの再オープン、旧購読の通知と提案の拒否を確認した。最初の保存・再読込・権限検証の手順を4言語で再生成し、各言語の仕様ガイドにリンク先を補った。編集ガイドの未登録翻訳は639件から585件に減り、新しい参照リンク12件がすべて解決した。閲覧版全体では別ページの構造指摘230件が残る。前回のGitHub配布試験ではWindowsとmacOSが通過し、Ubuntuは翻訳カタログで停止した。独立DAWでの試験は未実施。正式リリースは保留。 [Windowsの同期検証手順](read/ja/examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)
+
 ## スコア編集の両SDK比較と背景和声の同期を確認する
 
 developのf1e96e3bから、単体OSTFとOSTFPのベロシティー変更・ノート分割・スケール追加を参照ホストで再実行した。標準入出力は40組80結果、WindowsのVST3共通提案インターフェースは30組60結果が通過した。背景和声の例では両SDKがノート選択 `lite.note.2.1` を維持し、改訂2で `sync.scale` を読んでUndo後の改訂3で元の和声を復元した。4言語の編集ガイドに改訂ごとの表を追加し、比較・背景和声・Windowsの試験手順を翻訳不足なしで再生成した。編集ガイドの他の節には未登録翻訳639件、閲覧版全体には別ページの構造指摘230件が残る。独立DAWでの試験は未実施。正式リリースは保留。 [スコア編集と背景和声の手順](read/ja/examples/sdk/tools-editing/README.md#compare-score-edits)

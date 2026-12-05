@@ -138,6 +138,8 @@ The saved typed verifier replays the VST3 and CLAP checkpoint archives in JavaSc
 
 The Windows native VST3 Project Sync probe replays both languages' view bytes for each 17-stage typed history. Two live Tool fixtures replace their subscriptions on reopen and reject retired notices and replies below the requested revision. Duplicate and rejected requests cause no extra snapshot reads. [Native saved typed replay](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
 
+The saved score and audio-bearing project examples use the native VST3 Project Sync probe and compare recorded views from the JavaScript and Python reference hosts. Windows verified independent reopen with fresh subscriptions, archive and WAV preservation, and rejection of retired grants. [Native Project Sync build and replays](read/en/examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)
+
 The Windows CLAP switch fixture checks both SDKs' decisions for a live Boolean parameter. Confirmed edits mute stereo output. Undo restores the original bytes and samples, and a fresh instance reopens the saved mute. [Boolean replay](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
 
 The Windows VST3 switch fixture uses the same Boolean proposal and checks mono audio. Its class identity and binary state are specific to VST3. [Two-format Boolean replay](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)

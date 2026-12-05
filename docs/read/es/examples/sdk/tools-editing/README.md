@@ -558,14 +558,45 @@ python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/p
 El cargador abre el módulo compilado y llama a la interfaz de propuestas común. Para cada operación y formato se comprueban una edición correcta, una revisión obsoleta antes de confirmar, un cambio competidor antes de Undo, una propuesta declinada y una capacidad del host no disponible. El host Python reabre SQLite después de confirmar y después de Undo. El verificador contrasta la revisión guardada y comprueba que se conserva un proyecto ajeno. El host JavaScript sustituye archivos.
 
 <a id="verify-the-native-project-sync-binding"></a>
-## Verificar la vinculación nativa de Project Sync
+## Verificar la integración nativa de Project Sync
 
-Después de construir la fijación de Windows arriba, compila y ejecuta el test de sincronización. Carga dos instantes de componentes del mismo módulo y verifica las vistas después de adjuntar, comprometerse, Undo y deshacerse.
+Después de compilar el módulo de prueba para Windows, compila y ejecuta la prueba de sincronización. Abre dos instancias de componente del mismo módulo VST3 y comprueba las vistas después de conectar, confirmar, deshacer y desconectar.
 
 ```powershell
 clang++ -std=c++17 -O2 -static -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_project_sync_vst3.cpp -o artifacts/tools-vst3-profile/project-sync-abi.exe
 & ./artifacts/tools-vst3-profile/project-sync-abi.exe artifacts/tools-vst3-profile/editing-profile.vst3
 ```
+
+Después de compilar, ejecuta el caso OSTF independiente y después el caso OSTFP con audio y comparación con Python.
+
+```powershell
+node examples/sdk/tools-editing/project-sync-saved.mjs artifacts/tools-vst3-profile/project-sync-abi.exe artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3
+node examples/sdk/tools-editing/project-sync-saved.mjs artifacts/tools-vst3-profile/project-sync-abi.exe artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --ostfp python
+```
+
+Ejecuta `project-sync-saved.mjs` como se indica en la especificación para comparar VST3 con datos OSTF u OSTFP guardados. En el caso con audio, dos Tools leen el título y las notas seleccionadas después de recargar. El segundo cambia a las secciones y el host descarta un aviso en cola de la conexión anterior. El Tool del título conserva su suscripción. [Comandos y resultados esperados](../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
+
+El ejemplo nativo usa un [enrutador de avisos de referencia](../../../../../../sdk/cpp/tests/tools_project_sync_reference_host.hpp) por Tool. Identifica la conexión al poner el aviso en cola y entrégalo por la ruta de control del host. El host administra los permisos de las fuentes y desconecta explícitamente el Tool antes de liberarlo. Un tercer Tool en otro OSTFP verifica que los avisos mezclados no crucen proyectos y que cada Tool lea una sola vez su revisión más reciente. [Diagrama del ciclo de vida](../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
+El caso con audio obtiene la misma propuesta de escala de una instancia VST3 en la revisión 1 con tres conexiones: retirada, de solo lectura y con permiso de edición. El host rechaza las dos primeras por permisos. Otro cambio de título avanza la revisión y vuelve obsoleta la propuesta de edición pendiente. El host vuelve a consultar el Score actual y guarda la nueva propuesta conservando el título. Si se proporciona un ejecutable de Python, ambos hosts aplican las mismas respuestas VST3 en archivos SQLite separados y comparan todos los miembros guardados y los bytes exactos de ambos puntos de Undo. [Secuencia de propuestas](../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+
+La propuesta pendiente de la revisión 1 se rechaza incluso después de restaurar los bytes originales. Redo restaura primero el punto con el cambio de título y después el punto con el título y la escala. Cada guardado produce los mismos bytes que antes.
+
+El mismo comando inicia `project-sync-writer.mjs` en otro proceso. Este guarda un título nuevo mientras la sesión mantiene un Redo sin guardar. El guardado y su reintento señalan un conflicto y conservan tanto el paquete nuevo de almacenamiento como las vistas locales de título y armonía.
+
+A continuación, la sesión descarta de forma explícita la revisión local revisada y adopta el paquete guardado y su token de almacenamiento. Una petición VST3 nueva restaura la escala manteniendo el título externo. Guardar después de Undo restaura exactamente el ZIP externo.
+
+La misma prueba reproduce las vistas y los avisos registrados por el host JavaScript en dos Tools VST3. Si se indica Python, registra su ejecución independiente, compara los avisos y las vistas de cada etapa registrada entre los SDK y reproduce sus vistas por separado. La sonda verifica cada vista y el número de lecturas.
+
+La sonda también envía el aviso de edición de escala antes que el aviso de recarga pendiente. Una vez que los Tools obtienen la vista actualizada, los avisos duplicados y tardíos no provocan una segunda lectura.
+
+La sonda deja la fuente de armonía en la revisión de recarga mientras avanza la del título. En una reproducción, la armonía se pone al día sin otro aviso. En la otra, se revoca la conexión pendiente y se conecta el Tool a la vista de secciones registrada por una suscripción nueva del SDK en la misma revisión. Se descartan los avisos de la conexión retirada antes y después de conectar. Al hacer Undo, el Tool lee la vista de secciones.
+
+En la prueba de recuperación, se conserva una propuesta de escala pendiente mientras se sustituye su permiso de edición por uno de solo lectura para las secciones. Presentarla con cualquiera de los dos permisos falla antes de ejecutar el manejador. Una solicitud distinta y autorizada puede guardar el mismo cambio.
+
+Tras restaurar el punto externo con Undo, el host intenta cambiar a un alcance de lectura desconocido. El cambio falla y el permiso original aún permite aplicar la propuesta nativa pendiente. Se comprueban una sola aplicación, el rechazo de la repetición y la restauración exacta tras Undo.
+
+La sonda mantiene las conexiones nativas durante el cambio rechazado y comprueba que la siguiente edición y su Undo provoquen una sola lectura de la vista autorizada cada uno.
 
 <a id="run-a-third-party-host-adapter"></a>
 ## Descargar un adaptador de host de terceros

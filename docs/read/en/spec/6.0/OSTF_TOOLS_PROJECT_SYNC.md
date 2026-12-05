@@ -70,6 +70,8 @@ The Windows reference test also changes a Tool's attachment while a revision not
 
 The JavaScript and Python hosts can replace an active read grant in one operation. The old subscription ends and the Tool initializes a new client from the returned authorized view. [Grant replacement example](../../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
 
+<a id="read-views-from-a-saved-edit-and-undo"></a>
+
 The Windows reference obtains a scale proposal from the VST3 fixture, saves the edited Core to SQLite, and derives the synchronized views from the saved score. One Tool keeps the selected note through Undo, while the other reads the restored harmony. [Saved edit and Undo diagram](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
 
 Run the same Windows reference with `--ostfp` to use a project containing a WAV and a Production Session. The updated document hashes remain consistent, the audio bytes and routing are preserved, and saved Undo restores the complete ZIP. [OSTFP reference run](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
@@ -104,6 +106,8 @@ After reload, the Windows VST3 reference replaces the note Tool's grant with a s
 
 Reopening the saved OSTFP starts a new subscription at revision 1. The Windows host drops the previous session's queued notice and the title Tool keeps its own connection.
 
+<a id="route-native-notices-by-attachment"></a>
+
 The native reference host now routes queued notices through one router per Tool. A notice for another Tool or a former attachment is dropped even at the same revision. [Native notice routing](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
 
 The Windows fixture also opens a third Tool on an unrelated OSTFP. Notifications in either direction are rejected by the other project's routers.
@@ -115,6 +119,8 @@ If a source is behind, its Tool waits for the requested revision. Another projec
 If the Tool disconnects while waiting, the replacement attachment reads from revision 1. Delayed notices and replies from the retired subscription cannot raise that minimum.
 
 The replacement Tool then reads its first edit at revision 2 once, even if an old revision-4 notice arrives again.
+
+<a id="apply-an-edit-proposal-after-reconnecting"></a>
 
 Two native scale proposals can have identical bytes and the same project revision. The host rejects the revoked subscription's proposal and applies the one bound to the replacement subscription. [Proposal after reconnect](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
 

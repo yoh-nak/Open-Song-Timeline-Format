@@ -77,6 +77,8 @@ Windowsの参照試験では、通知の待機中にToolの購読先を切り替
 
 JavaScriptとPythonのホストSDKは、読み取り範囲の差し替えを一度の操作で行えます。旧購読を終了し、新しい許可範囲のビューを返します。Toolはそのビューから新しいクライアントを初期化します。 [権限切り替えの図と実行例](../../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
 
+<a id="read-views-from-a-saved-edit-and-undo"></a>
+
 Windowsの参照試験では、試験用VST3からスケール追加の提案を取得してSQLiteへ保存し、保存済みCoreから同期ビューを作りました。読み取り範囲を絞ったToolはUndo後も選択ノートを読み、もう一方は元に戻った和声を読みました。 [提案から保存・Undoまでの図と実行例](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
 
 Windowsの参照例に `--ostfp` を付けると、WAVとProduction Sessionを同梱したプロジェクトで検証できます。スコアと制作文書の参照ハッシュを更新し、素材とミキサー経路を保持します。Undo後の保存でZIP原本が復元されます。 [OSTFPでの再現手順](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
@@ -111,6 +113,8 @@ Windows VST3の参照試験では、再読込後に一方のToolの閲覧範囲�
 
 保存済みのOSTFPを開き直すと、新しい購読は改訂1から始まります。Windowsホストは旧セッションの保留通知を破棄し、曲名を読むToolは独立した元の接続を維持します。
 
+<a id="route-native-notices-by-attachment"></a>
+
 ネイティブ参照ホストでは、Toolごとに通知を振り分けます。改訂番号が同じでも、別のToolや以前の接続宛ての通知は破棄します。 [ネイティブ通知の振り分け](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
 
 Windows VST3の参照試験では、3つ目のToolを別のOSTFPに接続し、双方のプロジェクトの通知が混ざらないことを確認します。
@@ -122,6 +126,8 @@ Windows VST3の参照試験では、3つ目のToolを別のOSTFPに接続し、�
 読み取りを待っている間に再接続したToolは、改訂1から取得を始めます。失効した購読の遅延通知や応答を、新しい接続の要求に使うことはありません。
 
 再接続先の最初の編集は改訂2として一度だけ取得します。旧接続から改訂4の通知が再び届いても、新しい接続の要求は変わりません。
+
+<a id="apply-an-edit-proposal-after-reconnecting"></a>
 
 同じ改訂番号とバイト列を持つ2つのスケール編集提案でも、失効した購読の提案は拒否されます。ホストは新しい購読に結び付いた提案を適用します。 [再接続後の編集提案](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
 

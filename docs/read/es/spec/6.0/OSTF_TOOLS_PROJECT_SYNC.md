@@ -77,6 +77,8 @@ La prueba de referencia de Windows cambia la suscripción de la herramienta mien
 
 Los anfitriones de JavaScript y Python pueden sustituir un permiso de lectura activo en una sola operación. La suscripción anterior termina y la herramienta inicializa un nuevo cliente a partir de la vista autorizada que recibe. [Ejemplo de cambio de permisos](../../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
 
+<a id="read-views-from-a-saved-edit-and-undo"></a>
+
 La prueba de Windows obtiene una propuesta de escala del VST3 de prueba, guarda la partitura Core editada en SQLite y genera las vistas a partir de los datos guardados. Tras deshacer, una herramienta sigue viendo la nota seleccionada y la otra lee la armonía restaurada. [Diagrama de guardado y deshacer](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
 
 Ejecuta la prueba de Windows con `--ostfp` para usar un proyecto con un WAV y una Production Session. Se actualizan las referencias SHA-256, se conservan el audio y el enrutamiento, y el guardado tras deshacer restaura el ZIP completo. [Ejemplo con OSTFP](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
@@ -111,6 +113,8 @@ Tras recargar, la prueba VST3 de Windows cambia el acceso de un Tool de notas a 
 
 El OSTFP guardado se vuelve a abrir en una nueva suscripción a partir de la revisión 1. El anfitrión descarta el aviso pendiente de la sesión anterior y el Tool de título conserva su conexión.
 
+<a id="route-native-notices-by-attachment"></a>
+
 El anfitrión nativo de referencia usa un enrutador por Tool. Descarta avisos dirigidos a otro Tool o a una conexión anterior, incluso si la revisión coincide. [Enrutamiento de avisos nativos](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
 
 La prueba de Windows también abre un tercer Tool en un OSTFP distinto. Los enrutadores de ambos proyectos rechazan los avisos del otro.
@@ -122,6 +126,8 @@ Si una fuente va por detrás, su Tool conserva la revisión solicitada. El otro 
 Si el Tool se desconecta mientras espera, la nueva conexión lee desde la revisión 1. Los avisos y las respuestas retrasados de la suscripción anterior no elevan ese mínimo.
 
 El Tool lee una sola vez la primera edición de la nueva conexión, en la revisión 2, incluso si vuelve a llegar un aviso antiguo de la revisión 4.
+
+<a id="apply-an-edit-proposal-after-reconnecting"></a>
 
 Dos propuestas nativas de escala pueden coincidir en bytes y revisión. El gestor rechaza la propuesta de la suscripción revocada y aplica la vinculada a la nueva. [Propuestas tras reconectar](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
 
