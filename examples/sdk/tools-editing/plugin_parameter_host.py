@@ -176,7 +176,7 @@ class ReferenceParameterHost:
         with self._lock:
             return self._apply(edit, confirmed, self._allows)
 
-    def typed_proposal(self, source, confirmed=False, *, request_id=None, caller_scope=None):
+    def typed_proposal(self, source, confirmed=False, *, request_id=None, caller_scope=None, before_apply=None):
         """A confirmed request ID can recover its Apply result in this host session."""
         if not isinstance(source, (bytes, bytearray)):
             return {"status": "invalid-proposal"}
@@ -191,9 +191,10 @@ class ReferenceParameterHost:
             if scope is None:
                 return {"status": "denied"}
             allows, receipts, _ = scope
-            return self._dispatch_typed(request, source, confirmed, request_id, allows, receipts, caller_scope)
+            return self._dispatch_typed(request, source, confirmed, request_id, allows, receipts, caller_scope,
+                                        before_apply)
 
-    def _dispatch_typed(self, request, source, confirmed, request_id, allows, receipts, caller_scope):
+    def _dispatch_typed(self, request, source, confirmed, request_id, allows, receipts, caller_scope, before_apply):
         catalog = self._typed_catalog(allows)
         if self._typed_scope(caller_scope) is None:
             return {"status": "denied"}
@@ -210,6 +211,8 @@ class ReferenceParameterHost:
             return {"status": "reopen-required"}
         if status != "checked" or confirmed is not True:
             return {"status": status}
+        if before_apply is not None and (blocked := before_apply()) is not None:
+            return blocked
         edit = dict(request["input"])
         edit["baseRevision"] = edit.pop("projectRevision")
         result = self._apply(edit, confirmed, allows, caller_scope=caller_scope)
@@ -320,12 +323,17 @@ class ReferencePluginSession:
             self._published_revision = published
             return True
 
-    def _dispatch(self, confirmed, operation):
-        if confirmed is True and self._sync is not None and self._published_revision != self._state.revision:
+    def _pending_edit(self):
+        if self._sync is not None and self._published_revision != self._state.revision:
             return {"status": "sync-pending", "revision": self._state.revision}
+
+    def _dispatch(self, operation):
         revision = self._state.revision
         result = operation()
-        if self._state.revision != revision and not self.flush_project_sync():
+        if self._state.revision != revision:
+            self.flush_project_sync()
+        if (self._sync is not None and result["status"] == "applied"
+                and result["revision"] > self._published_revision):
             return {**result, "sync": "pending"}
         return result
 
@@ -419,8 +427,8 @@ class ReferencePluginSession:
             host, scope = self._route(instance_id, caller_scope)
             if host is None:
                 return {"status": "denied"}
-            return self._dispatch(confirmed, lambda: host.typed_proposal(
-                source, confirmed, request_id=request_id, caller_scope=scope,
+            return self._dispatch(lambda: host.typed_proposal(
+                source, confirmed, request_id=request_id, caller_scope=scope, before_apply=self._pending_edit,
             ))
 
     def undo(self, instance_id, *, confirmed=False, caller_scope=None):
@@ -428,4 +436,6 @@ class ReferencePluginSession:
             host, scope = self._route(instance_id, caller_scope)
             if host is None:
                 return {"status": "denied"}
-            return self._dispatch(confirmed, lambda: host.undo(confirmed, caller_scope=scope))
+            if confirmed is True and (blocked := self._pending_edit()) is not None:
+                return blocked
+            return self._dispatch(lambda: host.undo(confirmed, caller_scope=scope))

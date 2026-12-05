@@ -88,6 +88,8 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 プラグインの状態を読み取っている最中に接続が切れた場合、参照ホストはカタログを返さず、変更の確認・確定、確定結果の再取得、Undoを拒否します。拒否された書き込みで、プラグインの状態とプロジェクトの改訂は変わりません。ホスト自身のUndoは利用できます。WindowsのVST3とCLAPの試験では、確定直前の2回目の読み取りも含め、読み取り直後に切断しています。
 
+Project Syncの更新通知が保留中でも、確定済みの要求と同じID・同じ内容を再送すると、確定結果に `sync: pending` が付きます。書き込みは1回だけです。新規編集とUndoの確定は通知を待ちます。通知後は保留表示なしで同じ確定結果が返ります。
+
 <a id="clap-value-rescan"></a>
 ### CLAPの値更新通知を確認する
 

@@ -82,6 +82,8 @@ The host now publishes committed gains as part of Apply and Undo, before returni
 
 If a client disconnects during a native read, the reference drops the catalog response and denies preview, Apply, receipt recovery or Undo. A refused write leaves the plug-in state and project revision unchanged. The trusted host retains its Undo. The Windows VST3 and CLAP replay injects disconnect immediately after a read, including the second read before Apply.
 
+When Project Sync publication is pending, resending the same confirmed request ID and bytes returns the committed result with `sync: pending`. It performs no second write. A new edit or confirmed Undo waits for publication. After publication, the same receipt is returned without the pending marker.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

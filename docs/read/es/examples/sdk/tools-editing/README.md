@@ -88,6 +88,8 @@ Aplicar y Deshacer publican la vista por la misma ruta del host. Si falla la cap
 
 Si el cliente se desconecta durante una lectura nativa, el host de referencia descarta el catálogo y rechaza la vista previa, la aplicación, la recuperación del resultado o la operación de deshacer. Una escritura rechazada conserva el estado del plug-in y la revisión del proyecto. El host conserva su operación de deshacer. La prueba de VST3 y CLAP en Windows simula la desconexión tras la lectura, incluida la segunda lectura antes de aplicar.
 
+Mientras esté pendiente la publicación en Project Sync, reenviar el mismo identificador confirmado y el mismo contenido devuelve el resultado confirmado con `sync: pending`. La escritura se realiza una sola vez. Una nueva edición o una operación de deshacer confirmada espera a la publicación. Una vez publicada, la confirmación se devuelve sin el indicador de espera.
+
 <a id="clap-value-rescan"></a>
 ### Leer una notificación de valor de CLAP
 

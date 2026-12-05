@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 通知待ちでも適用済みの結果を再取得する
+
+developの9fc65854から、Project Syncの更新通知が保留中でも、認可済みクライアントは同一要求の確定結果を `sync: pending` 付きで再取得できる。WindowsのVST3・CLAP参照試験で、二重書き込みなし、同じIDで内容が異なる再送の拒否、旧接続からの再取得拒否、新規編集・Undoの保留、通知回復後の結果を照合した。OSTFP、SQLite、Project Syncの回帰も通過。次は独立Portable DSPのWAV解析でPCM24の読み取りと正規化を確認する。外部トランスポートは未検証。正式リリースは保留。 [再現手順](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## プラグインの読み取り中に切断された操作を止める
 
 developの668784a3から、共通の参照ホストがプラグイン状態の取得後に接続と権限を再確認する。WindowsのVST3とCLAPで読み取り直後の切断を再現し、カタログ、変更の確認・確定、結果の再取得、Undoを拒否した。拒否時のネイティブ状態とプロジェクト改訂、ホストのUndoを照合した。既存のOSTFP、SQLite、Project Sync試験も通過。次は共通操作入口から確定結果を取得するときに同期通知の保留と適用結果を区別する経路を確認する。独立DAWとリモート接続は未検証。正式リリースは保留。 [再現手順](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)

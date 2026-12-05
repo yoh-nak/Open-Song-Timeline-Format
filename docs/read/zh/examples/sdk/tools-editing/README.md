@@ -88,6 +88,8 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 如果客户端在读取插件状态期间断开连接，参考宿主将丢弃参数目录，并拒绝预览、应用、重新获取已确认的结果或撤销。被拒绝的写入不会改变插件状态和项目修订号。宿主自身仍可撤销。Windows 上的 VST3 和 CLAP 测试会在读取后模拟断开连接，覆盖应用前的第二次读取。
 
+Project Sync 的更新通知尚未发布时，用相同的请求 ID 和内容重试会返回已提交结果，并附带 `sync: pending`。写入只执行一次。新编辑和已确认的撤销需等待发布。发布后，同一结果不再附带等待标记。
+
 <a id="clap-value-rescan"></a>
 ### 读取 CLAP 数值通知
 

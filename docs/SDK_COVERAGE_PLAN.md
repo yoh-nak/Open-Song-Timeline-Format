@@ -1,6 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
 
-The in-process OSTF Tools reference host rechecks local client authorization after native capture. Windows VST3 and CLAP fixture tests verify disconnect during catalog read, preview, Apply, receipt recovery and Undo. Standalone DAW integration and external transport remain unverified. [Native replay](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+The in-process OSTF Tools reference host rechecks local client authorization after native capture. Windows VST3 and CLAP fixture tests verify disconnect during catalog read, preview, Apply, receipt recovery and Undo. While Project Sync publication is pending, an authorized replay recovers its committed result and reports the pending publication; new writes and confirmed Undo wait for publication. Standalone DAW integration and external transport remain unverified. [Native replay](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
 
 Standalone Portable DSP WAV inspection reports optional per-channel crest factors for a selected range and successive windows. The Windows CLI and MCP reports match. Silent and empty channels use null. [Crest factor inspection](../sdk/portable-dsp/README.md#measure-per-channel-crest-factor)
 

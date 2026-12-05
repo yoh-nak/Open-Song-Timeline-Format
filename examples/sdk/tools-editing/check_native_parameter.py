@@ -756,7 +756,11 @@ def check_multi_plugin_attachments(instances):
     require(other_receipt == {"status": "applied", "revision": 3, "value": 25, "sync": "pending"}
             and sync.project_revision == 2 and session.catalog("device-b")["parameters"][0]["value"] == 25,
             "failed publication hid the live commit or changed the published view")
-    require(send(mixer, "device-b", other_source) == {"status": "sync-pending", "revision": 3}
+    uncommitted = proposal(mixer, "device-a", 25)
+    require(send(mixer, "device-b", other_source) == other_receipt
+            and send(mixer, "device-b", proposal(mixer, "device-b", 50)) == {"status": "request-id-conflict"}
+            and send(mixer, "device-a", uncommitted) == {"status": "sync-pending", "revision": 3}
+            and send(editor, "device-a", source) == {"status": "denied"}
             and mixer.undo("device-b", confirmed=True) == {"status": "sync-pending", "revision": 3}
             and captures == [1, 2, 3],
             "further edits or retries overwrote the unpublished revision")
