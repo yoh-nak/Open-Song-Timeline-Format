@@ -253,9 +253,7 @@ flowchart LR
     Notice --> Watcher["Second client reads the saved gain"]
 ```
 
-将 `$VstHost`, `$VstGain`, `$ClapHost`, `$ClapGain` 依次设为 VST3 加载器、VST3 增益测试模块、CLAP 测试宿主和 CLAP 增益测试模块的路径。从仓库根目录运行。
-
-按照 [Windows 构建说明](../../../../../../sdk/cpp/README.md#windows-native-module-smoke-test)构建当前的 VST3 加载器和增益测试模块。检查程序使用 `--fixture --parameter-session` 启动加载器。
+从仓库根目录运行。根据 [Windows 构建说明](../../../sdk/cpp/README.md#windows-native-module-smoke-test)构建当前的 VST3 加载器和测试模块，并将路径设为 `$VstHost` 和 `$VstGain`。检查程序使用 `--fixture --parameter-session` 启动加载器。将上面构建的 CLAP 测试宿主与增益模块设为 `$ClapHost` 和 `$ClapGain`。
 
 ```powershell
 python examples/sdk/tools-editing/check_saved_typed_parameter.py $VstHost $VstGain $ClapHost $ClapGain
@@ -587,13 +585,15 @@ python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/p
 <a id="verify-project-sync-in-the-same-daw"></a>
 ### 在同一个 DAW 中验证 Project Sync
 
-打开同一个 VST3 Tool 的两个实例。适配器会收到含音频的 OSTFP、`mode: "project-sync"`、加载器和 VST3 模块的路径，以及要编辑力度的选区。在 DAW 中完成操作并导出 `project-sync.json`、保存时的 `saved.ostfp` 和重新打开后的 `reopened.ostfp`。检查程序会核对 Score、关联的 WAV，以及 Manifest 和 Production Session 的摘要。
+打开同一个 VST3 Tool 的两个实例。检查程序向适配器提供含音频的 OSTFP，以及带有 `mode: "project-sync"`、原生加载器与模块路径和力度编辑选区的用例。适配器通过 DAW 的控制路径执行操作，将 `project-sync.json`、`saved.ostfp` 和 `reopened.ostfp` 写入指定的输出目录。
 
 ```powershell
 python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --host-adapter PATH_TO_ADAPTER.exe --host-build "DAW name and exact build" --evidence artifacts/daw-project-sync-evidence.json
 ```
 
-| 阶段 | 修订号 | 预期结果 |
+使用与编辑检查程序相同的末尾参数和可选的 `--adapter-arg`。保存时导出 `saved.ostfp`，通过 DAW 重新打开后导出 `reopened.ostfp`。检查程序会核对 Score、绑定的 WAV、Manifest 和 Production Session 的摘要。
+
+| 阶段 | 修订号 | 观测内容 |
 |---|---|---|
 | `open` | 1 | 两个 Tool 通过各自的订阅读取力度 100。 |
 | `edit` | 2 | 使用编辑权限应用提案。两个 Tool 均收到通知并读取力度 90。 |
@@ -605,6 +605,8 @@ python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-v
 | `redo` | 4 | 两个 Tool 均收到通知。编辑者读取力度 90，观察者读取音高 77。 |
 | `reopen` | 1 | 重新打开已保存的工程，通过两个新订阅读取视图。 |
 
-记录 DAW 实际产生的通知、读取和编辑结果。检查程序保存跟踪记录、导出的工程和测试程序的摘要。请将 DAW 的记录与编辑配置文件的报告一同保存。 [跟踪字段和适配器参数](../../../../../../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+以 `{"traceVersion":1,"stages":[...]}` 开始跟踪记录。每个阶段记录 `stage`、`revision`、`subscriptions` 中的 `editor` 与 `observer` ID，以及 `notices` 和 `reads` 数组。通知包含 `subscriptionId` 和 `projectRevision`。每条读取记录还包含 `minimumRevision` 和 `view`，其中保存带有所选 Score 音符的 `{"notes":[...]}` 或 `{"pitch":77}`。把首次捕获记录为该阶段修订号下的读取。无操作的阶段使用空数组。在 `late` 阶段，`replayed.notice` 与 `replayed.reply` 包含已停用的订阅 ID 及其工程修订号，响应还包含原始 `view`。在 `edit` 与 `denied` 阶段，`attempt` 包含提交方的 `subscriptionId`、`proposalId`、返回的 `proposal` 与实际观测到的 `outcome`（`committed` 或 `not-authorized`）。
+
+检查程序会保留提交的跟踪记录，以及导出文件、测试模块、检查程序、适配器、加载器和 Tool 的哈希值。要证明外部 DAW 的行为，需要在实际 DAW 中运行并保留原始记录。请将这些记录与编辑配置文件报告一同保存。
 
 [OSTF 工具编辑个人资料](../../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)

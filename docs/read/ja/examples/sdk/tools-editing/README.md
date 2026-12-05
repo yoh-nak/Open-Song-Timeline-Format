@@ -253,9 +253,7 @@ flowchart LR
     Notice --> Watcher["Second client reads the saved gain"]
 ```
 
-`$VstHost`, `$VstGain`, `$ClapHost`, `$ClapGain` には順にVST3ローダー、VST3ゲインのフィクスチャー、CLAPテストホスト、CLAPゲインのフィクスチャーのパスを指定します。リポジトリのルートから実行します。
-
-[Windowsのビルド手順](../../../../../../sdk/cpp/README.md#windows-native-module-smoke-test)に沿って現行のVST3ローダーとゲインのフィクスチャーをビルドします。検証器はローダーに `--fixture --parameter-session` を渡します。
+リポジトリのルートから実行します。[Windowsのビルド手順](../../../sdk/cpp/README.md#windows-native-module-smoke-test)に沿って現行のVST3ローダーとフィクスチャーをビルドし、`$VstHost` と `$VstGain` に指定します。検証器はローダーを `--fixture --parameter-session` で起動します。`$ClapHost` と `$ClapGain` には上でビルドしたCLAPテストホストとゲインモジュールを指定します。
 
 ```powershell
 python examples/sdk/tools-editing/check_saved_typed_parameter.py $VstHost $VstGain $ClapHost $ClapGain
@@ -587,13 +585,15 @@ python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/p
 <a id="verify-project-sync-in-the-same-daw"></a>
 ### 同じDAWでProject Syncを検証する
 
-同じVST3 Toolを2つ開きます。アダプターには、音声を含むOSTFP、`mode: "project-sync"`、ローダーとVST3のパス、ベロシティーの編集対象が渡ります。DAWで実際に操作し、実行記録の `project-sync.json`、保存時の `saved.ostfp`、再オープン後の `reopened.ostfp` を出力します。検証器はスコア、参照先のWAV、ManifestとProduction Sessionのダイジェストを照合します。
+同じVST3 Toolを2つ開きます。検証器はアダプターに音声付きOSTFPと、`mode: "project-sync"`、ネイティブローダーとモジュールのパス、ベロシティーの編集対象を渡します。アダプターはDAWの操作経路を使い、指定された出力先に `project-sync.json`・`saved.ostfp`・`reopened.ostfp` を書き出します。
 
 ```powershell
 python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --host-adapter PATH_TO_ADAPTER.exe --host-build "DAW name and exact build" --evidence artifacts/daw-project-sync-evidence.json
 ```
 
-| 段階 | 改訂 | 期待される結果 |
+編集の検証器と同じ末尾の引数や、必要に応じて `--adapter-arg` を使います。保存時に `saved.ostfp`、DAWで開き直した後に `reopened.ostfp` を出力します。検証器はスコア、紐付けたWAV、ManifestとProduction Sessionのダイジェストを照合します。
+
+| 段階 | 改訂 | 観測内容 |
 |---|---|---|
 | `open` | 1 | 別々の購読を使い、両方のToolがベロシティー100を読みます。 |
 | `edit` | 2 | 編集権限で提案を適用します。両方に通知が届き、ベロシティー90を読みます。 |
@@ -605,6 +605,8 @@ python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-v
 | `redo` | 4 | 両方に通知が届きます。編集側はベロシティー90、監視側は音程77を読みます。 |
 | `reopen` | 1 | 保存したプロジェクトを開き直し、新しい購読で両方のビューを読みます。 |
 
-ホストが実際に受け取った通知、ビューの読込、編集結果を記録します。検証器は実行記録と出力したプロジェクトや検証用バイナリーのダイジェストを保存します。DAW側の記録も編集プロファイルの報告書と一緒に保管します。 [記録項目とアダプターの引数](../../../../../../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+記録は `{"traceVersion":1,"stages":[...]}` から始めます。各段階に `stage`、`revision`、`subscriptions` で `editor` と `observer` のID、`notices` と `reads` の配列を記録します。通知には `subscriptionId` と `projectRevision` を入れます。読み取りにはさらに `minimumRevision` と `view` を入れます。ビューには選択したスコア上のノートを含む `{"notes":[...]}` または `{"pitch":77}` を入れます。最初の取得も、その段階の改訂での読み取りとして記録します。動作がなければ配列は空です。`late` では `replayed.notice` と `replayed.reply` に旧購読のIDと改訂を入れ、応答には元の `view` も入れます。`edit` と `denied` では、`attempt` に送信側の `subscriptionId`、`proposalId`、返された `proposal`、観測した `outcome`（`committed` または `not-authorized`）を記録します。
+
+検証器は提出された実行記録と、出力ファイル、フィクスチャー、検証器、アダプター、ローダー、Toolのハッシュを保管します。外部DAWでの動作を示すには、実際のDAWでの実行と元の記録が必要です。編集プロファイルの報告書と一緒に保管します。
 
 [OSTF Tools編集プロファイル](../../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)

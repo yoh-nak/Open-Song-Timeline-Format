@@ -253,9 +253,7 @@ flowchart LR
     Notice --> Watcher["Second client reads the saved gain"]
 ```
 
-Asigna a `$VstHost`, `$VstGain`, `$ClapHost`, `$ClapGain` las rutas del cargador VST3, del módulo de ganancia VST3, del host de pruebas CLAP y del módulo de ganancia CLAP. Ejecuta el comando desde la raíz del repositorio.
-
-Compila el cargador VST3 y el módulo de prueba de ganancia actuales con las [instrucciones para Windows](../../../../../../sdk/cpp/README.md#windows-native-module-smoke-test). El verificador inicia el cargador con `--fixture --parameter-session`.
+Ejecuta el comando desde la raíz del repositorio. Usa el cargador y el módulo VST3 de prueba de las [instrucciones para Windows](../../../sdk/cpp/README.md#windows-native-module-smoke-test) como `$VstHost` y `$VstGain`. El verificador inicia el cargador con `--fixture --parameter-session`. Asigna a `$ClapHost` y `$ClapGain` el host de pruebas y el módulo CLAP de ganancia compilados antes.
 
 ```powershell
 python examples/sdk/tools-editing/check_saved_typed_parameter.py $VstHost $VstGain $ClapHost $ClapGain
@@ -587,13 +585,15 @@ El checker escribe el informe de evidencia sólo después de que cada caso pase.
 <a id="verify-project-sync-in-the-same-daw"></a>
 ### Verificar Project Sync en el mismo DAW
 
-Abre dos instancias del mismo Tool VST3. El adaptador recibe un OSTFP con audio, `mode: "project-sync"`, las rutas del cargador y del módulo y la selección para editar la velocidad. Haz las operaciones en el DAW y exporta `project-sync.json`, `saved.ostfp` al guardar y `reopened.ostfp` al volver a abrir. El verificador comprueba el Score, el WAV vinculado y los resúmenes criptográficos del Manifest y de Production Session.
+Abre dos instancias del mismo Tool VST3. El verificador entrega al adaptador un OSTFP con audio y un caso con `mode: "project-sync"`, las rutas del cargador y del módulo nativos y la selección para editar la velocidad. El adaptador utiliza los controles del DAW y escribe `project-sync.json`, `saved.ostfp` y `reopened.ostfp` en el directorio de salida indicado.
 
 ```powershell
 python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --host-adapter PATH_TO_ADAPTER.exe --host-build "DAW name and exact build" --evidence artifacts/daw-project-sync-evidence.json
 ```
 
-| Etapa | Revisión | Resultado esperado |
+Usa los mismos argumentos finales que en el verificador de edición, incluidas las opciones `--adapter-arg` cuando correspondan. Exporta `saved.ostfp` al guardar y `reopened.ostfp` después de volver a abrir el proyecto en el DAW. El verificador comprueba el Score, el WAV vinculado y los resúmenes del Manifest y de Production Session.
+
+| Etapa | Revisión | Observaciones |
 |---|---|---|
 | `open` | 1 | Ambas instancias leen velocidad 100 mediante suscripciones distintas. |
 | `edit` | 2 | Aplica la propuesta con el permiso de edición. Ambas reciben un aviso y leen velocidad 90. |
@@ -605,6 +605,8 @@ python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-v
 | `redo` | 4 | Ambas reciben un aviso. El editor lee velocidad 90 y el observador, altura 77. |
 | `reopen` | 1 | Vuelve a abrir el proyecto guardado y lee ambas vistas con nuevas suscripciones. |
 
-Registra los avisos, las lecturas y los resultados observados en el DAW. El verificador conserva la traza y las huellas de los proyectos exportados y los binarios de prueba. Guarda los registros del DAW con el informe del perfil de edición. [Campos de la traza y argumentos del adaptador](../../../../../../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+Inicia la traza con `{"traceVersion":1,"stages":[...]}`. Registra en cada etapa `stage`, `revision`, `subscriptions` con los ID de `editor` y `observer`, y las listas `notices` y `reads`. Cada aviso incluye `subscriptionId` y `projectRevision`. Cada lectura añade `minimumRevision` y una `view` que contiene `{"notes":[...]}` con la nota seleccionada del Score o `{"pitch":77}`. Registra la primera captura como lectura de la revisión de esa etapa. Si no hubo actividad, deja las listas vacías. En `late`, `replayed.notice` y `replayed.reply` incluyen el ID retirado y su revisión. La respuesta también lleva la `view` original. En `edit` y `denied`, `attempt` incluye el `subscriptionId` del solicitante, un `proposalId`, la `proposal` devuelta y el `outcome` observado (`committed` o `not-authorized`).
+
+El verificador conserva la traza y las huellas de las exportaciones, el módulo de prueba, el verificador, el adaptador, el cargador y el Tool. Para demostrar el funcionamiento en un DAW externo, ejecuta la prueba en el DAW y conserva sus registros originales junto con el informe del perfil de edición.
 
 [OSTF herramientas para editar perfiles](../../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)

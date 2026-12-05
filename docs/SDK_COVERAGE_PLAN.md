@@ -120,7 +120,7 @@ The Python parameter attachment links caller access to a Project Sync subscripti
 
 The saved typed parameter reference applies one live numeric device value, saves its native state to an OSTFP checkpoint, and only then publishes the Project Sync view. Windows VST3 and CLAP both verify the observer's saved gains, exact ZIP Undo, and no new notices for preview, rejection or receipt retries. [Saved edit example](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
 
-The four Tools editing guides document the reference edit and the nine-stage procedure for an external DAW. The checker tests cover trace scope and saved project evidence with a test adapter. Independent DAW results require an actual host run. [External DAW procedure](read/en/examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+The four Tools editing guides document the reference edit and the nine-stage procedure for an external DAW. The reader generator preserves the trace field names and example commands in all four editions. The checker tests cover trace scope and saved project evidence with a test adapter. Independent DAW results require an actual host run. [External DAW procedure](read/en/examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
 
 A separate SQLite writer wins a checkpoint race in both Windows formats. The losing typed edit restores its live state and produces no notice or active Undo. The reference host reloads the winning successor, publishes its saved values once, and accepts a fresh edit and exact ZIP Undo. When several revisions were missed, it requires reopening. [Conflicting save and reload example](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
 

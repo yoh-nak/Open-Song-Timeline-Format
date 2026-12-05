@@ -8632,5 +8632,101 @@
     "ja": "JSON仕様の全項目図",
     "es": "Diagramas JSON estáticos",
     "zh": "JSON 参数静态图"
+  },
+  "Verify Project Sync in the same DAW": {
+    "en": "Verify Project Sync in the same DAW",
+    "ja": "同じDAWでProject Syncを検証する",
+    "es": "Verificar Project Sync en el mismo DAW",
+    "zh": "在同一个 DAW 中验证 Project Sync"
+  },
+  "Run the scoped scenario with two instances of the same VST3. The separate checker gives the adapter an audio-bearing OSTFP and sends a case with `mode: \"project-sync\"`, the native loader and module paths, and the velocity-edit selection. The adapter uses the DAW's own control path and writes `project-sync.json`, `saved.ostfp` and `reopened.ostfp` to the supplied output directory.": {
+    "en": "Run the scoped scenario with two instances of the same VST3. The separate checker gives the adapter an audio-bearing OSTFP and sends a case with `mode: \"project-sync\"`, the native loader and module paths, and the velocity-edit selection. The adapter uses the DAW's own control path and writes `project-sync.json`, `saved.ostfp` and `reopened.ostfp` to the supplied output directory.",
+    "ja": "同じVST3 Toolを2つ開きます。検証器はアダプターに音声付きOSTFPと、`mode: \"project-sync\"`、ネイティブローダーとモジュールのパス、ベロシティーの編集対象を渡します。アダプターはDAWの操作経路を使い、指定された出力先に `project-sync.json`・`saved.ostfp`・`reopened.ostfp` を書き出します。",
+    "es": "Abre dos instancias del mismo Tool VST3. El verificador entrega al adaptador un OSTFP con audio y un caso con `mode: \"project-sync\"`, las rutas del cargador y del módulo nativos y la selección para editar la velocidad. El adaptador utiliza los controles del DAW y escribe `project-sync.json`, `saved.ostfp` y `reopened.ostfp` en el directorio de salida indicado.",
+    "zh": "打开同一个 VST3 Tool 的两个实例。检查程序向适配器提供含音频的 OSTFP，以及带有 `mode: \"project-sync\"`、原生加载器与模块路径和力度编辑选区的用例。适配器通过 DAW 的控制路径执行操作，将 `project-sync.json`、`saved.ostfp` 和 `reopened.ostfp` 写入指定的输出目录。"
+  },
+  "Use the same trailing arguments and optional `--adapter-arg` flags as for the editing checker. Export `saved.ostfp` at Save and `reopened.ostfp` after reopening through the host. The checker verifies the Score, the bound WAV, and the Manifest and Production Session digests.": {
+    "en": "Use the same trailing arguments and optional `--adapter-arg` flags as for the editing checker. Export `saved.ostfp` at Save and `reopened.ostfp` after reopening through the host. The checker verifies the Score, the bound WAV, and the Manifest and Production Session digests.",
+    "ja": "編集の検証器と同じ末尾の引数や、必要に応じて `--adapter-arg` を使います。保存時に `saved.ostfp`、DAWで開き直した後に `reopened.ostfp` を出力します。検証器はスコア、紐付けたWAV、ManifestとProduction Sessionのダイジェストを照合します。",
+    "es": "Usa los mismos argumentos finales que en el verificador de edición, incluidas las opciones `--adapter-arg` cuando correspondan. Exporta `saved.ostfp` al guardar y `reopened.ostfp` después de volver a abrir el proyecto en el DAW. El verificador comprueba el Score, el WAV vinculado y los resúmenes del Manifest y de Production Session.",
+    "zh": "使用与编辑检查程序相同的末尾参数和可选的 `--adapter-arg`。保存时导出 `saved.ostfp`，通过 DAW 重新打开后导出 `reopened.ostfp`。检查程序会核对 Score、绑定的 WAV、Manifest 和 Production Session 的摘要。"
+  },
+  "| Stage | Revision | Observations |": {
+    "en": "| Stage | Revision | Observations |",
+    "ja": "| 段階 | 改訂 | 観測内容 |",
+    "es": "| Etapa | Revisión | Observaciones |",
+    "zh": "| 阶段 | 修订号 | 观测内容 |"
+  },
+  "| `open` | 1 | Two distinct note subscriptions. Both Tools read the selected note at velocity 100. |": {
+    "en": "| `open` | 1 | Two distinct note subscriptions. Both Tools read the selected note at velocity 100. |",
+    "ja": "| `open` | 1 | 別々の購読を使い、両方のToolがベロシティー100を読みます。 |",
+    "es": "| `open` | 1 | Ambas instancias leen velocidad 100 mediante suscripciones distintas. |",
+    "zh": "| `open` | 1 | 两个 Tool 通过各自的订阅读取力度 100。 |"
+  },
+  "| `edit` | 2 | Apply the VST3 proposal through the editor grant. Both Tools are notified and read velocity 90. |": {
+    "en": "| `edit` | 2 | Apply the VST3 proposal through the editor grant. Both Tools are notified and read velocity 90. |",
+    "ja": "| `edit` | 2 | 編集権限で提案を適用します。両方に通知が届き、ベロシティー90を読みます。 |",
+    "es": "| `edit` | 2 | Aplica la propuesta con el permiso de edición. Ambas reciben un aviso y leen velocidad 90. |",
+    "zh": "| `edit` | 2 | 使用编辑权限应用提案。两个 Tool 均收到通知并读取力度 90。 |"
+  },
+  "| `narrow` | 2 | Replace the observer's subscription. The new observer reads only pitch 77. |": {
+    "en": "| `narrow` | 2 | Replace the observer's subscription. The new observer reads only pitch 77. |",
+    "ja": "| `narrow` | 2 | 監視側の購読を音程だけに切り替え、音程77を読みます。 |",
+    "es": "| `narrow` | 2 | Limita la suscripción del observador a la altura. Lee la nota MIDI 77. |",
+    "zh": "| `narrow` | 2 | 将观察者的订阅改为仅读取音高，读取音高 77。 |"
+  },
+  "| `late` | 2 | Replay the observer's original edit notice and note reply through their old subscription. Both current subscriptions stay idle. |": {
+    "en": "| `late` | 2 | Replay the observer's original edit notice and note reply through their old subscription. Both current subscriptions stay idle. |",
+    "ja": "| `late` | 2 | 古い購読の通知と応答を再送しても、現在の購読では何も起こりません。 |",
+    "es": "| `late` | 2 | Reenvía el aviso y la respuesta de la suscripción anterior. Las suscripciones vigentes no reaccionan. |",
+    "zh": "| `late` | 2 | 重放旧订阅的通知与音符响应。当前的两个订阅均无操作。 |"
+  },
+  "| `save` | 2 | Export the actual saved project. Neither Tool gets a notice or reads again. |": {
+    "en": "| `save` | 2 | Export the actual saved project. Neither Tool gets a notice or reads again. |",
+    "ja": "| `save` | 2 | 実際に保存したプロジェクトを出力します。通知も再読込も発生しません。 |",
+    "es": "| `save` | 2 | Exporta el proyecto guardado. Ninguna instancia recibe un aviso ni vuelve a leer. |",
+    "zh": "| `save` | 2 | 导出实际保存的工程。两个 Tool 均未收到通知，也未再次读取。 |"
+  },
+  "| `undo` | 3 | Both Tools are notified. The editor reads velocity 100 and the observer reads pitch 77. |": {
+    "en": "| `undo` | 3 | Both Tools are notified. The editor reads velocity 100 and the observer reads pitch 77. |",
+    "ja": "| `undo` | 3 | 両方に通知が届きます。編集側はベロシティー100、監視側は音程77を読みます。 |",
+    "es": "| `undo` | 3 | Ambas reciben un aviso. El editor lee velocidad 100 y el observador, altura 77. |",
+    "zh": "| `undo` | 3 | 两个 Tool 均收到通知。编辑者读取力度 100，观察者读取音高 77。 |"
+  },
+  "| `denied` | 3 | Submit the same native proposal with a fresh ID through the pitch-only grant. Neither Tool gets a notice or reads again. |": {
+    "en": "| `denied` | 3 | Submit the same native proposal with a fresh ID through the pitch-only grant. Neither Tool gets a notice or reads again. |",
+    "ja": "| `denied` | 3 | 新しい提案IDで音程だけの権限から編集を試みます。通知も再読込も発生しません。 |",
+    "es": "| `denied` | 3 | Envía una propuesta con un ID nuevo y el permiso limitado a la altura. Las suscripciones no reaccionan. |",
+    "zh": "| `denied` | 3 | 用新的提案 ID 和仅限音高的权限提交提案。两个订阅均无操作。 |"
+  },
+  "| `redo` | 4 | Both Tools are notified. The editor reads velocity 90 and the observer reads pitch 77. |": {
+    "en": "| `redo` | 4 | Both Tools are notified. The editor reads velocity 90 and the observer reads pitch 77. |",
+    "ja": "| `redo` | 4 | 両方に通知が届きます。編集側はベロシティー90、監視側は音程77を読みます。 |",
+    "es": "| `redo` | 4 | Ambas reciben un aviso. El editor lee velocidad 90 y el observador, altura 77. |",
+    "zh": "| `redo` | 4 | 两个 Tool 均收到通知。编辑者读取力度 90，观察者读取音高 77。 |"
+  },
+  "| `reopen` | 1 | Reopen the saved project, export it and read the two views through fresh subscriptions. |": {
+    "en": "| `reopen` | 1 | Reopen the saved project, export it and read the two views through fresh subscriptions. |",
+    "ja": "| `reopen` | 1 | 保存したプロジェクトを開き直し、新しい購読で両方のビューを読みます。 |",
+    "es": "| `reopen` | 1 | Vuelve a abrir el proyecto guardado y lee ambas vistas con nuevas suscripciones. |",
+    "zh": "| `reopen` | 1 | 重新打开已保存的工程，通过两个新订阅读取视图。 |"
+  },
+  "Start the trace with `{\"traceVersion\":1,\"stages\":[...]}`. Each row records `stage`, `revision`, `subscriptions` with `editor` and `observer` IDs, and arrays of `notices` and `reads`. Notices carry `subscriptionId` and `projectRevision`. Each read adds `minimumRevision` and a `view` containing either `{\"notes\":[...]}` with the selected Score note or `{\"pitch\":77}`. Record the initial capture as a read at the stage's revision. An idle stage has empty arrays. At `late`, `replayed.notice` and `replayed.reply` carry the retired ID and project revision. The reply also carries its original `view`. For `edit` and `denied`, `attempt` carries the submitting `subscriptionId`, a `proposalId`, the returned `proposal` and the observed `outcome` (`committed` or `not-authorized`).": {
+    "en": "Start the trace with `{\"traceVersion\":1,\"stages\":[...]}`. Each row records `stage`, `revision`, `subscriptions` with `editor` and `observer` IDs, and arrays of `notices` and `reads`. Notices carry `subscriptionId` and `projectRevision`. Each read adds `minimumRevision` and a `view` containing either `{\"notes\":[...]}` with the selected Score note or `{\"pitch\":77}`. Record the initial capture as a read at the stage's revision. An idle stage has empty arrays. At `late`, `replayed.notice` and `replayed.reply` carry the retired ID and project revision. The reply also carries its original `view`. For `edit` and `denied`, `attempt` carries the submitting `subscriptionId`, a `proposalId`, the returned `proposal` and the observed `outcome` (`committed` or `not-authorized`).",
+    "ja": "記録は `{\"traceVersion\":1,\"stages\":[...]}` から始めます。各段階に `stage`、`revision`、`subscriptions` で `editor` と `observer` のID、`notices` と `reads` の配列を記録します。通知には `subscriptionId` と `projectRevision` を入れます。読み取りにはさらに `minimumRevision` と `view` を入れます。ビューには選択したスコア上のノートを含む `{\"notes\":[...]}` または `{\"pitch\":77}` を入れます。最初の取得も、その段階の改訂での読み取りとして記録します。動作がなければ配列は空です。`late` では `replayed.notice` と `replayed.reply` に旧購読のIDと改訂を入れ、応答には元の `view` も入れます。`edit` と `denied` では、`attempt` に送信側の `subscriptionId`、`proposalId`、返された `proposal`、観測した `outcome`（`committed` または `not-authorized`）を記録します。",
+    "es": "Inicia la traza con `{\"traceVersion\":1,\"stages\":[...]}`. Registra en cada etapa `stage`, `revision`, `subscriptions` con los ID de `editor` y `observer`, y las listas `notices` y `reads`. Cada aviso incluye `subscriptionId` y `projectRevision`. Cada lectura añade `minimumRevision` y una `view` que contiene `{\"notes\":[...]}` con la nota seleccionada del Score o `{\"pitch\":77}`. Registra la primera captura como lectura de la revisión de esa etapa. Si no hubo actividad, deja las listas vacías. En `late`, `replayed.notice` y `replayed.reply` incluyen el ID retirado y su revisión. La respuesta también lleva la `view` original. En `edit` y `denied`, `attempt` incluye el `subscriptionId` del solicitante, un `proposalId`, la `proposal` devuelta y el `outcome` observado (`committed` o `not-authorized`).",
+    "zh": "以 `{\"traceVersion\":1,\"stages\":[...]}` 开始跟踪记录。每个阶段记录 `stage`、`revision`、`subscriptions` 中的 `editor` 与 `observer` ID，以及 `notices` 和 `reads` 数组。通知包含 `subscriptionId` 和 `projectRevision`。每条读取记录还包含 `minimumRevision` 和 `view`，其中保存带有所选 Score 音符的 `{\"notes\":[...]}` 或 `{\"pitch\":77}`。把首次捕获记录为该阶段修订号下的读取。无操作的阶段使用空数组。在 `late` 阶段，`replayed.notice` 与 `replayed.reply` 包含已停用的订阅 ID 及其工程修订号，响应还包含原始 `view`。在 `edit` 与 `denied` 阶段，`attempt` 包含提交方的 `subscriptionId`、`proposalId`、返回的 `proposal` 与实际观测到的 `outcome`（`committed` 或 `not-authorized`）。"
+  },
+  "The checker retains the reported trace and hashes of the exports, fixture, checker, adapter, loader and Tool. An external DAW claim requires the actual DAW run and its source records. Keep them with the Editing Profile report.": {
+    "en": "The checker retains the reported trace and hashes of the exports, fixture, checker, adapter, loader and Tool. An external DAW claim requires the actual DAW run and its source records. Keep them with the Editing Profile report.",
+    "ja": "検証器は提出された実行記録と、出力ファイル、フィクスチャー、検証器、アダプター、ローダー、Toolのハッシュを保管します。外部DAWでの動作を示すには、実際のDAWでの実行と元の記録が必要です。編集プロファイルの報告書と一緒に保管します。",
+    "es": "El verificador conserva la traza y las huellas de las exportaciones, el módulo de prueba, el verificador, el adaptador, el cargador y el Tool. Para demostrar el funcionamiento en un DAW externo, ejecuta la prueba en el DAW y conserva sus registros originales junto con el informe del perfil de edición.",
+    "zh": "检查程序会保留提交的跟踪记录，以及导出文件、测试模块、检查程序、适配器、加载器和 Tool 的哈希值。要证明外部 DAW 的行为，需要在实际 DAW 中运行并保留原始记录。请将这些记录与编辑配置文件报告一同保存。"
+  },
+  "Run from the repository root. Use the current Windows loader and fixture built in the [native module smoke test](../../../sdk/cpp/README.md#windows-native-module-smoke-test) for `$VstHost` and `$VstGain`. The verifier starts the loader with `--fixture --parameter-session`. Set `$ClapHost` and `$ClapGain` to the CLAP test host and gain module from the build above.": {
+    "en": "Run from the repository root. Use the current Windows loader and fixture built in the [native module smoke test](../../../sdk/cpp/README.md#windows-native-module-smoke-test) for `$VstHost` and `$VstGain`. The verifier starts the loader with `--fixture --parameter-session`. Set `$ClapHost` and `$ClapGain` to the CLAP test host and gain module from the build above.",
+    "ja": "リポジトリのルートから実行します。[Windowsのビルド手順](../../../sdk/cpp/README.md#windows-native-module-smoke-test)に沿って現行のVST3ローダーとフィクスチャーをビルドし、`$VstHost` と `$VstGain` に指定します。検証器はローダーを `--fixture --parameter-session` で起動します。`$ClapHost` と `$ClapGain` には上でビルドしたCLAPテストホストとゲインモジュールを指定します。",
+    "es": "Ejecuta el comando desde la raíz del repositorio. Usa el cargador y el módulo VST3 de prueba de las [instrucciones para Windows](../../../sdk/cpp/README.md#windows-native-module-smoke-test) como `$VstHost` y `$VstGain`. El verificador inicia el cargador con `--fixture --parameter-session`. Asigna a `$ClapHost` y `$ClapGain` el host de pruebas y el módulo CLAP de ganancia compilados antes.",
+    "zh": "从仓库根目录运行。根据 [Windows 构建说明](../../../sdk/cpp/README.md#windows-native-module-smoke-test)构建当前的 VST3 加载器和测试模块，并将路径设为 `$VstHost` 和 `$VstGain`。检查程序使用 `--fixture --parameter-session` 启动加载器。将上面构建的 CLAP 测试宿主与增益模块设为 `$ClapHost` 和 `$ClapGain`。"
   }
 }
