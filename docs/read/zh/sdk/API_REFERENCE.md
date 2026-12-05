@@ -111,7 +111,7 @@ flowchart LR
 
 ## 在已有片段中生成鼓点
 
-将独立 Core 6.0、鼓轨与空片段 ID、轨道已分配的鼓组 ID、三个不同的 Sound Slot ID，以及对齐 4/4 小节的 Source Tick 传给 `generateRhythm` 或 `generate_rhythm`。PPQ 必须能被 4 整除。内置 Provider 生成底鼓、军鼓和八分闭镲。自定义 Provider 可返回最多 24 个不同的八分音符位置（0–7）与槽位索引（0–2）组合。音符通过 `soundSlotId` 引用槽位。`materializeRhythmCandidate` 或 `materialize_rhythm_candidate` 核对原始字节、鼓组、范围及候选，再返回单独的 Core。
+将独立 Core 6.0、鼓轨与空片段 ID、轨道已分配的鼓组 ID、三个不同的 Sound Slot ID，以及对齐固定 3/4 或 4/4 小节的 Source Tick 传给 `generateRhythm` 或 `generate_rhythm`。PPQ 必须能被 4 整除。内置 Provider 生成底鼓、军鼓和八分闭镲。自定义 Provider 返回不同的八分位置和槽位索引（0–2）的组合。3/4 时收到 `beatsPerBar: 3`（Python 为 `beats_per_bar`），可用位置 0–5，最多 18 个鼓点。4/4 时可用位置 0–7，最多 24 个。音符通过 `soundSlotId` 引用槽位。`materializeRhythmCandidate` 或 `materialize_rhythm_candidate` 核对原始字节、鼓组、范围及候选，再返回单独的 Core。
 
 [JavaScript](../../../../examples/sdk/offline-rhythm.mjs) · [Python](../../../../examples/sdk/offline-rhythm.py) · [节奏网格与输入](../../../../docs/MUSIC_GENERATION_ENGINE.zh.md#first-rhythm-generator)
 
@@ -119,7 +119,7 @@ flowchart LR
 
 ## 生成并应用一个三声部乐句
 
-将同一小节、不同轨道的三个声部请求传给 `generatePhrase` 或 `generate_phrase`。每个声部使用独立的请求 ID。可只替换旋律、贝斯或节奏的 Provider。候选将三个结果绑定至同一原始 Core。`materializePhraseCandidate` 或 `materialize_phrase_candidate` 验证三个声部后返回一个独立 Core。输入过期、声部无效或输出超出字节限制时，整个编辑停止。
+将固定 3/4 或 4/4 的同一小节、不同轨道的三个声部请求传给 `generatePhrase` 或 `generate_phrase`。`--waltz` 示例重新读取三个旋律音符、两个贝斯音符和九个鼓点。每个声部使用独立的请求 ID。可只替换旋律、贝斯或节奏的 Provider。候选将三个结果绑定至同一原始 Core。`materializePhraseCandidate` 或 `materialize_phrase_candidate` 验证三个声部后返回一个独立 Core。输入过期、声部无效或输出超出字节限制时，整个编辑停止。
 
 为任一语言的示例传入 `--existing-project`，即可将候选应用到 `phrase-routing.ostfp`。调用 `materializeOstfpPhraseCandidate` 或 `materialize_ostfp_phrase_candidate` 时传入原归档的标识、限制、请求和候选。SDK 校验原 ZIP 和 Core，更新 Production 与 Manifest 的哈希值，再返回一个独立的归档。三条混音路由和已绑定的附件均会保留。带有 Audio Model、Expression、DSP 或插件状态的项目需要另行审核。 [OSTFP 示例](../../../../examples/sdk/phrase-routing.ostfp)
 

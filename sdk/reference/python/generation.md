@@ -1077,7 +1077,7 @@ generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length
 
 **戻り値 / Returns** `MelodyCandidate`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L257) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.py#L23)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L255) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.py#L23)
 
 ## generate_phrase
 
@@ -1117,7 +1117,7 @@ generate_rhythm(source: bytes, request: RhythmGenerationRequest, max_byte_length
 
 **戻り値 / Returns** `RhythmCandidate`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L154) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-rhythm.py#L8)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L156) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-rhythm.py#L17)
 
 ## GenerationCancellationReply
 
@@ -2241,7 +2241,7 @@ materialize_melody_candidate(source: bytes, request: MelodyGenerationRequest, ca
 
 **戻り値 / Returns** `MelodyCoreOutput`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L277) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.py#L36)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L275) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.py#L36)
 
 ## materialize_phrase_candidate
 
@@ -2281,7 +2281,7 @@ materialize_rhythm_candidate(source: bytes, request: RhythmGenerationRequest, ca
 
 **戻り値 / Returns** `RhythmCoreOutput`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L173) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-rhythm.py#L9)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L177) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-rhythm.py#L18)
 
 ## MelodyCandidate
 
@@ -2696,7 +2696,7 @@ RhythmCandidate
 
 **この型を使う操作 / Used by** [generate_rhythm](generation.md#generate_rhythm) · [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L73)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L74)
 
 ## RhythmCoreOutput
 
@@ -2721,7 +2721,7 @@ RhythmCoreOutput
 
 **この型を使う操作 / Used by** [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L81)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L82)
 
 ## RhythmGeneratedNote
 
@@ -2746,7 +2746,7 @@ RhythmGeneratedNote
 | `velocity: int \| None` | — |
 | `as_dict(self) -> dict[str, object]` | バイトの識別情報を、他の資料と照合しやすい辞書に変換する。 |
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L58)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L59)
 
 ## RhythmGenerationContext
 
@@ -2772,6 +2772,7 @@ RhythmGenerationContext
 | `ppq: int` | — |
 | `kit_id: str` | — |
 | `slot_ids: tuple[str, str, str]` | — |
+| `beats_per_bar: int \| None` | — |
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L29)
 
@@ -2827,7 +2828,7 @@ RhythmHit
 | `step: int` | — |
 | `slot_index: int` | — |
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L41)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L42)
 
 ## RhythmProvider
 
@@ -2843,7 +2844,7 @@ RhythmProvider = Callable[[RhythmGenerationContext], RhythmProviderResult]
 
 **この型を使う操作 / Used by** [generate_rhythm](generation.md#generate_rhythm)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L54)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L55)
 
 ## RhythmProviderResult
 
@@ -2865,7 +2866,7 @@ RhythmProviderResult
 | `engine_version: str` | — |
 | `hits: tuple[RhythmHit, ...]` | — |
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L48)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L49)
 
 ## save_generation_provider_checkpoint
 

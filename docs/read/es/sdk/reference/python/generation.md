@@ -1166,7 +1166,7 @@ generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length
 
 **Devuelve** `MelodyCandidate`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L257) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.py#L23)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L255) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.py#L23)
 
 ## generate_phrase
 
@@ -1210,7 +1210,7 @@ generate_rhythm(source: bytes, request: RhythmGenerationRequest, max_byte_length
 
 **Devuelve** `RhythmCandidate`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L154) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-rhythm.py#L8)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L156) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-rhythm.py#L17)
 
 ## GenerationCancellationReply
 
@@ -2430,7 +2430,7 @@ materialize_melody_candidate(source: bytes, request: MelodyGenerationRequest, ca
 
 **Devuelve** `MelodyCoreOutput`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L277) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.py#L36)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L275) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.py#L36)
 
 ## materialize_phrase_candidate
 
@@ -2474,7 +2474,7 @@ materialize_rhythm_candidate(source: bytes, request: RhythmGenerationRequest, ca
 
 **Devuelve** `RhythmCoreOutput`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L173) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-rhythm.py#L9)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L177) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-rhythm.py#L18)
 
 ## MelodyCandidate
 
@@ -2925,7 +2925,7 @@ RhythmCandidate
 
 **Usado por** [generate_rhythm](generation.md#generate_rhythm) · [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate)
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L73)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L74)
 
 ## RhythmCoreOutput
 
@@ -2952,7 +2952,7 @@ RhythmCoreOutput
 
 **Usado por** [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate)
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L81)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L82)
 
 ## RhythmGeneratedNote
 
@@ -2979,7 +2979,7 @@ RhythmGeneratedNote
 | `velocity: int \| None` | — |
 | `as_dict(self) -> dict[str, object]` | Convertir la información de identificación del empleo en un diccionario fácil de combinar con otros materiales. |
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L58)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L59)
 
 ## RhythmGenerationContext
 
@@ -3007,6 +3007,7 @@ RhythmGenerationContext
 | `ppq: int` | — |
 | `kit_id: str` | — |
 | `slot_ids: tuple[str, str, str]` | — |
+| `beats_per_bar: int \| None` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L29)
 
@@ -3066,7 +3067,7 @@ RhythmHit
 | `step: int` | — |
 | `slot_index: int` | — |
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L41)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L42)
 
 ## RhythmProvider
 
@@ -3084,7 +3085,7 @@ RhythmProvider = Callable[[RhythmGenerationContext], RhythmProviderResult]
 
 **Usado por** [generate_rhythm](generation.md#generate_rhythm)
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L54)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L55)
 
 ## RhythmProviderResult
 
@@ -3108,7 +3109,7 @@ RhythmProviderResult
 | `engine_version: str` | — |
 | `hits: tuple[RhythmHit, ...]` | — |
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L48)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L49)
 
 ## save_generation_provider_checkpoint
 

@@ -111,7 +111,7 @@ Usa `generateBass` o `generate_bass` con un Score Core 6.0, un clip melódico va
 
 ## Generar un patrón de batería en un clip existente
 
-Usa `generateRhythm` o `generate_rhythm` con Core 6.0, una pista de batería, un clip vacío, el ID del kit asignado, tres Sound Slot ID distintos y el Source Tick inicial de un compás de 4/4. PPQ debe ser divisible por cuatro. El proveedor integrado coloca bombo, caja y charles. Un proveedor propio puede devolver hasta 24 pares distintos de posición de corchea (0–7) e índice de ranura (0–2). Las notas usan `soundSlotId`. `materializeRhythmCandidate` o `materialize_rhythm_candidate` verifica el original, el kit, el intervalo y el candidato antes de devolver un Core separado.
+Usa `generateRhythm` o `generate_rhythm` con Core 6.0, una pista de batería, un clip vacío, el ID del kit asignado, tres Sound Slot ID distintos y el Source Tick inicial de un compás fijo de 3/4 o 4/4. PPQ debe ser divisible por cuatro. El proveedor integrado coloca bombo, caja y charles. Un proveedor propio devuelve pares distintos de posición de corchea e índice de ranura (0–2). En 3/4 recibe `beatsPerBar: 3` (`beats_per_bar` en Python) con posiciones 0–5 y hasta 18 golpes. En 4/4, admite posiciones 0–7 y hasta 24 golpes. Las notas usan `soundSlotId`. `materializeRhythmCandidate` o `materialize_rhythm_candidate` verifica el original, el kit, el intervalo y el candidato antes de devolver un Core separado.
 
 [JavaScript](../../../../examples/sdk/offline-rhythm.mjs) · [Python](../../../../examples/sdk/offline-rhythm.py) · [Patrón y entrada de ritmo](../../../../docs/MUSIC_GENERATION_ENGINE.es.md#first-rhythm-generator)
 
@@ -119,7 +119,7 @@ Usa `generateRhythm` o `generate_rhythm` con Core 6.0, una pista de batería, un
 
 ## Generar y aplicar una frase de tres partes
 
-Usa `generatePhrase` o `generate_phrase` con las tres solicitudes, en pistas distintas y en el mismo compás. Cada parte tiene su propio ID. Puedes cambiar solo el proveedor de melodía, bajo o ritmo. El candidato vincula las tres partes con el mismo Core original. `materializePhraseCandidate` o `materialize_phrase_candidate` verifica las tres y devuelve un Core separado. Una entrada obsoleta, una parte inválida o un resultado demasiado grande detienen toda la edición.
+Usa `generatePhrase` o `generate_phrase` con las tres solicitudes, en pistas distintas y en el mismo compás fijo de 3/4 o 4/4. El ejemplo `--waltz` vuelve a leer tres notas de melodía, dos de bajo y nueve golpes. Cada parte tiene su propio ID. Puedes cambiar solo el proveedor de melodía, bajo o ritmo. El candidato vincula las tres partes con el mismo Core original. `materializePhraseCandidate` o `materialize_phrase_candidate` verifica las tres y devuelve un Core separado. Una entrada obsoleta, una parte inválida o un resultado demasiado grande detienen toda la edición.
 
 Ejecuta cualquiera de los ejemplos con `--existing-project` para aplicar la propuesta a `phrase-routing.ostfp`. Pasa la identidad del archivo original, los límites, la solicitud y la propuesta a `materializeOstfpPhraseCandidate` o `materialize_ostfp_phrase_candidate`. El SDK comprueba el Core y el ZIP originales, actualiza los hashes de Production y Manifest y devuelve un archivo independiente. Conserva las tres rutas del mezclador y el adjunto vinculado. Los proyectos con Audio Model, Expression, DSP o estado de plugins requieren una revisión por separado. [Ejemplo OSTFP](../../../../examples/sdk/phrase-routing.ostfp)
 

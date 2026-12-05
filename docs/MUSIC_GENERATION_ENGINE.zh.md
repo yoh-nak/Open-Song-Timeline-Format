@@ -189,6 +189,8 @@ hh   ×   ×   ×   ×   ×   ×   ×   ×
 
 TypeScript／JavaScript 与 Python 已实现此节奏范围。两种 SDK 的内置 Provider 生成相同的 12 个 Core 事件，结果逐字节一致。自定义 Provider 可在同一网格选择位置与槽位。
 
+固定 3/4 有六个八分位置。内置 Rhythm 在第 1、3 拍放底鼓，第 2 拍放军鼓，每个八分位置放闭镲，共九个鼓点。`offline-rhythm` 示例可加 `--waltz`。自定义 Provider 可以使用位置 0–5，最多 18 个不同的鼓点。
+
 <a name="first-phrase-generator"></a>
 
 ## 首个乐句生成器提案
@@ -242,3 +244,5 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py \
 生成起点使用从 0 计算的 Source Tick。在 4/4、480 PPQ 下，前两个小节从 0 和 1920 开始。将 `timeline.barOrigin` 设为 1 会改变显示的小节编号。Harmony、Melody、Bass、Rhythm 和 Phrase 均会保留这些位置和已保存的编号设置。
 
 Harmony 也支持固定 3/4，使用 Source Tick 0 的拍号计算小节长度。安装 SDK 后可运行 `node examples/sdk/offline-harmony.mjs --waltz` 或 `python examples/sdk/offline-harmony.py --waltz`。在 960 PPQ 的示例中，重新打开项目后，C、F、G、C 位于 0、2880、5760 和 8640。
+
+运行 `offline-phrase --waltz` 可生成固定 3/4 的一个小节。在 480 PPQ 下，三个声部从 Source Tick 1440 开始。合并后的 Core 包含三个旋律音符、两个贝斯音符和九个鼓点。编辑并重新打开只包含 Score 的 OSTFP 后，Core 的字节完全一致。

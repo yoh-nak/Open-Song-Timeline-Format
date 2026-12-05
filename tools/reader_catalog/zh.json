@@ -37,6 +37,7 @@
   "確認した3パートを一度にスコアへ反映したい": "在一次编辑中将三个已审阅声部应用到 Score",
   "確認した3パートを一度にスコアへ反映したい。": "在一次编辑中将三个已审阅声部应用到 Score。",
   "Eighth-note position, from zero through seven.": "八分音符位置，取值为 0 至 7。",
+  "Zero-based eighth-note position within the selected bar.": "所选小节内的八分音符位置，从 0 开始计数。",
   "Kick, snare, closed hat in this order.": "依次为底鼓、军鼓和闭镲。",
   "Propose a one-bar Rhythm for three explicit Drum Kit slots.": "使用鼓组内明确指定的三个槽位提议一小节节奏。",
   "Select one eighth-note step and a slot index within the three role assignments.": "选择一个八分音符位置与三个角色中的槽位索引。",

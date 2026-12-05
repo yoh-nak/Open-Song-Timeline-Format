@@ -1166,7 +1166,7 @@ generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length
 
 **返回值** `MelodyCandidate`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L257) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L23)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L255) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L23)
 
 ## generate_phrase
 
@@ -1210,7 +1210,7 @@ generate_rhythm(source: bytes, request: RhythmGenerationRequest, max_byte_length
 
 **返回值** `RhythmCandidate`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L154) · [操作约定](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-rhythm.py#L8)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L156) · [操作约定](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-rhythm.py#L17)
 
 ## GenerationCancellationReply
 
@@ -2430,7 +2430,7 @@ materialize_melody_candidate(source: bytes, request: MelodyGenerationRequest, ca
 
 **返回值** `MelodyCoreOutput`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L277) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L36)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L275) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L36)
 
 ## materialize_phrase_candidate
 
@@ -2474,7 +2474,7 @@ materialize_rhythm_candidate(source: bytes, request: RhythmGenerationRequest, ca
 
 **返回值** `RhythmCoreOutput`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L173) · [操作约定](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-rhythm.py#L9)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L177) · [操作约定](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-rhythm.py#L18)
 
 ## MelodyCandidate
 
@@ -2925,7 +2925,7 @@ RhythmCandidate
 
 **使用的** [generate_rhythm](generation.md#generate_rhythm) · [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L73)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L74)
 
 ## RhythmCoreOutput
 
@@ -2952,7 +2952,7 @@ RhythmCoreOutput
 
 **使用的** [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L81)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L82)
 
 ## RhythmGeneratedNote
 
@@ -2979,7 +2979,7 @@ RhythmGeneratedNote
 | `velocity: int \| None` | — |
 | `as_dict(self) -> dict[str, object]` | 将工作识别信息转换为与其他材料相匹配的词典。 |
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L58)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L59)
 
 ## RhythmGenerationContext
 
@@ -3007,6 +3007,7 @@ RhythmGenerationContext
 | `ppq: int` | — |
 | `kit_id: str` | — |
 | `slot_ids: tuple[str, str, str]` | — |
+| `beats_per_bar: int \| None` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L29)
 
@@ -3066,7 +3067,7 @@ RhythmHit
 | `step: int` | — |
 | `slot_index: int` | — |
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L41)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L42)
 
 ## RhythmProvider
 
@@ -3084,7 +3085,7 @@ RhythmProvider = Callable[[RhythmGenerationContext], RhythmProviderResult]
 
 **使用的** [generate_rhythm](generation.md#generate_rhythm)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L54)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L55)
 
 ## RhythmProviderResult
 
@@ -3108,7 +3109,7 @@ RhythmProviderResult
 | `engine_version: str` | — |
 | `hits: tuple[RhythmHit, ...]` | — |
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L48)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L49)
 
 ## save_generation_provider_checkpoint
 

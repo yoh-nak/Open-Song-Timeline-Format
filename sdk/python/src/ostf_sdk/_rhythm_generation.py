@@ -35,6 +35,7 @@ class RhythmGenerationContext:
     ppq: int
     kit_id: str
     slot_ids: tuple[str, str, str]
+    beats_per_bar: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -124,17 +125,18 @@ def _prepare(source, request, limit, expected=None):
     if any(note.get("soundSlotId") not in members for clip in track["clips"] for note in clip["notes"]):
         raise SdkError("SDK.INVALID_STRUCTURE", "An authored Drum Track Note is outside its Drum Kit.")
     context = RhythmGenerationContext(scope.identity, request.track_id, request.clip_id, request.start_tick,
-                                       scope.clip_start, scope.ppq, request.kit_id, slots)
+                                       scope.clip_start, scope.ppq, request.kit_id, slots, 3 if scope.beats == 3 else None)
     return scope, context
 
 
 def _candidate_from(request, scope, context, value):
+    steps = scope.beats * 2
     if (not isinstance(value, RhythmProviderResult) or not _valid_id(value.engine_id) or not _valid_id(value.engine_version)
-            or not isinstance(value.hits, (list, tuple)) or not 1 <= len(value.hits) <= 24):
+            or not isinstance(value.hits, (list, tuple)) or not 1 <= len(value.hits) <= steps * 3):
         raise SdkError("SDK.INVALID_STRUCTURE", "Invalid Rhythm provider result.")
     pairs = set()
     for hit in value.hits:
-        if (not isinstance(hit, RhythmHit) or type(hit.step) is not int or not 0 <= hit.step < 8
+        if (not isinstance(hit, RhythmHit) or type(hit.step) is not int or not 0 <= hit.step < steps
                 or type(hit.slot_index) is not int or not 0 <= hit.slot_index < 3 or (hit.step, hit.slot_index) in pairs):
             raise SdkError("SDK.INVALID_STRUCTURE", "Expected distinct Rhythm hits on the selected bar grid and slots.")
         pairs.add((hit.step, hit.slot_index))
@@ -155,7 +157,9 @@ def generate_rhythm(source: bytes, request: RhythmGenerationRequest, max_byte_le
                     provider: RhythmProvider | None = None) -> RhythmCandidate:
     """Propose a one-bar Rhythm for three explicit Drum Kit slots."""
     scope, context = _prepare(source, request, max_byte_length)
-    choice = provider(context) if provider is not None else RhythmProviderResult("org.ostf.rhythm.backbeat", "1", _PATTERN)
+    choice = (provider(context) if provider is not None else
+              RhythmProviderResult("org.ostf.rhythm.backbeat", "1",
+                                   tuple(hit for hit in _PATTERN if hit.step < scope.beats * 2)))
     return _candidate_from(request, scope, context, choice)
 
 

@@ -74,6 +74,44 @@ class PhraseGenerationTests(unittest.TestCase):
         with self.assertRaisesRegex(SdkError, "Expected one complete bar"):
             generate_phrase(phrase_input, shifted, CAP)
 
+    def test_three_four_rhythm_and_phrase(self):
+        profile = inspect_implementation_profile(describe_capabilities(), CAP)
+        for name in ("offline-rhythm-3-4", "offline-phrase-3-4"):
+            claim = next(value for value in profile["claims"] if value["id"] == name)
+            self.assertEqual(claim["actions"], ("generate",))
+        core = json.loads(PHRASE_SOURCE)
+        core["timeline"]["meterChanges"][0]["numerator"] = 3
+        core["harmony"]["chords"][0].update(start=1440, duration=1440)
+        core["tracks"][0]["clips"][0]["start"] = 1200
+        source = json.dumps(core).encode()
+        request = replace(self.request, melody=replace(self.request.melody, start_tick=1440),
+                          bass=replace(self.request.bass, start_tick=1440),
+                          rhythm=replace(self.request.rhythm, start_tick=1440))
+        candidate = generate_phrase(source, request, CAP)
+        self.assertEqual([(hit.step, hit.slot_index) for hit in candidate.rhythm.provider.hits],
+                         [(0, 0), (0, 2), (1, 2), (2, 1), (2, 2), (3, 2), (4, 0), (4, 2), (5, 2)])
+        result = materialize_phrase_candidate(source, request, candidate, CAP)
+        output = result.output.copy_bytes()
+        for part, count in zip((request.melody, request.bass, request.rhythm), (3, 2, 9), strict=True):
+            notes = read_core_note_window(output, 1440, 2880, CAP, 100, track_id=part.track_id, clip_id=part.clip_id)
+            self.assertEqual(len(notes), count)
+            self.assertEqual(notes[0].start_tick, 1440)
+            self.assertTrue(all(note.end_tick <= 2880 for note in notes))
+        limits = OstfpLimits(max_archive_bytes=CAP, max_expanded_bytes=CAP, max_members=8)
+        project = package_score(source, limits, "phrase-waltz", "Phrase waltz")
+        archive = materialize_ostfp_phrase_candidate(project.original.copy_bytes(), project.original.identify(),
+                                                    limits, request, candidate)
+        reopened = open_project(archive.copy_bytes(), limits)
+        self.assertEqual(reopened.score.original.copy_bytes(), output)
+
+        def beyond_bar(context):
+            self.assertEqual(context.beats_per_bar, 3)
+            return RhythmProviderResult("probe", "1", (RhythmHit(6, 1),))
+
+        with self.assertRaises(SdkError) as invalid:
+            generate_rhythm(source, request.rhythm, CAP, beyond_bar)
+        self.assertEqual(invalid.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+
     def test_materialize_exact_phrase_from_one_original(self):
         profile = inspect_implementation_profile(describe_capabilities(), CAP)
         claim = next(value for value in profile["claims"] if value["id"] == "offline-phrase")

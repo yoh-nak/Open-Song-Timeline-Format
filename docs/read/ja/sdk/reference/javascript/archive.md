@@ -539,7 +539,7 @@ await materializeOstfpPhraseCandidate(source, expected, limits, request, candida
 
 **戻り値** `Promise<ByteSequence>`
 
-[宣言](../../../../../../sdk/typescript/src/package.ts#L5237) · [操作の契約](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し](../../../../../../examples/sdk/offline-phrase.mjs#L22)
+[宣言](../../../../../../sdk/typescript/src/package.ts#L5237) · [操作の契約](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し](../../../../../../examples/sdk/offline-phrase.mjs#L26)
 
 ## openProject
 

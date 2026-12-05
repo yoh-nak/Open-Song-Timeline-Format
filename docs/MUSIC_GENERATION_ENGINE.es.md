@@ -189,6 +189,8 @@ Ambos SDK leyeron los 12 eventos del ejemplo preparado a mano, incluidos los sim
 
 TypeScript/JavaScript y Python ya implementan este ritmo. Sus proveedores integrados producen los mismos 12 eventos y los mismos bytes. Los proveedores propios pueden elegir posiciones y ranuras de la cuadrícula.
 
+En 3/4 fijo hay seis posiciones de corchea. Rhythm pone bombo en los pulsos 1 y 3, caja en el 2 y charles cerrado en cada corchea, nueve golpes en total. Ejecuta `offline-rhythm` con `--waltz`. Un proveedor propio admite posiciones 0–5 y hasta 18 golpes distintos.
+
 <a name="first-phrase-generator"></a>
 
 ## Primera propuesta del generador de frases
@@ -242,3 +244,5 @@ Bajo Generation, mostrar el motor local y el proveedor externo como entradas al 
 La generación usa posiciones Source Tick medidas desde 0. Con 480 PPQ en 4/4, los dos primeros compases empiezan en 0 y 1920. `timeline.barOrigin` con valor 1 cambia la numeración que se muestra. Harmony, Melody, Bass, Rhythm y Phrase conservan tanto estas posiciones como la numeración guardada.
 
 Harmony también admite 3/4 fijo a partir del compás declarado en el tick 0. Con el SDK instalado, ejecuta `node examples/sdk/offline-harmony.mjs --waltz` o `python examples/sdk/offline-harmony.py --waltz`. A 960 PPQ, el proyecto reabierto contiene C, F, G y C en los ticks 0, 2880, 5760 y 8640.
+
+Ejecuta `offline-phrase` con `--waltz` para un compás fijo de 3/4. A 480 PPQ, las tres partes empiezan en el Source Tick 1440 y el Core combina tres notas de melodía, dos de bajo y nueve golpes. Al editar y reabrir un OSTFP con solo el Score se obtuvieron los mismos bytes.

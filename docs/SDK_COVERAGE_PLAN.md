@@ -68,11 +68,15 @@ The `offline-bass-3-4` offer generates two Notes over fixed 3/4. The built-in Pr
 
 The `offline-rhythm` offer generates and materializes hits for three declared Sound Slot IDs in one existing Drum Track and empty Clip. Both SDKs verify kit membership, uniqueness and candidate freshness. The shared example has 12 events, including simultaneous hits on different slots. [Rhythm API and runnable examples](../sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip)
 
+The `offline-rhythm-3-4` offer uses six eighth-note steps and up to 18 distinct hits. The built-in provider places nine hits across the three slots.
+
 The JavaScript and Python Harmony examples call the same independent worker with a bounded local JSON exchange. Both keep the original Core inside the host and verify the worker’s degrees through the existing Provider path. Windows verified identical output Core hashes and the same four failure conditions. [Local Harmony Provider example](MUSIC_GENERATION_ENGINE.md#local-harmony-provider)
 
 The audition example maps approved Core chords to absolute-frame note events in an application script and uses the independent polyphonic renderer. Windows confirmed exact frame starts, release boundaries and WAV identity across processing blocks, with both constant tempo and a mid-bar change. [Harmony audition example](MUSIC_GENERATION_ENGINE.md#audition-generated-harmony)
 
 The `offline-phrase` offer generates and jointly materializes three Melody, Bass and Rhythm candidates across distinct Tracks in one authored bar. Both SDKs verify each candidate against the same original Core and return one combined result. A failed check or byte bound leaves the original intact. [Phrase API and runnable examples](../sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase)
+
+The `offline-phrase-3-4` offer coordinates the fixed 3/4 recipes in one bar. The standalone example rereads 14 notes across the three parts.
 
 Both SDKs also materialize all three parts in one existing OSTFP release-format project with optional routing-only Production. The archive and embedded Core pins are checked independently. The SDK updates the affected Score and Production bindings and preserves mixer settings and attachments. [Routed Phrase fixture](../examples/sdk/phrase-routing.ostfp)
 

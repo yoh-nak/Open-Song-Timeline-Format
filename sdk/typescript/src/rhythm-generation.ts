@@ -21,10 +21,12 @@ export interface RhythmGenerationContext {
   readonly kitId: string;
   /** Kick, snare, closed hat in this order. */
   readonly slotIds: readonly [string, string, string];
+  /** Present for a three-beat bar. Omission means four beats. */
+  readonly beatsPerBar?: 3;
 }
 
 export interface RhythmHit {
-  /** Eighth-note position, from zero through seven. */
+  /** Zero-based eighth-note position within the selected bar. */
   readonly step: number;
   readonly slotIndex: number;
 }
@@ -92,18 +94,20 @@ async function prepare(source: Uint8Array, request: RhythmGenerationRequest, max
       throw new SdkError("SDK.INVALID_STRUCTURE", "An authored Drum Track Note is outside its Drum Kit.");
     }
   }
-  return {...scope, context: Object.freeze({...scope.context, kitId, slotIds})};
+  const beatsPerBar = scope.beats === 3 ? {beatsPerBar: 3 as const} : {};
+  return {...scope, context: Object.freeze({...scope.context, kitId, slotIds, ...beatsPerBar})};
 }
 
 function candidateFrom(scope: Awaited<ReturnType<typeof prepare>>, value: RhythmProviderResult): RhythmCandidate {
+  const steps = scope.beats * 2;
   if (!value || typeof value.engineId !== "string" || !idPattern.test(value.engineId) ||
       typeof value.engineVersion !== "string" || !idPattern.test(value.engineVersion) ||
-      !Array.isArray(value.hits) || value.hits.length < 1 || value.hits.length > 24) {
+      !Array.isArray(value.hits) || value.hits.length < 1 || value.hits.length > steps * 3) {
     throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid Rhythm provider result.");
   }
   const used = new Set<number>();
   const hits = Array.from(value.hits, hit => {
-    if (!hit || !Number.isInteger(hit.step) || hit.step < 0 || hit.step >= 8 ||
+    if (!hit || !Number.isInteger(hit.step) || hit.step < 0 || hit.step >= steps ||
         !Number.isInteger(hit.slotIndex) || hit.slotIndex < 0 || hit.slotIndex >= 3 ||
         Object.keys(hit).length !== 2 || used.has(hit.step * 3 + hit.slotIndex)) {
       throw new SdkError("SDK.INVALID_STRUCTURE", "Expected distinct Rhythm hits on the selected bar grid and slots.");
@@ -128,7 +132,8 @@ export async function generateRhythm(source: Uint8Array, request: RhythmGenerati
   provider?: RhythmProvider): Promise<RhythmCandidate> {
   const scope = await prepare(source, request, maxByteLength);
   const choice = provider ? await provider(scope.context) : {
-    engineId: "org.ostf.rhythm.backbeat", engineVersion: "1", hits: pattern.map(([step, slotIndex]) => ({step, slotIndex})),
+    engineId: "org.ostf.rhythm.backbeat", engineVersion: "1",
+    hits: pattern.filter(([step]) => step < scope.beats * 2).map(([step, slotIndex]) => ({step, slotIndex})),
   };
   return candidateFrom(scope, choice);
 }

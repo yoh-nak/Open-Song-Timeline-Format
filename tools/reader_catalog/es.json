@@ -37,6 +37,7 @@
   "確認した3パートを一度にスコアへ反映したい": "Aplicar tres partes revisadas al Score en una sola edición",
   "確認した3パートを一度にスコアへ反映したい。": "Aplicar tres partes revisadas al Score en una sola edición.",
   "Eighth-note position, from zero through seven.": "Posición de corchea, de cero a siete.",
+  "Zero-based eighth-note position within the selected bar.": "Posición de corchea dentro del compás seleccionado, contada desde cero.",
   "Kick, snare, closed hat in this order.": "Bombo, caja y charles cerrado, en ese orden.",
   "Propose a one-bar Rhythm for three explicit Drum Kit slots.": "Propone un compás de ritmo para tres ranuras explícitas del kit.",
   "Select one eighth-note step and a slot index within the three role assignments.": "Selecciona una posición de corchea y un índice dentro de las tres funciones asignadas.",

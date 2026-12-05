@@ -194,10 +194,8 @@ def _prepare_clip_scope(source, request, limit, *, request_class, part, notes_in
     meters = _rows(timeline["meterChanges"])
     meter = meters[0] if len(meters) == 1 else {}
     beats = meter.get("numerator")
-    if (meter.get("at") != 0 or meter.get("denominator") != 4
-            or (beats != 4 and not (part != "Rhythm" and beats == 3))):
-        supported = "4/4" if part == "Rhythm" else "3/4 or 4/4"
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", f"{part} generation requires fixed {supported}.")
+    if meter.get("at") != 0 or meter.get("denominator") != 4 or beats not in (3, 4):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", f"{part} generation requires fixed 3/4 or 4/4.")
     beats = int(beats)
     ticks_per_bar = beats * ppq
     end = start + ticks_per_bar

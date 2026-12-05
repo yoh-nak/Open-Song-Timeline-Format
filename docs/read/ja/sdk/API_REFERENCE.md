@@ -111,7 +111,7 @@ flowchart LR
 
 ## 既存クリップにドラムパターンを生成する
 
-`generateRhythm` または `generate_rhythm` に、単体Core 6.0、ドラムトラックと空のクリップのID、トラックに割り当てたキットのID、異なる3つのSound Slot ID、4/4小節先頭のSource Tickを渡します。PPQは4で割り切れる必要があります。内蔵Providerはキックとスネアに八分音符のハイハットを重ねます。独自Providerは八分音符位置0〜7とスロット番号0〜2の重複しない組を最大24件返せます。ノートは `soundSlotId` を参照します。`materializeRhythmCandidate` または `materialize_rhythm_candidate` は元バイト、キット、対象範囲、候補を照合して別のCoreを返します。
+`generateRhythm` または `generate_rhythm` に、単体Core 6.0、ドラムトラックと空のクリップのID、トラックに割り当てたキットのID、異なる3つのSound Slot ID、固定3/4または4/4の小節先頭のSource Tickを渡します。PPQは4で割り切れる必要があります。内蔵Providerはキックとスネアに八分音符のハイハットを重ねます。独自Providerは、八分音符位置とスロット番号0〜2の重複しない組を返します。3/4では `beatsPerBar: 3`（Pythonは `beats_per_bar`）が渡り、位置は0〜5で最大18件です。4/4では位置は0〜7で最大24件です。ノートは `soundSlotId` を参照します。`materializeRhythmCandidate` または `materialize_rhythm_candidate` は元バイト、キット、対象範囲、候補を照合して別のCoreを返します。
 
 [JavaScript](../../../../examples/sdk/offline-rhythm.mjs) · [Python](../../../../examples/sdk/offline-rhythm.py) · [リズムの配置図と入力](../../../../docs/MUSIC_GENERATION_ENGINE.ja.md#first-rhythm-generator)
 
@@ -119,7 +119,7 @@ flowchart LR
 
 ## 3パートのフレーズを一括で生成・適用する
 
-`generatePhrase` または `generate_phrase` に、同じ小節の異なるトラックを指定したMelody、Bass、Rhythmの依頼を渡します。パートの依頼IDもそれぞれ指定します。差し替えたいパートにだけ独自Providerを渡せます。候補は3パートとも同じ元Coreに結び付きます。`materializePhraseCandidate` または `materialize_phrase_candidate` は3候補を照合して、一つのCoreを返します。古い入力、不正な候補、出力の容量超過があれば適用全体を止めます。
+`generatePhrase` または `generate_phrase` に、固定3/4または4/4の同じ小節に対して、異なるトラックを指定したMelody、Bass、Rhythmの依頼を渡します。`--waltz` の例では、メロディー3音・ベース2音・ドラム9打を再読込します。パートの依頼IDもそれぞれ指定します。差し替えたいパートにだけ独自Providerを渡せます。候補は3パートとも同じ元Coreに結び付きます。`materializePhraseCandidate` または `materialize_phrase_candidate` は3候補を照合して、一つのCoreを返します。古い入力、不正な候補、出力の容量超過があれば適用全体を止めます。
 
 両言語の例に `--existing-project` を付けると、`phrase-routing.ostfp` のリード・ベース・ドラムをまとめて更新できます。`materializeOstfpPhraseCandidate` または `materialize_ostfp_phrase_candidate` に元のZIPの識別情報、処理上限、依頼と候補を渡します。SDKはZIPとCoreの原本を照合し、ProductionとManifestのハッシュを更新した別のOSTFPを返します。3本のミキサー経路と紐付け済みの添付ファイルを保持します。Audio Model、Expression、DSP、プラグイン状態があるプロジェクトは別途検討が必要です。 [OSTFPサンプル](../../../../examples/sdk/phrase-routing.ostfp)
 

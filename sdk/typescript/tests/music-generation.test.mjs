@@ -81,6 +81,38 @@ test("Source Tick generation preserves display bar numbering", async () => {
     rhythm: {...request.rhythm, startTick: 1921}}, cap), codeIs("SDK.INVALID_ARGUMENT"));
 });
 
+test("3/4 Rhythm and Phrase share a six-step grid and one verified Core", async () => {
+  const profile = inspectImplementationProfile(describeCapabilities(), cap);
+  for (const id of ["offline-rhythm-3-4", "offline-phrase-3-4"]) {
+    assert.deepEqual(profile.claims.find(claim => claim.id === id).actions, ["generate"]);
+  }
+  const core = JSON.parse(phraseSource);
+  core.timeline.meterChanges[0].numerator = 3;
+  Object.assign(core.harmony.chords[0], {start: 1440, duration: 1440});
+  core.tracks[0].clips[0].start = 1200;
+  const input = encode(core);
+  const request = {...phrase.request, melody: {...phrase.request.melody, startTick: 1440},
+    bass: {...phrase.request.bass, startTick: 1440}, rhythm: {...phrase.request.rhythm, startTick: 1440}};
+  const candidate = await generatePhrase(input, request, cap);
+  assert.deepEqual(candidate.rhythm.provider.hits.map(hit => [hit.step, hit.slotIndex]),
+    [[0, 0], [0, 2], [1, 2], [2, 1], [2, 2], [3, 2], [4, 0], [4, 2], [5, 2]]);
+  const {output} = await materializePhraseCandidate(input, request, candidate, cap);
+  for (const [index, part] of [request.melody, request.bass, request.rhythm].entries()) {
+    const notes = readCoreNoteWindow(output.copyBytes(), 1440, 2880, cap, 100, part.trackId, part.clipId);
+    assert.equal(notes.length, [3, 2, 9][index]);
+    assert.equal(notes[0].startTick, 1440);
+    assert.ok(notes.every(note => note.endTick <= 2880));
+  }
+  const project = await packageScore(input, limits, "phrase-waltz", "Phrase waltz");
+  const archive = await materializeOstfpPhraseCandidate(project.original.copyBytes(), await project.original.identify(),
+    limits, request, candidate);
+  assert.deepEqual((await openProject(archive.copyBytes(), limits)).score.original.copyBytes(), output.copyBytes());
+  await assert.rejects(generateRhythm(input, request.rhythm, cap, context => {
+    assert.equal(context.beatsPerBar, 3);
+    return {...rhythm.provider, hits: [{step: 6, slotIndex: 1}]};
+  }), codeIs("SDK.INVALID_STRUCTURE"));
+});
+
 test("Phrase verifies three candidates against the same Core and writes one exact result", async () => {
   const {request} = phrase;
   const profile = inspectImplementationProfile(describeCapabilities(), cap);

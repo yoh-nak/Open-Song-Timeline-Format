@@ -10,6 +10,7 @@
   "Generate Melody, Bass and Rhythm candidates over one shared authored bar.": "同じ小節にMelody、Bass、Rhythmの候補を生成します。",
   "Verify all three candidates against the original Core, then return one combined Core.": "3つの候補を元のCoreと照合して、一つにまとめたCoreを返します。",
   "Eighth-note position, from zero through seven.": "0から7までの八分音符位置です。",
+  "Zero-based eighth-note position within the selected bar.": "対象小節内の八分音符位置です。最初の位置は0です。",
   "Kick, snare, closed hat in this order.": "順にキック、スネア、クローズド・ハイハットです。",
   "Propose a one-bar Rhythm for three explicit Drum Kit slots.": "明示した3つのキット内スロットで1小節のリズムを提案します。",
   "Select one eighth-note step and a slot index within the three role assignments.": "八分音符位置と、指定された3つの役割からスロット番号を選びます。",

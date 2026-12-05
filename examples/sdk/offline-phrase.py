@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 import sys
 
@@ -5,18 +6,23 @@ from ostf_sdk import (BassGenerationRequest, MelodyGenerationRequest, OstfpLimit
                       RhythmGenerationRequest, generate_phrase, materialize_ostfp_phrase_candidate,
                       materialize_phrase_candidate, open_project, read_core_note_window)
 
+waltz = "--waltz" in sys.argv
+existing = "--existing-project" in sys.argv
+if waltz and existing:
+    raise SystemExit("--waltz uses the standalone example.")
+bar = 1440 if waltz else 1920
 request = PhraseGenerationRequest(
     "one-bar-band",
-    MelodyGenerationRequest("phrase-lead", "lead", "lead-clip", 1920, 60),
-    BassGenerationRequest("phrase-bass", "bass", "bass-clip", 1920, 36),
-    RhythmGenerationRequest("phrase-beat", "drums", "drum-clip", 1920, "band-kit", "bd", "sd", "hh"),
+    MelodyGenerationRequest("phrase-lead", "lead", "lead-clip", bar, 60),
+    BassGenerationRequest("phrase-bass", "bass", "bass-clip", bar, 36),
+    RhythmGenerationRequest("phrase-beat", "drums", "drum-clip", bar, "band-kit", "bd", "sd", "hh"),
 )
 max_bytes = 65536
 
 
 def prepare_score():
     directory = Path(__file__).parent
-    if "--existing-project" in sys.argv:
+    if existing:
         limits = OstfpLimits(max_archive_bytes=max_bytes, max_expanded_bytes=max_bytes, max_members=8)
         archive = (directory / "phrase-routing.ostfp").read_bytes()
         project = open_project(archive, limits)
@@ -26,11 +32,17 @@ def prepare_score():
         print("OSTFP", output.identify())
         return reopened.score.original.copy_bytes()
     source = (directory / "phrase-clips.ostf").read_bytes()
+    if waltz:
+        score = json.loads(source)
+        score["timeline"]["meterChanges"][0]["numerator"] = 3
+        score["harmony"]["chords"][0].update(start=bar, duration=bar)
+        score["tracks"][0]["clips"][0]["start"] = bar - 240
+        source = json.dumps(score, separators=(",", ":")).encode("utf-8")
     candidate = generate_phrase(source, request, max_bytes)
     return materialize_phrase_candidate(source, request, candidate, max_bytes).output.copy_bytes()
 
 
 core = prepare_score()
 for part in (request.melody, request.bass, request.rhythm):
-    notes = read_core_note_window(core, 1920, 3840, max_bytes, 100, track_id=part.track_id, clip_id=part.clip_id)
+    notes = read_core_note_window(core, bar, 2 * bar, max_bytes, 100, track_id=part.track_id, clip_id=part.clip_id)
     print(part.track_id, notes[0].start_tick, len(notes))
