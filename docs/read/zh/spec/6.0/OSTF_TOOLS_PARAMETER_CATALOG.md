@@ -51,6 +51,8 @@ CLAP 测试开关明确将已知的原生值 0 和 1 映射到 JSON 布尔值。
 
 重新载入外部保存时，宿主在发布前核对全部绑定并恢复所有设备。恢复失败时回滚设备状态并保留以前的视图。 [OSTFP](../../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
 
+如果恢复期间提交了更新的检查点，宿主回滚恢复过程，且不发布已被覆盖的视图。重新打开时使用最新保存的修订。
+
 <a id="block-scoped-automation-proposal-reference"></a>
 
 ## 块内自动化提案

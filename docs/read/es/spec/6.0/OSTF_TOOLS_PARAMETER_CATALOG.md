@@ -51,6 +51,8 @@ La ruta guardada identifica primero el canal y el dispositivo. Luego valida el f
 
 En la recarga externa se validan todos los vínculos y se restauran todos los dispositivos antes de publicar. Si la restauración falla, se revierten los dispositivos y se conserva la vista anterior. [OSTFP](../../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
 
+Si un guardado más reciente reemplaza al que se estaba restaurando, el host revierte la restauración y no publica la vista superada. La reapertura usa la última revisión guardada.
+
 <a id="block-scoped-automation-proposal-reference"></a>
 
 ## Propuesta de automatización por bloque

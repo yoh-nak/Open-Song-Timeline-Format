@@ -216,6 +216,8 @@ The same test inserts two instances of the same VST3 product on one track. Each 
 
 The test restores both devices from a save made by a separate Node process. If the second restore fails, both devices return to their previous state and the view revision stays unchanged. A successful retry publishes one new revision.
 
+A second Node save can overtake the in-progress reload. The two live states roll back, and the earlier view stays visible. Reopen starts a new Project Sync session using the winning ZIP and its storage revision.
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## Apply and undo a Boolean CLAP switch

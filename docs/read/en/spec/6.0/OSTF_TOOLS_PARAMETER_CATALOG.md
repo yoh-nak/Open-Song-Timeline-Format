@@ -63,6 +63,8 @@ Saved routes resolve the channel and device IDs before checking the plug-in form
 
 On external reload the host validates all bindings and restores all devices before publication. A failed restore rolls back live devices and retains the previous view. [OSTFP](../../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
 
+If a newer checkpoint replaces the one being restored, the host rolls back without publishing the older view. Reopen uses the latest saved revision.
+
 <a id="block-scoped-automation-proposal-reference"></a>
 
 ## Block-scoped automation proposal reference

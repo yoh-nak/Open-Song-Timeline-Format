@@ -58,6 +58,8 @@ For identical products on a chain, a saved route resolves the channel and device
 
 The shared saved reference reloads a single external successor checkpoint on the serialized control path. It validates all device bindings, restores all live states and rechecks the checkpoint before publishing. If restore fails, it rolls back the live states and retains the prior view. If rollback cannot be confirmed, it closes the subscriptions and requires reopen. [Multi-device reload example](../../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
 
+A writer that saves while the device states are being restored supersedes the open host's prepared checkpoint. The host rolls back the staged live values and issues no notice for the overtaken archive. When multiple storage revisions were missed, reopen the latest checkpoint under a fresh Project Sync identity.
+
 ## Block-scoped automation proposal reference
 
 The optional draft operation `automate-typed-plugin-parameter` uses revision 1 and target `plugin-parameter`. Its input carries the same project, instance, revisions, parameter ID, `before` and numeric `unit` as the immediate edit. Instead of `after`, it carries an opaque `blockId` and a nonempty `points` array of `{frameOffset, value}` records.

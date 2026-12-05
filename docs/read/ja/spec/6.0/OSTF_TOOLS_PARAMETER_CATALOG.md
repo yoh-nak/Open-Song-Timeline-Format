@@ -51,6 +51,8 @@ CLAPの検証用スイッチでは、意味が分かっているネイティブ�
 
 別プロセスの保存を読み込むときは、すべてのデバイスの参照と状態を照合してから改訂を発行します。復元に失敗した場合は実機を元に戻し、以前のビューを保持します。 [OSTFP](../../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
 
+復元中にさらに新しい保存が確定した場合、途中で復元した状態を戻し、古いチェックポイントは通知しません。複数の保存改訂をまたいだ場合は最新のチェックポイントを開き直します。
+
 <a id="block-scoped-automation-proposal-reference"></a>
 
 ## ブロック単位のオートメーション提案

@@ -220,6 +220,8 @@ La misma prueba inserta dos instancias del mismo producto VST3 en una pista. El 
 
 La prueba restaura ambos dispositivos desde un guardado de otro proceso. Si falla el segundo, ambos vuelven al estado anterior y la revisión no cambia. Solo el reintento exitoso publica una nueva revisión.
 
+Otra escritura de Node puede adelantarse a la recarga. Se restauran los estados en vivo anteriores y se conserva la vista previa a la recarga. Al reabrir se inicia una sesión Project Sync nueva desde el ZIP ganador y su revisión de almacenamiento.
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## Aplicar y deshacer un interruptor CLAP booleano

@@ -463,7 +463,7 @@ def check_shared_checkpoint(database, devices, initial, *, device_bindings=None)
                 and store.read(PROJECT).bytes.copy_bytes() == first_saved,
                 "Undo after reopen did not retain the earlier device save")
         check_shared_reload(database.parent, database, store, devices, bindings, reopened, new_sync, editor, encode, views)
-        new_sync.close()
+        check_shared_reload_race(database, store, devices, bindings, reopened, new_sync, editor, encode, open_session)
     print(f"One OSTFP retained both {devices[0].format}/{devices[1].format} device bindings, Score and WAV across save, Undo and reopen.")
 
 
@@ -521,6 +521,79 @@ def check_shared_reload(directory, database, store, devices, bindings, session, 
             and store.read(PROJECT).bytes.identify() == staged.identify(),
             "fresh edit and Undo did not preserve the external save")
     print(f"{database.stem}: external reload restored both devices, recovered from a failed second restore, and published once.")
+
+
+def check_shared_reload_race(database, store, devices, bindings, session, sync, editor, encode, open_session):
+    watcher = sync.subscribe("both")
+    base = store.read(PROJECT)
+    before = tuple(native.capture_state() for native in devices)
+
+    def candidate(gains):
+        staged = base.bytes
+        for native, binding, previous, gain in zip(devices, bindings.values(), before, gains, strict=True):
+            try:
+                current = native.snapshot()["parameters"][0]["value"]
+                require(native.compare_and_set(1, native.parameter_id, current, gain)["status"] == "applied",
+                        "could not prepare the racing save")
+                state = NativeState(native.format, native.plugin_id, native.capture_state())
+            finally:
+                require(native.restore_state(previous), "could not restore the native state before the race")
+            staged = _stage(replace(base, bytes=staged), state, binding)
+        return staged
+
+    prepared = candidate((25, 50))
+    winner = candidate((37.5, 62.5))
+    initial_write = _write_from_node(database.parent, database, base.revision, prepared, f"prepare-{database.stem}")
+    require(initial_write["state"] == "saved" and initial_write["revision"] == "10",
+            "the archive under restore did not become the immediate next checkpoint")
+    first_prepared = read_bound_states(prepared.copy_bytes(), bindings)["channel-a"].data
+    stale_request = encode(editor, "channel-b", 25)
+    restore_first = devices[0].restore_state
+    racing_write = None
+
+    def restore_and_race(state):
+        nonlocal racing_write
+        restored = restore_first(state)
+        if restored and state == first_prepared:
+            require(devices[0].capture_state() == first_prepared and devices[1].capture_state() == before[1],
+                    "the race did not land between the two restores")
+            racing_write = _write_from_node(database.parent, database, initial_write["revision"], winner,
+                                            f"overtake-{database.stem}")
+            require(racing_write["state"] == "saved" and racing_write["revision"] == "11",
+                    "the competing Node save did not win")
+        return restored
+
+    with patch.object(devices[0], "restore_state", side_effect=restore_and_race):
+        require(session.reconcile_saved_checkpoint() == {"status": "stale"} and racing_write is not None,
+                "reload published or ignored an archive overtaken during restore")
+    checkpoint = store.read(PROJECT)
+    require(checkpoint.revision == "11" and checkpoint.bytes.copy_bytes() == winner.copy_bytes()
+            and tuple(native.capture_state() for native in devices) == before
+            and sync.notice(watcher.subscription_id, watcher.project_revision) is None
+            and sync.read(watcher.subscription_id, watcher.project_revision) == watcher,
+            "the race lost the winning ZIP, original live values, or prior visible revision")
+    require(session.reconcile_saved_checkpoint() == {"status": "reopen-required"}
+            and editor.propose("channel-b", stale_request, confirmed=True) == {"status": "stale"},
+            "a session behind two saves allowed a partial reload or a stale write")
+    sync.close()
+
+    reopened, current = open_session(store, "race-winner-reopened")
+    require(current.project_revision == 1 and store.read(PROJECT).revision == "11"
+            and tuple(native.capture_state() for native in devices) ==
+            tuple(state.data for state in read_bound_states(winner.copy_bytes(), bindings).values()),
+            "reopen did not start from both winning device bindings")
+    fresh_editor = PluginSessionAttachment(current, reopened, "channel-b", lambda key: key == "channel-b",
+                                           lambda _key, _access, _parameter: True)
+    require(fresh_editor.propose("channel-b", stale_request, confirmed=True) == {"status": "wrong-target"},
+            "an old project proposal reached the new open instance")
+    fresh = encode(fresh_editor, "channel-b", 25)
+    require(fresh_editor.propose("channel-b", fresh, confirmed=True) == {"status": "applied", "revision": 2, "value": 25}
+            and store.read(PROJECT).revision == "12", "a new edit did not use the winning save baseline")
+    require(fresh_editor.undo("channel-b", confirmed=True) == {"status": "applied", "revision": 3, "value": 62.5}
+            and store.read(PROJECT).revision == "13" and store.read(PROJECT).bytes.copy_bytes() == winner.copy_bytes(),
+            "Undo after reopening did not restore the winning ZIP")
+    current.close()
+    print(f"{database.stem}: a write between native restores won; the old view stayed unchanged and reopen resumed revision 11.")
 
 
 def main():
