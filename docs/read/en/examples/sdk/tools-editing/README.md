@@ -162,6 +162,21 @@ flowchart LR
 
 The 20-case test checks decisions before dispatch. The [Windows two-format replay](#compare-the-live-vst3-and-clap-gain-controls) uses the Python gate too. Rejected proposals preserve native state and audio. Apply and Undo yield 37.5% → 25% → 37.5%. [Proposal draft](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)
 
+<a id="apply-and-undo-a-boolean-clap-switch"></a>
+
+## Apply and undo a Boolean CLAP switch
+
+Build the Portable DSP CLAP example with `BUILD_TESTING=ON`. Run `python examples/sdk/tools-editing/check_native_switch.py CLAP_HOST SWITCH_MODULE`, using the built `portable_dsp_clap_test` executable and `portable_dsp_switch_clap_fixture.clap` module. The switch fixture has a distinct CLAP ID and saved-state header. It signals a stepped parameter with native values 0 and 1. The catalog exposes a JSON Boolean to the Tool.
+
+```mermaid
+flowchart LR
+  A["true · pass stereo audio"] -->|Confirm false| B["false · silence"]
+  B -->|Undo| C["true · original samples and state bytes"]
+  B -->|Save and reopen| D["fresh instance · silence"]
+```
+
+Both SDKs check the same proposal. The host dispatches only after confirmation. A numeric zero in the Boolean proposal, a revoked write grant and a stale proposal are rejected. The native probe checks four samples per channel at each step.
+
 <a id="compare-score-edits"></a>
 ## Compare score edits
 

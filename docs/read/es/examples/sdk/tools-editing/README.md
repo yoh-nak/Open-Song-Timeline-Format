@@ -166,6 +166,23 @@ flowchart LR
 
 La [prueba de Windows](#compare-the-live-vst3-and-clap-gain-controls) conserva el estado nativo y el audio al rechazar una propuesta. Aplicar y deshacer da 37,5 % → 25 % → 37,5 % con VST3 y CLAP.
 
+<a id="apply-and-undo-a-boolean-clap-switch"></a>
+
+## Aplicar y deshacer un interruptor CLAP booleano
+
+Compile el ejemplo CLAP de Portable DSP con `BUILD_TESTING=ON`. Use el ejecutable `portable_dsp_clap_test` y el módulo `portable_dsp_switch_clap_fixture.clap`.
+
+`python examples/sdk/tools-editing/check_native_switch.py CLAP_HOST SWITCH_MODULE`
+
+```mermaid
+flowchart LR
+  A["true · audio original"] --> B["false · silencio"]
+  B --> C["Deshacer · audio y estado"]
+  B --> D["Reabrir · silencio"]
+```
+
+Los dos SDK comprueban la misma propuesta. Tras confirmar `false`, la salida queda en silencio. Deshacer restaura las muestras y los bytes originales. Otra instancia reproduce el silencio al cargar el estado guardado. Se rechazan el cero numérico, el permiso revocado y la propuesta obsoleta.
+
 <a id="compare-score-edits"></a>
 ## Comparar las ediciones de la partitura
 

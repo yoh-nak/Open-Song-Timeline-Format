@@ -263,15 +263,17 @@ bool check_state(const clap_plugin_factory_t& factory, const clap_host_t& host, 
         *static_cast<unsigned*>(host.host_data) == 2 && check_restored(restored.get());
 }
 
-bool check_gain_session(const clap_plugin_t* plugin, const clap_plugin_params_t& params) {
+bool check_gain_session(const clap_plugin_t* plugin, const clap_plugin_params_t& params, bool signal_switch) {
     clap_param_info_t info{};
     const auto* ports = static_cast<const clap_plugin_audio_ports_t*>(plugin->get_extension(plugin, CLAP_EXT_AUDIO_PORTS));
     const auto* state = static_cast<const clap_plugin_state_t*>(plugin->get_extension(plugin, CLAP_EXT_STATE));
     clap_audio_port_info_t input_port{}, output_port{};
-    if (std::strcmp(plugin->desc->id, "org.ostf.portable-dsp.gain-preview") != 0 ||
+    const auto* expected_id = signal_switch ? "org.ostf.portable-dsp.signal-switch-fixture"
+                                            : "org.ostf.portable-dsp.gain-preview";
+    if (std::strcmp(plugin->desc->id, expected_id) != 0 ||
         params.count(plugin) != 1 || !params.get_info(plugin, 0, &info) ||
-        (info.flags & (CLAP_PARAM_IS_READONLY | CLAP_PARAM_IS_STEPPED)) ||
-        info.min_value != 0 || info.max_value < 1 || !ports || !state ||
+        (info.flags & CLAP_PARAM_IS_READONLY) || bool(info.flags & CLAP_PARAM_IS_STEPPED) != signal_switch ||
+        info.min_value != 0 || info.max_value != (signal_switch ? 1 : 2) || !ports || !state ||
         ports->count(plugin, true) != 1 || ports->count(plugin, false) != 1 ||
         !ports->get(plugin, 0, true, &input_port) || !ports->get(plugin, 0, false, &output_port) ||
         input_port.channel_count != 2 || output_port.channel_count != 2) return false;
@@ -303,7 +305,8 @@ bool check_gain_session(const clap_plugin_t* plugin, const clap_plugin_params_t&
         if (!params.get_value(plugin, info.id, &current)) return std::nullopt;
         return process(nullptr, current);
     };
-    const auto can_set = [](double percent) {
+    const auto can_set = [signal_switch](double percent) {
+        if (signal_switch) return percent == 0 || percent == 100;
         return static_cast<double>(static_cast<float>(percent / 100)) * 100 == percent;
     };
     const auto set = [&](double percent) {
@@ -341,7 +344,7 @@ bool check_gain_session(const clap_plugin_t* plugin, const clap_plugin_params_t&
     return true;
 }
 
-bool test_plugin(const clap_plugin_entry_t& entry, bool parameter_session = false) {
+bool test_plugin(const clap_plugin_entry_t& entry, bool parameter_session, bool signal_switch) {
     const auto* factory = static_cast<const clap_plugin_factory_t*>(entry.get_factory(CLAP_PLUGIN_FACTORY_ID));
     if (!factory || factory->get_plugin_count(factory) != 1) return false;
     const auto* descriptor = factory->get_plugin_descriptor(factory, 0);
@@ -354,7 +357,8 @@ bool test_plugin(const clap_plugin_entry_t& entry, bool parameter_session = fals
     if (plugin->init(plugin) && plugin->activate(plugin, 48000, 1, 4)) {
         if (plugin->start_processing(plugin)) {
             const auto* params = static_cast<const clap_plugin_params_t*>(plugin->get_extension(plugin, CLAP_EXT_PARAMS));
-            passed = params && (parameter_session ? check_gain_session(plugin, *params) : check_audio(plugin, *params));
+            passed = params && (parameter_session ? check_gain_session(plugin, *params, signal_switch)
+                                                  : check_audio(plugin, *params));
             plugin->stop_processing(plugin);
         }
         plugin->deactivate(plugin);
@@ -913,7 +917,8 @@ bool benchmark_sine_pool(const clap_plugin_entry_t& entry, bool with_bends) {
 }  // namespace
 
 int main(int argc, char** argv) {
-    const bool parameter_session = argc == 3 && std::strcmp(argv[2], "--parameter-session") == 0;
+    const bool signal_switch = argc == 3 && std::strcmp(argv[2], "--switch-session") == 0;
+    const bool parameter_session = signal_switch || (argc == 3 && std::strcmp(argv[2], "--parameter-session") == 0);
     const bool limiter = argc == 3 && std::strcmp(argv[2], "--limiter") == 0;
     const bool sine = argc == 3 && std::strcmp(argv[2], "--sine") == 0;
     const bool polyphonic = argc == 3 && std::strcmp(argv[2], "--sine-poly") == 0;
@@ -934,7 +939,7 @@ int main(int argc, char** argv) {
         if (timing || bend_timing) passed = benchmark_sine_pool(*entry, bend_timing);
         else if (sine || polyphonic) passed = test_sine_plugin(*entry, polyphonic);
         else if (limiter) passed = test_limiter_plugin(*entry);
-        else passed = test_plugin(*entry, parameter_session);
+        else passed = test_plugin(*entry, parameter_session, signal_switch);
         entry->deinit();
     }
 #ifdef _WIN32

@@ -27,3 +27,5 @@ La referencia de Windows expresa en porcentaje el valor normalizado de VST3 y la
 `projectId`, `instanceId`, `projectRevision`, `catalogRevision`, `parameterId`, `before`, `after`.
 
 Indique la unidad publicada para valores numéricos. Aplicar una propuesta comprobada requiere confirmación y una nueva comprobación en el adaptador. La operación numérica anterior sigue disponible. [`set-plugin-parameter`](../../../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)
+
+El interruptor de prueba CLAP asigna explícitamente sus valores nativos 0 y 1 a valores booleanos JSON. Un intervalo de dos valores por sí solo carece de significado semántico. [Prueba booleana](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)

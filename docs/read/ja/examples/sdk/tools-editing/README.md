@@ -166,6 +166,23 @@ flowchart LR
 
 [Windowsの実プラグイン試験](#compare-the-live-vst3-and-clap-gain-controls)では、単位違いと権限取り消しを拒否し、保存状態と音声を維持しました。VST3とCLAPの適用・Undoはともに37.5% → 25% → 37.5%でした。
 
+<a id="apply-and-undo-a-boolean-clap-switch"></a>
+
+## CLAPの真偽値を適用してUndoする
+
+Portable DSPのCLAP例を `BUILD_TESTING=ON` でビルドします。検証プログラムには `portable_dsp_clap_test` の実行ファイルと `portable_dsp_switch_clap_fixture.clap` を渡します。
+
+`python examples/sdk/tools-editing/check_native_switch.py CLAP_HOST SWITCH_MODULE`
+
+```mermaid
+flowchart LR
+  A["true · 元の音"] --> B["false · 無音"]
+  B --> C["Undo · 元の音と状態"]
+  B --> D["再読込 · 無音"]
+```
+
+同じ提案を両SDKで照合します。承認後に `false` を適用すると両チャンネルが無音になり、Undoで元の音と状態バイト列が戻ります。無音状態を保存して別インスタンスで読み込むと無音が再現されます。数値の0、権限取り消し後の提案、古い提案は拒否します。
+
 <a id="compare-score-edits"></a>
 ## スコア編集を比較する
 

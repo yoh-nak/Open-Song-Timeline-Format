@@ -15,12 +15,22 @@
 namespace {
 
 constexpr clap_id gain_id = 0;
-constexpr double max_gain = 2.0;
+#ifdef PORTABLE_DSP_CLAP_SWITCH_FIXTURE
+constexpr bool switch_fixture = true;
+constexpr const char* plugin_id = "org.ostf.portable-dsp.signal-switch-fixture";
+constexpr const char* plugin_name = "Portable DSP Signal Switch Fixture";
+#else
+constexpr bool switch_fixture = false;
+constexpr const char* plugin_id = "org.ostf.portable-dsp.gain-preview";
+constexpr const char* plugin_name = "Portable DSP Gain Preview";
+#endif
+constexpr double max_gain = switch_fixture ? 1.0 : 2.0;
 using portable_dsp_clap::GainParameter;
 constexpr const char* features[]{CLAP_PLUGIN_FEATURE_AUDIO_EFFECT, CLAP_PLUGIN_FEATURE_STEREO, nullptr};
 constexpr clap_plugin_descriptor_t descriptor{
-    CLAP_VERSION, "org.ostf.portable-dsp.gain-preview", "Portable DSP Gain Preview", "OSTF contributors",
-    "https://github.com/yoh-nak/Open-Song-Timeline-Format", "", "", "0.1.0-dev", "Stereo gain", features,
+    CLAP_VERSION, plugin_id, plugin_name, "OSTF contributors",
+    "https://github.com/yoh-nak/Open-Song-Timeline-Format", "", "", "0.1.0-dev",
+    switch_fixture ? "Stereo signal switch" : "Stereo gain", features,
 };
 
 struct GainPlugin {
@@ -36,7 +46,11 @@ GainPlugin& instance(const clap_plugin_t* plugin) noexcept {
     return *static_cast<GainPlugin*>(plugin->plugin_data);
 }
 
-bool valid_gain(double gain) noexcept { return gain >= 0.0 && gain <= max_gain; }
+bool valid_gain(double gain) noexcept {
+    return switch_fixture ? gain == 0.0 || gain == 1.0 : gain >= 0.0 && gain <= max_gain;
+}
+
+bool in_display_range(double value) noexcept { return value >= 0.0 && value <= max_gain; }
 
 const clap_event_param_value_t* gain_event(const clap_event_header_t* header) noexcept {
     if (!header || header->space_id != CLAP_CORE_EVENT_SPACE_ID || header->type != CLAP_EVENT_PARAM_VALUE ||
@@ -146,7 +160,8 @@ bool CLAP_ABI parameter_info(const clap_plugin_t*, uint32_t index, clap_param_in
     *info = {};
     info->id = gain_id;
     info->flags = CLAP_PARAM_IS_AUTOMATABLE | CLAP_PARAM_REQUIRES_PROCESS;
-    std::snprintf(info->name, sizeof(info->name), "Gain");
+    if (switch_fixture) info->flags |= CLAP_PARAM_IS_STEPPED;
+    std::snprintf(info->name, sizeof(info->name), "%s", switch_fixture ? "Signal enabled" : "Gain");
     info->max_value = max_gain;
     info->default_value = 1.0;
     return true;
@@ -157,7 +172,7 @@ bool CLAP_ABI get_value(const clap_plugin_t* plugin, clap_id id, double* value) 
     return true;
 }
 bool CLAP_ABI value_to_text(const clap_plugin_t*, clap_id id, double value, char* text, uint32_t size) noexcept {
-    if (id != gain_id || !valid_gain(value) || !text || !size) return false;
+    if (id != gain_id || !in_display_range(value) || !text || !size) return false;
     const int count = std::snprintf(text, size, "%.9g", value);
     return count >= 0 && static_cast<uint32_t>(count) < size;
 }
@@ -165,7 +180,7 @@ bool CLAP_ABI text_to_value(const clap_plugin_t*, clap_id id, const char* text, 
     if (id != gain_id || !text || !value) return false;
     char* end = nullptr;
     const double parsed = std::strtod(text, &end);
-    if (end == text || *end || !valid_gain(parsed)) return false;
+    if (end == text || *end || !in_display_range(parsed)) return false;
     *value = parsed;
     return true;
 }
@@ -188,7 +203,7 @@ void CLAP_ABI flush(const clap_plugin_t* plugin, const clap_input_events_t* even
 }
 constexpr clap_plugin_params_t params{parameter_count, parameter_info, get_value, value_to_text, text_to_value, flush};
 
-constexpr portable_dsp_clap::GainStateHeader state_header{'P', 'D', 'S', 'G', 1, 0, 0, 0};
+constexpr portable_dsp_clap::GainStateHeader state_header{'P', 'D', 'S', switch_fixture ? 'B' : 'G', 1, 0, 0, 0};
 
 bool CLAP_ABI save_state(const clap_plugin_t* plugin, const clap_ostream_t* stream) noexcept {
     return portable_dsp_clap::write_gain_state(stream, state_header, GainParameter::value(instance(plugin).gain.snapshot()));

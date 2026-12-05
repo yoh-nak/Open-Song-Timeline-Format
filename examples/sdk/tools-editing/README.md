@@ -148,6 +148,19 @@ flowchart LR
 
 The 20-case test checks decisions before dispatch. The [Windows two-format replay](#compare-the-live-vst3-and-clap-gain-controls) also uses the Python gate in front of the existing numeric bridge. A wrong unit or a revoked write grant preserves the original plug-in state and audio. Confirming a current proposal changes both live gains from 37.5% to 25%. Undo restores both to 37.5%. [Proposal draft](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)
 
+## Apply and undo a Boolean CLAP switch
+
+Build the Portable DSP CLAP example with `BUILD_TESTING=ON`. Run `python examples/sdk/tools-editing/check_native_switch.py CLAP_HOST SWITCH_MODULE`, using the built `portable_dsp_clap_test` executable and `portable_dsp_switch_clap_fixture.clap` module. The switch fixture has a distinct CLAP ID and saved-state header. It signals a stepped parameter with native values 0 and 1. The catalog exposes a JSON Boolean to the Tool.
+
+```mermaid
+flowchart LR
+  A["true · pass stereo audio"] -->|Confirm false| B["false · silence"]
+  B -->|Undo| C["true · original samples and state bytes"]
+  B -->|Save and reopen| D["fresh instance · silence"]
+```
+
+Both SDKs check the same proposal. The host dispatches only after confirmation. A numeric zero in the Boolean proposal, a revoked write grant and a stale proposal are rejected. The native probe checks four samples per channel at each step.
+
 ## Compare score edits
 
 The JavaScript and Python samples run the same test tool. Each host builds its own request from the same score and selection, validates the reply with its SDK, commits the edit, reopens the saved file and restores the original bytes with Undo. The selection arrives in reverse click order and each host rebuilds the saved Clip order.

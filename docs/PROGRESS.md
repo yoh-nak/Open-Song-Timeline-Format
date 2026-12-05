@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAPの真偽値で無音化・Undo・再読込を照合する
+
+developのb627ebb0から、Portable DSPのCLAP例に独立した検証用スイッチを追加した。ネイティブの0/1をJSONの真偽値に対応付け、両SDKが同じ提案に同じ判定を返した。Windowsでステレオ各4サンプルを照合し、承認後の無音化、Undo後の元のサンプルと状態バイト列、別インスタンスで無音を再現することを確認した。数値の0、失効した権限、古い改訂は拒否した。CLAP CTest 9件と既存の数値編集・保存・同期試験が通過した。正式リリースは保留。次は `sdk/cpp/tests/tools_vst3_parameter_fixture.hpp` に別IDのVST3検証用スイッチを追加し、同じ提案を両形式の実モジュールで照合する。 [真偽値の図解と再現手順](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
+
 ## 型付き提案を実プラグインのゲインに適用する
 
 developのaf304fe3から、Python参照ホストの型付き照合をWindowsのVST3とCLAPのゲイン経路につないだ。単位の不一致と権限の取り消しを拒否し、ネイティブ書き込みなしで元の状態バイト列と音声出力を維持した。承認後の適用とUndoは両モジュールで37.5%→25%→37.5%。OSTFPの再読込、SQLiteの競合検証とVST3 Project Syncも通過した。正式リリースは保留。次は `sdk/portable-dsp/examples/clap/gain_plugin.cpp` と `sdk/cpp/tests/tools_vst3_parameter_fixture.hpp` を確認し、真偽値をネイティブの値と音声出力で検証する。 [実プラグインでの再現](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)

@@ -219,9 +219,11 @@ def replay(backend, initial, edited):
 
 
 @contextmanager
-def open_native(paths, *, clap):
+def open_native(paths, *, clap, signal_switch=False):
     executable, module = (str(Path(arg).resolve(strict=True)) for arg in paths)
-    options = ["--parameter-session"] if clap else ["--fixture", "--parameter-session"]
+    options = ["--switch-session" if signal_switch else "--parameter-session"]
+    if not clap:
+        options.insert(0, "--fixture")
     with subprocess.Popen([executable, module, *options], text=True, encoding="utf-8",
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE) as process:
         try:

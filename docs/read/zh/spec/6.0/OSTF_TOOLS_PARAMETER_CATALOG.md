@@ -27,3 +27,5 @@ Windows 参考示例把 VST3 归一化值和 CLAP 线性增益比表示为百分
 `projectId`, `instanceId`, `projectRevision`, `catalogRevision`, `parameterId`, `before`, `after`.
 
 数值须使用公开单位。应用已通过检查的提案前，仍须确认操作并由适配器复核原生值。原有数值操作继续可用。 [`set-plugin-parameter`](../../../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)
+
+CLAP 测试开关明确将已知的原生值 0 和 1 映射到 JSON 布尔值。仅有两个取值的范围不足以判断其含义。 [布尔值重放](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)

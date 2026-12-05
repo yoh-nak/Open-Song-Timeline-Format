@@ -166,6 +166,23 @@ flowchart LR
 
 [Windows 原生测试](#compare-the-live-vst3-and-clap-gain-controls)确认拒绝请求时保留插件状态和音频。VST3 和 CLAP 的应用与撤销结果均为 37.5% → 25% → 37.5%。
 
+<a id="apply-and-undo-a-boolean-clap-switch"></a>
+
+## 应用和撤销 CLAP 布尔开关
+
+使用 `BUILD_TESTING=ON` 构建 Portable DSP 的 CLAP 示例。测试程序接收 `portable_dsp_clap_test` 可执行文件和 `portable_dsp_switch_clap_fixture.clap` 模块。
+
+`python examples/sdk/tools-editing/check_native_switch.py CLAP_HOST SWITCH_MODULE`
+
+```mermaid
+flowchart LR
+  A["true · 原始音频"] --> B["false · 静音"]
+  B --> C["撤销 · 恢复音频和状态"]
+  B --> D["重载 · 静音"]
+```
+
+两个 SDK 核对同一提案。确认 `false` 后两个声道均静音。撤销恢复原始样本和状态字节。将静音状态加载到新实例也会重现静音。数值 0、授权撤销和过期的提案会被拒绝。
+
 <a id="compare-score-edits"></a>
 ## 比较乐曲数据的编辑
 
