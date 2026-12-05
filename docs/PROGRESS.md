@@ -4,7 +4,7 @@
 
 ## 前のブロックから続くランプの途中に新しい操作を予約しない
 
-developのf5d00d3eから、AUv3参照アダプターがランプの終了位置を保持し、次のブロックで終了より前に始まるステップとランプを拒否するようにした。Windowsの模擬処理では両方を拒否し、終了位置と同じフレームから始まるランプだけを予約して、1024サンプルを照合した。次は `tools-au-reference` の実AUv3結果を確認し、外部ツールに提示できる時間指定操作の情報を調べる。 [草案の契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block)
+developのf5d00d3eから、AUv3参照アダプターがランプの終了位置を保持し、次のブロックで終了より前に始まるステップとランプを拒否するようにした。Windowsの模擬処理と069c7cd7の実AUv3試験で、終了位置と同じフレームから始まるランプだけが予約され、1024サンプルが一致した。現行の参照パイプとMCPの `describe` は即時変更を広告する。次は `examples/sdk/tools-editing/parameter_pipe.py` の照会と参照クライアントを起点に、接続とブロックを限定した時刻指定用の能力照会を検証する。 [草案の契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block) · [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47570284976/job/145831312430)
 
 ## 確認中に取り消したランプ権限でレンダーを開始しない
 

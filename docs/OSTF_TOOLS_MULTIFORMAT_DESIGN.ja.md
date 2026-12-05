@@ -48,7 +48,7 @@ flowchart LR
 | --- | --- | --- |
 | VST3 | `IEditController` からParamID、正規化値、表示値・フラグを取得。プロセッサへ変更キューを送る。公開メタデータと変換が分かる範囲で共通化する。対応する数値操作をWindowsで検証済み。 | Steinberg SDKは3.8以降MIT。採用した版のライセンスと商標条件を確認する。既存のOSTF IID契約は継続する。 [パラメーターとオートメーション](https://steinbergmedia.github.io/vst3_dev_portal/pages/Technical%2BDocumentation/Parameters%2BAutomation/Index.html) · [Steinbergのライセンス](https://steinbergmedia.github.io/vst3_dev_portal/pages/VST%2B3%2BLicensing/VST3%2BLicense) |
 | CLAP | `clap.params` のID、plain値、範囲、フラグを取得。処理中はイベント、処理外は条件に応じて `flush`。`clap.state` があれば状態を保存・復元。再スキャンをカタログ改訂に反映する。 | 公式ヘッダーはMIT。拡張の有無、スレッド、対象粒度は実行時に確認する。Windowsで確認した範囲は §1 に記載。 [パラメーター](https://github.com/free-audio/clap/blob/main/include/clap/ext/params.h) · [状態](https://github.com/free-audio/clap/blob/main/include/clap/ext/state.h) · [ライセンス](https://github.com/free-audio/clap/blob/main/LICENSE) |
-| AU | 最初の参照試験はAudioToolboxのC APIを使い、スコープ・要素・IDで標準ミキサーの出力音量を解決する。`AUAudioUnit.parameterTree`、ツリー再構成、時刻指定、`fullStateForDocument` を使う経路は別途検証する。 | macOSとXcodeのmacOS SDKで標準ミキサーを検証済み。AppleにはiOS用ホスト例もある。対象OS・AU世代・署名と配布条件は個別に確認する。 [Appleのホスト実装例](https://developer.apple.com/documentation/audiotoolbox/incorporating-audio-effects-and-instruments) · [AUv3移行](https://developer.apple.com/documentation/audiotoolbox/migrating-your-audio-unit-host-to-the-auv3-api) · [Appleの利用条件](https://developer.apple.com/support/terms/) |
+| AU | AudioToolboxのC APIで標準ミキサーの出力音量を操作する。別のAUv3参照ユニットで `AUAudioUnit.parameterTree` の64ビットID、即時変更・Undo、`fullStateForDocument` の保存・再読込、オフラインのステップと線形ランプを検証した。外部AUとツリーの動的再構成は未検証。 | macOSとXcodeのmacOS SDKを使用。AppleにはiOS用ホスト例もある。対象OS・AU世代・署名と配布条件は個別に確認する。 [Appleのホスト実装例](https://developer.apple.com/documentation/audiotoolbox/incorporating-audio-effects-and-instruments) · [AUv3移行](https://developer.apple.com/documentation/audiotoolbox/migrating-your-audio-unit-host-to-the-auv3-api) · [Appleの利用条件](https://developer.apple.com/support/terms/) |
 | AAX | Avidが認めるホスト側の接続を確認できた場合に、公開パラメーター、変更通知、状態復元を検討する。独立DAW内でのロード、照会、変更は未対応扱い。 | 公開ページで確認したのはプラグイン開発用SDK。登録と商用クリックラップ契約が必要。Pro Tools Developerの検証にはiLokライセンスが必要で、通常版で動く配布プラグインにはPACE署名が必要。独立DAWでのホストSDK、許可、配布権は同ページから確認できないため、Avidへの確認を前提とする。 [Avid AAX SDK](https://developer.avid.com/aax/) |
 
 ## 4. AI・外部アプリ共通の操作入口
@@ -62,6 +62,12 @@ flowchart LR
 5. `undoChange` はホストのUndoを呼び出す。対象改訂や別の手動編集を検査する。復元能力はホストが事前に確認し、完全復元を提供できる範囲だけを広告する。
 
 例として「リバーブを減らす」では、対象インスタンスと公開されたWet量が一意に分かる場合に、現在30%から20%への提案を表示する。対応する意味と単位がなければ `unsupported`、複数候補なら対象を確かめる。「シンセを太くする」「ベースのアタックを強くする」も、選択したパラメーターが操作意図に対応すると確認できた場合に提案する。外部AIへの送信はAI接続側が管理し、プラグイン設定を照会する権限と変更する権限は個別に扱う。
+
+### 時刻を指定する操作の公開
+
+現在の参照パイプとMCPの `describe` は、型付きの即時変更を広告する。保存済みのステップ点は対応ホストの保存経路に接続できる。AUv3で確認したオフラインの線形ランプは、ホストが発行したブロックで別の操作として交渉する。カタログの `automate` だけでは、外部クライアントがそのブロックを使えるか、線形ランプを使えるかは決まらない。 [実行時のランプ契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block)
+
+外部クライアントへ公開する段階では、接続・インスタンス・パラメーター・操作ごとの利用可否と、ホストが発行したブロックの時計・フレーム数を機械可読な照会結果に含める。発行されたブロックを参照する提案と、確認後に一度だけ実行する入口を同時に検証する。初回の検証条件は、発行先以外の接続、期限切れ、確認中の取消し、再送を拒否し、有効な1件だけが期待する音声を出すこと。即時変更やUndoの既存契約はそのまま利用する。
 
 ## 5. Portable DSPとの関係
 
