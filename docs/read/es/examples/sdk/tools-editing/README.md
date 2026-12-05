@@ -172,6 +172,8 @@ La [prueba de Windows](#compare-the-live-vst3-and-clap-gain-controls) conserva e
 
 El host asigna un ámbito a cada cliente. Dos clientes pueden reutilizar el mismo ID sin compartir resultados. Revocar un ámbito corta el acceso a su catálogo y sus resultados, y conserva el acceso del otro cliente.
 
+El ejemplo vincula el ámbito del cliente a una suscripción de Project Sync. La desconexión, el reemplazo de la suscripción y el cierre del proyecto revocan la ruta anterior de acceso a parámetros. Al reconectar, el cliente recibe un ámbito nuevo.
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## Aplicar y deshacer un interruptor CLAP booleano

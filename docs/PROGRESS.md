@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 接続解除と同時にパラメーター操作の権限を閉じる
+
+developのb36ded60から、参照ホストのパラメーター操作をProject Syncの購読に関連付けた。Windowsの実VST3・CLAPで、一方を切断するとそのクライアントだけがカタログ・結果・編集と同期購読にアクセスできなくなった。購読をスコア専用に差し替えた場合とプロジェクトを閉じた場合にも、古い操作経路は失効した。再接続時は新しい範囲を使う。既存の保存・再読込・SQLiteと実VST3同期8工程も通過。正式リリースは保留。次は、型付きApply・Undoを保存済みデバイス状態のチェックポイントへつなぎ、別接続が確定した値だけを受け取ることを確認する。 [参照ホストの再現手順](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
 ## クライアントごとに適用結果を分ける
 
 developのe3d4b91aから、参照ホストがクライアントごとの範囲を発行し、ホストとクライアントの両方が許した操作だけを受け付けるようにした。Windowsの実VST3・CLAPで、2つのクライアントが同じ要求IDを独立に使い、互いの結果を取得できないことを確認した。読み取り専用、解除済み、再発行された範囲も照合し、Undoは元の状態バイト列を復元した。既存の同時再送、保存、SQLite、実VST3同期も通過。正式リリースは保留。次はホストとの切断時に、そのクライアントのパラメーター照会と結果取得の権限を失効させる。 [再現手順](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)

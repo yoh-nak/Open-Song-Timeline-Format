@@ -168,6 +168,8 @@ A confirmed edit can carry a host request ID. Resending identical bytes returns 
 
 Each client has a host-issued scope. Two clients can reuse the same request ID independently. Revoking a scope removes access to its catalog and receipts while the other client's access continues.
 
+The example binds the caller scope to a Project Sync subscription. Detaching, replacing the subscription, or closing the project stops access through the old parameter route. A reattached client gets a fresh scope.
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## Apply and undo a Boolean CLAP switch

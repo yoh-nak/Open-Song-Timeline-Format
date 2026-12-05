@@ -33,17 +33,17 @@ class ReferenceParameterHost:
         self._allows = allows
         self._revision = 1
         self._undo = None
-        self._typed_scopes = {None: (allows, {})}
+        self._typed_scopes = {None: (allows, {}, None)}
         self._lock = Lock()
 
-    def open_typed_scope(self, allows):
+    def open_typed_scope(self, allows, *, active=None):
         """Register a trusted host callback and return the local caller's handle."""
         def effective(access, parameter_id):
             return self._allows(access, parameter_id) and allows(access, parameter_id)
 
         scope = object()
         with self._lock:
-            self._typed_scopes[scope] = (effective, {})
+            self._typed_scopes[scope] = (effective, {}, active)
         return scope
 
     def revoke_typed_scope(self, scope):
@@ -52,7 +52,13 @@ class ReferenceParameterHost:
                 self._typed_scopes.pop(scope, None)
 
     def _typed_scope(self, scope):
-        return self._typed_scopes.get(scope) if scope is None or type(scope) is object else None
+        if scope is not None and type(scope) is not object:
+            return None
+        entry = self._typed_scopes.get(scope)
+        if entry is not None and entry[2] is not None and not entry[2]():
+            del self._typed_scopes[scope]
+            return None
+        return entry
 
     def catalog(self):
         with self._lock:
@@ -152,7 +158,7 @@ class ReferenceParameterHost:
             scope = self._typed_scope(caller_scope)
             if scope is None:
                 return {"status": "denied"}
-            allows, receipts = scope
+            allows, receipts, _ = scope
             return self._dispatch_typed(request, source, confirmed, request_id, allows, receipts)
 
     def _dispatch_typed(self, request, source, confirmed, request_id, allows, receipts):

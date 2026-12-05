@@ -152,6 +152,8 @@ For confirmed edits, the reference host accepts an optional `request_id` alongsi
 
 The host can issue a separate `caller_scope` for each attached client. The client supplies its request ID. The trusted host passes the local scope handle and enforces the intersection of host and caller grants. The same ID can be used independently in two scopes. Revoking one scope makes its catalog and receipts unavailable and leaves the other scope active. The default scope is for local host calls.
 
+The example's `ParameterAttachment` binds that scope to an existing Project Sync subscription. Detaching removes both routes. Replacing the subscription with a score-only view, or closing the project, also invalidates the old parameter route. A replacement attachment starts with a fresh scope and its own receipts. This example connects access lifetime. Parameter revisions and saved Project Sync projections are exercised separately.
+
 ## Apply and undo a Boolean CLAP switch
 
 Build the Portable DSP CLAP example with `BUILD_TESTING=ON`. Run `python examples/sdk/tools-editing/check_native_switch.py CLAP_HOST SWITCH_MODULE`, using the built `portable_dsp_clap_test` executable and `portable_dsp_switch_clap_fixture.clap` module. The switch fixture has a distinct CLAP ID and saved-state header. It signals a stepped parameter with native values 0 and 1. The catalog exposes a JSON Boolean to the Tool.

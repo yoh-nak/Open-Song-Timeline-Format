@@ -17,7 +17,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "sdk" / "python" / "src"))
 
 from ostf_sdk import (
-    SdkError, encode_draft_tool_proposal_request, inspect_edition_ostfp,
+    ByteSequence, ProjectSyncHost, SdkError, encode_draft_tool_proposal_request, inspect_edition_ostfp,
     parse_draft_tool_parameter_catalog, replace_ostfp_plugin_state,
 )
 from native_plugin_state_package import (
@@ -25,6 +25,7 @@ from native_plugin_state_package import (
 )
 from native_parameter_sync import check_parameter_sync
 from native_state_checkpoint import check_checkpoint
+from parameter_attachment import ParameterAttachment
 from plugin_parameter_host import OPERATION, TARGET, TYPED_OPERATION, ReferenceParameterHost
 
 
@@ -276,25 +277,29 @@ def check_caller_scopes(backend):
     writes = len(backend.applications)
     initial_state = backend.capture_state()
     host = ReferenceParameterHost("song-session", "vocal-gain", backend, lambda access, key: key == parameter)
-    editor = host.open_typed_scope(lambda access, key: True)
-    second = host.open_typed_scope(lambda access, key: True)
-    reader = host.open_typed_scope(lambda access, key: access == "read")
+    sync = ProjectSyncHost("song-session", {"device": ByteSequence.capture(b'{"device":"vocal-gain"}', 4096),
+                                          "score": ByteSequence.capture(b'{"title":"Vocal demo"}', 4096)})
+    editor = ParameterAttachment(sync, host, "device", lambda access, key: True)
+    second = ParameterAttachment(sync, host, "device", lambda access, key: True)
+    reader = ParameterAttachment(sync, host, "device", lambda access, key: access == "read")
     capabilities = {"revisions": [1], "operations": [
         {"operation": TYPED_OPERATION, "target": TARGET, "requiredHostFeatures": []},
     ]}
 
-    def submit(scope, source):
-        return host.typed_proposal(source, True, caller_scope=scope, request_id="same-local-id")
+    def submit(attachment, source):
+        if attachment is None:
+            return host.typed_proposal(source, True, request_id="same-local-id")
+        return attachment.proposal(source, True, request_id="same-local-id")
 
-    def proposal(revision, after):
+    def proposal(revision, after, before=50):
         fields = {
             "projectId": "song-session", "instanceId": "vocal-gain", "parameterId": parameter,
-            "projectRevision": revision, "catalogRevision": 1, "before": 50, "after": after, "unit": "percent",
+            "projectRevision": revision, "catalogRevision": 1, "before": before, "after": after, "unit": "percent",
         }
         return encode_draft_tool_proposal_request(capabilities, capabilities, TARGET, set(), TYPED_OPERATION,
                                                   json.dumps(fields, separators=(",", ":")).encode())
 
-    initial = host.typed_catalog(caller_scope=editor)
+    initial = editor.catalog()
     require(initial["parameters"][0]["value"] == 50, "unexpected start of the scoped replay")
     first_source = proposal(1, 25)
     first = submit(editor, first_source)
@@ -308,12 +313,29 @@ def check_caller_scopes(backend):
     require(result == {"status": "applied", "revision": 4, "value": 37.5}, "second scope could not reuse the ID")
     require(submit(editor, first_source) == first and submit(second, second_source) == result,
             "the same request ID shared results across scopes")
-    host.revoke_typed_scope(editor)
-    require(host.typed_catalog(caller_scope=editor) is None and submit(editor, first_source) == {"status": "denied"},
-            "revoked scope could still read a catalog or receipt")
-    renewed = host.open_typed_scope(lambda access, key: True)
+    editor.disconnect()
+    try:
+        sync.read(editor.snapshot.subscription_id, editor.snapshot.project_revision)
+    except SdkError as error:
+        require(error.diagnostic.code == "SDK.STALE_ARTIFACT", "detached sync view gave an unexpected diagnostic")
+    else:
+        raise RuntimeError("detached client retained its Project Sync subscription")
+    require(editor.catalog() is None and submit(editor, first_source) == {"status": "denied"},
+            "detached client could still read a catalog or receipt")
+    require(submit(editor, proposal(4, 25, before=37.5)) == {"status": "denied"},
+            "detached client could still apply a current proposal")
+    renewed = ParameterAttachment(sync, host, "device", lambda access, key: True)
     require(submit(renewed, first_source) == {"status": "stale"}, "new scope recovered a revoked scope's result")
     require(submit(second, second_source) == result, "revoking one scope affected another scope")
+    require(sync.read(second.snapshot.subscription_id, 1) == second.snapshot,
+            "disconnecting the first client changed the second Project Sync view")
+    narrowed = sync.replace_subscription(second.snapshot.subscription_id, "score")
+    require(narrowed.view.copy_bytes() == b'{"title":"Vocal demo"}' and second.catalog() is None
+            and submit(second, second_source) == {"status": "denied"},
+            "replacing a Project Sync subscription left the old parameter scope active")
+    sync.close()
+    require(renewed.catalog() is None and submit(renewed, first_source) == {"status": "denied"},
+            "closing Project Sync left a parameter scope active")
     require(host.undo(True) == {"status": "applied", "revision": 5, "value": 50}
             and backend.capture_state() == initial_state
             and backend.applications[writes:] == [25, 50, 37.5, 50],
@@ -445,6 +467,7 @@ def main():
     print("Audio gain: 37.5 -> 25 -> 37.5; stale Undo preserved 50 in both.")
     print("Both formats serialized simultaneous Apply retries and recovered the receipt, including after Undo.")
     print("Two caller scopes applied the same local request ID independently. A revoked scope lost access.")
+    print("Project Sync detach, subscription replacement and close revoked the attached parameter routes.")
     print("CLAP rejected 25.5% without changing its 25% gain, revision, bytes, or pending Undo.")
     with TemporaryDirectory(prefix="ostf-native-gain-") as directory:
         package_path = Path(directory) / "native-gain-state.ostfp"
