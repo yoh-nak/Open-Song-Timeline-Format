@@ -106,6 +106,8 @@ Añade `--seed 9` a cualquiera de los comandos para enviar una semilla al proces
 
 Añade `--waltz --seed 9` a cualquiera de los anfitriones para enviar 3/4 fijo al proveedor local. A 960 PPQ el proceso recibe `ticksPerBar: 2880`. Ambos anfitriones escriben el mismo Core con C, Dm, F y G en 0, 2880, 5760 y 8640.
 
+Usa `--meter-context --six-eight` para enviar `context.meter: "6/8"` al proceso local con la versión 2 del protocolo. A 960 PPQ, `--waltz` envía `"3/4"` con el mismo `ticksPerBar: 2880`. El proceso puede elegir otra progresión en función del compás explícito. Sin `--meter-context`, se usa la versión 1 para conservar los campos que esperan los procesos existentes. El proceso incluido produce el mismo Core con ambas versiones.
+
 <a name="audition-generated-harmony"></a>
 
 ## Escuchar los acordes generados en Portable DSP

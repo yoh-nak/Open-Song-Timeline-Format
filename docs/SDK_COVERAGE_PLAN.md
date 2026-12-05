@@ -212,6 +212,8 @@ The `offline-rhythm-3-4` offer uses six eighth-note steps and up to 18 distinct 
 
 The JavaScript and Python Harmony examples call the same independent worker with a bounded local JSON exchange. Both keep the original Core inside the host and verify the worker’s degrees through the existing Provider path. Windows verified identical output Core hashes and the same four failure conditions. [Local Harmony Provider example](MUSIC_GENERATION_ENGINE.md#local-harmony-provider)
 
+The local example optionally sends the fixed meter in wire version 2. Both hosts retain version 1 by default. An independent worker distinguished 3/4 from 6/8 at the same bar length, and the bundled worker produced the same Score identity using either wire version. [Meter-aware exchange](MUSIC_GENERATION_ENGINE.md#local-harmony-provider)
+
 The audition example maps approved Core chords to absolute-frame note events in an application script and uses the independent polyphonic renderer. Windows confirmed exact frame starts, release boundaries and WAV identity across processing blocks, with both constant tempo and a mid-bar change. [Harmony audition example](MUSIC_GENERATION_ENGINE.md#audition-generated-harmony)
 
 The `offline-phrase` offer generates and jointly materializes three Melody, Bass and Rhythm candidates across distinct Tracks in one authored bar. Both SDKs verify each candidate against the same original Core and return one combined result. A failed check or byte bound leaves the original intact. [Phrase API and runnable examples](../sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase)

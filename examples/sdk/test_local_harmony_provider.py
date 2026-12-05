@@ -110,6 +110,50 @@ class LocalHarmonyProviderTests(unittest.TestCase):
             {"label": "E", "start": 8640},
         ])
 
+    def test_meter_aware_worker_distinguishes_equal_length_bars(self):
+        with tempfile.TemporaryDirectory() as directory:
+            worker = Path(directory) / "worker.py"
+            worker.write_text(
+                'import json, sys\n'
+                'request = json.load(sys.stdin)\n'
+                'context = request["context"]\n'
+                'assert request["version"] == 2 and context["ticksPerBar"] == 2880\n'
+                'degrees = {"3/4":[1,2,4,5], "6/8":[1,4,2,5]}[context["meter"]]\n'
+                'print(json.dumps({"version":2,"requestId":request["requestId"],"result":'
+                '{"engineId":"probe","engineVersion":"1","degrees":degrees}}))\n',
+                encoding="utf-8",
+            )
+            for arg, labels in (("--waltz", ["C", "Dm", "F", "G"]), ("--six-eight", ["C", "F", "Dm", "G"])):
+                with self.subTest(meter=arg):
+                    results = [json.loads(subprocess.check_output(
+                        [*command, worker, arg, "--meter-context"], timeout=12,
+                    )) for command in self.commands]
+                    self.assertEqual(*results)
+                    self.assertEqual(results[0]["chords"], [
+                        {"label": label, "start": index * 2880} for index, label in enumerate(labels)
+                    ])
+            worker.write_text(worker.read_text(encoding="utf-8").replace('"version":2', '"version":1'), encoding="utf-8")
+            for command in self.commands:
+                result = subprocess.run([*command, worker, "--six-eight", "--meter-context"],
+                                        capture_output=True, timeout=12)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, b"")
+                self.assertIn(b"Unexpected Harmony worker reply", result.stderr)
+
+    def test_bundled_worker_preserves_output_and_checks_the_meter_grid(self):
+        outputs = [subprocess.check_output([*command, "--six-eight", *opts], timeout=12)
+                   for command in self.commands for opts in ([], ["--meter-context"])]
+        self.assertTrue(all(json.loads(output) == json.loads(outputs[0]) for output in outputs))
+        worker = Path(__file__).with_name("local-harmony-worker.py")
+        context = {"key": "C", "mode": "major", "ending": "dominant", "ppq": 960,
+                   "startTick": 0, "ticksPerBar": 3840, "meter": "6/8"}
+        result = subprocess.run([sys.executable, worker], capture_output=True, timeout=12, input=json.dumps({
+            "version": 2, "operation": "harmony-degrees", "requestId": "test", "context": context,
+        }).encode())
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, b"")
+        self.assertIn(b"does not match the source tick grid", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

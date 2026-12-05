@@ -120,6 +120,8 @@ python examples/sdk/test_local_harmony_provider.py
 
 いずれのホストも `--waltz --seed 9` を付けると、固定3/4で実行できます。960 PPQでワーカーに `ticksPerBar: 2880` が渡り、両ホストが0・2880・5760・8640の位置にC・Dm・F・Gを持つ同一のCoreを生成します。
 
+`--meter-context --six-eight` を指定すると、ローカルワーカーへの通信形式が版2になり、`context.meter: "6/8"` が届きます。960 PPQで `--waltz` を指定すると、`ticksPerBar: 2880` のまま `"3/4"` を渡します。ワーカーは拍子に応じて進行を選べます。`--meter-context` を省略すると従来の通信形式を使い、既存ワーカーに同じフィールドを渡します。同梱のワーカーでは両方の通信形式で同じCoreが得られます。
+
 <a name="audition-generated-harmony"></a>
 
 ## 生成したコード進行をPortable DSPで試聴する

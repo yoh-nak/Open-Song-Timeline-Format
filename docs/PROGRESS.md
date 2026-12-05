@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローカルHarmonyワーカーへ固定拍子を渡す
+
+developのf933dbf3から、両SDKのローカルワーカー例で明示的に通信形式2を選べるようにした。同じ2880 tickの3/4と6/8を別ワーカーが区別して進行を選ぶことを確認。旧応答の版、拍子と小節長の不一致を拒否した。同梱ワーカーでは新旧の通信形式で6/8のCoreのハッシュが一致し、既存の通信形式1を含む7件の試験が通過した。次はCLAP実機からのカタログ更新通知を参照ホストで確認する。正式リリースは保留。 [ローカルワーカー例](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)
+
 ## Harmony Providerへ固定拍子を渡す
 
 developのaec96133から、両SDKがHarmonyGenerationContextのmeterに固定拍子を渡すようにした。小節長が同じ3/4と6/8を区別できる。拍子を省略した旧候補は元スコアと再照合して適用でき、異なる拍子を指定した候補は拒否した。JavaScript 145件、Python 116件、既存のローカルワーカー例5件が通過した。固定6/8の4小節を再生成すると、両SDKのCoreは従来の5622バイトと完全一致した。次はローカルワーカーにも明示的に拍子を渡せる経路を追加する。正式リリースは保留。 [APIリファレンス](read/ja/sdk/API_REFERENCE.md)

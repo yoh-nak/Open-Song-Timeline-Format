@@ -106,6 +106,8 @@ python examples/sdk/test_local_harmony_provider.py
 
 在任一宿主命令中添加 `--waltz --seed 9`，即可将固定 3/4 传给本地 Provider。960 PPQ 时，工作进程收到 `ticksPerBar: 2880`。两个宿主生成相同的 Core，C、Dm、F、G 分别位于 0、2880、5760 和 8640。
 
+使用 `--meter-context --six-eight` 通过通信协议第 2 版向本地工作进程发送 `context.meter: "6/8"`。在 960 PPQ 下，`--waltz` 会发送 `"3/4"`，而 `ticksPerBar` 同为 2880。工作进程可按明确的拍号选择不同的和弦进行。省略 `--meter-context` 时会使用协议第 1 版，以便旧工作进程继续接收原有字段。随附的工作进程在两个协议版本下生成相同的 Core。
+
 <a name="audition-generated-harmony"></a>
 
 ## 用 Portable DSP 试听生成的和弦

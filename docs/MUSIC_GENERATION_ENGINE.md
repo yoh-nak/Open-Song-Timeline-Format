@@ -112,6 +112,8 @@ Add `--seed 9` to either host command to send a seed to the worker. The example 
 
 Add `--waltz --seed 9` to either host command to pass fixed 3/4 to the local Provider. At 960 PPQ, the worker receives `ticksPerBar: 2880` and returns C, Dm, F and G via its degrees. The two hosts write the same Core with chord starts at 0, 2880, 5760 and 8640.
 
+Use `--meter-context --six-eight` to send `context.meter: "6/8"` to the local worker with wire version 2. At 960 PPQ, `--waltz` sends `"3/4"` with the same `ticksPerBar: 2880`. A worker can choose a different progression using the explicit meter. Without `--meter-context`, the hosts use wire version 1 so existing workers still receive the original fields. Both wire versions produce the same Core with the bundled worker.
+
 <a name="audition-generated-harmony"></a>
 
 ## Audition generated chords through Portable DSP

@@ -8,14 +8,16 @@ import { generateHarmony, materializeHarmonyCandidate } from "ostf-sdk-developme
 
 const {positionals, values} = parseArgs({
   allowPositionals: true,
-  options: {seed: {type: "string"}, waltz: {type: "boolean"}, "harmonic-minor": {type: "boolean"}},
+  options: {seed: {type: "string"}, waltz: {type: "boolean"}, "six-eight": {type: "boolean"},
+    "meter-context": {type: "boolean"}, "harmonic-minor": {type: "boolean"}},
 });
 const [executable, script = fileURLToPath(new URL("./local-harmony-worker.py", import.meta.url))] = positionals;
 if (!executable || positionals.length > 2) {
-  console.error("Usage: node local-harmony-provider.mjs PYTHON_EXECUTABLE [WORKER_PATH] [--seed UINT32] [--waltz] [--harmonic-minor]");
+  console.error("Usage: node local-harmony-provider.mjs PYTHON_EXECUTABLE [WORKER_PATH] [--seed UINT32] [--waltz | --six-eight] [--meter-context] [--harmonic-minor]");
   process.exit(2);
 }
 if (values.seed !== undefined && !/^\d+$/u.test(values.seed)) throw new Error("Seed must be an unsigned integer.");
+if (values.waltz && values["six-eight"]) throw new Error("Choose one meter for the source Score.");
 
 const wireLimit = 4096;
 const timeout = 3000;
@@ -39,14 +41,16 @@ function exchange(message) {
   });
 }
 
-async function provider({key, mode, ending, ppq, startTick, ticksPerBar, seed}) {
+async function provider({key, mode, ending, ppq, startTick, ticksPerBar, meter, seed}) {
   const requestId = randomUUID();
+  const version = values["meter-context"] ? 2 : 1;
   const context = {key, mode: mode ?? "major", ending: ending ?? null, ppq, startTick, ticksPerBar,
+    ...(version === 2 ? {meter} : {}),
     ...(seed === undefined ? {} : {seed})};
   const reply = JSON.parse(new TextDecoder("utf-8", {fatal: true}).decode(await exchange({
-    version: 1, operation: "harmony-degrees", requestId, context,
+    version, operation: "harmony-degrees", requestId, context,
   })));
-  if (reply?.version !== 1 || reply.requestId !== requestId || Object.keys(reply).length !== 3 ||
+  if (reply?.version !== version || reply.requestId !== requestId || Object.keys(reply).length !== 3 ||
       !reply.result || typeof reply.result !== "object" || Object.keys(reply.result).length !== 3 ||
       !Array.isArray(reply.result.degrees)) {
     throw new Error("Unexpected Harmony worker reply.");
@@ -55,9 +59,9 @@ async function provider({key, mode, ending, ppq, startTick, ticksPerBar, seed}) 
 }
 
 let source = await readFile(new URL("./empty-score.ostf", import.meta.url));
-if (values.waltz) {
+if (values.waltz || values["six-eight"]) {
   const score = JSON.parse(source);
-  score.timeline.meterChanges[0].numerator = 3;
+  Object.assign(score.timeline.meterChanges[0], values["six-eight"] ? {numerator: 6, denominator: 8} : {numerator: 3});
   source = Buffer.from(JSON.stringify(score));
 }
 const harmonicMinor = values["harmonic-minor"];
