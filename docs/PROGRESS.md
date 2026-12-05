@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WALの保存再試行と同じ操作IDの競合を確認する
+
+developのcd8d579aから、WALでの再試行、保存済みベロシティー編集の再オープン、同じ操作IDの保存競合の手順を4言語で再生成した。Windowsで音声付きOSTFPのVST3参照試験を実行し、ロールバック後の再試行、別プロセスの先行保存による古い再試行の拒否、Undo・RedoによるZIPの完全復元を確認した。同じ操作ID・基準改訂・OSTFPを使った要求は1回だけ書き込み、異なるOSTFPを同じ操作IDで同時に要求すると1件だけが確定する。記録は確定したZIPと一致した。編集ガイドの未登録翻訳は459件から405件に減った。前回の配布試験はWindowsとmacOSで完了し、Ubuntuは翻訳カタログで停止した。独立DAWでの試験は未実施。正式リリースは保留。 [WALの再試行と操作ID](read/ja/examples/sdk/tools-editing/README.md#recover-a-wal-save-after-rollback-and-retry)
+
 ## WALの通知順序とProject Syncの権限切り替えを説明する
 
 developのb0302caaから、Undo通知がRedoより遅れて届く場合、保留中のノート読み取りを音高だけの購読に替える場合、開き直した後に新しい権限で曲名を編集する場合の手順を4言語で再生成した。前回のWindows実VST3と両SDKの試験記録に照らし、改訂ごとに各Toolが1回だけ更新されること、失効した権限や適用済み提案の再送では追加の読み取りや保存が発生しないことを確認した。保存競合後に開き直して編集してもWAVは保たれる。編集ガイドの未登録翻訳は495件から459件に減った。独立DAWでの試験は未実施。正式リリースは保留。 [WALの通知順序](read/ja/examples/sdk/tools-editing/README.md#refresh-wal-views-after-delayed-notifications) · [購読権限を変更した後の編集](read/ja/examples/sdk/tools-editing/README.md#apply-an-edit-after-changing-project-sync-grants)

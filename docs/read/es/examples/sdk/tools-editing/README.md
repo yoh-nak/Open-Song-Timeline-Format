@@ -694,6 +694,47 @@ Otro escritor guarda antes un título distinto a partir del mismo punto. El Save
 
 Tras recargar el OSTFP ganador, un cambio nuevo de título se guarda contra su revisión de almacenamiento. El ejemplo compara los bytes del WAV original y verifica el recibo del guardado competidor y el del guardado reanudado. Los Tools leen una vez en la edición y conservan sus vistas al guardar.
 
+<a id="recover-a-wal-save-after-rollback-and-retry"></a>
+### Recuperar un guardado WAL tras la reversión y el reintento
+
+El primer Save tras reanudar activa un disparador de prueba durante la inserción del recibo. La sonda comprueba que la edición pendiente sigue visible, que el punto guardado se conserva y que el intento no deja recibo. Al retirar el disparador y reintentar el mismo Save, la revisión de almacenamiento avanza una sola vez.
+
+Una reproducción alternativa usa `--wal-sync-retry-conflict`. Un proceso independiente guarda otros bytes de OSTFP después de revertir la inserción del recibo y antes del reintento. Ambos SDK rechazan el Save obsoleto, conservan el OSTFP y el recibo del otro escritor, y mantienen visible la edición local sin otra lectura.
+
+La reproducción continúa descartando explícitamente los cambios locales, recargando y editando de nuevo el título. Comprueba que el nuevo Save usa la revisión de almacenamiento del punto que se adelantó y que el reintento fallido sigue sin recibo.
+
+Guardar Undo restaura exactamente el ZIP del guardado competidor. Consulta por separado los recibos de aquel guardado y de Undo con sus respectivos ID de operación y revisiones esperadas. Escribir usando la revisión anterior produce un conflicto aunque el paquete actual tenga los mismos bytes.
+
+Guardar Redo restaura exactamente el ZIP editado. El ejemplo comprueba por separado los recibos del guardado competidor, la edición, Undo y Redo. También verifica el rechazo de una escritura basada en la revisión anterior de edición, aunque corresponda al mismo ZIP.
+
+<a id="reopen-the-saved-velocity-edit"></a>
+### Reabrir la edición de velocidad guardada
+
+Después de Redo, otro editor de notas cambia la velocidad de la nota seleccionada. Los dos SDK comprueban el valor nuevo en la vista del editor. El Tool limitado al tono sigue leyendo únicamente el mismo tono. El ejemplo compara los dos ZIP guardados, verifica el WAV vinculado byte por byte y consulta el nuevo recibo de Save usando la revisión guardada de Redo.
+
+El ejemplo intenta primero la misma propuesta desde la suscripción limitada al tono y comprueba que no se llama al manejador de edición. El host conserva el Redo guardado y no envía avisos. El editor autorizado aplica después el mismo contenido con el mismo ID de propuesta.
+
+El otro SDK vuelve a abrir el punto final en un proceso independiente y lee cada alcance nuevo en la revisión 1. Se rechazan los ID y los avisos de la sesión anterior. El lector comprueba la velocidad guardada, que el tono y el WAV sigan iguales y los recibos del Redo y del guardado de la velocidad.
+
+La reproducción VST3 de Windows usa las vistas de nota y de solo tono que el lector registró tras volver a abrir. Las dos instancias leen una vez la revisión 1 y rechazan los avisos pendientes de revisión 10 de las conexiones anteriores.
+
+La sonda retiene la instantánea inicial de la nota durante dos intentos de lectura. El Tool de solo tono obtiene la vista al primer intento y la conserva. El Tool de nota lee una vez cuando la instantánea está disponible, sin recibir otro aviso.
+
+El proceso reabierto edita el título y guarda contra el punto de la edición de velocidad. Las dos instancias VST3 nuevas leen una vez la revisión 2. El ejemplo compara el ZIP nuevo con el resultado esperado y verifica el recibo del Save nuevo y el recibo anterior de velocidad.
+
+El mismo proceso guarda Undo y restaura exactamente el punto de la edición de velocidad. Las dos instancias VST3 leen una vez la revisión 3 y conservan sus vistas al guardar. El ejemplo comprueba por separado los recibos de velocidad, de la edición del título y de Undo.
+
+El mismo proceso guarda Redo. Las dos instancias leen una vez la revisión 4 y guardar no provoca una lectura adicional. El ejemplo compara el ZIP exacto del título, verifica el recibo de Redo y confirma que escribir desde la revisión anterior del mismo título entra en conflicto.
+
+Después, el componente VST3 real propone cambiar la velocidad de la nota de 75 a 65. Los dos SDK rechazan la propuesta con acceso de solo tono, la aceptan una vez con el permiso de notas y guardan bytes idénticos de OSTFP con el WAV original. El componente conectado devuelve la misma propuesta durante la reproducción nativa y las dos vistas avanzan una vez a la revisión 5.
+
+<a id="resolve-concurrent-saves-using-the-same-operation-id"></a>
+### Resolver guardados simultáneos con el mismo ID de operación
+
+El mismo comando inicia a la vez dos procesos de guardado preparados. Con el mismo ID de operación, revisión base y OSTFP propuesto, una sola escritura devuelve a ambos la misma revisión guardada. Luego envía otros bytes válidos de OSTFP con ese ID desde cada entorno y verifica `SDK.IDEMPOTENCY_CONFLICT`, los bytes guardados exactos y el recibo original.
+
+Con un punto de guardado nuevo y un ID de operación común, el comando inicia los dos procesos con OSTFP distintos. Solo uno guarda con éxito. El ZIP y el recibo almacenados corresponden a la petición ganadora. Se rechaza la consulta del recibo con los bytes de la petición que perdió.
+
 <a id="run-a-third-party-host-adapter"></a>
 ## Descargar un adaptador de host de terceros
 

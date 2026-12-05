@@ -641,6 +641,8 @@ A separate writer then saves a different title from the same checkpoint. The reo
 
 After reloading the winning OSTFP, a fresh title edit saves against that checkpoint's storage revision. The example compares the original WAV bytes and verifies the competing and resumed receipts. The Tools read once on the edit and keep their views on Save.
 
+### Recover a WAL save after rollback and retry
+
 The first resumed Save trips a fixture trigger during receipt insertion. The probe checks that the working edit stays visible, the saved checkpoint stays intact and there is no receipt for that attempt. After dropping the trigger, retrying the same Save advances the storage revision once.
 
 An alternate replay uses `--wal-sync-retry-conflict`. An independent process saves different OSTFP bytes after the receipt rollback but before the retry. Both SDK hosts report a stale Save, preserve the other writer's stored OSTFP and receipt, and keep the local edit visible without another capture.
@@ -650,6 +652,8 @@ The alternate replay continues through an explicit discard and reload and a new 
 Saving Undo then restores the intervening ZIP exactly. Look up the original and Undo receipts separately using their operation IDs and expected revisions. A write against the original storage revision conflicts even though the current package has the same bytes.
 
 Saving Redo then restores the edited ZIP exactly. The example checks the intervening, edit, Undo and Redo receipts individually, and verifies that a write based on the earlier matching edit revision fails.
+
+### Reopen the saved velocity edit
 
 A separate note editor changes the selected note's velocity after Redo. Both SDK hosts check the new value in the editor's view, while the pitch-only Tool still reads only the same pitch. The example compares the two saved ZIPs, checks the bound WAV byte for byte, and looks up the new Save receipt using the saved Redo revision.
 
@@ -668,6 +672,8 @@ The same process saves Undo and restores the exact velocity checkpoint. Both VST
 The same process saves Redo. Both instances read revision 4 once, while Save produces no further capture. The example compares the exact title ZIP, checks the Redo receipt and confirms that a write based on the earlier matching title revision conflicts.
 
 The actual VST3 component then proposes velocity 65 for the note at velocity 75. Both SDK hosts reject that native proposal through pitch-only access, accept it once through the note grant and save identical OSTFP bytes with the original WAV. The attached component returns the same proposal during native replay, and both views advance once to revision 5.
+
+### Resolve concurrent saves using the same operation ID
 
 The same command starts two prepared save processes from one gate. With an identical operation ID, base revision and proposed OSTFP, both get the same saved revision from a single write. The example then sends different valid OSTFP bytes under that ID from each runtime and verifies `SDK.IDEMPOTENCY_CONFLICT`, exact saved bytes and the original receipt.
 

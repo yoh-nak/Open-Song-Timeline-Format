@@ -671,6 +671,44 @@ A separate writer then saves a different title from the same checkpoint. The reo
 
 After reloading the winning OSTFP, a fresh title edit saves against that checkpoint's storage revision. The example compares the original WAV bytes and verifies the competing and resumed receipts. The Tools read once on the edit and keep their views on Save.
 
+### Recover a WAL save after rollback and retry
+
+The first resumed Save trips a fixture trigger during receipt insertion. The probe checks that the working edit stays visible, the saved checkpoint stays intact and there is no receipt for that attempt. After dropping the trigger, retrying the same Save advances the storage revision once.
+
+An alternate replay uses `--wal-sync-retry-conflict`. An independent process saves different OSTFP bytes after the receipt rollback but before the retry. Both SDK hosts report a stale Save, preserve the other writer's stored OSTFP and receipt, and keep the local edit visible without another capture.
+
+The alternate replay continues through an explicit discard and reload and a new title edit. It verifies that the new Save uses the intervening checkpoint's storage revision, while the failed retry still has no receipt.
+
+Saving Undo then restores the intervening ZIP exactly. Look up the original and Undo receipts separately using their operation IDs and expected revisions. A write against the original storage revision conflicts even though the current package has the same bytes.
+
+Saving Redo then restores the edited ZIP exactly. The example checks the intervening, edit, Undo and Redo receipts individually, and verifies that a write based on the earlier matching edit revision fails.
+
+### Reopen the saved velocity edit
+
+A separate note editor changes the selected note's velocity after Redo. Both SDK hosts check the new value in the editor's view, while the pitch-only Tool still reads only the same pitch. The example compares the two saved ZIPs, checks the bound WAV byte for byte, and looks up the new Save receipt using the saved Redo revision.
+
+The example first tries the same proposal through the pitch-only subscription and checks that the editor handler is never called. The host keeps the saved Redo and sends no new notice. The authorized editor then applies the same payload with the same proposal ID.
+
+The other SDK reopens the final checkpoint in a separate process and reads each fresh scope at revision 1. The previous session's IDs and notices are rejected. The reader checks the saved velocity, unchanged pitch and WAV, and both the Redo and velocity Save receipts.
+
+The Windows VST3 replay consumes the reopened note and pitch-only views recorded by that reader. The two instances read revision 1 once and reject queued revision-10 notices from their previous attachments.
+
+The probe withholds the first note snapshot for two read attempts. The pitch-only Tool reads on the first attempt and keeps that view, while the note Tool captures once after the snapshot becomes available without another notification.
+
+The reopened process edits the title and saves against the velocity checkpoint. Both fresh VST3 instances read revision 2 once. The example compares the new ZIP with the expected result and checks the new Save receipt and the prior velocity receipt.
+
+The same process saves Undo and restores the exact velocity checkpoint. Both VST3 instances read revision 3 once and keep their views through Save. The example checks the original velocity, title edit and Undo receipts independently.
+
+The same process saves Redo. Both instances read revision 4 once, while Save produces no further capture. The example compares the exact title ZIP, checks the Redo receipt and confirms that a write based on the earlier matching title revision conflicts.
+
+The actual VST3 component then proposes velocity 65 for the note at velocity 75. Both SDK hosts reject that native proposal through pitch-only access, accept it once through the note grant and save identical OSTFP bytes with the original WAV. The attached component returns the same proposal during native replay, and both views advance once to revision 5.
+
+### Resolve concurrent saves using the same operation ID
+
+The same command starts two prepared save processes from one gate. With an identical operation ID, base revision and proposed OSTFP, both get the same saved revision from a single write. The example then sends different valid OSTFP bytes under that ID from each runtime and verifies `SDK.IDEMPOTENCY_CONFLICT`, exact saved bytes and the original receipt.
+
+With a fresh checkpoint and shared operation ID, the command starts both processes with different OSTFPs. It checks that exactly one save succeeds. The stored ZIP and receipt correspond to the successful request, and the losing bytes are refused during receipt lookup.
+
 ## Run a third-party host adapter
 
 Use the Windows build above. Implement a command that receives exactly three trailing arguments after any adapter options: the working project file, the case JSON, and an output directory. The directory is new for each case. Operate on the supplied projects only.

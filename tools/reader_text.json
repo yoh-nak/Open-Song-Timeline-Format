@@ -8980,5 +8980,17 @@
     "ja": "保存が確定した後、現在のプロジェクト改訂と曲名の有効な編集権限を使い、適用済みの提案を再送します。両SDKは `SDK.IDEMPOTENCY_CONFLICT` を返します。保存済みの確定記録とOSTFPは保持され、Windowsでの再生でも追加のビュー読み取りはありません。",
     "es": "Tras guardar correctamente, la referencia reenvía la propuesta aplicada con la revisión actual del proyecto y el permiso vigente de edición del título. Ambos SDK devuelven `SDK.IDEMPOTENCY_CONFLICT`. El recibo y el OSTFP guardados se conservan, y la reproducción de Windows no lee otra vista.",
     "zh": "Save 成功后，参考实现使用当前工程修订与有效的标题编辑授权重试已应用的提案。两套 SDK 均返回 `SDK.IDEMPOTENCY_CONFLICT`。保存的回执和 OSTFP 保持不变，Windows 重放中没有额外读取。"
+  },
+  "An alternate replay uses `--wal-sync-retry-conflict`. An independent process saves different OSTFP bytes after the receipt rollback but before the retry. Both SDK hosts report a stale Save, preserve the other writer's stored OSTFP and receipt, and keep the local edit visible without another capture.": {
+    "en": "An alternate replay uses `--wal-sync-retry-conflict`. An independent process saves different OSTFP bytes after the receipt rollback but before the retry. Both SDK hosts report a stale Save, preserve the other writer's stored OSTFP and receipt, and keep the local edit visible without another capture.",
+    "ja": "別の再生では `--wal-sync-retry-conflict` を使います。確定記録の追加を巻き戻した後、再試行より先に別プロセスが異なるOSTFPを保存します。両SDKは古いSaveを拒否し、別プロセスが保存したOSTFPと確定記録を保持します。ローカルの編集は表示されたままで、追加の読み取りはありません。",
+    "es": "Una reproducción alternativa usa `--wal-sync-retry-conflict`. Un proceso independiente guarda otros bytes de OSTFP después de revertir la inserción del recibo y antes del reintento. Ambos SDK rechazan el Save obsoleto, conservan el OSTFP y el recibo del otro escritor, y mantienen visible la edición local sin otra lectura.",
+    "zh": "另一项重放使用 `--wal-sync-retry-conflict`。在回执插入回滚后、重试之前，独立进程保存了不同的 OSTFP 字节。两套 SDK 都拒绝过期的 Save，保留另一写入端的 OSTFP 和回执，本地编辑仍可见且没有额外读取。"
+  },
+  "The same command starts two prepared save processes from one gate. With an identical operation ID, base revision and proposed OSTFP, both get the same saved revision from a single write. The example then sends different valid OSTFP bytes under that ID from each runtime and verifies `SDK.IDEMPOTENCY_CONFLICT`, exact saved bytes and the original receipt.": {
+    "en": "The same command starts two prepared save processes from one gate. With an identical operation ID, base revision and proposed OSTFP, both get the same saved revision from a single write. The example then sends different valid OSTFP bytes under that ID from each runtime and verifies `SDK.IDEMPOTENCY_CONFLICT`, exact saved bytes and the original receipt.",
+    "ja": "同じコマンドは準備済みの2つの保存プロセスを同時に開始します。操作ID、基準改訂、候補OSTFPが同じ場合、書き込みは1回で、両プロセスに同じ保存改訂が返ります。次に各実行環境から同じIDで別の有効なOSTFPを送り、`SDK.IDEMPOTENCY_CONFLICT` が返ることと、先に保存されたバイト列と確定記録が維持されることを照合します。",
+    "es": "El mismo comando inicia a la vez dos procesos de guardado preparados. Con el mismo ID de operación, revisión base y OSTFP propuesto, una sola escritura devuelve a ambos la misma revisión guardada. Luego envía otros bytes válidos de OSTFP con ese ID desde cada entorno y verifica `SDK.IDEMPOTENCY_CONFLICT`, los bytes guardados exactos y el recibo original.",
+    "zh": "同一命令同时放行两个已准备好的保存进程。如果操作 ID、基础修订和候选 OSTFP 完全相同，只需写入一次，两个进程都会收到同一个已保存修订。然后从两种运行时使用该 ID 发送另一份有效 OSTFP，验证返回 `SDK.IDEMPOTENCY_CONFLICT`，并且已保存的字节与原回执保持不变。"
   }
 }
