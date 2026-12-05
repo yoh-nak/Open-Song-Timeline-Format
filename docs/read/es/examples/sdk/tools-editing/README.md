@@ -246,6 +246,16 @@ Ambos SDK vuelven a abrir el OSTFP generado y evalúan los puntos normalizados g
 |---|---:|---:|---:|---:|
 | Muestra | 0 | 1 | 3 | 4 |
 
+La referencia también comprueba bloques posteriores. Conserva la última ganancia estrictamente anterior al bloque. Un punto al inicio tiene desplazamiento 0. Un bloque sin puntos no requiere propuesta.
+
+| Muestra inicial | Ganancia inicial (%) | Cambios (desplazamiento → ganancia %) |
+|---:|---:|---|
+| 0 | 100 | 1 → 50, 3 → 25 |
+| 1 | 100 | 0 → 50, 2 → 25, 3 → 0 |
+| 2 | 50 | 1 → 25, 2 → 0 |
+| 4 | 25 | 0 → 0 |
+| 5 | 0 | Ninguno |
+
 <a id="compare-score-edits"></a>
 ## Comparar las ediciones de la partitura
 

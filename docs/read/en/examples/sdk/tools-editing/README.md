@@ -238,6 +238,16 @@ Both SDKs reopen the generated OSTFP and evaluate the saved normalized points. T
 |---|---:|---:|---:|---:|
 | Sample frame | 0 | 1 | 3 | 4 |
 
+The reference also checks later block starts. It holds the last gain strictly before the block. A point at the start becomes an offset-0 event. A block with no points needs no proposal.
+
+| Start frame | Initial gain (%) | Changes (offset → gain %) |
+|---:|---:|---|
+| 0 | 100 | 1 → 50, 3 → 25 |
+| 1 | 100 | 0 → 50, 2 → 25, 3 → 0 |
+| 2 | 50 | 1 → 25, 2 → 0 |
+| 4 | 25 | 0 → 0 |
+| 5 | 0 | None |
+
 <a id="compare-score-edits"></a>
 ## Compare score edits
 

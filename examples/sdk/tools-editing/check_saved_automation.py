@@ -39,7 +39,10 @@ def build_fixture(states, parameter_ids, *, collision=False):
     return build_package(states, score_override=json.dumps(score).encode(), automation=lanes)
 
 
-def read_plan(data, parameter_ids):
+def read_plan(data, parameter_ids, block_start=0):
+    if type(block_start) is not int or not 0 <= block_start < 2**53 - 4:
+        raise ValueError("Invalid absolute block start")
+    block_end = block_start + 4
     project = inspect_edition_ostfp(data, LIMITS)
     production = json.loads(project.read_member(PRODUCTION).copy_bytes())
     score = project.read_member(project.score_path).copy_bytes()
@@ -60,9 +63,15 @@ def read_plan(data, parameter_ids):
                 raise ValueError("Saved gain points collide after sample-frame rounding")
             points.append({"frameOffset": frame.sample_frame, "value": sample.value * FULL_SCALE[format_name]})
         require(points and points[0]["frameOffset"] == 0, "expected a frame-zero fixture baseline")
+        events = points[1:]
+        baseline = next((point for point in reversed(events) if point["frameOffset"] < block_start), points[0])
         result[format_name] = {
             "frames": [[frame.source_tick, frame.numerator, frame.denominator, frame.sample_frame] for frame in frames],
-            "input": {"before": points[0]["value"], "points": [point for point in points[1:] if point["frameOffset"] < 4]},
+            "input": {
+                "before": baseline["value"],
+                "points": [{"frameOffset": point["frameOffset"] - block_start, "value": point["value"]}
+                           for point in events if block_start <= point["frameOffset"] < block_end],
+            },
         }
     return result
 
@@ -80,14 +89,20 @@ def main(paths):
         path = Path(directory) / "step-gain.ostfp"
         path.write_bytes(saved)
         command = ["node", str(HERE / "read-saved-automation.mjs"), str(path), *(parameter_ids[name] for name in FORMATS)]
-        actual = read_plan(saved, parameter_ids)
-        node = subprocess.run(command, capture_output=True, timeout=10)
-        require(node.returncode == 0, node.stderr.decode(errors="replace"))
-        expected = {
-            "frames": [[0, "0", "1", 0], [1, "1", "1", 1], [4, "3", "1", 3], [6, "4", "1", 4]],
-            "input": {"before": 100, "points": [{"frameOffset": 1, "value": 50}, {"frameOffset": 3, "value": 25}]},
-        }
-        require(json.loads(node.stdout) == actual == {"vst3": expected, "clap": expected}, "SDK block plans differ")
+        frames = [[0, "0", "1", 0], [1, "1", "1", 1], [4, "3", "1", 3], [6, "4", "1", 4]]
+        cases = [(0, 100, [(1, 50), (3, 25)]), (1, 100, [(0, 50), (2, 25), (3, 0)]),
+                 (2, 50, [(1, 25), (2, 0)]), (4, 25, [(0, 0)]), (5, 0, [])]
+        for start, before, points in cases:
+            actual = read_plan(saved, parameter_ids, start)
+            node = subprocess.run([*command, str(start)], capture_output=True, timeout=10)
+            require(node.returncode == 0, node.stderr.decode(errors="replace"))
+            expected = {"frames": frames, "input": {"before": before, "points": [
+                {"frameOffset": offset, "value": value} for offset, value in points
+            ]}}
+            require(json.loads(node.stdout) == actual == {"vst3": expected, "clap": expected},
+                    f"SDK block plans differ at sample {start}")
+            if start == 0:
+                first_block = actual
         collided = build_fixture(tuple(states), parameter_ids, collision=True)
         path.write_bytes(collided)
         try:
@@ -98,9 +113,9 @@ def main(paths):
             raise AssertionError("Python accepted two points at one frame")
         refused = subprocess.run(command, capture_output=True, timeout=10)
         require(refused.returncode != 0 and b"collide" in refused.stderr, "JavaScript accepted two points at one frame")
-    replay(*paths[:2], vst3=True, saved_input=actual["vst3"]["input"])
-    replay(*paths[2:], saved_input=actual["clap"]["input"])
-    print("Saved OSTFP: Tempo changed at Tick 2; Ticks 1 and 4 reached frames 1 and 3; frame 4 stayed outside the block.")
+    replay(*paths[:2], vst3=True, saved_input=first_block["vst3"]["input"])
+    replay(*paths[2:], saved_input=first_block["clap"]["input"])
+    print("Saved OSTFP: both SDKs matched five block windows, including held gain, boundary points and an empty block.")
 
 
 if __name__ == "__main__":

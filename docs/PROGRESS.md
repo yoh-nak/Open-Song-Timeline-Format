@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存レーンを途中から始まるブロックに割り当てる
+
+developのf3db23d1から、サンプル0・1・2・4・5で始まる4フレームの計画を両SDKで照合した。開始より前の値を引き継ぎ、左境界と一致する変更はオフセット0として保持した。右境界の変更は次のブロックに回り、変更がない区間は開始値だけを持つ。丸めによる衝突拒否と先頭ブロックの実音声も再検証した。途中のブロックは計画の照合まで。正式リリースは保留。次は既存のCLAPとVST3のプローブで、サンプル0と4の隣接ブロックを同じ実インスタンスで再生する。 [5つのブロックの比較表](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)
+
 ## 保存したデバイスレーンを実プラグインで再生する
 
 developの643dedb8から、OSTFPにVST3とCLAPのデバイスレーンを保存し、両SDKで再読込した。48 kHzでテンポ変更をまたぐSource Tick 0・1・4・6が、厳密なサンプル位置0・1・3・4になることを確認した。各アダプターで正規化値を共通のゲイン値へ変換し、VST3とCLAPの出力が一致した。フレーム4は次のブロックに残し、丸めによる同一フレームへの衝突は適用前に拒否した。元のネイティブ状態素材のバイト列を確認し、共通提案の回帰試験も通過。正式リリースは保留。次は `examples/sdk/tools-editing/check_saved_automation.py` と `read-saved-automation.mjs` に、途中から始まるブロックの継続値と境界の検証を加える。 [保存レーンの再現手順](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)

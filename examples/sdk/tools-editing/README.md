@@ -209,7 +209,17 @@ At 48 kHz and 24,000 PPQ the generated Score changes from 120 to 240 BPM at Sour
 | Absolute sample frame | 0 | 1 | 3 | 4 |
 | Role in this block | Starting gain | 50% | 25% | Next block |
 
-Both native fixtures produce the same gain at each frame of the block. A separate saved lane exercises a rounding collision between exact frames 2 and 2.5. The reference refuses that lane before dispatch. This replay covers a numeric step lane with an explicit starting value at frame 0. [Draft contract](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#block-scoped-automation-proposal-reference)
+Both native fixtures produce the same gain at each frame of the first block. A separate saved lane exercises a rounding collision between exact frames 2 and 2.5. The reference refuses that lane before dispatch. This replay covers a numeric step lane with an explicit initial value at absolute sample 0. [Draft contract](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#block-scoped-automation-proposal-reference)
+
+The reference also compares later block plans in both SDKs. For each one it keeps the gain from the last point before the block, then subtracts the block's absolute start from each point inside it. A point exactly on the left boundary becomes a change at offset 0. A window with no points retains its gain and needs no proposal.
+
+| Absolute block start | Gain immediately before (%) | In-block changes (offset → gain %) |
+|---:|---:|---|
+| 0 | 100 | 1 → 50, 3 → 25 |
+| 1 | 100 | 0 → 50, 2 → 25, 3 → 0 |
+| 2 | 50 | 1 → 25, 2 → 0 |
+| 4 | 25 | 0 → 0 |
+| 5 | 0 | None |
 
 ## Compare score edits
 
