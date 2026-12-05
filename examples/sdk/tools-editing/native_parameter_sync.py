@@ -32,9 +32,9 @@ def _require(condition, message):
         raise RuntimeError(message)
 
 
-def _replay(stages, observed):
+def replay_views(stages, project_views, *, narrow_at):
     initial = stages["open"]
-    host = ProjectSyncHost("native-state-project", _views(initial.bytes.copy_bytes(), observed))
+    host = ProjectSyncHost("native-state-project", project_views(initial.bytes.copy_bytes()))
     editor = ProjectSyncClient(host.subscribe("all"))
     watcher = ProjectSyncClient(host.subscribe("vst3"))
     retired = None
@@ -42,16 +42,11 @@ def _replay(stages, observed):
     # while the authorized background view receives changes to VST3.
     selected_device = "clap"
     trace = []
-    expected_devices = {
-        "open": (25, 25), "apply": (62.5, 25), "undo": (25, 25),
-        "external-clap": (25, 62.5), "stale-save": (25, 62.5),
-        "rebased-vst3": (62.5, 62.5), "later-clap": (62.5, 25), "stale-undo": (62.5, 25),
-    }
     for name, checkpoint in stages.items():
         revision = int(checkpoint.revision)
         if revision != host.project_revision:
             _require(revision == host.project_revision + 1, "reference log skipped a committed checkpoint")
-            host.publish_committed(host.project_revision, _views(checkpoint.bytes.copy_bytes(), observed))
+            host.publish_committed(host.project_revision, project_views(checkpoint.bytes.copy_bytes()))
         refreshed = []
         for label, client in (("editor", editor), ("watcher", watcher)):
             prior = client.snapshot
@@ -69,7 +64,7 @@ def _replay(stages, observed):
             _require(not client.notify(notice), "a duplicate notice invalidated the refreshed view")
             refreshed.append(label)
         retiring_view = None
-        if name == "external-clap":
+        if name == narrow_at:
             former = editor.snapshot
             retiring_view = json.loads(former.view.copy_bytes())
             retired = former
@@ -90,21 +85,34 @@ def _replay(stages, observed):
 
         editor_view = json.loads(editor.snapshot.view.copy_bytes())
         watcher_view = json.loads(watcher.snapshot.view.copy_bytes())
-        vst, clap = expected_devices[name]
-        _require(watcher_view == {"devices": [{"format": "vst3", "gainPercent": vst}]}, "watcher view exceeded its grant")
-        if revision < 4:
-            _require(editor_view == {"devices": [
-                {"format": "vst3", "gainPercent": vst}, {"format": "clap", "gainPercent": clap},
-            ]}, "editor background view did not track committed values")
-        else:
-            _require(list(editor_view) == ["title"], "narrowed view leaked plug-in state")
-        expected_refresh = [] if name in ("open", "stale-save", "stale-undo") else ["editor", "watcher"]
-        _require(refreshed == expected_refresh, "committed and rejected edits notified the wrong Tools")
         entry = {"stage": name, "revision": revision, "selection": selected_device, "refreshed": refreshed,
                  "editor": editor_view, "watcher": watcher_view}
         if retiring_view is not None:
             entry["retiringEditor"] = retiring_view
         trace.append(entry)
+    return trace
+
+
+def _replay(stages, observed):
+    trace = replay_views(stages, lambda archive: _views(archive, observed), narrow_at="external-clap")
+    expected_devices = {
+        "open": (25, 25), "apply": (62.5, 25), "undo": (25, 25),
+        "external-clap": (25, 62.5), "stale-save": (25, 62.5),
+        "rebased-vst3": (62.5, 62.5), "later-clap": (62.5, 25), "stale-undo": (62.5, 25),
+    }
+    for entry in trace:
+        name, revision = entry["stage"], entry["revision"]
+        vst, clap = expected_devices[name]
+        _require(entry["watcher"] == {"devices": [{"format": "vst3", "gainPercent": vst}]},
+                 "watcher view exceeded its grant")
+        if revision < 4:
+            _require(entry["editor"] == {"devices": [
+                {"format": "vst3", "gainPercent": vst}, {"format": "clap", "gainPercent": clap},
+            ]}, "editor background view did not track committed values")
+        else:
+            _require(list(entry["editor"]) == ["title"], "narrowed view leaked plug-in state")
+        expected_refresh = [] if name in ("open", "stale-save", "stale-undo") else ["editor", "watcher"]
+        _require(entry["refreshed"] == expected_refresh, "committed and rejected edits notified the wrong Tools")
     return trace
 
 
@@ -119,16 +127,14 @@ def _export_native_trace(directory, trace):
                     json.dumps(step[field], separators=(",", ":")), encoding="utf-8")
 
 
-def check_parameter_sync(directory, stages, witnesses, native=None):
-    observed = {f"{state.format}:{state.plugin_id}:{state.receipt()['sha256']}": value for state, value in witnesses}
-    trace = _replay(stages, observed)
+def check_replay_parity(directory, stages, trace, projection, native=None):
     inputs = []
     for name, checkpoint in stages.items():
         path = directory / f"sync-{name}.ostfp"
         path.write_bytes(checkpoint.bytes.copy_bytes())
         inputs.append({"name": name, "revision": int(checkpoint.revision), "path": str(path)})
     fixture = directory / "parameter-sync.json"
-    fixture.write_text(json.dumps({"stages": inputs, "observed": observed, "expected": trace}), encoding="utf-8")
+    fixture.write_text(json.dumps({"stages": inputs, "expected": trace, **projection}), encoding="utf-8")
     js_dir = directory / "javascript-parameter-views"
     args = ["node", str(HERE / "native-parameter-sync.mjs"), str(fixture)]
     if native:
@@ -145,3 +151,9 @@ def check_parameter_sync(directory, stages, witnesses, native=None):
             _require("Native parameter views: 8 stages, 2 Tool instances" in replay.stdout,
                      "native probe did not check the parameter views")
     return trace
+
+
+def check_parameter_sync(directory, stages, witnesses, native=None):
+    observed = {f"{state.format}:{state.plugin_id}:{state.receipt()['sha256']}": value for state, value in witnesses}
+    trace = _replay(stages, observed)
+    return check_replay_parity(directory, stages, trace, {"observed": observed}, native)

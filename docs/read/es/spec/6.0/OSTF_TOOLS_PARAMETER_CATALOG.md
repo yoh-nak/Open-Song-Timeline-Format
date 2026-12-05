@@ -53,3 +53,9 @@ Indique la identidad exacta del ZIP, el ID de la pista, un tick de origen entero
 `projectId`, `baseRevision`, `baseSha256`, `laneId`, `atTick`, `before`, `after`
 
 Ambos SDK codifican la misma edición. El host comprueba la pista y el tick autorizados, la revisión, el resumen del archivo y el valor anterior. Al confirmar, vuelve a comprobar el permiso y guarda de forma condicional. La propuesta que pierde un conflicto de guardado no obtiene un recibo para deshacer.
+
+<a id="refreshing-saved-point-views-after-commit"></a>
+
+### Actualizar los puntos después de confirmar
+
+Los dos SDK extraen puntos con permisos limitados de los estados confirmados en SQLite. La edición y su reversión notifican las revisiones 2 y 3. Una vista previa, una denegación o una propuesta obsoleta no generan avisos. Si hay conflicto, solo se notifica el guardado ganador. Reducir el alcance invalida las respuestas anteriores. [Sincronizar la automatización tras guardar](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)

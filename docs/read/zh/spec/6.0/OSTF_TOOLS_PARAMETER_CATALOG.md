@@ -53,3 +53,9 @@ CLAP 测试开关明确将已知的原生值 0 和 1 映射到 JSON 布尔值。
 `projectId`, `baseRevision`, `baseSha256`, `laneId`, `atTick`, `before`, `after`
 
 两个 SDK 编码相同的保存编辑提案。宿主检查获准的轨道与 Tick、修订号、归档摘要和原值。确认后再次检查权限并按修订号条件保存。其他保存先完成时，本提案被拒绝且不产生撤销凭据。
+
+<a id="refreshing-saved-point-views-after-commit"></a>
+
+### 保存后刷新自动化点视图
+
+两个 SDK 从已提交的 SQLite 检查点中提取授权范围内的点。编辑和撤销通知修订版 2 和 3。预览、拒绝和过期提案不产生通知。保存发生竞争时，仅通知成功提交的一方。缩小编辑器的查看范围后拒绝旧响应。 [保存后同步自动化](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)

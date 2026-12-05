@@ -249,6 +249,19 @@ The host's SQLite commit is conditional on the original revision. After reopenin
 
 The replay also negotiates the saved edit with the same TypeScript and Python encoders. The host checks the granted lane and tick, base revision, archive digest and previous point value before staging. It rechecks the grant on confirmation. The example revokes access after staging and makes a competing CLAP-lane save win between staging and commit. The losing proposal has no save receipt and cannot be undone. [Negotiated operation](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-edit)
 
+## Sync saved automation after commit
+
+The same edit replay reads the committed SQLite checkpoints into both SDKs' Project Sync hosts. The editor keeps its CLAP selection while the VST3 point at Source Tick 4 changes in its background view.
+
+| Checkpoint | VST3 watcher value | Editor scope | Revision notice |
+|---|---:|---|---|
+| Open, preview and denied edit | 0.25 | Both lanes | None |
+| Committed edit | 0.125 | Both lanes | 2 |
+| Scope narrowed and stale request refused | 0.125 | Score title | None |
+| Committed Undo | 0.25 | Score title | 3 |
+
+An independent replay verifies that the winning CLAP edit sends one notice and the competing VST3 edit sends no additional notice. Old responses, retired subscription IDs and duplicate notices are rejected. This test runs the SDK hosts and clients in the reference processes.
+
 ## Compare score edits
 
 The JavaScript and Python samples run the same test tool. Each host builds its own request from the same score and selection, validates the reply with its SDK, commits the edit, reopens the saved file and restores the original bytes with Undo. The selection arrives in reverse click order and each host rebuilds the saved Clip order.

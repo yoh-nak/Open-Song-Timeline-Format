@@ -14,6 +14,7 @@ from native_plugin_state_package import LIMITS, PRODUCTION, NativeState, read_st
 from native_state_checkpoint import PROJECT, _prepare, _restart_undo, _store
 from ostf_sdk import ByteSequence, SdkError, inspect_edition_ostfp, replace_ostfp_device_automation_point
 from saved_automation_proposal import encode_request, handle_request
+from saved_automation_sync import check_saved_automation_sync
 
 
 def render(pair, plan, *, vst3):
@@ -41,8 +42,10 @@ def verify_proposal(directory, original, edited):
             "block automation support unexpectedly negotiated a persisted edit")
     with closing(_store(database)) as store:
         require(store.replace(PROJECT, None, original, "seed").state == "saved", "could not seed original")
+        checkpoints = {"open": store.read(PROJECT)}
         require(handle_request(store, wire, allow, operation_id=operation) == {"state": "checked"},
                 "preview refused")
+        checkpoints["preview"] = store.read(PROJECT)
         rejected = [
             ({"projectId": "other"}, "wrong-target"), ({"laneId": "clap-gain-lane"}, "denied"),
             ({"atTick": 1}, "denied"), ({"baseRevision": "2"}, "stale"),
@@ -59,20 +62,27 @@ def verify_proposal(directory, original, edited):
         require(result == {"state": "denied"}, "grant revoked after staging was accepted")
         require(store.read(PROJECT).revision == "1" and store.read(PROJECT).bytes.identify() == original.identify(),
                 "preview or rejected edit changed the active checkpoint")
+        checkpoints["denied"] = store.read(PROJECT)
         require(handle_request(store, wire, allow, confirmed=True, operation_id=operation) ==
                 {"state": "saved", "revision": "2"}, "could not commit authorized lane edit")
         require(store.read(PROJECT).bytes.copy_bytes() == edited.copy_bytes(), "saved edit did not reopen")
+        checkpoints["apply"] = store.read(PROJECT)
+        checkpoints["narrow"] = checkpoints["apply"]
         require(handle_request(store, wire, allow, confirmed=True, operation_id="stale-replay") == {"state": "stale"},
                 "replayed request applied again")
+        checkpoints["stale"] = store.read(PROJECT)
     require(_restart_undo(database, operation) == {"state": "saved", "revision": "3"}, "Undo failed")
     require(_restart_undo(database, "revoked-after-stage") == {"state": "uncommitted"},
             "revoked grant unexpectedly acquired an Undo receipt")
     with closing(_store(database)) as reopened:
-        restored = reopened.read(PROJECT).bytes.copy_bytes()
+        checkpoints["undo"] = reopened.read(PROJECT)
+        restored = checkpoints["undo"].bytes.copy_bytes()
+    check_saved_automation_sync(directory / "saved-automation-sync", checkpoints)
 
     race_db = directory / "automation-race.sqlite"
     winning = replace_ostfp_device_automation_point(original.copy_bytes(), original.identify(), LIMITS,
                                                      "clap-gain-lane", 4, .0625)
+    race = {}
     checked = 0
 
     def allow_with_competing_commit(lane_id, tick):
@@ -82,15 +92,19 @@ def verify_proposal(directory, original, edited):
             with closing(_store(race_db)) as competitor:
                 require(competitor.replace(PROJECT, "1", winning, "other-lane").state == "saved",
                         "competing edit failed to commit")
+                race["winner"] = competitor.read(PROJECT)
         return allow(lane_id, tick)
 
     with closing(_store(race_db)) as store:
         require(store.replace(PROJECT, None, original, "seed").state == "saved", "could not seed race")
+        race["open"] = store.read(PROJECT)
         require(handle_request(store, wire, allow_with_competing_commit, confirmed=True, operation_id="lost-race") ==
                 {"state": "conflict"}, "conditional save did not detect the competing edit")
     require(_restart_undo(race_db, "lost-race") == {"state": "uncommitted"}, "rejected proposal acquired Undo")
     with closing(_store(race_db)) as reopened:
         require(reopened.read(PROJECT).bytes.identify() == winning.identify(), "the winning edit was lost")
+        race["conflict"] = reopened.read(PROJECT)
+    check_saved_automation_sync(directory / "saved-automation-race-sync", race, competing=True)
     return restored
 
 
@@ -163,7 +177,7 @@ def verify(paths):
         require(render(pairs[0], read_plan(restored, parameters)["vst3"]["input"], vst3=True) == [[1, .5, .5, .25, 25]],
                 "Undo did not recover original sound")
     print("Saved step lane: encoders agreed; host rejected revoked, stale and conflicting edits; "
-          "VST3 25% -> 12.5% -> 25% and durable Undo restored the original OSTFP.")
+          "VST3 25% -> 12.5% -> 25%, durable Undo restored the original OSTFP, and both SDKs matched scoped updates.")
 
 
 if __name__ == "__main__":

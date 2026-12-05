@@ -279,6 +279,12 @@ VST3のステップレーンでSource Tick 4の正規化値を0.25から0.125に
 
 両SDKが同じ保存編集提案をエンコードします。ホストは許可されたレーンとTick、改訂、ZIPのハッシュ、変更前の値を照合します。確定直前に権限を再確認し、改訂が一致するときだけ保存します。先に別の保存が行われた場合は競合で拒否し、拒否された提案にUndoは発行しません。 [提案の契約](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-edit)
 
+<a id="sync-saved-automation-after-commit"></a>
+
+## 保存したオートメーションを確定後に同期する
+
+両SDKのホストがSQLiteの確定済み改訂から閲覧範囲に応じたポイントを読み出します。編集とUndoは改訂2と3を通知します。プレビュー、拒否、古い提案では通知しません。保存競合では確定した側の改訂だけを通知します。閲覧範囲を曲名に狭めた後は以前の応答を拒否します。 [保存確定後にポイントの表示を更新する](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#refreshing-saved-point-views-after-commit)
+
 <a id="compare-score-edits"></a>
 ## スコア編集を比較する
 

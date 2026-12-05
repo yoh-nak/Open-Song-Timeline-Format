@@ -73,3 +73,9 @@ The optional reference operation `edit-saved-device-automation-point` uses envel
 | `before`, `after` | Current and proposed normalized values in [0, 1]. |
 
 The host verifies the saved edit grant for the lane and tick, compares the active revision, archive identity and point value, and stages against those exact bytes. On confirmation it checks the grant again and installs the candidate only if the revision still matches. A preview, unchanged value, denial or stale request leaves the active checkpoint unchanged. Undo requires a committed save receipt and restores the original archive only while the saved revision is still active. The reference uses SQLite for this conditional save.
+
+### Refreshing saved point views after commit
+
+A host using Project Sync derives the scoped point view from the committed checkpoint. The notice contains only the subscription ID and revision. A Tool reads the authorized view after invalidating its cached snapshot. Publishing the Undo checkpoint restores the prior value in the refreshed view. A failed edit adds no revision notice. If a competing edit commits, only that checkpoint generates an update.
+
+The reference compares both SDKs on an editor displaying CLAP and a separate VST3 watcher. The editor can refresh the VST3 value in its background view while retaining the CLAP selection. After its scope narrows to the score title, it refuses late responses and notices from the former subscription. [Reference replay](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)

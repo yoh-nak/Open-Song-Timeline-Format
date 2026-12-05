@@ -271,6 +271,12 @@ Both SDKs stage a change from 0.25 to 0.125 at Source Tick 4 in the VST3 device 
 
 Both SDKs encode the same saved edit. The host checks the permitted lane and tick, revision, archive digest and previous value. Confirmation rechecks the grant and saves conditionally. A competing save wins without issuing an Undo receipt to the losing proposal. [Negotiated operation](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-edit)
 
+<a id="sync-saved-automation-after-commit"></a>
+
+## Sync saved automation after commit
+
+Both SDK hosts derive scoped points from committed SQLite checkpoints. Edit and Undo notify revisions 2 and 3. Preview, denial and stale rejection issue no notice. A competing save issues one notice for the winning checkpoint. Narrowing the editor's scope invalidates previous responses. [Refreshing saved point views after commit](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#refreshing-saved-point-views-after-commit)
+
 <a id="compare-score-edits"></a>
 ## Compare score edits
 

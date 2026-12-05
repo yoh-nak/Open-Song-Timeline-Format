@@ -65,3 +65,9 @@ Pass the exact archive identity, lane ID, existing integer Source Tick and norma
 `projectId`, `baseRevision`, `baseSha256`, `laneId`, `atTick`, `before`, `after`
 
 Both SDKs encode the same saved edit. The host checks the permitted lane and tick, revision, archive digest and previous value. Confirmation rechecks the grant and saves conditionally. A competing save wins without issuing an Undo receipt to the losing proposal.
+
+<a id="refreshing-saved-point-views-after-commit"></a>
+
+### Refreshing saved point views after commit
+
+Both SDK hosts derive scoped points from committed SQLite checkpoints. Edit and Undo notify revisions 2 and 3. Preview, denial and stale rejection issue no notice. A competing save issues one notice for the winning checkpoint. Narrowing the editor's scope invalidates previous responses. [Sync saved automation after commit](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)

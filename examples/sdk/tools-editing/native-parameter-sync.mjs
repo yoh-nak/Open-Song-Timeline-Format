@@ -11,6 +11,18 @@ const stale = error => error.diagnostic?.code === "SDK.STALE_ARTIFACT";
 
 async function views(path) {
   const project = await inspectEditionOstfp(await readFile(path), limits);
+  const score = JSON.parse(new TextDecoder().decode(project.score.original.copyBytes()));
+  if (fixture.savedAutomation) {
+    const { atTick, laneIds } = fixture.savedAutomation;
+    const rows = project.inspectProductionAutomation(atTick);
+    const points = laneIds.map(laneId => {
+      const row = rows.find(entry => entry.laneId === laneId);
+      assert.ok(row && row.targetKind === "device" && row.source === "point");
+      return { laneId, atTick, normalizedValue: row.value };
+    });
+    return new Map([["all", bytes({ points })], ["vst3", bytes({ points: points.slice(0, 1) })],
+      ["score", bytes({ title: score.song.title })]]);
+  }
   const devices = [];
   for (const format of ["vst3", "clap"]) {
     const [slot] = project.inspectProductionDeviceChain(format);
@@ -21,7 +33,6 @@ async function views(path) {
     assert.equal(typeof gainPercent, "number");
     devices.push({ format, gainPercent });
   }
-  const score = JSON.parse(new TextDecoder().decode(project.score.original.copyBytes()));
   return new Map([["all", bytes({ devices })], ["vst3", bytes({ devices: devices.slice(0, 1) })],
     ["score", bytes({ title: score.song.title })]]);
 }
@@ -53,7 +64,7 @@ for (const { name, revision, path } of fixture.stages) {
     refreshed.push(label);
   }
   let retiringEditor;
-  if (name === "external-clap") {
+  if (name === (fixture.narrowAt ?? "external-clap")) {
     const former = editor.snapshot;
     retiringEditor = decode(former);
     retired = former;
