@@ -159,6 +159,8 @@ La prueba MCP de AUv3 revoca el acceso a la instancia editada y comprueba que la
 
 Otra prueba AUv3 programa un escalón guardado en el tick de origen 16, que corresponde a la muestra 375 a 48 kHz. Comprueba las 512 muestras, el bloque siguiente y la segunda instancia. Usa el planificador nativo de la unidad de prueba; el catálogo de edición compartido publica ediciones inmediatas.
 
+El host AUv3 sin conexión puede ofrecer un bloque de renderizado y autorizar la automatización en la dirección de ganancia verificada. Valida la propuesta antes y después de confirmar. Un bloque obsoleto, una dirección denegada, un punto fuera de rango o un permiso revocado impiden renderizar. Una solicitud válida consume la oferta y devuelve PCM.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

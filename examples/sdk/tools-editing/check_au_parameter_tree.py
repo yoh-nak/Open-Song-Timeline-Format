@@ -9,10 +9,11 @@ import sys
 from tempfile import TemporaryDirectory
 
 from au_mixer_project import build_au_project, gain_lane, read_au_gain_point
+from block_automation_host import AUTOMATION, TARGET, OfflineStepOffer
 from check_native_parameter import make_typed_request
 from native_plugin_state_package import LIMITS, PRODUCTION, DeviceBinding, NativeState, build_package, read_bound_states
 from ostf_sdk import (
-    inspect_edition_ostfp, parse_draft_tool_parameter_catalog, parse_draft_tool_proposal_request,
+    encode_draft_tool_proposal_request, inspect_edition_ostfp, parse_draft_tool_parameter_catalog, parse_draft_tool_proposal_request,
     read_core_source_frame_positions, replace_ostfp_device_automation_point, replace_ostfp_plugin_state,
 )
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
@@ -134,18 +135,65 @@ def read_timed_point(catalog):
 
 def check_timed_render(instances):
     target = instances["mix"]
-    native_parameters = [{**row, "access": {"write": row["writable"]}}
-                         for row in target.snapshot()["parameters"]]
-    offset, point = read_timed_point({"plugin": PLUGIN, "parameters": native_parameters})
-    assert target._send("render-step", f'{point["id"]} 512 {point["value"]}') == {"status": "invalid-step"}
+    session = ReferencePluginSession("auv3-render", instances, lambda _: True, lambda *_: True)
+    client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: True)
+    try:
+        offset, point = read_timed_point(client.read_catalog("mix"))
+        exercise_timed_offer(client, target, offset, point)
+    finally:
+        client.close()
     baseline = [sample * 0.75 for sample in SOURCE_PCM]
-    reply = target._send("render-step", f'{point["id"]} {offset} {point["value"]}')
+    assert target.render() == [sample * 0.25 for sample in SOURCE_PCM]
+    assert instances["copy"].render() == baseline
+    print(f"AUv3 negotiated timed step: Source Tick 16 -> frame {offset}; all PCM matched and block reuse was denied.")
+
+
+def exercise_timed_offer(client, target, offset, point):
+    assert target._send("render-step", f'{point["id"]} 512 {point["value"]}') == {"status": "invalid-step"}
+    revoked = False
+    rendered_steps = []
+
+    def render_step(parameter_id, frame_offset, value):
+        rendered_steps.append((parameter_id, frame_offset, value))
+        return target._send("render-step", f"{parameter_id} {frame_offset} {value}")
+
+    block = {"id": "auv3-offline-0", "frameCount": 512}
+    offer = OfflineStepOffer(block, lambda: client.read_catalog("mix"), lambda key: not revoked and key == LEAD, render_step)
+    catalog = offer.catalog()
+    assert parse_draft_tool_parameter_catalog(json.dumps(catalog).encode()) == catalog
+    assert {item["id"]: item["access"]["automate"] for item in catalog["parameters"]} == {LEAD: True, OTHER: False}
+    assert not any(item["access"]["automate"] for item in client.read_catalog("copy")["parameters"])
+    fields = {key: catalog[key] for key in ("projectId", "instanceId", "projectRevision", "catalogRevision")}
+    fields.update(blockId=block["id"], parameterId=point["id"], before=75, unit="percent",
+                  points=[{"frameOffset": offset, "value": point["value"]}])
+    capabilities = {"revisions": [1], "operations": [
+        {"operation": AUTOMATION, "target": TARGET, "requiredHostFeatures": ["offline-step-render"]},
+    ]}
+
+    def proposal(**changes):
+        return encode_draft_tool_proposal_request(capabilities, capabilities, TARGET, {"offline-step-render"},
+                                                  AUTOMATION, json.dumps({**fields, **changes}).encode())
+
+    assert offer.submit(proposal(blockId="old")) == {"status": "stale-block"}
+    assert offer.submit(proposal(parameterId=OTHER, before=50)) == {"status": "denied"}
+    assert offer.submit(proposal(points=[{"frameOffset": 512, "value": 25}])) == {"status": "invalid-point"}
+    assert offer.submit(proposal()) == {"status": "checked"}
+    assert offer.submit(proposal(), confirm=lambda: False) == {"status": "confirmation-declined"}
+
+    def revoke():
+        nonlocal revoked
+        revoked = True
+        return True
+
+    assert offer.submit(proposal(), confirm=revoke) == {"status": "denied"}
+    revoked = False
+    assert rendered_steps == []
+    reply = offer.submit(proposal(), confirm=lambda: True)
     expected = [SOURCE_PCM[index % len(SOURCE_PCM)] * (0.75 if index < offset else 0.25)
                 for index in range(512)]
     assert reply == {"status": "rendered", "samples": expected}, reply["samples"][offset - 2:offset + 3]
-    assert target.render() == [sample * 0.25 for sample in SOURCE_PCM]
-    assert instances["copy"].render() == baseline
-    print(f"AUv3 fixture timed step: Source Tick 16 -> frame {offset}; every sample matched the 75% to 25% step.")
+    assert offer.submit(proposal(), confirm=lambda: True) == {"status": "stale-block"}
+    assert rendered_steps == [(point["id"], offset, point["value"])]
 
 
 def reopen_native_states(states, replacement, *, verify_typescript=False):

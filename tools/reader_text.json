@@ -9586,5 +9586,11 @@
     "ja": "別のAUv3試験では、Source Tick 16に保存したゲイン点を48 kHzのサンプル375に予約します。512サンプルすべてと次のブロック、もう片方の出力を照合します。この試験にはユニット固有の予約APIを使い、共通編集カタログは即時編集を公開します。",
     "es": "Otra prueba AUv3 programa un escalón guardado en el tick de origen 16, que corresponde a la muestra 375 a 48 kHz. Comprueba las 512 muestras, el bloque siguiente y la segunda instancia. Usa el planificador nativo de la unidad de prueba; el catálogo de edición compartido publica ediciones inmediatas.",
     "zh": "另一项 AUv3 测试为源 Tick 16 保存的增益点安排了 48 kHz 下第 375 帧的阶跃。测试检查全部 512 个采样帧、后续块和第二个实例。此测试使用单元自身的原生调度器，共享编辑目录仍公布即时编辑能力。"
+  },
+  "The AUv3 offline host can explicitly offer one render block and grant automate access to the verified gain address. It checks the typed proposal before and after confirmation. A stale block, denied address, out-of-range point or revoked grant does not render. A valid request consumes the block offer and returns PCM.": {
+    "en": "The AUv3 offline host can explicitly offer one render block and grant automate access to the verified gain address. It checks the typed proposal before and after confirmation. A stale block, denied address, out-of-range point or revoked grant does not render. A valid request consumes the block offer and returns PCM.",
+    "ja": "AUv3のオフライン参照ホストは、確認済みのゲインアドレスに1ブロック分の時刻指定を許可できます。確認の前後で共通提案を照合します。古いブロック、未許可のアドレス、範囲外の点、取り消された権限ではレンダーを実行しません。有効な提案は許可を1回使ってPCMを返します。",
+    "es": "El host AUv3 sin conexión puede ofrecer un bloque de renderizado y autorizar la automatización en la dirección de ganancia verificada. Valida la propuesta antes y después de confirmar. Un bloque obsoleto, una dirección denegada, un punto fuera de rango o un permiso revocado impiden renderizar. Una solicitud válida consume la oferta y devuelve PCM.",
+    "zh": "AUv3 离线参考宿主可以为通过验证的增益地址授权调度一个渲染块，并在确认前后检查类型化提案。过期的块、未授权的地址、越界的点或已撤销的权限都无法触发渲染。有效请求使用一次授权并返回 PCM。"
   }
 }

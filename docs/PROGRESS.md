@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## AUv3の時刻指定をホストが発行したブロックへ限定する
+
+developのf212378eから、共通提案 `automate-typed-plugin-parameter` をAUv3のオフライン試験に接続した。許可済みのゲインと1ブロックに限定し、確認直後に権限を再照合する。Windowsの模擬試験では、違うブロック、範囲外、未許可のパラメーター、確認中に取り消された権限を拒否し、正しい提案だけが1回レンダーへ進んだ。実機のPCMはmacOS CIで照合する。
+
 ## AUv3試験用ユニットでサンプル位置を指定する
 
 developのf4173496をmacOSのジョブ145812821276で検証した。OSTFPのSource Tick 16を48 kHzのサンプル375に変換し、AUv3の予約APIへ渡した。試験用ユニットは指定位置で75%から25%に切り替わり、512サンプルをすべて照合できた。次のブロックでは25%を維持し、もう片方は75%のままだった。Apple標準ミキサーでは平滑化が入るため、次は確認した試験用パラメーターと対象ブロックだけに時刻指定の許可を与える経路を検証する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47564420518/job/145812821276) · [Appleのサンプル時刻API](https://developer.apple.com/documentation/audiotoolbox/aueventsampletime)
