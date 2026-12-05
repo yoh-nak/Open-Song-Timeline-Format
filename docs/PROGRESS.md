@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 生成した2つのスコアを図で比較する
+
+developのe942586bから、保存済みのCoreを読み、コードと3トラックのイベントを描く例を追加した。Windowsで2回生成したSVGが全バイト一致。両方のコード名8件、メロディーとベースの音名40件、ドラム72打を照合し、第2・第3小節のコードの違いを確認した。実際にレンダリングして表示を確認し、四言語の資料に掲載した。正式リリースは保留。 [比較図と再生成手順](MUSIC_GENERATION_ENGINE.ja.md#compose-four-bars-offline)
+
+次は4小節作曲例で主音とモードを選べるようにし、フラット系の調とナチュラルマイナーを照合する。
+
 ## 既定とシード付きの4小節を試聴する
 
 developの206ed578から、試聴例に `--bars 4` を追加した。Windowsで試聴試験4件が通過。既定・シード付きとも、3パートの計112イベントを48 kHzの308571ステレオフレームに書き出した。各バージョンを257と4096フレームの処理単位で比較し、WAVが全バイト一致した。各小節の末尾1フレームはPCM16で無音。正式リリースは保留。 [4小節をWAVにする手順](MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars)

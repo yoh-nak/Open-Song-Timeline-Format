@@ -303,6 +303,15 @@ python examples/sdk/compose-offline.py --seed 4 --ending plagal > seeded.ostf
 
 既定はC・F・G・Cです。`--seed 4 --ending plagal` ではC・Dm・F・Cになります。保存結果にはメロディー12音、ベース8音、ドラム36打が入ります。 [テンプレートのCore](../examples/sdk/composition-four-bars.ostf)
 
+図は2つの出力Coreからコードと3トラックを読み取っています。第2・第3小節の色が付いた箇所でコードが変わり、ドラムのパターンは共通です。
+
+![既定とシード付きの4小節をコード、メロディー、ベース、ドラムの配置で比較](images/compose-offline-four-bars.svg)
+
+```sh
+python examples/sdk/draw-composed-bars.py composed.ostf seeded.ostf compose-offline-four-bars.svg
+```
+
+
 <a name="audition-four-composed-bars"></a>
 
 ## 作曲した4小節を試聴する

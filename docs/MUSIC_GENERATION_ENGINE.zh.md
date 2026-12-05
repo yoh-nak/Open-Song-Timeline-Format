@@ -275,6 +275,15 @@ python examples/sdk/compose-offline.py --seed 4 --ending plagal > seeded.ostf
 
 默认进行是 C–F–G–C。指定 `--seed 4 --ending plagal` 得到 C–Dm–F–C。三条轨道包含 12 个旋律音符、8 个贝斯音符和 36 个鼓点。 [Core 模板](../examples/sdk/composition-four-bars.ostf)
 
+图中四个和弦和三条轨道均从生成的两个 Core 读取。金色标出了第 2 和第 3 小节的和弦变化。鼓组节奏保持一致。
+
+![默认与指定种子生成的四小节和弦、旋律、贝斯和鼓点对比](images/compose-offline-four-bars.svg)
+
+```sh
+python examples/sdk/draw-composed-bars.py composed.ostf seeded.ostf compose-offline-four-bars.svg
+```
+
+
 <a name="audition-four-composed-bars"></a>
 
 ## 试听生成的四个小节

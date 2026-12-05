@@ -275,6 +275,15 @@ python examples/sdk/compose-offline.py --seed 4 --ending plagal > seeded.ostf
 
 La progresión predeterminada es C–F–G–C. Con `--seed 4 --ending plagal` pasa a C–Dm–F–C. Las tres pistas contienen 12 notas de melodía, 8 de bajo y 36 golpes. [Plantilla Core](../examples/sdk/composition-four-bars.ostf)
 
+La figura lee los acordes y las tres pistas de los dos Core guardados. El color dorado marca los acordes distintos en los compases 2 y 3. La batería conserva el patrón.
+
+![Cuatro compases con acordes, melodía, bajo y golpes de batería en las versiones predeterminada y con semilla](images/compose-offline-four-bars.svg)
+
+```sh
+python examples/sdk/draw-composed-bars.py composed.ostf seeded.ostf compose-offline-four-bars.svg
+```
+
+
 <a name="audition-four-composed-bars"></a>
 
 ## Escuchar los cuatro compases generados

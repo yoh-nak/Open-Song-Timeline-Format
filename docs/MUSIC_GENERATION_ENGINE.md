@@ -293,6 +293,15 @@ python examples/sdk/compose-offline.py --seed 4 --ending plagal > seeded.ostf
 
 The default progression is C–F–G–C. With `--seed 4 --ending plagal` the result is C–Dm–F–C. The three tracks contain 12 lead notes, 8 bass notes and 36 drum hits. [Core template](../examples/sdk/composition-four-bars.ostf)
 
+The figure reads the four Chords and the three Tracks from the two saved Core files. Gold marks the chord change in bars 2 and 3. The drums keep the same rhythmic pattern.
+
+![Four bars of default and seeded composition with chord names, melody and bass gates, and drum hits](images/compose-offline-four-bars.svg)
+
+```sh
+python examples/sdk/draw-composed-bars.py composed.ostf seeded.ostf compose-offline-four-bars.svg
+```
+
+
 <a name="audition-four-composed-bars"></a>
 
 ## Audition the generated four bars
