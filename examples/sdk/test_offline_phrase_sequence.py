@@ -114,6 +114,27 @@ class PhraseSequenceTests(unittest.TestCase):
         natural_lead["clips"][2]["notes"][1]["pitch"] = 68
         self.assertEqual(natural_lead, harmonic_lead)
 
+    def test_both_sdks_compose_four_six_eight_bars(self):
+        source = self.directory / "composition-four-bars-six-eight.ostf"
+        outputs = [subprocess.check_output([*command, source, "--seed", "4", "--ending", "plagal"],
+                                           env=self.environment, timeout=12)
+                   for command in self.commands_for("compose-offline")]
+        self.assertEqual(*outputs)
+        score = json.loads(outputs[0])
+        self.assertEqual(score["timeline"], json.loads(source.read_bytes())["timeline"])
+        chords = score["harmony"]["chords"]
+        self.assertEqual([(chord["label"], chord["start"], chord["duration"]) for chord in chords],
+                         [(label, index * 1440, 1440) for index, label in enumerate(("C", "Dm", "F", "C"))])
+        lead, bass, drums = (track["clips"] for track in score["tracks"])
+        for part, pitches in ((lead, (60, 62, 65, 60)), (bass, (36, 38, 41, 36))):
+            for clip, root in zip(part, pitches, strict=True):
+                self.assertEqual([(note["start"], note["duration"], note["pitch"]) for note in clip["notes"]],
+                                 [(0, 720, root), (720, 720, root + 7)])
+        for clip in drums:
+            self.assertEqual([(note["start"], note["soundSlotId"]) for note in clip["notes"]],
+                             [(0, "bd"), (0, "hh"), (240, "hh"), (480, "hh"),
+                              (720, "sd"), (720, "hh"), (960, "hh"), (1200, "hh")])
+
     def test_failed_last_composed_bar_emits_no_intermediate_score(self):
         source = json.loads((self.directory / "composition-four-bars.ostf").read_bytes())
         source["tracks"][2]["clips"][-1]["enabled"] = False

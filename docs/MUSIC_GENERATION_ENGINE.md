@@ -348,3 +348,15 @@ Use `--bars 4 --drum-cues` to pass the result to the independent four-voice rend
 python examples/sdk/preview-generated-phrase.py composed.ostf composed.json --bars 4 --drum-cues
 python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY composed.json composed.wav --voice-pool 4 4096
 ```
+
+### Audition four bars in 6/8
+
+Pass the fixed 6/8 template to either composer. At 480 PPQ, one bar covers 1440 Source Ticks. `--seed 4 --ending plagal` yields C–Dm–F–C with eight lead notes, eight bass notes and 32 drum hits. At 120 BPM and 48 kHz, the four bars start at frames 0, 72000, 144000 and 216000. The independent renderer produced the same six-second stereo WAV using blocks of 257 and 4096 frames. [6/8 Core template](../examples/sdk/composition-four-bars-six-eight.ostf)
+
+![Four bars of fixed 6/8 showing default and seeded chords, two pitched notes per part in each bar, and drum hits](images/compose-offline-four-bars-six-eight.svg)
+
+```sh
+node examples/sdk/compose-offline.mjs examples/sdk/composition-four-bars-six-eight.ostf --seed 4 --ending plagal > composed-six-eight.ostf
+python examples/sdk/preview-generated-phrase.py composed-six-eight.ostf composed-six-eight.json --bars 4 --drum-cues
+python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY composed-six-eight.json composed-six-eight.wav --voice-pool 4 4096
+```

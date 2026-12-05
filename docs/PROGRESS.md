@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 固定6/8の4小節をコード生成から試聴までつなぐ
+
+developの4a5ecddcから、既存の両SDKの作曲例に固定6/8のテンプレートを接続した。シード4のC・Dm・F・Cは各1440 Source Tick。リード8音・ベース8音・ドラム32打を含む5622バイトのCoreが両SDKで一致し、Validatorの診断は0件。独立Portable DSPで96イベントを48 kHzのステレオ288000フレームに変換し、257・4096フレームのWAVが全バイト一致した。生成・作曲7件、試聴6件の試験が通過。次は同じ長さの3/4と6/8をHarmony Providerが区別できるように拍子を受け渡す。正式リリースは保留。 [図と試聴手順](MUSIC_GENERATION_ENGINE.ja.md)
+
 ## 固定6/8の2小節を独立Portable DSPで試聴する
 
 developのe6b1798fから、両SDKの2小節生成例と試聴例が固定6/8に対応した。リード4音・ベース4音・ドラム16打を持つ3397バイトのCoreが一致し、両Validatorの診断は0件。48 kHzで144000フレームのステレオWAVを独立C ABIで生成し、257・4096フレームの処理単位で全バイト一致した。生成例6件、試聴例5件の試験が通過。次は4小節のcompose-offlineでコード生成から固定6/8の試聴まで接続する。正式リリースは保留。 [生成と試聴のガイド](MUSIC_GENERATION_ENGINE.ja.md)

@@ -128,6 +128,27 @@ class PhraseAuditionTests(unittest.TestCase):
             self.assertIn(b"bar count must be positive", result.stderr)
             self.assertFalse(invalid.exists())
 
+    def test_audition_four_composed_six_eight_bars(self):
+        composition = subprocess.check_output([
+            sys.executable, self.directory / "compose-offline.py", self.directory / "composition-four-bars-six-eight.ostf",
+            "--seed", "4", "--ending", "plagal",
+        ], timeout=12)
+        with tempfile.TemporaryDirectory() as directory:
+            score = Path(directory) / "composed.ostf"
+            score.write_bytes(composition)
+            program = Path(directory) / "composed.json"
+            result = subprocess.check_output([
+                sys.executable, self.preview, score, program, "--bars", "4", "--drum-cues",
+            ], timeout=12)
+            self.assertEqual(json.loads(result), {
+                "tracks": {"lead": 8, "bass": 8, "drums": 32}, "frames": 288000, "eventCount": 96,
+            })
+            events = json.loads(program.read_bytes())["events"]
+            self.assertEqual([event["frame"] for event in events if event.get("linearGain") == .25],
+                             list(range(0, 288000, 36000)))
+            self.assertEqual([event["frame"] for event in events if event.get("frequencyHz") == 55],
+                             [0, 72000, 144000, 216000])
+
 
 if __name__ == "__main__":
     unittest.main()

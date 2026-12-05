@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="370" viewBox="0 0 1000 370" role="img" aria-labelledby="title desc">
+<title id="title">Two arrangements from offline Harmony and Phrase</title>
+<desc id="desc">Four bars with actual chord, melody, bass and drum data. Gold highlights changed chord names.</desc>
+<style>text{font-family:system-ui,sans-serif;fill:#173643}.heading,.chord{font-weight:700;font-size:15px}.bar,.note,.legend{font-size:13px}.note{fill:#fff;font-weight:650}</style>
+<rect width="1000" height="370" rx="16" fill="#fcfdf9"/>
+<rect x="12" y="10" width="976" height="154" rx="12" fill="#f4f7f4"/>
+<text x="26" y="34" class="heading">Default</text>
+<path d="M134.00 38v115" stroke="#bccdc7" stroke-dasharray="3 3"/>
+<text x="142.00" y="34" class="bar">Bar 1</text>
+<rect x="137.00" y="41" width="202.50" height="22" rx="4" fill="#d7e9e0"/>
+<text x="144.00" y="57" class="chord">C</text>
+<path d="M342.50 38v115" stroke="#bccdc7" stroke-dasharray="3 3"/>
+<text x="350.50" y="34" class="bar">Bar 2</text>
+<rect x="345.50" y="41" width="202.50" height="22" rx="4" fill="#f4e4b7"/>
+<text x="352.50" y="57" class="chord">F</text>
+<path d="M551.00 38v115" stroke="#bccdc7" stroke-dasharray="3 3"/>
+<text x="559.00" y="34" class="bar">Bar 3</text>
+<rect x="554.00" y="41" width="202.50" height="22" rx="4" fill="#f4e4b7"/>
+<text x="561.00" y="57" class="chord">G</text>
+<path d="M759.50 38v115" stroke="#bccdc7" stroke-dasharray="3 3"/>
+<text x="767.50" y="34" class="bar">Bar 4</text>
+<rect x="762.50" y="41" width="202.50" height="22" rx="4" fill="#d7e9e0"/>
+<text x="769.50" y="57" class="chord">C</text>
+<text x="27" y="85" class="bar">Melody</text>
+<rect x="137.00" y="71" width="98.25" height="20" rx="3" fill="#257462"/>
+<text x="142.00" y="85" class="note">C4</text>
+<rect x="241.25" y="71" width="98.25" height="20" rx="3" fill="#257462"/>
+<text x="246.25" y="85" class="note">G4</text>
+<rect x="345.50" y="71" width="98.25" height="20" rx="3" fill="#257462"/>
+<text x="350.50" y="85" class="note">F4</text>
+<rect x="449.75" y="71" width="98.25" height="20" rx="3" fill="#257462"/>
+<text x="454.75" y="85" class="note">C5</text>
+<rect x="554.00" y="71" width="98.25" height="20" rx="3" fill="#257462"/>
+<text x="559.00" y="85" class="note">G4</text>
+<rect x="658.25" y="71" width="98.25" height="20" rx="3" fill="#257462"/>
+<text x="663.25" y="85" class="note">D5</text>
+<rect x="762.50" y="71" width="98.25" height="20" rx="3" fill="#257462"/>
+<text x="767.50" y="85" class="note">C4</text>
+<rect x="866.75" y="71" width="98.25" height="20" rx="3" fill="#257462"/>
+<text x="871.75" y="85" class="note">G4</text>
+<text x="27" y="112" class="bar">Bass</text>
+<rect x="137.00" y="98" width="98.25" height="20" rx="3" fill="#3d5f78"/>
+<text x="142.00" y="112" class="note">C2</text>
+<rect x="241.25" y="98" width="98.25" height="20" rx="3" fill="#3d5f78"/>
+<text x="246.25" y="112" class="note">G2</text>
+<rect x="345.50" y="98" width="98.25" height="20" rx="3" fill="#3d5f78"/>
+<text x="350.50" y="112" class="note">F2</text>
+<rect x="449.75" y="98" width="98.25" height="20" rx="3" fill="#3d5f78"/>
+<text x="454.75" y="112" class="note">C3</text>
+<rect x="554.00" y="98" width="98.25" height="20" rx="3" fill="#3d5f78"/>
+<text x="559.00" y="112" class="note">G2</text>
+<rect x="658.25" y="98" width="98.25" height="20" rx="3" fill="#3d5f78"/>
+<text x="663.25" y="112" class="note">D3</text>
+<rect x="762.50" y="98" width="98.25" height="20" rx="3" fill="#3d5f78"/>
+<text x="767.50" y="112" class="note">C2</text>
+<rect x="866.75" y="98" width="98.25" height="20" rx="3" fill="#3d5f78"/>
+<text x="871.75" y="112" class="note">G2</text>
+<text x="27" y="138" class="bar">Drums</text>
+<rect x="137.00" y="124" width="11.38" height="7" rx="2" fill="#3c617a"/>
+<rect x="137.00" y="144" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="171.75" y="144" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="206.50" y="144" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="241.25" y="134" width="11.38" height="7" rx="2" fill="#a45530"/>
+<rect x="241.25" y="144" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="276.00" y="144" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="310.75" y="144" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="345.50" y="124" width="11.38" height="7" rx="2" fill="#3c617a"/>
+<rect x="345.50" y="144" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="380.25" y="144" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="415.00" y="144" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="449.75" y="134" width="11.38" height="7" rx="2" fill="#a45530"/>
+<rect x="449.75" y="144" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="484.50" y="144" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="519.25" y="144" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="554.00" y="124" width="11.38" height="7" rx="2" fill="#3c617a"/>
+<rect x="554.00" y="144" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="588.75" y="144" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="623.50" y="144" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="658.25" y="134" width="11.38" height="7" rx="2" fill="#a45530"/>
+<rect x="658.25" y="144" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="693.00" y="144" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="727.75" y="144" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="762.50" y="124" width="11.38" height="7" rx="2" fill="#3c617a"/>
+<rect x="762.50" y="144" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="797.25" y="144" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="832.00" y="144" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="866.75" y="134" width="11.38" height="7" rx="2" fill="#a45530"/>
+<rect x="866.75" y="144" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="901.50" y="144" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="936.25" y="144" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="12" y="178" width="976" height="154" rx="12" fill="#f4f7f4"/>
+<text x="26" y="202" class="heading">Seed 4 · plagal</text>
+<path d="M134.00 206v115" stroke="#bccdc7" stroke-dasharray="3 3"/>
+<text x="142.00" y="202" class="bar">Bar 1</text>
+<rect x="137.00" y="209" width="202.50" height="22" rx="4" fill="#d7e9e0"/>
+<text x="144.00" y="225" class="chord">C</text>
+<path d="M342.50 206v115" stroke="#bccdc7" stroke-dasharray="3 3"/>
+<text x="350.50" y="202" class="bar">Bar 2</text>
+<rect x="345.50" y="209" width="202.50" height="22" rx="4" fill="#f4e4b7"/>
+<text x="352.50" y="225" class="chord">Dm</text>
+<path d="M551.00 206v115" stroke="#bccdc7" stroke-dasharray="3 3"/>
+<text x="559.00" y="202" class="bar">Bar 3</text>
+<rect x="554.00" y="209" width="202.50" height="22" rx="4" fill="#f4e4b7"/>
+<text x="561.00" y="225" class="chord">F</text>
+<path d="M759.50 206v115" stroke="#bccdc7" stroke-dasharray="3 3"/>
+<text x="767.50" y="202" class="bar">Bar 4</text>
+<rect x="762.50" y="209" width="202.50" height="22" rx="4" fill="#d7e9e0"/>
+<text x="769.50" y="225" class="chord">C</text>
+<text x="27" y="253" class="bar">Melody</text>
+<rect x="137.00" y="239" width="98.25" height="20" rx="3" fill="#257462"/>
+<text x="142.00" y="253" class="note">C4</text>
+<rect x="241.25" y="239" width="98.25" height="20" rx="3" fill="#257462"/>
+<text x="246.25" y="253" class="note">G4</text>
+<rect x="345.50" y="239" width="98.25" height="20" rx="3" fill="#257462"/>
+<text x="350.50" y="253" class="note">D4</text>
+<rect x="449.75" y="239" width="98.25" height="20" rx="3" fill="#257462"/>
+<text x="454.75" y="253" class="note">A4</text>
+<rect x="554.00" y="239" width="98.25" height="20" rx="3" fill="#257462"/>
+<text x="559.00" y="253" class="note">F4</text>
+<rect x="658.25" y="239" width="98.25" height="20" rx="3" fill="#257462"/>
+<text x="663.25" y="253" class="note">C5</text>
+<rect x="762.50" y="239" width="98.25" height="20" rx="3" fill="#257462"/>
+<text x="767.50" y="253" class="note">C4</text>
+<rect x="866.75" y="239" width="98.25" height="20" rx="3" fill="#257462"/>
+<text x="871.75" y="253" class="note">G4</text>
+<text x="27" y="280" class="bar">Bass</text>
+<rect x="137.00" y="266" width="98.25" height="20" rx="3" fill="#3d5f78"/>
+<text x="142.00" y="280" class="note">C2</text>
+<rect x="241.25" y="266" width="98.25" height="20" rx="3" fill="#3d5f78"/>
+<text x="246.25" y="280" class="note">G2</text>
+<rect x="345.50" y="266" width="98.25" height="20" rx="3" fill="#3d5f78"/>
+<text x="350.50" y="280" class="note">D2</text>
+<rect x="449.75" y="266" width="98.25" height="20" rx="3" fill="#3d5f78"/>
+<text x="454.75" y="280" class="note">A2</text>
+<rect x="554.00" y="266" width="98.25" height="20" rx="3" fill="#3d5f78"/>
+<text x="559.00" y="280" class="note">F2</text>
+<rect x="658.25" y="266" width="98.25" height="20" rx="3" fill="#3d5f78"/>
+<text x="663.25" y="280" class="note">C3</text>
+<rect x="762.50" y="266" width="98.25" height="20" rx="3" fill="#3d5f78"/>
+<text x="767.50" y="280" class="note">C2</text>
+<rect x="866.75" y="266" width="98.25" height="20" rx="3" fill="#3d5f78"/>
+<text x="871.75" y="280" class="note">G2</text>
+<text x="27" y="306" class="bar">Drums</text>
+<rect x="137.00" y="292" width="11.38" height="7" rx="2" fill="#3c617a"/>
+<rect x="137.00" y="312" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="171.75" y="312" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="206.50" y="312" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="241.25" y="302" width="11.38" height="7" rx="2" fill="#a45530"/>
+<rect x="241.25" y="312" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="276.00" y="312" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="310.75" y="312" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="345.50" y="292" width="11.38" height="7" rx="2" fill="#3c617a"/>
+<rect x="345.50" y="312" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="380.25" y="312" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="415.00" y="312" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="449.75" y="302" width="11.38" height="7" rx="2" fill="#a45530"/>
+<rect x="449.75" y="312" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="484.50" y="312" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="519.25" y="312" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="554.00" y="292" width="11.38" height="7" rx="2" fill="#3c617a"/>
+<rect x="554.00" y="312" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="588.75" y="312" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="623.50" y="312" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="658.25" y="302" width="11.38" height="7" rx="2" fill="#a45530"/>
+<rect x="658.25" y="312" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="693.00" y="312" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="727.75" y="312" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="762.50" y="292" width="11.38" height="7" rx="2" fill="#3c617a"/>
+<rect x="762.50" y="312" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="797.25" y="312" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="832.00" y="312" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="866.75" y="302" width="11.38" height="7" rx="2" fill="#a45530"/>
+<rect x="866.75" y="312" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="901.50" y="312" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="936.25" y="312" width="11.38" height="7" rx="2" fill="#526c3c"/>
+<rect x="30" y="344" width="14" height="9" rx="2" fill="#3c617a"/>
+<text x="50" y="353" class="legend">Kick</text>
+<rect x="118" y="344" width="14" height="9" rx="2" fill="#a45530"/>
+<text x="138" y="353" class="legend">Snare</text>
+<rect x="206" y="344" width="14" height="9" rx="2" fill="#526c3c"/>
+<text x="226" y="353" class="legend">Hi-hat</text>
+<rect x="310" y="344" width="14" height="9" rx="2" fill="#f4e4b7"/>
+<text x="330" y="353" class="legend">Chord differs between the two results</text>
+</svg>

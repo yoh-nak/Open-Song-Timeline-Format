@@ -222,6 +222,8 @@ The `offline-phrase-6-8` offer coordinates two melody notes, two bass notes and 
 
 The two-bar sequence and independent Portable DSP audition also cover fixed 6/8. Both SDKs produce identical Core bytes for four lead notes, four bass notes and 16 drum hits. Rendering pitched and drum cue events produced identical stereo WAV files at two block lengths. [6/8 audition](MUSIC_GENERATION_ENGINE.md)
 
+The four-bar composer also accepts a fixed 6/8 Core template. Both SDKs generate and arrange the same four seeded chords. The independent audition renders 288000 stereo frames at 48 kHz, and its WAV bytes match across two block lengths. [Four-bar 6/8 example](MUSIC_GENERATION_ENGINE.md#audition-four-bars-in-68)
+
 The four-bar application example feeds each generated Harmony Chord into the existing one-bar Phrase operation. Tests using both installed SDKs cover default and seeded composition, byte parity and failure on the last bar. [Offline composition](MUSIC_GENERATION_ENGINE.md#compose-four-bars-offline)
 
 Both SDKs also materialize all three parts in one existing OSTFP release-format project with optional routing-only Production. The archive and embedded Core pins are checked independently. The SDK updates the affected Score and Production bindings and preserves mixer settings and attachments. [Routed Phrase fixture](../examples/sdk/phrase-routing.ostfp)
