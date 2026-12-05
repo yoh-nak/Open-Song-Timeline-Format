@@ -96,11 +96,11 @@ def replay(backend, *, choice=False):
 
 if __name__ == "__main__":
     arguments = sys.argv[1:]
-    vst3 = bool(arguments and arguments[0] == "--vst3")
-    choice = bool(arguments and arguments[0] == "--clap-choice")
+    vst3 = bool(arguments and arguments[0] in ("--vst3", "--vst3-choice"))
+    choice = bool(arguments and arguments[0] in ("--clap-choice", "--vst3-choice"))
     paths = arguments[1:] if vst3 or choice else arguments
     if len(paths) != 2:
-        raise SystemExit("usage: check_native_switch.py [--vst3 | --clap-choice] HOST MODULE")
+        raise SystemExit("usage: check_native_switch.py [--vst3 | --clap-choice | --vst3-choice] HOST MODULE")
     session = "choice" if choice else "switch"
     with open_native(paths, clap=not vst3, session=session) as native:
         changed_state, expected = replay(native, choice=choice)

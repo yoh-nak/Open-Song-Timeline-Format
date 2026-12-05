@@ -203,6 +203,10 @@ flowchart LR
 
 两个 SDK 均拒绝显示名称 `Double`、未知 ID 和数字 2。确认后增益翻倍，撤销恢复原始采样和状态字节。测试也应用静音选项，并在新实例中重载保存的双倍增益。
 
+要使用 VST3 重放，请用 `-DOSTF_VST3_CHOICE_FIXTURE` 将 Windows 测试模块构建为单独的文件，并重新构建加载器。VST3 使用归一化位置 `0`、`0.5` 和 `1` 以及 `stepCount: 2`。提案 ID 保持一致。
+
+`python examples/sdk/tools-editing/check_native_switch.py --vst3-choice VST3_HOST CHOICE_MODULE`
+
 <a id="compare-score-edits"></a>
 ## 比较乐曲数据的编辑
 

@@ -36,7 +36,7 @@ The Windows CLAP switch fixture checks both SDKs' decisions for a live Boolean p
 
 The Windows VST3 switch fixture uses the same Boolean proposal and checks mono audio. Its class identity and binary state are specific to VST3. [Two-format Boolean replay](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
 
-The Windows CLAP choice fixture maps three stable IDs to native enumeration values and checks both SDKs, stereo output, Undo and saved-state recall. VST3 enumeration replay remains open. [Choice replay](../examples/sdk/tools-editing/README.md#apply-and-undo-a-clap-choice)
+The Windows CLAP and VST3 choice fixtures map the same three stable IDs to their native enumeration values. Both SDKs check decisions. The native probes verify stereo output on CLAP and mono output on VST3, Undo and saved-state recall. [Choice replay](../examples/sdk/tools-editing/README.md#apply-and-undo-a-clap-choice)
 
 SDK 0.5.0はCore 6.0.0の有限演奏順検索をトラック別の固定演奏・無音に拡張した。未解決のopen Part、未指定トラック、Clip Choicesを含む照会の診断と、対応する言語・版を記載した。 [API契約](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window) · [譜面と図解](guides/ja/score.md#visit-parts)
 

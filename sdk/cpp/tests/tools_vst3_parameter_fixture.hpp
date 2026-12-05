@@ -11,6 +11,7 @@
 #include <cstring>
 #include <iterator>
 #include <limits>
+#include <string_view>
 
 namespace parameter_fixture {
 using namespace Steinberg;
@@ -21,6 +22,12 @@ constexpr bool signalSwitch = true;
 #else
 constexpr bool signalSwitch = false;
 #endif
+#ifdef OSTF_VST3_CHOICE_FIXTURE
+constexpr bool levelChoice = true;
+#else
+constexpr bool levelChoice = false;
+#endif
+constexpr std::u16string_view levelLabels[]{u"Muted", u"Unity", u"Double"};
 
 class Gain final : public IComponent, public IEditController, public IAudioProcessor {
 public:
@@ -97,7 +104,10 @@ public:
         info.id = gainId;
         info.defaultNormalizedValue = defaultGain;
         info.unitId = kRootUnitId;
-        if constexpr (signalSwitch) {
+        if constexpr (levelChoice) {
+            info.stepCount = 2;
+            std::copy_n(u"Output level", 13, info.title);
+        } else if constexpr (signalSwitch) {
             info.stepCount = 1;
             std::copy_n(u"Signal enabled", 15, info.title);
         } else {
@@ -106,13 +116,30 @@ public:
         }
         return kResultOk;
     }
-    tresult PLUGIN_API getParamStringByValue(ParamID, ParamValue, String128) override { return kNotImplemented; }
-    tresult PLUGIN_API getParamValueByString(ParamID, TChar*, ParamValue&) override { return kNotImplemented; }
+    tresult PLUGIN_API getParamStringByValue(ParamID id, ParamValue value, String128 text) override {
+        if constexpr (!levelChoice) return kNotImplemented;
+        if (id != gainId || !valid(value) || !text) return kInvalidArgument;
+        const auto label = levelLabels[static_cast<unsigned>(value * 2)];
+        std::copy(label.begin(), label.end(), text);
+        text[label.size()] = 0;
+        return kResultOk;
+    }
+    tresult PLUGIN_API getParamValueByString(ParamID id, TChar* text, ParamValue& value) override {
+        if constexpr (!levelChoice) return kNotImplemented;
+        if (id != gainId || !text) return kInvalidArgument;
+        for (unsigned index = 0; index < std::size(levelLabels); ++index) {
+            if (levelLabels[index] == std::u16string_view(text)) {
+                value = index / 2.0;
+                return kResultOk;
+            }
+        }
+        return kInvalidArgument;
+    }
     ParamValue PLUGIN_API normalizedParamToPlain(ParamID id, ParamValue value) override {
-        return id == gainId ? value * (signalSwitch ? 1 : 100) : 0;
+        return id == gainId ? value * plainScale : 0;
     }
     ParamValue PLUGIN_API plainParamToNormalized(ParamID id, ParamValue value) override {
-        return id == gainId ? value / (signalSwitch ? 1 : 100) : 0;
+        return id == gainId ? value / plainScale : 0;
     }
     ParamValue PLUGIN_API getParamNormalized(ParamID id) override { return id == gainId ? controllerGain_ : 0; }
     tresult PLUGIN_API setParamNormalized(ParamID id, ParamValue value) override {
@@ -161,7 +188,8 @@ public:
         processorGain_ = gain;
         const auto* input = data.inputs[0].channelBuffers32[0];
         auto* output = data.outputs[0].channelBuffers32[0];
-        for (int32 index = 0; index < data.numSamples; ++index) output[index] = input[index] * static_cast<Sample32>(gain);
+        const auto signalGain = static_cast<Sample32>(levelChoice ? gain * 2 : gain);
+        for (int32 index = 0; index < data.numSamples; ++index) output[index] = input[index] * signalGain;
         data.outputs[0].silenceFlags = gain == 0 ? 1 : data.inputs[0].silenceFlags;
         return kResultOk;
     }
@@ -169,7 +197,7 @@ public:
 
 private:
     static_assert(sizeof(ParamValue) == sizeof(uint64) && std::numeric_limits<ParamValue>::is_iec559);
-    static constexpr unsigned char stateMagic[]{'V', '3', signalSwitch ? 'B' : 'G', 'P', 1, 0, 0, 0};
+    static constexpr unsigned char stateMagic[]{'V', '3', levelChoice ? 'E' : signalSwitch ? 'B' : 'G', 'P', 1, 0, 0, 0};
     static tresult readState(IBStream* stream, ParamValue& gain) {
         if (!stream) return kInvalidArgument;
         unsigned char bytes[16]{}, extra{};
@@ -193,13 +221,15 @@ private:
     }
 
     static bool valid(ParamValue value) {
+        if (levelChoice) return value == 0 || value == .5 || value == 1;
         return signalSwitch ? value == 0 || value == 1 : std::isfinite(value) && value >= 0 && value <= 1;
     }
     static bool monoBuffer(const AudioBusBuffers* bus) {
         return bus && bus->numChannels == 1 && bus->channelBuffers32 && bus->channelBuffers32[0];
     }
-    static constexpr ParamID gainId = signalSwitch ? 18 : 17;
-    static constexpr ParamValue defaultGain = signalSwitch ? 1 : 0.35;
+    static constexpr ParamID gainId = levelChoice ? 19 : signalSwitch ? 18 : 17;
+    static constexpr ParamValue plainScale = levelChoice ? 2 : signalSwitch ? 1 : 100;
+    static constexpr ParamValue defaultGain = levelChoice ? .5 : signalSwitch ? 1 : 0.35;
     uint32 refs_ = 1;
     int32 maxSamples_ = 0;
     bool active_ = false;

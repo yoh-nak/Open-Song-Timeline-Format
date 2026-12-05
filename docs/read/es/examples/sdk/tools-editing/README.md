@@ -203,6 +203,10 @@ Compile los ejemplos CLAP con `BUILD_TESTING=ON`. Use el ejecutable `portable_ds
 
 Ambos SDK rechazan la etiqueta `Double`, un ID desconocido y el número 2. La confirmación duplica la ganancia y deshacer restaura las muestras y los bytes originales. La prueba también aplica el silencio y recarga la ganancia doble en otra instancia.
 
+Para repetir la prueba con VST3, compile el módulo de Windows con `-DOSTF_VST3_CHOICE_FIXTURE` y un nombre distinto. Vuelva a compilar el cargador. VST3 usa las posiciones `0`, `0.5` y `1` con `stepCount: 2`. Los ID de propuesta son los mismos.
+
+`python examples/sdk/tools-editing/check_native_switch.py --vst3-choice VST3_HOST CHOICE_MODULE`
+
 <a id="compare-score-edits"></a>
 ## Comparar las ediciones de la partitura
 

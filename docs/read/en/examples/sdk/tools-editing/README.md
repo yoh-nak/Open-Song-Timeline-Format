@@ -195,6 +195,10 @@ Build the Portable DSP CLAP examples with `BUILD_TESTING=ON`, then run `python e
 
 The adapter uses the ID regardless of display order. Both SDKs reject the label `Double`, an unknown ID and the number `2` as proposal values. On confirmation the output doubles, and Undo restores the original samples and state bytes. The replay also applies the mute choice and reloads the saved doubled level in a fresh instance.
 
+To run this replay with VST3, compile the Windows fixture with `-DOSTF_VST3_CHOICE_FIXTURE` and a distinct filename. Rebuild the loader. The VST3 positions are `0`, `0.5`, and `1` with `stepCount: 2`, while the proposal IDs stay the same.
+
+`python examples/sdk/tools-editing/check_native_switch.py --vst3-choice VST3_HOST CHOICE_MODULE`
+
 <a id="compare-score-edits"></a>
 ## Compare score edits
 

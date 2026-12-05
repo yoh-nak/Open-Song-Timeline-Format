@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## VST3とCLAPで3択の提案を照合する
+
+developのef478285から、別クラスIDを持つVST3用の3択モジュールを追加した。VST3の正規化値0・0.5・1とCLAPの整数値0・1・2を同じ提案IDに対応付けた。WindowsのVST3はモノラル、CLAPはステレオで無音・等倍・2倍を検証した。両SDKの判定、Undo後の元のサンプルと状態バイト列、別インスタンスでの2倍の再現が一致した。VST3の真偽値・数値ゲイン・Tool検出も通過した。正式リリースは保留。次は `sdk/portable-dsp/examples/clap/host_test.cpp` を起点に、サンプルフレーム単位のオートメーション提案と明示的な権限を検証する。 [2形式の再現手順](../examples/sdk/tools-editing/README.md#apply-and-undo-a-clap-choice)
+
 ## CLAPの3択をIDで適用する
 
 developの1325873bから、CLAPに専用IDを持つ3択の検証用モジュールを追加した。表示順とネイティブ値の順を変え、両SDKで安定した選択肢IDを照合した。Windowsでは等倍、2倍、無音のステレオ出力を確認し、Undoで元のサンプルと状態バイト列に戻った。別インスタンスでは保存した2倍のゲインを再現した。表示ラベル、数値、未知のID、失効した権限、古い改訂の提案は拒否した。CLAPのCTest 10件とCLAP・VST3の真偽値の再検証が通過した。正式リリースは保留。次は `sdk/cpp/tests/tools_vst3_parameter_fixture.hpp` に3択の検証モードを追加する。 [選択式の再現手順](../examples/sdk/tools-editing/README.md#apply-and-undo-a-clap-choice)

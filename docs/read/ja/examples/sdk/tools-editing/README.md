@@ -203,6 +203,10 @@ Portable DSPのCLAP例を `BUILD_TESTING=ON` でビルドし、`portable_dsp_cla
 
 両SDKは表示名 `Double`、未定義のID、数値の2を拒否します。承認後はゲインが2倍になり、Undoで元のサンプルと状態バイト列に戻ります。無音の選択肢も適用し、保存した2倍の状態は別インスタンスで再現します。
 
+VST3ではWindows用フィクスチャーを `-DOSTF_VST3_CHOICE_FIXTURE` 付きで別名ビルドし、ローダーも再ビルドします。正規化値は `0`・`0.5`・`1`、`stepCount` は2です。提案IDはCLAPと共通です。
+
+`python examples/sdk/tools-editing/check_native_switch.py --vst3-choice VST3_HOST CHOICE_MODULE`
+
 <a id="compare-score-edits"></a>
 ## スコア編集を比較する
 

@@ -105,14 +105,14 @@ private:
 };
 
 template <class Run>
-const char* withGain(IComponent& component, Run run, bool signalSwitch = false) {
+const char* withGain(IComponent& component, Run run, int steps = 0) {
     const auto controller = query<IEditController>(component, INLINE_UID_OF(IEditController));
     const auto processor = query<IAudioProcessor>(component, INLINE_UID_OF(IAudioProcessor));
     if (!controller || !processor) return "missing controller or processor";
     ParameterInfo parameter{};
     if (controller->getParameterCount() != 1 || controller->getParameterInfo(0, parameter) != kResultOk ||
-        parameter.stepCount != (signalSwitch ? 1 : 0) || (parameter.flags & ParameterInfo::kIsReadOnly) ||
-        parameter.units[0] != (signalSwitch ? 0 : u'%') || parameter.units[1] != 0)
+        parameter.stepCount != steps || (parameter.flags & ParameterInfo::kIsReadOnly) ||
+        parameter.units[0] != (steps ? 0 : u'%') || parameter.units[1] != 0)
         return "unexpected gain descriptor";
     SpeakerArrangement mono = SpeakerArr::kMono;
     ProcessSetup setup{kRealtime, kSample32, 4, 48000};
@@ -159,29 +159,43 @@ inline const char* check(IComponent& component) {
 
 template <class Capture, class Restore>
 const char* session(IComponent& component, std::istream& commands, std::ostream& replies,
-                    std::string_view pluginId, Capture capture, Restore restore, bool signalSwitch) {
+                    std::string_view pluginId, Capture capture, Restore restore, int steps) {
     return withGain(component, [&](IEditController& controller, const ParameterInfo& parameter,
                                   GainBlock& block) -> const char* {
         const auto id = parameter.id;
-        const double wireScale = signalSwitch ? 100 : 1;
+        const double wireScale = steps ? 100 : 1;
+        const double signalScale = steps == 2 ? 2 : 1;
+        if (steps == 2) {
+            const std::u16string_view labels[]{u"Muted", u"Unity", u"Double"};
+            for (unsigned index = 0; index < 3; ++index) {
+                String128 text{};
+                ParamValue actual{};
+                const double normalized = index / 2.0;
+                if (controller.getParamStringByValue(id, normalized, text) != kResultOk ||
+                    std::u16string_view(text) != labels[index] ||
+                    controller.getParamValueByString(id, text, actual) != kResultOk || actual != normalized)
+                    return "unexpected choice label or normalized value";
+            }
+        }
         const auto read = [&]() -> std::optional<gain_session::Reading> {
             const auto current = controller.getParamNormalized(id);
-            if (!block.matches(nullptr, current)) return std::nullopt;
+            if (!block.matches(nullptr, current * signalScale)) return std::nullopt;
             return gain_session::Reading{controller.normalizedParamToPlain(id, current) * wireScale, block.output.front()};
         };
         const auto canSet = [&](double after) {
-            if (signalSwitch) return after == 0 || after == 100;
+            if (steps) return after == 0 || after == 100 || (steps == 2 && after == 200);
             return controller.normalizedParamToPlain(id, controller.plainParamToNormalized(id, after)) == after;
         };
         const auto set = [&](double after) -> std::optional<gain_session::Reading> {
             const auto next = controller.plainParamToNormalized(id, after / wireScale);
             SingleChange change(id, next);
             if (controller.setParamNormalized(id, next) != kResultOk || controller.getParamNormalized(id) != next ||
-                !block.matches(&change, next)) return std::nullopt;
+                !block.matches(&change, next * signalScale)) return std::nullopt;
             return gain_session::Reading{controller.normalizedParamToPlain(id, next) * wireScale, block.output.front()};
         };
         return gain_session::run(commands, replies, id, "vst3", pluginId, read, canSet, set, capture,
-                                 [&](const std::string& state) { return restore(controller, state); });
-    }, signalSwitch);
+                                 [&](const std::string& state) { return restore(controller, state); },
+                                 steps == 2 ? 200 : 100);
+    }, steps);
 }
 }

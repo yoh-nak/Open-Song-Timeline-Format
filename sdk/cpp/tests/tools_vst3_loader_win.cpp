@@ -105,7 +105,7 @@ int wmain(int argc, wchar_t** argv) {
     bool fixture = false;
     bool parameterAudio = false;
     bool parameterSession = false;
-    bool signalSwitch = false;
+    int parameterSteps = 0;
     bool velocityProposal = false;
     const wchar_t* scaleContextPath = nullptr;
     const wchar_t* noteSplitSelectionPath = nullptr;
@@ -115,7 +115,7 @@ int wmain(int argc, wchar_t** argv) {
     const wchar_t* statePath = nullptr;
     const wchar_t* captureStatePath = nullptr;
     const auto usage = [] {
-        std::cerr << "Usage: ostf-tools-vst3-loader MODULE [--fixture [--parameter-audio | --parameter-session | --switch-session]] [--velocity-proposal] [--scale-context FILE] [--note-split-selection FILE] [--proposal-request FILE [--allow-proposal-decline]] [--class-id HEX [--state FILE] [--capture-state FILE]]\n";
+        std::cerr << "Usage: ostf-tools-vst3-loader MODULE [--fixture [--parameter-audio | --parameter-session | --switch-session | --choice-session]] [--velocity-proposal] [--scale-context FILE] [--note-split-selection FILE] [--proposal-request FILE [--allow-proposal-decline]] [--class-id HEX [--state FILE] [--capture-state FILE]]\n";
         return 2;
     };
     if (argc < 2) return usage();
@@ -125,9 +125,10 @@ int wmain(int argc, wchar_t** argv) {
             fixture = true;
         } else if (option == L"--parameter-audio" && !parameterAudio) {
             parameterAudio = true;
-        } else if ((option == L"--parameter-session" || option == L"--switch-session") && !parameterSession) {
+        } else if ((option == L"--parameter-session" || option == L"--switch-session" ||
+                    option == L"--choice-session") && !parameterSession) {
             parameterSession = true;
-            signalSwitch = option == L"--switch-session";
+            parameterSteps = option == L"--choice-session" ? 2 : option == L"--switch-session" ? 1 : 0;
         } else if (option == L"--velocity-proposal" && !velocityProposal) {
             velocityProposal = true;
         } else if (option == L"--scale-context" && !scaleContextPath && index + 1 < argc) {
@@ -310,7 +311,7 @@ int wmain(int argc, wchar_t** argv) {
                         controller.setComponentState(&stream) == kResultOk;
                 };
                 if (const auto error = parameter_probe::session(*component, std::cin, std::cout, id, capture, restore,
-                                                                 signalSwitch)) {
+                                                                 parameterSteps)) {
                     ++probeErrors;
                     std::cerr << "VST3 parameter session failed: " << error << '\n';
                 }
