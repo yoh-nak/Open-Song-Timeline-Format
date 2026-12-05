@@ -1,6 +1,7 @@
 """Reference host for one synchronous plug-in parameter edit."""
 
 from math import isfinite
+from threading import Lock
 
 from ostf_sdk import MAX_SAFE_INTEGER, parse_draft_tool_proposal_request
 from typed_parameter_gate import check_typed_edit
@@ -33,8 +34,13 @@ class ReferenceParameterHost:
         self._revision = 1
         self._undo = None
         self._typed_receipts = {}
+        self._lock = Lock()
 
     def catalog(self):
+        with self._lock:
+            return self._catalog()
+
+    def _catalog(self):
         snapshot = self._backend.snapshot()
         return {
             "projectId": self._project_id, "instanceId": self._instance_id,
@@ -43,7 +49,11 @@ class ReferenceParameterHost:
         }
 
     def typed_catalog(self):
-        snapshot = self.catalog()
+        with self._lock:
+            return self._typed_catalog()
+
+    def _typed_catalog(self):
+        snapshot = self._catalog()
         parameters = []
         for item in snapshot["parameters"]:
             if item["type"] != "number":
@@ -106,7 +116,8 @@ class ReferenceParameterHost:
                 or not all(_revision(edit[k]) for k in REVISION_FIELDS)
                 or not all(_number(edit[k]) for k in VALUE_FIELDS)):
             return {"status": "invalid-proposal"}
-        return self._apply(edit, confirmed)
+        with self._lock:
+            return self._apply(edit, confirmed)
 
     def typed_proposal(self, source, confirmed=False, *, request_id=None):
         """A confirmed request ID can recover its Apply result in this host session."""
@@ -118,7 +129,11 @@ class ReferenceParameterHost:
             return {"status": "invalid-proposal"}
         if request_id is not None and (not isinstance(request_id, str) or not request_id):
             return {"status": "invalid-request-id"}
-        catalog = self.typed_catalog()
+        with self._lock:
+            return self._dispatch_typed(request, source, confirmed, request_id)
+
+    def _dispatch_typed(self, request, source, confirmed, request_id):
+        catalog = self._typed_catalog()
         status = check_typed_edit(catalog, request)
         if confirmed is True and request_id is not None and status not in {"invalid-proposal", "wrong-target", "denied"}:
             receipt = self._typed_receipts.get(request_id)
@@ -146,9 +161,10 @@ class ReferenceParameterHost:
         return result
 
     def undo(self, confirmed=False):
-        if self._undo is None:
-            return {"status": "no-undo"}
-        result = self._write(self._undo, confirmed)
-        if result["status"] == "applied":
-            self._undo = None
-        return result
+        with self._lock:
+            if self._undo is None:
+                return {"status": "no-undo"}
+            result = self._write(self._undo, confirmed)
+            if result["status"] == "applied":
+                self._undo = None
+            return result

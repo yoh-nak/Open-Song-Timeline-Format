@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 適用中の同時再送を一つの変更にまとめる
+
+developの0c03ba9cから、参照ホストが照会・適用・Undoを直列に扱うようにした。Windowsの実VST3とCLAPを使い、最初の書き込み後に適用結果を記録する手前で停止し、同じIDの再送と異なる提案を同時に送った。どちらも最初の確定を待ち、同一要求は元の結果を受け取り、異なる提案は競合で拒否された。ネイティブ書き込みは一度で、Undo一回で音声と状態バイト列が元に戻った。SQLiteと実VST3同期8工程も通過。正式リリースは保留。次はホストが発行する呼び出し元の範囲に要求IDを結び付け、別クライアントの結果を回収できないことを照合する。 [再現手順](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
 ## 適用応答を失ったときに同じ結果を回収する
 
 developのb582505cから、型付き即時編集の参照ホストに要求IDを追加した。Windowsの実VST3・CLAPで、同じIDと提案バイト列の再送が、Undo後も元の適用結果だけを返すことを確認した。提案を差し替えた要求は競合、権限を取り消した要求は拒否となり、プラグインへの書き込み回数は増えなかった。保存、再読込、SQLite、実VST3同期8工程も通過。現在の参照実装は逐次呼び出しとセッション内のメモリ保持が対象。正式リリースは保留。次は `plugin_parameter_host.py` で並行呼び出しを直列化し、同時再送で一度だけ適用されることを確認する。 [再現手順](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)

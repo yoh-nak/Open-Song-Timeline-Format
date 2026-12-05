@@ -1,6 +1,7 @@
 """Replay a common OSTF Tools request with live VST3 and optional CLAP gain."""
 
 import json
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from contextlib import contextmanager
 import hashlib
 from pathlib import Path
@@ -9,7 +10,8 @@ import struct
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
-from threading import Thread
+from threading import Barrier, Event, Thread
+from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "sdk" / "python" / "src"))
@@ -117,6 +119,40 @@ def check_live_catalog(host):
     return python
 
 
+def apply_with_concurrent_retries(host, backend, source, conflict, request_id):
+    written = Event()
+    resume = Event()
+    ready = Barrier(3, timeout=10)
+    native_write = backend.compare_and_set
+
+    def pause_after_write(*args):
+        result = native_write(*args)
+        written.set()
+        require(resume.wait(timeout=10), "could not finish the first parameter transaction")
+        return result
+
+    def resend(wire):
+        ready.wait()
+        return host.typed_proposal(wire, True, request_id=request_id)
+
+    with patch.object(backend, "compare_and_set", pause_after_write), ThreadPoolExecutor(max_workers=3) as pool:
+        first = pool.submit(host.typed_proposal, source, True, request_id=request_id)
+        try:
+            require(written.wait(timeout=10), "first request never reached the processor")
+            same = pool.submit(resend, source)
+            changed = pool.submit(resend, conflict)
+            ready.wait()
+            completed, _ = wait((same, changed), timeout=0.1, return_when=FIRST_COMPLETED)
+            require(not completed, "a retry returned before the first receipt could be committed")
+        finally:
+            resume.set()
+        applied = first.result(timeout=10)
+        require(same.result(timeout=10) == applied, "concurrent retry missed the first receipt")
+        require(changed.result(timeout=10) == {"status": "request-id-conflict"},
+                "concurrent delivery reused the request ID with different bytes")
+    return applied
+
+
 def replay(backend, initial, edited):
     authorized = True
     host = ReferenceParameterHost("song-session", "vocal-gain", backend,
@@ -178,7 +214,8 @@ def replay(backend, initial, edited):
     require(backend.capture_state() == initial_state and backend.snapshot()["parameters"][0]["value"] == initial,
             "a rejected typed proposal changed gain or native state")
     authorized = True
-    applied = host.typed_proposal(typed_request, True, request_id=request_id)
+    conflicting = typed_wire({**typed_edit, "after": 50})
+    applied = apply_with_concurrent_retries(host, backend, typed_request, conflicting, request_id)
     require(applied == {"status": "applied", "revision": 2, "value": edited}, "confirmed request was not applied")
     require(check_live_catalog(host)["parameters"][0]["value"] == edited,
             "catalog did not report the applied gain")
@@ -190,7 +227,6 @@ def replay(backend, initial, edited):
     recovered["value"] = 0
     require(host.typed_proposal(typed_request, True, request_id=request_id) == applied,
             "changing a returned result modified the stored receipt")
-    conflicting = typed_wire({**typed_edit, "after": 50})
     require(host.typed_proposal(conflicting, True, request_id=request_id) == {"status": "request-id-conflict"},
             "reused request ID did not reject changed proposal bytes")
     authorized = False
@@ -213,6 +249,7 @@ def replay(backend, initial, edited):
     require(host.typed_proposal(typed_request, True)["status"] == "stale", "replayed typed request was not rejected")
     undone = host.undo(True)
     require(undone == {"status": "applied", "revision": 3, "value": initial}, "Undo failed")
+    require(host.undo(True) == {"status": "no-undo"}, "concurrent retry created another Undo entry")
     require(check_live_catalog(host)["parameters"][0]["value"] == initial,
             "catalog did not report restored gain")
     require(backend.applications == [edited, initial], "native write count or ordering differs")
@@ -356,7 +393,7 @@ def main():
     require(vst == clap, "VST3 and CLAP requests or receipts differ")
     print(f"VST3 (native ID {vst_id}) and CLAP (native ID {clap_id}) matched requests and receipts.")
     print("Audio gain: 37.5 -> 25 -> 37.5; stale Undo preserved 50 in both.")
-    print("Both formats recovered the original Apply receipt without writing again, including after Undo.")
+    print("Both formats serialized simultaneous Apply retries and recovered the receipt, including after Undo.")
     print("CLAP rejected 25.5% without changing its 25% gain, revision, bytes, or pending Undo.")
     with TemporaryDirectory(prefix="ostf-native-gain-") as directory:
         package_path = Path(directory) / "native-gain-state.ostfp"
