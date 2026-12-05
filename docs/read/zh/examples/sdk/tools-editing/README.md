@@ -191,6 +191,8 @@ Windows 上的 VST3 和 CLAP 增益测试使用同一个本地管道协议处理
 
 PCM 无法放入一条响应时，渲染结果返回 audioArtifact。客户端调用 read-timed-audio 或 ostf_read_timed_audio 读取字节范围，拼接后校验 SHA-256。采样顺序见 audioFormat。运行 check_timed_audio_mcp.py，可验证独立进程读取一秒立体声 PCM 的流程。
 
+如果渲染已完成但响应丢失，可在同一连接上使用原始实例 ID 和处理块 ID 调用 read-timed-audio-result 或 ostf_read_timed_audio_result。MCP 测试会取消原始响应，再找回音频描述并核对全部字节，无需再次渲染。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知

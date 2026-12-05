@@ -224,6 +224,14 @@ class TimedOfferTest(unittest.TestCase):
         self.assertEqual(artifact["byteLength"], len(expected))
         self.assertEqual(artifact["maxChunkBytes"], AUDIO_CHUNK_BYTES)
         self.assertEqual(artifact["ttlSeconds"], AUDIO_RESULT_TTL_SECONDS)
+        block_route = {**route, "blockId": "block-1"}
+        recovered = self.exchange(client, "read-timed-audio-result", **block_route)
+        self.assertEqual(recovered, rendered)
+        recovered["audioArtifact"]["sha256"] = "altered"
+        self.assertEqual(self.exchange(client, "read-timed-audio-result", **block_route), rendered)
+        self.assertEqual(self.exchange(peer, "read-timed-audio-result", **block_route), {"status": "not-found"})
+        self.assertEqual(self.exchange(client, "read-timed-audio-result", instanceId="lead", blockId="other"),
+                         {"status": "not-found"})
 
         def read(reader, offset, length, *, instance="lead"):
             return self.exchange(reader, "read-timed-audio", instanceId=instance,
@@ -246,6 +254,7 @@ class TimedOfferTest(unittest.TestCase):
         self.assertEqual(assembled, expected)
         self.assertEqual(artifact["sha256"], sha256(assembled).hexdigest())
         now += AUDIO_RESULT_TTL_SECONDS
+        self.assertEqual(self.exchange(client, "read-timed-audio-result", **block_route), {"status": "not-found"})
         self.assertEqual(read(client, 0, 1), {"status": "not-found"})
         self.assertEqual(self.exchange(client, "render-timed", proposal=proposal, **route), {"status": "stale-block"})
         self.assertEqual(events, ["render"])
@@ -262,6 +271,8 @@ class TimedOfferTest(unittest.TestCase):
         args = {**route, "artifactId": report["audioArtifact"]["id"], "byteOffset": 0, "byteLength": 8}
         self.assertEqual(self.exchange(client, "read-timed-audio", **args)["status"], "read")
         permitted = False
+        self.assertEqual(self.exchange(client, "read-timed-audio-result", **route, blockId="block-1"),
+                         {"status": "not-found"})
         self.assertEqual(self.exchange(client, "read-timed-audio", **args), {"status": "not-found"})
         permitted = True
         self.assertEqual(self.exchange(client, "read-timed-audio", **args), {"status": "not-found"})

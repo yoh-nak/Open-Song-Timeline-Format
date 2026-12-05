@@ -2,9 +2,13 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## レンダー完了後に失われた音声IDを照会し直す
+
+developのd8ff842bから、元のインスタンスIDとブロックIDで、同じ接続の保存済み音声IDを照会できるようにした。Windowsの別プロセスMCP試験で、レンダー完了後の応答を取り消し、音声IDを回復して768000バイトとSHA-256を照合した。再照会と分割取得を繰り返してもレンダーは1回だった。次はmacOSで同じ検証を行い、長い結果を生成する実DSPを試験へ接続する。 [音声IDの照会契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#pcm-that-exceeds-the-inline-limit)
+
 ## 1件の応答に収まらない試聴PCMを分割取得する
 
-developの51bef891から、一時音声IDを同じ接続で分割取得できるようにした。Windowsの別プロセスMCP試験で、48 kHz・ステレオ・1秒分の768000バイトを元どおり結合し、SHA-256を照合した。ローカル試験では、別接続、インスタンス違い、権限の取消し、期限切れと範囲外を拒否し、再読みによってレンダーが繰り返されないことを確認した。既存の実VST3・CLAPと模擬AUv3の短い応答も通過した。次はmacOSの配布試験を確認し、レンダー応答が失われた後の音声ID取得を検証する。 [分割取得の契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#pcm-that-exceeds-the-inline-limit)
+developの51bef891から、一時音声IDを同じ接続で分割取得できるようにした。WindowsとmacOSの別プロセスMCP試験で、48 kHz・ステレオ・1秒分の768000バイトを元どおり結合し、SHA-256を照合した。ローカル試験では、別接続、インスタンス違い、権限の取消し、期限切れと範囲外を拒否し、再読みによってレンダーが繰り返されないことを確認した。実VST3・CLAP・AUv3の短い応答も通過した。 [分割取得の契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#pcm-that-exceeds-the-inline-limit) · [macOSの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47573698804/job/145842095672)
 
 ## 外部クライアントが時間指定操作の応答を検証できるようにする
 

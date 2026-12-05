@@ -21,6 +21,7 @@ DESCRIPTIONS = {
     "preview-timed-render": "Check a timed proposal against the current host-issued block.",
     "render-timed": "Request an offline render of a host-issued block, subject to host confirmation.",
     "read-timed-audio": "Read a bounded byte range from a timed render on this connection.",
+    "read-timed-audio-result": "Recover an existing timed audio descriptor using the original block ID.",
     "preview-change": "Check an OSTF parameter proposal without applying it.",
     "apply-change": "Request an edit. The host decides whether to confirm and apply it.",
     "read-change-receipt": "Read a committed Apply result from this connection without applying it again.",

@@ -80,7 +80,7 @@ flowchart LR
 
 MCPのレンダー応答では `audioFormat` からサンプルレート、フレーム数、チャンネル数とPCMの並び順を取得できる。たとえばCLAP参照プラグインは `planar` で、チャンネル0の4サンプルの後にチャンネル1の4サンプルが続く。音声のサンプル数や数値が形式に合わない場合は、ホストがエラーを返す。 [PCM応答の契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#reference-timed-offer-discovery)
 
-参照パイプは応答1件を128 KiB未満に制限する。48 kHzのステレオPCMを1秒分返すときは、一時的な音声ID、形式、長さ、SHA-256を返し、同じ接続で16 KiBまでの範囲を順に取得できる。受け手は結合した音声をハッシュで照合できる。別接続や失効済みIDからの取得は拒否する。範囲読み取りを再送すると同じバイトが返り、レンダーの回数は増えない。 [分割取得の契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#pcm-that-exceeds-the-inline-limit)
+参照パイプは応答1件を128 KiB未満に制限する。48 kHzのステレオPCMを1秒分返すときは、一時的な音声ID、形式、長さ、SHA-256を返し、同じ接続で16 KiBまでの範囲を順に取得できる。受け手は結合した音声をハッシュで照合できる。レンダー完了後に応答を受け取れなかった場合は、同じ接続から元のブロックIDで音声IDを照会できる。別接続や失効済みIDからの取得は拒否する。範囲読み取りを再送すると同じバイトが返り、レンダーの回数は増えない。 [分割取得と応答回復の契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#pcm-that-exceeds-the-inline-limit)
 
 ## 5. Portable DSPとの関係
 

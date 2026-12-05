@@ -25,6 +25,7 @@ TIMED_FIELDS = {
     "preview-timed-render": {"instanceId", "proposal"},
     "render-timed": {"instanceId", "proposal"},
     "read-timed-audio": {"instanceId", "artifactId", "byteOffset", "byteLength"},
+    "read-timed-audio-result": {"instanceId", "blockId"},
 }
 BYTE_RANGE_FIELDS = {"byteOffset", "byteLength"}
 
@@ -117,6 +118,8 @@ def _dispatch(client, request, before_write, *, timed_discovery):
         return {"offer": client.read_timed_offer(instance)}
     if method == "read-timed-audio":
         return client.read_timed_audio(instance, request["artifactId"], request["byteOffset"], request["byteLength"])
+    if method == "read-timed-audio-result":
+        return client.describe_timed_audio(instance, request["blockId"])
     if method == "read-change-receipt":
         return client.read_change_receipt(instance, request["requestId"])
     if method == "undo-change":

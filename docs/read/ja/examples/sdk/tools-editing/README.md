@@ -191,6 +191,8 @@ PCM配列を読む前に audioFormat を確認します。CLAPのステレオ例
 
 PCMが1件の応答に収まらないときは、レンダー結果に audioArtifact が返ります。read-timed-audio または ostf_read_timed_audio でバイト範囲を読み出し、結合後にSHA-256を照合します。サンプルの並び順は audioFormat で確認できます。check_timed_audio_mcp.py を実行すると、別プロセスから1秒分のステレオPCMを取得する試験を再現できます。
 
+レンダー完了後に応答を受け取れなかったら、元のインスタンスIDとブロックIDで、同じ接続から read-timed-audio-result または ostf_read_timed_audio_result を呼び出します。MCP試験では元の応答を取り消し、音声IDを照会し直して、再レンダーせずに全バイトを照合します。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する

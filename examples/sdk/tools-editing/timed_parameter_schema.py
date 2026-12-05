@@ -57,4 +57,5 @@ def timed_output_schemas():
         "preview-timed-render": failure,
         "render-timed": {"type": "object", "oneOf": [rendered, artifact, failure]},
         "read-timed-audio": {"type": "object", "oneOf": [chunk, chunk_failure]},
+        "read-timed-audio-result": {"type": "object", "oneOf": [artifact, failure]},
     }

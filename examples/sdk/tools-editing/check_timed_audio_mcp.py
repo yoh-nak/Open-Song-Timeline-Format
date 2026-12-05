@@ -7,11 +7,13 @@ import json
 from pathlib import Path
 import struct
 import sys
+from tempfile import TemporaryDirectory
+from time import monotonic, sleep
 
 from jsonschema import Draft202012Validator
 
 from block_automation_host import OfflineStepOffer
-from check_parameter_mcp import exchange
+from check_parameter_mcp import exchange, receive, send
 from parameter_mcp import serve_parameter_mcp
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
 from test_timed_offer import GainFixture
@@ -20,7 +22,7 @@ from test_timed_offer import GainFixture
 SAMPLES = [0.125] * 48000 + [-0.25] * 48000
 
 
-async def serve():
+async def serve(acknowledged):
     session = ReferencePluginSession("song", {"lead": GainFixture()}, lambda _: True, lambda *_: True)
     runs = []
 
@@ -32,12 +34,24 @@ async def serve():
                              lambda key: key == "gain", render, sample_rate=48000, pcm_channels=2)
     client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: True,
                                       find_timed_offer=lambda _: offer)
-    await serve_parameter_mcp(client)
+
+    def run_on_host(operation, is_cancelled):
+        result = operation()
+        if isinstance(result, dict) and "audioArtifact" in result and not acknowledged.exists():
+            acknowledged.touch()
+            deadline = monotonic() + 10
+            while not is_cancelled():
+                assert monotonic() < deadline, "MCP client did not cancel the completed render"
+                sleep(0.01)
+        return result
+
+    await serve_parameter_mcp(client, run_on_host=run_on_host)
     assert runs == [("gain", [(1, 25)])]
 
 
-async def check():
+async def check(acknowledged):
     process = await asyncio.create_subprocess_exec(sys.executable, str(Path(__file__).resolve()), "--serve",
+                                                   str(acknowledged),
                                                    stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE)
     try:
         await exchange(process, "initialize", {
@@ -64,7 +78,21 @@ async def check():
         fields.update(blockId=offer["block"]["id"], parameterId="gain", before=75, unit="percent",
                       points=[{"frameOffset": 1, "value": 25}])
         proposal = json.dumps({**{key: offer[key] for key in ("revision", "target", "operation")}, "input": fields})
-        result = await call("render_timed", instanceId="lead", proposal=proposal)
+        lookup = {"instanceId": "lead", "blockId": offer["block"]["id"]}
+        assert await call("read_timed_audio_result", error=True, **lookup) == {"status": "not-found"}
+        sequence += 1
+        await send(process, "tools/call", {
+            "name": "ostf_render_timed", "arguments": {"instanceId": "lead", "proposal": proposal},
+        }, sequence)
+        deadline = monotonic() + 10
+        while not acknowledged.exists():
+            assert monotonic() < deadline, "MCP render did not retain audio"
+            await asyncio.sleep(0.01)
+        await send(process, "notifications/cancelled", {"requestId": sequence})
+        cancelled = await receive(process)
+        assert cancelled["id"] == sequence and "error" in cancelled, cancelled
+        result = await call("read_timed_audio_result", **lookup)
+        assert await call("read_timed_audio_result", **lookup) == result
         assert result["audioFormat"] == offer["audioFormat"] and "samples" not in result
         artifact = result["audioArtifact"]
         collected = bytearray()
@@ -83,8 +111,14 @@ async def check():
         if process.returncode is None:
             process.kill()
             await process.wait()
-    print("MCP timed audio: reassembled all 768000 bytes of one second of stereo PCM and verified SHA-256.")
+    print("MCP timed audio: cancelled the render reply, recovered the descriptor, and verified all 768000 PCM bytes.")
 
 
 if __name__ == "__main__":
-    asyncio.run(serve() if sys.argv[1:] == ["--serve"] else check())
+    if len(sys.argv) == 3 and sys.argv[1] == "--serve":
+        asyncio.run(serve(Path(sys.argv[2])))
+    elif len(sys.argv) == 1:
+        with TemporaryDirectory(prefix="ostf-timed-audio-") as directory:
+            asyncio.run(check(Path(directory) / "retained"))
+    else:
+        raise SystemExit("usage: check_timed_audio_mcp.py")

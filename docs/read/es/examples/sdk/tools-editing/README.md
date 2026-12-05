@@ -191,6 +191,8 @@ Para los métodos temporizados, el descriptor del canal local y la lista de herr
 
 Cuando el PCM supera el límite de una respuesta, el render devuelve audioArtifact. El cliente lee rangos con read-timed-audio u ostf_read_timed_audio y comprueba el SHA-256 tras unir los fragmentos. El orden de las muestras figura en audioFormat. Ejecute check_timed_audio_mcp.py para verificar un segundo de PCM estéreo desde otro proceso.
 
+Si se pierde la respuesta de un render completado, llame a read-timed-audio-result u ostf_read_timed_audio_result por la misma conexión con los identificadores originales de instancia y bloque. La prueba MCP cancela la respuesta original, recupera el descriptor y comprueba todos los bytes sin renderizar de nuevo.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

@@ -606,13 +606,16 @@ class ReferenceParameterClient:
         return self._session.allows_timed_audio(instance_id, parameter_id, caller_scope=self._scope)
 
     def retain_timed_audio(self, instance_id, source, result):
-        parameter_id = parse_draft_tool_proposal_request(source)["input"]["parameterId"]
-        if not self._allows_timed_audio(instance_id, parameter_id):
+        fields = parse_draft_tool_proposal_request(source)["input"]
+        if not self._allows_timed_audio(instance_id, fields["parameterId"]):
             return {"status": "denied"}
-        return self._timed_audio.capture(instance_id, parameter_id, result)
+        return self._timed_audio.capture(instance_id, fields["parameterId"], fields["blockId"], result)
 
     def read_timed_audio(self, instance_id, artifact_id, byte_offset, byte_length):
         return self._timed_audio.read(instance_id, artifact_id, byte_offset, byte_length, self._allows_timed_audio)
+
+    def describe_timed_audio(self, instance_id, block_id):
+        return self._timed_audio.describe(instance_id, block_id, self._allows_timed_audio)
 
     def list_instances(self):
         return self._session.list_instances(caller_scope=self._scope)

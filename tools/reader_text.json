@@ -9682,5 +9682,11 @@
     "ja": "PCMが1件の応答に収まらないときは、レンダー結果に audioArtifact が返ります。read-timed-audio または ostf_read_timed_audio でバイト範囲を読み出し、結合後にSHA-256を照合します。サンプルの並び順は audioFormat で確認できます。check_timed_audio_mcp.py を実行すると、別プロセスから1秒分のステレオPCMを取得する試験を再現できます。",
     "es": "Cuando el PCM supera el límite de una respuesta, el render devuelve audioArtifact. El cliente lee rangos con read-timed-audio u ostf_read_timed_audio y comprueba el SHA-256 tras unir los fragmentos. El orden de las muestras figura en audioFormat. Ejecute check_timed_audio_mcp.py para verificar un segundo de PCM estéreo desde otro proceso.",
     "zh": "PCM 无法放入一条响应时，渲染结果返回 audioArtifact。客户端调用 read-timed-audio 或 ostf_read_timed_audio 读取字节范围，拼接后校验 SHA-256。采样顺序见 audioFormat。运行 check_timed_audio_mcp.py，可验证独立进程读取一秒立体声 PCM 的流程。"
+  },
+  "If a completed render reply is lost, call read-timed-audio-result or ostf_read_timed_audio_result with the original instance and block IDs on the same connection. The MCP replay cancels the original reply, recovers the descriptor, and checks every byte without rendering again.": {
+    "en": "If a completed render reply is lost, call read-timed-audio-result or ostf_read_timed_audio_result with the original instance and block IDs on the same connection. The MCP replay cancels the original reply, recovers the descriptor, and checks every byte without rendering again.",
+    "ja": "レンダー完了後に応答を受け取れなかったら、元のインスタンスIDとブロックIDで、同じ接続から read-timed-audio-result または ostf_read_timed_audio_result を呼び出します。MCP試験では元の応答を取り消し、音声IDを照会し直して、再レンダーせずに全バイトを照合します。",
+    "es": "Si se pierde la respuesta de un render completado, llame a read-timed-audio-result u ostf_read_timed_audio_result por la misma conexión con los identificadores originales de instancia y bloque. La prueba MCP cancela la respuesta original, recupera el descriptor y comprueba todos los bytes sin renderizar de nuevo.",
+    "zh": "如果渲染已完成但响应丢失，可在同一连接上使用原始实例 ID 和处理块 ID 调用 read-timed-audio-result 或 ostf_read_timed_audio_result。MCP 测试会取消原始响应，再找回音频描述并核对全部字节，无需再次渲染。"
   }
 }

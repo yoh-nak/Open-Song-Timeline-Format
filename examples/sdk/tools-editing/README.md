@@ -184,6 +184,8 @@ For timed methods, the local pipe descriptor and the MCP tool list expose the sa
 
 When PCM is too large for one reply, the timed renderer returns audioArtifact. The client reads byte ranges with read-timed-audio or ostf_read_timed_audio, then verifies SHA-256 after joining the chunks. The sample layout comes from audioFormat. Run check_timed_audio_mcp.py to verify one second of stereo PCM from a separate process.
 
+If a completed render reply is lost, call read-timed-audio-result or ostf_read_timed_audio_result with the original instance and block IDs on the same connection. The MCP replay cancels the original reply, recovers the descriptor, and checks every byte without rendering again.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 
