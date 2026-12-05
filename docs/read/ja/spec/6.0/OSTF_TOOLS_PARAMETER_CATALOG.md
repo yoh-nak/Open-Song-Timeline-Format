@@ -49,6 +49,8 @@ CLAPの検証用スイッチでは、意味が分かっているネイティブ�
 
 保存先はチャンネルIDとデバイスIDで特定します。フォーマットと製品IDは、取得した状態を読み込める製品かどうかの照合に使います。
 
+別プロセスの保存を読み込むときは、すべてのデバイスの参照と状態を照合してから改訂を発行します。復元に失敗した場合は実機を元に戻し、以前のビューを保持します。 [OSTFP](../../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
+
 <a id="block-scoped-automation-proposal-reference"></a>
 
 ## ブロック単位のオートメーション提案

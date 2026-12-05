@@ -215,6 +215,11 @@ La misma prueba guarda VST3 y luego CLAP en un proyecto. Deshacer la última edi
 
 La misma prueba inserta dos instancias del mismo producto VST3 en una pista. El host usa los ID del canal y del dispositivo para resolver cada estado. Deshacer la segunda edición conserva la primera y la reapertura restaura cada instancia.
 
+<a id="reload-an-external-multi-device-save"></a>
+### Recargar un guardado externo de varios dispositivos
+
+La prueba restaura ambos dispositivos desde un guardado de otro proceso. Si falla el segundo, ambos vuelven al estado anterior y la revisión no cambia. Solo el reintento exitoso publica una nueva revisión.
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## Aplicar y deshacer un interruptor CLAP booleano

@@ -213,6 +213,11 @@ flowchart LR
 
 The verifier also inserts two instances of the same VST3 product on the same track. It addresses each by the channel and device ID. The second edit can be undone to the exact preceding ZIP while the first instance retains its saved value. Both SDKs resolve the two bindings separately. Opening two live instances on one saved device binding is refused before either instance is modified.
 
+<a id="reload-an-external-multi-device-save"></a>
+### Reload an external multi-device save
+
+The same verifier saves a successor OSTFP from a separate Node process. It forces the second device to refuse its state after the first has already restored. The host rolls back both live devices and keeps serving the previous Project Sync view. A successful retry restores both devices and publishes one revision. A fresh edit and Undo preserve the exact externally saved ZIP.
+
 ## Apply and undo a Boolean CLAP switch
 
 Build the Portable DSP CLAP example with `BUILD_TESTING=ON`. Run `python examples/sdk/tools-editing/check_native_switch.py CLAP_HOST SWITCH_MODULE`, using the built `portable_dsp_clap_test` executable and `portable_dsp_switch_clap_fixture.clap` module. The switch fixture has a distinct CLAP ID and saved-state header. It signals a stepped parameter with native values 0 and 1. The catalog exposes a JSON Boolean to the Tool.

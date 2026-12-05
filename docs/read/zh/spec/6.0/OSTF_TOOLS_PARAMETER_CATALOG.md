@@ -49,6 +49,8 @@ CLAP 测试开关明确将已知的原生值 0 和 1 映射到 JSON 布尔值。
 
 保存路径先按通道 ID 和设备 ID 定位状态，再核对格式与产品 ID。相同产品的不同实例可分别保存状态。
 
+重新载入外部保存时，宿主在发布前核对全部绑定并恢复所有设备。恢复失败时回滚设备状态并保留以前的视图。 [OSTFP](../../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
+
 <a id="block-scoped-automation-proposal-reference"></a>
 
 ## 块内自动化提案

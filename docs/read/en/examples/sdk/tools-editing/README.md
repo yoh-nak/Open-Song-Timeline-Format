@@ -211,6 +211,11 @@ The same command saves VST3, then CLAP, in one project. The latest CLAP Undo res
 
 The same test inserts two instances of the same VST3 product on one track. Each instance has its own channel and device binding. Undo of the second edit preserves the first, and both states are restored on reopen.
 
+<a id="reload-an-external-multi-device-save"></a>
+### Reload an external multi-device save
+
+The test restores both devices from a save made by a separate Node process. If the second restore fails, both devices return to their previous state and the view revision stays unchanged. A successful retry publishes one new revision.
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## Apply and undo a Boolean CLAP switch

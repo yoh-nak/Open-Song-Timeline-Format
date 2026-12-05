@@ -24,6 +24,8 @@ The Windows saved-project reference opens one VST3 and one CLAP device on a comm
 
 The shared checkpoint also covers two instances of the same VST3 product on one Production channel. The reference routes by channel and device IDs, rejects aliased bindings, and preserves the other instance through save, Undo and reopen. [Same-product test](../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
 
+The shared session reloads the next external checkpoint into both devices before publishing the new view. The native test forces a failure on the second device, observes rollback with no notice, and retries successfully. [Multi-device reload](../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
+
 Both native gain fixtures restore their own captured state in fresh Windows instances. The reference checks native readback, rendered samples, original bytes and rejection of malformed or foreign state. This test uses separate temporary files. [State recall](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)
 
 The two-format reference authors one OSTFP with both native states. JavaScript and Python reopen its device chains and resolve the declared state bindings before Windows restores fresh instances. Swapped bindings, a missing binding and a modified member are checked before any native restore. [OSTFP state replay](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)

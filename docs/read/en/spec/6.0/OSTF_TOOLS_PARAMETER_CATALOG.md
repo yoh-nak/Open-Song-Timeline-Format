@@ -61,6 +61,8 @@ The shared-checkpoint reference saves each device independently in one project a
 
 Saved routes resolve the channel and device IDs before checking the plug-in format and product ID. Two instances of the same product can have different states.
 
+On external reload the host validates all bindings and restores all devices before publication. A failed restore rolls back live devices and retains the previous view. [OSTFP](../../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
+
 <a id="block-scoped-automation-proposal-reference"></a>
 
 ## Block-scoped automation proposal reference

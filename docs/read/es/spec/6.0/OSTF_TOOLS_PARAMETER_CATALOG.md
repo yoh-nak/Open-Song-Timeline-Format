@@ -49,6 +49,8 @@ La referencia guarda cada dispositivo en el mismo punto de control. Deshacer rec
 
 La ruta guardada identifica primero el canal y el dispositivo. Luego valida el formato y el ID del producto antes de restaurar el estado.
 
+En la recarga externa se validan todos los vínculos y se restauran todos los dispositivos antes de publicar. Si la restauración falla, se revierten los dispositivos y se conserva la vista anterior. [OSTFP](../../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
+
 <a id="block-scoped-automation-proposal-reference"></a>
 
 ## Propuesta de automatización por bloque

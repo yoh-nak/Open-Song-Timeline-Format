@@ -462,8 +462,65 @@ def check_shared_checkpoint(database, devices, initial, *, device_bindings=None)
                 and new_sync.project_revision == 3 and store.read(PROJECT).revision == "6"
                 and store.read(PROJECT).bytes.copy_bytes() == first_saved,
                 "Undo after reopen did not retain the earlier device save")
+        check_shared_reload(database.parent, database, store, devices, bindings, reopened, new_sync, editor, encode, views)
         new_sync.close()
     print(f"One OSTFP retained both {devices[0].format}/{devices[1].format} device bindings, Score and WAV across save, Undo and reopen.")
+
+
+def check_shared_reload(directory, database, store, devices, bindings, session, sync, editor, encode, views):
+    watcher = sync.subscribe("both")
+    before = tuple(native.capture_state() for native in devices)
+    base = store.read(PROJECT)
+    staged = base.bytes
+    targets = []
+    for native, binding, value, new_value, previous in zip(
+            devices, bindings.values(), (50, 25), (62.5, 37.5), before, strict=True):
+        require(native.compare_and_set(1, native.parameter_id, value, new_value)["status"] == "applied",
+                "could not prepare the external state fixture")
+        state = NativeState(native.format, native.plugin_id, native.capture_state())
+        targets.append(state.data)
+        require(native.restore_state(previous), "could not restore pre-reload native state")
+        staged = _stage(replace(base, bytes=staged), state, binding)
+    stale = encode(editor, "channel-b", 50)
+    written = _write_from_node(directory, database, base.revision, staged, f"reload-{database.stem}")
+    require(written["state"] == "saved" and written["revision"] == "7", "external shared save did not commit")
+    require(editor.propose("channel-b", stale, confirmed=True) == {"status": "stale"},
+            "an edit reached an externally changed checkpoint before reload")
+
+    restore_second = devices[1].restore_state
+
+    def refuse_new_state(state):
+        if state == targets[1]:
+            require(devices[0].capture_state() == targets[0], "the first device did not restore before the second")
+            return False
+        return restore_second(state)
+
+    with patch.object(devices[1], "restore_state", side_effect=refuse_new_state):
+        require(session.reconcile_saved_checkpoint() == {"status": "reload-failed"},
+                "a partially failed restore was reported as successful")
+    require(tuple(native.capture_state() for native in devices) == before
+            and store.read(PROJECT).bytes.identify() == staged.identify()
+            and sync.read(watcher.subscription_id, 3) == watcher
+            and session.catalog("channel-a")["projectRevision"] == 3,
+            "partial restore changed live bytes, the authoritative ZIP or the published view")
+
+    require(session.reconcile_saved_checkpoint() == {"status": "reconciled", "revision": 4}
+            and tuple(native.capture_state() for native in devices) == tuple(targets)
+            and sync.notice(watcher.subscription_id, 3) == {
+                "subscriptionId": watcher.subscription_id, "projectRevision": 4,
+            }, "both devices did not restore and publish one revision")
+    expected = views(staged.copy_bytes(), {"channel-a": 62.5, "channel-b": 37.5})["both"]
+    require(sync.read(watcher.subscription_id, 4).view == expected
+            and session.reconcile_saved_checkpoint() == {"status": "unchanged", "revision": 4}
+            and sync.notice(watcher.subscription_id, 4) is None,
+            "repeat reload changed the committed device view")
+    require(editor.propose("channel-b", stale, confirmed=True) == {"status": "stale"}, "old proposal survived reload")
+    fresh = encode(editor, "channel-b", 50)
+    require(editor.propose("channel-b", fresh, confirmed=True) == {"status": "applied", "revision": 5, "value": 50}
+            and editor.undo("channel-b", confirmed=True) == {"status": "applied", "revision": 6, "value": 37.5}
+            and store.read(PROJECT).bytes.identify() == staged.identify(),
+            "fresh edit and Undo did not preserve the external save")
+    print(f"{database.stem}: external reload restored both devices, recovered from a failed second restore, and published once.")
 
 
 def main():

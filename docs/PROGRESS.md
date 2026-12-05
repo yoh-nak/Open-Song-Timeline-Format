@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 別プロセスが保存したOSTFPを複数デバイスに反映する
+
+developの2433eb44から、別のNodeプロセスが保存した次のOSTFPを複数デバイスで再読込できるようにした。実VST3・CLAPと、同じ製品のVST3 2個の両構成で、2つ目の復元を失敗させると1つ目も元に戻り、保存済みZIPと同期改訂が保たれた。再試行で両方の復元に成功したあと、改訂を一度だけ発行した。新しい編集のUndoで別プロセスのZIPを復元した。次は復元中にさらに新しい保存が確定する競合を検証する。正式リリースは保留。 [実機の再現手順](../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
+
 ## 同じVST3製品を2つ挿したときの状態を区別する
 
 developのd01ba45dから、保存先をチャンネルIDとデバイスIDで指定できるようにした。同じ製品を同じProductionチャンネルに2つ開き、片方ずつの保存、2つ目のUndo、再オープンを実機で照合した。両SDKが同じ個別参照を解決し、Undoでは1つ目の保存値と元のZIPを保持した。同じ保存先を2つのインスタンスに割り当てる構成は、状態を復元する前に拒否した。既存のVST3・CLAPの保存とオートメーション試験も通過。次は別プロセスが保存した共通チェックポイントを開いている実機すべてに反映する。正式リリースは保留。 [再現手順](../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)

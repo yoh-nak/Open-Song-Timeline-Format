@@ -9,6 +9,11 @@ from ostf_sdk import ProjectSyncHost, SdkError
 from plugin_parameter_host import ReferencePluginSession
 
 
+def _matches_checkpoint(current, expected):
+    return (current is not None and current.revision == expected.revision
+            and current.bytes.identify() == expected.bytes.identify())
+
+
 def open_saved_plugin_session(project_id, natives, store, capture_views, allows_instance, allows_parameter, *, bindings=None):
     """Open native instances by their channel and device IDs on one durable checkpoint."""
     natives = dict(natives)
@@ -23,8 +28,9 @@ def open_saved_plugin_session(project_id, natives, store, capture_views, allows_
 
     def saved_states(data):
         states = read_bound_states(data, bindings)
-        require(all((states[key].format, states[key].plugin_id) == (native.format, native.plugin_id)
-                    for key, native in natives.items()), "saved device identity differs from the live instance")
+        if any((states[key].format, states[key].plugin_id) != (native.format, native.plugin_id)
+               for key, native in natives.items()):
+            raise ValueError("saved device identity differs from the live instance")
         return states
 
     def project_views(data, _changed=None, value=None, *, active=None):
@@ -45,17 +51,65 @@ def open_saved_plugin_session(project_id, natives, store, capture_views, allows_
         backends = {key: SavedParameterBackend(native, store, sync, partial(project_views, active=key),
                                                storage_revision=int(checkpoint.revision), binding=bindings[key])
                     for key, native in natives.items()}
-        session = ReferencePluginSession(project_id, backends, allows_instance, allows_parameter)
-        current = store.read(PROJECT)
-        require(current is not None and current.revision == checkpoint.revision
-                and current.bytes.identify() == checkpoint.bytes.identify(),
-                "saved multi-device checkpoint changed during open")
+        require(_matches_checkpoint(store.read(PROJECT), checkpoint), "saved multi-device checkpoint changed during open")
     except Exception:
         for native, state in reversed(previous):
             SavedParameterBackend._restore_native(native, state)
         raise
-    # The saved backends publish from the durable transaction using the same sync clock.
+    session = ReferencePluginSession(
+        project_id, backends, allows_instance, allows_parameter,
+        reconcile_checkpoint=partial(_reconcile_devices, store, sync, int(checkpoint.revision) - sync.project_revision,
+                                     natives, backends, saved_states, project_views),
+    )
     return session, sync
+
+
+def _reconcile_devices(store, sync, offset, natives, backends, saved_states, project_views, expected_revision):
+    if any(backend.requires_reopen for backend in backends.values()):
+        return {"status": "reopen-required"}
+    checkpoint = store.read(PROJECT)
+    if checkpoint is None or sync.project_revision != expected_revision:
+        return {"status": "stale"}
+    revision = int(checkpoint.revision) - offset
+    if revision == expected_revision:
+        return {"status": "unchanged", "revision": revision}
+    if revision != expected_revision + 1:
+        return {"status": "reopen-required"}
+
+    archive = checkpoint.bytes.copy_bytes()
+    try:
+        states = saved_states(archive)
+    except (ValueError, SdkError):
+        return {"status": "unsupported"}
+    changed = []
+    status = "stale"
+    try:
+        for key, native in natives.items():
+            before = native.capture_state()
+            if before != states[key].data:
+                changed.append((native, before))
+                SavedParameterBackend._restore_native(native, states[key].data)
+        views = project_views(archive)
+        if _matches_checkpoint(store.read(PROJECT), checkpoint):
+            sync.publish_committed(expected_revision, views)
+            for backend in backends.values():
+                backend._undo = None
+            return {"status": "reconciled", "revision": revision}
+    except (OSError, RuntimeError, SqliteError, SdkError, ValueError):
+        status = "reload-failed"
+
+    rollback_failed = False
+    for native, before in reversed(changed):
+        try:
+            SavedParameterBackend._restore_native(native, before)
+        except (OSError, RuntimeError, SdkError):
+            rollback_failed = True
+    if rollback_failed:
+        for backend in backends.values():
+            backend._reopen_required = True
+        sync.close()
+        return {"status": "reopen-required"}
+    return {"status": status}
 
 
 class SavedParameterBackend:
@@ -93,10 +147,7 @@ class SavedParameterBackend:
         try:
             cls._restore_native(native, state.data)
             sync = ProjectSyncHost(instance_id, project_views(archive, state, cls._native_value(native)))
-            current = store.read(PROJECT)
-            require(current is not None and current.revision == checkpoint.revision
-                    and current.bytes.identify() == checkpoint.bytes.identify(),
-                    "saved parameter checkpoint changed during reopen")
+            require(_matches_checkpoint(store.read(PROJECT), checkpoint), "saved parameter checkpoint changed during reopen")
         except Exception:
             cls._restore_native(native, previous)
             raise
@@ -154,9 +205,7 @@ class SavedParameterBackend:
             self._restore(state.data)
             value = self._native_value(self._native)
             views = self._project_views(archive, state, value)
-            current = self._store.read(PROJECT)
-            if (current is None or current.revision != checkpoint.revision
-                    or current.bytes.identify() != checkpoint.bytes.identify()):
+            if not _matches_checkpoint(self._store.read(PROJECT), checkpoint):
                 self._restore(previous)
                 return {"status": "stale"}
             self._publish(expected_revision + self._revision_offset, views)

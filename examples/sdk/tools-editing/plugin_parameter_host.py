@@ -244,10 +244,11 @@ class ReferenceParameterHost:
 class ReferencePluginSession:
     """Route authorized clients across the loaded instances of an open project."""
 
-    def __init__(self, project_id, backends, allows_instance, allows_parameter):
+    def __init__(self, project_id, backends, allows_instance, allows_parameter, *, reconcile_checkpoint=None):
         self._project_id = project_id
         self._state = _ProjectState()
         self._allows_instance = allows_instance
+        self._reconcile_checkpoint = reconcile_checkpoint
         self._sync = None
         self._published_revision = 1
 
@@ -261,6 +262,18 @@ class ReferencePluginSession:
             {"format": backend.format, "pluginId": backend.plugin_id}, route(instance_id, backend),
         ) for instance_id, backend in backends.items()}
         self._clients = {None: (allows_instance, dict.fromkeys(self._instances), None)}
+
+    def reconcile_saved_checkpoint(self):
+        """Reload an external checkpoint on the trusted host control path."""
+        with self._state.lock:
+            if self._reconcile_checkpoint is None:
+                return {"status": "unsupported"}
+            result = self._reconcile_checkpoint(self._state.revision)
+            if result["status"] == "reconciled":
+                self._state.revision = result["revision"]
+                for _, host in self._instances.values():
+                    host._undo = None
+            return result
 
     def enable_project_sync(self, capture_views):
         """Create the local publication channel before the first project edit."""
