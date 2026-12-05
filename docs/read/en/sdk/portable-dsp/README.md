@@ -2873,7 +2873,14 @@ The same optional build creates `portable_dsp_sine_clap.clap`. The module has on
 
 A MIDI note-on maps key 69 to 440 Hz, with other keys spaced in semitones. Velocity scales amplitude up to 0.25. The newest note replaces the previous note, and only note-off on the matching channel and key releases it. The adapter treats zero-velocity MIDI note-on as note-off. It uses a 1 ms attack and a 10 ms release, both rounded up to whole frames.
 
-The host exposes one automatable `Output Gain` with ID 0 and a linear range of 0 to 1. The default 1 preserves the velocity-scaled source level. A global value event applies at its sample offset to both channels. The last event at an equal offset wins. Blocks support up to 256 distinct gain offsets. `flush` sets the value for the next block when the host delivers changes outside processing. This preview has no state stream for preset recall.
+The host exposes one automatable `Output Gain` with ID 0 and a linear range of 0 to 1. The default 1 preserves the velocity-scaled source level. A global value event applies at its sample offset to both channels. The last event at an equal offset wins. Blocks support up to 256 distinct gain offsets. `flush` sets the value for the next block when the host delivers changes outside processing. The CLAP state stream stores the current output gain. A new instance can load it before activation. MIDI notes, oscillator phase and envelopes are transient. A successful load requests a host parameter rescan, and audio already in flight cannot replace the restored gain.
+
+```text
+0..3   PDSS
+4      1
+5..7   00 00 00
+8..11  Output Gain · Float32 LE
+```
 
 The preview supports 1 Hz–768 kHz and processes up to 256 MIDI 1.0 note messages per block. At lower rates, a note whose frequency reaches Nyquist is skipped to avoid aliasing. The test host verifies the precise timing and stereo output at 48 kHz and checks note filtering at 8 kHz. A production DAW and real-time performance are pending. [Sine CLAP source](../../../../../sdk/portable-dsp/examples/clap/sine_plugin.cpp)
 

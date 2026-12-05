@@ -3,8 +3,9 @@
 #include <portable_dsp/gain.hpp>
 #include <portable_dsp/sine_voice.hpp>
 
+#include "clap_gain_state.hpp"
+
 #include <array>
-#include <atomic>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -15,7 +16,7 @@ namespace {
 
 constexpr clap_id output_gain_id = 0;
 constexpr float default_output_gain = 1;
-static_assert(std::atomic<float>::is_always_lock_free, "Expected lock-free gain storage");
+using portable_dsp_clap::GainParameter;
 constexpr const char* features[]{CLAP_PLUGIN_FEATURE_INSTRUMENT, CLAP_PLUGIN_FEATURE_SYNTHESIZER,
                                  CLAP_PLUGIN_FEATURE_STEREO, nullptr};
 constexpr clap_plugin_descriptor_t descriptor{
@@ -26,10 +27,12 @@ constexpr clap_plugin_descriptor_t descriptor{
 
 struct SinePlugin {
     clap_plugin_t api{};
+    const clap_host_t* host{};
+    const clap_host_params_t* host_params{};
     portable_dsp::SineVoice voice;
     std::array<portable_dsp::SineVoiceEvent, 256> events{};
     std::array<portable_dsp::GainRampEvent, 256> gain_events{};
-    std::atomic<float> output_gain{default_output_gain};
+    GainParameter output_gain{default_output_gain};
     std::array<double, 128> frequencies{};
     double nyquist{};
     uint32_t min_frames{};
@@ -40,7 +43,13 @@ SinePlugin& instance(const clap_plugin_t* plugin) noexcept {
     return *static_cast<SinePlugin*>(plugin->plugin_data);
 }
 
-bool CLAP_ABI init(const clap_plugin_t*) noexcept { return true; }
+bool CLAP_ABI init(const clap_plugin_t* plugin) noexcept {
+    auto& self = instance(plugin);
+    if (self.host->get_extension) {
+        self.host_params = static_cast<const clap_host_params_t*>(self.host->get_extension(self.host, CLAP_EXT_PARAMS));
+    }
+    return true;
+}
 void CLAP_ABI destroy(const clap_plugin_t* plugin) noexcept { delete &instance(plugin); }
 
 bool CLAP_ABI activate(const clap_plugin_t* plugin, double rate, uint32_t min_frames, uint32_t max_frames) noexcept {
@@ -139,6 +148,7 @@ clap_process_status CLAP_ABI process(const clap_plugin_t* plugin, const clap_pro
         return CLAP_PROCESS_ERROR;
     }
     auto& audio = block->audio_outputs[0];
+    const auto before = self.output_gain.snapshot();
     std::size_t count = 0;
     std::size_t gain_count = 0;
     if (audio.channel_count != 2 || !audio.data32 ||
@@ -146,7 +156,7 @@ clap_process_status CLAP_ABI process(const clap_plugin_t* plugin, const clap_pro
         !self.voice.process_planar(audio.data32, block->frames_count, 2, self.events.data(), count)) {
         return CLAP_PROCESS_ERROR;
     }
-    const auto current_gain = self.output_gain.load(std::memory_order_relaxed);
+    const auto current_gain = GainParameter::value(before);
     if (current_gain != default_output_gain || gain_count) {
         portable_dsp::GainSmoother gain;
         if (!gain.reset(current_gain) ||
@@ -154,7 +164,7 @@ clap_process_status CLAP_ABI process(const clap_plugin_t* plugin, const clap_pro
             return CLAP_PROCESS_ERROR;
         }
     }
-    if (gain_count) self.output_gain.store(self.gain_events[gain_count - 1].linear_gain, std::memory_order_relaxed);
+    if (gain_count) self.output_gain.apply_automation(before, self.gain_events[gain_count - 1].linear_gain);
     audio.constant_mask = 0;
     return CLAP_PROCESS_CONTINUE;
 }
@@ -198,7 +208,7 @@ bool CLAP_ABI parameter_info(const clap_plugin_t*, uint32_t index, clap_param_in
 }
 bool CLAP_ABI get_value(const clap_plugin_t* plugin, clap_id id, double* value) noexcept {
     if (id != output_gain_id || !value) return false;
-    *value = instance(plugin).output_gain.load(std::memory_order_relaxed);
+    *value = GainParameter::value(instance(plugin).output_gain.snapshot());
     return true;
 }
 bool CLAP_ABI value_to_text(const clap_plugin_t*, clap_id id, double value, char* text, uint32_t size) noexcept {
@@ -218,22 +228,42 @@ void CLAP_ABI flush(const clap_plugin_t* plugin, const clap_input_events_t* inpu
                     const clap_output_events_t*) noexcept {
     if (!input || !input->size || !input->get) return;
     auto& gain = instance(plugin).output_gain;
-    auto value = gain.load(std::memory_order_relaxed);
+    const auto before = gain.snapshot();
+    auto value = GainParameter::value(before);
     const auto count = input->size(input);
     for (uint32_t i = 0; i < count; ++i) {
         const auto* header = input->get(input, i);
         const auto* event = header ? output_gain_event(*header) : nullptr;
         if (event && valid_gain(event->value)) value = static_cast<float>(event->value);
     }
-    gain.store(value, std::memory_order_relaxed);
+    gain.apply_automation(before, value);
 }
 constexpr clap_plugin_params_t params{parameter_count, parameter_info, get_value, value_to_text, text_to_value, flush};
+
+constexpr portable_dsp_clap::GainStateHeader state_header{'P', 'D', 'S', 'S', 1, 0, 0, 0};
+
+bool CLAP_ABI save_state(const clap_plugin_t* plugin, const clap_ostream_t* stream) noexcept {
+    const auto gain = GainParameter::value(instance(plugin).output_gain.snapshot());
+    return portable_dsp_clap::write_gain_state(stream, state_header, gain);
+}
+bool CLAP_ABI load_state(const clap_plugin_t* plugin, const clap_istream_t* stream) noexcept {
+    float gain = 0;
+    if (!portable_dsp_clap::read_gain_state(stream, state_header, gain) || !valid_gain(gain)) return false;
+    auto& self = instance(plugin);
+    self.output_gain.recall(gain);
+    if (self.host_params && self.host_params->rescan) {
+        self.host_params->rescan(self.host, CLAP_PARAM_RESCAN_VALUES);
+    }
+    return true;
+}
+constexpr clap_plugin_state_t state{save_state, load_state};
 
 const void* CLAP_ABI extension(const clap_plugin_t*, const char* id) noexcept {
     if (!id) return nullptr;
     if (std::strcmp(id, CLAP_EXT_AUDIO_PORTS) == 0) return &audio_ports;
     if (std::strcmp(id, CLAP_EXT_NOTE_PORTS) == 0) return &note_ports;
     if (std::strcmp(id, CLAP_EXT_PARAMS) == 0) return &params;
+    if (std::strcmp(id, CLAP_EXT_STATE) == 0) return &state;
     return nullptr;
 }
 void CLAP_ABI on_main_thread(const clap_plugin_t*) noexcept {}
@@ -246,6 +276,7 @@ const clap_plugin_t* CLAP_ABI create(const clap_plugin_factory_t*, const clap_ho
     if (!host || !id || !clap_version_is_compatible(host->clap_version) || std::strcmp(id, descriptor.id) != 0) return nullptr;
     auto* self = new (std::nothrow) SinePlugin;
     if (!self) return nullptr;
+    self->host = host;
     self->api = {&descriptor, self, init, destroy, activate, deactivate, start_processing, stop_processing,
                  reset, process, extension, on_main_thread};
     return &self->api;

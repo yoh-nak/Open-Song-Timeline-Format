@@ -2,8 +2,8 @@
 #include <clap/clap.h>
 #include <portable_dsp/gain.hpp>
 
-#include <array>
-#include <atomic>
+#include "clap_gain_state.hpp"
+
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -16,34 +16,18 @@ namespace {
 
 constexpr clap_id gain_id = 0;
 constexpr double max_gain = 2.0;
+using portable_dsp_clap::GainParameter;
 constexpr const char* features[]{CLAP_PLUGIN_FEATURE_AUDIO_EFFECT, CLAP_PLUGIN_FEATURE_STEREO, nullptr};
 constexpr clap_plugin_descriptor_t descriptor{
     CLAP_VERSION, "org.ostf.portable-dsp.gain-preview", "Portable DSP Gain Preview", "OSTF contributors",
     "https://github.com/yoh-nak/Open-Song-Timeline-Format", "", "", "0.1.0-dev", "Stereo gain", features,
 };
 
-static_assert(sizeof(float) == sizeof(uint32_t) && std::numeric_limits<float>::is_iec559,
-              "The gain state format requires IEEE binary32");
-
-uint32_t gain_bits(float gain) noexcept {
-    uint32_t bits;
-    std::memcpy(&bits, &gain, sizeof(bits));
-    return bits;
-}
-
-float gain_value(uint32_t bits) noexcept {
-    float value;
-    std::memcpy(&value, &bits, sizeof(value));
-    return value;
-}
-
 struct GainPlugin {
     clap_plugin_t api{};
     const clap_host_t* host{};
     const clap_host_params_t* host_params{};
-    // High bits change on host recall so an in-flight block cannot overwrite it.
-    static_assert(std::atomic<uint64_t>::is_always_lock_free, "Expected lock-free parameter storage");
-    std::atomic<uint64_t> gain{gain_bits(1.0f)};
+    GainParameter gain{1};
     std::vector<portable_dsp::GainRampEvent> scratch;
     uint32_t min_frames{};
 };
@@ -65,12 +49,6 @@ const clap_event_param_value_t* gain_event(const clap_event_header_t* header) no
         return nullptr;
     }
     return value;
-}
-
-void commit_automation(GainPlugin& self, uint64_t before, float value) noexcept {
-    constexpr auto epoch_mask = uint64_t{0xffffffff} << 32;
-    const auto after = (before & epoch_mask) | gain_bits(value);
-    self.gain.compare_exchange_strong(before, after, std::memory_order_relaxed);
 }
 
 bool CLAP_ABI init(const clap_plugin_t* plugin) noexcept {
@@ -119,7 +97,7 @@ clap_process_status CLAP_ABI process(const clap_plugin_t* plugin, const clap_pro
     if (input.channel_count != 2 || output.channel_count != 2 || !input.data32 || !output.data32) {
         return CLAP_PROCESS_ERROR;
     }
-    const auto before = self.gain.load(std::memory_order_relaxed);
+    const auto before = self.gain.snapshot();
     std::size_t count = 0;
     if (const auto* events = block->in_events) {
         const auto size = events->size(events);
@@ -139,11 +117,11 @@ clap_process_status CLAP_ABI process(const clap_plugin_t* plugin, const clap_pro
         }
     }
     portable_dsp::GainSmoother processor;
-    processor.reset(gain_value(static_cast<uint32_t>(before)));
+    processor.reset(GainParameter::value(before));
     if (!processor.process_planar(input.data32, output.data32, block->frames_count, 2, self.scratch.data(), count)) {
         return CLAP_PROCESS_ERROR;
     }
-    if (count) commit_automation(self, before, self.scratch[count - 1].linear_gain);
+    if (count) self.gain.apply_automation(before, self.scratch[count - 1].linear_gain);
     output.constant_mask = 0;
     return CLAP_PROCESS_CONTINUE;
 }
@@ -175,7 +153,7 @@ bool CLAP_ABI parameter_info(const clap_plugin_t*, uint32_t index, clap_param_in
 }
 bool CLAP_ABI get_value(const clap_plugin_t* plugin, clap_id id, double* value) noexcept {
     if (id != gain_id || !value) return false;
-    *value = gain_value(static_cast<uint32_t>(instance(plugin).gain.load(std::memory_order_relaxed)));
+    *value = GainParameter::value(instance(plugin).gain.snapshot());
     return true;
 }
 bool CLAP_ABI value_to_text(const clap_plugin_t*, clap_id id, double value, char* text, uint32_t size) noexcept {
@@ -195,7 +173,7 @@ void CLAP_ABI flush(const clap_plugin_t* plugin, const clap_input_events_t* even
                     const clap_output_events_t*) noexcept {
     if (!events) return;
     auto& self = instance(plugin);
-    const auto before = self.gain.load(std::memory_order_relaxed);
+    const auto before = self.gain.snapshot();
     bool changed = false;
     float next_gain = 0;
     const auto size = events->size(events);
@@ -206,48 +184,21 @@ void CLAP_ABI flush(const clap_plugin_t* plugin, const clap_input_events_t* even
             next_gain = static_cast<float>(value->value);
         }
     }
-    if (changed) commit_automation(self, before, next_gain);
+    if (changed) self.gain.apply_automation(before, next_gain);
 }
 constexpr clap_plugin_params_t params{parameter_count, parameter_info, get_value, value_to_text, text_to_value, flush};
 
-constexpr std::array<unsigned char, 8> state_header{'P', 'D', 'S', 'G', 1, 0, 0, 0};
+constexpr portable_dsp_clap::GainStateHeader state_header{'P', 'D', 'S', 'G', 1, 0, 0, 0};
 
 bool CLAP_ABI save_state(const clap_plugin_t* plugin, const clap_ostream_t* stream) noexcept {
-    if (!stream || !stream->write) return false;
-    std::array<unsigned char, 12> record{};
-    for (std::size_t i = 0; i < state_header.size(); ++i) record[i] = state_header[i];
-    const auto bits = static_cast<uint32_t>(instance(plugin).gain.load(std::memory_order_relaxed));
-    for (std::size_t i = 0; i < 4; ++i) record[8 + i] = static_cast<unsigned char>(bits >> (i * 8));
-    for (std::size_t offset = 0; offset < record.size();) {
-        const auto requested = record.size() - offset;
-        const auto written = stream->write(stream, record.data() + offset, requested);
-        if (written <= 0 || static_cast<uint64_t>(written) > requested) return false;
-        offset += static_cast<std::size_t>(written);
-    }
-    return true;
+    return portable_dsp_clap::write_gain_state(stream, state_header, GainParameter::value(instance(plugin).gain.snapshot()));
 }
 
 bool CLAP_ABI load_state(const clap_plugin_t* plugin, const clap_istream_t* stream) noexcept {
-    if (!stream || !stream->read) return false;
-    std::array<unsigned char, 12> record{};
-    for (std::size_t offset = 0; offset < record.size();) {
-        const auto requested = record.size() - offset;
-        const auto read = stream->read(stream, record.data() + offset, requested);
-        if (read <= 0 || static_cast<uint64_t>(read) > requested) return false;
-        offset += static_cast<std::size_t>(read);
-    }
-    if (std::memcmp(record.data(), state_header.data(), state_header.size()) != 0) return false;
-    unsigned char trailing{};
-    if (stream->read(stream, &trailing, 1) != 0) return false;
-
-    uint32_t bits = 0;
-    for (std::size_t i = 0; i < 4; ++i) bits |= static_cast<uint32_t>(record[8 + i]) << (i * 8);
-    if (!valid_gain(gain_value(bits))) return false;
-
+    float gain = 0;
+    if (!portable_dsp_clap::read_gain_state(stream, state_header, gain) || !valid_gain(gain)) return false;
     auto& self = instance(plugin);
-    auto before = self.gain.load(std::memory_order_relaxed);
-    while (!self.gain.compare_exchange_weak(before, (((before >> 32) + 1) << 32) | bits,
-                                             std::memory_order_relaxed)) {}
+    self.gain.recall(gain);
     if (self.host_params && self.host_params->rescan) {
         self.host_params->rescan(self.host, CLAP_PARAM_RESCAN_VALUES);
     }

@@ -110,7 +110,7 @@ The standalone MCP client can hand the rendered basename to an independent WAV i
 
 The optional independent CLAP sine module accepts MIDI 1.0 Note On and Note Off and uses the planar Portable DSP output. The Windows host and independent validator checked sample-rate handling, MIDI event timing and stereo rendering. Production DAW integration remains unverified. [CLAP sine instrument](../sdk/portable-dsp/README.md#clap-sine-instrument)
 
-The instrument exposes a global linear output gain. The host can automate at sample offsets or set the next block's value through parameter flush. Windows verified the gain on both channels, same-offset ordering and state preservation after rejected input. Preset state and production-host integration remain open.
+The instrument exposes a global linear output gain. The host can automate at sample offsets or set the next block's value through parameter flush. Windows verified gain ordering and a separate CLAP state record, including short reads/writes, fresh instance recall, rejection of malformed input and recall during audio automation. Production-host integration remains open.
 
 ## AI connection for OSTF clients
 

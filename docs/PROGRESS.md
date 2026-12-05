@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAP音源の出力ゲインを保存・復元する
+
+developの954ab220から、独立CLAP音源が出力ゲインを12バイトの状態ストリームに保存し、別インスタンスに復元できるようにした。短い読み書き、途中で切れた入力、別モジュールの識別、値の異常と余分な末尾を照合。処理中のオートメーションが復元値を上書きしないことと、再度発音したA4に復元値が反映されることを確認した。既存ゲインエフェクトの状態バイトも元どおり一致。WindowsのCLAP CTestは6件通過。独立Validatorは33件通過、11件スキップ、失敗・警告0件だった。実DAWへの保存は未検証。正式リリースは保留。 [4言語の状態形式](read/ja/sdk/portable-dsp/README.md#clap-sine-instrument)
+
+次はMusic Generation Engineに戻り、外部Harmony Providerの同じJSONをPythonホストからも利用する範囲と検証条件を確認する。
+
 ## CLAP音源にホストから操作できる出力ゲインを追加する
 
 developのc5c8297aから、独立CLAP音源に0〜1の `Output Gain` を公開した。MIDI発音とゲイン変更を同じブロックに送り、左右同じ位置で値が変わること、同位置の最後の値が有効なこと、処理外の値更新、範囲外イベントの拒否、ミュート解除後の位相を動的ホストで確認した。WindowsのCLAP CTestは6件通過。clap-validator 0.4.1では28件通過、16件スキップ、失敗・警告は0件だった。実DAWとプリセット保存は未検証。正式リリースは保留。 [音源と出力ゲイン](read/ja/sdk/portable-dsp/README.md#clap-sine-instrument)

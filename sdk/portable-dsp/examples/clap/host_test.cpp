@@ -158,7 +158,7 @@ const clap_event_header_t* CLAP_ABI pending_event(const clap_input_events_t* eve
 }
 
 bool check_recall_during_automation(const clap_plugin_t* plugin, const clap_plugin_state_t& state,
-                                    const clap_plugin_params_t& params, StateStream saved) {
+                                    const clap_plugin_params_t& params, StateStream saved, bool instrument) {
     if (!plugin->activate(plugin, 48000, 1, 4)) return false;
     std::promise<void> resume;
     PausedAutomation automation;
@@ -170,8 +170,12 @@ bool check_recall_during_automation(const clap_plugin_t* plugin, const clap_plug
     clap_audio_buffer_t stereo{channels, nullptr, 2, 0, 0};
     clap_process_t block{};
     block.frames_count = 1;
-    block.audio_inputs = block.audio_outputs = &stereo;
-    block.audio_inputs_count = block.audio_outputs_count = 1;
+    block.audio_outputs = &stereo;
+    block.audio_outputs_count = 1;
+    if (!instrument) {
+        block.audio_inputs = &stereo;
+        block.audio_inputs_count = 1;
+    }
     block.in_events = &changes;
     std::promise<bool> started;
     auto processing_started = started.get_future();
@@ -194,16 +198,18 @@ bool check_recall_during_automation(const clap_plugin_t* plugin, const clap_plug
     const bool rendered = audio.get();
     plugin->deactivate(plugin);
     double current = -1;
-    return loaded && rendered && left == 0 && right == 0 &&
-        params.get_value(plugin, 0, &current) && current == .5 && check_loaded_audio(plugin);
+    return loaded && rendered && left == 0 && right == 0 && params.get_value(plugin, 0, &current) && current == .5;
 }
 
-bool check_state(const clap_plugin_factory_t& factory, const clap_host_t& host, const clap_plugin_t* original) {
+bool check_state(const clap_plugin_factory_t& factory, const clap_host_t& host, const clap_plugin_t* original,
+                 bool instrument, bool (*check_restored)(const clap_plugin_t*)) {
     const auto* state = static_cast<const clap_plugin_state_t*>(original->get_extension(original, CLAP_EXT_STATE));
     if (!state) return false;
     StateStream saved;
     const clap_ostream_t output{&saved, write_state};
-    constexpr std::array<unsigned char, 12> expected{'P','D','S','G', 1,0,0,0, 0,0,0,0x3f};
+    const std::array<unsigned char, 12> expected{
+        'P', 'D', 'S', static_cast<unsigned char>(instrument ? 'S' : 'G'), 1, 0, 0, 0, 0, 0, 0, 0x3f,
+    };
     if (!state->save(original, &output) || saved.size != expected.size() ||
         !std::equal(expected.begin(), expected.end(), saved.bytes.begin())) {
         return false;
@@ -228,22 +234,24 @@ bool check_state(const clap_plugin_factory_t& factory, const clap_host_t& host, 
     }
 
     auto bad_version = saved, bad_gain = saved, short_record = saved, trailing = saved, broken_read = saved;
+    auto wrong_module = saved;
+    wrong_module.bytes[3] = instrument ? 'G' : 'S';
     bad_version.bytes[4] = 2;
     bad_gain.bytes[10] = 0x80;
     bad_gain.bytes[11] = 0x7f; // Positive infinity.
     --short_record.size;
     ++trailing.size;
     broken_read.fail_at = 4;
-    for (auto bad : {bad_version, bad_gain, short_record, trailing, broken_read}) {
+    for (auto bad : {bad_version, bad_gain, short_record, trailing, broken_read, wrong_module}) {
         bad.offset = 0;
         const clap_istream_t malformed{&bad, read_state};
         if (restored_state->load(restored.get(), &malformed) || !params->get_value(restored.get(), 0, &gain) || gain != .5) {
             return false;
         }
     }
-    return *static_cast<unsigned*>(host.host_data) == 1 && check_loaded_audio(restored.get()) &&
-        check_recall_during_automation(restored.get(), *restored_state, *params, saved) &&
-        *static_cast<unsigned*>(host.host_data) == 2;
+    return *static_cast<unsigned*>(host.host_data) == 1 && check_restored(restored.get()) &&
+        check_recall_during_automation(restored.get(), *restored_state, *params, saved, instrument) &&
+        *static_cast<unsigned*>(host.host_data) == 2 && check_restored(restored.get());
 }
 
 bool test_plugin(const clap_plugin_entry_t& entry) {
@@ -264,7 +272,7 @@ bool test_plugin(const clap_plugin_entry_t& entry) {
         }
         plugin->deactivate(plugin);
     }
-    if (passed) passed = check_state(*factory, host, plugin);
+    if (passed) passed = check_state(*factory, host, plugin, false, check_loaded_audio);
     plugin->destroy(plugin);
     return passed;
 }
@@ -499,12 +507,38 @@ bool check_sine_output_gain(const clap_plugin_t* plugin) {
         std::abs(left[0] - .25 * std::sin(phase_step * 16) * 17 / 48) < 1e-6;
 }
 
+bool check_recalled_sine(const clap_plugin_t* plugin) {
+    if (!plugin->activate(plugin, 48000, 1, 64)) return false;
+    bool passed = false;
+    if (plugin->start_processing(plugin)) {
+        const auto on = midi_event(0, 0x90, 69, 127);
+        MidiEvents note{&on, 1};
+        const clap_input_events_t input{&note, midi_event_count, midi_event_at};
+        std::array<float, 64> left{}, right{};
+        float* channels[]{left.data(), right.data()};
+        clap_audio_buffer_t stereo{channels, nullptr, 2, 0, 0};
+        clap_process_t block{};
+        block.frames_count = static_cast<uint32_t>(left.size());
+        block.audio_outputs = &stereo;
+        block.audio_outputs_count = 1;
+        passed = plugin->process(plugin, &block) == CLAP_PROCESS_CONTINUE && left == std::array<float, 64>{};
+        block.in_events = &input;
+        constexpr double phase = 6.2831853071795864769 * 440.0 * 55 / 48000.0;
+        passed = passed && plugin->process(plugin, &block) == CLAP_PROCESS_CONTINUE && left == right &&
+            std::abs(left[55] - .125 * std::sin(phase)) < 1e-6;
+        plugin->stop_processing(plugin);
+    }
+    plugin->deactivate(plugin);
+    return passed;
+}
+
 bool test_sine_plugin(const clap_plugin_entry_t& entry) {
     const auto* factory = static_cast<const clap_plugin_factory_t*>(entry.get_factory(CLAP_PLUGIN_FACTORY_ID));
     if (!factory || factory->get_plugin_count(factory) != 1) return false;
     const auto* descriptor = factory->get_plugin_descriptor(factory, 0);
-    const clap_host_t host{CLAP_VERSION, nullptr, "Portable DSP instrument test", "OSTF contributors", "", "0.1",
-                           nullptr, host_request, host_request, host_request};
+    unsigned notices = 0;
+    const clap_host_t host{CLAP_VERSION, &notices, "Portable DSP instrument test", "OSTF contributors", "", "0.1",
+                           host_extension, host_request, host_request, host_request};
     const auto destroy = [](const clap_plugin_t* p) { p->destroy(p); };
     const std::unique_ptr<const clap_plugin_t, decltype(destroy)> plugin(
         descriptor ? factory->create_plugin(factory, &host, descriptor->id) : nullptr, destroy);
@@ -528,7 +562,12 @@ bool test_sine_plugin(const clap_plugin_entry_t& entry) {
         plugin->deactivate(plugin.get());
         if (!passed) return false;
     }
-    return true;
+    const auto* params = static_cast<const clap_plugin_params_t*>(plugin->get_extension(plugin.get(), CLAP_EXT_PARAMS));
+    if (!params) return false;
+    EventList changes{event(0, 0), event(0, 1), event(0, .5)};
+    const clap_input_events_t flush_input{&changes, event_count, get_event};
+    params->flush(plugin.get(), &flush_input, nullptr);
+    return check_state(*factory, host, plugin.get(), true, check_recalled_sine);
 }
 
 }  // namespace
