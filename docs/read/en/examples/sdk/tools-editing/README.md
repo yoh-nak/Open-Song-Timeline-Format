@@ -213,6 +213,15 @@ The shared test compares 24 automation decisions. The host specifies a four-fram
 
 [Draft contract](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#block-scoped-automation-proposal-reference)
 
+The native CLAP replay sets gain to 50% at frame 1 and 25% at frame 3. It verifies both channels, a one-use block ID, current authorization and stale native gain.
+
+`python examples/sdk/tools-editing/check_native_automation.py CLAP_HOST GAIN_MODULE`
+
+| Frame | 0 | 1 | 2 | 3 |
+|---|---:|---:|---:|---:|
+| L | 1 | 0.5 | 0.5 | 0.25 |
+| R | −1 | −0.5 | −0.5 | −0.25 |
+
 <a id="compare-score-edits"></a>
 ## Compare score edits
 

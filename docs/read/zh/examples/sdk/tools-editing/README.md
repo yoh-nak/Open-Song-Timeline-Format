@@ -221,6 +221,15 @@ flowchart LR
 
 [草案](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#block-scoped-automation-proposal-reference)
 
+CLAP 原生测试在第 1 帧将增益设为 50%，在第 3 帧设为 25%。测试核对两个声道，并检查块 ID 的单次使用、当前授权和过期的原生增益。
+
+`python examples/sdk/tools-editing/check_native_automation.py CLAP_HOST GAIN_MODULE`
+
+| Frame | 0 | 1 | 2 | 3 |
+|---|---:|---:|---:|---:|
+| L | 1 | 0.5 | 0.5 | 0.25 |
+| R | −1 | −0.5 | −0.5 | −0.25 |
+
 <a id="compare-score-edits"></a>
 ## 比较乐曲数据的编辑
 

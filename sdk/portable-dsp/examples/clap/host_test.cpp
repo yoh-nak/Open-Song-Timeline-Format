@@ -263,7 +263,61 @@ bool check_state(const clap_plugin_factory_t& factory, const clap_host_t& host, 
         *static_cast<unsigned*>(host.host_data) == 2 && check_restored(restored.get());
 }
 
-enum class GainSession { off, gain, signal_switch, level_choice };
+enum class GainSession { off, gain, signal_switch, level_choice, automation };
+
+bool check_automation_block(const clap_plugin_t* plugin, const clap_plugin_params_t& params) {
+    clap_param_info_t info{};
+    double before{}, current{};
+    unsigned count{};
+    if (std::strcmp(plugin->desc->id, "org.ostf.portable-dsp.gain-preview") != 0 ||
+        !params.get_info(plugin, 0, &info) || !(info.flags & CLAP_PARAM_IS_AUTOMATABLE) ||
+        !(std::cin >> before >> count) || !count || count > 4 ||
+        !params.get_value(plugin, info.id, &current) || current * 100 != before) return false;
+    std::vector<clap_event_param_value_t> plan;
+    for (unsigned index = 0; index < count; ++index) {
+        uint32_t offset{};
+        double percent{};
+        if (!(std::cin >> offset >> percent) || offset >= 4 || (index && offset <= plan.back().header.time) ||
+            !std::isfinite(percent) || percent < 0 || percent > 100) return false;
+        const auto ratio = static_cast<float>(percent / 100);
+        if (static_cast<double>(ratio) * 100 != percent) return false;
+        auto change = event(offset, ratio);
+        change.param_id = info.id;
+        change.cookie = info.cookie;
+        plan.push_back(change);
+    }
+    std::string extra;
+    if (std::cin >> extra) return false;
+    const clap_input_events_t events{
+        &plan,
+        [](const clap_input_events_t* list) -> uint32_t {
+            return static_cast<uint32_t>(static_cast<const std::vector<clap_event_param_value_t>*>(list->ctx)->size());
+        },
+        [](const clap_input_events_t* list, uint32_t index) -> const clap_event_header_t* {
+            const auto& points = *static_cast<const std::vector<clap_event_param_value_t>*>(list->ctx);
+            return index < points.size() ? &points[index].header : nullptr;
+        },
+    };
+    std::array<float, 4> left{1, 1, 1, 1}, right{-1, -1, -1, -1};
+    std::array<float, 4> out_left{}, out_right{};
+    float* inputs[]{left.data(), right.data()};
+    float* outputs[]{out_left.data(), out_right.data()};
+    const clap_audio_buffer_t input{inputs, nullptr, 2, 0, 3};
+    clap_audio_buffer_t output{outputs, nullptr, 2, 0, 0};
+    clap_process_t block{};
+    block.frames_count = 4;
+    block.audio_inputs_count = block.audio_outputs_count = 1;
+    block.audio_inputs = &input;
+    block.audio_outputs = &output;
+    block.in_events = &events;
+    if (plugin->process(plugin, &block) != CLAP_PROCESS_CONTINUE ||
+        !params.get_value(plugin, info.id, &current) || current != plan.back().value) return false;
+    std::cout << std::setprecision(std::numeric_limits<double>::max_digits10);
+    for (const auto sample : out_left) std::cout << sample << ' ';
+    for (const auto sample : out_right) std::cout << sample << ' ';
+    std::cout << current * 100 << '\n';
+    return true;
+}
 
 bool check_gain_session(const clap_plugin_t* plugin, const clap_plugin_params_t& params, GainSession mode) {
     const bool signal_switch = mode == GainSession::signal_switch;
@@ -373,8 +427,11 @@ bool test_plugin(const clap_plugin_entry_t& entry, GainSession session) {
     if (plugin->init(plugin) && plugin->activate(plugin, 48000, 1, 4)) {
         if (plugin->start_processing(plugin)) {
             const auto* params = static_cast<const clap_plugin_params_t*>(plugin->get_extension(plugin, CLAP_EXT_PARAMS));
-            passed = params && (session != GainSession::off ? check_gain_session(plugin, *params, session)
-                                                           : check_audio(plugin, *params));
+            if (params) {
+                if (session == GainSession::automation) passed = check_automation_block(plugin, *params);
+                else if (session != GainSession::off) passed = check_gain_session(plugin, *params, session);
+                else passed = check_audio(plugin, *params);
+            }
             plugin->stop_processing(plugin);
         }
         plugin->deactivate(plugin);
@@ -935,7 +992,9 @@ bool benchmark_sine_pool(const clap_plugin_entry_t& entry, bool with_bends) {
 int main(int argc, char** argv) {
     const bool signal_switch = argc == 3 && std::strcmp(argv[2], "--switch-session") == 0;
     const bool level_choice = argc == 3 && std::strcmp(argv[2], "--choice-session") == 0;
+    const bool automation = argc == 3 && std::strcmp(argv[2], "--automation-session") == 0;
     const auto session = signal_switch ? GainSession::signal_switch : level_choice ? GainSession::level_choice :
+        automation ? GainSession::automation :
         argc == 3 && std::strcmp(argv[2], "--parameter-session") == 0 ? GainSession::gain : GainSession::off;
     const bool limiter = argc == 3 && std::strcmp(argv[2], "--limiter") == 0;
     const bool sine = argc == 3 && std::strcmp(argv[2], "--sine") == 0;

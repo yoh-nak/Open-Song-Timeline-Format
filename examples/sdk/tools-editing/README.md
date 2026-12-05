@@ -187,6 +187,15 @@ The same reference test, `python examples/sdk/tools-editing/test_typed_parameter
 
 The references reject frame 4, duplicated or out-of-order offsets, values outside the parameter domain and an expired block ID. This test verifies the proposal gate. [Draft contract](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#block-scoped-automation-proposal-reference)
 
+The native replay uses the same gate with a CLAP gain fixture. Run `python examples/sdk/tools-editing/check_native_automation.py CLAP_HOST GAIN_MODULE` with the built `portable_dsp_clap_test` executable and `portable_dsp_gain_clap.clap` module. Its confirmed proposal starts at 100%, sets 50% at frame 1 and sets 25% at frame 3. The probe checks the gain at handoff, queues two native events, and returns all four samples per channel.
+
+| Sample frame | 0 | 1 | 2 | 3 |
+|---|---:|---:|---:|---:|
+| Left output | 1 | 0.5 | 0.5 | 0.25 |
+| Right output | −1 | −0.5 | −0.5 | −0.25 |
+
+The replay also checks that preview, a revoked grant and reusing the consumed block ID cause zero additional renders. The native probe refuses a stale expected gain.
+
 ## Compare score edits
 
 The JavaScript and Python samples run the same test tool. Each host builds its own request from the same score and selection, validates the reply with its SDK, commits the edit, reopens the saved file and restores the original bytes with Undo. The selection arrives in reverse click order and each host rebuilds the saved Clip order.

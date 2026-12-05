@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAPで指定フレームにオートメーションを適用する
+
+developの81aa6b63から、承認済みの提案をCLAP Gainの実モジュールへ渡した。Windowsの4フレームでは、左右とも100%・50%・50%・25%のゲインになり、最後のゲイン25%を読み取れた。両SDKの判定が一致し、プレビュー・権限取り消し・同じブロックIDの再送では追加レンダーなし。ネイティブの現在値が提案の期待値と異なる場合も拒否した。CLAP CTest 10件通過。正式リリースは保留。次は `sdk/cpp/tests/tools_vst3_parameter_fixture.hpp` に複数ポイント用の検証モードを設け、同じ提案のモノラル出力を照合する。 [音声サンプルと再現手順](../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+
 ## オートメーション提案をブロック単位で検証する
 
 developの3a250357から、ホストが発行するブロックIDとサンプルフレーム位置を含むオートメーション提案を追加した。両SDKで24件の判定が一致し、既存の即時編集20件も通過。読み取りとオートメーションの権限を照合し、通常の書き込み権限だけでの操作、期限切れのブロック、重複・範囲外・逆順のフレーム位置を拒否する。今回の検証は適用前の判定まで。正式リリースは保留。次は `sdk/portable-dsp/examples/clap/host_test.cpp` に検証済み提案を渡し、ステレオ出力を照合する。 [オートメーション提案の再現手順](../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)

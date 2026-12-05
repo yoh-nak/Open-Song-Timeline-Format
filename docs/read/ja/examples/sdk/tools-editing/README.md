@@ -221,6 +221,15 @@ VST3ではWindows用フィクスチャーを `-DOSTF_VST3_CHOICE_FIXTURE` 付き
 
 [仕様草案](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#block-scoped-automation-proposal-reference)
 
+CLAPの実モジュールでフレーム1に50%、フレーム3に25%を適用し、左右の出力を照合します。ブロックIDの再利用、権限取り消し、ネイティブ値の不一致も確認します。
+
+`python examples/sdk/tools-editing/check_native_automation.py CLAP_HOST GAIN_MODULE`
+
+| Frame | 0 | 1 | 2 | 3 |
+|---|---:|---:|---:|---:|
+| L | 1 | 0.5 | 0.5 | 0.25 |
+| R | −1 | −0.5 | −0.5 | −0.25 |
+
 <a id="compare-score-edits"></a>
 ## スコア編集を比較する
 

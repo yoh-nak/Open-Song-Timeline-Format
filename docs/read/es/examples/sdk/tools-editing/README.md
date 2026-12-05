@@ -221,6 +221,15 @@ La prueba compartida compara 24 decisiones. El host define un bloque de cuatro m
 
 [Borrador](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#block-scoped-automation-proposal-reference)
 
+La prueba con CLAP fija la ganancia al 50 % en la muestra 1 y al 25 % en la muestra 3. Comprueba ambos canales, el uso único del ID de bloque, el permiso vigente y el valor nativo obsoleto.
+
+`python examples/sdk/tools-editing/check_native_automation.py CLAP_HOST GAIN_MODULE`
+
+| Frame | 0 | 1 | 2 | 3 |
+|---|---:|---:|---:|---:|
+| L | 1 | 0.5 | 0.5 | 0.25 |
+| R | −1 | −0.5 | −0.5 | −0.25 |
+
 <a id="compare-score-edits"></a>
 ## Comparar las ediciones de la partitura
 
