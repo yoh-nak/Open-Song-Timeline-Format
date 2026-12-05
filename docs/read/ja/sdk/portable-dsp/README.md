@@ -453,6 +453,26 @@ python examples/c-api/portable_dsp_sample_peak_limiter_wav.py ./c-abi-install/li
 
 −1 dBFSでは整数振幅を29,204までに制限し、フルスケールの左右 (32767, −32768) を (29204, −29204) にします。丸めたサンプルにも上限を適用します。0 dBFSではPCM16の最大・最小値を維持し、−120 dBFSでは出力の全サンプルが0です。全処理が成功すると出力ファイルを配置します。 [WAVリミッターのソース](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter_wav.py)
 
+<a name="limit-wav-over-mcp"></a>
+
+#### ローカルMCPでPCM16 WAVのピークを制限する
+
+既存のPCM16標準入出力サーバーを、共有ライブラリと音声フォルダーを指定して起動します。リミッターの関数があれば、`tools/list` に `portable_dsp_wav_sample_peak_limiter` が表示されます。引数には指定したフォルダー内のファイル名を使います。
+
+```json
+{
+  "name": "portable_dsp_wav_sample_peak_limiter",
+  "arguments": {
+    "source": "dry.wav",
+    "destination": "limited.wav",
+    "ceilingDb": -1,
+    "releaseFrames": 3
+  }
+}
+```
+
+結果の `artifact.name` に出力名、`audioResult` に `ceilingPcm16`、フレーム数、設定が入ります。音声処理はCLIと共通で、既存ファイルを保持します。
+
 <a id="apply-a-fixed-impulse-response-from-python"></a>
 #### Pythonから固定のインパルス応答を適用する
 

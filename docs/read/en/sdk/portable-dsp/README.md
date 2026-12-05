@@ -439,6 +439,26 @@ python examples/c-api/portable_dsp_sample_peak_limiter_wav.py ./c-abi-install/li
 
 At −1 dBFS the integer amplitude limit is 29,204. A full-scale pair (32767, −32768) becomes (29204, −29204). The limiter bounds the rounded samples so the file stays within the ceiling. At 0 dBFS it preserves the PCM16 endpoints, and at −120 dBFS the output samples are zero. The file becomes visible after successful processing. [WAV limiter source](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter_wav.py)
 
+<a name="limit-wav-over-mcp"></a>
+
+#### Limit PCM16 sample peaks over local MCP
+
+Run the existing PCM16 stdio server with the installed shared library and the audio directory. When the library exports the limiter functions, `tools/list` returns `portable_dsp_wav_sample_peak_limiter`. Its input uses file names in the configured directory.
+
+```json
+{
+  "name": "portable_dsp_wav_sample_peak_limiter",
+  "arguments": {
+    "source": "dry.wav",
+    "destination": "limited.wav",
+    "ceilingDb": -1,
+    "releaseFrames": 3
+  }
+}
+```
+
+The result gives `artifact.name` and an `audioResult` with `ceilingPcm16`, frame counts and settings. This call uses the same renderer as the CLI and preserves existing files.
+
 #### Apply a fixed impulse response from Python
 
 Fir loads the installed shared library, copies the coefficient sequence into a prepared processor and applies the kernel to writable native Float32 buffers. The Python example keeps one processor across both blocks.

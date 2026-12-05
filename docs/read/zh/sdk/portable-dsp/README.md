@@ -453,6 +453,26 @@ python examples/c-api/portable_dsp_sample_peak_limiter_wav.py ./c-abi-install/li
 
 −1 dBFS 的整数振幅上限为 29,204。满幅的 (32767, −32768) 变为 (29204, −29204)。取整后的采样也受此上限约束。0 dBFS 保留 PCM16 的正负端点，−120 dBFS 的输出样本全为 0。处理成功后才发布输出文件。 [WAV 峰值限制器源码](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter_wav.py)
 
+<a name="limit-wav-over-mcp"></a>
+
+#### 通过本地 MCP 限制 PCM16 WAV 峰值
+
+将已安装的共享库和音频目录传给现有 PCM16 标准输入输出服务器。库导出限制器函数时，`tools/list` 返回 `portable_dsp_wav_sample_peak_limiter`。参数使用已配置目录内的文件名。
+
+```json
+{
+  "name": "portable_dsp_wav_sample_peak_limiter",
+  "arguments": {
+    "source": "dry.wav",
+    "destination": "limited.wav",
+    "ceilingDb": -1,
+    "releaseFrames": 3
+  }
+}
+```
+
+结果包含 `artifact.name` 和 `audioResult`。后者提供 `ceilingPcm16`、帧数和设置。音频处理与 CLI 共用，现有文件保持原样。
+
 <a id="apply-a-fixed-impulse-response-from-python"></a>
 #### 从 Python 应用固定脉冲响应
 

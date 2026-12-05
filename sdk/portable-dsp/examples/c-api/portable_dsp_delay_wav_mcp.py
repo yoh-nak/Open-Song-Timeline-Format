@@ -19,6 +19,7 @@ from portable_dsp_delay import FixedDelay
 from portable_dsp_delay_wav import describe_delay_wav, process_delay_wav
 from portable_dsp_fir_wav import describe_fir_wav, process_fir_wav
 from portable_dsp_low_pass_wav import describe_low_pass_wav, process_low_pass_wav
+from portable_dsp_sample_peak_limiter_wav import describe_sample_peak_limiter_wav, process_sample_peak_limiter_wav
 from portable_dsp_native import load_library
 
 
@@ -58,6 +59,10 @@ def available_operations(library):
         operations.append((describe_compressor_wav(), process_compressor_wav, {
             "threshold_db": "thresholdDb", "ratio": "ratio", "knee_db": "kneeDb", "attack_frames": "attackFrames",
             "release_frames": "releaseFrames", "makeup_db": "makeupDb", "block_frames": "blockFrames",
+        }))
+    if all(hasattr(backend, f"portable_dsp_c_sample_peak_limiter_{name}") for name in ("create", "process", "reset", "destroy")):
+        operations.append((describe_sample_peak_limiter_wav(), process_sample_peak_limiter_wav, {
+            "ceiling_db": "ceilingDb", "release_frames": "releaseFrames", "block_frames": "blockFrames",
         }))
     return operations
 

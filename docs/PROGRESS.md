@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローカルMCPでWAVの上限を指定する
+
+developのcae7ab00から、独立WAVリミッターを任意のMCPサーバーから呼べるようにした。Windowsで1フレームずつ処理したMCPと3フレームずつの直接CLIの出力WAVが全バイトで一致した。−1 dBFSの上限、無効な設定と上書きの拒否、旧ライブラリ2種でツールが表示されないことを確認した。既存の圧縮・測定連携も通過。次は既存Coreのメロディー用クリップとノートの契約を調べ、オフライン生成の最小範囲を実例で検証する。正式リリースは保留。 [MCPの引数と結果](read/ja/sdk/portable-dsp/README.md#limit-wav-over-mcp)
+
 ## PCM16 WAVに書き出してもピーク上限を守る
 
 developの54c5d2fcから、独立リミッターを使うPCM16 WAVコマンドを追加した。−1 dBFSの整数振幅は29,204までで、丸め後も上限を守る。WindowsでWAVリミッター4件と共通I/Oを使う既存WAV処理20件が通過。1・2・3・5フレームの分割で同じPCM、0 dBFSの両端値、−120 dBFSの無音、空WAV、途中で切れた入力と出力の上書き拒否を確認した。次はこの処理をローカルMCPの一覧に追加し、直接CLIと同じWAVになることを比較する。正式リリースは保留。 [WAVコマンドと設定](read/ja/sdk/portable-dsp/README.md#limit-peak-in-pcm16-wav)

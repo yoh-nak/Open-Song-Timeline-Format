@@ -62,6 +62,8 @@ The standalone Python example uses the same installed library via ctypes. Window
 
 The WAV limiter applies the ceiling after PCM16 quantization as well. Windows verified a fractional PCM16 ceiling at −1 dBFS, identical outputs across block sizes, empty and truncated inputs, and existing file protection. [WAV command and descriptor](../sdk/portable-dsp/README.md#limit-peak-in-pcm16-wav)
 
+The optional local MCP server discovers the WAV limiter on libraries exporting its C ABI. Windows verified identical output bytes with the direct CLI and absence of the tool with older libraries. [MCP arguments and result](../sdk/portable-dsp/README.md#limit-wav-over-mcp)
+
 ## AI connection for OSTF clients
 
 The [AI connection draft](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) defines authorization, scoped submission, disconnection, cancellation and reconnection for DAWs and extensions. TypeScript/JavaScript and Python provide the manager and a Generation Exchange 1.1 adapter for an inspected Submit. A write-ahead journal and a read-only provider lookup support recovery after restarting the client. Both bindings check authorization before reading and again before returning the receipt. The JavaScript SQLite example verifies a fresh grant, revocation, and provider, score scope and requester isolation over loopback HTTP. Live provider authentication and native DAW integration remain open. [API and example](../sdk/API_REFERENCE.md#resume-an-ai-job-after-restarting-the-client)

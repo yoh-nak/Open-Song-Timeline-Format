@@ -453,6 +453,26 @@ python examples/c-api/portable_dsp_sample_peak_limiter_wav.py ./c-abi-install/li
 
 A −1 dBFS el límite entero es 29 204. Un par a escala completa (32767, −32768) se convierte en (29204, −29204). El límite se aplica también tras redondear. A 0 dBFS se conservan los extremos de PCM16 y a −120 dBFS las muestras salen a cero. El archivo aparece tras procesarlo correctamente. [Código del limitador WAV](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter_wav.py)
 
+<a name="limit-wav-over-mcp"></a>
+
+#### Limitar picos de muestra PCM16 mediante MCP local
+
+Inicia el servidor PCM16 estándar con la biblioteca compartida instalada y el directorio de audio. Cuando exporta las funciones del limitador, `tools/list` devuelve `portable_dsp_wav_sample_peak_limiter`. Pasa nombres de archivo del directorio configurado.
+
+```json
+{
+  "name": "portable_dsp_wav_sample_peak_limiter",
+  "arguments": {
+    "source": "dry.wav",
+    "destination": "limited.wav",
+    "ceilingDb": -1,
+    "releaseFrames": 3
+  }
+}
+```
+
+El resultado incluye `artifact.name` y un `audioResult` con `ceilingPcm16`, los recuentos de fotogramas y los ajustes. Usa el mismo procesamiento que el CLI y conserva los archivos existentes.
+
 <a id="apply-a-fixed-impulse-response-from-python"></a>
 #### Aplica una respuesta al impulso fija desde Python
 
