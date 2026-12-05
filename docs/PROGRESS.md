@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立したCアプリから先読みリミッターを使う
+
+developのe1a5fd5eから、C ABI 1に先読み設定での作成、遅延取得、残りの音の排出を加えた。Windows Clang 23.1.6でライブラリのCTest 10件と、インストール済みライブラリだけを使うCのCTest 1件が通過。先読み2フレームと分割排出、失敗時のバッファ保持、リセット後の再処理を確認した。DLLの従来26シンボルを保持し、3つを追加した。 [4言語のC API説明](read/ja/sdk/portable-dsp/README.md#c-abi-limiter-lookahead)
+
+PythonとWAVの利用例はゼロ先読みまで。プラグインホストでの遅延通知とリアルタイム性能は未検証。次はPythonの独立利用例に同じ契約を加え、Music Generationでは既存OSTFPにメロディーを適用する場合の参照更新を調べる。正式リリースは保留。
+
 ## 独立Portable DSPで先読みリミッターを使う
 
 developの7a5bb6ceから、C++リミッターに明示的な遅延、準備時の履歴メモリ上限、入力終了後に残った音を取り出すAPIを加えた。Windows Clang 23.1.6でライブラリのCTest 10件とインストール済みライブラリの利用側CTest 4件が通過した。ステレオ実行例では遅延と排出が各2フレームで一致した。分割処理、短い入力、無効な入力からの再試行、既存のゼロ先読みも確認した。 [4言語の説明と実行例](read/ja/sdk/portable-dsp/README.md#standalone-limiter-lookahead)

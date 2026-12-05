@@ -230,6 +230,12 @@ int main(void) {
 
 示例输出 0.5 和 −1。传入帧数以及交错 Float32 样本的总数。布局或长度错误返回 `PORTABLE_DSP_C_INVALID_ARGUMENT`，非有限输入返回 `PORTABLE_DSP_C_NUMERIC_ERROR`。两种错误都保留样本和增益。`reset` 将增益重置为 1。同一句柄的调用应串行执行。 [使用已安装库的 C 示例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
+<a name="c-abi-limiter-lookahead"></a>
+
+#### 通过 C 使用前瞻限制器
+
+调用 `portable_dsp_c_sample_peak_limiter_create_lookahead` 创建限制器并指定字节预算。用 `portable_dsp_c_sample_peak_limiter_latency_frames` 查询起始延迟。最后一个输入块结束后，以正帧容量和恰好 `capacity_frames * channels` 个样本调用 `portable_dsp_c_sample_peak_limiter_drain`，直到 `written` 为零。只有实际写入的帧会改变。开始排出后，处理新音频流前须重置句柄。动态加载方可检查新增的三个符号。ABI 仍为版本 1。 [使用已安装库的 C 示例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 <a id="call-the-installed-c-library-from-python"></a>
 ### 从 Python 调用已安装的 C 库
 

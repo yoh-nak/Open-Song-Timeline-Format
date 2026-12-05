@@ -230,6 +230,12 @@ int main(void) {
 
 例は0.5と−1を出力します。フレーム数と、左右を交互に並べたFloat32の総サンプル数を渡します。配置・サイズの不正は `PORTABLE_DSP_C_INVALID_ARGUMENT`、有限でない入力は `PORTABLE_DSP_C_NUMERIC_ERROR` です。どちらも音声とゲインを保持します。`reset` でゲインを1に戻します。同じハンドルへの呼び出しは直列化します。 [インストール済みライブラリを使うCの例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
+<a name="c-abi-limiter-lookahead"></a>
+
+#### Cから先読みリミッターを使う
+
+`portable_dsp_c_sample_peak_limiter_create_lookahead` に履歴メモリの上限を渡して作成し、`portable_dsp_c_sample_peak_limiter_latency_frames` で冒頭の遅延を取得します。最後の入力の後は `portable_dsp_c_sample_peak_limiter_drain` に正のフレーム容量と `capacity_frames * channels` 個分のバッファを渡し、`written` が0になるまで残りの音を取り出します。書き込んだ範囲だけが変わります。排出を始めた後で次のストリームを処理するには、ハンドルをリセットします。動的に読み込むアプリは追加された3つのシンボルで先読み対応を確認できます。ABIはバージョン1です。 [インストール済みライブラリを使うCの例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 <a id="call-the-installed-c-library-from-python"></a>
 ### Pythonからインストール済みのCライブラリを呼び出す
 

@@ -230,6 +230,12 @@ int main(void) {
 
 El ejemplo imprime 0.5 y −1. Indica el número de fotogramas y el total de muestras Float32 intercaladas. Un error de disposición devuelve `PORTABLE_DSP_C_INVALID_ARGUMENT` y una entrada no finita devuelve `PORTABLE_DSP_C_NUMERIC_ERROR`. Ambos preservan las muestras y la ganancia. `reset` restablece la ganancia a uno. Serializa las llamadas para cada identificador. [Ejemplo de C con la biblioteca instalada](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
+<a name="c-abi-limiter-lookahead"></a>
+
+#### Usar un limitador con anticipación desde C
+
+Crea el limitador con `portable_dsp_c_sample_peak_limiter_create_lookahead` y un presupuesto en bytes. Consulta la latencia inicial con `portable_dsp_c_sample_peak_limiter_latency_frames`. Después del último bloque, llama a `portable_dsp_c_sample_peak_limiter_drain` con una capacidad positiva y exactamente `capacity_frames * channels` muestras hasta que `written` sea cero. Solo cambian los cuadros escritos. Reinicia el objeto antes de procesar otro flujo tras iniciar el vaciado. Los cargadores dinámicos pueden comprobar los tres símbolos nuevos. Se mantiene la versión 1 de la ABI. [Ejemplo en C con la biblioteca instalada](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 <a id="call-the-installed-c-library-from-python"></a>
 ### Llamar a la biblioteca C instalada desde Python
 

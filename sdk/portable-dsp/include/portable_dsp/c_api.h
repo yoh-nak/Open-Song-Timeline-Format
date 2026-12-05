@@ -170,6 +170,26 @@ PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limite
 PORTABLE_DSP_C_API void PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_destroy(
     portable_dsp_c_sample_peak_limiter* limiter);
 
+/* Additive ABI 1 symbols. Create off the audio callback. The positive
+   lookahead is at most 16777216 frames; history storage must fit the byte
+   budget. On failure, result is unchanged. Use the same process, reset
+   and destroy functions as for a zero-lookahead handle. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_create_lookahead(
+    double sample_rate_hz, size_t max_block_frames, size_t channels, double ceiling_db,
+    size_t release_frames, size_t lookahead_frames, size_t max_history_bytes,
+    portable_dsp_c_sample_peak_limiter** result);
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_latency_frames(
+    const portable_dsp_c_sample_peak_limiter* limiter, size_t* result);
+
+/* Retrieve remaining interleaved Float32 output after the last input.
+   sample_count equals capacity_frames * channels. The capacity may be zero
+   to perform no work. With positive capacity, continue until written is zero.
+   Frames beyond written and outputs on failure remain unchanged. After the
+   drain writes any frames, processing nonempty input requires a reset. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_drain(
+    portable_dsp_c_sample_peak_limiter* limiter, float* interleaved, size_t capacity_frames,
+    size_t sample_count, size_t* written);
+
 #ifdef __cplusplus
 }
 #endif

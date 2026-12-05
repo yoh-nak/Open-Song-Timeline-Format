@@ -230,6 +230,50 @@ static int check_sample_peak_limiter(void) {
     return valid && portable_dsp_c_sample_peak_limiter_reset(NULL) == PORTABLE_DSP_C_INVALID_ARGUMENT;
 }
 
+static int check_limiter_lookahead(void) {
+    portable_dsp_c_sample_peak_limiter* limiter = NULL;
+    if (portable_dsp_c_sample_peak_limiter_create_lookahead(48000, 3, 2, 0, 0, 2, 1024, &limiter) !=
+        PORTABLE_DSP_C_OK) {
+        return 0;
+    }
+    portable_dsp_c_sample_peak_limiter* original = limiter;
+    size_t latency = 99;
+    size_t written = 99;
+    float input[] = {0.5f, 0.25f, 0.5f, -0.25f, 4, 2};
+    float invalid[] = {1, 1, INFINITY, 1};
+    float tail[] = {99, 99, 99, 99, 99, 99};
+    int valid =
+        portable_dsp_c_sample_peak_limiter_create_lookahead(48000, 3, 2, 0, 0, 2, 1, &limiter) ==
+            PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        limiter == original &&
+        portable_dsp_c_sample_peak_limiter_latency_frames(NULL, &latency) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        latency == 99 &&
+        portable_dsp_c_sample_peak_limiter_latency_frames(limiter, &latency) == PORTABLE_DSP_C_OK &&
+        latency == 2 &&
+        portable_dsp_c_sample_peak_limiter_drain(limiter, tail, 3, 6, &written) == PORTABLE_DSP_C_OK &&
+        written == 0 && tail[0] == 99 &&
+        portable_dsp_c_sample_peak_limiter_process(limiter, invalid, 2, 4) == PORTABLE_DSP_C_NUMERIC_ERROR &&
+        invalid[0] == 1 && isinf(invalid[2]) &&
+        portable_dsp_c_sample_peak_limiter_process(limiter, input, 3, 6) == PORTABLE_DSP_C_OK &&
+        input[0] == 0 && input[1] == 0 && input[2] == 0 && input[3] == 0 &&
+        input[4] == 0.125f && input[5] == 0.0625f &&
+        portable_dsp_c_sample_peak_limiter_drain(limiter, tail, 3, 5, &written) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        written == 0 && tail[0] == 99 &&
+        portable_dsp_c_sample_peak_limiter_drain(limiter, tail, 1, 2, &written) == PORTABLE_DSP_C_OK &&
+        written == 1 && tail[0] == 0.125f && tail[1] == -0.0625f && tail[2] == 99 &&
+        portable_dsp_c_sample_peak_limiter_process(limiter, input + 4, 1, 2) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        input[4] == 0.125f &&
+        portable_dsp_c_sample_peak_limiter_drain(limiter, tail + 2, 2, 4, &written) == PORTABLE_DSP_C_OK &&
+        written == 1 && tail[2] == 1 && tail[3] == 0.5f && tail[4] == 99 &&
+        portable_dsp_c_sample_peak_limiter_drain(limiter, tail + 4, 1, 2, &written) == PORTABLE_DSP_C_OK &&
+        written == 0 && tail[4] == 99 &&
+        portable_dsp_c_sample_peak_limiter_reset(limiter) == PORTABLE_DSP_C_OK &&
+        portable_dsp_c_sample_peak_limiter_process(limiter, input + 4, 1, 2) == PORTABLE_DSP_C_OK &&
+        input[4] == 0 && input[5] == 0;
+    portable_dsp_c_sample_peak_limiter_destroy(original);
+    return valid;
+}
+
 int main(void) {
     float stereo[] = {0.5f, -0.5f, 1.0f, -0.25f};
     const size_t count = sizeof stereo / sizeof stereo[0];
@@ -284,6 +328,10 @@ int main(void) {
     }
     if (!check_sample_peak_limiter()) {
         fputs("Unexpected sample-peak limiter output, status or gain history.\n", stderr);
+        return 1;
+    }
+    if (!check_limiter_lookahead()) {
+        fputs("Unexpected lookahead limiter latency, tail or lifecycle.\n", stderr);
         return 1;
     }
     for (size_t index = 0; index < count; ++index) {

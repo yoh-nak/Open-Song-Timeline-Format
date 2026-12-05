@@ -217,6 +217,12 @@ int main(void) {
 
 The example prints 0.5 and −1. Pass the frame count and the exact number of interleaved Float32 samples. A layout error returns `PORTABLE_DSP_C_INVALID_ARGUMENT`. Non-finite input returns `PORTABLE_DSP_C_NUMERIC_ERROR`. Both preserve the buffer and gain. `reset` restores unity gain. Serialize calls on each handle. [Settings and installed C example](examples/c-api/main.c)
 
+<a name="c-abi-limiter-lookahead"></a>
+
+#### Use a C lookahead limiter
+
+Create the limiter with `portable_dsp_c_sample_peak_limiter_create_lookahead` and a byte budget. Read the startup latency with `portable_dsp_c_sample_peak_limiter_latency_frames`. After the final input, call `portable_dsp_c_sample_peak_limiter_drain` with a positive frame capacity and exactly `capacity_frames * channels` samples until `written` is zero. Only the written frames change. To process another stream after draining starts, reset the handle. Dynamic callers can check the three added symbols. ABI version 1 is unchanged. [Installed C example](examples/c-api/main.c)
+
 ### Call the installed C library from Python
 
 The Python example loads a library path you supply using ctypes and checks the ABI version before processing. It uses the standard library. Pass the shared library from your installation's lib directory on Linux or macOS, or the DLL from its bin directory on Windows.

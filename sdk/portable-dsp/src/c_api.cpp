@@ -31,7 +31,9 @@ struct portable_dsp_c_low_pass : StreamHandle<portable_dsp::OnePoleLowPass> {};
 struct portable_dsp_c_biquad : StreamHandle<portable_dsp::Biquad> {};
 struct portable_dsp_c_fir : StreamHandle<portable_dsp::Fir> {};
 struct portable_dsp_c_compressor : StreamHandle<portable_dsp::Compressor> {};
-struct portable_dsp_c_sample_peak_limiter : StreamHandle<portable_dsp::SamplePeakLimiter> {};
+struct portable_dsp_c_sample_peak_limiter : StreamHandle<portable_dsp::SamplePeakLimiter> {
+    bool draining{};
+};
 
 uint32_t PORTABLE_DSP_C_CALL portable_dsp_c_abi_version(void) {
     return PORTABLE_DSP_C_ABI_VERSION;
@@ -45,14 +47,14 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_process_gain(float* samples, size_t s
 
 namespace {
 
-template <typename Handle, typename... Settings>
-int32_t prepare_stream(portable_dsp::ProcessSpec spec, Handle** result, Settings... settings) noexcept {
+template <typename Handle, typename Prepare>
+int32_t create_stream(portable_dsp::ProcessSpec spec, Handle** result, Prepare prepare) noexcept {
     if (result == nullptr) {
         return PORTABLE_DSP_C_INVALID_ARGUMENT;
     }
     try {
         auto handle = std::make_unique<Handle>();
-        if (!handle->stream.prepare(spec, settings...)) {
+        if (!prepare(handle->stream)) {
             return PORTABLE_DSP_C_INVALID_ARGUMENT;
         }
         handle->channels = spec.channels;
@@ -66,13 +68,23 @@ int32_t prepare_stream(portable_dsp::ProcessSpec spec, Handle** result, Settings
     }
 }
 
+template <typename Handle, typename... Settings>
+int32_t prepare_stream(portable_dsp::ProcessSpec spec, Handle** result, Settings... settings) noexcept {
+    return create_stream(spec, result, [&](auto& stream) { return stream.prepare(spec, settings...); });
+}
+
+template <typename Handle>
+bool valid_block(const Handle* handle, const float* interleaved, size_t frames, size_t sample_count) noexcept {
+    return handle != nullptr && frames <= handle->max_block_frames &&
+        (interleaved != nullptr || frames == 0) &&
+        frames <= std::numeric_limits<size_t>::max() / handle->channels &&
+        sample_count == frames * handle->channels;
+}
+
 template <typename Handle>
 int32_t process_stream(Handle* handle, float* interleaved, size_t frames, size_t sample_count,
                        int32_t failure_status = PORTABLE_DSP_C_INVALID_ARGUMENT) noexcept {
-    if (handle == nullptr || frames > handle->max_block_frames ||
-        (interleaved == nullptr && frames != 0) ||
-        frames > std::numeric_limits<size_t>::max() / handle->channels ||
-        sample_count != frames * handle->channels) {
+    if (!valid_block(handle, interleaved, frames, sample_count)) {
         return PORTABLE_DSP_C_INVALID_ARGUMENT;
     }
     return handle->stream.process(interleaved, frames) ? PORTABLE_DSP_C_OK : failure_status;
@@ -206,13 +218,50 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_create(
 
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_process(
     portable_dsp_c_sample_peak_limiter* limiter, float* interleaved, size_t frames, size_t sample_count) {
+    if (limiter != nullptr && limiter->draining && frames != 0) {
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    }
     return process_stream(limiter, interleaved, frames, sample_count, PORTABLE_DSP_C_NUMERIC_ERROR);
 }
 
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_reset(portable_dsp_c_sample_peak_limiter* limiter) {
+    if (limiter == nullptr) {
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    }
+    limiter->draining = false;
     return reset_stream(limiter);
 }
 
 void PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_destroy(portable_dsp_c_sample_peak_limiter* limiter) {
     delete limiter;
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_create_lookahead(
+    double sample_rate_hz, size_t max_block_frames, size_t channels, double ceiling_db,
+    size_t release_frames, size_t lookahead_frames, size_t max_history_bytes,
+    portable_dsp_c_sample_peak_limiter** result) {
+    const portable_dsp::ProcessSpec spec{sample_rate_hz, max_block_frames, channels};
+    return create_stream(spec, result, [&](auto& stream) {
+        return stream.prepare_lookahead(spec, {ceiling_db, release_frames}, lookahead_frames, max_history_bytes);
+    });
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_latency_frames(
+    const portable_dsp_c_sample_peak_limiter* limiter, size_t* result) {
+    if (limiter == nullptr || result == nullptr) {
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    }
+    *result = limiter->stream.latency_frames();
+    return PORTABLE_DSP_C_OK;
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_drain(
+    portable_dsp_c_sample_peak_limiter* limiter, float* interleaved, size_t capacity_frames,
+    size_t sample_count, size_t* written) {
+    if (written == nullptr || !valid_block(limiter, interleaved, capacity_frames, sample_count) ||
+        !limiter->stream.drain(interleaved, capacity_frames, *written)) {
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    }
+    limiter->draining = limiter->draining || *written != 0;
+    return PORTABLE_DSP_C_OK;
 }
