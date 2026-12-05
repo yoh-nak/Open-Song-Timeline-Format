@@ -116,6 +116,8 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence check
 
 Usa `--verify-evidence FILE` para volver a comprobar el informe sin iniciar el host. El comprobador contrasta las solicitudes, las respuestas, el PCM y las identidades de OSTFP registradas con el comportamiento esperado. Para verificar un archivo recibido junto al informe, usa `--identify LABEL FILE` con la etiqueta original.
 
+Si un host externo usa sus propios identificadores de instancia, añade `--instance-ids LEAD_ID BACKING_ID` antes de `--host-adapter`. Usa dos identificadores distintos del catálogo que se mantengan tras reiniciar el host. Las claves `lead` y `backing` del registro PCM identifican las señales de prueba. El informe guarda la correspondencia de identificadores para verificarla sin conexión. Los informes anteriores usan los identificadores predeterminados `lead` y `backing`.
+
 ```console
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
 ```

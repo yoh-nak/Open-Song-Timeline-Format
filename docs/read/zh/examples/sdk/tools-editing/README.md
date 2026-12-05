@@ -116,6 +116,8 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence check
 
 使用 `--verify-evidence FILE` 可以重新核对报告，无需启动宿主。检查器会将记录中的请求、响应、PCM 和已保存 OSTFP 的标识与测试预期对比。若同时收到输入文件，可使用 `--identify LABEL FILE` 并指定原标签核对该文件。
 
+如果外部宿主使用自己的实例 ID，请在 `--host-adapter` 之前指定 `--instance-ids LEAD_ID BACKING_ID`。请使用目录中两个不同且重启后保持不变的 ID。PCM 记录中的 `lead` 和 `backing` 用于标识测试信号。报告会记录 ID 映射，供离线验证使用。旧报告使用默认 ID `lead` 和 `backing`。
+
 ```console
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
 ```

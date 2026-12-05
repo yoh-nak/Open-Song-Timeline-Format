@@ -31,6 +31,12 @@ jobs:
           python3 examples/sdk/tools-editing/check_parameter_pipe.py --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs
           python3 examples/sdk/tools-editing/check_parameter_checkpoint.py
           python3 examples/sdk/tools-editing/check_parameter_checkpoint.py --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs --alternate-identity
+          python3 examples/sdk/tools-editing/check_parameter_checkpoint.py \
+            --instance-ids track-42/device-9007199254740993 track-42/device-1 \
+            --host-build "JavaScript reference with custom instance IDs" --evidence "$RUNNER_TEMP/checkpoint-instance-ids.json" \
+            --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs --alternate-identity \
+            --lead-instance track-42/device-9007199254740993 --backing-instance track-42/device-1
+          python3 examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence "$RUNNER_TEMP/checkpoint-instance-ids.json"
       - name: Compile the Apple Audio Unit mixer host and verify OSTF Tools control
         run: |
           probe="$RUNNER_TEMP/ostf-au-mixer"

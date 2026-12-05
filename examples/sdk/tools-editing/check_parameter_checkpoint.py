@@ -144,19 +144,24 @@ def check_catalogs(replies, original, revision, lead, backing):
     for reply, key, value in zip(replies, DEVICES, (lead, backing), strict=True):
         catalog = reply["catalog"]
         initial = original[key]
-        assert (catalog["projectId"], catalog["instanceId"], catalog["projectRevision"]) == (initial["projectId"], key, revision)
+        assert (catalog["projectId"], catalog["instanceId"], catalog["projectRevision"]) == (
+            initial["projectId"], initial["instanceId"], revision)
         initial_parameter, = initial["parameters"]
         parameter, = [row for row in catalog["parameters"] if row["id"] == initial_parameter["id"]]
         assert parameter["value"] == value
 
 
-def discover(replay, initial_pcm):
-    read_catalogs = [frame("read-catalog", instanceId=key) for key in DEVICES]
+def read_catalog_requests(instance_ids):
+    return [frame("read-catalog", instanceId=instance_id) for instance_id in instance_ids]
+
+
+def discover(replay, initial_pcm, instance_ids):
+    read_catalogs = read_catalog_requests(instance_ids)
     replies, pcm = replay("discover", read_catalogs)
     catalogs = {}
-    for reply, key, value in zip(replies, DEVICES, (75, 50), strict=True):
+    for reply, key, instance_id, value in zip(replies, DEVICES, instance_ids, (75, 50), strict=True):
         catalog = reply["catalog"]
-        assert catalog["instanceId"] == key
+        assert catalog["instanceId"] == instance_id, f"catalog does not match the requested {key} instance"
         selected, = [row for row in catalog["parameters"] if row.get("semantic", {}).get("id") == "gain.linearMultiplier"]
         assert selected["type"] == "number" and selected["unit"] == "percent"
         assert selected["access"]["read"] and selected["access"]["write"] and selected["value"] == value
@@ -169,15 +174,16 @@ def discover(replay, initial_pcm):
     return catalogs
 
 
-def check(replay, fixture):
+def check(replay, fixture, instance_ids):
     initial_pcm, lead_pcm, both_pcm = FIXTURE_PCM[fixture]
     fresh_sessions = fixture != "javascript"
-    original = discover(replay, initial_pcm)
+    lead_id, backing_id = instance_ids
+    original = discover(replay, initial_pcm, instance_ids)
     start = original["lead"]["projectRevision"]
     after_lead = start + 1
-    read_catalogs = [frame("read-catalog", instanceId=key) for key in DEVICES]
+    read_catalogs = read_catalog_requests(instance_ids)
     original_edit = edit(original["lead"], "lead-apply")
-    original_receipt = frame("read-change-receipt", instanceId="lead", requestId="lead-apply")
+    original_receipt = frame("read-change-receipt", instanceId=lead_id, requestId="lead-apply")
     missing = {"status": "not-found"}
 
     replies, pcm = replay("save-failure", [original_edit, original_receipt, *read_catalogs])
@@ -192,12 +198,13 @@ def check(replay, fixture):
 
     def backing_edit(reopened):
         backing = reopened[1]["catalog"]
+        assert backing["instanceId"] == backing_id, "reopened catalog names a different backing instance"
         parameter_id = original["backing"]["parameters"][0]["id"]
         parameter, = [row for row in backing["parameters"] if row["id"] == parameter_id]
         return edit({**backing, "parameters": [parameter]}, "backing-apply")
 
     def backing_undo(applied_replies):
-        return frame("undo-change", instanceId="backing", projectRevision=applied_replies[4]["revision"],
+        return frame("undo-change", instanceId=backing_id, projectRevision=applied_replies[4]["revision"],
                      requestId="backing-undo")
 
     replies, pcm = replay("reopen-apply-and-undo", [*read_catalogs, original_receipt, original_edit, backing_edit,
@@ -220,8 +227,8 @@ def check(replay, fixture):
     assert pcm == [observation("open", reopened_revision, lead_pcm), observation("apply-change", after_backing, both_pcm),
                    observation("undo-change", after_undo, lead_pcm)]
 
-    undo_receipt = frame("read-change-receipt", instanceId="backing", requestId="backing-undo")
-    replies, pcm = replay("reopen-after-undo", [*read_catalogs, undo_receipt, frame("undo-change", instanceId="backing")])
+    undo_receipt = frame("read-change-receipt", instanceId=backing_id, requestId="backing-undo")
+    replies, pcm = replay("reopen-after-undo", [*read_catalogs, undo_receipt, frame("undo-change", instanceId=backing_id)])
     final = replies[0]["catalog"]
     if fresh_sessions:
         assert final["projectId"] not in {reopened_project, original["lead"]["projectId"]}
@@ -234,7 +241,7 @@ def check(replay, fixture):
     assert pcm == [observation("open", final["projectRevision"], lead_pcm)]
 
 
-def check_live(directory, adapter, timeout, *, reference, fixture, evidence):
+def check_live(directory, adapter, timeout, *, reference, fixture, evidence, instance_ids):
     path = directory / "project.state"
     locations = {"discover": directory / "discovery", "save-failure": directory / "missing" / "project.state"}
 
@@ -253,7 +260,7 @@ def check_live(directory, adapter, timeout, *, reference, fixture, evidence):
                                                     "gains": {"lead": 25, "backing": 50}}
         return replies, pcm
 
-    check(replay, fixture)
+    check(replay, fixture, instance_ids)
     if reference:
         assert list(directory.iterdir()) == [path]
 
@@ -266,10 +273,19 @@ def check_pcm_values(samples):
         assert type(samples) in (int, float) and isfinite(samples), "invalid PCM sample"
 
 
+def valid_instance_ids(ids):
+    return (len(ids) == 2 and all(isinstance(value, str) and value.strip() for value in ids)
+            and ids[0] != ids[1])
+
+
 def check_evidence(path, files):
     report = json.loads(path.read_bytes())
     assert report["kind"] == TRACE_KIND and type(report["version"]) is int and report["version"] == 1, "unsupported trace"
     assert report["fixture"] in FIXTURE_PCM, "unknown fixture"
+    mapping = report.get("instanceIds", dict(zip(DEVICES, DEVICES, strict=True)))
+    assert isinstance(mapping, dict) and mapping.keys() == set(DEVICES), "invalid instance mapping"
+    instance_ids = tuple(mapping[role] for role in DEVICES)
+    assert valid_instance_ids(instance_ids), "instance IDs must be distinct nonempty strings"
     assert isinstance(report["hostBuild"], str) and report["hostBuild"].strip(), "missing host build"
     for artifact in (report["checker"], report["adapterExecutable"], *report["inputs"].values()):
         check_identity(artifact)
@@ -298,7 +314,7 @@ def check_evidence(path, files):
             saved_observations(row["adapterSavedObservations"], row["pcm"])
         return replies, row["pcm"]
 
-    check(replay, report["fixture"])
+    check(replay, report["fixture"], instance_ids)
     check_saved_trace(stages)
 
 
@@ -319,13 +335,16 @@ if __name__ == "__main__":
     parser.add_argument("--host-build", help="Host build to record with the evidence")
     parser.add_argument("--identify", nargs=2, action="append", default=[], metavar=("LABEL", "FILE"),
                         help="Record an input file identity without embedding its path; may be repeated")
+    parser.add_argument("--instance-ids", nargs=2, metavar=("LEAD", "BACKING"),
+                        help="Map fixture roles to the two opaque instance IDs exposed by an external host")
     parser.add_argument("--host-adapter", nargs=REMAINDER, metavar="ARG", help="Host executable and arguments. Put this option last.")
     options = parser.parse_args()
     inputs = dict(options.identify)
     if len(inputs) != len(options.identify) or any(not label for label in inputs):
         parser.error("each --identify needs a distinct, nonempty label")
     if options.verify_evidence is not None:
-        if options.host_adapter is not None or options.host_build is not None or options.fixture != "javascript":
+        if (options.host_adapter is not None or options.host_build is not None or options.fixture != "javascript"
+                or options.instance_ids is not None):
             parser.error("evidence verification reads the fixture from the report and does not start a host")
         try:
             check_evidence(options.verify_evidence, {label: Path(path) for label, path in inputs.items()})
@@ -335,6 +354,9 @@ if __name__ == "__main__":
         raise SystemExit(0)
     if options.host_adapter == [] or options.timeout <= 0 or (options.fixture != "javascript" and options.host_adapter is None):
         parser.error("supply a host command and a positive timeout")
+    if options.instance_ids is not None and (options.host_adapter is None or not valid_instance_ids(options.instance_ids)):
+        parser.error("--instance-ids requires an external host and two distinct nonempty IDs")
+    instance_ids = options.instance_ids or DEVICES
     if (options.evidence is None and (options.host_build is not None or options.identify)) or (
             options.evidence is not None and (not options.host_build or options.evidence.exists())):
         parser.error("evidence needs --host-build and a new output file; --identify requires --evidence")
@@ -355,9 +377,11 @@ if __name__ == "__main__":
             "inputs": {label: file_identity(Path(path)) for label, path in inputs.items()},
             "stages": [],
         }
+        if options.instance_ids is not None:
+            evidence["instanceIds"] = dict(zip(DEVICES, instance_ids, strict=True))
     with TemporaryDirectory(prefix="ostf-gain-checkpoint-") as temporary:
         check_live(Path(temporary), adapter, options.timeout, reference=reference, fixture=options.fixture,
-                   evidence=evidence["stages"] if evidence is not None else None)
+                   evidence=evidence["stages"] if evidence is not None else None, instance_ids=instance_ids)
     if evidence is not None:
         check_saved_trace(evidence["stages"])
         with options.evidence.open("x", encoding="utf-8") as output:

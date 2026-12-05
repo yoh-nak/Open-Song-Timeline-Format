@@ -10,6 +10,7 @@ import {
 const maxFrameBytes = 128 * 1024;
 const { values: options } = parseArgs({ options: {
   checkpoint: { type: "string" }, reopen: { type: "boolean" }, "alternate-identity": { type: "boolean" },
+  "lead-instance": { type: "string" }, "backing-instance": { type: "string" },
 } });
 assert(!options.reopen || options.checkpoint, "--reopen requires --checkpoint");
 assert(!options["alternate-identity"] || options.checkpoint, "--alternate-identity requires --checkpoint");
@@ -17,9 +18,12 @@ const alternate = options["alternate-identity"];
 const projectId = alternate ? "other-gain-project" : "javascript-gain-project";
 const catalogRevision = alternate && options.reopen ? 2 : 1;
 const plugin = { format: "fixture", pluginId: "org.ostf.example.linear-gain" };
+const leadInstance = options["lead-instance"] ?? "lead";
+const backingInstance = options["backing-instance"] ?? "backing";
+assert(leadInstance.trim() && backingInstance.trim() && leadInstance !== backingInstance, "invalid instance IDs");
 const devices = new Map([
-  ["lead", { id: alternate ? "level-a" : "output-gain", value: 75, signal: Float32Array.of(0.5, -0.25, 0.125, 0), writes: [] }],
-  ["backing", { id: alternate ? "level-b" : "gain-control", value: 50, signal: Float32Array.of(-0.5, 0.125, 0, 0.25), writes: [] }],
+  [leadInstance, { role: "lead", id: alternate ? "level-a" : "output-gain", value: 75, signal: Float32Array.of(0.5, -0.25, 0.125, 0), writes: [] }],
+  [backingInstance, { role: "backing", id: alternate ? "level-b" : "gain-control", value: 50, signal: Float32Array.of(-0.5, 0.125, 0, 0.25), writes: [] }],
 ]);
 const fields = new Map([
   ["describe", []], ["list-instances", []], ["read-catalog", ["instanceId"]],
@@ -116,14 +120,14 @@ function render(device) {
 }
 
 function reportAudio(phase) {
-  const pcm = Object.fromEntries([...devices].map(([key, device]) => [key, [...render(device)]]));
+  const pcm = Object.fromEntries([...devices.values()].map(device => [device.role, [...render(device)]]));
   process.stderr.write(`OSTF_PCM ${JSON.stringify({ phase, revision, pcm })}\n`);
 }
 
 const originalAudio = new Map([...devices].map(([key, device]) => [key, render(device)]));
 const quarterAudio = new Map([
-  ["lead", Float32Array.of(0.125, -0.0625, 0.03125, 0)],
-  ["backing", Float32Array.of(-0.125, 0.03125, 0, 0.0625)],
+  [leadInstance, Float32Array.of(0.125, -0.0625, 0.03125, 0)],
+  [backingInstance, Float32Array.of(-0.125, 0.03125, 0, 0.0625)],
 ]);
 
 function commit(instanceId, value, action) {

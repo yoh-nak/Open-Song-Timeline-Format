@@ -116,6 +116,8 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence check
 
 `--verify-evidence FILE` を使うと、ホストを起動せずに証跡を再検証できます。操作の要求・応答、PCM、保存したOSTFPの識別情報を試験の期待値と照合します。証跡と一緒に受け取った入力ファイルは、記録時と同じラベルを `--identify LABEL FILE` に渡して照合できます。
 
+外部ホスト独自のインスタンスIDを使う場合は、`--host-adapter` の前に `--instance-ids LEAD_ID BACKING_ID` を指定します。カタログに載っている、再起動後も同じ2つの異なるIDを渡します。PCM記録の `lead` と `backing` は試験信号の識別に使います。証跡にIDの対応が入り、オフライン再検証でもその対応を使います。従来の証跡は既定のID `lead` と `backing` で照合します。
+
 ```console
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
 ```

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 外部ホスト独自のインスタンスIDで保存とUndoを照合する
+
+developの `ba23b10a` から、保存・再起動チェッカーに `--instance-ids` を追加した。WindowsのJavaScript参照ホストで、既定IDとホスト固有の2つのIDについて保存失敗、適用と再送、再起動、Undo後の値と両方のPCMを確認した。両形式の証跡をオフラインで再検証し、証跡内のIDの入れ替えとコマンドの重複IDが拒否されることも確認した。次は独立DAWが提供するテスト用プロジェクトで、`check_parameter_checkpoint.py --instance-ids` に実際の2台のIDを指定し、保存とUndo後の停止・再起動を照合する。独立DAW、AAX、今回の変更に対するホスト上のCIは未確認。 [試験手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
 ## スコアの表示小節番号で試聴区間を選ぶ
 
 developのf6551427から、直接試聴とMCP試聴に `--display-bar` を追加した。保存済みの `timeline.barOrigin` からSource Tick位置を決める。Windowsで表示小節0と、起点10の表示小節11が対応する順番指定と同じ発音プログラムになることを確認した。MCPでは起点12の表示小節13を選び、直接実行で選んだ第2小節と90000フレームのWAVが一致した。前回のUbuntu配布試験でMCP試聴が通過し、総合配布試験は翻訳カタログの未登録17839件で停止した。次は区間指定の結果を使って生成例の試聴手順を整え、配布結果を確認する。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars) · [UbuntuのMCP試聴](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47584219815/job/145875377731)
