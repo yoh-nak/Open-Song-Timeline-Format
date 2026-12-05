@@ -198,7 +198,7 @@ void describe_reverse() {
 void describe_padding() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << padding_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << ',' << audio_format
+              << ',' << packed_pcm_audio_format
               << R"(,"parameters":{"prefixFrames":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295},)"
               << R"("suffixFrames":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295}}})" << '\n';
 }
@@ -986,10 +986,10 @@ void reverse_wave(std::ifstream& input, const Wave& wave, const std::filesystem:
 
 void pad_silence(std::ifstream& input, Wave wave, const std::filesystem::path& destination,
                  std::uint32_t prefix, std::uint32_t suffix) {
-    const auto frame_size = 2 * wave.channels;
+    const auto frame_size = wave.sample_bytes * wave.channels;
     const auto source_size = wave.data_size;
     const auto size = source_size + (std::uint64_t{prefix} + suffix) * frame_size;
-    if (size > std::numeric_limits<std::uint32_t>::max() - 36) {
+    if (size + (size & 1u) > std::numeric_limits<std::uint32_t>::max() - 36) {
         throw WaveError{"output_limit", "The padded output exceeds a RIFF WAVE header limit."};
     }
     wave.data_size = static_cast<std::uint32_t>(size);
@@ -1006,13 +1006,16 @@ void pad_silence(std::ifstream& input, Wave wave, const std::filesystem::path& d
         write_silence(prefix * frame_size);
         copy_pcm(input, output, source_size);
         write_silence(suffix * frame_size);
+        write_data_padding(output, wave.data_size);
         return wave.data_size / frame_size;
     });
     std::cout.imbue(std::locale::classic());
     std::cout << "{\"operation\":\"" << padding_operation << "\",\"resultVersion\":" << result_version
               << ",\"sampleRateHz\":" << wave.rate << ",\"channels\":" << wave.channels
               << ",\"frames\":" << frames << ",\"sourceFrames\":" << source_size / frame_size
-              << ",\"prefixFrames\":" << prefix << ",\"suffixFrames\":" << suffix << "}\n";
+              << ",\"prefixFrames\":" << prefix << ",\"suffixFrames\":" << suffix;
+    if (wave.sample_bytes == 3) std::cout << ",\"sampleBits\":24";
+    std::cout << "}\n";
 }
 
 void invert_polarity(std::ifstream& input, const Wave& wave, const std::filesystem::path& destination,
@@ -1396,7 +1399,7 @@ int main(int argc, char** argv) {
             const auto prefix = parse_frame(std::basic_string_view<Char>(argv[4]), "invalid_padding_frames");
             const auto suffix = parse_frame(std::basic_string_view<Char>(argv[5]), "invalid_padding_frames");
             auto input = open_wave(argv[2]);
-            pad_silence(input, inspect_wave(input), argv[3], prefix, suffix);
+            pad_silence(input, inspect_wave(input, true), argv[3], prefix, suffix);
             return 0;
         }
         if (reverse) {

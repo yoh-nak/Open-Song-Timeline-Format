@@ -1289,7 +1289,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 分析工具接受单声道或立体声 RIFF WAVE 整数 PCM。结果按文件中的声道顺序提供采样率、帧数、峰值和 RMS。PCM16 样本除以 32,768，三字节 PCM24 样本除以 8,388,608。空文件的峰值和 RMS 均为零。
 
-读取三字节 PCM24 时，`--inspect` 和 `portable_dsp_wav_inspect` 的结果包含 `sampleBits: 24`。−8,388,608 的线性绝对幅度为 1，+8,388,607 的幅度为 1 − 2⁻²³。区间和窗口采用相同的尺度。对齐比较可同时使用 PCM16 和 PCM24。片段提取和时间倒序也支持 PCM24。PCM16 端点计数和输出 WAV 的信号处理要求 PCM16 输入。
+读取三字节 PCM24 时，`--inspect` 和 `portable_dsp_wav_inspect` 的结果包含 `sampleBits: 24`。−8,388,608 的线性绝对幅度为 1，+8,388,607 的幅度为 1 − 2⁻²³。区间和窗口采用相同的尺度。对齐比较可同时使用 PCM16 和 PCM24。片段提取、时间倒序和首尾添加静音也支持 PCM24。PCM16 端点计数和输出 WAV 的信号处理要求 PCM16 输入。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -2077,7 +2077,7 @@ reversed.wav   (0, 0)         (-8192, 1024)  (8192, -4096)
 <a id="add-silence-to-the-ends-of-a-wav"></a>
 ### 在 WAV 的两端添加静音
 
-在单声道或立体声 PCM16 WAV 的开头和结尾添加指定数量的静音帧。某侧设为 0 时跳过该侧。输出保留原有 PCM、采样率和声道顺序。
+在单声道或立体声 PCM16 或三字节 PCM24 WAV 的开头和结尾添加指定数量的静音帧。某侧设为 0 时保留该侧原样。输出保留原始样本字节、位深、采样率和声道顺序。PCM24 的结果包含 `sampleBits: 24`。从 `prefixFrames` 开始提取 `sourceFrames` 个帧即可恢复原始音频。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --pad-silence input.wav padded.wav 7 4100

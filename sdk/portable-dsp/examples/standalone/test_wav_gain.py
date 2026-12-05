@@ -1843,6 +1843,44 @@ def check_polarity(tool, root):
         assert not rejected.exists()
 
 
+def check_pcm24_padding(tool, root):
+    descriptor = json.loads(subprocess.check_output([tool, "--describe-padding"]))
+    assert descriptor["audio"]["encodings"] == ["pcm-s16le", "pcm-s24le"]
+    for label, channels, samples, prefix, suffix in (
+        ("odd-mono", 1, (-8388608, 1), 1, 2),
+        ("stereo", 2, (-1, 3, 8388607, -8388608), 4103, 1),
+        ("empty", 1, (), 1, 0),
+        ("unchanged", 1, (1,), 0, 0),
+    ):
+        source = root / f"padding24-source-{label}.wav"
+        output = root / f"padding24-output-{label}.wav"
+        expected = root / f"padding24-expected-{label}.wav"
+        restored = root / f"padding24-restored-{label}.wav"
+        write_pcm24(source, channels, samples)
+        write_pcm24(expected, channels, (0,) * (prefix * channels) + samples + (0,) * (suffix * channels))
+        original = source.read_bytes()
+        frames = len(samples) // channels
+        report = json.loads(subprocess.check_output([tool, "--pad-silence", source, output, str(prefix), str(suffix)]))
+        assert report == {
+            "operation": "padSilence", "resultVersion": 1, "sampleRateHz": 48000, "channels": channels,
+            "frames": prefix + frames + suffix, "sourceFrames": frames, "prefixFrames": prefix,
+            "suffixFrames": suffix, "sampleBits": 24,
+        }
+        assert output.read_bytes() == expected.read_bytes()
+        subprocess.check_output([tool, "--extract", output, restored, str(prefix), str(frames)])
+        assert restored.read_bytes() == original and source.read_bytes() == original
+
+    empty = root / "padding24-source-empty.wav"
+    existing = root / "padding24-expected-empty.wav"
+    before = existing.read_bytes()
+    # The data alone fits the RIFF size field; the required pad byte does not.
+    limit = (2**32 - 1 - 36) // 3
+    denied = subprocess.run([tool, "--json-errors", "--pad-silence", empty, existing, str(limit), "0"],
+                            capture_output=True)
+    assert denied.returncode == 1 and json.loads(denied.stderr)["code"] == "output_limit"
+    assert existing.read_bytes() == before
+
+
 def check_crest_factor(tool, root):
     source = root / "crest-factor.wav"
     with wave.open(str(source), "wb") as audio:
@@ -1941,4 +1979,5 @@ if __name__ == "__main__":
         check_reverse(sys.argv[1], root)
         check_pcm24_reverse(sys.argv[1], root)
         check_padding(sys.argv[1], root)
+        check_pcm24_padding(sys.argv[1], root)
         check_polarity(sys.argv[1], root)

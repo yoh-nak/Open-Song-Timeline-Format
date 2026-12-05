@@ -1289,7 +1289,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 RIFF WAVのモノラルまたはステレオの整数PCMを解析し、サンプルレート、フレーム数、チャンネル順のピークとRMSを返します。線形振幅はPCM16なら32,768、3バイトで格納されたPCM24なら8,388,608でサンプルを割った値です。空のファイルではピークとRMSは0です。
 
-PCM24では `--inspect` と `portable_dsp_wav_inspect` の結果に `sampleBits: 24` が入ります。たとえば −8,388,608 の絶対振幅は1、+8,388,607 は 1 − 2⁻²³ です。範囲指定と区間ごとの測定でも同じ尺度を使います。サンプルレートや区間がそろっていれば、PCM16とPCM24を比較できます。PCM24は区間の切り出しと逆再生用の書き出しにも使えます。PCM16の端点カウントと、信号を加工してWAVを出力する操作にはPCM16入力が必要です。
+PCM24では `--inspect` と `portable_dsp_wav_inspect` の結果に `sampleBits: 24` が入ります。たとえば −8,388,608 の絶対振幅は1、+8,388,607 は 1 − 2⁻²³ です。範囲指定と区間ごとの測定でも同じ尺度を使います。サンプルレートや区間がそろっていれば、PCM16とPCM24を比較できます。PCM24は区間の切り出し、逆再生用の書き出し、前後の無音追加にも使えます。PCM16の端点カウントと、信号を加工してWAVを出力する操作にはPCM16入力が必要です。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -2077,7 +2077,7 @@ MCPでも同じ引数を `portable_dsp_wav_reverse` に渡します。元のサ�
 <a id="add-silence-to-the-ends-of-a-wav"></a>
 ### WAVの先頭と末尾に無音を追加する
 
-モノラルまたはステレオのPCM16 WAVの先頭と末尾に、指定したフレーム数の無音を付けます。0を指定した側には追加しません。元のPCM、サンプルレート、チャンネル順を保ちます。
+モノラルまたはステレオのPCM16と、1サンプル3バイトのPCM24の先頭と末尾に、指定したフレーム数の無音を加えます。0を指定した側はそのままです。元のサンプルのバイト列、ビット深度、サンプルレート、チャンネル順を保ちます。PCM24の結果には `sampleBits: 24` が入ります。`prefixFrames` を開始位置、`sourceFrames` をフレーム数として切り出すと元の音声を取り出せます。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --pad-silence input.wav padded.wav 7 4100

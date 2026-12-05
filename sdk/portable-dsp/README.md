@@ -1255,7 +1255,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 The inspector accepts mono or stereo integer PCM in RIFF WAVE format. It reports sample rate, frame count, peak and RMS in file channel order. Samples are scaled by 32,768 for PCM16 and 8,388,608 for packed PCM24. Empty files report zero peak and RMS.
 
-For packed PCM24, `--inspect` and `portable_dsp_wav_inspect` return `sampleBits: 24`. For example, the sample −8,388,608 has linear magnitude 1 and +8,388,607 has magnitude 1 − 2⁻²³. Range and window measurements use the same normalization. Aligned comparisons can mix PCM16 and PCM24. Extraction and reversal also accept PCM24. PCM16 endpoint counts and signal processing that writes WAV files require PCM16.
+For packed PCM24, `--inspect` and `portable_dsp_wav_inspect` return `sampleBits: 24`. For example, the sample −8,388,608 has linear magnitude 1 and +8,388,607 has magnitude 1 − 2⁻²³. Range and window measurements use the same normalization. Aligned comparisons can mix PCM16 and PCM24. Extraction, reversal and silence padding also accept PCM24. PCM16 endpoint counts and signal processing that writes WAV files require PCM16.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -2016,7 +2016,7 @@ Pass the same arguments to `portable_dsp_wav_reverse` over MCP. Use the generate
 
 ### Add silence to the ends of a WAV
 
-Add a specified number of silent frames before and after a mono or stereo PCM16 WAV. A count of zero skips that side. The output keeps the source PCM, sample rate and channel order.
+Add a specified number of silent frames before and after a mono or stereo PCM16 or packed PCM24 WAV. A count of zero skips that side. The output keeps the original sample bytes, sample width, sample rate and channel order. The PCM24 result includes `sampleBits: 24`. Use `prefixFrames` as the start frame and `sourceFrames` as the count to recover the original audio with the extractor.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --pad-silence input.wav padded.wav 7 4100

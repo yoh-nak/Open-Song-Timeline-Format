@@ -278,6 +278,7 @@ def describe_reverse(descriptor):
 
 
 def describe_padding(descriptor):
+    widths = "PCM16 or packed PCM24" if "pcm-s24le" in descriptor["audio"].get("encodings", ()) else "PCM16"
     parameters = {}
     for name, side in (("prefixFrames", "before"), ("suffixFrames", "after")):
         field = descriptor["parameters"][name]
@@ -285,7 +286,7 @@ def describe_padding(descriptor):
         parameters[name]["description"] = f"Silent frames to add {side} the input."
     return describe_wav_writer(
         descriptor, "portable_dsp_wav_pad_silence",
-        "Add silent PCM16 frames before and after a WAV and write a new WAV in the audio directory.",
+        f"Add silent frames before and after a {widths} WAV and write a new WAV in the audio directory.",
         parameters,
     )
 

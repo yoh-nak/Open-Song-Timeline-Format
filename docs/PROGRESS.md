@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 24ビットWAVの前後に無音を追加する
+
+developのea1a79e0から、独立WAVツールでPCM24の前後に任意の長さの無音を追加できる。Windows CLIで奇数長のモノラル、複数ブロックの無音を含むステレオ、空入力、追加0フレームを照合し、再抽出で元のWAVを復元した。データだけが上限内でRIFFのパディングを含めると超える要求も拒否した。MCPで無音付き出力と再抽出のバイト列を確認し、CLI・MCPの回帰試験も通過。次は同じサンプル幅のPCM24を連結し、両入力の各区間が元ファイルと一致することを検証する。正式リリースは保留。 [無音追加の手順](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)
+
 ## 24ビットWAVを逆再生用に書き出す
 
 developのe866b1d8から、独立WAVツールでPCM24の再生フレームを逆順にできる。Windows CLIでモノラル3フレーム、ステレオ8,201フレーム、空入力の書き出しを独立したWAVと照合し、2回の反転で元のバイト列に戻ることを確認した。MCPでは3フレームの往復と出力スキーマを検証。CLIとMCPの既存試験も通過。次はPCM24の前後に無音を挿入できるよう、フレーム幅とRIFFサイズ上限にパディングを反映する。正式リリースは保留。 [逆再生用の書き出し手順](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)

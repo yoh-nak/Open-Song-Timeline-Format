@@ -32,6 +32,8 @@ async def check_pcm24(process, tools, executable, directory):
     source16 = directory / "pcm16-reference.wav"
     extracted = directory / "pcm24-excerpt.wav"
     expected_clip = directory / "pcm24-cli-excerpt.wav"
+    padded = directory / "pcm24-padded.wav"
+    restored = directory / "pcm24-restored.wav"
     positive = 2**23 - 1
     write_pcm24(source, 1, (positive,) * 3)
     with wave.open(str(source16), "wb") as audio:
@@ -71,8 +73,26 @@ async def check_pcm24(process, tools, executable, directory):
         assert output["artifact"] == {"name": extracted.name, "mediaType": "audio/wav"}
         assert output["audioResult"] == expected and expected["sampleBits"] == 24
         assert extracted.read_bytes() == expected_clip.read_bytes()
+        padding = tools["portable_dsp_wav_pad_silence"]
+        padded_reply = await exchange(process, "tools/call", {
+            "name": padding["name"], "arguments": {
+                "source": source.name, "destination": padded.name, "prefixFrames": 1, "suffixFrames": 1,
+            },
+        }, 506)
+        assert "PCM24" in padding["description"] and not padded_reply.get("isError"), padded_reply
+        padded_output = padded_reply["structuredContent"]
+        Draft202012Validator(padding["outputSchema"]).validate(padded_output)
+        assert padded_output["audioResult"]["sampleBits"] == 24
+        write_pcm24(expected_clip, 1, (0, positive, positive, positive, 0))
+        assert padded.read_bytes() == expected_clip.read_bytes()
+        restored_reply = await exchange(process, "tools/call", {
+            "name": extractor["name"], "arguments": {
+                "source": padded.name, "destination": restored.name, "startFrame": 1, "frameCount": 3,
+            },
+        }, 507)
+        assert not restored_reply.get("isError") and restored.read_bytes() == source.read_bytes()
     finally:
-        for path in (source, source16, extracted, expected_clip):
+        for path in (source, source16, extracted, expected_clip, padded, restored):
             path.unlink(missing_ok=True)
 
 
