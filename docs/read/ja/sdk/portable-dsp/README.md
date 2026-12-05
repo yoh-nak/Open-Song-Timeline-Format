@@ -980,6 +980,15 @@ Cからは `portable_dsp_c_process_hard_clip` にFloat32のサンプル数、dri
 
 Pythonでは、書き込み可能で連続したFloat32バッファーを `HardClip(library_path).apply(samples, drive=2, ceiling=0.5, mix=0.5)` に渡します。新しいC関数を備える前のライブラリを使うと初期化で `RuntimeError` が発生します。実行例はC++と同じ3組のステレオサンプルを表示します。 [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_hard_clip.py)
 
+<a name="standalone-hard-clip-wav"></a>
+
+WAVを処理するときは、モノラルまたはステレオのPCM16を読み、インストール済みCライブラリで処理し、同じ長さの新規WAVに書き出します。`--describe` で入力と結果のスキーマを確認できます。ウェットの上限を0.5、混合比を0.5とした試験では、フルスケールのステレオ入力がPCM16で±24,576になりました。 [WAV CLI](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_hard_clip_wav.py)
+
+```sh
+python examples/c-api/portable_dsp_hard_clip_wav.py --describe
+python examples/c-api/portable_dsp_hard_clip_wav.py /path/to/libportable_dsp_c.so input.wav clipped.wav --drive 2 --ceiling 0.5 --mix 0.5
+```
+
 <a name="sample-peak-limiter"></a>
 
 ## 独立C++アプリでサンプルピークを制限する

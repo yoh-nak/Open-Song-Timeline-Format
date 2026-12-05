@@ -980,6 +980,15 @@ CompressorSettings 中 threshold_db 和 makeup_db 的范围为 −120 至 24 dB�
 
 在 Python 中，可将连续、可写的 Float32 缓冲区传给 `HardClip(library_path).apply(samples, drive=2, ceiling=0.5, mix=0.5)`。若共享库早于此可选 C 函数，构造效果器时会抛出 `RuntimeError`。示例打印与安装后的 C++ 示例相同的三组立体声采样。 [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_hard_clip.py)
 
+<a name="standalone-hard-clip-wav"></a>
+
+CLI 读取单声道或立体声 PCM16 WAV，调用已安装的 C 效果器，输出时长相同的新 WAV。`--describe` 显示输入与结果模式。在湿路上限为 0.5 且混合比例为 0.5 的测试中，满幅立体声输入处理为 PCM16 值 ±24576。 [WAV CLI](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_hard_clip_wav.py)
+
+```sh
+python examples/c-api/portable_dsp_hard_clip_wav.py --describe
+python examples/c-api/portable_dsp_hard_clip_wav.py /path/to/libportable_dsp_c.so input.wav clipped.wav --drive 2 --ceiling 0.5 --mix 0.5
+```
+
 <a name="sample-peak-limiter"></a>
 
 ## 在独立 C++ 应用中限制采样峰值

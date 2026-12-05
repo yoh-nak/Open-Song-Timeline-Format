@@ -980,6 +980,15 @@ En C, llama a `portable_dsp_c_process_hard_clip` con el número de muestras Floa
 
 En Python, pasa un búfer Float32 contiguo y escribible a `HardClip(library_path).apply(samples, drive=2, ceiling=0.5, mix=0.5)`. Una biblioteca anterior a la función opcional de C genera `RuntimeError` al crear el efecto. El ejemplo imprime los mismos tres pares estéreo que el ejemplo C++ instalado. [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_hard_clip.py)
 
+<a name="standalone-hard-clip-wav"></a>
+
+La CLI lee un WAV PCM16 mono o estéreo, ejecuta el efecto C instalado y escribe un nuevo WAV de la misma duración. `--describe` muestra los esquemas de entrada y salida. Con un techo de 0,5 y mezcla a la mitad, una entrada estéreo a escala completa da valores PCM de ±24 576. [WAV CLI](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_hard_clip_wav.py)
+
+```sh
+python examples/c-api/portable_dsp_hard_clip_wav.py --describe
+python examples/c-api/portable_dsp_hard_clip_wav.py /path/to/libportable_dsp_c.so input.wav clipped.wav --drive 2 --ceiling 0.5 --mix 0.5
+```
+
 <a name="sample-peak-limiter"></a>
 
 ## Limitar el pico de muestra en una aplicación C++ independiente

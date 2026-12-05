@@ -951,6 +951,15 @@ C consumers call `portable_dsp_c_process_hard_clip` with the Float32 sample coun
 
 Python applications can call `HardClip(library_path).apply(samples, drive=2, ceiling=0.5, mix=0.5)` on a writable contiguous Float32 buffer. A library predating the optional C entry point raises `RuntimeError` when constructing the effect. The included example prints the same three stereo pairs as the installed C++ example. [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_hard_clip.py)
 
+<a name="standalone-hard-clip-wav"></a>
+
+For file processing, the CLI reads a mono or stereo PCM16 WAV, runs the installed C effect, and writes a new WAV of the same duration. `--describe` lists the inputs and result schema. A wet ceiling of 0.5 with half mix yields PCM values ±24576 for a full-scale stereo input. [WAV CLI](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_hard_clip_wav.py)
+
+```sh
+python examples/c-api/portable_dsp_hard_clip_wav.py --describe
+python examples/c-api/portable_dsp_hard_clip_wav.py /path/to/libportable_dsp_c.so input.wav clipped.wav --drive 2 --ceiling 0.5 --mix 0.5
+```
+
 <a name="sample-peak-limiter"></a>
 
 ## Limit sample peaks in a standalone C++ application
