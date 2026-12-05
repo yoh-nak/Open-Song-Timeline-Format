@@ -999,6 +999,16 @@ The local MCP adapter lists `portable_dsp_wav_tanh_saturation` when the installe
 {"name":"portable_dsp_wav_tanh_saturation","arguments":{"source":"input.wav","destination":"saturated.wav","drive":2,"ceiling":0.5,"mix":0.5}}
 ```
 
+<a name="compare-standalone-tanh-saturation"></a>
+
+
+Use the independent inspection bridge with `--tanh-saturation 2 0.5 0.5 --frames-per-window 2` to measure peak and RMS after processing. For the same three-frame stereo input as the hard-clip test, the first two tanh output frames measured a left peak of 0.74985 and left RMS of 0.63378.
+
+```sh
+python examples/c-api/portable_dsp_delay_inspect_mcp.py LIBRARY examples/standalone/wav_gain_mcp.py \
+  WAV_TOOL audio-directory input.wav saturated.wav --tanh-saturation 2 0.5 0.5 --frames-per-window 2
+```
+
 <a name="measured-saturation-curves"></a>
 
 #### Measured transfer curves

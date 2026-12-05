@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## tanh処理前後を独立WAV検査で照合する
+
+developの26ae1c00から、ローカルMCPのtanh処理と独立WAV検査をつなげた。Windowsで新DLLとハードクリップのみの旧DLLを使う試験が通過した。新DLLの処理結果は、3フレームを2と1フレームの窓で比較できる。最初の窓の左ピークは約0.74985、RMSは約0.63378で、WAVから読んだPCMで照合した。元WAVは全バイト一致。GitHub Actions 47486504937で前工程のDSP・CLAPジョブを確認した。正式リリースは保留。 [独立検査の例](read/ja/sdk/portable-dsp/README.md#compare-standalone-tanh-saturation)
+
+次はMusic Generation EngineのHarmonyで、同じシードから同じ候補を生成し、候補の採用時にもシードを照合する。
+
 ## ローカルMCPにtanhサチュレーションを追加する
 
 developの2a6b768dから、インストール済みライブラリが提供する場合に `portable_dsp_wav_tanh_saturation` を公開した。Windowsでtanh対応・ハードクリップのみ・両方を備える前の3種類のDLLを使って試験した。新しいtanh経路は、処理単位を変えた直接CLIと全バイト一致。旧ライブラリでの非公開、不正な上限の拒否、既存WAVの非上書きも確認した。正式リリースは保留。 [MCPの呼び出し例](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation-over-mcp)

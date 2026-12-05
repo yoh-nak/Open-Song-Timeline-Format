@@ -1033,6 +1033,16 @@ python examples/c-api/portable_dsp_tanh_wav.py /path/to/libportable_dsp_c.so inp
 {"name":"portable_dsp_wav_tanh_saturation","arguments":{"source":"input.wav","destination":"saturated.wav","drive":2,"ceiling":0.5,"mix":0.5}}
 ```
 
+<a name="compare-standalone-tanh-saturation"></a>
+
+
+独立WAV検査のコマンドで `--tanh-saturation 2 0.5 0.5 --frames-per-window 2` を選ぶと、tanh処理前後のピークとRMSを測れます。ハードクリップ試験と同じ3フレームのステレオ入力を使い、tanh処理後の最初の2フレームでは左ピークが約0.74985、左RMSが約0.63378でした。
+
+```sh
+python examples/c-api/portable_dsp_delay_inspect_mcp.py LIBRARY examples/standalone/wav_gain_mcp.py \
+  WAV_TOOL audio-directory input.wav saturated.wav --tanh-saturation 2 0.5 0.5 --frames-per-window 2
+```
+
 <a name="measured-saturation-curves"></a>
 
 #### 実測した入出力カーブ

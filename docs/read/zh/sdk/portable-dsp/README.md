@@ -1033,6 +1033,16 @@ python examples/c-api/portable_dsp_tanh_wav.py /path/to/libportable_dsp_c.so inp
 {"name":"portable_dsp_wav_tanh_saturation","arguments":{"source":"input.wav","destination":"saturated.wav","drive":2,"ceiling":0.5,"mix":0.5}}
 ```
 
+<a name="compare-standalone-tanh-saturation"></a>
+
+
+在独立检查连接中使用 `--tanh-saturation 2 0.5 0.5 --frames-per-window 2`，可测量处理前后的峰值和 RMS。对硬削波测试使用的同一段三帧立体声输入，tanh 输出前两帧的左声道峰值约为 0.74985，RMS 约为 0.63378。
+
+```sh
+python examples/c-api/portable_dsp_delay_inspect_mcp.py LIBRARY examples/standalone/wav_gain_mcp.py \
+  WAV_TOOL audio-directory input.wav saturated.wav --tanh-saturation 2 0.5 0.5 --frames-per-window 2
+```
+
 <a name="measured-saturation-curves"></a>
 
 #### 实测传输曲线

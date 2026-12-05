@@ -155,6 +155,8 @@ def main():
     mode.add_argument("--threshold-db", type=float, help="Enable compression with this threshold in dBFS")
     mode.add_argument("--hard-clip", type=float, nargs=3, metavar=("DRIVE", "CEILING", "MIX"),
                       help="Apply hard clipping before measuring changes in peak and RMS.")
+    mode.add_argument("--tanh-saturation", type=float, nargs=3, metavar=("DRIVE", "CEILING", "MIX"),
+                      help="Apply tanh saturation before measuring changes in peak and RMS.")
     mode.add_argument("--sine-program", action="store_true", help="Render a JSON note program before measuring")
     parser.add_argument("--ratio", type=float)
     parser.add_argument("--knee-db", type=float)
@@ -195,10 +197,11 @@ def main():
         elif options.coefficients_json is not None:
             operation = fir_and_compare(*backend, **files, coefficients=options.coefficients_json,
                                         frames_per_window=options.frames_per_window)
-        elif options.hard_clip is not None:
-            drive, ceiling, mix = options.hard_clip
+        elif options.hard_clip is not None or options.tanh_saturation is not None:
+            drive, ceiling, mix = options.hard_clip or options.tanh_saturation
+            operation_name = "portable_dsp_wav_hard_clip" if options.hard_clip is not None else "portable_dsp_wav_tanh_saturation"
             operation = _process_and_compare(
-                *backend, **files, tool="portable_dsp_wav_hard_clip",
+                *backend, **files, tool=operation_name,
                 settings={"drive": drive, "ceiling": ceiling, "mix": mix},
                 frames_per_window=options.frames_per_window,
             )

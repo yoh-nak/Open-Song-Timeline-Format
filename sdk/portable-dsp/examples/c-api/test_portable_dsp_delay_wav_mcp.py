@@ -469,7 +469,7 @@ async def check_sine_pool(call, tool, library, directory):
 
 
 def check_chain(library, inspect_adapter, wav_tool, directory, *, delay_only, without_fir, without_compressor,
-                without_hard_clip):
+                without_hard_clip, without_tanh):
     script = Path(__file__).with_name("portable_dsp_delay_inspect_mcp.py")
     command = [sys.executable, script, library, inspect_adapter, wav_tool, directory]
     report = json.loads(subprocess.check_output([*command, "source.wav", "連携.wav", "--delay-frames", "2"], timeout=30))
@@ -537,15 +537,17 @@ def check_chain(library, inspect_adapter, wav_tool, directory, *, delay_only, wi
     if not without_compressor:
         check_compression_chain(command, directory)
     if not without_hard_clip:
-        check_hard_clip_chain(command, directory)
+        check_saturation_chain(command, directory, "--hard-clip", (-24576, 24576, 16384, -1800, 2, -2))
+    if not without_tanh:
+        check_saturation_chain(command, directory, "--tanh-saturation", (-24571, 24570, 16089, -1791, 2, -2))
 
 
-def check_hard_clip_chain(command, directory):
+def check_saturation_chain(command, directory, option, expected_pcm):
     source = directory / "source.wav"
-    destination = directory / "clipped-and-measured.wav"
+    destination = directory / (option[2:] + "-measured.wav")
     original = source.read_bytes()
     result = json.loads(subprocess.check_output([
-        *command, source.name, destination.name, "--hard-clip", "2", ".5", ".5", "--frames-per-window", "2",
+        *command, source.name, destination.name, option, "2", ".5", ".5", "--frames-per-window", "2",
     ], timeout=30))
     assert result["artifact"] == {"name": destination.name, "mediaType": "audio/wav"}
     assert result["audioResult"] == {"sampleRateHz": 48000, "channels": 2, "sourceFrames": 3, "outputFrames": 3,
@@ -553,10 +555,13 @@ def check_hard_clip_chain(command, directory):
     first, tail = result["comparison"]["windows"]
     assert (first["startFrame"], first["frames"], tail["startFrame"], tail["frames"]) == (0, 2, 2, 1)
     assert first["beforePeakLinear"] == [1, 32767 / 32768]
-    assert first["afterPeakLinear"] == [.75, .75]
-    assert tail["afterPeakLinear"] == [2 / 32768, 2 / 32768]
+    with wave.open(str(destination), "rb") as audio:
+        pcm = struct.unpack("<6h", audio.readframes(3))
+    assert pcm == expected_pcm
+    assert first["afterPeakLinear"] == [max(abs(pcm[i]), abs(pcm[i + 2])) / 32768 for i in (0, 1)]
+    assert tail["afterPeakLinear"] == [abs(sample) / 32768 for sample in pcm[4:]]
     expected_before = math.sqrt((1 + .5 ** 2) / 2)
-    expected_after = math.sqrt((.75 ** 2 + .5 ** 2) / 2)
+    expected_after = math.sqrt((pcm[0] ** 2 + pcm[2] ** 2) / 2) / 32768
     assert math.isclose(first["beforeRmsLinear"][0], expected_before, rel_tol=1e-15)
     assert math.isclose(first["afterRmsLinear"][0], expected_after, rel_tol=1e-15)
     assert math.isclose(first["rmsDeltaLinear"][0], expected_after - expected_before, rel_tol=1e-15)
@@ -651,7 +656,8 @@ if __name__ == "__main__":
                         options.wav_tool.resolve(strict=True), directory, delay_only=options.delay_only,
                         without_fir=options.without_fir or options.delay_only,
                         without_compressor=options.without_compressor or options.delay_only,
-                        without_hard_clip=options.without_hard_clip or options.delay_only)
+                        without_hard_clip=options.without_hard_clip or options.delay_only,
+                        without_tanh=options.without_tanh or options.delay_only)
             if not without_sine:
                 check_sine_chain(library, options.inspect_adapter.resolve(strict=True),
                                  options.wav_tool.resolve(strict=True), directory)
