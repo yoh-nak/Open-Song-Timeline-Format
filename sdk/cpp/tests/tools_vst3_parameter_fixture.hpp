@@ -7,6 +7,7 @@
 #include "pluginterfaces/vst/ivstunits.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstring>
 #include <iterator>
@@ -28,6 +29,11 @@ constexpr bool levelChoice = true;
 constexpr bool levelChoice = false;
 #endif
 constexpr std::u16string_view levelLabels[]{u"Muted", u"Unity", u"Double"};
+#ifdef OSTF_VST3_AUTOMATION_FIXTURE
+constexpr bool automationFixture = true;
+#else
+constexpr bool automationFixture = false;
+#endif
 
 class Gain final : public IComponent, public IEditController, public IAudioProcessor {
 public:
@@ -103,6 +109,7 @@ public:
         info = {};
         info.id = gainId;
         info.defaultNormalizedValue = defaultGain;
+        if constexpr (automationFixture) info.flags = ParameterInfo::kCanAutomate;
         info.unitId = kRootUnitId;
         if constexpr (levelChoice) {
             info.stepCount = 2;
@@ -176,7 +183,9 @@ public:
             data.numSamples < 1 || data.numSamples > maxSamples_ || data.numInputs != 1 || data.numOutputs != 1 ||
             !monoBuffer(data.inputs) || !monoBuffer(data.outputs)) return kInvalidArgument;
 
-        // This fixture accepts an immediate change at the start of a block.
+        if constexpr (automationFixture) return processAutomation(data);
+
+        // The other fixtures exercise an immediate change at the start of a block.
         auto gain = processorGain_;
         if (auto* changes = data.inputParameterChanges) {
             if (changes->getParameterCount() != 1) return kInvalidArgument;
@@ -196,8 +205,43 @@ public:
     uint32 PLUGIN_API getTailSamples() override { return 0; }
 
 private:
+    tresult processAutomation(ProcessData& data) {
+        struct Change { int32 frame; ParamValue gain; };
+        std::array<Change, 4> points{};
+        int32 count = 0;
+        if (auto* changes = data.inputParameterChanges) {
+            if (changes->getParameterCount() != 1) return kInvalidArgument;
+            auto* queue = changes->getParameterData(0);
+            if (!queue || queue->getParameterId() != gainId) return kInvalidArgument;
+            count = queue->getPointCount();
+            if (count <= 0 || count > static_cast<int32>(points.size())) return kInvalidArgument;
+            int32 previous = -1;
+            for (int32 index = 0; index < count; ++index) {
+                auto& point = points[index];
+                if (queue->getPoint(index, point.frame, point.gain) != kResultOk ||
+                    point.frame <= previous || point.frame >= data.numSamples || !valid(point.gain))
+                    return kInvalidArgument;
+                previous = point.frame;
+            }
+        }
+        const auto* input = data.inputs[0].channelBuffers32[0];
+        auto* output = data.outputs[0].channelBuffers32[0];
+        auto gain = processorGain_;
+        bool silent = true;
+        int32 next = 0;
+        for (int32 frame = 0; frame < data.numSamples; ++frame) {
+            if (next < count && points[next].frame == frame) gain = points[next++].gain;
+            output[frame] = input[frame] * static_cast<Sample32>(gain);
+            silent = silent && output[frame] == 0;
+        }
+        processorGain_ = gain;
+        data.outputs[0].silenceFlags = silent ? 1 : 0;
+        return kResultOk;
+    }
+
     static_assert(sizeof(ParamValue) == sizeof(uint64) && std::numeric_limits<ParamValue>::is_iec559);
-    static constexpr unsigned char stateMagic[]{'V', '3', levelChoice ? 'E' : signalSwitch ? 'B' : 'G', 'P', 1, 0, 0, 0};
+    static constexpr unsigned char stateMagic[]{
+        'V', '3', automationFixture ? 'A' : levelChoice ? 'E' : signalSwitch ? 'B' : 'G', 'P', 1, 0, 0, 0};
     static tresult readState(IBStream* stream, ParamValue& gain) {
         if (!stream) return kInvalidArgument;
         unsigned char bytes[16]{}, extra{};
@@ -227,9 +271,9 @@ private:
     static bool monoBuffer(const AudioBusBuffers* bus) {
         return bus && bus->numChannels == 1 && bus->channelBuffers32 && bus->channelBuffers32[0];
     }
-    static constexpr ParamID gainId = levelChoice ? 19 : signalSwitch ? 18 : 17;
+    static constexpr ParamID gainId = automationFixture ? 20 : levelChoice ? 19 : signalSwitch ? 18 : 17;
     static constexpr ParamValue plainScale = levelChoice ? 2 : signalSwitch ? 1 : 100;
-    static constexpr ParamValue defaultGain = levelChoice ? .5 : signalSwitch ? 1 : 0.35;
+    static constexpr ParamValue defaultGain = levelChoice ? .5 : signalSwitch || automationFixture ? 1 : 0.35;
     uint32 refs_ = 1;
     int32 maxSamples_ = 0;
     bool active_ = false;

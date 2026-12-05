@@ -30,34 +30,39 @@ private:
     uint32 refs_ = 1;
 };
 
-class SinglePoint final : public Borrowed<IParamValueQueue> {
+class ParameterQueue final : public Borrowed<IParamValueQueue> {
 public:
-    SinglePoint(ParamID id, ParamValue value, int32 offset) : id_(id), value_(value), offset_(offset) {}
+    struct Point { int32 offset; ParamValue value; };
+    ParameterQueue(ParamID id, ParamValue value, int32 offset) : id_(id), count_(1), points_{{{offset, value}}} {}
+    ParameterQueue(ParamID id, const std::array<Point, 4>& points, int32 count)
+        : id_(id), count_(count), points_(points) {}
     ParamID PLUGIN_API getParameterId() override { return id_; }
-    int32 PLUGIN_API getPointCount() override { return 1; }
+    int32 PLUGIN_API getPointCount() override { return count_; }
     tresult PLUGIN_API getPoint(int32 index, int32& offset, ParamValue& value) override {
-        if (index != 0) return kInvalidArgument;
-        offset = offset_;
-        value = value_;
+        if (index < 0 || index >= count_) return kInvalidArgument;
+        offset = points_[index].offset;
+        value = points_[index].value;
         return kResultOk;
     }
     tresult PLUGIN_API addPoint(int32, ParamValue, int32&) override { return kNotImplemented; }
 
 private:
     ParamID id_;
-    ParamValue value_;
-    int32 offset_;
+    int32 count_;
+    std::array<Point, 4> points_;
 };
 
 class SingleChange final : public Borrowed<IParameterChanges> {
 public:
     SingleChange(ParamID id, ParamValue value, int32 offset = 0) : point_(id, value, offset) {}
+    SingleChange(ParamID id, const std::array<ParameterQueue::Point, 4>& points, int32 count)
+        : point_(id, points, count) {}
     int32 PLUGIN_API getParameterCount() override { return 1; }
     IParamValueQueue* PLUGIN_API getParameterData(int32 index) override { return index == 0 ? &point_ : nullptr; }
     IParamValueQueue* PLUGIN_API addParameterData(const ParamID&, int32&) override { return nullptr; }
 
 private:
-    SinglePoint point_;
+    ParameterQueue point_;
 };
 
 struct Release {
@@ -94,6 +99,7 @@ public:
             });
     }
     std::array<Sample32, 4> output{};
+    void useUnitInput() { input_.fill(1); }
 
 private:
     IAudioProcessor& processor_;
@@ -153,6 +159,42 @@ inline const char* check(IComponent& component) {
         SingleChange restore(id, initial);
         if (controller.setParamNormalized(id, initial) != kResultOk || controller.getParamNormalized(id) != initial ||
             !block.matches(&restore, initial) || !block.matches(nullptr, initial)) return "restore did not reach audio";
+        return nullptr;
+    });
+}
+
+inline const char* automation(IComponent& component, std::istream& commands, std::ostream& replies) {
+    return withGain(component, [&](IEditController& controller, const ParameterInfo& parameter,
+                                  GainBlock& block) -> const char* {
+        gain_session::BlockPlan plan;
+        if (!(parameter.flags & ParameterInfo::kCanAutomate) || !gain_session::read_block_plan(commands, plan))
+            return "invalid automation fixture or plan";
+        const auto before = controller.getParamNormalized(parameter.id);
+        if (controller.normalizedParamToPlain(parameter.id, before) != plan.before ||
+            !block.matches(nullptr, before)) return "stale automation gain";
+        std::array<ParameterQueue::Point, 4> points{};
+        for (unsigned index = 0; index < plan.count; ++index) {
+            const auto [frame, percent] = plan.points[index];
+            const auto normalized = controller.plainParamToNormalized(parameter.id, percent);
+            if (controller.normalizedParamToPlain(parameter.id, normalized) != percent) return "inexact automation value";
+            points[index] = {static_cast<int32>(frame), normalized};
+        }
+        const auto previous = block.output;
+        auto malformed = points;
+        malformed[plan.count - 1].offset = 4;
+        SingleChange invalid(parameter.id, malformed, static_cast<int32>(plan.count));
+        if (block.render(&invalid) != kInvalidArgument || block.output != previous ||
+            !block.matches(nullptr, before)) return "invalid automation changed audio or gain";
+
+        block.useUnitInput();
+        SingleChange change(parameter.id, points, static_cast<int32>(plan.count));
+        if (block.render(&change) != kResultOk) return "automation queue failed";
+        const auto samples = block.output;
+        const auto last = points[plan.count - 1].value;
+        if (!block.matches(nullptr, last)) return "automation gain was not carried";
+        replies << "automation samples" << std::setprecision(std::numeric_limits<double>::max_digits10);
+        for (auto sample : samples) replies << ' ' << sample;
+        replies << ' ' << controller.normalizedParamToPlain(parameter.id, last) << '\n';
         return nullptr;
     });
 }

@@ -230,6 +230,10 @@ CLAP 原生测试在第 1 帧将增益设为 50%，在第 3 帧设为 25%。测�
 | L | 1 | 0.5 | 0.5 | 0.25 |
 | R | −1 | −0.5 | −0.5 | −0.25 |
 
+对于 VST3，使用 `-DOSTF_VST3_AUTOMATION_FIXTURE` 将 Windows 测试模块构建成独立文件，并重新构建加载器。单声道输出与 CLAP 左声道一致。拒绝含有越界点的队列时保留原有样本和增益。
+
+`python examples/sdk/tools-editing/check_native_automation.py --vst3 VST3_HOST GAIN_MODULE`
+
 <a id="compare-score-edits"></a>
 ## 比较乐曲数据的编辑
 

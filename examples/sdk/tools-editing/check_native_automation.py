@@ -1,4 +1,4 @@
-"""Render one confirmed automation proposal through the CLAP gain fixture."""
+"""Render the same confirmed automation proposal through native gain fixtures."""
 
 import json
 from pathlib import Path
@@ -14,14 +14,20 @@ def encode(value):
     return json.dumps(value, allow_nan=False).encode()
 
 
-def replay(executable, module):
-    command = [str(Path(path).resolve(strict=True)) for path in (executable, module)] + ["--automation-session"]
+def replay(executable, module, *, vst3=False):
+    command = [str(Path(path).resolve(strict=True)) for path in (executable, module)]
+    if vst3:
+        command.append("--fixture")
+    command.append("--automation-session")
     context = {"projectId": "song-session", "instanceId": "vocal-gain", "projectRevision": 1, "catalogRevision": 1}
     block = {"id": "reference-block-41", "frameCount": 4}
     grants = {"read": True, "automate": True, "write": False, "modulate": False}
     catalog = {
         **context, "revision": 1,
-        "plugin": {"format": "clap", "pluginId": "org.ostf.portable-dsp.gain-preview"},
+        "plugin": {
+            "format": "vst3" if vst3 else "clap",
+            "pluginId": "E9754965F53D424490F2FCCC39C4437B" if vst3 else "org.ostf.portable-dsp.gain-preview",
+        },
         "parameters": [{"id": "gain", "name": "Gain", "type": "number", "unit": "percent", "value": 100,
                         "minimum": 0, "maximum": 100, "access": grants}],
     }
@@ -52,23 +58,34 @@ def replay(executable, module):
             f"{int(point['frameOffset'])} {point['value']}" for point in fields["points"]
         )])
         result = subprocess.run(command, input=plan, text=True, capture_output=True, check=True, timeout=10)
+        if vst3:
+            prefix = "automation samples "
+            lines = [line[len(prefix):] for line in result.stdout.splitlines() if line.startswith(prefix)]
+            require(len(lines) == 1, "the VST3 probe did not report one rendered block")
+            return [float(value) for value in lines[0].split()]
         return [float(value) for value in result.stdout.split()]
 
     require(check() == "checked" and launches == 0, "preview dispatched")
     grants["automate"] = False
     require(check(confirmed=True) == "denied" and launches == 0, "revoked grant dispatched")
     grants["automate"] = True
-    require(check(confirmed=True) == [1, .5, .5, .25, -1, -.5, -.5, -.25, 25],
-            "native stereo frames or carried gain differ")
+    expected = [1, .5, .5, .25, 25] if vst3 else [1, .5, .5, .25, -1, -.5, -.5, -.25, 25]
+    require(check(confirmed=True) == expected, "native frames or carried gain differ")
     require(check(confirmed=True) == "stale-block" and launches == 1, "consumed block dispatched again")
 
     # Verify the adapter's own guard against a mismatch between the view and the real plug-in.
     stale = subprocess.run(command, input="75 1\n1 50\n", text=True, capture_output=True, timeout=10)
-    require(stale.returncode == 3 and not stale.stdout, "native adapter accepted a stale before value")
-    print("CLAP automation: frames 1 and 3 applied; both SDKs agreed; replay and native stale gain were refused.")
+    stale_rejected = (stale.returncode == 4 and "stale automation gain" in stale.stderr and
+                      "automation samples " not in stale.stdout) if vst3 else stale.returncode == 3 and not stale.stdout
+    require(stale_rejected, "native adapter accepted a stale before value")
+    print(f"{'VST3' if vst3 else 'CLAP'} automation: frames 1 and 3 applied; "
+          "both SDKs agreed; replay and native stale gain were refused.")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
-        raise SystemExit("usage: check_native_automation.py CLAP_HOST GAIN_MODULE")
-    replay(*sys.argv[1:])
+    arguments = sys.argv[1:]
+    vst3 = bool(arguments and arguments[0] == "--vst3")
+    paths = arguments[1:] if vst3 else arguments
+    if len(paths) != 2:
+        raise SystemExit("usage: check_native_automation.py [--vst3] HOST GAIN_MODULE")
+    replay(*paths, vst3=vst3)

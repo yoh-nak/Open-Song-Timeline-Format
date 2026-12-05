@@ -105,6 +105,7 @@ int wmain(int argc, wchar_t** argv) {
     bool fixture = false;
     bool parameterAudio = false;
     bool parameterSession = false;
+    bool automationSession = false;
     int parameterSteps = 0;
     bool velocityProposal = false;
     const wchar_t* scaleContextPath = nullptr;
@@ -115,7 +116,7 @@ int wmain(int argc, wchar_t** argv) {
     const wchar_t* statePath = nullptr;
     const wchar_t* captureStatePath = nullptr;
     const auto usage = [] {
-        std::cerr << "Usage: ostf-tools-vst3-loader MODULE [--fixture [--parameter-audio | --parameter-session | --switch-session | --choice-session]] [--velocity-proposal] [--scale-context FILE] [--note-split-selection FILE] [--proposal-request FILE [--allow-proposal-decline]] [--class-id HEX [--state FILE] [--capture-state FILE]]\n";
+        std::cerr << "Usage: ostf-tools-vst3-loader MODULE [--fixture [--parameter-audio | --parameter-session | --switch-session | --choice-session | --automation-session]] [--velocity-proposal] [--scale-context FILE] [--note-split-selection FILE] [--proposal-request FILE [--allow-proposal-decline]] [--class-id HEX [--state FILE] [--capture-state FILE]]\n";
         return 2;
     };
     if (argc < 2) return usage();
@@ -125,6 +126,8 @@ int wmain(int argc, wchar_t** argv) {
             fixture = true;
         } else if (option == L"--parameter-audio" && !parameterAudio) {
             parameterAudio = true;
+        } else if (option == L"--automation-session" && !automationSession) {
+            automationSession = true;
         } else if ((option == L"--parameter-session" || option == L"--switch-session" ||
                     option == L"--choice-session") && !parameterSession) {
             parameterSession = true;
@@ -153,8 +156,8 @@ int wmain(int argc, wchar_t** argv) {
             captureStatePath = argv[++index];
         } else return usage();
     }
-    if ((parameterAudio || parameterSession) && (!fixture || !selected.empty())) return usage();
-    if (parameterAudio && parameterSession) return usage();
+    if ((parameterAudio || parameterSession || automationSession) && (!fixture || !selected.empty())) return usage();
+    if (int(parameterAudio) + int(parameterSession) + int(automationSession) > 1) return usage();
     const auto readBoundedFile = [](const wchar_t* path, std::string& output) {
         std::ifstream input(std::filesystem::path(path), std::ios::binary | std::ios::ate);
         const auto size = input.tellg();
@@ -296,6 +299,12 @@ int wmain(int argc, wchar_t** argv) {
                     std::cerr << "VST3 parameter audio test failed: " << error << '\n';
                 } else {
                     std::cout << "VST3 gain audio samples: 35% -> 25.5% -> 35%\n";
+                }
+            }
+            if (automationSession) {
+                if (const auto error = parameter_probe::automation(*component, std::cin, std::cout)) {
+                    ++probeErrors;
+                    std::cerr << "VST3 automation session failed: " << error << '\n';
                 }
             }
             if (parameterSession) {

@@ -230,6 +230,10 @@ La prueba con CLAP fija la ganancia al 50 % en la muestra 1 y al 25 % en la mues
 | L | 1 | 0.5 | 0.5 | 0.25 |
 | R | −1 | −0.5 | −0.5 | −0.25 |
 
+Para VST3, compile el módulo de Windows con `-DOSTF_VST3_AUTOMATION_FIXTURE` y un nombre distinto. Vuelva a compilar el cargador. La salida mono coincide con el canal izquierdo de CLAP. Los puntos fuera del bloque conservan las muestras y la ganancia anteriores.
+
+`python examples/sdk/tools-editing/check_native_automation.py --vst3 VST3_HOST GAIN_MODULE`
+
 <a id="compare-score-edits"></a>
 ## Comparar las ediciones de la partitura
 

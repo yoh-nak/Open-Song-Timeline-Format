@@ -267,18 +267,15 @@ enum class GainSession { off, gain, signal_switch, level_choice, automation };
 
 bool check_automation_block(const clap_plugin_t* plugin, const clap_plugin_params_t& params) {
     clap_param_info_t info{};
-    double before{}, current{};
-    unsigned count{};
+    double current{};
+    gain_session::BlockPlan input_plan;
     if (std::strcmp(plugin->desc->id, "org.ostf.portable-dsp.gain-preview") != 0 ||
         !params.get_info(plugin, 0, &info) || !(info.flags & CLAP_PARAM_IS_AUTOMATABLE) ||
-        !(std::cin >> before >> count) || !count || count > 4 ||
-        !params.get_value(plugin, info.id, &current) || current * 100 != before) return false;
+        !gain_session::read_block_plan(std::cin, input_plan) ||
+        !params.get_value(plugin, info.id, &current) || current * 100 != input_plan.before) return false;
     std::vector<clap_event_param_value_t> plan;
-    for (unsigned index = 0; index < count; ++index) {
-        uint32_t offset{};
-        double percent{};
-        if (!(std::cin >> offset >> percent) || offset >= 4 || (index && offset <= plan.back().header.time) ||
-            !std::isfinite(percent) || percent < 0 || percent > 100) return false;
+    for (unsigned index = 0; index < input_plan.count; ++index) {
+        const auto [offset, percent] = input_plan.points[index];
         const auto ratio = static_cast<float>(percent / 100);
         if (static_cast<double>(ratio) * 100 != percent) return false;
         auto change = event(offset, ratio);
@@ -286,8 +283,6 @@ bool check_automation_block(const clap_plugin_t* plugin, const clap_plugin_param
         change.cookie = info.cookie;
         plan.push_back(change);
     }
-    std::string extra;
-    if (std::cin >> extra) return false;
     const clap_input_events_t events{
         &plan,
         [](const clap_input_events_t* list) -> uint32_t {

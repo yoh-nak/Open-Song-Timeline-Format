@@ -16,7 +16,9 @@ namespace draft = ostf::tools::vst3_draft;
 namespace {
 
 constexpr TUID toolId = INLINE_UID(0x5db12f1b, 0x37c44ee1, 0xa660e331, 0x8c0d79a7);
-#if defined(OSTF_VST3_CHOICE_FIXTURE)
+#if defined(OSTF_VST3_AUTOMATION_FIXTURE)
+constexpr TUID plainId = INLINE_UID(0xe9754965, 0xf53d4244, 0x90f2fccc, 0x39c4437b);
+#elif defined(OSTF_VST3_CHOICE_FIXTURE)
 constexpr TUID plainId = INLINE_UID(0xdcd7a6ed, 0x1d3140ab, 0xb5685a62, 0xb61efc2c);
 #elif defined(OSTF_VST3_SWITCH_FIXTURE)
 constexpr TUID plainId = INLINE_UID(0x4666f86c, 0x7ee24864, 0xad45ae9a, 0xfdb69845);
@@ -212,6 +214,7 @@ public:
         if (!info || index < 0 || index >= countClasses()) return kInvalidArgument;
         *info = PClassInfo(index == 0 ? toolId : plainId, PClassInfo::kManyInstances,
                           "Audio Module Class", index == 0 ? "Curve Editor" :
+                          parameter_fixture::automationFixture ? "Automation Fixture" :
                           parameter_fixture::levelChoice ? "Level Choice Fixture" :
                           parameter_fixture::signalSwitch ? "Signal Switch Fixture" : "Basic Device");
         return kResultOk;

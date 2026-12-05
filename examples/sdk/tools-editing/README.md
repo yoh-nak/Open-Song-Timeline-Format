@@ -196,6 +196,8 @@ The native replay uses the same gate with a CLAP gain fixture. Run `python examp
 
 The replay also checks that preview, a revoked grant and reusing the consumed block ID cause zero additional renders. The native probe refuses a stale expected gain.
 
+For VST3, build the [Windows fixture](../../../sdk/cpp/README.md#windows-native-module-smoke-test) with `-DOSTF_VST3_AUTOMATION_FIXTURE` and a separate output filename. Rebuild the loader and run `python examples/sdk/tools-editing/check_native_automation.py --vst3 VST3_HOST GAIN_MODULE`. This fixture accepts the two points in one VST3 parameter queue. The mono output matches the CLAP left channel above. The probe also checks that a queue with an out-of-range second point leaves the previous samples and gain intact.
+
 ## Compare score edits
 
 The JavaScript and Python samples run the same test tool. Each host builds its own request from the same score and selection, validates the reply with its SDK, commits the edit, reopens the saved file and restores the original bytes with Undo. The selection arrives in reverse click order and each host rebuilds the saved Clip order.

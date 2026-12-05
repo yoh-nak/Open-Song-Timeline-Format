@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## VST3とCLAPのオートメーション出力を照合する
+
+developの692890e8から、VST3用の複数ポイント検証モードを追加した。Windowsで、同じ提案をVST3のパラメーターキューとCLAPのイベント列へ渡し、モノラルと左チャンネルの4サンプル（1、0.5、0.5、0.25）と次のブロックへ持ち越す25%を照合した。VST3は後半に無効なオフセットがあるキューを適用前に拒否し、出力とゲインを維持した。既存のVST3即時ゲイン・選択式・Tool検出とCLAP CTest 10件も通過。正式リリースは保留。次はProductionのデバイスオートメーション評価と `readCoreSourceFramePositions` を使い、保存済みSource Tickレーンをブロック提案へ変換する。 [2形式の再現手順](../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+
 ## CLAPで指定フレームにオートメーションを適用する
 
 developの81aa6b63から、承認済みの提案をCLAP Gainの実モジュールへ渡した。Windowsの4フレームでは、左右とも100%・50%・50%・25%のゲインになり、最後のゲイン25%を読み取れた。両SDKの判定が一致し、プレビュー・権限取り消し・同じブロックIDの再送では追加レンダーなし。ネイティブの現在値が提案の期待値と異なる場合も拒否した。CLAP CTest 10件通過。正式リリースは保留。次は `sdk/cpp/tests/tools_vst3_parameter_fixture.hpp` に複数ポイント用の検証モードを設け、同じ提案のモノラル出力を照合する。 [音声サンプルと再現手順](../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)

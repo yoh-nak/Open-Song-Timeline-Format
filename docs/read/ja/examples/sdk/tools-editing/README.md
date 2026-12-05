@@ -230,6 +230,10 @@ CLAPの実モジュールでフレーム1に50%、フレーム3に25%を適用�
 | L | 1 | 0.5 | 0.5 | 0.25 |
 | R | −1 | −0.5 | −0.5 | −0.25 |
 
+VST3ではWindows用フィクスチャーを `-DOSTF_VST3_AUTOMATION_FIXTURE` 付きで別名ビルドし、ローダーも再ビルドします。モノラル出力はCLAPの左チャンネルと一致します。範囲外のポイントを含むキューを拒否しても、元のサンプルとゲインが保たれます。
+
+`python examples/sdk/tools-editing/check_native_automation.py --vst3 VST3_HOST GAIN_MODULE`
+
 <a id="compare-score-edits"></a>
 ## スコア編集を比較する
 

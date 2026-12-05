@@ -222,6 +222,10 @@ The native CLAP replay sets gain to 50% at frame 1 and 25% at frame 3. It verifi
 | L | 1 | 0.5 | 0.5 | 0.25 |
 | R | −1 | −0.5 | −0.5 | −0.25 |
 
+For VST3 compile the Windows fixture with `-DOSTF_VST3_AUTOMATION_FIXTURE` and a distinct filename. Rebuild the loader. The mono output matches the CLAP left channel. A queue with a point outside the block preserves the previous samples and gain.
+
+`python examples/sdk/tools-editing/check_native_automation.py --vst3 VST3_HOST GAIN_MODULE`
+
 <a id="compare-score-edits"></a>
 ## Compare score edits
 

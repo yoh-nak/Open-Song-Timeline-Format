@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
+#include <array>
 #include <cmath>
 #include <iomanip>
 #include <iostream>
@@ -15,6 +16,26 @@ struct Reading {
     double percent;
     float first_sample;
 };
+
+struct BlockPlan {
+    struct Point { unsigned frame; double percent; };
+    double before{};
+    unsigned count{};
+    std::array<Point, 4> points{};
+};
+
+inline bool read_block_plan(std::istream& commands, BlockPlan& plan) {
+    if (!(commands >> plan.before >> plan.count) || !std::isfinite(plan.before) ||
+        plan.before < 0 || plan.before > 100 || !plan.count || plan.count > plan.points.size()) return false;
+    for (unsigned index = 0; index < plan.count; ++index) {
+        auto& point = plan.points[index];
+        if (!(commands >> point.frame >> point.percent) || point.frame >= plan.points.size() ||
+            (index && point.frame <= plan.points[index - 1].frame) || !std::isfinite(point.percent) ||
+            point.percent < 0 || point.percent > 100) return false;
+    }
+    std::string extra;
+    return !(commands >> extra) && commands.eof();
+}
 
 // A synchronous test harness. Authorization and identity mapping live in the
 // calling reference host. The native side compares and applies on one thread.

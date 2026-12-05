@@ -42,6 +42,8 @@ The two reference gates validate typed step automation for a host-issued render 
 
 The CLAP gain replay dispatches a confirmed two-point plan to a four-frame stereo block. It verifies the sample offsets and final gain. A revoked grant, reused block and stale native gain are checked in the reference. [Native automation replay](../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
 
+The VST3 automation fixture reads the same checked plan into a native parameter queue and matches the CLAP left channel. The probe verifies carried gain and rejects a late invalid point before modifying its output. Native behavior in independent plug-ins and hosts remains open. [Two-format automation replay](../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+
 SDK 0.5.0はCore 6.0.0の有限演奏順検索をトラック別の固定演奏・無音に拡張した。未解決のopen Part、未指定トラック、Clip Choicesを含む照会の診断と、対応する言語・版を記載した。 [API契約](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window) · [譜面と図解](guides/ja/score.md#visit-parts)
 
 SDK 0.4.0のTypeScript/JavaScript・Pythonは、Core 6.0.0の固定・有限プランで、演奏位置に重なるノートを元ノートと対応付ける。Visit別Comp、明示的無音、連続Sectionとカットを対象とする。Part別の実現方式、Clip Choices、ライブ演奏、外部エンジン、C++・Rustの同等APIは継続課題。 [範囲と診断](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
