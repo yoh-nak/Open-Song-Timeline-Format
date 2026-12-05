@@ -94,6 +94,8 @@ The standalone C++ instrument primitive renders one sine voice from block-relati
 
 The installed-library C++ consumer demonstrates a stereo instrument sent to direct and delayed paths with independent gains. The application sums the paths and verifies equal Float32 output across block partitions. [Instrument and effect routing](../sdk/portable-dsp/README.md#mix-a-voice-with-delay)
 
+The installed-library C++ chord example gives three monophonic voices distinct note IDs and release times. The application sums their stereo outputs, checks silence after the last release, and verifies equal output across block partitions. [Independent voice composition](../sdk/portable-dsp/README.md#mix-three-instrument-voices)
+
 The Python WAV example also composes the optional sine voice and fixed delay from the C ABI. It sums the two paths before a single PCM16 quantization, reports the routing parameters and keeps the declared program duration. [Standalone instrument send to PCM16](../sdk/portable-dsp/README.md#render-sine-delay-send-wav)
 
 The local stdio adapter exposes the combined renderer as a distinct tool with one inline program and bounded send settings. The Windows probe confirmed descriptor validation, CLI byte identity, and absence on older libraries without voice exports. [Composed rendering over MCP](../sdk/portable-dsp/README.md#mix-sine-delay-send-over-mcp)

@@ -947,6 +947,16 @@ flowchart LR
 
 `./example-build/portable_dsp_voice_delay` [Standalone C++ source](examples/standalone/mix_voice_delay.cpp)
 
+<a name="mix-three-instrument-voices"></a>
+
+#### Mix three voices and release each note separately
+
+The installed-library example prepares one `SineVoice` for each note in C, E and G, assigns a distinct note ID to each, and routes note-off to the corresponding voice. The app sums three stereo buffers. E ends first while C and G continue. The test renders 128 frames in one block and in 17-frame blocks, and checks identical Float32 output against the individual sine and envelope equations.
+
+![Three independently triggered and released voices on a 128-frame timeline](examples/standalone/three-voice-timeline.svg)
+
+`./example-build/portable_dsp_chord` [Standalone C++ source](examples/standalone/play_chord.cpp)
+
 ## Apply gain to a WAV file
 
 The standalone example build also produces `portable_dsp_wav_gain`. Pass a source WAV, an unused output path and a linear gain. A gain of `0.5` halves the sample amplitude.

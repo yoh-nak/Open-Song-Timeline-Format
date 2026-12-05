@@ -982,6 +982,16 @@ flowchart LR
 
 `./example-build/portable_dsp_voice_delay` [独立C++の実行例](../../../../../sdk/portable-dsp/examples/standalone/mix_voice_delay.cpp)
 
+<a name="mix-three-instrument-voices"></a>
+
+#### 3音を同時に鳴らし、音ごとにリリースする
+
+C・E・Gそれぞれに `SineVoice` とノートIDを割り当てます。ホストは各ノートオフを対応する音源だけに送り、3つのステレオ出力を足し合わせます。Eが先に消えてもCとGは鳴り続けます。128フレームを一括で処理した結果と17フレームずつ処理した結果は完全に一致し、各音の正弦波とエンベロープから計算した振幅とも照合しました。
+
+![128フレーム上で独立して発音とリリースを行う3つの音](../../../../../sdk/portable-dsp/examples/standalone/three-voice-timeline.svg)
+
+`./example-build/portable_dsp_chord` [独立C++の実行例](../../../../../sdk/portable-dsp/examples/standalone/play_chord.cpp)
+
 ## WAVファイルにゲインを適用する
 
 単体サンプルをビルドすると、 `portable_dsp_wav_gain`が生成されます。入力WAV、未使用の出力先、線形ゲインを指定します。ゲイン `0.5` でサンプルの振幅は半分になります。

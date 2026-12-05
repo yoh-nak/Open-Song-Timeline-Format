@@ -982,6 +982,16 @@ flowchart LR
 
 `./example-build/portable_dsp_voice_delay` [Código C++ independiente](../../../../../sdk/portable-dsp/examples/standalone/mix_voice_delay.cpp)
 
+<a name="mix-three-instrument-voices"></a>
+
+#### Mezclar tres voces y liberar cada nota por separado
+
+El ejemplo prepara una instancia de `SineVoice` para cada nota C, E y G, asigna identificadores distintos y dirige cada note-off a su voz. El anfitrión suma las tres señales estéreo. E termina primero y C y G siguen sonando. Procesar 128 cuadros en un bloque o en bloques de 17 produce las mismas muestras y coincide con las tres señales y sus envolventes.
+
+![Tres voces con inicios y liberaciones independientes en 128 cuadros](../../../../../sdk/portable-dsp/examples/standalone/three-voice-timeline.svg)
+
+`./example-build/portable_dsp_chord` [Código C++ independiente](../../../../../sdk/portable-dsp/examples/standalone/play_chord.cpp)
+
 ## Aplicar ganancia a un archivo WAV
 
 La compilación del ejemplo independiente también genera `portable_dsp_wav_gain`. Indica el WAV de origen, una ruta de salida nueva y una ganancia lineal. Una ganancia de `0.5` reduce a la mitad la amplitud de cada muestra.

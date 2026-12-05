@@ -1,0 +1,93 @@
+// SPDX-License-Identifier: MIT
+#include <portable_dsp/sine_voice.hpp>
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdio>
+
+namespace {
+
+constexpr double rate = 48000;
+constexpr std::size_t channels = 2;
+constexpr std::size_t frames = 128;
+constexpr std::size_t attack = 8;
+constexpr std::size_t release = 16;
+constexpr float voice_level = .25f;
+using Mix = std::array<float, frames * channels>;
+using portable_dsp::SineVoiceEvent;
+using portable_dsp::SineVoiceEventKind;
+
+struct Note {
+    uint32_t id;
+    int midi_key;
+    std::size_t on;
+    std::size_t off;
+
+    double frequency() const { return 440.0 * std::exp2((midi_key - 69.0) / 12.0); }
+};
+
+constexpr std::array<Note, 3> chord{{
+    {1, 60, 0, 64},
+    {2, 64, 8, 40},
+    {3, 67, 16, 88},
+}};
+
+bool render(std::size_t block_frames, Mix& mix) {
+    std::array<portable_dsp::SineVoice, chord.size()> voices;
+    std::array<double, chord.size()> frequencies{};
+    for (std::size_t index = 0; index < voices.size(); ++index) {
+        frequencies[index] = chord[index].frequency();
+        if (!voices[index].prepare({rate, block_frames, channels}, {attack, release})) return false;
+    }
+    mix.fill(0);
+    Mix scratch{};
+    for (std::size_t start = 0; start < frames; start += block_frames) {
+        const auto length = std::min(block_frames, frames - start);
+        for (std::size_t index = 0; index < voices.size(); ++index) {
+            const auto& note = chord[index];
+            std::array<SineVoiceEvent, 2> events{};
+            std::size_t count = 0;
+            if (start <= note.on && note.on < start + length) {
+                events[count++] = {note.on - start, SineVoiceEventKind::note_on, note.id, frequencies[index], voice_level};
+            }
+            if (start <= note.off && note.off < start + length) {
+                events[count++] = {note.off - start, SineVoiceEventKind::note_off, note.id};
+            }
+            if (!voices[index].process(scratch.data(), length, events.data(), count)) return false;
+            for (std::size_t sample = 0; sample < length * channels; ++sample) {
+                mix[start * channels + sample] += scratch[sample];
+            }
+        }
+    }
+    return true;
+}
+
+bool check_mix(const Mix& mix) {
+    constexpr double tau = 6.2831853071795864769;
+    for (std::size_t frame = 0; frame < frames; ++frame) {
+        double expected = 0;
+        for (const auto& note : chord) {
+            if (frame < note.on || frame >= note.off + release) continue;
+            const double envelope = frame < note.off
+                ? std::min(1.0, static_cast<double>(frame - note.on + 1) / attack)
+                : static_cast<double>(note.off + release - frame - 1) / release;
+            expected += voice_level * envelope * std::sin(tau * note.frequency() * (frame - note.on) / rate);
+        }
+        if (std::abs(mix[frame * channels] - expected) > 1e-6 ||
+            mix[frame * channels] != mix[frame * channels + 1]) return false;
+    }
+    return true;
+}
+
+}  // namespace
+
+int main() {
+    Mix single{};
+    Mix partitioned{};
+    if (!render(frames, single) || !render(17, partitioned) || single != partitioned || !check_mix(single)) return 1;
+    for (const auto frame : {24, 56, 80, 104}) {
+        std::printf("%d  %.6f  %.6f\n", frame, single[frame * channels], single[frame * channels + 1]);
+    }
+    return 0;
+}

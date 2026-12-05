@@ -982,6 +982,16 @@ flowchart LR
 
 `./example-build/portable_dsp_voice_delay` [独立 C++ 示例源码](../../../../../sdk/portable-dsp/examples/standalone/mix_voice_delay.cpp)
 
+<a name="mix-three-instrument-voices"></a>
+
+#### 混合三个声部并分别释放音符
+
+示例为 C、E、G 各准备一个 `SineVoice` 实例和独立音符 ID。宿主将每个 note-off 发送给相应声部，再叠加三路立体声输出。E 先结束，C 和 G 继续发声。测试分别一次处理 128 帧和按 17 帧分块，比较完整输出并与各正弦波及包络的计算结果核对。
+
+![128 帧内分别触发和释放的三个声部](../../../../../sdk/portable-dsp/examples/standalone/three-voice-timeline.svg)
+
+`./example-build/portable_dsp_chord` [独立 C++ 源码](../../../../../sdk/portable-dsp/examples/standalone/play_chord.cpp)
+
 ## 为 WAV 文件应用增益
 
 构建独立示例也会生成 `portable_dsp_wav_gain`。请指定源 WAV、尚未使用的输出路径和线性增益。增益 `0.5` 会将样本振幅减半。

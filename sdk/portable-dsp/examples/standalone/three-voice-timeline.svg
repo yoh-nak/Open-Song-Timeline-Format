@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="668" height="212" viewBox="0 0 668 212" role="img" aria-labelledby="title desc">
+  <title id="title">Three sine voices with individual note-off times</title>
+  <desc id="desc">C4 starts at frame 0 and releases at 64. E4 starts at 8 and releases at 40. G4 starts at 16 and releases at 88. Each release lasts 16 frames. The mix is silent by frame 104.</desc>
+  <rect width="668" height="212" rx="12" fill="#f3f7f6"/>
+  <g font-family="system-ui,sans-serif" fill="#163741">
+    <text x="22" y="31" font-size="18" font-weight="700">C4 · E4 · G4</text>
+    <text x="435" y="30" font-size="13">48 kHz · 16-frame release</text>
+    <g font-size="14" font-weight="600">
+      <text x="26" y="79">C4</text><text x="26" y="122">E4</text><text x="26" y="165">G4</text>
+    </g>
+    <g font-size="12">
+      <text x="69" y="196">0</text><text x="207" y="196">32</text><text x="351" y="196">64</text>
+      <text x="495" y="196">96</text><text x="607" y="196">128 frames</text>
+    </g>
+  </g>
+  <path d="M72 52v125 M216 52v125 M360 52v125 M504 52v125 M648 52v125" stroke="#d5dfdf" stroke-dasharray="3 4"/>
+  <g fill="#25766b">
+    <rect x="72" y="65" width="288" height="19" rx="3"/>
+    <rect x="108" y="108" width="144" height="19" rx="3"/>
+    <rect x="144" y="151" width="324" height="19" rx="3"/>
+  </g>
+  <g fill="#aa542d">
+    <path d="M360 65h72v19h-72z M252 108h72v19h-72z M468 151h72v19h-72z" opacity=".19"/>
+    <path d="M360 65v19h72z M252 108v19h72z M468 151v19h72z"/>
+  </g>
+</svg>
