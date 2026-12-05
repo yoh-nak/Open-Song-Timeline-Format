@@ -12,7 +12,7 @@
 | 永続化・同期 | OSTFPの既存デバイス・ステップ点の置換を両SDKで検証済み。ライブVST3 Toolからの提案、競合後の再提案、確定・Undo後に開いた二つのToolの更新も検証済み。 [Project Sync](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md) |
 | AI接続 | 接続、権限委譲、切断と再接続には独立した契約がある。外部AIの文章からカタログを引き、ホストのプラグイン操作へつなぐ汎用入口は今回の設計範囲。 [AI接続仕様案](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) |
 
-後続のmacOS参照試験では、AudioToolboxのApple Multichannel Mixerで出力音量の照会・編集、新しいインスタンスへのパラメーター再適用、Undoを検証した。ネイティブ状態だけを読み込む経路では、保存時の出力音量は復元されなかった。独立DAWによる適合、外部AU、AAX、汎用ホストAPIは未確認。SDKのVST3 Tool ABIはOSTF編集提案の搬送に使い、通常の音源・エフェクトの公開パラメーターは対応ホストが各ネイティブAPIから取得する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47557529637/job/145791075705)
+後続のmacOS参照試験では、AudioToolboxのApple Multichannel Mixerで出力音量の照会・編集、新しいインスタンスへのパラメーター再適用、Undoを検証した。オフラインで音声を処理し、再適用後のサンプルは変更直後と一致し、Undoで初期出力に戻った。ネイティブ状態だけを読み込む経路では、保存時の出力音量は復元されなかった。独立DAWによる適合、外部AU、AAX、汎用ホストAPIは未確認。SDKのVST3 Tool ABIはOSTF編集提案の搬送に使い、通常の音源・エフェクトの公開パラメーターは対応ホストが各ネイティブAPIから取得する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47557949853/job/145792404162)
 
 ## 2. 共通仕様とアダプターの境界
 

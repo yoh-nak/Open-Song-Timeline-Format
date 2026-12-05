@@ -4,7 +4,7 @@
 
 ## macOSのAudio Unitでオフライン出力を照合する
 
-developのe7ed6fe5から、Apple標準ミキサーの試験に48 kHz・モノラルFloat32の固定入力を追加した。初期ゲイン、OSTF Toolsでの25%への変更、保存値を別インスタンスに再適用した後、Undo後の出力を比較する。WindowsでPython試験の構文を確認した。macOSの `tools-au-reference` の結果は確認待ち。正式リリースは保留。 [AUの試験手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+developのe7ed6fe5から、Apple標準ミキサーの試験に48 kHz・モノラルFloat32の固定入力を追加した。macOSのジョブ145792404162で、入力 `[0.5, -0.25, 0.125, -0.5]` に対する25%時の出力 `[0.125, -0.0625, 0.03125, -0.125]` を照合した。保存値を別インスタンスに明示的に再適用した後も同じ出力となり、Undoで初期出力に戻った。ネイティブプロパティリストのみを読み込むと、ゲインは100%のままだった。次はProductionのデバイス設定を確認し、AUのパラメーター値と対象をOSTFPに保存できる範囲を検討する。外部AU、独立DAW、時刻指定のオートメーションは未検証。正式リリースは保留。 [AUの試験手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) · [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47557949853/job/145792404162)
 
 ## macOSのAudio Unitを共通操作で検証する
 
