@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## AUv3のブロック境界と丸め後の衝突を検証する
+
+developの153c25a8から、境界でテンポが変わる試験用OSTFPを追加した。曲頭からのサンプル511は前ブロックの最終サンプル、512は次の先頭に配る。Source Tick 512と513が丸め後に同じサンプル512へ重なる入力は、ネイティブ予約の前に拒否する。Windowsのパッケージ試験と模擬PCM試験が通過し、macOSで実機を照合する。
+
 ## AUv3の時刻指定を連続する2ブロックで検証する
 
 developのde969d41をmacOSのジョブ145817965317で検証した。最初の512サンプル後にAUv3のパラメーターツリーから50%を読み戻し、次のTypeScript提案の前提に使った。古い75%を前提にした提案を拒否した。2ブロック目は50%で始まり、曲頭からのサンプル516と1008で87.5%、12.5%へ変わった。1024サンプルはすべて期待波形と一致し、最後の読み戻しは12.5%、もう片方は75%だった。Windowsの模擬試験、TypeScript回帰33件、API索引照合も通過した。次は前ブロック末尾と次の先頭にある点、および丸め後に同じ位置となる点を検証する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47566064106/job/145817965317)

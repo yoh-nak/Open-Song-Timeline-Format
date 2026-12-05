@@ -160,6 +160,8 @@ The two-point AUv3 replay reads Source Ticks 8 and 16 from OSTFP, rounding 187.5
 
 A second consecutive AUv3 block uses the native parameter tree readback of 50% as its starting value. The client rejects the old 75% baseline and maps the next OSTFP points to absolute samples 516 and 1008, with output gains of 87.5% and 12.5%. The test checks both complete blocks and the untouched instance.
 
+The AUv3 boundary fixture uses a tempo change at Source Tick 512. It checks absolute sample 511 at the end of the first block and sample 512 at the start of the second. A separate input with Source Ticks 512 and 513 maps both points to frame 512 after nearest-even rounding and is rejected before scheduling.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

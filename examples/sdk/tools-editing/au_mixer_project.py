@@ -34,7 +34,7 @@ def gain_lane(lane_id, device_id, parameter_id, points):
     }
 
 
-def build_au_project(project_id, title, plugin, bindings, automation):
+def build_au_project(project_id, title, plugin, bindings, automation, *, score_override=None):
     """Pair each fixture device with its own mono track and saved gain lane."""
     with ZipFile(TEMPLATE) as template:
         manifest = json.loads(template.read("manifest.json"))
@@ -42,6 +42,9 @@ def build_au_project(project_id, title, plugin, bindings, automation):
     if manifest["documents"] or PRODUCTION in members:
         raise ValueError("The AU fixture needs the published score-only package")
     manifest.update(projectId=project_id, title=title)
+    if score_override is not None:
+        members[manifest["score"]["path"]] = score_override
+        manifest["score"]["sha256"] = hashlib.sha256(score_override).hexdigest()
     channels = [_channel(binding.channel_id, "audioTrack", 1, [binding.device_id], "master")
                 for binding in bindings]
     channels.append(_channel("master", "master", 1, []))

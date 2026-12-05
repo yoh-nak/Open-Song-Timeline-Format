@@ -9610,5 +9610,11 @@
     "ja": "連続する2ブロック目は、AUv3のパラメーターツリーから読み戻した50%で始まります。古い75%を前提とした提案を拒否し、次のOSTFPの点を曲頭からのサンプル516と1008に対応付け、87.5%と12.5%に切り替えます。2ブロックすべての音声と、もう片方の出力を照合します。",
     "es": "El segundo bloque AUv3 consecutivo comienza en el 50 % leído del árbol nativo de parámetros. La prueba rechaza el 75 % anterior y sitúa los puntos siguientes de OSTFP en las muestras absolutas 516 y 1008, con ganancias del 87,5 % y del 12,5 %. Comprueba ambos bloques completos y la otra instancia.",
     "zh": "连续的第二个 AUv3 块使用原生参数树读回的 50% 作为起始增益。测试拒绝旧的 75% 基准，并将 OSTFP 的后续点映射到绝对采样帧 516 和 1008，分别应用 87.5% 和 12.5% 增益。测试检查两个完整块以及未改动的实例。"
+  },
+  "The AUv3 boundary fixture uses a tempo change at Source Tick 512. It checks absolute sample 511 at the end of the first block and sample 512 at the start of the second. A separate input with Source Ticks 512 and 513 maps both points to frame 512 after nearest-even rounding and is rejected before scheduling.": {
+    "en": "The AUv3 boundary fixture uses a tempo change at Source Tick 512. It checks absolute sample 511 at the end of the first block and sample 512 at the start of the second. A separate input with Source Ticks 512 and 513 maps both points to frame 512 after nearest-even rounding and is rejected before scheduling.",
+    "ja": "AUv3の境界試験はSource Tick 512でテンポが変わります。曲頭からのサンプル511を最初のブロックの末尾、512を次のブロックの先頭に置いて照合します。別の入力ではSource Tick 512と513が偶数丸めにより同じサンプル512に重なるため、予約前に拒否します。",
+    "es": "La prueba AUv3 de límite cambia el tempo en el tick de origen 512. Comprueba la muestra absoluta 511 al final del primer bloque y la 512 al inicio del segundo. Otra entrada con los ticks 512 y 513 produce dos puntos en la muestra 512 al redondear al par más cercano y se rechaza antes de programar.",
+    "zh": "AUv3 边界测试在源 Tick 512 改变速度，检查第一块末尾的绝对采样帧 511 和第二块起始的第 512 帧。另一组输入中的源 Tick 512 和 513 经最近偶数舍入后落在同一第 512 帧，因此在调度前被拒绝。"
   }
 }

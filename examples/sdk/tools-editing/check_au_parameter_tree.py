@@ -7,11 +7,12 @@ from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from zipfile import ZipFile
 
 from au_mixer_project import build_au_project, gain_lane, read_au_gain_point
 from block_automation_host import AUTOMATION, TARGET, OfflineStepOffer
 from check_native_parameter import make_typed_request
-from native_plugin_state_package import LIMITS, PRODUCTION, DeviceBinding, NativeState, build_package, read_bound_states
+from native_plugin_state_package import LIMITS, PRODUCTION, TEMPLATE, DeviceBinding, NativeState, build_package, read_bound_states
 from ostf_sdk import (
     encode_draft_tool_proposal_request, inspect_edition_ostfp, parse_draft_tool_parameter_catalog, parse_draft_tool_proposal_request,
     read_core_source_frame_positions, replace_ostfp_device_automation_point, replace_ostfp_plugin_state,
@@ -111,6 +112,8 @@ def check(probe):
         verify_native_restore(fresh, reopened)
     with running_instances(probe) as fresh:
         check_timed_render(fresh)
+    with running_instances(probe) as fresh:
+        check_timed_render(fresh, boundary=True)
     print("AUv3 grouped parameters: Node.js proposal preserved the full 64-bit address and instance through Apply and Undo.")
     print(f"AUv3 offline 48 kHz mono PCM: {[sample * .75 for sample in SOURCE_PCM]} -> "
           f"{[sample * .25 for sample in SOURCE_PCM]}; Undo restored the baseline, and the second instance stayed at 75%.")
@@ -119,39 +122,81 @@ def check(probe):
           "fresh process recalled both mix parameters and PCM.")
 
 
-def read_timed_points(catalog):
+def build_timed_project(*, boundary=False, collision=False):
     binding = BINDINGS["mix"]
     lane = "mix-timed-gain"
-    points = [{"atTick": 0, "value": 0.75}, {"atTick": 8, "value": 0.25}, {"atTick": 16, "value": 0.5},
-              {"atTick": 22, "value": 0.875}, {"atTick": 43, "value": 0.125}]
-    authored = build_au_project("auv3-timed-gain", "AUv3 timed gain", PLUGIN, (binding,),
-                                [gain_lane(lane, binding.device_id, LEAD, points)])
+    ticks = [256, 511, 512, 1024] if boundary else [8, 16, 22, 43]
+    points = [{"atTick": tick, "value": value}
+              for tick, value in zip([0, *ticks], [0.75, 0.25, 0.5, 0.875, 0.125], strict=True)]
+    score_override = None
+    if boundary:
+        with ZipFile(TEMPLATE) as bundle:
+            manifest = json.loads(bundle.read("manifest.json"))
+            score = json.loads(bundle.read(manifest["score"]["path"]))
+        # A separate fixture has one frame per tick before the boundary and half a frame after it.
+        score["ppq"] = 24_000
+        score["timeline"]["tempoChanges"] = [{"at": 0, "bpm": 120}, {"at": 512, "bpm": 240}]
+        score_override = json.dumps(score).encode()
+        if collision:
+            points.insert(-1, {"atTick": 513, "value": 0.625})
+    return build_au_project("auv3-timed-gain", "AUv3 timed gain", PLUGIN, (binding,),
+                            [gain_lane(lane, binding.device_id, LEAD, points)], score_override=score_override)
+
+
+def read_timed_points(catalog, *, boundary=False, collision=False):
+    binding = BINDINGS["mix"]
+    lane_id = "mix-timed-gain"
+    authored = build_timed_project(boundary=boundary, collision=collision)
     project = inspect_edition_ostfp(authored.original.copy_bytes(), LIMITS)
     score = project.read_member(project.score_path).copy_bytes()
-    frames = read_core_source_frame_positions(score, [8, 16, 22, 43], 48_000, 1_000_000, 100)
-    assert [(frame.numerator, frame.denominator, frame.sample_frame) for frame in frames] == [
-        ("375", "2", 188), ("375", "1", 375), ("4125", "8", 516), ("16125", "16", 1008),
-    ]
-    values = [read_au_gain_point(project, catalog, frame.source_tick, binding=binding, lane_id=lane, plugin=PLUGIN)
-              for frame in frames]
-    assert all(point["id"] == LEAD for point in values)
-    return [{"frameOffset": frame.sample_frame, "value": point["value"]}
-            for frame, point in zip(frames, values, strict=True)]
+    production = json.loads(project.read_member(PRODUCTION).copy_bytes())
+    lane, = [lane for lane in production["automation"] if lane["id"] == lane_id]
+    ticks = [point["atTick"] for point in lane["points"]]
+    if lane["interpolation"] != "step" or ticks[0] != 0:
+        raise ValueError("Expected a step lane with an opening point")
+    frames = read_core_source_frame_positions(score, ticks, 48_000, 1_000_000, 100)
+    for previous, frame in zip(frames, frames[1:]):
+        if previous.sample_frame >= frame.sample_frame:
+            raise ValueError(f"Source Ticks {previous.source_tick} and {frame.source_tick} collide at frame {frame.sample_frame}")
+    points = []
+    for frame in frames[1:]:
+        stored = read_au_gain_point(project, catalog, frame.source_tick, binding=binding, lane_id=lane_id, plugin=PLUGIN)
+        assert stored["id"] == LEAD
+        points.append({"frameOffset": frame.sample_frame, "value": stored["value"]})
+    return points
 
 
-def check_timed_render(instances):
+def check_rounded_collision(catalog):
+    try:
+        read_timed_points(catalog, boundary=True, collision=True)
+    except ValueError as error:
+        assert str(error) == "Source Ticks 512 and 513 collide at frame 512"
+    else:
+        raise AssertionError("Rounded events were accepted at the same sample")
+
+
+def check_timed_render(instances, *, boundary=False):
     target = instances["mix"]
     session = ReferencePluginSession("auv3-render", instances, lambda _: True, lambda *_: True)
     client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: True)
     try:
-        points = read_timed_points(client.read_catalog("mix"))
-        exercise_timed_offer(client, target, points[:2], points[2:])
+        catalog = client.read_catalog("mix")
+        if boundary:
+            check_rounded_collision(catalog)
+        points = read_timed_points(catalog, boundary=boundary)
+        first = [point for point in points if point["frameOffset"] < 512]
+        following = [point for point in points if 512 <= point["frameOffset"] < 1024]
+        assert len(first) == len(following) == 2
+        exercise_timed_offer(client, target, first, following)
     finally:
         client.close()
     baseline = [sample * 0.75 for sample in SOURCE_PCM]
     assert target.render() == [sample * 0.125 for sample in SOURCE_PCM]
     assert instances["copy"].render() == baseline
-    print("AUv3 consecutive Node.js proposals: frames 188, 375, 516 and 1008; 1024 samples and gain readback matched.")
+    positions = ", ".join(str(point["frameOffset"]) for point in points)
+    print(f"AUv3 consecutive Node.js proposals: frames {positions}; 1024 samples and gain readback matched.")
+    if boundary:
+        print("AUv3 OSTFP rejected the rounded frame 512 collision before scheduling.")
 
 
 def exercise_timed_offer(client, target, points, following):
@@ -208,12 +253,10 @@ def exercise_timed_offer(client, target, points, following):
     revoked = False
     assert rendered_steps == []
     reply = offer.submit(request, confirm=lambda: True)
-    first, second = [point["frameOffset"] for point in points]
-    gains = [0.75] * first + [0.25] * (second - first) + [0.5] * (512 - second)
-    expected = [sample * gain for sample, gain in zip(SOURCE_PCM * 128, gains, strict=True)]
+    expected = expected_pcm(0.75, points)
     assert reply == {"status": "rendered", "samples": expected}
     assert offer.submit(request, confirm=lambda: True) == {"status": "stale-block"}
-    assert rendered_steps == [(LEAD, [(188, 25), (375, 50)])]
+    assert rendered_steps == [(LEAD, [(point["frameOffset"], point["value"]) for point in points])]
 
     second_block = {"id": "auv3-offline-512", "frameCount": 512}
     next_offer = OfflineStepOffer(second_block, lambda: client.read_catalog("mix"), lambda key: key == LEAD,
@@ -227,12 +270,18 @@ def exercise_timed_offer(client, target, points, following):
     assert parse_draft_tool_proposal_request(second_request) == parse_draft_tool_proposal_request(
         proposal(blockId=second_block["id"], before=50, points=next_points))
     second_reply = next_offer.submit(second_request, confirm=lambda: True)
-    second_gains = [0.5] * 4 + [0.875] * 492 + [0.125] * 16
-    second_expected = [sample * gain for sample, gain in zip(SOURCE_PCM * 128, second_gains, strict=True)]
+    second_expected = expected_pcm(0.5, next_points)
     assert second_reply == {"status": "rendered", "samples": second_expected}
-    assert rendered_steps == [(LEAD, [(188, 25), (375, 50)]), (LEAD, [(4, 87.5), (496, 12.5)])]
+    assert len(rendered_steps) == 2
+    assert rendered_steps[-1] == (LEAD, [(point["frameOffset"], point["value"]) for point in next_points])
     final, = [row for row in client.read_catalog("mix")["parameters"] if row["id"] == LEAD]
     assert final["value"] == 12.5, final
+
+
+def expected_pcm(gain, points):
+    first, second = [point["frameOffset"] for point in points]
+    gains = [gain] * first + [points[0]["value"] / 100] * (second - first) + [points[1]["value"] / 100] * (512 - second)
+    return [sample * gain for sample, gain in zip(SOURCE_PCM * 128, gains, strict=True)]
 
 
 def reopen_native_states(states, replacement, *, verify_typescript=False):
@@ -392,6 +441,11 @@ if __name__ == "__main__":
             {"frameOffset": 188, "value": 25}, {"frameOffset": 375, "value": 50},
             {"frameOffset": 516, "value": 87.5}, {"frameOffset": 1008, "value": 12.5},
         ]
+        assert read_timed_points(catalogs["mix"], boundary=True) == [
+            {"frameOffset": 256, "value": 25}, {"frameOffset": 511, "value": 50},
+            {"frameOffset": 512, "value": 87.5}, {"frameOffset": 768, "value": 12.5},
+        ]
+        check_rounded_collision(catalogs["mix"])
         print("AUv3 OSTFP: both device points survived reopen, and swapped live bindings were rejected.")
     else:
         check(Path(sys.argv[1]).resolve(strict=True))

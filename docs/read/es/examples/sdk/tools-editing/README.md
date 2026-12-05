@@ -167,6 +167,8 @@ La prueba AUv3 de dos puntos lee los ticks de origen 8 y 16 del OSTFP. Redondea 
 
 El segundo bloque AUv3 consecutivo comienza en el 50 % leído del árbol nativo de parámetros. La prueba rechaza el 75 % anterior y sitúa los puntos siguientes de OSTFP en las muestras absolutas 516 y 1008, con ganancias del 87,5 % y del 12,5 %. Comprueba ambos bloques completos y la otra instancia.
 
+La prueba AUv3 de límite cambia el tempo en el tick de origen 512. Comprueba la muestra absoluta 511 al final del primer bloque y la 512 al inicio del segundo. Otra entrada con los ticks 512 y 513 produce dos puntos en la muestra 512 al redondear al par más cercano y se rechaza antes de programar.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP
