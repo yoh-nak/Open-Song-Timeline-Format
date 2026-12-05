@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立C++でサンプルピークを制限する
+
+developの02620d66から、単体C++ライブラリにゼロ先読みのサンプルピークリミッターを追加した。左右共通のゲインが次のフレームに引き継がれ、交互配置とチャンネル別配置で出力が一致する。処理中のメモリー確保を避け、数値不正や重複出力バッファーで失敗したブロックは音声とゲインを保持した。Windows Clangでネイティブ・Cの10件とインストール済みライブラリを使う独立C++の3件が通過。次はC ABIに追加して外部言語から呼べるようにする。正式リリースは保留。 [設定とステレオ実行例](read/ja/sdk/portable-dsp/README.md#sample-peak-limiter)
+
 ## 自然短音階でオフライン和声を生成する
 
 developのc6e65aa1から、TypeScript／JavaScriptとPythonの4小節和声生成で自然短音階を選べるようにした。Aマイナーで第5度の終わりを指定すると、Am・F・Bdim・Emになる。既存のKeyと時間範囲付きHarmony Scaleを照合して保持し、和声短音階のScaleと競合する候補は拒否した。Providerにもモードが渡る。既定の長調は変わらず、既存OSTFPを開く両言語の例、JavaScript全101件、Python全88件、4言語のAPI索引をWindowsで確認した。 [モードの指定と実行例](read/ja/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)

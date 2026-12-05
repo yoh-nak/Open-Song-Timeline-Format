@@ -689,6 +689,16 @@ Prepare outside the audio callback. Processing supports interleaved or planar Fl
 
 Run the portable_dsp_stereo_compressor target from the installed-library example build. [Example source](../../../../../sdk/portable-dsp/examples/standalone/compress_stereo.cpp) · [Public header](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
+<a name="sample-peak-limiter"></a>
+
+## Limit sample peaks in a standalone C++ application
+
+`SamplePeakLimiter` uses the largest absolute sample in each frame to choose one gain for all channels. Attenuation starts on that frame. When the input peak falls, the gain recovers toward one over subsequent frames. The configured ceiling applies to stored Float32 samples.
+
+Set `ceiling_db` between −120 and 0 dBFS and `release_frames` between 0 and 16777216. A zero release removes attenuation as soon as the next frame permits it. `prepare` sets the channel count and maximum block size. `reset` restores unity gain. The interleaved and planar paths allocate no memory. A rejected block preserves the buffers and gain.
+
+Run `portable_dsp_stereo_limiter` from the installed-library example build. At 0 dBFS with a two-frame release, (2, −4) becomes (0.5, −1). The next pair (0.25, −0.5) becomes approximately (0.136276, −0.272551) as the gain recovers. [Example source](../../../../../sdk/portable-dsp/examples/standalone/limit_stereo.cpp) · [Public header](../../../../../sdk/portable-dsp/include/portable_dsp/sample_peak_limiter.hpp)
+
 ## Apply gain to a WAV file
 
 The standalone example build also produces `portable_dsp_wav_gain`. Pass a source WAV, an unused output path and a linear gain. A gain of `0.5` halves the sample amplitude.

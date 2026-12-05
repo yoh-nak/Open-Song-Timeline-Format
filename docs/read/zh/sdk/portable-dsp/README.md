@@ -718,6 +718,16 @@ CompressorSettings 中 threshold_db 和 makeup_db 的范围为 −120 至 24 dB�
 
 在使用已安装库构建的示例中运行 portable_dsp_stereo_compressor 目标。 [示例源代码](../../../../../sdk/portable-dsp/examples/standalone/compress_stereo.cpp) · [公共头文件](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
+<a name="sample-peak-limiter"></a>
+
+## 在独立 C++ 应用中限制采样峰值
+
+`SamplePeakLimiter` 以每帧绝对值最大的样本为准，对所有声道施加相同的增益。衰减从当前帧开始。输入峰值下降时，增益在后续帧逐步恢复至 1。上限适用于输出的 Float32 样本。
+
+`ceiling_db` 范围为 −120 到 0 dBFS，`release_frames` 范围为 0 到 16777216 帧。释放为 0 时，下一帧上限允许即恢复增益。`prepare` 设置声道数和最大块大小，`reset` 将增益重置到 1。交错与分声道处理都不分配内存。块被拒绝时，缓冲区和增益保持原样。
+
+从链接到已安装库的示例构建中运行 `portable_dsp_stereo_limiter`。上限为 0 dBFS、释放为两帧时，(2, −4) 变为 (0.5, −1)，随后 (0.25, −0.5) 约变为 (0.136276, −0.272551)。 [示例源代码](../../../../../sdk/portable-dsp/examples/standalone/limit_stereo.cpp) · [公共头文件](../../../../../sdk/portable-dsp/include/portable_dsp/sample_peak_limiter.hpp)
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## 为 WAV 文件应用增益
 

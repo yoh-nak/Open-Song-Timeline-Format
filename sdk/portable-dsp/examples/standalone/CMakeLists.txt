@@ -9,6 +9,9 @@ target_link_libraries(portable_dsp_example PRIVATE PortableDSP::portable_dsp)
 add_executable(portable_dsp_stereo_compressor compress_stereo.cpp)
 target_link_libraries(portable_dsp_stereo_compressor PRIVATE PortableDSP::portable_dsp)
 
+add_executable(portable_dsp_stereo_limiter limit_stereo.cpp)
+target_link_libraries(portable_dsp_stereo_limiter PRIVATE PortableDSP::portable_dsp)
+
 add_executable(portable_dsp_wav_gain wav_gain.cpp)
 target_link_libraries(portable_dsp_wav_gain PRIVATE PortableDSP::portable_dsp)
 if(MINGW)
@@ -18,6 +21,7 @@ endif()
 enable_testing()
 add_test(NAME portable_dsp_standalone COMMAND portable_dsp_example)
 add_test(NAME portable_dsp_stereo_compressor COMMAND portable_dsp_stereo_compressor)
+add_test(NAME portable_dsp_stereo_limiter COMMAND portable_dsp_stereo_limiter)
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
     add_test(NAME portable_dsp_wav_gain

@@ -718,6 +718,16 @@ Ejecuta prepare fuera de la función de audio. El procesamiento admite búferes 
 
 Ejecuta portable_dsp_stereo_compressor desde la compilación del ejemplo que usa la biblioteca instalada. [Código del ejemplo](../../../../../sdk/portable-dsp/examples/standalone/compress_stereo.cpp) · [Cabecera pública](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
+<a name="sample-peak-limiter"></a>
+
+## Limitar el pico de muestra en una aplicación C++ independiente
+
+`SamplePeakLimiter` usa la muestra de mayor valor absoluto de cada fotograma para aplicar una ganancia común a todos los canales. La atenuación comienza en ese fotograma. Cuando baja el pico de entrada, la ganancia vuelve gradualmente a uno. El techo se aplica a las muestras Float32 de salida.
+
+Configura `ceiling_db` entre −120 y 0 dBFS y `release_frames` entre 0 y 16 777 216 fotogramas. Con una recuperación de cero, la ganancia vuelve en cuanto el techo del siguiente fotograma lo permite. `prepare` fija los canales y el bloque máximo. `reset` restablece la ganancia a uno. El procesamiento intercalado y por planos evita asignaciones y conserva los búferes y la ganancia si rechaza un bloque.
+
+Ejecuta `portable_dsp_stereo_limiter` desde la compilación de ejemplo que usa la biblioteca instalada. Con un techo de 0 dBFS y dos fotogramas de recuperación, (2, −4) pasa a (0.5, −1). El siguiente par (0.25, −0.5) pasa aproximadamente a (0.136276, −0.272551). [Código del ejemplo](../../../../../sdk/portable-dsp/examples/standalone/limit_stereo.cpp) · [Encabezado público](../../../../../sdk/portable-dsp/include/portable_dsp/sample_peak_limiter.hpp)
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## Aplicar ganancia a un archivo WAV
 

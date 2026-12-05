@@ -718,6 +718,16 @@ prepareはオーディオコールバックの外で実行します。処理は�
 
 インストール済みライブラリを使うサンプルのビルドでportable_dsp_stereo_compressorターゲットを実行します。 [実行例のソース](../../../../../sdk/portable-dsp/examples/standalone/compress_stereo.cpp) · [公開ヘッダー](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
+<a name="sample-peak-limiter"></a>
+
+## 独立C++アプリでサンプルピークを制限する
+
+`SamplePeakLimiter` はフレーム内で絶対値が最大のサンプルを検出し、全チャンネルに同じゲインをかけます。そのフレームから減衰し、入力ピークが下がると後続のフレームでゲインが1へ戻ります。上限は出力のFloat32サンプルに適用します。
+
+`ceiling_db` は−120〜0 dBFS、`release_frames` は0〜16,777,216フレームです。リリースが0なら、次のフレームで上限が許すゲインにすぐ戻ります。`prepare` でチャンネル数と最大ブロック幅を決め、`reset` でゲインを1に戻します。交互配置とチャンネル別配置のどちらも処理中にメモリーを確保しません。拒否したブロックはバッファーとゲインを保持します。
+
+インストール済みライブラリを使うビルドで `portable_dsp_stereo_limiter` を実行できます。上限0 dBFS、リリース2フレームの場合、(2, −4) は (0.5, −1) になります。続く (0.25, −0.5) はリリースの途中なので約 (0.136276, −0.272551) になります。 [実行例のソース](../../../../../sdk/portable-dsp/examples/standalone/limit_stereo.cpp) · [公開ヘッダー](../../../../../sdk/portable-dsp/include/portable_dsp/sample_peak_limiter.hpp)
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## WAVファイルにゲインを適用する
 
