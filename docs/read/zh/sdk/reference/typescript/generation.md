@@ -335,7 +335,7 @@ BassCandidate
 
 **使用的** [generateBass](generation.md#generatebass) · [materializeBassCandidate](generation.md#materializebasscandidate)
 
-[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L30)
+[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L32)
 
 ## BassGeneratedNote
 
@@ -380,6 +380,7 @@ BassGenerationContext
 | `clipStartTick: number` | — |
 | `ppq: number` | — |
 | `bassPitches: readonly [number, number]` | 指定根音音区内的根音和所写五度音。 |
+| `beatsPerBar?: 3` | 三拍小节时提供该字段。字段缺失时为四拍。 |
 
 [声明](../../../../../../sdk/typescript/src/bass-generation.ts#L10)
 
@@ -417,7 +418,7 @@ type BassProvider = (context: BassGenerationContext) => BassProviderResult | Pro
 
 **使用的** [generateBass](generation.md#generatebass)
 
-[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L28)
+[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L30)
 
 ## BassProviderResult
 
@@ -439,9 +440,9 @@ BassProviderResult
 |---|---|
 | `engineId: string` | — |
 | `engineVersion: string` | — |
-| `pitchIndices: readonly number[]` | 三个固定音符位置各对应一个 bassPitches 索引。 |
+| `pitchIndices: readonly number[]` | 每个音符位置对应一个 bassPitches 索引。三拍小节有两个位置。 |
 
-[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L21)
+[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L23)
 
 ## commitGenerationProviderCandidate
 
@@ -728,7 +729,7 @@ DraftGenerationInput
 
 **所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
 
-在已有旋律片段中提议一个二分根音和两个四分音符。
+在空贝斯片段中提出一个二分根音，并在剩余每拍提出一个四分音符。
 
 ~~~typescript
 generateBass(source: Uint8Array, request: BassGenerationRequest, maxByteLength: number, provider?: BassProvider): Promise<BassCandidate>
@@ -738,7 +739,7 @@ generateBass(source: Uint8Array, request: BassGenerationRequest, maxByteLength: 
 
 **返回值** `Promise<BassCandidate>`
 
-[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L70) · [操作约定](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-bass.mjs#L7)
+[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L72) · [操作约定](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-bass.mjs#L16)
 
 ## generateHarmony
 
@@ -782,7 +783,7 @@ generateMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLeng
 
 **返回值** `Promise<MelodyCandidate>`
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L237) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L17)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L238) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L17)
 
 ## generatePhrase
 
@@ -1447,7 +1448,7 @@ materializeBassCandidate(source: Uint8Array, request: BassGenerationRequest, can
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: BassCandidate; }>>`
 
-[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L90) · [操作约定](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-bass.mjs#L8)
+[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L92) · [操作约定](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-bass.mjs#L17)
 
 ## materializeHarmonyCandidate
 
@@ -1491,7 +1492,7 @@ materializeMelodyCandidate(source: Uint8Array, request: MelodyGenerationRequest,
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>`
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L259) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L32)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L260) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L32)
 
 ## materializePhraseCandidate
 

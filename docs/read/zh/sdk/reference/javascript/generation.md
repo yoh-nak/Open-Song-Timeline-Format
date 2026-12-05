@@ -475,7 +475,7 @@ DraftCandidateReportReissueError
 
 **所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
 
-在已有旋律片段中提议一个二分根音和两个四分音符。
+在空贝斯片段中提出一个二分根音，并在剩余每拍提出一个四分音符。
 
 ~~~js
 await generateBass(source, request, maxByteLength, provider)
@@ -483,7 +483,7 @@ await generateBass(source, request, maxByteLength, provider)
 
 **返回值** `Promise<BassCandidate>`
 
-[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L70) · [操作约定](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-bass.mjs#L7)
+[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L72) · [操作约定](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-bass.mjs#L16)
 
 ## generateHarmony
 
@@ -523,7 +523,7 @@ await generateMelody(source, request, maxByteLength, provider)
 
 **返回值** `Promise<MelodyCandidate>`
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L237) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L17)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L238) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L17)
 
 ## generatePhrase
 
@@ -915,7 +915,7 @@ await materializeBassCandidate(source, request, candidate, maxByteLength)
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: BassCandidate; }>>`
 
-[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L90) · [操作约定](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-bass.mjs#L8)
+[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L92) · [操作约定](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-bass.mjs#L17)
 
 ## materializeHarmonyCandidate
 
@@ -955,7 +955,7 @@ await materializeMelodyCandidate(source, request, candidate, maxByteLength)
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>`
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L259) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L32)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L260) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L32)
 
 ## materializePhraseCandidate
 

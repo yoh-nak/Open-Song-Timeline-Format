@@ -224,6 +224,36 @@ class RhythmGenerationTests(unittest.TestCase):
 
 
 class BassGenerationTests(unittest.TestCase):
+    def test_three_four_bass_and_external_provider(self):
+        profile = inspect_implementation_profile(describe_capabilities(), CAP)
+        claim = next(value for value in profile["claims"] if value["id"] == "offline-bass-3-4")
+        self.assertEqual(claim["actions"], ("generate",))
+        core = json.loads(BASS_SOURCE)
+        core["timeline"]["meterChanges"][0]["numerator"] = 3
+        core["harmony"]["chords"][0].update(start=1440, duration=1440)
+        core["tracks"][1]["clips"][0]["start"] = 1200
+        source = json.dumps(core).encode()
+        request = BassGenerationRequest("pulse", "bass", "bass-clip", 1440, 36)
+        candidate = generate_bass(source, request, CAP)
+        self.assertEqual(candidate.context.beats_per_bar, 3)
+        self.assertEqual([(note.start, note.duration, note.pitch) for note in candidate.notes],
+                         [(240, 960, 36), (1200, 480, 43)])
+
+        def provider(context):
+            self.assertEqual(context.beats_per_bar, 3)
+            return BassProviderResult("probe", "1", (1, 0))
+
+        changed = generate_bass(source, request, CAP, provider)
+        result = materialize_bass_candidate(source, request, changed, CAP)
+        output = result.output.copy_bytes()
+        self.assertEqual(json.loads(output)["tracks"][0], core["tracks"][0])
+        notes = read_core_note_window(output, 1440, 2880, CAP, 100, track_id="bass", clip_id="bass-clip")
+        self.assertEqual([(note.start_tick, note.end_tick, note.pitch) for note in notes],
+                         [(1440, 2400, 43), (2400, 2880, 36)])
+        with self.assertRaises(SdkError) as invalid:
+            generate_bass(source, request, CAP, lambda _: BassProviderResult("probe", "1", (1, 0, 1)))
+        self.assertEqual(invalid.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+
     def setUp(self):
         value = BASS["request"]
         self.request = BassGenerationRequest(value["id"], value["trackId"], value["clipId"],

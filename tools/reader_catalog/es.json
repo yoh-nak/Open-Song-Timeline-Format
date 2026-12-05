@@ -65,6 +65,8 @@
   "A Note with a Clip-local start and duration in ticks.": "Una nota con inicio y duración en ticks relativos al clip.",
   "One index into bassPitches for each of the three fixed note slots.": "Un índice de bassPitches por cada una de las tres posiciones fijas.",
   "Propose a half-note root and two quarter Notes in one existing melodic Clip.": "Propone una blanca en la fundamental y dos negras en un clip melódico existente.",
+  "One index into bassPitches for each note slot. Three-beat bars use two slots.": "Un índice de bassPitches por posición. Los compases de tres pulsos tienen dos posiciones.",
+  "Propose a half-note root and one quarter Note per remaining beat in an empty Bass Clip.": "Propone una blanca en la fundamental y una negra por cada pulso restante en un clip de bajo vacío.",
   "Root and written fifth in the requested root's register.": "Fundamental y quinta escrita en el registro de la fundamental solicitada.",
   "Verify the candidate and return a separate Core with the selected Clip's Notes inserted.": "Verifica el candidato y devuelve un Core separado con las notas insertadas en el clip seleccionado.",
   "3つのベース音を外部の生成器で選びたい": "Elegir las tres notas de bajo con un generador externo",

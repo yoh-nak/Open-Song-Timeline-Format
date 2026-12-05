@@ -94,7 +94,7 @@ Open `melody-routing.ostfp` and generate a candidate from its embedded Core. Pas
 
 ## Generate a bass phrase in an existing clip
 
-Use `generateBass` or `generate_bass` with a Core 6.0 Score, an empty melodic Clip, a Source Tick aligned to a 4/4 bar and the MIDI root. The internal provider plays the root for two beats, the written fifth for one beat and the root for the last beat. A caller-supplied provider chooses root or fifth for each slot. `materializeBassCandidate` or `materialize_bass_candidate` checks the original bytes and candidate before returning a separate Core. Only the chosen `notes` array changes. The same errors as Melody apply to stale input, protection and overlapping notes.
+Use `generateBass` or `generate_bass` with a Core 6.0 Score, an empty melodic Clip, a Source Tick aligned to a fixed 3/4 or 4/4 bar and the MIDI root. The internal provider plays the root for two beats and the written fifth for one beat. In 4/4 it closes with another beat on the root. In 3/4, the Provider context gives `beatsPerBar: 3` (`beats_per_bar` in Python) and expects two pitch indices. A caller-supplied provider chooses root or fifth for each slot. `materializeBassCandidate` or `materialize_bass_candidate` checks the original bytes and candidate before returning a separate Core. Only the chosen `notes` array changes. The same errors as Melody apply to stale input, protection and overlapping notes.
 
 [JavaScript](../../../../examples/sdk/offline-bass.mjs) · [Python](../../../../examples/sdk/offline-bass.py) · [Bass timing and input](../../../../docs/MUSIC_GENERATION_ENGINE.md#first-bass-generator)
 

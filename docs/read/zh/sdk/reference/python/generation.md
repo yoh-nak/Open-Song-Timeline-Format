@@ -482,7 +482,7 @@ BassCandidate
 
 **使用的** [generate_bass](generation.md#generate_bass) · [materialize_bass_candidate](generation.md#materialize_bass_candidate)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L52)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L53)
 
 ## BassCoreOutput
 
@@ -509,7 +509,7 @@ BassCoreOutput
 
 **使用的** [materialize_bass_candidate](generation.md#materialize_bass_candidate)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L60)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L61)
 
 ## BassGeneratedNote
 
@@ -527,7 +527,7 @@ BassCoreOutput
 BassGeneratedNote
 ~~~
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L47)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L48)
 
 ## BassGenerationContext
 
@@ -554,6 +554,7 @@ BassGenerationContext
 | `clip_start_tick: int` | — |
 | `ppq: int` | — |
 | `bass_pitches: tuple[int, int]` | — |
+| `beats_per_bar: int \| None` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L26)
 
@@ -603,7 +604,7 @@ BassProvider = Callable[[BassGenerationContext], BassProviderResult]
 
 **使用的** [generate_bass](generation.md#generate_bass)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L43)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L44)
 
 ## BassProviderResult
 
@@ -627,7 +628,7 @@ BassProviderResult
 | `engine_version: str` | — |
 | `pitch_indices: tuple[int, ...]` | — |
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L37)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L38)
 
 ## CandidateGenerationInput
 
@@ -1111,7 +1112,7 @@ DraftGenerationRequestVerification
 
 **所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
 
-在已有旋律片段中提议一个二分根音和两个四分音符。
+在空贝斯片段中提出一个二分根音，并在剩余每拍提出一个四分音符。
 
 ~~~python
 generate_bass(source: bytes, request: BassGenerationRequest, max_byte_length: int, provider: BassProvider | None=None) -> BassCandidate
@@ -1121,7 +1122,7 @@ generate_bass(source: bytes, request: BassGenerationRequest, max_byte_length: in
 
 **返回值** `BassCandidate`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L98) · [操作约定](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-bass.py#L8)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L99) · [操作约定](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-bass.py#L18)
 
 ## generate_harmony
 
@@ -2385,7 +2386,7 @@ materialize_bass_candidate(source: bytes, request: BassGenerationRequest, candid
 
 **返回值** `BassCoreOutput`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L117) · [操作约定](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-bass.py#L9)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L119) · [操作约定](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-bass.py#L19)
 
 ## materialize_harmony_candidate
 

@@ -103,7 +103,7 @@ Abre `melody-routing.ostfp` y genera un candidato a partir del Core. Pasa la ide
 
 ## Generar un bajo en un clip existente
 
-Usa `generateBass` o `generate_bass` con un Score Core 6.0, un clip melódico vacío, el Source Tick inicial de un compás de 4/4 y una fundamental MIDI. El proveedor integrado coloca la fundamental durante dos pulsos, la quinta escrita durante uno y la fundamental durante el último. Un proveedor propio puede elegir fundamental o quinta para cada posición. `materializeBassCandidate` o `materialize_bass_candidate` verifica los bytes de entrada y el candidato. Devuelve un Core separado y solo modifica el arreglo `notes` seleccionado.
+Usa `generateBass` o `generate_bass` con un Score Core 6.0, un clip melódico vacío, el Source Tick inicial de un compás fijo de 3/4 o 4/4 y una fundamental MIDI. El proveedor integrado coloca la fundamental durante dos pulsos y la quinta escrita durante uno. En 4/4 añade un pulso final con la fundamental. En 3/4 el contexto da `beatsPerBar: 3` (`beats_per_bar` en Python) y el proveedor devuelve dos índices. Un proveedor propio puede elegir fundamental o quinta para cada posición. `materializeBassCandidate` o `materialize_bass_candidate` verifica los bytes de entrada y el candidato. Devuelve un Core separado y solo modifica el arreglo `notes` seleccionado.
 
 [JavaScript](../../../../examples/sdk/offline-bass.mjs) · [Python](../../../../examples/sdk/offline-bass.py) · [Temporización y entrada del bajo](../../../../docs/MUSIC_GENERATION_ENGINE.es.md#first-bass-generator)
 

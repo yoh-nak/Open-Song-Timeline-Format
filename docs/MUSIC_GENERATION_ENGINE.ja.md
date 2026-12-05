@@ -182,6 +182,8 @@ Melodyと共通のCore検査で、元のスコア、範囲、ノートID、既�
 
 TypeScript／JavaScriptとPythonで、このパターンを単体Coreに生成・適用できるようにしました。同じ入力から生成したCoreはバイト単位で一致し、内蔵Providerと任意のProviderの両方を検証しています。
 
+固定3/4は、両言語の `offline-bass` の例に `--waltz` を付けて試せます。480 PPQの例ではルートがSource Tick 1440から2400、第5音が2400から2880です。クリップ内の開始位置は240と1200です。独自Providerには3拍の指定が渡り、2つの音高インデックスを返します。
+
 <a name="first-rhythm-generator"></a>
 
 ## Rhythm Generatorの最初の設計案

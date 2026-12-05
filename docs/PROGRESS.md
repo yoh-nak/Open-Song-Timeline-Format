@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 固定3/4のBassに2つのノートを置く
+
+developのe933b2e8から、480 PPQでルートを1440から2400、第5音を2400から2880に置く例を追加した。WindowsでTypeScriptビルド、JavaScript 117件、Python 104件が通過。外部Providerが2枠に音高を割り当てることと、3枠の応答が拒否されることを確認した。両言語のCoreは970バイトで一致し、Validatorの診断は0件。正式リリースは保留。 [Bass APIと実行例](read/ja/sdk/API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip)
+
+次は同じ固定3/4で、既存のドラムキットを使うRhythmを生成できるようにする。
+
 ## 固定3/4のメロディーを既存クリップに生成する
 
 developの464734a5から、Melodyは固定3/4で1拍に1ノートを提案できるようになった。WindowsでJavaScript 116件とPython 103件が通過。960 PPQの例では、Source Tick 2880・3840・4800にド・ミ・ソが入り、クリップ内の開始位置は480・1440・2400。Providerの3つの音高選択を受理し、4つ渡された場合は拒否した。両言語のCoreは1039バイトで一致し、Validatorの診断は0件だった。正式リリースは保留。 [Melody APIと実行例](read/ja/sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)

@@ -103,7 +103,7 @@ flowchart LR
 
 ## 在已有片段中生成贝斯
 
-将 Core 6.0、目标空旋律片段、对齐 4/4 小节的 Source Tick 和 MIDI 根音传给 `generateBass` 或 `generate_bass`。内置 Provider 将根音放在前两拍，和弦五度音放在第三拍，根音放在最后一拍。自定义 Provider 可在每个位置选择根音或五度音。`materializeBassCandidate` 或 `materialize_bass_candidate` 核对原始字节与候选，并返回单独的 Core，仅修改所选 `notes` 数组。
+将 Core 6.0、目标空旋律片段、对齐固定 3/4 或 4/4 小节的 Source Tick 和 MIDI 根音传给 `generateBass` 或 `generate_bass`。内置 Provider 将根音放在前两拍，和弦五度音放在第三拍。4/4 时用根音演奏最后一拍。3/4 时，Provider 上下文包含 `beatsPerBar: 3`（Python 为 `beats_per_bar`），Provider 返回两个音高索引。自定义 Provider 可在每个位置选择根音或五度音。`materializeBassCandidate` 或 `materialize_bass_candidate` 核对原始字节与候选，并返回单独的 Core，仅修改所选 `notes` 数组。
 
 [JavaScript](../../../../examples/sdk/offline-bass.mjs) · [Python](../../../../examples/sdk/offline-bass.py) · [贝斯时序与输入](../../../../docs/MUSIC_GENERATION_ENGINE.zh.md#first-bass-generator)
 

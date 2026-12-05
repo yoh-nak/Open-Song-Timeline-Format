@@ -17,6 +17,8 @@
   "A Note with a Clip-local start and duration in ticks.": "開始位置と長さをクリップ内のTickで表すノートです。",
   "One index into bassPitches for each of the three fixed note slots.": "3つの固定ノート枠それぞれに bassPitches のインデックスを1つ指定します。",
   "Propose a half-note root and two quarter Notes in one existing melodic Clip.": "既存のメロディー用クリップにルートの二分音符と四分音符2つを提案します。",
+  "One index into bassPitches for each note slot. Three-beat bars use two slots.": "各ノート枠に bassPitches のインデックスを1つ指定します。3拍の小節では2枠です。",
+  "Propose a half-note root and one quarter Note per remaining beat in an empty Bass Clip.": "空のベースクリップにルートの二分音符と、残りの各拍に四分音符を提案します。",
   "Root and written fifth in the requested root's register.": "指定したルート音の音域でのルートと、コードに記録された第5音です。",
   "Verify the candidate and return a separate Core with the selected Clip's Notes inserted.": "候補を照合し、指定クリップにノートを追加した別のCoreを返します。",
   "After explicit confirmation, replace the reviewed revision with a verified saved artifact. Manager only.": "明示的な確認後、確認した改訂を検証済みの保存物に置き換えます。管理側専用です。",

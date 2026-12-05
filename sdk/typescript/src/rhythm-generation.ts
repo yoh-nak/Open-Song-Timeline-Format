@@ -66,7 +66,7 @@ async function prepare(source: Uint8Array, request: RhythmGenerationRequest, max
   if (![kitId, ...slotIds].every(id => typeof id === "string" && idPattern.test(id)) || new Set(slotIds).size !== 3) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a Kit ID and three distinct Sound Slot IDs.");
   }
-  const scope = await prepareClipGenerationScope(source, request, maxByteLength, "Rhythm", 0, expected, allowedFields);
+  const scope = await prepareClipGenerationScope(source, request, maxByteLength, "Rhythm", () => 0, expected, allowedFields);
   if (scope.context.ppq % 4 !== 0) throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Rhythm requires exact sixteenth-note ticks.");
   if (scope.track.drumKitId !== kitId) {
     throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The requested Drum Kit is not assigned to the Track.");

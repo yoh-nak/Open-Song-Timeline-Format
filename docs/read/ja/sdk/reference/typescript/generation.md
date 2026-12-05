@@ -335,7 +335,7 @@ BassCandidate
 
 **この型を使う操作** [generateBass](generation.md#generatebass) · [materializeBassCandidate](generation.md#materializebasscandidate)
 
-[宣言](../../../../../../sdk/typescript/src/bass-generation.ts#L30)
+[宣言](../../../../../../sdk/typescript/src/bass-generation.ts#L32)
 
 ## BassGeneratedNote
 
@@ -380,6 +380,7 @@ BassGenerationContext
 | `clipStartTick: number` | — |
 | `ppq: number` | — |
 | `bassPitches: readonly [number, number]` | 指定したルート音の音域でのルートと、コードに記録された第5音です。 |
+| `beatsPerBar?: 3` | 3拍の小節で返ります。項目がない場合は4拍です。 |
 
 [宣言](../../../../../../sdk/typescript/src/bass-generation.ts#L10)
 
@@ -417,7 +418,7 @@ type BassProvider = (context: BassGenerationContext) => BassProviderResult | Pro
 
 **この型を使う操作** [generateBass](generation.md#generatebass)
 
-[宣言](../../../../../../sdk/typescript/src/bass-generation.ts#L28)
+[宣言](../../../../../../sdk/typescript/src/bass-generation.ts#L30)
 
 ## BassProviderResult
 
@@ -439,9 +440,9 @@ BassProviderResult
 |---|---|
 | `engineId: string` | — |
 | `engineVersion: string` | — |
-| `pitchIndices: readonly number[]` | 3つの固定ノート枠それぞれに bassPitches のインデックスを1つ指定します。 |
+| `pitchIndices: readonly number[]` | 各ノート枠に bassPitches のインデックスを1つ指定します。3拍の小節では2枠です。 |
 
-[宣言](../../../../../../sdk/typescript/src/bass-generation.ts#L21)
+[宣言](../../../../../../sdk/typescript/src/bass-generation.ts#L23)
 
 ## commitGenerationProviderCandidate
 
@@ -728,7 +729,7 @@ DraftGenerationInput
 
 **関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
 
-既存のメロディー用クリップにルートの二分音符と四分音符2つを提案します。
+空のベースクリップにルートの二分音符と、残りの各拍に四分音符を提案します。
 
 ~~~typescript
 generateBass(source: Uint8Array, request: BassGenerationRequest, maxByteLength: number, provider?: BassProvider): Promise<BassCandidate>
@@ -738,7 +739,7 @@ generateBass(source: Uint8Array, request: BassGenerationRequest, maxByteLength: 
 
 **戻り値** `Promise<BassCandidate>`
 
-[宣言](../../../../../../sdk/typescript/src/bass-generation.ts#L70) · [操作の契約](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [実際の呼び出し](../../../../../../examples/sdk/offline-bass.mjs#L7)
+[宣言](../../../../../../sdk/typescript/src/bass-generation.ts#L72) · [操作の契約](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [実際の呼び出し](../../../../../../examples/sdk/offline-bass.mjs#L16)
 
 ## generateHarmony
 
@@ -782,7 +783,7 @@ generateMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLeng
 
 **戻り値** `Promise<MelodyCandidate>`
 
-[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L237) · [操作の契約](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し](../../../../../../examples/sdk/offline-melody.mjs#L17)
+[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L238) · [操作の契約](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し](../../../../../../examples/sdk/offline-melody.mjs#L17)
 
 ## generatePhrase
 
@@ -1447,7 +1448,7 @@ materializeBassCandidate(source: Uint8Array, request: BassGenerationRequest, can
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: BassCandidate; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/bass-generation.ts#L90) · [操作の契約](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [実際の呼び出し](../../../../../../examples/sdk/offline-bass.mjs#L8)
+[宣言](../../../../../../sdk/typescript/src/bass-generation.ts#L92) · [操作の契約](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [実際の呼び出し](../../../../../../examples/sdk/offline-bass.mjs#L17)
 
 ## materializeHarmonyCandidate
 
@@ -1491,7 +1492,7 @@ materializeMelodyCandidate(source: Uint8Array, request: MelodyGenerationRequest,
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L259) · [操作の契約](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し](../../../../../../examples/sdk/offline-melody.mjs#L32)
+[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L260) · [操作の契約](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し](../../../../../../examples/sdk/offline-melody.mjs#L32)
 
 ## materializePhraseCandidate
 

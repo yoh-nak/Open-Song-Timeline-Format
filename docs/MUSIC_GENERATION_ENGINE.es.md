@@ -168,6 +168,8 @@ Se pueden reutilizar las comprobaciones de identidad, ámbito, identificadores y
 
 TypeScript/JavaScript y Python ya generan y aplican este patrón en un Core independiente. Ambas versiones coinciden byte por byte en la salida, y las pruebas cubren el proveedor integrado y uno externo.
 
+Usa `--waltz` en cualquiera de los ejemplos de bajo. En 3/4 fijo a 480 PPQ, la fundamental va del Source Tick 1440 al 2400 y la quinta del 2400 al 2880. Las posiciones dentro del clip son 240 y 1200. El proveedor recibe el contexto de tres pulsos y devuelve dos índices de altura.
+
 <a name="first-rhythm-generator"></a>
 
 ## Primera propuesta del generador de ritmo

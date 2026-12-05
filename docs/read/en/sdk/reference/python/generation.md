@@ -481,7 +481,7 @@ BassCandidate
 
 **Used by** [generate_bass](generation.md#generate_bass) · [materialize_bass_candidate](generation.md#materialize_bass_candidate)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L52)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L53)
 
 ## BassCoreOutput
 
@@ -508,7 +508,7 @@ BassCoreOutput
 
 **Used by** [materialize_bass_candidate](generation.md#materialize_bass_candidate)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L60)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L61)
 
 ## BassGeneratedNote
 
@@ -526,7 +526,7 @@ A Note with a Clip-local start and duration in ticks.
 BassGeneratedNote
 ~~~
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L47)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L48)
 
 ## BassGenerationContext
 
@@ -553,6 +553,7 @@ BassGenerationContext
 | `clip_start_tick: int` | — |
 | `ppq: int` | — |
 | `bass_pitches: tuple[int, int]` | — |
+| `beats_per_bar: int \| None` | — |
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L26)
 
@@ -602,7 +603,7 @@ BassProvider = Callable[[BassGenerationContext], BassProviderResult]
 
 **Used by** [generate_bass](generation.md#generate_bass)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L43)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L44)
 
 ## BassProviderResult
 
@@ -626,7 +627,7 @@ BassProviderResult
 | `engine_version: str` | — |
 | `pitch_indices: tuple[int, ...]` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L37)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L38)
 
 ## CandidateGenerationInput
 
@@ -1110,7 +1111,7 @@ DraftGenerationRequestVerification
 
 **Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
 
-Propose a half-note root and two quarter Notes in one existing melodic Clip.
+Propose a half-note root and one quarter Note per remaining beat in an empty Bass Clip.
 
 ~~~python
 generate_bass(source: bytes, request: BassGenerationRequest, max_byte_length: int, provider: BassProvider | None=None) -> BassCandidate
@@ -1120,7 +1121,7 @@ generate_bass(source: bytes, request: BassGenerationRequest, max_byte_length: in
 
 **Returns** `BassCandidate`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L98) · [Operation contract](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-bass.py#L8)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L99) · [Operation contract](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-bass.py#L18)
 
 ## generate_harmony
 
@@ -2384,7 +2385,7 @@ materialize_bass_candidate(source: bytes, request: BassGenerationRequest, candid
 
 **Returns** `BassCoreOutput`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L117) · [Operation contract](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-bass.py#L9)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L119) · [Operation contract](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-bass.py#L19)
 
 ## materialize_harmony_candidate
 

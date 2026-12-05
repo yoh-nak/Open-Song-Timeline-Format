@@ -103,7 +103,7 @@ flowchart LR
 
 ## 既存クリップにベースを生成する
 
-`generateBass` または `generate_bass` にCore 6.0のスコア、対象の空クリップ、4/4の小節先頭のSource Tick、MIDIのルート音を渡します。内蔵Providerはルートを2拍、第5音を1拍、ルートを1拍に配置します。独自Providerは各枠でルートか第5音を選べます。`materializeBassCandidate` または `materialize_bass_candidate` は元バイトと候補を照合し、指定した `notes` に3音を追加した別のCoreを返します。元スコアが古い場合、保護範囲と重なる場合、既に演奏がある場合はMelodyと同じ条件で拒否します。
+`generateBass` または `generate_bass` にCore 6.0のスコア、対象の空クリップ、固定3/4または4/4の小節先頭のSource Tick、MIDIのルート音を渡します。内蔵Providerはルートを2拍、第5音を1拍に配置し、4/4では最後にルートを1拍加えます。独自Providerは各枠でルートか第5音を選びます。3/4では `beatsPerBar: 3`（Pythonは `beats_per_bar`）を受け取り、2つの音高インデックスを返します。`materializeBassCandidate` または `materialize_bass_candidate` は元バイトと候補を照合し、指定した `notes` に生成したノートを追加した別のCoreを返します。元スコアが古い場合、保護範囲と重なる場合、既に演奏がある場合はMelodyと同じ条件で拒否します。
 
 [JavaScript](../../../../examples/sdk/offline-bass.mjs) · [Python](../../../../examples/sdk/offline-bass.py) · [ベースのタイミングと入力](../../../../docs/MUSIC_GENERATION_ENGINE.ja.md#first-bass-generator)
 

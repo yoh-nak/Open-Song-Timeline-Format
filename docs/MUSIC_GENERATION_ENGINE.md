@@ -174,6 +174,8 @@ The same scoped Core checks used by Melody can verify the proposed range, origin
 
 TypeScript/JavaScript and Python now generate and materialize this pattern in standalone Core. The built-in pattern produces byte-identical output. The tests also cover a caller-supplied Provider.
 
+Use `--waltz` in either offline Bass example for fixed 3/4. At PPQ 480 the root plays from Source Tick 1440 to 2400 and the fifth from 2400 to 2880. Their Clip-local starts are 240 and 1200. A custom Provider receives a three-beat context and supplies two pitch indices.
+
 <a name="first-rhythm-generator"></a>
 
 ## First Rhythm Generator proposal

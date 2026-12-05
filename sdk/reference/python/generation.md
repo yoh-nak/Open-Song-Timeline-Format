@@ -449,7 +449,7 @@ BassCandidate
 
 **この型を使う操作 / Used by** [generate_bass](generation.md#generate_bass) · [materialize_bass_candidate](generation.md#materialize_bass_candidate)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L52)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L53)
 
 ## BassCoreOutput
 
@@ -474,7 +474,7 @@ BassCoreOutput
 
 **この型を使う操作 / Used by** [materialize_bass_candidate](generation.md#materialize_bass_candidate)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L60)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L61)
 
 ## BassGeneratedNote
 
@@ -490,7 +490,7 @@ A Note with a Clip-local start and duration in ticks.
 BassGeneratedNote
 ~~~
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L47)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L48)
 
 ## BassGenerationContext
 
@@ -515,6 +515,7 @@ BassGenerationContext
 | `clip_start_tick: int` | — |
 | `ppq: int` | — |
 | `bass_pitches: tuple[int, int]` | — |
+| `beats_per_bar: int \| None` | — |
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L26)
 
@@ -560,7 +561,7 @@ BassProvider = Callable[[BassGenerationContext], BassProviderResult]
 
 **この型を使う操作 / Used by** [generate_bass](generation.md#generate_bass)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L43)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L44)
 
 ## BassProviderResult
 
@@ -582,7 +583,7 @@ BassProviderResult
 | `engine_version: str` | — |
 | `pitch_indices: tuple[int, ...]` | — |
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L37)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L38)
 
 ## CandidateGenerationInput
 
@@ -1026,7 +1027,7 @@ DraftGenerationRequestVerification
 
 **仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
 
-Propose a half-note root and two quarter Notes in one existing melodic Clip.
+Propose a half-note root and one quarter Note per remaining beat in an empty Bass Clip.
 
 ~~~python
 generate_bass(source: bytes, request: BassGenerationRequest, max_byte_length: int, provider: BassProvider | None=None) -> BassCandidate
@@ -1036,7 +1037,7 @@ generate_bass(source: bytes, request: BassGenerationRequest, max_byte_length: in
 
 **戻り値 / Returns** `BassCandidate`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L98) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-bass.py#L8)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L99) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-bass.py#L18)
 
 ## generate_harmony
 
@@ -2200,7 +2201,7 @@ materialize_bass_candidate(source: bytes, request: BassGenerationRequest, candid
 
 **戻り値 / Returns** `BassCoreOutput`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L117) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-bass.py#L9)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L119) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-bass.py#L19)
 
 ## materialize_harmony_candidate
 

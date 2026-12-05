@@ -171,7 +171,7 @@ class _ClipScope:
     end: int
 
 
-def _prepare_clip_scope(source, request, limit, *, request_class, part, note_count, expected=None):
+def _prepare_clip_scope(source, request, limit, *, request_class, part, notes_in_bar, expected=None):
     if (not isinstance(request, request_class) or not isinstance(request.id, str)
             or len(request.id) > 120 or not _ID.fullmatch(request.id)
             or not isinstance(request.track_id, str) or not request.track_id
@@ -195,8 +195,8 @@ def _prepare_clip_scope(source, request, limit, *, request_class, part, note_cou
     meter = meters[0] if len(meters) == 1 else {}
     beats = meter.get("numerator")
     if (meter.get("at") != 0 or meter.get("denominator") != 4
-            or (beats != 4 and not (part == "Melody" and beats == 3))):
-        supported = "3/4 or 4/4" if part == "Melody" else "4/4"
+            or (beats != 4 and not (part != "Rhythm" and beats == 3))):
+        supported = "4/4" if part == "Rhythm" else "3/4 or 4/4"
         raise SdkError("SDK.UNSUPPORTED_FORMAT", f"{part} generation requires fixed {supported}.")
     beats = int(beats)
     ticks_per_bar = beats * ppq
@@ -216,16 +216,16 @@ def _prepare_clip_scope(source, request, limit, *, request_class, part, note_cou
     if any(field in root for field in ("clipChoices", "takeGroups", "generation", "extensions")):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", f"{part} generation requires separate review of Score dependencies.")
     track_index, clip_index, clip_start, note_ids, authored_ids = _validate_selection(
-        input_bytes, root, request, start, end, limit, part, beats if part == "Melody" else note_count)
+        input_bytes, root, request, start, end, limit, part, notes_in_bar(beats))
     path = ("tracks", track_index, "clips", clip_index, "notes")
     return _ClipScope(original, identity, ppq, clip_start, path, note_ids, authored_ids, root, beats, end)
 
 
-def _prepare_clip_note_generation(source, request, limit, *, request_class, part, note_count, expected=None):
+def _prepare_clip_note_generation(source, request, limit, *, request_class, part, notes_in_bar, expected=None):
     if (not isinstance(request, request_class) or type(request.root_pitch) is not int or not 0 <= request.root_pitch <= 127):
         raise SdkError("SDK.INVALID_ARGUMENT", f"Invalid {part} request ID, target, timing, pitch or velocity.")
     scope = _prepare_clip_scope(source, request, limit, request_class=request_class, part=part,
-                                 note_count=note_count, expected=expected)
+                                 notes_in_bar=notes_in_bar, expected=expected)
     start = request.start_tick
     pitches = _chord_pitches(scope.root["harmony"], start, scope.end, request.root_pitch, part)
     context = MelodyGenerationContext(scope.identity, request.track_id, request.clip_id, start,
@@ -235,7 +235,7 @@ def _prepare_clip_note_generation(source, request, limit, *, request_class, part
 
 def _prepare(source, request, limit, expected=None):
     return _prepare_clip_note_generation(source, request, limit, request_class=MelodyGenerationRequest,
-                                         part="Melody", note_count=4, expected=expected)
+                                         part="Melody", notes_in_bar=lambda beats: beats, expected=expected)
 
 
 def _candidate_from(request, context, note_ids, value):

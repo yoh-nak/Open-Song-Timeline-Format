@@ -335,7 +335,7 @@ BassCandidate
 
 **Usado por** [generateBass](generation.md#generatebass) · [materializeBassCandidate](generation.md#materializebasscandidate)
 
-[Declaración](../../../../../../sdk/typescript/src/bass-generation.ts#L30)
+[Declaración](../../../../../../sdk/typescript/src/bass-generation.ts#L32)
 
 ## BassGeneratedNote
 
@@ -380,6 +380,7 @@ BassGenerationContext
 | `clipStartTick: number` | — |
 | `ppq: number` | — |
 | `bassPitches: readonly [number, number]` | Fundamental y quinta escrita en el registro de la fundamental solicitada. |
+| `beatsPerBar?: 3` | Se incluye para un compás de tres pulsos. Si se omite, son cuatro pulsos. |
 
 [Declaración](../../../../../../sdk/typescript/src/bass-generation.ts#L10)
 
@@ -417,7 +418,7 @@ type BassProvider = (context: BassGenerationContext) => BassProviderResult | Pro
 
 **Usado por** [generateBass](generation.md#generatebass)
 
-[Declaración](../../../../../../sdk/typescript/src/bass-generation.ts#L28)
+[Declaración](../../../../../../sdk/typescript/src/bass-generation.ts#L30)
 
 ## BassProviderResult
 
@@ -439,9 +440,9 @@ BassProviderResult
 |---|---|
 | `engineId: string` | — |
 | `engineVersion: string` | — |
-| `pitchIndices: readonly number[]` | Un índice de bassPitches por cada una de las tres posiciones fijas. |
+| `pitchIndices: readonly number[]` | Un índice de bassPitches por posición. Los compases de tres pulsos tienen dos posiciones. |
 
-[Declaración](../../../../../../sdk/typescript/src/bass-generation.ts#L21)
+[Declaración](../../../../../../sdk/typescript/src/bass-generation.ts#L23)
 
 ## commitGenerationProviderCandidate
 
@@ -728,7 +729,7 @@ DraftGenerationInput
 
 **Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
 
-Propone una blanca en la fundamental y dos negras en un clip melódico existente.
+Propone una blanca en la fundamental y una negra por cada pulso restante en un clip de bajo vacío.
 
 ~~~typescript
 generateBass(source: Uint8Array, request: BassGenerationRequest, maxByteLength: number, provider?: BassProvider): Promise<BassCandidate>
@@ -738,7 +739,7 @@ generateBass(source: Uint8Array, request: BassGenerationRequest, maxByteLength: 
 
 **Devuelve** `Promise<BassCandidate>`
 
-[Declaración](../../../../../../sdk/typescript/src/bass-generation.ts#L70) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-bass.mjs#L7)
+[Declaración](../../../../../../sdk/typescript/src/bass-generation.ts#L72) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-bass.mjs#L16)
 
 ## generateHarmony
 
@@ -782,7 +783,7 @@ generateMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLeng
 
 **Devuelve** `Promise<MelodyCandidate>`
 
-[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L237) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.mjs#L17)
+[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L238) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.mjs#L17)
 
 ## generatePhrase
 
@@ -1447,7 +1448,7 @@ materializeBassCandidate(source: Uint8Array, request: BassGenerationRequest, can
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: BassCandidate; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/bass-generation.ts#L90) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-bass.mjs#L8)
+[Declaración](../../../../../../sdk/typescript/src/bass-generation.ts#L92) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-bass.mjs#L17)
 
 ## materializeHarmonyCandidate
 
@@ -1491,7 +1492,7 @@ materializeMelodyCandidate(source: Uint8Array, request: MelodyGenerationRequest,
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L259) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.mjs#L32)
+[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L260) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.mjs#L32)
 
 ## materializePhraseCandidate
 

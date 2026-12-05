@@ -64,6 +64,8 @@ Both SDKs can materialize the same candidate in an existing OSTFP 2.0 with routi
 
 The `offline-bass` offer generates and materializes three Notes in one empty melodic Clip of standalone Core 6.0. Both SDKs verify the written root and fifth and share the 480 PPQ output fixture. A caller-supplied provider can choose from those pitches across the same three slots. [Bass API and runnable examples](../sdk/API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip)
 
+The `offline-bass-3-4` offer generates two Notes over fixed 3/4. The built-in Provider uses two beats on the root and one on the fifth. A custom Provider can choose two pitches within those slots.
+
 The `offline-rhythm` offer generates and materializes hits for three declared Sound Slot IDs in one existing Drum Track and empty Clip. Both SDKs verify kit membership, uniqueness and candidate freshness. The shared example has 12 events, including simultaneous hits on different slots. [Rhythm API and runnable examples](../sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip)
 
 The JavaScript and Python Harmony examples call the same independent worker with a bounded local JSON exchange. Both keep the original Core inside the host and verify the worker’s degrees through the existing Provider path. Windows verified identical output Core hashes and the same four failure conditions. [Local Harmony Provider example](MUSIC_GENERATION_ENGINE.md#local-harmony-provider)

@@ -65,6 +65,8 @@
   "A Note with a Clip-local start and duration in ticks.": "起点和时长以片段内 Tick 表示的音符。",
   "One index into bassPitches for each of the three fixed note slots.": "三个固定音符位置各对应一个 bassPitches 索引。",
   "Propose a half-note root and two quarter Notes in one existing melodic Clip.": "在已有旋律片段中提议一个二分根音和两个四分音符。",
+  "One index into bassPitches for each note slot. Three-beat bars use two slots.": "每个音符位置对应一个 bassPitches 索引。三拍小节有两个位置。",
+  "Propose a half-note root and one quarter Note per remaining beat in an empty Bass Clip.": "在空贝斯片段中提出一个二分根音，并在剩余每拍提出一个四分音符。",
   "Root and written fifth in the requested root's register.": "指定根音音区内的根音和所写五度音。",
   "Verify the candidate and return a separate Core with the selected Clip's Notes inserted.": "核对候选，并返回已向指定片段插入音符的独立 Core。",
   "3つのベース音を外部の生成器で選びたい": "由外部生成器选择三个贝斯音符",

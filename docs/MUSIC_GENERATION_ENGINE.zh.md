@@ -168,6 +168,8 @@ SDK 可以在带混音路由和附件的现有 OSTFP 中应用候选。编辑前
 
 TypeScript／JavaScript 与 Python 现可在独立 Core 中生成并应用此模式。两种 SDK 的输出逐字节一致，测试覆盖内置 Provider 和调用方提供的 Provider。
 
+在任一 `offline-bass` 示例中使用 `--waltz` 可运行固定 3/4。在 480 PPQ 下，根音从 Source Tick 1440 持续到 2400，五度音从 2400 持续到 2880。片段内起点分别为 240 和 1200。Provider 收到三拍的上下文并返回两个音高索引。
+
 <a name="first-rhythm-generator"></a>
 
 ## 首个节奏生成器提案

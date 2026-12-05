@@ -216,6 +216,31 @@ test("Rhythm validates distinct hits, kit membership, bar grid, scope and candid
   await assert.rejects(generateRhythm(encode(duplicateKit), request, cap), codeIs("SDK.INVALID_STRUCTURE"));
 });
 
+test("3/4 Bass uses two note gates and retains the Lead", async () => {
+  const profile = inspectImplementationProfile(describeCapabilities(), cap);
+  assert.deepEqual(profile.claims.find(claim => claim.id === "offline-bass-3-4").actions, ["generate"]);
+  const core = JSON.parse(bassSource);
+  core.timeline.meterChanges[0].numerator = 3;
+  Object.assign(core.harmony.chords[0], {start: 1440, duration: 1440});
+  core.tracks[1].clips[0].start = 1200;
+  const input = encode(core);
+  const request = {...bass.request, startTick: 1440};
+  const candidate = await generateBass(input, request, cap);
+  assert.equal(candidate.context.beatsPerBar, 3);
+  assert.deepEqual(candidate.notes.map(({start, duration, pitch}) => [start, duration, pitch]),
+    [[240, 960, 36], [1200, 480, 43]]);
+  const changed = await generateBass(input, request, cap, context => {
+    assert.equal(context.beatsPerBar, 3);
+    return {...bass.provider, pitchIndices: [1, 0]};
+  });
+  const {output} = await materializeBassCandidate(input, request, changed, cap);
+  assert.deepEqual(JSON.parse(Buffer.from(output.copyBytes())).tracks[0], core.tracks[0]);
+  const notes = readCoreNoteWindow(output.copyBytes(), 1440, 2880, cap, 100, request.trackId, request.clipId);
+  assert.deepEqual(notes.map(({startTick, endTick, pitch}) => [startTick, endTick, pitch]),
+    [[1440, 2400, 43], [2400, 2880, 36]]);
+  await assert.rejects(generateBass(input, request, cap, () => bass.provider), codeIs("SDK.INVALID_STRUCTURE"));
+});
+
 test("offline Bass materializes three gates in the designated Clip and preserves the Lead", async () => {
   const {request} = bass;
   const profile = inspectImplementationProfile(describeCapabilities(), cap);

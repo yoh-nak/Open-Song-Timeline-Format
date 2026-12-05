@@ -31,6 +31,7 @@ class BassGenerationContext:
     clip_start_tick: int
     ppq: int
     bass_pitches: tuple[int, int]
+    beats_per_bar: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,16 +65,16 @@ class BassCoreOutput:
     candidate: BassCandidate
 
 
-_BEATS = ((0, 2), (2, 1), (3, 1))
+_GATES = ((0, 2), (2, 1), (3, 1))
 
 
 def _prepare(source, request, limit, expected=None):
     original, scope, path, note_ids = _prepare_clip_note_generation(
         source, request, limit, request_class=BassGenerationRequest,
-        part="Bass", note_count=len(_BEATS), expected=expected)
+        part="Bass", notes_in_bar=lambda beats: beats - 1, expected=expected)
     root, _, fifth = scope.chord_pitches
     context = BassGenerationContext(scope.base_identity, scope.track_id, scope.clip_id, scope.start_tick,
-                                    scope.clip_start_tick, scope.ppq, (root, fifth))
+                                    scope.clip_start_tick, scope.ppq, (root, fifth), scope.beats_per_bar)
     return original, context, path, note_ids
 
 
@@ -81,7 +82,7 @@ def _candidate_from(request, context, note_ids, value):
     if (not isinstance(value, BassProviderResult) or not isinstance(value.engine_id, str)
             or not _ID.fullmatch(value.engine_id) or not isinstance(value.engine_version, str)
             or not _ID.fullmatch(value.engine_version) or not isinstance(value.pitch_indices, (tuple, list))
-            or len(value.pitch_indices) != len(_BEATS)
+            or len(value.pitch_indices) != len(note_ids)
             or any(type(index) is not int or index not in (0, 1) for index in value.pitch_indices)):
         raise SdkError("SDK.INVALID_STRUCTURE", "Invalid Bass provider result.")
     indices = tuple(value.pitch_indices)
@@ -90,16 +91,17 @@ def _candidate_from(request, context, note_ids, value):
     notes = tuple(
         BassGeneratedNote(note_id, offset + start * context.ppq, duration * context.ppq,
                           context.bass_pitches[choice], request.velocity)
-        for note_id, (start, duration), choice in zip(note_ids, _BEATS, indices, strict=True)
+        for note_id, (start, duration), choice in zip(note_ids, _GATES[:len(note_ids)], indices, strict=True)
     )
     return BassCandidate(request.id, context, provider, notes)
 
 
 def generate_bass(source: bytes, request: BassGenerationRequest, max_byte_length: int,
                   provider: BassProvider | None = None) -> BassCandidate:
-    """Propose a half-note root and two quarter Notes in one existing melodic Clip."""
+    """Propose a half-note root and one quarter Note per remaining beat in an empty Bass Clip."""
     _, context, _, note_ids = _prepare(source, request, max_byte_length)
-    choices = provider(context) if provider is not None else BassProviderResult("org.ostf.bass.root-fifth", "1", (0, 1, 0))
+    choices = (provider(context) if provider is not None else
+               BassProviderResult("org.ostf.bass.root-fifth", "1", (0, 1, 0)[:len(note_ids)]))
     return _candidate_from(request, context, note_ids, choices)
 
 
