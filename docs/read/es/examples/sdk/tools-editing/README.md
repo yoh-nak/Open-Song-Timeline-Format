@@ -5,6 +5,32 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../../../examples/sdk/tools-editing/README.md)
 
+<a id="try-one-plug-in-parameter-edit"></a>
+## Probar la edición de un parámetro de un plug-in
+
+El host experimental de Node.js enumera los parámetros autorizados de una instancia ya cargada. La mezcla de la reverberación vocal simulada pasa del 35 % al 25 % al confirmar y vuelve al 35 % al deshacer.
+
+```mermaid
+flowchart LR
+    Read["Leer 35 %"] --> Check["Proponer y comprobar 25 %"]
+    Check --> Apply["Confirmar → aplicar y leer 25 %"]
+    Apply --> Undo["Deshacer → leer 35 %"]
+```
+
+El ejemplo usa el formato común de solicitud del SDK con la revisión 1, la operación `set-plugin-parameter` and target `plugin-parameter`. La entrada contiene `projectId`, `instanceId`, `parameterId`, `baseRevision`, `catalogRevision`, `before`, `after` y `unit`. Al confirmar, el host vuelve a verificar el alcance, los permisos, las revisiones, el rango y el valor actual. Solo el host confirma. Una solicitud ya aplicada queda obsoleta.
+
+El backend de referencia admite un valor numérico continuo, lectura posterior síncrona y un paso de deshacer. Quedan pendientes los adaptadores nativos, las escrituras asíncronas, las notificaciones del proyecto y la persistencia. Es un contrato de ejemplo.
+
+```sh
+npm --prefix sdk/typescript run build
+node --test examples/sdk/tools-editing/plugin-parameter.test.mjs
+```
+
+[Host de referencia](../../../../../../examples/sdk/tools-editing/plugin-parameter-host.mjs) · [Pruebas ejecutables](../../../../../../examples/sdk/tools-editing/plugin-parameter.test.mjs)
+
+<a id="compare-score-edits"></a>
+## Comparar las ediciones de la partitura
+
 
 
 Las muestras de JavaScript y Python funcionan la misma herramienta de prueba. Cada anfitrión construye su propia solicitud desde la misma puntuación y selección, valida la respuesta con su SDK, realiza la edición, reabre el archivo guardado y restaura los bajos originales con Undo. La selección llega en orden de clic reverso y cada anfitrión reconstruye la orden Clip salvada.

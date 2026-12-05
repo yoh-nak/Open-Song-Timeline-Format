@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 模擬プラグインの公開パラメーターを操作する
+
+developの78a30599から、既存のOSTF Tools提案を使い、Node.js参照ホストでリバーブのミックスを35%から25%に変更してUndoで35%へ戻した。Windowsで参照試験3件と既存の交渉・編集試験14件が通過した。ネイティブ接続と保存・再読込は未検証。正式リリースは保留。 [再現手順](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)
+
+次は同じ操作をPython参照ホストに接続し、同じ要求と結果を照合する。
+
 ## 6/8の八分音符にキックとスネアを置く
 
 developの1c2fde2aから、両SDKのRhythmで6/8のドラム8打を生成できるようにした。WindowsでJavaScriptとPythonの生成試験が27件ずつ通過。480 PPQの例ではSource Tick 1440にキック、2160にスネア、八分音符の全6か所にハイハットを再読込した。外部Providerは6/8を受け取り、範囲外の位置6は拒否された。両SDKの1388バイトのCoreは一致し、Validatorの診断は0件。正式リリースは保留。 [RhythmのAPI](read/ja/sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip)

@@ -2,6 +2,30 @@
 
 [![English](../../../docs/images/nav/lang-en.svg)](../../../docs/read/en/examples/sdk/tools-editing/README.md) [![日本語](../../../docs/images/nav/lang-ja.svg)](../../../docs/read/ja/examples/sdk/tools-editing/README.md) [![Español](../../../docs/images/nav/lang-es.svg)](../../../docs/read/es/examples/sdk/tools-editing/README.md) [![简体中文](../../../docs/images/nav/lang-zh.svg)](../../../docs/read/zh/examples/sdk/tools-editing/README.md)
 
+## Try one plug-in parameter edit
+
+The experimental Node.js host lists the granted parameters of an already loaded instance. The simulated vocal reverb moves from 35% to 25% wet mix after confirmation and returns to 35% with Undo.
+
+```mermaid
+flowchart LR
+    Read["Read 35%"] --> Check["Propose and check 25%"]
+    Check --> Apply["Confirm → set and read back 25%"]
+    Apply --> Undo["Undo → read back 35%"]
+```
+
+The example uses the SDK request envelope with revision 1, operation `set-plugin-parameter` and target `plugin-parameter`. Its input has `projectId`, `instanceId`, `parameterId`, `baseRevision`, `catalogRevision`, `before`, `after` and `unit`. The host checks the scope, permissions, revisions, range and current value again at confirmation. Only the host supplies confirmation. Replaying an applied request is stale.
+
+This reference backend supports one continuous numeric value, synchronous readback and one Undo slot. Native adapters, asynchronous writes, project notifications and persistence remain open. This is an example contract.
+
+```sh
+npm --prefix sdk/typescript run build
+node --test examples/sdk/tools-editing/plugin-parameter.test.mjs
+```
+
+[Reference host](plugin-parameter-host.mjs) · [Runnable checks](plugin-parameter.test.mjs)
+
+## Compare score edits
+
 The JavaScript and Python samples run the same test tool. Each host builds its own request from the same score and selection, validates the reply with its SDK, commits the edit, reopens the saved file and restores the original bytes with Undo. The selection arrives in reverse click order and each host rebuilds the saved Clip order.
 
 ```mermaid

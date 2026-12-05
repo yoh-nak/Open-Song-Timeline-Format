@@ -5,6 +5,32 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../../../examples/sdk/tools-editing/README.md)
 
+<a id="try-one-plug-in-parameter-edit"></a>
+## 试改一个插件参数
+
+实验性的 Node.js 宿主列出已加载实例中获准访问的参数。确认后，模拟人声混响的湿声比例从 35% 调至 25%，撤销后恢复为 35%。
+
+```mermaid
+flowchart LR
+    Read["读取 35%"] --> Check["提议并检查 25%"]
+    Check --> Apply["确认 → 设置并回读 25%"]
+    Apply --> Undo["撤销 → 回读 35%"]
+```
+
+示例使用 SDK 的通用请求格式，修订号为 1，操作为 `set-plugin-parameter` and target `plugin-parameter`。输入字段包括 `projectId`, `instanceId`, `parameterId`, `baseRevision`, `catalogRevision`, `before`, `after` 和 `unit`。确认时，宿主再次检查作用范围、权限、修订号、取值范围和当前值。确认由宿主完成。已经应用的请求如再次提交，将被视为过期。
+
+参考后端支持一个连续数值、同步回读和一步撤销。原生适配器、异步写入、项目通知和持久化仍待实现。这是示例契约。
+
+```sh
+npm --prefix sdk/typescript run build
+node --test examples/sdk/tools-editing/plugin-parameter.test.mjs
+```
+
+[参考宿主](../../../../../../examples/sdk/tools-editing/plugin-parameter-host.mjs) · [可运行的测试](../../../../../../examples/sdk/tools-editing/plugin-parameter.test.mjs)
+
+<a id="compare-score-edits"></a>
+## 比较乐曲数据的编辑
+
 
 
 JavaScript 和 Python 样品运行相同的测试工具。每个主机从相同的分数和选择中构建自己的请求,通过其SDK验证回复,执行编辑,重新打开保存的文件,并与 Undo 恢复原始字符串。选择以逆点击顺序到达,每个主机重建保存的Clip顺序。

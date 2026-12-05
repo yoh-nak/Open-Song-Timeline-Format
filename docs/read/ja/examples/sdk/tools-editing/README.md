@@ -5,6 +5,32 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../../../../examples/sdk/tools-editing/README.md)
 
+<a id="try-one-plug-in-parameter-edit"></a>
+## プラグインのパラメーターを1つ変更する
+
+試作のNode.jsホストが、ロード済みインスタンスの許可されたパラメーターを列挙します。模擬ボーカルリバーブのミックスは確定後に35%から25%に変わり、Undoで35%に戻ります。
+
+```mermaid
+flowchart LR
+    Read["35%を取得"] --> Check["25%を提案・検証"]
+    Check --> Apply["確定 → 25%を反映して読む"]
+    Apply --> Undo["Undo → 35%を読む"]
+```
+
+例はSDKの共通要求形式を使います。改訂は1、操作は `set-plugin-parameter` and target `plugin-parameter`。入力項目は `projectId`, `instanceId`, `parameterId`, `baseRevision`, `catalogRevision`, `before`, `after` そして、 `unit`です。確定時にホストが対象範囲、権限、改訂、値域、現在値を再確認します。確定はホストが行い、反映済みの要求の再送は古い要求として扱います。
+
+参照バックエンドは連続値1個、同期読み戻し、1回分のUndoを扱います。ネイティブ接続、非同期書き込み、プロジェクト通知、永続化は今後の課題です。契約はサンプル用です。
+
+```sh
+npm --prefix sdk/typescript run build
+node --test examples/sdk/tools-editing/plugin-parameter.test.mjs
+```
+
+[参照ホスト](../../../../../../examples/sdk/tools-editing/plugin-parameter-host.mjs) · [実行できる試験](../../../../../../examples/sdk/tools-editing/plugin-parameter.test.mjs)
+
+<a id="compare-score-edits"></a>
+## スコア編集を比較する
+
 
 
 JavaScriptとPythonのサンプルは同じ試験用Toolを実行します。各ホストは同じスコアと選択から個別に要求を作り、SDKで応答を検証します。編集を確定し、保存したファイルを開き直し、Undoで元のバイト列に戻します。選択はクリック順を逆にして渡し、各ホストが保存済みのクリップ順に戻すことも確認します。

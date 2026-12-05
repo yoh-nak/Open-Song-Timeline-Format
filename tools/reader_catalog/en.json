@@ -1,4 +1,8 @@
 {
+  "模擬プラグインの公開パラメーターを操作する": "Control a simulated plug-in parameter",
+  "次は同じ操作をPython参照ホストに接続し、同じ要求と結果を照合する。": "Next, connect the same operation to the Python reference host and compare requests and results.",
+  "developの78a30599から、既存のOSTF Tools提案を使い、Node.js参照ホストでリバーブのミックスを35%から25%に変更してUndoで35%へ戻した。Windowsで参照試験3件と既存の交渉・編集試験14件が通過した。ネイティブ接続と保存・再読込は未検証。正式リリースは保留。": "Starting from develop at 78a30599, the Node.js reference host used an existing OSTF Tools proposal to set reverb mix from 35% to 25% and Undo restored 35%. Windows passed three reference tests and fourteen existing negotiation and editing tests. Native integration and save/reopen are unverified. Formal release is on hold.",
+  "音源・エフェクトの公開パラメーター操作は、単一値を扱う模擬バックエンドで共通要求を照合した後、VST3・CLAP・macOSのAUへ接続する。AAXは独立ホストの組み込み条件を確認する。": "Compare the common request for one exposed instrument or effect parameter on a simulated backend before connecting VST3, CLAP and AU on macOS. Verify AAX integration terms for an independent host.",
   "Source Tickと既約分数を保持し、ちょうど半フレームなら偶数側の整数位置を返す。": "Carries the Source Tick and reduced fraction, with exact half frames rounded to the even integer.",
   "テンポ変更を含むスコア上の打点を音声のサンプル位置に変換したい": "Map Score events through tempo changes to audio sample positions",
   "テンポ変更を含むスコア上の打点を音声のサンプル位置に変換したい。": "Map Score events through tempo changes to audio sample positions.",
