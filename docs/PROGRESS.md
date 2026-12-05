@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAPリミッターで非正規化数を処理し、ホスト設定を復元する
+
+developのff33986dから、x86-64の音声コールバック内だけでFloat32の非正規化数をゼロとして扱うようにした。Windowsのclap-validator 0.4.1で修正前の5回中1回に3.22倍の警告が再現し、修正後の5回に警告は出なかった。新しいホスト試験は修正前に失敗し、修正後は遅延後の無音と成功・エラー両方での浮動小数点設定の復元を確認した。CLAPのCTest 6件と独立ライブラリのCTest 11件が通過した。別のCPUアーキテクチャと実DAWの負荷は未測定。正式リリースは保留。 [CLAPリミッターの仕様](read/ja/sdk/portable-dsp/README.md#clap-lookahead-limiter)
+
+次はPortable DSPの独立開発として、音源を既存のエフェクトやミキサーに接続する例と、その処理境界を確認する。
+
 ## OSTFPにリード・ベース・ドラムをまとめて反映する
 
 developの41fe89beから、TypeScript／JavaScriptとPythonのPhrase候補を既存OSTFPにまとめて採用するAPIを追加した。3本のミキサー経路と添付ファイルを保持し、ScoreとProductionに関係するManifestのハッシュ参照を更新する。入力ZIPと内蔵Coreの照合に失敗した場合、3つ目の候補が改変された場合、Audio Modelがある場合は適用を拒否した。WindowsではTypeScriptビルドとJavaScript 111件、Python 98件が通過した。出力OSTFPは両SDKで5,975バイトが一致し、Validatorの診断は0件。正式リリースは保留。 [実行例と4言語のAPIガイド](read/ja/sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase)

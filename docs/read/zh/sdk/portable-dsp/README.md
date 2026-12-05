@@ -2930,6 +2930,8 @@ CLAP 状态扩展保存当前增益，并在宿主重新加载工程或复制实
 
 激活时模块准备 Portable DSP 处理器，通过 `clap.latency.get` 报告延迟，并在值变化时调用宿主的 `changed`。宿主可据此对齐其他轨道。Windows 测试宿主验证了通知、输出位置和重置。clap-validator 0.4.1 的结果为 18 项通过、26 项跳过、零失败、零警告。制作 DAW 和实时性能尚待验证。 [限制器模块源码](../../../../../sdk/portable-dsp/examples/clap/limiter_plugin.cpp)
 
+x86-64 上的 CLAP 适配器会在音频回调中将 Float32 次正规数当作零，并在处理成功或失败后恢复宿主线程的浮点状态。Windows 测试确认正负次正规采样通过延迟后均为静音，拒绝无穷大输入时也会恢复状态。
+
 <a name="clap-sine-instrument"></a>
 
 ## 构建独立 CLAP 正弦音源

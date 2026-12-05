@@ -2824,6 +2824,8 @@ The same build creates `portable_dsp_limiter_clap.clap`, a separate stereo Float
 
 During activation, the module prepares the Portable DSP processor, publishes its delay through `clap.latency.get`, and calls the host’s `changed` callback if the value changed. The host can use the reported frames to align other tracks. The dynamic Windows test checked the callback, the stereo output position and reset. clap-validator 0.4.1 reported 18 passed, 26 skipped, zero failures and zero warnings. Validation in a production DAW and real-time performance measurement are pending. [Limiter module source](examples/clap/limiter_plugin.cpp)
 
+The x86-64 CLAP adapter treats subnormal Float32 values as zero during each audio callback. It restores the host thread’s floating-point state on both success and error. This is scoped to the adapter. The Windows test verified silence for positive and negative subnormal samples through the delay, and verified state restoration after a rejected nonfinite input.
+
 <a name="clap-sine-instrument"></a>
 
 ## Build a standalone CLAP sine instrument

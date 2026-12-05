@@ -10,6 +10,10 @@
 #include <limits>
 #include <memory>
 
+#if defined(__x86_64__) || defined(_M_X64)
+#include <xmmintrin.h>
+#endif
+
 #ifdef _WIN32
 #include <windows.h>
 #else
@@ -315,7 +319,28 @@ bool check_limiter_audio(const clap_plugin_t* plugin, uint32_t latency) {
         out_left[latency + 1] != .125f || out_right[latency + 1] != -.0625f ||
         out_left[latency + 2] != 1 || out_right[latency + 2] != .5f) return false;
     plugin->reset(plugin);
-    return run(0, 1, true) && left[0] == 0 && right[0] == 0;
+    if (!run(0, 1, true) || left[0] != 0 || right[0] != 0) return false;
+
+#if defined(__x86_64__) || defined(_M_X64)
+    plugin->reset(plugin);
+    left.fill(std::numeric_limits<float>::denorm_min());
+    right.fill(-std::numeric_limits<float>::denorm_min());
+    constexpr unsigned flush_mask = 0x8040;  // FTZ and DAZ in MXCSR.
+    const auto saved_mode = _mm_getcsr();
+    const auto host_mode = saved_mode & ~flush_mask;
+    _mm_setcsr(host_mode);
+    const bool processed = run(0, latency + 1);
+    const bool restored_on_success = _mm_getcsr() == host_mode;
+    left[0] = std::numeric_limits<float>::infinity();
+    const bool rejected = !run(0, 1);
+    const bool restored_on_error = _mm_getcsr() == host_mode;
+    _mm_setcsr(host_mode);
+    const bool flushed = out_left[latency] == 0 && out_right[latency] == 0;
+    _mm_setcsr(saved_mode);
+    return processed && restored_on_success && rejected && restored_on_error && flushed;
+#else
+    return true;
+#endif
 }
 
 bool test_limiter_plugin(const clap_plugin_entry_t& entry) {
