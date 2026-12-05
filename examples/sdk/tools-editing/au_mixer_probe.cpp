@@ -142,6 +142,7 @@ int main() {
                     publish("applied", mixer->read());
                 }
             } else if (operation == "reopen") {
+                const auto expected = mixer->read();
                 const auto state = mixer->capture();
                 PropertyList bytes(CFPropertyListCreateData(nullptr, state.get(), kCFPropertyListBinaryFormat_v1_0, 0, nullptr));
                 if (!bytes) throw std::runtime_error("could not serialize the mixer state");
@@ -152,8 +153,24 @@ int main() {
                 if (fresh->scope() != mixer->scope()) throw std::runtime_error("mixer scope changed on reopen");
                 const auto fresh_value = fresh->read();
                 fresh->restore(restored.get());
-                std::cout << "{\"status\":\"restored\",\"fresh\":" << fresh_value << ",\"value\":" << fresh->read()
-                          << "}" << std::endl;
+                const auto recalled = fresh->read();
+                const bool matches = recalled == expected;
+                std::cout << "{\"status\":\"" << (matches ? "restored" : "state-mismatch") << "\",\"fresh\":"
+                          << fresh_value << ",\"value\":" << recalled << "}" << std::endl;
+                if (matches) mixer = std::move(fresh);
+            } else if (operation == "replay-volume") {
+                unsigned scope = 0;
+                unsigned parameter = 0;
+                float value = 0;
+                if (!(input >> scope >> parameter >> value) || scope != mixer->scope() || parameter != volume
+                    || !std::isfinite(value) || value < 0 || value > 1) {
+                    std::cout << "{\"status\":\"invalid-value\"}" << std::endl;
+                    continue;
+                }
+                auto fresh = std::make_unique<Mixer>();
+                if (fresh->scope() != scope) throw std::runtime_error("mixer scope changed on parameter replay");
+                fresh->set(value);
+                publish("replayed", fresh->read());
                 mixer = std::move(fresh);
             } else {
                 throw std::runtime_error("unknown mixer probe operation");

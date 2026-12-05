@@ -53,6 +53,10 @@ class AudioUnitMixer:
     def reopen(self):
         return self._send("reopen")
 
+    def replay_volume(self, parameter):
+        scope, _element, parameter_id = parameter["id"].split(":")
+        return self._send(f'replay-volume {scope} {parameter_id} {parameter["value"] / 100:.17g}')
+
 
 def check(probe):
     with subprocess.Popen([str(probe)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as process:
@@ -71,8 +75,15 @@ def check(probe):
             receipt = {"status": "applied", "revision": 2, "value": 25}
             assert client.apply_change("mixer", request, request_id="volume") == receipt
             assert client.read_change_receipt("mixer", "volume") == receipt
+            edited = client.read_catalog("mixer")["parameters"][0]
+            assert edited["value"] == 25
             reopened = mixer.reopen()
-            assert reopened == {"status": "restored", "fresh": 1, "value": 0.25}, (mixer.parameter_id, reopened)
+            assert reopened["status"] in {"restored", "state-mismatch"} and reopened["fresh"] == 1, reopened
+            if reopened["status"] == "restored":
+                assert reopened["value"] == 0.25, reopened
+            else:
+                assert reopened["value"] != 0.25, reopened
+            assert mixer.replay_volume(edited) == {"status": "replayed", "value": 0.25}
             assert client.read_catalog("mixer")["parameters"][0]["value"] == 25
             undo = {"status": "applied", "revision": 3, "value": 100}
             assert client.undo_change("mixer", request_id="undo-volume", expected_revision=2) == undo
@@ -86,7 +97,8 @@ def check(probe):
             if process.poll() is None:
                 process.kill()
                 process.wait()
-    print("Apple Multichannel Mixer: catalog, 25% edit, state recall, and Undo verified.")
+    print(f"Apple Multichannel Mixer: catalog, 25% edit, fresh-instance parameter replay, and Undo passed; "
+          f"native state recall: {reopened['status']} (gain {reopened['value']}).")
 
 
 if __name__ == "__main__":

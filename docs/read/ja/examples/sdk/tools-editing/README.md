@@ -119,7 +119,7 @@ DAWへの組み込み時は、`serve_parameter_mcp` に `run_on_host(operation, 
 
 Undoの応答を回収したい場合は、`undo-change` に `instanceId` と `requestId`、取り消したい編集が確定した時の `projectRevision` を渡します。Undoが確定した後、同じ接続でその操作IDを `read-change-receipt` に渡すと結果を照会できます。同じIDと改訂を再送しても後で確定した編集には触れず、元のUndoの結果を返します。異なる改訂やApplyに同じIDを使うと `request-id-conflict` になります。保存が確定しなかったUndoには照会結果がありません。`instanceId` だけを渡す従来のUndoも使えます。
 
-macOSでは `xcrun clang++ -std=c++17 examples/sdk/tools-editing/au_mixer_probe.cpp -framework AudioToolbox -framework CoreFoundation -o /tmp/ostf-au-mixer` で試験ホストをビルドし、`PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_au_mixer.py /tmp/ostf-au-mixer` を実行します。Apple標準のMultichannel Mixerを開き、音量パラメーターを列挙し、OSTF Toolsで100%から25%に変更します。ネイティブ状態をプロパティリストとして保存し、新しいインスタンスで復元します。Undoで100%に戻します。試験対象はOS標準Audio Unitの制御経路です。 [Apple Multichannel Mixer](https://developer.apple.com/documentation/audiotoolbox/kaudiounitsubtype_multichannelmixer)
+macOSでは `xcrun clang++ -std=c++17 examples/sdk/tools-editing/au_mixer_probe.cpp -framework AudioToolbox -framework CoreFoundation -o /tmp/ostf-au-mixer` で試験ホストをビルドし、`PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_au_mixer.py /tmp/ostf-au-mixer` を実行します。Apple標準のMultichannel Mixerを開き、音量パラメーターを列挙し、OSTF Toolsで100%から25%に変更します。ネイティブ状態をプロパティリストに保存し、新しいインスタンスでそのゲインが復元されたかを報告します。対象を特定した保存済みパラメーター値を新しいインスタンスへ再適用する経路も照合します。Undoで100%に戻します。試験対象はOS標準Audio Unitの制御経路です。 [Apple Multichannel Mixer](https://developer.apple.com/documentation/audiotoolbox/kaudiounitsubtype_multichannelmixer)
 
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
