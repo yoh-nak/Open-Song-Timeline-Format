@@ -4,7 +4,7 @@
 
 ## AUゲインの即時変更と時刻指定を区別する
 
-developの41e16d4bから、AU参照ミキサーのカタログを使う共通提案試験を追加した。Windowsでは値の読み戻しを固定し、同じ25%でも即時変更は通り、サンプル375を指定した変更は拒否されることを確認した。照会上のオートメーション権限だけを有効にした対照カタログでは同じ時刻指定の提案が通った。macOSでは実際のミキサーから得たカタログで照合する。 [AUの再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+developのfa321eedをmacOSのジョブ145797702785で検証した。実際のミキサーから得たカタログでは、25%への即時変更の提案が通り、サンプル375を指定した変更は拒否された。オートメーション権限だけを有効にした対照カタログでは、同じ時刻指定の提案が通った。OSTFPの読み戻し、平滑化の再計測、Undoも通過した。次はAUv3のパラメーターツリーを検証できる再現可能な試験用ユニットとmacOSのビルド手順を絞る。 [AUの再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) · [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559643775/job/145797702785)
 
 ## Audio Unitのゲインが落ち着く位置を測る
 
