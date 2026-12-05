@@ -3147,3 +3147,24 @@ Use the two-server client with `--high-pass-hz 20 --frames-per-window 1200`. On 
 <a name="high-pass-biquad-project"></a>
 
 The Python example stores the designed coefficients in an OSTF `biquad` node and measures 4800 stereo frames at 48 kHz. The JavaScript example reads the same project and input. Their Float64 bytes match, and rounding to Float32 matches the native Biquad. [Python](../../../../../examples/sdk/compare-high-pass-biquad.py) · [JavaScript](../../../../../examples/sdk/compare-high-pass-biquad.mjs)
+
+<a name="score-pitch-bend-audition"></a>
+
+## Audition a saved Score pitch bend
+
+The Score stores a MIDI `value14` centered at 8192. The audition applies the explicit receiver range and resolves one note with its targeted bends. The tempo map converts Source Tick to sample frames. The independent renderer receives absolute frequencies.
+
+| Event | Source Tick | Sample frame | Hz |
+| --- | ---: | ---: | ---: |
+| Base note | 240 | 12000 | 440.00 |
+| Maximum | 480 | 24000 | 493.88 |
+| Minimum | 720 | 36000 | 392.00 |
+| Center | 960 | 52000 | 440.00 |
+| Note off | 1200 | 68000 | |
+
+```sh
+python examples/sdk/preview-pitch-bend.py examples/sdk/pitch-bend-audition.ostf bend.json --bend-range 2
+python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY bend.json bend.wav
+```
+
+The example covers one deterministic held note. The host handles MIDI receiver state and full playback. [Core example](../../../../../examples/sdk/pitch-bend-audition.ostf) · [Python source](../../../../../examples/sdk/preview-pitch-bend.py)

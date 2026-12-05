@@ -107,6 +107,8 @@ En la rama develop de 6.0 las canciones Lite nuevas se guardan con `.ostfl`. Los
 
 Compara la misma frase en los dos archivos. [Lite](../examples/sdk/score-expression/hold-the-d.ostfl) · [Core](../examples/sdk/score-expression/hold-the-d.ostf)
 
+Escucha cómo un Pitch Bend guardado de 14 bits cambia una nota durante un cambio de tempo. [Prueba sonora](read/es/sdk/portable-dsp/README.md#score-pitch-bend-audition) · [Core](../examples/sdk/pitch-bend-audition.ostf)
+
 <a id="storage-owners"></a>
 
 ### Dónde se guarda cada elemento del mapa

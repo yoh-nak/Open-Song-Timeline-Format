@@ -761,7 +761,7 @@ generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLe
 
 **Devuelve** `Promise<HarmonyCandidate>`
 
-[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L243) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/compose-offline.mjs#L23)
+[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L243) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/compose-offline.mjs#L24)
 
 ## generateMelody
 
@@ -805,7 +805,7 @@ generatePhrase(source: Uint8Array, request: PhraseGenerationRequest, maxByteLeng
 
 **Devuelve** `Promise<PhraseCandidate>`
 
-[Declaración](../../../../../../sdk/typescript/src/phrase-generation.ts#L62) · [Contrato de la operación](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Ejemplo de uso](../../../../../../examples/sdk/compose-offline.mjs#L40)
+[Declaración](../../../../../../sdk/typescript/src/phrase-generation.ts#L62) · [Contrato de la operación](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Ejemplo de uso](../../../../../../examples/sdk/compose-offline.mjs#L41)
 
 ## generateRhythm
 
@@ -1470,7 +1470,7 @@ materializeHarmonyCandidate(source: Uint8Array, request: HarmonyGenerationReques
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L256) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/compose-offline.mjs#L24)
+[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L256) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/compose-offline.mjs#L25)
 
 ## materializeMelodyCandidate
 
@@ -1514,7 +1514,7 @@ materializePhraseCandidate(source: Uint8Array, request: PhraseGenerationRequest,
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: Readonly<...>; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/phrase-generation.ts#L79) · [Contrato de la operación](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Ejemplo de uso](../../../../../../examples/sdk/compose-offline.mjs#L41)
+[Declaración](../../../../../../sdk/typescript/src/phrase-generation.ts#L79) · [Contrato de la operación](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Ejemplo de uso](../../../../../../examples/sdk/compose-offline.mjs#L42)
 
 ## materializeRhythmCandidate
 

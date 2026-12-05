@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CoreのPitch Bendを独立DSPで試聴する
+
+developのd476bf2cから、1音とそれを対象とするPitch Bendを読み、受信側の幅を上下2半音とした独立DSP用JSONを作る例を追加した。Windowsで3試験が通過し、Core Validatorの診断は0件。周波数変化はフレーム24000・36000・52000。48 kHzの測定は約440.024・493.870・392.012・440 Hzで、257・4096フレームの処理単位でWAVは全バイト一致した。正式リリースは保留。 [CoreからWAVまでの手順](read/ja/sdk/portable-dsp/README.md#score-pitch-bend-audition)
+
+次は同じCoreをJavaScript SDKで読み、Pythonと同じイベントプログラム・WAVになることを照合する。
+
 ## ローカルMCPからノートの周波数を変える
 
 developのd42d3a94から、単音・ディレイセンド・複音プールのローカルMCPが `note-frequency` を公開する。Windowsで新旧DLLを使い、独立WAV検査まで通過。3つの音源でフレーム3の周波数変更によりフレーム4のPCM16が−11585になった。旧DLLはイベントを一覧に出さず、実行要求を `invalid_request` で拒否してWAVを作らなかった。正式リリースは保留。 [ローカルMCPの資料](read/ja/sdk/portable-dsp/README.md)

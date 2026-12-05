@@ -3250,3 +3250,24 @@ CではABI 1の追加関数 `portable_dsp_c_design_first_order_high_pass` で係
 <a name="high-pass-biquad-project"></a>
 
 Pythonの連携例は、独立ライブラリで設計した係数をOSTFの `biquad` ノードに入れ、48 kHzで4800ステレオフレームを処理します。JavaScriptも同じプロジェクトと入力を読み、Float64の出力が全バイト一致しました。Float32に丸めると、独立ネイティブ版の結果とも一致しました。 [Python](../../../../../examples/sdk/compare-high-pass-biquad.py) · [JavaScript](../../../../../examples/sdk/compare-high-pass-biquad.mjs)
+
+<a name="score-pitch-bend-audition"></a>
+
+## CoreのPitch Bendを独立DSPで試聴する
+
+CoreはMIDIの `value14` を保存し、8192が中央です。試聴側は受信側のベンド幅を明示し、0を下限、16383を上限に対応させます。SDKでクリップと対象ノートを照合し、曲中のSource Tickをテンポに従ってサンプル位置に直します。独立DSPに渡すのは変換後のHzです。
+
+| イベント | Source Tick | サンプルフレーム | Hz |
+| --- | ---: | ---: | ---: |
+| 基準音 | 240 | 12000 | 440.00 |
+| 上限 | 480 | 24000 | 493.88 |
+| 下限 | 720 | 36000 | 392.00 |
+| 中央 | 960 | 52000 | 440.00 |
+| ノートオフ | 1200 | 68000 | |
+
+```sh
+python examples/sdk/preview-pitch-bend.py examples/sdk/pitch-bend-audition.ostf bend.json --bend-range 2
+python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY bend.json bend.wav
+```
+
+この例は発音中の1音に明示的に結び付いたベンドを試聴します。MIDI受信側の状態やプラグインの再生はホストが扱います。 [Coreの例](../../../../../examples/sdk/pitch-bend-audition.ostf) · [Pythonの処理](../../../../../examples/sdk/preview-pitch-bend.py)

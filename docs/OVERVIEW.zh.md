@@ -107,6 +107,8 @@ Core 摘图串联轨道、片段与音符。各完整图包含字段、JSON Poin
 
 可以打开两个文件对照同一句旋律。[Lite](../examples/sdk/score-expression/hold-the-d.ostfl) · [Core](../examples/sdk/score-expression/hold-the-d.ostf)
 
+试听速度变化时，保存的 14 位 Pitch Bend 怎样改变一个持续音。 [试听示例](read/zh/sdk/portable-dsp/README.md#score-pitch-bend-audition) · [Core](../examples/sdk/pitch-bend-audition.ostf)
+
 <a id="storage-owners"></a>
 
 ### 图中其他内容各自保存在哪里？

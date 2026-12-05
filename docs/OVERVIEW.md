@@ -107,6 +107,8 @@ The 6.0 develop branch uses `.ostfl` for new Lite songs. Files from the 5.4 exam
 
 Compare the same phrase in the two files. [Lite](../examples/sdk/score-expression/hold-the-d.ostfl) · [Core](../examples/sdk/score-expression/hold-the-d.ostf)
 
+Hear how a saved 14-bit Pitch Bend changes one note while the tempo changes. [Pitch Bend audition](read/en/sdk/portable-dsp/README.md#score-pitch-bend-audition) · [Core](../examples/sdk/pitch-bend-audition.ostf)
+
 <a id="storage-owners"></a>
 
 ### Where do the other parts of the map live?

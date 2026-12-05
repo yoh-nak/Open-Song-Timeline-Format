@@ -3250,3 +3250,24 @@ API 目前以源码预览形式提供。请使用消费端的编译器和运行�
 <a name="high-pass-biquad-project"></a>
 
 Python 示例将系数保存到 OSTF 的 `biquad` 节点，并以 48 kHz 处理 4800 个立体声帧。JavaScript 读取同一工程和输入。两者的 Float64 字节完全一致，舍入为 Float32 后也与原生 Biquad 相同。 [Python](../../../../../examples/sdk/compare-high-pass-biquad.py) · [JavaScript](../../../../../examples/sdk/compare-high-pass-biquad.mjs)
+
+<a name="score-pitch-bend-audition"></a>
+
+## 试听 Core 中保存的 Pitch Bend
+
+Core 保存 MIDI 的 `value14`，中心值为 8192。试听程序使用显式指定的接收端弯音幅度，并核对音符与关联事件。速度映射将 Source Tick 转为采样帧，再将绝对频率交给独立渲染器。
+
+| 事件 | Source Tick | 采样帧 | Hz |
+| --- | ---: | ---: | ---: |
+| 基础音符 | 240 | 12000 | 440.00 |
+| 上限 | 480 | 24000 | 493.88 |
+| 下限 | 720 | 36000 | 392.00 |
+| 中心 | 960 | 52000 | 440.00 |
+| 音符结束 | 1200 | 68000 | |
+
+```sh
+python examples/sdk/preview-pitch-bend.py examples/sdk/pitch-bend-audition.ostf bend.json --bend-range 2
+python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY bend.json bend.wav
+```
+
+示例只试听一个确定发声的音符及其关联弯音。MIDI 接收端状态和完整插件播放由宿主处理。 [Core 示例](../../../../../examples/sdk/pitch-bend-audition.ostf) · [Python 源码](../../../../../examples/sdk/preview-pitch-bend.py)

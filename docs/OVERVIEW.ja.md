@@ -107,6 +107,8 @@ Coreの例では、トラックからクリップ、ノートまでを同じ図�
 
 同じフレーズの2ファイルを開いて比較できます。[Lite](../examples/sdk/score-expression/hold-the-d.ostfl) · [Core](../examples/sdk/score-expression/hold-the-d.ostf)
 
+テンポが途中で変わる曲で、保存した14ビットのPitch Bendが1音の音程をどう変えるか試聴できます。 [Pitch Bendの試聴例](read/ja/sdk/portable-dsp/README.md#score-pitch-bend-audition) · [Core](../examples/sdk/pitch-bend-audition.ostf)
+
 <a id="storage-owners"></a>
 
 ### 図の各項目はどこに保存する？

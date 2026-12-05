@@ -1012,7 +1012,7 @@ read_core_midi_event_window(source: bytes | bytearray, track_id: str, clip_id: s
 
 **Returns** `list[CoreWindowMidiEvent]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2177) · [Operation contract](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [Usage example](../../../../../../examples/sdk/score-expression/read-midi.py#L5)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2177) · [Operation contract](../../API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [Usage example](../../../../../../examples/sdk/preview-pitch-bend.py#L29)
 
 ## read_core_note_window
 

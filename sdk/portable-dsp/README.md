@@ -3232,3 +3232,24 @@ node examples/sdk/compare-high-pass-biquad.mjs high-pass-check
 ```
 
 Run from the repository root with the respective SDKs available. On the 4800-frame stereo input at 48 kHz, the two SDKs agreed on every Float64 byte. Rounding that result to Float32 matched the independent native output. [Python design and render](../../examples/sdk/compare-high-pass-biquad.py) · [JavaScript comparison](../../examples/sdk/compare-high-pass-biquad.mjs)
+
+<a name="score-pitch-bend-audition"></a>
+
+## Audition a saved Score pitch bend
+
+The Score stores an unsigned MIDI `value14`, with 8192 at the center. The audition asks for the receiver's range and maps 0 and 16383 to its lower and upper endpoints. A single selected sustained note owns the audition voice. The SDK resolves the clip, the Note target and Source Tick. The program uses the tempo map to set exact sample frames, then sends absolute Hz to the independent renderer.
+
+| Event | Source Tick | Sample frame | Hz |
+| --- | ---: | ---: | ---: |
+| Base note | 240 | 12000 | 440.00 |
+| Maximum | 480 | 24000 | 493.88 |
+| Minimum | 720 | 36000 | 392.00 |
+| Center | 960 | 52000 | 440.00 |
+| Note off | 1200 | 68000 | |
+
+```sh
+python examples/sdk/preview-pitch-bend.py examples/sdk/pitch-bend-audition.ostf bend.json --bend-range 2
+python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY bend.json bend.wav
+```
+
+This audition covers one deterministic note and its targeted bends. The MIDI receiver state, channel configuration and plugin playback remain the host's responsibility. [Core example](../../examples/sdk/pitch-bend-audition.ostf) · [Python source](../../examples/sdk/preview-pitch-bend.py)

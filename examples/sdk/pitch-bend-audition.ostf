@@ -1,0 +1,31 @@
+{
+  "format": "OSTF",
+  "version": "6.0.0",
+  "ppq": 480,
+  "song": { "title": "Hear a pitch bend" },
+  "timeline": {
+    "sections": [],
+    "tempoChanges": [{ "at": 0, "bpm": 120 }, { "at": 720, "bpm": 90 }],
+    "meterChanges": [{ "at": 0, "numerator": 4, "denominator": 4 }]
+  },
+  "harmony": { "chords": [], "scales": [] },
+  "tracks": [{
+    "id": "lead",
+    "name": "Lead",
+    "trackType": "melodic",
+    "clips": [{
+      "id": "bend",
+      "start": 240,
+      "duration": 960,
+      "notes": [{ "id": "held", "start": 0, "duration": 960, "pitch": 69, "velocity": 96 }],
+      "midiEvents": [
+        { "id": "bend-up", "start": 240, "type": "pitchBend", "value14": 16383, "targetNoteId": "held" },
+        { "id": "bend-down", "start": 480, "type": "pitchBend", "value14": 0, "targetNoteId": "held" },
+        { "id": "center", "start": 720, "type": "pitchBend", "value14": 8192, "targetNoteId": "held" }
+      ]
+    }]
+  }],
+  "soundSlots": [],
+  "lyrics": { "documents": [], "phrases": [], "units": [], "alignments": [] },
+  "resources": []
+}

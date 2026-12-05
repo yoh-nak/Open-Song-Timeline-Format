@@ -936,7 +936,7 @@ read_core_midi_event_window(source: bytes | bytearray, track_id: str, clip_id: s
 
 **戻り値 / Returns** `list[CoreWindowMidiEvent]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L2177) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [実際の呼び出し / Example](../../../examples/sdk/score-expression/read-midi.py#L5)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L2177) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-the-midi-messages-under-a-held-note) · [実際の呼び出し / Example](../../../examples/sdk/preview-pitch-bend.py#L29)
 
 ## read_core_note_window
 
