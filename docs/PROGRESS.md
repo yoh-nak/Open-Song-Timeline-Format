@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## プラグイン形式を横断するOSTF Tools操作を設計する
+
+developの18614e30を基準に、既存のParameter Catalog、実VST3・CLAP試験と供給元の公開資料を確認した。提案は、ホストが公開パラメーターの照会、適用、読み戻し、Undoを管理する共通入口から始める。AUの実機照合と、AAXの独立ホストへの組み込み条件は未確認。この工程では資料を更新した。次は `examples/sdk/tools-editing/typed_parameter_gate.py` とライブ参照例で、即時数値書き込みの共通境界を確かめる。 [調査・設計報告](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
+
 ## 保存競合と提案の再取得を実VST3 Toolへ同期する
 
 developの3221eae9から、競合保存・提案の再取得・Undoを含む7工程を、両SDKの履歴からWindowsの実VST3 Tool2個へ渡した。閲覧データのバイト列と取得回数が一致し、確定した改訂2〜5は再読込、競合で負けた提案とUndo後の古い再送では取得0回を確認した。既存の閲覧範囲を狭める7工程、パラメーター状態の8工程の実同期も通過した。正式リリースは保留。次は、空いているSource Tickに数値ステップポイントを挿入し、タイミングと元のZIPへのUndoを検証する。 [実Toolでの同期手順](../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)

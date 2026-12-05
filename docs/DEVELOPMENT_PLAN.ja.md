@@ -343,6 +343,8 @@ Efficient Exchangeでは13操作、Generation Exchange 1.1では10操作が基�
 
 音源・エフェクトの公開パラメーター操作は、単一値を扱う模擬バックエンドで共通要求を照合した後、VST3・CLAP・macOSのAUへ接続する。AAXは独立ホストの組み込み条件を確認する。 [参照試験](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)
 
+[マルチプラグイン操作の設計提案](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)に、現行の適合範囲、各形式の条件、AI操作への接続と最小実装の検証条件を記録する。
+
 [OSTF Tools編集プロファイル](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)を共通の受入基準とする。SDKで選択から確定・Undo・再読込までを接続する参照手順を整え、同じToolを2つの独立ホストで検証する。
 
 DAW本体とOSTF Toolsの開発資料は、同じリポジトリのSDK・サンプル・適合テストを参照する。 [AI開発ツール向け開発ガイド](AI_DEVELOPMENT_GUIDE.ja.md) から用途別に案内し、配布用SDKが揃ったら、その版で実行した取得・インストール・サンプル実行の画像付き手順を追加する。

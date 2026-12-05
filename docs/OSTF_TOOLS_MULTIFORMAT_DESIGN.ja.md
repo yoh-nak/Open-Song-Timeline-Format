@@ -1,0 +1,73 @@
+# OSTF Toolsのマルチプラグイン操作設計
+
+**設計提案。** 調査対象は `develop` の `18614e30`。公開済みの比較基準は `ostf-v6.0.0` と `sdk-v0.7.0`。以下では開発ブランチで観測済みの機能と新規提案を区別する。
+
+## 1. 現行実装
+
+| 領域 | 現在の到達点 |
+| --- | --- |
+| Toolの発見・編集依頼 | C++ヘッダーにVST3の共通IIDと提案搬送がある。ホストが選択範囲と機能を確認し、採用した編集とUndoを管理する。 [Editing Profile](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md) |
+| 読み取り・値の照合 | TypeScript・PythonがParameter Catalog revision 1を解析する。数値・真偽値・選択肢、公開範囲・単位、来歴付きの意味ID、現在値、アクセス権、プロジェクトとカタログの改訂を扱う。 [Parameter Catalog](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) |
+| 実プラグイン操作 | Windowsの参照試験でVST3・CLAPの公開ゲインに対し、即時変更・読み戻し・音声・Undoと、ブロック内のステップを照合。CLAP試験には真偽値と選択肢の実書き込みもある。対象は各試験のプラグインと操作。 [参照試験](../examples/sdk/tools-editing/README.md) |
+| 永続化・同期 | OSTFPの既存デバイス・ステップ点の置換を両SDKで検証済み。ライブVST3 Toolからの提案、競合後の再提案、確定・Undo後に開いた二つのToolの更新も検証済み。 [Project Sync](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md) |
+| AI接続 | 接続、権限委譲、切断と再接続には独立した契約がある。外部AIの文章からカタログを引き、ホストのプラグイン操作へつなぐ汎用入口は今回の設計範囲。 [AI接続仕様案](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) |
+
+独立DAWによる適合検証、AU/AAXの実機アダプター、任意の製品を扱う汎用ホストAPIは未確認。SDKのVST3 Tool ABIはOSTF編集提案の搬送に使い、通常の音源・エフェクトの公開パラメーターは対応ホストが各ネイティブAPIから取得する。
+
+## 2. 共通仕様とアダプターの境界
+
+```mermaid
+flowchart LR
+    Client["DAW UI / 外部アプリ / AI"] -->|"許可された照会・提案"| Core["OSTF Tools 共通契約<br/>カタログ・値・権限・結果"]
+    Core --> Host["DAWホスト<br/>対象解決・確定・Undo"]
+    Host --> V["VST3"]
+    Host --> U["AU"]
+    Host --> A["AAX<br/>利用条件の確認後"]
+    Host --> C["CLAP"]
+    Host --> D["Portable DSP<br/>明示的に選択した処理"]
+```
+
+ホストは既にロードしているインスタンスを、トラックとデバイスの安定IDから解決する。クライアントが受け取るのは認可済みの `projectId`、`instanceId`、識別ヒント、操作とパラメーターのカタログ。メーカーのIDを形式固有の名前空間で保存し、メーカー名・表示名・ノブ順の一致だけで別のインスタンスを操作しない。複合アドレスや64ビットIDも不透明な文字列で往復させる。
+
+| カタログで伝える情報 | 方針 |
+| --- | --- |
+| ID、名前、説明、意味 | revision 1を再利用する。意味IDの来歴を出し、メーカー固有項目はネイティブIDで扱える。EQ、コンプレッサー、リバーブ、ディレイ、音源などの共通語彙は、使用例で意味を確かめてから追加する。 |
+| 型、現在値、範囲、単位、選択肢 | 数値・真偽値・安定した選択肢IDを使う。明確に対応を確認できる単位だけを数値計算に使う。表示文字列はUI用とし、そこから値や単位を推定しない。 |
+| 変換 | revision 1の線形変換を再利用できる箇所は限る。対数・非線形・列挙はアダプターが変換と読み戻しを担当する。変更後の実値と変換精度を結果で示す。 |
+| 操作能力 | 読み取り、即時書き込み、タイムラインへの記録、ブロック内の時刻指定、モジュレーション、状態復元を独立に照会する。最初は既存の権限と操作交渉を使う。粒度などを既存の厳格なカタログに収められない場合は、別契約として版を付ける。 |
+
+## 3. 各形式で見込める範囲と制約
+
+| 形式 | ネイティブ対応の候補 | SDK・実装条件 |
+| --- | --- | --- |
+| VST3 | `IEditController` からParamID、正規化値、表示値・フラグを取得。プロセッサへ変更キューを送る。公開メタデータと変換が分かる範囲で共通化する。対応する数値操作をWindowsで検証済み。 | Steinberg SDKは3.8以降MIT。採用した版のライセンスと商標条件を確認する。既存のOSTF IID契約は継続する。 [パラメーターとオートメーション](https://steinbergmedia.github.io/vst3_dev_portal/pages/Technical%2BDocumentation/Parameters%2BAutomation/Index.html) · [Steinbergのライセンス](https://steinbergmedia.github.io/vst3_dev_portal/pages/VST%2B3%2BLicensing/VST3%2BLicense) |
+| CLAP | `clap.params` のID、plain値、範囲、フラグを取得。処理中はイベント、処理外は条件に応じて `flush`。`clap.state` があれば状態を保存・復元。再スキャンをカタログ改訂に反映する。 | 公式ヘッダーはMIT。拡張の有無、スレッド、対象粒度は実行時に確認する。Windowsで確認した範囲は §1 に記載。 [パラメーター](https://github.com/free-audio/clap/blob/main/include/clap/ext/params.h) · [状態](https://github.com/free-audio/clap/blob/main/include/clap/ext/state.h) · [ライセンス](https://github.com/free-audio/clap/blob/main/LICENSE) |
+| AU | `AUAudioUnit.parameterTree` でアドレス、範囲、単位、フラグ、選択肢を取得。ツリー再構成を検知する。値の即時変更と、時刻指定を別々に検証する。状態復元候補は `fullState`。AUv2固有のID・スコープ・要素は別途照合する。 | 最初の検証環境はmacOSとXcodeのmacOS SDK。AppleにはiOS用ホスト例もある。対象OS・AU世代・署名と配布条件は個別に確認する。AUの実機検証は未実施。 [Appleのホスト実装例](https://developer.apple.com/documentation/audiotoolbox/incorporating-audio-effects-and-instruments) · [AUv3移行](https://developer.apple.com/documentation/audiotoolbox/migrating-your-audio-unit-host-to-the-auv3-api) · [Appleの利用条件](https://developer.apple.com/support/terms/) |
+| AAX | Avidが認めるホスト側の接続を確認できた場合に、公開パラメーター、変更通知、状態復元を検討する。独立DAW内でのロード、照会、変更は未対応扱い。 | 公開ページで確認したのはプラグイン開発用SDK。登録と商用クリックラップ契約が必要。Pro Tools Developerの検証にはiLokライセンスが必要で、通常版で動く配布プラグインにはPACE署名が必要。独立DAWでのホストSDK、許可、配布権は同ページから確認できないため、Avidへの確認を前提とする。 [Avid AAX SDK](https://developer.avid.com/aax/) |
+
+## 4. AI・外部アプリ共通の操作入口
+
+以下はホストの操作名の例。既存SDKへの追加は実装段階で判断する。
+
+1. `listInstances` で認可された曲・トラックの対象を取得し、`readCatalog` で現在の型、意味と許可操作を照会する。
+2. `previewChange` は既存の `set-typed-plugin-parameter` の提案形式を使い、`projectId`、`instanceId`、`projectRevision`、`catalogRevision`、`parameterId`、`before`、`after` と数値の単位を検証する。表示用の理由と操作データは分ける。認可を失った場合や対象が変わった場合は古い提案を拒否する。
+3. `applyChange` は確認済み提案をホストで受け取り、現在の権限、改訂、ネイティブ値をコミット直前に再照合する。処理スレッドへの値受け渡しはアダプターが担当する。最初の対応範囲は単一の即時数値変更。書き込み後の読み戻しに成功してから、確定改訂とUndo識別子を返す。
+4. 結果は `applied`、`unchanged`、`denied`、`unsupported`、`stale`、`invalid-value`、`native-failure` などの機械可読コードにする。失敗後に修復できず値が確定できない場合は状態不明を返し、そのインスタンスを再照会する。再送は要求IDと入力の一致を検査して二重適用を防ぐ。
+5. `undoChange` はホストのUndoを呼び出す。対象改訂や別の手動編集を検査する。復元能力はホストが事前に確認し、完全復元を提供できる範囲だけを広告する。
+
+例として「リバーブを減らす」では、対象インスタンスと公開されたWet量が一意に分かる場合に、現在30%から20%への提案を表示する。対応する意味と単位がなければ `unsupported`、複数候補なら対象を確かめる。「シンセを太くする」「ベースのアタックを強くする」も、選択したパラメーターが操作意図に対応すると確認できた場合に提案する。外部AIへの送信はAI接続側が管理し、プラグイン設定を照会する権限と変更する権限は個別に扱う。
+
+## 5. Portable DSPとの関係
+
+Portable DSPは独立して音声を処理する。ホストは、対応するPortable DSPノードのカタログを独立した対象として公開できる。元のプラグインが利用できない場合は、比較試聴、候補ノード、対応するパラメーターと未移行項目を示し、利用者が選択した場合に別の処理として適用する。元の状態データや参照は保存し、同じ名前や単位で音の同一性を保証しない。元の音を保持する用途では、利用可能なレンダー素材やフリーズ音声も候補になる。 [独立Portable DSP](../sdk/portable-dsp/README.md)
+
+## 6. 移行・実装順
+
+| 段階 | 変更範囲と検証 |
+| --- | --- |
+| 1. 共通の最小入口 | 既存のParameter Catalog revision 1と型付き提案を使い、照会・合意・即時数値変更・読み戻し・Undoをアダプター型に共通化する。TypeScript/Pythonの同じ要求をWindows実VST3・CLAPに通し、未公開ID、権限不足、古い改訂、値丸め、手動編集との競合、再送とUndoを照合する。低〜中コスト。次は既存のライブ参照例から共通コールバックを抽出できる境界を絞る。 |
+| 2. 実装との互換性 | 現在のVST3 Tool IID、提案リビジョン、保存済み自動化とProject Syncの試験を維持する。共通契約のためにCoreやOSTFPを移行する必要はない。ホストのネイティブ状態が保存できる場合は既存のProductionと素材の仕組みを用い、カタログや認可は実行時情報として扱う。 |
+| 3. 対応範囲の追加 | 選択肢、真偽値、保存済み点の追加・置換、ブロック内のイベントと状態復元を別の能力として検証する。AUはmacOSの実プラグインで列挙、変更、状態復元、ツリー更新を確認する。AAXはAvidから確認できた条件で設計を判断する。中〜高コスト。 |
+| 4. 外部向けの接続 | 同じホスト契約を外部アプリやAIへ公開する任意のアダプターを設計する。MCPやRESTは候補。プロジェクト範囲と操作単位の認可、ユーザー確認、再送、切断後の復旧を検証する。中コスト。 |
+
+形式ごとに、アダプターとプラグインの組み合わせ、対象OS、対応する操作、読み戻し精度、保存・再読込、実測済みの範囲を記録する。異なるホストで同一プラグインを使う照合と、異なるプラグインで同じ共通手順を使う照合は別の適合試験とする。
