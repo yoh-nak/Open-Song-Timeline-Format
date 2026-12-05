@@ -187,6 +187,8 @@ Ejecute check_timed_step_mcp.py con las pruebas VST3 y CLAP para reproducir salt
 
 Consulte audioFormat antes de leer el PCM. En el ejemplo CLAP estéreo, planar sitúa las cuatro muestras del canal 0 antes de las del canal 1. En interleaved, cada cuadro contiene una muestra de cada canal en orden. El host rechaza cantidades incorrectas o muestras no finitas.
 
+Para los métodos temporizados, el descriptor del canal local y la lista de herramientas MCP exponen el mismo outputSchema. El cliente puede validar la estructura de la oferta y del PCM antes de leer las muestras. La prueba MCP con VST3 y CLAP coteja los esquemas publicados con las respuestas reales.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

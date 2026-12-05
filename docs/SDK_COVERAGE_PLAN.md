@@ -118,7 +118,7 @@ The optional local pipe and MCP route offers a scoped clocked block, then previe
 
 Separate MCP stdio subprocesses verify the native Windows VST3 and CLAP step fixtures. Both audition four frames at 48 kHz, return the held gain and refuse reuse. VST3 checks one channel and CLAP checks both channels. [MCP step replay](../examples/sdk/tools-editing/check_timed_step_mcp.py)
 
-The reference offer and render result carry the PCM sample rate, frame count, channel count and layout. Windows native MCP tests checked mono and stereo planar results. The mock tests checked the AUv3 mono result, interleaved stereo and rejection of malformed PCM. Native AUv3 metadata verification runs in the macOS job. [PCM contract](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#reference-timed-offer-discovery)
+The reference offer and render result carry the PCM sample rate, frame count, channel count and layout. Windows native MCP tests checked mono and stereo planar results. macOS verified the AUv3 mono result. Local tests also checked interleaved stereo and rejection of malformed PCM. The timed pipe descriptor and MCP registry publish identical output schemas, and Windows VST3 and CLAP clients validated the actual native replies against them. [PCM contract](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#reference-timed-offer-discovery) · [Native AUv3 metadata and PCM](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47572640777/job/145838740860)
 
 The four reader editions also describe the Windows VST3 and CLAP catalog replay before Apply, after Apply and after Undo, including caller-scoped receipts and the native Project Sync views. [Typed catalog replay](read/en/examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
 

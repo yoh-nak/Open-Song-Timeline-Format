@@ -5,6 +5,7 @@ import json
 from ostf_sdk import MAX_SAFE_INTEGER, SdkError
 
 from plugin_parameter_host import TARGET, TYPED_OPERATION
+from timed_parameter_schema import timed_output_schemas
 
 
 MAX_FRAME_BYTES = 128 * 1024
@@ -28,6 +29,7 @@ TIMED_FIELDS = {
 def describe_parameter_pipe(*, timed_discovery=False):
     methods = []
     fields_by_method = {**FIELDS, **TIMED_FIELDS} if timed_discovery else FIELDS
+    output_schemas = timed_output_schemas() if timed_discovery else {}
     for method, fields in fields_by_method.items():
         properties = {"method": {"const": method}}
         for field in sorted(fields):
@@ -39,11 +41,14 @@ def describe_parameter_pipe(*, timed_discovery=False):
             properties["requestId"] = {"type": "string", "minLength": 1}
             properties["projectRevision"] = {"type": "integer", "minimum": 1, "maximum": MAX_SAFE_INTEGER}
             schema["dependentRequired"] = {"requestId": ["projectRevision"], "projectRevision": ["requestId"]}
-        methods.append({
+        entry = {
             "name": method,
             "hostConfirmation": method in {"apply-change", "undo-change", "render-timed"},
             "inputSchema": schema,
-        })
+        }
+        if method in output_schemas:
+            entry["outputSchema"] = output_schemas[method]
+        methods.append(entry)
     return {
         "protocol": "ostf-tools-parameter-pipe", "revision": 1, "maxFrameBytes": MAX_FRAME_BYTES,
         "proposalCapabilities": {

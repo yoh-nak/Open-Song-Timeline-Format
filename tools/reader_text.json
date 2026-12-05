@@ -9670,5 +9670,11 @@
     "ja": "PCM配列を読む前に audioFormat を確認します。CLAPのステレオ例では、planar はチャンネル0の4サンプルの後にチャンネル1の4サンプルが続く並びです。interleaved では1フレームごとにチャンネル順でサンプルが並びます。サンプル数が合わない場合や有限数でない値がある場合は、ホストがエラーを返します。",
     "es": "Consulte audioFormat antes de leer el PCM. En el ejemplo CLAP estéreo, planar sitúa las cuatro muestras del canal 0 antes de las del canal 1. En interleaved, cada cuadro contiene una muestra de cada canal en orden. El host rechaza cantidades incorrectas o muestras no finitas.",
     "zh": "读取 PCM 数组之前先查看 audioFormat。CLAP 立体声示例采用 planar 布局，声道 0 的 4 个采样之后是声道 1 的 4 个采样。interleaved 布局按帧依次排列各声道的采样。采样数不符或出现非有限数值时，宿主会返回错误。"
+  },
+  "For timed methods, the local pipe descriptor and the MCP tool list expose the same outputSchema. A client can validate offers and rendered PCM before reading the samples. The separate VST3 and CLAP MCP replay checks the published schemas against the actual responses.": {
+    "en": "For timed methods, the local pipe descriptor and the MCP tool list expose the same outputSchema. A client can validate offers and rendered PCM before reading the samples. The separate VST3 and CLAP MCP replay checks the published schemas against the actual responses.",
+    "ja": "時間指定の各操作では、ローカルパイプの記述とMCPのツール一覧が同じ outputSchema を公開します。クライアントはサンプルを読む前に、オファーやレンダー結果の構造を検証できます。別プロセスのVST3・CLAP MCP試験で、公開スキーマと実際の応答を照合します。",
+    "es": "Para los métodos temporizados, el descriptor del canal local y la lista de herramientas MCP exponen el mismo outputSchema. El cliente puede validar la estructura de la oferta y del PCM antes de leer las muestras. La prueba MCP con VST3 y CLAP coteja los esquemas publicados con las respuestas reales.",
+    "zh": "对于带时间信息的操作，本地管道描述与 MCP 工具列表公开相同的 outputSchema。客户端可在读取采样前验证操作许可和 PCM 结果的结构。独立 MCP 进程中的 VST3 和 CLAP 测试将实际响应与公开的模式进行比对。"
   }
 }

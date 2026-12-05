@@ -187,6 +187,8 @@ VST3とCLAPのフィクスチャを指定して check_timed_step_mcp.py を実�
 
 PCM配列を読む前に audioFormat を確認します。CLAPのステレオ例では、planar はチャンネル0の4サンプルの後にチャンネル1の4サンプルが続く並びです。interleaved では1フレームごとにチャンネル順でサンプルが並びます。サンプル数が合わない場合や有限数でない値がある場合は、ホストがエラーを返します。
 
+時間指定の各操作では、ローカルパイプの記述とMCPのツール一覧が同じ outputSchema を公開します。クライアントはサンプルを読む前に、オファーやレンダー結果の構造を検証できます。別プロセスのVST3・CLAP MCP試験で、公開スキーマと実際の応答を照合します。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する

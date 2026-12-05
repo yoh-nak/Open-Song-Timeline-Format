@@ -45,6 +45,7 @@ def _tools(*, timed_discovery=False):
         read_only = not entry["hostConfirmation"]
         yield method, types.Tool(
             name="ostf_" + method.replace("-", "_"), description=DESCRIPTIONS[method], inputSchema=schema,
+            outputSchema=entry.get("outputSchema"),
             annotations=types.ToolAnnotations(
                 readOnlyHint=read_only, destructiveHint=not read_only, idempotentHint=read_only, openWorldHint=False,
             ),

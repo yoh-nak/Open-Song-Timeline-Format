@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import sys
 
+from jsonschema import Draft202012Validator
+
 from check_native_automation import automation_command, native_step_offer, step_fixture
 from check_parameter_mcp import exchange
 from parameter_mcp import serve_parameter_mcp
@@ -40,6 +42,13 @@ async def check_client(process, *, vst3):
     assert tools["ostf_read_timed_offer"]["annotations"]["readOnlyHint"]
     assert tools["ostf_preview_timed_render"]["annotations"]["readOnlyHint"]
     assert not tools["ostf_render_timed"]["annotations"]["readOnlyHint"]
+    validators = {}
+    for name in ("read_timed_offer", "preview_timed_render", "render_timed"):
+        schema = tools["ostf_" + name]["outputSchema"]
+        Draft202012Validator.check_schema(schema)
+        validators[name] = Draft202012Validator(schema)
+    assert not validators["render_timed"].is_valid({"status": "rendered", "samples": [0.5]})
+    assert not validators["read_timed_offer"].is_valid({"offer": {"operation": "automate-typed-plugin-parameter"}})
     request_id = 2
 
     async def call(name, *, error=False, **arguments):
@@ -49,9 +58,16 @@ async def check_client(process, *, vst3):
         reply = await exchange(process, "tools/call", params, request_id)
         assert reply["isError"] is error, reply
         assert json.loads(reply["content"][0]["text"]) == reply["structuredContent"]
+        if name in validators:
+            validators[name].validate(reply["structuredContent"])
         return reply["structuredContent"]
 
     instance, = (await call("list_instances"))["instances"]
+    descriptor = await call("describe")
+    for method in descriptor["methods"]:
+        name = method["name"].replace("-", "_")
+        if name in validators:
+            assert method["outputSchema"] == validators[name].schema
     key = instance["instanceId"]
     assert instance["plugin"]["format"] == ("vst3" if vst3 else "clap")
     offer = (await call("read_timed_offer", instanceId=key))["offer"]

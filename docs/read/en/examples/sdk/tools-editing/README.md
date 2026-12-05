@@ -183,6 +183,8 @@ Run check_timed_step_mcp.py with the VST3 and CLAP fixtures to replay timed step
 
 Read audioFormat before reading the PCM array. In the stereo CLAP fixture, planar layout means the four samples of channel 0 precede the four samples of channel 1. With interleaved layout, consecutive samples in a frame belong to consecutive channels. The host rejects an invalid count or a nonfinite sample.
 
+For timed methods, the local pipe descriptor and the MCP tool list expose the same outputSchema. A client can validate offers and rendered PCM before reading the samples. The separate VST3 and CLAP MCP replay checks the published schemas against the actual responses.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

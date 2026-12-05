@@ -2,9 +2,13 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 外部クライアントが時間指定操作の応答を検証できるようにする
+
+developのee11b3dfから、時間指定の照会・プレビュー・レンダーの出力スキーマを、ローカルパイプの `describe` とMCPの `tools/list` の両方で公開した。Windowsの実VST3・CLAPを別プロセスから操作し、応答本文が両経路の同じスキーマに適合し、形式情報を省いたPCM応答は不適合になることを確認した。次はmacOSの実AUv3でも出力スキーマを照合し、長い試聴結果を扱うための返却方法を詰める。 [出力スキーマの契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#reference-timed-offer-discovery)
+
 ## MCPのレンダー応答からPCMの並び順を読めるようにする
 
-developのf9b00639から、時間指定オファーと成功応答に `audioFormat` を追加した。Windowsの実VST3はモノ、実CLAPはステレオのplanar形式とPCMを別プロセスのMCPで照合した。模擬AUv3でもモノのPCMを照合し、別試験でinterleaved形式と不正なサンプルを検証した。次はmacOSの実AUv3結果を確認し、より長い試聴結果を扱う場合の返却方法を調べる。 [PCM応答の契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#reference-timed-offer-discovery)
+developのf9b00639から、時間指定オファーと成功応答に `audioFormat` を追加した。Windowsの実VST3はモノ、実CLAPはステレオのplanar形式とPCMを別プロセスのMCPで照合した。macOSの実AUv3でもモノの形式と512サンプルを照合した。独立した試験でinterleaved形式と不正なサンプルの拒否を検証した。 [PCM応答の契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#reference-timed-offer-discovery) · [macOSの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47572640777/job/145838740860)
 
 ## VST3・CLAPのステップを別プロセスのMCPからレンダーする
 

@@ -187,6 +187,8 @@ Windows 上的 VST3 和 CLAP 增益测试使用同一个本地管道协议处理
 
 读取 PCM 数组之前先查看 audioFormat。CLAP 立体声示例采用 planar 布局，声道 0 的 4 个采样之后是声道 1 的 4 个采样。interleaved 布局按帧依次排列各声道的采样。采样数不符或出现非有限数值时，宿主会返回错误。
 
+对于带时间信息的操作，本地管道描述与 MCP 工具列表公开相同的 outputSchema。客户端可在读取采样前验证操作许可和 PCM 结果的结构。独立 MCP 进程中的 VST3 和 CLAP 测试将实际响应与公开的模式进行比对。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知

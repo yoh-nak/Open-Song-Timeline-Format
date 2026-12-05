@@ -10,6 +10,8 @@ from tempfile import TemporaryDirectory
 from time import monotonic, sleep
 from unittest.mock import patch
 
+from jsonschema import Draft202012Validator
+
 from block_automation_host import LINEAR_RAMP, OfflineStepOffer
 from check_au_parameter_tree import BINDINGS, LEAD, SOURCE_PCM, running_instances
 from check_native_parameter import make_typed_request
@@ -53,7 +55,10 @@ async def serve_timed(probe):
 
 async def exercise_timed(process):
     call, _ = await open_client(process)
+    descriptor = await call("describe")
+    schemas = {method["name"]: method["outputSchema"] for method in descriptor["methods"] if "outputSchema" in method}
     offer = (await call("read_timed_offer", instanceId="mix"))["offer"]
+    Draft202012Validator(schemas["read-timed-offer"]).validate({"offer": offer})
     fields = {key: offer[key] for key in ("projectId", "instanceId", "projectRevision", "catalogRevision")}
     fields.update(blockId=offer["block"]["id"], parameterId=LEAD, before=75, unit="percent",
                   points=[{"frameOffset": 1, "durationFrames": 2, "value": 25}])
@@ -66,8 +71,9 @@ async def exercise_timed(process):
     expected = [sample * gain for sample, gain in zip(SOURCE_PCM * 128, gains, strict=True)]
     audio_format = {"sampleRate": 48000, "frameCount": 512, "channelCount": 1, "layout": "planar"}
     assert offer["audioFormat"] == audio_format
-    assert await call("render_timed", **request) == {"status": "rendered", "samples": expected,
-                                                   "audioFormat": audio_format}
+    rendered = await call("render_timed", **request)
+    Draft202012Validator(schemas["render-timed"]).validate(rendered)
+    assert rendered == {"status": "rendered", "samples": expected, "audioFormat": audio_format}
     assert await call("render_timed", **request) == {"status": "stale-block"}
     assert await call("read_timed_offer", instanceId="mix") == {"offer": None}
     print("AUv3 MCP timed render: matched all 512 PCM samples and refused cross-instance and replay requests.")
