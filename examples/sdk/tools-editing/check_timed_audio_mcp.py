@@ -32,6 +32,14 @@ PORTABLE_INPUT = (0.5, -0.25)
 PORTABLE_RAMP_MODES = {"portable-ramp", "portable-ramp-cabi"}
 
 
+def host_audio(vary_input):
+    if vary_input:
+        left = (0.5, -0.125, 0.0, 0.25, -0.5)
+        right = (-0.25, 0.375, 0.5, 0.0, 0.125, -0.5, 0.25)
+        return tuple((left[frame % len(left)], right[frame % len(right)]) for frame in range(PORTABLE_FRAMES))
+    return (PORTABLE_INPUT,) * PORTABLE_FRAMES
+
+
 class PortableGainFixture(GainFixture):
     format = "portable-dsp"
 
@@ -82,18 +90,18 @@ def render_portable_ramp(probe, block_frames, points):
     return [float.fromhex(sample) for sample in reply.stdout.splitlines()]
 
 
-def render_cabi_ramp(library, block_frames, points, planar):
+def render_cabi_ramp(library, block_frames, points, planar, source):
     from portable_dsp_gain_smoother import GainEvent, GainSmoother
 
     if planar:
-        channels = [array("f", [value]) * PORTABLE_FRAMES for value in PORTABLE_INPUT]
+        channels = [array("f", plane) for plane in zip(*source, strict=True)]
         views = [memoryview(channel) for channel in channels]
     else:
-        samples = array("f", PORTABLE_INPUT) * PORTABLE_FRAMES
+        samples = array("f", (sample for frame in source for sample in frame))
         view = memoryview(samples)
     with GainSmoother(library, max_block_frames=block_frames, channels=2, max_events=2, initial_gain=.75) as gain:
-        for start in range(0, PORTABLE_FRAMES, block_frames):
-            end = min(start + block_frames, PORTABLE_FRAMES)
+        for start in range(0, len(source), block_frames):
+            end = min(start + block_frames, len(source))
             events = [GainEvent(frame + 1 - start, value / 100, duration)
                       for frame, duration, value in points if start <= frame + 1 < end]
             if planar:
@@ -105,7 +113,7 @@ def render_cabi_ramp(library, block_frames, points, planar):
     return list(samples)
 
 
-async def serve(acknowledged, renderer, mode, block_frames, planar):
+async def serve(acknowledged, renderer, mode, block_frames, planar, vary_input):
     gain = None
     if mode in {"portable-dsp", "portable-ramp-cabi"}:
         examples = Path(__file__).resolve().parents[3] / "sdk" / "portable-dsp" / "examples" / "c-api"
@@ -116,16 +124,17 @@ async def serve(acknowledged, renderer, mode, block_frames, planar):
         gain = FixedGain(renderer)
     probe = renderer if mode == "auv3" else None
     with running_instances(probe) if probe else nullcontext(None) as instances:
-        await serve_audition(acknowledged, instances, gain, renderer, mode, block_frames, planar)
+        await serve_audition(acknowledged, instances, gain, renderer, mode, block_frames, planar, vary_input)
 
 
-async def serve_audition(acknowledged, instances, gain, renderer, mode, block_frames, planar):
+async def serve_audition(acknowledged, instances, gain, renderer, mode, block_frames, planar, vary_input):
     native = instances["mix"] if instances else None
     portable = mode.startswith("portable-")
     linear = mode in PORTABLE_RAMP_MODES
     backend = native or (PortableGainFixture(linear) if portable else GainFixture())
     session = ReferencePluginSession("song", {"lead": backend}, lambda _: True, lambda *_: True)
     frames, channels, parameter, expected_points = fixture_settings(mode)
+    source = host_audio(vary_input) if mode == "portable-ramp-cabi" else None
     runs = []
 
     def render(key, points):
@@ -133,7 +142,7 @@ async def serve_audition(acknowledged, instances, gain, renderer, mode, block_fr
         if native:
             samples = render_native(native, key, points)
         elif mode == "portable-ramp-cabi":
-            samples = render_cabi_ramp(renderer, block_frames, points, planar)
+            samples = render_cabi_ramp(renderer, block_frames, points, planar, source)
         elif linear:
             samples = render_portable_ramp(renderer, block_frames, points)
         elif gain:
@@ -169,7 +178,7 @@ async def serve_audition(acknowledged, instances, gain, renderer, mode, block_fr
         assert instances["copy"].render() == [sample * 0.75 for sample in SOURCE_PCM]
 
 
-async def check(acknowledged, renderer, mode, block_frames, planar):
+async def check(acknowledged, renderer, mode, block_frames, planar, vary_input):
     renderer_args = []
     if mode == "auv3":
         renderer_args = [str(renderer)]
@@ -179,6 +188,8 @@ async def check(acknowledged, renderer, mode, block_frames, planar):
         renderer_args += ["--dsp-block-frames", str(block_frames)]
     if planar:
         renderer_args.append("--dsp-planar")
+    if vary_input:
+        renderer_args.append("--dsp-vary-input")
     process = await asyncio.create_subprocess_exec(sys.executable, str(Path(__file__).resolve()), "--serve",
                                                    str(acknowledged), *renderer_args,
                                                    stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE)
@@ -256,9 +267,11 @@ async def check(acknowledged, renderer, mode, block_frames, planar):
         elif mode in PORTABLE_RAMP_MODES:
             gains = ([0.75] * 509 + [0.75 - i / 16 for i in range(1, 9)]
                      + [0.25 + i / 16 for i in range(1, 5)] + [0.5] * (frames - 521))
-            expected = [sample * gain for gain in gains for sample in PORTABLE_INPUT]
+            source = host_audio(vary_input)
+            expected = [sample * gain for frame, gain in zip(source, gains, strict=True) for sample in frame]
             if planar:
-                expected = [sample * gain for sample in PORTABLE_INPUT for gain in gains]
+                expected = [sample * gain for plane in zip(*source, strict=True)
+                            for sample, gain in zip(plane, gains, strict=True)]
         assert collected == struct.pack(f"<{len(expected)}d", *expected)
         assert sha256(collected).hexdigest() == artifact["sha256"]
         assert await call("render_timed", error=True, instanceId="lead", proposal=proposal) == {"status": "stale-block"}
@@ -274,6 +287,8 @@ async def check(acknowledged, renderer, mode, block_frames, planar):
         label += f", {block_frames}-frame DSP blocks"
     if planar:
         label += ", planar"
+    if vary_input:
+        label += ", varying host input"
     print(f"MCP timed audio ({label}): cancelled the render reply, recovered the descriptor, "
           f"and verified all {len(collected)} PCM bytes.")
 
@@ -286,6 +301,8 @@ if __name__ == "__main__":
     parser.add_argument("--portable-ramp-cabi", type=Path, help="Installed Portable DSP gain smoother C ABI")
     parser.add_argument("--dsp-block-frames", type=int, help="Processing block size for the Portable DSP ramp example")
     parser.add_argument("--dsp-planar", action="store_true", help="Use planar buffers with --portable-ramp-cabi")
+    parser.add_argument("--dsp-vary-input", action="store_true",
+                        help="Supply distinct varying left and right host signals to --portable-ramp-cabi")
     parser.add_argument("--serve", type=Path, help="Internal acknowledgement path for the MCP subprocess")
     args = parser.parse_args()
     renderers = [(mode, path) for mode, path in
@@ -301,8 +318,11 @@ if __name__ == "__main__":
         parser.error("--dsp-block-frames requires a Portable DSP ramp renderer and a value from 1 to 48000")
     if args.dsp_planar and mode != "portable-ramp-cabi":
         parser.error("--dsp-planar requires --portable-ramp-cabi")
+    if args.dsp_vary_input and mode != "portable-ramp-cabi":
+        parser.error("--dsp-vary-input requires --portable-ramp-cabi")
     if args.serve:
-        asyncio.run(serve(args.serve, renderer, mode, block_frames, args.dsp_planar))
+        asyncio.run(serve(args.serve, renderer, mode, block_frames, args.dsp_planar, args.dsp_vary_input))
     else:
         with TemporaryDirectory(prefix="ostf-timed-audio-") as directory:
-            asyncio.run(check(Path(directory) / "retained", renderer, mode, block_frames, args.dsp_planar))
+            asyncio.run(check(Path(directory) / "retained", renderer, mode, block_frames,
+                              args.dsp_planar, args.dsp_vary_input))

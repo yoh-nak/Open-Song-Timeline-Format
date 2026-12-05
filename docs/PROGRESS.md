@@ -2,9 +2,13 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ホストが用意したステレオ信号でランプを試聴する
+
+developのa24be929から、ホストが保持する入力をC ABIのランプ処理に渡す再現試験を追加した。左右の入力は周期が異なり、無音と正負の振幅を含む。Windowsで511フレームのインターリーブと512フレームのチャンネル別処理を実行し、どちらもMCP応答取消し後に768000バイトをサンプル単位で照合した。Linuxの配布試験に両方を追加した。次は配布結果を確認し、独立ホスト向けの即時パラメーター操作で、既存のVST3・CLAP・AUv3試験に共通の要求を使える範囲を確認する。 [再現試験](../examples/sdk/tools-editing/check_timed_audio_mcp.py)
+
 ## Pythonでチャンネル別のバッファーを借用する
 
-developのd84983fbから、Pythonに `supports_planar` と `process_planar` を追加した。Windowsで、入力への書き戻しと別領域への出力を混在させ、重複を拒否した後もランプが元の状態から続くことを確認した。MCPでは、512フレームずつC ABIで処理したチャンネル別PCMを、応答取消し後に768000バイトすべて照合した。次はLinux・macOSの配布試験を確認し、ホストが用意した既存の音声バッファーを使う試験を検討する。 [Pythonの使用例](../sdk/portable-dsp/README.md#carry-a-gain-ramp-across-python-audio-blocks)
+developのd84983fbから、Pythonに `supports_planar` と `process_planar` を追加した。Windowsで、入力への書き戻しと別領域への出力を混在させ、重複を拒否した後もランプが元の状態から続くことを確認した。a24be929の配布試験でWindowsとmacOSのインストール済みライブラリに対するPythonの5試験が通過した。WindowsとLinuxのMCPでは、512フレームずつC ABIで処理したチャンネル別PCMを、応答取消し後に768000バイトすべて照合した。 [Pythonの使用例](../sdk/portable-dsp/README.md#carry-a-gain-ramp-across-python-audio-blocks) · [配布試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47577866860)
 
 ## C ABIでチャンネル別の音声にランプを引き継ぐ
 
