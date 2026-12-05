@@ -10,6 +10,7 @@
 #include <portable_dsp/sample_peak_limiter.hpp>
 #include <portable_dsp/sine_voice.hpp>
 #include <portable_dsp/sine_voice_pool.hpp>
+#include <portable_dsp/tanh_saturator.hpp>
 
 #include <limits>
 #include <memory>
@@ -69,6 +70,12 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_process_gain(float* samples, size_t s
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_process_hard_clip(
     float* samples, size_t sample_count, float drive, float ceiling, float mix) {
     return portable_dsp::process_hard_clip(samples, sample_count, {drive, ceiling, mix})
+        ? PORTABLE_DSP_C_OK : PORTABLE_DSP_C_INVALID_ARGUMENT;
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_process_tanh_saturation(
+    float* samples, size_t sample_count, float drive, float ceiling, float mix) {
+    return portable_dsp::process_tanh_saturation(samples, sample_count, {drive, ceiling, mix})
         ? PORTABLE_DSP_C_OK : PORTABLE_DSP_C_INVALID_ARGUMENT;
 }
 

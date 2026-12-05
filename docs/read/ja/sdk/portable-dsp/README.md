@@ -1012,6 +1012,8 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py LIBRARY examples/standal
 
 `process_tanh_saturation` は入力を `drive` 倍してから `ceiling * tanh(driven / ceiling)` でウェット信号を求め、`mix` の比率で原音と混ぜます。設定範囲はハードクリップと同じです。インストールしたC++の例では、drive 2、ceiling 0.5、mix 0.5で入力±0.25が約±0.3153985になりました。チャンネル別の処理も同じ式を使い、書き込み前に全サンプルを検証します。 [C++ API](../../../../../sdk/portable-dsp/include/portable_dsp/tanh_saturator.hpp) · [C++ example](../../../../../sdk/portable-dsp/examples/standalone/saturate_stereo.cpp)
 
+CのFloat32バッファーでは `portable_dsp_c_process_tanh_saturation` を呼びます。drive、ceiling、mixの範囲と不正入力時の扱いはハードクリップと共通です。ABI 1の追加関数で、インストール先からCの実行例で確認できます。 [C](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
+
 <a name="sample-peak-limiter"></a>
 
 ## 独立C++アプリでサンプルピークを制限する

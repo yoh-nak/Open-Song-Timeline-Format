@@ -1012,6 +1012,8 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py LIBRARY examples/standal
 
 `process_tanh_saturation` multiplica la entrada por `drive`, calcula `ceiling * tanh(driven / ceiling)` y mezcla la salida con la señal original según `mix`. Los controles usan los mismos intervalos que el recorte duro. Con drive 2, ceiling 0,5 y mix 0,5, una entrada de ±0,25 dio aproximadamente ±0,3153985 en el ejemplo C++ instalado. La función planar usa la misma curva y valida todas las muestras antes de escribir. [C++ API](../../../../../sdk/portable-dsp/include/portable_dsp/tanh_saturator.hpp) · [C++ example](../../../../../sdk/portable-dsp/examples/standalone/saturate_stereo.cpp)
 
+Usa `portable_dsp_c_process_tanh_saturation` con un búfer Float32 en C. La función comparte con el recorte duro los controles y el rechazo de argumentos inválidos. Es un nuevo punto de entrada de ABI 1 y está incluido en el ejemplo C instalado. [C](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
+
 <a name="sample-peak-limiter"></a>
 
 ## Limitar el pico de muestra en una aplicación C++ independiente

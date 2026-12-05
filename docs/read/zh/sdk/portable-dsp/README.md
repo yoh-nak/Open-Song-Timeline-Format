@@ -1012,6 +1012,8 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py LIBRARY examples/standal
 
 `process_tanh_saturation` 先将输入乘以 `drive`，用 `ceiling * tanh(driven / ceiling)` 计算湿路，再按 `mix` 与原始信号混合。各参数的范围与硬削波相同。在安装后的 C++ 示例中，drive 为 2、ceiling 为 0.5、mix 为 0.5 时，输入 ±0.25 得到约 ±0.3153985。平面接口采用同一曲线，并在写入前验证全部采样。 [C++ API](../../../../../sdk/portable-dsp/include/portable_dsp/tanh_saturator.hpp) · [C++ example](../../../../../sdk/portable-dsp/examples/standalone/saturate_stereo.cpp)
 
+C 的 Float32 缓冲区可调用 `portable_dsp_c_process_tanh_saturation`。参数范围和拒绝不合法输入的规则与硬削波相同。这是 ABI 1 的新增入口，安装后的 C 示例可验证其行为。 [C](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
+
 <a name="sample-peak-limiter"></a>
 
 ## 在独立 C++ 应用中限制采样峰值

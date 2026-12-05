@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立C APIからtanhサチュレーションを呼ぶ
+
+developの0ba6b21eから、`portable_dsp_c_process_tanh_saturation` をABI 1へ追加した。WindowsでネイティブCTest 14件と、独立インストールしたCのCTest 1件が通過。入力±0.25の対称性、空バッファーの扱い、非有限値を含むときの入力保持を確認した。既存の38公開関数を維持し、新関数だけを追加した。正式リリースは保留。 [Cで使う手順](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation)
+
+次はPythonから実行し、インストールしたハードクリップとtanhの入出力カーブを実測する。
+
 ## 独立C++ライブラリにtanhサチュレーションを追加する
 
 developの158df102から、ウェット信号にtanhカーブを適用し、原音の混合比を指定できる処理を追加した。Windows Clang 23.1.6でネイティブCTest 14件、独立インストールしたハードクリップとtanhのCTest 2件が通過。tanhのステレオ試聴用サンプル値は±0.7498323、±0.3153985、±0.1780293だった。同一ビルド内の分割処理、チャンネル別のバッファー、非有限値を含むときの処理停止も確認した。正式リリースは保留。 [C++の設定と実行例](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation)

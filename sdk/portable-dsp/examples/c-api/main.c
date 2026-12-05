@@ -374,6 +374,16 @@ static int check_hard_clip(void) {
     return block[0] == -.75f && block[1] == .375f && block[2] == .75f && block[3] == -.375f;
 }
 
+static int check_tanh_saturation(void) {
+    float samples[] = {-.25f, .25f, INFINITY};
+    if (portable_dsp_c_process_tanh_saturation(samples, 3, 2, .5f, .5f) != PORTABLE_DSP_C_INVALID_ARGUMENT ||
+        samples[0] != -.25f || samples[1] != .25f || !isinf(samples[2]) ||
+        portable_dsp_c_process_tanh_saturation(NULL, 0, 2, 0, .5f) != PORTABLE_DSP_C_INVALID_ARGUMENT ||
+        portable_dsp_c_process_tanh_saturation(NULL, 0, 2, .5f, .5f) != PORTABLE_DSP_C_OK) return 0;
+    if (portable_dsp_c_process_tanh_saturation(samples, 2, 2, .5f, .5f) != PORTABLE_DSP_C_OK) return 0;
+    return fabsf(samples[0] + .3153985f) < 1e-6f && fabsf(samples[1] - .3153985f) < 1e-6f;
+}
+
 int main(void) {
     float stereo[] = {0.5f, -0.5f, 1.0f, -0.25f};
     const size_t count = sizeof stereo / sizeof stereo[0];
@@ -444,6 +454,10 @@ int main(void) {
     }
     if (!check_hard_clip()) {
         fputs("Unexpected hard clip output or argument handling.\n", stderr);
+        return 1;
+    }
+    if (!check_tanh_saturation()) {
+        fputs("Unexpected tanh saturation output or argument handling.\n", stderr);
         return 1;
     }
     for (size_t index = 0; index < count; ++index) {

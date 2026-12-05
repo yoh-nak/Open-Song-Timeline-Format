@@ -49,6 +49,12 @@ PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_process_gain(
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_process_hard_clip(
     float* samples, size_t sample_count, float drive, float ceiling, float mix);
 
+/* Apply ceiling * tanh(drive * input / ceiling) to the wet signal and
+   blend it with the dry input. Uses the hard-clip buffer, settings and
+   rejection contract. This stateless function does not allocate. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_process_tanh_saturation(
+    float* samples, size_t sample_count, float drive, float ceiling, float mix);
+
 /* One handle owns one interleaved stream. Serialize all calls for a handle. */
 typedef struct portable_dsp_c_delay portable_dsp_c_delay;
 
