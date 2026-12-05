@@ -403,6 +403,12 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 The supplied program renders a 48 kHz stereo file with 48,000 frames and four events. Both tested block widths produced the same WAV. The command returns audio dimensions and the event count, and publishes the file only after rendering succeeds. [Program example](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
 
+<a name="sine-voice-program-over-mcp"></a>
+
+#### Render the note program through local MCP
+
+Call `portable_dsp_wav_sine_voice` with `destination` set to an unused WAV basename in the configured audio directory and `program` set to the JSON object from the linked example. The optional `blockFrames` is a processing size. The tool is listed when the loaded C library exports the sine-voice API. The structured result returns the artifact name and `audioResult.outputFrames` and `audioResult.eventCount`. The Windows stdio test compared the output byte for byte with the direct WAV command using different block sizes. [Program example](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
+
 <a name="compress-pcm16-wav"></a>
 
 #### Write a compressed PCM16 WAV

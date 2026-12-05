@@ -416,6 +416,12 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 示例在 48 kHz 下生成 48,000 帧立体声并处理四个事件。测试过的两个分块宽度生成相同 WAV。命令返回音频参数及事件数量，成功后才发布文件。 [发音列表示例](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
 
+<a name="sine-voice-program-over-mcp"></a>
+
+#### 通过本地 MCP 将音符程序渲染为 WAV
+
+调用 `portable_dsp_wav_sine_voice` 时，将 `destination` 设为已配置的音频目录中尚未使用的 WAV 文件名，将示例中的 JSON 对象直接作为 `program` 传入。可选的 `blockFrames` 指定处理块大小。C 库导出正弦音源 API 时，工具列表才会显示此工具。结构化结果包含文件名、`audioResult.outputFrames` 和 `audioResult.eventCount`。Windows 测试以不同块大小执行 MCP 和直接命令，验证了输出逐字节一致。 [音符程序示例](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
+
 <a name="compress-pcm16-wav"></a>
 
 <a id="write-a-compressed-pcm16-wav"></a>

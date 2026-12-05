@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローカルMCPから発音リストをWAVにする
+
+developの60ef12a6から、既存のstdioアダプターで発音リストをJSON引数として受け取る `portable_dsp_wav_sine_voice` を追加した。Windowsでは現行DLLと旧ABI 1 DLL 2種類のMCP試験が通過。8フレームのステレオ出力が直接CLIのWAVと全バイト一致し、出力先の上書きと音声フォルダ外へのパスを拒否した。旧DLLのツール一覧には音源が現れない。正式リリースは保留。 [ローカルMCPの使い方](read/ja/sdk/portable-dsp/README.md#sine-voice-program-over-mcp)
+
+次は既存の独立WAV検査サーバーとつなぎ、音源を呼び出したクライアントが生成結果のサンプルを別接続で測定できる例を追加する。
+
 ## JSONの発音リストを単独でWAVに書き出す
 
 developの6d2b2353から、絶対サンプルフレームの発音イベントを受け取り、PCM16 WAVと機械可読の結果を返す独立CLIを追加した。Windowsの対象試験4件、既存PCM16処理27件、MCPの回帰が通過。1秒のサンプルは48 kHzステレオ、48,000フレーム、4イベント、192,044バイトで、ブロック長257と4,096で同じWAVになった。イベントの順序、空WAV、不正な計画、JSONキーの重複、既存ファイルを保持することを確認した。 [4言語のコマンドとJSON例](read/ja/sdk/portable-dsp/README.md#sine-voice-program-wav)

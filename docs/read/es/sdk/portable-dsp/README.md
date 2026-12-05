@@ -416,6 +416,12 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 El programa incluido genera 48.000 fotogramas estéreo a 48 kHz con cuatro eventos. Los dos tamaños de bloque probados produjeron el mismo WAV. El comando devuelve las dimensiones y la cantidad de eventos y publica el archivo después de completar el render. [Ejemplo de programa](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
 
+<a name="sine-voice-program-over-mcp"></a>
+
+#### Renderizar el programa de notas mediante MCP local
+
+En `portable_dsp_wav_sine_voice`, usa `destination` para indicar un nombre WAV sin usar en la carpeta de audio configurada y pasa el objeto JSON del ejemplo como `program`. El campo opcional `blockFrames` indica el tamaño de procesamiento. La herramienta aparece cuando la biblioteca C exporta la API del oscilador. El resultado incluye el nombre del archivo, `audioResult.outputFrames` y `audioResult.eventCount`. La prueba en Windows confirmó que la salida y la del comando directo eran idénticas byte a byte con distintos tamaños de bloque. [Ejemplo de programa](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
+
 <a name="compress-pcm16-wav"></a>
 
 <a id="write-a-compressed-pcm16-wav"></a>

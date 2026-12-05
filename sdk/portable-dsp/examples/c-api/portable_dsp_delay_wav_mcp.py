@@ -20,6 +20,7 @@ from portable_dsp_delay_wav import describe_delay_wav, process_delay_wav
 from portable_dsp_fir_wav import describe_fir_wav, process_fir_wav
 from portable_dsp_low_pass_wav import describe_low_pass_wav, process_low_pass_wav
 from portable_dsp_sample_peak_limiter_wav import describe_sample_peak_limiter_wav, process_sample_peak_limiter_wav
+from portable_dsp_sine_voice_wav import describe_sine_voice_wav, render_sine_voice_wav
 from portable_dsp_native import load_library
 
 
@@ -70,13 +71,18 @@ def available_operations(library):
             "ceiling_db": "ceilingDb", "release_frames": "releaseFrames", "block_frames": "blockFrames",
             "lookahead_frames": "lookaheadFrames", "max_history_bytes": "maxHistoryBytes",
         }))
+    if all(hasattr(backend, f"portable_dsp_c_sine_voice_{name}") for name in ("create", "render", "reset", "destroy")):
+        operations.append((describe_sine_voice_wav(), render_sine_voice_wav, {
+            "program": "program", "block_frames": "blockFrames",
+        }))
     return operations
 
 
 def describe_tool(descriptor):
     schema = descriptor["inputSchema"]
     for key in ("source", "destination"):
-        schema["properties"][key]["description"] = "WAV file name in the configured audio directory."
+        if key in schema["properties"]:
+            schema["properties"][key]["description"] = "WAV file name in the configured audio directory."
     artifact = {
         "type": "object", "required": ["name", "mediaType"], "additionalProperties": False,
         "properties": {"name": {"type": "string", "minLength": 1}, "mediaType": {"const": "audio/wav"}},
@@ -113,15 +119,19 @@ async def serve(library, directory):
         tool, processor, parameters, validation = tools[name]
         if not validation.is_valid(arguments):
             return error_result("invalid_request")
-        if not all(audio_name(arguments[key]) for key in ("source", "destination")):
+        file_fields = ("source", "destination") if "source" in arguments else ("destination",)
+        if not all(audio_name(arguments[key]) for key in file_fields):
             return error_result("invalid_audio_name")
-        source = directory / arguments["source"]
         destination = directory / arguments["destination"]
+        paths = (destination,)
         try:
-            if source.is_symlink():
-                return error_result("invalid_audio_name")
-            if not source.is_file():
-                return error_result("input_open")
+            if "source" in arguments:
+                source = directory / arguments["source"]
+                if source.is_symlink():
+                    return error_result("invalid_audio_name")
+                if not source.is_file():
+                    return error_result("input_open")
+                paths = (source, destination)
             if os.path.lexists(destination):
                 return error_result("output_open")
             options = {}
@@ -130,7 +140,7 @@ async def serve(library, directory):
                 value = arguments[field] if field in arguments else schema["default"]
                 # JSON Schema counts 1.0 as an integer. Native frame parameters require an int.
                 options[key] = int(value) if schema["type"] == "integer" else value
-            result = await asyncio.to_thread(processor, library, source, destination, **options)
+            result = await asyncio.to_thread(processor, library, *paths, **options)
         except FileExistsError:
             return error_result("output_open")
         except (EOFError, wave.Error):

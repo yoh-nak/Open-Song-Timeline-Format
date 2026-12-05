@@ -92,6 +92,8 @@ The optional standalone Python example renders the installed instrument through 
 
 A standalone PCM16 WAV command reads a JSON program with absolute sample-frame note events and exposes its input and output description without loading a library. Windows verified byte equality across block partitions, strict program validation and no partial output. [JSON program and WAV command](../sdk/portable-dsp/README.md#sine-voice-program-wav)
 
+The optional local MCP adapter accepts the same program inline when the library exports the instrument API. Windows verified byte equality with direct rendering and that two earlier ABI 1 libraries do not advertise the tool. [Note programs over MCP](../sdk/portable-dsp/README.md#sine-voice-program-over-mcp)
+
 The optional independent CLAP sine module accepts MIDI 1.0 Note On and Note Off and uses the planar Portable DSP output. The Windows host and independent validator checked sample-rate handling, MIDI event timing and stereo rendering. Production DAW integration remains unverified. [CLAP sine instrument](../sdk/portable-dsp/README.md#clap-sine-instrument)
 
 ## AI connection for OSTF clients
