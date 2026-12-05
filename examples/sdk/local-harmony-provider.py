@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Review a Harmony proposal from the same local worker as the JavaScript example."""
 
+from argparse import ArgumentParser
 from concurrent.futures import ThreadPoolExecutor
 import json
 import os
@@ -47,13 +48,15 @@ def exchange(worker, request):
     return json.loads(output.decode("utf-8"))
 
 
-def prepare_example(worker):
+def prepare_example(worker, seed=None):
     def provider(context):
         request_id = str(uuid4())
         request_context = {
             "key": context.key, "mode": context.mode or "major", "ending": context.ending, "ppq": context.ppq,
             "startTick": context.start_tick, "ticksPerBar": context.ticks_per_bar,
         }
+        if context.seed is not None:
+            request_context["seed"] = context.seed
         reply = exchange(worker, {"version": 1, "operation": "harmony-degrees",
                                   "requestId": request_id, "context": request_context})
         if (not isinstance(reply, dict) or reply.keys() != {"version", "requestId", "result"}
@@ -67,17 +70,21 @@ def prepare_example(worker):
         return HarmonyProviderResult(result["engineId"], result["engineVersion"], tuple(result["degrees"]))
 
     source = Path(__file__).with_name("empty-score.ostf").read_bytes()
-    request = HarmonyGenerationRequest("review-local", 0, "C", ending="dominant")
+    request = HarmonyGenerationRequest("review-local", 0, "C", ending="dominant", seed=seed)
     limit = 65536
     candidate = generate_harmony(source, request, limit, provider)
     reviewed = materialize_harmony_candidate(source, request, candidate, limit)
     score = json.loads(reviewed.output.copy_bytes())
-    return {"engine": candidate.provider.engine_id, "scoreSha256": reviewed.output.identify().sha256,
-            "chords": [{"label": chord["label"], "start": chord["start"]} for chord in score["harmony"]["chords"]]}
+    result = {"engine": candidate.provider.engine_id, "scoreSha256": reviewed.output.identify().sha256,
+              "chords": [{"label": chord["label"], "start": chord["start"]} for chord in score["harmony"]["chords"]]}
+    if seed is not None:
+        result.update(seed=seed, engineVersion=candidate.provider.engine_version)
+    return result
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 2:
-        raise SystemExit("Usage: python local-harmony-provider.py [WORKER_PATH]")
-    worker_path = Path(sys.argv[1]) if len(sys.argv) == 2 else Path(__file__).with_name("local-harmony-worker.py")
-    print(json.dumps(prepare_example(worker_path)))
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("worker", type=Path, nargs="?", default=Path(__file__).with_name("local-harmony-worker.py"))
+    parser.add_argument("--seed", type=int)
+    options = parser.parse_args()
+    print(json.dumps(prepare_example(options.worker, options.seed)))

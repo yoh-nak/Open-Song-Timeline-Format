@@ -16,15 +16,21 @@ def main():
             or request["operation"] != "harmony-degrees" or not isinstance(request["requestId"], str)):
         raise ValueError("Unsupported Harmony request.")
     context = request["context"]
+    fields = {"key", "mode", "ending", "ppq", "startTick", "ticksPerBar"}
     if (not isinstance(context, dict)
-            or context.keys() != {"key", "mode", "ending", "ppq", "startTick", "ticksPerBar"}
+            or context.keys() not in (fields, fields | {"seed"})
             or context["mode"] not in ("major", "minor")
             or context["ending"] not in (None, "tonic", "dominant", "plagal")):
         raise ValueError("Unsupported Harmony context.")
+    seed = context.get("seed")
+    if "seed" in context and (type(seed) is not int or not 0 <= seed <= 0xffffffff):
+        raise ValueError("Expected an unsigned 32-bit Harmony seed.")
 
     degrees = {"dominant": [1, 4, 2, 5], "plagal": [1, 2, 4, 1]}.get(context["ending"], [1, 4, 2, 1])
+    if seed is not None and seed % 2:
+        degrees = {"dominant": [1, 2, 4, 5], "plagal": [1, 3, 4, 1]}.get(context["ending"], [1, 6, 2, 1])
     print(json.dumps({"version": 1, "requestId": request["requestId"], "result": {
-        "engineId": "org.ostf.example.local-harmony", "engineVersion": "1", "degrees": degrees,
+        "engineId": "org.ostf.example.local-harmony", "engineVersion": "1" if seed is None else "2", "degrees": degrees,
     }}))
 
 

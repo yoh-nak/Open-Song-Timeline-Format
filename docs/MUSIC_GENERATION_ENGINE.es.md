@@ -92,6 +92,8 @@ El mensaje de versión 1 pertenece a este ejemplo de adaptador. La aplicación l
 
 Este pequeño adaptador reutiliza el contrato de proveedores. Conserva los esquemas de Core y Generation Exchange. Generation Exchange gestiona el ciclo de vida de los trabajos y sus cancelaciones. Una conexión con modelos externos requiere gestionar alcance, autorización y ciclo de vida. [JavaScript host](../examples/sdk/local-harmony-provider.mjs) · [Python host](../examples/sdk/local-harmony-provider.py) · [Worker](../examples/sdk/local-harmony-worker.py)
 
+Añade `--seed 9` a cualquiera de los comandos para enviar una semilla al proceso local. La receta con semilla del proveedor devuelve C–Dm–F–G. Ambos anfitriones muestran la semilla, la versión del motor, las posiciones de los acordes y el hash de Core. La solicitud JSON incluye la semilla cuando se especifica.
+
 <a name="audition-generated-harmony"></a>
 
 ## Escuchar los acordes generados en Portable DSP

@@ -1143,7 +1143,7 @@ generate_harmony(source: bytes, request: HarmonyGenerationRequest, max_byte_leng
 
 **戻り値** `HarmonyCandidate`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L229) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/local-harmony-provider.py#L72)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L229) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/local-harmony-provider.py#L75)
 
 ## generate_melody
 
@@ -2407,7 +2407,7 @@ materialize_harmony_candidate(source: bytes, request: HarmonyGenerationRequest, 
 
 **戻り値** `HarmonyCoreOutput`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L242) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/local-harmony-provider.py#L73)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L242) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/local-harmony-provider.py#L76)
 
 ## materialize_melody_candidate
 

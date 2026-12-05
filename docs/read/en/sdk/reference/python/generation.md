@@ -1142,7 +1142,7 @@ generate_harmony(source: bytes, request: HarmonyGenerationRequest, max_byte_leng
 
 **Returns** `HarmonyCandidate`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L229) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/local-harmony-provider.py#L72)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L229) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/local-harmony-provider.py#L75)
 
 ## generate_melody
 
@@ -2406,7 +2406,7 @@ materialize_harmony_candidate(source: bytes, request: HarmonyGenerationRequest, 
 
 **Returns** `HarmonyCoreOutput`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L242) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/local-harmony-provider.py#L73)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L242) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/local-harmony-provider.py#L76)
 
 ## materialize_melody_candidate
 

@@ -55,6 +55,22 @@ class LocalHarmonyProviderTests(unittest.TestCase):
                         self.assertEqual(reply.stdout, b"")
                         self.assertIn(diagnostic, reply.stderr)
 
+    def test_seed_is_forwarded_to_the_same_worker_by_both_hosts(self):
+        results = [
+            json.loads(subprocess.run([*command, "--seed", "9"], capture_output=True, check=True, timeout=12).stdout)
+            for command in self.commands
+        ]
+        self.assertEqual(*results)
+        output = results[0]
+        self.assertEqual(output["seed"], 9)
+        self.assertEqual(output["engineVersion"], "2")
+        self.assertEqual(output["chords"], [
+            {"label": "C", "start": 0},
+            {"label": "Dm", "start": 3840},
+            {"label": "F", "start": 7680},
+            {"label": "G", "start": 11520},
+        ])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -3,14 +3,16 @@ import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
 import { generateHarmony, materializeHarmonyCandidate } from "ostf-sdk-development";
 
-const [executable, script = fileURLToPath(new URL("./local-harmony-worker.py", import.meta.url))] =
-  process.argv.slice(2);
-if (!executable || process.argv.length > 4) {
-  console.error("Usage: node local-harmony-provider.mjs PYTHON_EXECUTABLE [WORKER_PATH]");
+const {positionals, values} = parseArgs({allowPositionals: true, options: {seed: {type: "string"}}});
+const [executable, script = fileURLToPath(new URL("./local-harmony-worker.py", import.meta.url))] = positionals;
+if (!executable || positionals.length > 2) {
+  console.error("Usage: node local-harmony-provider.mjs PYTHON_EXECUTABLE [WORKER_PATH] [--seed UINT32]");
   process.exit(2);
 }
+if (values.seed !== undefined && !/^\d+$/u.test(values.seed)) throw new Error("Seed must be an unsigned integer.");
 
 const wireLimit = 4096;
 const timeout = 3000;
@@ -34,9 +36,10 @@ function exchange(message) {
   });
 }
 
-async function provider({key, mode, ending, ppq, startTick, ticksPerBar}) {
+async function provider({key, mode, ending, ppq, startTick, ticksPerBar, seed}) {
   const requestId = randomUUID();
-  const context = {key, mode: mode ?? "major", ending: ending ?? null, ppq, startTick, ticksPerBar};
+  const context = {key, mode: mode ?? "major", ending: ending ?? null, ppq, startTick, ticksPerBar,
+    ...(seed === undefined ? {} : {seed})};
   const reply = JSON.parse(new TextDecoder("utf-8", {fatal: true}).decode(await exchange({
     version: 1, operation: "harmony-degrees", requestId, context,
   })));
@@ -49,13 +52,15 @@ async function provider({key, mode, ending, ppq, startTick, ticksPerBar}) {
 }
 
 const source = await readFile(new URL("./empty-score.ostf", import.meta.url));
-const request = {id: "review-local", key: "C", startTick: 0, ending: "dominant"};
+const request = {id: "review-local", key: "C", startTick: 0, ending: "dominant",
+  ...(values.seed === undefined ? {} : {seed: Number(values.seed)})};
 const limit = 65536;
 const candidate = await generateHarmony(source, request, limit, provider);
 const reviewed = await materializeHarmonyCandidate(source, request, candidate, limit);
 const score = JSON.parse(new TextDecoder().decode(reviewed.output.copyBytes()));
 console.log(JSON.stringify({
   engine: candidate.provider.engineId,
+  ...(request.seed === undefined ? {} : {seed: request.seed, engineVersion: candidate.provider.engineVersion}),
   scoreSha256: (await reviewed.output.identify()).sha256,
   chords: score.harmony.chords.map(({label, start}) => ({label, start})),
 }));

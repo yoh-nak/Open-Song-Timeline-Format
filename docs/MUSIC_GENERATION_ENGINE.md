@@ -98,6 +98,8 @@ The example’s version 1 message is specific to this adapter. The host limits t
 
 This example reuses the existing Provider contract. No Core or Generation Exchange schema change is needed. Generation Exchange continues to manage submitted jobs and cancellation. A reusable binding for external model APIs would need explicit scope, authorization and lifecycle handling. The local example is a small adapter milestone. [JavaScript host](../examples/sdk/local-harmony-provider.mjs) · [Python host](../examples/sdk/local-harmony-provider.py) · [Worker](../examples/sdk/local-harmony-worker.py)
 
+Add `--seed 9` to either host command to send a seed to the worker. The example worker's own seeded recipe returns C–Dm–F–G. Both hosts report the selected seed, engine version, chord positions and Core hash. The new field appears in the JSON request only when it was supplied.
+
 <a name="audition-generated-harmony"></a>
 
 ## Audition generated chords through Portable DSP

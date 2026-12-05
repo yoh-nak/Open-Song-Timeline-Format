@@ -106,6 +106,8 @@ python examples/sdk/test_local_harmony_provider.py
 
 既存のProvider契約を再利用する小規模な工程です。CoreとGeneration Exchangeのスキーマは現行のまま利用できます。ジョブの受付や取消はGeneration Exchangeで扱います。外部モデルとの接続には、別途スコープ、承認、処理中の状態管理が必要です。 [JavaScript host](../examples/sdk/local-harmony-provider.mjs) · [Python host](../examples/sdk/local-harmony-provider.py) · [Worker](../examples/sdk/local-harmony-worker.py)
 
+どちらのホストにも `--seed 9` を付けると、シードをワーカーに渡せます。このワーカーのシード付きレシピはC・Dm・F・Gを返します。両ホストがシード、エンジン版、コードの位置、Coreのハッシュを表示します。JSONにシードが入るのは指定した場合です。
+
 <a name="audition-generated-harmony"></a>
 
 ## 生成したコード進行をPortable DSPで試聴する

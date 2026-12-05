@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 両言語のホストからローカルProviderへシードを渡す
+
+developの91b85cc9から、JavaScriptとPythonのホスト例で `--seed 9` を指定し、同じワーカーにシードを渡せるようにした。WindowsでProvider試験3件が通過。両方の出力はC・Dm・F・Gで、CoreのSHA-256も一致した。シードを省略した従来例と、相関ID不一致などの拒否も確認した。正式リリースは保留。 [ローカルProviderの実行例](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)
+
+次は生成時の拍子の対応を広げる前に、`barOrigin` の扱いを修正する。継承仕様のComplete Manual第26節では表示用の小節番号を表すが、Windowsの両SDKで `barOrigin: 1` のときにSource Tick 0が拒否され、1が小節の先頭として受理される不一致を再現した。
+
 ## Harmonyのコード進行をシードで選ぶ
 
 developの726c1ccfから、Harmonyの依頼とProviderの入力に任意の32ビットシードを追加した。Cメジャーの `--plagal-ending --seed 4` はC・Dm・F・C。WindowsでJavaScript 113件とPython 100件が通過し、TypeScriptの追加確認で負のゼロから0への正規化も照合した。同じ設定のCoreは両SDKで879バイトが一致、Validatorの診断は0件。既存OSTFPでも同じ進行を再読込できた。両SDKで不正なシードと採用時の不一致を拒否した。Coreの保存形式は従来どおり。正式リリースは保留。 [シード指定の使い方](MUSIC_GENERATION_ENGINE.ja.md)

@@ -92,6 +92,8 @@ python examples/sdk/test_local_harmony_provider.py
 
 这个小型适配器复用 Provider 契约。Core 和 Generation Exchange 模式沿用现有定义。Generation Exchange 管理作业提交和取消。连接外部模型还需要管理范围、授权和作业生命周期。 [JavaScript host](../examples/sdk/local-harmony-provider.mjs) · [Python host](../examples/sdk/local-harmony-provider.py) · [Worker](../examples/sdk/local-harmony-worker.py)
 
+在任一宿主命令中加入 `--seed 9` 可将种子传给本地工作进程。该进程的种子配方返回 C–Dm–F–G。两个宿主都会显示种子、引擎版本、和弦位置和 Core 的哈希。JSON 请求在指定种子时才包含该字段。
+
 <a name="audition-generated-harmony"></a>
 
 ## 用 Portable DSP 试听生成的和弦
