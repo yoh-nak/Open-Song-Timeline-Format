@@ -234,6 +234,18 @@ Para VST3, compile el módulo de Windows con `-DOSTF_VST3_AUTOMATION_FIXTURE` y 
 
 `python examples/sdk/tools-editing/check_native_automation.py --vst3 VST3_HOST GAIN_MODULE`
 
+<a id="render-a-saved-device-automation-lane"></a>
+
+## Renderizar una pista de automatización guardada
+
+Ambos SDK vuelven a abrir el OSTFP generado y evalúan los puntos normalizados guardados. Cada adaptador convierte los valores a porcentajes de ganancia y entrega el plan al módulo VST3 o CLAP. La muestra 4 corresponde al bloque siguiente. Se rechazan las colisiones por redondeo antes de aplicar el plan.
+
+`python examples/sdk/tools-editing/check_saved_automation.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE`
+
+| Tick de origen | 0 | 1 | 4 | 6 |
+|---|---:|---:|---:|---:|
+| Muestra | 0 | 1 | 3 | 4 |
+
 <a id="compare-score-edits"></a>
 ## Comparar las ediciones de la partitura
 

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存したデバイスレーンを実プラグインで再生する
+
+developの643dedb8から、OSTFPにVST3とCLAPのデバイスレーンを保存し、両SDKで再読込した。48 kHzでテンポ変更をまたぐSource Tick 0・1・4・6が、厳密なサンプル位置0・1・3・4になることを確認した。各アダプターで正規化値を共通のゲイン値へ変換し、VST3とCLAPの出力が一致した。フレーム4は次のブロックに残し、丸めによる同一フレームへの衝突は適用前に拒否した。元のネイティブ状態素材のバイト列を確認し、共通提案の回帰試験も通過。正式リリースは保留。次は `examples/sdk/tools-editing/check_saved_automation.py` と `read-saved-automation.mjs` に、途中から始まるブロックの継続値と境界の検証を加える。 [保存レーンの再現手順](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)
+
 ## VST3とCLAPのオートメーション出力を照合する
 
 developの692890e8から、VST3用の複数ポイント検証モードを追加した。Windowsで、同じ提案をVST3のパラメーターキューとCLAPのイベント列へ渡し、モノラルと左チャンネルの4サンプル（1、0.5、0.5、0.25）と次のブロックへ持ち越す25%を照合した。VST3は後半に無効なオフセットがあるキューを適用前に拒否し、出力とゲインを維持した。既存のVST3即時ゲイン・選択式・Tool検出とCLAP CTest 10件も通過。正式リリースは保留。次はProductionのデバイスオートメーション評価と `readCoreSourceFramePositions` を使い、保存済みSource Tickレーンをブロック提案へ変換する。 [2形式の再現手順](../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)

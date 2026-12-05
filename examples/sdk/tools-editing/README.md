@@ -198,6 +198,19 @@ The replay also checks that preview, a revoked grant and reusing the consumed bl
 
 For VST3, build the [Windows fixture](../../../sdk/cpp/README.md#windows-native-module-smoke-test) with `-DOSTF_VST3_AUTOMATION_FIXTURE` and a separate output filename. Rebuild the loader and run `python examples/sdk/tools-editing/check_native_automation.py --vst3 VST3_HOST GAIN_MODULE`. This fixture accepts the two points in one VST3 parameter queue. The mono output matches the CLAP left channel above. The probe also checks that a queue with an out-of-range second point leaves the previous samples and gain intact.
 
+## Render a saved device automation lane
+
+Run `python examples/sdk/tools-editing/check_saved_automation.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` with the two automation fixtures above. The replay creates an OSTFP with the original native state bytes and two Production step lanes. Each lane uses the native parameter ID. The VST3 fixture's normalized range ends at 100% gain and the CLAP fixture's range ends at 200%. The saved normalized values differ while the exposed gain proposals agree.
+
+At 48 kHz and 24,000 PPQ the generated Score changes from 120 to 240 BPM at Source Tick 2. Both SDKs reopen the package, evaluate the saved gain points and compare exact and rounded frame positions. The four-frame block starts at sample 0.
+
+| Source Tick | 0 | 1 | 4 | 6 |
+|---|---:|---:|---:|---:|
+| Absolute sample frame | 0 | 1 | 3 | 4 |
+| Role in this block | Starting gain | 50% | 25% | Next block |
+
+Both native fixtures produce the same gain at each frame of the block. A separate saved lane exercises a rounding collision between exact frames 2 and 2.5. The reference refuses that lane before dispatch. This replay covers a numeric step lane with an explicit starting value at frame 0. [Draft contract](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#block-scoped-automation-proposal-reference)
+
 ## Compare score edits
 
 The JavaScript and Python samples run the same test tool. Each host builds its own request from the same score and selection, validates the reply with its SDK, commits the edit, reopens the saved file and restores the original bytes with Undo. The selection arrives in reverse click order and each host rebuilds the saved Clip order.

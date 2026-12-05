@@ -226,6 +226,18 @@ For VST3 compile the Windows fixture with `-DOSTF_VST3_AUTOMATION_FIXTURE` and a
 
 `python examples/sdk/tools-editing/check_native_automation.py --vst3 VST3_HOST GAIN_MODULE`
 
+<a id="render-a-saved-device-automation-lane"></a>
+
+## Render a saved device automation lane
+
+Both SDKs reopen the generated OSTFP and evaluate the saved normalized points. The adapters convert the values to common gain percentages and send the plan to the VST3 and CLAP fixtures. Frame 4 belongs to the next block. A rounding collision is refused before dispatch.
+
+`python examples/sdk/tools-editing/check_saved_automation.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE`
+
+| Source Tick | 0 | 1 | 4 | 6 |
+|---|---:|---:|---:|---:|
+| Sample frame | 0 | 1 | 3 | 4 |
+
 <a id="compare-score-edits"></a>
 ## Compare score edits
 

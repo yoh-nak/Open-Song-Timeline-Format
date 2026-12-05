@@ -14,7 +14,7 @@ def encode(value):
     return json.dumps(value, allow_nan=False).encode()
 
 
-def replay(executable, module, *, vst3=False):
+def replay(executable, module, *, vst3=False, saved_input=None):
     command = [str(Path(path).resolve(strict=True)) for path in (executable, module)]
     if vst3:
         command.append("--fixture")
@@ -33,8 +33,10 @@ def replay(executable, module, *, vst3=False):
     }
     request = {
         "revision": 1, "target": "plugin-parameter", "operation": "automate-typed-plugin-parameter",
-        "input": {**context, "blockId": block["id"], "parameterId": "gain", "before": 100, "unit": "percent",
-                  "points": [{"frameOffset": 1, "value": 50}, {"frameOffset": 3, "value": 25}]},
+        "input": {**context, "blockId": block["id"], "parameterId": "gain", "unit": "percent", **(
+            saved_input if saved_input is not None else
+            {"before": 100, "points": [{"frameOffset": 1, "value": 50}, {"frameOffset": 3, "value": 25}]}
+        )},
     }
     issued_block = block
     launches = 0

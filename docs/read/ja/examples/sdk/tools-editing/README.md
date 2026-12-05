@@ -234,6 +234,18 @@ VST3ではWindows用フィクスチャーを `-DOSTF_VST3_AUTOMATION_FIXTURE` �
 
 `python examples/sdk/tools-editing/check_native_automation.py --vst3 VST3_HOST GAIN_MODULE`
 
+<a id="render-a-saved-device-automation-lane"></a>
+
+## 保存したデバイスオートメーションを再生する
+
+生成したOSTFPを両SDKで開き直し、保存された正規化値を評価します。各アダプターで共通のゲインのパーセント値に変換し、VST3とCLAPの検証用モジュールへ渡します。フレーム4は次のブロックに属します。丸めで同じフレームに重なるポイントは適用前に拒否します。
+
+`python examples/sdk/tools-editing/check_saved_automation.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE`
+
+| Source Tick | 0 | 1 | 4 | 6 |
+|---|---:|---:|---:|---:|
+| サンプルフレーム | 0 | 1 | 3 | 4 |
+
 <a id="compare-score-edits"></a>
 ## スコア編集を比較する
 

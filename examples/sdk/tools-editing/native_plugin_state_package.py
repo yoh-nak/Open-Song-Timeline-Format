@@ -49,7 +49,7 @@ def _zip(members):
     return output.getvalue()
 
 
-def build_package(states: tuple[NativeState, NativeState]) -> bytes:
+def build_package(states: tuple[NativeState, NativeState], *, score_override=None, automation=None) -> bytes:
     """Use the published score bytes and attach original native state bytes."""
     if tuple(state.format for state in states) != ("vst3", "clap"):
         raise ValueError("Expected the VST3 and CLAP fixture states in order")
@@ -59,10 +59,15 @@ def build_package(states: tuple[NativeState, NativeState]) -> bytes:
         score = original.read(score_path)
         members = {"mimetype": original.read("mimetype"), "manifest.json": b"", score_path: score}
     manifest.update(projectId="native-gain-state", title="Native gain state example")
+    if score_override is not None:
+        members[score_path] = score_override
+        manifest["score"]["sha256"] = hashlib.sha256(score_override).hexdigest()
 
     production = {"profile": PROFILE, "profileVersion": VERSION,
                   "score": {"formatVersion": manifest["score"]["version"], "sha256": manifest["score"]["sha256"]},
                   "channels": [], "devices": [], "assets": []}
+    if automation is not None:
+        production["automation"] = automation
     for state, lanes in zip(states, (1, 2), strict=True):
         format_name = state.format
         device_id = f"{format_name}-gain"

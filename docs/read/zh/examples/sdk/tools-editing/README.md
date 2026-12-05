@@ -234,6 +234,18 @@ CLAP 原生测试在第 1 帧将增益设为 50%，在第 3 帧设为 25%。测�
 
 `python examples/sdk/tools-editing/check_native_automation.py --vst3 VST3_HOST GAIN_MODULE`
 
+<a id="render-a-saved-device-automation-lane"></a>
+
+## 渲染已保存的设备自动化轨道
+
+两个 SDK 重新打开生成的 OSTFP，并计算已保存的归一化点。适配器将值转换为共同的增益百分比，并向 VST3 和 CLAP 测试模块提交计划。第 4 帧属于下一个块。应用前会拒绝因舍入而重合的点。
+
+`python examples/sdk/tools-editing/check_saved_automation.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE`
+
+| 源 Tick | 0 | 1 | 4 | 6 |
+|---|---:|---:|---:|---:|
+| 采样帧 | 0 | 1 | 3 | 4 |
+
 <a id="compare-score-edits"></a>
 ## 比较乐曲数据的编辑
 
