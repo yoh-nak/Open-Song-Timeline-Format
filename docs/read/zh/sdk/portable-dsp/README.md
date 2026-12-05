@@ -481,6 +481,8 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 调用 `portable_dsp_wav_sine_voice` 时，将 `destination` 设为已配置的音频目录中尚未使用的 WAV 文件名，将示例中的 JSON 对象直接作为 `program` 传入。可选的 `blockFrames` 指定处理块大小。C 库导出正弦音源 API 时，工具列表才会显示此工具。结构化结果包含文件名、`audioResult.outputFrames` 和 `audioResult.eventCount`。Windows 测试以不同块大小执行 MCP 和直接命令，验证了输出逐字节一致。 [音符程序示例](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
 
+适配器启动时会通过已安装的音源运行两帧测试。只有相应音源能切断测试音符时，单声部、延迟发送和声部池工具的模式才公布 `note-choke`。发送该事件前，可通过 `tools/list` 查看是否支持。库不支持时，服务器返回 `invalid_request`，且不会生成 WAV。
+
 <a name="render-sine-voice-pool-over-mcp"></a>
 
 #### 通过本地 MCP 将和弦渲染为 WAV

@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## MCPがライブラリごとに即時停止を公開する
+
+developのfeb5940cから、ローカルMCPの単音・ディレイセンド・複音のツールが、共有ライブラリの実際の停止動作を調べて `note-choke` を公開する。Windowsで新DLL、停止イベント追加前の複音DLL、単音のみの旧DLLを照合した。新DLLの3ツールはフレーム3から無音のPCM16を返し、旧DLLではスキーマに出さず、要求を `invalid_request` としてWAVを作らず拒否した。リモート接続、実DAW、他OSは未検証。正式リリースは保留。 [ローカルMCPの利用手順](read/ja/sdk/portable-dsp/README.md#sine-voice-program-over-mcp)
+
+次は再生成後の配布CIを確認し、生成したPhraseのメロディーとベースを独立Portable DSPで試聴する作例を進める。
+
 ## Phrase APIリファレンスから2小節の実行例を開く
 
 developの8e306e67から、JavaScript・TypeScript・PythonのPhrase APIリファレンスと4言語版を再生成した。作例の追加後、CIでは索引に残っていた旧サンプルへのリンクを検出していた。ローカルでAPI索引の照合と、対象168ページ・195図・2,538翻訳項目の検証が通過した。このコミットのホストCIは確認待ち。正式リリースは保留。 [2小節の作例](MUSIC_GENERATION_ENGINE.ja.md#sequence-two-phrase-bars)

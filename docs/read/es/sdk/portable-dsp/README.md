@@ -481,6 +481,8 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 En `portable_dsp_wav_sine_voice`, usa `destination` para indicar un nombre WAV sin usar en la carpeta de audio configurada y pasa el objeto JSON del ejemplo como `program`. El campo opcional `blockFrames` indica el tamaño de procesamiento. La herramienta aparece cuando la biblioteca C exporta la API del oscilador. El resultado incluye el nombre del archivo, `audioResult.outputFrames` y `audioResult.eventCount`. La prueba en Windows confirmó que la salida y la del comando directo eran idénticas byte a byte con distintos tamaños de bloque. [Ejemplo de programa](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
 
+Al iniciarse, el adaptador hace una prueba de dos fotogramas con el instrumento instalado. Los esquemas de voz, envío retardado y conjunto de voces anuncian `note-choke` cuando el instrumento correspondiente logra cortar la nota de prueba. Consulta `tools/list` antes de usar el evento. Con una biblioteca sin esta función, el servidor devuelve `invalid_request` y no crea un WAV.
+
 <a name="render-sine-voice-pool-over-mcp"></a>
 
 #### Renderizar un acorde mediante MCP local

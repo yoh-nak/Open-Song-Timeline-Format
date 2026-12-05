@@ -16,7 +16,7 @@ from jsonschema import Draft202012Validator
 
 
 async def check(library, directory, *, delay_only, without_fir, without_compressor, without_limiter,
-                without_lookahead, without_sine, without_voice_pool):
+                without_lookahead, without_sine, without_voice_pool, without_note_choke):
     source = directory / "source.wav"
     samples = (-32768, 32767, 16384, -1200, 1, -1)
     with wave.open(str(source), "wb") as audio:
@@ -170,6 +170,13 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
             assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
         else:
             expected_files.update(await check_sine_pool(call, tools[pool_name], library, directory))
+        for name, controls in (
+            (sine_name, {}),
+            (send_name, {"delayFrames": 2, "dryGain": 1, "sendGain": 0}),
+            (pool_name, {"maxVoices": 1, "maxStorageBytes": 4096}),
+        ):
+            if name in tools:
+                expected_files.update(await check_note_choke(call, tools[name], directory, controls, without_note_choke))
         assert source.read_bytes() == original and destination.read_bytes() == written
         assert {entry.name for entry in directory.iterdir()} == expected_files
     finally:
@@ -291,6 +298,31 @@ async def check_lookahead_limiter(call, tool, library, directory):
         assert response.get("isError") and response["structuredContent"] == {"errorVersion": 1, "code": code}
     assert output.read_bytes() == written and source.read_bytes() == original
     return {source.name, output.name, cli_output.name}
+
+
+async def check_note_choke(call, tool, directory, controls, unsupported):
+    program = {
+        "programVersion": 1, "sampleRateHz": 48000, "channels": 1, "frames": 8,
+        "attackFrames": 0, "releaseFrames": 4, "events": [
+            {"frame": 0, "kind": "note-on", "noteId": 7, "frequencyHz": 12000, "linearGain": .5},
+            {"frame": 3, "kind": "note-choke", "noteId": 7},
+        ],
+    }
+    destination = tool["name"] + "_choke.wav"
+    arguments = {"program": program, "destination": destination, "blockFrames": 2} | controls
+    validation = Draft202012Validator(tool["inputSchema"])
+    assert validation.is_valid(arguments) == (not unsupported)
+    result = await call("tools/call", {"name": tool["name"], "arguments": arguments})
+    if unsupported:
+        assert result.get("isError") and result["structuredContent"]["code"] == "invalid_request", result
+        assert not (directory / destination).exists()
+        return set()
+    assert not result.get("isError"), result
+    Draft202012Validator(tool["outputSchema"]).validate(result["structuredContent"])
+    with wave.open(str(directory / destination), "rb") as audio:
+        assert audio.getparams()[:4] == (1, 2, 48000, 8)
+        assert struct.unpack("<8h", audio.readframes(8)) == (0, 16384, 0, 0, 0, 0, 0, 0)
+    return {destination}
 
 
 async def check_sine_program(call, tool, library, directory):
@@ -529,6 +561,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-lookahead", action="store_true")
     parser.add_argument("--without-sine", action="store_true")
     parser.add_argument("--without-voice-pool", action="store_true")
+    parser.add_argument("--without-note-choke", action="store_true")
     options = parser.parse_args()
     if (options.inspect_adapter is None) != (options.wav_tool is None):
         parser.error("Supply the inspector adapter and executable together.")
@@ -543,7 +576,8 @@ if __name__ == "__main__":
                           without_compressor=options.without_compressor or options.delay_only,
                           without_limiter=without_limiter,
                           without_lookahead=without_lookahead,
-                          without_sine=without_sine, without_voice_pool=options.without_voice_pool or without_sine))
+                          without_sine=without_sine, without_voice_pool=options.without_voice_pool or without_sine,
+                          without_note_choke=options.without_note_choke))
         if options.inspect_adapter is not None:
             check_chain(library, options.inspect_adapter.resolve(strict=True),
                         options.wav_tool.resolve(strict=True), directory, delay_only=options.delay_only,
