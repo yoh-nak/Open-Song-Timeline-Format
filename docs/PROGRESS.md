@@ -4,7 +4,7 @@
 
 ## Portable DSPの処理ブロック幅を変えてもランプのPCMが一致する
 
-developのbffb582bから、独立C++例で1、257、511、512、1024、48000フレームの処理幅を比較した。WindowsのMCP試験でも511と512の両方で、試聴結果の768000バイトを照合した。次はLinuxの同じ試験を確認し、C ABIからも処理状態を維持できるランプの設計範囲を整理する。 [独立C++例](../sdk/portable-dsp/examples/standalone/render_gain_timeline.cpp)
+developのbffb582bから、独立C++例で1、257、511、512、1024、48000フレームの処理幅を比較した。WindowsとLinuxのMCP試験でも511と512の両方で、試聴結果の768000バイトを照合した。次は `sdk/portable-dsp/include/portable_dsp/c_api.h` と `sdk/portable-dsp/src/c_api.cpp` を起点に、処理状態を維持する任意のC ABIを実装し、ブロックをまたぐ補間と旧ライブラリとの互換性を検証する。 [独立C++例](../sdk/portable-dsp/examples/standalone/render_gain_timeline.cpp) · [Linuxの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47575605533/job/145848084822)
 
 ## Portable DSPで線形ランプを処理し、MCPで音声を回復する
 

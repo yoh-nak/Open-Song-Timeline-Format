@@ -90,6 +90,8 @@ Portable DSPは独立して音声を処理する。ホストは、対応するPo
 
 線形ランプは、独立したC++例の `GainTimeline` と `GainSmoother` で処理できる。OSTF Toolsの開始フレームは元のゲインを使うため、参照ホストは最初の変化を1フレーム後に渡す。たとえばOSTFのフレーム508から長さ8の指定は、Portable DSPでフレーム509から補間し、516で目標値に到達する。WindowsのMCP試験では、その終了フレームに次のランプが始まるケースを含め、元の応答を取り消した後にステレオ全768000バイトを照合した。 [ランプの独立例](../sdk/portable-dsp/examples/standalone/render_gain_timeline.cpp)
 
+C ABIで同じ連続処理を扱う場合の候補は、既存のC++ `GainSmoother` を保持するストリーム単位のハンドルである。作成時にチャンネル数、最大ブロック幅、最大イベント数を受け取り、音声処理中は事前確保したイベント領域を使う。C ABIはPortable DSPのフレーム規則を使い、OSTFの開始フレームの変換は参照ホストが担当する。追加シンボルは読込時に照会し、既存の固定ゲイン呼び出しと、旧ライブラリを使うクライアントの互換性を検証する。 [C ABIの現行宣言](../sdk/portable-dsp/include/portable_dsp/c_api.h)
+
 ## 6. 移行・実装順
 
 | 段階 | 変更範囲と検証 |
