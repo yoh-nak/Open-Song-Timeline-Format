@@ -4,7 +4,7 @@
 
 ## AUv3の時刻指定をホストが発行したブロックへ限定する
 
-developのf212378eから、共通提案 `automate-typed-plugin-parameter` をAUv3のオフライン試験に接続した。許可済みのゲインと1ブロックに限定し、確認直後に権限を再照合する。Windowsの模擬試験では、違うブロック、範囲外、未許可のパラメーター、確認中に取り消された権限を拒否し、正しい提案だけが1回レンダーへ進んだ。実機のPCMはmacOS CIで照合する。
+developのf9dc791cをmacOSのジョブ145814269214で検証した。共通提案 `automate-typed-plugin-parameter` で許可されたゲインと1ブロックだけを操作し、サンプル375で切り替わるPCMを照合した。違うブロック、範囲外の点、未許可のパラメーター、確認中の権限取り消し、同じブロックの再利用を拒否した。Windowsの模擬試験とAPI索引照合も通過。次はTypeScript SDKが組み立てた時刻指定提案を同じホストで実ユニットに渡す。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47564884233/job/145814269214)
 
 ## AUv3試験用ユニットでサンプル位置を指定する
 
