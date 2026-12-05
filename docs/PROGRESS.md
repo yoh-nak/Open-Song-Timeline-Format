@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Harmony Providerへ固定拍子を渡す
+
+developのaec96133から、両SDKがHarmonyGenerationContextのmeterに固定拍子を渡すようにした。小節長が同じ3/4と6/8を区別できる。拍子を省略した旧候補は元スコアと再照合して適用でき、異なる拍子を指定した候補は拒否した。JavaScript 145件、Python 116件、既存のローカルワーカー例5件が通過した。固定6/8の4小節を再生成すると、両SDKのCoreは従来の5622バイトと完全一致した。次はローカルワーカーにも明示的に拍子を渡せる経路を追加する。正式リリースは保留。 [APIリファレンス](read/ja/sdk/API_REFERENCE.md)
+
 ## 固定6/8の4小節をコード生成から試聴までつなぐ
 
 developの4a5ecddcから、既存の両SDKの作曲例に固定6/8のテンプレートを接続した。シード4のC・Dm・F・Cは各1440 Source Tick。リード8音・ベース8音・ドラム32打を含む5622バイトのCoreが両SDKで一致し、Validatorの診断は0件。独立Portable DSPで96イベントを48 kHzのステレオ288000フレームに変換し、257・4096フレームのWAVが全バイト一致した。生成・作曲7件、試聴6件の試験が通過。次は同じ長さの3/4と6/8をHarmony Providerが区別できるように拍子を受け渡す。正式リリースは保留。 [図と試聴手順](MUSIC_GENERATION_ENGINE.ja.md)

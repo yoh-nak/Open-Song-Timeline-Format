@@ -224,6 +224,8 @@ The two-bar sequence and independent Portable DSP audition also cover fixed 6/8.
 
 The four-bar composer also accepts a fixed 6/8 Core template. Both SDKs generate and arrange the same four seeded chords. The independent audition renders 288000 stereo frames at 48 kHz, and its WAV bytes match across two block lengths. [Four-bar 6/8 example](MUSIC_GENERATION_ENGINE.md#audition-four-bars-in-68)
 
+The in-process Harmony Provider context includes the fixed source meter in both SDKs. A missing meter in an earlier candidate remains compatible. A declared mismatch is rejected when applying the candidate. [Harmony API](../sdk/API_REFERENCE.md)
+
 The four-bar application example feeds each generated Harmony Chord into the existing one-bar Phrase operation. Tests using both installed SDKs cover default and seeded composition, byte parity and failure on the last bar. [Offline composition](MUSIC_GENERATION_ENGINE.md#compose-four-bars-offline)
 
 Both SDKs also materialize all three parts in one existing OSTFP release-format project with optional routing-only Production. The archive and embedded Core pins are checked independently. The SDK updates the affected Score and Production bindings and preserves mixer settings and attachments. [Routed Phrase fixture](../examples/sdk/phrase-routing.ostfp)

@@ -143,7 +143,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [HarmonyCandidate](generation.md#harmonycandidate) | 曲を変える前に提案コードを確認したい | 明示された元スコアと依頼に対応するコード候補を取得する。 |
 | [HarmonyCoreOutput](generation.md#harmonycoreoutput) | 変更前と変更後のスコアを確認したい | 元のバイト、和声追加後のバイト、読込結果と候補を取得する。 |
 | [HarmonyGeneratedChord](generation.md#harmonygeneratedchord) | 候補のコード名と保存される位置を表示したい | Core形式と同じID、開始位置、長さ、ルートと音程を読む。 |
-| [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | Providerが依頼された調と小節位置、終止形を確認したい | 読み取り専用の調・PPQ・範囲、元バイトの識別、終止形とシードが渡る。 |
+| [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | Providerが依頼された調と拍子、小節位置、終止形を確認したい | 元バイトの識別、調、PPQ、範囲、固定拍子、終止形とシードが渡る。小節長が同じ3/4と6/8を区別できる。 |
 | [HarmonyGenerationRequest](generation.md#harmonygenerationrequest) | 生成する調、開始位置、保護区間と終止形を指定したい | 長調・自然短音階・和声的短音階から選び、4小節の候補を依頼する。シードで再現可能な進行を選べる。 |
 | [inspect_core](score.md#inspect_core) | 単体譜面の基本情報を表示し、読み込んだ原本も保持したい | 対応するCoreの曲名・版・PPQと、変更前のバイト列を参照できる。 |
 | [inspect_core_migration_source](score.md#inspect_core_migration_source) | 旧版Scoreを移行する前に何が引っかかるか知りたい | 原本、版、素材宣言、移行を妨げる項目を確認できる。 |
@@ -748,7 +748,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [HarmonyCandidate](generation.md#harmonycandidate) | 曲を変える前に提案コードを確認したい | 明示された元スコアと依頼に対応するコード候補を取得する。 |
 | [HarmonyCoreOutput](generation.md#harmonycoreoutput) | 変更前と変更後のスコアを確認したい | 元のバイト、和声追加後のバイト、読込結果と候補を取得する。 |
 | [HarmonyGeneratedChord](generation.md#harmonygeneratedchord) | 候補のコード名と保存される位置を表示したい | Core形式と同じID、開始位置、長さ、ルートと音程を読む。 |
-| [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | Providerが依頼された調と小節位置、終止形を確認したい | 読み取り専用の調・PPQ・範囲、元バイトの識別、終止形とシードが渡る。 |
+| [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | Providerが依頼された調と拍子、小節位置、終止形を確認したい | 元バイトの識別、調、PPQ、範囲、固定拍子、終止形とシードが渡る。小節長が同じ3/4と6/8を区別できる。 |
 | [HarmonyGenerationRequest](generation.md#harmonygenerationrequest) | 生成する調、開始位置、保護区間と終止形を指定したい | 長調・自然短音階・和声的短音階から選び、4小節の候補を依頼する。シードで再現可能な進行を選べる。 |
 | [HarmonyProvider](generation.md#harmonyprovider) | 音楽理論エンジンや外部プロバイダーを同じ生成処理で使いたい | 共通の入力から4小節の度数候補を返す関数を差し替えられる。 |
 | [HarmonyProviderResult](generation.md#harmonyproviderresult) | 候補を作ったエンジンとコードの度数を示したい | エンジンID・版・小節順の4つの度数を渡す。 |
@@ -1130,7 +1130,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [HarmonyCandidate](generation.md#harmonycandidate) | 曲を変える前に提案コードを確認したい | 明示された元スコアと依頼に対応するコード候補を取得する。 |
 | [HarmonyCoreOutput](generation.md#harmonycoreoutput) | 変更前と変更後のスコアを確認したい | 元のバイト、和声追加後のバイト、読込結果と候補を取得する。 |
 | [HarmonyGeneratedChord](generation.md#harmonygeneratedchord) | 候補のコード名と保存される位置を表示したい | Core形式と同じID、開始位置、長さ、ルートと音程を読む。 |
-| [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | Providerが依頼された調と小節位置、終止形を確認したい | 読み取り専用の調・PPQ・範囲、元バイトの識別、終止形とシードが渡る。 |
+| [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | Providerが依頼された調と拍子、小節位置、終止形を確認したい | 元バイトの識別、調、PPQ、範囲、固定拍子、終止形とシードが渡る。小節長が同じ3/4と6/8を区別できる。 |
 | [HarmonyGenerationRequest](generation.md#harmonygenerationrequest) | 生成する調、開始位置、保護区間と終止形を指定したい | 長調・自然短音階・和声的短音階から選び、4小節の候補を依頼する。シードで再現可能な進行を選べる。 |
 | [HarmonyProvider](generation.md#harmonyprovider) | 音楽理論エンジンや外部プロバイダーを同じ生成処理で使いたい | 共通の入力から4小節の度数候補を返す関数を差し替えられる。 |
 | [HarmonyProviderResult](generation.md#harmonyproviderresult) | 候補を作ったエンジンとコードの度数を示したい | エンジンID・版・小節順の4つの度数を渡す。 |

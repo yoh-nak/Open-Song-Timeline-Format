@@ -53,6 +53,8 @@ On a provider recovery route, derive the requester from the authenticated grant.
 
 The `--six-eight` example saves a fixed 6/8 signature. Each chord covers six eighth notes, so its length is 2880 Source Ticks at 960 PPQ.
 
+The SDK supplies the fixed source `meter` (`"3/4"`, `"4/4"`, or `"6/8"`) to HarmonyProvider. For example, at 960 PPQ the Provider can tell a 3/4 waltz from a 6/8 bar even though both report 2880 ticks per bar. Candidates from earlier SDKs may omit `meter`. A supplied value must agree with the source when the candidate is materialized.
+
 `materializeHarmonyCandidate` and `materialize_harmony_candidate` recheck the exact input and authorized request, then return a new Score, its original bytes, inspection and verified candidate. The only change is to `harmony.chords`. Protected ranges, existing chords in range, invalid key or meter, duplicate IDs, stale input and unreviewed `generation` or `extensions` prevent materialization. File publication belongs to the caller. The example wraps the new Core with `packageScore` or `package_score` and reopens it.
 
 ![Four C-major chords occupy 0 to 15360 Source Tick at PPQ 960.](../../../images/workshop/offline-harmony.svg)

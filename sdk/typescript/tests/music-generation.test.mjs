@@ -39,6 +39,7 @@ test("Harmony fills four complete bars in fixed 3/4", async () => {
     const request = {...fixture.offline.request, startTick: bar};
     const input = encode(core);
     const candidate = await generateHarmony(input, request, cap);
+    assert.equal(candidate.context.meter, "3/4");
     assert.deepEqual(candidate.chords.map(chord => [chord.label, chord.start, chord.duration]),
       fixture.offline.labels.map((label, index) => [label, (index + 1) * bar, bar]));
     const result = await materializeHarmonyCandidate(input, request, candidate, cap);
@@ -64,9 +65,16 @@ test("Harmony preserves the fixed 6/8 signature and gives the provider the full 
   const input = encode(core);
   const candidate = await generateHarmony(input, request, cap, context => {
     assert.equal(context.ticksPerBar, bar);
+    assert.equal(context.meter, "6/8");
     return fixture.external.provider;
   });
   const result = await materializeHarmonyCandidate(input, request, candidate, cap);
+  const {meter, ...oldContext} = candidate.context;
+  assert.equal(meter, "6/8");
+  const legacy = await materializeHarmonyCandidate(input, request, {...candidate, context: oldContext}, cap);
+  assert.deepEqual(legacy.output.copyBytes(), result.output.copyBytes());
+  await assert.rejects(materializeHarmonyCandidate(input, request,
+    {...candidate, context: {...candidate.context, meter: "3/4"}}, cap), codeIs("SDK.INVALID_STRUCTURE"));
   const reopened = JSON.parse(Buffer.from(result.output.copyBytes()));
   assert.deepEqual(reopened.timeline, core.timeline);
   assert.deepEqual(reopened.harmony.chords.map(chord => [chord.start, chord.duration]),

@@ -263,6 +263,8 @@ Harmony 也支持固定 3/4，使用 Source Tick 0 的拍号计算小节长度�
 
 Rhythm 示例支持 `--six-eight`。内置模式在第 0 个八分位置放底鼓，在第 3 个位置放军鼓，六个位置都放闭镲。在 480 PPQ 时，底鼓与军鼓从 Source Tick 1440 和 2160 开始。Provider 接收 `meter: "6/8"`。
 
+SDK 通过 `meter`（`"3/4"`、`"4/4"` 或 `"6/8"`）向 HarmonyProvider 提供固定拍号。在 960 PPQ 下，3/4 和 6/8 都是每小节 2880 tick，Provider 可用 `meter` 区分两者。旧候选可省略此字段。如果提供该字段，应用候选时会与源文件的拍号核对。
+
 保留 C–F–G–C 和四分音符速度，试听两种拍组。选择 `--waltz --meter-clicks` 或 `--six-eight --meter-clicks`，然后将 JSON 传给独立渲染器并指定 `--voice-pool 4 4096`。120 BPM、48 kHz 下每小节为 72000 帧。3/4 的点击位于小节内 0、24000、48000 帧，6/8 位于 0、36000 帧。每小节首拍更强。
 
 

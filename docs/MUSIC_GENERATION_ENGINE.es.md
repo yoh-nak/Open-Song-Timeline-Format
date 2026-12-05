@@ -263,6 +263,8 @@ Los ejemplos `offline-melody --six-eight` colocan la fundamental en el Source Ti
 
 Rhythm admite `--six-eight`. El patrón integrado da bombo en la corchea 0 y caja en la 3, con charles en las seis. A 480 PPQ, bombo y caja empiezan en Source Tick 1440 y 2160. El Provider recibe `meter: "6/8"`.
 
+El SDK entrega a HarmonyProvider el compás fijo en `meter` (`"3/4"`, `"4/4"` o `"6/8"`). A 960 PPQ, el proveedor puede distinguir 3/4 de 6/8 aunque ambos ocupen 2880 ticks por compás. Los candidatos anteriores pueden omitir `meter`. Si se indica, se comprueba contra el compás del original al aplicar el candidato.
+
 Conserva C–F–G–C y el tempo de negra para escuchar la agrupación. Ejecuta `--waltz --meter-clicks` o `--six-eight --meter-clicks` y pasa el JSON al renderizador con `--voice-pool 4 4096`. Cada compás a 120 BPM y 48 kHz dura 72000 fotogramas. Los pulsos empiezan en 0, 24000 y 48000 en 3/4 y en 0 y 36000 en 6/8. El primero de cada compás se acentúa.
 
 

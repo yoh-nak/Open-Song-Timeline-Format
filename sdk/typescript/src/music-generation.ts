@@ -27,6 +27,8 @@ export interface HarmonyGenerationContext {
   readonly ppq: number;
   readonly startTick: number;
   readonly ticksPerBar: number;
+  /** Fixed source meter. Older candidates may omit this field. */
+  readonly meter?: "3/4" | "4/4" | "6/8";
   readonly mode?: HarmonyGenerationRequest["mode"];
   readonly ending?: HarmonyGenerationRequest["ending"];
   readonly seed?: number;
@@ -198,7 +200,8 @@ async function readContext(source: Uint8Array, request: HarmonyGenerationRequest
       throw new SdkError("SDK.UNSUPPORTED_FORMAT", "The generation range already contains Harmony Chords.");
     }
   }
-  const context = Object.freeze({ baseIdentity: await original.identify(), key, ppq, startTick, ticksPerBar,
+  const meterSignature = compound ? "6/8" : meter.numerator === 3 ? "3/4" : "4/4";
+  const context = Object.freeze({ baseIdentity: await original.identify(), key, ppq, startTick, ticksPerBar, meter: meterSignature,
     ...(ending === undefined ? {} : { ending }), ...(suppliedMode === undefined ? {} : { mode }),
     ...(seed === undefined ? {} : { seed: seed >>> 0 }) });
   return { id, original, bytes, root, context, ids };
@@ -267,6 +270,7 @@ export async function materializeHarmonyCandidate(source: Uint8Array, request: H
   if (candidate.requestId !== expected.requestId || context.key !== expected.context.key ||
       context.startTick !== expected.context.startTick || context.ppq !== expected.context.ppq ||
       context.ticksPerBar !== expected.context.ticksPerBar || context.ending !== expected.context.ending ||
+      (context.meter !== undefined && context.meter !== expected.context.meter) ||
       context.mode !== expected.context.mode || context.seed !== expected.context.seed ||
       !Array.isArray(candidate.chords) || candidate.chords.length !== expected.chords.length ||
       expected.chords.some((chord, i) => {

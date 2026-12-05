@@ -285,6 +285,8 @@ Run either `offline-melody` example with `--six-eight`. At 960 PPQ the provider 
 
 The Rhythm examples accept `--six-eight`. The built-in provider plays the kick at step 0 and snare at step 3, with hats on all six eighth notes. At 480 PPQ, the saved events begin at Source Ticks 1440 and 2160 for the kick and snare. The context supplies `meter: "6/8"` to custom Providers.
 
+The SDK supplies the fixed source `meter` (`"3/4"`, `"4/4"`, or `"6/8"`) to HarmonyProvider. For example, at 960 PPQ the Provider can tell a 3/4 waltz from a 6/8 bar even though both report 2880 ticks per bar. Candidates from earlier SDKs may omit `meter`. A supplied value must agree with the source when the candidate is materialized.
+
 Keep the same C–F–G–C and quarter-note tempo, then compare the pulse. Use `--waltz --meter-clicks` or `--six-eight --meter-clicks` and pass the resulting JSON to the independent renderer with `--voice-pool 4 4096`. At 120 BPM and 48 kHz, each bar takes 72000 frames. The 3/4 clicks start at 0, 24000 and 48000 within each bar. In 6/8 they start at 0 and 36000. The first click of each bar is stronger.
 
 

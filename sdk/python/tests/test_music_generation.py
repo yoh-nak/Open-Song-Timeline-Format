@@ -507,6 +507,7 @@ class HarmonyGenerationTests(unittest.TestCase):
                 request = HarmonyGenerationRequest(id="cadence", key="C", start_tick=bar)
                 source = json.dumps(core).encode()
                 candidate = generate_harmony(source, request, CAP)
+                self.assertEqual(candidate.context.meter, "3/4")
                 expected = [(label, (index + 1) * bar, bar)
                             for index, label in enumerate(FIXTURE["offline"]["labels"])]
                 self.assertEqual([(chord.label, chord.start, chord.duration) for chord in candidate.chords], expected)
@@ -532,11 +533,16 @@ class HarmonyGenerationTests(unittest.TestCase):
 
         def provider(context):
             self.assertEqual(context.ticks_per_bar, 1443)
+            self.assertEqual(context.meter, "6/8")
             recipe = FIXTURE["external"]["provider"]
             return HarmonyProviderResult(recipe["engineId"], recipe["engineVersion"], tuple(recipe["degrees"]))
 
         candidate = generate_harmony(source, request, CAP, provider)
         output = materialize_harmony_candidate(source, request, candidate, CAP).output.copy_bytes()
+        legacy = replace(candidate, context=replace(candidate.context, meter=None))
+        self.assertEqual(materialize_harmony_candidate(source, request, legacy, CAP).output.copy_bytes(), output)
+        tampered = replace(candidate, context=replace(candidate.context, meter="3/4"))
+        self.assert_code("SDK.INVALID_STRUCTURE", materialize_harmony_candidate, source, request, tampered, CAP)
         reopened = json.loads(output)
         self.assertEqual(reopened["timeline"], core["timeline"])
         self.assertEqual([(chord["start"], chord["duration"]) for chord in reopened["harmony"]["chords"]],

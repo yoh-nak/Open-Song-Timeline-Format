@@ -58,6 +58,8 @@
 
 `--six-eight` 示例保存固定 6/8 拍号。每个和弦占六个八分音符，在 960 PPQ 下为 2880 Source Tick。
 
+SDK 通过 `meter`（`"3/4"`、`"4/4"` 或 `"6/8"`）向 HarmonyProvider 提供固定拍号。在 960 PPQ 下，3/4 和 6/8 都是每小节 2880 tick，Provider 可用 `meter` 区分两者。旧候选可省略此字段。如果提供该字段，应用候选时会与源文件的拍号核对。
+
 `materializeHarmonyCandidate` 或 `materialize_harmony_candidate` 核对同一原始字节及授权请求，只扩展 `harmony.chords` 并返回供审核的新 Core。已有和弦或保护范围重叠、调或拍号不兼容、ID 冲突、过时基准及未经审查的依赖会被拒绝。由应用保存。示例将结果封装为新的 OSTFP 并重新打开。
 
 ![PPQ 960 时，四个 C 大调和弦位于 Source Tick 0 至 15360。](../../../images/workshop/offline-harmony.svg)

@@ -58,6 +58,8 @@ En la ruta de recuperación del proveedor, identifica al solicitante a partir de
 
 El ejemplo `--six-eight` conserva un compás fijo de 6/8. Cada acorde ocupa seis corcheas, o 2880 Source Ticks a 960 PPQ.
 
+El SDK entrega a HarmonyProvider el compás fijo en `meter` (`"3/4"`, `"4/4"` o `"6/8"`). A 960 PPQ, el proveedor puede distinguir 3/4 de 6/8 aunque ambos ocupen 2880 ticks por compás. Los candidatos anteriores pueden omitir `meter`. Si se indica, se comprueba contra el compás del original al aplicar el candidato.
+
 `materializeHarmonyCandidate` y `materialize_harmony_candidate` comprueban los bytes originales y la petición autorizada. Amplían solo `harmony.chords` y devuelven un Core nuevo para revisión. Bloquean solapamientos con acordes o rangos protegidos, tonalidades y compases incompatibles, IDs repetidos, versiones obsoletas y dependencias sin revisar. La aplicación guarda el resultado. El ejemplo crea y vuelve a abrir un OSTFP.
 
 ![Cuatro acordes de do mayor ocupan los Source Tick 0 a 15360 con PPQ 960.](../../../images/workshop/offline-harmony.svg)

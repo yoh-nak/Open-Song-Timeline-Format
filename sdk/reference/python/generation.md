@@ -78,7 +78,7 @@
 | [HarmonyCandidate](#harmonycandidate) | 曲を変える前に提案コードを確認したい | 明示された元スコアと依頼に対応するコード候補を取得する。 |
 | [HarmonyCoreOutput](#harmonycoreoutput) | 変更前と変更後のスコアを確認したい | 元のバイト、和声追加後のバイト、読込結果と候補を取得する。 |
 | [HarmonyGeneratedChord](#harmonygeneratedchord) | 候補のコード名と保存される位置を表示したい | Core形式と同じID、開始位置、長さ、ルートと音程を読む。 |
-| [HarmonyGenerationContext](#harmonygenerationcontext) | Providerが依頼された調と小節位置、終止形を確認したい | 読み取り専用の調・PPQ・範囲、元バイトの識別、終止形とシードが渡る。 |
+| [HarmonyGenerationContext](#harmonygenerationcontext) | Providerが依頼された調と拍子、小節位置、終止形を確認したい | 元バイトの識別、調、PPQ、範囲、固定拍子、終止形とシードが渡る。小節長が同じ3/4と6/8を区別できる。 |
 | [HarmonyGenerationRequest](#harmonygenerationrequest) | 生成する調、開始位置、保護区間と終止形を指定したい | 長調・自然短音階・和声的短音階から選び、4小節の候補を依頼する。シードで再現可能な進行を選べる。 |
 | [HarmonyProvider](#harmonyprovider) | 音楽理論エンジンや外部プロバイダーを同じ生成処理で使いたい | 共通の入力から4小節の度数候補を返す関数を差し替えられる。 |
 | [HarmonyProviderResult](#harmonyproviderresult) | 候補を作ったエンジンとコードの度数を示したい | エンジンID・版・小節順の4つの度数を渡す。 |
@@ -1059,7 +1059,7 @@ generate_harmony(source: bytes, request: HarmonyGenerationRequest, max_byte_leng
 
 **戻り値 / Returns** `HarmonyCandidate`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_music_generation.py#L235) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し / Example](../../../examples/sdk/compose-offline.py#L20)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_music_generation.py#L238) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し / Example](../../../examples/sdk/compose-offline.py#L20)
 
 ## generate_melody
 
@@ -1743,7 +1743,7 @@ HarmonyCandidate
 
 **この型を使う操作 / Used by** [generate_harmony](generation.md#generate_harmony) · [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) · [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_music_generation.py#L78)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_music_generation.py#L79)
 
 ## HarmonyCoreOutput
 
@@ -1768,7 +1768,7 @@ HarmonyCoreOutput
 
 **この型を使う操作 / Used by** [materialize_harmony_candidate](generation.md#materialize_harmony_candidate)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_music_generation.py#L86)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_music_generation.py#L87)
 
 ## HarmonyGeneratedChord
 
@@ -1794,13 +1794,13 @@ HarmonyGeneratedChord
 | `intervals: tuple[int, ...]` | — |
 | `as_dict(self) -> dict[str, object]` | バイトの識別情報を、他の資料と照合しやすい辞書に変換する。 Return the Core Chord object with its existing JSON field names. |
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_music_generation.py#L63)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_music_generation.py#L64)
 
 ## HarmonyGenerationContext
 
-**使う場面 / When to use**　Providerが依頼された調と小節位置、終止形を確認したい。
+**使う場面 / When to use**　Providerが依頼された調と拍子、小節位置、終止形を確認したい。
 
-**得られるもの / Outcome**　読み取り専用の調・PPQ・範囲、元バイトの識別、終止形とシードが渡る。
+**得られるもの / Outcome**　元バイトの識別、調、PPQ、範囲、固定拍子、終止形とシードが渡る。小節長が同じ3/4と6/8を区別できる。
 
 **仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
 
@@ -1820,6 +1820,7 @@ HarmonyGenerationContext
 | `ending: Literal['tonic', 'dominant', 'plagal'] \| None` | — |
 | `mode: Literal['major', 'minor', 'harmonic-minor'] \| None` | — |
 | `seed: int \| None` | — |
+| `meter: Literal['3/4', '4/4', '6/8'] \| None` | — |
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_music_generation.py#L41)
 
@@ -1865,7 +1866,7 @@ HarmonyProvider = Callable[[HarmonyGenerationContext], HarmonyProviderResult]
 
 **この型を使う操作 / Used by** [generate_harmony](generation.md#generate_harmony)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_music_generation.py#L59) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_music_generation.py#L60) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 ## HarmonyProviderResult
 
@@ -1887,7 +1888,7 @@ HarmonyProviderResult
 | `engine_version: str` | — |
 | `degrees: tuple[int, ...]` | — |
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_music_generation.py#L53)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_music_generation.py#L54)
 
 ## initialize_draft_adoption
 
@@ -2223,7 +2224,7 @@ materialize_harmony_candidate(source: bytes, request: HarmonyGenerationRequest, 
 
 **戻り値 / Returns** `HarmonyCoreOutput`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_music_generation.py#L248) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し / Example](../../../examples/sdk/compose-offline.py#L21)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_music_generation.py#L251) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し / Example](../../../examples/sdk/compose-offline.py#L21)
 
 ## materialize_melody_candidate
 

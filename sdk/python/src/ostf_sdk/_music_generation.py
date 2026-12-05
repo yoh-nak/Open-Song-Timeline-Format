@@ -1,7 +1,7 @@
 """Bounded offline Harmony generation for standalone OSTF Core 6.0."""
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import re
 from typing import Literal
 
@@ -47,6 +47,7 @@ class HarmonyGenerationContext:
     ending: Literal["tonic", "dominant", "plagal"] | None = None
     mode: Literal["major", "minor", "harmonic-minor"] | None = None
     seed: int | None = None
+    meter: Literal["3/4", "4/4", "6/8"] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -199,7 +200,9 @@ def _read_context(source, request, max_byte_length):
         ids.add(chord_id)
         if at < end and start < at + duration:
             raise SdkError("SDK.UNSUPPORTED_FORMAT", "The generation range already contains Harmony Chords.")
-    context = HarmonyGenerationContext(original.identify(), key, ppq, start, ticks_per_bar, ending, request.mode, seed)
+    meter_signature = "6/8" if compound else "3/4" if numerator == 3 else "4/4"
+    context = HarmonyGenerationContext(original.identify(), key, ppq, start, ticks_per_bar, ending, request.mode, seed,
+                                       meter=meter_signature)
     return identifier, original, data, root, context, ids
 
 
@@ -254,6 +257,8 @@ def materialize_harmony_candidate(source: bytes, request: HarmonyGenerationReque
             or candidate.context.base_identity != context.base_identity):
         raise SdkError("SDK.STALE_ARTIFACT", "Core bytes changed since Harmony generation.")
     expected = _candidate_from(prepared, candidate.provider)
+    if candidate.context.meter is None:
+        candidate = replace(candidate, context=replace(candidate.context, meter=context.meter))
     if candidate != expected:
         raise SdkError("SDK.INVALID_STRUCTURE", "Harmony candidate differs from the requested Score change.")
     if "generation" in root or "extensions" in root:

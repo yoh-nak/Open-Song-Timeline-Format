@@ -58,6 +58,8 @@ Submitを試みたもののローカルに受理の記録がない場合、任�
 
 `--six-eight` の例では固定6/8を保存します。コードは八分音符6つ分を占めるため、960 PPQでは2880 Source Tickです。
 
+HarmonyProviderには固定拍子を `meter`（`"3/4"`、`"4/4"`、`"6/8"`）で渡します。たとえば960 PPQでは3/4も6/8も1小節2880 tickなので、Providerは `meter` を読んで拍子を区別します。旧SDKの候補では `meter` を省略できます。値がある候補は適用時に元スコアの拍子と照合します。
+
 `materializeHarmonyCandidate` または `materialize_harmony_candidate` は元バイトと権限のある依頼を照合し、`harmony.chords` を追加した確認用Core、原本、読込結果、照合済み候補を返します。保護範囲、既存コードとの重なり、非対応の調や拍子、重複ID、古い元バイト、依存関係のレビューが必要な `generation` や `extensions` は拒否します。保存は呼び出し側で行います。例では `packageScore` または `package_score` で新しいOSTFPを作り、開き直します。
 
 ![PPQ 960でCメジャーの4コードをSource Tick 0〜15360に配置する。](../../../images/workshop/offline-harmony.svg)
