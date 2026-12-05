@@ -84,6 +84,8 @@ Reutiliza la lectura por intervalos y el editor JSON que conserva los bytes. El 
 
 El resultado escrito a mano pasó el Validator de Core y los lectores de notas de ambos SDK. La API acotada ya está disponible en TypeScript/JavaScript y Python. Genera y verifica las mismas posiciones antes de devolver un Core separado. [Core de ejemplo](../examples/sdk/melody-clip.ostf)
 
+El SDK puede incorporar un candidato en un OSTFP existente con rutas de mezcla y un adjunto. Comprueba ambas identidades. El ejemplo añade cuatro notas a `lead-clip` y conserva la ruta entre `lead-mixer` y `master`. [Ejemplo OSTFP](../examples/sdk/melody-routing.ostfp)
+
 ## Propuesta para la vista general
 
 Bajo Generation, mostrar el motor local y el proveedor externo como entradas al mismo flujo de candidatos. Los acordes adoptados se guardan en Core. Analysis añade observaciones opcionales y Portable DSP actúa durante la preescucha o el renderizado. Etiquetar el motor local como propuesta hasta verificar su ejecución.

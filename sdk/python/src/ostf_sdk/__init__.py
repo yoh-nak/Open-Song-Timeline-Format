@@ -173,8 +173,8 @@ from ._package import (
 )
 from ._zip import OstfpLimits
 from ._package import open_project, package_score
-from ._package import materialize_ostfp_harmony_candidate
-__all__.append("materialize_ostfp_harmony_candidate")
+from ._package import materialize_ostfp_harmony_candidate, materialize_ostfp_melody_candidate
+__all__.extend(("materialize_ostfp_harmony_candidate", "materialize_ostfp_melody_candidate"))
 from ._conversion import (
     DraftHistoryProjectInspection, inspect_draft_history_project,
     DraftHistorySnapshotInspection, inspect_draft_history_snapshot,

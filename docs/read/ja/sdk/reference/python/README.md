@@ -31,7 +31,6 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 
 | API | 使う場面 | 得られるもの |
 |---|---|---|
-| [generate_harmony](generation.md#generate_harmony) | 空いている4小節にオフラインでコード進行を提案したい | 明示したメジャーキーで4つの和音候補を得る。指定したProviderの候補も同じCore表現になる。 |
 | [read_core_phoneme_window](score.md#read_core_phoneme_window) | 歌唱エディターでノートに先行する子音の位置を表示したい。 | 音素ごとにスコア上の完全な区間、クリップからの位置、歌詞ユニットを取得できる。 |
 | [read_core_lyric_window](score.md#read_core_lyric_window) | 歌唱エディターで選択したトラックの歌詞をノートに重ねたい | 区間に重なる音と、各音節がどの音にまたがるかを元のIDでたどれる。 |
 | [read_core_note_window](score.md#read_core_note_window) | ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい | 選択区間に重なる有効なノートの所属トラック・クリップ、音高または打楽器スロット、元の開始・終了tickを読める。選択前から伸びている音も含む。 |
@@ -46,6 +45,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [open_project](archive.md#open_project) | 利用者が選んだ.ostfまたは.ostfpを編集画面に開きたい | バイト列から版と形式を判別して、単体ならScore、パッケージなら内包Scoreと素材を参照できるハンドルを返す。 |
 | [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot) | AIへ現在の制作状態から楽曲部分を渡したい。 | 譜面と有効な演奏表現・DSPなどに基づくスナップショットを得られる。プロジェクト全体の転送には全体用の目録を使う。 |
 | [verify_draft_generation_note_scope](generation.md#verify_draft_generation_note_scope) | 部分アレンジが許可した範囲だけを変更したか採用前に確認したい。 | ノート範囲またはパッケージ差分を対象に、候補を採用できるか判断する根拠を得られる。 |
+| [generate_harmony](generation.md#generate_harmony) | 空いている4小節にオフラインでコード進行を提案したい | 明示したメジャーキーで4つの和音候補を得る。指定したProviderの候補も同じCore表現になる。 |
 
 <a id="分野別の全項目--all-entries-by-topic"></a>
 ### 分野別の全項目
@@ -55,11 +55,11 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [ツールを発見し、編集を提案する](tools.md) | 41 |
 | [差分を交換してトランザクションを保存する](exchange.md) | 54 |
 | [セッションの参加・同期・再開を扱う](sessions.md) | 15 |
-| [生成の入力・候補・採用を追う](generation.md) | 86 |
+| [生成の入力・候補・採用を追う](generation.md) | 104 |
 | [演奏表現と信号処理を扱う](audio.md) | 5 |
 | [対応能力・根拠・再現性を確かめる](evidence.md) | 22 |
 | [Liteファイルを読み、版や形式を変換する](migrate.md) | 93 |
-| [プロジェクトを開き、宣言・素材・参照をたどる](archive.md) | 123 |
+| [プロジェクトを開き、宣言・素材・参照をたどる](archive.md) | 138 |
 | [譜面・ノート・時間軸・編集履歴を調べる](score.md) | 52 |
 | [原本のバイト・版・診断を扱う](bytes.md) | 6 |
 
@@ -158,6 +158,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) | コード候補を元のスコアと照合し、確認用のCoreを作りたい | 対象範囲・候補・元バイトを検証し、コード配列だけを拡張した別のCoreを受け取る。 |
 | [materialize_melody_candidate](generation.md#materialize_melody_candidate) | メロディーの候補を照合して確認用のCoreを作りたい | 元バイトと選択範囲・候補を照合し、対象クリップにだけノートを追加したCoreを受け取る。 |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | 既存プロジェクトにコード候補を反映した別のOSTFPを作りたい | OSTFPとCore両方の同一性を照合し、対応する制作文書の参照とManifestのハッシュを更新したバイト列を受け取る。 |
+| [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate) | メロディー候補を既存プロジェクトのクリップに反映したい | 元のOSTFPとCoreを照合し、対応するミキサー経路と添付素材を保持した別のOSTFPを受け取る。 |
 | [MelodyCandidate](generation.md#melodycandidate) | 適用する前にメロディーの位置と音高を確認したい | クリップ内TickとMIDI音高のノート候補を確認できる。 |
 | [MelodyCoreOutput](generation.md#melodycoreoutput) | メロディー適用結果と元Coreを両方参照したい | 入力、変更後のCore、読込結果と検証済み候補を得る。 |
 | [MelodyGeneratedNote](generation.md#melodygeneratednote) | 適用する前にメロディーの位置と音高を確認したい | クリップ内TickとMIDI音高のノート候補を確認できる。 |
@@ -287,6 +288,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [DraftAudioRenderProvenanceHop](migrate.md#draftaudiorenderprovenancehop) | 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい。 | 指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。 |
 | [DraftAudioRenderProvenanceInspection](migrate.md#draftaudiorenderprovenanceinspection) | 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい。 | 指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。 |
 | [DraftAudioRenderProvenanceLimits](migrate.md#draftaudiorenderprovenancelimits) | 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい。 | 指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。 |
+| [DraftBoundTrackFreeze](archive.md#draftboundtrackfreeze) | 保存済みフリーズの音声と再生区間が一致するか確認したい | Manifestの参照、埋め込みPCMの実フレーム数とテンポから求めたフレーム数を照合し、不一致を取得する。 |
 | [DraftHistoryProjectInspection](migrate.md#drafthistoryprojectinspection) | プロジェクト履歴に入っている5.4資料を開きたい。 | 履歴のZIPについて独立したサイズ上限を指定し、内容を調べられる。 |
 | [DraftHistorySnapshotInspection](migrate.md#drafthistorysnapshotinspection) | 編集直前の草案プロジェクトを履歴から開きたい。 | 対象のスナップショットを指定して、内容を検査できる。 |
 | [DraftOstfpBaselineCompanionBlocker](migrate.md#draftostfpbaselinecompanionblocker) | 5.4に戻す前に、一緒に移せる付随文書を確認したい。 | 互換性を点検し、投影を妨げる文書とその理由を確認できる。 |
@@ -297,6 +299,10 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [DraftOstfpScaleHost](tools.md#draftostfpscalehost) | 選択範囲のスケール編集をホストの確定・Undoに結び付けたい。 | 選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。 |
 | [DraftOstfpScaleSelection](tools.md#draftostfpscaleselection) | 選択範囲のスケール編集をホストの確定・Undoに結び付けたい。 | 選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。 |
 | [DraftOstfpScaleSnapshot](tools.md#draftostfpscalesnapshot) | 選択範囲のスケール編集をホストの確定・Undoに結び付けたい。 | 選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。 |
+| [DraftOstfpTrackFreezeInspection](archive.md#draftostfptrackfreezeinspection) | 保存済みフリーズの音声と再生区間が一致するか確認したい | Manifestの参照、埋め込みPCMの実フレーム数とテンポから求めたフレーム数を照合し、不一致を取得する。 |
+| [DraftTrackFreezeStaging](archive.md#drafttrackfreezestaging) | 検証済みのレンダーをフリーズ音声として保存したい | 元の素材を保持し、音声・Manifest参照・Productionレコードを含む保存候補のOSTFPを得る。 |
+| [DraftTrackUnfreezeAllStaging](archive.md#drafttrackunfreezeallstaging) | プロジェクト内の全フリーズを一度で解除したい | 全対象の元の入力を検査し、レンダー素材とミキサー設定を保持した解除候補と解除対象一覧を得る。 |
+| [DraftTrackUnfreezeStaging](archive.md#drafttrackunfreezestaging) | 現在のミキサー設定を保ってトラックのフリーズを解除したい | 対象の記録だけを外し、レンダー素材と他のフリーズを保持したOSTFPの保存候補を得る。 |
 | [evaluate_draft_ostfp_time_map](score.md#evaluate_draft_ostfp_time_map) | 草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい。 | 保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。 |
 | [extract_draft_ostfp_baseline_blocked_companions](migrate.md#extract_draft_ostfp_baseline_blocked_companions) | 5.4に戻せない付随文書も元の状態で保管したい。 | 投影できなかったメンバーを元ZIPの識別情報と一緒に取り出せる。 |
 | [extract_ostfp_interchange_original](archive.md#extract_ostfp_interchange_original) | 取り込み時に保存した外部形式の原本を取り出したい。 | 指定した元資料のバイト列と識別情報を取得できる。元資料の媒体形式を維持する。 |
@@ -311,6 +317,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [inspect_draft_history_project](migrate.md#inspect_draft_history_project) | プロジェクト履歴に入っている5.4資料を開きたい。 | 履歴のZIPについて独立したサイズ上限を指定し、内容を調べられる。 |
 | [inspect_draft_history_snapshot](migrate.md#inspect_draft_history_snapshot) | 編集直前の草案プロジェクトを履歴から開きたい。 | 対象のスナップショットを指定して、内容を検査できる。 |
 | [inspect_draft_ostfp_baseline_companions](migrate.md#inspect_draft_ostfp_baseline_companions) | 5.4に戻す前に、一緒に移せる付随文書を確認したい。 | 互換性を点検し、投影を妨げる文書とその理由を確認できる。 |
+| [inspect_draft_ostfp_track_freezes](archive.md#inspect_draft_ostfp_track_freezes) | 保存済みフリーズの音声と再生区間が一致するか確認したい | Manifestの参照、埋め込みPCMの実フレーム数とテンポから求めたフレーム数を照合し、不一致を取得する。 |
 | [inspect_edition_ostfp](archive.md#inspect_edition_ostfp) | 正式版の6.0プロジェクトを、関連文書を含めて開きたい。 | Manifest 2.0.0と対応する各文書の結び付きを検査したプロジェクトを参照できる。 |
 | [inspect_migrated_generation_lineage](migrate.md#inspect_migrated_generation_lineage) | 過去のどの依頼・候補から今の生成Contextが派生したか知りたい。 | 選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。 |
 | [inspect_native_ostfp_candidate](archive.md#inspect_native_ostfp_candidate) | 特定の候補版・初期草案のプロジェクトを版指定で読みたい。 | 該当する草案の対応範囲で保存内容を検査し、パッケージ原本と内包文書にアクセスできる。 |
@@ -327,6 +334,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [make_musical_snapshot_inventory](exchange.md#make_musical_snapshot_inventory) | 生成や共同作業へ渡す楽曲スナップショットの構成を共有したい。 | 対象を示す転送用目録を用意できる。楽曲スナップショットとプロジェクト全体の扱いを区別する。 |
 | [matches_migration_history_member](migrate.md#matches_migration_history_member) | 取り出した履歴ファイルが記録どおりの原本か確かめたい。 | 宣言された識別情報と実際のバイト列との一致を判定できる。 |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | 既存プロジェクトにコード候補を反映した別のOSTFPを作りたい | OSTFPとCore両方の同一性を照合し、対応する制作文書の参照とManifestのハッシュを更新したバイト列を受け取る。 |
+| [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate) | メロディー候補を既存プロジェクトのクリップに反映したい | 元のOSTFPとCoreを照合し、対応するミキサー経路と添付素材を保持した別のOSTFPを受け取る。 |
 | [migrate_draft_ostfp_to_candidate](migrate.md#migrate_draft_ostfp_to_candidate) | 草案形式の譜面やパッケージを後続の候補形式へ移したい。 | 対応する範囲で候補形式の出力を得られる。パッケージでは変更対象外のメンバーのバイトを保持する。 |
 | [migrate_ostfp_to_native_draft](migrate.md#migrate_ostfp_to_native_draft) | 5.4プロジェクトから草案形式のパッケージを作りたい。 | 対応する版へ移行したZIPを得て、後から移行元をたどれる。 |
 | [MigratedGenerationContext](migrate.md#migratedgenerationcontext) | 移行した曲を新しい生成依頼の入力にしたい。 | 過去のスナップショットと照合された新しいContextを作成できる。 |
@@ -405,6 +413,10 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [RestoredDraftMigrationSource](migrate.md#restoreddraftmigrationsource) | 変換結果から移行前の5.4プロジェクトを回収したい。 | 移行時に保存した原本を取り出し、移行前のファイルを復元できる。 |
 | [ScoreProjection](migrate.md#scoreprojection) | 素材を含むプロジェクトから譜面だけを別アプリへ渡したい。 | 現在のScoreを取り出し、元のOSTFPを別に保持できる。 |
 | [set_draft_score_subtitle_and_reissue_evidence](archive.md#set_draft_score_subtitle_and_reissue_evidence) | 草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい。 | 対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。 |
+| [stage_draft_track_freeze](archive.md#stage_draft_track_freeze) | 検証済みのレンダーをフリーズ音声として保存したい | 元の素材を保持し、音声・Manifest参照・Productionレコードを含む保存候補のOSTFPを得る。 |
+| [stage_draft_track_rerender](archive.md#stage_draft_track_rerender) | フリーズ中のトラックを新しいレンダー音声に切り替えたい | 古いWAVと他トラックを保持し、選択トラックのフリーズ音声を差し替えたOSTFPの保存候補を得る。 |
+| [stage_draft_track_unfreeze](archive.md#stage_draft_track_unfreeze) | 現在のミキサー設定を保ってトラックのフリーズを解除したい | 対象の記録だけを外し、レンダー素材と他のフリーズを保持したOSTFPの保存候補を得る。 |
+| [stage_draft_track_unfreeze_all](archive.md#stage_draft_track_unfreeze_all) | プロジェクト内の全フリーズを一度で解除したい | 全対象の元の入力を検査し、レンダー素材とミキサー設定を保持した解除候補と解除対象一覧を得る。 |
 | [transfer_reviewed_production_host_extension](archive.md#transfer_reviewed_production_host_extension) | レビューしたホスト拡張の設定をプロジェクトに反映したい。 | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 |
 | [UnboundOstfpResource](archive.md#unboundostfpresource) | 文書中の資源IDが、パッケージ内のどの素材を指すか点検したい。 | 所属文書と資源の種類・IDを手掛かりに束縛をたどり、未解決の資源を特定できる。 |
 | [validate_baseline_active_generation_context](generation.md#validate_baseline_active_generation_context) | プロジェクトに保存された生成Contextが今の曲に対応するか確認したい。 | 有効なContextの照合結果と、問題が見つかった箇所を確認できる。 |
@@ -454,12 +466,21 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [DraftAudioRenderProvenanceHop](migrate.md#draftaudiorenderprovenancehop) | 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい。 | 指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。 |
 | [DraftAudioRenderProvenanceInspection](migrate.md#draftaudiorenderprovenanceinspection) | 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい。 | 指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。 |
 | [DraftAudioRenderProvenanceLimits](migrate.md#draftaudiorenderprovenancelimits) | 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい。 | 指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。 |
+| [DraftBoundTrackFreeze](archive.md#draftboundtrackfreeze) | 保存済みフリーズの音声と再生区間が一致するか確認したい | Manifestの参照、埋め込みPCMの実フレーム数とテンポから求めたフレーム数を照合し、不一致を取得する。 |
 | [DraftCandidateRenderDependencies](generation.md#draftcandidaterenderdependencies) | 生成したレンダーの採用前に、どの素材や文書に依存するか調べたい。 | 候補が参照する依存資料を列挙し、検証時に渡す対象を決められる。 |
 | [DraftCandidateRenderReplacementVerification](generation.md#draftcandidaterenderreplacementverification) | 提案されたレンダー差し替えの影響を採用前に点検したい。 | 対応する依存関係やパッケージ差分を照合できる。保存済みの音声は検査対象となる。 |
 | [DraftDspFallbackReplacement](audio.md#draftdspfallbackreplacement) | 古くなったDSPの代替音声を置き換える案を事前点検したい。 | 既存の代替と置換候補の対応を検査し、採用を判断する根拠を得られる。 |
+| [DraftOstfpTrackFreezeInspection](archive.md#draftostfptrackfreezeinspection) | 保存済みフリーズの音声と再生区間が一致するか確認したい | Manifestの参照、埋め込みPCMの実フレーム数とテンポから求めたフレーム数を照合し、不一致を取得する。 |
+| [DraftTrackFreezeInspection](archive.md#drafttrackfreezeinspection) | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 |
+| [DraftTrackFreezeRecordInspection](archive.md#drafttrackfreezerecordinspection) | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 |
+| [DraftTrackFreezeStaging](archive.md#drafttrackfreezestaging) | 検証済みのレンダーをフリーズ音声として保存したい | 元の素材を保持し、音声・Manifest参照・Productionレコードを含む保存候補のOSTFPを得る。 |
+| [DraftTrackUnfreezeAllStaging](archive.md#drafttrackunfreezeallstaging) | プロジェクト内の全フリーズを一度で解除したい | 全対象の元の入力を検査し、レンダー素材とミキサー設定を保持した解除候補と解除対象一覧を得る。 |
+| [DraftTrackUnfreezeStaging](archive.md#drafttrackunfreezestaging) | 現在のミキサー設定を保ってトラックのフリーズを解除したい | 対象の記録だけを外し、レンダー素材と他のフリーズを保持したOSTFPの保存候補を得る。 |
 | [inspect_candidate_audio_comp_selection](archive.md#inspect_candidate_audio_comp_selection) | 別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい。 | 保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。 |
 | [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance) | 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい。 | 指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。 |
 | [inspect_draft_candidate_render_dependencies](generation.md#inspect_draft_candidate_render_dependencies) | 生成したレンダーの採用前に、どの素材や文書に依存するか調べたい。 | 候補が参照する依存資料を列挙し、検証時に渡す対象を決められる。 |
+| [inspect_draft_ostfp_track_freezes](archive.md#inspect_draft_ostfp_track_freezes) | 保存済みフリーズの音声と再生区間が一致するか確認したい | Manifestの参照、埋め込みPCMの実フレーム数とテンポから求めたフレーム数を照合し、不一致を取得する。 |
+| [inspect_draft_track_freezes](archive.md#inspect_draft_track_freezes) | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 |
 | [inspect_ostfp_audio_comp_selection](archive.md#inspect_ostfp_audio_comp_selection) | 別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい。 | 保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。 |
 | [inspect_ostfp_production_host_extension](archive.md#inspect_ostfp_production_host_extension) | 制作セッションのホスト拡張を扱えるアダプターへ渡したい。 | 対象拡張のデータと所属文書を特定し、汎用SDKで内部形式を解釈せずに引き渡せる。 |
 | [OstfpAudioCropCheck](archive.md#ostfpaudiocropcheck) | 採用したテイクの切り出し位置・ゲイン・フェードにずれがないか点検したい。 | 候補リージョンと出力リージョンの比較状態、対象IDや理想のフレーム範囲を手掛かりに原因を調べられる。 |
@@ -498,6 +519,10 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [OstfpStoredRenderersInspection](archive.md#ostfpstoredrenderersinspection) | プラグインを使えない環境で、保存された代替レンダーを探したい。 | どのデバイス・リージョンに使う素材か、宣言された関係と利用状態を調べられる。 |
 | [remove_candidate_production_host_extension](archive.md#remove_candidate_production_host_extension) | プロジェクトから指定したホスト拡張だけを外したい。 | 一意に特定した拡張を取り除いたパッケージを得られる。 |
 | [replace_candidate_production_host_extension](archive.md#replace_candidate_production_host_extension) | レビューしたホスト拡張の設定をプロジェクトに反映したい。 | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 |
+| [stage_draft_track_freeze](archive.md#stage_draft_track_freeze) | 検証済みのレンダーをフリーズ音声として保存したい | 元の素材を保持し、音声・Manifest参照・Productionレコードを含む保存候補のOSTFPを得る。 |
+| [stage_draft_track_rerender](archive.md#stage_draft_track_rerender) | フリーズ中のトラックを新しいレンダー音声に切り替えたい | 古いWAVと他トラックを保持し、選択トラックのフリーズ音声を差し替えたOSTFPの保存候補を得る。 |
+| [stage_draft_track_unfreeze](archive.md#stage_draft_track_unfreeze) | 現在のミキサー設定を保ってトラックのフリーズを解除したい | 対象の記録だけを外し、レンダー素材と他のフリーズを保持したOSTFPの保存候補を得る。 |
+| [stage_draft_track_unfreeze_all](archive.md#stage_draft_track_unfreeze_all) | プロジェクト内の全フリーズを一度で解除したい | 全対象の元の入力を検査し、レンダー素材とミキサー設定を保持した解除候補と解除対象一覧を得る。 |
 | [transfer_reviewed_production_host_extension](archive.md#transfer_reviewed_production_host_extension) | レビューしたホスト拡張の設定をプロジェクトに反映したい。 | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 |
 | [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections) | 5.4に投影したレンダーを再現して照合したい。 | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 |
 | [validate_candidate_audio_model](archive.md#validate_candidate_audio_model) | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。 | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 |
@@ -713,6 +738,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) | コード候補を元のスコアと照合し、確認用のCoreを作りたい | 対象範囲・候補・元バイトを検証し、コード配列だけを拡張した別のCoreを受け取る。 |
 | [materialize_melody_candidate](generation.md#materialize_melody_candidate) | メロディーの候補を照合して確認用のCoreを作りたい | 元バイトと選択範囲・候補を照合し、対象クリップにだけノートを追加したCoreを受け取る。 |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | 既存プロジェクトにコード候補を反映した別のOSTFPを作りたい | OSTFPとCore両方の同一性を照合し、対応する制作文書の参照とManifestのハッシュを更新したバイト列を受け取る。 |
+| [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate) | メロディー候補を既存プロジェクトのクリップに反映したい | 元のOSTFPとCoreを照合し、対応するミキサー経路と添付素材を保持した別のOSTFPを受け取る。 |
 | [MelodyCandidate](generation.md#melodycandidate) | 適用する前にメロディーの位置と音高を確認したい | クリップ内TickとMIDI音高のノート候補を確認できる。 |
 | [MelodyCoreOutput](generation.md#melodycoreoutput) | メロディー適用結果と元Coreを両方参照したい | 入力、変更後のCore、読込結果と検証済み候補を得る。 |
 | [MelodyGeneratedNote](generation.md#melodygeneratednote) | 適用する前にメロディーの位置と音高を確認したい | クリップ内TickとMIDI音高のノート候補を確認できる。 |
@@ -941,6 +967,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [DraftAudioRenderProvenanceHop](migrate.md#draftaudiorenderprovenancehop) | 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい。 | 指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。 |
 | [DraftAudioRenderProvenanceInspection](migrate.md#draftaudiorenderprovenanceinspection) | 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい。 | 指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。 |
 | [DraftAudioRenderProvenanceLimits](migrate.md#draftaudiorenderprovenancelimits) | 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい。 | 指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。 |
+| [DraftBoundTrackFreeze](archive.md#draftboundtrackfreeze) | 保存済みフリーズの音声と再生区間が一致するか確認したい | Manifestの参照、埋め込みPCMの実フレーム数とテンポから求めたフレーム数を照合し、不一致を取得する。 |
 | [DraftCandidateRenderDependencies](generation.md#draftcandidaterenderdependencies) | 生成したレンダーの採用前に、どの素材や文書に依存するか調べたい。 | 候補が参照する依存資料を列挙し、検証時に渡す対象を決められる。 |
 | [DraftCandidateRenderReplacementVerification](generation.md#draftcandidaterenderreplacementverification) | 提案されたレンダー差し替えの影響を採用前に点検したい。 | 対応する依存関係やパッケージ差分を照合できる。保存済みの音声は検査対象となる。 |
 | [DraftCandidateReportReissueError](generation.md#draftcandidatereportreissueerror) | 差し替えた候補のレポートを再発行できない原因を調べたい。 | 再発行を妨げたエラーを呼び出し側で区別して扱える。 |
@@ -964,9 +991,15 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [DraftOstfpScaleHost](tools.md#draftostfpscalehost) | 選択範囲のスケール編集をホストの確定・Undoに結び付けたい。 | 選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。 |
 | [DraftOstfpScaleSelection](tools.md#draftostfpscaleselection) | 選択範囲のスケール編集をホストの確定・Undoに結び付けたい。 | 選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。 |
 | [DraftOstfpScaleSnapshot](tools.md#draftostfpscalesnapshot) | 選択範囲のスケール編集をホストの確定・Undoに結び付けたい。 | 選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。 |
+| [DraftOstfpTrackFreezeInspection](archive.md#draftostfptrackfreezeinspection) | 保存済みフリーズの音声と再生区間が一致するか確認したい | Manifestの参照、埋め込みPCMの実フレーム数とテンポから求めたフレーム数を照合し、不一致を取得する。 |
 | [DraftScaleContext](tools.md#draftscalecontext) | 選択した小節のコードとスケールをツールへ渡したい。 | 区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。 |
 | [DraftSessionSnapshotVerification](sessions.md#draftsessionsnapshotverification) | 演奏開始前にスナップショットが今回のプロジェクトを指しているか点検したい。 | 渡された資料との結び付きを照合できる。 |
 | [DraftTimeMapEvaluation](score.md#drafttimemapevaluation) | 草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい。 | 保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。 |
+| [DraftTrackFreezeInspection](archive.md#drafttrackfreezeinspection) | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 |
+| [DraftTrackFreezeRecordInspection](archive.md#drafttrackfreezerecordinspection) | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 |
+| [DraftTrackFreezeStaging](archive.md#drafttrackfreezestaging) | 検証済みのレンダーをフリーズ音声として保存したい | 元の素材を保持し、音声・Manifest参照・Productionレコードを含む保存候補のOSTFPを得る。 |
+| [DraftTrackUnfreezeAllStaging](archive.md#drafttrackunfreezeallstaging) | プロジェクト内の全フリーズを一度で解除したい | 全対象の元の入力を検査し、レンダー素材とミキサー設定を保持した解除候補と解除対象一覧を得る。 |
+| [DraftTrackUnfreezeStaging](archive.md#drafttrackunfreezestaging) | 現在のミキサー設定を保ってトラックのフリーズを解除したい | 対象の記録だけを外し、レンダー素材と他のフリーズを保持したOSTFPの保存候補を得る。 |
 | [DraftVelocityChange](tools.md#draftvelocitychange) | ツールの強弱案がどのノートを変えるか確認したい。 | 対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。 |
 | [EfficientBlobChunk](exchange.md#efficientblobchunk) | 分割して届いた素材の断片を点検したい。 | チャンクの位置・識別情報を読んで、対象素材のどの部分に当たるか確認できる。 |
 | [EfficientBlobRequest](exchange.md#efficientblobrequest) | 大きな素材のどのバイト範囲を相手が要求しているか知りたい。 | Blob要求に基づき、送信対象の範囲を決められる。 |
@@ -1050,6 +1083,8 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [inspect_draft_history_project](migrate.md#inspect_draft_history_project) | プロジェクト履歴に入っている5.4資料を開きたい。 | 履歴のZIPについて独立したサイズ上限を指定し、内容を調べられる。 |
 | [inspect_draft_history_snapshot](migrate.md#inspect_draft_history_snapshot) | 編集直前の草案プロジェクトを履歴から開きたい。 | 対象のスナップショットを指定して、内容を検査できる。 |
 | [inspect_draft_ostfp_baseline_companions](migrate.md#inspect_draft_ostfp_baseline_companions) | 5.4に戻す前に、一緒に移せる付随文書を確認したい。 | 互換性を点検し、投影を妨げる文書とその理由を確認できる。 |
+| [inspect_draft_ostfp_track_freezes](archive.md#inspect_draft_ostfp_track_freezes) | 保存済みフリーズの音声と再生区間が一致するか確認したい | Manifestの参照、埋め込みPCMの実フレーム数とテンポから求めたフレーム数を照合し、不一致を取得する。 |
+| [inspect_draft_track_freezes](archive.md#inspect_draft_track_freezes) | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 |
 | [inspect_edition_generation_context](generation.md#inspect_edition_generation_context) | 生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい。 | 指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。 |
 | [inspect_edition_ostfp](archive.md#inspect_edition_ostfp) | 正式版の6.0プロジェクトを、関連文書を含めて開きたい。 | Manifest 2.0.0と対応する各文書の結び付きを検査したプロジェクトを参照できる。 |
 | [inspect_efficient_blob_chunk](exchange.md#inspect_efficient_blob_chunk) | 分割して届いた素材の断片を点検したい。 | チャンクの位置・識別情報を読んで、対象素材のどの部分に当たるか確認できる。 |
@@ -1114,6 +1149,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) | コード候補を元のスコアと照合し、確認用のCoreを作りたい | 対象範囲・候補・元バイトを検証し、コード配列だけを拡張した別のCoreを受け取る。 |
 | [materialize_melody_candidate](generation.md#materialize_melody_candidate) | メロディーの候補を照合して確認用のCoreを作りたい | 元バイトと選択範囲・候補を照合し、対象クリップにだけノートを追加したCoreを受け取る。 |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | 既存プロジェクトにコード候補を反映した別のOSTFPを作りたい | OSTFPとCore両方の同一性を照合し、対応する制作文書の参照とManifestのハッシュを更新したバイト列を受け取る。 |
+| [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate) | メロディー候補を既存プロジェクトのクリップに反映したい | 元のOSTFPとCoreを照合し、対応するミキサー経路と添付素材を保持した別のOSTFPを受け取る。 |
 | [MelodyCandidate](generation.md#melodycandidate) | 適用する前にメロディーの位置と音高を確認したい | クリップ内TickとMIDI音高のノート候補を確認できる。 |
 | [MelodyCoreOutput](generation.md#melodycoreoutput) | メロディー適用結果と元Coreを両方参照したい | 入力、変更後のCore、読込結果と検証済み候補を得る。 |
 | [MelodyGeneratedNote](generation.md#melodygeneratednote) | 適用する前にメロディーの位置と音高を確認したい | クリップ内TickとMIDI音高のノート候補を確認できる。 |
@@ -1298,6 +1334,10 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [SqliteEfficientCheckpointStorage](exchange.md#sqliteefficientcheckpointstorage) | 編集を中断してもトランザクションを再開できるようにしたい。 | チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。 |
 | [stage_draft_note_splits](tools.md#stage_draft_note_splits) | ノートの分割案にIDを割り当て、確定前に競合を確認したい。 | 元のIDを最初の音に残し、追加の音に新しいIDを持たせた編集計画を得られる。 |
 | [stage_draft_scale_additions](tools.md#stage_draft_scale_additions) | 既存スケールや別の編集と衝突しないことを確認してから追加したい。 | 改訂、ID、区間の重なりを確認した追加案をホストの確定処理に渡せる。 |
+| [stage_draft_track_freeze](archive.md#stage_draft_track_freeze) | 検証済みのレンダーをフリーズ音声として保存したい | 元の素材を保持し、音声・Manifest参照・Productionレコードを含む保存候補のOSTFPを得る。 |
+| [stage_draft_track_rerender](archive.md#stage_draft_track_rerender) | フリーズ中のトラックを新しいレンダー音声に切り替えたい | 古いWAVと他トラックを保持し、選択トラックのフリーズ音声を差し替えたOSTFPの保存候補を得る。 |
+| [stage_draft_track_unfreeze](archive.md#stage_draft_track_unfreeze) | 現在のミキサー設定を保ってトラックのフリーズを解除したい | 対象の記録だけを外し、レンダー素材と他のフリーズを保持したOSTFPの保存候補を得る。 |
+| [stage_draft_track_unfreeze_all](archive.md#stage_draft_track_unfreeze_all) | プロジェクト内の全フリーズを一度で解除したい | 全対象の元の入力を検査し、レンダー素材とミキサー設定を保持した解除候補と解除対象一覧を得る。 |
 | [ToolAgreement](tools.md#toolagreement) | 自作ホストで、選択範囲の編集に対応するツールだけを提示したい。 | ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。 |
 | [ToolCapabilities](tools.md#toolcapabilities) | 自作ホストで、選択範囲の編集に対応するツールだけを提示したい。 | ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。 |
 | [ToolOperation](tools.md#tooloperation) | 自作ホストで、選択範囲の編集に対応するツールだけを提示したい。 | ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。 |

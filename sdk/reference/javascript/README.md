@@ -51,7 +51,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 | [演奏表現と信号処理を扱う / Interpret expression and process audio](audio.md) | 4 |
 | [対応能力・根拠・再現性を確かめる / Check capabilities and reproducibility](evidence.md) | 21 |
 | [Liteファイルを読み、版や形式を変換する / Read Lite and convert formats](migrate.md) | 48 |
-| [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) | 63 |
+| [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) | 64 |
 | [譜面・ノート・時間軸・編集履歴を調べる / Read scores, notes, timing and history](score.md) | 30 |
 | [原本のバイト・版・診断を扱う / Retain bytes and inspect diagnostics](bytes.md) | 4 |
 
@@ -107,6 +107,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [materializeHarmonyCandidate](generation.md#materializeharmonycandidate) | コード候補を元のスコアと照合し、確認用のCoreを作りたい | 対象範囲・候補・元バイトを検証し、コード配列だけを拡張した別のCoreを受け取る。 |
 | [materializeMelodyCandidate](generation.md#materializemelodycandidate) | メロディーの候補を照合して確認用のCoreを作りたい | 元バイトと選択範囲・候補を照合し、対象クリップにだけノートを追加したCoreを受け取る。 |
 | [materializeOstfpHarmonyCandidate](archive.md#materializeostfpharmonycandidate) | 既存プロジェクトにコード候補を反映した別のOSTFPを作りたい | OSTFPとCore両方の同一性を照合し、対応する制作文書の参照とManifestのハッシュを更新したバイト列を受け取る。 |
+| [materializeOstfpMelodyCandidate](archive.md#materializeostfpmelodycandidate) | メロディー候補を既存プロジェクトのクリップに反映したい | 元のOSTFPとCoreを照合し、対応するミキサー経路と添付素材を保持した別のOSTFPを受け取る。 |
 | [migrateCoreToNativeDraft](migrate.md#migratecoretonativedraft) | 5.4の単体譜面を6.0草案の対応形式へ移したい | 移行後のCoreと元の5.4資料を識別して保管できる。 |
 | [migrateCoreWithSuppliedResources](migrate.md#migratecorewithsuppliedresources) | 旧版のスコアと手元の録音を一緒に移行したい | すべての素材をIDで照合し、相対URIを保ったスコアと照合した素材を受け取れる。 |
 | [migrateDraftCoreToCandidate](migrate.md#migratedraftcoretocandidate) | 草案形式の譜面やパッケージを後続の候補形式へ移したい | 対応する範囲で候補形式の出力を得られる。パッケージでは変更対象外のメンバーのバイトを保持する。 |
@@ -221,6 +222,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [makeMusicalSnapshotInventory](exchange.md#makemusicalsnapshotinventory) | 生成や共同作業へ渡す楽曲スナップショットの構成を共有したい | 対象を示す転送用目録を用意できる。楽曲スナップショットとプロジェクト全体の扱いを区別する。 |
 | [matchesMigrationHistoryMember](migrate.md#matchesmigrationhistorymember) | 取り出した履歴ファイルが記録どおりの原本か確かめたい | 宣言された識別情報と実際のバイト列との一致を判定できる。 |
 | [materializeOstfpHarmonyCandidate](archive.md#materializeostfpharmonycandidate) | 既存プロジェクトにコード候補を反映した別のOSTFPを作りたい | OSTFPとCore両方の同一性を照合し、対応する制作文書の参照とManifestのハッシュを更新したバイト列を受け取る。 |
+| [materializeOstfpMelodyCandidate](archive.md#materializeostfpmelodycandidate) | メロディー候補を既存プロジェクトのクリップに反映したい | 元のOSTFPとCoreを照合し、対応するミキサー経路と添付素材を保持した別のOSTFPを受け取る。 |
 | [migrateDraftOstfpToCandidate](migrate.md#migratedraftostfptocandidate) | 草案形式の譜面やパッケージを後続の候補形式へ移したい | 対応する範囲で候補形式の出力を得られる。パッケージでは変更対象外のメンバーのバイトを保持する。 |
 | [migrateOstfpToNativeDraft](migrate.md#migrateostfptonativedraft) | 5.4プロジェクトから草案形式のパッケージを作りたい | 対応する版へ移行したZIPを得て、後から移行元をたどれる。 |
 | [openProject](archive.md#openproject) | 利用者が選んだ.ostfまたは.ostfpを編集画面に開きたい | バイト列から版と形式を判別して、単体ならScore、パッケージなら内包Scoreと素材を参照できるハンドルを返す。 |
@@ -439,6 +441,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [materializeHarmonyCandidate](generation.md#materializeharmonycandidate) | コード候補を元のスコアと照合し、確認用のCoreを作りたい | 対象範囲・候補・元バイトを検証し、コード配列だけを拡張した別のCoreを受け取る。 |
 | [materializeMelodyCandidate](generation.md#materializemelodycandidate) | メロディーの候補を照合して確認用のCoreを作りたい | 元バイトと選択範囲・候補を照合し、対象クリップにだけノートを追加したCoreを受け取る。 |
 | [materializeOstfpHarmonyCandidate](archive.md#materializeostfpharmonycandidate) | 既存プロジェクトにコード候補を反映した別のOSTFPを作りたい | OSTFPとCore両方の同一性を照合し、対応する制作文書の参照とManifestのハッシュを更新したバイト列を受け取る。 |
+| [materializeOstfpMelodyCandidate](archive.md#materializeostfpmelodycandidate) | メロディー候補を既存プロジェクトのクリップに反映したい | 元のOSTFPとCoreを照合し、対応するミキサー経路と添付素材を保持した別のOSTFPを受け取る。 |
 | [planOstfpGenerationReissue](migrate.md#planostfpgenerationreissue) | 古い生成依頼やContextを移行先に結び直す準備をしたい | 依頼履歴と対応する資料を確認し、再発行の対象を選べる。 |
 | [projectOstfpMusicalSnapshot](generation.md#projectostfpmusicalsnapshot) | AIへ現在の制作状態から楽曲部分を渡したい | 譜面と有効な演奏表現・DSPなどに基づくスナップショットを得られる。プロジェクト全体の転送には全体用の目録を使う。 |
 | [readDraftAdoption](generation.md#readdraftadoption) | 生成候補の採用を、元の状態から追跡したい | 採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。 |
@@ -675,6 +678,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [materializeHarmonyCandidate](generation.md#materializeharmonycandidate) | コード候補を元のスコアと照合し、確認用のCoreを作りたい | 対象範囲・候補・元バイトを検証し、コード配列だけを拡張した別のCoreを受け取る。 |
 | [materializeMelodyCandidate](generation.md#materializemelodycandidate) | メロディーの候補を照合して確認用のCoreを作りたい | 元バイトと選択範囲・候補を照合し、対象クリップにだけノートを追加したCoreを受け取る。 |
 | [materializeOstfpHarmonyCandidate](archive.md#materializeostfpharmonycandidate) | 既存プロジェクトにコード候補を反映した別のOSTFPを作りたい | OSTFPとCore両方の同一性を照合し、対応する制作文書の参照とManifestのハッシュを更新したバイト列を受け取る。 |
+| [materializeOstfpMelodyCandidate](archive.md#materializeostfpmelodycandidate) | メロディー候補を既存プロジェクトのクリップに反映したい | 元のOSTFPとCoreを照合し、対応するミキサー経路と添付素材を保持した別のOSTFPを受け取る。 |
 | [migrateCoreToNativeDraft](migrate.md#migratecoretonativedraft) | 5.4の単体譜面を6.0草案の対応形式へ移したい | 移行後のCoreと元の5.4資料を識別して保管できる。 |
 | [migrateCoreWithSuppliedResources](migrate.md#migratecorewithsuppliedresources) | 旧版のスコアと手元の録音を一緒に移行したい | すべての素材をIDで照合し、相対URIを保ったスコアと照合した素材を受け取れる。 |
 | [migrateDraftCoreToCandidate](migrate.md#migratedraftcoretocandidate) | 草案形式の譜面やパッケージを後続の候補形式へ移したい | 対応する範囲で候補形式の出力を得られる。パッケージでは変更対象外のメンバーのバイトを保持する。 |

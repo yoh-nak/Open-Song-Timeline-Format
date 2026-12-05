@@ -90,6 +90,8 @@ This addition would reuse the Core note window and byte-preserving JSON editor. 
 
 The hand-authored output passed the Core Validator and both SDK note readers. The bounded melody API is now available in TypeScript/JavaScript and Python. It generates and revalidates the same note positions before returning a separate Core. [Core fixture](../examples/sdk/melody-clip.ostf)
 
+The SDK can apply a Melody candidate inside an existing OSTFP with mixer routing and an attachment. The archive and embedded Score are checked before editing. The example writes four notes to `lead-clip` and retains the `lead-mixer` route to `master`. [OSTFP example](../examples/sdk/melody-routing.ostfp)
+
 ## Roadmap and tests
 
 1. **A–D.** Inventory and propose module, wire and API boundaries. Verify Harmony selectors and preservation against actual package fixtures before advertising support. Small to medium.

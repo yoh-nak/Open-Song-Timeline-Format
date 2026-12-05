@@ -180,7 +180,7 @@ adopt_draft_render_replacement_candidate(storage: EfficientCheckpointStorage, na
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L81) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1360)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L81) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1364)
 
 ## AiConnectionManager
 
@@ -276,7 +276,7 @@ author_draft_generation_candidate(base: DraftGenerationArtifacts, limits: OstfpL
 
 **返回值** `DraftGenerationCandidate`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L600) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1230)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L600) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1234)
 
 ## author_draft_generation_outcome
 
@@ -298,7 +298,7 @@ author_draft_generation_outcome(base: DraftGenerationArtifacts, output: DraftGen
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L132) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1460)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L132) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1464)
 
 ## author_draft_generation_request
 
@@ -320,7 +320,7 @@ author_draft_generation_request(source: bytes | bytearray, limits: OstfpLimits, 
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L17) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1282)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L17) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1286)
 
 ## BaselineActiveGenerationContextDiagnostic
 
@@ -510,7 +510,7 @@ commit_generation_provider_candidate(storage: EfficientCheckpointStorage, storag
 
 **返回值** `GenerationProviderCandidateResult`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2598) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2657) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
 
 ## commit_generation_provider_job_state
 
@@ -532,7 +532,7 @@ commit_generation_provider_job_state(storage: EfficientCheckpointStorage, storag
 
 **返回值** `GenerationProviderJobStateResult`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2754) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L142)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2813) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L142)
 
 ## commit_generation_provider_submit
 
@@ -554,7 +554,7 @@ commit_generation_provider_submit(storage: EfficientCheckpointStorage, storage_k
 
 **返回值** `GenerationProviderSubmitResult`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2536) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L58)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2595) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L58)
 
 ## compare_candidate_frame_duration_limit
 
@@ -576,7 +576,7 @@ compare_candidate_frame_duration_limit(archive: bytes | bytearray, limits: Ostfp
 
 **返回值** `str`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1813) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L431)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1851) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L435)
 
 ## compare_candidate_source_duration_limit
 
@@ -598,7 +598,7 @@ compare_candidate_source_duration_limit(score: bytes | bytearray, offer: bytes |
 
 **返回值** `str`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1793) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L385)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1831) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L389)
 
 ## compare_draft_visit_duration_limit
 
@@ -620,7 +620,7 @@ compare_draft_visit_duration_limit(score: bytes | bytearray, offer: bytes | byte
 
 **返回值** `str`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1831) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L388)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1869) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L392)
 
 ## correlate_generation_candidate
 
@@ -642,7 +642,7 @@ correlate_generation_candidate(candidate: GenerationCandidateBinding, job: Gener
 
 **返回值** `GenerationCandidateCorrelation`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2239) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L51)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2298) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L51)
 
 ## correlate_generation_offer
 
@@ -664,7 +664,7 @@ correlate_generation_offer(discovery: GenerationCapabilities, submit: Generation
 
 **返回值** `GenerationOfferCorrelation`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1710) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L42)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1742) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L42)
 
 ## create_generation_exchange_ai_adapter
 
@@ -946,7 +946,7 @@ generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length
 
 **返回值** `MelodyCandidate`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L217) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L8)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L217) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L17)
 
 ## GenerationCancellationReply
 
@@ -974,7 +974,7 @@ GenerationCancellationReply
 
 **使用的** [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2153)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2212)
 
 ## GenerationCandidateBinding
 
@@ -1039,7 +1039,7 @@ GenerationCandidateCorrelation
 
 **使用的** [correlate_generation_candidate](generation.md#correlate_generation_candidate)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2233)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2292)
 
 ## GenerationCandidateDiagnostic
 
@@ -1069,7 +1069,7 @@ GenerationCandidateDiagnostic
 
 **使用的** [validate_generation_candidate](generation.md#validate_generation_candidate)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1362)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1394)
 
 ## GenerationCapabilities
 
@@ -1096,7 +1096,7 @@ GenerationCapabilities
 
 **使用的** [correlate_generation_offer](generation.md#correlate_generation_offer) · [inspect_generation_capabilities](generation.md#inspect_generation_capabilities)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1618)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1650)
 
 ## GenerationClientJob
 
@@ -1121,7 +1121,7 @@ GenerationClientJob
 
 **使用的** [inspect_generation_client_job](generation.md#inspect_generation_client_job)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2385)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2444)
 
 ## GenerationDiagnosticNotice
 
@@ -1150,7 +1150,7 @@ GenerationDiagnosticNotice
 
 **使用的** [inspect_generation_diagnostic](generation.md#inspect_generation_diagnostic)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2333)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2392)
 
 ## GenerationJobHistory
 
@@ -1177,7 +1177,7 @@ GenerationJobHistory
 
 **使用的** [inspect_generation_job_history](generation.md#inspect_generation_job_history)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2266)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2325)
 
 ## GenerationJobProgress
 
@@ -1202,7 +1202,7 @@ GenerationJobProgress
 | `total_units: int` | — |
 | `unit: str` | — |
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1415)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1447)
 
 ## GenerationJobSnapshot
 
@@ -1234,7 +1234,7 @@ GenerationJobSnapshot
 
 **使用的** [correlate_generation_candidate](generation.md#correlate_generation_candidate) · [inspect_generation_cancellation_reply](generation.md#inspect_generation_cancellation_reply) · [inspect_generation_client_job](generation.md#inspect_generation_client_job) · [inspect_generation_job_history](generation.md#inspect_generation_job_history) · [inspect_generation_job_state](generation.md#inspect_generation_job_state)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1423)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1455)
 
 ## GenerationJobUpdate
 
@@ -1260,7 +1260,7 @@ GenerationJobUpdate
 
 **使用的** [inspect_generation_job_state](generation.md#inspect_generation_job_state)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1443)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1475)
 
 ## GenerationOfferCorrelation
 
@@ -1288,7 +1288,7 @@ GenerationOfferCorrelation
 
 **使用的** [correlate_generation_offer](generation.md#correlate_generation_offer)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1633)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1665)
 
 ## GenerationProjectArtifactInspection
 
@@ -1341,7 +1341,7 @@ GenerationProviderCandidateResult
 
 **使用的** [commit_generation_provider_candidate](generation.md#commit_generation_provider_candidate)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2590)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2649)
 
 ## GenerationProviderCheckpoint
 
@@ -1366,7 +1366,7 @@ GenerationProviderCheckpoint
 
 **使用的** [restore_generation_provider_checkpoint](generation.md#restore_generation_provider_checkpoint)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2413)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2472)
 
 ## GenerationProviderJob
 
@@ -1393,7 +1393,7 @@ GenerationProviderJob
 
 **使用的** [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2405)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2464)
 
 ## GenerationProviderJobStateResult
 
@@ -1420,7 +1420,7 @@ GenerationProviderJobStateResult
 
 **使用的** [commit_generation_provider_job_state](generation.md#commit_generation_provider_job_state)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2747)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2806)
 
 ## GenerationProviderSubmitResult
 
@@ -1447,7 +1447,7 @@ GenerationProviderSubmitResult
 
 **使用的** [commit_generation_provider_submit](generation.md#commit_generation_provider_submit) · [respond_generation_provider_job](generation.md#respond_generation_provider_job)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2529)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2588)
 
 ## GenerationStatusReply
 
@@ -1475,7 +1475,7 @@ GenerationStatusReply
 
 **使用的** [inspect_generation_status_reply](generation.md#inspect_generation_status_reply)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2195)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2254)
 
 ## GenerationSubmission
 
@@ -1501,7 +1501,7 @@ GenerationSubmission
 
 **使用的** [inspect_generation_submission](generation.md#inspect_generation_submission)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1436)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1468)
 
 ## GenerationSubmissionDecision
 
@@ -1525,7 +1525,7 @@ GenerationSubmissionDecision
 | `job_id: str \| None` | — |
 | `code: str \| None` | — |
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1460)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1492)
 
 ## GenerationSubmissionLedger
 
@@ -1560,7 +1560,7 @@ GenerationSubmissionLedger
 
 **使用的** [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1475) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1498) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
 
 ## GenerationSubmitBinding
 
@@ -1616,7 +1616,7 @@ HarmonyCandidate
 | `provider: HarmonyProviderResult` | — |
 | `chords: tuple[HarmonyGeneratedChord, ...]` | — |
 
-**使用的** [generate_harmony](generation.md#generate_harmony) · [materialize_harmony_candidate](generation.md#materialize_harmony_candidate)
+**使用的** [generate_harmony](generation.md#generate_harmony) · [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) · [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate)
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L69)
 
@@ -1790,7 +1790,7 @@ initialize_draft_adoption(storage: EfficientCheckpointStorage, namespace: str, p
 
 **调用方式** `initialize_draft_adoption(storage, namespace, project, limits, max_bytes)`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L59) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1228)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L59) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1232)
 
 ## inspect_candidate_generation_input
 
@@ -1878,7 +1878,7 @@ inspect_generation_cancellation_reply(cancel_request: bytes | bytearray, reply: 
 
 **返回值** `GenerationCancellationReply`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2161) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L129)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2220) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L129)
 
 ## inspect_generation_candidate_binding
 
@@ -1900,7 +1900,7 @@ inspect_generation_candidate_binding(message: bytes | bytearray, max_message_byt
 
 **返回值** `GenerationCandidateBinding`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1306) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L46)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1338) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L46)
 
 ## inspect_generation_capabilities
 
@@ -1922,7 +1922,7 @@ inspect_generation_capabilities(request: bytes | bytearray, reply: bytes | bytea
 
 **返回值** `GenerationCapabilities`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1675) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L41)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1707) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L41)
 
 ## inspect_generation_client_job
 
@@ -1944,7 +1944,7 @@ inspect_generation_client_job(submit: GenerationSubmitBinding, snapshots: tuple[
 
 **返回值** `GenerationClientJob`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2390) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L54)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2449) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L54)
 
 ## inspect_generation_diagnostic
 
@@ -1966,7 +1966,7 @@ inspect_generation_diagnostic(message: bytes | bytearray, max_message_bytes: int
 
 **返回值** `GenerationDiagnosticNotice`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2342) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2401) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
 
 ## inspect_generation_job_history
 
@@ -1988,7 +1988,7 @@ inspect_generation_job_history(submit: GenerationSubmitBinding, snapshots: tuple
 
 **返回值** `GenerationJobHistory`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2273) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L140)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2332) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L140)
 
 ## inspect_generation_job_state
 
@@ -2010,7 +2010,7 @@ inspect_generation_job_state(message: bytes | bytearray, max_message_bytes: int,
 
 **返回值** `GenerationJobUpdate`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2102) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L52)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2161) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L52)
 
 ## inspect_generation_project_artifact
 
@@ -2054,7 +2054,7 @@ inspect_generation_status_reply(status_request: bytes | bytearray, reply: bytes 
 
 **返回值** `GenerationStatusReply`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2212) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L116)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2262) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L116)
 
 ## inspect_generation_submission
 
@@ -2076,7 +2076,7 @@ inspect_generation_submission(message: bytes | bytearray, max_message_bytes: int
 
 **返回值** `GenerationSubmission`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2069) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L35)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2128) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L35)
 
 ## inspect_generation_submit_binding
 
@@ -2142,7 +2142,7 @@ materialize_melody_candidate(source: bytes, request: MelodyGenerationRequest, ca
 
 **返回值** `MelodyCoreOutput`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L225) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L9)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L225) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L24)
 
 ## MelodyCandidate
 
@@ -2167,7 +2167,7 @@ MelodyCandidate
 | `provider: MelodyProviderResult` | — |
 | `notes: tuple[MelodyGeneratedNote, ...]` | — |
 
-**使用的** [generate_melody](generation.md#generate_melody) · [materialize_melody_candidate](generation.md#materialize_melody_candidate)
+**使用的** [generate_melody](generation.md#generate_melody) · [materialize_melody_candidate](generation.md#materialize_melody_candidate) · [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate)
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L67)
 
@@ -2279,7 +2279,7 @@ MelodyGenerationRequest
 | `velocity: int \| None` | — |
 | `protected_ranges: tuple[tuple[int, int], ...]` | — |
 
-**使用的** [generate_melody](generation.md#generate_melody) · [materialize_melody_candidate](generation.md#materialize_melody_candidate)
+**使用的** [generate_melody](generation.md#generate_melody) · [materialize_melody_candidate](generation.md#materialize_melody_candidate) · [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate)
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L20)
 
@@ -2371,7 +2371,7 @@ project_ostfp_musical_snapshot(source: bytes | bytearray, limits: OstfpLimits) -
 
 **返回值** `MusicalSnapshotProjection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_musical_snapshot.py#L30) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3714)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_musical_snapshot.py#L30) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L4103)
 
 ## read_draft_adoption
 
@@ -2413,7 +2413,7 @@ read_generation_provider_submission(storage: EfficientCheckpointStorage, storage
 
 **返回值** `ByteSequence | None`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2802) · [操作约定](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L79)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2861) · [操作约定](../../API_REFERENCE.md#bind-an-ai-connection-to-generation-exchange) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L79)
 
 ## respond_generation_provider_job
 
@@ -2435,7 +2435,7 @@ respond_generation_provider_job(storage: EfficientCheckpointStorage, storage_key
 
 **返回值** `GenerationProviderSubmitResult`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2664) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L63)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2723) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L63)
 
 ## restore_generation_provider_checkpoint
 
@@ -2457,7 +2457,7 @@ restore_generation_provider_checkpoint(service_namespace: str, source: bytes | b
 
 **返回值** `GenerationProviderCheckpoint`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2424) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L150)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2483) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L150)
 
 ## save_generation_provider_checkpoint
 
@@ -2479,7 +2479,7 @@ save_generation_provider_checkpoint(storage: EfficientCheckpointStorage, storage
 
 **返回值** `EfficientCheckpointWrite`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2472) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L154)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2531) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L154)
 
 ## validate_baseline_active_generation_context
 
@@ -2501,7 +2501,7 @@ validate_baseline_active_generation_context(source: bytes | bytearray, limits: O
 
 **返回值** `BaselineActiveGenerationContextValidation`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L493) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L931)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L493) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L935)
 
 ## validate_generation_candidate
 
@@ -2523,7 +2523,7 @@ validate_generation_candidate(binding: GenerationCandidateBinding) -> tuple[Gene
 
 **返回值** `tuple[GenerationCandidateDiagnostic, ...]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1372) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L50)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1404) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_generation_exchange.py#L50)
 
 ## verify_draft_candidate_render_replacement
 
@@ -2589,7 +2589,7 @@ verify_draft_generation_outcome(base: DraftGenerationArtifacts, output: DraftGen
 
 **返回值** `DraftGenerationOutcomeVerification`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L168) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1492)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L168) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1496)
 
 ## verify_draft_generation_package_scope
 
@@ -2611,7 +2611,7 @@ verify_draft_generation_package_scope(base: DraftGenerationArtifacts, output: Dr
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L268) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1515)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L268) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1519)
 
 ## verify_draft_generation_request
 
@@ -2633,7 +2633,7 @@ verify_draft_generation_request(source: bytes | bytearray, limits: OstfpLimits, 
 
 **返回值** `DraftGenerationRequestVerification`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L104) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1217)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L104) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1221)
 
 ## verify_draft_render_replacement_package_scope
 

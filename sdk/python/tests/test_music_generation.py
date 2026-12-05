@@ -11,7 +11,8 @@ sys.path.insert(0, str(Path(installed).resolve() if installed else Path(__file__
 from ostf_sdk import (ArtifactIdentity, HarmonyGenerationRequest, HarmonyProviderResult, MelodyGenerationRequest,
                       MelodyProviderResult, OstfpLimits, SdkError, describe_capabilities, generate_harmony,
                       generate_melody, inspect_implementation_profile, materialize_harmony_candidate,
-                      materialize_melody_candidate, materialize_ostfp_harmony_candidate, open_project,
+                      materialize_melody_candidate, materialize_ostfp_harmony_candidate,
+                      materialize_ostfp_melody_candidate, open_project,
                       package_score, read_core_note_window)
 
 
@@ -235,6 +236,45 @@ class MelodyGenerationTests(unittest.TestCase):
         values = MELODY["request"]
         self.request = MelodyGenerationRequest(values["id"], values["trackId"], values["clipId"], values["startTick"],
                                                values["rootPitch"])
+
+    def test_apply_melody_in_ostfp_preserves_mixer_and_bound_attachment(self):
+        archive = (ROOT / MELODY["project"]).read_bytes()
+        reviewed = (ROOT / MELODY["companionReviewProject"]).read_bytes()
+        limits = OstfpLimits(max_archive_bytes=CAP, max_expanded_bytes=CAP, max_members=8)
+        project = open_project(archive, limits)
+        reviewed_project = open_project(reviewed, limits)
+        identity = project.original.identify()
+        score = project.score.original.copy_bytes()
+        candidate = generate_melody(score, self.request, CAP)
+        output = materialize_ostfp_melody_candidate(archive, identity, limits, self.request, candidate)
+        expected = MELODY["materializedProject"]
+        self.assertEqual(output.identify(), ArtifactIdentity(expected["sha256"], expected["byteLength"]))
+        reopened = open_project(output.copy_bytes(), limits)
+        standalone = materialize_melody_candidate(score, self.request, candidate, CAP).output.copy_bytes()
+        self.assertEqual(reopened.score.original.copy_bytes(), standalone)
+        self.assertEqual(reopened.member_paths, project.member_paths)
+        self.assertEqual(reopened.read_member("settings.txt").copy_bytes(),
+                         project.read_member("settings.txt").copy_bytes())
+        score_sha = reopened.score.original.identify().sha256
+        mix = json.loads(project.read_member("production.json").copy_bytes())
+        self.assertEqual(mix["channels"][0]["trackId"], self.request.track_id)
+        mix["score"]["sha256"] = score_sha
+        self.assertEqual(json.loads(reopened.read_member("production.json").copy_bytes()), mix)
+        manifest = json.loads(project.read_member("manifest.json").copy_bytes())
+        manifest["score"]["sha256"] = score_sha
+        manifest["documents"][0]["sha256"] = reopened.read_member("production.json").identify().sha256
+        self.assertEqual(json.loads(reopened.read_member("manifest.json").copy_bytes()), manifest)
+        stale = generate_melody(score + b" ", self.request, CAP)
+        for source, pin, proposal, code in (
+            (reviewed, identity, candidate, "SDK.STALE_ARTIFACT"),
+            (archive, identity, stale, "SDK.STALE_ARTIFACT"),
+            (reviewed, reviewed_project.original.identify(), candidate, "SDK.UNSUPPORTED_FORMAT"),
+        ):
+            with self.assertRaises(SdkError) as error:
+                materialize_ostfp_melody_candidate(source, pin, limits, self.request, proposal)
+            self.assertEqual(error.exception.diagnostic.code, code)
+        self.assertEqual(archive, (ROOT / MELODY["project"]).read_bytes())
+        self.assertEqual(reviewed, (ROOT / MELODY["companionReviewProject"]).read_bytes())
 
     def test_offline_melody_preserves_all_bytes_outside_the_notes(self):
         profile = inspect_implementation_profile(describe_capabilities(), CAP)

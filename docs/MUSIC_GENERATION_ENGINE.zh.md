@@ -84,6 +84,8 @@ API 提案。用 `GenerationProvider.describeCapabilities()` 或 `describe_capab
 
 手工编写的输出已通过 Core Validator 和两个 SDK 的音符读取。有限范围内的旋律 API 已在 TypeScript/JavaScript 和 Python 实现。它生成并再次验证相同的音符位置，再返回独立 Core。 [Core 示例](../examples/sdk/melody-clip.ostf)
 
+SDK 可以在带混音路由和附件的现有 OSTFP 中应用候选。编辑前核对档案和内嵌 Score。示例向 `lead-clip` 添加四个音符，并保留 `lead-mixer` 到 `master` 的路由。 [OSTFP 示例](../examples/sdk/melody-routing.ostfp)
+
 ## 概览展示建议
 
 在 Generation 中把离线引擎和外部 AI 指向同一候选流程。采纳的和弦写入 Core，Analysis 提供可选观察，Portable DSP 在预览与渲染中处理音频。SDK 的能力通过实际验证后再标为可用。

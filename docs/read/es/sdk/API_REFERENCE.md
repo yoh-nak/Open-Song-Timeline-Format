@@ -95,6 +95,8 @@ Pasa a `generateMelody` o `generate_melody` los bytes Core 6.0, los ID de la pis
 
 [JavaScript](../../../../examples/sdk/offline-melody.mjs) · [Python](../../../../examples/sdk/offline-melody.py) · [Coordenadas del clip y del Core](../../../../docs/MUSIC_GENERATION_ENGINE.es.md#first-melody-generator)
 
+Abre `melody-routing.ostfp` y genera un candidato a partir del Core. Pasa la identidad del archivo, los límites, la solicitud y el candidato a `materializeOstfpMelodyCandidate` o `materialize_ostfp_melody_candidate`. El SDK verifica ambas identidades, actualiza la referencia al Score de la sesión de mezcla y los hashes del Manifest, y conserva el adjunto byte por byte. Expression, DSP, Audio Model y el estado de complementos requieren una revisión aparte. Ejecuta los ejemplos con `--existing-project`. [Ejemplo OSTFP](../../../../examples/sdk/melody-routing.ostfp)
+
 <a id="share-an-external-ostf-session"></a>
 ## Compartir una sesión OSTF externa
 

@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 既存OSTFPにメロディーを反映する
+
+developの66a97869から、TypeScript／JavaScriptとPythonで、選択クリップのメロディー候補をミキサー経路と添付ファイルのあるOSTFPへ反映できるようにした。両SDKの出力は3,931バイトで完全一致し、ValidatorのOSTFP 2.0モードは診断0件。対象クリップ以外のスコアを保持し、ProductionとManifestの参照を更新して、添付テキストとミキサー経路を保った。古いOSTFP、古い元スコア、Audio Modelのあるプロジェクトを拒否することも確認した。Windowsの全SDK試験はJavaScript 104件、Python 91件が通過した。 [API・実行例・OSTFPサンプル](read/ja/sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)
+
+実装はミキサー経路だけのProductionに対応する。Expression、DSP、制作音声、プラグイン状態の再評価と外部AIへの接続は未検証。次は独立Portable DSPのPCM16 WAVに、先読み遅延を補正した出力を加える。正式リリースは保留。
+
 ## 独立したPythonアプリから先読みリミッターを使う
 
 developの310b18e6から、インストール済みのCライブラリをPython標準のctypesで呼ぶ先読みの実行例を加えた。Windowsの対象試験7件はすべて通過。実行例では遅延・排出とも2フレームで、C++の出力と一致した。旧DLLでは従来のゼロ先読みを使用でき、先読みのシンボルがなければその理由を明示する。既存コンプレッサーは4件通過し、コンプレッサー以前のDLLを使う任意試験は未実施。 [4言語の説明とPythonの実行例](read/ja/sdk/portable-dsp/README.md#python-limiter-lookahead)

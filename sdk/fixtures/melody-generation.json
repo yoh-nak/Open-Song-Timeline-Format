@@ -1,5 +1,8 @@
 {
   "score": "examples/sdk/melody-clip.ostf",
+  "project": "examples/sdk/melody-routing.ostfp",
+  "companionReviewProject": "sdk/fixtures/melody-companion-review.ostfp",
+  "materializedProject": {"byteLength": 3931, "sha256": "b6a06ff691c5e91f9a85315f02fd625090b4ef9454d9d4bd460abc47bcb73089"},
   "request": {"id": "motif", "trackId": "lead", "clipId": "lead-clip", "startTick": 3840, "rootPitch": 60},
   "clipStarts": [480, 1440, 2400, 3360],
   "sourceStarts": [3840, 4800, 5760, 6720],

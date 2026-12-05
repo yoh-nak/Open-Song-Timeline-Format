@@ -31,7 +31,6 @@ The pitch notes. `pitch`The percussion slot. `sound_slot_id` I will read.[area s
 
 | API | When to use | What you get |
 |---|---|---|
-| [generate_harmony](generation.md#generate_harmony) | Propose a progression for four empty bars offline | Get four chord proposals in an explicit major key. An injected provider uses the same Core representation. |
 | [read_core_phoneme_window](score.md#read_core_phoneme_window) | Show where a singer starts a consonant before the note. | Get each written phoneme with its complete score interval, clip offset and lyric unit. |
 | [read_core_lyric_window](score.md#read_core_lyric_window) | Display the selected track’s lyrics alongside its notes in a vocal editor. | Find overlapping notes and follow the original IDs to see which notes share a syllable. |
 | [read_core_note_window](score.md#read_core_note_window) | Find saved notes sounding in a piano-roll selection. | Read each overlapping note's track, clip, pitch or drum slot and original start and end ticks, including notes that began before the selection. |
@@ -46,6 +45,7 @@ The pitch notes. `pitch`The percussion slot. `sound_slot_id` I will read.[area s
 | [open_project](archive.md#open_project) | Open a score or project while retaining its original bytes. | Detect format and version from the bytes. Access the standalone score or use a package handle to reach its score and assets. |
 | [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot) | Send musical state from the current production to an AI system. | Get a snapshot based on the score, active expression and DSP. Use the full-project inventory for a complete project transfer. |
 | [verify_draft_generation_note_scope](generation.md#verify_draft_generation_note_scope) | Check whether an arrangement candidate changed only the permitted passage. | Inspect note ranges or package differences to decide whether to accept the candidate. |
+| [generate_harmony](generation.md#generate_harmony) | Propose a progression for four empty bars offline | Get four chord proposals in an explicit major key. An injected provider uses the same Core representation. |
 
 <a id="分野別の全項目--all-entries-by-topic"></a>
 ### All entries by topic
@@ -55,11 +55,11 @@ The pitch notes. `pitch`The percussion slot. `sound_slot_id` I will read.[area s
 | [Discover tools and propose edits](tools.md) | 41 |
 | [Exchange changes and persist transactions](exchange.md) | 54 |
 | [Inspect and resume sessions](sessions.md) | 15 |
-| [Track generation inputs, candidates and adoption](generation.md) | 86 |
+| [Track generation inputs, candidates and adoption](generation.md) | 104 |
 | [Interpret expression and process audio](audio.md) | 5 |
 | [Check capabilities and reproducibility](evidence.md) | 22 |
 | [Read Lite and convert formats](migrate.md) | 93 |
-| [Open packages and resolve resources](archive.md) | 123 |
+| [Open packages and resolve resources](archive.md) | 138 |
 | [Read scores, notes, timing and history](score.md) | 52 |
 | [Retain bytes and inspect diagnostics](bytes.md) | 6 |
 
@@ -157,6 +157,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) | Check a chord candidate against the base Score and prepare a Core for review | Verify scope, candidate and source bytes to obtain a Core with only its chord array extended. |
 | [materialize_melody_candidate](generation.md#materialize_melody_candidate) | I want to verify a melody proposal and prepare a Core for review | Verify the source bytes, selected scope and candidate, then receive a Core with notes inserted only in the target clip. |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | I want to apply a chord candidate to a copy of an existing OSTFP | Check both OSTFP and Core identities and return bytes with updated production references and Manifest hashes. |
+| [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate) | Apply a Melody candidate to a clip in an existing project | Check the original OSTFP and Core identities and receive a new OSTFP that preserves supported mixer routing and attachments. |
 | [MelodyCandidate](generation.md#melodycandidate) | I want to view the timing and pitch of a melody before applying it | Review proposed notes with clip-local ticks and MIDI pitch. |
 | [MelodyCoreOutput](generation.md#melodycoreoutput) | I want to access the generated result and the original Core | Receive the input, updated Core, inspection and verified candidate. |
 | [MelodyGeneratedNote](generation.md#melodygeneratednote) | I want to view the timing and pitch of a melody before applying it | Review proposed notes with clip-local ticks and MIDI pitch. |
@@ -286,6 +287,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [DraftAudioRenderProvenanceHop](migrate.md#draftaudiorenderprovenancehop) | Trace an audio render through several migrations. | Follow provenance within the supplied search bound and inspect the verified steps and diagnostics. |
 | [DraftAudioRenderProvenanceInspection](migrate.md#draftaudiorenderprovenanceinspection) | Trace an audio render through several migrations. | Follow provenance within the supplied search bound and inspect the verified steps and diagnostics. |
 | [DraftAudioRenderProvenanceLimits](migrate.md#draftaudiorenderprovenancelimits) | Trace an audio render through several migrations. | Follow provenance within the supplied search bound and inspect the verified steps and diagnostics. |
+| [DraftBoundTrackFreeze](archive.md#draftboundtrackfreeze) | Check whether a saved freeze matches its playback interval | Compare Manifest references, embedded PCM frame counts and tempo-derived frame counts, and report mismatches. |
 | [DraftHistoryProjectInspection](migrate.md#drafthistoryprojectinspection) | Inspect a 5.4 package saved in project history. | Read the historical ZIP with a separate size bound. |
 | [DraftHistorySnapshotInspection](migrate.md#drafthistorysnapshotinspection) | Reopen a draft project from immediately before an edit. | Select and inspect the desired snapshot. |
 | [DraftOstfpBaselineCompanionBlocker](migrate.md#draftostfpbaselinecompanionblocker) | Check which sidecar documents can be projected to 5.4. | Identify documents that block projection and the reasons. |
@@ -296,6 +298,10 @@ You can find in the documents and interoperability contracts that the API deals 
 | [DraftOstfpScaleHost](tools.md#draftostfpscalehost) | Integrate scale edits on a selection with host commit and Undo. | Retain the selection revision and project state to distinguish a proposal from a saved edit. |
 | [DraftOstfpScaleSelection](tools.md#draftostfpscaleselection) | Integrate scale edits on a selection with host commit and Undo. | Retain the selection revision and project state to distinguish a proposal from a saved edit. |
 | [DraftOstfpScaleSnapshot](tools.md#draftostfpscalesnapshot) | Integrate scale edits on a selection with host commit and Undo. | Retain the selection revision and project state to distinguish a proposal from a saved edit. |
+| [DraftOstfpTrackFreezeInspection](archive.md#draftostfptrackfreezeinspection) | Check whether a saved freeze matches its playback interval | Compare Manifest references, embedded PCM frame counts and tempo-derived frame counts, and report mismatches. |
+| [DraftTrackFreezeStaging](archive.md#drafttrackfreezestaging) | Save a verified render as freeze audio | Keep the original assets and get an OSTFP candidate with the audio, Manifest references and Production record. |
+| [DraftTrackUnfreezeAllStaging](archive.md#drafttrackunfreezeallstaging) | Unfreeze every track in the project at once | Check all original inputs and get an unfreeze candidate and track list with renders and mixer settings preserved. |
+| [DraftTrackUnfreezeStaging](archive.md#drafttrackunfreezestaging) | Unfreeze a track while keeping the current mixer settings | Get an OSTFP save candidate with one freeze record removed and renders and other freezes preserved. |
 | [evaluate_draft_ostfp_time_map](score.md#evaluate_draft_ostfp_time_map) | Convert a position in a draft score or project to another clock. | Evaluate the stored time map. Select the entry point for a standalone score or a package. |
 | [extract_draft_ostfp_baseline_blocked_companions](migrate.md#extract_draft_ostfp_baseline_blocked_companions) | Retain sidecar documents that a 5.4 projection cannot represent. | Extract those members along with the identity of the original ZIP. |
 | [extract_ostfp_interchange_original](archive.md#extract_ostfp_interchange_original) | Recover the original external file retained during import. | Get the bytes and identity of the selected source in its original media format. |
@@ -310,6 +316,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [inspect_draft_history_project](migrate.md#inspect_draft_history_project) | Inspect a 5.4 package saved in project history. | Read the historical ZIP with a separate size bound. |
 | [inspect_draft_history_snapshot](migrate.md#inspect_draft_history_snapshot) | Reopen a draft project from immediately before an edit. | Select and inspect the desired snapshot. |
 | [inspect_draft_ostfp_baseline_companions](migrate.md#inspect_draft_ostfp_baseline_companions) | Check which sidecar documents can be projected to 5.4. | Identify documents that block projection and the reasons. |
+| [inspect_draft_ostfp_track_freezes](archive.md#inspect_draft_ostfp_track_freezes) | Check whether a saved freeze matches its playback interval | Compare Manifest references, embedded PCM frame counts and tempo-derived frame counts, and report mismatches. |
 | [inspect_edition_ostfp](archive.md#inspect_edition_ostfp) | Open a released 6.0 project with its associated documents. | Access the project after checking Manifest 2.0.0 and its bindings to supported documents. |
 | [inspect_migrated_generation_lineage](migrate.md#inspect_migrated_generation_lineage) | Find the previous request and candidate behind a generation Context. | Link the selected past candidate to the evidence for the new Context. |
 | [inspect_native_ostfp_candidate](archive.md#inspect_native_ostfp_candidate) | Open a project written in a specific candidate or early draft version. | Inspect supported content and access the original package and embedded documents. |
@@ -326,6 +333,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [make_musical_snapshot_inventory](exchange.md#make_musical_snapshot_inventory) | Share the contents of a musical snapshot for generation or collaboration. | Build a transfer inventory for the selected scope. Musical snapshots and whole projects have distinct scopes. |
 | [matches_migration_history_member](migrate.md#matches_migration_history_member) | Verify that a history file is the recorded original. | Compare the declared identity with the actual bytes. |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | I want to apply a chord candidate to a copy of an existing OSTFP | Check both OSTFP and Core identities and return bytes with updated production references and Manifest hashes. |
+| [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate) | Apply a Melody candidate to a clip in an existing project | Check the original OSTFP and Core identities and receive a new OSTFP that preserves supported mixer routing and attachments. |
 | [migrate_draft_ostfp_to_candidate](migrate.md#migrate_draft_ostfp_to_candidate) | Migrate a draft score or package to the subsequent candidate format. | Get candidate-format output for the supported subset. Unchanged package members retain their original bytes. |
 | [migrate_ostfp_to_native_draft](migrate.md#migrate_ostfp_to_native_draft) | Create a draft-format package from a 5.4 project. | Get a migrated ZIP for a supported version and trace it back to its source. |
 | [MigratedGenerationContext](migrate.md#migratedgenerationcontext) | Use a migrated song as input to another generation request. | Create a new Context checked against the earlier snapshot. |
@@ -404,6 +412,10 @@ You can find in the documents and interoperability contracts that the API deals 
 | [RestoredDraftMigrationSource](migrate.md#restoreddraftmigrationsource) | Recover the original 5.4 project from a migration result. | Extract the source retained during migration to restore the original file. |
 | [ScoreProjection](migrate.md#scoreprojection) | Send only a project's score to another app. | Extract the current score and retain the original OSTFP separately. |
 | [set_draft_score_subtitle_and_reissue_evidence](archive.md#set_draft_score_subtitle_and_reissue_evidence) | Change a draft score title or subtitle and keep dependent documents consistent. | Apply supported metadata edits and reissue evidence. Edit options govern associated renders. |
+| [stage_draft_track_freeze](archive.md#stage_draft_track_freeze) | Save a verified render as freeze audio | Keep the original assets and get an OSTFP candidate with the audio, Manifest references and Production record. |
+| [stage_draft_track_rerender](archive.md#stage_draft_track_rerender) | Switch a frozen track to a new render | Get an OSTFP save candidate with a replacement freeze for the selected track, keeping the old WAV and other tracks. |
+| [stage_draft_track_unfreeze](archive.md#stage_draft_track_unfreeze) | Unfreeze a track while keeping the current mixer settings | Get an OSTFP save candidate with one freeze record removed and renders and other freezes preserved. |
+| [stage_draft_track_unfreeze_all](archive.md#stage_draft_track_unfreeze_all) | Unfreeze every track in the project at once | Check all original inputs and get an unfreeze candidate and track list with renders and mixer settings preserved. |
 | [transfer_reviewed_production_host_extension](archive.md#transfer_reviewed_production_host_extension) | Apply reviewed host-extension settings to a project. | Get a package with the extension payload updated. The host interprets it and decides compatibility. |
 | [UnboundOstfpResource](archive.md#unboundostfpresource) | Locate the package asset referenced by a document resource ID. | Follow bindings by document, resource type and ID to find unresolved resources. |
 | [validate_baseline_active_generation_context](generation.md#validate_baseline_active_generation_context) | Check that a saved generation Context still matches the song. | Read the active Context check and the locations of any problems. |
@@ -453,12 +465,21 @@ You can find in the documents and interoperability contracts that the API deals 
 | [DraftAudioRenderProvenanceHop](migrate.md#draftaudiorenderprovenancehop) | Trace an audio render through several migrations. | Follow provenance within the supplied search bound and inspect the verified steps and diagnostics. |
 | [DraftAudioRenderProvenanceInspection](migrate.md#draftaudiorenderprovenanceinspection) | Trace an audio render through several migrations. | Follow provenance within the supplied search bound and inspect the verified steps and diagnostics. |
 | [DraftAudioRenderProvenanceLimits](migrate.md#draftaudiorenderprovenancelimits) | Trace an audio render through several migrations. | Follow provenance within the supplied search bound and inspect the verified steps and diagnostics. |
+| [DraftBoundTrackFreeze](archive.md#draftboundtrackfreeze) | Check whether a saved freeze matches its playback interval | Compare Manifest references, embedded PCM frame counts and tempo-derived frame counts, and report mismatches. |
 | [DraftCandidateRenderDependencies](generation.md#draftcandidaterenderdependencies) | Check which assets and documents a candidate render depends on. | List the referenced dependencies to select inputs for verification. |
 | [DraftCandidateRenderReplacementVerification](generation.md#draftcandidaterenderreplacementverification) | Review the impact of a proposed render replacement. | Compare supported dependencies and package differences, including the saved audio under inspection. |
 | [DraftDspFallbackReplacement](audio.md#draftdspfallbackreplacement) | Preview replacing a stale DSP fallback render. | Compare the existing fallback with its proposed replacement before deciding on adoption. |
+| [DraftOstfpTrackFreezeInspection](archive.md#draftostfptrackfreezeinspection) | Check whether a saved freeze matches its playback interval | Compare Manifest references, embedded PCM frame counts and tempo-derived frame counts, and report mismatches. |
+| [DraftTrackFreezeInspection](archive.md#drafttrackfreezeinspection) | Show saved freeze status in a DAW and check broken references | Read the frozen track, asset ID, end tick and issues with stale Score or asset declarations. |
+| [DraftTrackFreezeRecordInspection](archive.md#drafttrackfreezerecordinspection) | Show saved freeze status in a DAW and check broken references | Read the frozen track, asset ID, end tick and issues with stale Score or asset declarations. |
+| [DraftTrackFreezeStaging](archive.md#drafttrackfreezestaging) | Save a verified render as freeze audio | Keep the original assets and get an OSTFP candidate with the audio, Manifest references and Production record. |
+| [DraftTrackUnfreezeAllStaging](archive.md#drafttrackunfreezeallstaging) | Unfreeze every track in the project at once | Check all original inputs and get an unfreeze candidate and track list with renders and mixer settings preserved. |
+| [DraftTrackUnfreezeStaging](archive.md#drafttrackunfreezestaging) | Unfreeze a track while keeping the current mixer settings | Get an OSTFP save candidate with one freeze record removed and renders and other freezes preserved. |
 | [inspect_candidate_audio_comp_selection](archive.md#inspect_candidate_audio_comp_selection) | Identify renders affected by choosing another vocal take. | Find the saved comp ID and the render references to review. |
 | [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance) | Trace an audio render through several migrations. | Follow provenance within the supplied search bound and inspect the verified steps and diagnostics. |
 | [inspect_draft_candidate_render_dependencies](generation.md#inspect_draft_candidate_render_dependencies) | Check which assets and documents a candidate render depends on. | List the referenced dependencies to select inputs for verification. |
+| [inspect_draft_ostfp_track_freezes](archive.md#inspect_draft_ostfp_track_freezes) | Check whether a saved freeze matches its playback interval | Compare Manifest references, embedded PCM frame counts and tempo-derived frame counts, and report mismatches. |
+| [inspect_draft_track_freezes](archive.md#inspect_draft_track_freezes) | Show saved freeze status in a DAW and check broken references | Read the frozen track, asset ID, end tick and issues with stale Score or asset declarations. |
 | [inspect_ostfp_audio_comp_selection](archive.md#inspect_ostfp_audio_comp_selection) | Identify renders affected by choosing another vocal take. | Find the saved comp ID and the render references to review. |
 | [inspect_ostfp_production_host_extension](archive.md#inspect_ostfp_production_host_extension) | Pass production host-extension data to a compatible adapter. | Identify the extension payload and its document. The adapter interprets its internal format. |
 | [OstfpAudioCropCheck](archive.md#ostfpaudiocropcheck) | Check the trim, gain and fades of a comped take. | Compare candidate and output regions using their IDs, status and expected frame ranges. |
@@ -497,6 +518,10 @@ You can find in the documents and interoperability contracts that the API deals 
 | [OstfpStoredRenderersInspection](archive.md#ostfpstoredrenderersinspection) | Locate fallback audio when a plug-in is unavailable. | Find the asset's declared device or region and its availability. |
 | [remove_candidate_production_host_extension](archive.md#remove_candidate_production_host_extension) | Remove one specified host extension from a project. | Get the package with the uniquely identified extension removed. |
 | [replace_candidate_production_host_extension](archive.md#replace_candidate_production_host_extension) | Apply reviewed host-extension settings to a project. | Get a package with the extension payload updated. The host interprets it and decides compatibility. |
+| [stage_draft_track_freeze](archive.md#stage_draft_track_freeze) | Save a verified render as freeze audio | Keep the original assets and get an OSTFP candidate with the audio, Manifest references and Production record. |
+| [stage_draft_track_rerender](archive.md#stage_draft_track_rerender) | Switch a frozen track to a new render | Get an OSTFP save candidate with a replacement freeze for the selected track, keeping the old WAV and other tracks. |
+| [stage_draft_track_unfreeze](archive.md#stage_draft_track_unfreeze) | Unfreeze a track while keeping the current mixer settings | Get an OSTFP save candidate with one freeze record removed and renders and other freezes preserved. |
+| [stage_draft_track_unfreeze_all](archive.md#stage_draft_track_unfreeze_all) | Unfreeze every track in the project at once | Check all original inputs and get an unfreeze candidate and track list with renders and mixer settings preserved. |
 | [transfer_reviewed_production_host_extension](archive.md#transfer_reviewed_production_host_extension) | Apply reviewed host-extension settings to a project. | Get a package with the extension payload updated. The host interprets it and decides compatibility. |
 | [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections) | Reproduce and verify a render projection to 5.4. | Rerun the projection and compare documents and references for a selected render or the whole inspection. |
 | [validate_candidate_audio_model](archive.md#validate_candidate_audio_model) | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. |
@@ -709,6 +734,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) | Check a chord candidate against the base Score and prepare a Core for review | Verify scope, candidate and source bytes to obtain a Core with only its chord array extended. |
 | [materialize_melody_candidate](generation.md#materialize_melody_candidate) | I want to verify a melody proposal and prepare a Core for review | Verify the source bytes, selected scope and candidate, then receive a Core with notes inserted only in the target clip. |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | I want to apply a chord candidate to a copy of an existing OSTFP | Check both OSTFP and Core identities and return bytes with updated production references and Manifest hashes. |
+| [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate) | Apply a Melody candidate to a clip in an existing project | Check the original OSTFP and Core identities and receive a new OSTFP that preserves supported mixer routing and attachments. |
 | [MelodyCandidate](generation.md#melodycandidate) | I want to view the timing and pitch of a melody before applying it | Review proposed notes with clip-local ticks and MIDI pitch. |
 | [MelodyCoreOutput](generation.md#melodycoreoutput) | I want to access the generated result and the original Core | Receive the input, updated Core, inspection and verified candidate. |
 | [MelodyGeneratedNote](generation.md#melodygeneratednote) | I want to view the timing and pitch of a melody before applying it | Review proposed notes with clip-local ticks and MIDI pitch. |
@@ -933,6 +959,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [DraftAudioRenderProvenanceHop](migrate.md#draftaudiorenderprovenancehop) | Trace an audio render through several migrations. | Follow provenance within the supplied search bound and inspect the verified steps and diagnostics. |
 | [DraftAudioRenderProvenanceInspection](migrate.md#draftaudiorenderprovenanceinspection) | Trace an audio render through several migrations. | Follow provenance within the supplied search bound and inspect the verified steps and diagnostics. |
 | [DraftAudioRenderProvenanceLimits](migrate.md#draftaudiorenderprovenancelimits) | Trace an audio render through several migrations. | Follow provenance within the supplied search bound and inspect the verified steps and diagnostics. |
+| [DraftBoundTrackFreeze](archive.md#draftboundtrackfreeze) | Check whether a saved freeze matches its playback interval | Compare Manifest references, embedded PCM frame counts and tempo-derived frame counts, and report mismatches. |
 | [DraftCandidateRenderDependencies](generation.md#draftcandidaterenderdependencies) | Check which assets and documents a candidate render depends on. | List the referenced dependencies to select inputs for verification. |
 | [DraftCandidateRenderReplacementVerification](generation.md#draftcandidaterenderreplacementverification) | Review the impact of a proposed render replacement. | Compare supported dependencies and package differences, including the saved audio under inspection. |
 | [DraftCandidateReportReissueError](generation.md#draftcandidatereportreissueerror) | Find why a replacement candidate's report cannot be reissued. | Distinguish the errors that blocked reissue in the caller. |
@@ -956,9 +983,15 @@ You can find in the documents and interoperability contracts that the API deals 
 | [DraftOstfpScaleHost](tools.md#draftostfpscalehost) | Integrate scale edits on a selection with host commit and Undo. | Retain the selection revision and project state to distinguish a proposal from a saved edit. |
 | [DraftOstfpScaleSelection](tools.md#draftostfpscaleselection) | Integrate scale edits on a selection with host commit and Undo. | Retain the selection revision and project state to distinguish a proposal from a saved edit. |
 | [DraftOstfpScaleSnapshot](tools.md#draftostfpscalesnapshot) | Integrate scale edits on a selection with host commit and Undo. | Retain the selection revision and project state to distinguish a proposal from a saved edit. |
+| [DraftOstfpTrackFreezeInspection](archive.md#draftostfptrackfreezeinspection) | Check whether a saved freeze matches its playback interval | Compare Manifest references, embedded PCM frame counts and tempo-derived frame counts, and report mismatches. |
 | [DraftScaleContext](tools.md#draftscalecontext) | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. |
 | [DraftSessionSnapshotVerification](sessions.md#draftsessionsnapshotverification) | Check that a session snapshot refers to this project before playing. | Verify its binding against the supplied materials. |
 | [DraftTimeMapEvaluation](score.md#drafttimemapevaluation) | Convert a position in a draft score or project to another clock. | Evaluate the stored time map. Select the entry point for a standalone score or a package. |
+| [DraftTrackFreezeInspection](archive.md#drafttrackfreezeinspection) | Show saved freeze status in a DAW and check broken references | Read the frozen track, asset ID, end tick and issues with stale Score or asset declarations. |
+| [DraftTrackFreezeRecordInspection](archive.md#drafttrackfreezerecordinspection) | Show saved freeze status in a DAW and check broken references | Read the frozen track, asset ID, end tick and issues with stale Score or asset declarations. |
+| [DraftTrackFreezeStaging](archive.md#drafttrackfreezestaging) | Save a verified render as freeze audio | Keep the original assets and get an OSTFP candidate with the audio, Manifest references and Production record. |
+| [DraftTrackUnfreezeAllStaging](archive.md#drafttrackunfreezeallstaging) | Unfreeze every track in the project at once | Check all original inputs and get an unfreeze candidate and track list with renders and mixer settings preserved. |
+| [DraftTrackUnfreezeStaging](archive.md#drafttrackunfreezestaging) | Unfreeze a track while keeping the current mixer settings | Get an OSTFP save candidate with one freeze record removed and renders and other freezes preserved. |
 | [DraftVelocityChange](tools.md#draftvelocitychange) | See which notes a proposed velocity change would affect. | Match each target note to its proposed velocity and check selection and ownership. |
 | [EfficientBlobChunk](exchange.md#efficientblobchunk) | Inspect chunks of a transferred asset. | Read each chunk's identity and position in the target asset. |
 | [EfficientBlobRequest](exchange.md#efficientblobrequest) | Read the byte range a peer needs from a large asset. | Use the Blob request to determine which bytes to send. |
@@ -1042,6 +1075,8 @@ You can find in the documents and interoperability contracts that the API deals 
 | [inspect_draft_history_project](migrate.md#inspect_draft_history_project) | Inspect a 5.4 package saved in project history. | Read the historical ZIP with a separate size bound. |
 | [inspect_draft_history_snapshot](migrate.md#inspect_draft_history_snapshot) | Reopen a draft project from immediately before an edit. | Select and inspect the desired snapshot. |
 | [inspect_draft_ostfp_baseline_companions](migrate.md#inspect_draft_ostfp_baseline_companions) | Check which sidecar documents can be projected to 5.4. | Identify documents that block projection and the reasons. |
+| [inspect_draft_ostfp_track_freezes](archive.md#inspect_draft_ostfp_track_freezes) | Check whether a saved freeze matches its playback interval | Compare Manifest references, embedded PCM frame counts and tempo-derived frame counts, and report mismatches. |
+| [inspect_draft_track_freezes](archive.md#inspect_draft_track_freezes) | Show saved freeze status in a DAW and check broken references | Read the frozen track, asset ID, end tick and issues with stale Score or asset declarations. |
 | [inspect_edition_generation_context](generation.md#inspect_edition_generation_context) | Check the input documents and song before submitting a generation job. | Inspect the versioned generation Context or input binding to identify the referenced song. |
 | [inspect_edition_ostfp](archive.md#inspect_edition_ostfp) | Open a released 6.0 project with its associated documents. | Access the project after checking Manifest 2.0.0 and its bindings to supported documents. |
 | [inspect_efficient_blob_chunk](exchange.md#inspect_efficient_blob_chunk) | Inspect chunks of a transferred asset. | Read each chunk's identity and position in the target asset. |
@@ -1106,6 +1141,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) | Check a chord candidate against the base Score and prepare a Core for review | Verify scope, candidate and source bytes to obtain a Core with only its chord array extended. |
 | [materialize_melody_candidate](generation.md#materialize_melody_candidate) | I want to verify a melody proposal and prepare a Core for review | Verify the source bytes, selected scope and candidate, then receive a Core with notes inserted only in the target clip. |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | I want to apply a chord candidate to a copy of an existing OSTFP | Check both OSTFP and Core identities and return bytes with updated production references and Manifest hashes. |
+| [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate) | Apply a Melody candidate to a clip in an existing project | Check the original OSTFP and Core identities and receive a new OSTFP that preserves supported mixer routing and attachments. |
 | [MelodyCandidate](generation.md#melodycandidate) | I want to view the timing and pitch of a melody before applying it | Review proposed notes with clip-local ticks and MIDI pitch. |
 | [MelodyCoreOutput](generation.md#melodycoreoutput) | I want to access the generated result and the original Core | Receive the input, updated Core, inspection and verified candidate. |
 | [MelodyGeneratedNote](generation.md#melodygeneratednote) | I want to view the timing and pitch of a melody before applying it | Review proposed notes with clip-local ticks and MIDI pitch. |
@@ -1290,6 +1326,10 @@ You can find in the documents and interoperability contracts that the API deals 
 | [SqliteEfficientCheckpointStorage](exchange.md#sqliteefficientcheckpointstorage) | Resume an interrupted edit transaction. | Read, write or store a checkpoint. Choose a compatible storage adapter when using SQLite. |
 | [stage_draft_note_splits](tools.md#stage_draft_note_splits) | Assign IDs to a note split and check conflicts before committing. | Get a plan that preserves the original ID on the first note and assigns fresh IDs to subsequent notes. |
 | [stage_draft_scale_additions](tools.md#stage_draft_scale_additions) | Check for clashes with existing scales or edits before inserting a scale. | Pass the host a proposal checked for revision, IDs and overlapping intervals. |
+| [stage_draft_track_freeze](archive.md#stage_draft_track_freeze) | Save a verified render as freeze audio | Keep the original assets and get an OSTFP candidate with the audio, Manifest references and Production record. |
+| [stage_draft_track_rerender](archive.md#stage_draft_track_rerender) | Switch a frozen track to a new render | Get an OSTFP save candidate with a replacement freeze for the selected track, keeping the old WAV and other tracks. |
+| [stage_draft_track_unfreeze](archive.md#stage_draft_track_unfreeze) | Unfreeze a track while keeping the current mixer settings | Get an OSTFP save candidate with one freeze record removed and renders and other freezes preserved. |
+| [stage_draft_track_unfreeze_all](archive.md#stage_draft_track_unfreeze_all) | Unfreeze every track in the project at once | Check all original inputs and get an unfreeze candidate and track list with renders and mixer settings preserved. |
 | [ToolAgreement](tools.md#toolagreement) | Show only the tools that can edit the current selection. | Match the versions, operations and targets supported by both host and tool. |
 | [ToolCapabilities](tools.md#toolcapabilities) | Show only the tools that can edit the current selection. | Match the versions, operations and targets supported by both host and tool. |
 | [ToolOperation](tools.md#tooloperation) | Show only the tools that can edit the current selection. | Match the versions, operations and targets supported by both host and tool. |

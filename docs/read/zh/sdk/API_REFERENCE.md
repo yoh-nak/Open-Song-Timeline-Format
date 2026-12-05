@@ -95,6 +95,8 @@ flowchart LR
 
 [JavaScript](../../../../examples/sdk/offline-melody.mjs) · [Python](../../../../examples/sdk/offline-melody.py) · [片段与 Core 的时间坐标](../../../../docs/MUSIC_GENERATION_ENGINE.zh.md#first-melody-generator)
 
+打开 `melody-routing.ostfp`，从内嵌 Core 生成候选。将原档案的准确标识、限制、请求和候选传给 `materializeOstfpMelodyCandidate` 或 `materialize_ostfp_melody_candidate`。SDK 核对两种标识，更新纯混音路由的 Production Session 的 Score 引用与 Manifest 摘要，并逐字节保留附件。Expression、DSP、Audio Model 或插件状态需要单独检查。运行示例时可加上 `--existing-project`。 [OSTFP 示例](../../../../examples/sdk/melody-routing.ostfp)
+
 <a id="share-an-external-ostf-session"></a>
 ## 共享外部 OSTF 会话
 

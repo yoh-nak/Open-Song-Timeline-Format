@@ -554,7 +554,7 @@ generateMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLeng
 
 **戻り値 / Returns** `Promise<MelodyCandidate>`
 
-[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L215) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.mjs#L7)
+[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L215) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.mjs#L13)
 
 ## GenerationCandidateDiagnostic
 
@@ -1141,7 +1141,7 @@ materializeMelodyCandidate(source: Uint8Array, request: MelodyGenerationRequest,
 
 **戻り値 / Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L224) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.mjs#L8)
+[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L224) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.mjs#L21)
 
 ## MelodyCandidate
 
@@ -1164,7 +1164,7 @@ MelodyCandidate
 | `provider: MelodyProviderResult` | — |
 | `notes: readonly MelodyGeneratedNote[]` | — |
 
-**この型を使う操作 / Used by** [generateMelody](generation.md#generatemelody) · [materializeMelodyCandidate](generation.md#materializemelodycandidate)
+**この型を使う操作 / Used by** [generateMelody](generation.md#generatemelody) · [materializeMelodyCandidate](generation.md#materializemelodycandidate) · [materializeOstfpMelodyCandidate](archive.md#materializeostfpmelodycandidate)
 
 [宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L46)
 
@@ -1242,7 +1242,7 @@ MelodyGenerationRequest
 | `velocity?: number` | — |
 | `protectedRanges?: readonly Readonly<{ startTick: number; endTick: number }>[]` | — |
 
-**この型を使う操作 / Used by** [generateMelody](generation.md#generatemelody) · [materializeMelodyCandidate](generation.md#materializemelodycandidate)
+**この型を使う操作 / Used by** [generateMelody](generation.md#generatemelody) · [materializeMelodyCandidate](generation.md#materializemelodycandidate) · [materializeOstfpMelodyCandidate](archive.md#materializeostfpmelodycandidate)
 
 [宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L8)
 

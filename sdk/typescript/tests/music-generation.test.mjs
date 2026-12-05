@@ -6,7 +6,8 @@ import { pathToFileURL } from "node:url";
 
 const installed = process.env.OSTF_TEST_INSTALLED_NPM;
 const { describeCapabilities, generateHarmony, generateMelody, inspectImplementationProfile, materializeHarmonyCandidate,
-  materializeMelodyCandidate, materializeOstfpHarmonyCandidate, openProject, packageScore, readCoreNoteWindow } =
+  materializeMelodyCandidate, materializeOstfpHarmonyCandidate, materializeOstfpMelodyCandidate,
+  openProject, packageScore, readCoreNoteWindow } =
   await (installed ? import(pathToFileURL(resolve(installed, "dist", "index.js")).href) : import("../dist/index.js"));
 
 const root = new URL("../../../", import.meta.url);
@@ -18,6 +19,43 @@ const codeIs = code => error => error.diagnostic?.code === code;
 const encode = value => Buffer.from(JSON.stringify(value));
 const melody = JSON.parse(await readFile(new URL("sdk/fixtures/melody-generation.json", root)));
 const melodySource = await readFile(new URL(melody.score, root));
+
+test("apply Melody in an OSTFP and keep the mixer and bound attachment", async () => {
+  const archive = await readFile(new URL(melody.project, root));
+  const reviewed = await readFile(new URL(melody.companionReviewProject, root));
+  const project = await openProject(archive, limits);
+  const reviewProject = await openProject(reviewed, limits);
+  const identity = await project.original.identify();
+  const score = project.score.original.copyBytes();
+  const {request} = melody;
+  const candidate = await generateMelody(score, request, cap);
+  const output = await materializeOstfpMelodyCandidate(archive, identity, limits, request, candidate);
+  assert.deepEqual(await output.identify(), melody.materializedProject);
+  const reopened = await openProject(output.copyBytes(), limits);
+  assert.deepEqual(reopened.score.original.copyBytes(),
+    (await materializeMelodyCandidate(score, request, candidate, cap)).output.copyBytes());
+  assert.deepEqual(reopened.memberPaths, project.memberPaths);
+  assert.deepEqual(reopened.readMember("settings.txt").copyBytes(), project.readMember("settings.txt").copyBytes());
+  const readJson = (package_, path) => JSON.parse(Buffer.from(package_.readMember(path).copyBytes()));
+  const scoreSha = (await reopened.score.original.identify()).sha256;
+  const mix = readJson(project, "production.json");
+  assert.equal(mix.channels[0].trackId, request.trackId);
+  mix.score.sha256 = scoreSha;
+  assert.deepEqual(readJson(reopened, "production.json"), mix);
+  const manifest = readJson(project, "manifest.json");
+  manifest.score.sha256 = scoreSha;
+  manifest.documents[0].sha256 = (await reopened.readMember("production.json").identify()).sha256;
+  assert.deepEqual(readJson(reopened, "manifest.json"), manifest);
+  await assert.rejects(materializeOstfpMelodyCandidate(reviewed, identity, limits, request, candidate),
+    codeIs("SDK.STALE_ARTIFACT"));
+  const stale = await generateMelody(Buffer.concat([score, Buffer.from(" ")]), request, cap);
+  await assert.rejects(materializeOstfpMelodyCandidate(archive, identity, limits, request, stale),
+    codeIs("SDK.STALE_ARTIFACT"));
+  await assert.rejects(materializeOstfpMelodyCandidate(reviewed, await reviewProject.original.identify(),
+    limits, request, candidate), codeIs("SDK.UNSUPPORTED_FORMAT"));
+  assert.deepEqual(archive, await readFile(new URL(melody.project, root)));
+  assert.deepEqual(reviewed, await readFile(new URL(melody.companionReviewProject, root)));
+});
 
 test("offline Melody writes only the authorized notes with clip-local starts", async () => {
   const {request} = melody;

@@ -873,7 +873,7 @@ generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length
 
 **戻り値 / Returns** `MelodyCandidate`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L217) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.py#L8)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L217) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.py#L17)
 
 ## GenerationCancellationReply
 
@@ -1975,7 +1975,7 @@ materialize_melody_candidate(source: bytes, request: MelodyGenerationRequest, ca
 
 **戻り値 / Returns** `MelodyCoreOutput`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L225) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.py#L9)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L225) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.py#L24)
 
 ## MelodyCandidate
 
@@ -1998,7 +1998,7 @@ MelodyCandidate
 | `provider: MelodyProviderResult` | — |
 | `notes: tuple[MelodyGeneratedNote, ...]` | — |
 
-**この型を使う操作 / Used by** [generate_melody](generation.md#generate_melody) · [materialize_melody_candidate](generation.md#materialize_melody_candidate)
+**この型を使う操作 / Used by** [generate_melody](generation.md#generate_melody) · [materialize_melody_candidate](generation.md#materialize_melody_candidate) · [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate)
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L67)
 
@@ -2102,7 +2102,7 @@ MelodyGenerationRequest
 | `velocity: int \| None` | — |
 | `protected_ranges: tuple[tuple[int, int], ...]` | — |
 
-**この型を使う操作 / Used by** [generate_melody](generation.md#generate_melody) · [materialize_melody_candidate](generation.md#materialize_melody_candidate)
+**この型を使う操作 / Used by** [generate_melody](generation.md#generate_melody) · [materialize_melody_candidate](generation.md#materialize_melody_candidate) · [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate)
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L20)
 

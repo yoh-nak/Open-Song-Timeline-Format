@@ -95,6 +95,8 @@ flowchart LR
 
 [JavaScript](../../../../examples/sdk/offline-melody.mjs) · [Python](../../../../examples/sdk/offline-melody.py) · [クリップ内と曲全体の位置関係](../../../../docs/MUSIC_GENERATION_ENGINE.ja.md#first-melody-generator)
 
+`melody-routing.ostfp` の内蔵Coreから候補を作ります。`materializeOstfpMelodyCandidate` または `materialize_ostfp_melody_candidate` に元OSTFPの識別、読込上限、依頼、候補を渡します。元OSTFPと元スコアを照合し、ミキサー経路だけのProduction Sessionのスコア参照とManifestのハッシュを更新した別のOSTFPを返します。添付ファイルのバイト列は保持します。Expression、DSP、Audio Modelやプラグイン状態のある案件は別途確認が必要です。実行例に `--existing-project` を付けると試せます。 [OSTFPの実行例](../../../../examples/sdk/melody-routing.ostfp)
+
 <a id="share-an-external-ostf-session"></a>
 ## 外部OSTFセッションを共有する
 

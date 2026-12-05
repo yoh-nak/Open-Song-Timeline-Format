@@ -22,8 +22,17 @@ Open packages and resolve resources
 | [DraftAudioModelDeferredRender](#draftaudiomodeldeferredrender) | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. |
 | [DraftAudioModelDiagnostic](#draftaudiomodeldiagnostic) | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. |
 | [DraftAudioModelValidation](#draftaudiomodelvalidation) | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. |
+| [DraftBoundTrackFreeze](#draftboundtrackfreeze) | Check whether a saved freeze matches its playback interval | Compare Manifest references, embedded PCM frame counts and tempo-derived frame counts, and report mismatches. |
+| [DraftOstfpTrackFreezeInspection](#draftostfptrackfreezeinspection) | Check whether a saved freeze matches its playback interval | Compare Manifest references, embedded PCM frame counts and tempo-derived frame counts, and report mismatches. |
+| [DraftTrackFreezeInspection](#drafttrackfreezeinspection) | Show saved freeze status in a DAW and check broken references | Read the frozen track, asset ID, end tick and issues with stale Score or asset declarations. |
+| [DraftTrackFreezeRecordInspection](#drafttrackfreezerecordinspection) | Show saved freeze status in a DAW and check broken references | Read the frozen track, asset ID, end tick and issues with stale Score or asset declarations. |
+| [DraftTrackFreezeStaging](#drafttrackfreezestaging) | Save a verified render as freeze audio | Keep the original assets and get an OSTFP candidate with the audio, Manifest references and Production record. |
+| [DraftTrackUnfreezeAllStaging](#drafttrackunfreezeallstaging) | Unfreeze every track in the project at once | Check all original inputs and get an unfreeze candidate and track list with renders and mixer settings preserved. |
+| [DraftTrackUnfreezeStaging](#drafttrackunfreezestaging) | Unfreeze a track while keeping the current mixer settings | Get an OSTFP save candidate with one freeze record removed and renders and other freezes preserved. |
 | [extract_ostfp_interchange_original](#extract_ostfp_interchange_original) | Recover the original external file retained during import. | Get the bytes and identity of the selected source in its original media format. |
 | [inspect_candidate_audio_comp_selection](#inspect_candidate_audio_comp_selection) | Identify renders affected by choosing another vocal take. | Find the saved comp ID and the render references to review. |
+| [inspect_draft_ostfp_track_freezes](#inspect_draft_ostfp_track_freezes) | Check whether a saved freeze matches its playback interval | Compare Manifest references, embedded PCM frame counts and tempo-derived frame counts, and report mismatches. |
+| [inspect_draft_track_freezes](#inspect_draft_track_freezes) | Show saved freeze status in a DAW and check broken references | Read the frozen track, asset ID, end tick and issues with stale Score or asset declarations. |
 | [inspect_edition_ostfp](#inspect_edition_ostfp) | Open a released 6.0 project with its associated documents. | Access the project after checking Manifest 2.0.0 and its bindings to supported documents. |
 | [inspect_native_ostfp_candidate](#inspect_native_ostfp_candidate) | Open a project written in a specific candidate or early draft version. | Inspect supported content and access the original package and embedded documents. |
 | [inspect_native_ostfp_draft](#inspect_native_ostfp_draft) | Open a project written in a specific candidate or early draft version. | Inspect supported content and access the original package and embedded documents. |
@@ -36,6 +45,7 @@ Open packages and resolve resources
 | [inspect_ostfp_velocity_edit_scope](#inspect_ostfp_velocity_edit_scope) | Identify dependent package documents before changing note velocities. | Read the package identity and see which documents need review and why. |
 | [inspect_supplied_ostfp_external_asset](#inspect_supplied_ostfp_external_asset) | Check whether a separately obtained audio asset is the one a project requires. | Compare bytes already obtained by the host with the declaration. The caller controls retrieval. |
 | [materialize_ostfp_harmony_candidate](#materialize_ostfp_harmony_candidate) | I want to apply a chord candidate to a copy of an existing OSTFP | Check both OSTFP and Core identities and return bytes with updated production references and Manifest hashes. |
+| [materialize_ostfp_melody_candidate](#materialize_ostfp_melody_candidate) | Apply a Melody candidate to a clip in an existing project | Check the original OSTFP and Core identities and receive a new OSTFP that preserves supported mixer routing and attachments. |
 | [open_project](#open_project) | Open a score or project while retaining its original bytes. | Detect format and version from the bytes. Access the standalone score or use a package handle to reach its score and assets. |
 | [OstfpAudioCropCheck](#ostfpaudiocropcheck) | Check the trim, gain and fades of a comped take. | Compare candidate and output regions using their IDs, status and expected frame ranges. |
 | [OstfpAudioSelectionDiagnostic](#ostfpaudioselectiondiagnostic) | Check the trim, gain and fades of a comped take. | Compare candidate and output regions using their IDs, status and expected frame ranges. |
@@ -117,6 +127,10 @@ Open packages and resolve resources
 | [replace_ostfp_score_title](#replace_ostfp_score_title) | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. |
 | [set_candidate_score_subtitle](#set_candidate_score_subtitle) | Set a subtitle in a standalone 6.0 score or supported package. | Receive the edited output separately from the original input. |
 | [set_draft_score_subtitle_and_reissue_evidence](#set_draft_score_subtitle_and_reissue_evidence) | Change a draft score title or subtitle and keep dependent documents consistent. | Apply supported metadata edits and reissue evidence. Edit options govern associated renders. |
+| [stage_draft_track_freeze](#stage_draft_track_freeze) | Save a verified render as freeze audio | Keep the original assets and get an OSTFP candidate with the audio, Manifest references and Production record. |
+| [stage_draft_track_rerender](#stage_draft_track_rerender) | Switch a frozen track to a new render | Get an OSTFP save candidate with a replacement freeze for the selected track, keeping the old WAV and other tracks. |
+| [stage_draft_track_unfreeze](#stage_draft_track_unfreeze) | Unfreeze a track while keeping the current mixer settings | Get an OSTFP save candidate with one freeze record removed and renders and other freezes preserved. |
+| [stage_draft_track_unfreeze_all](#stage_draft_track_unfreeze_all) | Unfreeze every track in the project at once | Check all original inputs and get an unfreeze candidate and track list with renders and mixer settings preserved. |
 | [transfer_reviewed_production_host_extension](#transfer_reviewed_production_host_extension) | Apply reviewed host-extension settings to a project. | Get a package with the extension payload updated. The host interprets it and decides compatibility. |
 | [UnboundOstfpResource](#unboundostfpresource) | Locate the package asset referenced by a document resource ID. | Follow bindings by document, resource type and ID to find unresolved resources. |
 | [validate_candidate_audio_model](#validate_candidate_audio_model) | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. |
@@ -157,7 +171,7 @@ add_candidate_production_host_extension(source: bytes | bytearray, expected: Art
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6081) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1697)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6141) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1697)
 
 ## add_ostfp_score_subtitle
 
@@ -179,7 +193,7 @@ add_ostfp_score_subtitle(source: bytes | bytearray, expected: ArtifactIdentity, 
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5632) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5664) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## append_candidate_history_snapshot_and_reissue_evidence
 
@@ -199,7 +213,7 @@ append_candidate_history_snapshot_and_reissue_evidence(source: bytes | bytearray
 
 **Call** `append_candidate_history_snapshot_and_reissue_evidence(source, limits, history_id, path, new_ids, max_document_bytes)`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3448) · [Operation contract](../../API_REFERENCE.md#candidate-ostfp-history-snapshot)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3469) · [Operation contract](../../API_REFERENCE.md#candidate-ostfp-history-snapshot)
 
 ## attach_draft_package_evidence
 
@@ -221,7 +235,7 @@ attach_draft_package_evidence(source: bytes | bytearray, limits: OstfpLimits, ro
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3415) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3436) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
 
 ## AudioModelPlaybackError
 
@@ -243,7 +257,7 @@ AudioModelPlaybackError
 |---|---|
 | `__init__(self, reason: Literal['selection-conflict', 'unresolved-plan', 'participant-mute-automation'], render_id: str, edit_plan_id: str, source_tick: int, interval: tuple[str, str, int, int] \| None=None)` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5430) · [Operation contract](../../API_REFERENCE.md#saved-audio-model-selection-across-a-finite-visit)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5462) · [Operation contract](../../API_REFERENCE.md#saved-audio-model-selection-across-a-finite-visit)
 
 ## CandidateAudioCompRenderReference
 
@@ -267,7 +281,7 @@ CandidateAudioCompRenderReference
 | `region_id: str` | — |
 | `pointer: str` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5982)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6042)
 
 ## CandidateAudioCompSelectionInspection
 
@@ -295,7 +309,7 @@ CandidateAudioCompSelectionInspection
 
 **Used by** [inspect_candidate_audio_comp_selection](archive.md#inspect_candidate_audio_comp_selection) · [inspect_ostfp_audio_comp_selection](archive.md#inspect_ostfp_audio_comp_selection)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5989)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6049)
 
 ## DraftAudioModelDeferredRender
 
@@ -320,7 +334,7 @@ DraftAudioModelDeferredRender
 | `pointer: str` | — |
 | `blocked_by: DraftAudioModelDiagnostic` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3353)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3374)
 
 ## DraftAudioModelDiagnostic
 
@@ -345,7 +359,7 @@ DraftAudioModelDiagnostic
 | `document_path: str` | — |
 | `pointer: str` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3345)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3366)
 
 ## DraftAudioModelValidation
 
@@ -371,7 +385,188 @@ DraftAudioModelValidation
 
 **Used by** [validate_candidate_audio_model](archive.md#validate_candidate_audio_model) · [validate_draft_audio_model](archive.md#validate_draft_audio_model) · [validate_ostfp_audio_model](archive.md#validate_ostfp_audio_model)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3361)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3382)
+
+## DraftBoundTrackFreeze
+
+[JA](../../../../ja/sdk/reference/python/archive.md#draftboundtrackfreeze) · [ES](../../../../es/sdk/reference/python/archive.md#draftboundtrackfreeze) · [ZH](../../../../zh/sdk/reference/python/archive.md#draftboundtrackfreeze)
+
+**When to use**　Check whether a saved freeze matches its playback interval.
+
+**What you get**　Compare Manifest references, embedded PCM frame counts and tempo-derived frame counts, and report mismatches.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Production](../../../../../OVERVIEW.md#production)
+
+~~~python
+DraftBoundTrackFreeze
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `declaration: DraftTrackFreezeRecordInspection` | — |
+| `issues: tuple[str, ...]` | — |
+| `observed_frame_count: int \| None` | — |
+| `expected_frame_count: int \| None` | — |
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L39)
+
+## DraftOstfpTrackFreezeInspection
+
+[JA](../../../../ja/sdk/reference/python/archive.md#draftostfptrackfreezeinspection) · [ES](../../../../es/sdk/reference/python/archive.md#draftostfptrackfreezeinspection) · [ZH](../../../../zh/sdk/reference/python/archive.md#draftostfptrackfreezeinspection)
+
+**When to use**　Check whether a saved freeze matches its playback interval.
+
+**What you get**　Compare Manifest references, embedded PCM frame counts and tempo-derived frame counts, and report mismatches.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Production](../../../../../OVERVIEW.md#production)
+
+~~~python
+DraftOstfpTrackFreezeInspection
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `production_path: str` | — |
+| `records: tuple[DraftBoundTrackFreeze, ...]` | — |
+
+**Used by** [inspect_draft_ostfp_track_freezes](archive.md#inspect_draft_ostfp_track_freezes)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L47)
+
+## DraftTrackFreezeInspection
+
+[JA](../../../../ja/sdk/reference/python/archive.md#drafttrackfreezeinspection) · [ES](../../../../es/sdk/reference/python/archive.md#drafttrackfreezeinspection) · [ZH](../../../../zh/sdk/reference/python/archive.md#drafttrackfreezeinspection)
+
+**When to use**　Show saved freeze status in a DAW and check broken references.
+
+**What you get**　Read the frozen track, asset ID, end tick and issues with stale Score or asset declarations.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+~~~python
+DraftTrackFreezeInspection
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `records: tuple[DraftTrackFreezeRecordInspection, ...]` | — |
+
+**Used by** [inspect_draft_track_freezes](archive.md#inspect_draft_track_freezes)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L33)
+
+## DraftTrackFreezeRecordInspection
+
+[JA](../../../../ja/sdk/reference/python/archive.md#drafttrackfreezerecordinspection) · [ES](../../../../es/sdk/reference/python/archive.md#drafttrackfreezerecordinspection) · [ZH](../../../../zh/sdk/reference/python/archive.md#drafttrackfreezerecordinspection)
+
+**When to use**　Show saved freeze status in a DAW and check broken references.
+
+**What you get**　Read the frozen track, asset ID, end tick and issues with stale Score or asset declarations.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+~~~python
+DraftTrackFreezeRecordInspection
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `channel_id: str` | — |
+| `render_asset_id: str` | — |
+| `end_tick: int` | — |
+| `score_sha256: str` | — |
+| `input_project_sha256: str` | — |
+| `issues: tuple[str, ...]` | — |
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L23)
+
+## DraftTrackFreezeStaging
+
+[JA](../../../../ja/sdk/reference/python/archive.md#drafttrackfreezestaging) · [ES](../../../../es/sdk/reference/python/archive.md#drafttrackfreezestaging) · [ZH](../../../../zh/sdk/reference/python/archive.md#drafttrackfreezestaging)
+
+**When to use**　Save a verified render as freeze audio.
+
+**What you get**　Keep the original assets and get an OSTFP candidate with the audio, Manifest references and Production record.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Production](../../../../../OVERVIEW.md#production)
+
+~~~python
+DraftTrackFreezeStaging
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `freeze: DraftBoundTrackFreeze` | — |
+
+**Used by** [stage_draft_track_freeze](archive.md#stage_draft_track_freeze) · [stage_draft_track_rerender](archive.md#stage_draft_track_rerender)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L54)
+
+## DraftTrackUnfreezeAllStaging
+
+[JA](../../../../ja/sdk/reference/python/archive.md#drafttrackunfreezeallstaging) · [ES](../../../../es/sdk/reference/python/archive.md#drafttrackunfreezeallstaging) · [ZH](../../../../zh/sdk/reference/python/archive.md#drafttrackunfreezeallstaging)
+
+**When to use**　Unfreeze every track in the project at once.
+
+**What you get**　Check all original inputs and get an unfreeze candidate and track list with renders and mixer settings preserved.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Production](../../../../../OVERVIEW.md#production)
+
+~~~python
+DraftTrackUnfreezeAllStaging
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `removed: tuple[DraftTrackFreezeRecordInspection, ...]` | — |
+
+**Used by** [stage_draft_track_unfreeze_all](archive.md#stage_draft_track_unfreeze_all)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L68)
+
+## DraftTrackUnfreezeStaging
+
+[JA](../../../../ja/sdk/reference/python/archive.md#drafttrackunfreezestaging) · [ES](../../../../es/sdk/reference/python/archive.md#drafttrackunfreezestaging) · [ZH](../../../../zh/sdk/reference/python/archive.md#drafttrackunfreezestaging)
+
+**When to use**　Unfreeze a track while keeping the current mixer settings.
+
+**What you get**　Get an OSTFP save candidate with one freeze record removed and renders and other freezes preserved.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Production](../../../../../OVERVIEW.md#production)
+
+~~~python
+DraftTrackUnfreezeStaging
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `removed: DraftTrackFreezeRecordInspection \| None` | — |
+
+**Used by** [stage_draft_track_unfreeze](archive.md#stage_draft_track_unfreeze)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L61)
 
 ## extract_ostfp_interchange_original
 
@@ -393,7 +588,7 @@ extract_ostfp_interchange_original(source: bytes | bytearray, limits: OstfpLimit
 
 **Returns** `OstfpInterchangeOriginal`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3110) · [Operation contract](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L634)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3131) · [Operation contract](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L638)
 
 ## inspect_candidate_audio_comp_selection
 
@@ -415,7 +610,51 @@ inspect_candidate_audio_comp_selection(source: bytes | bytearray, limits: OstfpL
 
 **Returns** `CandidateAudioCompSelectionInspection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5997) · [Operation contract](../../API_REFERENCE.md#保存済みaudio-compの選択) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1174)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6057) · [Operation contract](../../API_REFERENCE.md#保存済みaudio-compの選択) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1174)
+
+## inspect_draft_ostfp_track_freezes
+
+[JA](../../../../ja/sdk/reference/python/archive.md#inspect_draft_ostfp_track_freezes) · [ES](../../../../es/sdk/reference/python/archive.md#inspect_draft_ostfp_track_freezes) · [ZH](../../../../zh/sdk/reference/python/archive.md#inspect_draft_ostfp_track_freezes)
+
+**When to use**　Check whether a saved freeze matches its playback interval.
+
+**What you get**　Compare Manifest references, embedded PCM frame counts and tempo-derived frame counts, and report mismatches.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Production](../../../../../OVERVIEW.md#production)
+
+Check a freeze draft's embedded render and expected frame count without playing or rewriting the project.
+
+~~~python
+inspect_draft_ostfp_track_freezes(source: bytes, limits: OstfpLimits) -> DraftOstfpTrackFreezeInspection
+~~~
+
+**Call** `inspect_draft_ostfp_track_freezes(source, limits)`
+
+**Returns** `DraftOstfpTrackFreezeInspection`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L163) · [Operation contract](../../API_REFERENCE.md#check-the-embedded-render-in-a-draft-freeze-project) · [Usage example](../../../../../../examples/sdk/track-freeze/check-bound.py#L85)
+
+## inspect_draft_track_freezes
+
+[JA](../../../../ja/sdk/reference/python/archive.md#inspect_draft_track_freezes) · [ES](../../../../es/sdk/reference/python/archive.md#inspect_draft_track_freezes) · [ZH](../../../../zh/sdk/reference/python/archive.md#inspect_draft_track_freezes)
+
+**When to use**　Show saved freeze status in a DAW and check broken references.
+
+**What you get**　Read the frozen track, asset ID, end tick and issues with stale Score or asset declarations.
+
+**Relevant part of OSTF**　[Production](../../../../../OVERVIEW.md#production)
+
+Inspect saved draft freeze records using declarations and the caller's active Score digest.
+
+~~~python
+inspect_draft_track_freezes(source: bytes, max_byte_length: int, active_score_sha256: str) -> DraftTrackFreezeInspection
+~~~
+
+**Call** `inspect_draft_track_freezes(source, max_byte_length, active_score_sha256)`
+
+**Returns** `DraftTrackFreezeInspection`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L97) · [Operation contract](../../API_REFERENCE.md#inspect-draft-track-freeze-declarations) · [Usage example](../../../../../../examples/sdk/track-freeze/check.py#L48)
 
 ## inspect_edition_ostfp
 
@@ -437,7 +676,7 @@ inspect_edition_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpIn
 
 **Returns** `OstfpInspection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3684) · [Operation contract](../../API_REFERENCE.md#inspect-the-active-generation-snapshot)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3705) · [Operation contract](../../API_REFERENCE.md#inspect-the-active-generation-snapshot)
 
 ## inspect_native_ostfp_candidate
 
@@ -459,7 +698,7 @@ inspect_native_ostfp_candidate(source: bytes | bytearray, limits: OstfpLimits) -
 
 **Returns** `OstfpInspection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3678) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../examples/sdk/tools-editing/host.py#L43)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3699) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../examples/sdk/daw-extensions/reopen_shared_ostfp.py#L31)
 
 ## inspect_native_ostfp_draft
 
@@ -481,7 +720,7 @@ inspect_native_ostfp_draft(source: bytes | bytearray, limits: OstfpLimits) -> Os
 
 **Returns** `OstfpInspection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3338) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1244)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3359) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L1248)
 
 ## inspect_ostfp
 
@@ -503,7 +742,7 @@ inspect_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpInspection
 
 **Returns** `OstfpInspection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3044) · [Operation contract](../../API_REFERENCE.md#read-a-retained-dsp-alternative) · [Usage example](../../../../../../examples/sdk/inspect_ostfp.py#L20)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3065) · [Operation contract](../../API_REFERENCE.md#read-a-retained-dsp-alternative) · [Usage example](../../../../../../examples/sdk/inspect_ostfp.py#L20)
 
 ## inspect_ostfp_audio_comp_selection
 
@@ -525,7 +764,7 @@ inspect_ostfp_audio_comp_selection(source: bytes | bytearray, limits: OstfpLimit
 
 **Returns** `CandidateAudioCompSelectionInspection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6006) · [Operation contract](../../API_REFERENCE.md#保存済みaudio-compの選択) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L996)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6066) · [Operation contract](../../API_REFERENCE.md#保存済みaudio-compの選択) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L996)
 
 ## inspect_ostfp_host_inventory
 
@@ -547,7 +786,7 @@ inspect_ostfp_host_inventory(project: OstfpInspection) -> dict[str, object]
 
 **Returns** `dict[str, object]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_ostfp_host_inventory.py#L8) · [Operation contract](../../API_REFERENCE.md#ostfp-host-inventory) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L926)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_ostfp_host_inventory.py#L8) · [Operation contract](../../API_REFERENCE.md#ostfp-host-inventory) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L930)
 
 ## inspect_ostfp_migration_source
 
@@ -569,7 +808,7 @@ inspect_ostfp_migration_source(source: bytes | bytearray, limits: OstfpLimits) -
 
 **Returns** `OstfpMigrationSource`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4400) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L481)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4432) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L485)
 
 ## inspect_ostfp_prefix
 
@@ -613,7 +852,7 @@ inspect_ostfp_production_host_extension(source: bytes | bytearray, limits: Ostfp
 
 **Returns** `OstfpProductionHostExtension | None`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5819) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1635)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5879) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1635)
 
 ## inspect_ostfp_velocity_edit_scope
 
@@ -635,7 +874,7 @@ inspect_ostfp_velocity_edit_scope(source: bytes | bytearray, limits: OstfpLimits
 
 **Returns** `OstfpVelocityEditScope`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5797) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1428)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5857) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1428)
 
 ## inspect_supplied_ostfp_external_asset
 
@@ -679,7 +918,29 @@ materialize_ostfp_harmony_candidate(source: bytes | bytearray, expected: Artifac
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5764) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/offline-harmony.py#L21)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5765) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/offline-harmony.py#L21)
+
+## materialize_ostfp_melody_candidate
+
+[JA](../../../../ja/sdk/reference/python/archive.md#materialize_ostfp_melody_candidate) · [ES](../../../../es/sdk/reference/python/archive.md#materialize_ostfp_melody_candidate) · [ZH](../../../../zh/sdk/reference/python/archive.md#materialize_ostfp_melody_candidate)
+
+**When to use**　Apply a Melody candidate to a clip in an existing project.
+
+**What you get**　Check the original OSTFP and Core identities and receive a new OSTFP that preserves supported mixer routing and attachments.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core) · [OSTFP](../../../../../OVERVIEW.md#project)
+
+Return a new OSTFP 2.0 with Melody notes in one Clip and rebind routing-only Production.
+
+~~~python
+materialize_ostfp_melody_candidate(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, request: MelodyGenerationRequest, candidate: MelodyCandidate) -> ByteSequence
+~~~
+
+**Call** `materialize_ostfp_melody_candidate(source, expected, limits, request, candidate)`
+
+**Returns** `ByteSequence`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5779) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.py#L18)
 
 ## open_project
 
@@ -701,7 +962,7 @@ open_project(source: bytes | bytearray, limits: OstfpLimits) -> CoreInspection |
 
 **Returns** `CoreInspection | OstfpInspection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3075) · [Operation contract](../../API_REFERENCE.md#edition-companion-resources) · [Usage example](../../../../../../examples/sdk/mixer-sends/read.py#L7)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3096) · [Operation contract](../../API_REFERENCE.md#edition-companion-resources) · [Usage example](../../../../../../examples/sdk/mixer-sends/read.py#L7)
 
 ## OstfpAudioCropCheck
 
@@ -730,7 +991,7 @@ OstfpAudioCropCheck
 | `ideal_frame_range: tuple[OstfpFrameFraction, OstfpFrameFraction] \| None` | — |
 | `fade_status: Literal['exact', 'differs', 'unrepresentable', 'unresolved']` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L305)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L308)
 
 ## OstfpAudioSelectionDiagnostic
 
@@ -756,7 +1017,7 @@ OstfpAudioSelectionDiagnostic
 | `subject_id: str` | — |
 | `crop_check: 'OstfpAudioCropCheck \| None'` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L197)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L200)
 
 ## OstfpAudioTakeGroupValidation
 
@@ -782,7 +1043,7 @@ OstfpAudioTakeGroupValidation
 
 **Used by** [validate_candidate_audio_take_groups](archive.md#validate_candidate_audio_take_groups) · [validate_ostfp_audio_take_groups](archive.md#validate_ostfp_audio_take_groups)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4301)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4333)
 
 ## OstfpAudioVisitGroup
 
@@ -806,7 +1067,7 @@ OstfpAudioVisitGroup
 | `comp_id: str \| None` | — |
 | `source: Literal['saved', 'visit']` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L249)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L252)
 
 ## OstfpAudioVisitInspection
 
@@ -831,7 +1092,7 @@ OstfpAudioVisitInspection
 | `slices: tuple[OstfpAudioVisitSlice, ...]` | — |
 | `crop_checks: tuple[OstfpAudioCropCheck, ...]` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L317)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L320)
 
 ## OstfpAudioVisitSegment
 
@@ -857,7 +1118,7 @@ OstfpAudioVisitSegment
 | `visit_end_tick: int` | — |
 | `entry: Literal['visit-entry', 'continuous', 'hard-cut']` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L256)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L259)
 
 ## OstfpAudioVisitSlice
 
@@ -889,7 +1150,7 @@ OstfpAudioVisitSlice
 | `region_duration_ticks: int` | — |
 | `phase: OstfpNativePhase \| OstfpFitPhase` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L290)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L293)
 
 ## OstfpAutomationValue
 
@@ -916,7 +1177,7 @@ OstfpAutomationValue
 | `source: _AutomationSource` | — |
 | `value: float \| bool \| None` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L341)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L344)
 
 ## OstfpCoreResourceStructureDiagnostic
 
@@ -938,7 +1199,7 @@ OstfpCoreResourceStructureDiagnostic
 |---|---|
 | `member_path: str` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3131)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3152)
 
 ## OstfpCoreResourceStructureInspection
 
@@ -964,7 +1225,7 @@ OstfpCoreResourceStructureInspection
 
 **Used by** [validate_ostfp_core_resource_structure](archive.md#validate_ostfp_core_resource_structure)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3186)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3207)
 
 ## OstfpDocumentBytes
 
@@ -993,7 +1254,7 @@ OstfpDocumentBytes
 
 **Used by** [read_ostfp_document_bytes](archive.md#read_ostfp_document_bytes)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4365)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4397)
 
 ## OstfpFitPhase
 
@@ -1018,7 +1279,7 @@ OstfpFitPhase
 | `end_numerator: str` | — |
 | `mode: Literal['fit']` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L282)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L285)
 
 ## OstfpFixedVisitEvents
 
@@ -1047,7 +1308,7 @@ OstfpFixedVisitEvents
 | `midi_entry_programs: tuple[OstfpMidiEntryProgram, ...]` | — |
 | `clip_choice_dependency_diagnostics: tuple[CoreTakeGroupDiagnostic, ...]` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L496)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L499)
 
 ## OstfpFixedVisitGate
 
@@ -1076,7 +1337,7 @@ OstfpFixedVisitGate
 | `cut: bool` | — |
 | `conditional: bool` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L433)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L436)
 
 ## OstfpFixedVisitMidiEvent
 
@@ -1102,7 +1363,7 @@ OstfpFixedVisitMidiEvent
 | `target_note_id: str \| None` | — |
 | `status: Literal['untargeted', 'target-not-active', 'conditional-target', 'target-active']` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L445)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L448)
 
 ## OstfpFrameFraction
 
@@ -1125,7 +1386,7 @@ OstfpFrameFraction
 | `numerator: str` | — |
 | `denominator: str` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L265)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L268)
 
 ## OstfpInspection
 
@@ -1176,7 +1437,7 @@ OstfpInspection
 
 **Used by** [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance) · [inspect_draft_history_project](migrate.md#inspect_draft_history_project) · [inspect_draft_history_snapshot](migrate.md#inspect_draft_history_snapshot) · [inspect_edition_generation_context](generation.md#inspect_edition_generation_context) · [inspect_edition_ostfp](archive.md#inspect_edition_ostfp)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L530) · [Operation contract](../../API_REFERENCE.md#open-a-score-or-project)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L533) · [Operation contract](../../API_REFERENCE.md#open-a-score-or-project)
 
 ## OstfpInterchangeOriginal
 
@@ -1204,7 +1465,7 @@ OstfpInterchangeOriginal
 
 **Used by** [extract_ostfp_interchange_original](archive.md#extract_ostfp_interchange_original)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3102)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3123)
 
 ## OstfpLimits
 
@@ -1230,7 +1491,7 @@ OstfpLimits
 
 **Used by** [add_candidate_production_host_extension](archive.md#add_candidate_production_host_extension) · [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle) · [adopt_draft_dsp_fallback_replacement](generation.md#adopt_draft_dsp_fallback_replacement) · [adopt_draft_generation_candidate](generation.md#adopt_draft_generation_candidate) · [adopt_draft_render_replacement_candidate](generation.md#adopt_draft_render_replacement_candidate)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_zip.py#L12) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_zip.py#L12) · [Operation contract](../../API_REFERENCE.md#check-the-embedded-render-in-a-draft-freeze-project)
 
 ## OstfpLiveAudioInspection
 
@@ -1256,7 +1517,7 @@ OstfpLiveAudioInspection
 | `fallback_reason: _LiveAudioFallback \| None` | — |
 | `region_ids: tuple[str, ...]` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L329)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L332)
 
 ## OstfpManifestAssetStructureInspection
 
@@ -1283,7 +1544,7 @@ OstfpManifestAssetStructureInspection
 
 **Used by** [validate_ostfp_manifest_asset_structure](archive.md#validate_ostfp_manifest_asset_structure)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3136)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3157)
 
 ## OstfpManifestStructureInspection
 
@@ -1310,7 +1571,7 @@ OstfpManifestStructureInspection
 
 **Used by** [validate_ostfp_manifest_structure](archive.md#validate_ostfp_manifest_structure)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3154)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3175)
 
 ## OstfpMidiEntryOrder
 
@@ -1336,7 +1597,7 @@ OstfpMidiEntryOrder
 | `order_status: Literal['unique-key', 'tied-key', 'unresolved-route']` | — |
 | `value: int \| None` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L468)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L471)
 
 ## OstfpMidiEntryProgram
 
@@ -1361,7 +1622,7 @@ OstfpMidiEntryProgram
 | `bank_lsb: int \| None` | — |
 | `status: Literal['explicit', 'missing-bank', 'ambiguous-order']` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L488)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L491)
 
 ## OstfpMidiEntryState
 
@@ -1389,7 +1650,7 @@ OstfpMidiEntryState
 | `value: int \| None` | — |
 | `status: Literal['explicit', 'tied-key']` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L477)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L480)
 
 ## OstfpMidiEntryWarning
 
@@ -1420,7 +1681,7 @@ OstfpMidiEntryWarning
 | `bus_status: Literal['resolved', 'undeclared', 'missing', 'ambiguous']` | — |
 | `effective_channel: int \| None` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L454)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L457)
 
 ## OstfpMigrationSource
 
@@ -1455,7 +1716,7 @@ OstfpMigrationSource
 
 **Used by** [inspect_ostfp_migration_source](archive.md#inspect_ostfp_migration_source) · [plan_native_ostfp_migration](migrate.md#plan_native_ostfp_migration)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4333)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4365)
 
 ## OstfpNativePhase
 
@@ -1483,7 +1744,7 @@ OstfpNativePhase
 | `exhaustion: Literal['exhausted-at-entry', 'reaches-window-end', 'within-window'] \| None` | — |
 | `mode: Literal['native']` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L271)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L274)
 
 ## OstfpNativeStateInspection
 
@@ -1508,7 +1769,7 @@ OstfpNativeStateInspection
 | `required_by_saved_selection: bool` | — |
 | `status: _StoredAssetStatus \| Literal['missing-plugin']` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L221)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L224)
 
 ## OstfpPlaybackAtInspection
 
@@ -1535,7 +1796,7 @@ OstfpPlaybackAtInspection
 | `portable_devices: tuple[OstfpPortableDeviceInspection, ...]` | — |
 | `native_state_requirements: tuple[OstfpPlaybackNativeState, ...]` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L405)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L408)
 
 ## OstfpPlaybackAtRegion
 
@@ -1563,7 +1824,7 @@ OstfpPlaybackAtRegion
 | `channel_muted: bool \| None` | — |
 | `status: _AudioRegionStatus` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L351)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L354)
 
 ## OstfpPlaybackDeviceState
 
@@ -1587,7 +1848,7 @@ OstfpPlaybackDeviceState
 | `enabled: bool` | — |
 | `bypass: bool` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L362)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L365)
 
 ## OstfpPlaybackInspection
 
@@ -1611,7 +1872,7 @@ OstfpPlaybackInspection
 | `selection_issues: tuple[str, ...]` | — |
 | `selection_diagnostics: tuple[OstfpAudioSelectionDiagnostic, ...]` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L211)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L214)
 
 ## OstfpPlaybackNativeState
 
@@ -1635,7 +1896,7 @@ OstfpPlaybackNativeState
 | `asset_id: str` | — |
 | `status: _StoredAssetStatus \| Literal['missing-plugin']` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L369)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L372)
 
 ## OstfpPlaybackRegionInspection
 
@@ -1661,7 +1922,7 @@ OstfpPlaybackRegionInspection
 | `selection: _AudioRegionSelection` | — |
 | `status: _AudioRegionStatus` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L170)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L173)
 
 ## OstfpPlaybackRouteAt
 
@@ -1689,7 +1950,7 @@ OstfpPlaybackRouteAt
 | `gate: _PlaybackRouteGate` | — |
 | `tap_point: Literal['preFader', 'postFader'] \| None` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L379)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L382)
 
 ## OstfpPlaybackRoutingAt
 
@@ -1713,7 +1974,7 @@ OstfpPlaybackRoutingAt
 | `master_path_channel_ids: tuple[str, ...] \| None` | — |
 | `solo: OstfpSoloInspection \| None` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L398)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L401)
 
 ## OstfpPortableDeviceInspection
 
@@ -1742,7 +2003,7 @@ OstfpPortableDeviceInspection
 | `output_node_ids: tuple[str, ...]` | — |
 | `resource_uses: tuple[OstfpResourceUseInspection, ...]` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L129)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L132)
 
 ## OstfpPortableRoutingInspection
 
@@ -1767,7 +2028,7 @@ OstfpPortableRoutingInspection
 | `sidechains: tuple[OstfpSidechainInspection, ...]` | — |
 | `missing_required_sidechain_port_ids: tuple[str, ...]` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L121)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L124)
 
 ## OstfpPrefixInspection
 
@@ -1821,7 +2082,7 @@ OstfpProductionDeviceSlot
 | `state: OstfpNativeStateInspection \| None` | — |
 | `state_bytes: ByteSequence \| None` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L518)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L521)
 
 ## OstfpProductionHostExtension
 
@@ -1849,7 +2110,7 @@ OstfpProductionHostExtension
 
 **Used by** [inspect_ostfp_production_host_extension](archive.md#inspect_ostfp_production_host_extension)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5811)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5871)
 
 ## OstfpProductionRoute
 
@@ -1875,7 +2136,7 @@ OstfpProductionRoute
 | `enabled: bool` | — |
 | `id: str \| None` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L141)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L144)
 
 ## OstfpProductionRoutingInspection
 
@@ -1899,7 +2160,7 @@ OstfpProductionRoutingInspection
 | `issues: tuple[OstfpProductionRoutingIssue, ...]` | — |
 | `cycle_status: Literal['detected', 'indeterminate', 'not-detected']` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L156)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L159)
 
 ## OstfpProductionRoutingIssue
 
@@ -1922,7 +2183,7 @@ OstfpProductionRoutingIssue
 | `path: str` | — |
 | `code: str` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L150)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L153)
 
 ## OstfpRenderAlternativeInspection
 
@@ -1953,7 +2214,7 @@ OstfpRenderAlternativeInspection
 | `relationship: Literal['unassessed', 'approximation'] \| None` | — |
 | `basis: Literal['author-declaration', 'authored-fixture'] \| None` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L229)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L232)
 
 ## OstfpResourceMetadataIssue
 
@@ -1969,7 +2230,7 @@ OstfpRenderAlternativeInspection
 OstfpResourceMetadataIssue = Literal['coefficient-byte-length', 'sample-rate', 'audio-channels', 'source-frame-range', 'sample-loop-range']
 ~~~
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L90)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L93)
 
 ## OstfpResourceStructureInspection
 
@@ -1995,7 +2256,7 @@ OstfpResourceStructureInspection
 
 **Used by** [validate_ostfp_resource_structure](archive.md#validate_ostfp_resource_structure)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3204)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3225)
 
 ## OstfpResourceUseInspection
 
@@ -2024,7 +2285,7 @@ OstfpResourceUseInspection
 | `resource_id: str` | — |
 | `status: Literal['bound', 'unbound', 'undeclared', 'wrong-kind', 'missing-production', 'missing-production-pin']` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L94)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L97)
 
 ## OstfpScoreSubtitleEditPreview
 
@@ -2044,7 +2305,7 @@ OstfpScoreSubtitleEditPreview
 
 **Used by** [preview_ostfp_score_subtitle_edit](archive.md#preview_ostfp_score_subtitle_edit)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4499)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4531)
 
 ## OstfpScoreSubtitlePresenceEditPreview
 
@@ -2064,7 +2325,7 @@ OstfpScoreSubtitlePresenceEditPreview
 
 **Used by** [preview_ostfp_score_subtitle_addition](archive.md#preview_ostfp_score_subtitle_addition) · [preview_ostfp_score_subtitle_removal](archive.md#preview_ostfp_score_subtitle_removal)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4504)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4536)
 
 ## OstfpScoreTitleEditPreview
 
@@ -2084,7 +2345,7 @@ OstfpScoreTitleEditPreview
 
 **Used by** [preview_ostfp_score_title_edit](archive.md#preview_ostfp_score_title_edit)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4494)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4526)
 
 ## OstfpScoreTitleImpact
 
@@ -2111,7 +2372,7 @@ OstfpScoreTitleImpact
 | `current_sha256: str` | — |
 | `resulting_sha256: str \| None` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4470)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4502)
 
 ## OstfpSidechainInspection
 
@@ -2137,7 +2398,7 @@ OstfpSidechainInspection
 | `enabled: bool` | — |
 | `status: _SidechainStatus` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L112)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L115)
 
 ## OstfpSoloInspection
 
@@ -2162,7 +2423,7 @@ OstfpSoloInspection
 | `source_channel_ids_with_master_path: tuple[str, ...]` | — |
 | `eligible_sidechain_ids: tuple[str, ...]` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L390)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L393)
 
 ## OstfpStoredRenderersInspection
 
@@ -2185,7 +2446,7 @@ OstfpStoredRenderersInspection
 | `native_states: tuple[OstfpNativeStateInspection, ...]` | — |
 | `alternatives: tuple[OstfpRenderAlternativeInspection, ...]` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L243)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L246)
 
 ## OstfpValidationReport
 
@@ -2216,7 +2477,7 @@ OstfpValidationReport
 
 **Used by** [validate_ostfp](archive.md#validate_ostfp)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3233)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3254)
 
 ## OstfpVelocityEditReview
 
@@ -2240,7 +2501,7 @@ OstfpVelocityEditReview
 | `role: str` | — |
 | `reasons: tuple[str, ...]` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5778)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5838)
 
 ## OstfpVelocityEditReviewError
 
@@ -2262,7 +2523,7 @@ OstfpVelocityEditReviewError
 |---|---|
 | `__init__(self, reviews: tuple[OstfpVelocityEditReview, ...])` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5784) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5844) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft)
 
 ## OstfpVelocityEditScope
 
@@ -2288,7 +2549,7 @@ OstfpVelocityEditScope
 
 **Used by** [inspect_ostfp_velocity_edit_scope](archive.md#inspect_ostfp_velocity_edit_scope)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5791)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5851)
 
 ## OstfpVisitPlaybackInspection
 
@@ -2315,7 +2576,7 @@ OstfpVisitPlaybackInspection
 | `visit: OstfpAudioVisitInspection` | — |
 | `playback: OstfpPlaybackAtInspection` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L508)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L511)
 
 ## OstfpVisitScoreTrackInspection
 
@@ -2346,7 +2607,7 @@ OstfpVisitScoreTrackInspection
 | `playing_role: str \| None` | — |
 | `playing_role_source: Literal['visit-part', 'direction', 'track'] \| None` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L419)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L422)
 
 ## package_score
 
@@ -2368,7 +2629,7 @@ package_score(source: bytes | bytearray, limits: OstfpLimits, project_id: str, t
 
 **Returns** `OstfpInspection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3051) · [Operation contract](../../API_REFERENCE.md#open-a-score-or-project) · [Usage example](../../../../../../examples/sdk/workshop/arrange.py#L78)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3072) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/offline-harmony.py#L25)
 
 ## preview_ostfp_score_subtitle_addition
 
@@ -2390,7 +2651,7 @@ preview_ostfp_score_subtitle_addition(source: bytes | bytearray, subtitle: str, 
 
 **Returns** `OstfpScoreSubtitlePresenceEditPreview`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5538) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5570) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## preview_ostfp_score_subtitle_edit
 
@@ -2412,7 +2673,7 @@ preview_ostfp_score_subtitle_edit(source: bytes | bytearray, subtitle: str, limi
 
 **Returns** `OstfpScoreSubtitleEditPreview`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5527) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5559) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## preview_ostfp_score_subtitle_removal
 
@@ -2434,7 +2695,7 @@ preview_ostfp_score_subtitle_removal(source: bytes | bytearray, limits: OstfpLim
 
 **Returns** `OstfpScoreSubtitlePresenceEditPreview`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5549) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5581) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## preview_ostfp_score_title_edit
 
@@ -2456,7 +2717,7 @@ preview_ostfp_score_title_edit(source: bytes | bytearray, title: str, limits: Os
 
 **Returns** `OstfpScoreTitleEditPreview`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5516) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L768)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5548) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L772)
 
 ## read_ostfp_document_bytes
 
@@ -2478,7 +2739,7 @@ read_ostfp_document_bytes(source: bytes | bytearray, limits: OstfpLimits, path: 
 
 **Returns** `OstfpDocumentBytes`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4374) · [Operation contract](../../API_REFERENCE.md#read-a-declared-ostfp-document)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4406) · [Operation contract](../../API_REFERENCE.md#read-a-declared-ostfp-document)
 
 ## remove_candidate_production_host_extension
 
@@ -2500,7 +2761,7 @@ remove_candidate_production_host_extension(source: bytes | bytearray, expected: 
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6107) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1706)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6167) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1706)
 
 ## remove_ostfp_score_subtitle
 
@@ -2522,7 +2783,7 @@ remove_ostfp_score_subtitle(source: bytes | bytearray, expected: ArtifactIdentit
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5641) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5672) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## replace_candidate_package_title_and_reissue_evidence
 
@@ -2542,7 +2803,7 @@ replace_candidate_package_title_and_reissue_evidence(source: bytes | bytearray, 
 
 **Call** `replace_candidate_package_title_and_reissue_evidence(source, limits, title, new_ids, max_document_bytes)`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3461) · [Operation contract](../../API_REFERENCE.md#candidate-ostfp-manifest-title-and-evidence)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3481) · [Operation contract](../../API_REFERENCE.md#candidate-ostfp-manifest-title-and-evidence) · [Usage example](../../../../../../examples/sdk/musicxml-playback/check_ostfp_tempo_save.py#L23)
 
 ## replace_candidate_production_host_extension
 
@@ -2564,7 +2825,7 @@ replace_candidate_production_host_extension(source: bytes | bytearray, expected:
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6073) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1711)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6133) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1711)
 
 ## replace_candidate_score_title
 
@@ -2584,7 +2845,7 @@ replace_candidate_score_title(source: bytes | bytearray, limits: OstfpLimits, ti
 
 **Call** `replace_candidate_score_title(source, limits, title)`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3531) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L3074)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3552) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../examples/sdk/daw-extensions/reopen_shared_ostfp.py#L47)
 
 ## replace_draft_package_title_and_reissue_evidence
 
@@ -2606,7 +2867,7 @@ replace_draft_package_title_and_reissue_evidence(source: bytes | bytearray, limi
 
 **Returns** `dict[str, object]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3441) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3462) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
 
 ## replace_draft_score_title_and_reissue_evidence
 
@@ -2628,7 +2889,7 @@ replace_draft_score_title_and_reissue_evidence(source: bytes | bytearray, limits
 
 **Returns** `dict[str, object]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3470) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3491) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
 
 ## replace_minimal_ostfp_score_title
 
@@ -2650,7 +2911,7 @@ replace_minimal_ostfp_score_title(source: bytes | bytearray, expected: ArtifactI
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5610) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5642) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## replace_ostfp_score_subtitle
 
@@ -2672,7 +2933,7 @@ replace_ostfp_score_subtitle(source: bytes | bytearray, expected: ArtifactIdenti
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5624) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5656) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
 
 ## replace_ostfp_score_title
 
@@ -2694,7 +2955,7 @@ replace_ostfp_score_title(source: bytes | bytearray, expected: ArtifactIdentity,
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5617) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L780)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5649) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L784)
 
 ## set_candidate_score_subtitle
 
@@ -2714,7 +2975,7 @@ set_candidate_score_subtitle(source: bytes | bytearray, limits: OstfpLimits, sub
 
 **Call** `set_candidate_score_subtitle(source, limits, subtitle)`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3537) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3558) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
 
 ## set_draft_score_subtitle_and_reissue_evidence
 
@@ -2736,7 +2997,95 @@ set_draft_score_subtitle_and_reissue_evidence(source: bytes | bytearray, limits:
 
 **Returns** `dict[str, object]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3480) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3500) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## stage_draft_track_freeze
+
+[JA](../../../../ja/sdk/reference/python/archive.md#stage_draft_track_freeze) · [ES](../../../../es/sdk/reference/python/archive.md#stage_draft_track_freeze) · [ZH](../../../../zh/sdk/reference/python/archive.md#stage_draft_track_freeze)
+
+**When to use**　Save a verified render as freeze audio.
+
+**What you get**　Keep the original assets and get an OSTFP candidate with the audio, Manifest references and Production record.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Production](../../../../../OVERVIEW.md#production)
+
+Stage an externally rendered PCM WAVE as a draft freeze. The host owns conditional persistence.
+
+~~~python
+stage_draft_track_freeze(source: bytes, limits: OstfpLimits, render: bytes, *, channel_id: str, render_asset_id: str, end_tick: int, input_project_sha256: str) -> DraftTrackFreezeStaging
+~~~
+
+**Call** `stage_draft_track_freeze(source, limits, render, channel_id=channel_id, render_asset_id=render_asset_id, end_tick=end_tick, input_project_sha256=input_project_sha256)`
+
+**Returns** `DraftTrackFreezeStaging`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L214) · [Operation contract](../../API_REFERENCE.md#stage-an-externally-rendered-track-freeze) · [Usage example](../../../../../../examples/sdk/track-freeze/check-host.py#L153)
+
+## stage_draft_track_rerender
+
+[JA](../../../../ja/sdk/reference/python/archive.md#stage_draft_track_rerender) · [ES](../../../../es/sdk/reference/python/archive.md#stage_draft_track_rerender) · [ZH](../../../../zh/sdk/reference/python/archive.md#stage_draft_track_rerender)
+
+**When to use**　Switch a frozen track to a new render.
+
+**What you get**　Get an OSTFP save candidate with a replacement freeze for the selected track, keeping the old WAV and other tracks.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Production](../../../../../OVERVIEW.md#production)
+
+Replace one saved freeze with a new host render while retaining the previous WAVE.
+
+~~~python
+stage_draft_track_rerender(source: bytes, limits: OstfpLimits, render: bytes, *, channel_id: str, render_asset_id: str, end_tick: int, input_project_sha256: str) -> DraftTrackFreezeStaging
+~~~
+
+**Call** `stage_draft_track_rerender(source, limits, render, channel_id=channel_id, render_asset_id=render_asset_id, end_tick=end_tick, input_project_sha256=input_project_sha256)`
+
+**Returns** `DraftTrackFreezeStaging`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L223) · [Operation contract](../../API_REFERENCE.md#replace-an-existing-freeze-render) · [Usage example](../../../../../../examples/sdk/track-freeze/check-host.py#L161)
+
+## stage_draft_track_unfreeze
+
+[JA](../../../../ja/sdk/reference/python/archive.md#stage_draft_track_unfreeze) · [ES](../../../../es/sdk/reference/python/archive.md#stage_draft_track_unfreeze) · [ZH](../../../../zh/sdk/reference/python/archive.md#stage_draft_track_unfreeze)
+
+**When to use**　Unfreeze a track while keeping the current mixer settings.
+
+**What you get**　Get an OSTFP save candidate with one freeze record removed and renders and other freezes preserved.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Production](../../../../../OVERVIEW.md#production)
+
+Stage removal of one freeze record while retaining the render and all mixer settings.
+
+~~~python
+stage_draft_track_unfreeze(source: bytes, limits: OstfpLimits, *, channel_id: str, expected_project_sha256: str) -> DraftTrackUnfreezeStaging
+~~~
+
+**Call** `stage_draft_track_unfreeze(source, limits, channel_id=channel_id, expected_project_sha256=expected_project_sha256)`
+
+**Returns** `DraftTrackUnfreezeStaging`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L316) · [Operation contract](../../API_REFERENCE.md#stage-an-unfreeze-without-deleting-the-render) · [Usage example](../../../../../../examples/sdk/track-freeze/check-host.py#L79)
+
+## stage_draft_track_unfreeze_all
+
+[JA](../../../../ja/sdk/reference/python/archive.md#stage_draft_track_unfreeze_all) · [ES](../../../../es/sdk/reference/python/archive.md#stage_draft_track_unfreeze_all) · [ZH](../../../../zh/sdk/reference/python/archive.md#stage_draft_track_unfreeze_all)
+
+**When to use**　Unfreeze every track in the project at once.
+
+**What you get**　Check all original inputs and get an unfreeze candidate and track list with renders and mixer settings preserved.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Production](../../../../../OVERVIEW.md#production)
+
+Validate all saved frozen tracks and clear their records in one candidate while retaining all render assets.
+
+~~~python
+stage_draft_track_unfreeze_all(source: bytes, limits: OstfpLimits, *, expected_project_sha256: str) -> DraftTrackUnfreezeAllStaging
+~~~
+
+**Call** `stage_draft_track_unfreeze_all(source, limits, expected_project_sha256=expected_project_sha256)`
+
+**Returns** `DraftTrackUnfreezeAllStaging`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L326) · [Operation contract](../../API_REFERENCE.md#unfreeze-all-tracks-in-one-candidate) · [Usage example](../../../../../../examples/sdk/track-freeze/check-host.py#L146)
 
 ## transfer_reviewed_production_host_extension
 
@@ -2758,7 +3107,7 @@ transfer_reviewed_production_host_extension(source: bytes | bytearray, expected_
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6089) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1685)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6149) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1685)
 
 ## UnboundOstfpResource
 
@@ -2782,7 +3131,7 @@ UnboundOstfpResource
 | `resource_kind: str` | — |
 | `resource_id: str` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L82)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L85)
 
 ## validate_candidate_audio_model
 
@@ -2804,7 +3153,7 @@ validate_candidate_audio_model(source: bytes | bytearray, limits: OstfpLimits) -
 
 **Returns** `DraftAudioModelValidation`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3384) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3405) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
 
 ## validate_candidate_audio_take_groups
 
@@ -2826,7 +3175,7 @@ validate_candidate_audio_take_groups(source: bytes | bytearray, limits: OstfpLim
 
 **Returns** `OstfpAudioTakeGroupValidation`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4455) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1047)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4487) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1047)
 
 ## validate_draft_audio_model
 
@@ -2848,7 +3197,7 @@ validate_draft_audio_model(source: bytes | bytearray, limits: OstfpLimits) -> Dr
 
 **Returns** `DraftAudioModelValidation`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3379) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3400) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
 
 ## validate_ostfp
 
@@ -2870,7 +3219,7 @@ validate_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpValidatio
 
 **Returns** `OstfpValidationReport`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3244) · [Operation contract](../../API_REFERENCE.md#ostfpの段階別validator) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L576)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3265) · [Operation contract](../../API_REFERENCE.md#ostfpの段階別validator) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L580)
 
 ## validate_ostfp_audio_model
 
@@ -2892,7 +3241,7 @@ validate_ostfp_audio_model(source: bytes | bytearray, limits: OstfpLimits) -> Dr
 
 **Returns** `DraftAudioModelValidation`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3389) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L995)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3410) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L995)
 
 ## validate_ostfp_audio_take_groups
 
@@ -2914,7 +3263,7 @@ validate_ostfp_audio_take_groups(source: bytes | bytearray, limits: OstfpLimits,
 
 **Returns** `OstfpAudioTakeGroupValidation`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4448) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L936)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L4480) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L936)
 
 ## validate_ostfp_core_resource_structure
 
@@ -2936,7 +3285,7 @@ validate_ostfp_core_resource_structure(source: bytes | bytearray, limits: OstfpL
 
 **Returns** `OstfpCoreResourceStructureInspection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3192) · [Operation contract](../../API_REFERENCE.md#ostfpのscore資源行の構造診断) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L534)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3213) · [Operation contract](../../API_REFERENCE.md#ostfpのscore資源行の構造診断) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L538)
 
 ## validate_ostfp_manifest_asset_structure
 
@@ -2958,7 +3307,7 @@ validate_ostfp_manifest_asset_structure(source: bytes | bytearray, limits: Ostfp
 
 **Returns** `OstfpManifestAssetStructureInspection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3143) · [Operation contract](../../API_REFERENCE.md#ostfp-manifest-140-素材束縛の構造診断) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L539)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3164) · [Operation contract](../../API_REFERENCE.md#ostfp-manifest-140-素材束縛の構造診断) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L543)
 
 ## validate_ostfp_manifest_structure
 
@@ -2980,7 +3329,7 @@ validate_ostfp_manifest_structure(source: bytes | bytearray, limits: OstfpLimits
 
 **Returns** `OstfpManifestStructureInspection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3161) · [Operation contract](../../API_REFERENCE.md#ostfp-manifest-140の構造診断) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L540)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3182) · [Operation contract](../../API_REFERENCE.md#ostfp-manifest-140の構造診断) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L544)
 
 ## validate_ostfp_resource_structure
 
@@ -3002,7 +3351,7 @@ validate_ostfp_resource_structure(source: bytes | bytearray, limits: OstfpLimits
 
 **Returns** `OstfpResourceStructureInspection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3210) · [Operation contract](../../API_REFERENCE.md#ostfpのcoreとportable-dsp資源行の構造診断) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L810)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3231) · [Operation contract](../../API_REFERENCE.md#ostfpのcoreとportable-dsp資源行の構造診断) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L814)
 
 ## write_candidate_audio_comp_selection
 
@@ -3024,7 +3373,7 @@ write_candidate_audio_comp_selection(source: bytes | bytearray, expected: Artifa
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5865) · [Operation contract](../../API_REFERENCE.md#保存済みaudio-compの選択) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1087)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5925) · [Operation contract](../../API_REFERENCE.md#保存済みaudio-compの選択) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1087)
 
 ## write_ostfp_audio_comp_selection
 
@@ -3046,7 +3395,7 @@ write_ostfp_audio_comp_selection(source: bytes | bytearray, expected: ArtifactId
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5874) · [Operation contract](../../API_REFERENCE.md#保存済みaudio-compの選択) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L944)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5934) · [Operation contract](../../API_REFERENCE.md#保存済みaudio-compの選択) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L944)
 
 ## write_ostfp_comp_output_velocities
 
@@ -3068,7 +3417,7 @@ write_ostfp_comp_output_velocities(source: bytes | bytearray, expected: Artifact
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5684) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L285)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5716) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L285)
 
 ## write_ostfp_note_splits
 
@@ -3094,7 +3443,7 @@ write_ostfp_note_splits(source: bytes | bytearray, expected: ArtifactIdentity, l
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5717) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.py#L86)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5749) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.py#L86)
 
 ## write_ostfp_note_velocities
 
@@ -3120,7 +3469,7 @@ write_ostfp_note_velocities(source: bytes | bytearray, expected: ArtifactIdentit
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5653) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../examples/sdk/tools-editing/host.py#L75)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5685) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../examples/sdk/tools-editing/host.py#L75)
 
 ## write_ostfp_scale_additions
 
@@ -3142,7 +3491,7 @@ write_ostfp_scale_additions(source: bytes | bytearray, expected: ArtifactIdentit
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5702) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.py#L65)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5734) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.py#L65)
 
 ## write_ostfp_velocity_batch
 
@@ -3164,4 +3513,4 @@ write_ostfp_velocity_batch(source: bytes | bytearray, expected: ArtifactIdentity
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5669) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L368)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5701) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L368)

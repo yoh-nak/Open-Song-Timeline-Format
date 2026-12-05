@@ -98,6 +98,8 @@ Coreが楽曲データを所有し、プロバイダーは候補を返します�
 
 手作業で作った出力はCore Validatorと両SDKのノート読取を通過しました。この範囲のMelody APIをTypeScript／JavaScriptとPythonに実装し、同じ位置と音高を生成・照合して確認用Coreを返せるようにしました。 [Coreのサンプル](../examples/sdk/melody-clip.ostf)
 
+ミキサー経路と添付ファイルがある既存OSTFPにも候補を反映できます。元OSTFPと内蔵スコアを照合し、添付ファイルとミキサー経路を保持した別のOSTFPを作ります。実行例では `lead-clip` に4音を追加し、`lead-mixer` から `master` までの既存の経路を保持します。 [OSTFPの実行例](../examples/sdk/melody-routing.ostfp)
+
 ## ロードマップとテスト
 
 | 段階 | 到達条件 | コスト |

@@ -22,6 +22,7 @@ import { writeDraftCoreCompOutputVelocities, writeDraftCoreNoteVelocities, write
 import { writeDraftCoreScaleAdditions } from "./tool-scale.js";
 import { writeDraftCoreNoteSplits } from "./tool-note-split.js";
 import { materializeHarmonyCandidate, type HarmonyCandidate, type HarmonyGenerationRequest } from "./music-generation.js";
+import { materializeMelodyCandidate, type MelodyCandidate, type MelodyGenerationRequest } from "./melody-generation.js";
 import { zipPathKey } from "./zip-path.js";
 import { inspectNotation, inspectCoreVocalReferences, createDraftEntityResolver, inspectDraftEntityRefs, inspectInterchange, inspectInterchangeTargets } from "./core-references.js";
 
@@ -5218,6 +5219,19 @@ export async function materializeOstfpHarmonyCandidate(
   return output;
 }
 
+/** Return a new OSTFP 2.0 with Melody notes in one Clip and rebind routing-only Production. */
+export async function materializeOstfpMelodyCandidate(
+  source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits,
+  request: MelodyGenerationRequest, candidate: MelodyCandidate,
+): Promise<ByteSequence> {
+  const output = await replaceOstfpScoreString(source, expected, "", limits, true,
+    async (score, _identity, _value, maxBytes) =>
+      (await materializeMelodyCandidate(score, request, candidate, maxBytes)).output,
+    "melody", inspectNativeOstfpCandidate);
+  await inspectNativeOstfpCandidate(output.copyBytes(), limits);
+  return output;
+}
+
 /** Prepare a Note split in an OSTFP 1.4 package with optional routing-only Production. */
 export async function writeOstfpNoteSplits(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, trackId: string, clipId: string,
@@ -5235,7 +5249,7 @@ export async function writeOstfpNoteSplits(
 
 async function replaceOstfpScoreString(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, value: string, limits: OstfpLimits, allowAssets: boolean,
-  replaceScore = replaceCoreTitle, editKind?: "velocity" | "scale" | "split" | "harmony",
+  replaceScore = replaceCoreTitle, editKind?: "velocity" | "scale" | "split" | "harmony" | "melody",
   inspect: (source: Uint8Array, limits: OstfpLimits) => Promise<OstfpInspection<CoreReadVersion>> = inspectOstfp,
 ): Promise<ByteSequence> {
   if (expected === null || typeof expected !== "object") {
@@ -5255,7 +5269,7 @@ async function replaceOstfpScoreString(
   const manifest = record(parseJson(manifestBytes));
   const documents = records(manifest.documents);
   if (editKind !== undefined) {
-    const reviews = collectMusicalScoreEditReviews(inspection, documents);
+    const reviews = collectMusicalScoreEditReviews(inspection, documents, editKind === "melody");
     if (reviews.length) {
       if (editKind === "velocity") throw new OstfpVelocityEditReviewError(reviews);
       throw new SdkError("SDK.UNSUPPORTED_FORMAT", "OSTFP Score edit requires separate companion review.");
@@ -5704,7 +5718,7 @@ function preservableNativeVst3Devices(value: unknown): boolean {
 }
 
 function collectMusicalScoreEditReviews(
-  inspection: OstfpInspection<CoreReadVersion>, documents: RecordValue[],
+  inspection: OstfpInspection<CoreReadVersion>, documents: RecordValue[], routingOnly = false,
 ): readonly OstfpVelocityEditReview[] {
   const reviews: OstfpVelocityEditReview[] = [];
   for (const descriptor of documents) {
@@ -5713,6 +5727,12 @@ function collectMusicalScoreEditReviews(
     const reasons: string[] = [];
     if (role === "productionSession") {
       const production = record(parseJson(inspection.readMember(documentPath).copyBytes()));
+      if (routingOnly && (["devices", "audioRegions", "audioTakeGroups"].some(key =>
+        records(production[key] ?? []).length !== 0) ||
+        records(production.assets ?? []).some(asset => asset.purpose !== "other"))) {
+        reviews.push(Object.freeze({ documentPath, role, reasons: Object.freeze(["production-routing-only-required"]) }));
+        continue;
+      }
       const channels = records(production.channels);
       if (Object.keys(production).every(key => ["profile", "profileVersion", "score", "channels", "automation", "notes", "devices", "assets", "audioRegions", "audioTakeGroups"].includes(key)) &&
           (production.notes === undefined || typeof production.notes === "string") &&
