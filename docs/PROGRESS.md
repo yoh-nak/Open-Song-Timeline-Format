@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Audio Unitのゲインが落ち着く位置を測る
+
+developの542bfb15から、予約イベントを1回だけ送信し、実際の出力を連続4096サンプル測るようにした。25%の期待波形と絶対誤差100万分の1以内で一致する区間が測定末尾まで512サンプル以上続く場合に、その区間の開始位置を記録する。WindowsのOSTFP読み戻しは通過。macOSの実測はCIで確認する。 [AUの再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## OSTFPの曲中ゲインをAudio Unitのサンプル位置へ渡す
 
 developの15cd75bdで、OSTFPのSource Tick 16に保存したゲイン25%を48 kHzのサンプル375に対応付けた。macOSのジョブ145796031956では、Apple標準ミキサーが予約を受理し、パラメーターの読み戻しは25%だった。PCMはサンプル376から徐々に変化し、そのブロックの137サンプルが指定位置で切り替わるステップ波形と異なった。開始ゲインの再適用とUndoは通過。次は追加の操作を行わずに後続ブロックを測り、25%に落ち着く位置を確認する。正式リリースは保留。 [AUの試験手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) · [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559121591/job/145796031956)

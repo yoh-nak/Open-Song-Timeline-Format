@@ -16,6 +16,7 @@
 namespace {
 constexpr auto volume = kMultiChannelMixerParam_Volume;
 constexpr UInt32 block_frames = 512;
+constexpr UInt32 step_probe_blocks = 8;
 constexpr std::array<float, 4> signal{0.5F, -0.25F, 0.125F, -0.5F};
 
 void checked(OSStatus status, const char* operation) {
@@ -100,10 +101,13 @@ public:
         if (!schedule.called) throw std::runtime_error("pre-render notification did not run");
         std::cout << "{\"status\":\"step-probed\",\"scheduleStatus\":" << schedule.status
                   << ",\"value\":" << read() << ",\"samples\":[";
-        for (UInt32 frame = 0; frame < block_frames; ++frame) {
-            if (frame != 0) std::cout << ',';
-            if (!std::isfinite(output[frame])) throw std::runtime_error("non-finite mixer output");
-            std::cout << output[frame];
+        for (UInt32 block = 0; block < step_probe_blocks; ++block) {
+            if (block != 0) output = render_block();
+            for (UInt32 frame = 0; frame < block_frames; ++frame) {
+                if (block != 0 || frame != 0) std::cout << ',';
+                if (!std::isfinite(output[frame])) throw std::runtime_error("non-finite mixer output");
+                std::cout << output[frame];
+            }
         }
         std::cout << "]}" << std::endl;
     }

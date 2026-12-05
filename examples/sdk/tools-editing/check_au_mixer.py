@@ -77,9 +77,11 @@ class AudioUnitMixer:
         offset, parameter = reopen_timed_gain(catalog)
         scope, _element, parameter_id = parameter["id"].split(":")
         reply = self._send(f'schedule-gain {scope} {parameter_id} {offset} {parameter["value"] / 100:.17g}')
-        assert reply["status"] == "step-probed" and len(reply["samples"]) == 512, reply
+        block_frames = 512
+        measurement_frames = block_frames * 8
+        assert reply["status"] == "step-probed" and len(reply["samples"]) == measurement_frames
         pattern = (0.5, -0.25, 0.125, -0.5)
-        baseline = [pattern[i % len(pattern)] for i in range(512)]
+        baseline = [pattern[i % len(pattern)] for i in range(measurement_frames)]
         target = [sample * 0.25 for sample in baseline]
 
         def differences(expected):
@@ -88,8 +90,13 @@ class AudioUnitMixer:
 
         changed = differences(baseline)
         deviations = differences(baseline[:offset] + target[offset:])
+        last_deviation = deviations[-1] if deviations else offset - 1
+        settled = last_deviation + 1 if measurement_frames - last_deviation - 1 >= block_frames else None
+        assert not changed or changed[0] >= offset, "Audio Unit output changed before the scheduled frame"
         print(f'Audio Unit scheduled gain: expected offset {offset}; OSStatus {reply["scheduleStatus"]}; '
-              f'first changed frame {changed[0] if changed else None}; step deviations {len(deviations)}; '
+              f'first changed frame {changed[0] if changed else None}; '
+              f'first-block step deviations {sum(frame < block_frames for frame in deviations)}; '
+              f'settled frame {settled} within {measurement_frames} frames; '
               f'control readback {reply["value"]}; samples around step {reply["samples"][offset - 2:offset + 3]}.')
 
 
