@@ -761,7 +761,7 @@ generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLe
 
 **返回值** `Promise<HarmonyCandidate>`
 
-[声明](../../../../../../sdk/typescript/src/music-generation.ts#L243) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/compose-offline.mjs#L24)
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L244) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/compose-offline.mjs#L24)
 
 ## generateMelody
 
@@ -1470,7 +1470,7 @@ materializeHarmonyCandidate(source: Uint8Array, request: HarmonyGenerationReques
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
 
-[声明](../../../../../../sdk/typescript/src/music-generation.ts#L256) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/compose-offline.mjs#L25)
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L257) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/compose-offline.mjs#L25)
 
 ## materializeMelodyCandidate
 

@@ -172,9 +172,12 @@ def _read_context(source, request, max_byte_length):
     timeline = _row(root["timeline"])
     meters = timeline["meterChanges"]
     meter = _row(meters[0]) if len(meters) == 1 else {}
-    if meter.get("at") != 0 or meter.get("denominator") != 4 or meter.get("numerator") not in (3, 4):
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Harmony generation requires fixed 3/4 or 4/4.")
-    ticks_per_bar = int(meter["numerator"]) * ppq
+    numerator, denominator = meter.get("numerator"), meter.get("denominator")
+    simple = denominator == 4 and numerator in (3, 4)
+    compound = denominator == 8 and numerator == 6
+    if meter.get("at") != 0 or not (simple or compound):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Harmony generation requires fixed 3/4, 4/4 or 6/8.")
+    ticks_per_bar = (3 if compound else int(numerator)) * ppq
     end = start + 4 * ticks_per_bar
     if (not _tick(end) or start % ticks_per_bar
             or ("duration" in timeline and (not _tick(timeline["duration"]) or end > timeline["duration"]))):

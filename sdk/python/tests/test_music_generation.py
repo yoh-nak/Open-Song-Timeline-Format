@@ -413,6 +413,30 @@ class HarmonyGenerationTests(unittest.TestCase):
                 core["timeline"]["meterChanges"].append({"at": 2 * bar, "numerator": 4, "denominator": 4})
                 self.assert_code("SDK.UNSUPPORTED_FORMAT", generate_harmony, json.dumps(core).encode(), request, CAP)
 
+    def test_harmony_preserves_six_eight_and_gives_provider_the_full_bar(self):
+        profile = inspect_implementation_profile(describe_capabilities(), CAP)
+        claim = next(value for value in profile["claims"] if value["id"] == "offline-harmony-6-8")
+        self.assertEqual(claim["actions"], ("generate",))
+        core = json.loads(SOURCE)
+        core["ppq"] = 481
+        core["timeline"]["meterChanges"] = [dict(at=0, numerator=6, denominator=8)]
+        source = json.dumps(core).encode()
+        request = replace(request_for(FIXTURE["offline"]), start_tick=1443)
+
+        def provider(context):
+            self.assertEqual(context.ticks_per_bar, 1443)
+            recipe = FIXTURE["external"]["provider"]
+            return HarmonyProviderResult(recipe["engineId"], recipe["engineVersion"], tuple(recipe["degrees"]))
+
+        candidate = generate_harmony(source, request, CAP, provider)
+        output = materialize_harmony_candidate(source, request, candidate, CAP).output.copy_bytes()
+        reopened = json.loads(output)
+        self.assertEqual(reopened["timeline"], core["timeline"])
+        self.assertEqual([(chord["start"], chord["duration"]) for chord in reopened["harmony"]["chords"]],
+                         [(1443, 1443), (2886, 1443), (4329, 1443), (5772, 1443)])
+        core["timeline"]["meterChanges"][0]["numerator"] = 9
+        self.assert_code("SDK.UNSUPPORTED_FORMAT", generate_harmony, json.dumps(core).encode(), request, CAP)
+
     def check_chords(self, chords, config):
         self.assertEqual([chord["id"] for chord in chords],
                          [f"{config['request']['id']}.chord.{i + 1}" for i in range(4)])

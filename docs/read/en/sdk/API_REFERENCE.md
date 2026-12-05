@@ -49,7 +49,9 @@ On a provider recovery route, derive the requester from the authenticated grant.
 
 ## Generate four bars of harmony offline
 
-`generateHarmony` and `generate_harmony` take standalone Core 6.0.0 bytes, a request ID of at most 120 characters, a bar-aligned Source Tick, a spelled tonic and a byte limit. A request may name up to 128 protected ranges. With fixed 3/4 or 4/4 from Source Tick 0, each chord fills one bar. The `--waltz` example displays 2880 Source Ticks per chord at 960 PPQ. The default recipe proposes C, F, G and C in C major. An optional HarmonyProvider receives the key, PPQ, range and input identity and returns four diatonic degrees and its engine identity.
+`generateHarmony` and `generate_harmony` take standalone Core 6.0.0 bytes, a request ID of at most 120 characters, a bar-aligned Source Tick, a spelled tonic and a byte limit. A request may name up to 128 protected ranges. With fixed 3/4, 4/4 or 6/8 from Source Tick 0, each chord fills one bar. The `--waltz` example displays 2880 Source Ticks per chord at 960 PPQ. The default recipe proposes C, F, G and C in C major. An optional HarmonyProvider receives the key, PPQ, range and input identity and returns four diatonic degrees and its engine identity.
+
+The `--six-eight` example saves a fixed 6/8 signature. Each chord covers six eighth notes, so its length is 2880 Source Ticks at 960 PPQ.
 
 `materializeHarmonyCandidate` and `materialize_harmony_candidate` recheck the exact input and authorized request, then return a new Score, its original bytes, inspection and verified candidate. The only change is to `harmony.chords`. Protected ranges, existing chords in range, invalid key or meter, duplicate IDs, stale input and unreviewed `generation` or `extensions` prevent materialization. File publication belongs to the caller. The example wraps the new Core with `packageScore` or `package_score` and reopens it.
 

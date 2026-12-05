@@ -500,7 +500,7 @@ await materializeOstfpHarmonyCandidate(source, expected, limits, request, candid
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L5271) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/offline-harmony.mjs#L34)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5271) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/offline-harmony.mjs#L38)
 
 ## materializeOstfpMelodyCandidate
 
@@ -602,7 +602,7 @@ await packageScore(source, limits, projectId, title)
 
 **Devuelve** `Promise<OstfpInspection<"6.0.0" | "5.4.0">>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L2842) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/offline-harmony.mjs#L44)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L2842) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/offline-harmony.mjs#L50)
 
 ## previewOstfpScoreSubtitleAddition
 

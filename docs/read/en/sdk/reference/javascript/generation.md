@@ -502,7 +502,7 @@ await generateHarmony(source, request, maxByteLength, provider)
 
 **Returns** `Promise<HarmonyCandidate>`
 
-[Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L243) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/compose-offline.mjs#L24)
+[Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L244) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/compose-offline.mjs#L24)
 
 ## generateMelody
 
@@ -934,7 +934,7 @@ await materializeHarmonyCandidate(source, request, candidate, maxByteLength)
 
 **Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L256) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/compose-offline.mjs#L25)
+[Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L257) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/compose-offline.mjs#L25)
 
 ## materializeMelodyCandidate
 

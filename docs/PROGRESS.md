@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 固定6/8に1小節ずつコードを生成する
+
+developのddfcee59から、両SDKで固定6/8の4小節にコードを生成できるようにした。WindowsでJavaScriptとPythonの生成試験が26件ずつ通過。481 PPQではProviderに1小節1443 Tickが渡り、保存後も6/8を保持した。960 PPQの例ではC・F・G・Cの開始は0・2880・5760・8640。両SDKの807バイトは一致し、Validatorの診断は0件。正式リリースは保留。 [6/8のHarmony API](read/ja/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+
+次は、同じ四分音符テンポでも異なる6/8と3/4の拍のまとまりを、独立DSPで聞き比べる例を検証する。
+
 ## 8音に対する128件のPitch Bendを測定する
 
 developの49d14ee4から、CLAP参照ホストに密なベンドの測定を追加した。Windows x64のReleaseビルドで8件のCLAP試験が通過。48 kHzの256フレームに8音で計128件のベンドを送り、独立DSPとCLAPのステレオFloat32は一致した。2万回の測定で中央値とP99は独立DSPが26.2・130.7 µs、CLAPが43.9・308.1 µs。約5333 µsの周期を超えたのはそれぞれ9回と11回。正式リリースは保留。 [測定手順と値](read/ja/sdk/portable-dsp/README.md#measure-polyphonic-clap-bends)

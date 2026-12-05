@@ -164,11 +164,12 @@ async function readContext(source: Uint8Array, request: HarmonyGenerationRequest
   const timeline = row(root.timeline);
   const meters = timeline.meterChanges as unknown[];
   const meter = meters.length === 1 ? row(meters[0]) : {};
-  if (meter.at !== 0 || meter.denominator !== 4 ||
-      (meter.numerator !== 3 && meter.numerator !== 4)) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Harmony generation requires fixed 3/4 or 4/4.");
+  const simple = meter.denominator === 4 && (meter.numerator === 3 || meter.numerator === 4);
+  const compound = meter.denominator === 8 && meter.numerator === 6;
+  if (meter.at !== 0 || (!simple && !compound)) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Harmony generation requires fixed 3/4, 4/4 or 6/8.");
   }
-  const ticksPerBar = meter.numerator * ppq;
+  const ticksPerBar = (compound ? 3 : meter.numerator as number) * ppq;
   const endTick = startTick + 4 * ticksPerBar;
   if (!tick(endTick) || startTick % ticksPerBar !== 0 ||
       (timeline.duration !== undefined && (!tick(timeline.duration) || endTick > timeline.duration))) {

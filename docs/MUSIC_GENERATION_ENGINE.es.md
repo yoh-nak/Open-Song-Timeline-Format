@@ -257,6 +257,8 @@ La generación usa posiciones Source Tick medidas desde 0. Con 480 PPQ en 4/4, l
 
 Harmony también admite 3/4 fijo a partir del compás declarado en el tick 0. Con el SDK instalado, ejecuta `node examples/sdk/offline-harmony.mjs --waltz` o `python examples/sdk/offline-harmony.py --waltz`. A 960 PPQ, el proyecto reabierto contiene C, F, G y C en los ticks 0, 2880, 5760 y 8640.
 
+Usa `--six-eight` para conservar el compás compuesto en Core. Cada acorde ocupa seis corcheas. A 960 PPQ, sus posiciones coinciden con las del ejemplo 3/4. Melody, Bass, Rhythm y Phrase admiten patrones de notas en 3/4 y 4/4 fijos.
+
 Ejecuta `offline-phrase` con `--waltz` para un compás fijo de 3/4. A 480 PPQ, las tres partes empiezan en el Source Tick 1440 y el Core combina tres notas de melodía, dos de bajo y nueve golpes. Al editar y reabrir un OSTFP con solo el Score se obtuvieron los mismos bytes.
 
 Pasa `examples/sdk/phrase-two-bars-waltz.ostf` a cualquiera de los ejemplos de secuencia para producir dos compases de 3/4. C y F empiezan en los Source Ticks 0 y 1440. Se conservan los números de compás y se generan seis notas de melodía, cuatro de bajo y 18 golpes. La preescucha de las dos partes tonales a 48 kHz inicia el segundo compás en el cuadro 77143 y rende 154286 cuadros estéreo. Ambos tamaños de bloque, 257 y 4096, produjeron el mismo WAV. [3/4 Core](../examples/sdk/phrase-two-bars-waltz.ostf)

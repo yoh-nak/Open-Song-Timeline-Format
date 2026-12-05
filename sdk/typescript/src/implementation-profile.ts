@@ -55,6 +55,8 @@ export function describeCapabilities(): Uint8Array {
       "org.ostf.sdk.offline-harmony-seed.v1", "An unsigned 32-bit seed selects a repeatable built-in diatonic Harmony recipe for the requested ending."),
     claim("offline-harmony-3-4", "generative", "generate", "OSTF", ["6.0.0"],
       "org.ostf.sdk.offline-harmony-3-4.v1", "Four one-bar Harmony Chords over a fixed 3/4 Source Tick grid."),
+    claim("offline-harmony-6-8", "generative", "generate", "OSTF", ["6.0.0"],
+      "org.ostf.sdk.offline-harmony-6-8.v1", "Four one-bar Harmony Chords over a fixed 6/8 Source Tick grid."),
     claim("offline-melody", "generative", "generate", "OSTF", ["6.0.0"],
       "org.ostf.sdk.offline-melody.v1", "Four quarter Notes from one structured triad over a complete fixed 4/4 bar in an existing empty melodic Clip."),
     claim("offline-melody-3-4", "generative", "generate", "OSTF", ["6.0.0"],

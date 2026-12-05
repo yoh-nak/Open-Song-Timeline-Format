@@ -54,7 +54,9 @@ Submitを試みたもののローカルに受理の記録がない場合、任�
 
 ## オフラインで4小節のコード進行を作る
 
-`generateHarmony` または `generate_harmony` に単体Core 6.0.0のバイト列、120文字以内の依頼ID、小節先頭のSource Tick、音名を明示した主音、バイト上限を渡します。保護範囲は最大128件指定できます。Source Tick 0から固定3/4または4/4で、1小節に1コード入ります。960 PPQの `--waltz` の例では、1コードは2880 Source Tickです。既定のCメジャーならC、F、G、Cを提案します。HarmonyProviderを指定する場合は、元バイトの識別と調・PPQ・範囲を読み取り、生成器のID・版と4つの度数を返します。
+`generateHarmony` または `generate_harmony` に単体Core 6.0.0のバイト列、120文字以内の依頼ID、小節先頭のSource Tick、音名を明示した主音、バイト上限を渡します。保護範囲は最大128件指定できます。Source Tick 0から固定3/4・4/4・6/8で、1小節に1コード入ります。960 PPQの `--waltz` の例では、1コードは2880 Source Tickです。既定のCメジャーならC、F、G、Cを提案します。HarmonyProviderを指定する場合は、元バイトの識別と調・PPQ・範囲を読み取り、生成器のID・版と4つの度数を返します。
+
+`--six-eight` の例では固定6/8を保存します。コードは八分音符6つ分を占めるため、960 PPQでは2880 Source Tickです。
 
 `materializeHarmonyCandidate` または `materialize_harmony_candidate` は元バイトと権限のある依頼を照合し、`harmony.chords` を追加した確認用Core、原本、読込結果、照合済み候補を返します。保護範囲、既存コードとの重なり、非対応の調や拍子、重複ID、古い元バイト、依存関係のレビューが必要な `generation` や `extensions` は拒否します。保存は呼び出し側で行います。例では `packageScore` または `package_score` で新しいOSTFPを作り、開き直します。
 

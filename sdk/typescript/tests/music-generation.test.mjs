@@ -53,6 +53,28 @@ test("Harmony fills four complete bars in fixed 3/4", async () => {
   }
 });
 
+test("Harmony preserves the fixed 6/8 signature and gives the provider the full bar", async () => {
+  const profile = inspectImplementationProfile(describeCapabilities(), cap);
+  assert.deepEqual(profile.claims.find(claim => claim.id === "offline-harmony-6-8").actions, ["generate"]);
+  const core = JSON.parse(source);
+  core.ppq = 481;
+  core.timeline.meterChanges = [{at: 0, numerator: 6, denominator: 8}];
+  const bar = 1443;
+  const request = {...fixture.offline.request, startTick: bar};
+  const input = encode(core);
+  const candidate = await generateHarmony(input, request, cap, context => {
+    assert.equal(context.ticksPerBar, bar);
+    return fixture.external.provider;
+  });
+  const result = await materializeHarmonyCandidate(input, request, candidate, cap);
+  const reopened = JSON.parse(Buffer.from(result.output.copyBytes()));
+  assert.deepEqual(reopened.timeline, core.timeline);
+  assert.deepEqual(reopened.harmony.chords.map(chord => [chord.start, chord.duration]),
+    [[1443,1443], [2886,1443], [4329,1443], [5772,1443]]);
+  core.timeline.meterChanges[0].numerator = 9;
+  await assert.rejects(generateHarmony(encode(core), request, cap), codeIs("SDK.UNSUPPORTED_FORMAT"));
+});
+
 test("Source Tick generation preserves display bar numbering", async () => {
   const harmonyCore = JSON.parse(source);
   harmonyCore.timeline.barOrigin = 1;
