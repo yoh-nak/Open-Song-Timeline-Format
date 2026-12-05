@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 別のローカルMCP接続で発音と無音の区間を測る
+
+developの2b0078abから、レンダー側が返したWAV名を独立した検査サーバーに渡す実行例を追加した。WindowsでMCPの全回帰試験と直接レンダー4件が通過した。8フレームの試験でチャンネル別のピーク・ピーク位置・RMSを照合。1秒の実行例は直接CLIと同じWAVになり、50ミリ秒窓20個のうち450〜500ミリ秒と950〜1,000ミリ秒はピークとRMSがゼロだった。両方の発音区間のピークは最大0.25。Linux CIの実行結果は未確認。正式リリースは保留。 [4言語の実行手順と測定図](read/ja/sdk/portable-dsp/README.md#inspect-sine-voice-over-mcp)
+
+次は `sdk/typescript/src/package.ts` と `sdk/python/src/ostf_sdk/_package.py` のMelody採用処理を照合し、既存のルーティングを保持しながらPhraseの3パートを一度にOSTFPへ採用する範囲を決める。
+
 ## ローカルMCPから発音リストをWAVにする
 
 developの60ef12a6から、既存のstdioアダプターで発音リストをJSON引数として受け取る `portable_dsp_wav_sine_voice` を追加した。Windowsでは現行DLLと旧ABI 1 DLL 2種類のMCP試験が通過。8フレームのステレオ出力が直接CLIのWAVと全バイト一致し、出力先の上書きと音声フォルダ外へのパスを拒否した。旧DLLのツール一覧には音源が現れない。正式リリースは保留。 [ローカルMCPの使い方](read/ja/sdk/portable-dsp/README.md#sine-voice-program-over-mcp)

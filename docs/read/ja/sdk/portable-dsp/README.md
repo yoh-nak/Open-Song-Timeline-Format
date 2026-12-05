@@ -422,6 +422,21 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 `portable_dsp_wav_sine_voice` の `destination` に設定済みの音声フォルダ内で未使用のWAVファイル名を指定し、`program` に下記の例のJSONオブジェクトを直接渡します。`blockFrames` で処理単位を指定できます。読み込んだCライブラリが単音音源のAPIを公開している場合に、ツール一覧に表示されます。結果にはWAVファイル名と `audioResult.outputFrames`（フレーム数）、`audioResult.eventCount`（イベント数）が入ります。WindowsではMCPと直接実行で処理単位を変え、WAVの全バイトが一致することを確認しました。 [発音リストの例](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
 
+<a name="inspect-sine-voice-over-mcp"></a>
+
+#### 別のMCP接続で発音と無音の区間を測る
+
+```sh
+python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
+  ./c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py \
+  ./example-build/portable_dsp_wav_gain ./audio examples/c-api/sine_voice_program.json \
+  measured-voice.wav --sine-program --frames-per-window 2400
+```
+
+クライアントはレンダー側が返したWAV名を独立したローカル検査サーバーに渡します。JSON結果には窓ごとのチャンネル別ピーク、ピーク位置、RMSが入ります。付属の例ではフレーム21,600〜23,999と45,600〜47,999のピークとRMSがゼロで、2つの音のピークは最大0.25でした。
+
+![50ミリ秒ごとに測定した左チャンネルのピークとRMS](../../../../../sdk/portable-dsp/examples/c-api/sine-mcp-measurement.svg)
+
 <a name="compress-pcm16-wav"></a>
 
 <a id="write-a-compressed-pcm16-wav"></a>

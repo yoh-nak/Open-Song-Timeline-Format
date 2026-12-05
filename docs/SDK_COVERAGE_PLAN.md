@@ -94,6 +94,8 @@ A standalone PCM16 WAV command reads a JSON program with absolute sample-frame n
 
 The optional local MCP adapter accepts the same program inline when the library exports the instrument API. Windows verified byte equality with direct rendering and that two earlier ABI 1 libraries do not advertise the tool. [Note programs over MCP](../sdk/portable-dsp/README.md#sine-voice-program-over-mcp)
 
+The standalone MCP client can hand the rendered basename to an independent WAV inspector, returning measured per-channel peak, peak position and RMS windows alongside instrument metadata. [Render and inspect a note program](../sdk/portable-dsp/README.md#inspect-sine-voice-over-mcp)
+
 The optional independent CLAP sine module accepts MIDI 1.0 Note On and Note Off and uses the planar Portable DSP output. The Windows host and independent validator checked sample-rate handling, MIDI event timing and stereo rendering. Production DAW integration remains unverified. [CLAP sine instrument](../sdk/portable-dsp/README.md#clap-sine-instrument)
 
 ## AI connection for OSTF clients

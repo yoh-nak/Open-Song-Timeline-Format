@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Render a WAV over MCP and inspect both WAVs over a second connection."""
+"""Render a WAV over local MCP and measure audio over a separate local connection."""
 
 import argparse
 import asyncio
@@ -12,6 +12,7 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 from portable_dsp_fir_wav import parse_coefficient_array
+from portable_dsp_sine_voice_wav import read_sine_voice_program
 
 
 async def connect(stack, script, *arguments):
@@ -117,19 +118,34 @@ async def compress_and_compare(library, inspect_adapter, wav_tool, directory, *,
     return rendered | {"comparison": comparison}
 
 
+async def synthesize_and_inspect(library, inspect_adapter, wav_tool, directory, *, program, destination,
+                                 frames_per_window):
+    async with open_tools(library, inspect_adapter, wav_tool, directory) as (processor, inspection):
+        rendered = await call(processor, "portable_dsp_wav_sine_voice", {
+            "program": program, "destination": destination,
+        })
+        audio = rendered["audioResult"]
+        measured = await call(inspection, "portable_dsp_wav_inspect", {
+            "source": rendered["artifact"]["name"], "startFrame": 0, "frameCount": audio["outputFrames"],
+            "framesPerWindow": frames_per_window, "includeWindowPeakFrames": True, "includeWindowRms": True,
+        })
+    return rendered | {"inspection": measured}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("library", type=Path)
     parser.add_argument("inspect_adapter", type=Path, help="Path to wav_gain_mcp.py")
     parser.add_argument("wav_tool", type=Path, help="Path to the standalone WAV executable")
     parser.add_argument("audio_directory", type=Path)
-    parser.add_argument("source")
+    parser.add_argument("source", help="Audio basename, or a local JSON file for --sine-program")
     parser.add_argument("destination")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--delay-frames", type=int)
     mode.add_argument("--cutoff-hz", type=float)
     mode.add_argument("--coefficients-json", type=parse_coefficient_array)
     mode.add_argument("--threshold-db", type=float, help="Enable compression with this threshold in dBFS")
+    mode.add_argument("--sine-program", action="store_true", help="Render a JSON note program before measuring")
     parser.add_argument("--ratio", type=float)
     parser.add_argument("--knee-db", type=float)
     parser.add_argument("--attack-frames", type=int)
@@ -151,7 +167,15 @@ def main():
     else:
         if options.frames_per_window <= 0:
             parser.error("--frames-per-window must be positive")
-        if options.threshold_db is not None:
+        if options.sine_program:
+            try:
+                program = read_sine_voice_program(options.source)
+            except (OSError, ValueError) as error:
+                parser.error(str(error))
+            operation = synthesize_and_inspect(
+                *backend, program=program, destination=options.destination, frames_per_window=options.frames_per_window,
+            )
+        elif options.threshold_db is not None:
             if options.ratio is None:
                 parser.error("Compression requires --ratio.")
             operation = compress_and_compare(

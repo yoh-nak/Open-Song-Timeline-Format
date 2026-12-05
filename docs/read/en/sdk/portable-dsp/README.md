@@ -409,6 +409,21 @@ The supplied program renders a 48 kHz stereo file with 48,000 frames and four ev
 
 Call `portable_dsp_wav_sine_voice` with `destination` set to an unused WAV basename in the configured audio directory and `program` set to the JSON object from the linked example. The optional `blockFrames` is a processing size. The tool is listed when the loaded C library exports the sine-voice API. The structured result returns the artifact name and `audioResult.outputFrames` and `audioResult.eventCount`. The Windows stdio test compared the output byte for byte with the direct WAV command using different block sizes. [Program example](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
 
+<a name="inspect-sine-voice-over-mcp"></a>
+
+#### Measure the rendered note program
+
+```sh
+python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
+  ./c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py \
+  ./example-build/portable_dsp_wav_gain ./audio examples/c-api/sine_voice_program.json \
+  measured-voice.wav --sine-program --frames-per-window 2400
+```
+
+The client passes the WAV basename from the renderer to an independent local inspection server. The JSON report includes per-channel peaks, peak frame positions and RMS for each window. The supplied program has zero peak and RMS in frames 21,600–23,999 and 45,600–47,999. The measured peak reaches 0.25 in both notes.
+
+![Measured left-channel peak and RMS in twenty 50 ms windows](../../../../../sdk/portable-dsp/examples/c-api/sine-mcp-measurement.svg)
+
 <a name="compress-pcm16-wav"></a>
 
 #### Write a compressed PCM16 WAV

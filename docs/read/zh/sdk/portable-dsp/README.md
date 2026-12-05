@@ -422,6 +422,21 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 调用 `portable_dsp_wav_sine_voice` 时，将 `destination` 设为已配置的音频目录中尚未使用的 WAV 文件名，将示例中的 JSON 对象直接作为 `program` 传入。可选的 `blockFrames` 指定处理块大小。C 库导出正弦音源 API 时，工具列表才会显示此工具。结构化结果包含文件名、`audioResult.outputFrames` 和 `audioResult.eventCount`。Windows 测试以不同块大小执行 MCP 和直接命令，验证了输出逐字节一致。 [音符程序示例](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
 
+<a name="inspect-sine-voice-over-mcp"></a>
+
+#### 测量渲染后的音符程序
+
+```sh
+python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
+  ./c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py \
+  ./example-build/portable_dsp_wav_gain ./audio examples/c-api/sine_voice_program.json \
+  measured-voice.wav --sine-program --frames-per-window 2400
+```
+
+客户端将渲染工具返回的 WAV 文件名交给独立的本地检测服务。JSON 报告包含每个窗口内各声道的峰值、峰值帧位置和 RMS。示例在第 21,600 至 23,999 帧和第 45,600 至 47,999 帧的峰值与 RMS 均为零。两段音符的峰值均达到 0.25。
+
+![左声道每 50 毫秒窗口的实测峰值和 RMS](../../../../../sdk/portable-dsp/examples/c-api/sine-mcp-measurement.svg)
+
 <a name="compress-pcm16-wav"></a>
 
 <a id="write-a-compressed-pcm16-wav"></a>

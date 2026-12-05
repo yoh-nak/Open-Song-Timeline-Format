@@ -127,7 +127,7 @@ def render_sine_voice_wav(library_path, destination, *, program, block_frames=DE
     return {"sampleRateHz": rate, "channels": channels, "outputFrames": frames, "eventCount": len(events)}
 
 
-def _read_program(path):
+def read_sine_voice_program(path):
     with Path(path).open("rb") as source:
         raw = source.read(MAX_PROGRAM_BYTES + 1)
     if len(raw) > MAX_PROGRAM_BYTES:
@@ -154,7 +154,7 @@ def main(argv=None):
     parser.add_argument("--block-frames", type=int, default=DEFAULT_BLOCK_FRAMES)
     options = parser.parse_args(argv)
     try:
-        result = render_sine_voice_wav(options.library, options.destination, program=_read_program(options.program),
+        result = render_sine_voice_wav(options.library, options.destination, program=read_sine_voice_program(options.program),
                                        block_frames=options.block_frames)
     except (OSError, ValueError, TypeError, RuntimeError, MemoryError, EOFError, wave.Error) as error:
         parser.exit(1, f"{error}\n")

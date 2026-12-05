@@ -422,6 +422,21 @@ El programa incluido genera 48.000 fotogramas estéreo a 48 kHz con cuatro event
 
 En `portable_dsp_wav_sine_voice`, usa `destination` para indicar un nombre WAV sin usar en la carpeta de audio configurada y pasa el objeto JSON del ejemplo como `program`. El campo opcional `blockFrames` indica el tamaño de procesamiento. La herramienta aparece cuando la biblioteca C exporta la API del oscilador. El resultado incluye el nombre del archivo, `audioResult.outputFrames` y `audioResult.eventCount`. La prueba en Windows confirmó que la salida y la del comando directo eran idénticas byte a byte con distintos tamaños de bloque. [Ejemplo de programa](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
 
+<a name="inspect-sine-voice-over-mcp"></a>
+
+#### Medir el programa renderizado
+
+```sh
+python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
+  ./c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py \
+  ./example-build/portable_dsp_wav_gain ./audio examples/c-api/sine_voice_program.json \
+  measured-voice.wav --sine-program --frames-per-window 2400
+```
+
+El cliente pasa el nombre del WAV devuelto por el renderizador a un servidor local de inspección independiente. El informe JSON contiene picos, posiciones de pico y RMS por canal y ventana. En el ejemplo, el pico y el RMS son cero entre los fotogramas 21 600 y 23 999 y entre 45 600 y 47 999. Los dos tonos alcanzan un pico de 0,25.
+
+![Pico y RMS medidos en el canal izquierdo en ventanas de 50 ms](../../../../../sdk/portable-dsp/examples/c-api/sine-mcp-measurement.svg)
+
 <a name="compress-pcm16-wav"></a>
 
 <a id="write-a-compressed-pcm16-wav"></a>

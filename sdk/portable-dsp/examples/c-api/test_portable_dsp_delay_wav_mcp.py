@@ -420,6 +420,25 @@ def check_compression_chain(command, directory):
     assert empty["audioResult"]["outputFrames"] == 0 and empty["comparison"]["windows"] == []
 
 
+def check_sine_chain(library, inspect_adapter, wav_tool, directory):
+    script = Path(__file__).with_name("portable_dsp_delay_inspect_mcp.py")
+    report = json.loads(subprocess.check_output([
+        sys.executable, script, library, inspect_adapter, wav_tool, directory,
+        directory / "voice.json", "音源測定.wav", "--sine-program", "--frames-per-window", "2",
+    ], timeout=30))
+    assert report["artifact"] == {"name": "音源測定.wav", "mediaType": "audio/wav"}
+    assert report["audioResult"]["eventCount"] == 2
+    assert (directory / "音源測定.wav").read_bytes() == (directory / "voice.wav").read_bytes()
+    inspection = report["inspection"]
+    assert (inspection["sampleRateHz"], inspection["channels"], inspection["frames"]) == (48000, 2, 8)
+    windows = inspection["windows"]
+    assert [(row["startFrame"], row["frames"]) for row in windows] == [(0, 2), (2, 2), (4, 2), (6, 2)]
+    assert [row["peakFrames"] for row in windows] == [[1, 1], [3, 3], [5, 5], [None, None]]
+    for row, amplitude in zip(windows, (0.5, 1, 0.5, 0), strict=True):
+        assert row["peakLinear"] == [amplitude] * 2
+        assert all(math.isclose(level, amplitude / math.sqrt(2), rel_tol=1e-15) for level in row["rmsLinear"])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("library", type=Path)
@@ -439,14 +458,18 @@ if __name__ == "__main__":
         directory = Path(folder)
         without_limiter = options.without_limiter or options.without_compressor or options.delay_only
         without_lookahead = options.without_lookahead or without_limiter
+        without_sine = options.without_sine or without_lookahead
         asyncio.run(check(library, directory, delay_only=options.delay_only,
                           without_fir=options.without_fir or options.delay_only,
                           without_compressor=options.without_compressor or options.delay_only,
                           without_limiter=without_limiter,
                           without_lookahead=without_lookahead,
-                          without_sine=options.without_sine or without_lookahead))
+                          without_sine=without_sine))
         if options.inspect_adapter is not None:
             check_chain(library, options.inspect_adapter.resolve(strict=True),
                         options.wav_tool.resolve(strict=True), directory, delay_only=options.delay_only,
                         without_fir=options.without_fir or options.delay_only,
                         without_compressor=options.without_compressor or options.delay_only)
+            if not without_sine:
+                check_sine_chain(library, options.inspect_adapter.resolve(strict=True),
+                                 options.wav_tool.resolve(strict=True), directory)
