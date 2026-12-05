@@ -402,6 +402,12 @@ with SamplePeakLimiter("./c-abi-install/lib/libportable_dsp_c.so",
 
 示例设置双声道、四帧起音与释放，并输出左声道的八个样本。较早的 ABI 1 库缺少音源符号时，会在创建时报告。 [独立 Python 源码](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice.py)
 
+<a name="c-abi-sine-voice-pool"></a>
+
+#### 从 C 调用多声部音源
+
+可选 C ABI 1 库新增 `portable_dsp_c_sine_voice_pool_create`、`render`、`reset` 和 `destroy`。传入 `portable_dsp_c_sine_voice_pool_settings` 与单声部共用的 `portable_dsp_c_sine_event`。内存预算也包含 C 事件转换缓冲区。处理被拒绝时保留交错输出和音符状态。C 示例验证两个音符同时发声，并在其中一个释放后接收第三个音符。 [C 声明](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
+
 <a name="sine-voice-program-wav"></a>
 
 #### 将 JSON 发音列表渲染为 PCM16 WAV

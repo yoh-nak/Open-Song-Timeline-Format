@@ -8,6 +8,7 @@
 #include <portable_dsp/one_pole_low_pass.hpp>
 #include <portable_dsp/sample_peak_limiter.hpp>
 #include <portable_dsp/sine_voice.hpp>
+#include <portable_dsp/sine_voice_pool.hpp>
 
 #include <limits>
 #include <memory>
@@ -26,17 +27,19 @@ struct StreamHandle {
     size_t max_block_frames{};
 };
 
-struct SineVoiceStream {
-    portable_dsp::SineVoice voice;
+template <typename Instrument>
+struct SineStream {
+    Instrument instrument;
     std::vector<portable_dsp::SineVoiceEvent> events;
 
-    bool prepare(portable_dsp::ProcessSpec spec, portable_dsp::SineVoiceSettings settings, size_t max_events) {
-        if (max_events > 65536 || !voice.prepare(spec, settings)) return false;
+    template <typename Settings>
+    bool prepare(portable_dsp::ProcessSpec spec, Settings settings, size_t max_events) {
+        if (max_events > 65536 || !instrument.prepare(spec, settings)) return false;
         events.resize(max_events);
         return true;
     }
 
-    void reset() noexcept { voice.reset(); }
+    void reset() noexcept { instrument.reset(); }
 };
 
 }  // namespace
@@ -49,7 +52,8 @@ struct portable_dsp_c_compressor : StreamHandle<portable_dsp::Compressor> {};
 struct portable_dsp_c_sample_peak_limiter : StreamHandle<portable_dsp::SamplePeakLimiter> {
     bool draining{};
 };
-struct portable_dsp_c_sine_voice : StreamHandle<SineVoiceStream> {};
+struct portable_dsp_c_sine_voice : StreamHandle<SineStream<portable_dsp::SineVoice>> {};
+struct portable_dsp_c_sine_voice_pool : StreamHandle<SineStream<portable_dsp::SineVoicePool>> {};
 
 uint32_t PORTABLE_DSP_C_CALL portable_dsp_c_abi_version(void) {
     return PORTABLE_DSP_C_ABI_VERSION;
@@ -289,14 +293,16 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_create(
                           portable_dsp::SineVoiceSettings{attack_frames, release_frames}, max_events);
 }
 
-int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_render(
-    portable_dsp_c_sine_voice* voice, float* output, size_t frames, size_t sample_count,
-    const portable_dsp_c_sine_event* events, size_t event_count) {
-    if (!valid_block(voice, output, frames, sample_count) || event_count > voice->stream.events.size() ||
+namespace {
+
+template <typename Handle>
+int32_t render_sine_stream(Handle* handle, float* output, size_t frames, size_t sample_count,
+                           const portable_dsp_c_sine_event* events, size_t event_count) noexcept {
+    if (!valid_block(handle, output, frames, sample_count) || event_count > handle->stream.events.size() ||
         (event_count != 0 && events == nullptr)) {
         return PORTABLE_DSP_C_INVALID_ARGUMENT;
     }
-    auto& scratch = voice->stream.events;
+    auto& scratch = handle->stream.events;
     for (size_t index = 0; index < event_count; ++index) {
         const auto& event = events[index];
         if (event.kind != PORTABLE_DSP_C_SINE_NOTE_ON && event.kind != PORTABLE_DSP_C_SINE_NOTE_OFF) {
@@ -306,8 +312,16 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_render(
             ? portable_dsp::SineVoiceEventKind::note_on : portable_dsp::SineVoiceEventKind::note_off;
         scratch[index] = {event.frame_offset, kind, event.note_id, event.frequency_hz, event.linear_gain};
     }
-    return voice->stream.voice.process(output, frames, scratch.data(), event_count)
+    return handle->stream.instrument.process(output, frames, scratch.data(), event_count)
         ? PORTABLE_DSP_C_OK : PORTABLE_DSP_C_INVALID_ARGUMENT;
+}
+
+}  // namespace
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_render(
+    portable_dsp_c_sine_voice* voice, float* output, size_t frames, size_t sample_count,
+    const portable_dsp_c_sine_event* events, size_t event_count) {
+    return render_sine_stream(voice, output, frames, sample_count, events, event_count);
 }
 
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_reset(portable_dsp_c_sine_voice* voice) {
@@ -316,4 +330,30 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_reset(portable_dsp_c_sine_
 
 void PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_destroy(portable_dsp_c_sine_voice* voice) {
     delete voice;
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_pool_create(
+    double sample_rate_hz, size_t max_block_frames, size_t channels,
+    const portable_dsp_c_sine_voice_pool_settings* settings, portable_dsp_c_sine_voice_pool** result) {
+    if (!settings || settings->max_events > settings->max_storage_bytes / sizeof(portable_dsp::SineVoiceEvent)) {
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    }
+    const auto pool_budget = settings->max_storage_bytes - settings->max_events * sizeof(portable_dsp::SineVoiceEvent);
+    return prepare_stream({sample_rate_hz, max_block_frames, channels}, result,
+                          portable_dsp::SineVoicePoolSettings{{settings->attack_frames, settings->release_frames},
+                              settings->max_voices, settings->max_events, pool_budget}, settings->max_events);
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_pool_render(
+    portable_dsp_c_sine_voice_pool* pool, float* output, size_t frames, size_t sample_count,
+    const portable_dsp_c_sine_event* events, size_t event_count) {
+    return render_sine_stream(pool, output, frames, sample_count, events, event_count);
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_pool_reset(portable_dsp_c_sine_voice_pool* pool) {
+    return reset_stream(pool);
+}
+
+void PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_pool_destroy(portable_dsp_c_sine_voice_pool* pool) {
+    delete pool;
 }

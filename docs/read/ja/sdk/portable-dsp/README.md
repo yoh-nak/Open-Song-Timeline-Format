@@ -402,6 +402,12 @@ Cの実行例のディレクトリで `python portable_dsp_sine_voice.py SHARED_
 
 例は左右2チャンネルで、アタック・リリース各4フレームの出力から左8サンプルを表示します。以前のABI 1ライブラリに音源がなければ、作成時にその旨を報告します。 [Pythonの音源実行例](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice.py)
 
+<a name="c-abi-sine-voice-pool"></a>
+
+#### Cから複数ボイスを使う
+
+C ABI 1に `portable_dsp_c_sine_voice_pool_create`、`render`、`reset`、`destroy` を追加しました。設定には `portable_dsp_c_sine_voice_pool_settings`、イベントには単音と共通の `portable_dsp_c_sine_event` を渡します。メモリ上限にはCイベント変換用の領域も含みます。ブロックを拒否した場合、インターリーブ音声と発音状態を保持します。Cの実行例では2音を同時発音し、片方のリリース後に次の音を受け付けます。 [Cの宣言](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
+
 <a name="sine-voice-program-wav"></a>
 
 #### JSONの発音リストからPCM16 WAVを書き出す

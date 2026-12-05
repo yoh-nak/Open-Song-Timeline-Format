@@ -402,6 +402,12 @@ Ejecuta `python portable_dsp_sine_voice.py SHARED_LIBRARY` en el directorio de l
 
 El ejemplo configura dos canales y cuatro cuadros de ataque y liberación. Muestra ocho muestras del canal izquierdo. Las bibliotecas ABI 1 anteriores indican que el instrumento no está disponible si faltan sus símbolos. [Código Python autónomo](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice.py)
 
+<a name="c-abi-sine-voice-pool"></a>
+
+#### Usar el conjunto de voces desde C
+
+La biblioteca opcional C ABI 1 añade `portable_dsp_c_sine_voice_pool_create`, `render`, `reset` y `destroy`. Usa `portable_dsp_c_sine_voice_pool_settings` y los mismos eventos `portable_dsp_c_sine_event` que para una sola voz. El presupuesto incluye la conversión de eventos de C. Un bloque rechazado conserva tanto la salida intercalada como las notas activas. El ejemplo verifica dos notas simultáneas y una tercera tras finalizar una liberación. [Declaración de C](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
+
 <a name="sine-voice-program-wav"></a>
 
 #### Renderizar un programa de notas JSON a WAV PCM16

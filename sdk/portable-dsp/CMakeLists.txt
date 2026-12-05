@@ -66,6 +66,10 @@ if(PORTABLE_DSP_BUILD_C_API)
             "LINKER:-exported_symbol,_portable_dsp_c_sine_voice_render"
             "LINKER:-exported_symbol,_portable_dsp_c_sine_voice_reset"
             "LINKER:-exported_symbol,_portable_dsp_c_sine_voice_destroy"
+            "LINKER:-exported_symbol,_portable_dsp_c_sine_voice_pool_create"
+            "LINKER:-exported_symbol,_portable_dsp_c_sine_voice_pool_render"
+            "LINKER:-exported_symbol,_portable_dsp_c_sine_voice_pool_reset"
+            "LINKER:-exported_symbol,_portable_dsp_c_sine_voice_pool_destroy"
         )
     elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         target_link_options(portable_dsp_c PRIVATE "LINKER:--exclude-libs,ALL")

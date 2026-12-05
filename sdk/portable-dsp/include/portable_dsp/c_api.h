@@ -220,6 +220,32 @@ PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_render(
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_reset(portable_dsp_c_sine_voice* voice);
 PORTABLE_DSP_C_API void PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_destroy(portable_dsp_c_sine_voice* voice);
 
+typedef struct portable_dsp_c_sine_voice_pool portable_dsp_c_sine_voice_pool;
+
+typedef struct portable_dsp_c_sine_voice_pool_settings {
+    size_t attack_frames;
+    size_t release_frames;
+    size_t max_voices;
+    size_t max_events;
+    size_t max_storage_bytes;
+} portable_dsp_c_sine_voice_pool_settings;
+
+/* Additive ABI 1 pool functions. Prepare off the callback. The storage
+   budget includes the C event conversion buffer and the pool's element
+   storage. A failed creation leaves result unchanged. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_pool_create(
+    double sample_rate_hz, size_t max_block_frames, size_t channels,
+    const portable_dsp_c_sine_voice_pool_settings* settings, portable_dsp_c_sine_voice_pool** result);
+
+/* Render with the same layout and event rules as the single voice. An
+   event follows its note ID. When no voice is available, return
+   PORTABLE_DSP_C_INVALID_ARGUMENT and preserve state and output. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_pool_render(
+    portable_dsp_c_sine_voice_pool* pool, float* output, size_t frames, size_t sample_count,
+    const portable_dsp_c_sine_event* events, size_t event_count);
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_pool_reset(portable_dsp_c_sine_voice_pool* pool);
+PORTABLE_DSP_C_API void PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_pool_destroy(portable_dsp_c_sine_voice_pool* pool);
+
 #ifdef __cplusplus
 }
 #endif

@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 複数ボイスの音源をC ABIから使う
+
+developのd4076e03から、C ABI 1に複数ボイス用の作成・描画・リセット・解放を追加した。WindowsのライブラリCTest 12件と独立Cのインストール試験1件が通過。Cの例で2音の同時発音とリリース終了時のボイス再利用を照合し、容量・メモリ上限を超えた場合に出力が変わらないことも確認した。Windows DLLは従来の33公開関数を保持し、4関数が増えた。正式リリースは保留。 [C ABIと実行例](read/ja/sdk/portable-dsp/README.md#c-abi-sine-voice-pool)
+
+次は同じ複数ボイスをPythonから呼び出し、単音までの旧DLLを区別できることを確認する。
+
 ## C++の音源に同時発音数とノートIDによるボイス割当を追加する
 
 developの4bfd664fから、`SineVoicePool` がノートIDで空きボイスを割り当て、リリース終了後に再利用できるようにした。発音数・イベント数・メモリを準備時に指定し、空き不足や不正イベントのブロックは再生状態と出力を変更せず拒否する。WindowsのライブラリCTest 12件、独立インストールを使うアプリのCTest 8件が通過。固定で3声を割り当てた実行例と全サンプルが一致し、チャンネル別出力、ブロックをまたいだリリース、同じIDでの再発音も確認した。処理時間の上限は未測定。正式リリースは保留。 [C++ APIと使い方](read/ja/sdk/portable-dsp/README.md#sine-voice-pool)

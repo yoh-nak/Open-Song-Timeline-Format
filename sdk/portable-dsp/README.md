@@ -384,6 +384,12 @@ Run `python portable_dsp_sine_voice.py SHARED_LIBRARY` from the C examples direc
 
 The example creates two channels, sets a four-frame attack and release, and prints eight left-channel samples using the installed C library. Older ABI 1 libraries report missing sine-voice support when this class is opened. [Standalone Python source](examples/c-api/portable_dsp_sine_voice.py)
 
+<a name="c-abi-sine-voice-pool"></a>
+
+#### Use the voice pool from C
+
+The optional C ABI 1 library adds `portable_dsp_c_sine_voice_pool_create`, `render`, `reset` and `destroy`. Pass a `portable_dsp_c_sine_voice_pool_settings` and the same `portable_dsp_c_sine_event` array used by the single voice. The byte budget covers both the pool and C event conversion storage. A rejected render leaves the interleaved output and note state intact. The installed C example tests two simultaneous notes and admits a third once a release ends. [C declaration](include/portable_dsp/c_api.h)
+
 <a name="sine-voice-program-wav"></a>
 
 #### Render a JSON note program to PCM16 WAV

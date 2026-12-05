@@ -312,6 +312,43 @@ static int check_sine_voice(void) {
     return valid;
 }
 
+static int check_sine_voice_pool(void) {
+    portable_dsp_c_sine_voice_pool* pool = NULL;
+    const portable_dsp_c_sine_voice_pool_settings settings = {0, 2, 2, 4, 4096};
+    if (portable_dsp_c_sine_voice_pool_create(48000, 8, 2, &settings, &pool) != PORTABLE_DSP_C_OK) return 0;
+    portable_dsp_c_sine_voice_pool* original = pool;
+    const portable_dsp_c_sine_voice_pool_settings insufficient = {0, 2, 2, 4, 1};
+    portable_dsp_c_sine_event notes[] = {
+        {0, PORTABLE_DSP_C_SINE_NOTE_ON, 10, 12000, .5f},
+        {0, PORTABLE_DSP_C_SINE_NOTE_ON, 20, 12000, .5f},
+        {2, PORTABLE_DSP_C_SINE_NOTE_OFF, 10, 0, 0},
+        {3, PORTABLE_DSP_C_SINE_NOTE_ON, 30, 12000, .25f},
+    };
+    float output[16];
+    for (size_t i = 0; i < 16; ++i) output[i] = 99;
+    int valid =
+        portable_dsp_c_sine_voice_pool_create(48000, 8, 2, &insufficient, &pool) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        portable_dsp_c_sine_voice_pool_create(48000, 8, 2, NULL, &pool) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        pool == original &&
+        portable_dsp_c_sine_voice_pool_render(pool, output, 8, 16, notes, 5) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        portable_dsp_c_sine_voice_pool_render(pool, output, 8, 16, notes, 4) == PORTABLE_DSP_C_INVALID_ARGUMENT;
+    for (size_t i = 0; i < 16; ++i) valid = valid && output[i] == 99;
+    notes[3].frame_offset = 4;
+    valid = valid &&
+        portable_dsp_c_sine_voice_pool_render(pool, NULL, 0, 0, NULL, 0) == PORTABLE_DSP_C_OK &&
+        portable_dsp_c_sine_voice_pool_render(pool, output, 8, 16, notes, 4) == PORTABLE_DSP_C_OK;
+    const float expected[] = {0, 1, 0, -.5f, 0, .75f, 0, -.75f};
+    for (size_t frame = 0; frame < 8; ++frame) {
+        valid = valid && fabsf(output[2 * frame] - expected[frame]) < 1e-6f &&
+            output[2 * frame] == output[2 * frame + 1];
+    }
+    valid = valid && portable_dsp_c_sine_voice_pool_reset(pool) == PORTABLE_DSP_C_OK &&
+        portable_dsp_c_sine_voice_pool_render(pool, output, 8, 16, NULL, 0) == PORTABLE_DSP_C_OK;
+    for (size_t i = 0; i < 16; ++i) valid = valid && output[i] == 0;
+    portable_dsp_c_sine_voice_pool_destroy(original);
+    return valid;
+}
+
 int main(void) {
     float stereo[] = {0.5f, -0.5f, 1.0f, -0.25f};
     const size_t count = sizeof stereo / sizeof stereo[0];
@@ -374,6 +411,10 @@ int main(void) {
     }
     if (!check_sine_voice()) {
         fputs("Unexpected sine voice event handling, envelope or reset.\n", stderr);
+        return 1;
+    }
+    if (!check_sine_voice_pool()) {
+        fputs("Unexpected sine voice pool sample output, allocation or reset.\n", stderr);
         return 1;
     }
     for (size_t index = 0; index < count; ++index) {
