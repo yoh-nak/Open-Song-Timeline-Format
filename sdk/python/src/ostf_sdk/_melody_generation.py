@@ -4,6 +4,7 @@ from collections.abc import Callable
 from dataclasses import asdict, dataclass
 import json
 import re
+from typing import Literal
 
 from . import ArtifactIdentity, ByteSequence, MAX_SAFE_INTEGER, SdkError
 from ._core import CoreInspection
@@ -37,6 +38,8 @@ class MelodyGenerationContext:
     ppq: int
     chord_pitches: tuple[int, ...]
     beats_per_bar: int | None = None
+    meter: Literal["6/8"] | None = None
+    beat_ticks: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -194,11 +197,13 @@ def _prepare_clip_scope(source, request, limit, *, request_class, part, notes_in
     timeline = root["timeline"]
     meters = _rows(timeline["meterChanges"])
     meter = meters[0] if len(meters) == 1 else {}
-    compound_meter = part == "Rhythm" and meter.get("denominator") == 8 and meter.get("numerator") == 6
+    compound_meter = part != "Bass" and meter.get("denominator") == 8 and meter.get("numerator") == 6
     beats = 3 if compound_meter else meter.get("numerator")
     if (meter.get("at") != 0 or (not compound_meter and meter.get("denominator") != 4) or beats not in (3, 4)):
-        supported = "3/4, 4/4 or 6/8" if part == "Rhythm" else "3/4 or 4/4"
+        supported = "3/4 or 4/4" if part == "Bass" else "3/4, 4/4 or 6/8"
         raise SdkError("SDK.UNSUPPORTED_FORMAT", f"{part} generation requires fixed {supported}.")
+    if part == "Melody" and compound_meter and ppq % 2:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "6/8 Melody requires integer dotted-quarter ticks.")
     beats = int(beats)
     ticks_per_bar = beats * ppq
     end = start + ticks_per_bar
@@ -217,7 +222,7 @@ def _prepare_clip_scope(source, request, limit, *, request_class, part, notes_in
     if any(field in root for field in ("clipChoices", "takeGroups", "generation", "extensions")):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", f"{part} generation requires separate review of Score dependencies.")
     track_index, clip_index, clip_start, note_ids, authored_ids = _validate_selection(
-        input_bytes, root, request, start, end, limit, part, notes_in_bar(beats))
+        input_bytes, root, request, start, end, limit, part, notes_in_bar(beats, compound_meter))
     path = ("tracks", track_index, "clips", clip_index, "notes")
     return _ClipScope(original, identity, ppq, clip_start, path, note_ids, authored_ids, root, beats, end, compound_meter)
 
@@ -229,14 +234,18 @@ def _prepare_clip_note_generation(source, request, limit, *, request_class, part
                                  notes_in_bar=notes_in_bar, expected=expected)
     start = request.start_tick
     pitches = _chord_pitches(scope.root["harmony"], start, scope.end, request.root_pitch, part)
-    context = MelodyGenerationContext(scope.identity, request.track_id, request.clip_id, start,
-                                      scope.clip_start, scope.ppq, pitches, 3 if scope.beats == 3 else None)
+    context = MelodyGenerationContext(
+        scope.identity, request.track_id, request.clip_id, start, scope.clip_start, scope.ppq, pitches,
+        2 if scope.compound_meter else 3 if scope.beats == 3 else None,
+        "6/8" if scope.compound_meter else None, scope.ppq * 3 // 2 if scope.compound_meter else None,
+    )
     return scope.original, context, scope.path, scope.note_ids
 
 
 def _prepare(source, request, limit, expected=None):
     return _prepare_clip_note_generation(source, request, limit, request_class=MelodyGenerationRequest,
-                                         part="Melody", notes_in_bar=lambda beats: beats, expected=expected)
+                                         part="Melody", notes_in_bar=lambda beats, compound: 2 if compound else beats,
+                                         expected=expected)
 
 
 def _candidate_from(request, context, note_ids, value):
@@ -249,7 +258,8 @@ def _candidate_from(request, context, note_ids, value):
     choices = tuple(value.pitch_indices)
     provider = MelodyProviderResult(value.engine_id, value.engine_version, choices)
     offset = context.start_tick - context.clip_start_tick
-    notes = tuple(MelodyGeneratedNote(note_ids[beat], offset + beat * context.ppq, context.ppq,
+    beat_ticks = context.beat_ticks if context.beat_ticks is not None else context.ppq
+    notes = tuple(MelodyGeneratedNote(note_ids[beat], offset + beat * beat_ticks, beat_ticks,
                                       context.chord_pitches[choice], request.velocity)
                   for beat, choice in enumerate(choices))
     return MelodyCandidate(request.id, context, provider, notes)
@@ -257,10 +267,14 @@ def _candidate_from(request, context, note_ids, value):
 
 def generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length: int,
                     provider: MelodyProvider | None = None) -> MelodyCandidate:
-    """Propose one Note per beat within one empty melodic Clip in fixed 3/4 or 4/4."""
+    """Propose one Note per beat within one empty melodic Clip in fixed 3/4, 4/4 or 6/8."""
     _, context, _, note_ids = _prepare(source, request, max_byte_length)
-    choices = (provider(context) if provider is not None else
-               MelodyProviderResult("org.ostf.melody.triad", "1", (0, 1, 2, 1)[:len(note_ids)]))
+    if provider is not None:
+        choices = provider(context)
+    elif context.meter == "6/8":
+        choices = MelodyProviderResult("org.ostf.melody.compound", "1", (0, 2))
+    else:
+        choices = MelodyProviderResult("org.ostf.melody.triad", "1", (0, 1, 2, 1)[:len(note_ids)])
     return _candidate_from(request, context, note_ids, choices)
 
 

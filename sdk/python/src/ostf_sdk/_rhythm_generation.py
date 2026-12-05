@@ -105,7 +105,7 @@ def _prepare(source, request, limit, expected=None):
     if not all(map(_valid_id, (request.kit_id, *slots))) or len(set(slots)) != 3:
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a Kit ID and three distinct Sound Slot IDs.")
     scope = _prepare_clip_scope(source, request, limit, request_class=RhythmGenerationRequest,
-                                 part="Rhythm", notes_in_bar=lambda _: 0, expected=expected)
+                                 part="Rhythm", notes_in_bar=lambda _beats, _compound: 0, expected=expected)
     if scope.ppq % 4:
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Rhythm requires exact sixteenth-note ticks.")
     track = scope.root["tracks"][scope.path[1]]

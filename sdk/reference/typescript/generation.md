@@ -708,7 +708,7 @@ generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLe
 
 **仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
 
-Propose one Note per beat within one existing empty melodic Clip in fixed 3/4 or 4/4.
+Propose one Note per beat within one existing empty melodic Clip in fixed 3/4, 4/4 or 6/8.
 
 ~~~typescript
 generateMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLength: number, provider?: MelodyProvider): Promise<MelodyCandidate>
@@ -718,7 +718,7 @@ generateMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLeng
 
 **戻り値 / Returns** `Promise<MelodyCandidate>`
 
-[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L240) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.mjs#L17)
+[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L259) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.mjs#L20)
 
 ## generatePhrase
 
@@ -1367,7 +1367,7 @@ materializeMelodyCandidate(source: Uint8Array, request: MelodyGenerationRequest,
 
 **戻り値 / Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L262) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.mjs#L32)
+[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L282) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.mjs#L35)
 
 ## materializePhraseCandidate
 
@@ -1432,7 +1432,7 @@ MelodyCandidate
 
 **この型を使う操作 / Used by** [generateMelody](generation.md#generatemelody) · [materializeMelodyCandidate](generation.md#materializemelodycandidate) · [materializeOstfpMelodyCandidate](archive.md#materializeostfpmelodycandidate)
 
-[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L51)
+[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L55)
 
 ## MelodyGeneratedNote
 
@@ -1456,7 +1456,7 @@ MelodyGeneratedNote
 | `pitch: number` | — |
 | `velocity?: number` | — |
 
-[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L42)
+[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L46)
 
 ## MelodyGenerationContext
 
@@ -1481,7 +1481,9 @@ MelodyGenerationContext
 | `clipStartTick: number` | — |
 | `ppq: number` | — |
 | `chordPitches: readonly number[]` | — |
-| `beatsPerBar?: 3` | Present for a three-beat bar. Omission means four beats. |
+| `beatsPerBar?: 2 \| 3` | Two dotted-quarter beats in 6/8, or three quarter beats in 3/4. Omission means four quarter beats. |
+| `meter?: "6/8"` | Present for fixed compound meter. |
+| `beatTicks?: number` | Dotted-quarter duration in Source Ticks for 6/8. Otherwise use ppq. |
 
 [宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L21)
 
@@ -1527,7 +1529,7 @@ type MelodyProvider = (context: MelodyGenerationContext) => MelodyProviderResult
 
 **この型を使う操作 / Used by** [generateMelody](generation.md#generatemelody)
 
-[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L40)
+[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L44)
 
 ## MelodyProviderResult
 
@@ -1549,7 +1551,7 @@ MelodyProviderResult
 | `engineVersion: string` | — |
 | `pitchIndices: readonly number[]` | One index into chordPitches per beat. |
 
-[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L33)
+[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L37)
 
 ## PhraseCandidate
 

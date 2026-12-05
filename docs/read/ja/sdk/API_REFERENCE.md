@@ -93,7 +93,9 @@ flowchart LR
 
 ## 既存クリップにメロディーを生成する
 
-`generateMelody` または `generate_melody` にCore 6.0のバイト列、メロディートラックと空のクリップのID、小節先頭のSource Tick、MIDIのルート音、バイト上限を渡します。固定3/4または4/4の小節全体を、構成音を指定した1つの三和音が覆う必要があります。内蔵Providerはルート・第3音・第5音を四分音符で配置し、4/4では最後に第3音を加えます。別のProviderは `chordPitches` から1拍に1つ選びます。3/4では `beatsPerBar: 3`（Pythonは `beats_per_bar`）が渡ります。単体Coreの例は `--waltz` で実行できます。
+`generateMelody` または `generate_melody` にCore 6.0のバイト列、メロディートラックと空のクリップのID、小節先頭のSource Tick、MIDIのルート音、バイト上限を渡します。固定3/4・4/4・6/8の小節全体を、構成音を指定した1つの三和音が覆う必要があります。内蔵Providerはルート・第3音・第5音を四分音符で配置し、4/4では最後に第3音を加えます。別のProviderは `chordPitches` から1拍に1つ選びます。3/4では `beatsPerBar: 3`（Pythonは `beats_per_bar`）が渡ります。単体Coreの例は `--waltz` で実行できます。
+
+`--six-eight` では、ルートと第5音を付点四分音符2つに配置します。PPQは偶数が必要です。独自Providerは `meter: "6/8"`、`beatsPerBar: 2`、`beatTicks`（Pythonでは `beats_per_bar` と `beat_ticks`）を受け取り、音高インデックスを2つ返します。
 
 `materializeMelodyCandidate` または `materialize_melody_candidate` は、元バイト、対象クリップ、候補、保護範囲を再確認し、選択した `notes` だけに4ノートを追加したCoreを返します。元のCoreが変わっていれば `SDK.STALE_ARTIFACT`、クリップが空でない場合や別途確認の必要がある場合は `SDK.UNSUPPORTED_FORMAT` です。実行例は追加したノートをSource Tickで読み直します。
 

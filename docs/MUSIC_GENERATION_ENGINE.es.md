@@ -257,7 +257,9 @@ La generación usa posiciones Source Tick medidas desde 0. Con 480 PPQ en 4/4, l
 
 Harmony también admite 3/4 fijo a partir del compás declarado en el tick 0. Con el SDK instalado, ejecuta `node examples/sdk/offline-harmony.mjs --waltz` o `python examples/sdk/offline-harmony.py --waltz`. A 960 PPQ, el proyecto reabierto contiene C, F, G y C en los ticks 0, 2880, 5760 y 8640.
 
-Usa `--six-eight` para conservar el compás compuesto en Core. Cada acorde ocupa seis corcheas. A 960 PPQ, sus posiciones coinciden con las del ejemplo 3/4. Melody, Bass y Phrase admiten patrones de notas en 3/4 y 4/4 fijos.
+Usa `--six-eight` para conservar el compás compuesto en Core. Cada acorde ocupa seis corcheas. A 960 PPQ, sus posiciones coinciden con las del ejemplo 3/4. Melody también admite 6/8 fijo. Bass y Phrase admiten 3/4 y 4/4 fijos.
+
+Los ejemplos `offline-melody --six-eight` colocan la fundamental en el Source Tick 2880 y la quinta en el 4320 a 960 PPQ. Ambas notas duran 1440 ticks.
 
 Rhythm admite `--six-eight`. El patrón integrado da bombo en la corchea 0 y caja en la 3, con charles en las seis. A 480 PPQ, bombo y caja empiezan en Source Tick 1440 y 2160. El Provider recibe `meter: "6/8"`.
 

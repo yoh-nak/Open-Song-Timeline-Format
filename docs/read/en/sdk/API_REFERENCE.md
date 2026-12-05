@@ -86,7 +86,9 @@ Run either example with `--existing-project` to use the [routing project](../../
 
 ## Generate a melody in an existing clip
 
-Use `generateMelody` or `generate_melody` with Core 6.0 bytes, the existing melodic track and empty clip IDs, a bar-aligned Source Tick, a MIDI root pitch and a byte limit. One structured triad must cover the selected fixed 3/4 or 4/4 bar. The built-in provider plays root, third and fifth in quarter notes, then the third again in 4/4. A custom provider returns one index from `chordPitches` per beat. For 3/4, its context sets `beatsPerBar: 3` (`beats_per_bar` in Python). Run either standalone example with `--waltz`.
+Use `generateMelody` or `generate_melody` with Core 6.0 bytes, the existing melodic track and empty clip IDs, a bar-aligned Source Tick, a MIDI root pitch and a byte limit. One structured triad must cover the selected fixed 3/4, 4/4 or 6/8 bar. The built-in provider plays root, third and fifth in quarter notes, then the third again in 4/4. A custom provider returns one index from `chordPitches` per beat. For 3/4, its context sets `beatsPerBar: 3` (`beats_per_bar` in Python). Run either standalone example with `--waltz`.
+
+With `--six-eight` the built-in provider plays the root and fifth as two dotted-quarter Notes. PPQ must be even. A custom provider receives `meter: "6/8"`, `beatsPerBar: 2` and `beatTicks` (Python `beats_per_bar` and `beat_ticks`) and returns two pitch indices.
 
 `materializeMelodyCandidate` or `materialize_melody_candidate` rechecks the exact input, selected clip, candidate and protected ranges. Only the selected `notes` array gains new entries. The output is a separate Core artifact. A stale Core returns `SDK.STALE_ARTIFACT`. An occupied or unsupported clip or a required review returns `SDK.UNSUPPORTED_FORMAT`. The examples reopen the generated notes on the Source clock.
 

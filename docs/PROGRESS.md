@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 固定6/8のメロディーを付点四分音符2つで生成する
+
+developの6cb56992から、固定6/8の空クリップにルート音と第5音を1拍ずつ置けるようにした。960 PPQの例はSource Tick 2880・4320に始まり、各1440 tick続く。両SDKが独自Providerに6/8と2拍分の間隔を渡し、980バイトのCoreが一致した。スコアのみのOSTFPを開き直しても同じCoreが得られ、両Validatorの診断は0件。奇数PPQ、保護範囲、不正な音数や拍間隔を拒否した。次は固定6/8のBassを同じクロックで検証する。正式リリースは保留。 [Melody API](read/ja/sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)
+
 ## CLAP音源で1ブロックに128件の音量変更を処理する
 
 developの45804d58から、独立DSPと8音のCLAP音源に同じ音量イベントを渡し、48 kHz・256フレームの連続128ブロックで出力が一致することを確認した。Windowsの参照ホストで3回測り、各経路1回あたり2万コールバックを記録した。CLAPの中央値は30.4〜31.8 µs、P99は108.7〜157.2 µs。5.33 msを超えた回数は4・4・1回だった。既存のピッチベンド測定とCLAP全10試験も通過。次はオフラインMelody Generatorで固定6/8を扱う。正式リリースは保留。 [測定条件と再現方法](../sdk/portable-dsp/README.md#measure-polyphonic-clap-note-volume)

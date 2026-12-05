@@ -26,8 +26,12 @@ export interface MelodyGenerationContext {
   readonly clipStartTick: number;
   readonly ppq: number;
   readonly chordPitches: readonly number[];
-  /** Present for a three-beat bar. Omission means four beats. */
-  readonly beatsPerBar?: 3;
+  /** Two dotted-quarter beats in 6/8, or three quarter beats in 3/4. Omission means four quarter beats. */
+  readonly beatsPerBar?: 2 | 3;
+  /** Present for fixed compound meter. */
+  readonly meter?: "6/8";
+  /** Dotted-quarter duration in Source Ticks for 6/8. Otherwise use ppq. */
+  readonly beatTicks?: number;
 }
 
 export interface MelodyProviderResult {
@@ -117,7 +121,8 @@ function chordPitches(harmony: Row, start: number, end: number, rootPitch: numbe
 }
 
 export async function prepareClipGenerationScope(source: Uint8Array, request: ClipGenerationRequest, maxByteLength: number,
-  part: ClipPart, notesInBar: (beats: 3 | 4) => number, expected?: Readonly<ArtifactIdentity>, allowedFields = requestFields) {
+  part: ClipPart, notesInBar: (quarterUnits: 3 | 4, compoundMeter: boolean) => number,
+  expected?: Readonly<ArtifactIdentity>, allowedFields = requestFields) {
   if (!request || typeof request.id !== "string" || request.id.length > 120 || !idPattern.test(request.id) ||
       typeof request.trackId !== "string" || !request.trackId || typeof request.clipId !== "string" || !request.clipId ||
       !tick(request.startTick) ||
@@ -152,11 +157,14 @@ export async function prepareClipGenerationScope(source: Uint8Array, request: Cl
   const timeline = row(root.timeline);
   const meters = rows(timeline.meterChanges);
   const meter = meters.length === 1 ? meters[0]! : {};
-  const compoundMeter = part === "Rhythm" && meter.denominator === 8 && meter.numerator === 6;
+  const compoundMeter = part !== "Bass" && meter.denominator === 8 && meter.numerator === 6;
   const beats = compoundMeter ? 3 : meter.numerator;
   if (meter.at !== 0 || (!compoundMeter && meter.denominator !== 4) || (beats !== 3 && beats !== 4)) {
-    const supported = part === "Rhythm" ? "3/4, 4/4 or 6/8" : "3/4 or 4/4";
+    const supported = part === "Bass" ? "3/4 or 4/4" : "3/4, 4/4 or 6/8";
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", `${part} generation requires fixed ${supported}.`);
+  }
+  if (part === "Melody" && compoundMeter && ppq % 2 !== 0) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "6/8 Melody requires integer dotted-quarter ticks.");
   }
   const ticksPerBar = beats * ppq;
   const end = startTick + ticksPerBar;
@@ -184,7 +192,7 @@ export async function prepareClipGenerationScope(source: Uint8Array, request: Cl
   }
   // Check all authored note gates, including temporarily disabled Notes.
   readCoreNoteWindow(input, startTick, startTick, maxByteLength, input.byteLength, trackId);
-  const noteIds = Array.from({length: notesInBar(beats)}, (_, index) => `${id}.note.${index + 1}`);
+  const noteIds = Array.from({length: notesInBar(beats, compoundMeter)}, (_, index) => `${id}.note.${index + 1}`);
   const authoredIds = new Set<unknown>();
   for (const owner of tracks) {
     for (const existing of rows(owner.clips)) {
@@ -204,7 +212,8 @@ export async function prepareClipGenerationScope(source: Uint8Array, request: Cl
 }
 
 export async function prepareClipNoteGeneration(source: Uint8Array, request: MelodyGenerationRequest, maxByteLength: number,
-  part: "Melody" | "Bass", notesInBar: (beats: 3 | 4) => number, expected?: Readonly<ArtifactIdentity>) {
+  part: "Melody" | "Bass", notesInBar: (quarterUnits: 3 | 4, compoundMeter: boolean) => number,
+  expected?: Readonly<ArtifactIdentity>) {
   if (!request || !tick(request.rootPitch) || request.rootPitch > 127) {
     throw new SdkError("SDK.INVALID_ARGUMENT", `Invalid ${part} request ID, target, timing, pitch or velocity.`);
   }
@@ -212,14 +221,23 @@ export async function prepareClipNoteGeneration(source: Uint8Array, request: Mel
   const scope = await prepareClipGenerationScope(source, request, maxByteLength, part, notesInBar, expected);
   const {context, root} = scope;
   const pitches = chordPitches(row(root.harmony), context.startTick, scope.end, rootPitch, part);
-  const beatsPerBar = scope.beats === 3 ? {beatsPerBar: 3 as const} : {};
+  const beatsPerBar = scope.beats === 3 && !scope.compoundMeter ? {beatsPerBar: 3 as const} : {};
   return {...scope, context: Object.freeze({...context, chordPitches: pitches, ...beatsPerBar})};
 }
 
-function candidateFrom(scope: Awaited<ReturnType<typeof prepareClipNoteGeneration>>, value: MelodyProviderResult): MelodyCandidate {
+async function prepareMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLength: number,
+  expected?: Readonly<ArtifactIdentity>) {
+  const scope = await prepareClipNoteGeneration(source, request, maxByteLength, "Melody",
+    (quarterUnits, compoundMeter) => compoundMeter ? 2 : quarterUnits, expected);
+  const context: MelodyGenerationContext = scope.compoundMeter ? Object.freeze({...scope.context,
+    beatsPerBar: 2, meter: "6/8", beatTicks: scope.context.ppq * 3 / 2}) : scope.context;
+  return {...scope, context};
+}
+
+function candidateFrom(scope: Awaited<ReturnType<typeof prepareMelody>>, value: MelodyProviderResult): MelodyCandidate {
   if (!value || typeof value.engineId !== "string" || !idPattern.test(value.engineId) ||
       typeof value.engineVersion !== "string" || !idPattern.test(value.engineVersion) ||
-      !Array.isArray(value.pitchIndices) || value.pitchIndices.length !== scope.beats) {
+      !Array.isArray(value.pitchIndices) || value.pitchIndices.length !== scope.noteIds.length) {
     throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid Melody provider result.");
   }
   const pitchIndices = [...value.pitchIndices];
@@ -228,20 +246,22 @@ function candidateFrom(scope: Awaited<ReturnType<typeof prepareClipNoteGeneratio
   }
   const {context, velocity} = scope;
   const offset = context.startTick - context.clipStartTick;
+  const beatTicks = context.beatTicks ?? context.ppq;
   const notes = pitchIndices.map((pitchIndex, beat) => Object.freeze({id: scope.noteIds[beat]!,
-    start: offset + beat * context.ppq, duration: context.ppq, pitch: context.chordPitches[pitchIndex]!,
+    start: offset + beat * beatTicks, duration: beatTicks, pitch: context.chordPitches[pitchIndex]!,
     ...(velocity === undefined ? {} : {velocity})}));
   const provider = Object.freeze({engineId: value.engineId, engineVersion: value.engineVersion,
     pitchIndices: Object.freeze(pitchIndices)});
   return Object.freeze({requestId: scope.id, context, provider, notes: Object.freeze(notes)});
 }
 
-/** Propose one Note per beat within one existing empty melodic Clip in fixed 3/4 or 4/4. */
+/** Propose one Note per beat within one existing empty melodic Clip in fixed 3/4, 4/4 or 6/8. */
 export async function generateMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLength: number,
   provider?: MelodyProvider): Promise<MelodyCandidate> {
-  const scope = await prepareClipNoteGeneration(source, request, maxByteLength, "Melody", beats => beats);
+  const scope = await prepareMelody(source, request, maxByteLength);
   const choices = provider ? await provider(scope.context) :
-    {engineId: "org.ostf.melody.triad", engineVersion: "1", pitchIndices: [0, 1, 2, 1].slice(0, scope.beats)};
+    {engineId: scope.compoundMeter ? "org.ostf.melody.compound" : "org.ostf.melody.triad", engineVersion: "1",
+      pitchIndices: scope.compoundMeter ? [0, 2] : [0, 1, 2, 1].slice(0, scope.beats)};
   return candidateFrom(scope, choices);
 }
 
@@ -251,7 +271,7 @@ export async function verifyMelodyCandidate(source: Uint8Array, request: MelodyG
   if (!identity) {
     throw new SdkError("SDK.STALE_ARTIFACT", "Core bytes changed since Melody generation.");
   }
-  const scope = await prepareClipNoteGeneration(source, request, maxByteLength, "Melody", beats => beats, identity);
+  const scope = await prepareMelody(source, request, maxByteLength, identity);
   const expected = candidateFrom(scope, candidate.provider);
   if (!equalJson(candidate, expected)) throw new SdkError("SDK.INVALID_STRUCTURE", "Melody candidate exceeds its authorized change.");
   const path = ["tracks", scope.trackIndex, "clips", scope.clipIndex, "notes"];

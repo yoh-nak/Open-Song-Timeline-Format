@@ -66,6 +66,8 @@ def describe_capabilities() -> bytes:
               "org.ostf.sdk.offline-melody.v1", "Four quarter Notes from one structured triad over a complete fixed 4/4 bar in an existing empty melodic Clip."),
         claim("offline-melody-3-4", "generative", "generate", "OSTF", ["6.0.0"],
               "org.ostf.sdk.offline-melody-3-4.v1", "Three quarter Notes from one structured triad over a complete fixed 3/4 bar in an existing empty melodic Clip."),
+        claim("offline-melody-6-8", "generative", "generate", "OSTF", ["6.0.0"],
+              "org.ostf.sdk.offline-melody-6-8.v1", "Two dotted-quarter Notes from one structured triad over a complete fixed 6/8 bar with even PPQ in an existing empty melodic Clip."),
         claim("offline-bass", "generative", "generate", "OSTF", ["6.0.0"],
               "org.ostf.sdk.offline-bass.v1", "One half Note and two quarter Notes from the written root and fifth over a complete fixed 4/4 bar."),
         claim("offline-bass-3-4", "generative", "generate", "OSTF", ["6.0.0"],

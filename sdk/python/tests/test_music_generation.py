@@ -765,6 +765,56 @@ class HarmonyGenerationTests(unittest.TestCase):
 
 
 class MelodyGenerationTests(unittest.TestCase):
+    def test_six_eight_melody_and_provider_use_exact_dotted_quarter_slots(self):
+        profile = inspect_implementation_profile(describe_capabilities(), CAP)
+        claim = next(value for value in profile["claims"] if value["id"] == "offline-melody-6-8")
+        self.assertEqual(claim["actions"], ("generate",))
+        compound = MELODY["compound"]
+        core = json.loads(MELODY_SOURCE)
+        core["timeline"]["meterChanges"][0].update(numerator=6, denominator=8)
+        core["harmony"]["chords"][0].update(start=compound["startTick"], duration=compound["startTick"])
+        core["tracks"][0]["clips"][0]["start"] = compound["clipStartTick"]
+        source = json.dumps(core, separators=(",", ":")).encode()
+        request = replace(self.request, start_tick=compound["startTick"])
+        candidate = generate_melody(source, request, CAP)
+        self.assertEqual(candidate.provider.engine_id, "org.ostf.melody.compound")
+        self.assertEqual([[note.start, note.duration, note.pitch] for note in candidate.notes], compound["notes"])
+
+        def provider(context):
+            self.assertEqual((context.meter, context.beats_per_bar, context.beat_ticks), ("6/8", 2, compound["beatTicks"]))
+            return MelodyProviderResult("org.example.melody", "1", tuple(compound["providerIndices"]))
+
+        custom = generate_melody(source, request, CAP, provider)
+        result = materialize_melody_candidate(source, request, custom, CAP)
+        self.assertEqual(result.output.identify().as_dict(), compound["providerCore"])
+        edited = result.output.copy_bytes()
+        reread = json.loads(edited)
+        self.assertEqual(reread["timeline"], core["timeline"])
+        self.assertEqual(reread["tracks"][1], core["tracks"][1])
+        notes = read_core_note_window(edited, request.start_tick, 2 * request.start_tick, CAP, 100,
+                                      track_id=request.track_id, clip_id=request.clip_id)
+        self.assertEqual([[note.start_tick, note.end_tick, note.pitch] for note in notes], compound["providerNotes"])
+        limits = OstfpLimits(max_archive_bytes=CAP, max_expanded_bytes=CAP, max_members=8)
+        packed = package_score(source, limits, "melody-6-8", "Melody 6/8")
+        updated = materialize_ostfp_melody_candidate(packed.original.copy_bytes(), packed.original.identify(),
+                                                    limits, request, custom)
+        self.assertEqual(open_project(updated.copy_bytes(), limits).score.original.copy_bytes(), edited)
+        tampered = replace(custom, context=replace(custom.context, beat_ticks=compound["beatTicks"] - 1))
+        with self.assertRaises(SdkError) as invalid:
+            materialize_melody_candidate(source, request, tampered, CAP)
+        self.assertEqual(invalid.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+        with self.assertRaises(SdkError) as invalid_provider:
+            generate_melody(source, request, CAP, lambda _: MelodyProviderResult("probe", "1", (0, 1, 2)))
+        self.assertEqual(invalid_provider.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+        protected_start = request.start_tick + compound["beatTicks"]
+        with self.assertRaises(SdkError) as protected:
+            generate_melody(source, replace(request, protected_ranges=((protected_start, protected_start + 1),)), CAP)
+        self.assertEqual(protected.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+        core["ppq"] = 961
+        with self.assertRaises(SdkError) as odd_ppq:
+            generate_melody(json.dumps(core).encode(), replace(request, start_tick=2883), CAP)
+        self.assertEqual(odd_ppq.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+
     def test_three_four_melody_and_external_provider(self):
         profile = inspect_implementation_profile(describe_capabilities(), CAP)
         claim = next(value for value in profile["claims"] if value["id"] == "offline-melody-3-4")

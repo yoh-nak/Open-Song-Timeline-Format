@@ -274,7 +274,14 @@ Generation starts use Source Ticks measured from tick 0. At 480 PPQ in 4/4, the 
 
 Fixed 3/4 is also supported for Harmony. A single meter declaration at tick 0 supplies the bar length. Run `node examples/sdk/offline-harmony.mjs --waltz` or `python examples/sdk/offline-harmony.py --waltz` with an installed SDK. At 960 PPQ, the examples reopen their project with chords C–F–G–C at ticks 0, 2880, 5760 and 8640. Existing 4/4 recipes remain valid.
 
-Use `--six-eight` to keep the compound meter in the saved Core. Each chord covers six eighth notes. At 960 PPQ, the other inputs and output ticks match the 3/4 example. Melody, Bass and Phrase keep their fixed 3/4 and 4/4 note patterns.
+Use `--six-eight` to keep the compound meter in the saved Core. Each chord covers six eighth notes. At 960 PPQ, the other inputs and output ticks match the 3/4 example. Melody also supports fixed 6/8. Bass and Phrase currently cover fixed 3/4 and 4/4.
+
+Run either `offline-melody` example with `--six-eight`. At 960 PPQ the provider receives two 1440-tick slots and chooses a chord pitch for each.
+
+| Note | Source Tick · start | Source Tick · end |
+| --- | ---: | ---: |
+| C4 · root | 2880 | 4320 |
+| G4 · fifth | 4320 | 5760 |
 
 The Rhythm examples accept `--six-eight`. The built-in provider plays the kick at step 0 and snare at step 3, with hats on all six eighth notes. At 480 PPQ, the saved events begin at Source Ticks 1440 and 2160 for the kick and snare. The context supplies `meter: "6/8"` to custom Providers.
 

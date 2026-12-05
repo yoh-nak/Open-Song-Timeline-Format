@@ -8,5 +8,14 @@
   "sourceStarts": [3840, 4800, 5760, 6720],
   "pitches": [60, 64, 67, 64],
   "provider": {"engineId": "org.example.melody", "engineVersion": "1", "pitchIndices": [2, 1, 0, 2]},
-  "providerPitches": [67, 64, 60, 67]
+  "providerPitches": [67, 64, 60, 67],
+  "compound": {
+    "startTick": 2880,
+    "clipStartTick": 2400,
+    "beatTicks": 1440,
+    "notes": [[480, 1440, 60], [1920, 1440, 67]],
+    "providerIndices": [2, 1],
+    "providerNotes": [[2880, 4320, 67], [4320, 5760, 64]],
+    "providerCore": {"byteLength": 980, "sha256": "6018ebf01aaca8f0559eaf3df54c419b5ebcd989a71ad8ec44bf2f337f42b923"}
+  }
 }

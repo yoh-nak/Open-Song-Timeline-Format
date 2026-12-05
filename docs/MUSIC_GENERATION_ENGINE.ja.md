@@ -285,7 +285,14 @@ Generation欄に「同じ依頼から、PC内の生成器または外部AIが候
 
 Harmonyは固定3/4にも対応します。Source Tick 0にある拍子から1小節の長さを計算します。SDKをインストールし、`node examples/sdk/offline-harmony.mjs --waltz` または `python examples/sdk/offline-harmony.py --waltz` を実行できます。960 PPQの例では、保存したプロジェクトを開き直すと、0・2880・5760・8640にC・F・G・Cが並びます。
 
-`--six-eight` では6/8の拍子を保持し、八分音符6つ分にコードを1つ置きます。960 PPQのコード位置は3/4の例と同じです。Melody・Bass・Phraseのノートパターンは固定3/4・4/4に対応します。
+`--six-eight` では6/8の拍子を保持し、八分音符6つ分にコードを1つ置きます。960 PPQのコード位置は3/4の例と同じです。Melodyは固定6/8にも対応します。BassとPhraseの対応範囲は固定3/4・4/4です。
+
+`offline-melody` を `--six-eight` で実行します。960 PPQでは、Providerは1440 tickの枠を2つ受け取り、それぞれの和音構成音を選びます。
+
+| ノート | Source Tickの開始 | Source Tickの終了 |
+| --- | ---: | ---: |
+| ド · ルート | 2880 | 4320 |
+| ソ · 第5音 | 4320 | 5760 |
 
 Rhythmの実行例では `--six-eight` を指定できます。6/8では八分音符の位置0でキック、3でスネアを鳴らし、ハイハットは6か所すべてに置きます。480 PPQの例ではキックがSource Tick 1440、スネアが2160です。Providerには `meter: "6/8"` が渡ります。
 

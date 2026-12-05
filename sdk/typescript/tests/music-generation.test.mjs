@@ -429,6 +429,46 @@ test("apply Melody in an OSTFP and keep the mixer and bound attachment", async (
   assert.deepEqual(reviewed, await readFile(new URL(melody.companionReviewProject, root)));
 });
 
+test("6/8 Melody gives the provider two exact dotted-quarter slots", async () => {
+  const profile = inspectImplementationProfile(describeCapabilities(), cap);
+  assert.deepEqual(profile.claims.find(claim => claim.id === "offline-melody-6-8").actions, ["generate"]);
+  const compound = melody.compound;
+  const core = JSON.parse(melodySource);
+  Object.assign(core.timeline.meterChanges[0], {numerator: 6, denominator: 8});
+  Object.assign(core.harmony.chords[0], {start: compound.startTick, duration: compound.startTick});
+  core.tracks[0].clips[0].start = compound.clipStartTick;
+  const input = encode(core);
+  const request = {...melody.request, startTick: compound.startTick};
+  const candidate = await generateMelody(input, request, cap);
+  assert.equal(candidate.provider.engineId, "org.ostf.melody.compound");
+  assert.deepEqual(candidate.notes.map(({start, duration, pitch}) => [start, duration, pitch]), compound.notes);
+  const custom = await generateMelody(input, request, cap, context => {
+    assert.deepEqual([context.meter, context.beatsPerBar, context.beatTicks], ["6/8", 2, compound.beatTicks]);
+    return {...melody.provider, pitchIndices: compound.providerIndices};
+  });
+  const result = await materializeMelodyCandidate(input, request, custom, cap);
+  assert.deepEqual(await result.output.identify(), compound.providerCore);
+  const edited = result.output.copyBytes();
+  const reread = JSON.parse(Buffer.from(edited));
+  assert.deepEqual(reread.timeline, core.timeline);
+  assert.deepEqual(reread.tracks[1], core.tracks[1]);
+  const notes = readCoreNoteWindow(edited, request.startTick, request.startTick * 2, cap, 100, request.trackId, request.clipId);
+  assert.deepEqual(notes.map(({startTick, endTick, pitch}) => [startTick, endTick, pitch]), compound.providerNotes);
+  const packed = await packageScore(input, limits, "melody-6-8", "Melody 6/8");
+  const updated = await materializeOstfpMelodyCandidate(packed.original.copyBytes(), await packed.original.identify(),
+    limits, request, custom);
+  const reopened = await openProject(updated.copyBytes(), limits);
+  assert.deepEqual(reopened.score.original.copyBytes(), edited);
+  const tampered = {...custom, context: {...custom.context, beatTicks: compound.beatTicks - 1}};
+  await assert.rejects(materializeMelodyCandidate(input, request, tampered, cap), codeIs("SDK.INVALID_STRUCTURE"));
+  await assert.rejects(generateMelody(input, request, cap, () => melody.provider), codeIs("SDK.INVALID_STRUCTURE"));
+  const protectedStart = request.startTick + compound.beatTicks;
+  await assert.rejects(generateMelody(input, {...request, protectedRanges: [{startTick: protectedStart, endTick: protectedStart + 1}]},
+    cap), codeIs("SDK.UNSUPPORTED_FORMAT"));
+  core.ppq = 961;
+  await assert.rejects(generateMelody(encode(core), {...request, startTick: 2883}, cap), codeIs("SDK.UNSUPPORTED_FORMAT"));
+});
+
 test("3/4 Melody gives the provider three beats and preserves the other Track", async () => {
   const profile = inspectImplementationProfile(describeCapabilities(), cap);
   assert.deepEqual(profile.claims.find(claim => claim.id === "offline-melody-3-4").actions, ["generate"]);

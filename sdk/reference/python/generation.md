@@ -1067,7 +1067,7 @@ generate_harmony(source: bytes, request: HarmonyGenerationRequest, max_byte_leng
 
 **仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
 
-Propose one Note per beat within one empty melodic Clip in fixed 3/4 or 4/4.
+Propose one Note per beat within one empty melodic Clip in fixed 3/4, 4/4 or 6/8.
 
 ~~~python
 generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length: int, provider: MelodyProvider | None=None) -> MelodyCandidate
@@ -1077,7 +1077,7 @@ generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length
 
 **戻り値 / Returns** `MelodyCandidate`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L258) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.py#L23)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L268) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.py#L24)
 
 ## generate_phrase
 
@@ -2241,7 +2241,7 @@ materialize_melody_candidate(source: bytes, request: MelodyGenerationRequest, ca
 
 **戻り値 / Returns** `MelodyCoreOutput`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L278) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.py#L36)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L292) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.py#L37)
 
 ## materialize_phrase_candidate
 
@@ -2306,7 +2306,7 @@ MelodyCandidate
 
 **この型を使う操作 / Used by** [generate_melody](generation.md#generate_melody) · [materialize_melody_candidate](generation.md#materialize_melody_candidate) · [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L68)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L71)
 
 ## MelodyCoreOutput
 
@@ -2331,7 +2331,7 @@ MelodyCoreOutput
 
 **この型を使う操作 / Used by** [materialize_melody_candidate](generation.md#materialize_melody_candidate)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L76)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L79)
 
 ## MelodyGeneratedNote
 
@@ -2356,7 +2356,7 @@ MelodyGeneratedNote
 | `velocity: int \| None` | — |
 | `as_dict(self) -> dict[str, object]` | バイトの識別情報を、他の資料と照合しやすい辞書に変換する。 |
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L53)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L56)
 
 ## MelodyGenerationContext
 
@@ -2382,8 +2382,10 @@ MelodyGenerationContext
 | `ppq: int` | — |
 | `chord_pitches: tuple[int, ...]` | — |
 | `beats_per_bar: int \| None` | — |
+| `meter: Literal['6/8'] \| None` | — |
+| `beat_ticks: int \| None` | — |
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L31)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L32)
 
 ## MelodyGenerationRequest
 
@@ -2411,7 +2413,7 @@ MelodyGenerationRequest
 
 **この型を使う操作 / Used by** [generate_melody](generation.md#generate_melody) · [materialize_melody_candidate](generation.md#materialize_melody_candidate) · [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L20)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L21)
 
 ## MelodyProvider
 
@@ -2427,7 +2429,7 @@ MelodyProvider = Callable[[MelodyGenerationContext], MelodyProviderResult]
 
 **この型を使う操作 / Used by** [generate_melody](generation.md#generate_melody)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L49)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L52)
 
 ## MelodyProviderResult
 
@@ -2449,7 +2451,7 @@ MelodyProviderResult
 | `engine_version: str` | — |
 | `pitch_indices: tuple[int, ...]` | — |
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L43)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L46)
 
 ## MusicalSnapshotProjection
 

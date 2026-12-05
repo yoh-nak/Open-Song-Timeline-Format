@@ -71,7 +71,7 @@ _GATES = ((0, 2), (2, 1), (3, 1))
 def _prepare(source, request, limit, expected=None):
     original, scope, path, note_ids = _prepare_clip_note_generation(
         source, request, limit, request_class=BassGenerationRequest,
-        part="Bass", notes_in_bar=lambda beats: beats - 1, expected=expected)
+        part="Bass", notes_in_bar=lambda beats, _compound: beats - 1, expected=expected)
     root, _, fifth = scope.chord_pitches
     context = BassGenerationContext(scope.base_identity, scope.track_id, scope.clip_id, scope.start_tick,
                                     scope.clip_start_tick, scope.ppq, (root, fifth), scope.beats_per_bar)

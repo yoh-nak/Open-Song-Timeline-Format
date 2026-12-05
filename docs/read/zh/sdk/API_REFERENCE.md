@@ -93,7 +93,9 @@ flowchart LR
 
 ## 在现有片段中生成旋律
 
-向 `generateMelody` 或 `generate_melody` 传入 Core 6.0 字节、旋律轨与空片段 ID、小节起点的 Source Tick、MIDI 根音和字节上限。一个结构化三和弦须覆盖完整的固定 3/4 或 4/4 小节。内置生成器按四分音符依次排列根音、三音和五音，4/4 时再加三音。自定义生成器每拍从 `chordPitches` 选择一个索引。3/4 时会收到 `beatsPerBar: 3`（Python 为 `beats_per_bar`）。示例可使用 `--waltz`。
+向 `generateMelody` 或 `generate_melody` 传入 Core 6.0 字节、旋律轨与空片段 ID、小节起点的 Source Tick、MIDI 根音和字节上限。一个结构化三和弦须覆盖完整的固定 3/4、4/4 或 6/8 小节。内置生成器按四分音符依次排列根音、三音和五音，4/4 时再加三音。自定义生成器每拍从 `chordPitches` 选择一个索引。3/4 时会收到 `beatsPerBar: 3`（Python 为 `beats_per_bar`）。示例可使用 `--waltz`。
+
+`--six-eight` 将根音与五音放在两个附点四分音符上，要求 PPQ 为偶数。自定义 Provider 接收 `meter: "6/8"`、`beatsPerBar: 2` 和 `beatTicks`（Python 为 `beats_per_bar` 和 `beat_ticks`）。
 
 `materializeMelodyCandidate` 或 `materialize_melody_candidate` 再次核对精确输入、片段、候选与保护范围，仅向选中片段的 `notes` 追加生成的音符并返回独立 Core。原数据过期会返回 `SDK.STALE_ARTIFACT`。片段被占用或需要额外审查时会返回 `SDK.UNSUPPORTED_FORMAT`。示例以 Source Tick 重读音符。
 
