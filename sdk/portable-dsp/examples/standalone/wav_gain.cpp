@@ -224,8 +224,18 @@ void describe_trim() {
               << '\n';
 }
 
-Wave inspect_wave(std::ifstream& input, bool allow_pcm24 = false) {
-    std::array<Byte, 16> bytes{};
+Wave inspect_wave(std::ifstream& input) {
+    constexpr auto pcm_tag = 1u;
+    constexpr auto extensible_tag = 0xfffeu;
+    constexpr auto header_size = 16u;
+    constexpr auto extension_offset = 18u;
+    constexpr auto extension_size = 22u;
+    // KSDATAFORMAT_SUBTYPE_PCM serialized with RIFF's little-endian GUID fields.
+    constexpr std::array<Byte, 16> pcm_subformat{
+        0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x00,
+        0x80, 0x00, 0x00, 0xaa, 0x00, 0x38, 0x9b, 0x71,
+    };
+    std::array<Byte, extension_offset + extension_size> bytes{};
     const auto file_size = input.tellg();
     input.seekg(0);
     read_exact(input, bytes.data(), 12);
@@ -244,15 +254,35 @@ Wave inspect_wave(std::ifstream& input, bool allow_pcm24 = false) {
         offset = payload + size + (size & 1u);
         if (offset > riff_end) throw WaveError{"invalid_wave", "WAVE chunk exceeds the RIFF size."};
         if (is_tag(bytes.data(), "fmt ")) {
-            if (wave.rate || size < 16) throw WaveError{"invalid_wave", "Missing or duplicate PCM format fields."};
-            read_exact(input, bytes.data(), 16);
+            if (wave.rate || size < header_size) throw WaveError{"invalid_wave", "Missing or duplicate PCM format fields."};
+            read_exact(input, bytes.data(), header_size);
+            const auto tag = read_le(bytes.data(), 2);
             wave.channels = read_le(bytes.data() + 2, 2);
             wave.rate = read_le(bytes.data() + 4, 4);
             const auto bits = read_le(bytes.data() + 14, 2);
-            if (read_le(bytes.data(), 2) != 1 || (wave.channels != 1 && wave.channels != 2) ||
-                (bits != 16 && !(allow_pcm24 && bits == 24))) {
-                throw WaveError{"unsupported_wave", allow_pcm24 ? "Expected mono or stereo 16-bit or packed 24-bit integer PCM."
-                                                                  : "Expected mono or stereo 16-bit integer PCM."};
+            if (tag == extensible_tag) {
+                if (size < bytes.size()) throw WaveError{"invalid_wave", "Incomplete extensible WAVE format."};
+                read_exact(input, bytes.data() + header_size, bytes.size() - header_size);
+                const auto extra = read_le(bytes.data() + header_size, 2);
+                if (extra < extension_size || extra > size - extension_offset) {
+                    throw WaveError{"invalid_wave", "Extensible WAVE format size does not match the fmt chunk."};
+                }
+                if (!std::equal(pcm_subformat.begin(), pcm_subformat.end(), bytes.data() + 24) ||
+                    read_le(bytes.data() + extension_offset, 2) != bits) {
+                    throw WaveError{"unsupported_wave", "Extensible WAVE requires integer PCM with matching valid and container bits."};
+                }
+                const auto mask = read_le(bytes.data() + 20, 4);
+                constexpr auto front_center = 0x4u;
+                constexpr auto front_left_right = 0x3u;
+                if (!((wave.channels == 1 && mask == front_center) ||
+                      (wave.channels == 2 && mask == front_left_right))) {
+                    throw WaveError{"unsupported_wave", "Extensible WAVE requires front-center mono or front-left/right stereo."};
+                }
+            } else if (tag != pcm_tag) {
+                throw WaveError{"unsupported_wave", "Expected integer PCM WAVE."};
+            }
+            if ((wave.channels != 1 && wave.channels != 2) || (bits != 16 && bits != 24)) {
+                throw WaveError{"unsupported_wave", "Expected mono or stereo 16-bit or packed 24-bit integer PCM."};
             }
             wave.sample_bytes = bits / 8;
             const auto align = wave.sample_bytes * wave.channels;
@@ -915,8 +945,8 @@ void write_stereo_as_mono(std::ifstream& input, const Wave& wave, const std::fil
 }
 
 void join_stereo(std::ifstream& left, std::ifstream& right, const std::filesystem::path& destination) {
-    const auto left_wave = inspect_wave(left, true);
-    const auto right_wave = inspect_wave(right, true);
+    const auto left_wave = inspect_wave(left);
+    const auto right_wave = inspect_wave(right);
     if (left_wave.channels != 1 || right_wave.channels != 1) {
         throw WaveError{"unsupported_wave", "Expected two mono integer PCM inputs."};
     }
@@ -961,8 +991,8 @@ void join_stereo(std::ifstream& left, std::ifstream& right, const std::filesyste
 }
 
 void concatenate_waves(std::ifstream& first, std::ifstream& second, const std::filesystem::path& destination) {
-    const auto first_wave = inspect_wave(first, true);
-    const auto second_wave = inspect_wave(second, true);
+    const auto first_wave = inspect_wave(first);
+    const auto second_wave = inspect_wave(second);
     if (first_wave.rate != second_wave.rate || first_wave.channels != second_wave.channels ||
         first_wave.sample_bytes != second_wave.sample_bytes) {
         throw WaveError{"incompatible_waves", "Both inputs need the same sample rate, channel count and sample width."};
@@ -1458,12 +1488,12 @@ int main(int argc, char** argv) {
             const auto prefix = parse_frame(std::basic_string_view<Char>(argv[4]), "invalid_padding_frames");
             const auto suffix = parse_frame(std::basic_string_view<Char>(argv[5]), "invalid_padding_frames");
             auto input = open_wave(argv[2]);
-            pad_silence(input, inspect_wave(input, true), argv[3], prefix, suffix);
+            pad_silence(input, inspect_wave(input), argv[3], prefix, suffix);
             return 0;
         }
         if (reverse) {
             auto input = open_wave(argv[2]);
-            reverse_wave(input, inspect_wave(input, true), argv[3]);
+            reverse_wave(input, inspect_wave(input), argv[3]);
             return 0;
         }
         if (concatenate) {
@@ -1482,12 +1512,12 @@ int main(int argc, char** argv) {
             const auto threshold = parse_unit_amplitude(
                 argv[4], "invalid_threshold", "Expected a finite linear threshold from 0 to 1.");
             auto input = open_wave(argv[2]);
-            trim_wave(input, inspect_wave(input, true), argv[3], threshold);
+            trim_wave(input, inspect_wave(input), argv[3], threshold);
             return 0;
         }
         if (dc_removal) {
             auto input = open_wave(argv[2]);
-            remove_dc_offset(input, inspect_wave(input, true), argv[3]);
+            remove_dc_offset(input, inspect_wave(input), argv[3]);
             return 0;
         }
         if (downmix || select_channel || invert) {
@@ -1504,7 +1534,7 @@ int main(int argc, char** argv) {
                 }
             }
             auto input = open_wave(argv[2]);
-            const auto wave = inspect_wave(input, true);
+            const auto wave = inspect_wave(input);
             if (invert) {
                 invert_polarity(input, wave, argv[3], channel);
             } else {
@@ -1516,21 +1546,21 @@ int main(int argc, char** argv) {
             const auto fade_in = parse_frame(std::basic_string_view<Char>(argv[4]), "invalid_fade_frames");
             const auto fade_out = parse_frame(std::basic_string_view<Char>(argv[5]), "invalid_fade_frames");
             auto input = open_wave(argv[2]);
-            fade_wave(input, inspect_wave(input, true), argv[3], fade_in, fade_out);
+            fade_wave(input, inspect_wave(input), argv[3], fade_in, fade_out);
             return 0;
         }
         if (normalize) {
             const auto target = parse_unit_amplitude(
                 argv[4], "invalid_target_peak", "Expected a finite linear target peak from 0 to 1.");
             auto input = open_wave(argv[2]);
-            normalize_wave(input, inspect_wave(input, true), argv[3], target);
+            normalize_wave(input, inspect_wave(input), argv[3], target);
             return 0;
         }
         if (extract) {
             const FrameRange range{parse_frame(std::basic_string_view<Char>(argv[4])),
                                    parse_frame(std::basic_string_view<Char>(argv[5]))};
             auto input = open_wave(argv[2]);
-            auto wave = inspect_wave(input, true);
+            auto wave = inspect_wave(input);
             const auto frame_size = wave.sample_bytes * wave.channels;
             const auto source_frames = wave.data_size / frame_size;
             seek_frame_range(input, wave, range);
@@ -1556,7 +1586,7 @@ int main(int argc, char** argv) {
                 frames_per_window = parse_frame(std::basic_string_view<Char>(argv[end - 1]), "invalid_window_size");
             }
             auto input = open_wave(argv[2]);
-            const auto wave = inspect_wave(input, true);
+            const auto wave = inspect_wave(input);
             if (wave.sample_bytes == 3) {
                 if (inspection_flags.pcm16_limits || inspection_flags.window_pcm16_limits) {
                     throw WaveError{"unsupported_wave", "PCM16 limit counts require 16-bit PCM."};
@@ -1574,7 +1604,7 @@ int main(int argc, char** argv) {
             throw WaveError{"invalid_gain", "Gain must be a finite nonnegative linear multiplier."};
         }
         auto input = open_wave(argv[1]);
-        const auto wave = inspect_wave(input, true);
+        const auto wave = inspect_wave(input);
         const auto written = write_wave(input, std::filesystem::path(argv[2]), wave, gain);
         std::cout.imbue(std::locale::classic());
         std::cout << "{\"operation\":\"" << operation << "\",\"resultVersion\":" << result_version << ",\"linearGain\":"

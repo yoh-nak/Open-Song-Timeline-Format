@@ -9,6 +9,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import uuid
 import wave
 from xml.etree import ElementTree as ET
 
@@ -22,6 +23,68 @@ def write_pcm24(path, channels, samples, rate=48000):
     fmt = struct.pack("<HHIIHH", 1, channels, rate, rate * align, align, 24)
     pcm = b"".join(sample.to_bytes(3, "little", signed=True) for sample in samples)
     path.write_bytes(chunk(b"RIFF", b"WAVE" + chunk(b"fmt ", fmt) + chunk(b"data", pcm)))
+
+
+def extensible_wav(channels, width, samples, *, valid_bits=None, mask=None, subtype=1, extra=b"", extension_size=None):
+    align = channels * width
+    bits = width * 8
+    if valid_bits is None:
+        valid_bits = bits
+    if mask is None:
+        mask = {1: 4, 2: 3}[channels]
+    subformat = uuid.UUID(f"{subtype:08x}-0000-0010-8000-00aa00389b71").bytes_le
+    extension = struct.pack("<HI", valid_bits, mask) + subformat + extra
+    if extension_size is None:
+        extension_size = len(extension)
+    fmt = struct.pack("<HHIIHHH", 0xfffe, channels, 48000, 48000 * align, align, bits, extension_size)
+    pcm = b"".join(sample.to_bytes(width, "little", signed=True) for sample in samples)
+    return chunk(b"RIFF", b"WAVE" + chunk(b"fmt ", fmt + extension) + chunk(b"data", pcm))
+
+
+def check_extensible_wave(tool, root):
+    for label, channels, width, samples in (
+        ("mono16", 1, 2, (-32768, 1, 32767)),
+        ("stereo16", 2, 2, (-32768, 32767, 1, -1)),
+        ("mono24", 1, 3, (-8388608, 1, 8388607)),
+        ("stereo24", 2, 3, (-8388608, 8388607, 1, -1)),
+    ):
+        source = root / f"extensible-{label}.wav"
+        classic = source.with_suffix(".classic.wav")
+        original = extensible_wav(channels, width, samples, extra=b"test")
+        source.write_bytes(original)
+        pcm = b"".join(value.to_bytes(width, "little", signed=True) for value in samples)
+        fmt = struct.pack("<HHIIHH", 1, channels, 48000, 48000 * channels * width, channels * width, width * 8)
+        classic.write_bytes(chunk(b"RIFF", b"WAVE" + chunk(b"fmt ", fmt) + chunk(b"data", pcm)))
+        flags = ("--frames-per-window", "2", "--include-dc-offset", "--include-window-rms")
+        assert subprocess.check_output([tool, "--inspect", source, *flags]) == subprocess.check_output(
+            [tool, "--inspect", classic, *flags],
+        )
+        rendered = source.with_suffix(".rendered.wav")
+        report = json.loads(subprocess.check_output([tool, source, rendered, "1"]))
+        assert report.get("sampleBits", 16) == width * 8 and report["clippedSamples"] == 0
+        assert rendered.read_bytes() == classic.read_bytes() and source.read_bytes() == original
+        clipped = source.with_suffix(".excerpt.wav")
+        subprocess.check_output([tool, "--extract", source, clipped, "1", "1"])
+        assert clipped.read_bytes()[44:44 + channels * width] == pcm[channels * width:2 * channels * width]
+
+    # Reusing supported layouts is safe; ambiguous or different speaker assignments must not be relabelled.
+    failures = (
+        ("unsupported_wave", extensible_wav(1, 3, (), subtype=3)),
+        ("unsupported_wave", extensible_wav(1, 4, (), valid_bits=24)),
+        ("unsupported_wave", extensible_wav(1, 3, (), valid_bits=20)),
+        ("unsupported_wave", extensible_wav(2, 3, (), mask=0)),
+        ("unsupported_wave", extensible_wav(2, 3, (), mask=5)),
+        ("unsupported_wave", extensible_wav(1, 3, (), mask=1)),
+        ("invalid_wave", extensible_wav(1, 3, (), extension_size=21)),
+        ("invalid_wave", extensible_wav(1, 3, (), extension_size=23)),
+    )
+    rejected = root / "extensible-rejected.wav"
+    destination = root / "extensible-never-written.wav"
+    for code, data in failures:
+        rejected.write_bytes(data)
+        result = subprocess.run([tool, "--json-errors", rejected, destination, "1"], capture_output=True)
+        assert result.returncode == 1 and json.loads(result.stderr)["code"] == code
+        assert not destination.exists() and rejected.read_bytes() == data
 
 
 def check_pcm24_inspection(tool, root):
@@ -2259,6 +2322,7 @@ if __name__ == "__main__":
         check_local_tool(sys.argv[1], root, descriptor)
         check_inspection(sys.argv[1], root)
         check_pcm24_inspection(sys.argv[1], root)
+        check_extensible_wave(sys.argv[1], root)
         check_pcm24_extraction(sys.argv[1], root)
         check_normalization(sys.argv[1], root)
         check_pcm24_normalization(sys.argv[1], root)

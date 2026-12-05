@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAVE_FORMAT_EXTENSIBLEのPCMを読み取る
+
+developのcab41422から、独立WAVツールが有効ビット数と格納幅が同じPCM16・PCM24の拡張ヘッダーに対応する。対象は中央モノラルと前方左右ステレオ。Windows CLIで各ビット深度とチャンネル数の組み合わせの解析、等倍書き出し、区間抽出を照合し、非PCM、別配置、格納幅と有効ビットの違い、不正な拡張長を拒否した。MCPのPCM24処理を拡張ヘッダーの入力で確認。出力は従来のPCMヘッダー。次は32ビット格納の有効24ビットPCMを取り込む場合のサンプル配置と書き出し方針を検討する。正式リリースは保留。 [対応条件](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
+
 ## 24ビットWAVのDCオフセットを除去する
 
 developの275e9e49から、独立WAVツールがPCM24のチャンネルごとの平均を分数として保持して差し引く。Windows CLIで正負の中間値、両端点のクリップ、奇数バイトのモノラル、複数ブロックのステレオ、空入力、既存出力の保護を確認。MCPで補正後の平均が0になる入力を実行し、出力と実測値がCLIと一致した。次はWAVE_FORMAT_EXTENSIBLEのPCM入力を調べ、コンテナ幅と有効ビット数を区別できる読み取り条件を定める。正式リリースは保留。 [DCオフセット補正](../sdk/portable-dsp/README.md#center-a-wav-around-zero)

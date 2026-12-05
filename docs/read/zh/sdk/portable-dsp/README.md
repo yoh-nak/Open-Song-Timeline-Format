@@ -1194,6 +1194,8 @@ if (!pool.prepare({48000, 128, 2}, {{8, 16}, 3, 6, 4096})) return 1;
 
 工具支持单声道和立体声的 PCM16 或三字节 PCM24 RIFF WAVE，并保留位深、采样率和声道数。PCM24 的结果包含 `sampleBits: 24`。输出文件包含处理后的音频和标准 PCM 头。标记和元数据等附加块会被省略。输出路径必须未被占用。
 
+独立 WAV 工具的各项操作支持传统整数 PCM，以及有效位数和存储位宽同为 16 或 24 位的 `WAVE_FORMAT_EXTENSIBLE` 整数 PCM。声道掩码须为前方中央单声道（`0x4`）或前方左右立体声（`0x3`）。输出使用传统 PCM 文件头。其他声道布局或位宽组合返回 `unsupported_wave`。 [Microsoft WAVEFORMATEXTENSIBLE 文档](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ksmedia/ns-ksmedia-waveformatextensible)
+
 成功时会向标准输出写入一个 JSON 对象。在此示例中，48 kHz 的一个立体声帧从 (8192, -4096) 变为 (4096, -2048)。
 
 ```json

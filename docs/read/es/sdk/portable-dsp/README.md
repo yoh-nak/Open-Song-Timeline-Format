@@ -1194,6 +1194,8 @@ La compilación del ejemplo independiente también genera `portable_dsp_wav_gain
 
 El programa admite RIFF WAVE mono y estéreo en PCM16 o PCM24 empaquetado, y conserva la profundidad, la frecuencia de muestreo y el número de canales. El resultado de PCM24 incluye `sampleBits: 24`. Crea otro WAV con el audio procesado y una cabecera PCM estándar. Se omiten los bloques auxiliares, como marcadores y metadatos. La ruta de salida debe estar libre.
 
+Todas las operaciones WAV independientes aceptan PCM clásico y PCM entero `WAVE_FORMAT_EXTENSIBLE` con el mismo número de bits válidos y de almacenamiento, 16 o 24. La máscara debe indicar mono frontal central (`0x4`) o estéreo frontal izquierdo/derecho (`0x3`). La salida usa una cabecera PCM clásica. Las demás configuraciones o combinaciones de bits devuelven `unsupported_wave`. [WAVEFORMATEXTENSIBLE en Microsoft](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ksmedia/ns-ksmedia-waveformatextensible)
+
 Si la operación se completa, el programa escribe un objeto JSON en la salida estándar. En este ejemplo, un fotograma estéreo a 48 kHz pasa de (8192, -4096) a (4096, -2048).
 
 ```json

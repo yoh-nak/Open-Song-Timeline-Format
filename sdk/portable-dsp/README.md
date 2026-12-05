@@ -1164,6 +1164,8 @@ The standalone example build also produces `portable_dsp_wav_gain`. Pass a sourc
 
 The tool accepts mono and stereo RIFF WAVE with PCM16 or packed PCM24, and keeps the sample width, sample rate and channel count. Results for PCM24 include `sampleBits: 24`. It writes a new WAV containing the processed audio and a standard PCM header. Ancillary chunks such as markers and metadata are omitted. The tool refuses an existing output path.
 
+All standalone WAV operations accept classic PCM and `WAVE_FORMAT_EXTENSIBLE` integer PCM with matching valid and container widths of 16 or 24 bits. The extensible channel mask must specify front-center mono (`0x4`) or front-left/right stereo (`0x3`). Output uses a classic PCM header. Other layouts and differing valid/container widths return `unsupported_wave`. [Microsoft WAVEFORMATEXTENSIBLE](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ksmedia/ns-ksmedia-waveformatextensible)
+
 On success it prints one JSON object to standard output. In this example one stereo frame at 48 kHz changes from (8192, -4096) to (4096, -2048).
 
 ```json

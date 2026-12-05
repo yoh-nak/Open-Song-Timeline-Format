@@ -12,7 +12,7 @@ import tempfile
 import wave
 
 from jsonschema import Draft202012Validator
-from test_wav_gain import write_pcm24
+from test_wav_gain import extensible_wav, write_pcm24
 
 
 async def exchange(process, method, params, request_id=None):
@@ -47,7 +47,9 @@ async def check_pcm24(process, tools, executable, directory):
     centered = directory / "pcm24-centered.wav"
     centered_reference = directory / "pcm24-cli-centered.wav"
     positive = 2**23 - 1
-    write_pcm24(source, 1, (positive,) * 3)
+    source.write_bytes(extensible_wav(1, 3, (positive,) * 3))
+    classic = directory / "pcm24-classic-reference.wav"
+    write_pcm24(classic, 1, (positive,) * 3)
     with wave.open(str(source16), "wb") as audio:
         audio.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
         audio.writeframes(struct.pack("<3h", 32767, 32767, 32767))
@@ -102,7 +104,7 @@ async def check_pcm24(process, tools, executable, directory):
                 "source": padded.name, "destination": restored.name, "startFrame": 1, "frameCount": 3,
             },
         }, 507)
-        assert not restored_reply.get("isError") and restored.read_bytes() == source.read_bytes()
+        assert not restored_reply.get("isError") and restored.read_bytes() == classic.read_bytes()
         concat = tools["portable_dsp_wav_concatenate"]
         concat_reply = await exchange(process, "tools/call", {
             "name": concat["name"], "arguments": {
@@ -136,7 +138,7 @@ async def check_pcm24(process, tools, executable, directory):
         expected_gain = json.loads(subprocess.check_output([executable, source, cli_gain, "2"]))
         assert gain_output["audioResult"] == expected_gain
         assert expected_gain["sampleBits"] == 24 and expected_gain["clippedSamples"] == 3
-        assert gained.read_bytes() == cli_gain.read_bytes() == source.read_bytes()
+        assert gained.read_bytes() == cli_gain.read_bytes() == classic.read_bytes()
         normalize = tools["portable_dsp_wav_normalize"]
         normalized_reply = await exchange(process, "tools/call", {
             "name": normalize["name"], "arguments": {
@@ -152,7 +154,7 @@ async def check_pcm24(process, tools, executable, directory):
         assert normalized_output["audioResult"] == expected_normalize
         assert expected_normalize["sampleBits"] == 24 and expected_normalize["clippedSamples"] == 3
         assert expected_normalize["outputPeakLinear"] == positive / 2**23
-        assert normalized.read_bytes() == normalized_reference.read_bytes() == source.read_bytes()
+        assert normalized.read_bytes() == normalized_reference.read_bytes() == classic.read_bytes()
         fade = tools["portable_dsp_wav_fade"]
         faded_reply = await exchange(process, "tools/call", {
             "name": fade["name"], "arguments": {
@@ -181,7 +183,7 @@ async def check_pcm24(process, tools, executable, directory):
         coordinates = trimmed_output["audioResult"]
         assert coordinates == {"operation": "trim", "resultVersion": 1, "sampleRateHz": 48000, "channels": 1,
                                "frames": 3, "startFrame": 1, "sourceFrames": 5, "thresholdLinear": 0, "sampleBits": 24}
-        assert trimmed.read_bytes() == source.read_bytes()
+        assert trimmed.read_bytes() == classic.read_bytes()
         trim_fade = await exchange(process, "tools/call", {
             "name": fade["name"], "arguments": {
                 "source": trimmed_output["artifact"]["name"], "destination": trimmed_fade.name,
@@ -208,7 +210,7 @@ async def check_pcm24(process, tools, executable, directory):
         with wave.open(str(centered), "rb") as audio:
             assert audio.getparams()[:4] == (1, 3, 48000, 3) and audio.readframes(3) == bytes(9)
     finally:
-        for path in (source, source16, extracted, expected_clip, padded, restored, joined, mixed_width, gained,
+        for path in (source, classic, source16, extracted, expected_clip, padded, restored, joined, mixed_width, gained,
                      cli_gain, normalized, normalized_reference, faded, faded_reference, trimmed, trimmed_fade,
                      centered, centered_reference):
             path.unlink(missing_ok=True)

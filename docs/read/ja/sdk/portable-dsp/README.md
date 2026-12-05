@@ -1194,6 +1194,8 @@ if (!pool.prepare({48000, 128, 2}, {{8, 16}, 3, 6, 4096})) return 1;
 
 モノラル・ステレオのRIFF WAVEに対応します。PCM16と1サンプル3バイトのPCM24で、ビット深度、サンプルレート、チャンネル数を維持します。PCM24の結果には `sampleBits: 24` が入ります。処理した音声と標準のPCMヘッダーを新しいWAVに書き出します。マーカーやメタデータなどの補助チャンクは省略します。既存の出力先は上書きできません。
 
+独立WAVツールの各操作は、従来のPCMに加え、`WAVE_FORMAT_EXTENSIBLE` の整数PCMを受け付けます。有効ビット数と格納幅がともに16または24ビットで、チャンネル配置が中央モノラル（`0x4`）か前方左右ステレオ（`0x3`）の入力が対象です。出力は従来のPCMヘッダーで書き出します。配置やビット幅の組み合わせが対象外の場合は `unsupported_wave` を返します。 [MicrosoftのWAVEFORMATEXTENSIBLE仕様](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ksmedia/ns-ksmedia-waveformatextensible)
+
 成功すると標準出力にJSONオブジェクトを1個出力します。この例では48 kHzのステレオ1フレームが (8192, -4096) から (4096, -2048) に変わります。
 
 ```json
