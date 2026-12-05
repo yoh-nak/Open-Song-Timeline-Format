@@ -3,15 +3,17 @@
 
 #include <algorithm>
 #include <array>
+#include <charconv>
 #include <cmath>
 #include <iostream>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace {
 constexpr std::size_t frames = 48000;
 constexpr std::size_t channels = 2;
-constexpr std::size_t block_frames = 512;
+constexpr std::size_t default_block_frames = 512;
 using portable_dsp::GainPoint;
 
 bool read_points(std::vector<GainPoint>& points) {
@@ -29,7 +31,7 @@ bool read_points(std::vector<GainPoint>& points) {
     return !(std::cin >> trailing);
 }
 
-bool render(const std::vector<GainPoint>& points, std::vector<float>& samples) {
+bool render(const std::vector<GainPoint>& points, std::size_t block_frames, std::vector<float>& samples) {
     portable_dsp::GainTimeline timeline;
     portable_dsp::GainSmoother smoother;
     std::vector<portable_dsp::GainRampEvent> events(points.size());
@@ -52,12 +54,21 @@ bool render(const std::vector<GainPoint>& points, std::vector<float>& samples) {
 }  // namespace
 
 int main(int argc, char** argv) {
-    const bool stream = argc == 2 && std::string(argv[1]) == "--stdin";
+    const bool stream = (argc == 2 || argc == 3) && std::string_view(argv[1]) == "--stdin";
     if (argc != 1 && !stream) return 2;
+    auto block_frames = default_block_frames;
+    if (argc == 3) {
+        const std::string_view input(argv[2]);
+        const auto end = input.data() + input.size();
+        const auto parsed = std::from_chars(input.data(), end, block_frames);
+        if (parsed.ec != std::errc{} || parsed.ptr != end || block_frames == 0 || block_frames > frames) {
+            return 2;
+        }
+    }
     std::vector<GainPoint> points{{509, .25f, 8}, {517, .5f, 4}};
     if (stream && !read_points(points)) return 2;
     std::vector<float> samples(frames * channels);
-    if (!render(points, samples)) return 3;
+    if (!render(points, block_frames, samples)) return 3;
     if (stream) {
         // Hexadecimal floats preserve the exact Float32 values in a text stream.
         std::cout << std::hexfloat;
@@ -65,6 +76,14 @@ int main(int argc, char** argv) {
         return std::cout ? 0 : 4;
     }
     const auto left = [&](std::size_t frame) { return samples[frame * channels]; };
-    return left(508) == .375f && left(509) == .34375f && left(516) == .125f
-        && left(520) == .25f && left(frames - 1) == .25f ? 0 : 5;
+    if (left(508) != .375f || left(509) != .34375f || left(516) != .125f
+        || left(520) != .25f || left(frames - 1) != .25f) {
+        return 5;
+    }
+    constexpr std::array<std::size_t, 5> other_sizes{1, 257, 511, 1024, frames};
+    std::vector<float> alternate(samples.size());
+    for (auto size : other_sizes) {
+        if (!render(points, size, alternate) || samples != alternate) return 6;
+    }
+    return 0;
 }

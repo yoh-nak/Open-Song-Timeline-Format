@@ -73,15 +73,15 @@ def render_portable(gain, points):
     return list(samples)
 
 
-def render_portable_ramp(probe, points):
+def render_portable_ramp(probe, block_frames, points):
     # GainSmoother advances on the event frame. The OSTF ramp starts with the held value.
     events = [f"{offset + 1} {duration} {value / 100}" for offset, duration, value in points]
-    reply = subprocess.run([str(probe), "--stdin"], input="\n".join([str(len(events)), *events]),
+    reply = subprocess.run([str(probe), "--stdin", str(block_frames)], input="\n".join([str(len(events)), *events]),
                            capture_output=True, check=True, text=True, timeout=10)
     return [float.fromhex(sample) for sample in reply.stdout.splitlines()]
 
 
-async def serve(acknowledged, renderer, mode):
+async def serve(acknowledged, renderer, mode, block_frames):
     gain = None
     if mode == "portable-dsp":
         examples = Path(__file__).resolve().parents[3] / "sdk" / "portable-dsp" / "examples" / "c-api"
@@ -91,10 +91,10 @@ async def serve(acknowledged, renderer, mode):
         gain = FixedGain(renderer)
     probe = renderer if mode == "auv3" else None
     with running_instances(probe) if probe else nullcontext(None) as instances:
-        await serve_audition(acknowledged, instances, gain, renderer, mode)
+        await serve_audition(acknowledged, instances, gain, renderer, mode, block_frames)
 
 
-async def serve_audition(acknowledged, instances, gain, renderer, mode):
+async def serve_audition(acknowledged, instances, gain, renderer, mode, block_frames):
     native = instances["mix"] if instances else None
     portable = mode.startswith("portable-")
     linear = mode == "portable-ramp"
@@ -108,7 +108,7 @@ async def serve_audition(acknowledged, instances, gain, renderer, mode):
         if native:
             samples = render_native(native, key, points)
         elif linear:
-            samples = render_portable_ramp(renderer, points)
+            samples = render_portable_ramp(renderer, block_frames, points)
         elif gain:
             samples = render_portable(gain, points)
         else:
@@ -142,12 +142,14 @@ async def serve_audition(acknowledged, instances, gain, renderer, mode):
         assert instances["copy"].render() == [sample * 0.75 for sample in SOURCE_PCM]
 
 
-async def check(acknowledged, renderer, mode):
+async def check(acknowledged, renderer, mode, block_frames):
     renderer_args = []
     if mode == "auv3":
         renderer_args = [str(renderer)]
     elif renderer:
         renderer_args = [f"--{mode}", str(renderer)]
+    if mode == "portable-ramp":
+        renderer_args += ["--dsp-block-frames", str(block_frames)]
     process = await asyncio.create_subprocess_exec(sys.executable, str(Path(__file__).resolve()), "--serve",
                                                    str(acknowledged), *renderer_args,
                                                    stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE)
@@ -236,6 +238,8 @@ async def check(acknowledged, renderer, mode):
             await process.wait()
     label = {"auv3": "native AUv3", "portable-dsp": "Portable DSP C ABI", "portable-ramp": "Portable DSP ramp",
              "synthetic": "synthetic stereo"}[mode]
+    if mode == "portable-ramp":
+        label += f", {block_frames}-frame DSP blocks"
     print(f"MCP timed audio ({label}): cancelled the render reply, recovered the descriptor, "
           f"and verified all {len(collected)} PCM bytes.")
 
@@ -245,6 +249,7 @@ if __name__ == "__main__":
     parser.add_argument("probe", nargs="?", type=Path, help="AUv3 parameter-tree probe")
     parser.add_argument("--portable-dsp", type=Path, help="Installed Portable DSP C-ABI shared library")
     parser.add_argument("--portable-ramp", type=Path, help="Standalone Portable DSP gain-timeline example")
+    parser.add_argument("--dsp-block-frames", type=int, help="Processing block size for the Portable DSP ramp example")
     parser.add_argument("--serve", type=Path, help="Internal acknowledgement path for the MCP subprocess")
     args = parser.parse_args()
     renderers = [(mode, path) for mode, path in
@@ -254,8 +259,11 @@ if __name__ == "__main__":
         parser.error("choose one renderer")
     mode, path = renderers[0] if renderers else ("synthetic", None)
     renderer = path.resolve(strict=True) if path else None
+    block_frames = 512 if args.dsp_block_frames is None else args.dsp_block_frames
+    if args.dsp_block_frames is not None and (mode != "portable-ramp" or not 0 < block_frames <= PORTABLE_FRAMES):
+        parser.error("--dsp-block-frames requires --portable-ramp and a value from 1 to 48000")
     if args.serve:
-        asyncio.run(serve(args.serve, renderer, mode))
+        asyncio.run(serve(args.serve, renderer, mode, block_frames))
     else:
         with TemporaryDirectory(prefix="ostf-timed-audio-") as directory:
-            asyncio.run(check(Path(directory) / "retained", renderer, mode))
+            asyncio.run(check(Path(directory) / "retained", renderer, mode, block_frames))

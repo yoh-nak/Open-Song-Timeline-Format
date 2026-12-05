@@ -199,6 +199,8 @@ PCM 无法放入一条响应时，渲染结果返回 audioArtifact。客户端�
 
 将独立示例程序 portable_dsp_gain_timeline 传给 check_timed_audio_mcp.py 的 --portable-ramp 参数。测试检查跨越 DSP 处理块边界的两个连续渐变，并在取消 MCP 响应后核对全部 768000 字节的 PCM。
 
+在 Portable DSP 渐变测试中加入 --dsp-block-frames 511 可更改处理块大小。恢复的 PCM 与 512 帧的结果一致。独立示例也比较每块为 1、257、1024 和 48000 帧时的完整音频。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知

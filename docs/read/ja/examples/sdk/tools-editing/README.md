@@ -199,6 +199,8 @@ check_timed_audio_mcp.py にAUv3のパラメーターツリープローブを渡
 
 独立例の portable_dsp_gain_timeline を check_timed_audio_mcp.py の --portable-ramp に指定します。DSPのブロック境界をまたぐ2本の連続したランプを処理し、MCP応答を取り消した後に768000バイトすべてを照合します。
 
+Portable DSPのランプ再現試験に --dsp-block-frames 511 を指定すると、処理ブロック幅を変更できます。回復したPCMは512フレームの場合と一致します。独立例では1、257、1024、48000フレームでも全体の音声が一致することを確認します。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する

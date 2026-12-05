@@ -2,9 +2,13 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPの処理ブロック幅を変えてもランプのPCMが一致する
+
+developのbffb582bから、独立C++例で1、257、511、512、1024、48000フレームの処理幅を比較した。WindowsのMCP試験でも511と512の両方で、試聴結果の768000バイトを照合した。次はLinuxの同じ試験を確認し、C ABIからも処理状態を維持できるランプの設計範囲を整理する。 [独立C++例](../sdk/portable-dsp/examples/standalone/render_gain_timeline.cpp)
+
 ## Portable DSPで線形ランプを処理し、MCPで音声を回復する
 
-developの5a01c8e2から、独立したC++の `GainTimeline` と `GainSmoother` を使う例を追加した。参照ホストはOSTFのランプ開始フレームの次から補間を始めるよう変換する。Windowsで512フレームのブロック境界をまたぐ2本のランプを処理し、MCP応答を取り消した後にステレオ768000バイトを照合した。次はLinuxの独立ビルドを確認し、別のブロックサイズでも同じ音声になることを検証する。 [独立C++例](../sdk/portable-dsp/examples/standalone/render_gain_timeline.cpp)
+developの5a01c8e2から、独立したC++の `GainTimeline` と `GainSmoother` を使う例を追加した。参照ホストはOSTFのランプ開始フレームの次から補間を始めるよう変換する。WindowsとLinuxで512フレームのブロック境界をまたぐ2本のランプを処理し、MCP応答を取り消した後にステレオ768000バイトを照合した。 [独立C++例](../sdk/portable-dsp/examples/standalone/render_gain_timeline.cpp) · [Linuxの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47575336138/job/145847247582)
 
 ## 独立したPortable DSPの試聴音声をMCPで回復する
 

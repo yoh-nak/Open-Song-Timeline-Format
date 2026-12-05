@@ -9706,5 +9706,11 @@
     "ja": "独立例の portable_dsp_gain_timeline を check_timed_audio_mcp.py の --portable-ramp に指定します。DSPのブロック境界をまたぐ2本の連続したランプを処理し、MCP応答を取り消した後に768000バイトすべてを照合します。",
     "es": "Use check_timed_audio_mcp.py --portable-ramp con el ejecutable autónomo portable_dsp_gain_timeline. La prueba comprueba dos rampas consecutivas en un límite de bloque DSP y recupera los 768000 bytes PCM tras cancelar la respuesta MCP.",
     "zh": "将独立示例程序 portable_dsp_gain_timeline 传给 check_timed_audio_mcp.py 的 --portable-ramp 参数。测试检查跨越 DSP 处理块边界的两个连续渐变，并在取消 MCP 响应后核对全部 768000 字节的 PCM。"
+  },
+  "Add --dsp-block-frames 511 to the Portable DSP ramp replay to change the processing block size. The recovered PCM matches the 512-frame case. The standalone example also checks whole-render equality at 1, 257, 1024, and 48000 frames per block.": {
+    "en": "Add --dsp-block-frames 511 to the Portable DSP ramp replay to change the processing block size. The recovered PCM matches the 512-frame case. The standalone example also checks whole-render equality at 1, 257, 1024, and 48000 frames per block.",
+    "ja": "Portable DSPのランプ再現試験に --dsp-block-frames 511 を指定すると、処理ブロック幅を変更できます。回復したPCMは512フレームの場合と一致します。独立例では1、257、1024、48000フレームでも全体の音声が一致することを確認します。",
+    "es": "Añada --dsp-block-frames 511 a la prueba de rampas Portable DSP para cambiar el tamaño de procesamiento. El PCM recuperado coincide con el caso de 512 cuadros. El ejemplo autónomo también compara el audio completo con bloques de 1, 257, 1024 y 48000 cuadros.",
+    "zh": "在 Portable DSP 渐变测试中加入 --dsp-block-frames 511 可更改处理块大小。恢复的 PCM 与 512 帧的结果一致。独立示例也比较每块为 1、257、1024 和 48000 帧时的完整音频。"
   }
 }

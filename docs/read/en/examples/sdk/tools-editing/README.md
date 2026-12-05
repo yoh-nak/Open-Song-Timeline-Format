@@ -195,6 +195,8 @@ Use check_timed_audio_mcp.py --portable-dsp with an installed Portable DSP C-ABI
 
 Use check_timed_audio_mcp.py --portable-ramp with the standalone portable_dsp_gain_timeline executable. The example checks two adjacent ramps across a DSP block boundary and recovers all 768000 PCM bytes after the MCP reply is cancelled.
 
+Add --dsp-block-frames 511 to the Portable DSP ramp replay to change the processing block size. The recovered PCM matches the 512-frame case. The standalone example also checks whole-render equality at 1, 257, 1024, and 48000 frames per block.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 
