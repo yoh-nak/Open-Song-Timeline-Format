@@ -58,6 +58,8 @@ The host binds the ID to one render block and its clock and scope. Offsets are s
 
 Pass the exact archive identity, lane ID, existing integer Source Tick and normalized value in [0, 1]. The writer changes one numeric step point and the Production digest. Other Production tokens, Score, state and asset bytes are preserved. [Replay](../../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
 
+The development SDK can also insert one normalized point at an empty Source Tick in the same lane shape. An occupied tick is rejected and the host retains the base ZIP for Undo. [SDK API](../../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point)
+
 <a id="negotiating-a-persisted-edit"></a>
 
 ### Negotiating a persisted edit

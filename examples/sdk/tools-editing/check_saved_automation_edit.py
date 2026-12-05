@@ -13,7 +13,8 @@ from check_saved_automation import FORMATS, build_fixture, read_plan
 from native_plugin_state_package import LIMITS, PRODUCTION, NativeState, read_states
 from native_state_checkpoint import PROJECT, _prepare, _restart_undo, _store
 from ostf_sdk import (
-    ByteSequence, SdkError, encode_draft_tool_proposal_request, inspect_edition_ostfp, parse_draft_tool_description,
+    ByteSequence, SdkError, encode_draft_tool_proposal_request, insert_ostfp_device_automation_point,
+    inspect_edition_ostfp, parse_draft_tool_description,
     replace_ostfp_device_automation_point,
 )
 from saved_automation_proposal import CAPABILITIES, FEATURES, OPERATION, TARGET, encode_request, handle_request, matches_context
@@ -177,6 +178,78 @@ def verify_proposal(directory, original, edited, sync_probe, native_tool):
     return restored, merged, undo_merged
 
 
+def verify_insert(directory, source, inserted, identity, linear, parameters, pairs):
+    lane = "vst3-gain-lane"
+    opened = inspect_edition_ostfp(source, LIMITS)
+    edited = inspect_edition_ostfp(inserted.copy_bytes(), LIMITS)
+    require(edited.member_paths == opened.member_paths, "inserting a point changed archive member paths")
+    for member in opened.member_paths:
+        if member not in ("manifest.json", PRODUCTION):
+            require(opened.read_member(member).copy_bytes() == edited.read_member(member).copy_bytes(),
+                    f"inserting a point changed {member}")
+    before_bytes = opened.read_member(PRODUCTION).copy_bytes()
+    next_point = b'{"atTick":4,"value":0.25}'
+    require(before_bytes.count(next_point) == 1 and edited.read_member(PRODUCTION).copy_bytes() ==
+            before_bytes.replace(next_point, b'{"atTick":2,"value":0.125},' + next_point, 1),
+            "insertion rewrote neighboring Production tokens")
+    tail = insert_ostfp_device_automation_point(source, identity, LIMITS, lane, 8, .5)
+    tail_rows = inspect_edition_ostfp(tail.copy_bytes(), LIMITS).inspect_production_automation(8)
+    require(any(row.lane_id == lane and row.source == "point" and row.value == .5 for row in tail_rows),
+            "append did not reopen as a point")
+    guards = ((source, identity, 4, .25, "SDK.INVALID_ARGUMENT"),
+              (inserted.copy_bytes(), identity, 3, .125, "SDK.STALE_ARTIFACT"),
+              (linear, ByteSequence.capture(linear, LIMITS.max_archive_bytes).identify(), 2, .125, "SDK.UNSUPPORTED_FORMAT"))
+    for data, expected, tick, value, code in guards:
+        try:
+            insert_ostfp_device_automation_point(data, expected, LIMITS, lane, tick, value)
+        except SdkError as error:
+            require(error.diagnostic.code == code, f"expected {code} for insertion, got {error.diagnostic.code}")
+        else:
+            raise AssertionError(f"{code} was not raised")
+
+    before = read_plan(source, parameters)
+    after = read_plan(inserted.copy_bytes(), parameters)
+    require([2, "2", "1", 2] in after["vst3"]["frames"] and after["clap"] == before["clap"],
+            "the inserted Source Tick did not target frame 2 exclusively")
+    require(render(pairs[0], after["vst3"]["input"], vst3=True) == [[1, .5, .125, .25, 25]],
+            "VST3 did not render the inserted point at frame 2")
+    require(render(pairs[1], after["clap"]["input"], vst3=False) == [[1, .5, .5, .25, -1, -.5, -.5, -.25, 25]],
+            "inserting a VST3 point changed the CLAP output")
+
+    database = directory / "insert.sqlite"
+    original = ByteSequence.capture(source, LIMITS.max_archive_bytes)
+    other = replace_ostfp_device_automation_point(source, identity, LIMITS, "clap-gain-lane", 4, .0625)
+    with closing(_store(database)) as store:
+        require(store.replace(PROJECT, None, original, "seed").revision == "1", "seed revision differs")
+        base = store.read(PROJECT)
+        _prepare(store, base, inserted, "insert")
+        require(store.replace(PROJECT, base.revision, inserted, "insert").revision == "2", "insert did not save")
+    require(_restart_undo(database, "insert") == {"state": "saved", "revision": "3"}, "insert Undo did not save")
+    with closing(_store(database)) as store:
+        restored = store.read(PROJECT)
+        require(restored.bytes.copy_bytes() == source, "insert Undo did not restore the exact initial ZIP")
+        require(render(pairs[0], read_plan(restored.bytes.copy_bytes(), parameters)["vst3"]["input"], vst3=True) ==
+                [[1, .5, .5, .25, 25]], "insert Undo did not restore the original audio")
+        with closing(_store(database)) as competing:
+            require(competing.replace(PROJECT, "3", other, "other-lane").revision == "4",
+                    "the other lane did not commit")
+        require(store.replace(PROJECT, "3", inserted, "stale-insert").state == "conflict",
+                "stale insertion overwrote the other lane")
+        winner = store.read(PROJECT)
+        require(winner.bytes.copy_bytes() == other.copy_bytes(), "the winning archive changed")
+        rebased = insert_ostfp_device_automation_point(winner.bytes.copy_bytes(), winner.bytes.identify(), LIMITS,
+                                                      lane, 2, .125)
+        require(read_plan(rebased.copy_bytes(), parameters)["clap"] == read_plan(other.copy_bytes(), parameters)["clap"],
+                "rebased insertion lost the other lane")
+        _prepare(store, winner, rebased, "rebased-insert")
+        require(store.replace(PROJECT, winner.revision, rebased, "rebased-insert").revision == "5",
+                "rebased insertion did not save")
+    require(_restart_undo(database, "rebased-insert") == {"state": "saved", "revision": "6"},
+            "rebased insertion could not be undone")
+    with closing(_store(database)) as store:
+        require(store.read(PROJECT).bytes.copy_bytes() == other.copy_bytes(), "rebased Undo lost the competing lane")
+
+
 def verify(paths, sync_probe=None, native_tool=None):
     parameters, states = {}, []
     pairs = (paths[:2], paths[2:])
@@ -190,6 +263,7 @@ def verify(paths, sync_probe=None, native_tool=None):
     lane = "vst3-gain-lane"
     stage = replace_ostfp_device_automation_point
     edited = stage(source, identity, LIMITS, lane, 4, .125)
+    inserted = insert_ostfp_device_automation_point(source, identity, LIMITS, lane, 2, .125)
     require(stage(source, identity, LIMITS, lane, 4, .25).copy_bytes() == source, "no-op changed the archive")
     linear = build_fixture(tuple(states), parameters, interpolation="linear")
     try:
@@ -233,14 +307,16 @@ def verify(paths, sync_probe=None, native_tool=None):
 
     with TemporaryDirectory() as workspace:
         directory = Path(workspace)
-        source_path, output_path, linear_path = (directory / name for name in
-                                                 ("before.ostfp", "after.ostfp", "linear.ostfp"))
+        source_path, output_path, linear_path, insert_path = (directory / name for name in
+            ("before.ostfp", "after.ostfp", "linear.ostfp", "insert.ostfp"))
         source_path.write_bytes(source)
         linear_path.write_bytes(linear)
         subprocess.run(["node", str(HERE / "write-saved-automation.mjs"), str(source_path), str(output_path),
-                        str(linear_path)],
+                        str(linear_path), str(insert_path)],
                        check=True, timeout=15)
         require(output_path.read_bytes() == edited.copy_bytes(), "the writers disagree on fixture bytes")
+        require(insert_path.read_bytes() == inserted.copy_bytes(), "the insertion writers disagree on fixture bytes")
+        verify_insert(directory, source, inserted, identity, linear, parameters, pairs)
         restored, merged, undo_merged = verify_proposal(directory, original, edited, sync_probe, native_tool)
         require(restored == source, "Undo failed to recover exact OSTFP bytes")
         require(render(pairs[0], read_plan(restored, parameters)["vst3"]["input"], vst3=True) == [[1, .5, .5, .25, 25]],
@@ -255,6 +331,7 @@ def verify(paths, sync_probe=None, native_tool=None):
         require(read_states(merged) == read_states(undo_merged) == tuple(states), "rebasing changed native state")
     print("Saved step lane: refreshed proposals committed after external save and Undo; "
           "old revisions were refused and the competing CLAP point and sound were preserved.")
+    print("Both SDKs inserted the same point at Source Tick 2. Native audio and both exact Undo paths passed.")
 
 
 if __name__ == "__main__":

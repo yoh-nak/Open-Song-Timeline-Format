@@ -110,6 +110,10 @@ def _append_validated_root_array_member(source: bytes, key: str, value: object, 
 
 
 def _append_validated_array_members(source, path, values, max_byte_length):
+    return _insert_validated_array_members(source, path, values, max_byte_length)
+
+
+def _insert_validated_array_members(source, path, values, max_byte_length, before_index=None):
     decoded = source.decode("utf-8")
     opening = None
     for part in path:
@@ -121,12 +125,17 @@ def _append_validated_array_members(source, path, values, max_byte_length):
             opening = _object_field_token(decoded, opening.start() if opening else 0, part)
     if opening is None or opening[0] != "[":
         raise SdkError("SDK.INVALID_STRUCTURE", "Expected a root array for scoped append.")
+    encoded = ",".join(json.dumps(value, separators=(",", ":")) for value in values)
+    if before_index is not None:
+        index = _array_item_token(decoded, opening, before_index).start()
+        data = decoded[:index] + encoded + "," + decoded[index:]
+        return ByteSequence.capture(data.encode("utf-8"), max_byte_length)
     depth = 0
     occupied = False
     for match in _TOKEN.finditer(decoded, opening.end()):
         token = match[0]
         if token == "]" and depth == 0:
-            added = ("," if occupied else "") + ",".join(json.dumps(value, separators=(",", ":")) for value in values)
+            added = ("," if occupied else "") + encoded
             return ByteSequence.capture((decoded[:match.start()] + added + decoded[match.start():]).encode("utf-8"), max_byte_length)
         if token in ("[", "{"):
             depth += 1

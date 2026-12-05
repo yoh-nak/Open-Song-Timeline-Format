@@ -51,7 +51,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 | [演奏表現と信号処理を扱う / Interpret expression and process audio](audio.md) | 4 |
 | [対応能力・根拠・再現性を確かめる / Check capabilities and reproducibility](evidence.md) | 21 |
 | [Liteファイルを読み、版や形式を変換する / Read Lite and convert formats](migrate.md) | 48 |
-| [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) | 68 |
+| [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) | 69 |
 | [譜面・ノート・時間軸・編集履歴を調べる / Read scores, notes, timing and history](score.md) | 30 |
 | [原本のバイト・版・診断を扱う / Retain bytes and inspect diagnostics](bytes.md) | 4 |
 
@@ -209,6 +209,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [extractOstfpInterchangeOriginal](archive.md#extractostfpinterchangeoriginal) | 取り込み時に保存した外部形式の原本を取り出したい | 指定した元資料のバイト列と識別情報を取得できる。元資料の媒体形式を維持する。 |
 | [extractOstfpMigrationEvidence](migrate.md#extractostfpmigrationevidence) | 移行に伴い再発行すべき既存の根拠資料を特定したい | 元の資料・参照・素材の対応を調べ、5.4で記録された根拠を取り出せる。 |
 | [extractOstfpMigrationReviewCompanions](migrate.md#extractostfpmigrationreviewcompanions) | 移行後に人のレビューが必要な付随資料を保管したい | 参照を結び直す前に、該当する5.4メンバーを元のバイトで取り出せる。 |
+| [insertOstfpDeviceAutomationPoint](archive.md#insertostfpdeviceautomationpoint) | 空いているSource Tickにデバイスのステップオートメーション点を追加したい | 元のZIPを照合し、既存の点を保持したまま指定位置に正規化値を追加したOSTFPを得られる。 |
 | [inspectBoundInventory](exchange.md#inspectboundinventory) | 受信した目録が手元の実ファイルに対応するかを調べたい | 目録と指定した資料の対応を点検して、確認できた範囲を扱える。 |
 | [inspectDraftAudioRenderProvenance](migrate.md#inspectdraftaudiorenderprovenance) | 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい | 指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。 |
 | [inspectDraftHistoryProject](migrate.md#inspectdrafthistoryproject) | プロジェクト履歴に入っている5.4資料を開きたい | 履歴のZIPについて独立したサイズ上限を指定し、内容を調べられる。 |
@@ -303,6 +304,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [addCandidateProductionHostExtension](archive.md#addcandidateproductionhostextension) | 既存の制作セッションにホストの拡張設定を新規保存したい | 対応するProduction文書に拡張を追加したパッケージを得られる。 |
 | [adoptDraftRenderReplacementCandidate](generation.md#adoptdraftrenderreplacementcandidate) | 古いレンダーを検査済み候補に差し替えたい | 対応するレンダー交換の採用状態を得られる。 |
 | [AudioModelPlaybackError](archive.md#audiomodelplaybackerror) | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 |
+| [insertOstfpDeviceAutomationPoint](archive.md#insertostfpdeviceautomationpoint) | 空いているSource Tickにデバイスのステップオートメーション点を追加したい | 元のZIPを照合し、既存の点を保持したまま指定位置に正規化値を追加したOSTFPを得られる。 |
 | [inspectCandidateAudioCompSelection](archive.md#inspectcandidateaudiocompselection) | 別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい | 保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。 |
 | [inspectDraftAudioRenderProvenance](migrate.md#inspectdraftaudiorenderprovenance) | 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい | 指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。 |
 | [inspectDraftCandidateRenderDependencies](generation.md#inspectdraftcandidaterenderdependencies) | 生成したレンダーの採用前に、どの素材や文書に依存するか調べたい | 候補が参照する依存資料を列挙し、検証時に渡す対象を決められる。 |
@@ -636,6 +638,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [identifyBytes](bytes.md#identifybytes) | 別の保存時点や転送先のデータが元のバイト列と同じか照合したい | SHA-256を比較に使える。成果物の識別情報には全体のバイト長も含まれる。 |
 | [initializeBaselineSessionHistory](sessions.md#initializebaselinesessionhistory) | セッションの状態変更を記録し、再開時に読み直したい | 開始履歴を用意し、受理したイベントを確定して、記録された履歴を取得できる。 |
 | [initializeDraftAdoption](generation.md#initializedraftadoption) | 生成候補の採用を、元の状態から追跡したい | 採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。 |
+| [insertOstfpDeviceAutomationPoint](archive.md#insertostfpdeviceautomationpoint) | 空いているSource Tickにデバイスのステップオートメーション点を追加したい | 元のZIPを照合し、既存の点を保持したまま指定位置に正規化値を追加したOSTFPを得られる。 |
 | [inspectBaselineSessionStateEvent](sessions.md#inspectbaselinesessionstateevent) | 参加者から届いた状態変更を受理できるか判断したい | ホストが保持するリビジョンと0.7版のイベントを照合できる。 |
 | [inspectBoundInventory](exchange.md#inspectboundinventory) | 受信した目録が手元の実ファイルに対応するかを調べたい | 目録と指定した資料の対応を点検して、確認できた範囲を扱える。 |
 | [inspectCandidateAudioCompSelection](archive.md#inspectcandidateaudiocompselection) | 別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい | 保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。 |

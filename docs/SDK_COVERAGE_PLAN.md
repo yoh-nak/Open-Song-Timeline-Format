@@ -70,6 +70,8 @@ The VST3 automation fixture reads the same checked plan into a native parameter 
 
 The saved-lane replay reopens one OSTFP in both SDKs, evaluates normalized step values for its native device IDs, and computes exact frame positions across a tempo change. The adapters produce the same gain plan in their native fixtures. A point at the end frame stays out of that block, and rounded-frame collisions are rejected. [Saved-lane replay](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)
 
+Both SDKs insert one normalized point at an unoccupied Source Tick while preserving existing points and unrelated member bytes. Windows verifies the inserted value at sample frame 2, the unchanged CLAP lane, and exact Undo before and after a competing save. [Insertion example](../examples/sdk/tools-editing/README.md#insert-a-saved-device-automation-point)
+
 The same replay compares five block origins in both SDKs, covering carried gain, left-boundary changes and an empty window. The first window is rendered in the native fixtures. [Block comparison](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)
 
 The adjacent-window replay renders three blocks in the same native instance for each format and checks the actual carried processor value. It includes a boundary event, an event-free block and rejection of a stale gain on the second block. [Adjacent windows](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)

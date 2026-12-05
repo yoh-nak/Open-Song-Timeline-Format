@@ -302,6 +302,13 @@ Both SDKs stage a change from 0.25 to 0.125 at Source Tick 4 in the VST3 device 
 
 Both SDKs encode the same saved edit. The host checks the permitted lane and tick, revision, archive digest and previous value. Confirmation rechecks the grant and saves conditionally. A competing save wins without issuing an Undo receipt to the losing proposal. [Negotiated operation](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-edit)
 
+<a id="insert-a-saved-device-automation-point"></a>
+## Insert a saved device automation point
+
+The saved-automation verifier inserts 0.125 at Source Tick 2. VST3 changes at frame 2 and CLAP stays unchanged. Undo restores the original ZIP. Rebasing against a competing CLAP save and undoing the insertion preserve that save.
+
+[SDK API](../../../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point)
+
 <a id="request-a-saved-point-edit-from-vst3"></a>
 
 ## Request a saved point edit from VST3

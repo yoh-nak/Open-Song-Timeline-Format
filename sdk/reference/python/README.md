@@ -52,7 +52,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [演奏表現と信号処理を扱う / Interpret expression and process audio](audio.md) | 5 |
 | [対応能力・根拠・再現性を確かめる / Check capabilities and reproducibility](evidence.md) | 22 |
 | [Liteファイルを読み、版や形式を変換する / Read Lite and convert formats](migrate.md) | 93 |
-| [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) | 143 |
+| [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) | 144 |
 | [譜面・ノート・時間軸・編集履歴を調べる / Read scores, notes, timing and history](score.md) | 52 |
 | [原本のバイト・版・診断を扱う / Retain bytes and inspect diagnostics](bytes.md) | 6 |
 
@@ -332,6 +332,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [HistoricalGenerationCandidate](migrate.md#historicalgenerationcandidate) | 過去のどの依頼・候補から今の生成Contextが派生したか知りたい | 選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。 |
 | [HistoricalGenerationContext](migrate.md#historicalgenerationcontext) | 過去のどの依頼・候補から今の生成Contextが派生したか知りたい | 選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。 |
 | [HistoricalGenerationRequest](migrate.md#historicalgenerationrequest) | 過去のどの依頼・候補から今の生成Contextが派生したか知りたい | 選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。 |
+| [insert_ostfp_device_automation_point](archive.md#insert_ostfp_device_automation_point) | 空いているSource Tickにデバイスのステップオートメーション点を追加したい | 元のZIPを照合し、既存の点を保持したまま指定位置に正規化値を追加したOSTFPを得られる。 |
 | [inspect_bound_inventory](exchange.md#inspect_bound_inventory) | 受信した目録が手元の実ファイルに対応するかを調べたい | 目録と指定した資料の対応を点検して、確認できた範囲を扱える。 |
 | [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance) | 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい | 指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。 |
 | [inspect_draft_history_project](migrate.md#inspect_draft_history_project) | プロジェクト履歴に入っている5.4資料を開きたい | 履歴のZIPについて独立したサイズ上限を指定し、内容を調べられる。 |
@@ -499,6 +500,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [DraftTrackFreezeStaging](archive.md#drafttrackfreezestaging) | 検証済みのレンダーをフリーズ音声として保存したい | 元の素材を保持し、音声・Manifest参照・Productionレコードを含む保存候補のOSTFPを得る。 |
 | [DraftTrackUnfreezeAllStaging](archive.md#drafttrackunfreezeallstaging) | プロジェクト内の全フリーズを一度で解除したい | 全対象の元の入力を検査し、レンダー素材とミキサー設定を保持した解除候補と解除対象一覧を得る。 |
 | [DraftTrackUnfreezeStaging](archive.md#drafttrackunfreezestaging) | 現在のミキサー設定を保ってトラックのフリーズを解除したい | 対象の記録だけを外し、レンダー素材と他のフリーズを保持したOSTFPの保存候補を得る。 |
+| [insert_ostfp_device_automation_point](archive.md#insert_ostfp_device_automation_point) | 空いているSource Tickにデバイスのステップオートメーション点を追加したい | 元のZIPを照合し、既存の点を保持したまま指定位置に正規化値を追加したOSTFPを得られる。 |
 | [inspect_candidate_audio_comp_selection](archive.md#inspect_candidate_audio_comp_selection) | 別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい | 保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。 |
 | [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance) | 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい | 指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。 |
 | [inspect_draft_candidate_render_dependencies](generation.md#inspect_draft_candidate_render_dependencies) | 生成したレンダーの採用前に、どの素材や文書に依存するか調べたい | 候補が参照する依存資料を列挙し、検証時に渡す対象を決められる。 |
@@ -1136,6 +1138,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [identify_bytes](bytes.md#identify_bytes) | 別の保存時点や転送先のデータが元のバイト列と同じか照合したい | SHA-256を比較に使える。成果物の識別情報には全体のバイト長も含まれる。 |
 | [initialize_baseline_session_history](sessions.md#initialize_baseline_session_history) | セッションの状態変更を記録し、再開時に読み直したい | 開始履歴を用意し、受理したイベントを確定して、記録された履歴を取得できる。 |
 | [initialize_draft_adoption](generation.md#initialize_draft_adoption) | 生成候補の採用を、元の状態から追跡したい | 採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。 |
+| [insert_ostfp_device_automation_point](archive.md#insert_ostfp_device_automation_point) | 空いているSource Tickにデバイスのステップオートメーション点を追加したい | 元のZIPを照合し、既存の点を保持したまま指定位置に正規化値を追加したOSTFPを得られる。 |
 | [inspect_baseline_session_state_event](sessions.md#inspect_baseline_session_state_event) | 参加者から届いた状態変更を受理できるか判断したい | ホストが保持するリビジョンと0.7版のイベントを照合できる。 |
 | [inspect_bound_inventory](exchange.md#inspect_bound_inventory) | 受信した目録が手元の実ファイルに対応するかを調べたい | 目録と指定した資料の対応を点検して、確認できた範囲を扱える。 |
 | [inspect_candidate_audio_comp_selection](archive.md#inspect_candidate_audio_comp_selection) | 別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい | 保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。 |

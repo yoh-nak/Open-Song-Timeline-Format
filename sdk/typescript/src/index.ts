@@ -148,7 +148,7 @@ export { inspectSuppliedCoreResource, inspectCoreMigrationSource, inspectNativeC
 export { migrateCoreWithSuppliedResources, migrateDraftCoreToCandidate, migrateDraftOstfpToCandidate, projectCandidateCoreToBaseline, projectCandidateOstfpToBaseline,
   verifyCandidateAudioRenderMigration } from "./conversion.js";
 export { inspectEditionOstfp, inspectNativeOstfpCandidate, replaceCandidateScoreTitle, setCandidateScoreSubtitle } from "./package.js";
-export { replaceOstfpPluginState, replaceOstfpDeviceAutomationPoint } from "./package.js";
+export { replaceOstfpPluginState, replaceOstfpDeviceAutomationPoint, insertOstfpDeviceAutomationPoint } from "./package.js";
 export { validateCoreInterchange, validateCoreResourceStructure } from "./validation.js";
 export { validateOstfp, validateOstfpCoreResourceStructure, validateOstfpManifestAssetStructure, validateOstfpManifestStructure, validateOstfpResourceStructure } from "./package.js";
 export { readCoreSourceFramePositions, type CoreSourceFramePosition } from "./package.js";

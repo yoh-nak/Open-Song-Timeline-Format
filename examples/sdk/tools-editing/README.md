@@ -288,6 +288,13 @@ The host's SQLite commit is conditional on the original revision. After reopenin
 
 The replay also negotiates the saved edit with the same TypeScript and Python encoders. The host checks the granted lane and tick, base revision, archive digest and previous point value before staging. It rechecks the grant on confirmation. The example revokes access after staging and makes a competing CLAP-lane save win between staging and commit. The losing proposal has no save receipt and cannot be undone. [Negotiated operation](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-edit)
 
+<a id="insert-a-saved-device-automation-point"></a>
+## Insert a saved device automation point
+
+The same saved-automation verifier inserts 0.125 at Source Tick 2 in the VST3 lane. Both SDKs stage the same fixture ZIP. The VST3 gain at sample frame 2 changes from 0.5 to 0.125, while the CLAP output stays the same. Undo restores the initial ZIP and sound. After an independent CLAP edit wins the save, the reference rejects the old archive, inserts into the winning ZIP, and can Undo without losing the other lane.
+
+[SDK API](../../../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point)
+
 ## Request a saved point edit from VST3
 
 On Windows append `--vst3-tool TOOL_LOADER TOOL_FIXTURE` to the saved edit command. Use the [VST3 loader and profile fixture build](#run-the-windows-vst3-comparison). The host discovers the operation and sends the project, revision, digest, lane, Tick and current value. The live VST3 fixture proposes half the current value. Its returned bytes match the TypeScript and Python proposal bytes.

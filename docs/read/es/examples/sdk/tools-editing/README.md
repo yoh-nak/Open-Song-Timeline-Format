@@ -310,6 +310,13 @@ Ambos SDK preparan el cambio de 0,25 a 0,125 en el tick de origen 4 del disposit
 
 Ambos SDK codifican la misma edición. El host comprueba la pista y el tick autorizados, la revisión, el resumen del archivo y el valor anterior. Al confirmar, vuelve a comprobar el permiso y guarda de forma condicional. La propuesta que pierde un conflicto de guardado no obtiene un recibo para deshacer. [Operación negociada](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-edit)
 
+<a id="insert-a-saved-device-automation-point"></a>
+## Insertar un punto de automatización guardado
+
+El verificador inserta 0,125 en el Source Tick 2. VST3 cambia en la trama 2 y CLAP mantiene su audio. Deshacer restaura el ZIP inicial. Tras un guardado concurrente de CLAP, se puede insertar y deshacer conservando su cambio.
+
+[SDK API](../../../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point)
+
 <a id="request-a-saved-point-edit-from-vst3"></a>
 
 ## Solicitar una edición guardada a VST3

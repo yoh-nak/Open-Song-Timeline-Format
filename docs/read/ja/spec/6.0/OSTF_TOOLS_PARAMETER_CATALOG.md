@@ -46,6 +46,8 @@ CLAPの検証用スイッチでは、意味が分かっているネイティブ�
 
 元のZIPの識別情報、レーンID、既存の整数Source Tick、0〜1の正規化値を渡します。更新するのは数値ステップの1点とProductionのハッシュです。他のProductionの値、Score、ネイティブ状態、素材のバイト列を維持します。 [再現手順](../../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
 
+同じ種類のレーンで、空いているSource Tickに正規化値を1点挿入するSDK操作もあります。すでに点がある位置は拒否し、ホストはUndoのために元のZIPを保持します。 [SDK API](../../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point)
+
 <a id="negotiating-a-persisted-edit"></a>
 
 ### 保存編集をネゴシエートする

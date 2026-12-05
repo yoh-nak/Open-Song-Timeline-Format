@@ -101,6 +101,13 @@ export function appendValidatedRootArrayMember(source: Uint8Array, key: string, 
 export function appendValidatedArrayMembers(
   source: Uint8Array, path: readonly (string | number)[], values: readonly object[], maxByteLength: number,
 ): ByteSequence {
+  return insertValidatedArrayMembers(source, path, values, maxByteLength);
+}
+
+export function insertValidatedArrayMembers(
+  source: Uint8Array, path: readonly (string | number)[], values: readonly object[], maxByteLength: number,
+  beforeIndex?: number,
+): ByteSequence {
   const decoded = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(source);
   let open: RegExpExecArray | undefined;
   for (const part of path) {
@@ -113,6 +120,12 @@ export function appendValidatedArrayMembers(
   }
   if (!open) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected an array field path.");
   if (open[0] !== "[") throw new SdkError("SDK.INVALID_STRUCTURE", "Expected a root array for scoped append.");
+  const added = values.map(value => JSON.stringify(value)).join(",");
+  if (beforeIndex !== undefined) {
+    const { index } = arrayItemToken(decoded, open, beforeIndex);
+    const next = decoded.slice(0, index) + added + "," + decoded.slice(index);
+    return ByteSequence.capture(new TextEncoder().encode(next), maxByteLength);
+  }
   const tokens = new RegExp(tokenPattern);
   tokens.lastIndex = open.index + 1;
   let depth = 0;
@@ -120,7 +133,7 @@ export function appendValidatedArrayMembers(
   for (let match = tokens.exec(decoded); match !== null; match = tokens.exec(decoded)) {
     const token = match[0];
     if (token === "]" && depth === 0) {
-      const next = decoded.slice(0, match.index) + (occupied ? "," : "") + values.map(value => JSON.stringify(value)).join(",") + decoded.slice(match.index);
+      const next = decoded.slice(0, match.index) + (occupied ? "," : "") + added + decoded.slice(match.index);
       return ByteSequence.capture(new TextEncoder().encode(next), maxByteLength);
     }
     if (token === "[" || token === "{") depth++;

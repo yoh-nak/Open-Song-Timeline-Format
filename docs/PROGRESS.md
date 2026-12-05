@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存済みの空いているSource Tickに点を挿入する
+
+developのdd8bd82dから、両SDKで数値のデバイス・ステップレーンを指定し、空いている位置へ1点を挿入できるようにした。Source Tick 2の挿入では同じZIPが生成され、Windows実VST3のサンプルフレーム2だけが0.5から0.125に変化した。CLAPの音声、既存点、他のメンバーを保持し、Undoで元のZIPと音声を復元した。競合保存のあとに挿入し直した場合のUndoも、先に保存されたCLAP編集を保持した。従来の置換と同期、音楽生成の配列追加の回帰も通過。次は空き位置と元のZIPを照合するTool提案へ接続する。正式リリースは保留。 [API](../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point)
+
 ## 型付きパラメーター提案の検証を両SDKで公開する
 
 developのa9f9e054から、参照サンプルにあった型付き提案の検査をTypeScript・JavaScriptとPythonの開発SDKで直接使えるようにした。即時変更23件、オートメーション26件について、拒否理由の順序、値・単位、ブロックとフレーム上限の判定が一致した。実VST3の真偽値・オートメーション、実CLAPの選択肢、両形式の保存・Undo・再オープン17段階も通過。API一覧と4言語の資料を更新した。正式リリースは保留。次は保存済みオートメーションの空いているSource Tickへ点を挿入し、タイミングとUndoを検証する。 [APIの契約](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)

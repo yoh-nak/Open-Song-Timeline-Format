@@ -1574,3 +1574,10 @@ Indique la identidad exacta del ZIP, el ID de la pista, un tick de origen entero
 `SDK.INVALID_ARGUMENT` · `SDK.STALE_ARTIFACT` · `SDK.UNRESOLVED_RESOURCE` · `SDK.UNSUPPORTED_FORMAT`
 
 [Prueba](../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
+
+<a id="insert-a-saved-device-automation-point"></a>
+## Insertar un punto de automatización guardado
+
+Use `insertOstfpDeviceAutomationPoint` o `insert_ostfp_device_automation_point` con la identidad exacta del ZIP base, límites, ID del carril, Source Tick libre y valor normalizado en [0, 1]. Conserva los puntos existentes y actualiza el hash de Production. Un tick ocupado da `SDK.INVALID_ARGUMENT`, un ZIP obsoleto `SDK.STALE_ARTIFACT`, un carril ausente `SDK.UNRESOLVED_RESOURCE` y un formato sin soporte `SDK.UNSUPPORTED_FORMAT`.
+
+[Ejemplo](../examples/sdk/tools-editing/README.md#insert-a-saved-device-automation-point)

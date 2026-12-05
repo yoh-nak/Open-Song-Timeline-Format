@@ -62,6 +62,8 @@ A discontinuity requires explicit host preparation. In the saved gain reference,
 
 The package staging API identifies one stored point by the exact archive identity, lane ID and existing Source Tick. Its value is normalized in the Production device domain [0, 1]. The stage updates the point's value and the Manifest's Production digest. The Score, native state, other lanes and remaining Production tokens are preserved. A confirmed host transaction can install the staged archive and retain the original ZIP for Undo. The block proposal remains scoped to a render block. [Save and Undo replay](../../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
 
+The SDK also stages insertion of one normalized numeric point at an unoccupied Source Tick in the same lane shape. It preserves the existing points, inserts in tick order, and returns `SDK.INVALID_ARGUMENT` for an occupied tick. Conditional save and exact-archive Undo use the same host transaction. [Insertion example](../../examples/sdk/tools-editing/README.md#insert-a-saved-device-automation-point)
+
 ### Negotiating a persisted edit
 
 The optional reference operation `edit-saved-device-automation-point` uses envelope revision 1, target `saved-device-automation-point` and host features `edit-transaction` and `saved-automation-edit`. The input has seven fields.

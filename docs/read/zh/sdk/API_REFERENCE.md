@@ -1574,3 +1574,10 @@ ZIP 已变化时返回 `SDK.STALE_ARTIFACT`，插件 ID 不匹配或状态为空
 `SDK.INVALID_ARGUMENT` · `SDK.STALE_ARTIFACT` · `SDK.UNRESOLVED_RESOURCE` · `SDK.UNSUPPORTED_FORMAT`
 
 [重放验证](../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
+
+<a id="insert-a-saved-device-automation-point"></a>
+## 插入已保存的设备自动化点
+
+将原始 ZIP 标识、限制、轨道 ID、未占用的 Source Tick 和 [0, 1] 归一化值传入 `insertOstfpDeviceAutomationPoint` 或 `insert_ostfp_device_automation_point`。现有点和其他成员内容会保留，同时更新 Production 摘要。位置已占用时为 `SDK.INVALID_ARGUMENT`，基准 ZIP 不符时为 `SDK.STALE_ARTIFACT`，轨道缺失时为 `SDK.UNRESOLVED_RESOURCE`，格式不受支持时为 `SDK.UNSUPPORTED_FORMAT`。
+
+[实机示例](../examples/sdk/tools-editing/README.md#insert-a-saved-device-automation-point)

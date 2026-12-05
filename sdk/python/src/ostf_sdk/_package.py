@@ -16,7 +16,7 @@ from typing import Callable, Generic, Iterable, Literal, Mapping, Sequence, Type
 from . import ArtifactIdentity, ByteSequence, Diagnostic, MAX_SAFE_INTEGER, SdkError
 from ._core import CoreInspection, CoreSubtitleEditPreview, CoreSubtitlePresenceEditPreview, CoreTitleEditPreview, add_core_subtitle, preview_core_subtitle_addition, preview_core_subtitle_edit, preview_core_subtitle_removal, preview_core_title_edit, remove_core_subtitle, replace_core_subtitle, replace_core_title
 from ._json import _append_validated_root_array_member, _insert_validated_nested_string, _omit_validated_root_array_items, _remove_validated_nested_string, _replace_validated_array_scalars, _replace_validated_nested_array_number, _replace_validated_nested_string, _rewrite_validated_object_array, parse_json
-from ._json import _validated_decimal_array_field_ratios
+from ._json import _insert_validated_array_members, _validated_decimal_array_field_ratios
 from ._package_evidence import (CANDIDATE_PACKAGE_EVIDENCE_FAMILY, CANDIDATE_PACKAGE_EVIDENCE_VERSION,
                                 PACKAGE_EVIDENCE_FAMILY, PACKAGE_EVIDENCE_VERSION, build_package_evidence,
                                 verify_package_evidence_member)
@@ -6317,6 +6317,18 @@ def replace_ostfp_device_automation_point(
     lane_id: str, at_tick: int, value: float,
 ) -> ByteSequence:
     """Stage a normalized value change at an existing Source Tick in one saved device step lane."""
+    return _edit_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick, value, "replace")
+
+
+def insert_ostfp_device_automation_point(
+    source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits,
+    lane_id: str, at_tick: int, value: float,
+) -> ByteSequence:
+    """Stage one new normalized point at an unoccupied Source Tick in a saved device step lane."""
+    return _edit_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick, value, "insert")
+
+
+def _edit_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick, value, action):
     if (not isinstance(lane_id, str) or not lane_id or type(at_tick) is not int or not 0 <= at_tick <= MAX_SAFE_INTEGER
             or type(value) not in (int, float) or not 0 <= value <= 1):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a lane ID, Source Tick and normalized value in [0, 1].")
@@ -6344,15 +6356,23 @@ def replace_ostfp_device_automation_point(
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a numeric device step lane.")
     old = next((row for row in project.inspect_production_automation(at_tick) if row.lane_id == lane_id), None)
     points = _records(lane["points"])
-    point_index = next((index for index, point in enumerate(points) if point["atTick"] == at_tick), None)
-    if point_index is None or old is None or old.source != "point":
-        raise SdkError("SDK.UNRESOLVED_RESOURCE", "The lane has no point at the requested Source Tick.")
-    if old.value == value:
-        return project.original
-
     limit = limits.max_expanded_bytes
-    updated = _replace_validated_nested_array_number(production.copy_bytes(), "automation", index, "points",
-                                                     point_index, "value", value, limit)
+    if action == "insert":
+        if old is not None and old.source == "point":
+            raise SdkError("SDK.INVALID_ARGUMENT", "The requested Source Tick already has a saved point.")
+        following = next((i for i, point in enumerate(points) if point["atTick"] > at_tick), None)
+        new_point = {"atTick": at_tick, "value": int(value) if value in (0, 1) else value}
+        updated = _insert_validated_array_members(
+            production.copy_bytes(), ("automation", index, "points"), (new_point,), limit, following,
+        )
+    else:
+        point_index = next((i for i, point in enumerate(points) if point["atTick"] == at_tick), None)
+        if point_index is None or old is None or old.source != "point":
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "The lane has no point at the requested Source Tick.")
+        if old.value == value:
+            return project.original
+        updated = _replace_validated_nested_array_number(production.copy_bytes(), "automation", index, "points",
+                                                         point_index, "value", value, limit)
     updated_manifest = _replace_validated_nested_string(manifest.copy_bytes(), "documents", "sha256",
                                                        updated.identify().sha256, limit, index=0)
     reserved = {"mimetype", "manifest.json", project.score_path}

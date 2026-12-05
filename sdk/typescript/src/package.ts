@@ -7,7 +7,7 @@ import { requireCandidateMetadataExtensionReview } from "./core.js";
 import { validateNativeOstfpHistory } from "./native-history.js";
 import { inspectBoundCandidateSessionSnapshot, inspectBoundDraftSessionSnapshot, inspectBoundScorePerformancePlanRoute, inspectPlanParts, inspectTimedPlayingRoles, preparedSessionCandidateFamily, preparedSessionCandidateVersion } from "./native-session.js";
 import { buildPackageEvidence, candidatePackageEvidenceFamily, candidatePackageEvidenceVersion, packageEvidenceFamily, packageEvidenceVersion, verifyPackageEvidenceMember, type PackageEvidenceRole } from "./package-evidence.js";
-import { appendValidatedRootArrayMember, validatedDecimalArrayFieldRatios } from "./json.js";
+import { appendValidatedRootArrayMember, insertValidatedArrayMembers, validatedDecimalArrayFieldRatios } from "./json.js";
 
 import type { ArtifactIdentity } from "./index.js";
 import { insertValidatedNestedString, omitValidatedRootArrayItems, parseJson, removeValidatedNestedString, replaceValidatedArrayScalars, replaceValidatedNestedArrayNumber, replaceValidatedNestedString, rewriteValidatedObjectArray } from "./json.js";
@@ -5749,6 +5749,21 @@ export async function replaceOstfpDeviceAutomationPoint(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits,
   laneId: string, atTick: number, value: number,
 ): Promise<ByteSequence> {
+  return editOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick, value, "replace");
+}
+
+/** Stage one new normalized point at an unoccupied Source Tick in a saved device step lane. */
+export function insertOstfpDeviceAutomationPoint(
+  source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits,
+  laneId: string, atTick: number, value: number,
+): Promise<ByteSequence> {
+  return editOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick, value, "insert");
+}
+
+async function editOstfpDeviceAutomationPoint(
+  source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits,
+  laneId: string, atTick: number, value: number, action: "replace" | "insert",
+): Promise<ByteSequence> {
   if (typeof laneId !== "string" || !laneId || !integerIn(atTick, 0, Number.MAX_SAFE_INTEGER) ||
       typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > 1) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a lane ID, Source Tick and normalized value in [0, 1].");
@@ -5780,15 +5795,25 @@ export async function replaceOstfpDeviceAutomationPoint(
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a numeric device step lane.");
   }
   const old = project.inspectProductionAutomation(atTick).find(row => row.laneId === laneId);
-  const pointIndex = records(lane.points).findIndex(point => point.atTick === atTick);
-  if (pointIndex < 0 || old?.source !== "point") {
-    throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The lane has no point at the requested Source Tick.");
-  }
-  if (old.value === value) return project.original;
-
+  const points = records(lane.points);
   const limit = limits.maxExpandedBytes;
-  const updated = replaceValidatedNestedArrayNumber(production.copyBytes(), "automation", index,
-    "points", pointIndex, "value", value, limit);
+  let updated: ByteSequence;
+  if (action === "insert") {
+    if (old?.source === "point") {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "The requested Source Tick already has a saved point.");
+    }
+    const next = points.findIndex(point => typeof point.atTick === "number" && point.atTick > atTick);
+    updated = insertValidatedArrayMembers(production.copyBytes(), ["automation", index, "points"],
+      [{ atTick, value }], limit, next < 0 ? undefined : next);
+  } else {
+    const pointIndex = points.findIndex(point => point.atTick === atTick);
+    if (pointIndex < 0 || old?.source !== "point") {
+      throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The lane has no point at the requested Source Tick.");
+    }
+    if (old.value === value) return project.original;
+    updated = replaceValidatedNestedArrayNumber(production.copyBytes(), "automation", index,
+      "points", pointIndex, "value", value, limit);
+  }
   const updatedManifest = replaceValidatedNestedString(manifest.copyBytes(), "documents", "sha256",
     (await updated.identify()).sha256, limit, 0);
   const reserved = new Set(["mimetype", "manifest.json", project.scorePath]);

@@ -310,6 +310,13 @@ CLAP 原生测试在第 1 帧将增益设为 50%，在第 3 帧设为 25%。测�
 
 两个 SDK 编码相同的保存编辑提案。宿主检查获准的轨道与 Tick、修订号、归档摘要和原值。确认后再次检查权限并按修订号条件保存。其他保存先完成时，本提案被拒绝且不产生撤销凭据。 [协商操作](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-edit)
 
+<a id="insert-a-saved-device-automation-point"></a>
+## 插入已保存的自动化点
+
+验证程序在 Source Tick 2 插入 0.125，VST3 第 2 帧的增益随之改变，CLAP 音频保持原样。撤销可恢复原 ZIP。遇到 CLAP 的并发保存后，基于获胜 ZIP 插入并撤销仍会保留对方的修改。
+
+[SDK API](../../../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point)
+
 <a id="request-a-saved-point-edit-from-vst3"></a>
 
 ## 向 VST3 请求已保存点的编辑提案
