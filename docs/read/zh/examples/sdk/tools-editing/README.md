@@ -197,6 +197,8 @@ PCM 无法放入一条响应时，渲染结果返回 audioArtifact。客户端�
 
 将已安装的 Portable DSP C ABI 库传给 check_timed_audio_mcp.py 的 --portable-dsp 参数。测试为三个立体声区段应用固定增益，并在取消原始 MCP 响应后核对全部 768000 字节。处理调用独立库现有的 C ABI。
 
+将独立示例程序 portable_dsp_gain_timeline 传给 check_timed_audio_mcp.py 的 --portable-ramp 参数。测试检查跨越 DSP 处理块边界的两个连续渐变，并在取消 MCP 响应后核对全部 768000 字节的 PCM。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知

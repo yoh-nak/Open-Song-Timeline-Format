@@ -2,9 +2,13 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPで線形ランプを処理し、MCPで音声を回復する
+
+developの5a01c8e2から、独立したC++の `GainTimeline` と `GainSmoother` を使う例を追加した。参照ホストはOSTFのランプ開始フレームの次から補間を始めるよう変換する。Windowsで512フレームのブロック境界をまたぐ2本のランプを処理し、MCP応答を取り消した後にステレオ768000バイトを照合した。次はLinuxの独立ビルドを確認し、別のブロックサイズでも同じ音声になることを検証する。 [独立C++例](../sdk/portable-dsp/examples/standalone/render_gain_timeline.cpp)
+
 ## 独立したPortable DSPの試聴音声をMCPで回復する
 
-developの6ebafd1cから、既存の固定ゲインC ABIをOSTF Toolsの参照ホストで使用した。Windowsの実DLLを別プロセスのMCPサーバーに読み込み、48 kHz・ステレオの48000フレームで、フレーム1と47997のゲイン変化を検証した。応答を取り消した後に再レンダーせず、インターリーブされた768000バイトとSHA-256を照合した。次はLinuxの配布試験を確認し、同じホストでPortable DSPのランプを扱うための既存APIを調べる。 [再現試験](../examples/sdk/tools-editing/check_timed_audio_mcp.py)
+developの6ebafd1cから、既存の固定ゲインC ABIをOSTF Toolsの参照ホストで使用した。WindowsとLinuxの別プロセスのMCPサーバーに共有ライブラリを読み込み、48 kHz・ステレオの48000フレームで、フレーム1と47997のゲイン変化を検証した。応答を取り消した後に再レンダーせず、インターリーブされた768000バイトとSHA-256を照合した。 [再現試験](../examples/sdk/tools-editing/check_timed_audio_mcp.py) · [Linuxの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47574815923/job/145845614831)
 
 ## 長い試聴結果をAUv3の連続ブロックで生成する
 

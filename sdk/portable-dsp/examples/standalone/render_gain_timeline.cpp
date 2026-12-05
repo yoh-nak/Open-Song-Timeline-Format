@@ -1,0 +1,70 @@
+// SPDX-License-Identifier: MIT
+#include <portable_dsp/gain_timeline.hpp>
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <iostream>
+#include <string>
+#include <vector>
+
+namespace {
+constexpr std::size_t frames = 48000;
+constexpr std::size_t channels = 2;
+constexpr std::size_t block_frames = 512;
+using portable_dsp::GainPoint;
+
+bool read_points(std::vector<GainPoint>& points) {
+    std::size_t count{};
+    if (!(std::cin >> count) || count > frames) return false;
+    points.resize(count);
+    for (auto& point : points) {
+        if (!(std::cin >> point.frame >> point.ramp_frames >> point.linear_gain)
+            || point.frame > frames || point.ramp_frames > frames
+            || !std::isfinite(point.linear_gain) || point.linear_gain < 0 || point.linear_gain > 1) {
+            return false;
+        }
+    }
+    std::string trailing;
+    return !(std::cin >> trailing);
+}
+
+bool render(const std::vector<GainPoint>& points, std::vector<float>& samples) {
+    portable_dsp::GainTimeline timeline;
+    portable_dsp::GainSmoother smoother;
+    std::vector<portable_dsp::GainRampEvent> events(points.size());
+    if (!timeline.set_points(points.data(), points.size()) || !smoother.reset(.75f)) return false;
+    for (std::size_t frame = 0; frame < frames; ++frame) {
+        samples[frame * channels] = .5f;
+        samples[frame * channels + 1] = -.25f;
+    }
+    for (std::size_t start = 0; start < frames; start += block_frames) {
+        const auto length = std::min(block_frames, frames - start);
+        const auto mapped = timeline.events_for_block(start, length, events.data(), events.size());
+        if (mapped.status != portable_dsp::GainBlockStatus::ok
+            || !smoother.process(samples.data() + start * channels, length, channels,
+                                 events.data(), mapped.event_count)) {
+            return false;
+        }
+    }
+    return true;
+}
+}  // namespace
+
+int main(int argc, char** argv) {
+    const bool stream = argc == 2 && std::string(argv[1]) == "--stdin";
+    if (argc != 1 && !stream) return 2;
+    std::vector<GainPoint> points{{509, .25f, 8}, {517, .5f, 4}};
+    if (stream && !read_points(points)) return 2;
+    std::vector<float> samples(frames * channels);
+    if (!render(points, samples)) return 3;
+    if (stream) {
+        // Hexadecimal floats preserve the exact Float32 values in a text stream.
+        std::cout << std::hexfloat;
+        for (auto sample : samples) std::cout << sample << '\n';
+        return std::cout ? 0 : 4;
+    }
+    const auto left = [&](std::size_t frame) { return samples[frame * channels]; };
+    return left(508) == .375f && left(509) == .34375f && left(516) == .125f
+        && left(520) == .25f && left(frames - 1) == .25f ? 0 : 5;
+}

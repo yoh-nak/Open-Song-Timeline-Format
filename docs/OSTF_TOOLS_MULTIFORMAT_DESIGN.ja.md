@@ -88,6 +88,8 @@ Portable DSPは独立して音声を処理する。ホストは、対応するPo
 
 独立したC ABIの固定ゲインをOSTF Toolsの参照ホストにつないだ。Windowsで別プロセスのMCPから実行し、48 kHz・ステレオの48000フレームで、絶対位置1と47997から両チャンネルのゲインが変わることを確認した。元の応答を取り消した後に音声IDを照会し、インターリーブされた768000バイトをSHA-256と照合した。ホスト側アダプターがステップ位置で処理範囲を分け、音声IDを発行する。固定ゲインのC ABIは従来どおり単独で使える。 [MCP再現試験](../examples/sdk/tools-editing/check_timed_audio_mcp.py) · [固定ゲインのC ABI例](../sdk/portable-dsp/examples/c-api/portable_dsp_gain.py)
 
+線形ランプは、独立したC++例の `GainTimeline` と `GainSmoother` で処理できる。OSTF Toolsの開始フレームは元のゲインを使うため、参照ホストは最初の変化を1フレーム後に渡す。たとえばOSTFのフレーム508から長さ8の指定は、Portable DSPでフレーム509から補間し、516で目標値に到達する。WindowsのMCP試験では、その終了フレームに次のランプが始まるケースを含め、元の応答を取り消した後にステレオ全768000バイトを照合した。 [ランプの独立例](../sdk/portable-dsp/examples/standalone/render_gain_timeline.cpp)
+
 ## 6. 移行・実装順
 
 | 段階 | 変更範囲と検証 |

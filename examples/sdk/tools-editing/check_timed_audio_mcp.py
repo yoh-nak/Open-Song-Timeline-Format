@@ -9,13 +9,14 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import struct
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from time import monotonic, sleep
 
 from jsonschema import Draft202012Validator
 
-from block_automation_host import OfflineStepOffer
+from block_automation_host import AUTOMATION, LINEAR_RAMP, OfflineStepOffer
 from check_au_parameter_tree import LEAD, SOURCE_PCM, running_instances
 from check_parameter_mcp import exchange, receive, send
 from parameter_mcp import serve_parameter_mcp
@@ -32,14 +33,19 @@ PORTABLE_INPUT = (0.5, -0.25)
 
 class PortableGainFixture(GainFixture):
     format = "portable-dsp"
-    plugin_id = "org.ostf.portable-dsp.fixed-gain"
+
+    def __init__(self, linear):
+        operation = "gain-timeline" if linear else "fixed-gain"
+        self.plugin_id = f"org.ostf.portable-dsp.{operation}"
 
 
-def fixture_settings(native, portable):
-    if native:
+def fixture_settings(mode):
+    if mode == "auv3":
         return NATIVE_FRAMES, 1, LEAD, [(1, 25), (NATIVE_FRAMES - 3, 50)]
-    if portable:
+    if mode == "portable-dsp":
         return PORTABLE_FRAMES, 2, "gain", [(1, 25), (PORTABLE_FRAMES - 3, 50)]
+    if mode == "portable-ramp":
+        return PORTABLE_FRAMES, 2, "gain", [(508, 8, 25), (516, 4, 50)]
     return 48000, 2, "gain", [(1, 25)]
 
 
@@ -67,38 +73,55 @@ def render_portable(gain, points):
     return list(samples)
 
 
-async def serve(acknowledged, probe, library):
+def render_portable_ramp(probe, points):
+    # GainSmoother advances on the event frame. The OSTF ramp starts with the held value.
+    events = [f"{offset + 1} {duration} {value / 100}" for offset, duration, value in points]
+    reply = subprocess.run([str(probe), "--stdin"], input="\n".join([str(len(events)), *events]),
+                           capture_output=True, check=True, text=True, timeout=10)
+    return [float.fromhex(sample) for sample in reply.stdout.splitlines()]
+
+
+async def serve(acknowledged, renderer, mode):
     gain = None
-    if library:
+    if mode == "portable-dsp":
         examples = Path(__file__).resolve().parents[3] / "sdk" / "portable-dsp" / "examples" / "c-api"
         sys.path.insert(0, str(examples))
         from portable_dsp_gain import FixedGain
 
-        gain = FixedGain(library)
+        gain = FixedGain(renderer)
+    probe = renderer if mode == "auv3" else None
     with running_instances(probe) if probe else nullcontext(None) as instances:
-        await serve_audition(acknowledged, instances, gain)
+        await serve_audition(acknowledged, instances, gain, renderer, mode)
 
 
-async def serve_audition(acknowledged, instances, gain):
+async def serve_audition(acknowledged, instances, gain, renderer, mode):
     native = instances["mix"] if instances else None
-    backend = native or (PortableGainFixture() if gain else GainFixture())
+    portable = mode.startswith("portable-")
+    linear = mode == "portable-ramp"
+    backend = native or (PortableGainFixture(linear) if portable else GainFixture())
     session = ReferencePluginSession("song", {"lead": backend}, lambda _: True, lambda *_: True)
-    frames, channels, parameter, expected_points = fixture_settings(native is not None, gain is not None)
+    frames, channels, parameter, expected_points = fixture_settings(mode)
     runs = []
 
     def render(key, points):
         runs.append((key, points))
         if native:
             samples = render_native(native, key, points)
+        elif linear:
+            samples = render_portable_ramp(renderer, points)
         elif gain:
             samples = render_portable(gain, points)
         else:
             samples = SAMPLES
         return {"status": "rendered", "samples": samples}
 
-    offer = OfflineStepOffer({"id": "long-audition", "frameCount": frames}, lambda: session.catalog("lead"),
+    block = {"id": "long-audition", "frameCount": frames}
+    if linear:
+        block["linearParameterIds"] = [parameter]
+    offer = OfflineStepOffer(block, lambda: session.catalog("lead"),
                              lambda key: key == parameter, render, max_points=2, sample_rate=48000,
-                             pcm_channels=channels, pcm_layout="interleaved" if gain else "planar")
+                             pcm_channels=channels, pcm_layout="interleaved" if portable else "planar",
+                             operation=LINEAR_RAMP if linear else AUTOMATION)
     client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: True,
                                       find_timed_offer=lambda _: offer)
 
@@ -119,8 +142,12 @@ async def serve_audition(acknowledged, instances, gain):
         assert instances["copy"].render() == [sample * 0.75 for sample in SOURCE_PCM]
 
 
-async def check(acknowledged, probe, library):
-    renderer_args = [str(probe)] if probe else ["--portable-dsp", str(library)] if library else []
+async def check(acknowledged, renderer, mode):
+    renderer_args = []
+    if mode == "auv3":
+        renderer_args = [str(renderer)]
+    elif renderer:
+        renderer_args = [f"--{mode}", str(renderer)]
     process = await asyncio.create_subprocess_exec(sys.executable, str(Path(__file__).resolve()), "--serve",
                                                    str(acknowledged), *renderer_args,
                                                    stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE)
@@ -146,15 +173,22 @@ async def check(acknowledged, probe, library):
             return result
 
         offer = (await call("read_timed_offer", instanceId="lead"))["offer"]
-        frames, channels, parameter, points = fixture_settings(probe is not None, library is not None)
+        frames, channels, parameter, points = fixture_settings(mode)
+        portable = mode.startswith("portable-")
         assert offer["audioFormat"] == {"sampleRate": 48000, "frameCount": frames,
-                                        "channelCount": channels, "layout": "interleaved" if library else "planar"}
-        if library:
+                                        "channelCount": channels, "layout": "interleaved" if portable else "planar"}
+        if portable:
             instance, = (await call("list_instances"))["instances"]
-            assert instance["plugin"] == {"format": "portable-dsp", "pluginId": PortableGainFixture.plugin_id}
+            plugin_id = PortableGainFixture(mode == "portable-ramp").plugin_id
+            assert instance["plugin"] == {"format": "portable-dsp", "pluginId": plugin_id}
+        if mode == "portable-ramp":
+            assert offer["operation"] == LINEAR_RAMP and offer["parameterIds"] == [parameter]
+            timed_points = [{"frameOffset": frame, "durationFrames": duration, "value": value}
+                            for frame, duration, value in points]
+        else:
+            timed_points = [{"frameOffset": frame, "value": value} for frame, value in points]
         fields = {key: offer[key] for key in ("projectId", "instanceId", "projectRevision", "catalogRevision")}
-        fields.update(blockId=offer["block"]["id"], parameterId=parameter, before=75, unit="percent",
-                      points=[{"frameOffset": frame, "value": value} for frame, value in points])
+        fields.update(blockId=offer["block"]["id"], parameterId=parameter, before=75, unit="percent", points=timed_points)
         proposal = json.dumps({**{key: offer[key] for key in ("revision", "target", "operation")}, "input": fields})
         lookup = {"instanceId": "lead", "blockId": offer["block"]["id"]}
         assert await call("read_timed_audio_result", error=True, **lookup) == {"status": "not-found"}
@@ -181,11 +215,15 @@ async def check(acknowledged, probe, library):
             assert reply["byteOffset"] == offset and reply["byteLength"] == length
             collected += b64decode(reply["dataBase64"], validate=True)
         expected = SAMPLES
-        if probe:
+        if mode == "auv3":
             gains = [0.75] + [0.25] * (frames - 4) + [0.5] * 3
             expected = [sample * gain for sample, gain in zip(SOURCE_PCM * (frames // 4), gains, strict=True)]
-        elif library:
+        elif mode == "portable-dsp":
             gains = [0.75] + [0.25] * (frames - 4) + [0.5] * 3
+            expected = [sample * gain for gain in gains for sample in PORTABLE_INPUT]
+        elif mode == "portable-ramp":
+            gains = ([0.75] * 509 + [0.75 - i / 16 for i in range(1, 9)]
+                     + [0.25 + i / 16 for i in range(1, 5)] + [0.5] * (frames - 521))
             expected = [sample * gain for gain in gains for sample in PORTABLE_INPUT]
         assert collected == struct.pack(f"<{len(expected)}d", *expected)
         assert sha256(collected).hexdigest() == artifact["sha256"]
@@ -196,7 +234,8 @@ async def check(acknowledged, probe, library):
         if process.returncode is None:
             process.kill()
             await process.wait()
-    label = "native AUv3" if probe else "Portable DSP C ABI" if library else "synthetic stereo"
+    label = {"auv3": "native AUv3", "portable-dsp": "Portable DSP C ABI", "portable-ramp": "Portable DSP ramp",
+             "synthetic": "synthetic stereo"}[mode]
     print(f"MCP timed audio ({label}): cancelled the render reply, recovered the descriptor, "
           f"and verified all {len(collected)} PCM bytes.")
 
@@ -205,14 +244,18 @@ if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("probe", nargs="?", type=Path, help="AUv3 parameter-tree probe")
     parser.add_argument("--portable-dsp", type=Path, help="Installed Portable DSP C-ABI shared library")
+    parser.add_argument("--portable-ramp", type=Path, help="Standalone Portable DSP gain-timeline example")
     parser.add_argument("--serve", type=Path, help="Internal acknowledgement path for the MCP subprocess")
     args = parser.parse_args()
-    if args.probe and args.portable_dsp:
+    renderers = [(mode, path) for mode, path in
+                 (("auv3", args.probe), ("portable-dsp", args.portable_dsp), ("portable-ramp", args.portable_ramp))
+                 if path is not None]
+    if len(renderers) > 1:
         parser.error("choose one renderer")
-    probe = args.probe.resolve(strict=True) if args.probe else None
-    library = args.portable_dsp.resolve(strict=True) if args.portable_dsp else None
+    mode, path = renderers[0] if renderers else ("synthetic", None)
+    renderer = path.resolve(strict=True) if path else None
     if args.serve:
-        asyncio.run(serve(args.serve, probe, library))
+        asyncio.run(serve(args.serve, renderer, mode))
     else:
         with TemporaryDirectory(prefix="ostf-timed-audio-") as directory:
-            asyncio.run(check(Path(directory) / "retained", probe, library))
+            asyncio.run(check(Path(directory) / "retained", renderer, mode))

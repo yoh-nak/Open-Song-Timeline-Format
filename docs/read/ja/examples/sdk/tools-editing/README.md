@@ -197,6 +197,8 @@ check_timed_audio_mcp.py にAUv3のパラメーターツリープローブを渡
 
 インストール済みのPortable DSP C ABIライブラリを、check_timed_audio_mcp.py の --portable-dsp に指定します。ステレオ音声を3区間に分けて固定ゲインを適用し、元のMCP応答を取り消した後に768000バイトすべてを照合します。独立ライブラリの既存C ABIを使います。
 
+独立例の portable_dsp_gain_timeline を check_timed_audio_mcp.py の --portable-ramp に指定します。DSPのブロック境界をまたぐ2本の連続したランプを処理し、MCP応答を取り消した後に768000バイトすべてを照合します。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する

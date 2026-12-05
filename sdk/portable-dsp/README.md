@@ -2930,6 +2930,8 @@ A ramp moves from the previous frame's gain to its target in linear amplitude. T
 
 Use one smoother per stream and keep it across blocks. Pass events at zero-based frame offsets in strictly increasing order. A boundary event goes at offset zero in the next block. Empty blocks leave the ramp unchanged. Reset cancels any ramp and sets the gain for the next frame. Processing allocates no memory and validates all events before writing.
 
+The installed-library example `portable_dsp_gain_timeline` checks two adjacent ramps across 512-frame processing blocks. Run it with `--stdin` to read a point count followed by absolute frame, ramp duration in frames, and linear gain for each point. The example processes 48000 stereo frames and writes one hexadecimal Float32 value per line in interleaved order. For example, the row `509 8 0.25` moves from the previous frame's gain to 0.25 over frames 509 through 516. [Standalone source](examples/standalone/render_gain_timeline.cpp)
+
 ## Map scheduled gain to audio blocks
 
 ```cpp

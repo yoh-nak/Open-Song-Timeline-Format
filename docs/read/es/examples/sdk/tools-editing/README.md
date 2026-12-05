@@ -197,6 +197,8 @@ Pase la sonda del árbol de parámetros AUv3 a check_timed_audio_mcp.py para pro
 
 Use check_timed_audio_mcp.py --portable-dsp con una biblioteca C ABI de Portable DSP instalada. Aplica ganancia fija a tres tramos estéreo y verifica los 768000 bytes tras cancelar la respuesta MCP original. Se usa la C ABI de la biblioteca autónoma.
 
+Use check_timed_audio_mcp.py --portable-ramp con el ejecutable autónomo portable_dsp_gain_timeline. La prueba comprueba dos rampas consecutivas en un límite de bloque DSP y recupera los 768000 bytes PCM tras cancelar la respuesta MCP.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP
