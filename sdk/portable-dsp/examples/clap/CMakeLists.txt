@@ -39,6 +39,12 @@ if(BUILD_TESTING)
     target_link_libraries(portable_dsp_switch_clap_fixture PRIVATE PortableDSP::portable_dsp)
     set_target_properties(portable_dsp_switch_clap_fixture PROPERTIES
         PREFIX "" SUFFIX ".clap" CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
+    add_library(portable_dsp_choice_clap_fixture MODULE gain_plugin.cpp)
+    target_compile_definitions(portable_dsp_choice_clap_fixture PRIVATE PORTABLE_DSP_CLAP_CHOICE_FIXTURE)
+    target_include_directories(portable_dsp_choice_clap_fixture SYSTEM PRIVATE "${CLAP_INCLUDE_DIR}")
+    target_link_libraries(portable_dsp_choice_clap_fixture PRIVATE PortableDSP::portable_dsp)
+    set_target_properties(portable_dsp_choice_clap_fixture PROPERTIES
+        PREFIX "" SUFFIX ".clap" CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
     add_executable(portable_dsp_clap_test host_test.cpp)
     target_compile_features(portable_dsp_clap_test PRIVATE cxx_std_17)
     target_include_directories(portable_dsp_clap_test SYSTEM PRIVATE "${CLAP_INCLUDE_DIR}")
@@ -56,6 +62,9 @@ if(BUILD_TESTING)
 
     set(CLAP_VALIDATOR_EXECUTABLE "" CACHE FILEPATH "Optional path to an independent clap-validator executable")
     if(CLAP_VALIDATOR_EXECUTABLE)
+        add_test(NAME portable_dsp_clap_choice_validator
+            COMMAND "${CLAP_VALIDATOR_EXECUTABLE}" validate --only-failed $<TARGET_FILE:portable_dsp_choice_clap_fixture>)
+        set_tests_properties(portable_dsp_clap_choice_validator PROPERTIES TIMEOUT 120)
         add_test(NAME portable_dsp_clap_switch_validator
             COMMAND "${CLAP_VALIDATOR_EXECUTABLE}" validate --only-failed $<TARGET_FILE:portable_dsp_switch_clap_fixture>)
         set_tests_properties(portable_dsp_clap_switch_validator PROPERTIES TIMEOUT 120)

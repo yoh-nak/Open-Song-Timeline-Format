@@ -41,3 +41,5 @@ The optional draft operation `set-typed-plugin-parameter` on `plugin-parameter` 
 The reference checks the envelope and input, the target IDs, current read and write grants, and both revisions in that order. An unlisted or inaccessible ID yields `denied`. It then validates both values against the described domain, compares `before` with the current value and reports `unchanged` for an equal pair. A `checked` result means the input passed these checks. Apply still requires confirmation and an adapter-side compare-and-set that checks current native state before committing.
 
 The CLAP signal switch fixture explicitly maps its known native values 0 and 1 to JSON Booleans. A two-value range alone carries no semantic claim. [Boolean replay](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
+
+The adapter maps stable choice IDs to native values. Display names and presentation order are independent. [Choice replay](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-clap-choice)

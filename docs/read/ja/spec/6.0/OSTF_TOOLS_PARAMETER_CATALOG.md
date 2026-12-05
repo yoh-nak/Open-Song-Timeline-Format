@@ -29,3 +29,5 @@ Windowsの参照例では、VST3の正規化値とCLAPのゲイン比を公開�
 数値には公開単位を指定します。照合に通った提案を適用する際は、承認後にアダプターがネイティブ値を再確認します。既存の数値編集の形式も引き続き利用できます。 [`set-plugin-parameter`](../../../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)
 
 CLAPの検証用スイッチでは、意味が分かっているネイティブ値0と1をJSONの真偽値に対応付けます。値が2つあるだけでは、そのパラメーターの意味は決まりません。 [真偽値の再現手順](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
+
+提案IDは表示名や表示順から独立しています。アダプターはIDをネイティブ値に対応付けます。 [選択式の再現手順](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-clap-choice)

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAPの3択をIDで適用する
+
+developの1325873bから、CLAPに専用IDを持つ3択の検証用モジュールを追加した。表示順とネイティブ値の順を変え、両SDKで安定した選択肢IDを照合した。Windowsでは等倍、2倍、無音のステレオ出力を確認し、Undoで元のサンプルと状態バイト列に戻った。別インスタンスでは保存した2倍のゲインを再現した。表示ラベル、数値、未知のID、失効した権限、古い改訂の提案は拒否した。CLAPのCTest 10件とCLAP・VST3の真偽値の再検証が通過した。正式リリースは保留。次は `sdk/cpp/tests/tools_vst3_parameter_fixture.hpp` に3択の検証モードを追加する。 [選択式の再現手順](../examples/sdk/tools-editing/README.md#apply-and-undo-a-clap-choice)
+
 ## VST3とCLAPで同じ真偽値の提案を照合する
 
 developの4c40265fから、専用のクラスIDを持つVST3スイッチの検証モードを追加した。Windowsで、CLAPと同じ真偽値提案をVST3にも送り、型違い・権限失効・古い改訂を拒否した。VST3のモノラル4サンプルとCLAPの両チャンネル各4サンプルで、無音化、Undoによる元の状態と出力の復元、別インスタンスでの無音の再現が通過した。既存のVST3のゲインとTool検出も通過。正式リリースは保留。次は `sdk/portable-dsp/examples/clap/gain_plugin.cpp` を起点に、選択肢IDを3つのネイティブ値へ対応付ける。 [VST3とCLAPの再現手順](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)

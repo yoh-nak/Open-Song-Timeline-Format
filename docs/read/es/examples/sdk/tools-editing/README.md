@@ -187,6 +187,22 @@ Para repetir la prueba en VST3, compile el módulo de prueba para Windows con `-
 
 `python examples/sdk/tools-editing/check_native_switch.py --vst3 VST3_HOST SWITCH_MODULE`
 
+<a id="apply-and-undo-a-clap-choice"></a>
+
+## Aplicar y deshacer una opción CLAP
+
+Compile los ejemplos CLAP con `BUILD_TESTING=ON`. Use el ejecutable `portable_dsp_clap_test` y el módulo `portable_dsp_choice_clap_fixture.clap`.
+
+`python examples/sdk/tools-editing/check_native_switch.py --clap-choice CLAP_HOST CHOICE_MODULE`
+
+| ID de propuesta | Etiqueta | Valor CLAP | Ganancia |
+|---|---|---:|---:|
+| `double-level` | Double | 2 | 200% |
+| `muted-level` | Muted | 0 | 0% |
+| `unity-level` | Unity | 1 | 100% |
+
+Ambos SDK rechazan la etiqueta `Double`, un ID desconocido y el número 2. La confirmación duplica la ganancia y deshacer restaura las muestras y los bytes originales. La prueba también aplica el silencio y recarga la ganancia doble en otra instancia.
+
 <a id="compare-score-edits"></a>
 ## Comparar las ediciones de la partitura
 

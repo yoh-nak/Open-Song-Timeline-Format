@@ -219,9 +219,9 @@ def replay(backend, initial, edited):
 
 
 @contextmanager
-def open_native(paths, *, clap, signal_switch=False):
+def open_native(paths, *, clap, session="parameter"):
     executable, module = (str(Path(arg).resolve(strict=True)) for arg in paths)
-    options = ["--switch-session" if signal_switch else "--parameter-session"]
+    options = [f"--{session}-session"]
     if not clap:
         options.insert(0, "--fixture")
     with subprocess.Popen([executable, module, *options], text=True, encoding="utf-8",

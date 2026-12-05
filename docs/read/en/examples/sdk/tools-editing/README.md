@@ -181,6 +181,20 @@ To repeat the same proposal with VST3, build the Windows fixture with `-DOSTF_VS
 
 `python examples/sdk/tools-editing/check_native_switch.py --vst3 VST3_HOST SWITCH_MODULE`
 
+<a id="apply-and-undo-a-clap-choice"></a>
+
+## Apply and undo a CLAP choice
+
+Build the Portable DSP CLAP examples with `BUILD_TESTING=ON`, then run `python examples/sdk/tools-editing/check_native_switch.py --clap-choice CLAP_HOST CHOICE_MODULE` with the `portable_dsp_clap_test` executable and `portable_dsp_choice_clap_fixture.clap`.
+
+| Proposal ID | Display text | Native CLAP value | Audio gain |
+|---|---|---:|---:|
+| `double-level` | Double | 2 | 200% |
+| `muted-level` | Muted | 0 | 0% |
+| `unity-level` | Unity | 1 | 100% |
+
+The adapter uses the ID regardless of display order. Both SDKs reject the label `Double`, an unknown ID and the number `2` as proposal values. On confirmation the output doubles, and Undo restores the original samples and state bytes. The replay also applies the mute choice and reloads the saved doubled level in a fresh instance.
+
 <a id="compare-score-edits"></a>
 ## Compare score edits
 

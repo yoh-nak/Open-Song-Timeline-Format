@@ -187,6 +187,22 @@ flowchart LR
 
 `python examples/sdk/tools-editing/check_native_switch.py --vst3 VST3_HOST SWITCH_MODULE`
 
+<a id="apply-and-undo-a-clap-choice"></a>
+
+## 应用和撤销 CLAP 选项
+
+使用 `BUILD_TESTING=ON` 构建 CLAP 示例。指定 `portable_dsp_clap_test` 和 `portable_dsp_choice_clap_fixture.clap`。
+
+`python examples/sdk/tools-editing/check_native_switch.py --clap-choice CLAP_HOST CHOICE_MODULE`
+
+| 提案 ID | 显示名称 | CLAP 值 | 增益 |
+|---|---|---:|---:|
+| `double-level` | Double | 2 | 200% |
+| `muted-level` | Muted | 0 | 0% |
+| `unity-level` | Unity | 1 | 100% |
+
+两个 SDK 均拒绝显示名称 `Double`、未知 ID 和数字 2。确认后增益翻倍，撤销恢复原始采样和状态字节。测试也应用静音选项，并在新实例中重载保存的双倍增益。
+
 <a id="compare-score-edits"></a>
 ## 比较乐曲数据的编辑
 

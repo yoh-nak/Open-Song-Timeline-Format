@@ -163,6 +163,18 @@ Both SDKs check the same proposal. The host dispatches only after confirmation. 
 
 To repeat the same proposal with VST3, build the [Windows fixture](../../../sdk/cpp/README.md#windows-native-module-smoke-test) with `-DOSTF_VST3_SWITCH_FIXTURE` and give its module a separate output filename. Build the loader with the usual options. Run `python examples/sdk/tools-editing/check_native_switch.py --vst3 VST3_HOST SWITCH_MODULE`. The VST3 switch uses a separate class ID, `stepCount: 1`, and a distinct saved-state header. The loader checks four mono samples.
 
+## Apply and undo a CLAP choice
+
+Build the Portable DSP CLAP examples with `BUILD_TESTING=ON`, then run `python examples/sdk/tools-editing/check_native_switch.py --clap-choice CLAP_HOST CHOICE_MODULE` with the `portable_dsp_clap_test` executable and `portable_dsp_choice_clap_fixture.clap`.
+
+| Proposal ID | Display text | Native CLAP value | Audio gain |
+|---|---|---:|---:|
+| `double-level` | Double | 2 | 200% |
+| `muted-level` | Muted | 0 | 0% |
+| `unity-level` | Unity | 1 | 100% |
+
+The adapter uses the ID regardless of display order. Both SDKs reject the label `Double`, an unknown ID and the number `2` as proposal values. On confirmation the output doubles, and Undo restores the original samples and state bytes. The replay also applies the mute choice and reloads the saved doubled level in a fresh instance.
+
 ## Compare score edits
 
 The JavaScript and Python samples run the same test tool. Each host builds its own request from the same score and selection, validates the reply with its SDK, commits the edit, reopens the saved file and restores the original bytes with Undo. The selection arrives in reverse click order and each host rebuilds the saved Clip order.

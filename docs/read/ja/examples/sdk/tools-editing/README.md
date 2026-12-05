@@ -187,6 +187,22 @@ VST3でも同じ提案を試すには、Windows用フィクスチャーに `-DOS
 
 `python examples/sdk/tools-editing/check_native_switch.py --vst3 VST3_HOST SWITCH_MODULE`
 
+<a id="apply-and-undo-a-clap-choice"></a>
+
+## CLAPの選択肢を適用してUndoする
+
+Portable DSPのCLAP例を `BUILD_TESTING=ON` でビルドし、`portable_dsp_clap_test` と `portable_dsp_choice_clap_fixture.clap` を指定します。
+
+`python examples/sdk/tools-editing/check_native_switch.py --clap-choice CLAP_HOST CHOICE_MODULE`
+
+| 提案ID | 表示名 | CLAP値 | ゲイン |
+|---|---|---:|---:|
+| `double-level` | Double | 2 | 200% |
+| `muted-level` | Muted | 0 | 0% |
+| `unity-level` | Unity | 1 | 100% |
+
+両SDKは表示名 `Double`、未定義のID、数値の2を拒否します。承認後はゲインが2倍になり、Undoで元のサンプルと状態バイト列に戻ります。無音の選択肢も適用し、保存した2倍の状態は別インスタンスで再現します。
+
 <a id="compare-score-edits"></a>
 ## スコア編集を比較する
 

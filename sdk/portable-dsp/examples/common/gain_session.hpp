@@ -44,7 +44,7 @@ inline std::string from_hex(const std::string& text) {
 template <class Read, class CanSet, class Set, class Capture, class Restore>
 const char* run(std::istream& commands, std::ostream& replies, unsigned id, std::string_view format,
                 std::string_view plugin_id,
-                Read read, CanSet can_set, Set set, Capture capture, Restore restore) {
+                Read read, CanSet can_set, Set set, Capture capture, Restore restore, double maximum = 100) {
     replies << "parameter ready " << id << ' ' << format << ' ' << plugin_id << std::endl;
     char line[128]{};
     while (commands.getline(line, sizeof(line))) {
@@ -74,7 +74,7 @@ const char* run(std::istream& commands, std::ostream& replies, unsigned id, std:
         }
         double before{}, after{};
         if (verb != "set" || !(command >> before >> after) || (command >> extra) ||
-            !std::isfinite(before) || !std::isfinite(after) || after < 0 || after > 100 || !can_set(after)) {
+            !std::isfinite(before) || !std::isfinite(after) || after < 0 || after > maximum || !can_set(after)) {
             replies << "parameter invalid" << std::endl;
             continue;
         }
