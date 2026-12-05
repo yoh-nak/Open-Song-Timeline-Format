@@ -67,6 +67,21 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 [Portable DSPのCLAPサンプルをビルドする](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
+<a id="restore-state-in-fresh-instances"></a>
+### 新規インスタンスで状態を復元する
+
+同じコマンドで確定後の状態を取り出し、形式別の一時ファイルへ書き出して元のインスタンスを閉じます。新しく開いたインスタンスの初期値を確認してから、対応するファイルを読み込みます。復元後の25%、処理済みサンプル、再取得したバイト列を照合します。切り詰め、変更、末尾への追記、別形式の状態を渡したときは、復元済みの値と音声を維持します。`--clap` を省くとVST3単独で25.5%を検証します。
+
+```mermaid
+flowchart LR
+  Apply["25%を確定"] --> Save["ネイティブの状態を取得"]
+  Save --> File["VST3用／CLAP用のファイル"]
+  File --> Open["同じモジュールの新規インスタンス"]
+  Open --> Check["値・音声・再取得した状態を照合"]
+```
+
+この試験では状態を一時ファイルに保存します。OSTFPへの梱包と独立DAWでの復元は今後の検証です。
+
 <a id="compare-score-edits"></a>
 ## スコア編集を比較する
 

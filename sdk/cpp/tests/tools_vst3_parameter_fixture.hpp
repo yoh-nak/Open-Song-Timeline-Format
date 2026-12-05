@@ -1,5 +1,6 @@
 #pragma once
 
+#include "pluginterfaces/base/ibstream.h"
 #include "pluginterfaces/vst/ivstaudioprocessor.h"
 #include "pluginterfaces/vst/ivsteditcontroller.h"
 #include "pluginterfaces/vst/ivstparameterchanges.h"
@@ -8,6 +9,8 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <iterator>
+#include <limits>
 
 namespace parameter_fixture {
 using namespace Steinberg;
@@ -63,9 +66,24 @@ public:
         active_ = active;
         return kResultOk;
     }
-    tresult PLUGIN_API setComponentState(IBStream*) override { return kNotImplemented; }
-    tresult PLUGIN_API setState(IBStream*) override { return kNotImplemented; }
-    tresult PLUGIN_API getState(IBStream*) override { return kNotImplemented; }
+    tresult PLUGIN_API setComponentState(IBStream* stream) override { return readState(stream, controllerGain_); }
+    tresult PLUGIN_API setState(IBStream* stream) override { return readState(stream, processorGain_); }
+    tresult PLUGIN_API getState(IBStream* stream) override {
+        if (!stream) return kInvalidArgument;
+        uint64 bits{};
+        std::memcpy(&bits, &processorGain_, sizeof(bits));
+        unsigned char bytes[16]{};
+        std::copy(std::begin(stateMagic), std::end(stateMagic), bytes);
+        for (int32 i = 0; i < 8; ++i) bytes[i + 8] = static_cast<unsigned char>(bits >> (8 * i));
+        const int32 size = static_cast<int32>(sizeof(bytes));
+        for (int32 offset = 0; offset < size;) {
+            int32 written = 0;
+            if (stream->write(bytes + offset, size - offset, &written) != kResultOk ||
+                written <= 0 || written > size - offset) return kResultFalse;
+            offset += written;
+        }
+        return kResultOk;
+    }
     int32 PLUGIN_API getParameterCount() override { return 1; }
     tresult PLUGIN_API getParameterInfo(int32 index, ParameterInfo& info) override {
         if (index) return kInvalidArgument;
@@ -139,6 +157,30 @@ public:
     uint32 PLUGIN_API getTailSamples() override { return 0; }
 
 private:
+    static_assert(sizeof(ParamValue) == sizeof(uint64) && std::numeric_limits<ParamValue>::is_iec559);
+    static constexpr unsigned char stateMagic[]{'V', '3', 'G', 'P', 1, 0, 0, 0};
+    static tresult readState(IBStream* stream, ParamValue& gain) {
+        if (!stream) return kInvalidArgument;
+        unsigned char bytes[16]{}, extra{};
+        const int32 size = static_cast<int32>(sizeof(bytes));
+        for (int32 offset = 0; offset < size;) {
+            int32 read = 0;
+            if (stream->read(bytes + offset, size - offset, &read) != kResultOk ||
+                read <= 0 || read > size - offset) return kResultFalse;
+            offset += read;
+        }
+        int32 trailing = 0;
+        if (stream->read(&extra, 1, &trailing) != kResultOk || trailing ||
+            !std::equal(std::begin(stateMagic), std::end(stateMagic), bytes)) return kResultFalse;
+        uint64 bits = 0;
+        for (int32 i = 0; i < 8; ++i) bits |= static_cast<uint64>(bytes[i + 8]) << (8 * i);
+        ParamValue next{};
+        std::memcpy(&next, &bits, sizeof(bits));
+        if (!valid(next)) return kResultFalse;
+        gain = next;
+        return kResultOk;
+    }
+
     static bool valid(ParamValue value) { return std::isfinite(value) && value >= 0 && value <= 1; }
     static bool monoBuffer(const AudioBusBuffers* bus) {
         return bus && bus->numChannels == 1 && bus->channelBuffers32 && bus->channelBuffers32[0];

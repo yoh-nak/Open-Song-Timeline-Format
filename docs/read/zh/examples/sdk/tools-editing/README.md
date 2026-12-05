@@ -67,6 +67,21 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 [构建 Portable DSP CLAP 示例](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
+<a id="restore-state-in-fresh-instances"></a>
+### 在新实例中恢复状态
+
+同一命令会在应用后抓取状态，将两个格式的字节分别写入临时文件，然后关闭原来的两个实例。新实例先检查默认值，再恢复各自的文件。测试校验恢复后的 25% 增益、渲染的样本和重新抓取的字节。截断、修改、带尾随数据或来自其他格式的状态都不得改变已恢复的数值和音频。省略 `--clap` 时验证仅 VST3 的 25.5% 用例。
+
+```mermaid
+flowchart LR
+  Apply["应用 25%"] --> Save["抓取原生字节"]
+  Save --> File["VST3 文件 / CLAP 文件"]
+  File --> Open["同一模块的新实例"]
+  Open --> Check["对照增益、样本和重新抓取的字节"]
+```
+
+此次重放使用临时状态文件。通过 OSTFP 打包及在独立 DAW 中恢复仍待验证。
+
 <a id="compare-score-edits"></a>
 ## 比较乐曲数据的编辑
 

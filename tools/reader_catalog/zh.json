@@ -1,4 +1,6 @@
 {
+  "Restore state in fresh instances": "在新实例中恢复状态",
+  "This replay uses temporary state files. OSTFP packaging and independent DAW recall remain to be verified.": "此次重放使用临时状态文件。通过 OSTFP 打包及在独立 DAW 中恢复仍待验证。",
   "Compare the live VST3 and CLAP gain controls": "比较运行中的 VST3 与 CLAP 增益控制",
   "The same logical Gain ID maps to each fixture's native parameter ID. Both hosts use the exact values 37.5% → 25% → 37.5% and return the same receipts. The CLAP adapter converts percent to linear gain and delivers a parameter event at the start of a stereo processing block. It refuses 25.5% in this exact-readback fixture because its Float32 gain cannot return that precise percentage. The VST3-only replay still covers 25.5%.": "同一逻辑增益 ID 映射到各模块的原生参数 ID。两种格式均应用 37.5% → 25% → 37.5%，并返回相同的结果。CLAP 将百分比转换为线性增益，并在立体声处理块起点传入参数事件。CLAP 的 Float32 增益无法精确回读 25.5%，因此本测试拒绝该值。VST3 单独测试仍覆盖 25.5%。",
   "Both native sessions check that Undo leaves a later 50% manual edit intact. The comparison covers immediate writes to the test modules. Saving their state through OSTFP and testing in independent DAWs are later work.": "两个会话均验证过期撤销不会覆盖之后手动设置的 50%。比较范围是测试模块的即时写入。通过 OSTFP 保存状态及独立 DAW 验证仍待完成。",

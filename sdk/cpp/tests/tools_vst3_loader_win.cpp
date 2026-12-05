@@ -296,7 +296,18 @@ int wmain(int argc, wchar_t** argv) {
                 }
             }
             if (parameterSession) {
-                if (const auto error = parameter_probe::session(*component, std::cin, std::cout)) {
+                const auto capture = [&] {
+                    StateStream stream({}, true);
+                    if (component->getState(&stream) != kResultOk || stream.writeFailed()) return std::string{};
+                    return stream.bytes();
+                };
+                const auto restore = [&](Vst::IEditController& controller, const std::string& state) {
+                    StateStream stream(state);
+                    return component->setState(&stream) == kResultOk &&
+                        stream.seek(0, IBStream::kIBSeekSet, nullptr) == kResultOk &&
+                        controller.setComponentState(&stream) == kResultOk;
+                };
+                if (const auto error = parameter_probe::session(*component, std::cin, std::cout, capture, restore)) {
                     ++probeErrors;
                     std::cerr << "VST3 parameter session failed: " << error << '\n';
                 }

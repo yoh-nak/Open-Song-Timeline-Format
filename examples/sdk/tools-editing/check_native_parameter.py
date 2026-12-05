@@ -1,11 +1,14 @@
 """Replay a common OSTF Tools request with live VST3 and optional CLAP gain."""
 
 import json
+from contextlib import contextmanager
+import hashlib
 from pathlib import Path
 from queue import Empty, Queue
 import struct
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 from threading import Thread
 
 HERE = Path(__file__).resolve().parent
@@ -75,6 +78,14 @@ class NativeGain:
         self.applications.append(value)
         return {"status": "applied", "value": value}
 
+    def capture_state(self):
+        status, state = self._send("state")
+        require(status == "state", f"native state capture failed: {status}")
+        return bytes.fromhex(state)
+
+    def restore_state(self, state):
+        return self._send(f"restore {state.hex()}") == ["restored"]
+
 
 def require(condition, message):
     if not condition:
@@ -98,6 +109,7 @@ def replay(backend, initial, edited):
         "projectId": "song-session", "instanceId": "vocal-gain", "parameterId": parameter["id"],
         "baseRevision": 1, "catalogRevision": 1, "before": initial, "after": edited, "unit": "percent",
     }
+    initial_state = backend.capture_state()
 
     def input_bytes(value):
         return json.dumps(value, separators=(",", ":")).encode()
@@ -120,10 +132,13 @@ def replay(backend, initial, edited):
     authorized = True
     applied = host.proposal(request, True)
     require(applied == {"status": "applied", "revision": 2, "value": edited}, "confirmed request was not applied")
+    edited_state = backend.capture_state()
+    require(initial_state != edited_state, "native state did not record the confirmed edit")
     require(host.proposal(request, True)["status"] == "stale", "replayed request was not rejected")
     undone = host.undo(True)
     require(undone == {"status": "applied", "revision": 3, "value": initial}, "Undo failed")
     require(backend.applications == [edited, initial], "native write count or ordering differs")
+    require(backend.capture_state() == initial_state, "Undo changed the original native state bytes")
 
     follow_up = python_request({**edit, "baseRevision": 3, "after": 62.5})
     require(host.proposal(follow_up, True) == {"status": "applied", "revision": 4, "value": 62.5},
@@ -134,47 +149,85 @@ def replay(backend, initial, edited):
     stale_undo = host.undo(True)
     require(stale_undo["status"] == "stale" and host.catalog()["parameters"][0]["value"] == 50,
             "stale Undo changed the manual edit")
-    return request, applied, undone, stale_undo
+    return (request, applied, undone, stale_undo), edited_state
 
 
-def run_reference(paths, initial, edited, *, clap=False, seed=False):
+@contextmanager
+def open_native(paths, *, clap):
     executable, module = (str(Path(arg).resolve(strict=True)) for arg in paths)
     options = ["--parameter-session"] if clap else ["--fixture", "--parameter-session"]
     with subprocess.Popen([executable, module, *options], text=True, encoding="utf-8",
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE) as process:
         try:
-            backend = NativeGain(process)
-            if seed:
-                before = backend.snapshot()["parameters"][0]["value"]
-                require(backend.compare_and_set(1, backend.parameter_id, before, initial)["status"] == "applied",
-                        "could not seed reference gain")
-                backend.applications.clear()
-            if clap:
-                require(backend.compare_and_set(1, backend.parameter_id, initial, 25.5)["status"] == "invalid-value"
-                        and backend.snapshot()["parameters"][0]["value"] == initial,
-                        "CLAP accepted a change it cannot round-trip exactly")
-            result = replay(backend, initial, edited)
+            yield NativeGain(process)
             process.stdin.write("quit\n")
             process.stdin.flush()
             require(process.wait(timeout=10) == 0, "native gain fixture did not close cleanly")
-            return backend.native_parameter_id, result
         finally:
             if process.poll() is None:
                 process.kill()
 
 
+def run_reference(paths, initial, edited, *, clap=False, seed=False):
+    with open_native(paths, clap=clap) as backend:
+        if seed:
+            before = backend.snapshot()["parameters"][0]["value"]
+            require(backend.compare_and_set(1, backend.parameter_id, before, initial)["status"] == "applied",
+                    "could not seed reference gain")
+            backend.applications.clear()
+        if clap:
+            require(backend.compare_and_set(1, backend.parameter_id, initial, 25.5)["status"] == "invalid-value"
+                    and backend.snapshot()["parameters"][0]["value"] == initial,
+                    "CLAP accepted a change it cannot round-trip exactly")
+        result, state = replay(backend, initial, edited)
+        return backend.native_parameter_id, result, state
+
+
+def check_reopen(paths, saved_file, expected, wrong_format=None, *, clap=False):
+    with open_native(paths, clap=clap) as backend:
+        fresh = backend.snapshot()["parameters"][0]["value"]
+        require(fresh == (100 if clap else 35) and fresh != expected, "reopened instance is not fresh")
+        saved = saved_file.read_bytes()
+        require(backend.restore_state(saved), "native state could not be restored")
+        require(backend.snapshot()["parameters"][0]["value"] == expected, "restored gain differs from saved gain")
+        require(backend.capture_state() == saved, "recaptured state bytes differ")
+        rejected = [saved[:-1], saved + b"\x00", bytes([saved[0] ^ 1]) + saved[1:]]
+        if wrong_format is not None:
+            rejected.append(wrong_format)
+        for invalid in rejected:
+            require(not backend.restore_state(invalid), "invalid or foreign native state was accepted")
+            require(backend.snapshot()["parameters"][0]["value"] == expected and backend.capture_state() == saved,
+                    "rejected state changed gain, audio or captured bytes")
+    return hashlib.sha256(saved).hexdigest()
+
+
 def main():
     if len(sys.argv) == 3:
-        run_reference(sys.argv[1:3], 35, 25.5)
-        print("Identical SDK requests drove native VST3 gain 35 -> 25.5 -> 35; stale Undo preserved 50.")
+        paths = sys.argv[1:3]
+        _, _, state = run_reference(paths, 35, 25.5)
+        with TemporaryDirectory(prefix="ostf-native-gain-") as directory:
+            saved_file = Path(directory) / "gain.vst3-state"
+            saved_file.write_bytes(state)
+            digest = check_reopen(paths, saved_file, 25.5)
+        print(f"VST3 applied 25.5%, survived a fresh instance, and recaptured state SHA-256 {digest}.")
         return
     if len(sys.argv) != 6 or sys.argv[3] != "--clap":
         raise SystemExit("Usage: check_native_parameter.py LOADER VST3_MODULE [--clap HOST CLAP_MODULE]")
-    vst_id, vst = run_reference(sys.argv[1:3], 37.5, 25, seed=True)
-    clap_id, clap = run_reference(sys.argv[4:6], 37.5, 25, clap=True, seed=True)
+    vst_paths, clap_paths = sys.argv[1:3], sys.argv[4:6]
+    vst_id, vst, vst_state = run_reference(vst_paths, 37.5, 25, seed=True)
+    clap_id, clap, clap_state = run_reference(clap_paths, 37.5, 25, clap=True, seed=True)
     require(vst == clap, "VST3 and CLAP requests or receipts differ")
     print(f"VST3 (native ID {vst_id}) and CLAP (native ID {clap_id}) matched requests and receipts.")
     print("Audio gain: 37.5 -> 25 -> 37.5; stale Undo preserved 50 in both.")
+    with TemporaryDirectory(prefix="ostf-native-gain-") as directory:
+        vst_file = Path(directory) / "gain.vst3-state"
+        clap_file = Path(directory) / "gain.clap-state"
+        vst_file.write_bytes(vst_state)
+        clap_file.write_bytes(clap_state)
+        vst_digest = check_reopen(vst_paths, vst_file, 25, clap_state)
+        clap_digest = check_reopen(clap_paths, clap_file, 25, vst_state, clap=True)
+    print(f"Fresh instances restored 25% and rejected each other's state. VST3 {len(vst_state)} bytes {vst_digest}.")
+    print(f"CLAP {len(clap_state)} bytes {clap_digest}.")
 
 
 if __name__ == "__main__":

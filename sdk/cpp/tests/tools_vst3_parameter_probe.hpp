@@ -156,7 +156,9 @@ inline const char* check(IComponent& component) {
     });
 }
 
-inline const char* session(IComponent& component, std::istream& commands, std::ostream& replies) {
+template <class Capture, class Restore>
+const char* session(IComponent& component, std::istream& commands, std::ostream& replies,
+                    Capture capture, Restore restore) {
     return withGain(component, [&](IEditController& controller, const ParameterInfo& parameter,
                                   GainBlock& block) -> const char* {
         const auto id = parameter.id;
@@ -175,7 +177,8 @@ inline const char* session(IComponent& component, std::istream& commands, std::o
                 !block.matches(&change, next)) return std::nullopt;
             return gain_session::Reading{controller.normalizedParamToPlain(id, next), block.output.front()};
         };
-        return gain_session::run(commands, replies, id, read, canSet, set);
+        return gain_session::run(commands, replies, id, read, canSet, set, capture,
+                                 [&](const std::string& state) { return restore(controller, state); });
     });
 }
 }

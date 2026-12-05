@@ -66,6 +66,21 @@ Both native sessions check that Undo leaves a later 50% manual edit intact. The 
 
 [Build the Portable DSP CLAP example](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
+<a id="restore-state-in-fresh-instances"></a>
+### Restore state in fresh instances
+
+The same command captures the state after Apply, writes each format's bytes to a separate temporary file and closes both original instances. Fresh instances verify their defaults before restoring their own files. The restored 25% gain, rendered samples and recaptured bytes are checked. Truncated, modified, trailing and other-format state must leave the restored value and audio intact. Leaving out `--clap` verifies the VST3-only 25.5% case.
+
+```mermaid
+flowchart LR
+  Apply["Apply 25%"] --> Save["Capture native bytes"]
+  Save --> File["VST3 file / CLAP file"]
+  File --> Open["Fresh instance of the same module"]
+  Open --> Check["Compare gain, samples and recaptured bytes"]
+```
+
+This replay uses temporary state files. OSTFP packaging and independent DAW recall remain to be verified.
+
 <a id="compare-score-edits"></a>
 ## Compare score edits
 

@@ -7,6 +7,7 @@
 #include <limits>
 #include <locale>
 #include <sstream>
+#include <string>
 
 namespace gain_session {
 struct Reading {
@@ -16,9 +17,32 @@ struct Reading {
 
 // A synchronous test harness. Authorization and identity mapping live in the
 // calling reference host. The native side compares and applies on one thread.
-template <class Read, class CanSet, class Set>
+inline std::string to_hex(const std::string& bytes) {
+    constexpr char digits[] = "0123456789abcdef";
+    std::string text;
+    for (unsigned char byte : bytes) {
+        text += digits[byte >> 4];
+        text += digits[byte & 15];
+    }
+    return text;
+}
+
+inline std::string from_hex(const std::string& text) {
+    if (text.empty() || text.size() > 96 || text.size() % 2) return {};
+    const auto digit = [](char value) { return value >= '0' && value <= '9' ? value - '0' :
+                                             value >= 'a' && value <= 'f' ? value - 'a' + 10 : -1; };
+    std::string bytes;
+    for (std::size_t i = 0; i < text.size(); i += 2) {
+        const auto high = digit(text[i]), low = digit(text[i + 1]);
+        if (high < 0 || low < 0) return {};
+        bytes += static_cast<char>((high << 4) | low);
+    }
+    return bytes;
+}
+
+template <class Read, class CanSet, class Set, class Capture, class Restore>
 const char* run(std::istream& commands, std::ostream& replies, unsigned id,
-                Read read, CanSet can_set, Set set) {
+                Read read, CanSet can_set, Set set, Capture capture, Restore restore) {
     replies << "parameter ready " << id << std::endl;
     char line[128]{};
     while (commands.getline(line, sizeof(line))) {
@@ -27,6 +51,18 @@ const char* run(std::istream& commands, std::ostream& replies, unsigned id,
         std::string verb, extra;
         command >> verb;
         if (verb == "quit" && !(command >> extra)) return nullptr;
+        if (verb == "state" && !(command >> extra)) {
+            const auto state = capture();
+            if (state.empty() || state.size() > 48) return "native state capture failed";
+            replies << "parameter state " << to_hex(state) << std::endl;
+            continue;
+        }
+        if (verb == "restore") {
+            std::string text;
+            const auto state = (command >> text) && !(command >> extra) ? from_hex(text) : std::string{};
+            replies << (!state.empty() && restore(state) ? "parameter restored" : "parameter invalid") << std::endl;
+            continue;
+        }
         const auto current = read();
         if (!current) return "controller and audio gain differ on read";
         if (verb == "read" && !(command >> extra)) {

@@ -266,11 +266,12 @@ bool check_state(const clap_plugin_factory_t& factory, const clap_host_t& host, 
 bool check_gain_session(const clap_plugin_t* plugin, const clap_plugin_params_t& params) {
     clap_param_info_t info{};
     const auto* ports = static_cast<const clap_plugin_audio_ports_t*>(plugin->get_extension(plugin, CLAP_EXT_AUDIO_PORTS));
+    const auto* state = static_cast<const clap_plugin_state_t*>(plugin->get_extension(plugin, CLAP_EXT_STATE));
     clap_audio_port_info_t input_port{}, output_port{};
     if (std::strcmp(plugin->desc->id, "org.ostf.portable-dsp.gain-preview") != 0 ||
         params.count(plugin) != 1 || !params.get_info(plugin, 0, &info) ||
         (info.flags & (CLAP_PARAM_IS_READONLY | CLAP_PARAM_IS_STEPPED)) ||
-        info.min_value != 0 || info.max_value < 1 || !ports ||
+        info.min_value != 0 || info.max_value < 1 || !ports || !state ||
         ports->count(plugin, true) != 1 || ports->count(plugin, false) != 1 ||
         !ports->get(plugin, 0, true, &input_port) || !ports->get(plugin, 0, false, &output_port) ||
         input_port.channel_count != 2 || output_port.channel_count != 2) return false;
@@ -318,7 +319,21 @@ bool check_gain_session(const clap_plugin_t* plugin, const clap_plugin_params_t&
         };
         return process(&inputs, change.value);
     };
-    if (const auto error = gain_session::run(std::cin, std::cout, info.id, read, can_set, set)) {
+    const auto capture = [&] {
+        StateStream bytes;
+        const clap_ostream_t output{&bytes, write_state};
+        if (!state->save(plugin, &output)) return std::string{};
+        return std::string(bytes.bytes.begin(), bytes.bytes.begin() + bytes.size);
+    };
+    const auto restore = [&](const std::string& data) {
+        StateStream bytes;
+        if (data.size() > bytes.bytes.size()) return false;
+        std::copy(data.begin(), data.end(), bytes.bytes.begin());
+        bytes.size = data.size();
+        const clap_istream_t input{&bytes, read_state};
+        return state->load(plugin, &input);
+    };
+    if (const auto error = gain_session::run(std::cin, std::cout, info.id, read, can_set, set, capture, restore)) {
         std::fprintf(stderr, "CLAP gain session failed: %s\n", error);
         return false;
     }

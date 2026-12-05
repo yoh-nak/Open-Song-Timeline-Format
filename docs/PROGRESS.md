@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存したプラグイン状態を新規インスタンスで復元する
+
+developの348a4b47から、確定後のネイティブ状態を形式別の一時ファイルへ保存し、新しく開いたWindows VST3とCLAPに読み込んだ。両形式で25%と音声が復元し、再取得した状態は原本と一致した。切り詰め、ヘッダー改変、余分なデータ、相手形式を拒否し、復元済みの値、音声、状態を維持した。VST3単独の25.5%とCLAPの既存試験8件も通過した。OSTFPへの保存と独立DAWでの動作は未検証。正式リリースは保留。 [状態復元の図解](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)
+
+次はネイティブ状態をOSTFPのpluginState素材に束縛し、再読込で取り出した原本から新規インスタンスを復元する。
+
 ## 同じ操作でVST3とCLAPの音声を照合する
 
 developの996930ecから、独立版Portable DSPのCLAPゲインを共通の参照ホストへ接続した。Windowsで、VST3のID 17とCLAPのID 0を共通のGainに対応付け、同じ要求と結果で37.5%→25%→37.5%を確認した。別操作の50%は古いUndoで変わらない。CLAPのFloat32で正確に戻せない25.5%は変更前に拒否した。LLVM-MinGWで実行時ライブラリを解決できなかった初回ビルドを静的リンクでやり直し、CLAPのホスト・validator計8件と両形式のブリッジ試験が通過した。独立DAWとOSTFPへの状態保存は未検証。正式リリースは保留。 [比較の再現手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)

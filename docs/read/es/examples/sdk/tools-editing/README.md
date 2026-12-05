@@ -67,6 +67,21 @@ Las dos sesiones comprueban que deshacer una edición obsoleta conserva el 50 % 
 
 [Compilar el ejemplo CLAP de Portable DSP](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
+<a id="restore-state-in-fresh-instances"></a>
+### Restaurar el estado en instancias nuevas
+
+El mismo comando captura el estado tras aplicar el cambio, guarda los bytes de cada formato en un archivo temporal separado y cierra las dos instancias originales. Las instancias nuevas comprueban sus valores iniciales antes de restaurar sus archivos. La prueba compara la ganancia restaurada del 25 %, las muestras y los bytes capturados de nuevo. Los estados truncados, modificados, con datos adicionales al final o de otro formato deben conservar el valor y el audio restaurados. Omite `--clap` para verificar el caso VST3 del 25,5 %.
+
+```mermaid
+flowchart LR
+  Apply["Aplicar 25 %"] --> Save["Capturar los bytes nativos"]
+  Save --> File["Archivo VST3 / archivo CLAP"]
+  File --> Open["Instancia nueva del mismo módulo"]
+  Open --> Check["Comparar ganancia, muestras y bytes recapturados"]
+```
+
+Esta repetición utiliza archivos de estado temporales. Quedan pendientes el empaquetado en OSTFP y la restauración en DAW independientes.
+
 <a id="compare-score-edits"></a>
 ## Comparar las ediciones de la partitura
 
