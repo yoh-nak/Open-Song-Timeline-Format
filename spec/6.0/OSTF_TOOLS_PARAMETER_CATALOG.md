@@ -50,6 +50,8 @@ A local client handle limits both discovery and parameter access. Receipt recove
 
 When the trusted host binds a multi-device client to a Project Sync subscription, the host selects its authorized view and device grants together. Replacing, ending or closing the subscription revokes the old handle. A fresh handle starts with a separate receipt scope. Unrelated subscriptions and their grants remain available.
 
+In the synchronized in-process reference, a new Apply or Undo publishes its committed revision on the serialized control path. Receipt replay and refused edits leave publication unchanged. A failed view capture returns an applied result with publication pending. The host retries the view before a further confirmed edit may commit.
+
 ## Block-scoped automation proposal reference
 
 The optional draft operation `automate-typed-plugin-parameter` uses revision 1 and target `plugin-parameter`. Its input carries the same project, instance, revisions, parameter ID, `before` and numeric `unit` as the immediate edit. Instead of `after`, it carries an opaque `blockId` and a nonempty `points` array of `{frameOffset, value}` records.

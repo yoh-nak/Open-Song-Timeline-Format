@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 複数デバイスの編集確定と同期ビュー発行をまとめる
+
+developの7a329955から、実VST3・CLAPを扱う参照ホストで適用・Undoと同期ビューの発行を同じ処理経路にした。プレビュー、古い提案、切断後の操作、再送で新しい改訂が出ないことを照合した。ビュー取得を失敗させた試験では、実機の値と最終公開済みのビューを保持し、同期だけを再試行して新しい改訂を届けた。両形式の既存OSTFP試験も17段階ずつ通過。現在の共通経路はメモリ内の即時数値変更を扱う。次は両形式を1つのOSTFPチェックポイントに結び、別デバイスを保持したまま保存・Undoできることを検証する。正式リリースは保留。 [実機の再現手順](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## 複数デバイスの操作権限をProject Sync購読に結ぶ
 
 developの393da969から、VST3とCLAPの参照ホストでクライアントの操作権限を購読に結んだ。VST3を扱う購読を曲名だけに置き換えると、旧接続からの列挙・読み取り・編集・確定結果の再取得・Undoが失効した。再接続しても旧結果は取得できず、接続中のクライアントは確定結果を読み、CLAPを編集してUndoできた。従来のOSTFP保存・Undoも両形式で17段階ずつ照合した。今回の例では確定後にホストが明示的にビューを発行する。次は確定とビュー発行を同じ制御経路にまとめ、失敗や再送のときに余分な改訂が出ないことを検証する。正式リリースは保留。 [実機の再現手順](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)

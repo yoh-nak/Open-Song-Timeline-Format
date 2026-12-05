@@ -18,7 +18,7 @@ One Python reference project session now exposes both Windows fixtures to a Java
 
 Multiple local clients of the same reference session receive scoped discovery and request receipts. The Windows replay rejects other clients' Undo, read-only writes, stale edits and operations after disconnect. The remaining client can still edit, read and Undo. [Multi-client replay](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
 
-The two-device reference binds discovery, edit and Undo access to Project Sync subscriptions and checks replacement, reconnect, explicit disconnection and project close. A separate live client reads the host's explicitly published gains and continues to edit. [Attached clients](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+The two-device reference binds discovery, edit and Undo access to Project Sync subscriptions and checks replacement, reconnect, explicit disconnection and project close. Apply or Undo publishes once on the host's serialized control path. A failed capture leaves one pending revision that the host may publish without a second native write. [Attached clients and recovery](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
 
 Both native gain fixtures restore their own captured state in fresh Windows instances. The reference checks native readback, rendered samples, original bytes and rejection of malformed or foreign state. This test uses separate temporary files. [State recall](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)
 

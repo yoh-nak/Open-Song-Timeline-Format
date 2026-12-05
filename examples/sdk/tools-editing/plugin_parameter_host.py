@@ -3,7 +3,9 @@
 from math import isfinite
 from threading import RLock
 
-from ostf_sdk import MAX_SAFE_INTEGER, check_draft_tool_parameter_proposal, parse_draft_tool_proposal_request
+from ostf_sdk import (
+    MAX_SAFE_INTEGER, ProjectSyncHost, SdkError, check_draft_tool_parameter_proposal, parse_draft_tool_proposal_request,
+)
 
 OPERATION = "set-plugin-parameter"
 TYPED_OPERATION = "set-typed-plugin-parameter"
@@ -140,6 +142,8 @@ class ReferenceParameterHost:
             return {"status": "reopen-required"}
         if confirmed is not True:
             return {"status": "checked", "before": before, "after": after, "unit": unit}
+        if self._revision == MAX_SAFE_INTEGER:
+            return {"status": "revision-exhausted"}
 
         write = self._backend.compare_and_set
         if undo:
@@ -241,8 +245,11 @@ class ReferencePluginSession:
     """Route authorized clients across the loaded instances of an open project."""
 
     def __init__(self, project_id, backends, allows_instance, allows_parameter):
+        self._project_id = project_id
         self._state = _ProjectState()
         self._allows_instance = allows_instance
+        self._sync = None
+        self._published_revision = 1
 
         def route(instance_id, backend):
             def allows(access, parameter_id):
@@ -254,6 +261,37 @@ class ReferencePluginSession:
             {"format": backend.format, "pluginId": backend.plugin_id}, route(instance_id, backend),
         ) for instance_id, backend in backends.items()}
         self._clients = {None: (allows_instance, dict.fromkeys(self._instances), None)}
+
+    def enable_project_sync(self, capture_views):
+        """Create the local publication channel before the first project edit."""
+        with self._state.lock:
+            if self._sync is not None or self._state.revision != 1:
+                raise ValueError("Project Sync must be enabled once at project open")
+            self._sync = ProjectSyncHost(self._project_id, capture_views())
+            self._capture_views = capture_views
+            return self._sync
+
+    def flush_project_sync(self):
+        """Retry an unpublished live commit on the host control path."""
+        with self._state.lock:
+            revision = self._state.revision
+            if self._sync is None or revision == self._published_revision:
+                return True
+            try:
+                published = self._sync.publish_committed(self._published_revision, self._capture_views())
+            except (OSError, SdkError):
+                return False
+            self._published_revision = published
+            return True
+
+    def _dispatch(self, confirmed, operation):
+        if confirmed is True and self._sync is not None and self._published_revision != self._state.revision:
+            return {"status": "sync-pending", "revision": self._state.revision}
+        revision = self._state.revision
+        result = operation()
+        if self._state.revision != revision and not self.flush_project_sync():
+            return {**result, "sync": "pending"}
+        return result
 
     def open_client(self, allows_instance, allows_parameter, *, active=None):
         """Create a host-owned handle for a local client's discovery and edits."""
@@ -314,9 +352,13 @@ class ReferencePluginSession:
             host, scope = self._route(instance_id, caller_scope)
             if host is None:
                 return {"status": "denied"}
-            return host.typed_proposal(source, confirmed, request_id=request_id, caller_scope=scope)
+            return self._dispatch(confirmed, lambda: host.typed_proposal(
+                source, confirmed, request_id=request_id, caller_scope=scope,
+            ))
 
     def undo(self, instance_id, *, confirmed=False, caller_scope=None):
         with self._state.lock:
             host, scope = self._route(instance_id, caller_scope)
-            return host.undo(confirmed, caller_scope=scope) if host else {"status": "denied"}
+            if host is None:
+                return {"status": "denied"}
+            return self._dispatch(confirmed, lambda: host.undo(confirmed, caller_scope=scope))

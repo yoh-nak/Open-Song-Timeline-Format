@@ -491,16 +491,22 @@ def check_multi_plugin_attachments(instances):
     session = ReferencePluginSession("attached-mix", instances, lambda _key: True,
                                      lambda _key, _access, _parameter: True)
     title = ByteSequence.capture(b'{"title":"Mix"}', 4096)
+    captures = []
+    capture_unavailable = False
 
     def views():
-        gain = {key: session.catalog(key)["parameters"][0]["value"] for key in instances}
+        catalogs = {key: session.catalog(key) for key in instances}
+        captures.append(catalogs["device-a"]["projectRevision"])
+        if capture_unavailable:
+            raise OSError("view capture temporarily unavailable")
+        gain = {key: catalog["parameters"][0]["value"] for key, catalog in catalogs.items()}
         return {
             "devices": ByteSequence.capture(json.dumps(gain).encode(), 4096),
             "vst3": ByteSequence.capture(json.dumps({"device-a": gain["device-a"]}).encode(), 4096),
             "title": title,
         }
 
-    sync = ProjectSyncHost("attached-mix", views())
+    sync = session.enable_project_sync(views)
 
     def attach(view, allows_instance):
         return PluginSessionAttachment(sync, session, view, allows_instance, lambda _key, _access, _parameter: True)
@@ -527,21 +533,21 @@ def check_multi_plugin_attachments(instances):
                 and send(attachment, "device-a", source) == {"status": "denied"}
                 and attachment.undo("device-a", confirmed=True) == {"status": "denied"})
 
-    def publish(receipt, expected):
-        previous = sync.project_revision
+    def check_published(receipt, expected):
+        revision = receipt["revision"]
         subscription_id = mixer.snapshot.subscription_id
-        require(receipt["status"] == "applied"
-                and sync.notice(subscription_id, previous) is None
-                and sync.publish_committed(previous, views()) == receipt["revision"],
-                "only committed edits can publish a matching Project Sync revision")
-        updated = sync.read(subscription_id, receipt["revision"])
-        require(sync.notice(subscription_id, previous) == {
-            "subscriptionId": subscription_id, "projectRevision": receipt["revision"],
+        require(receipt["status"] == "applied" and sync.project_revision == revision,
+                "the route returned before publishing the committed revision")
+        updated = sync.read(subscription_id, revision)
+        require(sync.notice(subscription_id, revision - 1) == {
+            "subscriptionId": subscription_id, "projectRevision": revision,
         } and json.loads(updated.view.copy_bytes()) == expected, "attached peer saw the wrong committed gains")
 
     source = proposal(editor, "device-a", 50)
+    require(editor.propose("device-a", source) == {"status": "checked"} and captures == [1],
+            "preview built a committed view")
     applied = send(editor, "device-a", source)
-    publish(applied, {"device-a": 50, "device-b": 100})
+    check_published(applied, {"device-a": 50, "device-b": 100})
     editor_view = sync.read(editor.snapshot.subscription_id, applied["revision"])
     require(json.loads(editor_view.view.copy_bytes()) == {"device-a": 50}
             and send(editor, "device-a", source) == applied, "attached editor lost its scoped view or receipt")
@@ -557,19 +563,34 @@ def check_multi_plugin_attachments(instances):
     require(denied(fresh, source), "disconnect left the reconnect handle active")
     editor.disconnect()
     require(sync.read(narrow.subscription_id, 2) == narrow, "retiring the former handle removed the new scope")
-    require(sync.notice(mixer.snapshot.subscription_id, 2) is None, "a lifecycle change published an edit")
+    require(sync.notice(mixer.snapshot.subscription_id, 2) is None and captures == [1, 2],
+            "a replay, rejected request or lifecycle change published an edit")
 
     other_source = proposal(mixer, "device-b", 25)
+    capture_unavailable = True
     other_receipt = send(mixer, "device-b", other_source)
-    publish(other_receipt, {"device-a": 50, "device-b": 25})
-    publish(mixer.undo("device-b", confirmed=True), {"device-a": 50, "device-b": 100})
+    require(other_receipt == {"status": "applied", "revision": 3, "value": 25, "sync": "pending"}
+            and sync.project_revision == 2 and session.catalog("device-b")["parameters"][0]["value"] == 25,
+            "failed publication hid the live commit or changed the published view")
+    require(send(mixer, "device-b", other_source) == {"status": "sync-pending", "revision": 3}
+            and mixer.undo("device-b", confirmed=True) == {"status": "sync-pending", "revision": 3}
+            and captures == [1, 2, 3],
+            "further edits or retries overwrote the unpublished revision")
+    capture_unavailable = False
+    require(session.flush_project_sync(), "the host could not recover the pending view")
+    recovered = send(mixer, "device-b", other_source)
+    require(recovered == {"status": "applied", "revision": 3, "value": 25},
+            "receipt replay did not recover the already published edit")
+    check_published(recovered, {"device-a": 50, "device-b": 25})
+    check_published(mixer.undo("device-b", confirmed=True), {"device-a": 50, "device-b": 100})
+    require(captures == [1, 2, 3, 3, 4], "publication replay captured an extra view")
     sync.close()
     require(denied(mixer, source) and send(mixer, "device-b", other_source) == {"status": "denied"},
             "closing Project Sync retained a route or historical receipt")
     require(instances["device-a"].applications[-2:] == [25, 50]
             and instances["device-b"].applications[-2:] == [25, 100],
             "attachment lifecycle mutated native state outside Apply or Undo")
-    print("Project Sync replacement, reconnect, disconnect and close revoked multi-device routes; the active peer kept editing.")
+    print("Multi-device Apply and Undo published once; failed capture recovered without a second native write.")
 
 
 def check_reopen(paths, state, expected, wrong_format=None, *, clap=False):

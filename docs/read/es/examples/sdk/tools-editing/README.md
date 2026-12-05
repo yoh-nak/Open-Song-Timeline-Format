@@ -76,6 +76,8 @@ La prueba conecta varios clientes con permisos distintos y una sola revisión de
 
 Cada cliente puede vincularse a una suscripción de Project Sync. Al sustituirla o finalizarla, la conexión anterior pierde acceso a los dispositivos y a sus resultados. El otro cliente conserva su suscripción y puede seguir editando.
 
+Aplicar y Deshacer publican la vista por la misma ruta del host. Si falla la captura de la vista, se informa que la edición nativa quedó aplicada y la publicación está pendiente. El host puede reintentar la publicación sin repetir el cambio del complemento.
+
 <a id="restore-state-in-fresh-instances"></a>
 ### Restaurar el estado en instancias nuevas
 

@@ -76,6 +76,8 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 每个客户端可绑定到一个 Project Sync 订阅。替换或结束订阅会撤销旧连接对设备及已提交结果的访问。另一个客户端保留订阅并可继续编辑。
 
+应用与撤销由同一宿主流程发布同步视图。如果获取视图失败，结果会说明插件已应用编辑，视图发布待处理。宿主可以重试发布，无需重新修改插件。
+
 <a id="restore-state-in-fresh-instances"></a>
 ### 在新实例中恢复状态
 

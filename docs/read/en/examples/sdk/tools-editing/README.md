@@ -75,6 +75,8 @@ The test also connects clients with different permissions to the same project re
 
 Each client can attach to one Project Sync subscription. Replacing or ending that subscription revokes device access and receipt recovery for the old handle. The other client stays subscribed and can continue editing.
 
+Apply and Undo now publish through the same host route. If view capture fails, the result reports the native edit as applied with publication pending. The host can retry publishing without replaying the plug-in change.
+
 <a id="restore-state-in-fresh-instances"></a>
 ### Restore state in fresh instances
 

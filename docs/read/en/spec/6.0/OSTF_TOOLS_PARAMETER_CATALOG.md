@@ -55,6 +55,8 @@ Discovery and receipt recovery are scoped to each local client. A client may req
 
 The trusted host binds device grants to an authorized Project Sync subscription. Replacing or closing the subscription revokes the old handle. A fresh attachment has a separate receipt scope.
 
+A new Apply or Undo publishes its revision once. Replay and rejected requests add no revision. View capture failures leave publication pending until the host retries it.
+
 <a id="block-scoped-automation-proposal-reference"></a>
 
 ## Block-scoped automation proposal reference

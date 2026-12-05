@@ -43,6 +43,8 @@ El listado y la recuperación de resultados se limitan a cada cliente local. El 
 
 El host vincula los permisos de los dispositivos con una suscripción autorizada a Project Sync. Sustituir o cerrar la suscripción revoca la conexión anterior. Una conexión nueva tiene sus propios resultados de edición.
 
+Una nueva aplicación o acción de Deshacer publica su revisión una vez. Los reintentos y las solicitudes rechazadas no publican otra revisión. Si falla la captura, el host reintenta la publicación.
+
 <a id="block-scoped-automation-proposal-reference"></a>
 
 ## Propuesta de automatización por bloque
