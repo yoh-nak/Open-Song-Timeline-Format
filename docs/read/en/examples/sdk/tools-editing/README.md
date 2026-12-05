@@ -109,6 +109,8 @@ flowchart LR
 
 Run `python examples/sdk/tools-editing/check_parameter_mcp_lifecycle.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` to check cancellation and overlapping calls. A cancellation or disconnect the host observes before a native write prevents it. When cancellation arrives after an edit commits, the edit remains and the same connected client can look up the Apply receipt. The adapter does not issue a second reply to a cancelled MCP request. Two overlapping calls with the same proposal bytes and operation ID share the committed result. [MCP cancellation](https://modelcontextprotocol.io/specification/2025-11-25/basic/utilities/cancellation)
 
+A DAW integration can pass `run_on_host(operation, is_cancelled)` to `serve_parameter_mcp`. The runner schedules `operation()` on the DAW's control thread and returns its result after completion. A host confirmation dialog can watch `is_cancelled()` so it can dismiss a cancelled request. The adapter checks cancellation before calling the host's native write and queues session closure on the same host thread. Run `python examples/sdk/tools-editing/check_parameter_mcp_lifecycle.py --scheduled VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` to exercise this contract with a dedicated reference control thread.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

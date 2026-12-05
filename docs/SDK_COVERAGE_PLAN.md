@@ -550,6 +550,8 @@ An optional MCP stdio adapter uses the same input schemas and validation for the
 
 The Windows MCP lifecycle replay checks cancellation and disconnect before a native write, receipt recovery after a committed edit is cancelled, and overlapping same-ID/same-bytes Apply requests. The reference prevents duplicate native writes and duplicate MCP responses. [Cancellation replay](read/en/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
 
+A consuming host can supply a control-thread runner for the MCP reference. Windows fixtures assert that native reads and writes, confirmation and connection closure run on that thread. The same lifecycle cases also pass on the default worker. [Scheduled lifecycle replay](read/en/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 The original reader stays open across a second committed title edit. A fresh SDK connection verifies both receipts with their exact identities and reads the latest OSTFP. It rejects each receipt lookup with the other package's identity.
 
 In the separate WAL Undo case, each reopened host restores its title and note views and saves an OSTFP byte-identical to the earlier checkpoint. The first Save and the saved Undo have separate operation IDs and storage revisions. A conditional write against the earlier storage revision conflicts even when its original OSTFP bytes match the current file.

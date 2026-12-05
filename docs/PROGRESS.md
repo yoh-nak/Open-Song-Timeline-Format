@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## MCPの操作をホスト指定の制御スレッドで実行する
+
+developのc2948f47から、利用側のDAWが `run_on_host(operation, is_cancelled)` を渡して、MCPの操作と接続終了処理を自分の制御スレッドに割り当てられるようにした。専用スレッドの参照試験は、カタログ用の読み取り、ネイティブ状態の取得、書き込み、確認、接続終了が指定スレッドで実行されたことを検証した。WindowsのVST3・CLAPで待機中の要求、書き込み前、確定後、Undoの取り消しと、並行する同じ要求、適用前の切断を照合した。6ケースは従来のMCPワーカー経路でも通過した。次はこの接続と既存のOSTFP・SQLite保存を組み合わせ、MCPからの変更が実際の保存とUndoに反映されることを照合する。独立DAW、ネットワーク、AU、AAXは未検証。正式リリースは保留。 [制御スレッドでの再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## MCPの取り消しと重複要求を照合する
 
 developの0e8a8899から、ホストがネイティブ書き込みの直前にMCPの取り消しと切断を確認するようにした。WindowsのVST3では確認中のApply・Undoの取り消し、CLAPではApply前の切断と確定後の取り消しを照合した。確定後の取り消しを初めて試した際に同じMCP要求への重複応答が見つかり、アダプターが結果を返す直前にも取り消し状態を確認するよう修正した。確定済みの値は変わらず、元の接続で結果を照会できた。同じID・提案バイト列の並行呼び出しは1回の書き込みを共有した。次は実DAWが自分の制御スレッドに処理を渡すための接続点を検証する。独立DAW、ネットワーク、AU、AAXは未検証。正式リリースは保留。 [取り消しと並行要求の再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)

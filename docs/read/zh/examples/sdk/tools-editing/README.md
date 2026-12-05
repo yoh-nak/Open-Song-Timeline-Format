@@ -113,6 +113,8 @@ flowchart LR
 
 运行 `python examples/sdk/tools-editing/check_parameter_mcp_lifecycle.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` 检查取消和重叠调用。宿主在原生写入前观察到取消或断开连接时，会阻止写入。如果取消在编辑提交后到达，则保留已提交的编辑，同一连接中的客户端可以查询 Apply 回执。适配器不会为已取消的 MCP 请求重复发送响应。使用相同操作 ID 和相同提案字节的重叠调用共享同一提交结果。 [MCP 取消](https://modelcontextprotocol.io/specification/2025-11-25/basic/utilities/cancellation)
 
+DAW 集成可向 `serve_parameter_mcp` 提供 `run_on_host(operation, is_cancelled)`。该函数将 `operation()` 调度到 DAW 的控制线程，等待完成并返回结果。宿主确认窗口可以查询 `is_cancelled()`，以便关闭已取消请求的确认窗口。适配器在原生写入前检查取消状态，并将会话关闭也交给同一宿主线程。运行 `python examples/sdk/tools-editing/check_parameter_mcp_lifecycle.py --scheduled VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` 可使用专门的参考控制线程测试此契约。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知

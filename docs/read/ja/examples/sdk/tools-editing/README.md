@@ -113,6 +113,8 @@ flowchart LR
 
 `python examples/sdk/tools-editing/check_parameter_mcp_lifecycle.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` で、取り消しと要求が重なった場合を確認できます。ホストがプラグインへの書き込み前に取り消しや切断を検知すれば、その書き込みは行いません。変更の確定後に取り消しが届いた場合は、確定済みの変更が残り、同じ接続からApplyの結果を照会できます。取り消されたMCP要求への応答を重複して返すことはありません。同じ操作IDと同じ提案バイト列を持つ要求が重なった場合は、両方に同じ確定結果が返ります。 [MCPの取り消し仕様](https://modelcontextprotocol.io/specification/2025-11-25/basic/utilities/cancellation)
 
+DAWへの組み込み時は、`serve_parameter_mcp` に `run_on_host(operation, is_cancelled)` を渡せます。この関数は `operation()` をDAWの制御スレッドへ渡し、処理後に結果を返します。ホストの確認画面は `is_cancelled()` を参照し、取り消された要求の確認を閉じられます。アダプターはネイティブ書き込み前に取り消しを確認し、接続終了時の処理も同じ制御スレッドへ渡します。専用の参照制御スレッドを使った試験は `python examples/sdk/tools-editing/check_parameter_mcp_lifecycle.py --scheduled VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` で実行できます。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する

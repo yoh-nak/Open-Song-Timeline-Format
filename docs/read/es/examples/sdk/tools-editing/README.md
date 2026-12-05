@@ -113,6 +113,8 @@ flowchart LR
 
 Ejecuta `python examples/sdk/tools-editing/check_parameter_mcp_lifecycle.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` para comprobar cancelaciones y llamadas simultáneas. Si el host observa una cancelación o una desconexión antes de la escritura nativa, la impide. Si la cancelación llega después de confirmar el cambio, este se conserva y el mismo cliente conectado puede consultar el recibo de Apply. El adaptador evita una segunda respuesta a la solicitud MCP cancelada. Dos llamadas simultáneas con el mismo ID de operación y los mismos bytes de propuesta comparten el resultado confirmado. [Cancelación en MCP](https://modelcontextprotocol.io/specification/2025-11-25/basic/utilities/cancellation)
 
+Una integración con un DAW puede pasar `run_on_host(operation, is_cancelled)` a `serve_parameter_mcp`. El ejecutor programa `operation()` en el hilo de control del DAW y devuelve el resultado al finalizar. Un diálogo de confirmación del host puede consultar `is_cancelled()` para cerrar una solicitud cancelada. El adaptador comprueba la cancelación antes de la escritura nativa y programa el cierre de la sesión en el mismo hilo. Ejecuta `python examples/sdk/tools-editing/check_parameter_mcp_lifecycle.py --scheduled VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` para probar el contrato con un hilo de control de referencia.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

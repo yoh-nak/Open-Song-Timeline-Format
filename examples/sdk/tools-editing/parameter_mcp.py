@@ -2,8 +2,9 @@
 
 import asyncio
 import json
+from threading import Event
 
-from anyio import from_thread, to_thread
+from anyio import CancelScope, from_thread, to_thread
 from anyio.lowlevel import checkpoint
 from mcp import types
 from mcp.server.lowlevel import Server
@@ -47,8 +48,37 @@ def _tools():
         )
 
 
-async def serve_parameter_mcp(client):
-    """Serve one local MCP session and revoke its host-granted client on exit."""
+class _HostCallCancelled(Exception):
+    pass
+
+
+async def _dispatch_on_host(run_on_host, client, frame):
+    cancelled = Event()
+
+    def check_cancelled():
+        if cancelled.is_set():
+            raise _HostCallCancelled
+
+    def operation():
+        check_cancelled()
+        return dispatch_parameter_frame(client, frame, check_cancelled)
+
+    completion = asyncio.get_running_loop().run_in_executor(None, run_on_host, operation, cancelled.is_set)
+    try:
+        return await asyncio.shield(completion)
+    except asyncio.CancelledError:
+        cancelled.set()
+        # Let the host finish or skip the operation before releasing its place in the queue.
+        with CancelScope(shield=True):
+            try:
+                await asyncio.shield(completion)
+            except _HostCallCancelled:
+                pass
+        raise
+
+
+async def serve_parameter_mcp(client, *, run_on_host=None):
+    """Serve one MCP session. A host runner accepts (operation, is_cancelled) and waits for completion."""
     entries = {tool.name: (method, tool) for method, tool in _tools()}
     server = Server("ostf-tools-parameter-reference")
     gate = asyncio.Lock()
@@ -69,7 +99,10 @@ async def serve_parameter_mcp(client):
         except (ValueError, RecursionError):
             return _call_result({"status": "invalid-request"})
         async with gate:
-            result = await to_thread.run_sync(dispatch_parameter_frame, client, frame, from_thread.check_cancelled)
+            if run_on_host is None:
+                result = await to_thread.run_sync(dispatch_parameter_frame, client, frame, from_thread.check_cancelled)
+            else:
+                result = await _dispatch_on_host(run_on_host, client, frame)
             # The worker finishes a committed edit, but a cancelled MCP call must not send a second response.
             await checkpoint()
         return _call_result(result)
@@ -78,4 +111,8 @@ async def serve_parameter_mcp(client):
         async with stdio_server() as (requests, replies):
             await server.run(requests, replies, server.create_initialization_options())
     finally:
-        client.close()
+        if run_on_host is None:
+            client.close()
+        else:
+            with CancelScope(shield=True):
+                await to_thread.run_sync(run_on_host, client.close, lambda: False)
