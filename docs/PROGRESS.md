@@ -4,7 +4,7 @@
 
 ## AUv3のMCP確定結果を接続権限で制限する
 
-developのdb4f38a1から、対象AUへのアクセス権を取り消した接続と、同じSQLiteから開き直したMCP接続を試験する。Windowsの模擬試験では、権限を取り消した対象の確定結果とカタログは取得できず、別のAUは引き続き照会できた。開き直したホストには新しいプロジェクトIDを割り当て、過去の確定結果、提案、Undoが引き継がれないことを確認した。保存済みOSTFPは同一。macOSでは実ユニットも検証する。 [AUの再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+developの8efaecc0をmacOSのジョブ145811765690で検証した。アクセス権を取り消したAUの確定結果とカタログは取得できず、同じ要求の再送も拒否された。もう片方のAUは引き続き照会できた。別プロセスが新しいプロジェクトIDで同じSQLiteを開くと、過去の確定結果とUndoは引き継がれず、古い提案が拒否された。OSTFPとPCMは同一で、Windowsの模擬試験も通過した。次は試験用AUv3でフレーム位置を指定してレンダーし、Apple標準ミキサーで観測した平滑化と区別して対応範囲を記録する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47564082507/job/145811765690)
 
 ## 外部MCPクライアントからAUv3の確定結果を読み直す
 
