@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 同じ小節に3パートを配置できることを確認する
+
+developの6d3a4271から、Melody・Bass・Rhythmを同じ元Coreと4/4の小節に結び付けるPhraseの設計を4言語で記録した。既存APIから作った3候補を選択クリップに組み合わせた作例では、両SDKがリード4音、ベース3音、ドラム12打をSource Tick 1920から読み取った。入力と2,891バイトの作例はCore Validatorの診断0件。クリップ内の最初のTickは240・480・480で、曲全体での開始位置は一致する。 [3パートの位置と入力](MUSIC_GENERATION_ENGINE.ja.md#first-phrase-generator)
+
+次は、パートごとの候補を同じ元バイトに対して再検証し、すべて有効なときだけ一つのCoreを返すPhrase APIを実装する。独立Portable DSPは別工程で継続する。正式リリースは保留。
+
 ## 選んだドラムキットでオフラインのビートを生成する
 
 developのf84687cbから、TypeScript／JavaScriptとPythonに、選択したドラムキットのSound Slotで1小節を生成・適用するAPIを追加した。例はキック・スネア・ハイハットの12イベントを持ち、両SDKの出力は1,919バイトで完全一致。Core Validatorは診断0件。別Providerによる順序の正規化、同一スロットの二重発音、対象キット外の音、同じキットIDの重複、整数Tickで表せないグリッド、保護範囲、改変候補と古い元スコアを検証した。Windowsの全SDK試験はJavaScript 108件、Python 95件が通過。 [4言語のAPIと実行例](read/ja/sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip)

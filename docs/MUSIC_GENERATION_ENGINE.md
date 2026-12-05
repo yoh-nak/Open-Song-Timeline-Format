@@ -129,6 +129,22 @@ Both SDKs read all 12 manually authored gates, including coincident starts. The 
 
 TypeScript/JavaScript and Python now implement this bounded Rhythm slice. Both built-in providers produce the same 12 Core events and identical Core bytes. Custom providers can choose valid step and slot pairs on the same grid.
 
+<a name="first-phrase-generator"></a>
+
+## First Phrase Generator proposal
+
+A Phrase request chooses the Melody, Bass and Rhythm Clip IDs for one 4/4 bar on three different Tracks. The example uses one authored C triad, a drum kit with three slots and no network connection. All candidates reference the exact same original Core and the same bar.
+
+The apply operation first checks each candidate against the original Core. It then combines only the three `notes` arrays in a new Core artifact, with each Clip’s own starting position. The host can use that complete artifact as one edit. A stale input, duplicated role target, or invalid part prevents the edit as a whole.
+
+| Part | Clip start | First stored start | Events |
+| --- | ---: | ---: | ---: |
+| Melody | 1680 | 240 | 4 |
+| Bass | 1440 | 480 | 3 |
+| Rhythm | 1440 | 480 | 12 |
+
+Both SDKs reopened the assembled witness and read 4 lead notes, 3 bass notes and 12 drum notes from Source Tick 1920. The Core Validator accepted both files. The design reuses the individual rules and adds a shared identity and atomic output. Estimated implementation cost is medium. OSTFP adoption and transport to an external provider are later work. [Phrase Core input](../examples/sdk/phrase-clips.ostf)
+
 ## Roadmap and tests
 
 1. **A–D.** Inventory and propose module, wire and API boundaries. Verify Harmony selectors and preservation against actual package fixtures before advertising support. Small to medium.

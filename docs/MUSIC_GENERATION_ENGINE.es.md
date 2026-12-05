@@ -123,6 +123,22 @@ Ambos SDK leyeron los 12 eventos del ejemplo preparado a mano, incluidos los sim
 
 TypeScript/JavaScript y Python ya implementan este ritmo. Sus proveedores integrados producen los mismos 12 eventos y los mismos bytes. Los proveedores propios pueden elegir posiciones y ranuras de la cuadrícula.
 
+<a name="first-phrase-generator"></a>
+
+## Primera propuesta del generador de frases
+
+Una solicitud de frase elige clips de melodía, bajo y ritmo para el mismo compás de 4/4 en tres pistas distintas. El ejemplo usa una tríada de Do y un kit de tres ranuras. Todos los candidatos se vinculan al mismo Core original y compás.
+
+Primero se verifica cada candidato contra el Core original. Luego se reúnen solo las tres listas `notes` en un Core nuevo respetando el inicio de cada clip. El host puede guardar el resultado como una edición. Una entrada desactualizada, un destino repetido o una parte inválida detienen toda la operación.
+
+| Parte | Inicio del clip | Primer tick guardado | Eventos |
+| --- | ---: | ---: | ---: |
+| Melody | 1680 | 240 | 4 |
+| Bass | 1440 | 480 | 3 |
+| Rhythm | 1440 | 480 | 12 |
+
+Ambos SDK leyeron 4 notas de melodía, 3 de bajo y 12 golpes desde Source Tick 1920. El validador de Core aceptó la entrada y el ejemplo combinado. Se reutilizan las comprobaciones individuales y se añade un resultado atómico. Coste medio. La incorporación a OSTFP y el transporte externo quedan pendientes. [Entrada Core de frase](../examples/sdk/phrase-clips.ostf)
+
 ## Propuesta para la vista general
 
 Bajo Generation, mostrar el motor local y el proveedor externo como entradas al mismo flujo de candidatos. Los acordes adoptados se guardan en Core. Analysis añade observaciones opcionales y Portable DSP actúa durante la preescucha o el renderizado. Etiquetar el motor local como propuesta hasta verificar su ejecución.
