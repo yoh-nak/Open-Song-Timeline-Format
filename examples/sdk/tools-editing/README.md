@@ -122,6 +122,8 @@ The timed AU fixture reopens a 25% gain point at Source Tick 16 and maps it to e
 
 On the Apple Multichannel Mixer, scheduling succeeded and read-back returned 25%. Output started changing at frame 376 and 137 samples in the block differed from the immediate step at frame 375. This mixer therefore has no verified sample-exact step playback in this fixture. [macOS measurement](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559121591/job/145796031956)
 
+Over a 4096-frame render with one scheduled event, the output matched the 25% waveform from frame 1536 to the end at absolute PCM tolerance 0.000001. [Extended macOS measurement](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559359603/job/145796785973)
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

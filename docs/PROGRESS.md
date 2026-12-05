@@ -4,7 +4,7 @@
 
 ## Audio Unitのゲインが落ち着く位置を測る
 
-developの542bfb15から、予約イベントを1回だけ送信し、実際の出力を連続4096サンプル測るようにした。25%の期待波形と絶対誤差100万分の1以内で一致する区間が測定末尾まで512サンプル以上続く場合に、その区間の開始位置を記録する。WindowsのOSTFP読み戻しは通過。macOSの実測はCIで確認する。 [AUの再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+developの558a2b51で、macOSのジョブ145796785973が通過した。予約は1回、測定は連続4096サンプル。サンプル375を指定すると376で出力が変化し、1536から測定末尾まで25%の期待波形と絶対誤差100万分の1以内で一致した。WindowsのOSTFP読み戻しも通過。次は共通操作のカタログと提案検証で、即時ゲイン変更を許可し時刻指定を拒否する境界を確かめる。 [AUの再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) · [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559359603/job/145796785973)
 
 ## OSTFPの曲中ゲインをAudio Unitのサンプル位置へ渡す
 

@@ -129,6 +129,8 @@ La prueba de AU reabre un punto de ganancia del 25 % en el tick de origen 16 y l
 
 El mezclador Multichannel Mixer de Apple aceptó el evento y devolvió un valor del 25 %. El audio empezó a cambiar en la muestra 376 y 137 muestras del bloque difirieron del escalón inmediato en la muestra 375. La prueba deja sin verificar la reproducción del escalón con precisión de muestra. [Medición en macOS](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559121591/job/145796031956)
 
+En un renderizado de 4096 muestras con un solo evento, la salida coincidió con la forma de onda al 25 % desde la muestra 1536 hasta el final con una tolerancia absoluta PCM de 0,000001. [Medición ampliada en macOS](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559359603/job/145796785973)
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

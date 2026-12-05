@@ -9496,5 +9496,11 @@
     "ja": "Apple標準のMultichannel Mixerはイベントを受理し、読み戻しは25%でした。音声はサンプル376から徐々に変化し、サンプル375で切り替わる波形と比べるとブロック内の137サンプルが異なりました。このミキサーでサンプル単位の正確なステップ再生は確認できませんでした。 [macOSの測定結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559121591/job/145796031956)",
     "es": "El mezclador Multichannel Mixer de Apple aceptó el evento y devolvió un valor del 25 %. El audio empezó a cambiar en la muestra 376 y 137 muestras del bloque difirieron del escalón inmediato en la muestra 375. La prueba deja sin verificar la reproducción del escalón con precisión de muestra. [Medición en macOS](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559121591/job/145796031956)",
     "zh": "Apple Multichannel Mixer 接受了事件，参数读回值为 25%。音频从第 376 帧开始逐步变化，块内有 137 个采样帧与第 375 帧立即切换的阶跃不同。此测试未证实该混音器能够按采样帧精确重放阶跃。 [macOS 实测结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559121591/job/145796031956)"
+  },
+  "Over a 4096-frame render with one scheduled event, the output matched the 25% waveform from frame 1536 to the end at absolute PCM tolerance 0.000001. [Extended macOS measurement](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559359603/job/145796785973)": {
+    "en": "Over a 4096-frame render with one scheduled event, the output matched the 25% waveform from frame 1536 to the end at absolute PCM tolerance 0.000001. [Extended macOS measurement](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559359603/job/145796785973)",
+    "ja": "イベントを1回予約し連続4096サンプルを測ると、サンプル1536から測定末尾までPCMは絶対誤差0.000001以内で25%の期待波形と一致しました。 [macOSの追加測定](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559359603/job/145796785973)",
+    "es": "En un renderizado de 4096 muestras con un solo evento, la salida coincidió con la forma de onda al 25 % desde la muestra 1536 hasta el final con una tolerancia absoluta PCM de 0,000001. [Medición ampliada en macOS](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559359603/job/145796785973)",
+    "zh": "仅调度一次事件并连续渲染 4096 帧时，从第 1536 帧至测量结束，PCM 绝对误差在 0.000001 以内，符合 25% 增益的预期波形。 [macOS 扩展测量](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559359603/job/145796785973)"
   }
 }

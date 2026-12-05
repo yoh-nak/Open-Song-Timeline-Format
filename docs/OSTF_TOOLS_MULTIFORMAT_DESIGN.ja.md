@@ -16,6 +16,8 @@
 
 ## 2. 共通仕様とアダプターの境界
 
+AUの時刻指定試験では、OSTFPに保存した25%のゲイン点がサンプル375に対応し、Apple標準ミキサーは予約を受理した。PCMの最初の変化はサンプル376で、25%の期待波形と測定末尾まで連続して一致した区間はサンプル1536からだった。共通カタログの即時書き込みとサンプル単位のステップ再生は、別々に適合を確認する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559359603/job/145796785973)
+
 ```mermaid
 flowchart LR
     Client["DAW UI / 外部アプリ / AI"] -->|"許可された照会・提案"| Core["OSTF Tools 共通契約<br/>カタログ・値・権限・結果"]

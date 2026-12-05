@@ -129,6 +129,8 @@ AU 定时测试重新读取源 Tick 16 处的 25% 增益点，并将其映射到
 
 Apple Multichannel Mixer 接受了事件，参数读回值为 25%。音频从第 376 帧开始逐步变化，块内有 137 个采样帧与第 375 帧立即切换的阶跃不同。此测试未证实该混音器能够按采样帧精确重放阶跃。 [macOS 实测结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559121591/job/145796031956)
 
+仅调度一次事件并连续渲染 4096 帧时，从第 1536 帧至测量结束，PCM 绝对误差在 0.000001 以内，符合 25% 增益的预期波形。 [macOS 扩展测量](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559359603/job/145796785973)
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知
