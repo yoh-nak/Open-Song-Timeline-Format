@@ -254,3 +254,23 @@ Harmony 也支持固定 3/4，使用 Source Tick 0 的拍号计算小节长度�
 ### 试听三个鼓组槽位
 
 在 `preview-generated-phrase.py` 中加入 `--drum-cues`，并用 `--voice-pool 4 4096` 渲染。试听程序分别将 `bd`、`sd`、`hh` 映射到 55、180、1600 Hz 的提示音。Core 保留 Sound Slot ID。在两个 3/4 小节中，六个旋律音符、四个贝斯音符及 18 个鼓点以 257 帧或 4096 帧分块渲染，所得 WAV 完全一致。 [Preview script](../examples/sdk/preview-generated-phrase.py)
+
+<a name="compose-four-bars-offline"></a>
+
+## 离线编配四个小节
+
+3/4 Core 模板的三条轨道各有四个空片段。Harmony 提出四个和弦，应用确认后写入新的 Core，再将各和弦的根音和 Source Tick 交给 Melody、Bass 和 Rhythm。四小节全部通过范围和片段检查后才输出完整 Core。
+
+```mermaid
+flowchart LR
+    Template["Core · 空片段"] --> Harmony["生成并核对和弦"]
+    Harmony --> Phrase["逐个和弦应用乐句"]
+    Phrase --> Core["Core · 编配后的四小节"]
+```
+
+```sh
+node examples/sdk/compose-offline.mjs > composed.ostf
+python examples/sdk/compose-offline.py --seed 4 --ending plagal > seeded.ostf
+```
+
+默认进行是 C–F–G–C。指定 `--seed 4 --ending plagal` 得到 C–Dm–F–C。三条轨道包含 12 个旋律音符、8 个贝斯音符和 36 个鼓点。 [Core 模板](../examples/sdk/composition-four-bars.ostf)

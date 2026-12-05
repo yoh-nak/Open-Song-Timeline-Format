@@ -13,14 +13,14 @@ import unittest
 class PhraseSequenceTests(unittest.TestCase):
     directory = Path(__file__).resolve().parent
     source = directory / "phrase-two-bars.ostf"
-    commands = (
-        [os.environ.get("OSTF_TEST_NODE", "node"), directory / "offline-phrase-sequence.mjs"],
-        [sys.executable, directory / "offline-phrase-sequence.py"],
-    )
-
     def setUp(self):
         self.environment = os.environ.copy()
+        self.commands = self.commands_for("offline-phrase-sequence")
+
+    def commands_for(self, example):
         installed = self.environment.get("OSTF_TEST_INSTALLED_PYTHON")
+        javascript = [self.environment.get("OSTF_TEST_NODE", "node"), self.directory / f"{example}.mjs"]
+        script = self.directory / f"{example}.py"
         if installed:
             self.environment.pop("NODE_OPTIONS", None)
             bootstrap = (
@@ -28,10 +28,10 @@ class PhraseSequenceTests(unittest.TestCase):
                 "sys.argv = [script, *sys.argv[3:]]; sys.path.insert(0, target); "
                 "runpy.run_path(script, run_name='__main__')"
             )
-            self.commands = (
-                self.commands[0],
-                [sys.executable, "-I", "-c", bootstrap, self.commands[1][1], installed],
-            )
+            python = [sys.executable, "-I", "-c", bootstrap, script, installed]
+        else:
+            python = [sys.executable, script]
+        return javascript, python
 
     def test_both_sdks_write_the_same_two_bars(self):
         waltz = self.directory / "phrase-two-bars-waltz.ostf"
@@ -64,6 +64,40 @@ class PhraseSequenceTests(unittest.TestCase):
             original = json.dumps(source).encode()
             path.write_bytes(original)
             for command in self.commands:
+                with self.subTest(executable=command[0]):
+                    result = subprocess.run([*command, path], env=self.environment, capture_output=True, timeout=12)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertEqual(result.stdout, b"")
+                    self.assertIn(b"enabled empty Clip", result.stderr)
+                    self.assertEqual(path.read_bytes(), original)
+
+    def test_both_sdks_arrange_four_generated_chords(self):
+        for arguments, labels, roots in (
+            ([], ["C", "F", "G", "C"], [60, 65, 67, 60]),
+            (["--seed", "4", "--ending", "plagal"], ["C", "Dm", "F", "C"], [60, 62, 65, 60]),
+        ):
+            with self.subTest(arguments=arguments):
+                outputs = [subprocess.check_output([*command, *arguments], env=self.environment, timeout=12)
+                           for command in self.commands_for("compose-offline")]
+                self.assertEqual(*outputs)
+                score = json.loads(outputs[0])
+                self.assertEqual(score["timeline"]["barOrigin"], 1)
+                self.assertEqual([chord["label"] for chord in score["harmony"]["chords"]], labels)
+                self.assertEqual([chord["start"] for chord in score["harmony"]["chords"]], [0, 1440, 2880, 4320])
+                tracks = {track["id"]: track["clips"] for track in score["tracks"]}
+                self.assertEqual([clip["notes"][0]["pitch"] for clip in tracks["lead"]], roots)
+                self.assertEqual([clip["notes"][0]["pitch"] for clip in tracks["bass"]], [root - 24 for root in roots])
+                self.assertEqual([[len(clip["notes"]) for clip in track] for track in tracks.values()],
+                                 [[3] * 4, [2] * 4, [9] * 4])
+
+    def test_failed_last_composed_bar_emits_no_intermediate_score(self):
+        source = json.loads((self.directory / "composition-four-bars.ostf").read_bytes())
+        source["tracks"][2]["clips"][-1]["enabled"] = False
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "disabled.ostf"
+            original = json.dumps(source).encode()
+            path.write_bytes(original)
+            for command in self.commands_for("compose-offline"):
                 with self.subTest(executable=command[0]):
                     result = subprocess.run([*command, path], env=self.environment, capture_output=True, timeout=12)
                     self.assertNotEqual(result.returncode, 0)

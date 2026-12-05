@@ -254,3 +254,23 @@ Pasa `examples/sdk/phrase-two-bars-waltz.ostf` a cualquiera de los ejemplos de s
 ### Escuchar las tres ranuras de batería
 
 Añade `--drum-cues` a `preview-generated-phrase.py` y renderiza con `--voice-pool 4 4096`. La aplicación usa tonos guía de 55 Hz para `bd`, 180 Hz para `sd` y 1600 Hz para `hh`. El Core mantiene los ID de Sound Slot. En los dos compases de 3/4, seis notas de melodía, cuatro de bajo y 18 golpes produjeron el mismo WAV con bloques de 257 y 4096 cuadros. [Preview script](../examples/sdk/preview-generated-phrase.py)
+
+<a name="compose-four-bars-offline"></a>
+
+## Componer cuatro compases sin conexión
+
+La plantilla Core de 3/4 tiene cuatro clips vacíos en cada una de tres pistas. Harmony propone los acordes y la aplicación los valida y escribe en un Core nuevo. Melody, Bass y Rhythm usan la fundamental y el Source Tick de cada acorde. Solo se emite el Core completo cuando los cuatro compases pasan la revisión.
+
+```mermaid
+flowchart LR
+    Template["Core · clips vacíos"] --> Harmony["Generar y revisar acordes"]
+    Harmony --> Phrase["Aplicar una frase a cada acorde"]
+    Phrase --> Core["Core · cuatro compases arreglados"]
+```
+
+```sh
+node examples/sdk/compose-offline.mjs > composed.ostf
+python examples/sdk/compose-offline.py --seed 4 --ending plagal > seeded.ostf
+```
+
+La progresión predeterminada es C–F–G–C. Con `--seed 4 --ending plagal` pasa a C–Dm–F–C. Las tres pistas contienen 12 notas de melodía, 8 de bajo y 36 golpes. [Plantilla Core](../examples/sdk/composition-four-bars.ostf)

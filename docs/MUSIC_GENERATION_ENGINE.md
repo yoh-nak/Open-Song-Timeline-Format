@@ -271,3 +271,24 @@ Pass `examples/sdk/phrase-two-bars-waltz.ostf` to either sequence example to gen
 ### Audition the three drum slots
 
 Add `--drum-cues` to `preview-generated-phrase.py` and render the result with `--voice-pool 4 4096`. The app maps `bd` to 55 Hz, `sd` to 180 Hz and `hh` to 1600 Hz as cue sounds. The input Core still describes the three drum sounds by Sound Slot ID. On the two-bar 3/4 example the native renderer played six lead notes, four bass notes and 18 drum cues, with WAV bytes identical at block sizes 257 and 4096. [Preview script](../examples/sdk/preview-generated-phrase.py)
+
+<a name="compose-four-bars-offline"></a>
+
+## Compose four bars offline
+
+The supplied 3/4 Core template has four empty clips in each of three tracks. Harmony proposes four chords. The app checks and materializes the chords in a new Core, then uses each written root and Source Tick in its Melody, Bass and Rhythm requests. It writes a complete Core only after all four bars pass the clip and range checks.
+
+```mermaid
+flowchart LR
+    Template["Core · empty clips"] --> Harmony["Generate and check chords"]
+    Harmony --> Phrase["Apply one Phrase per chord"]
+    Phrase --> Core["Completed Core · four arranged bars"]
+```
+
+
+```sh
+node examples/sdk/compose-offline.mjs > composed.ostf
+python examples/sdk/compose-offline.py --seed 4 --ending plagal > seeded.ostf
+```
+
+The default progression is C–F–G–C. With `--seed 4 --ending plagal` the result is C–Dm–F–C. The three tracks contain 12 lead notes, 8 bass notes and 36 drum hits. [Core template](../examples/sdk/composition-four-bars.ostf)

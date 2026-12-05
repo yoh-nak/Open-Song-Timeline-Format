@@ -282,3 +282,23 @@ Harmonyは固定3/4にも対応します。Source Tick 0にある拍子から1�
 ### ドラムを含む3パートを試聴する
 
 `preview-generated-phrase.py` に `--drum-cues` を付け、独立レンダラーに `--voice-pool 4 4096` を指定します。試聴アプリは `bd` に55 Hz、`sd` に180 Hz、`hh` に1600 Hzの確認音を割り当てます。Coreでは各打音が引き続きSound Slot IDを参照します。3/4の2小節ではメロディー6音、ベース4音、ドラムの確認音18打を再生し、処理単位257と4096のWAVが全バイト一致しました。 [Preview script](../examples/sdk/preview-generated-phrase.py)
+
+<a name="compose-four-bars-offline"></a>
+
+## コード進行から4小節をオフラインで編曲する
+
+3/4のテンプレートには3トラックに空のクリップが4つずつあります。Harmonyでコードを4つ生成して新しいCoreに反映し、各コードのルートとSource TickをMelody・Bass・Rhythmへ渡します。4小節すべての範囲とクリップを照合してからCoreを書き出します。
+
+```mermaid
+flowchart LR
+    Template["Core · 空のクリップ"] --> Harmony["コードを生成して照合"]
+    Harmony --> Phrase["各コードにPhraseを適用"]
+    Phrase --> Core["Core · 編曲した4小節"]
+```
+
+```sh
+node examples/sdk/compose-offline.mjs > composed.ostf
+python examples/sdk/compose-offline.py --seed 4 --ending plagal > seeded.ostf
+```
+
+既定はC・F・G・Cです。`--seed 4 --ending plagal` ではC・Dm・F・Cになります。保存結果にはメロディー12音、ベース8音、ドラム36打が入ります。 [テンプレートのCore](../examples/sdk/composition-four-bars.ostf)

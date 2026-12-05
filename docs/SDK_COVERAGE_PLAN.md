@@ -80,6 +80,8 @@ The `offline-phrase` offer generates and jointly materializes three Melody, Bass
 
 The `offline-phrase-3-4` offer coordinates the fixed 3/4 recipes in one bar. The standalone example rereads 14 notes across the three parts.
 
+The four-bar application example feeds each generated Harmony Chord into the existing one-bar Phrase operation. Tests using both installed SDKs cover default and seeded composition, byte parity and failure on the last bar. [Offline composition](MUSIC_GENERATION_ENGINE.md#compose-four-bars-offline)
+
 Both SDKs also materialize all three parts in one existing OSTFP release-format project with optional routing-only Production. The archive and embedded Core pins are checked independently. The SDK updates the affected Score and Production bindings and preserves mixer settings and attachments. [Routed Phrase fixture](../examples/sdk/phrase-routing.ostfp)
 
 The two-bar example chains the one-bar API using separate destination Clips. Each new candidate is bound to the previous verified Core. The app emits one complete result after both bars pass. [Two-bar Core example](MUSIC_GENERATION_ENGINE.md#sequence-two-phrase-bars)
