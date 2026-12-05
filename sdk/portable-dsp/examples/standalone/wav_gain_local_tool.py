@@ -73,10 +73,11 @@ def describe_inspection(descriptor):
                 "if": {"properties": {name: {"const": True}}},
                 "then": {"required": ["framesPerWindow"]},
             }
+    widths = "PCM16 or packed PCM24" if "pcm-s24le" in descriptor["audio"].get("encodings", ()) else "PCM16"
     tool = {
         "toolVersion": 1,
         "name": "portable_dsp_wav_inspect",
-        "description": "Measure per-channel linear peak and RMS over a PCM16 WAV in the audio directory.",
+        "description": f"Measure per-channel linear peak and RMS over a {widths} WAV in the audio directory.",
         "audio": descriptor["audio"],
         "inputSchema": schema,
         "resultVersion": descriptor["resultVersion"],
@@ -133,7 +134,7 @@ def describe_comparison(inspection):
         properties[name] = {"type": "string", "description": f"Name of the {label} WAV in the audio directory."}
     return inspection | {
         "name": "portable_dsp_wav_compare_peaks",
-        "description": "Compare aligned window peaks from two PCM16 WAV files in the audio directory.",
+        "description": "Compare aligned window peaks from two WAV files supported by the inspection tool.",
         "inputSchema": schema | {"properties": properties, "required": ["before", "after", "framesPerWindow"]},
         "resultVersion": PEAK_COMPARISON_VERSION,
     }

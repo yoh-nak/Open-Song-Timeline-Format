@@ -6,11 +6,13 @@ import json
 import math
 from pathlib import Path
 import struct
+import subprocess
 import sys
 import tempfile
 import wave
 
 from jsonschema import Draft202012Validator
+from test_wav_gain import write_pcm24
 
 
 async def exchange(process, method, params, request_id=None):
@@ -23,6 +25,43 @@ async def exchange(process, method, params, request_id=None):
         reply = json.loads(await asyncio.wait_for(process.stdout.readline(), timeout=10))
         assert reply["jsonrpc"] == "2.0" and reply["id"] == request_id, reply
         return reply["result"]
+
+
+async def check_pcm24(process, tools, executable, directory):
+    source = directory / "pcm24.wav"
+    source16 = directory / "pcm16-reference.wav"
+    positive = 2**23 - 1
+    write_pcm24(source, 1, (positive,) * 3)
+    with wave.open(str(source16), "wb") as audio:
+        audio.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(struct.pack("<3h", 32767, 32767, 32767))
+    inspection = tools["portable_dsp_wav_inspect"]
+    flags = ("--frames-per-window", "2", "--include-dc-offset", "--include-window-dc-offset")
+    expected = json.loads(subprocess.check_output([executable, "--inspect", source, *flags]))
+    try:
+        reply = await exchange(process, "tools/call", {
+            "name": inspection["name"], "arguments": {
+                "source": source.name, "includeDcOffset": True, "framesPerWindow": 2, "includeWindowDcOffset": True,
+            },
+        }, 501)
+        assert "PCM24" in inspection["description"] and not reply.get("isError")
+        report = reply["structuredContent"]
+        Draft202012Validator(inspection["outputSchema"]).validate(report)
+        assert report == expected and report["sampleBits"] == 24
+        assert report["levels"][0]["dcOffsetLinear"] == positive / 2**23
+        compare = tools["portable_dsp_wav_compare_peaks"]
+        mixed = await exchange(process, "tools/call", {
+            "name": compare["name"], "arguments": {
+                "before": source16.name, "after": source.name, "framesPerWindow": 2, "includeWindowDcOffset": True,
+            },
+        }, 502)
+        assert not mixed.get("isError"), mixed
+        result = mixed["structuredContent"]
+        Draft202012Validator(compare["outputSchema"]).validate(result)
+        assert [window["dcOffsetDeltaLinear"] for window in result["windows"]] == [[1 / 32768 - 1 / 2**23]] * 2
+    finally:
+        source.unlink()
+        source16.unlink()
 
 
 async def check_protocol(executable, directory):
@@ -70,6 +109,7 @@ async def check_protocol(executable, directory):
         gain_schema = Draft202012Validator(gain_tool["outputSchema"])
         inspect_schema.check_schema(inspect_schema.schema)
         gain_schema.check_schema(gain_schema.schema)
+        await check_pcm24(process, tools, executable, directory)
         source = directory / "入力.wav"
         original_source = source.read_bytes()
         measured = await exchange(process, "tools/call", {

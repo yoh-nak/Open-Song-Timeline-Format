@@ -1253,7 +1253,13 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 ### Measure peak and RMS in a WAV file
 
-Run the inspection command on a mono or stereo PCM16 WAV. It reports the sample rate, frame count and levels in file channel order. Peak is the greatest absolute sample amplitude. RMS is the root mean square over all frames. Both are linear amplitudes with PCM samples divided by 32768. For a file with zero frames, both values are zero for each channel.
+The inspector accepts mono or stereo integer PCM in RIFF WAVE format. It reports sample rate, frame count, peak and RMS in file channel order. Samples are scaled by 32,768 for PCM16 and 8,388,608 for packed PCM24. Empty files report zero peak and RMS.
+
+For packed PCM24, `--inspect` and `portable_dsp_wav_inspect` return `sampleBits: 24`. For example, the sample −8,388,608 has linear magnitude 1 and +8,388,607 has magnitude 1 − 2⁻²³. Range and window measurements use the same normalization. Aligned comparisons can mix PCM16 and PCM24. PCM16 endpoint counts and operations that write WAV files require PCM16.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
+```
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect input.wav

@@ -59,6 +59,7 @@ def read_preview(report):
     if (not isinstance(report, dict) or report.get("operation") != "inspect"
             or integer_field(report, "resultVersion", 1) != 1):
         raise ValueError("Expected a version 1 Portable DSP WAV inspection result.")
+    sample_bits(report)
     channels = integer_field(report, "channels", 1)
     if channels not in (1, 2):
         raise ValueError("Expected mono or stereo peak windows.")
@@ -78,6 +79,13 @@ def read_aligned_previews(report, comparison):
     if timeline != processed_timeline:
         raise ValueError("Comparison requires matching sample rates, channels, frame ranges and window sizes.")
     return timeline, original, processed
+
+
+def sample_bits(report):
+    bits = report.get("sampleBits", 16)
+    if type(bits) is not int or bits not in (16, 24):
+        raise ValueError("Expected a PCM16 or packed PCM24 inspection.")
+    return bits
 
 
 def read_rms(report, channels):
@@ -200,6 +208,8 @@ def compare_peaks(report, comparison, *, include_rms=False, include_window_rms=F
                   include_window_peak_frames=False, include_stereo_window_similarity=False,
                   include_mid_side_window_rms=False, include_mid_side_window_peaks=False):
     timeline, original, processed = read_aligned_previews(report, comparison)
+    before_dc_max = 1 - 1 / (2 ** (sample_bits(report) - 1))
+    after_dc_max = 1 - 1 / (2 ** (sample_bits(comparison) - 1))
     windows = []
     for before_window, after_window in zip(original, processed):
         before = before_window["peakLinear"]
@@ -220,8 +230,8 @@ def compare_peaks(report, comparison, *, include_rms=False, include_window_rms=F
                 crest_factors(after_window.get("crestFactorLinear"), after, timeline.channels),
             ))
         if include_window_dc_offset:
-            before_dc = window_levels(before_window, timeline.channels, "dcOffsetLinear", -1, 32767 / 32768)
-            after_dc = window_levels(after_window, timeline.channels, "dcOffsetLinear", -1, 32767 / 32768)
+            before_dc = window_levels(before_window, timeline.channels, "dcOffsetLinear", -1, before_dc_max)
+            after_dc = window_levels(after_window, timeline.channels, "dcOffsetLinear", -1, after_dc_max)
             window.update({
                 "beforeDcOffsetLinear": before_dc,
                 "afterDcOffsetLinear": after_dc,
@@ -339,9 +349,10 @@ def draw_preview(report, *, comparison=None):
         "xmlns": "http://www.w3.org/2000/svg", "viewBox": f"0 0 594 {height}",
         "width": "594", "height": str(height), "role": "img", "aria-labelledby": "title",
     })
-    svg_element(svg, "title", id="title").text = (
-        "PCM16 WAV peak envelope" if comparison is None else "PCM16 WAV peak comparison"
-    )
+    before_bits = sample_bits(report)
+    encoding = f"PCM{before_bits}" if comparison is None or before_bits == sample_bits(comparison) else "PCM16 / PCM24"
+    plot_type = "envelope" if comparison is None else "comparison"
+    svg_element(svg, "title", id="title").text = f"{encoding} WAV peak {plot_type}"
     svg_element(svg, "rect", width=594, height=height, rx=12, fill="#f8fafc")
     labels = svg_element(svg, "g", fill="#183449", font_family="sans-serif", font_size=12)
     svg_element(labels, "text", x=PLOT_X, y=25, font_size=14).text = (

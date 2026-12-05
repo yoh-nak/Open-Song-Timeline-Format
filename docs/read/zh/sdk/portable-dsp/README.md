@@ -1287,7 +1287,13 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 <a id="measure-peak-and-rms-in-a-wav-file"></a>
 ### 测量 WAV 的峰值和均方根
 
-对单声道或立体声 PCM16 WAV 运行分析命令。结果包含采样率、帧数和按文件声道顺序排列的测量值。峰值是采样绝对振幅的最大值，RMS 是所有帧的均方根。两者均以 PCM 采样值除以 32768 得到的线性振幅表示。文件包含零帧时，每个声道的两个值均为零。
+分析工具接受单声道或立体声 RIFF WAVE 整数 PCM。结果按文件中的声道顺序提供采样率、帧数、峰值和 RMS。PCM16 样本除以 32,768，三字节 PCM24 样本除以 8,388,608。空文件的峰值和 RMS 均为零。
+
+读取三字节 PCM24 时，`--inspect` 和 `portable_dsp_wav_inspect` 的结果包含 `sampleBits: 24`。−8,388,608 的线性绝对幅度为 1，+8,388,607 的幅度为 1 − 2⁻²³。区间和窗口采用相同的尺度。对齐比较可同时使用 PCM16 和 PCM24。PCM16 端点计数和 WAV 写入操作要求 PCM16 输入。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
+```
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect input.wav

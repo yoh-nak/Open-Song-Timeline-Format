@@ -1287,7 +1287,13 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 <a id="measure-peak-and-rms-in-a-wav-file"></a>
 ### Medir el pico y el RMS de un WAV
 
-Ejecuta el análisis sobre un WAV PCM16 mono o estéreo. Devuelve la frecuencia de muestreo, el número de fotogramas y los niveles en el orden de los canales del archivo. El pico es la mayor amplitud absoluta de las muestras. El RMS es la raíz cuadrática media de todos los fotogramas. Ambos se expresan en amplitud lineal, dividiendo las muestras PCM por 32768. Si el archivo tiene cero fotogramas, ambos valores son cero para cada canal.
+El análisis acepta RIFF WAVE mono o estéreo con PCM entero. Devuelve la frecuencia de muestreo, el número de tramas, el pico y el RMS en el orden de los canales. Las muestras se dividen entre 32 768 para PCM16 y entre 8 388 608 para PCM24 empaquetado. En un archivo vacío, el pico y el RMS son cero.
+
+Con PCM24 empaquetado, `--inspect` y `portable_dsp_wav_inspect` devuelven `sampleBits: 24`. La magnitud lineal de −8 388 608 es 1 y la de +8 388 607 es 1 − 2⁻²³. Los intervalos y ventanas usan la misma escala. Las comparaciones alineadas admiten PCM16 y PCM24 juntos. El recuento de extremos PCM16 y la escritura de WAV requieren una entrada PCM16.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
+```
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect input.wav

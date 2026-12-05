@@ -28,9 +28,10 @@ def object_schema(properties):
     return {"type": "object", "properties": properties, "required": list(properties), "additionalProperties": False}
 
 
-def output_schema(method, version, channels, max_windows=None, *, input_properties=()):
+def output_schema(method, version, channels, max_windows=None, *, input_properties=(), encodings=()):
     operation = {"render": "gain", "compare": "comparePeaks"}.get(method, method)
-    dc_offset = {"type": "number", "minimum": -1, "maximum": 32767 / 32768}
+    pcm24 = "pcm-s24le" in encodings
+    dc_offset = {"type": "number", "minimum": -1, "maximum": 1 - 1 / (2 ** (23 if pcm24 else 15))}
     result = {
         "operation": {"const": operation},
         "resultVersion": {"const": version},
@@ -164,6 +165,8 @@ def output_schema(method, version, channels, max_windows=None, *, input_properti
         }
         schema = object_schema(result)
         similarity = {"type": ["number", "null"], "minimum": -1, "maximum": 1}
+        if pcm24:
+            schema["properties"]["sampleBits"] = {"const": 24}
         if "includeStereoSimilarity" in input_properties:
             schema["properties"]["stereoSimilarity"] = similarity
         for option, field in (("includeMidSideRms", "midSideRms"), ("includeMidSidePeak", "midSidePeak")):
@@ -306,6 +309,7 @@ async def serve(executable, directory):
             outputSchema=output_schema(
                 method, description["resultVersion"], output_audio["channels"], description.get("maxWindows"),
                 input_properties=input_schema["properties"],
+                encodings=output_audio.get("encodings", ()),
             ),
             annotations=types.ToolAnnotations(
                 readOnlyHint=read_only, destructiveHint=False, idempotentHint=read_only, openWorldHint=False,

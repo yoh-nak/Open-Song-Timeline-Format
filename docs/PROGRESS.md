@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立WAVツールで24ビットPCMを解析する
+
+developの914d31dbから、モノラル・ステレオの3バイト整数PCMをCLI、ローカルJSON、MCPで解析できる。ピーク、RMS、DCオフセット、クレストファクター、ステレオとMid/Sideの各測定はフルスケールを8,388,608として報告する。Windowsで奇数バイトのモノラルデータ、4,096フレームをまたぐ読み取り、左右1刻みの差、PCM16とのDCオフセット比較、PCM24への出力操作の拒否を検証した。PCM16の既存試験も通過。次はWAV区間の抜き出しでPCM24のバイト列を保持するため、出力ヘッダーと奇数バイトのパディングをレビューする。正式リリースは保留。 [解析の手順](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)
+
 ## 通知待ちでも適用済みの結果を再取得する
 
 developの9fc65854から、Project Syncの更新通知が保留中でも、認可済みクライアントは同一要求の確定結果を `sync: pending` 付きで再取得できる。WindowsのVST3・CLAP参照試験で、二重書き込みなし、同じIDで内容が異なる再送の拒否、旧接続からの再取得拒否、新規編集・Undoの保留、通知回復後の結果を照合した。OSTFP、SQLite、Project Syncの回帰も通過。次は独立Portable DSPのWAV解析でPCM24の読み取りと正規化を確認する。外部トランスポートは未検証。正式リリースは保留。 [再現手順](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)

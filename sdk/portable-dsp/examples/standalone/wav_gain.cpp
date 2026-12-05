@@ -19,6 +19,7 @@
 #include <optional>
 #include <sstream>
 #include <string_view>
+#include <type_traits>
 #include <vector>
 
 namespace {
@@ -51,6 +52,11 @@ std::int32_t read_pcm16(const Byte* bytes) {
     return encoded < 32768 ? encoded : encoded - 65536;
 }
 
+std::int32_t read_pcm24(const Byte* bytes) {
+    const auto encoded = static_cast<std::int32_t>(read_le(bytes, 3));
+    return encoded < 8388608 ? encoded : encoded - 16777216;
+}
+
 void write_le(Byte* bytes, unsigned count, std::uint32_t value) {
     for (unsigned i = 0; i < count; ++i) bytes[i] = static_cast<Byte>(value >> (8 * i));
 }
@@ -66,6 +72,7 @@ bool is_tag(const Byte* bytes, const char* tag) {
 struct Wave {
     std::uint32_t channels{}, rate{}, data_size{};
     std::uint64_t data_offset{};
+    std::uint32_t sample_bytes{2};
 };
 
 constexpr auto operation = "gain";
@@ -105,7 +112,7 @@ void describe() {
 void describe_inspection() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << inspection_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << ',' << audio_format
+              << R"(,"audio":{"container":"riff-wave","encoding":"pcm-s16le","encodings":["pcm-s16le","pcm-s24le"],"channels":[1,2]})"
               << ",\"parameters\":{" << frame_range_parameters
               << R"(,"framesPerWindow":{"type":"integer","unit":"frames","minimum":1,"maximum":4294967295})"
               << R"(,"includeDcOffset":{"type":"boolean","default":false})"
@@ -215,7 +222,7 @@ void describe_trim() {
               << '\n';
 }
 
-Wave inspect_wave(std::ifstream& input) {
+Wave inspect_wave(std::ifstream& input, bool allow_pcm24 = false) {
     std::array<Byte, 16> bytes{};
     const auto file_size = input.tellg();
     input.seekg(0);
@@ -239,11 +246,14 @@ Wave inspect_wave(std::ifstream& input) {
             read_exact(input, bytes.data(), 16);
             wave.channels = read_le(bytes.data() + 2, 2);
             wave.rate = read_le(bytes.data() + 4, 4);
-            const auto align = 2 * wave.channels;
+            const auto bits = read_le(bytes.data() + 14, 2);
             if (read_le(bytes.data(), 2) != 1 || (wave.channels != 1 && wave.channels != 2) ||
-                read_le(bytes.data() + 14, 2) != 16) {
-                throw WaveError{"unsupported_wave", "Expected mono or stereo 16-bit integer PCM."};
+                (bits != 16 && !(allow_pcm24 && bits == 24))) {
+                throw WaveError{"unsupported_wave", allow_pcm24 ? "Expected mono or stereo 16-bit or packed 24-bit integer PCM."
+                                                                  : "Expected mono or stereo 16-bit integer PCM."};
             }
+            wave.sample_bytes = bits / 8;
+            const auto align = wave.sample_bytes * wave.channels;
             if (read_le(bytes.data() + 12, 2) != align || wave.rate == 0 ||
                 std::uint64_t{wave.rate} * align != read_le(bytes.data() + 8, 4)) {
                 throw WaveError{"invalid_wave", "Invalid WAVE frame alignment or sample rate."};
@@ -254,7 +264,7 @@ Wave inspect_wave(std::ifstream& input) {
             wave.data_size = size;
         }
     }
-    if (!wave.rate || !wave.data_offset || wave.data_size % (2 * wave.channels)) {
+    if (!wave.rate || !wave.data_offset || wave.data_size % (wave.sample_bytes * wave.channels)) {
         throw WaveError{"invalid_wave", "Expected a format chunk and complete PCM frames."};
     }
     input.seekg(wave.data_offset);
@@ -272,7 +282,7 @@ struct FrameRange {
 };
 
 void seek_frame_range(std::ifstream& input, const Wave& wave, FrameRange range) {
-    const auto frame_size = 2 * wave.channels;
+    const auto frame_size = wave.sample_bytes * wave.channels;
     const auto source_frames = wave.data_size / frame_size;
     if (range.start > source_frames || range.count > source_frames - range.start) {
         throw WaveError{"invalid_frame_range", "Frame range exceeds the WAVE data."};
@@ -295,8 +305,8 @@ std::uint32_t parse_frame(std::basic_string_view<Char> text, const char* error_c
     return value;
 }
 
-double mean_linear(std::int64_t sum, std::uint32_t frames) {
-    return frames ? static_cast<double>(sum) / (32768.0 * frames) : 0;
+double mean_linear(std::int64_t sum, std::uint32_t frames, double full_scale = 32768.0) {
+    return frames ? static_cast<double>(sum) / (full_scale * frames) : 0;
 }
 
 template <typename Char>
@@ -328,8 +338,16 @@ struct InspectionFlags {
     bool window_peak_frames{};
 };
 
+template <bool Pcm24>
 void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRange> requested,
                   std::optional<std::uint32_t> frames_per_window, InspectionFlags flags) {
+    // A full-length PCM24 RIFF can exceed the 64-bit PCM16 energy accumulators.
+    using Energy = std::conditional_t<Pcm24, long double, std::uint64_t>;
+    using SignedEnergy = std::conditional_t<Pcm24, long double, std::int64_t>;
+    constexpr auto sample_bytes = Pcm24 ? 3 : 2;
+    constexpr auto read_sample = Pcm24 ? read_pcm24 : read_pcm16;
+    constexpr double full_scale = Pcm24 ? 8388608.0 : 32768.0;
+    constexpr auto mid_side_scale = 2 * full_scale;
     struct Pcm16Limits {
         std::uint32_t negative_samples{};
         std::uint32_t positive_samples{};
@@ -341,19 +359,21 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
     };
     struct Level {
         std::int32_t peak{};
-        std::uint64_t squares{};
+        Energy squares{};
         std::int64_t sum{};
         Pcm16Limits limits;
     };
     std::array<Level, 2> levels{};
     const bool stereo = wave.channels == 2;
-    const bool accumulate_dot = stereo && (flags.stereo_similarity || flags.mid_side_rms);
+    const bool accumulate_dot = stereo && flags.stereo_similarity;
+    const bool measure_mid_side_rms = stereo && flags.mid_side_rms;
     const bool measure_mid_side_peak = stereo && (flags.mid_side_peak || flags.mid_side_peak_frames);
     const bool measure_window_peaks = stereo && flags.mid_side_window_peaks;
     const bool measure_window_rms = stereo && flags.mid_side_window_rms;
     const bool measure_window_similarity = stereo && flags.stereo_window_similarity;
     const bool collect_window_squares = flags.window_rms || flags.window_crest_factor;
-    std::int64_t stereo_dot{};
+    SignedEnergy stereo_dot{};
+    std::array<Energy, 2> mid_side_energy{};
     struct Peak {
         std::int32_t magnitude{};
         std::uint32_t frame{};
@@ -368,22 +388,22 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
     };
     Peak mid_peak;
     Peak side_peak;
-    std::array<Byte, 4096 * 4> bytes{};
-    const auto frame_size = 2 * wave.channels;
+    std::array<Byte, 4096 * sample_bytes * 2> bytes{};
+    const auto frame_size = sample_bytes * wave.channels;
     const auto source_frames = wave.data_size / frame_size;
     const auto range = requested.value_or(FrameRange{0, source_frames});
     if (requested) seek_frame_range(input, wave, range);
     std::vector<std::array<std::int32_t, 2>> peaks;
     std::vector<std::array<std::int32_t, 2>> mid_side_window_peaks;
-    std::vector<std::array<std::int64_t, 2>> mid_side_window_energy;
+    std::vector<std::array<Energy, 2>> mid_side_window_energy;
     struct StereoEnergy {
-        std::uint64_t left{};
-        std::uint64_t right{};
-        std::int64_t dot{};
+        Energy left{};
+        Energy right{};
+        SignedEnergy dot{};
     };
     std::vector<StereoEnergy> stereo_window_energy;
     std::vector<std::array<std::int64_t, 2>> window_sums;
-    std::vector<std::array<std::uint64_t, 2>> window_squares;
+    std::vector<std::array<Energy, 2>> window_squares;
     std::vector<std::array<Pcm16Limits, 2>> window_limits;
     std::vector<std::array<std::uint32_t, 2>> window_peak_frames;
     if ((flags.mid_side_window_peaks || flags.mid_side_window_rms || flags.stereo_window_similarity
@@ -412,14 +432,18 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
         const auto size = std::min(remaining, bytes.size());
         read_exact(input, bytes.data(), size);
         for (std::size_t offset = 0; offset < size; offset += frame_size, ++position) {
-            if (accumulate_dot || measure_mid_side_peak || measure_window_peaks || measure_window_rms
+            if (accumulate_dot || measure_mid_side_rms || measure_mid_side_peak || measure_window_peaks || measure_window_rms
                 || measure_window_similarity) {
-                const auto left = read_pcm16(bytes.data() + offset);
-                const auto right = read_pcm16(bytes.data() + offset + 2);
+                const auto left = read_sample(bytes.data() + offset);
+                const auto right = read_sample(bytes.data() + offset + sample_bytes);
                 const auto mid = left + right;
                 const auto side = left - right;
-                // Like the energy sums, the signed dot product fits in 64 bits.
                 if (accumulate_dot) stereo_dot += std::int64_t{left} * right;
+                if (flags.mid_side_rms) {
+                    // Accumulate the difference directly to retain very small Side signals.
+                    mid_side_energy[0] += std::int64_t{mid} * mid;
+                    mid_side_energy[1] += std::int64_t{side} * side;
+                }
                 if (measure_mid_side_peak) {
                     mid_peak.observe(mid, range.start + position);
                     side_peak.observe(side, range.start + position);
@@ -443,7 +467,7 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
                 }
             }
             for (std::size_t channel = 0; channel < wave.channels; ++channel) {
-                const auto sample = read_pcm16(bytes.data() + offset + channel * 2);
+                const auto sample = read_sample(bytes.data() + offset + channel * sample_bytes);
                 const auto magnitude = std::abs(sample);
                 const auto squared = static_cast<std::uint64_t>(magnitude) * magnitude;
                 auto& level = levels[channel];
@@ -459,7 +483,6 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
                     if (collect_window_squares) window_squares[index][channel] += squared;
                     if (flags.window_pcm16_limits) window_limits[index][channel].observe(sample);
                 }
-                // A RIFF PCM16 stream has fewer than 2^31 frames. The sum fits in 64 bits.
                 level.squares += squared;
                 if (flags.dc_offset) level.sum += sample;
                 if (flags.pcm16_limits) level.limits.observe(sample);
@@ -472,18 +495,18 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
               << "{\"operation\":\"" << inspection_operation << "\",\"resultVersion\":" << result_version
               << ",\"sampleRateHz\":" << wave.rate << ",\"channels\":" << wave.channels
               << ",\"frames\":" << range.count;
+    if constexpr (Pcm24) std::cout << ",\"sampleBits\":24";
     if (requested) std::cout << ",\"startFrame\":" << range.start << ",\"sourceFrames\":" << source_frames;
-    const auto rms_linear = [](std::uint64_t squares, std::uint32_t count) {
-        return count ? std::sqrt(static_cast<double>(squares) / count) / 32768.0 : 0.0;
+    const auto rms_linear = [](Energy squares, std::uint32_t count) {
+        return count ? std::sqrt(static_cast<double>(squares) / count) / full_scale : 0.0;
     };
-    const auto print_crest_factor = [](std::int32_t peak, std::uint64_t squares, std::uint32_t count) {
+    const auto print_crest_factor = [](std::int32_t peak, Energy squares, std::uint32_t count) {
         if (squares == 0) {
             std::cout << "null";
             return;
         }
-        // PCM16 peak squared times the RIFF frame count fits in 64 bits.
-        const auto peak_energy = static_cast<std::uint64_t>(peak) * peak * count;
-        std::cout << std::sqrt(static_cast<double>(peak_energy) / static_cast<double>(squares));
+        const auto peak_energy = static_cast<Energy>(std::int64_t{peak} * peak) * count;
+        std::cout << std::max(1.0, std::sqrt(static_cast<double>(peak_energy) / static_cast<double>(squares)));
     };
     const auto print_limits = [](const Pcm16Limits& limits) {
         std::cout << "{\"negativeSamples\":" << limits.negative_samples
@@ -494,13 +517,13 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
         const auto& level = levels[channel];
         const auto rms = rms_linear(level.squares, range.count);
         if (channel) std::cout << ',';
-        std::cout << "{\"peakLinear\":" << level.peak / 32768.0 << ",\"rmsLinear\":" << rms;
+        std::cout << "{\"peakLinear\":" << level.peak / full_scale << ",\"rmsLinear\":" << rms;
         if (flags.crest_factor) {
             std::cout << ",\"crestFactorLinear\":";
             print_crest_factor(level.peak, level.squares, range.count);
         }
         if (flags.dc_offset) {
-            std::cout << ",\"dcOffsetLinear\":" << mean_linear(level.sum, range.count);
+            std::cout << ",\"dcOffsetLinear\":" << mean_linear(level.sum, range.count, full_scale);
         }
         if (flags.pcm16_limits) {
             std::cout << ",\"pcm16Limits\":";
@@ -522,17 +545,14 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
         std::cout << ",\"stereoSimilarity\":";
         print_similarity({levels[0].squares, levels[1].squares, stereo_dot});
     }
-    const auto mid_side_rms = [](std::int64_t squares, std::uint32_t count) {
-        return count ? std::sqrt(static_cast<double>(squares) / count) / 65536.0 : 0.0;
+    const auto mid_side_rms = [](Energy squares, std::uint32_t count) {
+        return count ? std::sqrt(static_cast<double>(squares) / count) / mid_side_scale : 0.0;
     };
     if (flags.mid_side_rms) {
         std::cout << ",\"midSideRms\":";
         if (stereo) {
-            // Expand (left ± right)^2 in integers so nearly cancelling samples retain their exact energy.
-            // A stereo RIFF PCM16 stream contains fewer than 2^30 frames; each squared sum fits within 2^32.
-            const auto energy = static_cast<std::int64_t>(levels[0].squares + levels[1].squares);
-            std::cout << "{\"midLinear\":" << mid_side_rms(energy + 2 * stereo_dot, range.count)
-                      << ",\"sideLinear\":" << mid_side_rms(energy - 2 * stereo_dot, range.count) << '}';
+            std::cout << "{\"midLinear\":" << mid_side_rms(mid_side_energy[0], range.count)
+                      << ",\"sideLinear\":" << mid_side_rms(mid_side_energy[1], range.count) << '}';
         } else {
             std::cout << "null";
         }
@@ -540,8 +560,8 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
     if (flags.mid_side_peak) {
         std::cout << ",\"midSidePeak\":";
         if (stereo) {
-            std::cout << "{\"midLinear\":" << mid_peak.magnitude / 65536.0
-                      << ",\"sideLinear\":" << side_peak.magnitude / 65536.0 << '}';
+            std::cout << "{\"midLinear\":" << mid_peak.magnitude / mid_side_scale
+                      << ",\"sideLinear\":" << side_peak.magnitude / mid_side_scale << '}';
         } else {
             std::cout << "null";
         }
@@ -572,15 +592,15 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
             std::cout << "{\"startFrame\":" << range.start + first << ",\"frames\":" << count << ",\"peakLinear\":[";
             for (std::size_t channel = 0; channel < wave.channels; ++channel) {
                 if (channel) std::cout << ',';
-                std::cout << window[channel] / 32768.0;
+                std::cout << window[channel] / full_scale;
             }
             std::cout << ']';
             if (flags.mid_side_window_peaks) {
                 std::cout << ",\"midSidePeak\":";
                 if (measure_window_peaks) {
                     const auto& mid_side = mid_side_window_peaks[index];
-                    std::cout << "{\"midLinear\":" << mid_side[0] / 65536.0
-                              << ",\"sideLinear\":" << mid_side[1] / 65536.0 << '}';
+                    std::cout << "{\"midLinear\":" << mid_side[0] / mid_side_scale
+                              << ",\"sideLinear\":" << mid_side[1] / mid_side_scale << '}';
                 } else {
                     std::cout << "null";
                 }
@@ -603,7 +623,7 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
                 std::cout << ",\"dcOffsetLinear\":[";
                 for (std::size_t channel = 0; channel < wave.channels; ++channel) {
                     if (channel) std::cout << ',';
-                    std::cout << mean_linear(window_sums[index][channel], count);
+                    std::cout << mean_linear(window_sums[index][channel], count, full_scale);
                 }
                 std::cout << ']';
             }
@@ -1457,7 +1477,15 @@ int main(int argc, char** argv) {
                 frames_per_window = parse_frame(std::basic_string_view<Char>(argv[end - 1]), "invalid_window_size");
             }
             auto input = open_wave(argv[2]);
-            print_levels(input, inspect_wave(input), requested, frames_per_window, inspection_flags);
+            const auto wave = inspect_wave(input, true);
+            if (wave.sample_bytes == 3) {
+                if (inspection_flags.pcm16_limits || inspection_flags.window_pcm16_limits) {
+                    throw WaveError{"unsupported_wave", "PCM16 limit counts require 16-bit PCM."};
+                }
+                print_levels<true>(input, wave, requested, frames_per_window, inspection_flags);
+            } else {
+                print_levels<false>(input, wave, requested, frames_per_window, inspection_flags);
+            }
             return 0;
         }
         std::basic_istringstream<Char> parameter(argv[3]);

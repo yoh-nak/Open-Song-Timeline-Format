@@ -1287,7 +1287,13 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 <a id="measure-peak-and-rms-in-a-wav-file"></a>
 ### WAVのピークとRMSを測る
 
-モノラルまたはステレオのPCM16 WAVを指定します。サンプルレート、フレーム数、ファイル内のチャンネル順に並んだ測定値が返ります。ピークはサンプル振幅の絶対値の最大値で、RMSは全フレームの二乗平均平方根です。いずれもPCMサンプルを32768で割った線形振幅を使います。0フレームのファイルでは、両方とも全チャンネルで0を返します。
+RIFF WAVのモノラルまたはステレオの整数PCMを解析し、サンプルレート、フレーム数、チャンネル順のピークとRMSを返します。線形振幅はPCM16なら32,768、3バイトで格納されたPCM24なら8,388,608でサンプルを割った値です。空のファイルではピークとRMSは0です。
+
+PCM24では `--inspect` と `portable_dsp_wav_inspect` の結果に `sampleBits: 24` が入ります。たとえば −8,388,608 の絶対振幅は1、+8,388,607 は 1 − 2⁻²³ です。範囲指定と区間ごとの測定でも同じ尺度を使います。サンプルレートや区間がそろっていれば、PCM16とPCM24を比較できます。PCM16の端点カウントとWAVの書き出し操作はPCM16入力が必要です。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
+```
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect input.wav

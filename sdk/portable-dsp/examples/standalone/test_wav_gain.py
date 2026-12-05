@@ -17,6 +17,65 @@ def chunk(tag, payload):
     return tag + struct.pack("<I", len(payload)) + payload + bytes(len(payload) % 2)
 
 
+def write_pcm24(path, channels, samples):
+    align = channels * 3
+    fmt = struct.pack("<HHIIHH", 1, channels, 48000, 48000 * align, align, 24)
+    pcm = b"".join(sample.to_bytes(3, "little", signed=True) for sample in samples)
+    path.write_bytes(chunk(b"RIFF", b"WAVE" + chunk(b"fmt ", fmt) + chunk(b"data", pcm)))
+
+
+def check_pcm24_inspection(tool, root):
+    source = root / "mono24.wav"
+    full = 2**23
+    write_pcm24(source, 1, (-full, full - 1, 1))
+    original = source.read_bytes()
+    flags = ("--frames-per-window", "2", "--include-dc-offset", "--include-crest-factor",
+             "--include-window-peak-frames", "--include-window-rms")
+    measured = json.loads(subprocess.check_output([tool, "--inspect", source, *flags]))
+    assert measured["sampleBits"] == 24 and measured["frames"] == 3
+    levels, = measured["levels"]
+    expected_rms = math.sqrt((full**2 + (full - 1)**2 + 1) / 3) / full
+    assert levels == {"peakLinear": 1, "rmsLinear": expected_rms, "dcOffsetLinear": 0,
+                      "crestFactorLinear": math.sqrt(full**2 * 3 / (full**2 + (full - 1)**2 + 1))}
+    assert measured["windows"][1] == {"startFrame": 2, "frames": 1, "peakLinear": [1 / full],
+                                      "rmsLinear": [1 / full], "peakFrames": [2]}
+    descriptor = json.loads(subprocess.check_output([tool, "--describe-inspection"]))
+    assert descriptor["audio"]["encodings"] == ["pcm-s16le", "pcm-s24le"]
+    out = root / "unsupported-render.wav"
+    for command in ((source, out, "1"), ("--extract", source, out, "0", "1"),
+                    ("--inspect", source, "--include-pcm16-limits"),
+                    ("--inspect", source, "--frames-per-window", "2", "--include-window-pcm16-limits")):
+        denied = subprocess.run([tool, "--json-errors", *command], capture_output=True)
+        assert denied.returncode == 1 and json.loads(denied.stderr)["code"] == "unsupported_wave"
+        assert not out.exists() and source.read_bytes() == original
+    partial = root / "partial-frame24.wav"
+    body = b"WAVE" + original[12:36] + chunk(b"data", original[44:52])
+    partial.write_bytes(chunk(b"RIFF", body))
+    rejected = subprocess.run([tool, "--json-errors", "--inspect", partial], capture_output=True)
+    assert rejected.returncode == 1 and json.loads(rejected.stderr)["code"] == "invalid_wave"
+
+    # With 2^18 full-scale samples the squared sum reaches 2^64.
+    long_source = root / "full-scale24.wav"
+    write_pcm24(long_source, 1, (-full,) * (2**18 + 1))
+    long_report = json.loads(subprocess.check_output([tool, "--inspect", long_source, "--include-crest-factor"]))
+    assert long_report["levels"] == [{"peakLinear": 1, "rmsLinear": 1, "crestFactorLinear": 1}]
+
+    stereo = root / "stereo24.wav"
+    write_pcm24(stereo, 2, (full - 1, full - 1) * 4097 + (-full, -full + 1))
+    stereo_flags = ("--frames-per-window", "4097", "--include-mid-side-rms", "--include-mid-side-peak-frames",
+                    "--include-stereo-similarity",
+                    "--include-mid-side-window-rms", "--include-stereo-window-similarity")
+    report = json.loads(subprocess.check_output([tool, "--inspect", stereo, *stereo_flags]))
+    assert report["frames"] == 4098 and report["midSidePeakFrames"]["sideFrame"] == 4097
+    assert report["midSideRms"]["sideLinear"] == math.sqrt(1 / 4098) / (2 * full)
+    assert report["windows"][0]["midSideRms"]["sideLinear"] == 0
+    assert report["windows"][1]["midSideRms"]["sideLinear"] == 1 / (2 * full)
+    assert math.isclose(report["stereoSimilarity"], 1, abs_tol=1e-14)
+    subset = json.loads(subprocess.check_output([tool, "--inspect", stereo, "4097", "1", *stereo_flags]))
+    assert subset["startFrame"] == 4097 and subset["sourceFrames"] == 4098
+    assert subset["levels"][0]["rmsLinear"] == 1 and subset["levels"][1]["peakLinear"] == 1 - 1 / full
+
+
 def check_gain(tool, root, descriptor):
     source = root / "入力.wav"
     output = root / "出力.wav"
@@ -1794,6 +1853,7 @@ if __name__ == "__main__":
         check_external_client(sys.argv[1], root, descriptor)
         check_local_tool(sys.argv[1], root, descriptor)
         check_inspection(sys.argv[1], root)
+        check_pcm24_inspection(sys.argv[1], root)
         check_normalization(sys.argv[1], root)
         check_fade(sys.argv[1], root)
         check_downmix(sys.argv[1], root)
