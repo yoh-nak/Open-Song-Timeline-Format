@@ -120,6 +120,8 @@ The AU replay also saves the opening gain in an OSTFP. Its Production document t
 
 The timed AU fixture reopens a 25% gain point at Source Tick 16 and maps it to exact sample frame 375 at 48 kHz. The native probe schedules it in the pre-render callback and reports the AudioToolbox status, the first actual PCM change and deviations from an immediate step.
 
+On the Apple Multichannel Mixer, scheduling succeeded and read-back returned 25%. Output started changing at frame 376 and 137 samples in the block differed from the immediate step at frame 375. This mixer therefore has no verified sample-exact step playback in this fixture. [macOS measurement](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559121591/job/145796031956)
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

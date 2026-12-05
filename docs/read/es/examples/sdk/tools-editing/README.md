@@ -127,6 +127,8 @@ La prueba de AU también guarda la ganancia inicial en un OSTFP. En `automation[
 
 La prueba de AU reabre un punto de ganancia del 25 % en el tick de origen 16 y lo asigna a la muestra exacta 375 a 48 kHz. La prueba nativa programa el evento antes de renderizar e informa del estado de AudioToolbox, del primer cambio de PCM y de las desviaciones con respecto a un escalón inmediato.
 
+El mezclador Multichannel Mixer de Apple aceptó el evento y devolvió un valor del 25 %. El audio empezó a cambiar en la muestra 376 y 137 muestras del bloque difirieron del escalón inmediato en la muestra 375. La prueba deja sin verificar la reproducción del escalón con precisión de muestra. [Medición en macOS](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559121591/job/145796031956)
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

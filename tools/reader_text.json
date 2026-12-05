@@ -9490,5 +9490,11 @@
     "ja": "AUの時刻指定試験では、保存したSource Tick 16のゲイン25%を読み直し、48 kHzのサンプル375に対応付けます。ネイティブ試験ではレンダー直前にイベントを渡し、AudioToolboxの戻り値、実際にPCMが変化した最初のサンプル、即時のステップ変化からのずれを記録します。",
     "es": "La prueba de AU reabre un punto de ganancia del 25 % en el tick de origen 16 y lo asigna a la muestra exacta 375 a 48 kHz. La prueba nativa programa el evento antes de renderizar e informa del estado de AudioToolbox, del primer cambio de PCM y de las desviaciones con respecto a un escalón inmediato.",
     "zh": "AU 定时测试重新读取源 Tick 16 处的 25% 增益点，并将其映射到 48 kHz 下的第 375 个采样帧。原生测试在渲染前回调中调度该事件，记录 AudioToolbox 状态、PCM 首次变化的采样帧以及与即时阶跃的偏差。"
+  },
+  "On the Apple Multichannel Mixer, scheduling succeeded and read-back returned 25%. Output started changing at frame 376 and 137 samples in the block differed from the immediate step at frame 375. This mixer therefore has no verified sample-exact step playback in this fixture. [macOS measurement](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559121591/job/145796031956)": {
+    "en": "On the Apple Multichannel Mixer, scheduling succeeded and read-back returned 25%. Output started changing at frame 376 and 137 samples in the block differed from the immediate step at frame 375. This mixer therefore has no verified sample-exact step playback in this fixture. [macOS measurement](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559121591/job/145796031956)",
+    "ja": "Apple標準のMultichannel Mixerはイベントを受理し、読み戻しは25%でした。音声はサンプル376から徐々に変化し、サンプル375で切り替わる波形と比べるとブロック内の137サンプルが異なりました。このミキサーでサンプル単位の正確なステップ再生は確認できませんでした。 [macOSの測定結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559121591/job/145796031956)",
+    "es": "El mezclador Multichannel Mixer de Apple aceptó el evento y devolvió un valor del 25 %. El audio empezó a cambiar en la muestra 376 y 137 muestras del bloque difirieron del escalón inmediato en la muestra 375. La prueba deja sin verificar la reproducción del escalón con precisión de muestra. [Medición en macOS](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559121591/job/145796031956)",
+    "zh": "Apple Multichannel Mixer 接受了事件，参数读回值为 25%。音频从第 376 帧开始逐步变化，块内有 137 个采样帧与第 375 帧立即切换的阶跃不同。此测试未证实该混音器能够按采样帧精确重放阶跃。 [macOS 实测结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559121591/job/145796031956)"
   }
 }

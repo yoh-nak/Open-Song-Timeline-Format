@@ -4,7 +4,7 @@
 
 ## OSTFPの曲中ゲインをAudio Unitのサンプル位置へ渡す
 
-developのa4d4214eから、OSTFPのSource Tick 16にゲイン25%を置く参照試験を追加した。Windowsでは保存後に同じパラメーターIDを解決し、48 kHzのサンプル375に対応することを確認した。macOSの試験は、レンダー直前に `AudioUnitScheduleParameters` を呼び、最初に変化したサンプルと期待するステップとの差を記録する。ネイティブ出力はCIで検証する。正式リリースは保留。 [AUの試験手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) · [AppleのAPI仕様](https://developer.apple.com/documentation/audiotoolbox/audiounitscheduleparameters(_:_:_:))
+developの15cd75bdで、OSTFPのSource Tick 16に保存したゲイン25%を48 kHzのサンプル375に対応付けた。macOSのジョブ145796031956では、Apple標準ミキサーが予約を受理し、パラメーターの読み戻しは25%だった。PCMはサンプル376から徐々に変化し、そのブロックの137サンプルが指定位置で切り替わるステップ波形と異なった。開始ゲインの再適用とUndoは通過。次は追加の操作を行わずに後続ブロックを測り、25%に落ち着く位置を確認する。正式リリースは保留。 [AUの試験手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) · [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559121591/job/145796031956)
 
 ## AUの開始ゲインをOSTFPで保持する
 

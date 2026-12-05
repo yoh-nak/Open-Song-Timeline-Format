@@ -127,6 +127,8 @@ AUの試験では、曲の開始時のゲインをOSTFPにも保存します。P
 
 AUの時刻指定試験では、保存したSource Tick 16のゲイン25%を読み直し、48 kHzのサンプル375に対応付けます。ネイティブ試験ではレンダー直前にイベントを渡し、AudioToolboxの戻り値、実際にPCMが変化した最初のサンプル、即時のステップ変化からのずれを記録します。
 
+Apple標準のMultichannel Mixerはイベントを受理し、読み戻しは25%でした。音声はサンプル376から徐々に変化し、サンプル375で切り替わる波形と比べるとブロック内の137サンプルが異なりました。このミキサーでサンプル単位の正確なステップ再生は確認できませんでした。 [macOSの測定結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559121591/job/145796031956)
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する
