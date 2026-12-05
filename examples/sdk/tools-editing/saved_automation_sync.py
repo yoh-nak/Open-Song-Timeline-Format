@@ -30,7 +30,9 @@ def check_saved_automation_sync(directory, checkpoints, *, competing=False, nati
     narrow_at = None if competing else "narrow"
     trace = replay_views(checkpoints, _project_views, narrow_at=narrow_at)
     expected = ({"open": (1, [], .25, .125), "winner": (2, ["editor", "watcher"], .25, .0625),
-                 "conflict": (2, [], .25, .0625)} if competing else
+                 "conflict": (2, [], .25, .0625), "rebased": (3, ["editor", "watcher"], .125, .0625),
+                 "undo": (4, ["editor", "watcher"], .25, .0625), "stale-after-undo": (4, [], .25, .0625),
+                 "fresh": (5, ["editor", "watcher"], .125, .0625)} if competing else
                 {"open": (1, [], .25, .125), "preview": (1, [], .25, .125), "denied": (1, [], .25, .125),
                  "apply": (2, ["editor", "watcher"], .125, .125), "narrow": (2, [], .125, .125),
                  "stale": (2, [], .125, .125), "undo": (3, ["editor", "watcher"], .25, .125)})

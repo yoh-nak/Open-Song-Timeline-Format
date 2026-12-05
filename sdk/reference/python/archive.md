@@ -2777,7 +2777,7 @@ replace_ostfp_device_automation_point(source: bytes | bytearray, expected: Artif
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6315) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#replace-a-saved-device-automation-point) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_saved_automation_edit.py#L121)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6315) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#replace-a-saved-device-automation-point) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_saved_automation_edit.py#L129)
 
 ## replace_ostfp_plugin_state
 

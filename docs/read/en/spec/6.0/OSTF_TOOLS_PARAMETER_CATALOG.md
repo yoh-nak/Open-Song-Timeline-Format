@@ -79,3 +79,5 @@ On Windows append the two Sync probe paths to the edit command. Two VST3 Tool in
 #### VST3 proposal round trip
 
 The host sends the six selection fields through the proposal ABI. The fixture returns the proposal with an added value. Both SDKs and the native reply produce the same bytes. The host verifies the context, handles authorization and commits the accepted edit. [Request a saved point edit from VST3](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3)
+
+A competing CLAP save advances the revision. A fresh native VST3 proposal preserves that save. Undo returns the exact ZIP for the CLAP save while advancing the revision again. The earlier proposal remains stale, even with the same digest.

@@ -67,3 +67,5 @@ CLAP 测试开关明确将已知的原生值 0 和 1 映射到 JSON 布尔值。
 #### VST3 提案往返
 
 宿主通过提案 ABI 发送六项选择上下文。VST3 测试模块返回添加新值的提案。两个 SDK 与原生回复的字节一致。宿主核对上下文和权限，只保存已获批准的编辑。 [向 VST3 请求已保存点的编辑提案](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3)
+
+CLAP 先完成保存并推进修订号。新的 VST3 提案保留该保存。撤销恢复与 CLAP 保存时完全相同的 ZIP，并再次推进修订号。即使摘要相同，旧提案也依然过期。

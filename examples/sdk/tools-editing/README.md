@@ -255,6 +255,18 @@ On Windows append `--vst3-tool TOOL_LOADER TOOL_FIXTURE` to the saved edit comma
 
 The host verifies that the Tool returned the same context, then uses the native reply for the grant, save, audio and Undo tests. The fixture declines the CLAP lane and the host rejects a substituted base revision. The Tool has no archive write access.
 
+The same command tests a competing CLAP save followed by a fresh VST3 proposal. The host discards the old proposal and obtains a new one from the current revision and archive digest.
+
+| Revision | Saved change | VST3 gain | CLAP gain |
+|---:|---|---:|---:|
+| 1 | Open | 25% | 25% |
+| 2 | Competing CLAP save | 25% | 12.5% |
+| 3 | Fresh VST3 proposal | 12.5% | 12.5% |
+| 4 | Undo the VST3 edit | 25% | 12.5% |
+| 5 | New VST3 proposal after Undo | 12.5% | 12.5% |
+
+Revision 4 restores the exact ZIP from revision 2. The proposal issued at revision 2 is stale even though the ZIP digest matches. The reference verifies the surviving CLAP sound with the real module and compares the scoped Project Sync views in both SDKs.
+
 ## Sync saved automation after commit
 
 The same edit replay reads the committed SQLite checkpoints into both SDKs' Project Sync hosts. The editor keeps its CLAP selection while the VST3 point at Source Tick 4 changes in its background view.

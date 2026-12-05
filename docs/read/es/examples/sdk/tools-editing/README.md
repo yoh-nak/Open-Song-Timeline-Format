@@ -289,6 +289,16 @@ El host envía los seis campos de selección por la ABI. El módulo devuelve una
 
 [Intercambio de propuestas con VST3](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#vst3-proposal-round-trip)
 
+Un guardado competidor de CLAP avanza la revisión. La propuesta nueva de VST3 conserva ese guardado. Deshacer restaura el ZIP exacto de CLAP y vuelve a avanzar la revisión. La propuesta anterior sigue obsoleta aunque coincida el resumen.
+
+| Revisión | Cambio guardado | VST3 | CLAP |
+|---:|---|---:|---:|
+| 1 | Abrir | 25% | 25% |
+| 2 | Guardar CLAP | 25% | 12.5% |
+| 3 | Nueva propuesta VST3 | 12.5% | 12.5% |
+| 4 | Deshacer VST3 | 25% | 12.5% |
+| 5 | Nueva propuesta tras deshacer | 12.5% | 12.5% |
+
 <a id="sync-saved-automation-after-commit"></a>
 
 ## Sincronizar la automatización tras guardar

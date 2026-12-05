@@ -78,6 +78,8 @@ The host verifies the saved edit grant for the lane and tick, compares the activ
 
 The Windows profile fixture advertises the persisted operation in its discovery descriptor. The host uses the existing Tool proposal ABI to send the six context fields without `after`. The Tool returns the proposal envelope and all seven input fields. The host compares the returned envelope and context fields with its request before checking the active grant, revision and archive identity. A Tool may decline a selection. The fixture halves the value of its selected test point and never commits the result. [Native proposal replay](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3)
 
+After a conflicting save or an Undo, the host must use the current revision, archive identity and point value to request a fresh proposal. Restoring the same archive bytes keeps that archive identity but advances the host revision. A proposal issued for the earlier revision remains stale. The reference rebases a VST3 edit onto a committed CLAP point change and preserves that other lane when applying or undoing the VST3 edit.
+
 ### Refreshing saved point views after commit
 
 A host using Project Sync derives the scoped point view from the committed checkpoint. The notice contains only the subscription ID and revision. A Tool reads the authorized view after invalidating its cached snapshot. Publishing the Undo checkpoint restores the prior value in the refreshed view. A failed edit adds no revision notice. If a competing edit commits, only that checkpoint generates an update.

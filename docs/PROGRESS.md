@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 競合保存とUndoの後に実VST3 Toolから提案を取得し直す
+
+developの93d69869から、先に確定したCLAP保存の改訂2に対し、古いVST3提案を拒否し、実Toolに新しい提案を取得して改訂3へ保存した。Undoの改訂4は改訂2と同じZIPで、先に確定したCLAPレーンと12.5%の出力を維持した。同じハッシュでも改訂2の提案を拒否し、取得し直した提案は改訂5で保存できた。両SDKの7工程の競合・再取得同期、ネイティブ状態素材の一致、既存の実VST3 ABI同期も確認した。正式リリースは保留。次はこの競合と再取得の7工程を `sdk/cpp/tests/tools_project_sync_vst3.cpp` の実Toolに渡す。 [改訂別の比較表](../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3)
+
 ## 実VST3 Toolから保存ポイントの編集提案を受け取る
 
 developの5afc7680から、Windowsの実VST3フィクスチャーが保存ポイント編集を宣言し、共通提案ABIで6項目の選択情報を受けて変更値を返すようにした。返却バイト列は両SDKの提案と一致した。別のCLAPレーンはToolが拒否し、改訂が差し替えられた応答はホストが拒否した。実Toolの提案から権限・競合・保存・音声・Undo・Project Syncまで通過。既存の2ホスト比較30組、60結果も通過した。正式リリースは保留。次は外部保存とUndo後に古い提案を拒否し、新しい改訂で取得した提案だけを保存する。 [実Toolからの提案の再現手順](../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3)

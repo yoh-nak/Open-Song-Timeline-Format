@@ -67,3 +67,5 @@ En Windows añada las rutas del ejecutable de prueba y del módulo Sync. Dos ins
 #### Intercambio de propuestas con VST3
 
 El host envía los seis campos de selección por la ABI. El módulo devuelve una propuesta con el valor nuevo. Los dos SDK y la respuesta nativa producen los mismos bytes. El host verifica el contexto, autoriza y guarda la edición aceptada. [Solicitar una edición guardada a VST3](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3)
+
+Un guardado competidor de CLAP avanza la revisión. La propuesta nueva de VST3 conserva ese guardado. Deshacer restaura el ZIP exacto de CLAP y vuelve a avanzar la revisión. La propuesta anterior sigue obsoleta aunque coincida el resumen.

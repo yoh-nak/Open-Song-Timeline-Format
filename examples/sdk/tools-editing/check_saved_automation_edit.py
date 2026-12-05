@@ -49,7 +49,8 @@ def request_native_proposal(directory, native_tool, fields, reference):
     offers = [line[len(prefix):] for line in result.stdout.splitlines() if line.startswith(prefix)]
     require(len(offers) == 1 and matches_context(offers[0], context), "native Tool did not keep the requested context")
     require(offers[0] == reference, "native Tool proposal differs from the two SDK encodings")
-    require(not matches_context(encode_request({**fields, "baseRevision": "2"}), context),
+    other_revision = "2" if fields["baseRevision"] == "1" else "1"
+    require(not matches_context(encode_request({**fields, "baseRevision": other_revision}), context),
             "a substituted proposal passed the context check")
 
     path.write_bytes(payload({**context, "laneId": "clap-gain-lane"}))
@@ -70,14 +71,18 @@ def verify_proposal(directory, original, edited, sync_probe, native_tool):
         return lane_id == lane and tick == 4
 
     command = ["node", str(HERE / "saved-automation-request.mjs")]
+
+    def wire_for(selection):
+        data = json.dumps(selection, separators=(",", ":")).encode()
+        wire = subprocess.run(command, input=data, capture_output=True, check=True, timeout=10).stdout
+        require(wire == encode_request(selection), "the request encoders disagree")
+        return request_native_proposal(directory, native_tool, selection, wire) if native_tool else wire
+
     raw = json.dumps(fields, separators=(",", ":")).encode()
-    wire = subprocess.run(command, input=raw, capture_output=True, check=True, timeout=10).stdout
-    require(wire == encode_request(fields), "the request encoders disagree")
     unsupported = subprocess.run([*command, "--playback-only"], input=raw, capture_output=True, timeout=10)
     require(unsupported.returncode != 0 and not unsupported.stdout and b"SDK.INVALID_ARGUMENT" in unsupported.stderr,
             "block automation support unexpectedly negotiated a persisted edit")
-    if native_tool:
-        wire = request_native_proposal(directory, native_tool, fields, wire)
+    wire = wire_for(fields)
     with closing(_store(database)) as store:
         require(store.replace(PROJECT, None, original, "seed").state == "saved", "could not seed original")
         checkpoints = {"open": store.read(PROJECT)}
@@ -115,6 +120,9 @@ def verify_proposal(directory, original, edited, sync_probe, native_tool):
     with closing(_store(database)) as reopened:
         checkpoints["undo"] = reopened.read(PROJECT)
         restored = checkpoints["undo"].bytes.copy_bytes()
+        require(restored == original.copy_bytes(), "Undo did not restore the request's base archive")
+        require(handle_request(reopened, wire, allow, confirmed=True, operation_id="replay-after-exact-undo") ==
+                {"state": "stale"}, "Undo made an old revision eligible again")
     check_saved_automation_sync(directory / "saved-automation-sync", checkpoints, native=sync_probe)
 
     race_db = directory / "automation-race.sqlite"
@@ -140,10 +148,33 @@ def verify_proposal(directory, original, edited, sync_probe, native_tool):
                 {"state": "conflict"}, "conditional save did not detect the competing edit")
     require(_restart_undo(race_db, "lost-race") == {"state": "uncommitted"}, "rejected proposal acquired Undo")
     with closing(_store(race_db)) as reopened:
-        require(reopened.read(PROJECT).bytes.identify() == winning.identify(), "the winning edit was lost")
-        race["conflict"] = reopened.read(PROJECT)
+        race["conflict"] = base = reopened.read(PROJECT)
+        require(base.bytes.identify() == winning.identify(), "the winning edit was lost")
+        require(handle_request(reopened, wire, allow, confirmed=True, operation_id="old-after-other-save") ==
+                {"state": "stale"}, "the old request survived the external edit")
+        rebased_fields = {**fields, "baseRevision": base.revision, "baseSha256": base.bytes.identify().sha256}
+        rebased_wire = wire_for(rebased_fields)
+        require(handle_request(reopened, rebased_wire, allow, confirmed=True, operation_id="rebased-vst3") ==
+                {"state": "saved", "revision": "3"}, "the refreshed proposal did not commit")
+        race["rebased"] = reopened.read(PROJECT)
+        merged = race["rebased"].bytes.copy_bytes()
+    require(_restart_undo(race_db, "rebased-vst3") == {"state": "saved", "revision": "4"},
+            "Undo of refreshed proposal failed")
+    with closing(_store(race_db)) as reopened:
+        race["undo"] = base = reopened.read(PROJECT)
+        undo_merged = base.bytes.copy_bytes()
+        require(undo_merged == winning.copy_bytes(), "Undo discarded the competing CLAP save")
+        require(handle_request(reopened, rebased_wire, allow, confirmed=True, operation_id="old-after-rebased-undo") ==
+                {"state": "stale"}, "Undo made the refreshed request eligible again")
+        race["stale-after-undo"] = reopened.read(PROJECT)
+        latest_fields = {**rebased_fields, "baseRevision": base.revision}
+        latest_wire = wire_for(latest_fields)
+        require(handle_request(reopened, latest_wire, allow, confirmed=True, operation_id="fresh-after-undo") ==
+                {"state": "saved", "revision": "5"}, "a fresh proposal after Undo did not commit")
+        race["fresh"] = reopened.read(PROJECT)
+        require(race["fresh"].bytes.copy_bytes() == merged, "fresh proposal changed the expected archive")
     check_saved_automation_sync(directory / "saved-automation-race-sync", race, competing=True)
-    return restored
+    return restored, merged, undo_merged
 
 
 def verify(paths, sync_probe=None, native_tool=None):
@@ -210,12 +241,20 @@ def verify(paths, sync_probe=None, native_tool=None):
                         str(linear_path)],
                        check=True, timeout=15)
         require(output_path.read_bytes() == edited.copy_bytes(), "the writers disagree on fixture bytes")
-        restored = verify_proposal(directory, original, edited, sync_probe, native_tool)
+        restored, merged, undo_merged = verify_proposal(directory, original, edited, sync_probe, native_tool)
         require(restored == source, "Undo failed to recover exact OSTFP bytes")
         require(render(pairs[0], read_plan(restored, parameters)["vst3"]["input"], vst3=True) == [[1, .5, .5, .25, 25]],
                 "Undo did not recover original sound")
-    print("Saved step lane: encoders agreed; host rejected revoked, stale and conflicting edits; "
-          "VST3 25% -> 12.5% -> 25%, durable Undo restored the original OSTFP, and both SDKs matched scoped updates.")
+        both_edits = read_plan(merged, parameters)
+        other_only = read_plan(undo_merged, parameters)
+        require(render(pairs[0], both_edits["vst3"]["input"], vst3=True) == [[1, .5, .5, .125, 12.5]],
+                "fresh VST3 edit did not affect audio")
+        require(both_edits["clap"] == other_only["clap"] and
+                render(pairs[1], other_only["clap"]["input"], vst3=False) ==
+                [[1, .5, .5, .125, -1, -.5, -.5, -.125, 12.5]], "Undo did not preserve the winning CLAP sound")
+        require(read_states(merged) == read_states(undo_merged) == tuple(states), "rebasing changed native state")
+    print("Saved step lane: refreshed proposals committed after external save and Undo; "
+          "old revisions were refused and the competing CLAP point and sound were preserved.")
 
 
 if __name__ == "__main__":

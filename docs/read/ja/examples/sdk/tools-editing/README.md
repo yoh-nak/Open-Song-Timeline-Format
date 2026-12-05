@@ -289,6 +289,16 @@ VST3のステップレーンでSource Tick 4の正規化値を0.25から0.125に
 
 [VST3の提案の往復](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#vst3-proposal-round-trip)
 
+CLAP側の保存が先に確定すると改訂が進みます。その改訂でVST3 Toolから取得し直した提案は、CLAP側の保存を維持します。UndoでCLAP保存時と完全に同じZIPが戻っても、改訂は進むため古い提案は拒否されます。
+
+| 改訂 | 確定した操作 | VST3 | CLAP |
+|---:|---|---:|---:|
+| 1 | 開く | 25% | 25% |
+| 2 | CLAP側の保存 | 25% | 12.5% |
+| 3 | VST3の新しい提案 | 12.5% | 12.5% |
+| 4 | VST3のUndo | 25% | 12.5% |
+| 5 | Undo後の新しい提案 | 12.5% | 12.5% |
+
 <a id="sync-saved-automation-after-commit"></a>
 
 ## 保存したオートメーションを確定後に同期する

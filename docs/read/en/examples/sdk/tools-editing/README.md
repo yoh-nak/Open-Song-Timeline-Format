@@ -281,6 +281,16 @@ The host sends the six selection fields through the proposal ABI. The fixture re
 
 [VST3 proposal round trip](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#vst3-proposal-round-trip)
 
+A competing CLAP save advances the revision. A fresh native VST3 proposal preserves that save. Undo returns the exact ZIP for the CLAP save while advancing the revision again. The earlier proposal remains stale, even with the same digest.
+
+| Revision | Saved change | VST3 | CLAP |
+|---:|---|---:|---:|
+| 1 | Open | 25% | 25% |
+| 2 | CLAP save | 25% | 12.5% |
+| 3 | Fresh VST3 proposal | 12.5% | 12.5% |
+| 4 | Undo VST3 | 25% | 12.5% |
+| 5 | New proposal after Undo | 12.5% | 12.5% |
+
 <a id="sync-saved-automation-after-commit"></a>
 
 ## Sync saved automation after commit
