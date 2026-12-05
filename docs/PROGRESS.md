@@ -4,7 +4,7 @@
 
 ## AUv3のSQLite確定後に応答が失われた場合を検証する
 
-developのb73f7702から、ApplyとUndoでSQLiteの確定後に保存呼び出しがエラーを返す試験を追加した。別の接続で改訂と保存記録を確認してから応答の消失を模擬する。Windowsでは模擬AUと実際のSQLiteのDELETE・WAL両モードで、記録から結果を復旧し、同じ要求IDを再送しても改訂と音声が変わらないことを確認した。実際のAUv3はmacOS CIで照合する。 [AUの再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+developの9207961eをmacOSのジョブ145809342418で検証した。別のSQLite接続で確定済みの改訂と保存記録を確認した後、ホスト内部の保存呼び出しで応答消失を模擬した。ApplyとUndoは記録から結果を復旧し、同じ要求IDを送っても改訂と両方の音声は変わらなかった。最終Undoでは元のOSTFPがバイト単位で復元された。SQLiteのDELETE・WAL両モードとWindowsの模擬試験が通過。次は外部MCPクライアントとの接続で同様の復旧を検証する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47563320967/job/145809342418)
 
 ## AUv3のApplyとUndoを確定前に中断する
 
