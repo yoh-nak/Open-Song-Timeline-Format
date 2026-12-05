@@ -116,6 +116,7 @@
 | [read_core_source_frame_positions](#read_core_source_frame_positions) | テンポ変更を含むスコア上の打点を音声のサンプル位置に変換したい | 元のBPM値から音声フレームを正確に積分し、分数と丸め後の位置を返す。 |
 | [read_ostfp_document_bytes](#read_ostfp_document_bytes) | パッケージから特定のScoreや付属文書を原本のまま取り出したい | 宣言パスとダイジェストを照合した対象文書のバイト列を使える。 |
 | [remove_candidate_production_host_extension](#remove_candidate_production_host_extension) | プロジェクトから指定したホスト拡張だけを外したい | 一意に特定した拡張を取り除いたパッケージを得られる。 |
+| [remove_ostfp_device_automation_point](#remove_ostfp_device_automation_point) | デバイスのステップオートメーション点を1点削除したい | 元のZIPを照合し、他の点を保持したまま指定のSource Tickから点を除いたOSTFPを得られる。 |
 | [remove_ostfp_score_subtitle](#remove_ostfp_score_subtitle) | 保存済みの副題を取り除きたい | 副題のフィールドを削除した出力を得られる。 |
 | [replace_candidate_package_title_and_reissue_evidence](#replace_candidate_package_title_and_reissue_evidence) | プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい | パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。 |
 | [replace_candidate_production_host_extension](#replace_candidate_production_host_extension) | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 |
@@ -2643,6 +2644,26 @@ remove_candidate_production_host_extension(source: bytes | bytearray, expected: 
 **戻り値 / Returns** `ByteSequence`
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6238) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_negotiation.py#L1706)
+
+## remove_ostfp_device_automation_point
+
+**使う場面 / When to use**　デバイスのステップオートメーション点を1点削除したい。
+
+**得られるもの / Outcome**　元のZIPを照合し、他の点を保持したまま指定のSource Tickから点を除いたOSTFPを得られる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Production](../../../docs/OVERVIEW.md#production)
+
+Stage removal of one point from a saved device step lane with at least two points.
+
+~~~python
+remove_ostfp_device_automation_point(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, lane_id: str, at_tick: int) -> ByteSequence
+~~~
+
+**呼び出し方 / Call** `remove_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick)`
+
+**戻り値 / Returns** `ByteSequence`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6331) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#remove-a-saved-device-automation-point) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_saved_automation_edit.py#L380)
 
 ## remove_ostfp_score_subtitle
 

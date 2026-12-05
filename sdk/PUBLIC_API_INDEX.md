@@ -181,7 +181,7 @@
 | `ToolOperation` | 自作ホストで、選択範囲の編集に対応するツールだけを提示したい | ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。 | [tool-negotiation.ts](typescript/src/tool-negotiation.ts#L6) |
 | `ToolProposalRequest` | 異なるツールへ同じ契約で編集案を依頼したい | 合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。 | [tool-negotiation.ts](typescript/src/tool-negotiation.ts#L17) |
 | `UnboundOstfpResource` | 文書中の資源IDが、パッケージ内のどの素材を指すか点検したい | 所属文書と資源の種類・IDを手掛かりに束縛をたどり、未解決の資源を特定できる。 | [package.ts](typescript/src/package.ts#L83) |
-| `addCandidateProductionHostExtension` | 既存の制作セッションにホストの拡張設定を新規保存したい | 対応するProduction文書に拡張を追加したパッケージを得られる。 | [package.ts](typescript/src/package.ts#L5839) |
+| `addCandidateProductionHostExtension` | 既存の制作セッションにホストの拡張設定を新規保存したい | 対応するProduction文書に拡張を追加したパッケージを得られる。 | [package.ts](typescript/src/package.ts#L5862) |
 | `addCoreSubtitle` | 副題が未設定の譜面に副題を付けたい | 副題を追加した譜面またはプロジェクトのバイト列を得られる。 | [core.ts](typescript/src/core.ts#L269) |
 | `addOstfpScoreSubtitle` | 副題が未設定の譜面に副題を付けたい | 副題を追加した譜面またはプロジェクトのバイト列を得られる。 | [package.ts](typescript/src/package.ts#L5199) |
 | `adoptDraftDspFallbackReplacement` | DSPの代替レンダーを用いる生成候補を採用したい | 代替素材とその結び付きを確認して、対応する採用処理を進められる。 | [native-adoption.ts](typescript/src/native-adoption.ts#L91) |
@@ -369,13 +369,14 @@
 | `recomputePackagedObservation` | パッケージ内の観測結果を、指定した根拠資料を使って追試したい | パッケージの参照と明示的に渡した外部資料に基づく再計算結果を得られる。 | [implementation-profile.ts](typescript/src/implementation-profile.ts#L810) |
 | `reconstructEfficientBlobRecipe` | 分割転送した素材を受信側で復元したい | 断片の集合または再構成レシピから、検査した素材のバイト列を得られる。 | [efficient_exchange.ts](typescript/src/efficient_exchange.ts#L834) |
 | `recordPackagedEqualityObservation` | ローカル素材の一致を検証し、今回の観測として記録したい | 固定版の対応条件について比較を実行し、その結果を記録できる。 | [implementation-profile.ts](typescript/src/implementation-profile.ts#L909) |
-| `removeCandidateProductionHostExtension` | プロジェクトから指定したホスト拡張だけを外したい | 一意に特定した拡張を取り除いたパッケージを得られる。 | [package.ts](typescript/src/package.ts#L5869) |
+| `removeCandidateProductionHostExtension` | プロジェクトから指定したホスト拡張だけを外したい | 一意に特定した拡張を取り除いたパッケージを得られる。 | [package.ts](typescript/src/package.ts#L5892) |
 | `removeCoreSubtitle` | 保存済みの副題を取り除きたい | 副題のフィールドを削除した出力を得られる。 | [core.ts](typescript/src/core.ts#L276) |
+| `removeOstfpDeviceAutomationPoint` | デバイスのステップオートメーション点を1点削除したい | 元のZIPを照合し、他の点を保持したまま指定のSource Tickから点を除いたOSTFPを得られる。 | [package.ts](typescript/src/package.ts#L5764) |
 | `removeOstfpScoreSubtitle` | 保存済みの副題を取り除きたい | 副題のフィールドを削除した出力を得られる。 | [package.ts](typescript/src/package.ts#L5206) |
 | `renderPortableDspSerial` | 音声に保存済みのゲイン、ディレイ、ハードクリップ、ソフトサチュレーションをかけたい | サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。部分出力の場合は完了フレーム数も確認する。 | [dsp-render.ts](typescript/src/dsp-render.ts#L323) |
 | `replaceCandidateCoreTitle` | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 | [core.ts](typescript/src/core.ts#L193) |
 | `replaceCandidatePackageTitleAndReissueEvidence` | プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい | パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。 | [package.ts](typescript/src/package.ts#L3207) |
-| `replaceCandidateProductionHostExtension` | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 | [package.ts](typescript/src/package.ts#L5831) |
+| `replaceCandidateProductionHostExtension` | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 | [package.ts](typescript/src/package.ts#L5854) |
 | `replaceCandidateScoreTitle` | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 | [package.ts](typescript/src/package.ts#L3226) |
 | `replaceCoreSubtitle` | 保存済みの副題を新しい表記に直したい | 対象の副題を置き換えた出力を得られる。 | [core.ts](typescript/src/core.ts#L262) |
 | `replaceCoreTitle` | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 | [core.ts](typescript/src/core.ts#L186) |
@@ -414,7 +415,7 @@
 | `stageDraftTrackRerender` | フリーズ中のトラックを新しいレンダー音声に切り替えたい | 古いWAVと他トラックを保持し、選択トラックのフリーズ音声を差し替えたOSTFPの保存候補を得る。 | [track-freeze.ts](typescript/src/track-freeze.ts#L208) |
 | `stageDraftTrackUnfreeze` | 現在のミキサー設定を保ってトラックのフリーズを解除したい | 対象の記録だけを外し、レンダー素材と他のフリーズを保持したOSTFPの保存候補を得る。 | [track-freeze.ts](typescript/src/track-freeze.ts#L302) |
 | `stageDraftTrackUnfreezeAll` | プロジェクト内の全フリーズを一度で解除したい | 全対象の元の入力を検査し、レンダー素材とミキサー設定を保持した解除候補と解除対象一覧を得る。 | [track-freeze.ts](typescript/src/track-freeze.ts#L313) |
-| `transferReviewedProductionHostExtension` | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 | [package.ts](typescript/src/package.ts#L5847) |
+| `transferReviewedProductionHostExtension` | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 | [package.ts](typescript/src/package.ts#L5870) |
 | `validateBaselineActiveGenerationContext` | プロジェクトに保存された生成Contextが今の曲に対応するか確認したい | 有効なContextの照合結果と、問題が見つかった箇所を確認できる。 | [generation_exchange.ts](typescript/src/generation_exchange.ts#L335) |
 | `validateBaselineAudioRenderProjections` | 5.4に投影したレンダーを再現して照合したい | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 | [conversion.ts](typescript/src/conversion.ts#L1110) |
 | `validateCandidateAudioModel` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [package.ts](typescript/src/package.ts#L3142) |
@@ -949,6 +950,7 @@
 | `record_packaged_equality_observation` | ローカル素材の一致を検証し、今回の観測として記録したい | 固定版の対応条件について比較を実行し、その結果を記録できる。 | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L963) |
 | `remove_candidate_production_host_extension` | プロジェクトから指定したホスト拡張だけを外したい | 一意に特定した拡張を取り除いたパッケージを得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L6238) |
 | `remove_core_subtitle` | 保存済みの副題を取り除きたい | 副題のフィールドを削除した出力を得られる。 | [_core.py](python/src/ostf_sdk/_core.py#L281) |
+| `remove_ostfp_device_automation_point` | デバイスのステップオートメーション点を1点削除したい | 元のZIPを照合し、他の点を保持したまま指定のSource Tickから点を除いたOSTFPを得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L6331) |
 | `remove_ostfp_score_subtitle` | 保存済みの副題を取り除きたい | 副題のフィールドを削除した出力を得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L5729) |
 | `render_portable_dsp_serial` | 音声に保存済みのゲイン、ディレイ、ハードクリップ、ソフトサチュレーションをかけたい | サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。部分出力の場合は完了フレーム数も確認する。 | [_dsp_render.py](python/src/ostf_sdk/_dsp_render.py#L371) |
 | `replace_candidate_core_title` | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 | [_core.py](python/src/ostf_sdk/_core.py#L196) |

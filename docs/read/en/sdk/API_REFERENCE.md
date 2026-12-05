@@ -1510,3 +1510,10 @@ Pass the exact archive identity, lane ID, existing integer Source Tick and norma
 Use `insertOstfpDeviceAutomationPoint` or `insert_ostfp_device_automation_point` with the exact base ZIP identity, ZIP limits, lane ID, unoccupied Source Tick and normalized value in [0, 1]. The writer preserves existing points and other archive members and updates the Production digest. An occupied tick yields `SDK.INVALID_ARGUMENT`, a stale ZIP yields `SDK.STALE_ARTIFACT`, a missing lane yields `SDK.UNRESOLVED_RESOURCE`, and an unsupported lane or companion yields `SDK.UNSUPPORTED_FORMAT`.
 
 [Example](../examples/sdk/tools-editing/README.md#insert-a-saved-device-automation-point)
+
+<a id="remove-a-saved-device-automation-point"></a>
+## Remove a saved device automation point
+
+Use `removeOstfpDeviceAutomationPoint` or `remove_ostfp_device_automation_point` with the base ZIP identity, limits, lane ID and existing Source Tick. A lane must retain one point. Removing the first point exposes an unresolved baseline until the next point. A missing point yields `SDK.UNRESOLVED_RESOURCE`. Removing the last point yields `SDK.INVALID_ARGUMENT`.
+
+[Example](../examples/sdk/tools-editing/README.md#remove-a-saved-device-automation-point)

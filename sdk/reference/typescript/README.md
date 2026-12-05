@@ -51,7 +51,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [演奏表現と信号処理を扱う / Interpret expression and process audio](audio.md) | 6 |
 | [対応能力・根拠・再現性を確かめる / Check capabilities and reproducibility](evidence.md) | 28 |
 | [Liteファイルを読み、版や形式を変換する / Read Lite and convert formats](migrate.md) | 61 |
-| [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) | 124 |
+| [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) | 125 |
 | [譜面・ノート・時間軸・編集履歴を調べる / Read scores, notes, timing and history](score.md) | 42 |
 | [原本のバイト・版・診断を扱う / Retain bytes and inspect diagnostics](bytes.md) | 7 |
 
@@ -359,6 +359,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [recomputePackagedObservation](evidence.md#recomputepackagedobservation) | パッケージ内の観測結果を、指定した根拠資料を使って追試したい | パッケージの参照と明示的に渡した外部資料に基づく再計算結果を得られる。 |
 | [recordPackagedEqualityObservation](evidence.md#recordpackagedequalityobservation) | ローカル素材の一致を検証し、今回の観測として記録したい | 固定版の対応条件について比較を実行し、その結果を記録できる。 |
 | [removeCandidateProductionHostExtension](archive.md#removecandidateproductionhostextension) | プロジェクトから指定したホスト拡張だけを外したい | 一意に特定した拡張を取り除いたパッケージを得られる。 |
+| [removeOstfpDeviceAutomationPoint](archive.md#removeostfpdeviceautomationpoint) | デバイスのステップオートメーション点を1点削除したい | 元のZIPを照合し、他の点を保持したまま指定のSource Tickから点を除いたOSTFPを得られる。 |
 | [removeOstfpScoreSubtitle](archive.md#removeostfpscoresubtitle) | 保存済みの副題を取り除きたい | 副題のフィールドを削除した出力を得られる。 |
 | [replaceCandidatePackageTitleAndReissueEvidence](archive.md#replacecandidatepackagetitleandreissueevidence) | プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい | パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。 |
 | [replaceCandidateProductionHostExtension](archive.md#replacecandidateproductionhostextension) | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 |
@@ -462,6 +463,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [OstfpSoloInspection](archive.md#ostfpsoloinspection) | ソロ再生やサイドチェーンで実際に残る信号経路を確認したい | 選択された音源チャンネルやサイドチェーンの接続・有効状態を調べられる。 |
 | [OstfpStoredRenderersInspection](archive.md#ostfpstoredrenderersinspection) | プラグインを使えない環境で、保存された代替レンダーを探したい | どのデバイス・リージョンに使う素材か、宣言された関係と利用状態を調べられる。 |
 | [removeCandidateProductionHostExtension](archive.md#removecandidateproductionhostextension) | プロジェクトから指定したホスト拡張だけを外したい | 一意に特定した拡張を取り除いたパッケージを得られる。 |
+| [removeOstfpDeviceAutomationPoint](archive.md#removeostfpdeviceautomationpoint) | デバイスのステップオートメーション点を1点削除したい | 元のZIPを照合し、他の点を保持したまま指定のSource Tickから点を除いたOSTFPを得られる。 |
 | [replaceCandidateProductionHostExtension](archive.md#replacecandidateproductionhostextension) | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 |
 | [replaceOstfpDeviceAutomationPoint](archive.md#replaceostfpdeviceautomationpoint) | デバイスの保存済みステップオートメーションを1点編集したい | 元のZIPを照合し、指定したSource Tickの正規化値とProduction文書のハッシュを更新したOSTFPを得られる。 |
 | [replaceOstfpPluginState](archive.md#replaceostfppluginstate) | 既存のプラグインスロットに編集後の状態を保存したい | 元のZIPと装置の識別情報を照合し、そのスロット専用の状態素材だけを差し替えたOSTFPを得られる。 |
@@ -1139,6 +1141,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [recordPackagedEqualityObservation](evidence.md#recordpackagedequalityobservation) | ローカル素材の一致を検証し、今回の観測として記録したい | 固定版の対応条件について比較を実行し、その結果を記録できる。 |
 | [removeCandidateProductionHostExtension](archive.md#removecandidateproductionhostextension) | プロジェクトから指定したホスト拡張だけを外したい | 一意に特定した拡張を取り除いたパッケージを得られる。 |
 | [removeCoreSubtitle](score.md#removecoresubtitle) | 保存済みの副題を取り除きたい | 副題のフィールドを削除した出力を得られる。 |
+| [removeOstfpDeviceAutomationPoint](archive.md#removeostfpdeviceautomationpoint) | デバイスのステップオートメーション点を1点削除したい | 元のZIPを照合し、他の点を保持したまま指定のSource Tickから点を除いたOSTFPを得られる。 |
 | [removeOstfpScoreSubtitle](archive.md#removeostfpscoresubtitle) | 保存済みの副題を取り除きたい | 副題のフィールドを削除した出力を得られる。 |
 | [renderPortableDspSerial](audio.md#renderportabledspserial) | 音声に保存済みのゲイン、ディレイ、ハードクリップ、ソフトサチュレーションをかけたい | サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。部分出力の場合は完了フレーム数も確認する。 |
 | [replaceCandidateCoreTitle](score.md#replacecandidatecoretitle) | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 |

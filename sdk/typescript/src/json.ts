@@ -109,17 +109,7 @@ export function insertValidatedArrayMembers(
   beforeIndex?: number,
 ): ByteSequence {
   const decoded = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(source);
-  let open: RegExpExecArray | undefined;
-  for (const part of path) {
-    if (typeof part === "number") {
-      if (!open) throw new SdkError("SDK.INVALID_STRUCTURE", "A scoped append starts in a JSON object.");
-      open = arrayItemToken(decoded, open, part);
-    } else {
-      open = objectFieldToken(decoded, open?.index ?? 0, part);
-    }
-  }
-  if (!open) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected an array field path.");
-  if (open[0] !== "[") throw new SdkError("SDK.INVALID_STRUCTURE", "Expected a root array for scoped append.");
+  const open = arrayPathToken(decoded, path);
   const added = values.map(value => JSON.stringify(value)).join(",");
   if (beforeIndex !== undefined) {
     const { index } = arrayItemToken(decoded, open, beforeIndex);
@@ -141,6 +131,37 @@ export function insertValidatedArrayMembers(
     if (token.trim()) occupied = true;
   }
   throw new SdkError("SDK.INVALID_STRUCTURE", "Missing root array close token.");
+}
+
+/** Remove exactly one array value and its separator, preserving unrelated tokens and whitespace. */
+export function removeValidatedArrayMember(
+  source: Uint8Array, path: readonly (string | number)[], index: number, maxByteLength: number,
+): ByteSequence {
+  const decoded = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(source);
+  const item = arrayItemToken(decoded, arrayPathToken(decoded, path), index);
+  const end = jsonValueEnd(decoded, item);
+  const before = decoded.slice(0, item.index);
+  const after = decoded.slice(end);
+  const next = /^[ \t\r\n]*,/.exec(after);
+  const updated = next
+    ? before + after.slice(0, next[0].length - 1) + after.slice(next[0].length)
+    : before.replace(/,([ \t\r\n]*)$/, "$1") + after;
+  return ByteSequence.capture(new TextEncoder().encode(updated), maxByteLength);
+}
+
+function arrayPathToken(decoded: string, path: readonly (string | number)[]): RegExpExecArray {
+  let open: RegExpExecArray | undefined;
+  for (const part of path) {
+    if (typeof part === "number") {
+      if (!open) throw new SdkError("SDK.INVALID_STRUCTURE", "A scoped array edit starts in a JSON object.");
+      open = arrayItemToken(decoded, open, part);
+    } else {
+      open = objectFieldToken(decoded, open?.index ?? 0, part);
+    }
+  }
+  if (!open) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected an array field path.");
+  if (open[0] !== "[") throw new SdkError("SDK.INVALID_STRUCTURE", "Expected an array for scoped edit.");
+  return open;
 }
 
 function* arrayValueTokens(decoded: string, open: RegExpExecArray): Generator<RegExpExecArray> {

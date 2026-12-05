@@ -7,7 +7,7 @@ import { requireCandidateMetadataExtensionReview } from "./core.js";
 import { validateNativeOstfpHistory } from "./native-history.js";
 import { inspectBoundCandidateSessionSnapshot, inspectBoundDraftSessionSnapshot, inspectBoundScorePerformancePlanRoute, inspectPlanParts, inspectTimedPlayingRoles, preparedSessionCandidateFamily, preparedSessionCandidateVersion } from "./native-session.js";
 import { buildPackageEvidence, candidatePackageEvidenceFamily, candidatePackageEvidenceVersion, packageEvidenceFamily, packageEvidenceVersion, verifyPackageEvidenceMember, type PackageEvidenceRole } from "./package-evidence.js";
-import { appendValidatedRootArrayMember, insertValidatedArrayMembers, validatedDecimalArrayFieldRatios } from "./json.js";
+import { appendValidatedRootArrayMember, insertValidatedArrayMembers, removeValidatedArrayMember, validatedDecimalArrayFieldRatios } from "./json.js";
 
 import type { ArtifactIdentity } from "./index.js";
 import { insertValidatedNestedString, omitValidatedRootArrayItems, parseJson, removeValidatedNestedString, replaceValidatedArrayScalars, replaceValidatedNestedArrayNumber, replaceValidatedNestedString, rewriteValidatedObjectArray } from "./json.js";
@@ -5749,7 +5749,7 @@ export async function replaceOstfpDeviceAutomationPoint(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits,
   laneId: string, atTick: number, value: number,
 ): Promise<ByteSequence> {
-  return editOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick, value, "replace");
+  return editOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick, { kind: "replace", value });
 }
 
 /** Stage one new normalized point at an unoccupied Source Tick in a saved device step lane. */
@@ -5757,16 +5757,26 @@ export function insertOstfpDeviceAutomationPoint(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits,
   laneId: string, atTick: number, value: number,
 ): Promise<ByteSequence> {
-  return editOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick, value, "insert");
+  return editOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick, { kind: "insert", value });
+}
+
+/** Stage removal of one point from a saved device step lane with at least two points. */
+export function removeOstfpDeviceAutomationPoint(
+  source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, laneId: string, atTick: number,
+): Promise<ByteSequence> {
+  return editOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick, { kind: "remove" });
 }
 
 async function editOstfpDeviceAutomationPoint(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits,
-  laneId: string, atTick: number, value: number, action: "replace" | "insert",
+  laneId: string, atTick: number, action: { kind: "replace" | "insert"; value: number } | { kind: "remove" },
 ): Promise<ByteSequence> {
   if (typeof laneId !== "string" || !laneId || !integerIn(atTick, 0, Number.MAX_SAFE_INTEGER) ||
-      typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > 1) {
-    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a lane ID, Source Tick and normalized value in [0, 1].");
+      (action.kind !== "remove" && (typeof action.value !== "number" || !Number.isFinite(action.value) ||
+       action.value < 0 || action.value > 1))) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", action.kind === "remove"
+      ? "Expected a lane ID and Source Tick."
+      : "Expected a lane ID, Source Tick and normalized value in [0, 1].");
   }
   const pin = { ...expected };
   const project = await inspectEditionOstfp(source, limits);
@@ -5798,21 +5808,28 @@ async function editOstfpDeviceAutomationPoint(
   const points = records(lane.points);
   const limit = limits.maxExpandedBytes;
   let updated: ByteSequence;
-  if (action === "insert") {
+  if (action.kind === "insert") {
     if (old?.source === "point") {
       throw new SdkError("SDK.INVALID_ARGUMENT", "The requested Source Tick already has a saved point.");
     }
     const next = points.findIndex(point => typeof point.atTick === "number" && point.atTick > atTick);
     updated = insertValidatedArrayMembers(production.copyBytes(), ["automation", index, "points"],
-      [{ atTick, value }], limit, next < 0 ? undefined : next);
+      [{ atTick, value: action.value }], limit, next < 0 ? undefined : next);
   } else {
     const pointIndex = points.findIndex(point => point.atTick === atTick);
     if (pointIndex < 0 || old?.source !== "point") {
       throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The lane has no point at the requested Source Tick.");
     }
-    if (old.value === value) return project.original;
-    updated = replaceValidatedNestedArrayNumber(production.copyBytes(), "automation", index,
-      "points", pointIndex, "value", value, limit);
+    if (action.kind === "remove") {
+      if (points.length === 1) {
+        throw new SdkError("SDK.INVALID_ARGUMENT", "A saved automation lane must retain at least one point.");
+      }
+      updated = removeValidatedArrayMember(production.copyBytes(), ["automation", index, "points"], pointIndex, limit);
+    } else {
+      if (old.value === action.value) return project.original;
+      updated = replaceValidatedNestedArrayNumber(production.copyBytes(), "automation", index,
+        "points", pointIndex, "value", action.value, limit);
+    }
   }
   const updatedManifest = replaceValidatedNestedString(manifest.copyBytes(), "documents", "sha256",
     (await updated.identify()).sha256, limit, 0);
@@ -5823,7 +5840,13 @@ async function editOstfpDeviceAutomationPoint(
     project.score.original, trailing, limits);
   const reopened = await inspectEditionOstfp(output.copyBytes(), limits);
   const edited = reopened.inspectProductionAutomation(atTick).find(row => row.laneId === laneId);
-  if (edited?.source !== "point" || edited.value !== value) invalid("Staged automation value did not reopen.");
+  if (action.kind === "remove") {
+    if (edited?.source !== "held" && edited?.source !== "unresolved-baseline") {
+      invalid("Removed automation point did not reopen as an empty tick.");
+    }
+  } else if (edited?.source !== "point" || edited.value !== action.value) {
+    invalid("Staged automation value did not reopen.");
+  }
   return reopened.original;
 }
 

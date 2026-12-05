@@ -317,6 +317,13 @@ VST3のステップレーンでSource Tick 4の正規化値を0.25から0.125に
 
 [SDK API](../../../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point)
 
+<a id="remove-a-saved-device-automation-point"></a>
+## 保存済みデバイス・オートメーションの点を削除する
+
+Source Tick 1を削除すると、実VST3・CLAPは次の点まで直前のゲインを保持します。Undoで音声と元のZIPのバイト列まで復元することを確認します。
+
+[SDK API](../../../sdk/API_REFERENCE.md#remove-a-saved-device-automation-point)
+
 <a id="request-an-insertion-at-an-empty-source-tick"></a>
 ### 空いているSource Tickへの挿入を提案する
 

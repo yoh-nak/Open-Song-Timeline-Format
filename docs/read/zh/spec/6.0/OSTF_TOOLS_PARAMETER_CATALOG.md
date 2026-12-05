@@ -48,6 +48,8 @@ CLAP 测试开关明确将已知的原生值 0 和 1 映射到 JSON 布尔值。
 
 开发版 SDK 也能在同类轨道未占用的 Source Tick 插入一个归一化点。已有点的位置会被拒绝，宿主保留原始 ZIP 以便撤销。 [SDK API](../../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point)
 
+删除操作移除一个现有点并保留轨道。轨道必须至少保留一个点。在设备轨道的新首点之前，基准值未解析。 [SDK API](../../sdk/API_REFERENCE.md#remove-a-saved-device-automation-point)
+
 <a id="negotiating-a-persisted-edit"></a>
 
 ### 协商持久化编辑

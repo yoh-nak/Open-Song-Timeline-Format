@@ -48,6 +48,8 @@ CLAPの検証用スイッチでは、意味が分かっているネイティブ�
 
 同じ種類のレーンで、空いているSource Tickに正規化値を1点挿入するSDK操作もあります。すでに点がある位置は拒否し、ホストはUndoのために元のZIPを保持します。 [SDK API](../../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point)
 
+削除は既存の点1つを対象とし、レーンを保持します。レーンには1点以上が必要です。デバイスレーンの新しい先頭点より前では、保存上の基準値は未解決です。 [SDK API](../../sdk/API_REFERENCE.md#remove-a-saved-device-automation-point)
+
 <a id="negotiating-a-persisted-edit"></a>
 
 ### 保存編集をネゴシエートする

@@ -60,6 +60,8 @@ Pass the exact archive identity, lane ID, existing integer Source Tick and norma
 
 The development SDK can also insert one normalized point at an empty Source Tick in the same lane shape. An occupied tick is rejected and the host retains the base ZIP for Undo. [SDK API](../../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point)
 
+Removal stages one existing point and preserves the lane. The lane must retain at least one point. A position before the new first point of a device lane has an unresolved baseline. [SDK API](../../sdk/API_REFERENCE.md#remove-a-saved-device-automation-point)
+
 <a id="negotiating-a-persisted-edit"></a>
 
 ### Negotiating a persisted edit

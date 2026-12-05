@@ -309,6 +309,13 @@ The saved-automation verifier inserts 0.125 at Source Tick 2. VST3 changes at fr
 
 [SDK API](../../../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point)
 
+<a id="remove-a-saved-device-automation-point"></a>
+## Remove a saved device automation point
+
+Removing Source Tick 1 makes VST3 and CLAP hold the preceding value until the next point. The verifier checks exact archive and audio Undo.
+
+[SDK API](../../../sdk/API_REFERENCE.md#remove-a-saved-device-automation-point)
+
 <a id="request-an-insertion-at-an-empty-source-tick"></a>
 ### Request an insertion at an empty Source Tick
 

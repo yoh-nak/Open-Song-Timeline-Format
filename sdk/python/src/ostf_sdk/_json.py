@@ -115,16 +115,7 @@ def _append_validated_array_members(source, path, values, max_byte_length):
 
 def _insert_validated_array_members(source, path, values, max_byte_length, before_index=None):
     decoded = source.decode("utf-8")
-    opening = None
-    for part in path:
-        if isinstance(part, int):
-            if opening is None:
-                raise SdkError("SDK.INVALID_STRUCTURE", "A scoped append starts in a JSON object.")
-            opening = _array_item_token(decoded, opening, part)
-        else:
-            opening = _object_field_token(decoded, opening.start() if opening else 0, part)
-    if opening is None or opening[0] != "[":
-        raise SdkError("SDK.INVALID_STRUCTURE", "Expected a root array for scoped append.")
+    opening = _array_path_token(decoded, path)
     encoded = ",".join(json.dumps(value, separators=(",", ":")) for value in values)
     if before_index is not None:
         index = _array_item_token(decoded, opening, before_index).start()
@@ -143,6 +134,34 @@ def _insert_validated_array_members(source, path, values, max_byte_length, befor
             depth -= 1
         occupied = occupied or bool(token.strip())
     raise SdkError("SDK.INVALID_STRUCTURE", "Missing root array close token.")
+
+
+def _remove_validated_array_member(source, path, index, max_byte_length):
+    """Remove one value and its separator, retaining the surrounding tokens and whitespace."""
+    decoded = source.decode("utf-8")
+    item = _array_item_token(decoded, _array_path_token(decoded, path), index)
+    before = decoded[:item.start()]
+    after = decoded[_json_value_end(decoded, item):]
+    following = re.match(r"[ \t\r\n]*,", after)
+    if following:
+        updated = before + after[:following.end() - 1] + after[following.end():]
+    else:
+        updated = re.sub(r",([ \t\r\n]*)\Z", r"\1", before) + after
+    return ByteSequence.capture(updated.encode("utf-8"), max_byte_length)
+
+
+def _array_path_token(decoded, path):
+    opening = None
+    for part in path:
+        if isinstance(part, int):
+            if opening is None:
+                raise SdkError("SDK.INVALID_STRUCTURE", "A scoped array edit starts in a JSON object.")
+            opening = _array_item_token(decoded, opening, part)
+        else:
+            opening = _object_field_token(decoded, opening.start() if opening else 0, part)
+    if opening is None or opening[0] != "[":
+        raise SdkError("SDK.INVALID_STRUCTURE", "Expected an array for scoped edit.")
+    return opening
 
 
 def _array_value_tokens(decoded, opening):

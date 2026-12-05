@@ -317,6 +317,13 @@ El verificador inserta 0,125 en el Source Tick 2. VST3 cambia en la trama 2 y CL
 
 [SDK API](../../../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point)
 
+<a id="remove-a-saved-device-automation-point"></a>
+## Eliminar un punto de automatización guardado
+
+Al borrar el Source Tick 1, VST3 y CLAP mantienen la ganancia anterior hasta el punto siguiente. La prueba comprueba la restauración exacta del ZIP y del audio.
+
+[SDK API](../../../sdk/API_REFERENCE.md#remove-a-saved-device-automation-point)
+
 <a id="request-an-insertion-at-an-empty-source-tick"></a>
 ### Proponer una inserción en un Source Tick libre
 

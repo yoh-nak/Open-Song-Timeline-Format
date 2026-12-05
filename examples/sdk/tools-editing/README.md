@@ -295,6 +295,12 @@ The same saved-automation verifier inserts 0.125 at Source Tick 2 in the VST3 la
 
 [SDK API](../../../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point)
 
+## Remove a saved device automation point
+
+The [saved-automation verifier](check_saved_automation_edit.py) removes the point at Source Tick 1. VST3 and CLAP retain the preceding gain through frames 1 and 2, then apply the existing point at frame 3. The other lane and unrelated archive members retain their original bytes. The verifier also removes the first and tail points in a separate case, checks the unresolved baseline, and confirms that removing the final point is refused.
+
+The host's saved Undo restores the original ZIP bytes and VST3 audio. [SDK API](../../../sdk/API_REFERENCE.md#remove-a-saved-device-automation-point)
+
 <a id="request-an-insertion-at-an-empty-source-tick"></a>
 ### Request an insertion at an empty Source Tick
 

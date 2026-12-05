@@ -1581,3 +1581,10 @@ Indique la identidad exacta del ZIP, el ID de la pista, un tick de origen entero
 Use `insertOstfpDeviceAutomationPoint` o `insert_ostfp_device_automation_point` con la identidad exacta del ZIP base, límites, ID del carril, Source Tick libre y valor normalizado en [0, 1]. Conserva los puntos existentes y actualiza el hash de Production. Un tick ocupado da `SDK.INVALID_ARGUMENT`, un ZIP obsoleto `SDK.STALE_ARTIFACT`, un carril ausente `SDK.UNRESOLVED_RESOURCE` y un formato sin soporte `SDK.UNSUPPORTED_FORMAT`.
 
 [Ejemplo](../examples/sdk/tools-editing/README.md#insert-a-saved-device-automation-point)
+
+<a id="remove-a-saved-device-automation-point"></a>
+## Eliminar un punto de automatización guardado
+
+Pase la identidad exacta del ZIP base, límites, ID del carril y Source Tick existente a `removeOstfpDeviceAutomationPoint` o `remove_ostfp_device_automation_point`. El carril debe conservar un punto. Eliminar el inicial deja un valor base sin resolver hasta el siguiente punto. Un punto ausente devuelve `SDK.UNRESOLVED_RESOURCE` y eliminar el último devuelve `SDK.INVALID_ARGUMENT`.
+
+[Ejemplo](../examples/sdk/tools-editing/README.md#remove-a-saved-device-automation-point)

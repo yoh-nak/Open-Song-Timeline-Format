@@ -48,6 +48,8 @@ Indique la identidad exacta del ZIP, el ID de la pista, un tick de origen entero
 
 El SDK de desarrollo también puede insertar un punto normalizado en un Source Tick libre del mismo tipo de carril. Una posición ocupada se rechaza y el host conserva el ZIP base para Deshacer. [SDK API](../../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point)
 
+La eliminación retira un punto existente y conserva el carril. El carril debe retener al menos un punto. Antes del nuevo primer punto no se resuelve el valor base del dispositivo. [SDK API](../../sdk/API_REFERENCE.md#remove-a-saved-device-automation-point)
+
 <a id="negotiating-a-persisted-edit"></a>
 
 ### Negociar una edición persistente

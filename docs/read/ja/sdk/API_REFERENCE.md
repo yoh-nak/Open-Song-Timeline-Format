@@ -1569,3 +1569,10 @@ C++はスコアと素材それぞれのバイト数と小文字の16進ハッシ
 `insertOstfpDeviceAutomationPoint`／`insert_ostfp_device_automation_point` に元のZIPの識別情報、ZIP上限、レーンID、空いているSource Tick、[0, 1]の正規化値を渡します。既存の点と他のZIPメンバーを保持し、Productionのダイジェストを更新します。点がある位置は `SDK.INVALID_ARGUMENT`、元のZIPが異なる場合は `SDK.STALE_ARTIFACT`、レーンがない場合は `SDK.UNRESOLVED_RESOURCE`、対応外のレーンや付随文書は `SDK.UNSUPPORTED_FORMAT` です。
 
 [実機の再現手順](../examples/sdk/tools-editing/README.md#insert-a-saved-device-automation-point)
+
+<a id="remove-a-saved-device-automation-point"></a>
+## 保存済みデバイス・オートメーションの点を削除する
+
+`removeOstfpDeviceAutomationPoint`／`remove_ostfp_device_automation_point` に元のZIPの識別情報、上限、レーンID、既存のSource Tickを渡します。レーンには1点以上が必要です。先頭の点を削除した場合、新しい先頭点まで保存上の基準値は未解決です。点がなければ `SDK.UNRESOLVED_RESOURCE`、最後の1点の削除は `SDK.INVALID_ARGUMENT` です。
+
+[実機の再現手順](../examples/sdk/tools-editing/README.md#remove-a-saved-device-automation-point)

@@ -317,6 +317,13 @@ CLAP 原生测试在第 1 帧将增益设为 50%，在第 3 帧设为 25%。测�
 
 [SDK API](../../../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point)
 
+<a id="remove-a-saved-device-automation-point"></a>
+## 删除已保存的设备自动化点
+
+删除 Source Tick 1 后，VST3 与 CLAP 保持前一点增益，直到下一点。验证程序检查撤销能恢复原始 ZIP 字节和音频。
+
+[SDK API](../../../sdk/API_REFERENCE.md#remove-a-saved-device-automation-point)
+
 <a id="request-an-insertion-at-an-empty-source-tick"></a>
 ### 提议在未占用的 Source Tick 插入点
 

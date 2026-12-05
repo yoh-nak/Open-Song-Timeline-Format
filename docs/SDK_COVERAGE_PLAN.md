@@ -72,6 +72,8 @@ The saved-lane replay reopens one OSTFP in both SDKs, evaluates normalized step 
 
 Both SDKs insert one normalized point at an unoccupied Source Tick while preserving existing points and unrelated member bytes. Windows verifies the inserted value at sample frame 2, the unchanged CLAP lane, and exact Undo before and after a competing save. [Insertion example](../examples/sdk/tools-editing/README.md#insert-a-saved-device-automation-point)
 
+Both SDKs remove an existing numeric device step point while preserving neighboring tokens. Windows VST3 and CLAP hold the preceding gain after removal, and Undo restores the original ZIP and VST3 sound. The writer rejects deletion of a lane's final point. [Removal example](../examples/sdk/tools-editing/README.md#remove-a-saved-device-automation-point)
+
 The saved insertion reference negotiates a distinct host capability and requires an empty tick in the pinned ZIP. TypeScript and Python produce identical proposal bytes. A same-tick SQLite competitor wins without enabling Undo for the losing insertion, and a fresh request for the occupied tick is rejected. [Insertion proposal replay](../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
 
 The Windows VST3 Tool fixture advertises insertion and returns the same scoped proposal bytes as both SDKs. The reference host uses that native offer for SQLite commit, conflict and Undo. The Tool declines an unrelated lane or a replacement-shaped context. [Native insertion offer](../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)

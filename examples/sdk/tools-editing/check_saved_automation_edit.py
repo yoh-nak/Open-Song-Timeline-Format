@@ -15,7 +15,7 @@ from native_state_checkpoint import PROJECT, _prepare, _restart_undo, _store
 from ostf_sdk import (
     ByteSequence, SdkError, encode_draft_tool_proposal_request, insert_ostfp_device_automation_point,
     inspect_edition_ostfp, parse_draft_tool_description,
-    replace_ostfp_device_automation_point,
+    remove_ostfp_device_automation_point, replace_ostfp_device_automation_point,
 )
 from saved_automation_proposal import (
     CAPABILITIES, FEATURES, INSERT_FEATURES, INSERT_OPERATION, OPERATION, TARGET, encode_request,
@@ -361,6 +361,64 @@ def verify_insert_proposal(directory, source, inserted, identity, parameters, pa
     check_saved_insertion_sync(directory / "saved-automation-insertion-sync", checkpoints, native=sync_probe)
 
 
+def verify_removal(directory, source, removed, parameters, pairs):
+    lane = "vst3-gain-lane"
+    original = ByteSequence.capture(source, LIMITS.max_archive_bytes)
+    opened = inspect_edition_ostfp(source, LIMITS)
+    edited = inspect_edition_ostfp(removed.copy_bytes(), LIMITS)
+    require(edited.member_paths == opened.member_paths, "removing one point changed archive member paths")
+    for member in opened.member_paths:
+        if member not in ("manifest.json", PRODUCTION):
+            require(opened.read_member(member).copy_bytes() == edited.read_member(member).copy_bytes(),
+                    f"removing one point changed {member}")
+    before_bytes = opened.read_member(PRODUCTION).copy_bytes()
+    point = b'{"atTick":1,"value":0.5},'
+    require(before_bytes.count(point) == 1 and edited.read_member(PRODUCTION).copy_bytes() ==
+            before_bytes.replace(point, b"", 1), "removal rewrote surrounding Production tokens")
+
+    def remove(archive, tick):
+        return remove_ostfp_device_automation_point(archive.copy_bytes(), archive.identify(), LIMITS, lane, tick)
+
+    head = remove(original, 0)
+    head_view = inspect_edition_ostfp(head.copy_bytes(), LIMITS)
+    first = next(row for row in head_view.inspect_production_automation(0) if row.lane_id == lane)
+    require(first.source == "unresolved-baseline" and first.value is None,
+            "deleting the first point supplied a fabricated baseline")
+    tail = remove(head, 6)
+    single = remove(tail, 4)
+    for archive, tick, code in ((single, 1, "SDK.INVALID_ARGUMENT"), (original, 2, "SDK.UNRESOLVED_RESOURCE")):
+        try:
+            remove(archive, tick)
+        except SdkError as error:
+            require(error.diagnostic.code == code, f"expected {code} for removal, got {error.diagnostic.code}")
+        else:
+            raise AssertionError(f"{code} was not raised")
+
+    before = read_plan(source, parameters)
+    after = read_plan(removed.copy_bytes(), parameters)
+    require(after["clap"] == before["clap"] and all(point[0] != 1 for point in after["vst3"]["frames"]),
+            "removal altered another lane or left the deleted event in place")
+    require(render(pairs[0], after["vst3"]["input"], vst3=True) == [[1, 1, 1, .25, 25]],
+            "VST3 did not hold the previous value after deletion")
+    clap = remove_ostfp_device_automation_point(source, original.identify(), LIMITS, "clap-gain-lane", 1)
+    clap_plan = read_plan(clap.copy_bytes(), parameters)
+    require(clap_plan["vst3"] == before["vst3"] and
+            render(pairs[1], clap_plan["clap"]["input"], vst3=False) == [[1, 1, 1, .25, -1, -1, -1, -.25, 25]],
+            "CLAP did not hold the previous value or rewrote the VST3 lane")
+
+    database = directory / "remove.sqlite"
+    with closing(_store(database)) as store:
+        require(store.replace(PROJECT, None, original, "seed").revision == "1", "seed revision differs")
+        base = store.read(PROJECT)
+        _prepare(store, base, removed, "remove")
+        require(store.replace(PROJECT, base.revision, removed, "remove").revision == "2", "removal did not save")
+    require(_restart_undo(database, "remove") == {"state": "saved", "revision": "3"}, "removal Undo failed")
+    with closing(_store(database)) as store:
+        restored = store.read(PROJECT).bytes.copy_bytes()
+        require(restored == source and render(pairs[0], read_plan(restored, parameters)["vst3"]["input"], vst3=True) ==
+                [[1, .5, .5, .25, 25]], "removal Undo did not recover the exact ZIP and audio")
+
+
 def verify(paths, sync_probe=None, native_tool=None):
     parameters, states = {}, []
     pairs = (paths[:2], paths[2:])
@@ -375,6 +433,7 @@ def verify(paths, sync_probe=None, native_tool=None):
     stage = replace_ostfp_device_automation_point
     edited = stage(source, identity, LIMITS, lane, 4, .125)
     inserted = insert_ostfp_device_automation_point(source, identity, LIMITS, lane, 2, .125)
+    removed = remove_ostfp_device_automation_point(source, identity, LIMITS, lane, 1)
     require(stage(source, identity, LIMITS, lane, 4, .25).copy_bytes() == source, "no-op changed the archive")
     linear = build_fixture(tuple(states), parameters, interpolation="linear")
     try:
@@ -418,16 +477,18 @@ def verify(paths, sync_probe=None, native_tool=None):
 
     with TemporaryDirectory() as workspace:
         directory = Path(workspace)
-        source_path, output_path, linear_path, insert_path = (directory / name for name in
-            ("before.ostfp", "after.ostfp", "linear.ostfp", "insert.ostfp"))
+        source_path, output_path, linear_path, insert_path, remove_path = (directory / name for name in
+            ("before.ostfp", "after.ostfp", "linear.ostfp", "insert.ostfp", "remove.ostfp"))
         source_path.write_bytes(source)
         linear_path.write_bytes(linear)
         subprocess.run(["node", str(HERE / "write-saved-automation.mjs"), str(source_path), str(output_path),
-                        str(linear_path), str(insert_path)],
+                        str(linear_path), str(insert_path), str(remove_path)],
                        check=True, timeout=15)
         require(output_path.read_bytes() == edited.copy_bytes(), "the writers disagree on fixture bytes")
         require(insert_path.read_bytes() == inserted.copy_bytes(), "the insertion writers disagree on fixture bytes")
         verify_insert(directory, source, inserted, identity, linear, parameters, pairs, native_tool, sync_probe)
+        require(remove_path.read_bytes() == removed.copy_bytes(), "the removal writers disagree on fixture bytes")
+        verify_removal(directory, source, removed, parameters, pairs)
         restored, merged, undo_merged = verify_proposal(directory, original, edited, sync_probe, native_tool)
         require(restored == source, "Undo failed to recover exact OSTFP bytes")
         require(render(pairs[0], read_plan(restored, parameters)["vst3"]["input"], vst3=True) == [[1, .5, .5, .25, 25]],
@@ -444,6 +505,7 @@ def verify(paths, sync_probe=None, native_tool=None):
           "old revisions were refused and the competing CLAP point and sound were preserved.")
     print("Both SDKs inserted the same point at Source Tick 2. Native audio and both exact Undo paths passed.")
     print("Both SDKs matched 13 insertion checkpoints and their scoped Project Sync reads.")
+    print("Both SDKs removed the same point. VST3 and CLAP held the previous value, and Undo restored exact bytes.")
     if native_tool:
         print("Live VST3 insertion offers matched both SDK encoders and passed the host transaction checks.")
 

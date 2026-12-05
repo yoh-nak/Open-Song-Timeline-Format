@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存済みオートメーションの点を削除する
+
+developの3ad7636bから、数値のデバイス・ステップレーンの既存点を1つ削除するAPIを両SDKに追加した。Source Tick 1の削除では同じZIPを生成し、実VST3・CLAPがフレーム1・2で直前の値を保持することを確認した。先頭点を削除したときは新しい先頭点まで基準値が未解決で、最後に残った1点の削除は拒否した。別プロセスのUndoで元のZIPとVST3の音声を復元し、既存の挿入・置換・同期も通過。次は削除をToolから提案し、確認した値と元のZIPを照合する。正式リリースは保留。 [APIの契約](../sdk/API_REFERENCE.md#remove-a-saved-device-automation-point)
+
 ## 挿入・Undo・競合で確定した点を別Toolに同期する
 
 developのf42987acから、挿入前の空き位置、挿入、Undo、他レーンの保存、同じ位置への競合を含む13段階を、Python・JavaScriptと実VST3 Tool 2個で照合した。VST3を監視するToolは `null → 0.125 → null` を読み、同じ位置に先に保存された値 `0.375` も取得した。プレビュー・拒否・古い提案の再送では読み込みは増えなかった。既存の置換・再提案の同期試験も通過。正式リリースは保留。次は既存点の削除と、削除後に保持される値・Undoを両SDKで確かめる。 [同期の実機例](../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)

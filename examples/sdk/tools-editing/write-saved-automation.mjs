@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import {
-  insertOstfpDeviceAutomationPoint, inspectEditionOstfp, replaceOstfpDeviceAutomationPoint,
+  insertOstfpDeviceAutomationPoint, inspectEditionOstfp, removeOstfpDeviceAutomationPoint,
+  replaceOstfpDeviceAutomationPoint,
 } from "../../../sdk/typescript/dist/index.js";
 
-const [sourcePath, outputPath, linearPath, insertPath] = process.argv.slice(2);
+const [sourcePath, outputPath, linearPath, insertPath, removePath] = process.argv.slice(2);
 const limits = { maxArchiveBytes: 1_000_000, maxMembers: 16, maxExpandedBytes: 1_000_000 };
 const source = await readFile(sourcePath);
 const project = await inspectEditionOstfp(source, limits);
@@ -38,4 +39,22 @@ if (insertPath) {
   await assert.rejects(insertOstfpDeviceAutomationPoint(linear, await linearProject.original.identify(), limits, lane, 2, 0.125),
     error => error.diagnostic.code === "SDK.UNSUPPORTED_FORMAT");
   await writeFile(insertPath, inserted.copyBytes(), { flag: "wx" });
+}
+if (removePath) {
+  const remove = async (archive, tick) =>
+    removeOstfpDeviceAutomationPoint(archive.copyBytes(), await archive.identify(), limits, lane, tick);
+  const removed = await remove(project.original, 1);
+  const opened = await inspectEditionOstfp(removed.copyBytes(), limits);
+  const held = opened.inspectProductionAutomation(1).find(row => row.laneId === lane);
+  assert.ok(held?.source === "held" && held.value === 1);
+  const head = await remove(project.original, 0);
+  const headProject = await inspectEditionOstfp(head.copyBytes(), limits);
+  assert.equal(headProject.inspectProductionAutomation(0).find(row => row.laneId === lane).source, "unresolved-baseline");
+  const tail = await remove(head, 6);
+  const single = await remove(tail, 4);
+  await assert.rejects(remove(single, 1), error => error.diagnostic.code === "SDK.INVALID_ARGUMENT");
+  await assert.rejects(remove(project.original, 2), error => error.diagnostic.code === "SDK.UNRESOLVED_RESOURCE");
+  await assert.rejects(removeOstfpDeviceAutomationPoint(removed.copyBytes(), identity, limits, lane, 4),
+    error => error.diagnostic.code === "SDK.STALE_ARTIFACT");
+  await writeFile(removePath, removed.copyBytes(), { flag: "wx" });
 }
