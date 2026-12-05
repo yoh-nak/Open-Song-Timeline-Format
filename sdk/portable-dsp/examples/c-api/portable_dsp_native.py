@@ -43,18 +43,18 @@ def positive_size(value):
     return count
 
 
-class PreparedStream:
-    """Internal owner of a prepared interleaved C processor."""
+class PreparedHandle:
+    """Internal owner of a prepared C processor."""
 
     def __init__(self, library_path, *, name, symbol, sample_rate_hz, max_block_frames,
                  channels, settings, create_suffix="create"):
         self._name = name
         self._channels = positive_size(channels)
+        self._handle = None
         capacity = positive_size(max_block_frames)
         self._library = load_library(library_path)
         try:
             create = getattr(self._library, f"portable_dsp_c_{symbol}_{create_suffix}")
-            self._process = getattr(self._library, f"portable_dsp_c_{symbol}_process")
             self._reset = getattr(self._library, f"portable_dsp_c_{symbol}_reset")
             self._destroy = getattr(self._library, f"portable_dsp_c_{symbol}_destroy")
         except AttributeError as error:
@@ -64,8 +64,6 @@ class PreparedStream:
                            *(setting_type for setting_type, _ in settings),
                            ctypes.POINTER(ctypes.c_void_p)]
         create.restype = ctypes.c_int32
-        self._process.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_float), ctypes.c_size_t, ctypes.c_size_t]
-        self._process.restype = ctypes.c_int32
         self._reset.argtypes = [ctypes.c_void_p]
         self._reset.restype = ctypes.c_int32
         self._destroy.argtypes = [ctypes.c_void_p]
@@ -86,20 +84,12 @@ class PreparedStream:
             raise RuntimeError(f"The Portable DSP {self._name} is closed.")
         return self._handle
 
-    def process(self, samples):
-        """Process a writable native interleaved Float32 block in place."""
-        handle = self._open_handle()
+    def _float_block(self, samples):
         count, storage = float_storage(samples)
         frames, remainder = divmod(count, self._channels)
         if remainder:
             raise ValueError("The sample count must be a multiple of the channel count.")
-        status = self._process(handle, storage, frames, count)
-        if status == 1:
-            raise ValueError("The block exceeds the configured maximum frame count or the stream needs a reset.")
-        if status == 4:
-            raise ArithmeticError(f"The Portable DSP {self._name} rejected a non-finite or out-of-range sample.")
-        if status != 0:
-            raise RuntimeError(f"Unexpected Portable DSP status {status}.")
+        return count, frames, storage
 
     def reset(self):
         """Clear history and keep the stream configuration."""
@@ -124,3 +114,32 @@ class PreparedStream:
 
     def __exit__(self, exc_type, exc_value, traceback):
         self.close()
+
+
+class PreparedStream(PreparedHandle):
+    """Internal owner of an in-place interleaved C processor."""
+
+    def __init__(self, library_path, *, name, symbol, sample_rate_hz, max_block_frames,
+                 channels, settings, create_suffix="create"):
+        super().__init__(library_path, name=name, symbol=symbol, sample_rate_hz=sample_rate_hz,
+                         max_block_frames=max_block_frames, channels=channels, settings=settings,
+                         create_suffix=create_suffix)
+        try:
+            self._process = getattr(self._library, f"portable_dsp_c_{symbol}_process")
+        except AttributeError as error:
+            self.close()
+            raise RuntimeError(f"The loaded Portable DSP library does not expose the {name} API.") from error
+        self._process.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_float), ctypes.c_size_t, ctypes.c_size_t]
+        self._process.restype = ctypes.c_int32
+
+    def process(self, samples):
+        """Process a writable native interleaved Float32 block in place."""
+        handle = self._open_handle()
+        count, frames, storage = self._float_block(samples)
+        status = self._process(handle, storage, frames, count)
+        if status == 1:
+            raise ValueError("The block exceeds the configured maximum frame count or the stream needs a reset.")
+        if status == 4:
+            raise ArithmeticError(f"The Portable DSP {self._name} rejected a non-finite or out-of-range sample.")
+        if status != 0:
+            raise RuntimeError(f"Unexpected Portable DSP status {status}.")

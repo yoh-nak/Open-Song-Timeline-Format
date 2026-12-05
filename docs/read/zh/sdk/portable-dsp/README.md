@@ -394,6 +394,14 @@ with SamplePeakLimiter("./c-abi-install/lib/libportable_dsp_c.so",
 
 在 C 示例目录中运行 `python portable_dsp_sample_peak_limiter.py SHARED_LIBRARY --lookahead`。创建 `LookaheadSamplePeakLimiter` 时指定正值 `lookahead_frames` 和字节预算 `max_history_bytes`。通过 `latency_frames` 查询延迟，通过 `process(samples)` 处理输入，最后用可写的交错 Float32 缓冲区调用 `drain(samples)`。返回值是写入的帧数。排出音频后，继续输入前需要重置。示例报告两帧延迟和两帧尾部。保留零前瞻符号的旧 ABI 1 库仍可使用 `SamplePeakLimiter`。 [独立 Python 源码](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter.py)
 
+<a name="python-sine-voice"></a>
+
+#### 在独立 Python 中渲染单音音源
+
+在 C 示例目录运行 `python portable_dsp_sine_voice.py SHARED_LIBRARY`。`SineVoice` 接收可写的交错 Float32 缓冲区和 `SineEvent` 序列。`note-on` 包含块内帧位置、无符号音符 ID、频率（Hz）及增益。`note-off` 使用相同 ID，频率与增益为零。上下文管理器释放原生句柄。
+
+示例设置双声道、四帧起音与释放，并输出左声道的八个样本。较早的 ABI 1 库缺少音源符号时，会在创建时报告。 [独立 Python 源码](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice.py)
+
 <a name="compress-pcm16-wav"></a>
 
 <a id="write-a-compressed-pcm16-wav"></a>

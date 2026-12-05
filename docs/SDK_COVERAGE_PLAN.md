@@ -88,6 +88,8 @@ The standalone C++ instrument primitive renders one sine voice from block-relati
 
 The optional C ABI exposes the same instrument for interleaved Float32. The installed C consumer verified preallocated event capacity, note timing, reset and whole-block rejection. Windows retained all 29 previous ABI 1 exports and added four voice functions. [Instrument C ABI](../sdk/portable-dsp/README.md#c-abi-sine-voice)
 
+The optional standalone Python example renders the installed instrument through ctypes. Windows verified split-note playback, invalid-event rollback, parameter bounds and detection of an earlier ABI 1 library without voice exports. [Python instrument example](../sdk/portable-dsp/README.md#python-sine-voice)
+
 The optional independent CLAP sine module accepts MIDI 1.0 Note On and Note Off and uses the planar Portable DSP output. The Windows host and independent validator checked sample-rate handling, MIDI event timing and stereo rendering. Production DAW integration remains unverified. [CLAP sine instrument](../sdk/portable-dsp/README.md#clap-sine-instrument)
 
 ## AI connection for OSTF clients

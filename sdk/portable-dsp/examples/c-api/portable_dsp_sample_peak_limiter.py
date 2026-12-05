@@ -7,7 +7,7 @@ import operator
 from pathlib import Path
 import sys
 
-from portable_dsp_native import PreparedStream, float_storage, positive_size
+from portable_dsp_native import PreparedStream, positive_size
 
 
 def _release_frames(value):
@@ -68,10 +68,7 @@ class LookaheadSamplePeakLimiter(PreparedStream):
     def drain(self, samples):
         """Write the tail into a caller-owned interleaved buffer and return frames written."""
         handle = self._open_handle()
-        count, storage = float_storage(samples)
-        frames, remainder = divmod(count, self._channels)
-        if remainder:
-            raise ValueError("The sample count must be a multiple of the channel count.")
+        count, frames, storage = self._float_block(samples)
         written = ctypes.c_size_t()
         status = self._drain(handle, storage, frames, count, ctypes.byref(written))
         if status == 1:

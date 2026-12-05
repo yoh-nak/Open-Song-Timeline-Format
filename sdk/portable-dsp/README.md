@@ -376,6 +376,14 @@ The first stereo pair becomes (0.5, −1). The second becomes approximately (0.1
 
 Run `python portable_dsp_sample_peak_limiter.py SHARED_LIBRARY --lookahead` in the C example directory. `LookaheadSamplePeakLimiter` requires a positive `lookahead_frames` and an explicit `max_history_bytes`. Read the delay from `latency_frames`, call `process(samples)` for input, then call `drain(samples)` with writable interleaved Float32 buffers. Each drain returns the number of frames written. After a drain writes audio, reset the limiter before supplying more input. The example reports two frames of latency and two frames of tail. Older ABI 1 libraries can still use `SamplePeakLimiter` when the zero-lookahead symbols are present. [Standalone Python code](examples/c-api/portable_dsp_sample_peak_limiter.py)
 
+<a name="python-sine-voice"></a>
+
+#### Render the instrument from standalone Python
+
+Run `python portable_dsp_sine_voice.py SHARED_LIBRARY` from the C examples directory. `SineVoice` accepts writable interleaved Float32 storage and a sequence of `SineEvent` values. A note-on contains a block-relative frame, `note-on`, unsigned note ID, frequency in Hz and gain. A note-off uses `note-off`, the same note ID and zero frequency and gain. The context manager releases the native handle.
+
+The example creates two channels, sets a four-frame attack and release, and prints eight left-channel samples using the installed C library. Older ABI 1 libraries report missing sine-voice support when this class is opened. [Standalone Python source](examples/c-api/portable_dsp_sine_voice.py)
+
 <a name="compress-pcm16-wav"></a>
 
 #### Write a compressed PCM16 WAV

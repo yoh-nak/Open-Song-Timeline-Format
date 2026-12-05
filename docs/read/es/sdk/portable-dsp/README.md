@@ -394,6 +394,14 @@ El primer par estéreo pasa a (0.5, −1). El segundo pasa aproximadamente a (0.
 
 Ejecuta `python portable_dsp_sample_peak_limiter.py SHARED_LIBRARY --lookahead` en el directorio del ejemplo en C. Especifica un `lookahead_frames` positivo y un `max_history_bytes` explícito en `LookaheadSamplePeakLimiter`. Consulta `latency_frames`, pasa la entrada a `process(samples)` y recupera la cola con `drain(samples)` en búferes Float32 entrelazados y modificables. El retorno indica cuántos cuadros se escribieron. Una vez obtenida la cola, reinicia el limitador antes de procesar más entrada. El ejemplo informa dos cuadros de latencia y dos de cola. Las bibliotecas ABI 1 anteriores con los símbolos sin anticipación siguen admitiendo `SamplePeakLimiter`. [Código Python autónomo](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter.py)
 
+<a name="python-sine-voice"></a>
+
+#### Renderizar el instrumento desde Python autónomo
+
+Ejecuta `python portable_dsp_sine_voice.py SHARED_LIBRARY` en el directorio de los ejemplos en C. `SineVoice` recibe un búfer intercalado Float32 modificable y una secuencia de `SineEvent`. Un `note-on` indica la posición, el ID sin signo, la frecuencia en Hz y la ganancia. Un `note-off` usa el mismo ID con frecuencia y ganancia cero. El gestor de contexto libera el identificador nativo.
+
+El ejemplo configura dos canales y cuatro cuadros de ataque y liberación. Muestra ocho muestras del canal izquierdo. Las bibliotecas ABI 1 anteriores indican que el instrumento no está disponible si faltan sus símbolos. [Código Python autónomo](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice.py)
+
 <a name="compress-pcm16-wav"></a>
 
 <a id="write-a-compressed-pcm16-wav"></a>

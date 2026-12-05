@@ -394,6 +394,14 @@ with SamplePeakLimiter("./c-abi-install/lib/libportable_dsp_c.so",
 
 Cの実行例のディレクトリで `python portable_dsp_sample_peak_limiter.py SHARED_LIBRARY --lookahead` を実行します。`LookaheadSamplePeakLimiter` には正の `lookahead_frames` と履歴容量 `max_history_bytes` を指定します。`latency_frames` で遅延を読み、`process(samples)` で入力を処理し、最後に書き込み可能なインターリーブFloat32バッファを `drain(samples)` に渡します。戻り値は書き込んだフレーム数です。排出で音を取り出した後、新しく入力する前にリセットします。例では遅延も排出も2フレームです。以前のABI 1でも、ゼロ先読みのシンボルがあれば `SamplePeakLimiter` を使えます。 [独立したPythonの実行例](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter.py)
 
+<a name="python-sine-voice"></a>
+
+#### 独立したPythonアプリから単音音源を鳴らす
+
+Cの実行例のディレクトリで `python portable_dsp_sine_voice.py SHARED_LIBRARY` を実行します。`SineVoice` に書き込み可能なインターリーブFloat32と `SineEvent` の列を渡します。ノートオンはブロック内フレーム、`note-on`、符号なしノートID、周波数（Hz）、ゲインを指定します。ノートオフには `note-off`、同じID、周波数・ゲインとも0を指定します。コンテキストマネージャーでネイティブハンドルを解放できます。
+
+例は左右2チャンネルで、アタック・リリース各4フレームの出力から左8サンプルを表示します。以前のABI 1ライブラリに音源がなければ、作成時にその旨を報告します。 [Pythonの音源実行例](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice.py)
+
 <a name="compress-pcm16-wav"></a>
 
 <a id="write-a-compressed-pcm16-wav"></a>
