@@ -4,7 +4,7 @@
 
 ## AUv3試験用ユニットでサンプル位置を指定する
 
-developの1256bdd3から、OSTFPのSource Tick 16に保存したゲイン点を48 kHzのサンプル375に対応付ける試験を追加した。AUv3の予約APIで1点を送り、最初の512サンプルが75%から25%へ指定した位置で変化するか、次のブロックともう片方のインスタンスも確認する。Windowsでパッケージの位置計算は通過。実測はmacOS CIで確認する。 [Appleのサンプル時刻API](https://developer.apple.com/documentation/audiotoolbox/aueventsampletime)
+developのf4173496をmacOSのジョブ145812821276で検証した。OSTFPのSource Tick 16を48 kHzのサンプル375に変換し、AUv3の予約APIへ渡した。試験用ユニットは指定位置で75%から25%に切り替わり、512サンプルをすべて照合できた。次のブロックでは25%を維持し、もう片方は75%のままだった。Apple標準ミキサーでは平滑化が入るため、次は確認した試験用パラメーターと対象ブロックだけに時刻指定の許可を与える経路を検証する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47564420518/job/145812821276) · [Appleのサンプル時刻API](https://developer.apple.com/documentation/audiotoolbox/aueventsampletime)
 
 ## AUv3のMCP確定結果を接続権限で制限する
 
