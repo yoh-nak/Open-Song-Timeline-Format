@@ -97,6 +97,38 @@ def replay_adjacent(pair, format_name, windows):
             f"{format_name} accepted a stale gain in the second block")
 
 
+def replay_seek(pair, format_name, windows, original, foreign):
+    vst3 = format_name == "vst3"
+    start = 2
+    plan = windows[start][format_name]["input"]
+    encoded_plan = encode_plan(plan)
+    failure = 4 if vst3 else 3
+    normal = automation_command(*pair, vst3=vst3)
+    seek = automation_command(*pair, vst3=vst3, seek=True)
+
+    def run(command, payload):
+        return subprocess.run(command, input=payload, text=True, capture_output=True, timeout=10)
+
+    unprepared = run(normal, encoded_plan)
+    require(unprepared.returncode == failure and not rendered_blocks(unprepared.stdout, vst3=vst3),
+            f"{format_name} rendered a seek window without the held gain")
+    for state in (original, foreign):
+        refused = run(seek, f"{start} {state.data.hex()}\n{encoded_plan}")
+        require(refused.returncode == failure and not rendered_blocks(refused.stdout, vst3=vst3),
+                f"{format_name} rendered a seek window with the wrong state")
+
+    # The disposable fixture is restored and prepared in advance at the saved lane's held gain.
+    with open_native(pair, clap=not vst3) as native:
+        require(native.restore_state(original.data), f"{format_name} could not restore the saved initial state")
+        require(native.compare_and_set(1, native.parameter_id, 100, plan["before"])["status"] == "applied",
+                f"{format_name} could not prepare the held gain")
+        prepared = native.capture_state()
+    resumed = run(seek, f"{start} {prepared.hex()}\n{encoded_plan}")
+    expected = [.5, .25, 0, 0, 0] if vst3 else [.5, .25, 0, 0, -.5, -.25, 0, 0, 0]
+    require(resumed.returncode == 0 and rendered_blocks(resumed.stdout, vst3=vst3) == [expected],
+            resumed.stderr or f"{format_name} did not render the prepared seek window")
+
+
 def main(paths):
     states = []
     parameter_ids = {}
@@ -136,9 +168,10 @@ def main(paths):
         require(refused.returncode != 0 and b"collide" in refused.stderr, "JavaScript accepted two points at one frame")
     replay(*paths[:2], vst3=True, saved_input=windows[0]["vst3"]["input"])
     replay(*paths[2:], saved_input=windows[0]["clap"]["input"])
-    for format_name, pair in zip(FORMATS, (paths[:2], paths[2:]), strict=True):
+    for index, (format_name, pair) in enumerate(zip(FORMATS, (paths[:2], paths[2:]), strict=True)):
         replay_adjacent(pair, format_name, windows)
-    print("Saved OSTFP: both SDKs matched six windows; both native instances carried gain across three adjacent blocks.")
+        replay_seek(pair, format_name, windows, states[index], states[1 - index])
+    print("Saved OSTFP: both formats carried adjacent blocks and restored the 50% starting gain after seeking to sample 2.")
 
 
 if __name__ == "__main__":

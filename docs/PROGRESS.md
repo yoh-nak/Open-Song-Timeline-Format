@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## シーク先の保持ゲインを復元してから再生する
+
+developの3f4d14d4から、VST3とCLAPの検証用モジュールでサンプル2へのシークを確認した。保存レーンの50%を専用のネイティブ状態として準備し、再生前に復元すると、モノラルまたは左チャンネルで0.5・0.25・0・0になった。未準備のインスタンス、元の100%の状態、別形式の状態ではレンダーを開始しなかった。連続ブロックの再検証とCLAP CTest 10件も通過した。音声履歴が必要な処理は継続課題。正式リリースは保留。次は既存の保存とUndoの経路を用い、保存済みのステップレーン1本をSource Tickで編集し、Scoreとネイティブ状態の原本を維持する。 [シークの再現手順](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)
+
 ## 同じ実プラグインで隣接ブロックの値を引き継ぐ
 
 developのcf97c90aから、同じVST3・CLAPインスタンスで絶対サンプル0・4・8のブロックを連続再生した。最初の出力は1・0.5・0.5・0.25、2番目は25%で受け渡し、オフセット0で無音化した。イベントなしの3番目も無音を維持した。2番目の開始値を誤って100%とする試験は、最初のブロック完了後に両形式で拒否された。両SDKの6つの計画と、既存のVST3ゲイン・Tool検出・CLAP CTest 10件も通過した。正式リリースは保留。次はシーク開始時に保持値を明示的に復元する経路と、未準備の再生を拒否する経路を比較する。 [連続ブロックの音声表](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)

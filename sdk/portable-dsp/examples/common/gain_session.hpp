@@ -3,6 +3,7 @@
 
 #include <array>
 #include <cmath>
+#include <cstdint>
 #include <iomanip>
 #include <iostream>
 #include <limits>
@@ -68,6 +69,17 @@ inline std::string from_hex(const std::string& text) {
         bytes += static_cast<char>((high << 4) | low);
     }
     return bytes;
+}
+
+inline std::string read_seek_state(std::istream& commands, std::int64_t& sample) {
+    char line[128]{};
+    if (!commands.getline(line, sizeof(line))) return {};
+    std::istringstream header(line);
+    header.imbue(std::locale::classic());
+    std::string hex, extra;
+    if (!(header >> sample >> hex) || sample <= 0 ||
+        sample > std::numeric_limits<std::int64_t>::max() - 64 || (header >> extra)) return {};
+    return from_hex(hex);
 }
 
 template <class Read, class CanSet, class Set, class Capture, class Restore>

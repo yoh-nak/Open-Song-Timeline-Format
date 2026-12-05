@@ -14,11 +14,11 @@ def encode(value):
     return json.dumps(value, allow_nan=False).encode()
 
 
-def automation_command(executable, module, *, vst3=False):
+def automation_command(executable, module, *, vst3=False, seek=False):
     command = [str(Path(path).resolve(strict=True)) for path in (executable, module)]
     if vst3:
         command.append("--fixture")
-    command.append("--automation-session")
+    command.append("--automation-seek" if seek else "--automation-session")
     return command
 
 

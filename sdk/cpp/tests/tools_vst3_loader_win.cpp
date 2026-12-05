@@ -106,6 +106,7 @@ int wmain(int argc, wchar_t** argv) {
     bool parameterAudio = false;
     bool parameterSession = false;
     bool automationSession = false;
+    bool automationSeek = false;
     int parameterSteps = 0;
     bool velocityProposal = false;
     const wchar_t* scaleContextPath = nullptr;
@@ -116,7 +117,7 @@ int wmain(int argc, wchar_t** argv) {
     const wchar_t* statePath = nullptr;
     const wchar_t* captureStatePath = nullptr;
     const auto usage = [] {
-        std::cerr << "Usage: ostf-tools-vst3-loader MODULE [--fixture [--parameter-audio | --parameter-session | --switch-session | --choice-session | --automation-session]] [--velocity-proposal] [--scale-context FILE] [--note-split-selection FILE] [--proposal-request FILE [--allow-proposal-decline]] [--class-id HEX [--state FILE] [--capture-state FILE]]\n";
+        std::cerr << "Usage: ostf-tools-vst3-loader MODULE [--fixture [--parameter-audio | --parameter-session | --switch-session | --choice-session | --automation-session | --automation-seek]] [--velocity-proposal] [--scale-context FILE] [--note-split-selection FILE] [--proposal-request FILE [--allow-proposal-decline]] [--class-id HEX [--state FILE] [--capture-state FILE]]\n";
         return 2;
     };
     if (argc < 2) return usage();
@@ -126,8 +127,9 @@ int wmain(int argc, wchar_t** argv) {
             fixture = true;
         } else if (option == L"--parameter-audio" && !parameterAudio) {
             parameterAudio = true;
-        } else if (option == L"--automation-session" && !automationSession) {
+        } else if ((option == L"--automation-session" || option == L"--automation-seek") && !automationSession) {
             automationSession = true;
+            automationSeek = option == L"--automation-seek";
         } else if ((option == L"--parameter-session" || option == L"--switch-session" ||
                     option == L"--choice-session") && !parameterSession) {
             parameterSession = true;
@@ -306,19 +308,27 @@ int wmain(int argc, wchar_t** argv) {
                 if (component->getState(&stream) != kResultOk || stream.writeFailed()) return std::string{};
                 return stream.bytes();
             };
+            const auto restore = [&](Vst::IEditController& controller, const std::string& state) {
+                StateStream stream(state);
+                return component->setState(&stream) == kResultOk &&
+                    stream.seek(0, IBStream::kIBSeekSet, nullptr) == kResultOk &&
+                    controller.setComponentState(&stream) == kResultOk;
+            };
             if (automationSession) {
-                if (const auto error = parameter_probe::automation(*component, std::cin, std::cout, capture)) {
+                std::int64_t start{};
+                const auto state = automationSeek ? gain_session::read_seek_state(std::cin, start) : std::string{};
+                const auto controller = automationSeek
+                    ? parameter_probe::query<Vst::IEditController>(*component, INLINE_UID_OF(Vst::IEditController))
+                    : std::unique_ptr<Vst::IEditController, parameter_probe::Release>{};
+                const auto* error = automationSeek && (!controller || state.empty() || !restore(*controller, state))
+                    ? "invalid automation seek state"
+                    : parameter_probe::automation(*component, std::cin, std::cout, capture);
+                if (error) {
                     ++probeErrors;
                     std::cerr << "VST3 automation session failed: " << error << '\n';
                 }
             }
             if (parameterSession) {
-                const auto restore = [&](Vst::IEditController& controller, const std::string& state) {
-                    StateStream stream(state);
-                    return component->setState(&stream) == kResultOk &&
-                        stream.seek(0, IBStream::kIBSeekSet, nullptr) == kResultOk &&
-                        controller.setComponentState(&stream) == kResultOk;
-                };
                 if (const auto error = parameter_probe::session(*component, std::cin, std::cout, id, capture, restore,
                                                                  parameterSteps)) {
                     ++probeErrors;

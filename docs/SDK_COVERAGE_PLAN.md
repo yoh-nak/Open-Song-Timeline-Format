@@ -50,6 +50,8 @@ The same replay compares five block origins in both SDKs, covering carried gain,
 
 The adjacent-window replay renders three blocks in the same native instance for each format and checks the actual carried processor value. It includes a boundary event, an event-free block and rejection of a stale gain on the second block. [Adjacent windows](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)
 
+The Windows saved-lane replay also starts at sample 2 in a fresh instance after restoring a prepared 50% state. Both formats check audio and reject unprepared, stale and foreign state before rendering. This covers the stateless test gain. [Seek replay](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)
+
 SDK 0.5.0はCore 6.0.0の有限演奏順検索をトラック別の固定演奏・無音に拡張した。未解決のopen Part、未指定トラック、Clip Choicesを含む照会の診断と、対応する言語・版を記載した。 [API契約](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window) · [譜面と図解](guides/ja/score.md#visit-parts)
 
 SDK 0.4.0のTypeScript/JavaScript・Pythonは、Core 6.0.0の固定・有限プランで、演奏位置に重なるノートを元ノートと対応付ける。Visit別Comp、明示的無音、連続Sectionとカットを対象とする。Part別の実現方式、Clip Choices、ライブ演奏、外部エンジン、C++・Rustの同等APIは継続課題。 [範囲と診断](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)

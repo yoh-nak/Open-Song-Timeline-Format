@@ -263,7 +263,7 @@ bool check_state(const clap_plugin_factory_t& factory, const clap_host_t& host, 
         *static_cast<unsigned*>(host.host_data) == 2 && check_restored(restored.get());
 }
 
-enum class GainSession { off, gain, signal_switch, level_choice, automation };
+enum class GainSession { off, gain, signal_switch, level_choice, automation, automation_seek };
 
 bool render_automation_block(const clap_plugin_t* plugin, const clap_plugin_params_t& params,
                              const clap_param_info_t& info, const gain_session::BlockPlan& input_plan,
@@ -313,7 +313,7 @@ bool render_automation_block(const clap_plugin_t* plugin, const clap_plugin_para
     return true;
 }
 
-bool check_automation_sequence(const clap_plugin_t* plugin, const clap_plugin_params_t& params) {
+bool check_automation_sequence(const clap_plugin_t* plugin, const clap_plugin_params_t& params, int64_t start) {
     clap_param_info_t info{};
     std::array<gain_session::BlockPlan, 16> plans{};
     unsigned count{};
@@ -321,9 +321,20 @@ bool check_automation_sequence(const clap_plugin_t* plugin, const clap_plugin_pa
         !params.get_info(plugin, 0, &info) || !(info.flags & CLAP_PARAM_IS_AUTOMATABLE) ||
         !gain_session::read_block_sequence(std::cin, plans, count)) return false;
     for (unsigned index = 0; index < count; ++index) {
-        if (!render_automation_block(plugin, params, info, plans[index], index * 4)) return false;
+        if (!render_automation_block(plugin, params, info, plans[index], start + index * 4)) return false;
     }
     return true;
+}
+
+bool restore_automation_seek(const clap_plugin_t* plugin, int64_t& start) {
+    const auto data = gain_session::read_seek_state(std::cin, start);
+    const auto* state = static_cast<const clap_plugin_state_t*>(plugin->get_extension(plugin, CLAP_EXT_STATE));
+    StateStream bytes;
+    if (!state || data.empty() || data.size() > bytes.bytes.size()) return false;
+    std::copy(data.begin(), data.end(), bytes.bytes.begin());
+    bytes.size = data.size();
+    const clap_istream_t input{&bytes, read_state};
+    return state->load(plugin, &input);
 }
 
 bool check_gain_session(const clap_plugin_t* plugin, const clap_plugin_params_t& params, GainSession mode) {
@@ -431,11 +442,14 @@ bool test_plugin(const clap_plugin_entry_t& entry, GainSession session) {
     const auto* plugin = descriptor ? factory->create_plugin(factory, &host, descriptor->id) : nullptr;
     if (!plugin) return false;
     bool passed = false;
-    if (plugin->init(plugin) && plugin->activate(plugin, 48000, 1, 4)) {
+    const bool seek = session == GainSession::automation_seek;
+    int64_t start = 0;
+    if (plugin->init(plugin) && (!seek || restore_automation_seek(plugin, start)) &&
+        plugin->activate(plugin, 48000, 1, 4)) {
         if (plugin->start_processing(plugin)) {
             const auto* params = static_cast<const clap_plugin_params_t*>(plugin->get_extension(plugin, CLAP_EXT_PARAMS));
             if (params) {
-                if (session == GainSession::automation) passed = check_automation_sequence(plugin, *params);
+                if (session == GainSession::automation || seek) passed = check_automation_sequence(plugin, *params, start);
                 else if (session != GainSession::off) passed = check_gain_session(plugin, *params, session);
                 else passed = check_audio(plugin, *params);
             }
@@ -1000,8 +1014,9 @@ int main(int argc, char** argv) {
     const bool signal_switch = argc == 3 && std::strcmp(argv[2], "--switch-session") == 0;
     const bool level_choice = argc == 3 && std::strcmp(argv[2], "--choice-session") == 0;
     const bool automation = argc == 3 && std::strcmp(argv[2], "--automation-session") == 0;
+    const bool automation_seek = argc == 3 && std::strcmp(argv[2], "--automation-seek") == 0;
     const auto session = signal_switch ? GainSession::signal_switch : level_choice ? GainSession::level_choice :
-        automation ? GainSession::automation :
+        automation_seek ? GainSession::automation_seek : automation ? GainSession::automation :
         argc == 3 && std::strcmp(argv[2], "--parameter-session") == 0 ? GainSession::gain : GainSession::off;
     const bool limiter = argc == 3 && std::strcmp(argv[2], "--limiter") == 0;
     const bool sine = argc == 3 && std::strcmp(argv[2], "--sine") == 0;

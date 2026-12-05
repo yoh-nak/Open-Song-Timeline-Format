@@ -257,6 +257,8 @@ The probes play three adjacent blocks in one instance. The gain carried into sam
 | 4 | 0, 0, 0, 0 | 0 |
 | 8 | 0, 0, 0, 0 | 0 |
 
+The same replay seeks directly to absolute sample 2. A prepared native state restores the 50% held gain before processing. The mono or left-channel output is 0.5, 0.25, 0, 0. An unprepared instance, the original 100% state, and state from the other plug-in format are refused before rendering. This test covers the gain fixture.
+
 <a id="compare-score-edits"></a>
 ## Compare score edits
 
