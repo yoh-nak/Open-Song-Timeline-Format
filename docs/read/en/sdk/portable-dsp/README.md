@@ -434,6 +434,8 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 The supplied program renders a 48 kHz stereo file with 48,000 frames and four events. Both tested block widths produced the same WAV. The command returns audio dimensions and the event count, and publishes the file only after rendering succeeds. [Program example](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
 
+Pass the installed shared library to `--describe` to discover whether the JSON program can contain `{"frame": 3, "kind": "note-choke", "noteId": 7}`. The command probes a separate two-frame instrument and advertises the event only if it cuts the test note. Use the same library for rendering. `--describe-voice-pool LIBRARY` probes the pool, and `--describe-delay-send LIBRARY` probes the voice used in the send. The library-free descriptors list the common note-on and note-off events.
+
 <a name="render-sine-voice-pool-wav"></a>
 
 #### Render overlapping notes to PCM16 WAV

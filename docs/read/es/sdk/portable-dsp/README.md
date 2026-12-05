@@ -447,6 +447,8 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 El programa incluido genera 48.000 fotogramas estéreo a 48 kHz con cuatro eventos. Los dos tamaños de bloque probados produjeron el mismo WAV. El comando devuelve las dimensiones y la cantidad de eventos y publica el archivo después de completar el render. [Ejemplo de programa](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
 
+Pasa la biblioteca instalada a `--describe` para descubrir si el programa JSON admite `{"frame": 3, "kind": "note-choke", "noteId": 7}`. El comando prueba un instrumento separado de dos fotogramas y anuncia el evento si logra cortar la nota. Usa la misma biblioteca al renderizar. `--describe-voice-pool LIBRARY` prueba el conjunto de voces y `--describe-delay-send LIBRARY` prueba la voz usada por el envío. Sin una biblioteca, los descriptores enumeran los eventos comunes de inicio y fin de nota.
+
 <a name="render-sine-voice-pool-wav"></a>
 
 #### Renderizar notas simultáneas en WAV PCM16

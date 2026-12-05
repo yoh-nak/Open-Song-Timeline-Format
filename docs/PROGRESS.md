@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAVの発音プログラムで即時停止を使う
+
+developの715593a5から、発音JSONの `note-choke` をWAV出力に反映し、`--describe LIBRARY` で実際の共有ライブラリが処理できるイベントを確認できるようにした。WindowsのWAV試験10件と既存MCP回帰が通過した。新DLLではフレーム3から停止し、旧DLLを指定した説明は従来のイベントだけを表示し、処理を拒否したときもWAVを作らなかった。MCPでの動的公開は後続。2小節作例を追加した後のCIでは参照索引の再生成が必要と判明した。正式リリースは保留。 [WAVの利用手順](read/ja/sdk/portable-dsp/README.md#sine-voice-program-wav)
+
+次は新しい作例を含めてAPI参照を再生成し、続けてMCPの機能一覧にライブラリごとの対応を反映する。
+
 ## 独立Python音源からノートを即時停止する
 
 developの5154f817から、Pythonの `SineEvent` に `note-choke` を追加した。Windowsで単音6件・複音4件・既存WAV 8件が通過した。リリース中の音を指定フレームで止め、1ボイスのプールでは同じフレームで次の音を鳴らせることを確認した。旧ABI 1 DLLは出力を変更せずに拒否し、その後は従来のノートで処理を続けられた。WAVのJSONとMCPでのイベント公開、CLAPへの接続は後続。正式リリースは保留。 [独立Pythonの利用手順](read/ja/sdk/portable-dsp/README.md#python-sine-voice)

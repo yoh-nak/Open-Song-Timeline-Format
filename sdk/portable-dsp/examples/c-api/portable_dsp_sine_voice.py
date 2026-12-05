@@ -131,6 +131,21 @@ class SineVoicePool(_SineInstrument):
                          settings=((ctypes.POINTER(_NativePoolSettings), ctypes.byref(settings)),))
 
 
+def supports_note_choke(library_path, *, voice_pool=False):
+    """Probe an isolated two-frame render with the selected installed instrument."""
+    prepare = SineVoicePool if voice_pool else SineVoice
+    pool_settings = {"max_voices": 1, "max_storage_bytes": 4096} if voice_pool else {}
+    samples = array("f", [99, 99])
+    with prepare(library_path, sample_rate_hz=48000, max_block_frames=2, channels=1,
+                 max_events=2, **pool_settings) as voice:
+        events = (SineEvent(0, "note-on", 7, 12000, .5), SineEvent(1, "note-choke", 7))
+        try:
+            voice.render(samples, events)
+        except ValueError:
+            return False
+    return list(samples) == [0, 0]
+
+
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         raise SystemExit(f"Usage: {Path(sys.argv[0]).name} SHARED_LIBRARY")

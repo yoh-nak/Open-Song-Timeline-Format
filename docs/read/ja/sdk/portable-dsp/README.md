@@ -447,6 +447,8 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 実行例は48 kHzステレオ、48,000フレームに4イベントを反映します。検証した2つのブロック長で同じWAVになりました。コマンドは音声の寸法とイベント数を返し、処理が完了したファイルを出力します。 [発音リストの例](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
 
+`--describe` にインストール済み共有ライブラリのパスを渡すと、JSONに `{"frame": 3, "kind": "note-choke", "noteId": 7}` を書けるか確認できます。コマンドは別の2フレームの試験用音源で停止を確認してからイベントを公開します。WAV書き出しにも同じライブラリを使います。`--describe-voice-pool LIBRARY` は複音のプール、`--describe-delay-send LIBRARY` はセンド付き処理が使う単音を確認します。ライブラリの指定を省略した場合は共通のノートオンとノートオフを表示します。
+
 <a name="render-sine-voice-pool-wav"></a>
 
 #### 重なるノートをPCM16 WAVにする

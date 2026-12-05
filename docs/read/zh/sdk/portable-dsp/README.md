@@ -447,6 +447,8 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 示例在 48 kHz 下生成 48,000 帧立体声并处理四个事件。测试过的两个分块宽度生成相同 WAV。命令返回音频参数及事件数量，成功后才发布文件。 [发音列表示例](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
 
+向 `--describe` 传入安装好的共享库路径，可查询 JSON 程序是否支持 `{"frame": 3, "kind": "note-choke", "noteId": 7}`。命令使用独立的两帧测试音源，确认能切断音符后才公布该事件。渲染时使用同一共享库。`--describe-voice-pool LIBRARY` 检测声部池，`--describe-delay-send LIBRARY` 检测延迟发送所使用的单声部。省略共享库时，描述器列出通用的 note-on 和 note-off 事件。
+
 <a name="render-sine-voice-pool-wav"></a>
 
 #### 将同时发声的音符渲染为 PCM16 WAV

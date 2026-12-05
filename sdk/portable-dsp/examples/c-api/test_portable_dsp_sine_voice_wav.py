@@ -201,9 +201,44 @@ class SineProgramTests(unittest.TestCase):
         self.assertEqual(set(report), set(descriptor["outputSchema"]["required"]))
         self.assertEqual(self.samples(chord, 2, 8)[-2:], (-24576, -24576))
 
+    def test_library_specific_descriptors_and_pcm_for_note_choke(self):
+        tool = Path(__file__).with_name("portable_dsp_sine_voice_wav.py")
+        invocation = [sys.executable, "-B", tool]
+        for flag in ("--describe", "--describe-delay-send", "--describe-voice-pool"):
+            with self.subTest(flag=flag):
+                for backend, expected in (([], False), ([library], True)):
+                    descriptor = json.loads(subprocess.check_output([*invocation, flag, *backend]))
+                    program_schema = descriptor["inputSchema"]["properties"]["program"]
+                    variants = program_schema["properties"]["events"]["items"]["oneOf"]
+                    self.assertEqual(any(v["properties"]["kind"]["const"] == "note-choke" for v in variants), expected)
+        program = example()
+        program["events"][1] = {"frame": 3, "kind": "note-choke", "noteId": 7}
+        target = self.directory / "choked.wav"
+        render_sine_voice_wav(library, target, program=program, block_frames=2)
+        samples = self.samples(target, 2, 8)
+        self.assertEqual(samples[::2], (0, 16384, 0, 0, 0, 0, 0, 0))
+        self.assertEqual(samples[::2], samples[1::2])
+
+    def test_previous_library_omits_choke_and_refuses_the_program(self):
+        if previous is None:
+            self.skipTest("Requires an ABI 1 library with voices that predate note-choke.")
+        program = example()
+        program["events"][1] = {"frame": 3, "kind": "note-choke", "noteId": 7}
+        output = self.directory / "choked.wav"
+        with self.assertRaisesRegex(ValueError, "native sine voice rejected"):
+            render_sine_voice_wav(previous, output, program=program, block_frames=2)
+        self.assertFalse(output.exists())
+        tool = Path(__file__).with_name("portable_dsp_sine_voice_wav.py")
+        for flag in ("--describe", "--describe-voice-pool"):
+            descriptor = json.loads(subprocess.check_output([sys.executable, "-B", tool, flag, previous]))
+            program_schema = descriptor["inputSchema"]["properties"]["program"]
+            variants = program_schema["properties"]["events"]["items"]["oneOf"]
+            self.assertEqual([v["properties"]["kind"]["const"] for v in variants], ["note-on", "note-off"])
+
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit(f"Usage: {sys.argv[0]} SHARED_LIBRARY")
-    library = Path(sys.argv.pop()).resolve(strict=True)
-    unittest.main()
+    if len(sys.argv) not in (2, 3):
+        raise SystemExit(f"Usage: {sys.argv[0]} SHARED_LIBRARY [LIBRARY_WITHOUT_CHOKE]")
+    library = Path(sys.argv[1]).resolve(strict=True)
+    previous = Path(sys.argv[2]).resolve(strict=True) if len(sys.argv) == 3 else None
+    unittest.main(argv=[sys.argv[0]])

@@ -14,7 +14,7 @@ import wave
 from pcm16_wav import DEFAULT_BLOCK_FRAMES, new_pcm16_wav, write_pcm16_samples
 from portable_dsp_delay import FixedDelay
 from portable_dsp_native import ABI_VERSION
-from portable_dsp_sine_voice import SineEvent, SineVoice, SineVoicePool
+from portable_dsp_sine_voice import SineEvent, SineVoice, SineVoicePool, supports_note_choke
 
 
 MAX_EVENTS = 65536
@@ -32,7 +32,7 @@ def _integer_shape(minimum, maximum):
     return {"type": "integer", "minimum": minimum, "maximum": maximum}
 
 
-def describe_sine_voice_wav():
+def describe_sine_voice_wav(*, note_choke=False):
     """Describe an offline instrument and its program and result schemas."""
     frame = _integer_shape(0, MAX_RIFF_FRAMES)
     event = {"frame": frame, "noteId": _integer_shape(0, MAX_NOTE_ID)}
@@ -41,6 +41,8 @@ def describe_sine_voice_wav():
                  "linearGain": {"type": "number", "minimum": 0, "maximum": 1}},
         event | {"kind": {"const": "note-off"}},
     ]
+    if note_choke:
+        kinds.append(event | {"kind": {"const": "note-choke"}})
     program = {
         "programVersion": {"const": 1},
         "sampleRateHz": _integer_shape(1, MAX_SAMPLE_RATE), "channels": {"enum": [1, 2]}, "frames": frame,
@@ -69,9 +71,9 @@ def describe_sine_voice_wav():
     }
 
 
-def describe_sine_delay_send_wav():
+def describe_sine_delay_send_wav(*, note_choke=False):
     """Describe the same instrument with direct and delayed output paths."""
-    descriptor = describe_sine_voice_wav()
+    descriptor = describe_sine_voice_wav(note_choke=note_choke)
     descriptor["name"] = "portable_dsp_wav_sine_delay_send"
     descriptor["description"] = "Render a sine voice with direct and delayed gains into one PCM16 WAV."
     descriptor["backend"]["requires"] = "sine-voice-and-fixed-delay"
@@ -86,9 +88,9 @@ def describe_sine_delay_send_wav():
     return descriptor
 
 
-def describe_sine_voice_pool_wav():
+def describe_sine_voice_pool_wav(*, note_choke=False):
     """Describe a fixed-capacity polyphonic note program renderer."""
-    descriptor = describe_sine_voice_wav()
+    descriptor = describe_sine_voice_wav(note_choke=note_choke)
     descriptor["name"] = "portable_dsp_wav_sine_voice_pool"
     descriptor["description"] = "Render simultaneous sine notes from one absolute-frame program to PCM16 WAV."
     descriptor["backend"]["requires"] = "sine-voice-pool"
@@ -120,7 +122,7 @@ def _read_events(rows, frames, rate):
         fields = {"frame", "kind", "noteId"}
         if kind == "note-on":
             fields |= {"frequencyHz", "linearGain"}
-        if kind not in ("note-on", "note-off") or row.keys() != fields:
+        if kind not in ("note-on", "note-off", "note-choke") or row.keys() != fields:
             raise ValueError("Unexpected fields or kind in a sine voice note event.")
         frame = _integer(row["frame"], previous, frames - 1, "Event frame")
         previous = frame
@@ -221,16 +223,16 @@ def read_sine_voice_program(path):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else list(argv)
-    if argv == ["--describe"]:
-        print(json.dumps(describe_sine_voice_wav()))
-        return
-    if argv == ["--describe-delay-send"]:
-        print(json.dumps(describe_sine_delay_send_wav()))
-        return
-    if argv == ["--describe-voice-pool"]:
-        print(json.dumps(describe_sine_voice_pool_wav()))
-        return
+    descriptors = {"--describe": describe_sine_voice_wav, "--describe-delay-send": describe_sine_delay_send_wav,
+                   "--describe-voice-pool": describe_sine_voice_pool_wav}
     parser = argparse.ArgumentParser(description=__doc__)
+    if len(argv) in (1, 2) and argv[0] in descriptors:
+        try:
+            note_choke = len(argv) == 2 and supports_note_choke(argv[1], voice_pool=argv[0] == "--describe-voice-pool")
+        except (OSError, ValueError, RuntimeError, MemoryError) as error:
+            parser.exit(1, f"{error}\n")
+        print(json.dumps(descriptors[argv[0]](note_choke=note_choke)))
+        return
     parser.add_argument("library")
     parser.add_argument("program")
     parser.add_argument("destination")
