@@ -60,6 +60,8 @@ CLAP 测试开关明确将已知的原生值 0 和 1 映射到 JSON 布尔值。
 
 插入使用 `insert-saved-device-automation-point`、原目标以及 `edit-transaction` 和 `saved-automation-insert` 能力。`before` 为 JSON `null`，表示该 Tick 未占用。宿主核对已审阅的 ZIP，对已占用或并发冲突的位置拒绝插入。 [示例](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
 
+Windows VST3 参考 Tool 也通过原生接口返回插入提案。保存前由宿主确认目标位置仍为空。
+
 <a id="refreshing-saved-point-views-after-commit"></a>
 
 ### 保存后刷新自动化点视图

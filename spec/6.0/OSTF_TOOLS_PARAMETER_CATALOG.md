@@ -90,7 +90,7 @@ The optional reference operation `insert-saved-device-automation-point` uses the
 
 The host binds a returned proposal to its issued context, including the insertion operation, lane, tick, base revision, ZIP hash and expected absence. The confirmation path rechecks the grant for that lane and tick and saves only against the current revision and exact base bytes. At the current revision, an occupied tick yields `occupied-point`. A newer checkpoint yields `stale` at initial verification or `conflict` if it wins the conditional save. A refused or conflicting insertion leaves the active checkpoint and Undo history intact.
 
-The reference host checks the insertion operation using TypeScript and Python request encodings. The native VST3 request fixture currently covers replacement. [Insertion proposal replay](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+The reference host checks the insertion operation through TypeScript and Python request encodings and the native VST3 proposal ABI. The Windows Tool fixture advertises insertion and returns one proposal for its allowed lane and tick after receiving `before: null`. It declines a different lane or a numeric replacement context. The host independently checks actual point occupancy before staging or saving. [Insertion proposal replay](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
 
 ### Refreshing saved point views after commit
 

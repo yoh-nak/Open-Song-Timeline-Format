@@ -601,7 +601,7 @@ insert_ostfp_device_automation_point(source: bytes | bytearray, expected: Artifa
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6323) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_saved_automation_edit.py#L197)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6323) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_saved_automation_edit.py#L206)
 
 ## inspect_candidate_audio_comp_selection
 
@@ -2798,7 +2798,7 @@ replace_ostfp_device_automation_point(source: bytes | bytearray, expected: Artif
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6315) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#replace-a-saved-device-automation-point) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_saved_automation_edit.py#L132)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6315) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#replace-a-saved-device-automation-point) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_saved_automation_edit.py#L141)
 
 ## replace_ostfp_plugin_state
 

@@ -314,6 +314,8 @@ The saved-automation verifier inserts 0.125 at Source Tick 2. VST3 changes at fr
 
 The Tool negotiates `insert-saved-device-automation-point` and sends `before: null` for the empty position. The verifier checks both SDK encodings, authorization, exact Undo and a concurrent insertion at that tick. A fresh insertion proposal for the occupied tick is refused.
 
+The rebuilt VST3 Tool returns its insertion over the shared proposal interface. Its bytes match both SDK encoders. The Tool declines a different lane or a numeric `before` value, and the host owns commit.
+
 <a id="request-a-saved-point-edit-from-vst3"></a>
 
 ## Request a saved point edit from VST3

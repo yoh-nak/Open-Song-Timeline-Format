@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 実VST3 Toolの挿入案で保存とUndoを検証する
+
+developの02d50f5bから、Windowsの実VST3 Toolが空きSource Tickへの挿入を宣言し、共有提案インターフェースで案を返すようにした。戻り値は両SDKとバイト単位で一致し、別レーンと数値の `before` を持つ要求はToolが拒否した。返された案をホストが照合し、SQLiteへの保存、同じTickの競合拒否、ZIPを完全に復元するUndoまで確認した。正式リリースは保留。次は挿入、先に保存された競合、Undoの確定結果を別ToolのProject Syncビューで確かめる。 [実機の再現手順](../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+
 ## 空き位置への挿入をToolから提案する
 
 developの423a5845から、`insert-saved-device-automation-point` と `before: null` で空いている位置への追加を提案できるようにした。両SDKの提案バイト列は一致し、置換専用の権限だけでは挿入をネゴシエートできなかった。既存のSQLite参照ホストでプレビュー・権限解除・確定・Undoを検証し、同じTickを別接続が先に保存した場合は古い提案を拒否した。最新のZIPを指定し直してもその位置は `occupied-point` を返す。実VST3・CLAPの音声と既存の置換・同期試験も通過。次は実VST3 Toolが挿入提案を返す経路に接続する。正式リリースは保留。 [提案の再現手順](../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)

@@ -29,6 +29,7 @@ constexpr char description[] =
     R"({"revisions":[1],"operations":[{"operation":"edit-note-velocity","target":"note-selection","requiredHostFeatures":["edit-transaction"]},{"operation":"edit-scale","target":"harmony-range","requiredHostFeatures":["edit-transaction"]},{"operation":"split-notes","target":"note-selection","requiredHostFeatures":["edit-transaction"]},{"operation":"example.org/quantize-clip-v1","target":"clip-selection","requiredHostFeatures":["edit-transaction"]})"
 #ifdef OSTF_TOOLS_PROFILE_FIXTURE
     R"(,{"operation":"edit-saved-device-automation-point","target":"saved-device-automation-point","requiredHostFeatures":["edit-transaction","saved-automation-edit"]})"
+    R"(,{"operation":"insert-saved-device-automation-point","target":"saved-device-automation-point","requiredHostFeatures":["edit-transaction","saved-automation-insert"]})"
 #endif
     "]}";
 

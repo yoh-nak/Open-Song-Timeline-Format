@@ -322,6 +322,8 @@ CLAP 原生测试在第 1 帧将增益设为 50%，在第 3 帧设为 25%。测�
 
 Tool 协商 `insert-saved-device-automation-point`，用 `before: null` 表示目标位置没有保存点。验证程序比较两种 SDK 的编码，并检查权限、原样撤销与同一位置的并发插入。已被占用的位置会拒绝新的插入请求。
 
+重新编译的 VST3 Tool 通过共用接口返回插入提案，字节与两个 SDK 的编码一致。Tool 会拒绝其他轨道或数值型 `before`，保存由宿主验证并提交。
+
 <a id="request-a-saved-point-edit-from-vst3"></a>
 
 ## 向 VST3 请求已保存点的编辑提案

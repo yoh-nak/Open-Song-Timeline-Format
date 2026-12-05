@@ -300,6 +300,8 @@ The same saved-automation verifier inserts 0.125 at Source Tick 2 in the VST3 la
 
 A Tool negotiates `insert-saved-device-automation-point` with the `saved-automation-insert` and `edit-transaction` host features. It proposes `before: null` and a normalized `after` against the reviewed lane, Source Tick, archive hash and revision. The existing saved-automation verifier compares both SDK encodings and tests preview, grant revocation, Apply and exact Undo. When an independent save occupies the same tick after staging, the proposal loses without an Undo. A fresh proposal for that now-occupied tick returns `occupied-point`.
 
+With a rebuilt Windows profile fixture, `--vst3-tool $VstHost $VstFixture` requests the insertion through the shared VST3 proposal interface. The returned bytes match both SDK encoders. The Tool declines a different lane or a numeric `before` value. The host applies and saves the returned proposal only after its own checks.
+
 ## Request a saved point edit from VST3
 
 On Windows append `--vst3-tool TOOL_LOADER TOOL_FIXTURE` to the saved edit command. Use the [VST3 loader and profile fixture build](#run-the-windows-vst3-comparison). The host discovers the operation and sends the project, revision, digest, lane, Tick and current value. The live VST3 fixture proposes half the current value. Its returned bytes match the TypeScript and Python proposal bytes.

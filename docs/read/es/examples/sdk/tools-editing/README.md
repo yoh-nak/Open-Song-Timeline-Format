@@ -322,6 +322,8 @@ El verificador inserta 0,125 en el Source Tick 2. VST3 cambia en la trama 2 y CL
 
 El Tool negocia `insert-saved-device-automation-point` y envía `before: null` para indicar que el tick está libre. El verificador comprueba que ambos SDK codifican la misma solicitud y que los permisos, Deshacer y una inserción de otro cliente en el mismo tick se gestionan correctamente.
 
+El Tool VST3 recompilado devuelve la inserción por la interfaz compartida. Los bytes coinciden con ambas codificaciones del SDK. El Tool declina otro carril o un `before` numérico y el host controla el guardado.
+
 <a id="request-a-saved-point-edit-from-vst3"></a>
 
 ## Solicitar una edición guardada a VST3

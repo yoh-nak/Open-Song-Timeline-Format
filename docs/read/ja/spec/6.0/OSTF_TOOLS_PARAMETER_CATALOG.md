@@ -60,6 +60,8 @@ CLAPの検証用スイッチでは、意味が分かっているネイティブ�
 
 挿入では同じ対象IDに対し、`insert-saved-device-automation-point` と機能 `edit-transaction`・`saved-automation-insert` を使います。`before` は空き位置を示すJSONの `null` です。確認したZIPを照合し、先に保存された変更や既存の点を上書きしません。 [再現手順](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
 
+Windowsの実VST3 Toolも、ネイティブの提案インターフェースから挿入案を返します。保存直前に空き位置を照合するのはホストです。
+
 <a id="refreshing-saved-point-views-after-commit"></a>
 
 ### 保存確定後にポイントの表示を更新する

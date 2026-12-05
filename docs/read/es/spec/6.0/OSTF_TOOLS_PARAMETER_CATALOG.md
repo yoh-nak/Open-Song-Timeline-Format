@@ -60,6 +60,8 @@ Ambos SDK codifican la misma edición. El host comprueba la pista y el tick auto
 
 La inserción usa `insert-saved-device-automation-point`, el mismo destino y las funciones `edit-transaction` y `saved-automation-insert`. Su campo `before` es `null` cuando el tick está libre. El host verifica el ZIP revisado y rechaza un tick ocupado o una inserción que pierda la carrera. [Ejemplo](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
 
+El Tool VST3 de referencia también devuelve propuestas de inserción por la interfaz nativa. El host comprueba que la posición siga libre antes del guardado.
+
 <a id="refreshing-saved-point-views-after-commit"></a>
 
 ### Actualizar los puntos después de confirmar

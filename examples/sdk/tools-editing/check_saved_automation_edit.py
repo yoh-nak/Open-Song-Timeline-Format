@@ -18,7 +18,8 @@ from ostf_sdk import (
     replace_ostfp_device_automation_point,
 )
 from saved_automation_proposal import (
-    CAPABILITIES, FEATURES, INSERT_OPERATION, OPERATION, TARGET, encode_request, handle_request, matches_context,
+    CAPABILITIES, FEATURES, INSERT_FEATURES, INSERT_OPERATION, OPERATION, TARGET, encode_request,
+    handle_request, matches_context,
 )
 from saved_automation_sync import check_saved_automation_sync
 
@@ -29,7 +30,7 @@ def render(pair, plan, *, vst3):
     return rendered_blocks(result.stdout, vst3=vst3)
 
 
-def request_native_proposal(directory, native_tool, fields, reference):
+def request_native_proposal(directory, native_tool, fields, reference, *, operation=OPERATION):
     command = [*native_tool, "--fixture"]
 
     def run(*options, check=True):
@@ -40,26 +41,34 @@ def request_native_proposal(directory, native_tool, fields, reference):
     require(len(descriptors) == 1, "expected one native Tool descriptor")
     tool = parse_draft_tool_description(descriptors[0].split(b": ", 1)[1])
     context = {key: value for key, value in fields.items() if key != "after"}
+    features = INSERT_FEATURES if operation == INSERT_OPERATION else FEATURES
 
     def payload(selection):
         data = json.dumps(selection, separators=(",", ":"), allow_nan=False).encode()
-        return encode_draft_tool_proposal_request(CAPABILITIES, tool, TARGET, FEATURES, OPERATION, data)
+        return encode_draft_tool_proposal_request(CAPABILITIES, tool, TARGET, features, operation, data)
 
     path = directory / "saved-automation-context.json"
     path.write_bytes(payload(context))
     result = run("--proposal-request", str(path))
     prefix = b"OSTF Tools shared proposal: "
     offers = [line[len(prefix):] for line in result.stdout.splitlines() if line.startswith(prefix)]
-    require(len(offers) == 1 and matches_context(offers[0], context), "native Tool did not keep the requested context")
+    require(len(offers) == 1 and matches_context(offers[0], context, operation=operation),
+            "native Tool did not keep the requested context")
     require(offers[0] == reference, "native Tool proposal differs from the two SDK encodings")
     other_revision = "2" if fields["baseRevision"] == "1" else "1"
-    require(not matches_context(encode_request({**fields, "baseRevision": other_revision}), context),
+    require(not matches_context(encode_request({**fields, "baseRevision": other_revision}, operation=operation),
+                                context, operation=operation),
             "a substituted proposal passed the context check")
 
     path.write_bytes(payload({**context, "laneId": "clap-gain-lane"}))
     declined = run("--proposal-request", str(path), "--allow-proposal-decline")
     require(b"OSTF Tools shared proposal declined" in declined.stdout and prefix not in declined.stdout,
             "fixed-scope Tool accepted a different lane")
+    if operation == INSERT_OPERATION:
+        path.write_bytes(payload({**context, "before": 0.5}))
+        declined = run("--proposal-request", str(path), "--allow-proposal-decline")
+        require(b"OSTF Tools shared proposal declined" in declined.stdout and prefix not in declined.stdout,
+                "insertion Tool accepted a replacement context")
     return offers[0]
 
 
@@ -180,7 +189,7 @@ def verify_proposal(directory, original, edited, sync_probe, native_tool):
     return restored, merged, undo_merged
 
 
-def verify_insert(directory, source, inserted, identity, linear, parameters, pairs):
+def verify_insert(directory, source, inserted, identity, linear, parameters, pairs, native_tool):
     lane = "vst3-gain-lane"
     opened = inspect_edition_ostfp(source, LIMITS)
     edited = inspect_edition_ostfp(inserted.copy_bytes(), LIMITS)
@@ -218,10 +227,10 @@ def verify_insert(directory, source, inserted, identity, linear, parameters, pai
     require(render(pairs[1], after["clap"]["input"], vst3=False) == [[1, .5, .5, .25, -1, -.5, -.5, -.25, 25]],
             "inserting a VST3 point changed the CLAP output")
 
-    verify_insert_proposal(directory, source, inserted, identity, parameters, pairs)
+    verify_insert_proposal(directory, source, inserted, identity, parameters, pairs, native_tool)
 
 
-def verify_insert_proposal(directory, source, inserted, identity, parameters, pairs):
+def verify_insert_proposal(directory, source, inserted, identity, parameters, pairs, native_tool):
     lane = "vst3-gain-lane"
     database = directory / "insert.sqlite"
     original = ByteSequence.capture(source, LIMITS.max_archive_bytes)
@@ -236,6 +245,8 @@ def verify_insert_proposal(directory, source, inserted, identity, parameters, pa
         command = ["node", str(HERE / "saved-automation-request.mjs"), "--insert"]
         wire = subprocess.run(command, input=payload, stdout=subprocess.PIPE, check=True, timeout=10).stdout
         require(wire == encode_request(fields, operation=INSERT_OPERATION), "insertion encoders disagree")
+        if native_tool:
+            return request_native_proposal(directory, native_tool, fields, wire, operation=INSERT_OPERATION)
         return wire
 
     def allows(candidate, tick):
@@ -401,7 +412,7 @@ def verify(paths, sync_probe=None, native_tool=None):
                        check=True, timeout=15)
         require(output_path.read_bytes() == edited.copy_bytes(), "the writers disagree on fixture bytes")
         require(insert_path.read_bytes() == inserted.copy_bytes(), "the insertion writers disagree on fixture bytes")
-        verify_insert(directory, source, inserted, identity, linear, parameters, pairs)
+        verify_insert(directory, source, inserted, identity, linear, parameters, pairs, native_tool)
         restored, merged, undo_merged = verify_proposal(directory, original, edited, sync_probe, native_tool)
         require(restored == source, "Undo failed to recover exact OSTFP bytes")
         require(render(pairs[0], read_plan(restored, parameters)["vst3"]["input"], vst3=True) == [[1, .5, .5, .25, 25]],
@@ -417,6 +428,8 @@ def verify(paths, sync_probe=None, native_tool=None):
     print("Saved step lane: refreshed proposals committed after external save and Undo; "
           "old revisions were refused and the competing CLAP point and sound were preserved.")
     print("Both SDKs inserted the same point at Source Tick 2. Native audio and both exact Undo paths passed.")
+    if native_tool:
+        print("Live VST3 insertion offers matched both SDK encoders and passed the host transaction checks.")
 
 
 if __name__ == "__main__":

@@ -322,6 +322,8 @@ VST3のステップレーンでSource Tick 4の正規化値を0.25から0.125に
 
 Toolは `insert-saved-device-automation-point` をネゴシエートし、空き位置を `before: null` で示します。ホストは確認したレーン・Source Tick・改訂・ZIPを照合して条件付きで保存します。別クライアントが先に同じ位置へ点を保存した場合は古い提案を競合で拒否し、Undoを発行しません。最新の改訂で同じ位置へ再提案しても `occupied-point` を返します。
 
+再ビルドした実VST3 Toolに `--vst3-tool` で挿入を依頼できます。返されたバイト列は両SDKのエンコードと一致します。別のレーンや数値の `before` はToolが断り、実際に点を保存するかはホストが照合して決めます。
+
 <a id="request-a-saved-point-edit-from-vst3"></a>
 
 ## VST3のToolから保存編集の提案を受け取る

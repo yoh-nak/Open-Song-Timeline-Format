@@ -72,6 +72,8 @@ Both SDKs encode the same saved edit. The host checks the permitted lane and tic
 
 Insertion uses `insert-saved-device-automation-point`, the same target, and the features `edit-transaction` and `saved-automation-insert`. Its `before` is JSON `null` for an unoccupied tick. The host verifies the reviewed ZIP and refuses a concurrent or already-occupied insertion. [Example](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
 
+The Windows reference Tool also returns scoped insertion proposals through the native VST3 interface. The host checks that the tick is still empty before saving.
+
 <a id="refreshing-saved-point-views-after-commit"></a>
 
 ### Refreshing saved point views after commit

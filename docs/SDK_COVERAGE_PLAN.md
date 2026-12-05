@@ -74,6 +74,8 @@ Both SDKs insert one normalized point at an unoccupied Source Tick while preserv
 
 The saved insertion reference negotiates a distinct host capability and requires an empty tick in the pinned ZIP. TypeScript and Python produce identical proposal bytes. A same-tick SQLite competitor wins without enabling Undo for the losing insertion, and a fresh request for the occupied tick is rejected. [Insertion proposal replay](../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
 
+The Windows VST3 Tool fixture advertises insertion and returns the same scoped proposal bytes as both SDKs. The reference host uses that native offer for SQLite commit, conflict and Undo. The Tool declines an unrelated lane or a replacement-shaped context. [Native insertion offer](../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+
 The same replay compares five block origins in both SDKs, covering carried gain, left-boundary changes and an empty window. The first window is rendered in the native fixtures. [Block comparison](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)
 
 The adjacent-window replay renders three blocks in the same native instance for each format and checks the actual carried processor value. It includes a boundary event, an event-free block and rejection of a stale gain on the second block. [Adjacent windows](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)
