@@ -189,6 +189,8 @@ If a later save supersedes the recovered receipt, the reference preserves that n
 
 Reopening loads native state in a fresh plug-in process and starts a new Project Sync instance. Its view revision begins at 1 while saves continue from the latest SQLite revision. Old-instance proposals are rejected.
 
+The verifier checks the same saved archives in JavaScript. The Python and JavaScript Project Sync traces agree on archive identity, visible gains, revisions and notifications through reopen.
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## Apply and undo a Boolean CLAP switch

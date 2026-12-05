@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ByteSequence, ProjectSyncClient, ProjectSyncHost, inspectEditionOstfp } from "../../../sdk/typescript/dist/index.js";
+import { readStoredDeviceGains } from "./native-parameter-views.mjs";
 
 const fixture = JSON.parse(await readFile(process.argv[2], "utf8"));
 const limits = { maxArchiveBytes: 1_000_000, maxMembers: 16, maxExpandedBytes: 1_000_000 };
@@ -23,16 +24,7 @@ async function views(path) {
     return new Map([["all", bytes({ points })], ["vst3", bytes({ points: points.slice(0, 1) })],
       ["score", bytes({ title: score.song.title })]]);
   }
-  const devices = [];
-  for (const format of ["vst3", "clap"]) {
-    const [slot] = project.inspectProductionDeviceChain(format);
-    assert.equal(slot.state.status, "bound");
-    assert.equal(slot.plugin.format, format);
-    const { sha256 } = await slot.stateBytes.identify();
-    const gainPercent = fixture.observed[`${format}:${slot.plugin.pluginId}:${sha256}`];
-    assert.equal(typeof gainPercent, "number");
-    devices.push({ format, gainPercent });
-  }
+  const devices = await readStoredDeviceGains(project, fixture.observed);
   return new Map([["all", bytes({ devices })], ["vst3", bytes({ devices: devices.slice(0, 1) })],
     ["score", bytes({ title: score.song.title })]]);
 }

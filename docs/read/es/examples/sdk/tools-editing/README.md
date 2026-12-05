@@ -193,6 +193,8 @@ Si otro guardado sucede al resultado recuperado, se conserva el ZIP más recient
 
 La reapertura carga el estado nativo en un nuevo proceso e inicia otra instancia de Project Sync. La revisión de vista comienza en 1 y los guardados continúan desde la última revisión de SQLite. Las propuestas de la instancia anterior se rechazan.
 
+El verificador vuelve a leer los mismos archivos en JavaScript. Los registros de sincronización de Python y JavaScript coinciden en la identidad del ZIP, los valores visibles, las revisiones y los avisos hasta después de reabrir.
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## Aplicar y deshacer un interruptor CLAP booleano

@@ -5,6 +5,7 @@ from contextlib import closing
 from dataclasses import replace
 import json
 from pathlib import Path
+import subprocess
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
@@ -25,18 +26,37 @@ def witness(state):
 def check_saved_edit(native, database, initial, rival_state, winning_device, native_paths):
     archive = build_package(initial)
     observed = {witness(state): 25 for state in initial}
-    sync = ProjectSyncHost("saved-gain", _views(archive, observed))
+    instance_id = "saved-gain"
+    sync = ProjectSyncHost(instance_id, _views(archive, observed))
     observed[witness(rival_state)] = 50
     with closing(_store(database)) as store:
         original = ByteSequence.capture(archive, LIMITS.max_archive_bytes)
         require(store.replace(PROJECT, None, original, "seed").revision == "1", "seed revision differs")
         def project_views(data, state, value):
-            return _views(data, {**observed, witness(state): value})
+            observed[witness(state)] = value
+            return _views(data, observed)
 
         backend = SavedParameterBackend(native, store, sync, project_views)
         host = ReferenceParameterHost("saved-gain", "device", backend, lambda access, key: key == native.parameter_id)
         editor = ParameterAttachment(sync, host, "all", lambda access, key: True)
         watcher = ProjectSyncClient(sync.subscribe("all"))
+        trace_directory = database.with_suffix("")
+        trace_directory.mkdir()
+        steps, expected_trace = [], []
+
+        def record(stage, event):
+            checkpoint = store.read(PROJECT)
+            snapshot = watcher.snapshot
+            path = trace_directory / f"{stage}.ostfp"
+            path.write_bytes(checkpoint.bytes.copy_bytes())
+            entry = {"stage": stage, "instanceId": instance_id, "storageRevision": checkpoint.revision}
+            steps.append({**entry, "event": event, "path": str(path)})
+            expected_trace.append({
+                **entry, "identity": checkpoint.bytes.identify().as_dict(), "viewRevision": snapshot.project_revision,
+                "notified": event == "publish", "view": json.loads(snapshot.view.copy_bytes()),
+            })
+
+        record("open", "open")
         capabilities = {"revisions": [1], "operations": [
             {"operation": TYPED_OPERATION, "target": TARGET, "requiredHostFeatures": []},
         ]}
@@ -51,12 +71,13 @@ def check_saved_edit(native, database, initial, rival_state, winning_device, nat
                 json.dumps({**fields, **changes}, separators=(",", ":")).encode(),
             )
 
-        def no_notice(revision):
+        def no_notice(stage, revision):
             require(store.read(PROJECT).revision == str(revision)
                     and sync.notice(watcher.snapshot.subscription_id, revision) is None,
                     "an uncommitted request published a change")
+            record(stage, "unchanged")
 
-        def refresh(revision, expected, other=25):
+        def refresh(stage, revision, expected, other=25):
             previous = watcher.snapshot
             notice = sync.notice(previous.subscription_id, previous.project_revision)
             require(notice is not None and notice["projectRevision"] == revision and watcher.notify(notice),
@@ -68,10 +89,11 @@ def check_saved_edit(native, database, initial, rival_state, winning_device, nat
                 {"format": state.format, "gainPercent": expected if state.format == native.format else other}
                 for state in initial
             ], "watcher observed the wrong saved gains")
+            record(stage, "publish")
 
         require(editor.proposal(wire()) == {"status": "checked"}, "valid preview was rejected")
         require(editor.proposal(wire(unit="ratio"), True) == {"status": "invalid-value"}, "wrong unit was accepted")
-        no_notice(1)
+        no_notice("preview-and-denial", 1)
         replace_checkpoint = store.replace
         original_native = native.capture_state()
         starting_writes = len(native.applications)
@@ -86,7 +108,7 @@ def check_saved_edit(native, database, initial, rival_state, winning_device, nat
                     "a save without a receipt was reported as committed")
         require(native.capture_state() == original_native and host.undo(True) == {"status": "no-undo"},
                 "interrupted save without a receipt retained an edit")
-        no_notice(1)
+        no_notice("interrupted-apply", 1)
 
         def lost_save_response(namespace, expected, candidate, operation=None):
             saved = replace_checkpoint(namespace, expected, candidate, operation)
@@ -109,19 +131,19 @@ def check_saved_edit(native, database, initial, rival_state, winning_device, nat
                     NativeState(state.format, state.plugin_id, native.capture_state()) if state.format == native.format
                     else state for state in initial
                 ), "committed package differs from the native state or changed the other device")
-        refresh(2, 50)
+        refresh("apply", 2, 50)
         require(editor.proposal(request, True, request_id="gain") == applied, "replay lost the receipt")
         require(editor.proposal(request, True) == {"status": "stale"}, "previous revision could still write")
         require(native.applications[starting_writes:] == [37.5, 50],
                 "recovering or replaying the saved receipt wrote to the device again")
-        no_notice(2)
+        no_notice("apply-retry", 2)
 
         edited_native = native.capture_state()
         before_undo = len(native.applications)
         with patch.object(store, "replace", side_effect=interrupted_save):
             require(host.undo(True) == {"status": "save-failed"}, "interrupted Undo was reported as committed")
         require(native.capture_state() == edited_native, "pre-commit interruption lost the applied native state")
-        no_notice(2)
+        no_notice("interrupted-undo", 2)
         with (patch.object(store, "replace", side_effect=lost_save_response) as save,
               patch.object(store, "read_save_receipt", wraps=store.read_save_receipt) as lookup):
             require(host.undo(True) == {"status": "applied", "revision": 3, "value": 25}, "live Undo did not commit")
@@ -139,9 +161,9 @@ def check_saved_edit(native, database, initial, rival_state, winning_device, nat
                 "recovering or replaying Undo wrote to the device again")
         require(store.read(PROJECT).bytes.copy_bytes() == archive
                 and native.snapshot()["parameters"][0]["value"] == 25, "Undo did not restore the ZIP and native gain")
-        refresh(3, 25)
+        refresh("undo", 3, 25)
         require(editor.proposal(request, True, request_id="gain") == applied, "Undo lost the historical Apply receipt")
-        no_notice(3)
+        no_notice("undo-retry", 3)
 
         base = store.read(PROJECT)
         winner = _stage(replace(base, bytes=_stage(base, winning_device)), rival_state)
@@ -175,10 +197,11 @@ def check_saved_edit(native, database, initial, rival_state, winning_device, nat
                 and native.applications[prior_writes:] == [50], "retry wrote again or created an Apply receipt")
         require(sync.project_revision == 3 and sync.notice(watcher.snapshot.subscription_id, 3) is None,
                 "the losing edit published a Project Sync notice")
+        record("lost-race", "unchanged")
         require(host.reconcile_saved_checkpoint() == {"status": "reconciled", "revision": 4, "value": 37.5},
                 "the host could not reload the competing checkpoint")
         require(native.capture_state() == winning_device.data, "reload restored the wrong native state bytes")
-        refresh(4, 37.5, 50)
+        refresh("reload-winner", 4, 37.5, 50)
         require(host.reconcile_saved_checkpoint() == {"status": "unchanged", "revision": 4}
                 and editor.proposal(later, True, request_id="losing") == {"status": "stale"},
                 "repeat reload emitted a change or made the losing request current")
@@ -187,15 +210,14 @@ def check_saved_edit(native, database, initial, rival_state, winning_device, nat
                 "the attached caller did not read the winning value and revision")
         require(editor.proposal(request, True, request_id="gain") == applied,
                 "reload discarded the historical receipt or reapplied it")
-        no_notice(4)
+        no_notice("reload-retry", 4)
         fresh = editor.proposal(wire(projectRevision=4, before=37.5, after=62.5), True, request_id="rebased")
         require(fresh == {"status": "applied", "revision": 5, "value": 62.5}, "fresh proposal failed after reload")
-        refresh(5, 62.5, 50)
+        refresh("rebased-apply", 5, 62.5, 50)
         require(host.undo(True) == {"status": "applied", "revision": 6, "value": 37.5}
                 and store.read(PROJECT).bytes.copy_bytes() == winner.copy_bytes()
                 and native.capture_state() == winning_device.data, "Undo did not restore the exact winning ZIP")
-        refresh(6, 37.5, 50)
-        no_notice(6)
+        refresh("rebased-undo", 6, 37.5, 50)
         before_superseded = len(native.applications)
         superseded = []
 
@@ -234,6 +256,7 @@ def check_saved_edit(native, database, initial, rival_state, winning_device, nat
         clean_backend = SavedParameterBackend(native, store, sync, project_views)
         require(clean_backend.reconcile_checkpoint(6) == {"status": "reopen-required"},
                 "the typed reload accepted a gap without reopening")
+        record("superseded", "unchanged")
 
         previous_subscription = watcher.snapshot.subscription_id
         sync.close()
@@ -254,16 +277,26 @@ def check_saved_edit(native, database, initial, rival_state, winning_device, nat
                     "reopening did not restore the latest device bytes under a fresh project scope")
             require(editor.proposal(request, True, request_id="gain") == {"status": "wrong-target"},
                     "the new session accepted a retired proposal or receipt")
+            record("reopened", "open")
             saved_again = editor.proposal(wire(projectId=instance_id), True, request_id="gain")
             require(saved_again == {"status": "applied", "revision": 2, "value": 50}
                     and store.read(PROJECT).revision == "9", "reopened Apply did not advance the saved checkpoint")
-            refresh(2, 50)
+            refresh("reopened-apply", 2, 50)
             require(host.undo(True) == {"status": "applied", "revision": 3, "value": 25}
                     and reopened.capture_state() == saved_device.data
                     and store.read(PROJECT).revision == "10"
                     and store.read(PROJECT).bytes.copy_bytes() == archive,
                     "reopened Undo did not restore the exact winning archive at the next storage revision")
-            refresh(3, 25)
+            refresh("reopened-undo", 3, 25)
+
+        manifest = trace_directory / "views.json"
+        manifest.write_text(json.dumps({"steps": steps, "observed": observed}), encoding="utf-8")
+        replay = subprocess.run(
+            ["node", str(Path(__file__).with_name("saved-typed-parameter-sync.mjs")), str(manifest)],
+            stdout=subprocess.PIPE, check=True, timeout=20,
+        )
+        require(json.loads(replay.stdout) == expected_trace, "JavaScript replay differs from the live session trace")
+        print(f"{native.format}: Python and JavaScript matched {len(expected_trace)} saved-device stages.")
 
 
 def main():

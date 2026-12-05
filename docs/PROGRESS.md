@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 型付き編集の保存と再オープンをJavaScriptでも照合する
+
+developのfb73cc7cから、実VST3・CLAPのPython参照ホストが記録した各17段階のOSTFPをJavaScriptでも読み、ZIPの同一性・表示ゲイン・同期改訂・通知を照合した。編集、Undo、保存競合、再オープン後の編集が一致し、旧インスタンスのスナップショットは拒否された。従来の8段階の実VST3 ABI試験も通過した。次は新しい17段階の履歴を実VST3同期ABIで再生し、再オープン時の購読の差し替えまで確かめる。正式リリースは保留。 [実機の再現手順](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
 ## 最新の保存から新しい実プラグインを開き直す
 
 developのb48cfdd3から、保存済みOSTFPをサウンド処理の新しいインスタンスに読み込み、保存の改訂を保ったまま別のProject Syncセッションを開始できるようにした。Windowsの新しい実VST3・CLAPプロセスはSQLiteの改訂8を復元し、古いセッションの提案を拒否した。新規編集とUndoはSQLiteの改訂9・10に保存され、同期側には新しいインスタンスの改訂2・3を通知した。Undoは開き直した時点のZIPと実機状態をそのまま復元した。次はこの保存・再オープンの同期履歴をJavaScript側でも再生して照合する。正式リリースは保留。 [実機の再現手順](../examples/sdk/tools-editing/README.md#saved-typed-parameter)

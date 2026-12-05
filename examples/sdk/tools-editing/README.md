@@ -183,6 +183,8 @@ If another writer saves a newer checkpoint before the lost response is recovered
 
 The verifier reopens the latest SQLite checkpoint in a fresh native plug-in process and starts a new Project Sync instance. The new instance starts at view revision 1 while retaining storage revision 8 as its save baseline. Old-instance requests are rejected. Apply and Undo publish view revisions 2 and 3 and save storage revisions 9 and 10. Undo restores the reopened ZIP exactly.
 
+The same verifier exports the SQLite checkpoint archives and replays them through JavaScript Project Sync. The live Python session and JavaScript replay agree on archive identity, visible gains, revision numbers and notification delivery across Apply, Undo, failures, the superseded save and the new session.
+
 ## Apply and undo a Boolean CLAP switch
 
 Build the Portable DSP CLAP example with `BUILD_TESTING=ON`. Run `python examples/sdk/tools-editing/check_native_switch.py CLAP_HOST SWITCH_MODULE`, using the built `portable_dsp_clap_test` executable and `portable_dsp_switch_clap_fixture.clap` module. The switch fixture has a distinct CLAP ID and saved-state header. It signals a stepped parameter with native values 0 and 1. The catalog exposes a JSON Boolean to the Tool.
