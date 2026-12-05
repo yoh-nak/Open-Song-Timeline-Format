@@ -4,9 +4,7 @@
 
 ## AUv3のゲインランプを2つのブロックで試す
 
-developのe9ea49fcから、サンプル508で始まる8サンプルのゲインランプを、2ブロックにまたがって処理する試験を追加した。75%から25%まで滑らかに変え、2ブロック目の先頭512では50%、516で25%になることを確認する。Windowsの模擬PCM試験は通過。共通の編集提案は従来のステップ点を扱い、今回のランプはAUv3のネイティブ予約で確認する。 [Appleのランプ予約API](https://developer.apple.com/documentation/audiotoolbox/auscheduleparameterblock)
-
-最初のmacOS試験ではPCMは一致したが、新規イベントのないブロックの後にパラメーターツリーが56.25%を返した。オフラインのホストスレッドで、レンダー結果が持つ実効値を読み戻しへ反映して再検証する。 [初回のmacOS結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47567193545/job/145821529972)
+developのdbc0b751をmacOSのジョブ145822365727で検証した。サンプル508から516までのネイティブランプは、最初のブロック末尾で56.25%、次の先頭512で50%、516で25%に到達した。2ブロック全1024サンプルと最後の25%の読み戻しが一致し、もう片方は75%を維持した。初回試験で見つかった古い値のキャッシュは、オフラインのホストスレッドでレンダー状態を反映するよう修正した。次は一定テンポのOSTFP線形ゲイン区間からランプの開始位置と長さを組み立てる。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47567459244/job/145822365727) · [Appleのランプ予約API](https://developer.apple.com/documentation/audiotoolbox/auscheduleparameterblock)
 
 ## AUv3のブロック境界と丸め後の衝突を検証する
 
