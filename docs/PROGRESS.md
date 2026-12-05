@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Phrase APIリファレンスから2小節の実行例を開く
+
+developの8e306e67から、JavaScript・TypeScript・PythonのPhrase APIリファレンスと4言語版を再生成した。作例の追加後、CIでは索引に残っていた旧サンプルへのリンクを検出していた。ローカルでAPI索引の照合と、対象168ページ・195図・2,538翻訳項目の検証が通過した。このコミットのホストCIは確認待ち。正式リリースは保留。 [2小節の作例](MUSIC_GENERATION_ENGINE.ja.md#sequence-two-phrase-bars)
+
+次はMCPの機能一覧を、共有ライブラリが実際に処理できる即時停止イベントに合わせる。
+
 ## WAVの発音プログラムで即時停止を使う
 
 developの715593a5から、発音JSONの `note-choke` をWAV出力に反映し、`--describe LIBRARY` で実際の共有ライブラリが処理できるイベントを確認できるようにした。WindowsのWAV試験10件と既存MCP回帰が通過した。新DLLではフレーム3から停止し、旧DLLを指定した説明は従来のイベントだけを表示し、処理を拒否したときもWAVを作らなかった。MCPでの動的公開は後続。2小節作例を追加した後のCIでは参照索引の再生成が必要と判明した。正式リリースは保留。 [WAVの利用手順](read/ja/sdk/portable-dsp/README.md#sine-voice-program-wav)

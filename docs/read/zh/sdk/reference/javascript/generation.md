@@ -543,7 +543,7 @@ await generatePhrase(source, request, maxByteLength, providers)
 
 **返回值** `Promise<PhraseCandidate>`
 
-[声明](../../../../../../sdk/typescript/src/phrase-generation.ts#L62) · [操作约定](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [调用示例](../../../../../../examples/sdk/offline-phrase.mjs#L21)
+[声明](../../../../../../sdk/typescript/src/phrase-generation.ts#L62) · [操作约定](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [调用示例](../../../../../../examples/sdk/offline-phrase-sequence.mjs#L15)
 
 ## generateRhythm
 
@@ -975,7 +975,7 @@ await materializePhraseCandidate(source, request, candidate, maxByteLength)
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: Readonly<...>; }>>`
 
-[声明](../../../../../../sdk/typescript/src/phrase-generation.ts#L79) · [操作约定](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [调用示例](../../../../../../examples/sdk/offline-phrase.mjs#L29)
+[声明](../../../../../../sdk/typescript/src/phrase-generation.ts#L79) · [操作约定](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [调用示例](../../../../../../examples/sdk/offline-phrase-sequence.mjs#L16)
 
 ## materializeRhythmCandidate
 
