@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立DSPで設計した係数をOSTFでも使う
+
+developの6e83bd5dから、独立ライブラリで設計した20 Hzの一次ハイパスを既存の `biquad` ノードに入れる例を追加した。Windowsで48 kHzのステレオ4800フレームを処理し、両SDKのFloat64出力は全バイト一致。Float32に丸めた出力はC ABIの独立Biquadとも全バイト一致した。2回の実行でOSTFPと前後のPCMが一致し、Validatorの診断は0件。正式リリースは保留。 [連携例と処理図](read/ja/sdk/portable-dsp/README.md#high-pass-biquad-project)
+
+次は、Harmonyの4小節を生成してから、そのコードをもとにMelody・Bass・Rhythmをまとめて作る例を続ける。
+
 ## 制作セッション付きOSTFPに3/4のPhraseを保存する
 
 developの0567f4b9から、ルーティングを含む3/4の入力サンプルを追加した。Windowsの生成試験がJavaScriptとPythonで24件ずつ通過。保存後はSource Tick 1440に始まるメロディー3音、ベース2音、ドラム9打を再読込し、全3トラックのマスターへのルート、添付の `settings.txt`、ZIP内のパスを照合した。両SDKのOSTFPは6219バイトで一致し、入力・出力のValidatorの診断は0件。正式リリースは保留。 [3/4のOSTFPサンプル](../examples/sdk/phrase-routing-waltz.ostfp)

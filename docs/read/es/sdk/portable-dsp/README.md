@@ -3211,3 +3211,7 @@ Usa `portable_dsp_high_pass_wav.py SHARED_LIBRARY input.wav filtered.wav --cutof
 El MCP local muestra `portable_dsp_wav_high_pass` cuando la biblioteca ofrece el diseño pasaaltos y Biquad. Pasa `source`, `destination` y `cutoffHz`. La respuesta incluye el nombre del nuevo WAV y el informe. [MCP](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py)
 
 Usa el cliente de dos servidores con `--high-pass-hz 20 --frames-per-window 1200`. Con PCM16 a 48 kHz y entrada izquierda constante de 0,25, los picos de salida a partir de 25 ms y 75 ms fueron 0,010803 y 0,000031. La última ventana de un cuadro midió cero. [WAV comparison](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_inspect_mcp.py)
+
+<a name="high-pass-biquad-project"></a>
+
+El ejemplo Python guarda los coeficientes en un nodo OSTF `biquad` y mide 4800 cuadros estéreo a 48 kHz. El ejemplo JavaScript lee el mismo proyecto y entrada. Los bytes Float64 coinciden, y al redondear a Float32 se obtiene la salida del Biquad nativo. [Python](../../../../../examples/sdk/compare-high-pass-biquad.py) · [JavaScript](../../../../../examples/sdk/compare-high-pass-biquad.mjs)

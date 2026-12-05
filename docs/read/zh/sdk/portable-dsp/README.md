@@ -3211,3 +3211,7 @@ API 目前以源码预览形式提供。请使用消费端的编译器和运行�
 共享库提供高通设计和 Biquad 时，本地 MCP 会列出 `portable_dsp_wav_high_pass`。传入 `source`、`destination` 和 `cutoffHz` 后，可获得新 WAV 的文件名和处理报告。 [MCP](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py)
 
 在双服务器客户端中使用 `--high-pass-hz 20 --frames-per-window 1200`。48 kHz PCM16 样例的左声道输入恒为 0.25。25 毫秒和 75 毫秒起始的窗口中，输出峰值约为 0.010803 和 0.000031。最后一个单帧窗口测得 0。 [WAV comparison](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_inspect_mcp.py)
+
+<a name="high-pass-biquad-project"></a>
+
+Python 示例将系数保存到 OSTF 的 `biquad` 节点，并以 48 kHz 处理 4800 个立体声帧。JavaScript 读取同一工程和输入。两者的 Float64 字节完全一致，舍入为 Float32 后也与原生 Biquad 相同。 [Python](../../../../../examples/sdk/compare-high-pass-biquad.py) · [JavaScript](../../../../../examples/sdk/compare-high-pass-biquad.mjs)

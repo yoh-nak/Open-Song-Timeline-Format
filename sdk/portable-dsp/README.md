@@ -3169,3 +3169,26 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py \
 | 100 | 0.25 | 0 | 0 |
 
 The first four rows measure 1200 frames each. The final row is the single remaining frame. A zero in the PCM16 output can result from quantization of a small filter output. [Two-server client](examples/c-api/portable_dsp_delay_inspect_mcp.py)
+
+<a name="high-pass-biquad-project"></a>
+
+### Reuse a designed high-pass in an OSTF project
+
+The app can copy `b0`, `b1`, `b2`, `a1` and `a2` into the existing Portable DSP `biquad` graph node at the same sample rate. The comparison example designs a 20 Hz cutoff, binds the coefficients to the project and checks the output against an installed native Biquad. The script writes one OSTFP and the input and output Float64 PCM bytes to an unused directory.
+
+```mermaid
+flowchart LR
+    Design["Portable DSP · 20 Hz at 48 kHz"] --> Coefficients["Five coefficients"]
+    Coefficients --> Native["Independent Biquad · Float32 output"]
+    Coefficients --> Project["OSTFP · biquad node"]
+    Project --> Serial["JavaScript / Python · Float64 output"]
+    Serial --> Compare["Round to Float32 and compare bytes"]
+    Native --> Compare
+```
+
+```sh
+python examples/sdk/compare-high-pass-biquad.py SHARED_LIBRARY --output-directory high-pass-check
+node examples/sdk/compare-high-pass-biquad.mjs high-pass-check
+```
+
+Run from the repository root with the respective SDKs available. On the 4800-frame stereo input at 48 kHz, the two SDKs agreed on every Float64 byte. Rounding that result to Float32 matched the independent native output. [Python design and render](../../examples/sdk/compare-high-pass-biquad.py) · [JavaScript comparison](../../examples/sdk/compare-high-pass-biquad.mjs)
