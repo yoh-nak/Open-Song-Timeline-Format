@@ -294,6 +294,8 @@ python examples/sdk/draw-composed-bars.py composed.ostf seeded.ostf compose-offl
 
 Usa `--key Db --ending plagal` para Db–Bbm–Gb–Db o `--key E --mode minor --ending plagal` para Em–C–Am–Em. La aplicación usa la alteración escrita de la fundamental al elegir la altura MIDI. Si la entrada declara una tonalidad, se verifica antes de editar.
 
+Para oír el cambio sobre el mismo arreglo, ejecuta `compose-offline` con `--mode minor` y con `--mode harmonic-minor`. Ambos usan la como tónica predeterminada. En el compás 3, Em pasa a E y la segunda nota de la melodía sube de sol4 (MIDI 67) a sol♯4 (68). El bajo y la batería conservan las mismas notas. A 48 kHz, la vista previa con DSP solo difirió entre los fotogramas de muestra 180002 y 205712.
+
 
 <a name="audition-four-composed-bars"></a>
 

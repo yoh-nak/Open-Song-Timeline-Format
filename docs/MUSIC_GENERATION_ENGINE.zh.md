@@ -294,6 +294,8 @@ python examples/sdk/draw-composed-bars.py composed.ostf seeded.ostf compose-offl
 
 使用 `--key Db --ending plagal` 得到 Db–Bbm–Gb–Db，或使用 `--key E --mode minor --ending plagal` 得到 Em–C–Am–Em。应用在选择 MIDI 音高时使用和弦根音记录的半音变化。输入声明了调性时，会在编辑前核对。
 
+使用同一编配比较声音时，分别以 `--mode minor` 和 `--mode harmonic-minor` 运行任一 `compose-offline` 示例。两者的默认主音都是 A。第 3 小节的 Em 会变为 E，主旋律第二个音从 G4（MIDI 67）升为 G♯4（68）。贝斯与鼓的音符相同。独立 DSP 在 48 kHz 下生成的试听音频只在该音符覆盖的采样帧 180002 至 205712 之间存在差异。
+
 
 <a name="audition-four-composed-bars"></a>
 

@@ -93,6 +93,25 @@ class PhraseSequenceTests(unittest.TestCase):
                 self.assertEqual([[len(clip["notes"]) for clip in track] for track in tracks.values()],
                                  [[3] * 4, [2] * 4, [9] * 4])
 
+    def test_harmonic_minor_changes_the_lead_pitch_on_the_dominant(self):
+        scores = {}
+        for mode in ("minor", "harmonic-minor"):
+            outputs = [subprocess.check_output([*command, "--mode", mode], env=self.environment, timeout=12)
+                       for command in self.commands_for("compose-offline")]
+            self.assertEqual(*outputs)
+            scores[mode] = json.loads(outputs[0])
+        natural, harmonic = scores["minor"], scores["harmonic-minor"]
+        self.assertEqual([chord["label"] for chord in natural["harmony"]["chords"]], ["Am", "Dm", "Em", "Am"])
+        self.assertEqual([chord["label"] for chord in harmonic["harmony"]["chords"]], ["Am", "Dm", "E", "Am"])
+        self.assertEqual(natural["timeline"], harmonic["timeline"])
+        natural_lead, *other_tracks = natural["tracks"]
+        harmonic_lead = harmonic["tracks"][0]
+        self.assertEqual(other_tracks, harmonic["tracks"][1:])
+        self.assertEqual(natural_lead["clips"][2]["notes"][1]["pitch"], 67)
+        self.assertEqual(harmonic_lead["clips"][2]["notes"][1]["pitch"], 68)
+        natural_lead["clips"][2]["notes"][1]["pitch"] = 68
+        self.assertEqual(natural_lead, harmonic_lead)
+
     def test_failed_last_composed_bar_emits_no_intermediate_score(self):
         source = json.loads((self.directory / "composition-four-bars.ostf").read_bytes())
         source["tracks"][2]["clips"][-1]["enabled"] = False

@@ -312,6 +312,8 @@ python examples/sdk/draw-composed-bars.py composed.ostf seeded.ostf compose-offl
 
 Use `--key Db --ending plagal` for Db–Bbm–Gb–Db or `--key E --mode minor --ending plagal` for Em–C–Am–Em. The app uses the written semitone alteration in each chord root to choose MIDI pitch. A key already declared in the input is checked before any edits.
 
+To hear the difference across the same arrangement, run either `compose-offline` example with `--mode minor` and with `--mode harmonic-minor`. Both default to A. In bar 3 the progression changes from Em to E, and the second lead note moves from G4 (MIDI 67) to G♯4 (68). The Bass and Rhythm tracks contain the same notes in both files. The standalone DSP preview differed only within that note's window, from sample frame 180002 through 205712 at 48 kHz.
+
 
 <a name="audition-four-composed-bars"></a>
 

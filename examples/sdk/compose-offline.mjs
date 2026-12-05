@@ -14,8 +14,9 @@ if (values.seed !== undefined && !/^\d+$/u.test(values.seed)) throw new Error("S
 
 const limit = 65536;
 const source = await readFile(positionals[0] ?? new URL("./composition-four-bars.ostf", import.meta.url));
+const minor = values.mode === "minor" || values.mode === "harmonic-minor";
 const harmony = {
-  id: "composition", key: values.key ?? (values.mode === "minor" ? "A" : "C"), startTick: 0,
+  id: "composition", key: values.key ?? (minor ? "A" : "C"), startTick: 0,
   ...(values.mode === undefined ? {} : {mode: values.mode}),
   ...(values.seed === undefined ? {} : {seed: Number(values.seed)}),
   ...(values.ending === undefined ? {} : {ending: values.ending}),
