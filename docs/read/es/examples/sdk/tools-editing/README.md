@@ -666,6 +666,34 @@ En otro punto WAL, cada host reabierto guarda un cambio de título, guarda su Un
 
 El comando usa el modo `--wal-sync` de la sonda recompilada para reproducir las siete etapas WAL registradas por cada SDK. Comprueba las vistas de título y nota en dos instancias VST3 y espera una lectura al conectar, editar, deshacer y rehacer. Los Save intermedios no aumentan las lecturas.
 
+<a id="refresh-wal-views-after-delayed-notifications"></a>
+### Actualizar las vistas WAL tras avisos tardíos
+
+El mismo modo ejecuta una segunda reproducción que retiene el aviso de Undo hasta que los Tools leen Redo. Cada Tool mantiene la vista anterior mientras espera, lee la revisión 4 una sola vez y conserva esa vista al recibir el Undo tardío y el Redo duplicado.
+
+Una tercera reproducción mantiene la fuente de notas en la revisión 3 de Undo mientras el Tool del título lee la revisión 4 de Redo. La sonda comprueba dos lecturas pendientes de notas y un tercer intento que devuelve los bytes esperados, pero con la revisión anterior. Solo la respuesta con la revisión correcta completa la lectura pendiente. La sonda no envía un aviso nuevo.
+
+Otra reproducción usa la vista limitada al tono, registrada tras sustituir la suscripción de notas del SDK. La sonda conecta esa fuente mientras la lectura de la nota completa sigue pendiente. Comprueba que se descarte el aviso en cola y que la fuente retirada no reciba más peticiones aunque se ponga al día. La vista del título permanece en la revisión 4.
+
+La misma reproducción aplica y guarda un cambio de título posterior con su permiso vigente. Los dos Tools activos actualizan una vez en la revisión 5. El Tool de tono sigue limitado al tono y guardar no añade lecturas.
+
+<a id="apply-an-edit-after-changing-project-sync-grants"></a>
+### Aplicar una edición después de cambiar los permisos de Project Sync
+
+Antes de ese cambio, ambos hosts envían la misma propuesta y el mismo ID por la suscripción de notas retirada y por la suscripción de solo lectura de tono. Ambos intentos se rechazan sin llamar al manejador de edición. Se mantienen la revisión 4, su recibo y los recuentos de lectura. La suscripción vigente al título sí aplica la misma propuesta.
+
+Tras guardar correctamente, la referencia reenvía la propuesta aplicada con la revisión actual del proyecto y el permiso vigente de edición del título. Ambos SDK devuelven `SDK.IDEMPOTENCY_CONFLICT`. El recibo y el OSTFP guardados se conservan, y la reproducción de Windows no lee otra vista.
+
+Tras el rechazo, envía otro título con un ID de propuesta nuevo. La referencia verifica el nuevo OSTFP guardado y los recibos de ambos cambios de título. Los dos Tools activos leen una vez en la revisión 6 del proyecto. Guardar no añade otra lectura.
+
+Cada SDK abre el punto WAL del otro desde un proceso independiente. Las suscripciones nuevas de título y de solo tono empiezan en la revisión 1 del proyecto, mientras el ZIP guardado y los dos recibos recientes conservan sus respectivas revisiones de almacenamiento. Repetir los avisos retirados de revisión 6 antes y después de la lectura inicial de VST3 no provoca otra lectura.
+
+El proceso reabierto envía dos veces la misma propuesta de título en la revisión 1 del proyecto, primero con el permiso retirado y luego con el nuevo. El primer intento se rechaza sin editar ni crear recibo. El permiso nuevo aplica el cambio en la revisión 2 y guarda contra la revisión de almacenamiento de la reapertura. Los dos Tools nativos se actualizan una vez por la edición y no vuelven a leer al guardar.
+
+Otro escritor guarda antes un título distinto a partir del mismo punto. El Save obsoleto del host reabierto conserva su edición local en memoria y el OSTFP ganador en el almacenamiento. Una recarga normal se rechaza mientras haya cambios sin guardar. Tras descartar los cambios y recargar explícitamente, ambos Tools leen una vez la revisión nueva y la vista de tono se mantiene dentro del alcance autorizado.
+
+Tras recargar el OSTFP ganador, un cambio nuevo de título se guarda contra su revisión de almacenamiento. El ejemplo compara los bytes del WAV original y verifica el recibo del guardado competidor y el del guardado reanudado. Los Tools leen una vez en la edición y conservan sus vistas al guardar.
+
 <a id="run-a-third-party-host-adapter"></a>
 ## Descargar un adaptador de host de terceros
 

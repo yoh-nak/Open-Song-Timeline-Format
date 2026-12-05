@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WALの通知順序とProject Syncの権限切り替えを説明する
+
+developのb0302caaから、Undo通知がRedoより遅れて届く場合、保留中のノート読み取りを音高だけの購読に替える場合、開き直した後に新しい権限で曲名を編集する場合の手順を4言語で再生成した。前回のWindows実VST3と両SDKの試験記録に照らし、改訂ごとに各Toolが1回だけ更新されること、失効した権限や適用済み提案の再送では追加の読み取りや保存が発生しないことを確認した。保存競合後に開き直して編集してもWAVは保たれる。編集ガイドの未登録翻訳は495件から459件に減った。独立DAWでの試験は未実施。正式リリースは保留。 [WALの通知順序](read/ja/examples/sdk/tools-editing/README.md#refresh-wal-views-after-delayed-notifications) · [購読権限を変更した後の編集](read/ja/examples/sdk/tools-editing/README.md#apply-an-edit-after-changing-project-sync-grants)
+
 ## 保存応答の回収とSQLiteの読み取りを照合する
 
 developの1cebf608から、操作IDでSaveの確定記録を回収する手順と、ロールバックジャーナルとWALそれぞれの読み取り試験を4言語で再生成した。WindowsのVST3参照試験で、応答の喪失後に読み取りだけで保存結果を回収できること、書き込み前に中断した操作に確定記録がないこと、同じZIPを別の操作IDで保存しても元の操作は確定しないことを確認した。WALでは既存の読み取りが旧版を保持し、新規接続は更新後のOSTFPと確定記録を読めた。確定記録の追加に失敗した場合のロールバック、再試行、Undo・Redoによるバイト単位の復元も通過した。編集ガイドの未登録翻訳は528件から495件に減った。独立DAWでの試験は未実施。正式リリースは保留。 [操作IDからの回収](read/ja/examples/sdk/tools-editing/README.md#recover-a-lost-save-response-by-operation-id) · [SQLiteの読み取り試験](read/ja/examples/sdk/tools-editing/README.md#verify-sqlite-save-and-read-isolation)

@@ -8974,5 +8974,11 @@
     "ja": "このコマンドは、再ビルドしたプローブの `--wal-sync` モードで、各SDKが記録したWALの7段階を再生します。2個のVST3インスタンスで曲名とノートのビューを照合し、接続、編集、Undo、Redoの各時点で1回ずつ読み取ることを確認します。その間に行うSaveで読み取り回数は増えません。",
     "es": "El comando usa el modo `--wal-sync` de la sonda recompilada para reproducir las siete etapas WAL registradas por cada SDK. Comprueba las vistas de título y nota en dos instancias VST3 y espera una lectura al conectar, editar, deshacer y rehacer. Los Save intermedios no aumentan las lecturas.",
     "zh": "命令用重新构建的探针的 `--wal-sync` 模式，重放每套 SDK 记录的七个 WAL 阶段。探针核对两个 VST3 实例中的标题和音符视图，并验证连接、编辑、Undo、Redo 各读取一次。中间的 Save 不增加读取次数。"
+  },
+  "After the valid Save, the reference retries the applied proposal using the current project revision and authorized title grant. Both SDKs return `SDK.IDEMPOTENCY_CONFLICT`. The saved receipt and OSTFP stay intact, and the Windows replay captures no additional view.": {
+    "en": "After the valid Save, the reference retries the applied proposal using the current project revision and authorized title grant. Both SDKs return `SDK.IDEMPOTENCY_CONFLICT`. The saved receipt and OSTFP stay intact, and the Windows replay captures no additional view.",
+    "ja": "保存が確定した後、現在のプロジェクト改訂と曲名の有効な編集権限を使い、適用済みの提案を再送します。両SDKは `SDK.IDEMPOTENCY_CONFLICT` を返します。保存済みの確定記録とOSTFPは保持され、Windowsでの再生でも追加のビュー読み取りはありません。",
+    "es": "Tras guardar correctamente, la referencia reenvía la propuesta aplicada con la revisión actual del proyecto y el permiso vigente de edición del título. Ambos SDK devuelven `SDK.IDEMPOTENCY_CONFLICT`. El recibo y el OSTFP guardados se conservan, y la reproducción de Windows no lee otra vista.",
+    "zh": "Save 成功后，参考实现使用当前工程修订与有效的标题编辑授权重试已应用的提案。两套 SDK 均返回 `SDK.IDEMPOTENCY_CONFLICT`。保存的回执和 OSTFP 保持不变，Windows 重放中没有额外读取。"
   }
 }

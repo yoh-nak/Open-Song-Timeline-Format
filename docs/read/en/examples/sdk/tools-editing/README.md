@@ -645,6 +645,32 @@ On a separate WAL checkpoint, each reopened host saves a title edit, saves its U
 
 The command uses the rebuilt probe's `--wal-sync` mode to replay the seven WAL stages recorded from each SDK. It checks the title and note views in two VST3 instances and expects one capture at attach, edit, Undo and Redo. Each intervening Save keeps the capture count unchanged.
 
+### Refresh WAL views after delayed notifications
+
+The same mode also runs a second replay that holds the Undo notification until after the Tools read Redo. Check that each Tool keeps the previously read view while waiting, captures revision 4 only once, and retains that view when the delayed Undo and duplicate Redo arrive.
+
+A third replay keeps the note source at Undo revision 3 while the title Tool reads Redo revision 4. The probe checks two pending note reads and a third attempt that receives the expected note bytes labeled with the old revision. Only the correctly labeled reply completes the pending read. The probe sends no new notice.
+
+Another replay uses the pitch-only view recorded after replacing the SDK note subscription. The probe attaches that source while the full-note read is still pending. It checks that the queued notice is discarded and the retired source receives no further requests, even after it catches up. The title view stays at revision 4.
+
+The same replay applies a later title edit through its existing grant and saves it. Both active Tools refresh once at revision 5. The pitch Tool still sees only pitch, and Save leaves both capture counts unchanged.
+
+### Apply an edit after changing Project Sync grants
+
+Before that edit, both hosts send the same proposal ID and payload through the retired note subscription and the pitch-only read subscription. Check that both refusals leave the edit handler uncalled, revision 4 and its receipt intact, and the Tool capture counts unchanged. The existing title subscription applies that proposal successfully.
+
+After the valid Save, the reference retries the applied proposal using the current project revision and authorized title grant. Both SDKs return `SDK.IDEMPOTENCY_CONFLICT`. The saved receipt and OSTFP stay intact, and the Windows replay captures no additional view.
+
+Send a different title with a fresh proposal ID after that refusal. The reference verifies the new saved OSTFP and both title-edit receipts. Both live Tools capture once at project revision 6, and Save causes no extra read.
+
+Each SDK then reopens the other SDK's WAL checkpoint in an independent process. The new title and pitch-only subscriptions start at project revision 1 while the saved ZIP and both recent receipts keep their respective storage revisions. Replaying the retired revision-6 notices before and after the initial VST3 capture does not trigger another read.
+
+The reopened process submits the same title proposal twice at project revision 1, first with the retired grant and then with its new grant. The first request is refused without an edit or a new receipt. The new grant applies the edit at revision 2 and saves against the reopened storage revision. Both native Tools refresh once on the edit and do not read again on Save.
+
+A separate writer then saves a different title from the same checkpoint. The reopened host's stale Save leaves its local edit in memory and the winning OSTFP in storage. A normal reload is refused with unsaved edits present. After explicit discard and reload, both Tools read the new revision once and the pitch-only view stays within its authorized scope.
+
+After reloading the winning OSTFP, a fresh title edit saves against that checkpoint's storage revision. The example compares the original WAV bytes and verifies the competing and resumed receipts. The Tools read once on the edit and keep their views on Save.
+
 ## Run a third-party host adapter
 
 Use the Windows build above. Implement a command that receives exactly three trailing arguments after any adapter options: the working project file, the case JSON, and an output directory. The directory is new for each case. Operate on the supplied projects only.

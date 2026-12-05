@@ -615,6 +615,8 @@ On a separate WAL checkpoint, each reopened host saves a title edit, saves its U
 
 The command uses the rebuilt probe's `--wal-sync` mode to replay the seven WAL stages recorded from each SDK. It checks the title and note views in two VST3 instances and expects one capture at attach, edit, Undo and Redo. Each intervening Save keeps the capture count unchanged.
 
+### Refresh WAL views after delayed notifications
+
 The same mode also runs a second replay that holds the Undo notification until after the Tools read Redo. Check that each Tool keeps the previously read view while waiting, captures revision 4 only once, and retains that view when the delayed Undo and duplicate Redo arrive.
 
 A third replay keeps the note source at Undo revision 3 while the title Tool reads Redo revision 4. The probe checks two pending note reads and a third attempt that receives the expected note bytes labeled with the old revision. Only the correctly labeled reply completes the pending read. The probe sends no new notice.
@@ -622,6 +624,8 @@ A third replay keeps the note source at Undo revision 3 while the title Tool rea
 Another replay uses the pitch-only view recorded after replacing the SDK note subscription. The probe attaches that source while the full-note read is still pending. It checks that the queued notice is discarded and the retired source receives no further requests, even after it catches up. The title view stays at revision 4.
 
 The same replay applies a later title edit through its existing grant and saves it. Both active Tools refresh once at revision 5. The pitch Tool still sees only pitch, and Save leaves both capture counts unchanged.
+
+### Apply an edit after changing Project Sync grants
 
 Before that edit, both hosts send the same proposal ID and payload through the retired note subscription and the pitch-only read subscription. Check that both refusals leave the edit handler uncalled, revision 4 and its receipt intact, and the Tool capture counts unchanged. The existing title subscription applies that proposal successfully.
 
