@@ -59,6 +59,8 @@ async def check_client(process, *, vst3):
         "automate-typed-plugin-parameter", ["offline-step-render"],
     )
     assert offer["block"]["sampleRate"] == 48000 and offer["block"]["frameCount"] == 4
+    audio_format = {"sampleRate": 48000, "frameCount": 4, "channelCount": 1 if vst3 else 2, "layout": "planar"}
+    assert offer["audioFormat"] == audio_format
     parameter, = offer["parameterIds"]
     catalog = (await call("read_catalog", instanceId=key))["catalog"]
     row, = [entry for entry in catalog["parameters"] if entry["id"] == parameter]
@@ -71,7 +73,8 @@ async def check_client(process, *, vst3):
     assert await call("render_timed", error=True, confirmed=True, **route) == {"status": "invalid-request"}
     assert await call("render_timed", error=True, **route) == {"status": "confirmation-declined"}
     expected = [1, .5, .5, .25] + ([] if vst3 else [-1, -.5, -.5, -.25])
-    assert await call("render_timed", **route) == {"status": "rendered", "samples": expected, "heldValue": 25}
+    assert await call("render_timed", **route) == {"status": "rendered", "samples": expected, "heldValue": 25,
+                                                  "audioFormat": audio_format}
     assert await call("render_timed", error=True, **route) == {"status": "stale-block"}
     assert await call("read_timed_offer", instanceId=key) == {"offer": None}
 

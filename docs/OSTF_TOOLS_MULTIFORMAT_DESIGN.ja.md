@@ -78,6 +78,8 @@ flowchart LR
 
 [VST3・CLAPの再現試験](../examples/sdk/tools-editing/check_timed_step_mcp.py) · [AUv3の検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47571709281/job/145835811385) · [Avidの公開SDK一覧](https://developer.avid.com/audio/)
 
+MCPのレンダー応答では `audioFormat` からサンプルレート、フレーム数、チャンネル数とPCMの並び順を取得できる。たとえばCLAP参照プラグインは `planar` で、チャンネル0の4サンプルの後にチャンネル1の4サンプルが続く。音声のサンプル数や数値が形式に合わない場合は、ホストがエラーを返す。 [PCM応答の契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#reference-timed-offer-discovery)
+
 ## 5. Portable DSPとの関係
 
 Portable DSPは独立して音声を処理する。ホストは、対応するPortable DSPノードのカタログを独立した対象として公開できる。元のプラグインが利用できない場合は、比較試聴、候補ノード、対応するパラメーターと未移行項目を示し、利用者が選択した場合に別の処理として適用する。元の状態データや参照は保存し、同じ名前や単位で音の同一性を保証しない。元の音を保持する用途では、利用可能なレンダー素材やフリーズ音声も候補になる。 [独立Portable DSP](../sdk/portable-dsp/README.md)

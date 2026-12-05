@@ -26,11 +26,12 @@ class TimedOfferTest(unittest.TestCase):
                                               lambda _: True, lambda *_: True)
         self.offer = self.make_offer()
 
-    def make_offer(self, operation=LINEAR_RAMP, sample_rate=48000, instance="lead", render=None):
+    def make_offer(self, operation=LINEAR_RAMP, sample_rate=48000, instance="lead", render=None, *,
+                   pcm_channels=1, pcm_layout="planar"):
         return OfflineStepOffer(
             {"id": "block-1", "frameCount": 512, "linearParameterIds": ["gain"]},
             lambda: self.session.catalog(instance), lambda _: True, render or self.unexpected_edit,
-            max_points=2, operation=operation, sample_rate=sample_rate,
+            max_points=2, operation=operation, sample_rate=sample_rate, pcm_channels=pcm_channels, pcm_layout=pcm_layout,
         )
 
     def unexpected_edit(self, *_):
@@ -65,6 +66,7 @@ class TimedOfferTest(unittest.TestCase):
             "requiredHostFeatures": ["offline-linear-render"], "projectId": "song", "instanceId": "lead",
             "projectRevision": 1, "catalogRevision": 1, "parameterIds": ["gain"], "maxPoints": 2,
             "block": {"id": "block-1", "frameCount": 512, "sampleRate": 48000},
+            "audioFormat": {"sampleRate": 48000, "frameCount": 512, "channelCount": 1, "layout": "planar"},
         })
         self.assertEqual(self.exchange(timed, instanceId="lead")["offer"], found)
         self.assertEqual(self.exchange(timed, instanceId="copy"), {"offer": None})
@@ -103,10 +105,11 @@ class TimedOfferTest(unittest.TestCase):
 
     def test_only_confirmation_dispatches_once(self):
         events = []
+        samples = [0.375, -0.1875] * 256
 
         def render(key, points):
             events.append((key, points))
-            return {"status": "rendered", "samples": [0.375, -0.1875]}
+            return {"status": "rendered", "samples": samples}
 
         def confirm(action, instance, _source):
             events.append((action, instance))
@@ -116,7 +119,7 @@ class TimedOfferTest(unittest.TestCase):
         client = self.client(confirm=confirm)
         request = {"instanceId": "lead", "proposal": self.proposal()}
         peer = self.client()
-        self.assertIsNotNone(self.exchange(client, instanceId="lead")["offer"])
+        audio_format = self.exchange(client, instanceId="lead")["offer"]["audioFormat"]
         self.assertEqual(self.exchange(peer, instanceId="lead"), {"offer": None})
         self.assertEqual(self.exchange(peer, "render-timed", **request), {"status": "denied"})
         self.assertEqual(self.exchange(client, "preview-timed-render", **request), {"status": "checked"})
@@ -125,7 +128,7 @@ class TimedOfferTest(unittest.TestCase):
         self.assertEqual(events, [])
         self.assertEqual(self.exchange(client, "render-timed", **request), {"status": "confirmation-declined"})
         self.assertEqual(self.exchange(client, "render-timed", **request),
-                         {"status": "rendered", "samples": [0.375, -0.1875]})
+                         {"status": "rendered", "samples": samples, "audioFormat": audio_format})
         self.assertEqual(self.exchange(client, "render-timed", **request), {"status": "stale-block"})
         self.assertEqual(events, [("render-timed", "lead"), ("render-timed", "lead"), ("gain", [(1, 2, 25)])])
 
@@ -164,6 +167,31 @@ class TimedOfferTest(unittest.TestCase):
         with self.assertRaises(Cancelled):
             client.render_timed("lead", self.proposal().encode(), before_render=cancel)
         self.assertIsNotNone(self.exchange(client, instanceId="lead")["offer"])
+
+    def test_pcm_layout_and_result_validation(self):
+        request = {"instanceId": "lead", "proposal": self.proposal()}
+        cases = [
+            ([1, -1] * 512, "rendered"), ([0] * 512, "invalid-render-result"),
+            ([0] * 1023 + [float("nan")], "invalid-render-result"), ([0] * 1023 + [True], "invalid-render-result"),
+            ([0] * 1023 + [10**400], "invalid-render-result"),
+        ]
+        for samples, expected in cases:
+            with self.subTest(expected=expected):
+                def render(*_):
+                    return {"status": "rendered", "samples": samples}
+
+                self.offer = self.make_offer(render=render, pcm_channels=2, pcm_layout="interleaved")
+                client = self.client(confirm=lambda *_: True)
+                predicted = self.exchange(client, instanceId="lead")["offer"]["audioFormat"]
+                self.assertEqual(predicted, {"sampleRate": 48000, "frameCount": 512,
+                                             "channelCount": 2, "layout": "interleaved"})
+                actual = self.exchange(client, "render-timed", **request)
+                self.assertEqual(actual["status"], expected)
+                if expected == "rendered":
+                    self.assertEqual(actual, {"status": "rendered", "samples": samples, "audioFormat": predicted})
+                else:
+                    self.assertEqual(actual, {"status": "invalid-render-result"})
+                self.assertEqual(self.exchange(client, "render-timed", **request), {"status": "stale-block"})
 
 
 if __name__ == "__main__":

@@ -42,6 +42,7 @@ async def serve_timed(probe):
         offer = OfflineStepOffer(
             {"id": "auv3-audition", "frameCount": 512, "linearParameterIds": [LEAD]},
             lambda: session.catalog("mix"), lambda key: key == LEAD, render, operation=LINEAR_RAMP, sample_rate=48000,
+            pcm_channels=1,
         )
         client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, confirm,
                                           find_timed_offer=lambda key: offer if key == "mix" else None)
@@ -63,7 +64,10 @@ async def exercise_timed(process):
     assert await call("render_timed", **request) == {"status": "confirmation-declined"}
     gains = [0.75, 0.75, 0.5] + [0.25] * 509
     expected = [sample * gain for sample, gain in zip(SOURCE_PCM * 128, gains, strict=True)]
-    assert await call("render_timed", **request) == {"status": "rendered", "samples": expected}
+    audio_format = {"sampleRate": 48000, "frameCount": 512, "channelCount": 1, "layout": "planar"}
+    assert offer["audioFormat"] == audio_format
+    assert await call("render_timed", **request) == {"status": "rendered", "samples": expected,
+                                                   "audioFormat": audio_format}
     assert await call("render_timed", **request) == {"status": "stale-block"}
     assert await call("read_timed_offer", instanceId="mix") == {"offer": None}
     print("AUv3 MCP timed render: matched all 512 PCM samples and refused cross-instance and replay requests.")
@@ -98,7 +102,7 @@ async def serve(probe, directory, *, reopen=False):
         timed_offer = OfflineStepOffer(
             {"id": "auv3-mcp-block", "frameCount": 512, "linearParameterIds": [LEAD]},
             lambda: session.catalog("mix"), lambda key: key == LEAD, unexpected_render,
-            operation=LINEAR_RAMP, sample_rate=48000,
+            operation=LINEAR_RAMP, sample_rate=48000, pcm_channels=1,
         )
 
         def find_offer(key):

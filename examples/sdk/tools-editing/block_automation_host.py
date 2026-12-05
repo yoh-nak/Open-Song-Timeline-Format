@@ -1,5 +1,7 @@
 """One-shot offline render offer on the reference host's serialized owner thread."""
 
+from sys import float_info
+
 from ostf_sdk import MAX_SAFE_INTEGER, SdkError, check_draft_tool_parameter_proposal, parse_draft_tool_proposal_request
 
 
@@ -12,7 +14,7 @@ class OfflineStepOffer:
     """Authorize one scoped offline step or ramp render without saving an edit."""
 
     def __init__(self, block, read_catalog, allows_step, render_steps, *, max_points=1, operation=AUTOMATION,
-                 sample_rate=None):
+                 sample_rate=None, pcm_channels=None, pcm_layout="planar"):
         self._block = block.copy()
         if "linearParameterIds" in block:
             self._block["linearParameterIds"] = list(block["linearParameterIds"])
@@ -22,11 +24,19 @@ class OfflineStepOffer:
         self._max_points = max_points
         self._operation = operation
         self._sample_rate = sample_rate
+        self._pcm_channels = pcm_channels
+        self._pcm_layout = pcm_layout
         self._caller_scope = None
 
     @property
-    def has_sample_clock(self):
-        return type(self._sample_rate) is int and 0 < self._sample_rate <= MAX_SAFE_INTEGER
+    def has_pcm_format(self):
+        return (type(self._sample_rate) is int and 0 < self._sample_rate <= MAX_SAFE_INTEGER
+                and type(self._pcm_channels) is int and 0 < self._pcm_channels <= MAX_SAFE_INTEGER
+                and self._pcm_layout in ("planar", "interleaved"))
+
+    def _audio_format(self, block):
+        return {"sampleRate": self._sample_rate, "frameCount": block["frameCount"],
+                "channelCount": self._pcm_channels, "layout": self._pcm_layout}
 
     def expire(self):
         """Withdraw the offer when the host advances or abandons the block."""
@@ -44,7 +54,7 @@ class OfflineStepOffer:
     def describe(self, project_id, instance_id, allows_parameter):
         """Describe only parameters eligible for this caller on the current block."""
         block = self._block
-        if block is None or not self.has_sample_clock:
+        if block is None or not self.has_pcm_format:
             return None
         catalog = self.catalog()
         if (block is not self._block or catalog is None or catalog["projectId"] != project_id
@@ -66,6 +76,7 @@ class OfflineStepOffer:
             "projectRevision": catalog["projectRevision"], "catalogRevision": catalog["catalogRevision"],
             "block": {"id": block["id"], "frameCount": block["frameCount"],
                       "sampleRate": self._sample_rate},
+            "audioFormat": self._audio_format(block),
             "parameterIds": parameter_ids, "maxPoints": self._max_points,
         }
 
@@ -119,7 +130,23 @@ class OfflineStepOffer:
             points = [(int(point["frameOffset"]), int(point["durationFrames"]), point["value"]) for point in fields["points"]]
         else:
             points = [(int(point["frameOffset"]), point["value"]) for point in fields["points"]]
+        block = self._block
         if before_render is not None:
             before_render()
+        if self._block is not block:
+            return {"status": "stale-block"}
         self.expire()
-        return self._render_steps(fields["parameterId"], points)
+        result = self._render_steps(fields["parameterId"], points)
+        if not self.has_pcm_format:
+            return result
+        if not isinstance(result, dict) or not isinstance(result.get("status"), str):
+            return {"status": "invalid-render-result"}
+        if result["status"] != "rendered":
+            return result
+        samples = result.get("samples")
+        expected = block["frameCount"] * self._pcm_channels
+        if (not isinstance(samples, list) or len(samples) != expected
+                or any(type(sample) not in (int, float) or not -float_info.max <= sample <= float_info.max
+                       for sample in samples)):
+            return {"status": "invalid-render-result"}
+        return {**result, "audioFormat": self._audio_format(block)}

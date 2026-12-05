@@ -444,7 +444,7 @@ def render_negotiated_ramps(instances, block_start, ramps):
 
     block = {"id": f"auv3-linear-{block_start}", "frameCount": 512, "linearParameterIds": [LEAD]}
     offer = OfflineStepOffer(block, read_catalog, allows_ramp, render, max_points=2, operation=LINEAR_RAMP,
-                             sample_rate=48000)
+                             sample_rate=48000, pcm_channels=1)
     points = [{"frameOffset": ramp.offset - block_start, "durationFrames": ramp.duration, "value": ramp.after} for ramp in ramps]
     features = {"offline-linear-render"}
     capabilities = {"revisions": [1], "operations": [
@@ -454,6 +454,8 @@ def render_negotiated_ramps(instances, block_start, ramps):
         read_offer = b'{"method":"read-timed-offer","instanceId":"mix"}\n'
         discovered = dispatch_parameter_frame(client, read_offer)["offer"]
         assert discovered["block"] == {"id": block["id"], "frameCount": 512, "sampleRate": 48000}
+        audio_format = {"sampleRate": 48000, "frameCount": 512, "channelCount": 1, "layout": "planar"}
+        assert discovered["audioFormat"] == audio_format
         assert discovered["parameterIds"] == [LEAD] and discovered["operation"] == LINEAR_RAMP
         catalog = offer.catalog()
         lead, = [row for row in catalog["parameters"] if row["id"] == LEAD]
@@ -485,6 +487,7 @@ def render_negotiated_ramps(instances, block_start, ramps):
         revoked = False
         confirmation = lambda: True
         reply = submit("render-timed")
+        assert reply.pop("audioFormat") == audio_format
         assert submit("render-timed") == {"status": "stale-block"}
         assert dispatch_parameter_frame(client, read_offer) == {"offer": None}
         assert len(dispatched) == 1

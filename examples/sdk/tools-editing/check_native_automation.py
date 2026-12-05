@@ -66,7 +66,7 @@ def native_step_offer(command, catalog, block, launched, *, vst3):
         return {"status": "rendered", "samples": samples, "heldValue": held}
 
     offer = OfflineStepOffer(block, lambda: session.catalog(instance), lambda key: key == parameter["id"], render,
-                             max_points=2, sample_rate=48000)
+                             max_points=2, sample_rate=48000, pcm_channels=1 if vst3 else 2)
     return session, offer
 
 
@@ -94,6 +94,8 @@ def replay_bound_pipe(command, catalog, block, request, expected, *, vst3):
         descriptor = exchange(caller, "read-timed-offer")["offer"]
         require(descriptor["operation"] == request["operation"] and descriptor["parameterIds"] == [parameter["id"]],
                 "step operation was not discovered")
+        audio_format = {"sampleRate": 48000, "frameCount": 4, "channelCount": 1 if vst3 else 2, "layout": "planar"}
+        require(descriptor["audioFormat"] == audio_format, "offered PCM format differs")
         source = encode(request).decode()
         require(exchange(other, "render-timed", proposal=source) == {"status": "denied"},
                 "the second connection used the issued block")
@@ -101,7 +103,8 @@ def replay_bound_pipe(command, catalog, block, request, expected, *, vst3):
                 "timed preview failed")
         require(not launched and not prompts, "discovery or preview dispatched")
         response = exchange(caller, "render-timed", proposal=source)
-        require(response == {"status": "rendered", "samples": expected[:-1], "heldValue": expected[-1]},
+        require(response == {"status": "rendered", "samples": expected[:-1], "heldValue": expected[-1],
+                             "audioFormat": audio_format},
                 "the shared route returned different PCM or held value")
         require(exchange(caller, "render-timed", proposal=source) == {"status": "stale-block"},
                 "a consumed offer was accepted twice")

@@ -178,6 +178,8 @@ The Windows VST3 and CLAP gain fixtures use the same local pipe protocol for ste
 
 Run check_timed_step_mcp.py with the VST3 and CLAP fixtures to replay timed steps from a separate MCP client. It checks discovery, preview, host refusal, one confirmed render and rejection of replay. The VST3 fixture returns four mono samples and CLAP returns four frames in each of its two channels.
 
+Read audioFormat before reading the PCM array. In the stereo CLAP fixture, planar layout means the four samples of channel 0 precede the four samples of channel 1. With interleaved layout, consecutive samples in a frame belong to consecutive channels. The host rejects an invalid count or a nonfinite sample.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## MCPのレンダー応答からPCMの並び順を読めるようにする
+
+developのf9b00639から、時間指定オファーと成功応答に `audioFormat` を追加した。Windowsの実VST3はモノ、実CLAPはステレオのplanar形式とPCMを別プロセスのMCPで照合した。模擬AUv3でもモノのPCMを照合し、別試験でinterleaved形式と不正なサンプルを検証した。次はmacOSの実AUv3結果を確認し、より長い試聴結果を扱う場合の返却方法を調べる。 [PCM応答の契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#reference-timed-offer-discovery)
+
 ## VST3・CLAPのステップを別プロセスのMCPからレンダーする
 
 developの0f2adc94から、Windowsの実VST3・CLAPを別プロセスのMCP経由で照会・プレビュー・承認・レンダーした。48 kHzの4フレームで、VST3のモノ出力4サンプル、CLAPのステレオ出力8サンプルと保持値25%を照合した。クライアントが渡した確認フラグと再送は拒否され、確認拒否後に改めて承認した1回だけが実行された。Avidの公開資料を再確認し、AAXの独立ホスト組み込みは未確認とした。次は新しいレンダーの応答に音声のチャンネル数とフレーム配置を明示できるよう、各参照アダプターの返り値を照合する。 [再現試験](../examples/sdk/tools-editing/check_timed_step_mcp.py) · [形式別の検証範囲](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md#時刻を指定する操作の公開)

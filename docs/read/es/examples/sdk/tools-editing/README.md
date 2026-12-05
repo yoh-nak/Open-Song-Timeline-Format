@@ -185,6 +185,8 @@ Las pruebas de ganancia VST3 y CLAP para Windows usan el mismo protocolo local p
 
 Ejecute check_timed_step_mcp.py con las pruebas VST3 y CLAP para reproducir saltos desde un cliente MCP separado. Comprueba el descubrimiento, la vista previa, la negativa del host, un render confirmado y el rechazo de la repetición. VST3 devuelve cuatro muestras mono y CLAP devuelve cuatro cuadros por canal estéreo.
 
+Consulte audioFormat antes de leer el PCM. En el ejemplo CLAP estéreo, planar sitúa las cuatro muestras del canal 0 antes de las del canal 1. En interleaved, cada cuadro contiene una muestra de cada canal en orden. El host rechaza cantidades incorrectas o muestras no finitas.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

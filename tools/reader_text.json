@@ -9664,5 +9664,11 @@
     "ja": "VST3とCLAPのフィクスチャを指定して check_timed_step_mcp.py を実行すると、別プロセスのMCPクライアントからステップ操作を再現できます。照会、プレビュー、ホストの拒否、承認後の1回のレンダー、再送の拒否を検証します。VST3はモノの4サンプル、CLAPは2チャンネル分の各4フレームを返します。",
     "es": "Ejecute check_timed_step_mcp.py con las pruebas VST3 y CLAP para reproducir saltos desde un cliente MCP separado. Comprueba el descubrimiento, la vista previa, la negativa del host, un render confirmado y el rechazo de la repetición. VST3 devuelve cuatro muestras mono y CLAP devuelve cuatro cuadros por canal estéreo.",
     "zh": "使用 VST3 和 CLAP 测试插件运行 check_timed_step_mcp.py，可从独立的 MCP 客户端重放阶跃操作。它检查能力查询、预览、宿主拒绝、一次确认后的渲染以及拒绝重放。VST3 返回 4 个单声道采样，CLAP 的两个声道各返回 4 帧。"
+  },
+  "Read audioFormat before reading the PCM array. In the stereo CLAP fixture, planar layout means the four samples of channel 0 precede the four samples of channel 1. With interleaved layout, consecutive samples in a frame belong to consecutive channels. The host rejects an invalid count or a nonfinite sample.": {
+    "en": "Read audioFormat before reading the PCM array. In the stereo CLAP fixture, planar layout means the four samples of channel 0 precede the four samples of channel 1. With interleaved layout, consecutive samples in a frame belong to consecutive channels. The host rejects an invalid count or a nonfinite sample.",
+    "ja": "PCM配列を読む前に audioFormat を確認します。CLAPのステレオ例では、planar はチャンネル0の4サンプルの後にチャンネル1の4サンプルが続く並びです。interleaved では1フレームごとにチャンネル順でサンプルが並びます。サンプル数が合わない場合や有限数でない値がある場合は、ホストがエラーを返します。",
+    "es": "Consulte audioFormat antes de leer el PCM. En el ejemplo CLAP estéreo, planar sitúa las cuatro muestras del canal 0 antes de las del canal 1. En interleaved, cada cuadro contiene una muestra de cada canal en orden. El host rechaza cantidades incorrectas o muestras no finitas.",
+    "zh": "读取 PCM 数组之前先查看 audioFormat。CLAP 立体声示例采用 planar 布局，声道 0 的 4 个采样之后是声道 1 的 4 个采样。interleaved 布局按帧依次排列各声道的采样。采样数不符或出现非有限数值时，宿主会返回错误。"
   }
 }

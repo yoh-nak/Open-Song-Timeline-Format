@@ -459,7 +459,7 @@ class ReferencePluginSession:
             offer = find_offer(instance_id)
             if offer is None or (confirmed_offer is not None and offer is not confirmed_offer):
                 return {"status": "stale-block"}, None
-            if not offer.has_sample_clock:
+            if not offer.has_pcm_format:
                 return {"status": "unsupported"}, None
             if not offer.issued_for(caller_scope):
                 return {"status": "denied"}, None

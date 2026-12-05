@@ -185,6 +185,8 @@ Windows 上的 VST3 和 CLAP 增益测试使用同一个本地管道协议处理
 
 使用 VST3 和 CLAP 测试插件运行 check_timed_step_mcp.py，可从独立的 MCP 客户端重放阶跃操作。它检查能力查询、预览、宿主拒绝、一次确认后的渲染以及拒绝重放。VST3 返回 4 个单声道采样，CLAP 的两个声道各返回 4 帧。
 
+读取 PCM 数组之前先查看 audioFormat。CLAP 立体声示例采用 planar 布局，声道 0 的 4 个采样之后是声道 1 的 4 个采样。interleaved 布局按帧依次排列各声道的采样。采样数不符或出现非有限数值时，宿主会返回错误。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知

@@ -118,6 +118,8 @@ The optional local pipe and MCP route offers a scoped clocked block, then previe
 
 Separate MCP stdio subprocesses verify the native Windows VST3 and CLAP step fixtures. Both audition four frames at 48 kHz, return the held gain and refuse reuse. VST3 checks one channel and CLAP checks both channels. [MCP step replay](../examples/sdk/tools-editing/check_timed_step_mcp.py)
 
+The reference offer and render result carry the PCM sample rate, frame count, channel count and layout. Windows native MCP tests checked mono and stereo planar results. The mock tests checked the AUv3 mono result, interleaved stereo and rejection of malformed PCM. Native AUv3 metadata verification runs in the macOS job. [PCM contract](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#reference-timed-offer-discovery)
+
 The four reader editions also describe the Windows VST3 and CLAP catalog replay before Apply, after Apply and after Undo, including caller-scoped receipts and the native Project Sync views. [Typed catalog replay](read/en/examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
 
 The Python reference host receives identical typed proposal bytes from both SDKs and routes one confirmed numeric proposal to either Windows VST3 or CLAP gain. The adapters provide the same current snapshot and compare-and-set interface. An undisclosed ID, a wrong unit, a revoked grant, and a stale replay are rejected. The reference checks live audio and Undo. [Native replay](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
