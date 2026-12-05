@@ -13,6 +13,7 @@ from zipfile import ZipFile
 
 from au_mixer_project import build_au_project, gain_lane, read_au_gain_point
 from block_automation_host import AUTOMATION, LINEAR_RAMP, TARGET, OfflineStepOffer
+from check_parameter_pipe import run_connection
 from immediate_parameter_replay import make_typed_request, replay_immediate_gain
 from native_plugin_state_package import LIMITS, PRODUCTION, TEMPLATE, DeviceBinding, NativeState, build_package, read_bound_states
 from ostf_sdk import (
@@ -93,6 +94,26 @@ def running_instances(probe):
                 process.wait()
 
 
+def check_pipe(instances):
+    session = ReferencePluginSession("tree-pipe-test", instances, lambda _: True, lambda *_: True)
+    baseline = [sample * 0.75 for sample in SOURCE_PCM]
+    lowered = [sample * 0.25 for sample in SOURCE_PCM]
+
+    def review(action, instance_id):
+        for key, instance in instances.items():
+            expected = lowered if key == instance_id and action == "undo" else baseline
+            assert instance.render() == expected, (action, instance_id, key)
+
+    approvals = []
+    run_connection(session, "common", approvals, parameter_id=LEAD, review=review)
+    assert approvals == [(action, key) for key in instances for action in ("apply", "undo")]
+    for key, instance in instances.items():
+        catalog = session.catalog(key)
+        assert catalog["projectRevision"] == 5
+        assert {row["id"]: row["value"] for row in catalog["parameters"]} == {LEAD: 75, OTHER: 50}
+        assert instance.render() == baseline
+
+
 def check(probe):
     def capture(instance):
         return NativeState(instance.format, instance.plugin_id, instance.capture_state())
@@ -113,6 +134,9 @@ def check(probe):
     assert reopened == states
     with running_instances(probe) as fresh:
         verify_native_restore(fresh, reopened)
+    with running_instances(probe) as fresh:
+        check_pipe(fresh)
+    print("Shared immediate gain replay passed over local JSON pipes with native AUv3; both PCM streams matched.")
     with running_instances(probe) as fresh:
         check_timed_render(fresh)
     with running_instances(probe) as fresh:

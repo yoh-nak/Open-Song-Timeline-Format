@@ -75,7 +75,7 @@ flowchart LR
 | `read-change-receipt` | 同じ `instanceId` と `requestId` | 適用済みの結果。他の対象へ同じIDを送ると `not-found` |
 | `undo-change` | `instanceId`、確定後の `projectRevision`、Undo専用の `requestId` | 現在の承認と改訂を照合し、元の値と新しい改訂を返す。別対象に有効なUndoがない場合は `no-undo` |
 
-Windowsでは別プロセスのPythonクライアントを参照ホストに接続し、この順序を実VST3・CLAPで照合した。各対象について承認と書き込みはApply・Undoの2回で、元のネイティブ状態も一致した。 [パイプによる再現試験](../examples/sdk/tools-editing/check_parameter_pipe.py)
+Windowsでは別プロセスのPythonクライアントを参照ホストに接続し、この順序を実VST3・CLAPで照合した。各対象について承認と書き込みはApply・Undoの2回で、元のネイティブ状態も一致した。AUv3用の同じ手順では、ホストが承認の前とクライアント終了後に2台のPCMを比較する。ゲインのアドレスは10進の文字列として往復する。 [パイプによる再現試験](../examples/sdk/tools-editing/check_parameter_pipe.py) · [AUv3のPCM比較](../examples/sdk/tools-editing/check_au_parameter_tree.py)
 
 ### 時刻を指定する操作の公開
 

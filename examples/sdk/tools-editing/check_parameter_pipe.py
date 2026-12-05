@@ -42,7 +42,7 @@ class PipeReplayClient:
         return exchange("undo-change", instanceId=instance_id, requestId=request_id, projectRevision=expected_revision)
 
 
-def run_child(mode):
+def run_child(mode, parameter_id=None):
     descriptor = exchange("describe")
     require(descriptor["protocol"] == "ostf-tools-parameter-pipe" and descriptor["revision"] == 1
             and descriptor["maxFrameBytes"] == MAX_FRAME_BYTES, "invalid pipe descriptor")
@@ -69,14 +69,15 @@ def run_child(mode):
         require(sys.stdin.buffer.read(1) == b"", "the host did not close the oversized stream")
         return
 
-    require(visible == ["vocal", "bass"], "the granted devices were not discovered")
     if mode == "common":
         client = PipeReplayClient()
         first, second = visible
         for target, peer in ((first, second), (second, first)):
-            parameter, = client.read_catalog(target)["parameters"]
+            catalog = client.read_catalog(target)
+            parameter, = [row for row in catalog["parameters"] if parameter_id is None or row["id"] == parameter_id]
             replay_immediate_gain(client, target, peer, parameter["id"], lambda _: None)
         return
+    require(visible == ["vocal", "bass"], "the granted devices were not discovered")
     if mode == "abandon":
         catalog = exchange("read-catalog", instanceId="bass")["catalog"]
         exchange("apply-change", instanceId="bass", proposal=make_typed_request(catalog, 25).decode(), requestId="exit")
@@ -103,10 +104,12 @@ def run_child(mode):
         require(exchange("undo-change", instanceId=key)["value"] == initial, "Undo did not restore initial gain")
 
 
-def run_connection(session, mode, approvals):
+def run_connection(session, mode, approvals, *, parameter_id=None, review=None):
     script = Path(__file__).resolve()
     command = (["node", str(script.with_name("check-parameter-pipe-client.mjs"))] if mode == "node" else
                [sys.executable, str(script), "--client", mode])
+    if parameter_id is not None:
+        command.append(parameter_id)
     with subprocess.Popen(command,
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as process:
         def confirm(action, instance, _details):
@@ -115,6 +118,8 @@ def run_connection(session, mode, approvals):
                 process.wait(timeout=5)
                 return True
             approvals.append((action, instance))
+            if review is not None:
+                review(action, instance)
             return mode == "common" or action != "apply" or approvals.count((action, instance)) > 1
 
         client = ReferenceParameterClient(session, lambda key: mode != "restricted" or key == "vocal",
@@ -172,7 +177,9 @@ def check(vst_paths, clap_paths):
 
 if __name__ == "__main__":
     arguments = sys.argv[1:]
-    if len(arguments) == 2 and arguments[0] == "--client":
+    if arguments[:2] == ["--client", "common"] and len(arguments) in (2, 3):
+        run_child(*arguments[1:])
+    elif len(arguments) == 2 and arguments[0] == "--client":
         run_child(arguments[1])
     elif len(arguments) == 4:
         check(arguments[:2], arguments[2:])

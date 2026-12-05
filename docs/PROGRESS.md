@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 別プロセスからAUv3を操作し、2台の音声を照合する
+
+developのa72b713dから、別プロセスの共通試験をAUv3の2インスタンスに接続した。ホストはApplyの承認前、Undoの承認前、終了後に両方のPCMを照合する。クライアントはカタログで64ビットのアドレスを文字列のまま取得し、変更と再送を行う。WindowsでVST3・CLAPのパイプ回帰、代替バックエンドでのAUv3手順、OSTFPの再読込を確認した。次はmacOSの配布試験で実AUv3のPCMを確認する。 [AUv3の再現試験](../examples/sdk/tools-editing/check_au_parameter_tree.py)
+
 ## 共通のゲイン操作を別プロセスから実行する
 
 developの56681fecから、同じクライアント手順をローカルJSONパイプ経由で再現した。WindowsのVST3・CLAPで各デバイスの承認と書き込みがApplyとUndoの2回に収まり、元のネイティブ状態が復元された。別実装と照合するため、要求と応答を設計資料に追記した。次はmacOSのAUv3でも別プロセスから同じ手順を実行し、ホストが確認した実音声を照合する。 [別プロセスの再現試験](../examples/sdk/tools-editing/check_parameter_pipe.py) · [要求と結果](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md#別プロセスから即時変更を再現する)
