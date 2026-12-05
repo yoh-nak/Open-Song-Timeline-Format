@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立したCアプリから単音音源を呼ぶ
+
+developの3c60d6c4から、C ABI 1に音源の作成・描画・リセット・解放を追加した。Windows Clang 23.1.6でライブラリCTest 11件と、インストール済みライブラリだけを使うCのCTest 1件が通過。DLLは既存29シンボルを保持し、新しい4シンボルを公開した。Cの実行例ではステレオの発音とリリース、ナイキスト周波数の拒否、イベント容量の境界、不正イベントで出力を保持することを確認した。 [4言語のC APIと実行例](read/ja/sdk/portable-dsp/README.md#c-abi-sine-voice)
+
+次は同じ音源をPythonから使い、古いABI 1で音源機能を見分けられることを検証する。正式リリースは保留。
+
 ## 独立CLAPインストラメントでMIDIから発音する
 
 developのd5562c4aから、インストール済みPortable DSPで動く独立ステレオCLAP音源を追加した。Windows Clang 23.1.6とCLAP 1.2.7でCTest 6件が通過。48 kHzのA4、チャンネルの異なるノートオフの無視、ベロシティー0でのリリース、リセットを検証した。最初のValidator検証では音源が低いレートで有効化できなかったため、8 kHzでも利用でき、ナイキスト周波数以上の音だけを省くようにした。修正後の音源はclap-validator 0.4.1で19件通過、25件スキップ、失敗・警告0件。 [4言語のMIDI入力と音源ソース](read/ja/sdk/portable-dsp/README.md#clap-sine-instrument)

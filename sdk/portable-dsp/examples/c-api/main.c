@@ -274,6 +274,44 @@ static int check_limiter_lookahead(void) {
     return valid;
 }
 
+static int check_sine_voice(void) {
+    portable_dsp_c_sine_voice* voice = NULL;
+    if (portable_dsp_c_sine_voice_create(48000, 8, 2, 4, 4, 2, &voice) != PORTABLE_DSP_C_OK) return 0;
+    portable_dsp_c_sine_voice* original = voice;
+    const portable_dsp_c_sine_event notes[] = {
+        {0, PORTABLE_DSP_C_SINE_NOTE_ON, 19, 12000, 1},
+        {4, PORTABLE_DSP_C_SINE_NOTE_OFF, 19, 0, 0},
+    };
+    const portable_dsp_c_sine_event invalid_kind = {0, UINT32_MAX, 19, 0, 0};
+    const portable_dsp_c_sine_event invalid_pitch[] = {
+        {0, PORTABLE_DSP_C_SINE_NOTE_ON, 19, 12000, 1},
+        {4, PORTABLE_DSP_C_SINE_NOTE_ON, 19, 24000, 1},
+    };
+    const float expected[] = {0, .5f, 0, -1, 0, .5f, 0, 0};
+    float output[16];
+    for (size_t i = 0; i < 16; ++i) output[i] = 99;
+    int valid =
+        portable_dsp_c_sine_voice_create(48000, 8, 2, 4, 4, 65537, &voice) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        voice == original &&
+        portable_dsp_c_sine_voice_render(voice, output, 8, 16, notes, 3) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        portable_dsp_c_sine_voice_render(voice, output, 8, 15, notes, 2) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        portable_dsp_c_sine_voice_render(voice, output, 8, 16, &invalid_kind, 1) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        portable_dsp_c_sine_voice_render(voice, output, 8, 16, invalid_pitch, 2) == PORTABLE_DSP_C_INVALID_ARGUMENT;
+    for (size_t i = 0; i < 16; ++i) valid = valid && output[i] == 99;
+    valid = valid &&
+        portable_dsp_c_sine_voice_render(voice, NULL, 0, 0, NULL, 0) == PORTABLE_DSP_C_OK &&
+        portable_dsp_c_sine_voice_render(voice, output, 8, 16, notes, 2) == PORTABLE_DSP_C_OK;
+    for (size_t frame = 0; frame < 8; ++frame) {
+        valid = valid && fabsf(output[2 * frame] - expected[frame]) < 1e-6f &&
+            output[2 * frame] == output[2 * frame + 1];
+    }
+    valid = valid && portable_dsp_c_sine_voice_reset(voice) == PORTABLE_DSP_C_OK &&
+        portable_dsp_c_sine_voice_render(voice, output, 8, 16, NULL, 0) == PORTABLE_DSP_C_OK;
+    for (size_t i = 0; i < 16; ++i) valid = valid && output[i] == 0;
+    portable_dsp_c_sine_voice_destroy(original);
+    return valid;
+}
+
 int main(void) {
     float stereo[] = {0.5f, -0.5f, 1.0f, -0.25f};
     const size_t count = sizeof stereo / sizeof stereo[0];
@@ -332,6 +370,10 @@ int main(void) {
     }
     if (!check_limiter_lookahead()) {
         fputs("Unexpected lookahead limiter latency, tail or lifecycle.\n", stderr);
+        return 1;
+    }
+    if (!check_sine_voice()) {
+        fputs("Unexpected sine voice event handling, envelope or reset.\n", stderr);
         return 1;
     }
     for (size_t index = 0; index < count; ++index) {

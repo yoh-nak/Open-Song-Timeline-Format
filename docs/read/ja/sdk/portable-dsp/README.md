@@ -236,6 +236,14 @@ int main(void) {
 
 `portable_dsp_c_sample_peak_limiter_create_lookahead` に履歴メモリの上限を渡して作成し、`portable_dsp_c_sample_peak_limiter_latency_frames` で冒頭の遅延を取得します。最後の入力の後は `portable_dsp_c_sample_peak_limiter_drain` に正のフレーム容量と `capacity_frames * channels` 個分のバッファを渡し、`written` が0になるまで残りの音を取り出します。書き込んだ範囲だけが変わります。排出を始めた後で次のストリームを処理するには、ハンドルをリセットします。動的に読み込むアプリは追加された3つのシンボルで先読み対応を確認できます。ABIはバージョン1です。 [インストール済みライブラリを使うCの例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
+<a name="c-abi-sine-voice"></a>
+
+#### Cから単音音源を鳴らす
+
+`portable_dsp_c_sine_voice_create` にサンプルレート、最大ブロック長、チャンネル数、アタック・リリースのフレーム数、イベント容量を指定します。イベント容量は0〜65,536件で、作成時に確保します。`portable_dsp_c_sine_voice_render` にはフレーム順のイベントと、`frames * channels` 個の書き込み可能なFloat32サンプル領域を渡します。音源は出力を書き換えます。不正なイベントがあれば出力全体を保持します。
+
+`portable_dsp_c_sine_voice_reset` で発音を止め、`portable_dsp_c_sine_voice_destroy` で解放します。ABI 1の共有ライブラリを動的に読むアプリは追加4シンボルで対応を確認できます。 [インストール済みCライブラリを使う例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 <a id="call-the-installed-c-library-from-python"></a>
 ### Pythonからインストール済みのCライブラリを呼び出す
 

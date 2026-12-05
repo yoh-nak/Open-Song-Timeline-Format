@@ -236,6 +236,14 @@ int main(void) {
 
 调用 `portable_dsp_c_sample_peak_limiter_create_lookahead` 创建限制器并指定字节预算。用 `portable_dsp_c_sample_peak_limiter_latency_frames` 查询起始延迟。最后一个输入块结束后，以正帧容量和恰好 `capacity_frames * channels` 个样本调用 `portable_dsp_c_sample_peak_limiter_drain`，直到 `written` 为零。只有实际写入的帧会改变。开始排出后，处理新音频流前须重置句柄。动态加载方可检查新增的三个符号。ABI 仍为版本 1。 [使用已安装库的 C 示例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
+<a name="c-abi-sine-voice"></a>
+
+#### 在 C 中渲染单音音源
+
+调用 `portable_dsp_c_sine_voice_create` 时指定采样率、最大块帧数、声道数、起音、释放及事件容量。时间使用整数帧，创建时可预留 0 至 65,536 个事件。向 `portable_dsp_c_sine_voice_render` 传入按帧排序的事件与恰好 `frames * channels` 个可写 Float32 样本。无效事件会保留整个输出块。
+
+用 `portable_dsp_c_sine_voice_reset` 停止当前音符，用 `portable_dsp_c_sine_voice_destroy` 释放句柄。动态加载程序可通过 ABI 1 库的四个新增符号检查支持情况。 [使用已安装 C 库的示例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 <a id="call-the-installed-c-library-from-python"></a>
 ### 从 Python 调用已安装的 C 库
 

@@ -190,6 +190,36 @@ PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limite
     portable_dsp_c_sample_peak_limiter* limiter, float* interleaved, size_t capacity_frames,
     size_t sample_count, size_t* written);
 
+typedef struct portable_dsp_c_sine_voice portable_dsp_c_sine_voice;
+#define PORTABLE_DSP_C_SINE_NOTE_ON UINT32_C(0)
+#define PORTABLE_DSP_C_SINE_NOTE_OFF UINT32_C(1)
+
+typedef struct portable_dsp_c_sine_event {
+    size_t frame_offset;
+    uint32_t kind;
+    uint32_t note_id;
+    double frequency_hz;
+    float linear_gain;
+} portable_dsp_c_sine_event;
+
+/* Additive ABI 1 instrument functions. Prepare off the audio callback.
+   Ramps accept 0..16777216 frames and max_events accepts 0..65536.
+   A failed call leaves result unchanged. Serialize calls on each handle. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_create(
+    double sample_rate_hz, size_t max_block_frames, size_t channels,
+    size_t attack_frames, size_t release_frames, size_t max_events, portable_dsp_c_sine_voice** result);
+
+/* Overwrite interleaved Float32 with frames * channels samples. Events are
+   sorted by frame offset and break ties in supplied order. Note-on frequency
+   is in (0, Nyquist) with gain in [0, 1]. Note-off frequency and gain are zero.
+   Keep events separate from samples. A rejected call leaves the complete
+   audio block and voice state unchanged. Rendering performs no allocation. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_render(
+    portable_dsp_c_sine_voice* voice, float* output, size_t frames, size_t sample_count,
+    const portable_dsp_c_sine_event* events, size_t event_count);
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_reset(portable_dsp_c_sine_voice* voice);
+PORTABLE_DSP_C_API void PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_destroy(portable_dsp_c_sine_voice* voice);
+
 #ifdef __cplusplus
 }
 #endif

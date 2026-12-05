@@ -228,6 +228,14 @@ The example prints 0.5 and −1. Pass the frame count and the exact number of in
 
 Create the limiter with `portable_dsp_c_sample_peak_limiter_create_lookahead` and a byte budget. Read the startup latency with `portable_dsp_c_sample_peak_limiter_latency_frames`. After the final input, call `portable_dsp_c_sample_peak_limiter_drain` with a positive frame capacity and exactly `capacity_frames * channels` samples until `written` is zero. Only the written frames change. To process another stream after draining starts, reset the handle. Dynamic callers can check the three added symbols. ABI version 1 is unchanged. [Installed C example](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
+<a name="c-abi-sine-voice"></a>
+
+#### Render an instrument voice from C
+
+Call `portable_dsp_c_sine_voice_create` with sample rate, maximum block frames, channels, attack, release and event capacity. Attack and release are whole frames. Event capacity is 0–65,536 and is allocated at creation. Pass the note events in frame order to `portable_dsp_c_sine_voice_render`, with exactly `frames * channels` writable Float32 samples. The voice overwrites the supplied output and preserves it if any event is invalid.
+
+Use `portable_dsp_c_sine_voice_reset` to clear the sounding note and `portable_dsp_c_sine_voice_destroy` to free the handle. Dynamic callers can check for the four added symbols on ABI 1 libraries. [Installed C example](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 ### Call the installed C library from Python
 
 The Python example loads a library path you supply using ctypes and checks the ABI version before processing. It uses the standard library. Pass the shared library from your installation's lib directory on Linux or macOS, or the DLL from its bin directory on Windows.

@@ -236,6 +236,14 @@ El ejemplo imprime 0.5 y −1. Indica el número de fotogramas y el total de mue
 
 Crea el limitador con `portable_dsp_c_sample_peak_limiter_create_lookahead` y un presupuesto en bytes. Consulta la latencia inicial con `portable_dsp_c_sample_peak_limiter_latency_frames`. Después del último bloque, llama a `portable_dsp_c_sample_peak_limiter_drain` con una capacidad positiva y exactamente `capacity_frames * channels` muestras hasta que `written` sea cero. Solo cambian los cuadros escritos. Reinicia el objeto antes de procesar otro flujo tras iniciar el vaciado. Los cargadores dinámicos pueden comprobar los tres símbolos nuevos. Se mantiene la versión 1 de la ABI. [Ejemplo en C con la biblioteca instalada](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
+<a name="c-abi-sine-voice"></a>
+
+#### Renderizar una voz instrumental desde C
+
+Llama a `portable_dsp_c_sine_voice_create` con frecuencia de muestreo, cuadros máximos, canales, ataque, liberación y capacidad de eventos. Los tiempos son cuadros enteros. Se reservan entre 0 y 65.536 eventos al crear la voz. Pasa los eventos en orden y exactamente `frames * channels` muestras Float32 modificables a `portable_dsp_c_sine_voice_render`. Un evento inválido deja toda la salida intacta.
+
+Usa `portable_dsp_c_sine_voice_reset` para limpiar la nota y `portable_dsp_c_sine_voice_destroy` para liberar la voz. Las aplicaciones pueden comprobar los cuatro símbolos nuevos al cargar ABI 1. [Ejemplo en C con la biblioteca instalada](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 <a id="call-the-installed-c-library-from-python"></a>
 ### Llamar a la biblioteca C instalada desde Python
 
