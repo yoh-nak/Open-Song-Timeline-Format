@@ -9628,5 +9628,11 @@
     "ja": "AUv3の保存ランプ試験ではOSTFPからProductionの線形ゲインを読み取ります。一定テンポでは1本のランプを使います。サンプル512でテンポが変わる例では、そこで区間を分けて2本にし、元のSource Tick上のゲイン曲線を再現します。サンプル位置に端数がある端点は予約前に拒否します。",
     "es": "La prueba AUv3 lee del OSTFP un carril lineal de ganancia de Production. Con tempo constante usa una sola rampa. Si el tempo cambia en la muestra 512, divide el intervalo allí y usa dos rampas para seguir la curva original en ticks de origen. Los extremos en muestras fraccionarias se rechazan antes de programar.",
     "zh": "AUv3 斜坡测试从 OSTFP 读取 Production 的线性增益通道。速度恒定时使用一条原生斜坡。速度在第 512 帧改变时，将区间分为两段，使增益符合原来的源 Tick 曲线。非整数采样位置的端点会在调度前被拒绝。"
+  },
+  "A second tempo-change fixture starts both ramps in the same block, at absolute frames 506 and 510, with the last ramp ending at frame 512. The native probe validates the complete batch before queuing anything. Out-of-block starts or overlapping ramps are rejected.": {
+    "en": "A second tempo-change fixture starts both ramps in the same block, at absolute frames 506 and 510, with the last ramp ending at frame 512. The native probe validates the complete batch before queuing anything. Out-of-block starts or overlapping ramps are rejected.",
+    "ja": "別のテンポ変更試験では、曲頭からのサンプル506と510にランプを予約します。両方が同じブロックで始まり、最後のランプは512で終わります。予約前に一覧全体を検証し、ブロック外の開始位置や重なるランプは拒否します。",
+    "es": "Otra prueba con cambio de tempo inicia las dos rampas dentro del mismo bloque, en las muestras absolutas 506 y 510. La última termina en la muestra 512. La prueba nativa valida todo el lote antes de programarlo y rechaza inicios fuera del bloque o rampas superpuestas.",
+    "zh": "另一项速度变化测试在同一块的绝对采样帧 506 和 510 启动两条斜坡，最后一条在第 512 帧结束。原生测试在调度前验证整批请求，并拒绝块外起点或重叠斜坡。"
   }
 }

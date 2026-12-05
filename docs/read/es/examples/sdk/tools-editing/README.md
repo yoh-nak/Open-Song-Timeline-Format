@@ -173,6 +173,8 @@ La prueba de rampa nativa AUv3 empieza en la muestra 508 y llega al 25 % en la 5
 
 La prueba AUv3 lee del OSTFP un carril lineal de ganancia de Production. Con tempo constante usa una sola rampa. Si el tempo cambia en la muestra 512, divide el intervalo allí y usa dos rampas para seguir la curva original en ticks de origen. Los extremos en muestras fraccionarias se rechazan antes de programar.
 
+Otra prueba con cambio de tempo inicia las dos rampas dentro del mismo bloque, en las muestras absolutas 506 y 510. La última termina en la muestra 512. La prueba nativa valida todo el lote antes de programarlo y rechaza inicios fuera del bloque o rampas superpuestas.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

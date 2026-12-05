@@ -169,6 +169,8 @@ A native AUv3 ramp trial starts at sample 508 and reaches 25% at sample 516. Its
 
 The saved AUv3 ramp fixture reads a linear Production gain lane from OSTFP. At constant tempo it uses one native ramp. When the tempo changes at sample 512, it divides the source interval there and uses two ramps so the gain follows the original Source Tick curve. Fractional sample endpoints are refused before scheduling.
 
+A second tempo-change fixture starts both ramps in the same block, at absolute frames 506 and 510, with the last ramp ending at frame 512. The native probe validates the complete batch before queuing anything. Out-of-block starts or overlapping ramps are rejected.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

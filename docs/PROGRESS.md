@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 同じAUv3ブロックにテンポ変更前後のランプを予約する
+
+developのe9e397a3から、テンポ変更位置を1ブロック目のサンプル510に置く試験を追加した。元の線形曲線を506から510、510から512の2本へ変換し、同じレンダーの前にまとめて予約する。Windowsでは元の曲線とのPCM照合が通過し、2点目が範囲外または前のランプに重なる場合は一覧全体を拒否した。macOSで実ユニットを確認する。
+
 ## テンポ変更をまたぐ線形ゲインをAUv3で再生する
 
 developのc1948ee4をmacOSのジョブ145825181873で検証した。OSTFPの線形ゲインをテンポ変更位置で分割し、サンプル508から512、512から514の2本のAUv3ランプに変換した。境界は50%、最終値は25%で、元のSource Tick曲線から計算した1024サンプルと実ユニットの出力が一致した。もう片方は75%のままだった。Windowsのパッケージ・模擬試験とAPI索引照合も通過。次はテンポが1ブロックの途中で変わる場合の予約と再生を確認する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47568344087/job/145825181873)

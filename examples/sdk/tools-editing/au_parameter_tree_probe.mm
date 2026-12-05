@@ -262,54 +262,44 @@ struct OfflineRender {
     }
 };
 
-void render_steps(AUAudioUnit* unit, OfflineRender& renderer, std::istringstream& input) {
-    struct Step {
+void render_parameters(AUAudioUnit* unit, OfflineRender& renderer, std::istringstream& input, bool ramps) {
+    struct Point {
         AUAudioFrameCount offset = 0;
+        AUAudioFrameCount duration = 0;
         AUValue value = 0;
     };
-    std::array<Step, timed_point_limit> points{};
+    std::array<Point, timed_point_limit> points{};
+    NSString* invalid = ramps ? @"invalid-ramp" : @"invalid-step";
     AUParameterAddress address = 0;
     std::size_t count = 0;
     if (!(input >> address >> count) || address != lead_address || count == 0 || count > points.size()) {
-        publish(@{@"status": @"invalid-step"});
+        publish(@{@"status": invalid});
         return;
     }
     for (std::size_t index = 0; index < count; ++index) {
         auto& point = points[index];
-        if (!(input >> point.offset >> point.value) || point.offset >= timed_frames ||
+        if (!(input >> point.offset) || (ramps && !(input >> point.duration)) || !(input >> point.value) ||
+            point.offset >= timed_frames || (ramps && (point.duration == 0 || point.duration > timed_frames)) ||
             (index > 0 && points[index - 1].offset >= point.offset) ||
+            (index > 0 && point.offset < points[index - 1].offset + points[index - 1].duration) ||
             !std::isfinite(point.value) || point.value < 0 || point.value > 100) {
-            publish(@{@"status": @"invalid-step"});
+            publish(@{@"status": invalid});
             return;
         }
     }
     std::string trailing;
     if (input >> trailing) {
-        publish(@{@"status": @"invalid-step"});
+        publish(@{@"status": invalid});
         return;
     }
     AUScheduleParameterBlock schedule = unit.scheduleParameterBlock;
     for (std::size_t index = 0; index < count; ++index) {
         const auto& point = points[index];
-        schedule(AUEventSampleTimeImmediate + point.offset, 0, address, point.value);
+        schedule(AUEventSampleTimeImmediate + point.offset, point.duration, address, point.value);
     }
     renderer.publish_samples(timed_frames);
 }
 
-void render_ramp(AUAudioUnit* unit, OfflineRender& renderer, std::istringstream& input) {
-    AUAudioFrameCount offset = 0;
-    AUAudioFrameCount duration = 0;
-    AUValue value = 0;
-    std::string trailing;
-    if (!(input >> offset >> duration >> value) || input >> trailing || offset >= timed_frames ||
-        duration == 0 || duration > timed_frames || !std::isfinite(value) || value < 0 || value > 100) {
-        publish(@{@"status": @"invalid-ramp"});
-        return;
-    }
-    AUScheduleParameterBlock schedule = unit.scheduleParameterBlock;
-    schedule(AUEventSampleTimeImmediate + offset, duration, lead_address, value);
-    renderer.publish_samples(timed_frames);
-}
 }
 
 int main() {
@@ -352,8 +342,9 @@ int main() {
                     else if (operation == "set") set(tree, input);
                     else if (operation == "render") renders.at(key).publish_samples();
                     else if (operation == "render-block") renders.at(key).publish_samples(timed_frames);
-                    else if (operation == "render-steps") render_steps(unit, renders.at(key), input);
-                    else if (operation == "render-ramp") render_ramp(unit, renders.at(key), input);
+                    else if (operation == "render-steps" || operation == "render-ramps") {
+                        render_parameters(unit, renders.at(key), input, operation == "render-ramps");
+                    }
                     else if (operation == "capture-state") capture(unit);
                     else if (operation == "restore-state") restore(unit, input);
                     else throw std::runtime_error("unknown parameter tree probe operation");
