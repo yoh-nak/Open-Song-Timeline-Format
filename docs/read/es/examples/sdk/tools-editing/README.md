@@ -67,6 +67,8 @@ Las dos sesiones comprueban que Undo conserve un cambio manual posterior al 50 %
 
 Las pruebas de referencia de VST3 y CLAP en Windows y de AUv3 en macOS ejecutan la misma secuencia del cliente. El cliente selecciona un dispositivo, previsualiza el cambio al 25 %, lo confirma, recupera el mismo recibo al reintentar y restaura el valor original con Undo. El otro dispositivo conserva sus ajustes y su audio. Ejecuta el comando anterior en Windows o la tarea AUv3 del flujo de distribución del SDK.
 
+La misma secuencia también se ejecuta desde un proceso Python separado mediante tuberías JSON locales. Usa las mismas cuatro rutas con `check_parameter_pipe.py` para verificar que solo Apply y Undo piden confirmación y escriben en cada dispositivo.
+
 [Compilar el ejemplo CLAP de Portable DSP](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

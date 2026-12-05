@@ -48,7 +48,8 @@ def replay_immediate_gain(client, target, peer, parameter_id, observe, *, propos
     assert client.apply_change(target, proposal, request_id=request_id) == applied
     assert client.read_catalog(target)["projectRevision"] == revision + 1
     assert read_values(target) == {**original, parameter_id: after} and read_values(peer) == peer_original
-    assert client.undo_change(peer, expected_revision=revision + 1) == {"status": "no-undo"}
+    assert client.undo_change(peer, request_id=f"common-gain-wrong-undo-{target}",
+                              expected_revision=revision + 1) == {"status": "no-undo"}
     observe(after)
 
     assert client.undo_change(target, request_id=f"common-gain-undo-{target}", expected_revision=revision + 1) == {

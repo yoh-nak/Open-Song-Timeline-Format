@@ -67,6 +67,8 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 WindowsのVST3・CLAPとmacOSのAUv3の参照試験は、同じクライアント手順を使います。1台を選んで25%への変更をプレビューし、確定と再送で同じ結果を読み取り、Undoで元の値に戻します。もう一方のデバイスは元の設定と音声を保ちます。上のWindowsコマンドか、SDK配布試験のAUv3ジョブで再現できます。
 
+同じ手順は、別プロセスのPythonクライアントからローカルJSONパイプ経由でも実行できます。同じ4つのフィクスチャーパスを `check_parameter_pipe.py` に渡すと、各デバイスで承認と書き込みが発生するのはApplyとUndoのときだけだと確認できます。
+
 [Portable DSPのCLAPサンプルをビルドする](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

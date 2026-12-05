@@ -9113,6 +9113,12 @@
     "es": "Compila el módulo CLAP de ganancia independiente de Portable DSP y el host de pruebas. Asigna las rutas del ejecutable y del módulo a `$ClapHost` y `$ClapGain`. Ejecuta el mismo puente con ambos formatos.",
     "zh": "构建独立 Portable DSP CLAP 增益模块与测试宿主。将宿主可执行文件和增益模块路径赋给 `$ClapHost` 与 `$ClapGain`，然后用同一桥接程序测试两种格式。"
   },
+  "The same replay also runs from a separate Python process over local JSON pipes. Use the same four fixture paths with `check_parameter_pipe.py` to check that only Apply and Undo request approval and write to each device.": {
+    "en": "The same replay also runs from a separate Python process over local JSON pipes. Use the same four fixture paths with `check_parameter_pipe.py` to check that only Apply and Undo request approval and write to each device.",
+    "ja": "同じ手順は、別プロセスのPythonクライアントからローカルJSONパイプ経由でも実行できます。同じ4つのフィクスチャーパスを `check_parameter_pipe.py` に渡すと、各デバイスで承認と書き込みが発生するのはApplyとUndoのときだけだと確認できます。",
+    "es": "La misma secuencia también se ejecuta desde un proceso Python separado mediante tuberías JSON locales. Usa las mismas cuatro rutas con `check_parameter_pipe.py` para verificar que solo Apply y Undo piden confirmación y escriben en cada dispositivo.",
+    "zh": "相同流程也可从独立的 Python 进程通过本地 JSON 管道运行。将同样的四个测试文件路径传给 `check_parameter_pipe.py`，即可验证每个设备只在 Apply 和 Undo 时请求确认并写入。"
+  },
   "The Windows VST3/CLAP and macOS AUv3 reference tests use the same client replay. It selects one device, previews a change to 25%, confirms it, reads the same receipt on retry, and restores the original value with Undo. A second device keeps its original settings and audio. Run the Windows command above or the AUv3 job in the SDK distribution workflow.": {
     "en": "The Windows VST3/CLAP and macOS AUv3 reference tests use the same client replay. It selects one device, previews a change to 25%, confirms it, reads the same receipt on retry, and restores the original value with Undo. A second device keeps its original settings and audio. Run the Windows command above or the AUv3 job in the SDK distribution workflow.",
     "ja": "WindowsのVST3・CLAPとmacOSのAUv3の参照試験は、同じクライアント手順を使います。1台を選んで25%への変更をプレビューし、確定と再送で同じ結果を読み取り、Undoで元の値に戻します。もう一方のデバイスは元の設定と音声を保ちます。上のWindowsコマンドか、SDK配布試験のAUv3ジョブで再現できます。",

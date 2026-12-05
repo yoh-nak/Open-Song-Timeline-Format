@@ -67,6 +67,8 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 Windows 上的 VST3、CLAP 和 macOS 上的 AUv3 参考测试使用相同的客户端操作流程。客户端选择一个设备，预览并确认将增益改为 25%，重试时获得相同的回执，再用 Undo 恢复原值。另一个设备保留原来的设置和音频。可运行上面的 Windows 命令，或运行 SDK 分发流程中的 AUv3 作业。
 
+相同流程也可从独立的 Python 进程通过本地 JSON 管道运行。将同样的四个测试文件路径传给 `check_parameter_pipe.py`，即可验证每个设备只在 Apply 和 Undo 时请求确认并写入。
+
 [构建 Portable DSP CLAP 示例](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

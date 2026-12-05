@@ -2,9 +2,13 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 共通のゲイン操作を別プロセスから実行する
+
+developの56681fecから、同じクライアント手順をローカルJSONパイプ経由で再現した。WindowsのVST3・CLAPで各デバイスの承認と書き込みがApplyとUndoの2回に収まり、元のネイティブ状態が復元された。別実装と照合するため、要求と応答を設計資料に追記した。次はmacOSのAUv3でも別プロセスから同じ手順を実行し、ホストが確認した実音声を照合する。 [別プロセスの再現試験](../examples/sdk/tools-editing/check_parameter_pipe.py) · [要求と結果](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md#別プロセスから即時変更を再現する)
+
 ## 3形式の即時ゲイン操作を共通の手順で照合する
 
-developの023f09a6から、VST3・CLAP・AUv3の参照ホスト試験で同じクライアント手順を使うようにした。対象を選んで25%への変更を確認し、読み戻しと再送の結果、別インスタンスへの誤適用の拒否、Undoでの復元を照合する。Windowsで実VST3・CLAPと既存の保存・同期試験が通過。macOSのAUv3は配布試験で確認する。次は公開済みの共通手順を別のホスト実装で再現するため、クライアントとホストの境界に必要な入力・結果を明文化する。 [共通試験](../examples/sdk/tools-editing/immediate_parameter_replay.py)
+developの023f09a6から、VST3・CLAP・AUv3の参照ホスト試験で同じクライアント手順を使うようにした。対象を選んで25%への変更を確認し、読み戻しと再送の結果、別インスタンスへの誤適用の拒否、Undoでの復元を照合する。Windowsで実VST3・CLAPと既存の保存・同期試験が通過した。macOSの配布試験で、AUv3のPCMと別インスタンスが変化しないことを確認した。 [共通試験](../examples/sdk/tools-editing/immediate_parameter_replay.py) · [macOSの配布試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47578678462/job/145857856669)
 
 ## ホストが用意したステレオ信号でランプを試聴する
 

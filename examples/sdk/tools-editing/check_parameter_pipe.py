@@ -6,7 +6,8 @@ import subprocess
 import sys
 from threading import Timer
 
-from check_native_parameter import make_typed_request, open_native, require
+from check_native_parameter import open_native, require
+from immediate_parameter_replay import make_typed_request, replay_immediate_gain
 from parameter_pipe import MAX_FRAME_BYTES, serve_parameter_pipe
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
 
@@ -19,6 +20,26 @@ def exchange_frame(frame):
     sys.stdout.buffer.write(frame)
     sys.stdout.buffer.flush()
     return json.loads(sys.stdin.buffer.readline(MAX_FRAME_BYTES + 1))
+
+
+class PipeReplayClient:
+    def list_instances(self):
+        return exchange("list-instances")["instances"]
+
+    def read_catalog(self, instance_id):
+        return exchange("read-catalog", instanceId=instance_id)["catalog"]
+
+    def preview_change(self, instance_id, proposal):
+        return exchange("preview-change", instanceId=instance_id, proposal=proposal.decode("utf-8"))
+
+    def apply_change(self, instance_id, proposal, *, request_id):
+        return exchange("apply-change", instanceId=instance_id, proposal=proposal.decode("utf-8"), requestId=request_id)
+
+    def read_change_receipt(self, instance_id, request_id):
+        return exchange("read-change-receipt", instanceId=instance_id, requestId=request_id)
+
+    def undo_change(self, instance_id, *, expected_revision, request_id):
+        return exchange("undo-change", instanceId=instance_id, requestId=request_id, projectRevision=expected_revision)
 
 
 def run_child(mode):
@@ -49,6 +70,13 @@ def run_child(mode):
         return
 
     require(visible == ["vocal", "bass"], "the granted devices were not discovered")
+    if mode == "common":
+        client = PipeReplayClient()
+        first, second = visible
+        for target, peer in ((first, second), (second, first)):
+            parameter, = client.read_catalog(target)["parameters"]
+            replay_immediate_gain(client, target, peer, parameter["id"], lambda _: None)
+        return
     if mode == "abandon":
         catalog = exchange("read-catalog", instanceId="bass")["catalog"]
         exchange("apply-change", instanceId="bass", proposal=make_typed_request(catalog, 25).decode(), requestId="exit")
@@ -87,7 +115,7 @@ def run_connection(session, mode, approvals):
                 process.wait(timeout=5)
                 return True
             approvals.append((action, instance))
-            return action != "apply" or approvals.count((action, instance)) > 1
+            return mode == "common" or action != "apply" or approvals.count((action, instance)) > 1
 
         client = ReferenceParameterClient(session, lambda key: mode != "restricted" or key == "vocal",
                                           lambda _key, access, _parameter: mode != "restricted" or access == "read", confirm,
@@ -130,7 +158,16 @@ def check(vst_paths, clap_paths):
             require(backend.applications == [25, initial[key], 25, initial[key]] and backend.capture_state() == states[key],
                     "a rejected or disconnected request changed native state")
         require(session.catalog("vocal")["projectRevision"] == 9, "an unexpected edit changed the revision")
+        approvals = []
+        run_connection(session, "common", approvals)
+        require(approvals == [(action, key) for key in backends for action in ("apply", "undo")],
+                "the shared replay prompted more than once per operation")
+        for key, backend in backends.items():
+            require(backend.applications == [25, initial[key]] * 3 and backend.capture_state() == states[key],
+                    "the shared replay changed native state outside Apply and Undo")
+        require(session.catalog("vocal")["projectRevision"] == 13, "the shared replay advanced an unexpected revision")
     print("Separate Python and Node.js clients verified VST3 and CLAP proposals, receipts, Undo and scope isolation.")
+    print("Shared immediate gain replay passed over local JSON pipes with native VST3 and CLAP.")
 
 
 if __name__ == "__main__":
