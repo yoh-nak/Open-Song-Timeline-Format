@@ -44,6 +44,7 @@ add_test(NAME portable_dsp_stereo_lookahead COMMAND portable_dsp_stereo_limiter 
 add_test(NAME portable_dsp_standalone_sine COMMAND portable_dsp_sine_voice)
 add_test(NAME portable_dsp_standalone_sine_planar COMMAND portable_dsp_sine_voice --planar)
 add_test(NAME portable_dsp_standalone_sine_note_gain COMMAND portable_dsp_sine_voice --note-gain)
+add_test(NAME portable_dsp_standalone_sine_note_frequency COMMAND portable_dsp_sine_voice --note-frequency)
 add_test(NAME portable_dsp_standalone_voice_delay COMMAND portable_dsp_voice_delay)
 add_test(NAME portable_dsp_standalone_chord COMMAND portable_dsp_chord)
 add_test(NAME portable_dsp_standalone_hard_clip COMMAND portable_dsp_stereo_hard_clip)

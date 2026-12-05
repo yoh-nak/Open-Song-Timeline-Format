@@ -1114,6 +1114,18 @@ portable_dsp_sine_voice
 Usa `SineVoiceEventKind::note_gain` con el ID de la nota, frecuencia cero y ganancia lineal entre 0 y 1. La ganancia se aplica en ese cuadro, termina el ataque y conserva la fase. La relajación parte del nuevo nivel. El ejemplo `portable_dsp_sine_voice --note-gain` mide 0,25 en el cuadro 1 y 0,125 en el 5. [C++](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp)
 
 
+<a name="standalone-sine-note-frequency"></a>
+
+### Afinar una nota sostenida
+
+Usa `SineVoiceEventKind::note_frequency` con el ID, una frecuencia mayor que cero e inferior a Nyquist y `linear_gain` igual a cero. La fase y la envolvente siguen su curso. En el grupo solo cambia la voz sostenida que coincide con el ID.
+
+```cpp
+{1, portable_dsp::SineVoiceEventKind::note_frequency, 1, 6000, 0}
+```
+
+Ejecuta `portable_dsp_sine_voice --note-frequency` en el ejemplo de C++ instalado. A 48 kHz pasa de 12000 Hz a 6000 Hz en el fotograma 1. Los fotogramas 1, 2 y 5 dan 0.500, 0.530 y −0.500 en los dos canales. [C++](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp)
+
 <a name="standalone-sine-planar"></a>
 
 #### Renderizar el instrumento en canales separados

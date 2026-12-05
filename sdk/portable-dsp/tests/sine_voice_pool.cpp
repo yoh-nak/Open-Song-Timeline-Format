@@ -128,10 +128,28 @@ bool note_gain_updates_only_the_matched_voice_and_keeps_its_slot() {
     return second[2] == .5625f && second[3] == .5625f && second[6] == -.5f && second[7] == -.5f;
 }
 
+bool frequency_change_updates_only_the_matched_slot() {
+    SineVoicePool pool;
+    SineVoice tuned, untouched;
+    if (!pool.prepare(spec, {{0, 4}, 2, 8, 4096}) || !tuned.prepare(spec) || !untouched.prepare(spec)) return false;
+    constexpr SineVoiceEvent update{1, SineVoiceEventKind::note_frequency, 10, 6000, 0};
+    constexpr SineVoiceEvent events[]{on(0, 10), on(0, 20), update};
+    constexpr SineVoiceEvent tuned_events[]{events[0], update};
+    std::array<float, 16> mixed{}, a{}, b{};
+    if (!pool.process(mixed.data(), 8, events, std::size(events)) ||
+        !tuned.process(a.data(), 8, tuned_events, std::size(tuned_events)) ||
+        !untouched.process(b.data(), 8, events + 1, 1)) return false;
+    for (std::size_t i = 0; i < mixed.size(); ++i) {
+        if (mixed[i] != a[i] + b[i]) return false;
+    }
+    return true;
+}
+
 }  // namespace
 
 int main() {
     return matches_independent_voices() && overflow_preserves_state() && immediate_reuse_and_retrigger() &&
         choke_reuses_a_releasing_slot_at_the_same_frame() && drops_only_new_note_ons_when_requested() &&
-        note_gain_updates_only_the_matched_voice_and_keeps_its_slot() ? 0 : 1;
+        note_gain_updates_only_the_matched_voice_and_keeps_its_slot() &&
+        frequency_change_updates_only_the_matched_slot() ? 0 : 1;
 }

@@ -1114,6 +1114,18 @@ portable_dsp_sine_voice
 `SineVoiceEventKind::note_gain` に発音中のノートID、周波数0、0〜1のゲインを渡します。指定フレームで音量が切り替わり、立ち上がりは終了します。オシレーターの位相は連続し、リリースは変更後の音量から始まります。`portable_dsp_sine_voice --note-gain` の例ではフレーム1で0.25、フレーム5で0.125になります。 [C++](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp)
 
 
+<a name="standalone-sine-note-frequency"></a>
+
+### 発音中のノートの周波数を変える
+
+`SineVoiceEventKind::note_frequency` にノートID、0より大きくナイキスト周波数未満の周波数、`linear_gain` に0を渡します。指定フレームから新しい周波数で進み、オシレーターの位相と音量エンベロープは連続します。プールでは発音中の該当ボイスだけに反映します。
+
+```cpp
+{1, portable_dsp::SineVoiceEventKind::note_frequency, 1, 6000, 0}
+```
+
+`portable_dsp_sine_voice --note-frequency` の48 kHzの例はフレーム1で12000 Hzから6000 Hzに切り替えます。フレーム1・2・5の左右出力はそれぞれ0.500・0.530・−0.500です。 [C++](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp)
+
 <a name="standalone-sine-planar"></a>
 
 #### 音源をチャンネル別バッファーに出力する

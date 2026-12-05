@@ -1085,6 +1085,18 @@ portable_dsp_sine_voice
 Use `SineVoiceEventKind::note_gain` with the held note ID, zero frequency and linear gain in [0, 1]. The gain applies at the event frame. The oscillator phase continues, the attack ends and release starts from the new amplitude. The installed example `portable_dsp_sine_voice --note-gain` measures 0.25 at frame 1 and 0.125 at frame 5. [C++](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp)
 
 
+<a name="standalone-sine-note-frequency"></a>
+
+### Retune a held note
+
+Use `SineVoiceEventKind::note_frequency` with the held note's ID, a frequency above zero and below Nyquist, and zero `linear_gain`. Phase and the active envelope continue through the change. The pool updates only the matching voice.
+
+```cpp
+{1, portable_dsp::SineVoiceEventKind::note_frequency, 1, 6000, 0}
+```
+
+Run `portable_dsp_sine_voice --note-frequency` from the installed C++ example. At 48 kHz it changes 12000 Hz to 6000 Hz at frame 1 and prints 0.500, 0.530 and −0.500 at frames 1, 2 and 5. [C++](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp)
+
 <a name="standalone-sine-planar"></a>
 
 #### Render an instrument to separate channels

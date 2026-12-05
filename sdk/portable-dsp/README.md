@@ -1085,6 +1085,18 @@ Send a `SineVoiceEventKind::note_gain` event at the required frame offset with t
 
 In the installed-library example, run `portable_dsp_sine_voice --note-gain`. The example sets the amplitude at frame 1 to 0.25 and releases the note at frame 4. At the positive peak in frame 5 the reconstructed stereo sample is 0.125 in each channel. [Example source](examples/standalone/play_sine_voice.cpp) · [C++ event API](include/portable_dsp/sine_voice.hpp)
 
+<a name="standalone-sine-note-frequency"></a>
+
+### Retune a held note
+
+Send `SineVoiceEventKind::note_frequency` with the note ID, a frequency above zero and below Nyquist, and zero `linear_gain`. The voice advances its oscillator at the new rate from that frame. Phase and the active amplitude ramp continue. The pool applies the change only to the held voice with that ID.
+
+```cpp
+{1, portable_dsp::SineVoiceEventKind::note_frequency, 1, 6000, 0}
+```
+
+Run `portable_dsp_sine_voice --note-frequency` after building the installed-library example. The 48 kHz example changes 12000 Hz to 6000 Hz at frame 1 during the attack. Its two channels both read 0.500 at frame 1, 0.530 at frame 2 and −0.500 at frame 5. [C++](examples/standalone/play_sine_voice.cpp)
+
 <a name="standalone-sine-planar"></a>
 
 #### Render an instrument to separate channels

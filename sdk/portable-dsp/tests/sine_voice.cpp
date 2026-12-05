@@ -15,6 +15,7 @@ constexpr auto on = SineVoiceEventKind::note_on;
 constexpr auto off = SineVoiceEventKind::note_off;
 constexpr auto choke = SineVoiceEventKind::note_choke;
 constexpr auto gain = SineVoiceEventKind::note_gain;
+constexpr auto frequency = SineVoiceEventKind::note_frequency;
 
 bool close(float actual, float expected) {
     return std::abs(actual - expected) < 1e-6f;
@@ -138,10 +139,34 @@ bool note_gain_keeps_phase_and_starts_release_from_the_new_level() {
         close(continuous[5], .125f) && close(continuous[7], 0);
 }
 
+bool frequency_change_preserves_phase_and_the_attack_ramp() {
+    SineVoice whole, split;
+    if (!whole.prepare({48000, 8, 1}, {4, 4}) || !split.prepare({48000, 8, 1}, {4, 4})) return false;
+    constexpr SineVoiceEvent events[]{
+        {0, on, 7, 12000, 1}, {1, frequency, 7, 6000, 0}, {2, frequency, 99, 12000, 0},
+        {4, off, 7}, {5, frequency, 7, 16000, 0},
+    };
+    constexpr SineVoiceEvent tail[]{
+        {0, frequency, 7, 6000, 0}, {1, frequency, 99, 12000, 0}, {3, off, 7}, {4, frequency, 7, 16000, 0},
+    };
+    constexpr SineVoiceEvent invalid[]{{0, off, 7}, {1, frequency, 7, 24000, 0}};
+    constexpr SineVoiceEvent invalid_gain{0, frequency, 7, 6000, .25f};
+    std::array<float, 8> continuous{}, blocks{};
+    blocks.fill(99);
+    if (!whole.process(continuous.data(), 8, events, std::size(events)) ||
+        !split.process(blocks.data(), 1, events, 1) ||
+        split.process(blocks.data() + 1, 7, invalid, std::size(invalid)) ||
+        split.process(blocks.data() + 1, 7, &invalid_gain, 1) || blocks[1] != 99 || blocks[7] != 99 ||
+        !split.process(blocks.data() + 1, 7, tail, std::size(tail))) return false;
+    return continuous == blocks && close(continuous[1], .5f) && close(continuous[2], .5303301f) &&
+        close(continuous[3], 0) && close(continuous[5], -.5f) && close(continuous[6], -.1767767f);
+}
+
 }  // namespace
 
 int main() {
     return envelope_and_layout() && retrigger_keeps_audible_phase() && bad_call_keeps_audio_and_state() &&
         choke_ends_only_the_matching_release() && planar_shares_the_interleaved_clock() &&
-        note_gain_keeps_phase_and_starts_release_from_the_new_level() ? 0 : 1;
+        note_gain_keeps_phase_and_starts_release_from_the_new_level() &&
+        frequency_change_preserves_phase_and_the_attack_ramp() ? 0 : 1;
 }

@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立C++音源で発音中のノートの周波数を変える
+
+developのb5167bf6から、発音中のノートに `note_frequency` を適用できるようにした。Windowsでランタイム14件とインストール済みC++の音源例4件が通過。48 kHzでフレーム1から12000 Hzを6000 Hzに切り替え、位相と立ち上がりを保った。フレーム1・2・5は左右とも0.500・0.530・−0.500。処理単位による差はなく、ポリフォニック試験では指定したボイスだけが変化した。正式リリースは保留。 [独立C++の周波数変更例](read/ja/sdk/portable-dsp/README.md#standalone-sine-note-frequency)
+
+次は同じ操作を既存のC ABIに追加し、旧DLLの互換性と独立Cの出力を照合する。
+
 ## 別プロセスのProviderで和声的短音階を生成する
 
 developのde211496から、両言語のローカルProvider例に `--harmonic-minor` を追加した。Windowsでプロセス間試験5件が通過。3/4とシード9を渡すと、エンジン版3の第7度を含む応答からAm・Bdim・G♯dim・Eを保存し、CoreのSHA-256が一致した。従来の既定出力、相関ID、サイズ上限、タイムアウトの試験も通過。正式リリースは保留。 [ローカルProviderの説明](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)

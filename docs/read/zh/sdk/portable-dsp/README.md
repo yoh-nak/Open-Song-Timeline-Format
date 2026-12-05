@@ -1114,6 +1114,18 @@ portable_dsp_sine_voice
 向 `SineVoiceEventKind::note_gain` 传入持续发音的音符 ID、频率 0 和 [0, 1] 内的线性增益。增益在指定帧生效，同时结束起音阶段并保持振荡器相位。释音从新的电平开始。`portable_dsp_sine_voice --note-gain` 示例在第 1 帧获得 0.25，第 5 帧获得 0.125。 [C++](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp)
 
 
+<a name="standalone-sine-note-frequency"></a>
+
+### 改变持续音符的频率
+
+用 `SineVoiceEventKind::note_frequency` 提供音符 ID、大于零且低于奈奎斯特频率的目标频率，并令 `linear_gain` 为零。振荡器相位和振幅包络连续。音色池只改变匹配 ID 的持续音。
+
+```cpp
+{1, portable_dsp::SineVoiceEventKind::note_frequency, 1, 6000, 0}
+```
+
+运行安装的 C++ 示例 `portable_dsp_sine_voice --note-frequency`。在 48 kHz 下，频率在第 1 帧从 12000 Hz 变为 6000 Hz。左右声道第 1、2、5 帧分别为 0.500、0.530、−0.500。 [C++](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp)
+
 <a name="standalone-sine-planar"></a>
 
 #### 将音源输出到分离声道

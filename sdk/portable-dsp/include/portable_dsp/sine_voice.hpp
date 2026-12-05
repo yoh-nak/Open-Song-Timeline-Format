@@ -11,7 +11,7 @@ struct SineVoiceSettings {
     std::size_t release_frames{};
 };
 
-enum class SineVoiceEventKind { note_on, note_off, note_choke, note_gain };
+enum class SineVoiceEventKind { note_on, note_off, note_choke, note_gain, note_frequency };
 
 struct SineVoiceEvent {
     std::size_t frame_offset;
@@ -39,7 +39,9 @@ public:
     // A matching note-choke immediately clears the voice, including its release.
     // A matching note-gain sets the held amplitude in [0, 1] at its frame.
     // It uses zero frequency, preserves phase and ends any current attack ramp.
-    // A gain event during release or for a different note leaves the voice alone.
+    // A matching note-frequency changes the held oscillator's frequency without
+    // changing its phase or envelope. Use a frequency in (0, Nyquist) and zero gain.
+    // Gain and frequency events during release or for a different note have no effect.
     // Audio and event storage must not overlap. Rejection leaves the complete
     // buffer and voice state intact. Processing performs no allocation.
     bool process(float* output, std::size_t frames, const SineVoiceEvent* events = nullptr,
