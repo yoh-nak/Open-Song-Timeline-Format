@@ -144,6 +144,8 @@ The AUv3 checkpoint test uses both SQLite DELETE and WAL journals. A separate co
 
 The interrupted replay stops Apply once the native audio reaches 25% and the Undo plan is prepared, and stops Undo after the audio reaches 75%. Both interruptions restore the last committed audio, preserve the checkpoint and publish no new receipt. The test then retries both operations with their original request IDs.
 
+The AUv3 checkpoint test also simulates a lost return from SQLite after another connection sees the committed revision and its receipt. The host recovers the Apply and Undo results from durable storage. Retrying the original request IDs leaves the archive revision and both audio outputs unchanged.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## AUv3のSQLite確定後に応答が失われた場合を検証する
+
+developのb73f7702から、ApplyとUndoでSQLiteの確定後に保存呼び出しがエラーを返す試験を追加した。別の接続で改訂と保存記録を確認してから応答の消失を模擬する。Windowsでは模擬AUと実際のSQLiteのDELETE・WAL両モードで、記録から結果を復旧し、同じ要求IDを再送しても改訂と音声が変わらないことを確認した。実際のAUv3はmacOS CIで照合する。 [AUの再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## AUv3のApplyとUndoを確定前に中断する
 
 developの6e82dcd1をmacOSのジョブ145808336589で検証した。Applyは音声が25%になりUndo計画が保存された後に止め、75%のPCMと改訂1の原本に戻った。Undoは音声が75%に戻った直後に止め、25%のPCMと改訂2の保存内容を維持した。どちらも中断した要求の確定記録は作られず、同じ要求IDで再試行できた。完了したUndoは元のOSTFPをバイト単位で復元した。SQLiteのDELETE・WAL両モードとWindowsの模擬試験が通過。次はSQLiteの確定には成功しても応答が失われた場合を検証する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47563000763/job/145808336589)

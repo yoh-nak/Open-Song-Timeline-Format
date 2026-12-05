@@ -151,6 +151,8 @@ La prueba de guardado de AUv3 usa los modos DELETE y WAL de SQLite. Otra conexi�
 
 La prueba de interrupción detiene Aplicar cuando el audio llega al 25 % y se guarda el plan de Deshacer, y detiene Deshacer cuando el audio vuelve al 75 %. Ambas interrupciones recuperan el último audio confirmado, conservan el proyecto guardado y no publican un recibo nuevo. Después, se vuelve a intentar cada operación con su ID original.
 
+La prueba AUv3 también simula la pérdida de la respuesta de SQLite después de que otra conexión vea la revisión confirmada y su recibo. El host recupera de los datos guardados los resultados de Aplicar y Deshacer. Reintentar con los mismos ID mantiene la revisión del archivo y ambas salidas de audio.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

@@ -1,11 +1,12 @@
 """Check AUv3 PCM and exact archives at the shared save and Undo boundary."""
 
-from contextlib import closing
+from contextlib import closing, contextmanager
 import json
 from pathlib import Path
 import sqlite3
 import sys
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from check_au_parameter_tree import BINDINGS, LEAD, SOURCE_PCM, running_instances
 from check_native_parameter import make_typed_request
@@ -45,6 +46,30 @@ def read_checkpoint(database, revision):
         return checkpoint.bytes.copy_bytes()
 
 
+@contextmanager
+def lose_project_save_return(store, database, expected_revision):
+    """Drop the return after a real SQLite commit is visible to another connection."""
+    replace = store.replace
+    lost = []
+
+    def replace_then_interrupt(key, expected, value, operation):
+        result = replace(key, expected, value, operation)
+        if key != PROJECT:
+            return result
+        assert not lost and expected == str(expected_revision)
+        assert result.state == "saved" and result.revision == str(expected_revision + 1)
+        assert read_checkpoint(database, expected_revision + 1) == value.copy_bytes()
+        with closing(_store(database)) as reader:
+            receipt = reader.read_save_receipt(key, expected, value, operation)
+            assert receipt is not None and receipt.revision == result.revision
+        lost.append(result.revision)
+        raise OSError("simulated loss of SQLite commit return")
+
+    with patch.object(store, "replace", replace_then_interrupt):
+        yield
+    assert lost == [str(expected_revision + 1)]
+
+
 def check_saved_instances(database, journal, instances):
     with closing(sqlite3.connect(database)) as connection:
         assert connection.execute(f"PRAGMA journal_mode={journal}").fetchone() == (journal,)
@@ -80,9 +105,12 @@ def check_saved_instances(database, journal, instances):
             assert all(native.capture_state() == states[key].data for key, native in instances.items())
             capture_views(original, {"mix": 75, "copy": 75})
             applied = {"status": "applied", "revision": 2, "value": 25}
-            assert client.apply_change("mix", request, request_id="apply-au") == applied
+            with lose_project_save_return(store, database, 1):
+                assert client.apply_change("mix", request, request_id="apply-au") == applied
             assert client.read_change_receipt("mix", "apply-au") == applied
             committed = read_checkpoint(database, 2)
+            assert client.apply_change("mix", request, request_id="apply-au") == applied
+            assert read_checkpoint(database, 2) == committed
             changed = read_bound_states(committed, BINDINGS)
             assert changed["mix"].data == instances["mix"].capture_state() != states["mix"].data
             assert changed["copy"] == states["copy"]
@@ -97,8 +125,10 @@ def check_saved_instances(database, journal, instances):
             assert all(native.capture_state() == changed[key].data for key, native in instances.items())
             capture_views(committed, {"mix": 25, "copy": 75})
             undone = {"status": "applied", "revision": 3, "value": 75}
-            assert client.undo_change("mix", request_id="undo-au", expected_revision=2) == undone
+            with lose_project_save_return(store, database, 2):
+                assert client.undo_change("mix", request_id="undo-au", expected_revision=2) == undone
             assert client.read_change_receipt("mix", "undo-au") == undone
+            assert client.undo_change("mix", request_id="undo-au", expected_revision=2) == undone
             assert read_checkpoint(database, 3) == original
             assert sync.project_revision == 3
             assert all(native.capture_state() == states[key].data for key, native in instances.items())
@@ -106,6 +136,8 @@ def check_saved_instances(database, journal, instances):
             client.close()
     print(f"AUv3 {journal} journal: interrupted Apply and Undo preserved the committed archive, receipts and PCM; "
           "both retries succeeded and Undo restored the exact original OSTFP.")
+    print(f"AUv3 {journal} journal: lost SQLite returns recovered from durable receipts; "
+          "replayed requests caused no duplicate writes.")
 
 
 def check(probe):
