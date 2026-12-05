@@ -4,7 +4,7 @@
 
 ## AUv3固有のドキュメント状態を別プロセスで復元する
 
-developのc2cc4224から、試験用AUv3の `fullStateForDocument` をバイナリ形式のプロパティリストとして保存する試験を追加した。OSTFPの2つのデバイスに状態を紐付け、読み戻したバイト列が保存前と一致することをWindowsの模擬データで確認した。macOSでは別プロセスで新しく開いたユニットに状態を渡し、対象の2つのパラメーターとPCMを照合する。 [Appleのドキュメント状態API](https://developer.apple.com/documentation/audiotoolbox/auaudiounit/fullstatefordocument)
+developの050ad870をmacOSのジョブ145804337211で検証した。試験用AUv3の `fullStateForDocument` をOSTFPに保存し、各デバイスのバイナリプロパティリストを元と同じバイト列で読み戻した。別プロセスで新しく開いた対象はゲイン25%と別パラメーター37.5%を復元し、25%のPCMを出力した。もう片方は初期値と75%のPCMを維持した。Windowsの模擬素材試験も通過した。次は同一製品2個の片方の状態素材だけをSDKで置換し、開き直して検証する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47561739861/job/145804337211) · [Appleのドキュメント状態API](https://developer.apple.com/documentation/audiotoolbox/auaudiounit/fullstatefordocument)
 
 ## AUv3の開始ゲインをOSTFPに保存して読み戻す
 
