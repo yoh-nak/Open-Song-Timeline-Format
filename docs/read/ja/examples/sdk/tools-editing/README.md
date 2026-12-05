@@ -70,17 +70,17 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 <a id="restore-state-in-fresh-instances"></a>
 ### 新規インスタンスで状態を復元する
 
-同じコマンドで確定後の状態を取り出し、形式別の一時ファイルへ書き出して元のインスタンスを閉じます。新しく開いたインスタンスの初期値を確認してから、対応するファイルを読み込みます。復元後の25%、処理済みサンプル、再取得したバイト列を照合します。切り詰め、変更、末尾への追記、別形式の状態を渡したときは、復元済みの値と音声を維持します。`--clap` を省くとVST3単独で25.5%を検証します。
+`--clap` を指定すると、確定後の両形式の状態を1つのOSTFPに保存します。Productionの各デバイスは `stateAssetId` で `pluginState` 素材を指します。ManifestがZIP内のファイルと素材を束縛し、ハッシュとサイズを記録します。Coreは公開例のバイト列をそのまま使います。
 
 ```mermaid
 flowchart LR
-  Apply["25%を確定"] --> Save["ネイティブの状態を取得"]
-  Save --> File["VST3用／CLAP用のファイル"]
-  File --> Open["同じモジュールの新規インスタンス"]
+  Apply["25%を確定"] --> Save["ネイティブ状態を取得"]
+  Save --> File["OSTFP · Production → Manifest → 素材"]
+  File --> Open["両SDKで再読込 → プラグインIDを照合"]
   Open --> Check["値・音声・再取得した状態を照合"]
 ```
 
-この試験では状態を一時ファイルに保存します。OSTFPへの梱包と独立DAWでの復元は今後の検証です。
+JavaScriptとPythonで同じパッケージを開き直し、デバイスごとの状態を照合します。参照ホストはロードしたプラグインのIDを確認し、取り出した状態だけを使って新規インスタンスで25%を復元します。束縛の入れ替え、欠落、ハッシュ不一致は復元前に拒否します。破損した状態や別形式の状態を渡しても復元済みの値を維持します。`--clap` を省くと、別ファイルを使うVST3単独の25.5%を検証します。独立DAWでの復元は未検証です。
 
 <a id="compare-score-edits"></a>
 ## スコア編集を比較する

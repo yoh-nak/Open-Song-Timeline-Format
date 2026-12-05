@@ -15,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "sdk" / "python" / "src"))
 
 from ostf_sdk import encode_draft_tool_proposal_request
+from native_plugin_state_package import NativeState, build_package, check_rejections, read_states
 from plugin_parameter_host import OPERATION, TARGET, ReferenceParameterHost
 
 
@@ -25,9 +26,10 @@ class NativeGain:
         self.applications = []
         Thread(target=self._receive, daemon=True).start()
         ready = self._reply()
-        require(len(ready) == 2 and ready[0] == "ready" and ready[1].isascii() and ready[1].isdecimal(),
+        require(len(ready) == 4 and ready[0] == "ready" and ready[1].isascii() and ready[1].isdecimal(),
                 f"invalid readiness reply: {ready}")
         self.native_parameter_id = ready[1]
+        self.format, self.plugin_id = ready[2:]
         self.parameter_id = "gain"
 
     def _receive(self):
@@ -159,7 +161,9 @@ def open_native(paths, *, clap):
     with subprocess.Popen([executable, module, *options], text=True, encoding="utf-8",
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE) as process:
         try:
-            yield NativeGain(process)
+            backend = NativeGain(process)
+            require(backend.format == ("clap" if clap else "vst3"), "fixture reported a different plug-in format")
+            yield backend
             process.stdin.write("quit\n")
             process.stdin.flush()
             require(process.wait(timeout=10) == 0, "native gain fixture did not close cleanly")
@@ -180,14 +184,16 @@ def run_reference(paths, initial, edited, *, clap=False, seed=False):
                     and backend.snapshot()["parameters"][0]["value"] == initial,
                     "CLAP accepted a change it cannot round-trip exactly")
         result, state = replay(backend, initial, edited)
-        return backend.native_parameter_id, result, state
+        return backend.native_parameter_id, result, NativeState(backend.format, backend.plugin_id, state)
 
 
-def check_reopen(paths, saved_file, expected, wrong_format=None, *, clap=False):
+def check_reopen(paths, state, expected, wrong_format=None, *, clap=False):
     with open_native(paths, clap=clap) as backend:
+        require((backend.format, backend.plugin_id) == (state.format, state.plugin_id),
+                "loaded plug-in identity differs from saved state binding")
         fresh = backend.snapshot()["parameters"][0]["value"]
         require(fresh == (100 if clap else 35) and fresh != expected, "reopened instance is not fresh")
-        saved = saved_file.read_bytes()
+        saved = state.data
         require(backend.restore_state(saved), "native state could not be restored")
         require(backend.snapshot()["parameters"][0]["value"] == expected, "restored gain differs from saved gain")
         require(backend.capture_state() == saved, "recaptured state bytes differ")
@@ -207,8 +213,8 @@ def main():
         _, _, state = run_reference(paths, 35, 25.5)
         with TemporaryDirectory(prefix="ostf-native-gain-") as directory:
             saved_file = Path(directory) / "gain.vst3-state"
-            saved_file.write_bytes(state)
-            digest = check_reopen(paths, saved_file, 25.5)
+            saved_file.write_bytes(state.data)
+            digest = check_reopen(paths, NativeState(state.format, state.plugin_id, saved_file.read_bytes()), 25.5)
         print(f"VST3 applied 25.5%, survived a fresh instance, and recaptured state SHA-256 {digest}.")
         return
     if len(sys.argv) != 6 or sys.argv[3] != "--clap":
@@ -220,14 +226,21 @@ def main():
     print(f"VST3 (native ID {vst_id}) and CLAP (native ID {clap_id}) matched requests and receipts.")
     print("Audio gain: 37.5 -> 25 -> 37.5; stale Undo preserved 50 in both.")
     with TemporaryDirectory(prefix="ostf-native-gain-") as directory:
-        vst_file = Path(directory) / "gain.vst3-state"
-        clap_file = Path(directory) / "gain.clap-state"
-        vst_file.write_bytes(vst_state)
-        clap_file.write_bytes(clap_state)
-        vst_digest = check_reopen(vst_paths, vst_file, 25, clap_state)
-        clap_digest = check_reopen(clap_paths, clap_file, 25, vst_state, clap=True)
-    print(f"Fresh instances restored 25% and rejected each other's state. VST3 {len(vst_state)} bytes {vst_digest}.")
-    print(f"CLAP {len(clap_state)} bytes {clap_digest}.")
+        package_path = Path(directory) / "native-gain-state.ostfp"
+        package_path.write_bytes(build_package((vst_state, clap_state)))
+        package = package_path.read_bytes()
+        loaded = read_states(package)
+        require(loaded == (vst_state, clap_state), "OSTFP state bindings did not recover original bytes")
+        javascript = subprocess.run(["node", str(HERE / "read-native-state-package.mjs"), str(package_path)],
+                                    stdout=subprocess.PIPE, check=True, timeout=10)
+        require(json.loads(javascript.stdout) == [state.receipt() for state in loaded],
+                "JavaScript and Python disagree on reopened state identity")
+        check_rejections(package)
+        vst_digest = check_reopen(vst_paths, loaded[0], 25, loaded[1].data)
+        clap_digest = check_reopen(clap_paths, loaded[1], 25, loaded[0].data, clap=True)
+    print("OSTFP device bindings reopened in JavaScript and Python; invalid bindings and digests were rejected.")
+    print(f"Fresh instances restored 25% and rejected each other's state. VST3 {len(vst_state.data)} bytes {vst_digest}.")
+    print(f"CLAP {len(clap_state.data)} bytes {clap_digest}.")
 
 
 if __name__ == "__main__":

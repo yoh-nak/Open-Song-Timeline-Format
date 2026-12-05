@@ -333,7 +333,8 @@ bool check_gain_session(const clap_plugin_t* plugin, const clap_plugin_params_t&
         const clap_istream_t input{&bytes, read_state};
         return state->load(plugin, &input);
     };
-    if (const auto error = gain_session::run(std::cin, std::cout, info.id, read, can_set, set, capture, restore)) {
+    if (const auto error = gain_session::run(std::cin, std::cout, info.id, "clap", plugin->desc->id,
+                                             read, can_set, set, capture, restore)) {
         std::fprintf(stderr, "CLAP gain session failed: %s\n", error);
         return false;
     }

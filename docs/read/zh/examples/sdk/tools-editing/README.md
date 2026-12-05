@@ -70,17 +70,17 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 <a id="restore-state-in-fresh-instances"></a>
 ### 在新实例中恢复状态
 
-同一命令会在应用后抓取状态，将两个格式的字节分别写入临时文件，然后关闭原来的两个实例。新实例先检查默认值，再恢复各自的文件。测试校验恢复后的 25% 增益、渲染的样本和重新抓取的字节。截断、修改、带尾随数据或来自其他格式的状态都不得改变已恢复的数值和音频。省略 `--clap` 时验证仅 VST3 的 25.5% 用例。
+使用 `--clap` 时，命令将应用后的两个原生状态保存到同一个 OSTFP。Production 的各设备通过 `stateAssetId` 引用 `pluginState` 资源。Manifest 将资源绑定到 ZIP 成员，并记录摘要和大小。Core 保留已发布示例的原始字节。
 
 ```mermaid
 flowchart LR
-  Apply["应用 25%"] --> Save["抓取原生字节"]
-  Save --> File["VST3 文件 / CLAP 文件"]
-  File --> Open["同一模块的新实例"]
-  Open --> Check["对照增益、样本和重新抓取的字节"]
+  Apply["应用 25%"] --> Save["捕获原生状态"]
+  Save --> File["OSTFP · Production → Manifest → 状态成员"]
+  File --> Open["两个 SDK 重开 → 校验插件 ID"]
+  Open --> Check["比较增益、音频和重新捕获的状态字节"]
 ```
 
-此次重放使用临时状态文件。通过 OSTFP 打包及在独立 DAW 中恢复仍待验证。
+JavaScript 和 Python 重新打开项目包并校验每个设备的状态。参考宿主检查加载的插件 ID，并仅使用重新读取的字节在新实例中恢复 25%。绑定被交换、缺失或摘要不符会阻止恢复。损坏或其他格式的原生状态不会更改已恢复的增益。省略 `--clap` 时，通过独立文件验证仅 VST3 的 25.5% 用例。独立 DAW 恢复尚待验证。
 
 <a id="compare-score-edits"></a>
 ## 比较乐曲数据的编辑

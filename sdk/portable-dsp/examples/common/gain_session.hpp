@@ -8,6 +8,7 @@
 #include <locale>
 #include <sstream>
 #include <string>
+#include <string_view>
 
 namespace gain_session {
 struct Reading {
@@ -41,9 +42,10 @@ inline std::string from_hex(const std::string& text) {
 }
 
 template <class Read, class CanSet, class Set, class Capture, class Restore>
-const char* run(std::istream& commands, std::ostream& replies, unsigned id,
+const char* run(std::istream& commands, std::ostream& replies, unsigned id, std::string_view format,
+                std::string_view plugin_id,
                 Read read, CanSet can_set, Set set, Capture capture, Restore restore) {
-    replies << "parameter ready " << id << std::endl;
+    replies << "parameter ready " << id << ' ' << format << ' ' << plugin_id << std::endl;
     char line[128]{};
     while (commands.getline(line, sizeof(line))) {
         std::istringstream command(line);

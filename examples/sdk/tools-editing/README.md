@@ -63,17 +63,17 @@ Both native sessions check that Undo leaves a later 50% manual edit intact. The 
 
 ### Restore state in fresh instances
 
-The same command captures the state after Apply, writes each format's bytes to a separate temporary file and closes both original instances. Fresh instances verify their defaults before restoring their own files. The restored 25% gain, rendered samples and recaptured bytes are checked. Truncated, modified, trailing and other-format state must leave the restored value and audio intact. Leaving out `--clap` verifies the VST3-only 25.5% case.
+With `--clap`, the command captures the two native states after Apply and writes one OSTFP. Each Production device points to a `pluginState` resource through `stateAssetId`. The Manifest binds the resource to its ZIP member and records its digest and size. The Core member is copied from the published example byte for byte.
 
 ```mermaid
 flowchart LR
   Apply["Apply 25%"] --> Save["Capture native bytes"]
-  Save --> File["VST3 file / CLAP file"]
-  File --> Open["Fresh instance of the same module"]
+  Save --> File["OSTFP · Production → Manifest → state member"]
+  File --> Open["Reopen in both SDKs → check loaded plug-in ID"]
   Open --> Check["Compare gain, samples and recaptured bytes"]
 ```
 
-This replay uses temporary state files. OSTFP packaging and independent DAW recall remain to be verified.
+JavaScript and Python reopen the package and check the state bytes for each device. The reference host checks the loaded plug-in ID and restores 25% in a fresh instance using only the reopened bytes. Swapped or missing bindings and a wrong member digest stop before restore. Malformed and foreign native state cannot change the restored gain. Leaving out `--clap` verifies the VST3-only 25.5% case with a separate state file. Independent DAW recall remains to be verified.
 
 ## Compare score edits
 

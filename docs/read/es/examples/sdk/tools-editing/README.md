@@ -70,17 +70,17 @@ Las dos sesiones comprueban que deshacer una edición obsoleta conserva el 50 % 
 <a id="restore-state-in-fresh-instances"></a>
 ### Restaurar el estado en instancias nuevas
 
-El mismo comando captura el estado tras aplicar el cambio, guarda los bytes de cada formato en un archivo temporal separado y cierra las dos instancias originales. Las instancias nuevas comprueban sus valores iniciales antes de restaurar sus archivos. La prueba compara la ganancia restaurada del 25 %, las muestras y los bytes capturados de nuevo. Los estados truncados, modificados, con datos adicionales al final o de otro formato deben conservar el valor y el audio restaurados. Omite `--clap` para verificar el caso VST3 del 25,5 %.
+Con `--clap`, el comando guarda en un solo OSTFP los estados nativos de ambos formatos tras aplicar el cambio. Cada dispositivo de Production referencia un recurso `pluginState` mediante `stateAssetId`. El Manifest vincula el recurso con su miembro ZIP y registra su hash y tamaño. El miembro Core conserva los bytes del ejemplo publicado.
 
 ```mermaid
 flowchart LR
-  Apply["Aplicar 25 %"] --> Save["Capturar los bytes nativos"]
-  Save --> File["Archivo VST3 / archivo CLAP"]
-  File --> Open["Instancia nueva del mismo módulo"]
-  Open --> Check["Comparar ganancia, muestras y bytes recapturados"]
+  Apply["Aplicar 25 %"] --> Save["Capturar estado nativo"]
+  Save --> File["OSTFP · Production → Manifest → miembro"]
+  File --> Open["Reabrir con ambos SDK → verificar el ID"]
+  Open --> Check["Comparar ganancia, audio y bytes recapturados"]
 ```
 
-Esta repetición utiliza archivos de estado temporales. Quedan pendientes el empaquetado en OSTFP y la restauración en DAW independientes.
+JavaScript y Python vuelven a abrir el paquete y comprueban el estado de cada dispositivo. El host verifica el identificador del plug-in cargado y restaura el 25 % en una instancia nueva con los bytes recuperados. Los enlaces intercambiados o ausentes y los hashes incorrectos detienen la restauración. Un estado dañado o de otro formato conserva la ganancia restaurada. Sin `--clap`, se verifica el caso VST3 del 25,5 % con un archivo aparte. Falta probar la restauración en DAW independientes.
 
 <a id="compare-score-edits"></a>
 ## Comparar las ediciones de la partitura

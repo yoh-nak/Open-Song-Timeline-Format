@@ -307,7 +307,7 @@ int wmain(int argc, wchar_t** argv) {
                         stream.seek(0, IBStream::kIBSeekSet, nullptr) == kResultOk &&
                         controller.setComponentState(&stream) == kResultOk;
                 };
-                if (const auto error = parameter_probe::session(*component, std::cin, std::cout, capture, restore)) {
+                if (const auto error = parameter_probe::session(*component, std::cin, std::cout, id, capture, restore)) {
                     ++probeErrors;
                     std::cerr << "VST3 parameter session failed: " << error << '\n';
                 }

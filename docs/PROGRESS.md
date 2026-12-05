@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTFPからプラグイン状態と音声を復元する
+
+developのed10fb12から、実VST3とCLAPの状態を同じOSTFPに保存し、Productionの各デバイスからManifest経由で解決した。JavaScriptとPythonの読込でプラグインID、バイト数、SHA-256が一致した。新規インスタンスへ読み込んだ後は両方とも25%となり、音声と再取得したバイト列も一致した。束縛の入れ替え、欠落、ZIP内のバイト改変は復元前に拒否した。現行の6.0スキーマでManifest・Production・Coreはエラー0件。WindowsのCLAPホストとvalidator計8件も通過した。独立DAW間でのプロジェクト復元は未検証。正式リリースは保留。 [保存と再読込の図解](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)
+
+次は既存OSTFPのプラグイン状態を編集後のバイト列へ条件付きで差し替え、別スロットとその他の素材が維持されることを確認する。
+
 ## 保存したプラグイン状態を新規インスタンスで復元する
 
 developの348a4b47から、確定後のネイティブ状態を形式別の一時ファイルへ保存し、新しく開いたWindows VST3とCLAPに読み込んだ。両形式で25%と音声が復元し、再取得した状態は原本と一致した。切り詰め、ヘッダー改変、余分なデータ、相手形式を拒否し、復元済みの値、音声、状態を維持した。VST3単独の25.5%とCLAPの既存試験8件も通過した。OSTFPへの保存と独立DAWでの動作は未検証。正式リリースは保留。 [状態復元の図解](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)
