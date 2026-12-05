@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立Pythonアプリから一次ハイパスの係数を取得する
+
+developの8f99b9e1から、Pythonで独立Cライブラリに係数を問い合わせ、既存のBiquadに渡せるようにした。Windowsの新DLLで試験6件が通過し、4800フレームのFloat32出力は257と1024フレームの処理単位で一致した。旧DLLでは追加関数がない旨を報告し、係数を直接渡す従来の処理は通過した。旧DLLの試験は5件通過、1件は対象外。正式リリースは保留。 [Pythonバインディング](../sdk/portable-dsp/examples/c-api/portable_dsp_biquad.py)
+
+次は独立PCM16 WAVコマンドでカットオフを指定し、ファイルの読み書きとブロック間の連続性を検証する。
+
 ## 独立C APIから一次ハイパスを設定する
 
 developの492ff6beから、Cで一次ハイパスの係数を取得し、既存のBiquadへ渡せるようにした。Windowsでネイティブ試験14件とインストール済みのC使用例が通過。不正な指定では出力の係数が保持された。DLLの公開関数は従来の39個を保持し、追加は1個。ABI 1の範囲で、ほかの環境での確認は未実施。正式リリースは保留。 [C APIの呼び出し方](read/ja/sdk/portable-dsp/README.md#streaming-dc-block)

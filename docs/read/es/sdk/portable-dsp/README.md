@@ -3201,3 +3201,5 @@ Obtén los coeficientes con `design_first_order_high_pass`. El corte está a −
 Tras 100 ms se midieron aproximadamente +8,73 × 10⁻⁷ y −4,36 × 10⁻⁷. Los bloques de 257 y 1024 cuadros produjeron muestras idénticas.
 
 La función opcional ABI 1 `portable_dsp_c_design_first_order_high_pass` completa un registro de coeficientes para el Biquad de C. Si el diseño es inválido, devuelve `PORTABLE_DSP_C_INVALID_ARGUMENT` y conserva el registro. [C API](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [C example](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
+En una aplicación Python independiente, llama a `design_first_order_high_pass(library_path, sample_rate_hz=48000, cutoff_hz=20)` y pasa el resultado a `Biquad` en `coefficients` con la misma frecuencia de muestreo. [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_biquad.py)

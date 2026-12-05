@@ -3109,3 +3109,18 @@ if (status == PORTABLE_DSP_C_OK) {
 ```
 
 This is an optional ABI 1 export. When dynamically loading the library, check that the symbol is available before invoking it. [C API](include/portable_dsp/c_api.h) · [Installed C example](examples/c-api/main.c)
+
+The standalone Python binding returns the same five normalized coefficients. Use `design_first_order_high_pass` once when configuring a stream.
+
+```python
+from array import array
+from portable_dsp_biquad import Biquad, design_first_order_high_pass
+
+coefficients = design_first_order_high_pass(library_path, sample_rate_hz=48000, cutoff_hz=20)
+with Biquad(library_path, sample_rate_hz=48000, max_block_frames=1024,
+            channels=2, coefficients=coefficients) as biquad:
+    block = array("f", [0.25, -0.125]) * 1024
+    biquad.process(block)
+```
+
+A shared library shipped before the design export reports a missing high-pass design function. `Biquad` can still process any valid coefficient set supplied by the caller. [Standalone Python binding](examples/c-api/portable_dsp_biquad.py)

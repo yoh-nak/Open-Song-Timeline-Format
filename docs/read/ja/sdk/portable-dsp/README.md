@@ -3201,3 +3201,5 @@ APIはソースプレビューです。利用側と同じコンパイラとラ�
 100 ms後の信号は左が約＋8.73×10⁻⁷、右が約−4.36×10⁻⁷でした。処理単位を257と1024フレームで比べ、全サンプルが一致しました。
 
 CではABI 1の追加関数 `portable_dsp_c_design_first_order_high_pass` で係数を取得し、既存のBiquadに渡せます。不正な指定では `PORTABLE_DSP_C_INVALID_ARGUMENT` が返り、渡した係数の領域は保持されます。 [C API](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [C example](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
+独立したPythonアプリでは、`design_first_order_high_pass(library_path, sample_rate_hz=48000, cutoff_hz=20)` の戻り値を、同じサンプルレートで準備する `Biquad` の `coefficients` に渡します。 [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_biquad.py)

@@ -3201,3 +3201,5 @@ API 目前以源码预览形式提供。请使用消费端的编译器和运行�
 100 毫秒后，左右声道分别约为 +8.73 × 10⁻⁷ 和 −4.36 × 10⁻⁷。分别用 257 帧和 1024 帧处理，所得采样完全一致。
 
 可选 ABI 1 函数 `portable_dsp_c_design_first_order_high_pass` 为现有 C Biquad 填写系数记录。设计无效时返回 `PORTABLE_DSP_C_INVALID_ARGUMENT` 并保留原记录。 [C API](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [C example](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
+独立 Python 应用可调用 `design_first_order_high_pass(library_path, sample_rate_hz=48000, cutoff_hz=20)`，并以相同采样率将返回值传给 `Biquad` 的 `coefficients`。 [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_biquad.py)

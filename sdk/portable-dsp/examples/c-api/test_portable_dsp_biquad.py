@@ -3,7 +3,7 @@ from array import array
 import sys
 import unittest
 
-from portable_dsp_biquad import Biquad
+from portable_dsp_biquad import Biquad, design_first_order_high_pass
 
 
 class BiquadTests(unittest.TestCase):
@@ -53,9 +53,43 @@ class BiquadTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.open_filter(coefficients=(1, 0, 0, 1, 0))
 
+    def test_high_pass_design_and_streaming(self):
+        if without_high_pass_design:
+            with self.assertRaisesRegex(RuntimeError, "does not expose high-pass design"):
+                design_first_order_high_pass(library_path, sample_rate_hz=48000, cutoff_hz=20)
+            return
+
+        coefficients = design_first_order_high_pass(library_path, sample_rate_hz=48000, cutoff_hz=20)
+        self.assertEqual(len(coefficients), 5)
+        self.assertEqual(coefficients[0] + coefficients[1], 0)
+        rendered = []
+        with self.open_filter(coefficients=coefficients, max_block_frames=1024, channels=2) as biquad:
+            for block_size in (257, 1024):
+                biquad.reset()
+                samples = array("f")
+                for start in range(0, 4800, block_size):
+                    block = array("f", [.25, -.125]) * min(block_size, 4800 - start)
+                    biquad.process(block)
+                    samples.extend(block)
+                self.assertGreater(samples[0], 0.24)
+                self.assertLess(abs(samples[-2]), 1e-6)
+                self.assertEqual(samples[-1], -0.5 * samples[-2])
+                rendered.append(samples.tobytes())
+        self.assertEqual(rendered[0], rendered[1])
+
+    def test_high_pass_rejects_invalid_frequencies(self):
+        if without_high_pass_design:
+            self.skipTest("Library predates the optional high-pass design symbol.")
+        for rate, cutoff in ((48000, 0), (48000, 24000), (48000, float("nan")), (0, 20)):
+            with self.subTest(rate=rate, cutoff=cutoff), self.assertRaises(ValueError):
+                design_first_order_high_pass(library_path, sample_rate_hz=rate, cutoff_hz=cutoff)
+
 
 if __name__ == "__main__":
+    without_high_pass_design = "--without-high-pass-design" in sys.argv
+    if without_high_pass_design:
+        sys.argv.remove("--without-high-pass-design")
     if len(sys.argv) != 2:
-        raise SystemExit(f"Usage: {sys.argv[0]} SHARED_LIBRARY")
+        raise SystemExit(f"Usage: {sys.argv[0]} SHARED_LIBRARY [--without-high-pass-design]")
     library_path = sys.argv.pop()
     unittest.main()

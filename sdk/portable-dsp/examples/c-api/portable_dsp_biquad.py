@@ -6,11 +6,29 @@ import ctypes
 from pathlib import Path
 import sys
 
-from portable_dsp_native import PreparedStream
+from portable_dsp_native import PreparedStream, load_library
 
 
 class _Coefficients(ctypes.Structure):
     _fields_ = [(name, ctypes.c_double) for name in ("b0", "b1", "b2", "a1", "a2")]
+
+
+def design_first_order_high_pass(library_path, *, sample_rate_hz, cutoff_hz):
+    """Return five coefficients for a Biquad prepared at the same sample rate."""
+    library = load_library(library_path)
+    try:
+        design = library.portable_dsp_c_design_first_order_high_pass
+    except AttributeError as error:
+        raise RuntimeError("The loaded Portable DSP library does not expose high-pass design.") from error
+    design.argtypes = [ctypes.c_double, ctypes.c_double, ctypes.POINTER(_Coefficients)]
+    design.restype = ctypes.c_int32
+    coefficients = _Coefficients()
+    status = design(sample_rate_hz, cutoff_hz, ctypes.byref(coefficients))
+    if status == 1:
+        raise ValueError("Expected a stable high-pass cutoff above zero and below Nyquist.")
+    if status != 0:
+        raise RuntimeError(f"Unexpected Portable DSP status {status}.")
+    return (coefficients.b0, coefficients.b1, coefficients.b2, coefficients.a1, coefficients.a2)
 
 
 class Biquad(PreparedStream):

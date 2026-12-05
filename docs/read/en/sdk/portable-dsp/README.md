@@ -3098,3 +3098,5 @@ Use `design_first_order_high_pass` to get coefficients with a −3 dB cutoff and
 After 100 ms, the two channels measured approximately +8.73 × 10⁻⁷ and −4.36 × 10⁻⁷. The 257- and 1024-frame blocks produced identical samples.
 
 The optional ABI 1 function `portable_dsp_c_design_first_order_high_pass` fills a coefficient record for the existing C Biquad. An invalid design returns `PORTABLE_DSP_C_INVALID_ARGUMENT` and preserves the record. [C API](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [C example](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
+In an independent Python app, call `design_first_order_high_pass(library_path, sample_rate_hz=48000, cutoff_hz=20)` and pass the return value to `Biquad(..., coefficients=...)` at the same sample rate. [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_biquad.py)
