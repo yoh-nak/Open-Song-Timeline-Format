@@ -34,6 +34,14 @@ class SineVoicePoolTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "closed"):
             pool.render(rendered)
 
+    def test_note_after_choke_reuses_the_slot_at_the_same_frame(self):
+        output = array("f", [99] * 8)
+        events = (SineEvent(0, "note-on", 10, 12000, .5), SineEvent(2, "note-choke", 10),
+                  SineEvent(2, "note-on", 20, 12000, .25))
+        with self.pool(max_voices=1) as pool:
+            pool.render(output, events)
+        self.assertEqual(output.tolist(), [0, 0, .5, .5, 0, 0, .25, .25])
+
     def test_rejected_block_and_preparation_leave_outputs_unchanged(self):
         for options in ({"max_voices": 0}, {"max_events": 65537}, {"max_storage_bytes": 1},
                         {"max_voices": 1 << 100}):

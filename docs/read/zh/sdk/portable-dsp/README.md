@@ -404,6 +404,8 @@ with SamplePeakLimiter("./c-abi-install/lib/libportable_dsp_c.so",
 
 示例设置双声道、四帧起音与释放，并输出左声道的八个样本。较早的 ABI 1 库缺少音源符号时，会在创建时报告。 [独立 Python 源码](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice.py)
 
+传入 `SineEvent(frame, "note-choke", note_id)` 可在指定帧立即停止发声，包括仍处于释放阶段的音符。声部池可以让同一帧的后续事件复用空出的声部。旧版库在渲染此事件时抛出 `ValueError`，并保留原采样及音源状态。
+
 <a name="c-abi-sine-voice-pool"></a>
 
 #### 从 C 调用多声部音源

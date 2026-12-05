@@ -404,6 +404,8 @@ Ejecuta `python portable_dsp_sine_voice.py SHARED_LIBRARY` en el directorio de l
 
 El ejemplo configura dos canales y cuatro cuadros de ataque y liberación. Muestra ocho muestras del canal izquierdo. Las bibliotecas ABI 1 anteriores indican que el instrumento no está disponible si faltan sus símbolos. [Código Python autónomo](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice.py)
 
+Pasa `SineEvent(frame, "note-choke", note_id)` para cortar el sonido en ese fotograma, incluso durante la liberación. El conjunto de voces puede reutilizar la voz en un evento posterior del mismo fotograma. Una biblioteca anterior a este evento produce `ValueError` al renderizar y conserva las muestras y el estado del instrumento.
+
 <a name="c-abi-sine-voice-pool"></a>
 
 #### Usar el conjunto de voces desde C

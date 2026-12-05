@@ -404,6 +404,8 @@ Cの実行例のディレクトリで `python portable_dsp_sine_voice.py SHARED_
 
 例は左右2チャンネルで、アタック・リリース各4フレームの出力から左8サンプルを表示します。以前のABI 1ライブラリに音源がなければ、作成時にその旨を報告します。 [Pythonの音源実行例](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice.py)
 
+`SineEvent(frame, "note-choke", note_id)` を渡すと、リリース中でも指定フレームで発音を止められます。プールでは同じフレームの後続イベントでボイスを再利用できます。旧ライブラリを使うと `render()` が `ValueError` を返し、サンプルと音源の状態を保持します。
+
 <a name="c-abi-sine-voice-pool"></a>
 
 #### Cから複数ボイスを使う

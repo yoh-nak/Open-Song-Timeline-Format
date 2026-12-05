@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立Python音源からノートを即時停止する
+
+developの5154f817から、Pythonの `SineEvent` に `note-choke` を追加した。Windowsで単音6件・複音4件・既存WAV 8件が通過した。リリース中の音を指定フレームで止め、1ボイスのプールでは同じフレームで次の音を鳴らせることを確認した。旧ABI 1 DLLは出力を変更せずに拒否し、その後は従来のノートで処理を続けられた。WAVのJSONとMCPでのイベント公開、CLAPへの接続は後続。正式リリースは保留。 [独立Pythonの利用手順](read/ja/sdk/portable-dsp/README.md#python-sine-voice)
+
+次は、別途インストールされた共有ライブラリがこのイベントを扱えるかを、利用中の音源に触れずに判定できるようにする。
+
 ## インストール済みSDKで2小節の作例を検証する
 
 developのd2fd1badから、2小節の実行例をnpmパッケージとPython wheelの独立インストール先で動かす試験を配布検証に追加した。Windowsのローカル配布検証は最後まで通過し、出力バイトの一致と2小節目が失敗したときの出力停止を確認した。前工程のGitHub Actions 47481816902ではWindows CLAP検証と3 OSの独立SDKパッケージ試験が成功した。今回追加した作例のホストCIは結果待ちで、Ubuntuの全資料チェックには別途未翻訳項目が残る。正式リリースは保留。 [CIの結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47481816902)

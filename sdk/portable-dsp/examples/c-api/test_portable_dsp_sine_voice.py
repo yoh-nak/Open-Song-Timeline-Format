@@ -40,6 +40,7 @@ class SineVoiceTests(unittest.TestCase):
                 (SineEvent(0, "note-on", 1 << 32, 12000, .5),),
                 (SineEvent(0, "note-on", 9, 12000, 1.0000000001),),
                 (SineEvent(0, "note-off", 9, 1, 0),),
+                (SineEvent(0, "note-choke", 9, 0, 1),),
                 (SineEvent(1, "unknown", 9),),
                 (SineEvent(2, "note-off", 9), off),
                 (off, off, off),
@@ -66,15 +67,36 @@ class SineVoiceTests(unittest.TestCase):
             voice.render(output)
             self.assertEqual(output.tolist(), [0, 0])
 
-    @unittest.skipUnless(len(sys.argv) == 3, "Requires an older version-1 library without a sine voice.")
+    def test_choke_cuts_the_release_at_the_requested_frame(self):
+        output = array("f", [99] * 16)
+        with self.voice(max_events=3) as voice:
+            voice.render(output, (SineEvent(0, "note-on", 1, 12000, 1),
+                                  SineEvent(4, "note-off", 1), SineEvent(5, "note-choke", 1)))
+        self.assertEqual(output[2:4].tolist(), [.5, .5])
+        self.assertEqual(output[10:].tolist(), [0] * 6)
+
     def test_older_c_abi_reports_missing_voice(self):
+        if previous is None:
+            self.skipTest("Requires an older ABI 1 library without a sine voice.")
         with self.assertRaisesRegex(RuntimeError, "does not expose the sine voice API"):
             self.voice(path=previous)
 
+    def test_older_c_abi_rejects_choke_without_writing_audio(self):
+        if prior_sine is None:
+            self.skipTest("Requires an ABI 1 library with a sine voice but no note-choke.")
+        output = array("f", [99] * 16)
+        with self.voice(path=prior_sine) as voice:
+            with self.assertRaisesRegex(ValueError, "native sine voice rejected the block"):
+                voice.render(output, (SineEvent(0, "note-on", 1, 12000, 1), SineEvent(5, "note-choke", 1)))
+            self.assertEqual(output.tolist(), [99] * 16)
+            voice.render(output, (SineEvent(0, "note-on", 1, 12000, 1), SineEvent(4, "note-off", 1)))
+            self.assertEqual(output[10:12].tolist(), [.5, .5])
+
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (2, 3):
-        raise SystemExit(f"Usage: {sys.argv[0]} SHARED_LIBRARY [OLDER_ABI_ONE_LIBRARY]")
+    if not 2 <= len(sys.argv) <= 4:
+        raise SystemExit(f"Usage: {sys.argv[0]} SHARED_LIBRARY [LIBRARY_WITHOUT_VOICE [LIBRARY_WITHOUT_CHOKE]]")
     library = Path(sys.argv[1]).resolve(strict=True)
-    previous = Path(sys.argv[2]).resolve(strict=True) if len(sys.argv) == 3 else None
+    previous = Path(sys.argv[2]).resolve(strict=True) if len(sys.argv) >= 3 else None
+    prior_sine = Path(sys.argv[3]).resolve(strict=True) if len(sys.argv) == 4 else None
     unittest.main(argv=[sys.argv[0]])

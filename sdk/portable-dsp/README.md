@@ -386,6 +386,8 @@ Run `python portable_dsp_sine_voice.py SHARED_LIBRARY` from the C examples direc
 
 The example creates two channels, sets a four-frame attack and release, and prints eight left-channel samples using the installed C library. Older ABI 1 libraries report missing sine-voice support when this class is opened. [Standalone Python source](examples/c-api/portable_dsp_sine_voice.py)
 
+Pass `SineEvent(frame, "note-choke", note_id)` to cut the sound at that frame, including during a release. A voice pool can reuse the slot for a later event at the same frame. A library that predates the event raises `ValueError` on render and preserves the samples and instrument state.
+
 <a name="c-abi-sine-voice-pool"></a>
 
 #### Use the voice pool from C
