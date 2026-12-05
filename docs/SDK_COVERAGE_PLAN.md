@@ -58,6 +58,8 @@ The same replay finds two writable semantic matches in one project. The referenc
 
 The reference replay simulates catalog revision changes after preview and at adapter dispatch, while addressing both live plug-ins. An older revision is rejected, as is an identifier removed from the authorized catalog. After reading the refreshed catalog, the client can apply and undo the edit. [Catalog refresh replay](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
 
+After a confirmed edit, a simulated remap also blocks the old Undo without a native write or project revision change. A fresh edit has its own Undo and restores the exact native state before that edit in both formats. [Undo after a remap](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 The CLAP fixture rejects a confirmed 25.5% typed proposal when exact native readback is unavailable. The preview accepts the exposed in-range value. The native refusal preserves the committed 25% gain, revision, state bytes and pending Undo. [Native precision case](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 The typed reference host retains confirmed Apply receipts for one session. On Windows both plug-in formats return the original receipt for an authorized, byte-identical retry, including after Undo. Reusing an ID with different proposal bytes conflicts. Revoked access prevents recovery. The Windows replay holds the first native write open while two additional requests arrive. Both adapters commit one Apply and retain one Undo. [Receipt example](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)

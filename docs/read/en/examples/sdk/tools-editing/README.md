@@ -77,6 +77,8 @@ If both devices match, the example requires the client to select an instance bef
 
 The replay simulates a host adapter remapping its catalog ID from `gain` to `output-gain` after preview. The live plug-in and its native parameter ID stay attached. The host returns `catalog-changed` when the revision changes and `denied` once the old ID is no longer authorized. Neither result causes a native write. The adapter checks the revision again at dispatch, covering a change after host validation. The client reads the refreshed catalog and submits a fresh proposal, then verifies the edit and Undo.
 
+When the adapter remaps the parameter after a confirmed 62.5% edit, Undo from the older catalog leaves the native state and project revision intact. The fresh proposal changes the gain to 12.5%. Its Undo restores the exact 62.5% state in both formats.
+
 The test also connects clients with different permissions to the same project revision. Two editors can use the same request ID and retrieve only their own results. A client can Undo its own latest eligible edit. Disconnecting one client leaves the other client's catalog, receipts and editing access intact.
 
 Each client can attach to one Project Sync subscription. Replacing or ending that subscription revokes device access and receipt recovery for the old handle. The other client stays subscribed and can continue editing.

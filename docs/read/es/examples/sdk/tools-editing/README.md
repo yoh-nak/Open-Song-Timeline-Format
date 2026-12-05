@@ -78,6 +78,8 @@ Si coinciden los dos dispositivos, el cliente debe seleccionar una instancia ant
 
 La prueba simula que el adaptador cambia el ID del catálogo de `gain` a `output-gain` después de la vista previa. El complemento y su ID nativo siguen conectados. El host devuelve `catalog-changed` al cambiar la revisión y `denied` cuando el ID antiguo deja de estar autorizado. En ambos casos se conserva el estado nativo. El adaptador vuelve a comprobar la revisión al ejecutar, incluso si cambió tras la validación del host. El cliente vuelve a leer el catálogo, envía una propuesta nueva y verifica el cambio y su deshacer.
 
+Si el adaptador cambia la asignación después de confirmar el 62,5 %, el deshacer del catálogo anterior conserva el estado nativo y la revisión del proyecto. La nueva propuesta cambia la ganancia al 12,5 %. Su deshacer restaura el estado exacto del 62,5 % en ambos formatos.
+
 La prueba conecta varios clientes con permisos distintos y una sola revisión del proyecto. Dos editores pueden reutilizar el mismo ID de solicitud y recuperar solo su propio resultado. Cada cliente puede deshacer su propia última edición elegible. Al desconectar un cliente, el otro conserva el acceso al catálogo, los resultados y la edición.
 
 Cada cliente puede vincularse a una suscripción de Project Sync. Al sustituirla o finalizarla, la conexión anterior pierde acceso a los dispositivos y a sus resultados. El otro cliente conserva su suscripción y puede seguir editando.

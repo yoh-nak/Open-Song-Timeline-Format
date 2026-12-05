@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## カタログ更新後に旧Undoの実機書き込みを止める
+
+developの9884d42eから、WindowsのVST3・CLAPが62.5%のゲインを確定したあとで、試験用の割り当てを変更した。旧Undoはcatalog-changedを返し、実機の状態とプロジェクトの改訂を維持した。最新カタログによる12.5%の編集は実行でき、そのUndoで62.5%時点の状態バイト列を完全に復元した。OSTFP・SQLite・Project Syncの既存試験も通過。次は固定6/8の2小節Phraseを両SDKで作り、独立Portable DSPで試聴する。正式リリースは保留。 [参照試験](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## カタログ更新後の古いゲイン編集案を止める
 
 developのec01949eから、VST3・CLAPの試験用アダプターで、プレビュー後とホスト検証後のカタログ更新を再現した。古い改訂はcatalog-changed、許可済みカタログから消えたIDはdeniedを返した。どちらも実機の状態・プロジェクトの改訂・Undoを維持し、同じ要求IDで新しい案を適用してUndoできた。実機音声、OSTFP、SQLiteとProject Syncの8工程が通過。次は適用後にカタログが変わった場合、古いUndoと新しい編集を照合する。正式リリースは保留。 [参照試験](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)

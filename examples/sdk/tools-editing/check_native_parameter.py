@@ -43,9 +43,9 @@ class NativeGain:
         self.parameter_id = "gain"
         self.catalog_revision = 1
 
-    def remap_gain(self):
+    def remap_gain(self, parameter_id="output-gain"):
         """Simulate an adapter remap while keeping the live control attached."""
-        self.parameter_id = "output-gain"
+        self.parameter_id = parameter_id
         self.catalog_revision += 1
 
     def _receive(self):
@@ -550,6 +550,30 @@ def check_multi_plugin_session(vst_paths, clap_paths):
         require(first.applications == [25, 35, 25, 50, 25] and second.applications == [25, 100, 25, 100],
                 "unexpected native mutation during the multi-client replay")
         check_multi_plugin_attachments(instances)
+
+        for key, backend in instances.items():
+            before_revision = session.catalog(key)["projectRevision"]
+            applied = session.propose(key, make_proposal(key, 62.5), confirmed=True, request_id="before-remap-undo")
+            require(applied == {"status": "applied", "revision": before_revision + 1, "value": 62.5},
+                    "the edit before the Undo remap did not reach the native backend")
+            committed = backend.capture_state()
+            writes = list(backend.applications)
+            backend.remap_gain("channel-gain")
+            require(session.undo(key, confirmed=True) == {"status": "catalog-changed"}
+                    and session.catalog(key)["projectRevision"] == applied["revision"]
+                    and session.catalog(key)["parameters"][0]["value"] == 62.5
+                    and backend.applications == writes and backend.capture_state() == committed,
+                    "stale Undo changed the project or wrote through a remapped catalog")
+            proposal = make_proposal(key, 12.5)
+            fresh = session.propose(key, proposal, confirmed=True, request_id="after-remap-undo")
+            require(fresh == {"status": "applied", "revision": before_revision + 2, "value": 12.5}
+                    and session.undo(key, confirmed=True) == {
+                        "status": "applied", "revision": before_revision + 3, "value": 62.5,
+                    }
+                    and backend.applications == [*writes, 12.5, 62.5]
+                    and backend.capture_state() == committed,
+                    "fresh Undo did not restore the exact state before the fresh edit")
+    print("VST3 and CLAP rejected stale Undo after a catalog remap and restored the fresh edit's baseline.")
     print("VST3 and CLAP shared one project across scoped clients; discovery, receipts, Undo and disconnect stayed isolated.")
 
 
