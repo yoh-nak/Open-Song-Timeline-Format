@@ -28,6 +28,7 @@ BINDINGS = {key: DeviceBinding(f"{key}-channel", f"{key}-effect") for key in ("m
 class AudioUnitParameterTree:
     format = PLUGIN["format"]
     plugin_id = PLUGIN["pluginId"]
+    parameter_id = LEAD
 
     def __init__(self, process, instance_id):
         self._process = process
@@ -64,13 +65,11 @@ class AudioUnitParameterTree:
     def capture_state(self):
         reply = self._send("capture-state")
         assert reply["status"] == "captured", reply
-        return NativeState(self.format, self.plugin_id, b64decode(reply["data"], validate=True))
+        return b64decode(reply["data"], validate=True)
 
     def restore_state(self, state):
-        if (state.format, state.plugin_id) != (self.format, self.plugin_id):
-            raise ValueError("The stored state does not match the AUv3 product")
-        reply = self._send("restore-state", b64encode(state.data).decode("ascii"))
-        assert reply == {"status": "state-submitted"}, reply
+        reply = self._send("restore-state", b64encode(state).decode("ascii"))
+        return reply == {"status": "state-submitted"}
 
 
 @contextmanager
@@ -90,8 +89,11 @@ def running_instances(probe):
 
 
 def check(probe):
+    def capture(instance):
+        return NativeState(instance.format, instance.plugin_id, instance.capture_state())
+
     with running_instances(probe) as instances:
-        original_states = {key: instance.capture_state() for key, instance in instances.items()}
+        original_states = {key: capture(instance) for key, instance in instances.items()}
         session = ReferencePluginSession("tree-test", instances, lambda _: True, lambda *_: True)
         client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: True)
         try:
@@ -100,7 +102,7 @@ def check(probe):
             client.close()
         # The second parameter distinguishes the saved document state from the opening-gain-only replay.
         assert instances["mix"].compare_and_set(1, OTHER, 50, 37.5) == {"status": "applied", "value": 37.5}
-        states = {key: instance.capture_state() for key, instance in instances.items()}
+        states = {key: capture(instance) for key, instance in instances.items()}
         assert states["mix"].data != states["copy"].data
     reopened = reopen_native_states(original_states, states["mix"], verify_typescript=True)
     assert reopened == states
@@ -151,7 +153,10 @@ def verify_native_restore(instances, states):
     for instance in instances.values():
         assert values(instance) == baseline
         assert instance.render() == [sample * 0.75 for sample in SOURCE_PCM]
-    instances["mix"].restore_state(states["mix"])
+    target = instances["mix"]
+    state = states["mix"]
+    assert (state.format, state.plugin_id) == (target.format, target.plugin_id)
+    assert target.restore_state(state.data)
     observed = values(instances["mix"])
     pcm = instances["mix"].render()
     assert (observed, pcm) == ({LEAD: 25, OTHER: 37.5}, [sample * 0.25 for sample in SOURCE_PCM]), (observed, pcm)

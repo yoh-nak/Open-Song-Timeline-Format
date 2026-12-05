@@ -147,6 +147,8 @@ Otra prueba de AUv3 captura fullStateForDocument como una lista de propiedades b
 
 Las mismas llamadas de sustitución de estado admiten el formato `au`. La prueba AUv3 sustituye solo el recurso vinculado al dispositivo elegido y compara byte por byte los OSTFP completos de TypeScript y Python antes de restaurar el estado seleccionado en un proceso nuevo.
 
+La prueba de guardado de AUv3 usa los modos DELETE y WAL de SQLite. Otra conexión comprueba el OSTFP guardado tras Aplicar y el archivo original exacto tras Deshacer. El host renderiza ambos dispositivos al preparar la vista de Project Sync para comprobar el PCM de cada revisión guardada.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

@@ -37,6 +37,7 @@ jobs:
           probe="$RUNNER_TEMP/ostf-au-parameter-tree"
           xcrun clang++ -std=c++17 -fobjc-arc -Wall -Wextra -Werror examples/sdk/tools-editing/au_parameter_tree_probe.mm -framework AudioToolbox -framework AVFoundation -framework Foundation -o "$probe"
           PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_au_parameter_tree.py "$probe"
+          PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_saved_au_parameter_tree.py "$probe"
 
   portable-dsp-clap:
     runs-on: ubuntu-24.04

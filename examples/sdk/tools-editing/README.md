@@ -140,6 +140,8 @@ A separate AUv3 test captures fullStateForDocument as binary property-list bytes
 
 The same state-replacement SDK calls also support format `au`. The AUv3 test replaces only the state asset bound to the chosen device and compares the complete TypeScript and Python OSTFP results byte for byte before a fresh process restores the selected state.
 
+The AUv3 checkpoint test uses both SQLite DELETE and WAL journals. A separate connection checks the saved archive after Apply and the exact original archive after Undo. The host renders both devices when it prepares the Project Sync view so the test also checks their PCM at each saved revision.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## AUv3の保存とUndoをSQLiteで照合する
+
+developのdc6a996cから、2個のAUv3を既存の参照ホストの保存・Undo経路に接続した。Windowsの模擬試験ではSQLiteのDELETE・WAL両モードで、Apply後の別接続から変更済みOSTFPを読み、Undo後に原本と同じバイト列を読み戻せた。Project Syncのビューを作る時に各インスタンスのPCMも照合する。macOSでは実際のAUv3を使う。 [AUの再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## OSTFPのAU状態素材を両SDKで差し替える
 
 developの3963e438で既存の状態置換APIが `au` に対応した。macOSのジョブ145805911324では、同一製品2個のうち1個だけを更新し、TypeScriptとPythonがバイト単位で同じOSTFPを返した。別プロセスで対象の2パラメーターとPCMを復元でき、もう片方の状態素材、スコアとWAVを保持した。古いZIP識別子と異なる製品IDの拒否、同じ状態の再指定でZIPを保持するケースも通過。Windowsのパッケージ試験、VST3置換とCLAP保持の模擬試験、API索引の再生成と照合も通過した。次はSQLite保存とホストのUndoを実際のAUv3に接続する。 [API契約](../sdk/API_REFERENCE.md#replace-saved-plug-in-state) · [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47562233292/job/145805911324)

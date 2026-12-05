@@ -147,6 +147,8 @@ AUv3のOSTFP試験では、同じ64ビットのパラメーターアドレスを
 
 同じ状態置換APIは形式 `au` にも対応します。AUv3試験では選択したデバイスに紐付く状態素材だけを差し替え、TypeScriptとPythonが返したOSTFP全体をバイト単位で照合してから、別プロセスで対象を復元します。
 
+AUv3の保存試験ではSQLiteのDELETEとWALを使います。別の接続からApply後のOSTFPを確認し、Undo後は元のOSTFPとバイト単位で照合します。参照ホストはProject Syncビューの生成時に両方のデバイスをレンダーし、保存された改訂ごとにPCMを確認します。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する

@@ -147,6 +147,8 @@ AUv3 项目测试在两个不同的 Production 设备的源 Tick 0 保存相同�
 
 相同的状态替换 API 也支持 `au`。AUv3 测试只替换绑定到所选设备的状态素材，在新进程恢复选定状态前，逐字节比较 TypeScript 与 Python 返回的完整 OSTFP。
 
+AUv3 保存测试使用 SQLite 的 DELETE 和 WAL 模式。另一条连接验证应用后保存的 OSTFP，并在撤销后逐字节比较原始文件。宿主准备 Project Sync 视图时会渲染两个设备，以检查每个已保存修订的 PCM。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知
