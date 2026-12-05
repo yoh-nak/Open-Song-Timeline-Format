@@ -3147,3 +3147,25 @@ Launch `examples/c-api/portable_dsp_delay_wav_mcp.py` with the same library and 
 ```
 
 The tool returns the new WAV name and the processing report. A cutoff at or above half the input sample rate gives `invalid_input`. [Local MCP adapter](examples/c-api/portable_dsp_delay_wav_mcp.py)
+
+<a name="standalone-high-pass-measurement"></a>
+
+### Measure the before and after WAVs
+
+The client can render with one local server and compare aligned PCM windows with an independent WAV inspector. For a repeatable input, write 4801 stereo PCM16 frames at 48 kHz with `8192` on the left and `-4096` on the right. Use `constant.wav` as the input name.
+
+```sh
+python examples/c-api/portable_dsp_delay_inspect_mcp.py \
+  SHARED_LIBRARY examples/standalone/wav_gain_mcp.py WAV_TOOL \
+  AUDIO_DIR constant.wav filtered.wav --high-pass-hz 20 --frames-per-window 1200
+```
+
+| Window start (ms) | Left input peak | Left output peak | Left output RMS |
+| ---: | ---: | ---: | ---: |
+| 0 | 0.25 | 0.249664 | 0.099642 |
+| 25 | 0.25 | 0.010803 | 0.004306 |
+| 50 | 0.25 | 0.000458 | 0.000186 |
+| 75 | 0.25 | 0.000031 | 0.000009 |
+| 100 | 0.25 | 0 | 0 |
+
+The first four rows measure 1200 frames each. The final row is the single remaining frame. A zero in the PCM16 output can result from quantization of a small filter output. [Two-server client](examples/c-api/portable_dsp_delay_inspect_mcp.py)

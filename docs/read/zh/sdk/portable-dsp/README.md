@@ -3209,3 +3209,5 @@ API 目前以源码预览形式提供。请使用消费端的编译器和运行�
 <a name="standalone-high-pass-over-mcp"></a>
 
 共享库提供高通设计和 Biquad 时，本地 MCP 会列出 `portable_dsp_wav_high_pass`。传入 `source`、`destination` 和 `cutoffHz` 后，可获得新 WAV 的文件名和处理报告。 [MCP](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py)
+
+在双服务器客户端中使用 `--high-pass-hz 20 --frames-per-window 1200`。48 kHz PCM16 样例的左声道输入恒为 0.25。25 毫秒和 75 毫秒起始的窗口中，输出峰值约为 0.010803 和 0.000031。最后一个单帧窗口测得 0。 [WAV comparison](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_inspect_mcp.py)

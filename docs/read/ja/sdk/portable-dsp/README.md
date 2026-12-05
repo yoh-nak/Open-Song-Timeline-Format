@@ -3209,3 +3209,5 @@ CではABI 1の追加関数 `portable_dsp_c_design_first_order_high_pass` で係
 <a name="standalone-high-pass-over-mcp"></a>
 
 共有ライブラリがハイパスの係数設計とBiquadを備えていれば、ローカルMCPに `portable_dsp_wav_high_pass` が表示されます。`source`、`destination`、`cutoffHz` を渡すと、新しいWAVの名前と処理結果を取得できます。 [MCP](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py)
+
+2つのMCPサーバーをつなぐ例で `--high-pass-hz 20 --frames-per-window 1200` を使うと、WAVのピークとRMSを測れます。48 kHzで左入力を0.25に固定した例では、25 msと75 msからの窓の出力ピークは約0.010803と0.000031でした。最後の1フレームのPCMは0でした。 [WAV comparison](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_inspect_mcp.py)

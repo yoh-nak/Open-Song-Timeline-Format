@@ -151,6 +151,7 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--delay-frames", type=int)
     mode.add_argument("--cutoff-hz", type=float)
+    mode.add_argument("--high-pass-hz", type=float, help="Apply a first-order high-pass before measuring.")
     mode.add_argument("--coefficients-json", type=parse_coefficient_array)
     mode.add_argument("--threshold-db", type=float, help="Enable compression with this threshold in dBFS")
     mode.add_argument("--hard-clip", type=float, nargs=3, metavar=("DRIVE", "CEILING", "MIX"),
@@ -203,6 +204,11 @@ def main():
             operation = _process_and_compare(
                 *backend, **files, tool=operation_name,
                 settings={"drive": drive, "ceiling": ceiling, "mix": mix},
+                frames_per_window=options.frames_per_window,
+            )
+        elif options.high_pass_hz is not None:
+            operation = _process_and_compare(
+                *backend, **files, tool="portable_dsp_wav_high_pass", settings={"cutoffHz": options.high_pass_hz},
                 frames_per_window=options.frames_per_window,
             )
         else:

@@ -3106,3 +3106,5 @@ Use `portable_dsp_high_pass_wav.py SHARED_LIBRARY input.wav filtered.wav --cutof
 <a name="standalone-high-pass-over-mcp"></a>
 
 Local MCP lists `portable_dsp_wav_high_pass` when the shared library provides high-pass design and Biquad. Pass `source`, `destination` and `cutoffHz`. The result includes the new WAV name and processing report. [MCP](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py)
+
+Use the two-server client with `--high-pass-hz 20 --frames-per-window 1200`. On a 48 kHz PCM16 fixture with constant left input 0.25, the output peaks from 25 ms and 75 ms were 0.010803 and 0.000031. The last single-frame window measured zero. [WAV comparison](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_inspect_mcp.py)

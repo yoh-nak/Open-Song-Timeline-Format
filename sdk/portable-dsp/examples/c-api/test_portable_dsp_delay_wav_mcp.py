@@ -501,7 +501,7 @@ async def check_sine_pool(call, tool, library, directory):
 
 
 def check_chain(library, inspect_adapter, wav_tool, directory, *, delay_only, without_fir, without_compressor,
-                without_hard_clip, without_tanh):
+                without_hard_clip, without_tanh, without_high_pass):
     script = Path(__file__).with_name("portable_dsp_delay_inspect_mcp.py")
     command = [sys.executable, script, library, inspect_adapter, wav_tool, directory]
     report = json.loads(subprocess.check_output([*command, "source.wav", "連携.wav", "--delay-frames", "2"], timeout=30))
@@ -541,6 +541,9 @@ def check_chain(library, inspect_adapter, wav_tool, directory, *, delay_only, wi
         assert tail["rmsDeltaLinear"] == [22266 / 32768 - 1, 0]
         assert source.read_bytes() == original
 
+    if not without_high_pass:
+        check_high_pass_chain(command, directory)
+
     if not without_fir:
         source = directory / "fir-input.wav"
         with wave.open(str(source), "wb") as audio:
@@ -572,6 +575,40 @@ def check_chain(library, inspect_adapter, wav_tool, directory, *, delay_only, wi
         check_saturation_chain(command, directory, "--hard-clip", (-24576, 24576, 16384, -1800, 2, -2))
     if not without_tanh:
         check_saturation_chain(command, directory, "--tanh-saturation", (-24571, 24570, 16089, -1791, 2, -2))
+
+
+def check_high_pass_chain(command, directory):
+    source = directory / "constant-input.wav"
+    output = directory / "dc-measured.wav"
+    frames = 4801
+    levels = (8192, -4096)
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(struct.pack("<2h", *levels) * frames)
+    original = source.read_bytes()
+    result = json.loads(subprocess.check_output([
+        *command, source.name, output.name, "--high-pass-hz", "20", "--frames-per-window", "1200",
+    ], timeout=30))
+    assert result["artifact"] == {"name": output.name, "mediaType": "audio/wav"}
+    assert result["audioResult"] == {"sampleRateHz": 48000, "channels": 2, "sourceFrames": frames,
+                                     "outputFrames": frames, "cutoffHz": 20, "tailFrames": 0}
+    with wave.open(str(output), "rb") as audio:
+        assert audio.getparams()[:4] == (2, 2, 48000, frames)
+        pcm = struct.unpack(f"<{2 * frames}h", audio.readframes(frames))
+    assert pcm[:2] == (8181, -4091) and pcm[-2:] == (0, 0)
+    windows = result["comparison"]["windows"]
+    assert [(row["startFrame"], row["frames"]) for row in windows] == [
+        (0, 1200), (1200, 1200), (2400, 1200), (3600, 1200), (4800, 1),
+    ]
+    for row in windows:
+        assert row["beforePeakLinear"] == row["beforeRmsLinear"] == [.25, .125]
+        start, end = row["startFrame"], row["startFrame"] + row["frames"]
+        for channel in (0, 1):
+            samples = pcm[2 * start + channel:2 * end:2]
+            assert row["afterPeakLinear"][channel] == max(map(abs, samples)) / 32768
+            rms = math.sqrt(sum(value ** 2 for value in samples) / len(samples)) / 32768
+            assert math.isclose(row["afterRmsLinear"][channel], rms, rel_tol=1e-15)
+    assert source.read_bytes() == original
 
 
 def check_saturation_chain(command, directory, option, expected_pcm):
@@ -691,7 +728,8 @@ if __name__ == "__main__":
                         without_fir=options.without_fir or options.delay_only,
                         without_compressor=options.without_compressor or options.delay_only,
                         without_hard_clip=options.without_hard_clip or options.delay_only,
-                        without_tanh=options.without_tanh or options.delay_only)
+                        without_tanh=options.without_tanh or options.delay_only,
+                        without_high_pass=options.without_high_pass or options.delay_only)
             if not without_sine:
                 check_sine_chain(library, options.inspect_adapter.resolve(strict=True),
                                  options.wav_tool.resolve(strict=True), directory)
