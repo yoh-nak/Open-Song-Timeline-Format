@@ -184,7 +184,7 @@ async def check_compression(call, tool, library, directory, source):
     return {output.name, cli_output.name}
 
 
-def check_chain(library, inspect_adapter, wav_tool, directory, *, delay_only, without_fir):
+def check_chain(library, inspect_adapter, wav_tool, directory, *, delay_only, without_fir, without_compressor):
     script = Path(__file__).with_name("portable_dsp_delay_inspect_mcp.py")
     command = [sys.executable, script, library, inspect_adapter, wav_tool, directory]
     report = json.loads(subprocess.check_output([*command, "source.wav", "連携.wav", "--delay-frames", "2"], timeout=30))
@@ -249,6 +249,40 @@ def check_chain(library, inspect_adapter, wav_tool, directory, *, delay_only, wi
         empty = json.loads(subprocess.check_output([*command, "empty.wav", "empty-fir.wav", *arguments], timeout=30))
         assert empty["comparison"]["windows"] == [] and empty["tailInspection"] is None
 
+    if not without_compressor:
+        check_compression_chain(command, directory)
+
+
+def check_compression_chain(command, directory):
+    source = directory / "source.wav"
+    destination = directory / "compressed-and-measured.wav"
+    original = source.read_bytes()
+    options = ["--threshold-db=-12.041199826559248", "--ratio", "2", "--release-frames", "3",
+               "--frames-per-window", "2"]
+    compressed = json.loads(subprocess.check_output([*command, source.name, destination.name, *options], timeout=30))
+    assert compressed["artifact"] == {"name": destination.name, "mediaType": "audio/wav"}
+    audio = compressed["audioResult"]
+    assert audio["sourceFrames"] == audio["outputFrames"] == 3 and audio["tailFrames"] == 0
+    with wave.open(str(source), "rb") as before, wave.open(str(destination), "rb") as after:
+        assert before.getparams()[:4] == after.getparams()[:4] == (2, 2, 48000, 3)
+        source_samples = struct.unpack("<6h", before.readframes(3))
+        output_samples = struct.unpack("<6h", after.readframes(3))
+    windows = compressed["comparison"]["windows"]
+    assert [(row["startFrame"], row["frames"]) for row in windows] == [(0, 2), (2, 1)]
+    assert windows[0]["beforePeakLinear"][0] == 1
+    assert windows[0]["afterPeakLinear"][0] == 0.5
+    for window in windows:
+        start, size = window["startFrame"], window["frames"]
+        for samples, prefix in ((source_samples, "before"), (output_samples, "after")):
+            for ch in (0, 1):
+                values = samples[2 * start + ch:2 * (start + size):2]
+                assert window[prefix + "PeakLinear"][ch] == max(map(abs, values)) / 32768
+                expected_rms = math.sqrt(sum(value ** 2 for value in values) / size) / 32768
+                assert math.isclose(window[prefix + "RmsLinear"][ch], expected_rms, rel_tol=1e-15)
+    assert source.read_bytes() == original
+    empty = json.loads(subprocess.check_output([*command, "empty.wav", "empty-compressed.wav", *options], timeout=30))
+    assert empty["audioResult"]["outputFrames"] == 0 and empty["comparison"]["windows"] == []
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
@@ -270,4 +304,5 @@ if __name__ == "__main__":
         if options.inspect_adapter is not None:
             check_chain(library, options.inspect_adapter.resolve(strict=True),
                         options.wav_tool.resolve(strict=True), directory, delay_only=options.delay_only,
-                        without_fir=options.without_fir or options.delay_only)
+                        without_fir=options.without_fir or options.delay_only,
+                        without_compressor=options.without_compressor or options.delay_only)

@@ -373,6 +373,25 @@ Llama a `tools/list` para consultar unidades, límites y valores predeterminados
 
 `artifact.name` indica el nombre de salida. `audioResult` devuelve los ajustes aplicados, la frecuencia, los canales y la cantidad de fotogramas. La prueba compara todo el WAV con el resultado directo del CLI usando bloques de otro tamaño. Un nombre ocupado devuelve `output_open`. Una solicitud rechazada conserva los archivos existentes. [Prueba MCP](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py)
 
+<a name="measure-wav-compression"></a>
+
+#### Medir la compresión con una segunda conexión MCP
+
+El flujo ejecuta el compresor y pasa el nombre de origen y el nombre de salida al inspector WAV. El informe JSON incluye el pico y RMS de cada canal en ventanas alineadas. Ambas sesiones usan el mismo directorio de audio.
+
+```sh
+python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
+  c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py \
+  example-build/portable_dsp_wav_gain ./audio dry.wav compressed.wav \
+  --threshold-db=-12.041199826559248 --ratio 2 --release-frames 3 --frames-per-window 2
+```
+
+La comparación cubre el mismo intervalo de fotogramas en ambos archivos. La exportación termina antes de la medición. Si falla la medición, el WAV exportado sigue disponible con el nombre indicado.
+
+En el WAV de prueba, el pico de los dos primeros fotogramas del canal izquierdo baja de 1 a 0,5.
+
+![Pico y RMS del canal izquierdo antes y después de comprimir](../../../../../sdk/portable-dsp/examples/c-api/compressor-mcp-measurement.svg)
+
 <a id="apply-a-fixed-impulse-response-from-python"></a>
 #### Aplica una respuesta al impulso fija desde Python
 

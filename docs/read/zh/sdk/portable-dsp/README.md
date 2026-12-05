@@ -373,6 +373,25 @@ python -B examples/c-api/portable_dsp_delay_wav_mcp.py ./c-abi-install/lib/libpo
 
 `artifact.name` 是输出文件名。`audioResult` 返回实际设置、采样率、声道数及帧数。以下测试分别通过 MCP 和命令行以不同分块大小处理，并比较整个 WAV 文件。输出名已被占用时返回 `output_open`。拒绝请求时会保留现有文件。 [MCP 测试](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py)
 
+<a name="measure-wav-compression"></a>
+
+#### 通过第二个 MCP 连接测量压缩效果
+
+流程先调用压缩器，再把输入文件名和返回的输出文件名传给 WAV 检查器。JSON 报告给出对齐窗口中每个声道的峰值和 RMS。两个连接使用同一个音频目录。
+
+```sh
+python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
+  c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py \
+  example-build/portable_dsp_wav_gain ./audio dry.wav compressed.wav \
+  --threshold-db=-12.041199826559248 --ratio 2 --release-frames 3 --frames-per-window 2
+```
+
+比较两个文件中的同一帧范围。WAV 在测量前已写出。如果测量失败，仍可按指定的输出文件名打开 WAV。
+
+实测样本的前两帧中，左声道的峰值从 1 降到 0.5。
+
+![压缩前后的左声道峰值和 RMS](../../../../../sdk/portable-dsp/examples/c-api/compressor-mcp-measurement.svg)
+
 <a id="apply-a-fixed-impulse-response-from-python"></a>
 #### 从 Python 应用固定脉冲响应
 

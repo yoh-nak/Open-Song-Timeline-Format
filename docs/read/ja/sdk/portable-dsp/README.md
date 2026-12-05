@@ -373,6 +373,25 @@ python -B examples/c-api/portable_dsp_delay_wav_mcp.py ./c-abi-install/lib/libpo
 
 `artifact.name` が出力ファイル名です。`audioResult` から適用した設定、サンプルレート、チャンネル数、フレーム数を読めます。下の試験は異なるブロックサイズでMCPとCLIを実行し、WAV全体を照合します。出力名が使用済みなら `output_open` を返します。拒否された呼び出しは既存ファイルを保持します。 [MCP試験](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py)
 
+<a name="measure-wav-compression"></a>
+
+#### 2つのMCP接続で圧縮前後を測る
+
+まずコンプレッサーに処理を依頼し、次に元ファイル名と出力名をWAV検査ツールへ渡します。2つの接続には同じ音声フォルダーを指定します。JSON結果には、対応する区間ごとに左右のピークとRMSが入ります。
+
+```sh
+python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
+  c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py \
+  example-build/portable_dsp_wav_gain ./audio dry.wav compressed.wav \
+  --threshold-db=-12.041199826559248 --ratio 2 --release-frames 3 --frames-per-window 2
+```
+
+元と出力の同じフレーム範囲を比較します。出力WAVは測定の前に完成します。測定に失敗した場合も、指定した名前で出力WAVを開けます。
+
+検証用音源では、先頭2フレームの左チャンネルのピークが圧縮前の1から0.5に下がりました。
+
+![圧縮前後の左チャンネルのピークとRMS](../../../../../sdk/portable-dsp/examples/c-api/compressor-mcp-measurement.svg)
+
 <a id="apply-a-fixed-impulse-response-from-python"></a>
 #### Pythonから固定のインパルス応答を適用する
 

@@ -106,6 +106,17 @@ async def fir_and_compare(library, inspect_adapter, wav_tool, directory, *, sour
     return rendered | {"comparison": comparison, "tailInspection": tail}
 
 
+async def compress_and_compare(library, inspect_adapter, wav_tool, directory, *, source, destination,
+                               settings, frames_per_window):
+    async with open_tools(library, inspect_adapter, wav_tool, directory) as (processor, inspection):
+        rendered = await call(processor, "portable_dsp_wav_compressor", {
+            "source": source, "destination": destination, **settings,
+        })
+        frames = rendered["audioResult"]["sourceFrames"]
+        comparison = await compare_prefix(inspection, source, rendered["artifact"]["name"], frames, frames_per_window)
+    return rendered | {"comparison": comparison}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("library", type=Path)
@@ -118,16 +129,36 @@ def main():
     mode.add_argument("--delay-frames", type=int)
     mode.add_argument("--cutoff-hz", type=float)
     mode.add_argument("--coefficients-json", type=parse_coefficient_array)
+    mode.add_argument("--threshold-db", type=float, help="Enable compression with this threshold in dBFS")
+    parser.add_argument("--ratio", type=float)
+    parser.add_argument("--knee-db", type=float)
+    parser.add_argument("--attack-frames", type=int)
+    parser.add_argument("--release-frames", type=int)
+    parser.add_argument("--makeup-db", type=float)
     parser.add_argument("--frames-per-window", type=int, default=4096, help="Window size for peak and RMS comparison")
     options = parser.parse_args()
     backend = (options.library, options.inspect_adapter, options.wav_tool, options.audio_directory)
     files = {"source": options.source, "destination": options.destination}
+    compressor_settings = {
+        "ratio": options.ratio, "kneeDb": options.knee_db, "attackFrames": options.attack_frames,
+        "releaseFrames": options.release_frames, "makeupDb": options.makeup_db,
+    }
+    compressor_settings = {name: value for name, value in compressor_settings.items() if value is not None}
+    if options.threshold_db is None and compressor_settings:
+        parser.error("Use compressor settings with --threshold-db.")
     if options.delay_frames is not None:
         operation = delay_and_inspect(*backend, **files, delay_frames=options.delay_frames)
     else:
         if options.frames_per_window <= 0:
             parser.error("--frames-per-window must be positive")
-        if options.coefficients_json is not None:
+        if options.threshold_db is not None:
+            if options.ratio is None:
+                parser.error("Compression requires --ratio.")
+            operation = compress_and_compare(
+                *backend, **files, settings=compressor_settings | {"thresholdDb": options.threshold_db},
+                frames_per_window=options.frames_per_window,
+            )
+        elif options.coefficients_json is not None:
             operation = fir_and_compare(*backend, **files, coefficients=options.coefficients_json,
                                         frames_per_window=options.frames_per_window)
         else:

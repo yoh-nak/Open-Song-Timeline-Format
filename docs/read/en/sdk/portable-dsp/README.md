@@ -359,6 +359,25 @@ Call `tools/list` to see the units, limits and defaults. With `dry.wav` in the a
 
 `artifact.name` gives the new file name. `audioResult` reports the applied settings, rate, channels and frame counts. The test below compares the whole WAV with the direct CLI using different block sizes. An occupied name returns `output_open`. A rejected request leaves the existing files intact. [MCP test](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py)
 
+<a name="measure-wav-compression"></a>
+
+#### Measure compression with a second MCP connection
+
+This workflow calls the compressor first, then sends the input file name and returned artifact name to the existing WAV inspector. Its JSON report includes per-channel peak and RMS values for aligned windows. Both sessions use the same audio directory.
+
+```sh
+python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
+  c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py \
+  example-build/portable_dsp_wav_gain ./audio dry.wav compressed.wav \
+  --threshold-db=-12.041199826559248 --ratio 2 --release-frames 3 --frames-per-window 2
+```
+
+The comparison uses the same source frame range on the two files. Export completes before measurement. If measurement fails, the exported WAV is available by its requested output name.
+
+On the verification fixture, the first two frames on the left channel peak at 1 before processing and 0.5 afterward.
+
+![Left-channel peak and RMS before and after compression](../../../../../sdk/portable-dsp/examples/c-api/compressor-mcp-measurement.svg)
+
 #### Apply a fixed impulse response from Python
 
 Fir loads the installed shared library, copies the coefficient sequence into a prepared processor and applies the kernel to writable native Float32 buffers. The Python example keeps one processor across both blocks.
