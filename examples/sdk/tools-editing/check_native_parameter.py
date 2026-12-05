@@ -4,6 +4,7 @@ import json
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from contextlib import contextmanager
 import hashlib
+import math
 from pathlib import Path
 from queue import Empty, Queue
 import struct
@@ -126,6 +127,16 @@ class NativeGain:
         status, state = self._send("state")
         require(status == "state", f"native state capture failed: {status}")
         return bytes.fromhex(state)
+
+    def render_pcm(self):
+        status, channel_count, frame_count, *values = self._send("render-pcm")
+        channels = 2 if self.format == "clap" else 1
+        require((status, channel_count, frame_count) == ("pcm", str(channels), "4") and len(values) == channels * 4,
+                "native PCM block has an unexpected layout")
+        # The probe prints round-trip decimal digits for Float32, so round once on input.
+        samples = [struct.unpack("<f", struct.pack("<f", float(value)))[0] for value in values]
+        require(all(map(math.isfinite, samples)), "native PCM block contains a non-finite sample")
+        return [samples[start:start + 4] for start in range(0, len(samples), 4)]
 
     def restore_state(self, state):
         return self._send(f"restore {state.hex()}") == ["restored"]

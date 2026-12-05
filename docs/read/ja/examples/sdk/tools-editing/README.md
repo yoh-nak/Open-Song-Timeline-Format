@@ -102,6 +102,12 @@ macOSのAUv3保存アダプターは、実Audio Unitの試験プログラムを�
 PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_parameter_checkpoint.py --au-fixture --host-adapter python3 examples/sdk/tools-editing/au_parameter_checkpoint_adapter.py AU_PARAMETER_TREE_PROBE
 ```
 
+Windowsでは、上のフィクスチャー手順でVST3ローダーとCLAPホスト試験プログラムを用意します。2つの試験プログラムとゲインモジュールのパスを渡すと、保存、再読込、Undoの出力を各チャンネル4サンプルずつ照合できます。
+
+```powershell
+python examples/sdk/tools-editing/check_parameter_checkpoint.py --vst3-clap-fixture --host-adapter python examples/sdk/tools-editing/vst3_clap_checkpoint_adapter.py VST3_PROBE VST3_MODULE CLAP_PROBE CLAP_MODULE
+```
+
 [Portable DSPのCLAPサンプルをビルドする](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

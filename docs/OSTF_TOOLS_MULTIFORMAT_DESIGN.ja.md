@@ -87,6 +87,8 @@ JavaScriptの独立した試験ホストは、TypeScript SDKのカタログ・�
 
 AUv3参照アダプターは、2台とも入力 `[0.5, -0.25, 0.125, -0.5]` を使い、プラグインの状態をOSTFPに格納してSQLiteへ保存する。開き直すたびにProject Syncは新しい識別子と改訂1で開始する。保存の改訂は引き継がれ、前の接続が送った提案は接続先の不一致として拒否する。試験は保存失敗のあとに初期値が残ることと、Undoで直前のOSTFPがバイト単位で戻ることも照合する。 [AUv3の再起動アダプター](../examples/sdk/tools-editing/au_parameter_checkpoint_adapter.py)
 
+WindowsのVST3・CLAP参照アダプターは同じOSTFP保存経路を使う。`--vst3-clap-fixture` の観測行では、`pcm.lead` はVST3のモノラル1チャンネル、`pcm.backing` はCLAPの左右2チャンネルの配列を受け取る。プローブは先頭サンプルで照合する従来の応答も維持し、`render-pcm` で各チャンネル4サンプルを返す。 [VST3・CLAPの再起動アダプター](../examples/sdk/tools-editing/vst3_clap_checkpoint_adapter.py)
+
 ### 時刻を指定する操作の公開
 
 現在の参照パイプとMCPの `describe` は、型付きの即時変更を広告する。保存済みのステップ点は対応ホストの保存経路に接続できる。AUv3で確認したオフラインの線形ランプは、ホストが発行したブロックで別の操作として交渉する。カタログの `automate` だけでは、外部クライアントがそのブロックを使えるか、線形ランプを使えるかは決まらない。 [実行時のランプ契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block)

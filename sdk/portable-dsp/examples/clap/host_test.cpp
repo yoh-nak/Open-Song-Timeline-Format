@@ -392,7 +392,7 @@ bool check_gain_session(const clap_plugin_t* plugin, const clap_plugin_params_t&
             if (out_left[frame] != left[frame] * static_cast<float>(actual) ||
                 out_right[frame] != right[frame] * static_cast<float>(actual)) return std::nullopt;
         }
-        return gain_session::Reading{actual * 100, out_left.front()};
+        return gain_session::Reading{actual * 100, out_left, out_right, 2};
     };
     const auto read = [&]() -> std::optional<gain_session::Reading> {
         double current{};

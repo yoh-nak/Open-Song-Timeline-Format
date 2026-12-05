@@ -19,6 +19,14 @@ BOTH_LOWERED = {**LEAD_LOWERED, "backing": [-0.125, 0.03125, 0, 0.0625]}
 AU_ORIGINAL = {"lead": [0.375, -0.1875, 0.09375, -0.375], "backing": [0.25, -0.125, 0.0625, -0.25]}
 AU_LEAD_LOWERED = {**AU_ORIGINAL, "lead": [0.125, -0.0625, 0.03125, -0.125]}
 AU_BOTH_LOWERED = {**AU_LEAD_LOWERED, "backing": AU_LEAD_LOWERED["lead"]}
+VST3_CLAP_ORIGINAL = {"lead": [[0.75, -0.375, 0.1875, 0]], "backing": [[0.5, -0.25, 0.125, 0], [-0.5, 0.25, -0.125, 0]]}
+VST3_CLAP_LEAD_LOWERED = {**VST3_CLAP_ORIGINAL, "lead": [[0.25, -0.125, 0.0625, 0]]}
+VST3_CLAP_BOTH_LOWERED = {**VST3_CLAP_LEAD_LOWERED, "backing": [[0.25, -0.125, 0.0625, 0], [-0.25, 0.125, -0.0625, 0]]}
+FIXTURE_PCM = {
+    "javascript": (ORIGINAL, LEAD_LOWERED, BOTH_LOWERED),
+    "au": (AU_ORIGINAL, AU_LEAD_LOWERED, AU_BOTH_LOWERED),
+    "vst3-clap": (VST3_CLAP_ORIGINAL, VST3_CLAP_LEAD_LOWERED, VST3_CLAP_BOTH_LOWERED),
+}
 
 
 def frame(method, **fields):
@@ -99,10 +107,10 @@ def discover(adapter, directory, timeout, initial_pcm):
     return catalogs
 
 
-def check(directory, adapter, timeout, *, reference, au_fixture=False):
+def check(directory, adapter, timeout, *, reference, fixture="javascript"):
     path = directory / "project.state"
-    initial_pcm, lead_pcm, both_pcm = ((AU_ORIGINAL, AU_LEAD_LOWERED, AU_BOTH_LOWERED) if au_fixture else
-                                      (ORIGINAL, LEAD_LOWERED, BOTH_LOWERED))
+    initial_pcm, lead_pcm, both_pcm = FIXTURE_PCM[fixture]
+    fresh_sessions = fixture != "javascript"
     original = discover(adapter, directory, timeout, initial_pcm)
     start = original["lead"]["projectRevision"]
     after_lead = start + 1
@@ -142,14 +150,14 @@ def check(directory, adapter, timeout, *, reference, au_fixture=False):
     reopened_revision = reopened["lead"]["projectRevision"]
     assert reopened["backing"]["projectId"] == reopened_project
     assert reopened["backing"]["projectRevision"] == reopened_revision
-    if au_fixture:
+    if fresh_sessions:
         assert reopened_project != original["lead"]["projectId"] and reopened_revision == 1
     else:
         assert reopened_project == original["lead"]["projectId"] and reopened_revision == after_lead
     rebound = {key: {**row, "projectId": reopened_project} for key, row in original.items()}
     check_catalogs(replies[:2], rebound, reopened_revision, 25, 50)
     after_backing, after_undo = reopened_revision + 1, reopened_revision + 2
-    assert replies[2:] == [missing, {"status": "wrong-target" if au_fixture else "stale"},
+    assert replies[2:] == [missing, {"status": "wrong-target" if fresh_sessions else "stale"},
                            applied(after_backing, 25), applied(after_undo, 50),
                            applied(after_undo, 50)]
     assert pcm == [observation("open", reopened_revision, lead_pcm), observation("apply-change", after_backing, both_pcm),
@@ -159,7 +167,7 @@ def check(directory, adapter, timeout, *, reference, au_fixture=False):
     replies, pcm = run(adapter, path, [*read_catalogs, undo_receipt, frame("undo-change", instanceId="backing")],
                        reopen=True, timeout=timeout)
     final = replies[0]["catalog"]
-    if au_fixture:
+    if fresh_sessions:
         assert final["projectId"] not in {reopened_project, original["lead"]["projectId"]}
         assert final["projectRevision"] == 1
     else:
@@ -177,14 +185,19 @@ if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("run the checker without Python optimization")
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--au-fixture", action="store_true", help="Use the AUv3 test signal and fresh Project Sync sessions")
+    fixture_args = parser.add_mutually_exclusive_group()
+    fixture_args.add_argument("--au-fixture", dest="fixture", action="store_const", const="au",
+                              help="Use the AUv3 test signal and fresh Project Sync sessions")
+    fixture_args.add_argument("--vst3-clap-fixture", dest="fixture", action="store_const", const="vst3-clap",
+                              help="Use measured mono VST3 and stereo CLAP with fresh Project Sync sessions")
+    parser.set_defaults(fixture="javascript")
     parser.add_argument("--timeout", type=int, default=60, help="Deadline per host process in seconds")
     parser.add_argument("--host-adapter", nargs=REMAINDER, metavar="ARG", help="Host executable and arguments. Put this option last.")
     options = parser.parse_args()
-    if options.host_adapter == [] or options.timeout <= 0 or (options.au_fixture and options.host_adapter is None):
+    if options.host_adapter == [] or options.timeout <= 0 or (options.fixture != "javascript" and options.host_adapter is None):
         parser.error("supply a host command and a positive timeout")
     reference = options.host_adapter is None
     adapter = ["node", str(HOST)] if reference else options.host_adapter
     with TemporaryDirectory(prefix="ostf-gain-checkpoint-") as temporary:
-        check(Path(temporary), adapter, options.timeout, reference=reference, au_fixture=options.au_fixture)
+        check(Path(temporary), adapter, options.timeout, reference=reference, fixture=options.fixture)
     print("Checkpoint replay preserved both PCM streams across restart, rejected stale edits and restored Undo.")

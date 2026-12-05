@@ -16,7 +16,9 @@
 namespace gain_session {
 struct Reading {
     double percent;
-    float first_sample;
+    std::array<float, 4> left;
+    std::array<float, 4> right{};
+    unsigned channels{1};
 };
 
 struct BlockPlan {
@@ -122,7 +124,17 @@ const char* run(std::istream& commands, std::ostream& replies, unsigned id, std:
         if (!current) return "controller and audio gain differ on read";
         if (verb == "read" && !(command >> extra)) {
             replies << "parameter value " << std::setprecision(std::numeric_limits<double>::max_digits10)
-                    << current->percent << ' ' << current->first_sample << std::endl;
+                    << current->percent << ' ' << current->left.front() << std::endl;
+            continue;
+        }
+        if (verb == "render-pcm" && !(command >> extra)) {
+            replies << "parameter pcm " << current->channels << ' ' << current->left.size()
+                    << std::setprecision(std::numeric_limits<float>::max_digits10);
+            for (const auto sample : current->left) replies << ' ' << sample;
+            if (current->channels == 2) {
+                for (const auto sample : current->right) replies << ' ' << sample;
+            }
+            replies << std::endl;
             continue;
         }
         double before{}, after{};
@@ -138,7 +150,7 @@ const char* run(std::istream& commands, std::ostream& replies, unsigned id, std:
         const auto updated = set(after);
         if (!updated || updated->percent != after) return "native update or audio readback failed";
         replies << "parameter applied " << std::setprecision(std::numeric_limits<double>::max_digits10)
-                << updated->percent << ' ' << updated->first_sample << std::endl;
+                << updated->percent << ' ' << updated->left.front() << std::endl;
     }
     return "parameter session ended before quit";
 }

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## VST3とCLAPの保存・再起動後のPCMを照合する
+
+developの2467b16cから、WindowsのVST3・CLAP試験ホストを保存・再起動チェッカーへ接続した。VST3のモノラルとCLAPのステレオについて、各チャンネル4サンプルのFloat32出力を確認した。保存失敗、読み直したあとの値とPCM、古いセッションの拒否、Undoで直前のOSTFPがバイト単位で復元されることを実プラグインで照合した。macOSでは実AUv3の保存失敗直後のPCMも別の配布試験で確認した。次は同じチェッカーの結果を、独立DAW側の出力・保存ログと合わせて記録できるようにする。 [Windowsの再現アダプター](../examples/sdk/tools-editing/vst3_clap_checkpoint_adapter.py) · [macOSの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47581993082/job/145868310582)
+
 ## AUv3のOSTFP保存を外部チェッカーに接続する
 
 developのb8b815deから、実AUv3を使う参照ホストを保存・再起動チェッカーにつないだ。ネイティブ状態をOSTFPに格納し、SQLiteの改訂とProject Syncの改訂を別々に追う。macOSで実AUv3を2台使い、保存・再起動、古い提案の拒否、2台のPCM、Undo後のOSTFPのバイト一致を確認した。保存失敗時はゲイン・改訂・操作結果を保持し、失敗直後に2台の音声を直接照合する確認もWindowsの代替DSPで通過した。次はVST3・CLAPのネイティブ参照経路で、保存・再起動後の音声を同じように測る。 [アダプター](../examples/sdk/tools-editing/au_parameter_checkpoint_adapter.py) · [macOSの配布試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47581791624/job/145867670213)

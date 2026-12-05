@@ -102,6 +102,12 @@ En macOS, el adaptador AUv3 usa una sonda Audio Unit nativa y guarda el estado d
 PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_parameter_checkpoint.py --au-fixture --host-adapter python3 examples/sdk/tools-editing/au_parameter_checkpoint_adapter.py AU_PARAMETER_TREE_PROBE
 ```
 
+En Windows, compila el cargador VST3 y la sonda CLAP siguiendo las instrucciones anteriores. Pasa las rutas de las dos sondas y de los dos módulos de ganancia. El comprobador compara cuatro muestras renderizadas por canal al guardar, reabrir y deshacer.
+
+```powershell
+python examples/sdk/tools-editing/check_parameter_checkpoint.py --vst3-clap-fixture --host-adapter python examples/sdk/tools-editing/vst3_clap_checkpoint_adapter.py VST3_PROBE VST3_MODULE CLAP_PROBE CLAP_MODULE
+```
+
 [Compilar el ejemplo CLAP de Portable DSP](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

@@ -102,6 +102,12 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --host-adapter n
 PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_parameter_checkpoint.py --au-fixture --host-adapter python3 examples/sdk/tools-editing/au_parameter_checkpoint_adapter.py AU_PARAMETER_TREE_PROBE
 ```
 
+在 Windows 上，按上面的测试说明构建 VST3 加载器与 CLAP 宿主探针。传入两个探针和两个增益模块的路径。检查器会在保存、重新打开和 Undo 时对比每个声道的四个渲染样本。
+
+```powershell
+python examples/sdk/tools-editing/check_parameter_checkpoint.py --vst3-clap-fixture --host-adapter python examples/sdk/tools-editing/vst3_clap_checkpoint_adapter.py VST3_PROBE VST3_MODULE CLAP_PROBE CLAP_MODULE
+```
+
 [构建 Portable DSP CLAP 示例](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

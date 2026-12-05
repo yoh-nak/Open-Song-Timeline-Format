@@ -264,7 +264,7 @@ const char* session(IComponent& component, std::istream& commands, std::ostream&
         const auto read = [&]() -> std::optional<gain_session::Reading> {
             const auto current = controller.getParamNormalized(id);
             if (!block.matches(nullptr, current * signalScale)) return std::nullopt;
-            return gain_session::Reading{controller.normalizedParamToPlain(id, current) * wireScale, block.output.front()};
+            return gain_session::Reading{controller.normalizedParamToPlain(id, current) * wireScale, block.output};
         };
         const auto canSet = [&](double after) {
             if (steps) return after == 0 || after == 100 || (steps == 2 && after == 200);
@@ -275,7 +275,7 @@ const char* session(IComponent& component, std::istream& commands, std::ostream&
             SingleChange change(id, next);
             if (controller.setParamNormalized(id, next) != kResultOk || controller.getParamNormalized(id) != next ||
                 !block.matches(&change, next * signalScale)) return std::nullopt;
-            return gain_session::Reading{controller.normalizedParamToPlain(id, next) * wireScale, block.output.front()};
+            return gain_session::Reading{controller.normalizedParamToPlain(id, next) * wireScale, block.output};
         };
         ParameterTitlesHandler handler;
         std::function<std::string()> readInfo;
